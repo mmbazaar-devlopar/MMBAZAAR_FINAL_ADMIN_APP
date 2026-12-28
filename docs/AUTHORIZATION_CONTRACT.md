@@ -1,18 +1,28 @@
-# Authentication & Authorization Contract — Initial Target Implementation
+# Authentication & Authorization Contract — Target Domain Foundation
 
-**Status:** Initial client-side policy projection implemented; authentication, backend enforcement and runtime verification remain pending.
+**Status:** Authentication/identity/session domain contracts implemented. No concrete Supabase transport, secure token store, Android UI integration or backend authorization correction is implemented. CORE-001 remains AUDITED (partial) / NOT VERIFIED.
 
 ## Identity boundary
 
 Target distinguishes two authenticated identity sources:
-- **Admin account:** canonical admin identity from the verified Admin user profile. Access requires an explicit unblocked state in the client projection.
-- **Staff account:** canonical staff identity from the verified staff record, keyed to the authenticated user. Access requires an explicitly active staff record and an allow-listed staff role.
+- **Admin account:** canonical Admin identity from the verified `users` profile, with `role=admin` and an explicitly unblocked `is_blocked=false`.
+- **Staff account:** canonical Staff identity from the verified `staff` record, keyed to the authenticated user, with an allow-listed staff role and explicitly active `is_active=true`.
 
-A staff identity must not inherit customer-profile blocking state. Customer block/unblock and staff activation/deactivation are separate operations owned by separate capabilities. Unknown roles, missing status values, blank identities and unsupported actions fail closed.
+A staff identity must not inherit customer-profile blocking state. Customer block/unblock and staff activation/deactivation are separate operations owned by separate capabilities. Unknown roles, missing status values, blank identities and unsupported actions fail closed. If an Admin and Staff record simultaneously claim the same Auth identity, the resolver denies the ambiguous identity.
+
+## Target domain implementation
+
+- `core/auth/AdminAuthContracts.kt`: narrow auth gateway and minimal identity data-source contracts; identity projections contain only user id/role/is_blocked and staff id/role/is_active.
+- `core/auth/AdminIdentityResolver.kt`: resolves Admin vs Staff, rejects mismatched IDs/ambiguous identity, rejects blocked or unknown Admin status, rejects inactive/unknown Staff role/status, and deliberately ignores `users.is_blocked` for Staff identities.
+- `core/auth/AdminSessionCoordinator.kt`: coordinates sign-in, restored-session validation and sign-out; publishes Authenticated only after identity resolution; signs out identities denied by the resolver; does not store credentials or tokens.
+- `core/security/AdminAccessPolicy.kt`: fail-closed UI action projection based on inspected role predicates.
+- JUnit suites: `AdminAccessPolicyTest.kt` and `AdminAuthenticationDomainTest.kt`.
+
+The domain contracts do not implement an HTTP client or claim a valid server session. The concrete adapter must use the verified Supabase Auth endpoint, current project URL and publishable key from non-secret environment configuration, minimal REST projections, atomic refresh-token rotation and secure Android Keystore-backed storage. No service-role key may enter the client.
 
 ## Verified role/action projection
 
-The following client policy mirrors only inspected backend helper groups:
+The current policy mirrors only inspected backend helper groups:
 - Admin: all actions represented by the current policy, subject to the client-visible unblocked state.
 - Manager: product, order and user management.
 - Order Manager: order and user management.
@@ -21,7 +31,7 @@ The following client policy mirrors only inspected backend helper groups:
 - Supplier accounting RPCs: denied from the mobile client because inspected operations are postgres-only.
 - Reseller access: denied until a backend role predicate, data contract and explicit access policy exist.
 
-This is a UI/access projection for navigation and action affordances. It is **not** server authorization and does not replace RLS, RPC checks or API authorization. Do not expose a business operation until its backend contract is verified and enforces the same or stricter rule.
+This is a UI/access projection. It is **not** server authorization and does not replace RLS, RPC checks or API authorization. Do not expose a business operation until its backend contract is verified and enforces the same or stricter rule.
 
 ## Known backend blockers retained
 
@@ -34,18 +44,20 @@ Read-only inspection recorded these live issues; no production changes were made
 
 These require a reviewed backend migration and compatibility/rollback plan before claiming server-side identity isolation. This document and client code do not modify or deploy the live backend.
 
-## Session requirements before sign-in implementation
+## Remaining session implementation requirements
 
-- Use the verified Supabase Auth sign-in endpoint and current project URL/key configuration without embedding secrets.
+- Implement the concrete Supabase Auth adapter and verify endpoint/configuration without embedding credentials.
 - Fetch only minimal identity fields; never use broad `select=*` for Admin identity.
-- Resolve Admin vs Staff using canonical identity ownership and explicit precedence/uniqueness rules.
+- Use the coordinator from lifecycle-aware Android presentation only after adapter and server authorization are verified.
 - Handle refresh-token rotation atomically; refresh tokens are single-use.
 - Clear local session on sign-out, invalid/blocked identity and unrecoverable refresh failure.
+- Serialize concurrent refresh/sign-in/sign-out operations; current coordinator is a domain orchestration seam and is not yet concurrency-safe for multiple simultaneous callers.
 - Do not treat a local user ID or cached role as proof of a valid server session.
 - Do not expose business workspaces until server session and authorization checks succeed.
 
 ## Verification
 
-- Pure Kotlin policy source compiled independently with the available Kotlin compiler.
-- Focused executable policy checks recorded in the session handoff.
-- Android Gradle build, JUnit execution, Supabase login/session tests, RLS/RPC authorization tests and device runtime tests remain NOT RUN because the environment has no Gradle executable or Android SDK and no approved test backend credentials.
+- Local Kotlin 1.9.0 harness compiled equivalent domain/security source and passed 40 executable assertions across role/action mapping, identity resolution and session denial/sign-out behavior.
+- JUnit suites were added but not executed.
+- Android Gradle build, Android source compilation, Supabase login/session/refresh tests, RLS/RPC authorization tests and device runtime tests remain NOT RUN because Gradle and Android SDK are unavailable and no approved test backend credentials are configured.
+- No backend/database/production setting was changed.
