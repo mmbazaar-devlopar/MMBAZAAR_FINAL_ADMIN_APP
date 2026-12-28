@@ -214,19 +214,17 @@ Workflow:
 
 Do not infer source behavior from labels/screenshots/placeholders. Do not mark code copied as migrated or planned tests as passed.
 
-## 14. Migration order and acceptance gates
+## 14. Migration order and capability delivery
 
-1. Audit Target docs/repository.
-2. Audit old Admin App on main read-only.
-3. Audit User App, Website and actual backend contracts.
-4. Create complete capability inventory and source-to-target map.
-5. Design/correct/migrate Own Business Dashboard.
-6. Dashboard Acceptance Gate: reconcile sales/orders, revenue, expenses, profit, adjustments, statuses, sector summaries, date/timezone, refunds/cancellations, permissions, backend and UI states.
-7. Dependent Orders work starts only after Dashboard is ACCEPTED with evidence.
-8. Continue remaining Own Business, Supplier and Reseller work in dependency order.
-9. Complete auth/staff/roles/permissions, notifications/logs, integration, security, financial reconciliation and regression.
+1. Audit Target docs/repository and establish the Android foundation.
+2. Audit old Admin App, User App, Website and actual backend contracts.
+3. Create the complete capability inventory and source-to-target map.
+4. Implement the app shell, shared neutral platform and authorized sector navigation.
+5. Deliver Own Business, Supplier Business and Reseller Business capabilities in practical dependency order. Select the next task by readiness, business priority, dependency and risk, not by a Dashboard-first sequence.
+6. Integrate Dashboard, Orders and reporting with their canonical data contracts when ready. Neither Dashboard nor Orders is a project-wide gate for unrelated capabilities.
+7. Complete authentication/staff/roles/permissions, notifications/logs, integration, security, financial reconciliation and regression as cross-cutting foundations and acceptance requirements.
 
-Independent foundation tasks may proceed only when no gate or dependency is bypassed.
+A capability may be blocked only by its own unresolved policy, dependency, security/access issue or failed acceptance test. Continue unrelated safe work. No repeated audits without changed/stale evidence or a specific unanswered implementation question.
 
 ## 15. Definition of done
 
@@ -254,7 +252,7 @@ Decision hierarchy: explicit owner decision → BUSINESS_RULES → PROJECT_GUIDE
 
 ## Implementation and delivery control
 
-This document defines the target structure, not proof of implementation. Execute its capability scope through `docs/CONTINUOUS_EXECUTION_PLAN.md` and track every feature in `FEATURE_TRACKER.md`. The old Admin App is reference evidence only; target-required missing features remain in scope. Continue in dependency order without repeatedly asking the owner to choose routine tasks. Dashboard Acceptance Gate blocks dependent Orders work only. Preserve the three sector ownership boundaries and all confirmed business rules.
+This document defines the target structure, not proof of implementation. Execute its capability scope through `docs/CONTINUOUS_EXECUTION_PLAN.md` and track every feature in `FEATURE_TRACKER.md`. The old Admin App is reference evidence only; target-required missing features remain in scope. Continue in dependency order without repeatedly asking the owner to choose routine tasks. Dashboard is a normal feature and does not gate Orders or unrelated work. Preserve the three sector ownership boundaries and all confirmed business rules.
 
 
 ## Implementation and delivery control
