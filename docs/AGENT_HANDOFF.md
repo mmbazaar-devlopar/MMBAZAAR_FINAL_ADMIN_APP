@@ -214,3 +214,9 @@ A local Kotlin 1.9.0 harness compiled equivalent domain/security source and pass
 
 **Next:** implement a serialized, lifecycle-safe concrete Supabase Auth adapter using minimal REST identity projections and Android Keystore token storage. Before wiring the UI, verify the current project URL/publishable-key configuration and design refresh-token rotation. Do not expose business navigation until server-side permission gaps are resolved. CORE-001 remains NOT VERIFIED.
 
+## 24. Session-token storage contract — 2026-12-29
+
+Added app/src/main/java/com/mmbazaar/admin/core/auth/AdminSessionTokenStore.kt. It defines a redacted token holder and an atomic read/replace/clear storage interface. Added a JUnit redaction case. A local Kotlin 1.9.0 harness passed 41 assertions across policy, identity/session orchestration and token redaction. This does not implement Android Keystore storage or a Supabase adapter; JUnit/Gradle/device tests were not run. No credentials were persisted and no backend changes were made.
+
+Next: concrete secure token store and Supabase adapter after verifying client configuration and documented Auth API behavior; serialize refresh/sign-in/sign-out before UI integration. Do not expose business workspaces.
+
