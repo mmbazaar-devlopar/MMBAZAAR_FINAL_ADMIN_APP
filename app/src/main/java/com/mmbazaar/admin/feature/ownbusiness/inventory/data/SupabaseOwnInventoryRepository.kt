@@ -96,8 +96,11 @@ class SupabaseOwnInventoryRepository(
         require(
             normalizedUnitCost.multiply(BigDecimal.valueOf(quantity.toLong())) <= MAX_PURCHASE_TOTAL
         ) { "মোট ক্রয়মূল্য নির্ধারিত সীমার বেশি।" }
-        require(vendorName.length <= 200 && invoiceRef.length <= 200 && note.length <= 2000) {
-            "ক্রয়ের তথ্য নির্ধারিত সীমার বেশি।"
+        require(vendorName.isNotBlank() && vendorName.length <= 200) {
+            "সরবরাহকারীর নাম লিখুন (সর্বোচ্চ ২০০ অক্ষর)।"
+        }
+        require(invoiceRef.length <= 200 && note.length <= 2000) {
+            "ইনভয়েস বা নোট নির্ধারিত সীমার বেশি।"
         }
         val response = gateway.executeAuthenticated(
             AuthenticatedSupabaseRequest(
