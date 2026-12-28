@@ -109,34 +109,13 @@ class OwnInventoryView(
                 products.addView(card, spaced())
             }
         }
-        if (state.historyNeedsRefresh) {
-            products.addView(
-                label("নতুন লেনদেনের ইতিহাস দেখতে রিফ্রেশ করুন।", 13f, MUTED),
-                spaced()
-            )
-        }
-        if (state.snapshot != null) {
-            val historyTitle = label("সাম্প্রতিক ক্রয় ও সমন্বয় (সর্বশেষ ১০০টি)", 18f, INK, true)
-            products.addView(historyTitle, spaced())
-            state.snapshot.recentPurchases.take(100).forEach { item ->
-                products.addView(
-                    label(
-                        "ক্রয় • ${item.productTitle} • ${item.quantity} × ৳ ${item.unitCost} = ৳ ${item.totalCost}\n${item.createdAt}",
-                        13f, MUTED
-                    ),
-                    spaced()
-                )
-            }
-            state.snapshot.recentAdjustments.take(100).forEach { item ->
-                products.addView(
-                    label(
-                        "সমন্বয় • ${item.productTitle} • ${if (item.quantityDelta > 0) "+" else ""}${item.quantityDelta} ইউনিট • ${item.reason}\n${item.createdAt}",
-                        13f, MUTED
-                    ),
-                    spaced()
-                )
-            }
-        }
+        products.addView(
+            label(
+                "ক্রয় ও স্টক সমন্বয়ের ইতিহাস backend ledger-এ সংরক্ষিত। ঐতিহাসিক পণ্যের মালিকানা snapshot যাচাই না হওয়া পর্যন্ত তালিকা দেখানো হচ্ছে না।",
+                13f, MUTED
+            ),
+            spaced()
+        )
     }
 
     private fun showPurchaseDialog(product: OwnInventoryProduct) {
