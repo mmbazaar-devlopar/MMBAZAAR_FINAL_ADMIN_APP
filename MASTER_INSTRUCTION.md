@@ -1,6 +1,6 @@
 # MM BAZAAR FINAL ADMIN APP — MASTER INSTRUCTION
 
-**Authority:** Mandatory project-wide execution policy. Read this complete file and all seven required Target documents before every task. The attached owner-supplied copy remains the original project instruction; this repository copy is the maintained canonical working reference. If they differ, preserve the stricter rule and report the discrepancy rather than silently weakening policy.
+**Authority:** Mandatory project-wide execution policy. Read this complete file and all mandatory Target documents before every task. The attached owner-supplied copy remains the original project instruction; this repository copy is the maintained canonical working reference. If they differ, preserve the stricter rule and report the discrepancy rather than silently weakening policy.
 
 ## 1. Project goal and agent responsibility
 
