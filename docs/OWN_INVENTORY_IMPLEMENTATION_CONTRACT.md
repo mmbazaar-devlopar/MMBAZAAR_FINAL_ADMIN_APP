@@ -33,7 +33,7 @@ The old `admin_get_own_inventory_summary()` RPC also returns historical purchase
 ## Limitations and verification
 
 - Inventory does not own purchase entry; see `docs/OWN_PURCHASE_IMPLEMENTATION_CONTRACT.md`.
-- No live inventory RPC was invoked; no stock or database data was changed.
+- No live inventory RPC was invoked; no stock or database data was changed. The existing adjustment RPC has no idempotency key; the controller prevents concurrent local submissions and performs no automatic retry. Ambiguous network timeouts remain a reconciliation/acceptance gap.
 - Historical ledger lists/totals remain hidden because the existing summary RPC filters historical rows by current product owner. After an adjustment the controller marks the displayed snapshot stale and requires a fresh protected product read rather than projecting a possibly stale purchase cost locally.
 - The feature view is not routed/exposed. Backend identity helper defects remain unresolved; client-side permission state is not server authorization.
 - JUnit/Gradle/Android compile, UI and device tests are NOT RUN because Gradle/wrapper and Android SDK are unavailable. No APK built.
