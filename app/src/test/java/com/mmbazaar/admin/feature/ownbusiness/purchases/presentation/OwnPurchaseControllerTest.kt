@@ -5,6 +5,7 @@ import com.mmbazaar.admin.feature.ownbusiness.products.domain.OwnProduct
 import com.mmbazaar.admin.feature.ownbusiness.products.domain.OwnProductCategory
 import com.mmbazaar.admin.feature.ownbusiness.products.domain.OwnProductImageUploadResult
 import com.mmbazaar.admin.feature.ownbusiness.products.domain.OwnProductRepository
+import com.mmbazaar.admin.feature.ownbusiness.purchases.domain.OwnPurchaseOutcomeUnknownException
 import com.mmbazaar.admin.feature.ownbusiness.purchases.domain.OwnPurchaseRepository
 import com.mmbazaar.admin.feature.ownbusiness.purchases.domain.OwnPurchaseRequest
 import kotlinx.coroutines.CoroutineScope
@@ -38,7 +39,9 @@ class OwnPurchaseControllerTest {
     private class FakePurchases : OwnPurchaseRepository {
         var failure: Exception? = null
         var saved: OwnPurchaseRequest? = null
+        var calls: Int = 0
         override suspend fun recordPurchase(request: OwnPurchaseRequest): String {
+            calls += 1
             failure?.let { throw it }
             saved = request
             return "purchase-1"
@@ -81,6 +84,24 @@ class OwnPurchaseControllerTest {
             controller.recordPurchase("p1", "0", "-1", "", "", "")
             assertEquals(null, repository.saved)
             assertTrue(controller.state.value.error != null)
+        } finally { scope.cancel() }
+    }
+
+
+    @Test fun ambiguousPurchaseOutcomeBlocksResubmission() = runBlocking {
+        val repository = FakePurchases().apply {
+            failure = OwnPurchaseOutcomeUnknownException()
+        }
+        val scope = CoroutineScope(SupervisorJob() + Dispatchers.Unconfined)
+        try {
+            val controller = OwnPurchaseController(FakeProducts(), repository, scope)
+            controller.load()
+            controller.recordPurchase("p1", "2", "50", "Vendor", "", "")
+            assertTrue(controller.state.value.purchaseOutcomeUnknown)
+            assertFalse(controller.state.value.isSaving)
+            controller.recordPurchase("p1", "2", "50", "Vendor", "", "")
+            assertEquals(1, repository.calls)
+            assertTrue(controller.state.value.error!!.contains("লেজার যাচাই"))
         } finally { scope.cancel() }
     }
 
