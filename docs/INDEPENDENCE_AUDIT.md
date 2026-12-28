@@ -78,7 +78,7 @@ The rows below are target audit scopes, not proof of implementation or independe
 | OWN-002 | Products/catalog | Own Products | Pending audit | Not verified | Not run | NOT VERIFIED |
 | OWN-003 | Inventory/stock | Own Inventory | Pending audit | Not verified | Not run | NOT VERIFIED |
 | OWN-004 | Purchases/costs | Own Purchases | Pending audit | Not verified | Not run | NOT VERIFIED |
-| OWN-005 | Orders/customers | Own Orders | Dependent migration blocked by Dashboard gate | Not verified | Not run | BLOCKED |
+| OWN-005 | Orders/customers | Own Orders | Own source/backend mapping pending; no Dashboard dependency | Not verified | Not run | NOT VERIFIED |
 | SUP-001 | Supplier management/import | Supplier Management/Imports | Pending audit | Not verified | Not run | NOT VERIFIED |
 | SUP-002 | Supplier orders/handoff | Supplier Orders | Pending audit | Not verified | Not run | NOT VERIFIED |
 | SUP-003 | Earned profit/receivable/remittance | Supplier Finance | Pending audit; policy defined in BUSINESS_RULES | Not fully verified | Not run | NOT VERIFIED |
@@ -135,3 +135,8 @@ Observed boundary risks requiring follow-up:
 - `supplier_collected` is a compatibility key for supplier product sale value, not supplier COD cash; UI wording currently risks a semantic ownership leak.
 
 Status: source audit is partial. No independence PASS, no permission PASS and no runtime failure-isolation test is claimed. Target app has no Android Gradle source yet; actual Target-side independence cannot be tested until implementation exists.
+
+
+## 10. Owner-directed sequencing update — 2026-12-29
+
+The Dashboard-first hard gate has been removed by explicit owner direction. Dashboard remains a normal independently owned feature. Orders and unrelated capabilities are not blocked by Dashboard acceptance. Each capability must satisfy its own contract, ownership, permission, financial and regression criteria. Do not create artificial dependencies between feature owners. Existing Dashboard audit evidence is retained; no repeat audit is required unless code/backend evidence changes or a concrete implementation question remains.
