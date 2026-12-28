@@ -29,7 +29,7 @@
 
 - No live function invocation, storage write, database write or backend deployment was performed in this batch.
 - The Edge Function creates storage objects before a product row references them. If a user uploads an image and later abandons the draft or the product save fails, an orphaned image may remain. No deletion/cleanup contract was found or added; do not silently delete storage objects.
-- Picker-side image decoding, orientation handling, downsampling and 5 MiB compression remain required before the feature can be exposed.
+- `OwnProductImageContentReader` now implements bounded URI reading (25 MiB source cap), bounds-first decoding/downsampling (2048 px maximum dimension), EXIF orientation/mirroring and JPEG compression to at most 5 MiB. It is not yet called by a picker host. Activity Result registration, lifecycle wiring and real-device EXIF/large-image/low-memory tests remain required before exposure.
 - A successful HTTP response is not proof of actual storage permission or runtime integration. Authenticated positive/negative permission tests remain NOT RUN.
 
 ## Required tests
@@ -40,3 +40,10 @@
 - Verify 401/403 remain permission-denied states.
 - Verify upload cancellation resets UI state and does not mutate product/inventory data.
 - Verify an authenticated authorized user can upload and an unauthorized role is denied in staging before routing the screen.
+
+
+## Target image processing implementation checkpoint
+
+Target now includes `OwnProductImageContentReader` and AndroidX ExifInterface 1.4.1. The processor accepts a URI from a future host, reads a bounded source, applies EXIF orientation, downsamples and compresses to the Edge Function's 5 MiB decoded limit. It does not request storage permissions, retain the URI, upload or mutate product data.
+
+The Android picker/host is not integrated. Compilation and device tests are NOT RUN. The product screen remains unrouted pending verified server-side authorization. No backend/storage/database change.
