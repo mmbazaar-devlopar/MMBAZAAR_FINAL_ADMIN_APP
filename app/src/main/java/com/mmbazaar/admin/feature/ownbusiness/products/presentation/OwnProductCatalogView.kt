@@ -67,6 +67,7 @@ class OwnProductCatalogView(
         content.addView(label("MM BAZAAR  /  OWN BUSINESS", 12f, Color.rgb(71, 85, 105)))
         content.addView(label("পণ্য ব্যবস্থাপনা", 27f, Color.rgb(15, 23, 42), true))
         content.addView(status, matchWidth())
+        content.addView(button("রিফ্রেশ") { actions.onReload() }, spaced())
         val search = field("নাম বা ব্র্যান্ড দিয়ে খুঁজুন")
         search.addTextChangedListener(object : TextWatcher {
             override fun beforeTextChanged(s: CharSequence?, start: Int, count: Int, after: Int) = Unit
@@ -258,11 +259,13 @@ class OwnProductCatalogView(
     }
 
     private fun spaced() = LinearLayout.LayoutParams(
-        LayoutParams.MATCH_PARENT, LayoutParams.WRAP_CONTENT
+        android.view.ViewGroup.LayoutParams.MATCH_PARENT,
+        android.view.ViewGroup.LayoutParams.WRAP_CONTENT
     ).apply { topMargin = dp(8) }
 
     private fun matchWidth() = LinearLayout.LayoutParams(
-        LayoutParams.MATCH_PARENT, LayoutParams.WRAP_CONTENT
+        android.view.ViewGroup.LayoutParams.MATCH_PARENT,
+        android.view.ViewGroup.LayoutParams.WRAP_CONTENT
     )
 
     private fun dp(value: Int) = (value * resources.displayMetrics.density).toInt()
