@@ -434,3 +434,10 @@ Replaced the static launcher status page with a native Android Admin sign-in ent
 Moved Android Keystore and SharedPreferences token operations to `Dispatchers.IO`. Supabase token-persistence failures after sign-in/refresh now trigger cleanup attempts and preserve the original failure.
 
 **Verification:** MainActivity, Auth client and token-store source were reread from Target `main` and verified after writes. Android compile, UI tests, device/accessibility/keyboard checks, login, restore, refresh and RLS tests were NOT RUN because Gradle/Android SDK and approved backend configuration are unavailable. No backend/database/production change. CORE-001 remains IN PROGRESS / NOT VERIFIED / NOT ACCEPTED.
+
+
+## 31. CORE-001 Auth adapter and concurrency test coverage added — 2026-12-29
+
+Added `SupabaseAuthClientTest.kt` with deterministic fake-transport cases for password sign-in/token persistence, minimal user identity projection, expired-session refresh-token rotation, local cleanup after remote sign-out failure, and HTTPS-only project configuration. Added JVM `org.json` test dependency. Added a coroutine concurrency regression test to `AdminAuthenticationDomainTest.kt` proving a sign-out waits for an in-flight sign-in operation and final state is serialized.
+
+**Status:** test source added; tests NOT RUN. The environment has Kotlin 1.9.0 but no Gradle executable, no Gradle wrapper and no Android SDK. No test result is claimed. CORE-001 remains IN PROGRESS / NOT VERIFIED.
