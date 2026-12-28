@@ -1,0 +1,172 @@
+package com.mmbazaar.admin.feature.ownbusiness.inventory.presentation
+
+import com.mmbazaar.admin.core.auth.SupabaseHttpException
+import com.mmbazaar.admin.feature.ownbusiness.inventory.domain.OwnInventoryProjection
+import com.mmbazaar.admin.feature.ownbusiness.inventory.domain.OwnInventoryRepository
+import com.mmbazaar.admin.feature.ownbusiness.inventory.domain.OwnInventorySnapshot
+import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.launch
+import java.math.BigDecimal
+
+data class OwnInventoryState(
+    val isLoading: Boolean = false,
+    val products: List<com.mmbazaar.admin.feature.ownbusiness.inventory.domain.OwnInventoryProduct> = emptyList(),
+    val snapshot: OwnInventorySnapshot? = null,
+    val query: String = "",
+    val busyProductIds: Set<String> = emptySet(),
+    val permissionDenied: Boolean = false,
+    val error: String? = null,
+    val success: String? = null,
+    val historyNeedsRefresh: Boolean = false
+) {
+    val visibleProducts
+        get() = products.filter {
+            query.isBlank() || it.title.contains(query.trim(), ignoreCase = true)
+        }
+}
+
+class OwnInventoryController(
+    private val repository: OwnInventoryRepository,
+    private val scope: CoroutineScope
+) {
+    private val mutableState = MutableStateFlow(OwnInventoryState())
+    val state: StateFlow<OwnInventoryState> = mutableState.asStateFlow()
+
+    fun load() {
+        if (mutableState.value.isLoading || mutableState.value.busyProductIds.isNotEmpty()) return
+        mutableState.value = mutableState.value.copy(
+            isLoading = true, error = null, success = null, permissionDenied = false
+        )
+        scope.launch {
+            try {
+                val snapshot = repository.fetchSnapshot()
+                mutableState.value = mutableState.value.copy(
+                    isLoading = false, products = snapshot.products, snapshot = snapshot,
+                    historyNeedsRefresh = false, error = null
+                )
+            } catch (cancelled: CancellationException) {
+                mutableState.value = mutableState.value.copy(isLoading = false)
+                throw cancelled
+            } catch (failure: Exception) {
+                mutableState.value = mutableState.value.copy(
+                    isLoading = false,
+                    permissionDenied = failure is SupabaseHttpException &&
+                        (failure.statusCode == 401 || failure.statusCode == 403),
+                    error = failure.message ?: "ইনভেন্টরি লোড করা যায়নি।"
+                )
+            }
+        }
+    }
+
+    fun search(query: String) {
+        mutableState.value = mutableState.value.copy(query = query)
+    }
+
+    fun recordPurchase(
+        productId: String,
+        quantityText: String,
+        unitCostText: String,
+        vendorName: String,
+        invoiceRef: String,
+        note: String
+    ) {
+        val current = mutableState.value
+        val product = current.products.firstOrNull { it.id == productId } ?: return
+        if (productId in current.busyProductIds || current.isLoading) return
+        val quantity = quantityText.trim().toIntOrNull()
+        val unitCost = unitCostText.trim().toBigDecimalOrNull()
+        if (quantity == null || quantity <= 0 || unitCost == null ||
+            unitCost < BigDecimal.ZERO || !unitCost.toDouble().isFinite()
+        ) {
+            mutableState.value = current.copy(error = "ক্রয়ের পরিমাণ ও একক মূল্য সঠিকভাবে লিখুন।")
+            return
+        }
+        val projected = runCatching {
+            OwnInventoryProjection.afterPurchase(product, quantity, unitCost)
+        }.getOrElse {
+            mutableState.value = current.copy(error = "স্টকের পরিমাণ সীমা অতিক্রম করেছে।")
+            return
+        }
+        mutableState.value = current.copy(
+            busyProductIds = current.busyProductIds + productId,
+            error = null, success = null, permissionDenied = false
+        )
+        scope.launch {
+            try {
+                repository.recordPurchase(
+                    productId, quantity, unitCost, vendorName.trim(), invoiceRef.trim(), note.trim()
+                )
+                val latest = mutableState.value
+                val previous = latest.products.firstOrNull { it.id == productId }
+                val updated = if (previous == product) projected else
+                    OwnInventoryProjection.afterPurchase(previous ?: product, quantity, unitCost)
+                mutableState.value = latest.copy(
+                    products = latest.products.map { if (it.id == productId) updated else it },
+                    busyProductIds = latest.busyProductIds - productId,
+                    success = "ক্রয়ের তথ্য সংরক্ষিত হয়েছে। স্টক ও গড় ক্রয়মূল্য আপডেট হয়েছে।",
+                    historyNeedsRefresh = true
+                )
+            } catch (cancelled: CancellationException) {
+                mutableState.value = mutableState.value.copy(
+                    busyProductIds = mutableState.value.busyProductIds - productId
+                )
+                throw cancelled
+            } catch (failure: Exception) {
+                mutableState.value = mutableState.value.copy(
+                    busyProductIds = mutableState.value.busyProductIds - productId,
+                    permissionDenied = failure is SupabaseHttpException &&
+                        (failure.statusCode == 401 || failure.statusCode == 403),
+                    error = failure.message ?: "ক্রয় সংরক্ষণ করা যায়নি।"
+                )
+            }
+        }
+    }
+
+    fun adjustStock(productId: String, deltaText: String, reason: String) {
+        val current = mutableState.value
+        val product = current.products.firstOrNull { it.id == productId } ?: return
+        if (productId in current.busyProductIds || current.isLoading) return
+        val delta = deltaText.trim().toIntOrNull()
+        if (delta == null || delta == 0 || reason.isBlank()) {
+            mutableState.value = current.copy(error = "স্টক পরিবর্তনের সংখ্যা ও কারণ লিখুন।")
+            return
+        }
+        val updated = runCatching { OwnInventoryProjection.afterAdjustment(product, delta) }
+            .getOrElse {
+                mutableState.value = current.copy(error = it.message ?: "স্টক পরিবর্তন বৈধ নয়।")
+                return
+            }
+        mutableState.value = current.copy(
+            busyProductIds = current.busyProductIds + productId,
+            error = null, success = null, permissionDenied = false
+        )
+        scope.launch {
+            try {
+                repository.adjustStock(productId, delta, reason.trim())
+                val latest = mutableState.value
+                mutableState.value = latest.copy(
+                    products = latest.products.map { if (it.id == productId) updated else it },
+                    busyProductIds = latest.busyProductIds - productId,
+                    success = "স্টক সমন্বয় সংরক্ষিত হয়েছে।",
+                    historyNeedsRefresh = true
+                )
+            } catch (cancelled: CancellationException) {
+                mutableState.value = mutableState.value.copy(
+                    busyProductIds = mutableState.value.busyProductIds - productId
+                )
+                throw cancelled
+            } catch (failure: Exception) {
+                mutableState.value = mutableState.value.copy(
+                    busyProductIds = mutableState.value.busyProductIds - productId,
+                    permissionDenied = failure is SupabaseHttpException &&
+                        (failure.statusCode == 401 || failure.statusCode == 403),
+                    error = failure.message ?: "স্টক সমন্বয় করা যায়নি।"
+                )
+            }
+        }
+    }
+}
