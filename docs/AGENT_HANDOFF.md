@@ -309,3 +309,5 @@ Target main now has a canonical Own Product repository contract and Supabase ada
 Read-only live backend evidence: RLS enabled; authenticated `own_products_admin_all` policy uses/checks `private.can_manage_products()`; authenticated table grants exist but are RLS-constrained; own-owner CHECK and compatibility trigger are present. No backend/database/production mutation.
 
 Added repository tests and an Auth gateway regression case. Tests/Android build NOT RUN because Gradle executable/wrapper and Android SDK are unavailable. No authenticated live product operation. Next: add Own Product list/editor UI and lifecycle state around this repository, while resolving category and image upload contracts. Keep OWN-002 IN PROGRESS / NOT VERIFIED.
+
+**Target main implementation checkpoint:** `5fada91a196616148166a56906b60f31e5def65b`. All code and documentation writes in this batch were sequentially targeted to `main`; each changed file was fetched again and exact content equality was checked.
