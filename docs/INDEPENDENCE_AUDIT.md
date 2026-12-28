@@ -334,3 +334,17 @@ Not verified: actual Gradle config precedence, generated BuildConfig values, run
 No business feature or sector destination is exposed from the Authenticated state. This is deliberate until server-side permission predicates and RLS/RPC consistency are verified. No cross-feature business dependencies were added.
 
 Not verified: runtime navigation/call graph, lifecycle rotation/process death, accessibility, keyboard, low-end performance, UI tests and Android build. Independence remains NOT VERIFIED.
+
+## 30. CORE-001 session restore failure boundary — 2026-12-29
+
+**Canonical owner:** shared Authentication/Security platform (AdminSessionCoordinator / Supabase Auth adapter).
+
+The Auth coordinator now distinguishes a confirmed identity denial from a generic restore failure:
+- Confirmed Admin/Staff identity denial continues to clear the rejected session.
+- Invalid refresh-token responses continue to be cleared by the Supabase adapter.
+- A transient network or identity-query exception returns Failed but preserves the encrypted token pair for a later retry.
+- Presentation still receives only AdminSessionState; it has no token-store access.
+
+**Allowed:** Auth coordinator → Auth gateway/identity resolver; Auth adapter → token-store contract. **Forbidden:** UI/business features directly clearing tokens or treating arbitrary network failure as a business identity decision.
+
+**Evidence:** Target-main coordinator and regression-test files reread and verified. A local Kotlin 1.9.0 coroutine harness passed the targeted transient-failure preservation assertion. Actual JUnit, Android build, device lifecycle, network-recovery and backend/RLS tests remain NOT RUN. Independence remains NOT VERIFIED; no backend/database changes.
