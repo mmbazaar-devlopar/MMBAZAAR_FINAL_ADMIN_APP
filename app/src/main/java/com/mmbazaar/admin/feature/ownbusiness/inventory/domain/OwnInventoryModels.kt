@@ -9,44 +9,15 @@ data class OwnInventoryProduct(
     val purchaseUnitCost: BigDecimal
 )
 
-data class OwnInventoryPurchase(
-    val id: String,
-    val productId: String,
-    val productTitle: String,
-    val quantity: Int,
-    val unitCost: BigDecimal,
-    val totalCost: BigDecimal,
-    val vendorName: String,
-    val invoiceRef: String,
-    val note: String,
-    val createdAt: String
-)
-
-data class OwnInventoryAdjustment(
-    val id: String,
-    val productId: String,
-    val productTitle: String,
-    val quantityDelta: Int,
-    val unitCostSnapshot: BigDecimal,
-    val stockBefore: Int,
-    val stockAfter: Int,
-    val reason: String,
-    val createdAt: String
-)
-
 data class OwnInventorySummary(
     val productCount: Int,
     val stockUnits: Long,
-    val stockValue: BigDecimal,
-    val purchaseTotal: BigDecimal,
-    val purchaseUnits: Long
+    val stockValue: BigDecimal
 )
 
 data class OwnInventorySnapshot(
     val products: List<OwnInventoryProduct>,
-    val summary: OwnInventorySummary,
-    val recentPurchases: List<OwnInventoryPurchase>,
-    val recentAdjustments: List<OwnInventoryAdjustment>
+    val summary: OwnInventorySummary
 )
 
 /** Pure projection of the verified backend purchase/adjustment stock behavior. */
