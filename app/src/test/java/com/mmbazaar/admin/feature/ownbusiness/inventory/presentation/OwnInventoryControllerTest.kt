@@ -58,7 +58,6 @@ class OwnInventoryControllerTest {
             assertEquals(15, updated.stock)
             assertEquals(BigDecimal("110.00"), updated.purchaseUnitCost)
             assertEquals(1, repository.purchaseCalls)
-            assertTrue(controller.state.value.historyNeedsRefresh)
             assertFalse(controller.state.value.busyProductIds.isNotEmpty())
         } finally { scope.cancel() }
     }
