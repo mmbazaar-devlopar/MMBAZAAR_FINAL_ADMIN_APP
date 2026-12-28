@@ -133,15 +133,15 @@ class SupabaseAuthClientTest {
         )
         val client = SupabaseAuthClient(transport, store) { 1_000L }
 
-        val response = client.executeAuthenticated(
-            AuthenticatedSupabaseRequest(
-                method = "PATCH",
-                pathAndQuery = "/rest/v1/own_products?id=eq.p-1",
-                body = """{"is_active":false}""",
-                headers = mapOf("Prefer" to "return=representation")
-            )
+        val featureRequest = AuthenticatedSupabaseRequest(
+            method = "PATCH",
+            pathAndQuery = "/rest/v1/own_products?id=eq.p-1",
+            body = """{"is_active":false,"note":"private-body"}""",
+            headers = mapOf("Prefer" to "return=representation")
         )
+        val response = client.executeAuthenticated(featureRequest)
 
+        assertFalse(featureRequest.toString().contains("private-body"))
         assertEquals(200, response.statusCode)
         assertEquals("access-secret", transport.requests.single().accessToken)
         assertEquals("return=representation", transport.requests.single().headers["Prefer"])
