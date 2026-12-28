@@ -1,0 +1,264 @@
+package com.mmbazaar.admin.feature.ownbusiness.products.presentation
+
+import android.content.Context
+import android.graphics.Color
+import android.graphics.Typeface
+import android.graphics.drawable.GradientDrawable
+import android.text.Editable
+import android.text.TextWatcher
+import android.view.View
+import android.widget.ArrayAdapter
+import android.widget.Button
+import android.widget.EditText
+import android.widget.LinearLayout
+import android.widget.ScrollView
+import android.widget.Spinner
+import android.widget.TextView
+import com.mmbazaar.admin.feature.ownbusiness.products.domain.OwnProductCategory
+
+/**
+ * Own Products UI component. The app shell must not expose this view until the
+ * server-side role/permission gate is accepted. No inventory/cost actions exist here.
+ */
+class OwnProductCatalogView(
+    context: Context,
+    private val actions: Actions
+) : ScrollView(context) {
+
+    interface Actions {
+        fun onReload()
+        fun onSearch(query: String)
+        fun onCreate()
+        fun onEdit(productId: String)
+        fun onSetActive(productId: String, active: Boolean)
+        fun onDraftChanged(draft: OwnProductDraft)
+        fun onSave()
+        fun onCancel()
+    }
+
+    private val content = LinearLayout(context).apply {
+        orientation = LinearLayout.VERTICAL
+        setPadding(dp(20), dp(24), dp(20), dp(24))
+        setBackgroundColor(Color.rgb(246, 248, 251))
+    }
+    private val status = TextView(context)
+    private val products = LinearLayout(context).apply {
+        orientation = LinearLayout.VERTICAL
+    }
+    private val editor = LinearLayout(context).apply {
+        orientation = LinearLayout.VERTICAL
+        background = cardBackground()
+        setPadding(dp(16), dp(16), dp(16), dp(16))
+        visibility = View.GONE
+    }
+    private val titleInput = field("পণ্যের নাম")
+    private val priceInput = field("বিক্রয় মূল্য", decimal = true)
+    private val previousPriceInput = field("পূর্বের মূল্য (ঐচ্ছিক)", decimal = true)
+    private val brandInput = field("ব্র্যান্ড (ঐচ্ছিক)")
+    private val descriptionInput = field("বিবরণ (ঐচ্ছিক)", multiline = true)
+    private val categorySpinner = Spinner(context)
+    private var currentDraft: OwnProductDraft? = null
+    private var currentCategories: List<OwnProductCategory> = emptyList()
+    private var suppressChanges = false
+
+    init {
+        isFillViewport = true
+        content.addView(label("MM BAZAAR  /  OWN BUSINESS", 12f, Color.rgb(71, 85, 105)))
+        content.addView(label("পণ্য ব্যবস্থাপনা", 27f, Color.rgb(15, 23, 42), true))
+        content.addView(status, matchWidth())
+        val search = field("নাম বা ব্র্যান্ড দিয়ে খুঁজুন")
+        search.addTextChangedListener(object : TextWatcher {
+            override fun beforeTextChanged(s: CharSequence?, start: Int, count: Int, after: Int) = Unit
+            override fun onTextChanged(s: CharSequence?, start: Int, before: Int, count: Int) {
+                actions.onSearch(s?.toString().orEmpty())
+            }
+            override fun afterTextChanged(s: Editable?) = Unit
+        })
+        content.addView(search, spaced())
+        content.addView(button("নতুন পণ্য যোগ করুন") { actions.onCreate() }, spaced())
+        content.addView(products, spaced())
+        buildEditor()
+        content.addView(editor, spaced())
+        addView(content)
+    }
+
+    fun render(state: OwnProductCatalogState) {
+        status.text = when {
+            state.isLoading -> "পণ্য ও বিভাগ লোড হচ্ছে…"
+            state.permissionDenied -> "এই কাজের অনুমতি নেই। Admin/Staff permission যাচাই করুন।"
+            state.error != null -> state.error
+            state.success != null -> state.success
+            state.visibleProducts.isEmpty() -> "কোনো পণ্য পাওয়া যায়নি।"
+            else -> "${state.visibleProducts.size}টি পণ্য"
+        }
+        status.setTextColor(
+            if (state.error != null || state.permissionDenied) Color.rgb(185, 28, 28)
+            else Color.rgb(71, 85, 105)
+        )
+        products.removeAllViews()
+        if (!state.isLoading && !state.permissionDenied) {
+            state.visibleProducts.forEach { product ->
+                val card = LinearLayout(context).apply {
+                    orientation = LinearLayout.VERTICAL
+                    background = cardBackground()
+                    setPadding(dp(14), dp(12), dp(14), dp(12))
+                }
+                card.addView(label(product.title, 17f, Color.rgb(15, 23, 42), true))
+                card.addView(
+                    label(
+                        "৳ ${product.sellingPrice.toPlainString()}  •  " +
+                            if (product.isActive) "সক্রিয়" else "নিষ্ক্রিয়",
+                        14f,
+                        if (product.isActive) Color.rgb(21, 128, 61) else Color.rgb(185, 28, 28)
+                    )
+                )
+                if (product.brand.isNotBlank()) {
+                    card.addView(label(product.brand, 13f, Color.rgb(100, 116, 139)))
+                }
+                val row = LinearLayout(context).apply { orientation = LinearLayout.HORIZONTAL }
+                row.addView(
+                    button("সম্পাদনা") { actions.onEdit(product.id) },
+                    LinearLayout.LayoutParams(0, dp(44), 1f).apply { marginEnd = dp(6) }
+                )
+                row.addView(
+                    button(if (product.isActive) "নিষ্ক্রিয় করুন" else "সক্রিয় করুন") {
+                        actions.onSetActive(product.id, !product.isActive)
+                    },
+                    LinearLayout.LayoutParams(0, dp(44), 1f).apply { marginStart = dp(6) }
+                )
+                card.addView(row, spaced())
+                products.addView(card, spaced())
+            }
+        }
+        renderEditor(state)
+    }
+
+    private fun buildEditor() {
+        editor.addView(label("পণ্যের তথ্য", 19f, Color.rgb(15, 23, 42), true))
+        listOf(titleInput, priceInput, previousPriceInput, brandInput, descriptionInput).forEach {
+            editor.addView(it, spaced())
+        }
+        editor.addView(categorySpinner, spaced())
+        editor.addView(button("সংরক্ষণ") { actions.onSave() }, spaced())
+        editor.addView(button("বাতিল") { actions.onCancel() }, spaced())
+        val watcher = object : TextWatcher {
+            override fun beforeTextChanged(s: CharSequence?, start: Int, count: Int, after: Int) = Unit
+            override fun onTextChanged(s: CharSequence?, start: Int, before: Int, count: Int) {
+                emitDraft()
+            }
+            override fun afterTextChanged(s: Editable?) = Unit
+        }
+        listOf(titleInput, priceInput, previousPriceInput, brandInput, descriptionInput)
+            .forEach { it.addTextChangedListener(watcher) }
+        categorySpinner.onItemSelectedListener = object : android.widget.AdapterView.OnItemSelectedListener {
+            override fun onNothingSelected(parent: android.widget.AdapterView<*>?) = Unit
+            override fun onItemSelected(
+                parent: android.widget.AdapterView<*>?,
+                view: View?,
+                position: Int,
+                id: Long
+            ) {
+                if (!suppressChanges) {
+                    currentDraft?.let { draft ->
+                        val categoryId = currentCategories.getOrNull(position - 1)?.id
+                        actions.onDraftChanged(draft.copy(categoryId = categoryId))
+                    }
+                }
+            }
+        }
+    }
+
+    private fun renderEditor(state: OwnProductCatalogState) {
+        val draft = state.draft
+        editor.visibility = if (draft == null) View.GONE else View.VISIBLE
+        if (draft == null) {
+            currentDraft = null
+            return
+        }
+        val draftChanged = draft != currentDraft
+        currentDraft = draft
+        currentCategories = state.categories
+        if (!draftChanged) return
+
+        suppressChanges = true
+        titleInput.setText(draft.title)
+        priceInput.setText(draft.sellingPrice)
+        previousPriceInput.setText(draft.previousPrice)
+        brandInput.setText(draft.brand)
+        descriptionInput.setText(draft.description)
+        val names = listOf("বিভাগ নির্বাচন করুন") + state.categories.map { it.name }
+        categorySpinner.adapter = ArrayAdapter(
+            context, android.R.layout.simple_spinner_dropdown_item, names
+        )
+        val selected = state.categories.indexOfFirst { it.id == draft.categoryId }
+        categorySpinner.setSelection(if (selected >= 0) selected + 1 else 0)
+        editor.findViewWithTag<Button>("save")?.isEnabled = !state.isSaving
+        suppressChanges = false
+    }
+
+    private fun emitDraft() {
+        if (suppressChanges) return
+        val draft = currentDraft ?: return
+        actions.onDraftChanged(
+            draft.copy(
+                title = titleInput.text.toString(),
+                sellingPrice = priceInput.text.toString(),
+                previousPrice = previousPriceInput.text.toString(),
+                brand = brandInput.text.toString(),
+                description = descriptionInput.text.toString()
+            )
+        )
+    }
+
+    private fun field(
+        hintText: String,
+        decimal: Boolean = false,
+        multiline: Boolean = false
+    ) = EditText(context).apply {
+        hint = hintText
+        textSize = 15f
+        setSingleLine(!multiline)
+        if (decimal) inputType = android.text.InputType.TYPE_CLASS_NUMBER or
+            android.text.InputType.TYPE_NUMBER_FLAG_DECIMAL
+        if (multiline) {
+            minLines = 3
+            gravity = android.view.Gravity.TOP
+        }
+    }
+
+    private fun button(textValue: String, onClick: () -> Unit) =
+        Button(context).apply {
+            text = textValue
+            isAllCaps = false
+            setOnClickListener { onClick() }
+        }
+
+    private fun label(
+        value: String,
+        size: Float,
+        color: Int,
+        bold: Boolean = false
+    ) = TextView(context).apply {
+        text = value
+        textSize = size
+        setTextColor(color)
+        if (bold) typeface = Typeface.DEFAULT_BOLD
+        setPadding(0, dp(5), 0, dp(5))
+    }
+
+    private fun cardBackground() = GradientDrawable().apply {
+        setColor(Color.WHITE)
+        cornerRadius = dp(16).toFloat()
+        setStroke(dp(1), Color.rgb(226, 232, 240))
+    }
+
+    private fun spaced() = LinearLayout.LayoutParams(
+        LayoutParams.MATCH_PARENT, LayoutParams.WRAP_CONTENT
+    ).apply { topMargin = dp(8) }
+
+    private fun matchWidth() = LinearLayout.LayoutParams(
+        LayoutParams.MATCH_PARENT, LayoutParams.WRAP_CONTENT
+    )
+
+    private fun dp(value: Int) = (value * resources.displayMetrics.density).toInt()
+}
