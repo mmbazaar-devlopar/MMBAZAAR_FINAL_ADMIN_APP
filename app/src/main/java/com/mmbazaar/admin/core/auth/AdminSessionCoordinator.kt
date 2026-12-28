@@ -34,7 +34,7 @@ class AdminSessionCoordinator(
         } catch (cancelled: CancellationException) {
             throw cancelled
         } catch (_: Exception) {
-            if (authenticated) runCatching { authGateway.signOut() }
+            if (authenticated) clearRejectedSession()
             state = AdminSessionState.Failed
             state
         }
@@ -52,7 +52,7 @@ class AdminSessionCoordinator(
         } catch (cancelled: CancellationException) {
             throw cancelled
         } catch (_: Exception) {
-            runCatching { authGateway.signOut() }
+            clearRejectedSession()
             state = AdminSessionState.Failed
             state
         }
@@ -72,6 +72,16 @@ class AdminSessionCoordinator(
         }
     }
 
+    private suspend fun clearRejectedSession() {
+        try {
+            authGateway.signOut()
+        } catch (cancelled: CancellationException) {
+            throw cancelled
+        } catch (_: Exception) {
+            // Keep the access-denied state even if remote cleanup cannot be confirmed.
+        }
+    }
+
     private suspend fun applyIdentityResult(
         result: AdminIdentityResolution
     ): AdminSessionState = when (result) {
@@ -80,7 +90,7 @@ class AdminSessionCoordinator(
             state
         }
         is AdminIdentityResolution.Denied -> {
-            runCatching { authGateway.signOut() }
+            clearRejectedSession()
             state = AdminSessionState.AccessDenied(result.reason)
             state
         }
