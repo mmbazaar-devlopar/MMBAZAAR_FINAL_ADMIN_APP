@@ -44,9 +44,6 @@ class OwnProductImageContentReader(
                 val bytes = output.toByteArray()
                 if (bytes.size <= MAX_OUTPUT_BYTES) return bytes
 
-                if (attempt == MAX_COMPRESSION_ATTEMPTS) {
-                    throw IllegalArgumentException("ছবিটি ৫ MB-এর মধ্যে সংকুচিত করা যায়নি।")
-                }
                 if (quality == MIN_QUALITY || attempt == MAX_COMPRESSION_ATTEMPTS - 1) {
                     val nextWidth = (working.width * RESIZE_FACTOR).toInt().coerceAtLeast(1)
                     val nextHeight = (working.height * RESIZE_FACTOR).toInt().coerceAtLeast(1)
@@ -56,6 +53,9 @@ class OwnProductImageContentReader(
                     val resized = Bitmap.createScaledBitmap(working, nextWidth, nextHeight, true)
                     if (resized !== working) working.recycle()
                     working = resized
+                }
+                if (attempt == MAX_COMPRESSION_ATTEMPTS) {
+                    throw IllegalArgumentException("ছবিটি ৫ MB-এর মধ্যে সংকুচিত করা যায়নি।")
                 }
             }
             throw IllegalArgumentException("ছবিটি ৫ MB-এর মধ্যে সংকুচিত করা যায়নি।")
