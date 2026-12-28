@@ -13,8 +13,8 @@
 - Old Admin App is the Existing Functionality Reference Source, not the complete feature specification.
 - Target architecture and approved feature plan define required scope.
 - Development strategy is: reuse proven working features; correct/complete defective or incomplete features; newly develop all target-required capabilities absent from source.
-- No Android application source has been migrated or implemented in Target.
-- This session updated documentation only. No application code, backend/database object, RPC, RLS, configuration, workflow or APK was changed.
+- Initial Android application scaffold is now present in Target (`:app`, Kotlin launcher shell and minimal Gradle project files); no business feature has been migrated yet.
+- This session added Android project/source files and continuity documentation. No backend/database object, RPC, RLS, production configuration, workflow or APK was changed.
 
 ## 2. Current feature and financial checkpoint
 
@@ -140,3 +140,22 @@ Stop repeating the Dashboard audit. Preserve the recorded findings. Establish th
 ## 10. Owner-directed development strategy update — 2026-12-29
 
 The owner explicitly instructed that the artificial Dashboard-first rule be removed. Target `MASTER_INSTRUCTION.md`, `PROJECT_GUIDE.md`, `docs/MASTER_ARCHITECTURE.md`, `docs/FEATURE_MIGRATION_STRATEGY.md` and `docs/CONTINUOUS_EXECUTION_PLAN.md` now use feature-driven, dependency-based delivery. Dashboard remains a required product capability with normal financial correctness and acceptance requirements, but it is not a gate for Orders or the rest of the app. Existing Dashboard audit evidence is retained; repeated audit-only work is not the next task. No app/backend code changed in this policy update.
+
+
+## 11. Android foundation checkpoint — 2026-12-29
+
+**Target main checkpoint:** `88f96a1a90e9afac00b202257503173a2f69dc7c` (this checkpoint will be amended by subsequent documentation commits).
+
+Implemented initial Android project scaffold:
+- Root Gradle settings/plugins/properties and Android `:app` module.
+- Package/application ID `com.mmbazaar.admin`.
+- Kotlin launcher `MainActivity` with a minimal Bengali bootstrap screen and system-bar inset handling.
+- Manifest with INTERNET only, backup disabled and cleartext traffic disabled.
+- Build baseline: AGP 8.10.0, Kotlin 2.2.10, compile/target SDK 36, min SDK 23, Java/Kotlin target 17.
+- Exact scope and limitations: `docs/ANDROID_FOUNDATION.md`.
+
+**Verification:** Source files were read back from Target main after each write. Local toolchain inspection found Java 21, no Gradle executable, and no Android SDK environment/path. Therefore Gradle sync/compile, lint, unit/UI/integration tests, install and runtime checks are NOT RUN. The project has no Gradle wrapper JAR/scripts; none were fabricated. No APK was built.
+
+**Not implemented:** Authentication/session, Supabase client/repositories, roles/permissions, sector routing, Dashboard, Orders, other business features, database migrations or backend changes. The bootstrap screen explicitly does not simulate login or business access.
+
+**Next:** Continue source-level audit/mapping of the existing Admin authentication/session and shell contracts, then inspect current backend Auth/RLS/API contracts read-only before implementing secure authentication. Do not expose business workspaces before backend authorization is established.
