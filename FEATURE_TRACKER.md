@@ -471,3 +471,23 @@ Not done: backend repository/RPC contract, image upload adapter, category refere
 ## 34. Owner-directed batch delivery cadence — 2026-12-29
 
 Use coherent end-to-end implementation batches instead of tiny isolated edits and repeated progress reports. Group safe, dependency-ready domain, data/repository, use-case, UI/state, permission, test and regression work; continue to the next unblocked batch within the session where practical. Reuse current audit evidence and do targeted inspection only. Mandatory documentation, Git/SHA, backend, financial, security and testing requirements remain in force. Report at meaningful milestones only, with concise chat updates and detailed evidence retained here and in the other continuity documents.
+
+
+## 35. OWN-002 Own Product repository/data integration — 2026-12-29
+
+**State:** IN PROGRESS (repository/data slice migrated; NOT VERIFIED / NOT ACCEPTED).
+
+Target implementation added:
+- `core/auth/AuthenticatedSupabaseRestGateway.kt`: narrow authenticated REST contract. Feature adapters do not receive access/refresh tokens.
+- `core/auth/SupabaseAuthClient.kt`: implements the gateway using the existing session mutex, refresh-token rotation and retry path. Request headers are forwarded without exposing token values; supported feature methods are GET, POST and PATCH.
+- `feature/ownbusiness/products/domain/OwnProductRepository.kt`: Own catalogue repository contract.
+- `feature/ownbusiness/products/data/OwnProductJsonMapper.kt`: maps only catalogue metadata and excludes stock/purchase cost from normal updates.
+- `feature/ownbusiness/products/data/SupabaseOwnProductRepository.kt`: paged reads and create/update/activate operations against canonical `own_products` only. New rows explicitly start with stock 0 to avoid the live table's legacy default of 50; later stock/cost movements remain Inventory/Purchases-owned. No hard-delete method is exposed because product deletion can damage linked historical order/product references.
+- `AdminApplication.kt`: composes one repository over the existing Auth client; no second Supabase client.
+- Added `OwnProductRepositoryTest.kt` and an authenticated REST gateway regression case in `SupabaseAuthClientTest.kt`.
+
+**Live backend evidence (read-only, active mm-bazaar project):** `public.own_products` exists with RLS enabled; the active policy is `own_products_admin_all` for authenticated users using/checking `private.can_manage_products()`. Authenticated has SELECT/INSERT/UPDATE/DELETE table grants, constrained by RLS. The table has an own-owner CHECK and a compatibility trigger to the legacy `products` shadow. The `admin_get_own_products()` RPC exists and is granted to authenticated, but Target uses a narrow direct table projection under RLS. No schema, policy, RPC, data or production configuration was changed.
+
+**Boundaries/limitations:** product adapter never writes `purchase_price`; only creation initializes stock to zero, and no later stock writer is exposed. Product image upload and category picker/active-category validation remain pending. No hard delete is exposed. UI/ViewModel, permission-denied UI states, integration/runtime checks and actual JUnit execution remain pending.
+
+**Verification:** every changed Target file was fetched after write and exact content verified. JUnit/Gradle/Android build NOT RUN: no Gradle executable/wrapper or Android SDK is installed. No live authenticated product operation was executed. OWN-002 remains IN PROGRESS / NOT VERIFIED / NOT ACCEPTED.
