@@ -21,7 +21,6 @@ data class OwnInventoryState(
     val permissionDenied: Boolean = false,
     val error: String? = null,
     val success: String? = null,
-    val historyNeedsRefresh: Boolean = false
 ) {
     val visibleProducts
         get() = products.filter {
@@ -46,7 +45,7 @@ class OwnInventoryController(
                 val snapshot = repository.fetchSnapshot()
                 mutableState.value = mutableState.value.copy(
                     isLoading = false, products = snapshot.products, snapshot = snapshot,
-                    historyNeedsRefresh = false, error = null
+                    error = null
                 )
             } catch (cancelled: CancellationException) {
                 mutableState.value = mutableState.value.copy(isLoading = false)
@@ -120,11 +119,6 @@ class OwnInventoryController(
                     currentSummary.copy(
                         stockUnits = currentSummary.stockUnits + quantity.toLong(),
                         stockValue = currentSummary.stockValue.add(nextStockValue.subtract(previousStockValue)),
-                        purchaseTotal = currentSummary.purchaseTotal.add(
-                            unitCost.multiply(BigDecimal.valueOf(quantity.toLong()))
-                                .setScale(2, java.math.RoundingMode.HALF_UP)
-                        ),
-                        purchaseUnits = currentSummary.purchaseUnits + quantity.toLong()
                     )
                 }
                 mutableState.value = latest.copy(
@@ -133,8 +127,7 @@ class OwnInventoryController(
                         if (summary == null) snapshot else snapshot.copy(summary = summary)
                     },
                     busyProductIds = latest.busyProductIds - productId,
-                    success = "ক্রয়ের তথ্য সংরক্ষিত হয়েছে। স্টক ও গড় ক্রয়মূল্য আপডেট হয়েছে।",
-                    historyNeedsRefresh = true
+                    success = "ক্রয়ের তথ্য সংরক্ষিত হয়েছে। স্টক ও গড় ক্রয়মূল্য আপডেট হয়েছে।"
                 )
             } catch (cancelled: CancellationException) {
                 mutableState.value = mutableState.value.copy(
@@ -188,8 +181,7 @@ class OwnInventoryController(
                         if (summary == null) snapshot else snapshot.copy(summary = summary)
                     },
                     busyProductIds = latest.busyProductIds - productId,
-                    success = "স্টক সমন্বয় সংরক্ষিত হয়েছে।",
-                    historyNeedsRefresh = true
+                    success = "স্টক সমন্বয় সংরক্ষিত হয়েছে।"
                 )
             } catch (cancelled: CancellationException) {
                 mutableState.value = mutableState.value.copy(
