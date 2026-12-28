@@ -44,3 +44,29 @@ A module is not complete because a directory, placeholder screen, plan or docume
 - Shared technical infrastructure is reusable, but business rules, state and financial ownership remain with their owning sector/feature.
 - Do not split every tiny UI control into a Gradle module; split at genuine capability boundaries.
 - All repository work is performed directly on main. No other branch or pull request may be created or used.
+
+## Migration evidence and status rules
+
+The tracker status above describes implementation capability status. Source migration progress must additionally be recorded using these states: NOT AUDITED / AUDITED / MAPPED / READY / MIGRATED / VERIFIED / ACCEPTED / BLOCKED.
+
+For every capability, add or link a record containing:
+- stable capability ID and sector/canonical owner;
+- source module, files, screen/route and callers;
+- existing behavior, actions, validation and state transitions;
+- backend tables, views, RPCs, triggers, RLS, APIs and external integrations;
+- permissions, data/financial ownership and dependencies;
+- target mapping, known gaps and migration notes;
+- test/acceptance criteria, regression evidence and verification level.
+
+Do not mark a capability MIGRATED merely because code was copied or a screen was created. VERIFIED requires actual checks and evidence. ACCEPTED requires all applicable acceptance criteria, including preserved behavior, to pass.
+
+## Mandatory migration order
+
+1. Current source Admin App and backend audit.
+2. Complete feature inventory and source-to-target mapping.
+3. Own Business Dashboard migration, functional/financial checks and regression checks.
+4. Dashboard acceptance gate.
+5. Only after Dashboard is ACCEPTED, begin dependent Orders work.
+6. Continue remaining capabilities in dependency order, then cross-feature/security/integration/financial regression.
+
+The old Admin App is the Existing Functionality Reference Source; this repository's master architecture is the Target Structure. Existing working behavior must be preserved unless a change or retirement is explicitly approved. Before adding a capability, check for an existing canonical implementation to prevent duplication.
