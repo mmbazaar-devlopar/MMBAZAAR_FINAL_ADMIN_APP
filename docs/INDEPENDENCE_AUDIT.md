@@ -220,3 +220,9 @@ Supplier remittance, COD and adjustments are distinct but incomplete: remittance
 No reseller capability owner exists in old Admin beyond an empty placeholder; User App/Website have no reseller integration and live backend has no reseller tables/RPCs/role predicate. The shell exposes the placeholder without a role gate, but it currently performs no data access. Target must create one canonical Reseller feature boundary and backend authorization rather than extend the placeholder.
 
 Explicit business rules already supplied cover fixed base price, reseller-added margin snapshots, MM customer collection and separate reseller payable. Approval/access, margin limits, payment evidence, fulfillment/delivery, refund allocation, settlement timing and deductions remain undefined. RES-001..004 are AUDITED (absent) and RES-005/006 are BLOCKED.
+
+## 20. CORE-002/003/004 staff and audit isolation evidence — 2026-12-29
+
+Staff Auth identity currently overlaps the customer profile owner: signup trigger creates users.role=customer for every Auth user, while Operations separately creates staff row. Customer list therefore includes staff. The customer block RPC is authorized for order/user managers and updates any users.id; login checks users.is_blocked before staff. This lets customer management mutate staff login state, violating feature isolation. Target must make customer-block and staff-activation separate canonical operations and ensure server-side target-role checks.
+
+Activity logs are not an independent immutable audit owner: only Admin can write/read, client writes are best-effort, and rows are mutable. ProductNotifications is an in-app stock/category counter, not generic notifications. No push backend exists. CORE-002/003/004 remain AUDITED (partial) / NOT VERIFIED; no RLS failure-isolation tests run.
