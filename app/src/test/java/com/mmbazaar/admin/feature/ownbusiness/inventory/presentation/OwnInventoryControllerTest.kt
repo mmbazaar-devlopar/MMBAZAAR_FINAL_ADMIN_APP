@@ -59,6 +59,11 @@ class OwnInventoryControllerTest {
             controller.adjustStock("p1", "-3", "Damaged units")
             assertEquals(1, repository.adjustmentCalls)
             assertEquals(7, controller.state.value.products.single().stock)
+            assertEquals(7L, controller.state.value.snapshot?.summary?.stockUnits)
+            assertEquals(
+                0,
+                controller.state.value.snapshot!!.summary.stockValue.compareTo(BigDecimal("700.00"))
+            )
         } finally { scope.cancel() }
     }
 
