@@ -26,7 +26,7 @@ The old `admin_get_own_inventory_summary()` RPC also returns historical purchase
 
 - `feature/ownbusiness/inventory/domain/OwnInventoryModels.kt`: current stock/product models, summary and adjustment-only repository contract.
 - `feature/ownbusiness/inventory/data/SupabaseOwnInventoryRepository.kt`: paged protected own_products read, current stock/value projection and authenticated adjustment RPC.
-- `feature/ownbusiness/inventory/presentation/OwnInventoryController.kt`: loading/search, serialized stock adjustment, permission-denied/error/success state and local post-success stock/value projection.
+- `feature/ownbusiness/inventory/presentation/OwnInventoryController.kt`: loading/search, serialized stock adjustment, permission-denied/error/success state and explicit authoritative reload requirement after a successful adjustment.
 - `feature/ownbusiness/inventory/presentation/OwnInventoryView.kt`: current stock/value summary, product list and stock-adjustment dialog.
 - Domain, adapter and controller test source covers non-negative adjustment, zero-delta rejection, protected table path and permission denial.
 
@@ -34,7 +34,7 @@ The old `admin_get_own_inventory_summary()` RPC also returns historical purchase
 
 - Inventory does not own purchase entry; see `docs/OWN_PURCHASE_IMPLEMENTATION_CONTRACT.md`.
 - No live inventory RPC was invoked; no stock or database data was changed.
-- Historical ledger lists/totals remain hidden because the existing summary RPC filters historical rows by current product owner.
+- Historical ledger lists/totals remain hidden because the existing summary RPC filters historical rows by current product owner. After an adjustment the controller marks the displayed snapshot stale and requires a fresh protected product read rather than projecting a possibly stale purchase cost locally.
 - The feature view is not routed/exposed. Backend identity helper defects remain unresolved; client-side permission state is not server authorization.
 - JUnit/Gradle/Android compile, UI and device tests are NOT RUN because Gradle/wrapper and Android SDK are unavailable. No APK built.
 - No schema, RPC, RLS, trigger, Edge Function, Storage or production change was made.
