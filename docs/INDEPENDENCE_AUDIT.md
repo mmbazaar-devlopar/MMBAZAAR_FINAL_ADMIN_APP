@@ -325,3 +325,12 @@ Target file: `app/src/main/java/com/mmbazaar/admin/core/auth/SupabaseAuthClient.
 Allowed dependency: Application composition root → shared Auth abstractions/adapters. Forbidden: Presentation or business features constructing independent Supabase clients, reading BuildConfig credentials directly, or accessing token storage. MainActivity only observes whether the Auth runtime is configured and exposes no business operation.
 
 Not verified: actual Gradle config precedence, generated BuildConfig values, runtime dependency graph, live Auth/RLS and feature import scan. Independence remains NOT VERIFIED. No backend changes.
+
+
+## 29. CORE-001 sign-in UI ownership and lifecycle boundary — 2026-12-29
+
+`MainActivity` owns only the authentication entry UI and its Activity-scoped coroutine lifecycle. It consumes the single `AdminSessionCoordinator` from `AdminApplication`; it does not access Supabase HTTP, REST tables, BuildConfig values, token contents or Keystore preferences directly. Password text is transient in the UI and cleared after sign-in attempt. UI states map from the coordinator and configuration availability.
+
+No business feature or sector destination is exposed from the Authenticated state. This is deliberate until server-side permission predicates and RLS/RPC consistency are verified. No cross-feature business dependencies were added.
+
+Not verified: runtime navigation/call graph, lifecycle rotation/process death, accessibility, keyboard, low-end performance, UI tests and Android build. Independence remains NOT VERIFIED.
