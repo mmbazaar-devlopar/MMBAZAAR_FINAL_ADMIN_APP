@@ -16,10 +16,10 @@
 - No Android application source has been migrated or implemented in Target.
 - This session updated documentation only. No application code, backend/database object, RPC, RLS, configuration, workflow or APK was changed.
 
-## 2. Current gate and financial checkpoint
+## 2. Current feature and financial checkpoint
 
-- Own Business Dashboard Acceptance Gate: **NOT PASSED**.
-- Dependent Orders migration/implementation: **BLOCKED until Dashboard is ACCEPTED with evidence**.
+- Dashboard source audit: **AUDITED; implementation and runtime verification pending**.
+- Orders: **NOT AUDITED / NOT BLOCKED BY DASHBOARD**. Its own source/backend mapping is required before implementation.
 - Supplier recognition policy is approved and documented:
   - Delivered order + commission confirmed due = Earned Profit.
   - Unpaid earned commission = Supplier Receivable.
@@ -30,7 +30,7 @@
 - Refunds, returns, cancellation-after-delivery, settlement adjustments and disputes remain subject to verified contracts and explicit rules; unresolved cases are OPEN/BLOCKED.
 - Reseller settlement timing/deductions, refund allocation and fulfillment/courier responsibilities remain OPEN.
 
-Previous Dashboard audit findings are historical evidence from the earlier report, not a fresh audit performed in this documentation update. The Dashboard gate remains NOT PASSED. Current source/backend state must be re-fetched before implementation.
+Recorded Dashboard source audit findings are retained as the current audit checkpoint. Do not repeat the same audit without changed/stale source/backend evidence or a specific implementation question. Dashboard implementation is scheduled as a normal feature according to app-wide dependencies; it does not gate Orders.
 
 ## 3. Permanent development strategy
 
@@ -92,12 +92,12 @@ Not performed:
 2. Audit current source Admin App main comprehensively at capability/action level.
 3. Audit User App/Website contracts and actual backend state.
 4. Complete source classifications and source-to-target mapping, including reusable code, corrections, gaps, backend dependencies, permissions, tests and independence.
-5. Continue Dashboard correction and verification work; do not begin dependent Orders until Dashboard gate passes.
-6. Proceed through remaining Own Business, Supplier and Reseller capabilities in dependency order.
+5. Build the Android app foundation and begin the earliest capability whose own source mapping, contract and dependencies are ready.
+6. Deliver Dashboard, Orders, remaining Own Business, Supplier and Reseller capabilities in practical dependency order; no Dashboard-first gate.
 
 ## 8. Completion statement
 
-This update establishes the permanent development strategy and aligns the project documents. It does **not** complete the Admin App, migrate application code, pass the Dashboard gate or establish production readiness.
+This update establishes the permanent development strategy and aligns the project documents. It does **not** complete the Admin App, migrate application code or establish production readiness.
 
 
 ## Standing execution mode
@@ -131,7 +131,12 @@ The owner has authorized safe, non-destructive end-to-end app development to con
 - No Target application source exists in the fetched Target repository state; `settings.gradle.kts` is absent (404). README describes repository as architecture/migration destination.
 - No Android build, unit/UI/integration tests, SQL execution, live RPC test, authenticated Admin permission test or financial source-record reconciliation was run.
 - No backend/database/configuration or production data was changed.
-- Dashboard Acceptance Gate remains NOT PASSED; dependent Orders remains BLOCKED.
+- Dashboard is audited but not implemented/verified. It does not block Orders or other features.
 
 ### Next action
-Continue the source Dashboard audit: trace all Dashboard sections/ViewModels/layout labels and data contracts; inspect the exact RPC schema/grants/RLS and order/product models; then audit remaining Own Business features and the User App/Website/backend contracts. Do not implement dependent Orders before Dashboard acceptance. Only move OWN-001 to MAPPED/READY after source and target mapping and reconciliation criteria are complete.
+Stop repeating the Dashboard audit. Preserve the recorded findings. Establish the new Android app foundation from verified target architecture and repository constraints; continue capability-level source/integration mapping and implement the next ready feature. Orders may proceed when its own mapping and dependencies are ready; Dashboard is not a gate.
+
+
+## 10. Owner-directed development strategy update — 2026-12-29
+
+The owner explicitly instructed that the artificial Dashboard-first rule be removed. Target `MASTER_INSTRUCTION.md`, `PROJECT_GUIDE.md`, `docs/MASTER_ARCHITECTURE.md`, `docs/FEATURE_MIGRATION_STRATEGY.md` and `docs/CONTINUOUS_EXECUTION_PLAN.md` now use feature-driven, dependency-based delivery. Dashboard remains a required product capability with normal financial correctness and acceptance requirements, but it is not a gate for Orders or the rest of the app. Existing Dashboard audit evidence is retained; repeated audit-only work is not the next task. No app/backend code changed in this policy update.
