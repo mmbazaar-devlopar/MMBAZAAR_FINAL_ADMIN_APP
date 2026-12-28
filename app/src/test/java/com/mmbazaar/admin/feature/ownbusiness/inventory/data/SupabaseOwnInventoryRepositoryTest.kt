@@ -61,6 +61,14 @@ class SupabaseOwnInventoryRepositoryTest {
         assertTrue(request.body!!.contains("\"p_unit_cost\":0"))
     }
 
+    @Test fun purchaseCostIsRoundedToLedgerTwoDecimalPlaces() = runBlocking {
+        val gateway = FakeGateway(ArrayDeque(listOf(SupabaseHttpResponse(200, "\"purchase-2\""))))
+        SupabaseOwnInventoryRepository(gateway).recordPurchase(
+            "p1", 2, BigDecimal("3.456"), "", "", ""
+        )
+        assertTrue(gateway.requests.single().body!!.contains("\"p_unit_cost\":3.46"))
+    }
+
     @Test fun adjustmentUsesVerifiedRpcAndRequiredReason() = runBlocking {
         val gateway = FakeGateway(ArrayDeque(listOf(SupabaseHttpResponse(200, "\"adjustment-1\""))))
         val repository = SupabaseOwnInventoryRepository(gateway)
