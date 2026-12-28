@@ -27,9 +27,7 @@ class OwnInventoryControllerTest {
             failure?.let { throw it }
             return OwnInventorySnapshot(
                 products = listOf(product),
-                summary = OwnInventorySummary(1, 10L, BigDecimal("1000.00"), BigDecimal.ZERO, 0L),
-                recentPurchases = emptyList(),
-                recentAdjustments = emptyList()
+                summary = OwnInventorySummary(1, 10L, BigDecimal("1000.00"))
             )
         }
 
