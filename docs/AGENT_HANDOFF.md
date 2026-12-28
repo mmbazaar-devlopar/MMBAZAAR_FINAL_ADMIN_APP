@@ -286,3 +286,12 @@ Exact environment check: `gradle :app:testDebugUnitTest` returned command not fo
 A source review found that restoreSession() signed out on any exception, including transient network or identity-query failure. That erased a potentially valid local refresh-token session and prevented a later retry. Target main now preserves the stored session on generic restore failure and reports Failed; explicit identity denial and invalid refresh-token handling still clear rejected sessions. Added a regression test in AdminAuthenticationDomainTest.kt.
 
 A local Kotlin 1.9.0 coroutine harness covering the equivalent coordinator/resolver/policy behavior passed the targeted retry-preservation assertion. Repository JUnit/Gradle/Android tests remain NOT RUN because Gradle and Android SDK are unavailable. No backend/database/production changes. Next: obtain a supported build environment and run the actual JUnit suite/Android compile, then address the backend identity predicate remediation only through reviewed migration and owner approval. Keep all business workspaces closed pending server-side authorization verification.
+
+## 33. Own Product domain implementation handoff — 2026-12-29
+
+Target main now has the first OWN-002 domain slice:
+- feature/ownbusiness/products/domain/OwnProduct.kt — own-catalog metadata with decimal-safe prices; no stock/cost ledger fields.
+- feature/ownbusiness/products/domain/OwnProductPolicy.kt — title/price validation and text normalization.
+- matching OwnProductPolicyTest.kt with four JVM cases.
+
+This follows the source audit: old OwnProductPolicy normalizes ownership to own; legacy editor also changes stock and purchase_price directly, which Target must not reproduce because Inventory/Purchases own those writes. No repository, UI, backend or database integration has been added yet. Tests are source-only and NOT RUN (no Gradle/wrapper/Android SDK). No production changes. Next: implement a read-only product list contract against the verified canonical backend projection and keep all stock/cost mutation out of the product catalogue.
