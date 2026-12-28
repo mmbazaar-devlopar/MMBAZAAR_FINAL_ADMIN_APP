@@ -307,3 +307,25 @@ RES-001..004 are AUDITED (source/backend absent) and not implemented; RES-005/00
 - No generic notifications, push-token or device-subscription table/Edge Function was found. ProductNotifications is only an in-app count of low/out-of-stock products and pending category reviews. Realtime events refresh open screens; they are not background push notifications.
 
 **Status:** CORE-002/003/004 AUDITED (partial), NOT VERIFIED. No Auth, staff, block-user, RLS matrix or activity-log runtime tests were run. No live mutation was made.
+## 22. Target authorization policy projection — 2026-12-29
+
+**Sub-capability:** CORE-001 client role/action projection. **State:** MIGRATED (client-side only); overall CORE-001 remains AUDITED (partial) / NOT VERIFIED.
+
+Target implementation:
+- `app/src/main/java/com/mmbazaar/admin/core/security/AdminAccessPolicy.kt`: strict role parser; separate AdminAccount and StaffAccount identity projections; fail-closed status/unknown-role handling; action policy aligned only to inspected backend helper groups.
+- `app/src/test/java/com/mmbazaar/admin/core/security/AdminAccessPolicyTest.kt`: focused JUnit tests.
+- `docs/AUTHORIZATION_CONTRACT.md`: verified scope, backend blockers and session requirements.
+- `app/build.gradle.kts`: JUnit 4.13.2 test dependency.
+
+Policy decisions grounded in inspected evidence:
+- Manager: product, order and user management.
+- Order Manager: order and user management.
+- Product Manager: product management only.
+- Staff/settings/activity administration: Admin only.
+- Supplier accounting (postgres-only operations) and Reseller access (no verified role/data contract): denied.
+- Staff identity uses staff.is_active and does not consume customer users.is_blocked; null status and unknown roles fail closed.
+
+Verification actually run: Kotlin 1.9.0 compiled the policy source independently; a local executable harness passed 18 focused assertions covering role parsing, action matrix, blocked/inactive/null states, customer/staff separation and unverified-area denial. The JUnit suite was added but not executed. Android Gradle build, app compilation, Supabase login/session, RLS/RPC authorization and device tests remain NOT RUN. No backend/database/production setting changed.
+
+Known server-side gaps remain: private.is_admin omits users.is_blocked; private.has_staff_role treats NULL is_active as active; is_admin_or_staff has no strict role allow-list; customer block RPC can target staff customer-profile rows; staff Auth/profile creation is non-transactional. This client policy does not repair those backend defects or authorize exposing business screens.
+
