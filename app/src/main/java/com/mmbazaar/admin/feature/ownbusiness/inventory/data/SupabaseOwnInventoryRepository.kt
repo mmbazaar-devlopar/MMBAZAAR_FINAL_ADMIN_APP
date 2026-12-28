@@ -8,7 +8,6 @@ import com.mmbazaar.admin.feature.ownbusiness.inventory.domain.OwnInventoryRepos
 import com.mmbazaar.admin.feature.ownbusiness.inventory.domain.OwnInventorySnapshot
 import com.mmbazaar.admin.feature.ownbusiness.inventory.domain.OwnInventorySummary
 import org.json.JSONArray
-import org.json.JSONObject
 import java.math.BigDecimal
 
 /**
@@ -54,23 +53,14 @@ class SupabaseOwnInventoryRepository(
             offset += PAGE_SIZE
         }
 
-        val summaryResponse = gateway.executeAuthenticated(
-            AuthenticatedSupabaseRequest(
-                method = "POST",
-                pathAndQuery = INVENTORY_SUMMARY_RPC,
-                body = "{}"
-            )
+        val summary = OwnInventorySummary(
+            productCount = products.size,
+            stockUnits = products.sumOf { it.stock.toLong() },
+            stockValue = products.fold(BigDecimal.ZERO) { total, product ->
+                total.add(product.purchaseUnitCost.multiply(BigDecimal.valueOf(product.stock.toLong())))
+            }
         )
-        requireSuccess(summaryResponse.statusCode)
-        val payload = JSONObject(summaryResponse.body)
-        return OwnInventorySnapshot(
-            products = products,
-            summary = OwnInventorySummary(
-                productCount = payload.optInt("product_count", products.size),
-                stockUnits = payload.optLong("stock_units", products.sumOf { it.stock.toLong() }),
-                stockValue = decimalOrZero(payload, "stock_value")
-            )
-        )
+        return OwnInventorySnapshot(products = products, summary = summary)
     }
 
     override suspend fun adjustStock(productId: String, quantityDelta: Int, reason: String): String {
@@ -104,7 +94,6 @@ class SupabaseOwnInventoryRepository(
     private companion object {
         const val PRODUCTS_PATH = "/rest/v1/own_products"
         const val PAGE_SIZE = 500
-        const val INVENTORY_SUMMARY_RPC = "/rest/v1/rpc/admin_get_own_inventory_summary"
         const val ADJUST_STOCK_RPC = "/rest/v1/rpc/admin_adjust_own_product_stock"
     }
 }
