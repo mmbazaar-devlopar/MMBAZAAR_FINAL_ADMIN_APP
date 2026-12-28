@@ -263,3 +263,10 @@ This document defines the target structure, not proof of implementation. Execute
 ## 18. Initial Android source checkpoint
 
 A minimal single-module Android application scaffold and launcher bootstrap UI were added to Target main on 2026-12-29. See `docs/ANDROID_FOUNDATION.md`, CORE-000 in `FEATURE_TRACKER.md` and the latest `docs/AGENT_HANDOFF.md`. This is not evidence that the architecture is fully implemented: authentication, authorization, backend contracts, feature modules/packages, business workflows, build/runtime tests and acceptance remain pending. Keep the implementation aligned with this architecture as capabilities are added.
+
+
+## 15. Authenticated REST and Own Product data composition
+
+The shared Auth platform is the sole owner of authenticated Supabase session transport, token refresh and request serialization. Feature data adapters consume `AuthenticatedSupabaseRestGateway`; they must not read tokens, instantiate independent Supabase clients or implement their own refresh flow. The application composition root constructs the shared Auth client once and injects it into feature adapters.
+
+Own Business Products owns catalogue metadata and its repository adapter targets only `public.own_products` under backend RLS. Inventory/Purchases own all subsequent stock quantity, purchase-cost, purchase and adjustment operations. New product creation initializes stock at zero to avoid the current live table default of 50; it does not create a purchase or stock movement. Product image upload/category validation and UI state remain separate pending contracts and implementation.
