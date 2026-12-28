@@ -305,3 +305,9 @@ Attempted `gradle :app:testDebugUnitTest`: command unavailable (exit 127). `./gr
 Target main adds a correction to AdminSessionCoordinator.restoreSession(): transient failures during server session or identity lookup now produce Failed without signing out and deleting the stored refresh-token session. A confirmed identity denial still triggers cleanup; invalid refresh-token responses continue to be handled by the Supabase adapter. Added a regression test for retry preservation.
 
 **Target commit:** the sequential code/test changes were committed to main and verified by rereading both files. A local Kotlin 1.9.0 coroutine harness for the equivalent coordinator/resolver/policy flow passed the targeted retry-preservation assertion. The repository JUnit suite and Android build were NOT RUN: no Gradle executable/wrapper or Android SDK is available. No backend/database/production change. CORE-001 remains IN PROGRESS / NOT VERIFIED.
+
+## 33. Own Product domain foundation — 2026-12-29
+
+Added the first bounded OWN-002 target implementation slice: OwnProduct domain model, pure OwnProductPolicy normalization/validation and four JVM test cases. Product domain excludes stock and purchase-cost mutation so Inventory/Purchases remain the only intended owners of those operations. Source reference: old Admin main 61238507665b0f7abcc3828fe9992548359a946a, recorded OWN-002 audit.
+
+This is not a complete product feature. Repository/API mapping, editor/list UI, category/image integration, authorization and RLS, test execution and regression remain pending. Gradle/JUnit/Android build not run because Gradle and Android SDK are unavailable. No backend/database/production changes. OWN-002 remains IN PROGRESS / NOT VERIFIED.
