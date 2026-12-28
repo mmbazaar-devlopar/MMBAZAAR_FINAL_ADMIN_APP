@@ -1,7 +1,7 @@
 # MASTER ARCHITECTURE — MM BAZAAR FINAL ADMIN APP
 
 **Document role:** Authoritative Final Target Structure and technical architecture.  
-**Implementation status:** Partial Android source scaffold exists; business features, backend integration and runtime verification remain pending.  
+**Implementation status:** Android scaffold, Supabase Auth adapter, Android Keystore session storage, application composition root and sign-in entry UI source implementations exist. Business features, server-side authorization remediation, Gradle compilation and runtime verification remain pending.  
 **Product shape:** One Android Admin App with three separately governed business sectors.
 
 ## 1. Target scope and authority
