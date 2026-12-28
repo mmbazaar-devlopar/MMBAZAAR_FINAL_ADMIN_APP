@@ -414,3 +414,9 @@ Read-only backend function definition confirms SECURITY DEFINER plus private.can
 A standalone kotlinc smoke harness for equivalent Own Orders domain/controller logic passed five assertions covering load, search, status filtering and 403 denial; this is not the repository JUnit suite or full Android source compile. JUnit/adapter tests and Android compile/UI/runtime/live RPC tests NOT RUN; no Gradle executable/wrapper or Android SDK is available. No backend/database/production mutation and no APK build. UI is not routed pending auth/authorization remediation and runtime role verification. OWN-005 full capability remains IN PROGRESS / NOT VERIFIED / NOT ACCEPTED; physical delete/refund and status-transition defects remain unresolved.
 
 **Next:** continue safe read-only Orders detail/status-history projection only after verifying its source/backend contract; keep all financial or destructive actions excluded until their own contracts and approvals are settled. Continue other unblocked capability work without waiting for Dashboard.
+
+## 23. Own Orders read-only detail interaction — 2026-12-29
+
+Target main adds click-to-open read-only detail dialog in OwnOrdersView. It shows only existing verified list projection fields and explicitly states that order total/payment method do not confirm collection. No new backend field or RPC, mutation action, supplier operation, refund/delete/status transition or channel attribution was introduced. Status history and item-level detail are not yet rendered because their exact JSON structures remain unverified. The component remains unrouted pending Auth/server authorization verification. Android/JUnit/UI tests NOT RUN; no backend/database change.
+
+Target commit: c6067428004ae4135982e7c3c3536e1469129132. Next: verify source mapper's item/status_history JSON contracts before adding detailed projections; continue Auth authorization remediation only with owner approval for live security changes.
