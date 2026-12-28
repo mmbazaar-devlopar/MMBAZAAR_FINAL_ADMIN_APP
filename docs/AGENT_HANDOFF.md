@@ -179,3 +179,11 @@ No live sync/financial mutations or tests were run. Next: map Supplier-owned ful
 Old Admin has only an empty ResellerSectorFragment placeholder; User App and Website have no reseller paths. Live backend has no reseller tables/RPCs or enforced reseller role. The placeholder is exposed without a role check but has no data access. Target has no reseller code or Supabase folder.
 
 Preserve the user's explicit base-price/margin snapshots and MM collection ownership. Do not invent reseller approval/access, margin caps, payment verification, fulfillment/delivery responsibility, refund allocation, payout timing or deductions. RES-001..004 are source/backend absent; RES-005/006 remain policy-blocked.
+
+## 21. Staff/permissions/logs handoff — 2026-12-29
+
+Critical identity defect: staff creation calls Auth signup, and the live on_auth_user_created trigger creates a users row with role=customer. CustomerRepository lists role=customer; AuthRepository checks users.is_blocked before staff. The manager/order_manager-authorized admin_set_user_blocked RPC can update any users.id without excluding staff, so blocking a staff row from the customer screen denies the next staff login even if staff.is_active is true. No live change made.
+
+Other findings: private.is_admin ignores users.is_blocked; has_staff_role treats null is_active as true; is_admin_or_staff accepts any active staff role. Staff creation is Auth signup then separate staff insert with no rollback. Activity logs are Admin-only and mutable, have no actor_id/entity/before-after fields, and non-Admin best-effort log inserts fail. No generic push notification backend exists; ProductNotifications is only an in-app summary.
+
+Next: design a safe staff/customer identity boundary and server-side block target restriction, then implement role-gated Target staff management and append-only audit events only after reviewed backend contract.
