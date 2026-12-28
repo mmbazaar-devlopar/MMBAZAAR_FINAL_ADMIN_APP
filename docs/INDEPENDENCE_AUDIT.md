@@ -409,3 +409,17 @@ The canonical Own Products data boundary now contains `OwnProductImageContentRea
 Allowed dependency: the future Own Product presentation host supplies a picker URI to this reader, then passes the returned JPEG bytes to the existing Own Product controller/repository contract. The reader has no network, repository, token, storage, database or cross-sector access. It does not request storage permissions or retain the URI.
 
 The reader is not host-wired and the screen remains unrouted. Activity Result lifecycle, picker callback, actual device EXIF/large-image/low-memory behavior and compile/test evidence remain NOT VERIFIED. No backend/database/storage change. OWN-002 independence remains NOT VERIFIED / NOT ACCEPTED.
+
+
+## 36. OWN-003 Own Inventory canonical ownership and backend boundary — 2026-12-29
+
+**Canonical owner:** MM BAZAAR → Own Business → Inventory/Purchases.
+
+- Own Products owns catalogue metadata and image/category/selling-price operations. Inventory owns stock, purchase-cost and adjustment operations.
+- Inventory reads the RLS-protected `own_products` projection under `own_products_admin_all` and `private.can_manage_products()`. It does not query the publicly-readable `products` table for sensitive purchase-cost data.
+- Existing inventory RPCs remain the only Target stock/cost writers. They update the legacy `products` compatibility surface; the existing synchronization trigger mirrors the resulting stock/cost to `own_products`. Target does not directly patch either table for stock/cost.
+- Shared Auth remains the only owner of tokens and authenticated REST transport. Inventory has no token access, independent Supabase client or cross-sector repository access.
+- Controller serializes purchase/adjustment mutations, rejects zero adjustment/invalid quantity/negative unit cost and locally projects only the verified backend weighted-average/stock formulas after a successful RPC.
+- Summary and ledger read uses the existing guarded `admin_get_own_inventory_summary` RPC. Target ignores its sales/COGS/gross-profit keys because the live formula classifies historical orders using current product ownership/current cost fallback. Those metrics are not imported into Inventory or Finance.
+
+**Not verified:** UI is not routed; Android/JUnit/device runtime tests and authenticated positive/negative RPC tests have not run. The summary returns latest 100 purchase/adjustment rows only. No live RPC, database, RLS, trigger or storage write was performed. OWN-003 independence remains NOT VERIFIED / NOT ACCEPTED.
