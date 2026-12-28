@@ -385,3 +385,11 @@ Historical purchase totals/lists remain hidden because the existing summary RPC 
 **Files changed:** purchase domain contract, Supabase purchase adapter, purchase controller, purchase view, controller test, purchase implementation contract, feature tracker, project status and handoff/independence notes.
 
 **Verification:** each Target file was fetched from latest main before write, updated sequentially using its current blob SHA, then fetched again and checked for the intended content. No Gradle executable, wrapper or Android SDK is available in this environment; JUnit, Android compilation, UI/device tests and live RPC tests are NOT RUN. No backend/database/production changes and no APK build. OWN-004 remains IN PROGRESS / NOT VERIFIED / NOT ACCEPTED.
+
+## 15. OWN-005 read-only Own Orders slice — 2026-12-29
+
+Target main now contains the first bounded Own Orders slice: read-only order projection, search/status filtering, authenticated RPC adapter with 500-row pagination, controller, native list view, adapter/controller test source and shared-Auth application composition. The component is not routed and exposes no mutation actions.
+
+Live read-only function-definition inspection confirmed public.admin_get_orders() returns the documented order projection and checks private.can_manage_orders(). The RPC does not return source/order_source, so App/Web attribution is omitted. Customer total_amount is labelled only as order total; no revenue, cash-received or payment-confirmation inference. Supplier fulfillment remains Supplier-owned. No status mutation, refund, physical delete, note write, courier or fulfillment action.
+
+A standalone Kotlin smoke harness passed four query/status-filter assertions against an equivalent domain implementation. This is not the repository JUnit suite. Adapter/controller JUnit, Android compile, UI/device and authenticated live RPC tests NOT RUN; no Gradle executable/wrapper or Android SDK is available. No backend/database/production changes and no APK build. OWN-005 remains IN PROGRESS / NOT VERIFIED / NOT ACCEPTED; full migration remains blocked on auth/authorization remediation and unsafe delete/refund/transition semantics. See docs/OWN_ORDERS_READ_ONLY_IMPLEMENTATION_CONTRACT.md.
