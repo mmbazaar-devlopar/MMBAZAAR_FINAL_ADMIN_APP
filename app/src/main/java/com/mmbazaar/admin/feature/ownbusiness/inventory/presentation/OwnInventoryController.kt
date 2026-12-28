@@ -78,11 +78,17 @@ class OwnInventoryController(
         val product = current.products.firstOrNull { it.id == productId } ?: return
         if (current.busyProductIds.isNotEmpty() || current.isLoading) return
         val quantity = quantityText.trim().toIntOrNull()
-        val unitCost = unitCostText.trim().toBigDecimalOrNull()
+        val enteredUnitCost = unitCostText.trim().toBigDecimalOrNull()
+        val unitCost = enteredUnitCost?.setScale(2, java.math.RoundingMode.HALF_UP)
+        val maxUnitCost = BigDecimal("9999999999.99")
+        val maxPurchaseTotal = BigDecimal("999999999999.99")
         if (quantity == null || quantity <= 0 || unitCost == null ||
-            unitCost < BigDecimal.ZERO || !unitCost.toDouble().isFinite()
+            unitCost < BigDecimal.ZERO || unitCost > maxUnitCost ||
+            unitCost.multiply(BigDecimal.valueOf(quantity.toLong())) > maxPurchaseTotal
         ) {
-            mutableState.value = current.copy(error = "ক্রয়ের পরিমাণ ও একক মূল্য সঠিকভাবে লিখুন।")
+            mutableState.value = current.copy(
+                error = "ক্রয়ের পরিমাণ ও একক মূল্য সঠিকভাবে লিখুন (একক মূল্য সর্বোচ্চ ২ দশমিক)।"
+            )
             return
         }
         val projected = runCatching {
