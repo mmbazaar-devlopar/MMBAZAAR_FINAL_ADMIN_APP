@@ -98,4 +98,13 @@ Not performed:
 ## 8. Completion statement
 
 This update establishes the permanent development strategy and aligns the project documents. It does **not** complete the Admin App, migrate application code, pass the Dashboard gate or establish production readiness.
-\n\n## Standing execution mode\n\nThe owner has authorized the agent to continue the approved end-to-end app development when instructed “কাজ চালিয়ে যাও” / “continue”. The next task is determined by the earliest incomplete, unblocked item in `FEATURE_TRACKER.md` and the phase order in `docs/CONTINUOUS_EXECUTION_PLAN.md`. The agent must verify prior work, implement and test safe authorized work, and update this status, tracker and handoff. Do not ask the owner to repeatedly choose routine engineering steps. This does not authorize destructive production changes, invented business rules, production deployment, APK builds or writes outside Target `main`.\n
+
+
+## Standing execution mode
+
+The owner has authorized the agent to continue the approved end-to-end app development when instructed “কাজ চালিয়ে যাও” / “continue”. The next task is determined by the earliest incomplete, unblocked item in `FEATURE_TRACKER.md` and the phase order in `docs/CONTINUOUS_EXECUTION_PLAN.md`. The agent must verify prior work, implement and test safe authorized work, and update this status, tracker and handoff. Do not ask the owner to repeatedly choose routine engineering steps. This does not authorize destructive production changes, invented business rules, production deployment, APK builds or writes outside Target `main`.
+
+
+## Standing execution mode
+
+The owner has authorized safe, non-destructive end-to-end app development to continue when instructed “কাজ চালিয়ে যাও” / “continue”. The next task is selected from the earliest incomplete, unblocked item in `FEATURE_TRACKER.md` and `docs/CONTINUOUS_EXECUTION_PLAN.md`. Verify previous work, implement and test authorized tasks, then update status, tracker and handoff. Do not ask the owner to repeatedly choose routine engineering steps. Production/destructive database changes, invented business policy, deployment/release, APK builds and writes outside Target `main` still require explicit approval.
