@@ -74,7 +74,7 @@ The rows below are target audit scopes, not proof of implementation or independe
 
 | Capability ID | Capability / sector | Canonical owner | Source / target mapping | Backend and permission evidence | Independence tests | Status |
 |---|---|---|---|---|---|---|
-| OWN-001 | Dashboard — MM BAZAAR | Own Dashboard | Source/target sub-feature map pending | Not fully verified | Not run | NOT VERIFIED |
+| OWN-001 | Dashboard — MM BAZAAR | Own Dashboard | Source: `MM_BAZAAR_ADMIN_APP` main `6123850`; audited Dashboard VM/domain/sections/finance RPC. Target mapping pending | Dashboard repository aggregates owned datasets through a read-only projection; finance/permissions/RPC and realtime refresh boundaries require verification | Not run; source shows section-scoped loading, but no runtime isolation evidence | AUDITED / NOT VERIFIED |
 | OWN-002 | Products/catalog | Own Products | Pending audit | Not verified | Not run | NOT VERIFIED |
 | OWN-003 | Inventory/stock | Own Inventory | Pending audit | Not verified | Not run | NOT VERIFIED |
 | OWN-004 | Purchases/costs | Own Purchases | Pending audit | Not verified | Not run | NOT VERIFIED |
@@ -122,3 +122,16 @@ Accept independence only when:
 ## Continuous independence verification
 
 Independence is verified incrementally during each capability's design, implementation and acceptance, not only in a final audit. Follow `docs/CONTINUOUS_EXECUTION_PLAN.md`; record actual owners, imports, calls, data writers, contracts, RLS/permissions and test evidence as each capability advances. Documentation or folder structure alone never proves runtime independence.
+
+
+## 9. OWN-001 source boundary evidence — 2026-12-29
+
+Source checkpoint: `mmbazaar-devlopar/MM_BAZAAR_ADMIN_APP` main `61238507665b0f7abcc3828fe9992548359a946a` (read-only). Dashboard has one aggregate `DashboardRepository` contract and section-owned data contracts. `DashboardViewModel` composes section dataset requirements, caches loaded dataset keys, serializes refresh with a mutex and routes realtime table changes to loaded datasets. This is a useful separation pattern, but it does not prove feature independence or backend authorization.
+
+Observed boundary risks requiring follow-up:
+- Dashboard aggregate repository reads orders, products, suppliers, users, chats, expenses, activity logs and financial summary across owners; verify this remains read-only and is not reused as a business-feature writer.
+- Dashboard refresh table list omits `supplier_settlement_adjustments`, so finance projection may become stale after an adjustment.
+- Finance summary is a SECURITY DEFINER RPC guarded by `private.can_manage_orders()` in the source migration; actual authenticated Admin/manager/least-privilege behavior and grants/RLS are not runtime-verified.
+- `supplier_collected` is a compatibility key for supplier product sale value, not supplier COD cash; UI wording currently risks a semantic ownership leak.
+
+Status: source audit is partial. No independence PASS, no permission PASS and no runtime failure-isolation test is claimed. Target app has no Android Gradle source yet; actual Target-side independence cannot be tested until implementation exists.
