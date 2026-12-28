@@ -237,3 +237,9 @@ Old Admin staff UI creates Auth users through secondary signup, then separately 
 Staff table RLS is Admin-only; the old UI supports manager/order_manager/product_manager and only name/role edits plus activation. Creation is two separate operations with no rollback. Activity logs have only action/by/time, are mutable by Admin, and reject non-Admin inserts; old client log writes are best-effort, so non-Admin actions are not reliably recorded. No generic push-notification tables or functions exist; ProductNotifications only shows in-app stock/category counts.
 
 No live changes or runtime permission tests were run. CORE-002/003/004 remain AUDITED (partial) / NOT VERIFIED.
+## 14. Target authorization implementation checkpoint — 2026-12-29
+
+Added a bounded client-side authorization projection under `app/src/main/java/com/mmbazaar/admin/core/security/AdminAccessPolicy.kt`, a JUnit test suite, JUnit dependency and `docs/AUTHORIZATION_CONTRACT.md`. It strictly parses the four inspected roles, models Admin and Staff identities separately, denies unknown/null status, excludes customer-profile block state from staff identity, maps only verified backend role groups, and denies supplier-accounting/reseller actions pending verified client contracts.
+
+Kotlin 1.9.0 standalone compilation succeeded and 18 executable policy assertions passed. JUnit tests were added but not run. Android Gradle build and runtime tests remain NOT RUN because Gradle and Android SDK are unavailable. No backend/database/production setting changed. CORE-001 overall remains AUDITED (partial) / NOT VERIFIED; this is not server-side authorization. Known live backend identity defects remain unresolved and require reviewed/approved migration before secure sign-in acceptance.
+
