@@ -68,3 +68,21 @@ An independence audit is accepted only when:
 - the audit date, source commit, destination commit and backend/environment inspected are recorded.
 
 **Current state:** Template created only. No code or backend independence has yet been verified.
+
+
+## Source migration classification and independence evidence
+
+Independence must be checked after each capability is classified and mapped. The old Admin App is a reference source, not the complete target feature inventory. The target plan may require capabilities that are missing from the old app.
+
+For every logical feature/sub-feature, record:
+- source classification: `EXISTING_AND_WORKING`, `EXISTING_BUT_DEFECTIVE_OR_INCOMPLETE`, `MISSING_FROM_SOURCE`, or `DUPLICATE_OR_RETIREMENT_REVIEW`;
+- exact source path and observed behavior, or evidence that no source implementation exists;
+- reusable UI/components/logic and why they are safe to reuse;
+- defects and missing behavior requiring correction/development;
+- target sector, canonical owner and target path;
+- backend/data owner, permissions, callers and allowed/forbidden dependencies;
+- tests, regression evidence and verification level.
+
+Do not infer independence from a folder structure or copied source. Test actual imports, calls, data writes, permissions and failure boundaries. The complete classification and migration workflow is mandatory in `docs/FEATURE_MIGRATION_STRATEGY.md`.
+
+The three target sectors are MM BAZAAR (Own Business), MM BAZAAR (Supplier) and MM BAZAAR (Reseller). Each feature must have one canonical owner; shared technical services do not merge sector-specific rules, state or ledgers.
