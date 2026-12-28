@@ -131,3 +131,11 @@ Expanded old Admin read-only inspection to the Application composition root, Aut
 Live permission predicates clarified: product actions are Admin, manager and product_manager; order and user actions are Admin, manager and order_manager. Correction to earlier partial note: `private.can_manage_products()` exists and includes product_manager. Critical mismatch: `private.is_admin()` does not test `users.is_blocked`, so the client block check is not a server-side access boundary. This needs impact/rollback review and owner approval before a live fix. Reviewed anon guest-order/token and order-tracking RPCs have token/hash validation or phone/order-code throttling; preserve their customer-facing contracts. No backend changes or mutating RPC calls were made.
 
 Next: complete the admin RPC action-to-role matrix and shell gating map, then implement Target auth/session against the verified contract. CORE-001 remains NOT VERIFIED; no app code/build/login test has been completed.
+
+## 14. OWN-005 Orders audit handoff — 2026-12-29
+
+Old Admin Orders domain/data/UI and live orders schema/RLS/RPCs were inspected read-only. Customer checkout contract is shared by User App and Website via `place_order_with_guest_token`; server prices, stock, variants, coupons and totals remain authoritative. Public response strips internal purchasePrice/supplierId snapshots.
+
+Do not migrate `admin_delete_order` as-is: it physically deletes orders including cancelled/refunded records. Refund approval is only a status update plus stock/supplier-bill reversal; no money-refund ledger is recorded. `admin_update_order_status` needs tests/fixes for delivered/completed-to-cancelled transitions and zero/missing supplier purchase-price snapshots. Do not treat the Orders screen delivered total as revenue. Supplier fulfillment currently embedded in Orders must have a single Supplier-sector owner in Target.
+
+Next: finish action/transition map and cross-app checkout contract comparison, then map a non-destructive target order lifecycle. No Target Orders implementation or live DB changes yet.
