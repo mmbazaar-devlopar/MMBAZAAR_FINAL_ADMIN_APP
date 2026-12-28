@@ -527,3 +527,5 @@ Target changes:
 - Added deterministic repository/controller test cases for request contract, invalid JPEG rejection, permission denial and draft update.
 
 Backend/database/storage were not changed and the Edge Function was not invoked. JUnit/Gradle/Android build and authenticated staging upload tests remain NOT RUN. See `docs/OWN_PRODUCT_IMAGE_UPLOAD_CONTRACT.md`. The image picker, orientation/downsampling/compression, host wiring, orphan cleanup policy and server-side permission verification remain open. Do not route the catalogue screen yet.
+
+**Target main checkpoint:** `189461cdb4556296a1fee707db232657e4154c3e` (the current implementation/documentation batch was committed sequentially to `main`; the final note commit may advance this SHA).
