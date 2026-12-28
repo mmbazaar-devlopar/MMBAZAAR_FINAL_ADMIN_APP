@@ -1,57 +1,239 @@
 # MASTER ARCHITECTURE — MMBAZAAR FINAL ADMIN APP
 
-Status: Approved target architecture proposal; implementation and migration are not yet verified.
+**Document role:** Authoritative target architecture for the final Android Admin App.  
+**Implementation status:** Architecture specification only. The current application source, backend implementation and migration are not yet verified against this target.
 
-## 1. Product goal
+## 1. Purpose, scope and architectural outcomes
 
-Build one Android Admin App for three distinct MM BAZAAR business sectors. The sectors share platform infrastructure but retain separate workflows, authorization, financial ownership and reporting.
+The Admin App is one Android application that operates three distinct MM BAZAAR business sectors:
 
-### Business sectors
-1. **MM BAZAAR — Own Business:** MM BAZAAR owns the products/inventory and operates the sales flow.
-2. **MM BAZAAR — Supplier Business:** supplier-owned products are sold through MM BAZAAR's customer channels under the confirmed supplier workflow.
-3. **MM BAZAAR — Reseller Business:** resellers source products/prices from MM BAZAAR, collect customer orders themselves, and submit those orders to MM BAZAAR. MM BAZAAR collects the customer payment. Resellers add their own margin to the MM BAZAAR-provided base price.
+1. **Own Business:** MM BAZAAR owns products and inventory and operates its own sales, fulfilment and financial flow.
+2. **Supplier Business:** supplier-owned products are sold through MM BAZAAR customer channels under the confirmed supplier workflow.
+3. **Reseller Business:** resellers independently collect orders from their own customers and submit them to MM BAZAAR. MM BAZAAR collects customer payment. MM BAZAAR supplies a fixed base price and the reseller adds a separate margin.
 
-## 2. Application entry and navigation
+The architecture must provide:
+- clear business and data ownership;
+- feature-level independence down to each small logical capability;
+- controlled, explicit communication between features;
+- separate sector permissions, workflows, ledgers and reporting;
+- reliable integration with the existing User App, Website, backend and supplier services;
+- preservation of existing Admin App behavior during migration;
+- testable boundaries and observable failures.
 
-- Authenticate the admin/staff member.
-- Resolve their assigned sectors, modules and actions.
-- Show only authorized sectors. Super Admin may access all sectors.
-- Provide a distinct sector workspace with its own dashboard and navigation.
-- Provide a controlled Global Overview for authorized Super Admin users.
-- Preserve existing Admin App navigation and features during migration; map them into this target structure only after an audit.
+This is a **single Android application architecture**. Feature independence means bounded responsibility, controlled dependencies, independently testable behavior and reasonable fault containment. It does not promise separate operating-system processes, independent deployment or immunity from shared Android-process, device, backend or infrastructure failures.
 
-## 3. Logical platform layers
+## 2. Architecture principles and non-goals
 
-### Core platform
-- Authentication and session management
-- Admin/staff identity
-- Roles and permissions
-- Navigation and design system
-- Networking and API client
-- Error handling and observability
-- Notification infrastructure
-- Activity/audit logging
-- Shared search primitives
-- Configuration
+### 2.1 Mandatory principles
 
-### Sector feature domains
-- Own Business
-- Supplier Business
-- Reseller Business
+1. **Business ownership first:** a feature and its data belong to an explicitly identified business domain.
+2. **Feature independence:** every logical capability owns its implementation responsibilities and exposes only a narrow public contract.
+3. **One-way dependencies:** dependencies point toward stable abstractions and shared technical foundations, never toward another feature's private implementation.
+4. **Backend authority:** the backend is authoritative for authorization, persisted business state and money-affecting calculations.
+5. **No silent business assumptions:** confirmed rules in `docs/BUSINESS_RULES.md` are binding; unresolved decisions remain open.
+6. **Preserve before refactor:** existing working behavior and integration contracts must be audited and preserved before architectural migration.
+7. **Evidence-based structure:** package and Gradle boundaries follow real responsibilities and existing project constraints, not diagrams alone.
+8. **Failure containment:** feature errors should be handled at the feature boundary and should not unnecessarily disable unrelated workflows.
+9. **Traceability:** privileged actions, financial events, state transitions and integration failures must be auditable.
+10. **No duplicate source of truth:** reuse canonical backend records and contracts rather than creating parallel versions of products, customers, orders or balances.
 
-Each domain has its own presentation, domain rules, repositories/data access, permission requirements and financial ownership.
+### 2.2 Non-goals
 
-### Integration layer
-- Supabase/backend data access
-- Existing User App checkout and order integration
-- Existing Website checkout and order integration
-- Supplier API/import integration
-- WhatsApp or supplier-app handoff where already supported
-- Courier/delivery and payment integration, subject to current contracts
+- Do not create a Gradle module for every screen control, field or tiny widget.
+- Do not duplicate common infrastructure separately in every feature.
+- Do not combine sector-specific business logic into a generic shared business layer.
+- Do not create tables, RPCs, APIs, services or folders merely because they appear in this document.
+- Do not claim feature-level independence means separate deployment or total fault isolation.
+- Do not redesign a working feature solely to make the code resemble the proposed structure.
 
-## 4. Android modular structure (logical target)
+## 3. Business domains and ownership boundaries
 
-Use this as a capability map, not an instruction to blindly create every directory. Preserve and adapt existing Gradle modules after source audit.
+### 3.1 Own Business
+
+Own Business owns its product catalogue, inventory, stock movements, purchases and costs, sales, customer collections, refunds/adjustments, delivery costs and profit.
+
+Own Business features may reuse neutral platform services, but must not read or mutate Supplier or Reseller ledgers as if those records were their own.
+
+### 3.2 Supplier Business
+
+Confirmed supplier flow:
+
+1. Supplier products are imported through supplier APIs.
+2. Customers place orders through the MM BAZAAR User App or Website.
+3. MM BAZAAR forwards orders to the supplier through WhatsApp or the supplier app, according to the existing supported workflow.
+4. MM BAZAAR prepays the supplier delivery charge.
+5. Supplier delivers and collects customer payment.
+6. Supplier retains the agreed product price and remits MM BAZAAR's configured profit/commission through supported channels such as bKash, Nagad or cash.
+
+Ownership and accounting boundaries:
+- Supplier-collected COD is not MM BAZAAR cash.
+- Supplier product price, MM BAZAAR profit/commission, supplier receivable/remittance and prepaid delivery expense remain separately identifiable.
+- The configured profit calculation basis must be verified against current source integration and backend behavior before any formula is changed.
+- Supplier API credentials and internal wholesale/financial fields must not leak into public client payloads.
+
+### 3.3 Reseller Business
+
+Confirmed reseller flow:
+1. A reseller independently collects an order from their own customer.
+2. The reseller submits the order to MM BAZAAR.
+3. MM BAZAAR validates and administers the order.
+4. MM BAZAAR collects the customer payment.
+5. The order retains the MM BAZAAR base price and reseller-added margin as separate order-time snapshots.
+
+Pricing:
+- MM BAZAAR controls the fixed base/supply price.
+- The reseller adds their own margin.
+- Customer-facing price is base price plus reseller margin, subject to separately approved delivery, discount and adjustment rules.
+- A reseller cannot change the MM BAZAAR base price.
+- Example only: BDT 500 base price + BDT 100 margin = BDT 600 before other charges or adjustments. This is not a final settlement formula.
+
+Reseller financial records must distinguish:
+- base-price entitlement of MM BAZAAR;
+- reseller margin;
+- customer-facing total;
+- amount collected by MM BAZAAR;
+- delivery and other separately defined charges;
+- refunds, returns, discounts and adjustments;
+- reseller payable and settlement history.
+
+Do not assume when margin becomes payable or what deductions apply until the business owner confirms settlement policy. Packing, courier booking, delivery failure and return pickup responsibilities are also open and must not be silently assigned.
+
+### 3.4 Cross-sector overview
+
+An authorized Global Overview may show labelled metrics from all sectors. It must not combine unlike cash flows or imply that supplier COD or reseller margin is MM BAZAAR sales revenue. Every metric must retain its sector, source and definition.
+
+## 4. Logical system architecture
+
+The application is organized into four responsibility areas:
+
+### 4.1 Android application shell
+- application startup and dependency composition;
+- authentication entry and session routing;
+- authorized sector selection;
+- top-level navigation and deep-link routing;
+- global error presentation and app lifecycle coordination.
+
+The shell coordinates features. It must not become the owner of sector business rules or feature-specific persistence.
+
+### 4.2 Shared technical platform
+- common types and result/error primitives;
+- design system and reusable neutral UI components;
+- navigation primitives;
+- network client and transport configuration;
+- local persistence primitives where justified;
+- authentication/session primitives;
+- security and permission evaluation helpers;
+- notification delivery infrastructure;
+- logging, audit transport and observability;
+- configuration and environment handling.
+
+Shared platform code must remain business-neutral. It may provide mechanisms, not decide sector-specific business policy.
+
+### 4.3 Business and administration features
+- Own Business capabilities;
+- Supplier Business capabilities;
+- Reseller Business capabilities;
+- administration capabilities such as staff, roles and permissions;
+- shared operational capabilities such as search, activity and notifications.
+
+Each feature has its own bounded responsibility and public contract.
+
+### 4.4 Integration adapters
+- backend/Supabase or currently adopted backend services;
+- User App order and checkout contracts;
+- Website order and checkout contracts;
+- supplier API and order handoff adapters;
+- payment, courier or messaging integrations where verified and approved.
+
+Adapters translate external contracts into internal feature contracts. External DTOs must not spread through unrelated feature implementations.
+
+## 5. Feature independence and internal structure
+
+### 5.1 Definition of a feature
+
+A feature is the smallest **logical capability** with a distinct responsibility, rules, state or lifecycle. Examples include product search, stock adjustment, supplier import mapping, reseller approval, order submission, refund review or settlement reconciliation.
+
+A feature is not necessarily a separate Gradle module. A small capability may be a package within a larger module when that is the safest boundary for the current codebase.
+
+### 5.2 Feature ownership checklist
+
+Each feature must own, as applicable:
+- its screen/UI and navigation destination;
+- ViewModel, state, events and lifecycle handling;
+- domain entities, business rules, use cases and validation;
+- repository interface and feature-owned data access;
+- loading, empty, success and error states;
+- sector, module and action permission requirements;
+- tests for its rules and boundary behavior;
+- documentation and acceptance criteria.
+
+Ownership does not require duplicating neutral technical infrastructure. It does require keeping the feature's business decisions and state inside its boundary.
+
+### 5.3 Isolation rules
+
+1. A change, defect, replacement or disablement in one feature must not unintentionally break an unrelated feature.
+2. A feature must not import another feature's private classes, ViewModels, internal state, repository implementation or database details.
+3. Cross-feature communication uses explicit, narrow, documented interfaces, typed commands/results, approved use cases or events.
+4. A feature must not bypass the owner of data by writing directly to another feature's store or tables.
+5. The owning feature validates its inputs and enforces its business rules. Shared validation helpers do not replace domain validation.
+6. Feature permissions must be checked at the relevant action boundary, not merely by hiding UI controls.
+7. Each feature must be independently testable. Replacement without unrelated rewrites should be possible where practical.
+8. A growing feature should be split when a genuine responsibility, data ownership or lifecycle boundary appears.
+9. Do not fragment the project into a Gradle module for every button, field or widget.
+10. Shared technical failures may affect multiple features, but feature-specific failures must be contained and surfaced without crashing unrelated workflows where practical.
+11. Test both allowed and forbidden interactions across feature boundaries.
+12. Do not create circular dependencies between features.
+
+### 5.4 Feature internal layers
+
+Where compatible with the existing project, use:
+
+- **Presentation:** screens, UI state, events, ViewModels and presentation mapping.
+- **Domain:** business entities, rules, validation, use cases and repository contracts. Avoid Android and transport-specific dependencies.
+- **Data:** repository implementations, backend/API DTOs, mapping and persistence adapters.
+
+Dependency direction:
+
+`Presentation -> Domain <- Data`
+
+Presentation invokes domain use cases. Data implements domain repository contracts. Domain must not depend on presentation or concrete data implementations.
+
+### 5.5 Public feature contracts
+
+A feature's public API should expose only what callers need:
+- stable request/response models;
+- narrow interfaces or use cases;
+- documented events when asynchronous notification is required;
+- explicit error/result types;
+- authorization expectations.
+
+Do not expose internal database entities, mutable state holders, implementation classes or transport DTOs as cross-feature APIs. Changes to public contracts require caller impact analysis and contract tests.
+
+## 6. Dependency architecture
+
+### 6.1 Allowed dependency direction
+
+- App shell may depend on feature entry points and shared platform composition.
+- Features may depend on shared technical platform abstractions.
+- A feature may call another feature only through that feature's published contract and only where the business workflow requires it.
+- Data adapters implement contracts owned by their relevant feature/domain.
+- Shared platform modules must not depend on business feature modules.
+- Business features must not depend on app-shell internals.
+
+### 6.2 Prohibited dependencies
+
+- Feature A importing Feature B's private implementation.
+- One sector accessing another sector's private repository or ledger tables.
+- Shared code importing a sector module to make a business decision.
+- UI directly invoking database writes that bypass domain validation and ownership.
+- Circular feature dependencies.
+- External API DTOs used as the application's canonical domain model.
+
+### 6.3 Gradle and package boundaries
+
+The actual module graph must be based on an audit of existing Gradle settings, build files, dependency versions and source packages. Reuse stable existing modules where appropriate. A logical feature may remain a package until independent build/test boundaries justify a Gradle module.
+
+A possible capability map is:
 
 ```text
 app/
@@ -103,201 +285,238 @@ feature/
     settlements/
     finance/
     reports/
-  shared/
-    search/
-    notifications/
-    activity/
-    reports/
   administration/
     admins/
     staff/
     roles/
     permissions/
+  shared/
+    search/
+    notifications/
+    activity/
+    reports/
 data/
-  remote/
-  local/
-  repository/
-  mapper/
 domain/
-  entities/
-  contracts/
-  usecases/
 docs/
 ```
 
-## 5. Layering
+This is a logical capability map, not a mandatory directory creation list or a verified description of the current repository.
 
-Feature UI -> ViewModel/UI state -> domain use case -> repository contract -> data repository -> backend/API.
+## 7. Data architecture and ownership
 
-- Presentation contains screens, state and UI events.
-- Domain contains business concepts, validations and use cases, without Android or transport-specific dependencies.
-- Data contains backend/API implementations, DTOs, mapping and persistence.
-- Shared modules must not import sector implementation details.
-- Sector modules must not write directly into another sector's ledger.
+### 7.1 Canonical data
 
-## 6. Own Business capability map
+The backend is authoritative for persisted shared business data and money-affecting state. The app may cache data for performance and offline presentation, but local cache must not silently become an alternate authority for orders, payments, inventory, permissions or settlements.
 
-- Dashboard and reports
-- Product/catalog management
-- Categories, variants, SKU and media
-- Inventory, stock movements and valuation
-- Purchases and purchase costs
-- Orders and fulfilment
-- Customers and customer history
-- Collections, refunds and adjustments
-- Expenses and financial reporting
+Before schema work, inspect current tables, views, functions/RPCs, triggers, RLS policies, indexes, generated types, migrations and all relevant client contracts. Reuse or extend canonical structures when justified. Create new structures only when an evidenced requirement cannot be safely met by existing structures.
 
-Ownership: own-business products, inventory, sales, costs, collections and profit belong to the Own Business domain.
+### 7.2 Data ownership
 
-## 7. Supplier Business capability map
+Every persisted business record must have a clear owning domain, access policy and lifecycle. Shared identifiers or references do not transfer ownership. Cross-domain reads must be limited to approved contracts or projections. Cross-domain writes must go through the owning domain's supported operation.
 
-- Supplier profiles and configuration
-- Supplier API integrations and product imports
-- Supplier product mapping and price configuration
-- Supplier order forwarding and status tracking
-- Supplier settlement/remittance records
-- Expected/received/pending profit reporting
-- Prepaid supplier delivery expense tracking
-- Supplier-specific reports
+### 7.3 Data mapping
 
-Confirmed supplier flow: customer orders through User App or Website; MM BAZAAR forwards the order to the supplier; MM BAZAAR pays supplier delivery charge upfront; supplier delivers and collects customer payment; supplier retains the agreed product price and remits MM BAZAAR's configured profit/commission. Supplier COD is not MM BAZAAR cash. Keep supplier delivery expense separate from supplier profit and remittance.
+Keep external DTOs, database rows and domain models distinct where their semantics differ. Use explicit mapping at adapter boundaries. Do not expose database schema details to presentation layers.
 
-## 8. Reseller Business capability map
+### 7.4 Historical integrity
 
-### Reseller lifecycle
-- Reseller application/record, approval and activation
-- Profile and contact details
-- Status and activity history
-- Sector-scoped permissions
+For accepted orders and financial records, preserve the relevant order-time price, margin, rate and other business snapshots. Later catalogue or configuration changes must not rewrite historical economics. Posted financial history must be corrected through traceable reversal or adjustment records, not destructive edits.
 
-### Product and pricing
-- Admin publishes eligible MM BAZAAR products to reseller catalog.
-- MM BAZAAR supplies a base price.
-- Reseller adds their own margin and communicates the final customer price.
-- Store the base price and reseller-added margin as order-time snapshots.
-- Do not allow a reseller to change the MM BAZAAR base price.
-- Product availability and order acceptance must be validated by MM BAZAAR.
+## 8. Business logic and financial architecture
 
-### Order and fulfilment
-1. Reseller independently finds their customer and collects the order details.
-2. Reseller submits the order to MM BAZAAR.
-3. MM BAZAAR verifies and accepts/rejects the order.
-4. MM BAZAAR administers the order and customer payment collection.
-5. Delivery/fulfilment is tracked by MM BAZAAR.
-6. Reconcile the MM BAZAAR base-price entitlement and reseller margin after the order reaches the applicable settlement state.
+### 8.1 Sector-specific logic
 
-The business owner confirmed that MM BAZAAR collects customer payment. Packaging/courier booking/physical delivery responsibility should be checked against current operating practice before implementing detailed fulfillment automation; do not silently assume a specific courier workflow.
+Own, Supplier and Reseller calculations belong to their respective domains. Similar-looking fields do not prove that formulas or meanings are interchangeable. Shared money, date or formatting utilities may be reused, but business calculations remain in the owning domain and are validated against authoritative rules.
 
-### Reseller financial records
-For each order, keep separate fields/ledger references for:
-- MM BAZAAR base price
-- Reseller-added margin
-- Customer-facing order total
-- Customer amount collected by MM BAZAAR
-- Delivery charge and other separately defined charges
-- Refund/return/discount adjustments
-- Amount due to MM BAZAAR
-- Amount payable to reseller
-- Settlement state and settlement history
+### 8.2 Ledger boundaries
 
-Illustrative example only: base price 500, reseller margin 100, customer price 600. Before separately defined delivery/discount/refund adjustments, 500 is attributable to MM BAZAAR and 100 is the reseller margin. Do not assume the margin becomes payable before successful collection and the applicable return/refund window or business settlement policy is known. The exact settlement timing and deductions remain to be confirmed.
+Maintain separately identifiable records/ledgers for:
+- Own Business;
+- Supplier Business;
+- Reseller Business.
 
-## 9. Financial architecture
+Every financial event should have a source reference, owning sector/domain, amount and currency, effective time, status, actor where applicable, and audit trail.
 
-Maintain separate sector ledgers and source ownership:
-- Own Business Ledger
-- Supplier Business Ledger
-- Reseller Business Ledger
+### 8.3 Financial invariants
 
-Every financial event must have an owner, source reference, currency, amount, effective timestamp, status and audit trail. Use immutable posted records with reversal/adjustment entries. Prevent duplicate processing with idempotency keys. Use server-side authoritative calculations and validation.
+- Supplier COD is not MM BAZAAR cash.
+- Supplier profit/remittance/receivable and prepaid delivery expense remain distinct.
+- Reseller margin is not MM BAZAAR revenue.
+- MM BAZAAR customer collection, base-price entitlement and reseller payable remain distinct.
+- No duplicate payment, refund or settlement posting.
+- Use server-side validation and idempotency for money-affecting operations.
+- Use reversal/adjustment records for posted history.
+- Do not change formulas without source evidence and business-owner approval.
 
-A Global Overview may aggregate clearly labelled operational metrics, but must not merge unlike cash flows or imply that supplier COD or reseller margin is MM BAZAAR sales revenue.
+### 8.4 Dashboard and reporting calculations
 
-## 10. Permissions
+Dashboard values must be traceable to canonical source records and the relevant sector ledger. Define the metric, source, status inclusion, date range and timezone. Reconcile totals before marking a dashboard or finance feature accepted. A cross-sector overview must label the sector and must not imply unlike values are equivalent.
 
-Three levels:
-1. Sector access.
-2. Module access.
-3. Action permission (view, create, edit, approve, confirm, refund, collect, settle, export, etc.).
+## 9. Authentication, authorization and privacy
 
-Enforce access in backend RLS/RPC/API and UI. UI hiding is not security. Scope reseller data by reseller identity; one reseller must not access another reseller's private records.
+### 9.1 Permission model
 
-## 11. Data and integration boundaries
+Authorization is evaluated across:
+1. **Sector:** whether the user can enter a business sector.
+2. **Module:** whether the user can access a capability group.
+3. **Action:** whether the user can view, create, edit, approve, confirm, refund, collect, settle, export or perform another defined operation.
 
-Before designing migrations, inspect current schema, tables, views, functions/RPCs, triggers, RLS policies, indexes, generated types and app contracts. Prefer reusing stable canonical data structures. Do not create duplicate product/order/customer sources.
+### 9.2 Enforcement
 
-Preserve current User App and Website checkout contracts unless a separately approved change is required. Supplier integrations must remain isolated from public customer response payloads. Never expose supplier purchase price, supplier identifiers or internal margin fields to public clients unless explicitly approved and safe.
+- Enforce authorization in backend RLS, RPC/API handlers and relevant server operations.
+- Apply UI gating for usability, but never treat UI visibility as security.
+- Use least privilege and deny by default where access is not established.
+- Scope reseller data to the authenticated reseller identity. A reseller must not access another reseller's private profile, customer or order data.
+- Validate role changes and privileged actions server-side.
+- Record sensitive administrative and financial actions in an audit trail.
 
-## 12. Dashboards and reports
+### 9.3 Privacy and secrets
 
-Each sector has its own dashboard. Global Overview is an authorized cross-sector operational view with clear sector labels. Dashboard totals must reconcile to canonical source records and ledger entries. Display definitions and date/timezone rules should be explicit.
+Collect only data required for the approved workflow. Do not expose customer or supplier information to unauthorized users. Never commit credentials, service-role keys, passwords, tokens or private customer data. Do not place secrets in logs, crash reports or analytics payloads.
 
-## 13. Reliability and security
+## 10. Navigation, state and user experience
 
-- Backend-enforced authorization and validation
-- Secure session/token handling
-- No secrets in source control
-- Input validation and safe error handling
-- Idempotent order/payment/refund/settlement operations
-- Audit logs for privileged and financial actions
-- Database backup and recovery strategy
-- Observability without logging secrets or sensitive customer data
-- Tests for domain rules, repository behavior, permission boundaries and integration contracts
+- Authenticate before exposing protected workspaces.
+- Resolve authorized sectors, modules and actions from trusted session/permission data.
+- Show only authorized sector entry points while retaining backend enforcement.
+- Keep each sector workspace and navigation context distinct.
+- Global Overview is available only to explicitly authorized roles.
+- A feature owns its loading, empty, success, validation and error states.
+- Navigation must not become a backdoor around permission checks.
+- Preserve existing routes and user workflows during migration until their replacements are verified.
+- Avoid global mutable state for feature-specific business data.
 
-## 14. Migration principles
+## 11. Integration architecture
 
-1. Audit source Admin App and backend.
-2. Inventory all modules, routes, features, dependencies and current status.
-3. Map existing features to target capabilities.
-4. Migrate without losing behavior.
-5. Preserve current Dashboard phase and its acceptance gates; do not begin dependent Orders work if the existing project guide says Dashboard acceptance is pending.
-6. Migrate own and supplier workflows against verified current contracts.
-7. Implement reseller workflows only against confirmed rules and explicit unresolved decisions.
-8. Validate financial calculations against source records.
-9. Test permissions and cross-sector isolation.
-10. Update project documents with evidence.
+### 11.1 User App and Website
 
-## 15. Definition of done
+Preserve existing checkout, order submission, product visibility and response contracts unless an approved change is necessary. Audit current source code and backend behavior before modifying shared contracts. Admin-only fields such as supplier wholesale price and internal margins must not leak into public responses.
 
-A feature is complete only when its requirements, UI, domain logic, data integration, permission enforcement, error states, tests and documentation are implemented and verified. A screen or placeholder alone is not complete. Do not mark build/test/runtime verification without actually running it.
+### 11.2 Supplier services
 
+Supplier APIs and handoff methods must be isolated behind supplier integration adapters. Handle authentication, rate limits, retries, mapping, duplicate imports and supplier-specific errors within that boundary. Preserve the currently supported WhatsApp or supplier-app workflow until source audit establishes the actual contract.
 
-## 16. Feature-level independence (mandatory)
+### 11.3 Payment, courier and messaging
 
-Independence applies to **every feature and every small logical capability**, not only to the three business sectors or their large modules. Every feature must have a clearly bounded responsibility and be independently understandable, testable and changeable.
+Integrate only services and workflows confirmed by current implementation or business-owner approval. Keep provider-specific request/response models inside adapters. Do not invent courier responsibility, payment timing, payout automation or settlement policy.
 
-For each feature/capability, maintain its own responsibility for:
-- UI/screen and navigation entry where applicable;
-- ViewModel, state, events and lifecycle behavior;
-- domain rules, use cases and validation;
-- repository contract and feature-owned data access;
-- loading, empty, success and error states;
-- sector/module/action permission checks;
-- tests for its rules and boundary behavior;
-- relevant documentation and acceptance criteria.
+### 11.4 Contract compatibility
 
-Mandatory isolation rules:
-1. Changing, replacing, disabling or fixing one feature must not unintentionally break an unrelated feature.
-2. A failure in one feature must be contained and must not take down unrelated workflows.
-3. A feature must not directly depend on another feature's private implementation, internal state, database details or repository implementation.
-4. Cross-feature communication must use explicit, narrow and documented contracts, interfaces, events or approved use cases.
-5. A feature must not bypass another feature's ownership by writing directly to its data. Use the owning feature's public contract.
-6. Each feature owns its validation, permission requirements and business rules. Shared technical utilities do not replace feature-level authorization or validation.
-7. Features should be independently testable and, where practical, replaceable without rewriting unrelated features.
-8. Split a growing feature into smaller capabilities when a genuine responsibility boundary exists.
-9. Do not create a separate Gradle module for every button, field or tiny UI widget. Independence is based on logical responsibility, not arbitrary module count.
-10. Shared technical infrastructure such as authentication primitives, network clients, logging, design tokens and common UI components may be reused. Business rules, business state, financial ownership and sector ledgers must not be merged into generic shared logic.
-11. Shared code must remain business-neutral. Sector-specific decisions belong to the owning feature/domain.
-12. Test feature boundaries, including unauthorized access and failure isolation.
+For every external integration, document:
+- owner and purpose;
+- request/response contract and version;
+- authentication and permission requirements;
+- idempotency and retry behavior;
+- error mapping and timeout behavior;
+- data classification;
+- compatibility and migration plan;
+- contract tests.
 
-These rules apply recursively to Own Business, Supplier Business, Reseller Business, administration and shared capabilities. No feature is exempt because it is small.
+## 12. Reliability, failure isolation and observability
 
-## 17. Repository branch policy (mandatory)
+- Catch and map feature-level failures at the feature boundary.
+- Provide actionable error states without exposing secrets or internal stack traces to users.
+- Use bounded retries only for safe, retryable operations. Money-affecting and order-submission operations require idempotency.
+- Prevent one failed feature request from blocking unrelated navigation or feature state.
+- Handle offline, timeout, expired-session and permission-denied states explicitly.
+- Avoid unbounded background work and uncontrolled duplicate submissions.
+- Record operational events with correlation identifiers where practical.
+- Log enough for diagnosis while excluding credentials and unnecessary personal data.
+- Define recovery and reconciliation procedures for partial integration failures.
 
-- All repository work must be performed directly on the existing **main** branch.
-- Do not create, switch to or push to any other branch.
-- Do not create feature, fix, test, migration, release or temporary branches.
-- Do not create pull requests as a substitute for direct main-branch work.
-- Before every write, confirm the target is main and fetch the latest file content/blob SHA.
-- If a tool or workflow attempts to create or use another branch, stop and do not proceed.
-- This restriction can be changed only by the business owner explicitly instructing otherwise.
+Feature-level isolation cannot eliminate failures in shared Android process resources, device connectivity, shared platform modules or backend infrastructure. Those common dependencies require their own resilience and monitoring.
+
+## 13. Testing architecture
+
+Testing must validate both feature behavior and the boundaries between features.
+
+### 13.1 Domain tests
+- business calculations and validation;
+- state transitions and status rules;
+- financial invariants and historical snapshots;
+- edge cases, reversals and duplicate requests.
+
+### 13.2 Feature and presentation tests
+- ViewModel/state transitions;
+- loading, empty, success and failure states;
+- navigation and action availability;
+- validation feedback and lifecycle behavior.
+
+### 13.3 Data and contract tests
+- repository mapping and error handling;
+- backend RPC/API contracts;
+- schema and RLS behavior;
+- idempotency and retry semantics;
+- User App, Website and supplier integration compatibility.
+
+### 13.4 Boundary and security tests
+- forbidden cross-feature imports/dependencies;
+- unauthorized sector/module/action access;
+- reseller-to-reseller data isolation;
+- prevention of cross-sector ledger writes;
+- feature failure not unintentionally disabling unrelated workflows.
+
+### 13.5 Verification levels
+
+Report separately whether work was inspected, implemented, compiled, unit-tested, integration-tested or runtime-verified. A placeholder or documentation entry is not implementation evidence. Do not claim a test passed unless it was actually run.
+
+## 14. Migration and change management
+
+Migration must be incremental and evidence-based:
+
+1. Fetch and inspect the current source Admin App and destination repository on their approved main branches.
+2. Audit current Gradle modules, packages, routes, screens, navigation, dependencies, build conventions and feature behavior.
+3. Audit backend schema, RLS, RPCs, triggers, views, generated types and relevant integrations.
+4. Audit User App and Website contracts where Admin changes could affect them.
+5. Build a feature inventory and map every existing capability to its target owner and acceptance criteria.
+6. Record dependencies, callers, data ownership and permission boundaries before moving a feature.
+7. Preserve working behavior and current acceptance gates. In particular, preserve the source project's Dashboard gate and do not begin dependent Orders work before the required Dashboard acceptance.
+8. Migrate a bounded feature, adapt only necessary contracts, and test it before proceeding.
+9. Implement reseller features only against confirmed business rules; keep unresolved fulfillment and settlement decisions blocked.
+10. Reconcile financial calculations and dashboard values against authoritative records.
+11. Update tracker and status documents with actual evidence.
+
+Never use architecture migration as justification to remove, hide, rename or silently replace a working capability. Do not refactor unrelated features as collateral work.
+
+## 15. Architecture decision and documentation governance
+
+- `docs/BUSINESS_RULES.md` governs confirmed business workflows and financial ownership.
+- `PROJECT_GUIDE.md` governs mandatory engineering conduct, repository restrictions and verification honesty.
+- This document defines target architecture and technical boundaries.
+- `FEATURE_TRACKER.md` records feature status and acceptance evidence.
+- `PROJECT_STATUS.md` records current implementation state and blockers.
+
+If these documents conflict, stop and report the conflict. Do not invent a resolution. Confirmed business rules override architectural assumptions. A target architecture does not authorize an unapproved business or schema change.
+
+Record material architecture decisions with the reason, alternatives considered, affected contracts, migration impact and approval where required. Keep documentation aligned when decisions change.
+
+## 16. Definition of done
+
+A feature is complete only when all applicable items are evidenced:
+- responsibility and public contract are documented;
+- UI and state behavior are implemented;
+- domain rules and validation are implemented;
+- owned data access and backend authorization are correct;
+- feature permissions are enforced;
+- loading, empty, success and error states are handled;
+- no forbidden private cross-feature dependency exists;
+- relevant domain, feature, contract, security and boundary tests pass;
+- integration and financial records reconcile where applicable;
+- documentation, tracker and project status are updated;
+- verification level is stated accurately.
+
+A screen, folder, placeholder, proposed design or untested code is not a completed feature.
+
+## 17. Repository execution constraints
+
+The following repository rules are mandatory and are also defined in `PROJECT_GUIDE.md`:
+
+- All repository work is performed directly on the existing `main` branch.
+- Do not create, switch to, push to or work on any other branch, including feature, fix, test, migration, release, temporary or backup branches.
+- Do not create pull requests.
+- Before every write, fetch the latest file content and blob SHA, explicitly target `main`, and use the latest SHA.
+- If a tool cannot guarantee a write to `main`, stop without writing.
+- Do not build or trigger an APK unless the business owner explicitly requests it.
+- Do not add GitHub Actions workflows. The project permits exactly one workflow: Admin App Low Device APK Build.
+- Never force-push, rewrite history or overwrite user work.
+- Only an explicit instruction from the business owner may change these restrictions.
