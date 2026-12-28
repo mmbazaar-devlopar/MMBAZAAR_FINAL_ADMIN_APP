@@ -110,3 +110,36 @@ Every substantial task report must state:
 - Known limitations or unresolved decisions.
 - Tracker/status updates.
 - Whether any build or APK was run (normally no APK unless requested).
+
+
+## 12. Feature-by-feature independence (mandatory for every feature)
+
+Independence is required down to the smallest **logical feature/capability**, not merely at the business-sector or large-module level. Apply this to every sector, administration feature and shared feature.
+
+Every feature must have a clearly defined responsibility and, as applicable, its own UI/screen, ViewModel/state/events, domain rules/use cases, validation, repository contract and owned data access, loading/empty/success/error handling, permission checks, tests, documentation and acceptance criteria.
+
+Mandatory rules:
+1. A change, bug or failure in one feature must not unintentionally break or disable unrelated features.
+2. A feature must not directly import or depend on another feature's private implementation, internal state, repository implementation or database details.
+3. Features communicate through explicit, narrow, documented interfaces/contracts, events or approved use cases.
+4. A feature must not bypass another feature's ownership by writing directly to its data store. Use the owning feature's public contract.
+5. Each feature owns its business validation, error handling and permission enforcement. Shared helpers do not remove these responsibilities.
+6. Features must be independently testable and should be replaceable where practical without rewriting unrelated features.
+7. Split a feature into smaller capabilities when each has a genuine independent responsibility and boundary.
+8. Do not create a separate Gradle module for every button, text field or tiny UI widget. Use logical responsibility boundaries, not arbitrary fragmentation.
+9. Reuse business-neutral technical infrastructure such as auth primitives, network clients, logging, design tokens and generic UI components where appropriate.
+10. Never combine sector-specific business rules, business state, financial calculations or ledger ownership into generic shared code.
+11. Shared code must not become a hidden dependency on one sector's private implementation.
+12. Test feature boundaries, including unauthorized access and failure isolation, not just happy-path UI behavior.
+
+The target is genuine independence and controlled communication, not duplicated infrastructure or an excessive number of modules.
+
+## 13. Main branch only (mandatory)
+
+- All work must be done directly on the existing main branch.
+- Never create, switch to, push to or work on another branch.
+- This prohibition includes feature, fix, test, migration, release, temporary and backup branches.
+- Do not create pull requests. Complete approved work directly on main.
+- Before every GitHub write, verify the target is main, fetch the latest file content and blob SHA, and use that latest SHA.
+- If a tool defaults to another branch or proposes branch creation, stop and correct the target to main; if that cannot be guaranteed, do not write.
+- Only the business owner can change this rule by explicit instruction.
