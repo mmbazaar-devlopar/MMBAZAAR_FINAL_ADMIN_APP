@@ -378,3 +378,13 @@ Confirmed:
 
 A safe remediation design is recorded in docs/AUTHORIZATION_CONTRACT.md. No production SQL, schema, grants, Auth settings or data were changed. No migration file was created because Supabase CLI is unavailable and the skill requires using its migration generator; no deployment was attempted. Live remediation requires reviewed migration, backup/recovery, rollback and explicit owner approval. CORE-001 remains NOT VERIFIED.
 
+
+## 27. CORE-001 Android Keystore session-token storage — 2026-12-29
+
+**State:** `MIGRATED` (implementation added; runtime verification pending).
+
+Added `app/src/main/java/com/mmbazaar/admin/core/auth/AndroidKeystoreAdminSessionTokenStore.kt`. The auth-owned adapter encrypts the complete access/refresh-token pair and expiry as one AES-256-GCM payload using an Android Keystore key. It stores one Base64 ciphertext value in private SharedPreferences and uses synchronous `commit()` so persistence failure is surfaced rather than silently ignored. Token payload buffers are cleared on a best-effort basis. Key initialization is synchronized within the process. Corrupt or undecryptable state fails closed and is not silently replaced.
+
+**Boundary/limitations:** only the Auth data adapter may call this class. Callers must invoke it from an IO dispatcher because persistence is synchronous. The adapter does not implement Supabase HTTP, token refresh, expiry/revocation, multi-process locking or coordinator-level sign-in/refresh/sign-out serialization. Atomicity is one encrypted pair under one preference key, not a transaction across other session operations. Android Keystore invalidation is surfaced as a failure; recovery UX remains unimplemented.
+
+**Verification:** source file was reread from Target `main` and exact content matched after write. Android compilation, instrumentation, encryption/decryption, key invalidation, process-death and device tests were NOT RUN because Android SDK/Gradle are unavailable. CORE-001 remains NOT VERIFIED / NOT ACCEPTED. No backend/database/production change.
