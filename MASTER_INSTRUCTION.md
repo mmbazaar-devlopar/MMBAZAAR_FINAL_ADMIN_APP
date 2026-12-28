@@ -109,24 +109,20 @@ For every feature and meaningful sub-feature, track:
 
 A code copy, placeholder, menu item, folder, diagram or planned test is not migration or verification.
 
-## 7. Required work order and Dashboard gate
+## 7. Required work order and feature-driven delivery
 
 1. Audit Target repository and required documents.
 2. Read-only audit old Admin App on main.
 3. Audit User App, Website and current Supabase/backend contracts.
-4. Build complete feature inventory and source-to-target mapping.
-5. Establish architecture/foundation consistent with actual Gradle and backend evidence.
-6. Audit, correct, migrate and verify Own Business Dashboard.
-7. **Dashboard Acceptance Gate must be ACCEPTED with evidence before dependent Orders work starts.**
-8. Continue remaining Own Business capabilities in dependency order.
-9. Complete Supplier Business.
-10. Complete Reseller Business, leaving unresolved policy-dependent work blocked.
-11. Complete authentication, staff, roles, permissions, notifications and logs.
-12. Complete integrations, security, financial reconciliation, functional/integration/regression tests and final readiness audit.
+4. Build the feature inventory and source-to-target mapping.
+5. Establish the Android architecture and core foundation using actual repository, SDK, backend and device evidence.
+6. Implement capabilities in practical dependency order across Own Business, Supplier Business, Reseller Business and shared administration.
+7. Integrate Dashboard, Orders and other features when their own contracts and dependencies are ready; no single screen is a mandatory project-wide gate.
+8. Complete authentication, staff, roles, permissions, notifications, logs, integrations, security, financial reconciliation, functional/integration/regression tests and final readiness audit.
 
-Parallel work is allowed only when ownership, dependencies and regression risks are known. Never skip a gate.
+Parallel work is allowed when ownership, dependencies, contracts and regression risks are understood. A blocker applies only to the capability or operation that genuinely depends on it. Continue unrelated safe implementation. Do not repeat an already completed audit unless evidence is stale, changed or insufficient for a concrete implementation decision.
 
-Dashboard gate covers authoritative sources and formulas for sales/orders, revenue, expenses, profit, adjustments, all statuses, sector summaries, date/timezone boundaries, refunds/cancellations, permissions, UI states, backend integration and source-record reconciliation. Check duplicate counting and refresh behavior. Orders dependency remains blocked until gate acceptance is evidenced.
+Dashboard is a normal product capability, not a special gate. Its financial values must still be correct, traceable, sector-separated and tested when built. Orders does not wait for Dashboard acceptance; it waits only for its own required contracts, business rules, backend dependencies and tests.
 
 ## 8. Feature independence and canonical ownership
 
@@ -215,7 +211,7 @@ Reorganize conflicting/duplicated wording rather than appending disconnected rul
 
 ## 18. Final acceptance and reporting
 
-Do not declare the app complete until all approved capabilities are implemented/accepted; all three sectors and financial flows are separate; Dashboard and Orders gates pass; financial records reconcile; backend/Auth/RLS, roles and permissions are verified; security, UI states and low-end performance are checked; functional/integration/regression tests pass; critical defects are resolved; and documentation/handoff are current.
+Do not declare the app complete until all approved capabilities are implemented/accepted; all three sectors and financial flows are separate; all approved feature acceptance criteria pass; financial records reconcile; backend/Auth/RLS, roles and permissions are verified; security, UI states and low-end performance are checked; functional/integration/regression tests pass; critical defects are resolved; and documentation/handoff are current.
 
 Every substantial report must list files changed, branch, work performed, backend/database changes, financial/security checks, tests/build results and what was not run, limitations, open decisions, remaining work and production-readiness evidence. If anything important remains unverified, state that the app is not complete.
 
