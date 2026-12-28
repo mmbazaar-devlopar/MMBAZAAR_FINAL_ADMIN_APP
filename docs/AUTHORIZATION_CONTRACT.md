@@ -15,8 +15,9 @@ A staff identity must not inherit customer-profile blocking state. Customer bloc
 - `core/auth/AdminAuthContracts.kt`: narrow auth gateway and minimal identity data-source contracts; identity projections contain only user id/role/is_blocked and staff id/role/is_active.
 - `core/auth/AdminIdentityResolver.kt`: resolves Admin vs Staff, rejects mismatched IDs/ambiguous identity, rejects blocked or unknown Admin status, rejects inactive/unknown Staff role/status, and deliberately ignores `users.is_blocked` for Staff identities.
 - `core/auth/AdminSessionCoordinator.kt`: coordinates sign-in, restored-session validation and sign-out; publishes Authenticated only after identity resolution; signs out identities denied by the resolver; does not store credentials or tokens.
+- `core/auth/AdminSessionTokenStore.kt`: sensitive token model with redacted string representation and an atomic replace/read/clear storage contract for a future Android Keystore-backed adapter.
 - `core/security/AdminAccessPolicy.kt`: fail-closed UI action projection based on inspected role predicates.
-- JUnit suites: `AdminAccessPolicyTest.kt` and `AdminAuthenticationDomainTest.kt`.
+- JUnit suites: `AdminAccessPolicyTest.kt` and `AdminAuthenticationDomainTest.kt`, including token string redaction.
 
 The domain contracts do not implement an HTTP client or claim a valid server session. The concrete adapter must use the verified Supabase Auth endpoint, current project URL and publishable key from non-secret environment configuration, minimal REST projections, atomic refresh-token rotation and secure Android Keystore-backed storage. No service-role key may enter the client.
 
@@ -57,7 +58,7 @@ These require a reviewed backend migration and compatibility/rollback plan befor
 
 ## Verification
 
-- Local Kotlin 1.9.0 harness compiled equivalent domain/security source and passed 40 executable assertions across role/action mapping, identity resolution and session denial/sign-out behavior.
+- Local Kotlin 1.9.0 harness compiled equivalent domain/security source and passed 41 executable assertions across role/action mapping, identity resolution and session denial/sign-out behavior.
 - JUnit suites were added but not executed.
 - Android Gradle build, Android source compilation, Supabase login/session/refresh tests, RLS/RPC authorization tests and device runtime tests remain NOT RUN because Gradle and Android SDK are unavailable and no approved test backend credentials are configured.
 - No backend/database/production setting was changed.
