@@ -224,3 +224,15 @@ Next: concrete secure token store and Supabase adapter after verifying client co
 
 Updated AdminSessionCoordinator to propagate coroutine CancellationException through sign-in, restore, sign-out and rejected-session cleanup. Added JUnit tests for cancellation during identity resolution and sign-out cleanup. A local Kotlin 1.9.0 harness compiled equivalent source and passed 45 assertions. JUnit/Gradle/Android/backend tests were not run. Coordinator is still not safe for concurrent simultaneous callers; lifecycle integration and concrete Supabase/Keystore adapters remain next.
 
+## 26. Exact live Auth/RPC predicate checkpoint — 2026-12-29
+
+Read-only SQL fetched exact function definitions and trigger binding. Confirmed:
+- private.is_admin does not check users.is_blocked.
+- private.has_staff_role treats NULL staff.is_active as active.
+- public.is_admin_or_staff permits any active staff role.
+- admin_set_user_blocked updates users by id without requiring customer role or excluding staff.
+- auth.users AFTER INSERT trigger calls handle_new_auth_user, which creates users.role=customer for every Auth account.
+- users.is_blocked and staff.is_active are nullable; authenticated can execute admin_set_user_blocked, anon cannot.
+
+Safe remediation design is in docs/AUTHORIZATION_CONTRACT.md. No production SQL/configuration/data was changed. Supabase CLI is unavailable; no migration file was generated or applied. Any live fix requires owner approval and rollback planning. Continue safe Target implementation; do not expose business workspaces based on client policy alone.
+
