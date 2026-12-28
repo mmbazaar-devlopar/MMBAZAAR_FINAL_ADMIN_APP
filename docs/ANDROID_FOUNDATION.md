@@ -35,3 +35,12 @@ The Auth domain now includes:
 - coroutines-core dependency for IO dispatch and mutex serialization.
 
 These are source implementations only. The app composition root does not yet inject approved project configuration, the launcher UI is not a login flow, and business workspaces remain unexposed. Android build, unit/contract tests, live Auth/RLS and device tests are NOT RUN. The current environment has no Gradle executable or Android SDK. CORE-001 remains IN PROGRESS / NOT VERIFIED.
+
+
+## Auth composition root and environment configuration — 2026-12-29
+
+`AdminApplication` is registered as the application composition root and creates the Auth runtime only when the following non-secret client configuration is present:
+- Gradle property or environment variable `MMBAZAAR_SUPABASE_URL`;
+- Gradle property or environment variable `MMBAZAAR_SUPABASE_PUBLISHABLE_KEY`.
+
+No configuration value is committed. Never provide a service-role key. If values are missing, Auth stays unavailable and the launcher explains the missing configuration. The login UI is not implemented, and business workspaces remain hidden. BuildConfig generation and Android runtime are unverified because Gradle/Android SDK are unavailable.
