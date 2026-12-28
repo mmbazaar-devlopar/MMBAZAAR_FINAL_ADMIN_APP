@@ -1,6 +1,6 @@
 # Authentication & Authorization Contract — Target Domain Foundation
 
-**Status:** Authentication/identity/session domain contracts implemented. No concrete Supabase transport, secure token store, Android UI integration or backend authorization correction is implemented. CORE-001 remains AUDITED (partial) / NOT VERIFIED.
+**Status:** Authentication domain, serialized session coordinator, Supabase Auth/minimal identity adapter, and Android Keystore token-store implementation are present in Target source. Android build/runtime, live login/refresh, composition-root configuration, UI integration and backend authorization correction are not verified. CORE-001 remains IN PROGRESS / NOT VERIFIED.
 
 ## Identity boundary
 
@@ -15,7 +15,10 @@ A staff identity must not inherit customer-profile blocking state. Customer bloc
 - `core/auth/AdminAuthContracts.kt`: narrow auth gateway and minimal identity data-source contracts; identity projections contain only user id/role/is_blocked and staff id/role/is_active.
 - `core/auth/AdminIdentityResolver.kt`: resolves Admin vs Staff, rejects mismatched IDs/ambiguous identity, rejects blocked or unknown Admin status, rejects inactive/unknown Staff role/status, and deliberately ignores `users.is_blocked` for Staff identities.
 - `core/auth/AdminSessionCoordinator.kt`: coordinates sign-in, restored-session validation and sign-out; publishes Authenticated only after identity resolution; signs out identities denied by the resolver; does not store credentials or tokens.
-- `core/auth/AdminSessionTokenStore.kt`: sensitive token model with redacted string representation and an atomic replace/read/clear storage contract for a future Android Keystore-backed adapter.
+- `core/auth/AdminSessionTokenStore.kt`: sensitive token model with redacted string representation and an atomic replace/read/clear storage contract.
+- `core/auth/AndroidKeystoreAdminSessionTokenStore.kt`: AES-256-GCM encrypted pair storage using Android Keystore; one preference value for access token, refresh token and expiry.
+- `core/auth/SupabaseAuthClient.kt`: concrete Supabase Auth password sign-in, current-user verification, sign-out, refresh-token rotation, and minimal `users` / `staff` REST identity projections. Project URL and publishable key are injected; no service-role key is accepted or embedded. Network calls use `Dispatchers.IO`, and a mutex serializes refresh and authenticated requests.
+- `core/auth/AdminSessionCoordinator.kt`: coordinator operations are serialized with a coroutine mutex to prevent concurrent state races.
 - `core/security/AdminAccessPolicy.kt`: fail-closed UI action projection based on inspected role predicates.
 - JUnit suites: `AdminAccessPolicyTest.kt` and `AdminAuthenticationDomainTest.kt`, including token string redaction.
 
@@ -47,19 +50,17 @@ These require a reviewed backend migration and compatibility/rollback plan befor
 
 ## Remaining session implementation requirements
 
-- Implement the concrete Supabase Auth adapter and verify endpoint/configuration without embedding credentials.
-- Fetch only minimal identity fields; never use broad `select=*` for Admin identity.
-- Use the coordinator from lifecycle-aware Android presentation only after adapter and server authorization are verified.
-- Handle refresh-token rotation atomically; refresh tokens are single-use.
-- Clear local session on sign-out, invalid/blocked identity and unrecoverable refresh failure.
-- Serialize concurrent refresh/sign-in/sign-out operations; current coordinator is a domain orchestration seam and is not yet concurrency-safe for multiple simultaneous callers.
+- Verify the injected project URL and publishable key from approved non-secret build/environment configuration, then wire the adapter through a lifecycle-aware composition root.
+- Exercise sign-in, current-user verification, role projection, refresh rotation, sign-out and RLS behavior against an approved non-production backend.
+- Add/execute adapter contract tests and Android Keystore instrumentation tests, including key invalidation, process death and refresh concurrency.
+- Review the live backend authorization defects listed below before exposing business workspaces. Client identity resolution is not a substitute for backend enforcement.
 - Do not treat a local user ID or cached role as proof of a valid server session.
 - Do not expose business workspaces until server session and authorization checks succeed.
 
 ## Verification
 
 - Local Kotlin 1.9.0 harness compiled equivalent domain/security source and passed 45 executable assertions across role/action mapping, identity resolution and session denial/sign-out behavior.
-- JUnit suites were added but not executed.
+- Existing JUnit suites were added but not executed. The new Supabase adapter has not yet been exercised against a fake-transport test suite.
 - Android Gradle build, Android source compilation, Supabase login/session/refresh tests, RLS/RPC authorization tests and device runtime tests remain NOT RUN because Gradle and Android SDK are unavailable and no approved test backend credentials are configured.
 - No backend/database/production setting was changed.
 
