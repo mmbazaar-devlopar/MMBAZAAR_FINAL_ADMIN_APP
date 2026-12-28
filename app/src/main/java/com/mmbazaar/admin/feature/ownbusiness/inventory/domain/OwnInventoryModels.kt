@@ -20,7 +20,7 @@ data class OwnInventorySnapshot(
     val summary: OwnInventorySummary
 )
 
-/** Pure projection of the verified backend purchase/adjustment stock behavior. */
+/** Pure projection of the verified backend stock-adjustment behavior. */
 object OwnInventoryProjection {
     fun afterAdjustment(product: OwnInventoryProduct, delta: Int): OwnInventoryProduct {
         require(delta != 0)
