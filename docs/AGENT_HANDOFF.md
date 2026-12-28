@@ -155,3 +155,9 @@ Old Admin own-product CRUD/editor and own-inventory purchase/adjustment workflow
 Do not migrate direct stock/cost writes from the old product editor/repository: they bypass the inventory purchase/adjustment ledger. Inventory summary uses current product supplier_id to classify historic order lines rather than order-time supplierId snapshot; this can misclassify historical Own/Supplier sales. Product deletion mirrors to products; JSON order item references have no FK, so history/stock-reversal behavior needs review. Old UI permits zero purchase price while repository requires >0 but backend accepts >=0. Image upload function checks product role and converts JPEG to WebP with service role only server-side.
 
 Next: finish purchase/expense workflows and source formula reconciliation, then define Target's single product-data contract and separate catalog vs inventory write ownership. No Target feature implementation or live DB mutation yet.
+
+## 17. Finance/expense audit handoff — 2026-12-29
+
+Old Finance UI/policy/repository and live `admin_get_dashboard_financial_summary` plus expenses RLS/schema were inspected. Current summary separates Own product margin, configured Supplier profit, supplier remittance/due, supplier delivery expense and generic expenses. `total_sales` is product GMV, not MM BAZAAR cash/revenue. Supplier COD product cost is not counted as MM expense. Expense records are direct rows and the old UI hard-deletes them.
+
+Important gap: orders schema and admin RPC lack source/order_source; User App and Website share the same checkout RPC without a source argument. FinanceMetricsPolicy defaults unknown to App, so App/Web attribution is untrusted. Target should not display guessed channel values. No financial reconciliation tests or live mutations were run. OWN-007 remains AUDITED (partial).
