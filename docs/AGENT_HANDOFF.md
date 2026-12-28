@@ -66,3 +66,25 @@ Customer orders through User App/Website. MM BAZAAR forwards to supplier and pre
 ## Required handoff report
 
 Report files changed, current branch, checks run, results, unverified areas, open decisions and updated tracker/status. State explicitly if no build/test was run.
+
+
+## Additional mandatory rules
+
+### Main branch only
+- Perform all repository work directly on the existing main branch.
+- Never create, switch to, push to or work on any other branch, including temporary, feature, fix, test, migration or release branches.
+- Do not create pull requests.
+- Fetch the latest file content and blob SHA before each update; explicitly target main.
+- Stop if the tool cannot guarantee a write to main.
+- Only an explicit instruction from the business owner can change this restriction.
+
+### Independence down to each small feature
+- Every logical feature/capability must own its responsibility, UI/state, domain rules, validation, repository/data access, loading/error states, permissions, tests and documentation as applicable.
+- One feature's change or failure must not break unrelated features.
+- No direct dependency on another feature's private implementation, state or data access.
+- Cross-feature interaction must use narrow, explicit, documented contracts, interfaces, events or approved use cases.
+- Do not bypass the owning feature to write its data.
+- Shared technical infrastructure is allowed; sector-specific business logic, state and financial ownership must remain separate.
+- Split a feature further when a genuine independent responsibility boundary exists.
+- Do not create a Gradle module for every tiny UI element; use logical capability boundaries.
+- Verify feature isolation and boundary permissions with tests.
