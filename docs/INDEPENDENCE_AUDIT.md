@@ -401,3 +401,11 @@ Evidence is source-level and read-only backend metadata. Repository/JUnit, impor
 **Not verified / pending:** Activity Result registration, URI stream limits, image orientation/downsampling/JPEG compression, host callback wiring, runtime call graph, JUnit, Android build, authenticated allow/deny upload tests, failure isolation and orphaned-object cleanup. Upload can leave unused storage objects if a draft is abandoned after upload; no delete contract is implemented. Independence remains NOT VERIFIED.
 
 **Target main checkpoint:** `189461cdb4556296a1fee707db232657e4154c3e` (the current implementation/documentation batch was committed sequentially to `main`; the final note commit may advance this SHA).
+
+## 35. OWN-002 image URI processing ownership — 2026-12-29
+
+The canonical Own Products data boundary now contains `OwnProductImageContentReader`, which accepts an Android URI supplied by its host and returns a bounded JPEG byte array. It owns source-size enforcement (25 MiB), bounds-first decode/downsampling (2048 px maximum dimension), EXIF orientation/mirroring, JPEG compression (5 MiB maximum) and bitmap cleanup. AndroidX ExifInterface is a direct dependency of the app; no feature-specific image service or duplicate Supabase client is introduced.
+
+Allowed dependency: the future Own Product presentation host supplies a picker URI to this reader, then passes the returned JPEG bytes to the existing Own Product controller/repository contract. The reader has no network, repository, token, storage, database or cross-sector access. It does not request storage permissions or retain the URI.
+
+The reader is not host-wired and the screen remains unrouted. Activity Result lifecycle, picker callback, actual device EXIF/large-image/low-memory behavior and compile/test evidence remain NOT VERIFIED. No backend/database/storage change. OWN-002 independence remains NOT VERIFIED / NOT ACCEPTED.
