@@ -380,7 +380,7 @@ Historical purchase totals/lists remain hidden because the existing summary RPC 
 
 **Target main implementation:** purchase adapter now maps network I/O failures/timeouts, HTTP 5xx and unusable successful RPC responses to an explicit unknown-outcome exception. Purchases controller blocks further submissions for the lifetime of the controller after that exception; the UI warns to reconcile purchase/stock ledger before retrying and disables the action. Added controller regression test source for rejecting a second submit.
 
-**Safety limitation:** this is in-memory client-side mitigation only, not durable across process restart. The live purchase RPC has no idempotency key/reconciliation token. No server-side guarantee against duplicate posting exists; do not retry an ambiguous operation until the canonical purchase and stock records are reconciled. Server-side idempotency/reconciliation remains unresolved.
+**Safety limitation:** this is in-memory client-side mitigation only, not durable across process restart. Coroutine cancellation is also rethrown while marking the operation outcome unknown, because cancellation may occur after the server commits. The live purchase RPC has no idempotency key/reconciliation token. No server-side guarantee against duplicate posting exists; do not retry an ambiguous operation until the canonical purchase and stock records are reconciled. Server-side idempotency/reconciliation remains unresolved.
 
 **Files changed:** purchase domain contract, Supabase purchase adapter, purchase controller, purchase view, controller test, purchase implementation contract, feature tracker, project status and handoff/independence notes.
 
