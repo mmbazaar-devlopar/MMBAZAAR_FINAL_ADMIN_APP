@@ -23,7 +23,7 @@ Project inspected: active mm-bazaar Supabase project `xayxwilczioscmldqxxj`.
 | `admin_adjust_own_product_stock(text, integer, text)` | `p_product_id, p_quantity_delta, p_reason` | uuid | `private.can_manage_products()` |
 
 Observed backend behavior:
-- Purchase quantity must be positive; unit cost must be non-negative (zero is accepted). The purchase ledger stores unit_cost as numeric(12,2) and total_cost as numeric(14,2); Target rounds unit cost to two decimals using HALF_UP and rejects values beyond the verified column bounds before calling the RPC.
+- Purchase quantity must be positive; unit cost must be non-negative (zero is accepted by the live RPC). The existing source repository requires a vendor name, so Target preserves that validation while allowing invoice/note to remain optional. The purchase ledger stores unit_cost as numeric(12,2) and total_cost as numeric(14,2); Target rounds unit cost to two decimals using HALF_UP and rejects values beyond the verified column bounds before calling the RPC.
 - Purchase locks the own product, increases stock, calculates weighted-average purchase_price rounded to two decimals, and inserts `own_inventory_purchases`.
 - Adjustment requires a non-zero delta and non-empty reason, locks the own product, rejects negative resulting stock, updates stock, and inserts before/after plus unit-cost snapshot into `own_inventory_adjustments`.
 - The summary returns current own product count/stock units/stock value, purchase totals/units and latest 100 purchase/adjustment rows.
