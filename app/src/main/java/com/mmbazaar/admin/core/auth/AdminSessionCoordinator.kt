@@ -56,7 +56,9 @@ class AdminSessionCoordinator(
         } catch (cancelled: CancellationException) {
             throw cancelled
         } catch (_: Exception) {
-            clearRejectedSession()
+            // A transient network/identity lookup failure is not proof that the
+            // stored session is invalid. Keep it for an explicit retry; only a
+            // confirmed identity denial or invalid refresh token clears it.
             state = AdminSessionState.Failed
             state
         }
