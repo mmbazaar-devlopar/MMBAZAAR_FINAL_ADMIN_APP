@@ -194,7 +194,7 @@ class SupabaseAuthClient(
     override suspend fun executeAuthenticated(
         request: AuthenticatedSupabaseRequest
     ): SupabaseHttpResponse = sessionMutex.withLock {
-        require(request.method in setOf("GET", "POST", "PATCH", "DELETE")) {
+        require(request.method in setOf("GET", "POST", "PATCH")) {
             "Unsupported authenticated REST method"
         }
         authenticatedRequest(
