@@ -101,3 +101,24 @@ Report files changed, current branch, checks run, results, unverified areas, ope
 - Backend schema, RLS, RPCs, triggers and User App/Website contracts are part of feature migration. A migration file does not prove deployed database state.
 - Resume from the earliest unfinished, unblocked task in the approved sequence. Do not repeat completed work unless evidence is stale or a regression requires it.
 - Record migration states as NOT AUDITED, AUDITED, MAPPED, READY, MIGRATED, VERIFIED, ACCEPTED or BLOCKED. Never claim a higher state without evidence.
+
+
+## Mandatory feature migration strategy
+
+Before migrating or implementing a capability, read `docs/FEATURE_MIGRATION_STRATEGY.md`.
+
+The old Admin App is the Existing Functionality Reference Source; the new repository's architecture and approved feature plan are the Target Structure. The old app does not contain every required feature.
+
+Classify each capability:
+- `EXISTING_AND_WORKING`: reuse proven code/UI and migrate with appropriate adaptation.
+- `EXISTING_BUT_DEFECTIVE_OR_INCOMPLETE`: preserve safe parts, correct/complete the feature and regression-test.
+- `MISSING_FROM_SOURCE`: build it because the target plan requires it.
+- `DUPLICATE_OR_RETIREMENT_REVIEW`: investigate; no removal without evidence and explicit approval.
+
+The target is one Android app with three separate sectors: MM BAZAAR, MM BAZAAR (Supplier), MM BAZAAR (Reseller). Preserve sector ownership and feature-level independence. Never blindly copy old code or rewrite working code without reason. Never omit a target feature because it is absent from the old app.
+
+For every capability, record source/target paths, observed behavior, reusable code, defects/gaps, backend contracts, dependencies, permissions, financial effects, tests and evidence. Follow the workflow in the strategy document and update the tracker, independence audit and status.
+
+## Supplier financial recognition reminder
+
+Delivered supplier orders may create Earned Profit only when the agreed/configured commission is confirmed due. Until remittance, the amount is Supplier Receivable. Actual remittance is Cash Received and reduces receivable; it is not new profit. Supplier COD is never MM BAZAAR cash. Verify the configured commission basis and leave unresolved refunds/adjustments blocked.
