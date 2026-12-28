@@ -41,7 +41,7 @@ The Target adapter now distinguishes a confirmed HTTP rejection from an ambiguou
 - Network I/O failure/timeout, HTTP 5xx, or an unusable success response is surfaced as `OwnPurchaseOutcomeUnknownException`.
 - The Purchases controller enters a fail-closed `purchaseOutcomeUnknown` state and rejects further purchase submissions for the lifetime of that controller.
 - The view explains that the purchase/stock ledger must be checked before another submission and disables the purchase action.
-- HTTP 4xx remains a surfaced request failure; cancellation is rethrown and is not converted into an unknown result.
+- HTTP 4xx remains a surfaced request failure. Cancellation is rethrown to preserve coroutine lifecycle semantics, while the controller marks the purchase outcome unknown because cancellation may occur after server commit.
 
 This is a client-side duplicate-risk mitigation only. It is **not durable across process restart**, and it does not replace server idempotency. The deployed RPC accepts no idempotency key, so timeout-after-commit cannot yet be authoritatively reconciled by the app. Do not claim the purchase workflow is safe for unattended retry or accepted. A server-side idempotency/reconciliation contract and controlled backend migration are still required.
 
