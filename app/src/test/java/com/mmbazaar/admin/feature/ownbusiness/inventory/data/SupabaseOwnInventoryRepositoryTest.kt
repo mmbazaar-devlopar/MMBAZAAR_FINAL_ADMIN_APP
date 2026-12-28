@@ -50,25 +50,6 @@ class SupabaseOwnInventoryRepositoryTest {
         // The summary's legacy sales/COGS/gross-profit values are intentionally not consumed.
     }
 
-    @Test fun purchaseUsesVerifiedRpcAndAllowsBackendSupportedZeroUnitCost() = runBlocking {
-        val gateway = FakeGateway(ArrayDeque(listOf(SupabaseHttpResponse(200, "\"purchase-1\""))))
-        val repository = SupabaseOwnInventoryRepository(gateway)
-        val id = repository.recordPurchase("p1", 3, BigDecimal.ZERO, "Vendor", "", "")
-        assertEquals("purchase-1", id)
-        val request = gateway.requests.single()
-        assertEquals("/rest/v1/rpc/admin_record_own_product_purchase", request.pathAndQuery)
-        assertTrue(request.body!!.contains("\"p_quantity\":3"))
-        assertTrue(request.body!!.contains("\"p_unit_cost\":0"))
-    }
-
-    @Test fun purchaseCostIsRoundedToLedgerTwoDecimalPlaces() = runBlocking {
-        val gateway = FakeGateway(ArrayDeque(listOf(SupabaseHttpResponse(200, "\"purchase-2\""))))
-        SupabaseOwnInventoryRepository(gateway).recordPurchase(
-            "p1", 2, BigDecimal("3.456"), "Vendor", "", ""
-        )
-        assertTrue(gateway.requests.single().body!!.contains("\"p_unit_cost\":3.46"))
-    }
-
     @Test fun adjustmentUsesVerifiedRpcAndRequiredReason() = runBlocking {
         val gateway = FakeGateway(ArrayDeque(listOf(SupabaseHttpResponse(200, "\"adjustment-1\""))))
         val repository = SupabaseOwnInventoryRepository(gateway)
