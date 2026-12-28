@@ -257,4 +257,4 @@ This document defines the target structure, not proof of implementation. Execute
 
 ## Implementation and delivery control
 
-This document defines the target structure, not proof of implementation. Execute its capability scope through `docs/CONTINUOUS_EXECUTION_PLAN.md` and track every feature in `FEATURE_TRACKER.md`. The old Admin App is reference evidence only; target-required missing features remain in scope. Continue in dependency order without repeatedly asking the owner to choose routine tasks. Dashboard Acceptance Gate blocks dependent Orders work only. Preserve the three sector ownership boundaries and confirmed business rules.
+This document defines the target structure, not proof of implementation. Execute its capability scope through `docs/CONTINUOUS_EXECUTION_PLAN.md` and track every feature in `FEATURE_TRACKER.md`. The old Admin App is reference evidence only; target-required missing features remain in scope. Continue in dependency order without repeatedly asking the owner to choose routine tasks. Dashboard is a normal feature and does not gate Orders or unrelated work. Preserve the three sector ownership boundaries and confirmed business rules.
