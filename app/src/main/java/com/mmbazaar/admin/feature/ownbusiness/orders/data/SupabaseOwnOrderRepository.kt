@@ -5,6 +5,8 @@ import com.mmbazaar.admin.core.auth.AuthenticatedSupabaseRestGateway
 import com.mmbazaar.admin.core.auth.SupabaseHttpException
 import com.mmbazaar.admin.feature.ownbusiness.orders.domain.OwnOrder
 import com.mmbazaar.admin.feature.ownbusiness.orders.domain.OwnOrderRepository
+import com.mmbazaar.admin.feature.ownbusiness.orders.domain.OwnOrderItem
+import com.mmbazaar.admin.feature.ownbusiness.orders.domain.OwnOrderStatusEvent
 import org.json.JSONArray
 import org.json.JSONObject
 import java.math.BigDecimal
@@ -48,13 +50,47 @@ class SupabaseOwnOrderRepository(
                     totalAmount = decimalOrZero(row, "total_amount"),
                     createdAt = row.optString("created_at"),
                     paymentMethod = row.optString("payment_method"),
-                    itemCount = itemCount(row.optJSONArray("items"))
+                    itemCount = itemCount(row.optJSONArray("items")),
+                    items = mapItems(row.optJSONArray("items")),
+                    statusHistory = mapStatusHistory(row.optJSONArray("status_history"))
                 )
             }
             if (rows.length() < PAGE_SIZE) break
             offset += PAGE_SIZE
         }
         return orders
+    }
+
+    private fun mapItems(items: JSONArray?): List<OwnOrderItem> {
+        if (items == null) return emptyList()
+        return buildList {
+            for (index in 0 until items.length()) {
+                val item = items.optJSONObject(index) ?: continue
+                val title = item.optString("title").trim()
+                val quantity = item.optInt("qty", 0).coerceAtLeast(0)
+                if (title.isBlank() && quantity == 0) continue
+                add(
+                    OwnOrderItem(
+                        title = title.ifBlank { "নামহীন পণ্য" },
+                        quantity = quantity,
+                        selectedSize = item.optString("selectedSize").trim(),
+                        selectedColor = item.optString("selectedColor").trim()
+                    )
+                )
+            }
+        }
+    }
+
+    private fun mapStatusHistory(history: JSONArray?): List<OwnOrderStatusEvent> {
+        if (history == null) return emptyList()
+        return buildList {
+            for (index in 0 until history.length()) {
+                val event = history.optJSONObject(index) ?: continue
+                val status = event.optString("status").trim()
+                if (status.isBlank()) continue
+                add(OwnOrderStatusEvent(status = status, at = event.optString("at").trim()))
+            }
+        }
     }
 
     private fun itemCount(items: JSONArray?): Int {
