@@ -128,6 +128,28 @@ class OwnOrdersView(
             appendLine("পেমেন্ট পদ্ধতি: ${order.paymentMethod.ifBlank { "উল্লেখ নেই" }}")
             appendLine("তৈরির সময়: ${order.createdAt.ifBlank { "উল্লেখ নেই" }}")
             appendLine()
+            appendLine("পণ্যের বিস্তারিত:")
+            if (order.items.isEmpty()) {
+                appendLine("  পণ্যের বিস্তারিত পাওয়া যায়নি।")
+            } else {
+                order.items.forEachIndexed { index, item ->
+                    val options = listOf(item.selectedSize, item.selectedColor)
+                        .filter { it.isNotBlank() }
+                        .joinToString(" / ")
+                    appendLine("  ${index + 1}. ${item.title} × ${item.quantity}")
+                    if (options.isNotBlank()) appendLine("     $options")
+                }
+            }
+            appendLine()
+            appendLine("স্ট্যাটাস ইতিহাস:")
+            if (order.statusHistory.isEmpty()) {
+                appendLine("  স্ট্যাটাস ইতিহাস পাওয়া যায়নি।")
+            } else {
+                order.statusHistory.forEach { event ->
+                    appendLine("  ${event.status}  ${event.at}")
+                }
+            }
+            appendLine()
             append("নোট: পেমেন্ট পদ্ধতি বা অর্ডারের মোট মূল্য দিয়ে টাকা গ্রহণ/পেমেন্ট নিশ্চিত হয় না।")
         }
         AlertDialog.Builder(context)
