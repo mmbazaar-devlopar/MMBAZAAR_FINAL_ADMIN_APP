@@ -263,3 +263,9 @@ Read-only SQL fetched current definitions of the Admin/Staff role helpers, custo
 
 A safe remediation design is documented in docs/AUTHORIZATION_CONTRACT.md. No production database, schema, grant, Auth setting or data was changed. Supabase CLI is unavailable, so no generated migration was created; no migration was applied. Live changes remain approval-gated. CORE-001 remains NOT VERIFIED.
 
+
+## 27. Android Keystore token storage implementation — 2026-12-29
+
+Target `main` adds `AndroidKeystoreAdminSessionTokenStore` under the Auth boundary. It uses Android Keystore AES-256-GCM encryption and stores the entire rotating access/refresh pair plus expiry as one encrypted preference value. It surfaces commit/decryption/key errors and does not silently discard unreadable sessions. Synchronous preference commits require callers to use an IO dispatcher. The key lookup/creation path is synchronized within the process.
+
+This is source implementation only. Android build, instrumentation/device encryption tests, process-death checks, key invalidation recovery and actual Supabase Auth/refresh are NOT RUN. Coordinator concurrency and lifecycle wiring remain pending. No Supabase/backend/database/production configuration or data changed. CORE-001 remains IN PROGRESS / NOT VERIFIED. The Project-provided attached `MASTER_INSTRUCTION.md` copy was not available as a readable mounted file in this session; the complete Target root `MASTER_INSTRUCTION.md` and other mandatory Target docs were read.
