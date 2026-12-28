@@ -42,3 +42,9 @@ No route/navigation exposure is added. This is a bounded read-only slice, not fu
 ## Verification
 
 A standalone kotlinc smoke harness for equivalent Own Orders domain/controller logic passed five assertions covering load, search, status filtering and 403 denial. This is not the repository JUnit suite or a full-source Android compile. Repository adapter/controller JUnit, Android compile, UI/device and authenticated live RPC tests are NOT RUN because no Gradle executable/wrapper or Android SDK is available. No live RPC invocation, database mutation, migration, production change or APK build.
+
+## Read-only detail interaction — 2026-12-29
+
+The Own Orders list cards now open a read-only detail dialog using the already verified list projection: order ID, customer name/contact/address, status, customer-facing order total, item quantity count, payment method and creation time. The dialog deliberately does not expose mutation controls, supplier fulfillment, channel attribution, refund actions or payment confirmation. It explicitly warns that payment method and order total do not prove collection. No additional backend field or RPC was assumed. Status-history rendering and item-level detail remain pending because their exact JSON shape has not yet been verified against source mapper/runtime evidence.
+
+The detail component remains unrouted. UI/device and repository JUnit tests are NOT RUN; Android build is unavailable in the current environment. No backend/database change.
