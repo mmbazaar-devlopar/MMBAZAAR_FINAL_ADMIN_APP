@@ -29,7 +29,7 @@ import kotlinx.coroutines.launch
 class MainActivity : Activity() {
 
     private val activityScope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
-    private var sessionCoordinator = (application as? AdminApplication)?.authRuntime?.sessionCoordinator
+    private var sessionCoordinator: com.mmbazaar.admin.core.auth.AdminSessionCoordinator? = null
 
     private lateinit var statusText: TextView
     private lateinit var emailInput: EditText
