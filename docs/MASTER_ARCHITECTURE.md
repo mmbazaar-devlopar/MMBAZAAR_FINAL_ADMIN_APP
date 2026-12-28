@@ -250,4 +250,13 @@ A screen, folder, placeholder, plan or untested code is not completion.
 
 Decision hierarchy: explicit owner decision → BUSINESS_RULES → PROJECT_GUIDE → MASTER_ARCHITECTURE → other Target docs → verified implementation/backend evidence → technical best practice. If conflict cannot be resolved by hierarchy, stop affected work and report it.
 
-\n\n## Implementation and delivery control\n\nThis document defines the target structure, not proof of implementation. Execute its capability scope through `docs/CONTINUOUS_EXECUTION_PLAN.md` and track every feature in `FEATURE_TRACKER.md`. The old Admin App is reference evidence only; target-required missing features remain in scope. Continue in dependency order without repeatedly asking the owner to choose routine tasks. Dashboard Acceptance Gate blocks dependent Orders work only. Preserve the three sector ownership boundaries and all confirmed business rules.\n
+
+
+## Implementation and delivery control
+
+This document defines the target structure, not proof of implementation. Execute its capability scope through `docs/CONTINUOUS_EXECUTION_PLAN.md` and track every feature in `FEATURE_TRACKER.md`. The old Admin App is reference evidence only; target-required missing features remain in scope. Continue in dependency order without repeatedly asking the owner to choose routine tasks. Dashboard Acceptance Gate blocks dependent Orders work only. Preserve the three sector ownership boundaries and all confirmed business rules.
+
+
+## Implementation and delivery control
+
+This document defines the target structure, not proof of implementation. Execute its capability scope through `docs/CONTINUOUS_EXECUTION_PLAN.md` and track every feature in `FEATURE_TRACKER.md`. The old Admin App is reference evidence only; target-required missing features remain in scope. Continue in dependency order without repeatedly asking the owner to choose routine tasks. Dashboard Acceptance Gate blocks dependent Orders work only. Preserve the three sector ownership boundaries and confirmed business rules.
