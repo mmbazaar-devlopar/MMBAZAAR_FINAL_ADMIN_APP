@@ -236,3 +236,11 @@ Read-only SQL fetched exact function definitions and trigger binding. Confirmed:
 
 Safe remediation design is in docs/AUTHORIZATION_CONTRACT.md. No production SQL/configuration/data was changed. Supabase CLI is unavailable; no migration file was generated or applied. Any live fix requires owner approval and rollback planning. Continue safe Target implementation; do not expose business workspaces based on client policy alone.
 
+
+## 27. Latest continuation checkpoint — Android Keystore token storage
+
+Target `main` now contains `app/src/main/java/com/mmbazaar/admin/core/auth/AndroidKeystoreAdminSessionTokenStore.kt`. It encrypts the complete access/refresh token pair and expiry in one AES-256-GCM payload with an Android Keystore key, stores one ciphertext preference value, checks synchronous commit success, and fails closed on malformed/undecryptable state. Key initialization is synchronized in-process. File content was reread and verified after the Target-main write.
+
+Not yet verified: Android compilation/runtime, instrumentation/device encryption, process death, key invalidation/recovery, refresh rotation, coordinator operation serialization, concrete Supabase Auth/REST adapter, and server-side permission consistency. The store must be called off the main thread. Do not wire business navigation or claim Auth complete. No backend/database changes.
+
+Next highest-priority safe task: add a transport-independent Supabase Auth request/response contract and deterministic tests, then implement the concrete adapter only after current project URL and publishable-key configuration can be verified without exposing secrets. Continue resolving Android toolchain availability; do not trigger APK workflow.
