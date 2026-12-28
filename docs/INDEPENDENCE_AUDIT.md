@@ -462,4 +462,4 @@ The reader is not host-wired and the screen remains unrouted. Activity Result li
 - No cross-feature private imports, token access or independent Supabase client introduced. AdminApplication injects the existing shared Auth client.
 - UI component is not routed; server-side identity/authorization defects and runtime role verification remain unresolved. Full status/refund/delete/transition actions are excluded.
 
-**Tests:** added repository/controller test source. Four standalone query/status filter smoke assertions passed against an equivalent domain implementation; repository JUnit, Android, UI, permission/runtime and authenticated RPC tests are NOT RUN. No backend/database change. Independence remains NOT VERIFIED / NOT ACCEPTED.
+**Tests:** added repository/controller test source. Five standalone kotlinc smoke assertions passed against equivalent Own Orders domain/controller logic, covering load, search, status filtering and 403 denial; repository JUnit, Android, UI, adapter and authenticated RPC tests are NOT RUN. No backend/database change. Independence remains NOT VERIFIED / NOT ACCEPTED.
