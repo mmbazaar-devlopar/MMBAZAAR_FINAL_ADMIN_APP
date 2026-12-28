@@ -420,3 +420,10 @@ A standalone kotlinc smoke harness for equivalent Own Orders domain/controller l
 Target main adds click-to-open read-only detail dialog in OwnOrdersView. It shows only existing verified list projection fields and explicitly states that order total/payment method do not confirm collection. No new backend field or RPC, mutation action, supplier operation, refund/delete/status transition or channel attribution was introduced. Status history and item-level detail are not yet rendered because their exact JSON structures remain unverified. The component remains unrouted pending Auth/server authorization verification. Android/JUnit/UI tests NOT RUN; no backend/database change.
 
 Target commit: c6067428004ae4135982e7c3c3536e1469129132. Next: verify source mapper's item/status_history JSON contracts before adding detailed projections; continue Auth authorization remediation only with owner approval for live security changes.
+
+
+## 43. OWN-005 read-only detail projection batch — 2026-12-29
+
+Target `main` now maps the verified old Admin Orders JSON item and status-history shapes into the Own Orders read-only detail projection. Detail shows item title/quantity/size/colour and status/timestamp history. Sensitive/internal purchase-price, supplier identifiers and actor identity are excluded. Adapter and controller boundaries remain read-only; no new RPC, data writer, backend/database change or route exposure. Regression test source was added for item/status mapping. JUnit/Gradle/Android compile/UI/device/RLS tests remain NOT RUN; no APK was built. OWN-005 remains MIGRATED (partial), NOT VERIFIED / NOT ACCEPTED. Server-side identity and authorization defects still prevent business workspace exposure.
+
+**Next:** continue the next independent, policy-ready Own Business capability while preserving the Orders read-only boundary; revisit Orders mutations only after their transition/refund/payment contracts and server authorization are resolved.
