@@ -253,3 +253,7 @@ Verification: a local Kotlin 1.9.0 harness compiled equivalent domain/security s
 
 Added AdminSessionTokenStore.kt with a token model that redacts its string representation and a read/atomic-replace/clear storage port. Atomic replacement is required because Supabase refresh tokens rotate and are single-use. Added a JUnit token-redaction test. A local Kotlin 1.9.0 harness compiled equivalent auth/security source and passed 41 assertions. JUnit and Android Gradle tests remain NOT RUN. This is only a storage contract; Android Keystore persistence and concrete refresh handling remain unimplemented. No token was stored and no backend setting/database was changed.
 
+## 17. Auth cancellation handling correction — 2026-12-29
+
+AdminSessionCoordinator now propagates coroutine CancellationException instead of converting it to a generic auth failure or swallowing it during rejected-session cleanup. Added JUnit tests for cancellation during identity resolution and cleanup. A local Kotlin 1.9.0 harness passed 45 assertions against equivalent domain/security source. JUnit/Gradle/Android/backend tests remain NOT RUN. Coordinator concurrency serialization and Android lifecycle integration remain incomplete.
+
