@@ -92,7 +92,11 @@ class MainActivity : Activity() {
 
         statusCard.addView(
             TextView(this).apply {
-                text = "Authentication, role permissions এবং তিনটি business workspace এখনো সংযুক্ত করা হয়নি। যাচাইকৃত backend contract ও access control যুক্ত হওয়ার আগে কোনো ব্যবসায়িক কাজ বা data access চালু করা হবে না।"
+                text = if (authConfigured) {
+                    "Supabase Auth adapter ও secure session foundation যুক্ত হয়েছে। Login UI এবং server-side permission validation সম্পন্ন না হওয়া পর্যন্ত business workspace বা data action চালু হবে না।"
+                } else {
+                    "Supabase configuration পাওয়া যায়নি। MMBAZAAR_SUPABASE_URL এবং MMBAZAAR_SUPABASE_PUBLISHABLE_KEY Gradle property বা environment variable হিসেবে দিতে হবে।"
+                }
                 textSize = 14f
                 setTextColor(Color.rgb(71, 85, 105))
                 setLineSpacing(dp(4).toFloat(), 1f)
@@ -111,7 +115,11 @@ class MainActivity : Activity() {
 
         content.addView(
             TextView(this).apply {
-                text = "পরবর্তী ধাপ: নিরাপদ sign-in, session lifecycle এবং server-enforced permissions সংযুক্ত করা।"
+                text = if (authConfigured) {
+                    "পরবর্তী ধাপ: lifecycle-aware login UI এবং backend authorization verification।"
+                } else {
+                    "প্রথমে Supabase project URL ও publishable key configure করতে হবে।"
+                }
                 textSize = 13f
                 setTextColor(Color.rgb(100, 116, 139))
                 gravity = Gravity.START
