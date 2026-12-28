@@ -33,13 +33,13 @@ Observed backend behavior:
 - `feature/ownbusiness/inventory/domain/OwnInventoryModels.kt`: inventory entities, repository contract and pure stock/cost projection.
 - `feature/ownbusiness/inventory/data/SupabaseOwnInventoryRepository.kt`: paged protected own_products read and authenticated calls to the three verified RPCs.
 - `feature/ownbusiness/inventory/presentation/OwnInventoryController.kt`: loading/search, serialized purchase/adjustment actions, permission-denied/error/success state and local post-success stock/value projection.
-- `feature/ownbusiness/inventory/presentation/OwnInventoryView.kt`: inventory summary, stock list, purchase/adjustment dialogs and recent ledger display.
+- `feature/ownbusiness/inventory/presentation/OwnInventoryView.kt`: current stock/value summary, stock list and purchase/adjustment dialogs. Historical ledger lists/totals are intentionally not displayed.
 - Unit/adapter/controller test source covers weighted-average purchase projection, zero cost, negative-stock prevention, integer overflow, protected table path, RPC arguments and permission denial.
 
 ## Explicit limitations
 
 - No live purchase or adjustment RPC was invoked; no inventory data was changed.
-- Target does not display purchase/adjustment history yet because the existing RPC filters historical ledger rows by current product owner; a later supplier reclassification could change historical attribution. The ledger writes still occur through the verified RPCs.
+- Target does not display purchase/adjustment history or purchase totals because the existing RPC filters historical ledger rows/totals by current product owner; a later supplier reclassification could change historical attribution. The ledger writes still occur through the verified RPCs.
 - Target ignores purchase_total, purchase_units, sales_total, sold_units, cost_of_goods_sold, gross_profit and history arrays from the summary RPC until historical owner/cost attribution is safe.
 - After a successful write the controller updates only current stock/stock-value projections using the verified backend formula; a full reload refreshes current stock values.
 - The feature view is not routed/exposed. Backend identity helper defects remain unresolved; client-side permission state is not a substitute for server enforcement.
