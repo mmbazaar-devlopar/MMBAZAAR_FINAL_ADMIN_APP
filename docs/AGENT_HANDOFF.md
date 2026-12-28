@@ -300,3 +300,12 @@ This follows the source audit: old OwnProductPolicy normalizes ownership to own;
 ## 34. Owner direction — batch execution and concise reporting
 
 The owner has directed that work must not be fragmented into tiny steps with repeated long audit reports. Continue using coherent end-to-end batches: combine all safe, dependency-ready implementation, integration, permission, test and regression work; then move to the next unblocked batch in the same session where practical. Use existing verified audit evidence and perform only targeted additional inspection. Mandatory docs, main/SHA write checks, backend contract verification, business-policy safeguards and tests are unchanged. Report only at meaningful milestones and keep chat updates short; keep detailed evidence in the repository. Current next implementation area remains OWN-002 Own Product repository/data integration, subject to its verified backend contract.
+
+
+## 35. Latest continuation — Own Product repository/data slice
+
+Target main now has a canonical Own Product repository contract and Supabase adapter. It reads/writes only `public.own_products`, uses the shared Auth client's serialized authenticated REST gateway, pages list reads, and supports create/update/active toggle. New records explicitly initialize stock to zero because the live table's default is 50; the Product adapter does not update stock afterward or touch purchase cost. No hard-delete method is exposed. The composition root creates one adapter over the existing Auth client.
+
+Read-only live backend evidence: RLS enabled; authenticated `own_products_admin_all` policy uses/checks `private.can_manage_products()`; authenticated table grants exist but are RLS-constrained; own-owner CHECK and compatibility trigger are present. No backend/database/production mutation.
+
+Added repository tests and an Auth gateway regression case. Tests/Android build NOT RUN because Gradle executable/wrapper and Android SDK are unavailable. No authenticated live product operation. Next: add Own Product list/editor UI and lifecycle state around this repository, while resolving category and image upload contracts. Keep OWN-002 IN PROGRESS / NOT VERIFIED.
