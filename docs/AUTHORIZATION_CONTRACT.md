@@ -81,3 +81,8 @@ Read-only SQL inspection of the active mm-bazaar project confirmed:
 - anon cannot execute admin_set_user_blocked; authenticated can. Authenticated can execute the private identity helper functions.
 
 **Safe remediation design, NOT APPLIED:** make Admin predicate require is_blocked IS FALSE; make Staff predicate require is_active IS TRUE and an explicit allow-listed role; align is_admin_or_staff with that allow-list; restrict customer block RPC to customer profiles not present in staff; and separate staff identity from customer list/block ownership. Any live change needs a reviewed migration, compatibility checks, backup/recovery and rollback, plus explicit owner approval. No SQL write or migration was performed.
+
+
+## Auth adapter contract test coverage — 2026-12-29
+
+Added fake-transport tests for sign-in and token persistence, minimal identity projection fields, expiry-triggered refresh rotation, sign-out local cleanup and HTTPS configuration. Added a concurrent sign-in/sign-out coordinator serialization regression test. These tests have not been executed. Gradle executable/wrapper and Android SDK are unavailable in the current environment; do not treat test source as passing evidence.
