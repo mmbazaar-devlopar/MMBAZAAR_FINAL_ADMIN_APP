@@ -510,3 +510,20 @@ Added:
 **Security boundary:** UI component is not exposed by the manifest or navigation. Existing live identity/authorization defects still prevent opening business workspace. UI-only gating is not treated as authorization; RLS/Edge Function checks remain authoritative. No backend/database/production changes.
 
 **Verification:** changed files were written sequentially to Target `main` and reread for exact content equality. New/updated JUnit tests are source-only and NOT RUN; Gradle/wrapper and Android SDK are unavailable. Android compile, UI/runtime, authenticated category/product operations, RLS negative tests and image upload tests remain NOT RUN. OWN-002 remains IN PROGRESS / NOT VERIFIED / NOT ACCEPTED.
+
+## 9. OWN-002 image upload implementation checkpoint — 2026-12-29
+
+**Status:** IN PROGRESS / MIGRATED (partial); NOT VERIFIED.
+
+The deployed `admin-image-upload` Edge Function v4 was inspected read-only through the connected Supabase project. It is ACTIVE with `verify_jwt=true`, accepts POST JSON containing `content_type=image/jpeg` and raw Base64 `image_base64`, enforces a decoded 5 MiB limit and JPEG magic bytes, and calls `admin_can_manage_products()` using the caller JWT. It stores original JPEG, WebP and AVIF variants in `product-images` and returns their URLs/paths.
+
+Target changes:
+- Added `OwnProductImageUploadResult` domain response.
+- Added injectable `OwnProductImageEncoder` with Android Base64 implementation.
+- Extended the Own Product repository contract and Supabase adapter to POST through the shared authenticated gateway to `/functions/v1/admin-image-upload`.
+- Adapter rejects empty/oversized/non-JPEG bytes before network access, validates HTTPS product-images storage URLs and expected path suffixes, and returns all three variants. It never reads tokens or uses a service-role key.
+- Controller now owns upload state and attaches the returned WebP URL to the current product draft.
+- Catalogue editor exposes an image-selection action and upload status; Activity Result picker and URI/JPEG processing are not yet host-wired.
+- Added deterministic repository/controller test cases for request contract, invalid JPEG rejection, permission denial and draft update.
+
+Backend/database/storage were not changed and the Edge Function was not invoked. JUnit/Gradle/Android build and authenticated staging upload tests remain NOT RUN. See `docs/OWN_PRODUCT_IMAGE_UPLOAD_CONTRACT.md`. The image picker, orientation/downsampling/compression, host wiring, orphan cleanup policy and server-side permission verification remain open. Do not route the catalogue screen yet.
