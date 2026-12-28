@@ -299,3 +299,9 @@ All changed source files were reread and verified on Target `main`. Android comp
 Added `SupabaseAuthClientTest.kt` for sign-in/token persistence, minimal identity query fields, refresh rotation, sign-out cleanup and HTTPS configuration. Added a concurrent sign-in/sign-out serialization regression test to `AdminAuthenticationDomainTest.kt`. Added `org.json:json:20240303` for JVM tests.
 
 Attempted `gradle :app:testDebugUnitTest`: command unavailable (exit 127). `./gradlew` is absent (exit 1), and neither ANDROID_HOME nor ANDROID_SDK_ROOT is configured (exit 1). Local kotlinc is 1.9.0, while project plugin is Kotlin 2.2.10. Therefore tests and Android compilation remain NOT RUN. No backend/database/production changes. CORE-001 remains IN PROGRESS / NOT VERIFIED.
+
+## 32. Auth restore retry-safety correction — 2026-12-29
+
+Target main adds a correction to AdminSessionCoordinator.restoreSession(): transient failures during server session or identity lookup now produce Failed without signing out and deleting the stored refresh-token session. A confirmed identity denial still triggers cleanup; invalid refresh-token responses continue to be handled by the Supabase adapter. Added a regression test for retry preservation.
+
+**Target commit:** the sequential code/test changes were committed to main and verified by rereading both files. A local Kotlin 1.9.0 coroutine harness for the equivalent coordinator/resolver/policy flow passed the targeted retry-preservation assertion. The repository JUnit suite and Android build were NOT RUN: no Gradle executable/wrapper or Android SDK is available. No backend/database/production change. CORE-001 remains IN PROGRESS / NOT VERIFIED.
