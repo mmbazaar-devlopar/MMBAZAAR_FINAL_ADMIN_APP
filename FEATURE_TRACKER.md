@@ -53,7 +53,7 @@ These are target capability groups, not claims of source audit or implementation
 | ID | Sector / area | Capability group | Source classification | Migration status | Acceptance focus |
 |---|---|---|---|---|---|
 | CORE-000 | Core | Android app foundation/bootstrap shell | NOT CLASSIFIED | MIGRATED (initial scaffold; build not run) | Launcher shell only; authentication, authorized sector routing and backend remain pending |
-| CORE-001 | Core | Authentication and session | NOT CLASSIFIED | AUDITED (source/backend partial) | Source flow and live users/staff RLS mapped; full auth/session/security tests pending |
+| CORE-001 | Core | Authentication and session | AUDITED (expanded partial) | AUDITED (expanded partial; NOT VERIFIED) | Source session, shell role gates and live Admin RPC predicates mapped; blocked-Admin backend mismatch and reseller UI bypass remain |
 | CORE-002 | Core | Sector access and navigation | NOT CLASSIFIED | NOT AUDITED | Authorized sector entry and isolation |
 | CORE-003 | Core | Admin/staff/roles/permissions | NOT CLASSIFIED | NOT AUDITED | Backend enforcement and audit |
 | CORE-004 | Core | Notifications and activity logs | NOT CLASSIFIED | NOT AUDITED | Event source, permissions, reliability |
@@ -213,3 +213,16 @@ Status remains AUDITED (expanded partial) / NOT VERIFIED. No Target app code or 
 - Orders list's delivered `total_amount` statistic is a UI summary, not a verified MM BAZAAR revenue measure. It must not feed financial reports. Date filtering uses device-local date parsing and needs timezone acceptance tests.
 
 **Next:** complete status transition and refund/financial source mapping, map the full UI action inventory, and define the Target shared customer-order aggregate vs Supplier-owned fulfillment boundary. No live database mutation or source-repo write occurred.
+
+### CORE-001 follow-up — role gates and RPC authorization matrix (2026-12-29)
+
+Old Admin shell policy:
+- Admin: all feature keys.
+- Manager: all except activity/settings/staff.
+- Order manager: orders/refunds/users/reviews/chats.
+- Product manager: dropship/ownproducts/products/bundles/categories/banners/ads/coupons.
+Backend helper map: products use Admin/manager/product_manager; orders and users use Admin/manager/order_manager; settings RPCs use Admin only. Admin action RPCs inspected so far consistently call the matching predicate; two supplier-accounting RPCs are postgres-only and must not be invoked from the mobile client. A full action-by-action source caller matrix is still pending.
+
+Source shell defect: SectionsFragment always exposes `reseller-sector`, and MainActivity routes that key without checking AdminAccessPolicy. The reseller page is currently a placeholder with no data access, but Target must enforce a fail-closed role decision before any reseller capability is added. Source AdminRole.from also defaults unknown values to MANAGER; Target must reject unknown roles rather than grant a fallback role.
+
+SupabaseClient source stores sessions AES-GCM encrypted with Android Keystore, serializes refresh with a Mutex and clears local state on sign-out; Supabase session documentation confirms refresh tokens are single-use with reuse-detection tolerance. Target still needs its own implementation and lifecycle tests.
