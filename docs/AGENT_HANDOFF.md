@@ -264,3 +264,12 @@ Next: inspect approved non-secret configuration source and app composition root;
 `AdminApplication.kt` now composes `AndroidKeystoreAdminSessionTokenStore`, `UrlConnectionSupabaseTransport`, `SupabaseAuthClient`, `AdminIdentityResolver` and `AdminSessionCoordinator`. Manifest registers the Application. Gradle reads project URL and publishable key from `MMBAZAAR_SUPABASE_URL` and `MMBAZAAR_SUPABASE_PUBLISHABLE_KEY` Gradle properties/environment variables; no values are hard-coded. MainActivity accurately shows missing configuration vs configured Auth foundation.
 
 Next: create a lifecycle-aware login UI and ViewModel using the injected coordinator, but first add deterministic fake-transport/session tests and verify Gradle BuildConfig configuration. No actual configuration values or staging credentials were available. No live backend/DB change. Android build/runtime remains NOT RUN; Gradle/SDK unavailable. Do not expose business workspaces while server authorization gaps remain.
+
+
+## 30. Admin sign-in entry screen added
+
+`MainActivity.kt` now provides native email/password sign-in using the application-composed session coordinator, attempts session restoration on launch, and renders resolving/signed-out/denied/failed/config-missing states. Activity coroutine work is cancelled on destroy. Authenticated users are not routed to business workspaces because backend authorization defects and RLS tests remain unresolved.
+
+Keystore/preferences operations now run on Dispatchers.IO. Supabase Auth token-persistence failure paths attempt cleanup and retain the original failure. Files were reread and verified from Target `main`.
+
+Next: run actual Gradle configuration/build and deterministic Auth/UI tests when toolchain becomes available; inspect the configuration injection and implement a testable contract suite. No Gradle executable/Android SDK or approved staging config currently exists. No backend/DB change. Do not report Auth verified.
