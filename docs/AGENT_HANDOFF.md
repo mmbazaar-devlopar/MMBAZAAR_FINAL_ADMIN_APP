@@ -280,3 +280,9 @@ Next: run actual Gradle configuration/build and deterministic Auth/UI tests when
 Added fake-transport `SupabaseAuthClientTest` cases and a coroutine concurrency regression test for coordinator sign-in/sign-out serialization. Added JVM org.json test dependency. These tests are source-only and NOT RUN.
 
 Exact environment check: `gradle :app:testDebugUnitTest` returned command not found (127); `./gradlew` is absent; ANDROID_HOME and ANDROID_SDK_ROOT are unset; local kotlinc is 1.9.0. No Android build/device/live Auth/RLS test is claimed. Next: obtain an approved build environment and run the Gradle unit suite, fix any compile/test failures, then proceed to lifecycle/UI and backend authorization verification. No backend/DB change.
+
+## 32. Latest continuation — Auth restore retry safety
+
+A source review found that restoreSession() signed out on any exception, including transient network or identity-query failure. That erased a potentially valid local refresh-token session and prevented a later retry. Target main now preserves the stored session on generic restore failure and reports Failed; explicit identity denial and invalid refresh-token handling still clear rejected sessions. Added a regression test in AdminAuthenticationDomainTest.kt.
+
+A local Kotlin 1.9.0 coroutine harness covering the equivalent coordinator/resolver/policy behavior passed the targeted retry-preservation assertion. Repository JUnit/Gradle/Android tests remain NOT RUN because Gradle and Android SDK are unavailable. No backend/database/production changes. Next: obtain a supported build environment and run the actual JUnit suite/Android compile, then address the backend identity predicate remediation only through reviewed migration and owner approval. Keep all business workspaces closed pending server-side authorization verification.
