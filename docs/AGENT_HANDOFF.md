@@ -173,3 +173,9 @@ Supplier source and live backend are audited partially. ResellHat sync/backfill 
 Supplier order queue is manual tracking only, not order forwarding; per-supplier and legacy fulfillment tables coexist, and COD RPC checks the legacy table. Remittance is supplier-level aggregate only, no order allocation/status/excess/dispute. COD and adjustment RPCs are postgres-only; no Admin UI. Delivery cost payer/advance is not represented. Supplier deletion detaches products to Own before a separate delete, which can fail due FK references.
 
 No live sync/financial mutations or tests were run. Next: map Supplier-owned fulfillment contract and secure API key boundary, then wait for explicit commission/settlement and delivery-advance rules before implementing SUP-004/005.
+
+## 20. Reseller audit handoff — 2026-12-29
+
+Old Admin has only an empty ResellerSectorFragment placeholder; User App and Website have no reseller paths. Live backend has no reseller tables/RPCs or enforced reseller role. The placeholder is exposed without a role check but has no data access. Target has no reseller code or Supabase folder.
+
+Preserve the user's explicit base-price/margin snapshots and MM collection ownership. Do not invent reseller approval/access, margin caps, payment verification, fulfillment/delivery responsibility, refund allocation, payout timing or deductions. RES-001..004 are source/backend absent; RES-005/006 remain policy-blocked.
