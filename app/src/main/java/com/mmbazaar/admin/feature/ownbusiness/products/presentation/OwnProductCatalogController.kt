@@ -27,6 +27,7 @@ data class OwnProductDraft(
 data class OwnProductCatalogState(
     val isLoading: Boolean = false,
     val isSaving: Boolean = false,
+    val isUploadingImage: Boolean = false,
     val permissionDenied: Boolean = false,
     val products: List<OwnProduct> = emptyList(),
     val categories: List<OwnProductCategory> = emptyList(),
@@ -86,12 +87,14 @@ class OwnProductCatalogController(
     }
 
     fun createNew() {
+        if (mutableState.value.isUploadingImage) return
         mutableState.value = mutableState.value.copy(
             draft = OwnProductDraft(), error = null, success = null
         )
     }
 
     fun edit(product: OwnProduct) {
+        if (mutableState.value.isUploadingImage) return
         mutableState.value = mutableState.value.copy(
             draft = OwnProductDraft(
                 id = product.id,
@@ -114,11 +117,40 @@ class OwnProductCatalogController(
     }
 
     fun cancelEdit() {
+        if (mutableState.value.isUploadingImage) return
         mutableState.value = mutableState.value.copy(draft = null, error = null)
     }
 
+    fun uploadImage(jpegBytes: ByteArray) {
+        if (mutableState.value.isUploadingImage || mutableState.value.draft == null) return
+        mutableState.value = mutableState.value.copy(
+            isUploadingImage = true, error = null, success = null, permissionDenied = false
+        )
+        scope.launch {
+            try {
+                val uploaded = repository.uploadProductImage(jpegBytes)
+                val currentDraft = mutableState.value.draft
+                mutableState.value = mutableState.value.copy(
+                    isUploadingImage = false,
+                    draft = currentDraft?.copy(imageUrl = uploaded.webpUrl),
+                    success = "পণ্যের ছবি আপলোড হয়েছে।"
+                )
+            } catch (cancelled: CancellationException) {
+                mutableState.value = mutableState.value.copy(isUploadingImage = false)
+                throw cancelled
+            } catch (failure: Exception) {
+                mutableState.value = mutableState.value.copy(
+                    isUploadingImage = false,
+                    permissionDenied = failure is SupabaseHttpException &&
+                        (failure.statusCode == 401 || failure.statusCode == 403),
+                    error = failure.message ?: "পণ্যের ছবি আপলোড করা যায়নি।"
+                )
+            }
+        }
+    }
+
     fun save() {
-        if (mutableState.value.isSaving) return
+        if (mutableState.value.isSaving || mutableState.value.isUploadingImage) return
         val draft = mutableState.value.draft ?: return
         val price = draft.sellingPrice.trim().toBigDecimalOrNull()
         val previous = draft.previousPrice.trim().takeIf(String::isNotEmpty)
