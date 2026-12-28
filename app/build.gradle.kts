@@ -11,7 +11,7 @@ val supabasePublishableKey = providers.gradleProperty("MMBAZAAR_SUPABASE_PUBLISH
     .getOrElse("")
 
 fun buildConfigString(value: String): String =
-    "\"" + value.replace("\\\\", "\\\\\\\\").replace("\"", "\\\\"") + "\""
+    "\"" + value.replace("\\", "\\\\").replace("\"", "\\\"") + "\""
 
 android {
     namespace = "com.mmbazaar.admin"
