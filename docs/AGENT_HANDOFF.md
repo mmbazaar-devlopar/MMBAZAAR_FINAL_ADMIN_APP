@@ -220,3 +220,7 @@ Added app/src/main/java/com/mmbazaar/admin/core/auth/AdminSessionTokenStore.kt. 
 
 Next: concrete secure token store and Supabase adapter after verifying client configuration and documented Auth API behavior; serialize refresh/sign-in/sign-out before UI integration. Do not expose business workspaces.
 
+## 25. Auth cancellation handling correction — 2026-12-29
+
+Updated AdminSessionCoordinator to propagate coroutine CancellationException through sign-in, restore, sign-out and rejected-session cleanup. Added JUnit tests for cancellation during identity resolution and sign-out cleanup. A local Kotlin 1.9.0 harness compiled equivalent source and passed 45 assertions. JUnit/Gradle/Android/backend tests were not run. Coordinator is still not safe for concurrent simultaneous callers; lifecycle integration and concrete Supabase/Keystore adapters remain next.
+
