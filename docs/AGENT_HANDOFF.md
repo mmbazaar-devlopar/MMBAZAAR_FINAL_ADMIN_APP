@@ -356,3 +356,20 @@ The component is not yet called by an Activity picker. No broad storage permissi
 Android compile, JUnit, device/EXIF/memory tests and picker runtime tests are NOT RUN because Gradle/wrapper and Android SDK are unavailable. No APK built. OWN-002 remains IN PROGRESS / NOT VERIFIED. Next: once the server authorization gate is remediated and verified, wire a system photo/document picker into the owning host and add real-device processing tests; continue other independent unblocked feature work in parallel.
 
 **Target `main` checkpoint after this batch:** `3bdeb19cbc264074c4db12ee9b96aca78470ca4f` (checkpoint before this handoff SHA update).
+
+
+## 39. OWN-003 Own Inventory implementation continuation — 2026-12-29
+
+Target `main` adds:
+- `feature/ownbusiness/inventory/domain/OwnInventoryModels.kt`
+- `feature/ownbusiness/inventory/data/SupabaseOwnInventoryRepository.kt`
+- `feature/ownbusiness/inventory/presentation/OwnInventoryController.kt`
+- `feature/ownbusiness/inventory/presentation/OwnInventoryView.kt`
+- Domain, adapter and controller test source
+- `docs/OWN_INVENTORY_IMPLEMENTATION_CONTRACT.md`
+
+The adapter reads inventory rows from RLS-protected `own_products` (not public `products`) and calls only the existing authenticated gateway. Live read-only function inspection confirmed purchase and adjustment RPC argument contracts, product-role guards, weighted-average cost formula, non-negative stock guard and ledger writes. Zero purchase unit cost is accepted by the actual RPC and preserved in Target validation.
+
+The existing summary RPC includes historical sales/COGS/gross-profit calculations that use current product ownership and current-cost fallback. Target intentionally ignores those keys and only consumes stock/purchase summary plus latest 100 purchase/adjustment rows. No live RPC or data mutation occurred.
+
+The view is not routed; backend auth defects remain. Gradle/JUnit/Android compilation, device UI and runtime tests NOT RUN because Gradle/wrapper and Android SDK are unavailable. No APK. OWN-003 remains IN PROGRESS / NOT VERIFIED.
