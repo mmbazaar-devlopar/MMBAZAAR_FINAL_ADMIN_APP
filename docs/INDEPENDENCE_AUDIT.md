@@ -1,88 +1,119 @@
-# INDEPENDENCE AUDIT — MMBAZAAR FINAL ADMIN APP
+# INDEPENDENCE AUDIT — MM BAZAAR FINAL ADMIN APP
 
-**Purpose:** Record evidence that each logical capability has a clear owner and controlled dependencies. This is an audit register, not a claim that independence has already been achieved.
+**Purpose:** Evidence register for canonical capability ownership, controlled dependencies and isolation. This is not proof that independence has already been achieved.
 
-## Audit rules
+## 1. Target scope and sector ownership
 
-- Audit the current source Admin App, destination code and current backend. Do not infer independence from package names, folder layout or architecture diagrams.
-- Record actual evidence and exact paths/contracts. Mark unknown items as NOT VERIFIED.
-- Audit at screen, tab, filter, menu, action, workflow, state, data-write and permission level where applicable.
-- Identify one canonical owner for each capability and business record. Consumers must use documented contracts; they must not bypass the owner to write its data.
-- Shared technical infrastructure is allowed. Sector-specific rules, state, calculations and financial ownership remain with their owning feature.
-- Record both allowed and forbidden dependencies, including imports, runtime calls, backend writes and shared mutable state.
-- Verify failure containment, permissions, data isolation and testability.
-- Re-audit after material refactors or backend contract changes.
+One Android app contains:
+- **MM BAZAAR** — Own Business.
+- **MM BAZAAR (Supplier)** — Supplier Business.
+- **MM BAZAAR (Reseller)** — Reseller Business.
 
-## Status vocabulary
+Every capability and persisted business concept has exactly one canonical owner. Shared neutral infrastructure is allowed; sector-specific state, calculations, permissions, data writers and ledgers remain separate.
 
-NOT AUDITED / AUDITING / PASS / FAIL / NOT APPLICABLE / NOT VERIFIED.
+The old Admin App is the Existing Functionality Reference Source. Target architecture/feature plan defines required scope. Missing source features still require development.
 
-## Capability audit register
+## 2. Classification and evidence rules
 
-| Capability ID | Capability / sector | Canonical owner | Source and target paths | Public contract | Data/backend owner | Permission boundary | Dependencies | Evidence / tests | Status |
-|---|---|---|---|---|---|---|---|---|---|
-| TBD | Own Business Dashboard | TBD | TBD | TBD | TBD | TBD | TBD | TBD | NOT AUDITED |
-| TBD | Own Business Products | TBD | TBD | TBD | TBD | TBD | TBD | TBD | NOT AUDITED |
-| TBD | Own Business Inventory | TBD | TBD | TBD | TBD | TBD | TBD | TBD | NOT AUDITED |
-| TBD | Own Business Orders | TBD | TBD | TBD | TBD | TBD | TBD | TBD | NOT AUDITED |
-| TBD | Supplier Business | TBD | TBD | TBD | TBD | TBD | TBD | TBD | NOT AUDITED |
-| TBD | Reseller Business | TBD | TBD | TBD | TBD | TBD | TBD | TBD | NOT AUDITED |
-| TBD | Core / Authentication / Roles | TBD | TBD | TBD | TBD | TBD | TBD | TBD | NOT AUDITED |
+Each logical capability must be classified after source/backend inspection:
+- `EXISTING_AND_WORKING`
+- `EXISTING_BUT_INCORRECT_OR_INCOMPLETE`
+- `MISSING_FROM_SOURCE`
+- `DUPLICATE_OR_RETIREMENT_REVIEW`
+- `NOT CLASSIFIED` until sufficient evidence exists.
 
-Replace or expand these starter rows after the source and backend inventory. Do not invent paths or contracts.
+Record exact source path/route/callers or evidence of absence; current behavior; reusable code; defects and missing capabilities; backend dependencies; target owner/path; permissions; financial ownership; tests and evidence. Do not infer independence from folder names, screenshots or architecture diagrams.
 
-## Required checks per capability
+## 3. Capability-level independence checklist
 
-1. **Ownership:** Is there exactly one canonical owner for the capability and its authoritative records?
-2. **UI and workflow:** Are screens, tabs, filters, menus, actions and state transitions owned or exposed through explicit contracts?
-3. **Dependency direction:** Are imports and runtime calls limited to approved public interfaces? Are circular and private implementation dependencies absent?
-4. **Data writes:** Does each write go through the owning feature/backend contract? Are direct cross-feature table writes absent or explicitly authorized?
-5. **Permissions:** Are sector, module, record and action permissions enforced in backend policies/RPCs as well as UI?
-6. **Failure containment:** Can a feature's ordinary defect or unavailable dependency be handled without unnecessarily disabling unrelated features?
-7. **State isolation:** Is mutable feature state private unless shared through a documented contract?
-8. **Testing:** Are ownership, allowed/forbidden interactions, unauthorized access and relevant failure cases tested?
-9. **Canonical duplication:** Are duplicate screens, calculations, settings, tables, ledgers and status sources absent or explicitly resolved?
+Audit each capability down to:
+- page, screen, navigation destination and sub-feature;
+- tab, filter, search, menu, button, dialog and action;
+- workflow, state transition, lifecycle and background task;
+- domain rule, validation and calculation;
+- data record, table/view/RPC/API, writer and canonical source;
+- configuration, cache and mutable state;
+- sector, module, record and action permission;
+- loading/empty/success/error behavior;
+- tests, logs and audit trail.
 
-## Cross-feature dependency register
+For each, verify:
+1. One canonical owner and one authoritative writer/source.
+2. Public contract is narrow, explicit and documented.
+3. No private implementation imports or circular dependency.
+4. No cross-sector private repository/ledger access.
+5. Cross-feature writes go through the owning contract.
+6. Backend RLS/RPC/API enforces permissions; UI gating alone is insufficient.
+7. Failure in one capability does not unnecessarily disable unrelated capabilities.
+8. State/configuration is isolated or explicitly shared by contract.
+9. Duplicate screens, calculations, settings, tables and ledgers are absent or resolved.
+10. Allowed and forbidden interactions have actual tests.
 
-| Caller capability | Owner capability | Contract / event / use case | Data accessed | Allowed? | Evidence |
-|---|---|---|---|---|---|
-| TBD | TBD | TBD | TBD | NOT VERIFIED | TBD |
+## 4. Required audit record
 
-## Findings and remediation
+| Field | Evidence to record |
+|---|---|
+| Capability ID | Stable identifier and sector |
+| Canonical owner | One feature/domain owner |
+| Source classification | One of the classifications above |
+| Source location and behavior | Exact repository/module/file/route/actions/callers or evidence of absence |
+| Reusable UI/code | Specific components/logic and reuse rationale |
+| Corrections/gaps | Defect, root cause, missing capability |
+| Target location | Canonical target owner/module/path |
+| Public contract | Interface/event/use case and caller list |
+| Backend/data owner | Tables/views/RPCs/triggers/RLS/API and authoritative writer |
+| Permission boundary | Sector/module/record/action enforcement |
+| Dependencies | Allowed and forbidden imports/calls/data access |
+| Financial ownership | Sector ledger, amount meaning, posting owner |
+| Test cases/evidence | Isolation, failure, permission, contract and regression results |
+| Status | NOT AUDITED / AUDITING / PASS / FAIL / NOT APPLICABLE / NOT VERIFIED |
 
-For every FAIL, record severity, affected capabilities, reproduction/evidence, safe remediation, owner and retest result. Do not mark PASS until the remediation and regression checks are evidenced.
+## 5. Initial capability register
 
-| Finding ID | Affected capability | Finding | Severity | Remediation | Retest evidence | Status |
+The rows below are target audit scopes, not proof of implementation or independence. All unknown details remain NOT VERIFIED.
+
+| Capability ID | Capability / sector | Canonical owner | Source / target mapping | Backend and permission evidence | Independence tests | Status |
 |---|---|---|---|---|---|---|
-| TBD | TBD | No findings recorded yet; audit not performed | TBD | Perform source/backend audit | TBD | NOT AUDITED |
+| OWN-001 | Dashboard — MM BAZAAR | Own Dashboard | Source/target sub-feature map pending | Not fully verified | Not run | NOT VERIFIED |
+| OWN-002 | Products/catalog | Own Products | Pending audit | Not verified | Not run | NOT VERIFIED |
+| OWN-003 | Inventory/stock | Own Inventory | Pending audit | Not verified | Not run | NOT VERIFIED |
+| OWN-004 | Purchases/costs | Own Purchases | Pending audit | Not verified | Not run | NOT VERIFIED |
+| OWN-005 | Orders/customers | Own Orders | Dependent migration blocked by Dashboard gate | Not verified | Not run | BLOCKED |
+| SUP-001 | Supplier management/import | Supplier Management/Imports | Pending audit | Not verified | Not run | NOT VERIFIED |
+| SUP-002 | Supplier orders/handoff | Supplier Orders | Pending audit | Not verified | Not run | NOT VERIFIED |
+| SUP-003 | Earned profit/receivable/remittance | Supplier Finance | Pending audit; policy defined in BUSINESS_RULES | Not fully verified | Not run | NOT VERIFIED |
+| RES-001 | Reseller profiles/access | Reseller Management | Pending audit | Not verified | Not run | NOT VERIFIED |
+| RES-002 | Base price/margin snapshots | Reseller Pricing | Pending audit | Not verified | Not run | NOT VERIFIED |
+| RES-003 | Reseller order/collection/payable | Reseller Orders/Finance | Some settlement/fulfillment policy OPEN | Not verified | Not run | NOT VERIFIED |
+| CORE-001 | Authentication/roles/permissions | Administration/Security | Pending audit | Not verified | Not run | NOT VERIFIED |
+| XSEC-001 | Cross-sector overview/integration | Authorized shared projection only | Pending audit | Not verified | Not run | NOT VERIFIED |
 
-## Acceptance
+Expand this register to every logical action/sub-feature during source inventory. Do not mark PASS until code/backend evidence and tests exist.
 
-An independence audit is accepted only when:
-- all in-scope capabilities have identified canonical owners;
-- cross-feature dependencies and data writes are documented;
-- no unresolved critical/high-severity boundary or authorization failure remains;
-- required permission, isolation, contract and failure-containment tests have actual passing evidence;
-- all exceptions are documented and approved;
-- the audit date, source commit, destination commit and backend/environment inspected are recorded.
+## 6. Cross-feature dependency register
 
-**Current state:** Template created only. No code or backend independence has yet been verified.
+| Caller capability | Owner capability | Contract/event/use case | Data accessed | Allowed? | Evidence/status |
+|---|---|---|---|---|---|
+| TBD | TBD | TBD | TBD | NOT VERIFIED | Pending source/backend audit |
 
+## 7. Findings and remediation
 
-## Source migration classification and independence evidence
+| Finding ID | Affected capability | Evidence/root cause | Severity | Proposed remediation | Retest evidence | Status |
+|---|---|---|---|---|---|---|
+| TBD | TBD | No current full independence test evidence recorded in this register | TBD | Complete capability-level audit | Not run | NOT VERIFIED |
 
-Independence must be checked after each capability is classified and mapped. The old Admin App is a reference source, not the complete target feature inventory. The target plan may require capabilities that are missing from the old app.
+For every FAIL, record reproduction, affected owners, severity, safe fix, owner and retest. Never convert a finding to PASS without actual retest.
 
-For every logical feature/sub-feature, record:
-- source classification: `EXISTING_AND_WORKING`, `EXISTING_BUT_DEFECTIVE_OR_INCOMPLETE`, `MISSING_FROM_SOURCE`, or `DUPLICATE_OR_RETIREMENT_REVIEW`;
-- exact source path and observed behavior, or evidence that no source implementation exists;
-- reusable UI/components/logic and why they are safe to reuse;
-- defects and missing behavior requiring correction/development;
-- target sector, canonical owner and target path;
-- backend/data owner, permissions, callers and allowed/forbidden dependencies;
-- tests, regression evidence and verification level.
+## 8. Acceptance
 
-Do not infer independence from a folder structure or copied source. Test actual imports, calls, data writes, permissions and failure boundaries. The complete classification and migration workflow is mandatory in `docs/FEATURE_MIGRATION_STRATEGY.md`.
+Accept independence only when:
+- every in-scope logical capability has one canonical owner;
+- source classification and target mapping are evidenced;
+- imports, calls, data writers, contracts and dependencies are documented;
+- sector/record/action permissions are enforced server-side;
+- no unresolved critical/high boundary or authorization defect remains;
+- failure isolation, forbidden interactions and cross-sector isolation tests pass;
+- exceptions are documented and explicitly approved;
+- source commit, target commit and backend/environment/date are recorded.
 
-The three target sectors are MM BAZAAR (Own Business), MM BAZAAR (Supplier) and MM BAZAAR (Reseller). Each feature must have one canonical owner; shared technical services do not merge sector-specific rules, state or ledgers.
+**Current state:** Documentation register only. Application/backend independence is NOT VERIFIED.
