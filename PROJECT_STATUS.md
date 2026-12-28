@@ -364,7 +364,7 @@ Verification: files and dependency were reread after Target-main writes. Gradle/
 
 ## 38. Own Inventory implementation checkpoint — 2026-12-29
 
-Implemented a partial OWN-003 batch on Target `main`: inventory domain models/repository contract, protected own_products adapter, authenticated purchase/adjustment RPC calls, stock/cost projection, controller state and serialized mutations, inventory UI component, and domain/adapter/controller test source. The backend weighted-average cost formula and stock guards were read from live RPC definitions; no live RPC was invoked.
+Implemented a partial OWN-003 batch on Target `main`: inventory domain models/repository contract, protected own_products adapter, authenticated purchase/adjustment RPC calls, stock/cost projection, controller state and serialized mutations, inventory UI component, and domain/adapter/controller test source. The backend weighted-average cost formula and stock guards were read from live RPC definitions; no live RPC was invoked. Purchase ledger precision was inspected: unit_cost numeric(12,2), total_cost numeric(14,2). Target rounds to two decimals, checks column bounds, preserves required vendor-name validation from the source repository, and allows zero unit cost because the live RPC accepts it.
 
 The inventory product read uses `own_products` under `own_products_admin_all` / `private.can_manage_products()`, not the publicly-readable legacy `products` table. The backend inventory RPCs write the compatibility products surface and trigger mirror. The summary's sales/COGS/gross-profit fields are deliberately ignored because they use current owner/cost classification for historical order lines; Target shows current stock and purchase/adjustment ledger data only.
 
