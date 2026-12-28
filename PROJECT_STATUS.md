@@ -159,3 +159,12 @@ Implemented initial Android project scaffold:
 **Not implemented:** Authentication/session, Supabase client/repositories, roles/permissions, sector routing, Dashboard, Orders, other business features, database migrations or backend changes. The bootstrap screen explicitly does not simulate login or business access.
 
 **Next:** Continue source-level audit/mapping of the existing Admin authentication/session and shell contracts, then inspect current backend Auth/RLS/API contracts read-only before implementing secure authentication. Do not expose business workspaces before backend authorization is established.
+
+
+## 12. Authentication/session audit checkpoint — 2026-12-29
+
+A partial read-only audit was completed for the old Admin authentication flow and live Supabase Auth-related schema/policies. Source paths and live findings are recorded in Section 10 of `FEATURE_TRACKER.md`. Key evidence: public.users and public.staff have RLS enabled; users/staff SELECT policies scope self-record access and Admin/authorized manager access; private role helper functions use SECURITY DEFINER with a fixed search_path and anon execution denied. Admin, manager and order_manager permissions are represented in the inspected helpers; product_manager needs feature-specific mapping.
+
+Supabase Security Advisor currently reports warnings for disabled leaked-password protection, anonymous-access-policy lint, 5 anon-executable guest-order SECURITY DEFINER RPCs, 31 authenticated-executable public SECURITY DEFINER RPCs, and pg_net in public. These warnings need function-by-function/configuration review; they are not by themselves proof of an exploitable issue. Guest order compatibility must be preserved unless an approved alternative exists. No live security setting, schema, RPC or production data was changed.
+
+No actual login, session refresh/revocation, biometric, RLS role matrix, RPC authorization, app build or runtime test was run. CORE-001 remains NOT VERIFIED. Next: inspect complete source auth dependencies and current relevant RPC bodies/grants, then design Target auth around minimal identity claims, session lifecycle and backend-enforced role/action permissions. Do not copy the source's broad `select=*` reads without evaluating data minimization and policy behavior.
