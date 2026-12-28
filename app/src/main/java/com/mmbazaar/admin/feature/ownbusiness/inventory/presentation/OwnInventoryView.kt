@@ -13,7 +13,7 @@ import android.widget.ScrollView
 import android.widget.TextView
 import com.mmbazaar.admin.feature.ownbusiness.inventory.domain.OwnInventoryProduct
 
-/** Own Inventory UI. It exposes only stock/purchase/adjustment actions owned here. */
+/** Own Inventory UI. It exposes only current stock and stock-adjustment actions. */
 class OwnInventoryView(
     context: Context,
     private val actions: Actions
