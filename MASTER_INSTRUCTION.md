@@ -226,3 +226,12 @@ Every substantial report must list files changed, branch, work performed, backen
 **PRESERVE BEFORE REPLACING.**  
 **TEST BEFORE ACCEPTING.**  
 **DOCUMENT BEFORE HANDOFF.**
+
+
+## 21. Owner-directed batch execution and reporting cadence
+
+When the owner asks for faster work, do not split delivery into tiny implementation fragments followed by repeated status messages or lengthy audit reports. Use **batch execution**: group all safe, dependency-ready work that forms a coherent deliverable (domain, repository/data adapter, use cases, UI/state, permissions, tests and regression checks) and complete the largest practical batch in the current session. Continue to the next unblocked batch when time and access permit.
+
+Do not repeat completed audits or reprint known findings. Perform only the targeted inspection needed to make the next safe implementation decision. Keep mandatory project-document reading, pre-write SHA checks, backend contract verification, security controls and required tests; speed never means skipping these safeguards. Do not invent a backend contract or business policy to make a batch appear complete.
+
+Provide progress updates only at meaningful milestones or session handoff, not after every small file or subtask. Keep the user-facing report short: batch delivered, exact commit, tests actually run, material blocker and next batch. Detailed evidence belongs in repository documentation. Never claim a test or feature is verified unless its applicable checks actually ran and passed.
