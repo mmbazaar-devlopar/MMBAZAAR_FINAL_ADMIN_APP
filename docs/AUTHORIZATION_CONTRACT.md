@@ -86,3 +86,10 @@ Read-only SQL inspection of the active mm-bazaar project confirmed:
 ## Auth adapter contract test coverage — 2026-12-29
 
 Added fake-transport tests for sign-in and token persistence, minimal identity projection fields, expiry-triggered refresh rotation, sign-out local cleanup and HTTPS configuration. Added a concurrent sign-in/sign-out coordinator serialization regression test. These tests have not been executed. Gradle executable/wrapper and Android SDK are unavailable in the current environment; do not treat test source as passing evidence.
+
+
+## Authenticated feature REST gateway — 2026-12-29
+
+Added `AuthenticatedSupabaseRestGateway` and `AuthenticatedSupabaseRequest` as the only feature-facing authenticated PostgREST seam. `SupabaseAuthClient` implements it and runs feature requests under the same session mutex used by sign-in, refresh, identity lookup and sign-out. Access/refresh tokens remain inside the Auth client/token store; request string representations redact token and body values. The gateway currently allows GET, POST and PATCH only; feature adapters cannot request DELETE through this seam.
+
+Own Product consumes this gateway and relies on live RLS policy `own_products_admin_all` / `private.can_manage_products()`. This is not proof of live permission enforcement: no authenticated request or RLS denial test was run. Android build and JUnit remain NOT RUN because Gradle and Android SDK are unavailable.
