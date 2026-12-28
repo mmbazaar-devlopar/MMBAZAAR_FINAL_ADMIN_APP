@@ -28,7 +28,7 @@ class SupabaseOwnOrderRepositoryTest {
                 listOf(
                     SupabaseHttpResponse(
                         200,
-                        """[{"id":"ord-1","customer_name":"Customer","phone":"01700000000","address":"Dhaka","status":"pending","total_amount":"650.00","created_at":"2026-12-29T08:00:00Z","payment_method":"cod","items":[{"qty":2},{"qty":1}]}]"""
+                        """[{"id":"ord-1","customer_name":"Customer","phone":"01700000000","address":"Dhaka","status":"pending","total_amount":"650.00","created_at":"2026-12-29T08:00:00Z","payment_method":"cod","items":[{"title":"Shirt","qty":2,"selectedSize":"L","selectedColor":"Blue","purchasePrice":250,"supplierId":"supplier-1"},{"title":"Cap","qty":1}],"status_history":[{"status":"pending","at":"2026-12-29T08:00:00Z","by":"admin@example.com"},{"status":"confirmed","at":"2026-12-29T08:10:00Z","by":"admin@example.com"}]}]"""
                     )
                 )
             )
@@ -39,6 +39,11 @@ class SupabaseOwnOrderRepositoryTest {
         assertEquals("Customer", orders.single().customerName)
         assertEquals("650.00", orders.single().totalAmount.toPlainString())
         assertEquals(3, orders.single().itemCount)
+        assertEquals("Shirt", orders.single().items.first().title)
+        assertEquals("L", orders.single().items.first().selectedSize)
+        assertEquals("Blue", orders.single().items.first().selectedColor)
+        assertEquals(2, orders.single().statusHistory.size)
+        assertEquals("confirmed", orders.single().statusHistory.last().status)
         assertEquals("GET", gateway.requests.single().method)
         assertTrue(gateway.requests.single().pathAndQuery.contains("admin_get_orders"))
         assertTrue(gateway.requests.single().pathAndQuery.contains("select=*"))
