@@ -466,3 +466,8 @@ Added:
 Source basis: Old Admin main 61238507665b0f7abcc3828fe9992548359a946a, OWN-002 audit section 12. Legacy source exposes own product metadata/price and also incorrectly permits direct stock/cost mutation. Target deliberately keeps stock and purchase-cost mutation outside this product domain.
 
 Not done: backend repository/RPC contract, image upload adapter, category references, product editor/list UI, permissions/RLS and integration tests. Existing legacy mirror tables are not treated as independent stores. JUnit/Gradle/Android build not run because this environment has no Gradle wrapper/executable or Android SDK. No backend/database/production changes. OWN-002 remains IN PROGRESS / NOT VERIFIED / NOT ACCEPTED.
+
+
+## 34. Owner-directed batch delivery cadence — 2026-12-29
+
+Use coherent end-to-end implementation batches instead of tiny isolated edits and repeated progress reports. Group safe, dependency-ready domain, data/repository, use-case, UI/state, permission, test and regression work; continue to the next unblocked batch within the session where practical. Reuse current audit evidence and do targeted inspection only. Mandatory documentation, Git/SHA, backend, financial, security and testing requirements remain in force. Report at meaningful milestones only, with concise chat updates and detailed evidence retained here and in the other continuity documents.
