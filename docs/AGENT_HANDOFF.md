@@ -62,8 +62,8 @@ Every capability record includes source location/behavior/reusable code/defects/
 ## 6. Current verified project checkpoint
 
 - Target repository is documentation/specification stage; no Android source migration is claimed.
-- Dashboard design/financial audit was previously reported, but Dashboard Acceptance Gate remains **NOT PASSED**.
-- Dependent Orders migration/implementation remains blocked until Dashboard is explicitly ACCEPTED with reconciliation, functional and regression evidence.
+- Dashboard source audit is recorded; implementation/runtime verification remains pending.
+- Dashboard is not a project-wide gate. Orders proceeds when its own source, backend, policy and test dependencies are ready.
 - Refund, adjustment, Own Business financial reconciliation, supplier remittance allocation and other insufficiently evidenced cases remain NOT VERIFIED/OPEN.
 - The current strategy documentation update does not implement code or change backend/database state.
 
@@ -74,9 +74,9 @@ Treat older audit summaries as historical leads, not fresh proof. Re-fetch curre
 1. Verify current Target main SHA and read latest tracker/status/audit.
 2. Continue complete source Admin App feature inventory, then User App/Website and backend contract audit.
 3. Classify each capability A/B/C using evidence and map source-to-target ownership.
-4. Keep Dashboard financial corrections/design and evidence on the gate path.
-5. Do not start dependent Orders work before Dashboard acceptance.
-6. Implement only the earliest approved, unblocked capability after its mapping and tests are ready.
+4. Stop repeating the completed Dashboard source audit; retain findings for its normal implementation.
+5. Establish the Android foundation and select the next capability by its own readiness/dependencies.
+6. Orders and Dashboard are independent delivery items unless a concrete shared contract proves otherwise.
 
 ## 8. Handoff report
 
@@ -85,7 +85,7 @@ Record exact files changed, branch, commit/SHA, checks actually run and results,
 
 ## Persistent continuation instruction
 
-The owner has authorized end-to-end development to proceed in safe, bounded steps. On “কাজ চালিয়ে যাও” / “continue”, do not ask what task to do next. Read `MASTER_INSTRUCTION.md`, `PROJECT_GUIDE.md`, `docs/CONTINUOUS_EXECUTION_PLAN.md`, this handoff, `PROJECT_STATUS.md` and `FEATURE_TRACKER.md`; verify latest Target `main` and prior evidence; then resume the earliest incomplete, unblocked tracker item. Implement and test authorized work rather than generating another plan. Update this handoff, tracker and status after each meaningful work unit. Ask the owner only for a genuine unresolved business decision or an action explicitly requiring approval. Dashboard gate continues to block dependent Orders work, not unrelated safe work.
+The owner has authorized end-to-end development to proceed in safe, bounded steps. On “কাজ চালিয়ে যাও” / “continue”, do not ask what task to do next. Read `MASTER_INSTRUCTION.md`, `PROJECT_GUIDE.md`, `docs/CONTINUOUS_EXECUTION_PLAN.md`, this handoff, `PROJECT_STATUS.md` and `FEATURE_TRACKER.md`; verify latest Target `main` and prior evidence; then resume the earliest incomplete, unblocked tracker item. Implement and test authorized work rather than generating another plan. Update this handoff, tracker and status after each meaningful work unit. Ask the owner only for a genuine unresolved business decision or an action explicitly requiring approval. Dashboard does not gate Orders or unrelated work; only concrete capability-specific dependencies may block delivery.
 
 
 ## 9. Latest source audit handoff — 2026-12-29
@@ -94,4 +94,9 @@ Target main checkpoint before this documentation update: `d97fd825884361cb94f4b2
 
 OWN-001 Dashboard is now classified `EXISTING_BUT_INCORRECT_OR_INCOMPLETE` based on source code/migration evidence. See Section 7 of `FEATURE_TRACKER.md` and Section 9 of `docs/INDEPENDENCE_AUDIT.md` for exact paths, blob SHAs and initial findings. Main findings: supplier COD/product-value label ambiguity; Executive Overview revenue/profit view mismatch; missing adjustment-table refresh; report timezone; supplier markup agreement verification; financial RPC/RLS/runtime and source-record reconciliation still pending.
 
-No application code or backend was changed. No build/tests/RPC/database verification was run. Dashboard gate remains NOT PASSED; dependent Orders remains BLOCKED. Next: complete Dashboard section/layout/RPC contract trace, then continue source feature inventory and User App/Website/backend audit. Do not advance to implementation until OWN-001 mapping and financial acceptance design are ready.
+No application code or backend was changed in that audit checkpoint. No build/tests/RPC/database verification was run. Dashboard remains audited but not implemented/verified; it does not block Orders. Next: build the new Android app foundation and continue feature-driven delivery. Do not repeat the Dashboard audit without new evidence or a concrete implementation question.
+
+
+## 10. Owner direction — Dashboard gate removed
+
+The owner explicitly removed the Dashboard-first sequencing rule. Do not block Orders on Dashboard acceptance and do not spend sessions repeating the Dashboard audit. Keep the findings in `FEATURE_TRACKER.md` and implement Dashboard as a normal feature when its own delivery slot is ready. Continue the new Admin App according to target architecture, three-sector boundaries, approved business rules, backend contracts, security and testing. Ask only for genuine unresolved business decisions or approval-bound actions.
