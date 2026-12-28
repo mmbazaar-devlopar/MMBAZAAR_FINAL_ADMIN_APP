@@ -147,3 +147,11 @@ Mapped old AdminAccessPolicy and shell role gates against live private helper pr
 Found a source UI gate bypass: reseller-sector is always included in SectionsFragment and MainActivity routes it without a role check. It is currently an empty placeholder; Target must deny by default until an explicit role/action mapping and backend contract exist. Also reject unknown roles rather than copying source AdminRole.from's fallback to Manager.
 
 Source SupabaseClient uses Keystore AES-GCM and a refresh Mutex. Target session lifecycle remains unimplemented and untested. CORE-001 remains NOT VERIFIED.
+
+## 16. Own products/inventory handoff — 2026-12-29
+
+Old Admin own-product CRUD/editor and own-inventory purchase/adjustment workflows were inspected with live table/RLS/trigger/RPC definitions. Backend mirrors `products`, `own_products`, `supplier_products` bidirectionally through a compatibility trigger. Purchase RPC updates stock and weighted-average purchase_price and records a ledger row; adjustment RPC records before/after stock and reason.
+
+Do not migrate direct stock/cost writes from the old product editor/repository: they bypass the inventory purchase/adjustment ledger. Inventory summary uses current product supplier_id to classify historic order lines rather than order-time supplierId snapshot; this can misclassify historical Own/Supplier sales. Product deletion mirrors to products; JSON order item references have no FK, so history/stock-reversal behavior needs review. Old UI permits zero purchase price while repository requires >0 but backend accepts >=0. Image upload function checks product role and converts JPEG to WebP with service role only server-side.
+
+Next: finish purchase/expense workflows and source formula reconciliation, then define Target's single product-data contract and separate catalog vs inventory write ownership. No Target feature implementation or live DB mutation yet.
