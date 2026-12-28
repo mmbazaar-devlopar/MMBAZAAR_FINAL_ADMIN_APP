@@ -187,3 +187,11 @@ Old Admin Orders UI/domain/data and live Supabase contracts were inspected read-
 Live orders RLS is enabled with customer-own read and guarded Admin/manager/order_manager access. `admin_get_orders`, status, refund, courier and supplier fulfillment RPCs were inspected. Two material migration blockers were found: `admin_delete_order` physically deletes order history, and refund approval only changes status/reverses stock/supplier billing without a payment-refund ledger. Also, status transition logic does not clearly prevent delivered/completed orders from later entering cancellation logic; supplier billing can fall back to current product cost when the stored snapshot is zero/missing. No live mutation was made.
 
 Supplier fulfillment is embedded inside the old Orders feature but must have a single Supplier-sector owner in Target. The Orders screen's delivered total is not an accounting revenue source. Only a filter-policy unit test exists in inspected source; no integration, financial, authorization or runtime tests were run. OWN-005 is AUDITED (partial), not verified or implemented.
+
+## 15. Authentication role/action boundary follow-up — 2026-12-29
+
+Old Admin shell role map and live backend helper map are now cross-referenced. Admin gets all UI feature keys; Manager excludes activity/settings/staff; Order Manager gets orders/refunds/users/reviews/chats; Product Manager gets dropship/ownproducts/products/bundles/categories/banners/ads/coupons. Backend predicates align on product actions (Admin/manager/product_manager), order/user actions (Admin/manager/order_manager), and Admin-only settings. Some supplier accounting RPCs are postgres-only and cannot be called by the authenticated Android client.
+
+Source UI bypass found: reseller-sector is always shown in SectionsFragment and MainActivity routes it without checking AdminAccessPolicy. It is only a placeholder today, but Target must fail closed before any reseller data/action is implemented. Source AdminRole.from falls back unknown values to Manager; Target must reject unknown role values.
+
+Old SupabaseClient uses AES-GCM/Android Keystore storage and a refresh Mutex, consistent with the single-use refresh-token contract. This is source evidence, not a Target implementation or runtime proof. CORE-001 remains AUDITED (expanded partial) / NOT VERIFIED.
