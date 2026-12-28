@@ -3,9 +3,7 @@ package com.mmbazaar.admin.feature.ownbusiness.inventory.data
 import com.mmbazaar.admin.core.auth.AuthenticatedSupabaseRequest
 import com.mmbazaar.admin.core.auth.AuthenticatedSupabaseRestGateway
 import com.mmbazaar.admin.core.auth.SupabaseHttpException
-import com.mmbazaar.admin.feature.ownbusiness.inventory.domain.OwnInventoryAdjustment
 import com.mmbazaar.admin.feature.ownbusiness.inventory.domain.OwnInventoryProduct
-import com.mmbazaar.admin.feature.ownbusiness.inventory.domain.OwnInventoryPurchase
 import com.mmbazaar.admin.feature.ownbusiness.inventory.domain.OwnInventoryRepository
 import com.mmbazaar.admin.feature.ownbusiness.inventory.domain.OwnInventorySnapshot
 import com.mmbazaar.admin.feature.ownbusiness.inventory.domain.OwnInventorySummary
@@ -70,12 +68,8 @@ class SupabaseOwnInventoryRepository(
             summary = OwnInventorySummary(
                 productCount = payload.optInt("product_count", products.size),
                 stockUnits = payload.optLong("stock_units", products.sumOf { it.stock.toLong() }),
-                stockValue = decimalOrZero(payload, "stock_value"),
-                purchaseTotal = decimalOrZero(payload, "purchase_total"),
-                purchaseUnits = payload.optLong("purchase_units", 0L)
-            ),
-            recentPurchases = parsePurchases(payload.optJSONArray("purchases") ?: JSONArray()),
-            recentAdjustments = parseAdjustments(payload.optJSONArray("adjustments") ?: JSONArray())
+                stockValue = decimalOrZero(payload, "stock_value")
+            )
         )
     }
 
@@ -140,47 +134,6 @@ class SupabaseOwnInventoryRepository(
         requireSuccess(response.statusCode)
         return response.body.trim().trim('"').also { require(it.isNotBlank()) }
     }
-
-    private fun parsePurchases(rows: JSONArray): List<OwnInventoryPurchase> =
-        buildList(rows.length()) {
-            for (index in 0 until rows.length()) {
-                val row = rows.getJSONObject(index)
-                add(
-                    OwnInventoryPurchase(
-                        id = row.getString("id"),
-                        productId = row.getString("product_id"),
-                        productTitle = row.optString("product_title"),
-                        quantity = row.optInt("quantity"),
-                        unitCost = decimalOrZero(row, "unit_cost"),
-                        totalCost = decimalOrZero(row, "total_cost"),
-                        vendorName = row.optString("vendor_name"),
-                        invoiceRef = row.optString("invoice_ref"),
-                        note = row.optString("note"),
-                        createdAt = row.optString("created_at")
-                    )
-                )
-            }
-        }
-
-    private fun parseAdjustments(rows: JSONArray): List<OwnInventoryAdjustment> =
-        buildList(rows.length()) {
-            for (index in 0 until rows.length()) {
-                val row = rows.getJSONObject(index)
-                add(
-                    OwnInventoryAdjustment(
-                        id = row.getString("id"),
-                        productId = row.getString("product_id"),
-                        productTitle = row.optString("product_title"),
-                        quantityDelta = row.optInt("quantity_delta"),
-                        unitCostSnapshot = decimalOrZero(row, "unit_cost_snapshot"),
-                        stockBefore = row.optInt("stock_before"),
-                        stockAfter = row.optInt("stock_after"),
-                        reason = row.optString("reason"),
-                        createdAt = row.optString("created_at")
-                    )
-                )
-            }
-        }
 
     private fun decimalOrZero(row: JSONObject, key: String): BigDecimal =
         if (row.isNull(key)) BigDecimal.ZERO else BigDecimal(row.get(key).toString())
