@@ -23,30 +23,36 @@ class SupabaseOwnInventoryRepository(
 ) : OwnInventoryRepository {
 
     override suspend fun fetchSnapshot(): OwnInventorySnapshot {
-        val productsResponse = gateway.executeAuthenticated(
-            AuthenticatedSupabaseRequest(
-                method = "GET",
-                pathAndQuery = "$PRODUCTS_PATH?select=id,title,stock,purchase_price,supplier_id&or=(supplier_id.eq.own,supplier_id.is.null)&order=title.asc"
+        val products = mutableListOf<OwnInventoryProduct>()
+        var offset = 0
+        while (true) {
+            val productsResponse = gateway.executeAuthenticated(
+                AuthenticatedSupabaseRequest(
+                    method = "GET",
+                    pathAndQuery = "$PRODUCTS_PATH?select=id,title,stock,purchase_price&supplier_id=eq.own&order=title.asc",
+                    headers = mapOf(
+                        "Range-Unit" to "items",
+                        "Range" to "$offset-${offset + PAGE_SIZE - 1}"
+                    )
+                )
             )
-        )
-        requireSuccess(productsResponse.statusCode)
-        val productRows = JSONArray(productsResponse.body)
-        val products = buildList(productRows.length()) {
+            requireSuccess(productsResponse.statusCode)
+            val productRows = JSONArray(productsResponse.body)
             for (index in 0 until productRows.length()) {
                 val row = productRows.getJSONObject(index)
                 val id = row.optString("id").trim()
                 val title = row.optString("title").trim()
                 if (id.isNotEmpty() && title.isNotEmpty()) {
-                    add(
-                        OwnInventoryProduct(
-                            id = id,
-                            title = title,
-                            stock = row.optInt("stock", 0),
-                            purchaseUnitCost = decimalOrZero(row, "purchase_price")
-                        )
+                    products += OwnInventoryProduct(
+                        id = id,
+                        title = title,
+                        stock = row.optInt("stock", 0),
+                        purchaseUnitCost = decimalOrZero(row, "purchase_price")
                     )
                 }
             }
+            if (productRows.length() < PAGE_SIZE) break
+            offset += PAGE_SIZE
         }
 
         val summaryResponse = gateway.executeAuthenticated(
@@ -174,7 +180,7 @@ class SupabaseOwnInventoryRepository(
     }
 
     private companion object {
-        const val PRODUCTS_PATH = "/rest/v1/products"
+        const val PRODUCTS_PATH = "/rest/v1/own_products"\n        const val PAGE_SIZE = 500
         const val INVENTORY_SUMMARY_RPC = "/rest/v1/rpc/admin_get_own_inventory_summary"
         const val PURCHASE_RPC = "/rest/v1/rpc/admin_record_own_product_purchase"
         const val ADJUST_STOCK_RPC = "/rest/v1/rpc/admin_adjust_own_product_stock"
