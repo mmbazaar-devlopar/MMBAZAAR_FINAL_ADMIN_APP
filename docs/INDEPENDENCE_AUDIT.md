@@ -384,3 +384,18 @@ Evidence is source-level and read-only backend metadata. Repository/JUnit, impor
 **Image integration:** deployed `admin-image-upload` v4 is JWT-verified and calls `admin_can_manage_products()` before server-side image conversion/storage. It was inspected read-only, not invoked. Image picker/uploader and contract tests remain pending.
 
 **Verification:** Target source files were reread after writes. JUnit, Android compile/runtime, authenticated RLS positive/negative, feature failure-isolation and import/call-graph tests were NOT RUN. OWN-002 independence remains NOT VERIFIED / NOT ACCEPTED.
+
+## 34. OWN-002 image upload ownership and integration boundary — 2026-12-29
+
+**Canonical owner:** Own Business → Own Products.
+
+- Presentation emits only the image-selection action and calls the Own Product controller with JPEG bytes supplied by the future Activity host.
+- Controller owns upload lifecycle state and changes only the current Own Product draft's `imageUrl`.
+- Own Product data adapter calls only the existing authenticated Supabase gateway and the dedicated `admin-image-upload` function contract.
+- Shared Auth remains the sole owner of JWT/session refresh. No feature reads tokens, creates a second client or uses service-role credentials.
+- Backend function owns JPEG validation, `admin_can_manage_products()` authorization, conversion and product-images storage writes.
+- The product repository stores the returned WebP URL only when the product draft is subsequently saved through the existing own_products path. No stock, purchase-cost, Supplier or Reseller data is touched.
+
+**Evidence:** Target source files and read-only deployed Edge Function v4 source/metadata inspected. No live upload invocation, storage mutation, database change or deployment.
+
+**Not verified / pending:** Activity Result registration, URI stream limits, image orientation/downsampling/JPEG compression, host callback wiring, runtime call graph, JUnit, Android build, authenticated allow/deny upload tests, failure isolation and orphaned-object cleanup. Upload can leave unused storage objects if a draft is abandoned after upload; no delete contract is implemented. Independence remains NOT VERIFIED.
