@@ -270,3 +270,10 @@ A minimal single-module Android application scaffold and launcher bootstrap UI w
 The shared Auth platform is the sole owner of authenticated Supabase session transport, token refresh and request serialization. Feature data adapters consume `AuthenticatedSupabaseRestGateway`; they must not read tokens, instantiate independent Supabase clients or implement their own refresh flow. The application composition root constructs the shared Auth client once and injects it into feature adapters.
 
 Own Business Products owns catalogue metadata and its repository adapter targets only `public.own_products` under backend RLS. Inventory/Purchases own all subsequent stock quantity, purchase-cost, purchase and adjustment operations. New product creation initializes stock at zero to avoid the current live table default of 50; it does not create a purchase or stock movement. Product image upload/category validation and UI state remain separate pending contracts and implementation.
+
+
+## 19. OWN-002 category and presentation implementation boundary
+
+Own Products owns the product catalogue, active category selection, product draft validation, list/search state and product activation UI. Its data adapter reads the canonical `own_products` table and a narrow active-category projection from `categories`. The category read is a public catalogue projection; product writes remain protected by `can_manage_products()` RLS. Product catalogue writes must not mutate purchase cost or subsequent stock movements.
+
+The presentation controller and native view component are implemented as source components but are not routed from the application shell. Do not expose them until server-side identity and action authorization gaps are remediated and verified. Product image selection/upload is a separate adapter integration to the existing JWT-verified `admin-image-upload` Edge Function; do not send service-role credentials from Android.
