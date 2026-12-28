@@ -1,0 +1,285 @@
+package com.mmbazaar.admin.core.auth
+
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
+import kotlinx.coroutines.withContext
+import org.json.JSONArray
+import org.json.JSONObject
+import java.io.ByteArrayOutputStream
+import java.io.IOException
+import java.net.HttpURLConnection
+import java.net.URL
+import java.net.URLEncoder
+import java.nio.charset.StandardCharsets
+
+/**
+ * Public client configuration. The publishable/anon key is not a service-role key.
+ * Values must be supplied by the app composition root; none are embedded here.
+ */
+data class SupabaseProjectConfig(
+    val projectUrl: String,
+    val publishableKey: String
+) {
+    init {
+        require(projectUrl.startsWith("https://", ignoreCase = true)) {
+            "Supabase project URL must use HTTPS"
+        }
+        require(publishableKey.isNotBlank()) { "Supabase publishable key is required" }
+    }
+
+    internal val baseUrl: String = projectUrl.trimEnd('/')
+}
+
+/** Small transport seam for deterministic adapter tests. */
+data class SupabaseHttpRequest(
+    val method: String,
+    val pathAndQuery: String,
+    val accessToken: String? = null,
+    val body: String? = null
+)
+
+data class SupabaseHttpResponse(val statusCode: Int, val body: String)
+
+interface SupabaseHttpTransport {
+    suspend fun execute(request: SupabaseHttpRequest): SupabaseHttpResponse
+}
+
+class SupabaseHttpException(
+    val statusCode: Int,
+    message: String = "Supabase request failed with HTTP $statusCode"
+) : IOException(message)
+
+/** HttpURLConnection adapter. All network work is dispatched off the main thread. */
+class UrlConnectionSupabaseTransport(
+    private val config: SupabaseProjectConfig,
+    private val connectTimeoutMillis: Int = 15_000,
+    private val readTimeoutMillis: Int = 15_000
+) : SupabaseHttpTransport {
+
+    override suspend fun execute(request: SupabaseHttpRequest): SupabaseHttpResponse =
+        withContext(Dispatchers.IO) {
+            val connection = (URL(config.baseUrl + request.pathAndQuery).openConnection()
+                as HttpURLConnection).apply {
+                requestMethod = request.method
+                connectTimeout = connectTimeoutMillis
+                readTimeout = readTimeoutMillis
+                useCaches = false
+                setRequestProperty("apikey", config.publishableKey)
+                setRequestProperty("Accept", "application/json")
+                request.accessToken?.let {
+                    setRequestProperty("Authorization", "Bearer $it")
+                }
+                request.body?.let {
+                    doOutput = true
+                    setRequestProperty("Content-Type", "application/json; charset=utf-8")
+                }
+            }
+
+            try {
+                request.body?.let { body ->
+                    connection.outputStream.use {
+                        it.write(body.toByteArray(StandardCharsets.UTF_8))
+                    }
+                }
+                val status = connection.responseCode
+                val stream = if (status in 200..299) {
+                    connection.inputStream
+                } else {
+                    connection.errorStream
+                }
+                val responseBody = stream?.use { input ->
+                    val output = ByteArrayOutputStream()
+                    val buffer = ByteArray(8192)
+                    var total = 0
+                    while (true) {
+                        val count = input.read(buffer)
+                        if (count < 0) break
+                        total += count
+                        if (total > MAX_RESPONSE_BYTES) {
+                            throw IOException("Supabase response exceeded the size limit")
+                        }
+                        output.write(buffer, 0, count)
+                    }
+                    output.toString("UTF-8")
+                }.orEmpty()
+                SupabaseHttpResponse(status, responseBody)
+            } finally {
+                connection.disconnect()
+            }
+        }
+
+    private companion object {
+        const val MAX_RESPONSE_BYTES = 1_048_576
+    }
+}
+
+/**
+ * Concrete Auth + minimal identity adapter.
+ *
+ * A single mutex serializes sign-in, refresh, identity requests and sign-out so a
+ * rotating refresh token cannot be consumed concurrently by multiple callers.
+ * The coordinator has its own mutex for session-state serialization.
+ */
+class SupabaseAuthClient(
+    private val config: SupabaseProjectConfig,
+    private val transport: SupabaseHttpTransport,
+    private val tokenStore: AdminSessionTokenStore,
+    private val nowEpochSeconds: () -> Long = { System.currentTimeMillis() / 1_000L }
+) : AdminAuthGateway, AdminIdentityDataSource {
+
+    private val sessionMutex = Mutex()
+
+    override suspend fun signIn(email: String, password: String): String =
+        sessionMutex.withLock {
+            require(email.isNotBlank()) { "Email is required" }
+            require(password.isNotEmpty()) { "Password is required" }
+            val response = transport.execute(
+                SupabaseHttpRequest(
+                    method = "POST",
+                    pathAndQuery = "/auth/v1/token?grant_type=password",
+                    body = JSONObject()
+                        .put("email", email.trim())
+                        .put("password", password)
+                        .toString()
+                )
+            )
+            requireSuccess(response)
+            val payload = JSONObject(response.body)
+            val userId = payload.optJSONObject("user")?.optString("id").orEmpty()
+            check(userId.isNotBlank()) { "Supabase Auth response did not contain a user id" }
+            tokenStore.replaceAtomically(parseTokens(payload))
+            userId
+        }
+
+    override suspend fun currentUserId(): String? = sessionMutex.withLock {
+        val response = authenticatedRequest("GET", "/auth/v1/user") ?: return@withLock null
+        val userId = JSONObject(response.body).optString("id")
+        userId.takeIf { it.isNotBlank() }
+    }
+
+    override suspend fun signOut() = sessionMutex.withLock {
+        val tokens = tokenStore.read()
+        try {
+            if (tokens != null) {
+                val response = transport.execute(
+                    SupabaseHttpRequest(
+                        method = "POST",
+                        pathAndQuery = "/auth/v1/logout",
+                        accessToken = tokens.accessToken
+                    )
+                )
+                if (response.statusCode !in 200..299 && response.statusCode != 401) {
+                    throw SupabaseHttpException(response.statusCode)
+                }
+            }
+        } finally {
+            tokenStore.clear()
+        }
+    }
+
+    override suspend fun findUserAccessProfile(userId: String): UserAccessProfile? =
+        sessionMutex.withLock {
+            val encodedId = encodeQueryValue(userId)
+            val response = authenticatedRequest(
+                "GET",
+                "/rest/v1/users?id=eq.$encodedId&select=id,role,is_blocked"
+            ) ?: throw IllegalStateException("No authenticated Supabase session")
+            val row = JSONArray(response.body).optJSONObject(0) ?: return@withLock null
+            UserAccessProfile(
+                userId = row.optString("id"),
+                role = nullableString(row, "role"),
+                isBlocked = nullableBoolean(row, "is_blocked")
+            )
+        }
+
+    override suspend fun findStaffAccessProfile(userId: String): StaffAccessProfile? =
+        sessionMutex.withLock {
+            val encodedId = encodeQueryValue(userId)
+            val response = authenticatedRequest(
+                "GET",
+                "/rest/v1/staff?id=eq.$encodedId&select=id,role,is_active"
+            ) ?: throw IllegalStateException("No authenticated Supabase session")
+            val row = JSONArray(response.body).optJSONObject(0) ?: return@withLock null
+            StaffAccessProfile(
+                userId = row.optString("id"),
+                role = nullableString(row, "role"),
+                isActive = nullableBoolean(row, "is_active")
+            )
+        }
+
+    /** Caller holds sessionMutex for the complete request/refresh/retry sequence. */
+    private suspend fun authenticatedRequest(
+        method: String,
+        pathAndQuery: String
+    ): SupabaseHttpResponse? {
+        var tokens = tokenStore.read() ?: return null
+        if (tokens.expiresAtEpochSeconds <= nowEpochSeconds() + REFRESH_SKEW_SECONDS) {
+            tokens = refresh(tokens.refreshToken)
+        }
+
+        var response = transport.execute(
+            SupabaseHttpRequest(method, pathAndQuery, accessToken = tokens.accessToken)
+        )
+        if (response.statusCode == 401) {
+            tokens = refresh(tokens.refreshToken)
+            response = transport.execute(
+                SupabaseHttpRequest(method, pathAndQuery, accessToken = tokens.accessToken)
+            )
+        }
+        requireSuccess(response)
+        return response
+    }
+
+    /** Refresh-token rotation and encrypted pair replacement are one serialized operation. */
+    private suspend fun refresh(refreshToken: String): AdminSessionTokens {
+        val response = transport.execute(
+            SupabaseHttpRequest(
+                method = "POST",
+                pathAndQuery = "/auth/v1/token?grant_type=refresh_token",
+                body = JSONObject().put("refresh_token", refreshToken).toString()
+            )
+        )
+        if (response.statusCode !in 200..299) {
+            if (response.statusCode == 400 || response.statusCode == 401 ||
+                response.statusCode == 403
+            ) {
+                tokenStore.clear()
+            }
+            throw SupabaseHttpException(response.statusCode)
+        }
+        val tokens = parseTokens(JSONObject(response.body))
+        tokenStore.replaceAtomically(tokens)
+        return tokens
+    }
+
+    private fun parseTokens(payload: JSONObject): AdminSessionTokens {
+        val access = payload.optString("access_token")
+        val refresh = payload.optString("refresh_token")
+        val expiresAt = if (!payload.isNull("expires_at")) {
+            payload.optLong("expires_at")
+        } else {
+            nowEpochSeconds() + payload.optLong("expires_in", 0L)
+        }
+        return AdminSessionTokens(access, refresh, expiresAt)
+    }
+
+    private fun requireSuccess(response: SupabaseHttpResponse) {
+        if (response.statusCode !in 200..299) {
+            throw SupabaseHttpException(response.statusCode)
+        }
+    }
+
+    private fun nullableString(row: JSONObject, field: String): String? =
+        if (row.isNull(field)) null else row.optString(field)
+
+    private fun nullableBoolean(row: JSONObject, field: String): Boolean? =
+        if (row.isNull(field)) null else row.getBoolean(field)
+
+    private fun encodeQueryValue(value: String): String =
+        URLEncoder.encode(value, StandardCharsets.UTF_8.name())
+
+    private companion object {
+        const val REFRESH_SKEW_SECONDS = 60L
+    }
+}
