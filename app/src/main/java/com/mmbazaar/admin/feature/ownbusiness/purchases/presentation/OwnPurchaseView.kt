@@ -62,6 +62,7 @@ class OwnPurchaseView(
         status.text = when {
             state.isLoading -> "নিজস্ব পণ্যের তালিকা লোড হচ্ছে…"
             state.isSaving -> "ক্রয়ের তথ্য সংরক্ষণ হচ্ছে…"
+            state.purchaseOutcomeUnknown -> state.error ?: "ক্রয়ের ফলাফল নিশ্চিত নয়। পুনরায় জমা দেবেন না।"
             state.permissionDenied -> "এই কাজের অনুমতি নেই।"
             state.error != null -> state.error
             state.success != null -> state.success
@@ -82,9 +83,13 @@ class OwnPurchaseView(
                     label("বিক্রয় মূল্য: ৳ ${product.sellingPrice.toPlainString()}", 13f, MUTED)
                 )
                 card.addView(
-                    button(if (state.isSaving) "সংরক্ষণ হচ্ছে…" else "ক্রয় যোগ করুন") {
-                        if (!state.isSaving) showPurchaseDialog(product.id, product.title)
-                    }.apply { isEnabled = !state.isSaving },
+                    button(when {
+                            state.isSaving -> "সংরক্ষণ হচ্ছে…"
+                            state.purchaseOutcomeUnknown -> "যাচাই প্রয়োজন"
+                            else -> "ক্রয় যোগ করুন"
+                        }) {
+                        if (!state.isSaving && !state.purchaseOutcomeUnknown) showPurchaseDialog(product.id, product.title)
+                    }.apply { isEnabled = !state.isSaving && !state.purchaseOutcomeUnknown },
                     spaced()
                 )
                 products.addView(card, spaced())
