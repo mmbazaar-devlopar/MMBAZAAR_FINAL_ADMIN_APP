@@ -53,7 +53,7 @@ These are target capability groups, not claims of source audit or implementation
 | ID | Sector / area | Capability group | Source classification | Migration status | Acceptance focus |
 |---|---|---|---|---|---|
 | CORE-000 | Core | Android app foundation/bootstrap shell | NOT CLASSIFIED | MIGRATED (initial scaffold; build not run) | Launcher shell only; authentication, authorized sector routing and backend remain pending |
-| CORE-001 | Core | Authentication and session | AUDITED (expanded partial) | AUDITED (expanded partial; NOT VERIFIED) | Session/role flow mapped; blocked Admin still passes is_admin; staff signup also creates customer row and customer block can block staff | |
+| CORE-001 | Core | Authentication and session | AUDITED (expanded partial) | MIGRATED (partial domain foundation; NOT VERIFIED) | Session/role flow mapped; blocked Admin still passes is_admin; staff signup also creates customer row and customer block can block staff | |
 | CORE-002 | Core | Sector access and navigation | AUDITED (partial) | AUDITED (partial; NOT VERIFIED) | Source role gates mapped; reseller placeholder bypasses UI policy; backend predicates remain action-specific |
 | CORE-003 | Core | Admin/staff/roles/permissions | AUDITED (partial) | AUDITED (partial; NOT VERIFIED) | Staff UI and RLS mapped; staff/customer identity overlap and block-user target scope are unsafe |
 | CORE-004 | Core | Notifications and activity logs | AUDITED (partial) | AUDITED (partial; NOT VERIFIED) | No generic push notification backend; activity_logs is Admin-only, best-effort and mutable |
@@ -328,4 +328,23 @@ Policy decisions grounded in inspected evidence:
 Verification actually run: Kotlin 1.9.0 compiled the policy source independently; a local executable harness passed 18 focused assertions covering role parsing, action matrix, blocked/inactive/null states, customer/staff separation and unverified-area denial. The JUnit suite was added but not executed. Android Gradle build, app compilation, Supabase login/session, RLS/RPC authorization and device tests remain NOT RUN. No backend/database/production setting changed.
 
 Known server-side gaps remain: private.is_admin omits users.is_blocked; private.has_staff_role treats NULL is_active as active; is_admin_or_staff has no strict role allow-list; customer block RPC can target staff customer-profile rows; staff Auth/profile creation is non-transactional. This client policy does not repair those backend defects or authorize exposing business screens.
+
+## 23. CORE-001 Target authentication identity/session domain foundation — 2026-12-29
+
+**Target main implementation:** auth contracts and domain orchestration added. Overall CORE-001 remains NOT VERIFIED; this is not a working sign-in screen or a production Supabase adapter.
+
+Added:
+- app/src/main/java/com/mmbazaar/admin/core/auth/AdminAuthContracts.kt: narrow Auth gateway and minimal identity projections.
+- app/src/main/java/com/mmbazaar/admin/core/auth/AdminIdentityResolver.kt: explicit Admin/Staff resolution, identity ID checks, ambiguous-identity denial, fail-closed Admin blocked status and Staff active/role validation.
+- app/src/main/java/com/mmbazaar/admin/core/auth/AdminSessionCoordinator.kt: sign-in, restore and sign-out orchestration; no authenticated state before successful identity resolution; denied identity triggers sign-out.
+- app/src/test/java/com/mmbazaar/admin/core/auth/AdminAuthenticationDomainTest.kt: JUnit tests for identity resolution and session behavior.
+- docs/AUTHORIZATION_CONTRACT.md: updated implemented scope and remaining requirements.
+
+Staff resolution deliberately does not consume users.is_blocked; this isolates the legacy customer-profile flag from Staff activation. Simultaneous Admin+Staff identity is denied as ambiguous. The data-source contract requires only id/role/status fields; concrete adapter is not yet implemented.
+
+**Verification:** local Kotlin 1.9.0 harness compiled equivalent domain/security source and passed 40 executable assertions. JUnit suites were not run. Android Gradle build/source compilation, Supabase Auth/session/refresh, RLS/RPC and device tests remain NOT RUN (no Gradle executable/Android SDK; no approved test backend configuration). No backend/database/production setting changed.
+
+The previous Section 22 note about 18 policy assertions is superseded by this fresh 40-assertion combined harness. Do not claim byte-for-byte compilation of repository source or JUnit execution.
+
+**Remaining:** concrete Supabase Auth/data adapter; secure Android Keystore token persistence and atomic refresh; lifecycle-aware UI integration; coordinator concurrency serialization; server-side correction/approval for blocked Admin, NULL staff active and customer-block/staff coupling. CORE-001 overall remains AUDITED (partial) / NOT VERIFIED.
 
