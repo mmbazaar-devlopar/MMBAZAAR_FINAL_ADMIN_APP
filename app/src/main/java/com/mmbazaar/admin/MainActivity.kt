@@ -6,27 +6,59 @@ import android.graphics.Typeface
 import android.graphics.drawable.GradientDrawable
 import android.os.Build
 import android.os.Bundle
+import android.text.InputType
 import android.view.Gravity
 import android.view.View
 import android.view.WindowInsets
+import android.widget.Button
+import android.widget.EditText
 import android.widget.LinearLayout
 import android.widget.ScrollView
 import android.widget.TextView
+import com.mmbazaar.admin.core.auth.AdminSessionState
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.cancel
+import kotlinx.coroutines.launch
 
 /**
- * Minimal application entry point.
- *
- * Authentication, sector authorization and business destinations are deliberately
- * not simulated here. They must be connected to verified backend contracts before
- * any workspace or business action is exposed.
+ * Auth entry screen only. No business workspace is exposed until server-side
+ * authorization and the required backend security corrections are verified.
  */
 class MainActivity : Activity() {
 
+    private val activityScope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
+    private var sessionCoordinator = (application as? AdminApplication)?.authRuntime?.sessionCoordinator
+
+    private lateinit var statusText: TextView
+    private lateinit var emailInput: EditText
+    private lateinit var passwordInput: EditText
+    private lateinit var signInButton: Button
+    private lateinit var signOutButton: Button
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        sessionCoordinator = (application as AdminApplication).authRuntime?.sessionCoordinator
+        buildScreen()
 
-        val authConfigured = (application as AdminApplication).authRuntime != null
+        if (sessionCoordinator == null) {
+            renderConfigurationMissing()
+        } else {
+            render(AdminSessionState.Resolving)
+            activityScope.launch {
+                val state = sessionCoordinator?.restoreSession() ?: AdminSessionState.Failed
+                runOnUiThread { render(state) }
+            }
+        }
+    }
 
+    override fun onDestroy() {
+        activityScope.cancel()
+        super.onDestroy()
+    }
+
+    private fun buildScreen() {
         window.statusBarColor = Color.rgb(15, 23, 42)
         window.navigationBarColor = Color.rgb(15, 23, 42)
 
@@ -35,12 +67,10 @@ class MainActivity : Activity() {
             setBackgroundColor(Color.rgb(246, 248, 251))
             setPadding(dp(24), dp(32), dp(24), dp(24))
         }
-
         val scroll = ScrollView(this).apply {
             isFillViewport = true
             addView(content)
         }
-
         applySystemBarInsets(content)
 
         content.addView(
@@ -53,7 +83,6 @@ class MainActivity : Activity() {
             },
             matchWidthWrapHeight()
         )
-
         content.addView(
             TextView(this).apply {
                 text = "Admin"
@@ -64,7 +93,6 @@ class MainActivity : Activity() {
             },
             matchWidthWrapHeight()
         )
-
         content.addView(
             TextView(this).apply {
                 text = "নিরাপদ ব্যবসা ব্যবস্থাপনার কেন্দ্র"
@@ -74,52 +102,68 @@ class MainActivity : Activity() {
             matchWidthWrapHeight()
         )
 
-        val statusCard = LinearLayout(this).apply {
+        val card = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
             background = roundedBackground(Color.WHITE, dp(18))
             setPadding(dp(20), dp(20), dp(20), dp(20))
         }
-
-        statusCard.addView(
+        card.addView(
             TextView(this).apply {
-                text = "অ্যাপের ভিত্তি প্রস্তুত"
-                textSize = 18f
+                text = "নিরাপদ সাইন ইন"
+                textSize = 19f
                 setTextColor(Color.rgb(15, 23, 42))
                 typeface = Typeface.DEFAULT_BOLD
             },
             matchWidthWrapHeight()
         )
-
-        statusCard.addView(
-            TextView(this).apply {
-                text = if (authConfigured) {
-                    "Supabase Auth adapter ও secure session foundation যুক্ত হয়েছে। Login UI এবং server-side permission validation সম্পন্ন না হওয়া পর্যন্ত business workspace বা data action চালু হবে না।"
-                } else {
-                    "Supabase configuration পাওয়া যায়নি। MMBAZAAR_SUPABASE_URL এবং MMBAZAAR_SUPABASE_PUBLISHABLE_KEY Gradle property বা environment variable হিসেবে দিতে হবে।"
-                }
-                textSize = 14f
-                setTextColor(Color.rgb(71, 85, 105))
-                setLineSpacing(dp(4).toFloat(), 1f)
-                setPadding(0, dp(10), 0, 0)
-            },
-            matchWidthWrapHeight()
-        )
-
-        val cardParams = LinearLayout.LayoutParams(
-            LinearLayout.LayoutParams.MATCH_PARENT,
-            LinearLayout.LayoutParams.WRAP_CONTENT
-        ).apply {
-            topMargin = dp(28)
+        statusText = TextView(this).apply {
+            textSize = 14f
+            setTextColor(Color.rgb(71, 85, 105))
+            setLineSpacing(dp(4).toFloat(), 1f)
+            setPadding(0, dp(10), 0, dp(14))
+            accessibilityLiveRegion = View.ACCESSIBILITY_LIVE_REGION_POLITE
         }
-        content.addView(statusCard, cardParams)
+        card.addView(statusText, matchWidthWrapHeight())
+
+        emailInput = EditText(this).apply {
+            hint = "ইমেইল"
+            inputType = InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_VARIATION_EMAIL_ADDRESS
+            singleLine = true
+            importantForAutofill = View.IMPORTANT_FOR_AUTOFILL_YES
+        }
+        card.addView(emailInput, fieldParams())
+        passwordInput = EditText(this).apply {
+            hint = "পাসওয়ার্ড"
+            inputType = InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_VARIATION_PASSWORD
+            singleLine = true
+            importantForAutofill = View.IMPORTANT_FOR_AUTOFILL_YES
+        }
+        card.addView(passwordInput, fieldParams())
+
+        signInButton = Button(this).apply {
+            text = "সাইন ইন"
+            isAllCaps = false
+            setOnClickListener { submitSignIn() }
+        }
+        card.addView(signInButton, buttonParams())
+        signOutButton = Button(this).apply {
+            text = "সাইন আউট"
+            isAllCaps = false
+            visibility = View.GONE
+            setOnClickListener { submitSignOut() }
+        }
+        card.addView(signOutButton, buttonParams())
 
         content.addView(
+            card,
+            LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.MATCH_PARENT,
+                LinearLayout.LayoutParams.WRAP_CONTENT
+            ).apply { topMargin = dp(28) }
+        )
+        content.addView(
             TextView(this).apply {
-                text = if (authConfigured) {
-                    "পরবর্তী ধাপ: lifecycle-aware login UI এবং backend authorization verification।"
-                } else {
-                    "প্রথমে Supabase project URL ও publishable key configure করতে হবে।"
-                }
+                text = "পরিচয় যাচাই সফল হলেও backend authorization সম্পূর্ণ যাচাই না হওয়া পর্যন্ত business workspace বন্ধ থাকবে।"
                 textSize = 13f
                 setTextColor(Color.rgb(100, 116, 139))
                 gravity = Gravity.START
@@ -127,9 +171,99 @@ class MainActivity : Activity() {
             },
             matchWidthWrapHeight()
         )
-
         setContentView(scroll)
     }
+
+    private fun submitSignIn() {
+        val coordinator = sessionCoordinator ?: return
+        val email = emailInput.text?.toString()?.trim().orEmpty()
+        val password = passwordInput.text?.toString().orEmpty()
+        if (email.isBlank() || password.isEmpty()) {
+            statusText.text = "ইমেইল ও পাসওয়ার্ড লিখুন।"
+            return
+        }
+        render(AdminSessionState.Resolving)
+        activityScope.launch {
+            val state = coordinator.signIn(email, password)
+            runOnUiThread {
+                passwordInput.setText("")
+                render(state)
+            }
+        }
+    }
+
+    private fun submitSignOut() {
+        val coordinator = sessionCoordinator ?: return
+        render(AdminSessionState.Resolving)
+        activityScope.launch {
+            val state = coordinator.signOut()
+            runOnUiThread { render(state) }
+        }
+    }
+
+    private fun renderConfigurationMissing() {
+        statusText.text =
+            "Supabase configuration পাওয়া যায়নি। MMBAZAAR_SUPABASE_URL এবং MMBAZAAR_SUPABASE_PUBLISHABLE_KEY Gradle property বা environment variable হিসেবে দিতে হবে।"
+        emailInput.visibility = View.GONE
+        passwordInput.visibility = View.GONE
+        signInButton.visibility = View.GONE
+        signOutButton.visibility = View.GONE
+    }
+
+    private fun render(state: AdminSessionState) {
+        when (state) {
+            AdminSessionState.SignedOut -> {
+                statusText.text = "আপনার Admin বা অনুমোদিত Staff account দিয়ে সাইন ইন করুন।"
+                showLoginControls()
+            }
+            AdminSessionState.Resolving -> {
+                statusText.text = "সেশন ও পরিচয় যাচাই হচ্ছে…"
+                setActionsEnabled(false)
+            }
+            is AdminSessionState.Authenticated -> {
+                statusText.text =
+                    "পরিচয় যাচাই হয়েছে। Backend authorization security review ও permission tests সম্পূর্ণ না হওয়া পর্যন্ত business workspace বন্ধ থাকবে।"
+                emailInput.visibility = View.GONE
+                passwordInput.visibility = View.GONE
+                signInButton.visibility = View.GONE
+                signOutButton.visibility = View.VISIBLE
+                signOutButton.isEnabled = true
+            }
+            is AdminSessionState.AccessDenied -> {
+                statusText.text = "এই account-এর Admin access অনুমোদিত নয়।"
+                showLoginControls()
+            }
+            AdminSessionState.Failed -> {
+                statusText.text = "সাইন ইন বা session যাচাই সম্পন্ন হয়নি। সংযোগ ও account status পরীক্ষা করে আবার চেষ্টা করুন।"
+                showLoginControls()
+            }
+        }
+    }
+
+    private fun showLoginControls() {
+        emailInput.visibility = View.VISIBLE
+        passwordInput.visibility = View.VISIBLE
+        signInButton.visibility = View.VISIBLE
+        signOutButton.visibility = View.GONE
+        setActionsEnabled(true)
+    }
+
+    private fun setActionsEnabled(enabled: Boolean) {
+        emailInput.isEnabled = enabled
+        passwordInput.isEnabled = enabled
+        signInButton.isEnabled = enabled
+        signOutButton.isEnabled = enabled
+    }
+
+    private fun fieldParams() = LinearLayout.LayoutParams(
+        LinearLayout.LayoutParams.MATCH_PARENT,
+        LinearLayout.LayoutParams.WRAP_CONTENT
+    ).apply { bottomMargin = dp(10) }
+
+    private fun buttonParams() = LinearLayout.LayoutParams(
+        LinearLayout.LayoutParams.MATCH_PARENT,
+        LinearLayout.LayoutParams.WRAP_CONTENT
+    ).apply { topMargin = dp(8) }
 
     private fun applySystemBarInsets(view: View) {
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
@@ -145,7 +279,6 @@ class MainActivity : Activity() {
                 View.SYSTEM_UI_FLAG_LAYOUT_STABLE or
                     View.SYSTEM_UI_FLAG_LAYOUT_FULLSCREEN or
                     View.SYSTEM_UI_FLAG_LAYOUT_HIDE_NAVIGATION
-
             @Suppress("DEPRECATION")
             view.setOnApplyWindowInsetsListener { target, insets ->
                 target.setPadding(
