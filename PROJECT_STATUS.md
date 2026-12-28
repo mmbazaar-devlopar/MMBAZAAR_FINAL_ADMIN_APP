@@ -342,3 +342,11 @@ The UI component is not registered or routed from the launcher. Business workspa
 Read-only backend check: categories schema and public SELECT policy were inspected. `admin-image-upload` Edge Function v4 is active with JWT verification and a server-side `admin_can_manage_products()` check; its implementation accepts JPEG Base64 and returns public WebP/AVIF URLs. No upload or function invocation was performed. Image selection/upload integration remains pending.
 
 All Target writes were sequentially targeted to `main`; each changed file was reread and exact content verified. No backend/database/production changes. Tests and Android compilation NOT RUN because Gradle/wrapper and Android SDK are unavailable. OWN-002 remains IN PROGRESS / NOT VERIFIED / NOT ACCEPTED. The Admin App is not complete.
+
+## 12. Own Product image upload batch — 2026-12-29
+
+Implemented a partial OWN-002 image-upload adapter and presentation path on Target `main`. The deployed `admin-image-upload` Edge Function v4 was inspected read-only: ACTIVE, JWT verification enabled, caller-scoped `admin_can_manage_products()`, JPEG Base64 request, decoded 5 MiB limit, and original/WebP/AVIF public storage outputs.
+
+Target now has an upload result contract, injectable Base64 encoder, authenticated function adapter, response URL/path validation, controller upload state, catalogue view selection callback and deterministic tests. The returned WebP URL is placed in the current draft; the adapter does not write the product row, inventory or cost.
+
+No live function invocation, storage/database mutation, migration or deployment. JUnit/Gradle/Android build and runtime permission tests were NOT RUN. Activity Result picker registration, safe URI reading, EXIF orientation, downsampling/compression, host wiring and orphan-object cleanup remain pending. OWN-002 is still IN PROGRESS / NOT VERIFIED. See `docs/OWN_PRODUCT_IMAGE_UPLOAD_CONTRACT.md`.
