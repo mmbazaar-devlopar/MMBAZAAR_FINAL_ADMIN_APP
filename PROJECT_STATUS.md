@@ -223,3 +223,9 @@ Inspected old Supplier management/fulfillment/remittance source and live supplie
 Supplier order flow only records manually entered supplier order IDs/status/tracking; it does not forward an order to supplier API. Per-supplier and legacy fulfillment tables coexist, while COD recording still checks the legacy table. Supplier remittance is aggregate per supplier, allows partial but rejects excess, and has no order allocation/status/dispute support. COD and adjustments RPCs are postgres-only with no Admin UI; delivery cost has no payer/advance field. Supplier deletion detaches products to Own before a separate delete that may fail due foreign-key restrictions.
 
 No live mutation, sync, remittance or COD operation was run. No supplier secrets were queried. SUP-001..006 remain AUDITED (partial), not verified; financial implementation remains blocked on owner-confirmed settlement/delivery rules.
+
+## 20. Reseller sector audit checkpoint — 2026-12-29
+
+Old Admin ResellerSectorFragment is an empty placeholder with no data access. User App and Website contain no reseller implementation. Live backend has no reseller tables or RPCs, and no enforced reseller role/helper. The placeholder is currently exposed through a shell role-gate bypass, but no data operation exists.
+
+The user-defined fixed base price, reseller-added margin snapshots, MM BAZAAR customer collection and separate reseller payable are requirements. Onboarding/approval, margin limits, payment verification, fulfillment/delivery responsibility, refund allocation, payout timing and deductions remain undefined. No reseller feature can be accepted until those contracts are decided. RES-001..004 are AUDITED (absent); RES-005/006 remain BLOCKED.
