@@ -356,3 +356,14 @@ Target adds feature/ownbusiness/products/domain/OwnProduct.kt and OwnProductPoli
 Allowed dependency: Own Product UI/use cases → Own Product domain policy/model; Own Product data adapter → Own Product repository contract (to be added). Forbidden: product editor directly mutating stock/purchase-cost fields or calling Inventory/Purchases writers without their public operation contracts. Supplier/Reseller product records and ledgers are outside this owner.
 
 Evidence is source-level only. Four JVM tests were added but not executed. Repository, imports/callers, backend writer, permission and failure-isolation boundaries remain NOT VERIFIED. OWN-002 remains IN PROGRESS / NOT VERIFIED.
+
+
+## 32. OWN-002 product data adapter and Auth transport isolation — 2026-12-29
+
+Canonical owner remains Own Business Products for catalogue metadata. `SupabaseOwnProductRepository` accesses only `public.own_products` through `AuthenticatedSupabaseRestGateway`; it does not import another business feature, query the legacy `products` compatibility shadow, or access token storage. The shared Auth client owns session/token refresh serialization and exposes only an authenticated request/response contract to feature adapters.
+
+Allowed dependency: Own Product data adapter → shared AuthenticatedSupabaseRestGateway; application composition root → one Auth client + Own Product adapter. Forbidden: feature code reading tokens, creating a second Supabase client, writing `products`/supplier tables, mutating purchase cost or performing post-create stock changes. Product creation initializes stock at zero to override the current live schema default of 50; Inventory/Purchases own subsequent quantity/cost movements. Hard delete is deliberately absent pending historical reference/deletion behavior.
+
+Live RLS evidence: `own_products_admin_all` policy for authenticated uses/checks `private.can_manage_products()`; table has an own-owner CHECK and a compatibility trigger that mirrors to `products`. Authenticated grants remain constrained by RLS. No backend mutation was made.
+
+Evidence is source-level and read-only backend metadata. Repository/JUnit, import graph, actual authenticated requests, permission denial, failure isolation and Android runtime tests are NOT RUN. OWN-002 independence remains NOT VERIFIED.
