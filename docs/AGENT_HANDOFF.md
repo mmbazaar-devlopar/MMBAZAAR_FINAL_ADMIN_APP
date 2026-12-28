@@ -398,3 +398,19 @@ Target main now classifies purchase RPC network I/O failures/timeouts, HTTP 5xx 
 Coroutine cancellation is rethrown but also marks the outcome unknown. This is not durable across process restart and is not server idempotency. The active purchase RPC still accepts no idempotency key/reconciliation token. No backend/database/production change was made. JUnit/Gradle/Android/UI/live RPC tests were NOT RUN; no Gradle executable, wrapper or Android SDK is available. OWN-004 remains IN PROGRESS / NOT VERIFIED / NOT ACCEPTED.
 
 **Next:** pursue a server-side idempotency/reconciliation contract only after impact analysis, backup/recovery and rollback planning plus explicit owner approval for the backend environment. In parallel, continue safe feature work that does not require the unresolved purchase retry contract or unverified business access.
+
+## 42. OWN-005 read-only Orders slice — 2026-12-29
+
+Target main adds a bounded Own Orders read-only slice:
+- domain projection/repository/filter;
+- authenticated GET adapter for public.admin_get_orders() with 500-row Range pagination;
+- loading/search/status/error/permission-denied controller and native list view;
+- shared Auth application composition;
+- repository/controller test source;
+- docs/OWN_ORDERS_READ_ONLY_IMPLEMENTATION_CONTRACT.md.
+
+Read-only backend function definition confirms SECURITY DEFINER plus private.can_manage_orders() guard and the returned columns. No source/order_source is returned, so channel attribution is not guessed. total_amount is shown only as customer order total, not revenue/cash receipt; payment_method is not payment status. No mutation/refund/delete/courier/supplier fulfillment operation is included. Supplier fulfillment remains Supplier-owned.
+
+A standalone Kotlin smoke harness passed four filter assertions against an equivalent domain implementation. JUnit/adapter tests and Android compile/UI/runtime/live RPC tests NOT RUN; no Gradle executable/wrapper or Android SDK is available. No backend/database/production mutation and no APK build. UI is not routed pending auth/authorization remediation and runtime role verification. OWN-005 full capability remains IN PROGRESS / NOT VERIFIED / NOT ACCEPTED; physical delete/refund and status-transition defects remain unresolved.
+
+**Next:** continue safe read-only Orders detail/status-history projection only after verifying its source/backend contract; keep all financial or destructive actions excluded until their own contracts and approvals are settled. Continue other unblocked capability work without waiting for Dashboard.
