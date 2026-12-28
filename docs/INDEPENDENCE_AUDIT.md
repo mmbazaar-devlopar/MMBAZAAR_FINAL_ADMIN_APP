@@ -184,3 +184,9 @@ Source Orders owns the customer order list, filters, status actions, invoice, no
 Live `orders` RLS is enabled; customer reads are scoped to own user_id and administrative reads/actions use `can_manage_orders()`. Website and User App share the server checkout RPC. Order data contains order-time item price/purchasePrice/supplierId snapshots; public checkout response sanitizes internal fields.
 
 Isolation risks: physical order deletion is exposed by old UI and implemented by a SECURITY DEFINER delete RPC; refund status is not a money-refund ledger; status transition and supplier bill fallback behavior need financial tests. Delivered total in the Orders UI is not a revenue source. Status: AUDITED (partial) / NOT VERIFIED. No Target imports/writers, dependency isolation, permission tests or regression tests have been run.
+
+## 14. CORE-001 role/action independence follow-up — 2026-12-29
+
+Old UI role gates and live backend role helpers were cross-mapped. Product capabilities use the product predicate; order and customer capabilities use order/user predicates; settings mutations are Admin-only. Supplier accounting functions restricted to postgres are not client API contracts. Do not infer authorization from the UI matrix alone; each Target action must map to its exact backend predicate.
+
+Source reseller-sector navigation bypasses the UI policy (unconditionally listed and routed without an access check). The placeholder currently has no data access, but this is a known source boundary defect. Target role mapping must fail closed; unknown roles must not default to Manager. CORE-001 remains AUDITED (expanded partial) / NOT VERIFIED.
