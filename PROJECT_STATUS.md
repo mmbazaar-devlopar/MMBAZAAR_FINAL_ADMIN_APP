@@ -249,3 +249,7 @@ Target main now includes narrow Auth gateway/identity-data contracts, an Admin-v
 
 Verification: a local Kotlin 1.9.0 harness compiled equivalent domain/security source and passed 40 executable assertions. This does not establish byte-for-byte compilation of all repository files; JUnit suites were not run. No Gradle executable or Android SDK is available, so Android build/source compile and runtime tests are NOT RUN. Concrete Supabase adapter, secure token persistence/refresh, UI integration and coordinator concurrency serialization remain unimplemented. Live backend identity defects remain unresolved. No backend/database/production setting changed. CORE-001 remains NOT VERIFIED.
 
+## 16. Session-token storage boundary — 2026-12-29
+
+Added AdminSessionTokenStore.kt with a token model that redacts its string representation and a read/atomic-replace/clear storage port. Atomic replacement is required because Supabase refresh tokens rotate and are single-use. Added a JUnit token-redaction test. A local Kotlin 1.9.0 harness compiled equivalent auth/security source and passed 41 assertions. JUnit and Android Gradle tests remain NOT RUN. This is only a storage contract; Android Keystore persistence and concrete refresh handling remain unimplemented. No token was stored and no backend setting/database was changed.
+
