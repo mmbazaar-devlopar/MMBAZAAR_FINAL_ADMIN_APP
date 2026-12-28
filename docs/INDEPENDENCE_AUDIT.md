@@ -202,3 +202,7 @@ Inventory purchase and adjustment are distinct RPC-owned operations with separat
 Finance is the presentation owner for the server financial summary and expense ledger. It consumes Order metrics and Supplier sync status through contracts; it must not duplicate Supplier receivable or Own COGS calculations locally. Live summary currently keeps Own margin, configured Supplier profit/remittance/due, supplier delivery expense and generic expenses separate. The `supplier_collected` wire key is product GMV, not COD cash. `total_sales` is combined product GMV, not MM BAZAAR revenue/cash.
 
 Channel independence is not yet satisfied: the live order contract has no source/order_source, while the Finance policy defaults missing attribution to App. Expense rows have no sector/category metadata and can be hard-deleted by old UI. These need explicit source/retention decisions and reconciliation tests before Target implementation. Status: AUDITED (partial) / NOT VERIFIED.
+
+## 17. OWN-006 collection and delivery boundary evidence — 2026-12-29
+
+Old Admin and live order contract have one order status/courier metadata owner but no own payment-verification or collection ledger owner. Payment method and TrxID are order attributes only; courier tracking is metadata only. No own collection/refund transaction table or RPC was found. Supplier COD settlement is separate and cannot be reused as MM BAZAAR cash. Target must not infer cash received from delivered status or payment method. OWN-006 remains AUDITED (partial) / NOT VERIFIED.
