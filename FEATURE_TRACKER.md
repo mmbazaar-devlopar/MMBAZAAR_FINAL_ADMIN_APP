@@ -546,7 +546,7 @@ Target `main` now includes an Own Inventory domain/data/presentation batch:
 - Pure stock projection for verified backend weighted-average purchase cost (two decimals), first purchase, zero unit cost, non-negative adjustment and integer overflow.
 - Paged inventory product read from protected `public.own_products` with `supplier_id=own`; does not query the publicly-readable legacy `products` table for purchase costs.
 - Authenticated calls to `admin_get_own_inventory_summary`, `admin_record_own_product_purchase` and `admin_adjust_own_product_stock` using the shared Auth gateway.
-- Controller state for loading/search/purchase/adjustment/permission denial/errors, serializes stock mutations and keeps current stock/value summary in sync after successful RPCs.
+- Controller state for loading/search/purchase/adjustment/permission denial/errors, serializes stock mutations and keeps current stock/value summary in sync after successful RPCs. Purchase unit cost is rounded to two decimals and checked against the verified numeric(12,2)/numeric(14,2) ledger bounds; vendor name remains required as in the old source repository, while zero unit cost is allowed by the live RPC.
 - Native inventory view with stock/value summary, product search, purchase/adjustment dialogs and latest 100 ledger entries.
 - Domain, adapter and controller test source.
 
