@@ -1,0 +1,135 @@
+package com.mmbazaar.admin.core.auth
+
+import kotlinx.coroutines.runBlocking
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNull
+import org.junit.Assert.assertTrue
+import org.junit.Test
+
+class SupabaseAuthClientTest {
+
+    private class FakeStore(
+        var stored: AdminSessionTokens? = null
+    ) : AdminSessionTokenStore {
+        var clearCalls = 0
+        override suspend fun read(): AdminSessionTokens? = stored
+        override suspend fun replaceAtomically(tokens: AdminSessionTokens) {
+            stored = tokens
+        }
+        override suspend fun clear() {
+            clearCalls++
+            stored = null
+        }
+    }
+
+    private class FakeTransport(
+        private val responses: ArrayDeque<SupabaseHttpResponse>
+    ) : SupabaseHttpTransport {
+        val requests = mutableListOf<SupabaseHttpRequest>()
+        override suspend fun execute(request: SupabaseHttpRequest): SupabaseHttpResponse {
+            requests += request
+            check(responses.isNotEmpty()) { "Unexpected HTTP request" }
+            return responses.removeFirst()
+        }
+    }
+
+    @Test
+    fun signInStoresRotatingTokenPairAndReturnsAuthUserId() = runBlocking {
+        val store = FakeStore()
+        val transport = FakeTransport(
+            ArrayDeque(
+                listOf(
+                    SupabaseHttpResponse(
+                        200,
+                        """{"access_token":"access-1","refresh_token":"refresh-1","expires_in":3600,"user":{"id":"u-1"}}"""
+                    )
+                )
+            )
+        )
+        val client = SupabaseAuthClient(transport, store) { 1_000L }
+
+        assertEquals("u-1", client.signIn(" admin@example.com ", "secret"))
+        assertEquals("access-1", store.stored?.accessToken)
+        assertEquals("refresh-1", store.stored?.refreshToken)
+        assertEquals(4_600L, store.stored?.expiresAtEpochSeconds)
+        assertEquals("/auth/v1/token?grant_type=password", transport.requests.single().pathAndQuery)
+        assertFalse(transport.requests.single().toString().contains("secret"))
+    }
+
+    @Test
+    fun identityQueryRequestsOnlyMinimalUserFields() = runBlocking {
+        val store = FakeStore(AdminSessionTokens("access", "refresh", 5_000L))
+        val transport = FakeTransport(
+            ArrayDeque(
+                listOf(
+                    SupabaseHttpResponse(
+                        200,
+                        """[{"id":"u-1","role":"admin","is_blocked":false}]"""
+                    )
+                )
+            )
+        )
+        val client = SupabaseAuthClient(transport, store) { 1_000L }
+
+        assertEquals(
+            UserAccessProfile("u-1", "admin", false),
+            client.findUserAccessProfile("u-1")
+        )
+        assertEquals(
+            "/rest/v1/users?id=eq.u-1&select=id,role,is_blocked",
+            transport.requests.single().pathAndQuery
+        )
+    }
+
+    @Test
+    fun expiredSessionRefreshesAndAtomicallyReplacesTokenPair() = runBlocking {
+        val store = FakeStore(AdminSessionTokens("old-access", "old-refresh", 1_000L))
+        val transport = FakeTransport(
+            ArrayDeque(
+                listOf(
+                    SupabaseHttpResponse(
+                        200,
+                        """{"access_token":"new-access","refresh_token":"new-refresh","expires_in":3600}"""
+                    ),
+                    SupabaseHttpResponse(200, """{"id":"u-1"}""")
+                )
+            )
+        )
+        val client = SupabaseAuthClient(transport, store) { 1_000L }
+
+        assertEquals("u-1", client.currentUserId())
+        assertEquals("new-access", store.stored?.accessToken)
+        assertEquals("new-refresh", store.stored?.refreshToken)
+        assertEquals(
+            listOf(
+                "/auth/v1/token?grant_type=refresh_token",
+                "/auth/v1/user"
+            ),
+            transport.requests.map { it.pathAndQuery }
+        )
+    }
+
+    @Test
+    fun signOutClearsLocalSessionEvenWhenRemoteLogoutFails() = runBlocking {
+        val store = FakeStore(AdminSessionTokens("access", "refresh", 5_000L))
+        val transport = FakeTransport(
+            ArrayDeque(listOf(SupabaseHttpResponse(500, """{"message":"failure"}""")))
+        )
+        val client = SupabaseAuthClient(transport, store) { 1_000L }
+
+        val failure = runCatching { client.signOut() }.exceptionOrNull()
+
+        assertTrue(failure is SupabaseHttpException)
+        assertNull(store.stored)
+        assertEquals(1, store.clearCalls)
+    }
+
+    @Test
+    fun projectConfigurationRejectsCleartextUrl() {
+        val failure = runCatching {
+            SupabaseProjectConfig("http://example.supabase.co", "publishable")
+        }.exceptionOrNull()
+        assertTrue(failure is IllegalArgumentException)
+    }
+}
