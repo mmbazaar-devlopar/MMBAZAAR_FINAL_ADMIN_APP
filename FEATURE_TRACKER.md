@@ -52,6 +52,7 @@ These are target capability groups, not claims of source audit or implementation
 
 | ID | Sector / area | Capability group | Source classification | Migration status | Acceptance focus |
 |---|---|---|---|---|---|
+| CORE-000 | Core | Android app foundation/bootstrap shell | NOT CLASSIFIED | MIGRATED (initial scaffold; build not run) | Launcher shell only; authentication, authorized sector routing and backend remain pending |
 | CORE-001 | Core | Authentication and session | NOT CLASSIFIED | NOT AUDITED | Session lifecycle, expiry, secure routing |
 | CORE-002 | Core | Sector access and navigation | NOT CLASSIFIED | NOT AUDITED | Authorized sector entry and isolation |
 | CORE-003 | Core | Admin/staff/roles/permissions | NOT CLASSIFIED | NOT AUDITED | Backend enforcement and audit |
@@ -145,3 +146,12 @@ Initial correction/reconciliation items (not accepted findings until all callers
 ## 8. Owner direction update — 2026-12-29
 
 The owner explicitly removed the Dashboard-first acceptance gate. Do not treat Dashboard as a prerequisite for Orders or as the project-wide priority. Retain the existing Dashboard audit findings as completed audit evidence; do not repeat that audit without changed/stale evidence or a specific implementation need. Continue building the new Admin App according to the target architecture, three-sector business rules, capability ownership, verified backend contracts, security and test requirements. Select work by actual dependency/readiness and continue unrelated safe capabilities while any one item is blocked. Financial correctness and per-feature acceptance remain mandatory; only the artificial Dashboard sequencing gate is removed.
+
+
+## 9. Android foundation implementation checkpoint — 2026-12-29
+
+Target `main` now contains the initial Android source scaffold. Added `settings.gradle.kts`, root `build.gradle.kts`, `gradle.properties`, `.gitignore`, `app/build.gradle.kts`, `app/src/main/AndroidManifest.xml`, `app/src/main/res/values/strings.xml` and `app/src/main/java/com/mmbazaar/admin/MainActivity.kt`. Details and constraints are recorded in `docs/ANDROID_FOUNDATION.md`.
+
+CORE-000 is MIGRATED only in the narrow sense that initial scaffold source is integrated into Target. It is **not VERIFIED or ACCEPTED**: Gradle compilation, lint, tests, install and runtime checks were not run because this environment has no Gradle executable or Android SDK. No authentication, Supabase integration, role/sector/action permissions, business workflow, business data access or backend change was implemented. Do not treat the bootstrap screen as a production-ready Admin experience.
+
+Build baseline follows the read-only source Admin app's declared AGP 8.10.0/Kotlin 2.2.10 baseline; Target compile/target SDK 36, min SDK 23 and Java 17. Compatibility remains unverified until a real Android build is run.
