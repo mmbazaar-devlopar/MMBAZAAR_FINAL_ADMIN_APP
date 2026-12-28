@@ -467,3 +467,8 @@ The reader is not host-wired and the screen remains unrouted. Activity Result li
 ## 39. OWN-005 read-only detail interaction boundary — 2026-12-29
 
 OwnOrdersView now owns a click-to-open detail dialog over its existing OwnOrder projection. The dialog has no write path and consumes no additional repository or backend contract. It displays customer/order summary fields only and labels total amount as order total, not cash received; payment method is not treated as payment verification. No supplier fulfillment, refunds, deletion, status changes or channel attribution are introduced. Status-history and item JSON remain excluded until their exact shapes are verified. UI remains unrouted; independence/runtime tests and Android build remain NOT VERIFIED / NOT RUN. No backend/database change.
+
+
+## 10. OWN-005 read-only detail boundary — 2026-12-29
+
+Own Orders remains the canonical owner of its list and read-only detail projection. Its adapter calls only the shared authenticated REST gateway and the verified `admin_get_orders` RPC using GET/Range pagination. The detail projection owns item display fields (title, quantity, size, colour) and status/time history; it excludes supplier identifiers, purchase costs and actor identity. No supplier fulfillment write, payment/collection ledger, refund, delete, status mutation or other feature-owned data writer is introduced. No route is exposed while backend authorization defects remain unresolved. Independence is documented but NOT VERIFIED: JUnit, Android build, runtime, RLS and failure-isolation tests have not run.
