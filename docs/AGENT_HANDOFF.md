@@ -346,3 +346,11 @@ Read-only live Edge Function inspection confirmed version 4 is ACTIVE, `verify_j
 Tests and Android build remain NOT RUN; Gradle executable/wrapper and Android SDK were unavailable in the previous check and must be rechecked. Picker Activity Result wiring, URI reading, EXIF/orientation, bounded JPEG compression, host integration, authenticated positive/negative tests and image orphan lifecycle remain pending. The product screen stays unrouted until server-side auth/permission defects are resolved. Details: `docs/OWN_PRODUCT_IMAGE_UPLOAD_CONTRACT.md`.
 
 **Target main checkpoint:** `189461cdb4556296a1fee707db232657e4154c3e` (the current implementation/documentation batch was committed sequentially to `main`; the final note commit may advance this SHA).
+
+## 38. OWN-002 image content processor continuation — 2026-12-29
+
+Target `main` adds `feature/ownbusiness/products/data/OwnProductImageContentReader.kt` and `androidx.exifinterface:exifinterface:1.4.1`. The processor reads a host-provided URI with a 25 MiB source cap, bounds decode dimensions to 2048 px, applies EXIF orientation/mirroring, and compresses JPEG to at most 5 MiB for the verified `admin-image-upload` function. Bitmap references are recycled through the processing lifecycle.
+
+The component is not yet called by an Activity picker. No broad storage permission is requested; picker registration and host wiring remain pending. The product screen remains unrouted pending server-side auth/permission remediation. No backend/database/storage mutation or deployment.
+
+Android compile, JUnit, device/EXIF/memory tests and picker runtime tests are NOT RUN because Gradle/wrapper and Android SDK are unavailable. No APK built. OWN-002 remains IN PROGRESS / NOT VERIFIED. Next: once the server authorization gate is remediated and verified, wire a system photo/document picker into the owning host and add real-device processing tests; continue other independent unblocked feature work in parallel.
