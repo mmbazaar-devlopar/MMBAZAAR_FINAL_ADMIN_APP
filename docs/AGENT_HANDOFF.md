@@ -295,3 +295,8 @@ Target main now has the first OWN-002 domain slice:
 - matching OwnProductPolicyTest.kt with four JVM cases.
 
 This follows the source audit: old OwnProductPolicy normalizes ownership to own; legacy editor also changes stock and purchase_price directly, which Target must not reproduce because Inventory/Purchases own those writes. No repository, UI, backend or database integration has been added yet. Tests are source-only and NOT RUN (no Gradle/wrapper/Android SDK). No production changes. Next: implement a read-only product list contract against the verified canonical backend projection and keep all stock/cost mutation out of the product catalogue.
+
+
+## 34. Owner direction — batch execution and concise reporting
+
+The owner has directed that work must not be fragmented into tiny steps with repeated long audit reports. Continue using coherent end-to-end batches: combine all safe, dependency-ready implementation, integration, permission, test and regression work; then move to the next unblocked batch in the same session where practical. Use existing verified audit evidence and perform only targeted additional inspection. Mandatory docs, main/SHA write checks, backend contract verification, business-policy safeguards and tests are unchanged. Report only at meaningful milestones and keep chat updates short; keep detailed evidence in the repository. Current next implementation area remains OWN-002 Own Product repository/data integration, subject to its verified backend contract.
