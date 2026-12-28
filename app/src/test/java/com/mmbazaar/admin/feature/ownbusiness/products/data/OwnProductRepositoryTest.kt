@@ -163,6 +163,37 @@ class OwnProductRepositoryTest {
     }
 
     @Test
+    fun uploadRejectsOversizedJpegBeforeNetworkAccess() = runBlocking {
+        val gateway = FakeGateway(ArrayDeque(emptyList()))
+        val repository = SupabaseOwnProductRepository(gateway, FakeImageEncoder())
+        val bytes = ByteArray(5 * 1024 * 1024 + 1).apply {
+            this[0] = 0xff.toByte()
+            this[1] = 0xd8.toByte()
+            this[2] = 0xff.toByte()
+        }
+
+        val failure = runCatching { repository.uploadProductImage(bytes) }.exceptionOrNull()
+
+        assertTrue(failure is IllegalArgumentException)
+        assertTrue(gateway.requests.isEmpty())
+    }
+
+    @Test
+    fun uploadRejectsUnexpectedStorageHostAndBucketPath() = runBlocking {
+        val invalid = JSONObject(imageUploadResponse())
+            .put("public_url", "https://attacker.invalid/storage/v1/object/public/other-bucket/admin/u1/id.webp")
+            .toString()
+        val gateway = FakeGateway(ArrayDeque(listOf(SupabaseHttpResponse(200, invalid))))
+        val repository = SupabaseOwnProductRepository(gateway, FakeImageEncoder())
+
+        val failure = runCatching {
+            repository.uploadProductImage(byteArrayOf(0xff.toByte(), 0xd8.toByte(), 0xff.toByte()))
+        }.exceptionOrNull()
+
+        assertTrue(failure is IllegalArgumentException)
+    }
+
+    @Test
     fun uploadPropagatesBackendPermissionDenial() = runBlocking {
         val gateway = FakeGateway(
             ArrayDeque(listOf(SupabaseHttpResponse(403, """{"error":"not allowed"}""")))
