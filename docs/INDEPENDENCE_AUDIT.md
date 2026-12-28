@@ -214,3 +214,9 @@ Supplier catalog sync is one deployed ResellHat-specific Edge Function; supplier
 Supplier API credentials are currently selected by `select=*` through a suppliers table policy that includes product roles. Target must not return secrets to clients. Supplier delete reclassifies products as Own before attempting a separate supplier delete, violating sector isolation if the delete fails. ResellHat sync has one hard-coded integration identity, auto-repricing and unknown-stock default behavior; do not generalize these rules.
 
 Supplier remittance, COD and adjustments are distinct but incomplete: remittance has no order allocation/status and rejects excess; COD/adjustment RPCs are postgres-only; delivery-cost payer/advance is not recorded. Supplier-collected COD is not MM cash. SUP-001..006 remain AUDITED (partial) / NOT VERIFIED; settlement/delivery implementation is policy-blocked.
+
+## 19. Reseller capability absence and boundary — 2026-12-29
+
+No reseller capability owner exists in old Admin beyond an empty placeholder; User App/Website have no reseller integration and live backend has no reseller tables/RPCs/role predicate. The shell exposes the placeholder without a role gate, but it currently performs no data access. Target must create one canonical Reseller feature boundary and backend authorization rather than extend the placeholder.
+
+Explicit business rules already supplied cover fixed base price, reseller-added margin snapshots, MM customer collection and separate reseller payable. Approval/access, margin limits, payment evidence, fulfillment/delivery, refund allocation, settlement timing and deductions remain undefined. RES-001..004 are AUDITED (absent) and RES-005/006 are BLOCKED.
