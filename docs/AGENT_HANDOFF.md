@@ -199,3 +199,18 @@ This is a fail-closed client projection only. It keeps Admin and Staff identity 
 
 Do not route to business screens based on this policy alone. Live backend still has the recorded blocked-Admin, NULL staff-active, generic is_admin_or_staff and customer-block/staff overlap issues. Next: complete action-to-RPC authorization inventory and design a reviewed, non-applied development migration for identity isolation; continue safe Android session foundation only after endpoint/configuration and identity precedence are fully verified. No production migration or live access change without explicit approval.
 
+## 23. Target Auth identity/session domain implementation — 2026-12-29
+
+Target main adds:
+- app/src/main/java/com/mmbazaar/admin/core/auth/AdminAuthContracts.kt
+- app/src/main/java/com/mmbazaar/admin/core/auth/AdminIdentityResolver.kt
+- app/src/main/java/com/mmbazaar/admin/core/auth/AdminSessionCoordinator.kt
+- app/src/test/java/com/mmbazaar/admin/core/auth/AdminAuthenticationDomainTest.kt
+- Updated docs/AUTHORIZATION_CONTRACT.md
+
+The resolver uses minimal identity projections, recognizes Admin only with users.role=admin and explicit is_blocked=false, recognizes Staff only with a known non-Admin role and explicit staff.is_active=true, and ignores the customer-profile block flag for Staff. It rejects mismatched IDs and simultaneous Admin+Staff records. Session coordinator exposes Authenticated only after successful identity resolution; denied identities are signed out. No credential/token storage or HTTP adapter is in this layer.
+
+A local Kotlin 1.9.0 harness compiled equivalent domain/security source and passed 40 assertions. This is not a full repository Gradle/JUnit build; JUnit suites were not run. Android build, Supabase login/refresh, RLS/RPC and device tests remain NOT RUN. No live backend/database change.
+
+**Next:** implement a serialized, lifecycle-safe concrete Supabase Auth adapter using minimal REST identity projections and Android Keystore token storage. Before wiring the UI, verify the current project URL/publishable-key configuration and design refresh-token rotation. Do not expose business navigation until server-side permission gaps are resolved. CORE-001 remains NOT VERIFIED.
+
