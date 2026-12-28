@@ -1,8 +1,13 @@
 package com.mmbazaar.admin.feature.ownbusiness.products.domain
 
-/** Own catalogue persistence contract. Inventory fields are intentionally absent. */
-interface OwnProductRepository {
+/** Narrow read-only catalogue projection for dependent Own Business workflows. */
+interface OwnProductDirectory {
     suspend fun fetchProducts(): List<OwnProduct>
+}
+
+/** Own catalogue persistence contract. Inventory fields are intentionally absent. */
+interface OwnProductRepository : OwnProductDirectory {
+    override suspend fun fetchProducts(): List<OwnProduct>
     suspend fun fetchCategories(): List<OwnProductCategory>
     suspend fun saveProduct(product: OwnProduct): OwnProduct
     suspend fun setActive(productId: String, isActive: Boolean): OwnProduct
