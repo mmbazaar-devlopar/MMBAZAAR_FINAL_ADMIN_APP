@@ -67,3 +67,39 @@ Required next sequence:
 6. Continue remaining capabilities in dependency order and finish cross-feature, security, integration and financial regression checks.
 
 Migration progress must use NOT AUDITED / AUDITED / MAPPED / READY / MIGRATED / VERIFIED / ACCEPTED / BLOCKED. No capability is currently claimed migrated or verified by this documentation update.
+
+
+## Development strategy and current audit checkpoint (owner-provided agent report, 2026-12-28)
+
+The business owner has confirmed the following development strategy:
+- Old Admin App = Existing Functionality Reference Source, not the complete feature specification.
+- New repository architecture and approved feature plan = Target Structure and required scope.
+- Reuse and migrate proven existing features rather than rewriting them unnecessarily.
+- Correct and complete existing defective/incomplete features before accepting them.
+- Build target-required features that do not exist in the old app.
+- Never omit a target feature just because the source app does not contain it.
+- One Android Admin App will contain three separately governed sectors: MM BAZAAR, MM BAZAAR (Supplier), MM BAZAAR (Reseller).
+
+The agent's condensed report supplied by the owner states:
+- Initial read-only audit of the target docs, source Admin App, User App/Website integration and Supabase was reported complete.
+- Dashboard source audit was reported complete; financial audit was partial.
+- Dashboard Acceptance Gate was reported FAILED / NOT PASSED.
+- Reported findings included supplier COD incorrectly represented as collected/MM BAZAAR income, Processing orders omitted from the status chart, possible incomplete expense reporting, and financial summary refresh issues after supplier configuration changes.
+- Refund reconciliation, own-business revenue/profit, supplier remittance, settlement adjustments and final net profit were reported NOT VERIFIABLE due to missing real records.
+- The owner later approved the recognition distinction: delivered supplier commission is Earned Profit only when confirmed due under the arrangement; unpaid amount is Supplier Receivable; actual remittance is Cash Received and reduces receivable; supplier COD is not MM BAZAAR cash.
+- The agent was asked to prepare a corrected calculation design and test cases before changing code or database.
+
+**Important:** These are transcribed from the owner-provided agent summary, not independently re-audited in this documentation update. Treat them as reported findings until the agent supplies detailed evidence. Dashboard gate remains NOT PASSED. Dependent Orders migration remains blocked by that gate.
+
+## Current development strategy
+
+Follow `docs/FEATURE_MIGRATION_STRATEGY.md`:
+1. Reuse and migrate existing working source capabilities.
+2. Correct/complete existing defective or incomplete capabilities.
+3. Newly develop all target-required capabilities absent from source.
+4. Keep all three sectors separate in business ownership, permissions, workflows and financial ledgers.
+5. Track each capability with source/target evidence and tests.
+
+## Documentation update record
+
+This update records the mandatory strategy and owner-provided audit checkpoint. It does not implement Android code, change database objects, run builds/tests, or pass the Dashboard gate.
