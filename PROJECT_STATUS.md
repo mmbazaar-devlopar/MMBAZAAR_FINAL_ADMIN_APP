@@ -283,3 +283,12 @@ Target `main` adds `core/auth/SupabaseAuthClient.kt`, an injected-config Supabas
 Added `AdminApplication` composition root, registered it in the manifest, and configured Gradle BuildConfig injection from `MMBAZAAR_SUPABASE_URL` plus `MMBAZAAR_SUPABASE_PUBLISHABLE_KEY` Gradle properties/environment variables. No values are embedded in source. Missing config keeps Auth unavailable. Launcher status now reports configuration readiness without exposing business screens.
 
 Source-level files were reread and verified on Target `main`. Gradle DSL evaluation, Android build, runtime, login UI, live Auth and RLS tests remain NOT RUN (no Gradle/Android SDK or approved test configuration). No backend/database/production changes. CORE-001 remains IN PROGRESS / NOT VERIFIED.
+
+
+## 30. Admin sign-in UI and token IO safety — 2026-12-29
+
+The launcher now contains a lifecycle-scoped email/password sign-in UI backed by the shared session coordinator. It restores/verifies an existing session and displays signed-out, resolving, access-denied, failure and missing-config states. An authenticated identity does not open any business workspace; those remain blocked pending backend authorization review and runtime permission evidence. The Activity cancels its coroutine scope on destroy.
+
+Keystore and SharedPreferences operations now run on Dispatchers.IO. Auth sign-in/refresh token persistence failures trigger cleanup attempts rather than leaving a silently partial session.
+
+All changed source files were reread and verified on Target `main`. Android compilation, UI/device/accessibility tests, real login, refresh, RLS and backend tests remain NOT RUN (no Gradle/Android SDK or approved test configuration). No backend/database/production changes. CORE-001 remains IN PROGRESS / NOT VERIFIED.
