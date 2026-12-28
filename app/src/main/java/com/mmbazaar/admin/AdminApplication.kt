@@ -9,7 +9,6 @@ import com.mmbazaar.admin.core.auth.SupabaseProjectConfig
 import com.mmbazaar.admin.core.auth.UrlConnectionSupabaseTransport
 
 data class AdminAuthRuntime(
-    val authClient: SupabaseAuthClient,
     val sessionCoordinator: AdminSessionCoordinator
 )
 
@@ -36,7 +35,6 @@ class AdminApplication : Application() {
             tokenStore = tokenStore
         )
         authRuntime = AdminAuthRuntime(
-            authClient = authClient,
             sessionCoordinator = AdminSessionCoordinator(
                 authGateway = authClient,
                 identityResolver = AdminIdentityResolver(authClient)
