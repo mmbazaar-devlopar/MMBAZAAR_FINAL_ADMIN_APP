@@ -10,7 +10,6 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
-import java.math.BigDecimal
 
 data class OwnInventoryState(
     val isLoading: Boolean = false,
@@ -21,6 +20,7 @@ data class OwnInventoryState(
     val permissionDenied: Boolean = false,
     val error: String? = null,
     val success: String? = null,
+    val requiresRefresh: Boolean = false,
 ) {
     val visibleProducts
         get() = products.filter {
@@ -45,7 +45,7 @@ class OwnInventoryController(
                 val snapshot = repository.fetchSnapshot()
                 mutableState.value = mutableState.value.copy(
                     isLoading = false, products = snapshot.products, snapshot = snapshot,
-                    error = null
+                    error = null, requiresRefresh = false
                 )
             } catch (cancelled: CancellationException) {
                 mutableState.value = mutableState.value.copy(isLoading = false)
@@ -87,21 +87,10 @@ class OwnInventoryController(
             try {
                 repository.adjustStock(productId, delta, reason.trim())
                 val latest = mutableState.value
-                val summary = latest.snapshot?.summary?.let { currentSummary ->
-                    currentSummary.copy(
-                        stockUnits = currentSummary.stockUnits + delta.toLong(),
-                        stockValue = currentSummary.stockValue.add(
-                            product.purchaseUnitCost.multiply(BigDecimal.valueOf(delta.toLong()))
-                        )
-                    )
-                }
                 mutableState.value = latest.copy(
-                    products = latest.products.map { if (it.id == productId) updated else it },
-                    snapshot = latest.snapshot?.let { snapshot ->
-                        if (summary == null) snapshot else snapshot.copy(summary = summary)
-                    },
                     busyProductIds = latest.busyProductIds - productId,
-                    success = "স্টক সমন্বয় সংরক্ষিত হয়েছে।"
+                    success = "স্টক সমন্বয় সংরক্ষিত হয়েছে। রিফ্রেশ করলে আপডেটেড স্টক দেখা যাবে।",
+                    requiresRefresh = true
                 )
             } catch (cancelled: CancellationException) {
                 mutableState.value = mutableState.value.copy(
