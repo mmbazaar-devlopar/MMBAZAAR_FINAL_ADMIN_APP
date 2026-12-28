@@ -13,7 +13,7 @@
 - Old Admin App is the Existing Functionality Reference Source, not the complete feature specification.
 - Target architecture and approved feature plan define required scope.
 - Development strategy is: reuse proven working features; correct/complete defective or incomplete features; newly develop all target-required capabilities absent from source.
-- Initial Android application scaffold is now present in Target (`:app`, Kotlin launcher shell and minimal Gradle project files); no business feature has been migrated yet.
+- Initial Android scaffold and partial OWN-002 Own Product implementation are present in Target. Product domain, repository/data adapter, category read contract, presentation controller and unexposed UI component exist; the feature is not verified or accepted.
 - This session added Android project/source files and continuity documentation. No backend/database object, RPC, RLS, production configuration, workflow or APK was changed.
 
 ## 2. Current feature and financial checkpoint
@@ -327,3 +327,18 @@ Implemented the Own Product repository contract and Supabase data adapter agains
 The adapter reads a narrow product projection with Range pagination and supports create, metadata update and active-state update. It does not expose hard delete, stock adjustment or purchase-cost mutation. New product creation explicitly sets initial stock to zero to override the live legacy table default of 50; subsequent stock/cost changes remain Inventory/Purchases-owned. Backend RLS is the server-side authority: `own_products_admin_all` requires `private.can_manage_products()`. Live schema/policy/grants/trigger evidence was read-only; no database or production changes.
 
 Added repository fake-gateway tests and an Authenticated REST gateway test. All changed files were reread and exact content verified on Target main. Tests and Android build remain NOT RUN because Gradle/wrapper and Android SDK are unavailable. No authenticated live product mutation was run. OWN-002 remains IN PROGRESS / NOT VERIFIED. Remaining: actual JUnit/Android compile, UI/ViewModel, category validation, image upload contract, permission/error-state integration and regression tests.
+
+
+## 36. Latest continuation checkpoint — Own Product presentation and category contract
+
+Target `main` now includes a partial OWN-002 batch:
+- Active product category projection from `public.categories` under its public SELECT policy.
+- Own Product presentation controller with search, create/edit, validation, save, activation and loading/error/permission-denied/success state.
+- Native Android catalogue UI component with product list, search, editor and active-category picker.
+- Added controller and category contract test source; hardened duplicate action handling and cancellation cleanup.
+
+The UI component is not registered or routed from the launcher. Business workspaces remain closed because live backend identity/authorization defects are unresolved. This is source implementation, not a usable or accepted product screen.
+
+Read-only backend check: categories schema and public SELECT policy were inspected. `admin-image-upload` Edge Function v4 is active with JWT verification and a server-side `admin_can_manage_products()` check; its implementation accepts JPEG Base64 and returns public WebP/AVIF URLs. No upload or function invocation was performed. Image selection/upload integration remains pending.
+
+All Target writes were sequentially targeted to `main`; each changed file was reread and exact content verified. No backend/database/production changes. Tests and Android compilation NOT RUN because Gradle/wrapper and Android SDK are unavailable. OWN-002 remains IN PROGRESS / NOT VERIFIED / NOT ACCEPTED. The Admin App is not complete.
