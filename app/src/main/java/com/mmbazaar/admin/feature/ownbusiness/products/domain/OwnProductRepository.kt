@@ -6,4 +6,5 @@ interface OwnProductRepository {
     suspend fun fetchCategories(): List<OwnProductCategory>
     suspend fun saveProduct(product: OwnProduct): OwnProduct
     suspend fun setActive(productId: String, isActive: Boolean): OwnProduct
+    suspend fun uploadProductImage(jpegBytes: ByteArray): OwnProductImageUploadResult
 }
