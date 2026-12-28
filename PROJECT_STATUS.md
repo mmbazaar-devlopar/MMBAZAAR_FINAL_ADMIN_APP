@@ -350,3 +350,5 @@ Implemented a partial OWN-002 image-upload adapter and presentation path on Targ
 Target now has an upload result contract, injectable Base64 encoder, authenticated function adapter, response URL/path validation, controller upload state, catalogue view selection callback and deterministic tests. The returned WebP URL is placed in the current draft; the adapter does not write the product row, inventory or cost.
 
 No live function invocation, storage/database mutation, migration or deployment. JUnit/Gradle/Android build and runtime permission tests were NOT RUN. Activity Result picker registration, safe URI reading, EXIF orientation, downsampling/compression, host wiring and orphan-object cleanup remain pending. OWN-002 is still IN PROGRESS / NOT VERIFIED. See `docs/OWN_PRODUCT_IMAGE_UPLOAD_CONTRACT.md`.
+
+**Target main checkpoint:** `189461cdb4556296a1fee707db232657e4154c3e` (the current implementation/documentation batch was committed sequentially to `main`; the final note commit may advance this SHA).
