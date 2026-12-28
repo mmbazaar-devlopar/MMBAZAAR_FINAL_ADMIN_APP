@@ -268,3 +268,9 @@ Boundary guarantees implemented in domain code:
 
 A local Kotlin 1.9.0 harness compiled equivalent domain/security source and passed 40 assertions; JUnit and Android Gradle tests were not run. The domain layer is implemented but the Auth capability is NOT VERIFIED or ACCEPTED.
 
+## 23. CORE-001 session-token boundary — 2026-12-29
+
+Added auth-owned AdminSessionTokenStore contract. Only the Auth data adapter may own token persistence; business features and Presentation must not access raw access/refresh tokens. Token string rendering is redacted. Atomic pair replacement is required for rotating refresh-token correctness.
+
+**Not implemented/verified:** Android Keystore-backed encrypted persistence, atomic disk transaction, refresh serialization, expiry/revocation handling, actual Auth HTTP adapter and device security tests. The token contract is not a concrete storage implementation and does not prove session security. Local equivalent-source harness passed 41 assertions; JUnit/Gradle/device tests not run.
+
