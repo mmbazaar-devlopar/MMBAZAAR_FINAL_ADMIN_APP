@@ -301,3 +301,18 @@ Target implementation: `AndroidKeystoreAdminSessionTokenStore` is confined to `c
 **Allowed dependency:** Auth data/composition layer → `AdminSessionTokenStore`. **Forbidden:** business features or UI reading/writing raw tokens or accessing the Keystore alias/preferences directly.
 
 **Not verified:** actual Android compile/runtime, device-backed Keystore behavior, process-death/reboot, backup/restore, key invalidation, concurrent multi-instance writes, IO-dispatcher enforcement, refresh rotation and coordinator lifecycle serialization. No dependency/import/runtime test or instrumentation test was run. Independence remains NOT VERIFIED. No backend or database changes.
+
+
+## 27. CORE-001 Supabase Auth adapter ownership boundary — 2026-12-29
+
+**Canonical owner:** shared Authentication/Security platform. `SupabaseAuthClient` is the single owner of Auth HTTP/session transport and minimal Admin/Staff identity projections.
+
+Target file: `app/src/main/java/com/mmbazaar/admin/core/auth/SupabaseAuthClient.kt`.
+- Auth gateway and identity data-source ports are implemented by one adapter, using only the required `users(id,role,is_blocked)` and `staff(id,role,is_active)` columns.
+- Session token read/replace/clear remains behind `AdminSessionTokenStore`; the Android Keystore implementation owns encrypted persistence.
+- Refresh, authenticated REST requests and sign-out are serialized within the adapter. Coordinator lifecycle transitions have a separate mutex.
+- Config is injected; no feature owns a second Supabase Auth client or raw token store.
+
+**Allowed:** app composition root → Auth client; Auth client → neutral HTTP transport and Auth token-store contract; identity resolver → narrow identity data-source interface. **Forbidden:** business features or UI accessing raw tokens, Auth HTTP endpoints, Keystore preferences or identity tables directly.
+
+**Not verified:** dependency/import scan, runtime call graph, fake-transport tests, Android compile, staging RLS, refresh concurrency under device lifecycle, and backend predicate alignment. This is a source-level ownership boundary only; independence remains NOT VERIFIED. No backend change.
