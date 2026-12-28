@@ -5,6 +5,7 @@ import android.graphics.Typeface
 import android.text.Editable
 import android.text.TextWatcher
 import android.widget.AdapterView
+import android.app.AlertDialog
 import android.widget.ArrayAdapter
 import android.widget.Button
 import android.widget.EditText
@@ -108,8 +109,32 @@ class OwnOrdersView(
             card.addView(label("স্ট্যাটাস: " + order.status, 13f, INK, true))
             card.addView(label("অর্ডারের মোট মূল্য: ৳ " + order.totalAmount.toPlainString(), 14f, INK))
             card.addView(label("পণ্য: " + order.itemCount + "টি  •  " + order.createdAt, 12f, MUTED))
+            card.isClickable = true
+            card.isFocusable = true
+            card.setOnClickListener { showReadOnlyDetails(order) }
             list.addView(card, spaced())
         }
+    }
+
+    private fun showReadOnlyDetails(order: OwnOrder) {
+        val details = buildString {
+            appendLine("অর্ডার আইডি: ${order.id}")
+            appendLine("গ্রাহক: ${order.customerName.ifBlank { "নাম দেওয়া হয়নি" }}")
+            appendLine("ফোন: ${order.phone.ifBlank { "নেই" }}")
+            appendLine("ঠিকানা: ${order.address.ifBlank { "নেই" }}")
+            appendLine("স্ট্যাটাস: ${order.status.ifBlank { "অজানা" }}")
+            appendLine("অর্ডারের মোট মূল্য: ৳ ${order.totalAmount.toPlainString()}")
+            appendLine("পণ্যের পরিমাণ: ${order.itemCount}")
+            appendLine("পেমেন্ট পদ্ধতি: ${order.paymentMethod.ifBlank { "উল্লেখ নেই" }}")
+            appendLine("তৈরির সময়: ${order.createdAt.ifBlank { "উল্লেখ নেই" }}")
+            appendLine()
+            append("নোট: পেমেন্ট পদ্ধতি বা অর্ডারের মোট মূল্য দিয়ে টাকা গ্রহণ/পেমেন্ট নিশ্চিত হয় না।")
+        }
+        AlertDialog.Builder(context)
+            .setTitle("অর্ডার বিস্তারিত")
+            .setMessage(details)
+            .setPositiveButton("বন্ধ", null)
+            .show()
     }
 
     private fun button(value: String, onClick: () -> Unit) = Button(context).apply {
