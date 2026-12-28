@@ -32,6 +32,7 @@ class OwnProductCatalogView(
         fun onEdit(productId: String)
         fun onSetActive(productId: String, active: Boolean)
         fun onDraftChanged(draft: OwnProductDraft)
+        fun onSelectImage()
         fun onSave()
         fun onCancel()
     }
@@ -58,6 +59,8 @@ class OwnProductCatalogView(
     private val descriptionInput = field("বিবরণ (ঐচ্ছিক)", multiline = true)
     private val categorySpinner = Spinner(context)
     private lateinit var saveButton: Button
+    private lateinit var imageButton: Button
+    private val imageStatus = TextView(context)
     private var currentDraft: OwnProductDraft? = null
     private var currentCategories: List<OwnProductCategory> = emptyList()
     private var suppressChanges = false
@@ -87,6 +90,7 @@ class OwnProductCatalogView(
     fun render(state: OwnProductCatalogState) {
         status.text = when {
             state.isLoading -> "পণ্য ও বিভাগ লোড হচ্ছে…"
+            state.isUploadingImage -> "পণ্যের ছবি আপলোড হচ্ছে…"
             state.permissionDenied -> "এই কাজের অনুমতি নেই। Admin/Staff permission যাচাই করুন।"
             state.error != null -> state.error
             state.success != null -> state.success
@@ -133,7 +137,10 @@ class OwnProductCatalogView(
             }
         }
         renderEditor(state)
-        if (state.draft != null) saveButton.isEnabled = !state.isSaving
+        if (state.draft != null) {
+            saveButton.isEnabled = !state.isSaving && !state.isUploadingImage
+            imageButton.isEnabled = !state.isUploadingImage
+        }
     }
 
     private fun buildEditor() {
@@ -141,6 +148,11 @@ class OwnProductCatalogView(
         listOf(titleInput, priceInput, previousPriceInput, brandInput, descriptionInput).forEach {
             editor.addView(it, spaced())
         }
+        imageButton = button("পণ্যের ছবি নির্বাচন করুন") { actions.onSelectImage() }
+        editor.addView(imageButton, spaced())
+        imageStatus.textSize = 13f
+        imageStatus.setTextColor(Color.rgb(71, 85, 105))
+        editor.addView(imageStatus, spaced())
         editor.addView(categorySpinner, spaced())
         saveButton = button("সংরক্ষণ") { actions.onSave() }
         editor.addView(saveButton, spaced())
@@ -198,7 +210,13 @@ class OwnProductCatalogView(
         )
         val selected = state.categories.indexOfFirst { it.id == draft.categoryId }
         categorySpinner.setSelection(if (selected >= 0) selected + 1 else 0)
-        saveButton.isEnabled = !state.isSaving
+        imageStatus.text = if (draft.imageUrl.isNullOrBlank()) {
+            "এখনো কোনো ছবি যুক্ত করা হয়নি।"
+        } else {
+            "পণ্যের ছবি সংযুক্ত আছে।"
+        }
+        imageButton.isEnabled = !state.isUploadingImage
+        saveButton.isEnabled = !state.isSaving && !state.isUploadingImage
         suppressChanges = false
     }
 
