@@ -215,3 +215,11 @@ Critical attribution gap: live orders schema, `admin_get_orders()` and shared Us
 Cross-checked Admin order UI, User App/Website checkout and live orders schema/RPCs. Delivery stores courier/tracking metadata and status history. Payment fields are only method and transaction ID; no payment verification state, paid timestamp, own customer collection ledger, delivery cash receipt or refund payment ledger was found. Live public table inventory found no dedicated own sales/payment/collection/delivery/refund tables. Supplier COD settlement is a separate supplier-side structure.
 
 Do not infer that delivered means paid or that an entered TrxID is verified. OWN-006 is AUDITED (partial) / NOT VERIFIED; the collection/verification lifecycle remains unresolved and must not be fabricated.
+
+## 19. Supplier Business audit checkpoint — 2026-12-29
+
+Inspected old Supplier management/fulfillment/remittance source and live supplier schema/RLS/RPCs plus deployed ResellHat Edge Functions. The sync/backfill functions use manual auth checks despite verify_jwt=false, Vault-backed cron validation, HTTPS host allowlisting, bounded pagination, image validation and run/event logging. However the integration is hard-coded to one supplier, applies a configured markup rule, auto-reprices products when profit_percent changes, and defaults unknown new-product stock to 50. Supplier forms expose API credentials through select=* to product-role clients.
+
+Supplier order flow only records manually entered supplier order IDs/status/tracking; it does not forward an order to supplier API. Per-supplier and legacy fulfillment tables coexist, while COD recording still checks the legacy table. Supplier remittance is aggregate per supplier, allows partial but rejects excess, and has no order allocation/status/dispute support. COD and adjustments RPCs are postgres-only with no Admin UI; delivery cost has no payer/advance field. Supplier deletion detaches products to Own before a separate delete that may fail due foreign-key restrictions.
+
+No live mutation, sync, remittance or COD operation was run. No supplier secrets were queried. SUP-001..006 remain AUDITED (partial), not verified; financial implementation remains blocked on owner-confirmed settlement/delivery rules.
