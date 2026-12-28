@@ -195,3 +195,11 @@ Old Admin shell role map and live backend helper map are now cross-referenced. A
 Source UI bypass found: reseller-sector is always shown in SectionsFragment and MainActivity routes it without checking AdminAccessPolicy. It is only a placeholder today, but Target must fail closed before any reseller data/action is implemented. Source AdminRole.from falls back unknown values to Manager; Target must reject unknown role values.
 
 Old SupabaseClient uses AES-GCM/Android Keystore storage and a refresh Mutex, consistent with the single-use refresh-token contract. This is source evidence, not a Target implementation or runtime proof. CORE-001 remains AUDITED (expanded partial) / NOT VERIFIED.
+
+## 16. Own products and inventory audit checkpoint — 2026-12-29
+
+Old Admin own-product editor/repository and inventory ledger modules were inspected alongside live table/RLS/trigger/RPC metadata. The live backend has physical `products`, `own_products` and `supplier_products` compatibility tables synchronized by a trigger. Own inventory purchase/adjustment ledgers are separate tables; direct table policies are Admin-only, while guarded RPCs allow product-role access.
+
+Purchase RPC uses a weighted-average purchase_price update and records a purchase row. Adjustment RPC records before/after stock, reason and cost snapshot. However, old product editor/save paths also directly write stock and purchase_price, bypassing those ledgers. Target must separate catalogue metadata from inventory stock/cost writes. The summary classifies historic order items using the current product supplier_id rather than the order-time supplierId snapshot, creating historical sector reclassification risk. Product delete propagates across compatibility tables; JSON order item references are not protected by product FK. Image upload Edge Function verifies product permission, validates JPEG, converts to WebP and uses service role server-side.
+
+No live writes, mirror-trigger tests, stock concurrency tests, cost reconciliation or app tests were run. OWN-002/003 and purchase-ledger portion of OWN-004 are AUDITED (partial), not verified.
