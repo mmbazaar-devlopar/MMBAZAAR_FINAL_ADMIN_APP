@@ -61,7 +61,7 @@ These are target capability groups, not claims of source audit or implementation
 | OWN-002 | MM BAZAAR | Products/catalog/search | NOT CLASSIFIED | NOT AUDITED | Canonical product ownership and validation |
 | OWN-003 | MM BAZAAR | Inventory/stock movements/adjustments | NOT CLASSIFIED | NOT AUDITED | Stock ledger and invariants |
 | OWN-004 | MM BAZAAR | Purchases and costs | NOT CLASSIFIED | NOT AUDITED | Purchase/COGS source reconciliation |
-| OWN-005 | MM BAZAAR | Orders and customers | NOT CLASSIFIED | NOT AUDITED | Audit/map Orders contracts and implement when its own dependencies are ready |
+| OWN-005 | MM BAZAAR | Orders and customers | AUDITED (source + backend partial) | AUDITED (partial; migration blocked on unsafe delete/refund semantics and auth) | Legacy order list/actions and live RPC/RLS/schema mapped; split supplier fulfillment ownership and resolve destructive delete/refund accounting before implementation |
 | OWN-006 | MM BAZAAR | Sales, collections and delivery | NOT CLASSIFIED | NOT AUDITED | Payment ownership and status |
 | OWN-007 | MM BAZAAR | Expenses, finance and reports | NOT CLASSIFIED | NOT AUDITED | Sector ownership and reconciliation |
 | SUP-001 | Supplier | Supplier management/API/configuration | NOT CLASSIFIED | NOT AUDITED | Credentials, contracts, isolation |
@@ -190,3 +190,26 @@ Additional read-only evidence:
 - Supabase session docs confirm refresh tokens are single-use with reuse-detection tolerance; refresh serialization and token replacement must be atomic. A local user ID alone is not proof of a valid/revocable session.
 
 Status remains AUDITED (expanded partial) / NOT VERIFIED. No Target app code or backend configuration changed in this follow-up; live queries were catalog/schema metadata reads only. Next: map all admin RPC action predicates and source role-based shell gates, then design Target auth/permission contracts.
+
+## 11. OWN-005 Orders/customer-order source and backend audit — 2026-12-29
+
+**Status:** AUDITED (source/backend partial), not implemented or verified. Dashboard is not a dependency or gate.
+
+**Source mapping (old Admin, read-only):**
+- Domain/data: `feature/orders/orders-domain/.../OrdersRepository.kt`, `OrderFilterPolicy.kt`, `OrdersUseCases.kt`; `feature/orders/orders-data/.../SupabaseOrdersRepository.kt`, `OrderMapper.kt`.
+- UI/state: `OrdersFragment`, `OrdersHubFragment`, `OrdersListViewModel`, `OrderDetailsViewModel`, `RefundManagementViewModel`, `CourierOrdersViewModel`, `SupplierOrdersViewModel`, and their dedicated workflow fragments.
+- Existing behavior includes order list/cache/refresh; status chips; customer/phone/address/order-ID search; payment/date filters; sorting; selection and bulk status changes; invoice sharing; order notes; courier/tracking; refund approval/rejection; permanent delete; supplier-forwarding/fulfillment views.
+- Supplier-specific fulfillment is currently embedded in the Orders feature. Target must assign one canonical owner under Supplier Business and expose a narrow contract to customer-order workflows, rather than duplicate the same supplier state in both features.
+- Only one domain unit test was found for filter behavior. No order repository, RPC contract, transition, stock, supplier bill, refund, deletion, permission or reconciliation tests were run.
+
+**Live backend evidence (read-only):**
+- `public.orders` has RLS enabled; SELECT permits own customer orders or `private.can_manage_orders()`; Admin full-access policy and manager/order_manager order policies exist. Orders table has a primary key and observed indexes on created_at, phone, normalized phone digits, user_id and user_id+created_at. Catalog inspection found no other orders constraints or user triggers.
+- `admin_get_orders()` is SECURITY DEFINER and checks `private.can_manage_orders()`; it returns the admin order projection. Old source pages results in ranges of 500.
+- Website and User App both call `place_order_with_guest_token`. Its underlying `place_order_atomic` validates customer inputs/payment/settings, blocks blocked customer accounts, reloads authoritative product prices/stock/variants server-side, deducts stock during order creation, computes coupon/tax/delivery and inserts a pending order with `stock_deducted=true`. Guest access token is stored as a hash. Public checkout response strips `purchasePrice` and `supplierId`; admin order rows retain internal snapshots. Preserve this shared API contract.
+- `admin_update_order_status()` checks order-manager permission, locks the order, avoids duplicate stock deduction through `stock_deducted`, records supplier bills on fulfillment statuses and reverses stock/bill on cancellation. However, its transition validation is incomplete: a delivered/completed order is not explicitly protected from a later cancellation path. Supplier bill calculation can fall back to the current product purchase price when an order snapshot is zero/missing. These require targeted transition and financial reconciliation tests before migration.
+- `admin_handle_order_refund()` changes refund/order status and invokes cancellation-side stock/supplier-bill reversal; it does not itself record a payment refund transaction or refund ledger. Do not describe “approved” as money returned, and do not invent refund ownership/allocation.
+- `admin_delete_order()` physically deletes the order after cancellation (and also permits deletion when already cancelled/refunded); the old UI explicitly exposes permanent delete. This destroys order/audit history and must not be migrated blindly. Keep deletion out of Target until an explicit owner decision defines retention/voiding behavior.
+- Courier dispatch and supplier fulfillment RPCs are server-guarded by `can_manage_orders()`. Supplier fulfillment APIs are per-order/per-supplier and must remain supplier-owned.
+- Orders list's delivered `total_amount` statistic is a UI summary, not a verified MM BAZAAR revenue measure. It must not feed financial reports. Date filtering uses device-local date parsing and needs timezone acceptance tests.
+
+**Next:** complete status transition and refund/financial source mapping, map the full UI action inventory, and define the Target shared customer-order aggregate vs Supplier-owned fulfillment boundary. No live database mutation or source-repo write occurred.
