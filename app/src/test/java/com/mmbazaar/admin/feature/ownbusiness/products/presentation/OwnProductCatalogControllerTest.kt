@@ -89,6 +89,22 @@ class OwnProductCatalogControllerTest {
         } finally { scope.cancel() }
     }
 
+    @Test fun imageUploadUpdatesOnlyTheCurrentProductDraft() = runBlocking {
+        val repository = FakeRepository()
+        val scope = CoroutineScope(SupervisorJob() + Dispatchers.Unconfined)
+        try {
+            val controller = OwnProductCatalogController(repository, scope)
+            controller.createNew()
+            controller.uploadImage(byteArrayOf(0xff.toByte(), 0xd8.toByte(), 0xff.toByte()))
+            assertEquals(
+                "https://project.supabase.co/storage/v1/object/public/product-images/admin/u1/id.webp",
+                controller.state.value.draft?.imageUrl
+            )
+            assertFalse(controller.state.value.isUploadingImage)
+            assertNull(controller.state.value.error)
+        } finally { scope.cancel() }
+    }
+
     @Test fun invalidPriceIsRejectedWithoutRepositoryWrite() = runBlocking {
         val repository = FakeRepository()
         val scope = CoroutineScope(SupervisorJob() + Dispatchers.Unconfined)
