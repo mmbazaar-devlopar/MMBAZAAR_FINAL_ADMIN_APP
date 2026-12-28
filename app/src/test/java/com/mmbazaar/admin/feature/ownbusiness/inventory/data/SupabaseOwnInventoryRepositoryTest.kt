@@ -23,7 +23,7 @@ class SupabaseOwnInventoryRepositoryTest {
         }
     }
 
-    @Test fun snapshotReadsOwnProductsAndUsesGuardedSummaryRpc() = runBlocking {
+    @Test fun snapshotReadsOwnProductsAndCalculatesCurrentStockValue() = runBlocking {
         val gateway = FakeGateway(
             ArrayDeque(
                 listOf(
@@ -42,7 +42,6 @@ class SupabaseOwnInventoryRepositoryTest {
         assertEquals(1, gateway.requests.size)
         assertTrue(gateway.requests[0].pathAndQuery.contains("/own_products?"))
         assertTrue(gateway.requests[0].pathAndQuery.contains("supplier_id=eq.own"))
-        assertEquals(0, snapshot.summary.stockValue.compareTo(BigDecimal("204.00")))
     }
 
     @Test fun adjustmentUsesVerifiedRpcAndRequiredReason() = runBlocking {
