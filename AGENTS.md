@@ -75,9 +75,9 @@ Audit Supabase schema, RPCs, RLS, triggers, Edge Functions, Auth, Storage, and A
 
 ## 6. Required project order and gates
 
-Follow the approved work order in `docs/CONTINUOUS_EXECUTION_PLAN.md` and `FEATURE_TRACKER.md`: repository/docs/environment audit; read-only old Admin App audit; User App and Website audit; backend/Supabase audit; feature inventory and mapping; architecture and core foundation; Dashboard implementation and verification; Dashboard Acceptance Gate; remaining Own Business; Supplier; Reseller; authentication/staff/roles/permissions/notifications/logs; backend integration; security; functional/integration/regression tests; final readiness audit.
+Follow the approved work order in `docs/CONTINUOUS_EXECUTION_PLAN.md` and `FEATURE_TRACKER.md`: verify repository/docs/environment; use existing source and integration audit evidence without repeating completed audits; complete only missing capability-level mapping; establish the Android architecture and core foundation; implement features across Own Business, Supplier, Reseller and shared administration in practical dependency order; integrate Dashboard and Orders when their own contracts are ready; complete backend integration, security, functional/integration/regression tests and final readiness audit.
 
-The Dashboard Acceptance Gate must pass before dependent Orders implementation or migration. This gate blocks dependent Orders work only, not unrelated safe tasks. Orders must be independently owned and independently verified at fine-grained feature level.
+There is no Dashboard-first gate. Dashboard is a normal feature and does not block Orders or unrelated capabilities. Orders may proceed when its own business rules, source behavior, backend contracts, permissions and tests are ready. A blocker applies only to the capability that genuinely depends on the unresolved item. Do not repeat completed audits without changed/stale evidence or a concrete implementation question.
 
 ## 7. Standing authorization and safety boundaries
 
@@ -101,7 +101,7 @@ Never fabricate implementation, test results, deployment status, or completion. 
 
 ## 9. Completion definition
 
-The project is complete only when all approved features across all three sectors are implemented and accepted; fine-grained sector independence is verified; Dashboard and Orders gates pass; financial flows reconcile correctly; backend integration, Auth, permissions, RLS, and security are verified; functional, integration, and regression tests pass; and all project documentation and handoff records match the actual code.
+The project is complete only when all approved features across all three sectors are implemented and accepted; fine-grained sector independence is verified; all approved feature acceptance criteria pass; financial flows reconcile correctly; backend integration, Auth, permissions, RLS, and security are verified; functional, integration, and regression tests pass; and all project documentation and handoff records match the actual code.
 
 ## 10. Important execution limitation
 
