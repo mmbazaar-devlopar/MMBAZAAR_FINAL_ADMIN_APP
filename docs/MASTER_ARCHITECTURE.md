@@ -558,3 +558,18 @@ Independence applies to the complete action surface, not merely the parent scree
 - Verify deployed database state; a migration file in a repository is not proof that it has run.
 - Finish with cross-feature, cross-sector, security, integration and financial reconciliation checks.
 - Never silently remove or weaken existing functionality. Retirement or material behavior changes require explicit approval.
+
+
+## 22. Source reuse and target-scope completeness
+
+The old Admin App is a reference for existing implementation, not the complete feature specification. This architecture and the approved target feature plan define the required final scope. A capability absent from the old app remains required if it is present in the target plan.
+
+For every logical capability, classify its source state as:
+- **EXISTING_AND_WORKING:** reuse proven UI, components, navigation, logic and tests where compatible; avoid unnecessary rewrites.
+- **EXISTING_BUT_DEFECTIVE_OR_INCOMPLETE:** preserve safe parts, correct the defect or complete the gap, then migrate with regression evidence.
+- **MISSING_FROM_SOURCE:** design and build the required capability under its target sector and canonical owner.
+- **DUPLICATE_OR_RETIREMENT_REVIEW:** resolve overlap only with evidence; do not remove a capability without explicit owner approval.
+
+The three-sector target remains one Android app with separately owned MM BAZAAR (Own Business), MM BAZAAR (Supplier) and MM BAZAAR (Reseller) workspaces. Existing Own Business and Supplier UI/code should be reused when demonstrably sound; target-required missing features must be newly developed. Reseller requirements must be implemented from confirmed business rules, with unresolved settlement/fulfillment rules left open.
+
+Use the mandatory capability workflow and evidence fields in `docs/FEATURE_MIGRATION_STRATEGY.md`. No code copy, folder creation, placeholder or architecture diagram counts as a migrated or accepted capability.
