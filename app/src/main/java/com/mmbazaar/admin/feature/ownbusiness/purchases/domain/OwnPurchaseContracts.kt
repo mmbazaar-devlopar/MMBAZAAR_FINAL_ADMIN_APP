@@ -44,6 +44,10 @@ object OwnPurchasePolicy {
     }
 }
 
+/** The server may have committed the purchase even though the client did not receive a usable result. */
+class OwnPurchaseOutcomeUnknownException(cause: Throwable? = null) :
+    Exception("Purchase outcome is unknown; reconcile the ledger before retrying.", cause)
+
 interface OwnPurchaseRepository {
     suspend fun recordPurchase(request: OwnPurchaseRequest): String
 }
