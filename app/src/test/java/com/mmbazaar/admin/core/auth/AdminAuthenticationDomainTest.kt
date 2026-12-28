@@ -33,6 +33,7 @@ class AdminAuthenticationDomainTest {
         var signOutCalls = 0
         var signInCalls = 0
         var failSignIn = false
+        var failRestore = false
 
         override suspend fun signIn(email: String, password: String): String {
             signInCalls++
@@ -42,7 +43,10 @@ class AdminAuthenticationDomainTest {
             return signedInUserId ?: error("missing auth user")
         }
 
-        override suspend fun currentUserId(): String? = currentUser
+        override suspend fun currentUserId(): String? {
+            if (failRestore) error("temporary network failure")
+            return currentUser
+        }
 
         override suspend fun signOut() {
             signOutCalls++
@@ -173,6 +177,15 @@ class AdminAuthenticationDomainTest {
         val coordinator = AdminSessionCoordinator(auth, AdminIdentityResolver(FakeIdentitySource()))
         assertEquals(AdminSessionState.Failed, coordinator.signIn("a@b.com", "password"))
         assertFalse(coordinator.state is AdminSessionState.Authenticated)
+    }
+
+    @Test fun transientRestoreFailurePreservesSessionForRetry() = runSuspend {
+        val auth = FakeAuthGateway().apply { failRestore = true }
+        val coordinator = AdminSessionCoordinator(auth, AdminIdentityResolver(FakeIdentitySource()))
+
+        assertEquals(AdminSessionState.Failed, coordinator.restoreSession())
+        assertEquals(0, auth.signOutCalls)
+        assertEquals(AdminSessionState.Failed, coordinator.state)
     }
 
     @Test fun cancellationDuringRejectedSessionCleanupIsNotSwallowed() {
