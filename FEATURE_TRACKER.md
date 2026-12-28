@@ -552,7 +552,7 @@ Target `main` includes the Own Inventory stock projection and adjustment slice:
 
 **Live backend evidence (read-only):** adjustment RPC exists, is SECURITY DEFINER, grants execute to authenticated and checks `private.can_manage_products()`. It rejects zero delta/blank reason/negative resulting stock, locks the own product, updates stock and writes before/after plus cost snapshot to `own_inventory_adjustments`. `own_products` RLS uses the same product permission. No live RPC was invoked.
 
-**Financial safety:** Target does not call `admin_get_own_inventory_summary()` because it also returns historical purchase/adjustment and sales/COGS/gross-profit projections filtered by current product ownership. Target calculates current stock value from protected current product stock and purchase-cost fields only. Historical ledger lists/totals remain withheld until owner snapshots are safe.
+**Financial safety:** Target does not call `admin_get_own_inventory_summary()` because it also returns historical purchase/adjustment and sales/COGS/gross-profit projections filtered by current product ownership. Target calculates current stock value from protected current product stock and purchase-cost fields only. Historical ledger lists/totals remain withheld until owner snapshots are safe. Existing adjustment/purchase RPCs have no idempotency key; controllers prevent concurrent local taps and do not auto-retry, but ambiguous timeout reconciliation remains open.
 
 **Verification:** all changed files reread after sequential Target-main writes. JUnit/Gradle/Android compile, UI and backend runtime tests NOT RUN; Gradle/wrapper and Android SDK unavailable. No live mutation. OWN-003 remains IN PROGRESS / NOT VERIFIED / NOT ACCEPTED.
 
