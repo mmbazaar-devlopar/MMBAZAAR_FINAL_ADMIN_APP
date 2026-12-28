@@ -113,3 +113,12 @@ Source Admin build baseline was freshly checked read-only at commit `61238507665
 Verification limitation: environment has Java 21 but no Gradle executable and no Android SDK configured. No Gradle wrapper JAR/scripts were available in source/Target and none were invented. Build, lint, tests, install and runtime verification are NOT RUN. No APK was built and no backend/database was changed.
 
 Next task: inspect source Admin authentication/session and shell workflows, then inspect current Supabase Auth/RLS/API contracts read-only. Implement only after the actual auth contract and authorization rules are verified. Continue other safe feature mapping if auth evidence is unavailable.
+
+
+## 12. Authentication/session audit handoff — 2026-12-29
+
+Partial read-only source/backend audit is recorded in Section 10 of `FEATURE_TRACKER.md`. Old Admin source inspected: AuthRepository, AuthViewModel, LoginActivity, SupabaseAuthRepository and custom SupabaseClient. Live Supabase inspection confirmed RLS enabled on `public.users` and `public.staff`; self/admin role policies and private helper predicates were inspected. Current helper predicates allow Admin/manager/order_manager for user/order management; product_manager requires separate feature-specific authorization. Security Advisor warnings include leaked-password protection disabled, anonymous-access-policy lint, guest-order SECURITY DEFINER RPCs executable by anon, authenticated-executable public SECURITY DEFINER RPCs, and pg_net in public. These are audit findings, not confirmed exploit claims. No live setting/schema/data was changed.
+
+Do not copy the source auth flow blindly. Its repository queries broad `select=*` responses from users/staff; evaluate a minimal identity projection. Preserve guest checkout compatibility while reviewing anonymous access. Do not change live security settings without owner approval. Actual login, session refresh/revocation, biometric, RLS matrix and RPC authorization tests remain NOT RUN. CORE-001 is AUDITED (partial) / NOT VERIFIED.
+
+**Next task:** complete auth-related source dependency and RPC contract review, then implement Target authentication/session and permission boundaries only against verified contracts. Keep the current static bootstrap screen from exposing any business workspace until auth is verified.
