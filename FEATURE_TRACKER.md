@@ -388,3 +388,21 @@ Added `app/src/main/java/com/mmbazaar/admin/core/auth/AndroidKeystoreAdminSessio
 **Boundary/limitations:** only the Auth data adapter may call this class. Callers must invoke it from an IO dispatcher because persistence is synchronous. The adapter does not implement Supabase HTTP, token refresh, expiry/revocation, multi-process locking or coordinator-level sign-in/refresh/sign-out serialization. Atomicity is one encrypted pair under one preference key, not a transaction across other session operations. Android Keystore invalidation is surfaced as a failure; recovery UX remains unimplemented.
 
 **Verification:** source file was reread from Target `main` and exact content matched after write. Android compilation, instrumentation, encryption/decryption, key invalidation, process-death and device tests were NOT RUN because Android SDK/Gradle are unavailable. CORE-001 remains NOT VERIFIED / NOT ACCEPTED. No backend/database/production change.
+
+
+## 28. CORE-001 concrete Supabase Auth and identity adapter — 2026-12-29
+
+**State:** `MIGRATED` (source implementation added; integration/runtime verification pending).
+
+Added `app/src/main/java/com/mmbazaar/admin/core/auth/SupabaseAuthClient.kt`:
+- Injected HTTPS project URL and publishable/anon key; no URL/key or service-role credential is hard-coded.
+- Password sign-in through Supabase Auth, session token/expiry parsing and atomic token-store replacement.
+- Current-user verification through `/auth/v1/user`; local session alone is not treated as proof of identity.
+- Refresh-token rotation with a 60-second expiry skew and one retry after HTTP 401. Refresh and authenticated requests are serialized by a mutex.
+- Minimal PostgREST identity reads only: `users(id,role,is_blocked)` and `staff(id,role,is_active)`; no broad select.
+- Sign-out calls the remote endpoint when a token exists and clears local token storage in a finally block.
+- HTTP transport runs on `Dispatchers.IO`, uses HTTPS configuration, bounded response size and connection/read timeouts. HTTP errors do not echo response bodies or credentials.
+
+Updated `AdminSessionCoordinator` to serialize sign-in, restore and sign-out state transitions with a coroutine mutex. Added `kotlinx-coroutines-core:1.10.2`.
+
+**Verification:** GitHub Target-main file content was reread and matched after each write. Android Gradle compilation, unit/contract tests, live Supabase Auth, refresh/revocation, RLS role matrix, and device tests were NOT RUN because no Gradle executable/Android SDK or approved test backend configuration is available. No backend/database/production change. Composition-root injection of approved project configuration and lifecycle UI wiring remain pending. CORE-001 remains IN PROGRESS / NOT VERIFIED / NOT ACCEPTED.
