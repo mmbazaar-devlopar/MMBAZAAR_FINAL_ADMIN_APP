@@ -170,6 +170,14 @@ class AdminAuthenticationDomainTest {
         assertFalse(coordinator.state is AdminSessionState.Authenticated)
     }
 
+    @Test fun sessionTokensRedactSecretsFromStringRepresentation() {
+        val tokens = AdminSessionTokens("access-secret", "refresh-secret", 1_800_000_000)
+        val rendered = tokens.toString()
+        assertFalse(rendered.contains("access-secret"))
+        assertFalse(rendered.contains("refresh-secret"))
+        assertTrue(rendered.contains("<redacted>"))
+    }
+
     private fun <T> runSuspend(block: suspend () -> T): T {
         var outcome: Result<T>? = null
         block.startCoroutine(object : Continuation<T> {
