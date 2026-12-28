@@ -367,3 +367,20 @@ Allowed dependency: Own Product data adapter → shared AuthenticatedSupabaseRes
 Live RLS evidence: `own_products_admin_all` policy for authenticated uses/checks `private.can_manage_products()`; table has an own-owner CHECK and a compatibility trigger that mirrors to `products`. Authenticated grants remain constrained by RLS. No backend mutation was made.
 
 Evidence is source-level and read-only backend metadata. Repository/JUnit, import graph, actual authenticated requests, permission denial, failure isolation and Android runtime tests are NOT RUN. OWN-002 independence remains NOT VERIFIED.
+
+
+## 33. OWN-002 Target repository and presentation ownership — 2026-12-29
+
+**Canonical owner:** Own Business → Own Products. Target paths:
+- `feature/ownbusiness/products/domain`: product and category domain projections, repository contract and product validation.
+- `feature/ownbusiness/products/data`: canonical `own_products` adapter and active `categories` projection.
+- `feature/ownbusiness/products/presentation`: state controller and native catalogue view component.
+- Shared Auth owns the only authenticated REST transport and token refresh; Own Products receives no token and creates no Supabase client.
+
+**Allowed backend interactions:** read/write catalogue metadata through `public.own_products`; read active category names/IDs through public SELECT on `public.categories`. Product updates do not write purchase_price or stock; new product creation sets stock=0 only to override the live table default. Inventory/Purchases remain the only future stock/cost writers. No delete API exists.
+
+**UI/action boundary:** controller owns product list/search/draft/validation/save/activation state. The view emits user actions and renders loading, empty, error, success and permission-denied states. The component is not registered/routed, so it is not exposed while Auth/backend authorization defects remain unresolved. It is source-level separation only, not runtime independence evidence.
+
+**Image integration:** deployed `admin-image-upload` v4 is JWT-verified and calls `admin_can_manage_products()` before server-side image conversion/storage. It was inspected read-only, not invoked. Image picker/uploader and contract tests remain pending.
+
+**Verification:** Target source files were reread after writes. JUnit, Android compile/runtime, authenticated RLS positive/negative, feature failure-isolation and import/call-graph tests were NOT RUN. OWN-002 independence remains NOT VERIFIED / NOT ACCEPTED.
