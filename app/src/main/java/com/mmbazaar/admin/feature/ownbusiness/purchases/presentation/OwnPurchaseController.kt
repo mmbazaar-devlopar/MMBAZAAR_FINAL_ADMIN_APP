@@ -2,7 +2,7 @@ package com.mmbazaar.admin.feature.ownbusiness.purchases.presentation
 
 import com.mmbazaar.admin.core.auth.SupabaseHttpException
 import com.mmbazaar.admin.feature.ownbusiness.products.domain.OwnProduct
-import com.mmbazaar.admin.feature.ownbusiness.products.domain.OwnProductRepository
+import com.mmbazaar.admin.feature.ownbusiness.products.domain.OwnProductDirectory
 import com.mmbazaar.admin.feature.ownbusiness.purchases.domain.OwnPurchasePolicy
 import com.mmbazaar.admin.feature.ownbusiness.purchases.domain.OwnPurchaseRepository
 import com.mmbazaar.admin.feature.ownbusiness.purchases.domain.OwnPurchaseRequest
@@ -30,7 +30,7 @@ data class OwnPurchaseState(
 }
 
 class OwnPurchaseController(
-    private val productRepository: OwnProductRepository,
+    private val productDirectory: OwnProductDirectory,
     private val purchaseRepository: OwnPurchaseRepository,
     private val scope: CoroutineScope
 ) {
@@ -44,7 +44,7 @@ class OwnPurchaseController(
         )
         scope.launch {
             try {
-                val products = productRepository.fetchProducts()
+                val products = productDirectory.fetchProducts()
                 mutableState.value = mutableState.value.copy(
                     isLoading = false, products = products, error = null
                 )
