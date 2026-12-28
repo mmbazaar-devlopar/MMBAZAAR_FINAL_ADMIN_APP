@@ -229,3 +229,11 @@ No live mutation, sync, remittance or COD operation was run. No supplier secrets
 Old Admin ResellerSectorFragment is an empty placeholder with no data access. User App and Website contain no reseller implementation. Live backend has no reseller tables or RPCs, and no enforced reseller role/helper. The placeholder is currently exposed through a shell role-gate bypass, but no data operation exists.
 
 The user-defined fixed base price, reseller-added margin snapshots, MM BAZAAR customer collection and separate reseller payable are requirements. Onboarding/approval, margin limits, payment verification, fulfillment/delivery responsibility, refund allocation, payout timing and deductions remain undefined. No reseller feature can be accepted until those contracts are decided. RES-001..004 are AUDITED (absent); RES-005/006 remain BLOCKED.
+
+## 21. Staff, roles, activity logs and notifications audit — 2026-12-29
+
+Old Admin staff UI creates Auth users through secondary signup, then separately inserts a staff row. Live Auth trigger also inserts every new Auth user into public.users as role=customer. CustomerRepository lists all role=customer rows; AuthRepository checks users.is_blocked before staff lookup. The manager/order_manager-authorized SECURITY DEFINER admin_set_user_blocked has no customer-only target guard, so a staff account can be blocked from the customer screen while staff.is_active remains true. This is a confirmed identity-boundary defect. Also, private.is_admin ignores users.is_blocked; has_staff_role treats null is_active as active; is_admin_or_staff accepts any active staff role.
+
+Staff table RLS is Admin-only; the old UI supports manager/order_manager/product_manager and only name/role edits plus activation. Creation is two separate operations with no rollback. Activity logs have only action/by/time, are mutable by Admin, and reject non-Admin inserts; old client log writes are best-effort, so non-Admin actions are not reliably recorded. No generic push-notification tables or functions exist; ProductNotifications only shows in-app stock/category counts.
+
+No live changes or runtime permission tests were run. CORE-002/003/004 remain AUDITED (partial) / NOT VERIFIED.
