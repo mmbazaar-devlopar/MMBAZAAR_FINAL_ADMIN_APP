@@ -463,3 +463,7 @@ The reader is not host-wired and the screen remains unrouted. Activity Result li
 - UI component is not routed; server-side identity/authorization defects and runtime role verification remain unresolved. Full status/refund/delete/transition actions are excluded.
 
 **Tests:** added repository/controller test source. Five standalone kotlinc smoke assertions passed against equivalent Own Orders domain/controller logic, covering load, search, status filtering and 403 denial; repository JUnit, Android, UI, adapter and authenticated RPC tests are NOT RUN. No backend/database change. Independence remains NOT VERIFIED / NOT ACCEPTED.
+
+## 39. OWN-005 read-only detail interaction boundary — 2026-12-29
+
+OwnOrdersView now owns a click-to-open detail dialog over its existing OwnOrder projection. The dialog has no write path and consumes no additional repository or backend contract. It displays customer/order summary fields only and labels total amount as order total, not cash received; payment method is not treated as payment verification. No supplier fulfillment, refunds, deletion, status changes or channel attribution are introduced. Status-history and item JSON remain excluded until their exact shapes are verified. UI remains unrouted; independence/runtime tests and Android build remain NOT VERIFIED / NOT RUN. No backend/database change.
