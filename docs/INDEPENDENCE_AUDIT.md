@@ -436,3 +436,16 @@ The reader is not host-wired and the screen remains unrouted. Activity Result li
 - Historical purchase totals/lists from the legacy summary RPC are not displayed because they are filtered by current product ownership.
 
 **Not verified:** purchase UI is not routed; JUnit/Gradle/Android/device tests and authenticated positive/negative RPC tests have not run. No live purchase RPC or database write. OWN-004 independence remains NOT VERIFIED / NOT ACCEPTED.
+
+## 21. OWN-004 purchase ambiguous-outcome boundary — 2026-12-29
+
+**Canonical owner:** Own Business → Purchases.
+
+- The Purchases data adapter owns classification of ambiguous RPC outcomes; it does not retry the money/stock operation.
+- Network I/O failures/timeouts, HTTP 5xx and unusable successful responses are represented by the Purchases-owned OwnPurchaseOutcomeUnknownException.
+- The Purchases controller owns the fail-closed in-memory purchaseOutcomeUnknown state and rejects subsequent submissions while that controller remains alive.
+- The Purchases view renders the reconciliation warning and disables the submit action in that state.
+- The shared Auth gateway remains the sole owner of session/token refresh and authenticated request transport; no raw token or second client was introduced.
+- HTTP 4xx remains a surfaced rejection and coroutine cancellation propagates without being converted to an unknown result.
+
+**Boundary limitation:** the guard is process-memory only and resets after controller recreation/restart. The backend RPC has no idempotency key or reconciliation token, so no durable duplicate-prevention or authoritative retry-safety claim is possible. Server-side idempotency and a canonical reconciliation query remain unimplemented. No backend/database change. Added controller regression test source; not executed. Independence and OWN-004 remain NOT VERIFIED / NOT ACCEPTED.
