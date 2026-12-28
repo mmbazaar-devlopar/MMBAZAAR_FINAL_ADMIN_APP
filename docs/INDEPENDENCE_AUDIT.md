@@ -399,3 +399,5 @@ Evidence is source-level and read-only backend metadata. Repository/JUnit, impor
 **Evidence:** Target source files and read-only deployed Edge Function v4 source/metadata inspected. No live upload invocation, storage mutation, database change or deployment.
 
 **Not verified / pending:** Activity Result registration, URI stream limits, image orientation/downsampling/JPEG compression, host callback wiring, runtime call graph, JUnit, Android build, authenticated allow/deny upload tests, failure isolation and orphaned-object cleanup. Upload can leave unused storage objects if a draft is abandoned after upload; no delete contract is implemented. Independence remains NOT VERIFIED.
+
+**Target main checkpoint:** `189461cdb4556296a1fee707db232657e4154c3e` (the current implementation/documentation batch was committed sequentially to `main`; the final note commit may advance this SHA).
