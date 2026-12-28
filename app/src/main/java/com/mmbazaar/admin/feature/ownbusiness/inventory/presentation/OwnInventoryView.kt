@@ -74,8 +74,7 @@ class OwnInventoryView(
         val metrics = state.snapshot?.summary
         summary.text = metrics?.let {
             "পণ্য: ${it.productCount}  •  মোট স্টক: ${it.stockUnits} ইউনিট\n" +
-                "স্টক মূল্য (বর্তমান গড় ক্রয়মূল্য): ৳ ${it.stockValue.toPlainString()}\n" +
-                "মোট ক্রয়: ৳ ${it.purchaseTotal.toPlainString()}  •  ক্রয় ইউনিট: ${it.purchaseUnits}"
+                "স্টক মূল্য (বর্তমান গড় ক্রয়মূল্য): ৳ ${it.stockValue.toPlainString()}"
         }.orEmpty()
         products.removeAllViews()
         if (!state.isLoading && !state.permissionDenied) {
@@ -201,8 +200,8 @@ class OwnInventoryView(
     private fun dp(value: Int) = (value * resources.displayMetrics.density).toInt()
 
     private companion object {
-        const val INK = Color.rgb(15, 23, 42)
-        const val MUTED = Color.rgb(71, 85, 105)
-        const val DANGER = Color.rgb(185, 28, 28)
+        val INK = Color.rgb(15, 23, 42)
+        val MUTED = Color.rgb(71, 85, 105)
+        val DANGER = Color.rgb(185, 28, 28)
     }
 }
