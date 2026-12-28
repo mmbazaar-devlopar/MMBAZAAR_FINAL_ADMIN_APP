@@ -35,6 +35,16 @@ The purchase feature calls the shared Own Product repository only for the public
 - The existing purchase RPC has no idempotency key. The controller prevents concurrent duplicate taps, but a timeout after server commit can leave the result ambiguous; Target performs no automatic retry. Safe acceptance requires a reviewed idempotency/reconciliation contract.
 - The feature view is not routed while server-side identity/authorization defects remain unresolved.
 
+## Ambiguous RPC outcome handling — 2026-12-29
+
+The Target adapter now distinguishes a confirmed HTTP rejection from an ambiguous execution result:
+- Network I/O failure/timeout, HTTP 5xx, or an unusable success response is surfaced as `OwnPurchaseOutcomeUnknownException`.
+- The Purchases controller enters a fail-closed `purchaseOutcomeUnknown` state and rejects further purchase submissions for the lifetime of that controller.
+- The view explains that the purchase/stock ledger must be checked before another submission and disables the purchase action.
+- HTTP 4xx remains a surfaced request failure; cancellation is rethrown and is not converted into an unknown result.
+
+This is a client-side duplicate-risk mitigation only. It is **not durable across process restart**, and it does not replace server idempotency. The deployed RPC accepts no idempotency key, so timeout-after-commit cannot yet be authoritatively reconciled by the app. Do not claim the purchase workflow is safe for unattended retry or accepted. A server-side idempotency/reconciliation contract and controlled backend migration are still required.
+
 ## Verification
 
 All Target files are reread after sequential writes to Target `main`. JUnit, Android compile, UI/device and authenticated RPC tests are NOT RUN because Gradle/wrapper and Android SDK are unavailable. No live RPC, database, RLS, trigger, storage or production mutation. No APK built.
