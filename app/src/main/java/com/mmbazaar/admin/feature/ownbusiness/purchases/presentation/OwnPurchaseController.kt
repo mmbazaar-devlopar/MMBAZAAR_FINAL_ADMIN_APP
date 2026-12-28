@@ -3,6 +3,7 @@ package com.mmbazaar.admin.feature.ownbusiness.purchases.presentation
 import com.mmbazaar.admin.core.auth.SupabaseHttpException
 import com.mmbazaar.admin.feature.ownbusiness.products.domain.OwnProduct
 import com.mmbazaar.admin.feature.ownbusiness.products.domain.OwnProductDirectory
+import com.mmbazaar.admin.feature.ownbusiness.purchases.domain.OwnPurchaseOutcomeUnknownException
 import com.mmbazaar.admin.feature.ownbusiness.purchases.domain.OwnPurchasePolicy
 import com.mmbazaar.admin.feature.ownbusiness.purchases.domain.OwnPurchaseRepository
 import com.mmbazaar.admin.feature.ownbusiness.purchases.domain.OwnPurchaseRequest
@@ -19,6 +20,7 @@ data class OwnPurchaseState(
     val products: List<OwnProduct> = emptyList(),
     val query: String = "",
     val permissionDenied: Boolean = false,
+    val purchaseOutcomeUnknown: Boolean = false,
     val error: String? = null,
     val success: String? = null
 ) {
@@ -75,7 +77,7 @@ class OwnPurchaseController(
         note: String
     ) {
         val current = mutableState.value
-        if (current.isLoading || current.isSaving) return
+        if (current.isLoading || current.isSaving || current.purchaseOutcomeUnknown) return
         if (current.products.none { it.id == productId }) {
             mutableState.value = current.copy(error = "নিজস্ব পণ্য নির্বাচন করুন।")
             return
@@ -115,11 +117,17 @@ class OwnPurchaseController(
                 mutableState.value = mutableState.value.copy(isSaving = false)
                 throw cancelled
             } catch (failure: Exception) {
+                val outcomeUnknown = failure is OwnPurchaseOutcomeUnknownException
                 mutableState.value = mutableState.value.copy(
                     isSaving = false,
                     permissionDenied = failure is SupabaseHttpException &&
                         (failure.statusCode == 401 || failure.statusCode == 403),
-                    error = failure.message ?: "ক্রয় সংরক্ষণ করা যায়নি।"
+                    purchaseOutcomeUnknown = outcomeUnknown,
+                    error = if (outcomeUnknown) {
+                        "সার্ভার ক্রয়টি সংরক্ষণ করেছে কি না নিশ্চিত নয়। ক্রয় ও স্টক লেজার যাচাই না করে আবার জমা দেবেন না।"
+                    } else {
+                        failure.message ?: "ক্রয় সংরক্ষণ করা যায়নি।"
+                    }
                 )
             }
         }
