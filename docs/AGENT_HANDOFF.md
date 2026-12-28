@@ -187,3 +187,15 @@ Critical identity defect: staff creation calls Auth signup, and the live on_auth
 Other findings: private.is_admin ignores users.is_blocked; has_staff_role treats null is_active as true; is_admin_or_staff accepts any active staff role. Staff creation is Auth signup then separate staff insert with no rollback. Activity logs are Admin-only and mutable, have no actor_id/entity/before-after fields, and non-Admin best-effort log inserts fail. No generic push notification backend exists; ProductNotifications is only an in-app summary.
 
 Next: design a safe staff/customer identity boundary and server-side block target restriction, then implement role-gated Target staff management and append-only audit events only after reviewed backend contract.
+## 22. Target authorization projection — 2026-12-29
+
+Target main now contains:
+- `app/src/main/java/com/mmbazaar/admin/core/security/AdminAccessPolicy.kt`
+- `app/src/test/java/com/mmbazaar/admin/core/security/AdminAccessPolicyTest.kt`
+- JUnit 4.13.2 test dependency in `app/build.gradle.kts`
+- `docs/AUTHORIZATION_CONTRACT.md`
+
+This is a fail-closed client projection only. It keeps Admin and Staff identity records separate, does not use customer-profile blocking to disable staff, rejects unknown roles/null active states, mirrors only inspected backend helper groups, and denies supplier-accounting and reseller access until callable authorization contracts exist. Kotlin 1.9.0 standalone compilation and 18 executable assertions passed. JUnit suite, Android build, login/session, backend permission and device tests were not run. No backend/database changes.
+
+Do not route to business screens based on this policy alone. Live backend still has the recorded blocked-Admin, NULL staff-active, generic is_admin_or_staff and customer-block/staff overlap issues. Next: complete action-to-RPC authorization inventory and design a reviewed, non-applied development migration for identity isolation; continue safe Android session foundation only after endpoint/configuration and identity precedence are fully verified. No production migration or live access change without explicit approval.
+
