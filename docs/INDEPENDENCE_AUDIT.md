@@ -446,6 +446,6 @@ The reader is not host-wired and the screen remains unrouted. Activity Result li
 - The Purchases controller owns the fail-closed in-memory purchaseOutcomeUnknown state and rejects subsequent submissions while that controller remains alive.
 - The Purchases view renders the reconciliation warning and disables the submit action in that state.
 - The shared Auth gateway remains the sole owner of session/token refresh and authenticated request transport; no raw token or second client was introduced.
-- HTTP 4xx remains a surfaced rejection and coroutine cancellation propagates without being converted to an unknown result.
+- HTTP 4xx remains a surfaced rejection. Coroutine cancellation propagates, while the controller records an unknown outcome because cancellation may occur after server commit.
 
 **Boundary limitation:** the guard is process-memory only and resets after controller recreation/restart. The backend RPC has no idempotency key or reconciliation token, so no durable duplicate-prevention or authoritative retry-safety claim is possible. Server-side idempotency and a canonical reconciliation query remain unimplemented. No backend/database change. Added controller regression test source; not executed. Independence and OWN-004 remain NOT VERIFIED / NOT ACCEPTED.
