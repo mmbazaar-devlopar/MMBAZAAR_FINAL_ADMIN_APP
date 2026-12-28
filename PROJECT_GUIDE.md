@@ -1,248 +1,127 @@
-# PROJECT GUIDE — MMBAZAAR FINAL ADMIN APP
+# PROJECT GUIDE — MM BAZAAR FINAL ADMIN APP
 
-This is the mandatory operating guide for every human or AI agent working in this repository. Read it and the linked project documents before inspecting, planning or changing code. These rules must not need to be repeated for each task.
+**Purpose:** Mandatory day-to-day engineering guide. Read this file and all required project documents before every task. `MASTER_INSTRUCTION.md` contains the complete project-wide rules; this guide operationalizes them without weakening any restriction.
 
-## 1. Source of truth and document priority
+## 1. Authority and repository roles
 
-- `docs/BUSINESS_RULES.md` is authoritative for confirmed business workflows, financial ownership and explicitly open business decisions.
-- `docs/MASTER_ARCHITECTURE.md` defines the target technical architecture, feature boundaries, dependency direction and integration principles.
-- This file defines mandatory engineering conduct, repository restrictions and verification requirements.
-- `FEATURE_TRACKER.md` records implementation status and acceptance gates.
-- `PROJECT_STATUS.md` records current state, verified facts, blockers and next work.
-- `docs/AGENT_HANDOFF.md` provides the concise continuation context for a new agent.
+- Target repository: `mmbazaar-devlopar/MMBAZAAR_FINAL_ADMIN_APP`, write branch `main` only.
+- Existing Functionality Reference Source: `mmbazaar-devlopar/MM_BAZAAR_ADMIN_APP`, inspect `main` read-only.
+- Integration references: `mmbazaar-devlopar/MM_BAZAAR_USER_APP` and `mmbazaar-devlopar/MM_BAZAAR_WEBSITE`, inspect `main` read-only.
+- `docs/BUSINESS_RULES.md`: authoritative confirmed business rules and open decisions.
+- `docs/MASTER_ARCHITECTURE.md`: final target architecture and feature ownership.
+- `docs/FEATURE_MIGRATION_STRATEGY.md`: mandatory source classification, reuse/correction/development and migration workflow.
+- `MASTER_INSTRUCTION.md`: complete project-wide operating rules.
+- This guide: engineering conduct and repository execution.
+- `FEATURE_TRACKER.md`: capability inventory, migration evidence and acceptance status.
+- `PROJECT_STATUS.md`: current verified state, blockers and next work.
+- `docs/AGENT_HANDOFF.md`: concise continuation protocol.
+- `docs/INDEPENDENCE_AUDIT.md`: canonical ownership and boundary evidence.
 
-If documents conflict, stop and report the conflict. Do not silently invent a resolution. Confirmed business rules take priority over architectural assumptions.
+Decision hierarchy: explicit owner decision → BUSINESS_RULES → PROJECT_GUIDE → MASTER_ARCHITECTURE → other Target documents → verified implementation/backend evidence → technical best practice. Conflicts must be recorded; do not silently decide business policy.
 
-## 2. Repositories and migration scope
+## 2. Three-sector target
 
-Known repositories:
-- Admin App source: `mmbazaar-devlopar/MM_BAZAAR_ADMIN_APP`, branch `main`.
-- User App: `mmbazaar-devlopar/MM_BAZAAR_USER_APP`, branch `main`.
-- Website: `mmbazaar-devlopar/MM_BAZAAR_WEBSITE`, branch `main`.
-- Final Admin App destination: `mmbazaar-devlopar/MMBAZAAR_FINAL_ADMIN_APP`, branch `main`.
+The final product is one Android Admin App with three separately governed workspaces:
+1. **MM BAZAAR** — Own Business.
+2. **MM BAZAAR (Supplier)** — Supplier Business.
+3. **MM BAZAAR (Reseller)** — Reseller Business.
 
-The destination repository is the new home for the Admin App. Before migration or source changes, inspect the current source repositories and relevant backend contracts. Do not assume an earlier snapshot or audit note is still current.
+Each sector owns its workflows, records, permissions, calculations, reports and ledger. Shared neutral technical services are permitted; shared code must not merge business state or financial ownership.
 
-Preserve existing working screens, routes, navigation, modules, integrations, business logic, data contracts, build conventions and documentation unless the business owner explicitly approves a change. Do not remove, hide, rename, duplicate or replace a capability merely to fit a proposed architecture.
+Confirmed financial boundaries:
+- Supplier COD is never MM BAZAAR Cash Received or Revenue.
+- Supplier Earned Profit is recognized only when a Delivered order's agreed/configured commission is confirmed due.
+- Unpaid earned commission remains Supplier Receivable.
+- Actual remittance is Cash Received and reduces the reconciled receivable; it is not new profit.
+- Reseller margin is not MM BAZAAR revenue. Keep customer collection, MM BAZAAR base-price entitlement and reseller payable separate.
+- Do not invent supplier commission basis, reseller settlement/fulfillment rules, refund allocation, or adjustment policy.
 
-## 3. Branch, pull request and build restrictions (mandatory)
+## 3. Source reference and target specification
 
-- Perform all repository work directly on the existing `main` branch.
-- Never create, switch to, push to or work on another branch. This includes feature, fix, test, migration, release, temporary and backup branches.
-- Never create a pull request.
-- Before every GitHub write, fetch the latest file content and blob SHA, explicitly target `main`, and use that latest SHA.
-- Make dependent writes sequentially. Never update the same path concurrently.
-- If a tool or workflow cannot guarantee a write to `main`, stop without writing.
-- Never force-push, rewrite history or overwrite user work.
-- Do not trigger or build an APK unless the business owner explicitly asks.
-- Do not add GitHub Actions workflows. Exactly one workflow is permitted by project policy: **Admin App Low Device APK Build**. Inspect existing workflow files before any workflow-related action.
-- Only an explicit instruction from the business owner can change these restrictions.
+The old Admin App is evidence of existing functionality, not the complete product specification. The Target architecture and approved feature plan define the required scope.
 
-## 4. Existing application preservation and change process
+- Preserve proven, correct, useful existing functionality.
+- Do not blindly copy code or assume every old implementation is correct.
+- Do not rewrite working code without a documented reason.
+- Do not omit a target capability because it is absent from the old app.
+- Do not silently retire, hide, rename, weaken or duplicate existing capability.
+- Compare source behavior, backend contracts, business rules and target requirements; document conflicts and unresolved evidence.
 
-Before modifying a feature:
+## 4. Required classification for every logical capability
 
-1. Inspect its current screen, route, module/package, dependencies and callers.
-2. Inspect its data source, backend contract, permissions and relevant business rules.
-3. Record current behavior and acceptance criteria.
-4. Identify affected features and integration contracts.
-5. Make the smallest safe change within the owning feature.
-6. Run appropriate checks and record their actual results.
-7. Update `FEATURE_TRACKER.md` and `PROJECT_STATUS.md` when status or project state changes.
+Classify only after inspecting source behavior, code, callers, backend and tests.
 
-Do not refactor unrelated features as collateral work. Do not migrate dependent functionality ahead of its required acceptance gate. Preserve the source project's Dashboard acceptance gate; do not begin dependent Orders work if that gate is still pending under the source project's rules.
+| Classification | Required treatment |
+|---|---|
+| `EXISTING_AND_WORKING` | Reuse and migrate proven UI, components, navigation, logic, adapters and tests. Rewrite only with documented reason. |
+| `EXISTING_BUT_INCORRECT_OR_INCOMPLETE` | Preserve safe reusable parts; identify root cause; correct defects and complete missing behavior; add regression tests. |
+| `MISSING_FROM_SOURCE` | Develop because Target scope requires it. Source absence is not grounds for omission. |
+| `DUPLICATE_OR_RETIREMENT_REVIEW` | Investigate overlap/obsolescence; retirement requires evidence and explicit owner approval. |
 
-## 5. Feature-level independence and dependency rules
+Every feature and meaningful sub-feature must record:
+- stable capability ID, sector and canonical owner;
+- target requirement and acceptance criteria;
+- exact source repository/module/file/screen/route/actions/callers, or evidence of absence;
+- existing behavior, validation, state transitions and loading/empty/error behavior;
+- reusable UI/components/logic and reuse rationale;
+- defects, root causes, corrections and missing capabilities;
+- backend tables/views/RPCs/triggers/RLS, APIs and external integrations;
+- data/financial ownership, roles, permissions and dependencies;
+- target owner and target path;
+- independence requirements and allowed/forbidden dependencies;
+- test cases, regression criteria, evidence and verification level;
+- migration state and unresolved decisions.
 
-Independence applies recursively to every small **logical feature/capability**, not only to business sectors or large modules.
+## 5. Mandatory migration workflow
 
-Each feature owns, as applicable:
-- its UI/screen and navigation destination;
-- ViewModel, state, events and lifecycle behavior;
-- domain rules, use cases and validation;
-- repository contract and feature-owned data access;
-- loading, empty, success and error states;
-- sector, module and action permission requirements;
-- tests, documentation and acceptance criteria.
+`AUDIT → CLASSIFY → MAP → REUSE / CORRECT / DEVELOP → MIGRATE → TEST → REGRESSION TEST → ACCEPT`
 
-Mandatory boundaries:
-1. A change, defect, replacement or failure in one feature must not unintentionally break unrelated features.
-2. A feature must not depend on another feature's private implementation, internal state, concrete repository or database details.
-3. Cross-feature communication must use explicit, narrow, documented interfaces, contracts, events or approved use cases.
-4. A feature must not bypass another feature's data ownership by writing directly to its storage or tables.
-5. Each feature owns its business validation, error handling and permission requirements. Shared helpers do not replace feature-level enforcement.
-6. Features must be independently testable and replaceable where practical.
-7. Split a feature when a genuine responsibility, data ownership or lifecycle boundary exists.
-8. Do not create a separate Gradle module for every button, field or tiny UI widget. Use logical capability boundaries and respect the existing build structure.
-9. Shared technical infrastructure may be reused, but shared code must remain business-neutral.
-10. Never merge sector-specific business rules, state, calculations or ledger ownership into generic shared code.
-11. Avoid circular dependencies and test both allowed and forbidden feature interactions.
-12. Feature independence does not mean separate Android processes or independent deployment. Shared process, platform and backend failures still require common resilience measures.
+1. Read required documentation and fetch latest Target main state.
+2. Inspect source Admin App main read-only.
+3. Inspect relevant User App/Website and backend contracts.
+4. Confirm target requirement and one canonical owner.
+5. Classify source state and map exact source-to-target responsibility.
+6. Reuse correct code, correct defective/incomplete behavior, or build missing target capability.
+7. Migrate one bounded capability at a time.
+8. Run domain, UI/state, data/contract, permission, integration and regression checks as applicable.
+9. Compare against approved source behavior and target acceptance criteria.
+10. Update tracker, independence audit, status and handoff with evidence.
 
-Use Presentation, Domain and Data boundaries where compatible with the current codebase. Do not impose a theoretical folder or Gradle layout that breaks existing modules or build conventions. Reuse stable implementations and avoid duplicate infrastructure.
+A copied file, folder, placeholder, screenshot, plan or unexecuted test is not migration or verification.
 
-## 6. Sector and business ownership
+## 6. Feature independence
 
-The three sectors remain separately identifiable and independently governed:
-- Own Business;
-- Supplier Business;
-- Reseller Business.
+Independence applies to pages, sub-features, tabs, filters, menus, actions, workflows, state, data, configuration, permissions and backend operations.
 
-Each sector owns its workflows, permissions, records, financial calculations and reports. Shared identifiers or references do not merge financial ownership. Cross-sector access must use explicit approved contracts and must preserve source ownership.
+Each capability owns its UI/state, domain rules, validation, data access, permissions, loading/empty/error handling, tests and documentation as applicable. Cross-feature interaction uses narrow documented contracts/events/use cases. No private implementation imports, circular dependencies, cross-owner direct writes, duplicate ledgers or competing sources of truth.
 
-### Own Business
-MM BAZAAR owns the products and manages inventory, stock movements, purchase/cost records, sales, customer collection, delivery costs, refunds/adjustments and profit. These records remain in Own Business.
+Shared infrastructure must remain business-neutral. Do not create a Gradle module for every button or field. Verify actual imports, callers, data writers, APIs/RPCs, permissions and failure isolation; folder structure alone is not proof.
 
-### Supplier Business
-- Customers order through the User App or Website.
-- MM BAZAAR forwards orders to the supplier through the currently supported supplier handoff.
-- MM BAZAAR prepays the supplier delivery charge.
-- Supplier delivers, collects customer payment, retains the agreed product price and remits MM BAZAAR's configured profit/commission.
-- Supplier COD is not MM BAZAAR cash.
-- Keep supplier profit/remittance/receivable separate from prepaid supplier delivery expense.
-- Verify the configured formula and current integration before changing supplier calculations.
+## 7. Backend, financial and security controls
 
-### Reseller Business
-- Reseller independently collects orders from their own customers and submits them to MM BAZAAR.
-- MM BAZAAR collects customer payment.
-- MM BAZAAR controls the fixed base price; reseller adds a separate margin.
-- Reseller cannot change the base price.
-- Preserve base price and margin snapshots on accepted orders.
-- Keep customer collection, MM BAZAAR base-price entitlement and reseller payable separately identifiable.
-- Do not invent settlement timing, deductions, delivery-cost allocation, refund allocation, courier or physical fulfillment responsibilities. Follow `docs/BUSINESS_RULES.md` and leave open decisions unresolved.
+Before backend changes, inspect actual schema, constraints, indexes, views, RPCs, triggers, RLS, Edge Functions, Auth/session, Storage, migrations and all relevant callers. A migration file does not prove deployment. Prefer staging. Production changes require impact analysis, backup/recovery, rollback plan and explicit approval.
 
-## 7. Financial safety
+Never guess formulas, payment ownership, recognition timing, refund/cancellation/adjustment rules or settlement policies. Reconcile source records. Enforce authorization in backend RLS/RPC/API, not UI alone. Protect credentials, customer data and supplier financial fields. Never expose secrets in code/logs/client payloads. Posted financial history is corrected by traceable reversals/adjustments, not destructive edits.
 
-- Never invent, infer or silently change a financial formula.
-- Never count supplier-collected COD as MM BAZAAR cash.
-- Never treat reseller margin as MM BAZAAR revenue.
-- Keep supplier profit, remittance/receivable and prepaid delivery expense distinct.
-- Keep reseller customer collection, base-price entitlement and margin/payable distinct.
-- Preserve order-time price, margin and other required snapshots.
-- Use backend/server-side validation and idempotency for payment, refund, settlement and other money-affecting operations.
-- Do not delete posted financial history. Use traceable reversal or adjustment entries.
-- Before financial code or SQL changes, inspect the authoritative current schema, RPCs, triggers, views, RLS, indexes and source business rules.
-- Reconcile dashboard totals against canonical source records and the relevant sector ledgers before marking finance or dashboard complete.
+## 8. Dashboard and Orders gate
 
-## 8. Security, permissions and privacy
+Dashboard is the first financial acceptance gate. Verify source records and formulas for Own/Supplier sales, revenue, expenses, profit, adjustments, supplier earned/received/receivable, statuses, refunds/cancellations, sector summaries, date filters/timezone, permissions, refresh, UI states and backend RPC behavior. Reconcile displayed values to canonical records and test duplicates and boundaries.
 
-UI visibility is not authorization. Enforce sector, module and action permissions in backend RLS/RPC/API operations as well as the UI. Use least privilege and deny access where authorization is not established.
+**Dependent Orders work must not begin until Dashboard is explicitly ACCEPTED with functional, financial and regression evidence.** Current known project state: Dashboard gate is NOT PASSED; dependent Orders migration remains blocked.
 
-Resellers must not access another reseller's private profile, customer or order data. Do not expose supplier wholesale prices, internal margins, credentials or other restricted financial fields to public checkout responses or unauthorized users.
+## 9. Git, build and write protocol
 
-Never commit secrets, service-role keys, passwords, tokens or private customer data. Do not expose credentials or unnecessary personal information in logs, analytics or crash reports.
+- All Target writes are directly to existing `main`.
+- Never create/switch/use another branch or PR.
+- Before each write, fetch latest content and blob SHA, explicitly target main, and use that SHA.
+- Writes to the same path must be sequential. Reread every changed file and verify.
+- If main targeting cannot be guaranteed, stop.
+- Do not add workflows; exactly one existing workflow is permitted: Admin App Low Device APK Build.
+- Do not build/trigger APK unless explicitly requested.
+- Do not modify source repositories without explicit authorization.
 
-## 9. Backend and integration change rules
+## 10. Status and reporting
 
-Before changing backend structures or integrations:
-- inspect current tables, views, functions/RPCs, triggers, RLS policies, indexes, migrations and generated types;
-- inspect all relevant Admin App, User App and Website callers/contracts;
-- identify canonical records and current data ownership;
-- prefer safe reuse or extension over duplicate structures;
-- document compatibility, authorization, idempotency, retry and error behavior;
-- test affected contracts and permissions.
+Migration states: `NOT AUDITED`, `AUDITED`, `MAPPED`, `READY`, `MIGRATED`, `TESTING`, `VERIFIED`, `ACCEPTED`, `BLOCKED`. Do not advance without evidence.
 
-Do not create database tables, RPCs, APIs or services solely because they appear in a proposed diagram. Do not change User App or Website contracts without identifying impact and obtaining required approval.
-
-## 10. Verification and status honesty
-
-Distinguish clearly between:
-- inspected;
-- planned/documented;
-- implemented;
-- compiled;
-- unit-tested;
-- integration-tested;
-- runtime-verified;
-- accepted.
-
-Never say a task is complete if it was only planned or documented. Never claim a build or test passed without running it and observing the result. Record failed checks, unverified areas and unresolved blockers. Do not trigger an APK build unless explicitly requested.
-
-## 11. Agent handoff protocol
-
-At the start of each task, read:
-1. `PROJECT_GUIDE.md`;
-2. `docs/BUSINESS_RULES.md`;
-3. `docs/MASTER_ARCHITECTURE.md`;
-4. `docs/AGENT_HANDOFF.md`;
-5. `PROJECT_STATUS.md`;
-6. relevant sections of `FEATURE_TRACKER.md`.
-
-Then inspect the current code and backend state relevant to the task. If a required business decision is open, stop only the affected implementation and ask the single most important clarifying question. Do not implement that part based on assumptions.
-
-## 12. Required completion report
-
-Every substantial task report must state:
-- exact files changed;
-- what was deliberately not changed;
-- current branch;
-- checks actually run and their results;
-- known limitations and unresolved decisions;
-- tracker/status updates;
-- whether any build or APK was run.
-
-Do not report a test, build, migration or runtime verification that did not occur.
-
-## 13. Source-of-truth rule for migration
-
-The old Admin App repository (`mmbazaar-devlopar/MM_BAZAAR_ADMIN_APP`, `main`) is the **Existing Functionality Reference Source**. This destination repository's architecture is the **Target Structure**.
-
-- The old app is the evidence source for existing screens, workflows, calculations, integrations, permissions, navigation and user-visible behavior.
-- The new architecture defines where and how capabilities should be organized after migration. It is not evidence that a capability already exists or permission to remove an existing one.
-- Do not blindly copy old code, and do not blindly redesign it. Inspect behavior and dependencies, then migrate or restructure while preserving approved business behavior.
-- Do not remove, hide, weaken or replace a useful existing capability because it is inconvenient to migrate. Any genuine retirement or behavior change requires explicit business-owner approval.
-- Where old code, current backend behavior, business rules and documentation disagree, record the exact conflict and evidence. Do not silently choose one.
-- Historical notes and previous agent reports are leads only. Re-fetch current `main` source and backend state before relying on them.
-
-## 14. Mandatory feature migration record
-
-Before migrating each capability, record in `FEATURE_TRACKER.md` or the linked audit record:
-1. Stable capability ID and business-sector owner.
-2. Exact source file/module, route and screen, plus relevant callers.
-3. Observed current behavior, user actions, validation and state transitions.
-4. Backend tables/views/RPCs/triggers/RLS, APIs and external integrations used.
-5. Permissions, data ownership, financial effects and cross-feature dependencies.
-6. Known defects, missing behavior and proposed target location.
-7. Migration approach and compatibility impact.
-8. Tests and acceptance criteria, including regression checks against source behavior.
-9. Evidence links or commit/file references, verification level and remaining gaps.
-
-Use explicit migration states: NOT AUDITED, AUDITED, MAPPED, READY, MIGRATED, VERIFIED, ACCEPTED or BLOCKED. Do not advance a state without evidence. A source inventory or architecture plan alone is not migration.
-
-## 15. Required migration sequence and acceptance gates
-
-1. Read current project documents and inspect the current source Admin App on `main`.
-2. Audit the source app comprehensively: modules, packages, screens, routes, menus, tabs, filters, actions, workflows, state, data, permissions, design and build configuration.
-3. Audit the live backend and relevant User App/Website contracts, including schema, migrations, RLS, RPCs, triggers, views, generated types and integration behavior.
-4. Build the complete feature inventory and source-to-target map. Record gaps, duplication, ownership and dependencies.
-5. Complete the Own Business Dashboard audit, migration and verification first. Dashboard acceptance is a hard gate: do not start dependent Orders work until the gate is explicitly ACCEPTED with evidence.
-6. Continue through the approved dependency order, one bounded capability at a time. After each capability, test its behavior and regression impact before proceeding.
-7. Finish with cross-sector, security, financial reconciliation and integration regression checks.
-
-Backend work is part of the feature migration, not an optional later task. A checked-in migration file does not prove that a database migration was applied. Verify actual deployed schema and policies using available authoritative evidence.
-
-## 16. No-repeat continuation protocol
-
-At each handoff, read the latest tracker, status and audit evidence before doing work. Resume from the earliest unfinished, unblocked task in the approved sequence. Do not repeat completed inspections, edits or checks unless source state changed, evidence is stale, or a regression requires it. Record what was actually completed and what remains. Never imply background work continued between sessions.
-
-
-## 17. Mandatory development strategy: reuse, correct, and build missing features
-
-Read `docs/FEATURE_MIGRATION_STRATEGY.md` before any source-to-target migration or feature implementation. This strategy is mandatory and complements the rules above.
-
-The old Admin App is the Existing Functionality Reference Source; this repository's approved architecture and feature plan are the Target Structure. The old app is not a complete feature specification and must not limit the target scope.
-
-Classify every logical capability after evidence-based inspection:
-- `EXISTING_AND_WORKING`: reuse and migrate its proven UI/code/logic where compatible. Do not rewrite working code without a documented reason.
-- `EXISTING_BUT_DEFECTIVE_OR_INCOMPLETE`: retain safe reusable parts, correct defects, complete missing behavior, then migrate and regression-test.
-- `MISSING_FROM_SOURCE`: build the capability because it is required by the target plan. Never omit it merely because the old app lacks it.
-- `DUPLICATE_OR_RETIREMENT_REVIEW`: investigate overlap; never retire/remove without evidence and explicit owner approval.
-
-The one Android app must contain three separately governed sectors: MM BAZAAR (Own Business), MM BAZAAR (Supplier), and MM BAZAAR (Reseller). Shared neutral platform services may be reused; sector workflows, data ownership, permissions, financial rules and ledgers must remain separate.
-
-For every capability, record source path or missing-source evidence, target owner/path, observed behavior, reusable code, defects/gaps, backend contracts, permissions, dependencies, financial impact, tests and migration state. Follow:
-`INVENTORY → AUDIT → CLASSIFY → MAP → REUSE/CORRECT/DEVELOP → MIGRATE → TEST → REGRESSION → ACCEPT`.
-
-A copied screen or file is not migration. Do not carry forward known bugs, unsafe access, incorrect financial logic or duplicate sources of truth. Use the tracker states and evidence rules in `docs/FEATURE_MIGRATION_STRATEGY.md`. Dashboard remains a hard acceptance gate before dependent Orders work.
-
-Update the migration tracker, independence audit and project status after each bounded capability. Resume from the earliest unfinished, unblocked task; do not repeatedly ask the owner to restate documented decisions.
+Report exact files changed, branch, work done, checks actually run/results, checks not run and why, backend/database changes (or none), security/financial evidence, limitations, open decisions, remaining work and next safe action. Do not claim background work. Update `FEATURE_TRACKER.md`, `PROJECT_STATUS.md`, `docs/AGENT_HANDOFF.md` and `docs/INDEPENDENCE_AUDIT.md` as relevant.
