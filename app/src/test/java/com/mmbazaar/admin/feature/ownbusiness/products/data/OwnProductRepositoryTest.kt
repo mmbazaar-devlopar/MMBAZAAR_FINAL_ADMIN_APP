@@ -39,7 +39,7 @@ class OwnProductRepositoryTest {
 
         assertEquals(1, products.size)
         assertEquals("p-1", products.single().id)
-        assertEquals(BigDecimal("125.50"), products.single().sellingPrice)
+        assertEquals(0, BigDecimal("125.50").compareTo(products.single().sellingPrice))
         assertEquals(
             "/rest/v1/own_products?select=id,title,price,old_price,brand,description,category_id,image_url,is_active&order=created_at.desc",
             gateway.requests.single().pathAndQuery
