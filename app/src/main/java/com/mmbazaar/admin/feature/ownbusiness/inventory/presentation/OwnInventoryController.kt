@@ -89,7 +89,7 @@ class OwnInventoryController(
             invoiceRef.length > 200 || note.length > 2000
         ) {
             mutableState.value = current.copy(
-                error = "ক্রয়ের পরিমাণ ও একক মূল্য সঠিকভাবে লিখুন (একক মূল্য সর্বোচ্চ ২ দশমিক)।"
+                error = "পরিমাণ, একক মূল্য ও সরবরাহকারীর নাম সঠিকভাবে লিখুন (একক মূল্য সর্বোচ্চ ২ দশমিক)।"
             )
             return
         }
