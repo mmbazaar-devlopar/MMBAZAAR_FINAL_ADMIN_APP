@@ -417,3 +417,20 @@ Added `app/src/main/java/com/mmbazaar/admin/AdminApplication.kt` as the applicat
 Updated `app/build.gradle.kts` to read `MMBAZAAR_SUPABASE_URL` and `MMBAZAAR_SUPABASE_PUBLISHABLE_KEY` from Gradle properties or environment variables and expose them through generated BuildConfig constants. No project URL/key is committed. The only accepted client key is a publishable/anon key; service-role credentials must never be supplied. Missing configuration leaves Auth unavailable rather than crashing or using fake values. MainActivity now distinguishes missing configuration from an available Auth adapter and continues to expose no business workspace.
 
 **Verification:** all changed files were reread from Target `main` and exact content matched after write. Gradle configuration evaluation, Android compile, login/session UI and live backend were NOT RUN because Gradle and Android SDK are unavailable and no approved configuration was supplied. No backend/database/production changes. CORE-001 remains IN PROGRESS / NOT VERIFIED.
+
+
+## 30. CORE-001 lifecycle-scoped sign-in UI — 2026-12-29
+
+**State:** `MIGRATED` (source implementation added; UI/runtime verification pending).
+
+Replaced the static launcher status page with a native Android Admin sign-in entry screen in `app/src/main/java/com/mmbazaar/admin/MainActivity.kt`:
+- Email/password entry and sign-in action call the shared session coordinator.
+- Startup restores and server-verifies an existing session.
+- Loading/resolving, signed-out, access-denied, failure and configuration-missing states are represented.
+- Password field is cleared after sign-in attempt; no credential persistence was added in Presentation.
+- Activity-owned coroutine scope is cancelled on destroy.
+- Authenticated identity is shown as verified, but no business workspace or business action is exposed because server authorization gaps remain unresolved.
+
+Moved Android Keystore and SharedPreferences token operations to `Dispatchers.IO`. Supabase token-persistence failures after sign-in/refresh now trigger cleanup attempts and preserve the original failure.
+
+**Verification:** MainActivity, Auth client and token-store source were reread from Target `main` and verified after writes. Android compile, UI tests, device/accessibility/keyboard checks, login, restore, refresh and RLS tests were NOT RUN because Gradle/Android SDK and approved backend configuration are unavailable. No backend/database/production change. CORE-001 remains IN PROGRESS / NOT VERIFIED / NOT ACCEPTED.
