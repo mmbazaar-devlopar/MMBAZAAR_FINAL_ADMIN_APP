@@ -226,3 +226,21 @@ Explicit business rules already supplied cover fixed base price, reseller-added 
 Staff Auth identity currently overlaps the customer profile owner: signup trigger creates users.role=customer for every Auth user, while Operations separately creates staff row. Customer list therefore includes staff. The customer block RPC is authorized for order/user managers and updates any users.id; login checks users.is_blocked before staff. This lets customer management mutate staff login state, violating feature isolation. Target must make customer-block and staff-activation separate canonical operations and ensure server-side target-role checks.
 
 Activity logs are not an independent immutable audit owner: only Admin can write/read, client writes are best-effort, and rows are mutable. ProductNotifications is an in-app stock/category counter, not generic notifications. No push backend exists. CORE-002/003/004 remain AUDITED (partial) / NOT VERIFIED; no RLS failure-isolation tests run.
+## 21. Target auth identity and permission projection — 2026-12-29
+
+**Canonical owner:** shared authentication/security platform for authenticated identity projection and UI action gating. Staff activation belongs to Staff Administration; customer blocking belongs to Customer Management. These states must not share a writer or authority.
+
+Target files:
+- `app/src/main/java/com/mmbazaar/admin/core/security/AdminAccessPolicy.kt`
+- `app/src/test/java/com/mmbazaar/admin/core/security/AdminAccessPolicyTest.kt`
+- `docs/AUTHORIZATION_CONTRACT.md`
+
+Independence boundaries implemented in the client projection:
+- AdminAccount and StaffAccount are separate principal types.
+- Staff authorization reads staff.is_active only; it cannot accidentally consume users.is_blocked.
+- Unknown roles, blank IDs, null status and unsupported actions deny.
+- Product, order and user action groups mirror only inspected backend helper predicates.
+- Supplier accounting and Reseller access remain denied pending a verified client RPC/role contract.
+
+**Not verified:** backend still has customer-block/staff-login coupling, blocked Admin helper mismatch, NULL staff-active permissiveness and an unrestricted active-staff helper. UI policy does not enforce server security. No imports/runtime/RLS failure-isolation test, JUnit run, Android build or device test was performed. Kotlin standalone policy compilation and 18 focused assertions passed. No database changes.
+
