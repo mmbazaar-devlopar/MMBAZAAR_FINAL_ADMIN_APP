@@ -11,7 +11,10 @@ data class AuthenticatedSupabaseRequest(
     val pathAndQuery: String,
     val body: String? = null,
     val headers: Map<String, String> = emptyMap()
-)
+) {
+    override fun toString(): String =
+        "AuthenticatedSupabaseRequest(method=$method, pathAndQuery=$pathAndQuery, body=<redacted>, headerNames=${headers.keys})"
+}
 
 interface AuthenticatedSupabaseRestGateway {
     suspend fun executeAuthenticated(
