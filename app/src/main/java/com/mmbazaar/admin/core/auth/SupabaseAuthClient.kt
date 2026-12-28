@@ -147,7 +147,34 @@ class SupabaseAuthClient(
             val payload = JSONObject(response.body)
             val userId = payload.optJSONObject("user")?.optString("id").orEmpty()
             check(userId.isNotBlank()) { "Supabase Auth response did not contain a user id" }
-            tokenStore.replaceAtomically(parseTokens(payload))
+            val tokens = parseTokens(payload)
+            try {
+                tokenStore.replaceAtomically(tokens)
+            } catch (cancelled: kotlinx.coroutines.CancellationException) {
+                throw cancelled
+            } catch (failure: Exception) {
+                try {
+                    transport.execute(
+                        SupabaseHttpRequest(
+                            method = "POST",
+                            pathAndQuery = "/auth/v1/logout",
+                            accessToken = tokens.accessToken
+                        )
+                    )
+                } catch (cancelled: kotlinx.coroutines.CancellationException) {
+                    throw cancelled
+                } catch (_: Exception) {
+                    // Preserve the original persistence failure.
+                }
+                try {
+                    tokenStore.clear()
+                } catch (cancelled: kotlinx.coroutines.CancellationException) {
+                    throw cancelled
+                } catch (_: Exception) {
+                    // Preserve the original persistence failure.
+                }
+                throw failure
+            }
             userId
         }
 
@@ -248,7 +275,20 @@ class SupabaseAuthClient(
             throw SupabaseHttpException(response.statusCode)
         }
         val tokens = parseTokens(JSONObject(response.body))
-        tokenStore.replaceAtomically(tokens)
+        try {
+            tokenStore.replaceAtomically(tokens)
+        } catch (cancelled: kotlinx.coroutines.CancellationException) {
+            throw cancelled
+        } catch (failure: Exception) {
+            try {
+                tokenStore.clear()
+            } catch (cancelled: kotlinx.coroutines.CancellationException) {
+                throw cancelled
+            } catch (_: Exception) {
+                // Preserve the token-persistence failure.
+            }
+            throw failure
+        }
         return tokens
     }
 
