@@ -85,6 +85,7 @@ The rows below are target audit scopes, not proof of implementation or independe
 | RES-001 | Reseller profiles/access | Reseller Management | Pending audit | Not verified | Not run | NOT VERIFIED |
 | RES-002 | Base price/margin snapshots | Reseller Pricing | Pending audit | Not verified | Not run | NOT VERIFIED |
 | RES-003 | Reseller order/collection/payable | Reseller Orders/Finance | Some settlement/fulfillment policy OPEN | Not verified | Not run | NOT VERIFIED |
+| CORE-000 | Android bootstrap shell | App Shell | Target: `app/src/main/java/com/mmbazaar/admin/MainActivity.kt`; static startup UI only | No backend calls or data writer; auth/permission boundary not implemented | Not run; no build/runtime/failure-isolation evidence | NOT VERIFIED |
 | CORE-001 | Authentication/roles/permissions | Administration/Security | Pending audit | Not verified | Not run | NOT VERIFIED |
 | XSEC-001 | Cross-sector overview/integration | Authorized shared projection only | Pending audit | Not verified | Not run | NOT VERIFIED |
 
@@ -116,7 +117,7 @@ Accept independence only when:
 - exceptions are documented and explicitly approved;
 - source commit, target commit and backend/environment/date are recorded.
 
-**Current state:** Documentation register only. Application/backend independence is NOT VERIFIED.
+**Current state:** Initial Android bootstrap source exists, but application/backend independence is NOT VERIFIED. Authentication, sector/action authorization, feature contracts, backend RLS and runtime failure isolation remain unimplemented or unverified.
 
 
 ## Continuous independence verification
@@ -134,9 +135,18 @@ Observed boundary risks requiring follow-up:
 - Finance summary is a SECURITY DEFINER RPC guarded by `private.can_manage_orders()` in the source migration; actual authenticated Admin/manager/least-privilege behavior and grants/RLS are not runtime-verified.
 - `supplier_collected` is a compatibility key for supplier product sale value, not supplier COD cash; UI wording currently risks a semantic ownership leak.
 
-Status: source audit is partial. No independence PASS, no permission PASS and no runtime failure-isolation test is claimed. Target app has no Android Gradle source yet; actual Target-side independence cannot be tested until implementation exists.
+Status: source audit is partial. No independence PASS, no permission PASS and no runtime failure-isolation test is claimed. Target now has an initial Android Gradle/source scaffold; actual Target-side independence still cannot be tested until build/runtime and boundary tests exist.
 
 
 ## 10. Owner-directed sequencing update — 2026-12-29
 
 The Dashboard-first hard gate has been removed by explicit owner direction. Dashboard remains a normal independently owned feature. Orders and unrelated capabilities are not blocked by Dashboard acceptance. Each capability must satisfy its own contract, ownership, permission, financial and regression criteria. Do not create artificial dependencies between feature owners. Existing Dashboard audit evidence is retained; no repeat audit is required unless code/backend evidence changes or a concrete implementation question remains.
+
+
+## 11. CORE-000 Android bootstrap boundary checkpoint — 2026-12-29
+
+**Target path:** `app/src/main/java/com/mmbazaar/admin/MainActivity.kt`.
+
+Observed source boundary: the Activity owns only the initial static bootstrap presentation. It has no business-domain imports, no repository/data writer, no Supabase/network client, no credential handling, no sector selection and no permission decision. It does not call another feature. The manifest declares INTERNET only; that permission is not proof of an active network integration.
+
+This is a narrow initial boundary, not proof of complete app-shell independence. Authentication/session, navigation, role/sector/action authorization, global error handling, lifecycle behavior and failure isolation are not implemented. No compilation or runtime tests were run because Gradle and Android SDK are unavailable. Status remains **NOT VERIFIED**. Reassess imports/contracts and add actual tests as each capability is implemented.
