@@ -311,3 +311,19 @@ Read-only live backend evidence: RLS enabled; authenticated `own_products_admin_
 Added repository tests and an Auth gateway regression case. Tests/Android build NOT RUN because Gradle executable/wrapper and Android SDK are unavailable. No authenticated live product operation. Next: add Own Product list/editor UI and lifecycle state around this repository, while resolving category and image upload contracts. Keep OWN-002 IN PROGRESS / NOT VERIFIED.
 
 **Target main implementation checkpoint:** `5fada91a196616148166a56906b60f31e5def65b`. All code and documentation writes in this batch were sequentially targeted to `main`; each changed file was fetched again and exact content equality was checked.
+
+
+## 36. Latest continuation — Own Product category/presentation batch
+
+Target `main` now contains:
+- `feature/ownbusiness/products/domain/OwnProductCategory.kt`.
+- `OwnProductRepository.fetchCategories()` plus a narrow active-category read from `public.categories`.
+- `feature/ownbusiness/products/presentation/OwnProductCatalogController.kt` with state, search, draft editing, validation, save, active toggle and fail-closed 401/403 UI state.
+- `OwnProductCatalogView.kt` native Android view component for list/search/editor/category selection and loading/empty/error/permission/success messaging.
+- `OwnProductCatalogControllerTest.kt` and a category projection test in `OwnProductRepositoryTest.kt`.
+
+The view component is deliberately not registered or routed. Do not expose business workspace until server-side authorization defects are remediated and verified. Live `public.categories` schema and public SELECT policy were inspected read-only. Deployed `admin-image-upload` Edge Function v4 is active with JWT verification and `admin_can_manage_products()` authorization; it was inspected but not invoked. Image picker/uploader integration remains pending.
+
+No backend/database/production changes. All changed Target files were reread and exact content verified after sequential writes to `main`. JUnit/Gradle/Android compile and runtime tests remain NOT RUN because no Gradle executable/wrapper or Android SDK is available. No APK was built.
+
+**Next:** integrate the approved JPEG picker/upload path with the existing Edge Function contract, add deterministic tests, then complete a safe host/navigation permission boundary only after the backend identity issue is resolved. Target app remains incomplete.
