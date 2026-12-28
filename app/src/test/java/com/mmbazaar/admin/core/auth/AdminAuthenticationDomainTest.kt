@@ -10,6 +10,7 @@ import org.junit.Test
 import kotlin.coroutines.Continuation
 import kotlin.coroutines.EmptyCoroutineContext
 import kotlin.coroutines.startCoroutine
+import kotlin.coroutines.cancellation.CancellationException
 
 class AdminAuthenticationDomainTest {
 
@@ -168,6 +169,24 @@ class AdminAuthenticationDomainTest {
         val coordinator = AdminSessionCoordinator(auth, AdminIdentityResolver(FakeIdentitySource()))
         assertEquals(AdminSessionState.Failed, coordinator.signIn("a@b.com", "password"))
         assertFalse(coordinator.state is AdminSessionState.Authenticated)
+    }
+
+    @Test fun cancelledIdentityResolutionIsPropagatedWithoutGrantingAccess() {
+        val auth = FakeAuthGateway()
+        val source = object : AdminIdentityDataSource {
+            override suspend fun findUserAccessProfile(userId: String): UserAccessProfile? {
+                throw CancellationException("test cancellation")
+            }
+            override suspend fun findStaffAccessProfile(userId: String): StaffAccessProfile? = null
+        }
+        val coordinator = AdminSessionCoordinator(auth, AdminIdentityResolver(source))
+        val failure = runCatching {
+            runSuspend { coordinator.signIn("staff@example.com", "password") }
+        }.exceptionOrNull()
+
+        assertTrue(failure is CancellationException)
+        assertFalse(coordinator.state is AdminSessionState.Authenticated)
+        assertEquals(0, auth.signOutCalls)
     }
 
     @Test fun sessionTokensRedactSecretsFromStringRepresentation() {
