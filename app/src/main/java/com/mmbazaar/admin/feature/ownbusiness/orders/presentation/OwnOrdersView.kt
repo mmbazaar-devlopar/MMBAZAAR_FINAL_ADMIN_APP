@@ -4,10 +4,13 @@ import android.graphics.Color
 import android.graphics.Typeface
 import android.text.Editable
 import android.text.TextWatcher
+import android.widget.AdapterView
+import android.widget.ArrayAdapter
 import android.widget.Button
 import android.widget.EditText
 import android.widget.LinearLayout
 import android.widget.ScrollView
+import android.widget.Spinner
 import android.widget.TextView
 import com.mmbazaar.admin.feature.ownbusiness.orders.domain.OwnOrder
 
@@ -49,6 +52,32 @@ class OwnOrdersView(
             })
         }
         content.addView(search, spaced())
+        val filterValues = listOf(
+            "সব স্ট্যাটাস" to "all",
+            "পেন্ডিং" to "pending",
+            "কনফার্মড" to "confirmed",
+            "প্রসেসিং" to "processing",
+            "সাপ্লায়ার অর্ডার" to "supplier_ordered",
+            "শিপড" to "shipped",
+            "ডেলিভার্ড" to "delivered",
+            "বাতিল" to "cancelled"
+        )
+        val filter = Spinner(context).apply {
+            adapter = ArrayAdapter(
+                context,
+                android.R.layout.simple_spinner_item,
+                filterValues.map { it.first }
+            ).also { it.setDropDownViewResource(android.R.layout.simple_spinner_dropdown_item) }
+            onItemSelectedListener = object : AdapterView.OnItemSelectedListener {
+                override fun onItemSelected(
+                    parent: AdapterView<*>?, view: android.view.View?, position: Int, id: Long
+                ) {
+                    actions.onStatusFilter(filterValues[position].second)
+                }
+                override fun onNothingSelected(parent: AdapterView<*>?) = Unit
+            }
+        }
+        content.addView(filter, spaced())
         content.addView(list, spaced())
         addView(content)
     }
