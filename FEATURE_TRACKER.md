@@ -441,3 +441,15 @@ Moved Android Keystore and SharedPreferences token operations to `Dispatchers.IO
 Added `SupabaseAuthClientTest.kt` with deterministic fake-transport cases for password sign-in/token persistence, minimal user identity projection, expired-session refresh-token rotation, local cleanup after remote sign-out failure, and HTTPS-only project configuration. Added JVM `org.json` test dependency. Added a coroutine concurrency regression test to `AdminAuthenticationDomainTest.kt` proving a sign-out waits for an in-flight sign-in operation and final state is serialized.
 
 **Status:** test source added; tests NOT RUN. The environment has Kotlin 1.9.0 but no Gradle executable, no Gradle wrapper and no Android SDK. No test result is claimed. CORE-001 remains IN PROGRESS / NOT VERIFIED.
+
+## 32. CORE-001 transient session-restore failure handling — 2026-12-29
+
+**State:** MIGRATED (target source correction and regression case added; JUnit/Android verification pending).
+
+Review found that AdminSessionCoordinator.restoreSession() treated every exception as proof of a rejected session and called signOut(). A temporary network/identity lookup failure therefore cleared the locally stored refresh-token session and prevented retry when connectivity returned.
+
+Changed app/src/main/java/com/mmbazaar/admin/core/auth/AdminSessionCoordinator.kt: generic restore failures now return Failed without clearing the stored session. Confirmed identity denial still clears the session through the existing denial path; invalid refresh-token responses are still handled by SupabaseAuthClient. Added transientRestoreFailurePreservesSessionForRetry to AdminAuthenticationDomainTest.kt.
+
+**Verification:** Target-main source files were reread and exact content verified. A local Kotlin 1.9.0 coroutine harness exercising the equivalent coordinator/resolver/policy logic passed the targeted assertion: transient restore failure returns Failed and does not call sign-out. This is not execution of the repository JUnit suite or byte-for-byte compilation of the complete Android project. JUnit/Gradle/Android tests remain NOT RUN because Gradle wrapper/executable and Android SDK are unavailable. No backend/database/production changes.
+
+CORE-001 remains IN PROGRESS / NOT VERIFIED / NOT ACCEPTED. Remaining: execute repository JUnit and Android build in an approved toolchain, verify actual network recovery/session retry, resolve backend identity predicate defects through an approved migration, and complete live Auth/RLS/role tests.
