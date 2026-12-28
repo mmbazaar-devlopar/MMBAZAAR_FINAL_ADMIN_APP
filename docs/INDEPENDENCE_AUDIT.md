@@ -417,7 +417,7 @@ The reader is not host-wired and the screen remains unrouted. Activity Result li
 
 - Own Products owns catalogue metadata and image/category/selling-price operations.
 - Own Inventory owns current stock projection and stock adjustment. It reads the RLS-protected `own_products` projection under `own_products_admin_all` / `private.can_manage_products()`.
-- Existing stock-adjustment RPC remains the only Inventory stock writer. It updates the legacy `products` compatibility surface; the existing synchronization trigger mirrors stock to `own_products`. Target does not directly patch either table for stock.
+- Existing stock-adjustment RPC remains the only Inventory stock writer. It updates the legacy `products` compatibility surface; the existing synchronization trigger mirrors stock to `own_products`. Target does not directly patch either table for stock. After a successful adjustment the controller marks the local projection stale and requires an authoritative reload, avoiding stale cross-feature cost projections.
 - Shared Auth is the only owner of tokens and authenticated REST transport. Inventory has no token access, independent Supabase client or cross-sector repository access.
 - Current product count/stock units/stock value are calculated from the protected current product projection. Target does not call the legacy summary RPC because its historical purchase/adjustment and sales/COGS/gross-profit fields are filtered by current product ownership and can change historical attribution.
 - Inventory does not own purchase entry or purchase-cost writes. Those belong to OWN-004 Purchases.
