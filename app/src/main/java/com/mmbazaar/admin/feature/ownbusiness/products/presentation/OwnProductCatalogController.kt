@@ -116,8 +116,10 @@ class OwnProductCatalogController(
     }
 
     fun save() {
+        if (mutableState.value.isSaving) return
         val draft = mutableState.value.draft ?: return
         scope.launch {
+            if (mutableState.value.isSaving) return@launch
             val price = draft.sellingPrice.trim().toBigDecimalOrNull()
             val previous = draft.previousPrice.trim().takeIf(String::isNotEmpty)
                 ?.toBigDecimalOrNull()
