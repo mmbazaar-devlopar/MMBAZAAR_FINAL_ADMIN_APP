@@ -4,6 +4,7 @@ import com.mmbazaar.admin.core.auth.AuthenticatedSupabaseRequest
 import com.mmbazaar.admin.core.auth.AuthenticatedSupabaseRestGateway
 import com.mmbazaar.admin.core.auth.SupabaseHttpException
 import com.mmbazaar.admin.feature.ownbusiness.products.domain.OwnProduct
+import com.mmbazaar.admin.feature.ownbusiness.products.domain.OwnProductCategory
 import com.mmbazaar.admin.feature.ownbusiness.products.domain.OwnProductPolicy
 import com.mmbazaar.admin.feature.ownbusiness.products.domain.OwnProductRepository
 import org.json.JSONArray
@@ -41,6 +42,34 @@ class SupabaseOwnProductRepository(
             offset += PAGE_SIZE
         }
         return result
+    }
+
+    override suspend fun fetchCategories(): List<OwnProductCategory> {
+        val response = gateway.executeAuthenticated(
+            AuthenticatedSupabaseRequest(
+                method = "GET",
+                pathAndQuery = "$CATEGORY_PATH?select=id,name,parent_id&is_active=eq.true&order=sort_order.asc"
+            )
+        )
+        requireSuccess(response.statusCode)
+        val rows = JSONArray(response.body)
+        return buildList(rows.length()) {
+            for (index in 0 until rows.length()) {
+                val row = rows.getJSONObject(index)
+                val id = row.optString("id").trim()
+                val name = row.optString("name").trim()
+                if (id.isNotEmpty() && name.isNotEmpty()) {
+                    add(
+                        OwnProductCategory(
+                            id = id,
+                            name = name,
+                            parentId = if (row.isNull("parent_id")) null
+                                else row.optString("parent_id").trim().takeIf(String::isNotEmpty)
+                        )
+                    )
+                }
+            }
+        }
     }
 
     override suspend fun saveProduct(product: OwnProduct): OwnProduct {
