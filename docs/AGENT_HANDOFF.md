@@ -372,7 +372,7 @@ Inventory reads current stock/cost from RLS-protected `own_products`, calculates
 
 The legacy summary RPC is not called because it also returns historical purchase/adjustment and sales/COGS/gross-profit fields filtered by current product owner. Target shows current product count, stock units and stock value only.
 
-The view is not routed; backend auth defects remain. Gradle/JUnit/Android compile, UI and device tests NOT RUN because Gradle/wrapper and Android SDK are unavailable. No APK or backend mutation. OWN-003 remains IN PROGRESS / NOT VERIFIED.
+The view is not routed; backend auth defects remain. Standalone kotlinc domain smoke harness passed 11 assertions across Inventory adjustment and Purchases validation/rounding; this is not the repository JUnit suite or Android build. Gradle/JUnit/Android compile, UI and device tests NOT RUN because Gradle/wrapper and Android SDK are unavailable. No APK or backend mutation. OWN-003 remains IN PROGRESS / NOT VERIFIED.
 
 ## 40. OWN-004 Own Purchases implementation continuation — 2026-12-29
 
@@ -386,4 +386,4 @@ Target `main` adds:
 
 Purchases uses the narrow read-only `OwnProductDirectory` contract to select a product; it owns only the purchase RPC operation. Live read-only inspection confirmed the purchase RPC's product-role guard, weighted-average cost update, purchase ledger insert, unit_cost numeric(12,2) and total_cost numeric(14,2). Target rounds unit cost to two decimals, checks numeric bounds, preserves required vendor name and allows zero unit cost as the live RPC does. No live purchase RPC or database mutation.
 
-Historical purchase totals/lists remain hidden due current product owner filtering. The purchase view is not routed. Gradle/JUnit/Android compile/UI/runtime tests NOT RUN; no APK. OWN-004 remains IN PROGRESS / NOT VERIFIED.
+Historical purchase totals/lists remain hidden due current product owner filtering. The purchase view is not routed. Standalone kotlinc domain smoke harness passed 11 assertions across Inventory adjustment and Purchases validation/rounding; this is not the repository JUnit suite or Android build. Gradle/JUnit/Android compile/UI/runtime tests NOT RUN; no APK. OWN-004 remains IN PROGRESS / NOT VERIFIED.
