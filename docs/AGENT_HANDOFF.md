@@ -61,7 +61,7 @@ Every capability record includes source location/behavior/reusable code/defects/
 
 ## 6. Current verified project checkpoint
 
-- Target repository is documentation/specification stage; no Android source migration is claimed.
+- Target repository now contains an initial Android app scaffold; no business-feature migration or authentication integration is claimed.
 - Dashboard source audit is recorded; implementation/runtime verification remains pending.
 - Dashboard is not a project-wide gate. Orders proceeds when its own source, backend, policy and test dependencies are ready.
 - Refund, adjustment, Own Business financial reconciliation, supplier remittance allocation and other insufficiently evidenced cases remain NOT VERIFIED/OPEN.
@@ -75,8 +75,8 @@ Treat older audit summaries as historical leads, not fresh proof. Re-fetch curre
 2. Continue complete source Admin App feature inventory, then User App/Website and backend contract audit.
 3. Classify each capability A/B/C using evidence and map source-to-target ownership.
 4. Stop repeating the completed Dashboard source audit; retain findings for its normal implementation.
-5. Establish the Android foundation and select the next capability by its own readiness/dependencies.
-6. Orders and Dashboard are independent delivery items unless a concrete shared contract proves otherwise.
+5. The initial Android foundation scaffold now exists; verify/build it when the Android toolchain is available.
+6. Continue source-level mapping of Admin authentication/session and shell, then verify backend Auth/RLS/API contracts before implementing secure sign-in. Orders and Dashboard remain independent delivery items.
 
 ## 8. Handoff report
 
@@ -100,3 +100,16 @@ No application code or backend was changed in that audit checkpoint. No build/te
 ## 10. Owner direction — Dashboard gate removed
 
 The owner explicitly removed the Dashboard-first sequencing rule. Do not block Orders on Dashboard acceptance and do not spend sessions repeating the Dashboard audit. Keep the findings in `FEATURE_TRACKER.md` and implement Dashboard as a normal feature when its own delivery slot is ready. Continue the new Admin App according to target architecture, three-sector boundaries, approved business rules, backend contracts, security and testing. Ask only for genuine unresolved business decisions or approval-bound actions.
+
+
+## 11. Android foundation implementation handoff — 2026-12-29
+
+Target `main` now contains an initial single-module Android project scaffold. See `docs/ANDROID_FOUNDATION.md` and CORE-000 in `FEATURE_TRACKER.md`.
+
+Files added: `settings.gradle.kts`, `build.gradle.kts`, `gradle.properties`, `.gitignore`, `app/build.gradle.kts`, `app/src/main/AndroidManifest.xml`, `app/src/main/res/values/strings.xml`, `app/src/main/java/com/mmbazaar/admin/MainActivity.kt`. The launcher screen is intentionally informational only. No login, permissions, sector access, business data or backend operations are simulated.
+
+Source Admin build baseline was freshly checked read-only at commit `61238507665b0f7abcc3828fe9992548359a946a`: AGP 8.10.0, Kotlin 2.2.10, compileSdk 36, targetSdk 36, universal minSdk 24 / legacy minSdk 23, Java 17. Target uses minSdk 23 to preserve the lower historical source variant; this choice still needs device/build verification.
+
+Verification limitation: environment has Java 21 but no Gradle executable and no Android SDK configured. No Gradle wrapper JAR/scripts were available in source/Target and none were invented. Build, lint, tests, install and runtime verification are NOT RUN. No APK was built and no backend/database was changed.
+
+Next task: inspect source Admin authentication/session and shell workflows, then inspect current Supabase Auth/RLS/API contracts read-only. Implement only after the actual auth contract and authorization rules are verified. Continue other safe feature mapping if auth evidence is unavailable.
