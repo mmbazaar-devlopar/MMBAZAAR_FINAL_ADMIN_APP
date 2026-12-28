@@ -1,87 +1,101 @@
-# FEATURE TRACKER
+# FEATURE TRACKER — CAPABILITY INVENTORY AND MIGRATION STATUS
 
-Status legend: NOT STARTED / IN PROGRESS / BLOCKED / IMPLEMENTED / VERIFIED / ACCEPTED.
+**Target:** MM BAZAAR FINAL ADMIN APP  
+**Write branch:** `main` only  
+**Scope authority:** Target architecture and approved feature plan. Source Admin App is the Existing Functionality Reference Source, not the full feature specification.
 
-This tracker records the target capability map. No application feature is claimed implemented or verified by creating these planning documents.
+## 1. Three-sector target inventory
 
-| Area | Capability | Status | Acceptance evidence / notes |
-|---|---|---|---|
-| Core | Authentication and session | NOT STARTED | Backend and UI session behavior verified |
-| Core | Sector access and navigation | NOT STARTED | Only authorized sectors shown and enforced |
-| Core | Admin/staff/roles/permissions | NOT STARTED | RLS/RPC and UI tests |
-| Core | Notifications and activity logs | NOT STARTED | Events and audit records verified |
-| Own Business | Dashboard | IN PROGRESS / SOURCE GATE | Preserve source project's Dashboard acceptance gate; audit before migration |
-| Own Business | Products/catalog | NOT STARTED | Existing capability mapped and migrated |
-| Own Business | Inventory and stock movements | NOT STARTED | Stock ledger and edge cases verified |
-| Own Business | Purchases and costs | NOT STARTED | Source records reconcile |
-| Own Business | Orders and customers | NOT STARTED | Do not start dependent work before Dashboard gate passes where required |
-| Own Business | Finance and reports | NOT STARTED | Ledger/dashboard reconciliation |
-| Supplier | Supplier management and API | NOT STARTED | Existing integration and settings verified |
-| Supplier | Product import and pricing | NOT STARTED | Price calculation and mapping verified |
-| Supplier | Orders and forwarding | NOT STARTED | Current supplier handoff contract verified |
-| Supplier | Profit/remittance/expense ledger | NOT STARTED | COD excluded from MM BAZAAR cash; reconciled |
-| Reseller | Reseller profiles and approvals | NOT STARTED | Role and isolation tests |
-| Reseller | Base product price and margin | NOT STARTED | Base price immutable to reseller; snapshots persist |
-| Reseller | Reseller order submission | NOT STARTED | Reseller submits own customer order |
-| Reseller | MM BAZAAR customer collection | NOT STARTED | Collection source and ledger reconciled |
-| Reseller | Fulfilment and delivery | BLOCKED | Physical responsibility and courier flow require confirmation |
-| Reseller | Reseller payable and settlement | BLOCKED | Settlement timing and deductions require confirmation |
-| Cross-sector | Global overview | NOT STARTED | Metrics clearly labelled; no mixed cash claims |
-| Cross-sector | Security and audit | NOT STARTED | Backend permission and audit tests |
-| Cross-sector | Integration tests | NOT STARTED | User App, Website, APIs and Admin App contracts |
+The single Android app has three separately governed sectors:
+- **MM BAZAAR** — Own Business.
+- **MM BAZAAR (Supplier)** — Supplier Business.
+- **MM BAZAAR (Reseller)** — Reseller Business.
 
-## Completion rule
+Core administration and neutral platform capabilities support the sectors without merging their business rules or ledgers.
 
-A module is not complete because a directory, placeholder screen, plan or documentation entry exists. Update status only with implementation evidence. VERIFIED requires actual checks and recorded results. ACCEPTED requires the applicable acceptance criteria to be met.
+## 2. Source classification
 
+Use one classification per logical capability, based on current source/backend evidence:
+- `EXISTING_AND_WORKING` — reuse proven UI/components/logic/adapters/tests.
+- `EXISTING_BUT_INCORRECT_OR_INCOMPLETE` — preserve safe parts, correct defects and complete gaps.
+- `MISSING_FROM_SOURCE` — develop because Target scope requires it.
+- `DUPLICATE_OR_RETIREMENT_REVIEW` — investigate; no retirement without evidence and explicit approval.
+- `NOT CLASSIFIED` — audit evidence is not yet sufficient.
 
-## Architecture-wide acceptance rules
+## 3. Required capability record
 
-- Every logical feature, including small capabilities within a larger module, must have an explicit responsibility and boundary.
-- Feature-owned UI/state, domain rules, validation, data access, error/loading states, permissions, tests and documentation must be independently maintained where applicable.
-- No direct dependency on another feature's private implementation or data access; cross-feature communication uses explicit contracts.
-- Changes or failures in one feature must not unintentionally break unrelated features.
-- Shared technical infrastructure is reusable, but business rules, state and financial ownership remain with their owning sector/feature.
-- Do not split every tiny UI control into a Gradle module; split at genuine capability boundaries.
-- All repository work is performed directly on main. No other branch or pull request may be created or used.
+Every feature and meaningful sub-feature must have a record with all fields below. Add rows or link a detailed inventory document as the source audit progresses.
 
-## Migration evidence and status rules
+| Field | Required evidence |
+|---|---|
+| Capability ID | Stable unique identifier |
+| Sector / canonical owner | MM BAZAAR / Supplier / Reseller / Core and one owner |
+| Target requirement | Approved target capability and acceptance criteria |
+| Source location | Repository, module, file, screen/route, actions and callers; or evidence of absence |
+| Existing functionality | Observed user behavior, validation, states and transitions |
+| Source classification | A/B/C or duplicate review; no guesses |
+| Reusable code | UI/components/navigation/logic/adapters/tests and why safe |
+| Required corrections | Root cause, defects, security/financial issues |
+| Missing capabilities | Target-required behavior absent from source |
+| Backend dependencies | Tables/views/RPCs/triggers/RLS/Edge Functions/APIs/external services |
+| Permissions and data ownership | Sector/module/action/record scope and canonical data writer |
+| Target location | Target owner, module/package/path and public contract |
+| Independence requirements | Allowed/forbidden imports, calls, writes, state/config boundaries |
+| Test cases | Domain, UI/state, contract, permission, integration, financial and regression cases |
+| Test evidence | Exact run/result; unrun checks clearly marked |
+| Migration status | NOT AUDITED / AUDITED / MAPPED / READY / MIGRATED / TESTING / VERIFIED / ACCEPTED / BLOCKED |
+| Open decisions / risks | Business-policy, access, integration and safety blockers |
 
-The tracker status above describes implementation capability status. Source migration progress must additionally be recorded using these states: NOT AUDITED / AUDITED / MAPPED / READY / MIGRATED / VERIFIED / ACCEPTED / BLOCKED.
+## 4. Target capability map — initial status
 
-For every capability, add or link a record containing:
-- stable capability ID and sector/canonical owner;
-- source module, files, screen/route and callers;
-- existing behavior, actions, validation and state transitions;
-- backend tables, views, RPCs, triggers, RLS, APIs and external integrations;
-- permissions, data/financial ownership and dependencies;
-- target mapping, known gaps and migration notes;
-- test/acceptance criteria, regression evidence and verification level.
+These are target capability groups, not claims of source audit or implementation. Unless explicit evidence is linked, source classification is **NOT CLASSIFIED** and migration status is **NOT AUDITED**.
 
-Do not mark a capability MIGRATED merely because code was copied or a screen was created. VERIFIED requires actual checks and evidence. ACCEPTED requires all applicable acceptance criteria, including preserved behavior, to pass.
+| ID | Sector / area | Capability group | Source classification | Migration status | Acceptance focus |
+|---|---|---|---|---|---|
+| CORE-001 | Core | Authentication and session | NOT CLASSIFIED | NOT AUDITED | Session lifecycle, expiry, secure routing |
+| CORE-002 | Core | Sector access and navigation | NOT CLASSIFIED | NOT AUDITED | Authorized sector entry and isolation |
+| CORE-003 | Core | Admin/staff/roles/permissions | NOT CLASSIFIED | NOT AUDITED | Backend enforcement and audit |
+| CORE-004 | Core | Notifications and activity logs | NOT CLASSIFIED | NOT AUDITED | Event source, permissions, reliability |
+| OWN-001 | MM BAZAAR | Dashboard | NOT CLASSIFIED | AUDITED / GATE NOT PASSED* | Financial reconciliation and dashboard gate |
+| OWN-002 | MM BAZAAR | Products/catalog/search | NOT CLASSIFIED | NOT AUDITED | Canonical product ownership and validation |
+| OWN-003 | MM BAZAAR | Inventory/stock movements/adjustments | NOT CLASSIFIED | NOT AUDITED | Stock ledger and invariants |
+| OWN-004 | MM BAZAAR | Purchases and costs | NOT CLASSIFIED | NOT AUDITED | Purchase/COGS source reconciliation |
+| OWN-005 | MM BAZAAR | Orders and customers | NOT CLASSIFIED | BLOCKED* | Dependent work waits for Dashboard ACCEPTED |
+| OWN-006 | MM BAZAAR | Sales, collections and delivery | NOT CLASSIFIED | NOT AUDITED | Payment ownership and status |
+| OWN-007 | MM BAZAAR | Expenses, finance and reports | NOT CLASSIFIED | NOT AUDITED | Sector ownership and reconciliation |
+| SUP-001 | Supplier | Supplier management/API/configuration | NOT CLASSIFIED | NOT AUDITED | Credentials, contracts, isolation |
+| SUP-002 | Supplier | Product import/catalogue/pricing | NOT CLASSIFIED | NOT AUDITED | Mapping, duplicate prevention, pricing basis |
+| SUP-003 | Supplier | Orders/forwarding/fulfillment status | NOT CLASSIFIED | NOT AUDITED | Existing handoff contract |
+| SUP-004 | Supplier | Earned profit/receivable/remittance | NOT CLASSIFIED | NOT AUDITED | Approved recognition policy, reconciliation |
+| SUP-005 | Supplier | COD settlement/delivery expense/adjustments | NOT CLASSIFIED | NOT AUDITED | COD excluded from MM cash; open adjustment rules |
+| SUP-006 | Supplier | Supplier reports/dashboard | NOT CLASSIFIED | NOT AUDITED | Consistent source and date basis |
+| RES-001 | Reseller | Reseller profiles/approval/access | NOT CLASSIFIED | NOT AUDITED | Per-reseller isolation |
+| RES-002 | Reseller | Base price and reseller margin | NOT CLASSIFIED | NOT AUDITED | Immutable base price and snapshots |
+| RES-003 | Reseller | Reseller order submission | NOT CLASSIFIED | NOT AUDITED | Order ownership and validation |
+| RES-004 | Reseller | MM BAZAAR customer collection | NOT CLASSIFIED | NOT AUDITED | Collection source and ledger |
+| RES-005 | Reseller | Fulfillment and delivery | NOT CLASSIFIED | BLOCKED | Physical/courier responsibilities OPEN |
+| RES-006 | Reseller | Reseller payable and settlement | NOT CLASSIFIED | BLOCKED | Timing/deductions/payout rules OPEN |
+| XSEC-001 | Cross-sector | Authorized global overview | NOT CLASSIFIED | NOT AUDITED | Clearly labelled sector projections |
+| XSEC-002 | Cross-sector | Integration/security/regression | NOT CLASSIFIED | NOT AUDITED | Contracts, RLS, permissions and isolation |
 
-## Mandatory migration order
+* OWN-001 status is based on the prior Dashboard audit/report checkpoint. It is not an acceptance claim. OWN-005 is blocked only for work dependent on Dashboard gate; independent discovery may proceed.
 
-1. Current source Admin App and backend audit.
-2. Complete feature inventory and source-to-target mapping.
-3. Own Business Dashboard migration, functional/financial checks and regression checks.
-4. Dashboard acceptance gate.
-5. Only after Dashboard is ACCEPTED, begin dependent Orders work.
-6. Continue remaining capabilities in dependency order, then cross-feature/security/integration/financial regression.
+## 5. Mandatory workflow and gates
 
-The old Admin App is the Existing Functionality Reference Source; this repository's master architecture is the Target Structure. Existing working behavior must be preserved unless a change or retirement is explicitly approved. Before adding a capability, check for an existing canonical implementation to prevent duplication.
+`AUDIT → CLASSIFY → MAP → REUSE / CORRECT / DEVELOP → MIGRATE → TEST → REGRESSION TEST → ACCEPT`
 
+Dashboard is a hard gate before dependent Orders implementation/migration. No Orders dependency may bypass it. The Supplier recognition policy is binding: Earned Profit only when delivered and commission confirmed due; unpaid amount is Receivable; actual remittance is Cash Received and reduces receivable; Supplier COD is never MM BAZAAR cash or revenue.
 
-## Required source classification and migration tracking
+## 6. Status semantics
 
-The target feature list is authoritative for required scope. The old Admin App is only the reference source for what currently exists; it is not assumed to contain every target capability.
+- NOT AUDITED: no adequate source/backend audit.
+- AUDITED: observed source/backend evidence recorded.
+- MAPPED: canonical target owner/path and dependencies documented.
+- READY: requirements/design/dependencies/test criteria ready.
+- MIGRATED: code integrated into Target.
+- TESTING: checks in progress.
+- VERIFIED: applicable checks actually passed with evidence.
+- ACCEPTED: all acceptance criteria and required gates passed.
+- BLOCKED: unresolved business rule, dependency, access or safety issue prevents progress.
 
-For every capability and logical sub-capability, record one source classification:
-- `EXISTING_AND_WORKING` — proven behavior/code can be reused and migrated.
-- `EXISTING_BUT_DEFECTIVE_OR_INCOMPLETE` — safe parts reused; defects corrected and missing behavior completed before acceptance.
-- `MISSING_FROM_SOURCE` — required target feature must be newly developed.
-- `DUPLICATE_OR_RETIREMENT_REVIEW` — investigate overlap; removal requires explicit approval.
-
-Add to each capability's record: source path/module/screen and callers (or evidence of absence), target sector/owner/path, current behavior, reusable UI/code, defects/gaps, backend tables/views/RPC/RLS/API, permissions, dependencies, financial effects, test cases, regression evidence and unresolved decisions.
-
-Do not classify capabilities without inspecting current source and backend evidence. Do not mark a copied screen as migrated or a planned test as passed. Update statuses only from actual work and observed results. See `docs/FEATURE_MIGRATION_STRATEGY.md` for the complete workflow and acceptance definitions.
+A plan, file copy, placeholder, unexecuted test or old summary is not verification. Update this tracker and linked independence audit after each bounded capability.
