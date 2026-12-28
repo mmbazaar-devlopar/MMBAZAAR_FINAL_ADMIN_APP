@@ -114,7 +114,12 @@ class OwnPurchaseController(
                     success = "ক্রয়ের তথ্য সংরক্ষিত হয়েছে। ইনভেন্টরি রিফ্রেশ করলে নতুন স্টক দেখা যাবে।"
                 )
             } catch (cancelled: CancellationException) {
-                mutableState.value = mutableState.value.copy(isSaving = false)
+                // Cancellation may arrive after the server committed but before the response.
+                mutableState.value = mutableState.value.copy(
+                    isSaving = false,
+                    purchaseOutcomeUnknown = true,
+                    error = "অনুরোধ বাতিল হলেও সার্ভারে ক্রয়টি সংরক্ষিত হয়ে থাকতে পারে। ক্রয় ও স্টক লেজার যাচাই না করে আবার জমা দেবেন না।"
+                )
                 throw cancelled
             } catch (failure: Exception) {
                 val outcomeUnknown = failure is OwnPurchaseOutcomeUnknownException
