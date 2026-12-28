@@ -102,7 +102,8 @@ class SupabaseOwnInventoryRepository(
     }
 
     private companion object {
-        const val PRODUCTS_PATH = "/rest/v1/own_products"\n        const val PAGE_SIZE = 500
+        const val PRODUCTS_PATH = "/rest/v1/own_products"
+        const val PAGE_SIZE = 500
         const val INVENTORY_SUMMARY_RPC = "/rest/v1/rpc/admin_get_own_inventory_summary"
         const val ADJUST_STOCK_RPC = "/rest/v1/rpc/admin_adjust_own_product_stock"
     }
