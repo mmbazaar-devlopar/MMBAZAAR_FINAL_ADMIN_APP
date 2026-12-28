@@ -41,4 +41,4 @@ No route/navigation exposure is added. This is a bounded read-only slice, not fu
 
 ## Verification
 
-Files are source-level changes only. JUnit/Gradle/Android compile, UI/device and authenticated live RPC tests are NOT RUN because no Gradle executable/wrapper or Android SDK is available in the current environment. No live RPC invocation, database mutation, migration, production change or APK build.
+A standalone kotlinc smoke harness for equivalent Own Orders domain/controller logic passed five assertions covering load, search, status filtering and 403 denial. This is not the repository JUnit suite or a full-source Android compile. Repository adapter/controller JUnit, Android compile, UI/device and authenticated live RPC tests are NOT RUN because no Gradle executable/wrapper or Android SDK is available. No live RPC invocation, database mutation, migration, production change or APK build.
