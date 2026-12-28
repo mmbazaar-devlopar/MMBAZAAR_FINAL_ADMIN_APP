@@ -62,7 +62,7 @@ These are target capability groups, not claims of source audit or implementation
 | OWN-003 | MM BAZAAR | Inventory/stock movements/adjustments | AUDITED (partial) | AUDITED (partial; NOT VERIFIED) | Purchase/adjustment RPCs, RLS and summary mapped; stock source, historical sector classification and reconciliation tests pending |
 | OWN-004 | MM BAZAAR | Purchases and costs | AUDITED (purchase-ledger path partial) | AUDITED (partial; NOT VERIFIED) | Own purchase RPC and weighted-average cost update inspected; other expense/purchase workflows and reconciliation pending |
 | OWN-005 | MM BAZAAR | Orders and customers | AUDITED (source + backend partial) | AUDITED (partial; migration blocked on unsafe delete/refund semantics and auth) | Legacy order list/actions and live RPC/RLS/schema mapped; split supplier fulfillment ownership and resolve destructive delete/refund accounting before implementation |
-| OWN-006 | MM BAZAAR | Sales, collections and delivery | NOT CLASSIFIED | NOT AUDITED | Payment ownership and status |
+| OWN-006 | MM BAZAAR | Sales, collections and delivery | AUDITED (partial; collection capability absent in inspected contract) | AUDITED (partial; NOT VERIFIED) | Order delivery/courier fields mapped; no own customer payment-receipt status or collection ledger found in live schema |
 | OWN-007 | MM BAZAAR | Expenses, finance and reports | AUDITED (partial) | AUDITED (partial; NOT VERIFIED) | Live summary formulas, expense RLS and source attribution gaps mapped; source/reconciliation and expense retention decisions pending |
 | SUP-001 | Supplier | Supplier management/API/configuration | NOT CLASSIFIED | NOT AUDITED | Credentials, contracts, isolation |
 | SUP-002 | Supplier | Product import/catalogue/pricing | NOT CLASSIFIED | NOT AUDITED | Mapping, duplicate prevention, pricing basis |
@@ -259,3 +259,9 @@ SupabaseClient source stores sessions AES-GCM encrypted with Android Keystore, s
 - The Finance summary has no date range parameter; most metrics are all-time, with separate today/month product GMV. Expenses are aggregated across all rows. Expense delete physically removes records.
 
 **Tests/evidence:** pure FinanceMetricsPolicy tests cover expense rate, supplier/own projections, refund exclusion and payable amount selection. No live financial reconciliation, source attribution, refund accounting, expense retention, supplier remittance matching or permission tests were run. OWN-007 remains AUDITED (partial), not verified.
+
+## 14. OWN-006 Own sales, collections and delivery audit — 2026-12-29
+
+Old Admin order UI and live order contract were cross-checked with User App/Website checkout. Delivery workflow stores courier service/tracking in `orders.courier_info` and order status history; order payment fields are only `payment_method` and `trx_id`. `admin_update_order_status` changes fulfillment status and inventory/supplier billing but does not record customer cash receipt or online payment verification. The orders schema has no payment_status/paid_at/collection record, and a read-only table inventory found no own sales, payment, cash-collection, delivery or refund ledger tables. The only dedicated collection-like table family discovered is supplier COD settlement.
+
+Therefore, delivered status must not be treated as proof that MM BAZAAR received customer payment. No collection ownership, COD handover, payment verification or refund cash movement may be invented. OWN-006 remains AUDITED (partial) / NOT VERIFIED; a business decision and backend contract are required before implementing own customer collection and reconciliation.
