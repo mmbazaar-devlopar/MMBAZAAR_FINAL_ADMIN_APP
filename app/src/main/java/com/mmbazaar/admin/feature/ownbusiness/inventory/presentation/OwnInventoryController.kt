@@ -104,8 +104,26 @@ class OwnInventoryController(
                 val previous = latest.products.firstOrNull { it.id == productId }
                 val updated = if (previous == product) projected else
                     OwnInventoryProjection.afterPurchase(previous ?: product, quantity, unitCost)
+                val previousStockValue = previous?.purchaseUnitCost
+                    ?.multiply(BigDecimal.valueOf(previous.stock.toLong())) ?: BigDecimal.ZERO
+                val nextStockValue = updated.purchaseUnitCost
+                    .multiply(BigDecimal.valueOf(updated.stock.toLong()))
+                val summary = latest.snapshot?.summary?.let { currentSummary ->
+                    currentSummary.copy(
+                        stockUnits = currentSummary.stockUnits + quantity,
+                        stockValue = currentSummary.stockValue.add(nextStockValue.subtract(previousStockValue)),
+                        purchaseTotal = currentSummary.purchaseTotal.add(
+                            unitCost.multiply(BigDecimal.valueOf(quantity.toLong()))
+                                .setScale(2, java.math.RoundingMode.HALF_UP)
+                        ),
+                        purchaseUnits = currentSummary.purchaseUnits + quantity
+                    )
+                }
                 mutableState.value = latest.copy(
                     products = latest.products.map { if (it.id == productId) updated else it },
+                    snapshot = latest.snapshot?.let { snapshot ->
+                        if (summary == null) snapshot else snapshot.copy(summary = summary)
+                    },
                     busyProductIds = latest.busyProductIds - productId,
                     success = "ক্রয়ের তথ্য সংরক্ষিত হয়েছে। স্টক ও গড় ক্রয়মূল্য আপডেট হয়েছে।",
                     historyNeedsRefresh = true
@@ -148,8 +166,19 @@ class OwnInventoryController(
             try {
                 repository.adjustStock(productId, delta, reason.trim())
                 val latest = mutableState.value
+                val summary = latest.snapshot?.summary?.let { currentSummary ->
+                    currentSummary.copy(
+                        stockUnits = currentSummary.stockUnits + delta,
+                        stockValue = currentSummary.stockValue.add(
+                            product.purchaseUnitCost.multiply(BigDecimal.valueOf(delta.toLong()))
+                        )
+                    )
+                }
                 mutableState.value = latest.copy(
                     products = latest.products.map { if (it.id == productId) updated else it },
+                    snapshot = latest.snapshot?.let { snapshot ->
+                        if (summary == null) snapshot else snapshot.copy(summary = summary)
+                    },
                     busyProductIds = latest.busyProductIds - productId,
                     success = "স্টক সমন্বয় সংরক্ষিত হয়েছে।",
                     historyNeedsRefresh = true
