@@ -56,7 +56,7 @@ These are target capability groups, not claims of source audit or implementation
 | CORE-002 | Core | Sector access and navigation | NOT CLASSIFIED | NOT AUDITED | Authorized sector entry and isolation |
 | CORE-003 | Core | Admin/staff/roles/permissions | NOT CLASSIFIED | NOT AUDITED | Backend enforcement and audit |
 | CORE-004 | Core | Notifications and activity logs | NOT CLASSIFIED | NOT AUDITED | Event source, permissions, reliability |
-| OWN-001 | MM BAZAAR | Dashboard | NOT CLASSIFIED | AUDITED / GATE NOT PASSED* | Financial reconciliation and dashboard gate |
+| OWN-001 | MM BAZAAR | Dashboard | EXISTING_BUT_INCORRECT_OR_INCOMPLETE | AUDITED / GATE NOT PASSED* | Source audit checkpoint recorded below; financial reconciliation and gate remain open |
 | OWN-002 | MM BAZAAR | Products/catalog/search | NOT CLASSIFIED | NOT AUDITED | Canonical product ownership and validation |
 | OWN-003 | MM BAZAAR | Inventory/stock movements/adjustments | NOT CLASSIFIED | NOT AUDITED | Stock ledger and invariants |
 | OWN-004 | MM BAZAAR | Purchases and costs | NOT CLASSIFIED | NOT AUDITED | Purchase/COGS source reconciliation |
@@ -109,3 +109,34 @@ This tracker is the operational source for selecting the next task. On owner ins
 ## Continuous execution rule
 
 This tracker determines the next engineering task. On “কাজ চালিয়ে যাও” / “continue”, resume the earliest incomplete, unblocked capability in dependency order, verify its evidence, implement when authorized, run tests and update this record. Do not restart verified work or repeatedly ask the owner to select routine tasks. Keep audit, mapping, implementation, test, verification and acceptance states distinct. Dashboard gate blocks dependent Orders only; record safe independent work that can continue. Follow `docs/CONTINUOUS_EXECUTION_PLAN.md`.
+
+
+## 7. Source Admin Dashboard audit checkpoint — 2026-12-29
+
+**Source repository:** `mmbazaar-devlopar/MM_BAZAAR_ADMIN_APP`, `main` commit `61238507665b0f7abcc3828fe9992548359a946a` (read-only).  
+**Target repository checkpoint before this documentation update:** `main` commit `d97fd825884361cb94f4b2c0e0864ad29dbf14a1`.
+
+OWN-001 is classified `EXISTING_BUT_INCORRECT_OR_INCOMPLETE`: the source contains a substantial Dashboard with independent sections, lazy dataset loading, realtime refresh, sales analytics, metrics, executive overview, reports and financial RPC integration. Current code evidence also shows material financial-labeling and presentation issues that must not be copied unchanged.
+
+Audited source locations:
+- `feature/dashboard/dashboard-ui/src/main/java/com/mmbazaar/admin/ui/dashboard/DashboardViewModel.kt` (blob `152f97d62d0b6f8c0b587639da2501c4059d1135`): section-specific dataset loading, mutex-protected refresh, realtime table refresh, separate section load states; finance refresh table set currently includes `supplier_cod_settlements` and `supplier_remittances` but not `supplier_settlement_adjustments`.
+- `feature/dashboard/dashboard-domain/src/main/kotlin/com/mmbazaar/admin/domain/dashboard/DashboardSalesAnalyticsPolicy.kt` (blob `480c58cf2605e64ddfbfac06137f21a7ff5b9285`): Dhaka business-date conversion, delivered/completed filtering, approved-refund exclusion, customer-payable metric explicitly described as GMV-style rather than MM BAZAAR cash revenue.
+- `feature/dashboard/dashboard-domain/src/main/kotlin/com/mmbazaar/admin/domain/dashboard/DashboardStatsMapper.kt` (blob `b285ab3a52cd328f17669314ff801f928e950472`): maps financial RPC fields into DashboardStats; unique customer count also merges users, orders and chats.
+- `feature/dashboard/dashboard-domain/src/main/kotlin/com/mmbazaar/admin/domain/dashboard/DashboardInventorySummaryMapper.kt` (blob `3eb0b7b676c8194f38e84061e99c2652501440f9`): inventory projection intentionally filters to own products; supplier catalogue is not treated as warehouse stock.
+- `feature/dashboard/dashboard-ui/src/main/java/com/mmbazaar/admin/ui/dashboard/ExecutiveOverviewSectionFragment.kt` (blob `862b2ede2ec92bf0933e4a3080a801ad86cff6ef`): executive charts and range controls; code labels the period gross-profit value into the `tvExecRevenue` view, hides month/processing views, and derives charts from delivered customer-payable/order-item snapshots.
+- `feature/dashboard/dashboard-ui/src/main/java/com/mmbazaar/admin/ui/dashboard/StatisticsMetricsSectionFragment.kt` (blob `4bd9a66576914febe076795f72f723c0bf0fb3bd`): displays supplier amount with Bengali label “সাপ্লায়ার থেকে সংগৃহীত” and compares it with remittance; this wording risks presenting supplier-collected COD/product value as MM BAZAAR cash received.
+- `feature/dashboard/dashboard-ui/src/main/java/com/mmbazaar/admin/ui/dashboard/ReportCenterSectionFragment.kt` (blob `6d168d654c0a55c651ef96caa8519d27e60f0eea`): date range controls and PDF/XLSX/HTML/image export; initial date calculations use default `Calendar` timezone and need explicit business-timezone verification.
+- `feature/finance/finance-data/src/main/kotlin/com/mmbazaar/admin/data/finance/SupabaseFinanceRepository.kt` (blob `f1af0954def3a9fb4eef6b7e80d91bcf6082e3e6`): calls `admin_get_dashboard_financial_summary`; expense pagination; expense insert and delete.
+- `supabase/migrations/20261227141152_dashboard_supplier_percentage_profit.sql` (blob `2246b3dbc1f6cd547ee5e269c403cb4d4e22fe65`): RPC includes supplier product sales under backward-compatible `supplier_collected`, excludes supplier COD from cash/revenue by SQL comment, computes supplier expected profit from item sale-price less purchase-price snapshots, sums remittances, and currently does not apply `supplier_settlement_adjustments` in its summary calculation.
+- `supabase/migrations/20261227141112_supplier_percentage_only_profit_ledger.sql` (blob `597cd6b6858afe505e23b1ee61303f0f88ce19e8`): supplier settlement RPC computes delivered-item markup and remittance due; legacy COD/adjustments are exposed for audit but excluded from profit/due. This is source implementation evidence only, not proof that the formula matches every current supplier agreement or that migrations are deployed.
+
+Initial correction/reconciliation items (not accepted findings until all callers/backend/runtime are checked):
+1. Remove/rename any Dashboard presentation that describes supplier-collected COD or supplier product sales as MM BAZAAR “collected” cash.
+2. Trace the Executive Overview revenue/profit view IDs and labels; verify that values are not bound to misleading labels.
+3. Reconcile Dashboard total-sales, revenue, expenses and net-profit definitions by sector and payment ownership; do not treat combined product GMV as MM BAZAAR cash revenue.
+4. Trace `supplier_settlement_adjustments` semantics and decide only from approved rules/contracts whether and where it belongs; refresh behavior currently omits that table.
+5. Verify report date-range timezone and inclusive/exclusive boundaries using Asia/Dhaka.
+6. Verify supplier commission due against each supplier's configured agreement; SQL markup formula alone is insufficient approval.
+7. Verify order status completeness, refund/partial refund behavior, duplicate counting, source records, RLS and authenticated Admin RPC execution.
+
+**Tests:** none run in this source-only audit checkpoint. No Android build, UI/runtime test, SQL execution, live RPC call, authenticated permission test or financial reconciliation was performed. Dashboard gate remains NOT PASSED. Dependent Orders remains blocked.
