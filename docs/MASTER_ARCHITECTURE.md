@@ -260,3 +260,44 @@ Each sector has its own dashboard. Global Overview is an authorized cross-sector
 ## 15. Definition of done
 
 A feature is complete only when its requirements, UI, domain logic, data integration, permission enforcement, error states, tests and documentation are implemented and verified. A screen or placeholder alone is not complete. Do not mark build/test/runtime verification without actually running it.
+
+
+## 16. Feature-level independence (mandatory)
+
+Independence applies to **every feature and every small logical capability**, not only to the three business sectors or their large modules. Every feature must have a clearly bounded responsibility and be independently understandable, testable and changeable.
+
+For each feature/capability, maintain its own responsibility for:
+- UI/screen and navigation entry where applicable;
+- ViewModel, state, events and lifecycle behavior;
+- domain rules, use cases and validation;
+- repository contract and feature-owned data access;
+- loading, empty, success and error states;
+- sector/module/action permission checks;
+- tests for its rules and boundary behavior;
+- relevant documentation and acceptance criteria.
+
+Mandatory isolation rules:
+1. Changing, replacing, disabling or fixing one feature must not unintentionally break an unrelated feature.
+2. A failure in one feature must be contained and must not take down unrelated workflows.
+3. A feature must not directly depend on another feature's private implementation, internal state, database details or repository implementation.
+4. Cross-feature communication must use explicit, narrow and documented contracts, interfaces, events or approved use cases.
+5. A feature must not bypass another feature's ownership by writing directly to its data. Use the owning feature's public contract.
+6. Each feature owns its validation, permission requirements and business rules. Shared technical utilities do not replace feature-level authorization or validation.
+7. Features should be independently testable and, where practical, replaceable without rewriting unrelated features.
+8. Split a growing feature into smaller capabilities when a genuine responsibility boundary exists.
+9. Do not create a separate Gradle module for every button, field or tiny UI widget. Independence is based on logical responsibility, not arbitrary module count.
+10. Shared technical infrastructure such as authentication primitives, network clients, logging, design tokens and common UI components may be reused. Business rules, business state, financial ownership and sector ledgers must not be merged into generic shared logic.
+11. Shared code must remain business-neutral. Sector-specific decisions belong to the owning feature/domain.
+12. Test feature boundaries, including unauthorized access and failure isolation.
+
+These rules apply recursively to Own Business, Supplier Business, Reseller Business, administration and shared capabilities. No feature is exempt because it is small.
+
+## 17. Repository branch policy (mandatory)
+
+- All repository work must be performed directly on the existing **main** branch.
+- Do not create, switch to or push to any other branch.
+- Do not create feature, fix, test, migration, release or temporary branches.
+- Do not create pull requests as a substitute for direct main-branch work.
+- Before every write, confirm the target is main and fetch the latest file content/blob SHA.
+- If a tool or workflow attempts to create or use another branch, stop and do not proceed.
+- This restriction can be changed only by the business owner explicitly instructing otherwise.
