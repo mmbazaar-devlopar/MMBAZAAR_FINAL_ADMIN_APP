@@ -330,3 +330,17 @@ No backend/database/production changes. All changed Target files were reread and
 
 
 **Code checkpoint immediately before this handoff update:** Target `main` commit `b9f6f26d00e4734f18edc1b9d6a983ad2879754e`. The Own Product controller prevents repeated concurrent save/toggle actions at the state boundary and resets busy/loading flags on coroutine cancellation. The catalogue view includes explicit refresh action and uses explicit ViewGroup layout constants. These source changes were read back and verified. Repository tests remain NOT RUN.
+
+## 37. Own Product image upload continuation — 2026-12-29
+
+Target `main` now includes a partial Own Product image upload path:
+- `OwnProductImageUploadResult.kt` and `OwnProductImageEncoder.kt`.
+- `OwnProductRepository.uploadProductImage()` and `SupabaseOwnProductRepository` integration with authenticated POST `/functions/v1/admin-image-upload`.
+- Client JPEG signature/5 MiB validation, Base64 encoding seam, response URL/path validation.
+- Controller upload state and draft WebP URL update.
+- Catalogue view emits `onSelectImage()` and displays upload/attached state.
+- Repository/controller tests added.
+
+Read-only live Edge Function inspection confirmed version 4 is ACTIVE, `verify_jwt=true`, enforces JPEG and 5 MiB decoded limit, and calls `admin_can_manage_products()` using the caller JWT. No function invocation, storage write, database mutation or deployment occurred.
+
+Tests and Android build remain NOT RUN; Gradle executable/wrapper and Android SDK were unavailable in the previous check and must be rechecked. Picker Activity Result wiring, URI reading, EXIF/orientation, bounded JPEG compression, host integration, authenticated positive/negative tests and image orphan lifecycle remain pending. The product screen stays unrouted until server-side auth/permission defects are resolved. Details: `docs/OWN_PRODUCT_IMAGE_UPLOAD_CONTRACT.md`.
