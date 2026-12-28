@@ -453,3 +453,16 @@ Changed app/src/main/java/com/mmbazaar/admin/core/auth/AdminSessionCoordinator.k
 **Verification:** Target-main source files were reread and exact content verified. A local Kotlin 1.9.0 coroutine harness exercising the equivalent coordinator/resolver/policy logic passed the targeted assertion: transient restore failure returns Failed and does not call sign-out. This is not execution of the repository JUnit suite or byte-for-byte compilation of the complete Android project. JUnit/Gradle/Android tests remain NOT RUN because Gradle wrapper/executable and Android SDK are unavailable. No backend/database/production changes.
 
 CORE-001 remains IN PROGRESS / NOT VERIFIED / NOT ACCEPTED. Remaining: execute repository JUnit and Android build in an approved toolchain, verify actual network recovery/session retry, resolve backend identity predicate defects through an approved migration, and complete live Auth/RLS/role tests.
+
+## 33. OWN-002 Own Product domain foundation — 2026-12-29
+
+**State:** MIGRATED (domain slice only; feature not complete or verified).
+
+Added:
+- app/src/main/java/com/mmbazaar/admin/feature/ownbusiness/products/domain/OwnProduct.kt: own-catalog metadata model using BigDecimal for prices. Stock quantity and purchase-cost movement are intentionally excluded because Inventory/Purchases own those operations.
+- .../OwnProductPolicy.kt: trims user-entered text, normalizes optional references and rejects blank titles/negative price values.
+- app/src/test/java/com/mmbazaar/admin/feature/ownbusiness/products/domain/OwnProductPolicyTest.kt: four focused JVM test cases.
+
+Source basis: Old Admin main 61238507665b0f7abcc3828fe9992548359a946a, OWN-002 audit section 12. Legacy source exposes own product metadata/price and also incorrectly permits direct stock/cost mutation. Target deliberately keeps stock and purchase-cost mutation outside this product domain.
+
+Not done: backend repository/RPC contract, image upload adapter, category references, product editor/list UI, permissions/RLS and integration tests. Existing legacy mirror tables are not treated as independent stores. JUnit/Gradle/Android build not run because this environment has no Gradle wrapper/executable or Android SDK. No backend/database/production changes. OWN-002 remains IN PROGRESS / NOT VERIFIED / NOT ACCEPTED.
