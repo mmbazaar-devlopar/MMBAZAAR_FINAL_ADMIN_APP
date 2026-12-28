@@ -6,8 +6,10 @@ import com.mmbazaar.admin.core.auth.SupabaseHttpException
 import com.mmbazaar.admin.feature.ownbusiness.products.domain.OwnProduct
 import com.mmbazaar.admin.feature.ownbusiness.products.domain.OwnProductCategory
 import com.mmbazaar.admin.feature.ownbusiness.products.domain.OwnProductPolicy
+import com.mmbazaar.admin.feature.ownbusiness.products.domain.OwnProductImageUploadResult
 import com.mmbazaar.admin.feature.ownbusiness.products.domain.OwnProductRepository
 import org.json.JSONArray
+import java.net.URI
 import java.net.URLEncoder
 import java.nio.charset.StandardCharsets
 
@@ -16,7 +18,8 @@ import java.nio.charset.StandardCharsets
  * can_manage_products() and the shared Auth gateway owns session tokens/refresh.
  */
 class SupabaseOwnProductRepository(
-    private val gateway: AuthenticatedSupabaseRestGateway
+    private val gateway: AuthenticatedSupabaseRestGateway,
+    private val imageEncoder: OwnProductImageEncoder = AndroidBase64OwnProductImageEncoder()
 ) : OwnProductRepository {
 
     override suspend fun fetchProducts(): List<OwnProduct> {
@@ -115,6 +118,77 @@ class SupabaseOwnProductRepository(
         return OwnProductJsonMapper.toDomain(rows.getJSONObject(0))
     }
 
+    override suspend fun uploadProductImage(jpegBytes: ByteArray): OwnProductImageUploadResult {
+        require(jpegBytes.isNotEmpty() && jpegBytes.size <= MAX_JPEG_BYTES) {
+            "ছবির আকার ৫ MB-এর মধ্যে হতে হবে।"
+        }
+        require(
+            jpegBytes.size >= 3 &&
+                jpegBytes[0] == 0xff.toByte() &&
+                jpegBytes[1] == 0xd8.toByte() &&
+                jpegBytes[2] == 0xff.toByte()
+        ) { "শুধু বৈধ JPEG ছবি আপলোড করা যাবে।" }
+
+        val requestBody = org.json.JSONObject()
+            .put("image_base64", imageEncoder.encode(jpegBytes))
+            .put("content_type", "image/jpeg")
+            .toString()
+        val response = gateway.executeAuthenticated(
+            AuthenticatedSupabaseRequest(
+                method = "POST",
+                pathAndQuery = IMAGE_UPLOAD_FUNCTION_PATH,
+                body = requestBody
+            )
+        )
+        if (response.statusCode !in 200..299) {
+            val message = runCatching {
+                org.json.JSONObject(response.body).optString("error")
+            }.getOrNull().orEmpty().take(200)
+            throw SupabaseHttpException(
+                response.statusCode,
+                message.ifBlank { "পণ্যের ছবি আপলোড করা যায়নি (HTTP ${response.statusCode})" }
+            )
+        }
+
+        val payload = org.json.JSONObject(response.body)
+        val webpUrl = requirePublicProductImageUrl(payload.optString("public_url"), ".webp")
+        val avifUrl = requirePublicProductImageUrl(payload.optString("avif_url"), ".avif")
+        val originalUrl = requirePublicProductImageUrl(payload.optString("original_url"), ".jpg")
+        val webpPath = requireImagePath(payload.optString("path"), ".webp")
+        val avifPath = requireImagePath(payload.optString("avif_path"), ".avif")
+        val originalPath = requireImagePath(payload.optString("original_path"), ".jpg")
+        return OwnProductImageUploadResult(
+            webpUrl = webpUrl,
+            avifUrl = avifUrl,
+            originalUrl = originalUrl,
+            webpPath = webpPath,
+            avifPath = avifPath,
+            originalPath = originalPath
+        )
+    }
+
+    private fun requirePublicProductImageUrl(value: String, suffix: String): String {
+        val uri = runCatching { URI(value) }.getOrNull()
+        require(
+            uri != null &&
+                uri.scheme.equals("https", ignoreCase = true) &&
+                !uri.host.isNullOrBlank() &&
+                uri.path.orEmpty().contains("/storage/v1/object/public/product-images/") &&
+                uri.path.orEmpty().endsWith(suffix)
+        ) { "Image upload returned an invalid public storage URL" }
+        return value
+    }
+
+    private fun requireImagePath(value: String, suffix: String): String {
+        require(
+            value.startsWith("admin/") &&
+                value.contains("/") &&
+                value.endsWith(suffix) &&
+                !value.contains("..")
+        ) { "Image upload returned an invalid storage path" }
+        return value
+    }
+
     private fun requireSuccess(statusCode: Int) {
         if (statusCode !in 200..299) throw SupabaseHttpException(statusCode)
     }
@@ -127,5 +201,7 @@ class SupabaseOwnProductRepository(
         const val PRODUCT_COLUMNS =
             "id,title,price,old_price,brand,description,category_id,image_url,is_active"
         const val PAGE_SIZE = 500
+        const val MAX_JPEG_BYTES = 5 * 1024 * 1024
+        const val IMAGE_UPLOAD_FUNCTION_PATH = "/functions/v1/admin-image-upload"
     }
 }
