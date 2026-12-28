@@ -37,9 +37,7 @@ Supplier COD collected by supplier is never MM BAZAAR Cash Received/Revenue. A d
 
 **Phase 2, architecture/foundation:** confirm actual Android language, Gradle, SDK/device constraints, navigation, DI, persistence, networking, design system and tests. Implement the smallest sound foundation for three isolated sectors and neutral shared infrastructure. Do not split every tiny control into a module.
 
-**Phase 3, Dashboard:** trace every number/chart to authoritative records, formulas, statuses, date/time boundaries, permissions and refresh behavior. Design corrected calculations and tests first. Implement, test and reconcile the Dashboard. Dashboard Acceptance Gate must be ACCEPTED with evidence before dependent Orders implementation/migration. This gate does not block unrelated, safe foundation work.
-
-**Phase 4, Own Business:** complete target-required products/catalog, inventory/stock, purchases, suppliers, customers, orders (after Dashboard gate), sales, delivery, collections, expenses, revenue/profit, refunds/adjustments, reports and settings in dependency order.
+**Phase 3, feature delivery across sectors:** implement ready capabilities in practical dependency order. Dashboard and Orders are peers within the Own Business product scope, not gate and dependent feature. Build Orders when its own source behavior, data contract, backend permissions and acceptance criteria are ready. Build Dashboard when its own metric definitions and canonical data sources are ready. Continue Supplier, Reseller and shared platform work in parallel where dependencies permit.
 
 **Phase 5, Supplier Business:** complete supplier product/API management, order handoff/status lifecycle, delivery expenses, commission recognition, receivables, remittance reconciliation, reports and settings. Verify each supplier's actual commission configuration/agreement; do not assume a universal formula.
 
@@ -53,7 +51,7 @@ Supplier COD collected by supplier is never MM BAZAAR Cash Received/Revenue. A d
 For every capability: AUDIT → CLASSIFY → MAP → DESIGN → REUSE/CORRECT/DEVELOP → IMPLEMENT → TEST → REGRESSION → VERIFY → ACCEPT. A menu, placeholder, folder, copied file or unexecuted test is not completion. Acceptance requires target criteria, canonical owner, backend contract, permission enforcement, all UI states, passed applicable tests, financial reconciliation where relevant, no unresolved critical/high defect or invented policy, and recorded evidence/commit. Keep audit, mapping, implementation, test, verification and acceptance statuses separate.
 
 ## 6. Blocker rules
-Dashboard gate blocks dependent Orders only. A missing credential blocks only tasks that require it. Unresolved supplier/reseller rules block only the affected policy-dependent capability. Do not bypass gates or repeat verified audits without changed/stale evidence. Continue independent safe tasks.
+There is no Dashboard-first gate. A missing credential blocks only tasks that require it. Unresolved supplier/reseller rules block only the affected policy-dependent capability. Failed tests block the affected capability until fixed. Do not repeat verified audits without changed/stale evidence or a concrete unanswered implementation question. Continue independent safe tasks.
 
 ## 7. Documentation continuity
 After each meaningful work unit update FEATURE_TRACKER.md, PROJECT_STATUS.md, docs/AGENT_HANDOFF.md and docs/INDEPENDENCE_AUDIT.md; update business/architecture/migration docs when verified rules or structure change. Record source commit, target commit, backend/environment, test commands/results, unresolved decisions and next action. Preserve owner-confirmed business rules.
@@ -65,4 +63,4 @@ All writes only to Target main; never create/use another branch or PR. Before ea
 State current Target main commit; work/files changed; evidence and tests actually run; backend/database/production changes or “none”; gates/blockers; next unblocked task; and whether a genuine owner decision is required. Do not make the owner choose routine engineering tasks.
 
 ## 10. Definition of done
-The app is complete only when every approved capability across all three sectors is accepted, sector/feature independence is verified, Dashboard and dependent Orders gates pass, supplier/reseller financial flows reconcile, backend/Auth/RLS/permissions are verified, security and low-end performance are tested, critical/high defects are resolved, required tests pass, and documentation/handoff is current. Until then report honestly that development remains in progress.
+The app is complete only when every approved capability across all three sectors is accepted, sector/feature independence is verified, Dashboard and Orders feature acceptance criteria pass, supplier/reseller financial flows reconcile, backend/Auth/RLS/permissions are verified, security and low-end performance are tested, critical/high defects are resolved, required tests pass, and documentation/handoff is current. Until then report honestly that development remains in progress.
