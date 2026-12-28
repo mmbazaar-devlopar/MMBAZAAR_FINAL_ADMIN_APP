@@ -44,3 +44,10 @@ These are source implementations only. The app composition root does not yet inj
 - Gradle property or environment variable `MMBAZAAR_SUPABASE_PUBLISHABLE_KEY`.
 
 No configuration value is committed. Never provide a service-role key. If values are missing, Auth stays unavailable and the launcher explains the missing configuration. The login UI is not implemented, and business workspaces remain hidden. BuildConfig generation and Android runtime are unverified because Gradle/Android SDK are unavailable.
+
+
+## Sign-in entry UI — 2026-12-29
+
+The launcher now presents a native email/password sign-in form backed by the shared session coordinator, restores an existing session on launch, and renders loading/signed-out/access-denied/failure/configuration-missing states. Activity coroutine work is cancelled on destroy. Keystore and preference access is dispatched to IO.
+
+A successful identity check does not open a business workspace; backend authorization defects and live RLS/permission tests remain unresolved. UI/keyboard/accessibility/device behavior and Android compilation have not been verified.
