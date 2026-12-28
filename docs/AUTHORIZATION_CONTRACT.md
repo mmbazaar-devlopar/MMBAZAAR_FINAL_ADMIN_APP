@@ -14,7 +14,9 @@ A staff identity must not inherit customer-profile blocking state. Customer bloc
 
 - `core/auth/AdminAuthContracts.kt`: narrow auth gateway and minimal identity data-source contracts; identity projections contain only user id/role/is_blocked and staff id/role/is_active.
 - `core/auth/AdminIdentityResolver.kt`: resolves Admin vs Staff, rejects mismatched IDs/ambiguous identity, rejects blocked or unknown Admin status, rejects inactive/unknown Staff role/status, and deliberately ignores `users.is_blocked` for Staff identities.
-- `core/auth/AdminSessionCoordinator.kt`: coordinates sign-in, restored-session validation and sign-out; publishes Authenticated only after identity resolution; signs out identities denied by the resolver; does not store credentials or tokens.
+- `core/auth/AdminSessionCoordinator.kt`: coordinates sign-in, restored-session validation and sign-out; publishes Authenticated only after identity resolution; serializes lifecycle operations with a coroutine mutex; signs out identities denied by the resolver; does not store credentials or tokens.
+- `AdminApplication.kt`: single composition root for the Auth runtime, using injected Gradle/environment configuration.
+- `MainActivity.kt`: lifecycle-scoped sign-in and session entry UI; no business workspace is exposed after identity resolution until backend authorization gaps are resolved.
 - `core/auth/AdminSessionTokenStore.kt`: sensitive token model with redacted string representation and an atomic replace/read/clear storage contract.
 - `core/auth/AndroidKeystoreAdminSessionTokenStore.kt`: AES-256-GCM encrypted pair storage using Android Keystore; one preference value for access token, refresh token and expiry.
 - `core/auth/SupabaseAuthClient.kt`: concrete Supabase Auth password sign-in, current-user verification, sign-out, refresh-token rotation, and minimal `users` / `staff` REST identity projections. Project URL and publishable key are injected; no service-role key is accepted or embedded. Network calls use `Dispatchers.IO`, and a mutex serializes refresh and authenticated requests.
