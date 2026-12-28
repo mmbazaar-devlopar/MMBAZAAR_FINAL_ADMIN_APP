@@ -542,11 +542,11 @@ The reader does not request broad storage permissions, retain URI grants, upload
 ## 11. OWN-003 Own Inventory implementation batch — 2026-12-29
 
 Target `main` includes the Own Inventory stock projection and adjustment slice:
-- Domain models for own stock/current-stock summary and adjustment repository contract.
+- Domain models for own stock/current-stock summary and adjustment-only repository contract.
 - Paged current stock/cost read from protected `public.own_products` with `supplier_id=own`; avoids querying publicly-readable legacy `products` for purchase-cost data.
 - Authenticated `admin_get_own_inventory_summary` and `admin_adjust_own_product_stock` calls through shared Auth gateway.
 - Controller handles loading/search/adjustment/permission/error/success state, serializes stock adjustments and updates current stock/value after successful RPC.
-- Native inventory view shows current product count, stock units and stock value, with a stock-adjustment dialog. It does not own purchase entry.
+- Native inventory view shows current product count, stock units and stock value, with a stock-adjustment dialog.
 - Domain, adapter and controller test source.
 
 **Live backend evidence (read-only):** summary and adjustment RPCs exist, are SECURITY DEFINER, grant execute to authenticated and check `private.can_manage_products()`. Adjustment rejects zero delta/blank reason/negative resulting stock, locks the own product, updates stock and writes before/after plus cost snapshot to `own_inventory_adjustments`. `own_products` RLS uses the same product permission. No live RPC was invoked.
