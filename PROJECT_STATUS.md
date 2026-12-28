@@ -276,3 +276,10 @@ This is source implementation only. Android build, instrumentation/device encryp
 Target `main` adds `core/auth/SupabaseAuthClient.kt`, an injected-config Supabase Auth and minimal identity adapter. It implements password sign-in, current-user server verification, sign-out, refresh-token rotation and minimal `users` / `staff` projections. The project URL and publishable key are constructor-injected; no credential is hard-coded. Network operations run on `Dispatchers.IO`, response size/timeouts are bounded, and a mutex serializes refresh/authenticated requests. `AdminSessionCoordinator` now serializes sign-in/restore/sign-out state transitions. Added `kotlinx-coroutines-core:1.10.2`.
 
 **Not verified:** Gradle/Android compile, fake transport contract tests, live Auth/refresh, role/RLS matrix, Keystore device tests, UI lifecycle wiring and actual configuration injection. Current environment has Java 21 and kotlinc but no Gradle executable or Android SDK. No approved test backend configuration was supplied. No backend/database/production settings/data changed. CORE-001 remains IN PROGRESS / NOT VERIFIED. Business workspaces remain unavailable until backend authorization gaps and full integration are verified.
+
+
+## 29. Auth composition root and configuration injection — 2026-12-29
+
+Added `AdminApplication` composition root, registered it in the manifest, and configured Gradle BuildConfig injection from `MMBAZAAR_SUPABASE_URL` plus `MMBAZAAR_SUPABASE_PUBLISHABLE_KEY` Gradle properties/environment variables. No values are embedded in source. Missing config keeps Auth unavailable. Launcher status now reports configuration readiness without exposing business screens.
+
+Source-level files were reread and verified on Target `main`. Gradle DSL evaluation, Android build, runtime, login UI, live Auth and RLS tests remain NOT RUN (no Gradle/Android SDK or approved test configuration). No backend/database/production changes. CORE-001 remains IN PROGRESS / NOT VERIFIED.
