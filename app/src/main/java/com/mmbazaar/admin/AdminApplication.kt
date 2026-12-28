@@ -9,6 +9,10 @@ import com.mmbazaar.admin.core.auth.SupabaseProjectConfig
 import com.mmbazaar.admin.core.auth.UrlConnectionSupabaseTransport
 import com.mmbazaar.admin.feature.ownbusiness.products.data.SupabaseOwnProductRepository
 import com.mmbazaar.admin.feature.ownbusiness.products.domain.OwnProductRepository
+import com.mmbazaar.admin.feature.ownbusiness.inventory.data.SupabaseOwnInventoryRepository
+import com.mmbazaar.admin.feature.ownbusiness.inventory.domain.OwnInventoryRepository
+import com.mmbazaar.admin.feature.ownbusiness.purchases.data.SupabaseOwnPurchaseRepository
+import com.mmbazaar.admin.feature.ownbusiness.purchases.domain.OwnPurchaseRepository
 
 data class AdminAuthRuntime(
     val sessionCoordinator: AdminSessionCoordinator
@@ -24,6 +28,12 @@ class AdminApplication : Application() {
         private set
 
     var ownProductRepository: OwnProductRepository? = null
+        private set
+
+    var ownInventoryRepository: OwnInventoryRepository? = null
+        private set
+
+    var ownPurchaseRepository: OwnPurchaseRepository? = null
         private set
 
     override fun onCreate() {
@@ -46,5 +56,7 @@ class AdminApplication : Application() {
             )
         )
         ownProductRepository = SupabaseOwnProductRepository(authClient)
+        ownInventoryRepository = SupabaseOwnInventoryRepository(authClient)
+        ownPurchaseRepository = SupabaseOwnPurchaseRepository(authClient)
     }
 }
