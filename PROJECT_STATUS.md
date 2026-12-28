@@ -209,3 +209,9 @@ No live writes, mirror-trigger tests, stock concurrency tests, cost reconciliati
 Inspected old Finance UI/repository/policy/tests and live summary RPC/expenses schema/RLS. Current server formula separates Own sales/COGS, configured Supplier profit/remittance/due/delivery cost and generic expenses. `total_sales` is product-line GMV, not MM BAZAAR cash/revenue; supplier product cost is not treated as MM expense. Finance uses Asia/Dhaka for today/month. Expenses have only title/amount/by/time, are manager/Admin writable, and the old UI physically deletes them.
 
 Critical attribution gap: live orders schema, `admin_get_orders()` and shared User App/Website checkout request have no source/order_source field. FinanceMetricsPolicy nevertheless expects those fields and defaults unknown values to App. App/Web channel totals are not reliable until source is captured at order creation and historical unknowns remain unattributed. No live mutation or financial reconciliation test was run. OWN-007 remains AUDITED (partial) / NOT VERIFIED.
+
+## 18. Own sales/collection/delivery contract checkpoint — 2026-12-29
+
+Cross-checked Admin order UI, User App/Website checkout and live orders schema/RPCs. Delivery stores courier/tracking metadata and status history. Payment fields are only method and transaction ID; no payment verification state, paid timestamp, own customer collection ledger, delivery cash receipt or refund payment ledger was found. Live public table inventory found no dedicated own sales/payment/collection/delivery/refund tables. Supplier COD settlement is a separate supplier-side structure.
+
+Do not infer that delivered means paid or that an entered TrxID is verified. OWN-006 is AUDITED (partial) / NOT VERIFIED; the collection/verification lifecycle remains unresolved and must not be fabricated.
