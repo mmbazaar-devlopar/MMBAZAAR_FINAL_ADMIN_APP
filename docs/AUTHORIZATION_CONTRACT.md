@@ -62,7 +62,7 @@ These require a reviewed backend migration and compatibility/rollback plan befor
 ## Verification
 
 - Local Kotlin 1.9.0 harness compiled equivalent domain/security source and passed 45 executable assertions across role/action mapping, identity resolution and session denial/sign-out behavior.
-- Existing JUnit suites were added but not executed. The new Supabase adapter has not yet been exercised against a fake-transport test suite.
+- Existing JUnit suites were added but not executed. The Supabase adapter has not yet been exercised against a fake-transport test suite; the sign-in UI has not been instrumented or device-tested.
 - Android Gradle build, Android source compilation, Supabase login/session/refresh tests, RLS/RPC authorization tests and device runtime tests remain NOT RUN because Gradle and Android SDK are unavailable and no approved test backend credentials are configured.
 - No backend/database/production setting was changed.
 
