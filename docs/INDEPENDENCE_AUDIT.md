@@ -348,3 +348,11 @@ The Auth coordinator now distinguishes a confirmed identity denial from a generi
 **Allowed:** Auth coordinator → Auth gateway/identity resolver; Auth adapter → token-store contract. **Forbidden:** UI/business features directly clearing tokens or treating arbitrary network failure as a business identity decision.
 
 **Evidence:** Target-main coordinator and regression-test files reread and verified. A local Kotlin 1.9.0 coroutine harness passed the targeted transient-failure preservation assertion. Actual JUnit, Android build, device lifecycle, network-recovery and backend/RLS tests remain NOT RUN. Independence remains NOT VERIFIED; no backend/database changes.
+
+## 31. OWN-002 Target product-domain ownership slice — 2026-12-29
+
+Target adds feature/ownbusiness/products/domain/OwnProduct.kt and OwnProductPolicy.kt as the canonical Own Business catalogue domain. It owns product title, description, brand, category reference, image reference, selling price, previous price and active state. It does not own stock quantity changes, purchase-cost updates, purchase records or stock adjustments; those remain Inventory/Purchases operations.
+
+Allowed dependency: Own Product UI/use cases → Own Product domain policy/model; Own Product data adapter → Own Product repository contract (to be added). Forbidden: product editor directly mutating stock/purchase-cost fields or calling Inventory/Purchases writers without their public operation contracts. Supplier/Reseller product records and ledgers are outside this owner.
+
+Evidence is source-level only. Four JVM tests were added but not executed. Repository, imports/callers, backend writer, permission and failure-isolation boundaries remain NOT VERIFIED. OWN-002 remains IN PROGRESS / NOT VERIFIED.
