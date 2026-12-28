@@ -291,3 +291,13 @@ Fresh read-only SQL verified the canonical live writers/predicates:
 
 This proves the customer-block/staff-login coupling is rooted in the backend target predicate and trigger model, not only duplicate UI. Exact schema/function evidence is recorded in docs/AUTHORIZATION_CONTRACT.md. No live mutation was made. Remediation requires a reviewed migration and owner approval. Independence remains NOT VERIFIED.
 
+
+## 26. CORE-001 Android Keystore token storage ownership — 2026-12-29
+
+**Canonical owner:** shared Authentication/Security platform, Auth data adapter only.
+
+Target implementation: `AndroidKeystoreAdminSessionTokenStore` is confined to `core/auth` and implements only `AdminSessionTokenStore`. It does not expose token values to Presentation or business features. The full access/refresh pair and expiry are encoded into one payload, encrypted with Android Keystore AES-GCM, and persisted as one preference value. Key lookup/creation is synchronized within the process. Malformed ciphertext, decryption failure and persistence failure surface as errors; no silent session reset occurs.
+
+**Allowed dependency:** Auth data/composition layer → `AdminSessionTokenStore`. **Forbidden:** business features or UI reading/writing raw tokens or accessing the Keystore alias/preferences directly.
+
+**Not verified:** actual Android compile/runtime, device-backed Keystore behavior, process-death/reboot, backup/restore, key invalidation, concurrent multi-instance writes, IO-dispatcher enforcement, refresh rotation and coordinator lifecycle serialization. No dependency/import/runtime test or instrumentation test was run. Independence remains NOT VERIFIED. No backend or database changes.
