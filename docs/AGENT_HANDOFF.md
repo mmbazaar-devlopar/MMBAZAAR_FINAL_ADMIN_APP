@@ -122,3 +122,12 @@ Partial read-only source/backend audit is recorded in Section 10 of `FEATURE_TRA
 Do not copy the source auth flow blindly. Its repository queries broad `select=*` responses from users/staff; evaluate a minimal identity projection. Preserve guest checkout compatibility while reviewing anonymous access. Do not change live security settings without owner approval. Actual login, session refresh/revocation, biometric, RLS matrix and RPC authorization tests remain NOT RUN. CORE-001 is AUDITED (partial) / NOT VERIFIED.
 
 **Next task:** complete auth-related source dependency and RPC contract review, then implement Target authentication/session and permission boundaries only against verified contracts. Keep the current static bootstrap screen from exposing any business workspace until auth is verified.
+
+
+## 13. Auth contract follow-up — 2026-12-29
+
+Expanded old Admin read-only inspection to the Application composition root, AuthRepository/provider, AuthViewModel, LoginActivity/manifest/dependencies, shared SupabaseClient, role model and shell MainActivity. The source performs server session/role verification before shell navigation; local biometric is an additional unlock gate only. It checks `users.is_blocked` and `staff.is_active`, but uses broad `select=*` queries that should be reduced to minimal identity fields in Target.
+
+Live permission predicates clarified: product actions are Admin, manager and product_manager; order and user actions are Admin, manager and order_manager. Correction to earlier partial note: `private.can_manage_products()` exists and includes product_manager. Critical mismatch: `private.is_admin()` does not test `users.is_blocked`, so the client block check is not a server-side access boundary. This needs impact/rollback review and owner approval before a live fix. Reviewed anon guest-order/token and order-tracking RPCs have token/hash validation or phone/order-code throttling; preserve their customer-facing contracts. No backend changes or mutating RPC calls were made.
+
+Next: complete the admin RPC action-to-role matrix and shell gating map, then implement Target auth/session against the verified contract. CORE-001 remains NOT VERIFIED; no app code/build/login test has been completed.
