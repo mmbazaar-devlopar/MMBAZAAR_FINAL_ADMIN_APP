@@ -257,3 +257,10 @@ Target `main` now includes:
 Every changed file was reread from Target `main` and verified after write. No backend/database/production change.
 
 Next: inspect approved non-secret configuration source and app composition root; wire injected `SupabaseProjectConfig` without embedding secrets. Add fake-transport contract tests, then verify Android compilation and run against an approved staging/test project. Do not wire business navigation yet: live backend identity predicate/customer-staff coupling defects remain, and no actual RLS/Auth/device tests have passed. Current environment lacks Gradle and Android SDK. CORE-001 is IN PROGRESS / NOT VERIFIED.
+
+
+## 29. Auth composition root checkpoint
+
+`AdminApplication.kt` now composes `AndroidKeystoreAdminSessionTokenStore`, `UrlConnectionSupabaseTransport`, `SupabaseAuthClient`, `AdminIdentityResolver` and `AdminSessionCoordinator`. Manifest registers the Application. Gradle reads project URL and publishable key from `MMBAZAAR_SUPABASE_URL` and `MMBAZAAR_SUPABASE_PUBLISHABLE_KEY` Gradle properties/environment variables; no values are hard-coded. MainActivity accurately shows missing configuration vs configured Auth foundation.
+
+Next: create a lifecycle-aware login UI and ViewModel using the injected coordinator, but first add deterministic fake-transport/session tests and verify Gradle BuildConfig configuration. No actual configuration values or staging credentials were available. No live backend/DB change. Android build/runtime remains NOT RUN; Gradle/SDK unavailable. Do not expose business workspaces while server authorization gaps remain.
