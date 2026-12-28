@@ -21,10 +21,6 @@ class OwnInventoryView(
     interface Actions {
         fun onReload()
         fun onSearch(query: String)
-        fun onRecordPurchase(
-            productId: String, quantity: String, unitCost: String,
-            vendor: String, invoice: String, note: String
-        )
         fun onAdjustStock(productId: String, delta: String, reason: String)
     }
 
@@ -94,15 +90,11 @@ class OwnInventoryView(
                 val row = LinearLayout(context).apply { orientation = LinearLayout.HORIZONTAL }
                 val busy = product.id in state.busyProductIds
                 row.addView(
-                    button(if (busy) "সংরক্ষণ হচ্ছে…" else "ক্রয় যোগ করুন") {
-                        showPurchaseDialog(product)
-                    }.apply { isEnabled = !busy },
-                    LinearLayout.LayoutParams(0, dp(46), 1f).apply { marginEnd = dp(6) }
-                )
-                row.addView(
                     button("স্টক সমন্বয়") { showAdjustmentDialog(product) }
                         .apply { isEnabled = !busy },
-                    LinearLayout.LayoutParams(0, dp(46), 1f).apply { marginStart = dp(6) }
+                    LinearLayout.LayoutParams(
+                        android.view.ViewGroup.LayoutParams.MATCH_PARENT, dp(46)
+                    )
                 )
                 card.addView(row, spaced())
                 products.addView(card, spaced())
@@ -115,28 +107,6 @@ class OwnInventoryView(
             ),
             spaced()
         )
-    }
-
-    private fun showPurchaseDialog(product: OwnInventoryProduct) {
-        val fields = listOf(
-            input("পরিমাণ", InputType.TYPE_CLASS_NUMBER),
-            input("একক ক্রয়মূল্য", InputType.TYPE_CLASS_NUMBER or InputType.TYPE_NUMBER_FLAG_DECIMAL),
-            input("সরবরাহকারীর নাম"),
-            input("ইনভয়েস নম্বর (ঐচ্ছিক)"),
-            input("নোট (ঐচ্ছিক)")
-        )
-        val body = dialogBody(fields)
-        AlertDialog.Builder(context)
-            .setTitle("${product.title} • ক্রয় যোগ")
-            .setView(body)
-            .setNegativeButton("বাতিল", null)
-            .setPositiveButton("সংরক্ষণ") { _, _ ->
-                actions.onRecordPurchase(
-                    product.id, fields[0].text.toString(), fields[1].text.toString(),
-                    fields[2].text.toString(), fields[3].text.toString(), fields[4].text.toString()
-                )
-            }
-            .show()
     }
 
     private fun showAdjustmentDialog(product: OwnInventoryProduct) {
