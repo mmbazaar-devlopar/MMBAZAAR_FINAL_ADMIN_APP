@@ -161,3 +161,7 @@ Next: finish purchase/expense workflows and source formula reconciliation, then 
 Old Finance UI/policy/repository and live `admin_get_dashboard_financial_summary` plus expenses RLS/schema were inspected. Current summary separates Own product margin, configured Supplier profit, supplier remittance/due, supplier delivery expense and generic expenses. `total_sales` is product GMV, not MM BAZAAR cash/revenue. Supplier COD product cost is not counted as MM expense. Expense records are direct rows and the old UI hard-deletes them.
 
 Important gap: orders schema and admin RPC lack source/order_source; User App and Website share the same checkout RPC without a source argument. FinanceMetricsPolicy defaults unknown to App, so App/Web attribution is untrusted. Target should not display guessed channel values. No financial reconciliation tests or live mutations were run. OWN-007 remains AUDITED (partial).
+
+## 18. Own collection/delivery handoff — 2026-12-29
+
+Old Admin order workflow and shared User App/Website checkout only capture payment_method and trx_id; courier service/tracking lives in courier_info. The status RPC does not record customer cash receipt or online payment verification. No own payment/collection/refund ledger table was found in the live public schema. Do not treat delivered status as proof of MM BAZAAR collection or a customer-entered TrxID as verified. Supplier COD settlement is separate. OWN-006 remains AUDITED (partial); business/payment contract is unresolved.
