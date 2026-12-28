@@ -89,7 +89,7 @@ class AndroidKeystoreAdminSessionTokenStore(
         }
     }
 
-    private fun getOrCreateKey(): SecretKey {
+    private fun getOrCreateKey(): SecretKey = synchronized(KEYSTORE_LOCK) {
         val keyStore = KeyStore.getInstance(ANDROID_KEYSTORE).apply { load(null) }
         (keyStore.getKey(KEY_ALIAS, null) as? SecretKey)?.let { return it }
 
@@ -105,7 +105,7 @@ class AndroidKeystoreAdminSessionTokenStore(
                 .setKeySize(KEY_SIZE_BITS)
                 .build()
         )
-        return generator.generateKey()
+        generator.generateKey()
     }
 
     private fun encodeTokens(tokens: AdminSessionTokens): ByteArray {
@@ -135,6 +135,7 @@ class AndroidKeystoreAdminSessionTokenStore(
     }
 
     private companion object {
+        val KEYSTORE_LOCK = Any()
         const val PREFERENCES_NAME = "admin_auth_secure_session"
         const val ENCRYPTED_SESSION_KEY = "encrypted_session_v1"
         const val KEY_ALIAS = "com.mmbazaar.admin.auth.session.aes.v1"
