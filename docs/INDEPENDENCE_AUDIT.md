@@ -274,3 +274,9 @@ Added auth-owned AdminSessionTokenStore contract. Only the Auth data adapter may
 
 **Not implemented/verified:** Android Keystore-backed encrypted persistence, atomic disk transaction, refresh serialization, expiry/revocation handling, actual Auth HTTP adapter and device security tests. The token contract is not a concrete storage implementation and does not prove session security. Local equivalent-source harness passed 41 assertions; JUnit/Gradle/device tests not run.
 
+## 24. CORE-001 cancellation/failure boundary — 2026-12-29
+
+Auth coordinator now rethrows coroutine cancellation rather than converting cancellation into a failed or denied state. Rejected-session cleanup also rethrows cancellation, while ordinary cleanup failures preserve access denial. JUnit regression cases were added. Equivalent-source Kotlin harness passed 45 assertions.
+
+Still NOT VERIFIED: concurrent caller serialization, lifecycle cancellation behavior on Android, concrete HTTP/token adapter, backend authorization, RLS/RPC and device tests.
+
