@@ -224,3 +224,25 @@ Backend work is part of the feature migration, not an optional later task. A che
 ## 16. No-repeat continuation protocol
 
 At each handoff, read the latest tracker, status and audit evidence before doing work. Resume from the earliest unfinished, unblocked task in the approved sequence. Do not repeat completed inspections, edits or checks unless source state changed, evidence is stale, or a regression requires it. Record what was actually completed and what remains. Never imply background work continued between sessions.
+
+
+## 17. Mandatory development strategy: reuse, correct, and build missing features
+
+Read `docs/FEATURE_MIGRATION_STRATEGY.md` before any source-to-target migration or feature implementation. This strategy is mandatory and complements the rules above.
+
+The old Admin App is the Existing Functionality Reference Source; this repository's approved architecture and feature plan are the Target Structure. The old app is not a complete feature specification and must not limit the target scope.
+
+Classify every logical capability after evidence-based inspection:
+- `EXISTING_AND_WORKING`: reuse and migrate its proven UI/code/logic where compatible. Do not rewrite working code without a documented reason.
+- `EXISTING_BUT_DEFECTIVE_OR_INCOMPLETE`: retain safe reusable parts, correct defects, complete missing behavior, then migrate and regression-test.
+- `MISSING_FROM_SOURCE`: build the capability because it is required by the target plan. Never omit it merely because the old app lacks it.
+- `DUPLICATE_OR_RETIREMENT_REVIEW`: investigate overlap; never retire/remove without evidence and explicit owner approval.
+
+The one Android app must contain three separately governed sectors: MM BAZAAR (Own Business), MM BAZAAR (Supplier), and MM BAZAAR (Reseller). Shared neutral platform services may be reused; sector workflows, data ownership, permissions, financial rules and ledgers must remain separate.
+
+For every capability, record source path or missing-source evidence, target owner/path, observed behavior, reusable code, defects/gaps, backend contracts, permissions, dependencies, financial impact, tests and migration state. Follow:
+`INVENTORY → AUDIT → CLASSIFY → MAP → REUSE/CORRECT/DEVELOP → MIGRATE → TEST → REGRESSION → ACCEPT`.
+
+A copied screen or file is not migration. Do not carry forward known bugs, unsafe access, incorrect financial logic or duplicate sources of truth. Use the tracker states and evidence rules in `docs/FEATURE_MIGRATION_STRATEGY.md`. Dashboard remains a hard acceptance gate before dependent Orders work.
+
+Update the migration tracker, independence audit and project status after each bounded capability. Resume from the earliest unfinished, unblocked task; do not repeatedly ask the owner to restate documented decisions.
