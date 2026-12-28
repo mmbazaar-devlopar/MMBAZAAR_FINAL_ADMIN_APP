@@ -182,3 +182,45 @@ Every substantial task report must state:
 - whether any build or APK was run.
 
 Do not report a test, build, migration or runtime verification that did not occur.
+
+## 13. Source-of-truth rule for migration
+
+The old Admin App repository (`mmbazaar-devlopar/MM_BAZAAR_ADMIN_APP`, `main`) is the **Existing Functionality Reference Source**. This destination repository's architecture is the **Target Structure**.
+
+- The old app is the evidence source for existing screens, workflows, calculations, integrations, permissions, navigation and user-visible behavior.
+- The new architecture defines where and how capabilities should be organized after migration. It is not evidence that a capability already exists or permission to remove an existing one.
+- Do not blindly copy old code, and do not blindly redesign it. Inspect behavior and dependencies, then migrate or restructure while preserving approved business behavior.
+- Do not remove, hide, weaken or replace a useful existing capability because it is inconvenient to migrate. Any genuine retirement or behavior change requires explicit business-owner approval.
+- Where old code, current backend behavior, business rules and documentation disagree, record the exact conflict and evidence. Do not silently choose one.
+- Historical notes and previous agent reports are leads only. Re-fetch current `main` source and backend state before relying on them.
+
+## 14. Mandatory feature migration record
+
+Before migrating each capability, record in `FEATURE_TRACKER.md` or the linked audit record:
+1. Stable capability ID and business-sector owner.
+2. Exact source file/module, route and screen, plus relevant callers.
+3. Observed current behavior, user actions, validation and state transitions.
+4. Backend tables/views/RPCs/triggers/RLS, APIs and external integrations used.
+5. Permissions, data ownership, financial effects and cross-feature dependencies.
+6. Known defects, missing behavior and proposed target location.
+7. Migration approach and compatibility impact.
+8. Tests and acceptance criteria, including regression checks against source behavior.
+9. Evidence links or commit/file references, verification level and remaining gaps.
+
+Use explicit migration states: NOT AUDITED, AUDITED, MAPPED, READY, MIGRATED, VERIFIED, ACCEPTED or BLOCKED. Do not advance a state without evidence. A source inventory or architecture plan alone is not migration.
+
+## 15. Required migration sequence and acceptance gates
+
+1. Read current project documents and inspect the current source Admin App on `main`.
+2. Audit the source app comprehensively: modules, packages, screens, routes, menus, tabs, filters, actions, workflows, state, data, permissions, design and build configuration.
+3. Audit the live backend and relevant User App/Website contracts, including schema, migrations, RLS, RPCs, triggers, views, generated types and integration behavior.
+4. Build the complete feature inventory and source-to-target map. Record gaps, duplication, ownership and dependencies.
+5. Complete the Own Business Dashboard audit, migration and verification first. Dashboard acceptance is a hard gate: do not start dependent Orders work until the gate is explicitly ACCEPTED with evidence.
+6. Continue through the approved dependency order, one bounded capability at a time. After each capability, test its behavior and regression impact before proceeding.
+7. Finish with cross-sector, security, financial reconciliation and integration regression checks.
+
+Backend work is part of the feature migration, not an optional later task. A checked-in migration file does not prove that a database migration was applied. Verify actual deployed schema and policies using available authoritative evidence.
+
+## 16. No-repeat continuation protocol
+
+At each handoff, read the latest tracker, status and audit evidence before doing work. Resume from the earliest unfinished, unblocked task in the approved sequence. Do not repeat completed inspections, edits or checks unless source state changed, evidence is stale, or a regression requires it. Record what was actually completed and what remains. Never imply background work continued between sessions.
