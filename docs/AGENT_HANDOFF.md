@@ -88,3 +88,16 @@ Report files changed, current branch, checks run, results, unverified areas, ope
 - Split a feature further when a genuine independent responsibility boundary exists.
 - Do not create a Gradle module for every tiny UI element; use logical capability boundaries.
 - Verify feature isolation and boundary permissions with tests.
+
+## Source-reference and migration rules
+
+- Old Admin App `mmbazaar-devlopar/MM_BAZAAR_ADMIN_APP` on `main` is the Existing Functionality Reference Source.
+- `docs/MASTER_ARCHITECTURE.md` in this repository is the Target Structure.
+- Preserve approved existing behavior. Do not blindly copy old code or use the new architecture as an excuse to remove useful capabilities.
+- Inspect current source and backend state; historical notes are not proof of current behavior.
+- Map every existing capability to a canonical target owner and record its source, behavior, data/backend contracts, permissions, dependencies, tests and evidence.
+- Check for existing equivalent screens, workflows, tables, RPCs and calculations before creating new ones. Prevent duplicate sources of truth.
+- Dashboard is a hard acceptance gate. Do not start dependent Orders work until Dashboard is ACCEPTED with evidence.
+- Backend schema, RLS, RPCs, triggers and User App/Website contracts are part of feature migration. A migration file does not prove deployed database state.
+- Resume from the earliest unfinished, unblocked task in the approved sequence. Do not repeat completed work unless evidence is stale or a regression requires it.
+- Record migration states as NOT AUDITED, AUDITED, MAPPED, READY, MIGRATED, VERIFIED, ACCEPTED or BLOCKED. Never claim a higher state without evidence.
