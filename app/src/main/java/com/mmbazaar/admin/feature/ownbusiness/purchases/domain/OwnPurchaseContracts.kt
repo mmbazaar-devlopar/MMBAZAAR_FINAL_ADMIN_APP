@@ -18,8 +18,9 @@ object OwnPurchasePolicy {
     fun normalize(request: OwnPurchaseRequest): OwnPurchaseRequest {
         require(request.productId.isNotBlank()) { "পণ্য নির্বাচন করুন।" }
         require(request.quantity > 0) { "ক্রয়ের পরিমাণ শূন্যের বেশি হতে হবে।" }
+        require(request.unitCost >= BigDecimal.ZERO) { "একক ক্রয়মূল্য ঋণাত্মক হতে পারবে না।" }
         val unitCost = request.unitCost.setScale(2, java.math.RoundingMode.HALF_UP)
-        require(unitCost >= BigDecimal.ZERO && unitCost <= MAX_UNIT_COST) {
+        require(unitCost <= MAX_UNIT_COST) {
             "একক ক্রয়মূল্য নির্ধারিত সীমার মধ্যে হতে হবে।"
         }
         require(unitCost.multiply(BigDecimal.valueOf(request.quantity.toLong())) <= MAX_TOTAL_COST) {
