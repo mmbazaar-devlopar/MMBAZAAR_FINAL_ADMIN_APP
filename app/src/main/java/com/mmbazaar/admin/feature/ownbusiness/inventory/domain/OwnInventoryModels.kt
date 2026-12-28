@@ -36,10 +36,10 @@ data class OwnInventoryAdjustment(
 
 data class OwnInventorySummary(
     val productCount: Int,
-    val stockUnits: Int,
+    val stockUnits: Long,
     val stockValue: BigDecimal,
     val purchaseTotal: BigDecimal,
-    val purchaseUnits: Int
+    val purchaseUnits: Long
 )
 
 data class OwnInventorySnapshot(
