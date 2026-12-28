@@ -1,0 +1,124 @@
+package com.mmbazaar.admin.feature.ownbusiness.orders.presentation
+
+import android.graphics.Color
+import android.graphics.Typeface
+import android.text.Editable
+import android.text.TextWatcher
+import android.widget.Button
+import android.widget.EditText
+import android.widget.LinearLayout
+import android.widget.ScrollView
+import android.widget.TextView
+import com.mmbazaar.admin.feature.ownbusiness.orders.domain.OwnOrder
+
+/** Read-only order list. No mutation actions are exposed in this slice. */
+class OwnOrdersView(
+    context: android.content.Context,
+    private val actions: Actions
+) : ScrollView(context) {
+    interface Actions {
+        fun onReload()
+        fun onSearch(query: String)
+        fun onStatusFilter(status: String)
+    }
+
+    private val content = LinearLayout(context).apply {
+        orientation = LinearLayout.VERTICAL
+        setPadding(dp(18), dp(22), dp(18), dp(24))
+        setBackgroundColor(Color.rgb(246, 248, 251))
+    }
+    private val statusText = TextView(context)
+    private val list = LinearLayout(context).apply { orientation = LinearLayout.VERTICAL }
+
+    init {
+        isFillViewport = true
+        content.addView(label("MM BAZAAR  /  OWN BUSINESS", 12f, MUTED))
+        content.addView(label("অর্ডারসমূহ", 27f, INK, true))
+        content.addView(statusText, matchWidth())
+        content.addView(button("রিফ্রেশ") { actions.onReload() }, spaced())
+        val search = EditText(context).apply {
+            hint = "অর্ডার নম্বর, গ্রাহক বা ফোন খুঁজুন"
+            setSingleLine(true)
+            textSize = 15f
+            addTextChangedListener(object : TextWatcher {
+                override fun beforeTextChanged(s: CharSequence?, start: Int, count: Int, after: Int) = Unit
+                override fun onTextChanged(s: CharSequence?, start: Int, before: Int, count: Int) {
+                    actions.onSearch(s?.toString().orEmpty())
+                }
+                override fun afterTextChanged(s: Editable?) = Unit
+            })
+        }
+        content.addView(search, spaced())
+        content.addView(list, spaced())
+        addView(content)
+    }
+
+    fun render(state: OwnOrdersState) {
+        statusText.text = when {
+            state.isLoading -> "অর্ডারের তথ্য লোড হচ্ছে…"
+            state.permissionDenied -> "এই অর্ডারগুলো দেখার অনুমতি নেই।"
+            state.error != null -> state.error
+            state.visibleOrders.isEmpty() -> "কোনো অর্ডার পাওয়া যায়নি।"
+            else -> state.visibleOrders.size.toString() + "টি অর্ডার"
+        }
+        statusText.setTextColor(
+            if (state.error != null || state.permissionDenied) DANGER else MUTED
+        )
+        list.removeAllViews()
+        if (state.isLoading || state.permissionDenied) return
+        state.visibleOrders.forEach { order ->
+            val card = LinearLayout(context).apply {
+                orientation = LinearLayout.VERTICAL
+                background = cardBackground()
+                setPadding(dp(14), dp(12), dp(14), dp(12))
+            }
+            card.addView(label("অর্ডার #" + order.id.take(10), 16f, INK, true))
+            card.addView(label(order.customerName.ifBlank { "নাম দেওয়া হয়নি" }, 15f, INK))
+            card.addView(label(order.phone, 13f, MUTED))
+            card.addView(label(order.address, 13f, MUTED))
+            card.addView(label("স্ট্যাটাস: " + order.status, 13f, INK, true))
+            card.addView(label("অর্ডারের মোট মূল্য: ৳ " + order.totalAmount.toPlainString(), 14f, INK))
+            card.addView(label("পণ্য: " + order.itemCount + "টি  •  " + order.createdAt, 12f, MUTED))
+            list.addView(card, spaced())
+        }
+    }
+
+    private fun button(value: String, onClick: () -> Unit) = Button(context).apply {
+        text = value
+        isAllCaps = false
+        setOnClickListener { onClick() }
+    }
+
+    private fun label(value: String, size: Float, color: Int, bold: Boolean = false) =
+        TextView(context).apply {
+            text = value
+            textSize = size
+            setTextColor(color)
+            if (bold) typeface = Typeface.DEFAULT_BOLD
+            setPadding(0, dp(4), 0, dp(4))
+        }
+
+    private fun cardBackground() = android.graphics.drawable.GradientDrawable().apply {
+        setColor(Color.WHITE)
+        cornerRadius = dp(15).toFloat()
+        setStroke(dp(1), Color.rgb(226, 232, 240))
+    }
+
+    private fun spaced() = LinearLayout.LayoutParams(
+        android.view.ViewGroup.LayoutParams.MATCH_PARENT,
+        android.view.ViewGroup.LayoutParams.WRAP_CONTENT
+    ).apply { topMargin = dp(8) }
+
+    private fun matchWidth() = LinearLayout.LayoutParams(
+        android.view.ViewGroup.LayoutParams.MATCH_PARENT,
+        android.view.ViewGroup.LayoutParams.WRAP_CONTENT
+    )
+
+    private fun dp(value: Int) = (value * resources.displayMetrics.density).toInt()
+
+    private companion object {
+        val INK = Color.rgb(15, 23, 42)
+        val MUTED = Color.rgb(71, 85, 105)
+        val DANGER = Color.rgb(185, 28, 28)
+    }
+}
