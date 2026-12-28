@@ -327,3 +327,6 @@ The view component is deliberately not registered or routed. Do not expose busin
 No backend/database/production changes. All changed Target files were reread and exact content verified after sequential writes to `main`. JUnit/Gradle/Android compile and runtime tests remain NOT RUN because no Gradle executable/wrapper or Android SDK is available. No APK was built.
 
 **Next:** integrate the approved JPEG picker/upload path with the existing Edge Function contract, add deterministic tests, then complete a safe host/navigation permission boundary only after the backend identity issue is resolved. Target app remains incomplete.
+
+
+**Code checkpoint immediately before this handoff update:** Target `main` commit `b9f6f26d00e4734f18edc1b9d6a983ad2879754e`. The Own Product controller prevents repeated concurrent save/toggle actions at the state boundary and resets busy/loading flags on coroutine cancellation. The catalogue view includes explicit refresh action and uses explicit ViewGroup layout constants. These source changes were read back and verified. Repository tests remain NOT RUN.
