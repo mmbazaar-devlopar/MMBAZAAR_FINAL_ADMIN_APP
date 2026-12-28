@@ -99,3 +99,4 @@ Dashboard is a hard gate before dependent Orders implementation/migration. No Or
 - BLOCKED: unresolved business rule, dependency, access or safety issue prevents progress.
 
 A plan, file copy, placeholder, unexecuted test or old summary is not verification. Update this tracker and linked independence audit after each bounded capability.
+\n\n## Continuous execution rule\n\nThis tracker is the operational source for selecting the next task. On owner instruction “কাজ চালিয়ে যাও” / “continue”, resume the earliest incomplete, unblocked capability in dependency order, verify its evidence, implement it when authorized, test it, and update its record. Do not repeatedly restart audits or ask the owner to select routine tasks. Keep audit, mapping, implementation, test, verification and acceptance states separate. Dashboard gate blocks dependent Orders only; record unrelated work that can safely proceed. Follow `docs/CONTINUOUS_EXECUTION_PLAN.md`.\n
