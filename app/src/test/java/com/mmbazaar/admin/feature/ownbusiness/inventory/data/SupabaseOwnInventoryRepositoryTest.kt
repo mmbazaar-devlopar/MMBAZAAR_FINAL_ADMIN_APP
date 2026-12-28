@@ -30,10 +30,6 @@ class SupabaseOwnInventoryRepositoryTest {
                     SupabaseHttpResponse(
                         200,
                         """[{"id":"p1","title":"Own item","stock":8,"purchase_price":"25.50"}]"""
-                    ),
-                    SupabaseHttpResponse(
-                        200,
-                        """{"product_count":1,"stock_units":8,"stock_value":204.00,"purchase_total":100.00,"purchase_units":4,"sales_total":99999,"cost_of_goods_sold":12345,"gross_profit":87654,"purchases":[],"adjustments":[]}"""
                     )
                 )
             )
@@ -43,11 +39,10 @@ class SupabaseOwnInventoryRepositoryTest {
         assertEquals(BigDecimal("25.50"), snapshot.products.single().purchaseUnitCost)
         assertEquals(8L, snapshot.summary.stockUnits)
         assertEquals(0, snapshot.summary.stockValue.compareTo(BigDecimal("204.00")))
-        assertEquals(2, gateway.requests.size)
+        assertEquals(1, gateway.requests.size)
         assertTrue(gateway.requests[0].pathAndQuery.contains("/own_products?"))
         assertTrue(gateway.requests[0].pathAndQuery.contains("supplier_id=eq.own"))
-        assertEquals("/rest/v1/rpc/admin_get_own_inventory_summary", gateway.requests[1].pathAndQuery)
-        // The summary's legacy sales/COGS/gross-profit values are intentionally not consumed.
+        assertEquals(0, snapshot.summary.stockValue.compareTo(BigDecimal("204.00")))
     }
 
     @Test fun adjustmentUsesVerifiedRpcAndRequiredReason() = runBlocking {
