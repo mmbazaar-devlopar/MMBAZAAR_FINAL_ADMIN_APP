@@ -592,3 +592,8 @@ This slice intentionally exposes no status update, refund, delete, admin note, c
 A standalone kotlinc smoke harness for equivalent Own Orders domain/controller logic passed five assertions covering load, search, status filtering and 403 denial; this is not the repository JUnit suite or full Android source compile. Repository adapter/controller JUnit, Android compile/UI/runtime and authenticated live RPC tests were NOT RUN. No backend/database/production mutation or APK build. Details: `docs/OWN_ORDERS_READ_ONLY_IMPLEMENTATION_CONTRACT.md`.
 
 - OWN-005 continuation: read-only detail dialog added to the existing list component (Target commit c6067428004ae4135982e7c3c3536e1469129132). Shows only fields in verified admin_get_orders projection; no mutation or payment/revenue inference. Status history and item-level detail remain pending source JSON verification. UI not routed; tests/build not run.
+
+
+## 24. OWN-005 read-only detail projection — 2026-12-29
+
+Target Own Orders now maps source-verified item snapshot fields (`title`, `qty`, `selectedSize`, `selectedColor`) and status-history fields (`status`, `at`) into the read-only detail dialog. It intentionally excludes item purchase cost, supplier identifiers and actor identity. No mutation, payment collection, revenue, channel attribution or supplier fulfillment behavior was added. Regression test source covers item/status mapping. UI remains unrouted pending server-side authorization remediation. JUnit/Android build/UI/device/RLS tests remain NOT RUN; OWN-005 is MIGRATED (partial), NOT VERIFIED / NOT ACCEPTED.
