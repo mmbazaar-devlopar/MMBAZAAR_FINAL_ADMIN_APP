@@ -64,3 +64,10 @@ State current Target main commit; work/files changed; evidence and tests actuall
 
 ## 10. Definition of done
 The app is complete only when every approved capability across all three sectors is accepted, sector/feature independence is verified, Dashboard and Orders feature acceptance criteria pass, supplier/reseller financial flows reconcile, backend/Auth/RLS/permissions are verified, security and low-end performance are tested, critical/high defects are resolved, required tests pass, and documentation/handoff is current. Until then report honestly that development remains in progress.
+
+
+## 11. Android foundation checkpoint — 2026-12-29
+
+Phase 2 has started: Target main now contains the initial Android Gradle project and launcher shell. See `docs/ANDROID_FOUNDATION.md` and CORE-000 in `FEATURE_TRACKER.md`. This is a scaffold, not a verified build or accepted app shell. The environment currently has Java 21 but no Gradle executable or Android SDK; Gradle sync, compile, lint, tests and runtime checks are NOT RUN. No APK was built.
+
+Next capability work: inspect and map the old Admin App's authentication/session and shell behavior, then inspect actual Supabase Auth/RLS/API contracts read-only. Implement secure authentication only after those contracts are verified. Do not fake authentication or expose business workspaces before server-enforced authorization exists. Continue other independent safe source mapping where access permits.
