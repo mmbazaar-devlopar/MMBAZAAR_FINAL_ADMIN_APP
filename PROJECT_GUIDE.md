@@ -104,11 +104,13 @@ Before backend changes, inspect actual schema, constraints, indexes, views, RPCs
 
 Never guess formulas, payment ownership, recognition timing, refund/cancellation/adjustment rules or settlement policies. Reconcile source records. Enforce authorization in backend RLS/RPC/API, not UI alone. Protect credentials, customer data and supplier financial fields. Never expose secrets in code/logs/client payloads. Posted financial history is corrected by traceable reversals/adjustments, not destructive edits.
 
-## 8. Dashboard and Orders gate
+## 8. Feature delivery order and dependency management
 
-Dashboard is the first financial acceptance gate. Verify source records and formulas for Own/Supplier sales, revenue, expenses, profit, adjustments, supplier earned/received/receivable, statuses, refunds/cancellations, sector summaries, date filters/timezone, permissions, refresh, UI states and backend RPC behavior. Reconcile displayed values to canonical records and test duplicates and boundaries.
+There is **no Dashboard-first hard gate**. Dashboard is an ordinary feature within the complete app, not a prerequisite for Orders or the rest of the product. Do not repeatedly stop development for Dashboard-only audits or reports.
 
-**Dependent Orders work must not begin until Dashboard is explicitly ACCEPTED with functional, financial and regression evidence.** Current known project state: Dashboard gate is NOT PASSED; dependent Orders migration remains blocked.
+Build the app foundation first, then implement capabilities in practical dependency order across all three sectors. Orders may be designed and implemented when its own source behavior, backend contract, data ownership, permissions and acceptance criteria are sufficiently understood. Shared dashboard projections can be integrated when their data contracts are ready; they must not hold unrelated workflows hostage.
+
+Dashboard calculations and UI still require correct financial definitions, sector separation, source reconciliation and tests when Dashboard is implemented. The same quality requirements apply to every financial feature. A defect or unresolved rule blocks only the affected capability or operation, not unrelated development.
 
 ## 9. Git, build and write protocol
 
