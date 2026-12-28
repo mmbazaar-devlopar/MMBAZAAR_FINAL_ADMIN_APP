@@ -92,3 +92,19 @@ Do not invent answers for:
 - Do not post the same payment or settlement twice.
 - Use auditable reversals/adjustments, not destructive edits of posted financial history.
 - No formula change without source evidence and business-owner approval.
+
+
+## 7. Supplier profit recognition and remittance policy — confirmed project decision
+
+For the supplier financial model, distinguish earned entitlement from actual cash receipt:
+
+1. When a supplier order is **Delivered** and the agreed/configured MM BAZAAR commission is confirmed as due under the applicable supplier arrangement, that commission is recognized as **Earned Profit**.
+2. Until the supplier actually remits that commission to MM BAZAAR, the unpaid amount remains **Supplier Receivable**.
+3. When the remittance is actually received and recorded, recognize **Cash Received** and reduce the corresponding Supplier Receivable by the reconciled amount. Do not recognize the same commission as new profit a second time.
+4. Supplier-collected customer COD remains the supplier's collection and is never MM BAZAAR Cash Received or MM BAZAAR revenue.
+5. Keep Earned Profit, Supplier Receivable, Actual Cash Received/Remittance and prepaid Supplier Delivery Expense as distinct measures/records.
+6. A partial remittance reduces only the matching outstanding receivable by the reconciled amount. Unmatched, excess, disputed or adjusted amounts require traceable reconciliation/adjustment; do not silently force balances to zero.
+7. Refunds, returns, cancellation after delivery, commission reversals, settlement adjustments and disputes must follow verified source contracts and explicit business rules. If not defined, mark the affected case OPEN/BLOCKED rather than inventing a formula.
+8. The configured commission rate and calculation basis must still be verified against the current supplier agreement, source implementation and backend. This recognition policy does not authorize guessing or changing the commission formula.
+
+This policy defines accounting recognition and separation only. It does not imply that every delivered order automatically earns a commission when the contract/configuration does not confirm the amount as due.
