@@ -126,6 +126,30 @@ class SupabaseAuthClientTest {
     }
 
     @Test
+    fun authenticatedFeatureRequestUsesStoredSessionAndPreservesHeaders() = runBlocking {
+        val store = FakeStore(AdminSessionTokens("access-secret", "refresh-secret", 5_000L))
+        val transport = FakeTransport(
+            ArrayDeque(listOf(SupabaseHttpResponse(200, """[{"id":"p-1"}]""")))
+        )
+        val client = SupabaseAuthClient(transport, store) { 1_000L }
+
+        val response = client.executeAuthenticated(
+            AuthenticatedSupabaseRequest(
+                method = "PATCH",
+                pathAndQuery = "/rest/v1/own_products?id=eq.p-1",
+                body = """{"is_active":false}""",
+                headers = mapOf("Prefer" to "return=representation")
+            )
+        )
+
+        assertEquals(200, response.statusCode)
+        assertEquals("access-secret", transport.requests.single().accessToken)
+        assertEquals("return=representation", transport.requests.single().headers["Prefer"])
+        assertFalse(transport.requests.single().toString().contains("access-secret"))
+        assertFalse(transport.requests.single().toString().contains("refresh-secret"))
+    }
+
+    @Test
     fun projectConfigurationRejectsCleartextUrl() {
         val failure = runCatching {
             SupabaseProjectConfig("http://example.supabase.co", "publishable")
