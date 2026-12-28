@@ -56,11 +56,11 @@ These are target capability groups, not claims of source audit or implementation
 | CORE-002 | Core | Sector access and navigation | NOT CLASSIFIED | NOT AUDITED | Authorized sector entry and isolation |
 | CORE-003 | Core | Admin/staff/roles/permissions | NOT CLASSIFIED | NOT AUDITED | Backend enforcement and audit |
 | CORE-004 | Core | Notifications and activity logs | NOT CLASSIFIED | NOT AUDITED | Event source, permissions, reliability |
-| OWN-001 | MM BAZAAR | Dashboard | EXISTING_BUT_INCORRECT_OR_INCOMPLETE | AUDITED / GATE NOT PASSED* | Source audit checkpoint recorded below; financial reconciliation and gate remain open |
+| OWN-001 | MM BAZAAR | Dashboard | EXISTING_BUT_INCORRECT_OR_INCOMPLETE | AUDITED; implementation pending | Existing source audit retained; correct identified defects during normal feature delivery |
 | OWN-002 | MM BAZAAR | Products/catalog/search | NOT CLASSIFIED | NOT AUDITED | Canonical product ownership and validation |
 | OWN-003 | MM BAZAAR | Inventory/stock movements/adjustments | NOT CLASSIFIED | NOT AUDITED | Stock ledger and invariants |
 | OWN-004 | MM BAZAAR | Purchases and costs | NOT CLASSIFIED | NOT AUDITED | Purchase/COGS source reconciliation |
-| OWN-005 | MM BAZAAR | Orders and customers | NOT CLASSIFIED | BLOCKED* | Dependent work waits for Dashboard ACCEPTED |
+| OWN-005 | MM BAZAAR | Orders and customers | NOT CLASSIFIED | NOT AUDITED | Audit/map Orders contracts and implement when its own dependencies are ready |
 | OWN-006 | MM BAZAAR | Sales, collections and delivery | NOT CLASSIFIED | NOT AUDITED | Payment ownership and status |
 | OWN-007 | MM BAZAAR | Expenses, finance and reports | NOT CLASSIFIED | NOT AUDITED | Sector ownership and reconciliation |
 | SUP-001 | Supplier | Supplier management/API/configuration | NOT CLASSIFIED | NOT AUDITED | Credentials, contracts, isolation |
@@ -78,13 +78,13 @@ These are target capability groups, not claims of source audit or implementation
 | XSEC-001 | Cross-sector | Authorized global overview | NOT CLASSIFIED | NOT AUDITED | Clearly labelled sector projections |
 | XSEC-002 | Cross-sector | Integration/security/regression | NOT CLASSIFIED | NOT AUDITED | Contracts, RLS, permissions and isolation |
 
-* OWN-001 status is based on the prior Dashboard audit/report checkpoint. It is not an acceptance claim. OWN-005 is blocked only for work dependent on Dashboard gate; independent discovery may proceed.
+* OWN-001 status is based on the recorded source audit checkpoint. It is not an implementation or acceptance claim. OWN-005 is not blocked by Dashboard; it requires its own source, backend, permission and business-rule mapping.
 
-## 5. Mandatory workflow and gates
+## 5. Mandatory capability delivery workflow
 
-`AUDIT → CLASSIFY → MAP → REUSE / CORRECT / DEVELOP → MIGRATE → TEST → REGRESSION TEST → ACCEPT`
+`AUDIT → CLASSIFY → MAP → DESIGN → REUSE / CORRECT / DEVELOP → IMPLEMENT → TEST → REGRESSION TEST → VERIFY → ACCEPT`
 
-Dashboard is a hard gate before dependent Orders implementation/migration. No Orders dependency may bypass it. The Supplier recognition policy is binding: Earned Profit only when delivered and commission confirmed due; unpaid amount is Receivable; actual remittance is Cash Received and reduces receivable; Supplier COD is never MM BAZAAR cash or revenue.
+There is no Dashboard-first hard gate. Dashboard is one feature, not a prerequisite for Orders or unrelated work. Select the next capability by its own readiness, dependencies, risk and product value. A blocker applies only to the capability that genuinely depends on the unresolved item. The Supplier recognition policy remains binding: Earned Profit only when delivered and commission confirmed due; unpaid amount is Receivable; actual remittance is Cash Received and reduces receivable; Supplier COD is never MM BAZAAR cash or revenue.
 
 ## 6. Status semantics
 
@@ -103,12 +103,12 @@ A plan, file copy, placeholder, unexecuted test or old summary is not verificati
 
 ## Continuous execution rule
 
-This tracker is the operational source for selecting the next task. On owner instruction “কাজ চালিয়ে যাও” / “continue”, resume the earliest incomplete, unblocked capability in dependency order, verify its evidence, implement it when authorized, test it, and update its record. Do not repeatedly restart audits or ask the owner to select routine tasks. Keep audit, mapping, implementation, test, verification and acceptance states separate. Dashboard gate blocks dependent Orders only; record unrelated work that can safely proceed. Follow `docs/CONTINUOUS_EXECUTION_PLAN.md`.
+This tracker is the operational source for selecting the next task. On owner instruction “কাজ চালিয়ে যাও” / “continue”, resume the earliest incomplete, unblocked capability in dependency order, verify its evidence, implement it when authorized, test it, and update its record. Do not repeatedly restart audits or ask the owner to select routine tasks. Keep audit, mapping, implementation, test, verification and acceptance states separate. Dashboard does not gate Orders; record concrete per-capability dependencies and continue all unrelated safe work. Follow `docs/CONTINUOUS_EXECUTION_PLAN.md`.
 
 
 ## Continuous execution rule
 
-This tracker determines the next engineering task. On “কাজ চালিয়ে যাও” / “continue”, resume the earliest incomplete, unblocked capability in dependency order, verify its evidence, implement when authorized, run tests and update this record. Do not restart verified work or repeatedly ask the owner to select routine tasks. Keep audit, mapping, implementation, test, verification and acceptance states distinct. Dashboard gate blocks dependent Orders only; record safe independent work that can continue. Follow `docs/CONTINUOUS_EXECUTION_PLAN.md`.
+This tracker determines the next engineering task. On “কাজ চালিয়ে যাও” / “continue”, resume the earliest incomplete, unblocked capability in dependency order, verify its evidence, implement when authorized, run tests and update this record. Do not restart verified work or repeatedly ask the owner to select routine tasks. Keep audit, mapping, implementation, test, verification and acceptance states distinct. Dashboard does not gate Orders; record concrete per-capability dependencies and continue safe work. Follow `docs/CONTINUOUS_EXECUTION_PLAN.md`.
 
 
 ## 7. Source Admin Dashboard audit checkpoint — 2026-12-29
@@ -139,4 +139,9 @@ Initial correction/reconciliation items (not accepted findings until all callers
 6. Verify supplier commission due against each supplier's configured agreement; SQL markup formula alone is insufficient approval.
 7. Verify order status completeness, refund/partial refund behavior, duplicate counting, source records, RLS and authenticated Admin RPC execution.
 
-**Tests:** none run in this source-only audit checkpoint. No Android build, UI/runtime test, SQL execution, live RPC call, authenticated permission test or financial reconciliation was performed. Dashboard gate remains NOT PASSED. Dependent Orders remains blocked.
+**Tests:** none run in this source-only audit checkpoint. No Android build, UI/runtime test, SQL execution, live RPC call, authenticated permission test or financial reconciliation was performed. Dashboard remains audited but not implemented/verified; it does not block Orders.
+
+
+## 8. Owner direction update — 2026-12-29
+
+The owner explicitly removed the Dashboard-first acceptance gate. Do not treat Dashboard as a prerequisite for Orders or as the project-wide priority. Retain the existing Dashboard audit findings as completed audit evidence; do not repeat that audit without changed/stale evidence or a specific implementation need. Continue building the new Admin App according to the target architecture, three-sector business rules, capability ownership, verified backend contracts, security and test requirements. Select work by actual dependency/readiness and continue unrelated safe capabilities while any one item is blocked. Financial correctness and per-feature acceptance remain mandatory; only the artificial Dashboard sequencing gate is removed.
