@@ -35,7 +35,7 @@ class OwnProductImageContentReader(
 
         try {
             working = applyExifOrientation(working, source)
-            repeat(MAX_COMPRESSION_ATTEMPTS) { attempt ->
+            repeat(MAX_COMPRESSION_ATTEMPTS + 1) { attempt ->
                 val quality = (INITIAL_QUALITY - attempt * QUALITY_STEP).coerceAtLeast(MIN_QUALITY)
                 val output = ByteArrayOutputStream()
                 check(working.compress(Bitmap.CompressFormat.JPEG, quality, output)) {
@@ -44,6 +44,9 @@ class OwnProductImageContentReader(
                 val bytes = output.toByteArray()
                 if (bytes.size <= MAX_OUTPUT_BYTES) return bytes
 
+                if (attempt == MAX_COMPRESSION_ATTEMPTS) {
+                    throw IllegalArgumentException("ছবিটি ৫ MB-এর মধ্যে সংকুচিত করা যায়নি।")
+                }
                 if (quality == MIN_QUALITY || attempt == MAX_COMPRESSION_ATTEMPTS - 1) {
                     val nextWidth = (working.width * RESIZE_FACTOR).toInt().coerceAtLeast(1)
                     val nextHeight = (working.height * RESIZE_FACTOR).toInt().coerceAtLeast(1)
