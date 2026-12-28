@@ -30,35 +30,34 @@ class OwnProductImageContentReader(
             inSampleSize = calculateSampleSize(bounds.outWidth, bounds.outHeight)
             inPreferredConfig = Bitmap.Config.ARGB_8888
         }
-        var bitmap = BitmapFactory.decodeByteArray(source, 0, source.size, options)
+        var working = BitmapFactory.decodeByteArray(source, 0, source.size, options)
             ?: throw IllegalArgumentException("ছবিটি পড়া যায়নি।")
 
         try {
-            bitmap = applyExifOrientation(bitmap, source)
-            var current = bitmap
+            working = applyExifOrientation(working, source)
             repeat(MAX_COMPRESSION_ATTEMPTS) { attempt ->
                 val quality = (INITIAL_QUALITY - attempt * QUALITY_STEP).coerceAtLeast(MIN_QUALITY)
                 val output = ByteArrayOutputStream()
-                check(current.compress(Bitmap.CompressFormat.JPEG, quality, output)) {
+                check(working.compress(Bitmap.CompressFormat.JPEG, quality, output)) {
                     "ছবিটি JPEG হিসেবে তৈরি করা যায়নি।"
                 }
                 val bytes = output.toByteArray()
                 if (bytes.size <= MAX_OUTPUT_BYTES) return bytes
 
                 if (quality == MIN_QUALITY || attempt == MAX_COMPRESSION_ATTEMPTS - 1) {
-                    val nextWidth = (current.width * RESIZE_FACTOR).toInt().coerceAtLeast(1)
-                    val nextHeight = (current.height * RESIZE_FACTOR).toInt().coerceAtLeast(1)
-                    require(nextWidth < current.width && nextHeight < current.height) {
+                    val nextWidth = (working.width * RESIZE_FACTOR).toInt().coerceAtLeast(1)
+                    val nextHeight = (working.height * RESIZE_FACTOR).toInt().coerceAtLeast(1)
+                    require(nextWidth < working.width && nextHeight < working.height) {
                         "ছবিটি ৫ MB-এর মধ্যে সংকুচিত করা যায়নি।"
                     }
-                    val resized = Bitmap.createScaledBitmap(current, nextWidth, nextHeight, true)
-                    if (resized !== current) current.recycle()
-                    current = resized
+                    val resized = Bitmap.createScaledBitmap(working, nextWidth, nextHeight, true)
+                    if (resized !== working) working.recycle()
+                    working = resized
                 }
             }
             throw IllegalArgumentException("ছবিটি ৫ MB-এর মধ্যে সংকুচিত করা যায়নি।")
         } finally {
-            if (!bitmap.isRecycled) bitmap.recycle()
+            if (!working.isRecycled) working.recycle()
         }
     }
 
