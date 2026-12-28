@@ -354,3 +354,5 @@ Target `main` adds `feature/ownbusiness/products/data/OwnProductImageContentRead
 The component is not yet called by an Activity picker. No broad storage permission is requested; picker registration and host wiring remain pending. The product screen remains unrouted pending server-side auth/permission remediation. No backend/database/storage mutation or deployment.
 
 Android compile, JUnit, device/EXIF/memory tests and picker runtime tests are NOT RUN because Gradle/wrapper and Android SDK are unavailable. No APK built. OWN-002 remains IN PROGRESS / NOT VERIFIED. Next: once the server authorization gate is remediated and verified, wire a system photo/document picker into the owning host and add real-device processing tests; continue other independent unblocked feature work in parallel.
+
+**Target `main` checkpoint after this batch:** `3bdeb19cbc264074c4db12ee9b96aca78470ca4f` (checkpoint before this handoff SHA update).
