@@ -98,3 +98,4 @@ Not performed:
 ## 8. Completion statement
 
 This update establishes the permanent development strategy and aligns the project documents. It does **not** complete the Admin App, migrate application code, pass the Dashboard gate or establish production readiness.
+\n\n## Standing execution mode\n\nThe owner has authorized the agent to continue the approved end-to-end app development when instructed “কাজ চালিয়ে যাও” / “continue”. The next task is determined by the earliest incomplete, unblocked item in `FEATURE_TRACKER.md` and the phase order in `docs/CONTINUOUS_EXECUTION_PLAN.md`. The agent must verify prior work, implement and test safe authorized work, and update this status, tracker and handoff. Do not ask the owner to repeatedly choose routine engineering steps. This does not authorize destructive production changes, invented business rules, production deployment, APK builds or writes outside Target `main`.\n
