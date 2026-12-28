@@ -1,76 +1,98 @@
 # BUSINESS RULES — AUTHORITATIVE REGISTER
 
-Status: Confirmed rules are binding. Items marked OPEN must not be guessed or implemented as settled policy.
+**Authority:** Explicit business-owner decisions. Confirmed rules are binding. Items marked OPEN must not be guessed, inferred or implemented as settled policy. Technical architecture and migration strategy cannot alter these rules.
 
-## 1. Own Business
+## 1. Sector model
+
+The single Admin App contains three separately governed sectors:
+1. **MM BAZAAR** — Own Business.
+2. **MM BAZAAR (Supplier)** — Supplier Business.
+3. **MM BAZAAR (Reseller)** — Reseller Business.
+
+Never merge their workflows, financial ownership, ledgers or permissions merely because they share the app or customer/order identifiers.
+
+## 2. MM BAZAAR — Own Business
 
 MM BAZAAR owns the products and manages inventory, stock movements, purchase/cost records, sales, customer collection, delivery costs, revenue and profit. Own-product orders, costs, collections, refunds/adjustments and profit remain under Own Business ownership.
 
-## 2. Supplier Business
+## 3. MM BAZAAR (Supplier) — confirmed workflow
 
-Confirmed flow:
 1. Supplier products are imported into Admin App through supplier APIs.
 2. Customers order through MM BAZAAR User App or Website.
-3. MM BAZAAR forwards the order to the supplier via WhatsApp or supplier app.
-4. MM BAZAAR pays supplier delivery charge upfront.
+3. MM BAZAAR forwards the order to the supplier via WhatsApp or supplier app, according to the supported supplier workflow.
+4. MM BAZAAR pays supplier delivery charge upfront where required.
 5. Supplier delivers and collects customer payment.
-6. Supplier retains the agreed product price and remits MM BAZAAR's configured profit/commission by bKash, Nagad or cash.
+6. Supplier retains the agreed product price and remits MM BAZAAR's configured profit/commission by approved methods such as bKash, Nagad or cash.
 
-Accounting rules:
+### 3.1 Accounting ownership and separation
+
 - MM BAZAAR does not directly collect customer payment or pay the supplier product price for this supplier flow.
+- Supplier-collected customer COD is never MM BAZAAR Cash Received or MM BAZAAR Revenue.
 - Supplier delivery charge paid upfront is a separate expense. Do not assume it is charged to the customer or deducted from supplier profit.
-- Track expected profit, actual received profit, supplier receivable/pending profit, settlement history, adjustments and delivery charge separately.
-- Supplier COD is not MM BAZAAR cash.
-- Keep own and supplier flows separately identifiable.
-- Use the authoritative configured profit percentage and verify the actual calculation basis against the current integration before changing formulas.
+- Track supplier product price, Earned Profit, actual received profit/remittance, Supplier Receivable, settlement history, adjustments and delivery charge separately.
+- Keep Own and Supplier flows separately identifiable.
+- Use the authoritative configured profit percentage and verify the actual calculation basis against the current supplier agreement, integration and backend before changing formulas.
 
-## 3. Reseller Business — confirmed by business owner
+### 3.2 Supplier profit recognition and remittance policy — approved
 
-### 3.1 Order acquisition
+1. When a supplier order is **Delivered** and the agreed/configured MM BAZAAR commission is confirmed as due under the applicable supplier arrangement, that commission is recognized as **Earned Profit**.
+2. Until the supplier actually remits that commission to MM BAZAAR, the unpaid amount remains **Supplier Receivable**.
+3. When remittance is actually received and recorded, recognize **Cash Received** and reduce the corresponding Supplier Receivable by the reconciled amount. Do not recognize the same commission as new profit a second time.
+4. Supplier-collected customer COD remains the supplier's collection and is never MM BAZAAR Cash Received or MM BAZAAR Revenue.
+5. Keep Earned Profit, Supplier Receivable, Actual Cash Received/Remittance and prepaid Supplier Delivery Expense as distinct measures/records.
+6. A partial remittance reduces only the matching outstanding receivable by the reconciled amount. Unmatched, excess, disputed or adjusted amounts require traceable reconciliation/adjustment; do not silently force balances to zero.
+7. Refunds, returns, cancellation after delivery, commission reversals, settlement adjustments and disputes must follow verified source contracts and explicit business rules. If not defined, mark the affected case OPEN/BLOCKED rather than inventing a formula.
+8. The configured commission rate and calculation basis must still be verified against the current supplier agreement, source implementation and backend. This recognition policy does not authorize guessing or changing the commission formula.
+
+This policy defines accounting recognition and separation only. It does not imply that every delivered order automatically earns a commission when the contract/configuration does not confirm the amount as due.
+
+## 4. MM BAZAAR (Reseller) — confirmed business model
+
+### 4.1 Order acquisition
 - A reseller independently collects orders from their own customers.
 - Reseller submits those customer orders to MM BAZAAR.
 - Reseller is not using the public User App/Website as the primary order collection path in the confirmed model.
 
-### 3.2 Customer payment
+### 4.2 Customer payment
 - MM BAZAAR collects the customer's payment.
 - Do not record customer payment as collected by the reseller.
-- Payment collection channel, COD/prepaid options and exact operational process must be checked against the current business practice before implementation.
+- Payment collection channel, COD/prepaid options and exact operational process must be checked against current business practice before implementation.
 
-### 3.3 Pricing
+### 4.3 Pricing
 - MM BAZAAR provides a fixed base/supply price for the product.
 - Reseller adds their own margin.
 - Customer-facing price = MM BAZAAR base price + reseller-added margin, subject to separately defined delivery/discount/adjustment rules.
 - Reseller cannot modify MM BAZAAR's base price.
-- Store base price and reseller margin snapshots on each accepted order so later catalog price changes do not rewrite historical order economics.
+- Store base price and reseller margin snapshots on each accepted order so later catalogue price changes do not rewrite historical order economics.
 
-### 3.4 Illustrative example
-Base price: BDT 500.
-Reseller-added margin: BDT 100.
-Customer price before separately defined delivery/discount adjustments: BDT 600.
+### 4.4 Illustrative example
+Base price: BDT 500.  
+Reseller-added margin: BDT 100.  
+Customer price before separately defined delivery/discount adjustments: BDT 600.  
 Illustrative attribution: BDT 500 to MM BAZAAR and BDT 100 reseller margin.
 
-This example is not a final settlement formula. Do not assume when the reseller margin becomes payable or what deductions apply until the settlement policy is confirmed.
+This example is not a final settlement formula. Do not assume when reseller margin becomes payable or what deductions apply until settlement policy is confirmed.
 
-### 3.5 Data and access
+### 4.5 Data and access
 - A reseller can access only their own profile, customers and orders, subject to approved product visibility.
 - A reseller cannot access another reseller's private data.
 - MM BAZAAR admin controls reseller approval, activation and base product price.
 - Financial records must distinguish customer collection, MM BAZAAR base-price entitlement and reseller margin/payable.
 
-## 4. Reseller operational flow
+## 5. Reseller operational flow
 
 Confirmed:
-Reseller sources customer order -> submits to MM BAZAAR -> MM BAZAAR administers the order -> MM BAZAAR collects customer payment.
+Reseller sources customer order → submits to MM BAZAAR → MM BAZAAR administers the order → MM BAZAAR collects customer payment.
 
 To be verified before detailed fulfillment implementation:
 - Who physically packs the product?
 - Who books and manages the courier?
 - Who handles delivery failure and return pickup?
-The prior architecture proposal assumed MM BAZAAR would manage packaging, courier and delivery, but the business owner has not yet explicitly confirmed those operational details. Treat them as open, not as binding facts.
 
-## 5. Open business decisions
+The prior architecture proposal assumed MM BAZAAR would manage packaging, courier and delivery, but the business owner has not explicitly confirmed those operational details. Treat them as OPEN, not binding facts.
 
-Do not invent answers for:
+## 6. Open business decisions — do not implement assumptions
+
 1. Reseller margin: can reseller choose any margin, or is there a minimum/maximum or admin cap?
 2. When reseller margin is payable: order accepted, shipped, delivered, customer payment collected, or after return window?
 3. Who bears delivery charge and how is it shown to the customer?
@@ -82,29 +104,17 @@ Do not invent answers for:
 9. What customer data is required and what privacy/consent process applies when a reseller submits an order?
 10. What exact packing, courier booking and delivery responsibilities apply?
 
-## 6. Financial invariants
+Supplier-side unresolved cases also remain OPEN where source agreement/business rules do not define refund, return, cancellation-after-delivery, commission reversal, settlement adjustment or dispute behavior. Do not infer a formula.
+
+## 7. Financial invariants
 
 - Never mix sector ledgers.
-- Never count supplier COD as MM BAZAAR cash.
+- Never count supplier COD as MM BAZAAR cash or revenue.
+- Supplier Earned Profit, Supplier Receivable, actual remittance/Cash Received and prepaid delivery expense are distinct.
+- A remittance reduces the reconciled receivable; it does not create the same profit again.
 - Never treat reseller margin as MM BAZAAR revenue.
 - Record MM BAZAAR customer collection and reseller payable distinctly.
 - Preserve order-time price/margin snapshots.
 - Do not post the same payment or settlement twice.
 - Use auditable reversals/adjustments, not destructive edits of posted financial history.
-- No formula change without source evidence and business-owner approval.
-
-
-## 7. Supplier profit recognition and remittance policy — confirmed project decision
-
-For the supplier financial model, distinguish earned entitlement from actual cash receipt:
-
-1. When a supplier order is **Delivered** and the agreed/configured MM BAZAAR commission is confirmed as due under the applicable supplier arrangement, that commission is recognized as **Earned Profit**.
-2. Until the supplier actually remits that commission to MM BAZAAR, the unpaid amount remains **Supplier Receivable**.
-3. When the remittance is actually received and recorded, recognize **Cash Received** and reduce the corresponding Supplier Receivable by the reconciled amount. Do not recognize the same commission as new profit a second time.
-4. Supplier-collected customer COD remains the supplier's collection and is never MM BAZAAR Cash Received or MM BAZAAR revenue.
-5. Keep Earned Profit, Supplier Receivable, Actual Cash Received/Remittance and prepaid Supplier Delivery Expense as distinct measures/records.
-6. A partial remittance reduces only the matching outstanding receivable by the reconciled amount. Unmatched, excess, disputed or adjusted amounts require traceable reconciliation/adjustment; do not silently force balances to zero.
-7. Refunds, returns, cancellation after delivery, commission reversals, settlement adjustments and disputes must follow verified source contracts and explicit business rules. If not defined, mark the affected case OPEN/BLOCKED rather than inventing a formula.
-8. The configured commission rate and calculation basis must still be verified against the current supplier agreement, source implementation and backend. This recognition policy does not authorize guessing or changing the commission formula.
-
-This policy defines accounting recognition and separation only. It does not imply that every delivered order automatically earns a commission when the contract/configuration does not confirm the amount as due.
+- No formula or accounting policy change without source evidence and business-owner approval.
