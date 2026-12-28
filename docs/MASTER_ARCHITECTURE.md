@@ -520,3 +520,41 @@ The following repository rules are mandatory and are also defined in `PROJECT_GU
 - Do not add GitHub Actions workflows. The project permits exactly one workflow: Admin App Low Device APK Build.
 - Never force-push, rewrite history or overwrite user work.
 - Only an explicit instruction from the business owner may change these restrictions.
+
+## 18. Existing functionality reference and target-structure rule
+
+The old Admin App repository (`mmbazaar-devlopar/MM_BAZAAR_ADMIN_APP`, `main`) is the Existing Functionality Reference Source. This document is the Target Structure.
+
+Migration must preserve approved existing behavior while adapting implementation to the target architecture. The old code is not copied blindly, and the target architecture is not used as a reason to discard existing capabilities. Every existing capability must be inventoried and mapped to a target owner, or explicitly recorded as a documented duplicate, obsolete item or approved retirement. Uncertain cases remain unresolved until evidence and business-owner approval exist.
+
+The source app's current behavior, current backend implementation and confirmed business rules must be compared. Where they conflict, capture the evidence and stop the affected change rather than silently selecting a behavior.
+
+## 19. Capability-level migration evidence
+
+For each logical capability, maintain:
+- stable capability ID, sector owner and canonical target owner;
+- source module/files, screen/route, callers and user-visible behavior;
+- state transitions, validation, actions, filters, menus and error/empty/loading states;
+- backend schema, RLS, RPCs, triggers, views, API contracts and external integrations;
+- data ownership, permission checks, financial effects and dependencies;
+- target mapping, migration notes and compatibility impact;
+- test cases, regression evidence, verification level and unresolved gaps.
+
+Migration state must be explicit: NOT AUDITED, AUDITED, MAPPED, READY, MIGRATED, VERIFIED, ACCEPTED or BLOCKED. A folder, placeholder, copied screen or proposed architecture is not migration evidence.
+
+## 20. Canonical ownership and duplicate prevention
+
+Every capability, screen, workflow and persisted business concept must have one documented canonical owner. Other features may consume it only through a documented contract or read model appropriate to their permissions. Do not create parallel screens, calculations, tables, ledgers, settings or status sources for the same responsibility. Before adding a capability, search the source app, destination and backend for an existing implementation or equivalent contract. If overlap exists, reuse or explicitly resolve it rather than creating a second source of truth.
+
+Independence applies to the complete action surface, not merely the parent screen: tabs, filters, menu items, buttons, dialogs, background jobs, state transitions, data writes and permission checks must remain within the owning feature or cross a documented contract. Audit actual dependency and data flow; folder names alone do not prove independence.
+
+## 21. Migration gates
+
+- Audit the current source Admin App and backend before implementation.
+- Map all existing capabilities and their dependencies before moving code.
+- Dashboard is the first acceptance gate. Dependent Orders work must not begin until Dashboard is ACCEPTED with recorded functional, financial and regression evidence.
+- Migrate one bounded capability at a time and verify behavior against the source reference.
+- Treat backend schema, RLS, RPCs, triggers and integration contracts as part of the same capability's migration.
+- Verify deployed database state; a migration file in a repository is not proof that it has run.
+- Finish with cross-feature, cross-sector, security, integration and financial reconciliation checks.
+- Never silently remove or weaken existing functionality. Retirement or material behavior changes require explicit approval.
