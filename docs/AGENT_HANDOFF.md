@@ -139,3 +139,11 @@ Old Admin Orders domain/data/UI and live orders schema/RLS/RPCs were inspected r
 Do not migrate `admin_delete_order` as-is: it physically deletes orders including cancelled/refunded records. Refund approval is only a status update plus stock/supplier-bill reversal; no money-refund ledger is recorded. `admin_update_order_status` needs tests/fixes for delivered/completed-to-cancelled transitions and zero/missing supplier purchase-price snapshots. Do not treat the Orders screen delivered total as revenue. Supplier fulfillment currently embedded in Orders must have a single Supplier-sector owner in Target.
 
 Next: finish action/transition map and cross-app checkout contract comparison, then map a non-destructive target order lifecycle. No Target Orders implementation or live DB changes yet.
+
+## 15. Auth role/action matrix follow-up — 2026-12-29
+
+Mapped old AdminAccessPolicy and shell role gates against live private helper predicates. UI role map: Admin all; Manager except activity/settings/staff; Order Manager orders/refunds/users/reviews/chats; Product Manager dropship/ownproducts/products/bundles/categories/banners/ads/coupons. Backend: product predicate includes Admin/manager/product_manager; order/user predicates include Admin/manager/order_manager; settings is Admin-only. Supplier accounting adjustment/COD RPCs are postgres-only; never call them from mobile.
+
+Found a source UI gate bypass: reseller-sector is always included in SectionsFragment and MainActivity routes it without a role check. It is currently an empty placeholder; Target must deny by default until an explicit role/action mapping and backend contract exist. Also reject unknown roles rather than copying source AdminRole.from's fallback to Manager.
+
+Source SupabaseClient uses Keystore AES-GCM and a refresh Mutex. Target session lifecycle remains unimplemented and untested. CORE-001 remains NOT VERIFIED.
