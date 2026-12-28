@@ -53,7 +53,7 @@ These are target capability groups, not claims of source audit or implementation
 | ID | Sector / area | Capability group | Source classification | Migration status | Acceptance focus |
 |---|---|---|---|---|---|
 | CORE-000 | Core | Android app foundation/bootstrap shell | NOT CLASSIFIED | MIGRATED (initial scaffold; build not run) | Launcher shell only; authentication, authorized sector routing and backend remain pending |
-| CORE-001 | Core | Authentication and session | NOT CLASSIFIED | NOT AUDITED | Session lifecycle, expiry, secure routing |
+| CORE-001 | Core | Authentication and session | NOT CLASSIFIED | AUDITED (source/backend partial) | Source flow and live users/staff RLS mapped; full auth/session/security tests pending |
 | CORE-002 | Core | Sector access and navigation | NOT CLASSIFIED | NOT AUDITED | Authorized sector entry and isolation |
 | CORE-003 | Core | Admin/staff/roles/permissions | NOT CLASSIFIED | NOT AUDITED | Backend enforcement and audit |
 | CORE-004 | Core | Notifications and activity logs | NOT CLASSIFIED | NOT AUDITED | Event source, permissions, reliability |
@@ -155,3 +155,23 @@ Target `main` now contains the initial Android source scaffold. Added `settings.
 CORE-000 is MIGRATED only in the narrow sense that initial scaffold source is integrated into Target. It is **not VERIFIED or ACCEPTED**: Gradle compilation, lint, tests, install and runtime checks were not run because this environment has no Gradle executable or Android SDK. No authentication, Supabase integration, role/sector/action permissions, business workflow, business data access or backend change was implemented. Do not treat the bootstrap screen as a production-ready Admin experience.
 
 Build baseline follows the read-only source Admin app's declared AGP 8.10.0/Kotlin 2.2.10 baseline; Target compile/target SDK 36, min SDK 23 and Java 17. Compatibility remains unverified until a real Android build is run.
+
+
+## 10. CORE-001 Authentication/session source and backend audit — 2026-12-29
+
+**Source Admin:** `mmbazaar-devlopar/MM_BAZAAR_ADMIN_APP` main `61238507665b0f7abcc3828fe9992548359a946a`, read-only.
+
+Inspected source components:
+- `feature/auth/auth-domain/.../AuthRepository.kt`: session/login contract and sign-out.
+- `feature/auth/auth-ui/.../AuthViewModel.kt`: session-presence check and repository delegation.
+- `feature/auth/auth-ui/.../LoginActivity.kt`: email/password login, existing-session verification, optional biometric prompt and post-verification navigation.
+- `feature/auth/auth-data/.../SupabaseAuthRepository.kt`: signs in through Supabase client, reads `users` then `staff`, checks blocked/active state and maps admin/staff role.
+- `core/data/.../SupabaseClient.kt`: custom REST/Auth client, refresh mutex, AES-GCM session persistence using Android Keystore, REST/RPC calls and Realtime connection. Public publishable-key usage is not a service-role credential; no secret copied into Target.
+
+**Live backend read-only evidence:** Supabase project `mm-bazaar` reports `ACTIVE_HEALTHY`, Postgres 17.12. Tables `public.users` (15 rows at inspection) and `public.staff` (4 rows) both have RLS enabled. Inspected policies: users can read their own row or users visible to `private.can_manage_users()`; staff can read their own row (id = auth.uid) or Admin; staff mutations and full access are Admin-only. User self-insert is constrained to role `customer`. `private.is_admin()`, `private.has_staff_role()`, `private.can_manage_users()` and `private.can_manage_orders()` are SECURITY DEFINER helpers in the private schema with fixed search_path; metadata showed anon cannot execute them and authenticated can. Role helpers identify Admin via `users.role='admin'` and active staff via `staff.id=auth.uid()` plus role list. `can_manage_users/orders` currently include Admin, manager and order_manager; product_manager is not included in those two helper predicates and requires explicit feature-level authorization mapping.
+
+**Supabase Security Advisor warnings observed (not treated as proof of exploit):** leaked-password protection is disabled; anonymous-access-policy lint lists 43 resources; 5 public SECURITY DEFINER guest-order RPC signatures are executable by anon; 31 public SECURITY DEFINER RPCs are executable by authenticated; pg_net is installed in public. Guest-order functions may be intentional for the User App, and authenticated SECURITY DEFINER functions may contain internal checks. Each function and the anonymous-auth setting require individual contract/security review. Do not disable guest access or change live Auth/security settings without impact analysis and explicit owner approval.
+
+**Not verified:** actual Admin/staff login, session refresh/revocation, biometric behavior, every RLS role/action matrix, product_manager permissions, public RPC function-body authorization, anonymous signup setting's dependency on guest checkout, Auth rate limits/password policy, client-side session corruption recovery and runtime low-end device behavior. No live customer rows were queried. No backend/database/Auth configuration was changed.
+
+Status: source/backend audit is partial; CORE-001 remains NOT VERIFIED and no Target auth code is implemented. Do not copy the old implementation blindly; design against verified current backend contracts and minimize selected user/staff columns rather than assuming `select=*` is necessary.
