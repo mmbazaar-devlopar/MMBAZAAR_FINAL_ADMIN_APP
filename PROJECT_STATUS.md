@@ -43,3 +43,13 @@ Last updated: 2026-12-28
 ## Verification
 
 Documentation write only. No build/test/runtime checks were run. No APK was built.
+
+
+## Newly documented mandatory policies
+
+- Feature-level independence applies to every small logical capability, not only large modules or business sectors.
+- Each feature must own its responsibility and relevant UI/state, domain rules, validation, data access, error/loading handling, permissions, tests and documentation.
+- Cross-feature communication must use explicit narrow contracts; one feature must not depend on another feature's private implementation or bypass its data ownership.
+- Shared technical infrastructure may be reused, but sector-specific business logic, state and financial ownership remain separate.
+- All repository work must be performed directly on main. No other branch may be created, switched to, pushed to or used, and no pull request may be created. Only explicit business-owner instruction can change this rule.
+- These are documentation/policy updates only. No application implementation or migration was performed.
