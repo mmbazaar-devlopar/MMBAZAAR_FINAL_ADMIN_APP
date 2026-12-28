@@ -344,3 +344,5 @@ Target `main` now includes a partial Own Product image upload path:
 Read-only live Edge Function inspection confirmed version 4 is ACTIVE, `verify_jwt=true`, enforces JPEG and 5 MiB decoded limit, and calls `admin_can_manage_products()` using the caller JWT. No function invocation, storage write, database mutation or deployment occurred.
 
 Tests and Android build remain NOT RUN; Gradle executable/wrapper and Android SDK were unavailable in the previous check and must be rechecked. Picker Activity Result wiring, URI reading, EXIF/orientation, bounded JPEG compression, host integration, authenticated positive/negative tests and image orphan lifecycle remain pending. The product screen stays unrouted until server-side auth/permission defects are resolved. Details: `docs/OWN_PRODUCT_IMAGE_UPLOAD_CONTRACT.md`.
+
+**Target main checkpoint:** `189461cdb4556296a1fee707db232657e4154c3e` (the current implementation/documentation batch was committed sequentially to `main`; the final note commit may advance this SHA).
