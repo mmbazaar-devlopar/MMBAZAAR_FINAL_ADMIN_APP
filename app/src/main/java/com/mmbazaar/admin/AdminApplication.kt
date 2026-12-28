@@ -7,6 +7,8 @@ import com.mmbazaar.admin.core.auth.AndroidKeystoreAdminSessionTokenStore
 import com.mmbazaar.admin.core.auth.SupabaseAuthClient
 import com.mmbazaar.admin.core.auth.SupabaseProjectConfig
 import com.mmbazaar.admin.core.auth.UrlConnectionSupabaseTransport
+import com.mmbazaar.admin.feature.ownbusiness.products.data.SupabaseOwnProductRepository
+import com.mmbazaar.admin.feature.ownbusiness.products.domain.OwnProductRepository
 
 data class AdminAuthRuntime(
     val sessionCoordinator: AdminSessionCoordinator
@@ -19,6 +21,9 @@ data class AdminAuthRuntime(
 class AdminApplication : Application() {
 
     var authRuntime: AdminAuthRuntime? = null
+        private set
+
+    var ownProductRepository: OwnProductRepository? = null
         private set
 
     override fun onCreate() {
@@ -40,5 +45,6 @@ class AdminApplication : Application() {
                 identityResolver = AdminIdentityResolver(authClient)
             )
         )
+        ownProductRepository = SupabaseOwnProductRepository(authClient)
     }
 }
