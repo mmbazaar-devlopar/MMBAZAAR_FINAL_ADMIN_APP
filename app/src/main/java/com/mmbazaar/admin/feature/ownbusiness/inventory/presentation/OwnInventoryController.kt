@@ -76,7 +76,7 @@ class OwnInventoryController(
     ) {
         val current = mutableState.value
         val product = current.products.firstOrNull { it.id == productId } ?: return
-        if (productId in current.busyProductIds || current.isLoading) return
+        if (current.busyProductIds.isNotEmpty() || current.isLoading) return
         val quantity = quantityText.trim().toIntOrNull()
         val unitCost = unitCostText.trim().toBigDecimalOrNull()
         if (quantity == null || quantity <= 0 || unitCost == null ||
@@ -147,7 +147,7 @@ class OwnInventoryController(
     fun adjustStock(productId: String, deltaText: String, reason: String) {
         val current = mutableState.value
         val product = current.products.firstOrNull { it.id == productId } ?: return
-        if (productId in current.busyProductIds || current.isLoading) return
+        if (current.busyProductIds.isNotEmpty() || current.isLoading) return
         val delta = deltaText.trim().toIntOrNull()
         if (delta == null || delta == 0 || reason.isBlank()) {
             mutableState.value = current.copy(error = "স্টক পরিবর্তনের সংখ্যা ও কারণ লিখুন।")
