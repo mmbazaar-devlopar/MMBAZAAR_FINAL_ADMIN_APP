@@ -49,6 +49,26 @@ class OwnProductRepositoryTest {
     }
 
     @Test
+    fun fetchCategoriesReadsOnlyActivePublicCategoryProjection() = runBlocking {
+        val rows = JSONArray().put(
+            JSONObject().put("id", "cat-1").put("name", "Clothing").put("parent_id", JSONObject.NULL)
+        ).toString()
+        val gateway = FakeGateway(ArrayDeque(listOf(SupabaseHttpResponse(200, rows))))
+        val repository = SupabaseOwnProductRepository(gateway)
+
+        val categories = repository.fetchCategories()
+
+        assertEquals(1, categories.size)
+        assertEquals("cat-1", categories.single().id)
+        assertEquals("Clothing", categories.single().name)
+        assertNull(categories.single().parentId)
+        assertEquals(
+            "/rest/v1/categories?select=id,name,parent_id&is_active=eq.true&order=sort_order.asc",
+            gateway.requests.single().pathAndQuery
+        )
+    }
+
+    @Test
     fun createSetsOwnOwnerAndZeroInitialStockWithoutWritingPurchaseCost() = runBlocking {
         val gateway = FakeGateway(
             ArrayDeque(listOf(SupabaseHttpResponse(201, productRows())))
