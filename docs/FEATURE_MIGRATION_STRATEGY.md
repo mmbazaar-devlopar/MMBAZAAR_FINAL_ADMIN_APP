@@ -110,19 +110,17 @@ Use: `NOT AUDITED`, `AUDITED`, `MAPPED`, `READY`, `MIGRATED`, `TESTING`, `VERIFI
 
 A plan, placeholder, copied file or unexecuted test never qualifies as migrated or verified.
 
-## 9. Work order and hard gates
+## 9. Work order and capability readiness
 
-1. Target docs/repository audit.
-2. Source Admin App audit.
-3. User App/Website/backend audit.
-4. Complete capability inventory and source-to-target map.
-5. Own Business Dashboard design, correction, migration and reconciliation.
-6. Dashboard Acceptance Gate. Dependent Orders work remains prohibited until ACCEPTED with evidence.
-7. Establish/complete core app foundation and remaining capabilities in dependency order.
-8. Complete Supplier and Reseller capabilities, respecting open business rules.
-9. Complete administration, roles, permissions, integrations, security, financial reconciliation and regression.
+1. Establish Target Android foundation from verified repository and SDK evidence.
+2. Complete source and integration inventory at capability/action level without repeating already verified audits.
+3. Map each capability to its canonical owner, backend contract, dependencies and acceptance criteria.
+4. Implement ready capabilities across all three sectors in practical dependency order.
+5. Reuse/correct/develop Dashboard, Orders and all other capabilities according to their own readiness; Dashboard is not a hard gate and does not block Orders.
+6. Complete cross-cutting authentication, staff, roles, permissions, notifications, logging, integration, security, financial reconciliation and regression.
+7. Continue unrelated safe work when one capability is blocked by an unresolved policy or dependency.
 
-Foundation work may be parallelized only when safe and when it does not bypass a gate.
+There is no mandatory Dashboard-first sequence. A feature is blocked only by a concrete dependency it actually needs. Do not stop the whole app or repeat a completed audit because one screen remains unverified. Preserve all financial, security, ownership and acceptance requirements for each feature.
 
 ## 10. Repository and reporting restrictions
 
@@ -137,9 +135,9 @@ Foundation work may be parallelized only when safe and when it does not bypass a
 
 ## Continuous delivery and continuation
 
-This migration method is executed as part of `docs/CONTINUOUS_EXECUTION_PLAN.md`, not as an endless audit-only activity. Once a capability is sufficiently audited, mapped and policy-ready, proceed to design, implementation, migration and tests without waiting for a new owner prompt. On “কাজ চালিয়ে যাও” / “continue”, resume the earliest incomplete, unblocked capability from `FEATURE_TRACKER.md`. Do not migrate dependent Orders before Dashboard Acceptance Gate passes. Continue unrelated safe work while a separate capability is blocked.
+This migration method is executed as part of `docs/CONTINUOUS_EXECUTION_PLAN.md`, not as an endless audit-only activity. Once a capability is sufficiently audited, mapped and policy-ready, proceed to design, implementation, migration and tests without waiting for a new owner prompt. On “কাজ চালিয়ে যাও” / “continue”, resume the earliest incomplete, unblocked capability from `FEATURE_TRACKER.md`. Orders delivery follows its own verified dependencies; Dashboard is not a gate. Continue unrelated safe work while a separate capability is blocked.
 
 
 ## Continuous delivery and continuation
 
-This migration method is executed as part of `docs/CONTINUOUS_EXECUTION_PLAN.md`, not as an endless audit-only activity. Once a capability is sufficiently audited, mapped and policy-ready, proceed to design, implementation, migration and tests without waiting for a new owner prompt. On “কাজ চালিয়ে যাও” / “continue”, resume the earliest incomplete, unblocked capability from `FEATURE_TRACKER.md`. Do not migrate dependent Orders before Dashboard Acceptance Gate passes. Continue unrelated safe work while a separate capability is blocked.
+This migration method is executed as part of `docs/CONTINUOUS_EXECUTION_PLAN.md`, not as an endless audit-only activity. Once a capability is sufficiently audited, mapped and policy-ready, proceed to design, implementation, migration and tests without waiting for a new owner prompt. On “কাজ চালিয়ে যাও” / “continue”, resume the earliest incomplete, unblocked capability from `FEATURE_TRACKER.md`. Orders delivery follows its own verified dependencies; Dashboard is not a gate. Continue unrelated safe work while a separate capability is blocked.
