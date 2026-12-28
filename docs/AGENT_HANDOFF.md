@@ -390,3 +390,11 @@ Historical purchase totals/lists remain hidden due current product owner filteri
 
 
 **Target `main` checkpoint before this handoff note:** `3957704ea0ef34ac9a0423d1f6a55eebc6f940ef`. The inventory/purchases source, tests and all four mandatory continuity documents were checked against the Target-main tree at that checkpoint; all compared blob SHAs matched. Standalone Kotlin domain smoke harness: 11 assertions passed. Full Gradle/JUnit/Android build and runtime tests remain NOT RUN.
+
+## 41. OWN-004 ambiguous purchase outcome guard — 2026-12-29
+
+Target main now classifies purchase RPC network I/O failures/timeouts, HTTP 5xx and unusable success responses as an unknown outcome. The Purchases controller blocks repeat submission for the lifetime of that controller and the view instructs the operator to reconcile the purchase/stock ledger before retrying. A regression test was added for this guard.
+
+This is not durable across process restart and is not server idempotency. The active purchase RPC still accepts no idempotency key/reconciliation token. No backend/database/production change was made. JUnit/Gradle/Android/UI/live RPC tests were NOT RUN; no Gradle executable, wrapper or Android SDK is available. OWN-004 remains IN PROGRESS / NOT VERIFIED / NOT ACCEPTED.
+
+**Next:** pursue a server-side idempotency/reconciliation contract only after impact analysis, backup/recovery and rollback planning plus explicit owner approval for the backend environment. In parallel, continue safe feature work that does not require the unresolved purchase retry contract or unverified business access.
