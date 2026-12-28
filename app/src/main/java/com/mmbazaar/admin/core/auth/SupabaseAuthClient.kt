@@ -29,6 +29,9 @@ data class SupabaseProjectConfig(
     }
 
     internal val baseUrl: String = projectUrl.trimEnd('/')
+
+    override fun toString(): String =
+        "SupabaseProjectConfig(projectUrl=$projectUrl, publishableKey=<redacted>)"
 }
 
 /** Small transport seam for deterministic adapter tests. */
@@ -37,9 +40,15 @@ data class SupabaseHttpRequest(
     val pathAndQuery: String,
     val accessToken: String? = null,
     val body: String? = null
-)
+) {
+    override fun toString(): String =
+        "SupabaseHttpRequest(method=$method, pathAndQuery=$pathAndQuery, accessToken=<redacted>, body=<redacted>)"
+}
 
-data class SupabaseHttpResponse(val statusCode: Int, val body: String)
+data class SupabaseHttpResponse(val statusCode: Int, val body: String) {
+    override fun toString(): String =
+        "SupabaseHttpResponse(statusCode=$statusCode, body=<redacted>)"
+}
 
 interface SupabaseHttpTransport {
     suspend fun execute(request: SupabaseHttpRequest): SupabaseHttpResponse
