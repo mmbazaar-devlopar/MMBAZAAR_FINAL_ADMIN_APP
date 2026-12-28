@@ -176,3 +176,11 @@ Live predicate mapping:
 Anon-executable public SECURITY DEFINER guest-order token functions and order tracking were reviewed. Their current bodies include token/hash ownership checks or phone/order-code validation and throttling; preserve compatibility pending a full API caller audit. Admin RPC authorization inventory remains incomplete. No live data/config/schema was modified and no runtime permission tests were run.
 
 Status: AUDITED (expanded partial) / NOT VERIFIED. Target-side imports/call graph, backend permission matrix and failure isolation remain untested.
+
+## 13. OWN-005 Orders boundary evidence — 2026-12-29
+
+Source Orders owns the customer order list, filters, status actions, invoice, notes, courier and refund UI. Its repository also owns supplier fulfillment reads/writes and supplier context, which overlaps the Supplier Business boundary. Target must split canonical supplier fulfillment ownership from customer-order aggregate/lifecycle; no duplicate supplier state writer.
+
+Live `orders` RLS is enabled; customer reads are scoped to own user_id and administrative reads/actions use `can_manage_orders()`. Website and User App share the server checkout RPC. Order data contains order-time item price/purchasePrice/supplierId snapshots; public checkout response sanitizes internal fields.
+
+Isolation risks: physical order deletion is exposed by old UI and implemented by a SECURITY DEFINER delete RPC; refund status is not a money-refund ledger; status transition and supplier bill fallback behavior need financial tests. Delivered total in the Orders UI is not a revenue source. Status: AUDITED (partial) / NOT VERIFIED. No Target imports/writers, dependency isolation, permission tests or regression tests have been run.
