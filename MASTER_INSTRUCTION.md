@@ -30,6 +30,7 @@ Before every project task, read the complete:
 6. `FEATURE_TRACKER.md`;
 7. `PROJECT_STATUS.md`;
 8. `docs/INDEPENDENCE_AUDIT.md`.
+9. `docs/CONTINUOUS_EXECUTION_PLAN.md`.
 
 Also read `docs/FEATURE_MIGRATION_STRATEGY.md` and `docs/CONTINUOUS_EXECUTION_PLAN.md` before source-to-target migration or feature implementation. Missing or inaccessible documents must be reported; never claim they were read. Project rules and evidence must be kept consistent.
 
@@ -195,7 +196,9 @@ Use migration states:
 
 Advance only with evidence. A plan is not implementation; code is not verification; verification is not acceptance.
 
-## 17. Documentation maintenance\n\nThe mandatory continuity roadmap is `docs/CONTINUOUS_EXECUTION_PLAN.md`; read and maintain it alongside the documents below.
+## 17. Documentation maintenance
+
+The mandatory continuity roadmap is `docs/CONTINUOUS_EXECUTION_PLAN.md`; read and maintain it alongside the documents below.
 
 Keep these aligned:
 - `MASTER_INSTRUCTION.md`
@@ -216,7 +219,11 @@ Do not declare the app complete until all approved capabilities are implemented/
 
 Every substantial report must list files changed, branch, work performed, backend/database changes, financial/security checks, tests/build results and what was not run, limitations, open decisions, remaining work and production-readiness evidence. If anything important remains unverified, state that the app is not complete.
 
-## 19. Continuous execution contract\n\n`docs/CONTINUOUS_EXECUTION_PLAN.md` is mandatory and defines the end-to-end phases, standing authorization, blockers, continuation behavior and definition of done. When the owner says “কাজ চালিয়ে যাও” or “continue”, resume the earliest incomplete, unblocked tracker item, verify prior work, execute and test it, update handoff/status/tracker, and continue safe dependent work. Do not merely produce another plan, ask what to do next, or require the owner to repeat established requirements. This standing authorization does not permit destructive production changes, invented business policy, production deployment, APK builds, source-repository writes or other actions explicitly reserved for owner approval.\n\n## 20. Core principles
+## 19. Continuous execution contract
+
+`docs/CONTINUOUS_EXECUTION_PLAN.md` is mandatory and defines the end-to-end phases, standing authorization, blockers, continuation behavior and definition of done. When the owner says “কাজ চালিয়ে যাও” or “continue”, resume the earliest incomplete, unblocked tracker item, verify prior work, execute and test it, update handoff/status/tracker, and continue safe dependent work. Do not merely produce another plan, ask what to do next, or require the owner to repeat established requirements. This standing authorization does not permit destructive production changes, invented business policy, production deployment, APK builds, source-repository writes or other actions explicitly reserved for owner approval.
+
+## 20. Core principles
 
 **UNDERSTAND BEFORE IMPLEMENTING.**  
 **VERIFY BEFORE CHANGING.**  
