@@ -8,6 +8,18 @@ import java.util.Locale
  * totalAmount is the customer-facing order snapshot, not cash received or revenue.
  * Source/channel is intentionally absent because the live RPC does not return it.
  */
+data class OwnOrderItem(
+    val title: String,
+    val quantity: Int,
+    val selectedSize: String = "",
+    val selectedColor: String = ""
+)
+
+data class OwnOrderStatusEvent(
+    val status: String,
+    val at: String
+)
+
 data class OwnOrder(
     val id: String,
     val customerName: String,
@@ -17,7 +29,9 @@ data class OwnOrder(
     val totalAmount: BigDecimal,
     val createdAt: String,
     val paymentMethod: String,
-    val itemCount: Int
+    val itemCount: Int,
+    val items: List<OwnOrderItem> = emptyList(),
+    val statusHistory: List<OwnOrderStatusEvent> = emptyList()
 )
 
 interface OwnOrderRepository {
