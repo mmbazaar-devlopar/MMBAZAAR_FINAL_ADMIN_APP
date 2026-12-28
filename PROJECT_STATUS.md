@@ -53,3 +53,17 @@ Documentation write only. No build/test/runtime checks were run. No APK was buil
 - Shared technical infrastructure may be reused, but sector-specific business logic, state and financial ownership remain separate.
 - All repository work must be performed directly on main. No other branch may be created, switched to, pushed to or used, and no pull request may be created. Only explicit business-owner instruction can change this rule.
 - These are documentation/policy updates only. No application implementation or migration was performed.
+
+## Migration control clarification
+
+The old Admin App on `mmbazaar-devlopar/MM_BAZAAR_ADMIN_APP` branch `main` is the Existing Functionality Reference Source. This repository's `docs/MASTER_ARCHITECTURE.md` is the Target Structure. Existing approved behavior must be inventoried and preserved during migration; no blind copy and no silent feature removal are permitted.
+
+Required next sequence:
+1. Read current guides and audit current source Admin App, backend, and relevant User App/Website contracts.
+2. Create complete capability inventory and source-to-target migration map with backend, permission, dependency and regression evidence.
+3. Audit and migrate Own Business Dashboard first.
+4. Verify Dashboard behavior, calculations, data reconciliation and regressions, then mark its gate ACCEPTED only with evidence.
+5. Begin dependent Orders work only after that acceptance.
+6. Continue remaining capabilities in dependency order and finish cross-feature, security, integration and financial regression checks.
+
+Migration progress must use NOT AUDITED / AUDITED / MAPPED / READY / MIGRATED / VERIFIED / ACCEPTED / BLOCKED. No capability is currently claimed migrated or verified by this documentation update.
