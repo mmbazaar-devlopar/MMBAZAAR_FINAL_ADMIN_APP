@@ -20,4 +20,11 @@ class OwnInventoryProjectionTest {
         }
     }
 
+    @Test fun integerOverflowIsRejected() {
+        val product = OwnInventoryProduct("p1", "Item", Int.MAX_VALUE, BigDecimal.ZERO)
+        assertThrows(ArithmeticException::class.java) {
+            OwnInventoryProjection.afterAdjustment(product, 1)
+        }
+    }
+
 }
