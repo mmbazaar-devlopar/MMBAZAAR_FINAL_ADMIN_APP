@@ -399,3 +399,8 @@ A standalone kotlinc smoke harness for equivalent Own Orders domain/controller l
 Added a read-only order detail dialog to the existing Own Orders list component. It displays only fields already present in the verified admin_get_orders projection and explicitly distinguishes order total/payment method from actual payment collection. No mutation, refund, delete, status transition, supplier fulfillment or source-channel attribution was added.
 
 Target main commit: c6067428004ae4135982e7c3c3536e1469129132. UI remains unrouted pending authentication/server authorization remediation. Android/JUnit/UI tests NOT RUN; no Gradle executable/wrapper or Android SDK is available in this environment. No backend/database/production change. OWN-005 remains IN PROGRESS, NOT VERIFIED and NOT ACCEPTED.
+
+
+## 7. Latest Own Orders detail batch — 2026-12-29
+
+Target `main` now maps the source-verified `items` and `status_history` JSON projections into the Own Orders read-only detail dialog. Item name, quantity, size and colour are shown; status and timestamp history are shown. Internal purchase-price, supplier identifiers and actor identity are deliberately excluded. No new backend call, mutation, payment inference, channel attribution or supplier workflow was added. The UI remains unrouted pending server-side authorization remediation and runtime role verification. Repository JUnit/Android build/UI/device tests remain NOT RUN; no backend/database change or APK build. OWN-005 remains MIGRATED (partial), NOT VERIFIED and NOT ACCEPTED.
