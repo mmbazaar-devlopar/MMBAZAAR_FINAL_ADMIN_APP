@@ -161,3 +161,18 @@ This is a narrow initial boundary, not proof of complete app-shell independence.
 **Security Advisor snapshot:** warning for leaked-password protection disabled; anonymous-access-policy lint affected_count 43; five public guest-order SECURITY DEFINER RPC signatures executable by anon; 31 public SECURITY DEFINER RPCs executable by authenticated; pg_net extension in public. Guest RPCs may be intentional for User App guest checkout; authenticated functions may contain internal checks. No finding is declared exploitable until each function body, grants, caller and auth setting are reviewed. Do not disable anonymous access or modify production security settings without owner approval and compatibility analysis.
 
 **Independence status:** Auth domain/UI/data separation is visible in source, but target-side canonical ownership, public contracts, permission enforcement and failure isolation are NOT VERIFIED. No authenticated login, session lifecycle, role/action matrix, RLS negative test, RPC authorization test or biometric runtime test was run. Target auth has not been implemented. The initial Target bootstrap Activity makes no auth/backend call and exposes no business actions.
+
+
+## 12. CORE-001 follow-up — authorization contract evidence (2026-12-29)
+
+Expanded source boundary inspection includes old Admin Application composition root, auth repository/provider, ViewModel, LoginActivity, role model, manifest/dependencies, shared Supabase client and shell navigation. Auth has one source repository contract; shell consumes the verified role passed by LoginActivity, then applies local section/action gates. This UI gating is supplemental only and does not establish backend enforcement.
+
+Live predicate mapping:
+- `private.can_manage_products()`: Admin, manager, product_manager.
+- `private.can_manage_orders()` and `private.can_manage_users()`: Admin, manager, order_manager.
+- `private.is_admin()`: currently checks only `users.role='admin'`; it does not include `users.is_blocked`. Old client blocks such users, but server-side privileged helpers may still authorize their session. Treat this as a high-priority authorization mismatch, not a passed boundary.
+- Staff helper requires matching auth.uid and active staff row (null is treated as active by current predicate).
+
+Anon-executable public SECURITY DEFINER guest-order token functions and order tracking were reviewed. Their current bodies include token/hash ownership checks or phone/order-code validation and throttling; preserve compatibility pending a full API caller audit. Admin RPC authorization inventory remains incomplete. No live data/config/schema was modified and no runtime permission tests were run.
+
+Status: AUDITED (expanded partial) / NOT VERIFIED. Target-side imports/call graph, backend permission matrix and failure isolation remain untested.
