@@ -544,14 +544,15 @@ The reader does not request broad storage permissions, retain URI grants, upload
 Target `main` includes the Own Inventory stock projection and adjustment slice:
 - Domain models for own stock/current-stock summary and adjustment-only repository contract.
 - Paged current stock/cost read from protected `public.own_products` with `supplier_id=own`; avoids querying publicly-readable legacy `products` for purchase-cost data.
-- Authenticated `admin_get_own_inventory_summary` and `admin_adjust_own_product_stock` calls through shared Auth gateway.
+- Current product count, stock units and stock value are calculated from the protected product projection; the legacy summary RPC with unsafe historical attribution is not called.
+- Authenticated `admin_adjust_own_product_stock` call through shared Auth gateway.
 - Controller handles loading/search/adjustment/permission/error/success state, serializes stock adjustments and updates current stock/value after successful RPC.
 - Native inventory view shows current product count, stock units and stock value, with a stock-adjustment dialog.
 - Domain, adapter and controller test source.
 
-**Live backend evidence (read-only):** summary and adjustment RPCs exist, are SECURITY DEFINER, grant execute to authenticated and check `private.can_manage_products()`. Adjustment rejects zero delta/blank reason/negative resulting stock, locks the own product, updates stock and writes before/after plus cost snapshot to `own_inventory_adjustments`. `own_products` RLS uses the same product permission. No live RPC was invoked.
+**Live backend evidence (read-only):** adjustment RPC exists, is SECURITY DEFINER, grants execute to authenticated and checks `private.can_manage_products()`. It rejects zero delta/blank reason/negative resulting stock, locks the own product, updates stock and writes before/after plus cost snapshot to `own_inventory_adjustments`. `own_products` RLS uses the same product permission. No live RPC was invoked.
 
-**Financial safety:** summary purchase totals/history and sales/COGS/gross-profit fields use current product ownership and can change historical attribution after reclassification. Target consumes only current product count, stock units and stock value. Historical ledger lists/totals remain withheld until owner snapshots are safe.
+**Financial safety:** Target does not call `admin_get_own_inventory_summary()` because it also returns historical purchase/adjustment and sales/COGS/gross-profit projections filtered by current product ownership. Target calculates current stock value from protected current product stock and purchase-cost fields only. Historical ledger lists/totals remain withheld until owner snapshots are safe.
 
 **Verification:** all changed files reread after sequential Target-main writes. JUnit/Gradle/Android compile, UI and backend runtime tests NOT RUN; Gradle/wrapper and Android SDK unavailable. No live mutation. OWN-003 remains IN PROGRESS / NOT VERIFIED / NOT ACCEPTED.
 
