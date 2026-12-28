@@ -56,10 +56,11 @@ class OwnProductCatalogController(
     val state: StateFlow<OwnProductCatalogState> = mutableState.asStateFlow()
 
     fun load() {
+        if (mutableState.value.isLoading) return
+        mutableState.value = mutableState.value.copy(
+            isLoading = true, error = null, success = null, permissionDenied = false
+        )
         scope.launch {
-            mutableState.value = mutableState.value.copy(
-                isLoading = true, error = null, success = null, permissionDenied = false
-            )
             try {
                 val categories = repository.fetchCategories()
                 val products = repository.fetchProducts()
@@ -67,6 +68,7 @@ class OwnProductCatalogController(
                     isLoading = false, categories = categories, products = products, error = null
                 )
             } catch (cancelled: CancellationException) {
+                mutableState.value = mutableState.value.copy(isLoading = false)
                 throw cancelled
             } catch (failure: Exception) {
                 mutableState.value = mutableState.value.copy(
@@ -118,34 +120,32 @@ class OwnProductCatalogController(
     fun save() {
         if (mutableState.value.isSaving) return
         val draft = mutableState.value.draft ?: return
-        scope.launch {
-            if (mutableState.value.isSaving) return@launch
-            val price = draft.sellingPrice.trim().toBigDecimalOrNull()
-            val previous = draft.previousPrice.trim().takeIf(String::isNotEmpty)
-                ?.toBigDecimalOrNull()
-            if (price == null || (draft.previousPrice.isNotBlank() && previous == null)) {
-                mutableState.value = mutableState.value.copy(
-                    error = "বিক্রয় মূল্য ও পূর্বের মূল্য সঠিক সংখ্যা হতে হবে।"
-                )
-                return@launch
-            }
-            val product = try {
-                OwnProductPolicy.normalize(
-                    OwnProduct(
-                        id = draft.id, title = draft.title, sellingPrice = price,
-                        previousPrice = previous, brand = draft.brand,
-                        description = draft.description, categoryId = draft.categoryId,
-                        imageUrl = draft.imageUrl, isActive = draft.isActive
-                    )
-                )
-            } catch (failure: IllegalArgumentException) {
-                mutableState.value = mutableState.value.copy(error = failure.message)
-                return@launch
-            }
-
+        val price = draft.sellingPrice.trim().toBigDecimalOrNull()
+        val previous = draft.previousPrice.trim().takeIf(String::isNotEmpty)
+            ?.toBigDecimalOrNull()
+        if (price == null || (draft.previousPrice.isNotBlank() && previous == null)) {
             mutableState.value = mutableState.value.copy(
-                isSaving = true, error = null, success = null
+                error = "বিক্রয় মূল্য ও পূর্বের মূল্য সঠিক সংখ্যা হতে হবে।"
             )
+            return
+        }
+        val product = try {
+            OwnProductPolicy.normalize(
+                OwnProduct(
+                    id = draft.id, title = draft.title, sellingPrice = price,
+                    previousPrice = previous, brand = draft.brand,
+                    description = draft.description, categoryId = draft.categoryId,
+                    imageUrl = draft.imageUrl, isActive = draft.isActive
+                )
+            )
+        } catch (failure: IllegalArgumentException) {
+            mutableState.value = mutableState.value.copy(error = failure.message)
+            return
+        }
+        mutableState.value = mutableState.value.copy(
+            isSaving = true, error = null, success = null
+        )
+        scope.launch {
             try {
                 val saved = repository.saveProduct(product)
                 val current = mutableState.value.products.toMutableList()
@@ -156,6 +156,7 @@ class OwnProductCatalogController(
                     success = "পণ্যের তথ্য সংরক্ষণ হয়েছে।"
                 )
             } catch (cancelled: CancellationException) {
+                mutableState.value = mutableState.value.copy(isSaving = false)
                 throw cancelled
             } catch (failure: Exception) {
                 mutableState.value = mutableState.value.copy(
@@ -170,11 +171,11 @@ class OwnProductCatalogController(
 
     fun setActive(product: OwnProduct, active: Boolean) {
         if (product.id in mutableState.value.busyProductIds) return
+        mutableState.value = mutableState.value.copy(
+            busyProductIds = mutableState.value.busyProductIds + product.id,
+            error = null, success = null
+        )
         scope.launch {
-            mutableState.value = mutableState.value.copy(
-                busyProductIds = mutableState.value.busyProductIds + product.id,
-                error = null, success = null
-            )
             try {
                 val updated = repository.setActive(product.id, active)
                 mutableState.value = mutableState.value.copy(
@@ -185,6 +186,9 @@ class OwnProductCatalogController(
                     success = if (active) "পণ্য সক্রিয় হয়েছে।" else "পণ্য নিষ্ক্রিয় হয়েছে।"
                 )
             } catch (cancelled: CancellationException) {
+                mutableState.value = mutableState.value.copy(
+                    busyProductIds = mutableState.value.busyProductIds - product.id
+                )
                 throw cancelled
             } catch (failure: Exception) {
                 mutableState.value = mutableState.value.copy(
