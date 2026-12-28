@@ -39,10 +39,11 @@ data class SupabaseHttpRequest(
     val method: String,
     val pathAndQuery: String,
     val accessToken: String? = null,
-    val body: String? = null
+    val body: String? = null,
+    val headers: Map<String, String> = emptyMap()
 ) {
     override fun toString(): String =
-        "SupabaseHttpRequest(method=$method, pathAndQuery=$pathAndQuery, accessToken=<redacted>, body=<redacted>)"
+        "SupabaseHttpRequest(method=$method, pathAndQuery=$pathAndQuery, accessToken=<redacted>, body=<redacted>, headerNames=${headers.keys})"
 }
 
 data class SupabaseHttpResponse(val statusCode: Int, val body: String) {
@@ -79,9 +80,12 @@ class UrlConnectionSupabaseTransport(
                 request.accessToken?.let {
                     setRequestProperty("Authorization", "Bearer $it")
                 }
+                request.headers.forEach { (name, value) -> setRequestProperty(name, value) }
                 request.body?.let {
                     doOutput = true
-                    setRequestProperty("Content-Type", "application/json; charset=utf-8")
+                    if (request.headers.keys.none { it.equals("Content-Type", ignoreCase = true) }) {
+                        setRequestProperty("Content-Type", "application/json; charset=utf-8")
+                    }
                 }
             }
 
@@ -134,7 +138,7 @@ class SupabaseAuthClient(
     private val transport: SupabaseHttpTransport,
     private val tokenStore: AdminSessionTokenStore,
     private val nowEpochSeconds: () -> Long = { System.currentTimeMillis() / 1_000L }
-) : AdminAuthGateway, AdminIdentityDataSource {
+) : AdminAuthGateway, AdminIdentityDataSource, AuthenticatedSupabaseRestGateway {
 
     private val sessionMutex = Mutex()
 
@@ -186,6 +190,20 @@ class SupabaseAuthClient(
             }
             userId
         }
+
+    override suspend fun executeAuthenticated(
+        request: AuthenticatedSupabaseRequest
+    ): SupabaseHttpResponse = sessionMutex.withLock {
+        require(request.method in setOf("GET", "POST", "PATCH", "DELETE")) {
+            "Unsupported authenticated REST method"
+        }
+        authenticatedRequest(
+            method = request.method,
+            pathAndQuery = request.pathAndQuery,
+            body = request.body,
+            headers = request.headers
+        ) ?: throw IllegalStateException("No authenticated Supabase session")
+    }
 
     override suspend fun currentUserId(): String? = sessionMutex.withLock {
         val response = authenticatedRequest("GET", "/auth/v1/user") ?: return@withLock null
@@ -246,7 +264,9 @@ class SupabaseAuthClient(
     /** Caller holds sessionMutex for the complete request/refresh/retry sequence. */
     private suspend fun authenticatedRequest(
         method: String,
-        pathAndQuery: String
+        pathAndQuery: String,
+        body: String? = null,
+        headers: Map<String, String> = emptyMap()
     ): SupabaseHttpResponse? {
         var tokens = tokenStore.read() ?: return null
         if (tokens.expiresAtEpochSeconds <= nowEpochSeconds() + REFRESH_SKEW_SECONDS) {
@@ -254,12 +274,24 @@ class SupabaseAuthClient(
         }
 
         var response = transport.execute(
-            SupabaseHttpRequest(method, pathAndQuery, accessToken = tokens.accessToken)
+            SupabaseHttpRequest(
+                method = method,
+                pathAndQuery = pathAndQuery,
+                accessToken = tokens.accessToken,
+                body = body,
+                headers = headers
+            )
         )
         if (response.statusCode == 401) {
             tokens = refresh(tokens.refreshToken)
             response = transport.execute(
-                SupabaseHttpRequest(method, pathAndQuery, accessToken = tokens.accessToken)
+                SupabaseHttpRequest(
+                    method = method,
+                    pathAndQuery = pathAndQuery,
+                    accessToken = tokens.accessToken,
+                    body = body,
+                    headers = headers
+                )
             )
         }
         requireSuccess(response)
