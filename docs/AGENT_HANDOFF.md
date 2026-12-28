@@ -86,3 +86,12 @@ Record exact files changed, branch, commit/SHA, checks actually run and results,
 ## Persistent continuation instruction
 
 The owner has authorized end-to-end development to proceed in safe, bounded steps. On “কাজ চালিয়ে যাও” / “continue”, do not ask what task to do next. Read `MASTER_INSTRUCTION.md`, `PROJECT_GUIDE.md`, `docs/CONTINUOUS_EXECUTION_PLAN.md`, this handoff, `PROJECT_STATUS.md` and `FEATURE_TRACKER.md`; verify latest Target `main` and prior evidence; then resume the earliest incomplete, unblocked tracker item. Implement and test authorized work rather than generating another plan. Update this handoff, tracker and status after each meaningful work unit. Ask the owner only for a genuine unresolved business decision or an action explicitly requiring approval. Dashboard gate continues to block dependent Orders work, not unrelated safe work.
+
+
+## 9. Latest source audit handoff — 2026-12-29
+
+Target main checkpoint before this documentation update: `d97fd825884361cb94f4b2c0e0864ad29dbf14a1`. Source Admin App main audited read-only: `61238507665b0f7abcc3828fe9992548359a946a`.
+
+OWN-001 Dashboard is now classified `EXISTING_BUT_INCORRECT_OR_INCOMPLETE` based on source code/migration evidence. See Section 7 of `FEATURE_TRACKER.md` and Section 9 of `docs/INDEPENDENCE_AUDIT.md` for exact paths, blob SHAs and initial findings. Main findings: supplier COD/product-value label ambiguity; Executive Overview revenue/profit view mismatch; missing adjustment-table refresh; report timezone; supplier markup agreement verification; financial RPC/RLS/runtime and source-record reconciliation still pending.
+
+No application code or backend was changed. No build/tests/RPC/database verification was run. Dashboard gate remains NOT PASSED; dependent Orders remains BLOCKED. Next: complete Dashboard section/layout/RPC contract trace, then continue source feature inventory and User App/Website/backend audit. Do not advance to implementation until OWN-001 mapping and financial acceptance design are ready.
