@@ -73,47 +73,6 @@ class SupabaseOwnInventoryRepository(
         )
     }
 
-    override suspend fun recordPurchase(
-        productId: String,
-        quantity: Int,
-        unitCost: BigDecimal,
-        vendorName: String,
-        invoiceRef: String,
-        note: String
-    ): String {
-        require(productId.isNotBlank()) { "পণ্য নির্বাচন করুন।" }
-        require(quantity > 0) { "ক্রয়ের পরিমাণ শূন্যের বেশি হতে হবে।" }
-        val normalizedUnitCost = unitCost.setScale(2, java.math.RoundingMode.HALF_UP)
-        require(normalizedUnitCost >= BigDecimal.ZERO && normalizedUnitCost <= MAX_UNIT_COST) {
-            "একক ক্রয়মূল্য ০ থেকে ৯,৯৯৯,৯৯৯,৯৯৯.৯৯ টাকার মধ্যে হতে হবে।"
-        }
-        require(
-            normalizedUnitCost.multiply(BigDecimal.valueOf(quantity.toLong())) <= MAX_PURCHASE_TOTAL
-        ) { "মোট ক্রয়মূল্য নির্ধারিত সীমার বেশি।" }
-        require(vendorName.isNotBlank() && vendorName.length <= 200) {
-            "সরবরাহকারীর নাম লিখুন (সর্বোচ্চ ২০০ অক্ষর)।"
-        }
-        require(invoiceRef.length <= 200 && note.length <= 2000) {
-            "ইনভয়েস বা নোট নির্ধারিত সীমার বেশি।"
-        }
-        val response = gateway.executeAuthenticated(
-            AuthenticatedSupabaseRequest(
-                method = "POST",
-                pathAndQuery = PURCHASE_RPC,
-                body = JSONObject()
-                    .put("p_product_id", productId)
-                    .put("p_quantity", quantity)
-                    .put("p_unit_cost", normalizedUnitCost)
-                    .put("p_vendor_name", vendorName.trim())
-                    .put("p_invoice_ref", invoiceRef.trim())
-                    .put("p_note", note.trim())
-                    .toString()
-            )
-        )
-        requireSuccess(response.statusCode)
-        return response.body.trim().trim('"').also { require(it.isNotBlank()) }
-    }
-
     override suspend fun adjustStock(productId: String, quantityDelta: Int, reason: String): String {
         require(productId.isNotBlank()) { "পণ্য নির্বাচন করুন।" }
         require(quantityDelta != 0) { "স্টক পরিবর্তনের পরিমাণ শূন্য হতে পারবে না।" }
@@ -144,10 +103,7 @@ class SupabaseOwnInventoryRepository(
 
     private companion object {
         const val PRODUCTS_PATH = "/rest/v1/own_products"\n        const val PAGE_SIZE = 500
-        val MAX_UNIT_COST = BigDecimal("9999999999.99")
-        val MAX_PURCHASE_TOTAL = BigDecimal("999999999999.99")
         const val INVENTORY_SUMMARY_RPC = "/rest/v1/rpc/admin_get_own_inventory_summary"
-        const val PURCHASE_RPC = "/rest/v1/rpc/admin_record_own_product_purchase"
         const val ADJUST_STOCK_RPC = "/rest/v1/rpc/admin_adjust_own_product_stock"
     }
 }
