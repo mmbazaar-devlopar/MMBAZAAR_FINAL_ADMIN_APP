@@ -1,6 +1,7 @@
 package com.mmbazaar.admin.core.auth
 
 import com.mmbazaar.admin.core.security.AdminPrincipal
+import kotlin.coroutines.cancellation.CancellationException
 
 sealed interface AdminSessionState {
     data object SignedOut : AdminSessionState
@@ -30,6 +31,8 @@ class AdminSessionCoordinator(
             val userId = authGateway.signIn(email.trim(), password)
             authenticated = true
             applyIdentityResult(identityResolver.resolve(userId))
+        } catch (cancelled: CancellationException) {
+            throw cancelled
         } catch (_: Exception) {
             if (authenticated) runCatching { authGateway.signOut() }
             state = AdminSessionState.Failed
@@ -46,6 +49,8 @@ class AdminSessionCoordinator(
                 return state
             }
             applyIdentityResult(identityResolver.resolve(userId))
+        } catch (cancelled: CancellationException) {
+            throw cancelled
         } catch (_: Exception) {
             runCatching { authGateway.signOut() }
             state = AdminSessionState.Failed
@@ -59,6 +64,8 @@ class AdminSessionCoordinator(
             authGateway.signOut()
             state = AdminSessionState.SignedOut
             state
+        } catch (cancelled: CancellationException) {
+            throw cancelled
         } catch (_: Exception) {
             state = AdminSessionState.Failed
             state
