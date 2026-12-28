@@ -117,3 +117,8 @@ Accept independence only when:
 - source commit, target commit and backend/environment/date are recorded.
 
 **Current state:** Documentation register only. Application/backend independence is NOT VERIFIED.
+
+
+## Continuous independence verification
+
+Independence is verified incrementally during each capability's design, implementation and acceptance, not only in a final audit. Follow `docs/CONTINUOUS_EXECUTION_PLAN.md`; record actual owners, imports, calls, data writers, contracts, RLS/permissions and test evidence as each capability advances. Documentation or folder structure alone never proves runtime independence.
