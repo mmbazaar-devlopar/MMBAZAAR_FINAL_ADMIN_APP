@@ -110,13 +110,13 @@ class OwnInventoryController(
                     .multiply(BigDecimal.valueOf(updated.stock.toLong()))
                 val summary = latest.snapshot?.summary?.let { currentSummary ->
                     currentSummary.copy(
-                        stockUnits = currentSummary.stockUnits + quantity,
+                        stockUnits = currentSummary.stockUnits + quantity.toLong(),
                         stockValue = currentSummary.stockValue.add(nextStockValue.subtract(previousStockValue)),
                         purchaseTotal = currentSummary.purchaseTotal.add(
                             unitCost.multiply(BigDecimal.valueOf(quantity.toLong()))
                                 .setScale(2, java.math.RoundingMode.HALF_UP)
                         ),
-                        purchaseUnits = currentSummary.purchaseUnits + quantity
+                        purchaseUnits = currentSummary.purchaseUnits + quantity.toLong()
                     )
                 }
                 mutableState.value = latest.copy(
@@ -168,7 +168,7 @@ class OwnInventoryController(
                 val latest = mutableState.value
                 val summary = latest.snapshot?.summary?.let { currentSummary ->
                     currentSummary.copy(
-                        stockUnits = currentSummary.stockUnits + delta,
+                        stockUnits = currentSummary.stockUnits + delta.toLong(),
                         stockValue = currentSummary.stockValue.add(
                             product.purchaseUnitCost.multiply(BigDecimal.valueOf(delta.toLong()))
                         )
