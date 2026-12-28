@@ -59,8 +59,8 @@ These are target capability groups, not claims of source audit or implementation
 | CORE-004 | Core | Notifications and activity logs | AUDITED (partial) | AUDITED (partial; NOT VERIFIED) | No generic push notification backend; activity_logs is Admin-only, best-effort and mutable |
 | OWN-001 | MM BAZAAR | Dashboard | EXISTING_BUT_INCORRECT_OR_INCOMPLETE | AUDITED; implementation pending | Existing source audit retained; correct identified defects during normal feature delivery |
 | OWN-002 | MM BAZAAR | Products/catalog/search | IN PROGRESS (domain, data, presentation, upload adapter and bounded image processor added) | MIGRATED (partial; NOT VERIFIED) | Own-product domain/repository/category/controller/view, authenticated JPEG upload adapter and URI-to-oriented/compressed-JPEG processor added; Activity picker/host wiring, server permission tests and Android verification pending; stock/cost writes reserved for Inventory/Purchases |
-| OWN-003 | MM BAZAAR | Inventory/stock movements/adjustments | IN PROGRESS (domain, protected data adapter, controller, UI and tests added) | MIGRATED (partial; NOT VERIFIED) | Reads protected own_products; uses guarded purchase/adjustment RPCs; weighted-average cost and stock projection added; legacy summary sales/COGS fields intentionally excluded pending historical snapshot reconciliation; UI not routed; Android/JUnit tests not run |
-| OWN-004 | MM BAZAAR | Purchases and costs | AUDITED (purchase-ledger path partial) | AUDITED (partial; NOT VERIFIED) | Own purchase RPC and weighted-average cost update inspected; other expense/purchase workflows and reconciliation pending |
+| OWN-003 | MM BAZAAR | Inventory/stock movements/adjustments | IN PROGRESS (current stock projection, adjustment adapter, controller, UI and tests added) | MIGRATED (partial; NOT VERIFIED) | Reads protected own_products; uses guarded stock-adjustment RPC; current stock/value only; historical ledger projections withheld pending owner snapshots; UI not routed; Android/JUnit tests not run |
+| OWN-004 | MM BAZAAR | Purchases and costs | IN PROGRESS (domain policy, RPC adapter, controller, UI and tests added) | MIGRATED (partial; NOT VERIFIED) | Uses verified guarded purchase RPC; rounds unit cost to ledger scale, preserves vendor validation and weighted-average backend write; history/reconciliation and Android/JUnit verification pending; UI not routed |
 | OWN-005 | MM BAZAAR | Orders and customers | AUDITED (source + backend partial) | AUDITED (partial; migration blocked on unsafe delete/refund semantics and auth) | Legacy order list/actions and live RPC/RLS/schema mapped; split supplier fulfillment ownership and resolve destructive delete/refund accounting before implementation |
 | OWN-006 | MM BAZAAR | Sales, collections and delivery | AUDITED (partial; collection capability absent in inspected contract) | AUDITED (partial; NOT VERIFIED) | Order delivery/courier fields mapped; no own customer payment-receipt status or collection ledger found in live schema |
 | OWN-007 | MM BAZAAR | Expenses, finance and reports | AUDITED (partial) | AUDITED (partial; NOT VERIFIED) | Live summary formulas, expense RLS and source attribution gaps mapped; source/reconciliation and expense retention decisions pending |
@@ -541,17 +541,30 @@ The reader does not request broad storage permissions, retain URI grants, upload
 
 ## 11. OWN-003 Own Inventory implementation batch — 2026-12-29
 
-Target `main` now includes an Own Inventory domain/data/presentation batch:
-- Domain models for own stock and current-stock summary plus the purchase/adjustment repository contract.
-- Pure stock projection for verified backend weighted-average purchase cost (two decimals), first purchase, zero unit cost, non-negative adjustment and integer overflow.
-- Paged inventory product read from protected `public.own_products` with `supplier_id=own`; does not query the publicly-readable legacy `products` table for purchase costs.
-- Authenticated calls to `admin_get_own_inventory_summary`, `admin_record_own_product_purchase` and `admin_adjust_own_product_stock` using the shared Auth gateway.
-- Controller state for loading/search/purchase/adjustment/permission denial/errors, serializes stock mutations and keeps current stock/value summary in sync after successful RPCs. Purchase unit cost is rounded to two decimals and checked against the verified numeric(12,2)/numeric(14,2) ledger bounds; vendor name remains required as in the old source repository, while zero unit cost is allowed by the live RPC.
-- Native inventory view with current stock/value summary, product search and purchase/adjustment dialogs. Historical purchase/adjustment lists and purchase totals are intentionally not displayed because the existing RPC filters historic ledger records by current product owner.
+Target `main` includes the Own Inventory stock projection and adjustment slice:
+- Domain models for own stock/current-stock summary and adjustment repository contract.
+- Paged current stock/cost read from protected `public.own_products` with `supplier_id=own`; avoids querying publicly-readable legacy `products` for purchase-cost data.
+- Authenticated `admin_get_own_inventory_summary` and `admin_adjust_own_product_stock` calls through shared Auth gateway.
+- Controller handles loading/search/adjustment/permission/error/success state, serializes stock adjustments and updates current stock/value after successful RPC.
+- Native inventory view shows current product count, stock units and stock value, with a stock-adjustment dialog. It does not own purchase entry.
 - Domain, adapter and controller test source.
 
-**Live backend evidence (read-only):** all three RPCs exist, are SECURITY DEFINER, grant execute to authenticated and explicitly check `private.can_manage_products()`. Purchase accepts unit_cost >= 0, locks the product, increments stock, applies weighted-average purchase_price rounded to two decimals and records the purchase ledger. Adjustment rejects zero delta/blank reason/negative resulting stock, locks the product and records before/after plus cost snapshot. `own_products` RLS uses `private.can_manage_products()`. No live RPC was invoked.
+**Live backend evidence (read-only):** summary and adjustment RPCs exist, are SECURITY DEFINER, grant execute to authenticated and check `private.can_manage_products()`. Adjustment rejects zero delta/blank reason/negative resulting stock, locks the own product, updates stock and writes before/after plus cost snapshot to `own_inventory_adjustments`. `own_products` RLS uses the same product permission. No live RPC was invoked.
 
-**Financial safety:** the existing summary RPC also returns sales/COGS/gross-profit values classified through current product supplier_id and current purchase_price fallback. Target does not parse or display those fields or the historical purchase/adjustment totals/lists, which are also filtered by current product owner. Only current product count, stock units and stock value are consumed; historical purchase/adjustment lists and totals are not exposed until owner snapshots are safe. Historical sector/cost reconciliation remains open.
+**Financial safety:** summary purchase totals/history and sales/COGS/gross-profit fields use current product ownership and can change historical attribution after reclassification. Target consumes only current product count, stock units and stock value. Historical ledger lists/totals remain withheld until owner snapshots are safe.
 
-**Verification:** every Target file was reread after sequential main writes. JUnit/Gradle/Android compile, UI and backend runtime tests NOT RUN; Gradle/wrapper and Android SDK are unavailable. No live purchase/adjustment, schema, RPC, RLS, trigger, storage or production mutation. OWN-003 remains IN PROGRESS / NOT VERIFIED / NOT ACCEPTED. See `docs/OWN_INVENTORY_IMPLEMENTATION_CONTRACT.md`.
+**Verification:** all changed files reread after sequential Target-main writes. JUnit/Gradle/Android compile, UI and backend runtime tests NOT RUN; Gradle/wrapper and Android SDK unavailable. No live mutation. OWN-003 remains IN PROGRESS / NOT VERIFIED / NOT ACCEPTED.
+
+## 12. OWN-004 Own Purchases implementation batch — 2026-12-29
+
+Target `main` now includes a separate Purchases owner:
+- `OwnPurchaseContracts.kt`: request, validation/normalization and repository contract.
+- `SupabaseOwnPurchaseRepository.kt`: calls only `admin_record_own_product_purchase` through the shared authenticated gateway.
+- `OwnPurchaseController.kt`: loads own products through the Own Products public repository contract, handles search, input validation, saving, permission-denied/error/success state.
+- `OwnPurchaseView.kt`: product selection and purchase-entry dialog.
+- `AdminApplication` composes one Own Purchases adapter over the existing shared Auth client.
+- Domain, adapter and controller test source covers numeric precision/bounds, required vendor, zero unit cost, exact RPC arguments and 403 handling.
+
+**Live backend evidence (read-only):** purchase RPC exists, is SECURITY DEFINER, is executable by authenticated and checks `private.can_manage_products()`. It locks an own product, increases stock, calculates weighted-average purchase_price rounded to two decimals and writes `own_inventory_purchases`. Unit cost must be >= 0; zero is accepted. Ledger precision is unit_cost numeric(12,2) and total_cost numeric(14,2). Target rounds HALF_UP to two decimals, validates the column bounds and preserves the old source repository's required vendor name. No live purchase RPC was invoked.
+
+Purchase history/totals remain hidden because the current summary RPC filters historical rows by current product owner. No direct table writes or duplicate stock/cost writer was introduced. JUnit/Gradle/Android compile/UI/backend tests NOT RUN due missing Gradle/wrapper and Android SDK. No backend/database/production mutation. OWN-004 remains IN PROGRESS / NOT VERIFIED / NOT ACCEPTED. See `docs/OWN_PURCHASE_IMPLEMENTATION_CONTRACT.md`.
