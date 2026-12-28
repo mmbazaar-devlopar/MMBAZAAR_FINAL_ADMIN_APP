@@ -1,6 +1,8 @@
 package com.mmbazaar.admin.core.auth
 
 import com.mmbazaar.admin.core.security.AdminPrincipal
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
 import kotlin.coroutines.cancellation.CancellationException
 
 sealed interface AdminSessionState {
@@ -12,41 +14,43 @@ sealed interface AdminSessionState {
 }
 
 /**
- * Coordinates sign-in, restored-session identity checks and sign-out.
- * It stores no credentials/tokens and exposes no workspace until identity resolution
- * succeeds. A concrete Supabase adapter is intentionally separate from this domain.
+ * Serializes sign-in, restore and sign-out so stale concurrent operations cannot
+ * overwrite a newer session state. Credentials and tokens remain adapter-owned.
  */
 class AdminSessionCoordinator(
     private val authGateway: AdminAuthGateway,
     private val identityResolver: AdminIdentityResolver
 ) {
+    private val operationMutex = Mutex()
+
     @Volatile
     var state: AdminSessionState = AdminSessionState.SignedOut
         private set
 
-    suspend fun signIn(email: String, password: String): AdminSessionState {
-        state = AdminSessionState.Resolving
-        var authenticated = false
-        return try {
-            val userId = authGateway.signIn(email.trim(), password)
-            authenticated = true
-            applyIdentityResult(identityResolver.resolve(userId))
-        } catch (cancelled: CancellationException) {
-            throw cancelled
-        } catch (_: Exception) {
-            if (authenticated) clearRejectedSession()
-            state = AdminSessionState.Failed
-            state
+    suspend fun signIn(email: String, password: String): AdminSessionState =
+        operationMutex.withLock {
+            state = AdminSessionState.Resolving
+            var authenticated = false
+            try {
+                val userId = authGateway.signIn(email.trim(), password)
+                authenticated = true
+                applyIdentityResult(identityResolver.resolve(userId))
+            } catch (cancelled: CancellationException) {
+                throw cancelled
+            } catch (_: Exception) {
+                if (authenticated) clearRejectedSession()
+                state = AdminSessionState.Failed
+                state
+            }
         }
-    }
 
-    suspend fun restoreSession(): AdminSessionState {
+    suspend fun restoreSession(): AdminSessionState = operationMutex.withLock {
         state = AdminSessionState.Resolving
-        return try {
+        try {
             val userId = authGateway.currentUserId()
             if (userId.isNullOrBlank()) {
                 state = AdminSessionState.SignedOut
-                return state
+                return@withLock state
             }
             applyIdentityResult(identityResolver.resolve(userId))
         } catch (cancelled: CancellationException) {
@@ -58,9 +62,9 @@ class AdminSessionCoordinator(
         }
     }
 
-    suspend fun signOut(): AdminSessionState {
+    suspend fun signOut(): AdminSessionState = operationMutex.withLock {
         state = AdminSessionState.Resolving
-        return try {
+        try {
             authGateway.signOut()
             state = AdminSessionState.SignedOut
             state
