@@ -1,0 +1,68 @@
+# CONTINUOUS EXECUTION PLAN — MM BAZAAR FINAL ADMIN APP
+
+**Mandatory roadmap.** Read this file with MASTER_INSTRUCTION.md and all required project documents at every task start. Target writes: this repository's main branch only.
+
+## 1. Meaning of “কাজ চালিয়ে যাও” / “continue”
+This is the owner's standing instruction to continue the approved end-to-end app work. At each continuation:
+1. Fetch latest Target main and verify its commit/state.
+2. Read the complete mandatory documents, PROJECT_STATUS.md, FEATURE_TRACKER.md and AGENT_HANDOFF.md.
+3. Verify prior agent claims against actual code, backend, commits and test evidence.
+4. Select the earliest incomplete, unblocked task in the roadmap/tracker.
+5. Execute it, not merely write another plan. Continue other safe, dependency-ready work in the same session where practical.
+6. Run applicable tests, fix failures and regression-test.
+7. Update tracker, status, handoff and relevant architecture/independence records.
+8. Commit only to Target main, re-fetch and verify every changed file.
+9. Report completed work, evidence/tests, blockers and next action.
+
+Do not restart verified work, ask the owner to repeat the project brief, ask “what next?” when the tracker already determines it, or stop at an audit/report when implementation is authorized and safe.
+
+## 2. Standing authorization and approval boundaries
+The owner authorizes ordinary, non-destructive work required to complete the approved app: audits, architecture, Android implementation, documentation, tests, local compilation/build checks, safe development migrations and bug fixes. This does not authorize:
+- destructive/irreversible production database changes or production customer/financial data experiments;
+- inventing or changing commission, settlement, refund, payment, fulfillment or other business policy;
+- changing live admin/staff access or making risky security changes that could lock out users;
+- production deployment, publication/release or APK build/trigger;
+- modifying source repositories or repositories other than the Target.
+Use staging/test data. Before any owner-approval action, provide impact, backup/recovery and rollback details. Ask only when a genuine owner decision blocks safe progress. Continue unrelated safe work while a separate item is blocked.
+
+## 3. Fixed product scope and business invariants
+Build one complete Android Admin App with three isolated sectors: MM BAZAAR (Own Business), MM BAZAAR (Supplier), and MM BAZAAR (Reseller). Old Admin App is evidence of existing functionality, not the full feature scope. User App, Website and actual backend are integration evidence. Target architecture and confirmed business rules define required scope. Missing source capabilities remain required.
+
+Supplier COD collected by supplier is never MM BAZAAR Cash Received/Revenue. A delivered supplier order earns only the agreed/configured commission confirmed due. Unpaid due commission remains Supplier Receivable. Actual reconciled remittance reduces receivable and is not new profit. Reseller base price and margin snapshots, customer collection, MM entitlement and reseller payable remain distinct. Never invent formulas, contractual terms, settlement, refund or fulfillment policy. Follow docs/BUSINESS_RULES.md.
+
+## 4. End-to-end phases
+**Phase 0, baseline:** verify Target main, docs, Android project/build environment, access, secrets and current tests.
+
+**Phase 1, source/integration inventory:** read-only audit old Admin App, User App, Website and actual Supabase/backend. Inventory every meaningful module, screen, sub-feature, tab, filter, action, state, validation, calculation, permission and workflow. Classify each capability as EXISTING_AND_WORKING, EXISTING_BUT_INCORRECT_OR_INCOMPLETE, MISSING_FROM_SOURCE or controlled DUPLICATE_OR_RETIREMENT_REVIEW. Record exact source paths/callers, observed behavior, reusable code, defects, target owner/path, dependencies, backend contracts, financial effects, permissions, tests and evidence in FEATURE_TRACKER.md.
+
+**Phase 2, architecture/foundation:** confirm actual Android language, Gradle, SDK/device constraints, navigation, DI, persistence, networking, design system and tests. Implement the smallest sound foundation for three isolated sectors and neutral shared infrastructure. Do not split every tiny control into a module.
+
+**Phase 3, Dashboard:** trace every number/chart to authoritative records, formulas, statuses, date/time boundaries, permissions and refresh behavior. Design corrected calculations and tests first. Implement, test and reconcile the Dashboard. Dashboard Acceptance Gate must be ACCEPTED with evidence before dependent Orders implementation/migration. This gate does not block unrelated, safe foundation work.
+
+**Phase 4, Own Business:** complete target-required products/catalog, inventory/stock, purchases, suppliers, customers, orders (after Dashboard gate), sales, delivery, collections, expenses, revenue/profit, refunds/adjustments, reports and settings in dependency order.
+
+**Phase 5, Supplier Business:** complete supplier product/API management, order handoff/status lifecycle, delivery expenses, commission recognition, receivables, remittance reconciliation, reports and settings. Verify each supplier's actual commission configuration/agreement; do not assume a universal formula.
+
+**Phase 6, Reseller Business:** complete reseller access, own-channel order submission, fixed MM base price, margin, order-time snapshots, MM customer collection, reseller payable and reports where rules are confirmed. Build policy-independent portions; keep unresolved fulfillment/payout/deduction/refund/settlement behavior blocked.
+
+**Phase 7, platform/security:** complete authentication/session, staff, roles, sector/module/action permissions, notifications, audit logs, configuration, privacy, error/offline behavior and low-end-device performance. Enforce authorization server-side and in UI.
+
+**Phase 8, final verification:** run unit, UI, contract, integration, API/RPC, RLS/permission, financial reconciliation, failure-isolation and regression tests. Verify all sectors and cross-sector denial. Resolve critical/high defects and complete security, usability, data-integrity and production-readiness audit. Do not deploy/release/build APK without owner request.
+
+## 5. Capability delivery loop
+For every capability: AUDIT → CLASSIFY → MAP → DESIGN → REUSE/CORRECT/DEVELOP → IMPLEMENT → TEST → REGRESSION → VERIFY → ACCEPT. A menu, placeholder, folder, copied file or unexecuted test is not completion. Acceptance requires target criteria, canonical owner, backend contract, permission enforcement, all UI states, passed applicable tests, financial reconciliation where relevant, no unresolved critical/high defect or invented policy, and recorded evidence/commit. Keep audit, mapping, implementation, test, verification and acceptance statuses separate.
+
+## 6. Blocker rules
+Dashboard gate blocks dependent Orders only. A missing credential blocks only tasks that require it. Unresolved supplier/reseller rules block only the affected policy-dependent capability. Do not bypass gates or repeat verified audits without changed/stale evidence. Continue independent safe tasks.
+
+## 7. Documentation continuity
+After each meaningful work unit update FEATURE_TRACKER.md, PROJECT_STATUS.md, docs/AGENT_HANDOFF.md and docs/INDEPENDENCE_AUDIT.md; update business/architecture/migration docs when verified rules or structure change. Record source commit, target commit, backend/environment, test commands/results, unresolved decisions and next action. Preserve owner-confirmed business rules.
+
+## 8. Git and change safety
+All writes only to Target main; never create/use another branch or PR. Before each write fetch current file and blob SHA, explicitly target main, write sequentially, re-fetch and verify. Never force-push or overwrite concurrent work. No new GitHub Actions workflows. Existing APK workflow must not be triggered without explicit owner request. Source repositories remain read-only unless explicitly authorized.
+
+## 9. Continuation report
+State current Target main commit; work/files changed; evidence and tests actually run; backend/database/production changes or “none”; gates/blockers; next unblocked task; and whether a genuine owner decision is required. Do not make the owner choose routine engineering tasks.
+
+## 10. Definition of done
+The app is complete only when every approved capability across all three sectors is accepted, sector/feature independence is verified, Dashboard and dependent Orders gates pass, supplier/reseller financial flows reconcile, backend/Auth/RLS/permissions are verified, security and low-end performance are tested, critical/high defects are resolved, required tests pass, and documentation/handoff is current. Until then report honestly that development remains in progress.
