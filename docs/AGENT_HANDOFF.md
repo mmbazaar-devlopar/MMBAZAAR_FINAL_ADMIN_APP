@@ -368,9 +368,9 @@ Target `main` adds:
 - Domain, adapter and controller test source
 - `docs/OWN_INVENTORY_IMPLEMENTATION_CONTRACT.md`
 
-Inventory reads current stock/cost from RLS-protected `own_products`, and uses the existing guarded summary and stock-adjustment RPCs through shared Auth. It owns current stock projection and adjustments only. Purchase entry is a separate OWN-004 feature. No direct table stock/cost writes or live RPC invocation.
+Inventory reads current stock/cost from RLS-protected `own_products`, calculates current stock/value projection from those rows and uses only the existing guarded stock-adjustment RPC. It owns current stock and adjustment only. Purchase entry is a separate OWN-004 feature. No direct table stock/cost writes or live RPC invocation.
 
-The summary RPC filters historical purchase totals/rows and sales/COGS/gross-profit by current product owner/current cost fallback. Target consumes only current product count, stock units and stock value. Historical ledgers/financial values are not displayed until owner snapshots are safe.
+The legacy summary RPC is not called because it also returns historical purchase/adjustment and sales/COGS/gross-profit fields filtered by current product owner. Target shows current product count, stock units and stock value only.
 
 The view is not routed; backend auth defects remain. Gradle/JUnit/Android compile, UI and device tests NOT RUN because Gradle/wrapper and Android SDK are unavailable. No APK or backend mutation. OWN-003 remains IN PROGRESS / NOT VERIFIED.
 
@@ -384,6 +384,6 @@ Target `main` adds:
 - Domain, adapter and controller test source
 - `docs/OWN_PURCHASE_IMPLEMENTATION_CONTRACT.md`
 
-Purchases uses the narrow read-only OwnProductDirectory contract to select a product; it owns only the purchase RPC operation. Live read-only inspection confirmed the purchase RPC's product-role guard, weighted-average cost update, purchase ledger insert, unit_cost numeric(12,2) and total_cost numeric(14,2). Target rounds unit cost to two decimals, checks numeric bounds, preserves required vendor name and allows zero unit cost as the live RPC does. No live purchase RPC or database mutation.
+Purchases uses the narrow read-only `OwnProductDirectory` contract to select a product; it owns only the purchase RPC operation. Live read-only inspection confirmed the purchase RPC's product-role guard, weighted-average cost update, purchase ledger insert, unit_cost numeric(12,2) and total_cost numeric(14,2). Target rounds unit cost to two decimals, checks numeric bounds, preserves required vendor name and allows zero unit cost as the live RPC does. No live purchase RPC or database mutation.
 
 Historical purchase totals/lists remain hidden due current product owner filtering. The purchase view is not routed. Gradle/JUnit/Android compile/UI/runtime tests NOT RUN; no APK. OWN-004 remains IN PROGRESS / NOT VERIFIED.
