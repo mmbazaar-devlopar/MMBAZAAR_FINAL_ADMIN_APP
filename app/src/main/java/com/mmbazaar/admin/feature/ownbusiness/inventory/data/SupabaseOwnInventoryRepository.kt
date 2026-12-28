@@ -14,9 +14,10 @@ import org.json.JSONObject
 import java.math.BigDecimal
 
 /**
- * Inventory owns stock/cost reads and RPC writes. The legacy products table is
- * the backend compatibility surface used by order and inventory RPCs; catalogue
- * metadata writes remain owned by Own Products through own_products.
+ * Inventory reads the protected own_products projection and uses the verified
+ * SECURITY DEFINER inventory RPCs for stock/cost writes. The RPCs update the
+ * legacy products compatibility surface and its mirror trigger; catalogue
+ * metadata writes remain owned by Own Products.
  */
 class SupabaseOwnInventoryRepository(
     private val gateway: AuthenticatedSupabaseRestGateway
@@ -68,10 +69,10 @@ class SupabaseOwnInventoryRepository(
             products = products,
             summary = OwnInventorySummary(
                 productCount = payload.optInt("product_count", products.size),
-                stockUnits = payload.optInt("stock_units", products.sumOf { it.stock }),
+                stockUnits = payload.optLong("stock_units", products.sumOf { it.stock.toLong() }),
                 stockValue = decimalOrZero(payload, "stock_value"),
                 purchaseTotal = decimalOrZero(payload, "purchase_total"),
-                purchaseUnits = payload.optInt("purchase_units", 0)
+                purchaseUnits = payload.optLong("purchase_units", 0L)
             ),
             recentPurchases = parsePurchases(payload.optJSONArray("purchases") ?: JSONArray()),
             recentAdjustments = parseAdjustments(payload.optJSONArray("adjustments") ?: JSONArray())
