@@ -165,3 +165,11 @@ Important gap: orders schema and admin RPC lack source/order_source; User App an
 ## 18. Own collection/delivery handoff — 2026-12-29
 
 Old Admin order workflow and shared User App/Website checkout only capture payment_method and trx_id; courier service/tracking lives in courier_info. The status RPC does not record customer cash receipt or online payment verification. No own payment/collection/refund ledger table was found in the live public schema. Do not treat delivered status as proof of MM BAZAAR collection or a customer-entered TrxID as verified. Supplier COD settlement is separate. OWN-006 remains AUDITED (partial); business/payment contract is unresolved.
+
+## 19. Supplier Business audit handoff — 2026-12-29
+
+Supplier source and live backend are audited partially. ResellHat sync/backfill are deployed Edge Functions (not in old Admin repo) and manually authorize user/cron despite verify_jwt=false. API endpoint host/path, redirects, image signatures/size and pagination are constrained. However only one supplier ID is integrated; sync uses a configured markup formula, auto-reprices products on profit_percent changes, and defaults unknown new-product stock to 50. Supplier select=* exposes api_key to product-role clients. Target must use server-side secret handling and never copy those defaults as generic supplier rules.
+
+Supplier order queue is manual tracking only, not order forwarding; per-supplier and legacy fulfillment tables coexist, and COD RPC checks the legacy table. Remittance is supplier-level aggregate only, no order allocation/status/excess/dispute. COD and adjustment RPCs are postgres-only; no Admin UI. Delivery cost payer/advance is not represented. Supplier deletion detaches products to Own before a separate delete, which can fail due FK references.
+
+No live sync/financial mutations or tests were run. Next: map Supplier-owned fulfillment contract and secure API key boundary, then wait for explicit commission/settlement and delivery-advance rules before implementing SUP-004/005.
