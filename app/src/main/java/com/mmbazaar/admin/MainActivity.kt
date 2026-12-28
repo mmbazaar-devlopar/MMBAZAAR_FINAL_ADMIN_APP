@@ -129,14 +129,12 @@ class MainActivity : Activity() {
             hint = "ইমেইল"
             inputType = InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_VARIATION_EMAIL_ADDRESS
             singleLine = true
-            importantForAutofill = View.IMPORTANT_FOR_AUTOFILL_YES
         }
         card.addView(emailInput, fieldParams())
         passwordInput = EditText(this).apply {
             hint = "পাসওয়ার্ড"
             inputType = InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_VARIATION_PASSWORD
             singleLine = true
-            importantForAutofill = View.IMPORTANT_FOR_AUTOFILL_YES
         }
         card.addView(passwordInput, fieldParams())
 
