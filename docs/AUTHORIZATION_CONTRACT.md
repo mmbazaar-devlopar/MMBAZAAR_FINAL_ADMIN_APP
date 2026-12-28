@@ -58,7 +58,7 @@ These require a reviewed backend migration and compatibility/rollback plan befor
 
 ## Verification
 
-- Local Kotlin 1.9.0 harness compiled equivalent domain/security source and passed 41 executable assertions across role/action mapping, identity resolution and session denial/sign-out behavior.
+- Local Kotlin 1.9.0 harness compiled equivalent domain/security source and passed 45 executable assertions across role/action mapping, identity resolution and session denial/sign-out behavior.
 - JUnit suites were added but not executed.
 - Android Gradle build, Android source compilation, Supabase login/session/refresh tests, RLS/RPC authorization tests and device runtime tests remain NOT RUN because Gradle and Android SDK are unavailable and no approved test backend credentials are configured.
 - No backend/database/production setting was changed.
