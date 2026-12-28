@@ -167,9 +167,7 @@ class SupabaseOwnInventoryRepository(
         }
 
     private fun decimalOrZero(row: JSONObject, key: String): BigDecimal =
-        if (row.isNull(key)) BigDecimal.ZERO else runCatching {
-            BigDecimal(row.get(key).toString())
-        }.getOrDefault(BigDecimal.ZERO)
+        if (row.isNull(key)) BigDecimal.ZERO else BigDecimal(row.get(key).toString())
 
     private fun requireSuccess(statusCode: Int) {
         if (statusCode !in 200..299) throw SupabaseHttpException(statusCode)
