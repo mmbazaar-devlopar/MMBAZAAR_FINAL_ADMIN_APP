@@ -3,6 +3,10 @@ package com.mmbazaar.admin.core.auth
 import com.mmbazaar.admin.core.security.AdminAction
 import com.mmbazaar.admin.core.security.AdminAccessPolicy
 import com.mmbazaar.admin.core.security.AdminPrincipal
+import kotlinx.coroutines.CompletableDeferred
+import kotlinx.coroutines.async
+import kotlinx.coroutines.runBlocking
+import kotlinx.coroutines.yield
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
@@ -215,6 +219,40 @@ class AdminAuthenticationDomainTest {
         assertFalse(rendered.contains("access-secret"))
         assertFalse(rendered.contains("refresh-secret"))
         assertTrue(rendered.contains("<redacted>"))
+    }
+
+
+    @Test fun concurrentSessionOperationsAreSerialized() = runBlocking {
+        val signInEntered = CompletableDeferred<Unit>()
+        val releaseSignIn = CompletableDeferred<Unit>()
+        var signOutCalls = 0
+        val auth = object : AdminAuthGateway {
+            override suspend fun signIn(email: String, password: String): String {
+                signInEntered.complete(Unit)
+                releaseSignIn.await()
+                return "u-1"
+            }
+            override suspend fun currentUserId(): String? = "u-1"
+            override suspend fun signOut() {
+                signOutCalls++
+            }
+        }
+        val resolver = AdminIdentityResolver(
+            FakeIdentitySource(staff = StaffAccessProfile("u-1", "manager", true))
+        )
+        val coordinator = AdminSessionCoordinator(auth, resolver)
+
+        val signIn = async { coordinator.signIn("staff@example.com", "password") }
+        signInEntered.await()
+        val signOut = async { coordinator.signOut() }
+        yield()
+        assertEquals(0, signOutCalls)
+
+        releaseSignIn.complete(Unit)
+        assertTrue(signIn.await() is AdminSessionState.Authenticated)
+        assertEquals(AdminSessionState.SignedOut, signOut.await())
+        assertEquals(1, signOutCalls)
+        assertEquals(AdminSessionState.SignedOut, coordinator.state)
     }
 
     private fun <T> runSuspend(block: suspend () -> T): T {
