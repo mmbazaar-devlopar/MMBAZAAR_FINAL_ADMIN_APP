@@ -244,3 +244,16 @@ Target `main` now contains `app/src/main/java/com/mmbazaar/admin/core/auth/Andro
 Not yet verified: Android compilation/runtime, instrumentation/device encryption, process death, key invalidation/recovery, refresh rotation, coordinator operation serialization, concrete Supabase Auth/REST adapter, and server-side permission consistency. The store must be called off the main thread. Do not wire business navigation or claim Auth complete. No backend/database changes.
 
 Next highest-priority safe task: add a transport-independent Supabase Auth request/response contract and deterministic tests, then implement the concrete adapter only after current project URL and publishable-key configuration can be verified without exposing secrets. Continue resolving Android toolchain availability; do not trigger APK workflow.
+
+
+## 28. Latest continuation checkpoint — Supabase Auth adapter
+
+Target `main` now includes:
+- `core/auth/SupabaseAuthClient.kt`: injected-config Supabase Auth password sign-in, `/auth/v1/user` verification, refresh rotation, sign-out and minimal `users` / `staff` REST identity projections. Transport uses IO dispatcher, HTTPS config, timeouts and bounded responses.
+- `AdminSessionCoordinator.kt`: serialized lifecycle operations via coroutine mutex.
+- `app/build.gradle.kts`: coroutines-core 1.10.2.
+- `docs/AUTHORIZATION_CONTRACT.md`: updated implemented/remaining scope.
+
+Every changed file was reread from Target `main` and verified after write. No backend/database/production change.
+
+Next: inspect approved non-secret configuration source and app composition root; wire injected `SupabaseProjectConfig` without embedding secrets. Add fake-transport contract tests, then verify Android compilation and run against an approved staging/test project. Do not wire business navigation yet: live backend identity predicate/customer-staff coupling defects remain, and no actual RLS/Auth/device tests have passed. Current environment lacks Gradle and Android SDK. CORE-001 is IN PROGRESS / NOT VERIFIED.
