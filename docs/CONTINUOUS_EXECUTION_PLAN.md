@@ -71,3 +71,18 @@ The app is complete only when every approved capability across all three sectors
 Phase 2 has started: Target main now contains the initial Android Gradle project and launcher shell. See `docs/ANDROID_FOUNDATION.md` and CORE-000 in `FEATURE_TRACKER.md`. This is a scaffold, not a verified build or accepted app shell. The environment currently has Java 21 but no Gradle executable or Android SDK; Gradle sync, compile, lint, tests and runtime checks are NOT RUN. No APK was built.
 
 Next capability work: inspect and map the old Admin App's authentication/session and shell behavior, then inspect actual Supabase Auth/RLS/API contracts read-only. Implement secure authentication only after those contracts are verified. Do not fake authentication or expose business workspaces before server-enforced authorization exists. Continue other independent safe source mapping where access permits.
+
+
+## 12. Owner-directed batch execution cadence
+
+The owner has explicitly requested **larger batches of implementation and fewer, shorter progress reports**. Apply this cadence from now on:
+
+1. Do not stop after each small file, domain class or minor audit finding to send an update.
+2. Group coherent, dependency-ready work into one end-to-end batch. For a feature, this may include domain, repository/data adapter, use cases, UI/state, validation, permission boundaries, tests and regression checks.
+3. After completing a batch, continue directly into the next unblocked batch within the session where practical. Do not wait for another prompt to perform routine authorized work.
+4. Inspect only the source/backend evidence required for the current implementation decision. Reuse recorded, still-current evidence; do not repeat completed audits or produce lengthy audit reports.
+5. Never bypass mandatory document reading, latest-main/SHA checks, verified backend contracts, business-policy boundaries, security review or applicable tests. If one part is blocked, complete the safe independent parts and clearly isolate the blocked portion.
+6. Update tracker/status/handoff/independence records at meaningful batch boundaries. Keep detailed technical evidence in the repository, not in repetitive chat reports.
+7. Chat updates should be concise and milestone-based: what batch was delivered, commit, actual test result, material blocker and next batch. Do not claim completion or PASS without evidence.
+
+This cadence changes the size and reporting frequency of work units; it does not weaken acceptance, financial, security, Git or testing requirements.
