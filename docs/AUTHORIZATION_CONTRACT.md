@@ -62,3 +62,19 @@ These require a reviewed backend migration and compatibility/rollback plan befor
 - JUnit suites were added but not executed.
 - Android Gradle build, Android source compilation, Supabase login/session/refresh tests, RLS/RPC authorization tests and device runtime tests remain NOT RUN because Gradle and Android SDK are unavailable and no approved test backend credentials are configured.
 - No backend/database/production setting was changed.
+
+## Exact live backend identity-function evidence — 2026-12-29
+
+Read-only SQL inspection of the active mm-bazaar project confirmed:
+- private.is_admin() returns true when public.users.id = auth.uid()::text and role='admin'; it does not inspect is_blocked.
+- private.has_staff_role(p_roles) checks staff.id = auth.uid()::text, role = ANY(p_roles), and coalesce(is_active,true)=true. NULL is_active is therefore accepted.
+- private.can_manage_orders() = private.is_admin() OR has_staff_role(['manager','order_manager']).
+- private.can_manage_users() uses the same Admin/manager/order_manager group.
+- private.can_manage_products() uses Admin/manager/product_manager.
+- public.is_admin_or_staff() checks public.is_admin() OR any matching staff row with coalesce(is_active,true)=true; it has no role allow-list.
+- public.admin_set_user_blocked(text,boolean) checks can_manage_users(), then updates public.users by id only. It does not require role='customer' and does not exclude ids present in public.staff.
+- auth.users has AFTER INSERT trigger on_auth_user_created calling public.handle_new_auth_user(); that function inserts a public.users profile with role='customer' for every Auth user (ON CONFLICT DO NOTHING).
+- public.staff.is_active is nullable with default true; public.users.is_blocked is nullable with default false. Both role columns are nullable free text. The staff/customer overlap is therefore an actual schema/workflow behavior, not merely a UI display issue.
+- anon cannot execute admin_set_user_blocked; authenticated can. Authenticated can execute the private identity helper functions.
+
+**Safe remediation design, NOT APPLIED:** make Admin predicate require is_blocked IS FALSE; make Staff predicate require is_active IS TRUE and an explicit allow-listed role; align is_admin_or_staff with that allow-list; restrict customer block RPC to customer profiles not present in staff; and separate staff identity from customer list/block ownership. Any live change needs a reviewed migration, compatibility checks, backup/recovery and rollback, plus explicit owner approval. No SQL write or migration was performed.
