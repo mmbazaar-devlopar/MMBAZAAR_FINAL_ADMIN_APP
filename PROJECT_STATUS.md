@@ -257,3 +257,9 @@ Added AdminSessionTokenStore.kt with a token model that redacts its string repre
 
 AdminSessionCoordinator now propagates coroutine CancellationException instead of converting it to a generic auth failure or swallowing it during rejected-session cleanup. Added JUnit tests for cancellation during identity resolution and cleanup. A local Kotlin 1.9.0 harness passed 45 assertions against equivalent domain/security source. JUnit/Gradle/Android/backend tests remain NOT RUN. Coordinator concurrency serialization and Android lifecycle integration remain incomplete.
 
+## 18. Exact live Auth/RPC predicate checkpoint — 2026-12-29
+
+Read-only SQL fetched current definitions of the Admin/Staff role helpers, customer block RPC and Auth user trigger. Confirmed that private.is_admin omits users.is_blocked; private.has_staff_role treats NULL is_active as active; public.is_admin_or_staff accepts any active staff role; admin_set_user_blocked updates any users row by ID without customer-only or staff exclusion; and the Auth trigger inserts a customer-profile row for every Auth user. Schema confirms users.is_blocked and staff.is_active are nullable. Function privileges show anon cannot execute admin_set_user_blocked while authenticated can.
+
+A safe remediation design is documented in docs/AUTHORIZATION_CONTRACT.md. No production database, schema, grant, Auth setting or data was changed. Supabase CLI is unavailable, so no generated migration was created; no migration was applied. Live changes remain approval-gated. CORE-001 remains NOT VERIFIED.
+
