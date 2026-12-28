@@ -273,3 +273,10 @@ Next: create a lifecycle-aware login UI and ViewModel using the injected coordin
 Keystore/preferences operations now run on Dispatchers.IO. Supabase Auth token-persistence failure paths attempt cleanup and retain the original failure. Files were reread and verified from Target `main`.
 
 Next: run actual Gradle configuration/build and deterministic Auth/UI tests when toolchain becomes available; inspect the configuration injection and implement a testable contract suite. No Gradle executable/Android SDK or approved staging config currently exists. No backend/DB change. Do not report Auth verified.
+
+
+## 31. Auth tests added; execution blocked by toolchain
+
+Added fake-transport `SupabaseAuthClientTest` cases and a coroutine concurrency regression test for coordinator sign-in/sign-out serialization. Added JVM org.json test dependency. These tests are source-only and NOT RUN.
+
+Exact environment check: `gradle :app:testDebugUnitTest` returned command not found (127); `./gradlew` is absent; ANDROID_HOME and ANDROID_SDK_ROOT are unset; local kotlinc is 1.9.0. No Android build/device/live Auth/RLS test is claimed. Next: obtain an approved build environment and run the Gradle unit suite, fix any compile/test failures, then proceed to lifecycle/UI and backend authorization verification. No backend/DB change.
