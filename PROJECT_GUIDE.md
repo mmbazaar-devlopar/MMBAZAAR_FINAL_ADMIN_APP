@@ -133,3 +133,8 @@ Report exact files changed, branch, work done, checks actually run/results, chec
 ## 10. Continuous execution and owner handoff
 
 `docs/CONTINUOUS_EXECUTION_PLAN.md` is mandatory. Read it before every task. When the owner says “কাজ চালিয়ে যাও” / “continue”, fetch latest Target `main`, verify previous work, read status/tracker/handoff, resume the earliest incomplete and unblocked task, implement it where authorized, run tests, update documentation and continue safe work. Do not stop at repeated plans or ask the owner to select routine engineering tasks. The owner has authorized ordinary non-destructive app development, source audits, documentation, tests and safe development work. Approval is still required for production/destructive database changes, unresolved business policy, live access/security changes, deployment/release/APK build, or writes outside Target `main`. Dashboard does not gate Orders or unrelated work; only concrete capability-specific dependencies may block delivery.
+
+
+## 11. Owner-directed batch execution
+
+Work in coherent, end-to-end batches rather than tiny isolated edits and repetitive audit/status messages. When dependencies and contracts are ready, group domain, data/repository, use cases, UI/state, permission handling and relevant tests into the largest safe deliverable for the session; then continue to the next unblocked batch. Do only targeted inspection needed for the implementation decision and do not repeat completed audits without new evidence. Mandatory documentation, latest-main/SHA checks, backend/security safeguards and actual tests remain required. Give concise milestone/session updates, not a report after every small step. Record detailed evidence in project docs and never overstate unrun tests.
