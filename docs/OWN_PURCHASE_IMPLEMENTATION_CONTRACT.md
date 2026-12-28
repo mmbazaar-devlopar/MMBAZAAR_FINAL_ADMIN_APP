@@ -32,6 +32,7 @@ The purchase feature calls the shared Own Product repository only for the public
 
 - Purchase ledger history and purchase totals are not displayed because the existing summary RPC filters historical records through the product's current supplier_id. Historical ownership changes can therefore alter attribution.
 - Inventory owns current stock presentation and stock adjustments; Purchases owns purchase entry. Neither feature exposes direct table writes.
+- The existing purchase RPC has no idempotency key. The controller prevents concurrent duplicate taps, but a timeout after server commit can leave the result ambiguous; Target performs no automatic retry. Safe acceptance requires a reviewed idempotency/reconciliation contract.
 - The feature view is not routed while server-side identity/authorization defects remain unresolved.
 
 ## Verification
