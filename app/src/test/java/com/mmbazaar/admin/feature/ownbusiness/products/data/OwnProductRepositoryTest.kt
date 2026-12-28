@@ -1,0 +1,140 @@
+package com.mmbazaar.admin.feature.ownbusiness.products.data
+
+import com.mmbazaar.admin.core.auth.AuthenticatedSupabaseRequest
+import com.mmbazaar.admin.core.auth.AuthenticatedSupabaseRestGateway
+import com.mmbazaar.admin.core.auth.SupabaseHttpResponse
+import com.mmbazaar.admin.feature.ownbusiness.products.domain.OwnProduct
+import kotlinx.coroutines.runBlocking
+import org.json.JSONArray
+import org.json.JSONObject
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNull
+import org.junit.Assert.assertTrue
+import org.junit.Test
+import java.math.BigDecimal
+
+class OwnProductRepositoryTest {
+
+    private class FakeGateway(
+        private val responses: ArrayDeque<SupabaseHttpResponse>
+    ) : AuthenticatedSupabaseRestGateway {
+        val requests = mutableListOf<AuthenticatedSupabaseRequest>()
+
+        override suspend fun executeAuthenticated(
+            request: AuthenticatedSupabaseRequest
+        ): SupabaseHttpResponse {
+            requests += request
+            check(responses.isNotEmpty()) { "Unexpected REST request" }
+            return responses.removeFirst()
+        }
+    }
+
+    @Test
+    fun fetchReadsOnlyOwnCatalogueProjectionAndUsesRangePagination() = runBlocking {
+        val gateway = FakeGateway(ArrayDeque(listOf(SupabaseHttpResponse(200, productRows()))))
+        val repository = SupabaseOwnProductRepository(gateway)
+
+        val products = repository.fetchProducts()
+
+        assertEquals(1, products.size)
+        assertEquals("p-1", products.single().id)
+        assertEquals(BigDecimal("125.50"), products.single().sellingPrice)
+        assertEquals(
+            "/rest/v1/own_products?select=id,title,price,old_price,brand,description,category_id,image_url,is_active&order=created_at.desc",
+            gateway.requests.single().pathAndQuery
+        )
+        assertEquals("0-499", gateway.requests.single().headers["Range"])
+        assertFalse(gateway.requests.single().pathAndQuery.contains("supplier_products"))
+    }
+
+    @Test
+    fun createSetsOwnOwnerAndZeroInitialStockWithoutWritingPurchaseCost() = runBlocking {
+        val gateway = FakeGateway(
+            ArrayDeque(listOf(SupabaseHttpResponse(201, productRows())))
+        )
+        val repository = SupabaseOwnProductRepository(gateway)
+
+        val saved = repository.saveProduct(
+            OwnProduct(title = "  New item  ", sellingPrice = BigDecimal("125.50"))
+        )
+
+        val request = gateway.requests.single()
+        val body = JSONObject(request.body!!)
+        assertEquals("POST", request.method)
+        assertEquals("New item", body.getString("title"))
+        assertEquals("own", body.getString("supplier_id"))
+        assertEquals(0, body.getInt("stock"))
+        assertFalse(body.has("purchase_price"))
+        assertEquals("p-1", saved.id)
+    }
+
+    @Test
+    fun updateChangesOnlyCatalogueFieldsAndEncodesProductId() = runBlocking {
+        val gateway = FakeGateway(
+            ArrayDeque(listOf(SupabaseHttpResponse(200, productRows())))
+        )
+        val repository = SupabaseOwnProductRepository(gateway)
+
+        repository.saveProduct(
+            OwnProduct(
+                id = "p 1",
+                title = "Updated",
+                sellingPrice = BigDecimal("140.00"),
+                previousPrice = BigDecimal("150.00")
+            )
+        )
+
+        val request = gateway.requests.single()
+        val body = JSONObject(request.body!!)
+        assertEquals("PATCH", request.method)
+        assertTrue(request.pathAndQuery.contains("id=eq.p+1"))
+        assertFalse(body.has("stock"))
+        assertFalse(body.has("purchase_price"))
+        assertEquals("own", body.getString("supplier_id"))
+    }
+
+    @Test
+    fun activationToggleDoesNotTouchInventoryOrCost() = runBlocking {
+        val gateway = FakeGateway(
+            ArrayDeque(listOf(SupabaseHttpResponse(200, productRows(active = false))))
+        )
+        val repository = SupabaseOwnProductRepository(gateway)
+
+        val updated = repository.setActive("p-1", false)
+
+        val body = JSONObject(gateway.requests.single().body!!)
+        assertFalse(updated.isActive)
+        assertEquals(setOf("is_active"), body.keySet())
+    }
+
+    @Test
+    fun nullOptionalFieldsRemainNullAndNullActiveFailsClosed() {
+        val row = JSONObject(productRows(active = null).removeSurrounding("[", "]"))
+            .put("old_price", JSONObject.NULL)
+            .put("category_id", JSONObject.NULL)
+            .put("image_url", JSONObject.NULL)
+
+        val product = OwnProductJsonMapper.toDomain(row)
+
+        assertNull(product.previousPrice)
+        assertNull(product.categoryId)
+        assertNull(product.imageUrl)
+        assertFalse(product.isActive)
+    }
+
+    private fun productRows(active: Boolean? = true): String {
+        val row = JSONObject()
+            .put("id", "p-1")
+            .put("title", "Test product")
+            .put("price", 125.50)
+            .put("old_price", 150.00)
+            .put("brand", "MM")
+            .put("description", "Description")
+            .put("category_id", "cat-1")
+            .put("image_url", "https://example.invalid/image.jpg")
+        if (active == null) row.put("is_active", JSONObject.NULL)
+        else row.put("is_active", active)
+        return JSONArray().put(row).toString()
+    }
+}
