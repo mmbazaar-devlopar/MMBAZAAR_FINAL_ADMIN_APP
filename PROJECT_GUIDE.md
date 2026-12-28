@@ -10,6 +10,7 @@
 - `docs/BUSINESS_RULES.md`: authoritative confirmed business rules and open decisions.
 - `docs/MASTER_ARCHITECTURE.md`: final target architecture and feature ownership.
 - `docs/FEATURE_MIGRATION_STRATEGY.md`: mandatory source classification, reuse/correction/development and migration workflow.
+- `docs/CONTINUOUS_EXECUTION_PLAN.md`: mandatory end-to-end delivery phases and continuation protocol.
 - `MASTER_INSTRUCTION.md`: complete project-wide operating rules.
 - This guide: engineering conduct and repository execution.
 - `FEATURE_TRACKER.md`: capability inventory, migration evidence and acceptance status.
@@ -125,4 +126,8 @@ Dashboard is the first financial acceptance gate. Verify source records and form
 Migration states: `NOT AUDITED`, `AUDITED`, `MAPPED`, `READY`, `MIGRATED`, `TESTING`, `VERIFIED`, `ACCEPTED`, `BLOCKED`. Do not advance without evidence.
 
 Report exact files changed, branch, work done, checks actually run/results, checks not run and why, backend/database changes (or none), security/financial evidence, limitations, open decisions, remaining work and next safe action. Do not claim background work. Update `FEATURE_TRACKER.md`, `PROJECT_STATUS.md`, `docs/AGENT_HANDOFF.md` and `docs/INDEPENDENCE_AUDIT.md` as relevant.
-\n\n## 10. Continuous execution and owner handoff\n\n`docs/CONTINUOUS_EXECUTION_PLAN.md` is mandatory. Read it before every task. When the owner says “কাজ চালিয়ে যাও” / “continue”, fetch latest Target `main`, verify previous work, read status/tracker/handoff, resume the earliest incomplete and unblocked task, implement it where authorized, run tests, update documentation and continue safe work. Do not stop at repeated plans or ask the owner to select routine engineering tasks. The owner has authorized ordinary non-destructive app development, source audits, documentation, tests and safe development work. Approval is still required for production/destructive database changes, unresolved business policy, live access/security changes, deployment/release/APK build, or writes outside Target `main`. Dashboard Acceptance Gate blocks dependent Orders work only; unrelated safe work may continue.\n
+
+
+## 10. Continuous execution and owner handoff
+
+`docs/CONTINUOUS_EXECUTION_PLAN.md` is mandatory. Read it before every task. When the owner says “কাজ চালিয়ে যাও” / “continue”, fetch latest Target `main`, verify previous work, read status/tracker/handoff, resume the earliest incomplete and unblocked task, implement it where authorized, run tests, update documentation and continue safe work. Do not stop at repeated plans or ask the owner to select routine engineering tasks. The owner has authorized ordinary non-destructive app development, source audits, documentation, tests and safe development work. Approval is still required for production/destructive database changes, unresolved business policy, live access/security changes, deployment/release/APK build, or writes outside Target `main`. Dashboard Acceptance Gate blocks dependent Orders work only; unrelated safe work may continue.
