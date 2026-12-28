@@ -352,3 +352,11 @@ Target now has an upload result contract, injectable Base64 encoder, authenticat
 No live function invocation, storage/database mutation, migration or deployment. JUnit/Gradle/Android build and runtime permission tests were NOT RUN. Activity Result picker registration, safe URI reading, EXIF orientation, downsampling/compression, host wiring and orphan-object cleanup remain pending. OWN-002 is still IN PROGRESS / NOT VERIFIED. See `docs/OWN_PRODUCT_IMAGE_UPLOAD_CONTRACT.md`.
 
 **Target main checkpoint:** `189461cdb4556296a1fee707db232657e4154c3e` (the current implementation/documentation batch was committed sequentially to `main`; the final note commit may advance this SHA).
+
+## 37. Own Product bounded image processor — 2026-12-29
+
+Added `OwnProductImageContentReader` to convert a host-provided Android URI into a correctly oriented JPEG payload compatible with the deployed image-upload contract. Source bytes are capped at 25 MiB; image decoding checks dimensions first and downsamples to at most 2048 px; EXIF rotation and mirroring are applied; JPEG compression iterates until output is at most 5 MiB or fails safely. Added AndroidX ExifInterface 1.4.1.
+
+This is a reusable processing component only. It does not register a picker, request storage permission, upload, or expose the product feature through the launcher. Host wiring remains blocked by the unresolved backend identity/authorization remediation and business workspace access boundary. No orphan-object cleanup behavior was invented.
+
+Verification: files and dependency were reread after Target-main writes. Gradle/JUnit/Android compile, device tests, EXIF fixtures and low-memory runtime checks NOT RUN because Gradle/wrapper and Android SDK are unavailable. No backend/database/storage mutation. OWN-002 remains IN PROGRESS / NOT VERIFIED / NOT ACCEPTED. The Admin App is not complete.
