@@ -84,7 +84,9 @@ class OwnInventoryController(
         val maxPurchaseTotal = BigDecimal("999999999999.99")
         if (quantity == null || quantity <= 0 || unitCost == null ||
             unitCost < BigDecimal.ZERO || unitCost > maxUnitCost ||
-            unitCost.multiply(BigDecimal.valueOf(quantity.toLong())) > maxPurchaseTotal
+            unitCost.multiply(BigDecimal.valueOf(quantity.toLong())) > maxPurchaseTotal ||
+            vendorName.isBlank() || vendorName.length > 200 ||
+            invoiceRef.length > 200 || note.length > 2000
         ) {
             mutableState.value = current.copy(
                 error = "ক্রয়ের পরিমাণ ও একক মূল্য সঠিকভাবে লিখুন (একক মূল্য সর্বোচ্চ ২ দশমিক)।"
