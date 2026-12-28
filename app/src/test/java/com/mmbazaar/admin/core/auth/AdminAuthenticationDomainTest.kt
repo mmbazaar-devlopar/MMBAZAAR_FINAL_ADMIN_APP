@@ -171,6 +171,26 @@ class AdminAuthenticationDomainTest {
         assertFalse(coordinator.state is AdminSessionState.Authenticated)
     }
 
+    @Test fun cancellationDuringRejectedSessionCleanupIsNotSwallowed() {
+        val auth = object : AdminAuthGateway {
+            override suspend fun signIn(email: String, password: String): String = "u-1"
+            override suspend fun currentUserId(): String? = "u-1"
+            override suspend fun signOut() {
+                throw CancellationException("cleanup cancelled")
+            }
+        }
+        val coordinator = AdminSessionCoordinator(
+            auth,
+            AdminIdentityResolver(FakeIdentitySource())
+        )
+        val failure = runCatching {
+            runSuspend { coordinator.signIn("customer@example.com", "password") }
+        }.exceptionOrNull()
+
+        assertTrue(failure is CancellationException)
+        assertFalse(coordinator.state is AdminSessionState.Authenticated)
+    }
+
     @Test fun cancelledIdentityResolutionIsPropagatedWithoutGrantingAccess() {
         val auth = FakeAuthGateway()
         val source = object : AdminIdentityDataSource {
