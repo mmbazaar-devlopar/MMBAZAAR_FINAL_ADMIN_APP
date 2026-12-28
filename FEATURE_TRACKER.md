@@ -546,7 +546,7 @@ Target `main` includes the Own Inventory stock projection and adjustment slice:
 - Paged current stock/cost read from protected `public.own_products` with `supplier_id=own`; avoids querying publicly-readable legacy `products` for purchase-cost data.
 - Current product count, stock units and stock value are calculated from the protected product projection; the legacy summary RPC with unsafe historical attribution is not called.
 - Authenticated `admin_adjust_own_product_stock` call through shared Auth gateway.
-- Controller handles loading/search/adjustment/permission/error/success state, serializes stock adjustments and updates current stock/value after successful RPC.
+- Controller handles loading/search/adjustment/permission/error/success state, serializes stock adjustments and requires an authoritative reload after a successful RPC.
 - Native inventory view shows current product count, stock units and stock value, with a stock-adjustment dialog.
 - Domain, adapter and controller test source.
 
