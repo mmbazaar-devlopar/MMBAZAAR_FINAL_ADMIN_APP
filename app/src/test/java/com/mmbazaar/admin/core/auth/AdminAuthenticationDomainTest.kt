@@ -1,0 +1,183 @@
+package com.mmbazaar.admin.core.auth
+
+import com.mmbazaar.admin.core.security.AdminAction
+import com.mmbazaar.admin.core.security.AdminAccessPolicy
+import com.mmbazaar.admin.core.security.AdminPrincipal
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertTrue
+import org.junit.Test
+import kotlin.coroutines.Continuation
+import kotlin.coroutines.EmptyCoroutineContext
+import kotlin.coroutines.startCoroutine
+
+class AdminAuthenticationDomainTest {
+
+    private class FakeIdentitySource(
+        var user: UserAccessProfile? = null,
+        var staff: StaffAccessProfile? = null
+    ) : AdminIdentityDataSource {
+        override suspend fun findUserAccessProfile(userId: String) = user
+        override suspend fun findStaffAccessProfile(userId: String) = staff
+    }
+
+    private class FakeAuthGateway(
+        var signedInUserId: String? = "u-1",
+        var currentUser: String? = signedInUserId
+    ) : AdminAuthGateway {
+        var signOutCalls = 0
+        var signInCalls = 0
+        var failSignIn = false
+
+        override suspend fun signIn(email: String, password: String): String {
+            signInCalls++
+            check(email == email.trim())
+            if (failSignIn) error("transport failure")
+            currentUser = signedInUserId
+            return signedInUserId ?: error("missing auth user")
+        }
+
+        override suspend fun currentUserId(): String? = currentUser
+
+        override suspend fun signOut() {
+            signOutCalls++
+            currentUser = null
+        }
+    }
+
+    @Test fun resolvesUnblockedAdminIdentity() = runSuspend {
+        val source = FakeIdentitySource(
+            user = UserAccessProfile("u-1", "admin", false)
+        )
+        val result = AdminIdentityResolver(source).resolve("u-1")
+        assertTrue(result is AdminIdentityResolution.Authorized)
+        assertTrue((result as AdminIdentityResolution.Authorized).principal is AdminPrincipal.AdminAccount)
+    }
+
+    @Test fun blockedOrUnknownAdminStatusIsDenied() = runSuspend {
+        for (blocked in listOf(true, null)) {
+            val source = FakeIdentitySource(
+                user = UserAccessProfile("u-1", "admin", blocked)
+            )
+            val result = AdminIdentityResolver(source).resolve("u-1")
+            assertEquals(
+                AdminIdentityResolution.Denied(DenialReason.BLOCKED_ADMIN),
+                result
+            )
+        }
+    }
+
+    @Test fun staffIdentityDoesNotDependOnCustomerProfileBlockFlag() = runSuspend {
+        val source = FakeIdentitySource(
+            user = UserAccessProfile("u-1", "customer", true),
+            staff = StaffAccessProfile("u-1", "manager", true)
+        )
+        val result = AdminIdentityResolver(source).resolve("u-1")
+        assertTrue(result is AdminIdentityResolution.Authorized)
+        val principal = (result as AdminIdentityResolution.Authorized).principal
+        assertTrue(principal is AdminPrincipal.StaffAccount)
+        assertTrue(AdminAccessPolicy.allows(principal, AdminAction.MANAGE_ORDERS))
+    }
+
+    @Test fun inactiveAndUnknownStaffStatusAreDenied() = runSuspend {
+        for (active in listOf(false, null)) {
+            val source = FakeIdentitySource(
+                staff = StaffAccessProfile("u-1", "manager", active)
+            )
+            assertEquals(
+                AdminIdentityResolution.Denied(DenialReason.INACTIVE_STAFF),
+                AdminIdentityResolver(source).resolve("u-1")
+            )
+        }
+    }
+
+    @Test fun unknownStaffRoleIsDenied() = runSuspend {
+        val source = FakeIdentitySource(
+            staff = StaffAccessProfile("u-1", "super_admin", true)
+        )
+        assertEquals(
+            AdminIdentityResolution.Denied(DenialReason.UNKNOWN_ROLE),
+            AdminIdentityResolver(source).resolve("u-1")
+        )
+    }
+
+    @Test fun simultaneousAdminAndStaffIdentityIsDeniedAsAmbiguous() = runSuspend {
+        val source = FakeIdentitySource(
+            user = UserAccessProfile("u-1", "admin", false),
+            staff = StaffAccessProfile("u-1", "manager", true)
+        )
+        assertEquals(
+            AdminIdentityResolution.Denied(DenialReason.AMBIGUOUS_IDENTITY),
+            AdminIdentityResolver(source).resolve("u-1")
+        )
+    }
+
+    @Test fun profileWithoutAdminOrStaffIdentityIsDenied() = runSuspend {
+        val source = FakeIdentitySource(
+            user = UserAccessProfile("u-1", "customer", false)
+        )
+        assertEquals(
+            AdminIdentityResolution.Denied(DenialReason.NO_ADMIN_IDENTITY),
+            AdminIdentityResolver(source).resolve("u-1")
+        )
+    }
+
+    @Test fun invalidUserIdIsDeniedBeforeLookup() = runSuspend {
+        val source = FakeIdentitySource()
+        assertEquals(
+            AdminIdentityResolution.Denied(DenialReason.INVALID_USER_ID),
+            AdminIdentityResolver(source).resolve(" ")
+        )
+    }
+
+    @Test fun signInPublishesSessionOnlyAfterIdentityIsAuthorized() = runSuspend {
+        val auth = FakeAuthGateway()
+        val source = FakeIdentitySource(
+            staff = StaffAccessProfile("u-1", "order_manager", true)
+        )
+        val coordinator = AdminSessionCoordinator(auth, AdminIdentityResolver(source))
+        val result = coordinator.signIn("  staff@example.com  ", "password")
+        assertTrue(result is AdminSessionState.Authenticated)
+        assertEquals(result, coordinator.state)
+        assertEquals(0, auth.signOutCalls)
+    }
+
+    @Test fun deniedSignInImmediatelySignsOut() = runSuspend {
+        val auth = FakeAuthGateway()
+        val source = FakeIdentitySource(
+            user = UserAccessProfile("u-1", "customer", false)
+        )
+        val coordinator = AdminSessionCoordinator(auth, AdminIdentityResolver(source))
+        val result = coordinator.signIn("customer@example.com", "password")
+        assertEquals(
+            AdminSessionState.AccessDenied(DenialReason.NO_ADMIN_IDENTITY),
+            result
+        )
+        assertEquals(1, auth.signOutCalls)
+    }
+
+    @Test fun restoredSessionWithoutAuthUserIsSignedOut() = runSuspend {
+        val auth = FakeAuthGateway(currentUser = null)
+        val coordinator = AdminSessionCoordinator(auth, AdminIdentityResolver(FakeIdentitySource()))
+        assertEquals(AdminSessionState.SignedOut, coordinator.restoreSession())
+        assertEquals(0, auth.signOutCalls)
+    }
+
+    @Test fun failedSignInDoesNotExposeAuthenticatedState() = runSuspend {
+        val auth = FakeAuthGateway().apply { failSignIn = true }
+        val coordinator = AdminSessionCoordinator(auth, AdminIdentityResolver(FakeIdentitySource()))
+        assertEquals(AdminSessionState.Failed, coordinator.signIn("a@b.com", "password"))
+        assertFalse(coordinator.state is AdminSessionState.Authenticated)
+    }
+
+    private fun <T> runSuspend(block: suspend () -> T): T {
+        var outcome: Result<T>? = null
+        block.startCoroutine(object : Continuation<T> {
+            override val context = EmptyCoroutineContext
+            override fun resumeWith(result: Result<T>) {
+                outcome = result
+            }
+        })
+        return requireNotNull(outcome).getOrThrow()
+    }
+}
