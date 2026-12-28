@@ -311,3 +311,10 @@ Target main adds a correction to AdminSessionCoordinator.restoreSession(): trans
 Added the first bounded OWN-002 target implementation slice: OwnProduct domain model, pure OwnProductPolicy normalization/validation and four JVM test cases. Product domain excludes stock and purchase-cost mutation so Inventory/Purchases remain the only intended owners of those operations. Source reference: old Admin main 61238507665b0f7abcc3828fe9992548359a946a, recorded OWN-002 audit.
 
 This is not a complete product feature. Repository/API mapping, editor/list UI, category/image integration, authorization and RLS, test execution and regression remain pending. Gradle/JUnit/Android build not run because Gradle and Android SDK are unavailable. No backend/database/production changes. OWN-002 remains IN PROGRESS / NOT VERIFIED.
+
+
+## 34. Owner-directed execution cadence — 2026-12-29
+
+The owner has requested larger, coherent implementation batches and shorter, less frequent progress reports. Future sessions must avoid stopping after tiny code edits or repeating long audits. Group safe dependency-ready feature work end-to-end (domain, data/repository, use cases, UI/state, permissions and tests), then continue to the next unblocked batch. Reuse current evidence and inspect only what the next implementation decision requires. Mandatory documentation, Git SHA checks, backend/security verification, business rules and test evidence remain unchanged. Detailed evidence stays in repository docs; chat reports are milestone-only and concise.
+
+Next batch: continue OWN-002 Own Product data/repository integration only against verified backend contracts. The application remains incomplete; no new implementation or test result is claimed by this cadence update.
