@@ -280,3 +280,14 @@ Auth coordinator now rethrows coroutine cancellation rather than converting canc
 
 Still NOT VERIFIED: concurrent caller serialization, lifecycle cancellation behavior on Android, concrete HTTP/token adapter, backend authorization, RLS/RPC and device tests.
 
+## 25. CORE-001 live identity-writer and permission boundary verification — 2026-12-29
+
+Fresh read-only SQL verified the canonical live writers/predicates:
+- Auth trigger owner: auth.users AFTER INSERT → public.handle_new_auth_user → public.users role=customer.
+- Customer block writer: public.admin_set_user_blocked, authorized by can_manage_users but target scope is only id-based and does not exclude staff.
+- Admin predicate: users role=admin only; blocked status omitted.
+- Staff predicate: staff role match with coalesce(is_active,true); null active passes.
+- Generic is_admin_or_staff: any active staff record, no role allow-list.
+
+This proves the customer-block/staff-login coupling is rooted in the backend target predicate and trigger model, not only duplicate UI. Exact schema/function evidence is recorded in docs/AUTHORIZATION_CONTRACT.md. No live mutation was made. Remediation requires a reviewed migration and owner approval. Independence remains NOT VERIFIED.
+
