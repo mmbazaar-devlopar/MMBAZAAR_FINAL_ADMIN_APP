@@ -34,7 +34,7 @@ class AndroidKeystoreAdminSessionTokenStore(
     )
 
     override suspend fun read(): AdminSessionTokens? = withContext(Dispatchers.IO) {
-        val encoded = preferences.getString(ENCRYPTED_SESSION_KEY, null) ?: return null
+        val encoded = preferences.getString(ENCRYPTED_SESSION_KEY, null) ?: return@withContext null
         val encrypted = try {
             Base64.decode(encoded, Base64.NO_WRAP)
         } catch (failure: IllegalArgumentException) {
