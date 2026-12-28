@@ -368,7 +368,7 @@ Target `main` adds:
 - Domain, adapter and controller test source
 - `docs/OWN_INVENTORY_IMPLEMENTATION_CONTRACT.md`
 
-Inventory reads current stock/cost from RLS-protected `own_products`, calculates current stock/value projection from those rows and uses only the existing guarded stock-adjustment RPC. It owns current stock and adjustment only. Purchase entry is a separate OWN-004 feature. No direct table stock/cost writes or live RPC invocation.
+Inventory reads current stock/cost from RLS-protected `own_products`, calculates current stock/value projection from those rows and uses only the existing guarded stock-adjustment RPC. After a successful adjustment, the controller marks the projection stale and requires a protected reload rather than guessing updated value locally. It owns current stock and adjustment only. Purchase entry is a separate OWN-004 feature. No direct table stock/cost writes or live RPC invocation.
 
 The legacy summary RPC is not called because it also returns historical purchase/adjustment and sales/COGS/gross-profit fields filtered by current product owner. Target shows current product count, stock units and stock value only.
 
