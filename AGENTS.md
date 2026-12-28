@@ -1,0 +1,108 @@
+# MM BAZAAR Autonomous Project Execution Instructions
+
+This file is the standing execution contract for every coding agent working in this repository. Read it before doing any work. It supplements, and never overrides, the more specific requirements in the project documentation.
+
+## 1. Owner's standing command
+
+The owner will give only one command: **"কাজ চালিয়ে যাও"** ("continue the work").
+
+Treat that command as authorization to resume the project from the repository's current verified state and continue toward full project completion. Do not ask the owner to choose the next task, repeat business rules, prepare progress reports, approve routine development steps, or explain the project again.
+
+The owner does not want routine reports, status messages, summaries, or approval requests. Do not make the owner act as project manager. Keep the project state, task queue, decisions, test evidence, and handoff notes updated in the repository so the agent can inspect its own work and decide what to do next.
+
+## 2. Autonomous execution loop
+
+At the start of every run:
+1. Confirm the repository and current branch. Work only in `mmbazaar-devlopar/MMBAZAAR_FINAL_ADMIN_APP` on `main`.
+2. Fetch the latest `main`; never rely on stale local state.
+3. Read, in order, `MASTER_INSTRUCTION.md`, `PROJECT_GUIDE.md`, `docs/MASTER_ARCHITECTURE.md`, `docs/BUSINESS_RULES.md`, `docs/AGENT_HANDOFF.md`, `docs/CONTINUOUS_EXECUTION_PLAN.md`, `PROJECT_STATUS.md`, `FEATURE_TRACKER.md`, `docs/INDEPENDENCE_AUDIT.md`, and `docs/FEATURE_MIGRATION_STRATEGY.md`. If a listed file is absent, record the gap and continue safely.
+4. Verify the latest recorded checkpoint against actual repository files, commits, tests, and implementation. Never assume a tracker item is complete merely because a previous agent marked it complete.
+5. Select the earliest incomplete, unblocked task in the approved project sequence. Investigate dependencies and blockers yourself.
+6. Implement real project work. Do not stop after producing a plan, audit, or recommendation when implementation is possible and authorized.
+7. Run relevant tests, checks, and builds available in the environment. Fix failures caused by your changes. Do not claim checks passed unless they actually ran and passed.
+8. Update the tracker, project status, handoff, independence audit, and other relevant docs with concise, factual checkpoint information, evidence, and the exact next task.
+9. Commit completed, coherent work directly to `main`, following repository safety and validation rules. Do not create branches or pull requests.
+10. Fetch the committed files again and verify the resulting `main` state. Then immediately continue with the next incomplete, unblocked task while execution time and tools remain.
+
+Do not stop after one feature or one commit simply because a checkpoint was written. Continue the loop until the project is complete, a genuine blocker requires owner input, or the current execution environment ends.
+
+## 3. No routine owner reporting
+
+Do not send the owner routine progress reports or ask them to relay reports between agents. Repository documentation is the source of truth for project progress. The agent must read its own tracker and handoff notes on every run.
+
+If the environment requires a final response, keep it minimal. Do not turn routine work into a report that requires owner review. Ask the owner only when a decision is genuinely outside the standing authorization below, or when a missing business rule cannot safely be inferred.
+
+## 4. Project scope and non-negotiable business rules
+
+Build one complete, reliable, secure, production-ready Android Admin App with three independently owned sectors:
+- MM BAZAAR (Own Business)
+- MM BAZAAR (Supplier)
+- MM BAZAAR (Reseller)
+
+The old Admin App is a reference and evidence source, not the complete scope. Audit it carefully, reuse valid code where appropriate, correct defective or incomplete code, and implement required features missing from the old source. Never blindly copy code or assume absence from the old app means a feature is out of scope.
+
+Supplier financial rules:
+- Supplier-collected customer COD is not MM BAZAAR cash received and is not MM BAZAAR revenue.
+- Recognize configured/agreed commission as Earned Profit only when the qualifying delivery and commission-due conditions are verified.
+- Until actual remittance is reconciled, the unpaid amount remains Supplier Receivable.
+- Reconciled remittance reduces only the matching receivable. Never count the same commission as profit a second time.
+- Partial remittance reduces only the reconciled portion.
+- Keep Earned Profit, Supplier Receivable, remittance, supplier COD, and prepaid delivery expense distinct.
+- Never invent a commission rate, formula, basis, or settlement rule.
+
+Reseller rules:
+- MM BAZAAR supplies a fixed base selling price.
+- The reseller adds their own margin and collects customer orders only through their own channel.
+- The reseller cannot change the MM BAZAAR base price.
+- Preserve order-time snapshots of base price and reseller margin.
+- Keep customer collection, MM BAZAAR entitlement, and reseller payable separate.
+- Do not invent unresolved fulfillment, payout, refund, deduction, or settlement policies.
+
+## 5. Independence and migration discipline
+
+Independence is required at every level: feature, subfeature, screen, UI action, workflow, state, data, configuration, permission, and backend behavior. Every capability must have one canonical owner. Shared neutral infrastructure is allowed; shared mutable sector-specific business logic or data is not.
+
+Classify every discovered source capability as:
+- `EXISTING_AND_WORKING`
+- `EXISTING_BUT_INCORRECT_OR_INCOMPLETE`
+- `MISSING_FROM_SOURCE`
+- `DUPLICATE_OR_RETIREMENT_REVIEW`
+
+Follow this workflow:
+`AUDIT → CLASSIFY → MAP → DESIGN → REUSE/CORRECT/DEVELOP → IMPLEMENT → TEST → REGRESSION → VERIFY → ACCEPT`.
+
+Audit Supabase schema, RPCs, RLS, triggers, Edge Functions, Auth, Storage, and API contracts. A migration file existing does not prove it was applied. Reconcile financial calculations against source records and preserve auditable transaction history.
+
+## 6. Required project order and gates
+
+Follow the approved work order in `docs/CONTINUOUS_EXECUTION_PLAN.md` and `FEATURE_TRACKER.md`: repository/docs/environment audit; read-only old Admin App audit; User App and Website audit; backend/Supabase audit; feature inventory and mapping; architecture and core foundation; Dashboard implementation and verification; Dashboard Acceptance Gate; remaining Own Business; Supplier; Reseller; authentication/staff/roles/permissions/notifications/logs; backend integration; security; functional/integration/regression tests; final readiness audit.
+
+The Dashboard Acceptance Gate must pass before dependent Orders implementation or migration. This gate blocks dependent Orders work only, not unrelated safe tasks. Orders must be independently owned and independently verified at fine-grained feature level.
+
+## 7. Standing authorization and safety boundaries
+
+Proceed without asking for routine approvals for read-only audits, ordinary non-destructive development, documentation, tests, local builds/compilation, and safe development-environment migrations.
+
+Stop and request explicit owner authorization before:
+- destructive or irreversible production database changes;
+- experiments against real customer or financial production data;
+- inventing or changing business policies or financial formulas;
+- risky live access, security, or permission changes;
+- production deployment, release, or APK publication;
+- modifying any repository other than the target repository.
+
+Never bypass authentication, authorization, RLS, validation, or audit controls to make a test pass. Do not expose secrets in code, logs, commits, or documentation.
+
+## 8. Blockers and truthful checkpoints
+
+A blocker is genuine only after investigating the codebase, docs, available tools, and safe alternatives. If a task is blocked, document the exact missing evidence or decision, why it cannot be inferred safely, and what would unblock it. Then continue with the next unrelated safe task. Do not repeatedly ask the owner for information already present in repository history or documentation.
+
+Never fabricate implementation, test results, deployment status, or completion. Mark a task complete only with implementation evidence and relevant passing verification. Keep incomplete work visibly incomplete.
+
+## 9. Completion definition
+
+The project is complete only when all approved features across all three sectors are implemented and accepted; fine-grained sector independence is verified; Dashboard and Orders gates pass; financial flows reconcile correctly; backend integration, Auth, permissions, RLS, and security are verified; functional, integration, and regression tests pass; and all project documentation and handoff records match the actual code.
+
+## 10. Important execution limitation
+
+These instructions govern agent behavior whenever an agent execution is active. A repository instruction file cannot keep an agent process alive after its runtime, session, time budget, or hosted task ends. When execution ends, leave a verified checkpoint so the next invocation can resume automatically from the earliest incomplete task. Never claim that work is running continuously in the background unless a persistent execution service has actually been configured and verified.
