@@ -3,6 +3,7 @@ package com.mmbazaar.admin.feature.ownbusiness.products.presentation
 import com.mmbazaar.admin.core.auth.SupabaseHttpException
 import com.mmbazaar.admin.feature.ownbusiness.products.domain.OwnProduct
 import com.mmbazaar.admin.feature.ownbusiness.products.domain.OwnProductCategory
+import com.mmbazaar.admin.feature.ownbusiness.products.domain.OwnProductImageUploadResult
 import com.mmbazaar.admin.feature.ownbusiness.products.domain.OwnProductRepository
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -33,6 +34,15 @@ class OwnProductCatalogControllerTest {
             if (index >= 0) products[index] = saved else products.add(saved)
             return saved
         }
+        override suspend fun uploadProductImage(jpegBytes: ByteArray) = OwnProductImageUploadResult(
+            webpUrl = "https://project.supabase.co/storage/v1/object/public/product-images/admin/u1/id.webp",
+            avifUrl = "https://project.supabase.co/storage/v1/object/public/product-images/admin/u1/id.avif",
+            originalUrl = "https://project.supabase.co/storage/v1/object/public/product-images/admin/u1/id-original.jpg",
+            webpPath = "admin/u1/id.webp",
+            avifPath = "admin/u1/id.avif",
+            originalPath = "admin/u1/id-original.jpg"
+        )
+
         override suspend fun setActive(productId: String, isActive: Boolean): OwnProduct {
             failWith?.let { throw it }
             val index = products.indexOfFirst { it.id == productId }
