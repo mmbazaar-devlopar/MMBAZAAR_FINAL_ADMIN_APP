@@ -2,6 +2,7 @@ package com.mmbazaar.admin.feature.ownbusiness.products.data
 
 import com.mmbazaar.admin.core.auth.AuthenticatedSupabaseRequest
 import com.mmbazaar.admin.core.auth.AuthenticatedSupabaseRestGateway
+import com.mmbazaar.admin.core.auth.SupabaseHttpException
 import com.mmbazaar.admin.core.auth.SupabaseHttpResponse
 import com.mmbazaar.admin.feature.ownbusiness.products.domain.OwnProduct
 import kotlinx.coroutines.runBlocking
@@ -15,6 +16,10 @@ import org.junit.Test
 import java.math.BigDecimal
 
 class OwnProductRepositoryTest {
+
+    private class FakeImageEncoder : OwnProductImageEncoder {
+        override fun encode(bytes: ByteArray): String = "encoded-jpeg-payload"
+    }
 
     private class FakeGateway(
         private val responses: ArrayDeque<SupabaseHttpResponse>
@@ -129,6 +134,50 @@ class OwnProductRepositoryTest {
     }
 
     @Test
+    fun uploadUsesAuthenticatedFunctionAndReturnsValidatedStorageVariants() = runBlocking {
+        val gateway = FakeGateway(ArrayDeque(listOf(SupabaseHttpResponse(200, imageUploadResponse()))))
+        val repository = SupabaseOwnProductRepository(gateway, FakeImageEncoder())
+
+        val result = repository.uploadProductImage(byteArrayOf(0xff.toByte(), 0xd8.toByte(), 0xff.toByte(), 0x01))
+
+        val request = gateway.requests.single()
+        val body = JSONObject(request.body!!)
+        assertEquals("POST", request.method)
+        assertEquals("/functions/v1/admin-image-upload", request.pathAndQuery)
+        assertEquals("encoded-jpeg-payload", body.getString("image_base64"))
+        assertEquals("image/jpeg", body.getString("content_type"))
+        assertEquals("https://project.supabase.co/storage/v1/object/public/product-images/admin/u1/id.webp", result.webpUrl)
+        assertTrue(result.avifUrl.endsWith(".avif"))
+        assertTrue(result.originalUrl.endsWith(".jpg"))
+    }
+
+    @Test
+    fun uploadRejectsNonJpegBeforeCallingBackend() = runBlocking {
+        val gateway = FakeGateway(ArrayDeque(emptyList()))
+        val repository = SupabaseOwnProductRepository(gateway, FakeImageEncoder())
+
+        val failure = runCatching { repository.uploadProductImage(byteArrayOf(1, 2, 3)) }.exceptionOrNull()
+
+        assertTrue(failure is IllegalArgumentException)
+        assertTrue(gateway.requests.isEmpty())
+    }
+
+    @Test
+    fun uploadPropagatesBackendPermissionDenial() = runBlocking {
+        val gateway = FakeGateway(
+            ArrayDeque(listOf(SupabaseHttpResponse(403, """{"error":"not allowed"}""")))
+        )
+        val repository = SupabaseOwnProductRepository(gateway, FakeImageEncoder())
+
+        val failure = runCatching {
+            repository.uploadProductImage(byteArrayOf(0xff.toByte(), 0xd8.toByte(), 0xff.toByte()))
+        }.exceptionOrNull()
+
+        assertTrue(failure is SupabaseHttpException)
+        assertEquals(403, (failure as SupabaseHttpException).statusCode)
+    }
+
+    @Test
     fun nullOptionalFieldsRemainNullAndNullActiveFailsClosed() {
         val row = JSONObject(productRows(active = null).removeSurrounding("[", "]"))
             .put("old_price", JSONObject.NULL)
@@ -142,6 +191,15 @@ class OwnProductRepositoryTest {
         assertNull(product.imageUrl)
         assertFalse(product.isActive)
     }
+
+    private fun imageUploadResponse(): String = JSONObject()
+        .put("public_url", "https://project.supabase.co/storage/v1/object/public/product-images/admin/u1/id.webp")
+        .put("avif_url", "https://project.supabase.co/storage/v1/object/public/product-images/admin/u1/id.avif")
+        .put("original_url", "https://project.supabase.co/storage/v1/object/public/product-images/admin/u1/id-original.jpg")
+        .put("path", "admin/u1/id.webp")
+        .put("avif_path", "admin/u1/id.avif")
+        .put("original_path", "admin/u1/id-original.jpg")
+        .toString()
 
     private fun productRows(active: Boolean? = true): String {
         val row = JSONObject()
