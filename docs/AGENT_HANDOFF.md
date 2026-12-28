@@ -368,8 +368,22 @@ Target `main` adds:
 - Domain, adapter and controller test source
 - `docs/OWN_INVENTORY_IMPLEMENTATION_CONTRACT.md`
 
-The adapter reads inventory rows from RLS-protected `own_products` (not public `products`) and calls only the existing authenticated gateway. Live read-only function inspection confirmed purchase and adjustment RPC argument contracts, product-role guards, weighted-average cost formula, non-negative stock guard and ledger writes. Zero purchase unit cost is accepted by the actual RPC and preserved in Target validation. The purchase ledger uses unit_cost numeric(12,2) and total_cost numeric(14,2); Target rounds to two decimals and checks bounds. The existing source repository requires vendor name, so that validation is retained.
+Inventory reads current stock/cost from RLS-protected `own_products`, and uses the existing guarded summary and stock-adjustment RPCs through shared Auth. It owns current stock projection and adjustments only. Purchase entry is a separate OWN-004 feature. No direct table stock/cost writes or live RPC invocation.
 
-The existing summary RPC filters historical purchase/adjustment rows and purchase totals through current product ownership, and its sales/COGS/gross-profit calculations also use current ownership/current-cost fallback. Target intentionally consumes only current product count, stock units and stock value. Historical ledger lists/totals are not displayed until owner snapshots are safe. The UI presents the limitation rather than showing potentially reclassified historical records. No live RPC or data mutation occurred.
+The summary RPC filters historical purchase totals/rows and sales/COGS/gross-profit by current product owner/current cost fallback. Target consumes only current product count, stock units and stock value. Historical ledgers/financial values are not displayed until owner snapshots are safe.
 
-The view is not routed; backend auth defects remain. Gradle/JUnit/Android compilation, device UI and runtime tests NOT RUN because Gradle/wrapper and Android SDK are unavailable. No APK. OWN-003 remains IN PROGRESS / NOT VERIFIED.
+The view is not routed; backend auth defects remain. Gradle/JUnit/Android compile, UI and device tests NOT RUN because Gradle/wrapper and Android SDK are unavailable. No APK or backend mutation. OWN-003 remains IN PROGRESS / NOT VERIFIED.
+
+## 40. OWN-004 Own Purchases implementation continuation — 2026-12-29
+
+Target `main` adds:
+- `feature/ownbusiness/purchases/domain/OwnPurchaseContracts.kt`
+- `feature/ownbusiness/purchases/data/SupabaseOwnPurchaseRepository.kt`
+- `feature/ownbusiness/purchases/presentation/OwnPurchaseController.kt`
+- `feature/ownbusiness/purchases/presentation/OwnPurchaseView.kt`
+- Domain, adapter and controller test source
+- `docs/OWN_PURCHASE_IMPLEMENTATION_CONTRACT.md`
+
+Purchases uses the narrow read-only OwnProductDirectory contract to select a product; it owns only the purchase RPC operation. Live read-only inspection confirmed the purchase RPC's product-role guard, weighted-average cost update, purchase ledger insert, unit_cost numeric(12,2) and total_cost numeric(14,2). Target rounds unit cost to two decimals, checks numeric bounds, preserves required vendor name and allows zero unit cost as the live RPC does. No live purchase RPC or database mutation.
+
+Historical purchase totals/lists remain hidden due current product owner filtering. The purchase view is not routed. Gradle/JUnit/Android compile/UI/runtime tests NOT RUN; no APK. OWN-004 remains IN PROGRESS / NOT VERIFIED.
