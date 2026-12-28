@@ -78,7 +78,7 @@ The rows below are target audit scopes, not proof of implementation or independe
 | OWN-002 | Products/catalog | Own Products | Pending audit | Not verified | Not run | NOT VERIFIED |
 | OWN-003 | Inventory/stock | Own Inventory | Pending audit | Not verified | Not run | NOT VERIFIED |
 | OWN-004 | Purchases/costs | Own Purchases | Pending audit | Not verified | Not run | NOT VERIFIED |
-| OWN-005 | Orders/customers | Own Orders | Own source/backend mapping pending; no Dashboard dependency | Not verified | Not run | NOT VERIFIED |
+| OWN-005 | Orders/customers | Own Orders | Source OrdersRepository/OrderMapper/OrderFilterPolicy mapped; Target read-only OwnOrderRepository + admin_get_orders adapter/controller/view | RPC checks private.can_manage_orders(); shared Auth gateway only; no writes | Filter smoke equivalent-domain 4 assertions; JUnit/Android/runtime/RPC tests NOT RUN | IN PROGRESS / NOT VERIFIED |
 | SUP-001 | Supplier management/import | Supplier Management/Imports | Pending audit | Not verified | Not run | NOT VERIFIED |
 | SUP-002 | Supplier orders/handoff | Supplier Orders | Pending audit | Not verified | Not run | NOT VERIFIED |
 | SUP-003 | Earned profit/receivable/remittance | Supplier Finance | Pending audit; policy defined in BUSINESS_RULES | Not fully verified | Not run | NOT VERIFIED |
@@ -449,3 +449,17 @@ The reader is not host-wired and the screen remains unrouted. Activity Result li
 - HTTP 4xx remains a surfaced rejection. Coroutine cancellation propagates, while the controller records an unknown outcome because cancellation may occur after server commit.
 
 **Boundary limitation:** the guard is process-memory only and resets after controller recreation/restart. The backend RPC has no idempotency key or reconciliation token, so no durable duplicate-prevention or authoritative retry-safety claim is possible. Server-side idempotency and a canonical reconciliation query remain unimplemented. No backend/database change. Added controller regression test source; not executed. Independence and OWN-004 remain NOT VERIFIED / NOT ACCEPTED.
+
+## 22. OWN-005 read-only Orders boundary — 2026-12-29
+
+**Canonical owner:** MM BAZAAR → Own Business → Orders (read-only customer-order projection only).
+
+- Own Orders owns its read-only domain projection, repository contract, query/status filtering, controller state and list component.
+- The only data operation in this slice is GET on `public.admin_get_orders()` through the shared AuthenticatedSupabaseRestGateway. Backend function body explicitly checks `private.can_manage_orders()`.
+- The adapter does not query orders directly, write status/refund/delete/note/courier data or call supplier fulfillment operations.
+- Supplier order forwarding/fulfillment remains Supplier Business-owned and is not duplicated in Own Orders.
+- The function does not return source/order_source; no channel attribution is derived. Customer total_amount is a display-only order total and is not interpreted as payment collection or revenue.
+- No cross-feature private imports, token access or independent Supabase client introduced. AdminApplication injects the existing shared Auth client.
+- UI component is not routed; server-side identity/authorization defects and runtime role verification remain unresolved. Full status/refund/delete/transition actions are excluded.
+
+**Tests:** added repository/controller test source. Four standalone query/status filter smoke assertions passed against an equivalent domain implementation; repository JUnit, Android, UI, permission/runtime and authenticated RPC tests are NOT RUN. No backend/database change. Independence remains NOT VERIFIED / NOT ACCEPTED.
