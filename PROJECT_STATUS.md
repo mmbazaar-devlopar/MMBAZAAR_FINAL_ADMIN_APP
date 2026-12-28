@@ -103,3 +103,35 @@ This update establishes the permanent development strategy and aligns the projec
 ## Standing execution mode
 
 The owner has authorized safe, non-destructive end-to-end app development to continue when instructed “কাজ চালিয়ে যাও” / “continue”. The next task is selected from the earliest incomplete, unblocked item in `FEATURE_TRACKER.md` and `docs/CONTINUOUS_EXECUTION_PLAN.md`. Verify previous work, implement and test authorized tasks, then update status, tracker and handoff. Do not ask the owner to repeatedly choose routine engineering steps. Production/destructive database changes, invented business policy, deployment/release, APK builds and writes outside Target `main` still require explicit approval.
+
+
+## 9. Current continuation checkpoint — 2026-12-29
+
+**Target main before this checkpoint:** `d97fd825884361cb94f4b2c0e0864ad29dbf14a1`.  
+**Source Admin main audited read-only:** `61238507665b0f7abcc3828fe9992548359a946a`.
+
+### Work completed in this checkpoint
+- Re-read attached complete `MASTER_INSTRUCTION.md` and current Target mandatory documentation, including the newly mandatory `docs/CONTINUOUS_EXECUTION_PLAN.md` and `docs/FEATURE_MIGRATION_STRATEGY.md`.
+- Re-fetched Target main and verified current status/tracker/handoff before resuming.
+- Began a current source Admin Dashboard audit at code and SQL migration level.
+- Classified `OWN-001 Dashboard` as `EXISTING_BUT_INCORRECT_OR_INCOMPLETE`; recorded exact source paths/blob SHAs and initial issues in `FEATURE_TRACKER.md`.
+- Recorded Dashboard aggregate-repository boundary evidence and unverified risks in `docs/INDEPENDENCE_AUDIT.md`.
+
+### Current Dashboard audit observations
+- Source Dashboard has lazy section-scoped dataset loading, per-section loading/error state, mutex-serialized refresh and table-event-based realtime refresh.
+- Dashboard Sales Analytics correctly documents customer-payable as GMV-style, not MM BAZAAR cash revenue, and applies Dhaka timezone conversion for date grouping.
+- Finance RPC's `supplier_collected` key represents supplier product sale value, not cash received by MM BAZAAR. One UI text currently calls the amount “সাপ্লায়ার থেকে সংগৃহীত”, which is semantically unsafe.
+- Executive Overview binds period gross-profit to a view named `tvExecRevenue`; label/value semantics need correction after full view/layout trace.
+- Dashboard refresh event list omits `supplier_settlement_adjustments`.
+- Report Center date-range setup uses default Calendar timezone and requires Asia/Dhaka boundary verification.
+- Supplier RPC migration computes markup from item sale/purchase-price snapshots; this is not sufficient proof that every supplier agreement uses that basis or that the migrations are deployed.
+
+### Verification and limitations
+- Read-only GitHub file fetches only; source repository was not modified.
+- No Target application source exists in the fetched Target repository state; `settings.gradle.kts` is absent (404). README describes repository as architecture/migration destination.
+- No Android build, unit/UI/integration tests, SQL execution, live RPC test, authenticated Admin permission test or financial source-record reconciliation was run.
+- No backend/database/configuration or production data was changed.
+- Dashboard Acceptance Gate remains NOT PASSED; dependent Orders remains BLOCKED.
+
+### Next action
+Continue the source Dashboard audit: trace all Dashboard sections/ViewModels/layout labels and data contracts; inspect the exact RPC schema/grants/RLS and order/product models; then audit remaining Own Business features and the User App/Website/backend contracts. Do not implement dependent Orders before Dashboard acceptance. Only move OWN-001 to MAPPED/READY after source and target mapping and reconciliation criteria are complete.
