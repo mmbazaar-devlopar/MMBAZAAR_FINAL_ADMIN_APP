@@ -24,3 +24,14 @@
 ## Verification limitation
 
 The current execution environment has Java 21 but no Gradle executable and no Android SDK configured. Therefore Gradle sync, compilation, lint, unit tests, UI tests and runtime tests have **not been run**. Recheck toolchain availability in the next session. Do not mark this foundation VERIFIED until it is built and exercised on supported API levels/devices.
+
+
+## Authentication foundation follow-up — 2026-12-29
+
+The Auth domain now includes:
+- serialized `AdminSessionCoordinator`;
+- `SupabaseAuthClient` with injected HTTPS project configuration, password sign-in, server current-user verification, refresh-token rotation, sign-out and minimal Admin/Staff REST projections;
+- `AndroidKeystoreAdminSessionTokenStore` using AES-256-GCM;
+- coroutines-core dependency for IO dispatch and mutex serialization.
+
+These are source implementations only. The app composition root does not yet inject approved project configuration, the launcher UI is not a login flow, and business workspaces remain unexposed. Android build, unit/contract tests, live Auth/RLS and device tests are NOT RUN. The current environment has no Gradle executable or Android SDK. CORE-001 remains IN PROGRESS / NOT VERIFIED.
