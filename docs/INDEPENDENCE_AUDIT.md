@@ -244,3 +244,27 @@ Independence boundaries implemented in the client projection:
 
 **Not verified:** backend still has customer-block/staff-login coupling, blocked Admin helper mismatch, NULL staff-active permissiveness and an unrestricted active-staff helper. UI policy does not enforce server security. No imports/runtime/RLS failure-isolation test, JUnit run, Android build or device test was performed. Kotlin standalone policy compilation and 18 focused assertions passed. No database changes.
 
+## 22. CORE-001 Target auth identity/session boundary — 2026-12-29
+
+**Canonical owner:** shared Authentication/Security platform. Customer blocking remains Customer Management-owned; Staff activation remains Staff Administration-owned.
+
+Target additions:
+- core/auth/AdminAuthContracts.kt: minimal auth/identity ports and access projections.
+- core/auth/AdminIdentityResolver.kt: canonical identity resolution.
+- core/auth/AdminSessionCoordinator.kt: session orchestration.
+- core/security/AdminAccessPolicy.kt: UI action projection.
+
+Boundary guarantees implemented in domain code:
+- Staff identity reads staff.is_active and role; it does not use users.is_blocked.
+- Admin identity requires users.role=admin and explicit users.is_blocked=false.
+- Admin+Staff identity collision, mismatched IDs, blank ID, unknown role/status and inactive staff are denied.
+- Session state becomes Authenticated only after resolver authorization; denied identity is signed out.
+- Identity adapter contract asks for only minimal columns, not select=*.
+
+**Allowed dependencies:** Auth coordinator → Auth gateway + identity resolver; resolver → minimal identity data source + neutral security principal/role types.
+**Forbidden dependencies:** Auth platform must not import Own/Supplier/Reseller repositories or ledgers; business features must not access raw tokens or bypass the session/permission contracts.
+
+**Not verified:** concrete Supabase transport and query implementation, Android Keystore persistence, atomic refresh and concurrent session operations, UI lifecycle integration, server RLS/RPC consistency, actual login and failure-isolation tests. Live backend still has blocked-Admin helper mismatch, NULL staff-active permissiveness, customer-block/staff coupling and generic active-staff helper. No live changes.
+
+A local Kotlin 1.9.0 harness compiled equivalent domain/security source and passed 40 assertions; JUnit and Android Gradle tests were not run. The domain layer is implemented but the Auth capability is NOT VERIFIED or ACCEPTED.
+
