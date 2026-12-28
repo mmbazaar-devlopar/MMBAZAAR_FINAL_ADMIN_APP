@@ -53,10 +53,10 @@ These are target capability groups, not claims of source audit or implementation
 | ID | Sector / area | Capability group | Source classification | Migration status | Acceptance focus |
 |---|---|---|---|---|---|
 | CORE-000 | Core | Android app foundation/bootstrap shell | NOT CLASSIFIED | MIGRATED (initial scaffold; build not run) | Launcher shell only; authentication, authorized sector routing and backend remain pending |
-| CORE-001 | Core | Authentication and session | AUDITED (expanded partial) | AUDITED (expanded partial; NOT VERIFIED) | Source session, shell role gates and live Admin RPC predicates mapped; blocked-Admin backend mismatch and reseller UI bypass remain |
-| CORE-002 | Core | Sector access and navigation | NOT CLASSIFIED | NOT AUDITED | Authorized sector entry and isolation |
-| CORE-003 | Core | Admin/staff/roles/permissions | NOT CLASSIFIED | NOT AUDITED | Backend enforcement and audit |
-| CORE-004 | Core | Notifications and activity logs | NOT CLASSIFIED | NOT AUDITED | Event source, permissions, reliability |
+| CORE-001 | Core | Authentication and session | AUDITED (expanded partial) | AUDITED (expanded partial; NOT VERIFIED) | Session/role flow mapped; blocked Admin still passes is_admin; staff signup also creates customer row and customer block can block staff | |
+| CORE-002 | Core | Sector access and navigation | AUDITED (partial) | AUDITED (partial; NOT VERIFIED) | Source role gates mapped; reseller placeholder bypasses UI policy; backend predicates remain action-specific |
+| CORE-003 | Core | Admin/staff/roles/permissions | AUDITED (partial) | AUDITED (partial; NOT VERIFIED) | Staff UI and RLS mapped; staff/customer identity overlap and block-user target scope are unsafe |
+| CORE-004 | Core | Notifications and activity logs | AUDITED (partial) | AUDITED (partial; NOT VERIFIED) | No generic push notification backend; activity_logs is Admin-only, best-effort and mutable |
 | OWN-001 | MM BAZAAR | Dashboard | EXISTING_BUT_INCORRECT_OR_INCOMPLETE | AUDITED; implementation pending | Existing source audit retained; correct identified defects during normal feature delivery |
 | OWN-002 | MM BAZAAR | Products/catalog/search | AUDITED (partial) | AUDITED (partial; NOT VERIFIED) | Own-product CRUD, compatibility mirrors, role guard and image upload mapped; direct stock/cost editing must be separated from inventory ledger |
 | OWN-003 | MM BAZAAR | Inventory/stock movements/adjustments | AUDITED (partial) | AUDITED (partial; NOT VERIFIED) | Purchase/adjustment RPCs, RLS and summary mapped; stock source, historical sector classification and reconciliation tests pending |
@@ -290,3 +290,20 @@ Old Admin contains only `feature/reseller/reseller-ui/.../ResellerSectorFragment
 User-approved requirements available: fixed MM BAZAAR Base Selling Price, reseller-added margin, immutable order-time base-price/margin snapshot, MM BAZAAR owns customer collection, and customer collection/MM entitlement/reseller payable must remain separate. Not defined: reseller onboarding/approval/access policy, margin limits, payment verification/collection evidence, fulfillment/delivery responsibility, refund allocation, payable timing, deductions and payout workflow. Do not invent these.
 
 RES-001..004 are AUDITED (source/backend absent) and not implemented; RES-005/006 remain BLOCKED by the unresolved fulfillment and settlement policies. Target currently has no Supabase directory or reseller code.
+
+## 17. CORE-002/003/004 staff, permission, activity and notification audit — 2026-12-29
+
+**Staff source behavior:**
+- Old Admin has Operations staff UI. Admin can create staff with manager/order_manager/product_manager roles, edit name/role and toggle staff.is_active. Email is immutable on edit; there is no password reset/update workflow.
+- Creation uses `/auth/v1/signup` through `signUpSecondary()`, then separately inserts the `staff` row. There is no transaction/compensation if the second write fails.
+- Live `auth.users` has an active `on_auth_user_created` trigger calling `handle_new_auth_user()`, which inserts every new Auth user into `public.users` with role='customer'. Thus staff signups also create a customer-profile row. Old CustomerRepository queries all users with role=customer, so staff accounts appear in the customer list.
+- Login checks `users.is_blocked` before looking up the staff row. `admin_set_user_blocked()` is SECURITY DEFINER, permits `can_manage_users()` (Admin/manager/order_manager), updates any users.id, and has no target-role/staff exclusion. The privileged-field trigger also allows can_manage_users to change is_blocked. Therefore a manager/order_manager can block a staff account from the customer list; that user's next Admin login is denied even if staff.is_active remains true. This is a confirmed cross-feature account-isolation defect.
+- `private.is_admin()` still ignores users.is_blocked, so blocked Admin accounts continue satisfying server-side Admin helper predicates. `private.has_staff_role()` treats null is_active as true. `public.is_admin_or_staff()` grants its staff branch to any active staff row without checking an allowed role.
+- Staff table writes are Admin-only via RLS; role/action helpers are server-side. No staff CRUD RPC exists. The old UI role list is hard-coded.
+
+**Activity/notification source behavior:**
+- `activity_logs` contains only id/action/by/at. RLS grants ALL only to Admin; no actor_id, entity reference, before/after payload or append-only protection. Admin can update/delete logs.
+- Old repositories write activity logs best-effort and suppress failures. Non-admin staff writes are denied by RLS, so manager/order_manager actions are not reliably logged.
+- No generic notifications, push-token or device-subscription table/Edge Function was found. ProductNotifications is only an in-app count of low/out-of-stock products and pending category reviews. Realtime events refresh open screens; they are not background push notifications.
+
+**Status:** CORE-002/003/004 AUDITED (partial), NOT VERIFIED. No Auth, staff, block-user, RLS matrix or activity-log runtime tests were run. No live mutation was made.
