@@ -206,3 +206,11 @@ Channel independence is not yet satisfied: the live order contract has no source
 ## 17. OWN-006 collection and delivery boundary evidence — 2026-12-29
 
 Old Admin and live order contract have one order status/courier metadata owner but no own payment-verification or collection ledger owner. Payment method and TrxID are order attributes only; courier tracking is metadata only. No own collection/refund transaction table or RPC was found. Supplier COD settlement is separate and cannot be reused as MM BAZAAR cash. Target must not infer cash received from delivered status or payment method. OWN-006 remains AUDITED (partial) / NOT VERIFIED.
+
+## 18. Supplier feature ownership and data-boundary evidence — 2026-12-29
+
+Supplier catalog sync is one deployed ResellHat-specific Edge Function; supplier order fulfillment is still implemented under Orders UI/OrdersRepository and SupplierRepository also fetches all orders into the shared `orders` cache. Target must move fulfillment to one Supplier-owned writer and consume a narrow customer-order reference contract. Legacy single-supplier and per-supplier fulfillment tables/functions coexist; COD RPC checks the legacy table while current UI writes the per-supplier table.
+
+Supplier API credentials are currently selected by `select=*` through a suppliers table policy that includes product roles. Target must not return secrets to clients. Supplier delete reclassifies products as Own before attempting a separate supplier delete, violating sector isolation if the delete fails. ResellHat sync has one hard-coded integration identity, auto-repricing and unknown-stock default behavior; do not generalize these rules.
+
+Supplier remittance, COD and adjustments are distinct but incomplete: remittance has no order allocation/status and rejects excess; COD/adjustment RPCs are postgres-only; delivery-cost payer/advance is not recorded. Supplier-collected COD is not MM cash. SUP-001..006 remain AUDITED (partial) / NOT VERIFIED; settlement/delivery implementation is policy-blocked.
