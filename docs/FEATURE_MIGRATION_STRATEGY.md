@@ -1,149 +1,135 @@
 # FEATURE MIGRATION & DEVELOPMENT STRATEGY
 
 **Status:** Mandatory project execution policy  
-**Target repository:** `mmbazaar-devlopar/MMBAZAAR_FINAL_ADMIN_APP`  
-**Target branch:** `main` only
+**Target:** `mmbazaar-devlopar/MMBAZAAR_FINAL_ADMIN_APP`  
+**Write branch:** `main` only
 
-## 1. Authority and purpose
+## 1. Source and target authority
 
-- The old Admin App repository, `mmbazaar-devlopar/MM_BAZAAR_ADMIN_APP` on `main`, is the **Existing Functionality Reference Source**.
-- This repository's `docs/MASTER_ARCHITECTURE.md`, `docs/BUSINESS_RULES.md` and approved feature plan define the **Target Structure and Required Scope**.
-- The old application is not assumed to contain every required feature. The target plan is not assumed to describe what is already implemented.
-- The goal is to preserve and reuse proven work, correct defects and gaps, and build all required missing capabilities. Do not rewrite working code without a documented technical reason.
+- Old Admin App (`mmbazaar-devlopar/MM_BAZAAR_ADMIN_APP`, `main`) is the **Existing Functionality Reference Source**.
+- Target repository architecture, `docs/BUSINESS_RULES.md` and approved feature plan define the **Final Target Structure and Required Scope**.
+- Source evidence tells us what exists and how it behaves; it does not define the full scope.
+- Target requirements remain mandatory even when no source implementation exists.
+- Never blindly copy source code or use target restructuring as an excuse to discard useful working capability.
 
-## 2. Three mandatory feature classifications
+## 2. Three mandatory classifications and treatment
 
-Every logical capability and sub-capability must be classified after inspecting current source behavior, code, backend contracts and tests.
+### A. EXISTING_AND_WORKING
+Use only after behavior and relevant checks demonstrate the capability is correct, secure and compatible.
+- Reuse proven UI, components, navigation, domain logic, adapters, contracts and tests.
+- Preserve user-visible behavior and integrations unless approved change is necessary.
+- Do not rewrite without a documented technical, security, compatibility or business reason.
 
-### A. EXISTING_AND_WORKING — Reuse and migrate
+### B. EXISTING_BUT_INCORRECT_OR_INCOMPLETE
+Use when behavior, calculations, validation, state, integration, security, permissions or dependencies are defective or incomplete.
+- Record actual behavior and reproducible evidence.
+- Trace root cause, affected callers, records, permissions and business rules.
+- Separate safe reusable UI/code from defective parts.
+- Correct defects and complete target-required behavior.
+- Rewrite only the smallest unsafe/incompatible part.
+- Add regression tests proving the old defect is not carried forward.
 
-Use when the old app has the required behavior and it passes relevant checks.
+### C. MISSING_FROM_SOURCE
+Use when the target requires a capability absent from source or when source behavior does not satisfy the target requirement.
+- The feature remains required and must be designed/developed under its target sector and canonical owner.
+- Reuse neutral platform infrastructure and approved backend contracts where appropriate.
+- Do not invent business policy, formula, settlement timing, fulfillment responsibility or external API contract. Mark unresolved scope BLOCKED.
 
-- Reuse existing UI, screens, components, navigation, domain logic, data adapters and tests where compatible.
-- Adapt only what is necessary for the target architecture, platform compatibility, security and maintainability.
-- Preserve user-visible behavior and backend contracts unless a change is explicitly approved.
-- Do not rewrite merely to achieve stylistic consistency.
+`DUPLICATE_OR_RETIREMENT_REVIEW` is a controlled investigation disposition only. No capability may be removed, hidden, renamed, weakened or retired without evidence and explicit owner approval.
 
-### B. EXISTING_BUT_DEFECTIVE_OR_INCOMPLETE — Correct, complete and migrate
+## 3. Three-sector target
 
-Use when a capability exists but has bugs, missing actions/states, incomplete validation, incorrect calculations, unsafe access, broken integration or excessive coupling.
+One Android app contains:
+1. **MM BAZAAR** — Own Business.
+2. **MM BAZAAR (Supplier)** — Supplier Business.
+3. **MM BAZAAR (Reseller)** — Reseller Business.
 
-- Record the observed behavior and reproducible evidence first.
-- Identify root cause and affected callers, data and business rules.
-- Separate safe reusable parts from defective parts.
-- Correct the defect and implement missing required behavior according to confirmed business rules and target architecture.
-- Reuse the existing UI/code wherever safe; rewrite only the smallest part that cannot safely be retained.
-- Add regression tests so the old defect is not carried into the new app.
+Each capability has one canonical sector and feature owner. Sector UI/workflows/state/permissions/calculations/ledgers/reports remain separate. Shared authentication, staff/roles, navigation, design system, networking, logging and other neutral platform mechanisms may be reused without merging business ownership.
 
-### C. MISSING_FROM_SOURCE — Build as a new capability
+## 4. Capability-level source-to-target record
 
-Use when the target plan requires a capability that does not exist in the old app, or the old implementation does not provide the required behavior.
-
-- It remains required; absence from the old app is never a reason to omit it.
-- Design and implement it under the correct target sector and canonical owner.
-- Reuse neutral platform infrastructure and existing approved backend contracts where appropriate.
-- Do not invent business policies, financial formulas, settlement rules or external contracts. Mark unresolved decisions BLOCKED and ask the business owner only for the decision that blocks implementation.
-
-A fourth disposition, **DUPLICATE_OR_RETIREMENT_REVIEW**, may be used only when equivalent capabilities overlap or appear obsolete. Do not delete or retire anything without evidence and explicit business-owner approval.
-
-## 3. Target business sectors
-
-The final product is one Android Admin App with three separately governed sectors:
-
-1. **MM BAZAAR / Own Business**
-2. **MM BAZAAR (Supplier) / Supplier Business**
-3. **MM BAZAAR (Reseller) / Reseller Business**
-
-Each capability must have one canonical sector and feature owner. Sector-specific UI, workflows, state, permissions, calculations, ledgers and reports remain separate. Shared authentication, staff/roles, navigation primitives, design system, networking and other neutral infrastructure may be reused without merging business ownership.
-
-## 4. Required source-to-target record
-
-Before migration or new implementation, record for each capability:
-
+For each feature and meaningful sub-feature record:
 - Stable capability ID, sector and canonical owner.
-- Target requirement and acceptance criteria.
-- Source repository, exact source file/module, screen/route and callers, or explicit MISSING_FROM_SOURCE finding.
-- Current observed behavior, user actions, validation, states and error/empty/loading behavior.
-- UI/components and code judged reusable, with reasons.
-- Defects, missing behavior and root-cause evidence.
-- Backend tables, views, RPCs, triggers, RLS, APIs and external integrations.
-- Data ownership, permissions, financial effects and dependencies.
-- Classification: EXISTING_AND_WORKING, EXISTING_BUT_DEFECTIVE_OR_INCOMPLETE, MISSING_FROM_SOURCE or DUPLICATE_OR_RETIREMENT_REVIEW.
-- Target path/module, migration or development approach, tests, regression evidence and open decisions.
-- Status and evidence references.
+- Target requirement, acceptance criteria and intended behavior.
+- Source repository, exact module/file, screen/route, controls/actions and callers; or explicit evidence that it is missing.
+- Existing behavior, validation, state transitions and loading/empty/success/error behavior.
+- Reusable UI/components/logic and why reuse is safe.
+- Required corrections, root causes, known defects and missing capabilities.
+- Backend tables/views/RPCs/triggers/RLS, APIs and external integrations.
+- Data and financial ownership, roles/permissions and dependencies.
+- Target owner and target path.
+- Independence boundaries and allowed/forbidden dependency directions.
+- Unit, UI/state, data/contract, permission, integration and regression test cases.
+- Migration state, verification evidence and unresolved business decisions.
 
-Do not invent source paths or claim a feature exists based only on a menu label, screenshot, placeholder or documentation entry.
+Do not invent paths, behavior, backend contracts or source absence from a menu label, screenshot, placeholder or incomplete search.
 
-## 5. Mandatory feature workflow
+## 5. Mandatory workflow
 
-`INVENTORY → AUDIT → CLASSIFY → MAP → REUSE / CORRECT / DEVELOP → MIGRATE → TEST → REGRESSION TEST → ACCEPT`
+`AUDIT → CLASSIFY → MAP → REUSE / CORRECT / DEVELOP → MIGRATE → TEST → REGRESSION TEST → ACCEPT`
 
-1. Read all required project documentation and inspect the current `main` branch.
-2. Confirm the target requirement and canonical owner.
-3. Inspect the old Admin App's actual implementation and current backend behavior.
-4. Classify the capability using the three categories above.
-5. Map its source, dependencies, permissions and data ownership to the target architecture.
-6. Reuse working code; correct and complete defective code; build missing features.
-7. Migrate/implement one bounded capability at a time.
-8. Run unit, feature, contract, permission, integration and regression checks as applicable.
-9. Compare behavior with approved source behavior and target acceptance criteria.
-10. Update the tracker, independence audit and project status with evidence before moving on.
+1. Read all mandatory project docs and current Target main state.
+2. Audit source Admin App main and relevant callers.
+3. Audit User App/Website contracts and actual backend state.
+4. Identify target requirement and canonical owner.
+5. Classify each capability A, B or C from evidence.
+6. Map source, target, backend, permission, financial and dependency boundaries.
+7. Reuse, correct/complete, or newly develop as classified.
+8. Migrate one bounded capability at a time.
+9. Run relevant tests and compare behavior to source and approved target rules.
+10. Record evidence and update tracker/status/independence/handoff before next capability.
 
-## 6. Code reuse rules
+## 6. Reuse, correction and non-regression
 
-- Reuse is the default for code that is demonstrably correct, secure, maintainable and compatible with the target.
-- Reuse UI independently from business logic when only one layer is defective.
-- Do not carry forward known bugs, unsafe permissions, incorrect financial calculations, duplicated sources of truth, secrets or unnecessary coupling.
-- Do not copy database queries or RPC calls without checking current schema, RLS, function behavior and all callers.
-- Do not replace an existing integration with a new one without documenting compatibility and obtaining required approval.
-- Preserve design and behavior unless a change is required by an approved target requirement, defect correction, security issue or explicit business-owner decision.
-- A code copy alone is not migration. The capability must compile and pass relevant checks before it can be marked migrated/verified.
+- Reuse is the default when code is demonstrably correct, secure, maintainable and compatible.
+- UI may be reused independently of defective business logic, and vice versa.
+- Never carry forward known bugs, unsafe access, wrong financial calculations, secrets, duplicate sources of truth or unnecessary coupling.
+- Never copy queries/RPC usage without checking current schema, RLS, function semantics and callers.
+- Preserve working integration contracts; replacement requires compatibility analysis and required approval.
+- Source behavior is compared with business rules and target requirements; preserve approved behavior, not known defects.
+- Code copy alone is not migration. Compile and test where applicable before claiming migration/verification.
 
-## 7. Feature independence
+## 7. Independence and financial protection
 
-Independence applies to every logical feature and sub-feature, including individual actions, filters, dialogs, state transitions and data writes. Each capability owns its relevant UI/state, validation, domain rules, data access, permissions, error handling and tests. Cross-feature communication must use explicit narrow contracts. Shared technical infrastructure is allowed; shared mutable business state and mixed sector financial ownership are not.
+Independence covers every logical page, action, filter, workflow, state, data writer, config and permission. Each capability owns its relevant UI/state, validation, domain rules, data access, authorization, errors and tests. Cross-feature use must go through narrow public contracts. Shared infrastructure remains business-neutral.
 
-Do not create a Gradle module for every tiny UI element. Use real responsibility, lifecycle, data ownership and dependency boundaries.
+Keep Own, Supplier and Reseller financial records separate. Supplier COD is not MM BAZAAR cash. Supplier Earned Profit, Receivable, actual remittance/Cash Received and delivery expense are distinct. A remittance reduces the reconciled receivable and does not create profit again. Reseller customer collection, MM base-price entitlement and reseller margin/payable are distinct. No unapproved commission, refund, adjustment, reseller settlement or fulfillment policy may be invented.
 
-## 8. Financial and business-rule protection
+## 8. Migration states and acceptance
 
-- `docs/BUSINESS_RULES.md` is authoritative for confirmed business rules.
-- Supplier-collected customer COD is not MM BAZAAR cash.
-- Supplier earned commission/profit, supplier receivable, actual remittance received and prepaid delivery expense must remain distinct.
-- Reseller customer collection, MM BAZAAR base-price entitlement and reseller margin/payable must remain distinct.
-- Do not guess commission basis, reseller settlement timing, delivery allocation, refunds or other open policies.
-- Preserve order-time price and margin snapshots.
-- Reconcile financial results to canonical records before acceptance.
+Use: `NOT AUDITED`, `AUDITED`, `MAPPED`, `READY`, `MIGRATED`, `TESTING`, `VERIFIED`, `ACCEPTED`, `BLOCKED`.
 
-## 9. Tracker states and acceptance
+- AUDITED: observed source/backend evidence exists.
+- MAPPED: canonical target owner/path and dependencies are documented.
+- READY: requirements, design, dependencies and tests are ready.
+- MIGRATED: target code is integrated.
+- TESTING: relevant checks are in progress.
+- VERIFIED: actual applicable checks passed and evidence recorded.
+- ACCEPTED: all acceptance criteria and business gates passed.
+- BLOCKED: an unresolved policy, dependency, access or safety issue prevents progress.
 
-Use migration states: `NOT AUDITED`, `AUDITED`, `MAPPED`, `READY`, `MIGRATED`, `VERIFIED`, `ACCEPTED`, `BLOCKED`.
+A plan, placeholder, copied file or unexecuted test never qualifies as migrated or verified.
 
-- `AUDITED` requires observed source/backend evidence.
-- `MAPPED` requires source-to-target ownership and dependency mapping.
-- `READY` requires requirements, design, dependencies and test criteria ready.
-- `MIGRATED` requires code integrated into the target.
-- `VERIFIED` requires actual passing checks and recorded evidence.
-- `ACCEPTED` requires all applicable acceptance criteria and business gates to pass.
-- A placeholder, plan, copied file or unexecuted test never qualifies as implementation or verification.
+## 9. Work order and hard gates
 
-## 10. Required order and gates
+1. Target docs/repository audit.
+2. Source Admin App audit.
+3. User App/Website/backend audit.
+4. Complete capability inventory and source-to-target map.
+5. Own Business Dashboard design, correction, migration and reconciliation.
+6. Dashboard Acceptance Gate. Dependent Orders work remains prohibited until ACCEPTED with evidence.
+7. Establish/complete core app foundation and remaining capabilities in dependency order.
+8. Complete Supplier and Reseller capabilities, respecting open business rules.
+9. Complete administration, roles, permissions, integrations, security, financial reconciliation and regression.
 
-1. Complete current source and backend audit and feature inventory.
-2. Complete Dashboard design/financial audit, correction plan and tests. Dashboard acceptance remains a hard gate before dependent Orders migration/implementation.
-3. Establish the Android app shell and the three-sector navigation/module foundation without prematurely copying unverified business logic.
-4. Migrate/correct existing Own Business and Supplier capabilities in dependency order, reusing proven UI/code.
-5. Build target-required Own Business and Supplier capabilities missing from the source.
-6. Build Reseller capabilities required by the target plan, while keeping unresolved business decisions blocked.
-7. Complete administration, permissions, security, integrations, financial reconciliation and regression testing.
+Foundation work may be parallelized only when safe and when it does not bypass a gate.
 
-The order of foundation work may be refined based on the actual Gradle/backend audit, but no acceptance gate or confirmed business rule may be bypassed.
+## 10. Repository and reporting restrictions
 
-## 11. Repository and reporting restrictions
-
-- Work directly on the existing `main` branch only. Never create, switch to or use another branch; never create a pull request.
-- Fetch the latest file and blob SHA before each GitHub update, explicitly target `main`, and stop if the tool cannot guarantee that target.
-- Do not build or trigger an APK unless the business owner explicitly asks.
+- Write only to Target `main`; no other branch and no PR.
+- Fetch latest file and SHA before each write; explicitly target main; reread/verify afterward.
+- Do not modify source repositories without explicit authorization.
+- Do not build/trigger APK unless explicitly requested.
 - Do not add GitHub Actions workflows.
-- Do not make destructive production database changes or use production financial/customer data for experiments.
-- Every substantial report must list files changed, branch, checks actually run, results, limitations, open decisions and tracker updates. Never claim background work or checks that did not happen.
+- No destructive production data change; use staging. Production change requires impact analysis, backup/recovery, rollback and explicit approval.
+- Report files changed, branch, checks run/results, checks not run, limitations, open decisions, tracker/status updates and next safe action.
