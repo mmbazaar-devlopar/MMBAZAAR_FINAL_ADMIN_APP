@@ -33,3 +33,14 @@ This tracker records the target capability map. No application feature is claime
 ## Completion rule
 
 A module is not complete because a directory, placeholder screen, plan or documentation entry exists. Update status only with implementation evidence. VERIFIED requires actual checks and recorded results. ACCEPTED requires the applicable acceptance criteria to be met.
+
+
+## Architecture-wide acceptance rules
+
+- Every logical feature, including small capabilities within a larger module, must have an explicit responsibility and boundary.
+- Feature-owned UI/state, domain rules, validation, data access, error/loading states, permissions, tests and documentation must be independently maintained where applicable.
+- No direct dependency on another feature's private implementation or data access; cross-feature communication uses explicit contracts.
+- Changes or failures in one feature must not unintentionally break unrelated features.
+- Shared technical infrastructure is reusable, but business rules, state and financial ownership remain with their owning sector/feature.
+- Do not split every tiny UI control into a Gradle module; split at genuine capability boundaries.
+- All repository work is performed directly on main. No other branch or pull request may be created or used.
