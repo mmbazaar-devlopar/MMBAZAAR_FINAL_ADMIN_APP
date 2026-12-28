@@ -243,3 +243,9 @@ Added a bounded client-side authorization projection under `app/src/main/java/co
 
 Kotlin 1.9.0 standalone compilation succeeded and 18 executable policy assertions passed. JUnit tests were added but not run. Android Gradle build and runtime tests remain NOT RUN because Gradle and Android SDK are unavailable. No backend/database/production setting changed. CORE-001 overall remains AUDITED (partial) / NOT VERIFIED; this is not server-side authorization. Known live backend identity defects remain unresolved and require reviewed/approved migration before secure sign-in acceptance.
 
+## 15. Authentication identity/session domain checkpoint — 2026-12-29
+
+Target main now includes narrow Auth gateway/identity-data contracts, an Admin-vs-Staff identity resolver and a session coordinator for sign-in/restore/sign-out orchestration. Staff resolution ignores the legacy customer-profile users.is_blocked flag, requires explicit staff.is_active=true, rejects unknown roles, and denies ambiguous Admin+Staff identity. The coordinator does not publish an authenticated state until identity resolution succeeds and signs out denied identities. Added JUnit tests and updated docs/AUTHORIZATION_CONTRACT.md.
+
+Verification: a local Kotlin 1.9.0 harness compiled equivalent domain/security source and passed 40 executable assertions. This does not establish byte-for-byte compilation of all repository files; JUnit suites were not run. No Gradle executable or Android SDK is available, so Android build/source compile and runtime tests are NOT RUN. Concrete Supabase adapter, secure token persistence/refresh, UI integration and coordinator concurrency serialization remain unimplemented. Live backend identity defects remain unresolved. No backend/database/production setting changed. CORE-001 remains NOT VERIFIED.
+
