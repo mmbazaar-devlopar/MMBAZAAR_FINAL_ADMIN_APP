@@ -1,0 +1,40 @@
+package com.mmbazaar.admin.feature.ownbusiness.orders.domain
+
+import java.math.BigDecimal
+import java.util.Locale
+
+/**
+ * Customer-order projection for the Own Orders read-only slice.
+ * totalAmount is the customer-facing order snapshot, not cash received or revenue.
+ * Source/channel is intentionally absent because the live RPC does not return it.
+ */
+data class OwnOrder(
+    val id: String,
+    val customerName: String,
+    val phone: String,
+    val address: String,
+    val status: String,
+    val totalAmount: BigDecimal,
+    val createdAt: String,
+    val paymentMethod: String,
+    val itemCount: Int
+)
+
+interface OwnOrderRepository {
+    suspend fun fetchOrders(): List<OwnOrder>
+}
+
+object OwnOrderFilter {
+    fun filter(orders: List<OwnOrder>, query: String, status: String = "all"): List<OwnOrder> {
+        val normalizedQuery = query.trim().lowercase(Locale.ROOT)
+        val normalizedStatus = status.trim().lowercase(Locale.ROOT)
+        return orders.filter { order ->
+            (normalizedStatus == "all" || order.status.trim().lowercase(Locale.ROOT) == normalizedStatus) &&
+                (normalizedQuery.isEmpty() ||
+                    order.id.lowercase(Locale.ROOT).contains(normalizedQuery) ||
+                    order.customerName.lowercase(Locale.ROOT).contains(normalizedQuery) ||
+                    order.phone.lowercase(Locale.ROOT).contains(normalizedQuery) ||
+                    order.address.lowercase(Locale.ROOT).contains(normalizedQuery))
+        }
+    }
+}
