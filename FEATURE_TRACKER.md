@@ -63,7 +63,7 @@ These are target capability groups, not claims of source audit or implementation
 | OWN-004 | MM BAZAAR | Purchases and costs | AUDITED (purchase-ledger path partial) | AUDITED (partial; NOT VERIFIED) | Own purchase RPC and weighted-average cost update inspected; other expense/purchase workflows and reconciliation pending |
 | OWN-005 | MM BAZAAR | Orders and customers | AUDITED (source + backend partial) | AUDITED (partial; migration blocked on unsafe delete/refund semantics and auth) | Legacy order list/actions and live RPC/RLS/schema mapped; split supplier fulfillment ownership and resolve destructive delete/refund accounting before implementation |
 | OWN-006 | MM BAZAAR | Sales, collections and delivery | NOT CLASSIFIED | NOT AUDITED | Payment ownership and status |
-| OWN-007 | MM BAZAAR | Expenses, finance and reports | NOT CLASSIFIED | NOT AUDITED | Sector ownership and reconciliation |
+| OWN-007 | MM BAZAAR | Expenses, finance and reports | AUDITED (partial) | AUDITED (partial; NOT VERIFIED) | Live summary formulas, expense RLS and source attribution gaps mapped; source/reconciliation and expense retention decisions pending |
 | SUP-001 | Supplier | Supplier management/API/configuration | NOT CLASSIFIED | NOT AUDITED | Credentials, contracts, isolation |
 | SUP-002 | Supplier | Product import/catalogue/pricing | NOT CLASSIFIED | NOT AUDITED | Mapping, duplicate prevention, pricing basis |
 | SUP-003 | Supplier | Orders/forwarding/fulfillment status | NOT CLASSIFIED | NOT AUDITED | Existing handoff contract |
@@ -245,3 +245,17 @@ SupabaseClient source stores sessions AES-GCM encrypted with Android Keystore, s
 - The source UI allows purchase price 0 at form level, but repository purchase path requires unitCost > 0 while backend allows >= 0; the UI/repository contract is inconsistent.
 
 **Tests/evidence:** source has pure OwnProductPolicy and InventorySummaryMapper tests, but no live RPC, mirror-trigger, stock concurrency, product delete/order-history, average-cost or financial reconciliation tests were run. No live mutation or source-repository write occurred. OWN-002/003 and purchase-ledger portion of OWN-004 remain AUDITED (partial), not verified.
+
+## 13. OWN-007 Finance/expense/report source and backend audit — 2026-12-29
+
+**Source mapping (old Admin, read-only):** `feature/finance/finance-domain/.../FinanceRepository.kt`, `FinanceMetricsPolicy.kt`; `finance-data/.../SupabaseFinanceRepository.kt`; `finance-ui/.../FinanceViewModel.kt`, `FinanceFragment.kt`; `FinanceMetricsPolicyTest.kt`. UI shows Own sales/COGS, Supplier product GMV/cost/configured profit/remittance/due/delivery expense, generic expenses, total product sales/gross/net profit and App/Web customer-payable channel totals. Expenses can be added and physically deleted.
+
+**Live backend evidence (read-only):**
+- `expenses` is an RLS-enabled table with id/title/amount/by/created_at only; Admin and manager policies allow full access. There is no sector/category/payment/status field. Finance adds rows directly and deletes rows directly; deletion has no ledger reversal/void record.
+- `admin_get_dashboard_financial_summary()` is SECURITY DEFINER and checks `can_manage_orders()`. It uses Asia/Dhaka for today/month.
+- Own sales/COGS use delivered/completed orders excluding approved refunds and order-line price/purchasePrice snapshots; Own classification uses order-item supplierId with current product fallback. Supplier GMV/cost/profit are separate; supplier expected profit is only included when supplier settlement_mode is `delivered_item_markup_remittance` and business_rules_status is `configured`. Supplier remitted is aggregated separately; due is expected profit minus remitted. Supplier delivery cost and generic other expenses are separate. Supplier COD product cost is not treated as MM BAZAAR expense. This is the current server formula, not a new policy decision.
+- `total_sales` is Own+Supplier product-line GMV, not MM BAZAAR cash/revenue; gross/net profit use Own margin plus configured Supplier profit, less supplier delivery cost and other expenses. UI labels must preserve these distinctions.
+- Critical channel attribution gap: live `orders` schema and `admin_get_orders()` output have no `source` or `order_source` field. Website and User App both call the same checkout RPC without a source argument. Yet FinanceMetricsPolicy expects these fields and defaults unknown values to App. App/Web metrics therefore cannot currently be trusted as channel attribution.
+- The Finance summary has no date range parameter; most metrics are all-time, with separate today/month product GMV. Expenses are aggregated across all rows. Expense delete physically removes records.
+
+**Tests/evidence:** pure FinanceMetricsPolicy tests cover expense rate, supplier/own projections, refund exclusion and payable amount selection. No live financial reconciliation, source attribution, refund accounting, expense retention, supplier remittance matching or permission tests were run. OWN-007 remains AUDITED (partial), not verified.
