@@ -363,3 +363,18 @@ Review found that the coordinator initially caught generic Exception and used ru
 
 A local Kotlin 1.9.0 harness recompiled equivalent auth/security source and passed 45 assertions. JUnit, Gradle, Android and backend tests remain NOT RUN. This is a domain correctness fix; concrete concurrency serialization and Android lifecycle wiring remain pending.
 
+## 26. CORE-001 live backend identity predicate verification — 2026-12-29
+
+Fresh read-only SQL inspected exact definitions for private.is_admin, private.has_staff_role, private.can_manage_orders, private.can_manage_users, private.can_manage_products, public.is_admin_or_staff, public.admin_set_user_blocked and public.handle_new_auth_user, plus auth.users trigger binding and identity column nullability.
+
+Confirmed:
+- is_admin ignores users.is_blocked.
+- has_staff_role uses coalesce(staff.is_active,true), so NULL is active.
+- is_admin_or_staff accepts any active staff row, with no role allow-list.
+- admin_set_user_blocked updates users by id after can_manage_users only; it does not require customer role or exclude staff IDs.
+- auth.users AFTER INSERT trigger inserts a customer-role users profile for every Auth user.
+- staff.is_active and users.is_blocked are nullable; both role columns are nullable free text.
+- anon execute on admin_set_user_blocked is false; authenticated execute is true.
+
+A safe remediation design is recorded in docs/AUTHORIZATION_CONTRACT.md. No production SQL, schema, grants, Auth settings or data were changed. No migration file was created because Supabase CLI is unavailable and the skill requires using its migration generator; no deployment was attempted. Live remediation requires reviewed migration, backup/recovery, rollback and explicit owner approval. CORE-001 remains NOT VERIFIED.
+
