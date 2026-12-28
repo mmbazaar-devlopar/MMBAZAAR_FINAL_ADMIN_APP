@@ -1,6 +1,6 @@
 # PROJECT STATUS
 
-**Last updated:** 2026-12-28  
+**Last updated:** 2026-12-29  
 **Target repository:** `mmbazaar-devlopar/MMBAZAAR_FINAL_ADMIN_APP`  
 **Write branch:** `main` only
 
@@ -49,7 +49,7 @@ A missing source feature remains required if present in Target scope. Do not bli
 
 ## 4. Documentation updated in this session
 
-- `MASTER_INSTRUCTION.md`: canonical project-wide instruction created from the complete attached instruction and aligned to the permanent development strategy.
+- `MASTER_INSTRUCTION.md` (repository root): present on Target `main`; canonical project-wide instruction created from the complete owner-supplied instruction and aligned to the permanent development strategy. The separate owner-supplied Project Source copy remains the original reference.
 - `PROJECT_GUIDE.md`: consolidated source/target authority, classification, migration, independence, gate and Git controls.
 - `docs/MASTER_ARCHITECTURE.md`: reorganized target architecture around three sectors, capability ownership, backend/financial/security boundaries and migration acceptance.
 - `docs/BUSINESS_RULES.md`: consolidated confirmed sector rules, preserved all open reseller decisions and the approved supplier recognition policy.
@@ -71,7 +71,8 @@ All writes were made sequentially to Target `main`, using freshly fetched file S
 ## 6. Verification
 
 Performed:
-- Read complete attached `MASTER_INSTRUCTION.md`.
+- Confirmed repository-root `MASTER_INSTRUCTION.md` exists on Target `main` and read its complete contents.
+- Read the complete owner-supplied `MASTER_INSTRUCTION.md` from Project Source before the documentation update.
 - Read all seven mandatory Target documents before edits.
 - Read existing `docs/FEATURE_MIGRATION_STRATEGY.md`.
 - Fetched latest Target main content/blob SHA before each update.
