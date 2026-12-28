@@ -70,3 +70,18 @@ Do not mark a capability MIGRATED merely because code was copied or a screen was
 6. Continue remaining capabilities in dependency order, then cross-feature/security/integration/financial regression.
 
 The old Admin App is the Existing Functionality Reference Source; this repository's master architecture is the Target Structure. Existing working behavior must be preserved unless a change or retirement is explicitly approved. Before adding a capability, check for an existing canonical implementation to prevent duplication.
+
+
+## Required source classification and migration tracking
+
+The target feature list is authoritative for required scope. The old Admin App is only the reference source for what currently exists; it is not assumed to contain every target capability.
+
+For every capability and logical sub-capability, record one source classification:
+- `EXISTING_AND_WORKING` — proven behavior/code can be reused and migrated.
+- `EXISTING_BUT_DEFECTIVE_OR_INCOMPLETE` — safe parts reused; defects corrected and missing behavior completed before acceptance.
+- `MISSING_FROM_SOURCE` — required target feature must be newly developed.
+- `DUPLICATE_OR_RETIREMENT_REVIEW` — investigate overlap; removal requires explicit approval.
+
+Add to each capability's record: source path/module/screen and callers (or evidence of absence), target sector/owner/path, current behavior, reusable UI/code, defects/gaps, backend tables/views/RPC/RLS/API, permissions, dependencies, financial effects, test cases, regression evidence and unresolved decisions.
+
+Do not classify capabilities without inspecting current source and backend evidence. Do not mark a copied screen as migrated or a planned test as passed. Update statuses only from actual work and observed results. See `docs/FEATURE_MIGRATION_STRATEGY.md` for the complete workflow and acceptance definitions.
