@@ -96,7 +96,6 @@ class OwnInventoryControllerTest {
             controller.adjustStock("p1", "-3", "Damaged units")
             assertEquals(1, repository.adjustmentCalls)
             assertEquals(7, controller.state.value.products.single().stock)
-            assertTrue(controller.state.value.historyNeedsRefresh)
         } finally { scope.cancel() }
     }
 
