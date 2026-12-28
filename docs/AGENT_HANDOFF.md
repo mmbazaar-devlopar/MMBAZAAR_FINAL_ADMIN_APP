@@ -368,7 +368,7 @@ Target `main` adds:
 - Domain, adapter and controller test source
 - `docs/OWN_INVENTORY_IMPLEMENTATION_CONTRACT.md`
 
-The adapter reads inventory rows from RLS-protected `own_products` (not public `products`) and calls only the existing authenticated gateway. Live read-only function inspection confirmed purchase and adjustment RPC argument contracts, product-role guards, weighted-average cost formula, non-negative stock guard and ledger writes. Zero purchase unit cost is accepted by the actual RPC and preserved in Target validation.
+The adapter reads inventory rows from RLS-protected `own_products` (not public `products`) and calls only the existing authenticated gateway. Live read-only function inspection confirmed purchase and adjustment RPC argument contracts, product-role guards, weighted-average cost formula, non-negative stock guard and ledger writes. Zero purchase unit cost is accepted by the actual RPC and preserved in Target validation. The purchase ledger uses unit_cost numeric(12,2) and total_cost numeric(14,2); Target rounds to two decimals and checks bounds. The existing source repository requires vendor name, so that validation is retained.
 
 The existing summary RPC includes historical sales/COGS/gross-profit calculations that use current product ownership and current-cost fallback. Target intentionally ignores those keys and only consumes stock/purchase summary plus latest 100 purchase/adjustment rows. No live RPC or data mutation occurred.
 
