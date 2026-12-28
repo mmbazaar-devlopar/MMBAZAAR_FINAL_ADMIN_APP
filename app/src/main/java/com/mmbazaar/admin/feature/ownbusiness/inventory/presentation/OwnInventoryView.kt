@@ -143,7 +143,7 @@ class OwnInventoryView(
         val fields = listOf(
             input("পরিমাণ", InputType.TYPE_CLASS_NUMBER),
             input("একক ক্রয়মূল্য", InputType.TYPE_CLASS_NUMBER or InputType.TYPE_NUMBER_FLAG_DECIMAL),
-            input("সরবরাহকারীর নাম (ঐচ্ছিক)"),
+            input("সরবরাহকারীর নাম"),
             input("ইনভয়েস নম্বর (ঐচ্ছিক)"),
             input("নোট (ঐচ্ছিক)")
         )
