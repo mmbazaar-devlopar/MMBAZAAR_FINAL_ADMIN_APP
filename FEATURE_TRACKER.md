@@ -406,3 +406,14 @@ Added `app/src/main/java/com/mmbazaar/admin/core/auth/SupabaseAuthClient.kt`:
 Updated `AdminSessionCoordinator` to serialize sign-in, restore and sign-out state transitions with a coroutine mutex. Added `kotlinx-coroutines-core:1.10.2`.
 
 **Verification:** GitHub Target-main file content was reread and matched after each write. Android Gradle compilation, unit/contract tests, live Supabase Auth, refresh/revocation, RLS role matrix, and device tests were NOT RUN because no Gradle executable/Android SDK or approved test backend configuration is available. No backend/database/production change. Composition-root injection of approved project configuration and lifecycle UI wiring remain pending. CORE-001 remains IN PROGRESS / NOT VERIFIED / NOT ACCEPTED.
+
+
+## 29. CORE-001 application composition and configuration injection — 2026-12-29
+
+**State:** `MIGRATED` (composition source added; Android build and live configuration not verified).
+
+Added `app/src/main/java/com/mmbazaar/admin/AdminApplication.kt` as the application composition root. It creates the Keystore token store, Supabase HTTP transport/client, identity resolver and serialized session coordinator only when both configuration values are present. Registered the Application in `AndroidManifest.xml`.
+
+Updated `app/build.gradle.kts` to read `MMBAZAAR_SUPABASE_URL` and `MMBAZAAR_SUPABASE_PUBLISHABLE_KEY` from Gradle properties or environment variables and expose them through generated BuildConfig constants. No project URL/key is committed. The only accepted client key is a publishable/anon key; service-role credentials must never be supplied. Missing configuration leaves Auth unavailable rather than crashing or using fake values. MainActivity now distinguishes missing configuration from an available Auth adapter and continues to expose no business workspace.
+
+**Verification:** all changed files were reread from Target `main` and exact content matched after write. Gradle configuration evaluation, Android compile, login/session UI and live backend were NOT RUN because Gradle and Android SDK are unavailable and no approved configuration was supplied. No backend/database/production changes. CORE-001 remains IN PROGRESS / NOT VERIFIED.
