@@ -8,13 +8,14 @@ import com.mmbazaar.admin.feature.ownbusiness.inventory.domain.OwnInventoryRepos
 import com.mmbazaar.admin.feature.ownbusiness.inventory.domain.OwnInventorySnapshot
 import com.mmbazaar.admin.feature.ownbusiness.inventory.domain.OwnInventorySummary
 import org.json.JSONArray
+import org.json.JSONObject
 import java.math.BigDecimal
 
 /**
  * Inventory reads the protected own_products projection and uses the verified
- * SECURITY DEFINER inventory RPCs for stock/cost writes. The RPCs update the
- * legacy products compatibility surface and its mirror trigger; catalogue
- * metadata writes remain owned by Own Products.
+ * SECURITY DEFINER stock-adjustment RPC. That RPC updates the legacy products
+ * compatibility surface and its mirror trigger; catalogue metadata writes
+ * remain owned by Own Products.
  */
 class SupabaseOwnInventoryRepository(
     private val gateway: AuthenticatedSupabaseRestGateway
