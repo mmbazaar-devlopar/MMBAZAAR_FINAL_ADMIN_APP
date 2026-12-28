@@ -348,3 +348,12 @@ The previous Section 22 note about 18 policy assertions is superseded by this fr
 
 **Remaining:** concrete Supabase Auth/data adapter; secure Android Keystore token persistence and atomic refresh; lifecycle-aware UI integration; coordinator concurrency serialization; server-side correction/approval for blocked Admin, NULL staff active and customer-block/staff coupling. CORE-001 overall remains AUDITED (partial) / NOT VERIFIED.
 
+## 24. CORE-001 atomic session-token storage contract — 2026-12-29
+
+Added app/src/main/java/com/mmbazaar/admin/core/auth/AdminSessionTokenStore.kt:
+- AdminSessionTokens validates non-empty token values and positive expiry.
+- toString redacts access and refresh tokens.
+- AdminSessionTokenStore defines read, replaceAtomically and clear; the atomic replacement contract protects rotated refresh-token/access-token pairs from partial persistence.
+
+Added a JUnit redaction test to AdminAuthenticationDomainTest.kt. A fresh local Kotlin 1.9.0 harness compiled equivalent auth/security source and passed 41 assertions, including token string redaction. JUnit was not run. No Android Keystore implementation exists yet; no credentials/tokens are persisted by this contract. No backend change. CORE-001 remains NOT VERIFIED.
+
