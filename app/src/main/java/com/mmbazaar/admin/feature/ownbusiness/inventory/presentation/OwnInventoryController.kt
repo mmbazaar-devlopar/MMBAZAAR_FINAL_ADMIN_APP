@@ -109,11 +109,11 @@ class OwnInventoryController(
                     productId, quantity, unitCost, vendorName.trim(), invoiceRef.trim(), note.trim()
                 )
                 val latest = mutableState.value
-                val previous = latest.products.firstOrNull { it.id == productId }
+                val previous = latest.products.firstOrNull { it.id == productId } ?: product
                 val updated = if (previous == product) projected else
-                    OwnInventoryProjection.afterPurchase(previous ?: product, quantity, unitCost)
-                val previousStockValue = previous?.purchaseUnitCost
-                    ?.multiply(BigDecimal.valueOf(previous.stock.toLong())) ?: BigDecimal.ZERO
+                    OwnInventoryProjection.afterPurchase(previous, quantity, unitCost)
+                val previousStockValue = previous.purchaseUnitCost
+                    .multiply(BigDecimal.valueOf(previous.stock.toLong()))
                 val nextStockValue = updated.purchaseUnitCost
                     .multiply(BigDecimal.valueOf(updated.stock.toLong()))
                 val summary = latest.snapshot?.summary?.let { currentSummary ->
