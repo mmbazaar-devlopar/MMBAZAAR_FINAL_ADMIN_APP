@@ -1,7 +1,7 @@
 # MASTER ARCHITECTURE — MM BAZAAR FINAL ADMIN APP
 
 **Document role:** Authoritative Final Target Structure and technical architecture.  
-**Implementation status:** Android scaffold, Supabase Auth adapter, Android Keystore session storage, application composition root and sign-in entry UI source implementations exist. Business features, server-side authorization remediation, Gradle compilation and runtime verification remain pending.  
+**Implementation status:** Android scaffold, Supabase Auth adapter, Android Keystore session storage, application composition root, sign-in entry UI, and partial Own Products/Inventory/Purchases source components exist. Business feature integration, server-side authorization remediation, Gradle compilation and runtime verification remain pending.  
 **Product shape:** One Android Admin App with three separately governed business sectors.
 
 ## 1. Target scope and authority
@@ -277,3 +277,14 @@ Own Business Products owns catalogue metadata and its repository adapter targets
 Own Products owns the product catalogue, active category selection, product draft validation, list/search state and product activation UI. Its data adapter reads the canonical `own_products` table and a narrow active-category projection from `categories`. The category read is a public catalogue projection; product writes remain protected by `can_manage_products()` RLS. Product catalogue writes must not mutate purchase cost or subsequent stock movements.
 
 The presentation controller and native view component are implemented as source components but are not routed from the application shell. Do not expose them until server-side identity and action authorization gaps are remediated and verified. Product image selection/upload is a separate adapter integration to the existing JWT-verified `admin-image-upload` Edge Function; do not send service-role credentials from Android.
+
+
+## 20. Own Products, Inventory and Purchases ownership checkpoint
+
+- Own Products owns catalogue metadata and exposes a narrow read-only `OwnProductDirectory` contract for other Own Business capabilities. Its repository implementation remains the canonical catalogue writer.
+- Own Inventory owns current stock projection and stock adjustment. It reads protected `own_products` rows and uses the dedicated guarded adjustment RPC; it does not write purchase entries.
+- Own Purchases owns purchase validation and the purchase ledger RPC. It consumes only the narrow OwnProductDirectory contract for product selection; it does not import Own Products presentation or data implementations.
+- The purchase RPC remains the canonical purchase/weighted-average-cost writer. The adjustment RPC remains the canonical adjustment writer. Inventory performs no direct table stock/cost writes.
+- All three adapters consume the one shared AuthenticatedSupabaseRestGateway. No feature owns session tokens or creates a second Supabase client.
+- Historical purchase/adjustment/financial projections from the legacy inventory summary are not consumed until current-owner attribution is replaced with safe historical snapshots.
+- These are source-level ownership boundaries; routing, runtime dependency/failure-isolation, permission and Android build/test evidence remain pending.
