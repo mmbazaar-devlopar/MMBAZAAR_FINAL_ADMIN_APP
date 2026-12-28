@@ -48,3 +48,8 @@ A standalone kotlinc smoke harness for equivalent Own Orders domain/controller l
 The Own Orders list cards now open a read-only detail dialog using the already verified list projection: order ID, customer name/contact/address, status, customer-facing order total, item quantity count, payment method and creation time. The dialog deliberately does not expose mutation controls, supplier fulfillment, channel attribution, refund actions or payment confirmation. It explicitly warns that payment method and order total do not prove collection. No additional backend field or RPC was assumed. Status-history rendering and item-level detail remain pending because their exact JSON shape has not yet been verified against source mapper/runtime evidence.
 
 The detail component remains unrouted. UI/device and repository JUnit tests are NOT RUN; Android build is unavailable in the current environment. No backend/database change.
+
+
+## Read-only detail projection — 2026-12-29
+
+The Target Orders adapter now maps the verified source item JSON keys `title`, `qty`, `selectedSize` and `selectedColor`, and status-history keys `status` and `at`. The source `OrderMapper` maps status history to `(status, at, by)` and item snapshots to title/qty/options plus sensitive/internal purchase-price and supplier identifiers; the Target intentionally excludes actor identity, purchase cost and supplier identifiers from the Own Orders detail projection. The detail dialog renders product names/quantities/options and chronological status entries only. It still does not claim payment collection, revenue, source channel or supplier fulfillment. Repository regression test source covers the new projections; JUnit/Android execution remains NOT RUN until toolchain is available.
