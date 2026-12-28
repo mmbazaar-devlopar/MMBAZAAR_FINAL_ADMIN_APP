@@ -419,7 +419,7 @@ The reader is not host-wired and the screen remains unrouted. Activity Result li
 - Own Inventory owns current stock projection and stock adjustment. It reads the RLS-protected `own_products` projection under `own_products_admin_all` / `private.can_manage_products()`.
 - Existing stock-adjustment RPC remains the only Inventory stock writer. It updates the legacy `products` compatibility surface; the existing synchronization trigger mirrors stock to `own_products`. Target does not directly patch either table for stock.
 - Shared Auth is the only owner of tokens and authenticated REST transport. Inventory has no token access, independent Supabase client or cross-sector repository access.
-- Summary read uses the existing guarded `admin_get_own_inventory_summary` RPC. Target consumes only current product count/stock units/stock value. Historical purchase totals and purchase/adjustment arrays are ignored because the live RPC filters them by current product ownership; sales/COGS/gross-profit are ignored because historical owner/cost attribution is unsafe.
+- Current product count/stock units/stock value are calculated from the protected current product projection. Target does not call the legacy summary RPC because its historical purchase/adjustment and sales/COGS/gross-profit fields are filtered by current product ownership and can change historical attribution.
 - Inventory does not own purchase entry or purchase-cost writes. Those belong to OWN-004 Purchases.
 
 **Not verified:** UI is not routed; Android/JUnit/device runtime tests and authenticated positive/negative RPC tests have not run. No live RPC, database, RLS, trigger or storage write was performed. OWN-003 independence remains NOT VERIFIED / NOT ACCEPTED.
@@ -433,6 +433,6 @@ The reader is not host-wired and the screen remains unrouted. Activity Result li
 - `SupabaseOwnPurchaseRepository` calls only `admin_record_own_product_purchase` through the shared Auth gateway. Backend locks the Own product, updates stock and weighted-average purchase cost, and inserts the purchase ledger row.
 - Inventory reads the mirrored current stock/cost projection and owns stock adjustment through its separate guarded RPC. No duplicate purchase or stock writer exists.
 - Shared Auth owns the authenticated transport and token refresh. Purchases receives no token and creates no independent Supabase client.
-- Historical purchase totals/lists from the summary RPC are not displayed because they are filtered by current product ownership.
+- Historical purchase totals/lists from the legacy summary RPC are not displayed because they are filtered by current product ownership.
 
 **Not verified:** purchase UI is not routed; JUnit/Gradle/Android/device tests and authenticated positive/negative RPC tests have not run. No live purchase RPC or database write. OWN-004 independence remains NOT VERIFIED / NOT ACCEPTED.
