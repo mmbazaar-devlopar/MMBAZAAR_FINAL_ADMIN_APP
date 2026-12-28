@@ -318,3 +318,12 @@ This is not a complete product feature. Repository/API mapping, editor/list UI, 
 The owner has requested larger, coherent implementation batches and shorter, less frequent progress reports. Future sessions must avoid stopping after tiny code edits or repeating long audits. Group safe dependency-ready feature work end-to-end (domain, data/repository, use cases, UI/state, permissions and tests), then continue to the next unblocked batch. Reuse current evidence and inspect only what the next implementation decision requires. Mandatory documentation, Git SHA checks, backend/security verification, business rules and test evidence remain unchanged. Detailed evidence stays in repository docs; chat reports are milestone-only and concise.
 
 Next batch: continue OWN-002 Own Product data/repository integration only against verified backend contracts. The application remains incomplete; no new implementation or test result is claimed by this cadence update.
+
+
+## 35. OWN-002 repository/data implementation checkpoint — 2026-12-29
+
+Implemented the Own Product repository contract and Supabase data adapter against the live canonical `public.own_products` table. Added a shared authenticated REST gateway implemented by the existing serialized Supabase Auth client, so product features do not read or persist raw tokens and do not create a second Supabase client. Wired the repository in the single application composition root.
+
+The adapter reads a narrow product projection with Range pagination and supports create, metadata update and active-state update. It does not expose hard delete, stock adjustment or purchase-cost mutation. New product creation explicitly sets initial stock to zero to override the live legacy table default of 50; subsequent stock/cost changes remain Inventory/Purchases-owned. Backend RLS is the server-side authority: `own_products_admin_all` requires `private.can_manage_products()`. Live schema/policy/grants/trigger evidence was read-only; no database or production changes.
+
+Added repository fake-gateway tests and an Authenticated REST gateway test. All changed files were reread and exact content verified on Target main. Tests and Android build remain NOT RUN because Gradle/wrapper and Android SDK are unavailable. No authenticated live product mutation was run. OWN-002 remains IN PROGRESS / NOT VERIFIED. Remaining: actual JUnit/Android compile, UI/ViewModel, category validation, image upload contract, permission/error-state integration and regression tests.
