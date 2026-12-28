@@ -1,7 +1,7 @@
 # MASTER ARCHITECTURE — MM BAZAAR FINAL ADMIN APP
 
 **Document role:** Authoritative Final Target Structure and technical architecture.  
-**Implementation status:** Specification only until code, backend and runtime evidence are recorded.  
+**Implementation status:** Partial Android source scaffold exists; business features, backend integration and runtime verification remain pending.  
 **Product shape:** One Android Admin App with three separately governed business sectors.
 
 ## 1. Target scope and authority
@@ -258,3 +258,8 @@ This document defines the target structure, not proof of implementation. Execute
 ## Implementation and delivery control
 
 This document defines the target structure, not proof of implementation. Execute its capability scope through `docs/CONTINUOUS_EXECUTION_PLAN.md` and track every feature in `FEATURE_TRACKER.md`. The old Admin App is reference evidence only; target-required missing features remain in scope. Continue in dependency order without repeatedly asking the owner to choose routine tasks. Dashboard is a normal feature and does not gate Orders or unrelated work. Preserve the three sector ownership boundaries and confirmed business rules.
+
+
+## 18. Initial Android source checkpoint
+
+A minimal single-module Android application scaffold and launcher bootstrap UI were added to Target main on 2026-12-29. See `docs/ANDROID_FOUNDATION.md`, CORE-000 in `FEATURE_TRACKER.md` and the latest `docs/AGENT_HANDOFF.md`. This is not evidence that the architecture is fully implemented: authentication, authorization, backend contracts, feature modules/packages, business workflows, build/runtime tests and acceptance remain pending. Keep the implementation aligned with this architecture as capabilities are added.
