@@ -57,6 +57,7 @@ class OwnProductCatalogView(
     private val brandInput = field("ব্র্যান্ড (ঐচ্ছিক)")
     private val descriptionInput = field("বিবরণ (ঐচ্ছিক)", multiline = true)
     private val categorySpinner = Spinner(context)
+    private lateinit var saveButton: Button
     private var currentDraft: OwnProductDraft? = null
     private var currentCategories: List<OwnProductCategory> = emptyList()
     private var suppressChanges = false
@@ -131,6 +132,7 @@ class OwnProductCatalogView(
             }
         }
         renderEditor(state)
+        if (state.draft != null) saveButton.isEnabled = !state.isSaving
     }
 
     private fun buildEditor() {
@@ -139,7 +141,8 @@ class OwnProductCatalogView(
             editor.addView(it, spaced())
         }
         editor.addView(categorySpinner, spaced())
-        editor.addView(button("সংরক্ষণ") { actions.onSave() }, spaced())
+        saveButton = button("সংরক্ষণ") { actions.onSave() }
+        editor.addView(saveButton, spaced())
         editor.addView(button("বাতিল") { actions.onCancel() }, spaced())
         val watcher = object : TextWatcher {
             override fun beforeTextChanged(s: CharSequence?, start: Int, count: Int, after: Int) = Unit
@@ -161,7 +164,9 @@ class OwnProductCatalogView(
                 if (!suppressChanges) {
                     currentDraft?.let { draft ->
                         val categoryId = currentCategories.getOrNull(position - 1)?.id
-                        actions.onDraftChanged(draft.copy(categoryId = categoryId))
+                        val updated = draft.copy(categoryId = categoryId)
+                        currentDraft = updated
+                        actions.onDraftChanged(updated)
                     }
                 }
             }
@@ -192,22 +197,22 @@ class OwnProductCatalogView(
         )
         val selected = state.categories.indexOfFirst { it.id == draft.categoryId }
         categorySpinner.setSelection(if (selected >= 0) selected + 1 else 0)
-        editor.findViewWithTag<Button>("save")?.isEnabled = !state.isSaving
+        saveButton.isEnabled = !state.isSaving
         suppressChanges = false
     }
 
     private fun emitDraft() {
         if (suppressChanges) return
         val draft = currentDraft ?: return
-        actions.onDraftChanged(
-            draft.copy(
-                title = titleInput.text.toString(),
-                sellingPrice = priceInput.text.toString(),
-                previousPrice = previousPriceInput.text.toString(),
-                brand = brandInput.text.toString(),
-                description = descriptionInput.text.toString()
-            )
+        val updated = draft.copy(
+            title = titleInput.text.toString(),
+            sellingPrice = priceInput.text.toString(),
+            previousPrice = previousPriceInput.text.toString(),
+            brand = brandInput.text.toString(),
+            description = descriptionInput.text.toString()
         )
+        currentDraft = updated
+        actions.onDraftChanged(updated)
     }
 
     private fun field(
