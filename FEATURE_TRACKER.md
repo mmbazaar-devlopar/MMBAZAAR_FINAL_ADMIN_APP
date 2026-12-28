@@ -357,3 +357,9 @@ Added app/src/main/java/com/mmbazaar/admin/core/auth/AdminSessionTokenStore.kt:
 
 Added a JUnit redaction test to AdminAuthenticationDomainTest.kt. A fresh local Kotlin 1.9.0 harness compiled equivalent auth/security source and passed 41 assertions, including token string redaction. JUnit was not run. No Android Keystore implementation exists yet; no credentials/tokens are persisted by this contract. No backend change. CORE-001 remains NOT VERIFIED.
 
+## 25. CORE-001 session cancellation safety correction — 2026-12-29
+
+Review found that the coordinator initially caught generic Exception and used runCatching for rejected-session cleanup, which could swallow coroutine CancellationException. Updated AdminSessionCoordinator.kt to rethrow cancellation from sign-in, restore, sign-out and rejected-session cleanup. Added JUnit cases for cancellation during identity resolution and cleanup. Cancellation never produces Authenticated state.
+
+A local Kotlin 1.9.0 harness recompiled equivalent auth/security source and passed 45 assertions. JUnit, Gradle, Android and backend tests remain NOT RUN. This is a domain correctness fix; concrete concurrency serialization and Android lifecycle wiring remain pending.
+
