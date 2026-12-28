@@ -122,7 +122,6 @@ class UrlConnectionSupabaseTransport(
  * The coordinator has its own mutex for session-state serialization.
  */
 class SupabaseAuthClient(
-    private val config: SupabaseProjectConfig,
     private val transport: SupabaseHttpTransport,
     private val tokenStore: AdminSessionTokenStore,
     private val nowEpochSeconds: () -> Long = { System.currentTimeMillis() / 1_000L }
@@ -159,8 +158,8 @@ class SupabaseAuthClient(
     }
 
     override suspend fun signOut() = sessionMutex.withLock {
-        val tokens = tokenStore.read()
         try {
+            val tokens = tokenStore.read()
             if (tokens != null) {
                 val response = transport.execute(
                     SupabaseHttpRequest(
