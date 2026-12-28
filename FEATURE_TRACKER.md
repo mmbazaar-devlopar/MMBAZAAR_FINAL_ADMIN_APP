@@ -58,7 +58,7 @@ These are target capability groups, not claims of source audit or implementation
 | CORE-003 | Core | Admin/staff/roles/permissions | AUDITED (partial) | AUDITED (partial; NOT VERIFIED) | Staff UI and RLS mapped; staff/customer identity overlap and block-user target scope are unsafe |
 | CORE-004 | Core | Notifications and activity logs | AUDITED (partial) | AUDITED (partial; NOT VERIFIED) | No generic push notification backend; activity_logs is Admin-only, best-effort and mutable |
 | OWN-001 | MM BAZAAR | Dashboard | EXISTING_BUT_INCORRECT_OR_INCOMPLETE | AUDITED; implementation pending | Existing source audit retained; correct identified defects during normal feature delivery |
-| OWN-002 | MM BAZAAR | Products/catalog/search | IN PROGRESS (domain slice migrated) | NOT VERIFIED | Own-product domain model/policy and four tests added; repository, UI, backend contract, permissions and integration remain pending; stock/cost writes reserved for Inventory/Purchases |
+| OWN-002 | MM BAZAAR | Products/catalog/search | IN PROGRESS (domain, data and presentation source added) | MIGRATED (partial; NOT VERIFIED) | Own-product domain, canonical repository, active category projection, catalogue controller and UI component added; server permission gate, image upload integration, Activity wiring and tests remain pending; stock/cost writes reserved for Inventory/Purchases |
 | OWN-003 | MM BAZAAR | Inventory/stock movements/adjustments | AUDITED (partial) | AUDITED (partial; NOT VERIFIED) | Purchase/adjustment RPCs, RLS and summary mapped; stock source, historical sector classification and reconciliation tests pending |
 | OWN-004 | MM BAZAAR | Purchases and costs | AUDITED (purchase-ledger path partial) | AUDITED (partial; NOT VERIFIED) | Own purchase RPC and weighted-average cost update inspected; other expense/purchase workflows and reconciliation pending |
 | OWN-005 | MM BAZAAR | Orders and customers | AUDITED (source + backend partial) | AUDITED (partial; migration blocked on unsafe delete/refund semantics and auth) | Legacy order list/actions and live RPC/RLS/schema mapped; split supplier fulfillment ownership and resolve destructive delete/refund accounting before implementation |
@@ -491,3 +491,22 @@ Target implementation added:
 **Boundaries/limitations:** product adapter never writes `purchase_price`; only creation initializes stock to zero, and no later stock writer is exposed. Product image upload and category picker/active-category validation remain pending. No hard delete is exposed. UI/ViewModel, permission-denied UI states, integration/runtime checks and actual JUnit execution remain pending.
 
 **Verification:** every changed Target file was fetched after write and exact content verified. JUnit/Gradle/Android build NOT RUN: no Gradle executable/wrapper or Android SDK is installed. No live authenticated product operation was executed. OWN-002 remains IN PROGRESS / NOT VERIFIED / NOT ACCEPTED.
+
+
+## 36. OWN-002 Own Product category and presentation batch — 2026-12-29
+
+**State:** IN PROGRESS / MIGRATED (partial) / NOT VERIFIED / NOT ACCEPTED.
+
+Added:
+- `OwnProductCategory.kt`: narrow category projection owned by Own Products.
+- `OwnProductRepository.fetchCategories()` and the Supabase adapter's active-category query against `public.categories`, selecting only id/name/parent_id and ordering by sort_order.
+- `OwnProductCatalogController.kt`: lifecycle-scope-injected state owner for loading, search, create/edit draft, validation, save, activation and permission-denied/error/success states. It does not own inventory or purchase-cost operations.
+- `OwnProductCatalogView.kt`: native Android UI component for search, product list, edit/create fields, active category selection, save/cancel and status messaging. It is not registered or routed from MainActivity; business access remains closed pending server authorization remediation.
+- `OwnProductCatalogControllerTest.kt`: source tests for load/search, create normalization, invalid price rejection and HTTP 403 state.
+- `OwnProductRepositoryTest.kt`: active category projection test.
+
+**Read-only backend contract evidence:** `public.categories` exposes id/name/icon_url/sort_order/is_active/parent_id; public SELECT policy is present. The active-category query uses `is_active=eq.true`. Storage bucket `product-images` is public, permits JPEG/PNG/WebP and has a 5 MiB limit. Deployed `admin-image-upload` Edge Function is ACTIVE v4 with JWT verification; it checks `admin_can_manage_products()`, accepts JPEG Base64 and server-side converts/stores WebP/AVIF using server-held service-role credentials. Function was inspected only; no invocation or upload occurred. Image picker/uploader is not yet integrated.
+
+**Security boundary:** UI component is not exposed by the manifest or navigation. Existing live identity/authorization defects still prevent opening business workspace. UI-only gating is not treated as authorization; RLS/Edge Function checks remain authoritative. No backend/database/production changes.
+
+**Verification:** changed files were written sequentially to Target `main` and reread for exact content equality. New/updated JUnit tests are source-only and NOT RUN; Gradle/wrapper and Android SDK are unavailable. Android compile, UI/runtime, authenticated category/product operations, RLS negative tests and image upload tests remain NOT RUN. OWN-002 remains IN PROGRESS / NOT VERIFIED / NOT ACCEPTED.
