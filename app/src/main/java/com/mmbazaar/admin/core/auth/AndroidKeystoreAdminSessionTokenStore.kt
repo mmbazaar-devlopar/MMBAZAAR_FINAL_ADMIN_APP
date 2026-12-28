@@ -4,6 +4,8 @@ import android.content.Context
 import android.security.keystore.KeyGenParameterSpec
 import android.security.keystore.KeyProperties
 import android.util.Base64
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
 import java.io.ByteArrayInputStream
 import java.io.ByteArrayOutputStream
 import java.io.DataInputStream
@@ -31,7 +33,7 @@ class AndroidKeystoreAdminSessionTokenStore(
         Context.MODE_PRIVATE
     )
 
-    override suspend fun read(): AdminSessionTokens? {
+    override suspend fun read(): AdminSessionTokens? = withContext(Dispatchers.IO) {
         val encoded = preferences.getString(ENCRYPTED_SESSION_KEY, null) ?: return null
         val encrypted = try {
             Base64.decode(encoded, Base64.NO_WRAP)
@@ -62,7 +64,7 @@ class AndroidKeystoreAdminSessionTokenStore(
         }
     }
 
-    override suspend fun replaceAtomically(tokens: AdminSessionTokens) {
+    override suspend fun replaceAtomically(tokens: AdminSessionTokens) = withContext(Dispatchers.IO) {
         val plaintext = encodeTokens(tokens)
         val encrypted = try {
             val cipher = Cipher.getInstance(TRANSFORMATION)
@@ -83,7 +85,7 @@ class AndroidKeystoreAdminSessionTokenStore(
         }
     }
 
-    override suspend fun clear() {
+    override suspend fun clear() = withContext(Dispatchers.IO) {
         check(preferences.edit().remove(ENCRYPTED_SESSION_KEY).commit()) {
             "Unable to clear stored admin session"
         }
