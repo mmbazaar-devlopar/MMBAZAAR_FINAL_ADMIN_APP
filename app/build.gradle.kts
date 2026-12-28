@@ -3,9 +3,23 @@ plugins {
     id("org.jetbrains.kotlin.android")
 }
 
+val supabaseProjectUrl = providers.gradleProperty("MMBAZAAR_SUPABASE_URL")
+    .orElse(providers.environmentVariable("MMBAZAAR_SUPABASE_URL"))
+    .getOrElse("")
+val supabasePublishableKey = providers.gradleProperty("MMBAZAAR_SUPABASE_PUBLISHABLE_KEY")
+    .orElse(providers.environmentVariable("MMBAZAAR_SUPABASE_PUBLISHABLE_KEY"))
+    .getOrElse("")
+
+fun buildConfigString(value: String): String =
+    "\"" + value.replace("\\\\", "\\\\\\\\").replace("\"", "\\\\"") + "\""
+
 android {
     namespace = "com.mmbazaar.admin"
     compileSdk = 36
+
+    buildFeatures {
+        buildConfig = true
+    }
 
     defaultConfig {
         applicationId = "com.mmbazaar.admin"
@@ -13,6 +27,8 @@ android {
         targetSdk = 36
         versionCode = 1
         versionName = "1.0.0"
+        buildConfigField("String", "SUPABASE_PROJECT_URL", buildConfigString(supabaseProjectUrl))
+        buildConfigField("String", "SUPABASE_PUBLISHABLE_KEY", buildConfigString(supabasePublishableKey))
     }
 
     buildTypes {
