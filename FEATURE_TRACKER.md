@@ -542,7 +542,7 @@ The reader does not request broad storage permissions, retain URI grants, upload
 ## 11. OWN-003 Own Inventory implementation batch — 2026-12-29
 
 Target `main` now includes an Own Inventory domain/data/presentation batch:
-- Domain models for own stock, purchases, adjustments, summary and repository contract.
+- Domain models for own stock and current-stock summary plus the purchase/adjustment repository contract.
 - Pure stock projection for verified backend weighted-average purchase cost (two decimals), first purchase, zero unit cost, non-negative adjustment and integer overflow.
 - Paged inventory product read from protected `public.own_products` with `supplier_id=own`; does not query the publicly-readable legacy `products` table for purchase costs.
 - Authenticated calls to `admin_get_own_inventory_summary`, `admin_record_own_product_purchase` and `admin_adjust_own_product_stock` using the shared Auth gateway.
@@ -552,6 +552,6 @@ Target `main` now includes an Own Inventory domain/data/presentation batch:
 
 **Live backend evidence (read-only):** all three RPCs exist, are SECURITY DEFINER, grant execute to authenticated and explicitly check `private.can_manage_products()`. Purchase accepts unit_cost >= 0, locks the product, increments stock, applies weighted-average purchase_price rounded to two decimals and records the purchase ledger. Adjustment rejects zero delta/blank reason/negative resulting stock, locks the product and records before/after plus cost snapshot. `own_products` RLS uses `private.can_manage_products()`. No live RPC was invoked.
 
-**Financial safety:** the existing summary RPC also returns sales/COGS/gross-profit values classified through current product supplier_id and current purchase_price fallback. Target does not parse or display those fields or the historical purchase/adjustment totals/lists, which are also filtered by current product owner. Only current product count, stock units and stock value are consumed. Historical sector/cost reconciliation remains open.
+**Financial safety:** the existing summary RPC also returns sales/COGS/gross-profit values classified through current product supplier_id and current purchase_price fallback. Target does not parse or display those fields or the historical purchase/adjustment totals/lists, which are also filtered by current product owner. Only current product count, stock units and stock value are consumed; historical purchase/adjustment lists and totals are not exposed until owner snapshots are safe. Historical sector/cost reconciliation remains open.
 
 **Verification:** every Target file was reread after sequential main writes. JUnit/Gradle/Android compile, UI and backend runtime tests NOT RUN; Gradle/wrapper and Android SDK are unavailable. No live purchase/adjustment, schema, RPC, RLS, trigger, storage or production mutation. OWN-003 remains IN PROGRESS / NOT VERIFIED / NOT ACCEPTED. See `docs/OWN_INVENTORY_IMPLEMENTATION_CONTRACT.md`.
