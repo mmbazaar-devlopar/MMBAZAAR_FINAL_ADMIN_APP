@@ -62,8 +62,8 @@ All writes were made sequentially to Target `main`, using freshly fetched file S
 
 ## 5. Current capability statuses
 
-- Dashboard: prior audit/design reported; Acceptance Gate NOT PASSED.
-- Dependent Orders: BLOCKED by Dashboard gate.
+- Dashboard: source-audited; implementation and runtime verification pending.
+- Orders: not yet audited; not blocked by Dashboard.
 - Other capability groups: source classification and detailed source-to-target mapping remain NOT AUDITED / NOT CLASSIFIED until current source/backend inspection.
 - Reseller fulfillment and settlement: BLOCKED where unresolved business decisions are required.
 - Application implementation, build and runtime verification: not performed.
