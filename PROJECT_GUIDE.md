@@ -1,145 +1,184 @@
 # PROJECT GUIDE — MMBAZAAR FINAL ADMIN APP
 
-This is the mandatory operating guide for every human or AI agent working in this repository. Read this file and the linked project documents before inspecting, planning, or changing code. Do not make the user repeat these rules in each conversation.
+This is the mandatory operating guide for every human or AI agent working in this repository. Read it and the linked project documents before inspecting, planning or changing code. These rules must not need to be repeated for each task.
 
 ## 1. Source of truth and document priority
 
-- `docs/BUSINESS_RULES.md` is authoritative for confirmed business workflows and financial ownership.
-- `docs/MASTER_ARCHITECTURE.md` defines the target architecture, boundaries and integration principles.
-- This file defines mandatory engineering and agent conduct.
+- `docs/BUSINESS_RULES.md` is authoritative for confirmed business workflows, financial ownership and explicitly open business decisions.
+- `docs/MASTER_ARCHITECTURE.md` defines the target technical architecture, feature boundaries, dependency direction and integration principles.
+- This file defines mandatory engineering conduct, repository restrictions and verification requirements.
 - `FEATURE_TRACKER.md` records implementation status and acceptance gates.
 - `PROJECT_STATUS.md` records current state, verified facts, blockers and next work.
-- If documents conflict, stop and report the conflict. Do not silently invent a resolution. Confirmed business rules take priority over an agent's assumptions.
+- `docs/AGENT_HANDOFF.md` provides the concise continuation context for a new agent.
 
-## 2. Repositories and migration
+If documents conflict, stop and report the conflict. Do not silently invent a resolution. Confirmed business rules take priority over architectural assumptions.
 
-Known source repositories:
-- Admin App: `mmbazaar-devlopar/MM_BAZAAR_ADMIN_APP`, branch `main`.
+## 2. Repositories and migration scope
+
+Known repositories:
+- Admin App source: `mmbazaar-devlopar/MM_BAZAAR_ADMIN_APP`, branch `main`.
 - User App: `mmbazaar-devlopar/MM_BAZAAR_USER_APP`, branch `main`.
 - Website: `mmbazaar-devlopar/MM_BAZAAR_WEBSITE`, branch `main`.
-- Destination: `mmbazaar-devlopar/MMBAZAAR_FINAL_ADMIN_APP`, branch `main`.
+- Final Admin App destination: `mmbazaar-devlopar/MMBAZAAR_FINAL_ADMIN_APP`, branch `main`.
 
-The destination repository is the new home for the Admin App. Audit the source repository's current state before copying or changing code. Preserve existing working features, navigation, integrations, business logic, data contracts and documentation unless the user explicitly approves a change.
+The destination repository is the new home for the Admin App. Before migration or source changes, inspect the current source repositories and relevant backend contracts. Do not assume an earlier snapshot or audit note is still current.
 
-Do not assume the old source snapshot or earlier audit notes are still current. Re-fetch the current files and commits before migration.
+Preserve existing working screens, routes, navigation, modules, integrations, business logic, data contracts, build conventions and documentation unless the business owner explicitly approves a change. Do not remove, hide, rename, duplicate or replace a capability merely to fit a proposed architecture.
 
-## 3. Branch, PR and build restrictions
+## 3. Branch, pull request and build restrictions (mandatory)
 
-- Work directly on `main` unless the user explicitly requests another branch.
-- Never create a branch or pull request without explicit user instruction.
-- Never trigger or build an APK unless the user explicitly asks.
-- Do not add GitHub Actions workflows. The existing project rule permits exactly one workflow: Admin App Low Device APK Build. Inspect before changing workflow files.
-- Never force-push, rewrite history, or overwrite user work.
-- Before updating an existing GitHub file, fetch its current content and blob SHA. Use the latest SHA.
-- Make writes sequentially when paths depend on one another or when updating the same file.
+- Perform all repository work directly on the existing `main` branch.
+- Never create, switch to, push to or work on another branch. This includes feature, fix, test, migration, release, temporary and backup branches.
+- Never create a pull request.
+- Before every GitHub write, fetch the latest file content and blob SHA, explicitly target `main`, and use that latest SHA.
+- Make dependent writes sequentially. Never update the same path concurrently.
+- If a tool or workflow cannot guarantee a write to `main`, stop without writing.
+- Never force-push, rewrite history or overwrite user work.
+- Do not trigger or build an APK unless the business owner explicitly asks.
+- Do not add GitHub Actions workflows. Exactly one workflow is permitted by project policy: **Admin App Low Device APK Build**. Inspect existing workflow files before any workflow-related action.
+- Only an explicit instruction from the business owner can change these restrictions.
 
-## 4. Existing application preservation
+## 4. Existing application preservation and change process
 
 Before modifying a feature:
-1. Inspect its current screen, route, module, dependencies, data source, backend contract and permissions.
-2. Identify all callers and dependent modules.
+
+1. Inspect its current screen, route, module/package, dependencies and callers.
+2. Inspect its data source, backend contract, permissions and relevant business rules.
 3. Record current behavior and acceptance criteria.
-4. Make the smallest safe change.
-5. Verify the change with appropriate checks.
-6. Update `FEATURE_TRACKER.md` and `PROJECT_STATUS.md`.
+4. Identify affected features and integration contracts.
+5. Make the smallest safe change within the owning feature.
+6. Run appropriate checks and record their actual results.
+7. Update `FEATURE_TRACKER.md` and `PROJECT_STATUS.md` when status or project state changes.
 
-Do not remove, hide, rename, duplicate or replace a working capability merely to make the new architecture look cleaner. Migrate first, then refactor only with evidence and approval.
+Do not refactor unrelated features as collateral work. Do not migrate dependent functionality ahead of its required acceptance gate. Preserve the source project's Dashboard acceptance gate; do not begin dependent Orders work if that gate is still pending under the source project's rules.
 
-## 5. Sector isolation
+## 5. Feature-level independence and dependency rules
 
-The three business sectors must remain separately identifiable and independently governed:
-- Own Business
-- Supplier Business
-- Reseller Business
+Independence applies recursively to every small **logical feature/capability**, not only to business sectors or large modules.
 
-Each sector owns its workflows, financial records, permissions and reporting. Shared UI or infrastructure is allowed only behind explicit, narrow contracts. A shared customer or product reference must not merge the financial ownership of the sectors.
+Each feature owns, as applicable:
+- its UI/screen and navigation destination;
+- ViewModel, state, events and lifecycle behavior;
+- domain rules, use cases and validation;
+- repository contract and feature-owned data access;
+- loading, empty, success and error states;
+- sector, module and action permission requirements;
+- tests, documentation and acceptance criteria.
 
-Do not use one sector's sales, cash collection, stock, profit or receivables as another sector's data.
+Mandatory boundaries:
+1. A change, defect, replacement or failure in one feature must not unintentionally break unrelated features.
+2. A feature must not depend on another feature's private implementation, internal state, concrete repository or database details.
+3. Cross-feature communication must use explicit, narrow, documented interfaces, contracts, events or approved use cases.
+4. A feature must not bypass another feature's data ownership by writing directly to its storage or tables.
+5. Each feature owns its business validation, error handling and permission requirements. Shared helpers do not replace feature-level enforcement.
+6. Features must be independently testable and replaceable where practical.
+7. Split a feature when a genuine responsibility, data ownership or lifecycle boundary exists.
+8. Do not create a separate Gradle module for every button, field or tiny UI widget. Use logical capability boundaries and respect the existing build structure.
+9. Shared technical infrastructure may be reused, but shared code must remain business-neutral.
+10. Never merge sector-specific business rules, state, calculations or ledger ownership into generic shared code.
+11. Avoid circular dependencies and test both allowed and forbidden feature interactions.
+12. Feature independence does not mean separate Android processes or independent deployment. Shared process, platform and backend failures still require common resilience measures.
 
-## 6. Financial safety
+Use Presentation, Domain and Data boundaries where compatible with the current codebase. Do not impose a theoretical folder or Gradle layout that breaks existing modules or build conventions. Reuse stable implementations and avoid duplicate infrastructure.
 
-- Never invent, infer or silently change financial formulas.
-- Do not count supplier-collected COD as MM BAZAAR cash.
-- Keep supplier profit, supplier remittance/receivable and prepaid supplier delivery expense distinct.
-- Keep reseller customer collection, MM BAZAAR base-price entitlement and reseller margin/payable separately identifiable.
-- Preserve order-time price and margin snapshots. Later price changes must not rewrite historical order economics.
-- Use server-side validation and idempotency for payment, refund, settlement and other money-affecting operations.
-- Do not delete posted financial history. Use traceable adjustment/reversal entries.
-- Before any financial code or SQL change, inspect the authoritative current database schema, RPCs, triggers, views, RLS and source business rules.
-- Validate dashboard totals against underlying source records and ledgers before marking finance or dashboard complete.
+## 6. Sector and business ownership
 
-## 7. Security and permissions
+The three sectors remain separately identifiable and independently governed:
+- Own Business;
+- Supplier Business;
+- Reseller Business.
 
-UI visibility is not authorization. Enforce sector, module and action permissions in backend policies/RPCs as well as the UI. Follow least privilege. Resellers must not access other resellers' private customer or order data. Do not expose supplier wholesale or internal financial fields to public checkout responses or unauthorized users.
+Each sector owns its workflows, permissions, records, financial calculations and reports. Shared identifiers or references do not merge financial ownership. Cross-sector access must use explicit approved contracts and must preserve source ownership.
 
-Never commit secrets, service-role keys, passwords, tokens or private customer data.
+### Own Business
+MM BAZAAR owns the products and manages inventory, stock movements, purchase/cost records, sales, customer collection, delivery costs, refunds/adjustments and profit. These records remain in Own Business.
 
-## 8. Architecture and code quality
+### Supplier Business
+- Customers order through the User App or Website.
+- MM BAZAAR forwards orders to the supplier through the currently supported supplier handoff.
+- MM BAZAAR prepays the supplier delivery charge.
+- Supplier delivers, collects customer payment, retains the agreed product price and remits MM BAZAAR's configured profit/commission.
+- Supplier COD is not MM BAZAAR cash.
+- Keep supplier profit/remittance/receivable separate from prepaid supplier delivery expense.
+- Verify the configured formula and current integration before changing supplier calculations.
 
-Use modular Android architecture with Presentation, Domain and Data boundaries where compatible with the existing codebase. Do not impose a theoretical folder layout that breaks established Gradle modules or build conventions. Keep dependencies one-directional and feature contracts narrow. Reuse existing stable modules when appropriate; avoid duplicate implementations.
+### Reseller Business
+- Reseller independently collects orders from their own customers and submits them to MM BAZAAR.
+- MM BAZAAR collects customer payment.
+- MM BAZAAR controls the fixed base price; reseller adds a separate margin.
+- Reseller cannot change the base price.
+- Preserve base price and margin snapshots on accepted orders.
+- Keep customer collection, MM BAZAAR base-price entitlement and reseller payable separately identifiable.
+- Do not invent settlement timing, deductions, delivery-cost allocation, refund allocation, courier or physical fulfillment responsibilities. Follow `docs/BUSINESS_RULES.md` and leave open decisions unresolved.
 
-Do not create database tables or RPCs solely because they appear in a proposed diagram. First inspect existing backend structures and decide whether reuse, extension or new structures are justified.
+## 7. Financial safety
 
-## 9. Verification and status honesty
+- Never invent, infer or silently change a financial formula.
+- Never count supplier-collected COD as MM BAZAAR cash.
+- Never treat reseller margin as MM BAZAAR revenue.
+- Keep supplier profit, remittance/receivable and prepaid delivery expense distinct.
+- Keep reseller customer collection, base-price entitlement and margin/payable distinct.
+- Preserve order-time price, margin and other required snapshots.
+- Use backend/server-side validation and idempotency for payment, refund, settlement and other money-affecting operations.
+- Do not delete posted financial history. Use traceable reversal or adjustment entries.
+- Before financial code or SQL changes, inspect the authoritative current schema, RPCs, triggers, views, RLS, indexes and source business rules.
+- Reconcile dashboard totals against canonical source records and the relevant sector ledgers before marking finance or dashboard complete.
 
-- Distinguish inspected, implemented, compiled, unit-tested, integration-tested and runtime-verified.
-- Never say a task is complete if it was only planned or written.
-- Do not claim a build passed without running it and observing the result.
-- Do not trigger an APK build without explicit user request.
-- Record failed checks and unresolved blockers clearly.
-- Update the tracker and project status after meaningful work.
+## 8. Security, permissions and privacy
 
-## 10. Agent handoff protocol
+UI visibility is not authorization. Enforce sector, module and action permissions in backend RLS/RPC/API operations as well as the UI. Use least privilege and deny access where authorization is not established.
 
-At the start of every task, read:
-1. `PROJECT_GUIDE.md`
-2. `docs/BUSINESS_RULES.md`
-3. `docs/MASTER_ARCHITECTURE.md`
-4. `docs/AGENT_HANDOFF.md`
-5. `PROJECT_STATUS.md`
-6. Relevant sections of `FEATURE_TRACKER.md`
+Resellers must not access another reseller's private profile, customer or order data. Do not expose supplier wholesale prices, internal margins, credentials or other restricted financial fields to public checkout responses or unauthorized users.
 
-Then inspect current code and backend state. Report the exact files and evidence examined before proposing risky changes. If a required business rule is unresolved, ask only the most important clarifying question and do not implement that part based on guesses.
+Never commit secrets, service-role keys, passwords, tokens or private customer data. Do not expose credentials or unnecessary personal information in logs, analytics or crash reports.
 
-## 11. Required completion report
+## 9. Backend and integration change rules
+
+Before changing backend structures or integrations:
+- inspect current tables, views, functions/RPCs, triggers, RLS policies, indexes, migrations and generated types;
+- inspect all relevant Admin App, User App and Website callers/contracts;
+- identify canonical records and current data ownership;
+- prefer safe reuse or extension over duplicate structures;
+- document compatibility, authorization, idempotency, retry and error behavior;
+- test affected contracts and permissions.
+
+Do not create database tables, RPCs, APIs or services solely because they appear in a proposed diagram. Do not change User App or Website contracts without identifying impact and obtaining required approval.
+
+## 10. Verification and status honesty
+
+Distinguish clearly between:
+- inspected;
+- planned/documented;
+- implemented;
+- compiled;
+- unit-tested;
+- integration-tested;
+- runtime-verified;
+- accepted.
+
+Never say a task is complete if it was only planned or documented. Never claim a build or test passed without running it and observing the result. Record failed checks, unverified areas and unresolved blockers. Do not trigger an APK build unless explicitly requested.
+
+## 11. Agent handoff protocol
+
+At the start of each task, read:
+1. `PROJECT_GUIDE.md`;
+2. `docs/BUSINESS_RULES.md`;
+3. `docs/MASTER_ARCHITECTURE.md`;
+4. `docs/AGENT_HANDOFF.md`;
+5. `PROJECT_STATUS.md`;
+6. relevant sections of `FEATURE_TRACKER.md`.
+
+Then inspect the current code and backend state relevant to the task. If a required business decision is open, stop only the affected implementation and ask the single most important clarifying question. Do not implement that part based on assumptions.
+
+## 12. Required completion report
 
 Every substantial task report must state:
-- What changed (exact paths).
-- What was deliberately not changed.
-- Checks actually run and their results.
-- Known limitations or unresolved decisions.
-- Tracker/status updates.
-- Whether any build or APK was run (normally no APK unless requested).
+- exact files changed;
+- what was deliberately not changed;
+- current branch;
+- checks actually run and their results;
+- known limitations and unresolved decisions;
+- tracker/status updates;
+- whether any build or APK was run.
 
-
-## 12. Feature-by-feature independence (mandatory for every feature)
-
-Independence is required down to the smallest **logical feature/capability**, not merely at the business-sector or large-module level. Apply this to every sector, administration feature and shared feature.
-
-Every feature must have a clearly defined responsibility and, as applicable, its own UI/screen, ViewModel/state/events, domain rules/use cases, validation, repository contract and owned data access, loading/empty/success/error handling, permission checks, tests, documentation and acceptance criteria.
-
-Mandatory rules:
-1. A change, bug or failure in one feature must not unintentionally break or disable unrelated features.
-2. A feature must not directly import or depend on another feature's private implementation, internal state, repository implementation or database details.
-3. Features communicate through explicit, narrow, documented interfaces/contracts, events or approved use cases.
-4. A feature must not bypass another feature's ownership by writing directly to its data store. Use the owning feature's public contract.
-5. Each feature owns its business validation, error handling and permission enforcement. Shared helpers do not remove these responsibilities.
-6. Features must be independently testable and should be replaceable where practical without rewriting unrelated features.
-7. Split a feature into smaller capabilities when each has a genuine independent responsibility and boundary.
-8. Do not create a separate Gradle module for every button, text field or tiny UI widget. Use logical responsibility boundaries, not arbitrary fragmentation.
-9. Reuse business-neutral technical infrastructure such as auth primitives, network clients, logging, design tokens and generic UI components where appropriate.
-10. Never combine sector-specific business rules, business state, financial calculations or ledger ownership into generic shared code.
-11. Shared code must not become a hidden dependency on one sector's private implementation.
-12. Test feature boundaries, including unauthorized access and failure isolation, not just happy-path UI behavior.
-
-The target is genuine independence and controlled communication, not duplicated infrastructure or an excessive number of modules.
-
-## 13. Main branch only (mandatory)
-
-- All work must be done directly on the existing main branch.
-- Never create, switch to, push to or work on another branch.
-- This prohibition includes feature, fix, test, migration, release, temporary and backup branches.
-- Do not create pull requests. Complete approved work directly on main.
-- Before every GitHub write, verify the target is main, fetch the latest file content and blob SHA, and use that latest SHA.
-- If a tool defaults to another branch or proposes branch creation, stop and correct the target to main; if that cannot be guaranteed, do not write.
-- Only the business owner can change this rule by explicit instruction.
+Do not report a test, build, migration or runtime verification that did not occur.
