@@ -316,3 +316,12 @@ Target file: `app/src/main/java/com/mmbazaar/admin/core/auth/SupabaseAuthClient.
 **Allowed:** app composition root → Auth client; Auth client → neutral HTTP transport and Auth token-store contract; identity resolver → narrow identity data-source interface. **Forbidden:** business features or UI accessing raw tokens, Auth HTTP endpoints, Keystore preferences or identity tables directly.
 
 **Not verified:** dependency/import scan, runtime call graph, fake-transport tests, Android compile, staging RLS, refresh concurrency under device lifecycle, and backend predicate alignment. This is a source-level ownership boundary only; independence remains NOT VERIFIED. No backend change.
+
+
+## 28. CORE-001 application composition boundary — 2026-12-29
+
+`AdminApplication` is the single composition root for the Auth runtime. It creates one `SupabaseAuthClient`, one identity resolver, one session coordinator and one Keystore token store. Project URL/publishable key are supplied through Gradle properties or environment variables; feature code does not own configuration or construct duplicate clients. Missing config leaves the Auth runtime null.
+
+Allowed dependency: Application composition root → shared Auth abstractions/adapters. Forbidden: Presentation or business features constructing independent Supabase clients, reading BuildConfig credentials directly, or accessing token storage. MainActivity only observes whether the Auth runtime is configured and exposes no business operation.
+
+Not verified: actual Gradle config precedence, generated BuildConfig values, runtime dependency graph, live Auth/RLS and feature import scan. Independence remains NOT VERIFIED. No backend changes.
