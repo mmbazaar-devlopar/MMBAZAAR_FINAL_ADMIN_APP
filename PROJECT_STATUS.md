@@ -292,3 +292,10 @@ The launcher now contains a lifecycle-scoped email/password sign-in UI backed by
 Keystore and SharedPreferences operations now run on Dispatchers.IO. Auth sign-in/refresh token persistence failures trigger cleanup attempts rather than leaving a silently partial session.
 
 All changed source files were reread and verified on Target `main`. Android compilation, UI/device/accessibility tests, real login, refresh, RLS and backend tests remain NOT RUN (no Gradle/Android SDK or approved test configuration). No backend/database/production changes. CORE-001 remains IN PROGRESS / NOT VERIFIED.
+
+
+## 31. Auth contract and concurrency tests added — 2026-12-29
+
+Added `SupabaseAuthClientTest.kt` for sign-in/token persistence, minimal identity query fields, refresh rotation, sign-out cleanup and HTTPS configuration. Added a concurrent sign-in/sign-out serialization regression test to `AdminAuthenticationDomainTest.kt`. Added `org.json:json:20240303` for JVM tests.
+
+Attempted `gradle :app:testDebugUnitTest`: command unavailable (exit 127). `./gradlew` is absent (exit 1), and neither ANDROID_HOME nor ANDROID_SDK_ROOT is configured (exit 1). Local kotlinc is 1.9.0, while project plugin is Kotlin 2.2.10. Therefore tests and Android compilation remain NOT RUN. No backend/database/production changes. CORE-001 remains IN PROGRESS / NOT VERIFIED.
