@@ -1,0 +1,79 @@
+package com.mmbazaar.admin.feature.ownbusiness.orders.data
+
+import com.mmbazaar.admin.core.auth.AuthenticatedSupabaseRequest
+import com.mmbazaar.admin.core.auth.AuthenticatedSupabaseRestGateway
+import com.mmbazaar.admin.core.auth.SupabaseHttpException
+import com.mmbazaar.admin.feature.ownbusiness.orders.domain.OwnOrder
+import com.mmbazaar.admin.feature.ownbusiness.orders.domain.OwnOrderRepository
+import org.json.JSONArray
+import org.json.JSONObject
+import java.math.BigDecimal
+
+/**
+ * Read-only adapter for the verified admin_get_orders RPC.
+ * It deliberately exposes no status/refund/delete or supplier-fulfillment writes.
+ */
+class SupabaseOwnOrderRepository(
+    private val gateway: AuthenticatedSupabaseRestGateway
+) : OwnOrderRepository {
+
+    override suspend fun fetchOrders(): List<OwnOrder> {
+        val orders = mutableListOf<OwnOrder>()
+        var offset = 0
+        while (true) {
+            val response = gateway.executeAuthenticated(
+                AuthenticatedSupabaseRequest(
+                    method = "GET",
+                    pathAndQuery = ORDERS_RPC,
+                    headers = mapOf(
+                        "Range-Unit" to "items",
+                        "Range" to "$offset-" + (offset + PAGE_SIZE - 1)
+                    )
+                )
+            )
+            if (response.statusCode !in 200..299) {
+                throw SupabaseHttpException(response.statusCode)
+            }
+            val rows = JSONArray(response.body)
+            for (index in 0 until rows.length()) {
+                val row = rows.getJSONObject(index)
+                val id = row.optString("id").trim()
+                if (id.isEmpty()) continue
+                orders += OwnOrder(
+                    id = id,
+                    customerName = row.optString("customer_name").trim(),
+                    phone = row.optString("phone").trim(),
+                    address = row.optString("address").trim(),
+                    status = row.optString("status").trim(),
+                    totalAmount = decimalOrZero(row, "total_amount"),
+                    createdAt = row.optString("created_at"),
+                    paymentMethod = row.optString("payment_method"),
+                    itemCount = itemCount(row.optJSONArray("items"))
+                )
+            }
+            if (rows.length() < PAGE_SIZE) break
+            offset += PAGE_SIZE
+        }
+        return orders
+    }
+
+    private fun itemCount(items: JSONArray?): Int {
+        if (items == null) return 0
+        var total = 0
+        for (index in 0 until items.length()) {
+            val item = items.optJSONObject(index) ?: continue
+            total += item.optInt("qty", 0).coerceAtLeast(0)
+        }
+        return total
+    }
+
+    private fun decimalOrZero(row: JSONObject, key: String): BigDecimal =
+        if (row.isNull(key)) BigDecimal.ZERO else {
+            runCatching { BigDecimal(row.get(key).toString()) }.getOrDefault(BigDecimal.ZERO)
+        }
+
+    private companion object {
+        const val ORDERS_RPC = "/rest/v1/rpc/admin_get_orders?select=*"
+        const val PAGE_SIZE = 500
+    }
+}
