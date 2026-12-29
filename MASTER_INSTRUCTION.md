@@ -235,3 +235,16 @@ When the owner asks for faster work, do not split delivery into tiny implementat
 Do not repeat completed audits or reprint known findings. Perform only the targeted inspection needed to make the next safe implementation decision. Keep mandatory project-document reading, pre-write SHA checks, backend contract verification, security controls and required tests; speed never means skipping these safeguards. Do not invent a backend contract or business policy to make a batch appear complete.
 
 Provide progress updates only at meaningful milestones or session handoff, not after every small file or subtask. Keep the user-facing report short: batch delivered, exact commit, tests actually run, material blocker and next batch. Detailed evidence belongs in repository documentation. Never claim a test or feature is verified unless its applicable checks actually ran and passed.
+
+## Shared Supabase platform and quota policy
+
+The Admin App, User App and Website must use the one owner-approved Supabase project defined in `SUPABASE_PLATFORM_POLICY.md`:
+
+- Project ref: `bxffcrmelmrtircrmipp` (organization `mmbazaar-devlopar's org`).
+- Do not create a separate project for an app without explicit owner approval.
+- This shared project does not mean shared unrestricted access. Enforce least privilege, RLS and sector/customer data boundaries on the backend.
+- Treat Supabase quotas as shared across all three apps. Use bounded queries, pagination, selected columns, debounced search, request deduplication, cache reuse/invalidation, selective Realtime, optimized image storage, and usage monitoring.
+- Avoid polling, N+1 queries, unbounded reads, duplicate uploads, repeated Auth/profile requests, retry storms and duplicate writes.
+- Before adding a feature, inspect existing schema/contracts/policies, estimate usage, reuse existing data paths where possible, and test access and request behavior.
+- Never commit service-role/secret keys or place privileged credentials in client apps. Use secure per-environment configuration.
+- A documentation change does not reconfigure deployed apps. Verify each app's actual Supabase URL/project ref and deployment environment before claiming it is connected.
