@@ -225,3 +225,12 @@ Status: source CODE COMPLETE / NOT VERIFIED; migration NOT APPLIED.
 - [x] Replace placeholder text glyphs with consistent premium-style outline icons.
 - [x] Preserve existing navigation actions and permission checks.
 - [ ] Build/runtime verification (paused by owner instruction).
+
+
+## Mandatory architecture rule — complete feature-level independence (2026-12-29)
+- [x] Add owner directive to master instructions and engineering guide: every meaningful feature/sub-feature must be independently owned and maintainable.
+- [x] Define feature-owned UI/state/lifecycle/validation/domain/controller/data contract/configuration/permissions and user-visible states.
+- [x] Prohibit hidden, circular, unjustified dependencies and private cross-feature state/repository/data access.
+- [x] Require change isolation, failure containment and evidence-based acceptance; separate files/folders alone are not proof.
+- [ ] Apply the independence audit to every feature and sub-feature; record PASS/FAIL/NOT VERIFIED with dependency, data, permission and failure-isolation evidence.
+- [ ] Refactor discovered hidden coupling without breaking approved workflows or existing data.
