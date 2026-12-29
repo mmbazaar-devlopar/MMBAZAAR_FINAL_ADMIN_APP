@@ -671,8 +671,8 @@ The migration applied successfully and the schema/table/functions were confirmed
 
 | Capability | Android owner | Backend ownership/guard | Current limitation |
 |---|---|---|---|
-| Products | `feature/ownbusiness/products` | `admin_get_own_products` and Own product write RPCs | Product ownership must be explicit as `supplier_id='own'`; live catalogue currently empty |
-| Inventory | `feature/ownbusiness/inventory` | Pending `admin_get_own_inventory_snapshot`; strict purchase/adjustment guards | Migration `20261229151000` not applied |
+| Products | `feature/ownbusiness/products` | Pending canonical `own_business.products` with guarded CRUD RPCs; `public.products` is a neutral storefront mirror | Migration `20261229159000` not applied; existing legacy rows preserved |
+| Inventory | `feature/ownbusiness/inventory` | Pending canonical `own_business.inventory_purchases` / `inventory_adjustments` and Own product snapshot RPCs | Migration `20261229159100` not applied; legacy tables preserved |
 | Purchases | `feature/ownbusiness/purchases` | Strict Own product purchase RPC helper in pending migration | Existing product purchase RPC is replaced only after migration application |
 | Finance expenses | `feature/ownbusiness/finance` | Pending `own_business.expenses` plus Finance-guarded RPCs | Migration `20261229150000` not applied; legacy shared expenses untouched |
 | Customer collections | `feature/ownbusiness/finance` | Pending Finance-guarded all-Own-order projection | Mixed/unclassified orders excluded; migration `20261229152000` not applied |
@@ -680,7 +680,7 @@ The migration applied successfully and the schema/table/functions were confirmed
 
 This evidence covers source-level Own slices only. It does not establish full three-sector independence, live migration state, or production readiness. No migration in this Own batch was applied to live Supabase. No tests/builds were run under the current owner directive; source is NOT VERIFIED.
 
-| Purchases | `feature/ownbusiness/purchases` | Strict purchase write helper and paginated history RPC; explicit Own product ownership | Migrations `20261229151000` and `20261229155000` not applied |
+| Purchases | `feature/ownbusiness/purchases` | Pending canonical Own purchase ledger and paginated history RPC | Migrations `20261229159100` and `20261229155000` not applied |
 | Customers | `feature/ownbusiness/customers` | Pending Order Manager-guarded Own-only contact projection | Derived read model only; migration `20261229154000` not applied |
 | Own collection write | `feature/ownbusiness/finance` | Pending Finance-guarded append-only RPC; validates every item maps to explicit Own product and records authenticated actor | Migration `20261229156000` not applied; request-level idempotency remains open |
 | Own purchase history | `feature/ownbusiness/purchases` | Pending Product Manager-guarded paginated Own-only purchase history RPC | Migration `20261229155000` not applied |
