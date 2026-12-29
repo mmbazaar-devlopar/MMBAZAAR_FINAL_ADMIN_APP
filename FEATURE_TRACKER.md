@@ -1069,3 +1069,15 @@ Status: Android and migration source **CODE COMPLETE / NOT VERIFIED**; both migr
 - [ ] Apply dashboard RPC with the pending Reseller order migration after live-access/security approval.
 
 Status: CODE COMPLETE / NOT VERIFIED; backend migration NOT APPLIED.
+
+
+## Reseller customer collection event ledger — 2026-12-29
+
+- [x] Add independent append-only customer collection event table with RLS and direct access revoked.
+- [x] Add Admin-only RPC to record actual received amount, method, reference/note and actor.
+- [x] Add collection history/total to Admin order queue projection.
+- [x] Add confirmation-gated collection entry UI to Reseller order details.
+- [ ] Apply pending migration after live-access/security approval.
+- [ ] Define and implement any later collection reconciliation, refund, payable or payout policies only after owner-approved rules.
+
+Status: source CODE COMPLETE / NOT VERIFIED; migration NOT APPLIED.
