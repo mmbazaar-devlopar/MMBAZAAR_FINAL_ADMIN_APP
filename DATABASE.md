@@ -51,3 +51,21 @@ Pricing, delivery and payout sections are configured independently. No settings 
 - Both tables have RLS enabled and direct `public`/`anon`/`authenticated` privileges revoked. Admin access is via `private.admin_get_reseller_profiles()` and `private.admin_save_reseller_profile(jsonb)` exposed through authenticated public RPC wrappers and guarded by `private.is_admin()`.
 - Migration: `20261229120000_reseller_profile_management.sql`.
 - No payout account secrets, existing user identities or legacy tables were modified.
+
+
+## Reseller per-reseller catalogue eligibility — 2026-12-29
+
+Applied to approved Supabase project `bxffcrmelmrtircrmipp`:
+
+- Added nullable `reseller_business.resellers.markup_percent` for Admin-configured `per_reseller` pricing scope, with non-negative constraint.
+- Added `reseller_business.reseller_catalogue_access`, uniquely mapping each Reseller profile to each Reseller-owned catalogue product. It stores eligibility, effective markup, customer price, effective delivery charge, explicit delivery override, audit actor and timestamps.
+- RLS enabled; direct anon/authenticated table access revoked.
+- Added Admin-guarded `admin_get_reseller_product_access(uuid)` and `admin_save_reseller_product_access(uuid,uuid,boolean,numeric,numeric)` RPCs.
+- Extended Admin profile read/save RPCs to expose and validate per-reseller markup against configured policy min/max. Active profiles require a markup when the selected policy scope is per_reseller.
+- Updated catalogue save publication gate: global/per-product price is calculated at product level; per-reseller/per-reseller-product pricing is calculated only in the reseller/product assignment context.
+- Updated source snapshot sync to recalculate active reseller assignment customer prices after authoritative source-base-price changes, refresh policy-derived delivery charge where no explicit assignment override exists, and disable assignments when a source product becomes inactive.
+- No existing records were deleted or rewritten. No Own/Supplier tables were changed. Supplier purchase cost remains confined to Admin/source integration and is not intended for Reseller client publication.
+
+Migrations: `20261229130000_reseller_per_reseller_catalogue_eligibility.sql`, `20261229131000_reseller_pricing_scope_publish_gate.sql`, `20261229132000_reseller_access_delivery_override_and_source_reconcile.sql`.
+
+External Reseller client access is not yet implemented. Do not grant public/anon execution to these Admin RPCs or expose source base price/supplier cost; authenticated Reseller identity binding and a separate safe projection are still required.
