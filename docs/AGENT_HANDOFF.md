@@ -609,3 +609,8 @@ Current Supabase: project ACTIVE_HEALTHY; 20 applied migrations; one ACTIVE JWT-
 ## 13. OWN-007 implementation continuation
 
 Added client `MANAGE_FINANCE` action, aligned with live `private.can_manage_finance()`: Admin/Manager allowed; Order Manager/Product Manager denied. Added unit-test assertions. Commits: `0a4f76fb6f153abbd4dccf2ac6591d47403e3781`, `c91e2e07bfe66cc35a2c9bb4a9945642858ae2d7`. Both source/test files were re-fetched and verified. JUnit was not run. Next: implement bounded expense list and add flow with finance permission; do not implement hard delete or unapproved reversal behavior. Keep RLS authoritative.
+
+
+## 14. OWN-007 Finance implementation continuation
+
+A first Own Business Finance/Expenses slice is now implemented on main. Finance is integrated into `OwnBusinessWorkspaceActivity`, gated by `MANAGE_FINANCE` (Admin/Manager), and backed by authenticated PostgREST calls to existing `public.expenses`. Supports bounded newest-first paging (50), search, add with validation, and authenticated `created_by`/actor attribution. Historical rows are immutable in this screen. No hard delete, reversal, Supplier Finance or Reseller Finance behavior was added. Repository and controller test files were added. Exact files and scope are in Section 31 of `FEATURE_TRACKER.md` and Section 32 of `PROJECT_STATUS.md`. All changed files were re-fetched/content-verified. Build and JUnit remain NOT RUN due to unavailable Android SDK/build execution. Next: get a usable Android build runner, run compile and all tests, fix any compile/test failures, then validate authenticated Admin/Manager and denied staff flows against the live project without altering existing data. Finance summary metrics/reconciliation remain a separate pending slice.
