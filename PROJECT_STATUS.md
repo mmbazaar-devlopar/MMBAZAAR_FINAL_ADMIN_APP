@@ -998,3 +998,12 @@ Still incomplete: authenticated reseller account binding, client-safe per-resell
 - Added migration `20261229159500_supplier_product_commercial_terms.sql` for server-side supplier price recalculation and per-product delivery-charge storage/write authorization. It is committed but NOT applied to the live Supabase project.
 - Immutable order-time item snapshots and shared User App/Website checkout delivery-charge propagation remain incomplete. Supplier API import/sync remains blocked on provider contracts and server-side secrets.
 - No live database mutation or build/test verification performed.
+
+## Supplier Business continuation checkpoint — 2026-12-29
+
+- Added migration source `20261229159600_supplier_order_commercial_snapshots.sql`. On the trusted order insert path it resolves each supplier item against the current product and supplier records, snapshots supplier purchase cost, configured markup percentage, customer-facing product price and per-product delivery charge, and stores a distinct order-level supplier delivery-charge total. The server rejects supplier checkout when purchase cost or `purchase_plus_percentage` configuration is missing; it does not trust client-supplied financial values.
+- The supplier delivery amount is added to the order delivery/payable totals while remaining separately measurable. The existing general store delivery charge is not overwritten.
+- Migration is source-only and NOT APPLIED. No live database or customer data was changed.
+- User App and Website still point to the legacy Supabase project `xayxwilczioscmldqxxj`, not the approved target project `bxffcrmelmrtircrmipp`. Their checkout integration must not be connected to this migration until the owner-approved project credentials/configuration and the target checkout contract are supplied. No old-project client code was left modified.
+- Supplier API catalogue sync/credential vault and supplier fulfillment status transitions remain BLOCKED on provider-specific contracts and an owner-approved lifecycle policy. Supplier COD/adjustments remain blocked on payer/reconciliation rules.
+- All code remains NOT VERIFIED. Per owner instruction, no build, tests, lint, device checks or live migration was run.
