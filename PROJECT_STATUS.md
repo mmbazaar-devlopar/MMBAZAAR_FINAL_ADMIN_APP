@@ -956,3 +956,10 @@ Still incomplete: authenticated reseller account binding, client-safe per-resell
 - Own product CRUD RPCs now target `own_business.products`; inserts/updates mirror into `public.products` only as a neutral storefront projection for current User App/Website compatibility. Own Admin reads/writes no longer use the shared table as source of truth.
 - Own purchase, stock-adjustment, inventory snapshot, purchase history and movement RPCs now target `own_business.inventory_purchases` / `own_business.inventory_adjustments` in the pending migration chain. Order/customer/collection ownership checks now join canonical Own products.
 - Migrations `20261229159000`–`20261229159200` are NOT APPLIED to live Supabase. No production schema/data was changed. The source transition is CODE COMPLETE / NOT VERIFIED.
+
+
+## 2026-12-29 — Own canonical order storage source
+
+- Added canonical `own_business.orders` and `own_business.order_items` migration source. It idempotently copies only complete all-Own legacy orders, preserving raw item snapshots and any available quantity/price snapshot without inventing missing values.
+- Own Admin order queue, dashboard summary, customer contacts and customer collection functions now read/validate canonical Own order tables rather than shared `public.orders` after migration application. Legacy shared orders remain untouched.
+- Migration `20261229159300_own_business_canonical_orders_and_read_models.sql` is NOT APPLIED. Checkout intake and order lifecycle writes remain blocked on missing final-project checkout RPC and unresolved delivery, price, tax/coupon, payment verification and mixed-basket rules.
