@@ -58,7 +58,9 @@ class SupabaseOwnOrderRepository(
                     items = mapItems(row.optJSONArray("items")),
                     statusHistory = mapStatusHistory(row.optJSONArray("status_history")),
                     deliveryZone = row.optString("delivery_zone").trim(),
-                    courierInfo = mapCourierInfo(row.optJSONObject("courier_info"))
+                    courierInfo = mapCourierInfo(row.optJSONObject("courier_info")),
+                    refundStatus = row.optString("refund_status").trim(),
+                    refundReason = row.optString("refund_reason").trim()
                 )
             }
             if (rows.length() < PAGE_SIZE) break
