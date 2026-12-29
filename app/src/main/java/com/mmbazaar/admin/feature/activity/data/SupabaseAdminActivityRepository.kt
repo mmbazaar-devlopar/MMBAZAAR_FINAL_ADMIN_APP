@@ -8,7 +8,7 @@ import com.mmbazaar.admin.feature.activity.domain.ActivityLogPage
 import com.mmbazaar.admin.feature.activity.domain.AdminActivityRepository
 import com.mmbazaar.admin.feature.activity.domain.OutOfStockAlert
 import com.mmbazaar.admin.feature.ownbusiness.inventory.domain.OwnInventoryRepository
-import com.mmbazaar.admin.feature.supplier.domain.SupplierCatalogRepository
+import com.mmbazaar.admin.feature.supplier.data.SupabaseSupplierCatalogRepository
 import com.mmbazaar.admin.feature.supplier.domain.SupplierRepository
 import org.json.JSONArray
 
@@ -16,7 +16,7 @@ import org.json.JSONArray
 class SupabaseAdminActivityRepository(
     private val gateway: AuthenticatedSupabaseRestGateway,
     private val ownInventory: OwnInventoryRepository,
-    private val supplierCatalog: SupplierCatalogRepository,
+    private val supplierCatalog: SupabaseSupplierCatalogRepository,
     private val suppliers: SupplierRepository
 ) : AdminActivityRepository {
 
