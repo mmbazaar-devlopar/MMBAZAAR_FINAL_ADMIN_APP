@@ -563,3 +563,14 @@ Own inventory purchases/adjustments, supplier earned-profit/remittance/allocatio
 Security Advisor security checks returned no findings. All public tables have RLS; admin mutation implementations moved to the private schema with public SECURITY INVOKER wrappers; anonymous execute denied. Product image storage is public-read; chat attachments are private with authenticated owner/staff policies. This is schema/grant evidence, not runtime proof: no real Auth users exist, no authenticated end-to-end RLS test has run, and the deployed image function has not been invoked.
 
 **Remaining independence/integration gaps:** product CRUD RPCs and target app adapters; checkout/order/review/search/category RPCs and three-app cutover; supplier credential isolation/ResellHat sync; full reseller operations.
+
+## CORE-001 live Auth/RLS boundary recheck — 2026-12-29
+
+**Canonical owner:** Core Authentication / Authorization.
+
+- `private.current_admin_role()` is the canonical server-side role resolver and checks `users.is_blocked` before returning an Admin or staff role. `private.is_admin()` and the product/order/user action predicates delegate to this resolver. This supersedes the older audit note that `private.is_admin()` omitted the blocked-user check.
+- Target Auth's user-profile read is supported by the `users_select_self_or_staff` SELECT policy for the authenticated user's own row.
+- Target Auth's staff-profile read is not supported for ordinary staff: `public.staff` currently has only `staff_admin_all` using `private.can_manage_staff()` and no self-read policy. Do not widen this policy in the client or add a live RLS policy without owner approval.
+- Admin-only workspace exposure may proceed only after the current authenticated Admin identity has been resolved; each feature RPC remains independently protected by server-side predicates. Staff, Supplier accounting and Reseller routes remain closed until their access contracts are verified.
+
+**Evidence:** live function definitions and `pg_policies` inspection. No backend change and no authenticated positive/negative runtime test. CORE-001 independence remains NOT VERIFIED / NOT ACCEPTED.
