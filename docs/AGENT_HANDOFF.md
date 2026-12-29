@@ -355,9 +355,9 @@ The owner requires silent autonomous execution. Do not send routine progress, mi
 - Own expense Android reads/writes use dedicated `own_business.expenses` RPC source; migration `20261229150000` is pending live application.
 - Own Inventory now uses a dedicated Own-only snapshot RPC; purchase and stock adjustment helpers enforce explicit `products.supplier_id='own'`. Null/unclassified products are excluded. Migration `20261229151000` is pending live application.
 - Own Finance collection history now calls `admin_get_own_customer_collections`, which includes only complete all-Own orders based on every item product ID matching `products.supplier_id='own'`. Mixed/unclassified orders are excluded. Migration `20261229152000` is pending live application.
-- Own Orders is implemented as a read-only queue with search, dynamic status filter, details, saved courier/status-history metadata and CSV. It calls `admin_get_own_orders`, which includes only orders whose every item maps by product ID to an explicitly Own-owned product. Generic `source` / `order_source` fields are not used. Migration `20261229153000` is pending live application.
+- Own Orders is implemented as a read-only queue with search, dynamic status filter, details, saved courier/status-history metadata and CSV. It calls `admin_get_own_orders`, which includes only orders whose every item maps by product ID to an explicitly Own-owned product. Generic `source` / `order_source` fields are not used. Canonical read models are switched by migration `20261229159300`; migration `20261229153000` remains a prerequisite in the dependency chain.
 - All fourteen Own migrations `20261229150000`–`20261229159400` remain NOT APPLIED to live Supabase. Do not claim the corresponding RPC integrations are live-ready. No production schema/data changes were made.
-- Mixed baskets, order lifecycle writes, refunds, courier booking and delivery/payment allocation remain blocked on approved rules/contracts. The read-only Own order projection intentionally excludes mixed baskets.
+- Mixed baskets, order lifecycle writes, refunds, courier booking and delivery/payment allocation remain blocked on approved rules/contracts. Canonical Own order import intentionally excludes mixed/unclassified baskets.
 - Continue with the next safe Own Business capability. Do not redo products, inventory, purchases, finance expense isolation or the completed read-only order UI. Routine tests/builds remain paused by owner instruction; source is NOT VERIFIED.
 
 
@@ -421,7 +421,7 @@ Resume with approved checkout intake and Own order lifecycle integration. Do not
 - Canonical Own inventory ledgers are `own_business.inventory_purchases` and `own_business.inventory_adjustments`; purchase, stock-adjustment, inventory snapshot, purchase history and movement RPCs target them. Existing public tables are copied idempotently and preserved.
 - Own order/customer/collection attribution functions now validate against `own_business.products` rather than the storefront mirror.
 - Migrations `20261229159000`–`20261229159200` are NOT APPLIED to live Supabase. Android source uses preserved RPC names and remains CODE COMPLETE / NOT VERIFIED.
-- Remaining canonical Own data gap: `own_business.orders` / `order_items` and the User App/Website order intake contract. Current Admin read models still read legacy `public.orders` and exclude mixed/unclassified baskets. Checkout price, delivery, tax/coupon, payment verification and mixed-basket allocation must not be guessed.
+- Canonical `own_business.orders` / `order_items` and Admin read-model source are now defined in migration `20261229159300`; it is not live-applied. User App/Website checkout intake is still absent from the final project. Checkout price, delivery, tax/coupon, payment verification and mixed-basket allocation must not be guessed.
 
 
 ### Own Business canonical order store — 2026-12-29
