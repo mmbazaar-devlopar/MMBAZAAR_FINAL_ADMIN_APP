@@ -595,3 +595,12 @@ The owner approved faster implementation with fewer repeated audits and shorter 
 Approximate 80/20 implementation-to-focused-verification/documentation is a planning guide, not a quota. No Git, business-policy, backend, security, testing or acceptance safeguard is relaxed.
 
 **Immediate continuation:** resume the next unblocked Own Business capability after OWN-002/OWN-003. Do not repeat their already recorded repository/RPC audit; only perform missing toolchain and authenticated runtime verification when the required environment/access exists. Keep Dashboard as a normal feature, not a gate. Do not expose Staff/Supplier/Reseller routes while their access/policy contracts remain blocked.
+
+
+## 12. Latest continuation checkpoint — OWN-007 Finance/Expenses
+
+Freshly inspected the Target main tree and current Supabase project. Source Finance/Expenses is classified `EXISTING_BUT_INCORRECT_OR_INCOMPLETE`; see Section 29 of `FEATURE_TRACKER.md` and Section 30 of `PROJECT_STATUS.md`. Old source paths and observed behavior are recorded there. Current Target has no Finance/Expenses implementation or MANAGE_FINANCE client action. Live `public.expenses` RLS policy delegates to `private.can_manage_finance()`, currently Admin/Manager only. The table is empty and no expense-specific RPC exists. Do not migrate old hard-delete behavior without an approved traceable reversal policy.
+
+Current Supabase: project ACTIVE_HEALTHY; 20 applied migrations; one ACTIVE JWT-verified `admin-image-upload` Edge Function; security/performance/health checks complete. 61 unused-index results are informational and should not be removed from this empty new database without workload evidence. No backend writes or business data creation were made.
+
+**Next action:** implement OWN-007 safe expense list/add capability with an explicit Admin/Manager finance action aligned to the live predicate, preserve feature ownership and bounded pagination, add domain/repository/controller tests, and leave destructive delete/reversal blocked pending policy. Android build and JUnit remain unrun until a usable Android SDK/build environment is available.
