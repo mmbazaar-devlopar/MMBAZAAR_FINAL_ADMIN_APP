@@ -58,3 +58,20 @@ This addendum supersedes any earlier instruction that permits shared sector busi
 5. Existing code and data must be preserved while the new boundary is implemented. No destructive production changes without owner approval.
 6. Track independence as a separate acceptance gate. Do not call the architecture implemented/verified until code dependency, data/RLS, function and failure-isolation evidence is recorded.
 7. Continue module implementation in the active order. Complete safe in-scope work, and incorporate isolation refactoring in the relevant module rather than restarting a broad audit.
+
+
+## 9. FINAL OWNER DIRECTIVE — COMPLETE MODULE BATCHES, NO MICRO-REPORTS (2026-12-29)
+
+The owner has clarified that delivery must not be split into tiny incremental slices when the related work can be completed together.
+
+- Select the earliest incomplete, unblocked module from the current tracker and keep working inside that module until its full safe, approved code scope is implemented.
+- Deliver the full vertical slice in one coherent batch: domain/business rules, validation, data/repository, backend integration, permissions, controller/state, screens/navigation and all relevant UI states. Include required backend migrations and documentation when they are part of the module.
+- Do not report a foundation-only or partial slice as a module milestone while approved dependent work remains implementable.
+- Do not stop for repeated plans, tiny progress updates, cosmetic-only changes or avoidable re-audits.
+- Commit coherent substantial batches, not a sequence of trivial edits. Preserve existing work and use latest file SHA for every main-branch write.
+- After the module batch, update its existing tracker/status/handoff entry once with accurate scope and limitations, then continue to the next unblocked module where practical.
+- User-facing reporting happens only at a substantial module milestone or genuine blocker. State the actual work, key files, remaining gaps and next task briefly.
+- The current owner instruction pauses tests, builds, lint, static analysis, device checks and APK generation. Record unverified code honestly as CODE COMPLETE / NOT VERIFIED.
+- Strict sector isolation, correct financial ownership, backend security, no secrets in frontend and production data safety remain mandatory. Speed is not permission to guess business policy or make destructive changes.
+
+This section takes precedence over any older cadence wording that would encourage frequent small reports or stopping after a partial implementation slice.
