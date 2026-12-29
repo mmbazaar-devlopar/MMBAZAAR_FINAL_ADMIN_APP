@@ -576,3 +576,8 @@ The old /rest/v1/own_products endpoint was stale because the view was dropped by
 Tests NOT RUN: JUnit/Gradle/Android compilation, UI/device and authenticated RPC positive/negative tests. No local checkout/Android SDK/usable Gradle execution. No APK built. No customer/financial data created. OWN-002 remains IN PROGRESS / NOT VERIFIED / NOT ACCEPTED.
 
 Next: validate the repository test contract when Android toolchain is available; continue the next unblocked Own Business capability, while keeping authentication/business routes closed until live Admin identity and RLS integration tests pass. Staff self-read RLS remains blocked; no live staff policy change.
+
+
+## 25. OWN-003 inventory RPC alignment — 2026-12-29
+
+Corrected the inventory adapter's stale /rest/v1/own_products read to use admin_get_own_products. The existing inventory-only stock-adjustment RPC remains unchanged. Updated repository contract test. Target commits: 63ee7cd3b2d4b797d982851978fd1a50e73d0fee and 497038548193d731d48fbbacec1956329698fc71. JUnit/Android compile and authenticated runtime checks NOT RUN. Next: continue Own Business capability integration and avoid exposing workspaces until Admin Auth/RLS runtime verification is available.
