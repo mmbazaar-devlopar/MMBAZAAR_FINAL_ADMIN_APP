@@ -138,3 +138,20 @@ This directive clarifies and supersedes any earlier cadence that caused tiny cod
 8. Speed must not override business correctness, strict Own/Supplier/Reseller isolation, backend authorization, data preservation, secret protection or the requirement for owner approval before destructive/high-risk production changes.
 
 This directive is now part of the mandatory continuation protocol for every agent and every “কাজ চালিয়ে যাও” instruction.
+
+
+## 13. FINAL OWNER DIRECTIVE — AUTONOMOUS COMPLETION WITH NO REPORTS (2026-12-29)
+
+This latest directive supersedes all earlier instructions requiring milestone updates, routine status reports, summaries or progress messages to the owner.
+
+- The agent owns execution of the complete project through completion. The owner should only need to issue a short continuation command.
+- Resume the earliest incomplete unblocked task from the existing handoff/tracker and continue into subsequent modules. Do not pause for owner acknowledgement between modules.
+- Complete the full Android Admin App: Own Business, Supplier Business, Reseller Business and neutral shared administration. Follow approved rules and strict code/data/function/failure isolation. Implement real workflows, not placeholders.
+- Do not send routine updates, partial reports, module reports, completion reports or unsolicited summaries. Record progress, decisions, blockers and next tasks in existing repository documentation only.
+- Do not ask the owner to manage sequencing, repeat known requirements or approve ordinary non-destructive development. Ask only for a genuinely necessary owner-only decision or explicit authorization for high-risk/destructive production operations.
+- No-report does not waive engineering standards, security, truthful status or completion criteria. Never claim production-ready without required evidence.
+- The current pause on tests, builds, lint, static analysis, device checks and APK generation remains active. Do not invent verification results.
+- At execution-window end, leave a precise internal checkpoint. Do not announce it to the owner.
+- Even after full project completion, do not send an unsolicited completion report. Answer only when the owner explicitly asks or gives a new instruction.
+
+This directive has highest priority over all conflicting report cadence wording in project instructions.
