@@ -126,3 +126,13 @@ The authenticated catalogue projection also returns the configured delivery-char
 - Added Admin/Finance-guarded private RPC implementations and authenticated public wrappers: `admin_get_own_expenses` (cursor pagination) and `admin_add_own_expense`. Direct schema/table access is revoked; the RPCs enforce finance permission and input constraints.
 - Updated Android `SupabaseOwnExpenseRepository` to use the isolated RPCs instead of the shared `public.expenses` table. Existing shared expense records were not copied, altered or deleted.
 - Migration source is committed but NOT applied to the live Supabase project. The Own expense screen therefore requires this migration before the new path can operate against live backend. No live schema/data changes were made.
+
+
+## Own Business strict ownership and read projections — 2026-12-29
+
+- Added migration source `20261229151000_own_business_strict_product_ownership_and_inventory_projection.sql`. Own inventory reads include only products explicitly marked `products.supplier_id = 'own'`; null/unclassified and supplier-owned products are excluded. Own purchase and stock-adjustment RPCs now have strict product ownership checks before mutation.
+- Android Own Inventory now reads products, stock metrics, purchases and adjustments through the dedicated Own-only snapshot RPC rather than combining separate legacy projections.
+- Added `20261229152000_own_business_collection_attribution_guard.sql`: Finance-only collection reads include only orders where every item product ID resolves to an explicitly Own-owned product. Mixed, malformed, empty and unclassified orders are excluded; no mixed-order receipt allocation is inferred.
+- Added `20261229153000_own_business_order_attribution_read_model.sql`: read-only Own Orders projection includes only complete orders whose every item resolves to an explicitly Own-owned product. It never uses generic `source` or `order_source` fields. Mixed/unclassified baskets remain excluded pending a sector-split fulfilment/financial contract.
+- Android Own Orders now has a dedicated repository path, refresh, search, status filter, detail display and CSV sharing. No status, refund, courier or financial mutation is exposed.
+- These migration sources are committed but NOT APPLIED to live Supabase. Android code is CODE COMPLETE / NOT VERIFIED; no live database change occurred in this work.
