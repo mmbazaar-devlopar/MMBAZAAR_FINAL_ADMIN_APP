@@ -107,6 +107,31 @@ class OwnDashboardView(
             metricCard("চলমান অর্ডার", snapshot.pendingCount.toString(), "বন্ধ/সম্পন্ন নয়"),
             metricCard("সক্রিয় পণ্য", snapshot.activeProductCount.toString(), "${snapshot.inactiveProductCount} নিষ্ক্রিয়")
         ))
+        metrics.addView(metricRow(
+            metricCard("স্বতন্ত্র গ্রাহক", snapshot.uniqueCustomerCount.toString(), "ফোন নম্বর অনুযায়ী"),
+            metricCard("বাতিল অর্ডার", snapshot.cancelledCount.toString(), "Cancelled / Canceled")
+        ))
+        val average = NumberFormat.getNumberInstance(Locale("bn", "BD")).format(snapshot.averageOrderValue)
+        metrics.addView(metricRow(
+            metricCard("গড় অর্ডার ভ্যালু", "৳$average", "সব স্ট্যাটাসের গড়"),
+            metricCard("মোট পণ্য", (snapshot.activeProductCount + snapshot.inactiveProductCount).toString(), "নিজস্ব ক্যাটালগ")
+        ))
+        metrics.addView(title("অর্ডার স্ট্যাটাস", 17f, INK, true).apply {
+            setPadding(0, dp(14), 0, dp(6))
+        })
+        snapshot.statusBreakdown.forEach { item ->
+            metrics.addView(title("${item.status}: ${item.count}", 13f, MUTED))
+        }
+        metrics.addView(title("চাহিদাসম্পন্ন পণ্য", 17f, INK, true).apply {
+            setPadding(0, dp(14), 0, dp(6))
+        })
+        if (snapshot.popularProducts.isEmpty()) {
+            metrics.addView(title("পণ্যের আইটেম-ভিত্তিক অর্ডার তথ্য নেই।", 12f, MUTED))
+        } else {
+            snapshot.popularProducts.forEachIndexed { index, item ->
+                metrics.addView(title("${index + 1}. ${item.title} • ${item.quantity} টি", 13f, MUTED))
+            }
+        }
         val money = NumberFormat.getNumberInstance(Locale("bn", "BD")).apply {
             minimumFractionDigits = 2
             maximumFractionDigits = 2
