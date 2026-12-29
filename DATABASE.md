@@ -16,3 +16,16 @@ Authentication identity/session may remain shared infrastructure, but business p
 
 ## Safety
 This is the target architecture, not proof that the namespaces already exist. Inspect current schema/migrations before additive changes. Preserve existing data/settings. Never expose service-role credentials in the client. Destructive production changes require explicit owner approval.
+
+
+## Reseller namespace foundation — 2026-12-29
+
+Applied migration: `supabase/migrations/20261229100000_reseller_isolated_policy_settings.sql`.
+
+Created:
+- Schema `reseller_business` (direct usage revoked from public, anon and authenticated).
+- Table `reseller_business.policy_settings` with RLS enabled and direct table privileges revoked.
+- Private functions `private.admin_get_reseller_policy_settings()` and `private.admin_save_reseller_policy_settings(text,jsonb)`, guarded by `private.is_admin()`.
+- Public authenticated RPC wrappers `public.admin_get_reseller_policy_settings()` and `public.admin_save_reseller_policy_settings(text,jsonb)`.
+
+Pricing, delivery and payout sections are configured independently. No settings row/section is considered configured until Admin saves it. Existing legacy `public.reseller_*` tables were not moved, altered or deleted. This is the first isolated Reseller settings slice, not the complete Reseller database.
