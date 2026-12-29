@@ -1095,3 +1095,10 @@ Still incomplete: authenticated reseller account binding, client-safe per-resell
 - Reworked the authenticated landing screen with a branded control-center header, welcome hero, structural three-model donut visualization, permission-derived access chart, independent business cards, permission-gated global admin tools and fixed bottom navigation.
 - Charts intentionally show business-model structure and actual access permissions only; no fabricated sales, order, revenue or inventory metrics were introduced.
 - Existing authentication checks, permission gates and sector destinations were preserved. Source is NOT VERIFIED; no build or device verification was run.
+
+## Login screen correction — 2026-12-29
+
+- Replaced the oversized promotional hero and duplicate helper copy with a compact Admin sign-in card; removed the ScrollView so the login screen no longer scrolls as a page.
+- Located the original gold MM BAZAAR shopping-bag image in the Main Website brand assets and copied the exact image into Admin App drawable-nodpi. Shared branded headers and Android launcher/round icons now reference that golden asset.
+- Preserved authentication, session restoration and permission routing. Source change commit: `e82d44f4a6075107edf0b8a4867390bd347d6dcd` (following the login/header/manifest commits `3f664246668ea639f8fe0ea53ce0cd4c49f8ee2a`, `07e2d83f439e88dcab6248908bf6a019aa1dba5b`, `bab4d0662d16aa0af7884c29b16e12016166eb8a`).
+- Build and device rendering remain NOT VERIFIED; owner had paused routine builds/device checks.
