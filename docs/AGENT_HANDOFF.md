@@ -508,7 +508,7 @@ The Reseller Website repository `mmbazaar-devlopar/MM-BAZAAR-RESELLER-Final-WEBS
 - Website catalogue/order history are scoped to the active reseller. Client projections do not return source base price, supplier cost or source product identifiers.
 - Orders write only to `reseller_business.orders` and remain `submitted`; Admin fulfilment, collection and payout lifecycle are not complete.
 - Reseller delivery cost is borne separately by the reseller and reduces estimated margin; it is not added to customer product payable.
-- Dedicated Firebase Hosting config/workflow is committed for `mm-bazaar-reseller` in project `mm-bazaar-online`, but live deployment has not been executed.
+- Dedicated Firebase Hosting config/workflow is committed for `mm-bazaar-reseller` in project `mm-bazaar-online`. Build passed, but deployment auth failed because the Reseller Website repository lacks `FIREBASE_SERVICE_ACCOUNT`; no site was created or deployed. Add the repository Actions secret to continue.
 - Website API Hub is disabled until its legacy local-storage API key/Webhook backend is migrated to isolated Reseller tables/RPCs.
 - Website CI run `52500695785` succeeded for commit `a5da7830`; final privacy/margin UI changes are newer and require a fresh CI run.
 
