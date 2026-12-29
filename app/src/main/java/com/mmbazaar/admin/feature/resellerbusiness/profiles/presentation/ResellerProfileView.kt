@@ -102,7 +102,7 @@ class ResellerProfileView(context: Context, private val actions: Actions) : Scro
         val query = search.text.toString().trim()
         val filtered = profiles.filter { profile ->
             query.isBlank() || listOf(
-                profile.displayName, profile.phone, profile.whatsapp, profile.email, profile.status
+                profile.displayName, profile.businessName, profile.websiteUrl, profile.phone, profile.whatsapp, profile.email, profile.status
             ).any { it.contains(query, ignoreCase = true) }
         }
         if (filtered.isEmpty()) {
