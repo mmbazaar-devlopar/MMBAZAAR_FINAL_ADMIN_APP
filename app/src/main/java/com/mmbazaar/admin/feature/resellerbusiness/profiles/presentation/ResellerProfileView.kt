@@ -14,7 +14,7 @@ class ResellerProfileView(context:Context,private val actions:Actions):ScrollVie
   listOf("রিসেলারের নাম","ফোন নম্বর","WhatsApp নম্বর","ইমেইল","ঠিকানা","Admin Note").forEach{hint->body.addView(TextView(context).apply{text=hint;textSize=13f;setTextColor(Color.rgb(71,85,105))});fields+=EditText(context).apply{this.hint=hint;if(hint=="ঠিকানা"||hint=="Admin Note")minLines=2};body.addView(fields.last())}
   status.adapter=ArrayAdapter(context,android.R.layout.simple_spinner_dropdown_item,listOf("Pending","Approved","Active","Suspended","Rejected"))
   body.addView(TextView(context).apply{text="Approval Status";textSize=13f;setTextColor(Color.rgb(71,85,105))});body.addView(status)
-  body.addView(Button(context).apply{text="প্রোফাইল সংরক্ষণ";isAllCaps=false;setOnClickListener{val v=fields.map{it.text.toString()};actions.save(selectedId,v[0],v[1],v[2],v[3],v[4],statusKeys[status.selectedItemPosition],v[5]);clearForm()}})
+  body.addView(Button(context).apply{text="প্রোফাইল সংরক্ষণ";isAllCaps=false;setOnClickListener{val v=fields.map{it.text.toString()};actions.save(selectedId,v[0],v[1],v[2],v[3],v[4],statusKeys[status.selectedItemPosition],v[5])}})
   body.addView(Button(context).apply{text="নতুন রিসেলার / ফর্ম পরিষ্কার";isAllCaps=false;setOnClickListener{clearForm()}})
   body.addView(Button(context).apply{text="রিফ্রেশ";isAllCaps=false;setOnClickListener{actions.reload()}})
   body.addView(TextView(context).apply{text="রিসেলার তালিকা · সম্পাদনার জন্য কার্ডে চাপ দিন";textSize=18f;setTextColor(Color.BLACK)});body.addView(list)
