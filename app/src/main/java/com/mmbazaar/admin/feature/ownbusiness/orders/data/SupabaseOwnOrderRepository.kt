@@ -21,6 +21,7 @@ class SupabaseOwnOrderRepository(
 
     override suspend fun fetchOrders(): List<OwnOrder> {
         val orders = mutableListOf<OwnOrder>()
+        val seenOrderIds = mutableSetOf<String>()
         var offset = 0
         while (true) {
             val response = gateway.executeAuthenticated(
@@ -41,6 +42,9 @@ class SupabaseOwnOrderRepository(
                 val row = rows.getJSONObject(index)
                 val id = row.optString("id").trim()
                 require(id.isNotEmpty()) { "Order response contains a row without an order ID." }
+                require(seenOrderIds.add(id)) {
+                    "Order response contains a duplicate order ID."
+                }
                 orders += OwnOrder(
                     id = id,
                     customerName = row.optString("customer_name").trim(),
