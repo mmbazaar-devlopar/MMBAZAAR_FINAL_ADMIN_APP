@@ -822,3 +822,12 @@ Applied to approved Supabase project `bxffcrmelmrtircrmipp`:
 Status: Reseller profile/catalogue/eligibility Admin configuration code **CODE COMPLETE / NOT VERIFIED for this implemented slice**. No Android build/tests/lint/device checks run under the current owner instruction.
 
 Still incomplete: authenticated reseller account binding, client-safe per-reseller catalogue publication to the actual Reseller App/Website, external order intake contracts, WhatsApp identity verification/manual intake, independent Reseller order queue, fulfilment, customer collection, reseller payable/payout and reports. The inspected User App and Website repositories did not expose a dedicated Reseller App or a verified reseller-specific catalogue/order contract; neither reference repository was modified. Do not publish source base price, supplier cost or private profile fields through a public client endpoint.
+
+
+
+## 2026-12-29 — Reseller policy reconciliation
+- Added and applied `20261229133000_reseller_policy_assignment_reconciliation.sql` to the approved Supabase project.
+- Admin pricing-policy changes now reconcile current eligible reseller/product assignments across all four pricing scopes, recalculate customer prices from source base price and disable assignments whose effective markup is missing or outside the newly configured bounds.
+- Delivery-policy changes refresh policy-derived delivery charges while preserving explicit reseller/product overrides.
+- Payout settings remain configuration-only until the independent Reseller order, collection and payout ledgers are implemented.
+- Status: backend policy reconciliation CODE COMPLETE / NOT VERIFIED. No tests, build, lint or device checks were run per owner instruction.
