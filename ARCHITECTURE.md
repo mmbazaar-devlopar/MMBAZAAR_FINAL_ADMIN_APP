@@ -33,3 +33,8 @@ Backend settings are stored in `reseller_business.policy_settings`, with private
 - `integration/catalogue/ResellerSourceCatalogueSync` is a neutral adapter that reads Own and Supplier through guarded source RPCs and writes snapshots through a Reseller-owned RPC. It imports neither sector's repositories nor domain models.
 - Source provenance and price basis are explicit: Own catalogue price vs Supplier purchase cost. Source refresh does not overwrite Reseller policy overrides or publication state; source deactivation unpublishes the Reseller projection.
 - This integration currently feeds the Admin App's Reseller catalogue only. Downstream Reseller App and Website publication remains a separate pending integration.
+
+## Reseller profile boundary
+- Reseller identity and approval state are owned by `reseller_business.resellers`; status changes are audited in `reseller_business.reseller_status_history`.
+- Android feature boundary: `feature/resellerbusiness/profiles/{domain,data,presentation}` with a dedicated repository injected by `AdminApplication` and rendered in `ResellerBusinessActivity`.
+- Profile operations do not reuse Own Business or Supplier Business repositories or records. Backend Admin RPC guards remain authoritative.
