@@ -13,7 +13,6 @@ import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
 import java.math.BigDecimal
-import java.time.Instant
 
 class OwnFinanceControllerTest {
     private class FakeRepository : OwnExpenseRepository {
@@ -26,7 +25,7 @@ class OwnFinanceControllerTest {
         }
         override suspend fun addExpense(title: String, amount: BigDecimal) {
             addCalls++
-            rows.add(0, OwnExpense("e$addCalls", title, amount, "admin", Instant.parse("2026-12-29T03:00:00Z")))
+            rows.add(0, OwnExpense("e$addCalls", title, amount, "admin", "2026-12-29T03:00:00Z"))
         }
     }
 
