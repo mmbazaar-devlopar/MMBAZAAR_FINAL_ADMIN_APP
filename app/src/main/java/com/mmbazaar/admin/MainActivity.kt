@@ -21,6 +21,7 @@ import android.widget.Button
 import android.widget.EditText
 import android.widget.ImageButton
 import android.widget.LinearLayout
+import android.widget.ScrollView
 import android.widget.TextView
 import androidx.fragment.app.FragmentActivity
 import androidx.biometric.BiometricManager
@@ -160,7 +161,13 @@ class MainActivity : FragmentActivity() {
         card.addView(signInButton, LinearLayout.LayoutParams(-1, dp(50)).apply { topMargin = dp(5) })
 
         biometricButton = Button(this).apply {
-            text = "⌁  ফিঙ্গারপ্রিন্ট দিয়ে প্রবেশ"; isAllCaps = false; textSize = 13f
+            text = "⌁  ফিঙ্গারপ্রিন্ট দিয়ে প্রবেশ"; isAllCaps = false; textSize = 12f
+            includeFontPadding = false
+            isSingleLine = true
+            gravity = Gravity.CENTER
+            minHeight = dp(50)
+            minWidth = 0
+            setPadding(dp(8), 0, dp(8), 0)
             setTextColor(NAVY); typeface = Typeface.DEFAULT_BOLD
             background = rounded(Color.rgb(255, 249, 238), dp(13)).apply {
                 setStroke(dp(1), Color.rgb(229, 197, 137))
@@ -178,8 +185,13 @@ class MainActivity : FragmentActivity() {
         page.addView(card, LinearLayout.LayoutParams(-1, LinearLayout.LayoutParams.WRAP_CONTENT).apply {
             topMargin = dp(10)
         })
+        val scroll = ScrollView(this).apply {
+            isFillViewport = true
+            clipToPadding = false
+            addView(page, ScrollView.LayoutParams(-1, -2))
+        }
         applyInsets(page)
-        setContentView(page)
+        setContentView(scroll)
     }
 
     private fun togglePasswordVisibility() {
