@@ -479,3 +479,4 @@ Still open: supplier_business canonical namespace and Admin repository cutover; 
 ### Latest Supplier tracking write slice
 
 Commit: `b4bdff47c58c4dc0b8d5418bda248bce102fb3a5`. Added migration `20261229159700_supplier_tracking_metadata_rpc.sql`, SupplierOrderRepository.updateTrackingDetails, authenticated RPC adapter, and a tracking editor in Supplier Orders. The editor changes supplier order ID, courier, tracking ID and internal note only. New rows start at `not_ordered`; updates preserve the current status. The RPC verifies order-time supplier attribution and requires Order Manager permission. Migration NOT APPLIED; code NOT VERIFIED. Lifecycle status transitions are still blocked pending approved transition policy.
+The Supplier Orders UI now maps and displays `supplierDeliveryCharge` from each order-time item snapshot and the aggregate Supplier delivery charge total. Tracking editor saves metadata only; lifecycle status is preserved.
