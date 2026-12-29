@@ -1180,12 +1180,12 @@ Status: BLOCKED on checkout business rules and client/backend contract; transiti
 
 ## Own Business canonical product/inventory/order storage — 2026-12-29
 
-- [ ] Move canonical Own products and categories into `own_business` tables with guarded RPCs; current Admin code still reads/writes shared `public.products` filtered by `supplier_id='own'`.
-- [ ] Move Own purchases and stock adjustments into `own_business` tables; current source uses public-schema Own-named tables.
-- [ ] Define neutral storefront product projection/integration for User App and Website without cross-model Admin data access.
+- [x] Add canonical Own product, purchase and stock-adjustment tables/RPCs in `own_business`, preserving legacy Own rows.
+- [x] Add neutral storefront product projection for current User App/Website readers while Admin uses canonical Own tables.
 - [ ] Create canonical `own_business.orders` and `order_items` plus order-time snapshots and update Admin read models after approved checkout rules and client intake integration.
+- [ ] Apply canonical product/inventory migrations `20261229159000`–`20261229159200` after live-access/security approval.
 
-Status: OPEN. Existing strict filters are transitional safeguards, not final database independence. No destructive production data changes authorized.
+Status: product/inventory source code and migrations CODE COMPLETE / NOT VERIFIED; migrations NOT APPLIED. Canonical Own order storage remains OPEN.
 
 
 ## Own Business canonical products and inventory — 2026-12-29
