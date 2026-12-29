@@ -4,6 +4,7 @@ import com.mmbazaar.admin.core.auth.AuthenticatedSupabaseRequest
 import com.mmbazaar.admin.core.auth.AuthenticatedSupabaseRestGateway
 import com.mmbazaar.admin.core.auth.SupabaseHttpException
 import com.mmbazaar.admin.feature.people.domain.CustomerAccount
+import com.mmbazaar.admin.feature.people.domain.GuestOrderContact
 import com.mmbazaar.admin.feature.people.domain.PeopleDirectoryRepository
 import com.mmbazaar.admin.feature.people.domain.PeoplePage
 import com.mmbazaar.admin.feature.people.domain.StaffAccount
@@ -106,6 +107,34 @@ class SupabasePeopleDirectoryRepository(
         return PeoplePage(rows, page.length() == limit)
     }
 
+    override suspend fun fetchGuestOrders(offset: Int, limit: Int): PeoplePage<GuestOrderContact> {
+        require(offset >= 0 && limit in 1..MAX_PAGE_SIZE)
+        val response = gateway.executeAuthenticated(
+            AuthenticatedSupabaseRequest(
+                method = "GET",
+                pathAndQuery = GUEST_ORDERS_PATH,
+                headers = rangeHeaders(offset, limit)
+            )
+        )
+        requireSuccess(response.statusCode, "গেস্ট অর্ডার")
+        val page = JSONArray(response.body)
+        val rows = buildList {
+            for (index in 0 until page.length()) {
+                val row = page.getJSONObject(index)
+                add(
+                    GuestOrderContact(
+                        orderId = row.optString("id"),
+                        name = row.optString("customer_name"),
+                        phone = row.optString("phone"),
+                        address = row.optString("address"),
+                        createdAt = row.optString("created_at")
+                    )
+                )
+            }
+        }
+        return PeoplePage(rows, page.length() == limit)
+    }
+
     private fun rangeHeaders(offset: Int, limit: Int) = mapOf(
         "Range-Unit" to "items",
         "Range" to "$offset-${offset + limit - 1}"
@@ -127,5 +156,6 @@ class SupabasePeopleDirectoryRepository(
         const val STAFF_IDS_PATH = "/rest/v1/staff?select=uid&order=created_at.desc"
         const val STAFF_PATH = "/rest/v1/staff?select=uid,name,email,role,is_active,created_at&order=created_at.desc"
         const val CUSTOMER_PATH = "/rest/v1/users?select=id,name,email,phone,address,role,loyalty_points,is_blocked,created_at&role=eq.customer&order=created_at.desc"
+        const val GUEST_ORDERS_PATH = "/rest/v1/orders?select=id,customer_name,phone,address,created_at&user_id=eq.guest&order=created_at.desc"
     }
 }
