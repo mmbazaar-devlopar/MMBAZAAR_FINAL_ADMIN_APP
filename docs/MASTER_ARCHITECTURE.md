@@ -381,3 +381,14 @@ Until evidence is recorded in docs/INDEPENDENCE_AUDIT.md, use status: independen
 The Reseller namespace now includes `reseller_business.reseller_catalogue_access`, a reseller-to-catalogue-product eligibility mapping. It is independent of Own and Supplier business tables and is written only through Admin-guarded Reseller RPCs. The mapping stores effective markup/customer price and delivery amount separately from the source base price and an explicit delivery override. Pricing scope is enforced in the backend for global, per-reseller, per-product and per-reseller-product modes. Source refresh recalculates current eligible customer prices and deactivates access when a source product becomes inactive.
 
 This is an Admin configuration capability, not proof of external publication or Reseller account isolation. A separate authenticated reseller identity binding and safe per-reseller client projection remain required before the Reseller App/Website can consume this catalogue.
+
+
+## 3.4 Project-wide feature-level independence — binding owner decision (2026-12-29)
+
+Independence applies to every meaningful feature and sub-feature across the entire Admin App, not only the three business sectors or shared shell components. Every dashboard, screen, tab, workflow, control, action, report, settings capability, notification, profile capability, search/filter, import/export and background operation must have one canonical owner and an independently maintainable implementation boundary.
+
+Each feature owns its applicable UI composition, state/lifecycle, validation, domain behavior, controller, repository/data contract, configuration, permission checks and user-visible loading/empty/success/error states. It must not access another feature's private implementation or mutable state. Dependencies must be explicit, narrow, documented, justified and non-circular. A feature's changes, disablement or failures must not silently break unrelated features.
+
+Shared foundations are limited to genuinely neutral platform/app-shell/authentication/design/transport/security utilities. Feature-specific behavior and mutable state cannot be placed in shared infrastructure. Necessary feature interactions use stable, minimal, documented contracts; cross-sector interactions additionally obey strict sector isolation and backend-enforced authorization.
+
+This does not require a separate Gradle module, process or duplicated infrastructure for every button or visual element. It requires real feature ownership and isolation, not artificial fragmentation. Acceptance requires evidence of dependency direction, private-state/data access, permissions, change isolation and failure containment. Separate files/folders alone are insufficient. Unverified boundaries remain NOT VERIFIED.
