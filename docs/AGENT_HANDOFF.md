@@ -233,3 +233,11 @@ Continue by implementing the rest of Reseller entirely inside its own code root 
 - The source integration contract is snapshot-based and versioned (`source_sector`, `source_product_id`, `source_revision`, source base price and product snapshot). No Reseller code reads Own/Supplier business tables or repositories. Automated source adapters are still required; do not claim feed integration is complete.
 - Publication fails closed until pricing and delivery settings exist. Backend computes customer price from the source base price and policy markup; only `per_product` scope accepts product-level markup, while other scopes use configured default markup. The UI currently captures source snapshots manually and is a foundation, not production feed synchronization.
 - Continue by implementing secure Own/Supplier source snapshot adapters with explicit contract versioning, then reseller profiles and public catalogue sync. Keep all data writes in Reseller schema and do not change source-sector records.
+
+
+### Reseller source sync checkpoint — 2026-12-29
+- `integration/catalogue/ResellerSourceCatalogueSync.kt` is a neutral adapter that calls the existing guarded Own/Supplier product RPC projections and maps raw product snapshots into `admin_sync_reseller_source_snapshot`. It intentionally does not import either sector's repository or domain model.
+- Own `price` is used as Own source base price; Supplier `purchase_price` is used as Supplier source base price. The snapshot retains sector, source product ID, supplier ID, supplier product ID, revision/timestamp and source price provenance. New records are drafts.
+- Source refresh preserves Reseller-controlled markup, delivery override and publication. Source inactive status automatically unpublishes the Reseller projection. Do not automatically delete Reseller records when a source disappears; deletion/revocation contract is still undefined.
+- `ResellerBusinessActivity` exposes the Own + Supplier sync action on the Catalogue screen. `AdminApplication` composes the neutral sync adapter separately.
+- Applied migrations: `20261229112000_reseller_source_snapshot_sync.sql`, `20261229113000_reseller_source_deactivation_guard.sql`. Next: implement downstream Reseller App/Website catalogue publication and secure source removal/revocation reconciliation, then Reseller profiles and order intake.
