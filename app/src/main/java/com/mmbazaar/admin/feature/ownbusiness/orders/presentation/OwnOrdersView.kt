@@ -110,13 +110,21 @@ class OwnOrdersView(
         val inDelivery = state.orders.filter { it.status.equals("shipped", true) || it.status.equals("processing", true) }
         val awaitingDispatch = state.orders.filter { it.status.equals("confirmed", true) || it.status.equals("pending", true) }
         val deliveredOrderValue = delivered.fold(java.math.BigDecimal.ZERO) { total, order -> total.add(order.totalAmount) }
+        val courierAssigned = state.orders.count { it.courierInfo.isNotEmpty() }
+        val trackingAvailable = state.orders.count { order ->
+            order.courierInfo.keys.any { key ->
+                val normalized = key.lowercase(java.util.Locale.ROOT)
+                normalized.contains("tracking") || normalized == "awb" || normalized.contains("consignment")
+            }
+        }
         val money = java.text.NumberFormat.getCurrencyInstance(java.util.Locale("bn", "BD"))
         salesDeliverySummary.text = buildString {
             append("Delivered / Completed অর্ডার: ${delivered.size}টি")
             append("\nDelivered order value: ${money.format(deliveredOrderValue)}")
             append("\nনোট: এটি গ্রাহকের অর্ডার-মূল্য; নিশ্চিত Sales Revenue বা Cash Received নয়।")
             append("\nDelivery queue: ${inDelivery.size}টি • Dispatch অপেক্ষায়: ${awaitingDispatch.size}টি")
-            append("\nCourier / Tracking তথ্য বর্তমান অর্ডার API-তে নেই; তাই এখানে দেখানো হচ্ছে না।")
+            append("\nCourier তথ্যযুক্ত অর্ডার: ${courierAssigned}টি • Tracking reference-যুক্ত: ${trackingAvailable}টি")
+            append("\nCourier details অর্ডার খুললে দেখা যাবে; এখানে শুধু API-তে সংরক্ষিত তথ্য দেখানো হয়।")
         }
         salesDeliverySummary.setTextColor(INK)
         list.removeAllViews()
@@ -144,12 +152,13 @@ class OwnOrdersView(
     private fun shareOrdersReport() {
         if (allOrders.isEmpty()) return
         val csv = buildString {
-            appendLine("order_id,customer_name,phone,address,status,customer_order_value,payment_method,item_count,items,created_at")
+            appendLine("order_id,customer_name,phone,address,status,customer_order_value,payment_method,delivery_zone,courier_info,item_count,items,created_at")
             allOrders.forEach { order ->
                 val items = order.items.joinToString(" | ") { "${it.title} x${it.quantity}" }
                 appendLine(listOf(
                     order.id, order.customerName, order.phone, order.address,
                     order.status, order.totalAmount.toPlainString(), order.paymentMethod,
+                    order.deliveryZone, order.courierInfo.entries.joinToString("; ") { "${it.key}=${it.value}" },
                     order.itemCount.toString(), items, order.createdAt
                 ).joinToString(",") { csvCell(it) })
             }
@@ -161,6 +170,10 @@ class OwnOrdersView(
         }
         context.startActivity(Intent.createChooser(intent, "অর্ডার রিপোর্ট শেয়ার করুন"))
     }
+
+    private fun String.toCourierLabel(): String = split('_', '-', ' ')
+        .filter { it.isNotBlank() }
+        .joinToString(" ") { part -> part.replaceFirstChar { it.uppercase() } }
 
     private fun csvCell(value: String): String = "\"" + value.replace("\"", "\"\"") + "\""
 
@@ -174,7 +187,17 @@ class OwnOrdersView(
             appendLine("অর্ডারের মোট মূল্য: ৳ ${order.totalAmount.toPlainString()}")
             appendLine("পণ্যের পরিমাণ: ${order.itemCount}")
             appendLine("পেমেন্ট পদ্ধতি: ${order.paymentMethod.ifBlank { "উল্লেখ নেই" }}")
+            appendLine("ডেলিভারি জোন: ${order.deliveryZone.ifBlank { "উল্লেখ নেই" }}")
             appendLine("তৈরির সময়: ${order.createdAt.ifBlank { "উল্লেখ নেই" }}")
+            appendLine()
+            appendLine("Courier / Tracking তথ্য:")
+            if (order.courierInfo.isEmpty()) {
+                appendLine("  এই অর্ডারে courier metadata সংরক্ষিত নেই।")
+            } else {
+                order.courierInfo.forEach { (key, value) ->
+                    appendLine("  ${key.toCourierLabel()}: ${value}")
+                }
+            }
             appendLine()
             appendLine("পণ্যের বিস্তারিত:")
             if (order.items.isEmpty()) {
