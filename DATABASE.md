@@ -78,3 +78,16 @@ External Reseller client access is not yet implemented. Do not grant public/anon
 - Assignments with missing/out-of-range effective markup are disabled and their customer price is cleared (fail-closed). The existing assignment markup is retained as the effective value only for per-reseller-product scope.
 - Saving delivery policy refreshes eligible assignments that do not have an explicit per-reseller/product delivery override. Explicit overrides are preserved.
 - Payout policy changes remain configuration-only; no payout/order ledger exists yet.
+
+
+## Reseller authenticated account binding and safe catalogue projection — 2026-12-29
+
+Migration authored: `supabase/migrations/20261229140000_reseller_account_binding_and_catalogue_projection.sql` (**not applied** to the approved Supabase project; the additive Auth identity binding and authenticated client RPC require the normal live-access/security approval gate).
+
+- Adds nullable unique `reseller_business.resellers.auth_user_id` referencing `auth.users`; one Auth account can be bound to at most one Reseller profile. Deleting an Auth account only clears the binding; it does not delete the Reseller business record.
+- Extends Admin-only profile read/save RPCs to manage the binding. Binding accepts only an existing, unblocked `public.users` customer identity and rejects staff identities. Admin notes and other profile fields remain Admin-only.
+- Adds a trusted identity resolver using `auth.uid()` and active Reseller profile status. No reseller identifier is accepted from the client as an authority claim.
+- Adds authenticated `public.reseller_get_my_catalogue()`, returning only the caller's active profile summary and its published, eligible catalogue rows with customer-facing price and delivery charge. It deliberately excludes source base price, supplier purchase cost, supplier identifiers, Admin notes and other private profile fields.
+- Direct table access remains revoked; the client projection is a narrowly scoped RPC. Unlinked/inactive/blocked accounts and unconfigured pricing/delivery policy fail closed.
+
+The migration is committed as code but not live-applied. Do not mark external Reseller App/Website integration complete until those clients adopt the RPC and the backend migration is approved/applied.
