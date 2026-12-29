@@ -134,3 +134,12 @@
 - Kept Own-only order attribution and read-only lifecycle boundary unchanged.
 - Corrected the adapter to map only fields represented by the Own order domain contract.
 - Not verified; no build/tests run and no Supabase changes applied.
+
+
+## 2026-12-29 — Supplier catalogue and order paging
+
+- Added bounded 50-product Supplier catalogue pages and load-more UI.
+- Added bounded 50-customer-order Supplier queue pages, deterministic ordering, page-scoped fulfillment reads and duplicate queue-row suppression.
+- Kept supplier catalogue/order reads within the Supplier feature and retained guarded WhatsApp handoff behavior.
+- Recorded the remaining confirmed Supplier pricing gap: trusted percentage uplift, per-product delivery charge and immutable order-time snapshots must be implemented in backend/customer-channel contracts, not Android-only calculations.
+- No Supabase schema/data changes. Build/tests remain unrun and code is NOT VERIFIED.
