@@ -1106,3 +1106,14 @@ Status: Android and migration source CODE COMPLETE / NOT VERIFIED; migration NOT
 - [ ] Implement approved Own mixed-basket split fulfilment, delivery, collection allocation, refund and adjustment rules only when backend contracts are defined.
 
 Status: Android and migration source CODE COMPLETE / NOT VERIFIED for the listed read-only slice; migrations NOT APPLIED. Mixed/unclassified baskets excluded.
+
+
+## Own Business customer contacts — 2026-12-29
+
+- [x] Add an Order Manager-guarded customer-contact projection derived only from fully Own-owned orders.
+- [x] Group known customer identity by Auth user ID, otherwise normalized phone, with order-specific fallback when no stable identity is available.
+- [x] Add independent Own customer domain/repository/controller/view, debounced search, pagination, CSV and workspace navigation.
+- [ ] Apply migration `20261229154000_own_business_customer_contact_projection.sql` after live-access/security approval.
+- [ ] Add customer master/profile writes only after defining identity ownership and safe mutation contracts.
+
+Status: source CODE COMPLETE / NOT VERIFIED; migration NOT APPLIED. This is an order-derived read model, not a customer master.
