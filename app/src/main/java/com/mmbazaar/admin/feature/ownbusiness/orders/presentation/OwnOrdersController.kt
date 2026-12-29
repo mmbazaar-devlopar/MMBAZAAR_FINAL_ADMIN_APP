@@ -23,7 +23,7 @@ data class OwnOrdersState(
 class OwnOrdersController(scope: CoroutineScope) {
     private val mutableState = MutableStateFlow(
         OwnOrdersState(
-            error = "Own Business-এর আলাদা অর্ডার তালিকা আপাতত বন্ধ রাখা হয়েছে। বর্তমান admin_get_orders RPC Own, Supplier ও Reseller-এর সব Admin-managed অর্ডার ফেরত দেয়। নিশ্চিত sector ownership contract ছাড়া কোনো অর্ডার Own Business-এ দেখানো হবে না।"
+            error = "MM BAZAAR নিজস্ব পণ্যের অর্ডার, fulfilment ও delivery-এর সম্পূর্ণ দায়িত্ব বহন করে। তবে বর্তমান admin_get_orders RPC সব সেক্টরের অর্ডার ফেরত দেয় এবং নির্ভরযোগ্য order-item-to-product ownership mapping এখনো নিশ্চিত নয়। তাই Supplier বা Reseller-এর অর্ডার ভুল করে Own Business-এ না দেখাতে যাচাইকৃত Own-product mapping না আসা পর্যন্ত তালিকা বন্ধ রাখা হয়েছে।"
         )
     )
     val state: StateFlow<OwnOrdersState> = mutableState.asStateFlow()
