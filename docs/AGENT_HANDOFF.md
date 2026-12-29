@@ -329,3 +329,11 @@ The owner requires silent autonomous execution. Do not send routine progress, mi
 - Added dedicated Reseller dashboard domain/repository/controller/view and wired it as the default Reseller workspace landing screen.
 - Dashboard metrics are limited to Reseller-owned operational counts and configured-policy flags; no cross-sector metrics or financial totals are combined.
 - Admin dashboard RPC is included in pending migration `20261229141000_reseller_order_intake_and_admin_queue.sql`; it is not live until that migration is approved/applied. Source is CODE COMPLETE / NOT VERIFIED.
+
+
+## Latest Reseller customer collection source — 2026-12-29
+
+- Pending order migration now includes append-only `reseller_business.customer_collection_events` and Admin-only recording RPC. It stores actual amount, Admin-entered method, optional reference/note, timestamp and actor.
+- Admin order detail reads the collection history and recorded total; a confirmation dialog precedes recording. No direct table writes, updates or deletes are exposed.
+- Recording a collection does not change order status, recognize revenue/profit, or calculate reseller payable/payout. Delivery charge deduction, refunds and partial payout remain unimplemented pending policy.
+- The migration remains NOT APPLIED pending live-access/security approval. Source is CODE COMPLETE / NOT VERIFIED.
