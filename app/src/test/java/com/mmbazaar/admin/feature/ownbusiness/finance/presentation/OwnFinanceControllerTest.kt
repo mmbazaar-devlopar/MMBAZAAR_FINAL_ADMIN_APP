@@ -2,6 +2,7 @@ package com.mmbazaar.admin.feature.ownbusiness.finance.presentation
 
 import com.mmbazaar.admin.feature.ownbusiness.finance.domain.OwnExpense
 import com.mmbazaar.admin.feature.ownbusiness.finance.domain.OwnExpenseRepository
+import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
@@ -19,6 +20,7 @@ class OwnFinanceControllerTest {
         val rows = mutableListOf<OwnExpense>()
         var failRefresh = false
         var addCalls = 0
+        var addGate: CompletableDeferred<Unit>? = null
         val pageOffsets = mutableListOf<Int>()
         override suspend fun fetchExpensesPage(offset: Int, limit: Int): List<OwnExpense> {
             pageOffsets += offset
@@ -27,6 +29,7 @@ class OwnFinanceControllerTest {
         }
         override suspend fun addExpense(title: String, amount: BigDecimal) {
             addCalls++
+            addGate?.await()
             rows.add(0, OwnExpense("e$addCalls", title, amount, "admin", "2026-12-29T03:00:00Z"))
         }
     }
@@ -76,6 +79,24 @@ class OwnFinanceControllerTest {
             controller.load()
             controller.search("pack")
             assertEquals(listOf("Packaging"), controller.state.value.visibleExpenses.map { it.title })
+        } finally { scope.cancel() }
+    }
+
+
+    @Test fun repeatedSubmissionWhileSavingIsIgnored() = runBlocking {
+        val repository = FakeRepository().apply { addGate = CompletableDeferred() }
+        val scope = CoroutineScope(SupervisorJob() + Dispatchers.Unconfined)
+        try {
+            val controller = OwnFinanceController(repository, scope)
+            controller.addExpense("Courier", "120")
+            assertTrue(controller.state.value.saving)
+            controller.addExpense("Courier duplicate", "120")
+            controller.load()
+            assertEquals(1, repository.addCalls)
+            assertTrue(repository.pageOffsets.isEmpty())
+            repository.addGate?.complete(Unit)
+            assertFalse(controller.state.value.saving)
+            assertEquals("Courier", controller.state.value.expenses.single().title)
         } finally { scope.cancel() }
     }
 
