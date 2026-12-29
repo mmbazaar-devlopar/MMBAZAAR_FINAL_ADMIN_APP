@@ -14,6 +14,9 @@ import java.io.IOException
 
 data class OwnInventoryState(
     val isLoading: Boolean = false,
+    val movementLoading: Boolean = false,
+    val movementsHasMore: Boolean = true,
+    val movementError: String? = null,
     val products: List<com.mmbazaar.admin.feature.ownbusiness.inventory.domain.OwnInventoryProduct> = emptyList(),
     val snapshot: OwnInventorySnapshot? = null,
     val query: String = "",
@@ -44,19 +47,46 @@ class OwnInventoryController(
 ) {
     private val mutableState = MutableStateFlow(OwnInventoryState())
     val state: StateFlow<OwnInventoryState> = mutableState.asStateFlow()
+    private val movementPageSize = 50
+    private var nextMovementOffset = 0
 
     fun load() {
         if (mutableState.value.isLoading || mutableState.value.busyProductIds.isNotEmpty()) return
         mutableState.value = mutableState.value.copy(
-            isLoading = true, error = null, success = null, permissionDenied = false
+            isLoading = true, error = null, success = null, permissionDenied = false,
+            movementError = null, movementLoading = false
         )
         scope.launch {
             try {
                 val snapshot = repository.fetchSnapshot()
-                mutableState.value = mutableState.value.copy(
-                    isLoading = false, products = snapshot.products, snapshot = snapshot,
-                    error = null, requiresRefresh = false, adjustmentOutcomeUnknown = false
-                )
+                try {
+                    val movements = repository.fetchMovementsPage(0, movementPageSize)
+                    nextMovementOffset = movements.size
+                    mutableState.value = mutableState.value.copy(
+                        isLoading = false,
+                        products = snapshot.products,
+                        snapshot = snapshot.copy(movements = movements),
+                        movementsHasMore = movements.size == movementPageSize,
+                        movementError = null,
+                        error = null,
+                        requiresRefresh = false,
+                        adjustmentOutcomeUnknown = false
+                    )
+                } catch (historyFailure: CancellationException) {
+                    throw historyFailure
+                } catch (historyFailure: Exception) {
+                    nextMovementOffset = 0
+                    mutableState.value = mutableState.value.copy(
+                        isLoading = false,
+                        products = snapshot.products,
+                        snapshot = snapshot.copy(movements = emptyList()),
+                        movementsHasMore = true,
+                        movementError = historyFailure.message ?: "ইনভেন্টরি মুভমেন্ট লোড করা যায়নি।",
+                        error = null,
+                        requiresRefresh = false,
+                        adjustmentOutcomeUnknown = false
+                    )
+                }
             } catch (cancelled: CancellationException) {
                 mutableState.value = mutableState.value.copy(isLoading = false)
                 throw cancelled
@@ -66,6 +96,33 @@ class OwnInventoryController(
                     permissionDenied = failure is SupabaseHttpException &&
                         (failure.statusCode == 401 || failure.statusCode == 403),
                     error = failure.message ?: "ইনভেন্টরি লোড করা যায়নি।"
+                )
+            }
+        }
+    }
+
+    fun loadMoreMovements() {
+        val current = mutableState.value
+        if (current.isLoading || current.movementLoading || !current.movementsHasMore) return
+        mutableState.value = current.copy(movementLoading = true, movementError = null)
+        scope.launch {
+            try {
+                val page = repository.fetchMovementsPage(nextMovementOffset, movementPageSize)
+                nextMovementOffset += page.size
+                val latest = mutableState.value
+                mutableState.value = latest.copy(
+                    movementLoading = false,
+                    snapshot = latest.snapshot?.copy(movements = latest.snapshot.movements + page),
+                    movementsHasMore = page.size == movementPageSize,
+                    movementError = null
+                )
+            } catch (cancelled: CancellationException) {
+                mutableState.value = mutableState.value.copy(movementLoading = false)
+                throw cancelled
+            } catch (failure: Exception) {
+                mutableState.value = mutableState.value.copy(
+                    movementLoading = false,
+                    movementError = failure.message ?: "আরও ইনভেন্টরি মুভমেন্ট লোড করা যায়নি।"
                 )
             }
         }
@@ -85,8 +142,8 @@ class OwnInventoryController(
             mutableState.value = current.copy(error = "স্টক পরিবর্তনের সংখ্যা ও কারণ লিখুন।")
             return
         }
-        val updated = runCatching { OwnInventoryProjection.afterAdjustment(product, delta) }
-            .getOrElse {
+        runCatching { OwnInventoryProjection.afterAdjustment(product, delta) }
+            .onFailure {
                 mutableState.value = current.copy(error = it.message ?: "স্টক পরিবর্তন বৈধ নয়।")
                 return
             }
@@ -109,8 +166,6 @@ class OwnInventoryController(
                 )
                 throw cancelled
             } catch (failure: Exception) {
-                // A timeout or server error can arrive after the adjustment was saved,
-                // so retrying before checking the stock could apply it twice.
                 val outcomeUnknown = failure is IOException &&
                     !(failure is SupabaseHttpException && failure.statusCode < 500)
                 mutableState.value = mutableState.value.copy(
