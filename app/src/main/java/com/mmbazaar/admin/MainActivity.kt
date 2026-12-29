@@ -216,7 +216,7 @@ class MainActivity : Activity() {
     private fun render(state: AdminSessionState) {
         when (state) {
             AdminSessionState.SignedOut -> {
-                statusText.text = "আপনার Admin বা অনুমোদিত Staff account দিয়ে সাইন ইন করুন।"
+                statusText.text = "Unblocked Admin account দিয়ে সাইন ইন করুন। Staff login বর্তমানে backend staff self-read RLS policy না থাকায় বন্ধ আছে।"
                 showLoginControls()
             }
             AdminSessionState.Resolving -> {
@@ -225,10 +225,11 @@ class MainActivity : Activity() {
             }
             is AdminSessionState.Authenticated -> {
                 val principal = state.principal
-                if (principal is AdminPrincipal.AdminAccount &&
-                    AdminAccessPolicy.allows(principal, AdminAction.MANAGE_PRODUCTS) &&
+                val canOwn = AdminAccessPolicy.allows(principal, AdminAction.MANAGE_PRODUCTS) &&
                     AdminAccessPolicy.allows(principal, AdminAction.MANAGE_ORDERS)
-                ) {
+                val canSupplier = AdminAccessPolicy.allows(principal, AdminAction.MANAGE_PRODUCTS) ||
+                    AdminAccessPolicy.allows(principal, AdminAction.MANAGE_ORDERS)
+                if (canOwn || canSupplier) {
                     if (!workspaceOpened) {
                         workspaceOpened = true
                         startActivity(Intent(this, BusinessSectorActivity::class.java))
