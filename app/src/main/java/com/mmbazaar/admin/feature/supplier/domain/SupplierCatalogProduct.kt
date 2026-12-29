@@ -9,6 +9,7 @@ data class SupplierCatalogProduct(
     val category: String,
     val purchasePrice: Double,
     val sellingPrice: Double,
+    val deliveryCharge: Double,
     val stock: Int,
     val imageUrl: String,
     val active: Boolean,
