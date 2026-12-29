@@ -83,3 +83,8 @@
 - Added a Finance-only Own customer collection projection that excludes mixed/unclassified orders.
 - Replaced the disabled Own Orders placeholder with a read-only queue, details, search, status filters and CSV export backed by product-ID ownership attribution; generic order source fields are not trusted.
 - Added three pending migrations for strict inventory ownership, collection attribution and order projection. They were not applied to live Supabase; no production data changed. No tests/build checks were run under owner instruction.
+
+
+## 2026-12-29 — Own Business customer directory
+- Added a guarded, paginated customer-contact projection derived only from fully Own-owned orders and an independent Android Own Customers screen with search and CSV export.
+- Mixed/unclassified orders and contacts are excluded; this is a read-only projection, not a customer master or identity-management workflow. Migration is not live-applied; source remains unverified.
