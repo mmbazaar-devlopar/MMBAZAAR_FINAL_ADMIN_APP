@@ -73,4 +73,21 @@ class OwnInventoryControllerTest {
             assertFalse(controller.state.value.isLoading)
         } finally { scope.cancel() }
     }
+
+    @Test fun timedOutAdjustmentCannotBeRepeatedUntilStockIsReloaded() = runBlocking {
+        val repository = FakeRepository()
+        val scope = CoroutineScope(SupervisorJob() + Dispatchers.Unconfined)
+        try {
+            val controller = OwnInventoryController(repository, scope)
+            controller.load()
+            repository.failure = java.net.SocketTimeoutException("timeout")
+            controller.adjustStock("p1", "-3", "Damaged units")
+            repository.failure = null
+            controller.adjustStock("p1", "-3", "Damaged units")
+            assertEquals(0, repository.adjustmentCalls)
+            controller.load()
+            controller.adjustStock("p1", "-3", "Damaged units")
+            assertEquals(1, repository.adjustmentCalls)
+        } finally { scope.cancel() }
+    }
 }

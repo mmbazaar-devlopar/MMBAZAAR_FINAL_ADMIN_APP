@@ -626,3 +626,7 @@ Added two Auth-domain regression test cases to `AdminAuthenticationDomainTest.kt
 Hardened `SupabaseProjectConfig` to accept only a syntactically valid HTTPS origin with a host and no user-info, path beyond root, query, fragment or surrounding whitespace. Publishable key must remain nonblank. This prevents malformed configuration from embedding URL credentials or redirect/query material in the base URL used by the authenticated transport.
 
 Added test-source coverage for a valid trailing-slash origin and rejection of HTTP, user-info, non-root path, query, fragment and whitespace. Standalone Kotlin/JDK smoke harness compiled and passed 7 assertions. Repository JUnit/Android compile and live Supabase connectivity remain NOT RUN because Gradle/wrapper and Android SDK are unavailable. No backend/database/production changes. CORE-001 remains IN PROGRESS / NOT VERIFIED / NOT ACCEPTED.
+
+## Own Business routing checkpoint — 2026-12-29
+
+By owner decision, CORE-002 now has a role-filtered menu and OWN-002, OWN-003, OWN-004 and OWN-005 (read-only) are routed after sign-in. This supersedes earlier "UI not routed" notes for these pages. Build, 83 unit tests and lint pass; device and live-backend verification not run. Status: MIGRATED (partial), NOT VERIFIED.

@@ -10,6 +10,7 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
+import java.io.IOException
 
 data class OwnInventoryState(
     val isLoading: Boolean = false,
@@ -21,6 +22,7 @@ data class OwnInventoryState(
     val error: String? = null,
     val success: String? = null,
     val requiresRefresh: Boolean = false,
+    val adjustmentOutcomeUnknown: Boolean = false,
 ) {
     val visibleProducts
         get() = products.filter {
@@ -45,7 +47,7 @@ class OwnInventoryController(
                 val snapshot = repository.fetchSnapshot()
                 mutableState.value = mutableState.value.copy(
                     isLoading = false, products = snapshot.products, snapshot = snapshot,
-                    error = null, requiresRefresh = false
+                    error = null, requiresRefresh = false, adjustmentOutcomeUnknown = false
                 )
             } catch (cancelled: CancellationException) {
                 mutableState.value = mutableState.value.copy(isLoading = false)
@@ -69,6 +71,7 @@ class OwnInventoryController(
         val current = mutableState.value
         val product = current.products.firstOrNull { it.id == productId } ?: return
         if (current.busyProductIds.isNotEmpty() || current.isLoading) return
+        if (current.adjustmentOutcomeUnknown) return
         val delta = deltaText.trim().toIntOrNull()
         if (delta == null || delta == 0 || reason.isBlank()) {
             mutableState.value = current.copy(error = "স্টক পরিবর্তনের সংখ্যা ও কারণ লিখুন।")
@@ -98,11 +101,20 @@ class OwnInventoryController(
                 )
                 throw cancelled
             } catch (failure: Exception) {
+                // A timeout or server error can arrive after the adjustment was saved,
+                // so retrying before checking the stock could apply it twice.
+                val outcomeUnknown = failure is IOException &&
+                    !(failure is SupabaseHttpException && failure.statusCode < 500)
                 mutableState.value = mutableState.value.copy(
                     busyProductIds = mutableState.value.busyProductIds - productId,
                     permissionDenied = failure is SupabaseHttpException &&
                         (failure.statusCode == 401 || failure.statusCode == 403),
-                    error = failure.message ?: "স্টক সমন্বয় করা যায়নি।"
+                    adjustmentOutcomeUnknown = outcomeUnknown,
+                    error = if (outcomeUnknown) {
+                        "স্টক সমন্বয় সংরক্ষিত হয়েছে কি না নিশ্চিত নয়। রিফ্রেশ করে স্টক যাচাই না করে আবার জমা দেবেন না।"
+                    } else {
+                        failure.message ?: "স্টক সমন্বয় করা যায়নি।"
+                    }
                 )
             }
         }

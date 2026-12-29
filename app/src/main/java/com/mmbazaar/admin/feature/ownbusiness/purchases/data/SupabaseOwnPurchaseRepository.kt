@@ -34,6 +34,11 @@ class SupabaseOwnPurchaseRepository(
             )
         } catch (cancelled: CancellationException) {
             throw cancelled
+        } catch (rejected: SupabaseHttpException) {
+            // The real gateway throws for every non-2xx status. A 4xx is a definite
+            // rejection; only a server error leaves the outcome unknown.
+            if (rejected.statusCode >= 500) throw OwnPurchaseOutcomeUnknownException(rejected)
+            throw rejected
         } catch (failure: IOException) {
             // A timeout/disconnect can happen after the database transaction commits.
             throw OwnPurchaseOutcomeUnknownException(failure)

@@ -16,10 +16,7 @@ import android.widget.Spinner
 import android.widget.TextView
 import com.mmbazaar.admin.feature.ownbusiness.products.domain.OwnProductCategory
 
-/**
- * Own Products UI component. The app shell must not expose this view until the
- * server-side role/permission gate is accepted. No inventory/cost actions exist here.
- */
+/** Own Products UI component. No inventory/cost actions exist here. */
 class OwnProductCatalogView(
     context: Context,
     private val actions: Actions
@@ -176,6 +173,11 @@ class OwnProductCatalogView(
             ) {
                 if (!suppressChanges) {
                     currentDraft?.let { draft ->
+                        // An inactive category is not listed; showing the placeholder
+                        // must not silently remove it from the product.
+                        if (position == 0 && draft.categoryId != null &&
+                            currentCategories.none { it.id == draft.categoryId }
+                        ) return
                         val categoryId = currentCategories.getOrNull(position - 1)?.id
                         val updated = draft.copy(categoryId = categoryId)
                         currentDraft = updated
@@ -193,6 +195,8 @@ class OwnProductCatalogView(
             currentDraft = null
             return
         }
+        // The editor sits under the product list, so bring it into view when it opens.
+        if (currentDraft == null) editor.post { smoothScrollTo(0, editor.top) }
         val draftChanged = draft != currentDraft
         currentDraft = draft
         currentCategories = state.categories

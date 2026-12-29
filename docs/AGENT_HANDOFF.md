@@ -450,3 +450,9 @@ Target main commit: `71cc4fae060d61d298dc9826770682c3a04ef239`. Added two tests 
 ## 47. CORE-001 Supabase project-origin validation — 2026-12-29
 
 Target main commits: `415ee86672af324c683975fc7a854ec759ffab36` (Auth config) and `61809590f3ff52a1df0f4fe5dd4dc1d8d962fb90` (tests). `SupabaseProjectConfig` now accepts only a credential-free HTTPS origin (host required; no user-info, non-root path, query, fragment or surrounding whitespace). Test source covers a valid origin and six invalid forms. Standalone Kotlin/JDK smoke harness passed 7 assertions. Repository JUnit, Android compile and live Supabase request tests remain NOT RUN; Gradle/wrapper and Android SDK unavailable. No backend/database/production mutation. CORE-001 remains IN PROGRESS / NOT VERIFIED; live blocked-Admin server predicate remains unresolved and business workspace remains closed.
+
+## Build repair and routing handoff — 2026-12-29
+
+The project now builds with `./gradlew` (Gradle 8.11.1, Android SDK 36, JDK 17). Run `:app:testDebugUnitTest :app:lintDebug` before every commit. The owner directed routing the four Own Business pages ahead of the backend identity correction; see `shell/` and the latest section of `PROJECT_STATUS.md`. Test through the real gateway contract: it throws `SupabaseHttpException` on non-2xx rather than returning the response. Next: device and live-backend verification.
+
+**Automatic checks:** `.github/workflows/android-checks.yml` runs unit tests and lint on every push to `main`. A missing local Gradle/Android SDK no longer means "NOT RUN": read the "Android checks" result for your commit and fix failures before continuing. It does not build or publish an APK.

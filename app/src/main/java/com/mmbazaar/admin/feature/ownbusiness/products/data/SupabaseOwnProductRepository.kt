@@ -198,6 +198,7 @@ class SupabaseOwnProductRepository(
 
     private companion object {
         const val COLLECTION_PATH = "/rest/v1/own_products"
+        const val CATEGORY_PATH = "/rest/v1/categories"
         const val PRODUCT_COLUMNS =
             "id,title,price,old_price,brand,description,category_id,image_url,is_active"
         const val PAGE_SIZE = 500

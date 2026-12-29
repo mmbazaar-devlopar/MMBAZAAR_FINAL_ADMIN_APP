@@ -88,7 +88,7 @@ class OwnInventoryView(
                     )
                 )
                 val row = LinearLayout(context).apply { orientation = LinearLayout.HORIZONTAL }
-                val busy = state.busyProductIds.isNotEmpty()
+                val busy = state.busyProductIds.isNotEmpty() || state.adjustmentOutcomeUnknown
                 row.addView(
                     button("স্টক সমন্বয়") { showAdjustmentDialog(product) }
                         .apply { isEnabled = !busy },

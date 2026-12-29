@@ -54,7 +54,7 @@ class AndroidKeystoreAdminSessionTokenStore(
             throw IllegalStateException("Unable to decrypt stored admin session", failure)
         }
 
-        return try {
+        try {
             decodeTokens(plaintext)
         } finally {
             plaintext.fill(0)

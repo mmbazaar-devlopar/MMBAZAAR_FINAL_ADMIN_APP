@@ -130,7 +130,7 @@ class OwnProductRepositoryTest {
 
         val body = JSONObject(gateway.requests.single().body!!)
         assertFalse(updated.isActive)
-        assertEquals(setOf("is_active"), body.keySet())
+        assertEquals(setOf("is_active"), body.keys().asSequence().toSet())
     }
 
     @Test

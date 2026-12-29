@@ -3,6 +3,7 @@ package com.mmbazaar.admin.core.auth
 import com.mmbazaar.admin.core.security.AdminAction
 import com.mmbazaar.admin.core.security.AdminAccessPolicy
 import com.mmbazaar.admin.core.security.AdminPrincipal
+import com.mmbazaar.admin.core.security.AdminRole
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.async
 import kotlinx.coroutines.runBlocking
