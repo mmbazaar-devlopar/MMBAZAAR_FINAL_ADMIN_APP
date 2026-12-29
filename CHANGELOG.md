@@ -1,3 +1,8 @@
+## 2026-12-29 — Login brand header card refinement
+- Moved the MM BAZAAR logo and brand text into a dedicated, taller elevated navy header card above the login form.
+- Increased the logo to 58dp as before, retained the existing gold brand palette and applied the existing login gold accent to the MM BAZAAR name for clear contrast.
+- Login authentication, biometric unlock and session handling were not changed. UI source remains NOT VERIFIED; no build or tests were run.
+
 # Changelog
 
 ## 2026-12-29 — Strict three-model independence owner decision
