@@ -57,6 +57,8 @@ class SupabaseResellerProfileRepository(private val gateway: AuthenticatedSupaba
         return ResellerProfile(
             id = json.optString("id"),
             displayName = json.optString("display_name"),
+            businessName = json.optString("business_name"),
+            websiteUrl = json.optString("website_url"),
             phone = json.optString("phone"),
             whatsapp = json.optString("whatsapp"),
             email = json.optString("email"),
