@@ -965,3 +965,17 @@ Own Products catalogue code scope is complete: list, metadata search, category/s
 All feature records and future implementation must conform to the strict owner requirement: Own, Supplier and Reseller have separate code roots, UI/state/navigation, domain functions, repositories/data sources, API/RPC contracts, settings, database namespaces/tables/functions/triggers/RLS/grants, ledgers and audit records. No cross-model business imports/calls or shared business logic/data. Only neutral infrastructure may be shared. Cross-model exchange uses explicit versioned integration contracts/events only.
 
 A sector discriminator in a shared business table is not sufficient. A model cannot be marked independent until its code dependency graph, data/RLS access boundary, function ownership and failure isolation are evidenced in docs/INDEPENDENCE_AUDIT.md. This is a target/acceptance rule, not a claim that existing modules already satisfy it. Preserve existing code and data while refactoring safely; no destructive production migration without owner approval.
+
+
+## Reseller policy settings foundation — 2026-12-29
+
+- [x] Independent Reseller policy domain, validation, repository, controller and Admin settings UI.
+- [x] Independent Reseller workspace Activity and Admin-only navigation entry.
+- [x] Dedicated `reseller_business.policy_settings` table with RLS enabled and direct client table privileges revoked.
+- [x] Admin-guarded private RPCs and public RPC wrappers for independent pricing, delivery and payout policy settings.
+- [x] Per-section configured flags; dependent actions must remain fail-closed until their policy section is configured.
+- [ ] Reseller catalogue eligibility/publication, source provenance and versioned Own/Supplier price integration.
+- [ ] Reseller profiles, order intake, fulfilment, customer collections, payable/payout, reporting and full workflow.
+- [ ] Prove end-to-end code, data/RLS, function, permission and failure isolation.
+
+This is a partial implementation milestone, not Reseller model completion. **NOT VERIFIED**; no build/tests/lint/device checks run.
