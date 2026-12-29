@@ -112,7 +112,7 @@ Status: read-only people/role directory **CODE COMPLETE / NOT VERIFIED**; identi
 
 Implemented:
 - Admin-only Activity & Stock Alerts screen with paginated/searchable `activity_logs` read path, CSV export and no mutation controls.
-- In-app zero-stock alerts for Own and Supplier catalogues using the existing inventory and supplier product repositories.
+- In-app zero-stock alerts for active Own and Supplier products using the existing own-product, inventory and supplier catalogue repositories.
 - Only `stock <= 0` is treated as an alert. The legacy low-stock range 1..10 and pending category-review notifications were not reused because the target policy/threshold is not approved.
 - Activity log reads use the existing `activity_logs` SELECT RLS policy. No insert/update/delete is exposed.
 - No generic push-token/device-subscription table or notification backend exists; no push behavior is claimed or fabricated.
@@ -132,7 +132,7 @@ Status: Admin Auth/session and role-aware routing **CODE COMPLETE / NOT VERIFIED
 ## Completed checkpoint — XSEC-001 Cross-sector Global Overview
 
 Added Admin-only `GlobalOverviewActivity` and a read-only repository using existing Own Inventory, Supplier profile, Supplier Catalogue and Supplier Orders repositories. Own and Supplier metrics remain in separate sections:
-- Own product count, stock units and out-of-stock products.
+- Own product count, stock units and active out-of-stock products.
 - Supplier profile count, product count, active/out-of-stock products, supplier-order rows and not-ordered rows.
 - Supplier-order rows are explicitly order × supplier projections, not unique customer orders.
 - No GMV, revenue, COD, cash received, commission, receivable or cross-sector financial total is shown.
