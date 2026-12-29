@@ -1208,3 +1208,9 @@ Still incomplete: authenticated reseller account binding, client-safe per-resell
 ## Fixed login screen layout — 2026-12-30
 - Removed scrolling from the login screen as requested. Kept the screen fixed and tightened card padding, field heights, button heights and vertical gaps so the biometric action fits within the available viewport.
 - Authentication and biometric session behavior unchanged. Build/device verification pending.
+
+
+## Login header cream styling — 2026-12-30
+- Changed the login brand header from navy to warm cream, increased its height and inner padding, and strengthened its elevation/shadow.
+- Switched the brand wordmark to dark navy for contrast; official gold logo and all login behavior remain unchanged.
+- APK build/device verification pending.
