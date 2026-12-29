@@ -167,6 +167,34 @@ class SupabaseAuthClientTest {
     }
 
     @Test
+    fun authenticatedFeatureRequestCannotOverrideTransportSecurityHeaders() = runBlocking {
+        val store = FakeStore(AdminSessionTokens("access", "refresh", 5_000L))
+        val transport = FakeTransport(ArrayDeque(emptyList()))
+        val client = SupabaseAuthClient(transport, store) { 1_000L }
+
+        listOf(
+            "Authorization" to "Bearer attacker",
+            "aPiKeY" to "attacker",
+            "Host" to "attacker.example",
+            "Proxy-Authorization" to "Basic attacker",
+            "Cookie" to "session=attacker"
+        ).forEach { (header, value) ->
+            val failure = runCatching {
+                client.executeAuthenticated(
+                    AuthenticatedSupabaseRequest(
+                        method = "GET",
+                        pathAndQuery = "/rest/v1/own_products",
+                        headers = mapOf(header to value)
+                    )
+                )
+            }.exceptionOrNull()
+            assertTrue("$header must be reserved", failure is IllegalArgumentException)
+        }
+        assertTrue(transport.requests.isEmpty())
+        assertEquals("access", store.stored?.accessToken)
+    }
+
+    @Test
     fun transportDisablesRedirectsForBearerRequests() = runBlocking {
         val connection = RecordingConnection(
             URL("https://project.supabase.co/rest/v1/users"),
