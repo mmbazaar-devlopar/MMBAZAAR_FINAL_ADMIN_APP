@@ -122,3 +122,19 @@ The app remains one Android Admin App, but Own Business, Supplier Business and R
 8. Acceptance: Do not describe a model as independent until code dependency, data access, function, permission and failure-isolation criteria are evidenced. Folder naming alone is not proof.
 
 This directive has higher priority than any older shared-sector architecture statement. Detailed workflows remain in docs/BUSINESS_RULES.md and docs/MASTER_ARCHITECTURE.md.
+
+
+## 12. FINAL OWNER DIRECTIVE — LARGE-BATCH MODULE DELIVERY (2026-12-29)
+
+This directive clarifies and supersedes any earlier cadence that caused tiny code slices, repeated status messages or unnecessary pauses.
+
+1. Finish a meaningful module in one continuous work batch. Once a module is selected, implement its complete approved and unblocked scope together: domain models, business rules, validation, repository/data source, backend RPC/schema integration where safe, permissions, controller/state, all required screens, navigation, loading/empty/error/success states and related documentation.
+2. Do not stop after a foundation or cosmetic slice when the remaining approved work in that same module can be implemented safely. Continue through dependent parts of the module before reporting.
+3. Batch related changes. Avoid one-file-at-a-time progress reports and repeated micro-commits. Make coherent commits for substantial completed batches while preserving the latest main SHA and other agents' work.
+4. No routine progress chatter. Do not send a report after each small edit. Report only after a substantial module milestone or a genuine blocker, stating what was implemented, important files changed, what remains and the next module/task.
+5. No unnecessary re-audits or repeated work. Use the latest handoff, tracker, status and relevant source files to resume. Reopen only changed or uncertain areas. Never redo completed work without new evidence of a defect.
+6. Continue to the next unblocked task. After a module's safe approved scope is complete, update its existing tracker/status/handoff records and continue with the next dependency-ready module in the same work session where practical.
+7. Testing remains paused under the latest owner instruction. Do not run tests, builds, lint, static analysis, device checks or APK generation in this phase. Record code as CODE COMPLETE / NOT VERIFIED; do not claim verification.
+8. Speed must not override business correctness, strict Own/Supplier/Reseller isolation, backend authorization, data preservation, secret protection or the requirement for owner approval before destructive/high-risk production changes.
+
+This directive is now part of the mandatory continuation protocol for every agent and every “কাজ চালিয়ে যাও” instruction.
