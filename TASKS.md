@@ -174,3 +174,7 @@ Status: source CODE COMPLETE / NOT VERIFIED; migration NOT APPLIED.
 - [x] Preserve Overview/Admin/Sign out actions and permission-gated Admin visibility.
 - [ ] Verify curve, FAB spacing, touch targets and bottom system-inset behavior on Android devices.
 - [ ] Build a fresh APK after source changes.
+
+## Login header alignment
+- [x] Move the login screen logo and brand text right without changing other screen headers.
+- [ ] Confirm final alignment on the target phone after APK build.
