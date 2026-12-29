@@ -372,3 +372,11 @@ The owner requires silent autonomous execution. Do not send routine progress, mi
 
 - Own Purchases now uses `admin_get_own_purchase_history` with 50-row pages and a load-more action; rows are restricted to products explicitly marked `supplier_id='own'`.
 - Successful purchase recording refreshes the first history page. Migration `20261229155000_own_business_purchase_history_pagination.sql` is NOT APPLIED to live Supabase. Source remains CODE COMPLETE / NOT VERIFIED.
+
+
+### Own Business customer collection recording — 2026-12-29
+
+- Own Finance now has a confirmation-gated form to record actual customer receipts by Own order ID, amount, method, optional transaction reference and note.
+- Backend RPC revalidates that every order item is explicitly Own-owned, writes append-only to `public.own_customer_collections` and records `auth.uid()`. It does not change order status or recognize revenue/profit.
+- Ambiguous network/server outcomes block immediate retry until collection history is refreshed. Request-level idempotency remains a future hardening task.
+- Migration `20261229156000_own_business_customer_collection_recording.sql` is NOT APPLIED to live Supabase. Source is CODE COMPLETE / NOT VERIFIED.
