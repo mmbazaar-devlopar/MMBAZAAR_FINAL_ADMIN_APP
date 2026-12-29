@@ -638,3 +638,10 @@ The authenticated Orders adapter no longer silently substitutes `0` when the bac
 ### OWN-005 order identity and pagination integrity — 2026-12-29
 
 The read-only Orders adapter now rejects response rows with missing/blank order IDs instead of silently dropping them, and its required `total_amount` parser fails closed for missing, null or malformed values. Repository regression test source now covers malformed/missing/null totals, missing order ID and a 501-order two-page boundary (500 + 1), asserting exact Range offsets `0-499` and `500-999`. Valid zero totals remain valid. No new RPC or write operation; order totals remain customer-order snapshots, not collection/revenue. Target commits: `55f107c888560bb2c67f0ea7023fc4de67265683`, `c3a3581c4c62f1607b7a30b4f61967c0e01177b8`. Tests are source-only and NOT RUN; Gradle/wrapper files are not mounted in this runtime and Android SDK is absent. OWN-005 remains IN PROGRESS / NOT VERIFIED / NOT ACCEPTED.
+
+
+## 25. OWN-005 duplicate-page response protection — 2026-12-29
+
+Target `SupabaseOwnOrderRepository` now maintains a request-local set of stable order IDs and rejects a duplicate ID across or within returned pages. This prevents overlapping/inconsistent RPC pages from silently double-counting an order in the read-only list. Added `duplicateOrderAcrossPagesIsRejectedInsteadOfDoubleCounting` to the repository test source, exercising a repeated ID on page two after a full 500-row page.
+
+**Verification:** implementation and test files were fetched after their sequential Target `main` writes and matched the intended content. Repository JUnit/Gradle, Android compilation, live RPC and RLS tests were NOT RUN because Gradle/wrapper and Android SDK are unavailable. No backend/database/production change. OWN-005 remains IN PROGRESS / NOT VERIFIED / NOT ACCEPTED.
