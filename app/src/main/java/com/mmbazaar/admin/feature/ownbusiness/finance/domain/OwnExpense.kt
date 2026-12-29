@@ -9,5 +9,5 @@ data class OwnExpenseCursor(val createdAt: String, val id: String)
 interface OwnExpenseRepository {
     suspend fun fetchExpensesPage(after: OwnExpenseCursor?, limit: Int): List<OwnExpense>
     suspend fun addExpense(title: String, amount: BigDecimal)
-    suspend fun fetchCustomerCollections(limit: Int): List<OwnCustomerCollection>
+    suspend fun fetchCustomerCollections(offset: Int, limit: Int): List<OwnCustomerCollection>
 }
