@@ -83,7 +83,9 @@ class ResellerBusinessActivity : Activity() {
             setTextColor(Color.rgb(15, 23, 42))
             setTypeface(typeface, android.graphics.Typeface.BOLD)
         })
-        header.addView(LinearLayout(this).apply {
+        header.addView(android.widget.HorizontalScrollView(this).apply {
+            isHorizontalScrollBarEnabled = false
+            addView(LinearLayout(this@ResellerBusinessActivity).apply {
             orientation = LinearLayout.HORIZONTAL
             addView(Button(this@ResellerBusinessActivity).apply {
                 text = "ক্যাটালগ"; isAllCaps = false; setOnClickListener { showCatalogue() }
@@ -102,6 +104,7 @@ class ResellerBusinessActivity : Activity() {
             })
             addView(Button(this@ResellerBusinessActivity).apply {
                 text = "সেক্টর"; isAllCaps = false; setOnClickListener { finish() }
+            })
             })
         })
         content = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }
