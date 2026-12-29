@@ -165,3 +165,13 @@ XSEC-002 integration/security/regression remains paused under the owner instruct
 ### Latest Own Finance source correction — 2026-12-29
 
 `OwnFinanceView.kt` now has one shared CSV escaping helper for both expense and collection exports, removing the duplicate declaration. Finance Summary line breaks render as separate lines. No backend, business formula or data-scope changes. **NOT VERIFIED**; do not run tests/build/lint/device checks under owner instruction. Continue Own Business before Supplier.
+
+
+### New explicit Supplier pricing and delivery decision — 2026-12-29
+
+- MM BAZAAR configures a percentage in the Supplier Business model and applies it to each supplier product's purchase price/cost to derive the customer-facing product price shown in both the User App and Website: supplier purchase price × (1 + configured percentage / 100).
+- Preserve supplier source cost, configured percentage and resulting customer price separately, with order-time snapshots. Later catalogue cost/rate changes must not rewrite existing order economics.
+- The MM BAZAAR Supplier model bears the delivery charge. Record it as a separate Supplier Business cost/expense against the order, not as supplier product cost or MM BAZAAR customer COD.
+- The amount, carrier, whether a customer-facing delivery fee is displayed, and whether delivery cost is deducted from supplier remittance are not confirmed. Do not invent these.
+- Apply authoritative customer pricing through the trusted backend/catalogue path shared by the User App and Website, not as independent Android-client calculations. Supplier API credentials remain server-side.
+- Full rule is recorded in `docs/BUSINESS_RULES.md` section 3.1. Supplier Business remains separate from Own Business and Reseller Business.
