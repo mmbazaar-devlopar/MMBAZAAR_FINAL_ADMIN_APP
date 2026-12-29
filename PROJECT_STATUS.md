@@ -26,7 +26,7 @@
 
 ## 2. Current feature and financial checkpoint
 
-- Dashboard source audit: **AUDITED; implementation and runtime verification pending**.
+- Dashboard: **CODE IN PROGRESS**. Operational overview source is integrated (orders, delivered/open counts, active products, explicitly GMV-style order value and recent orders); executive financial analytics/reporting remain incomplete. No verification run per owner instruction.
 - Orders: **NOT AUDITED / NOT BLOCKED BY DASHBOARD**. Its own source/backend mapping is required before implementation.
 - Supplier recognition policy is approved and documented:
   - Delivered order + commission confirmed due = Earned Profit.
@@ -631,3 +631,14 @@ Added loaded-page and filtered expense totals, Bangla-locale BDT display and loc
 ## OWN-007 Own Business collection ledger continuation — 2026-12-29
 
 Added a read-only recent customer collection ledger to the Finance feature. The authenticated repository reads the existing `own_customer_collections` table (latest 50 records); the controller keeps collection totals separate from expense totals; the UI shows order ID, amount, method, transaction reference, timestamp and note. This is a display of recorded collections only, not a claim of total order receivables or lifetime collections. The live Supabase project already has RLS enabled, the `own_customer_collections_finance_read` policy bound to `private.can_manage_finance()`, and authenticated SELECT only; no database/schema/data mutation was made. Commits: `ad8ba8949f280351711d778653a137a623158ad7`, `7364edb414881232d666ede8c67db9b86d0fbfdc`, `d681fc93ba868bce7122fbbc460f3c22148bfadf`, `6211078ef0eb886a0cacb1d7aed4bef4b0632034`, `2fb40498daa3ee5439d2c1630e4c5335152fa2b3`, `040d1fbb84c5499dbbaf82f8a288efe60164669b`. Controller tests were updated but NOT EXECUTED; Gradle/Android build and UI/device verification remain NOT RUN because no Android SDK/build runner is available. Finance remains IN PROGRESS / NOT VERIFIED / NOT ACCEPTED. Next: run full build/tests in an Android-capable runner, inspect and finish approved Own Business collection/reconciliation behavior without inventing write policy, then complete Finance acceptance before switching modules.
+
+
+## 10. Code-first continuation — Own Business Dashboard
+
+Implemented and connected the operational Dashboard:
+- Added Dashboard snapshot/domain projection, controller and native Android view.
+- Connected Dashboard to the Own Business workspace as the initial screen, with refresh and shortcuts to Orders and Products.
+- Reused existing authenticated Orders and Products repositories; no new backend tables/RPCs or production data changes.
+- Clearly labels all-status customer order totals as GMV-style order value, not Cash Received, recognized Revenue or Profit.
+
+Remaining Dashboard code: executive financial analytics, approved date-range reporting and exports, plus any additional canonical metrics whose data contract is confirmed. Status remains CODE IN PROGRESS / NOT VERIFIED. Tests/builds were not run per owner instruction.
