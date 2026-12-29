@@ -56,7 +56,9 @@ class SupabaseOwnOrderRepository(
                     paymentMethod = row.optString("payment_method"),
                     itemCount = itemCount(row.optJSONArray("items")),
                     items = mapItems(row.optJSONArray("items")),
-                    statusHistory = mapStatusHistory(row.optJSONArray("status_history"))
+                    statusHistory = mapStatusHistory(row.optJSONArray("status_history")),
+                    deliveryZone = row.optString("delivery_zone").trim(),
+                    courierInfo = mapCourierInfo(row.optJSONObject("courier_info"))
                 )
             }
             if (rows.length() < PAGE_SIZE) break
@@ -83,6 +85,20 @@ class SupabaseOwnOrderRepository(
                 )
             }
         }
+    }
+
+    private fun mapCourierInfo(info: JSONObject?): Map<String, String> {
+        if (info == null) return emptyMap()
+        val result = linkedMapOf<String, String>()
+        val keys = info.keys()
+        while (keys.hasNext()) {
+            val key = keys.next()
+            val value = info.opt(key)
+            if (value == null || value == JSONObject.NULL) continue
+            val text = if (value is JSONObject || value is JSONArray) value.toString() else value.toString().trim()
+            if (text.isNotBlank()) result[key] = text
+        }
+        return result
     }
 
     private fun mapStatusHistory(history: JSONArray?): List<OwnOrderStatusEvent> {
