@@ -156,3 +156,18 @@ The Admin App, User App and Website must use the one owner-approved Supabase pro
 ## 12. Owner-approved efficient batch execution
 
 Use roughly 80/20 implementation-to-focused-verification/documentation as a planning target, not a quota. Before starting, compare the next capability ID and scope against the latest tracker, handoff, status, commits and implementation so the same work is not started twice. Keep one canonical task record and one feature owner; update that record instead of creating duplicate work. Reuse audit/test evidence while its source code, backend, configuration and dependencies remain unchanged. Reinspect only the changed or uncertain surface. Group the largest safe, dependency-ready domain, data/repository, use-case, UI/state, validation, authorization and test work into a coherent batch. Run focused checks during implementation and consolidated applicable tests/regression at the batch boundary; do not rerun everything after trivial edits. Risk-specific security, permission, financial reconciliation, integration and performance checks remain mandatory. Continue to the next unblocked batch in-session where practical; isolate blockers. Update project records at meaningful batch boundaries and keep user-facing reports concise. This cadence never weakens document-reading, latest-main/SHA, Git, backend, business-policy, production-safety, testing or acceptance requirements.
+
+
+## FINAL OWNER DIRECTIVE — STRICT ISOLATION (2026-12-29)
+
+The owner requires complete independence of Own, Supplier and Reseller at code, data and function level. This supersedes earlier language about shared feature logic or common sector repositories.
+
+- Each model has its own complete feature tree, UI/navigation/state, domain, use cases, validation, business services, repository/data source, API/RPC contracts, configuration and reports.
+- Each model has its own database namespace/tables, records, database functions/RPCs, triggers, RLS/grants and audit boundary. A shared business table with a sector_type column alone is not acceptable.
+- No model imports/calls another model's business code, repository, function, calculation or workflow.
+- Share only neutral infrastructure without sector-specific business rules or mutable business data.
+- Cross-model exchange uses explicit, versioned, scoped integration contracts/events; never direct cross-model table access.
+- Use only approved Supabase project bxffcrmelmrtircrmipp; create separate namespaces and access boundaries safely. No destructive production migration without owner approval.
+- A model is not independent until its code dependency graph, data/RLS boundary, function ownership and failure isolation are evidenced.
+
+Priority: latest explicit owner decision → docs/BUSINESS_RULES.md → this guide → MASTER_INSTRUCTION.md → other project documents. Older conflicting text is superseded.
