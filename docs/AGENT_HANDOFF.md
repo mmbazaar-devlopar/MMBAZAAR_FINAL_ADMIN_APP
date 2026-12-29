@@ -31,6 +31,14 @@ Reuse working code, complete incomplete code and build target-required missing c
 - Its business logic is known to contain errors. Do not copy its formulas, accounting, pricing, commission, profit, COD, stock, payment, settlement, refund, delivery or status rules unless independently confirmed by the NEW APP rules.
 - Target `docs/BUSINESS_RULES.md` and latest explicit owner decisions control all business behavior. If undefined, mark OPEN/BLOCKED; never infer from legacy code.
 
+## Binding owner clarification — complete sector-by-sector separation (2026-12-29)
+
+The owner explicitly requires everything business-facing to be separate across Own Business, Supplier Business and Reseller Business. This includes a separate dashboard, products/catalogue, orders, customers, operational workflows, reports, finance, collections/payables/settlements, expenses/costs, refunds/adjustments, settings, navigation destinations, screen state, repositories/data access, domain logic and action permissions wherever applicable.
+
+Only neutral technical infrastructure may be shared (app shell, authentication/session plumbing, design system, generic UI primitives and transport utilities). Do not share another sector's business screens, ViewModels, repositories, domain rules, calculations or ledgers. Backend authorization/RLS must enforce ownership; hiding tabs or applying UI filters alone is not isolation. Unclassified/global orders or records must not be presented as Own Business data. A Global Overview, if authorized, is additional and never replaces the three separate dashboards.
+
+This is a binding owner decision. Reconcile implementation and feature acceptance against BUSINESS_RULES.md section 1.1 and MASTER_ARCHITECTURE.md section 3.0. Continue Own Business as the active coding priority; Supplier and Reseller remain separate future workspaces, not shared variants of Own Business.
+
 ## Business invariants
 - Supplier-collected COD is never MM BAZAAR Cash Received or Revenue.
 - Recognize supplier Earned Profit only when Delivered and configured/agreed commission is confirmed due.
