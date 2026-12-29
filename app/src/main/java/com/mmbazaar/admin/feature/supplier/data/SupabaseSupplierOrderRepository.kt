@@ -31,7 +31,6 @@ class SupabaseSupplierOrderRepository(
                 val item = rawItems.optJSONObject(index) ?: continue
                 val supplierId = item.optString("supplierId").trim()
                     .ifBlank { item.optString("supplier_id").trim() }
-                    .ifBlank { productSupplierIds[productId].orEmpty() }
                 if (supplierId.isBlank() || supplierId.equals("own", true)) continue
                 val quantity = item.optInt("qty", 0).coerceAtLeast(0)
                 if (quantity == 0) continue
