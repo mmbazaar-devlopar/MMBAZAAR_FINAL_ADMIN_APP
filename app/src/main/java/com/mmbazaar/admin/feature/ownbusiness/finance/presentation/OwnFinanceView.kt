@@ -60,6 +60,8 @@ class OwnFinanceView(context: Context, private val actions: Actions) : ScrollVie
             else -> "মোট ${state.expenses.size}টি খরচের এন্ট্রি"
         }
         status.setTextColor(if (state.error != null) DANGER else MUTED)
+        loadMoreButton.isEnabled = state.hasMore && !state.loading && !state.saving
+        loadMoreButton.visibility = if (state.hasMore) VISIBLE else GONE
         rows.removeAllViews()
         state.visibleExpenses.forEach { expense ->
             val card = LinearLayout(context).apply {
