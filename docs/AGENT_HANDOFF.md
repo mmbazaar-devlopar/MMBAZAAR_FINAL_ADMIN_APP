@@ -105,7 +105,7 @@ Supplier profile CRUD, isolated Supplier Business routing and explicit markup pe
 
 ## Completed checkpoint — SUP-002 Supplier Product Catalogue
 
-Read-only supplier catalogue code is **CODE COMPLETE / NOT VERIFIED**: supplier/category/status/stock filters, metadata search, sorting, HTTPS image previews and CSV sharing. API import/sync and price mutation remain blocked on the secure supplier API contract and approved pricing rules. Legacy ResellHat defaults and auto-repricing were not reused.
+Supplier catalogue UI is **CODE COMPLETE / NOT VERIFIED** with filters/search/sort, HTTPS image previews, CSV, paging, visibility controls, masked ResellHat API-key setup and Sync actions. `resellhat-sync` Edge Function v3 is deployed with JWT verification; API-key RPC handling and duplicate-ID upsert bugs are fixed. Live API key is not configured, and live supplier/product counts are zero. Actual import is pending key configuration from Admin Supplier Catalogue. Legacy defaults/auto-repricing were not reused.
 
 ## Completed checkpoint — SUP-003 Supplier Orders/Forwarding
 
@@ -453,7 +453,7 @@ Resume with approved checkout intake and Own order lifecycle integration. Do not
 - Supplier Orders now fetches 50 customer orders per page using deterministic `created_at DESC, id DESC` ordering. Canonical supplier fulfillment rows are fetched only for the order IDs in that page. The screen supports load-more, retains the existing supplier/status filters and CSV, and suppresses duplicate order×supplier queue rows.
 - Existing Supplier profiles, guarded user-initiated WhatsApp handoff, finance ledger and non-financial operational dashboard remain unchanged.
 - Important incomplete work: owner-confirmed Supplier pricing needs a configurable percentage applied to supplier purchase cost, a separate per-product delivery charge, and immutable order-time snapshots delivered through the trusted backend/catalogue/checkout contract shared by User App and Website. Target currently has no corresponding write/snapshot/checkout contract. Do not add Android-only calculations or pretend the current `products.price` is this approved pricing policy.
-- Supplier API import/sync still needs verified per-provider contracts and server-side credential vault. Fulfillment status writes still need approved transition policy and guarded RPC. Supplier COD/adjustments remain blocked by missing schema and delivery-payer policy.
+- ResellHat API import/sync code and server-side credential vault are implemented; Edge Function v3 is active. Actual import awaits API-key configuration. Fulfillment status writes still need approved transition policy and guarded RPC. Supplier COD/adjustments remain blocked by missing schema and delivery-payer policy.
 - Code changes are **CODE COMPLETE / NOT VERIFIED** for paging only. No tests/build/lint/device checks, migration application or live Supabase mutation.
 
 
@@ -525,3 +525,11 @@ Initial data note: current `reseller_business` counts are zero for reseller prof
 Source catalogue prerequisite: current approved `public.products` table count is zero (no active Own or Supplier source products). The existing Reseller source sync is wired but has nothing to import yet. Populate real Own/Supplier source records before running sync; do not invent/demo-seed products.
 
 Reseller policy is intentionally unconfigured (`reseller_business.policy_settings` has no row). The website catalogue fails closed until Admin sets pricing/markup and reseller-borne delivery. Payout eligibility remains a separate Admin policy gate. Do not invent financial defaults.
+
+## Latest Supplier import handoff — 2026-12-29
+
+- Target main includes the `resellhat-sync` Edge Function fix (commit `a6a1b7af7106c77907efe00b2021db3d31c1498c`); Supabase deployment is ACTIVE version 3 with `verify_jwt=true`.
+- The integration schema/RPC/index migrations are confirmed applied to approved project `bxffcrmelmrtircrmipp`.
+- The Supplier Catalogue screen already has `ResellHat API সেটআপ` and `ResellHat পণ্য Sync` actions. API key is stored only in `private.supplier_integration_secrets` via the Edge Function.
+- Live database has no ResellHat credential and no supplier products yet. Next action: Admin enters the provider API key in the app, then triggers Sync. Never request the key in chat or commit it. Newly imported products stay inactive until Admin explicitly activates them.
+- Supplier commercial pricing migration `20261229159500` and order-time/User App/Website commercial snapshots remain separate incomplete work; do not conflate with product ingestion.
