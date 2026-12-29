@@ -248,3 +248,11 @@ Status: source CODE COMPLETE / NOT VERIFIED; migration NOT APPLIED.
 - [ ] Run dependency, contract, RLS, permission, failure-isolation and regression tests; record evidence per feature.
 - [ ] Obtain explicit owner approval before destructive legacy-table cleanup or irreversible production cutover. No legacy data/table deletion is authorized by this audit.
 - [ ] Whole-app independence acceptance: every feature PASS with evidence; no FAIL/NOT VERIFIED items remain before unrelated development resumes.
+
+
+## Independence remediation progress — 2026-12-29
+- [x] Remove Global Overview's direct concrete Own/Supplier repository dependencies; make the Admin overview navigation-only.
+- [ ] Continue feature/import/call graph remediation beyond the overview; audit remaining cross-feature dependencies such as activity reporting and integration adapters.
+- [ ] Build and safely migrate isolated Own and Supplier database namespaces, preserving all existing production records.
+- [ ] Verify RLS, grants, RPC ownership, permissions and failure isolation for all three business models.
+- [ ] Build/tests remain paused under owner instruction; current code change is NOT VERIFIED.
