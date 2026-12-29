@@ -97,3 +97,15 @@ Latest explicit owner decision → docs/BUSINESS_RULES.md → MASTER_INSTRUCTION
 - [ ] Add approved Supplier fulfilment status/tracking writes only after the transition policy and guarded RPC contract are finalized.
 - [ ] Supplier COD settlement/adjustments remain blocked until schema, delivery payer/advance policy and reconciliation rules are explicitly approved.
 - [ ] Complete authorized build/test/security verification; tests/builds remain paused under the current owner instruction.
+
+## Supplier Business commercial checkout snapshot — 2026-12-29
+
+- [x] Add trusted order-insert snapshot migration for supplier purchase cost, configured percentage, customer-facing product price and per-product delivery charge.
+- [x] Preserve the aggregate supplier delivery amount as a distinct order field and include it in payable/order totals without merging it into the general delivery configuration.
+- [x] Fail closed when supplier purchase-cost or percentage-pricing configuration is missing.
+- [ ] Apply migration only after approved live-database access/change authorization.
+- [ ] Point User App and Website at the approved Supabase project and integrate their checkout/catalogue against the approved target contract. Both currently reference the legacy project; do not write to it.
+- [ ] Complete supplier API sync only after provider API contracts and server-side credential storage are confirmed.
+- [ ] Complete fulfillment transitions only after explicit lifecycle policy is approved.
+
+Status: migration source CODE COMPLETE / NOT VERIFIED; checkout integration and live schema remain NOT COMPLETE.
