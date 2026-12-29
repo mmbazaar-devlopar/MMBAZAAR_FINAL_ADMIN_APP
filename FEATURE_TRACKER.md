@@ -1171,11 +1171,12 @@ Status: source CODE COMPLETE / NOT VERIFIED; migration NOT APPLIED.
 
 - [x] Confirm User App and Website call `place_order_with_guest_token` and submit product IDs in cart item `id` fields.
 - [x] Confirm final Supabase currently has no `place_order_with_guest_token` function and live product/order tables are empty.
-- [ ] Define and implement versioned Own order intake into canonical `own_business.orders` / `own_business.order_items` with authenticated/guest access, server-validated pricing and order-time ownership snapshots.
+- [x] Define canonical `own_business.orders` / `own_business.order_items` schema and Admin read-model source.
+- [ ] Implement versioned authenticated/guest checkout intake with server-validated pricing and order-time ownership snapshots after checkout rules are approved.
 - [ ] Integrate User App and Website with the approved Own order intake contract without copying secrets or trusting client financial totals.
 - [ ] Define checkout delivery charge, tax/coupon, payment verification and mixed-basket split rules before implementation.
 
-Status: BLOCKED on checkout business rules and client/backend contract; transitional Admin read models remain read-only over legacy `public.orders` and do not satisfy final independent order storage.
+Status: canonical schema/read model CODE COMPLETE / NOT VERIFIED; migration NOT APPLIED. Checkout intake remains BLOCKED on business rules and client/backend contract.
 
 
 ## Own Business canonical product/inventory/order storage — 2026-12-29
