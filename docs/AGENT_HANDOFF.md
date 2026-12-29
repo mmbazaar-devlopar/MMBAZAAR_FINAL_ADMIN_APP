@@ -340,3 +340,11 @@ The owner requires silent autonomous execution. Do not send routine progress, mi
 
 - Reseller order queue now supports CSV sharing for the currently loaded page and displays the recorded customer collection history/total in order details. No revenue or reseller payout is inferred.
 - Safe Reseller catalogue projection includes configured delivery scope and the caller's effective markup with customer-facing prices; source base price and supplier cost remain excluded.
+
+## Latest Own Business continuation — 2026-12-29
+
+- Own Finance expense repository now uses dedicated Own Business RPCs rather than shared `public.expenses`.
+- Migration source `20261229150000_own_business_isolated_expense_ledger.sql` creates `own_business.expenses`, guarded cursor-paginated read and validated add RPCs, and revokes direct client table/schema access.
+- Migration is committed but NOT APPLIED to live Supabase. Existing shared expense records were not moved or deleted. Do not report this as live-ready.
+- Own Orders remains safely fail-closed; no reliable order-item-to-product ownership mapping is exposed by the verified current contract, and live orders/products currently contain no records to inspect for item shape. Do not infer ownership from generic source fields or product titles.
+- Continue Own Business work from the earliest unblocked capability; do not repeat the completed product/inventory/purchase implementation. Owner has paused routine tests/builds, so source remains NOT VERIFIED.
