@@ -287,6 +287,8 @@ class OwnBusinessWorkspaceActivity : Activity() {
             override fun search(value: String) = financeController.search(value)
             override fun searchCollections(value: String) = financeController.searchCollections(value)
             override fun add(title: String, amount: String) = financeController.addExpense(title, amount)
+            override fun recordCollection(orderId: String, amount: String, method: String, reference: String, note: String) =
+                financeController.recordCustomerCollection(orderId, amount, method, reference, note)
             override fun loadMore() = financeController.loadMore()
             override fun loadMoreCollections() = financeController.loadMoreCollections()
         })
