@@ -44,3 +44,6 @@ Latest explicit owner decision → docs/BUSINESS_RULES.md → MASTER_INSTRUCTION
 - [ ] Implement customer identity/profile writes only with a dedicated Own customer master and approved identity rules; current directory is read-only order-derived data.
 - [x] Replace fixed 100-row Own purchase history with a strict Own-only paginated RPC and load-more UI.
 - [ ] Apply migration `20261229155000_own_business_purchase_history_pagination.sql` after live-access/security approval.
+- [x] Add an append-only, Finance-guarded Own customer collection recording RPC and confirmation-gated Finance UI for actual receipts on complete all-Own orders.
+- [ ] Apply migration `20261229156000_own_business_customer_collection_recording.sql` after live-access/security approval.
+- [ ] Add request-level idempotency to receipt recording before enabling automatic retry of ambiguous network outcomes.
