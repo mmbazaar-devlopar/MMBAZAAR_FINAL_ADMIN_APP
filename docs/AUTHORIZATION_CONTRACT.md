@@ -116,3 +116,9 @@ Added test-source coverage for Admin, Manager, Order Manager and Product Manager
 ## Supabase project origin validation — 2026-12-29
 
 The shared Auth configuration now constrains the project URL to an HTTPS origin with a host and rejects embedded user-info, non-root path, query, fragment and surrounding whitespace. This reduces risk of credential-bearing transport requests being configured against malformed URLs. Test source covers valid and invalid origin cases; a standalone Kotlin/JDK smoke harness passed 7 assertions. Repository JUnit/Android build and live endpoint tests were not run. No backend change.
+
+## Supabase token lifetime validation — 2026-12-29
+
+The Auth adapter rejects token payloads with no usable expiry, non-positive expires_in, an absolute expires_at at or before the current clock, or overflow while calculating relative expiry. This check occurs before the token pair is persisted, preventing malformed/expired responses from becoming the locally stored session. Fake-transport test source covers missing, zero and past expiry values.
+
+These are source-level safeguards only. The test has not been executed; Gradle/JUnit, Android compilation, live refresh and device/Keystore checks remain NOT RUN. No backend or production setting was changed.
