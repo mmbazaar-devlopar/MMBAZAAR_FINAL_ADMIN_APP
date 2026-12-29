@@ -54,3 +54,7 @@ Supplier tracking metadata is written through a Supplier-specific authenticated 
 - Website order writes target `reseller_business.orders` and `order_items`, never Own or Supplier order tables. Order-time source, price, markup and delivery snapshots remain immutable for Admin accounting.
 - Customer product payable is separate from reseller-borne delivery cost. Delivery cost reduces the reseller's margin/entitlement; it is not silently added to the customer's product payable.
 - Production hosting is a static SPA on a dedicated Firebase Hosting site, separate from the main MM BAZAAR default site. Legacy Express API Hub routes are not deployed; API key/Webhook management is disabled until migrated into `reseller_business`.
+
+## Live independence audit status — 2026-12-29
+
+The live approved Supabase project was inspected read-only. It currently has reseller_business but no own_business or supplier_business schema. Own and Supplier records remain in shared public tables and several legacy foreign keys cross business ownership boundaries. The Android Global Overview repository also directly injects concrete Own and Supplier repositories. Therefore the app is not yet fully independent. See docs/INDEPENDENCE_AUDIT.md Section 7 for evidence and the required additive migration/refactor sequence. Do not perform destructive data moves or legacy cleanup without explicit owner approval.
