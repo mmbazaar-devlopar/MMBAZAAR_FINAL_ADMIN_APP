@@ -952,3 +952,10 @@ Own Products catalogue code scope is complete: list, metadata search, category/s
 - Restored purchase-history rendering inside `OwnPurchaseView.render`; the history branch had been outside the function scope and prevented the screen source from being valid Kotlin.
 - Product cards, purchase outcome safeguards and the existing 100-record history projection are preserved.
 - Status: source correction committed; **NOT VERIFIED** (no build/tests run per owner instruction).
+
+### OWN-005 Own Finance view source correction — 2026-12-29
+
+- Removed a duplicate `csvCell` helper declaration in `OwnFinanceView`, leaving one shared CSV-escaping implementation for both expense and collection exports.
+- Corrected Finance Summary line breaks so the separate loaded-ledger totals render as distinct lines rather than literal escape characters.
+- No financial formula, data scope, backend contract or sector attribution changed.
+- Status: source correction committed; **NOT VERIFIED** (no build/tests run per owner instruction).
