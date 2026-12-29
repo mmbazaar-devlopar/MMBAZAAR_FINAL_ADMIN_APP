@@ -752,3 +752,21 @@ The inventory adapter's former direct /rest/v1/own_products read was stale becau
 **Delivery cadence:** group dependency-ready work into coherent end-to-end batches; use approximately 80/20 implementation-to-focused-verification/documentation as a planning guide. Run focused checks during work and consolidated applicable regression checks at batch boundaries. Continue the next unblocked capability within the session where practical. Security, Auth/RLS, permissions, financial reconciliation and integration tests remain risk-driven mandatory checks.
 
 **Reporting:** update tracker/status/handoff/independence at meaningful batch boundaries, not after every file. Keep chat updates concise. This policy reduces duplicate effort but does not relax Git, business-policy, backend, production-safety, testing or acceptance rules.
+
+
+## 29. OWN-007 Finance and expenses source/backend audit — 2026-12-29
+
+**Source classification:** `EXISTING_BUT_INCORRECT_OR_INCOMPLETE`. Old Admin source contains Finance domain, data repository, ViewModel, UI, expense list/add/delete and financial metrics. Exact source paths:
+- `feature/finance/finance-data/src/main/kotlin/com/mmbazaar/admin/data/finance/SupabaseFinanceRepository.kt`
+- `feature/finance/finance-domain/src/main/kotlin/com/mmbazaar/admin/domain/finance/FinanceRepository.kt`
+- `feature/finance/finance-domain/src/main/kotlin/com/mmbazaar/admin/domain/finance/FinanceMetricsPolicy.kt`
+- `feature/finance/finance-ui/src/main/kotlin/com/mmbazaar/admin/ui/finance/FinanceViewModel.kt`
+- `feature/finance/finance-ui/src/main/kotlin/com/mmbazaar/admin/ui/finance/FinanceFragment.kt`
+
+Observed source behavior: expenses are paginated (500 rows per page for full fetch; separate bounded page method), newest-first, searchable, addable with nonblank title and positive finite amount, and deletable. Expense add also attempts a best-effort activity log. Finance metrics combine an authoritative server summary with delivered/non-refunded App/Web customer-payable attribution and supplier ledger values. Preserve the sector-specific metric labels and do not reinterpret supplier product sales as MM BAZAAR cash received.
+
+Live target backend evidence: `public.expenses` has columns `id, title, amount, by, created_at, created_by`; RLS is enabled and its sole policy is authenticated `ALL` guarded by `private.can_manage_finance()`. The live predicate is `private.current_admin_role() in ('admin','manager')`. No expense-specific RPC exists. The live database has no expense rows. Existing Target Android tree has no Finance/Expenses feature implementation or finance permission action.
+
+**Target mapping:** OWN-007 remains AUDITED, not migrated. Canonical owner: Own Business Finance/Expenses. Implement a read/add flow behind an explicit Admin/Manager finance permission and RLS. Do not migrate the old hard-delete behavior: posted financial history must be corrected by traceable reversals/adjustments, and no approved expense reversal policy or backend contract is present. Finance metrics need their own verified summary contract and reconciliation before display. Do not add supplier/reseller amounts into Own Business expenses or revenue.
+
+Checks: read-only source file inspection; read-only live schema, RLS policy and finance predicate inspection; Target tree inspection. No database mutation, application code change, authenticated RPC test or Android build/test was run. OWN-007 is not VERIFIED or ACCEPTED.
