@@ -37,3 +37,10 @@ Pricing, delivery and payout sections are configured independently. No settings 
 - Direct anon/authenticated table access is revoked and RLS is enabled. Admin RPCs: `admin_get_reseller_catalogue()` and `admin_save_reseller_catalogue_product(jsonb)`.
 - Publishing requires configured Reseller pricing and delivery policy. Backend validates markup against configured bounds and uses product-level markup only when scope is `per_product`; other scopes use the configured default. The catalogue table never queries Own/Supplier tables.
 - Migrations: `20261229110000_reseller_isolated_catalogue.sql`, `20261229111000_reseller_catalogue_policy_enforcement.sql` (applied to `bxffcrmelmrtircrmipp`).
+
+
+## Reseller source snapshot sync (2026-12-29)
+- Admin RPC `admin_sync_reseller_source_snapshot(jsonb)` upserts versioned source product snapshots into `reseller_business.catalogue_products`.
+- Existing Reseller-owned `markup_percent`, `delivery_charge_override` and `published` state are preserved on source refresh. New source products are created as unpublished drafts.
+- Inactive source products are marked in the snapshot and automatically unpublished. Source disappearance is not treated as deletion until a verified source-removal contract exists.
+- The RPC is Admin-only. Migrations `20261229112000_reseller_source_snapshot_sync.sql` and `20261229113000_reseller_source_deactivation_guard.sql` applied to `bxffcrmelmrtircrmipp`.
