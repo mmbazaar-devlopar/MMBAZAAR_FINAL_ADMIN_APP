@@ -644,3 +644,7 @@ These tests are source changes only and remain NOT RUN. Android SDK/build execut
 ## 18. OWN-007 Finance UI continuation — 2026-12-29
 
 Latest Finance screen hardening is in main commit `b1600e0ce647d9a3ed224a9dcd8c6f0861e9aee4`: add-expense is disabled while a request is in progress, successful-save messaging remains visible if the post-save refresh fails, empty ledger and no-search-match states are distinct, and description input is capped at 240 characters. Source readback verified. Continue Finance; no Supabase mutation. Build/UI runtime verification and the previously documented finance summary/collection and expense correction policy gates remain open.
+
+## OWN-007 Finance regression hardening — 2026-12-29
+
+Added controller coverage proving a second expense submission and concurrent reload are ignored while the first write is in flight. Expanded repository coverage for blank/overlong descriptions, amounts exceeding two decimal places, and propagation of denied expense inserts. Commits: `fd55fc8813cc62f24ac1ac4272c287760abe6ec6`, `36f0a810c4282ec5ba22389a7552dab67c5413c9`. Both test files were re-fetched and exact-content verified. These tests have not been executed: Android SDK/build execution remains unavailable, and no push-triggered workflow run was returned for the latest commit. OWN-007 remains IN PROGRESS / NOT VERIFIED / NOT ACCEPTED; approved finance collection/metric semantics, traceable correction policy, and Android/JUnit runtime verification remain open. No Supabase mutation.
