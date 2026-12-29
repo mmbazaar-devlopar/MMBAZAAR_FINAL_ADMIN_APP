@@ -900,3 +900,10 @@ Still incomplete: authenticated reseller account binding, client-safe per-resell
 - Added a dedicated Own customer contact projection derived from complete all-Own orders only; identity grouping prefers user ID, then normalized phone, then an order-specific fallback.
 - Added Own-only customer domain/repository/controller/view, debounced search, pagination, CSV export and a separate Own workspace navigation entry. It does not expose Supplier, Reseller or mixed-order contacts and does not mutate customer identities.
 - Migration `20261229154000_own_business_customer_contact_projection.sql` is NOT APPLIED to live Supabase. Source is CODE COMPLETE / NOT VERIFIED; no live data/schema change.
+
+
+## 2026-12-29 — Own Business purchase history pagination
+
+- Replaced the fixed latest-100 purchase-history projection with a dedicated strict Own-only paginated RPC source.
+- Own Purchases controller/view now load 50-row pages and expose a load-more action; confirmed purchase writes refresh the first history page. The query excludes supplier and unclassified product records.
+- Migration `20261229155000_own_business_purchase_history_pagination.sql` is NOT APPLIED to live Supabase. Source is CODE COMPLETE / NOT VERIFIED.
