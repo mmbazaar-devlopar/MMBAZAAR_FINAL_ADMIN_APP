@@ -39,6 +39,10 @@ Only neutral technical infrastructure may be shared (app shell, authentication/s
 
 This is a binding owner decision. Reconcile implementation and feature acceptance against BUSINESS_RULES.md section 1.1 and MASTER_ARCHITECTURE.md section 3.0. Continue Own Business as the active coding priority; Supplier and Reseller remain separate future workspaces, not shared variants of Own Business.
 
+### New explicit Own Business ownership decision — 2026-12-29
+
+MM BAZAAR directly owns its Own Business products and is responsible for their full lifecycle. Every order attributable to MM BAZAAR-owned products, including order administration, fulfilment and delivery/courier coordination and related Own Business records/costs, belongs to MM BAZAAR. Supplier-owned product orders and Reseller-submitted orders remain separate. Do not classify every row from a global Admin order RPC as Own; use verified order-item-to-product ownership. The current Own Orders screen remains fail-closed until that reliable relationship is available. This decision establishes business ownership but does not authorize guessing payment, revenue, delivery pricing/payer allocation for mixed baskets, refunds or status-transition policies.
+
 ## Business invariants
 - Supplier-collected COD is never MM BAZAAR Cash Received or Revenue.
 - Recognize supplier Earned Profit only when Delivered and configured/agreed commission is confirmed due.
