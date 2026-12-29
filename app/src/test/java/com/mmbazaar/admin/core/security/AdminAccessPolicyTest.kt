@@ -21,6 +21,7 @@ class AdminAccessPolicyTest {
         assertTrue(AdminAccessPolicy.allows(staff(AdminRole.MANAGER), AdminAction.MANAGE_PRODUCTS))
         assertTrue(AdminAccessPolicy.allows(staff(AdminRole.MANAGER), AdminAction.MANAGE_ORDERS))
         assertTrue(AdminAccessPolicy.allows(staff(AdminRole.MANAGER), AdminAction.MANAGE_USERS))
+        assertTrue(AdminAccessPolicy.allows(staff(AdminRole.MANAGER), AdminAction.MANAGE_FINANCE))
         assertFalse(AdminAccessPolicy.allows(staff(AdminRole.MANAGER), AdminAction.MANAGE_STAFF))
     }
 
@@ -28,12 +29,14 @@ class AdminAccessPolicyTest {
         assertTrue(AdminAccessPolicy.allows(staff(AdminRole.ORDER_MANAGER), AdminAction.MANAGE_ORDERS))
         assertTrue(AdminAccessPolicy.allows(staff(AdminRole.ORDER_MANAGER), AdminAction.MANAGE_USERS))
         assertFalse(AdminAccessPolicy.allows(staff(AdminRole.ORDER_MANAGER), AdminAction.MANAGE_PRODUCTS))
+        assertFalse(AdminAccessPolicy.allows(staff(AdminRole.ORDER_MANAGER), AdminAction.MANAGE_FINANCE))
         assertFalse(AdminAccessPolicy.allows(staff(AdminRole.ORDER_MANAGER), AdminAction.MANAGE_SETTINGS))
     }
 
     @Test fun productManagerCannotManageOrdersOrUsers() {
         assertTrue(AdminAccessPolicy.allows(staff(AdminRole.PRODUCT_MANAGER), AdminAction.MANAGE_PRODUCTS))
         assertFalse(AdminAccessPolicy.allows(staff(AdminRole.PRODUCT_MANAGER), AdminAction.MANAGE_ORDERS))
+        assertFalse(AdminAccessPolicy.allows(staff(AdminRole.PRODUCT_MANAGER), AdminAction.MANAGE_FINANCE))
         assertFalse(AdminAccessPolicy.allows(staff(AdminRole.PRODUCT_MANAGER), AdminAction.MANAGE_USERS))
     }
 
@@ -42,6 +45,7 @@ class AdminAccessPolicyTest {
         assertTrue(AdminAccessPolicy.allows(admin, AdminAction.MANAGE_STAFF))
         assertTrue(AdminAccessPolicy.allows(admin, AdminAction.MANAGE_SETTINGS))
         assertTrue(AdminAccessPolicy.allows(admin, AdminAction.VIEW_ACTIVITY))
+        assertTrue(AdminAccessPolicy.allows(admin, AdminAction.MANAGE_FINANCE))
         assertFalse(AdminAccessPolicy.allows(staff(AdminRole.MANAGER), AdminAction.VIEW_ACTIVITY))
     }
 
