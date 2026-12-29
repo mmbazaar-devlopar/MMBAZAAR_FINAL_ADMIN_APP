@@ -42,6 +42,14 @@ data class OwnOrderSummary(val orderCount: Int, val storedOrderTotal: BigDecimal
 
 interface OwnOrderRepository {
     suspend fun fetchOrders(): List<OwnOrder>
+
+    /** Bounded page for the Own queue. The default keeps existing test/fake adapters source-compatible. */
+    suspend fun fetchOrdersPage(offset: Int, limit: Int): List<OwnOrder> {
+        require(offset >= 0) { "Order page offset cannot be negative." }
+        require(limit in 1..100) { "Order page size must be between 1 and 100." }
+        return fetchOrders().drop(offset).take(limit)
+    }
+
     suspend fun fetchSummary(): OwnOrderSummary
 }
 
