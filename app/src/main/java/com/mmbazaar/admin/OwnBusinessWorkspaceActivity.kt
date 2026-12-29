@@ -16,6 +16,8 @@ import com.mmbazaar.admin.feature.ownbusiness.dashboard.presentation.OwnDashboar
 import com.mmbazaar.admin.feature.ownbusiness.dashboard.presentation.OwnDashboardView
 import com.mmbazaar.admin.feature.ownbusiness.orders.presentation.OwnOrdersView
 import com.mmbazaar.admin.feature.ownbusiness.orders.presentation.OwnOrdersController
+import com.mmbazaar.admin.feature.ownbusiness.customers.presentation.OwnCustomerController
+import com.mmbazaar.admin.feature.ownbusiness.customers.presentation.OwnCustomerView
 import com.mmbazaar.admin.feature.ownbusiness.finance.presentation.OwnFinanceController
 import com.mmbazaar.admin.feature.ownbusiness.finance.presentation.OwnFinanceView
 import com.mmbazaar.admin.feature.ownbusiness.products.data.OwnProductImageContentReader
@@ -47,6 +49,7 @@ class OwnBusinessWorkspaceActivity : Activity() {
     private var financeView: OwnFinanceView? = null
     private var dashboardView: OwnDashboardView? = null
     private var ordersView: OwnOrdersView? = null
+    private var customerView: OwnCustomerView? = null
 
     private val app get() = application as AdminApplication
     private val dashboardController by lazy {
@@ -71,6 +74,9 @@ class OwnBusinessWorkspaceActivity : Activity() {
     }
     private val ordersController by lazy {
         OwnOrdersController(requireNotNull(app.ownOrderRepository), scope)
+    }
+    private val customerController by lazy {
+        OwnCustomerController(requireNotNull(app.ownCustomerRepository), scope)
     }
     private val financeController by lazy {
         OwnFinanceController(requireNotNull(app.ownExpenseRepository), scope)
@@ -121,6 +127,7 @@ class OwnBusinessWorkspaceActivity : Activity() {
         navItems.addView(navButton("স্টক") { showInventory() })
         navItems.addView(navButton("ক্রয়") { showPurchases() })
         navItems.addView(navButton("অর্ডার") { showOrders() })
+        navItems.addView(navButton("গ্রাহক") { showCustomers() })
         navItems.addView(navButton("Finance") { showFinance() })
         header.addView(HorizontalScrollView(this).apply {
             isHorizontalScrollBarEnabled = false
@@ -156,6 +163,7 @@ class OwnBusinessWorkspaceActivity : Activity() {
         scope.launch { purchaseController.state.collect { purchaseView?.render(it) } }
         scope.launch { financeController.state.collect { financeView?.render(it) } }
         scope.launch { ordersController.state.collect { ordersView?.render(it) } }
+        scope.launch { customerController.state.collect { customerView?.render(it) } }
     }
 
     private fun showDashboard() {
@@ -254,6 +262,20 @@ class OwnBusinessWorkspaceActivity : Activity() {
         body.addView(view, fill())
         notice.text = "শুধু নিশ্চিত Own product ownership-যুক্ত অর্ডার"
         ordersController.load()
+    }
+
+    private fun showCustomers() {
+        if (!allowed(AdminAction.MANAGE_ORDERS)) return
+        body.removeAllViews()
+        val view = OwnCustomerView(this, object : OwnCustomerView.Actions {
+            override fun reload() = customerController.load()
+            override fun search(value: String) = customerController.search(value)
+            override fun loadMore() = customerController.loadMore()
+        })
+        customerView = view
+        body.addView(view, fill())
+        notice.text = "শুধু Own Business অর্ডারভিত্তিক গ্রাহক"
+        customerController.load()
     }
 
     private fun showFinance() {
