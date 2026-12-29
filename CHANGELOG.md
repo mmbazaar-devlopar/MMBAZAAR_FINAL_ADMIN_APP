@@ -64,3 +64,8 @@
 ## 2026-12-29 — Reseller operational dashboard
 - Added a separate Reseller dashboard with isolated operational counts and pricing/delivery/payout configuration indicators.
 - Wired dashboard as the default Reseller workspace screen. Backend RPC is included in the pending order migration and is not live-applied.
+
+
+## 2026-12-29 — Reseller customer collection event ledger source
+- Added append-only Admin-recorded customer collection events, history/total projection in the Reseller order queue and a confirmation step before recording actual receipts.
+- Collection entries remain separate from revenue recognition, reseller payable and payout. Migration is not live-applied; no tests/build checks were run.
