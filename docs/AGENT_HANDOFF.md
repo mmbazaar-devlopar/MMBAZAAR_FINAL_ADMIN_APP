@@ -508,3 +508,11 @@ Target implementation commit: 380a940bcba6549a33a7bc89bf28b98bdf58a5c4; test com
 The shared Supabase Auth token parser now accepts `expires_at` and `expires_in` only as non-negative integral JSON numbers representable by a signed 64-bit integer. Fractional, quoted-string, missing, zero-lifetime, expired and out-of-range values fail closed before token persistence. Added regression test-source cases for fractional, string and overflow expiry values. This tightens response parsing only; it does not change the Supabase backend or live authorization.
 
 Target commits: implementation 0dc8c82995e43fd77357857d5692300649d19290; tests e99e9799c50c89a6c30a8b11469ff7d10a2a3be0. Both files were fetched before their sequential writes and reread with exact content equality. Repository JUnit/Gradle/Android compile and runtime tests remain NOT RUN; no supported Android toolchain is available in this execution environment. No backend/database/production change and no APK build. CORE-001 remains IN PROGRESS / NOT VERIFIED / NOT ACCEPTED. The live blocked-Admin server predicate issue remains unresolved; business workspaces remain closed.
+
+## Latest handoff — owner confirmed shared Supabase target (2026-12-29)
+
+Owner confirmed project `bxffcrmelmrtircrmipp` as the final shared Supabase backend for all three apps. It is active/healthy but currently empty of application tables, migration history and Edge Functions. Security Advisor has two warnings for `public.rls_auto_enable()`; no live changes were made.
+
+Old Admin, User App and Website source configs still point to `xayxwilczioscmldqxxj`; Target Admin config is environment-driven and not yet set. The former project is not visible to the connected Supabase account and project-detail access returned permission denied. Old Admin repo has 31 incremental migrations, but no complete baseline schema dump was found in inspected migration/SQL paths. Do not create speculative tables or replay those migrations onto the empty target.
+
+**Current blocker:** need read-only access to former Supabase project or a schema-only SQL export (DDL only, no customer/financial rows or credentials). Once supplied, continue schema/caller mapping, create a reviewed baseline migration, verify RLS/grants/RPCs and then coordinate app cutover. No database changes, no source-repo writes, no app config changes, no APK/deployment.
