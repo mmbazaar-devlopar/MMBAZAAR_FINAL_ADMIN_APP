@@ -1,36 +1,67 @@
 package com.mmbazaar.admin
 
 import android.app.Activity
+import android.content.Intent
+import android.graphics.BitmapFactory
 import android.graphics.Color
 import android.graphics.Typeface
+import android.graphics.drawable.GradientDrawable
 import android.os.Bundle
 import android.text.Editable
 import android.text.TextWatcher
+import android.view.View
 import android.view.ViewGroup
+import android.widget.AdapterView
+import android.widget.ArrayAdapter
 import android.widget.Button
 import android.widget.EditText
+import android.widget.ImageView
 import android.widget.LinearLayout
 import android.widget.ScrollView
+import android.widget.Spinner
 import android.widget.TextView
 import com.mmbazaar.admin.core.auth.AdminSessionState
 import com.mmbazaar.admin.core.security.AdminAccessPolicy
 import com.mmbazaar.admin.core.security.AdminAction
 import com.mmbazaar.admin.feature.supplier.domain.SupplierCatalogProduct
+import com.mmbazaar.admin.feature.supplier.domain.SupplierProfile
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.cancel
 import kotlinx.coroutines.launch
+import java.io.ByteArrayOutputStream
+import java.net.URL
+import java.util.Locale
+import java.util.concurrent.Executors
+import java.util.concurrent.atomic.AtomicInteger
+import javax.net.ssl.HttpsURLConnection
 
-/** Supplier-owned catalogue only. This screen never edits own-business inventory or prices. */
+/** Supplier-owned catalogue. Prices and stock are read-only until approved server contracts exist. */
 class SupplierCatalogActivity : Activity() {
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate)
+    private val imageExecutor = Executors.newSingleThreadExecutor()
+    private val imageRequestIds = AtomicInteger(0)
     private val app get() = application as AdminApplication
     private val products = mutableListOf<SupplierCatalogProduct>()
+    private var suppliers: List<SupplierProfile> = emptyList()
+    private var supplierNames: Map<String, String> = emptyMap()
     private lateinit var content: LinearLayout
     private lateinit var search: EditText
     private lateinit var status: TextView
+    private lateinit var supplierFilter: Spinner
+    private lateinit var categoryFilter: Spinner
+    private lateinit var activeFilter: Spinner
+    private lateinit var stockFilter: Spinner
+    private lateinit var sortFilter: Spinner
     private var query = ""
+    private var selectedSupplierId: String? = null
+    private var selectedCategory = ALL
+    private var selectedActive = "all"
+    private var selectedStock = "all"
+    private var selectedSort = "recent"
+    private var suppressFilters = false
+    private var loading = false
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -45,6 +76,7 @@ class SupplierCatalogActivity : Activity() {
 
     override fun onDestroy() {
         scope.cancel()
+        imageExecutor.shutdownNow()
         super.onDestroy()
     }
 
@@ -58,13 +90,14 @@ class SupplierCatalogActivity : Activity() {
         }
         root.addView(text("MM BAZAAR  /  SUPPLIER BUSINESS", 12f, MUTED))
         root.addView(text("সাপ্লায়ার পণ্য ক্যাটালগ", 23f, INK, true))
-        root.addView(text("সাপ্লায়ারের পণ্য, ক্রয়মূল্য, বিক্রয়মূল্য ও স্টক। এটি নিজস্ব ব্যবসার ইনভেন্টরি নয়।", 12f, MUTED))
+        root.addView(text("সাপ্লায়ারের পণ্য, ক্রয়মূল্য, বিক্রয়মূল্য ও সরবরাহকারীর স্টক। নিজস্ব ইনভেন্টরি থেকে সম্পূর্ণ আলাদা।", 12f, MUTED))
         val actions = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL }
         actions.addView(button("ফিরে যান") { finish() }, LinearLayout.LayoutParams(0, dp(44), 1f))
         actions.addView(button("রিফ্রেশ") { load() }, LinearLayout.LayoutParams(0, dp(44), 1f))
+        actions.addView(button("CSV এক্সপোর্ট") { shareCsv() }, LinearLayout.LayoutParams(0, dp(44), 1f))
         root.addView(actions)
         search = EditText(this).apply {
-            hint = "পণ্যের নাম, ব্র্যান্ড বা ক্যাটাগরি খুঁজুন"
+            hint = "পণ্যের নাম, ব্র্যান্ড, ক্যাটাগরি বা Supplier ID"
             setSingleLine(true)
             addTextChangedListener(object : TextWatcher {
                 override fun beforeTextChanged(s: CharSequence?, start: Int, count: Int, after: Int) = Unit
@@ -76,6 +109,21 @@ class SupplierCatalogActivity : Activity() {
             })
         }
         root.addView(search, LinearLayout.LayoutParams(-1, dp(48)))
+        val firstFilters = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL }
+        supplierFilter = spinner()
+        categoryFilter = spinner()
+        firstFilters.addView(supplierFilter, LinearLayout.LayoutParams(0, dp(48), 1f).apply { marginEnd = dp(5) })
+        firstFilters.addView(categoryFilter, LinearLayout.LayoutParams(0, dp(48), 1f).apply { marginStart = dp(5) })
+        root.addView(firstFilters)
+        val secondFilters = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL }
+        activeFilter = spinner()
+        stockFilter = spinner()
+        sortFilter = spinner()
+        secondFilters.addView(activeFilter, LinearLayout.LayoutParams(0, dp(48), 1f).apply { marginEnd = dp(4) })
+        secondFilters.addView(stockFilter, LinearLayout.LayoutParams(0, dp(48), 1f).apply { marginHorizontal = dp(4) })
+        secondFilters.addView(sortFilter, LinearLayout.LayoutParams(0, dp(48), 1f).apply { marginStart = dp(4) })
+        root.addView(secondFilters)
+        bindFilters()
         status = text("লোড হচ্ছে…", 13f, MUTED)
         root.addView(status)
         val scroll = ScrollView(this)
@@ -85,59 +133,228 @@ class SupplierCatalogActivity : Activity() {
         setContentView(root)
     }
 
+    private fun bindFilters() {
+        supplierFilter.onItemSelectedListener = listener { position ->
+            if (!suppressFilters) {
+                selectedSupplierId = suppliers.getOrNull(position - 1)?.id
+                render()
+            }
+        }
+        categoryFilter.onItemSelectedListener = listener { position ->
+            if (!suppressFilters) {
+                selectedCategory = categories().getOrNull(position - 1) ?: ALL
+                render()
+            }
+        }
+        activeFilter.adapter = adapter(listOf("সব অবস্থা", "সক্রিয়", "নিষ্ক্রিয়"))
+        activeFilter.onItemSelectedListener = listener { position ->
+            if (!suppressFilters) {
+                selectedActive = listOf("all", "active", "inactive").getOrElse(position) { "all" }
+                render()
+            }
+        }
+        stockFilter.adapter = adapter(listOf("সব স্টক", "স্টকে আছে", "স্টক শেষ"))
+        stockFilter.onItemSelectedListener = listener { position ->
+            if (!suppressFilters) {
+                selectedStock = listOf("all", "available", "empty").getOrElse(position) { "all" }
+                render()
+            }
+        }
+        sortFilter.adapter = adapter(listOf("সর্বশেষ", "নাম A-Z", "ক্রয়মূল্য কম", "ক্রয়মূল্য বেশি", "বিক্রয়মূল্য কম", "বিক্রয়মূল্য বেশি", "স্টক বেশি"))
+        sortFilter.onItemSelectedListener = listener { position ->
+            if (!suppressFilters) {
+                selectedSort = listOf("recent", "title", "purchase_asc", "purchase_desc", "selling_asc", "selling_desc", "stock_desc")
+                    .getOrElse(position) { "recent" }
+                render()
+            }
+        }
+    }
+
     private fun load() {
+        if (loading) return
+        loading = true
         status.text = "সাপ্লায়ার পণ্য লোড হচ্ছে…"
         scope.launch {
-            runCatching { requireNotNull(app.supplierCatalogRepository).fetchProducts() }
-                .onSuccess {
-                    products.clear()
-                    products.addAll(it)
-                    status.text = "${it.size}টি সাপ্লায়ার পণ্য"
-                    render()
-                }
-                .onFailure {
-                    status.text = "লোড করা যায়নি: ${it.message ?: "অজানা সমস্যা"}"
-                    content.removeAllViews()
-                    content.addView(text("সার্ভার থেকে পণ্য পাওয়া যায়নি। আবার রিফ্রেশ করুন।", 14f, Color.rgb(185, 28, 28)))
-                }
+            runCatching {
+                suppliers = runCatching { requireNotNull(app.supplierRepository).fetchSuppliers() }
+                    .getOrDefault(emptyList())
+                supplierNames = suppliers.associate { it.id to it.name }
+                requireNotNull(app.supplierCatalogRepository).fetchProducts()
+            }.onSuccess {
+                products.clear()
+                products.addAll(it)
+                status.text = "ক্যাটালগ আপডেট হয়েছে"
+                renderFilters()
+                render()
+            }.onFailure {
+                status.text = "লোড করা যায়নি: ${it.message ?: "অজানা সমস্যা"}"
+                content.removeAllViews()
+                content.addView(text("সার্ভার থেকে পণ্য পাওয়া যায়নি। সংযোগ যাচাই করে আবার রিফ্রেশ করুন।", 14f, ERROR))
+            }
+            loading = false
+        }
+    }
+
+    private fun renderFilters() {
+        suppressFilters = true
+        supplierFilter.adapter = adapter(listOf("সব সাপ্লায়ার") + suppliers.map { it.name })
+        supplierFilter.setSelection(suppliers.indexOfFirst { it.id == selectedSupplierId }.let { if (it < 0) 0 else it + 1 })
+        val cats = categories()
+        categoryFilter.adapter = adapter(listOf("সব ক্যাটাগরি") + cats)
+        categoryFilter.setSelection(cats.indexOf(selectedCategory).let { if (it < 0) 0 else it + 1 })
+        activeFilter.setSelection(listOf("all", "active", "inactive").indexOf(selectedActive).coerceAtLeast(0))
+        stockFilter.setSelection(listOf("all", "available", "empty").indexOf(selectedStock).coerceAtLeast(0))
+        sortFilter.setSelection(listOf("recent", "title", "purchase_asc", "purchase_desc", "selling_asc", "selling_desc", "stock_desc").indexOf(selectedSort).coerceAtLeast(0))
+        suppressFilters = false
+    }
+
+    private fun categories(): List<String> = products.map { it.category.trim() }
+        .filter(String::isNotEmpty).distinct().sortedBy { it.lowercase(Locale.ROOT) }
+
+    private fun visibleProducts(): List<SupplierCatalogProduct> {
+        val needle = query.trim().lowercase(Locale.ROOT)
+        val filtered = products.filter { product ->
+            (selectedSupplierId == null || product.supplierId == selectedSupplierId) &&
+                (selectedCategory == ALL || product.category.equals(selectedCategory, true)) &&
+                (selectedActive == "all" || product.active == (selectedActive == "active")) &&
+                (selectedStock == "all" || (if (selectedStock == "available") product.stock > 0 else product.stock <= 0)) &&
+                (needle.isBlank() || listOf(
+                    product.title, product.brand, product.category, product.supplierProductId,
+                    supplierNames[product.supplierId].orEmpty()
+                ).any { it.lowercase(Locale.ROOT).contains(needle) })
+        }
+        return when (selectedSort) {
+            "title" -> filtered.sortedBy { it.title.lowercase(Locale.ROOT) }
+            "purchase_asc" -> filtered.sortedBy { it.purchasePrice }
+            "purchase_desc" -> filtered.sortedByDescending { it.purchasePrice }
+            "selling_asc" -> filtered.sortedBy { it.sellingPrice }
+            "selling_desc" -> filtered.sortedByDescending { it.sellingPrice }
+            "stock_desc" -> filtered.sortedByDescending { it.stock }
+            else -> filtered
         }
     }
 
     private fun render() {
         if (!::content.isInitialized) return
         content.removeAllViews()
-        val needle = query.trim().lowercase()
-        val visible = products.filter {
-            needle.isBlank() || listOf(it.title, it.brand, it.category, it.supplierProductId)
-                .any { value -> value.lowercase().contains(needle) }
-        }
+        val visible = visibleProducts()
+        val activeCount = products.count { it.active }
+        val inactiveCount = products.size - activeCount
+        val outOfStock = products.count { it.stock <= 0 }
+        content.addView(text("মোট ${products.size}  •  সক্রিয় $activeCount  •  নিষ্ক্রিয় $inactiveCount  •  স্টক শেষ $outOfStock", 12f, MUTED))
+        content.addView(text("ফিল্টার ফলাফল: ${visible.size} / ${products.size}টি পণ্য", 13f, INK, true))
         if (visible.isEmpty()) {
-            content.addView(text(if (products.isEmpty()) "এখনো কোনো সাপ্লায়ার পণ্য নেই।" else "এই অনুসন্ধানে পণ্য পাওয়া যায়নি।", 14f, MUTED))
+            content.addView(text(if (products.isEmpty()) "এখনো কোনো সাপ্লায়ার পণ্য নেই।" else "এই অনুসন্ধান বা ফিল্টারে পণ্য পাওয়া যায়নি।", 14f, MUTED))
+            status.text = "ক্যাটালগে ${products.size}টি পণ্য"
             return
         }
         visible.forEach { product ->
             val card = LinearLayout(this).apply {
                 orientation = LinearLayout.VERTICAL
-                setBackgroundColor(Color.WHITE)
+                background = cardBackground()
                 setPadding(dp(14), dp(12), dp(14), dp(12))
-                layoutParams = LinearLayout.LayoutParams(-1, ViewGroup.LayoutParams.WRAP_CONTENT).apply {
-                    bottomMargin = dp(10)
-                }
+                layoutParams = LinearLayout.LayoutParams(-1, ViewGroup.LayoutParams.WRAP_CONTENT).apply { bottomMargin = dp(10) }
             }
             card.addView(text(product.title.ifBlank { "নামহীন পণ্য" }, 16f, INK, true))
+            product.imageUrl.takeIf { it.isNotBlank() }?.let { url ->
+                val preview = ImageView(this).apply {
+                    contentDescription = "পণ্যের ছবি: ${product.title}"
+                    scaleType = ImageView.ScaleType.CENTER_CROP
+                    background = cardBackground()
+                }
+                card.addView(preview, LinearLayout.LayoutParams(-1, dp(156)).apply { topMargin = dp(6) })
+                loadImage(url, preview)
+            }
+            val supplierName = supplierNames[product.supplierId] ?: "অজানা সাপ্লায়ার"
+            card.addView(text("সাপ্লায়ার: $supplierName", 12f, MUTED))
             val meta = listOf(product.brand, product.category).filter(String::isNotBlank).joinToString(" • ")
             if (meta.isNotBlank()) card.addView(text(meta, 12f, MUTED))
             card.addView(text("ক্রয়মূল্য ৳${money(product.purchasePrice)}   বিক্রয়মূল্য ৳${money(product.sellingPrice)}", 13f, INK))
-            card.addView(text("মূল্য ব্যবধান ৳${money(product.margin)}   স্টক: ${product.stock}", 12f, MUTED))
-            card.addView(text("স্ট্যাটাস: ${if (product.active) "সক্রিয়" else "নিষ্ক্রিয়"}   Supplier ID: ${product.supplierProductId.ifBlank { "—" }}", 11f, MUTED))
+            card.addView(text("স্টক: ${product.stock}   •   ${if (product.active) "সক্রিয়" else "নিষ্ক্রিয়"}", 12f, if (product.stock > 0 && product.active) GREEN else ERROR))
+            card.addView(text("Supplier Product ID: ${product.supplierProductId.ifBlank { "—" }}", 11f, MUTED))
             if (product.sizes.isNotEmpty()) card.addView(text("সাইজ: ${product.sizes.joinToString(", ")}", 11f, MUTED))
             if (product.colors.isNotEmpty()) card.addView(text("রং: ${product.colors.joinToString(", ")}", 11f, MUTED))
             content.addView(card)
         }
-        status.text = "${visible.size} / ${products.size}টি পণ্য"
+        status.text = "ফিল্টার ফলাফল ${visible.size}টি"
     }
 
-    private fun money(value: Double) = String.format(java.util.Locale.US, "%.2f", value)
+    private fun loadImage(value: String, target: ImageView) {
+        val uri = runCatching { java.net.URI(value) }.getOrNull() ?: return
+        if (!uri.scheme.equals("https", true) || uri.host.isNullOrBlank() || uri.userInfo != null) return
+        val requestId = imageRequestIds.incrementAndGet()
+        target.tag = "$requestId:$value"
+        imageExecutor.execute {
+            val bitmap = runCatching {
+                val connection = URL(value).openConnection() as HttpsURLConnection
+                connection.connectTimeout = 7_000
+                connection.readTimeout = 7_000
+                connection.instanceFollowRedirects = false
+                try {
+                    require(connection.responseCode in 200..299)
+                    val bytes = ByteArrayOutputStream().use { output ->
+                        connection.inputStream.use { input ->
+                            val buffer = ByteArray(8 * 1024)
+                            var total = 0
+                            while (true) {
+                                val count = input.read(buffer)
+                                if (count < 0) break
+                                total += count
+                                require(total <= 6 * 1024 * 1024)
+                                output.write(buffer, 0, count)
+                            }
+                        }
+                        output.toByteArray()
+                    }
+                    val bounds = BitmapFactory.Options().apply { inJustDecodeBounds = true }
+                    BitmapFactory.decodeByteArray(bytes, 0, bytes.size, bounds)
+                    require(bounds.outWidth > 0 && bounds.outHeight > 0)
+                    var sample = 1
+                    while (bounds.outWidth / sample > 1000 || bounds.outHeight / sample > 1000) sample *= 2
+                    BitmapFactory.decodeByteArray(bytes, 0, bytes.size, BitmapFactory.Options().apply { inSampleSize = sample })
+                } finally {
+                    connection.disconnect()
+                }
+            }.getOrNull()
+            target.post {
+                if (target.tag == "$requestId:$value" && bitmap != null) target.setImageBitmap(bitmap)
+            }
+        }
+    }
+
+    private fun shareCsv() {
+        val rows = visibleProducts()
+        if (rows.isEmpty()) {
+            status.text = "এক্সপোর্ট করার মতো পণ্য নেই।"
+            return
+        }
+        fun csv(value: Any?): String = "\"${value?.toString().orEmpty().replace("\"", "\"\"")}\""
+        val lines = buildList {
+            add(listOf("Product ID", "Supplier", "Supplier Product ID", "Title", "Brand", "Category", "Purchase Price", "Selling Price", "Stock", "Active", "Sizes", "Colors").joinToString(",") { csv(it) })
+            rows.forEach { product ->
+                add(listOf(
+                    product.id, supplierNames[product.supplierId].orEmpty(), product.supplierProductId,
+                    product.title, product.brand, product.category, money(product.purchasePrice),
+                    money(product.sellingPrice), product.stock, product.active,
+                    product.sizes.joinToString("|"), product.colors.joinToString("|")
+                ).joinToString(",") { csv(it) })
+            }
+        }
+        val payload = "\uFEFF" + lines.joinToString("\n")
+        startActivity(Intent.createChooser(Intent(Intent.ACTION_SEND).apply {
+            type = "text/csv"
+            putExtra(Intent.EXTRA_SUBJECT, "MM BAZAAR Supplier Catalogue")
+            putExtra(Intent.EXTRA_TEXT, payload)
+        }, "সাপ্লায়ার ক্যাটালগ শেয়ার করুন"))
+    }
+
+    private fun spinner() = Spinner(this)
+    private fun adapter(items: List<String>) = ArrayAdapter(this, android.R.layout.simple_spinner_dropdown_item, items)
+    private fun listener(onSelected: (Int) -> Unit) = object : AdapterView.OnItemSelectedListener {
+        override fun onNothingSelected(parent: AdapterView<*>?) = Unit
+        override fun onItemSelected(parent: AdapterView<*>?, view: View?, position: Int, id: Long) = onSelected(position)
+    }
+    private fun money(value: Double) = String.format(Locale.US, "%.2f", value)
     private fun text(value: String, size: Float, color: Int, bold: Boolean = false) =
         TextView(this).apply {
             text = value
@@ -151,11 +368,19 @@ class SupplierCatalogActivity : Activity() {
         isAllCaps = false
         setOnClickListener { action() }
     }
+    private fun cardBackground() = GradientDrawable().apply {
+        setColor(Color.WHITE)
+        cornerRadius = dp(14).toFloat()
+        setStroke(dp(1), Color.rgb(226, 232, 240))
+    }
     private fun dp(value: Int) = (value * resources.displayMetrics.density).toInt()
 
     private companion object {
+        const val ALL = "__all__"
         val INK = Color.rgb(15, 23, 42)
         val MUTED = Color.rgb(71, 85, 105)
         val BACKGROUND = Color.rgb(246, 248, 251)
+        val GREEN = Color.rgb(21, 128, 61)
+        val ERROR = Color.rgb(185, 28, 28)
     }
 }
