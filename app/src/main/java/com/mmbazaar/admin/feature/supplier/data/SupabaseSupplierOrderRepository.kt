@@ -19,7 +19,7 @@ class SupabaseSupplierOrderRepository(
 
     override suspend fun fetchQueue(): List<SupplierOrderQueueItem> {
         val orderRows = fetchOrders()
-        val supplierRows = suppliers.fetchSuppliers().associate { it.id to it.name }
+        val supplierRows = suppliers.fetchSuppliers().associateBy { it.id }
         val productSupplierIds = catalogue.fetchProducts().associate { it.id to it.supplierId }
         val fulfillmentRows = fetchFulfillments().associateBy { it.orderId to it.supplierId }
         val result = mutableListOf<SupplierOrderQueueItem>()
@@ -50,7 +50,8 @@ class SupabaseSupplierOrderRepository(
                 result += SupplierOrderQueueItem(
                     orderId = orderId,
                     supplierId = supplierId,
-                    supplierName = supplierRows[supplierId].orEmpty().ifBlank { "সাপ্লায়ার ${supplierId.take(8)}" },
+                    supplierName = supplierRows[supplierId]?.name.orEmpty().ifBlank { "সাপ্লায়ার ${supplierId.take(8)}" },
+                    supplierWhatsapp = supplierRows[supplierId]?.whatsapp.orEmpty(),
                     supplierOrderId = saved?.supplierOrderId.orEmpty(),
                     supplierStatus = saved?.status ?: "not_ordered",
                     courier = saved?.courier.orEmpty(),
