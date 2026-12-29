@@ -455,3 +455,13 @@ Resume with approved checkout intake and Own order lifecycle integration. Do not
 - Important incomplete work: owner-confirmed Supplier pricing needs a configurable percentage applied to supplier purchase cost, a separate per-product delivery charge, and immutable order-time snapshots delivered through the trusted backend/catalogue/checkout contract shared by User App and Website. Target currently has no corresponding write/snapshot/checkout contract. Do not add Android-only calculations or pretend the current `products.price` is this approved pricing policy.
 - Supplier API import/sync still needs verified per-provider contracts and server-side credential vault. Fulfillment status writes still need approved transition policy and guarded RPC. Supplier COD/adjustments remain blocked by missing schema and delivery-payer policy.
 - Code changes are **CODE COMPLETE / NOT VERIFIED** for paging only. No tests/build/lint/device checks, migration application or live Supabase mutation.
+
+
+## Supplier commercial terms continuation — 2026-12-29
+
+- Supplier Management exposes the existing `suppliers.profit_percent` field. Explicitly entering a value persists `pricing_mode='purchase_plus_percentage'`; existing profile edits that leave it blank do not silently reset the configured percentage.
+- Supplier Catalogue displays, edits and exports `products.supplier_delivery_charge` through `admin_set_supplier_product_delivery_charge`.
+- Prepared migration `supabase/migrations/20261229159500_supplier_product_commercial_terms.sql` adds the delivery-charge column, guarded RPC, and database triggers that recalculate supplier `products.price` from purchase cost and configured supplier percentage. The migration is committed but NOT applied to live Supabase.
+- Important remaining gate: the shared checkout/order-write path still needs immutable order-item snapshots of supplier purchase cost, markup percentage, customer price and per-product delivery charge, plus the distinct delivery charge exposed to both User App and Website. Do not claim pricing/checkout integration complete before that contract exists and is implemented.
+- Supplier API import/sync remains blocked on verified per-provider API contracts and server-side credential vault. COD settlement adjustments and supplier status writes remain blocked on missing schema/approved transition policy.
+- No tests/build/lint/device checks and no live Supabase changes were performed.
