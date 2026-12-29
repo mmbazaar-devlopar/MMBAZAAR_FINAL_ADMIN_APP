@@ -21,6 +21,21 @@ The single Admin App contains three separately governed sectors:
 
 Never merge their workflows, financial ownership, ledgers or permissions merely because they share the app or customer/order identifiers.
 
+## 1.1 Strict sector independence — explicit owner decision (2026-12-29)
+
+“Separate” means the complete business workspace and every business-owned capability are separate for each sector, not merely separate ledgers or a sector filter on shared screens.
+
+- Own Business, Supplier Business and Reseller Business each have their own dashboard, products/catalogue, orders, customers/contacts, operational workflows, reports, finance, collections/payables/settlements, expenses/costs, refunds/adjustments and sector-specific settings wherever that capability applies.
+- Each sector owns its own records, repository/data access, domain rules, calculations, screen state, navigation destinations and action permissions. A sector screen must never display another sector's records as if they belonged to it.
+- A common Android shell, sign-in/session, design-system components, neutral utilities and infrastructure may be shared. These are technical foundations only; they must not merge business screens, data, workflows, permissions, calculations or ledgers.
+- A shared backend table or identifier may be used only where the verified contract explicitly supports sector ownership and enforced isolation. A global/unclassified dataset must not be presented as sector-owned.
+- Cross-sector/global overview is not a substitute for the three separate dashboards. It may exist only as a separately labelled, explicitly authorized overview and must preserve sector attribution and metric meaning.
+- If a capability is not applicable to a sector, mark it not applicable; do not silently route it to another sector's implementation.
+- Enforce isolation in backend authorization/RLS and owning domain boundaries, not only by hiding navigation or filtering UI.
+- Existing shared screens or repositories must be split or wrapped behind sector-owned contracts before being treated as compliant. Do not reuse another sector's business repository, ViewModel, domain model or ledger.
+
+This owner decision is binding and supersedes any weaker interpretation of separate sector workspaces elsewhere in architecture or handoff documents.
+
 ## 2. MM BAZAAR — Own Business
 
 MM BAZAAR owns the products and manages inventory, stock movements, purchase/cost records, sales, customer collection, delivery costs, revenue and profit. Own-product orders, costs, collections, refunds/adjustments and profit remain under Own Business ownership.
