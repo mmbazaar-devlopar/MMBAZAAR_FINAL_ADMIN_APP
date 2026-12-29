@@ -2,8 +2,11 @@ package com.mmbazaar.admin
 
 import android.app.Activity
 import android.graphics.Color
+import android.graphics.LinearGradient
+import android.graphics.Shader
 import android.graphics.Typeface
 import android.view.Gravity
+import android.widget.FrameLayout
 import android.widget.ImageView
 import android.widget.LinearLayout
 import android.widget.TextView
@@ -15,43 +18,85 @@ internal fun Activity.addMmBazaarBrandHeader(
     brandNameColor: Int? = null,
     brandNameSize: Float = 17f,
     brandNameHeavy: Boolean = false,
-    brandNameShadowRadiusDp: Int = 2
+    brandNameShadowRadiusDp: Int = 2,
+    stackedBrandName: Boolean = false,
+    metallicGoldBrandName: Boolean = false
 ) {
     val row = LinearLayout(this).apply {
         orientation = LinearLayout.HORIZONTAL
         gravity = Gravity.CENTER_VERTICAL
         setPadding(0, brandDp(2), 0, brandDp(4))
     }
-    row.addView(ImageView(this).apply {
-        setImageResource(R.drawable.mm_bazaar_gold_logo)
-        scaleType = ImageView.ScaleType.CENTER_CROP
-        contentDescription = "MM BAZAAR golden shopping bag logo"
-        elevation = brandDp(7).toFloat()
-        translationZ = brandDp(2).toFloat()
-    }, LinearLayout.LayoutParams(brandDp(58), brandDp(58)))
+
+    // Three tightly layered copies reinforce the original logo silhouette without
+    // changing the supplied brand artwork or its proportions.
+    val logo = FrameLayout(this).apply {
+        elevation = brandDp(9).toFloat()
+        translationZ = brandDp(3).toFloat()
+    }
+    listOf(-0.45f, 0f, 0.45f).forEach { offset ->
+        logo.addView(ImageView(this).apply {
+            setImageResource(R.drawable.mm_bazaar_gold_logo)
+            scaleType = ImageView.ScaleType.FIT_CENTER
+            contentDescription = if (offset == 0f) "MM BAZAAR golden shopping bag logo" else null
+            translationX = brandDp(1) * offset
+            translationY = brandDp(1) * offset
+        }, FrameLayout.LayoutParams(-1, -1, Gravity.CENTER))
+    }
+    row.addView(logo, LinearLayout.LayoutParams(brandDp(58), brandDp(58)))
+
     val brand = LinearLayout(this).apply {
         orientation = LinearLayout.VERTICAL
+        gravity = Gravity.CENTER_HORIZONTAL
         setPadding(brandDp(11), 0, 0, 0)
-        addView(TextView(this@addMmBazaarBrandHeader).apply {
-            text = "MM BAZAAR"
-            textSize = brandNameSize
-            setTextColor(brandNameColor ?: if (dark) Color.WHITE else Color.rgb(15, 23, 42))
-            typeface = if (brandNameHeavy) Typeface.create("sans-serif-black", Typeface.NORMAL)
-                else Typeface.DEFAULT_BOLD
-            setShadowLayer(
-                brandDp(brandNameShadowRadiusDp).toFloat(),
-                brandDp(1).toFloat(),
-                brandDp(3).toFloat(),
-                Color.rgb(104, 76, 31)
-            )
-        })
-        addView(TextView(this@addMmBazaarBrandHeader).apply {
-            text = "ADMINISTRATION"
-            textSize = 9f
-            letterSpacing = 0.12f
-            setTextColor(if (dark) Color.rgb(190, 205, 220) else Color.rgb(100, 116, 139))
-        })
     }
+    val heavyFace = if (brandNameHeavy) Typeface.create("sans-serif-black", Typeface.NORMAL)
+        else Typeface.DEFAULT_BOLD
+    fun styledName(textValue: String, size: Float): TextView = TextView(this).apply {
+        text = textValue
+        textSize = size
+        includeFontPadding = false
+        gravity = Gravity.CENTER
+        typeface = heavyFace
+        setTextColor(brandNameColor ?: if (dark) Color.WHITE else Color.rgb(15, 23, 42))
+        setShadowLayer(
+            brandDp(brandNameShadowRadiusDp).toFloat(),
+            brandDp(1).toFloat(),
+            brandDp(3).toFloat(),
+            if (metallicGoldBrandName) Color.rgb(91, 55, 8) else Color.rgb(104, 76, 31)
+        )
+        if (metallicGoldBrandName) {
+            post {
+                if (width > 0) {
+                    paint.shader = LinearGradient(
+                        0f, 0f, 0f, height.toFloat(),
+                        intArrayOf(
+                            Color.rgb(255, 246, 190),
+                            Color.rgb(226, 177, 50),
+                            Color.rgb(255, 224, 112),
+                            Color.rgb(164, 104, 18)
+                        ),
+                        floatArrayOf(0f, 0.28f, 0.58f, 1f),
+                        Shader.TileMode.CLAMP
+                    )
+                    invalidate()
+                }
+            }
+        }
+    }
+
+    if (stackedBrandName) {
+        brand.addView(styledName("MM", brandNameSize * 0.68f))
+        brand.addView(styledName("BAZAAR", brandNameSize))
+    } else {
+        brand.addView(styledName("MM BAZAAR", brandNameSize))
+    }
+    brand.addView(TextView(this).apply {
+        text = "ADMINISTRATION"
+        textSize = 9f
+        letterSpacing = 0.12f
+        setTextColor(if (dark) Color.rgb(190, 205, 220) else Color.rgb(100, 116, 139))
+    })
     row.addView(brand)
     parent.addView(row)
 }
