@@ -927,3 +927,9 @@ Still incomplete: authenticated reseller account binding, client-safe per-resell
 - Own Dashboard now loads the dedicated all-Own order projection alongside Own catalogue/inventory data and displays complete Own order count plus stored order total.
 - The stored order total is explicitly not Cash Received or Revenue. Mixed/unclassified orders remain excluded; no sales recognition or profit formula is inferred.
 - Dashboard code remains CODE COMPLETE / NOT VERIFIED for this read-only metric slice; its order RPC migration is not live-applied.
+
+
+## 2026-12-29 — Own Dashboard aggregate query
+
+- Replaced the dashboard's full order-list fetch with a dedicated aggregate RPC returning only all-Own order count and stored order total. Product/inventory dashboard data remains visible even if the order-summary RPC is unavailable.
+- The stored order total is not cash received or recognized revenue. Migration `20261229158000_own_business_order_dashboard_summary.sql` is NOT APPLIED to live Supabase.
