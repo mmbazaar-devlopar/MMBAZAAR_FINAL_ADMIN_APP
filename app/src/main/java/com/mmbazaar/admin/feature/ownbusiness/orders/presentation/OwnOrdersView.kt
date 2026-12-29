@@ -152,12 +152,13 @@ class OwnOrdersView(
     private fun shareOrdersReport() {
         if (allOrders.isEmpty()) return
         val csv = buildString {
-            appendLine("order_id,customer_name,phone,address,status,customer_order_value,payment_method,delivery_zone,courier_info,item_count,items,created_at")
+            appendLine("order_id,customer_name,phone,address,status,customer_order_value,payment_method,refund_status,refund_reason,delivery_zone,courier_info,item_count,items,created_at")
             allOrders.forEach { order ->
                 val items = order.items.joinToString(" | ") { "${it.title} x${it.quantity}" }
                 appendLine(listOf(
                     order.id, order.customerName, order.phone, order.address,
                     order.status, order.totalAmount.toPlainString(), order.paymentMethod,
+                    order.refundStatus, order.refundReason,
                     order.deliveryZone, order.courierInfo.entries.joinToString("; ") { "${it.key}=${it.value}" },
                     order.itemCount.toString(), items, order.createdAt
                 ).joinToString(",") { csvCell(it) })
@@ -187,6 +188,8 @@ class OwnOrdersView(
             appendLine("অর্ডারের মোট মূল্য: ৳ ${order.totalAmount.toPlainString()}")
             appendLine("পণ্যের পরিমাণ: ${order.itemCount}")
             appendLine("পেমেন্ট পদ্ধতি: ${order.paymentMethod.ifBlank { "উল্লেখ নেই" }}")
+            appendLine("Refund Status: ${order.refundStatus.ifBlank { "উল্লেখ নেই" }}")
+            appendLine("Refund Reason: ${order.refundReason.ifBlank { "উল্লেখ নেই" }}")
             appendLine("ডেলিভারি জোন: ${order.deliveryZone.ifBlank { "উল্লেখ নেই" }}")
             appendLine("তৈরির সময়: ${order.createdAt.ifBlank { "উল্লেখ নেই" }}")
             appendLine()
