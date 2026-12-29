@@ -111,3 +111,8 @@ This migration depends on `20261229140000_reseller_account_binding_and_catalogue
 ## Reseller operational dashboard RPC — 2026-12-29
 
 The pending order-intake migration also defines Admin-guarded `admin_get_reseller_dashboard()`. It returns only Reseller-owned operational counts (total/active/pending resellers, published catalogue products, eligible reseller-product assignments, submitted Reseller orders) and policy-configured flags. It contains no Own/Supplier metrics and no financial totals. The RPC is not live until the pending migration is approved and applied.
+
+
+## Reseller customer collection event ledger — 2026-12-29
+
+The pending Reseller order migration now also defines append-only `reseller_business.customer_collection_events` and an Admin-guarded `admin_record_reseller_customer_collection(uuid,numeric,text,text,text)` RPC. Each entry records the actual received amount, Admin-entered payment method, optional reference/note, timestamp and Admin actor. Direct table access is revoked; no update/delete or automatic status transition exists. The Admin order queue returns the recorded collection entries and their sum. This is a record of actual customer money received by MM BAZAAR, not an automatic revenue/profit or reseller-payout calculation. Delivery charge allocation, payable and payout remain separate/unimplemented. The migration is not applied live.
