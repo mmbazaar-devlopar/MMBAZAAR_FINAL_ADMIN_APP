@@ -234,3 +234,17 @@ Status: source CODE COMPLETE / NOT VERIFIED; migration NOT APPLIED.
 - [x] Require change isolation, failure containment and evidence-based acceptance; separate files/folders alone are not proof.
 - [ ] Apply the independence audit to every feature and sub-feature; record PASS/FAIL/NOT VERIFIED with dependency, data, permission and failure-isolation evidence.
 - [ ] Refactor discovered hidden coupling without breaking approved workflows or existing data.
+
+
+## Whole-app independence remediation — 2026-12-29 (priority zero)
+- [x] Inspect current GitHub main tree and identify existing feature roots and source integration adapter.
+- [x] Inspect approved live Supabase project bxffcrmelmrtircrmipp schema inventory, migration history, RLS presence, policies and foreign-key relationships (read-only).
+- [x] Record confirmed database and app-level independence blockers in docs/INDEPENDENCE_AUDIT.md.
+- [ ] Inventory every app feature/sub-feature and build a source/import/call graph, including screen composition, controllers, repositories, RPCs, tables, views, triggers, storage and permissions.
+- [ ] Refactor cross-feature concrete dependencies to stable, narrow, neutral contracts (begin with Global Overview); add architecture tests to prevent regression.
+- [ ] Design additive own_business and supplier_business schema migrations with isolated functions, RLS, grants and audit ownership; retain existing data and legacy compatibility.
+- [ ] Backfill and reconcile all Own/Supplier business records; verify row counts, checksums, financial totals and FK integrity before changing writers/readers.
+- [ ] Migrate feature repositories/RPCs and approved integration adapters to the new owners; verify sector-specific permissions and failure containment.
+- [ ] Run dependency, contract, RLS, permission, failure-isolation and regression tests; record evidence per feature.
+- [ ] Obtain explicit owner approval before destructive legacy-table cleanup or irreversible production cutover. No legacy data/table deletion is authorized by this audit.
+- [ ] Whole-app independence acceptance: every feature PASS with evidence; no FAIL/NOT VERIFIED items remain before unrelated development resumes.
