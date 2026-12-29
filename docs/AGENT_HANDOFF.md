@@ -312,3 +312,13 @@ Continue with the remaining Reseller module, without redoing the completed polic
 ## Highest-priority owner reporting directive
 
 The owner requires silent autonomous execution. Do not send routine progress, milestone, partial, completion or unsolicited final reports, including after project completion. Keep checkpoints, blockers and next tasks in repository documentation only. Continue independently from the earliest incomplete safe task whenever the owner says `কাজ করেন`. Ask only for a genuinely owner-only business decision or explicit approval-gated high-risk/destructive operation after completing unrelated safe work. Do not claim verification that was not performed.
+
+
+## Latest Reseller order intake and Admin queue source — 2026-12-29
+
+- Added independent `reseller_business.orders`, `order_items` and `order_status_history` migration code. It does not read/write legacy `public.orders`.
+- Authenticated order intake uses the bound Auth identity and active Reseller profile. Backend resolves product eligibility and authoritative prices; client-supplied reseller ID, source owner, markup, price and delivery amount are not trusted.
+- Immutable order item snapshots include source ownership/identifiers, source base price, reseller markup, customer price, delivery charge and quantity. Initial order state is `submitted` only; no automatic acceptance or financial posting occurs.
+- Admin-only paginated/searchable queue RPC and Android Reseller Orders screen are wired into the Reseller workspace.
+- Migrations `20261229140000_reseller_account_binding_and_catalogue_projection.sql` and `20261229141000_reseller_order_intake_and_admin_queue.sql` are committed but **NOT APPLIED**. They depend on each other and add authenticated RPC access; live application requires the live-access/security approval gate. No live schema was changed.
+- WhatsApp intake remains blocked on verified sender-to-reseller attribution. No order status mutation, fulfilment, customer collection or payout workflow is claimed complete. Their transition/financial policies must not be invented.
