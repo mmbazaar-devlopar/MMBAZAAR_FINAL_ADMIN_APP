@@ -19,23 +19,17 @@ import android.widget.TextView
 import com.mmbazaar.admin.core.auth.AdminSessionState
 import com.mmbazaar.admin.core.security.AdminAccessPolicy
 import com.mmbazaar.admin.core.security.AdminAction
-import com.mmbazaar.admin.core.security.AdminPrincipal
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.cancel
 import kotlinx.coroutines.launch
 
-/**
- * Auth entry screen. Business-sector routes remain guarded by the current
- * fail-closed client policy and authoritative Supabase RLS.
- */
+/** Premium sign-in entry. Authentication and access policy remain unchanged. */
 class MainActivity : Activity() {
-
     private val activityScope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
     private var sessionCoordinator: com.mmbazaar.admin.core.auth.AdminSessionCoordinator? = null
     private var workspaceOpened = false
-
     private lateinit var statusText: TextView
     private lateinit var emailInput: EditText
     private lateinit var passwordInput: EditText
@@ -46,10 +40,7 @@ class MainActivity : Activity() {
         super.onCreate(savedInstanceState)
         sessionCoordinator = (application as AdminApplication).authRuntime?.sessionCoordinator
         buildScreen()
-
-        if (sessionCoordinator == null) {
-            renderConfigurationMissing()
-        } else {
+        if (sessionCoordinator == null) renderConfigurationMissing() else {
             render(AdminSessionState.Resolving)
             activityScope.launch {
                 val state = sessionCoordinator?.restoreSession() ?: AdminSessionState.Failed
@@ -64,116 +55,94 @@ class MainActivity : Activity() {
     }
 
     private fun buildScreen() {
-        window.statusBarColor = Color.rgb(15, 23, 42)
-        window.navigationBarColor = Color.rgb(15, 23, 42)
-
-        val content = LinearLayout(this).apply {
+        window.statusBarColor = NAVY
+        window.navigationBarColor = NAVY
+        val root = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
-            setBackgroundColor(Color.rgb(246, 248, 251))
-            setPadding(dp(24), dp(32), dp(24), dp(24))
+            background = GradientDrawable(GradientDrawable.Orientation.TL_BR,
+                intArrayOf(NAVY, Color.rgb(20, 48, 75), Color.rgb(13, 33, 53)))
         }
-        val scroll = ScrollView(this).apply {
-            isFillViewport = true
-            addView(content)
+        val scroll = ScrollView(this).apply { isFillViewport = true; addView(root) }
+        val page = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            setPadding(dp(24), dp(26), dp(24), dp(30))
         }
-        applySystemBarInsets(content)
+        root.addView(page)
 
-        content.addView(
-            TextView(this).apply {
-                text = "MM BAZAAR"
-                textSize = 13f
-                letterSpacing = 0.16f
-                setTextColor(Color.rgb(71, 85, 105))
-                typeface = Typeface.create("sans-serif-medium", Typeface.NORMAL)
-            },
-            matchWidthWrapHeight()
-        )
-        content.addView(
-            TextView(this).apply {
-                text = "Admin"
-                textSize = 34f
-                setTextColor(Color.rgb(15, 23, 42))
-                typeface = Typeface.create("sans-serif", Typeface.BOLD)
-                setPadding(0, dp(8), 0, dp(4))
-            },
-            matchWidthWrapHeight()
-        )
-        content.addView(
-            TextView(this).apply {
-                text = "নিরাপদ ব্যবসা ব্যবস্থাপনার কেন্দ্র"
-                textSize = 16f
-                setTextColor(Color.rgb(71, 85, 105))
-            },
-            matchWidthWrapHeight()
-        )
+        val brandRow = LinearLayout(this).apply { gravity = Gravity.CENTER_VERTICAL }
+        brandRow.addView(TextView(this).apply {
+            text = "M"; textSize = 23f; gravity = Gravity.CENTER
+            typeface = Typeface.DEFAULT_BOLD; setTextColor(NAVY)
+            background = GradientDrawable().apply { setColor(MINT); cornerRadius = dp(14).toFloat() }
+        }, LinearLayout.LayoutParams(dp(48), dp(48)))
+        val brand = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            setPadding(dp(12), 0, 0, 0)
+            addView(label("MM BAZAAR", 15f, Color.WHITE, true))
+            addView(label("ADMINISTRATION", 10f, Color.rgb(172, 195, 213), true))
+        }
+        brandRow.addView(brand)
+        page.addView(brandRow)
+
+        val hero = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            setPadding(0, dp(48), 0, dp(28))
+        }
+        hero.addView(label("CONTROL CENTER", 11f, MINT, true))
+        hero.addView(TextView(this).apply {
+            text = "আপনার ব্যবসা,\nএক জায়গায় নিয়ন্ত্রণে।"
+            textSize = 32f; setTextColor(Color.WHITE)
+            typeface = Typeface.create("sans-serif", Typeface.BOLD)
+            setLineSpacing(dp(4).toFloat(), 1f)
+            setPadding(0, dp(12), 0, dp(10))
+        })
+        hero.addView(label("নিরাপদে প্রবেশ করুন এবং আপনার অনুমোদিত workspace পরিচালনা করুন।", 14f, Color.rgb(196, 211, 224)))
+        page.addView(hero)
 
         val card = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
-            background = roundedBackground(Color.WHITE, dp(18))
-            setPadding(dp(20), dp(20), dp(20), dp(20))
+            background = rounded(Color.WHITE, dp(24))
+            setPadding(dp(22), dp(24), dp(22), dp(22))
+            elevation = dp(8).toFloat()
         }
-        card.addView(
-            TextView(this).apply {
-                text = "নিরাপদ সাইন ইন"
-                textSize = 19f
-                setTextColor(Color.rgb(15, 23, 42))
-                typeface = Typeface.DEFAULT_BOLD
-            },
-            matchWidthWrapHeight()
-        )
-        statusText = TextView(this).apply {
-            textSize = 14f
-            setTextColor(Color.rgb(71, 85, 105))
-            setLineSpacing(dp(4).toFloat(), 1f)
-            setPadding(0, dp(10), 0, dp(14))
+        card.addView(label("স্বাগতম", 25f, NAVY, true))
+        card.addView(label("আপনার Admin account দিয়ে সাইন ইন করুন", 13f, MUTED).apply {
+            setPadding(0, dp(5), 0, dp(16))
+        })
+        statusText = label("", 13f, MUTED).apply {
+            setLineSpacing(dp(3).toFloat(), 1f)
+            setPadding(0, 0, 0, dp(12))
             accessibilityLiveRegion = View.ACCESSIBILITY_LIVE_REGION_POLITE
         }
-        card.addView(statusText, matchWidthWrapHeight())
-
-        emailInput = EditText(this).apply {
-            hint = "ইমেইল"
-            inputType = InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_VARIATION_EMAIL_ADDRESS
-            isSingleLine = true
-        }
+        card.addView(statusText)
+        card.addView(fieldLabel("ইমেইল ঠিকানা"))
+        emailInput = input("admin@example.com", InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_VARIATION_EMAIL_ADDRESS)
         card.addView(emailInput, fieldParams())
-        passwordInput = EditText(this).apply {
-            hint = "পাসওয়ার্ড"
-            inputType = InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_VARIATION_PASSWORD
-            isSingleLine = true
-        }
+        card.addView(fieldLabel("পাসওয়ার্ড"))
+        passwordInput = input("আপনার পাসওয়ার্ড", InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_VARIATION_PASSWORD)
         card.addView(passwordInput, fieldParams())
-
         signInButton = Button(this).apply {
-            text = "সাইন ইন"
-            isAllCaps = false
+            text = "সাইন ইন করুন  →"; isAllCaps = false; textSize = 15f
+            setTextColor(NAVY); typeface = Typeface.DEFAULT_BOLD
+            background = rounded(MINT, dp(14))
             setOnClickListener { submitSignIn() }
         }
-        card.addView(signInButton, buttonParams())
+        card.addView(signInButton, LinearLayout.LayoutParams(-1, dp(54)).apply { topMargin = dp(10) })
         signOutButton = Button(this).apply {
-            text = "সাইন আউট"
-            isAllCaps = false
-            visibility = View.GONE
+            text = "সাইন আউট"; isAllCaps = false; visibility = View.GONE
             setOnClickListener { submitSignOut() }
         }
-        card.addView(signOutButton, buttonParams())
+        card.addView(signOutButton)
+        page.addView(card)
 
-        content.addView(
-            card,
-            LinearLayout.LayoutParams(
-                LinearLayout.LayoutParams.MATCH_PARENT,
-                LinearLayout.LayoutParams.WRAP_CONTENT
-            ).apply { topMargin = dp(28) }
-        )
-        content.addView(
-            TextView(this).apply {
-                text = "পরিচয় যাচাইয়ের পর অনুমোদিত ব্যবসার সেক্টর নির্বাচন করুন।"
-                textSize = 13f
-                setTextColor(Color.rgb(100, 116, 139))
-                gravity = Gravity.START
-                setPadding(0, dp(20), 0, 0)
-            },
-            matchWidthWrapHeight()
-        )
+        page.addView(label("PROTECTED ADMIN ACCESS", 10f, Color.rgb(156, 181, 201), true).apply {
+            gravity = Gravity.CENTER
+            setPadding(0, dp(24), 0, dp(6))
+        })
+        page.addView(label("আপনার অ্যাকাউন্টের অনুমতি অনুযায়ী ফিচার দেখানো হবে।", 12f, Color.rgb(183, 201, 216)).apply {
+            gravity = Gravity.CENTER
+        })
+        applyInsets(page)
         setContentView(scroll)
     }
 
@@ -182,16 +151,13 @@ class MainActivity : Activity() {
         val email = emailInput.text?.toString()?.trim().orEmpty()
         val password = passwordInput.text?.toString().orEmpty()
         if (email.isBlank() || password.isEmpty()) {
-            statusText.text = "ইমেইল ও পাসওয়ার্ড লিখুন।"
+            statusText.text = "ইমেইল ও পাসওয়ার্ড লিখুন।"
             return
         }
         render(AdminSessionState.Resolving)
         activityScope.launch {
             val state = coordinator.signIn(email, password)
-            runOnUiThread {
-                passwordInput.setText("")
-                render(state)
-            }
+            runOnUiThread { passwordInput.setText(""); render(state) }
         }
     }
 
@@ -205,22 +171,19 @@ class MainActivity : Activity() {
     }
 
     private fun renderConfigurationMissing() {
-        statusText.text =
-            "Supabase configuration পাওয়া যায়নি। MMBAZAAR_SUPABASE_URL এবং MMBAZAAR_SUPABASE_PUBLISHABLE_KEY Gradle property বা environment variable হিসেবে দিতে হবে।"
-        emailInput.visibility = View.GONE
-        passwordInput.visibility = View.GONE
-        signInButton.visibility = View.GONE
-        signOutButton.visibility = View.GONE
+        statusText.text = "Supabase configuration পাওয়া যায়নি। Admin app-এর নিরাপদ build configuration পরীক্ষা করুন।"
+        emailInput.visibility = View.GONE; passwordInput.visibility = View.GONE
+        signInButton.visibility = View.GONE; signOutButton.visibility = View.GONE
     }
 
     private fun render(state: AdminSessionState) {
         when (state) {
             AdminSessionState.SignedOut -> {
-                statusText.text = "Unblocked Admin account দিয়ে সাইন ইন করুন। Staff login বর্তমানে backend staff self-read RLS policy না থাকায় বন্ধ আছে।"
+                statusText.text = "আপনার অনুমোদিত Admin account দিয়ে প্রবেশ করুন।"
                 showLoginControls()
             }
             AdminSessionState.Resolving -> {
-                statusText.text = "সেশন ও পরিচয় যাচাই হচ্ছে…"
+                statusText.text = "আপনার সেশন নিরাপদে যাচাই করা হচ্ছে…"
                 setActionsEnabled(false)
             }
             is AdminSessionState.Authenticated -> {
@@ -236,89 +199,74 @@ class MainActivity : Activity() {
                         finish()
                     }
                 } else {
-                    statusText.text =
-                        "পরিচয় যাচাই হয়েছে, কিন্তু এই account-এর জন্য কোনো অনুমোদিত workspace route নেই।"
-                    emailInput.visibility = View.GONE
-                    passwordInput.visibility = View.GONE
-                    signInButton.visibility = View.GONE
-                    signOutButton.visibility = View.VISIBLE
+                    statusText.text = "এই account-এর জন্য কোনো অনুমোদিত workspace route নেই।"
+                    emailInput.visibility = View.GONE; passwordInput.visibility = View.GONE
+                    signInButton.visibility = View.GONE; signOutButton.visibility = View.VISIBLE
                     signOutButton.isEnabled = true
                 }
             }
             is AdminSessionState.AccessDenied -> {
-                statusText.text = "এই account-এর Admin access অনুমোদিত নয়।"
+                statusText.text = "এই account-এর Admin access অনুমোদিত নয়।"
                 showLoginControls()
             }
             AdminSessionState.Failed -> {
-                statusText.text = "সাইন ইন বা session যাচাই সম্পন্ন হয়নি। সংযোগ ও account status পরীক্ষা করে আবার চেষ্টা করুন।"
+                statusText.text = "সাইন ইন সম্পন্ন হয়নি। সংযোগ ও account status পরীক্ষা করে আবার চেষ্টা করুন।"
                 showLoginControls()
             }
         }
     }
 
     private fun showLoginControls() {
-        emailInput.visibility = View.VISIBLE
-        passwordInput.visibility = View.VISIBLE
-        signInButton.visibility = View.VISIBLE
-        signOutButton.visibility = View.GONE
+        emailInput.visibility = View.VISIBLE; passwordInput.visibility = View.VISIBLE
+        signInButton.visibility = View.VISIBLE; signOutButton.visibility = View.GONE
         setActionsEnabled(true)
     }
 
     private fun setActionsEnabled(enabled: Boolean) {
-        emailInput.isEnabled = enabled
-        passwordInput.isEnabled = enabled
-        signInButton.isEnabled = enabled
-        signOutButton.isEnabled = enabled
+        emailInput.isEnabled = enabled; passwordInput.isEnabled = enabled
+        signInButton.isEnabled = enabled; signOutButton.isEnabled = enabled
+        signInButton.alpha = if (enabled) 1f else .6f
     }
 
-    private fun fieldParams() = LinearLayout.LayoutParams(
-        LinearLayout.LayoutParams.MATCH_PARENT,
-        LinearLayout.LayoutParams.WRAP_CONTENT
-    ).apply { bottomMargin = dp(10) }
+    private fun input(hintText: String, type: Int) = EditText(this).apply {
+        hint = hintText; inputType = type; isSingleLine = true; textSize = 15f
+        setTextColor(NAVY); setHintTextColor(Color.rgb(148, 163, 184))
+        setPadding(dp(14), 0, dp(14), 0)
+        background = rounded(Color.rgb(247, 249, 252), dp(12)).apply {
+            setStroke(dp(1), Color.rgb(226, 232, 240))
+        }
+    }
 
-    private fun buttonParams() = LinearLayout.LayoutParams(
-        LinearLayout.LayoutParams.MATCH_PARENT,
-        LinearLayout.LayoutParams.WRAP_CONTENT
-    ).apply { topMargin = dp(8) }
+    private fun fieldLabel(value: String) = label(value, 12f, NAVY, true).apply {
+        setPadding(0, dp(6), 0, dp(7))
+    }
 
-    private fun applySystemBarInsets(view: View) {
+    private fun fieldParams() = LinearLayout.LayoutParams(-1, dp(52)).apply { bottomMargin = dp(10) }
+    private fun label(value: String, size: Float, color: Int, bold: Boolean = false) =
+        TextView(this).apply {
+            text = value; textSize = size; setTextColor(color)
+            if (bold) typeface = Typeface.DEFAULT_BOLD
+        }
+
+    private fun rounded(color: Int, radius: Int) = GradientDrawable().apply {
+        setColor(color); cornerRadius = radius.toFloat()
+    }
+
+    private fun applyInsets(view: View) {
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
             window.setDecorFitsSystemWindows(false)
             view.setOnApplyWindowInsetsListener { target, insets ->
                 val bars = insets.getInsets(WindowInsets.Type.systemBars())
-                target.setPadding(dp(24), bars.top + dp(32), dp(24), bars.bottom + dp(24))
-                insets
-            }
-        } else {
-            @Suppress("DEPRECATION")
-            window.decorView.systemUiVisibility =
-                View.SYSTEM_UI_FLAG_LAYOUT_STABLE or
-                    View.SYSTEM_UI_FLAG_LAYOUT_FULLSCREEN or
-                    View.SYSTEM_UI_FLAG_LAYOUT_HIDE_NAVIGATION
-            @Suppress("DEPRECATION")
-            view.setOnApplyWindowInsetsListener { target, insets ->
-                target.setPadding(
-                    dp(24),
-                    insets.systemWindowInsetTop + dp(32),
-                    dp(24),
-                    insets.systemWindowInsetBottom + dp(24)
-                )
+                target.setPadding(dp(24), bars.top + dp(26), dp(24), bars.bottom + dp(30))
                 insets
             }
         }
     }
 
-    private fun roundedBackground(color: Int, radius: Int) =
-        GradientDrawable().apply {
-            setColor(color)
-            cornerRadius = radius.toFloat()
-        }
-
-    private fun matchWidthWrapHeight() = LinearLayout.LayoutParams(
-        LinearLayout.LayoutParams.MATCH_PARENT,
-        LinearLayout.LayoutParams.WRAP_CONTENT
-    )
-
-    private fun dp(value: Int): Int =
-        (value * resources.displayMetrics.density).toInt()
+    private fun dp(value: Int) = (value * resources.displayMetrics.density).toInt()
+    private companion object {
+        val NAVY = Color.rgb(13, 31, 49)
+        val MINT = Color.rgb(100, 231, 190)
+        val MUTED = Color.rgb(100, 116, 139)
+    }
 }
