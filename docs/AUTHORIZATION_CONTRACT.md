@@ -100,3 +100,9 @@ Own Product consumes this gateway and relies on live RLS policy `own_products_ad
 The shared `UrlConnectionSupabaseTransport` now disables per-connection HTTP redirects before attaching request headers. A 3xx response is returned to the caller and treated as a failed Supabase request; the transport does not automatically follow a redirect with the Authorization bearer token or publishable-key header. The connection factory is injectable for deterministic transport tests.
 
 Added `transportDisablesRedirectsForBearerRequests` to `SupabaseAuthClientTest`, checking redirect-following is disabled and the expected Authorization/apikey headers are attached to the original request. Test source was added but not executed: this environment has no Gradle executable/wrapper or Android SDK. No live Supabase request, backend/database/configuration change or credential use occurred. CORE-001 remains IN PROGRESS / NOT VERIFIED.
+
+## Auth-owned request header enforcement — 2026-12-29
+
+The feature-facing authenticated REST gateway now rejects caller-supplied `Authorization`, `apikey`, `Host`, `Proxy-Authorization` and `Cookie` headers case-insensitively. These headers are owned by the shared transport/Auth boundary; a feature adapter cannot replace the current session bearer token, publishable key or request host through its optional headers map. Ordinary feature headers such as `Prefer` and `Range` remain supported.
+
+Added a JUnit test source that attempts each reserved header and asserts rejection occurs before any transport request. Test was NOT RUN because Gradle/wrapper and Android SDK are unavailable. No live backend/network request or database/configuration change. CORE-001 remains IN PROGRESS / NOT VERIFIED.
