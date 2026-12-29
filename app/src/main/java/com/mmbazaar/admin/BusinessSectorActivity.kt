@@ -167,7 +167,11 @@ class BusinessSectorActivity : Activity() {
         page.addView(chartCard, spaced(dp(18)))
 
         root.addView(bottomNavigation(canOwn, canSupplier, canReseller, canAdminTools),
-            LinearLayout.LayoutParams(-1, dp(76)))
+            LinearLayout.LayoutParams(-1, dp(60)).apply {
+                leftMargin = dp(12)
+                rightMargin = dp(12)
+                bottomMargin = dp(5)
+            })
         setContentView(root)
     }
 
@@ -202,12 +206,12 @@ class BusinessSectorActivity : Activity() {
         LinearLayout(this).apply {
             orientation = LinearLayout.HORIZONTAL
             gravity = Gravity.CENTER
-            background = rounded(Color.WHITE, dp(28)).apply { setStroke(dp(1), BORDER) }
-            elevation = dp(9).toFloat()
-            setPadding(dp(5), dp(5), dp(5), dp(5))
+            background = rounded(Color.WHITE, dp(22)).apply { setStroke(dp(1), BORDER) }
+            elevation = dp(6).toFloat()
+            setPadding(dp(3), dp(3), dp(3), dp(3))
             addView(navItem("⌂", "Home", true) { scroll.smoothScrollTo(0, 0) },
                 LinearLayout.LayoutParams(0, -1, 1f))
-            addView(navDivider(), LinearLayout.LayoutParams(dp(1), dp(48)))
+            addView(navDivider(), LinearLayout.LayoutParams(dp(1), dp(34)))
             addView(navItem("▣", "Own", false) {
                 if (canOwn) startActivity(Intent(this@BusinessSectorActivity, OwnBusinessWorkspaceActivity::class.java))
                 else deniedAccess()
@@ -317,13 +321,13 @@ class BusinessSectorActivity : Activity() {
             gravity = Gravity.CENTER
             isClickable = true
             isFocusable = true
-            setPadding(dp(3), dp(4), dp(3), dp(3))
+            setPadding(dp(2), dp(2), dp(2), dp(2))
             addView(TextView(this@BusinessSectorActivity).apply {
                 text = icon
-                textSize = 20f
+                textSize = 18f
                 gravity = Gravity.CENTER
                 setTextColor(if (selected) GREEN else MUTED)
-            }, LinearLayout.LayoutParams(-1, dp(28)))
+            }, LinearLayout.LayoutParams(-1, dp(23)))
             addView(TextView(this@BusinessSectorActivity).apply {
                 text = label
                 textSize = 9f
