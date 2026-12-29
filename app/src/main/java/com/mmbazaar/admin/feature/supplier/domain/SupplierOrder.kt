@@ -31,6 +31,16 @@ data class SupplierOrderQueueItem(
 
 interface SupplierOrderRepository {
     suspend fun fetchQueue(): List<SupplierOrderQueueItem>
+    suspend fun updateTrackingDetails(
+        orderId: String,
+        supplierId: String,
+        supplierOrderId: String,
+        courier: String,
+        trackingId: String,
+        note: String
+    ) {
+        throw UnsupportedOperationException("Supplier tracking updates are not supported by this repository.")
+    }
     suspend fun fetchQueuePage(orderOffset: Int, orderLimit: Int = 50): SupplierOrderQueuePage {
         require(orderOffset >= 0 && orderLimit in 1..100)
         val all = fetchQueue()
