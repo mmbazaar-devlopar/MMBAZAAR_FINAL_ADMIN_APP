@@ -761,3 +761,17 @@ Owner confirmed that the three business models must be completely independent at
 - Acceptance: code dependency, data/RLS, function ownership and failure isolation evidence required. Existing code/data must be preserved; destructive production changes require approval.
 
 Status: owner requirement and documentation updated; implementation is not yet proven to meet strict isolation. Existing Own/Supplier code must be aligned safely and Reseller must be implemented as an independent model. Do not mark any model fully independent based on screens or package names alone.
+
+
+## Reseller independent policy foundation — 2026-12-29
+
+Implemented the first code/data/function-isolated Reseller slice:
+- Added independent Kotlin feature root `feature/resellerbusiness/policy` with its own domain model, validator, Supabase repository, controller and settings UI.
+- Added dedicated `ResellerBusinessActivity`; registered it in the Android manifest and enabled the Reseller entry for Admin-only policy settings.
+- Added independent database namespace `reseller_business` and RLS-enabled `policy_settings` table in approved Supabase project `bxffcrmelmrtircrmipp`.
+- Added private Admin-guarded RPC implementations and public PostgREST wrappers for reading/saving pricing, delivery and payout policy sections.
+- Pricing settings include min/max/default markup and scope. Delivery settings include per-product/per-order scope and configured default amount. Payout settings include eligibility event and waiting days. Each section has its own configured flag; unconfigured sections remain blocked.
+- Migration `20261229100000_reseller_isolated_policy_settings.sql` was applied successfully. Database objects were confirmed present.
+- No existing public reseller tables, data, Own/Supplier data, or other model functions were moved or deleted.
+
+Status: Reseller policy settings slice **CODE IMPLEMENTED / DATABASE MIGRATION APPLIED / NOT VERIFIED**. No build, tests, lint or device checks run per owner instruction. The complete Reseller model is NOT complete. Remaining work includes independent reseller catalogue/publication and source-product integration contracts, reseller profiles, order intake, order lifecycle, fulfilment, customer collections, payable/payout ledgers, reports and full permission/failure-isolation evidence. Existing Own and Supplier implementation boundaries also remain to be progressively aligned with the strict isolation requirement.
