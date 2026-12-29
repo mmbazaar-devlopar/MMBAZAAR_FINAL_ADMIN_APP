@@ -71,3 +71,8 @@
 - Collection entries remain separate from revenue recognition, reseller payable and payout. Migration is not live-applied; no tests/build checks were run.
 
 - Added CSV sharing for the loaded Reseller order page, including recorded customer collection totals without treating them as revenue or reseller payout.
+
+## 2026-12-29 — Own Business expense ledger isolation
+- Added a dedicated `own_business.expenses` table and Admin/Finance guarded read/add RPC migration source with cursor pagination and server-side validation.
+- Switched the Own Finance Android expense repository from shared `public.expenses` access to the isolated Own Business RPC contract.
+- Preserved all existing shared expense records; no live Supabase migration was applied. Backend activation remains pending the approved live-access/security gate. No tests/build checks were run.
