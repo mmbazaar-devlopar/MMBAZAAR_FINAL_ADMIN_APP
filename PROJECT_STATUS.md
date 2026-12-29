@@ -107,8 +107,8 @@ Not performed:
 ## 7. Next approved work
 
 1. SUP-005 Supplier COD/adjustments remains blocked by absent live tables/RPCs and unresolved delivery payer policy; do not invent a schema or accounting treatment.
-2. SUP-006 Supplier operational overview is code complete; never add all-status order value as revenue, Cash Received or settlement.
-3. Continue the next independently ready target capability from the existing tracker and source mapping without repeating completed audits; keep all policy-dependent Reseller workflows blocked.
+2. CORE-003 safe read-only people/role directory is code complete; staff/customer identity writes remain blocked.
+3. Continue CORE-004 activity log/in-app notification read capabilities from the existing audit; do not invent push delivery or mutable audit behavior.
 
 ## 8. Completion statement
 
