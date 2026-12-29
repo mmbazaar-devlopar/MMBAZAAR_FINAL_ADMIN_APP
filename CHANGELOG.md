@@ -242,3 +242,8 @@
 - Replaced the post-login landing page with the approved clean welcome-first dashboard layout, four neutral status cards, structural Business Overview chart and five-tab bottom navigation (Home, Own, Supplier, Reseller, Admin).
 - Connected sector tabs to existing independent workspace entry activities and kept Admin tools permission-gated.
 - UI implementation remains unverified; no build or tests were run under the current owner instruction.
+
+## 2026-12-29 — Dashboard settings shortcut
+
+- Added a compact gear button in the authenticated dashboard header, beside the brand and before the SECURE badge.
+- Connected it to the existing permission-gated Admin destinations and sign-out actions.
