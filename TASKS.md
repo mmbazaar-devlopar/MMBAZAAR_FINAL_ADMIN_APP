@@ -161,3 +161,10 @@ Status: source CODE COMPLETE / NOT VERIFIED; migration NOT APPLIED.
 - [x] Add an access overview chart derived from the current Admin permission checks.
 - [x] Add fixed bottom navigation for Overview, Businesses, permission-gated Admin and Sign out.
 - [ ] Verify build and on-device layout when build verification is authorized.
+
+## Login and brand correction
+- [x] Replace the incorrect teal shopping-bag mark with the original golden MM BAZAAR logo from the Main Website brand asset.
+- [x] Apply the golden logo to shared Admin headers and Android launcher/round icon.
+- [x] Remove redundant login hero copy and the page ScrollView; make the login form compact.
+- [ ] Verify the updated login screen on a small Android device and confirm the form remains visible with the keyboard open.
+- [ ] Build and verify a new APK when build verification is authorized.
