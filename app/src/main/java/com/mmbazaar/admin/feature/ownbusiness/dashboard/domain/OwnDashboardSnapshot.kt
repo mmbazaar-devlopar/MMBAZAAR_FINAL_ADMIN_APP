@@ -17,6 +17,7 @@ data class OwnDashboardSnapshot(
     val activeProductCount: Int,
     val inactiveProductCount: Int,
     val customerOrderValue: BigDecimal,
+    val allOrders: List<OwnOrder>,
     val recentOrders: List<OwnOrder>
 ) {
     companion object {
@@ -34,6 +35,7 @@ data class OwnDashboardSnapshot(
                 activeProductCount = activeProducts,
                 inactiveProductCount = products.size - activeProducts,
                 customerOrderValue = totalOrderValue,
+                allOrders = orders,
                 recentOrders = orders.sortedByDescending { it.createdAt }.take(8)
             )
         }
