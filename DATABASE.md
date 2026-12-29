@@ -136,3 +136,11 @@ The authenticated catalogue projection also returns the configured delivery-char
 - Added `20261229153000_own_business_order_attribution_read_model.sql`: read-only Own Orders projection includes only complete orders whose every item resolves to an explicitly Own-owned product. It never uses generic `source` or `order_source` fields. Mixed/unclassified baskets remain excluded pending a sector-split fulfilment/financial contract.
 - Android Own Orders now has a dedicated repository path, refresh, search, status filter, detail display and CSV sharing. No status, refund, courier or financial mutation is exposed.
 - These migration sources are committed but NOT APPLIED to live Supabase. Android code is CODE COMPLETE / NOT VERIFIED; no live database change occurred in this work.
+
+
+## Own Business customer contact projection — 2026-12-29
+
+- Added migration source `20261229154000_own_business_customer_contact_projection.sql` with Finance-independent Order Manager-guarded, paginated/searchable `admin_get_own_customer_contacts`.
+- Customer contacts are derived only from complete Own orders whose every item product ID maps to `products.supplier_id='own'`. Authenticated user ID is preferred as the grouping key, then normalized phone, then order ID for contacts without either. This is a read model, not an identity verification system or a separately managed customer master.
+- Android Own Business now has its own Customers domain/repository/controller/view and navigation destination, with search, pagination and CSV export. Supplier, Reseller and mixed-order contacts are excluded.
+- Migration is committed but NOT APPLIED to live Supabase. Android source is CODE COMPLETE / NOT VERIFIED for the read-only contact directory.
