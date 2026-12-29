@@ -679,3 +679,6 @@ The migration applied successfully and the schema/table/functions were confirmed
 | Orders | `feature/ownbusiness/orders` | Pending read-only order projection requiring every item product ID to map to explicit Own product | Mixed baskets excluded; lifecycle writes absent; migration `20261229153000` not applied |
 
 This evidence covers source-level Own slices only. It does not establish full three-sector independence, live migration state, or production readiness. No migration in this Own batch was applied to live Supabase. No tests/builds were run under the current owner directive; source is NOT VERIFIED.
+
+| Purchases | `feature/ownbusiness/purchases` | Strict purchase write helper and paginated history RPC; explicit Own product ownership | Migrations `20261229151000` and `20261229155000` not applied |
+| Customers | `feature/ownbusiness/customers` | Pending Order Manager-guarded Own-only contact projection | Derived read model only; migration `20261229154000` not applied |
