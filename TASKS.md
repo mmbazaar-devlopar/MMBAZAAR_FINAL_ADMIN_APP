@@ -19,3 +19,13 @@ Resume the active module recorded in PROJECT_STATUS.md and docs/AGENT_HANDOFF.md
 
 ## Authority
 Latest explicit owner decision → docs/BUSINESS_RULES.md → MASTER_INSTRUCTION.md → PROJECT_GUIDE.md → docs/MASTER_ARCHITECTURE.md → other project records.
+
+
+## Active Reseller continuation
+- [x] Admin Reseller policy, catalogue, profile, eligibility and policy reconciliation source.
+- [x] Reseller account-binding and safe catalogue-projection migration source plus Admin profile binding UI.
+- [x] Reseller order intake and isolated Admin queue migration source plus Android queue UI.
+- [ ] Obtain live-access/security approval and apply the two pending Reseller identity/order migrations in dependency order.
+- [ ] Integrate actual Reseller App/Website clients when their dedicated code/contracts are available.
+- [ ] Resolve WhatsApp sender identity verification before WhatsApp order intake.
+- [ ] Complete approved Reseller fulfilment, customer collection, reseller payable/payout and reporting; keep unresolved refund/deduction/partial settlement cases blocked.
