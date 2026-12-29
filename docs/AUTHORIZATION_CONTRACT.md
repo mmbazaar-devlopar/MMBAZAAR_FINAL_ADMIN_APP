@@ -93,3 +93,10 @@ Added fake-transport tests for sign-in and token persistence, minimal identity p
 Added `AuthenticatedSupabaseRestGateway` and `AuthenticatedSupabaseRequest` as the only feature-facing authenticated PostgREST seam. `SupabaseAuthClient` implements it and runs feature requests under the same session mutex used by sign-in, refresh, identity lookup and sign-out. Access/refresh tokens remain inside the Auth client/token store; request string representations redact token and body values. The gateway currently allows GET, POST and PATCH only; feature adapters cannot request DELETE through this seam.
 
 Own Product consumes this gateway and relies on live RLS policy `own_products_admin_all` / `private.can_manage_products()`. This is not proof of live permission enforcement: no authenticated request or RLS denial test was run. Android build and JUnit remain NOT RUN because Gradle and Android SDK are unavailable.
+
+
+## Supabase HTTP redirect credential boundary — 2026-12-29
+
+The shared `UrlConnectionSupabaseTransport` now disables per-connection HTTP redirects before attaching request headers. A 3xx response is returned to the caller and treated as a failed Supabase request; the transport does not automatically follow a redirect with the Authorization bearer token or publishable-key header. The connection factory is injectable for deterministic transport tests.
+
+Added `transportDisablesRedirectsForBearerRequests` to `SupabaseAuthClientTest`, checking redirect-following is disabled and the expected Authorization/apikey headers are attached to the original request. Test source was added but not executed: this environment has no Gradle executable/wrapper or Android SDK. No live Supabase request, backend/database/configuration change or credential use occurred. CORE-001 remains IN PROGRESS / NOT VERIFIED.
