@@ -1,6 +1,6 @@
 package com.mmbazaar.admin.feature.ownbusiness.dashboard.domain
 
-import com.mmbazaar.admin.feature.ownbusiness.orders.domain.OwnOrder
+import com.mmbazaar.admin.feature.ownbusiness.orders.domain.OwnOrderSummary
 import com.mmbazaar.admin.feature.ownbusiness.products.domain.OwnProduct
 import java.math.BigDecimal
 
@@ -20,8 +20,7 @@ data class OwnDashboardSnapshot(
         fun from(
             products: List<OwnProduct>,
             inventory: com.mmbazaar.admin.feature.ownbusiness.inventory.domain.OwnInventorySnapshot,
-            orders: List<OwnOrder>,
-            ordersAvailable: Boolean = true
+            orderSummary: OwnOrderSummary?
         ): OwnDashboardSnapshot {
             val active = products.count { it.isActive }
             return OwnDashboardSnapshot(
@@ -29,9 +28,9 @@ data class OwnDashboardSnapshot(
                 inactiveProductCount = products.size - active,
                 stockUnits = inventory.summary.stockUnits,
                 outOfStockProductCount = inventory.products.count { it.stock <= 0 },
-                orderCount = orders.size,
-                storedOrderTotal = orders.fold(BigDecimal.ZERO) { total, order -> total.add(order.totalAmount) },
-                ordersAvailable = ordersAvailable
+                orderCount = orderSummary?.orderCount ?: 0,
+                storedOrderTotal = orderSummary?.storedOrderTotal ?: BigDecimal.ZERO,
+                ordersAvailable = orderSummary != null
             )
         }
     }
