@@ -2,6 +2,7 @@ package com.mmbazaar.admin.feature.resellerbusiness.orders.presentation
 
 import android.app.AlertDialog
 import android.content.Context
+import android.content.Intent
 import android.graphics.Color
 import android.view.Gravity
 import android.widget.Button
@@ -36,6 +37,7 @@ class ResellerOrdersView(context: Context, private val actions: Actions) : Scrol
         setTextColor(Color.rgb(71, 85, 105))
     }
     private val list = LinearLayout(context).apply { orientation = LinearLayout.VERTICAL }
+    private var renderedOrders = emptyList<ResellerOrder>()
     private val previous = Button(context).apply {
         text = "আগের পৃষ্ঠা"; isAllCaps = false
         setOnClickListener { actions.previous() }
@@ -73,6 +75,10 @@ class ResellerOrdersView(context: Context, private val actions: Actions) : Scrol
             text = "রিফ্রেশ"; isAllCaps = false
             setOnClickListener { actions.reload() }
         })
+        body.addView(Button(context).apply {
+            text = "লোড করা অর্ডার CSV শেয়ার"; isAllCaps = false
+            setOnClickListener { shareCsv() }
+        })
         body.addView(status)
         body.addView(list)
         body.addView(LinearLayout(context).apply {
@@ -91,6 +97,7 @@ class ResellerOrdersView(context: Context, private val actions: Actions) : Scrol
             state.message != null -> state.message
             else -> "মোট ${state.totalCount}টি · ${if (state.orders.isEmpty()) 0 else state.offset + 1}–${state.offset + state.orders.size}"
         }
+        renderedOrders = state.orders
         previous.isEnabled = !state.loading && state.hasPrevious
         next.isEnabled = !state.loading && state.hasNext
         list.removeAllViews()
@@ -121,6 +128,39 @@ class ResellerOrdersView(context: Context, private val actions: Actions) : Scrol
                 bottomMargin = dp(8)
             })
         }
+    }
+
+    private fun shareCsv() {
+        val current = renderedOrders
+        if (current.isEmpty()) {
+            status.text = "এক্সপোর্ট করার মতো রিসেলার অর্ডার নেই।"
+            return
+        }
+        fun csv(value: Any?): String = "\"${value?.toString().orEmpty().replace("\"", "\"\"")}\""
+        val rows = buildList {
+            add(listOf(
+                "Order ID", "Reseller", "Reseller Phone", "Channel", "Status",
+                "Customer", "Customer Phone", "Delivery Address", "Product Subtotal",
+                "Customer Collected", "Delivery Scope", "Submitted At", "Products"
+            ).joinToString(",") { csv(it) })
+            current.forEach { order ->
+                val products = order.items.joinToString(" | ") {
+                    "${it.productTitle} x${it.quantity} @ ${it.customerPriceSnapshot}"
+                }
+                add(listOf(
+                    order.id, order.resellerName, order.resellerPhone, order.submittedVia,
+                    order.status, order.customerName, order.customerPhone, order.deliveryAddress,
+                    order.productSubtotal, order.customerCollectedTotal,
+                    order.deliveryChargeScopeSnapshot, order.submittedAt, products
+                ).joinToString(",") { csv(it) })
+            }
+        }
+        val payload = "﻿" + rows.joinToString("\n")
+        startActivity(Intent.createChooser(Intent(Intent.ACTION_SEND).apply {
+            type = "text/csv"
+            putExtra(Intent.EXTRA_SUBJECT, "MM BAZAAR Reseller Orders")
+            putExtra(Intent.EXTRA_TEXT, payload)
+        }, "রিসেলার অর্ডার রিপোর্ট শেয়ার করুন"))
     }
 
     private fun showDetails(order: ResellerOrder) {
