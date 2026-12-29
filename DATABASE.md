@@ -174,3 +174,10 @@ The authenticated catalogue projection also returns the configured delivery-char
 - Added migration source `20261229158000_own_business_order_dashboard_summary.sql` with a Product/Order Manager-guarded lightweight aggregate over complete all-Own orders only.
 - The RPC returns order count and stored order total; it never labels the total as Cash Received or Revenue. Android dashboard uses this small summary instead of loading every order row.
 - Migration is NOT APPLIED to live Supabase. Source is CODE COMPLETE / NOT VERIFIED.
+
+
+## Own Business integration boundary — User App / Website checkout — 2026-12-29
+
+- The current User App and Website checkout adapters call `place_order_with_guest_token` and submit product identifiers as each cart item's `id`, with quantity and selected variant fields. The final Supabase project currently has no function with that name (live catalog/order data are also currently empty), so the existing checkout-to-orders path is not active on the final project.
+- The Own order read model uses the explicit product ID join to `products.supplier_id='own'`, not generic source fields. It remains a read-only compatibility projection over legacy `public.orders`, not the final independent `own_business.orders` data store.
+- Do not create an intake function or move checkout to a new schema by guessing delivery-charge, tax, coupon, payment verification or mixed-basket split rules. A versioned server-side intake contract and client integration are still required. No User App/Website repository was modified.
