@@ -32,6 +32,8 @@ data class OwnProductCatalogState(
     val products: List<OwnProduct> = emptyList(),
     val categories: List<OwnProductCategory> = emptyList(),
     val query: String = "",
+    val categoryFilterId: String? = null,
+    val activeFilter: String = "all",
     val draft: OwnProductDraft? = null,
     val busyProductIds: Set<String> = emptySet(),
     val error: String? = null,
@@ -41,9 +43,20 @@ data class OwnProductCatalogState(
         get() {
             val term = query.trim()
             if (term.isEmpty()) return products
-            return products.filter {
-                it.title.contains(term, ignoreCase = true) ||
-                    it.brand.contains(term, ignoreCase = true)
+            return products.filter { product ->
+                val matchesQuery = term.isEmpty() ||
+                    product.title.contains(term, ignoreCase = true) ||
+                    product.brand.contains(term, ignoreCase = true) ||
+                    product.description.contains(term, ignoreCase = true) ||
+                    categories.firstOrNull { it.id == product.categoryId }?.name
+                        ?.contains(term, ignoreCase = true) == true
+                val matchesCategory = categoryFilterId == null || product.categoryId == categoryFilterId
+                val matchesActive = when (activeFilter) {
+                    "active" -> product.isActive
+                    "inactive" -> !product.isActive
+                    else -> true
+                }
+                matchesQuery && matchesCategory && matchesActive
             }
         }
 }
@@ -84,6 +97,16 @@ class OwnProductCatalogController(
 
     fun search(query: String) {
         mutableState.value = mutableState.value.copy(query = query)
+    }
+
+    fun filterCategory(categoryId: String?) {
+        mutableState.value = mutableState.value.copy(categoryFilterId = categoryId)
+    }
+
+    fun filterActive(value: String) {
+        mutableState.value = mutableState.value.copy(
+            activeFilter = value.takeIf { it in setOf("all", "active", "inactive") } ?: "all"
+        )
     }
 
     fun createNew() {
