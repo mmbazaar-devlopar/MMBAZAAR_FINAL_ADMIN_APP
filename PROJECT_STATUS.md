@@ -865,3 +865,6 @@ Still incomplete: authenticated reseller account binding, client-safe per-resell
 - Added collection totals/history to the Admin-only order queue projection and a confirmation-gated record-collection dialog in order details.
 - Collection records do not auto-mark an order paid/delivered, calculate revenue/profit, or create reseller payable/payout. No delivery-charge deduction or partial-payout formula is inferred.
 - The order/collection migration remains **NOT APPLIED** pending live-access/security approval. Android source is **CODE COMPLETE / NOT VERIFIED**.
+
+
+- Added CSV sharing for the currently loaded/filtered Reseller order page, including reseller/customer/channel/status, product subtotal, recorded customer collections and product summary. The export does not label collected amounts as revenue or payout.
