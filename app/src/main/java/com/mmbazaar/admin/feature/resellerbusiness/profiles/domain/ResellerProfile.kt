@@ -21,7 +21,8 @@ data class ResellerProfile(
     val createdAt: String = "",
     val updatedAt: String = "",
     val history: List<ResellerStatusHistoryItem> = emptyList(),
-    val markupPercent: BigDecimal? = null
+    val markupPercent: BigDecimal? = null,
+    val authUserId: String? = null
 )
 
 data class ResellerProfilesState(
