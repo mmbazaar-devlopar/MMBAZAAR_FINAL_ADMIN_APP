@@ -64,20 +64,26 @@ Implemented and connected:
 
 Supplier profile CRUD and isolated Supplier Business routing are CODE COMPLETE / NOT VERIFIED. Secure API credential management and supplier-specific configuration remain BLOCKED until a server-side secret/API contract and verified supplier agreements exist.
 
-## Active checkpoint — SUP-002 Supplier Product Catalogue
+## Completed checkpoint — SUP-002 Supplier Product Catalogue
 
-Implemented in `SupplierCatalogActivity.kt`:
-- Supplier/category/active-state/stock filters, metadata search and product sorting.
-- Supplier names resolved through the existing authenticated supplier profile repository.
-- HTTPS-only image previews with bounded downloads and no redirect following.
-- CSV sharing of the currently filtered catalogue.
-- Separate supplier product prices and stock; removed the unapproved selling-minus-purchase margin projection.
-- Read-only product source remains the existing `admin_get_supplier_products` RPC through the shared authenticated gateway.
+Read-only supplier catalogue code is **CODE COMPLETE / NOT VERIFIED**: supplier/category/status/stock filters, metadata search, sorting, HTTPS image previews and CSV sharing. API import/sync and price mutation remain blocked on the secure supplier API contract and approved pricing rules. Legacy ResellHat defaults and auto-repricing were not reused.
 
-Live backend contract observed: `public.admin_get_supplier_products()` calls a SECURITY DEFINER implementation that checks `private.can_manage_products()` and returns only products whose `supplier_id <> 'own'`. No schema, policy, data or migration change was made.
+## Active checkpoint — SUP-003 Supplier Orders/Forwarding
 
-Status: read-only catalogue code **CODE COMPLETE / NOT VERIFIED**. Supplier API import/sync and price mutation remain **BLOCKED** because there is no client-safe supplier credential contract or approved guarded supplier-product write/sync RPC; legacy ResellHat stock defaults and automatic price formulas are explicitly not reused.
+Implemented:
+- New Supplier-owned queue domain and authenticated repository.
+- One row per supplier within each customer order, grouping item snapshots by supplier ID and falling back to the supplier product catalogue.
+- Reads orders through `admin_get_orders`, supplier products through `admin_get_supplier_products`, supplier contacts through the existing supplier repository, and fulfillment records through RLS-protected SELECT on canonical `order_supplier_fulfillment_by_supplier`.
+- Search, supplier/status filters, customer/product/tracking detail dialog and filtered CSV export.
+- User-initiated WhatsApp handoff using the supplier's saved WhatsApp number when it is a valid international-format number; otherwise opens the standard share chooser. Message includes order/customer/product details only, not price or financial calculations.
+- The legacy single-supplier fulfillment table is not used. No customer-order mutation or supplier status write was added.
 
+Important backend facts: `admin_get_orders()` enforces `private.can_manage_orders()`; both fulfillment tables have admin read policies, but the per-supplier table is the canonical source used here. Existing status-save RPCs are not used because NEW APP status-transition rules are not approved. No schema, RLS, migration or production data changed.
+
+Status: supplier order queue + WhatsApp handoff **CODE COMPLETE / NOT VERIFIED**. Tracking/status mutation and API forwarding remain **BLOCKED** on approved transition policy and secure supplier API contract.
+
+## Next action
+Continue SUP-004 Supplier Earned Profit/Receivable/Remittance. Use only confirmed commission agreements, current ledger contracts and the approved recognition policy. Do not infer commission basis, unmatched/excess remittance treatment, disputes or settlement adjustments.
 ## Next action
 Continue SUP-003 Supplier Orders/Forwarding. Implement the safe read-only supplier-order tracking slice from existing backend contracts; keep forwarding/status writes blocked unless their owner, supplier contract and guarded RPC are confirmed. Do not restart the source audit or invent supplier business rules.
 ## Next action
