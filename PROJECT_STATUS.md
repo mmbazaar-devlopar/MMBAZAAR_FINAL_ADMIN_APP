@@ -1013,3 +1013,4 @@ Still incomplete: authenticated reseller account binding, client-safe per-resell
 - Added migration source `20261229159700_supplier_tracking_metadata_rpc.sql` with an Admin Order Manager-guarded RPC that saves supplier order reference, courier, tracking ID and internal note while preserving the existing supplier lifecycle status. New metadata records start at `not_ordered`; updates never change status.
 - Added the Supplier order repository contract, authenticated RPC adapter and Supplier Orders tracking editor. Supplier status transition controls remain intentionally unavailable until an approved transition graph exists.
 - Migration is NOT APPLIED and code is NOT VERIFIED. No live database mutation or tests/builds were run.
+- Supplier Orders now displays the immutable per-product delivery-charge snapshot and aggregate Supplier delivery amount on order details; tracking metadata can be edited without changing lifecycle status.
