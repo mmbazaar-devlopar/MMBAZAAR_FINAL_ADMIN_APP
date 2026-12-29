@@ -1059,3 +1059,5 @@ Still incomplete: authenticated reseller account binding, client-safe per-resell
 
 
 - Initial live Reseller data state at the latest read-only count: `reseller_business.resellers=0`, `catalogue_products=0`, `orders=0`, `wishlist_items=0`. No demo data was seeded. Website catalogue becomes populated only after Admin syncs real Own/Supplier source products, then publishes and marks Reseller eligibility and pricing/delivery policy.
+
+- Source-data prerequisite: approved project `public.products` currently contains 0 rows (0 active Own, 0 active Supplier products). Reseller source sync is wired but cannot populate the Reseller catalogue until real Own/Supplier products are entered or migrated. Do not create demo products.
