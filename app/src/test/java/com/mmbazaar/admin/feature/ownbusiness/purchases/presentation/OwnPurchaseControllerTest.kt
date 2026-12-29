@@ -46,6 +46,8 @@ class OwnPurchaseControllerTest {
             saved = request
             return "purchase-1"
         }
+        override suspend fun fetchHistory(offset: Int, limit: Int) =
+            emptyList<com.mmbazaar.admin.feature.ownbusiness.purchases.domain.OwnPurchaseRecord>()
     }
 
     @Test fun loadAndSearchUseOwnProductDirectory() = runBlocking {
