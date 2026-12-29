@@ -246,6 +246,29 @@ class SupabaseAuthClientTest {
     }
 
     @Test
+    fun signInRejectsBlankAccessOrRefreshTokensBeforePersistence() = runBlocking {
+        val invalidPayloads = listOf(
+            """{"access_token":"","refresh_token":"refresh","expires_in":3600,"user":{"id":"u-1"}}""",
+            """{"access_token":"access","refresh_token":"   ","expires_in":3600,"user":{"id":"u-1"}}"""
+        )
+
+        invalidPayloads.forEach { body ->
+            val store = FakeStore()
+            val transport = FakeTransport(
+                ArrayDeque(listOf(SupabaseHttpResponse(200, body)))
+            )
+            val client = SupabaseAuthClient(transport, store) { 1_000L }
+
+            val failure = runCatching {
+                client.signIn("admin@example.com", "secret")
+            }.exceptionOrNull()
+
+            assertTrue(failure is IllegalArgumentException)
+            assertNull(store.stored)
+        }
+    }
+
+    @Test
     fun projectConfigurationAcceptsOnlyCredentialFreeHttpsOrigins() {
         val valid = SupabaseProjectConfig("https://project.supabase.co/", "publishable")
         assertEquals("https://project.supabase.co", valid.baseUrl)
