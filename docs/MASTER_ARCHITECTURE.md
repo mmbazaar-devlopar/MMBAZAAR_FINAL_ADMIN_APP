@@ -328,7 +328,7 @@ Own inventory, supplier earned profit/remittance/delivery expense and reseller s
 ## Admin People and Activity capabilities — 2026-12-29
 
 - `feature/people/domain/PeopleDirectory.kt` and `feature/people/data/SupabasePeopleDirectoryRepository.kt` provide Admin-only paginated reads for customer, guest-order contact and staff directories. `PeopleManagementActivity` renders the existing role/action projection. Customer profiles whose ID also exists as `staff.uid` are excluded to prevent Auth-trigger-created duplicate identities. Identity lifecycle writes are intentionally absent.
-- `feature/activity/domain/AdminActivity.kt` and `feature/activity/data/SupabaseAdminActivityRepository.kt` provide read-only activity-log pages and Own/Supplier zero-stock projections. `AdminActivityActivity` exposes the Admin-only log and alert views. Only stock <= 0 is surfaced; no low-stock threshold or generic push notification is inferred.
+- `feature/activity/domain/AdminActivity.kt` and `feature/activity/data/SupabaseAdminActivityRepository.kt` provide read-only activity-log pages and active Own/Supplier zero-stock projections. `AdminActivityActivity` exposes the Admin-only log and alert views. Only stock <= 0 is surfaced; no low-stock threshold or generic push notification is inferred.
 - Both capabilities are composed in `AdminApplication` and routed from `BusinessSectorActivity`. Existing Supabase RLS and guarded RPCs remain authoritative; no backend schema or policy was changed for these screens.
 
 ## Cross-sector Global Overview — 2026-12-29
