@@ -80,6 +80,14 @@ Supplier finance ledger and guarded workflows are **CODE COMPLETE / NOT VERIFIED
 
 Current live final Supabase project has no supplier COD settlement or supplier settlement adjustment tables/RPCs. Existing `supplier_delivery_expenses` is available under finance RLS and already displayed separately in SUP-004. Delivery payer/advance policy is not confirmed. Do not create COD write paths, settlement adjustments or treat supplier-collected COD as MM BAZAAR Cash Received/Revenue. This capability is **BLOCKED** until the required schema/contract and business policy are approved.
 
+## Completed checkpoint — SUP-006 Supplier operational dashboard
+
+Supplier Business landing view now shows non-financial operational counts: supplier profiles, supplier products, active products, out-of-stock products, supplier-order rows and not-ordered queue count when the current role has order access. Product catalogue and supplier-order screens retain filtered CSV exports. No order GMV, revenue, Cash Received, commission or settlement metric is inferred.
+
+Status: operational overview code **CODE COMPLETE / NOT VERIFIED**. No backend/schema changes.
+
+## Next action
+Continue the next independently ready capability in the existing tracker and source mapping. Do not repeat completed audits. Prioritize remaining unimplemented core/admin capabilities or Own Business work that has a confirmed backend contract; keep OWN-006 sales/delivery, SUP-005 COD and policy-dependent Reseller workflows blocked where their rules/contracts are missing.
 ## Next action
 Continue SUP-006 Supplier operational dashboard/reports using catalogue and supplier-order operational projections only. Do not use all-status customer order value as revenue, Cash Received or settlement.
 ## Next action
