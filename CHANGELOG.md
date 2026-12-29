@@ -181,3 +181,7 @@
 - Updated checkout so Admin-configured delivery is shown as a reseller-borne cost and is not added to customer product payable.
 - Added dedicated Firebase Hosting configuration and guarded deployment workflow for `mm-bazaar-reseller`; live deployment remains pending.
 - Disabled legacy API key/Webhook API Hub pending migration from local storage to isolated Reseller schema.
+## 2026-12-29 — Reseller application review details
+- Added an Admin-only profile projection for website application business name and website URL.
+- Updated the Admin Reseller profile model, repository and list UI to display/search those application details.
+- Applied the additive migration to the approved Supabase project.
