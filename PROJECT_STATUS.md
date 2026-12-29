@@ -907,3 +907,10 @@ Still incomplete: authenticated reseller account binding, client-safe per-resell
 - Replaced the fixed latest-100 purchase-history projection with a dedicated strict Own-only paginated RPC source.
 - Own Purchases controller/view now load 50-row pages and expose a load-more action; confirmed purchase writes refresh the first history page. The query excludes supplier and unclassified product records.
 - Migration `20261229155000_own_business_purchase_history_pagination.sql` is NOT APPLIED to live Supabase. Source is CODE COMPLETE / NOT VERIFIED.
+
+
+## 2026-12-29 — Own customer collection recording source
+
+- Added a confirmation-gated Finance workflow to record actual customer receipts against a complete Own Business order. Backend revalidates all product IDs against explicit Own ownership and records the authenticated actor.
+- Collection entries are append-only. No automatic Paid/Delivered status, revenue/profit recognition or refund allocation is introduced. Ambiguous write outcomes require ledger refresh before retry.
+- Migration `20261229156000_own_business_customer_collection_recording.sql` is NOT APPLIED to live Supabase. Android source is CODE COMPLETE / NOT VERIFIED.
