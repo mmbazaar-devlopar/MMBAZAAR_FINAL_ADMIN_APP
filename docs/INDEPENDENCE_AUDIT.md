@@ -487,3 +487,7 @@ Feature adapters can no longer override the Auth transport's Authorization, apik
 A focused test source covers reserved-header rejection and confirms the fake transport receives no request. Test was NOT RUN because Gradle/wrapper and Android SDK are unavailable. This remains source-level hardening only; runtime/import/RLS isolation is NOT VERIFIED. No backend/database change.
 
 **Toolchain evidence:** repository JUnit was attempted via `gradle :app:testDebugUnitTest` but could not start (exit 127, Gradle executable missing); wrapper and Android SDK are absent. A temporary Kotlin/JDK probe passed 4 assertions for the fake connection redirect/header primitive only. No repository build, runtime or RLS isolation verification is claimed.
+
+## 42. CORE-001 role/action permission boundary regression coverage — 2026-12-29
+
+The shared client permission policy remains the only client owner of role/action evaluation. New test-source cases exercise the complete current role/action matrix and fail-closed states for missing/blocked/inactive/unknown principals. Supplier-accounting and reseller actions remain denied because no mobile authorization contract is approved. Standalone Kotlin/JDK policy smoke harness passed 80 assertions. Repository JUnit, Android build, runtime navigation, live RPC/RLS positive/negative and cross-feature failure-isolation tests remain NOT RUN. Client policy tests do not substitute for server authorization; live `private.is_admin()` blocked-Admin enforcement remains unresolved. CORE-001 independence is NOT VERIFIED.
