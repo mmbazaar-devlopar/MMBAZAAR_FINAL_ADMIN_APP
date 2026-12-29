@@ -12,18 +12,23 @@ import com.mmbazaar.admin.core.security.AdminAction
 import com.mmbazaar.admin.core.security.AdminPrincipal
 import com.mmbazaar.admin.feature.resellerbusiness.policy.presentation.ResellerPolicyController
 import com.mmbazaar.admin.feature.resellerbusiness.policy.presentation.ResellerPolicyView
+import com.mmbazaar.admin.feature.resellerbusiness.catalogue.presentation.ResellerCatalogueController
+import com.mmbazaar.admin.feature.resellerbusiness.catalogue.presentation.ResellerCatalogueView
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.cancel
 import kotlinx.coroutines.launch
 
-/** Reseller-only workspace. It receives no Own or Supplier business repository. */
+/** Reseller-only workspace; no Own or Supplier business repository is injected. */
 class ResellerBusinessActivity:Activity(){
  private val app get()=application as AdminApplication
  private val scope=CoroutineScope(SupervisorJob()+Dispatchers.Main.immediate)
- private var view:ResellerPolicyView?=null
- private val controller by lazy{ResellerPolicyController(requireNotNull(app.resellerPolicyRepository),scope)}
+ private val policyController by lazy{ResellerPolicyController(requireNotNull(app.resellerPolicyRepository),scope)}
+ private val catalogueController by lazy{ResellerCatalogueController(requireNotNull(app.resellerCatalogueRepository),scope)}
+ private lateinit var content:LinearLayout
+ private var policyView:ResellerPolicyView?=null
+ private var catalogueView:ResellerCatalogueView?=null
  override fun onCreate(savedInstanceState:Bundle?){super.onCreate(savedInstanceState)
   val principal=(app.authRuntime?.sessionCoordinator?.state as? AdminSessionState.Authenticated)?.principal
   if(principal !is AdminPrincipal.AdminAccount||!AdminAccessPolicy.allows(principal,AdminAction.MANAGE_SETTINGS)){finish();return}
@@ -32,15 +37,32 @@ class ResellerBusinessActivity:Activity(){
   val header=LinearLayout(this).apply{orientation=LinearLayout.VERTICAL;setPadding(dp(16),dp(12),dp(16),dp(8));setBackgroundColor(Color.WHITE)}
   header.addView(TextView(this).apply{text="MM BAZAAR / RESELLER BUSINESS";textSize=12f;setTextColor(Color.rgb(71,85,105))})
   header.addView(TextView(this).apply{text="রিসেলার ব্যবসা ব্যবস্থাপনা";textSize=23f;setTextColor(Color.rgb(15,23,42));setTypeface(typeface,android.graphics.Typeface.BOLD)})
-  header.addView(Button(this).apply{text="সেক্টর নির্বাচন";isAllCaps=false;setOnClickListener{finish()}})
-  view=ResellerPolicyView(this,object:ResellerPolicyView.Actions{
-   override fun reload()=controller.load()
-   override fun pricing(min:String,max:String,scope:String,value:String)=controller.savePricing(min,max,scope,value)
-   override fun delivery(scope:String,amount:String)=controller.saveDelivery(scope,amount)
-   override fun payout(event:String,days:String)=controller.savePayout(event,days)
+  header.addView(LinearLayout(this).apply{orientation=LinearLayout.HORIZONTAL
+   addView(Button(this@ResellerBusinessActivity).apply{text="ক্যাটালগ";isAllCaps=false;setOnClickListener{showCatalogue()}})
+   addView(Button(this@ResellerBusinessActivity).apply{text="নীতি ও সেটিংস";isAllCaps=false;setOnClickListener{showPolicies()}})
+   addView(Button(this@ResellerBusinessActivity).apply{text="সেক্টর";isAllCaps=false;setOnClickListener{finish()}})
   })
-  root.addView(header);root.addView(view,LinearLayout.LayoutParams(-1,0,1f));setContentView(root)
-  scope.launch{controller.state.collect{view?.render(it)}};controller.load()
+  content=LinearLayout(this).apply{orientation=LinearLayout.VERTICAL}
+  root.addView(header);root.addView(content,LinearLayout.LayoutParams(-1,0,1f));setContentView(root)
+  showCatalogue()
+ }
+ private fun showCatalogue(){
+  if(catalogueView==null) catalogueView=ResellerCatalogueView(this,object:ResellerCatalogueView.Actions{
+   override fun reload()=catalogueController.load()
+   override fun save(sector:String,id:String,supplier:String,revision:String,title:String,brand:String,category:String,description:String,image:String,base:String,markup:String,delivery:String,published:Boolean)=catalogueController.save(sector,id,supplier,revision,title,brand,category,description,image,base,markup,delivery,published)
+  })
+  content.removeAllViews();content.addView(requireNotNull(catalogueView),LinearLayout.LayoutParams(-1,-1))
+  scope.launch{catalogueController.state.collect{catalogueView?.render(it)}};catalogueController.load()
+ }
+ private fun showPolicies(){
+  if(policyView==null) policyView=ResellerPolicyView(this,object:ResellerPolicyView.Actions{
+   override fun reload()=policyController.load()
+   override fun pricing(min:String,max:String,scope:String,value:String)=policyController.savePricing(min,max,scope,value)
+   override fun delivery(scope:String,amount:String)=policyController.saveDelivery(scope,amount)
+   override fun payout(event:String,days:String)=policyController.savePayout(event,days)
+  })
+  content.removeAllViews();content.addView(requireNotNull(policyView),LinearLayout.LayoutParams(-1,-1))
+  scope.launch{policyController.state.collect{policyView?.render(it)}};policyController.load()
  }
  override fun onDestroy(){scope.cancel();super.onDestroy()}
  private fun dp(n:Int)=(n*resources.displayMetrics.density).toInt()
