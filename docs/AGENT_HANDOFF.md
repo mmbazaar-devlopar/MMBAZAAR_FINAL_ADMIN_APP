@@ -348,3 +348,14 @@ The owner requires silent autonomous execution. Do not send routine progress, mi
 - Migration is committed but NOT APPLIED to live Supabase. Existing shared expense records were not moved or deleted. Do not report this as live-ready.
 - Own Orders remains safely fail-closed; no reliable order-item-to-product ownership mapping is exposed by the verified current contract, and live orders/products currently contain no records to inspect for item shape. Do not infer ownership from generic source fields or product titles.
 - Continue Own Business work from the earliest unblocked capability; do not repeat the completed product/inventory/purchase implementation. Owner has paused routine tests/builds, so source remains NOT VERIFIED.
+
+
+## Latest Own Business implementation checkpoint — 2026-12-29
+
+- Own expense Android reads/writes use dedicated `own_business.expenses` RPC source; migration `20261229150000` is pending live application.
+- Own Inventory now uses a dedicated Own-only snapshot RPC; purchase and stock adjustment helpers enforce explicit `products.supplier_id='own'`. Null/unclassified products are excluded. Migration `20261229151000` is pending live application.
+- Own Finance collection history now calls `admin_get_own_customer_collections`, which includes only complete all-Own orders based on every item product ID matching `products.supplier_id='own'`. Mixed/unclassified orders are excluded. Migration `20261229152000` is pending live application.
+- Own Orders is implemented as a read-only queue with search, dynamic status filter, details, saved courier/status-history metadata and CSV. It calls `admin_get_own_orders`, which includes only orders whose every item maps by product ID to an explicitly Own-owned product. Generic `source` / `order_source` fields are not used. Migration `20261229153000` is pending live application.
+- All four Own migrations `20261229150000`–`20261229153000` remain NOT APPLIED to live Supabase. Do not claim the corresponding RPC integrations are live-ready. No production schema/data changes were made.
+- Mixed baskets, order lifecycle writes, refunds, courier booking and delivery/payment allocation remain blocked on approved rules/contracts. The read-only Own order projection intentionally excludes mixed baskets.
+- Continue with the next safe Own Business capability. Do not redo products, inventory, purchases, finance expense isolation or the completed read-only order UI. Routine tests/builds remain paused by owner instruction; source is NOT VERIFIED.
