@@ -289,3 +289,8 @@
 ## 2026-12-29 — Isolate Activity stock-alert integration
 - Removed direct Own and Supplier repository injection from Activity.
 - Added neutral OperationalAlertSnapshotProviderV1 contract and dedicated read-only adapter using existing guarded projections. No production schema or records changed; build/runtime verification remains paused.
+
+
+## 2026-12-29 — Fix pending Own inventory migration syntax
+- Corrected malformed `DO` block dollar-quote delimiters in `20261229159100_own_business_canonical_inventory_ledgers.sql`.
+- Repository migration source only; not applied to live Supabase. No production data or schema changed.
