@@ -68,7 +68,6 @@ class ResellerCatalogueView(context: Context, private val actions: Actions) : Sc
                     inputType = InputType.TYPE_CLASS_NUMBER or InputType.TYPE_NUMBER_FLAG_DECIMAL or
                         (if (index == 9) InputType.TYPE_NUMBER_FLAG_SIGNED else 0)
                 }
-                if (index == 8) isFocusable = false
             }
             fields += field
             body.addView(field)
