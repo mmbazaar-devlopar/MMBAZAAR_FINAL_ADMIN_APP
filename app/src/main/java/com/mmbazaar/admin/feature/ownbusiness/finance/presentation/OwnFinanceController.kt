@@ -121,8 +121,7 @@ class OwnFinanceController(private val repository: OwnExpenseRepository, private
                 )
                 throw cancelled
             } catch (failure: Exception) {
-                val unknown = failure is OwnCollectionOutcomeUnknownException ||
-                    (failure is IOException && !(failure is com.mmbazaar.admin.core.auth.SupabaseHttpException && failure.statusCode < 500))
+                val unknown = failure is OwnCollectionOutcomeUnknownException || failure is IOException
                 mutable.value = mutable.value.copy(
                     collectionsSaving = false,
                     collectionOutcomeUnknown = unknown,
