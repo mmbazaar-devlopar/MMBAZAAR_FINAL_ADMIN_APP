@@ -65,7 +65,7 @@ internal fun Activity.addMmBazaarBrandHeader(
             brandDp(1).toFloat(),
             brandDp(3).toFloat(),
             when {
-                metallicSilverBrandName -> Color.rgb(35, 43, 55)
+                metallicSilverBrandName -> Color.rgb(24, 32, 45)
                 metallicGoldBrandName -> Color.rgb(91, 55, 8)
                 else -> Color.rgb(104, 76, 31)
             }
@@ -73,12 +73,14 @@ internal fun Activity.addMmBazaarBrandHeader(
         if (metallicGoldBrandName || metallicSilverBrandName) {
             post {
                 if (width > 0) {
+                    // Higher-contrast steel/chrome finish keeps the wordmark
+                    // readable on the pale cream login card.
                     val silverStops = intArrayOf(
-                        Color.rgb(255, 255, 255),
-                        Color.rgb(190, 198, 210),
-                        Color.rgb(248, 250, 255),
-                        Color.rgb(112, 122, 138),
-                        Color.rgb(225, 230, 238)
+                        Color.rgb(76, 88, 105),
+                        Color.rgb(224, 230, 238),
+                        Color.rgb(150, 163, 180),
+                        Color.rgb(58, 69, 86),
+                        Color.rgb(190, 200, 214)
                     )
                     val goldStops = intArrayOf(
                         Color.rgb(255, 246, 190),
