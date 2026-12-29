@@ -1197,3 +1197,14 @@ Status: product/inventory source code and migrations CODE COMPLETE / NOT VERIFIE
 - [ ] Apply migrations `20261229159000`–`20261229159200` after live-access/security approval.
 
 Status: Android and migration source CODE COMPLETE / NOT VERIFIED; migrations NOT APPLIED. Legacy public tables are preserved.
+
+
+## Own Business canonical orders and normalized items — 2026-12-29
+
+- [x] Add isolated `own_business.orders` and `own_business.order_items` tables with strict all-Own legacy import.
+- [x] Switch Admin order queue, dashboard summary, customer contacts and collection RPCs to canonical Own order storage.
+- [ ] Apply migration `20261229159300_own_business_canonical_orders_and_read_models.sql` after live-access/security approval.
+- [ ] Implement versioned User App/Website Own checkout intake after server-side delivery, price, tax/coupon, payment verification and mixed-basket rules are approved.
+- [ ] Implement order lifecycle, fulfilment and delivery mutations only against approved transitions and allocation rules.
+
+Status: canonical schema/read-model source CODE COMPLETE / NOT VERIFIED; migration NOT APPLIED. Checkout intake and lifecycle remain OPEN/BLOCKED.
