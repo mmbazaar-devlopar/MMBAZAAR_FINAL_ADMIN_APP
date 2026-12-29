@@ -574,3 +574,14 @@ Security Advisor security checks returned no findings. All public tables have RL
 - Admin-only workspace exposure may proceed only after the current authenticated Admin identity has been resolved; each feature RPC remains independently protected by server-side predicates. Staff, Supplier accounting and Reseller routes remain closed until their access contracts are verified.
 
 **Evidence:** live function definitions and `pg_policies` inspection. No backend change and no authenticated positive/negative runtime test. CORE-001 independence remains NOT VERIFIED / NOT ACCEPTED.
+
+
+## CORE-002 Own Business workspace routing and feature ownership — 2026-12-29
+
+`OwnBusinessWorkspaceActivity` is the app-shell integration owner for top-level Own Business navigation only. It does not own product, inventory, purchase or order domain rules/data. The existing canonical owners remain:
+- Own Products: `OwnProductCatalogController` / `OwnProductRepository` and `OwnProductCatalogView`.
+- Own Inventory: `OwnInventoryController` / `OwnInventoryRepository` and `OwnInventoryView`.
+- Own Purchases: `OwnPurchaseController` / `OwnPurchaseRepository` and `OwnPurchaseView`.
+- Own Orders: `OwnOrdersController` / `OwnOrderRepository` and `OwnOrdersView` (read-only current slice).
+
+The workspace uses only public feature presentation/repository contracts and `AdminAccessPolicy`; no cross-feature direct data writes or duplicate ledger were introduced. Purchase stock mutation remains in the purchase RPC; adjustment remains in the inventory RPC; product catalogue does not write stock/cost. Image preprocessing is delegated to the existing feature-owned image reader. Workspace route is non-exported and rechecks authenticated Admin identity and feature actions. Supplier and Reseller are not reachable from this route. Runtime/import/failure-isolation tests remain NOT RUN; independence is source-mapped only and NOT VERIFIED.
