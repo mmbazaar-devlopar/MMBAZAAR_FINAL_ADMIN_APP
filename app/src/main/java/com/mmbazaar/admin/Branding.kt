@@ -76,11 +76,10 @@ internal fun Activity.addMmBazaarBrandHeader(
                     // Higher-contrast steel/chrome finish keeps the wordmark
                     // readable on the pale cream login card.
                     val silverStops = intArrayOf(
-                        Color.rgb(76, 88, 105),
-                        Color.rgb(224, 230, 238),
-                        Color.rgb(150, 163, 180),
-                        Color.rgb(58, 69, 86),
-                        Color.rgb(190, 200, 214)
+                        Color.rgb(66, 77, 94),
+                        Color.rgb(126, 138, 155),
+                        Color.rgb(91, 103, 120),
+                        Color.rgb(54, 65, 81)
                     )
                     val goldStops = intArrayOf(
                         Color.rgb(255, 246, 190),
@@ -91,7 +90,7 @@ internal fun Activity.addMmBazaarBrandHeader(
                     paint.shader = LinearGradient(
                         0f, 0f, 0f, height.toFloat(),
                         if (metallicSilverBrandName) silverStops else goldStops,
-                        if (metallicSilverBrandName) floatArrayOf(0f, 0.22f, 0.48f, 0.72f, 1f)
+                        if (metallicSilverBrandName) floatArrayOf(0f, 0.34f, 0.68f, 1f)
                         else floatArrayOf(0f, 0.28f, 0.58f, 1f),
                         Shader.TileMode.CLAMP
                     )
