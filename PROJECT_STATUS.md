@@ -574,3 +574,7 @@ Implementation files:
 - Finance repository/controller tests under `app/src/test/java/com/mmbazaar/admin/feature/ownbusiness/finance/`.
 
 All changed files were re-fetched and content-verified. Build and JUnit remain NOT RUN due to unavailable Android SDK/build execution. No Supabase writes/migrations were run. Status: IMPLEMENTED_PENDING_BUILD_AND_RUNTIME_VERIFICATION; not claimed complete or production-ready.
+
+## 33. Finance navigation usability — 2026-12-29
+
+Adjusted the Own Business navigation to use a horizontal scroll container with fixed-width tab buttons, preventing the five feature tabs (including Finance) from being compressed or clipped on narrow screens. Target main commit: `429fe5064357739a17ac7ab4f4147e6ee8f889ca`. Android build/device verification remains NOT RUN because the Android SDK/build environment is unavailable.
