@@ -24,62 +24,139 @@ import kotlinx.coroutines.cancel
 import kotlinx.coroutines.launch
 
 /** Reseller-only workspace; no Own or Supplier business repository is injected. */
-class ResellerBusinessActivity:Activity(){
- private val app get()=application as AdminApplication
- private val scope=CoroutineScope(SupervisorJob()+Dispatchers.Main.immediate)
- private val policyController by lazy{ResellerPolicyController(requireNotNull(app.resellerPolicyRepository),scope)}
- private val catalogueController by lazy{ResellerCatalogueController(requireNotNull(app.resellerCatalogueRepository),requireNotNull(app.resellerSourceCatalogueSync),scope)}
- private val profileController by lazy{ResellerProfileController(requireNotNull(app.resellerProfileRepository),scope)}
- private lateinit var content:LinearLayout
- private var policyView:ResellerPolicyView?=null
- private var catalogueView:ResellerCatalogueView?=null
- private var profileView:ResellerProfileView?=null
- override fun onCreate(savedInstanceState:Bundle?){super.onCreate(savedInstanceState)
-  val principal=(app.authRuntime?.sessionCoordinator?.state as? AdminSessionState.Authenticated)?.principal
-  if(principal !is AdminPrincipal.AdminAccount||!AdminAccessPolicy.allows(principal,AdminAction.MANAGE_SETTINGS)){finish();return}
-  window.statusBarColor=Color.rgb(15,23,42);window.navigationBarColor=Color.rgb(15,23,42)
-  val root=LinearLayout(this).apply{orientation=LinearLayout.VERTICAL;setBackgroundColor(Color.rgb(246,248,251))}
-  val header=LinearLayout(this).apply{orientation=LinearLayout.VERTICAL;setPadding(dp(16),dp(12),dp(16),dp(8));setBackgroundColor(Color.WHITE)}
-  header.addView(TextView(this).apply{text="MM BAZAAR / RESELLER BUSINESS";textSize=12f;setTextColor(Color.rgb(71,85,105))})
-  header.addView(TextView(this).apply{text="রিসেলার ব্যবসা ব্যবস্থাপনা";textSize=23f;setTextColor(Color.rgb(15,23,42));setTypeface(typeface,android.graphics.Typeface.BOLD)})
-  header.addView(LinearLayout(this).apply{orientation=LinearLayout.HORIZONTAL
-   addView(Button(this@ResellerBusinessActivity).apply{text="ক্যাটালগ";isAllCaps=false;setOnClickListener{showCatalogue()}})
-   addView(Button(this@ResellerBusinessActivity).apply{text="রিসেলার";isAllCaps=false;setOnClickListener{showProfiles()}})
-   addView(Button(this@ResellerBusinessActivity).apply{text="নীতি ও সেটিংস";isAllCaps=false;setOnClickListener{showPolicies()}})
-   addView(Button(this@ResellerBusinessActivity).apply{text="সেক্টর";isAllCaps=false;setOnClickListener{finish()}})
-  })
-  content=LinearLayout(this).apply{orientation=LinearLayout.VERTICAL}
-  root.addView(header);root.addView(content,LinearLayout.LayoutParams(-1,0,1f));setContentView(root)
-  showCatalogue()
- }
- private fun showCatalogue(){
-  if(catalogueView==null) catalogueView=ResellerCatalogueView(this,object:ResellerCatalogueView.Actions{
-   override fun reload()=catalogueController.load()
-   override fun syncSources()=catalogueController.syncSources()
-   override fun save(sector:String,id:String,supplier:String,revision:String,title:String,brand:String,category:String,description:String,image:String,base:String,markup:String,delivery:String,published:Boolean)=catalogueController.save(sector,id,supplier,revision,title,brand,category,description,image,base,markup,delivery,published)
-  })
-  content.removeAllViews();content.addView(requireNotNull(catalogueView),LinearLayout.LayoutParams(-1,-1))
-  scope.launch{catalogueController.state.collect{catalogueView?.render(it)}};catalogueController.load()
- }
- private fun showProfiles(){
-  if(profileView==null) profileView=ResellerProfileView(this,object:ResellerProfileView.Actions{
-   override fun reload()=profileController.load()
-   override fun save(id:String,name:String,phone:String,whatsapp:String,email:String,address:String,status:String,notes:String)=profileController.save(id,name,phone,whatsapp,email,address,status,notes)
-   override fun changeStatus(profile:ResellerProfile,status:String)=profileController.changeStatus(profile,status)
-  })
-  content.removeAllViews();content.addView(requireNotNull(profileView),LinearLayout.LayoutParams(-1,-1))
-  scope.launch{profileController.state.collect{profileView?.render(it)}};profileController.load()
- }
- private fun showPolicies(){
-  if(policyView==null) policyView=ResellerPolicyView(this,object:ResellerPolicyView.Actions{
-   override fun reload()=policyController.load()
-   override fun pricing(min:String,max:String,scope:String,value:String)=policyController.savePricing(min,max,scope,value)
-   override fun delivery(scope:String,amount:String)=policyController.saveDelivery(scope,amount)
-   override fun payout(event:String,days:String)=policyController.savePayout(event,days)
-  })
-  content.removeAllViews();content.addView(requireNotNull(policyView),LinearLayout.LayoutParams(-1,-1))
-  scope.launch{policyController.state.collect{policyView?.render(it)}};policyController.load()
- }
- override fun onDestroy(){scope.cancel();super.onDestroy()}
- private fun dp(n:Int)=(n*resources.displayMetrics.density).toInt()
+class ResellerBusinessActivity : Activity() {
+    private val app get() = application as AdminApplication
+    private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate)
+    private val policyController by lazy { ResellerPolicyController(requireNotNull(app.resellerPolicyRepository), scope) }
+    private val catalogueController by lazy {
+        ResellerCatalogueController(
+            requireNotNull(app.resellerCatalogueRepository),
+            requireNotNull(app.resellerSourceCatalogueSync),
+            scope
+        )
+    }
+    private val profileController by lazy { ResellerProfileController(requireNotNull(app.resellerProfileRepository), scope) }
+
+    private lateinit var content: LinearLayout
+    private var policyView: ResellerPolicyView? = null
+    private var catalogueView: ResellerCatalogueView? = null
+    private var profileView: ResellerProfileView? = null
+
+    override fun onCreate(savedInstanceState: Bundle?) {
+        super.onCreate(savedInstanceState)
+        val principal = (app.authRuntime?.sessionCoordinator?.state as? AdminSessionState.Authenticated)?.principal
+        if (principal !is AdminPrincipal.AdminAccount ||
+            !AdminAccessPolicy.allows(principal, AdminAction.MANAGE_SETTINGS)
+        ) {
+            finish()
+            return
+        }
+        window.statusBarColor = Color.rgb(15, 23, 42)
+        window.navigationBarColor = Color.rgb(15, 23, 42)
+        val root = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            setBackgroundColor(Color.rgb(246, 248, 251))
+        }
+        val header = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            setPadding(dp(16), dp(12), dp(16), dp(8))
+            setBackgroundColor(Color.WHITE)
+        }
+        header.addView(TextView(this).apply {
+            text = "MM BAZAAR / RESELLER BUSINESS"
+            textSize = 12f
+            setTextColor(Color.rgb(71, 85, 105))
+        })
+        header.addView(TextView(this).apply {
+            text = "রিসেলার ব্যবসা ব্যবস্থাপনা"
+            textSize = 23f
+            setTextColor(Color.rgb(15, 23, 42))
+            setTypeface(typeface, android.graphics.Typeface.BOLD)
+        })
+        header.addView(LinearLayout(this).apply {
+            orientation = LinearLayout.HORIZONTAL
+            addView(Button(this@ResellerBusinessActivity).apply {
+                text = "ক্যাটালগ"; isAllCaps = false; setOnClickListener { showCatalogue() }
+            })
+            addView(Button(this@ResellerBusinessActivity).apply {
+                text = "রিসেলার"; isAllCaps = false; setOnClickListener { showProfiles() }
+            })
+            addView(Button(this@ResellerBusinessActivity).apply {
+                text = "নীতি ও সেটিংস"; isAllCaps = false; setOnClickListener { showPolicies() }
+            })
+            addView(Button(this@ResellerBusinessActivity).apply {
+                text = "সেক্টর"; isAllCaps = false; setOnClickListener { finish() }
+            })
+        })
+        content = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }
+        root.addView(header)
+        root.addView(content, LinearLayout.LayoutParams(-1, 0, 1f))
+        setContentView(root)
+        showCatalogue()
+    }
+
+    private fun showCatalogue() {
+        if (catalogueView == null) {
+            catalogueView = ResellerCatalogueView(this, object : ResellerCatalogueView.Actions {
+                override fun reload() = catalogueController.load()
+                override fun syncSources() = catalogueController.syncSources()
+                override fun save(
+                    sector: String, id: String, supplier: String, revision: String, title: String,
+                    brand: String, category: String, description: String, image: String, base: String,
+                    markup: String, delivery: String, published: Boolean, sourceUpdatedAt: String?,
+                    sourceSnapshotJson: String
+                ) = catalogueController.save(
+                    sector, id, supplier, revision, title, brand, category, description, image,
+                    base, markup, delivery, published, sourceUpdatedAt, sourceSnapshotJson
+                )
+            })
+        }
+        content.removeAllViews()
+        content.addView(requireNotNull(catalogueView), LinearLayout.LayoutParams(-1, -1))
+        scope.launch { catalogueController.state.collect { catalogueView?.render(it) } }
+        catalogueController.load()
+    }
+
+    private fun showProfiles() {
+        if (profileView == null) {
+            profileView = ResellerProfileView(this, object : ResellerProfileView.Actions {
+                override fun reload() = profileController.load()
+                override fun save(
+                    id: String, name: String, phone: String, whatsapp: String, email: String,
+                    address: String, status: String, notes: String
+                ) = profileController.save(id, name, phone, whatsapp, email, address, status, notes)
+                override fun changeStatus(profile: ResellerProfile, status: String) =
+                    profileController.changeStatus(profile, status)
+            })
+        }
+        content.removeAllViews()
+        content.addView(requireNotNull(profileView), LinearLayout.LayoutParams(-1, -1))
+        scope.launch { profileController.state.collect { profileView?.render(it) } }
+        profileController.load()
+    }
+
+    private fun showPolicies() {
+        if (policyView == null) {
+            policyView = ResellerPolicyView(this, object : ResellerPolicyView.Actions {
+                override fun reload() = policyController.load()
+                override fun pricing(min: String, max: String, scope: String, value: String) =
+                    policyController.savePricing(min, max, scope, value)
+                override fun delivery(scope: String, amount: String) =
+                    policyController.saveDelivery(scope, amount)
+                override fun payout(event: String, days: String) =
+                    policyController.savePayout(event, days)
+            })
+        }
+        content.removeAllViews()
+        content.addView(requireNotNull(policyView), LinearLayout.LayoutParams(-1, -1))
+        scope.launch { policyController.state.collect { policyView?.render(it) } }
+        policyController.load()
+    }
+
+    override fun onDestroy() {
+        scope.cancel()
+        super.onDestroy()
+    }
+
+    private fun dp(value: Int) = (value * resources.displayMetrics.density).toInt()
 }
