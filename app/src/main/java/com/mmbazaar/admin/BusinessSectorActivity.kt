@@ -5,12 +5,14 @@ import android.content.Intent
 import android.graphics.Canvas
 import android.graphics.Color
 import android.graphics.Paint
+import android.graphics.Path
 import android.graphics.RectF
 import android.graphics.Typeface
 import android.graphics.drawable.GradientDrawable
 import android.os.Bundle
 import android.view.Gravity
 import android.view.View
+import android.widget.FrameLayout
 import android.widget.LinearLayout
 import android.widget.ScrollView
 import android.widget.TextView
@@ -210,38 +212,120 @@ class BusinessSectorActivity : Activity() {
         setContentView(root)
     }
 
-    private fun bottomNavigation(showAdmin: Boolean) = LinearLayout(this).apply {
-        orientation = LinearLayout.HORIZONTAL
-        gravity = Gravity.CENTER
-        setBackgroundColor(Color.WHITE)
-        elevation = dp(12).toFloat()
-        addView(navItem("⌂", "Overview", true) { scroll.smoothScrollTo(0, 0) }, LinearLayout.LayoutParams(0, -1, 1f))
-        addView(navItem("▦", "Businesses", false) { scroll.post { scroll.smoothScrollTo(0, page.getChildAt(businessY).top) } }, LinearLayout.LayoutParams(0, -1, 1f))
-        if (showAdmin) addView(navItem("⚙", "Admin", false) { scroll.post {
-            if (adminY < page.childCount) scroll.smoothScrollTo(0, page.getChildAt(adminY).top)
-        } }, LinearLayout.LayoutParams(0, -1, 1f))
-        addView(navItem("⇥", "Sign out", false) { signOut() }, LinearLayout.LayoutParams(0, -1, 1f))
+    /** Floating curved navigation dock with a raised central Businesses action. */
+    private fun bottomNavigation(showAdmin: Boolean) = FrameLayout(this).apply {
+        clipChildren = false
+        clipToPadding = false
+        setLayerType(View.LAYER_TYPE_SOFTWARE, null)
+
+        addView(CurvedNavSurface(this@BusinessSectorActivity),
+            FrameLayout.LayoutParams(-1, -1))
+
+        val slots = LinearLayout(this@BusinessSectorActivity).apply {
+            orientation = LinearLayout.HORIZONTAL
+            gravity = Gravity.CENTER_VERTICAL
+            setPadding(dp(7), dp(17), dp(7), 0)
+        }
+        slots.addView(navItem("⌂", "Overview", true) {
+            scroll.smoothScrollTo(0, 0)
+        }, LinearLayout.LayoutParams(0, dp(59), 1f))
+        // The centre slot is intentionally reserved for the floating Businesses button.
+        slots.addView(View(this@BusinessSectorActivity),
+            LinearLayout.LayoutParams(0, dp(59), 1f))
+        slots.addView(navItem("⚙", "Admin", false) {
+            scroll.post {
+                if (adminY < page.childCount) scroll.smoothScrollTo(0, page.getChildAt(adminY).top)
+            }
+        }.apply { visibility = if (showAdmin) View.VISIBLE else View.INVISIBLE },
+            LinearLayout.LayoutParams(0, dp(59), 1f))
+        slots.addView(navItem("⇥", "Sign out", false) { signOut() },
+            LinearLayout.LayoutParams(0, dp(59), 1f))
+        addView(slots, FrameLayout.LayoutParams(-1, -1))
+
+        val businessFab = LinearLayout(this@BusinessSectorActivity).apply {
+            orientation = LinearLayout.VERTICAL
+            gravity = Gravity.CENTER
+            isClickable = true
+            isFocusable = true
+            contentDescription = "Businesses"
+            addView(TextView(this@BusinessSectorActivity).apply {
+                text = "▦"
+                gravity = Gravity.CENTER
+                textSize = 25f
+                typeface = Typeface.DEFAULT_BOLD
+                setTextColor(NAVY)
+                background = GradientDrawable(
+                    GradientDrawable.Orientation.TL_BR,
+                    intArrayOf(Color.rgb(255, 224, 145), Color.rgb(224, 174, 70))
+                ).apply {
+                    shape = GradientDrawable.OVAL
+                    setStroke(dp(3), Color.WHITE)
+                }
+                elevation = dp(8).toFloat()
+            }, LinearLayout.LayoutParams(dp(57), dp(57)))
+            addView(TextView(this@BusinessSectorActivity).apply {
+                text = "Businesses"
+                textSize = 9f
+                typeface = Typeface.DEFAULT_BOLD
+                setTextColor(NAVY)
+                gravity = Gravity.CENTER
+                setPadding(0, dp(1), 0, 0)
+            })
+            setOnClickListener {
+                scroll.post {
+                    if (businessY < page.childCount) scroll.smoothScrollTo(0, page.getChildAt(businessY).top)
+                }
+            }
+        }
+        addView(businessFab, FrameLayout.LayoutParams(dp(76), dp(82), Gravity.TOP or Gravity.CENTER_HORIZONTAL))
     }
 
     private fun navItem(icon: String, label: String, selected: Boolean, action: () -> Unit) =
         LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
             gravity = Gravity.CENTER
-            setPadding(dp(4), dp(5), dp(4), dp(4))
+            isClickable = true
+            isFocusable = true
+            setPadding(dp(3), dp(4), dp(3), dp(3))
             addView(TextView(this@BusinessSectorActivity).apply {
                 text = icon
                 textSize = 20f
                 gravity = Gravity.CENTER
                 setTextColor(if (selected) GREEN else MUTED)
-            })
+            }, LinearLayout.LayoutParams(-1, dp(28)))
             addView(TextView(this@BusinessSectorActivity).apply {
                 text = label
                 textSize = 9f
+                gravity = Gravity.CENTER
                 typeface = if (selected) Typeface.DEFAULT_BOLD else Typeface.DEFAULT
                 setTextColor(if (selected) NAVY else MUTED)
             })
             setOnClickListener { action() }
         }
+
+    /** White dock with a smooth raised notch beneath the central floating action. */
+    private inner class CurvedNavSurface(context: android.content.Context) : View(context) {
+        private val fill = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = Color.WHITE; style = Paint.Style.FILL }
+        private val path = Path()
+        override fun onDraw(canvas: Canvas) {
+            super.onDraw(canvas)
+            val w = width.toFloat()
+            val h = height.toFloat()
+            val mid = w / 2f
+            val notchHalf = dp(47).toFloat()
+            val top = dp(17).toFloat()
+            path.reset()
+            path.moveTo(0f, top)
+            path.lineTo(mid - notchHalf - dp(13), top)
+            path.cubicTo(mid - notchHalf, top, mid - notchHalf, dp(2).toFloat(), mid, dp(2).toFloat())
+            path.cubicTo(mid + notchHalf, dp(2).toFloat(), mid + notchHalf, top, mid + notchHalf + dp(13), top)
+            path.lineTo(w, top)
+            path.lineTo(w, h)
+            path.lineTo(0f, h)
+            path.close()
+            canvas.drawPath(path, fill)
+        }
+    }
 
     private fun sectorCard(number: String, code: String, title: String, description: String,
         action: String, accent: Int, onClick: () -> Unit) = LinearLayout(this).apply {
