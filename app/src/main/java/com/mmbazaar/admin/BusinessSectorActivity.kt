@@ -107,12 +107,13 @@ class BusinessSectorActivity : Activity() {
             "Read-only activity log ও out-of-stock alerts",
             "Activity খুলুন"
         ) { startActivity(Intent(this, AdminActivityActivity::class.java)) })
-        root.addView(sectorCard(
+        if (current is AdminPrincipal.AdminAccount &&
+            AdminAccessPolicy.allows(current, AdminAction.MANAGE_SETTINGS)
+        ) root.addView(sectorCard(
             "MM BAZAAR (Reseller)",
-            "রিসেলার প্রোফাইল, অর্ডার ও আলাদা হিসাব",
-            "এখনো চালু হয়নি",
-            enabled = false
-        ) {})
+            "স্বাধীন Reseller policy, pricing, delivery ও payout settings",
+            "রিসেলার ব্যবসায় প্রবেশ"
+        ) { startActivity(Intent(this, ResellerBusinessActivity::class.java)) })
         root.addView(Button(this).apply {
             text = "সাইন আউট"
             isAllCaps = false
