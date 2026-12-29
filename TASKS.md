@@ -119,3 +119,4 @@ Status: migration source CODE COMPLETE / NOT VERIFIED; checkout integration and 
 
 Status: source CODE COMPLETE / NOT VERIFIED; migration NOT APPLIED.
 - [x] Show order-time Supplier per-product delivery charges and aggregate Supplier delivery amount in Supplier order details.
+- [x] Add Supplier-only catalogue activation/deactivation control through a Product Manager-guarded RPC.
