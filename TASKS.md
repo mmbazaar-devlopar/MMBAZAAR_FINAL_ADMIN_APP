@@ -142,3 +142,5 @@ Status: source CODE COMPLETE / NOT VERIFIED; migration NOT APPLIED.
 - [ ] Complete API Hub/API key/Webhook migration; old API Hub is disabled until this is safe.
 - [ ] Deploy to Firebase dedicated site; deployment has not been executed.
 - [ ] Implement order fulfilment lifecycle, collections, reseller payable/payout and reporting.
+
+- [ ] After real Own/Supplier products exist, run Reseller source sync in Admin, configure markup/delivery, and publish/enable intended catalogue items. No placeholder products should be seeded.
