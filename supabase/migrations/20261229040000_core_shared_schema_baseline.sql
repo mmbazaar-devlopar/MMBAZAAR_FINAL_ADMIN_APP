@@ -117,17 +117,6 @@ create unique index if not exists products_supplier_external_id_unique
   where supplier_id <> 'own' and supplier_product_id is not null;
 create index if not exists products_search_vector_idx on public.products using gin(search_vector);
 
--- These simple, check-option views are the feature-owned write boundaries.
--- The base products table remains the single canonical record for public catalogue,
--- checkout, order snapshots and historical product references.
-create or replace view public.own_products with (security_barrier=true) as
-  select * from public.products
-  where supplier_id = 'own' and private.can_manage_products()
-  with local check option;
-create or replace view public.supplier_products with (security_barrier=true) as
-  select * from public.products
-  where supplier_id <> 'own' and private.can_manage_products()
-  with local check option;
 
 create table if not exists public.orders (
   id text primary key default gen_random_uuid()::text,
@@ -394,6 +383,18 @@ grant execute on function private.current_admin_role(), private.is_admin(),
   private.can_manage_products(), private.can_manage_orders(), private.can_manage_chats(),
   private.can_manage_users(), private.can_manage_staff(), private.can_manage_finance()
 to authenticated;
+
+-- These simple, check-option views are the feature-owned write boundaries.
+-- The base products table remains the single canonical record for public catalogue,
+-- checkout, order snapshots and historical product references.
+create or replace view public.own_products with (security_barrier=true) as
+  select * from public.products
+  where supplier_id = 'own' and private.can_manage_products()
+  with local check option;
+create or replace view public.supplier_products with (security_barrier=true) as
+  select * from public.products
+  where supplier_id <> 'own' and private.can_manage_products()
+  with local check option;
 
 create or replace function public.handle_new_auth_user()
 returns trigger language plpgsql security definer
