@@ -546,3 +546,11 @@ Reseller policy is intentionally unconfigured (`reseller_business.policy_setting
 - Resume from the earliest unblocked Own Business code task. Do not build or generate APK until the owner changes the current pause.
 
 - Added `ambiguousCollectionRetryReusesRequestIdWithoutDuplicateReceipt` to `OwnFinanceControllerTest.kt`. The test is source-only and NOT RUN; no build, lint, device or runtime verification was performed.
+
+
+## Reseller Website products not appearing — 2026-12-29
+
+- Diagnosed approved project `bxffcrmelmrtircrmipp` directly. Live counts: `public.products` has 512 Supplier rows and 0 Own rows; 0 Supplier rows are active. `reseller_business.catalogue_products` = 0, published products = 0, reseller profiles = 0, eligibility rows = 0, and `reseller_business.policy_settings` has no row.
+- Website code path is `useCatalog` → `api.getCatalog()` → `reseller_get_my_catalogue`. It is correctly scoped to active Auth-bound reseller accounts and returns only published catalogue products with eligible per-reseller access and configured price/delivery. It is not a public global product feed.
+- Fixed Admin `ResellerSourceCatalogueSync` to call `admin_get_supplier_products(p_offset,p_limit)` with 50-row bounded pages; old no-argument overload was being used and did not use the new bounded RPC. Commit `77b62106b129705ed7943d3cee6e4e7eaa86ccad`. Own source remains Range-paged. Build workflow `52513414832` was in progress at checkpoint.
+- No live product sync or data writes were run: sync requires an authenticated Admin session. Next: finish build; in Admin run Reseller Business → Catalogue → `Own + Supplier থেকে পণ্য Sync`; configure pricing and delivery policy; publish selected source snapshots; website signup creates a pending profile, then Admin must bind its Auth user ID and activate it; finally use `পণ্য বরাদ্দ` to enable published products for that reseller. Do not auto-publish or invent prices/delivery defaults.
