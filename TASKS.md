@@ -35,7 +35,7 @@ Latest explicit owner decision → docs/BUSINESS_RULES.md → MASTER_INSTRUCTION
 - [x] Add Own-only inventory snapshot and strict product ownership guards for purchase/stock-adjustment writes.
 - [x] Filter Own customer collection reads through verified product ownership; exclude mixed/unclassified baskets.
 - [x] Implement read-only Own Orders queue, search, status filter, detail and CSV over a dedicated product-ID ownership RPC.
-- [ ] Apply pending Own Business migrations `20261229150000` through `20261229157000` after the required live-access/security approval.
+- [ ] Apply pending Own Business migrations `20261229150000` through `20261229158000` after the required live-access/security approval.
 - [ ] Build independent mixed-basket line fulfilment and allocation only after approved status, delivery, charge and payment rules are established.
 - [ ] Complete Own delivery/courier, customer, sales and financial capabilities against confirmed business rules and backend contracts.
 - [ ] Integrate order attribution at User App/Website order creation so the dedicated read projection can include actual live Own orders without legacy inference.
