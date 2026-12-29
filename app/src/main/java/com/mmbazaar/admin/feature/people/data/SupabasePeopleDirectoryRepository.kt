@@ -29,8 +29,10 @@ class SupabasePeopleDirectoryRepository(
             requireSuccess(response.statusCode, "স্টাফ পরিচিতি")
             val page = JSONArray(response.body)
             for (index in 0 until page.length()) {
-                page.optJSONObject(index)?.optString("uid")?.trim()
-                    ?.takeIf(String::isNotEmpty)?.let(ids::add)
+                page.optJSONObject(index)?.let { row ->
+                    listOf(row.optString("id"), row.optString("uid"))
+                        .map(String::trim).filter(String::isNotEmpty).forEach(ids::add)
+                }
             }
             if (page.length() < STAFF_PAGE_SIZE) break
             offset += STAFF_PAGE_SIZE
@@ -94,6 +96,7 @@ class SupabasePeopleDirectoryRepository(
                 if (uid.isBlank()) continue
                 add(
                     StaffAccount(
+                        id = row.optString("id"),
                         uid = uid,
                         name = row.optString("name"),
                         email = row.optString("email"),
@@ -153,8 +156,8 @@ class SupabasePeopleDirectoryRepository(
     private companion object {
         const val STAFF_PAGE_SIZE = 500
         const val MAX_PAGE_SIZE = 100
-        const val STAFF_IDS_PATH = "/rest/v1/staff?select=uid&order=created_at.desc"
-        const val STAFF_PATH = "/rest/v1/staff?select=uid,name,email,role,is_active,created_at&order=created_at.desc"
+        const val STAFF_IDS_PATH = "/rest/v1/staff?select=id,uid&order=created_at.desc"
+        const val STAFF_PATH = "/rest/v1/staff?select=id,uid,name,email,role,is_active,created_at&order=created_at.desc"
         const val CUSTOMER_PATH = "/rest/v1/users?select=id,name,email,phone,address,role,loyalty_points,is_blocked,created_at&role=eq.customer&order=created_at.desc"
         const val GUEST_ORDERS_PATH = "/rest/v1/orders?select=id,customer_name,phone,address,created_at&user_id=eq.guest&order=created_at.desc"
     }
