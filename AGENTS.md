@@ -127,3 +127,20 @@ This section supersedes earlier statements in this file that describe independen
 Own Business, Supplier Business and Reseller Business must be independently implemented at code, data and function level. Each model owns its complete UI/navigation/state/domain/use cases/validation/business services/repositories/data sources/API-RPC contracts/settings/reports and its own database namespace/tables/functions/triggers/RLS/grants/records/ledgers/audit. No model may import or call another model's business code or function. A common business table with a sector discriminator is insufficient. Share only neutral authentication/session, app shell, generic UI primitives and non-business utilities. Cross-model exchange is permitted only through explicit, versioned, scoped, auditable integration contracts/events. Use only approved Supabase project bxffcrmelmrtircrmipp; preserve existing data and require owner approval for destructive production changes.
 
 Independence is not implemented merely by separate screens or package names. Record evidence for code dependency isolation, data/RLS isolation, function ownership, permission isolation and failure isolation in docs/INDEPENDENCE_AUDIT.md. The latest explicit owner decision and docs/BUSINESS_RULES.md supersede conflicting older text.
+
+
+## 13. FINAL OWNER DIRECTIVE — AUTONOMOUS PROJECT COMPLETION, ZERO ROUTINE REPORTS (2026-12-29)
+
+This latest owner instruction supersedes every earlier clause requiring, scheduling, encouraging or permitting routine owner-facing progress, milestone, module-completion or final reports.
+
+1. The agent owns independently completing the entire MM BAZAAR Final Admin App using the approved project scope, business rules and architecture. The owner should only need to issue a short continuation command.
+2. On “কাজ করেন”, “কাজ চালিয়ে যান” or equivalent, resume the earliest incomplete, unblocked task from the existing handoff/tracker and continue implementation. Do not send progress narration, partial reports, milestone reports, completion reports or routine questions.
+3. Continue through Own Business, Supplier Business, Reseller Business and neutral administration. Implement all approved real workflows, screens, navigation, state, data, repositories, backend integration, permissions, validation, finance/operations capabilities and relevant documentation. Finish safe scope and proceed without waiting for owner acknowledgement.
+4. Record progress, decisions, blockers and next actions in existing repository records only. Do not ask the owner to repeat known requirements or supervise sequencing.
+5. Ask only for a genuinely necessary owner-only business decision or explicit authorization for a high-risk/destructive production operation, after exhausting safe alternatives. Continue all unrelated safe work.
+6. No-report does not waive engineering quality, strict isolation, security, truthful status or acceptance criteria. Never claim production-ready without required evidence.
+7. The current owner pause on tests, builds, lint, static analysis, device checks and APK generation remains active. Do not fabricate verification.
+8. At execution-window end, update existing handoff/tracker with the exact resume point and next task. Do not send a final progress report simply because runtime ends.
+9. Even after full project completion, send no unsolicited completion report. Respond only to a direct owner question or new instruction. If interface requires a response, keep it minimal and do not report progress.
+
+This section has highest priority over all earlier progress-report wording in project files.
