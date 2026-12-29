@@ -581,3 +581,9 @@ Reseller policy is intentionally unconfigured (`reseller_business.policy_setting
 ### Compact bottom navigation handoff — 2026-12-29
 - Commit `e5a18c8fc7a96ee2435f5e801a617d44c609df06` reduces dashboard dock to 60dp with 12dp side insets, 5dp bottom inset, smaller icons and 34dp dividers. All five existing destinations/actions are preserved.
 - No build or runtime checks were run; status CODE UPDATED / NOT VERIFIED.
+
+
+### Bottom navigation refinement handoff — 2026-12-29
+- Latest UI commit: `141fe209f71d88ab390fe5980fc5a9a60d80004f`.
+- `BusinessSectorActivity.kt`: dock height is 62dp; padding and dividers are tighter. Home, Own, Supplier, Reseller and Admin now use custom Canvas-drawn outline icons instead of Unicode glyphs.
+- Navigation routes and permission gating were preserved. No build/test/runtime checks were run under the owner pause.
