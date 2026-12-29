@@ -39,3 +39,6 @@ Latest explicit owner decision → docs/BUSINESS_RULES.md → MASTER_INSTRUCTION
 - [ ] Build independent mixed-basket line fulfilment and allocation only after approved status, delivery, charge and payment rules are established.
 - [ ] Complete Own delivery/courier, customer, sales and financial capabilities against confirmed business rules and backend contracts.
 - [ ] Integrate order attribution at User App/Website order creation so the dedicated read projection can include actual live Own orders without legacy inference.
+- [x] Add an Own-only customer contact directory projection and independent read-only Android screen with search, pagination and CSV export.
+- [ ] Apply migration `20261229154000_own_business_customer_contact_projection.sql` after the required live-access/security approval.
+- [ ] Implement customer identity/profile writes only with a dedicated Own customer master and approved identity rules; current directory is read-only order-derived data.
