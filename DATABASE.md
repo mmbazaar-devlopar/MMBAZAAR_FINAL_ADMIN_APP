@@ -91,3 +91,18 @@ Migration authored: `supabase/migrations/20261229140000_reseller_account_binding
 - Direct table access remains revoked; the client projection is a narrowly scoped RPC. Unlinked/inactive/blocked accounts and unconfigured pricing/delivery policy fail closed.
 
 The migration is committed as code but not live-applied. Do not mark external Reseller App/Website integration complete until those clients adopt the RPC and the backend migration is approved/applied.
+
+
+## Reseller order intake and Admin queue — 2026-12-29
+
+Migration authored: `supabase/migrations/20261229141000_reseller_order_intake_and_admin_queue.sql` (**not applied**; it introduces authenticated order submission and Admin order-read RPC grants and remains behind the live-access/security approval gate).
+
+- Adds independent `reseller_business.orders`, `reseller_business.order_items` and append-only `reseller_business.order_status_history`; no writes to legacy `public.orders`.
+- Authenticated order submission derives the Reseller identity from the account binding and `auth.uid()`; the client cannot choose a reseller ID or authoritative prices.
+- Backend validates current active reseller identity, configured pricing/delivery policies and every product's current published/eligible assignment. Client-supplied prices, markup, source ownership and delivery amounts are ignored.
+- Each item snapshots source owner/product/supplier identifiers, source base price, reseller markup, customer price, delivery charge and quantity. The order stores the product subtotal and configured delivery-scope snapshot.
+- Initial status is only `submitted`. Submission does not accept, dispatch, deliver, collect payment or create a reseller payable. No status mutation RPC is provided because transition rules are not approved.
+- App/Website submission channels are recorded as client-provided channel metadata. WhatsApp intake is not included until the owner-approved identity verification/attribution process exists.
+- Admin queue RPC is Admin-guarded and paginated/searchable. RLS is enabled and direct table access remains revoked.
+
+This migration depends on `20261229140000_reseller_account_binding_and_catalogue_projection.sql` and is not live-applied. Android Admin queue source is CODE COMPLETE / NOT VERIFIED; live backend integration remains pending migration approval/application.
