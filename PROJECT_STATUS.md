@@ -684,3 +684,15 @@ Own customer collection ledger now has separate search by order/method/reference
 ### OWN-007 Finance approved ledger slice — CODE COMPLETE / NOT VERIFIED
 
 Expense ledger remains paginated/searchable with guarded expense entry; added CSV export of currently loaded expenses. Own customer collections remain a separate latest-50 ledger with separate search and CSV export. No expense deletion/edit/reversal, collection mutation, profit/revenue or cash summary invented. Those sub-capabilities remain blocked on approved financial contracts. No tests/builds run per owner instruction.
+
+
+## 12. Supplier Business separation and profile-management checkpoint — 2026-12-29
+
+- Added a post-authentication business-sector selector with separate Own Business and Supplier Business entry routes.
+- Supplier Business is no longer linked from the Own Business navigation; Own Business now provides a sector-switch action back to the global selector.
+- Supplier profile list/search/create/edit remains connected through the shared authenticated Supabase gateway and existing `suppliers` table RLS. No database/schema/policy or production data was changed.
+- Supplier profile management and sector navigation code: **CODE COMPLETE / NOT VERIFIED**.
+- Secure supplier API credential storage/connection execution remains **BLOCKED** until an existing server-side secret/API contract is confirmed. Commission, pricing, settlement and automation remain read-only; no business formula was invented.
+- Changed application files: `BusinessSectorActivity.kt` (new), `MainActivity.kt`, `OwnBusinessWorkspaceActivity.kt`, `AndroidManifest.xml`.
+- No tests, lint, build, device checks, APK, SQL or live runtime verification were run, per current code-first instruction.
+
