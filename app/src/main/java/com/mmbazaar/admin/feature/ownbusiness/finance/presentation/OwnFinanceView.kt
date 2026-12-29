@@ -49,7 +49,9 @@ class OwnFinanceView(context: Context, private val actions: Actions) : ScrollVie
             override fun onTextChanged(s: CharSequence?, start: Int, before: Int, count: Int) { actions.search(s?.toString().orEmpty()) }
             override fun afterTextChanged(s: android.text.Editable?) = Unit
         })
-        body.addView(search, spaced()); body.addView(rows, spaced()); body.addView(loadMoreButton, spaced())
+        body.addView(search, spaced())
+        body.addView(button("লোড হওয়া খরচ CSV শেয়ার") { shareExpenseReport() }, spaced())
+        body.addView(rows, spaced()); body.addView(loadMoreButton, spaced())
         body.addView(label("গ্রাহকের কাছ থেকে পেমেন্ট সংগ্রহ", 19f, INK, true), spaced())
         body.addView(label("সাম্প্রতিক ৫০টি রেকর্ড • শুধু Own Business", 12f, MUTED))
         body.addView(collectionStatus, spaced()); body.addView(collectionTotal, spaced())
@@ -71,6 +73,7 @@ class OwnFinanceView(context: Context, private val actions: Actions) : ScrollVie
     }
 
     fun render(state: OwnFinanceState) {
+        currentExpenses = state.expenses
         currentCollections = state.collections
         status.text = when {
             state.loading -> "খরচ লোড হচ্ছে…"
@@ -118,6 +121,29 @@ class OwnFinanceView(context: Context, private val actions: Actions) : ScrollVie
             collectionRows.addView(label(if (state.collections.isEmpty()) "এখনও কোনো customer collection রেকর্ড নেই।" else "কোনো collection রেকর্ড মেলেনি।", 14f, MUTED))
         }
     }
+
+    private var currentExpenses: List<com.mmbazaar.admin.feature.ownbusiness.finance.domain.OwnExpense> = emptyList()
+
+    private fun shareExpenseReport() {
+        if (currentExpenses.isEmpty()) return
+        val csv = buildString {
+            appendLine("expense_id,title,amount,recorded_by,created_at")
+            currentExpenses.forEach { expense ->
+                appendLine(listOf(
+                    expense.id, expense.title, expense.amount.toPlainString(),
+                    expense.by, expense.createdAt
+                ).joinToString(",") { csvCell(it) })
+            }
+        }
+        val intent = Intent(Intent.ACTION_SEND).apply {
+            type = "text/csv"
+            putExtra(Intent.EXTRA_SUBJECT, "MM BAZAAR Own Business Expense Ledger")
+            putExtra(Intent.EXTRA_TEXT, csv)
+        }
+        context.startActivity(Intent.createChooser(intent, "খরচের রিপোর্ট শেয়ার করুন"))
+    }
+
+    private fun csvCell(value: String): String = "\"" + value.replace("\"", "\"\"") + "\""
 
     private var currentCollections: List<OwnCustomerCollection> = emptyList()
 
