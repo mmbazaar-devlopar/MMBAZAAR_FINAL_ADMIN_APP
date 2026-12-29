@@ -129,18 +129,23 @@ class OwnPurchaseController(
             isSaving = true, error = null, success = null, permissionDenied = false
         )
         scope.launch {
+            var purchaseCommitted = false
             try {
                 purchaseRepository.recordPurchase(request)
+                purchaseCommitted = true
                 mutableState.value = mutableState.value.copy(
                     isSaving = false,
                     success = "ক্রয়ের তথ্য সংরক্ষিত হয়েছে। ইনভেন্টরি রিফ্রেশ করলে নতুন স্টক দেখা যাবে।"
                 )
             } catch (cancelled: CancellationException) {
-                // Cancellation may arrive after the server committed but before the response.
+                // Only the write's outcome is unknown. A later history-refresh cancellation
+                // must not misrepresent an already-confirmed purchase as an unknown write.
                 mutableState.value = mutableState.value.copy(
                     isSaving = false,
-                    purchaseOutcomeUnknown = true,
-                    error = "অনুরোধ বাতিল হলেও সার্ভারে ক্রয়টি সংরক্ষিত হয়ে থাকতে পারে। ক্রয় ও স্টক লেজার যাচাই না করে আবার জমা দেবেন না।"
+                    purchaseOutcomeUnknown = !purchaseCommitted,
+                    success = if (purchaseCommitted) "ক্রয়ের তথ্য সংরক্ষিত হয়েছে।" else null,
+                    error = if (purchaseCommitted) null else
+                        "অনুরোধ বাতিল হলেও সার্ভারে ক্রয়টি সংরক্ষিত হয়ে থাকতে পারে। ক্রয় ও স্টক লেজার যাচাই না করে আবার জমা দেবেন না।"
                 )
                 throw cancelled
             } catch (failure: Exception) {
