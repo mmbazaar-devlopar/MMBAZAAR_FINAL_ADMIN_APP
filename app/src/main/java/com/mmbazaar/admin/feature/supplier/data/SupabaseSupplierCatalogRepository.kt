@@ -8,7 +8,7 @@ import org.json.JSONArray
 import org.json.JSONObject
 import java.math.BigDecimal
 
-/** Read-only supplier catalogue adapter backed by the existing guarded admin RPC. */
+/** Supplier catalogue adapter backed by authenticated, guarded Admin RPCs. */
 class SupabaseSupplierCatalogRepository(
     private val gateway: AuthenticatedSupabaseRestGateway
 ) {
@@ -42,6 +42,23 @@ class SupabaseSupplierCatalogRepository(
         val rows = JSONArray(response.body)
         return buildList(rows.length()) {
             for (index in 0 until rows.length()) add(rows.getJSONObject(index).toDomain())
+        }
+    }
+
+    suspend fun setProductActive(productId: String, active: Boolean) {
+        require(productId.isNotBlank()) { "Supplier product ID is required." }
+        val response = gateway.executeAuthenticated(
+            AuthenticatedSupabaseRequest(
+                method = "POST",
+                pathAndQuery = "/rest/v1/rpc/admin_set_supplier_product_active",
+                body = JSONObject()
+                    .put("p_product_id", productId)
+                    .put("p_is_active", active)
+                    .toString()
+            )
+        )
+        if (response.statusCode !in 200..299) {
+            throw SupabaseHttpException(response.statusCode, "সাপ্লায়ার পণ্যের catalogue status সংরক্ষণ করা যায়নি (HTTP ${response.statusCode})")
         }
     }
 
