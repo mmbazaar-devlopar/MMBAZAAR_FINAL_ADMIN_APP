@@ -406,3 +406,10 @@ The owner requires silent autonomous execution. Do not send routine progress, mi
 - User App and Website checkout source both call `place_order_with_guest_token`; the final Supabase project currently has no function with that name. Their item payload includes product ID in `id`, quantity and selected variants. Current final live products/orders are empty.
 - Own order/customer/collection read models in this batch are transitional read-only projections over legacy `public.orders`, not the final isolated `own_business.orders` source of truth. They filter only complete all-Own baskets by explicit product ID and ownership.
 - Do not invent checkout price/delivery/tax/coupon/payment verification or mixed-basket allocation. Build the versioned Own order intake contract and client integration only after those authoritative checkout rules are available. Old Admin search found no matching checkout RPC implementation; User App/Website repositories were inspected read-only and not modified.
+
+
+### Next Own Business canonical isolation task
+
+Current read-only Own order/customer/collection projections are transitional adapters over shared `public.orders`; Own product/inventory/purchase data still originate in public-schema tables. They are not proof of final data independence.
+
+Resume with additive Own canonical data isolation: create Own-specific product/category/inventory/purchase/adjustment tables and guarded RPCs in `own_business`, preserve existing records, and design a neutral storefront integration for User App/Website. Do not destructively remove legacy tables or break existing clients. Canonical `own_business.orders/order_items` and checkout integration remain blocked until authoritative pricing, delivery, tax/coupon, payment verification and mixed-basket rules are settled.
