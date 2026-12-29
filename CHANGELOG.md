@@ -222,3 +222,6 @@
 - Redesigned the dashboard bottom navigation as a curved dock with a raised gold floating Businesses action.
 - Kept Overview, permission-gated Admin, and Sign out controls wired to their existing actions.
 - Build and device verification pending.
+
+## 2026-12-29 — Login header alignment
+- Shifted the login screen golden logo and MM BAZAAR wordmark 22dp right; the shared branding on other screens is unchanged.
