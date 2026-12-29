@@ -54,7 +54,6 @@ class ResellerSourceCatalogueSync(private val gateway: AuthenticatedSupabaseRest
             val page = JSONArray(response.body)
             for (i in 0 until page.length()) {
                 val row = page.getJSONObject(i)
-                if (!row.optBoolean("is_active", false)) continue
                 val id = row.optString("id").trim()
                 val title = row.optString("title").trim()
                 val priceField = if (sector == "own_business") "price" else "purchase_price"
@@ -67,6 +66,7 @@ class ResellerSourceCatalogueSync(private val gateway: AuthenticatedSupabaseRest
                     .put("source_sector", sector)
                     .put("source_product_id", id)
                     .put("source_revision", revision)
+                    .put("source_active", row.optBoolean("is_active", false))
                     .put("source_updated_at", updated ?: JSONObject.NULL)
                     .put("source_base_price", base)
                     .put("title", title)
@@ -82,7 +82,8 @@ class ResellerSourceCatalogueSync(private val gateway: AuthenticatedSupabaseRest
                         .put("supplier_id", row.optString("supplier_id"))
                         .put("source_selling_price", row.optString("price"))
                         .put("source_purchase_price", row.optString("purchase_price"))
-                        .put("source_updated_at", updated ?: JSONObject.NULL))
+                        .put("source_updated_at", updated ?: JSONObject.NULL)
+                        .put("source_active", row.optBoolean("is_active", false)))
                 output += snapshot
             }
             if (page.length() < pageSize) break
