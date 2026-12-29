@@ -134,8 +134,8 @@ class ResellerBusinessActivity : Activity() {
                 override fun reload() = profileController.load()
                 override fun save(
                     id: String, name: String, phone: String, whatsapp: String, email: String,
-                    address: String, status: String, notes: String, markup: String
-                ) = profileController.save(id, name, phone, whatsapp, email, address, status, notes, markup)
+                    address: String, status: String, notes: String, markup: String, authUserId: String
+                ) = profileController.save(id, name, phone, whatsapp, email, address, status, notes, markup, authUserId)
                 override fun changeStatus(profile: ResellerProfile, status: String) =
                     profileController.changeStatus(profile, status)
             })
