@@ -53,9 +53,9 @@ class SupabaseOwnExpenseRepository(
         require(offset >= 0 && limit in 1..100) { "Invalid collection page request" }
         val response = gateway.executeAuthenticated(
             AuthenticatedSupabaseRequest(
-                method = "GET",
-                pathAndQuery = "/rest/v1/own_customer_collections?select=id,order_id,amount,method,transaction_ref,received_at,note&order=received_at.desc,id.desc",
-                headers = mapOf("Range-Unit" to "items", "Range" to "$offset-${offset + limit - 1}")
+                method = "POST",
+                pathAndQuery = "/rest/v1/rpc/admin_get_own_customer_collections",
+                body = JSONObject().put("p_offset", offset).put("p_limit", limit).toString()
             )
         )
         requireSuccess(response.statusCode)
