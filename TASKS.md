@@ -49,3 +49,5 @@ Latest explicit owner decision → docs/BUSINESS_RULES.md → MASTER_INSTRUCTION
 - [ ] Add request-level idempotency to receipt recording before enabling automatic retry of ambiguous network outcomes.
 - [x] Add strict Own-only paginated inventory movement history and load-more UI.
 - [ ] Apply migration `20261229157000_own_business_inventory_movement_pagination.sql` after live-access/security approval.
+- [x] Replace Own Dashboard full order loading with a lightweight all-Own order count/total summary RPC.
+- [ ] Apply migration `20261229158000_own_business_order_dashboard_summary.sql` after live-access/security approval.
