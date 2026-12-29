@@ -733,3 +733,8 @@ No Supabase schema, RLS, migration, production data, Auth user or business ledge
 ### OWN-001 Own Dashboard inventory expansion — 2026-12-29
 
 Dashboard now loads the Own product directory and the existing guarded Own inventory snapshot in parallel. It displays active/inactive/total Own products, total stock units and products with zero or negative stock. It does not invent a low-stock threshold or expose order-derived, Supplier or Reseller figures. Code status: **CODE COMPLETE / NOT VERIFIED**. No tests/builds run per owner instruction.
+
+
+### Own Purchases screen correction — 2026-12-29
+
+Corrected `OwnPurchaseView.render` scope so purchase history/error/empty states render within the screen render method. Existing purchase RPC, duplicate-submit protection for unknown outcomes and history projection remain unchanged. **NOT VERIFIED**; no build/tests run.
