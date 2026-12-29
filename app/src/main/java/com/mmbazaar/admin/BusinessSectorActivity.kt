@@ -30,7 +30,13 @@ class BusinessSectorActivity : Activity() {
         super.onCreate(savedInstanceState)
         principal = ((app.authRuntime?.sessionCoordinator?.state as? AdminSessionState.Authenticated)
             ?.principal)
-        if (principal !is AdminPrincipal.AdminAccount) {
+        val current = principal
+        val canEnterAnySector = current != null && (
+            (AdminAccessPolicy.allows(current, AdminAction.MANAGE_PRODUCTS) && AdminAccessPolicy.allows(current, AdminAction.MANAGE_ORDERS)) ||
+                AdminAccessPolicy.allows(current, AdminAction.MANAGE_PRODUCTS) ||
+                AdminAccessPolicy.allows(current, AdminAction.MANAGE_ORDERS)
+            )
+        if (!canEnterAnySector) {
             finish()
             return
         }
@@ -46,7 +52,9 @@ class BusinessSectorActivity : Activity() {
         val current = principal ?: return
         val canOwn = AdminAccessPolicy.allows(current, AdminAction.MANAGE_PRODUCTS) &&
             AdminAccessPolicy.allows(current, AdminAction.MANAGE_ORDERS)
-        val canSupplier = AdminAccessPolicy.allows(current, AdminAction.MANAGE_PRODUCTS)
+        val canSupplierProducts = AdminAccessPolicy.allows(current, AdminAction.MANAGE_PRODUCTS)
+        val canSupplierOrders = AdminAccessPolicy.allows(current, AdminAction.MANAGE_ORDERS)
+        val canSupplier = canSupplierProducts || canSupplierOrders
         val root = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
             setPadding(dp(20), dp(28), dp(20), dp(24))
@@ -80,13 +88,16 @@ class BusinessSectorActivity : Activity() {
             "MM BAZAAR (Supplier)",
             "সাপ্লায়ার প্রোফাইল, সংযোগ ও Supplier Business",
             "সাপ্লায়ার ব্যবসায় প্রবেশ"
-        ) { startActivity(Intent(this, SupplierManagementActivity::class.java)) })
-        root.addView(sectorCard(
+        ) {
+            val target = if (canSupplierProducts) SupplierManagementActivity::class.java else SupplierOrdersActivity::class.java
+            startActivity(Intent(this, target))
+        })
+        if (AdminAccessPolicy.allows(current, AdminAction.MANAGE_STAFF)) root.addView(sectorCard(
             "MM BAZAAR Admin",
             "কাস্টমার directory, staff directory ও role permissions",
             "Admin tools খুলুন"
         ) { startActivity(Intent(this, PeopleManagementActivity::class.java)) })
-        root.addView(sectorCard(
+        if (AdminAccessPolicy.allows(current, AdminAction.VIEW_ACTIVITY)) root.addView(sectorCard(
             "Activity & Alerts",
             "Read-only activity log ও out-of-stock alerts",
             "Activity খুলুন"
