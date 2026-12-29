@@ -77,6 +77,11 @@ class SupplierManagementActivity : Activity() {
             setOnClickListener { finish() }
         }, LinearLayout.LayoutParams(0, dp(44), 1f))
         actions.addView(Button(this@SupplierManagementActivity).apply {
+            text = "সাপ্লায়ার পণ্য"
+            isAllCaps = false
+            setOnClickListener { startActivity(Intent(this@SupplierManagementActivity, SupplierCatalogActivity::class.java)) }
+        }, LinearLayout.LayoutParams(0, dp(44), 1f))
+        actions.addView(Button(this@SupplierManagementActivity).apply {
             text = "সাইন আউট"
             isAllCaps = false
             setOnClickListener { signOut() }
