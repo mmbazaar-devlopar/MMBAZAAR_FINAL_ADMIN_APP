@@ -784,3 +784,12 @@ Status: Reseller policy settings slice **CODE IMPLEMENTED / DATABASE MIGRATION A
 - Publication is fail-closed until Reseller pricing and delivery policies are configured. Backend enforces configured markup range and global/per-product scope.
 - Supabase migration `20261229110000_reseller_isolated_catalogue.sql` and policy enforcement migration `20261229111000_reseller_catalogue_policy_enforcement.sql` applied to approved project `bxffcrmelmrtircrmipp`.
 - This is a catalogue-management foundation, not a completed source-feed integration or full Reseller module. Source products currently enter through the explicit versioned snapshot contract; automated Own/Supplier feed adapters, reseller profiles, order intake, fulfilment, collection, payouts and reports remain outstanding. No build/test/lint/device verification was run per owner instruction.
+
+
+## 2026-12-29 — Reseller source catalogue integration
+- Added a neutral `ResellerSourceCatalogueSync` adapter that reads Own and Supplier products through their existing guarded catalogue RPC projections and writes versioned snapshots only into the Reseller-owned catalogue RPC.
+- Own source base price uses the Own catalogue `price`; Supplier source base price uses `purchase_price`. Source sector, product ID, supplier ID/product ID, source revision, timestamp and raw source-price provenance are retained.
+- Added a dedicated backend snapshot-sync RPC. Refreshing source product details preserves Reseller-owned markup, delivery override and publication choices; new source products enter as drafts.
+- Source products marked inactive are synced as inactive and their Reseller publication is automatically disabled. Source removal/deletion reconciliation remains pending because no authoritative deletion contract is available.
+- Added an Admin UI action to sync Own + Supplier source catalogues. No cross-sector repository/domain dependency was introduced.
+- Migrations `20261229112000_reseller_source_snapshot_sync.sql` and `20261229113000_reseller_source_deactivation_guard.sql` applied to approved Supabase project. Full downstream App/Website publication is still not implemented.
