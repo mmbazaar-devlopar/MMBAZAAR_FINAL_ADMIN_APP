@@ -947,3 +947,11 @@ Still incomplete: authenticated reseller account binding, client-safe per-resell
 - Own product catalogue and stock fields still originate in shared `public.products` filtered by `supplier_id='own'`; Own purchase/adjustment events remain in public-schema tables. This is not the final required `own_business` data namespace.
 - Own order/customer/collection projections remain transitional read-only joins to `public.orders`; canonical `own_business.orders` and `own_business.order_items` plus User App/Website intake integration are still required.
 - Next safe code task: design additive Own canonical product/category/inventory/purchase/adjustment schema and guarded RPCs, preserve existing data, and plan neutral storefront projection. No destructive migration or client breakage.
+
+
+## 2026-12-29 — Own canonical product and inventory source
+
+- Added canonical `own_business.products`, purchase and stock-adjustment table migration sources with idempotent preservation of existing Own rows and direct client access revoked.
+- Own product CRUD RPCs now target `own_business.products`; inserts/updates mirror into `public.products` only as a neutral storefront projection for current User App/Website compatibility. Own Admin reads/writes no longer use the shared table as source of truth.
+- Own purchase, stock-adjustment, inventory snapshot, purchase history and movement RPCs now target `own_business.inventory_purchases` / `own_business.inventory_adjustments` in the pending migration chain. Order/customer/collection ownership checks now join canonical Own products.
+- Migrations `20261229159000`–`20261229159200` are NOT APPLIED to live Supabase. No production schema/data was changed. The source transition is CODE COMPLETE / NOT VERIFIED.
