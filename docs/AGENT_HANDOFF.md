@@ -523,3 +523,5 @@ The Admin Reseller profile read RPC now returns website application business nam
 Initial data note: current `reseller_business` counts are zero for reseller profiles, catalogue products, orders and wishlist. No fake records were inserted. After actual Own/Supplier products are available, use the existing Admin Reseller source sync, then configure pricing/delivery and publish/enable the catalogue; do not seed demo data.
 
 Source catalogue prerequisite: current approved `public.products` table count is zero (no active Own or Supplier source products). The existing Reseller source sync is wired but has nothing to import yet. Populate real Own/Supplier source records before running sync; do not invent/demo-seed products.
+
+Reseller policy is intentionally unconfigured (`reseller_business.policy_settings` has no row). The website catalogue fails closed until Admin sets pricing/markup and reseller-borne delivery. Payout eligibility remains a separate Admin policy gate. Do not invent financial defaults.
