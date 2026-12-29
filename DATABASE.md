@@ -218,3 +218,11 @@ Migration source: `supabase/migrations/20261229159500_supplier_product_commercia
 - `admin_get_supplier_products()` returns `products.*`, so the new delivery-charge field is included after migration application.
 - Migration is committed as source only and has NOT been applied to the live approved Supabase project. No live schema or data has changed.
 - Required follow-up: shared User App/Website checkout must preserve immutable order-item snapshots of supplier purchase cost, markup percentage, customer price and per-product delivery charge, and expose the separate delivery charge. This migration alone does not complete order-time snapshot or customer-channel integration.
+
+## Supplier order commercial snapshots — migration 20261229159600
+
+- Adds `public.orders.supplier_delivery_charge_total numeric(12,2)` with a nonnegative constraint.
+- Adds a private SECURITY DEFINER before-insert trigger on `public.orders`. For supplier-owned order items it reads authoritative values from `public.products` and `public.suppliers`, snapshots `supplierId`, `purchasePrice`, `profitPercent`, `customerPrice` and `supplierDeliveryCharge`, and adds the per-unit product delivery charge multiplied by quantity to the saved order delivery/payable totals.
+- Supplier checkout fails closed unless purchase cost exists and the supplier uses `purchase_plus_percentage` pricing. Own items are not modified.
+- This is an integration bridge for the existing neutral storefront order intake. It is not a substitute for the required fully isolated `supplier_business` namespace; the canonical namespace migration and Admin repository cutover remain outstanding.
+- Migration is prepared only. It has not been applied to the approved live project.
