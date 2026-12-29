@@ -1080,3 +1080,11 @@ Still incomplete: authenticated reseller account binding, client-safe per-resell
 - Deployed `resellhat-sync` Edge Function version 3 with JWT verification still enabled.
 - Verified the integration migrations are present in the approved Supabase migration history. Current live counts: 0 supplier profiles, 0 supplier products, 0 ResellHat products, and 0 stored ResellHat credentials.
 - Admin Supplier Catalogue already provides password-masked API-key setup and a separate Sync action. The remaining prerequisite for actual product import is configuring the ResellHat API key in that screen. No supplier product rows were created by this change.
+
+## Brand identity rollout — 2026-12-29
+- Added the MM BAZAAR vector logo sourced from the existing User App brand asset (`mm_logo.xml`) as a shared Admin App drawable.
+- Added a shared brand header and applied it to login, first dashboard, Own Business, Supplier, Reseller, Global Overview, People & Permissions, and Activity & Alerts screens.
+- Set the official logo drawable as the Android launcher icon; Android system splash uses the application icon.
+- Authentication, routing, business logic, and data flows were not changed.
+- Build/device verification has not been performed.
+
