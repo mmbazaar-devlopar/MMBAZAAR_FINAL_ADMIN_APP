@@ -31,7 +31,7 @@ import kotlinx.coroutines.cancel
 import kotlinx.coroutines.launch
 import java.util.Locale
 
-/** Supplier-owned fulfillment queue. This release is read-only and never changes order or fulfillment state. */
+/** Supplier-owned queue. Tracking metadata is editable; supplier lifecycle status and customer orders are never mutated here. */
 class SupplierOrdersActivity : Activity() {
     private val app get() = application as AdminApplication
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate)
