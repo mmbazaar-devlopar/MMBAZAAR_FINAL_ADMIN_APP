@@ -45,3 +45,16 @@ Do not use TESTED, VERIFIED, ACCEPTED or PRODUCTION-READY without later evidence
 
 ## 7. Handoff
 At a meaningful module boundary, update the active module, code delivered, important paths, precise remaining code gaps/blockers and next coding task in `docs/AGENT_HANDOFF.md`, `PROJECT_STATUS.md` and the existing tracker entry. Keep updates short and do not create duplicate task records.
+
+
+## 8. OWNER-APPROVED STRICT ISOLATION UPDATE (2026-12-29)
+
+This addendum supersedes any earlier instruction that permits shared sector business logic, repositories, tables or RPCs. Own, Supplier and Reseller are three separate business systems inside one Android application.
+
+1. Each model gets its own complete code tree, UI/navigation/state, domain/use cases, validation, services, repositories, data sources, API/RPC contracts and settings.
+2. Each model gets its own database namespace, tables, functions/RPCs, triggers, grants, RLS, records and audit data within approved Supabase project bxffcrmelmrtircrmipp.
+3. No cross-model business imports/calls, shared calculations, shared ledgers or shared mutable business state.
+4. Only neutral infrastructure can be shared. Cross-model communication must use explicit versioned integration contracts/events.
+5. Existing code and data must be preserved while the new boundary is implemented. No destructive production changes without owner approval.
+6. Track independence as a separate acceptance gate. Do not call the architecture implemented/verified until code dependency, data/RLS, function and failure-isolation evidence is recorded.
+7. Continue module implementation in the active order. Complete safe in-scope work, and incorporate isolation refactoring in the relevant module rather than restarting a broad audit.
