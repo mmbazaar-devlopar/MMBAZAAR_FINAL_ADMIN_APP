@@ -192,3 +192,9 @@
 - Deduplicated repeated supplier product IDs before batched upsert.
 - Deployed `resellhat-sync` Edge Function v3 with JWT verification retained.
 - Confirmed live integration schema is applied; actual product import remains pending Admin-side API-key configuration.
+
+
+## 2026-12-29 — Own customer collection idempotency
+- Added UUID-bound idempotent receipt RPC migration source and a retry path that reuses the same request ID after ambiguous network outcomes.
+- Exact retries return the original receipt; conflicting payload reuse is rejected. The request record and collection write are atomic.
+- Live migration is pending the production approval gate. No tests, build, lint or device checks were run under the current owner instruction.
