@@ -728,3 +728,8 @@ Expense ledger remains paginated/searchable with guarded expense entry; added CS
 
 ### Backend safety
 No Supabase schema, RLS, migration, production data, Auth user or business ledger was changed by this batch. All reads/writes use existing authenticated feature repositories and guarded RPCs. Changes were committed sequentially to Target `main`; no branch was created.
+
+
+### OWN-001 Own Dashboard inventory expansion — 2026-12-29
+
+Dashboard now loads the Own product directory and the existing guarded Own inventory snapshot in parallel. It displays active/inactive/total Own products, total stock units and products with zero or negative stock. It does not invent a low-stock threshold or expose order-derived, Supplier or Reseller figures. Code status: **CODE COMPLETE / NOT VERIFIED**. No tests/builds run per owner instruction.
