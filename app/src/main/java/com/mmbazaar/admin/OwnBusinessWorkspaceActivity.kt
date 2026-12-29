@@ -12,6 +12,8 @@ import com.mmbazaar.admin.core.auth.AdminSessionState
 import com.mmbazaar.admin.core.security.AdminAccessPolicy
 import com.mmbazaar.admin.core.security.AdminAction
 import com.mmbazaar.admin.core.security.AdminPrincipal
+import com.mmbazaar.admin.feature.ownbusiness.dashboard.presentation.OwnDashboardController
+import com.mmbazaar.admin.feature.ownbusiness.dashboard.presentation.OwnDashboardView
 import com.mmbazaar.admin.feature.ownbusiness.orders.presentation.OwnOrdersController
 import com.mmbazaar.admin.feature.ownbusiness.orders.presentation.OwnOrdersView
 import com.mmbazaar.admin.feature.ownbusiness.finance.presentation.OwnFinanceController
@@ -44,8 +46,16 @@ class OwnBusinessWorkspaceActivity : Activity() {
     private var purchaseView: OwnPurchaseView? = null
     private var ordersView: OwnOrdersView? = null
     private var financeView: OwnFinanceView? = null
+    private var dashboardView: OwnDashboardView? = null
 
     private val app get() = application as AdminApplication
+    private val dashboardController by lazy {
+        OwnDashboardController(
+            requireNotNull(app.ownOrderRepository),
+            requireNotNull(app.ownProductRepository),
+            scope
+        )
+    }
     private val productController by lazy {
         OwnProductCatalogController(requireNotNull(app.ownProductRepository), scope)
     }
@@ -79,7 +89,7 @@ class OwnBusinessWorkspaceActivity : Activity() {
         }
         buildShell()
         observeFeatureStates()
-        showProducts()
+        showDashboard()
     }
 
     override fun onDestroy() {
@@ -106,6 +116,7 @@ class OwnBusinessWorkspaceActivity : Activity() {
             setPadding(dp(10), dp(4), dp(10), dp(8))
             setBackgroundColor(Color.WHITE)
         }
+        navItems.addView(navButton("Overview") { showDashboard() })
         navItems.addView(navButton("পণ্য") { showProducts() })
         navItems.addView(navButton("স্টক") { showInventory() })
         navItems.addView(navButton("ক্রয়") { showPurchases() })
@@ -135,11 +146,27 @@ class OwnBusinessWorkspaceActivity : Activity() {
     }
 
     private fun observeFeatureStates() {
+        scope.launch { dashboardController.state.collect { dashboardView?.render(it) } }
         scope.launch { productController.state.collect { productView?.render(it) } }
         scope.launch { inventoryController.state.collect { inventoryView?.render(it) } }
         scope.launch { purchaseController.state.collect { purchaseView?.render(it) } }
         scope.launch { ordersController.state.collect { ordersView?.render(it) } }
         scope.launch { financeController.state.collect { financeView?.render(it) } }
+    }
+
+    private fun showDashboard() {
+        if (!allowed(AdminAction.MANAGE_ORDERS) || !allowed(AdminAction.MANAGE_PRODUCTS)) return
+        body.removeAllViews()
+        val view = OwnDashboardView(
+            this,
+            onRefresh = { dashboardController.load() },
+            openOrders = { showOrders() },
+            openProducts = { showProducts() }
+        )
+        dashboardView = view
+        body.addView(view, fill())
+        notice.text = "নিজস্ব ব্যবসার Overview"
+        dashboardController.load()
     }
 
     private fun showProducts() {
