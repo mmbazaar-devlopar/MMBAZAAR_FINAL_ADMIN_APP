@@ -569,3 +569,10 @@ Reseller policy is intentionally unconfigured (`reseller_business.policy_setting
 - It opens only existing permission-gated Admin destinations and sign-out. No new settings backend or permissions were introduced.
 - Commit: `e4f98d7dd373a384148c6d7a43a1e0148b00e656`.
 - Build/runtime verification was not run; preserve NOT VERIFIED status.
+
+
+### Header action rail continuation — 2026-12-29
+- Latest UI commit: `6f217463a73076318d410d178f1289fc08beaf7f`.
+- `BusinessSectorActivity.kt` now stacks Profile, Settings and Notifications vertically at the top-right corner. Brand column receives the remaining width and a 150dp header height.
+- Profile displays authenticated account type from the existing in-memory principal and offers sign-out. Settings reuses the permission-filtered menu. Notifications opens Activity & Alerts only with `VIEW_ACTIVITY`; otherwise it denies access.
+- No notification unread count or personal profile fields were fabricated. Build/runtime checks remain paused; status is CODE UPDATED / NOT VERIFIED.
