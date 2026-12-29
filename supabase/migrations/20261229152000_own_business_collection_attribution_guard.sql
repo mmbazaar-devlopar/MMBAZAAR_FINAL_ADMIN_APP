@@ -6,10 +6,10 @@ create table if not exists own_business.customer_collections (
   amount numeric(14,2) not null check (amount > 0),
   method text not null,
   transaction_ref text not null default '',
-  received_at timestamptz not null,
+  received_at timestamptz not null default now(),
   note text not null default '',
   recorded_by uuid,
-  created_at timestamptz not null
+  created_at timestamptz not null default now()
 );
 create index if not exists own_business_customer_collections_order_idx
   on own_business.customer_collections(order_id, received_at desc, id desc);
