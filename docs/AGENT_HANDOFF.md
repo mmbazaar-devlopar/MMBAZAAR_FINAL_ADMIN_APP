@@ -562,3 +562,10 @@ Reseller policy is intentionally unconfigured (`reseller_business.policy_setting
 - The chart is explicitly described as a structural visual, not sales/revenue data. Do not interpret its decorative lines as live business metrics.
 - Commits: `04b315a8f2d69976fc92b6b96d2490b59b9eb40d`, `3a04aa2c808533c02eaf8c8845ca32b125948b29`.
 - Status: **CODE UPDATED / NOT VERIFIED**. Testing/build/device verification remains paused by owner instruction.
+
+## Latest UI update — header settings shortcut (2026-12-29)
+
+- `BusinessSectorActivity.kt` now shows a compact gear settings button in the authenticated dashboard header, immediately before the SECURE badge.
+- It opens only existing permission-gated Admin destinations and sign-out. No new settings backend or permissions were introduced.
+- Commit: `e4f98d7dd373a384148c6d7a43a1e0148b00e656`.
+- Build/runtime verification was not run; preserve NOT VERIFIED status.
