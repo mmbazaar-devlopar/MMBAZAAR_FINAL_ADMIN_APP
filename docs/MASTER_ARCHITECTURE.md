@@ -336,3 +336,41 @@ Own inventory, supplier earned profit/remittance/delivery expense and reseller s
 - `feature/overview/domain/GlobalOverview.kt` and `feature/overview/data/SupabaseGlobalOverviewRepository.kt` project existing Own Inventory, Supplier profiles/catalogue and supplier-order queue into an Admin-only operational summary.
 - `GlobalOverviewActivity` keeps Own and Supplier metrics in separate sections and excludes all financial/order-value aggregation. Supplier-order row counts are not represented as unique customer orders.
 - The repository reuses existing authenticated feature repositories and introduces no new backend owner, table, RPC, RLS policy or migration.
+
+
+## FINAL TARGET ARCHITECTURE ADDENDUM — THREE INDEPENDENT SYSTEMS (2026-12-29)
+
+This addendum supersedes earlier wording that independence does not require separate business implementations and any allowance for shared sector business code/data. The Android application is one distributable app, but its three business models are architecturally independent systems.
+
+### A. Independent code roots
+feature/own_business/{data,domain,presentation,navigation,services}/
+feature/supplier_business/{data,domain,presentation,navigation,services}/
+feature/reseller_business/{data,domain,presentation,navigation,services}/
+
+Each root owns its own screens, navigation, state, controllers, domain models, use cases, validators, business services, repositories, data sources, API/RPC contracts, configuration and error states. Cross-imports and cross-calls between business roots are prohibited. Shared neutral primitives may be used only if they contain no business rules or sector state.
+
+### B. Independent backend/data roots
+Use separate namespaces in approved Supabase project bxffcrmelmrtircrmipp:
+- own_business.*
+- supplier_business.*
+- reseller_business.*
+
+Each namespace owns its tables, records, views, RPCs/functions, triggers, policies, grants, audit events and storage conventions. A shared business table differentiated only by a sector column is not sufficient. Auth identity/session can remain common infrastructure, but business profiles, permissions and records remain independently scoped. No cross-model database role or client may read/write another model's namespace without a deliberately scoped integration permission.
+
+This is an architecture target, not a claim that these namespaces already exist. Inspect current schema and migrations before additive implementation. Preserve existing data. Do not create a new Supabase project.
+
+### C. Independent functions and workflows
+Each model implements its own pricing, catalogue, order intake, order lifecycle, stock/supply, delivery, collection, finance, settlement, reporting and policy functions. Same conceptual capability does not justify sharing a business implementation. No shared RPC, trigger, mutable service or repository may execute sector-specific business logic for multiple models.
+
+### D. Explicit integration only
+When a product or event must cross model boundaries, use a versioned contract/event with stable source IDs, ownership/provenance, idempotency, audit and failure handling. The receiving model persists its own records and owns its own workflow. Product provenance never changes the receiving order's operating-model ownership. No direct cross-schema table access or hidden function call.
+
+### E. Independence acceptance gates
+- Code dependency graph contains no business-root cross-import/call.
+- Each model's backend data namespace and RLS/grants are separate.
+- Each model owns its functions/RPCs and calculations.
+- A model's core workflow works when the other models are unavailable.
+- Model-specific migrations/releases do not silently alter another model's data contract.
+- Shared code is neutral infrastructure only.
+
+Until evidence is recorded in docs/INDEPENDENCE_AUDIT.md, use status: independence target specified / implementation not yet verified.
