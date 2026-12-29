@@ -61,22 +61,7 @@ class BusinessSectorActivity : Activity() {
         }
         scroll.addView(page)
 
-        val top = LinearLayout(this).apply { gravity = Gravity.CENTER_VERTICAL }
-        val brandMark = TextView(this).apply {
-            text = "M"; textSize = 20f; gravity = Gravity.CENTER
-            typeface = Typeface.DEFAULT_BOLD; setTextColor(NAVY)
-            background = rounded(MINT, dp(13))
-        }
-        top.addView(brandMark, LinearLayout.LayoutParams(dp(44), dp(44)))
-        val brandText = LinearLayout(this).apply {
-            orientation = LinearLayout.VERTICAL
-            setPadding(dp(10), 0, 0, 0)
-            addView(txt("MM BAZAAR", 14f, NAVY, true))
-            addView(txt("ADMIN WORKSPACE", 10f, MUTED, true))
-        }
-        top.addView(brandText, LinearLayout.LayoutParams(0, -2, 1f))
-        top.addView(txt("●  SECURE", 10f, GREEN, true))
-        page.addView(top)
+        addMmBazaarBrandHeader(page)
 
         val welcome = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
