@@ -40,8 +40,11 @@ data class OwnOrder(
     val orderSource: String = ""
 )
 
+data class OwnOrderSummary(val orderCount: Int, val storedOrderTotal: BigDecimal)
+
 interface OwnOrderRepository {
     suspend fun fetchOrders(): List<OwnOrder>
+    suspend fun fetchSummary(): OwnOrderSummary
 }
 
 object OwnOrderFilter {
