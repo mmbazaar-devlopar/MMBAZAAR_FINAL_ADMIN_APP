@@ -27,7 +27,7 @@ class ResellerCatalogueView(context: Context, private val actions: Actions) : Sc
     private val list = LinearLayout(context).apply { orientation = LinearLayout.VERTICAL }
     private val search = EditText(context).apply {
         hint = "পণ্যের নাম / Source ID দিয়ে খুঁজুন"
-        singleLine = true
+        setSingleLine(true)
     }
     private val sector = Spinner(context)
     private val publish = CheckBox(context).apply { text = "Reseller App ও Website-এ প্রকাশ করুন" }
