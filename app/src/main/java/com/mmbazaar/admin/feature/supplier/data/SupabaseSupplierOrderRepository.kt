@@ -119,7 +119,10 @@ class SupabaseSupplierOrderRepository(
 
     private suspend fun fetchFulfillmentsForOrders(orderIds: List<String>): List<Fulfillment> {
         if (orderIds.isEmpty()) return emptyList()
-        val inFilter = "in.(${orderIds.joinToString(",") { id -> "\\\"${id.replace("\\\\", "\\\\\\\\").replace("\\\"", "\\\\\\"")}\\\"" }})"
+        val quotedIds = orderIds.joinToString(",") { id ->
+            "\"${id.replace("\\\\", "\\\\\\\\").replace("\\\"", "\\\\\\"")}\""
+        }
+        val inFilter = "in.($quotedIds)"
         val encodedFilter = URLEncoder.encode(inFilter, StandardCharsets.UTF_8.name())
         val response = gateway.executeAuthenticated(
             AuthenticatedSupabaseRequest(
