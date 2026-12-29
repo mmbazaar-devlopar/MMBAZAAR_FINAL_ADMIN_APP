@@ -535,3 +535,13 @@ No new token owner, client, data writer, feature dependency or backend operation
 The shared Supabase Auth token parser now accepts `expires_at` and `expires_in` only as non-negative integral JSON numbers representable by a signed 64-bit integer. Fractional, quoted-string, missing, zero-lifetime, expired and out-of-range values fail closed before token persistence. Added regression test-source cases for fractional, string and overflow expiry values. This tightens response parsing only; it does not change the Supabase backend or live authorization.
 
 Target commits: implementation 0dc8c82995e43fd77357857d5692300649d19290; tests e99e9799c50c89a6c30a8b11469ff7d10a2a3be0. Both files were fetched before their sequential writes and reread with exact content equality. Repository JUnit/Gradle/Android compile and runtime tests remain NOT RUN; no supported Android toolchain is available in this execution environment. No backend/database/production change and no APK build. CORE-001 remains IN PROGRESS / NOT VERIFIED / NOT ACCEPTED. The live blocked-Admin server predicate issue remains unresolved; business workspaces remain closed.
+
+## SUPABASE-001 shared backend ownership and transition boundary — 2026-12-29
+
+**Canonical backend:** Owner-confirmed project `bxffcrmelmrtircrmipp` is the single shared Supabase target for Admin, User App and Website. This does not grant unrestricted cross-app access. Each capability retains one data owner and server-enforced RLS/API permissions.
+
+**Observed integration boundaries:** Old Admin `core/data/.../SupabaseClient.kt`, User App `core/core-network/.../Supabase.kt` and Website `src/services/supabase.ts` still target `xayxwilczioscmldqxxj`. Target Admin uses environment/Gradle-property configuration and has no committed project URL/key. No source repo was modified.
+
+**New project evidence:** No application tables in `public/private`, no migrations or Edge Functions. The former project's schema is unavailable through the current Supabase connection (project detail access denied). No complete baseline schema dump was found in the inspected old Admin migration/SQL directories. Consequently canonical table ownership, RLS policies, RPC contracts and cross-app compatibility cannot yet be proven on the new project.
+
+**Boundary result:** NOT VERIFIED. No table creation or migration replay was performed. Next required evidence is former-project read-only access or a schema-only export; then map all three app callers, identify canonical writers, design baseline schema/RLS and stage migrations before cutover.
