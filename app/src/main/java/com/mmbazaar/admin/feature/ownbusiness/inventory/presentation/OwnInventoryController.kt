@@ -28,6 +28,14 @@ data class OwnInventoryState(
         get() = products.filter {
             query.isBlank() || it.title.contains(query.trim(), ignoreCase = true)
         }
+    val visibleMovements
+        get() = snapshot?.movements.orEmpty().filter { movement ->
+            query.isBlank() ||
+                movement.productTitle.contains(query.trim(), ignoreCase = true) ||
+                movement.vendorName.contains(query.trim(), ignoreCase = true) ||
+                movement.invoiceRef.contains(query.trim(), ignoreCase = true) ||
+                movement.reason.contains(query.trim(), ignoreCase = true)
+        }
 }
 
 class OwnInventoryController(
