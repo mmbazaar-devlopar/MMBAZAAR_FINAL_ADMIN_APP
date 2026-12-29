@@ -742,3 +742,10 @@ Corrected `OwnPurchaseView.render` scope so purchase history/error/empty states 
 ### Own Finance source correction — 2026-12-29
 
 Removed the duplicate CSV helper declaration that would conflict in `OwnFinanceView` and corrected Finance Summary line-break rendering. Existing expense and collection exports remain limited to loaded records; no profit/cash balance inference or backend changes. **NOT VERIFIED**; no build/tests run.
+
+## Reseller model owner decision — 2026-12-29
+
+The owner has now confirmed the end-to-end Reseller model. Admin Reseller selects/publishes products to the MM BAZAAR Reseller App and Website; products may originate from Own Business or Supplier Business, retaining source ownership. Own/Supplier model provides the authoritative base price; reseller applies a percentage markup and publishes the resulting customer price. Orders from Reseller App, Reseller Website and MM BAZAAR WhatsApp enter the separate Admin Reseller queue with reseller/source attribution. MM BAZAAR Reseller model delivers and collects customer payment; reseller bears delivery charge at order time. MM BAZAAR retains its predetermined base price and pays the remaining reseller amount by bKash, Nagad or cash.
+
+Binding detailed rules are in docs/BUSINESS_RULES.md sections 4–6. Implementation has not yet been updated by this decision alone. Reseller module remains NOT IMPLEMENTED until source-price contracts, product publication, reseller identity/order intake, collection, delivery-charge and payout contracts are mapped. Do not infer unresolved percentage scope/limits, delivery charge rate/collection mechanics, payout eligibility timing, deductions, refunds or partial reconciliation. No backend/schema/data mutation was made as part of this owner-rule update.
+
