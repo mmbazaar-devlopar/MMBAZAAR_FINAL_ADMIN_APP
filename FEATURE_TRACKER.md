@@ -937,3 +937,11 @@ Own Products catalogue code scope is complete: list, metadata search, category/s
 - Added separate collection search and CSV export for latest 50 records.
 - Expense edit/delete/reversal, collection writes/reconciliation, profit/revenue and cash summary remain blocked until immutable-ledger and approved financial contracts exist.
 - Approved ledger UI/code slice: CODE COMPLETE / NOT VERIFIED. No tests/builds run per owner instruction.
+
+
+### OWN-001 Own Dashboard inventory expansion — 2026-12-29
+
+- Connected the dashboard to the existing Own-only inventory repository alongside the Own product directory.
+- Added current Own stock-unit total and count of products at zero or negative stock. No low-stock threshold, order metric, revenue or financial inference is introduced.
+- Own product counts remain sourced only from the Own catalogue; inventory figures remain sourced only from the guarded Own inventory projection.
+- Status: expanded Own operational dashboard **CODE COMPLETE / NOT VERIFIED**. No tests/builds run per owner instruction.
