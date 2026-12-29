@@ -933,3 +933,10 @@ Still incomplete: authenticated reseller account binding, client-safe per-resell
 
 - Replaced the dashboard's full order-list fetch with a dedicated aggregate RPC returning only all-Own order count and stored order total. Product/inventory dashboard data remains visible even if the order-summary RPC is unavailable.
 - The stored order total is not cash received or recognized revenue. Migration `20261229158000_own_business_order_dashboard_summary.sql` is NOT APPLIED to live Supabase.
+
+
+## 2026-12-29 — Own checkout integration blocker
+
+- User App and Website checkout code call `place_order_with_guest_token` and send item product IDs in each cart item's `id` field. The final Supabase project currently has no function with this name; live product/order tables are empty.
+- Current Own Orders/Customers/Finance read projections are transitional, read-only compatibility adapters over `public.orders` and include only complete all-Own baskets. They do not satisfy the final independent `own_business.orders` store or live checkout integration.
+- A new versioned server-side intake contract and User App/Website adoption are required. Delivery charge, tax, coupon, payment verification and mixed-basket split rules must not be guessed. No external client repository was modified.
