@@ -87,6 +87,11 @@ class BusinessSectorActivity : Activity() {
             "Admin tools খুলুন"
         ) { startActivity(Intent(this, PeopleManagementActivity::class.java)) })
         root.addView(sectorCard(
+            "Activity & Alerts",
+            "Read-only activity log ও out-of-stock alerts",
+            "Activity খুলুন"
+        ) { startActivity(Intent(this, AdminActivityActivity::class.java)) })
+        root.addView(sectorCard(
             "MM BAZAAR (Reseller)",
             "রিসেলার প্রোফাইল, অর্ডার ও আলাদা হিসাব",
             "এখনো চালু হয়নি",
