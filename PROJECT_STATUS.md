@@ -800,3 +800,4 @@ Status: Reseller policy settings slice **CODE IMPLEMENTED / DATABASE MIGRATION A
 - Added Android Reseller profile management screen with profile creation and approval/activation/suspension/rejection actions, wired through its own repository/controller.
 - Profile records are independent from Own Business and Supplier Business. Payout account credentials/details are intentionally not stored in this profile foundation.
 - Remaining: profile editing UX/history display, reseller-side account onboarding/auth linking, product eligibility editor, external catalogue publication, and Reseller order intake/fulfilment/settlement.
+- Follow-up: added profile edit selection from the Reseller list and preserved form contents during save.
