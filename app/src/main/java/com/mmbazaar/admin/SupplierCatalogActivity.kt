@@ -124,7 +124,7 @@ class SupplierCatalogActivity : Activity() {
         stockFilter = spinner()
         sortFilter = spinner()
         secondFilters.addView(activeFilter, LinearLayout.LayoutParams(0, dp(48), 1f).apply { marginEnd = dp(4) })
-        secondFilters.addView(stockFilter, LinearLayout.LayoutParams(0, dp(48), 1f).apply { marginHorizontal = dp(4) })
+        secondFilters.addView(stockFilter, LinearLayout.LayoutParams(0, dp(48), 1f).apply { marginStart = dp(4); marginEnd = dp(4) })
         secondFilters.addView(sortFilter, LinearLayout.LayoutParams(0, dp(48), 1f).apply { marginStart = dp(4) })
         root.addView(secondFilters)
         bindFilters()
