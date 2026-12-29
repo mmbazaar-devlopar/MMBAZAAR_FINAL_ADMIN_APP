@@ -513,3 +513,12 @@ Tests/evidence: applied migration history verified; table/RLS counts, grants, fu
 Fresh read-only Supabase inspection corrected the stale blocked-Admin finding: `private.current_admin_role()` checks `users.is_blocked`, and `private.is_admin()` delegates to it. Current product/order/user role predicates use the same resolver. The Admin identity contract can proceed to authenticated testing; no live security change was made.
 
 A separate Staff login blocker is confirmed: `public.staff` has only the Admin/manager-authorized `staff_admin_all` policy and no self-read policy, but Target Auth reads the current user's own staff row. Non-Admin staff cannot resolve their identity under this contract. Staff login remains BLOCKED pending owner approval of a narrow self-read RLS policy and subsequent positive/negative tests. No database or app data was changed. No authenticated runtime test was run.
+
+
+## 17. Own Business workspace integration — 2026-12-29
+
+Added an Admin-only authenticated workspace route and connected existing Own Products, Inventory, Purchases and read-only Orders presentation/controller/repository slices. Product image picking uses the platform document picker and bounded image reader without requesting broad storage permission. Only a server-resolved AdminAccount passing both product/order client action checks enters the workspace; the workspace rechecks identity and each action. Staff/Supplier/Reseller remain unavailable. Orders remain read-only; order totals are not treated as cash/revenue.
+
+Target main implementation commits: workspace `685a9a932db9dd1dbc123a7350cc59999fe015fa`; auth route `a67afb568a4b6f084204c7f8c447f2cc08389597`; manifest `1c3fb10bbb0bb5c6254b4f61eadc7ace6bd2a73a`; explicit Intent import `2efbcc42dd9e60b0b35603cd0b1f7d7b385ef7e5`. All changed files were fetched after each sequential write and content-verified.
+
+No backend/database/production data changed. `java -version` confirms Java 21; `gradle` is absent and no Android SDK is configured. Build, lint, JUnit, UI, device and authenticated integration tests are NOT RUN. Workspace integration is source-migrated but NOT VERIFIED / NOT ACCEPTED. The uploaded `AGENT_CONTINUATION_MASTER.md` was fully read from its mounted file; the separate owner-attached `MASTER_INSTRUCTION.md` attachment could not be parsed in this session. Target root `MASTER_INSTRUCTION.md` was read.
