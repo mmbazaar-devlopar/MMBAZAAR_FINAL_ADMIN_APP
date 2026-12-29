@@ -41,7 +41,7 @@ class SupabaseOwnExpenseRepository(
         val cleanTitle = title.trim()
         require(cleanTitle.isNotEmpty() && cleanTitle.length <= 240) { "খরচের বিবরণ লিখুন (সর্বোচ্চ ২৪০ অক্ষর)।" }
         require(amount > BigDecimal.ZERO && amount.scale() <= 2) { "খরচের পরিমাণ শূন্যের বেশি হতে হবে (সর্বোচ্চ ২ দশমিক)।" }
-        val actorId = actor()?.takeIf { it.isNotBlank() }
+        val actorId = requireNotNull(actor()?.takeIf { it.isNotBlank() }) { "অ্যাকাউন্ট পরিচয় পাওয়া যায়নি। আবার লগইন করুন।" }
         val response = gateway.executeAuthenticated(
             AuthenticatedSupabaseRequest(
                 method = "POST",
