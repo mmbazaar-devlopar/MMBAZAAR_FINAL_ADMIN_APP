@@ -122,18 +122,21 @@ class SupabaseSupplierOrderRepository(
         require(orderIds.all { SAFE_ORDER_ID.matches(it) }) { "অর্ডার ID-এর ফরম্যাট সমর্থিত নয়।" }
         val inFilter = "in.(" + orderIds.joinToString(",") + ")"
         val encodedFilter = URLEncoder.encode(inFilter, StandardCharsets.UTF_8.name())
-        val response = gateway.executeAuthenticated(
-            AuthenticatedSupabaseRequest(
-                method = "GET",
-                pathAndQuery = "$FULFILLMENT_BASE&order_id=$encodedFilter"
+        val result = mutableListOf<Fulfillment>()
+        var offset = 0
+        while (true) {
+            val response = gateway.executeAuthenticated(
+                AuthenticatedSupabaseRequest(
+                    method = "GET",
+                    pathAndQuery = "$FULFILLMENT_BASE&order_id=$encodedFilter",
+                    headers = mapOf("Range-Unit" to "items", "Range" to "$offset-${offset + PAGE_SIZE - 1}")
+                )
             )
-        )
-        requireSuccess(response.statusCode, "সাপ্লায়ার fulfillment")
-        val page = JSONArray(response.body)
-        return buildList(page.length()) {
+            requireSuccess(response.statusCode, "সাপ্লায়ার fulfillment")
+            val page = JSONArray(response.body)
             for (index in 0 until page.length()) {
                 val row = page.getJSONObject(index)
-                add(Fulfillment(
+                result += Fulfillment(
                     orderId = row.optString("order_id").trim(),
                     supplierId = row.optString("supplier_id").trim(),
                     supplierOrderId = row.optString("supplier_order_id").trim(),
@@ -142,9 +145,12 @@ class SupabaseSupplierOrderRepository(
                     trackingId = row.optString("supplier_tracking_id").trim(),
                     note = row.optString("supplier_order_note").trim(),
                     updatedAt = row.optString("updated_at").trim()
-                ))
+                )
             }
+            if (page.length() < PAGE_SIZE) break
+            offset += page.length()
         }
+        return result
     }
 
     private suspend fun fetchOrders(): List<JSONObject> {
