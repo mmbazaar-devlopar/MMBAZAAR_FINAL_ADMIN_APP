@@ -660,3 +660,8 @@ Commits: `8118d68b1abc21801ccfcfd6a0fd3aec079ffe1b`, `97b22d640106d4c987d798ea6c
 ## OWN-007 latest continuation — 2026-12-29
 
 The expense-entry dialog now validates description and amount inline before dismissing, preserving user input on invalid values. Source commit: `cce950a15ba13c9f64695157d4adf78ccd5113ae`. No backend/database changes. Android build/JUnit/device checks remain NOT RUN because Android SDK/build execution is unavailable. Continue the active Finance module; do not switch modules. Safe UI/repository/controller hardening may continue, but do not fabricate own cash-collection or profit metrics, and do not add expense edit/delete/reversal until an approved traceable policy exists. Finance remains NOT VERIFIED / NOT ACCEPTED.
+
+
+## Latest Finance continuation — 2026-12-29
+
+Expense ledger now shows loaded-page and filtered-result totals, BDT values and localized timestamps; it does not claim the loaded-page total is the lifetime total. Controller test added for total calculations. Commits: `1dee1d40b012382db96beb7630821edf72bf8590`, `6ebe44d4e6c7200ca4840752b83d58632aea0b5a`, `84969af394dbfb2600fd22cc27d88da16a5b8933`. Android build/JUnit/device checks NOT RUN. Continue Finance only; no assumption-based collection/refund/reversal formulas. Finance remains NOT VERIFIED / NOT ACCEPTED.
