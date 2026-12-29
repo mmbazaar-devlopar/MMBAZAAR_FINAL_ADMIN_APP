@@ -35,6 +35,7 @@ import com.mmbazaar.admin.integration.catalogue.ResellerSourceCatalogueSync
 import com.mmbazaar.admin.feature.resellerbusiness.profiles.data.SupabaseResellerProfileRepository
 import com.mmbazaar.admin.feature.resellerbusiness.eligibility.data.SupabaseResellerEligibilityRepository
 import com.mmbazaar.admin.feature.resellerbusiness.orders.data.SupabaseResellerOrderRepository
+import com.mmbazaar.admin.feature.resellerbusiness.dashboard.data.SupabaseResellerDashboardRepository
 import com.mmbazaar.admin.feature.supplier.domain.SupplierOrderRepository
 
 data class AdminAuthRuntime(
@@ -104,6 +105,9 @@ class AdminApplication : Application() {
     var resellerOrderRepository: SupabaseResellerOrderRepository? = null
         private set
 
+    var resellerDashboardRepository: SupabaseResellerDashboardRepository? = null
+        private set
+
     override fun onCreate() {
         super.onCreate()
 
@@ -158,6 +162,7 @@ class AdminApplication : Application() {
         resellerProfileRepository = SupabaseResellerProfileRepository(authClient)
         resellerEligibilityRepository = SupabaseResellerEligibilityRepository(authClient)
         resellerOrderRepository = SupabaseResellerOrderRepository(authClient)
+        resellerDashboardRepository = SupabaseResellerDashboardRepository(authClient)
         globalOverviewRepository = SupabaseGlobalOverviewRepository(
             requireNotNull(ownInventoryRepository),
             requireNotNull(ownProductRepository),
