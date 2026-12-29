@@ -37,10 +37,15 @@ declare
   v_profit_percent numeric(8,4);
   v_quantity numeric(12,3);
   v_delivery_total numeric(12,2) := 0;
+  v_base_total numeric(12,2) := 0;
+  v_base_payable numeric(12,2) := 0;
 begin
   if jsonb_typeof(coalesce(new.items, '[]'::jsonb)) <> 'array' then
     raise exception 'Order items must be a JSON array' using errcode = '22023';
   end if;
+
+  v_base_total := coalesce(new.total_amount, 0);
+  v_base_payable := coalesce(new.payable_amount, v_base_total);
 
   for v_item in
     select value from jsonb_array_elements(coalesce(new.items, '[]'::jsonb))
@@ -55,6 +60,12 @@ begin
       v_items := v_items || jsonb_build_array(v_item);
       continue;
     end if;
+
+    v_supplier_id := null;
+    v_purchase_price := null;
+    v_customer_price := null;
+    v_supplier_delivery := 0;
+    v_profit_percent := null;
 
     select
       p.supplier_id,
@@ -113,8 +124,8 @@ begin
 
   if v_delivery_total > 0 then
     new.delivery_charge := coalesce(new.delivery_charge, 0) + v_delivery_total;
-    new.total_amount := coalesce(new.total_amount, 0) + v_delivery_total;
-    new.payable_amount := coalesce(new.payable_amount, new.total_amount) + v_delivery_total;
+    new.total_amount := v_base_total + v_delivery_total;
+    new.payable_amount := v_base_payable + v_delivery_total;
   end if;
 
   return new;
