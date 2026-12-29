@@ -31,7 +31,7 @@ class ResellerProfileController(
 
     fun save(
         id: String, name: String, phone: String, whatsapp: String, email: String,
-        address: String, status: String, notes: String, markup: String
+        address: String, status: String, notes: String, markup: String, authUserId: String
     ) {
         scope.launch {
             try {
@@ -40,6 +40,10 @@ class ResellerProfileController(
                     "Status সঠিক নয়।"
                 }
                 val markupValue = markup.trim().takeIf(String::isNotEmpty)?.toBigDecimalOrNull()
+                val normalizedAuthUserId = authUserId.trim().ifEmpty { null }
+                require(normalizedAuthUserId == null || normalizedAuthUserId.matches(
+                    Regex("[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}")
+                )) { "Auth User ID অবশ্যই বৈধ UUID হতে হবে।" }
                 require(markup.isBlank() || (markupValue != null && markupValue >= BigDecimal.ZERO)) {
                     "রিসেলার মার্কআপ সঠিক নয়।"
                 }
@@ -48,7 +52,8 @@ class ResellerProfileController(
                     ResellerProfile(
                         id = id, displayName = name.trim(), phone = phone.trim(),
                         whatsapp = whatsapp.trim(), email = email.trim(), address = address.trim(),
-                        status = status, adminNotes = notes.trim(), markupPercent = markupValue
+                        status = status, adminNotes = notes.trim(), markupPercent = markupValue,
+                        authUserId = normalizedAuthUserId
                     )
                 )
                 val refreshed = repo.load()
@@ -67,6 +72,6 @@ class ResellerProfileController(
         save(
             profile.id, profile.displayName, profile.phone, profile.whatsapp, profile.email,
             profile.address, status, profile.adminNotes,
-            profile.markupPercent?.toPlainString().orEmpty()
+            profile.markupPercent?.toPlainString().orEmpty(), profile.authUserId.orEmpty()
         )
 }
