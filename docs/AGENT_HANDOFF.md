@@ -581,3 +581,17 @@ Next: validate the repository test contract when Android toolchain is available;
 ## 25. OWN-003 inventory RPC alignment — 2026-12-29
 
 Corrected the inventory adapter's stale /rest/v1/own_products read to use admin_get_own_products. The existing inventory-only stock-adjustment RPC remains unchanged. Updated repository contract test. Target commits: 63ee7cd3b2d4b797d982851978fd1a50e73d0fee and 497038548193d731d48fbbacec1956329698fc71. JUnit/Android compile and authenticated runtime checks NOT RUN. Next: continue Own Business capability integration and avoid exposing workspaces until Admin Auth/RLS runtime verification is available.
+
+## 26. Owner-approved task deduplication and execution cadence — 2026-12-29
+
+The owner approved faster implementation with fewer repeated audits and shorter milestone reports. Next agent must:
+- Start from the earliest incomplete, unblocked existing capability ID in FEATURE_TRACKER; compare it with latest code/commits and this handoff before doing work.
+- Never create duplicate implementation for an already delivered capability. Update the canonical tracker entry and work only on its documented remaining gap.
+- Reuse audit/test evidence while relevant code, backend, configuration and dependencies are unchanged. Repeat only the inspection/test affected by new evidence, a defect or a concrete decision.
+- Deliver the largest coherent safe batch practical, including related domain/data/repository/UI/permission/test layers; then continue to the next unblocked task within the session where practical.
+- Use focused checks during work and consolidated applicable regression at batch boundaries. Keep security, Auth/RLS, permissions, financial reconciliation, integration and production controls mandatory.
+- Update tracker/status/handoff/independence at meaningful batch boundaries and keep user-facing updates concise.
+
+Approximate 80/20 implementation-to-focused-verification/documentation is a planning guide, not a quota. No Git, business-policy, backend, security, testing or acceptance safeguard is relaxed.
+
+**Immediate continuation:** resume the next unblocked Own Business capability after OWN-002/OWN-003. Do not repeat their already recorded repository/RPC audit; only perform missing toolchain and authenticated runtime verification when the required environment/access exists. Keep Dashboard as a normal feature, not a gate. Do not expose Staff/Supplier/Reseller routes while their access/policy contracts remain blocked.
