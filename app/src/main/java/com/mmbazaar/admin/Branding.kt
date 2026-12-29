@@ -8,7 +8,11 @@ import android.widget.LinearLayout
 import android.widget.TextView
 
 /** Shared official gold MM BAZAAR brand header. */
-internal fun Activity.addMmBazaarBrandHeader(parent: LinearLayout, dark: Boolean = false) {
+internal fun Activity.addMmBazaarBrandHeader(
+    parent: LinearLayout,
+    dark: Boolean = false,
+    brandNameColor: Int? = null
+) {
     val row = LinearLayout(this).apply {
         orientation = LinearLayout.HORIZONTAL
         gravity = Gravity.CENTER_VERTICAL
@@ -25,7 +29,7 @@ internal fun Activity.addMmBazaarBrandHeader(parent: LinearLayout, dark: Boolean
         addView(TextView(this@addMmBazaarBrandHeader).apply {
             text = "MM BAZAAR"
             textSize = 17f
-            setTextColor(if (dark) Color.WHITE else Color.rgb(15, 23, 42))
+            setTextColor(brandNameColor ?: if (dark) Color.WHITE else Color.rgb(15, 23, 42))
             setTypeface(typeface, android.graphics.Typeface.BOLD)
         })
         addView(TextView(this@addMmBazaarBrandHeader).apply {
