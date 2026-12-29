@@ -226,3 +226,10 @@ Migration source: `supabase/migrations/20261229159500_supplier_product_commercia
 - Supplier checkout fails closed unless purchase cost exists and the supplier uses `purchase_plus_percentage` pricing. Own items are not modified.
 - This is an integration bridge for the existing neutral storefront order intake. It is not a substitute for the required fully isolated `supplier_business` namespace; the canonical namespace migration and Admin repository cutover remain outstanding.
 - Migration is prepared only. It has not been applied to the approved live project.
+
+## Supplier tracking metadata — migration 20261229159700
+
+- Adds private implementation and authenticated wrapper RPC `admin_update_supplier_fulfillment_tracking`.
+- Requires `private.can_manage_orders()`, verifies the order-time supplier item attribution, bounds input lengths, and inserts/updates supplier order reference, courier, tracking ID and internal note.
+- On conflict it intentionally does not update `supplier_order_status`; new metadata rows start at `not_ordered`. Supplier lifecycle transition policy remains separate and unimplemented.
+- Migration is prepared only and NOT APPLIED.
