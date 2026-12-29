@@ -18,8 +18,10 @@ import kotlinx.coroutines.launch
 data class OwnPurchaseState(
     val isLoading: Boolean = false,
     val isSaving: Boolean = false,
+    val historyLoading: Boolean = false,
     val products: List<OwnProduct> = emptyList(),
     val purchaseHistory: List<OwnPurchaseRecord> = emptyList(),
+    val historyHasMore: Boolean = true,
     val historyError: String? = null,
     val query: String = "",
     val permissionDenied: Boolean = false,
@@ -48,6 +50,8 @@ class OwnPurchaseController(
 ) {
     private val mutableState = MutableStateFlow(OwnPurchaseState())
     val state: StateFlow<OwnPurchaseState> = mutableState.asStateFlow()
+    private val pageSize = 50
+    private var nextHistoryOffset = 0
 
     fun load() {
         if (mutableState.value.isLoading || mutableState.value.isSaving) return
@@ -60,18 +64,7 @@ class OwnPurchaseController(
                 mutableState.value = mutableState.value.copy(
                     isLoading = false, products = products, error = null
                 )
-                try {
-                    val history = purchaseRepository.fetchHistory(100)
-                    mutableState.value = mutableState.value.copy(
-                        purchaseHistory = history, historyError = null
-                    )
-                } catch (historyFailure: CancellationException) {
-                    throw historyFailure
-                } catch (historyFailure: Exception) {
-                    mutableState.value = mutableState.value.copy(
-                        historyError = historyFailure.message ?: "ক্রয় ইতিহাস লোড করা যায়নি।"
-                    )
-                }
+                loadHistory(refresh = true)
             } catch (cancelled: CancellationException) {
                 mutableState.value = mutableState.value.copy(isLoading = false)
                 throw cancelled
@@ -85,6 +78,39 @@ class OwnPurchaseController(
             }
         }
     }
+
+    private fun loadHistory(refresh: Boolean) {
+        val current = mutableState.value
+        if (current.historyLoading || (!refresh && !current.historyHasMore)) return
+        val offset = if (refresh) 0 else nextHistoryOffset
+        mutableState.value = current.copy(
+            historyLoading = true,
+            historyError = null,
+            purchaseHistory = if (refresh) emptyList() else current.purchaseHistory
+        )
+        scope.launch {
+            try {
+                val history = purchaseRepository.fetchHistory(offset, pageSize)
+                nextHistoryOffset = offset + history.size
+                mutableState.value = mutableState.value.copy(
+                    historyLoading = false,
+                    purchaseHistory = if (refresh) history else mutableState.value.purchaseHistory + history,
+                    historyHasMore = history.size == pageSize,
+                    historyError = null
+                )
+            } catch (cancelled: CancellationException) {
+                mutableState.value = mutableState.value.copy(historyLoading = false)
+                throw cancelled
+            } catch (failure: Exception) {
+                mutableState.value = mutableState.value.copy(
+                    historyLoading = false,
+                    historyError = failure.message ?: "ক্রয় ইতিহাস লোড করা যায়নি।"
+                )
+            }
+        }
+    }
+
+    fun loadMoreHistory() = loadHistory(refresh = false)
 
     fun search(query: String) {
         mutableState.value = mutableState.value.copy(query = query)
@@ -135,11 +161,10 @@ class OwnPurchaseController(
                 purchaseCommitted = true
                 mutableState.value = mutableState.value.copy(
                     isSaving = false,
-                    success = "ক্রয়ের তথ্য সংরক্ষিত হয়েছে। ইনভেন্টরি রিফ্রেশ করলে নতুন স্টক দেখা যাবে।"
+                    success = "ক্রয়ের তথ্য সংরক্ষিত হয়েছে। ক্রয় ইতিহাস রিফ্রেশ হচ্ছে।"
                 )
+                loadHistory(refresh = true)
             } catch (cancelled: CancellationException) {
-                // Only the write's outcome is unknown. A later history-refresh cancellation
-                // must not misrepresent an already-confirmed purchase as an unknown write.
                 mutableState.value = mutableState.value.copy(
                     isSaving = false,
                     purchaseOutcomeUnknown = !purchaseCommitted,
