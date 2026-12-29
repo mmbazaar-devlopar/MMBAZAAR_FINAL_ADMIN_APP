@@ -20,3 +20,10 @@ See docs/BUSINESS_RULES.md for business ownership and money-flow rules, and docs
 Reseller policy settings now have a dedicated Kotlin package root at `feature/resellerbusiness/policy` and a dedicated `ResellerBusinessActivity`. The screen uses only the Reseller policy repository and its own public RPC contracts. It does not inject Own or Supplier business repositories.
 
 Backend settings are stored in `reseller_business.policy_settings`, with private Admin-guarded implementation functions and public RPC wrappers. This establishes the first vertical slice of the strict isolation target; other Reseller capabilities and full Own/Supplier isolation remain pending.
+
+
+## Reseller catalogue slice (2026-12-29)
+- Reseller catalogue is a vertical slice under `feature/resellerbusiness/catalogue`, with its own domain, Supabase repository, controller and UI. It is composed only into the Reseller workspace.
+- Source product provenance is represented as a versioned snapshot contract, not a direct dependency on Own/Supplier repositories or tables. Source product ownership remains explicit.
+- Backend `reseller_business.catalogue_products` and guarded Admin RPCs own publication and pricing calculation. Reseller policy configuration gates publication; source price, markup, customer price and delivery override remain separate fields.
+- Current UI supports manual snapshot entry. Automated source feed adapters and downstream App/Website publication are not yet implemented.
