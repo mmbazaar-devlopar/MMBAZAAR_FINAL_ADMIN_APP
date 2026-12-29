@@ -153,3 +153,11 @@ Status: source CODE COMPLETE / NOT VERIFIED; migration NOT APPLIED.
 - [x] Configure Android launcher icon so the system launch screen can display the brand mark.
 - [ ] Verify APK build and on-device rendering when build verification is authorized.
 
+
+
+## Main Admin Dashboard UI
+- [x] Add branded control-center header and welcome hero to the post-login landing screen.
+- [x] Add a three-model structural donut chart without presenting model proportions as sales or revenue.
+- [x] Add an access overview chart derived from the current Admin permission checks.
+- [x] Add fixed bottom navigation for Overview, Businesses, permission-gated Admin and Sign out.
+- [ ] Verify build and on-device layout when build verification is authorized.
