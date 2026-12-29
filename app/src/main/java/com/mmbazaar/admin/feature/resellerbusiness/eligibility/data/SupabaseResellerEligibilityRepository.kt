@@ -51,7 +51,8 @@ class SupabaseResellerEligibilityRepository(private val gateway: AuthenticatedSu
                     eligible = item.optBoolean("eligible"),
                     markupPercent = item.optString("markup_percent").toBigDecimalOrNull(),
                     customerPrice = item.optString("customer_price").toBigDecimalOrNull(),
-                    deliveryCharge = item.optString("delivery_charge").toBigDecimalOrNull()
+                    deliveryCharge = item.optString("delivery_charge").toBigDecimalOrNull(),
+                    deliveryChargeOverride = item.optString("delivery_charge_override").toBigDecimalOrNull()
                 )
             }
         }
