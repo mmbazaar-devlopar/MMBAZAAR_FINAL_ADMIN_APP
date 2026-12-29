@@ -51,7 +51,7 @@ begin
  if p_section='pricing' then
   v_min=(p_settings->>'pricing_min_percent')::numeric;v_max=(p_settings->>'pricing_max_percent')::numeric;
   v_markup=(p_settings->>'default_markup_percent')::numeric;v_scope=p_settings->>'pricing_scope';
-  if v_min<0 or v_max<v_min or v_markup<v_min or v_markup>v_max then raise exception 'মার্কআপের হার অনুমোদিত সীমার মধ্যে হতে হবে';end if;
+  if v_min is null or v_max is null or v_markup is null or v_scope is null or v_min<0 or v_max<v_min or v_markup<v_min or v_markup>v_max then raise exception 'মার্কআপের হার অনুমোদিত সীমার মধ্যে হতে হবে';end if;
   if v_scope not in('global','per_reseller','per_product','per_reseller_product') then raise exception 'মার্কআপ প্রয়োগক্ষেত্র সঠিক নয়';end if;
   insert into reseller_business.policy_settings(id,pricing_min_percent,pricing_max_percent,pricing_scope,default_markup_percent,pricing_configured,updated_at,updated_by)
   values(true,v_min,v_max,v_scope,v_markup,true,now(),auth.uid()) on conflict(id) do update set
@@ -60,14 +60,14 @@ begin
    pricing_configured=true,updated_at=now(),updated_by=auth.uid();
  elsif p_section='delivery' then
   v_delivery_scope=p_settings->>'delivery_charge_scope';v_charge=(p_settings->>'default_delivery_charge')::numeric;
-  if v_charge<0 or v_delivery_scope not in('per_product','per_order') then raise exception 'ডেলিভারি চার্জের নীতিমালা সঠিক নয়';end if;
+  if v_charge is null or v_delivery_scope is null or v_charge<0 or v_delivery_scope not in('per_product','per_order') then raise exception 'ডেলিভারি চার্জের নীতিমালা সঠিক নয়';end if;
   insert into reseller_business.policy_settings(id,delivery_charge_scope,default_delivery_charge,delivery_configured,updated_at,updated_by)
   values(true,v_delivery_scope,v_charge,true,now(),auth.uid()) on conflict(id) do update set
    delivery_charge_scope=excluded.delivery_charge_scope,default_delivery_charge=excluded.default_delivery_charge,
    delivery_configured=true,updated_at=now(),updated_by=auth.uid();
  elsif p_section='payout' then
   v_event=p_settings->>'payout_eligibility_event';v_days=(p_settings->>'payout_waiting_days')::integer;
-  if v_event not in('order_confirmed','delivered','customer_payment_collected') or v_days<0 or v_days>365 then raise exception 'পেআউট যোগ্যতার নীতিমালা সঠিক নয়';end if;
+  if v_event is null or v_days is null or v_event not in('order_confirmed','delivered','customer_payment_collected') or v_days<0 or v_days>365 then raise exception 'পেআউট যোগ্যতার নীতিমালা সঠিক নয়';end if;
   insert into reseller_business.policy_settings(id,payout_eligibility_event,payout_waiting_days,payout_configured,updated_at,updated_by)
   values(true,v_event,v_days,true,now(),auth.uid()) on conflict(id) do update set
    payout_eligibility_event=excluded.payout_eligibility_event,payout_waiting_days=excluded.payout_waiting_days,
