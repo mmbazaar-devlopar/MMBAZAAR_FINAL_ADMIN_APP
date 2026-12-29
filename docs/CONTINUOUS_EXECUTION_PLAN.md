@@ -108,3 +108,10 @@ The owner approved a faster, less repetitive delivery method:
 8. Preserve all latest-main/SHA, business-policy, backend, security, financial, production-approval and truthful-status requirements.
 
 This policy reduces repetition and context switching. It does not reduce acceptance criteria or authorize unverified claims.
+
+
+## Module completion gate: finish one module before switching
+
+The active module is the delivery unit. After beginning a module, continue through all approved in-scope capabilities and subfeatures in that module: UI and navigation, business/domain logic, backend/data contracts, permissions and RLS, validation and error/empty/loading states, search/filter/pagination, tests and regression checks, integration, and relevant docs. Do not switch modules while safe, unblocked work remains in the active module.
+
+Do not send routine progress messages or record tiny UI tweaks as standalone delivery milestones. Batch related work into coherent commits and report only when the module reaches its acceptance gate or a genuine blocker prevents completion. A module can be marked ACCEPTED only after integrated evidence satisfies its applicable gates, including build/runtime tests where required. If the environment blocks a required check, finish all other safe in-module work, record the exact blocker and keep status pending verification. Never claim a blocked or partially implemented module is complete.
