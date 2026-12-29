@@ -268,8 +268,17 @@ class SupplierCatalogActivity : Activity() {
         content.addView(text("মোট ${products.size}  •  সক্রিয় $activeCount  •  নিষ্ক্রিয় $inactiveCount  •  স্টক শেষ $outOfStock", 12f, MUTED))
         content.addView(text("ফিল্টার ফলাফল: ${visible.size} / ${products.size}টি পণ্য", 13f, INK, true))
         if (visible.isEmpty()) {
-            content.addView(text(if (products.isEmpty()) "এখনো কোনো সাপ্লায়ার পণ্য নেই।" else "এই অনুসন্ধান বা ফিল্টারে পণ্য পাওয়া যায়নি।", 14f, MUTED))
-            status.text = "ক্যাটালগে ${products.size}টি পণ্য"
+            content.addView(text(
+                if (products.isEmpty()) "এখনো কোনো সাপ্লায়ার পণ্য নেই।"
+                else "লোড করা পণ্যের মধ্যে এই অনুসন্ধান বা ফিল্টারে ফল পাওয়া যায়নি। আরও পৃষ্ঠা লোড করে খুঁজুন।",
+                14f, MUTED
+            ))
+            if (hasMoreProducts) {
+                content.addView(button(if (loadingMore) "লোড হচ্ছে…" else "আরও পণ্য লোড করুন") { loadMore() }.apply {
+                    isEnabled = !loadingMore
+                }, LinearLayout.LayoutParams(-1, dp(48)).apply { topMargin = dp(6) })
+            }
+            status.text = "লোড করা ${products.size}টি পণ্য"
             return
         }
         visible.forEach { product ->
