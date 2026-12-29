@@ -171,7 +171,13 @@ XSEC-002 integration/security/regression remains paused under the owner instruct
 
 - MM BAZAAR configures a percentage in the Supplier Business model and applies it to each supplier product's purchase price/cost to derive the customer-facing product price shown in both the User App and Website: supplier purchase price × (1 + configured percentage / 100).
 - Preserve supplier source cost, configured percentage and resulting customer price separately, with order-time snapshots. Later catalogue cost/rate changes must not rewrite existing order economics.
-- The MM BAZAAR Supplier model bears the delivery charge. Record it as a separate Supplier Business cost/expense against the order, not as supplier product cost or MM BAZAAR customer COD.
-- The amount, carrier, whether a customer-facing delivery fee is displayed, and whether delivery cost is deducted from supplier remittance are not confirmed. Do not invent these.
+- A delivery charge is configured/attached per applicable supplier product in the MM BAZAAR Supplier model and passed to both the User App and Website as a distinct customer-facing charge. Keep it separate from the supplier purchase cost and percentage-based product price uplift.
+- MM BAZAAR Supplier model bears and tracks that charge as a separate Supplier Business delivery cost/expense. Preserve the configured charge as an order-time snapshot; later product setting changes must not rewrite existing orders.
+- Delivery charge is product-specific; do not invent a default amount or universal rate. Whether checkout visually shows it as a separate line or includes it in the displayed total is a presentation detail, but its distinct value must remain in data. Do not invent these.
 - Apply authoritative customer pricing through the trusted backend/catalogue path shared by the User App and Website, not as independent Android-client calculations. Supplier API credentials remain server-side.
 - Full rule is recorded in `docs/BUSINESS_RULES.md` section 3.1. Supplier Business remains separate from Own Business and Reseller Business.
+
+
+### Supplier product delivery-charge clarification — 2026-12-29
+
+Owner confirmed that the delivery charge is configured on each applicable supplier product from the MM BAZAAR Supplier model and passed to the User App and Website as a customer-facing charge. Supplier model bears/tracks it separately as delivery cost. Keep its amount distinct from supplier purchase cost and percentage uplift, and snapshot it on the order. No default amount or universal delivery rate is assumed.
