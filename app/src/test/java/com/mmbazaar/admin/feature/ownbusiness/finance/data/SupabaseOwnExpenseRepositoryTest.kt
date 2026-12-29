@@ -10,8 +10,6 @@ import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test
 import java.math.BigDecimal
-import java.net.URLDecoder
-import java.nio.charset.StandardCharsets
 
 class SupabaseOwnExpenseRepositoryTest {
     private class FakeGateway(private val replies: ArrayDeque<SupabaseHttpResponse>) :
@@ -33,21 +31,19 @@ class SupabaseOwnExpenseRepositoryTest {
         assertEquals("Courier", rows.single().title)
         assertEquals(0, BigDecimal("120.50").compareTo(rows.single().amount))
         val request = gateway.requests.single()
-        assertEquals("0-49", request.headers["Range"])
-        assertEquals("GET", request.method)
-        val encodedFilter = request.pathAndQuery.substringAfter("&or=")
-        val decodedFilter = URLDecoder.decode(encodedFilter, StandardCharsets.UTF_8.name())
-        assertEquals(
-            "(created_at.lt.2026-12-29T03:00:00Z,and(created_at.eq.2026-12-29T03:00:00Z,id.lt.expense-2))",
-            decodedFilter
-        )
+        assertEquals("POST", request.method)
+        assertEquals("/rest/v1/rpc/admin_get_own_expenses", request.pathAndQuery)
+        assertTrue(request.body!!.contains("\"p_after_created_at\":\"2026-12-29T03:00:00Z\""))
+        assertTrue(request.body!!.contains("\"p_after_id\":\"expense-2\""))
+        assertTrue(request.body!!.contains("\"p_limit\":50"))
     }
 
     @Test fun firstPageDoesNotSendCursorFilter() = runBlocking {
         val gateway = FakeGateway(ArrayDeque(listOf(SupabaseHttpResponse(200, "[]"))))
         SupabaseOwnExpenseRepository(gateway) { "admin-1" }.fetchExpensesPage(null, 50)
-        assertTrue(!gateway.requests.single().pathAndQuery.contains("&or="))
-        assertEquals("0-49", gateway.requests.single().headers["Range"])
+        assertEquals("POST", gateway.requests.single().method)
+        assertEquals("/rest/v1/rpc/admin_get_own_expenses", gateway.requests.single().pathAndQuery)
+        assertTrue(!gateway.requests.single().body.orEmpty().contains("p_after_created_at"))
     }
 
     @Test fun addSendsValidatedExpenseAndAuthenticatedActor() = runBlocking {
@@ -55,11 +51,9 @@ class SupabaseOwnExpenseRepositoryTest {
         SupabaseOwnExpenseRepository(gateway) { "admin-1" }.addExpense(" Courier ", BigDecimal("120.50"))
         val request = gateway.requests.single()
         assertEquals("POST", request.method)
-        assertEquals("/rest/v1/expenses", request.pathAndQuery)
-        assertTrue(request.body!!.contains("\"title\":\"Courier\""))
-        assertTrue(request.body!!.contains("\"by\":\"admin-1\""))
-        assertTrue(request.body!!.contains("\"created_by\":\"admin-1\""))
-        assertEquals("return=minimal", request.headers["Prefer"])
+        assertEquals("/rest/v1/rpc/admin_add_own_expense", request.pathAndQuery)
+        assertTrue(request.body!!.contains("\"p_title\":\"Courier\""))
+        assertTrue(request.body!!.contains("\"p_amount\":\"120.50\""))
     }
 
     @Test fun invalidAmountsNeverReachBackend() = runBlocking {
@@ -142,10 +136,10 @@ class SupabaseOwnExpenseRepositoryTest {
         assertEquals(0, BigDecimal("750.00").compareTo(rows.single().amount))
         assertEquals("bkash", rows.single().method)
         val request = gateway.requests.single()
-        assertEquals("GET", request.method)
-        assertTrue(request.pathAndQuery.startsWith("/rest/v1/own_customer_collections?"))
-        assertTrue(request.pathAndQuery.contains("order=received_at.desc,id.desc"))
-        assertEquals("0-49", request.headers["Range"])
+        assertEquals("POST", request.method)
+        assertEquals("/rest/v1/rpc/admin_get_own_customer_collections", request.pathAndQuery)
+        assertTrue(request.body!!.contains("\"p_offset\":50"))
+        assertTrue(request.body!!.contains("\"p_limit\":50"))
     }
 
     @Test fun collectionReadPropagatesFinanceRlsDenial() = runBlocking {
