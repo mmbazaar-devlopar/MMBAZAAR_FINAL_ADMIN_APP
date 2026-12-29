@@ -7,24 +7,24 @@ import android.widget.ImageView
 import android.widget.LinearLayout
 import android.widget.TextView
 
-/** Consistent official MM BAZAAR brand header used across every admin workspace. */
+/** Shared official gold MM BAZAAR brand header. */
 internal fun Activity.addMmBazaarBrandHeader(parent: LinearLayout, dark: Boolean = false) {
     val row = LinearLayout(this).apply {
         orientation = LinearLayout.HORIZONTAL
         gravity = Gravity.CENTER_VERTICAL
-        setPadding(0, brandDp(4), 0, brandDp(12))
+        setPadding(0, brandDp(2), 0, brandDp(4))
     }
     row.addView(ImageView(this).apply {
-        setImageResource(R.drawable.ic_mm_bazaar_logo)
-        scaleType = ImageView.ScaleType.FIT_CENTER
-        contentDescription = "MM BAZAAR logo"
-    }, LinearLayout.LayoutParams(brandDp(42), brandDp(42)))
+        setImageResource(R.drawable.mm_bazaar_gold_logo)
+        scaleType = ImageView.ScaleType.CENTER_CROP
+        contentDescription = "MM BAZAAR golden shopping bag logo"
+    }, LinearLayout.LayoutParams(brandDp(58), brandDp(58)))
     val brand = LinearLayout(this).apply {
         orientation = LinearLayout.VERTICAL
-        setPadding(brandDp(10), 0, 0, 0)
+        setPadding(brandDp(11), 0, 0, 0)
         addView(TextView(this@addMmBazaarBrandHeader).apply {
             text = "MM BAZAAR"
-            textSize = 15f
+            textSize = 17f
             setTextColor(if (dark) Color.WHITE else Color.rgb(15, 23, 42))
             setTypeface(typeface, android.graphics.Typeface.BOLD)
         })
