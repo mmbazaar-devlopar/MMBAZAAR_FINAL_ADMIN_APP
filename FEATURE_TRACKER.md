@@ -620,3 +620,9 @@ Added two Auth-domain regression test cases to `AdminAuthenticationDomainTest.kt
 - `blockedInactiveBlankAndMissingPrincipalsFailClosedForEveryAction` covers null principal, blocked/unknown-block Admin, inactive/unknown-active Staff and blank user ID across every action.
 
 **Executed evidence:** compiled a standalone Kotlin/JDK smoke harness against the same current `AdminAccessPolicy` implementation and ran 80 role/action/fail-closed assertions; result PASS. This is not the repository JUnit suite, Android compile or server-side RLS test. Repository JUnit remains NOT RUN because Gradle executable/wrapper and Android SDK are unavailable. No backend/database/production change. CORE-001 remains IN PROGRESS / NOT VERIFIED / NOT ACCEPTED; the live `private.is_admin()` blocked-Admin defect remains unresolved and business workspace remains closed.
+
+## 28. CORE-001 Supabase project-origin validation — 2026-12-29
+
+Hardened `SupabaseProjectConfig` to accept only a syntactically valid HTTPS origin with a host and no user-info, path beyond root, query, fragment or surrounding whitespace. Publishable key must remain nonblank. This prevents malformed configuration from embedding URL credentials or redirect/query material in the base URL used by the authenticated transport.
+
+Added test-source coverage for a valid trailing-slash origin and rejection of HTTP, user-info, non-root path, query, fragment and whitespace. Standalone Kotlin/JDK smoke harness compiled and passed 7 assertions. Repository JUnit/Android compile and live Supabase connectivity remain NOT RUN because Gradle/wrapper and Android SDK are unavailable. No backend/database/production changes. CORE-001 remains IN PROGRESS / NOT VERIFIED / NOT ACCEPTED.
