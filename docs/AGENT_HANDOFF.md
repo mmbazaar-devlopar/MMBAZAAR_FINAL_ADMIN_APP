@@ -249,3 +249,4 @@ Continue by implementing the rest of Reseller entirely inside its own code root 
 - Android files under `feature/resellerbusiness/profiles/` provide domain state, Supabase repository, controller and profile/status UI. `ResellerBusinessActivity` adds a dedicated Reseller tab; `AdminApplication` injects the independent repository.
 - No payout credentials or sensitive payout account details were added. Existing records were not migrated or modified.
 - Next: add profile editing/history UI, account onboarding/auth linkage, then catalogue eligibility editing and downstream publication contract. Continue without repeating completed catalogue/policy work.
+- Follow-up: profile list cards now load an existing record into the editor; save preserves entered values while the request is in progress.
