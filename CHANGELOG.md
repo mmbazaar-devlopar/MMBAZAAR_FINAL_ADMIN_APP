@@ -59,3 +59,8 @@
 - Added independent Reseller order/header/item/status-history schema and authenticated intake contract with server-derived reseller identity and immutable price/provenance snapshots.
 - Added Admin-guarded paginated order queue RPC and Android Reseller order list/detail UI with search and paging.
 - New migrations are committed but not applied to live Supabase pending the required live-access/security approval. WhatsApp intake and lifecycle/financial mutations remain intentionally unimplemented until their rules are verified.
+
+
+## 2026-12-29 — Reseller operational dashboard
+- Added a separate Reseller dashboard with isolated operational counts and pricing/delivery/payout configuration indicators.
+- Wired dashboard as the default Reseller workspace screen. Backend RPC is included in the pending order migration and is not live-applied.
