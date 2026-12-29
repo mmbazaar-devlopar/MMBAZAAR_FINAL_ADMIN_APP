@@ -16,6 +16,14 @@ data class CustomerAccount(
     val createdAt: String
 )
 
+data class GuestOrderContact(
+    val orderId: String,
+    val name: String,
+    val phone: String,
+    val address: String,
+    val createdAt: String
+)
+
 data class StaffAccount(
     val uid: String,
     val name: String,
@@ -29,4 +37,5 @@ interface PeopleDirectoryRepository {
     suspend fun fetchStaffIds(): Set<String>
     suspend fun fetchCustomers(offset: Int, limit: Int, staffIds: Set<String>): PeoplePage<CustomerAccount>
     suspend fun fetchStaff(offset: Int, limit: Int): PeoplePage<StaffAccount>
+    suspend fun fetchGuestOrders(offset: Int, limit: Int): PeoplePage<GuestOrderContact>
 }
