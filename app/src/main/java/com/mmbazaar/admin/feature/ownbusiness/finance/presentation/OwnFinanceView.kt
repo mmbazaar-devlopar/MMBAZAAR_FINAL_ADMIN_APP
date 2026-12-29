@@ -2,6 +2,7 @@ package com.mmbazaar.admin.feature.ownbusiness.finance.presentation
 
 import android.app.AlertDialog
 import android.content.Context
+import android.content.Intent
 import android.graphics.Color
 import android.graphics.Typeface
 import android.text.InputType
@@ -20,7 +21,7 @@ import java.util.Locale
 
 /** Own Business finance: expenses and its separately recorded customer collection ledger. */
 class OwnFinanceView(context: Context, private val actions: Actions) : ScrollView(context) {
-    interface Actions { fun reload(); fun search(value: String); fun add(title: String, amount: String); fun loadMore() }
+    interface Actions { fun reload(); fun search(value: String); fun searchCollections(value: String); fun add(title: String, amount: String); fun loadMore() }
     private val body = LinearLayout(context).apply {
         orientation = LinearLayout.VERTICAL
         setPadding(dp(20), dp(22), dp(20), dp(28))
@@ -51,11 +52,26 @@ class OwnFinanceView(context: Context, private val actions: Actions) : ScrollVie
         body.addView(search, spaced()); body.addView(rows, spaced()); body.addView(loadMoreButton, spaced())
         body.addView(label("গ্রাহকের কাছ থেকে পেমেন্ট সংগ্রহ", 19f, INK, true), spaced())
         body.addView(label("সাম্প্রতিক ৫০টি রেকর্ড • শুধু Own Business", 12f, MUTED))
-        body.addView(collectionStatus, spaced()); body.addView(collectionTotal, spaced()); body.addView(collectionRows, spaced())
+        body.addView(collectionStatus, spaced()); body.addView(collectionTotal, spaced())
+        val collectionSearch = EditText(context).apply {
+            hint = "অর্ডার, মাধ্যম বা ট্রানজেকশন রেফারেন্স খুঁজুন"
+            setSingleLine(true)
+            addTextChangedListener(object : android.text.TextWatcher {
+                override fun beforeTextChanged(s: CharSequence?, start: Int, count: Int, after: Int) = Unit
+                override fun onTextChanged(s: CharSequence?, start: Int, before: Int, count: Int) {
+                    actions.searchCollections(s?.toString().orEmpty())
+                }
+                override fun afterTextChanged(s: android.text.Editable?) = Unit
+            })
+        }
+        body.addView(collectionSearch, spaced())
+        body.addView(button("Collection CSV শেয়ার") { shareCollectionsReport() }, spaced())
+        body.addView(collectionRows, spaced())
         addView(body)
     }
 
     fun render(state: OwnFinanceState) {
+        currentCollections = state.collections
         status.text = when {
             state.loading -> "খরচ লোড হচ্ছে…"
             state.saving -> "খরচ সংরক্ষণ হচ্ছে…"
@@ -89,7 +105,7 @@ class OwnFinanceView(context: Context, private val actions: Actions) : ScrollVie
         collectionStatus.setTextColor(if (state.collectionsError != null) DANGER else MUTED)
         collectionTotal.text = "সাম্প্রতিক ৫০ রেকর্ডের মোট: ${money.format(state.recentCollectionTotal)}"
         collectionRows.removeAllViews()
-        state.collections.forEach { row ->
+        state.visibleCollections.forEach { row ->
             val card = card()
             card.addView(label("অর্ডার: ${row.orderId}", 15f, INK, true))
             card.addView(label(money.format(row.amount), 18f, Color.rgb(21, 128, 61), true))
@@ -98,10 +114,33 @@ class OwnFinanceView(context: Context, private val actions: Actions) : ScrollVie
             if (row.note.isNotBlank()) card.addView(label(row.note, 12f, MUTED))
             collectionRows.addView(card, spaced())
         }
-        if (state.collections.isEmpty() && !state.collectionsLoading && state.collectionsError == null) {
-            collectionRows.addView(label("এখনও কোনো customer collection রেকর্ড নেই।", 14f, MUTED))
+        if (state.visibleCollections.isEmpty() && !state.collectionsLoading && state.collectionsError == null) {
+            collectionRows.addView(label(if (state.collections.isEmpty()) "এখনও কোনো customer collection রেকর্ড নেই।" else "কোনো collection রেকর্ড মেলেনি।", 14f, MUTED))
         }
     }
+
+    private var currentCollections: List<OwnCustomerCollection> = emptyList()
+
+    private fun shareCollectionsReport() {
+        if (currentCollections.isEmpty()) return
+        val csv = buildString {
+            appendLine("collection_id,order_id,amount,method,transaction_ref,received_at,note")
+            currentCollections.forEach { row ->
+                appendLine(listOf(
+                    row.id, row.orderId, row.amount.toPlainString(), row.method,
+                    row.transactionRef, row.receivedAt, row.note
+                ).joinToString(",") { csvCell(it) })
+            }
+        }
+        val intent = Intent(Intent.ACTION_SEND).apply {
+            type = "text/csv"
+            putExtra(Intent.EXTRA_SUBJECT, "MM BAZAAR Own Customer Collections")
+            putExtra(Intent.EXTRA_TEXT, csv)
+        }
+        context.startActivity(Intent.createChooser(intent, "Collection রিপোর্ট শেয়ার করুন"))
+    }
+
+    private fun csvCell(value: String): String = "\"" + value.replace("\"", "\"\"") + "\""
 
     private fun card() = LinearLayout(context).apply {
         orientation = LinearLayout.VERTICAL; setPadding(dp(14), dp(12), dp(14), dp(12))
