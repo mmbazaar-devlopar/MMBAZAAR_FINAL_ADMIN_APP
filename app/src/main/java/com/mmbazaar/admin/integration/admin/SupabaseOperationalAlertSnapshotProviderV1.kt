@@ -3,7 +3,6 @@ package com.mmbazaar.admin.integration.admin
 import com.mmbazaar.admin.core.auth.AuthenticatedSupabaseRequest
 import com.mmbazaar.admin.core.auth.AuthenticatedSupabaseRestGateway
 import com.mmbazaar.admin.core.auth.SupabaseHttpException
-import com.mmbazaar.admin.feature.activity.domain.OutOfStockAlert
 import org.json.JSONArray
 import org.json.JSONObject
 
@@ -15,7 +14,7 @@ class SupabaseOperationalAlertSnapshotProviderV1(
     private val gateway: AuthenticatedSupabaseRestGateway
 ) : OperationalAlertSnapshotProviderV1 {
 
-    override suspend fun fetchSnapshot(): List<OutOfStockAlert> {
+    override suspend fun fetchSnapshot(): List<OperationalAlertSnapshotV1> {
         val activeOwnIds = fetchOwnProducts().filter { it.optBoolean("is_active", false) }
             .map { it.optString("id").trim() }.filter(String::isNotBlank).toSet()
         val ownAlerts = fetchOwnInventory().mapNotNull { row ->
@@ -23,7 +22,7 @@ class SupabaseOperationalAlertSnapshotProviderV1(
             val title = row.optString("title").trim()
             val stock = row.optInt("stock", 0)
             if (id.isNotBlank() && title.isNotBlank() && id in activeOwnIds && stock <= 0)
-                OutOfStockAlert("Own Business", id, title, stock) else null
+                OperationalAlertSnapshotV1("Own Business", id, title, stock) else null
         }
 
         val supplierNames = fetchSupplierNames()
@@ -38,7 +37,7 @@ class SupabaseOperationalAlertSnapshotProviderV1(
             else null
         }
         return (ownAlerts + supplierAlerts)
-            .sortedWith(compareBy<OutOfStockAlert> { it.sector }.thenBy { it.title.lowercase() })
+            .sortedWith(compareBy<OperationalAlertSnapshotV1> { it.sector }.thenBy { it.title.lowercase() })
     }
 
     private suspend fun fetchOwnProducts() =
