@@ -6,6 +6,7 @@ import com.mmbazaar.admin.core.auth.SupabaseHttpException
 import com.mmbazaar.admin.feature.supplier.domain.SupplierCatalogProduct
 import org.json.JSONArray
 import org.json.JSONObject
+import java.math.BigDecimal
 
 /** Read-only supplier catalogue adapter backed by the existing guarded admin RPC. */
 class SupabaseSupplierCatalogRepository(
@@ -44,6 +45,26 @@ class SupabaseSupplierCatalogRepository(
         }
     }
 
+    suspend fun updateDeliveryCharge(productId: String, amount: BigDecimal) {
+        require(productId.isNotBlank()) { "Supplier product ID is required." }
+        require(amount >= BigDecimal.ZERO && amount.scale() <= 2) {
+            "Delivery charge must be non-negative with at most two decimal places."
+        }
+        val response = gateway.executeAuthenticated(
+            AuthenticatedSupabaseRequest(
+                method = "POST",
+                pathAndQuery = "/rest/v1/rpc/admin_set_supplier_product_delivery_charge",
+                body = JSONObject()
+                    .put("p_product_id", productId)
+                    .put("p_delivery_charge", amount.toPlainString())
+                    .toString()
+            )
+        )
+        if (response.statusCode !in 200..299) {
+            throw SupabaseHttpException(response.statusCode, "সাপ্লায়ার পণ্যের delivery charge সংরক্ষণ করা যায়নি (HTTP ${response.statusCode})")
+        }
+    }
+
     private fun JSONObject.toDomain() = SupplierCatalogProduct(
         id = optString("id"),
         supplierId = optString("supplier_id"),
@@ -53,6 +74,7 @@ class SupabaseSupplierCatalogRepository(
         category = optString("supplier_category_raw"),
         purchasePrice = optDouble("purchase_price", 0.0),
         sellingPrice = optDouble("price", 0.0),
+        deliveryCharge = optDouble("supplier_delivery_charge", 0.0),
         stock = optInt("stock", 0).coerceAtLeast(0),
         imageUrl = optString("image_url"),
         active = optBoolean("is_active", false),
