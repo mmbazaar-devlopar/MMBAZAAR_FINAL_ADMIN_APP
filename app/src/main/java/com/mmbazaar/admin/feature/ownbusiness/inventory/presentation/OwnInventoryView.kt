@@ -23,6 +23,7 @@ class OwnInventoryView(
         fun onReload()
         fun onSearch(query: String)
         fun onAdjustStock(productId: String, delta: String, reason: String)
+        fun onLoadMoreMovements()
     }
 
     private val content = LinearLayout(context).apply {
@@ -34,6 +35,7 @@ class OwnInventoryView(
     private val summary = TextView(context)
     private val products = LinearLayout(context).apply { orientation = LinearLayout.VERTICAL }
     private val movements = LinearLayout(context).apply { orientation = LinearLayout.VERTICAL }
+    private val loadMoreMovementsButton = button("আরও মুভমেন্ট দেখুন") { actions.onLoadMoreMovements() }
 
     init {
         isFillViewport = true
@@ -59,6 +61,7 @@ class OwnInventoryView(
         content.addView(label("স্টক মুভমেন্ট ইতিহাস", 20f, INK, true), spaced())
         content.addView(button("ইতিহাস CSV শেয়ার") { shareMovementReport() }, spaced())
         content.addView(movements, spaced())
+        content.addView(loadMoreMovementsButton, spaced())
         addView(content)
     }
 
