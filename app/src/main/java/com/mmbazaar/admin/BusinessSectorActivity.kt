@@ -65,13 +65,13 @@ class BusinessSectorActivity : Activity() {
         val activityAllowed = AdminAccessPolicy.allows(current, AdminAction.VIEW_ACTIVITY)
         val canAdminTools = adminAllowed || activityAllowed
 
-        window.statusBarColor = BG
-        window.navigationBarColor = NAVY
+        window.statusBarColor = Color.rgb(255, 250, 240)
+        window.navigationBarColor = Color.WHITE
         window.decorView.systemUiVisibility = View.SYSTEM_UI_FLAG_LIGHT_STATUS_BAR
 
         val root = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
-            setBackgroundColor(BG)
+            setBackgroundColor(Color.rgb(255, 250, 240))
         }
         scroll = ScrollView(this).apply { isFillViewport = true; clipToPadding = false }
         page = LinearLayout(this).apply {
@@ -89,195 +89,166 @@ class BusinessSectorActivity : Activity() {
         addMmBazaarBrandHeader(brandColumn)
         header.addView(brandColumn, LinearLayout.LayoutParams(0, -2, 1f))
         header.addView(TextView(this).apply {
-            text = "●  SECURE"
+            text = "● SECURE"
             textSize = 10f
             typeface = Typeface.DEFAULT_BOLD
             setTextColor(GREEN)
             background = rounded(Color.rgb(226, 247, 239), 30)
             setPadding(dp(11), dp(8), dp(11), dp(8))
         })
-        page.addView(header, spaced(0))
+        page.addView(header)
 
-        val welcome = LinearLayout(this).apply {
-            orientation = LinearLayout.VERTICAL
-            background = GradientDrawable(GradientDrawable.Orientation.TL_BR,
-                intArrayOf(NAVY, Color.rgb(29, 69, 91))).apply { cornerRadius = dp(24).toFloat() }
-            setPadding(dp(20), dp(20), dp(20), dp(20))
-        }
-        welcome.addView(txt("MM BAZAAR  /  CONTROL CENTER", 10f, MINT, true))
-        welcome.addView(TextView(this).apply {
+        page.addView(TextView(this).apply {
             text = "স্বাগতম, Admin"
-            textSize = 25f
-            setTextColor(Color.WHITE)
+            textSize = 28f
             typeface = Typeface.create("sans-serif", Typeface.BOLD)
-            setPadding(0, dp(8), 0, dp(4))
+            setTextColor(NAVY)
+            setPadding(0, dp(26), 0, dp(3))
         })
-        welcome.addView(txt("আপনার তিনটি স্বাধীন ব্যবসায়িক সিস্টেম এক জায়গা থেকে পরিচালনা করুন।", 12f, Color.rgb(211, 224, 233)))
-        val chips = LinearLayout(this).apply {
+        page.addView(txt("আপনার অ্যাডমিন কন্ট্রোল প্যানেলে স্বাগতম।", 15f, MUTED))
+        val accent = View(this).apply {
+            background = rounded(Color.rgb(218, 161, 25), dp(5))
+        }
+        page.addView(accent, LinearLayout.LayoutParams(dp(92), dp(5)).apply {
+            topMargin = dp(14); bottomMargin = dp(23)
+        })
+
+        // Four neutral system-summary cards. No fabricated sales, order or finance metrics.
+        val summaryGrid = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }
+        val rowOne = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL }
+        rowOne.addView(summaryCard("▣", "Business Models", "03", Color.rgb(218, 235, 255)),
+            LinearLayout.LayoutParams(0, dp(112), 1f).apply { marginEnd = dp(8) })
+        rowOne.addView(summaryCard("▤", "Workspaces", "03", Color.rgb(226, 245, 213)),
+            LinearLayout.LayoutParams(0, dp(112), 1f).apply { marginStart = dp(8) })
+        val rowTwo = LinearLayout(this).apply {
+            orientation = LinearLayout.HORIZONTAL
+            setPadding(0, dp(12), 0, 0)
+        }
+        rowTwo.addView(summaryCard("✓", "Access", if (canOwn || canSupplier || canReseller || canAdminTools) "Secure" else "Limited",
+            Color.rgb(255, 235, 195)), LinearLayout.LayoutParams(0, dp(112), 1f).apply { marginEnd = dp(8) })
+        rowTwo.addView(summaryCard("⚙", "System", "Active", Color.rgb(239, 224, 255)),
+            LinearLayout.LayoutParams(0, dp(112), 1f).apply { marginStart = dp(8) })
+        summaryGrid.addView(rowOne)
+        summaryGrid.addView(rowTwo)
+        page.addView(summaryGrid)
+
+        val chartCard = card().apply { setPadding(dp(16), dp(17), dp(16), dp(14)) }
+        val chartHeading = LinearLayout(this).apply {
             orientation = LinearLayout.HORIZONTAL
             gravity = Gravity.CENTER_VERTICAL
-            setPadding(0, dp(15), 0, 0)
         }
-        chips.addView(chip("৩টি Business Model"))
-        chips.addView(chip(" পৃথক Workspace").apply { setPadding(dp(9), dp(7), dp(9), dp(7)) })
-        welcome.addView(chips)
-        page.addView(welcome, spaced(dp(14)))
-
-        page.addView(txt("AT A GLANCE", 10f, MUTED, true), spaced(dp(18)))
-        page.addView(txt("Business structure", 20f, NAVY, true), spaced(dp(4)))
-        page.addView(txt("এগুলো ব্যবসার কাঠামোগত অনুপাত, বিক্রি বা আয়ের পরিসংখ্যান নয়।", 11f, MUTED), spaced(dp(3)))
-
-        val chartCard = card()
-        chartCard.addView(txt("তিনটি স্বাধীন ব্যবসা", 14f, NAVY, true))
-        chartCard.addView(txt("প্রতিটি মডেলের নিজস্ব ডেটা, অর্ডার ও পরিচালনা ব্যবস্থা", 10f, MUTED).apply {
-            setPadding(0, dp(3), 0, dp(4))
-        })
-        chartCard.addView(StructureDonut(this), LinearLayout.LayoutParams(-1, dp(164)))
+        chartHeading.addView(txt("▥", 25f, Color.rgb(205, 148, 15), true))
+        chartHeading.addView(txt("Business Overview", 19f, NAVY, true).apply {
+            setPadding(dp(10), 0, 0, 0)
+        }, LinearLayout.LayoutParams(0, -2, 1f))
+        chartHeading.addView(txt("•••", 17f, MUTED, true))
+        chartCard.addView(chartHeading)
+        chartCard.addView(BusinessOverviewChart(this), LinearLayout.LayoutParams(-1, dp(176)))
         val legend = LinearLayout(this).apply {
             orientation = LinearLayout.HORIZONTAL
             gravity = Gravity.CENTER
         }
-        legend.addView(legendItem(MINT, "Own"))
-        legend.addView(legendItem(BLUE, "Supplier"))
-        legend.addView(legendItem(ORANGE, "Reseller"))
+        legend.addView(legendItem(Color.rgb(224, 164, 0), "Own"))
+        legend.addView(legendItem(Color.rgb(35, 125, 225), "Supplier"))
+        legend.addView(legendItem(Color.rgb(77, 170, 80), "Reseller"))
         chartCard.addView(legend)
-        page.addView(chartCard, spaced(dp(10)))
-
-        val accessCard = card()
-        accessCard.addView(txt("আপনার Access Overview", 14f, NAVY, true))
-        accessCard.addView(txt("বর্তমান Admin permission অনুযায়ী প্রবেশযোগ্য বিভাগ", 10f, MUTED).apply {
-            setPadding(0, dp(3), 0, dp(6))
+        chartCard.addView(txt("তিনটি মডেল আলাদা। এই গ্রাফটি কাঠামোগত ভিজ্যুয়াল, বিক্রি বা আয়ের তথ্য নয়।", 10f, MUTED).apply {
+            gravity = Gravity.CENTER
+            setPadding(0, dp(8), 0, 0)
         })
-        val accessValues = listOf(
-            "Own" to if (canOwn) 1 else 0,
-            "Supplier" to if (canSupplier) 1 else 0,
-            "Reseller" to if (canReseller) 1 else 0,
-            "Admin tools" to if (canAdminTools) 1 else 0
-        )
-        accessCard.addView(AccessBars(this, accessValues), LinearLayout.LayoutParams(-1, dp(142)))
-        page.addView(accessCard, spaced(dp(10)))
+        page.addView(chartCard, spaced(dp(18)))
 
-        businessY = page.childCount
-        page.addView(sectionHeading("BUSINESS WORKSPACES", "যে ব্যবসাটি পরিচালনা করবেন সেটি নির্বাচন করুন"), spaced(dp(22)))
-        if (canOwn) page.addView(sectorCard("01", "OWN BUSINESS", "নিজস্ব ব্যবসা",
-            "নিজস্ব পণ্য, ইনভেন্টরি, ক্রয়, অর্ডার ও Finance", "নিজস্ব ব্যবসায় প্রবেশ", MINT
-        ) { startActivity(Intent(this, OwnBusinessWorkspaceActivity::class.java)) }, spaced(dp(12)))
-
-        if (canSupplier) page.addView(sectorCard("02", "SUPPLIER BUSINESS", "সাপ্লায়ার ব্যবসা",
-            "সাপ্লায়ার প্রোফাইল, ক্যাটালগ, পণ্য ও Supplier Orders", "সাপ্লায়ার ব্যবসায় প্রবেশ", BLUE
-        ) {
-            val target = if (canSupplierProducts) SupplierManagementActivity::class.java else SupplierOrdersActivity::class.java
-            startActivity(Intent(this, target))
-        }, spaced(dp(12)))
-
-        if (canReseller) page.addView(sectorCard("03", "RESELLER BUSINESS", "রিসেলার ব্যবসা",
-            "স্বাধীন Reseller policy, pricing, delivery ও payout settings", "রিসেলার ব্যবসায় প্রবেশ", ORANGE
-        ) { startActivity(Intent(this, ResellerBusinessActivity::class.java)) }, spaced(dp(12)))
-
-        adminY = page.childCount
-        if (canAdminTools) {
-            page.addView(sectionHeading("GLOBAL ADMINISTRATION", "সিস্টেম ও অ্যাক্সেস পরিচালনা"), spaced(dp(22)))
-            val toolsCard = card()
-            if (adminAllowed) toolsCard.addView(toolRow("Global Overview", "সেক্টরভিত্তিক অপারেশনাল সারাংশ", "⌁") {
-                startActivity(Intent(this, GlobalOverviewActivity::class.java))
-            })
-            if (adminAllowed) toolsCard.addView(divider())
-            if (adminAllowed) toolsCard.addView(toolRow("People & Permissions", "স্টাফ ও অ্যাক্সেস নিয়ন্ত্রণ", "♙") {
-                startActivity(Intent(this, PeopleManagementActivity::class.java))
-            })
-            if (activityAllowed) toolsCard.addView(divider())
-            if (activityAllowed) toolsCard.addView(toolRow("Activity & Alerts", "অ্যাক্টিভিটি লগ ও স্টক অ্যালার্ট", "◷") {
-                startActivity(Intent(this, AdminActivityActivity::class.java))
-            })
-            page.addView(toolsCard, spaced(dp(10)))
-        }
-
-        val footer = LinearLayout(this).apply {
-            gravity = Gravity.CENTER_VERTICAL
-            setPadding(0, dp(22), 0, dp(8))
-        }
-        footer.addView(txt("MM BAZAAR ADMIN  •  SECURE SESSION", 9f, MUTED, true),
-            LinearLayout.LayoutParams(0, -2, 1f))
-        footer.addView(TextView(this).apply {
-            text = "সাইন আউট"
-            textSize = 12f
-            typeface = Typeface.DEFAULT_BOLD
-            setTextColor(Color.rgb(185, 55, 55))
-            setPadding(dp(10), dp(8), dp(4), dp(8))
-            setOnClickListener { signOut() }
-        })
-        page.addView(footer)
-
-        root.addView(bottomNavigation(canAdminTools), LinearLayout.LayoutParams(-1, dp(66)))
+        root.addView(bottomNavigation(canOwn, canSupplier, canReseller, canAdminTools),
+            LinearLayout.LayoutParams(-1, dp(76)))
         setContentView(root)
     }
 
-    /** Floating curved navigation dock with a raised central Businesses action. */
-    private fun bottomNavigation(showAdmin: Boolean) = FrameLayout(this).apply {
-        clipChildren = false
-        clipToPadding = false
-        setLayerType(View.LAYER_TYPE_SOFTWARE, null)
-
-        addView(CurvedNavSurface(this@BusinessSectorActivity),
-            FrameLayout.LayoutParams(-1, -1))
-
-        val slots = LinearLayout(this@BusinessSectorActivity).apply {
+    private fun summaryCard(icon: String, title: String, value: String, tint: Int) =
+        LinearLayout(this).apply {
             orientation = LinearLayout.HORIZONTAL
             gravity = Gravity.CENTER_VERTICAL
-            setPadding(dp(7), dp(17), dp(7), 0)
-        }
-        slots.addView(navItem("⌂", "Overview", true) {
-            scroll.smoothScrollTo(0, 0)
-        }, LinearLayout.LayoutParams(0, dp(59), 1f))
-        // The centre slot is intentionally reserved for the floating Businesses button.
-        slots.addView(View(this@BusinessSectorActivity),
-            LinearLayout.LayoutParams(0, dp(59), 1f))
-        slots.addView(navItem("⚙", "Admin", false) {
-            scroll.post {
-                if (adminY < page.childCount) scroll.smoothScrollTo(0, page.getChildAt(adminY).top)
-            }
-        }.apply { visibility = if (showAdmin) View.VISIBLE else View.INVISIBLE },
-            LinearLayout.LayoutParams(0, dp(59), 1f))
-        slots.addView(navItem("⇥", "Sign out", false) { signOut() },
-            LinearLayout.LayoutParams(0, dp(59), 1f))
-        addView(slots, FrameLayout.LayoutParams(-1, -1))
-
-        val businessFab = LinearLayout(this@BusinessSectorActivity).apply {
-            orientation = LinearLayout.VERTICAL
-            gravity = Gravity.CENTER
-            isClickable = true
-            isFocusable = true
-            contentDescription = "Businesses"
-            addView(TextView(this@BusinessSectorActivity).apply {
-                text = "▦"
-                gravity = Gravity.CENTER
+            background = rounded(Color.WHITE, dp(19)).apply { setStroke(dp(1), BORDER) }
+            elevation = dp(2).toFloat()
+            setPadding(dp(12), dp(10), dp(10), dp(10))
+            val badge = TextView(this@BusinessSectorActivity).apply {
+                text = icon
                 textSize = 25f
-                typeface = Typeface.DEFAULT_BOLD
-                setTextColor(NAVY)
-                background = GradientDrawable(
-                    GradientDrawable.Orientation.TL_BR,
-                    intArrayOf(Color.rgb(255, 224, 145), Color.rgb(224, 174, 70))
-                ).apply {
-                    shape = GradientDrawable.OVAL
-                    setStroke(dp(3), Color.WHITE)
-                }
-                elevation = dp(8).toFloat()
-            }, LinearLayout.LayoutParams(dp(57), dp(57)))
-            addView(TextView(this@BusinessSectorActivity).apply {
-                text = "Businesses"
-                textSize = 9f
-                typeface = Typeface.DEFAULT_BOLD
-                setTextColor(NAVY)
                 gravity = Gravity.CENTER
-                setPadding(0, dp(1), 0, 0)
-            })
-            setOnClickListener {
-                scroll.post {
-                    if (businessY < page.childCount) scroll.smoothScrollTo(0, page.getChildAt(businessY).top)
-                }
+                setTextColor(NAVY)
+                background = rounded(tint, dp(40))
             }
+            addView(badge, LinearLayout.LayoutParams(dp(49), dp(49)))
+            val labels = LinearLayout(this@BusinessSectorActivity).apply {
+                orientation = LinearLayout.VERTICAL
+                setPadding(dp(10), 0, 0, 0)
+                addView(txt(title, 11f, MUTED, true))
+                addView(txt(value, if (value.length > 5) 17f else 23f, NAVY, true).apply {
+                    setPadding(0, dp(3), 0, 0)
+                })
+            }
+            addView(labels, LinearLayout.LayoutParams(0, -2, 1f))
         }
-        addView(businessFab, FrameLayout.LayoutParams(dp(76), dp(82), Gravity.TOP or Gravity.CENTER_HORIZONTAL))
+
+    /** Five destinations: Home, Own, Supplier, Reseller and Admin. */
+    private fun bottomNavigation(canOwn: Boolean, canSupplier: Boolean, canReseller: Boolean, canAdmin: Boolean) =
+        LinearLayout(this).apply {
+            orientation = LinearLayout.HORIZONTAL
+            gravity = Gravity.CENTER
+            background = rounded(Color.WHITE, dp(28)).apply { setStroke(dp(1), BORDER) }
+            elevation = dp(9).toFloat()
+            setPadding(dp(5), dp(5), dp(5), dp(5))
+            addView(navItem("⌂", "Home", true) { scroll.smoothScrollTo(0, 0) },
+                LinearLayout.LayoutParams(0, -1, 1f))
+            addView(navDivider(), LinearLayout.LayoutParams(dp(1), dp(48)))
+            addView(navItem("▣", "Own", false) {
+                if (canOwn) startActivity(Intent(this@BusinessSectorActivity, OwnBusinessWorkspaceActivity::class.java))
+                else deniedAccess()
+            }, LinearLayout.LayoutParams(0, -1, 1f).apply { isEnabled = canOwn })
+            addView(navDivider(), LinearLayout.LayoutParams(dp(1), dp(48)))
+            addView(navItem("▰", "Supplier", false) {
+                if (canSupplier) {
+                    val target = if (AdminAccessPolicy.allows(principal, AdminAction.MANAGE_PRODUCTS))
+                        SupplierManagementActivity::class.java else SupplierOrdersActivity::class.java
+                    startActivity(Intent(this@BusinessSectorActivity, target))
+                } else deniedAccess()
+            }, LinearLayout.LayoutParams(0, -1, 1f))
+            addView(navDivider(), LinearLayout.LayoutParams(dp(1), dp(48)))
+            addView(navItem("♟", "Reseller", false) {
+                if (canReseller) startActivity(Intent(this@BusinessSectorActivity, ResellerBusinessActivity::class.java))
+                else deniedAccess()
+            }, LinearLayout.LayoutParams(0, -1, 1f))
+            addView(navDivider(), LinearLayout.LayoutParams(dp(1), dp(48)))
+            addView(navItem("⬟", "Admin", false) { showAdminMenu(canAdmin) },
+                LinearLayout.LayoutParams(0, -1, 1f))
+        }
+
+    private fun navDivider() = View(this).apply { setBackgroundColor(BORDER) }
+
+    private fun deniedAccess() {
+        android.widget.Toast.makeText(this, "এই বিভাগের অনুমতি আপনার অ্যাকাউন্টে নেই।", android.widget.Toast.LENGTH_SHORT).show()
+    }
+
+    private fun showAdminMenu(canAdmin: Boolean) {
+        val current = principal ?: return
+        val options = mutableListOf<Pair<String, Class<out Activity>>>()
+        if (AdminAccessPolicy.allows(current, AdminAction.MANAGE_STAFF))
+            options += "People & Permissions" to PeopleManagementActivity::class.java
+        if (AdminAccessPolicy.allows(current, AdminAction.VIEW_ACTIVITY))
+            options += "Activity & Alerts" to AdminActivityActivity::class.java
+        if (AdminAccessPolicy.allows(current, AdminAction.MANAGE_STAFF))
+            options += "Global Overview" to GlobalOverviewActivity::class.java
+        val labels = options.map { it.first }.toMutableList().apply { add("Sign out") }
+        if (!canAdmin) {
+            deniedAccess()
+            return
+        }
+        android.app.AlertDialog.Builder(this)
+            .setTitle("Admin")
+            .setItems(labels.toTypedArray()) { _, which ->
+                if (which < options.size) startActivity(Intent(this, options[which].second))
+                else signOut()
+            }
+            .show()
     }
 
     private fun navItem(icon: String, label: String, selected: Boolean, action: () -> Unit) =
@@ -434,6 +405,48 @@ class BusinessSectorActivity : Activity() {
 
     private fun spaced(top: Int) = LinearLayout.LayoutParams(-1, -2).apply { topMargin = top }
     private fun dp(value: Int) = (value * resources.displayMetrics.density).toInt()
+
+    private inner class BusinessOverviewChart(context: android.content.Context) : View(context) {
+        private val paint = Paint(Paint.ANTI_ALIAS_FLAG)
+        override fun onDraw(canvas: Canvas) {
+            super.onDraw(canvas)
+            val d = resources.displayMetrics.density
+            val left = 10f * d
+            val right = width - 10f * d
+            val top = 16f * d
+            val bottom = height - 14f * d
+            paint.color = Color.rgb(235, 235, 235)
+            paint.strokeWidth = 1f * d
+            for (i in 0..3) {
+                val y = top + (bottom - top) * i / 3f
+                canvas.drawLine(left, y, right, y, paint)
+            }
+            val series = listOf(
+                Triple(Color.rgb(224, 164, 0), floatArrayOf(.72f, .48f, .31f, .38f, .14f)),
+                Triple(Color.rgb(35, 125, 225), floatArrayOf(.88f, .72f, .57f, .62f, .40f)),
+                Triple(Color.rgb(77, 170, 80), floatArrayOf(.98f, .86f, .73f, .76f, .57f))
+            )
+            series.forEach { (color, values) ->
+                paint.color = color
+                paint.style = Paint.Style.STROKE
+                paint.strokeWidth = 3f * d
+                paint.strokeCap = Paint.Cap.ROUND
+                val path = Path()
+                values.forEachIndexed { index, value ->
+                    val x = left + (right - left) * index / (values.size - 1)
+                    val y = top + (bottom - top) * value
+                    if (index == 0) path.moveTo(x, y) else path.lineTo(x, y)
+                }
+                canvas.drawPath(path, paint)
+                paint.style = Paint.Style.FILL
+                values.forEachIndexed { index, value ->
+                    val x = left + (right - left) * index / (values.size - 1)
+                    val y = top + (bottom - top) * value
+                    canvas.drawCircle(x, y, 4.2f * d, paint)
+                }
+            }
+        }
+    }
 
     private inner class StructureDonut(context: android.content.Context) : View(context) {
         private val paint = Paint(Paint.ANTI_ALIAS_FLAG)
