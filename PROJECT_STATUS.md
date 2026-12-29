@@ -27,9 +27,11 @@
 ## 2. Current feature and financial checkpoint
 
 - Dashboard: **CODE COMPLETE / NOT VERIFIED** for the operational overview (orders, delivered/open counts, active products, explicitly GMV-style order value, status breakdown, popular items, recent orders and CSV share); executive financial analytics/reporting remain blocked on a canonical approved financial-summary contract. No verification run per owner instruction.
+- Own Business remains the active implementation priority by latest owner instruction. Supplier work is paused until Own Business code scope is complete.
 - Supplier Management: profile CRUD + isolated sector routing **CODE COMPLETE / NOT VERIFIED**. Secure API credential management and supplier-specific business configuration remain BLOCKED on a server-side secret/API contract and verified supplier agreements.
 - Supplier Catalogue (SUP-002): read-only catalogue experience **CODE COMPLETE / NOT VERIFIED** with supplier/category/status/stock filters, metadata search, sorting, secure HTTPS image previews and CSV sharing. API import/sync and price mutation remain BLOCKED; no client-safe supplier credential contract or approved supplier pricing write RPC exists.
 - Orders: **CODE COMPLETE / NOT VERIFIED** for read-only list/detail/report; mutation workflows remain blocked by unsafe delete/refund semantics.
+- Own customer collection history: **CODE COMPLETE / NOT VERIFIED** for Finance-RLS read, search, CSV export and offset-based incremental pagination. Only explicitly recorded collection rows are counted; no inferred payment or revenue.
 - Supplier recognition policy is approved and documented:
   - Delivered order + commission confirmed due = Earned Profit.
   - Unpaid earned commission = Supplier Receivable.
