@@ -112,3 +112,7 @@ Added a JUnit test source that attempts each reserved header and asserts rejecti
 ## Client role/action matrix regression evidence — 2026-12-29
 
 Added test-source coverage for Admin, Manager, Order Manager and Product Manager across all current `AdminAction` values, plus fail-closed null, blocked/unknown-block, inactive/unknown-active and blank-principal cases. Supplier accounting and reseller access remain denied in the client policy until a verified server-side action contract exists. A standalone Kotlin/JDK smoke harness passed 80 assertions against the current policy logic. Repository JUnit, Android compilation and live RLS/RPC tests were not run. This does not remediate the live `private.is_admin()` helper's missing `users.is_blocked` check; no production/backend change was made.
+
+## Supabase project origin validation — 2026-12-29
+
+The shared Auth configuration now constrains the project URL to an HTTPS origin with a host and rejects embedded user-info, non-root path, query, fragment and surrounding whitespace. This reduces risk of credential-bearing transport requests being configured against malformed URLs. Test source covers valid and invalid origin cases; a standalone Kotlin/JDK smoke harness passed 7 assertions. Repository JUnit/Android build and live endpoint tests were not run. No backend change.
