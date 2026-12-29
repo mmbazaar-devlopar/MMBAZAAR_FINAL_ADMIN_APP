@@ -33,7 +33,7 @@ class SupabaseOperationalAlertSnapshotProviderV1(
             val stock = row.optInt("stock", 0)
             if (id.isNotBlank() && title.isNotBlank() &&
                 row.optBoolean("is_active", false) && stock <= 0
-            ) OutOfStockAlert("Supplier Business", id, title, stock, supplierNames[supplierId].orEmpty())
+            ) OperationalAlertSnapshotV1("Supplier Business", id, title, stock, supplierNames[supplierId].orEmpty())
             else null
         }
         return (ownAlerts + supplierAlerts)
