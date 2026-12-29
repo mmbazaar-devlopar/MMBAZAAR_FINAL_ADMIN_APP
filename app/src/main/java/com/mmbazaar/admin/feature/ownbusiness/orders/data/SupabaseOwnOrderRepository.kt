@@ -7,6 +7,7 @@ import com.mmbazaar.admin.feature.ownbusiness.orders.domain.OwnOrder
 import com.mmbazaar.admin.feature.ownbusiness.orders.domain.OwnOrderRepository
 import com.mmbazaar.admin.feature.ownbusiness.orders.domain.OwnOrderItem
 import com.mmbazaar.admin.feature.ownbusiness.orders.domain.OwnOrderStatusEvent
+import com.mmbazaar.admin.feature.ownbusiness.orders.domain.OwnOrderSummary
 import org.json.JSONArray
 import org.json.JSONObject
 import java.math.BigDecimal
@@ -69,6 +70,25 @@ class SupabaseOwnOrderRepository(
             offset += PAGE_SIZE
         }
         return orders
+    }
+
+    override suspend fun fetchSummary(): OwnOrderSummary {
+        val response = gateway.executeAuthenticated(
+            AuthenticatedSupabaseRequest(
+                method = "POST",
+                pathAndQuery = "/rest/v1/rpc/admin_get_own_order_summary",
+                body = "{}"
+            )
+        )
+        if (response.statusCode !in 200..299) throw SupabaseHttpException(response.statusCode)
+        val payload = JSONObject(response.body)
+        val rawTotal = payload.opt("stored_order_total")
+        val total = if (rawTotal == null || rawTotal == JSONObject.NULL) BigDecimal.ZERO
+            else BigDecimal(rawTotal.toString())
+        return OwnOrderSummary(
+            orderCount = payload.optInt("order_count", 0),
+            storedOrderTotal = total
+        )
     }
 
     private fun mapItems(items: JSONArray?): List<OwnOrderItem> {
