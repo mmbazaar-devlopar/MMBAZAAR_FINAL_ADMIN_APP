@@ -284,3 +284,8 @@
 - Replaced the data-aggregating Global Overview screen with a navigation-only Admin hub linking to independent sector workspaces.
 - Removed SupabaseGlobalOverviewRepository, its domain contract and AdminApplication composition wiring.
 - No business data, database schema or production records were changed. Build/runtime verification remains paused by owner instruction.
+
+
+## 2026-12-29 — Isolate Activity stock-alert integration
+- Removed direct Own and Supplier repository injection from Activity.
+- Added neutral OperationalAlertSnapshotProviderV1 contract and dedicated read-only adapter using existing guarded projections. No production schema or records changed; build/runtime verification remains paused.
