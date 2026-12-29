@@ -231,6 +231,7 @@ declare
   v_reseller jsonb;
   v_pricing_configured boolean;
   v_delivery_configured boolean;
+  v_delivery_scope text;
   v_items jsonb;
 begin
   if auth.uid() is null then
@@ -247,8 +248,8 @@ begin
   from reseller_business.resellers r
   where r.id=v_reseller_id;
 
-  select coalesce(p.pricing_configured,false),coalesce(p.delivery_configured,false)
-    into v_pricing_configured,v_delivery_configured
+  select coalesce(p.pricing_configured,false),coalesce(p.delivery_configured,false),p.delivery_charge_scope
+    into v_pricing_configured,v_delivery_configured,v_delivery_scope
   from reseller_business.policy_settings p
   where p.id=true;
 
@@ -263,6 +264,7 @@ begin
     'category',p.category,
     'description',p.description,
     'image_url',p.image_url,
+    'markup_percent',a.markup_percent,
     'customer_price',a.customer_price,
     'delivery_charge',a.delivery_charge
   ) order by p.title),'[]'::jsonb)
@@ -275,7 +277,11 @@ begin
     and a.customer_price is not null
     and a.delivery_charge is not null;
 
-  return jsonb_build_object('reseller',v_reseller,'items',v_items);
+  return jsonb_build_object(
+    'reseller',v_reseller,
+    'delivery_charge_scope',v_delivery_scope,
+    'items',v_items
+  );
 end
 $$;
 
