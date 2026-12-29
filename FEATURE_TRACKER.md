@@ -1165,3 +1165,14 @@ Status: source CODE COMPLETE / NOT VERIFIED; migration NOT APPLIED.
 - [ ] Apply migration `20261229158000_own_business_order_dashboard_summary.sql` after live-access/security approval.
 
 Status: source CODE COMPLETE / NOT VERIFIED; migration NOT APPLIED.
+
+
+## Own Business checkout and canonical order store — 2026-12-29
+
+- [x] Confirm User App and Website call `place_order_with_guest_token` and submit product IDs in cart item `id` fields.
+- [x] Confirm final Supabase currently has no `place_order_with_guest_token` function and live product/order tables are empty.
+- [ ] Define and implement versioned Own order intake into canonical `own_business.orders` / `own_business.order_items` with authenticated/guest access, server-validated pricing and order-time ownership snapshots.
+- [ ] Integrate User App and Website with the approved Own order intake contract without copying secrets or trusting client financial totals.
+- [ ] Define checkout delivery charge, tax/coupon, payment verification and mixed-basket split rules before implementation.
+
+Status: BLOCKED on checkout business rules and client/backend contract; transitional Admin read models remain read-only over legacy `public.orders` and do not satisfy final independent order storage.
