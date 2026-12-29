@@ -373,7 +373,7 @@ returns jsonb
 language sql
 security definer
 set search_path = 'pg_catalog','public','private','pg_temp'
-as $ select private.admin_get_reseller_orders($1,$2,$3) $;
+as 'select private.admin_get_reseller_orders($1,$2,$3)';
 
 revoke all on function public.admin_get_reseller_orders(text,integer,integer) from public,anon;
 grant execute on function public.admin_get_reseller_orders(text,integer,integer) to authenticated;
