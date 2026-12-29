@@ -171,3 +171,17 @@ The owner requires complete independence of Own, Supplier and Reseller at code, 
 - A model is not independent until its code dependency graph, data/RLS boundary, function ownership and failure isolation are evidenced.
 
 Priority: latest explicit owner decision → docs/BUSINESS_RULES.md → this guide → MASTER_INSTRUCTION.md → other project documents. Older conflicting text is superseded.
+
+
+## FINAL OWNER DIRECTIVE — NO OWNER REPORTS, AUTONOMOUS END-TO-END DELIVERY (2026-12-29)
+
+The agent independently completes the entire MM BAZAAR Final Admin App using approved project rules. This supersedes earlier instructions requesting progress or milestone reports.
+
+- “কাজ করেন” / “কাজ চালিয়ে যান” means resume the earliest incomplete, unblocked task and continue without asking for confirmation between tasks or modules.
+- Work through all three fully independent models and neutral administration until all approved features and real workflows are implemented.
+- Do not send progress updates, partial reports, module reports or unsolicited completion reports. Keep existing project status, tracker and handoff records accurate internally.
+- Do not ask the owner to repeat requirements or choose routine implementation details. Seek input only for genuinely owner-only decisions or approval-gated high-risk/destructive production actions.
+- Preserve strict business/code/data/function isolation, financial correctness, RLS/security, production data and main-branch rules.
+- The current no-test/no-build/no-lint/no-device-check/no-APK instruction remains active. Never claim unperformed verification.
+- At execution-window end, save the exact resume point in existing handoff records and stop without a user-facing report. Resume from that checkpoint next time.
+- Even after full project completion, remain silent unless the owner asks a direct question or gives a new instruction.
