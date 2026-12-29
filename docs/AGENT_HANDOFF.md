@@ -197,3 +197,18 @@ XSEC-002 integration/security/regression remains paused under the owner instruct
 ### Supplier product delivery-charge clarification — 2026-12-29
 
 Owner confirmed that the delivery charge is configured on each applicable supplier product from the MM BAZAAR Supplier model and passed to the User App and Website as a customer-facing charge. Supplier model bears/tracks it separately as delivery cost. Keep its amount distinct from supplier purchase cost and percentage uplift, and snapshot it on the order. No default amount or universal delivery rate is assumed.
+
+
+## LATEST OWNER DIRECTIVE — STRICT THREE-MODEL ISOLATION (2026-12-29)
+
+The owner confirmed that Own Business, Supplier Business and Reseller Business must have completely separate code, data and business functions. This supersedes older handoff language that described independence only as bounded ownership or controlled dependencies.
+
+- Separate code roots with each model's own UI/navigation/state/domain/use cases/validation/business services/repositories/data sources/API-RPC contracts/settings/reports.
+- Separate backend namespaces/tables/records/RPCs/functions/triggers/RLS/grants/audit records within approved Supabase project bxffcrmelmrtircrmipp.
+- No cross-model business imports, function calls, repository calls, shared business calculations, shared ledgers or shared mutable state.
+- Shared neutral infrastructure only: auth/session, app shell, generic design primitives and non-business utilities.
+- Cross-model communication only through explicit versioned integration contracts/events with provenance, idempotency, audit and failure containment.
+- A sector discriminator on shared business tables does not meet the requirement.
+- Do not claim implementation complete until docs/INDEPENDENCE_AUDIT.md contains evidence for code, data/RLS, function, permission and failure isolation.
+
+Next architecture work: Preserve current feature code and data. Map existing Own/Supplier implementation against the new boundary, then implement Reseller as a separate root and progressively separate existing model dependencies safely. No destructive data migration without approval. Continue current active module order from PROJECT_STATUS.md and FEATURE_TRACKER.md.
