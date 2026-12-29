@@ -1,0 +1,324 @@
+package com.mmbazaar.admin
+
+import android.app.Activity
+import android.app.AlertDialog
+import android.content.Intent
+import android.graphics.Color
+import android.graphics.Typeface
+import android.graphics.drawable.GradientDrawable
+import android.os.Bundle
+import android.text.Editable
+import android.text.TextWatcher
+import android.view.View
+import android.view.ViewGroup
+import android.widget.AdapterView
+import android.widget.ArrayAdapter
+import android.widget.Button
+import android.widget.EditText
+import android.widget.LinearLayout
+import android.widget.ScrollView
+import android.widget.Spinner
+import android.widget.TextView
+import com.mmbazaar.admin.core.auth.AdminSessionState
+import com.mmbazaar.admin.core.security.AdminAccessPolicy
+import com.mmbazaar.admin.core.security.AdminAction
+import com.mmbazaar.admin.feature.supplier.domain.SupplierOrderQueueItem
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.cancel
+import kotlinx.coroutines.launch
+import java.util.Locale
+
+/** Supplier-owned fulfillment queue. This release is read-only and never changes order or fulfillment state. */
+class SupplierOrdersActivity : Activity() {
+    private val app get() = application as AdminApplication
+    private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate)
+    private val rows = mutableListOf<SupplierOrderQueueItem>()
+    private lateinit var list: LinearLayout
+    private lateinit var status: TextView
+    private lateinit var search: EditText
+    private lateinit var supplierFilter: Spinner
+    private lateinit var statusFilter: Spinner
+    private var supplierOptions: List<Pair<String, String>> = emptyList()
+    private var query = ""
+    private var selectedSupplier = ""
+    private var selectedStatus = "all"
+    private var suppressFilters = false
+    private var loading = false
+
+    override fun onCreate(savedInstanceState: Bundle?) {
+        super.onCreate(savedInstanceState)
+        val principal = (app.authRuntime?.sessionCoordinator?.state as? AdminSessionState.Authenticated)?.principal
+        if (!AdminAccessPolicy.allows(principal, AdminAction.MANAGE_ORDERS)) {
+            finish()
+            return
+        }
+        buildScreen()
+        load()
+    }
+
+    override fun onDestroy() {
+        scope.cancel()
+        super.onDestroy()
+    }
+
+    private fun buildScreen() {
+        window.statusBarColor = INK
+        window.navigationBarColor = INK
+        val root = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            setPadding(dp(16), dp(12), dp(16), dp(8))
+            setBackgroundColor(BACKGROUND)
+        }
+        root.addView(text("MM BAZAAR  /  SUPPLIER BUSINESS", 12f, MUTED))
+        root.addView(text("সাপ্লায়ার অর্ডার", 24f, INK, true))
+        root.addView(text("প্রতিটি customer order-এর supplier-wise পণ্য ও বিদ্যমান tracking record আলাদাভাবে দেখুন।", 12f, MUTED))
+        val actions = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL }
+        actions.addView(button("ফিরে যান") { finish() }, LinearLayout.LayoutParams(0, dp(44), 1f))
+        actions.addView(button("রিফ্রেশ") { load() }, LinearLayout.LayoutParams(0, dp(44), 1f))
+        actions.addView(button("CSV এক্সপোর্ট") { shareCsv() }, LinearLayout.LayoutParams(0, dp(44), 1f))
+        root.addView(actions)
+        search = EditText(this).apply {
+            hint = "অর্ডার ID, কাস্টমার, সাপ্লায়ার, পণ্য বা tracking খুঁজুন"
+            setSingleLine(true)
+            addTextChangedListener(object : TextWatcher {
+                override fun beforeTextChanged(s: CharSequence?, start: Int, count: Int, after: Int) = Unit
+                override fun onTextChanged(s: CharSequence?, start: Int, before: Int, count: Int) {
+                    query = s?.toString().orEmpty()
+                    render()
+                }
+                override fun afterTextChanged(s: Editable?) = Unit
+            })
+        }
+        root.addView(search, LinearLayout.LayoutParams(-1, dp(48)))
+        val filters = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL }
+        supplierFilter = Spinner(this)
+        statusFilter = Spinner(this)
+        filters.addView(supplierFilter, LinearLayout.LayoutParams(0, dp(48), 1f).apply { marginEnd = dp(5) })
+        filters.addView(statusFilter, LinearLayout.LayoutParams(0, dp(48), 1f).apply { marginStart = dp(5) })
+        root.addView(filters)
+        bindFilters()
+        status = text("লোড হচ্ছে…", 13f, MUTED)
+        root.addView(status)
+        val scroll = ScrollView(this)
+        list = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }
+        scroll.addView(list)
+        root.addView(scroll, LinearLayout.LayoutParams(-1, 0, 1f))
+        setContentView(root)
+    }
+
+    private fun bindFilters() {
+        supplierFilter.onItemSelectedListener = listener { position ->
+            if (!suppressFilters) {
+                selectedSupplier = supplierOptions.getOrNull(position)?.first.orEmpty()
+                render()
+            }
+        }
+        statusFilter.adapter = adapter(listOf(
+            "সব স্ট্যাটাস", "অর্ডার হয়নি", "অর্ডার হয়েছে", "প্রসেসিং", "শিপড", "ডেলিভার্ড", "বাতিল", "রিটার্ন"
+        ))
+        statusFilter.onItemSelectedListener = listener { position ->
+            if (!suppressFilters) {
+                selectedStatus = listOf("all", "not_ordered", "ordered", "processing", "shipped", "delivered", "cancelled", "returned")
+                    .getOrElse(position) { "all" }
+                render()
+            }
+        }
+    }
+
+    private fun load() {
+        if (loading) return
+        loading = true
+        status.text = "সাপ্লায়ার অর্ডার ও tracking তথ্য লোড হচ্ছে…"
+        scope.launch {
+            runCatching { requireNotNull(app.supplierOrderRepository).fetchQueue() }
+                .onSuccess { loaded ->
+                    rows.clear()
+                    rows.addAll(loaded)
+                    supplierOptions = listOf("" to "সব সাপ্লায়ার") +
+                        loaded.map { it.supplierId to it.supplierName }.distinctBy { it.first }.sortedBy { it.second.lowercase(Locale.ROOT) }
+                    renderFilters()
+                    render()
+                }
+                .onFailure { failure ->
+                    status.text = "লোড করা যায়নি: ${failure.message ?: "অজানা সমস্যা"}"
+                    list.removeAllViews()
+                    list.addView(text("সাপ্লায়ার অর্ডারের তথ্য পাওয়া যায়নি। অনুমতি ও সংযোগ যাচাই করে রিফ্রেশ করুন।", 14f, ERROR))
+                }
+            loading = false
+        }
+    }
+
+    private fun renderFilters() {
+        suppressFilters = true
+        supplierFilter.adapter = adapter(supplierOptions.map { it.second })
+        supplierFilter.setSelection(supplierOptions.indexOfFirst { it.first == selectedSupplier }.coerceAtLeast(0))
+        statusFilter.setSelection(listOf("all", "not_ordered", "ordered", "processing", "shipped", "delivered", "cancelled", "returned")
+            .indexOf(selectedStatus).coerceAtLeast(0))
+        suppressFilters = false
+    }
+
+    private fun visibleRows(): List<SupplierOrderQueueItem> {
+        val needle = query.trim().lowercase(Locale.ROOT)
+        return rows.filter { row ->
+            (selectedSupplier.isBlank() || row.supplierId == selectedSupplier) &&
+                (selectedStatus == "all" || row.supplierStatus == selectedStatus) &&
+                (needle.isBlank() || listOf(
+                    row.orderId, row.supplierName, row.supplierOrderId, row.supplierStatus,
+                    row.courier, row.trackingId, row.customerName, row.customerPhone,
+                    row.customerAddress, row.productSummary
+                ).any { it.lowercase(Locale.ROOT).contains(needle) })
+        }
+    }
+
+    private fun render() {
+        if (!::list.isInitialized) return
+        list.removeAllViews()
+        val visible = visibleRows()
+        val delivered = rows.count { it.supplierStatus == "delivered" }
+        val pending = rows.count { it.supplierStatus == "not_ordered" }
+        list.addView(text("মোট supplier-order: ${rows.size}  •  অর্ডার হয়নি: $pending  •  Delivered: $delivered", 12f, MUTED))
+        list.addView(text("ফিল্টার ফলাফল: ${visible.size}", 13f, INK, true))
+        if (visible.isEmpty()) {
+            list.addView(text(if (rows.isEmpty()) "এখনো কোনো supplier product order পাওয়া যায়নি।" else "এই অনুসন্ধানে কোনো supplier order পাওয়া যায়নি।", 14f, MUTED))
+            status.text = "মোট ${rows.size}টি supplier-order"
+            return
+        }
+        visible.forEach { row ->
+            val card = LinearLayout(this).apply {
+                orientation = LinearLayout.VERTICAL
+                background = cardBackground()
+                setPadding(dp(14), dp(12), dp(14), dp(12))
+                layoutParams = LinearLayout.LayoutParams(-1, ViewGroup.LayoutParams.WRAP_CONTENT).apply { bottomMargin = dp(10) }
+            }
+            card.addView(text("${row.supplierName}  •  #${row.orderId.take(12)}", 16f, INK, true))
+            card.addView(text("কাস্টমার: ${row.customerName.ifBlank { "নাম নেই" }}  •  ${row.customerPhone}", 12f, MUTED))
+            card.addView(text("পণ্য (${row.itemQuantity}টি): ${row.productSummary.replace("\n", "  |  ")}", 12f, INK))
+            card.addView(text("Customer order: ${row.orderStatus.ifBlank { "—" }}  •  Supplier status: ${statusLabel(row.supplierStatus)}", 12f, statusColor(row.supplierStatus)))
+            card.addView(text("Supplier order ID: ${row.supplierOrderId.ifBlank { "এখনো দেওয়া হয়নি" }}", 12f, MUTED))
+            val tracking = listOf(row.courier, row.trackingId).filter(String::isNotBlank).joinToString(" • ")
+            if (tracking.isNotBlank()) card.addView(text("Tracking: $tracking", 12f, MUTED))
+            card.addView(button("বিস্তারিত") { showDetails(row) }, LinearLayout.LayoutParams(-1, dp(42)).apply { topMargin = dp(6) })
+            list.addView(card)
+        }
+        status.text = "ফিল্টার ফলাফল ${visible.size}টি"
+    }
+
+    private fun showDetails(row: SupplierOrderQueueItem) {
+        val details = buildString {
+            appendLine("Supplier: ${row.supplierName}")
+            appendLine("Customer order ID: ${row.orderId}")
+            appendLine("Supplier order ID: ${row.supplierOrderId.ifBlank { "এখনো দেওয়া হয়নি" }}")
+            appendLine("Supplier status: ${statusLabel(row.supplierStatus)}")
+            appendLine("Customer order status: ${row.orderStatus}")
+            appendLine()
+            appendLine("Customer: ${row.customerName}")
+            appendLine("Phone: ${row.customerPhone}")
+            appendLine("Address: ${row.customerAddress}")
+            appendLine()
+            appendLine("Products:")
+            row.items.forEach { item ->
+                append("• ${item.title} × ${item.quantity}")
+                if (item.size.isNotBlank()) append(" | Size: ${item.size}")
+                if (item.color.isNotBlank()) append(" | Color: ${item.color}")
+                appendLine()
+            }
+            appendLine()
+            appendLine("Courier: ${row.courier.ifBlank { "—" }}")
+            appendLine("Tracking ID: ${row.trackingId.ifBlank { "—" }}")
+            appendLine("Last updated: ${row.updatedAt.ifBlank { "—" }}")
+            if (row.note.isNotBlank()) {
+                appendLine()
+                appendLine("Internal note:")
+                appendLine(row.note)
+            }
+        }
+        val body = TextView(this).apply {
+            text = details
+            textSize = 14f
+            setTextColor(INK)
+            setPadding(dp(18), dp(8), dp(18), dp(8))
+        }
+        AlertDialog.Builder(this)
+            .setTitle("Supplier order details")
+            .setView(ScrollView(this).apply { addView(body) })
+            .setPositiveButton("বন্ধ", null)
+            .show()
+    }
+
+    private fun shareCsv() {
+        val visible = visibleRows()
+        if (visible.isEmpty()) {
+            status.text = "এক্সপোর্ট করার মতো supplier order নেই।"
+            return
+        }
+        fun csv(value: Any?): String = "\"${value?.toString().orEmpty().replace("\"", "\"\"")}\""
+        val lines = buildList {
+            add(listOf("Order ID", "Supplier", "Supplier ID", "Supplier Order ID", "Supplier Status", "Customer Order Status", "Customer", "Phone", "Address", "Products", "Courier", "Tracking ID", "Updated At", "Internal Note").joinToString(",") { csv(it) })
+            visible.forEach { row ->
+                add(listOf(
+                    row.orderId, row.supplierName, row.supplierId, row.supplierOrderId,
+                    row.supplierStatus, row.orderStatus, row.customerName, row.customerPhone,
+                    row.customerAddress, row.productSummary.replace("\n", " | "),
+                    row.courier, row.trackingId, row.updatedAt, row.note
+                ).joinToString(",") { csv(it) })
+            }
+        }
+        val payload = "\uFEFF" + lines.joinToString("\n")
+        startActivity(Intent.createChooser(Intent(Intent.ACTION_SEND).apply {
+            type = "text/csv"
+            putExtra(Intent.EXTRA_SUBJECT, "MM BAZAAR Supplier Orders")
+            putExtra(Intent.EXTRA_TEXT, payload)
+        }, "Supplier order report শেয়ার করুন"))
+    }
+
+    private fun statusLabel(value: String): String = when (value) {
+        "not_ordered" -> "অর্ডার হয়নি"
+        "ordered" -> "অর্ডার হয়েছে"
+        "processing" -> "প্রসেসিং"
+        "shipped" -> "শিপড"
+        "delivered" -> "ডেলিভার্ড"
+        "cancelled" -> "বাতিল"
+        "returned" -> "রিটার্ন"
+        else -> value.ifBlank { "অজানা" }
+    }
+
+    private fun statusColor(value: String) = when (value) {
+        "delivered" -> GREEN
+        "cancelled", "returned" -> ERROR
+        else -> MUTED
+    }
+    private fun adapter(items: List<String>) = ArrayAdapter(this, android.R.layout.simple_spinner_dropdown_item, items)
+    private fun listener(onSelected: (Int) -> Unit) = object : AdapterView.OnItemSelectedListener {
+        override fun onNothingSelected(parent: AdapterView<*>?) = Unit
+        override fun onItemSelected(parent: AdapterView<*>?, view: View?, position: Int, id: Long) = onSelected(position)
+    }
+    private fun text(value: String, size: Float, color: Int, bold: Boolean = false) =
+        TextView(this).apply {
+            text = value
+            textSize = size
+            setTextColor(color)
+            if (bold) setTypeface(typeface, Typeface.BOLD)
+            setPadding(0, dp(4), 0, dp(5))
+        }
+    private fun button(value: String, action: () -> Unit) = Button(this).apply {
+        text = value
+        isAllCaps = false
+        setOnClickListener { action() }
+    }
+    private fun cardBackground() = GradientDrawable().apply {
+        setColor(Color.WHITE)
+        cornerRadius = dp(14).toFloat()
+        setStroke(dp(1), Color.rgb(226, 232, 240))
+    }
+    private fun dp(value: Int) = (value * resources.displayMetrics.density).toInt()
+
+    private companion object {
+        val INK = Color.rgb(15, 23, 42)
+        val MUTED = Color.rgb(71, 85, 105)
+        val BACKGROUND = Color.rgb(246, 248, 251)
+        val GREEN = Color.rgb(21, 128, 61)
+        val ERROR = Color.rgb(185, 28, 28)
+    }
+}
