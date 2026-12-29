@@ -27,6 +27,7 @@ class OwnFinanceView(context: Context, private val actions: Actions) : ScrollVie
         fun searchCollections(value: String)
         fun add(title: String, amount: String)
         fun recordCollection(orderId: String, amount: String, method: String, reference: String, note: String)
+        fun retryCollection()
         fun recordDeliveryExpense(orderId: String, amount: String, provider: String, trackingRef: String, note: String)
         fun loadMoreDeliveryExpenses()
         fun loadMore()
@@ -74,6 +75,7 @@ class OwnFinanceView(context: Context, private val actions: Actions) : ScrollVie
         body.addView(label("সব রেকর্ড পৃষ্ঠা ধরে লোড হবে • শুধু Own Business", 12f, MUTED))
         body.addView(collectionStatus, spaced()); body.addView(collectionTotal, spaced())
         body.addView(addCollectionButton, spaced())
+        body.addView(button("একই অনুরোধ নিরাপদে আবার পাঠান") { actions.retryCollection() }, spaced()).also { it.tag = "retry_collection" }
         val collectionSearch = EditText(context).apply {
             hint = "অর্ডার, মাধ্যম বা ট্রানজেকশন রেফারেন্স খুঁজুন"
             setSingleLine(true)
@@ -145,6 +147,10 @@ class OwnFinanceView(context: Context, private val actions: Actions) : ScrollVie
         }
         collectionStatus.setTextColor(if (state.collectionsError != null || state.collectionOutcomeUnknown) DANGER else MUTED)
         addCollectionButton.isEnabled = !state.collectionsSaving && !state.collectionsLoading && !state.collectionOutcomeUnknown
+        (0 until body.childCount).map { body.getChildAt(it) }.filter { it.tag == "retry_collection" }.forEach { retry ->
+            retry.visibility = if (state.collectionOutcomeUnknown) VISIBLE else GONE
+            retry.isEnabled = !state.collectionsSaving
+        }
         collectionTotal.text = "লোড হওয়া ${state.collections.size} রেকর্ডের মোট: ${money.format(state.recentCollectionTotal)}"
         loadMoreCollectionsButton.isEnabled = !state.collectionsLoading && state.collectionsHasMore
         loadMoreCollectionsButton.visibility = if (state.collectionsHasMore) VISIBLE else GONE
