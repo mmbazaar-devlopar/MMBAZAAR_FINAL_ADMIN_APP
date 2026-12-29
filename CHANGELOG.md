@@ -29,3 +29,13 @@
 ## 2026-12-29
 - Added independent Reseller profile lifecycle storage, Admin-only RPCs and status history audit trail.
 - Added Reseller profile management UI with create and approval/activation/suspension/rejection controls.
+
+
+## 2026-12-29 — Reseller Admin catalogue eligibility and profile improvements
+
+- Added searchable/editable Reseller catalogue management with immutable source base price and preserved source provenance.
+- Added Reseller profile status history, profile search, status confirmation and per-reseller markup configuration.
+- Added independent per-reseller product eligibility mapping, Admin-only backend RPCs and a dedicated eligibility screen.
+- Enforced all four configured Reseller markup scopes in the trusted backend.
+- Separated effective delivery charge from explicit reseller-product override and reconciled eligible customer prices on source catalogue refresh.
+- External Reseller App/Website publication, identity binding, orders and finance remain incomplete; no tests/builds were run.
