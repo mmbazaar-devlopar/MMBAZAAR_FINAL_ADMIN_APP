@@ -14,6 +14,4 @@ data class SupplierCatalogProduct(
     val active: Boolean,
     val sizes: List<String>,
     val colors: List<String>
-) {
-    val margin: Double get() = sellingPrice - purchasePrice
-}
+)
