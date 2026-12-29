@@ -928,3 +928,12 @@ Own Products catalogue code scope is complete: list, metadata search, category/s
 - The view continues to label the list as the latest 50 records and totals only those loaded records.
 - No payment channel, cash-received/revenue classification, collection write, refund/reversal, delivery cost or payer rule was inferred.
 - Collection read/search/export slice: CODE COMPLETE / NOT VERIFIED. Full OWN-006 sales/delivery remains BLOCKED on canonical payment attribution and delivery ownership/contracts.
+
+
+## 17. Own Finance approved ledger code completion — 2026-12-29
+
+- Existing paginated Own expense ledger, search, Admin/Manager-governed expense entry and latest-50 Own collection read projection retained.
+- Added CSV export of currently loaded expense rows; export explicitly contains loaded rows only, not a full-ledger claim.
+- Added separate collection search and CSV export for latest 50 records.
+- Expense edit/delete/reversal, collection writes/reconciliation, profit/revenue and cash summary remain blocked until immutable-ledger and approved financial contracts exist.
+- Approved ledger UI/code slice: CODE COMPLETE / NOT VERIFIED. No tests/builds run per owner instruction.
