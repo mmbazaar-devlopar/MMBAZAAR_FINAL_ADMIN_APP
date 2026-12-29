@@ -322,3 +322,10 @@ The owner requires silent autonomous execution. Do not send routine progress, mi
 - Admin-only paginated/searchable queue RPC and Android Reseller Orders screen are wired into the Reseller workspace.
 - Migrations `20261229140000_reseller_account_binding_and_catalogue_projection.sql` and `20261229141000_reseller_order_intake_and_admin_queue.sql` are committed but **NOT APPLIED**. They depend on each other and add authenticated RPC access; live application requires the live-access/security approval gate. No live schema was changed.
 - WhatsApp intake remains blocked on verified sender-to-reseller attribution. No order status mutation, fulfilment, customer collection or payout workflow is claimed complete. Their transition/financial policies must not be invented.
+
+
+## Latest Reseller dashboard source — 2026-12-29
+
+- Added dedicated Reseller dashboard domain/repository/controller/view and wired it as the default Reseller workspace landing screen.
+- Dashboard metrics are limited to Reseller-owned operational counts and configured-policy flags; no cross-sector metrics or financial totals are combined.
+- Admin dashboard RPC is included in pending migration `20261229141000_reseller_order_intake_and_admin_queue.sql`; it is not live until that migration is approved/applied. Source is CODE COMPLETE / NOT VERIFIED.
