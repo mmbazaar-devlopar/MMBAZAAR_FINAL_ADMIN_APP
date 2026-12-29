@@ -70,6 +70,7 @@ class OwnCustomerController(
         searchJob?.cancel()
         searchJob = scope.launch {
             delay(300)
+            while (mutable.value.loading) delay(50)
             load(refresh = true)
         }
     }
