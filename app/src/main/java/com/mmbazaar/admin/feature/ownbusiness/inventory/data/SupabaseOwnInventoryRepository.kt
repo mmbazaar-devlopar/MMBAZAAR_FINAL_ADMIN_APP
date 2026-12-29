@@ -31,7 +31,6 @@ class SupabaseOwnInventoryRepository(
         )
         requireSuccess(response.statusCode)
         val payload = JSONObject(response.body)
-
         val productsJson = payload.optJSONArray("products") ?: JSONArray()
         val products = buildList {
             for (index in 0 until productsJson.length()) {
@@ -50,63 +49,50 @@ class SupabaseOwnInventoryRepository(
                 }
             }
         }
-
         val summary = OwnInventorySummary(
             productCount = payload.optInt("product_count", products.size),
             stockUnits = payload.optLong("stock_units", products.sumOf { it.stock.toLong() }),
             stockValue = decimalOrZero(payload, "stock_value")
         )
+        return OwnInventorySnapshot(products = products, summary = summary, movements = emptyList())
+    }
 
-        val movements = mutableListOf<OwnInventoryMovement>()
-        val purchases = payload.optJSONArray("purchases") ?: JSONArray()
-        for (index in 0 until purchases.length()) {
-            val row = purchases.optJSONObject(index) ?: continue
-            val id = row.optString("id").trim()
-            val productId = row.optString("product_id").trim()
-            if (id.isBlank() || productId.isBlank()) continue
-            movements += OwnInventoryMovement(
-                id = id,
-                productId = productId,
-                productTitle = row.optString("product_title").trim().ifBlank { "নামহীন পণ্য" },
-                type = "purchase",
-                quantity = row.optInt("quantity", 0),
-                unitCost = decimalOrZero(row, "unit_cost"),
-                totalCost = decimalOrZero(row, "total_cost"),
-                stockBefore = null,
-                stockAfter = null,
-                vendorName = row.optString("vendor_name").trim(),
-                invoiceRef = row.optString("invoice_ref").trim(),
-                reason = row.optString("note").trim(),
-                createdAt = row.optString("created_at")
+    override suspend fun fetchMovementsPage(offset: Int, limit: Int): List<OwnInventoryMovement> {
+        require(offset >= 0 && limit in 1..100) { "Invalid inventory movement page request" }
+        val response = gateway.executeAuthenticated(
+            AuthenticatedSupabaseRequest(
+                method = "POST",
+                pathAndQuery = OWN_INVENTORY_MOVEMENTS_RPC_PATH,
+                body = JSONObject().put("p_offset", offset).put("p_limit", limit).toString()
             )
-        }
-
-        val adjustments = payload.optJSONArray("adjustments") ?: JSONArray()
-        for (index in 0 until adjustments.length()) {
-            val row = adjustments.optJSONObject(index) ?: continue
-            val id = row.optString("id").trim()
-            val productId = row.optString("product_id").trim()
-            if (id.isBlank() || productId.isBlank()) continue
-            movements += OwnInventoryMovement(
-                id = id,
-                productId = productId,
-                productTitle = row.optString("product_title").trim().ifBlank { "নামহীন পণ্য" },
-                type = "adjustment",
-                quantity = row.optInt("quantity_delta", 0),
-                unitCost = decimalOrZero(row, "unit_cost_snapshot"),
-                totalCost = null,
-                stockBefore = row.optInt("stock_before"),
-                stockAfter = row.optInt("stock_after"),
-                reason = row.optString("reason").trim(),
-                createdAt = row.optString("created_at")
-            )
-        }
-
-        return OwnInventorySnapshot(
-            products = products,
-            summary = summary,
-            movements = movements.sortedByDescending { it.createdAt }
         )
+        requireSuccess(response.statusCode)
+        val rows = JSONArray(response.body)
+        return buildList {
+            for (index in 0 until rows.length()) {
+                val row = rows.optJSONObject(index) ?: continue
+                val id = row.optString("id").trim()
+                val productId = row.optString("product_id").trim()
+                if (id.isBlank() || productId.isBlank()) continue
+                add(
+                    OwnInventoryMovement(
+                        id = id,
+                        productId = productId,
+                        productTitle = row.optString("product_title").trim().ifBlank { "নামহীন পণ্য" },
+                        type = row.optString("movement_type").trim(),
+                        quantity = row.optInt("quantity", 0),
+                        unitCost = decimalOrZero(row, "unit_cost"),
+                        totalCost = if (row.isNull("total_cost")) null else decimalOrZero(row, "total_cost"),
+                        stockBefore = if (row.isNull("stock_before")) null else row.optInt("stock_before"),
+                        stockAfter = if (row.isNull("stock_after")) null else row.optInt("stock_after"),
+                        vendorName = row.optString("vendor_name").trim(),
+                        invoiceRef = row.optString("invoice_ref").trim(),
+                        reason = row.optString("reason").trim(),
+                        createdAt = row.optString("created_at")
+                    )
+                )
+            }
+        }
     }
 
     override suspend fun adjustStock(productId: String, quantityDelta: Int, reason: String): String {
@@ -139,7 +125,7 @@ class SupabaseOwnInventoryRepository(
 
     private companion object {
         const val OWN_INVENTORY_SNAPSHOT_RPC_PATH = "/rest/v1/rpc/admin_get_own_inventory_snapshot"
-        const val OWN_INVENTORY_SUMMARY_RPC_PATH = "/rest/v1/rpc/admin_get_own_inventory_summary"
+        const val OWN_INVENTORY_MOVEMENTS_RPC_PATH = "/rest/v1/rpc/admin_get_own_inventory_movements"
         const val PAGE_SIZE = 500
         const val ADJUST_STOCK_RPC = "/rest/v1/rpc/admin_adjust_own_product_stock"
     }
