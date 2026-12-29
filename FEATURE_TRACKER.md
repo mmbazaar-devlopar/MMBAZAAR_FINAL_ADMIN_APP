@@ -57,7 +57,7 @@ These are target capability groups, not claims of source audit or implementation
 | CORE-002 | Core | Sector access and navigation | AUDITED (partial) | AUDITED (partial; NOT VERIFIED) | Source role gates mapped; reseller placeholder bypasses UI policy; backend predicates remain action-specific |
 | CORE-003 | Core | Admin/staff/roles/permissions | AUDITED (partial) | AUDITED (partial; NOT VERIFIED) | Staff UI and RLS mapped; staff/customer identity overlap and block-user target scope are unsafe |
 | CORE-004 | Core | Notifications and activity logs | AUDITED (partial) | AUDITED (partial; NOT VERIFIED) | No generic push notification backend; activity_logs is Admin-only, best-effort and mutable |
-| OWN-001 | MM BAZAAR | Dashboard | EXISTING_BUT_INCORRECT_OR_INCOMPLETE | AUDITED; implementation pending | Existing source audit retained; correct identified defects during normal feature delivery |
+| OWN-001 | MM BAZAAR | Dashboard | EXISTING_BUT_INCORRECT_OR_INCOMPLETE | CODE IN PROGRESS (operational overview integrated; NOT VERIFIED) | OwnDashboardSnapshot/Controller/View implemented and connected to workspace; shows all-status order count, delivered/open counts, active/inactive own products, clearly labelled customer order-value GMV-style and recent orders. Executive financial analytics, date-range reports, export and approved financial-summary contract remain incomplete; do not label order value as cash/revenue/profit |
 | OWN-002 | MM BAZAAR | Products/catalog/search | IN PROGRESS (domain, UI, image upload and guarded RPC integration added) | MIGRATED (partial; NOT VERIFIED) | Own products now read via admin_get_own_products and create/update/active toggle via role-checked RPCs; mutation payload cannot write stock or purchase cost; live migration applied and ACL verified; Android/JUnit and authenticated positive/negative runtime tests pending |
 | OWN-003 | MM BAZAAR | Inventory/stock movements/adjustments | IN PROGRESS (current stock projection, guarded read/adjustment RPCs, controller and UI added) | MIGRATED (partial; NOT VERIFIED) | Reads canonical own products through admin_get_own_products RPC (removed own_products view no longer referenced); stock adjustment uses guarded RPC; current stock/value only; history/UI route and Android/JUnit verification pending |
 | OWN-004 | MM BAZAAR | Purchases and costs | IN PROGRESS (domain policy, RPC adapter, controller, UI and tests added) | MIGRATED (partial; NOT VERIFIED) | Uses verified guarded purchase RPC; rounds unit cost to ledger scale, preserves vendor validation and weighted-average backend write; history/reconciliation and Android/JUnit verification pending; UI not routed |
@@ -856,3 +856,14 @@ Commits: `ad8ba8949f280351711d778653a137a623158ad7`, `7364edb414881232d666ede8c6
 ### OWN-007 collection repository regression coverage — 2026-12-29
 
 Added adapter tests for collection row mapping, bounded newest-first query shape, finance-RLS denial propagation and invalid page bounds. Commit: `1a66c7835da46220b6fac941091dec67a4035f9b`. Tests remain NOT RUN; no Android SDK/build runner is available in this environment. This does not change the Finance acceptance status.
+
+
+## 11. Code-first Dashboard implementation checkpoint — 2026-12-29
+
+Target `main` now includes the first integrated Own Business Dashboard slice:
+- `app/src/main/java/com/mmbazaar/admin/feature/ownbusiness/dashboard/domain/OwnDashboardSnapshot.kt`: derives operational counts and a clearly labelled all-status customer order-value projection from existing order/product repositories. It explicitly documents that the projection is not cash received, recognized revenue or profit.
+- `.../dashboard/presentation/OwnDashboardController.kt`: loads orders and own catalogue concurrently, exposes loading/error/snapshot state.
+- `.../dashboard/presentation/OwnDashboardView.kt`: responsive native scrollable overview with order, delivered, open-order and active-product metrics, GMV-style total and recent orders.
+- `app/src/main/java/com/mmbazaar/admin/OwnBusinessWorkspaceActivity.kt`: adds Overview navigation and opens the Dashboard on workspace entry; refresh, Orders and Products shortcuts are connected.
+
+The Dashboard is **CODE IN PROGRESS**, not complete: executive financial analytics, verified date-range reporting/export, and a canonical approved financial summary contract are not yet implemented. Supplier COD is not presented as MM BAZAAR cash. No test/build/runtime verification was run per current owner instruction.
