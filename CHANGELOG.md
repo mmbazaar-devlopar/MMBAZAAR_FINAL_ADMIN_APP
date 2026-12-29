@@ -165,3 +165,10 @@
 - The RPC preserves Supplier lifecycle status; status transitions remain disabled pending explicit policy.
 - Supplier order details now show the saved per-product delivery charge and aggregate amount; tracking metadata editing remains status-preserving.
 - Added Supplier product catalogue activation/deactivation controls with a guarded backend RPC that excludes Own products.
+
+
+## 2026-12-29 — ResellHat API and supplier product selection
+- Added authenticated `resellhat-sync` Edge Function in approved Supabase project, with bounded API pagination and supplier product upsert.
+- Added private server-only credential storage and service-role-only key read/write RPCs.
+- Added Admin Supplier Catalogue setup/sync controls. Imported products default inactive; Admin can selectively activate products from the existing catalogue controls.
+- Live provider sync remains pending until a valid API key is configured in the Admin UI. Android build workflow is running.
