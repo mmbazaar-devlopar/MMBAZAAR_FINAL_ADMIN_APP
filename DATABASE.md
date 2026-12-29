@@ -119,3 +119,10 @@ The pending Reseller order migration now also defines append-only `reseller_busi
 
 
 The authenticated catalogue projection also returns the configured delivery-charge scope and each assigned product's effective reseller markup, alongside customer price and delivery charge. It still excludes source base price and supplier purchase cost.
+
+## Own Business isolated expense ledger — 2026-12-29
+
+- Added migration source `20261229150000_own_business_isolated_expense_ledger.sql` creating `own_business.expenses` as a dedicated Own Business expense store.
+- Added Admin/Finance-guarded private RPC implementations and authenticated public wrappers: `admin_get_own_expenses` (cursor pagination) and `admin_add_own_expense`. Direct schema/table access is revoked; the RPCs enforce finance permission and input constraints.
+- Updated Android `SupabaseOwnExpenseRepository` to use the isolated RPCs instead of the shared `public.expenses` table. Existing shared expense records were not copied, altered or deleted.
+- Migration source is committed but NOT applied to the live Supabase project. The Own expense screen therefore requires this migration before the new path can operate against live backend. No live schema/data changes were made.
