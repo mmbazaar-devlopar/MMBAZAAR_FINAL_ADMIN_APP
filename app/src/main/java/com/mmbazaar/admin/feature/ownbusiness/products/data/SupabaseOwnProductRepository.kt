@@ -12,8 +12,8 @@ import org.json.JSONArray
 import java.net.URI
 
 /**
- * Canonical Own catalogue adapter. Reads/writes only own_products; RLS enforces
- * can_manage_products() and the shared Auth gateway owns session tokens/refresh.
+ * Canonical Own catalogue adapter. Reads and writes use narrow role-checked RPCs;
+ * the shared Auth gateway owns session tokens/refresh. Inventory/cost fields are excluded.
  */
 class SupabaseOwnProductRepository(
     private val gateway: AuthenticatedSupabaseRestGateway,
