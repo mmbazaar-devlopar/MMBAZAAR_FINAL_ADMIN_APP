@@ -33,6 +33,7 @@ class SupplierManagementActivity : Activity() {
     private var productsLoaded = false
     private var supplierOrderCount: Int? = null
     private var pendingSupplierOrderCount: Int? = null
+    private var unrecordedSupplierOrderCount: Int? = null
     private var supplierView: SupplierManagementView? = null
     private val controller by lazy {
         SupplierManagementController(requireNotNull(app.supplierRepository), scope)
@@ -176,6 +177,7 @@ class SupplierManagementActivity : Activity() {
                 if (queue != null) {
                     supplierOrderCount = queue.size
                     pendingSupplierOrderCount = queue.count { it.supplierStatus == "not_ordered" }
+                    unrecordedSupplierOrderCount = queue.count { it.supplierStatus == "unrecorded" }
                 }
             }
             renderOverview()
@@ -194,6 +196,7 @@ class SupplierManagementActivity : Activity() {
         }
         supplierOrderCount?.let { count ->
             parts += "Supplier-order $count"
+            unrecordedSupplierOrderCount?.let { parts += "Tracking রেকর্ড নেই $it" }
             pendingSupplierOrderCount?.let { parts += "অর্ডার হয়নি $it" }
         }
         overview.text = parts.joinToString("  •  ")
