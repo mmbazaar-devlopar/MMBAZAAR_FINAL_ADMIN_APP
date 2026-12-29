@@ -49,6 +49,25 @@ class SupabaseOwnOrderRepositoryTest {
         assertTrue(gateway.requests.single().pathAndQuery.contains("select=*"))
     }
 
+    @Test fun malformedCustomerOrderTotalIsRejectedInsteadOfDefaultingToZero() = runBlocking {
+        val gateway = FakeGateway(
+            ArrayDeque(
+                listOf(
+                    SupabaseHttpResponse(
+                        200,
+                        """[{"id":"ord-invalid","total_amount":"not-a-number"}]"""
+                    )
+                )
+            )
+        )
+        try {
+            SupabaseOwnOrderRepository(gateway).fetchOrders()
+            throw AssertionError("Expected malformed financial snapshot to be rejected")
+        } catch (failure: IllegalArgumentException) {
+            assertTrue(failure.message.orEmpty().contains("total_amount"))
+        }
+    }
+
     @Test fun forbiddenReadIsSurfacedAsPermissionFailure() = runBlocking {
         val gateway = FakeGateway(ArrayDeque(listOf(SupabaseHttpResponse(403, "{}"))))
         try {
