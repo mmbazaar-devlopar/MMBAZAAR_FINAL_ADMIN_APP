@@ -648,3 +648,10 @@ Latest Finance screen hardening is in main commit `b1600e0ce647d9a3ed224a9dcd8c6
 ## OWN-007 Finance regression hardening — 2026-12-29
 
 Added controller coverage proving a second expense submission and concurrent reload are ignored while the first write is in flight. Expanded repository coverage for blank/overlong descriptions, amounts exceeding two decimal places, and propagation of denied expense inserts. Commits: `fd55fc8813cc62f24ac1ac4272c287760abe6ec6`, `36f0a810c4282ec5ba22389a7552dab67c5413c9`. Both test files were re-fetched and exact-content verified. These tests have not been executed: Android SDK/build execution remains unavailable, and no push-triggered workflow run was returned for the latest commit. OWN-007 remains IN PROGRESS / NOT VERIFIED / NOT ACCEPTED; approved finance collection/metric semantics, traceable correction policy, and Android/JUnit runtime verification remain open. No Supabase mutation.
+
+
+## 19. OWN-007 Finance keyset pagination continuation — 2026-12-29
+
+Finance expense paging has been moved from offsets to a stable keyset cursor on `created_at DESC, id DESC`. Domain/repository/controller now pass the last row's timestamp+text ID; the adapter applies the cursor predicate and requests a bounded `0-49` range per page. UI copy makes clear that count/search cover loaded entries only. Live schema confirms both cursor columns are non-null and correctly typed. No database mutation.
+
+Commits: `8118d68b1abc21801ccfcfd6a0fd3aec079ffe1b`, `97b22d640106d4c987d798ea6ce75100a30a70ed`, `57d15773a306a9acefa0951a203bff0fca656bf6`, `0952dfe9fde98cc6cb721c51d147f2160424e908`, `c846a1c9098377586d2fab71e38698ef4d7cde95`, `c49c9ccb645ace179519fdb8a67a5a3fe8f24b4b`. An isolated Kotlin/JDK coroutine smoke harness passed the controller cursor/50+1/end-of-list path. Repository JUnit, Gradle/Android compile, UI/runtime and authenticated Supabase tests remain NOT RUN; Android SDK and local Target checkout are unavailable. Finance remains IN PROGRESS / NOT VERIFIED / NOT ACCEPTED. Do not invent own collection/profit metrics or add expense edit/delete before the approved traceable correction policy exists.
