@@ -47,6 +47,9 @@ class SupplierOrdersActivity : Activity() {
     private var selectedStatus = "all"
     private var suppressFilters = false
     private var loading = false
+    private var loadingMore = false
+    private var hasMoreOrders = true
+    private var nextOrderOffset = 0
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -129,16 +132,19 @@ class SupplierOrdersActivity : Activity() {
     }
 
     private fun load() {
-        if (loading) return
+        if (loading || loadingMore) return
         loading = true
+        nextOrderOffset = 0
+        hasMoreOrders = true
         status.text = "সাপ্লায়ার অর্ডার ও tracking তথ্য লোড হচ্ছে…"
         scope.launch {
-            runCatching { requireNotNull(app.supplierOrderRepository).fetchQueue() }
-                .onSuccess { loaded ->
+            runCatching { requireNotNull(app.supplierOrderRepository).fetchQueuePage(0, PAGE_SIZE) }
+                .onSuccess { page ->
                     rows.clear()
-                    rows.addAll(loaded)
-                    supplierOptions = listOf("" to "সব সাপ্লায়ার") +
-                        loaded.map { it.supplierId to it.supplierName }.distinctBy { it.first }.sortedBy { it.second.lowercase(Locale.ROOT) }
+                    rows.addAll(page.rows.distinctBy { it.orderId to it.supplierId })
+                    nextOrderOffset = page.nextOrderOffset
+                    hasMoreOrders = page.hasMore
+                    updateSupplierOptions()
                     renderFilters()
                     render()
                 }
@@ -149,6 +155,34 @@ class SupplierOrdersActivity : Activity() {
                 }
             loading = false
         }
+    }
+
+    private fun loadMore() {
+        if (loading || loadingMore || !hasMoreOrders) return
+        loadingMore = true
+        status.text = "আরও supplier order লোড হচ্ছে…"
+        scope.launch {
+            runCatching {
+                requireNotNull(app.supplierOrderRepository).fetchQueuePage(nextOrderOffset, PAGE_SIZE)
+            }.onSuccess { page ->
+                val known = rows.mapTo(mutableSetOf()) { it.orderId to it.supplierId }
+                rows.addAll(page.rows.filter { known.add(it.orderId to it.supplierId) })
+                nextOrderOffset = page.nextOrderOffset
+                hasMoreOrders = page.hasMore
+                updateSupplierOptions()
+                renderFilters()
+            }.onFailure { failure ->
+                status.text = "আরও supplier order লোড করা যায়নি: ${failure.message ?: "অজানা সমস্যা"}"
+            }
+            loadingMore = false
+            render()
+        }
+    }
+
+    private fun updateSupplierOptions() {
+        supplierOptions = listOf("" to "সব সাপ্লায়ার") +
+            rows.map { it.supplierId to it.supplierName }.distinctBy { it.first }
+                .sortedBy { it.second.lowercase(Locale.ROOT) }
     }
 
     private fun renderFilters() {
@@ -183,8 +217,15 @@ class SupplierOrdersActivity : Activity() {
         list.addView(text("মোট supplier-order: ${rows.size}  •  Tracking রেকর্ড নেই: $unrecorded  •  অর্ডার হয়নি: $pending  •  Delivered: $delivered", 12f, MUTED))
         list.addView(text("ফিল্টার ফলাফল: ${visible.size}", 13f, INK, true))
         if (visible.isEmpty()) {
-            list.addView(text(if (rows.isEmpty()) "এখনো কোনো supplier product order পাওয়া যায়নি।" else "এই অনুসন্ধানে কোনো supplier order পাওয়া যায়নি।", 14f, MUTED))
-            status.text = "মোট ${rows.size}টি supplier-order"
+            list.addView(text(
+                if (rows.isEmpty()) "এখনো কোনো supplier product order পাওয়া যায়নি।"
+                else "লোড করা অর্ডারের মধ্যে ফল পাওয়া যায়নি। আরও অর্ডার লোড করে অনুসন্ধান করুন।",
+                14f, MUTED
+            ))
+            if (hasMoreOrders) list.addView(button(if (loadingMore) "লোড হচ্ছে…" else "আরও অর্ডার লোড করুন") { loadMore() }.apply {
+                isEnabled = !loadingMore
+            }, LinearLayout.LayoutParams(-1, dp(46)))
+            status.text = "লোড করা ${rows.size}টি supplier-order"
             return
         }
         visible.forEach { row ->
@@ -204,7 +245,10 @@ class SupplierOrdersActivity : Activity() {
             card.addView(button("বিস্তারিত") { showDetails(row) }, LinearLayout.LayoutParams(-1, dp(42)).apply { topMargin = dp(6) })
             list.addView(card)
         }
-        status.text = "ফিল্টার ফলাফল ${visible.size}টি"
+        if (hasMoreOrders) list.addView(button(if (loadingMore) "লোড হচ্ছে…" else "আরও অর্ডার লোড করুন") { loadMore() }.apply {
+            isEnabled = !loadingMore
+        }, LinearLayout.LayoutParams(-1, dp(46)).apply { topMargin = dp(6) })
+        status.text = "লোড করা ${rows.size}টি supplier-order • ফিল্টার ফলাফল ${visible.size}টি"
     }
 
     private fun showDetails(row: SupplierOrderQueueItem) {
@@ -372,6 +416,7 @@ class SupplierOrdersActivity : Activity() {
     private fun dp(value: Int) = (value * resources.displayMetrics.density).toInt()
 
     private companion object {
+        const val PAGE_SIZE = 50
         val INK = Color.rgb(15, 23, 42)
         val MUTED = Color.rgb(71, 85, 105)
         val BACKGROUND = Color.rgb(246, 248, 251)
