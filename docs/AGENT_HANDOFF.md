@@ -153,3 +153,7 @@ XSEC-002 integration/security/regression remains paused under the owner instruct
 ### Latest Own Purchases source correction — 2026-12-29
 
 `OwnPurchaseView.render` now contains both product and purchase-history rendering branches. This corrects an out-of-scope history block in the Kotlin source. The change is committed but **NOT VERIFIED**; no build/test/lint/device check was run. Continue Own Business before Supplier. Order/Sales/Delivery remain fail-closed until order-sector attribution is proven from the authoritative order-creation path.
+
+### Latest Own Finance source correction — 2026-12-29
+
+`OwnFinanceView.kt` now has one shared CSV escaping helper for both expense and collection exports, removing the duplicate declaration. Finance Summary line breaks render as separate lines. No backend, business formula or data-scope changes. **NOT VERIFIED**; do not run tests/build/lint/device checks under owner instruction. Continue Own Business before Supplier.
