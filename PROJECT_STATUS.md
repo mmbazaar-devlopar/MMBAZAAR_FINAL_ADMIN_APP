@@ -536,3 +536,8 @@ Read-only live Supabase recheck of owner-approved project `bxffcrmelmrtircrmipp`
 Target main now routes Own Product reads through admin_get_own_products and create/update/active toggle through admin_save_own_product and admin_set_own_product_active. The live backend migration own_product_catalogue_write_rpcs is applied. Private write implementations enforce private.can_manage_products(); public RPC wrappers are SECURITY INVOKER; anonymous execute is denied and authenticated execute is granted. Product write contracts exclude stock and purchase cost; Inventory/Purchases retain those fields. Live products/categories are still empty.
 
 Supabase issue checks: no findings; security/performance/health checks completed. Android compile, JUnit, UI/device and authenticated RPC allow/deny tests were NOT RUN because no local checkout/Android SDK/usable Gradle execution is available. OWN-002 is source/backend-integrated but NOT VERIFIED / NOT ACCEPTED. No app customer or financial data was created; no APK built. Target commits: 73f9cd7837c62e0ffa0514fb42420be4e4574b58, cb85fff6657140ad43f0707e5488eabaa3fa3563, 2382a7e23bac7db038bded20d008fdf1d6713790, 99843f69ed532fb18d8216b2c26c7635a5ecf19c.
+
+
+## 28. OWN-003 inventory projection RPC alignment — 2026-12-29
+
+Fixed another stale endpoint: Own Inventory no longer reads the removed own_products view. It now reads through admin_get_own_products, the guarded canonical Own catalogue RPC, while retaining the existing inventory-owned stock adjustment RPC. Updated the repository contract test. Target commits: 63ee7cd3b2d4b797d982851978fd1a50e73d0fee and 497038548193d731d48fbbacec1956329698fc71. JUnit/Gradle/Android compilation and authenticated runtime tests NOT RUN; OWN-003 remains NOT VERIFIED / NOT ACCEPTED.
