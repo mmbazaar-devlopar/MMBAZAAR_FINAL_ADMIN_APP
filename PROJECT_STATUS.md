@@ -1191,3 +1191,9 @@ Still incomplete: authenticated reseller account binding, client-safe per-resell
 
 
 - Corrected a malformed PostgreSQL dollar-quote delimiter in the pending Own canonical inventory-ledger migration. This prevents a known SQL parse failure when the migration is eventually reviewed/applied. Production database remains unchanged; code and migration are NOT VERIFIED.
+
+
+## Login visual refinement — 2026-12-30
+- Reduced login form vertical padding and internal spacing, and moved the form closer to the branded header to reduce the overall vertical footprint and raise its position.
+- Added subtle dimensional text shadow to bold login labels, raised the official logo with elevation, and added depth to the MM BAZAAR wordmark.
+- Authentication, biometric flow and business logic are unchanged. Build/device verification is pending.
