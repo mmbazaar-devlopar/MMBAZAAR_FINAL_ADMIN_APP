@@ -35,8 +35,9 @@ class OwnFinanceController(private val repository: OwnExpenseRepository, private
     fun load(refresh: Boolean = true) {
         val current = mutable.value
         if (current.loading || current.saving) return
-        if (refresh) { nextCursor = null; loadCustomerCollections() }
+        if (refresh) nextCursor = null
         mutable.value = current.copy(loading = true, error = null, notice = null, expenses = if (refresh) emptyList() else current.expenses)
+        if (refresh) loadCustomerCollections()
         scope.launch {
             try {
                 val page = repository.fetchExpensesPage(if (refresh) null else nextCursor, pageSize)
