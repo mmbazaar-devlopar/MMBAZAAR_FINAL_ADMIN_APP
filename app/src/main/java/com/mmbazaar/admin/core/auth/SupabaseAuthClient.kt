@@ -64,13 +64,17 @@ class SupabaseHttpException(
 class UrlConnectionSupabaseTransport(
     private val config: SupabaseProjectConfig,
     private val connectTimeoutMillis: Int = 15_000,
-    private val readTimeoutMillis: Int = 15_000
+    private val readTimeoutMillis: Int = 15_000,
+    private val connectionFactory: (URL) -> HttpURLConnection = {
+        it.openConnection() as HttpURLConnection
+    }
 ) : SupabaseHttpTransport {
 
     override suspend fun execute(request: SupabaseHttpRequest): SupabaseHttpResponse =
         withContext(Dispatchers.IO) {
-            val connection = (URL(config.baseUrl + request.pathAndQuery).openConnection()
-                as HttpURLConnection).apply {
+            val connection = connectionFactory(URL(config.baseUrl + request.pathAndQuery)).apply {
+                // Never forward bearer credentials or the publishable key through redirects.
+                instanceFollowRedirects = false
                 requestMethod = request.method
                 connectTimeout = connectTimeoutMillis
                 readTimeout = readTimeoutMillis
