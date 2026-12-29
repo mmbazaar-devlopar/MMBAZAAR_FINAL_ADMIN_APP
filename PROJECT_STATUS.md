@@ -27,7 +27,8 @@
 ## 2. Current feature and financial checkpoint
 
 - Dashboard: **CODE COMPLETE / NOT VERIFIED** for the operational overview (orders, delivered/open counts, active products, explicitly GMV-style order value, status breakdown, popular items, recent orders and CSV share); executive financial analytics/reporting remain blocked on a canonical approved financial-summary contract. No verification run per owner instruction.
-- Supplier Management: **CODE IN PROGRESS**. Separate Supplier Business profile screen, list/search/create/edit, contact and HTTPS endpoint/integration metadata are connected to the existing suppliers table through the shared authenticated gateway. Business rules and automation settings are read-only; secure API credential management and supplier-specific commission/configuration contracts remain unresolved.
+- Supplier Management: profile CRUD + isolated sector routing **CODE COMPLETE / NOT VERIFIED**. Secure API credential management and supplier-specific business configuration remain BLOCKED on a server-side secret/API contract and verified supplier agreements.
+- Supplier Catalogue (SUP-002): read-only catalogue experience **CODE COMPLETE / NOT VERIFIED** with supplier/category/status/stock filters, metadata search, sorting, secure HTTPS image previews and CSV sharing. API import/sync and price mutation remain BLOCKED; no client-safe supplier credential contract or approved supplier pricing write RPC exists.
 - Orders: **CODE COMPLETE / NOT VERIFIED** for read-only list/detail/report; mutation workflows remain blocked by unsafe delete/refund semantics.
 - Supplier recognition policy is approved and documented:
   - Delivered order + commission confirmed due = Earned Profit.
@@ -72,7 +73,8 @@ All writes were made sequentially to Target `main`, using freshly fetched file S
 ## 5. Current capability statuses
 
 - Dashboard: operational code complete; financial executive analytics blocked on canonical contract; runtime verification pending.
-- Supplier Management: profile CRUD code integrated; API secret management and supplier-specific configuration workflow remain in progress.
+- Supplier Management: profile CRUD and isolated sector route code complete; secure API connection/configuration blocked on approved server-side contracts.
+- Supplier Catalogue: read-only catalogue code complete; supplier API import/sync and pricing writes blocked on secure provider contract and approved pricing rules.
 - Orders: not yet audited; not blocked by Dashboard.
 - Other capability groups: source classification and detailed source-to-target mapping remain NOT AUDITED / NOT CLASSIFIED until current source/backend inspection.
 - Reseller fulfillment and settlement: BLOCKED where unresolved business decisions are required.
@@ -98,12 +100,9 @@ Not performed:
 
 ## 7. Next approved work
 
-1. Re-read current Target documentation and latest tracker/status/handoff.
-2. Audit current source Admin App main comprehensively at capability/action level.
-3. Audit User App/Website contracts and actual backend state.
-4. Complete source classifications and source-to-target mapping, including reusable code, corrections, gaps, backend dependencies, permissions, tests and independence.
-5. Build the Android app foundation and begin the earliest capability whose own source mapping, contract and dependencies are ready.
-6. Deliver Dashboard, Orders, remaining Own Business, Supplier and Reseller capabilities in practical dependency order; no Dashboard-first gate.
+1. Continue with SUP-003 Supplier Orders/Forwarding using the existing supplier-order and fulfillment contracts; implement safe read-only tracking and only those actions already backed by approved business rules and guarded backend operations.
+2. Keep supplier API forwarding, status mutation and cross-table fulfillment changes blocked until their ownership, supplier contract and backend write paths are confirmed.
+3. Continue the next independently ready Supplier/Own Business capabilities without repeating completed source audits; keep all Reseller policy-dependent workflows blocked until owner rules exist.
 
 ## 8. Completion statement
 
