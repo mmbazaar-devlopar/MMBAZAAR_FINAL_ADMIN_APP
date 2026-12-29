@@ -71,6 +71,7 @@ class SupplierManagementActivity : Activity() {
             orientation = LinearLayout.VERTICAL
             setBackgroundColor(Color.rgb(246, 248, 251))
         }
+        addMmBazaarBrandHeader(root)
         val header = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
             setPadding(dp(16), dp(12), dp(16), dp(8))
