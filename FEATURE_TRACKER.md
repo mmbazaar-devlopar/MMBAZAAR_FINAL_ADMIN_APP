@@ -597,3 +597,10 @@ A standalone kotlinc smoke harness for equivalent Own Orders domain/controller l
 ## 24. OWN-005 read-only detail projection — 2026-12-29
 
 Target Own Orders now maps source-verified item snapshot fields (`title`, `qty`, `selectedSize`, `selectedColor`) and status-history fields (`status`, `at`) into the read-only detail dialog. It intentionally excludes item purchase cost, supplier identifiers and actor identity. No mutation, payment collection, revenue, channel attribution or supplier fulfillment behavior was added. Regression test source covers item/status mapping. UI remains unrouted pending server-side authorization remediation. JUnit/Android build/UI/device/RLS tests remain NOT RUN; OWN-005 is MIGRATED (partial), NOT VERIFIED / NOT ACCEPTED.
+
+
+## 25. CORE-001 Supabase transport redirect hardening — 2026-12-29
+
+Target `main` now sets `HttpURLConnection.instanceFollowRedirects=false` before attaching Supabase request headers. This prevents automatic redirect following for requests carrying the session bearer token and publishable-key header; 3xx responses are surfaced as failures rather than followed. Added an injectable connection factory and a focused test-source case verifying the redirect flag and request headers.
+
+Verification: code and test files were fetched from latest Target main before each sequential write and reread with exact content equality. The new JUnit test was NOT RUN because Gradle executable/wrapper and Android SDK are unavailable. No live HTTP/Supabase call, backend/database/production change or APK build. CORE-001 remains IN PROGRESS / NOT VERIFIED / NOT ACCEPTED.
