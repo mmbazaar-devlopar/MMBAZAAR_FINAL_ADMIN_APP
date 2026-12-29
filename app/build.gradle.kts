@@ -5,10 +5,10 @@ plugins {
 
 val supabaseProjectUrl = providers.gradleProperty("MMBAZAAR_SUPABASE_URL")
     .orElse(providers.environmentVariable("MMBAZAAR_SUPABASE_URL"))
-    .getOrElse("")
+    .getOrElse("https://bxffcrmelmrtircrmipp.supabase.co")
 val supabasePublishableKey = providers.gradleProperty("MMBAZAAR_SUPABASE_PUBLISHABLE_KEY")
     .orElse(providers.environmentVariable("MMBAZAAR_SUPABASE_PUBLISHABLE_KEY"))
-    .getOrElse("")
+    .getOrElse("sb_publishable_E6FplUTsFTU367R1LfTVuw_ntugc_yu")
 
 fun buildConfigString(value: String): String =
     "\"" + value.replace("\\", "\\\\").replace("\"", "\\\"") + "\""
