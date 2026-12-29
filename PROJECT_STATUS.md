@@ -1056,3 +1056,6 @@ Still incomplete: authenticated reseller account binding, client-safe per-resell
 - Applied migration `20261229146000_reseller_admin_application_details.sql` so the Admin Reseller profile list receives website application `business_name` and `website_url`.
 - Updated the Admin Reseller profile model/repository/list card to display and search those fields. Existing profile status and markup actions are preserved.
 - This is additive; no existing reseller identity or business records were rewritten.
+
+
+- Initial live Reseller data state at the latest read-only count: `reseller_business.resellers=0`, `catalogue_products=0`, `orders=0`, `wishlist_items=0`. No demo data was seeded. Website catalogue becomes populated only after Admin syncs real Own/Supplier source products, then publishes and marks Reseller eligibility and pricing/delivery policy.
