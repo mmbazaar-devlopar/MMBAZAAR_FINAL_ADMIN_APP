@@ -565,3 +565,14 @@ Read-only live Supabase recheck of owner-approved project `bxffcrmelmrtircrmipp`
 The owner approved coherent, larger implementation batches and fewer progress messages. Use an approximately 80/20 implementation-to-focused-verification/documentation balance as a planning guide, not a rigid quota. Combine dependency-ready layers into the largest safe end-to-end batch; run focused checks during work and consolidated applicable tests/regression checks at batch boundaries instead of rerunning everything after trivial edits. Still run risk-specific security, permission, financial reconciliation and integration checks when required. Reuse current audit evidence; repeat only when stale/changed or needed for a concrete decision. Continue the next unblocked batch in-session where practical. Update tracker/status/handoff/independence evidence at meaningful boundaries and keep chat reports concise. No Git, backend, business-policy, security, testing, production-approval or acceptance safeguard is relaxed by this cadence.
 
 Next agent action: follow the earliest incomplete, unblocked item in the latest FEATURE_TRACKER.md and execute a coherent implementation batch; do not spend the session repeating already documented audits or reporting after every small edit.
+
+
+## 24. Latest implementation handoff — OWN-002 Own Product catalogue RPCs (2026-12-29)
+
+Delivered Target main commits: migration 73f9cd7837c62e0ffa0514fb42420be4e4574b58; repository cb85fff6657140ad43f0707e5488eabaa3fa3563; mapper 2382a7e23bac7db038bded20d008fdf1d6713790; tests 99843f69ed532fb18d8216b2c26c7635a5ecf19c.
+
+The old /rest/v1/own_products endpoint was stale because the view was dropped by hardening migration. Own product reads now use admin_get_own_products; create/update and active toggle use new guarded RPCs. Product metadata only; stock/cost stay with Inventory/Purchases. Live migration applied and verified in migration history. Catalog ACL: anon EXECUTE false; authenticated EXECUTE true; private bodies SECURITY DEFINER, public wrappers SECURITY INVOKER. Product/category tables remain empty. Supabase issues checks returned no findings.
+
+Tests NOT RUN: JUnit/Gradle/Android compilation, UI/device and authenticated RPC positive/negative tests. No local checkout/Android SDK/usable Gradle execution. No APK built. No customer/financial data created. OWN-002 remains IN PROGRESS / NOT VERIFIED / NOT ACCEPTED.
+
+Next: validate the repository test contract when Android toolchain is available; continue the next unblocked Own Business capability, while keeping authentication/business routes closed until live Admin identity and RLS integration tests pass. Staff self-read RLS remains blocked; no live staff policy change.
