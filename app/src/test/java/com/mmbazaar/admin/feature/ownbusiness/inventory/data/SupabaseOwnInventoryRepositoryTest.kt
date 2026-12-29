@@ -63,4 +63,19 @@ class SupabaseOwnInventoryRepositoryTest {
             assertEquals(403, failure.statusCode)
         }
     }
+    @Test fun movementHistoryUsesPaginatedOwnOnlyRpc() = runBlocking {
+        val gateway = FakeGateway(ArrayDeque(listOf(SupabaseHttpResponse(
+            200,
+            """[{"id":"m1","product_id":"p1","product_title":"Own item","movement_type":"purchase","quantity":3,"unit_cost":"20.00","total_cost":"60.00","stock_before":null,"stock_after":null,"vendor_name":"Vendor","invoice_ref":"INV","reason":"restock","created_at":"2026-12-29T10:00:00Z"}]"""
+        ))))
+        val rows = SupabaseOwnInventoryRepository(gateway).fetchMovementsPage(50, 25)
+        assertEquals(1, rows.size)
+        assertEquals("purchase", rows.single().type)
+        assertEquals(3, rows.single().quantity)
+        assertEquals("POST", gateway.requests.single().method)
+        assertEquals("/rest/v1/rpc/admin_get_own_inventory_movements", gateway.requests.single().pathAndQuery)
+        assertTrue(gateway.requests.single().body!!.contains("\\"p_offset\\":50"))
+        assertTrue(gateway.requests.single().body!!.contains("\\"p_limit\\":25"))
+    }
+
 }
