@@ -123,11 +123,13 @@ class SupabaseSupplierFinanceRepository(
                 // The guarded RPC requires the order-time supplierId snapshot; no current-product fallback.
                 val supplierId = item.optString("supplierId")
                 val supplier = configured[supplierId] ?: continue
+                val quantity = item.optInt("qty", 0)
+                if (quantity <= 0) continue
                 if ("$supplierId|$orderId|$index" in alreadyRecorded) continue
                 result += SupplierFinanceCandidate(
                     supplierId, supplier.name, orderId, index,
                     item.optString("title").ifBlank { "নামহীন পণ্য" },
-                    item.optInt("qty", 0).coerceAtLeast(0),
+                    quantity,
                     order.optString("created_at"), item.toString()
                 )
             }
