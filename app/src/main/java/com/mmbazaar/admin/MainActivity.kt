@@ -18,6 +18,7 @@ import android.widget.EditText
 import android.widget.ImageButton
 import android.widget.LinearLayout
 import android.widget.TextView
+import androidx.fragment.app.FragmentActivity
 import androidx.biometric.BiometricManager
 import androidx.biometric.BiometricPrompt
 import androidx.core.content.ContextCompat
@@ -31,7 +32,7 @@ import kotlinx.coroutines.cancel
 import kotlinx.coroutines.launch
 
 /** Compact sign-in with password visibility and biometric session unlock. */
-class MainActivity : Activity() {
+class MainActivity : FragmentActivity() {
     private val activityScope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
     private var sessionCoordinator: com.mmbazaar.admin.core.auth.AdminSessionCoordinator? = null
     private var workspaceOpened = false
