@@ -32,6 +32,8 @@ class OwnFinanceControllerTest {
         override suspend fun recordCustomerCollection(orderId: String, amount: BigDecimal, method: String, transactionRef: String, note: String) {
             collections.add(0, OwnCustomerCollection("c" + (collections.size + 1), orderId, amount, method, transactionRef, "2026-12-29T03:00:00Z", note))
         }
+        override suspend fun fetchDeliveryExpenses(offset: Int, limit: Int) = emptyList<com.mmbazaar.admin.feature.ownbusiness.finance.domain.OwnDeliveryExpense>()
+        override suspend fun recordDeliveryExpense(orderId: String, amount: BigDecimal, provider: String, trackingRef: String, note: String) = Unit
         override suspend fun addExpense(title: String, amount: BigDecimal) {
             addCalls++; addGate?.await()
             rows.add(0, OwnExpense("e$addCalls", title, amount, "admin", "2026-12-29T03:00:00Z"))
