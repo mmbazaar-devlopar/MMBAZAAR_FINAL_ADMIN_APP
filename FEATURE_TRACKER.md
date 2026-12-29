@@ -770,3 +770,8 @@ Live target backend evidence: `public.expenses` has columns `id, title, amount, 
 **Target mapping:** OWN-007 remains AUDITED, not migrated. Canonical owner: Own Business Finance/Expenses. Implement a read/add flow behind an explicit Admin/Manager finance permission and RLS. Do not migrate the old hard-delete behavior: posted financial history must be corrected by traceable reversals/adjustments, and no approved expense reversal policy or backend contract is present. Finance metrics need their own verified summary contract and reconciliation before display. Do not add supplier/reseller amounts into Own Business expenses or revenue.
 
 Checks: read-only source file inspection; read-only live schema, RLS policy and finance predicate inspection; Target tree inspection. No database mutation, application code change, authenticated RPC test or Android build/test was run. OWN-007 is not VERIFIED or ACCEPTED.
+
+
+## 30. OWN-007 finance permission foundation — 2026-12-29
+
+Added `AdminAction.MANAGE_FINANCE` to the Target client access policy, aligned to the live `private.can_manage_finance()` predicate: Admin and Manager only. Product Manager and Order Manager are denied. Added unit-test cases for Manager/Admin allow and Order Manager/Product Manager deny. Files: `app/src/main/java/com/mmbazaar/admin/core/security/AdminAccessPolicy.kt` and `app/src/test/java/com/mmbazaar/admin/core/security/AdminAccessPolicyTest.kt`. Both writes targeted main and were re-fetched/content-verified. Tests were added but NOT RUN. This client action is only a UI gate; live RLS remains authoritative. Finance/Expenses feature itself is not yet implemented.
