@@ -42,6 +42,7 @@ class SupabaseOwnExpenseRepository(
         val cleanTitle = title.trim()
         require(cleanTitle.isNotEmpty() && cleanTitle.length <= 240) { "খরচের বিবরণ লিখুন (সর্বোচ্চ ২৪০ অক্ষর)।" }
         require(amount > BigDecimal.ZERO && amount.scale() <= 2) { "খরচের পরিমাণ শূন্যের বেশি হতে হবে (সর্বোচ্চ ২ দশমিক)।" }
+        val actorId = actor()?.takeIf { it.isNotBlank() }
         val response = gateway.executeAuthenticated(
             AuthenticatedSupabaseRequest(
                 method = "POST",
@@ -49,7 +50,8 @@ class SupabaseOwnExpenseRepository(
                 body = JSONObject()
                     .put("title", cleanTitle)
                     .put("amount", amount.toPlainString())
-                    .put("by", actor()?.takeIf { it.isNotBlank() } ?: "admin")
+                    .put("by", actorId ?: "admin")
+                    .apply { if (actorId != null) put("created_by", actorId) }
                     .toString(),
                 headers = mapOf("Prefer" to "return=minimal")
             )
