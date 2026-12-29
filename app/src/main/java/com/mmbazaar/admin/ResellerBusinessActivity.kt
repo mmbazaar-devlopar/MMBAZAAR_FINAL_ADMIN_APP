@@ -14,6 +14,9 @@ import com.mmbazaar.admin.feature.resellerbusiness.policy.presentation.ResellerP
 import com.mmbazaar.admin.feature.resellerbusiness.policy.presentation.ResellerPolicyView
 import com.mmbazaar.admin.feature.resellerbusiness.catalogue.presentation.ResellerCatalogueController
 import com.mmbazaar.admin.feature.resellerbusiness.catalogue.presentation.ResellerCatalogueView
+import com.mmbazaar.admin.feature.resellerbusiness.profiles.presentation.ResellerProfileController
+import com.mmbazaar.admin.feature.resellerbusiness.profiles.presentation.ResellerProfileView
+import com.mmbazaar.admin.feature.resellerbusiness.profiles.domain.ResellerProfile
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
@@ -26,9 +29,11 @@ class ResellerBusinessActivity:Activity(){
  private val scope=CoroutineScope(SupervisorJob()+Dispatchers.Main.immediate)
  private val policyController by lazy{ResellerPolicyController(requireNotNull(app.resellerPolicyRepository),scope)}
  private val catalogueController by lazy{ResellerCatalogueController(requireNotNull(app.resellerCatalogueRepository),requireNotNull(app.resellerSourceCatalogueSync),scope)}
+ private val profileController by lazy{ResellerProfileController(requireNotNull(app.resellerProfileRepository),scope)}
  private lateinit var content:LinearLayout
  private var policyView:ResellerPolicyView?=null
  private var catalogueView:ResellerCatalogueView?=null
+ private var profileView:ResellerProfileView?=null
  override fun onCreate(savedInstanceState:Bundle?){super.onCreate(savedInstanceState)
   val principal=(app.authRuntime?.sessionCoordinator?.state as? AdminSessionState.Authenticated)?.principal
   if(principal !is AdminPrincipal.AdminAccount||!AdminAccessPolicy.allows(principal,AdminAction.MANAGE_SETTINGS)){finish();return}
@@ -39,6 +44,7 @@ class ResellerBusinessActivity:Activity(){
   header.addView(TextView(this).apply{text="রিসেলার ব্যবসা ব্যবস্থাপনা";textSize=23f;setTextColor(Color.rgb(15,23,42));setTypeface(typeface,android.graphics.Typeface.BOLD)})
   header.addView(LinearLayout(this).apply{orientation=LinearLayout.HORIZONTAL
    addView(Button(this@ResellerBusinessActivity).apply{text="ক্যাটালগ";isAllCaps=false;setOnClickListener{showCatalogue()}})
+   addView(Button(this@ResellerBusinessActivity).apply{text="রিসেলার";isAllCaps=false;setOnClickListener{showProfiles()}})
    addView(Button(this@ResellerBusinessActivity).apply{text="নীতি ও সেটিংস";isAllCaps=false;setOnClickListener{showPolicies()}})
    addView(Button(this@ResellerBusinessActivity).apply{text="সেক্টর";isAllCaps=false;setOnClickListener{finish()}})
   })
@@ -54,6 +60,15 @@ class ResellerBusinessActivity:Activity(){
   })
   content.removeAllViews();content.addView(requireNotNull(catalogueView),LinearLayout.LayoutParams(-1,-1))
   scope.launch{catalogueController.state.collect{catalogueView?.render(it)}};catalogueController.load()
+ }
+ private fun showProfiles(){
+  if(profileView==null) profileView=ResellerProfileView(this,object:ResellerProfileView.Actions{
+   override fun reload()=profileController.load()
+   override fun save(id:String,name:String,phone:String,whatsapp:String,email:String,address:String,status:String,notes:String)=profileController.save(id,name,phone,whatsapp,email,address,status,notes)
+   override fun changeStatus(profile:ResellerProfile,status:String)=profileController.changeStatus(profile,status)
+  })
+  content.removeAllViews();content.addView(requireNotNull(profileView),LinearLayout.LayoutParams(-1,-1))
+  scope.launch{profileController.state.collect{profileView?.render(it)}};profileController.load()
  }
  private fun showPolicies(){
   if(policyView==null) policyView=ResellerPolicyView(this,object:ResellerPolicyView.Actions{
