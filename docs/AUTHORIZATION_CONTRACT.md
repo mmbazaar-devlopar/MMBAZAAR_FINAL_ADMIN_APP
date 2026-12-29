@@ -108,3 +108,7 @@ The feature-facing authenticated REST gateway now rejects caller-supplied `Autho
 Added a JUnit test source that attempts each reserved header and asserts rejection occurs before any transport request. Test was NOT RUN because Gradle/wrapper and Android SDK are unavailable. No live backend/network request or database/configuration change. CORE-001 remains IN PROGRESS / NOT VERIFIED.
 
 **Toolchain evidence for the redirect/header hardening:** attempted `gradle :app:testDebugUnitTest` → exit 127 (`gradle: command not found`); no Gradle wrapper and no Android SDK environment. A temporary standalone Kotlin/JDK probe of the fake connection redirect/header primitive passed 4 assertions. This does not verify the repository test suite, Android source compilation or runtime behavior.
+
+## Client role/action matrix regression evidence — 2026-12-29
+
+Added test-source coverage for Admin, Manager, Order Manager and Product Manager across all current `AdminAction` values, plus fail-closed null, blocked/unknown-block, inactive/unknown-active and blank-principal cases. Supplier accounting and reseller access remain denied in the client policy until a verified server-side action contract exists. A standalone Kotlin/JDK smoke harness passed 80 assertions against the current policy logic. Repository JUnit, Android compilation and live RLS/RPC tests were not run. This does not remediate the live `private.is_admin()` helper's missing `users.is_blocked` check; no production/backend change was made.
