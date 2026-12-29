@@ -50,6 +50,7 @@ class OwnBusinessWorkspaceActivity : Activity() {
     private val dashboardController by lazy {
         OwnDashboardController(
             requireNotNull(app.ownProductRepository),
+            requireNotNull(app.ownInventoryRepository),
             scope
         )
     }
