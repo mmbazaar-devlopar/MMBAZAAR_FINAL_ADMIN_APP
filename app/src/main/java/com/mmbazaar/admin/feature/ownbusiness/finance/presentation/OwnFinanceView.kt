@@ -54,7 +54,7 @@ class OwnFinanceView(context: Context, private val actions: Actions) : ScrollVie
         body.addView(button("লোড হওয়া খরচ CSV শেয়ার") { shareExpenseReport() }, spaced())
         body.addView(rows, spaced()); body.addView(loadMoreButton, spaced())
         body.addView(label("গ্রাহকের কাছ থেকে পেমেন্ট সংগ্রহ", 19f, INK, true), spaced())
-        body.addView(label("সাম্প্রতিক ৫০টি রেকর্ড • শুধু Own Business", 12f, MUTED))
+        body.addView(label("সব রেকর্ড পৃষ্ঠা ধরে লোড হবে • শুধু Own Business", 12f, MUTED))
         body.addView(collectionStatus, spaced()); body.addView(collectionTotal, spaced())
         val collectionSearch = EditText(context).apply {
             hint = "অর্ডার, মাধ্যম বা ট্রানজেকশন রেফারেন্স খুঁজুন"
