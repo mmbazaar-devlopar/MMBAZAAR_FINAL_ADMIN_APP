@@ -1158,3 +1158,11 @@ Still incomplete: authenticated reseller account binding, client-safe per-resell
 - Reduced authenticated Home bottom navigation height from 76dp to 62dp, tightened dock padding/corners and divider height.
 - Replaced Unicode placeholder glyphs with five consistent custom-drawn outline icons for Home, Own, Supplier, Reseller and Admin. Existing navigation destinations and access gates are unchanged.
 - Commit `141fe209f71d88ab390fe5980fc5a9a60d80004f`. CODE UPDATED / NOT VERIFIED; no build/runtime checks performed.
+
+
+## Project-wide feature independence directive — 2026-12-29
+- Owner requirement expanded from three-sector isolation to every meaningful feature and sub-feature across the complete app: dashboards, screens, tabs, actions, workflows, settings, profile, notifications, reports, search/filter, import/export and background capabilities.
+- Every feature must own its applicable UI, state/lifecycle, validation, domain behavior, controller, data contract, configuration, permissions and user-visible states. No private implementation/state/data access across feature boundaries.
+- Dependencies must be narrow, explicit, documented and justified; no circular or hidden coupling. Changes, disablement or failure of one feature must not silently break unrelated features.
+- Shared foundations are restricted to neutral platform/app-shell/auth/session/design/transport/security utilities. Feature-specific mutable state or business rules are prohibited in shared infrastructure.
+- Independence requires evidence; file/folder separation alone is insufficient. All unevidenced feature boundaries remain NOT VERIFIED. This is binding for every agent.
