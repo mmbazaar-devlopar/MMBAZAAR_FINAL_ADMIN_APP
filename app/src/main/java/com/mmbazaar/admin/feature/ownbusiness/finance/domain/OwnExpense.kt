@@ -11,7 +11,7 @@ interface OwnExpenseRepository {
     suspend fun fetchExpensesPage(after: OwnExpenseCursor?, limit: Int): List<OwnExpense>
     suspend fun addExpense(title: String, amount: BigDecimal)
     suspend fun fetchCustomerCollections(offset: Int, limit: Int): List<OwnCustomerCollection>
-    suspend fun recordCustomerCollection(orderId: String, amount: BigDecimal, method: String, transactionRef: String, note: String)
+    suspend fun recordCustomerCollection(requestId: String, orderId: String, amount: BigDecimal, method: String, transactionRef: String, note: String)
     suspend fun fetchDeliveryExpenses(offset: Int, limit: Int): List<OwnDeliveryExpense>
     suspend fun recordDeliveryExpense(orderId: String, amount: BigDecimal, provider: String, trackingRef: String, note: String)
 }
