@@ -56,19 +56,29 @@ MM BAZAAR is the direct owner and operator of Own Business. Its products are MM 
 3. **Admin-to-supplier order handoff:** MM BAZAAR manages the supplier order in its Admin App Supplier model and forwards the order to the relevant supplier using WhatsApp or the supplier's own app, according to that supplier's supported channel. The supplier-facing handoff must include the required customer, delivery and ordered-product details. A WhatsApp handoff or supplier-app handoff is an operational supplier order, not an Own Business order.
 4. **Supplier fulfilment and customer collection:** The supplier delivers the product directly to the customer and collects the customer's payment. MM BAZAAR does not treat that supplier-collected customer payment/COD as money received by MM BAZAAR.
 5. **Supplier retains its product amount and remits MM BAZAAR's share:** The supplier retains its agreed product amount/entitlement. The supplier then pays MM BAZAAR's agreed profit/commission share through bKash, Nagad or cash. Each actual remittance must be recorded and reconciled against the relevant supplier receivable.
-6. **Delivery-charge exception:** Any delivery charge paid by MM BAZAAR upfront, charged to a supplier, or otherwise allocated must be represented separately only where the supplier agreement/actual transaction confirms it. Do not assume a universal payer or deduction rule.
+6. **Delivery charge:** The MM BAZAAR Supplier model bears the delivery charge. Track it separately as a Supplier Business cost/expense. The amount, carrier, customer display and any deduction from supplier remittance remain unspecified unless confirmed by the actual transaction.
 
-### 3.1 Accounting ownership and separation
+
+### 3.1 Supplier customer pricing and delivery-charge responsibility — explicit owner decision (2026-12-29)
+
+- MM BAZAAR sets a configurable percentage in the Supplier Business model and applies it to the supplier's product purchase price/cost to calculate the customer-facing product price shown in both the MM BAZAAR User App and MM BAZAAR Website.
+- Calculation basis: supplier product purchase price × (1 + configured MM BAZAAR percentage / 100). Preserve the supplier's source purchase price/cost, configured percentage and resulting customer-facing price as distinct values. Store order-time snapshots so later supplier cost or percentage changes do not rewrite existing orders.
+- The configured percentage is the MM BAZAAR Supplier model's pricing uplift/share. Do not confuse it with the supplier's retained product amount or treat the supplier's customer COD as MM BAZAAR cash.
+- Delivery charge is borne by the MM BAZAAR Supplier model. Track the delivery charge as a distinct Supplier Business cost/expense against the relevant order; do not silently merge it into supplier product purchase cost or supplier-collected COD.
+- This decision confirms which model bears delivery charge. It does not specify a carrier, delivery-charge amount, whether a customer-facing delivery fee is displayed, or whether the charge is deducted from a supplier remittance. Do not invent those details.
+- The configured percentage must be applied consistently by the trusted backend/catalogue pricing path used by both customer channels. Do not calculate authoritative customer prices independently in the Android client or expose supplier API credentials.
+
+### 3.2 Accounting ownership and separation
 
 - Supplier catalogue products remain supplier-owned; MM BAZAAR operates the marketplace/order handoff and tracks its contractual profit share.
 - MM BAZAAR does not directly collect the supplier's customer COD and does not treat the supplier's retained product amount as MM BAZAAR Cash Received or Revenue.
 - Supplier-collected customer COD is never MM BAZAAR Cash Received or MM BAZAAR Revenue.
 - The supplier's retained product amount, MM BAZAAR Earned Profit, actual received profit/remittance, Supplier Receivable and any separately confirmed delivery expense must be tracked as distinct values/records.
 - Keep supplier attribution, supplier-specific API catalogue data, customer order data, supplier handoff state and supplier finance separate from Own Business and Reseller Business.
-- Use the authoritative configured profit percentage and verify the actual calculation basis against the current supplier agreement and backend before calculating or changing formulas.
+- Use the authoritative configured Supplier Business pricing percentage and the approved supplier purchase-price basis described in section 3.1. Verify the source cost and backend price contract before applying it.
 - WhatsApp/app handoff must not be represented as successful supplier acceptance or delivery unless that event is actually confirmed and recorded.
 
-### 3.2 Supplier profit recognition and remittance policy — approved
+### 3.3 Supplier profit recognition and remittance policy — approved
 
 1. When a supplier order is **Delivered** and the agreed/configured MM BAZAAR commission is confirmed as due under the applicable supplier arrangement, that commission is recognized as **Earned Profit**.
 2. Until the supplier actually remits that commission to MM BAZAAR, the unpaid amount remains **Supplier Receivable**.
@@ -139,13 +149,13 @@ The prior architecture proposal assumed MM BAZAAR would manage packaging, courie
 9. What customer data is required and what privacy/consent process applies when a reseller submits an order?
 10. What exact packing, courier booking and delivery responsibilities apply?
 
-Supplier-side unresolved cases also remain OPEN where source agreement/business rules do not define refund, return, cancellation-after-delivery, commission reversal, settlement adjustment or dispute behavior. Do not infer a formula.
+Supplier-side unresolved cases remain OPEN where source agreement/business rules do not define refund, return, cancellation-after-delivery, commission reversal, settlement adjustment or dispute behavior. Delivery-charge payer is confirmed as the MM BAZAAR Supplier model; the charge amount and any customer display or remittance deduction are still unspecified. Do not infer a formula.
 
 ## 7. Financial invariants
 
 - Never mix sector ledgers.
 - Never count supplier COD as MM BAZAAR cash or revenue.
-- Supplier Earned Profit, Supplier Receivable, actual remittance/Cash Received and prepaid delivery expense are distinct.
+- Supplier Earned Profit, Supplier Receivable, actual remittance/Cash Received and the Supplier-model-borne delivery expense are distinct.
 - A remittance reduces the reconciled receivable; it does not create the same profit again.
 - Never treat reseller margin as MM BAZAAR revenue.
 - Record MM BAZAAR customer collection and reseller payable distinctly.
