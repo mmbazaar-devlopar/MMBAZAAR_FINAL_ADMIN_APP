@@ -106,3 +106,16 @@ The project is complete only when all approved features across all three sectors
 ## 10. Important execution limitation
 
 These instructions govern agent behavior whenever an agent execution is active. A repository instruction file cannot keep an agent process alive after its runtime, session, time budget, or hosted task ends. When execution ends, leave a verified checkpoint so the next invocation can resume automatically from the earliest incomplete task. Never claim that work is running continuously in the background unless a persistent execution service has actually been configured and verified.
+
+
+## 11. Module-level completion rule — mandatory owner update
+
+The owner requires a complete module delivery, not a stream of tiny commits and progress messages. Once an agent starts a module, that module becomes the active delivery unit and must be completed end-to-end before reporting routine progress or switching to another module.
+
+A module is not complete merely because one screen or CRUD path exists. Complete all approved in-scope subfeatures and their navigation, UI states, domain/business logic, authenticated backend integration, permission/RLS alignment, validation, error handling, loading/empty states, pagination/search/filtering, tests, regression checks, and relevant documentation. Verify the integrated module as a whole and mark it ACCEPTED only when all required gates have evidence.
+
+Do not split an active module into cosmetic micro-commits or send partial status updates after each small change. Batch related implementation and tests into coherent commits; commit internally as needed for safe source control, but do not treat an intermediate slice as a delivered module. Do not start a different module while the active module still has safe, unblocked in-scope work.
+
+If a genuine external blocker prevents full completion (for example, unavailable Android SDK, unavailable credentials, missing owner-only business policy, or an unsafe production operation), finish every safe and unblocked part of the active module, record the exact blocked acceptance gate and evidence, and do not falsely mark the module complete. Ask the owner only for a decision/action that cannot safely be inferred. A tool/environment limitation must not be disguised as a successful test. If the blocker prevents meaningful further progress, report the blocker concisely rather than doing unrelated cosmetic work.
+
+Progress reports are due at meaningful module completion or a genuine blocker, not after individual files, small UI tweaks, or isolated commits. The final report should state module scope completed, key files/backend changes, tests actually run and results, unrun checks/blockers, and the next module.
