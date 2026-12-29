@@ -160,6 +160,35 @@ class OwnFinanceView(context: Context, private val actions: Actions) : ScrollVie
         if (state.visibleCollections.isEmpty() && !state.collectionsLoading && state.collectionsError == null) {
             collectionRows.addView(label(if (state.collections.isEmpty()) "এখনও কোনো customer collection রেকর্ড নেই।" else "কোনো collection রেকর্ড মেলেনি।", 14f, MUTED))
         }
+
+        currentDeliveryExpenses = state.deliveryExpenses
+        deliveryStatus.text = when {
+            state.deliveryExpensesLoading -> "ডেলিভারি খরচ লোড হচ্ছে…"
+            state.deliveryExpensesSaving -> "ডেলিভারি খরচ সংরক্ষণ হচ্ছে…"
+            state.deliveryExpenseOutcomeUnknown -> state.deliveryExpensesError ?: "ফলাফল নিশ্চিত নয়। রিফ্রেশ করে যাচাই করুন।"
+            state.deliveryExpensesError != null -> state.deliveryExpensesError
+            else -> "লোড করা ${state.deliveryExpenses.size}টি প্রকৃত delivery expense"
+        }
+        deliveryStatus.setTextColor(if (state.deliveryExpensesError != null || state.deliveryExpenseOutcomeUnknown) DANGER else MUTED)
+        addDeliveryExpenseButton.isEnabled = !state.deliveryExpensesSaving && !state.deliveryExpensesLoading && !state.deliveryExpenseOutcomeUnknown
+        val deliveryTotalAmount = state.deliveryExpenses.fold(java.math.BigDecimal.ZERO) { total, item -> total.add(item.amount) }
+        deliveryTotal.text = "লোড হওয়া প্রকৃত delivery cost: ${money.format(deliveryTotalAmount)}"
+        deliveryRows.removeAllViews()
+        state.deliveryExpenses.forEach { expense ->
+            val card = card()
+            card.addView(label("অর্ডার: ${expense.orderId}", 15f, INK, true))
+            card.addView(label(money.format(expense.amount), 18f, Color.rgb(185, 28, 28), true))
+            if (expense.provider.isNotBlank()) card.addView(label("Provider: ${expense.provider}", 12f, MUTED))
+            if (expense.trackingRef.isNotBlank()) card.addView(label("Tracking: ${expense.trackingRef}", 12f, MUTED))
+            if (expense.note.isNotBlank()) card.addView(label(expense.note, 12f, MUTED))
+            card.addView(label(formatDate(expense.incurredAt), 11f, MUTED))
+            deliveryRows.addView(card, spaced())
+        }
+        if (state.deliveryExpenses.isEmpty() && !state.deliveryExpensesLoading && state.deliveryExpensesError == null) {
+            deliveryRows.addView(label("এখনও কোনো প্রকৃত delivery expense রেকর্ড নেই।", 14f, MUTED))
+        }
+        loadMoreDeliveryExpensesButton.visibility = if (state.deliveryExpensesHasMore) VISIBLE else GONE
+        loadMoreDeliveryExpensesButton.isEnabled = state.deliveryExpensesHasMore && !state.deliveryExpensesLoading
     }
 
     private var currentExpenses: List<com.mmbazaar.admin.feature.ownbusiness.finance.domain.OwnExpense> = emptyList()
