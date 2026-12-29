@@ -1,3 +1,42 @@
+-- Own Business customer collections are stored in the dedicated own_business namespace.
+-- Preserve the legacy public table; copy only rows with proven all-Own order attribution.
+create table if not exists own_business.customer_collections (
+  id uuid primary key,
+  order_id text not null,
+  amount numeric(14,2) not null check (amount > 0),
+  method text not null,
+  transaction_ref text not null default '',
+  received_at timestamptz not null,
+  note text not null default '',
+  recorded_by uuid,
+  created_at timestamptz not null
+);
+create index if not exists own_business_customer_collections_order_idx
+  on own_business.customer_collections(order_id, received_at desc, id desc);
+alter table own_business.customer_collections enable row level security;
+revoke all on own_business.customer_collections from public, anon, authenticated;
+
+insert into own_business.customer_collections(
+  id, order_id, amount, method, transaction_ref, received_at, note, recorded_by, created_at
+)
+select c.id, c.order_id, c.amount, c.method, c.transaction_ref, c.received_at,
+       c.note, c.recorded_by, c.created_at
+from own_business.customer_collections c
+join public.orders o on o.id = c.order_id
+where jsonb_typeof(o.items) = 'array'
+  and jsonb_array_length(case when jsonb_typeof(o.items) = 'array' then o.items else '[]'::jsonb end) > 0
+  and not exists (
+    select 1
+    from jsonb_array_elements(case when jsonb_typeof(o.items) = 'array' then o.items else '[]'::jsonb end) item
+    where jsonb_typeof(item) <> 'object'
+       or nullif(btrim(item->>'id'), '') is null
+       or not exists (
+         select 1 from public.products p
+         where p.id = item->>'id' and p.supplier_id = 'own'
+       )
+  )
+on conflict (id) do nothing;
+
 -- Own Business collection reads must not expose Supplier/Reseller or mixed-order receipts.
 -- A collection is shown as Own only when every order item resolves to an explicitly
 -- Own-owned product (products.supplier_id = 'own'). Empty/malformed/mixed orders fail closed.
