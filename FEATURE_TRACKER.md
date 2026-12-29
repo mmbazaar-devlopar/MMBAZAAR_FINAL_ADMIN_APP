@@ -959,3 +959,9 @@ Own Products catalogue code scope is complete: list, metadata search, category/s
 - Corrected Finance Summary line breaks so the separate loaded-ledger totals render as distinct lines rather than literal escape characters.
 - No financial formula, data scope, backend contract or sector attribution changed.
 - Status: source correction committed; **NOT VERIFIED** (no build/tests run per owner instruction).
+
+## FINAL OWNER DIRECTIVE — STRICT INDEPENDENCE ACCEPTANCE GATE (2026-12-29)
+
+All feature records and future implementation must conform to the strict owner requirement: Own, Supplier and Reseller have separate code roots, UI/state/navigation, domain functions, repositories/data sources, API/RPC contracts, settings, database namespaces/tables/functions/triggers/RLS/grants, ledgers and audit records. No cross-model business imports/calls or shared business logic/data. Only neutral infrastructure may be shared. Cross-model exchange uses explicit versioned integration contracts/events only.
+
+A sector discriminator in a shared business table is not sufficient. A model cannot be marked independent until its code dependency graph, data/RLS access boundary, function ownership and failure isolation are evidenced in docs/INDEPENDENCE_AUDIT.md. This is a target/acceptance rule, not a claim that existing modules already satisfy it. Preserve existing code and data while refactoring safely; no destructive production migration without owner approval.
