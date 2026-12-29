@@ -270,3 +270,10 @@ Order semantics: website order submission is `submitted` only. Delivery amount i
 - `admin_get_reseller_profiles()` now includes `business_name` and `website_url` for Admin-only profile review.
 - Admin Reseller profile model/repository/view now read, search and display those website application fields. Existing status/markup/auth binding actions remain unchanged.
 - No application business details or user records were rewritten.
+
+### ResellHat sync runtime fix — 2026-12-29
+
+- `resellhat-sync` Edge Function deployed as ACTIVE version 3 in project `bxffcrmelmrtircrmipp`; JWT verification remains enabled.
+- Fixed the sync credential guard to validate the scalar value returned by `resellhat_get_api_key()` rather than referencing an undefined variable.
+- Deduplicated supplier source product IDs before batched upsert to avoid PostgreSQL's duplicate conflict-key failure.
+- Confirmed the three integration migrations (`20261229160000`, `20261229160010`, `20261229160020`) are applied. Current supplier integration has no supplier profile/product/key records; no live products were imported in this session.
