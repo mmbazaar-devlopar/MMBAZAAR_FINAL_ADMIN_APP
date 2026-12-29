@@ -48,7 +48,8 @@ Latest explicit owner decision → docs/BUSINESS_RULES.md → MASTER_INSTRUCTION
 - [ ] Apply migration `20261229155000_own_business_purchase_history_pagination.sql` after live-access/security approval.
 - [x] Add an append-only, Finance-guarded Own customer collection recording RPC and confirmation-gated Finance UI for actual receipts on complete all-Own orders.
 - [ ] Apply migration `20261229156000_own_business_customer_collection_recording.sql` after live-access/security approval.
-- [ ] Add request-level idempotency to receipt recording before enabling automatic retry of ambiguous network outcomes.
+- [x] Add request-level idempotency to Own customer receipt recording; same request ID and payload returns the original receipt, while mismatched reuse is rejected.
+- [ ] Apply migration `20261229159900_own_business_customer_collection_idempotency.sql` after the required live-access/security approval; Android six-argument RPC remains inactive until migration is applied.
 - [x] Add strict Own-only paginated inventory movement history and load-more UI.
 - [ ] Apply migration `20261229157000_own_business_inventory_movement_pagination.sql` after live-access/security approval.
 - [x] Replace Own Dashboard full order loading with a lightweight all-Own order count/total summary RPC.
