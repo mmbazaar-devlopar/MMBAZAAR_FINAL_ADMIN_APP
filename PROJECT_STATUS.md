@@ -31,6 +31,8 @@
 - Supplier Catalogue (SUP-002): read-only catalogue experience **CODE COMPLETE / NOT VERIFIED** with supplier/category/status/stock filters, metadata search, sorting, secure HTTPS image previews and CSV sharing. API import/sync and price mutation remain BLOCKED; no client-safe supplier credential contract or approved supplier pricing write RPC exists.
 - Orders: **CODE COMPLETE / NOT VERIFIED** for read-only list/detail/report; mutation workflows remain blocked by unsafe delete/refund semantics.
 - Own customer collection history: **CODE COMPLETE / NOT VERIFIED** for Finance-RLS read, search, CSV export and offset-based incremental pagination. Only explicitly recorded collection rows are counted; no inferred payment or revenue.
+- OWN-006 Sales/Delivery overview: **CODE COMPLETE / NOT VERIFIED** for Delivered/Completed counts and delivered customer order value (explicitly not Revenue/Cash Received), plus operational delivery queue counts from the existing order RPC. Courier/tracking fields and delivery mutations are unavailable in that contract and remain BLOCKED.
+- Own Finance Summary: **CODE COMPLETE / NOT VERIFIED** for separately displayed loaded customer-collection and expense ledger totals. It is explicitly not Profit or Cash Balance; full financial summary remains BLOCKED on canonical sales/payment/reconciliation contracts.
 - Supplier recognition policy is approved and documented:
   - Delivered order + commission confirmed due = Earned Profit.
   - Unpaid earned commission = Supplier Receivable.
