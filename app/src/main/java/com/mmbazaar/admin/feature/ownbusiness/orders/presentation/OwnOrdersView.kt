@@ -113,10 +113,10 @@ class OwnOrdersView(
         val money = java.text.NumberFormat.getCurrencyInstance(java.util.Locale("bn", "BD"))
         salesDeliverySummary.text = buildString {
             append("Delivered / Completed অর্ডার: ${delivered.size}টি")
-            append("\\nDelivered order value: ${money.format(deliveredOrderValue)}")
-            append("\\nনোট: এটি গ্রাহকের অর্ডার-মূল্য; নিশ্চিত Sales Revenue বা Cash Received নয়।")
-            append("\\nDelivery queue: ${inDelivery.size}টি • Dispatch অপেক্ষায়: ${awaitingDispatch.size}টি")
-            append("\\nCourier / Tracking তথ্য বর্তমান অর্ডার API-তে নেই; তাই এখানে দেখানো হচ্ছে না।")
+            append("\nDelivered order value: ${money.format(deliveredOrderValue)}")
+            append("\nনোট: এটি গ্রাহকের অর্ডার-মূল্য; নিশ্চিত Sales Revenue বা Cash Received নয়।")
+            append("\nDelivery queue: ${inDelivery.size}টি • Dispatch অপেক্ষায়: ${awaitingDispatch.size}টি")
+            append("\nCourier / Tracking তথ্য বর্তমান অর্ডার API-তে নেই; তাই এখানে দেখানো হচ্ছে না।")
         }
         salesDeliverySummary.setTextColor(INK)
         list.removeAllViews()
