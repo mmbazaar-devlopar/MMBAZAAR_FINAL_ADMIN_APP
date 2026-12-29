@@ -166,7 +166,7 @@ class MainActivity : Activity() {
         )
         content.addView(
             TextView(this).apply {
-                text = "পরিচয় যাচাই সফল হলেও backend authorization সম্পূর্ণ যাচাই না হওয়া পর্যন্ত business workspace বন্ধ থাকবে।"
+                text = "পরিচয় যাচাইয়ের পর অনুমোদিত ব্যবসার সেক্টর নির্বাচন করুন।"
                 textSize = 13f
                 setTextColor(Color.rgb(100, 116, 139))
                 gravity = Gravity.START
@@ -231,7 +231,7 @@ class MainActivity : Activity() {
                 ) {
                     if (!workspaceOpened) {
                         workspaceOpened = true
-                        startActivity(Intent(this, OwnBusinessWorkspaceActivity::class.java))
+                        startActivity(Intent(this, BusinessSectorActivity::class.java))
                         finish()
                     }
                 } else {
