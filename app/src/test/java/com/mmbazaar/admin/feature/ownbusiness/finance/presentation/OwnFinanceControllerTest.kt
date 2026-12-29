@@ -84,6 +84,21 @@ class OwnFinanceControllerTest {
         } finally { scope.cancel() }
     }
 
+    @Test fun ledgerTotalsReflectLoadedAndFilteredExpenses() = runBlocking {
+        val repository = FakeRepository()
+        repository.rows += OwnExpense("e1", "Courier", BigDecimal("50.25"), "admin", "2026-12-29T03:00:00Z")
+        repository.rows += OwnExpense("e2", "Packaging", BigDecimal("20.00"), "manager", "2026-12-29T03:00:00Z")
+        val scope = CoroutineScope(SupervisorJob() + Dispatchers.Unconfined)
+        try {
+            val controller = OwnFinanceController(repository, scope)
+            controller.load()
+            assertEquals(0, BigDecimal("70.25").compareTo(controller.state.value.loadedExpenseTotal))
+            controller.search("courier")
+            assertEquals(0, BigDecimal("50.25").compareTo(controller.state.value.visibleExpenseTotal))
+            assertEquals(1, controller.state.value.visibleExpenses.size)
+        } finally { scope.cancel() }
+    }
+
     @Test fun repeatedSubmissionWhileSavingIsIgnored() = runBlocking {
         val repository = FakeRepository().apply { addGate = CompletableDeferred() }
         val scope = CoroutineScope(SupervisorJob() + Dispatchers.Unconfined)
