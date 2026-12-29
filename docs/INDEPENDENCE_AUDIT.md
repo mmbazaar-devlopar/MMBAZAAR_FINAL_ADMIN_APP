@@ -491,3 +491,7 @@ A focused test source covers reserved-header rejection and confirms the fake tra
 ## 42. CORE-001 role/action permission boundary regression coverage — 2026-12-29
 
 The shared client permission policy remains the only client owner of role/action evaluation. New test-source cases exercise the complete current role/action matrix and fail-closed states for missing/blocked/inactive/unknown principals. Supplier-accounting and reseller actions remain denied because no mobile authorization contract is approved. Standalone Kotlin/JDK policy smoke harness passed 80 assertions. Repository JUnit, Android build, runtime navigation, live RPC/RLS positive/negative and cross-feature failure-isolation tests remain NOT RUN. Client policy tests do not substitute for server authorization; live `private.is_admin()` blocked-Admin enforcement remains unresolved. CORE-001 independence is NOT VERIFIED.
+
+## 43. CORE-001 Supabase configuration origin boundary — 2026-12-29
+
+The shared Auth composition root is the only owner of Supabase project configuration. Its config now rejects non-HTTPS URLs, missing hosts, embedded user-info, non-root paths, query strings, fragments and surrounding whitespace. Feature adapters cannot select or override the base origin; they continue to use the shared authenticated gateway. A standalone Kotlin/JDK smoke harness passed 7 origin validation assertions. Repository JUnit, Android build, runtime and live network/RLS tests remain NOT RUN. No backend/database change.
