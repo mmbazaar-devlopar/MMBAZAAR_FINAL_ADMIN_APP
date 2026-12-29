@@ -102,6 +102,7 @@ class GlobalOverviewActivity : Activity() {
         body.addView(metric("সক্রিয় সাপ্লায়ার পণ্য", data.supplierActiveProductCount.toString()))
         body.addView(metric("স্টক শেষ সাপ্লায়ার পণ্য", data.supplierOutOfStockCount.toString()))
         body.addView(metric("Supplier-order rows", data.supplierOrderRows.toString()))
+        body.addView(metric("Supplier tracking রেকর্ড নেই", data.supplierUnrecordedRows.toString()))
         body.addView(metric("Supplier order হয়নি", data.supplierNotOrderedRows.toString()))
         body.addView(text(
             "গুরুত্বপূর্ণ: Supplier-order rows হলো order × supplier রেকর্ড, unique customer order নয়। এই Overview-তে কোনো আর্থিক যোগফল বা sector cross-subsidy দেখানো হয় না।",
