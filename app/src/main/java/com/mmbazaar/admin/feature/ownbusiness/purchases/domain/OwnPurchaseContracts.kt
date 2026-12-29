@@ -63,5 +63,5 @@ class OwnPurchaseOutcomeUnknownException(cause: Throwable? = null) :
 
 interface OwnPurchaseRepository {
     suspend fun recordPurchase(request: OwnPurchaseRequest): String
-    suspend fun fetchHistory(limit: Int = 100): List<OwnPurchaseRecord>
+    suspend fun fetchHistory(offset: Int = 0, limit: Int = 100): List<OwnPurchaseRecord>
 }
