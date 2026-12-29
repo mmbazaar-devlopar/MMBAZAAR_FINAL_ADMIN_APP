@@ -124,11 +124,13 @@ class AdminApplication : Application() {
         adminActivityRepository = SupabaseAdminActivityRepository(
             authClient,
             requireNotNull(ownInventoryRepository),
+            requireNotNull(ownProductRepository),
             requireNotNull(supplierCatalogRepository),
             requireNotNull(supplierRepository)
         )
         globalOverviewRepository = SupabaseGlobalOverviewRepository(
             requireNotNull(ownInventoryRepository),
+            requireNotNull(ownProductRepository),
             requireNotNull(supplierRepository),
             requireNotNull(supplierCatalogRepository),
             requireNotNull(supplierOrderRepository)
