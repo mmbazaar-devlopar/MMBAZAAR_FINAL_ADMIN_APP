@@ -17,6 +17,15 @@ data class ResellerOrderItem(
     val productSubtotalSnapshot: BigDecimal
 )
 
+data class ResellerCustomerCollection(
+    val id: String,
+    val amount: BigDecimal,
+    val paymentMethod: String,
+    val reference: String,
+    val note: String,
+    val receivedAt: String
+)
+
 data class ResellerOrder(
     val id: String,
     val resellerId: String,
@@ -31,11 +40,15 @@ data class ResellerOrder(
     val deliveryChargeScopeSnapshot: String,
     val status: String,
     val submittedAt: String,
+    val customerCollectedTotal: BigDecimal,
+    val collections: List<ResellerCustomerCollection>,
     val items: List<ResellerOrderItem>
 )
 
 data class ResellerOrdersState(
     val loading: Boolean = false,
+    val saving: Boolean = false,
+    val message: String? = null,
     val orders: List<ResellerOrder> = emptyList(),
     val search: String = "",
     val offset: Int = 0,
