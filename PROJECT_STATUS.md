@@ -109,7 +109,8 @@ Not performed:
 1. SUP-005 Supplier COD/adjustments remains blocked by absent live tables/RPCs and unresolved delivery payer policy; do not invent a schema or accounting treatment.
 2. CORE-003 safe read-only people/role directory is code complete; staff/customer identity writes remain blocked.
 3. CORE-004 safe read-only activity and zero-stock alert slice is code complete; generic push and policy-dependent alert types remain blocked.
-4. Continue CORE-001 authentication/session integration from the existing contract. Preserve the staff self-read RLS blocker and do not change production Auth/RLS without approval.
+4. CORE-001/002 client auth/session and role-aware routing are code complete; staff self-read RLS and Reseller access remain blocked.
+5. Continue the next independently ready Own Business capability from the existing tracker. Keep OWN-006 sales recognition/delivery mutations blocked until canonical backend contracts and payer rules exist.
 
 ## 8. Completion statement
 
