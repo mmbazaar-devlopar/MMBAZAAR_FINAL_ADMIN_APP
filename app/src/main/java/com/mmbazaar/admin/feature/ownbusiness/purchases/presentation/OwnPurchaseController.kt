@@ -52,6 +52,7 @@ class OwnPurchaseController(
     val state: StateFlow<OwnPurchaseState> = mutableState.asStateFlow()
     private val pageSize = 50
     private var nextHistoryOffset = 0
+    private var refreshHistoryQueued = false
 
     fun load() {
         if (mutableState.value.isLoading || mutableState.value.isSaving) return
@@ -81,7 +82,11 @@ class OwnPurchaseController(
 
     private fun loadHistory(refresh: Boolean) {
         val current = mutableState.value
-        if (current.historyLoading || (!refresh && !current.historyHasMore)) return
+        if (current.historyLoading) {
+            if (refresh) refreshHistoryQueued = true
+            return
+        }
+        if (!refresh && !current.historyHasMore) return
         val offset = if (refresh) 0 else nextHistoryOffset
         mutableState.value = current.copy(
             historyLoading = true,
@@ -98,6 +103,10 @@ class OwnPurchaseController(
                     historyHasMore = history.size == pageSize,
                     historyError = null
                 )
+                if (refreshHistoryQueued) {
+                    refreshHistoryQueued = false
+                    loadHistory(refresh = true)
+                }
             } catch (cancelled: CancellationException) {
                 mutableState.value = mutableState.value.copy(historyLoading = false)
                 throw cancelled
@@ -106,6 +115,10 @@ class OwnPurchaseController(
                     historyLoading = false,
                     historyError = failure.message ?: "ক্রয় ইতিহাস লোড করা যায়নি।"
                 )
+                if (refreshHistoryQueued) {
+                    refreshHistoryQueued = false
+                    loadHistory(refresh = true)
+                }
             }
         }
     }
