@@ -317,3 +317,8 @@
 - Added a fill-viewport scroll container around the login screen so content is not cut off on shorter displays.
 - Tuned biometric button typography and padding to keep the Bengali label centered on one line.
 - No authentication or biometric session logic changed. Build/device verification pending.
+
+
+## 2026-12-30 — Fixed login screen layout
+- Removed the login ScrollView and compacted vertical spacing and control heights so the fingerprint entry button remains visible on the fixed screen.
+- No authentication or biometric session logic changed. Build/device verification pending.
