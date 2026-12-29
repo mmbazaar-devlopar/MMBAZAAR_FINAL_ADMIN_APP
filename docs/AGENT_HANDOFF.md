@@ -225,3 +225,11 @@ The first Reseller-specific implementation slice is now committed:
 - Existing `public.reseller_*` records/tables were left untouched; they are not yet migrated into the new namespace.
 
 Continue by implementing the rest of Reseller entirely inside its own code root and `reseller_business` namespace, using explicit versioned read/integration contracts for source catalogue information. Do not directly call Own/Supplier repositories or access their business tables from Reseller. Preserve existing data. This slice is NOT VERIFIED; do not run build/tests/lint/device checks under the current owner instruction.
+
+
+### Reseller catalogue implementation checkpoint — 2026-12-29
+- New code under `feature/resellerbusiness/catalogue/{domain,data,presentation}` provides a separate catalogue model, authenticated repository, controller and UI. `ResellerBusinessActivity` now has Catalogue and Policy/Settings destinations; `AdminApplication` composes the Reseller catalogue repository independently.
+- Database: `reseller_business.catalogue_products`; Admin-only RPCs `admin_get_reseller_catalogue` and `admin_save_reseller_catalogue_product`. Both migrations `20261229100000_reseller_isolated_policy_settings.sql`, `20261229110000_reseller_isolated_catalogue.sql`, and `20261229111000_reseller_catalogue_policy_enforcement.sql` are applied on approved Supabase project.
+- The source integration contract is snapshot-based and versioned (`source_sector`, `source_product_id`, `source_revision`, source base price and product snapshot). No Reseller code reads Own/Supplier business tables or repositories. Automated source adapters are still required; do not claim feed integration is complete.
+- Publication fails closed until pricing and delivery settings exist. Backend computes customer price from the source base price and policy markup; only `per_product` scope accepts product-level markup, while other scopes use configured default markup. The UI currently captures source snapshots manually and is a foundation, not production feed synchronization.
+- Continue by implementing secure Own/Supplier source snapshot adapters with explicit contract versioning, then reseller profiles and public catalogue sync. Keep all data writes in Reseller schema and do not change source-sector records.
