@@ -677,3 +677,8 @@ Expanded item-aware search, added completed/returned/refunded/failed filters, re
 ### OWN-006 Sales, Collections and Delivery
 
 Own customer collection ledger now has separate search by order/method/reference/note and CSV export. The screen still clearly limits totals to the latest 50 records. Payment-channel attribution, collection write/reconciliation, delivery payer and delivery-cost allocation remain blocked on confirmed business/backend contracts. No sales revenue or cash is inferred from order totals. Collection read/search/export slice CODE COMPLETE / NOT VERIFIED; full capability BLOCKED in remaining sub-capabilities.
+
+
+### OWN-007 Finance approved ledger slice — CODE COMPLETE / NOT VERIFIED
+
+Expense ledger remains paginated/searchable with guarded expense entry; added CSV export of currently loaded expenses. Own customer collections remain a separate latest-50 ledger with separate search and CSV export. No expense deletion/edit/reversal, collection mutation, profit/revenue or cash summary invented. Those sub-capabilities remain blocked on approved financial contracts. No tests/builds run per owner instruction.
