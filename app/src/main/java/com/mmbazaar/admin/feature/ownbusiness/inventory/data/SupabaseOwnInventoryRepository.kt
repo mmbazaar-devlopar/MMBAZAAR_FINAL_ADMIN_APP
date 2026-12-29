@@ -22,57 +22,43 @@ class SupabaseOwnInventoryRepository(
 ) : OwnInventoryRepository {
 
     override suspend fun fetchSnapshot(): OwnInventorySnapshot {
-        val products = mutableListOf<OwnInventoryProduct>()
-        var offset = 0
-        while (true) {
-            val productsResponse = gateway.executeAuthenticated(
-                AuthenticatedSupabaseRequest(
-                    method = "POST",
-                    pathAndQuery = OWN_PRODUCTS_RPC_PATH,
-                    body = "{}",
-                    headers = mapOf(
-                        "Range-Unit" to "items",
-                        "Range" to "$offset-${offset + PAGE_SIZE - 1}"
-                    )
-                )
-            )
-            requireSuccess(productsResponse.statusCode)
-            val productRows = JSONArray(productsResponse.body)
-            for (index in 0 until productRows.length()) {
-                val row = productRows.getJSONObject(index)
-                val id = row.optString("id").trim()
-                val title = row.optString("title").trim()
-                if (id.isNotEmpty() && title.isNotEmpty()) {
-                    products += OwnInventoryProduct(
-                        id = id,
-                        title = title,
-                        stock = row.optInt("stock", 0),
-                        purchaseUnitCost = decimalOrZero(row, "purchase_price")
-                    )
-                }
-            }
-            if (productRows.length() < PAGE_SIZE) break
-            offset += PAGE_SIZE
-        }
-
-        val summary = OwnInventorySummary(
-            productCount = products.size,
-            stockUnits = products.sumOf { it.stock.toLong() },
-            stockValue = products.fold(BigDecimal.ZERO) { total, product ->
-                total.add(product.purchaseUnitCost.multiply(BigDecimal.valueOf(product.stock.toLong())))
-            }
-        )
-        val movementResponse = gateway.executeAuthenticated(
+        val response = gateway.executeAuthenticated(
             AuthenticatedSupabaseRequest(
                 method = "POST",
-                pathAndQuery = OWN_INVENTORY_SUMMARY_RPC_PATH,
+                pathAndQuery = OWN_INVENTORY_SNAPSHOT_RPC_PATH,
                 body = "{}"
             )
         )
-        requireSuccess(movementResponse.statusCode)
-        val ledger = JSONObject(movementResponse.body)
+        requireSuccess(response.statusCode)
+        val payload = JSONObject(response.body)
+
+        val productsJson = payload.optJSONArray("products") ?: JSONArray()
+        val products = buildList {
+            for (index in 0 until productsJson.length()) {
+                val row = productsJson.optJSONObject(index) ?: continue
+                val id = row.optString("id").trim()
+                val title = row.optString("title").trim()
+                if (id.isNotBlank() && title.isNotBlank()) {
+                    add(
+                        OwnInventoryProduct(
+                            id = id,
+                            title = title,
+                            stock = row.optInt("stock", 0),
+                            purchaseUnitCost = decimalOrZero(row, "purchase_price")
+                        )
+                    )
+                }
+            }
+        }
+
+        val summary = OwnInventorySummary(
+            productCount = payload.optInt("product_count", products.size),
+            stockUnits = payload.optLong("stock_units", products.sumOf { it.stock.toLong() }),
+            stockValue = decimalOrZero(payload, "stock_value")
+        )
+
         val movements = mutableListOf<OwnInventoryMovement>()
-        val purchases = ledger.optJSONArray("purchases") ?: JSONArray()
+        val purchases = payload.optJSONArray("purchases") ?: JSONArray()
         for (index in 0 until purchases.length()) {
             val row = purchases.optJSONObject(index) ?: continue
             val id = row.optString("id").trim()
@@ -94,7 +80,8 @@ class SupabaseOwnInventoryRepository(
                 createdAt = row.optString("created_at")
             )
         }
-        val adjustments = ledger.optJSONArray("adjustments") ?: JSONArray()
+
+        val adjustments = payload.optJSONArray("adjustments") ?: JSONArray()
         for (index in 0 until adjustments.length()) {
             val row = adjustments.optJSONObject(index) ?: continue
             val id = row.optString("id").trim()
@@ -114,6 +101,7 @@ class SupabaseOwnInventoryRepository(
                 createdAt = row.optString("created_at")
             )
         }
+
         return OwnInventorySnapshot(
             products = products,
             summary = summary,
@@ -150,7 +138,7 @@ class SupabaseOwnInventoryRepository(
     }
 
     private companion object {
-        const val OWN_PRODUCTS_RPC_PATH = "/rest/v1/rpc/admin_get_own_products"
+        const val OWN_INVENTORY_SNAPSHOT_RPC_PATH = "/rest/v1/rpc/admin_get_own_inventory_snapshot"
         const val OWN_INVENTORY_SUMMARY_RPC_PATH = "/rest/v1/rpc/admin_get_own_inventory_summary"
         const val PAGE_SIZE = 500
         const val ADJUST_STOCK_RPC = "/rest/v1/rpc/admin_adjust_own_product_stock"
