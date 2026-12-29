@@ -66,7 +66,7 @@ class OwnFinanceControllerTest {
 
     @Test fun searchFiltersExpenseRows() = runBlocking {
         val repository = FakeRepository()
-        repository.rows += OwnExpense("e1", "Courier", BigDecimal("50"), "admin", Instant.parse("2026-12-29T03:00:00Z"))
+        repository.rows += OwnExpense("e1", "Courier", BigDecimal("50"), "admin", "2026-12-29T03:00:00Z")
         repository.rows += OwnExpense("e2", "Packaging", BigDecimal("20"), "admin", Instant.parse("2026-12-29T03:00:00Z"))
         val scope = CoroutineScope(SupervisorJob() + Dispatchers.Unconfined)
         try {
