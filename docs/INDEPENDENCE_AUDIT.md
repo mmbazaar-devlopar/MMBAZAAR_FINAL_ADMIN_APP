@@ -698,3 +698,12 @@ This evidence covers source-level Own slices only. It does not establish full th
 ### OWN-007 receipt idempotency source boundary — 2026-12-29
 
 The Own Finance repository sends a UUID request ID only to the Own customer-collection RPC. The idempotency request table and receipt writer are owned by `own_business`; direct client table access is revoked. The function binds the key to `auth.uid()` and the complete normalized receipt payload, then atomically stores the append-only Own collection and result ID. No Supplier/Reseller business code or table is called. This is source/migration design evidence only: migration `20261229159900` is not live-applied and no authenticated integration or failure-isolation test has run. Do not mark the Own finance independence boundary VERIFIED.
+
+
+## 6. Project-wide feature independence — mandatory audit extension (2026-12-29)
+
+Apply the checklist in Section 3 to every meaningful feature and sub-feature across Own Business, Supplier Business, Reseller Business and neutral administration. Scope includes every dashboard, screen, tab, action, workflow, report, setting, profile/notification capability, search/filter, import/export and background operation.
+
+For each capability, record canonical owner, owned state/lifecycle, UI/controller/domain/data contract, permission boundary, explicit dependencies, forbidden private access, change isolation and failure containment. A feature must not reach into another feature's private implementation or mutable state. Shared infrastructure is permitted only when genuinely neutral. Necessary interaction must use narrow documented contracts; sector crossings additionally require versioned authorized integration boundaries. Separate files or folders do not prove independence.
+
+Acceptance states: PASS only with evidence for dependency direction, data/state ownership, authorization and change/failure isolation; FAIL for hidden/circular/private coupling; NOT VERIFIED when evidence is absent. Do not infer PASS from code organization alone.
