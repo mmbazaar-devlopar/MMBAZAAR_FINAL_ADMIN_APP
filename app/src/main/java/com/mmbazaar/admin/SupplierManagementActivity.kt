@@ -166,7 +166,7 @@ class SupplierManagementActivity : Activity() {
             if (products != null) {
                 productCount = products.size
                 activeProductCount = products.count { it.active }
-                outOfStockCount = products.count { it.stock <= 0 }
+                outOfStockCount = products.count { it.active && it.stock <= 0 }
                 productsLoaded = true
             }
             val principal = (app.authRuntime?.sessionCoordinator?.state as? AdminSessionState.Authenticated)?.principal
