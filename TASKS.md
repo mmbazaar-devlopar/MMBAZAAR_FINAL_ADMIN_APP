@@ -57,3 +57,8 @@ Latest explicit owner decision → docs/BUSINESS_RULES.md → MASTER_INSTRUCTION
 - [ ] Define a neutral storefront catalogue integration contract so User App/Website can read Own products without Admin business logic using shared product tables.
 - [ ] Establish canonical `own_business.orders`, `order_items` and order-time ownership/price snapshots after checkout pricing/delivery/payment rules are approved.
 - [ ] Replace transitional Admin projections over `public.orders` with the canonical Own order store only after client/backend integration is ready.
+- [x] Add canonical `own_business.products` source and switch Own product CRUD RPCs to it with a neutral storefront projection.
+- [x] Add canonical Own purchase/adjustment ledgers and switch purchase, stock, inventory snapshot/history RPCs to them.
+- [x] Switch Own order/customer/collection attribution checks to canonical Own product ownership.
+- [ ] Apply migrations `20261229159000`–`20261229159200` after live-access/security approval.
+- [ ] Establish canonical `own_business.orders` and `order_items` plus order-time snapshots after checkout rules/client integration are approved.
