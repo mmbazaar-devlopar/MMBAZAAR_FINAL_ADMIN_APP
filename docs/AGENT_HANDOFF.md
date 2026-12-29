@@ -475,3 +475,12 @@ The preceding GitHub Actions run reported 88 unit tests and lint success on the 
 - Java 21 is present, but Gradle executable, local wrapper script/JAR and Android SDK are absent. Repository JUnit/Android build NOT RUN.
 - No backend/database/production change; no APK build. Orders remains read-only/unrouted. OWN-005 remains NOT VERIFIED / NOT ACCEPTED.
 - Next: continue independent Own Business work that does not assume payment collection or change live authorization; keep workspace closed until server-side blocked-admin enforcement is remediated and verified.
+
+
+## 22. OWN-005 duplicate pagination response guard — 2026-12-29
+
+Target `SupabaseOwnOrderRepository` now rejects duplicate order IDs within/across pages using a request-local identity set. This prevents overlapping or unstable RPC pagination from silently double-counting records. Regression test source covers a duplicate ID on the second page after a full first page.
+
+Implementation commit: `b81a9865e4462198ec09ec758d7462634faaf242`; test commit: `1d42baeb75c6d3ac51953d7e61bf14fbbef3b908`. Both files were reread from Target `main` and matched after write. JUnit/Gradle/Android compile, live RPC/RLS and runtime tests remain NOT RUN; no backend/database/production changes.
+
+Next: continue the earliest unblocked capability batch from the tracker. OWN-005 remains read-only and unrouted pending verified server-side authorization; do not add mutation actions or infer payment/revenue from order status.
