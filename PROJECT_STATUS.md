@@ -27,7 +27,7 @@
 ## 2. Current feature and financial checkpoint
 
 - Dashboard: **PARTIAL / NOT VERIFIED** for isolated Own catalogue metrics plus complete all-Own order count and stored order total. The order projection requires every item product ID to map to an explicit Own product; mixed/unclassified baskets are excluded. Stored order total is explicitly not Cash Received or Revenue. Customer counts, sales recognition, popular items and full financial analytics remain open.
-- Supplier Management: profile CRUD + isolated sector routing **CODE COMPLETE / NOT VERIFIED**. Secure API credential management and supplier-specific business configuration remain BLOCKED on a server-side secret/API contract and verified supplier agreements.
+- Supplier Management: profile CRUD, isolated sector routing and explicit supplier markup-percentage configuration **CODE COMPLETE / NOT VERIFIED**. Secure API credential management, automated provider connection and agreement-dependent settlement configuration remain BLOCKED on server-side secret/API contracts and verified supplier agreements.
 - Supplier Catalogue (SUP-002): catalogue filters/search/sort, HTTPS image previews, CSV and 50-row load-more **CODE COMPLETE / NOT VERIFIED**. Admin-side supplier markup configuration and per-product delivery-charge editor are implemented in code. Migration `20261229159500` adds trusted DB price recalculation triggers and guarded delivery-charge RPC but is NOT applied live. Order-time price/cost/markup/delivery snapshots and shared User App/Website checkout exposure remain INCOMPLETE. Supplier API import/sync remains BLOCKED on provider contracts and server-side credentials.
 - Orders: **CODE COMPLETE / NOT VERIFIED** for read-only list/detail/report; mutation workflows remain blocked by unsafe delete/refund semantics.
 - Own customer collection history: **PARTIAL / NOT VERIFIED** for Finance-guarded read, search, CSV export, offset pagination and confirmation-gated append-only receipt recording. Both read and write RPCs accept only complete all-Own orders; mixed/unclassified receipts are excluded. Migrations `20261229152000`, `20261229156000` and canonical order migration `20261229159300` are not live-applied.
@@ -86,7 +86,7 @@ All writes were made sequentially to Target `main`, using freshly fetched file S
 ## 5. Current capability statuses
 
 - Dashboard: operational code complete; financial executive analytics blocked on canonical contract; runtime verification pending.
-- Supplier Management: profile CRUD and isolated sector route code complete; secure API connection/configuration blocked on approved server-side contracts.
+- Supplier Management: profile CRUD, isolated sector route and supplier markup percentage configuration code complete; secure API connection remains blocked on approved server-side contracts.
 - Supplier Catalogue: read-only catalogue code complete; supplier API import/sync and pricing writes blocked on secure provider contract and approved pricing rules.
 - Supplier Orders: read-only supplier-wise fulfillment queue, guarded WhatsApp handoff and bounded 50-order paging **CODE COMPLETE / NOT VERIFIED**; supplier tracking/status mutations remain blocked on approved transition policy and guarded write contract.
 - Supplier Finance: guarded confirmation/remittance/allocation workflows and finance-RLS ledger reads code complete; no commission formula is calculated by the app; Supplier COD remains outside this ledger.
