@@ -206,18 +206,18 @@ class BusinessSectorActivity : Activity() {
         LinearLayout(this).apply {
             orientation = LinearLayout.HORIZONTAL
             gravity = Gravity.CENTER
-            background = rounded(Color.WHITE, dp(22)).apply { setStroke(dp(1), BORDER) }
-            elevation = dp(6).toFloat()
-            setPadding(dp(3), dp(3), dp(3), dp(3))
-            addView(navItem("⌂", "Home", true) { scroll.smoothScrollTo(0, 0) },
+            background = rounded(Color.WHITE, dp(19)).apply { setStroke(dp(1), BORDER) }
+            elevation = dp(5).toFloat()
+            setPadding(dp(2), dp(2), dp(2), dp(2))
+            addView(navItem("home", "Home", true) { scroll.smoothScrollTo(0, 0) },
                 LinearLayout.LayoutParams(0, -1, 1f))
-            addView(navDivider(), LinearLayout.LayoutParams(dp(1), dp(34)))
-            addView(navItem("▣", "Own", false) {
+            addView(navDivider(), LinearLayout.LayoutParams(dp(1), dp(30)))
+            addView(navItem("own", "Own", false) {
                 if (canOwn) startActivity(Intent(this@BusinessSectorActivity, OwnBusinessWorkspaceActivity::class.java))
                 else deniedAccess()
             }, LinearLayout.LayoutParams(0, -1, 1f))
-            addView(navDivider(), LinearLayout.LayoutParams(dp(1), dp(48)))
-            addView(navItem("▰", "Supplier", false) {
+            addView(navDivider(), LinearLayout.LayoutParams(dp(1), dp(30)))
+            addView(navItem("supplier", "Supplier", false) {
                 if (canSupplier) {
                     val target = if (AdminAccessPolicy.allows(principal, AdminAction.MANAGE_PRODUCTS))
                         SupplierManagementActivity::class.java else SupplierOrdersActivity::class.java
@@ -225,12 +225,12 @@ class BusinessSectorActivity : Activity() {
                 } else deniedAccess()
             }, LinearLayout.LayoutParams(0, -1, 1f))
             addView(navDivider(), LinearLayout.LayoutParams(dp(1), dp(48)))
-            addView(navItem("♟", "Reseller", false) {
+            addView(navItem("reseller", "Reseller", false) {
                 if (canReseller) startActivity(Intent(this@BusinessSectorActivity, ResellerBusinessActivity::class.java))
                 else deniedAccess()
             }, LinearLayout.LayoutParams(0, -1, 1f))
             addView(navDivider(), LinearLayout.LayoutParams(dp(1), dp(48)))
-            addView(navItem("⬟", "Admin", false) { showAdminMenu(canAdmin) },
+            addView(navItem("admin", "Admin", false) { showAdminMenu(canAdmin) },
                 LinearLayout.LayoutParams(0, -1, 1f))
         }
 
@@ -321,22 +321,75 @@ class BusinessSectorActivity : Activity() {
             gravity = Gravity.CENTER
             isClickable = true
             isFocusable = true
-            setPadding(dp(2), dp(2), dp(2), dp(2))
-            addView(TextView(this@BusinessSectorActivity).apply {
-                text = icon
-                textSize = 18f
-                gravity = Gravity.CENTER
-                setTextColor(if (selected) GREEN else MUTED)
-            }, LinearLayout.LayoutParams(-1, dp(23)))
+            contentDescription = label
+            setPadding(dp(1), dp(1), dp(1), dp(1))
+            addView(PremiumNavIcon(this@BusinessSectorActivity, icon,
+                if (selected) GREEN else MUTED), LinearLayout.LayoutParams(dp(25), dp(25)))
             addView(TextView(this@BusinessSectorActivity).apply {
                 text = label
                 textSize = 9f
                 gravity = Gravity.CENTER
                 typeface = if (selected) Typeface.DEFAULT_BOLD else Typeface.DEFAULT
                 setTextColor(if (selected) NAVY else MUTED)
+                setPadding(0, dp(1), 0, 0)
             })
             setOnClickListener { action() }
         }
+
+    /** Minimal premium-style outline icons drawn consistently without font glyph dependencies. */
+    private inner class PremiumNavIcon(
+        context: android.content.Context,
+        private val kind: String,
+        color: Int
+    ) : View(context) {
+        private val stroke = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+            this.color = color
+            style = Paint.Style.STROKE
+            strokeWidth = dp(1.8).toFloat()
+            strokeCap = Paint.Cap.ROUND
+            strokeJoin = Paint.Join.ROUND
+        }
+        override fun onDraw(canvas: Canvas) {
+            super.onDraw(canvas)
+            val s = dp(24).toFloat()
+            val x = (width - s) / 2f
+            val y = (height - s) / 2f
+            canvas.save()
+            canvas.translate(x, y)
+            val p = Path()
+            when (kind) {
+                "home" -> {
+                    p.moveTo(3f, 11f); p.lineTo(12f, 3f); p.lineTo(21f, 11f)
+                    p.moveTo(5.5f, 10f); p.lineTo(5.5f, 21f); p.lineTo(18.5f, 21f); p.lineTo(18.5f, 10f)
+                    p.moveTo(10f, 21f); p.lineTo(10f, 14f); p.lineTo(14f, 14f); p.lineTo(14f, 21f)
+                }
+                "own" -> {
+                    p.moveTo(3f, 9f); p.quadTo(3f, 7f, 5f, 7f); p.lineTo(19f, 7f); p.quadTo(21f, 7f, 21f, 9f)
+                    p.lineTo(21f, 19f); p.quadTo(21f, 21f, 19f, 21f); p.lineTo(5f, 21f); p.quadTo(3f, 21f, 3f, 19f); p.close()
+                    p.moveTo(9f, 7f); p.lineTo(9f, 5f); p.quadTo(9f, 3f, 11f, 3f); p.lineTo(13f, 3f); p.quadTo(15f, 3f, 15f, 5f); p.lineTo(15f, 7f)
+                    p.moveTo(3f, 13f); p.lineTo(21f, 13f); p.moveTo(10f, 13f); p.lineTo(10f, 15f); p.lineTo(14f, 15f); p.lineTo(14f, 13f)
+                }
+                "supplier" -> {
+                    p.moveTo(2f, 6f); p.lineTo(14f, 6f); p.lineTo(14f, 17f); p.lineTo(2f, 17f); p.close()
+                    p.moveTo(14f, 10f); p.lineTo(18f, 10f); p.lineTo(22f, 14f); p.lineTo(22f, 17f); p.lineTo(14f, 17f)
+                    p.addCircle(7f, 18f, 2f, Path.Direction.CW); p.addCircle(18f, 18f, 2f, Path.Direction.CW)
+                }
+                "reseller" -> {
+                    p.addCircle(9f, 8f, 4f, Path.Direction.CW)
+                    p.addCircle(17f, 10f, 3f, Path.Direction.CW)
+                    p.moveTo(2f, 21f); p.quadTo(2f, 14f, 9f, 14f); p.quadTo(16f, 14f, 16f, 21f)
+                    p.moveTo(15f, 15f); p.quadTo(22f, 15f, 22f, 21f)
+                }
+                else -> {
+                    p.moveTo(12f, 2f); p.lineTo(20f, 5f); p.lineTo(19f, 14f)
+                    p.quadTo(18f, 19f, 12f, 22f); p.quadTo(6f, 19f, 5f, 14f); p.lineTo(4f, 5f); p.close()
+                    p.moveTo(8.5f, 12f); p.lineTo(11f, 14.5f); p.lineTo(16f, 9.5f)
+                }
+            }
+            canvas.drawPath(p, stroke)
+            canvas.restore()
+        }
+    }
 
     /** White dock with a smooth raised notch beneath the central floating action. */
     private inner class CurvedNavSurface(context: android.content.Context) : View(context) {
