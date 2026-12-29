@@ -22,6 +22,8 @@ internal fun Activity.addMmBazaarBrandHeader(
         setImageResource(R.drawable.mm_bazaar_gold_logo)
         scaleType = ImageView.ScaleType.CENTER_CROP
         contentDescription = "MM BAZAAR golden shopping bag logo"
+        elevation = brandDp(7).toFloat()
+        translationZ = brandDp(2).toFloat()
     }, LinearLayout.LayoutParams(brandDp(58), brandDp(58)))
     val brand = LinearLayout(this).apply {
         orientation = LinearLayout.VERTICAL
@@ -31,6 +33,7 @@ internal fun Activity.addMmBazaarBrandHeader(
             textSize = 17f
             setTextColor(brandNameColor ?: if (dark) Color.WHITE else Color.rgb(15, 23, 42))
             setTypeface(typeface, android.graphics.Typeface.BOLD)
+            setShadowLayer(brandDp(2).toFloat(), brandDp(1).toFloat(), brandDp(2).toFloat(), Color.rgb(104, 76, 31))
         })
         addView(TextView(this@addMmBazaarBrandHeader).apply {
             text = "ADMINISTRATION"
