@@ -28,7 +28,7 @@ class ResellerProfileView(context: Context, private val actions: Actions) : Scro
     private val status = Spinner(context)
     private val search = EditText(context).apply {
         hint = "নাম, ফোন, WhatsApp বা ইমেইল দিয়ে খুঁজুন"
-        singleLine = true
+        setSingleLine(true)
     }
     private var selectedId = ""
     private var profiles: List<ResellerProfile> = emptyList()
