@@ -19,7 +19,7 @@ from public.own_inventory_adjustments ia
 join own_business.products p on p.id = ia.product_id
 on conflict (id) do nothing;
 
-do $
+do $$
 begin
   if not exists (
     select 1 from pg_constraint
@@ -40,7 +40,7 @@ begin
       foreign key (product_id) references own_business.products(id) on delete restrict;
   end if;
 end;
-$;
+$$;
 
 alter table own_business.inventory_purchases enable row level security;
 alter table own_business.inventory_adjustments enable row level security;
