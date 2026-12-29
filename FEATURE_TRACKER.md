@@ -1276,3 +1276,11 @@ Status: source migration CODE COMPLETE / NOT VERIFIED; end-to-end Supplier Busin
 - [ ] Implement status transitions only after approved transition policy.
 
 Status: source CODE COMPLETE / NOT VERIFIED; migration NOT APPLIED.
+
+## SUP-002 / Supplier catalogue visibility controls — 2026-12-29
+
+- [x] Add Admin activation/deactivation UI for Supplier products.
+- [x] Add Product Manager-guarded RPC that rejects Own products and changes catalogue visibility only.
+- [ ] Apply migration after live database authorization.
+
+Status: source CODE COMPLETE / NOT VERIFIED; migration NOT APPLIED.
