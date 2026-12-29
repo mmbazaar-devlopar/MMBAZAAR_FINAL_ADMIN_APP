@@ -243,6 +243,7 @@ class OwnBusinessWorkspaceActivity : Activity() {
             ) = purchaseController.recordPurchase(
                 productId, quantity, unitCost, vendorName, invoiceRef, note
             )
+            override fun onLoadMoreHistory() = purchaseController.loadMoreHistory()
         })
         purchaseView = view
         body.addView(view, fill())
