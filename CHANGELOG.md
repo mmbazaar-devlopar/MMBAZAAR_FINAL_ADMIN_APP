@@ -125,3 +125,12 @@
 
 ## 2026-12-29 — Own actual delivery expense ledger
 - Added isolated actual delivery-cost ledger with Finance-guarded append-only recording, pagination and CSV export in Own Finance. It remains separate from customer delivery charges and collections; migration is pending.
+
+
+## 2026-12-29 — Own Orders bounded pagination
+
+- Added bounded 50-row Own order fetching and load-more UI.
+- Added controller paging state, append de-duplication and later-page error retention.
+- Kept Own-only order attribution and read-only lifecycle boundary unchanged.
+- Corrected the adapter to map only fields represented by the Own order domain contract.
+- Not verified; no build/tests run and no Supabase changes applied.
