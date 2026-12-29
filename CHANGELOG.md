@@ -163,3 +163,4 @@
 
 - Added a guarded tracking-only write path and Android editor for supplier order ID, courier, tracking ID and internal note.
 - The RPC preserves Supplier lifecycle status; status transitions remain disabled pending explicit policy.
+- Supplier order details now show the saved per-product delivery charge and aggregate amount; tracking metadata editing remains status-preserving.
