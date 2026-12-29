@@ -112,7 +112,8 @@ class OwnInventoryView(
                 products.addView(card, spaced())
             }
         }
-        if (state.isLoading) {
+        if (state.movementError != null) movements.addView(label(state.movementError, 13f, DANGER), spaced())
+        if (state.isLoading || state.movementLoading) {
             movements.addView(label("মুভমেন্ট ইতিহাস লোড হচ্ছে…", 13f, MUTED), spaced())
         } else if (state.visibleMovements.isEmpty()) {
             movements.addView(label("এই অনুসন্ধানে কোনো ক্রয় বা স্টক সমন্বয় পাওয়া যায়নি।", 13f, MUTED), spaced())
@@ -148,6 +149,8 @@ class OwnInventoryView(
                 movements.addView(card, spaced())
             }
         }
+        loadMoreMovementsButton.visibility = if (state.movementsHasMore) View.VISIBLE else View.GONE
+        loadMoreMovementsButton.isEnabled = state.movementsHasMore && !state.isLoading && !state.movementLoading
     }
 
     private fun shareMovementReport() {
