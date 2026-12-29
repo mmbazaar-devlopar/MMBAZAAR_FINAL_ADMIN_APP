@@ -33,6 +33,7 @@ class OwnOrdersView(
         setBackgroundColor(Color.rgb(246, 248, 251))
     }
     private val statusText = TextView(context)
+    private val salesDeliverySummary = TextView(context)
     private val list = LinearLayout(context).apply { orientation = LinearLayout.VERTICAL }
 
     init {
@@ -40,6 +41,8 @@ class OwnOrdersView(
         content.addView(label("MM BAZAAR  /  OWN BUSINESS", 12f, MUTED))
         content.addView(label("অর্ডারসমূহ", 27f, INK, true))
         content.addView(statusText, matchWidth())
+        content.addView(label("Sales ও Delivery Overview", 18f, INK, true), spaced())
+        content.addView(salesDeliverySummary, spaced())
         content.addView(button("রিফ্রেশ") { actions.onReload() }, spaced())
         val search = EditText(context).apply {
             hint = "অর্ডার নম্বর, গ্রাহক বা ফোন খুঁজুন"
@@ -103,6 +106,19 @@ class OwnOrdersView(
         statusText.setTextColor(
             if (state.error != null || state.permissionDenied) DANGER else MUTED
         )
+        val delivered = state.orders.filter { it.status.equals("delivered", true) || it.status.equals("completed", true) }
+        val inDelivery = state.orders.filter { it.status.equals("shipped", true) || it.status.equals("processing", true) }
+        val awaitingDispatch = state.orders.filter { it.status.equals("confirmed", true) || it.status.equals("pending", true) }
+        val deliveredOrderValue = delivered.fold(java.math.BigDecimal.ZERO) { total, order -> total.add(order.totalAmount) }
+        val money = java.text.NumberFormat.getCurrencyInstance(java.util.Locale("bn", "BD"))
+        salesDeliverySummary.text = buildString {
+            append("Delivered / Completed অর্ডার: ${delivered.size}টি")
+            append("\\nDelivered order value: ${money.format(deliveredOrderValue)}")
+            append("\\nনোট: এটি গ্রাহকের অর্ডার-মূল্য; নিশ্চিত Sales Revenue বা Cash Received নয়।")
+            append("\\nDelivery queue: ${inDelivery.size}টি • Dispatch অপেক্ষায়: ${awaitingDispatch.size}টি")
+            append("\\nCourier / Tracking তথ্য বর্তমান অর্ডার API-তে নেই; তাই এখানে দেখানো হচ্ছে না।")
+        }
+        salesDeliverySummary.setTextColor(INK)
         list.removeAllViews()
         if (state.isLoading || state.permissionDenied) return
         state.visibleOrders.forEach { order ->
