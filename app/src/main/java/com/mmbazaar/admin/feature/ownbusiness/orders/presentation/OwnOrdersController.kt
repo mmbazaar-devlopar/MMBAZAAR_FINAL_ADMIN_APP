@@ -13,7 +13,9 @@ import kotlinx.coroutines.launch
 
 data class OwnOrdersState(
     val loading: Boolean = false,
+    val loadingMore: Boolean = false,
     val orders: List<OwnOrder> = emptyList(),
+    val hasMore: Boolean = true,
     val query: String = "",
     val selectedStatus: String = "all",
     val permissionDenied: Boolean = false,
@@ -37,15 +39,25 @@ class OwnOrdersController(
     val state: StateFlow<OwnOrdersState> = mutableState.asStateFlow()
 
     fun load() {
-        if (mutableState.value.loading) return
-        mutableState.value = mutableState.value.copy(loading = true, error = null, permissionDenied = false)
+        val current = mutableState.value
+        if (current.loading || current.loadingMore) return
+        mutableState.value = current.copy(
+            loading = true,
+            loadingMore = false,
+            orders = emptyList(),
+            hasMore = true,
+            error = null,
+            permissionDenied = false
+        )
         scope.launch {
             try {
-                val orders = repository.fetchOrders()
+                val page = repository.fetchOrdersPage(offset = 0, limit = PAGE_SIZE)
                 mutableState.value = mutableState.value.copy(
                     loading = false,
-                    orders = orders,
-                    error = null
+                    orders = page,
+                    hasMore = page.size == PAGE_SIZE,
+                    error = null,
+                    permissionDenied = false
                 )
             } catch (cancelled: CancellationException) {
                 mutableState.value = mutableState.value.copy(loading = false)
@@ -61,11 +73,45 @@ class OwnOrdersController(
         }
     }
 
+    fun loadMore() {
+        val current = mutableState.value
+        if (!current.hasMore || current.loading || current.loadingMore) return
+        val offset = current.orders.size
+        mutableState.value = current.copy(loadingMore = true, error = null, permissionDenied = false)
+        scope.launch {
+            try {
+                val page = repository.fetchOrdersPage(offset = offset, limit = PAGE_SIZE)
+                val latest = mutableState.value
+                val merged = (latest.orders + page).distinctBy(OwnOrder::id)
+                mutableState.value = latest.copy(
+                    loadingMore = false,
+                    orders = merged,
+                    hasMore = page.size == PAGE_SIZE,
+                    error = null
+                )
+            } catch (cancelled: CancellationException) {
+                mutableState.value = mutableState.value.copy(loadingMore = false)
+                throw cancelled
+            } catch (failure: Exception) {
+                mutableState.value = mutableState.value.copy(
+                    loadingMore = false,
+                    permissionDenied = failure is SupabaseHttpException &&
+                        (failure.statusCode == 401 || failure.statusCode == 403),
+                    error = failure.message ?: "আরও নিজস্ব অর্ডার লোড করা যায়নি।"
+                )
+            }
+        }
+    }
+
     fun search(query: String) {
         mutableState.value = mutableState.value.copy(query = query)
     }
 
     fun filterStatus(status: String) {
         mutableState.value = mutableState.value.copy(selectedStatus = status)
+    }
+
+    private companion object {
+        const val PAGE_SIZE = 50
     }
 }
