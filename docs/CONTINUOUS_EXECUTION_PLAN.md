@@ -75,3 +75,17 @@ The owner has clarified that delivery must not be split into tiny incremental sl
 - Strict sector isolation, correct financial ownership, backend security, no secrets in frontend and production data safety remain mandatory. Speed is not permission to guess business policy or make destructive changes.
 
 This section takes precedence over any older cadence wording that would encourage frequent small reports or stopping after a partial implementation slice.
+
+
+## 10. FINAL OWNER DIRECTIVE — AUTONOMOUS EXECUTION / NO USER-FACING REPORTING (2026-12-29)
+
+This section overrides every earlier reporting cadence in this plan.
+
+1. The agent is responsible for completing the full project end-to-end, not merely the current module. Continue through Own Business, Supplier Business, Reseller Business and neutral administration using approved requirements.
+2. “কাজ করেন” authorizes immediate resumption from the earliest incomplete unblocked task in the current handoff/tracker. Do not ask permission between normal tasks or modules.
+3. No routine progress update, partial report, module milestone report, completion report or unsolicited summary is allowed. Record changes, status, blockers and next task in existing project files only.
+4. Do not ask the owner to repeat known instructions or make ordinary implementation choices. Escalate only a true owner-only policy decision or approval-gated risky/destructive production action, while continuing unrelated safe work.
+5. Full completion criteria, strict isolation, security, financial correctness and truthful evidence remain unchanged. Silence is not permission to lower quality or claim completion without evidence.
+6. The pause on tests, builds, lint, static analysis, device checks and APK generation remains active unless owner changes it. Do not claim unrun checks passed.
+7. At execution-window end, update existing handoff/tracker files with exact resume location and next task, then stop without a user-facing report.
+8. Do not send an unsolicited report even when all project work is complete. Respond only to a direct owner question or new instruction.
