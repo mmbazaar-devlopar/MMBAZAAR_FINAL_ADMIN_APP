@@ -59,8 +59,8 @@ object AdminAccessPolicy {
 
         val role = when (principal) {
             is AdminPrincipal.AdminAccount -> {
-                // Require an explicit unblocked value. The live private.is_admin()
-                // helper currently omits this check; this does not fix that server defect.
+                // Require an explicit unblocked value. The live private.current_admin_role()
+                // helper now returns null for blocked users; this client check remains fail-closed.
                 if (principal.isBlocked != false) return false
                 AdminRole.ADMIN
             }
