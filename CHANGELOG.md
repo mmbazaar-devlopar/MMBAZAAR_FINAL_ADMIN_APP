@@ -328,3 +328,9 @@
 - Replaced the login header's navy fill with warm cream and changed the brand wordmark to navy for legibility.
 - Increased header thickness through height and padding, with stronger elevation and a warm gold border.
 - Authentication and biometric behavior unchanged. Build/device verification pending.
+
+
+## 2026-12-30 — Larger, heavier login brand name
+- Increased the login MM BAZAAR wordmark size and font weight, with a stronger shadow for added depth.
+- Added optional wordmark style parameters to the shared branding helper; existing screens retain their previous defaults.
+- No authentication or backend behavior changed. Build/device verification pending.
