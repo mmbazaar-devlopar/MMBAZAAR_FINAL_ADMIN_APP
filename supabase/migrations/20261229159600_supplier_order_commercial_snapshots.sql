@@ -35,6 +35,7 @@ declare
   v_customer_price numeric(12,2);
   v_supplier_delivery numeric(12,2);
   v_profit_percent numeric(8,4);
+  v_pricing_mode text;
   v_quantity numeric(12,3);
   v_delivery_total numeric(12,2) := 0;
   v_base_total numeric(12,2) := 0;
@@ -66,6 +67,7 @@ begin
     v_customer_price := null;
     v_supplier_delivery := 0;
     v_profit_percent := null;
+    v_pricing_mode := null;
 
     select
       p.supplier_id,
@@ -85,13 +87,14 @@ begin
       continue;
     end if;
 
-    select coalesce(s.profit_percent, 0)
-      into v_profit_percent
+    select coalesce(s.profit_percent, 0), s.pricing_mode
+      into v_profit_percent, v_pricing_mode
     from public.suppliers s
     where s.id::text = v_supplier_id;
 
-    if v_profit_percent is null then
-      raise exception 'Supplier pricing configuration is missing for product %', v_product_id
+    if not found or v_pricing_mode is distinct from 'purchase_plus_percentage'
+       or v_purchase_price is null then
+      raise exception 'Supplier markup and purchase-cost configuration is required for product %', v_product_id
         using errcode = '23503';
     end if;
 
