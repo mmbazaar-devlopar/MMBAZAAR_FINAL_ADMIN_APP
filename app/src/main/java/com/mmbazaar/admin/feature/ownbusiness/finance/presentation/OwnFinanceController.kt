@@ -46,6 +46,8 @@ class OwnFinanceController(private val repository: OwnExpenseRepository, private
     private var nextCollectionOffset = 0
     private var nextDeliveryExpenseOffset = 0
     private val pageSize = 50
+    private data class PendingCollection(val requestId: String, val orderId: String, val amount: BigDecimal, val method: String, val reference: String, val note: String)
+    private var pendingCollection: PendingCollection? = null
 
     fun load(refresh: Boolean = true) {
         val current = mutable.value
@@ -177,33 +179,47 @@ class OwnFinanceController(private val repository: OwnExpenseRepository, private
             mutable.value = current.copy(collectionsError = "অর্ডার আইডি, পেমেন্টের মাধ্যম ও সঠিক সংগ্রহের পরিমাণ লিখুন।")
             return
         }
-        mutable.value = current.copy(
-            collectionsSaving = true,
-            collectionsError = null,
-            notice = null
+        pendingCollection = PendingCollection(
+            java.util.UUID.randomUUID().toString(), orderId.trim(), amount,
+            method.trim(), transactionRef.trim(), note.trim()
         )
+        submitCustomerCollection()
+    }
+
+    fun retryCustomerCollection() {
+        if (mutable.value.collectionOutcomeUnknown && !mutable.value.collectionsSaving && pendingCollection != null) {
+            submitCustomerCollection()
+        }
+    }
+
+    private fun submitCustomerCollection() {
+        val pending = pendingCollection ?: return
+        mutable.value = mutable.value.copy(collectionsSaving = true, collectionsError = null, notice = null)
         scope.launch {
             try {
-                repository.recordCustomerCollection(orderId, amount, method, transactionRef, note)
+                repository.recordCustomerCollection(
+                    pending.requestId, pending.orderId, pending.amount, pending.method,
+                    pending.reference, pending.note
+                )
+                pendingCollection = null
                 mutable.value = mutable.value.copy(
-                    collectionsSaving = false,
-                    notice = "গ্রাহকের পেমেন্ট সংগ্রহ সংরক্ষিত হয়েছে। এটি নিজে থেকে order status বা revenue পরিবর্তন করে না।"
+                    collectionsSaving = false, collectionOutcomeUnknown = false,
+                    notice = "গ্রাহকের পেমেন্ট সংগ্রহ সংরক্ষিত হয়েছে। এটি নিজে থেকে order status বা revenue পরিবর্তন করে না."
                 )
                 loadCustomerCollections(refresh = true)
             } catch (cancelled: CancellationException) {
                 mutable.value = mutable.value.copy(
-                    collectionsSaving = false,
-                    collectionOutcomeUnknown = true,
-                    collectionsError = "সংগ্রহের ফলাফল নিশ্চিত নয়। আবার জমা দেওয়ার আগে Collection ledger রিফ্রেশ করে যাচাই করুন।"
+                    collectionsSaving = false, collectionOutcomeUnknown = true,
+                    collectionsError = "সংগ্রহের ফলাফল নিশ্চিত নয়। একই অনুরোধ নিরাপদে আবার পাঠাতে নিচের Retry ব্যবহার করুন।"
                 )
                 throw cancelled
             } catch (failure: Exception) {
                 val unknown = failure is OwnCollectionOutcomeUnknownException || failure is IOException
+                if (!unknown) pendingCollection = null
                 mutable.value = mutable.value.copy(
-                    collectionsSaving = false,
-                    collectionOutcomeUnknown = unknown,
+                    collectionsSaving = false, collectionOutcomeUnknown = unknown,
                     collectionsError = if (unknown) {
-                        "সংগ্রহ সংরক্ষিত হয়েছে কি না নিশ্চিত নয়। আবার জমা দেওয়ার আগে Collection ledger রিফ্রেশ করে যাচাই করুন।"
+                        "সংগ্রহ সংরক্ষিত হয়েছে কি না নিশ্চিত নয়। একই Request ID দিয়ে Retry করলে duplicate receipt হবে না।"
                     } else {
                         failure.message ?: "গ্রাহকের পেমেন্ট সংগ্রহ সংরক্ষণ করা যায়নি।"
                     }
