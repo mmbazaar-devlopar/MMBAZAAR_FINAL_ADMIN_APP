@@ -32,15 +32,15 @@ class SupabaseOwnExpenseRepositoryTest {
         assertEquals("GET", gateway.requests.single().method)
     }
 
-    @Test fun addSendsOnlyValidatedExpenseFieldsAndUsesCurrentActor() = runBlocking {
+    @Test fun addSendsValidatedExpenseAndAuthenticatedActor() = runBlocking {
         val gateway = FakeGateway(ArrayDeque(listOf(SupabaseHttpResponse(201, ""))))
-        SupabaseOwnExpenseRepository(gateway) { "admin-1" }.addExpense("Courier", BigDecimal("120.50"))
+        SupabaseOwnExpenseRepository(gateway) { "admin-1" }.addExpense(" Courier ", BigDecimal("120.50"))
         val request = gateway.requests.single()
         assertEquals("POST", request.method)
         assertEquals("/rest/v1/expenses", request.pathAndQuery)
-        assertTrue(request.body!!.contains("\"title\":\"Courier\""))
-        assertTrue(request.body!!.contains("\"by\":\"admin-1\""))
-        assertTrue(request.body!!.contains("created_by"))
+        assertTrue(request.body!!.contains("\\"title\\":\\"Courier\\""))
+        assertTrue(request.body!!.contains("\\"by\\":\\"admin-1\\""))
+        assertTrue(request.body!!.contains("\\"created_by\\":\\"admin-1\\""))
         assertEquals("return=minimal", request.headers["Prefer"])
     }
 
@@ -54,13 +54,33 @@ class SupabaseOwnExpenseRepositoryTest {
         }
     }
 
-    @Test fun missingActorIdentityRejectsWriteBeforeBackendCall() = runBlocking {\n        val gateway = FakeGateway(ArrayDeque(emptyList()))\n        try {\n            SupabaseOwnExpenseRepository(gateway) { null }.addExpense("Courier", BigDecimal("120"))\n            throw AssertionError("Expected missing actor rejection")\n        } catch (_: IllegalArgumentException) {\n            assertTrue(gateway.requests.isEmpty())\n        }\n    }\n\n    @Test fun forbiddenRlsResponseIsPropagated() = runBlocking {
+    @Test fun missingActorIdentityRejectsWriteBeforeBackendCall() = runBlocking {
+        val gateway = FakeGateway(ArrayDeque(emptyList()))
+        try {
+            SupabaseOwnExpenseRepository(gateway) { null }.addExpense("Courier", BigDecimal("120"))
+            throw AssertionError("Expected missing actor rejection")
+        } catch (_: IllegalArgumentException) {
+            assertTrue(gateway.requests.isEmpty())
+        }
+    }
+
+    @Test fun forbiddenRlsResponseIsPropagated() = runBlocking {
         val gateway = FakeGateway(ArrayDeque(listOf(SupabaseHttpResponse(403, "{}"))))
         try {
             SupabaseOwnExpenseRepository(gateway) { "admin-1" }.fetchExpensesPage(0, 20)
             throw AssertionError("Expected RLS denial")
         } catch (failure: SupabaseHttpException) {
             assertEquals(403, failure.statusCode)
+        }
+    }
+
+    @Test fun invalidPageBoundsAreRejectedBeforeBackendCall() = runBlocking {
+        val gateway = FakeGateway(ArrayDeque(emptyList()))
+        try {
+            SupabaseOwnExpenseRepository(gateway) { "admin-1" }.fetchExpensesPage(-1, 50)
+            throw AssertionError("Expected invalid page rejection")
+        } catch (_: IllegalArgumentException) {
+            assertTrue(gateway.requests.isEmpty())
         }
     }
 }
