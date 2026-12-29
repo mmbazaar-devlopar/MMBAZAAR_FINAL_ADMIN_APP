@@ -181,3 +181,12 @@ The authenticated catalogue projection also returns the configured delivery-char
 - The current User App and Website checkout adapters call `place_order_with_guest_token` and submit product identifiers as each cart item's `id`, with quantity and selected variant fields. The final Supabase project currently has no function with that name (live catalog/order data are also currently empty), so the existing checkout-to-orders path is not active on the final project.
 - The Own order read model uses the explicit product ID join to `products.supplier_id='own'`, not generic source fields. It remains a read-only compatibility projection over legacy `public.orders`, not the final independent `own_business.orders` data store.
 - Do not create an intake function or move checkout to a new schema by guessing delivery-charge, tax, coupon, payment verification or mixed-basket split rules. A versioned server-side intake contract and client integration are still required. No User App/Website repository was modified.
+
+
+## Own Business canonical products and inventory — 2026-12-29
+
+- Added migration `20261229159000_own_business_canonical_products.sql`: creates `own_business.products`, copies existing explicitly Own-owned product rows idempotently, enables RLS and revokes direct client table access. Existing `public.products` rows are not deleted or rewritten by the copy.
+- Own product Admin RPC implementations now read/write `own_business.products`. A guarded trigger mirrors canonical Own product inserts/updates into `public.products` as a neutral storefront projection for the current User App/Website readers; Admin source-of-truth is no longer the shared table. The trigger refuses to overwrite a row owned by another catalogue.
+- Added migration `20261229159100_own_business_canonical_inventory_ledgers.sql`: creates `own_business.inventory_purchases` and `own_business.inventory_adjustments`, copies existing Own-linked rows idempotently, and switches purchase, stock-adjustment, inventory snapshot, purchase history and movement RPCs to those canonical tables. Legacy public tables are preserved.
+- Added migration `20261229159200_own_business_order_attribution_canonical_products.sql`: switches Own order/customer/collection attribution checks from the storefront mirror to canonical `own_business.products`.
+- These migrations are committed but NOT APPLIED to live Supabase. The Android repositories already use the preserved RPC contracts and are CODE COMPLETE / NOT VERIFIED for this source transition. No live database changes occurred.
