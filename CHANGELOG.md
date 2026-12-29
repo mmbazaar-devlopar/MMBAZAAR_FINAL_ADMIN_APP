@@ -116,3 +116,8 @@
 ## 2026-12-29 — Own canonical product and inventory storage source
 - Added Own-specific canonical products, purchase and stock-adjustment tables, idempotent preservation of legacy Own rows, guarded RPC source changes and a neutral storefront mirror for existing clients.
 - Switched Own order/customer/collection ownership checks to canonical Own product records. Legacy public tables remain untouched; migrations are pending live application.
+
+
+## 2026-12-29 — Own canonical order storage source
+- Added isolated Own order and normalized order-item tables with idempotent import of complete all-Own legacy orders and raw item snapshots.
+- Switched Own order/customer/collection read models and dashboard summary to canonical Own order storage. Checkout intake and lifecycle writes remain separate unresolved work; migration is not live-applied.
