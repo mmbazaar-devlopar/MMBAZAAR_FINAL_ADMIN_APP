@@ -322,3 +322,9 @@
 ## 2026-12-30 — Fixed login screen layout
 - Removed the login ScrollView and compacted vertical spacing and control heights so the fingerprint entry button remains visible on the fixed screen.
 - No authentication or biometric session logic changed. Build/device verification pending.
+
+
+## 2026-12-30 — Cream login header with stronger depth
+- Replaced the login header's navy fill with warm cream and changed the brand wordmark to navy for legibility.
+- Increased header thickness through height and padding, with stronger elevation and a warm gold border.
+- Authentication and biometric behavior unchanged. Build/device verification pending.
