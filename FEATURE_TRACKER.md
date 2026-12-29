@@ -945,3 +945,10 @@ Own Products catalogue code scope is complete: list, metadata search, category/s
 - Added current Own stock-unit total and count of products at zero or negative stock. No low-stock threshold, order metric, revenue or financial inference is introduced.
 - Own product counts remain sourced only from the Own catalogue; inventory figures remain sourced only from the guarded Own inventory projection.
 - Status: expanded Own operational dashboard **CODE COMPLETE / NOT VERIFIED**. No tests/builds run per owner instruction.
+
+
+### OWN-004 Purchases screen rendering correction — 2026-12-29
+
+- Restored purchase-history rendering inside `OwnPurchaseView.render`; the history branch had been outside the function scope and prevented the screen source from being valid Kotlin.
+- Product cards, purchase outcome safeguards and the existing 100-record history projection are preserved.
+- Status: source correction committed; **NOT VERIFIED** (no build/tests run per owner instruction).
