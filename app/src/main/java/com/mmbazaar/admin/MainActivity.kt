@@ -365,7 +365,7 @@ class MainActivity : FragmentActivity() {
             text = value; textSize = size; setTextColor(color)
             if (bold) {
                 typeface = Typeface.DEFAULT_BOLD
-                setShadowLayer(dp(1.4f), dp(0.8f).toFloat(), dp(1.2f).toFloat(), Color.rgb(190, 194, 201))
+                setShadowLayer(dp(1).toFloat(), dp(1).toFloat(), dp(1).toFloat(), Color.rgb(190, 194, 201))
             }
         }
 
