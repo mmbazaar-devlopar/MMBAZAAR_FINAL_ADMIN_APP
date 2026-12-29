@@ -49,6 +49,7 @@ class OwnFinanceView(context: Context, private val actions: Actions) : ScrollVie
     private val loadMoreButton = button("আরও দেখুন") { actions.loadMore() }
     private val loadMoreCollectionsButton = button("আরও collection দেখুন") { actions.loadMoreCollections() }
     private val addCollectionButton = button("＋ গ্রাহকের পেমেন্ট সংগ্রহ যোগ করুন") { showAddCollectionDialog() }
+    private val retryCollectionButton = button("একই অনুরোধ নিরাপদে আবার পাঠান") { actions.retryCollection() }.apply { visibility = GONE }
     private val deliveryStatus = TextView(context)
     private val deliveryTotal = TextView(context)
     private val deliveryRows = LinearLayout(context).apply { orientation = LinearLayout.VERTICAL }
@@ -75,7 +76,7 @@ class OwnFinanceView(context: Context, private val actions: Actions) : ScrollVie
         body.addView(label("সব রেকর্ড পৃষ্ঠা ধরে লোড হবে • শুধু Own Business", 12f, MUTED))
         body.addView(collectionStatus, spaced()); body.addView(collectionTotal, spaced())
         body.addView(addCollectionButton, spaced())
-        body.addView(button("একই অনুরোধ নিরাপদে আবার পাঠান") { actions.retryCollection() }, spaced()).also { it.tag = "retry_collection" }
+        body.addView(retryCollectionButton, spaced())
         val collectionSearch = EditText(context).apply {
             hint = "অর্ডার, মাধ্যম বা ট্রানজেকশন রেফারেন্স খুঁজুন"
             setSingleLine(true)
@@ -147,10 +148,8 @@ class OwnFinanceView(context: Context, private val actions: Actions) : ScrollVie
         }
         collectionStatus.setTextColor(if (state.collectionsError != null || state.collectionOutcomeUnknown) DANGER else MUTED)
         addCollectionButton.isEnabled = !state.collectionsSaving && !state.collectionsLoading && !state.collectionOutcomeUnknown
-        (0 until body.childCount).map { body.getChildAt(it) }.filter { it.tag == "retry_collection" }.forEach { retry ->
-            retry.visibility = if (state.collectionOutcomeUnknown) VISIBLE else GONE
-            retry.isEnabled = !state.collectionsSaving
-        }
+        retryCollectionButton.visibility = if (state.collectionOutcomeUnknown) VISIBLE else GONE
+        retryCollectionButton.isEnabled = !state.collectionsSaving
         collectionTotal.text = "লোড হওয়া ${state.collections.size} রেকর্ডের মোট: ${money.format(state.recentCollectionTotal)}"
         loadMoreCollectionsButton.isEnabled = !state.collectionsLoading && state.collectionsHasMore
         loadMoreCollectionsButton.visibility = if (state.collectionsHasMore) VISIBLE else GONE
