@@ -1,10 +1,13 @@
 package com.mmbazaar.admin.feature.supplier.domain
 
+import java.math.BigDecimal
+
 data class SupplierOrderLine(
     val title: String,
     val quantity: Int,
     val size: String = "",
-    val color: String = ""
+    val color: String = "",
+    val supplierDeliveryCharge: BigDecimal = BigDecimal.ZERO
 )
 
 data class SupplierOrderQueueItem(
@@ -26,7 +29,11 @@ data class SupplierOrderQueueItem(
     val items: List<SupplierOrderLine>
 ) {
     val itemQuantity: Int get() = items.sumOf { it.quantity }
-    val productSummary: String get() = items.joinToString("\n") { "• ${it.title} × ${it.quantity}" }
+    val supplierDeliveryChargeTotal: BigDecimal get() = items.fold(BigDecimal.ZERO) { total, item -> total + item.supplierDeliveryCharge.multiply(BigDecimal.valueOf(item.quantity.toLong())) }
+    val productSummary: String get() = items.joinToString("\n") { line ->
+        val charge = if (line.supplierDeliveryCharge > BigDecimal.ZERO) " • পণ্য ডেলিভারি ৳${line.supplierDeliveryCharge.toPlainString()}/টি" else ""
+        "• ${line.title} × ${line.quantity}$charge"
+    }
 }
 
 interface SupplierOrderRepository {
