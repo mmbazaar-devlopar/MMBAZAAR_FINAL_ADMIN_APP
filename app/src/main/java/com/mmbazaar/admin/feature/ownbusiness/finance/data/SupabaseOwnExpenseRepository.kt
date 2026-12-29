@@ -4,23 +4,32 @@ import com.mmbazaar.admin.core.auth.AuthenticatedSupabaseRequest
 import com.mmbazaar.admin.core.auth.AuthenticatedSupabaseRestGateway
 import com.mmbazaar.admin.core.auth.SupabaseHttpException
 import com.mmbazaar.admin.feature.ownbusiness.finance.domain.OwnExpense
+import com.mmbazaar.admin.feature.ownbusiness.finance.domain.OwnExpenseCursor
 import com.mmbazaar.admin.feature.ownbusiness.finance.domain.OwnExpenseRepository
 import org.json.JSONArray
 import org.json.JSONObject
 import java.math.BigDecimal
+import java.net.URLEncoder
+import java.nio.charset.StandardCharsets
 
 /** Finance-owned adapter. RLS is the authoritative Admin/Manager boundary. */
 class SupabaseOwnExpenseRepository(
     private val gateway: AuthenticatedSupabaseRestGateway,
     private val actor: () -> String?
 ) : OwnExpenseRepository {
-    override suspend fun fetchExpensesPage(offset: Int, limit: Int): List<OwnExpense> {
-        require(offset >= 0 && limit in 1..100) { "Invalid expense page" }
+    override suspend fun fetchExpensesPage(after: OwnExpenseCursor?, limit: Int): List<OwnExpense> {
+        require(limit in 1..100) { "Invalid expense page size" }
+        val cursorFilter = after?.let { cursor ->
+            require(cursor.id.isNotBlank() && cursor.createdAt.isNotBlank()) { "Invalid expense cursor" }
+            val expression =
+                "(created_at.lt.${cursor.createdAt},and(created_at.eq.${cursor.createdAt},id.lt.${cursor.id}))"
+            "&or=" + URLEncoder.encode(expression, StandardCharsets.UTF_8.name())
+        }.orEmpty()
         val response = gateway.executeAuthenticated(
             AuthenticatedSupabaseRequest(
                 method = "GET",
-                pathAndQuery = "/rest/v1/expenses?select=id,title,amount,by,created_at&order=created_at.desc,id.desc",
-                headers = mapOf("Range-Unit" to "items", "Range" to "$offset-${offset + limit - 1}")
+                pathAndQuery = "/rest/v1/expenses?select=id,title,amount,by,created_at&order=created_at.desc,id.desc$cursorFilter",
+                headers = mapOf("Range-Unit" to "items", "Range" to "0-${limit - 1}")
             )
         )
         requireSuccess(response.statusCode)
