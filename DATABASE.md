@@ -106,3 +106,8 @@ Migration authored: `supabase/migrations/20261229141000_reseller_order_intake_an
 - Admin queue RPC is Admin-guarded and paginated/searchable. RLS is enabled and direct table access remains revoked.
 
 This migration depends on `20261229140000_reseller_account_binding_and_catalogue_projection.sql` and is not live-applied. Android Admin queue source is CODE COMPLETE / NOT VERIFIED; live backend integration remains pending migration approval/application.
+
+
+## Reseller operational dashboard RPC — 2026-12-29
+
+The pending order-intake migration also defines Admin-guarded `admin_get_reseller_dashboard()`. It returns only Reseller-owned operational counts (total/active/pending resellers, published catalogue products, eligible reseller-product assignments, submitted Reseller orders) and policy-configured flags. It contains no Own/Supplier metrics and no financial totals. The RPC is not live until the pending migration is approved and applied.
