@@ -1000,3 +1000,11 @@ This is a partial implementation milestone, not Reseller model completion. **NOT
 - [x] Admin workspace action for Own + Supplier source sync.
 - [ ] Reconcile hard-deleted/source-removed products once an authoritative deletion contract is defined.
 - [ ] Publish eligible Reseller catalogue to Reseller App and Reseller Website through their approved integration contract.
+
+## Reseller profile management
+- [x] Isolated Reseller profile table and status history audit table.
+- [x] Admin-only read/save RPCs and RLS/direct-access denial.
+- [x] Reseller profile create UI and independent repository/controller.
+- [x] Approval, activation, suspension and rejection actions.
+- [ ] Profile edit UX and status history display.
+- [ ] Reseller account onboarding/auth identity binding.
