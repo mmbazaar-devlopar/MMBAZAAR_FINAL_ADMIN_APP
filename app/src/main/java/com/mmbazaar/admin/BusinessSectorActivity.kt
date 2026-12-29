@@ -89,6 +89,18 @@ class BusinessSectorActivity : Activity() {
         addMmBazaarBrandHeader(brandColumn)
         header.addView(brandColumn, LinearLayout.LayoutParams(0, -2, 1f))
         header.addView(TextView(this).apply {
+            text = "⚙"
+            textSize = 20f
+            gravity = Gravity.CENTER
+            setTextColor(NAVY)
+            background = rounded(Color.WHITE, dp(30)).apply { setStroke(dp(1), BORDER) }
+            contentDescription = "Settings"
+            isClickable = true
+            isFocusable = true
+            setPadding(dp(11), dp(9), dp(11), dp(9))
+            setOnClickListener { showSettingsMenu(canAdminTools) }
+        }, LinearLayout.LayoutParams(dp(44), dp(44)).apply { marginEnd = dp(8) })
+        header.addView(TextView(this).apply {
             text = "● SECURE"
             textSize = 10f
             typeface = Typeface.DEFAULT_BOLD
@@ -244,6 +256,30 @@ class BusinessSectorActivity : Activity() {
         }
         android.app.AlertDialog.Builder(this)
             .setTitle("Admin")
+            .setItems(labels.toTypedArray()) { _, which ->
+                if (which < options.size) startActivity(Intent(this, options[which].second))
+                else signOut()
+            }
+            .show()
+    }
+
+    /** Header settings shortcut reuses existing permission-gated Admin destinations. */
+    private fun showSettingsMenu(canAdmin: Boolean) {
+        val current = principal ?: return
+        val options = mutableListOf<Pair<String, Class<out Activity>>>()
+        if (AdminAccessPolicy.allows(current, AdminAction.MANAGE_STAFF))
+            options += "People & Permissions" to PeopleManagementActivity::class.java
+        if (AdminAccessPolicy.allows(current, AdminAction.VIEW_ACTIVITY))
+            options += "Activity & Alerts" to AdminActivityActivity::class.java
+        if (AdminAccessPolicy.allows(current, AdminAction.MANAGE_STAFF))
+            options += "Global Overview" to GlobalOverviewActivity::class.java
+        val labels = options.map { it.first }.toMutableList().apply { add("Sign out") }
+        if (!canAdmin) {
+            deniedAccess()
+            return
+        }
+        android.app.AlertDialog.Builder(this)
+            .setTitle("Settings")
             .setItems(labels.toTypedArray()) { _, which ->
                 if (which < options.size) startActivity(Intent(this, options[which].second))
                 else signOut()
