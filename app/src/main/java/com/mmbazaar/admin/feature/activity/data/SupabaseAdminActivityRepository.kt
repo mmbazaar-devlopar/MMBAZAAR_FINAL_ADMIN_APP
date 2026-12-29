@@ -8,6 +8,7 @@ import com.mmbazaar.admin.feature.activity.domain.ActivityLogPage
 import com.mmbazaar.admin.feature.activity.domain.AdminActivityRepository
 import com.mmbazaar.admin.feature.activity.domain.OutOfStockAlert
 import com.mmbazaar.admin.feature.ownbusiness.inventory.domain.OwnInventoryRepository
+import com.mmbazaar.admin.feature.ownbusiness.products.domain.OwnProductDirectory
 import com.mmbazaar.admin.feature.supplier.data.SupabaseSupplierCatalogRepository
 import com.mmbazaar.admin.feature.supplier.domain.SupplierRepository
 import org.json.JSONArray
@@ -16,6 +17,7 @@ import org.json.JSONArray
 class SupabaseAdminActivityRepository(
     private val gateway: AuthenticatedSupabaseRestGateway,
     private val ownInventory: OwnInventoryRepository,
+    private val ownProducts: OwnProductDirectory,
     private val supplierCatalog: SupabaseSupplierCatalogRepository,
     private val suppliers: SupplierRepository
 ) : AdminActivityRepository {
@@ -52,12 +54,13 @@ class SupabaseAdminActivityRepository(
     }
 
     override suspend fun fetchOutOfStockAlerts(): List<OutOfStockAlert> {
-        val ownProducts = ownInventory.fetchSnapshot().products
-            .filter { it.stock <= 0 }
+        val activeOwnProductIds = ownProducts.fetchProducts().filter { it.isActive }.map { it.id }.toSet()
+        val ownStockRows = ownInventory.fetchSnapshot().products
+            .filter { it.stock <= 0 && it.id in activeOwnProductIds }
             .map { OutOfStockAlert("Own Business", it.id, it.title, it.stock) }
         val supplierNames = suppliers.fetchSuppliers().associate { it.id to it.name }
         val supplierProducts = supplierCatalog.fetchProducts()
-            .filter { it.stock <= 0 }
+            .filter { it.active && it.stock <= 0 }
             .map {
                 OutOfStockAlert(
                     sector = "Supplier Business",
@@ -67,7 +70,7 @@ class SupabaseAdminActivityRepository(
                     supplierName = supplierNames[it.supplierId].orEmpty()
                 )
             }
-        return (ownProducts + supplierProducts)
+        return (ownStockRows + supplierProducts)
             .sortedWith(compareBy<OutOfStockAlert> { it.sector }.thenBy { it.title.lowercase() })
     }
 
