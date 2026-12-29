@@ -61,20 +61,19 @@ class SupabaseOwnPurchaseRepository(
         return purchaseId
     }
 
-    override suspend fun fetchHistory(limit: Int): List<OwnPurchaseRecord> {
-        require(limit in 1..100) { "Purchase history limit must be between 1 and 100." }
+    override suspend fun fetchHistory(offset: Int, limit: Int): List<OwnPurchaseRecord> {
+        require(offset >= 0 && limit in 1..100) { "Purchase history page request is invalid." }
         val response = gateway.executeAuthenticated(
             AuthenticatedSupabaseRequest(
                 method = "POST",
-                pathAndQuery = INVENTORY_SUMMARY_RPC,
-                body = "{}"
+                pathAndQuery = PURCHASE_HISTORY_RPC,
+                body = JSONObject().put("p_offset", offset).put("p_limit", limit).toString()
             )
         )
         if (response.statusCode !in 200..299) throw SupabaseHttpException(response.statusCode)
-        val payload = JSONObject(response.body)
-        val rows = payload.optJSONArray("purchases") ?: JSONArray()
+        val rows = JSONArray(response.body)
         return buildList {
-            for (index in 0 until minOf(rows.length(), limit)) {
+            for (index in 0 until rows.length()) {
                 val row = rows.optJSONObject(index) ?: continue
                 val id = row.optString("id").trim()
                 val productId = row.optString("product_id").trim()
@@ -103,6 +102,6 @@ class SupabaseOwnPurchaseRepository(
 
     private companion object {
         const val PURCHASE_RPC = "/rest/v1/rpc/admin_record_own_product_purchase"
-        const val INVENTORY_SUMMARY_RPC = "/rest/v1/rpc/admin_get_own_inventory_summary"
+        const val PURCHASE_HISTORY_RPC = "/rest/v1/rpc/admin_get_own_purchase_history"
     }
 }
