@@ -75,13 +75,24 @@ class OwnFinanceController(
         scope.launch {
             try {
                 repository.addExpense(title, amount)
+                // Once POST succeeds, never report the write as failed just because
+                // the follow-up refresh failed; that would invite a duplicate submission.
                 nextOffset = 0
-                val page = repository.fetchExpensesPage(0, pageSize)
-                nextOffset = page.size
-                mutable.value = mutable.value.copy(
-                    saving = false, expenses = page, hasMore = page.size == pageSize,
-                    notice = "খরচ সংরক্ষণ হয়েছে।"
-                )
+                try {
+                    val page = repository.fetchExpensesPage(0, pageSize)
+                    nextOffset = page.size
+                    mutable.value = mutable.value.copy(
+                        saving = false, expenses = page, hasMore = page.size == pageSize,
+                        notice = "খরচ সংরক্ষণ হয়েছে।"
+                    )
+                } catch (refreshFailure: Exception) {
+                    if (refreshFailure is CancellationException) throw refreshFailure
+                    mutable.value = mutable.value.copy(
+                        saving = false,
+                        notice = "খরচ সংরক্ষণ হয়েছে। তালিকা রিফ্রেশ করুন।",
+                        error = refreshFailure.message
+                    )
+                }
             } catch (cancelled: CancellationException) {
                 mutable.value = mutable.value.copy(saving = false)
                 throw cancelled
