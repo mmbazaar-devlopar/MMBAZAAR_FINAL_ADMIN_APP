@@ -14,8 +14,8 @@ import java.security.MessageDigest
  */
 class ResellerSourceCatalogueSync(private val gateway: AuthenticatedSupabaseRestGateway) {
     suspend fun sync(): SyncResult {
-        val own = fetchPages("/rest/v1/rpc/admin_get_own_products", "own_business")
-        val supplier = fetchPages("/rest/v1/rpc/admin_get_supplier_products", "supplier_business")
+        val own = fetchPages("/rest/v1/rpc/admin_get_own_products", "own_business", paginatedRpc = false)
+        val supplier = fetchPages("/rest/v1/rpc/admin_get_supplier_products", "supplier_business", paginatedRpc = true)
         var imported = 0
         var skipped = 0
         (own + supplier).forEach { snapshot ->
@@ -36,15 +36,16 @@ class ResellerSourceCatalogueSync(private val gateway: AuthenticatedSupabaseRest
         return SyncResult(own.size, supplier.size, imported, skipped)
     }
 
-    private suspend fun fetchPages(path: String, sector: String): List<JSONObject> {
+    private suspend fun fetchPages(path: String, sector: String, paginatedRpc: Boolean): List<JSONObject> {
         val output = mutableListOf<JSONObject>()
         var offset = 0
-        val pageSize = 500
+        val pageSize = 50
         while (true) {
             val response = gateway.executeAuthenticated(
                 AuthenticatedSupabaseRequest(
-                    method = "POST", pathAndQuery = path, body = "{}",
-                    headers = mapOf("Range-Unit" to "items", "Range" to "$offset-${offset + pageSize - 1}")
+                    method = "POST", pathAndQuery = path,
+                    body = if (paginatedRpc) JSONObject().put("p_offset", offset).put("p_limit", pageSize).toString() else "{}",
+                    headers = if (paginatedRpc) mapOf("Content-Type" to "application/json") else mapOf("Range-Unit" to "items", "Range" to "$offset-${offset + pageSize - 1}")
                 )
             )
             if (response.statusCode !in 200..299) {
