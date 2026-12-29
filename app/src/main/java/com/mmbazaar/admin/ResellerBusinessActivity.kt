@@ -21,6 +21,8 @@ import com.mmbazaar.admin.feature.resellerbusiness.eligibility.presentation.Rese
 import com.mmbazaar.admin.feature.resellerbusiness.eligibility.presentation.ResellerEligibilityView
 import com.mmbazaar.admin.feature.resellerbusiness.orders.presentation.ResellerOrderController
 import com.mmbazaar.admin.feature.resellerbusiness.orders.presentation.ResellerOrdersView
+import com.mmbazaar.admin.feature.resellerbusiness.dashboard.presentation.ResellerDashboardController
+import com.mmbazaar.admin.feature.resellerbusiness.dashboard.presentation.ResellerDashboardView
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
@@ -43,6 +45,7 @@ class ResellerBusinessActivity : Activity() {
     private val profileController by lazy { ResellerProfileController(requireNotNull(app.resellerProfileRepository), scope) }
     private val eligibilityController by lazy { ResellerEligibilityController(requireNotNull(app.resellerEligibilityRepository), scope) }
     private val orderController by lazy { ResellerOrderController(requireNotNull(app.resellerOrderRepository), scope) }
+    private val dashboardController by lazy { ResellerDashboardController(requireNotNull(app.resellerDashboardRepository), scope) }
 
     private lateinit var content: LinearLayout
     private var policyView: ResellerPolicyView? = null
@@ -50,6 +53,7 @@ class ResellerBusinessActivity : Activity() {
     private var profileView: ResellerProfileView? = null
     private var eligibilityView: ResellerEligibilityView? = null
     private var ordersView: ResellerOrdersView? = null
+    private var dashboardView: ResellerDashboardView? = null
     private var renderJob: Job? = null
 
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -88,6 +92,9 @@ class ResellerBusinessActivity : Activity() {
             addView(LinearLayout(this@ResellerBusinessActivity).apply {
             orientation = LinearLayout.HORIZONTAL
             addView(Button(this@ResellerBusinessActivity).apply {
+                text = "ড্যাশবোর্ড"; isAllCaps = false; setOnClickListener { showDashboard() }
+            })
+            addView(Button(this@ResellerBusinessActivity).apply {
                 text = "ক্যাটালগ"; isAllCaps = false; setOnClickListener { showCatalogue() }
             })
             addView(Button(this@ResellerBusinessActivity).apply {
@@ -111,7 +118,18 @@ class ResellerBusinessActivity : Activity() {
         root.addView(header)
         root.addView(content, LinearLayout.LayoutParams(-1, 0, 1f))
         setContentView(root)
-        showCatalogue()
+        showDashboard()
+    }
+
+    private fun showDashboard() {
+        renderJob?.cancel()
+        if (dashboardView == null) {
+            dashboardView = ResellerDashboardView(this) { dashboardController.load() }
+        }
+        content.removeAllViews()
+        content.addView(requireNotNull(dashboardView), LinearLayout.LayoutParams(-1, -1))
+        renderJob = scope.launch { dashboardController.state.collect { dashboardView?.render(it) } }
+        dashboardController.load()
     }
 
     private fun showCatalogue() {
