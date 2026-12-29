@@ -115,7 +115,7 @@ class SupabaseSupplierFinanceRepository(
         val alreadyRecorded = earnings.map { "${it.supplierId}|${it.orderId}|${it.itemIndex}" }.toSet()
         val result = mutableListOf<SupplierFinanceCandidate>()
         fetchOrders().forEach { order ->
-            if (order.optString("status") !in setOf("delivered", "completed")) return@forEach
+            if (order.optString("status").trim().lowercase() !in setOf("delivered", "completed")) return@forEach
             val orderId = order.optString("id")
             val items = order.optJSONArray("items") ?: JSONArray()
             for (index in 0 until items.length()) {
