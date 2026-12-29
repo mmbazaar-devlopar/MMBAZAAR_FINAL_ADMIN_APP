@@ -404,7 +404,7 @@ The owner requires silent autonomous execution. Do not send routine progress, mi
 ### Own checkout integration blocker — 2026-12-29
 
 - User App and Website checkout source both call `place_order_with_guest_token`; the final Supabase project currently has no function with that name. Their item payload includes product ID in `id`, quantity and selected variants. Current final live products/orders are empty.
-- Own order/customer/collection read models in this batch are transitional read-only projections over legacy `public.orders`, not the final isolated `own_business.orders` source of truth. They filter only complete all-Own baskets by explicit product ID and ownership.
+- Own order/customer/collection read models now target canonical `own_business.orders` / `order_items` after migration `20261229159300`; legacy `public.orders` remains preserved. The migration is not live-applied.
 - Do not invent checkout price/delivery/tax/coupon/payment verification or mixed-basket allocation. Build the versioned Own order intake contract and client integration only after those authoritative checkout rules are available. Old Admin search found no matching checkout RPC implementation; User App/Website repositories were inspected read-only and not modified.
 
 
