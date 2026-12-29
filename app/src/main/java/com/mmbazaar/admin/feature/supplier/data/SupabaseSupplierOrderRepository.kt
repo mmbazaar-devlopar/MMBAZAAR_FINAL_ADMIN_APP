@@ -10,6 +10,7 @@ import com.mmbazaar.admin.feature.supplier.domain.SupplierOrderRepository
 import com.mmbazaar.admin.feature.supplier.domain.SupplierRepository
 import org.json.JSONArray
 import org.json.JSONObject
+import java.math.BigDecimal
 import java.net.URLEncoder
 import java.nio.charset.StandardCharsets
 
@@ -99,7 +100,10 @@ class SupabaseSupplierOrderRepository(
                     title = item.optString("title").trim().ifBlank { "নামহীন পণ্য" },
                     quantity = quantity,
                     size = item.optString("selectedSize").trim().ifBlank { item.optString("selected_size").trim() },
-                    color = item.optString("selectedColor").trim().ifBlank { item.optString("selected_color").trim() }
+                    color = item.optString("selectedColor").trim().ifBlank { item.optString("selected_color").trim() },
+                    supplierDeliveryCharge = item.optString("supplierDeliveryCharge")
+                        .ifBlank { item.optString("supplier_delivery_charge") }
+                        .toBigDecimalOrNull() ?: BigDecimal.ZERO
                 )
             }
             grouped.forEach { (supplierId, items) ->
