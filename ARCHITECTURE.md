@@ -44,3 +44,13 @@ Backend settings are stored in `reseller_business.policy_settings`, with private
 The Supplier model owns the authoritative markup and per-product delivery settings. The neutral storefront order intake is only an integration boundary: a trusted database trigger resolves supplier product terms from authoritative records and snapshots them at order insertion. Supplier cost, markup, customer price and product delivery amount remain distinct; the aggregate supplier delivery amount is separately preserved on the order. The migration is not live-applied. User App and Website are still configured to a legacy Supabase project and require an approved connection cutover before integration.
 
 Supplier tracking metadata is written through a Supplier-specific authenticated adapter and guarded RPC. The RPC changes only supplier order reference and tracking metadata, preserving lifecycle status. Status transitions remain blocked until an explicit transition policy is approved.
+
+
+## Reseller Website integration boundary — 2026-12-29
+
+- The Reseller Website authenticates with Supabase Auth and uses only the approved project's authenticated Reseller RPC surface.
+- Website signup creates a pending `reseller_business.resellers` profile. The Admin App remains the authority for activation, product publication, per-reseller eligibility, markup and delivery policy.
+- Catalogue/order reads are reseller-scoped. Source base price, supplier cost and source identifiers remain server-side/Admin-only; the client receives customer price and margin outputs only.
+- Website order writes target `reseller_business.orders` and `order_items`, never Own or Supplier order tables. Order-time source, price, markup and delivery snapshots remain immutable for Admin accounting.
+- Customer product payable is separate from reseller-borne delivery cost. Delivery cost reduces the reseller's margin/entitlement; it is not silently added to the customer's product payable.
+- Production hosting is a static SPA on a dedicated Firebase Hosting site, separate from the main MM BAZAAR default site. Legacy Express API Hub routes are not deployed; API key/Webhook management is disabled until migrated into `reseller_business`.
