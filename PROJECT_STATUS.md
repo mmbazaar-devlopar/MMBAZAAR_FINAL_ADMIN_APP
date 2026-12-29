@@ -460,3 +460,10 @@ Implemented duplicate order-ID detection in the canonical read-only Own Orders a
 Target `main` implementation commits: `b81a9865e4462198ec09ec758d7462634faaf242`; test commit: `1d42baeb75c6d3ac51953d7e61bf14fbbef3b908`.
 
 Changed scope is limited to Own Orders read parsing and its test. No backend/database/production change. Test source has not been executed; Gradle/wrapper and Android SDK are unavailable. OWN-005 remains IN PROGRESS / NOT VERIFIED. The Admin App is not complete.
+
+
+## 20. CORE-001 token lifetime validation — 2026-12-29
+
+Hardened SupabaseAuthClient.parseTokens: token responses now require a positive relative lifetime or a future absolute expiry; relative expiry addition is overflow-checked. Invalid/expired token responses are rejected before local session persistence. Added fake-transport regression test source for missing, zero and expired expiry values.
+
+Target commits: 380a940bcba6549a33a7bc89bf28b98bdf58a5c4 (implementation), 6da1a3af029ae80815a0a200372a95320954a989 (test). Source and test were reread and verified after writes. JUnit/Gradle/Android build NOT RUN; no Gradle executable or Android SDK is available. No backend/database/production change, live Auth request or APK build. CORE-001 remains IN PROGRESS / NOT VERIFIED. Business workspace remains closed pending server-side authorization remediation and verification.
