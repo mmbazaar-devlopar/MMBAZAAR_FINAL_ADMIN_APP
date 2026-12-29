@@ -578,3 +578,12 @@ All changed files were re-fetched and content-verified. Build and JUnit remain N
 ## 33. Finance navigation usability — 2026-12-29
 
 Adjusted the Own Business navigation to use a horizontal scroll container with fixed-width tab buttons, preventing the five feature tabs (including Finance) from being compressed or clipped on narrow screens. Target main commit: `429fe5064357739a17ac7ab4f4147e6ee8f889ca`. Android build/device verification remains NOT RUN because the Android SDK/build environment is unavailable.
+
+
+## 34. OWN-007 Finance hardening and live-contract boundary — 2026-12-29
+
+Continued the existing Own Business Finance module. Expense creation now fails closed if the authenticated actor ID is missing; both `by` and `created_by` use the resolved actor ID, with no synthetic fallback. Added a no-request test for missing identity, corrected the controller test timestamp fixture to the String domain type, and improved load-more visibility/disabled states.
+
+Live Supabase read-only evidence: `public.expenses` has `id,title,amount,by,created_at,created_by`, authenticated ALL RLS policy via `private.can_manage_finance()`, and currently zero rows. No Own Business finance-summary RPC exists in the current function inventory. The existing own inventory summary reports delivered Own-product GMV/COGS/gross profit, not verified cash received. Own customer payment collection/refund ownership and trustworthy channel attribution remain absent/unverified. Therefore no net profit, cash revenue, App/Web split or paid collection figure is being fabricated. No Supabase migration or data mutation was made.
+
+Commits: `8585e7247b7c81755534e6dd4a93f24980431423`, `c7e6ed2940bf87e007b33602055ee49e02f7689a`, `6fbb48a3eea983bad8fdf47c2b0089385d4e34f5`, `ddc17e295302d545eeef879968a1a426761de0ef`. Android Gradle/JUnit/build/runtime checks remain NOT RUN because this environment lacks Android SDK/build execution. OWN-007 remains IN PROGRESS, NOT VERIFIED and NOT ACCEPTED; remaining work is the verified finance metric/collection contract, traceable expense correction policy and applicable Android tests.
