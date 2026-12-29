@@ -81,6 +81,10 @@ All writes were made sequentially to Target `main`, using freshly fetched file S
 - Supplier Orders: read-only supplier-wise fulfillment queue and WhatsApp handoff code complete; supplier tracking/status mutations blocked on approved transition policy and guarded write contract.
 - Supplier Finance: guarded confirmation/remittance/allocation workflows and finance-RLS ledger reads code complete; no commission formula is calculated by the app; Supplier COD remains outside this ledger.
 - Supplier COD/adjustments: blocked by absent live target tables/RPCs and unresolved delivery payer policy; no schema mutation performed.
+- Core People/Permissions (CORE-003): Admin-only registered customer, guest order-contact and staff directories with search/pagination/CSV and role matrix **CODE COMPLETE / NOT VERIFIED**. Identity writes remain blocked by staff/customer overlap and missing safe Auth/RPC contracts.
+- Core Activity/Alerts (CORE-004): Admin-only activity log and Own/Supplier zero-stock alerts (stock <= 0 only) with CSV **CODE COMPLETE / NOT VERIFIED**. Generic push and unapproved alert thresholds remain blocked.
+- Core Auth/Routing (CORE-001/002): Admin session and action-based sector routing **CODE COMPLETE / NOT VERIFIED**. Staff sign-in remains blocked by missing self-read RLS; Reseller remains disabled.
+- Cross-sector overview (XSEC-001): Admin-only, separate Own/Supplier operational counts **CODE COMPLETE / NOT VERIFIED**; no cross-sector financial totals.
 - Orders: read-only list/detail/report code complete; unsafe status/refund/delete mutations remain blocked.
 - Other capability groups: source classification and detailed source-to-target mapping remain NOT AUDITED / NOT CLASSIFIED until current source/backend inspection.
 - Reseller fulfillment and settlement: BLOCKED where unresolved business decisions are required.
@@ -106,11 +110,10 @@ Not performed:
 
 ## 7. Next approved work
 
-1. SUP-005 Supplier COD/adjustments remains blocked by absent live tables/RPCs and unresolved delivery payer policy; do not invent a schema or accounting treatment.
-2. CORE-003 safe read-only people/role directory is code complete; staff/customer identity writes remain blocked.
-3. CORE-004 safe read-only activity and zero-stock alert slice is code complete; generic push and policy-dependent alert types remain blocked.
-4. CORE-001/002 client auth/session and role-aware routing are code complete; staff self-read RLS and Reseller access remain blocked.
-5. Continue the next independently ready Own Business capability from the existing tracker. Keep OWN-006 sales recognition/delivery mutations blocked until canonical backend contracts and payer rules exist.
+1. SUP-005 COD, staff/customer identity writes, Own sales/delivery mutations and Reseller workflows remain blocked by absent contracts or unresolved owner policy; do not invent backend or business rules.
+2. CORE-001/002/003/004 and XSEC-001 safe code slices are implemented and documented; all remain NOT VERIFIED under the owner instruction.
+3. XSEC-002 integration/security/regression is paused with all builds/tests/verification. Do not run those tasks until the owner changes the instruction.
+4. Continue only if a new safe code-only capability is identified from the tracker; do not repeat completed source audits.
 
 ## 8. Completion statement
 
@@ -703,3 +706,25 @@ Expense ledger remains paginated/searchable with guarded expense entry; added CS
 - Changed application files: `BusinessSectorActivity.kt` (new), `MainActivity.kt`, `OwnBusinessWorkspaceActivity.kt`, `AndroidManifest.xml`.
 - No tests, lint, build, device checks, APK, SQL or live runtime verification were run, per current code-first instruction.
 
+
+
+## 18. Latest code delivery checkpoint — 2026-12-29
+
+### Implemented in Target main
+- SUP-002 Supplier Catalogue: read-only supplier catalogue, filters/search/sort, HTTPS image preview and CSV export.
+- SUP-003 Supplier Orders: supplier-wise queue, tracking view, filters/search, CSV export and user-initiated WhatsApp handoff. Only order-time supplier ownership snapshots are used; no current-catalogue fallback.
+- SUP-004 Supplier Finance: confirmed earned-profit ledger, actual remittance recording, explicit partial allocations, receivable calculation from allocations and separate prepaid delivery expense view. No commission formula is inferred.
+- SUP-006 Supplier overview: non-financial supplier/profile/product/stock/order operational counts.
+- CORE-001/002: Admin session route and action-based sector navigation. Staff self-read remains blocked by live RLS; Reseller stays disabled.
+- CORE-003: Admin-only registered customer, guest-order contact and staff directories, role/action matrix, pagination/search and CSV. Identity mutations remain blocked.
+- CORE-004: Admin-only read-only activity log and Own/Supplier zero-stock alerts. No push or low-stock threshold invented.
+- XSEC-001: Admin-only Global Operational Overview with Own and Supplier metrics kept separate and no financial aggregation.
+
+### Important blockers
+- Supplier API import/sync, supplier price changes, supplier fulfillment status writes and COD settlement/adjustments.
+- Staff login until a safe staff self-read RLS policy is approved; customer block/unblock and staff lifecycle/role changes until safe guarded Auth/RPC contracts exist.
+- Own sales recognition/delivery mutations and Reseller workflows until source mapping, backend ownership and business policies are confirmed.
+- XSEC-002 verification remains paused. No build, test, lint, device check or APK was run in this batch, per owner instruction. All new code is NOT VERIFIED.
+
+### Backend safety
+No Supabase schema, RLS, migration, production data, Auth user or business ledger was changed by this batch. All reads/writes use existing authenticated feature repositories and guarded RPCs. Changes were committed sequentially to Target `main`; no branch was created.
