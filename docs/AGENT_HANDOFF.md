@@ -121,5 +121,16 @@ Status: read-only activity and zero-stock alert slice **CODE COMPLETE / NOT VERI
 
 Status: Admin Auth/session and role-aware routing **CODE COMPLETE / NOT VERIFIED**. Staff login **BLOCKED** on approved staff self-read RLS; Reseller **BLOCKED** on access/business contract.
 
+## Completed checkpoint — XSEC-001 Cross-sector Global Overview
+
+Added Admin-only `GlobalOverviewActivity` and a read-only repository using existing Own Inventory, Supplier profile, Supplier Catalogue and Supplier Orders repositories. Own and Supplier metrics remain in separate sections:
+- Own product count, stock units and out-of-stock products.
+- Supplier profile count, product count, active/out-of-stock products, supplier-order rows and not-ordered rows.
+- Supplier-order rows are explicitly order × supplier projections, not unique customer orders.
+- No GMV, revenue, COD, cash received, commission, receivable or cross-sector financial total is shown.
+- No backend/schema/policy/data change.
+
+Status: global operational overview **CODE COMPLETE / NOT VERIFIED**.
+
 ## Next action
-Continue the next independently ready Own Business capability from the existing tracker. Keep OWN-006 sales recognition, collection mutations and delivery execution blocked until canonical backend contracts and payer rules exist. Do not repeat completed module audits.
+XSEC-002 integration/security/regression remains paused under the owner instruction prohibiting tests/builds/verification. Do not run tests, lint, builds, device checks or APK generation. Continue only with a newly identified safe code-only scope. Existing blockers remain: staff self-read RLS and identity writes; Own sales/delivery; Supplier API/fulfillment/COD; Reseller role and business contracts.
