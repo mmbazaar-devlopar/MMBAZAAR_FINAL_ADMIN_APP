@@ -54,6 +54,37 @@ class SupabaseOwnExpenseRepositoryTest {
         }
     }
 
+
+    @Test fun invalidDescriptionAndPrecisionNeverReachBackend() = runBlocking {
+        val gateway = FakeGateway(ArrayDeque(emptyList()))
+        val repository = SupabaseOwnExpenseRepository(gateway) { "admin-1" }
+        val invalidInputs = listOf(
+            "" to BigDecimal("10"),
+            "x".repeat(241) to BigDecimal("10"),
+            "Courier" to BigDecimal("10.001")
+        )
+        invalidInputs.forEach { (title, amount) ->
+            try {
+                repository.addExpense(title, amount)
+                throw AssertionError("Expected validation failure")
+            } catch (_: IllegalArgumentException) {
+                assertTrue(gateway.requests.isEmpty())
+            }
+        }
+    }
+
+    @Test fun failedExpenseInsertIsPropagated() = runBlocking {
+        val gateway = FakeGateway(ArrayDeque(listOf(SupabaseHttpResponse(403, "{}"))))
+        try {
+            SupabaseOwnExpenseRepository(gateway) { "admin-1" }
+                .addExpense("Courier", BigDecimal("10"))
+            throw AssertionError("Expected RLS denial")
+        } catch (failure: SupabaseHttpException) {
+            assertEquals(403, failure.statusCode)
+            assertEquals(1, gateway.requests.size)
+        }
+    }
+
     @Test fun missingActorIdentityRejectsWriteBeforeBackendCall() = runBlocking {
         val gateway = FakeGateway(ArrayDeque(emptyList()))
         try {
