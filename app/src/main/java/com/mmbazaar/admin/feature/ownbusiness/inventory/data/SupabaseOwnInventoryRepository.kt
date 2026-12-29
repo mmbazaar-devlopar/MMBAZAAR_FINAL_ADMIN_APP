@@ -12,10 +12,9 @@ import org.json.JSONObject
 import java.math.BigDecimal
 
 /**
- * Inventory reads the protected own_products projection and uses the verified
- * SECURITY DEFINER stock-adjustment RPC. That RPC updates the legacy products
- * compatibility surface and its mirror trigger; catalogue metadata writes
- * remain owned by Own Products.
+ * Inventory reads the guarded admin_get_own_products projection and uses the
+ * verified SECURITY DEFINER stock-adjustment RPC. Catalogue metadata writes
+ * remain owned by Own Products; purchase-cost updates remain owned by Purchases.
  */
 class SupabaseOwnInventoryRepository(
     private val gateway: AuthenticatedSupabaseRestGateway
