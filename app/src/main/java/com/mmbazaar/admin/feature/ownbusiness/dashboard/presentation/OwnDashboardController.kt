@@ -38,18 +38,18 @@ class OwnDashboardController(
                 val productData = productRows.await()
                 val inventoryData = inventorySnapshot.await()
                 var orderError: String? = null
-                val ownOrderRows = try {
-                    orders.fetchOrders()
+                val ownOrderSummary = try {
+                    orders.fetchSummary()
                 } catch (cancelled: CancellationException) {
                     throw cancelled
                 } catch (failure: Exception) {
                     orderError = failure.message ?: "Own order projection is not available."
-                    emptyList()
+                    null
                 }
                 mutable.value = OwnDashboardState(
                     loading = false,
                     snapshot = OwnDashboardSnapshot.from(
-                        productData, inventoryData, ownOrderRows, ordersAvailable = orderError == null
+                        productData, inventoryData, ownOrderSummary
                     ),
                     orderError = orderError
                 )
