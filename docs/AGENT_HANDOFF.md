@@ -544,3 +544,5 @@ Reseller policy is intentionally unconfigured (`reseller_business.policy_setting
 - No tests/build/lint/device checks run under the current owner directive. No Supabase migration applied; production schema remains unchanged.
 - Current Own Business blockers remain: migrations `20261229150000`–`20261229159900` pending the live-access/security approval gate; Own finance summary/reconciliation policy and expense reversal rules remain unresolved; User App/Website Own checkout intake and mixed-basket delivery/payment allocation remain incomplete or blocked.
 - Resume from the earliest unblocked Own Business code task. Do not build or generate APK until the owner changes the current pause.
+
+- Added `ambiguousCollectionRetryReusesRequestIdWithoutDuplicateReceipt` to `OwnFinanceControllerTest.kt`. The test is source-only and NOT RUN; no build, lint, device or runtime verification was performed.
