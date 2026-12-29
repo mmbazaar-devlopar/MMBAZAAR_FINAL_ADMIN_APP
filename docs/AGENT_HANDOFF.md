@@ -44,14 +44,20 @@ Reuse working code, complete incomplete code and build target-required missing c
 - Status labels: `CODE IN PROGRESS`, `CODE COMPLETE / NOT VERIFIED`, `BLOCKED`.
 - Update tracker/status/handoff only at meaningful module boundaries.
 
-## Active checkpoint — OWN-001 Dashboard
+## Completed checkpoint — OWN-001 Dashboard operational slice
 
-Dashboard code implementation has started and is connected to the Own Business workspace:
-- Dashboard domain snapshot, controller and native view are present under `feature/ownbusiness/dashboard/`.
-- It uses the existing authenticated Orders and Own Products repositories.
-- Operational KPIs and recent orders are displayed. Customer order value is explicitly GMV-style, never represented as cash/revenue/profit.
-- Remaining Dashboard scope: executive financial analytics, verified period reporting/export and approved canonical metric contract.
-- Status: CODE IN PROGRESS / NOT VERIFIED. Do not move to another module until safe Dashboard code scope is complete.
+Implemented and connected:
+- Operational KPIs: total, delivered, open and cancelled orders; active/inactive own products.
+- Distinct customer count by non-empty phone number and average/total GMV-style customer order value.
+- Order status breakdown, top-five ordered items based on item quantity, recent orders and shareable CSV order report.
+- Dashboard is the initial Own Business workspace screen, with refresh and Orders/Products shortcuts.
+- Uses the existing authenticated Own Orders and Own Products repositories. No new backend schema or privileged writes.
+- Status: operational slice CODE COMPLETE / NOT VERIFIED.
+- Financial executive summary is separately BLOCKED pending a confirmed canonical backend summary contract. Do not infer cash, revenue, profit, supplier COD or supplier commission from GMV.
+
+## Active checkpoint — OWN-002 Products
+
+Resume the existing Own Products implementation. Inspect only its current controller, view, repository and image-picker integration. Complete the remaining product-catalog code and navigation, including the existing image selection/upload flow and category/search/edit/active-state experience. Do not change stock or purchase cost through catalogue mutations. Preserve guarded RPC writes and canonical products table ownership.
 
 ## Next action
-Continue OWN-001 Dashboard implementation: complete its remaining non-financial operational analytics and reporting UI where source contracts are safe; do not invent financial metric definitions or supplier commission rules. Then update the tracker and proceed to the next module.
+Continue OWN-002 Products code implementation at maximum practical speed. Do not rerun broad audits or tests/builds.
