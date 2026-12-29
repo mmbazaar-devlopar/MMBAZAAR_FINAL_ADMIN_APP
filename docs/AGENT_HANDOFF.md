@@ -212,3 +212,16 @@ The owner confirmed that Own Business, Supplier Business and Reseller Business m
 - Do not claim implementation complete until docs/INDEPENDENCE_AUDIT.md contains evidence for code, data/RLS, function, permission and failure isolation.
 
 Next architecture work: Preserve current feature code and data. Map existing Own/Supplier implementation against the new boundary, then implement Reseller as a separate root and progressively separate existing model dependencies safely. No destructive data migration without approval. Continue current active module order from PROJECT_STATUS.md and FEATURE_TRACKER.md.
+
+
+## Latest implementation handoff — Reseller isolated policy foundation (2026-12-29)
+
+The first Reseller-specific implementation slice is now committed:
+- Kotlin root: `feature/resellerbusiness/policy/{domain,data,presentation}`.
+- Workspace entry: `ResellerBusinessActivity`, registered in manifest and linked from Admin-only sector selection.
+- Backend: schema `reseller_business`, table `policy_settings`, RLS enabled, direct table access revoked, private Admin-guarded functions and public RPC wrappers.
+- Applied migration: `20261229100000_reseller_isolated_policy_settings.sql` in approved Supabase project `bxffcrmelmrtircrmipp`.
+- Admin can configure markup minimum/maximum/default/scope, delivery charge scope/default, and payout eligibility event/waiting days. Each section has an independent configured flag. No hard-coded business percentage or delivery amount is assumed.
+- Existing `public.reseller_*` records/tables were left untouched; they are not yet migrated into the new namespace.
+
+Continue by implementing the rest of Reseller entirely inside its own code root and `reseller_business` namespace, using explicit versioned read/integration contracts for source catalogue information. Do not directly call Own/Supplier repositories or access their business tables from Reseller. Preserve existing data. This slice is NOT VERIFIED; do not run build/tests/lint/device checks under the current owner instruction.
