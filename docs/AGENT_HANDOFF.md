@@ -290,3 +290,12 @@ Continue with the remaining Reseller module, without redoing the completed polic
 3. Implement independent Reseller order intake and queue only against a verified client/WhatsApp identity contract; do not accept arbitrary reseller identity from public payloads.
 4. Continue into MM BAZAAR fulfilment, customer collections, reseller payable/payout and reporting. Preserve unresolved refund, cancellation, deduction and partial payout rules as blocked.
 5. No tests/build/lint/device checks/APK during the current owner-directed code-writing phase. All new code remains NOT VERIFIED.
+
+
+
+## Latest continuation — Reseller policy reconciliation
+- Applied `20261229133000_reseller_policy_assignment_reconciliation.sql` to approved Supabase project `bxffcrmelmrtircrmipp`; the checked-in migration file matches the applied SQL.
+- Policy saves now reconcile existing eligible reseller/product assignments. Pricing scope changes recalculate effective markup and customer price from authoritative source base price. Missing/out-of-range markup disables the affected assignment and clears its customer price.
+- Delivery policy changes refresh effective delivery charges only where no explicit assignment override exists. Explicit overrides remain untouched.
+- Payout policy remains configuration-only. Continue with authenticated reseller identity binding and safe catalogue projection, then verified intake contract, independent orders, fulfilment, customer collections, reseller payable/payout and reports. Do not invent public identity claims or external contracts.
+- No build/test/lint/device checks were run. This batch is CODE COMPLETE / NOT VERIFIED.
