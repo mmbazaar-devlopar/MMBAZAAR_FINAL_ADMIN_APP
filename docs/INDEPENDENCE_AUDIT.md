@@ -743,3 +743,11 @@ Audit basis: GitHub main source tree at commit 80d516fca5ce717014142454de18da2f8
 
 ### 7.5 Current overall status
 NOT INDEPENDENT / REMEDIATION REQUIRED. Reseller schema and source-snapshot adapter provide partial isolation evidence, but live Own/Supplier database namespaces and some app-level feature boundaries do not satisfy complete independence. No claim of whole-app independence is permitted until remediation and acceptance evidence are complete.
+
+
+### 7.6 App remediation progress — 2026-12-29
+- Global Overview direct Own/Supplier repository injection was removed; the screen is now a navigation-only Admin hub and its aggregation repository/domain contract were deleted.
+- Activity stock alerts no longer inject Own inventory/product or Supplier catalogue/profile repositories. They consume a neutral OperationalAlertSnapshotProviderV1 contract through a dedicated read-only adapter using existing guarded projections.
+- These changes remove two confirmed direct feature-to-feature repository couplings. The adapter is an explicit Admin integration boundary, not evidence of full sector database isolation.
+- No live schema or production records changed. Build/tests remain paused, so code is NOT VERIFIED.
+- Remaining: full import/call graph audit; other cross-feature edges; live own_business and supplier_business schemas; reconciliation and safe cutover; per-sector RLS/grants/RPCs; architecture and failure-isolation evidence.
