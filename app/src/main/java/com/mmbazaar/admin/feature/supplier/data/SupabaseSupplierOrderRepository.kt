@@ -1,0 +1,153 @@
+package com.mmbazaar.admin.feature.supplier.data
+
+import com.mmbazaar.admin.core.auth.AuthenticatedSupabaseRequest
+import com.mmbazaar.admin.core.auth.AuthenticatedSupabaseRestGateway
+import com.mmbazaar.admin.core.auth.SupabaseHttpException
+import com.mmbazaar.admin.feature.supplier.domain.SupplierOrderLine
+import com.mmbazaar.admin.feature.supplier.domain.SupplierOrderQueueItem
+import com.mmbazaar.admin.feature.supplier.domain.SupplierOrderRepository
+import com.mmbazaar.admin.feature.supplier.domain.SupplierRepository
+import org.json.JSONArray
+import org.json.JSONObject
+import java.util.Locale
+
+/** Read-only Supplier Orders projection. It never calls legacy fulfillment writes or mutates customer orders. */
+class SupabaseSupplierOrderRepository(
+    private val gateway: AuthenticatedSupabaseRestGateway,
+    private val suppliers: SupplierRepository,
+    private val catalogue: SupabaseSupplierCatalogRepository
+) : SupplierOrderRepository {
+
+    override suspend fun fetchQueue(): List<SupplierOrderQueueItem> {
+        val orderRows = fetchOrders()
+        val supplierRows = suppliers.fetchSuppliers().associate { it.id to it.name }
+        val productSupplierIds = catalogue.fetchProducts().associate { it.id to it.supplierId }
+        val fulfillmentRows = fetchFulfillments().associateBy { it.orderId to it.supplierId }
+        val result = mutableListOf<SupplierOrderQueueItem>()
+
+        orderRows.forEach { order ->
+            val orderId = order.optString("id").trim()
+            if (orderId.isEmpty()) return@forEach
+            val rawItems = order.optJSONArray("items") ?: JSONArray()
+            val grouped = linkedMapOf<String, MutableList<SupplierOrderLine>>()
+            for (index in 0 until rawItems.length()) {
+                val item = rawItems.optJSONObject(index) ?: continue
+                val productId = item.optString("id").trim()
+                val supplierId = item.optString("supplierId").trim()
+                    .ifBlank { item.optString("supplier_id").trim() }
+                    .ifBlank { productSupplierIds[productId].orEmpty() }
+                if (supplierId.isBlank() || supplierId.equals("own", true)) continue
+                val quantity = item.optInt("qty", 0).coerceAtLeast(0)
+                if (quantity == 0) continue
+                grouped.getOrPut(supplierId) { mutableListOf() } += SupplierOrderLine(
+                    title = item.optString("title").trim().ifBlank { "নামহীন পণ্য" },
+                    quantity = quantity,
+                    size = item.optString("selectedSize").trim().ifBlank { item.optString("selected_size").trim() },
+                    color = item.optString("selectedColor").trim().ifBlank { item.optString("selected_color").trim() }
+                )
+            }
+            grouped.forEach { (supplierId, items) ->
+                val saved = fulfillmentRows[orderId to supplierId]
+                result += SupplierOrderQueueItem(
+                    orderId = orderId,
+                    supplierId = supplierId,
+                    supplierName = supplierRows[supplierId].orEmpty().ifBlank { "সাপ্লায়ার ${supplierId.take(8)}" },
+                    supplierOrderId = saved?.supplierOrderId.orEmpty(),
+                    supplierStatus = saved?.status ?: "not_ordered",
+                    courier = saved?.courier.orEmpty(),
+                    trackingId = saved?.trackingId.orEmpty(),
+                    note = saved?.note.orEmpty(),
+                    updatedAt = saved?.updatedAt.orEmpty(),
+                    customerName = order.optString("customer_name").trim(),
+                    customerPhone = order.optString("phone").trim(),
+                    customerAddress = order.optString("address").trim(),
+                    orderStatus = order.optString("status").trim(),
+                    orderCreatedAt = order.optString("created_at").trim(),
+                    items = items
+                )
+            }
+        }
+        return result.sortedByDescending { it.orderCreatedAt }
+    }
+
+    private suspend fun fetchOrders(): List<JSONObject> {
+        val result = mutableListOf<JSONObject>()
+        val seen = mutableSetOf<String>()
+        var offset = 0
+        while (true) {
+            val response = gateway.executeAuthenticated(
+                AuthenticatedSupabaseRequest(
+                    method = "GET",
+                    pathAndQuery = ORDERS_RPC,
+                    headers = mapOf("Range-Unit" to "items", "Range" to "$offset-${offset + PAGE_SIZE - 1}")
+                )
+            )
+            requireSuccess(response.statusCode, "অর্ডারের তালিকা")
+            val page = JSONArray(response.body)
+            for (index in 0 until page.length()) {
+                val row = page.getJSONObject(index)
+                val id = row.optString("id").trim()
+                require(id.isNotEmpty() && seen.add(id)) { "অর্ডারের তালিকায় অনুপস্থিত বা পুনরাবৃত্ত ID পাওয়া গেছে।" }
+                result += row
+            }
+            if (page.length() < PAGE_SIZE) break
+            offset += PAGE_SIZE
+        }
+        return result
+    }
+
+    private suspend fun fetchFulfillments(): List<Fulfillment> {
+        val result = mutableListOf<Fulfillment>()
+        var offset = 0
+        while (true) {
+            val response = gateway.executeAuthenticated(
+                AuthenticatedSupabaseRequest(
+                    method = "GET",
+                    pathAndQuery = FULFILLMENT_PATH,
+                    headers = mapOf("Range-Unit" to "items", "Range" to "$offset-${offset + PAGE_SIZE - 1}")
+                )
+            )
+            requireSuccess(response.statusCode, "সাপ্লায়ার fulfillment")
+            val page = JSONArray(response.body)
+            for (index in 0 until page.length()) {
+                val row = page.getJSONObject(index)
+                result += Fulfillment(
+                    orderId = row.optString("order_id").trim(),
+                    supplierId = row.optString("supplier_id").trim(),
+                    supplierOrderId = row.optString("supplier_order_id").trim(),
+                    status = row.optString("supplier_order_status").trim().ifBlank { "not_ordered" },
+                    courier = row.optString("supplier_courier").trim(),
+                    trackingId = row.optString("supplier_tracking_id").trim(),
+                    note = row.optString("supplier_order_note").trim(),
+                    updatedAt = row.optString("updated_at").trim()
+                )
+            }
+            if (page.length() < PAGE_SIZE) break
+            offset += PAGE_SIZE
+        }
+        return result
+    }
+
+    private fun requireSuccess(status: Int, label: String) {
+        if (status !in 200..299) {
+            throw SupabaseHttpException(status, "$label লোড করা যায়নি (HTTP $status)।")
+        }
+    }
+
+    private data class Fulfillment(
+        val orderId: String,
+        val supplierId: String,
+        val supplierOrderId: String,
+        val status: String,
+        val courier: String,
+        val trackingId: String,
+        val note: String,
+        val updatedAt: String
+    )
+
+    private companion object {
+        const val PAGE_SIZE = 500
+        const val ORDERS_RPC = "/rest/v1/rpc/admin_get_orders?select=*"
+        const val FULFILLMENT_PATH = "/rest/v1/order_supplier_fulfillment_by_supplier?select=order_id,supplier_id,supplier_order_id,supplier_order_status,supplier_courier,supplier_tracking_id,supplier_order_note,updated_at&order=updated_at.desc"
+    }
+}
