@@ -24,6 +24,7 @@ import com.mmbazaar.admin.core.security.AdminAction
 import com.mmbazaar.admin.core.security.AdminPrincipal
 import com.mmbazaar.admin.core.security.AdminRole
 import com.mmbazaar.admin.feature.people.domain.CustomerAccount
+import com.mmbazaar.admin.feature.people.domain.GuestOrderContact
 import com.mmbazaar.admin.feature.people.domain.StaffAccount
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -38,6 +39,7 @@ class PeopleManagementActivity : Activity() {
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate)
     private val customers = mutableListOf<CustomerAccount>()
     private val staff = mutableListOf<StaffAccount>()
+    private val guestOrders = mutableListOf<GuestOrderContact>()
     private var staffIds: Set<String> = emptySet()
     private var staffIdsLoaded = false
     private var mode = "customers"
@@ -88,12 +90,12 @@ class PeopleManagementActivity : Activity() {
         actions.addView(button("CSV এক্সপোর্ট") { exportCsv() }, LinearLayout.LayoutParams(0, dp(44), 1f))
         root.addView(actions)
         modeSpinner = Spinner(this).apply {
-            adapter = adapter(listOf("কাস্টমার", "স্টাফ", "রোল পারমিশন"))
+            adapter = adapter(listOf("কাস্টমার", "গেস্ট অর্ডার", "স্টাফ", "রোল পারমিশন"))
             onItemSelectedListener = object : AdapterView.OnItemSelectedListener {
                 override fun onNothingSelected(parent: AdapterView<*>?) = Unit
                 override fun onItemSelected(parent: AdapterView<*>?, view: View?, position: Int, id: Long) {
                     if (suppressModeChange) return
-                    val next = listOf("customers", "staff", "permissions").getOrElse(position) { "customers" }
+                    val next = listOf("customers", "guest_orders", "staff", "permissions").getOrElse(position) { "customers" }
                     if (next != mode) {
                         mode = next
                         search.setText("")
@@ -158,12 +160,19 @@ class PeopleManagementActivity : Activity() {
             hasMore = false
             customers.clear()
             staff.clear()
+            guestOrders.clear()
         }
         val repository = requireNotNull(app.peopleDirectoryRepository)
         when (mode) {
             "customers" -> {
                 val page = repository.fetchCustomers(offset, PAGE_SIZE, staffIds)
                 customers.addAll(page.items)
+                hasMore = page.hasMore
+                offset += PAGE_SIZE
+            }
+            "guest_orders" -> {
+                val page = repository.fetchGuestOrders(offset, PAGE_SIZE)
+                guestOrders.addAll(page.items)
                 hasMore = page.hasMore
                 offset += PAGE_SIZE
             }
@@ -207,6 +216,21 @@ class PeopleManagementActivity : Activity() {
                 list.addView(card, spaced())
             }
             status.text = "কাস্টমার directory • ${customers.size}টি রেকর্ড লোড হয়েছে"
+        } else if (mode == "guest_orders") {
+            val visible = guestOrders.filter {
+                query.isBlank() || listOf(it.orderId, it.name, it.phone, it.address)
+                    .any { value -> value.contains(query.trim(), true) }
+            }
+            list.addView(text("লোড করা Guest order contact: ${guestOrders.size}  •  এই অনুসন্ধানে: ${visible.size}", 12f, MUTED))
+            visible.forEach { guest ->
+                val card = card()
+                card.addView(text(guest.name.ifBlank { "Guest customer" }, 16f, INK, true))
+                card.addView(text("Order #${guest.orderId}  •  Phone: ${guest.phone}", 12f, MUTED))
+                if (guest.address.isNotBlank()) card.addView(text("Address: ${guest.address}", 12f, MUTED))
+                card.addView(text("Order date: ${guest.createdAt}", 11f, MUTED))
+                list.addView(card, spaced())
+            }
+            status.text = "Guest order contacts • ${guestOrders.size}টি রেকর্ড লোড হয়েছে"
         } else {
             val visible = staff.filter {
                 query.isBlank() || listOf(it.name, it.email, it.role)
@@ -275,6 +299,17 @@ class PeopleManagementActivity : Activity() {
                     rows.forEach { add(listOf(it.name, it.email, it.phone, it.address, it.loyaltyPoints, it.blocked, it.createdAt).joinToString(",") { value -> csv(value) }) }
                 }
                 lines.joinToString("\n")
+            }
+            "guest_orders" -> {
+                val rows = guestOrders.filter {
+                    query.isBlank() || listOf(it.orderId, it.name, it.phone, it.address).any { value -> value.contains(query.trim(), true) }
+                }
+                if (rows.isEmpty()) return noExportRows()
+                val lines = buildList {
+                    add(listOf("Order ID", "Name", "Phone", "Address", "Order Date").joinToString(",") { csv(it) })
+                    rows.forEach { add(listOf(it.orderId, it.name, it.phone, it.address, it.createdAt).joinToString(",") { value -> csv(value) }) }
+                }
+                lines.joinToString("\\n")
             }
             "staff" -> {
                 val rows = staff.filter {
