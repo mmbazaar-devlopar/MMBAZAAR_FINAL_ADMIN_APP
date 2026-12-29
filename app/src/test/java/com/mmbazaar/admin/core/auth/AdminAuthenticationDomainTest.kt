@@ -76,6 +76,61 @@ class AdminAuthenticationDomainTest {
         }
     }
 
+    @Test fun roleActionMatrixMatchesVerifiedBackendRoleGroups() {
+        val admin = AdminPrincipal.AdminAccount("admin-1", isBlocked = false)
+        val manager = AdminPrincipal.StaffAccount("manager-1", AdminRole.MANAGER, isActive = true)
+        val orderManager = AdminPrincipal.StaffAccount(
+            "orders-1", AdminRole.ORDER_MANAGER, isActive = true
+        )
+        val productManager = AdminPrincipal.StaffAccount(
+            "products-1", AdminRole.PRODUCT_MANAGER, isActive = true
+        )
+        val allActions = AdminAction.values().toList()
+
+        allActions.forEach { action ->
+            val expectedAdmin = action !in setOf(
+                AdminAction.MANAGE_SUPPLIER_ACCOUNTING,
+                AdminAction.ACCESS_RESELLER
+            )
+            assertEquals("admin/$action", expectedAdmin, AdminAccessPolicy.allows(admin, action))
+            assertEquals(
+                "manager/$action",
+                action in setOf(
+                    AdminAction.MANAGE_PRODUCTS,
+                    AdminAction.MANAGE_ORDERS,
+                    AdminAction.MANAGE_USERS
+                ),
+                AdminAccessPolicy.allows(manager, action)
+            )
+            assertEquals(
+                "order_manager/$action",
+                action in setOf(AdminAction.MANAGE_ORDERS, AdminAction.MANAGE_USERS),
+                AdminAccessPolicy.allows(orderManager, action)
+            )
+            assertEquals(
+                "product_manager/$action",
+                action == AdminAction.MANAGE_PRODUCTS,
+                AdminAccessPolicy.allows(productManager, action)
+            )
+        }
+    }
+
+    @Test fun blockedInactiveBlankAndMissingPrincipalsFailClosedForEveryAction() {
+        val deniedPrincipals = listOf(
+            AdminPrincipal.AdminAccount("blocked", isBlocked = true),
+            AdminPrincipal.AdminAccount("unknown-block-state", isBlocked = null),
+            AdminPrincipal.StaffAccount("inactive", AdminRole.MANAGER, isActive = false),
+            AdminPrincipal.StaffAccount("unknown-active-state", AdminRole.MANAGER, isActive = null),
+            AdminPrincipal.StaffAccount("", AdminRole.MANAGER, isActive = true)
+        )
+        AdminAction.values().forEach { action ->
+            assertFalse(AdminAccessPolicy.allows(null, action))
+            deniedPrincipals.forEach { principal ->
+                assertFalse("${principal.userId}/$action", AdminAccessPolicy.allows(principal, action))
+            }
+        }
+    }
+
     @Test fun staffIdentityDoesNotDependOnCustomerProfileBlockFlag() = runSuspend {
         val source = FakeIdentitySource(
             user = UserAccessProfile("u-1", "customer", true),
