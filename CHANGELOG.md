@@ -47,3 +47,9 @@
 - Invalid/missing effective markup now disables the affected assignment and clears its customer price instead of leaving stale pricing active.
 - Delivery-policy changes refresh non-overridden assignment delivery charges and preserve explicit overrides.
 - Applied migration `20261229133000_reseller_policy_assignment_reconciliation` to the approved Supabase project.
+
+
+## 2026-12-29 — Reseller authenticated identity and safe catalogue projection
+- Added explicit Auth User UUID binding to Admin-managed Reseller profiles, preserving binding during status changes.
+- Added migration code for unique account binding, active-reseller identity resolution and a caller-scoped catalogue RPC that excludes source cost/base price and Admin-only data.
+- Migration is committed but intentionally not applied to the live Supabase project pending the live-access/security approval gate. Android code remains not verified; no build or test checks were run.
