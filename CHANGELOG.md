@@ -264,3 +264,10 @@
 - Slimmed the bottom dock to 62dp and tightened spacing.
 - Added custom outline icons for all five destinations, replacing placeholder Unicode symbols.
 - Commit: `141fe209f71d88ab390fe5980fc5a9a60d80004f`. Not build/runtime verified.
+
+
+## 2026-12-29 — Project-wide feature-level independence directive
+- Added the owner's binding rule that every meaningful feature and sub-feature across the entire app must be independently owned and maintainable, not only the three business sectors or shell components.
+- Defined feature-owned UI/state/domain/data/permission boundaries, explicit minimal contracts, no hidden/circular coupling, change isolation and failure containment.
+- Added evidence-based acceptance requirements; separate files/folders alone do not prove independence. Applied the directive to all agents and handoff rules.
+- Existing feature boundaries are not retroactively claimed as verified; audit and remediation remain tracked.
