@@ -21,7 +21,7 @@ import java.util.Locale
 
 /** Own Business finance: expenses and its separately recorded customer collection ledger. */
 class OwnFinanceView(context: Context, private val actions: Actions) : ScrollView(context) {
-    interface Actions { fun reload(); fun search(value: String); fun searchCollections(value: String); fun add(title: String, amount: String); fun loadMore() }
+    interface Actions { fun reload(); fun search(value: String); fun searchCollections(value: String); fun add(title: String, amount: String); fun loadMore(); fun loadMoreCollections() }
     private val body = LinearLayout(context).apply {
         orientation = LinearLayout.VERTICAL
         setPadding(dp(20), dp(22), dp(20), dp(28))
@@ -35,6 +35,7 @@ class OwnFinanceView(context: Context, private val actions: Actions) : ScrollVie
     private val collectionRows = LinearLayout(context).apply { orientation = LinearLayout.VERTICAL }
     private val addExpenseButton = button("＋ নতুন খরচ যোগ করুন") { showAddDialog() }
     private val loadMoreButton = button("আরও দেখুন") { actions.loadMore() }
+    private val loadMoreCollectionsButton = button("আরও collection দেখুন") { actions.loadMoreCollections() }
 
     init {
         isFillViewport = true
@@ -68,7 +69,7 @@ class OwnFinanceView(context: Context, private val actions: Actions) : ScrollVie
         }
         body.addView(collectionSearch, spaced())
         body.addView(button("Collection CSV শেয়ার") { shareCollectionsReport() }, spaced())
-        body.addView(collectionRows, spaced())
+        body.addView(collectionRows, spaced()); body.addView(loadMoreCollectionsButton, spaced())
         addView(body)
     }
 
@@ -106,7 +107,9 @@ class OwnFinanceView(context: Context, private val actions: Actions) : ScrollVie
             else -> "লোড করা ${state.collections.size}টি collection record"
         }
         collectionStatus.setTextColor(if (state.collectionsError != null) DANGER else MUTED)
-        collectionTotal.text = "সাম্প্রতিক ৫০ রেকর্ডের মোট: ${money.format(state.recentCollectionTotal)}"
+        collectionTotal.text = "লোড হওয়া ${state.collections.size} রেকর্ডের মোট: ${money.format(state.recentCollectionTotal)}"
+        loadMoreCollectionsButton.isEnabled = !state.collectionsLoading && state.collectionsHasMore
+        loadMoreCollectionsButton.visibility = if (state.collectionsHasMore) VISIBLE else GONE
         collectionRows.removeAllViews()
         state.visibleCollections.forEach { row ->
             val card = card()
