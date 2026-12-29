@@ -359,3 +359,10 @@ The owner requires silent autonomous execution. Do not send routine progress, mi
 - All four Own migrations `20261229150000`–`20261229153000` remain NOT APPLIED to live Supabase. Do not claim the corresponding RPC integrations are live-ready. No production schema/data changes were made.
 - Mixed baskets, order lifecycle writes, refunds, courier booking and delivery/payment allocation remain blocked on approved rules/contracts. The read-only Own order projection intentionally excludes mixed baskets.
 - Continue with the next safe Own Business capability. Do not redo products, inventory, purchases, finance expense isolation or the completed read-only order UI. Routine tests/builds remain paused by owner instruction; source is NOT VERIFIED.
+
+
+### Own Business customer directory — 2026-12-29
+
+- Added dedicated Own customer contact domain/repository/controller/view and navigation. The read-only directory is paginated, search-debounced and supports CSV export.
+- Backend migration `20261229154000_own_business_customer_contact_projection.sql` derives contacts only from fully Own-owned orders. Grouping prefers user ID, then normalized phone, then order ID. Mixed/unclassified orders are excluded.
+- Migration is NOT APPLIED to live Supabase; no customer data was changed. The directory is not a customer master and does not support identity/profile mutations. Source is CODE COMPLETE / NOT VERIFIED.
