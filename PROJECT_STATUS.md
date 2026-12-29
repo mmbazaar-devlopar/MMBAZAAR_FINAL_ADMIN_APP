@@ -672,3 +672,8 @@ Purchase entry, validation and guarded purchase RPC remain in place. Added recen
 ### OWN-005 Orders — read-only capability CODE COMPLETE / NOT VERIFIED
 
 Expanded item-aware search, added completed/returned/refunded/failed filters, retained read-only customer/order/item/status-history detail, and added CSV order export. Customer order totals are not represented as cash or revenue. Order mutation/refund/delete and Supplier fulfillment actions remain blocked until their business ownership and guarded backend contracts are approved. No tests/builds run per owner instruction.
+
+
+### OWN-006 Sales, Collections and Delivery
+
+Own customer collection ledger now has separate search by order/method/reference/note and CSV export. The screen still clearly limits totals to the latest 50 records. Payment-channel attribution, collection write/reconciliation, delivery payer and delivery-cost allocation remain blocked on confirmed business/backend contracts. No sales revenue or cash is inferred from order totals. Collection read/search/export slice CODE COMPLETE / NOT VERIFIED; full capability BLOCKED in remaining sub-capabilities.
