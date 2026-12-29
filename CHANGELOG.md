@@ -107,3 +107,7 @@
 ## 2026-12-29 — Own Dashboard order overview
 - Connected the isolated all-Own order read model to the Own Dashboard and added order count plus stored order total, explicitly labeled as neither cash received nor revenue.
 - Mixed/unclassified orders remain excluded and no financial recognition is inferred. Backend migration remains pending.
+
+
+## 2026-12-29 — Own Dashboard aggregate query
+- Added a small guarded all-Own order summary RPC and switched the dashboard away from loading the entire order queue for two metrics. No revenue/cash label is inferred; migration is pending.
