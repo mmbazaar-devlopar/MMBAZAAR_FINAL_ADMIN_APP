@@ -32,10 +32,10 @@ begin
   from public.own_customer_collections c
   join public.orders o on o.id = c.order_id
   where jsonb_typeof(o.items) = 'array'
-    and jsonb_array_length(o.items) > 0
+    and jsonb_array_length(case when jsonb_typeof(o.items) = 'array' then o.items else '[]'::jsonb end) > 0
     and not exists (
       select 1
-      from jsonb_array_elements(o.items) item
+      from jsonb_array_elements(case when jsonb_typeof(o.items) = 'array' then o.items else '[]'::jsonb end) item
       where jsonb_typeof(item) <> 'object'
          or nullif(btrim(item->>'id'), '') is null
          or not exists (
