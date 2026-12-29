@@ -19,6 +19,8 @@ import com.mmbazaar.admin.feature.resellerbusiness.profiles.presentation.Reselle
 import com.mmbazaar.admin.feature.resellerbusiness.profiles.domain.ResellerProfile
 import com.mmbazaar.admin.feature.resellerbusiness.eligibility.presentation.ResellerEligibilityController
 import com.mmbazaar.admin.feature.resellerbusiness.eligibility.presentation.ResellerEligibilityView
+import com.mmbazaar.admin.feature.resellerbusiness.orders.presentation.ResellerOrderController
+import com.mmbazaar.admin.feature.resellerbusiness.orders.presentation.ResellerOrdersView
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
@@ -40,12 +42,14 @@ class ResellerBusinessActivity : Activity() {
     }
     private val profileController by lazy { ResellerProfileController(requireNotNull(app.resellerProfileRepository), scope) }
     private val eligibilityController by lazy { ResellerEligibilityController(requireNotNull(app.resellerEligibilityRepository), scope) }
+    private val orderController by lazy { ResellerOrderController(requireNotNull(app.resellerOrderRepository), scope) }
 
     private lateinit var content: LinearLayout
     private var policyView: ResellerPolicyView? = null
     private var catalogueView: ResellerCatalogueView? = null
     private var profileView: ResellerProfileView? = null
     private var eligibilityView: ResellerEligibilityView? = null
+    private var ordersView: ResellerOrdersView? = null
     private var renderJob: Job? = null
 
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -92,6 +96,9 @@ class ResellerBusinessActivity : Activity() {
             })
             addView(Button(this@ResellerBusinessActivity).apply {
                 text = "নীতি ও সেটিংস"; isAllCaps = false; setOnClickListener { showPolicies() }
+            })
+            addView(Button(this@ResellerBusinessActivity).apply {
+                text = "অর্ডার"; isAllCaps = false; setOnClickListener { showOrders() }
             })
             addView(Button(this@ResellerBusinessActivity).apply {
                 text = "সেক্টর"; isAllCaps = false; setOnClickListener { finish() }
@@ -161,6 +168,22 @@ class ResellerBusinessActivity : Activity() {
         content.addView(requireNotNull(eligibilityView), LinearLayout.LayoutParams(-1, -1))
         renderJob = scope.launch { eligibilityController.state.collect { eligibilityView?.render(it) } }
         eligibilityController.load()
+    }
+
+    private fun showOrders() {
+        renderJob?.cancel()
+        if (ordersView == null) {
+            ordersView = ResellerOrdersView(this, object : ResellerOrdersView.Actions {
+                override fun reload() = orderController.load()
+                override fun search(query: String) = orderController.search(query)
+                override fun next() = orderController.nextPage()
+                override fun previous() = orderController.previousPage()
+            })
+        }
+        content.removeAllViews()
+        content.addView(requireNotNull(ordersView), LinearLayout.LayoutParams(-1, -1))
+        renderJob = scope.launch { orderController.state.collect { ordersView?.render(it) } }
+        orderController.load()
     }
 
     private fun showPolicies() {
