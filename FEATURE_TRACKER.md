@@ -708,3 +708,14 @@ Fresh read-only inspection of the final Supabase project `bxffcrmelmrtircrmipp` 
 A distinct staff sign-in blocker was verified. `public.staff` has only `staff_admin_all`, guarded by `private.can_manage_staff()`, and no self-read policy. The Target `SupabaseAuthClient.findStaffAccessProfile()` requests the signed-in user's own staff row. A non-Admin staff user cannot satisfy the existing staff policy, so the resolver sees no staff row and denies access. `public.users` self-select policy does not grant staff-table access. Do not alter live RLS without owner approval. Admin identity path remains eligible for further implementation/testing; staff login requires an approved self-read RLS contract.
 
 Evidence: live function definitions for `private.current_admin_role`, `private.is_admin`, `private.can_manage_products`, `private.can_manage_orders`, `private.can_manage_users`; current RLS policy definitions for `public.users` and `public.staff`; authenticated table grants. No backend mutation, authenticated user test or app runtime test was performed.
+
+
+## CORE-002 Own Business workspace integration — 2026-12-29
+
+**Status:** `MIGRATED` source integration only; `TESTING` / runtime and acceptance NOT VERIFIED.
+
+Added `OwnBusinessWorkspaceActivity` as a non-exported, Admin-only authenticated workspace. `MainActivity` routes only a server-resolved `AdminAccount` whose client policy allows both product and order management. The workspace rechecks the in-memory authenticated principal and applies action policy again before each feature route. It does not expose Staff, Supplier or Reseller routes. Sign-out returns to the sign-in activity.
+
+Connected the existing canonical feature components/controllers/repositories for Own Products, Inventory, Purchases and read-only Orders. Product image selection uses the platform document picker and the existing bounded JPEG/EXIF image reader; no broad storage permission was added. Purchases use the purchase repository/RPC adapter; stock adjustment remains inventory-owned; Orders remains read-only and its amount is not labelled as cash received or revenue. No new business data owner or backend contract was introduced.
+
+Target files: `OwnBusinessWorkspaceActivity.kt`, `MainActivity.kt`, `AndroidManifest.xml`. The Activity is `exported=false`. Backend/RLS and production data were not changed. Build/lint/JUnit/UI/device and authenticated integration tests are NOT RUN because Gradle and Android SDK are unavailable in this environment. CORE-002 remains NOT VERIFIED / NOT ACCEPTED; do not treat this integration as app completion.
