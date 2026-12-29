@@ -18,6 +18,7 @@ import com.mmbazaar.admin.core.security.AdminPrincipal
 /** Global sector entry. Each business sector opens its own independent workspace. */
 class BusinessSectorActivity : Activity() {
     private val app get() = application as AdminApplication
+    private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate)
     private var principal: AdminPrincipal? = null
 
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -29,6 +30,11 @@ class BusinessSectorActivity : Activity() {
             return
         }
         render()
+    }
+
+    override fun onDestroy() {
+        scope.cancel()
+        super.onDestroy()
     }
 
     private fun render() {
@@ -81,13 +87,11 @@ class BusinessSectorActivity : Activity() {
             isAllCaps = false
             setOnClickListener {
                 val coordinator = app.authRuntime?.sessionCoordinator ?: return@setOnClickListener
-                Thread {
-                    runCatching { kotlinx.coroutines.runBlocking { coordinator.signOut() } }
-                    runOnUiThread {
-                        startActivity(Intent(this@BusinessSectorActivity, MainActivity::class.java))
-                        finish()
-                    }
-                }.start()
+                scope.launch {
+                    runCatching { coordinator.signOut() }
+                    startActivity(Intent(this@BusinessSectorActivity, MainActivity::class.java))
+                    finish()
+                }
             }
         })
         setContentView(ScrollView(this).apply { addView(root) })
