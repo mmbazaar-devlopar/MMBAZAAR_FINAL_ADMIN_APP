@@ -150,6 +150,58 @@ class OwnFinanceView(context: Context, private val actions: Actions) : ScrollVie
 
     private var currentExpenses: List<com.mmbazaar.admin.feature.ownbusiness.finance.domain.OwnExpense> = emptyList()
 
+    private fun showAddCollectionDialog() {
+        val orderId = inputField("Own order ID")
+        val amount = inputField("সংগ্রহের পরিমাণ (৳)", InputType.TYPE_CLASS_NUMBER or InputType.TYPE_NUMBER_FLAG_DECIMAL)
+        val method = inputField("পেমেন্টের মাধ্যম (Cash / bKash / Nagad)")
+        val reference = inputField("Transaction reference (ঐচ্ছিক)")
+        val note = inputField("নোট (ঐচ্ছিক)")
+        val fields = LinearLayout(context).apply {
+            orientation = LinearLayout.VERTICAL
+            setPadding(dp(20), dp(8), dp(20), dp(4))
+            listOf(orderId, amount, method, reference, note).forEach { addView(it, spaced()) }
+            addView(label("শুধু সম্পূর্ণ Own Business অর্ডারে প্রকৃত প্রাপ্ত অর্থ রেকর্ড হবে। এটি নিজে থেকে অর্ডার Paid/Delivered বা Revenue করবে না।", 12f, MUTED), spaced())
+        }
+        val dialog = AlertDialog.Builder(context)
+            .setTitle("গ্রাহকের পেমেন্ট সংগ্রহ")
+            .setView(fields)
+            .setNegativeButton("বাতিল", null)
+            .setPositiveButton("সংরক্ষণ", null)
+            .create()
+        dialog.setOnShowListener {
+            dialog.getButton(AlertDialog.BUTTON_POSITIVE).setOnClickListener {
+                val cleanOrder = orderId.text.toString().trim()
+                val cleanMethod = method.text.toString().trim()
+                val parsed = runCatching { java.math.BigDecimal(amount.text.toString().trim()) }.getOrNull()
+                when {
+                    cleanOrder.isBlank() -> orderId.error = "অর্ডার আইডি লিখুন।"
+                    parsed == null || parsed <= java.math.BigDecimal.ZERO || parsed.scale() > 2 -> amount.error = "শূন্যের বেশি পরিমাণ লিখুন (সর্বোচ্চ ২ দশমিক)।"
+                    cleanMethod.isBlank() -> method.error = "পেমেন্টের মাধ্যম লিখুন।"
+                    else -> {
+                        AlertDialog.Builder(context)
+                            .setTitle("সংগ্রহ নিশ্চিত করুন")
+                            .setMessage("Order: " + cleanOrder + "\nAmount: " + parsed.toPlainString() + "\nMethod: " + cleanMethod + "\nএটি একটি প্রকৃত পেমেন্ট সংগ্রহ রেকর্ড হিসেবে সংরক্ষণ হবে।")
+                            .setNegativeButton("ফিরে যান", null)
+                            .setPositiveButton("নিশ্চিত ও সংরক্ষণ") { _, _ ->
+                                actions.recordCollection(cleanOrder, parsed.toPlainString(), cleanMethod, reference.text.toString(), note.text.toString())
+                                dialog.dismiss()
+                            }
+                            .show()
+                    }
+                }
+            }
+        }
+        dialog.show()
+    }
+
+    private fun inputField(hintText: String, type: Int = InputType.TYPE_CLASS_TEXT) =
+        EditText(context).apply {
+            hint = hintText
+            inputType = type
+            setSingleLine(true)
+            textSize = 15f
+        }
+
     private fun shareExpenseReport() {
         if (currentExpenses.isEmpty()) return
         val csv = buildString {
