@@ -211,3 +211,9 @@
 - Added a fixed bottom navigation bar for Overview, Businesses, Admin (when authorized) and Sign out.
 - Preserved existing sector access checks and navigation targets; no backend or business-data changes.
 - Source remains NOT VERIFIED; no build/device checks were run.
+
+## 2026-12-29 — Login and official logo correction
+- Replaced the teal placeholder-style logo with the original golden MM BAZAAR shopping-bag image sourced from the Main Website assets.
+- Updated shared Admin branding and launcher icons to use the gold logo.
+- Simplified the login screen and removed its page-level scrolling container and excess copy; authentication behavior was preserved.
+- Build/device verification is pending.
