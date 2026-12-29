@@ -198,3 +198,11 @@ The authenticated catalogue projection also returns the configured delivery-char
 - Existing `public.orders` is preserved. The new Admin order queue, dashboard summary, customer contact projection and customer collection validation/read functions now target `own_business.orders` / `order_items` / `customer_collections`.
 - Customer collection order foreign key is added after copying verified all-Own orders. Mixed, malformed, empty and unclassified legacy orders are not copied.
 - This migration does not implement customer checkout intake or order lifecycle mutations. The existing User App/Website checkout RPC is absent from final Supabase, and delivery/price/tax/coupon/payment/mixed-basket rules remain unresolved. Migration is NOT APPLIED to live Supabase.
+
+
+## Own Business actual delivery expense ledger — 2026-12-29
+
+- Added migration `20261229159400_own_business_delivery_expense_ledger.sql` creating `own_business.delivery_expenses` with a Finance-guarded paginated read RPC and append-only actual-cost recording RPC.
+- Each record is tied to a canonical Own order and stores actual incurred amount, optional provider/tracking reference, note, timestamp and authenticated Admin actor. Direct table access is revoked.
+- Android Own Finance now supports confirmation-gated recording, paginated history and CSV export. This ledger is explicitly actual courier/provider cost, separate from customer delivery charge, customer collection and general expenses. No courier booking/provider integration or customer charge formula is inferred.
+- Migration is NOT APPLIED to live Supabase; source is CODE COMPLETE / NOT VERIFIED.
