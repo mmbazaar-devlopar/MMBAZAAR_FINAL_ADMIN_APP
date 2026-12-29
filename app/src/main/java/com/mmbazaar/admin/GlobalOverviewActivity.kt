@@ -105,7 +105,7 @@ class GlobalOverviewActivity : Activity() {
         body.addView(metric("Supplier tracking রেকর্ড নেই", data.supplierUnrecordedRows.toString()))
         body.addView(metric("Supplier order হয়নি", data.supplierNotOrderedRows.toString()))
         body.addView(text(
-            "গুরুত্বপূর্ণ: Supplier-order rows হলো order × supplier রেকর্ড, unique customer order নয়। এই Overview-তে কোনো আর্থিক যোগফল বা sector cross-subsidy দেখানো হয় না।",
+            "গুরুত্বপূর্ণ: Supplier-order rows হলো explicit order-time supplierId snapshot-ভিত্তিক order × supplier রেকর্ড, unique customer order নয়; snapshot না থাকলে row auto-assign হয় না। এই Overview-তে কোনো আর্থিক যোগফল বা sector cross-subsidy দেখানো হয় না।",
             12f, MUTED
         ), spaced())
     }
