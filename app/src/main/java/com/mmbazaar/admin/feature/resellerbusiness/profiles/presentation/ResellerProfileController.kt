@@ -7,6 +7,7 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.launch
+import java.math.BigDecimal
 
 class ResellerProfileController(
     private val repo: SupabaseResellerProfileRepository,
@@ -30,7 +31,7 @@ class ResellerProfileController(
 
     fun save(
         id: String, name: String, phone: String, whatsapp: String, email: String,
-        address: String, status: String, notes: String
+        address: String, status: String, notes: String, markup: String
     ) {
         scope.launch {
             try {
@@ -38,12 +39,16 @@ class ResellerProfileController(
                 require(status in setOf("pending", "approved", "active", "suspended", "rejected")) {
                     "Status সঠিক নয়।"
                 }
+                val markupValue = markup.trim().takeIf(String::isNotEmpty)?.toBigDecimalOrNull()
+                require(markup.isBlank() || (markupValue != null && markupValue >= BigDecimal.ZERO)) {
+                    "রিসেলার মার্কআপ সঠিক নয়।"
+                }
                 mutable.value = mutable.value.copy(saving = true, error = null, message = null)
                 repo.save(
                     ResellerProfile(
                         id = id, displayName = name.trim(), phone = phone.trim(),
                         whatsapp = whatsapp.trim(), email = email.trim(), address = address.trim(),
-                        status = status, adminNotes = notes.trim()
+                        status = status, adminNotes = notes.trim(), markupPercent = markupValue
                     )
                 )
                 val refreshed = repo.load()
@@ -61,6 +66,7 @@ class ResellerProfileController(
     fun changeStatus(profile: ResellerProfile, status: String) =
         save(
             profile.id, profile.displayName, profile.phone, profile.whatsapp, profile.email,
-            profile.address, status, profile.adminNotes
+            profile.address, status, profile.adminNotes,
+            profile.markupPercent?.toPlainString().orEmpty()
         )
 }
