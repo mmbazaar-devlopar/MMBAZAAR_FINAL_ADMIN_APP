@@ -501,3 +501,10 @@ Target implementation commit: 380a940bcba6549a33a7bc89bf28b98bdf58a5c4; test com
 - Files were fetched before each write and reread after each write. Tests/build/runtime/RLS were NOT RUN. No backend/database/production change and no APK build.
 - CORE-001 remains IN PROGRESS / NOT VERIFIED / NOT ACCEPTED. Existing live `private.is_admin()` blocked-Admin enforcement issue remains unresolved; business workspaces stay closed.
 - Next: continue safe CORE-001 auth contract hardening and source-level verification; do not change live authorization functions/settings without owner approval. Continue unrelated ready capabilities where their own contracts and security boundaries permit.
+
+
+## CORE-001 token expiry integer validation — 2026-12-29
+
+The shared Supabase Auth token parser now accepts `expires_at` and `expires_in` only as non-negative integral JSON numbers representable by a signed 64-bit integer. Fractional, quoted-string, missing, zero-lifetime, expired and out-of-range values fail closed before token persistence. Added regression test-source cases for fractional, string and overflow expiry values. This tightens response parsing only; it does not change the Supabase backend or live authorization.
+
+Target commits: implementation 0dc8c82995e43fd77357857d5692300649d19290; tests e99e9799c50c89a6c30a8b11469ff7d10a2a3be0. Both files were fetched before their sequential writes and reread with exact content equality. Repository JUnit/Gradle/Android compile and runtime tests remain NOT RUN; no supported Android toolchain is available in this execution environment. No backend/database/production change and no APK build. CORE-001 remains IN PROGRESS / NOT VERIFIED / NOT ACCEPTED. The live blocked-Admin server predicate issue remains unresolved; business workspaces remain closed.
