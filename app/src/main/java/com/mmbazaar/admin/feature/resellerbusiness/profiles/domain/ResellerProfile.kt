@@ -12,6 +12,8 @@ data class ResellerStatusHistoryItem(
 data class ResellerProfile(
     val id: String,
     val displayName: String,
+    val businessName: String = "",
+    val websiteUrl: String = "",
     val phone: String,
     val whatsapp: String,
     val email: String,
