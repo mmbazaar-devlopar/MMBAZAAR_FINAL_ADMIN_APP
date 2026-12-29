@@ -186,3 +186,9 @@ Status: source CODE COMPLETE / NOT VERIFIED; migration NOT APPLIED.
 - [x] Enable biometric action only when a strong biometric is enrolled and available.
 - [ ] Build and verify on Android hardware with enrolled fingerprint and without biometric enrollment.
 - [ ] Confirm session persistence/expiry behavior and verify that biometric unlock never bypasses server-side Admin permission checks.
+
+
+## Login visual refresh — Soft Circles
+- [x] Apply the selected light ivory background with soft circular shapes, subtle gold rings and dotted print accents.
+- [x] Restyle login card, input fields, sign-in button and biometric action to match the champagne-gold palette.
+- [ ] Build and verify the login layout on target Android devices, including keyboard and small-screen behavior.
