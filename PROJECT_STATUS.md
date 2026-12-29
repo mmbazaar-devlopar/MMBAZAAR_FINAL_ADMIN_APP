@@ -417,3 +417,5 @@ Changed files: `app/src/main/java/com/mmbazaar/admin/core/auth/SupabaseAuthClien
 The shared Auth gateway now rejects feature-provided Authorization, apikey, Host, Proxy-Authorization and Cookie headers case-insensitively before sending a request. Feature adapters can continue to supply non-security headers (for example Range and Prefer) but cannot override the session bearer token, publishable key or request host. Added a focused JUnit test source for rejection/no network call.
 
 Target main commit: `9e091bbb59dead4285d8f8ae7b856053f0e97891`. JUnit/Gradle/Android build NOT RUN because Gradle/wrapper and Android SDK are unavailable. No live network call or backend/database/production change. CORE-001 remains IN PROGRESS / NOT VERIFIED.
+
+**Toolchain check for this batch:** `gradle :app:testDebugUnitTest` was attempted and returned exit 127 (`gradle: command not found`); `./gradlew` is absent; `ANDROID_HOME` and `ANDROID_SDK_ROOT` are unset. A separate temporary Kotlin/JDK probe of the fake `HttpURLConnection` redirect/header behavior compiled and passed 4 assertions; this is not the repository JUnit suite or Android compilation.
