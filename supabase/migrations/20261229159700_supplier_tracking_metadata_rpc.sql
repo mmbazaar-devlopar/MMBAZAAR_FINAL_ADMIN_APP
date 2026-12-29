@@ -71,6 +71,8 @@ $$;
 
 revoke all on function private.admin_update_supplier_fulfillment_tracking_impl(text,text,text,text,text,text)
   from public, anon;
+grant execute on function private.admin_update_supplier_fulfillment_tracking_impl(text,text,text,text,text,text)
+  to authenticated;
 
 create or replace function public.admin_update_supplier_fulfillment_tracking(
   p_order_id text,
