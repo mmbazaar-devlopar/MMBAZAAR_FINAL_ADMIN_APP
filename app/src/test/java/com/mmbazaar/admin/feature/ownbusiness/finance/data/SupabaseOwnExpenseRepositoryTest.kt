@@ -162,4 +162,17 @@ class SupabaseOwnExpenseRepositoryTest {
         }
     }
 
+    @Test fun recordCustomerCollectionUsesGuardedOwnCollectionRpc() = runBlocking {
+        val gateway = FakeGateway(ArrayDeque(listOf(SupabaseHttpResponse(200, "\"collection-1\""))))
+        SupabaseOwnExpenseRepository(gateway) { "admin-1" }.recordCustomerCollection(
+            "O-100", BigDecimal("500.25"), "bKash", "TX-1", "Paid by customer"
+        )
+        val request = gateway.requests.single()
+        assertEquals("POST", request.method)
+        assertEquals("/rest/v1/rpc/admin_record_own_customer_collection", request.pathAndQuery)
+        assertTrue(request.body!!.contains("\"p_order_id\":\"O-100\""))
+        assertTrue(request.body!!.contains("\"p_amount\":\"500.25\""))
+        assertTrue(request.body!!.contains("\"p_method\":\"bKash\""))
+    }
+
 }
