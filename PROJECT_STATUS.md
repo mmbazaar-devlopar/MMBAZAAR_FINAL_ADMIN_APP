@@ -657,3 +657,8 @@ Added richer product cards (selling/previous price, category, brand, description
 ### OWN-002 Products — CODE COMPLETE / NOT VERIFIED
 
 Completed catalogue UI and code scope: list, search across metadata/category, category and active/inactive filters, create/edit, guarded active toggle, category assignment, product metadata, secure HTTPS image previews, bounded image selection/compression/upload and two-decimal currency validation. Catalogue writes remain guarded RPC-only; stock and purchase cost are excluded. Verification is intentionally not run under current owner instruction.
+
+
+### OWN-003 Inventory — CODE COMPLETE / NOT VERIFIED
+
+Inventory now includes current own stock and stock value, guarded stock adjustment, and purchase/adjustment history via the deployed `admin_get_own_inventory_summary` RPC. History is searchable and includes adjustment stock-before/after, unit cost snapshot, vendor, invoice, note/reason and timestamp. CSV history sharing added. Financial summary fields in the RPC are intentionally ignored. No tests/builds run per owner instruction.
