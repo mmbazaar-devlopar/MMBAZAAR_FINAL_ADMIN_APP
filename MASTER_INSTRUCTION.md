@@ -19,9 +19,13 @@ Never create, switch to, push to or work on another branch. Never create a PR. D
 
 Do not add GitHub Actions workflows. The only permitted workflow is the existing **Admin App Low Device APK Build**. Do not build or trigger an APK unless the business owner explicitly requests it.
 
-## 3. Mandatory documentation
+## 3. Mandatory documentation and new-chat resume protocol
 
-Before every project task, read the complete:
+**Continuation fast path (mandatory for every new chat/session):** Do not restart the project audit merely because the conversation changed. First read the latest `docs/AGENT_HANDOFF.md` checkpoint, the current active-module/open-gates section of `PROJECT_STATUS.md`, and the relevant active-module entries in `FEATURE_TRACKER.md`. Then inspect Target `main` latest commit and Git status (including uncommitted changes if a working checkout is available). Continue from the recorded active module and exact next task. Reopen only the source files, contracts, policies or tests needed for that task. Do not repeat completed audits, re-read unrelated modules, or redo verified work.
+
+**Full-document rule:** On the first-ever project session, when a required document has materially changed, when its content is needed for a decision, or when the handoff is missing/stale/contradictory, read the complete applicable mandatory documents below. A new chat by itself is not a reason to repeat a full project audit. Never infer Git status from an old handoff: check the latest repository state before writing. If handoff and source disagree, source/Git evidence wins and the handoff must be corrected.
+
+Before implementation or any consequential project decision, read the complete:
 1. attached/canonical `MASTER_INSTRUCTION.md`;
 2. `PROJECT_GUIDE.md`;
 3. `docs/MASTER_ARCHITECTURE.md`;
