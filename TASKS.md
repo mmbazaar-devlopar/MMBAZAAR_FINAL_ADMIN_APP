@@ -205,3 +205,10 @@ Status: source CODE COMPLETE / NOT VERIFIED; migration NOT APPLIED.
 - [x] Add a compact settings gear to the authenticated Home header, before the SECURE badge.
 - [x] Connect it to existing permission-gated Admin destinations and sign-out; no placeholder action was added.
 - [ ] Build/runtime verification remains pending under owner instruction.
+
+
+### Header action rail — 2026-12-29
+- [x] Move Profile, Settings and Notifications into a vertically stacked top-right header rail.
+- [x] Keep branding in the wider left header column.
+- [x] Wire Profile to current session identity/sign-out, Settings to existing menu, Notifications to permission-gated Activity & Alerts.
+- [ ] Build/runtime verification (paused by owner instruction).
