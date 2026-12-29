@@ -88,7 +88,7 @@ class OwnFinanceView(context: Context, private val actions: Actions) : ScrollVie
         val money = NumberFormat.getCurrencyInstance(Locale("bn", "BD"))
         totals.text = "লোড হওয়া খরচ: ${money.format(state.loadedExpenseTotal)} • দেখানো: ${state.visibleExpenses.size}টি / ${money.format(state.visibleExpenseTotal)}"
         totals.setTextColor(INK)
-        financeSummary.text = "Customer collections (লোড হওয়া): ${money.format(state.recentCollectionTotal)}\\nBusiness expenses (লোড হওয়া): ${money.format(state.loadedExpenseTotal)}\\nCollection records: ${state.collections.size}টি • Expense records: ${state.expenses.size}টি\\nএটি পৃথক ledger-এর সারাংশ, Profit বা Cash Balance নয়। আরও রেকর্ড লোড হলে মোট পরিবর্তিত হবে।"
+        financeSummary.text = "Customer collections (লোড হওয়া): ${money.format(state.recentCollectionTotal)}\nBusiness expenses (লোড হওয়া): ${money.format(state.loadedExpenseTotal)}\nCollection records: ${state.collections.size}টি • Expense records: ${state.expenses.size}টি\nএটি পৃথক ledger-এর সারাংশ, Profit বা Cash Balance নয়। আরও রেকর্ড লোড হলে মোট পরিবর্তিত হবে."
         financeSummary.setTextColor(INK)
         financeSummary.setPadding(dp(14), dp(12), dp(14), dp(12))
         financeSummary.background = android.graphics.drawable.GradientDrawable().apply {
@@ -177,8 +177,6 @@ class OwnFinanceView(context: Context, private val actions: Actions) : ScrollVie
         }
         context.startActivity(Intent.createChooser(intent, "Collection রিপোর্ট শেয়ার করুন"))
     }
-
-    private fun csvCell(value: String): String = "\"" + value.replace("\"", "\"\"") + "\""
 
     private fun card() = LinearLayout(context).apply {
         orientation = LinearLayout.VERTICAL; setPadding(dp(14), dp(12), dp(14), dp(12))
