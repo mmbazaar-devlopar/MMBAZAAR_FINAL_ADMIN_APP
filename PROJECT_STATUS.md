@@ -1220,3 +1220,10 @@ Still incomplete: authenticated reseller account binding, client-safe per-resell
 - Increased the login-only MM BAZAAR wordmark to 25sp and switched it to the heavy sans-serif black typeface.
 - Strengthened the wordmark shadow while keeping shared branding defaults unchanged on other screens.
 - No logo asset, authentication, biometric or database behavior changed. Build/device verification pending.
+
+
+## Login brand hierarchy and logo weight — 2026-12-30
+- Reworked the login wordmark into a centered two-line lockup: `MM` directly above `BAZAAR`.
+- Applied a metallic gold vertical highlight gradient to the login wordmark while preserving its existing heavy typeface and 5dp shadow radius/offsets.
+- Reinforced the existing gold logo by tightly layering the same source artwork three times with sub-dp offsets; original asset, dimensions and proportions remain unchanged. Shared non-login wordmark layout remains unchanged.
+- No authentication, navigation, database or business logic changed. Build/device rendering verification pending.
