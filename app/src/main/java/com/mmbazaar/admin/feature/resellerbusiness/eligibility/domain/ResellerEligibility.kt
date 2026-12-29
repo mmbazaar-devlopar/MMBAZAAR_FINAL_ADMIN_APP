@@ -20,7 +20,8 @@ data class ResellerEligibilityProduct(
     val eligible: Boolean,
     val markupPercent: BigDecimal?,
     val customerPrice: BigDecimal?,
-    val deliveryCharge: BigDecimal?
+    val deliveryCharge: BigDecimal?,
+    val deliveryChargeOverride: BigDecimal?
 )
 
 data class ResellerEligibilityState(
