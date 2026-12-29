@@ -49,23 +49,24 @@ MM BAZAAR is the direct owner and operator of Own Business. Its products are MM 
 - The backend must provide a reliable product/order-item ownership relationship so the app can identify orders containing MM BAZAAR-owned products and keep mixed/unclassified rows safe. Do not guess from `source`, `order_source`, product title or current supplier catalogue.
 - This ownership decision confirms who is responsible; it does not invent delivery provider, delivery charge amount/payer allocation for mixed baskets, payment verification, revenue recognition, refund formula or status-transition rules where those operational contracts remain undefined.
 
-## 3. MM BAZAAR (Supplier) — confirmed workflow
+## 3. MM BAZAAR (Supplier) — confirmed end-to-end workflow
 
-1. Supplier products are imported into Admin App through supplier APIs.
-2. Customers order through MM BAZAAR User App or Website.
-3. MM BAZAAR forwards the order to the supplier via WhatsApp or supplier app, according to the supported supplier workflow.
-4. MM BAZAAR pays supplier delivery charge upfront where required.
-5. Supplier delivers and collects customer payment.
-6. Supplier retains the agreed product price and remits MM BAZAAR's configured profit/commission by approved methods such as bKash, Nagad or cash.
+1. **Supplier catalogue import:** Each supplier's product catalogue and available product details are obtained from that supplier's API and brought into the MM BAZAAR Admin App's separate Supplier Business catalogue. Supplier identity and source-product identifiers must be retained so catalogue records are traceable to the correct supplier. Do not invent missing API fields or expose supplier API secrets in the Android app.
+2. **Customer order acquisition:** Customers place orders through the MM BAZAAR User App or MM BAZAAR Website. Those customer orders must flow into the Supplier model/workspace in the MM BAZAAR Admin App when they concern supplier-owned catalogue products. The order must retain its supplier and product attribution.
+3. **Admin-to-supplier order handoff:** MM BAZAAR manages the supplier order in its Admin App Supplier model and forwards the order to the relevant supplier using WhatsApp or the supplier's own app, according to that supplier's supported channel. The supplier-facing handoff must include the required customer, delivery and ordered-product details. A WhatsApp handoff or supplier-app handoff is an operational supplier order, not an Own Business order.
+4. **Supplier fulfilment and customer collection:** The supplier delivers the product directly to the customer and collects the customer's payment. MM BAZAAR does not treat that supplier-collected customer payment/COD as money received by MM BAZAAR.
+5. **Supplier retains its product amount and remits MM BAZAAR's share:** The supplier retains its agreed product amount/entitlement. The supplier then pays MM BAZAAR's agreed profit/commission share through bKash, Nagad or cash. Each actual remittance must be recorded and reconciled against the relevant supplier receivable.
+6. **Delivery-charge exception:** Any delivery charge paid by MM BAZAAR upfront, charged to a supplier, or otherwise allocated must be represented separately only where the supplier agreement/actual transaction confirms it. Do not assume a universal payer or deduction rule.
 
 ### 3.1 Accounting ownership and separation
 
-- MM BAZAAR does not directly collect customer payment or pay the supplier product price for this supplier flow.
+- Supplier catalogue products remain supplier-owned; MM BAZAAR operates the marketplace/order handoff and tracks its contractual profit share.
+- MM BAZAAR does not directly collect the supplier's customer COD and does not treat the supplier's retained product amount as MM BAZAAR Cash Received or Revenue.
 - Supplier-collected customer COD is never MM BAZAAR Cash Received or MM BAZAAR Revenue.
-- Supplier delivery charge paid upfront is a separate expense. Do not assume it is charged to the customer or deducted from supplier profit.
-- Track supplier product price, Earned Profit, actual received profit/remittance, Supplier Receivable, settlement history, adjustments and delivery charge separately.
-- Keep Own and Supplier flows separately identifiable.
-- Use the authoritative configured profit percentage and verify the actual calculation basis against the current supplier agreement, integration and backend before changing formulas.
+- The supplier's retained product amount, MM BAZAAR Earned Profit, actual received profit/remittance, Supplier Receivable and any separately confirmed delivery expense must be tracked as distinct values/records.
+- Keep supplier attribution, supplier-specific API catalogue data, customer order data, supplier handoff state and supplier finance separate from Own Business and Reseller Business.
+- Use the authoritative configured profit percentage and verify the actual calculation basis against the current supplier agreement and backend before calculating or changing formulas.
+- WhatsApp/app handoff must not be represented as successful supplier acceptance or delivery unless that event is actually confirmed and recorded.
 
 ### 3.2 Supplier profit recognition and remittance policy — approved
 
@@ -73,7 +74,7 @@ MM BAZAAR is the direct owner and operator of Own Business. Its products are MM 
 2. Until the supplier actually remits that commission to MM BAZAAR, the unpaid amount remains **Supplier Receivable**.
 3. When remittance is actually received and recorded, recognize **Cash Received** and reduce the corresponding Supplier Receivable by the reconciled amount. Do not recognize the same commission as new profit a second time.
 4. Supplier-collected customer COD remains the supplier's collection and is never MM BAZAAR Cash Received or MM BAZAAR Revenue.
-5. Keep Earned Profit, Supplier Receivable, Actual Cash Received/Remittance and prepaid Supplier Delivery Expense as distinct measures/records.
+5. Keep Earned Profit, Supplier Receivable, Actual Cash Received/Remittance and separately confirmed delivery expense as distinct measures/records.
 6. A partial remittance reduces only the matching outstanding receivable by the reconciled amount. Unmatched, excess, disputed or adjusted amounts require traceable reconciliation/adjustment; do not silently force balances to zero.
 7. Refunds, returns, cancellation after delivery, commission reversals, settlement adjustments and disputes must follow verified source contracts and explicit business rules. If not defined, mark the affected case OPEN/BLOCKED rather than inventing a formula.
 8. The configured commission rate and calculation basis must still be verified against the current supplier agreement, source implementation and backend. This recognition policy does not authorize guessing or changing the commission formula.
