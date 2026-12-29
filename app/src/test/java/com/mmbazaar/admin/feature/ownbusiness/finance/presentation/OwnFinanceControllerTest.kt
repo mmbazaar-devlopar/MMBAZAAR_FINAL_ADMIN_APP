@@ -4,6 +4,7 @@ import com.mmbazaar.admin.feature.ownbusiness.finance.domain.OwnCustomerCollecti
 import com.mmbazaar.admin.feature.ownbusiness.finance.domain.OwnExpense
 import com.mmbazaar.admin.feature.ownbusiness.finance.domain.OwnExpenseCursor
 import com.mmbazaar.admin.feature.ownbusiness.finance.domain.OwnExpenseRepository
+import com.mmbazaar.admin.feature.ownbusiness.finance.domain.OwnCollectionOutcomeUnknownException
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -22,6 +23,9 @@ class OwnFinanceControllerTest {
         var addCalls = 0
         var addGate: CompletableDeferred<Unit>? = null
         val cursors = mutableListOf<OwnExpenseCursor?>()
+        val collectionRequestIds = mutableListOf<String>()
+        val collectionReceiptsByRequest = mutableMapOf<String, String>()
+        var failCollectionAfterCommitOnce = false
         override suspend fun fetchExpensesPage(after: OwnExpenseCursor?, limit: Int): List<OwnExpense> {
             cursors += after
             if (failRefresh) error("refresh failed")
@@ -30,7 +34,17 @@ class OwnFinanceControllerTest {
         }
         override suspend fun fetchCustomerCollections(offset: Int, limit: Int) = collections.drop(offset).take(limit)
         override suspend fun recordCustomerCollection(requestId: String, orderId: String, amount: BigDecimal, method: String, transactionRef: String, note: String) {
-            collections.add(0, OwnCustomerCollection("c" + (collections.size + 1), orderId, amount, method, transactionRef, "2026-12-29T03:00:00Z", note))
+            collectionRequestIds += requestId
+            val existing = collectionReceiptsByRequest[requestId]
+            if (existing == null) {
+                val id = "c" + (collections.size + 1)
+                collections.add(0, OwnCustomerCollection(id, orderId, amount, method, transactionRef, "2026-12-29T03:00:00Z", note))
+                collectionReceiptsByRequest[requestId] = id
+            }
+            if (failCollectionAfterCommitOnce) {
+                failCollectionAfterCommitOnce = false
+                throw OwnCollectionOutcomeUnknownException()
+            }
         }
         override suspend fun fetchDeliveryExpenses(offset: Int, limit: Int) = emptyList<com.mmbazaar.admin.feature.ownbusiness.finance.domain.OwnDeliveryExpense>()
         override suspend fun recordDeliveryExpense(orderId: String, amount: BigDecimal, provider: String, trackingRef: String, note: String) = Unit
@@ -62,6 +76,23 @@ class OwnFinanceControllerTest {
         val repo = FakeRepository(); val scope = CoroutineScope(SupervisorJob() + Dispatchers.Unconfined)
         try { OwnFinanceController(repo, scope).addExpense("Courier", "0"); assertEquals(0, repo.addCalls) }
         finally { scope.cancel() }
+    }
+
+    @Test fun ambiguousCollectionRetryReusesRequestIdWithoutDuplicateReceipt() = runBlocking {
+        val repo = FakeRepository().apply { failCollectionAfterCommitOnce = true }
+        val scope = CoroutineScope(SupervisorJob() + Dispatchers.Unconfined)
+        try {
+            val controller = OwnFinanceController(repo, scope)
+            controller.recordCustomerCollection("OWN-1", "250.00", "Cash", "", "counter receipt")
+            assertTrue(controller.state.value.collectionOutcomeUnknown)
+            assertEquals(1, repo.collections.size)
+            controller.retryCustomerCollection()
+            assertFalse(controller.state.value.collectionOutcomeUnknown)
+            assertEquals(1, repo.collections.size)
+            assertEquals(2, repo.collectionRequestIds.size)
+            assertEquals(repo.collectionRequestIds[0], repo.collectionRequestIds[1])
+            assertEquals("গ্রাহকের পেমেন্ট সংগ্রহ সংরক্ষিত হয়েছে। এটি নিজে থেকে order status বা revenue পরিবর্তন করে না.", controller.state.value.notice)
+        } finally { scope.cancel() }
     }
 
     @Test fun searchFiltersExpenseRows() = runBlocking {
