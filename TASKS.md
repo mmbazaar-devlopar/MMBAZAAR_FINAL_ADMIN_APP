@@ -118,3 +118,4 @@ Status: migration source CODE COMPLETE / NOT VERIFIED; checkout integration and 
 - [ ] Add lifecycle status changes only after owner-approved transition rules are documented.
 
 Status: source CODE COMPLETE / NOT VERIFIED; migration NOT APPLIED.
+- [x] Show order-time Supplier per-product delivery charges and aggregate Supplier delivery amount in Supplier order details.
