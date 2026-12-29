@@ -225,3 +225,8 @@
 
 ## 2026-12-29 — Login header alignment
 - Shifted the login screen golden logo and MM BAZAAR wordmark 22dp right; the shared branding on other screens is unchanged.
+
+## 2026-12-29 — Password visibility and biometric unlock
+- Added password eye toggle with masked-by-default behavior.
+- Added strong-biometric session unlock using AndroidX BiometricPrompt, retaining password sign-in fallback.
+- Added biometric permission, dependency and eye icons. Device/build verification pending.
