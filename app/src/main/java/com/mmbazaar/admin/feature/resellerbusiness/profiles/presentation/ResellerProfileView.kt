@@ -120,7 +120,10 @@ class ResellerProfileView(context: Context, private val actions: Actions) : Scro
                 setOnClickListener { edit(profile) }
             }
             card.addView(TextView(context).apply {
-                text = profile.displayName + "\n" + profile.phone +
+                text = profile.displayName +
+                    "\nBusiness: " + (profile.businessName.ifBlank { "Not provided" }) +
+                    (if (profile.websiteUrl.isBlank()) "" else "\nWebsite: " + profile.websiteUrl) +
+                    "\n" + profile.phone +
                     (if (profile.whatsapp.isNotBlank()) " · " + profile.whatsapp else "") +
                     "\n" + profile.email + "\n" + profile.address +
                     "\nStatus: " + profile.status.uppercase(Locale.ROOT) +
