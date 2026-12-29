@@ -255,3 +255,14 @@ The Admin App, User App and Website must use the one owner-approved Supabase pro
 - Before adding a feature, inspect existing schema/contracts/policies, estimate usage, reuse existing data paths where possible, and test access and request behavior.
 - Never commit service-role/secret keys or place privileged credentials in client apps. Use secure per-environment configuration.
 - A documentation change does not reconfigure deployed apps. Verify each app's actual Supabase URL/project ref and deployment environment before claiming it is connected.
+
+
+## Module-level completion and reporting rule
+
+Work in complete modules, not scattered feature fragments. Once a module is selected and implementation begins, keep it as the active delivery unit. Complete every approved in-scope subfeature, screen/action, navigation path, domain rule, backend integration, permission/RLS requirement, validation/error/loading/empty state, search/filter/pagination behavior where applicable, tests, regression checks and relevant documentation before moving to another module or sending a routine progress report.
+
+Do not report or celebrate tiny intermediate changes. Batch related work into coherent implementation and verification commits. An isolated screen, repository, permission flag or CRUD operation does not make a module complete. Module completion requires integrated verification and evidence for all applicable acceptance gates. Never mark ACCEPTED if required build/runtime checks were not run.
+
+When an actual external blocker prevents full acceptance, finish all safe and unblocked work within the active module, document the exact remaining gate and why it is blocked, and request owner input only if an owner decision or approval is genuinely required. Do not switch to unrelated modules merely to appear productive while safe work remains in the active module. If toolchain limitations prevent final validation, state that plainly and retain the module as pending verification, not complete.
+
+Owner updates are limited to meaningful module completion or genuine blockers. A completion report must be concise and include what module capabilities were completed, important files/backend changes, actual test results, remaining blocked checks, and the next module.
