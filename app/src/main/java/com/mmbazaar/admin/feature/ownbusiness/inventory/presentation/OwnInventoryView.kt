@@ -2,6 +2,7 @@ package com.mmbazaar.admin.feature.ownbusiness.inventory.presentation
 
 import android.app.AlertDialog
 import android.content.Context
+import android.content.Intent
 import android.graphics.Color
 import android.graphics.Typeface
 import android.text.InputType
@@ -56,11 +57,15 @@ class OwnInventoryView(
         content.addView(search, spaced())
         content.addView(products, spaced())
         content.addView(label("স্টক মুভমেন্ট ইতিহাস", 20f, INK, true), spaced())
+        content.addView(button("ইতিহাস CSV শেয়ার") { shareMovementReport() }, spaced())
         content.addView(movements, spaced())
         addView(content)
     }
 
+    private var stateSnapshot: com.mmbazaar.admin.feature.ownbusiness.inventory.domain.OwnInventorySnapshot? = null
+
     fun render(state: OwnInventoryState) {
+        stateSnapshot = state.snapshot
         status.text = when {
             state.isLoading -> "ইনভেন্টরি লোড হচ্ছে…"
             state.permissionDenied -> "এই কাজের অনুমতি নেই।"
@@ -141,6 +146,31 @@ class OwnInventoryView(
             }
         }
     }
+
+    private fun shareMovementReport() {
+        val rows = buildString {
+            appendLine("movement_id,product_id,product_title,type,quantity,stock_before,stock_after,unit_cost,total_cost,vendor,invoice,reason,created_at")
+            val movements = stateSnapshot?.movements.orEmpty()
+            movements.forEach { movement ->
+                appendLine(listOf(
+                    movement.id, movement.productId, movement.productTitle, movement.type,
+                    movement.quantity.toString(), movement.stockBefore?.toString().orEmpty(),
+                    movement.stockAfter?.toString().orEmpty(), movement.unitCost.toPlainString(),
+                    movement.totalCost?.toPlainString().orEmpty(), movement.vendorName,
+                    movement.invoiceRef, movement.reason, movement.createdAt
+                ).joinToString(",") { csv(it) })
+            }
+        }
+        if (stateSnapshot?.movements.isNullOrEmpty()) return
+        val intent = Intent(Intent.ACTION_SEND).apply {
+            type = "text/csv"
+            putExtra(Intent.EXTRA_SUBJECT, "MM BAZAAR Own Inventory Movement Report")
+            putExtra(Intent.EXTRA_TEXT, rows)
+        }
+        context.startActivity(Intent.createChooser(intent, "ইনভেন্টরি রিপোর্ট শেয়ার করুন"))
+    }
+
+    private fun csv(value: String): String = "\"" + value.replace("\"", "\"\"") + "\""
 
     private fun showAdjustmentDialog(product: OwnInventoryProduct) {
         val delta = input("পরিমাণ (+ যোগ / - বিয়োগ)", InputType.TYPE_CLASS_NUMBER or InputType.TYPE_NUMBER_FLAG_SIGNED)
