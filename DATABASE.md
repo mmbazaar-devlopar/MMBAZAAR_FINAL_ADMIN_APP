@@ -233,3 +233,9 @@ Migration source: `supabase/migrations/20261229159500_supplier_product_commercia
 - Requires `private.can_manage_orders()`, verifies the order-time supplier item attribution, bounds input lengths, and inserts/updates supplier order reference, courier, tracking ID and internal note.
 - On conflict it intentionally does not update `supplier_order_status`; new metadata rows start at `not_ordered`. Supplier lifecycle transition policy remains separate and unimplemented.
 - Migration is prepared only and NOT APPLIED.
+
+## Supplier catalogue visibility — migration 20261229159800
+
+- Adds `admin_set_supplier_product_active`, guarded by `private.can_manage_products()`.
+- Updates only non-Own product rows and rejects missing/Own product IDs. It changes catalogue visibility only; no order snapshots or historical orders are rewritten.
+- Migration is prepared only and NOT APPLIED.
