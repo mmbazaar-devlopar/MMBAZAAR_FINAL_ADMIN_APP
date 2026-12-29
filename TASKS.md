@@ -256,3 +256,7 @@ Status: source CODE COMPLETE / NOT VERIFIED; migration NOT APPLIED.
 - [ ] Build and safely migrate isolated Own and Supplier database namespaces, preserving all existing production records.
 - [ ] Verify RLS, grants, RPC ownership, permissions and failure isolation for all three business models.
 - [ ] Build/tests remain paused under owner instruction; current code change is NOT VERIFIED.
+
+
+- [x] Remove Activity's direct Own/Supplier repository dependencies for stock alerts using a neutral versioned integration contract.
+- [ ] Continue remaining cross-feature dependency/call-graph remediation and complete Own/Supplier schema isolation, RLS/RPC, data reconciliation and failure-isolation evidence.
