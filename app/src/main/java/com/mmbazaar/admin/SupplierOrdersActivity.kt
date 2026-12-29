@@ -259,6 +259,7 @@ class SupplierOrdersActivity : Activity() {
             appendLine("Customer order ID: ${row.orderId}")
             appendLine("Supplier order ID: ${row.supplierOrderId.ifBlank { "এখনো দেওয়া হয়নি" }}")
             appendLine("Supplier status: ${statusLabel(row.supplierStatus)}")
+            appendLine("Order-time supplier product delivery charge: ৳${row.supplierDeliveryChargeTotal.toPlainString()}")
             appendLine("Customer order status: ${row.orderStatus}")
             appendLine()
             appendLine("Customer: ${row.customerName}")
