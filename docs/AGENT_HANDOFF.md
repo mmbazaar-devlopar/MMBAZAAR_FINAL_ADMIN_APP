@@ -337,3 +337,6 @@ The owner requires silent autonomous execution. Do not send routine progress, mi
 - Admin order detail reads the collection history and recorded total; a confirmation dialog precedes recording. No direct table writes, updates or deletes are exposed.
 - Recording a collection does not change order status, recognize revenue/profit, or calculate reseller payable/payout. Delivery charge deduction, refunds and partial payout remain unimplemented pending policy.
 - The migration remains NOT APPLIED pending live-access/security approval. Source is CODE COMPLETE / NOT VERIFIED.
+
+- Reseller order queue now supports CSV sharing for the currently loaded page and displays the recorded customer collection history/total in order details. No revenue or reseller payout is inferred.
+- Safe Reseller catalogue projection includes configured delivery scope and the caller's effective markup with customer-facing prices; source base price and supplier cost remain excluded.
