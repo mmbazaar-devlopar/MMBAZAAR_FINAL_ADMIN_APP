@@ -127,8 +127,8 @@ class ResellerBusinessActivity : Activity() {
                 override fun reload() = profileController.load()
                 override fun save(
                     id: String, name: String, phone: String, whatsapp: String, email: String,
-                    address: String, status: String, notes: String
-                ) = profileController.save(id, name, phone, whatsapp, email, address, status, notes)
+                    address: String, status: String, notes: String, markup: String
+                ) = profileController.save(id, name, phone, whatsapp, email, address, status, notes, markup)
                 override fun changeStatus(profile: ResellerProfile, status: String) =
                     profileController.changeStatus(profile, status)
             })
@@ -159,6 +159,7 @@ class ResellerBusinessActivity : Activity() {
     }
 
     override fun onDestroy() {
+        renderJob?.cancel()
         scope.cancel()
         super.onDestroy()
     }
