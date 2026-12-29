@@ -203,7 +203,7 @@ class BusinessSectorActivity : Activity() {
             addView(navItem("▣", "Own", false) {
                 if (canOwn) startActivity(Intent(this@BusinessSectorActivity, OwnBusinessWorkspaceActivity::class.java))
                 else deniedAccess()
-            }, LinearLayout.LayoutParams(0, -1, 1f).apply { isEnabled = canOwn })
+            }, LinearLayout.LayoutParams(0, -1, 1f))
             addView(navDivider(), LinearLayout.LayoutParams(dp(1), dp(48)))
             addView(navItem("▰", "Supplier", false) {
                 if (canSupplier) {
