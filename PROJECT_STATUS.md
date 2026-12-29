@@ -1060,9 +1060,19 @@ Still incomplete: authenticated reseller account binding, client-safe per-resell
 
 - Initial live Reseller data state at the latest read-only count: `reseller_business.resellers=0`, `catalogue_products=0`, `orders=0`, `wishlist_items=0`. No demo data was seeded. Website catalogue becomes populated only after Admin syncs real Own/Supplier source products, then publishes and marks Reseller eligibility and pricing/delivery policy.
 
-- Source-data prerequisite: approved project `public.products` currently contains 0 rows (0 active Own, 0 active Supplier products). Reseller source sync is wired but cannot populate the Reseller catalogue until real Own/Supplier products are entered or migrated. Do not create demo products.
+- Corrected live source-data count (2026-12-29): approved `public.products` contains 512 Supplier products and 0 Own products; 0 of the Supplier products are currently active. The Reseller projection is still empty because source snapshot sync has not been run.
 
 - Reseller policy prerequisite: `reseller_business.policy_settings` currently has no row and all three configuration flags are effectively false. Admin must configure pricing/markup and reseller-borne delivery before website catalogue/order RPCs can proceed; configure payout eligibility separately before payout work. No default monetary values were invented.
+- Reseller account prerequisite: live `reseller_business.resellers` count is 0, so there is no active website account currently eligible to receive products. Website signup creates a pending application; Admin must bind it to the Supabase Auth user, activate it, then assign published products through the Reseller Eligibility screen.
+
+## Reseller Website product delivery investigation — 2026-12-29
+
+- Live counts on approved project `bxffcrmelmrtircrmipp`: source products = 512 Supplier / 0 Own; active Supplier source products = 0; `reseller_business.catalogue_products` = 0; published Reseller products = 0; reseller profiles = 0; per-reseller eligibility rows = 0; `policy_settings` has no row.
+- Website `getCatalog()` correctly calls the authenticated `reseller_get_my_catalogue` RPC and maps only returned `items`. Its UI also correctly blocks pending/inactive reseller accounts. The server projection requires an active Auth-bound reseller, configured pricing and delivery, published catalogue products, and eligible per-reseller access rows.
+- Fixed `ResellerSourceCatalogueSync` to use the bounded `admin_get_supplier_products(p_offset,p_limit)` RPC in 50-row pages instead of calling the legacy unbounded overload. Own source remains on its existing Range-paged RPC. Change commit: `77b62106b129705ed7943d3cee6e4e7eaa86ccad`.
+- Admin Reseller Catalogue's existing `Own + Supplier থেকে পণ্য Sync` action is wired to this adapter. The fix is source-committed; Admin build run `52513414832` is in progress. No product data has been imported yet because the Admin sync action has not been executed in an authenticated app session.
+- Required business workflow remains explicit: sync source snapshots, configure Reseller pricing and delivery policy, publish selected products, create/activate and Auth-bind a reseller profile, then mark products eligible for that reseller. No automatic publication or pricing defaults were applied.
+
 
 ## 2026-12-29 — ResellHat supplier import readiness
 
