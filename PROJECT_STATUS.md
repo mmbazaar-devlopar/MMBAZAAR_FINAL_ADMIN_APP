@@ -1214,3 +1214,9 @@ Still incomplete: authenticated reseller account binding, client-safe per-resell
 - Changed the login brand header from navy to warm cream, increased its height and inner padding, and strengthened its elevation/shadow.
 - Switched the brand wordmark to dark navy for contrast; official gold logo and all login behavior remain unchanged.
 - APK build/device verification pending.
+
+
+## 2026-12-30 — Login brand wordmark emphasis
+- Increased the login-only MM BAZAAR wordmark to 25sp and switched it to the heavy sans-serif black typeface.
+- Strengthened the wordmark shadow while keeping shared branding defaults unchanged on other screens.
+- No logo asset, authentication, biometric or database behavior changed. Build/device verification pending.
