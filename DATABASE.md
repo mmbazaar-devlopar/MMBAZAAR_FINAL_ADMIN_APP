@@ -144,3 +144,11 @@ The authenticated catalogue projection also returns the configured delivery-char
 - Customer contacts are derived only from complete Own orders whose every item product ID maps to `products.supplier_id='own'`. Authenticated user ID is preferred as the grouping key, then normalized phone, then order ID for contacts without either. This is a read model, not an identity verification system or a separately managed customer master.
 - Android Own Business now has its own Customers domain/repository/controller/view and navigation destination, with search, pagination and CSV export. Supplier, Reseller and mixed-order contacts are excluded.
 - Migration is committed but NOT APPLIED to live Supabase. Android source is CODE COMPLETE / NOT VERIFIED for the read-only contact directory.
+
+
+## Own Business purchase history pagination — 2026-12-29
+
+- Added migration source `20261229155000_own_business_purchase_history_pagination.sql` with an Order/Product Manager-guarded offset-paginated purchase history RPC.
+- Purchase rows join only products explicitly marked `supplier_id='own'`; Supplier and unclassified product purchase rows are excluded.
+- Android Own Purchases now loads history in 50-row pages, appends further pages, and refreshes the first page after a confirmed purchase. Existing purchase recording still uses the strict Own-only write RPC from migration `20261229151000`.
+- Migration is NOT APPLIED to live Supabase; source is CODE COMPLETE / NOT VERIFIED.
