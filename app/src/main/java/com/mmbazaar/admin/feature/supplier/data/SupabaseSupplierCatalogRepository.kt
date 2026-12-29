@@ -1,0 +1,58 @@
+package com.mmbazaar.admin.feature.supplier.data
+
+import com.mmbazaar.admin.core.auth.AuthenticatedSupabaseRequest
+import com.mmbazaar.admin.core.auth.AuthenticatedSupabaseRestGateway
+import com.mmbazaar.admin.core.auth.SupabaseHttpException
+import com.mmbazaar.admin.feature.supplier.domain.SupplierCatalogProduct
+import org.json.JSONArray
+import org.json.JSONObject
+
+/** Read-only supplier catalogue adapter backed by the existing guarded admin RPC. */
+class SupabaseSupplierCatalogRepository(
+    private val gateway: AuthenticatedSupabaseRestGateway
+) {
+    suspend fun fetchProducts(): List<SupplierCatalogProduct> {
+        val all = mutableListOf<SupplierCatalogProduct>()
+        var offset = 0
+        val pageSize = 500
+        while (true) {
+            val response = gateway.executeAuthenticated(
+                AuthenticatedSupabaseRequest(
+                    method = "POST",
+                    pathAndQuery = "/rest/v1/rpc/admin_get_supplier_products",
+                    body = "{}",
+                    headers = mapOf("Range" to "$offset-${offset + pageSize - 1}")
+                )
+            )
+            if (response.statusCode !in 200..299) {
+                throw SupabaseHttpException(response.statusCode, "সাপ্লায়ার পণ্যের তালিকা লোড করা যায়নি (HTTP ${response.statusCode})")
+            }
+            val page = JSONArray(response.body)
+            for (i in 0 until page.length()) all += page.getJSONObject(i).toDomain()
+            if (page.length() < pageSize) break
+            offset += pageSize
+        }
+        return all
+    }
+
+    private fun JSONObject.toDomain() = SupplierCatalogProduct(
+        id = optString("id"),
+        supplierId = optString("supplier_id"),
+        supplierProductId = optString("supplier_product_id"),
+        title = optString("title"),
+        brand = optString("brand"),
+        category = optString("supplier_category_raw"),
+        purchasePrice = optDouble("purchase_price", 0.0),
+        sellingPrice = optDouble("price", 0.0),
+        stock = optInt("stock", 0).coerceAtLeast(0),
+        imageUrl = optString("image_url"),
+        active = optBoolean("is_active", false),
+        sizes = stringArray(optJSONArray("sizes")),
+        colors = stringArray(optJSONArray("colors"))
+    )
+
+    private fun stringArray(array: JSONArray?): List<String> =
+        if (array == null) emptyList() else buildList {
+            for (i in 0 until array.length()) array.optString(i).takeIf(String::isNotBlank)?.let(::add)
+        }
+}
