@@ -1,0 +1,112 @@
+package com.mmbazaar.admin.feature.ownbusiness.finance.presentation
+
+import android.app.AlertDialog
+import android.content.Context
+import android.graphics.Color
+import android.graphics.Typeface
+import android.text.InputType
+import android.view.ViewGroup
+import android.widget.Button
+import android.widget.EditText
+import android.widget.LinearLayout
+import android.widget.ScrollView
+import android.widget.TextView
+import java.text.NumberFormat
+import java.util.Locale
+
+/** Own Business expense ledger. Historical entries are deliberately immutable here. */
+class OwnFinanceView(context: Context, private val actions: Actions) : ScrollView(context) {
+    interface Actions {
+        fun reload()
+        fun search(value: String)
+        fun add(title: String, amount: String)
+        fun loadMore()
+    }
+
+    private val body = LinearLayout(context).apply {
+        orientation = LinearLayout.VERTICAL
+        setPadding(dp(20), dp(22), dp(20), dp(28))
+        setBackgroundColor(Color.rgb(246, 248, 251))
+    }
+    private val status = TextView(context)
+    private val rows = LinearLayout(context).apply { orientation = LinearLayout.VERTICAL }
+
+    init {
+        isFillViewport = true
+        body.addView(label("MM BAZAAR  /  OWN BUSINESS", 12f, MUTED))
+        body.addView(label("নিজস্ব ব্যবসার Finance", 25f, INK, true))
+        body.addView(label("ব্যবসার খরচের হিসাব • Supplier ও Reseller হিসাব এখানে অন্তর্ভুক্ত নয়", 14f, MUTED))
+        body.addView(status, spaced())
+        body.addView(button("＋ নতুন খরচ যোগ করুন") { showAddDialog() }, spaced())
+        body.addView(button("রিফ্রেশ") { actions.reload() }, spaced())
+        val search = EditText(context).apply { hint = "বিবরণ বা এন্ট্রি অনুযায়ী খুঁজুন"; setSingleLine(true) }
+        search.addTextChangedListener(object : android.text.TextWatcher {
+            override fun beforeTextChanged(s: CharSequence?, start: Int, count: Int, after: Int) = Unit
+            override fun onTextChanged(s: CharSequence?, start: Int, before: Int, count: Int) { actions.search(s?.toString().orEmpty()) }
+            override fun afterTextChanged(s: android.text.Editable?) = Unit
+        })
+        body.addView(search, spaced())
+        body.addView(rows, spaced())
+        body.addView(button("আরও দেখুন") { actions.loadMore() }, spaced())
+        addView(body)
+    }
+
+    fun render(state: OwnFinanceState) {
+        status.text = when {
+            state.loading -> "লোড হচ্ছে…"
+            state.saving -> "খরচ সংরক্ষণ হচ্ছে…"
+            state.error != null -> state.error
+            state.notice != null -> state.notice
+            else -> "মোট ${state.expenses.size}টি খরচের এন্ট্রি"
+        }
+        status.setTextColor(if (state.error != null) DANGER else MUTED)
+        rows.removeAllViews()
+        state.visibleExpenses.forEach { expense ->
+            val card = LinearLayout(context).apply {
+                orientation = LinearLayout.VERTICAL
+                setPadding(dp(14), dp(12), dp(14), dp(12))
+                background = android.graphics.drawable.GradientDrawable().apply {
+                    setColor(Color.WHITE); cornerRadius = dp(14).toFloat()
+                    setStroke(dp(1), Color.rgb(226, 232, 240))
+                }
+            }
+            card.addView(label(expense.title, 16f, INK, true))
+            card.addView(label("৳ ${NumberFormat.getNumberInstance(Locale.US).format(expense.amount)}", 18f, Color.rgb(21, 128, 61), true))
+            card.addView(label("${expense.by} • ${expense.createdAt}", 12f, MUTED))
+            rows.addView(card, spaced())
+        }
+        if (state.visibleExpenses.isEmpty() && !state.loading) rows.addView(label("কোনো খরচের এন্ট্রি পাওয়া যায়নি।", 14f, MUTED))
+    }
+
+    private fun showAddDialog() {
+        val title = EditText(context).apply { hint = "খরচের বিবরণ"; setSingleLine(true) }
+        val amount = EditText(context).apply {
+            hint = "পরিমাণ (৳)"
+            inputType = InputType.TYPE_CLASS_NUMBER or InputType.TYPE_NUMBER_FLAG_DECIMAL
+            setSingleLine(true)
+        }
+        val fields = LinearLayout(context).apply {
+            orientation = LinearLayout.VERTICAL; setPadding(dp(20), dp(8), dp(20), dp(4))
+            addView(title, spaced()); addView(amount, spaced())
+        }
+        AlertDialog.Builder(context).setTitle("নতুন ব্যবসায়িক খরচ")
+            .setView(fields).setNegativeButton("বাতিল", null)
+            .setPositiveButton("সংরক্ষণ") { _, _ -> actions.add(title.text.toString(), amount.text.toString()) }
+            .show()
+    }
+
+    private fun button(textValue: String, action: () -> Unit) = Button(context).apply {
+        text = textValue; isAllCaps = false; setOnClickListener { action() }
+    }
+    private fun label(value: String, size: Float, color: Int, bold: Boolean = false) = TextView(context).apply {
+        text = value; textSize = size; setTextColor(color)
+        if (bold) typeface = Typeface.DEFAULT_BOLD
+    }
+    private fun spaced() = LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT).apply { topMargin = dp(8) }
+    private fun dp(value: Int) = (value * resources.displayMetrics.density).toInt()
+    private companion object {
+        val INK = Color.rgb(15, 23, 42)
+        val MUTED = Color.rgb(71, 85, 105)
+        val DANGER = Color.rgb(185, 28, 28)
+    }
+}
