@@ -659,3 +659,9 @@ The migration applied successfully and the schema/table/functions were confirmed
 | Failure isolation | Settings repository and workspace are Reseller-specific | End-to-end failure isolation cannot yet be claimed |
 
 The migration applied successfully and the schema/table/functions were confirmed present. This proves only the settings slice. The three-model architecture and complete Reseller model are not yet fully implemented or verified.
+
+
+## Reseller catalogue evidence update — 2026-12-29
+- Reseller catalogue persistence is isolated in `reseller_business.catalogue_products`, with direct client table access revoked and guarded Admin RPCs.
+- Android catalogue code depends only on Reseller catalogue classes and neutral authenticated transport. It does not import Own Business or Supplier Business repositories/domain types.
+- Source provenance is explicit and snapshot-based; automated source-feed adapters are not yet implemented. This evidence covers only the catalogue/policy slice and does not establish full three-sector independence or completion of Reseller operations.
