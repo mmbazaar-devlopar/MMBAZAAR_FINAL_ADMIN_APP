@@ -1137,3 +1137,12 @@ Status: source CODE COMPLETE / NOT VERIFIED; migration NOT APPLIED.
 - [ ] Add request-level idempotency before supporting automatic retries for ambiguous outcomes.
 
 Status: Android and migration source CODE COMPLETE / NOT VERIFIED; migration NOT APPLIED.
+
+
+## Own Business inventory movement pagination — 2026-12-29
+
+- [x] Add Product Manager-guarded paginated purchase/adjustment movement RPC filtered by explicit Own product ownership.
+- [x] Wire Own Inventory repository/controller/view to load 50-row movement pages and export loaded history.
+- [ ] Apply migration `20261229157000_own_business_inventory_movement_pagination.sql` after live-access/security approval.
+
+Status: source CODE COMPLETE / NOT VERIFIED; migration NOT APPLIED.
