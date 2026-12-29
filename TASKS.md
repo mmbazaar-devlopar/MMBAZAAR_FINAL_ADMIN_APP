@@ -25,10 +25,12 @@ Latest explicit owner decision → docs/BUSINESS_RULES.md → MASTER_INSTRUCTION
 - [x] Admin Reseller policy, catalogue, profile, eligibility and policy reconciliation source.
 - [x] Reseller account-binding and safe catalogue-projection migration source plus Admin profile binding UI.
 - [x] Reseller order intake and isolated Admin queue migration source plus Android queue UI.
-- [ ] Obtain live-access/security approval and apply the two pending Reseller identity/order migrations in dependency order.
-- [ ] Integrate actual Reseller App/Website clients when their dedicated code/contracts are available.
+- [x] Apply Reseller identity binding and isolated order intake/Admin queue migrations to the approved Supabase project.
+- [x] Integrate Reseller Website Supabase Auth, pending application, reseller-scoped catalogue, wishlist, order submission and order history.
+- [ ] Migrate legacy API key/Webhook API Hub into `reseller_business`; it is disabled in the website until this is complete.
+- [ ] Execute guarded Firebase Hosting deployment to the dedicated `mm-bazaar-reseller` site after service-account access is verified.
 - [ ] Resolve WhatsApp sender identity verification before WhatsApp order intake.
-- [ ] Complete approved Reseller fulfilment, customer collection, reseller payable/payout and reporting; keep unresolved refund/deduction/partial settlement cases blocked.
+- [ ] Complete Reseller order lifecycle, fulfilment, customer collection reconciliation, reseller payable/payout and reporting; keep unresolved refund/deduction/partial settlement cases blocked.
 
 ## Active Own Business continuation
 - [x] Replace Own Finance expense repository's shared `public.expenses` access with dedicated `own_business.expenses` RPC contract.
@@ -129,3 +131,14 @@ Status: source CODE COMPLETE / NOT VERIFIED; migration NOT APPLIED.
 - [x] Keep newly imported products inactive and let Admin selectively activate them from Supplier Catalogue.
 - [ ] Configure the valid ResellHat API key through the Admin UI, then run a live sync and confirm the imported product list.
 - [ ] Complete APK build verification for the ResellHat UI changes.
+
+## Reseller Website integration — 2026-12-29
+- [x] Apply authenticated account binding, catalogue projection and isolated order-intake migrations.
+- [x] Add website self-service application/profile/order-history/wishlist RPCs and privacy-safe client projection.
+- [x] Wire website Supabase Auth and reseller-scoped catalogue/order/wishlist operations.
+- [x] Remove hard-coded delivery zones and separate reseller-borne delivery cost from customer payable.
+- [x] Add dedicated Firebase Hosting configuration and guarded manual deployment workflow.
+- [x] CI passed TypeScript and production build before the final privacy/margin UI adjustments; rerun CI on latest commit.
+- [ ] Complete API Hub/API key/Webhook migration; old API Hub is disabled until this is safe.
+- [ ] Deploy to Firebase dedicated site; deployment has not been executed.
+- [ ] Implement order fulfilment lifecycle, collections, reseller payable/payout and reporting.
