@@ -1,0 +1,33 @@
+package com.mmbazaar.admin.feature.supplier.domain
+
+data class SupplierOrderLine(
+    val title: String,
+    val quantity: Int,
+    val size: String = "",
+    val color: String = ""
+)
+
+data class SupplierOrderQueueItem(
+    val orderId: String,
+    val supplierId: String,
+    val supplierName: String,
+    val supplierOrderId: String,
+    val supplierStatus: String,
+    val courier: String,
+    val trackingId: String,
+    val note: String,
+    val updatedAt: String,
+    val customerName: String,
+    val customerPhone: String,
+    val customerAddress: String,
+    val orderStatus: String,
+    val orderCreatedAt: String,
+    val items: List<SupplierOrderLine>
+) {
+    val itemQuantity: Int get() = items.sumOf { it.quantity }
+    val productSummary: String get() = items.joinToString("\n") { "• ${it.title} × ${it.quantity}" }
+}
+
+interface SupplierOrderRepository {
+    suspend fun fetchQueue(): List<SupplierOrderQueueItem>
+}
