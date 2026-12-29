@@ -1266,3 +1266,13 @@ Status: Admin-side configuration code is implemented but NOT VERIFIED; live sche
 - [ ] Supplier API sync/credential vault and fulfillment status writes remain blocked on provider contracts and approved transition policy.
 
 Status: source migration CODE COMPLETE / NOT VERIFIED; end-to-end Supplier Business is NOT COMPLETE.
+
+## SUP-003 / Supplier tracking metadata — 2026-12-29
+
+- [x] Add guarded tracking-only RPC with order-time supplier attribution and length validation.
+- [x] Add Android tracking metadata editor and authenticated repository adapter.
+- [x] Preserve lifecycle status on update; do not infer supplier acceptance or delivery.
+- [ ] Apply migration after live database authorization.
+- [ ] Implement status transitions only after approved transition policy.
+
+Status: source CODE COMPLETE / NOT VERIFIED; migration NOT APPLIED.
