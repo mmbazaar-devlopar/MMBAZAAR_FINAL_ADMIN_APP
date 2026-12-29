@@ -647,3 +647,8 @@ Remaining Dashboard code: executive financial analytics, approved date-range rep
 ### OWN-001 Dashboard operational slice
 
 Dashboard now includes operational KPIs, customer count by distinct phone, cancelled and delivered/open order counts, average and total GMV-style order value, status distribution, top-five item demand, recent orders and shareable CSV order report. Its safe operational code slice is complete. Executive financial summary remains blocked pending a confirmed canonical backend metric contract. Status: CODE COMPLETE / NOT VERIFIED for operational slice; financial sub-capability BLOCKED. No tests/builds run per owner instruction.
+
+
+### OWN-002 Products code continuation
+
+Added richer product cards (selling/previous price, category, brand, description, image-attached state), expanded search across product metadata, category and active/inactive filters, and two-decimal price validation. Existing guarded RPC and image upload integration retained. Remaining: actual image preview and remaining catalogue/editor polish. Status CODE IN PROGRESS / NOT VERIFIED; no tests/builds run per owner instruction.
