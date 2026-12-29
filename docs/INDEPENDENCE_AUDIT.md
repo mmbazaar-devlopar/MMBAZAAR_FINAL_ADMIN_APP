@@ -689,7 +689,6 @@ This evidence covers source-level Own slices only. It does not establish full th
 
 ## Remaining Own Business canonical data isolation work — 2026-12-29
 
-- Own product catalogue still uses `public.products` with explicit `supplier_id='own'` filtering. It is safe for the current read projection but does not satisfy the final separate `own_business.products` source-of-truth requirement.
-- Own purchase and adjustment event tables remain `public.own_inventory_purchases` and `public.own_inventory_adjustments`; strict Own RPC filters do not replace the required dedicated `own_business` tables.
+- Canonical Own product and inventory table/RPC migration sources now exist for `own_business.products`, `own_business.inventory_purchases` and `own_business.inventory_adjustments`; Admin source uses those tables after migration application. `public.products` remains a neutral storefront projection for current clients.
 - Own order queue/customer/collection attribution still uses a read-only compatibility join to shared `public.orders`. It is not the final independent `own_business.orders` / `order_items` store.
-- Next canonical isolation task: create Own-owned product/category/inventory/purchase/adjustment tables and secure RPCs in `own_business`, preserve existing data without destructive mutation, and define a neutral storefront integration contract for User App/Website. Do not switch Admin writes until migration and integration are safely staged.
+- Pending migration chain `20261229159000`–`20261229159200` is not live-applied; do not report canonical product/inventory source as active in production. Preserve legacy public tables.
