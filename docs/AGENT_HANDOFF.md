@@ -604,3 +604,8 @@ Freshly inspected the Target main tree and current Supabase project. Source Fina
 Current Supabase: project ACTIVE_HEALTHY; 20 applied migrations; one ACTIVE JWT-verified `admin-image-upload` Edge Function; security/performance/health checks complete. 61 unused-index results are informational and should not be removed from this empty new database without workload evidence. No backend writes or business data creation were made.
 
 **Next action:** implement OWN-007 safe expense list/add capability with an explicit Admin/Manager finance action aligned to the live predicate, preserve feature ownership and bounded pagination, add domain/repository/controller tests, and leave destructive delete/reversal blocked pending policy. Android build and JUnit remain unrun until a usable Android SDK/build environment is available.
+
+
+## 13. OWN-007 implementation continuation
+
+Added client `MANAGE_FINANCE` action, aligned with live `private.can_manage_finance()`: Admin/Manager allowed; Order Manager/Product Manager denied. Added unit-test assertions. Commits: `0a4f76fb6f153abbd4dccf2ac6591d47403e3781`, `c91e2e07bfe66cc35a2c9bb4a9945642858ae2d7`. Both source/test files were re-fetched and verified. JUnit was not run. Next: implement bounded expense list and add flow with finance permission; do not implement hard delete or unapproved reversal behavior. Keep RLS authoritative.
