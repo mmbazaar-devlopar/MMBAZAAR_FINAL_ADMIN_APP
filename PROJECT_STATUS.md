@@ -1107,3 +1107,7 @@ Still incomplete: authenticated reseller account binding, client-safe per-resell
 - Replaced the plain rectangular bottom bar with a custom curved white dock and raised center floating Businesses action.
 - Added clear Overview, Businesses (floating), Admin (permission-gated), and Sign out controls; section navigation still scrolls to the existing dashboard sections and does not create duplicate business workflows.
 - Source commit: `a778021c75ff41d13afcfafabf1ad66fd54f4aa7`. APK build and device layout verification pending.
+
+## Login brand alignment — 2026-12-29
+- Shifted the login screen's golden logo and MM BAZAAR wordmark 22dp to the right inside a dedicated header alignment container. Other screens' shared brand headers are unchanged.
+- Source commit: `f88f5579a6b620e69b4ff0b65e0f9839149003af`. APK/device verification pending.
