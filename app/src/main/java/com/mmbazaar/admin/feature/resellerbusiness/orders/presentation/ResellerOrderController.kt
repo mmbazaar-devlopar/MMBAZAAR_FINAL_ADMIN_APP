@@ -93,7 +93,7 @@ class ResellerOrderController(
         request?.cancel()
         request = scope.launch {
             val current = mutable.value
-            mutable.value = current.copy(loading = true, search = search, offset = offset, error = null)
+            mutable.value = current.copy(loading = true, search = search, offset = offset, error = null, message = null)
             try {
                 val page = repository.load(search, current.limit, offset)
                 mutable.value = mutable.value.copy(
