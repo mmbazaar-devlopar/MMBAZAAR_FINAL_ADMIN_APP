@@ -1299,3 +1299,5 @@ Status: source CODE COMPLETE / NOT VERIFIED; migration NOT APPLIED.
 ## OWN-007 customer receipt idempotency — 2026-12-29
 
 Added an actor-bound UUID idempotency contract for Own customer receipt recording. Android Finance domain, Supabase adapter, controller, view and workspace action wiring now retain the same request ID after an ambiguous response and expose a retry action; retry does not generate a second receipt when the same request and payload already committed. Conflicting payload reuse is rejected server-side. Test fake signature was updated, but no tests/build/lint/device checks were run. Migration source `20261229159900_own_business_customer_collection_idempotency.sql` is NOT APPLIED to live Supabase; six-argument RPC integration remains CODE COMPLETE / NOT VERIFIED / NOT LIVE. Client request retention is in-process only, not durable across app process restart.
+
+- Added controller regression coverage for a receipt that commits but returns an ambiguous outcome: retry uses the identical request UUID and the fake ledger confirms only one receipt is created. Test is NOT RUN under the current owner pause.
