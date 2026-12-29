@@ -111,6 +111,7 @@ class OwnBusinessWorkspaceActivity : Activity() {
             orientation = LinearLayout.VERTICAL
             setBackgroundColor(Color.rgb(246, 248, 251))
         }
+        addMmBazaarBrandHeader(root)
         val header = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
             setPadding(dp(18), dp(18), dp(18), dp(12))
