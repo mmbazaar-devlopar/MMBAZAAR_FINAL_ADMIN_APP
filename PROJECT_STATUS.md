@@ -656,9 +656,9 @@ Implemented and connected the operational Dashboard:
 Remaining Dashboard code: executive financial analytics, approved date-range reporting and exports, plus any additional canonical metrics whose data contract is confirmed. Status remains CODE IN PROGRESS / NOT VERIFIED. Tests/builds were not run per owner instruction.
 
 
-### OWN-001 Dashboard operational slice
+### OWN-001 Dashboard sector-isolation correction (2026-12-29)
 
-Dashboard now includes operational KPIs, customer count by distinct phone, cancelled and delivered/open order counts, average and total GMV-style order value, status distribution, top-five item demand, recent orders and shareable CSV order report. Its safe operational code slice is complete. Executive financial summary remains blocked pending a confirmed canonical backend metric contract. Status: CODE COMPLETE / NOT VERIFIED for operational slice; financial sub-capability BLOCKED. No tests/builds run per owner instruction.
+The previous all-orders dashboard projection is superseded. Current Own Dashboard reads only the Own product directory and displays active/inactive/total Own products. All order-derived counts, customer counts, GMV, popular items, recent orders and order CSV were removed because admin_get_orders returns all Admin-managed sectors without confirmed Own/Supplier/Reseller attribution. Own-only order metrics remain BLOCKED until a verified backend ownership contract exists. Catalogue-only dashboard slice: CODE COMPLETE / NOT VERIFIED.
 
 
 ### OWN-002 Products code continuation
@@ -681,9 +681,9 @@ Inventory now includes current own stock and stock value, guarded stock adjustme
 Purchase entry, validation and guarded purchase RPC remain in place. Added recent purchase history from the deployed inventory summary RPC (maximum 100 rows), search across product/vendor/invoice/note, post-write history refresh, purchase detail cards and CSV export. The guarded purchase RPC remains the only stock and weighted-average cost writer. No edit/delete of immutable ledger records. No tests/builds run per owner instruction.
 
 
-### OWN-005 Orders — read-only capability CODE COMPLETE / NOT VERIFIED
+### OWN-005 Orders — sector attribution blocker (2026-12-29)
 
-Expanded item-aware search, added completed/returned/refunded/failed filters, retained read-only customer/order/item/status-history detail, and added CSV order export. Customer order totals are not represented as cash or revenue. Order mutation/refund/delete and Supplier fulfillment actions remain blocked until their business ownership and guarded backend contracts are approved. No tests/builds run per owner instruction.
+The previous read-only all-orders list is no longer exposed in Own Business. The Own Orders screen now fails closed because admin_get_orders returns all Admin-managed sectors and source/order_source ownership mapping is not confirmed. Existing adapter/domain code is retained but is not presented as Own-owned data. Own Orders display remains BLOCKED until a verified Own-only query/ownership contract and action authorization are available.
 
 
 ### OWN-006 Sales, Collections and Delivery
