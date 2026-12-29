@@ -884,3 +884,10 @@ Still incomplete: authenticated reseller account binding, client-safe per-resell
 - Own Orders is no longer an empty placeholder: added a read-only order queue, search, dynamic status filter, order details, status-history/courier metadata display and CSV export. Backend attribution is by every order item's product ID joined to `products.supplier_id='own'`; generic source fields and product titles are not used.
 - Mixed baskets remain excluded because independent fulfilment status and delivery/payment allocation are not approved/implemented. No order lifecycle, refund, courier booking or revenue/cash mutation is claimed.
 - Migration sources `20261229151000`, `20261229152000`, and `20261229153000` are NOT APPLIED to live Supabase. The Android integrations depend on these RPCs and remain CODE COMPLETE / NOT VERIFIED. No live schema or production data was changed.
+
+
+## 2026-12-29 — Own Business customer directory source
+
+- Added a dedicated Own customer contact projection derived from complete all-Own orders only; identity grouping prefers user ID, then normalized phone, then an order-specific fallback.
+- Added Own-only customer domain/repository/controller/view, debounced search, pagination, CSV export and a separate Own workspace navigation entry. It does not expose Supplier, Reseller or mixed-order contacts and does not mutate customer identities.
+- Migration `20261229154000_own_business_customer_contact_projection.sql` is NOT APPLIED to live Supabase. Source is CODE COMPLETE / NOT VERIFIED; no live data/schema change.
