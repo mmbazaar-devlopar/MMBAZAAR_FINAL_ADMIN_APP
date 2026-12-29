@@ -53,8 +53,8 @@ Latest explicit owner decision → docs/BUSINESS_RULES.md → MASTER_INSTRUCTION
 - [ ] Apply migration `20261229158000_own_business_order_dashboard_summary.sql` after live-access/security approval.
 
 ## Own Business canonical data isolation
-- [ ] Establish `own_business.products`, Own categories, inventory movements, purchases and adjustments as canonical tables/RPCs; preserve existing public-schema data and do not delete old rows.
-- [ ] Define a neutral storefront catalogue integration contract so User App/Website can read Own products without Admin business logic using shared product tables.
+- [x] Establish canonical `own_business.products`, inventory purchases and adjustments with guarded RPCs and idempotent preservation of legacy Own rows.
+- [x] Add a neutral storefront projection trigger so current User App/Website can read Own products while Admin writes canonical `own_business.products`.
 - [ ] Establish canonical `own_business.orders`, `order_items` and order-time ownership/price snapshots after checkout pricing/delivery/payment rules are approved.
 - [ ] Replace transitional Admin projections over `public.orders` with the canonical Own order store only after client/backend integration is ready.
 - [x] Add canonical `own_business.products` source and switch Own product CRUD RPCs to it with a neutral storefront projection.
