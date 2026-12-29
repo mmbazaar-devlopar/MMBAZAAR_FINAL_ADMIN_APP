@@ -479,3 +479,9 @@ Own Orders remains the canonical owner of its list and read-only detail projecti
 The shared Auth adapter remains the sole owner of Supabase HTTP/session transport. `UrlConnectionSupabaseTransport` now disables automatic redirect following before adding Authorization and apikey headers. Feature adapters still consume only `AuthenticatedSupabaseRestGateway`; no feature receives raw tokens or owns a second client. Redirect responses are surfaced as 3xx failures rather than automatically followed.
 
 An injectable connection factory and test source were added to verify the redirect flag and request headers. The test was not executed because Gradle/wrapper and Android SDK are unavailable. This is source-level boundary hardening only; no network/RLS/backend/runtime isolation test was run. CORE-001 independence remains NOT VERIFIED. No backend/database change.
+
+## 41. CORE-001 authenticated REST security-header ownership — 2026-12-29
+
+Feature adapters can no longer override the Auth transport's Authorization, apikey, Host, Proxy-Authorization or Cookie headers. The shared Auth client rejects those names case-insensitively before transport access. Range, Prefer and other non-reserved feature headers remain available. This maintains a single owner for session credentials, project key and request host; no feature receives raw tokens.
+
+A focused test source covers reserved-header rejection and confirms the fake transport receives no request. Test was NOT RUN because Gradle/wrapper and Android SDK are unavailable. This remains source-level hardening only; runtime/import/RLS isolation is NOT VERIFIED. No backend/database change.
