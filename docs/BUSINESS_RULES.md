@@ -106,7 +106,10 @@ This policy defines accounting recognition and separation only. It does not impl
 - Formula: customer product price = authoritative base/supply price × (1 + reseller percentage / 100).
 - Preserve base/supply price, reseller percentage and calculated customer product price as distinct values. Snapshot all three on each submitted/accepted order so later base-price or reseller-percentage changes do not rewrite historical orders.
 - Reseller percentage is reseller margin, not a change to MM BAZAAR's base price. The reseller cannot edit the source base/supply price.
-- The Admin Reseller model controls the product's source price and the reseller's configured percentage policy/limits. No minimum, maximum or per-product versus per-reseller percentage scope is assumed beyond the configuration actually confirmed in the backend.
+- The Admin Reseller model must include an Admin-only Reseller Pricing & Policy settings area. Admins configure the allowed minimum and maximum reseller percentage, and the applicable percentage value/scope (global, per reseller, per product or reseller-product) rather than relying on a hard-coded limit. The configured policy must be validated and enforced by the trusted backend for both reseller App and Website pricing.
+- The Admin Reseller model must include editable delivery-charge settings so Admin can determine the exact delivery amount. Support the applicable configuration scope (at minimum the ability to set/override the charge for a reseller order/product); preserve the selected amount as an order-time snapshot and record that the reseller bears it. Do not hard-code a default amount.
+- The Admin Reseller model must include payout eligibility settings so Admin can determine when a reseller payable becomes eligible for payout (for example, a selected confirmed order/delivery/payment event and/or configured waiting period). The chosen rule must be explicit, saved and enforced before payout; no automatic payout eligibility should be inferred from an unconfigured default.
+- These are configurable business policies, not permanently unresolved owner questions. Their actual values and selected policy are to be set by Admin inside the Reseller model. Until configured, the affected pricing, delivery charge or payout action must remain safely unavailable rather than silently using a guessed value.
 
 ### 4.3 Order submission and intake
 - A reseller receives customer orders through their MM BAZAAR Reseller App or Reseller Website and submits each order to MM BAZAAR.
@@ -144,9 +147,9 @@ The reseller channel is a distinct order and financial owner. A product's source
 
 ## 6. Open business decisions — do not implement assumptions
 
-1. Reseller percentage: is it configured per reseller, per product, per reseller-product combination, or globally, and what minimum/maximum/cap applies?
-2. Exact timing when reseller payable becomes eligible for payout, including delivery completion and any return window.
-3. How the reseller-borne delivery charge is collected/paid at order time, the configured amount/rate, carrier payment flow and whether it is included in customer checkout total or separately shown. Do not treat the confirmed payer as an unconfirmed pricing formula.
+1. Admin must configure the percentage scope and allowed minimum/maximum in Reseller Pricing & Policy settings; do not hard-code a percentage or limit.
+2. Admin must configure the exact payout-eligibility rule in Reseller Payout Settings; no payout becomes eligible until the configured condition is met.
+3. Admin must configure the exact reseller-borne delivery charge in Reseller Delivery Settings (including applicable product/order override and customer-display treatment). The reseller payer is confirmed; amount and collection/carrier mechanics are admin-configured operational settings.
 4. How discounts, coupons, partial refunds and price adjustments are allocated between MM BAZAAR base entitlement and reseller margin.
 5. How failed delivery, cancellation, return and exchange affect customer collection, delivery charge and reseller payable.
 6. How partial, excess, disputed or unmatched reseller payouts are reconciled and adjusted.
