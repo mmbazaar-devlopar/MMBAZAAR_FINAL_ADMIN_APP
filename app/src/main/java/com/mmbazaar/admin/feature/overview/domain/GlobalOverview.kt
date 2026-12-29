@@ -9,7 +9,8 @@ data class GlobalOverviewSnapshot(
     val supplierActiveProductCount: Int,
     val supplierOutOfStockCount: Int,
     val supplierOrderRows: Int,
-    val supplierNotOrderedRows: Int
+    val supplierNotOrderedRows: Int,
+    val supplierUnrecordedRows: Int
 )
 
 interface GlobalOverviewRepository {
