@@ -206,3 +206,15 @@ The authenticated catalogue projection also returns the configured delivery-char
 - Each record is tied to a canonical Own order and stores actual incurred amount, optional provider/tracking reference, note, timestamp and authenticated Admin actor. Direct table access is revoked.
 - Android Own Finance now supports confirmation-gated recording, paginated history and CSV export. This ledger is explicitly actual courier/provider cost, separate from customer delivery charge, customer collection and general expenses. No courier booking/provider integration or customer charge formula is inferred.
 - Migration is NOT APPLIED to live Supabase; source is CODE COMPLETE / NOT VERIFIED.
+
+
+## Supplier Business commercial terms — prepared migration (2026-12-29)
+
+Migration source: `supabase/migrations/20261229159500_supplier_product_commercial_terms.sql`.
+
+- Adds `public.products.supplier_delivery_charge numeric(12,2) NOT NULL DEFAULT 0` with a non-negative constraint. This is a per-supplier-product delivery charge and remains separate from `purchase_price`, supplier markup and supplier-collected COD.
+- Uses the existing `public.suppliers.profit_percent` and `pricing_mode='purchase_plus_percentage'` fields. Database triggers recalculate supplier `products.price` from `purchase_price × (1 + profit_percent / 100)` when supplier pricing mode/rate or supplier product purchase cost changes. Own products are excluded.
+- Adds `public.admin_set_supplier_product_delivery_charge(p_product_id text, p_delivery_charge numeric)`, a public authenticated wrapper over a private SECURITY DEFINER implementation. The private implementation requires `private.can_manage_products()` and rejects Own products, invalid IDs and negative/out-of-range amounts.
+- `admin_get_supplier_products()` returns `products.*`, so the new delivery-charge field is included after migration application.
+- Migration is committed as source only and has NOT been applied to the live approved Supabase project. No live schema or data has changed.
+- Required follow-up: shared User App/Website checkout must preserve immutable order-item snapshots of supplier purchase cost, markup percentage, customer price and per-product delivery charge, and expose the separate delivery charge. This migration alone does not complete order-time snapshot or customer-channel integration.
