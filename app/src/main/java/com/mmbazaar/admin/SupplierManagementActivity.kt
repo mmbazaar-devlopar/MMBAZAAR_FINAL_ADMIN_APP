@@ -81,6 +81,14 @@ class SupplierManagementActivity : Activity() {
             isAllCaps = false
             setOnClickListener { startActivity(Intent(this@SupplierManagementActivity, SupplierCatalogActivity::class.java)) }
         }, LinearLayout.LayoutParams(0, dp(44), 1f))
+        val principal = (app.authRuntime?.sessionCoordinator?.state as? AdminSessionState.Authenticated)?.principal
+        if (AdminAccessPolicy.allows(principal, AdminAction.MANAGE_ORDERS)) {
+            actions.addView(Button(this@SupplierManagementActivity).apply {
+                text = "সাপ্লায়ার অর্ডার"
+                isAllCaps = false
+                setOnClickListener { startActivity(Intent(this@SupplierManagementActivity, SupplierOrdersActivity::class.java)) }
+            }, LinearLayout.LayoutParams(0, dp(44), 1f))
+        }
         actions.addView(Button(this@SupplierManagementActivity).apply {
             text = "সাইন আউট"
             isAllCaps = false
