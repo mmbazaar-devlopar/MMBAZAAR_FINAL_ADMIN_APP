@@ -247,3 +247,9 @@
 
 - Added a compact gear button in the authenticated dashboard header, beside the brand and before the SECURE badge.
 - Connected it to the existing permission-gated Admin destinations and sign-out actions.
+
+
+## 2026-12-29 — Header action rail
+- Replaced the single horizontal settings shortcut with a vertical top-right rail for Profile, Settings and Notifications, freeing width for the MM BAZAAR brand header.
+- Profile uses available authenticated principal type only; Notifications opens existing Activity & Alerts with `VIEW_ACTIVITY` gating.
+- Commit: `6f217463a73076318d410d178f1289fc08beaf7f`. Not build/runtime verified.
