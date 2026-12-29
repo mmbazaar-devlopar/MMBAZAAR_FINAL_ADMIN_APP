@@ -1035,3 +1035,17 @@ Still incomplete: authenticated reseller account binding, client-safe per-resell
 - Added Supplier Catalogue controls to configure the API key and trigger product sync. Newly imported products remain inactive so Admin explicitly selects which products become visible; existing activation choices are preserved on refresh.
 - The approved Supabase migration and Edge Function deployment succeeded. Android build workflow run #10 is still in progress at the time of this update.
 - **Live API import is not yet complete:** the old Supabase project is not accessible through the current connector permission, and GitHub Actions workflow source contains no ResellHat secret reference. The new Admin UI now provides a secure one-time API-key setup path. No key was exposed or copied into source.
+
+## Latest Reseller Website integration checkpoint — 2026-12-29
+
+- Connected the Reseller Website portal to the approved Supabase project `bxffcrmelmrtircrmipp` using the public publishable key and Supabase Auth. No service-role key is shipped to the browser.
+- Applied additive migrations for Auth-user binding, active-reseller catalogue projection, isolated Reseller order intake/Admin queue, website self-service application/profile/order-history/wishlist RPCs, and privacy-safe client projections.
+- Website signup creates a pending record in `reseller_business.resellers`; Admin activation remains required before catalogue/order access.
+- Website catalogue and orders use only authenticated reseller-scoped RPCs. Direct `anon` and `authenticated` table access to all `reseller_business` tables remains revoked; RLS is enabled.
+- Client projection returns Admin-calculated customer price, reseller markup/margin and configured delivery amount, but does not return source base price, supplier purchase cost, supplier ID or source product identifiers.
+- Website order intake writes only `reseller_business.orders` / `order_items` and snapshots source ownership, source base price, markup, customer price and delivery charge server-side. The reseller order never enters Own or Supplier order tables.
+- Website checkout no longer adds reseller-borne delivery cost to the customer's product payable. Delivery is shown separately as the reseller's cost and deducted from estimated reseller margin. No client-entered price is trusted.
+- Website uses a dedicated Firebase Hosting target `mm-bazaar-reseller` in the existing Firebase project `mm-bazaar-online`; deployment workflow is prepared but has not been executed. The main site's default Hosting target is not touched.
+- Website CI run `52500695785` passed TypeScript check and production build for commit `a5da7830`. Later privacy/margin UI changes require a fresh CI run.
+- Website API key/Webhook API Hub is deliberately disabled pending migration of its legacy local-storage backend into the isolated Reseller schema.
+- Reseller order intake is currently `submitted` only. Admin fulfilment lifecycle, customer collection reconciliation, reseller payable/payout and refund/deduction policies remain incomplete or blocked.
