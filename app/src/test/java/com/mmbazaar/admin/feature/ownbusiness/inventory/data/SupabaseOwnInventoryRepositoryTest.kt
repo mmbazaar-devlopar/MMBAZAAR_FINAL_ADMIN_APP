@@ -40,8 +40,9 @@ class SupabaseOwnInventoryRepositoryTest {
         assertEquals(8L, snapshot.summary.stockUnits)
         assertEquals(0, snapshot.summary.stockValue.compareTo(BigDecimal("204.00")))
         assertEquals(1, gateway.requests.size)
-        assertTrue(gateway.requests[0].pathAndQuery.contains("/own_products?"))
-        assertTrue(gateway.requests[0].pathAndQuery.contains("supplier_id=eq.own"))
+        assertEquals("POST", gateway.requests[0].method)
+        assertEquals("/rest/v1/rpc/admin_get_own_products", gateway.requests[0].pathAndQuery)
+        assertEquals("{}", gateway.requests[0].body)
     }
 
     @Test fun adjustmentUsesVerifiedRpcAndRequiredReason() = runBlocking {
