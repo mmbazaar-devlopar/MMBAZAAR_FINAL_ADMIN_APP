@@ -155,7 +155,7 @@ class SupplierOrdersActivity : Activity() {
         suppressFilters = true
         supplierFilter.adapter = adapter(supplierOptions.map { it.second })
         supplierFilter.setSelection(supplierOptions.indexOfFirst { it.first == selectedSupplier }.coerceAtLeast(0))
-        statusFilter.setSelection(listOf("all", "not_ordered", "ordered", "processing", "shipped", "delivered", "cancelled", "returned")
+        statusFilter.setSelection(listOf("all", "unrecorded", "not_ordered", "ordered", "processing", "shipped", "delivered", "cancelled", "returned")
             .indexOf(selectedStatus).coerceAtLeast(0))
         suppressFilters = false
     }
