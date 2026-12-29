@@ -445,3 +445,9 @@ Target Auth configuration now parses the configured URL and requires HTTPS, a no
 Corrected `SupabaseOwnOrderRepository` so missing/null/non-numeric `total_amount` no longer silently becomes `0`. Invalid financial snapshots now fail the read with a clear parsing error; valid numeric values are retained. Added a regression test source for malformed numeric text. This prevents misleading zero-value order display and does not reinterpret order total as cash collection or revenue.
 
 Target commits: `9d14eb9e283ce33c93bddc1a4c70bc856b2d1cdd` and `d7f8a7a3cec2f0b4455206124a22b15f9c8c6dbb`. The Gradle Wrapper files are present on Target main, but repository tests were NOT RUN: this runtime has no local checkout, outbound GitHub network resolution fails, and Android SDK variables are unset. No backend/database/production changes and no APK build. OWN-005 remains IN PROGRESS / NOT VERIFIED / NOT ACCEPTED.
+
+## Latest continuation — Own Orders identity/pagination safeguards (2026-12-29)
+
+Expanded the read-only Own Orders adapter's fail-closed parsing: missing/blank order IDs now reject the malformed response rather than silently omit a row; missing/null/non-numeric `total_amount` also rejects the response rather than displaying zero. Added regression test source for all these cases and 501-row pagination across the 500-row Range boundary. Exact expected ranges are asserted as `0-499` then `500-999`.
+
+Target commits: `55f107c888560bb2c67f0ea7023fc4de67265683` and `c3a3581c4c62f1607b7a30b4f61967c0e01177b8`. Runtime check: Java 21 exists; Gradle executable, local `gradlew`/wrapper JAR and Android SDK are absent from this runtime. Repository JUnit/Android build NOT RUN. No backend/database/production change and no APK build. OWN-005 remains IN PROGRESS / NOT VERIFIED / NOT ACCEPTED; the component remains unrouted pending server authorization remediation.
