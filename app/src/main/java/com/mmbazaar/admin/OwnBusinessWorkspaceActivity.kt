@@ -15,6 +15,7 @@ import com.mmbazaar.admin.core.security.AdminPrincipal
 import com.mmbazaar.admin.feature.ownbusiness.dashboard.presentation.OwnDashboardController
 import com.mmbazaar.admin.feature.ownbusiness.dashboard.presentation.OwnDashboardView
 import com.mmbazaar.admin.feature.ownbusiness.orders.presentation.OwnOrdersView
+import com.mmbazaar.admin.feature.ownbusiness.orders.presentation.OwnOrdersController
 import com.mmbazaar.admin.feature.ownbusiness.finance.presentation.OwnFinanceController
 import com.mmbazaar.admin.feature.ownbusiness.finance.presentation.OwnFinanceView
 import com.mmbazaar.admin.feature.ownbusiness.products.data.OwnProductImageContentReader
@@ -45,6 +46,7 @@ class OwnBusinessWorkspaceActivity : Activity() {
     private var purchaseView: OwnPurchaseView? = null
     private var financeView: OwnFinanceView? = null
     private var dashboardView: OwnDashboardView? = null
+    private var ordersView: OwnOrdersView? = null
 
     private val app get() = application as AdminApplication
     private val dashboardController by lazy {
@@ -66,6 +68,9 @@ class OwnBusinessWorkspaceActivity : Activity() {
             requireNotNull(app.ownPurchaseRepository),
             scope
         )
+    }
+    private val ordersController by lazy {
+        OwnOrdersController(requireNotNull(app.ownOrderRepository), scope)
     }
     private val financeController by lazy {
         OwnFinanceController(requireNotNull(app.ownExpenseRepository), scope)
@@ -150,6 +155,7 @@ class OwnBusinessWorkspaceActivity : Activity() {
         scope.launch { inventoryController.state.collect { inventoryView?.render(it) } }
         scope.launch { purchaseController.state.collect { purchaseView?.render(it) } }
         scope.launch { financeController.state.collect { financeView?.render(it) } }
+        scope.launch { ordersController.state.collect { ordersView?.render(it) } }
     }
 
     private fun showDashboard() {
@@ -239,9 +245,15 @@ class OwnBusinessWorkspaceActivity : Activity() {
     private fun showOrders() {
         if (!allowed(AdminAction.MANAGE_ORDERS)) return
         body.removeAllViews()
-        val view = OwnOrdersView(this)
+        val view = OwnOrdersView(this, object : OwnOrdersView.Actions {
+            override fun reload() = ordersController.load()
+            override fun search(query: String) = ordersController.search(query)
+            override fun filterStatus(status: String) = ordersController.filterStatus(status)
+        })
+        ordersView = view
         body.addView(view, fill())
-        notice.text = "নিজস্ব অর্ডার • sector attribution নিশ্চিত না হওয়া পর্যন্ত তালিকা বন্ধ"
+        notice.text = "শুধু নিশ্চিত Own product ownership-যুক্ত অর্ডার"
+        ordersController.load()
     }
 
     private fun showFinance() {
