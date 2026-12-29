@@ -13,6 +13,8 @@ import com.mmbazaar.admin.core.security.AdminAction
 import com.mmbazaar.admin.core.security.AdminPrincipal
 import com.mmbazaar.admin.feature.ownbusiness.orders.presentation.OwnOrdersController
 import com.mmbazaar.admin.feature.ownbusiness.orders.presentation.OwnOrdersView
+import com.mmbazaar.admin.feature.ownbusiness.finance.presentation.OwnFinanceController
+import com.mmbazaar.admin.feature.ownbusiness.finance.presentation.OwnFinanceView
 import com.mmbazaar.admin.feature.ownbusiness.products.data.OwnProductImageContentReader
 import com.mmbazaar.admin.feature.ownbusiness.products.presentation.OwnProductCatalogController
 import com.mmbazaar.admin.feature.ownbusiness.products.presentation.OwnProductCatalogView
@@ -40,6 +42,7 @@ class OwnBusinessWorkspaceActivity : Activity() {
     private var inventoryView: OwnInventoryView? = null
     private var purchaseView: OwnPurchaseView? = null
     private var ordersView: OwnOrdersView? = null
+    private var financeView: OwnFinanceView? = null
 
     private val app get() = application as AdminApplication
     private val productController by lazy {
@@ -57,6 +60,9 @@ class OwnBusinessWorkspaceActivity : Activity() {
     }
     private val ordersController by lazy {
         OwnOrdersController(requireNotNull(app.ownOrderRepository), scope)
+    }
+    private val financeController by lazy {
+        OwnFinanceController(requireNotNull(app.ownExpenseRepository), scope)
     }
 
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -103,6 +109,7 @@ class OwnBusinessWorkspaceActivity : Activity() {
         nav.addView(navButton("স্টক") { showInventory() })
         nav.addView(navButton("ক্রয়") { showPurchases() })
         nav.addView(navButton("অর্ডার") { showOrders() })
+        nav.addView(navButton("Finance") { showFinance() })
         header.addView(nav)
         header.addView(
             navButton("সাইন আউট") { signOut() }.apply {
@@ -128,6 +135,7 @@ class OwnBusinessWorkspaceActivity : Activity() {
         scope.launch { inventoryController.state.collect { inventoryView?.render(it) } }
         scope.launch { purchaseController.state.collect { purchaseView?.render(it) } }
         scope.launch { ordersController.state.collect { ordersView?.render(it) } }
+        scope.launch { financeController.state.collect { financeView?.render(it) } }
     }
 
     private fun showProducts() {
@@ -209,6 +217,21 @@ class OwnBusinessWorkspaceActivity : Activity() {
         body.addView(view, fill())
         notice.text = "নিজস্ব অর্ডার • শুধু পড়া ও ফিল্টার"
         ordersController.load()
+    }
+
+    private fun showFinance() {
+        if (!allowed(AdminAction.MANAGE_FINANCE)) return
+        body.removeAllViews()
+        val view = OwnFinanceView(this, object : OwnFinanceView.Actions {
+            override fun reload() = financeController.load()
+            override fun search(value: String) = financeController.search(value)
+            override fun add(title: String, amount: String) = financeController.addExpense(title, amount)
+            override fun loadMore() = financeController.loadMore()
+        })
+        financeView = view
+        body.addView(view, fill())
+        notice.text = "নিজস্ব ব্যবসার Finance & Expenses"
+        financeController.load()
     }
 
     private fun allowed(action: AdminAction): Boolean {
