@@ -16,6 +16,9 @@ import android.widget.LinearLayout
 import android.widget.ScrollView
 import android.widget.TextView
 import com.mmbazaar.admin.core.auth.AdminSessionState
+import com.mmbazaar.admin.core.security.AdminAccessPolicy
+import com.mmbazaar.admin.core.security.AdminAction
+import com.mmbazaar.admin.core.security.AdminPrincipal
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
@@ -30,6 +33,7 @@ class MainActivity : Activity() {
 
     private val activityScope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
     private var sessionCoordinator: com.mmbazaar.admin.core.auth.AdminSessionCoordinator? = null
+    private var workspaceOpened = false
 
     private lateinit var statusText: TextView
     private lateinit var emailInput: EditText
@@ -219,13 +223,25 @@ class MainActivity : Activity() {
                 setActionsEnabled(false)
             }
             is AdminSessionState.Authenticated -> {
-                statusText.text =
-                    "পরিচয় যাচাই হয়েছে। Backend authorization security review ও permission tests সম্পূর্ণ না হওয়া পর্যন্ত business workspace বন্ধ থাকবে।"
-                emailInput.visibility = View.GONE
-                passwordInput.visibility = View.GONE
-                signInButton.visibility = View.GONE
-                signOutButton.visibility = View.VISIBLE
-                signOutButton.isEnabled = true
+                val principal = state.principal
+                if (principal is AdminPrincipal.AdminAccount &&
+                    AdminAccessPolicy.allows(principal, AdminAction.MANAGE_PRODUCTS) &&
+                    AdminAccessPolicy.allows(principal, AdminAction.MANAGE_ORDERS)
+                ) {
+                    if (!workspaceOpened) {
+                        workspaceOpened = true
+                        startActivity(Intent(this, OwnBusinessWorkspaceActivity::class.java))
+                        finish()
+                    }
+                } else {
+                    statusText.text =
+                        "পরিচয় যাচাই হয়েছে, কিন্তু এই account-এর জন্য কোনো অনুমোদিত workspace route নেই।"
+                    emailInput.visibility = View.GONE
+                    passwordInput.visibility = View.GONE
+                    signInButton.visibility = View.GONE
+                    signOutButton.visibility = View.VISIBLE
+                    signOutButton.isEnabled = true
+                }
             }
             is AdminSessionState.AccessDenied -> {
                 statusText.text = "এই account-এর Admin access অনুমোদিত নয়।"
