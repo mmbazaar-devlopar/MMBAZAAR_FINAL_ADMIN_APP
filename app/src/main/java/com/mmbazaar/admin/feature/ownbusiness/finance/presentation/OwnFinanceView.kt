@@ -100,10 +100,27 @@ class OwnFinanceView(context: Context, private val actions: Actions) : ScrollVie
             orientation = LinearLayout.VERTICAL; setPadding(dp(20), dp(8), dp(20), dp(4))
             addView(title, spaced()); addView(amount, spaced())
         }
-        AlertDialog.Builder(context).setTitle("নতুন ব্যবসায়িক খরচ")
+        val dialog = AlertDialog.Builder(context).setTitle("নতুন ব্যবসায়িক খরচ")
             .setView(fields).setNegativeButton("বাতিল", null)
-            .setPositiveButton("সংরক্ষণ") { _, _ -> actions.add(title.text.toString(), amount.text.toString()) }
-            .show()
+            .setPositiveButton("সংরক্ষণ", null)
+            .create()
+        dialog.setOnShowListener {
+            dialog.getButton(AlertDialog.BUTTON_POSITIVE).setOnClickListener {
+                val cleanTitle = title.text.toString().trim()
+                val parsedAmount = runCatching { java.math.BigDecimal(amount.text.toString().trim()) }.getOrNull()
+                when {
+                    cleanTitle.isEmpty() -> title.error = "খরচের বিবরণ লিখুন।"
+                    cleanTitle.length > 240 -> title.error = "সর্বোচ্চ ২৪০ অক্ষর লিখতে পারবেন।"
+                    parsedAmount == null || parsedAmount <= java.math.BigDecimal.ZERO || parsedAmount.scale() > 2 ->
+                        amount.error = "শূন্যের বেশি পরিমাণ লিখুন (সর্বোচ্চ ২ দশমিক)।"
+                    else -> {
+                        actions.add(cleanTitle, amount.text.toString())
+                        dialog.dismiss()
+                    }
+                }
+            }
+        }
+        dialog.show()
     }
 
     private fun button(textValue: String, action: () -> Unit) = Button(context).apply {
