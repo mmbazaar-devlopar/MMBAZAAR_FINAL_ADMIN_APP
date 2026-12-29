@@ -100,40 +100,16 @@ Identity writes are intentionally not exposed. Legacy `admin_set_user_blocked` c
 
 Status: read-only people/role directory **CODE COMPLETE / NOT VERIFIED**; identity writes **BLOCKED**.
 
+## Completed checkpoint — CORE-004 Activity Log and In-App Alerts
+
+Implemented:
+- Admin-only Activity & Stock Alerts screen with paginated/searchable `activity_logs` read path, CSV export and no mutation controls.
+- In-app zero-stock alerts for Own and Supplier catalogues using the existing inventory and supplier product repositories.
+- Only `stock <= 0` is treated as an alert. The legacy low-stock range 1..10 and pending category-review notifications were not reused because the target policy/threshold is not approved.
+- Activity log reads use the existing `activity_logs` SELECT RLS policy. No insert/update/delete is exposed.
+- No generic push-token/device-subscription table or notification backend exists; no push behavior is claimed or fabricated.
+
+Status: read-only activity and zero-stock alert slice **CODE COMPLETE / NOT VERIFIED**. No backend/schema/data changes.
+
 ## Next action
-Continue CORE-004 activity log and in-app notification read capabilities from the existing audit. Do not implement push delivery or mutable audit-log actions without a verified backend contract.
-## Next action
-Continue SUP-006 Supplier operational dashboard/reports using catalogue and supplier-order operational projections only. Do not use all-status customer order value as revenue, Cash Received or settlement.
-## Next action
-Continue SUP-005 Supplier COD Settlement/Delivery Expense. Build safe read-only projections from existing RLS-protected ledgers. Keep COD mutations, settlement adjustments and delivery-payer attribution blocked until a safe Admin RPC and confirmed payer policy exist.
-## Owner priority override — Own Business first (2026-12-29)
-The owner explicitly corrected the execution order: do not continue Supplier work until Own Business code scope is complete. Supplier implementation is paused. Keep Own Business as the active sector.
-
-## Completed Own Business continuation slice — OWN-006 customer collections pagination
-- Extended the existing Own customer collection read contract with offset/limit pagination using PostgREST Range.
-- Controller now loads the first 50 rows on refresh and appends subsequent pages without replacing prior rows.
-- Finance UI exposes a separate load-more action and reports totals only for rows actually loaded.
-- Existing Finance RLS remains the access boundary. Search and CSV export continue to operate on loaded collection rows.
-- No payment inference, revenue recognition, sales formula, collection write, delivery-cost allocation or backend mutation was added.
-- Status: collection read/search/export/pagination **CODE COMPLETE / NOT VERIFIED**.
-
-## Completed Own Business continuation slice — OWN-006 Sales/Delivery operational overview and Finance Summary
-- Own Orders UI reads the canonical `admin_get_orders()` RPC, which returns all Admin-managed `orders.*` rows, not a confirmed Own-only subset. The screen therefore withholds sector Sales/Delivery aggregates until `source`/`order_source` values have an approved Own/Supplier/Reseller mapping.
-- Order details and CSV expose raw source attribution; do not assume returned rows belong to Own Business.
-- Finance UI shows loaded Own customer collection and expense ledger totals separately, explicitly not Profit or Cash Balance.
-- Customer collections remain read-only under Finance RLS with pagination, search and CSV export.
-- Changed OwnOrdersView.kt and OwnFinanceView.kt. No database/schema/policy changes.
-- Status: read-only operational projections CODE COMPLETE / NOT VERIFIED. True sales recognition, payment verification/reconciliation, courier/tracking, delivery workflow and delivery-cost ownership remain BLOCKED on canonical backend contracts and explicit business rules.
-
-## Completed Own Business continuation slice — OWN-006 courier metadata projection
-- Confirmed the live `admin_get_orders()` function returns `SETOF orders`, so the projection includes the canonical `delivery_zone` and `courier_info` columns.
-- Extended `OwnOrder` and `SupabaseOwnOrderRepository` to map delivery zone and arbitrary saved courier metadata without assuming provider-specific key names.
-- Extended the same read model with existing `refund_status` and `refund_reason` columns; order detail and CSV show these fields without enabling refund processing or changing financial records.
-- Own Orders summary now counts orders with courier metadata and tracking-reference-like keys. Read-only order detail and CSV include the saved metadata.
-- Current live order data has no courier_info keys, so the interface reports no saved courier metadata rather than inventing a courier/tracking value.
-- Existing `refund_status` and `refund_reason` are mapped and shown read-only. No refund workflow or financial mutation is enabled.
-- Changed `OwnOrderContracts.kt`, `SupabaseOwnOrderRepository.kt`, `OwnOrdersView.kt`. No database/schema/policy change.
-- Status: courier metadata read/display **CODE COMPLETE / NOT VERIFIED**. Courier booking, status mutation and delivery-cost attribution remain blocked on explicit business rules and guarded write contracts.
-
-## Active module — OWN-006 Sales, Collections and Delivery
-Continue remaining unblocked Own Business code only. Do not invent accounting recognition, payment settlement, courier booking/status transitions or delivery-cost payer rules. Complete the remaining approved Own Business scope before resuming Supplier work. Supplier remains paused.
+Continue CORE-001 authentication/session integration from the existing authorization contract. Keep staff self-read blocked until an approved RLS contract exists; do not modify production Auth/RLS or expose staff login based on client-only checks.
