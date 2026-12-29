@@ -1,6 +1,6 @@
 # AGENT HANDOFF — MM BAZAAR FINAL ADMIN APP
 
-**Read this file at every session start, then read the full mandatory documentation listed below.**
+**New-chat continuation rule:** A new conversation is not a new project. Start from the latest checkpoint in this file, verify Target `main` latest commit and Git status, read the active module's open gates in `PROJECT_STATUS.md` and relevant tracker entries, then continue the recorded next task. Do not restart a whole-project audit or repeat completed work just because the chat changed. Read unrelated documentation/source only when the active task, a changed contract, a stale checkpoint or a real discrepancy requires it. The full mandatory-document reading rule below applies to first-time onboarding and relevant changed/decision-critical documents, not as a reason for repetitive audits.
 
 ## 1. Mandatory reading order
 
