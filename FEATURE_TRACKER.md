@@ -791,3 +791,8 @@ Implemented the first usable Finance/Expenses slice in Target main:
 Files under `app/src/main/java/com/mmbazaar/admin/feature/ownbusiness/finance/`, plus `AdminApplication.kt`, `OwnBusinessWorkspaceActivity.kt`; tests under matching `app/src/test/java/.../finance/`.
 
 Writes were made to main and re-fetched/content-verified. Android Gradle/JUnit execution remains NOT RUN because the available environment has no Android SDK/build runner. Live database was inspected read-only; no migration or business data was created. OWN-007 remains IMPLEMENTED_PENDING_BUILD_AND_RUNTIME_VERIFICATION, not accepted/production-ready.
+
+## 32. Finance navigation usability — 2026-12-29
+
+- [x] Make Own Business feature navigation horizontally scrollable so Finance remains reachable on narrow displays.
+- [ ] Verify layout on Android emulator/device and run app build when Android SDK environment is available.
