@@ -67,7 +67,7 @@ A missing source feature remains required if present in Target scope. Do not bli
 - Own Finance expenses use a dedicated own_business.expenses ledger contract; Own collection history is filtered to complete all-Own orders only.
 - Own Orders now has a read-only product-ID-attributed queue, details, search, status filters and CSV. Mixed/unclassified baskets are excluded.
 - Own Customers has a separate order-derived contact directory with search, pagination and CSV; it is not an identity master.
-- Pending Own migrations 20261229150000 through 20261229158000 are not applied to live Supabase. No live schema/data changes were made. All affected code remains NOT VERIFIED; tests/builds/lint/device checks remain paused by owner instruction.
+- Pending Own migrations 20261229150000 through 20261229159200 are not applied to live Supabase. No live schema/data changes were made. All affected code remains NOT VERIFIED; tests/builds/lint/device checks remain paused by owner instruction.
 
 ## 5. Documentation updated in this session
 
