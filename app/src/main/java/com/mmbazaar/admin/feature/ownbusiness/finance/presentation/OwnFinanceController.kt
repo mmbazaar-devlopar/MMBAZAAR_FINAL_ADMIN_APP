@@ -17,13 +17,14 @@ data class OwnFinanceState(
     val expenses: List<OwnExpense> = emptyList(),
     val collections: List<OwnCustomerCollection> = emptyList(),
     val collectionsLoading: Boolean = false, val collectionsError: String? = null,
-    val query: String = "", val error: String? = null, val notice: String? = null,
+    val query: String = "", val collectionQuery: String = "", val error: String? = null, val notice: String? = null,
     val hasMore: Boolean = true
 ) {
     val loadedExpenseTotal get() = expenses.fold(BigDecimal.ZERO) { t, e -> t.add(e.amount) }
     val visibleExpenseTotal get() = visibleExpenses.fold(BigDecimal.ZERO) { t, e -> t.add(e.amount) }
     val recentCollectionTotal get() = collections.fold(BigDecimal.ZERO) { t, c -> t.add(c.amount) }
     val visibleExpenses get() = expenses.filter { query.isBlank() || it.title.contains(query.trim(), true) || it.by.contains(query.trim(), true) }
+    val visibleCollections get() = collections.filter { row -> collectionQuery.isBlank() || row.orderId.contains(collectionQuery.trim(), true) || row.method.contains(collectionQuery.trim(), true) || row.transactionRef.contains(collectionQuery.trim(), true) || row.note.contains(collectionQuery.trim(), true) }
 }
 
 class OwnFinanceController(private val repository: OwnExpenseRepository, private val scope: CoroutineScope) {
@@ -67,6 +68,7 @@ class OwnFinanceController(private val repository: OwnExpenseRepository, private
     }
 
     fun search(query: String) { mutable.value = mutable.value.copy(query = query) }
+    fun searchCollections(query: String) { mutable.value = mutable.value.copy(collectionQuery = query) }
 
     fun addExpense(title: String, amountText: String) {
         if (mutable.value.loading || mutable.value.saving) return
