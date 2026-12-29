@@ -95,7 +95,7 @@ class MainActivity : FragmentActivity() {
             brandNameColor = GOLD
         )
         page.addView(brandCard, LinearLayout.LayoutParams(-1, dp(116)).apply {
-            bottomMargin = dp(22)
+            bottomMargin = dp(14)
         })
 
         val card = LinearLayout(this).apply {
@@ -103,18 +103,18 @@ class MainActivity : FragmentActivity() {
             background = rounded(CARD, dp(22)).apply {
                 setStroke(dp(1), Color.rgb(235, 224, 207))
             }
-            setPadding(dp(22), dp(26), dp(22), dp(26))
+            setPadding(dp(22), dp(18), dp(22), dp(18))
             elevation = dp(10).toFloat()
         }
         card.addView(label("অ্যাডমিন লগইন", 23f, NAVY, true).apply {
-            setPadding(0, 0, 0, dp(5))
+            setPadding(0, 0, 0, dp(3))
         })
         card.addView(label("অনুমোদিত অ্যাকাউন্ট দিয়ে প্রবেশ করুন", 13f, MUTED).apply {
-            setPadding(0, 0, 0, dp(12))
+            setPadding(0, 0, 0, dp(7))
         })
         statusText = label("", 12f, MUTED).apply {
             setLineSpacing(dp(2).toFloat(), 1f)
-            setPadding(0, 0, 0, dp(7))
+            setPadding(0, 0, 0, dp(4))
             accessibilityLiveRegion = View.ACCESSIBILITY_LIVE_REGION_POLITE
         }
         card.addView(statusText)
@@ -176,7 +176,7 @@ class MainActivity : FragmentActivity() {
         }
         card.addView(signOutButton)
         page.addView(card, LinearLayout.LayoutParams(-1, LinearLayout.LayoutParams.WRAP_CONTENT).apply {
-            topMargin = dp(30)
+            topMargin = dp(10)
         })
         applyInsets(page)
         setContentView(page)
@@ -356,14 +356,17 @@ class MainActivity : FragmentActivity() {
     }
 
     private fun fieldLabel(value: String) = label(value, 12f, NAVY, true).apply {
-        setPadding(0, dp(4), 0, dp(5))
+        setPadding(0, dp(2), 0, dp(3))
     }
 
     private fun fieldParams() = LinearLayout.LayoutParams(-1, dp(48)).apply { bottomMargin = dp(8) }
     private fun label(value: String, size: Float, color: Int, bold: Boolean = false) =
         TextView(this).apply {
             text = value; textSize = size; setTextColor(color)
-            if (bold) typeface = Typeface.DEFAULT_BOLD
+            if (bold) {
+                typeface = Typeface.DEFAULT_BOLD
+                setShadowLayer(dp(1.4f), dp(0.8f).toFloat(), dp(1.2f).toFloat(), Color.rgb(190, 194, 201))
+            }
         }
 
     private fun rounded(color: Int, radius: Int) = GradientDrawable().apply {
