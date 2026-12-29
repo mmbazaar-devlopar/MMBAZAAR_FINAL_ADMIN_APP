@@ -21,12 +21,28 @@ Whenever information, requirements, screen behavior, workflow, business logic, v
 1. Search the old Admin App for the relevant screen/route, feature module, domain and repository, API client, Supabase Edge Function, migration, configuration contract, tests and callers. Read actual implementation, not only filenames or comments.
 2. Trace the applicable complete flow: UI → state/use-case → repository/API → Edge Function/server → database/schema/RLS → external provider. For supplier APIs, inspect provider adapter, credential handling, sync modes, pagination, mapping, image handling, logs, retries and failure behavior.
 3. Inspect related User App/Website code and shared Supabase migrations/contracts when behavior crosses app boundaries. Target the approved shared Supabase project. Never copy secrets or privileged credentials into client code.
-4. Reuse proven behavior in the Target architecture, preserving compatible business behavior and correcting evidenced defects or security/architecture incompatibilities. Do not blindly copy legacy code or schema.
-5. Compare source behavior with Target architecture, approved business rules and live backend contracts. Record differences, missing dependencies and unresolved decisions in the existing tracker. Never silently discard a useful working source capability.
+4. Reuse proven screens, UI components, navigation patterns, technical adapters, API integrations and factual workflow details where appropriate. Do not assume legacy business calculations or policies are correct.
+5. Compare source behavior with Target architecture, NEW APP business rules and live backend contracts. Record differences, missing dependencies and unresolved decisions in the existing tracker. Never silently discard a useful working technical capability.
 6. If implementation or contract cannot be found, search relevant old-repository and backend paths enough to establish absence before marking it missing or asking the owner. Record exact paths/search evidence and the remaining blocker.
 7. Never expose, copy into chat, commit or place in frontend code any API key, token, password, service-role key or other secret discovered in source/configuration. Secret use must move only through an approved server-side secret mechanism.
 
 The previous Admin App is the first reference for existing functionality and missing project information. The Target repository and approved business rules remain authoritative for final architecture and policy.
+
+
+### 2.2 NEW APP business logic is the only final authority
+The previous Admin App contains known incorrect business logic. It is a reference for discovering existing features and technical implementation details only. It is NOT an authority for correctness of business rules, financial calculations, accounting treatment, pricing, commission, profit, COD, stock, payment, settlement, refund, delivery or other business decisions.
+
+Mandatory rules:
+1. Implement business logic only according to the NEW APP rules in Target `docs/BUSINESS_RULES.md`, the Target Master Instruction, explicit latest owner decisions and approved Target architecture.
+2. If legacy business logic conflicts with, differs from, or is not explicitly confirmed by NEW APP rules, do not migrate or reuse that logic. Rebuild the behavior under NEW APP rules.
+3. Treat legacy calculations, statuses, defaults, data mappings and workflows as untrusted until independently matched to an approved NEW APP rule and current backend contract.
+4. Never preserve an old formula merely for compatibility or because it exists in old code. Never infer a new formula from legacy behavior.
+5. Reuse legacy API endpoints, provider adapters, UI behavior and technical flow only after checking security and contract compatibility. NEW APP domain rules and financial ownership remain authoritative at every boundary.
+6. If a NEW APP rule is absent, ambiguous or incomplete, mark the affected behavior OPEN/BLOCKED. Do not invent policy; ask the owner only when the missing decision cannot be recovered from approved Target documents or existing owner decisions.
+7. For each migrated feature with business impact, record whether legacy business logic was rejected, adapted or independently confirmed against a NEW APP rule.
+
+**Business-behavior authority:** latest explicit owner decision → Target `docs/BUSINESS_RULES.md` → Target `MASTER_INSTRUCTION.md` → approved Target architecture/feature specification. The previous Admin App is never above these sources for business policy.
+
 
 ## 3. Testing and verification cadence
 The owner has explicitly directed that the current work priority is application code writing, not testing.
