@@ -226,7 +226,12 @@ class SupabaseAuthClientTest {
         val invalidPayloads = listOf(
             """{"access_token":"access","refresh_token":"refresh","user":{"id":"u-1"}}""",
             """{"access_token":"access","refresh_token":"refresh","expires_in":0,"user":{"id":"u-1"}}""",
-            """{"access_token":"access","refresh_token":"refresh","expires_at":999,"user":{"id":"u-1"}}"""
+            """{"access_token":"access","refresh_token":"refresh","expires_at":999,"user":{"id":"u-1"}}""",
+            """{"access_token":"access","refresh_token":"refresh","expires_in":1.5,"user":{"id":"u-1"}}""",
+            """{"access_token":"access","refresh_token":"refresh","expires_in":9223372036854775808,"user":{"id":"u-1"}}""",
+            """{"access_token":"access","refresh_token":"refresh","expires_in":"3600","user":{"id":"u-1"}}""",
+            """{"access_token":"access","refresh_token":"refresh","expires_at":1000.5,"user":{"id":"u-1"}}""",
+            """{"access_token":"access","refresh_token":"refresh","expires_at":9223372036854775808,"user":{"id":"u-1"}}"""
         )
 
         invalidPayloads.forEach { body ->
