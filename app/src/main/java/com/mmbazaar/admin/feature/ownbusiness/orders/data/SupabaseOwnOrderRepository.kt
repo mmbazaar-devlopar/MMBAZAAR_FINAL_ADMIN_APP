@@ -12,8 +12,8 @@ import org.json.JSONObject
 import java.math.BigDecimal
 
 /**
- * Read-only adapter for the verified admin_get_orders RPC.
- * It deliberately exposes no status/refund/delete or supplier-fulfillment writes.
+ * Read-only adapter for the Own-only product-attributed order projection.
+ * The backend excludes mixed, malformed and unclassified baskets. No order writes are exposed.
  */
 class SupabaseOwnOrderRepository(
     private val gateway: AuthenticatedSupabaseRestGateway
@@ -140,7 +140,7 @@ class SupabaseOwnOrderRepository(
     }
 
     private companion object {
-        const val ORDERS_RPC = "/rest/v1/rpc/admin_get_orders?select=*"
+        const val ORDERS_RPC = "/rest/v1/rpc/admin_get_own_orders?select=*"
         const val PAGE_SIZE = 500
     }
 }
