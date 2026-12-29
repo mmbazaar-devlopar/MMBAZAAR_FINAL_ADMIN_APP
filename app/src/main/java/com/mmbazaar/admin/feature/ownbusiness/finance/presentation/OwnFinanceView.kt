@@ -41,7 +41,7 @@ class OwnFinanceView(context: Context, private val actions: Actions) : ScrollVie
         body.addView(status, spaced())
         body.addView(addExpenseButton, spaced())
         body.addView(button("রিফ্রেশ") { actions.reload() }, spaced())
-        val search = EditText(context).apply { hint = "বিবরণ বা এন্ট্রি অনুযায়ী খুঁজুন"; setSingleLine(true) }
+        val search = EditText(context).apply { hint = "লোড হওয়া এন্ট্রির মধ্যে খুঁজুন"; setSingleLine(true) }
         search.addTextChangedListener(object : android.text.TextWatcher {
             override fun beforeTextChanged(s: CharSequence?, start: Int, count: Int, after: Int) = Unit
             override fun onTextChanged(s: CharSequence?, start: Int, before: Int, count: Int) { actions.search(s?.toString().orEmpty()) }
@@ -59,7 +59,7 @@ class OwnFinanceView(context: Context, private val actions: Actions) : ScrollVie
             state.saving -> "খরচ সংরক্ষণ হচ্ছে…"
             state.notice != null -> state.notice + (state.error?.let { "\n$it" } ?: "")
             state.error != null -> state.error
-            else -> "মোট ${state.expenses.size}টি খরচের এন্ট্রি"
+            else -> "লোড করা ${state.expenses.size}টি এন্ট্রি"
         }
         status.setTextColor(if (state.error != null) DANGER else MUTED)
         addExpenseButton.isEnabled = !state.loading && !state.saving
