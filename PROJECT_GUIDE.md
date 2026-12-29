@@ -185,3 +185,19 @@ The agent independently completes the entire MM BAZAAR Final Admin App using app
 - The current no-test/no-build/no-lint/no-device-check/no-APK instruction remains active. Never claim unperformed verification.
 - At execution-window end, save the exact resume point in existing handoff records and stop without a user-facing report. Resume from that checkpoint next time.
 - Even after full project completion, remain silent unless the owner asks a direct question or gives a new instruction.
+
+
+## FINAL OWNER DIRECTIVE — COMPLETE FEATURE-LEVEL INDEPENDENCE (2026-12-29)
+
+Every meaningful feature and sub-feature across the whole app must be independently owned and maintainable, not merely the three sectors, Header or Bottom Navigation. This includes dashboards, screens, tabs, actions, workflows, reports, profile, settings, notifications, search/filter, imports/exports and background capabilities.
+
+- Each feature owns its applicable UI, state/lifecycle, validation, domain logic, controller, data contract/repository, configuration, permission checks and loading/empty/success/error behavior.
+- No feature reaches into another feature's private code, state, repository or data writer. No hidden, circular or unjustified dependency is allowed.
+- Changes, replacement, disablement or failure of one feature must not silently break unrelated features.
+- Shared foundations are restricted to neutral app shell, identity/session, design primitives, generic secure transport and platform utilities. Shared code cannot hold feature-specific business rules or mutable feature state.
+- Necessary interaction must use narrow, stable, documented contracts. All three sectors retain strict code/data/function/permission/failure isolation.
+- Do not create a Gradle module or duplicate infrastructure for every button. Independence means real ownership and boundaries, not pointless fragmentation.
+- Before marking a feature independent, record evidence for dependency direction, private-state/data access, authorization, change isolation and failure containment. Separate files/folders are not proof. Unverified items remain NOT VERIFIED.
+- Every agent must follow this rule, preserve existing work, avoid speculative shortcuts, update the relevant audit/tracker/handoff and never claim unsupported completion.
+
+This owner directive supersedes any narrower feature-independence wording.
