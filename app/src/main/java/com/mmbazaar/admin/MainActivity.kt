@@ -21,7 +21,6 @@ import android.widget.Button
 import android.widget.EditText
 import android.widget.ImageButton
 import android.widget.LinearLayout
-import android.widget.ScrollView
 import android.widget.TextView
 import androidx.fragment.app.FragmentActivity
 import androidx.biometric.BiometricManager
@@ -104,18 +103,18 @@ class MainActivity : FragmentActivity() {
             background = rounded(CARD, dp(22)).apply {
                 setStroke(dp(1), Color.rgb(235, 224, 207))
             }
-            setPadding(dp(22), dp(18), dp(22), dp(18))
+            setPadding(dp(20), dp(12), dp(20), dp(12))
             elevation = dp(10).toFloat()
         }
         card.addView(label("অ্যাডমিন লগইন", 23f, NAVY, true).apply {
-            setPadding(0, 0, 0, dp(3))
+            setPadding(0, 0, 0, dp(1))
         })
         card.addView(label("অনুমোদিত অ্যাকাউন্ট দিয়ে প্রবেশ করুন", 13f, MUTED).apply {
-            setPadding(0, 0, 0, dp(7))
+            setPadding(0, 0, 0, dp(3))
         })
         statusText = label("", 12f, MUTED).apply {
             setLineSpacing(dp(2).toFloat(), 1f)
-            setPadding(0, 0, 0, dp(4))
+            setPadding(0, 0, 0, dp(1))
             accessibilityLiveRegion = View.ACCESSIBILITY_LIVE_REGION_POLITE
         }
         card.addView(statusText)
@@ -158,7 +157,7 @@ class MainActivity : FragmentActivity() {
             }
             setOnClickListener { submitSignIn() }
         }
-        card.addView(signInButton, LinearLayout.LayoutParams(-1, dp(50)).apply { topMargin = dp(5) })
+        card.addView(signInButton, LinearLayout.LayoutParams(-1, dp(46)).apply { topMargin = dp(3) })
 
         biometricButton = Button(this).apply {
             text = "⌁  ফিঙ্গারপ্রিন্ট দিয়ে প্রবেশ"; isAllCaps = false; textSize = 12f
@@ -174,7 +173,7 @@ class MainActivity : FragmentActivity() {
             }
             setOnClickListener { unlockWithBiometric() }
         }
-        card.addView(biometricButton, LinearLayout.LayoutParams(-1, dp(48)).apply { topMargin = dp(9) })
+        card.addView(biometricButton, LinearLayout.LayoutParams(-1, dp(44)).apply { topMargin = dp(5) })
         updateBiometricAvailability()
 
         signOutButton = Button(this).apply {
@@ -183,15 +182,10 @@ class MainActivity : FragmentActivity() {
         }
         card.addView(signOutButton)
         page.addView(card, LinearLayout.LayoutParams(-1, LinearLayout.LayoutParams.WRAP_CONTENT).apply {
-            topMargin = dp(10)
+            topMargin = dp(4)
         })
-        val scroll = ScrollView(this).apply {
-            isFillViewport = true
-            clipToPadding = false
-            addView(page, ScrollView.LayoutParams(-1, -2))
-        }
         applyInsets(page)
-        setContentView(scroll)
+        setContentView(page)
     }
 
     private fun togglePasswordVisibility() {
@@ -371,7 +365,7 @@ class MainActivity : FragmentActivity() {
         setPadding(0, dp(2), 0, dp(3))
     }
 
-    private fun fieldParams() = LinearLayout.LayoutParams(-1, dp(48)).apply { bottomMargin = dp(8) }
+    private fun fieldParams() = LinearLayout.LayoutParams(-1, dp(44)).apply { bottomMargin = dp(5) }
     private fun label(value: String, size: Float, color: Int, bold: Boolean = false) =
         TextView(this).apply {
             text = value; textSize = size; setTextColor(color)
