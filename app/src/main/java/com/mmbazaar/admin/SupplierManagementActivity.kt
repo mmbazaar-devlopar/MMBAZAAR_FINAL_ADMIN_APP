@@ -29,6 +29,7 @@ class SupplierManagementActivity : Activity() {
     private var productCount = 0
     private var activeProductCount = 0
     private var outOfStockCount = 0
+    private var productsLoaded = false
     private var supplierOrderCount: Int? = null
     private var pendingSupplierOrderCount: Int? = null
     private var supplierView: SupplierManagementView? = null
@@ -161,6 +162,7 @@ class SupplierManagementActivity : Activity() {
                 productCount = products.size
                 activeProductCount = products.count { it.active }
                 outOfStockCount = products.count { it.stock <= 0 }
+                productsLoaded = true
             }
             val principal = (app.authRuntime?.sessionCoordinator?.state as? AdminSessionState.Authenticated)?.principal
             if (AdminAccessPolicy.allows(principal, AdminAction.MANAGE_ORDERS)) {
@@ -172,11 +174,11 @@ class SupplierManagementActivity : Activity() {
                     pendingSupplierOrderCount = queue.count { it.supplierStatus == "not_ordered" }
                 }
             }
-            renderOverview(productsLoaded = products != null)
+            renderOverview()
         }
     }
 
-    private fun renderOverview(productsLoaded: Boolean = true) {
+    private fun renderOverview() {
         if (!::overview.isInitialized) return
         val parts = mutableListOf("সাপ্লায়ার $supplierCount")
         if (productsLoaded) {
