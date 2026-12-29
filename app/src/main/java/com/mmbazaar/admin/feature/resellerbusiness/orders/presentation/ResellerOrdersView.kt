@@ -20,6 +20,7 @@ class ResellerOrdersView(context: Context, private val actions: Actions) : Scrol
         fun search(query: String)
         fun next()
         fun previous()
+        fun recordCollection(orderId: String, amount: String, method: String, reference: String, note: String)
     }
 
     private val body = LinearLayout(context).apply {
@@ -86,7 +87,9 @@ class ResellerOrdersView(context: Context, private val actions: Actions) : Scrol
         status.text = when {
             state.loading -> "অর্ডার লোড হচ্ছে…"
             state.error != null -> state.error
-            else -> "মোট ${state.totalCount}টি · ${state.offset + 1}–${state.offset + state.orders.size}"
+            state.saving -> "কালেকশন সংরক্ষণ হচ্ছে…"
+            state.message != null -> state.message
+            else -> "মোট ${state.totalCount}টি · ${if (state.orders.isEmpty()) 0 else state.offset + 1}–${state.offset + state.orders.size}"
         }
         previous.isEnabled = !state.loading && state.hasPrevious
         next.isEnabled = !state.loading && state.hasNext
@@ -108,7 +111,7 @@ class ResellerOrdersView(context: Context, private val actions: Actions) : Scrol
             card.addView(TextView(context).apply {
                 text = "${order.customerName} · ${order.customerPhone}\n" +
                     "রিসেলার: ${order.resellerName} · ${order.resellerPhone}\n" +
-                    "পণ্য মূল্য: ৳${money.format(order.productSubtotal)}\n" +
+                    "পণ্য মূল্য: ৳${money.format(order.productSubtotal)} · সংগৃহীত: ৳${money.format(order.customerCollectedTotal)}\n" +
                     "Channel: ${order.submittedVia} · Status: ${order.status.uppercase(Locale.ROOT)}\n" +
                     order.submittedAt
                 textSize = 14f
@@ -150,7 +153,41 @@ class ResellerOrdersView(context: Context, private val actions: Actions) : Scrol
         AlertDialog.Builder(context)
             .setTitle("রিসেলার অর্ডারের বিবরণ")
             .setMessage(details)
+            .setNeutralButton("কাস্টমার কালেকশন রেকর্ড") { _, _ -> showCollectionDialog(order) }
             .setPositiveButton("বন্ধ", null)
+            .show()
+    }
+
+    private fun showCollectionDialog(order: ResellerOrder) {
+        val form = LinearLayout(context).apply {
+            orientation = LinearLayout.VERTICAL
+            setPadding(dp(20), dp(8), dp(20), 0)
+        }
+        val amount = EditText(context).apply {
+            hint = "সংগৃহীত টাকা"
+            inputType = android.text.InputType.TYPE_CLASS_NUMBER or
+                android.text.InputType.TYPE_NUMBER_FLAG_DECIMAL
+        }
+        val method = EditText(context).apply { hint = "পেমেন্ট পদ্ধতি" }
+        val reference = EditText(context).apply { hint = "ট্রানজেকশন / রেফারেন্স (ঐচ্ছিক)" }
+        val note = EditText(context).apply {
+            hint = "নোট (ঐচ্ছিক)"
+            minLines = 2
+        }
+        form.addView(amount)
+        form.addView(method)
+        form.addView(reference)
+        form.addView(note)
+        AlertDialog.Builder(context)
+            .setTitle("প্রকৃত কাস্টমার কালেকশন রেকর্ড")
+            .setView(form)
+            .setNegativeButton("বাতিল", null)
+            .setPositiveButton("রেকর্ড করুন") { _, _ ->
+                actions.recordCollection(
+                    order.id, amount.text.toString(), method.text.toString(),
+                    reference.text.toString(), note.text.toString()
+                )
+            }
             .show()
     }
 
