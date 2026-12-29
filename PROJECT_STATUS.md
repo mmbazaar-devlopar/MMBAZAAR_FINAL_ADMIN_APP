@@ -1,5 +1,13 @@
 # PROJECT STATUS
 
+## 0. Current owner execution directive (2026-12-29)
+
+- Delivery priority is now maximum-speed application code implementation.
+- Work one module at a time and finish its complete approved, unblocked code scope before moving on.
+- Routine tests, lint, builds, device checks and APK generation are paused by owner instruction. Do not claim unrun verification; code remains NOT VERIFIED until separately authorized.
+- Continue from the active tracker/handoff without repeating broad audits or sending tiny progress reports.
+- Preserve existing backend security, sector separation, confirmed business rules, production data and approval boundaries.
+
 **Last updated:** 2026-12-29  
 **Target repository:** `mmbazaar-devlopar/MMBAZAAR_FINAL_ADMIN_APP`  
 **Write branch:** `main` only
