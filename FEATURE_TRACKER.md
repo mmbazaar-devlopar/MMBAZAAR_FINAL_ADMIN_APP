@@ -1209,3 +1209,14 @@ Status: Android and migration source CODE COMPLETE / NOT VERIFIED; migrations NO
 - [ ] Implement order lifecycle, fulfilment and delivery mutations only against approved transitions and allocation rules.
 
 Status: canonical schema/read-model source CODE COMPLETE / NOT VERIFIED; migration NOT APPLIED. Checkout intake and lifecycle remain OPEN/BLOCKED.
+
+
+## Own Business actual delivery expense ledger — 2026-12-29
+
+- [x] Add canonical `own_business.delivery_expenses` table with direct access revoked and Finance-guarded read/record RPCs.
+- [x] Add confirmation-gated Android entry, pagination and CSV export.
+- [x] Keep actual delivery cost separate from customer delivery charge, collections and general expenses.
+- [ ] Apply migration `20261229159400_own_business_delivery_expense_ledger.sql` after live-access/security approval.
+- [ ] Add courier booking/tracking provider integration only after exact provider/API/workflow approval.
+
+Status: source CODE COMPLETE / NOT VERIFIED; migration NOT APPLIED.
