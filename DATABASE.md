@@ -152,3 +152,11 @@ The authenticated catalogue projection also returns the configured delivery-char
 - Purchase rows join only products explicitly marked `supplier_id='own'`; Supplier and unclassified product purchase rows are excluded.
 - Android Own Purchases now loads history in 50-row pages, appends further pages, and refreshes the first page after a confirmed purchase. Existing purchase recording still uses the strict Own-only write RPC from migration `20261229151000`.
 - Migration is NOT APPLIED to live Supabase; source is CODE COMPLETE / NOT VERIFIED.
+
+
+## Own Business customer collection recording — 2026-12-29
+
+- Added migration source `20261229156000_own_business_customer_collection_recording.sql` with a Finance-guarded, append-only RPC to record an actual customer receipt against a complete all-Own order.
+- The RPC revalidates every item product ID against `products.supplier_id='own'`, validates positive amount/method/reference/note, records `auth.uid()` and relies on the existing append-only collection table. Mixed/unclassified orders are rejected.
+- Android Own Finance now exposes a confirmation-gated collection entry form and calls the dedicated RPC. Successful writes refresh the collection ledger. Timeout/server-error outcomes block immediate resubmission until the ledger is refreshed and reconciled.
+- Recording a collection does not mark the order paid/delivered, calculate revenue/profit, or create a financial summary. Migration is NOT APPLIED to live Supabase; source is CODE COMPLETE / NOT VERIFIED.
