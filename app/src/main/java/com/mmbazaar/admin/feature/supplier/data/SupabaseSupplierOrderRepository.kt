@@ -9,7 +9,6 @@ import com.mmbazaar.admin.feature.supplier.domain.SupplierOrderRepository
 import com.mmbazaar.admin.feature.supplier.domain.SupplierRepository
 import org.json.JSONArray
 import org.json.JSONObject
-import java.util.Locale
 
 /** Read-only Supplier Orders projection. It never calls legacy fulfillment writes or mutates customer orders. */
 class SupabaseSupplierOrderRepository(
