@@ -1014,3 +1014,4 @@ Still incomplete: authenticated reseller account binding, client-safe per-resell
 - Added the Supplier order repository contract, authenticated RPC adapter and Supplier Orders tracking editor. Supplier status transition controls remain intentionally unavailable until an approved transition graph exists.
 - Migration is NOT APPLIED and code is NOT VERIFIED. No live database mutation or tests/builds were run.
 - Supplier Orders now displays the immutable per-product delivery-charge snapshot and aggregate Supplier delivery amount on order details; tracking metadata can be edited without changing lifecycle status.
+- Supplier Catalogue now has an Admin-guarded active/inactive visibility toggle for supplier-owned products. The RPC explicitly rejects Own products and does not alter historical orders.
