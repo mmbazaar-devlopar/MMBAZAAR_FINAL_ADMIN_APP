@@ -22,6 +22,11 @@
             android:windowSoftInputMode="adjustResize" />
 
         <activity
+            android:name=".SupplierFinanceActivity"
+            android:exported="false"
+            android:windowSoftInputMode="adjustResize" />
+
+        <activity
             android:name=".SupplierOrdersActivity"
             android:exported="false"
             android:windowSoftInputMode="adjustResize" />
