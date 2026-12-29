@@ -357,11 +357,15 @@ class SupabaseAuthClient(
     private fun parseTokens(payload: JSONObject): AdminSessionTokens {
         val access = payload.optString("access_token")
         val refresh = payload.optString("refresh_token")
-        val expiresAt = if (!payload.isNull("expires_at")) {
-            payload.optLong("expires_at")
+        val now = nowEpochSeconds()
+        val expiresAt = if (payload.has("expires_at") && !payload.isNull("expires_at")) {
+            payload.getLong("expires_at")
         } else {
-            nowEpochSeconds() + payload.optLong("expires_in", 0L)
+            val expiresIn = payload.optLong("expires_in", 0L)
+            require(expiresIn > 0L) { "Supabase Auth response did not contain a positive token lifetime" }
+            Math.addExact(now, expiresIn)
         }
+        require(expiresAt > now) { "Supabase Auth response contains an expired session" }
         return AdminSessionTokens(access, refresh, expiresAt)
     }
 
