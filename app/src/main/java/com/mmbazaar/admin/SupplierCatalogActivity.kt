@@ -1,6 +1,7 @@
 package com.mmbazaar.admin
 
 import android.app.Activity
+import android.app.AlertDialog
 import android.content.Intent
 import android.graphics.BitmapFactory
 import android.graphics.Color
@@ -31,6 +32,7 @@ import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.cancel
 import kotlinx.coroutines.launch
 import java.io.ByteArrayOutputStream
+import java.math.BigDecimal
 import java.net.URL
 import java.util.Locale
 import java.util.concurrent.Executors
@@ -304,6 +306,8 @@ class SupplierCatalogActivity : Activity() {
             val meta = listOf(product.brand, product.category).filter(String::isNotBlank).joinToString(" • ")
             if (meta.isNotBlank()) card.addView(text(meta, 12f, MUTED))
             card.addView(text("ক্রয়মূল্য ৳${money(product.purchasePrice)}   বিক্রয়মূল্য ৳${money(product.sellingPrice)}", 13f, INK))
+            card.addView(text("প্রতি পণ্যের ডেলিভারি চার্জ: ৳${money(product.deliveryCharge)}", 12f, MUTED))
+            card.addView(button("ডেলিভারি চার্জ সম্পাদনা") { showDeliveryChargeEditor(product) }, LinearLayout.LayoutParams(-1, dp(42)))
             card.addView(text("স্টক: ${product.stock}   •   ${if (product.active) "সক্রিয়" else "নিষ্ক্রিয়"}", 12f, if (product.stock > 0 && product.active) GREEN else ERROR))
             card.addView(text("Supplier Product ID: ${product.supplierProductId.ifBlank { "—" }}", 11f, MUTED))
             if (product.sizes.isNotEmpty()) card.addView(text("সাইজ: ${product.sizes.joinToString(", ")}", 11f, MUTED))
@@ -316,6 +320,48 @@ class SupplierCatalogActivity : Activity() {
             }, LinearLayout.LayoutParams(-1, dp(48)).apply { topMargin = dp(6) })
         }
         status.text = "লোড করা ${products.size}টি পণ্য • ফিল্টার ফলাফল ${visible.size}টি"
+    }
+
+    private fun showDeliveryChargeEditor(product: SupplierCatalogProduct) {
+        val input = EditText(this).apply {
+            hint = "Delivery charge"
+            inputType = android.text.InputType.TYPE_CLASS_NUMBER or android.text.InputType.TYPE_NUMBER_FLAG_DECIMAL
+            setText(money(product.deliveryCharge))
+            setSelection(text.length)
+        }
+        val dialog = AlertDialog.Builder(this)
+            .setTitle("পণ্যের ডেলিভারি চার্জ")
+            .setMessage("এই চার্জ Supplier Business-এর খরচ হিসেবে আলাদা থাকবে। এটি purchase cost বা markup-এর অংশ নয়।")
+            .setView(input)
+            .setNegativeButton("বাতিল", null)
+            .setPositiveButton("সংরক্ষণ", null)
+            .create()
+        dialog.setOnShowListener {
+            dialog.getButton(AlertDialog.BUTTON_POSITIVE).setOnClickListener {
+                val amount = input.text.toString().trim().toBigDecimalOrNull()
+                if (amount == null || amount < BigDecimal.ZERO || amount.scale() > 2 ||
+                    amount > BigDecimal("9999999999.99")) {
+                    input.error = "শূন্য বা তার বেশি, সর্বোচ্চ দুই দশমিকের চার্জ লিখুন"
+                    return@setOnClickListener
+                }
+                dialog.getButton(AlertDialog.BUTTON_POSITIVE).isEnabled = false
+                status.text = "ডেলিভারি চার্জ সংরক্ষণ হচ্ছে…"
+                scope.launch {
+                    runCatching {
+                        requireNotNull(app.supplierCatalogRepository)
+                            .updateDeliveryCharge(product.id, amount)
+                    }.onSuccess {
+                        dialog.dismiss()
+                        status.text = "ডেলিভারি চার্জ সংরক্ষণ হয়েছে"
+                        load()
+                    }.onFailure { failure ->
+                        status.text = "সংরক্ষণ হয়নি: ${failure.message ?: "অজানা সমস্যা"}"
+                        dialog.getButton(AlertDialog.BUTTON_POSITIVE).isEnabled = true
+                    }
+                }
+            }
+        }
+        dialog.show()
     }
 
     private fun loadImage(value: String, target: ImageView) {
@@ -369,12 +415,12 @@ class SupplierCatalogActivity : Activity() {
         }
         fun csv(value: Any?): String = "\"${value?.toString().orEmpty().replace("\"", "\"\"")}\""
         val lines = buildList {
-            add(listOf("Product ID", "Supplier", "Supplier Product ID", "Title", "Brand", "Category", "Purchase Price", "Selling Price", "Stock", "Active", "Sizes", "Colors").joinToString(",") { csv(it) })
+            add(listOf("Product ID", "Supplier", "Supplier Product ID", "Title", "Brand", "Category", "Purchase Price", "Selling Price", "Supplier Delivery Charge", "Stock", "Active", "Sizes", "Colors").joinToString(",") { csv(it) })
             rows.forEach { product ->
                 add(listOf(
                     product.id, supplierNames[product.supplierId].orEmpty(), product.supplierProductId,
                     product.title, product.brand, product.category, money(product.purchasePrice),
-                    money(product.sellingPrice), product.stock, product.active,
+                    money(product.sellingPrice), money(product.deliveryCharge), product.stock, product.active,
                     product.sizes.joinToString("|"), product.colors.joinToString("|")
                 ).joinToString(",") { csv(it) })
             }
