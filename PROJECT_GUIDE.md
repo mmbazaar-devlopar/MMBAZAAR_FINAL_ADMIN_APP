@@ -138,3 +138,16 @@ Report exact files changed, branch, work done, checks actually run/results, chec
 ## 11. Owner-directed batch execution
 
 Work in coherent, end-to-end batches rather than tiny isolated edits and repetitive audit/status messages. When dependencies and contracts are ready, group domain, data/repository, use cases, UI/state, permission handling and relevant tests into the largest safe deliverable for the session; then continue to the next unblocked batch. Do only targeted inspection needed for the implementation decision and do not repeat completed audits without new evidence. Mandatory documentation, latest-main/SHA checks, backend/security safeguards and actual tests remain required. Give concise milestone/session updates, not a report after every small step. Record detailed evidence in project docs and never overstate unrun tests.
+
+## Shared Supabase platform and quota policy
+
+The Admin App, User App and Website must use the one owner-approved Supabase project defined in `SUPABASE_PLATFORM_POLICY.md`:
+
+- Project ref: `bxffcrmelmrtircrmipp` (organization `mmbazaar-devlopar's org`).
+- Do not create a separate project for an app without explicit owner approval.
+- This shared project does not mean shared unrestricted access. Enforce least privilege, RLS and sector/customer data boundaries on the backend.
+- Treat Supabase quotas as shared across all three apps. Use bounded queries, pagination, selected columns, debounced search, request deduplication, cache reuse/invalidation, selective Realtime, optimized image storage, and usage monitoring.
+- Avoid polling, N+1 queries, unbounded reads, duplicate uploads, repeated Auth/profile requests, retry storms and duplicate writes.
+- Before adding a feature, inspect existing schema/contracts/policies, estimate usage, reuse existing data paths where possible, and test access and request behavior.
+- Never commit service-role/secret keys or place privileged credentials in client apps. Use secure per-environment configuration.
+- A documentation change does not reconfigure deployed apps. Verify each app's actual Supabase URL/project ref and deployment environment before claiming it is connected.
