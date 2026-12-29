@@ -521,3 +521,10 @@ No new data writer, RPC, token access, cross-feature import or sector dependency
 The shared Auth adapter remains the sole owner of token parsing and persistence. It now validates expiry before handing tokens to the token store: a positive expires_in is required when no absolute expiry is supplied; expires_at must be in the future; relative expiry uses checked addition. Invalid lifetime responses fail before persistence. A fake-transport regression test source covers missing, zero and past expiry cases.
 
 No feature token access, duplicate Auth client, backend call or business-data writer was added. JUnit/Gradle/Android compile, runtime refresh and RLS tests remain NOT RUN / NOT VERIFIED. No backend/database change. CORE-001 independence remains NOT VERIFIED.
+
+
+## CORE-001 token parsing ownership — 2026-12-29
+
+The shared Auth feature remains the sole owner of Supabase token parsing and session persistence. `SupabaseAuthClient.parseTokens` now rejects blank access/refresh token values before calling the encrypted token store. Feature adapters still receive only the authenticated gateway and cannot inspect or persist raw tokens. Regression test source covers empty access and whitespace-only refresh tokens.
+
+No new token owner, client, data writer, feature dependency or backend operation was introduced. Source and test were reread after sequential writes. JUnit/Gradle/Android, runtime refresh, live Auth/RLS and failure-isolation tests remain NOT RUN; CORE-001 independence remains NOT VERIFIED / NOT ACCEPTED. No backend/database/production change.
