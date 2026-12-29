@@ -21,7 +21,7 @@ insert into own_business.customer_collections(
 )
 select c.id, c.order_id, c.amount, c.method, c.transaction_ref, c.received_at,
        c.note, c.recorded_by, c.created_at
-from own_business.customer_collections c
+from public.own_customer_collections c
 join public.orders o on o.id = c.order_id
 where jsonb_typeof(o.items) = 'array'
   and jsonb_array_length(case when jsonb_typeof(o.items) = 'array' then o.items else '[]'::jsonb end) > 0
@@ -68,7 +68,7 @@ begin
 
   return query
   select c.id, c.order_id, c.amount, c.method, c.transaction_ref, c.received_at, c.note
-  from public.own_customer_collections c
+  from own_business.customer_collections c
   join public.orders o on o.id = c.order_id
   where jsonb_typeof(o.items) = 'array'
     and jsonb_array_length(case when jsonb_typeof(o.items) = 'array' then o.items else '[]'::jsonb end) > 0
