@@ -248,3 +248,19 @@ The Admin App, User App and Website must use the one owner-approved Supabase pro
 - Before adding a feature, inspect existing schema/contracts/policies, estimate usage, reuse existing data paths where possible, and test access and request behavior.
 - Never commit service-role/secret keys or place privileged credentials in client apps. Use secure per-environment configuration.
 - A documentation change does not reconfigure deployed apps. Verify each app's actual Supabase URL/project ref and deployment environment before claiming it is connected.
+
+
+## 22. Owner-approved efficient batch delivery policy
+
+The owner has approved a faster execution cadence to reduce repetitive micro-audits and tiny-step reporting. Apply this as the default operating method:
+
+1. **Target an approximately 80/20 effort balance:** spend most available execution effort on implementation and meaningful progress; reserve a smaller share for focused verification, regression and documentation. This is a planning guideline, not a quota and never a reason to skip a required control.
+2. **Deliver coherent batches:** combine dependency-ready domain, data/repository, use-case, UI/state, validation, authorization and test work into the largest safe end-to-end batch practical for the session.
+3. **Test at meaningful boundaries:** do not rerun the entire test suite after every trivial edit. Run focused checks while developing, then the applicable consolidated unit/contract/integration/regression checks at the batch boundary. Run security, permission and financial reconciliation checks whenever the changed risk or acceptance criteria require them.
+4. **Avoid audit loops:** rely on current, recorded evidence. Reinspect only when evidence is stale/changed, a concrete implementation decision needs it, or a defect/risk is discovered. Never repeat a completed audit just to produce another report.
+5. **Continue without unnecessary pauses:** after one batch, start the next unblocked task in the same session when practical. A blocker must be isolated to the capability/operation that depends on it.
+6. **Batch documentation:** update tracker, status, handoff and independence evidence at meaningful batch boundaries, not after every small file. Preserve exact commit/test evidence and unresolved limitations.
+7. **Short milestone communication:** give concise updates at meaningful milestones or session end. Detailed engineering evidence belongs in repository documents.
+8. **Hard limits remain unchanged:** latest-main/SHA checks before writes, backend contract verification, security and financial safeguards, applicable tests, explicit production approvals and truthful status reporting are mandatory. No feature is VERIFIED/ACCEPTED merely because code was written.
+
+The objective is faster delivery through less repetition and larger work units, not lower engineering quality.
