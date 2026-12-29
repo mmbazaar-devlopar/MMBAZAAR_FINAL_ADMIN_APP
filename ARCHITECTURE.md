@@ -42,3 +42,5 @@ Backend settings are stored in `reseller_business.policy_settings`, with private
 ## Supplier order-time commercial integration
 
 The Supplier model owns the authoritative markup and per-product delivery settings. The neutral storefront order intake is only an integration boundary: a trusted database trigger resolves supplier product terms from authoritative records and snapshots them at order insertion. Supplier cost, markup, customer price and product delivery amount remain distinct; the aggregate supplier delivery amount is separately preserved on the order. The migration is not live-applied. User App and Website are still configured to a legacy Supabase project and require an approved connection cutover before integration.
+
+Supplier tracking metadata is written through a Supplier-specific authenticated adapter and guarded RPC. The RPC changes only supplier order reference and tracking metadata, preserving lifecycle status. Status transitions remain blocked until an explicit transition policy is approved.
