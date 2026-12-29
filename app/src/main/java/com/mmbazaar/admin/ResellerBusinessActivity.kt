@@ -25,7 +25,7 @@ class ResellerBusinessActivity:Activity(){
  private val app get()=application as AdminApplication
  private val scope=CoroutineScope(SupervisorJob()+Dispatchers.Main.immediate)
  private val policyController by lazy{ResellerPolicyController(requireNotNull(app.resellerPolicyRepository),scope)}
- private val catalogueController by lazy{ResellerCatalogueController(requireNotNull(app.resellerCatalogueRepository),scope)}
+ private val catalogueController by lazy{ResellerCatalogueController(requireNotNull(app.resellerCatalogueRepository),requireNotNull(app.resellerSourceCatalogueSync),scope)}
  private lateinit var content:LinearLayout
  private var policyView:ResellerPolicyView?=null
  private var catalogueView:ResellerCatalogueView?=null
@@ -49,6 +49,7 @@ class ResellerBusinessActivity:Activity(){
  private fun showCatalogue(){
   if(catalogueView==null) catalogueView=ResellerCatalogueView(this,object:ResellerCatalogueView.Actions{
    override fun reload()=catalogueController.load()
+   override fun syncSources()=catalogueController.syncSources()
    override fun save(sector:String,id:String,supplier:String,revision:String,title:String,brand:String,category:String,description:String,image:String,base:String,markup:String,delivery:String,published:Boolean)=catalogueController.save(sector,id,supplier,revision,title,brand,category,description,image,base,markup,delivery,published)
   })
   content.removeAllViews();content.addView(requireNotNull(catalogueView),LinearLayout.LayoutParams(-1,-1))
