@@ -119,8 +119,10 @@ begin
     raise exception 'customer name, phone and delivery address are required';
   end if;
 
-  if jsonb_typeof(p_order->'items')<>'array'
-     or jsonb_array_length(p_order->'items') not between 1 and 50 then
+  if jsonb_typeof(p_order->'items') is distinct from 'array' then
+    raise exception 'order items must be an array';
+  end if;
+  if jsonb_array_length(p_order->'items') not between 1 and 50 then
     raise exception 'order must contain between 1 and 50 product lines';
   end if;
 
@@ -130,7 +132,7 @@ begin
   where id=true;
   if not coalesce(v_pricing_configured,false)
      or not coalesce(v_delivery_configured,false)
-     or v_delivery_scope not in ('per_product','per_order') then
+     or v_delivery_scope is null or v_delivery_scope not in ('per_product','per_order') then
     raise exception 'reseller pricing and delivery policies must be configured';
   end if;
 
@@ -181,7 +183,15 @@ begin
   ) values(
     v_reseller_id,v_request_id,v_channel,v_name,v_phone,v_address,v_note,
     v_subtotal,v_delivery_scope,'submitted'
-  ) returning id into v_order_id;
+  ) on conflict(reseller_id,client_request_id) do nothing
+    returning id into v_order_id;
+
+  if v_order_id is null then
+    select id into v_existing_id
+    from reseller_business.orders
+    where reseller_id=v_reseller_id and client_request_id=v_request_id;
+    return jsonb_build_object('order_id',v_existing_id,'duplicate_request',true);
+  end if;
 
   for v_item in select value from jsonb_array_elements(p_order->'items')
   loop
