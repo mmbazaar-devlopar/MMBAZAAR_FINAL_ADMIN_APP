@@ -1094,3 +1094,15 @@ Status: source CODE COMPLETE / NOT VERIFIED; migration NOT APPLIED.
 - [ ] Reconcile existing shared `public.expenses` historical rows only after their sector ownership is proven; no bulk copy or deletion is authorized.
 
 Status: Android and migration source CODE COMPLETE / NOT VERIFIED; migration NOT APPLIED. Existing shared records preserved.
+
+
+## Own Business strict inventory and attributed orders — 2026-12-29
+
+- [x] Add strict Own inventory snapshot projection using explicit `products.supplier_id='own'` ownership.
+- [x] Add strict ownership guards to Own purchase and stock-adjustment RPCs.
+- [x] Replace Own Finance collection direct table reads with a Finance-guarded all-Own-order projection; exclude mixed/unclassified baskets.
+- [x] Implement read-only Own Orders list, detail, search, dynamic status filters and CSV export through product-ID attribution; no generic source-field inference.
+- [ ] Apply pending migrations `20261229151000`, `20261229152000` and `20261229153000` after live-access/security approval.
+- [ ] Implement approved Own mixed-basket split fulfilment, delivery, collection allocation, refund and adjustment rules only when backend contracts are defined.
+
+Status: Android and migration source CODE COMPLETE / NOT VERIFIED for the listed read-only slice; migrations NOT APPLIED. Mixed/unclassified baskets excluded.
