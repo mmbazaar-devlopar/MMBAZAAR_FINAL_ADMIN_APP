@@ -88,7 +88,8 @@ Deno.serve(async (req: Request) => {
     if (rows.length < 200) break;
     if (page === 25) return reply({ error: "API pagination exceeded safe limit; no products were imported" }, 422);
   }
-  // ResellHat does not provide MM BAZAAR-owned inventory. Never read or write supplier stock here.\n  const normalized = all.map(row => ({
+  // ResellHat does not provide MM BAZAAR-owned inventory. Never read or write supplier stock here.
+  const normalized = all.map(row => ({
     externalId: String(row?.id ?? "").trim(),
     title: String(row?.name || row?.title || "").trim(),
     purchase: number(row?.wholesale_price ?? row?.purchase_price ?? row?.price),
