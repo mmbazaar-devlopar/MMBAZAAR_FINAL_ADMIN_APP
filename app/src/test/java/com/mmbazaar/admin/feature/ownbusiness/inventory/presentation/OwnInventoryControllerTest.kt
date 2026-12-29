@@ -30,6 +30,8 @@ class OwnInventoryControllerTest {
             )
         }
 
+        override suspend fun fetchMovementsPage(offset: Int, limit: Int) = emptyList<com.mmbazaar.admin.feature.ownbusiness.inventory.domain.OwnInventoryMovement>()
+
         override suspend fun adjustStock(productId: String, quantityDelta: Int, reason: String): String {
             failure?.let { throw it }
             adjustmentCalls++
