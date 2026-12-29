@@ -60,10 +60,10 @@ object AdminAccessPolicy {
 
         val role = when (principal) {
             is AdminPrincipal.AdminAccount -> {
-                // Require an explicit unblocked value. The live private.current_admin_role()
-                // helper now returns null for blocked users; this client check remains fail-closed.
+                // A verified, explicitly unblocked Admin has full Admin-App navigation access.
+                // Backend RLS/RPC policies remain authoritative for every data operation.
                 if (principal.isBlocked != false) return false
-                AdminRole.ADMIN
+                return true
             }
             is AdminPrincipal.StaffAccount -> {
                 // NULL is denied here, even though the legacy server helper treats it active.
