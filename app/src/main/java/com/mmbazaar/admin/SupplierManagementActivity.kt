@@ -103,27 +103,27 @@ class SupplierManagementActivity : Activity() {
             text = "সাপ্লায়ার পণ্য"
             isAllCaps = false
             setOnClickListener { startActivity(Intent(this@SupplierManagementActivity, SupplierCatalogActivity::class.java)) }
-        }, LinearLayout.LayoutParams(0, dp(44), 1f))
+        }, LinearLayout.LayoutParams(dp(124), dp(44)).apply { marginEnd = dp(6) })
         val principal = (app.authRuntime?.sessionCoordinator?.state as? AdminSessionState.Authenticated)?.principal
         if (AdminAccessPolicy.allows(principal, AdminAction.MANAGE_FINANCE)) {
             actions.addView(Button(this@SupplierManagementActivity).apply {
                 text = "Supplier Finance"
                 isAllCaps = false
                 setOnClickListener { startActivity(Intent(this@SupplierManagementActivity, SupplierFinanceActivity::class.java)) }
-            }, LinearLayout.LayoutParams(0, dp(44), 1f))
+            }, LinearLayout.LayoutParams(dp(124), dp(44)).apply { marginEnd = dp(6) })
         }
         if (AdminAccessPolicy.allows(principal, AdminAction.MANAGE_ORDERS)) {
             actions.addView(Button(this@SupplierManagementActivity).apply {
                 text = "সাপ্লায়ার অর্ডার"
                 isAllCaps = false
                 setOnClickListener { startActivity(Intent(this@SupplierManagementActivity, SupplierOrdersActivity::class.java)) }
-            }, LinearLayout.LayoutParams(0, dp(44), 1f))
+            }, LinearLayout.LayoutParams(dp(124), dp(44)).apply { marginEnd = dp(6) })
         }
         actions.addView(Button(this@SupplierManagementActivity).apply {
             text = "সাইন আউট"
             isAllCaps = false
             setOnClickListener { signOut() }
-        }, LinearLayout.LayoutParams(0, dp(44), 1f))
+        }, LinearLayout.LayoutParams(dp(124), dp(44)).apply { marginEnd = dp(6) })
         header.addView(HorizontalScrollView(this).apply {
             isHorizontalScrollBarEnabled = false
             addView(actions)
