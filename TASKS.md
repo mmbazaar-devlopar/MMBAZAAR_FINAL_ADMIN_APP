@@ -192,3 +192,10 @@ Status: source CODE COMPLETE / NOT VERIFIED; migration NOT APPLIED.
 - [x] Apply the selected light ivory background with soft circular shapes, subtle gold rings and dotted print accents.
 - [x] Restyle login card, input fields, sign-in button and biometric action to match the champagne-gold palette.
 - [ ] Build and verify the login layout on target Android devices, including keyboard and small-screen behavior.
+
+
+## Home dashboard and navigation refresh (2026-12-29)
+- [x] Redesign authenticated Home to match the owner-approved visual layout: welcome message, four neutral summary cards, structural overview chart and no operational business modules on the Home screen.
+- [x] Replace the prior four-slot curved dock with five bottom destinations: Home, Own, Supplier, Reseller and Admin.
+- [x] Route each sector destination to its existing sector-owned entry activity and keep Admin destinations permission-gated.
+- [ ] Verify layout and navigation after the owner authorizes build/device checks.
