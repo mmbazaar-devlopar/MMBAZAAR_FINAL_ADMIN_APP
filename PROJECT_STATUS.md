@@ -507,3 +507,9 @@ Storage buckets created: public-read `product-images` (5 MB; JPEG/PNG/WebP/AVIF)
 The database is still empty of app users, profiles, suppliers, products and orders. No application cutover has occurred. Product CRUD, public checkout/order/review/search RPCs, Admin order actions, secure supplier API credential storage, ResellHat sync/backfill, and full integration are still pending. Reseller payable recognition/payout remains policy-dependent and has not been automated. No customer/financial data was created or imported.
 
 Tests/evidence: applied migration history verified; table/RLS counts, grants, function security mode, storage bucket policies and Security Advisor security check inspected. Edge Function is deployed but not runtime-tested. Android build/Gradle/JUnit/device/APK tests were NOT RUN. App is incomplete.
+
+## 16. Live Auth/RLS contract recheck — 2026-12-29
+
+Fresh read-only Supabase inspection corrected the stale blocked-Admin finding: `private.current_admin_role()` checks `users.is_blocked`, and `private.is_admin()` delegates to it. Current product/order/user role predicates use the same resolver. The Admin identity contract can proceed to authenticated testing; no live security change was made.
+
+A separate Staff login blocker is confirmed: `public.staff` has only the Admin/manager-authorized `staff_admin_all` policy and no self-read policy, but Target Auth reads the current user's own staff row. Non-Admin staff cannot resolve their identity under this contract. Staff login remains BLOCKED pending owner approval of a narrow self-read RLS policy and subsequent positive/negative tests. No database or app data was changed. No authenticated runtime test was run.
