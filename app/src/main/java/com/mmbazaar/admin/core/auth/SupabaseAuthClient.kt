@@ -357,6 +357,8 @@ class SupabaseAuthClient(
     private fun parseTokens(payload: JSONObject): AdminSessionTokens {
         val access = payload.optString("access_token")
         val refresh = payload.optString("refresh_token")
+        require(access.isNotBlank()) { "Supabase Auth response did not contain an access token" }
+        require(refresh.isNotBlank()) { "Supabase Auth response did not contain a refresh token" }
         val now = nowEpochSeconds()
         val expiresAt = if (payload.has("expires_at") && !payload.isNull("expires_at")) {
             payload.getLong("expires_at")
