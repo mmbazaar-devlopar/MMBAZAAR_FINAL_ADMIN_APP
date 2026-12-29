@@ -920,3 +920,10 @@ Still incomplete: authenticated reseller account binding, client-safe per-resell
 
 - Own Inventory now reads its movement history through a dedicated 50-row paginated RPC combining purchase and stock-adjustment events for explicitly Own-owned products only.
 - Added movement paging state, load-more UI and CSV export of loaded records. Migration `20261229157000_own_business_inventory_movement_pagination.sql` is NOT APPLIED to live Supabase; source is CODE COMPLETE / NOT VERIFIED.
+
+
+## 2026-12-29 — Own Dashboard order overview
+
+- Own Dashboard now loads the dedicated all-Own order projection alongside Own catalogue/inventory data and displays complete Own order count plus stored order total.
+- The stored order total is explicitly not Cash Received or Revenue. Mixed/unclassified orders remain excluded; no sales recognition or profit formula is inferred.
+- Dashboard code remains CODE COMPLETE / NOT VERIFIED for this read-only metric slice; its order RPC migration is not live-applied.
