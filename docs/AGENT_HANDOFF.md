@@ -118,8 +118,8 @@ The owner explicitly corrected the execution order: do not continue Supplier wor
 - Status: collection read/search/export/pagination **CODE COMPLETE / NOT VERIFIED**.
 
 ## Completed Own Business continuation slice — OWN-006 Sales/Delivery operational overview and Finance Summary
-- Own Orders UI now shows Delivered/Completed order count and delivered customer order value, explicitly not Revenue or Cash Received, plus processing/shipped and pending/confirmed delivery queue counts.
-- The existing order RPC exposes no courier/tracking fields; no fabricated tracking UI or status mutation was added.
+- Own Orders UI reads the canonical `admin_get_orders()` RPC, which returns all Admin-managed `orders.*` rows, not a confirmed Own-only subset. The screen therefore withholds sector Sales/Delivery aggregates until `source`/`order_source` values have an approved Own/Supplier/Reseller mapping.
+- Order details and CSV expose raw source attribution; do not assume returned rows belong to Own Business.
 - Finance UI shows loaded Own customer collection and expense ledger totals separately, explicitly not Profit or Cash Balance.
 - Customer collections remain read-only under Finance RLS with pagination, search and CSV export.
 - Changed OwnOrdersView.kt and OwnFinanceView.kt. No database/schema/policy changes.
@@ -131,6 +131,7 @@ The owner explicitly corrected the execution order: do not continue Supplier wor
 - Extended the same read model with existing `refund_status` and `refund_reason` columns; order detail and CSV show these fields without enabling refund processing or changing financial records.
 - Own Orders summary now counts orders with courier metadata and tracking-reference-like keys. Read-only order detail and CSV include the saved metadata.
 - Current live order data has no courier_info keys, so the interface reports no saved courier metadata rather than inventing a courier/tracking value.
+- Existing `refund_status` and `refund_reason` are mapped and shown read-only. No refund workflow or financial mutation is enabled.
 - Changed `OwnOrderContracts.kt`, `SupabaseOwnOrderRepository.kt`, `OwnOrdersView.kt`. No database/schema/policy change.
 - Status: courier metadata read/display **CODE COMPLETE / NOT VERIFIED**. Courier booking, status mutation and delivery-cost attribution remain blocked on explicit business rules and guarded write contracts.
 
