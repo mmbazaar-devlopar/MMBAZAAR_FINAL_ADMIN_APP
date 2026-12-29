@@ -48,7 +48,15 @@ class SupabaseAdminActivityRepository(
     }
 
     override suspend fun fetchOutOfStockAlerts(): List<OutOfStockAlert> {
-        return operationalAlerts.fetchSnapshot()
+        return operationalAlerts.fetchSnapshot().map { snapshot ->
+            OutOfStockAlert(
+                sector = snapshot.sector,
+                productId = snapshot.productId,
+                title = snapshot.title,
+                stock = snapshot.stock,
+                supplierName = snapshot.supplierName
+            )
+        }
     }
 
     private fun requireSuccess(status: Int, label: String) {
