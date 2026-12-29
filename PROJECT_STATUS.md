@@ -712,7 +712,7 @@ Expense ledger remains paginated/searchable with guarded expense entry; added CS
 
 ### Implemented in Target main
 - SUP-002 Supplier Catalogue: read-only supplier catalogue, filters/search/sort, HTTPS image preview and CSV export.
-- SUP-003 Supplier Orders: supplier-wise queue, tracking view, filters/search, CSV export and user-initiated WhatsApp handoff. Only order-time supplier ownership snapshots are used; no current-catalogue fallback.
+- SUP-003 Supplier Orders: supplier-wise queue, tracking view, filters/search, CSV export and guarded user-initiated WhatsApp handoff. Only order-time supplier ownership snapshots are used; no current-catalogue fallback. Re-forwarding is blocked for already-tracked or terminal customer orders.
 - SUP-004 Supplier Finance: confirmed earned-profit ledger, actual remittance recording, explicit partial allocations, receivable calculation from allocations and separate prepaid delivery expense view. No commission formula is inferred.
 - SUP-006 Supplier overview: non-financial supplier/profile/product/stock/order operational counts.
 - CORE-001/002: Admin session route and action-based sector navigation. Staff self-read remains blocked by live RLS; Reseller stays disabled.
