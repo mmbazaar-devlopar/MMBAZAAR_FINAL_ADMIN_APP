@@ -64,6 +64,13 @@ This is a binding owner decision. Reconcile implementation and feature acceptanc
 - OwnBusinessWorkspaceActivity now constructs these fail-closed controllers.
 - No Supabase schema, RLS, data or privileged operation changed. No tests/build/lint/device checks run; code is NOT VERIFIED.
 
+## Latest OWN-001 Dashboard expansion — 2026-12-29
+
+- Own Dashboard now reads both the Own catalogue and existing guarded Own inventory repository.
+- Shows active/inactive/total Own products, total Own stock units and count of Own products with stock <= 0.
+- No low-stock threshold, order figures, sales, revenue or cross-sector data is inferred.
+- Code is **CODE COMPLETE / NOT VERIFIED**. No tests/build/lint/device checks run.
+
 ## Superseded checkpoint — OWN-001 Dashboard
 
 The earlier all-orders operational dashboard was narrowed on 2026-12-29 after the owner made complete sector separation explicit. It no longer displays any order-derived figures or order rows. Current implementation is an Own-products-only catalogue overview; all order-derived dashboard metrics and reports remain blocked until the backend provides verified Own-only order attribution. See the latest owner-separation implementation above.
