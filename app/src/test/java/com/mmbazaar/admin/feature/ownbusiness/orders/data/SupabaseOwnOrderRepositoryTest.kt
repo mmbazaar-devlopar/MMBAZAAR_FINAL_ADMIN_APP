@@ -68,6 +68,59 @@ class SupabaseOwnOrderRepositoryTest {
         }
     }
 
+    @Test fun missingAndNullCustomerOrderTotalsAreRejected() = runBlocking {
+        val malformedBodies = listOf(
+            """[{"id":"ord-missing"}]""",
+            """[{"id":"ord-null","total_amount":null}]"""
+        )
+        malformedBodies.forEach { body ->
+            val gateway = FakeGateway(
+                ArrayDeque(listOf(SupabaseHttpResponse(200, body)))
+            )
+            try {
+                SupabaseOwnOrderRepository(gateway).fetchOrders()
+                throw AssertionError("Expected missing/null order total to be rejected")
+            } catch (failure: IllegalArgumentException) {
+                assertTrue(failure.message.orEmpty().contains("total_amount"))
+            }
+        }
+    }
+
+    @Test fun missingOrderIdentityIsRejectedInsteadOfSilentlyDroppingRow() = runBlocking {
+        val gateway = FakeGateway(
+            ArrayDeque(listOf(SupabaseHttpResponse(200, """[{"total_amount":"0.00"}]""")))
+        )
+        try {
+            SupabaseOwnOrderRepository(gateway).fetchOrders()
+            throw AssertionError("Expected missing order ID to be rejected")
+        } catch (failure: IllegalArgumentException) {
+            assertTrue(failure.message.orEmpty().contains("order ID"))
+        }
+    }
+
+    @Test fun fetchOrdersPaginatesWithoutSkippingThePageBoundary() = runBlocking {
+        val firstPage = (1..500).joinToString(",") { index ->
+            """{"id":"ord-$index","total_amount":"10.00"}"""
+        }
+        val gateway = FakeGateway(
+            ArrayDeque(
+                listOf(
+                    SupabaseHttpResponse(200, "[$firstPage]"),
+                    SupabaseHttpResponse(200, """[{"id":"ord-501","total_amount":"20.00"}]""")
+                )
+            )
+        )
+
+        val orders = SupabaseOwnOrderRepository(gateway).fetchOrders()
+
+        assertEquals(501, orders.size)
+        assertEquals("ord-1", orders.first().id)
+        assertEquals("ord-501", orders.last().id)
+        assertEquals("0-499", gateway.requests[0].headers["Range"])
+        assertEquals("500-999", gateway.requests[1].headers["Range"])
+        assertEquals(2, gateway.requests.size)
+    }
+
     @Test fun forbiddenReadIsSurfacedAsPermissionFailure() = runBlocking {
         val gateway = FakeGateway(ArrayDeque(listOf(SupabaseHttpResponse(403, "{}"))))
         try {
