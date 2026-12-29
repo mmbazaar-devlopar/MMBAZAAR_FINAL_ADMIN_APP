@@ -158,3 +158,8 @@
 - Added a trusted order-insert migration to snapshot supplier purchase cost, configured markup percentage, customer price and product delivery charge at order time.
 - Added a distinct order-level supplier delivery-charge total and included it in the saved order payable amounts.
 - Checkout is rejected when supplier percentage pricing is not configured. Migration remains unapplied to live Supabase.
+
+## 2026-12-29 — Supplier tracking metadata
+
+- Added a guarded tracking-only write path and Android editor for supplier order ID, courier, tracking ID and internal note.
+- The RPC preserves Supplier lifecycle status; status transitions remain disabled pending explicit policy.
