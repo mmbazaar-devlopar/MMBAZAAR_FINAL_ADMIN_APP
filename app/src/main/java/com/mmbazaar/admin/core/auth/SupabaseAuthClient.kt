@@ -201,6 +201,11 @@ class SupabaseAuthClient(
         require(request.method in setOf("GET", "POST", "PATCH")) {
             "Unsupported authenticated REST method"
         }
+        require(
+            request.headers.keys.none { it.lowercase() in RESERVED_FEATURE_HEADERS }
+        ) {
+            "Feature requests cannot override transport-owned security headers"
+        }
         authenticatedRequest(
             method = request.method,
             pathAndQuery = request.pathAndQuery,
@@ -365,5 +370,12 @@ class SupabaseAuthClient(
 
     private companion object {
         const val REFRESH_SKEW_SECONDS = 60L
+        val RESERVED_FEATURE_HEADERS = setOf(
+            "authorization",
+            "apikey",
+            "host",
+            "proxy-authorization",
+            "cookie"
+        )
     }
 }
