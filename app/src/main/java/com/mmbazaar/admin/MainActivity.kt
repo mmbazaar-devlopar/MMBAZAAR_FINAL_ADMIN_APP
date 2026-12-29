@@ -129,7 +129,7 @@ class MainActivity : FragmentActivity() {
             setImageResource(R.drawable.ic_password_eye_off)
             contentDescription = "পাসওয়ার্ড দেখান"
             background = rounded(Color.TRANSPARENT, dp(10))
-            scaleType = ImageButton.ScaleType.CENTER_INSIDE
+            scaleType = android.widget.ImageView.ScaleType.CENTER_INSIDE
             setPadding(dp(12), dp(10), dp(12), dp(10))
             setOnClickListener { togglePasswordVisibility() }
         }
