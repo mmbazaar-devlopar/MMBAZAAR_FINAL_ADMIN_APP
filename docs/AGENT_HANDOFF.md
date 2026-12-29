@@ -456,3 +456,12 @@ Target main commits: `415ee86672af324c683975fc7a854ec759ffab36` (Auth config) an
 Kept the independent build and feature fixes from the latest batch: Gradle Wrapper 8.11.1, Android coroutine dependency, safe malformed-config handling, purchase outcome classification, stock retry guard, inactive-category preservation and associated tests. Removed the unauthorized Android checks workflow and all premature Own Business routing/session-shell code. MainActivity is back to the authenticated sign-in-only flow; `AdminApplication` still composes the Auth and feature repositories but does not create or expose a business session. OWN-002/003/004/005 UI slices remain unrouted until server-side identity and authorization are remediated and verified.
 
 The preceding GitHub Actions run reported 88 unit tests and lint success on the pre-cleanup commit only. Cleanup changes have not yet been rerun through Gradle. No backend/database/production change or APK build. Next: keep workspace closed, continue safe Auth and unexposed feature work; any live server authorization correction remains approval-gated.
+
+## Latest continuation — OWN-005 order-total parsing integrity (2026-12-29)
+
+- `SupabaseOwnOrderRepository.decimalOrZero` now rejects missing, null or malformed `total_amount` rather than silently converting bad backend data to zero.
+- Added `malformedCustomerOrderTotalIsRejectedInsteadOfDefaultingToZero` regression test source.
+- Target commits: `9d14eb9e283ce33c93bddc1a4c70bc856b2d1cdd`, `d7f8a7a3cec2f0b4455206124a22b15f9c8c6dbb`.
+- Repository JUnit/Gradle and Android checks NOT RUN. Gradle wrapper exists in Target main, but no local checkout can be obtained in this runtime (GitHub DNS/network unavailable) and Android SDK is absent.
+- No backend/database/production mutation; no APK build. Orders remains read-only and unrouted pending server-side auth remediation. OWN-005 is not verified or accepted.
+- Next: continue safe feature work that does not expose business screens or require the blocked live authorization change; run wrapper/JUnit/build checks in a connected Android build environment.
