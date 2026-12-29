@@ -93,3 +93,8 @@
 ## 2026-12-29 — Own purchase history pagination
 - Added a strict Own-only paginated purchase history RPC and wired the Own Purchases screen to load additional history pages and refresh after successful purchase recording.
 - Migration remains pending and unapplied to live Supabase; no live database changes were made.
+
+
+## 2026-12-29 — Own customer collection recording
+- Added a guarded append-only Own customer receipt RPC and confirmation-gated Finance UI. The backend accepts only complete all-Own orders and records actual receipt details/actor.
+- No order status or revenue/profit is inferred. Migration remains unapplied to live Supabase; source is unverified.
