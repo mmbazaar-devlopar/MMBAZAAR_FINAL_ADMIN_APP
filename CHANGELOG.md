@@ -337,3 +337,6 @@
 
 
 - Login branding: centered `MM` above metallic-gold `BAZAAR`; reinforced the existing logo artwork with tightly layered copies while preserving the existing wordmark shadow.
+
+
+- Login wordmark: changed from metallic gold to reflective platinum silver; retained stacked MM-over-BAZAAR layout, heavy weight and existing 3D shadow treatment. Build/device verification pending.
