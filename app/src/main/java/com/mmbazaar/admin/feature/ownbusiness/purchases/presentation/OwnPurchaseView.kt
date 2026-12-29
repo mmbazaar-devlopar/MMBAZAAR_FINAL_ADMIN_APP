@@ -134,6 +134,8 @@ class OwnPurchaseView(
                 history.addView(card, spaced())
             }
         }
+    }
+
     private fun sharePurchaseReport() {
         val records = stateHistory
         if (records.isEmpty()) return
