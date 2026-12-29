@@ -1059,3 +1059,13 @@ Status: Android and migration source **CODE COMPLETE / NOT VERIFIED**; migration
 - [ ] Implement approved order lifecycle, fulfilment, customer collection, entitlement, payable/payout and reports without inventing unresolved financial rules.
 
 Status: Android and migration source **CODE COMPLETE / NOT VERIFIED**; both migrations **NOT APPLIED**. No live database change in this batch.
+
+
+## Reseller dashboard — 2026-12-29
+
+- [x] Add independent Reseller operational dashboard domain/repository/controller/view.
+- [x] Add Admin-guarded summary RPC for Reseller-only profile, catalogue, eligibility, submitted-order counts and policy flags.
+- [x] Wire dashboard as default Reseller workspace screen.
+- [ ] Apply dashboard RPC with the pending Reseller order migration after live-access/security approval.
+
+Status: CODE COMPLETE / NOT VERIFIED; backend migration NOT APPLIED.
