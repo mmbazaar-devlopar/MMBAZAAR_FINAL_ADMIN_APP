@@ -190,3 +190,11 @@ The authenticated catalogue projection also returns the configured delivery-char
 - Added migration `20261229159100_own_business_canonical_inventory_ledgers.sql`: creates `own_business.inventory_purchases` and `own_business.inventory_adjustments`, copies existing Own-linked rows idempotently, and switches purchase, stock-adjustment, inventory snapshot, purchase history and movement RPCs to those canonical tables. Legacy public tables are preserved.
 - Added migration `20261229159200_own_business_order_attribution_canonical_products.sql`: switches Own order/customer/collection attribution checks from the storefront mirror to canonical `own_business.products`.
 - These migrations are committed but NOT APPLIED to live Supabase. The Android repositories already use the preserved RPC contracts and are CODE COMPLETE / NOT VERIFIED for this source transition. No live database changes occurred.
+
+
+## Own Business canonical orders and normalized items — 2026-12-29
+
+- Added migration `20261229159300_own_business_canonical_orders_and_read_models.sql`: creates `own_business.orders` and normalized `own_business.order_items`, copies only complete legacy orders whose every item product ID maps to canonical `own_business.products`, and copies raw item snapshots without inventing missing quantity/price values.
+- Existing `public.orders` is preserved. The new Admin order queue, dashboard summary, customer contact projection and customer collection validation/read functions now target `own_business.orders` / `order_items` / `customer_collections`.
+- Customer collection order foreign key is added after copying verified all-Own orders. Mixed, malformed, empty and unclassified legacy orders are not copied.
+- This migration does not implement customer checkout intake or order lifecycle mutations. The existing User App/Website checkout RPC is absent from final Supabase, and delivery/price/tax/coupon/payment/mixed-basket rules remain unresolved. Migration is NOT APPLIED to live Supabase.
