@@ -1126,3 +1126,14 @@ Status: source CODE COMPLETE / NOT VERIFIED; migration NOT APPLIED. This is an o
 - [ ] Apply migration `20261229155000_own_business_purchase_history_pagination.sql` after live-access/security approval.
 
 Status: source CODE COMPLETE / NOT VERIFIED; migration NOT APPLIED.
+
+
+## Own Business customer collection recording — 2026-12-29
+
+- [x] Add Finance-guarded append-only actual receipt RPC with strict all-Own product ownership validation.
+- [x] Add Android Finance collection entry dialog, validation, confirmation, authenticated actor recording and ledger refresh.
+- [x] Prevent immediate resubmission after ambiguous write outcomes until the ledger is refreshed.
+- [ ] Apply migration `20261229156000_own_business_customer_collection_recording.sql` after live-access/security approval.
+- [ ] Add request-level idempotency before supporting automatic retries for ambiguous outcomes.
+
+Status: Android and migration source CODE COMPLETE / NOT VERIFIED; migration NOT APPLIED.
