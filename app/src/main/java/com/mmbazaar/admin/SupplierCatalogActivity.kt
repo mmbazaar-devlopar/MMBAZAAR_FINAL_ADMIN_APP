@@ -202,6 +202,7 @@ class SupplierCatalogActivity : Activity() {
     private fun loadMore() {
         if (loading || loadingMore || !hasMoreProducts) return
         loadingMore = true
+        render()
         status.text = "আরও সাপ্লায়ার পণ্য লোড হচ্ছে…"
         scope.launch {
             runCatching {
