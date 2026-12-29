@@ -26,7 +26,7 @@
 
 ## 2. Current feature and financial checkpoint
 
-- Dashboard: **CODE COMPLETE / NOT VERIFIED** for the sector-isolated Own catalogue overview (active/inactive/total Own products). All order-derived metrics, customer counts, GMV, popular items, recent orders and order CSV were removed because the current admin_get_orders RPC returns all Admin-managed sectors without confirmed Own/Supplier/Reseller source mapping. No unclassified order data is shown as Own Business.
+- Dashboard: **PARTIAL / NOT VERIFIED** for isolated Own catalogue metrics plus complete all-Own order count and stored order total. The order projection requires every item product ID to map to an explicit Own product; mixed/unclassified baskets are excluded. Stored order total is explicitly not Cash Received or Revenue. Customer counts, sales recognition, popular items and full financial analytics remain open.
 - Supplier Management: profile CRUD + isolated sector routing **CODE COMPLETE / NOT VERIFIED**. Secure API credential management and supplier-specific business configuration remain BLOCKED on a server-side secret/API contract and verified supplier agreements.
 - Supplier Catalogue (SUP-002): read-only catalogue experience **CODE COMPLETE / NOT VERIFIED** with supplier/category/status/stock filters, metadata search, sorting, secure HTTPS image previews and CSV sharing. API import/sync and price mutation remain BLOCKED; no client-safe supplier credential contract or approved supplier pricing write RPC exists.
 - Orders: **CODE COMPLETE / NOT VERIFIED** for read-only list/detail/report; mutation workflows remain blocked by unsafe delete/refund semantics.
