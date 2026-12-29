@@ -472,3 +472,10 @@ OwnOrdersView now owns a click-to-open detail dialog over its existing OwnOrder 
 ## 10. OWN-005 read-only detail boundary — 2026-12-29
 
 Own Orders remains the canonical owner of its list and read-only detail projection. Its adapter calls only the shared authenticated REST gateway and the verified `admin_get_orders` RPC using GET/Range pagination. The detail projection owns item display fields (title, quantity, size, colour) and status/time history; it excludes supplier identifiers, purchase costs and actor identity. No supplier fulfillment write, payment/collection ledger, refund, delete, status mutation or other feature-owned data writer is introduced. No route is exposed while backend authorization defects remain unresolved. Independence is documented but NOT VERIFIED: JUnit, Android build, runtime, RLS and failure-isolation tests have not run.
+
+
+## 40. CORE-001 Supabase HTTP transport redirect boundary — 2026-12-29
+
+The shared Auth adapter remains the sole owner of Supabase HTTP/session transport. `UrlConnectionSupabaseTransport` now disables automatic redirect following before adding Authorization and apikey headers. Feature adapters still consume only `AuthenticatedSupabaseRestGateway`; no feature receives raw tokens or owns a second client. Redirect responses are surfaced as 3xx failures rather than automatically followed.
+
+An injectable connection factory and test source were added to verify the redirect flag and request headers. The test was not executed because Gradle/wrapper and Android SDK are unavailable. This is source-level boundary hardening only; no network/RLS/backend/runtime isolation test was run. CORE-001 independence remains NOT VERIFIED. No backend/database change.
