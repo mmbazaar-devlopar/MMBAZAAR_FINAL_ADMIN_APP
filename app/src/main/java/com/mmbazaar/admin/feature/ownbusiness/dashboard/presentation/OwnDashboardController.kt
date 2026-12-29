@@ -15,7 +15,8 @@ import kotlinx.coroutines.launch
 data class OwnDashboardState(
     val loading: Boolean = false,
     val snapshot: OwnDashboardSnapshot? = null,
-    val error: String? = null
+    val error: String? = null,
+    val orderError: String? = null
 )
 
 class OwnDashboardController(
@@ -34,10 +35,23 @@ class OwnDashboardController(
             try {
                 val productRows = scope.async { products.fetchProducts() }
                 val inventorySnapshot = scope.async { inventory.fetchSnapshot() }
-                val ownOrders = scope.async { orders.fetchOrders() }
+                val productData = productRows.await()
+                val inventoryData = inventorySnapshot.await()
+                var orderError: String? = null
+                val ownOrderRows = try {
+                    orders.fetchOrders()
+                } catch (cancelled: CancellationException) {
+                    throw cancelled
+                } catch (failure: Exception) {
+                    orderError = failure.message ?: "Own order projection is not available."
+                    emptyList()
+                }
                 mutable.value = OwnDashboardState(
                     loading = false,
-                    snapshot = OwnDashboardSnapshot.from(productRows.await(), inventorySnapshot.await(), ownOrders.await())
+                    snapshot = OwnDashboardSnapshot.from(
+                        productData, inventoryData, ownOrderRows, ordersAvailable = orderError == null
+                    ),
+                    orderError = orderError
                 )
             } catch (cancelled: CancellationException) {
                 mutable.value = mutable.value.copy(loading = false)
