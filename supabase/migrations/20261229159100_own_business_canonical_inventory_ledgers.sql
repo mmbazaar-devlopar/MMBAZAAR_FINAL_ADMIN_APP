@@ -19,6 +19,29 @@ from public.own_inventory_adjustments ia
 join own_business.products p on p.id = ia.product_id
 on conflict (id) do nothing;
 
+do $
+begin
+  if not exists (
+    select 1 from pg_constraint
+    where conrelid = 'own_business.inventory_purchases'::regclass
+      and conname = 'own_business_inventory_purchases_product_fk'
+  ) then
+    alter table own_business.inventory_purchases
+      add constraint own_business_inventory_purchases_product_fk
+      foreign key (product_id) references own_business.products(id) on delete restrict;
+  end if;
+  if not exists (
+    select 1 from pg_constraint
+    where conrelid = 'own_business.inventory_adjustments'::regclass
+      and conname = 'own_business_inventory_adjustments_product_fk'
+  ) then
+    alter table own_business.inventory_adjustments
+      add constraint own_business_inventory_adjustments_product_fk
+      foreign key (product_id) references own_business.products(id) on delete restrict;
+  end if;
+end;
+$;
+
 alter table own_business.inventory_purchases enable row level security;
 alter table own_business.inventory_adjustments enable row level security;
 revoke all on own_business.inventory_purchases, own_business.inventory_adjustments
