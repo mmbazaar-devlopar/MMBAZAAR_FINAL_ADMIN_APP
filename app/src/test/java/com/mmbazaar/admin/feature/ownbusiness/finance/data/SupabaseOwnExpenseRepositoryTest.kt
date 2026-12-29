@@ -175,4 +175,17 @@ class SupabaseOwnExpenseRepositoryTest {
         assertTrue(request.body!!.contains("\"p_method\":\"bKash\""))
     }
 
+    @Test fun recordDeliveryExpenseUsesOwnOnlyExpenseRpc() = runBlocking {
+        val gateway = FakeGateway(ArrayDeque(listOf(SupabaseHttpResponse(200, "\"delivery-1\""))))
+        SupabaseOwnExpenseRepository(gateway) { "admin-1" }.recordDeliveryExpense(
+            "O-100", BigDecimal("85.00"), "Courier", "TRK-9", "Actual paid cost"
+        )
+        val request = gateway.requests.single()
+        assertEquals("POST", request.method)
+        assertEquals("/rest/v1/rpc/admin_record_own_delivery_expense", request.pathAndQuery)
+        assertTrue(request.body!!.contains("\"p_order_id\":\"O-100\""))
+        assertTrue(request.body!!.contains("\"p_amount\":\"85.00\""))
+        assertTrue(request.body!!.contains("\"p_provider\":\"Courier\""))
+    }
+
 }
