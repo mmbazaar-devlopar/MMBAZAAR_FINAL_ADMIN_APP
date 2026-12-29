@@ -178,3 +178,11 @@ Status: source CODE COMPLETE / NOT VERIFIED; migration NOT APPLIED.
 ## Login header alignment
 - [x] Move the login screen logo and brand text right without changing other screen headers.
 - [ ] Confirm final alignment on the target phone after APK build.
+
+## Login security UX
+- [x] Keep password masked by default and add an eye toggle to reveal/hide it.
+- [x] Clear password and restore masked state after sign-in attempt.
+- [x] Add AndroidX strong-biometric prompt to unlock a persisted Admin session; keep password sign-in as fallback.
+- [x] Enable biometric action only when a strong biometric is enrolled and available.
+- [ ] Build and verify on Android hardware with enrolled fingerprint and without biometric enrollment.
+- [ ] Confirm session persistence/expiry behavior and verify that biometric unlock never bypasses server-side Admin permission checks.
