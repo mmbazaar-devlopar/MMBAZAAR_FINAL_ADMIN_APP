@@ -88,7 +88,7 @@ Deno.serve(async (req: Request) => {
     if (rows.length < 200) break;
     if (page === 25) return reply({ error: "API pagination exceeded safe limit; no products were imported" }, 422);
   }
-  const normalized = all.map(row => ({
+  // ResellHat does not provide MM BAZAAR-owned inventory. Never read or write supplier stock here.\n  const normalized = all.map(row => ({
     externalId: String(row?.id ?? "").trim(),
     title: String(row?.name || row?.title || "").trim(),
     purchase: number(row?.wholesale_price ?? row?.purchase_price ?? row?.price),
@@ -96,7 +96,6 @@ Deno.serve(async (req: Request) => {
     description: String(row?.description || "").slice(0, 2000),
     category: typeof row?.category === "string" ? row.category : String(row?.category?.name || row?.category?.title || ""),
     image: String(row?.image_url || row?.image || ""),
-    stock: Math.max(0, Math.floor(number(row?.stock ?? row?.quantity ?? row?.qty))),
     sizes: options(row?.sizes), colors: options(row?.colors)
   })).filter(p => p.externalId && p.title && p.purchase > 0);
   // Some supplier pages can repeat an item; Postgres cannot upsert duplicate conflict keys in one batch.
@@ -115,7 +114,7 @@ Deno.serve(async (req: Request) => {
     title: p.title, purchase_price: p.purchase, price: p.price > 0 ? p.price : p.purchase,
     description: p.description, supplier_category_raw: p.category,
     supplier_id: supplierId, supplier_product_id: p.externalId,
-    stock: p.stock, image_url: p.image, sizes: p.sizes, colors: p.colors,
+    image_url: p.image, sizes: p.sizes, colors: p.colors,
     is_active: existing.get(p.externalId) ?? false
   }));
   let imported = 0;
