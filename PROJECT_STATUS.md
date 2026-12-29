@@ -425,3 +425,9 @@ Target main commit: `9e091bbb59dead4285d8f8ae7b856053f0e97891`. JUnit/Gradle/And
 Added two test-source cases covering the full client role/action matrix for Admin, Manager, Order Manager and Product Manager, plus fail-closed handling for null, blocked/unknown-block, inactive/unknown-active and blank-ID principals. Supplier-accounting and reseller actions remain denied to all current client roles because their mobile authorization contract is not established.
 
 **Test run:** standalone Kotlin/JDK harness against the current `AdminAccessPolicy` logic compiled and passed 80 assertions. This is a focused policy smoke test only, not repository JUnit, Android build or live RLS/API verification. Repository JUnit remains NOT RUN (no Gradle executable/wrapper or Android SDK). No backend/database/production changes. Target main test commit: `71cc4fae060d61d298dc9826770682c3a04ef239`. CORE-001 remains IN PROGRESS / NOT VERIFIED; live server `private.is_admin()` blocked-Admin enforcement defect is still unresolved.
+
+## 19. Supabase configuration origin hardening — 2026-12-29
+
+Target Auth configuration now parses the configured URL and requires HTTPS, a non-empty host, no embedded user credentials, no query/fragment, and no non-root path or surrounding whitespace. This constrains the authenticated transport base URL to a credential-free project origin. Added unit-test source for valid and invalid origin cases.
+
+**Test run:** standalone Kotlin/JDK harness passed 7 URL-origin validation assertions. This does not replace repository JUnit, Android build or live Supabase verification; those remain NOT RUN (Gradle/wrapper and Android SDK unavailable). No backend/database/production changes. Target main code/test commits: `415ee86672af324c683975fc7a854ec759ffab36`, `61809590f3ff52a1df0f4fe5dd4dc1d8d962fb90`.
