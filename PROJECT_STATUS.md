@@ -1007,3 +1007,9 @@ Still incomplete: authenticated reseller account binding, client-safe per-resell
 - User App and Website still point to the legacy Supabase project `xayxwilczioscmldqxxj`, not the approved target project `bxffcrmelmrtircrmipp`. Their checkout integration must not be connected to this migration until the owner-approved project credentials/configuration and the target checkout contract are supplied. No old-project client code was left modified.
 - Supplier API catalogue sync/credential vault and supplier fulfillment status transitions remain BLOCKED on provider-specific contracts and an owner-approved lifecycle policy. Supplier COD/adjustments remain blocked on payer/reconciliation rules.
 - All code remains NOT VERIFIED. Per owner instruction, no build, tests, lint, device checks or live migration was run.
+
+## Supplier tracking metadata write slice — 2026-12-29
+
+- Added migration source `20261229159700_supplier_tracking_metadata_rpc.sql` with an Admin Order Manager-guarded RPC that saves supplier order reference, courier, tracking ID and internal note while preserving the existing supplier lifecycle status. New metadata records start at `not_ordered`; updates never change status.
+- Added the Supplier order repository contract, authenticated RPC adapter and Supplier Orders tracking editor. Supplier status transition controls remain intentionally unavailable until an approved transition graph exists.
+- Migration is NOT APPLIED and code is NOT VERIFIED. No live database mutation or tests/builds were run.
