@@ -260,3 +260,7 @@ Status: source CODE COMPLETE / NOT VERIFIED; migration NOT APPLIED.
 
 - [x] Remove Activity's direct Own/Supplier repository dependencies for stock alerts using a neutral versioned integration contract.
 - [ ] Continue remaining cross-feature dependency/call-graph remediation and complete Own/Supplier schema isolation, RLS/RPC, data reconciliation and failure-isolation evidence.
+
+
+- [x] Fix malformed dollar-quote delimiter in pending Own canonical inventory-ledger migration source.
+- [ ] Review and safely sequence all remaining Own/Supplier source migrations against live schema before any production application.
