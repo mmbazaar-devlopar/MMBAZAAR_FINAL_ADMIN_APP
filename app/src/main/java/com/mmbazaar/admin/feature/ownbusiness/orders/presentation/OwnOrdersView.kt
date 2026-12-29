@@ -28,6 +28,7 @@ class OwnOrdersView(
         fun reload()
         fun search(query: String)
         fun filterStatus(status: String)
+        fun loadMore()
     }
 
     private val content = LinearLayout(context).apply {
@@ -39,6 +40,7 @@ class OwnOrdersView(
     private val summary = TextView(context)
     private val filters = LinearLayout(context).apply { orientation = LinearLayout.HORIZONTAL }
     private val rows = LinearLayout(context).apply { orientation = LinearLayout.VERTICAL }
+    private val loadMoreButton = button("আরও অর্ডার লোড করুন") { actions.loadMore() }
     private var currentState = OwnOrdersState()
 
     init {
@@ -77,8 +79,9 @@ class OwnOrdersView(
         currentState = state
         status.text = when {
             state.loading -> "নিজস্ব অর্ডার লোড হচ্ছে…"
+            state.loadingMore -> "আরও অর্ডার লোড হচ্ছে…"
             state.permissionDenied -> "এই কাজের অনুমতি নেই।"
-            state.error != null -> "অর্ডার লোড হয়নি: ${state.error}"
+            state.error != null -> "অর্ডার লোডে সমস্যা: ${state.error}"
             else -> "লোড করা ${state.orders.size}টি সম্পূর্ণ Own Business অর্ডার"
         }
         status.setTextColor(if (state.error != null || state.permissionDenied) DANGER else MUTED)
@@ -94,7 +97,7 @@ class OwnOrdersView(
             rows.addView(label("অর্ডার লোড হচ্ছে…", 14f, MUTED))
             return
         }
-        if (state.permissionDenied || state.error != null) return
+        if (state.permissionDenied || (state.error != null && state.orders.isEmpty())) return
         if (state.visibleOrders.isEmpty()) {
             rows.addView(label(
                 if (state.orders.isEmpty()) "এখনও কোনো সম্পূর্ণ Own Business অর্ডার পাওয়া যায়নি।"
@@ -104,6 +107,11 @@ class OwnOrdersView(
             return
         }
         state.visibleOrders.forEach { order -> rows.addView(orderCard(order), spaced()) }
+        if (state.hasMore) {
+            loadMoreButton.isEnabled = !state.loadingMore
+            loadMoreButton.text = if (state.loadingMore) "লোড হচ্ছে…" else "আরও অর্ডার লোড করুন"
+            rows.addView(loadMoreButton, spaced())
+        }
     }
 
     private fun addFilter(title: String, value: String, selected: String) {
