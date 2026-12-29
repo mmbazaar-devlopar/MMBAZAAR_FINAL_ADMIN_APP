@@ -250,3 +250,18 @@ Continue by implementing the rest of Reseller entirely inside its own code root 
 - No payout credentials or sensitive payout account details were added. Existing records were not migrated or modified.
 - Next: add profile editing/history UI, account onboarding/auth linkage, then catalogue eligibility editing and downstream publication contract. Continue without repeating completed catalogue/policy work.
 - Follow-up: profile list cards now load an existing record into the editor; save preserves entered values while the request is in progress.
+
+
+## Latest execution-cadence directive — large-batch delivery (2026-12-29)
+
+The owner explicitly requires substantial end-to-end module work rather than repeated tiny slices. The next agent must:
+
+- Resume from the active module recorded in this handoff/status/tracker; do not restart broad project audits.
+- Complete the whole safe, approved module scope in a coherent batch, including domain, rules, validation, repository/backend, permissions, state/controller, UI/navigation and relevant UI states. Do not stop after a foundation-only slice when related work is ready.
+- Avoid repeated micro-commits and user-facing updates after each small change. Commit coherent substantial batches.
+- Update the existing tracker/status/handoff records at a meaningful module boundary, then proceed to the next unblocked module where practical.
+- Report only a substantial milestone or genuine blocker. Keep the report concise and factual.
+- Do not run tests, builds, lint, static analysis, device checks or APK generation during this owner-directed code-writing phase. Label unverified work CODE COMPLETE / NOT VERIFIED.
+- Preserve strict Own/Supplier/Reseller code, data and function isolation, backend security, existing data and all Git main-branch rules. Never invent unresolved business policy or perform destructive production changes without approval.
+
+Current active module remains Reseller Business. Continue from its latest recorded implementation checkpoint; do not repeat completed policy, catalogue source-sync or profile foundation work.
