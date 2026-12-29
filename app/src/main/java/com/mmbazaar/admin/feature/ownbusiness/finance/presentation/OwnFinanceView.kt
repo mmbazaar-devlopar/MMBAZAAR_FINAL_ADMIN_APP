@@ -29,7 +29,7 @@ class OwnFinanceView(context: Context, private val actions: Actions) : ScrollVie
         setBackgroundColor(Color.rgb(246, 248, 251))
     }
     private val status = TextView(context)
-    private val rows = LinearLayout(context).apply { orientation = LinearLayout.VERTICAL }
+    private val rows = LinearLayout(context).apply { orientation = LinearLayout.VERTICAL }\n    private val loadMoreButton by lazy { button("আরও দেখুন") { actions.loadMore() } }
 
     init {
         isFillViewport = true
@@ -47,7 +47,7 @@ class OwnFinanceView(context: Context, private val actions: Actions) : ScrollVie
         })
         body.addView(search, spaced())
         body.addView(rows, spaced())
-        body.addView(button("আরও দেখুন") { actions.loadMore() }, spaced())
+        body.addView(loadMoreButton, spaced())
         addView(body)
     }
 
