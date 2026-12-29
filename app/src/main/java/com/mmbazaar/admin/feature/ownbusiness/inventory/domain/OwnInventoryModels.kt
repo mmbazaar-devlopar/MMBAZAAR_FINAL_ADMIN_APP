@@ -49,5 +49,6 @@ object OwnInventoryProjection {
 
 interface OwnInventoryRepository {
     suspend fun fetchSnapshot(): OwnInventorySnapshot
+    suspend fun fetchMovementsPage(offset: Int, limit: Int): List<OwnInventoryMovement>
     suspend fun adjustStock(productId: String, quantityDelta: Int, reason: String): String
 }
