@@ -645,3 +645,10 @@ The read-only Orders adapter now rejects response rows with missing/blank order 
 Target `SupabaseOwnOrderRepository` now maintains a request-local set of stable order IDs and rejects a duplicate ID across or within returned pages. This prevents overlapping/inconsistent RPC pages from silently double-counting an order in the read-only list. Added `duplicateOrderAcrossPagesIsRejectedInsteadOfDoubleCounting` to the repository test source, exercising a repeated ID on page two after a full 500-row page.
 
 **Verification:** implementation and test files were fetched after their sequential Target `main` writes and matched the intended content. Repository JUnit/Gradle, Android compilation, live RPC and RLS tests were NOT RUN because Gradle/wrapper and Android SDK are unavailable. No backend/database/production change. OWN-005 remains IN PROGRESS / NOT VERIFIED / NOT ACCEPTED.
+
+
+## CORE-001 Supabase token lifetime validation — 2026-12-29
+
+The shared Auth adapter now rejects token responses that omit both usable expiry fields, provide a non-positive expires_in, or provide an expires_at that is not in the future. Relative expiry uses checked addition to avoid overflow. Invalid token lifetimes are rejected before the token pair is persisted. Added a fake-transport regression test covering missing, zero and already-expired lifetime payloads.
+
+Target commits: implementation 380a940bcba6549a33a7bc89bf28b98bdf58a5c4; test 6da1a3af029ae80815a0a200372a95320954a989. Files were reread after each write and matched. Test source is NOT RUN; no Gradle executable, local wrapper runtime or Android SDK is available in this environment. No live Auth request or backend/database change. CORE-001 remains IN PROGRESS / NOT VERIFIED / NOT ACCEPTED; live server-side identity predicate defects remain unresolved.
