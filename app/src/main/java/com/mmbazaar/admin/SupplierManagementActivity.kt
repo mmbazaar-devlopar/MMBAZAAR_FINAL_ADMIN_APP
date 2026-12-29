@@ -24,6 +24,13 @@ class SupplierManagementActivity : Activity() {
     private val app get() = application as AdminApplication
     private lateinit var notice: TextView
     private lateinit var body: LinearLayout
+    private lateinit var overview: TextView
+    private var supplierCount = 0
+    private var productCount = 0
+    private var activeProductCount = 0
+    private var outOfStockCount = 0
+    private var supplierOrderCount: Int? = null
+    private var pendingSupplierOrderCount: Int? = null
     private var supplierView: SupplierManagementView? = null
     private val controller by lazy {
         SupplierManagementController(requireNotNull(app.supplierRepository), scope)
@@ -38,8 +45,15 @@ class SupplierManagementActivity : Activity() {
             return
         }
         buildScreen()
-        scope.launch { controller.state.collect { supplierView?.render(it) } }
+        scope.launch {
+            controller.state.collect {
+                supplierCount = it.suppliers.size
+                supplierView?.render(it)
+                renderOverview()
+            }
+        }
         controller.load()
+        loadOverview()
     }
 
     override fun onDestroy() {
@@ -70,6 +84,13 @@ class SupplierManagementActivity : Activity() {
             setTextColor(Color.rgb(15, 23, 42))
             setTypeface(typeface, android.graphics.Typeface.BOLD)
         })
+        overview = TextView(this).apply {
+            text = "Supplier operational overview লোড হচ্ছে…"
+            textSize = 12f
+            setTextColor(Color.rgb(71, 85, 105))
+            setPadding(0, dp(5), 0, dp(7))
+        }
+        header.addView(overview)
         val actions = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL }
         actions.addView(Button(this@SupplierManagementActivity).apply {
             text = "নিজস্ব ব্যবসায় ফিরুন"
@@ -129,6 +150,47 @@ class SupplierManagementActivity : Activity() {
         })
         body.addView(supplierView, LinearLayout.LayoutParams(-1, -1))
         setContentView(root)
+    }
+
+    private fun loadOverview() {
+        scope.launch {
+            val products = runCatching {
+                requireNotNull(app.supplierCatalogRepository).fetchProducts()
+            }.getOrNull()
+            if (products != null) {
+                productCount = products.size
+                activeProductCount = products.count { it.active }
+                outOfStockCount = products.count { it.stock <= 0 }
+            }
+            val principal = (app.authRuntime?.sessionCoordinator?.state as? AdminSessionState.Authenticated)?.principal
+            if (AdminAccessPolicy.allows(principal, AdminAction.MANAGE_ORDERS)) {
+                val queue = runCatching {
+                    requireNotNull(app.supplierOrderRepository).fetchQueue()
+                }.getOrNull()
+                if (queue != null) {
+                    supplierOrderCount = queue.size
+                    pendingSupplierOrderCount = queue.count { it.supplierStatus == "not_ordered" }
+                }
+            }
+            renderOverview(productsLoaded = products != null)
+        }
+    }
+
+    private fun renderOverview(productsLoaded: Boolean = true) {
+        if (!::overview.isInitialized) return
+        val parts = mutableListOf("সাপ্লায়ার $supplierCount")
+        if (productsLoaded) {
+            parts += "পণ্য $productCount"
+            parts += "সক্রিয় $activeProductCount"
+            parts += "স্টক শেষ $outOfStockCount"
+        } else {
+            parts += "পণ্য লোড হয়নি"
+        }
+        supplierOrderCount?.let { count ->
+            parts += "Supplier-order $count"
+            pendingSupplierOrderCount?.let { parts += "অর্ডার হয়নি $it" }
+        }
+        overview.text = parts.joinToString("  •  ")
     }
 
     private fun signOut() {
