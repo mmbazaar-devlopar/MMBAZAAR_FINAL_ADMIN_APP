@@ -26,8 +26,9 @@
 
 ## 2. Current feature and financial checkpoint
 
-- Dashboard: **CODE IN PROGRESS**. Operational overview source is integrated (orders, delivered/open counts, active products, explicitly GMV-style order value and recent orders); executive financial analytics/reporting remain incomplete. No verification run per owner instruction.
-- Orders: **NOT AUDITED / NOT BLOCKED BY DASHBOARD**. Its own source/backend mapping is required before implementation.
+- Dashboard: **CODE COMPLETE / NOT VERIFIED** for the operational overview (orders, delivered/open counts, active products, explicitly GMV-style order value, status breakdown, popular items, recent orders and CSV share); executive financial analytics/reporting remain blocked on a canonical approved financial-summary contract. No verification run per owner instruction.
+- Supplier Management: **CODE IN PROGRESS**. Separate Supplier Business profile screen, list/search/create/edit, contact and HTTPS endpoint/integration metadata are connected to the existing suppliers table through the shared authenticated gateway. Business rules and automation settings are read-only; secure API credential management and supplier-specific commission/configuration contracts remain unresolved.
+- Orders: **CODE COMPLETE / NOT VERIFIED** for read-only list/detail/report; mutation workflows remain blocked by unsafe delete/refund semantics.
 - Supplier recognition policy is approved and documented:
   - Delivered order + commission confirmed due = Earned Profit.
   - Unpaid earned commission = Supplier Receivable.
@@ -70,7 +71,8 @@ All writes were made sequentially to Target `main`, using freshly fetched file S
 
 ## 5. Current capability statuses
 
-- Dashboard: source-audited; implementation and runtime verification pending.
+- Dashboard: operational code complete; financial executive analytics blocked on canonical contract; runtime verification pending.
+- Supplier Management: profile CRUD code integrated; API secret management and supplier-specific configuration workflow remain in progress.
 - Orders: not yet audited; not blocked by Dashboard.
 - Other capability groups: source classification and detailed source-to-target mapping remain NOT AUDITED / NOT CLASSIFIED until current source/backend inspection.
 - Reseller fulfillment and settlement: BLOCKED where unresolved business decisions are required.
