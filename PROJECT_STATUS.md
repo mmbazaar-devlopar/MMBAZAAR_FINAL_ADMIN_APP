@@ -12,7 +12,9 @@
 **Target repository:** `mmbazaar-devlopar/MMBAZAAR_FINAL_ADMIN_APP`  
 **Write branch:** `main` only
 
-## UI refresh checkpoint (2026-12-29)\n\n- Rebuilt the Admin sign-in screen with a branded dark gradient hero, clear Bengali copy, card-based credentials form, improved field styling, and visible secure-access messaging. Authentication/session logic and fail-closed access policy were preserved.\n- Rebuilt the first authenticated landing screen as a polished Admin dashboard with distinct Own Business, Supplier Business and Reseller Business cards plus permission-gated Admin Tools. Sector routing and authorization checks were preserved.\n- Source commits: `f3a639b74c2a8587ef6f86bbe6052007a5aafaf0` (login) and `9bfcc1f95d3c3fdb79ed97555f559f8cb202d106` (post-login dashboard).\n- UI source is **NOT VERIFIED**. Owner-directed focus is visual UI only; no business logic or database changes were made.\n\n## 1. Current project state
+## UI refresh checkpoint (2026-12-29)
+
+- Refined the login brand area into a separate 116dp elevated navy card above the credentials card; the MM BAZAAR name now uses the existing gold accent for visibility. Authentication/session logic was untouched. Source remains NOT VERIFIED.\n\n- Rebuilt the Admin sign-in screen with a branded dark gradient hero, clear Bengali copy, card-based credentials form, improved field styling, and visible secure-access messaging. Authentication/session logic and fail-closed access policy were preserved.\n- Rebuilt the first authenticated landing screen as a polished Admin dashboard with distinct Own Business, Supplier Business and Reseller Business cards plus permission-gated Admin Tools. Sector routing and authorization checks were preserved.\n- Source commits: `f3a639b74c2a8587ef6f86bbe6052007a5aafaf0` (login) and `9bfcc1f95d3c3fdb79ed97555f559f8cb202d106` (post-login dashboard).\n- UI source is **NOT VERIFIED**. Owner-directed focus is visual UI only; no business logic or database changes were made.\n\n## 1. Current project state
 
 - Product target: one Android Admin App with three separately governed sectors:
   - **MM BAZAAR** — Own Business.
