@@ -110,7 +110,7 @@ class SupabaseSupplierFinanceRepository(
         suppliers: List<com.mmbazaar.admin.feature.supplier.domain.SupplierProfile>,
         earnings: List<SupplierEarnedProfit>
     ): List<SupplierFinanceCandidate> {
-        val configured = suppliers.filter { it.businessRulesStatus == "configured" }.associateBy { it.id }
+        val configured = suppliers.filter { it.businessRulesStatus.trim().lowercase() == "configured" }.associateBy { it.id }
         if (configured.isEmpty()) return emptyList()
         val alreadyRecorded = earnings.map { "${it.supplierId}|${it.orderId}|${it.itemIndex}" }.toSet()
         val result = mutableListOf<SupplierFinanceCandidate>()
