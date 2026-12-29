@@ -1176,3 +1176,13 @@ Status: source CODE COMPLETE / NOT VERIFIED; migration NOT APPLIED.
 - [ ] Define checkout delivery charge, tax/coupon, payment verification and mixed-basket split rules before implementation.
 
 Status: BLOCKED on checkout business rules and client/backend contract; transitional Admin read models remain read-only over legacy `public.orders` and do not satisfy final independent order storage.
+
+
+## Own Business canonical product/inventory/order storage — 2026-12-29
+
+- [ ] Move canonical Own products and categories into `own_business` tables with guarded RPCs; current Admin code still reads/writes shared `public.products` filtered by `supplier_id='own'`.
+- [ ] Move Own purchases and stock adjustments into `own_business` tables; current source uses public-schema Own-named tables.
+- [ ] Define neutral storefront product projection/integration for User App and Website without cross-model Admin data access.
+- [ ] Create canonical `own_business.orders` and `order_items` plus order-time snapshots and update Admin read models after approved checkout rules and client intake integration.
+
+Status: OPEN. Existing strict filters are transitional safeguards, not final database independence. No destructive production data changes authorized.
