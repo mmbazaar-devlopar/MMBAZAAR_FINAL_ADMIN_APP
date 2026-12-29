@@ -775,3 +775,12 @@ Implemented the first code/data/function-isolated Reseller slice:
 - No existing public reseller tables, data, Own/Supplier data, or other model functions were moved or deleted.
 
 Status: Reseller policy settings slice **CODE IMPLEMENTED / DATABASE MIGRATION APPLIED / NOT VERIFIED**. No build, tests, lint or device checks run per owner instruction. The complete Reseller model is NOT complete. Remaining work includes independent reseller catalogue/publication and source-product integration contracts, reseller profiles, order intake, order lifecycle, fulfilment, customer collections, payable/payout ledgers, reports and full permission/failure-isolation evidence. Existing Own and Supplier implementation boundaries also remain to be progressively aligned with the strict isolation requirement.
+
+
+## 2026-12-29 — Reseller catalogue foundation
+- Added an isolated `reseller_business.catalogue_products` store and Admin-only RPCs for reading/saving Reseller catalogue snapshots.
+- Added Android Reseller catalogue domain, Supabase repository, controller and UI; wired it into the Reseller workspace beside policy settings.
+- Catalogue records preserve source sector, source product ID, supplier attribution, source revision, source base price, markup, calculated customer price and delivery override. Source-sector tables/repositories are not accessed by the Reseller feature.
+- Publication is fail-closed until Reseller pricing and delivery policies are configured. Backend enforces configured markup range and global/per-product scope.
+- Supabase migration `20261229110000_reseller_isolated_catalogue.sql` and policy enforcement migration `20261229111000_reseller_catalogue_policy_enforcement.sql` applied to approved project `bxffcrmelmrtircrmipp`.
+- This is a catalogue-management foundation, not a completed source-feed integration or full Reseller module. Source products currently enter through the explicit versioned snapshot contract; automated Own/Supplier feed adapters, reseller profiles, order intake, fulfilment, collection, payouts and reports remain outstanding. No build/test/lint/device verification was run per owner instruction.
