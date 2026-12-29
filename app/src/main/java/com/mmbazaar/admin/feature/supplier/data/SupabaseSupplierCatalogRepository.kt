@@ -64,4 +64,8 @@ class SupabaseSupplierCatalogRepository(
         if (array == null) emptyList() else buildList {
             for (i in 0 until array.length()) array.optString(i).takeIf(String::isNotBlank)?.let(::add)
         }
+    private companion object {
+        const val PAGE_SIZE = 50
+    }
+
 }
