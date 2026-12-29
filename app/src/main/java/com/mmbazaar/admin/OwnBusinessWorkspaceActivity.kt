@@ -175,6 +175,8 @@ class OwnBusinessWorkspaceActivity : Activity() {
         val view = OwnProductCatalogView(this, object : OwnProductCatalogView.Actions {
             override fun onReload() = productController.load()
             override fun onSearch(query: String) = productController.search(query)
+            override fun onFilterCategory(categoryId: String?) = productController.filterCategory(categoryId)
+            override fun onFilterActive(value: String) = productController.filterActive(value)
             override fun onCreate() = productController.createNew()
             override fun onEdit(productId: String) {
                 productController.state.value.products.firstOrNull { it.id == productId }
