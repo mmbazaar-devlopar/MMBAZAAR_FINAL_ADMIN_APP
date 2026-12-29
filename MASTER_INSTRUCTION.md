@@ -155,3 +155,21 @@ This latest directive supersedes all earlier instructions requiring milestone up
 - Even after full project completion, do not send an unsolicited completion report. Answer only when the owner explicitly asks or gives a new instruction.
 
 This directive has highest priority over all conflicting report cadence wording in project instructions.
+
+
+## 14. FINAL OWNER DIRECTIVE — COMPLETE FEATURE-LEVEL INDEPENDENCE (2026-12-29)
+
+This directive applies to every agent, developer, module and every feature in the entire Admin App. It expands independence beyond the three business sectors and supersedes any earlier wording that limits independence to sector boundaries, screens, headers, navigation components or selected modules.
+
+1. Every meaningful feature is an independent unit: dashboards, screens, pages, tabs, sub-features, controls, actions, workflows, reports, settings, notifications, profile, search/filter, import/export and background tasks each have a clear canonical owner and implementation boundary.
+2. Each feature owns its applicable UI composition, state, lifecycle, validation, domain behavior, controller/view-model, repository/data-access contract, configuration, permissions and loading/empty/success/error handling.
+3. No feature may reach into another feature's private implementation or mutable state, or depend on another unrelated feature's screen, controller, repository, database writer or lifecycle. Necessary interactions use narrow, stable, documented contracts.
+4. Changes, replacement, disablement or failures in one feature must not silently break unrelated features. Dependencies must be explicit, narrow, justified, documented and non-circular.
+5. Data ownership, authoritative writers, operations, calculations, permissions and audit responsibility must be explicit. No feature may directly mutate another feature's private data or call its private business logic.
+6. Own Business, Supplier Business and Reseller Business retain strict code, data, function, permission and failure isolation at every feature boundary.
+7. Shared code is restricted to genuinely neutral foundations such as authentication/session identity, app shell hosting, design primitives, generic secure transport and platform utilities. Shared code must not contain feature-specific mutable state or business decisions.
+8. Independence does not require a separate Gradle module, process or duplicated infrastructure for every button. Require real feature-owned boundaries, not artificial fragmentation.
+9. Acceptance requires evidence for dependency direction, private-state/data access, permission enforcement, change isolation and failure containment. Separate files/folders alone are not proof. Unverified features remain NOT VERIFIED; violations are FAIL.
+10. Every agent must follow this rule, preserve existing work, avoid speculative or shortcut changes, update relevant audit/tracker/handoff records and never claim unsupported completion. When uncertain, isolate the unsafe change, record the exact blocker and continue unrelated safe work.
+
+Acceptance principle: every meaningful feature is independently owned, independently maintainable and isolated from unrelated features, while using only explicit, justified contracts for necessary interaction. This is a project-wide architecture and execution rule, not a cosmetic UI preference.
