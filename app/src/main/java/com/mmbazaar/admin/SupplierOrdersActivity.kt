@@ -330,7 +330,7 @@ class SupplierOrdersActivity : Activity() {
             addView(courier)
             addView(trackingId)
             addView(note)
-            addView(text("এই সংরক্ষণে Supplier status পরিবর্তন হবে না।", 12f, MUTED))
+            addView(text("নতুন tracking record হলে status 'not_ordered' থাকবে; existing record-এর status অপরিবর্তিত থাকবে।", 12f, MUTED))
         }
         val dialog = AlertDialog.Builder(this)
             .setTitle("Supplier tracking তথ্য")
