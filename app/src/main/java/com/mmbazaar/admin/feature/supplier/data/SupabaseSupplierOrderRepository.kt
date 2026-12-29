@@ -120,7 +120,7 @@ class SupabaseSupplierOrderRepository(
     private suspend fun fetchFulfillmentsForOrders(orderIds: List<String>): List<Fulfillment> {
         if (orderIds.isEmpty()) return emptyList()
         require(orderIds.all { SAFE_ORDER_ID.matches(it) }) { "অর্ডার ID-এর ফরম্যাট সমর্থিত নয়।" }
-        val inFilter = "in.()})"
+        val inFilter = "in.(" + orderIds.joinToString(",") + ")"
         val encodedFilter = URLEncoder.encode(inFilter, StandardCharsets.UTF_8.name())
         val response = gateway.executeAuthenticated(
             AuthenticatedSupabaseRequest(
