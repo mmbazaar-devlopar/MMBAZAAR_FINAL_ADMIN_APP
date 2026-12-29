@@ -277,3 +277,12 @@ Order semantics: website order submission is `submitted` only. Delivery amount i
 - Fixed the sync credential guard to validate the scalar value returned by `resellhat_get_api_key()` rather than referencing an undefined variable.
 - Deduplicated supplier source product IDs before batched upsert to avoid PostgreSQL's duplicate conflict-key failure.
 - Confirmed the three integration migrations (`20261229160000`, `20261229160010`, `20261229160020`) are applied. Current supplier integration has no supplier profile/product/key records; no live products were imported in this session.
+
+
+## Own Business customer collection request idempotency — 2026-12-29
+
+- Added pending migration source `20261229159900_own_business_customer_collection_idempotency.sql`.
+- Adds an isolated `own_business.customer_collection_requests` request ledger with direct client access revoked and RLS enabled.
+- The six-argument Finance-guarded RPC binds a UUID request ID to the authenticated actor and normalized receipt payload. Exact retries return the original collection UUID; reusing the key with a different actor/payload is rejected. The collection write and request result are committed atomically.
+- Android retains an uncertain receipt request ID during the current process and exposes retry using the same ID. This is not durable across app process restart.
+- Migration is NOT APPLIED to live Supabase. No production schema or data was changed.
