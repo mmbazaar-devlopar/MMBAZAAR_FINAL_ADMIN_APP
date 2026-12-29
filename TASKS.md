@@ -62,3 +62,8 @@ Latest explicit owner decision → docs/BUSINESS_RULES.md → MASTER_INSTRUCTION
 - [x] Switch Own order/customer/collection attribution checks to canonical Own product ownership.
 - [ ] Apply migrations `20261229159000`–`20261229159200` after live-access/security approval.
 - [ ] Establish canonical `own_business.orders` and `order_items` plus order-time snapshots after checkout rules/client integration are approved.
+- [x] Create canonical `own_business.orders` / `order_items` schema and idempotently copy only complete all-Own legacy orders.
+- [x] Switch Own Admin order queue, dashboard summary, customer directory and collection recording/read functions to canonical Own order tables.
+- [ ] Apply migration `20261229159300_own_business_canonical_orders_and_read_models.sql` after live-access/security approval.
+- [ ] Implement authenticated/guest Own checkout intake and order-time pricing/ownership snapshots after authoritative checkout rules are approved.
+- [ ] Implement approved Own order lifecycle, fulfilment and delivery operations without guessing status or financial transitions.
