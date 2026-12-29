@@ -685,3 +685,11 @@ This evidence covers source-level Own slices only. It does not establish full th
 | Own collection write | `feature/ownbusiness/finance` | Pending Finance-guarded append-only RPC; validates every item maps to explicit Own product and records authenticated actor | Migration `20261229156000` not applied; request-level idempotency remains open |
 | Own purchase history | `feature/ownbusiness/purchases` | Pending Product Manager-guarded paginated Own-only purchase history RPC | Migration `20261229155000` not applied |
 | Own inventory movements | `feature/ownbusiness/inventory` | Pending Product Manager-guarded paginated purchase/adjustment RPC, strict Own product joins | Migration `20261229157000` not applied |
+
+
+## Remaining Own Business canonical data isolation work — 2026-12-29
+
+- Own product catalogue still uses `public.products` with explicit `supplier_id='own'` filtering. It is safe for the current read projection but does not satisfy the final separate `own_business.products` source-of-truth requirement.
+- Own purchase and adjustment event tables remain `public.own_inventory_purchases` and `public.own_inventory_adjustments`; strict Own RPC filters do not replace the required dedicated `own_business` tables.
+- Own order queue/customer/collection attribution still uses a read-only compatibility join to shared `public.orders`. It is not the final independent `own_business.orders` / `order_items` store.
+- Next canonical isolation task: create Own-owned product/category/inventory/purchase/adjustment tables and secure RPCs in `own_business`, preserve existing data without destructive mutation, and define a neutral storefront integration contract for User App/Website. Do not switch Admin writes until migration and integration are safely staged.
