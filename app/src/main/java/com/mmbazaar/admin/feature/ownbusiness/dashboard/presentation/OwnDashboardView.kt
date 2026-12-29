@@ -71,7 +71,11 @@ class OwnDashboardView(
             metricCard("সক্রিয় পণ্য", snapshot.activeProductCount.toString(), "নিজস্ব ক্যাটালগ"),
             metricCard("নিষ্ক্রিয় পণ্য", snapshot.inactiveProductCount.toString(), "নিজস্ব ক্যাটালগ")
         ))
-        metrics.addView(metricCard("মোট নিজস্ব পণ্য", snapshot.totalProductCount.toString(), "Supplier ও Reseller catalogue অন্তর্ভুক্ত নয়"))
+        metrics.addView(metricRow(
+            metricCard("মোট নিজস্ব পণ্য", snapshot.totalProductCount.toString(), "শুধু Own catalogue"),
+            metricCard("মোট স্টক ইউনিট", snapshot.stockUnits.toString(), "নিজস্ব পণ্যের বর্তমান stock")
+        ))
+        metrics.addView(metricCard("স্টক শূন্য বা ঋণাত্মক", snapshot.outOfStockProductCount.toString(), "শুধু Own inventory; low-stock threshold অনুমান করা হয়নি"))
     }
 
     private fun metricRow(first: View, second: View) = LinearLayout(context).apply {
