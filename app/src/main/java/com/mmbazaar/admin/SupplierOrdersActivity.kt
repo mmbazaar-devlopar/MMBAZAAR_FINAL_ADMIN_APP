@@ -74,7 +74,7 @@ class SupplierOrdersActivity : Activity() {
         }
         root.addView(text("MM BAZAAR  /  SUPPLIER BUSINESS", 12f, MUTED))
         root.addView(text("সাপ্লায়ার অর্ডার", 24f, INK, true))
-        root.addView(text("প্রতিটি customer order-এর supplier-wise পণ্য ও বিদ্যমান tracking record আলাদাভাবে দেখুন।", 12f, MUTED))
+        root.addView(text("প্রতিটি customer order-এর supplier-wise পণ্য ও tracking record দেখুন। শুধু order-time supplierId snapshotযুক্ত item দেখানো হয়; snapshot না থাকলে current catalogue দেখে supplier অনুমান করা হয় না।", 12f, MUTED))
         val actions = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL }
         actions.addView(button("ফিরে যান") { finish() }, LinearLayout.LayoutParams(0, dp(44), 1f))
         actions.addView(button("রিফ্রেশ") { load() }, LinearLayout.LayoutParams(0, dp(44), 1f))
