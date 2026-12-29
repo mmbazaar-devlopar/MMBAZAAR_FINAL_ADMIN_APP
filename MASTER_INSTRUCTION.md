@@ -228,13 +228,20 @@ Every substantial report must list files changed, branch, work performed, backen
 **DOCUMENT BEFORE HANDOFF.**
 
 
-## 21. Owner-directed batch execution and reporting cadence
+## 21. Owner-approved fast, non-repetitive batch execution
 
-When the owner asks for faster work, do not split delivery into tiny implementation fragments followed by repeated status messages or lengthy audit reports. Use **batch execution**: group all safe, dependency-ready work that forms a coherent deliverable (domain, repository/data adapter, use cases, UI/state, permissions, tests and regression checks) and complete the largest practical batch in the current session. Continue to the next unblocked batch when time and access permit.
+The owner approved a faster delivery cadence to reduce repeated audits, duplicate implementation and tiny-step reporting. This is the default operating method:
 
-Do not repeat completed audits or reprint known findings. Perform only the targeted inspection needed to make the next safe implementation decision. Keep mandatory project-document reading, pre-write SHA checks, backend contract verification, security controls and required tests; speed never means skipping these safeguards. Do not invent a backend contract or business policy to make a batch appear complete.
+1. **Check before starting:** compare the next task with the latest FEATURE_TRACKER, AGENT_HANDOFF, PROJECT_STATUS, relevant commits and current implementation. If the capability/change is already implemented with current evidence, do not redo it; move to its actual remaining gap or next unblocked task.
+2. **Maintain one task identity:** use the existing capability ID and record its canonical owner, target files, dependencies, current state, evidence and next action. Do not create a second task or parallel implementation for the same capability. Update the existing record when scope changes.
+3. **Reuse evidence:** treat audit/test evidence as current until its source, code, backend, configuration or relevant dependency changes, or a concrete defect/decision makes it insufficient. Recheck only the affected surface, not the entire project.
+4. **Batch implementation:** aim for roughly 80% implementation/progress and 20% focused verification/documentation as a planning guide. Group the largest coherent, dependency-ready set of domain, repository/API, use-case, UI/state, validation, permission and test work into one batch. Continue to the next unblocked batch in-session where practical.
+5. **Batch testing:** use focused checks during implementation and consolidated applicable tests/regression at meaningful batch boundaries. Do not rerun the full suite after trivial edits. Security, authorization, financial reconciliation, integration and performance checks remain mandatory whenever risk or acceptance criteria require them.
+6. **Isolate blockers:** a blocker stops only the capability/operation that depends on it. Continue unrelated safe work. Never invent business policy or backend contracts to avoid a blocker.
+7. **Batch documentation and communication:** update tracker, status, handoff and independence evidence at meaningful boundaries. Send concise milestone/session updates, not messages after each file. Keep detailed evidence in repository records.
+8. **Preserve hard controls:** mandatory document reading, latest-main/SHA checks before writes, backend contract verification, production approvals, Git restrictions and truthful test/status reporting remain unchanged. Code is not verification; unrun tests are never PASS.
 
-Provide progress updates only at meaningful milestones or session handoff, not after every small file or subtask. Keep the user-facing report short: batch delivered, exact commit, tests actually run, material blocker and next batch. Detailed evidence belongs in repository documentation. Never claim a test or feature is verified unless its applicable checks actually ran and passed.
+The goal is less repetition and more completed implementation per session, not weaker quality or skipped controls.
 
 ## Shared Supabase platform and quota policy
 
@@ -248,19 +255,3 @@ The Admin App, User App and Website must use the one owner-approved Supabase pro
 - Before adding a feature, inspect existing schema/contracts/policies, estimate usage, reuse existing data paths where possible, and test access and request behavior.
 - Never commit service-role/secret keys or place privileged credentials in client apps. Use secure per-environment configuration.
 - A documentation change does not reconfigure deployed apps. Verify each app's actual Supabase URL/project ref and deployment environment before claiming it is connected.
-
-
-## 22. Owner-approved efficient batch delivery policy
-
-The owner has approved a faster execution cadence to reduce repetitive micro-audits and tiny-step reporting. Apply this as the default operating method:
-
-1. **Target an approximately 80/20 effort balance:** spend most available execution effort on implementation and meaningful progress; reserve a smaller share for focused verification, regression and documentation. This is a planning guideline, not a quota and never a reason to skip a required control.
-2. **Deliver coherent batches:** combine dependency-ready domain, data/repository, use-case, UI/state, validation, authorization and test work into the largest safe end-to-end batch practical for the session.
-3. **Test at meaningful boundaries:** do not rerun the entire test suite after every trivial edit. Run focused checks while developing, then the applicable consolidated unit/contract/integration/regression checks at the batch boundary. Run security, permission and financial reconciliation checks whenever the changed risk or acceptance criteria require them.
-4. **Avoid audit loops:** rely on current, recorded evidence. Reinspect only when evidence is stale/changed, a concrete implementation decision needs it, or a defect/risk is discovered. Never repeat a completed audit just to produce another report.
-5. **Continue without unnecessary pauses:** after one batch, start the next unblocked task in the same session when practical. A blocker must be isolated to the capability/operation that depends on it.
-6. **Batch documentation:** update tracker, status, handoff and independence evidence at meaningful batch boundaries, not after every small file. Preserve exact commit/test evidence and unresolved limitations.
-7. **Short milestone communication:** give concise updates at meaningful milestones or session end. Detailed engineering evidence belongs in repository documents.
-8. **Hard limits remain unchanged:** latest-main/SHA checks before writes, backend contract verification, security and financial safeguards, applicable tests, explicit production approvals and truthful status reporting are mandatory. No feature is VERIFIED/ACCEPTED merely because code was written.
-
-The objective is faster delivery through less repetition and larger work units, not lower engineering quality.
