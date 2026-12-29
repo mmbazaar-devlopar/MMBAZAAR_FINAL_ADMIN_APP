@@ -445,3 +445,13 @@ Resume with approved checkout intake and Own order lifecycle integration. Do not
 - Repository mapping now matches the actual `OwnOrder` domain contract and no longer passes unused generic `source` / `orderSource` fields.
 - This is read-only code completion only. Order status/fulfilment/refund/courier writes remain blocked by unapproved transitions/provider contracts. Own migrations `20261229150000`–`20261229159400` remain unapplied; no production database changes.
 - Resume Own Business only for newly identified safe code gaps. Do not invent checkout, delivery-charge, payment, refund or mixed-basket policies. If no further safe Own code exists, continue with the next project module while keeping Own's live migration and integration gates pending.
+
+
+## Latest Supplier Business code continuation — 2026-12-29
+
+- Supplier Catalogue now fetches bounded 50-product pages through the existing guarded `admin_get_supplier_products` RPC. Load-more remains available even when the current loaded page has no search/filter matches.
+- Supplier Orders now fetches 50 customer orders per page using deterministic `created_at DESC, id DESC` ordering. Canonical supplier fulfillment rows are fetched only for the order IDs in that page. The screen supports load-more, retains the existing supplier/status filters and CSV, and suppresses duplicate order×supplier queue rows.
+- Existing Supplier profiles, guarded user-initiated WhatsApp handoff, finance ledger and non-financial operational dashboard remain unchanged.
+- Important incomplete work: owner-confirmed Supplier pricing needs a configurable percentage applied to supplier purchase cost, a separate per-product delivery charge, and immutable order-time snapshots delivered through the trusted backend/catalogue/checkout contract shared by User App and Website. Target currently has no corresponding write/snapshot/checkout contract. Do not add Android-only calculations or pretend the current `products.price` is this approved pricing policy.
+- Supplier API import/sync still needs verified per-provider contracts and server-side credential vault. Fulfillment status writes still need approved transition policy and guarded RPC. Supplier COD/adjustments remain blocked by missing schema and delivery-payer policy.
+- Code changes are **CODE COMPLETE / NOT VERIFIED** for paging only. No tests/build/lint/device checks, migration application or live Supabase mutation.
