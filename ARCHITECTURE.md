@@ -64,3 +64,6 @@ The live approved Supabase project was inspected read-only. It currently has res
 - GlobalOverviewActivity is now a navigation-only Admin hub. It does not fetch, aggregate or calculate Own/Supplier business data.
 - Removed SupabaseGlobalOverviewRepository and its domain contract; AdminApplication no longer composes a repository across business-sector roots.
 - Sector dashboards remain the only destinations for their respective operational data. This closes the identified Global Overview repository coupling only; it does not establish whole-app independence.
+
+
+- Activity no longer depends directly on Own/Supplier repositories for stock alerts. It consumes the neutral versioned OperationalAlertSnapshotProviderV1 contract through a dedicated read-only adapter. This closes that direct coupling only; overall independence remains incomplete.
