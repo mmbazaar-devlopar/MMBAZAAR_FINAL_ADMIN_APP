@@ -39,3 +39,11 @@
 - Enforced all four configured Reseller markup scopes in the trusted backend.
 - Separated effective delivery charge from explicit reseller-product override and reconciled eligible customer prices on source catalogue refresh.
 - External Reseller App/Website publication, identity binding, orders and finance remain incomplete; no tests/builds were run.
+
+
+
+## 2026-12-29 — Reseller policy assignment reconciliation
+- Updated the Admin policy-save RPC to recalculate existing eligible reseller/product customer prices whenever pricing scope or configured bounds change.
+- Invalid/missing effective markup now disables the affected assignment and clears its customer price instead of leaving stale pricing active.
+- Delivery-policy changes refresh non-overridden assignment delivery charges and preserve explicit overrides.
+- Applied migration `20261229133000_reseller_policy_assignment_reconciliation` to the approved Supabase project.
