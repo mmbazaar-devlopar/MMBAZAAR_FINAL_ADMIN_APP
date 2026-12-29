@@ -67,3 +67,6 @@ Latest explicit owner decision → docs/BUSINESS_RULES.md → MASTER_INSTRUCTION
 - [ ] Apply migration `20261229159300_own_business_canonical_orders_and_read_models.sql` after live-access/security approval.
 - [ ] Implement authenticated/guest Own checkout intake and order-time pricing/ownership snapshots after authoritative checkout rules are approved.
 - [ ] Implement approved Own order lifecycle, fulfilment and delivery operations without guessing status or financial transitions.
+- [x] Add actual Own delivery expense ledger, guarded record/list RPCs, confirmation-gated Finance entry and CSV.
+- [ ] Apply migration `20261229159400_own_business_delivery_expense_ledger.sql` after live-access/security approval.
+- [ ] Implement courier booking/tracking integrations only after provider credentials, provider selection and exact workflow are approved.
