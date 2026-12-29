@@ -1009,3 +1009,26 @@ This is a partial implementation milestone, not Reseller model completion. **NOT
 - [ ] Profile edit UX and status history display.
 - [ ] Reseller account onboarding/auth identity binding.
 - [x] Edit an existing profile by selecting it from the Reseller list.
+
+
+## Reseller Business — expanded Admin catalogue/profile/eligibility implementation (2026-12-29)
+
+- [x] Catalogue search and edit of existing source snapshots, including Reseller markup, delivery override and publication state; source base price is read-only in edit mode.
+- [x] Preserve source revision, source update timestamp and source snapshot provenance on Admin catalogue edits.
+- [x] Keep source-sync completion feedback after refreshing the catalogue list.
+- [x] Profile search, status-change confirmation and status-history rendering from the existing append-only audit trail.
+- [x] Per-reseller markup field with backend min/max enforcement when pricing scope is `per_reseller`.
+- [x] Dedicated `reseller_business.reseller_catalogue_access` mapping with Admin-only get/save RPCs, unique reseller/product assignment and RLS/direct access revoked.
+- [x] Backend pricing-scope enforcement for `global`, `per_reseller`, `per_product` and `per_reseller_product`; customer price is calculated from authoritative source base price.
+- [x] Per-reseller/product delivery override is distinct from the effective delivery charge; both values are stored separately.
+- [x] Source refresh recalculates current eligible reseller prices from new source base prices, refreshes non-overridden product/order policy delivery amounts, and disables assignments when the source becomes inactive.
+- [x] Independent Reseller eligibility repository/controller/view and Admin workspace navigation.
+- [ ] Bind approved Reseller profiles to authenticated Reseller App identities; do not infer identity from phone/email alone.
+- [ ] Publish safe, per-reseller catalogue projections to the actual Reseller App and Reseller Website. Do not expose supplier purchase cost, source base price, Admin notes or other private fields.
+- [ ] Reseller App/Website order intake, Admin WhatsApp intake verification, independent Reseller order queue and order lifecycle.
+- [ ] MM BAZAAR fulfilment/delivery workflow, customer collection ledger, base entitlement, reseller payable and payout workflow.
+- [ ] Reseller reports and end-to-end lifecycle/permission/isolation acceptance.
+
+Status: implemented Admin profile/catalogue/eligibility slice **CODE COMPLETE / NOT VERIFIED**. Reseller Business as a whole remains **CODE IN PROGRESS**. No tests/builds/lint/device checks run under owner instruction.
+
+Read-only integration mapping note: the inspected `MM_BAZAAR_USER_APP` is the customer User App and `MM_BAZAAR_WEBSITE` is the customer storefront. Their current source trees did not provide a dedicated Reseller App or a verified reseller-specific catalogue/order contract. Reference repositories were not modified.
