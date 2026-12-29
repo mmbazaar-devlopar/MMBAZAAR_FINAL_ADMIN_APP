@@ -587,3 +587,12 @@ Reseller policy is intentionally unconfigured (`reseller_business.policy_setting
 - Latest UI commit: `141fe209f71d88ab390fe5980fc5a9a60d80004f`.
 - `BusinessSectorActivity.kt`: dock height is 62dp; padding and dividers are tighter. Home, Own, Supplier, Reseller and Admin now use custom Canvas-drawn outline icons instead of Unicode glyphs.
 - Navigation routes and permission gating were preserved. No build/test/runtime checks were run under the owner pause.
+
+
+## Latest owner architecture directive — complete feature-level independence (2026-12-29)
+- Binding rule now applies to every meaningful feature/sub-feature across the app, not only Own/Supplier/Reseller, Header or Bottom Navigation.
+- Each feature must own applicable UI, state/lifecycle, validation, domain logic, controller, data contract/repository, configuration, permissions and user-visible states.
+- No hidden/circular/unjustified dependency or private cross-feature state/repository/data access. Feature changes, disablement and failures must be contained from unrelated capabilities.
+- Shared foundations must remain genuinely neutral. Necessary interactions use narrow documented contracts; sector boundaries remain stricter and backend-enforced.
+- Separate files/folders are not proof. Require evidence for dependency direction, data/state ownership, authorization, change isolation and failure containment. Unverified boundaries remain NOT VERIFIED.
+- Apply this directive to every future code change and expand docs/INDEPENDENCE_AUDIT.md coverage before marking any feature independent.
