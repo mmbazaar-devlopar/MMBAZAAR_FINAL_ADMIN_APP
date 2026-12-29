@@ -199,3 +199,9 @@ Status: source CODE COMPLETE / NOT VERIFIED; migration NOT APPLIED.
 - [x] Replace the prior four-slot curved dock with five bottom destinations: Home, Own, Supplier, Reseller and Admin.
 - [x] Route each sector destination to its existing sector-owned entry activity and keep Admin destinations permission-gated.
 - [ ] Verify layout and navigation after the owner authorizes build/device checks.
+
+## Completed UI task — dashboard settings shortcut (2026-12-29)
+
+- [x] Add a compact settings gear to the authenticated Home header, before the SECURE badge.
+- [x] Connect it to existing permission-gated Admin destinations and sign-out; no placeholder action was added.
+- [ ] Build/runtime verification remains pending under owner instruction.
