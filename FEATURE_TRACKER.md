@@ -1044,3 +1044,18 @@ Read-only integration mapping note: the inspected `MM_BAZAAR_USER_APP` is the cu
 - [ ] Integrate the RPC into the actual Reseller App and Reseller Website after their dedicated client contracts are available.
 
 Status: Android and migration source **CODE COMPLETE / NOT VERIFIED**; migration **NOT APPLIED**. No live schema or access permissions changed in this batch.
+
+
+## Reseller order intake and Admin queue — 2026-12-29
+
+- [x] Define isolated Reseller-owned order, item snapshot and submission-history tables in migration source.
+- [x] Add authenticated intake that derives reseller identity from the bound Auth session and validates active profile, configured policy and current product eligibility.
+- [x] Snapshot source provenance, source base price, reseller markup, customer price, delivery charge and quantity per order item.
+- [x] Keep initial state as submitted; no auto-acceptance or unapproved lifecycle transitions.
+- [x] Add Admin-guarded paginated/searchable queue RPC and Android Reseller order list/detail UI.
+- [ ] Obtain required live-access/security approval and apply identity/catalogue migration `20261229140000` plus order migration `20261229141000` in order.
+- [ ] Integrate authenticated submission with the actual Reseller App and Website clients.
+- [ ] Define verified WhatsApp reseller identity attribution before implementing WhatsApp intake.
+- [ ] Implement approved order lifecycle, fulfilment, customer collection, entitlement, payable/payout and reports without inventing unresolved financial rules.
+
+Status: Android and migration source **CODE COMPLETE / NOT VERIFIED**; both migrations **NOT APPLIED**. No live database change in this batch.
