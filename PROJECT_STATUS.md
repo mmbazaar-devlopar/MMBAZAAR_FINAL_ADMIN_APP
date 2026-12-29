@@ -749,3 +749,15 @@ The owner has now confirmed the end-to-end Reseller model. Admin Reseller select
 
 Binding detailed rules are in docs/BUSINESS_RULES.md sections 4–6. Implementation has not yet been updated by this decision alone. Reseller module remains NOT IMPLEMENTED until source-price contracts, product publication, reseller identity/order intake, collection, delivery-charge and payout contracts are mapped. Percentage scope and min/max, exact delivery amount/scope, and payout eligibility timing are not owner-blocking questions: the Admin Reseller model must expose settings for Admin to configure them. Until saved, dependent actions must fail closed. Deductions, refunds and partial reconciliation still require explicit policy/configuration. No backend/schema/data mutation was made as part of this owner-rule update.
 
+## 12. LATEST OWNER ARCHITECTURE DECISION — STRICT INDEPENDENCE (2026-12-29)
+
+Owner confirmed that the three business models must be completely independent at code, data and function level. This is a binding target and supersedes earlier architecture descriptions that allowed shared sector business implementations.
+
+- Code: separate feature roots, screens, navigation, state, domain/use cases, validators, business services, repositories, data sources, API/RPC contracts and settings.
+- Data: separate own_business, supplier_business and reseller_business namespaces with independent tables/records, functions/RPCs, triggers, RLS/grants and audit records in approved Supabase project bxffcrmelmrtircrmipp.
+- Functions: no cross-model business calls, shared calculations, shared ledgers or shared mutable business state.
+- Shared: neutral auth/session, app shell, generic UI primitives and non-business utilities only.
+- Integration: explicit versioned and auditable contracts/events only; no direct cross-model table access.
+- Acceptance: code dependency, data/RLS, function ownership and failure isolation evidence required. Existing code/data must be preserved; destructive production changes require approval.
+
+Status: owner requirement and documentation updated; implementation is not yet proven to meet strict isolation. Existing Own/Supplier code must be aligned safely and Reseller must be implemented as an independent model. Do not mark any model fully independent based on screens or package names alone.
