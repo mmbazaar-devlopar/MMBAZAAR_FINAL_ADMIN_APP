@@ -107,12 +107,11 @@ class OwnOrdersView(
     }
 
     private fun addFilter(title: String, value: String, selected: String) {
-        filters.addView(button(title).apply {
+        filters.addView(button(title) { actions.filterStatus(value) }.apply {
             isSelected = value == selected
             setTextColor(if (isSelected) Color.WHITE else INK)
             background = rounded(if (isSelected) INK else Color.WHITE, dp(20))
-            setOnClickListener { actions.filterStatus(value) }
-        }, LinearLayout.LayoutParams(LayoutParams.WRAP_CONTENT, dp(42)).apply {
+        }, LinearLayout.LayoutParams(android.view.ViewGroup.LayoutParams.WRAP_CONTENT, dp(42)).apply {
             marginEnd = dp(6)
         })
     }
@@ -214,7 +213,7 @@ class OwnOrdersView(
     }
 
     private fun spaced() = LinearLayout.LayoutParams(
-        LayoutParams.MATCH_PARENT, LayoutParams.WRAP_CONTENT
+        android.view.ViewGroup.LayoutParams.MATCH_PARENT, android.view.ViewGroup.LayoutParams.WRAP_CONTENT
     ).apply { topMargin = dp(8) }
 
     private fun dp(value: Int) = (value * resources.displayMetrics.density).toInt()
