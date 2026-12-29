@@ -22,7 +22,7 @@ class SupabaseOwnOrderRepositoryTest {
         }
     }
 
-    @Test fun fetchUsesOnlyReadOnlyAdminOrdersRpcAndMapsCustomerOrderSnapshot() = runBlocking {
+    @Test fun fetchUsesOnlyReadOnlyOwnOrdersRpcAndMapsCustomerOrderSnapshot() = runBlocking {
         val gateway = FakeGateway(
             ArrayDeque(
                 listOf(
@@ -45,7 +45,7 @@ class SupabaseOwnOrderRepositoryTest {
         assertEquals(2, orders.single().statusHistory.size)
         assertEquals("confirmed", orders.single().statusHistory.last().status)
         assertEquals("GET", gateway.requests.single().method)
-        assertTrue(gateway.requests.single().pathAndQuery.contains("admin_get_orders"))
+        assertTrue(gateway.requests.single().pathAndQuery.contains("admin_get_own_orders"))
         assertTrue(gateway.requests.single().pathAndQuery.contains("select=*"))
     }
 
