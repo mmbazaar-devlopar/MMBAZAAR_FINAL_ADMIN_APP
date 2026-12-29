@@ -602,3 +602,8 @@ Own Products is the sole owner of product catalogue metadata: title, selling/pre
 ## 16. OWN-003 inventory read boundary alignment — 2026-12-29
 
 Own Inventory reads its own-product projection via the guarded admin_get_own_products RPC instead of the removed own_products view. It consumes stock and purchase_price only for the inventory projection; stock writes remain exclusively through admin_adjust_own_product_stock. Own Products remains the catalogue metadata writer and Purchases remains the weighted-average cost writer. No duplicate data owner or direct table write was added. Contract test source updated; runtime/JUnit verification NOT RUN.
+
+
+## 17. OWN-007 Finance expense write attribution and test boundary — 2026-12-29
+
+Own Finance remains the sole owner of expense list/add and its repository adapter. Expense POST now serializes the resolved authenticated actor ID directly into both `by` and `created_by`; the repository rejects missing identity before network access. No synthetic actor identity or cross-feature writer exists. Finance repository tests cover authenticated payload attribution, missing identity, invalid amounts, invalid page bounds and RLS denial. Controller tests cover validation, search, duplicate-post avoidance after refresh failure, and 50+1 pagination termination. Test sources were repaired and re-read, but JUnit/build/runtime verification is NOT RUN. No backend/schema/data mutation. The Admin/Manager client gate and live `can_manage_finance()` RLS boundary remain unchanged; authenticated positive/negative runtime access tests remain outstanding.
