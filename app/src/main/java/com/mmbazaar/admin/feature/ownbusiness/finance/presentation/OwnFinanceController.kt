@@ -2,6 +2,8 @@ package com.mmbazaar.admin.feature.ownbusiness.finance.presentation
 
 import com.mmbazaar.admin.feature.ownbusiness.finance.domain.OwnCustomerCollection
 import com.mmbazaar.admin.feature.ownbusiness.finance.domain.OwnCollectionOutcomeUnknownException
+import com.mmbazaar.admin.feature.ownbusiness.finance.domain.OwnDeliveryExpense
+import com.mmbazaar.admin.feature.ownbusiness.finance.domain.OwnDeliveryExpenseOutcomeUnknownException
 import com.mmbazaar.admin.feature.ownbusiness.finance.domain.OwnExpense
 import com.mmbazaar.admin.feature.ownbusiness.finance.domain.OwnExpenseCursor
 import com.mmbazaar.admin.feature.ownbusiness.finance.domain.OwnExpenseRepository
@@ -21,6 +23,12 @@ data class OwnFinanceState(
     val collectionsLoading: Boolean = false, val collectionsSaving: Boolean = false,
     val collectionOutcomeUnknown: Boolean = false, val collectionsError: String? = null,
     val collectionsHasMore: Boolean = true,
+    val deliveryExpenses: List<OwnDeliveryExpense> = emptyList(),
+    val deliveryExpensesLoading: Boolean = false,
+    val deliveryExpensesSaving: Boolean = false,
+    val deliveryExpensesHasMore: Boolean = true,
+    val deliveryExpenseOutcomeUnknown: Boolean = false,
+    val deliveryExpensesError: String? = null,
     val query: String = "", val collectionQuery: String = "", val error: String? = null, val notice: String? = null,
     val hasMore: Boolean = true
 ) {
@@ -36,6 +44,7 @@ class OwnFinanceController(private val repository: OwnExpenseRepository, private
     val state: StateFlow<OwnFinanceState> = mutable.asStateFlow()
     private var nextCursor: OwnExpenseCursor? = null
     private var nextCollectionOffset = 0
+    private var nextDeliveryExpenseOffset = 0
     private val pageSize = 50
 
     fun load(refresh: Boolean = true) {
@@ -46,6 +55,7 @@ class OwnFinanceController(private val repository: OwnExpenseRepository, private
         if (refresh) {
             nextCollectionOffset = 0
             loadCustomerCollections(refresh = true)
+            loadDeliveryExpenses(refresh = true)
         }
         scope.launch {
             try {
@@ -84,6 +94,73 @@ class OwnFinanceController(private val repository: OwnExpenseRepository, private
     }
 
     fun loadMoreCollections() { loadCustomerCollections(refresh = false) }
+
+    private fun loadDeliveryExpenses(refresh: Boolean) {
+        val current = mutable.value
+        if (current.deliveryExpensesLoading) return
+        if (!refresh && !current.deliveryExpensesHasMore) return
+        val offset = if (refresh) 0 else nextDeliveryExpenseOffset
+        mutable.value = current.copy(
+            deliveryExpensesLoading = true, deliveryExpensesError = null,
+            deliveryExpenses = if (refresh) emptyList() else current.deliveryExpenses
+        )
+        scope.launch {
+            try {
+                val rows = repository.fetchDeliveryExpenses(offset, pageSize)
+                nextDeliveryExpenseOffset = offset + rows.size
+                mutable.value = mutable.value.copy(
+                    deliveryExpenses = if (refresh) rows else mutable.value.deliveryExpenses + rows,
+                    deliveryExpensesLoading = false,
+                    deliveryExpensesHasMore = rows.size == pageSize,
+                    deliveryExpenseOutcomeUnknown = if (refresh) false else mutable.value.deliveryExpenseOutcomeUnknown,
+                    deliveryExpensesError = null
+                )
+            } catch (cancelled: CancellationException) {
+                mutable.value = mutable.value.copy(deliveryExpensesLoading = false); throw cancelled
+            } catch (failure: Exception) {
+                mutable.value = mutable.value.copy(
+                    deliveryExpensesLoading = false,
+                    deliveryExpensesError = failure.message ?: "ডেলিভারি খরচের হিসাব লোড করা যায়নি।"
+                )
+            }
+        }
+    }
+
+    fun loadMoreDeliveryExpenses() = loadDeliveryExpenses(refresh = false)
+
+    fun recordDeliveryExpense(orderId: String, amountText: String, provider: String, trackingRef: String, note: String) {
+        val current = mutable.value
+        if (current.deliveryExpensesSaving || current.deliveryExpensesLoading || current.deliveryExpenseOutcomeUnknown) return
+        val amount = runCatching { BigDecimal(amountText.trim()) }.getOrNull()
+        if (orderId.isBlank() || amount == null || amount <= BigDecimal.ZERO || amount.scale() > 2) {
+            mutable.value = current.copy(deliveryExpensesError = "Own order ID ও সঠিক ডেলিভারি খরচ লিখুন।"); return
+        }
+        mutable.value = current.copy(deliveryExpensesSaving = true, deliveryExpensesError = null, notice = null)
+        scope.launch {
+            try {
+                repository.recordDeliveryExpense(orderId, amount, provider, trackingRef, note)
+                mutable.value = mutable.value.copy(
+                    deliveryExpensesSaving = false,
+                    notice = "প্রকৃত Own delivery expense সংরক্ষিত হয়েছে। এটি customer delivery charge নয়।"
+                )
+                loadDeliveryExpenses(refresh = true)
+            } catch (cancelled: CancellationException) {
+                mutable.value = mutable.value.copy(
+                    deliveryExpensesSaving = false, deliveryExpenseOutcomeUnknown = true,
+                    deliveryExpensesError = "ডেলিভারি খরচ সংরক্ষিত হয়েছে কি না নিশ্চিত নয়। Ledger রিফ্রেশ করে যাচাই করুন।"
+                )
+                throw cancelled
+            } catch (failure: Exception) {
+                val unknown = failure is OwnDeliveryExpenseOutcomeUnknownException || failure is IOException
+                mutable.value = mutable.value.copy(
+                    deliveryExpensesSaving = false, deliveryExpenseOutcomeUnknown = unknown,
+                    deliveryExpensesError = if (unknown) "ডেলিভারি খরচ সংরক্ষিত হয়েছে কি না নিশ্চিত নয়। আবার জমা দেওয়ার আগে Ledger রিফ্রেশ করুন." else failure.message ?: "ডেলিভারি খরচ সংরক্ষণ করা যায়নি।"
+                )
+            }
+        }
+    }
+
+
 
     fun recordCustomerCollection(
         orderId: String,
