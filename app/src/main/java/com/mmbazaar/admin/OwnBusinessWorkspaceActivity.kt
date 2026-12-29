@@ -258,6 +258,7 @@ class OwnBusinessWorkspaceActivity : Activity() {
         val view = OwnFinanceView(this, object : OwnFinanceView.Actions {
             override fun reload() = financeController.load()
             override fun search(value: String) = financeController.search(value)
+            override fun searchCollections(value: String) = financeController.searchCollections(value)
             override fun add(title: String, amount: String) = financeController.addExpense(title, amount)
             override fun loadMore() = financeController.loadMore()
         })
