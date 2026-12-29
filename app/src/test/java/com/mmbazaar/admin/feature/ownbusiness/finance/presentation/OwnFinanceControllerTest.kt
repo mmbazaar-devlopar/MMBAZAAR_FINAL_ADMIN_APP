@@ -29,7 +29,7 @@ class OwnFinanceControllerTest {
             return rows.drop(start).take(limit)
         }
         override suspend fun fetchCustomerCollections(offset: Int, limit: Int) = collections.drop(offset).take(limit)
-        override suspend fun recordCustomerCollection(orderId: String, amount: BigDecimal, method: String, transactionRef: String, note: String) {
+        override suspend fun recordCustomerCollection(requestId: String, orderId: String, amount: BigDecimal, method: String, transactionRef: String, note: String) {
             collections.add(0, OwnCustomerCollection("c" + (collections.size + 1), orderId, amount, method, transactionRef, "2026-12-29T03:00:00Z", note))
         }
         override suspend fun fetchDeliveryExpenses(offset: Int, limit: Int) = emptyList<com.mmbazaar.admin.feature.ownbusiness.finance.domain.OwnDeliveryExpense>()
