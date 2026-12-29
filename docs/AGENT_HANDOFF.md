@@ -111,5 +111,13 @@ The owner explicitly corrected the execution order: do not continue Supplier wor
 - Changed OwnOrdersView.kt and OwnFinanceView.kt. No database/schema/policy changes.
 - Status: read-only operational projections CODE COMPLETE / NOT VERIFIED. True sales recognition, payment verification/reconciliation, courier/tracking, delivery workflow and delivery-cost ownership remain BLOCKED on canonical backend contracts and explicit business rules.
 
+## Completed Own Business continuation slice — OWN-006 courier metadata projection
+- Confirmed the live `admin_get_orders()` function returns `SETOF orders`, so the projection includes the canonical `delivery_zone` and `courier_info` columns.
+- Extended `OwnOrder` and `SupabaseOwnOrderRepository` to map delivery zone and arbitrary saved courier metadata without assuming provider-specific key names.
+- Own Orders summary now counts orders with courier metadata and tracking-reference-like keys. Read-only order detail and CSV include the saved metadata.
+- Current live order data has no courier_info keys, so the interface reports no saved courier metadata rather than inventing a courier/tracking value.
+- Changed `OwnOrderContracts.kt`, `SupabaseOwnOrderRepository.kt`, `OwnOrdersView.kt`. No database/schema/policy change.
+- Status: courier metadata read/display **CODE COMPLETE / NOT VERIFIED**. Courier booking, status mutation and delivery-cost attribution remain blocked on explicit business rules and guarded write contracts.
+
 ## Active module — OWN-006 Sales, Collections and Delivery
-Continue remaining unblocked Own Business code only. Do not invent accounting recognition, payment settlement, courier/tracking fields, delivery status transitions or delivery-cost payer rules. Complete the remaining approved Own Business scope before resuming Supplier work. Supplier remains paused.
+Continue remaining unblocked Own Business code only. Do not invent accounting recognition, payment settlement, courier booking/status transitions or delivery-cost payer rules. Complete the remaining approved Own Business scope before resuming Supplier work. Supplier remains paused.
