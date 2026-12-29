@@ -20,3 +20,7 @@ Read these before making changes:
 ## Important
 
 This repository starts as an architecture and migration destination. Do not claim that the application implementation, migration, build, tests, financial validation, or runtime verification are complete until evidence exists. Preserve the existing Admin App's working behavior during migration.
+
+## Strict three-model independence
+
+Own Business, Supplier Business and Reseller Business are three independently implemented business systems inside one Android Admin App. Their code, business data, functions, repositories, workflows, permissions and financial ledgers are separate. Only neutral infrastructure may be shared. Cross-model exchange uses explicit integration contracts; see docs/MASTER_ARCHITECTURE.md and docs/BUSINESS_RULES.md for binding details. This is a target requirement, not a claim that implementation has already been verified.
