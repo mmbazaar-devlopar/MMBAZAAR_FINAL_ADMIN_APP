@@ -83,18 +83,19 @@ class MainActivity : FragmentActivity() {
         val brandCard = LinearLayout(this).apply {
             orientation = LinearLayout.HORIZONTAL
             gravity = Gravity.CENTER_VERTICAL
-            background = rounded(NAVY, dp(24)).apply {
-                setStroke(dp(1), Color.rgb(57, 73, 96))
+            background = rounded(Color.rgb(250, 240, 218), dp(24)).apply {
+                setStroke(dp(1), Color.rgb(218, 181, 112))
             }
-            setPadding(dp(22), dp(22), dp(22), dp(22))
-            elevation = dp(13).toFloat()
+            setPadding(dp(26), dp(28), dp(26), dp(28))
+            elevation = dp(20).toFloat()
+            translationZ = dp(4).toFloat()
         }
         addMmBazaarBrandHeader(
             brandCard,
-            dark = true,
-            brandNameColor = GOLD
+            dark = false,
+            brandNameColor = NAVY
         )
-        page.addView(brandCard, LinearLayout.LayoutParams(-1, dp(116)).apply {
+        page.addView(brandCard, LinearLayout.LayoutParams(-1, dp(136)).apply {
             bottomMargin = dp(14)
         })
 
