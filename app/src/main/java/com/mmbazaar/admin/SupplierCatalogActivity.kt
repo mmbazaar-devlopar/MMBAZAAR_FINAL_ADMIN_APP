@@ -62,6 +62,8 @@ class SupplierCatalogActivity : Activity() {
     private var selectedSort = "recent"
     private var suppressFilters = false
     private var loading = false
+    private var loadingMore = false
+    private var hasMoreProducts = true
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -171,18 +173,20 @@ class SupplierCatalogActivity : Activity() {
     }
 
     private fun load() {
-        if (loading) return
+        if (loading || loadingMore) return
         loading = true
+        hasMoreProducts = true
         status.text = "সাপ্লায়ার পণ্য লোড হচ্ছে…"
         scope.launch {
             runCatching {
                 suppliers = runCatching { requireNotNull(app.supplierRepository).fetchSuppliers() }
                     .getOrDefault(emptyList())
                 supplierNames = suppliers.associate { it.id to it.name }
-                requireNotNull(app.supplierCatalogRepository).fetchProducts()
+                requireNotNull(app.supplierCatalogRepository).fetchProductsPage(0, PAGE_SIZE)
             }.onSuccess {
                 products.clear()
-                products.addAll(it)
+                products.addAll(it.distinctBy(SupplierCatalogProduct::id))
+                hasMoreProducts = it.size == PAGE_SIZE
                 status.text = "ক্যাটালগ আপডেট হয়েছে"
                 renderFilters()
                 render()
@@ -192,6 +196,26 @@ class SupplierCatalogActivity : Activity() {
                 content.addView(text("সার্ভার থেকে পণ্য পাওয়া যায়নি। সংযোগ যাচাই করে আবার রিফ্রেশ করুন।", 14f, ERROR))
             }
             loading = false
+        }
+    }
+
+    private fun loadMore() {
+        if (loading || loadingMore || !hasMoreProducts) return
+        loadingMore = true
+        status.text = "আরও সাপ্লায়ার পণ্য লোড হচ্ছে…"
+        scope.launch {
+            runCatching {
+                requireNotNull(app.supplierCatalogRepository).fetchProductsPage(products.size, PAGE_SIZE)
+            }.onSuccess { page ->
+                val knownIds = products.mapTo(mutableSetOf(), SupplierCatalogProduct::id)
+                products.addAll(page.filter { knownIds.add(it.id) })
+                hasMoreProducts = page.size == PAGE_SIZE
+                render()
+            }.onFailure { error ->
+                status.text = "আরও পণ্য লোড করা যায়নি: ${error.message ?: "অজানা সমস্যা"}"
+            }
+            loadingMore = false
+            render()
         }
     }
 
@@ -276,7 +300,12 @@ class SupplierCatalogActivity : Activity() {
             if (product.colors.isNotEmpty()) card.addView(text("রং: ${product.colors.joinToString(", ")}", 11f, MUTED))
             content.addView(card)
         }
-        status.text = "ফিল্টার ফলাফল ${visible.size}টি"
+        if (hasMoreProducts) {
+            content.addView(button(if (loadingMore) "লোড হচ্ছে…" else "আরও পণ্য লোড করুন") { loadMore() }.apply {
+                isEnabled = !loadingMore
+            }, LinearLayout.LayoutParams(-1, dp(48)).apply { topMargin = dp(6) })
+        }
+        status.text = "লোড করা ${products.size}টি পণ্য • ফিল্টার ফলাফল ${visible.size}টি"
     }
 
     private fun loadImage(value: String, target: ImageView) {
@@ -376,6 +405,7 @@ class SupplierCatalogActivity : Activity() {
     private fun dp(value: Int) = (value * resources.displayMetrics.density).toInt()
 
     private companion object {
+        const val PAGE_SIZE = 50
         const val ALL = "__all__"
         val INK = Color.rgb(15, 23, 42)
         val MUTED = Color.rgb(71, 85, 105)
