@@ -707,3 +707,39 @@ Apply the checklist in Section 3 to every meaningful feature and sub-feature acr
 For each capability, record canonical owner, owned state/lifecycle, UI/controller/domain/data contract, permission boundary, explicit dependencies, forbidden private access, change isolation and failure containment. A feature must not reach into another feature's private implementation or mutable state. Shared infrastructure is permitted only when genuinely neutral. Necessary interaction must use narrow documented contracts; sector crossings additionally require versioned authorized integration boundaries. Separate files or folders do not prove independence.
 
 Acceptance states: PASS only with evidence for dependency direction, data/state ownership, authorization and change/failure isolation; FAIL for hidden/circular/private coupling; NOT VERIFIED when evidence is absent. Do not infer PASS from code organization alone.
+
+
+## 7. Live implementation audit — confirmed findings (2026-12-29)
+
+Audit basis: GitHub main source tree at commit 80d516fca5ce717014142454de18da2f821e954c and live Supabase project bxffcrmelmrtircrmipp inspected read-only. This is a partial static/database audit, not a full runtime or feature-by-feature acceptance pass.
+
+### 7.1 Confirmed PASS / controlled boundaries
+- Android feature data adapters use the neutral authenticated REST gateway in core/auth/AuthenticatedSupabaseRestGateway.kt. Central session-token ownership is an allowed neutral infrastructure dependency.
+- ResellerSourceCatalogueSync.kt imports no Own/Supplier repositories or domain models. It reads guarded source RPC projections and writes a Reseller-owned snapshot through a Reseller RPC. This is an explicit integration adapter pattern.
+- Live database contains reseller_business tables with RLS enabled. Observed tables include catalogue_products, resellers, reseller_catalogue_access, orders, order_items, order_status_history, customer_collection_events, policy_settings, reseller_status_history and wishlist_items. Their intra-schema foreign keys remain within reseller_business, except expected references to auth.users.
+- All listed public and reseller_business business tables have RLS enabled. RLS presence alone does not prove correct policy isolation.
+
+### 7.2 Confirmed FAIL / architecture gaps
+- Live schema inventory contains no own_business schema and no supplier_business schema. Own and Supplier business objects remain in public, including shared public.products, public.orders, public.categories, public.suppliers, public.expenses, supplier accounting tables and public.own_* / public.supplier_* tables. This does not meet the required three independent database namespaces.
+- Live foreign keys confirm legacy business coupling: public.own_customer_collections and public.own_refunds reference shared public.orders; public.own_inventory_adjustments and public.own_inventory_purchases reference shared public.products; Supplier fulfilment and accounting tables reference public.orders and public.suppliers; legacy Reseller public tables also reference shared public.orders and public.products.
+- Own product repository reads public.categories directly (SupabaseOwnProductRepository.kt, CATEGORY_PATH=/rest/v1/categories), while Own and Supplier catalogue repositories use public RPCs and public legacy data structures. Separate Kotlin package names do not establish backend isolation.
+- SupabaseGlobalOverviewRepository directly injects concrete Own and Supplier repositories (OwnInventoryRepository, OwnProductDirectory, SupplierRepository, SupabaseSupplierCatalogRepository, SupplierOrderRepository). This is cross-feature implementation coupling. Replace it with a narrow neutral read-only aggregation contract or backend-owned aggregate contract; the overview must not own or mutate sector data.
+- Feature screens/workspaces compose multiple controllers/views in top-level Activity classes. This may be valid shell composition, but lifecycle/state isolation and independent failure containment remain NOT VERIFIED until demonstrated by tests.
+- Comprehensive independence for every feature/sub-feature, permissions and failure-isolation tests is not yet established. These remain NOT VERIFIED.
+
+### 7.3 Live database summary
+- Schemas observed: public (42 tables, 1 view; all 42 tables have RLS), reseller_business (10 tables; all 10 have RLS), private (1 table; RLS), plus platform schemas. No Own/Supplier business schemas were present.
+- Live migration history includes Reseller isolation slices and older public-schema business migrations. Repository contains later migration files absent from live migration history; repository migration files must not be assumed applied.
+- Public RLS policies use shared admin predicates such as private.can_manage_products(), private.can_manage_orders() and private.can_manage_finance() for mixed business objects. Their existence is not evidence of per-sector data isolation.
+
+### 7.4 Required remediation sequence — no destructive cutover without explicit owner approval
+1. Produce a complete capability inventory and dependency graph for every app feature/sub-feature, including call sites, repositories, RPCs, tables, views, triggers, storage buckets and permission checks.
+2. Introduce additive, independently owned Own and Supplier schemas and their complete table/function/RLS/grant contracts, preserving existing public data. Keep reseller_business as its own namespace.
+3. Backfill with deterministic IDs and reconciliation checks; prove row counts, checksums, financial totals and referential integrity before any read/write cutover.
+4. Replace shared public table writers with sector-owned repositories and RPCs; route cross-sector source publication only through versioned snapshot contracts.
+5. Refactor cross-feature concrete dependencies (starting with Global Overview) to narrow read-only contracts and isolate feature lifecycle/failure handling.
+6. Add automated architecture tests for forbidden imports, forbidden schema/table access, cross-sector writes, RLS/RPC authorization, dependency cycles and failure containment.
+7. Cut over only after parity and security evidence; retain rollback path. Do not drop/rename legacy tables or delete data without explicit approval.
+
+### 7.5 Current overall status
+NOT INDEPENDENT / REMEDIATION REQUIRED. Reseller schema and source-snapshot adapter provide partial isolation evidence, but live Own/Supplier database namespaces and some app-level feature boundaries do not satisfy complete independence. No claim of whole-app independence is permitted until remediation and acceptance evidence are complete.
