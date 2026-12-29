@@ -3,6 +3,7 @@ package com.mmbazaar.admin.feature.ownbusiness.orders.presentation
 import com.mmbazaar.admin.core.auth.SupabaseHttpException
 import com.mmbazaar.admin.feature.ownbusiness.orders.domain.OwnOrder
 import com.mmbazaar.admin.feature.ownbusiness.orders.domain.OwnOrderRepository
+import com.mmbazaar.admin.feature.ownbusiness.orders.domain.OwnOrderSummary
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
@@ -25,6 +26,7 @@ class OwnOrdersControllerTest {
                     BigDecimal("900.00"), "2026-12-28T08:00:00Z", "cod", 1)
             )
         }
+        override suspend fun fetchSummary() = OwnOrderSummary(2, BigDecimal("1550.00"))
     }
 
     @Test fun loadSearchAndStatusFilterAreIndependent() = runBlocking {
