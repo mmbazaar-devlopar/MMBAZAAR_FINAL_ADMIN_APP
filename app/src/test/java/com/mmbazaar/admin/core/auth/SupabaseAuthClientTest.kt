@@ -1,6 +1,10 @@
 package com.mmbazaar.admin.core.auth
 
 import kotlinx.coroutines.runBlocking
+import java.io.ByteArrayInputStream
+import java.net.HttpURLConnection
+import java.net.URL
+import java.nio.charset.StandardCharsets
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
@@ -32,6 +36,19 @@ class SupabaseAuthClientTest {
             check(responses.isNotEmpty()) { "Unexpected HTTP request" }
             return responses.removeFirst()
         }
+    }
+
+    private class RecordingConnection(
+        url: URL,
+        private val status: Int,
+        private val responseText: String
+    ) : HttpURLConnection(url) {
+        override fun connect() = Unit
+        override fun disconnect() = Unit
+        override fun usingProxy(): Boolean = false
+        override fun getResponseCode(): Int = status
+        override fun getInputStream() =
+            ByteArrayInputStream(responseText.toByteArray(StandardCharsets.UTF_8))
     }
 
     @Test
@@ -147,6 +164,32 @@ class SupabaseAuthClientTest {
         assertEquals("return=representation", transport.requests.single().headers["Prefer"])
         assertFalse(transport.requests.single().toString().contains("access-secret"))
         assertFalse(transport.requests.single().toString().contains("refresh-secret"))
+    }
+
+    @Test
+    fun transportDisablesRedirectsForBearerRequests() = runBlocking {
+        val connection = RecordingConnection(
+            URL("https://project.supabase.co/rest/v1/users"),
+            200,
+            """[{"id":"u-1"}]"""
+        )
+        val transport = UrlConnectionSupabaseTransport(
+            config = SupabaseProjectConfig("https://project.supabase.co", "publishable"),
+            connectionFactory = { connection }
+        )
+
+        val response = transport.execute(
+            SupabaseHttpRequest(
+                method = "GET",
+                pathAndQuery = "/rest/v1/users",
+                accessToken = "access-secret"
+            )
+        )
+
+        assertEquals(200, response.statusCode)
+        assertFalse(connection.instanceFollowRedirects)
+        assertEquals("Bearer access-secret", connection.getRequestProperty("Authorization"))
+        assertEquals("publishable", connection.getRequestProperty("apikey"))
     }
 
     @Test
