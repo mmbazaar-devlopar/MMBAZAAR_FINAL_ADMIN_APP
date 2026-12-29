@@ -990,3 +990,13 @@ This is a partial implementation milestone, not Reseller model completion. **NOT
 - [ ] Reseller profile/eligibility and per-reseller pricing configuration.
 - [ ] Product publication sync to Reseller App and Website, order intake, fulfilment, collection, payable/payout, reports and end-to-end lifecycle.
 - [ ] Build/test/device verification remains intentionally deferred by owner instruction.
+
+
+## Reseller source integration slice (2026-12-29)
+- [x] Neutral source adapter reads guarded Own and Supplier catalogue projections and maps them into versioned Reseller-owned snapshots.
+- [x] Own source price and Supplier purchase cost are mapped as separate authoritative source-base-price inputs.
+- [x] Source refresh preserves Reseller markup, delivery override and publication state; new source products remain drafts.
+- [x] Inactive source products automatically become unpublished in the Reseller catalogue.
+- [x] Admin workspace action for Own + Supplier source sync.
+- [ ] Reconcile hard-deleted/source-removed products once an authoritative deletion contract is defined.
+- [ ] Publish eligible Reseller catalogue to Reseller App and Reseller Website through their approved integration contract.
