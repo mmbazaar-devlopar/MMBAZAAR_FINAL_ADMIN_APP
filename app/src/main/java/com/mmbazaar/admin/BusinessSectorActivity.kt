@@ -82,6 +82,11 @@ class BusinessSectorActivity : Activity() {
             "সাপ্লায়ার ব্যবসায় প্রবেশ"
         ) { startActivity(Intent(this, SupplierManagementActivity::class.java)) })
         root.addView(sectorCard(
+            "MM BAZAAR Admin",
+            "কাস্টমার directory, staff directory ও role permissions",
+            "Admin tools খুলুন"
+        ) { startActivity(Intent(this, PeopleManagementActivity::class.java)) })
+        root.addView(sectorCard(
             "MM BAZAAR (Reseller)",
             "রিসেলার প্রোফাইল, অর্ডার ও আলাদা হিসাব",
             "এখনো চালু হয়নি",
