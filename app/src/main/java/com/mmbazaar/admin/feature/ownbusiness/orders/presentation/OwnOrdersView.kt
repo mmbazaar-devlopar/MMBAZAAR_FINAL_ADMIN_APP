@@ -8,15 +8,7 @@ import android.widget.ScrollView
 import android.widget.TextView
 
 /** Fail-closed Own Orders screen; unclassified cross-sector rows are never exposed. */
-class OwnOrdersView(
-    context: android.content.Context,
-    private val actions: Actions
-) : ScrollView(context) {
-    interface Actions {
-        fun onReload()
-        fun onSearch(query: String)
-        fun onStatusFilter(status: String)
-    }
+class OwnOrdersView(context: android.content.Context) : ScrollView(context) {
 
     private val message = TextView(context)
 
@@ -36,11 +28,6 @@ class OwnOrdersView(
             setStroke(dp(1), Color.rgb(226, 232, 240))
         }
         content.addView(message)
-        content.addView(android.widget.Button(context).apply {
-            text = "রিফ্রেশ"
-            isAllCaps = false
-            setOnClickListener { actions.onReload() }
-        })
         addView(content)
     }
 
