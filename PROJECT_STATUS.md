@@ -793,3 +793,10 @@ Status: Reseller policy settings slice **CODE IMPLEMENTED / DATABASE MIGRATION A
 - Source products marked inactive are synced as inactive and their Reseller publication is automatically disabled. Source removal/deletion reconciliation remains pending because no authoritative deletion contract is available.
 - Added an Admin UI action to sync Own + Supplier source catalogues. No cross-sector repository/domain dependency was introduced.
 - Migrations `20261229112000_reseller_source_snapshot_sync.sql` and `20261229113000_reseller_source_deactivation_guard.sql` applied to approved Supabase project. Full downstream App/Website publication is still not implemented.
+
+## Reseller profile management implementation
+- Added isolated `reseller_business.resellers` identity records and append-only `reseller_status_history` audit records.
+- Added Admin-only authenticated RPCs `admin_get_reseller_profiles` and `admin_save_reseller_profile`; direct table access remains revoked and RLS enabled.
+- Added Android Reseller profile management screen with profile creation and approval/activation/suspension/rejection actions, wired through its own repository/controller.
+- Profile records are independent from Own Business and Supplier Business. Payout account credentials/details are intentionally not stored in this profile foundation.
+- Remaining: profile editing UX/history display, reseller-side account onboarding/auth linking, product eligibility editor, external catalogue publication, and Reseller order intake/fulfilment/settlement.
