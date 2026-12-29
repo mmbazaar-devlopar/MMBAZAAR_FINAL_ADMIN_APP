@@ -540,3 +540,14 @@ The owner confirmed the old Supabase project was intentionally deleted. Continue
 The previous note claiming `private.is_admin()` omits blocked-Admin enforcement is stale. Current live `private.current_admin_role()` checks `users.is_blocked`; `private.is_admin()` and the product/order/user permission predicates delegate to that helper. Admin identity can proceed to authenticated app testing.
 
 Staff login has a separate current blocker: `public.staff` has only `staff_admin_all` guarded by `private.can_manage_staff()` and no self-read policy, while Target Auth queries the signed-in staff member's own row. Do not change live RLS without owner approval. Staff login is BLOCKED until a narrow self-read policy is approved and tested. No database mutation or authenticated test was performed. Next safe app task: implement the Admin-only authenticated workspace route against existing Own Business feature adapters, keeping staff and Supplier/Reseller access closed until their contracts are resolved.
+
+
+## 22. Own Business workspace integration — 2026-12-29
+
+Target `main` now contains an Admin-only Own Business workspace. `MainActivity` routes only a server-resolved `AdminPrincipal.AdminAccount` that passes product and order client policy checks. `OwnBusinessWorkspaceActivity` rechecks identity and policy before constructing routes. It connects existing Own Products, Inventory, Purchases and read-only Orders views/controllers to the app composition root. Product image selection uses `ACTION_OPEN_DOCUMENT` and the bounded JPEG/EXIF reader. No broad storage permission, new backend contract, Supplier/Reseller route or Staff route was added. Orders remain read-only; customer order totals are not represented as collected cash/revenue.
+
+Commits: `685a9a932db9dd1dbc123a7350cc59999fe015fa` (workspace), `a67afb568a4b6f084204c7f8c447f2cc08389597` (Admin route), `1c3fb10bbb0bb5c6254b4f61eadc7ace6bd2a73a` (manifest), `2efbcc42dd9e60b0b35603cd0b1f7d7b385ef7e5` (Intent import). Each changed file was reread and content-verified. No backend/database/production data changed.
+
+Tests/build not run: Java 21 is present, but `gradle` is not installed and Android SDK is not configured. No APK was built. CORE-002 source integration is NOT VERIFIED / NOT ACCEPTED until compilation, unit/UI/device and authenticated Admin/RLS integration tests run. The current Staff self-read RLS blocker remains isolated; Supplier/Reseller routes remain closed.
+
+Next: when a supported Android toolchain is available, compile and resolve any integration errors, then add focused controller/navigation permission tests. Continue Dashboard and other Own Business features by their own dependencies; no Dashboard gate.
