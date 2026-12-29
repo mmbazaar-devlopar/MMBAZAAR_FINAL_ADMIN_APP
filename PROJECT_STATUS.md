@@ -28,7 +28,7 @@
 
 - Dashboard: **PARTIAL / NOT VERIFIED** for isolated Own catalogue metrics plus complete all-Own order count and stored order total. The order projection requires every item product ID to map to an explicit Own product; mixed/unclassified baskets are excluded. Stored order total is explicitly not Cash Received or Revenue. Customer counts, sales recognition, popular items and full financial analytics remain open.
 - Supplier Management: profile CRUD + isolated sector routing **CODE COMPLETE / NOT VERIFIED**. Secure API credential management and supplier-specific business configuration remain BLOCKED on a server-side secret/API contract and verified supplier agreements.
-- Supplier Catalogue (SUP-002): read-only catalogue experience **CODE COMPLETE / NOT VERIFIED** with supplier/category/status/stock filters, metadata search, sorting, secure HTTPS image previews, CSV sharing and 50-row load-more. Supplier API import/sync remains BLOCKED. Owner-confirmed percentage uplift, per-product delivery charge and order-time snapshots are NOT IMPLEMENTED; trusted backend catalogue/checkout RPCs shared by User App and Website are absent, so Android-side pricing is prohibited.
+- Supplier Catalogue (SUP-002): catalogue filters/search/sort, HTTPS image previews, CSV and 50-row load-more **CODE COMPLETE / NOT VERIFIED**. Admin-side supplier markup configuration and per-product delivery-charge editor are implemented in code. Migration `20261229159500` adds trusted DB price recalculation triggers and guarded delivery-charge RPC but is NOT applied live. Order-time price/cost/markup/delivery snapshots and shared User App/Website checkout exposure remain INCOMPLETE. Supplier API import/sync remains BLOCKED on provider contracts and server-side credentials.
 - Orders: **CODE COMPLETE / NOT VERIFIED** for read-only list/detail/report; mutation workflows remain blocked by unsafe delete/refund semantics.
 - Own customer collection history: **PARTIAL / NOT VERIFIED** for Finance-guarded read, search, CSV export, offset pagination and confirmation-gated append-only receipt recording. Both read and write RPCs accept only complete all-Own orders; mixed/unclassified receipts are excluded. Migrations `20261229152000`, `20261229156000` and canonical order migration `20261229159300` are not live-applied.
 - OWN-005 Own Orders: **CODE COMPLETE / NOT VERIFIED (read-only slice)**. Dedicated queue uses canonical Own order projection, requires every item to be explicitly Own-owned, and now loads bounded 50-row pages with load-more, search, dynamic status filters, detail and CSV. Mixed, malformed, empty and unclassified baskets are excluded. Order lifecycle/refund/courier mutations remain blocked pending approved rules/contracts. Migrations `20261229153000` and `20261229159300` are not live-applied.
@@ -989,3 +989,12 @@ Still incomplete: authenticated reseller account binding, client-safe per-resell
 - The confirmed Supplier pricing requirement (configurable percentage uplift, per-product delivery charge and order-time snapshots delivered through the shared trusted User App/Website path) remains an implementation gap. No target backend contract/schema exists yet; no client-side calculation was added.
 - API import/sync, status writes and COD adjustments remain blocked by missing provider/authorization contracts or unresolved policy.
 - Code is **NOT VERIFIED**. No build/tests or live Supabase changes performed.
+
+
+## 2026-12-29 — Supplier commercial terms code
+
+- Supplier Management now exposes the existing supplier percentage field and persists it as `pricing_mode='purchase_plus_percentage'` when explicitly entered.
+- Supplier Catalogue now displays, edits and exports a separate per-product delivery charge through a guarded RPC contract.
+- Added migration `20261229159500_supplier_product_commercial_terms.sql` for server-side supplier price recalculation and per-product delivery-charge storage/write authorization. It is committed but NOT applied to the live Supabase project.
+- Immutable order-time item snapshots and shared User App/Website checkout delivery-charge propagation remain incomplete. Supplier API import/sync remains blocked on provider contracts and server-side secrets.
+- No live database mutation or build/test verification performed.
