@@ -831,3 +831,12 @@ Still incomplete: authenticated reseller account binding, client-safe per-resell
 - Delivery-policy changes refresh policy-derived delivery charges while preserving explicit reseller/product overrides.
 - Payout settings remain configuration-only until the independent Reseller order, collection and payout ledgers are implemented.
 - Status: backend policy reconciliation CODE COMPLETE / NOT VERIFIED. No tests, build, lint or device checks were run per owner instruction.
+
+
+## 2026-12-29 — Reseller authenticated identity and catalogue projection code
+
+- Added an Admin profile field for explicit Auth User UUID binding; profile reads preserve the binding and status changes retain it. The backend migration validates an existing unblocked customer identity and rejects staff identities; phone/email are not treated as proof of account ownership.
+- Added an additive migration defining unique Reseller-to-Auth binding and a trusted `auth.uid()`-scoped `reseller_get_my_catalogue()` projection. The projection returns only published and eligible customer-facing product fields, calculated customer price and delivery charge; source base price, supplier cost/identity and Admin-only profile data are excluded.
+- Migration `20261229140000_reseller_account_binding_and_catalogue_projection.sql` is committed but **NOT APPLIED** to the approved Supabase project. It changes authenticated access by introducing a scoped client RPC and account binding; keep it pending the required live-access/security approval. Existing live schema remains unchanged by this batch.
+- Android source and migration are **CODE COMPLETE / NOT VERIFIED**. No build, tests, lint, static analysis or device checks were run under owner instruction.
+- Next safe work: define and implement the independent Reseller order intake/ledger schema and backend workflows only where approved business rules are complete; external client adoption remains dependent on the dedicated Reseller App/Website contract.
