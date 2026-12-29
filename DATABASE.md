@@ -264,3 +264,9 @@ Applied migration records in Supabase: `reseller_account_binding_and_catalogue_p
 Security verification: all ten current `reseller_business` tables have RLS enabled; direct `anon` and `authenticated` SELECT privileges are false. The seven website-facing RPCs have `authenticated` EXECUTE and no `anon` EXECUTE. No production reseller account/order was seeded.
 
 Order semantics: website order submission is `submitted` only. Delivery amount is a reseller-borne cost and remains separate from customer product payable. Order snapshots preserve source base price and source ownership for Admin accounting, but those fields are not exposed by reseller-side read RPCs. Admin fulfilment, collection reconciliation and payout lifecycle remain pending.
+## Reseller Admin application review details — 2026-12-29
+
+- Applied migration `20261229146000_reseller_admin_application_details.sql`.
+- `admin_get_reseller_profiles()` now includes `business_name` and `website_url` for Admin-only profile review.
+- Admin Reseller profile model/repository/view now read, search and display those website application fields. Existing status/markup/auth binding actions remain unchanged.
+- No application business details or user records were rewritten.
