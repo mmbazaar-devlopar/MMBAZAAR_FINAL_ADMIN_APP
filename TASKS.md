@@ -145,3 +145,4 @@ Status: source CODE COMPLETE / NOT VERIFIED; migration NOT APPLIED.
 
 - [ ] After real Own/Supplier products exist, run Reseller source sync in Admin, configure markup/delivery, and publish/enable intended catalogue items. No placeholder products should be seeded.
 - [ ] Populate/migrate real Own Business and Supplier Business products into the approved source catalogue before expecting Reseller source sync to import items. Current `public.products` count is 0; do not seed fake products.
+- [ ] In Admin Reseller Policy, configure pricing scope/range/default markup and delivery scope/amount; configure payout eligibility before enabling payout. Current policy settings are intentionally unconfigured.
