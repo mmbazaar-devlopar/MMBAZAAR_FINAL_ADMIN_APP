@@ -115,8 +115,21 @@ class OwnProductCatalogView(
                         if (product.isActive) Color.rgb(21, 128, 61) else Color.rgb(185, 28, 28)
                     )
                 )
+                product.previousPrice?.let { previous ->
+                    card.addView(label("পূর্বের মূল্য: ৳ ${previous.toPlainString()}", 12f, Color.rgb(100, 116, 139)))
+                }
+                val categoryName = currentCategories.firstOrNull { it.id == product.categoryId }?.name
+                if (!categoryName.isNullOrBlank()) {
+                    card.addView(label("বিভাগ: $categoryName", 12f, Color.rgb(71, 85, 105)))
+                }
                 if (product.brand.isNotBlank()) {
-                    card.addView(label(product.brand, 13f, Color.rgb(100, 116, 139)))
+                    card.addView(label("ব্র্যান্ড: ${product.brand}", 13f, Color.rgb(100, 116, 139)))
+                }
+                if (product.description.isNotBlank()) {
+                    card.addView(label(product.description, 12f, Color.rgb(71, 85, 105)))
+                }
+                if (!product.imageUrl.isNullOrBlank()) {
+                    card.addView(label("পণ্যের ছবি সংযুক্ত", 12f, Color.rgb(21, 128, 61)))
                 }
                 val row = LinearLayout(context).apply { orientation = LinearLayout.HORIZONTAL }
                 row.addView(
