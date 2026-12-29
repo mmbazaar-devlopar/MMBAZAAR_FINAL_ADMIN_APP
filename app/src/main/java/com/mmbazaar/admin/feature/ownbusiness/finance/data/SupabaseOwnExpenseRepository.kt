@@ -35,12 +35,12 @@ class SupabaseOwnExpenseRepository(private val gateway: AuthenticatedSupabaseRes
         }
     }
 
-    override suspend fun fetchCustomerCollections(limit: Int): List<OwnCustomerCollection> {
-        require(limit in 1..100) { "Invalid collection page size" }
+    override suspend fun fetchCustomerCollections(offset: Int, limit: Int): List<OwnCustomerCollection> {
+        require(offset >= 0 && limit in 1..100) { "Invalid collection page request" }
         val response = gateway.executeAuthenticated(AuthenticatedSupabaseRequest(
             method = "GET",
             pathAndQuery = "/rest/v1/own_customer_collections?select=id,order_id,amount,method,transaction_ref,received_at,note&order=received_at.desc,id.desc",
-            headers = mapOf("Range-Unit" to "items", "Range" to "0-${limit - 1}")
+            headers = mapOf("Range-Unit" to "items", "Range" to "$offset-${offset + limit - 1}")
         ))
         requireSuccess(response.statusCode)
         val rows = JSONArray(response.body)
