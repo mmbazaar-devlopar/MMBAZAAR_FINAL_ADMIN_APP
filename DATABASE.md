@@ -29,3 +29,11 @@ Created:
 - Public authenticated RPC wrappers `public.admin_get_reseller_policy_settings()` and `public.admin_save_reseller_policy_settings(text,jsonb)`.
 
 Pricing, delivery and payout sections are configured independently. No settings row/section is considered configured until Admin saves it. Existing legacy `public.reseller_*` tables were not moved, altered or deleted. This is the first isolated Reseller settings slice, not the complete Reseller database.
+
+
+## Reseller isolated catalogue (2026-12-29)
+- `reseller_business.catalogue_products` stores a Reseller-owned projection of eligible source products. Provenance columns: `source_sector`, `source_product_id`, `source_supplier_id`, `source_revision`, `source_updated_at`, and `source_snapshot`.
+- Pricing columns preserve `source_base_price`, `markup_percent`, and calculated `customer_price`; `delivery_charge_override` remains separate. `published` is controlled only through the guarded Admin RPC.
+- Direct anon/authenticated table access is revoked and RLS is enabled. Admin RPCs: `admin_get_reseller_catalogue()` and `admin_save_reseller_catalogue_product(jsonb)`.
+- Publishing requires configured Reseller pricing and delivery policy. Backend validates markup against configured bounds and uses product-level markup only when scope is `per_product`; other scopes use the configured default. The catalogue table never queries Own/Supplier tables.
+- Migrations: `20261229110000_reseller_isolated_catalogue.sql`, `20261229111000_reseller_catalogue_policy_enforcement.sql` (applied to `bxffcrmelmrtircrmipp`).
