@@ -14,7 +14,6 @@ import com.mmbazaar.admin.core.security.AdminAction
 import com.mmbazaar.admin.core.security.AdminPrincipal
 import com.mmbazaar.admin.feature.ownbusiness.dashboard.presentation.OwnDashboardController
 import com.mmbazaar.admin.feature.ownbusiness.dashboard.presentation.OwnDashboardView
-import com.mmbazaar.admin.feature.ownbusiness.orders.presentation.OwnOrdersController
 import com.mmbazaar.admin.feature.ownbusiness.orders.presentation.OwnOrdersView
 import com.mmbazaar.admin.feature.ownbusiness.finance.presentation.OwnFinanceController
 import com.mmbazaar.admin.feature.ownbusiness.finance.presentation.OwnFinanceView
@@ -44,7 +43,6 @@ class OwnBusinessWorkspaceActivity : Activity() {
     private var productView: OwnProductCatalogView? = null
     private var inventoryView: OwnInventoryView? = null
     private var purchaseView: OwnPurchaseView? = null
-    private var ordersView: OwnOrdersView? = null
     private var financeView: OwnFinanceView? = null
     private var dashboardView: OwnDashboardView? = null
 
@@ -241,7 +239,6 @@ class OwnBusinessWorkspaceActivity : Activity() {
         if (!allowed(AdminAction.MANAGE_ORDERS)) return
         body.removeAllViews()
         val view = OwnOrdersView(this)
-        ordersView = view
         body.addView(view, fill())
         notice.text = "নিজস্ব অর্ডার • sector attribution নিশ্চিত না হওয়া পর্যন্ত তালিকা বন্ধ"
     }
