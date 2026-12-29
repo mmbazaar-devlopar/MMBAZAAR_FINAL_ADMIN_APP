@@ -172,3 +172,34 @@ Supplier-side unresolved cases remain OPEN where source agreement/business rules
 - Do not post the same payment or settlement twice.
 - Use auditable reversals/adjustments, not destructive edits of posted financial history.
 - No formula or accounting policy change without source evidence and business-owner approval.
+
+
+## 8. FINAL OWNER DIRECTIVE — CODE, DATA AND FUNCTION INDEPENDENCE (2026-12-29)
+
+This is a binding owner decision and supersedes any earlier wording that allows shared business repositories, shared business tables, shared RPCs or shared business logic between sectors.
+
+### 8.1 Own Business
+Own Business is an independent business system. Its product catalogue, purchase, inventory, order, fulfilment, delivery, customer collection, finance, reports, settings, permissions, code, repositories, database records and functions belong only to Own Business.
+
+### 8.2 Supplier Business
+Supplier Business is an independent business system. Its supplier identities, supplier API catalogue, pricing uplift, supplier delivery charge, supplier order intake/handoff, delivery confirmation, commission, receivable, remittance, expense, reports, settings, permissions, code, repositories, database records and functions belong only to Supplier Business.
+
+### 8.3 Reseller Business
+Reseller Business is an independent business system. Its reseller profiles, product eligibility, source-price snapshots, reseller pricing policy, delivery policy, payout eligibility, reseller order intake, fulfilment, customer collection, reseller payable, payout, reports, settings, permissions, code, repositories, database records and functions belong only to Reseller Business.
+
+### 8.4 Absolute separation rules
+- Each model has its own code root and independent implementation for every business capability.
+- Each model has its own database namespace, business tables/records, database functions/RPCs, triggers, RLS/grants and audit records.
+- Each model has its own repositories, data sources, API contracts, state and business services.
+- No model may import/call another model's business function, repository, service or workflow.
+- No business calculation, pricing formula, lifecycle transition, finance ledger or policy enforcement may be shared across models.
+- A shared table with only a sector discriminator is not sufficient data separation.
+- Shared authentication identity/session, app shell, neutral UI primitives and non-business utilities are permitted only when they contain no sector-specific business logic or mutable business data.
+- Cross-model data exchange is permitted only through explicit, versioned, scoped and auditable integration contracts/events. No direct cross-model table access.
+- Each model must remain operational for its core workflows if another model is unavailable.
+
+### 8.5 Supabase implementation boundary
+Use approved Supabase project bxffcrmelmrtircrmipp only. Establish separate namespaces such as own_business, supplier_business and reseller_business with distinct tables, functions, grants and RLS boundaries. Do not create a new Supabase project, delete existing data, or perform destructive migration without explicit owner authorization. This is a target requirement; it must not be reported as implemented until schema and access evidence exists.
+
+### 8.6 Independence acceptance
+Independence requires evidence for code dependency isolation, database/RLS isolation, function ownership, permission isolation and failure isolation. Separate screens or package names alone do not meet the requirement.
