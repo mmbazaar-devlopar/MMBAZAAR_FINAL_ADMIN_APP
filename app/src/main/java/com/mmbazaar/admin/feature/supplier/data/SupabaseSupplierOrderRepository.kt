@@ -119,10 +119,8 @@ class SupabaseSupplierOrderRepository(
 
     private suspend fun fetchFulfillmentsForOrders(orderIds: List<String>): List<Fulfillment> {
         if (orderIds.isEmpty()) return emptyList()
-        val quotedIds = orderIds.joinToString(",") { id ->
-            "\"${id.replace("\\\\", "\\\\\\\\").replace("\\\"", "\\\\\\"")}\""
-        }
-        val inFilter = "in.($quotedIds)"
+        require(orderIds.all { SAFE_ORDER_ID.matches(it) }) { "অর্ডার ID-এর ফরম্যাট সমর্থিত নয়।" }
+        val inFilter = "in.()})"
         val encodedFilter = URLEncoder.encode(inFilter, StandardCharsets.UTF_8.name())
         val response = gateway.executeAuthenticated(
             AuthenticatedSupabaseRequest(
@@ -226,6 +224,7 @@ class SupabaseSupplierOrderRepository(
 
     private companion object {
         const val FULFILLMENT_BASE = "/rest/v1/order_supplier_fulfillment_by_supplier?select=order_id,supplier_id,supplier_order_id,supplier_order_status,supplier_courier,supplier_tracking_id,supplier_order_note,updated_at"
+        val SAFE_ORDER_ID = Regex("^[A-Za-z0-9_-]{1,128}$")
         const val PAGE_SIZE = 500
         const val ORDERS_RPC = "/rest/v1/rpc/admin_get_orders?select=*&order=created_at.desc,id.desc"
         const val FULFILLMENT_PATH = "/rest/v1/order_supplier_fulfillment_by_supplier?select=order_id,supplier_id,supplier_order_id,supplier_order_status,supplier_courier,supplier_tracking_id,supplier_order_note,updated_at&order=updated_at.desc"
