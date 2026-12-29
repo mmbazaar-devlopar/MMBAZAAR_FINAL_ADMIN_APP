@@ -174,9 +174,11 @@ class ResellerCatalogueView(context: Context, private val actions: Actions) : Sc
         values.forEachIndexed { index, value -> fields[index].setText(value) }
         publish.isChecked = product.published
         fields.forEachIndexed { index, field ->
-            field.isEnabled = index != 8
+            field.isEnabled = index == 9 || index == 10
         }
-        status.text = "সম্পাদনা: " + product.title + " · Source base price অপরিবর্তনীয়।"
+        sector.isEnabled = false
+        status.text = "সম্পাদনা: " + product.title +
+            " · Source identity, details ও base price অপরিবর্তনীয়; শুধু markup, delivery override ও publication পরিবর্তনযোগ্য।"
         smoothScrollTo(0, 0)
     }
 
@@ -184,6 +186,7 @@ class ResellerCatalogueView(context: Context, private val actions: Actions) : Sc
         selectedProduct = null
         fields.forEach { it.text.clear(); it.isEnabled = true }
         publish.isChecked = false
+        sector.isEnabled = true
         sector.setSelection(0)
         status.text = "নতুন source snapshot যোগ করুন অথবা তালিকা থেকে পণ্য সম্পাদনা করুন।"
     }
