@@ -90,7 +90,7 @@ Current live final Supabase project has no supplier COD settlement or supplier s
 
 ## Completed checkpoint — SUP-006 Supplier operational dashboard
 
-Supplier Business landing view now shows non-financial operational counts: supplier profiles, supplier products, active products, out-of-stock products, supplier-order rows and not-ordered queue count when the current role has order access. Product catalogue and supplier-order screens retain filtered CSV exports. No order GMV, revenue, Cash Received, commission or settlement metric is inferred.
+Supplier Business landing view now shows non-financial operational counts: supplier profiles, supplier products, active products, active out-of-stock products, supplier-order rows, tracking-unrecorded count and explicitly not-ordered count when the current role has order access. Product catalogue and supplier-order screens retain filtered CSV exports. No order GMV, revenue, Cash Received, commission or settlement metric is inferred.
 
 Status: operational overview code **CODE COMPLETE / NOT VERIFIED**. No backend/schema changes.
 
@@ -133,7 +133,7 @@ Status: Admin Auth/session and role-aware routing **CODE COMPLETE / NOT VERIFIED
 
 Added Admin-only `GlobalOverviewActivity` and a read-only repository using existing Own Inventory, Supplier profile, Supplier Catalogue and Supplier Orders repositories. Own and Supplier metrics remain in separate sections:
 - Own product count, stock units and active out-of-stock products.
-- Supplier profile count, product count, active/out-of-stock products, supplier-order rows and not-ordered rows.
+- Supplier profile count, product count, active products, active out-of-stock products, supplier-order rows, tracking-unrecorded rows and explicitly not-ordered rows.
 - Supplier-order rows are explicitly order × supplier projections, not unique customer orders.
 - No GMV, revenue, COD, cash received, commission, receivable or cross-sector financial total is shown.
 - No backend/schema/policy/data change.
