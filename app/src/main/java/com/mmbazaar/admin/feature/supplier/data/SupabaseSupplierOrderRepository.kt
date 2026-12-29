@@ -19,6 +19,37 @@ class SupabaseSupplierOrderRepository(
     private val suppliers: SupplierRepository
 ) : SupplierOrderRepository {
 
+    override suspend fun updateTrackingDetails(
+        orderId: String,
+        supplierId: String,
+        supplierOrderId: String,
+        courier: String,
+        trackingId: String,
+        note: String
+    ) {
+        require(orderId.isNotBlank() && SAFE_ORDER_ID.matches(orderId)) { "অর্ডার ID সঠিক নয়।" }
+        require(supplierId.isNotBlank()) { "সাপ্লায়ার নির্বাচন করা হয়নি।" }
+        require(supplierOrderId.length <= 200 && courier.length <= 100 &&
+            trackingId.length <= 200 && note.length <= 2000) {
+            "Tracking তথ্যের দৈর্ঘ্য সীমা অতিক্রম করেছে।"
+        }
+        val body = JSONObject()
+            .put("p_order_id", orderId)
+            .put("p_supplier_id", supplierId)
+            .put("p_supplier_order_id", supplierOrderId.trim())
+            .put("p_supplier_courier", courier.trim())
+            .put("p_supplier_tracking_id", trackingId.trim())
+            .put("p_supplier_order_note", note.trim())
+        val response = gateway.executeAuthenticated(
+            AuthenticatedSupabaseRequest(
+                method = "POST",
+                pathAndQuery = "/rest/v1/rpc/admin_update_supplier_fulfillment_tracking",
+                body = body.toString()
+            )
+        )
+        requireSuccess(response.statusCode, "সাপ্লায়ার tracking তথ্য")
+    }
+
     override suspend fun fetchQueue(): List<SupplierOrderQueueItem> {
         val orderRows = fetchOrders()
         val supplierRows = fetchSupplierRows()
