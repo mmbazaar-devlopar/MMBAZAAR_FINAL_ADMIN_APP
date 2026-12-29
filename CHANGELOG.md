@@ -217,3 +217,8 @@
 - Updated shared Admin branding and launcher icons to use the gold logo.
 - Simplified the login screen and removed its page-level scrolling container and excess copy; authentication behavior was preserved.
 - Build/device verification is pending.
+
+## 2026-12-29 — Curved floating bottom navigation
+- Redesigned the dashboard bottom navigation as a curved dock with a raised gold floating Businesses action.
+- Kept Overview, permission-gated Admin, and Sign out controls wired to their existing actions.
+- Build and device verification pending.
