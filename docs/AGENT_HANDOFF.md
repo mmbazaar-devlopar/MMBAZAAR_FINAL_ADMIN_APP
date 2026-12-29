@@ -43,6 +43,10 @@ This is a binding owner decision. Reconcile implementation and feature acceptanc
 
 MM BAZAAR directly owns its Own Business products and is responsible for their full lifecycle. Every order attributable to MM BAZAAR-owned products, including order administration, fulfilment and delivery/courier coordination and related Own Business records/costs, belongs to MM BAZAAR. Supplier-owned product orders and Reseller-submitted orders remain separate. Do not classify every row from a global Admin order RPC as Own; use verified order-item-to-product ownership. The current Own Orders screen remains fail-closed until that reliable relationship is available. This decision establishes business ownership but does not authorize guessing payment, revenue, delivery pricing/payer allocation for mixed baskets, refunds or status-transition policies.
 
+### Supplier workflow owner clarification — 2026-12-29
+
+Supplier model is the separate MM BAZAAR marketplace-to-supplier channel: supplier APIs provide product catalogue/details into Admin Supplier Business; customer orders arrive from MM BAZAAR User App and Website into the Admin Supplier model with supplier/product attribution; Admin forwards each order to the relevant supplier via WhatsApp or the supplier app; the supplier directly delivers to the customer and collects customer payment; supplier retains its agreed product amount and remits MM BAZAAR's profit share by bKash, Nagad or cash. Supplier COD is not MM BAZAAR cash/revenue. Track supplier product amount, earned commission, receivable, actual remittance and any separately confirmed delivery cost independently. Do not mark WhatsApp/app handoff as supplier acceptance or delivery without confirmation. Commission basis, delivery payer/deduction, refunds and exception policies remain governed by the explicit rules in BUSINESS_RULES.md; never invent them.
+
 ## Business invariants
 - Supplier-collected COD is never MM BAZAAR Cash Received or Revenue.
 - Recognize supplier Earned Profit only when Delivered and configured/agreed commission is confirmed due.
