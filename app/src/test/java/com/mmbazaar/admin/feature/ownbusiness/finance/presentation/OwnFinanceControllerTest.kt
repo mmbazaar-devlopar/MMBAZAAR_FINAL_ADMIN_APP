@@ -1,6 +1,7 @@
 package com.mmbazaar.admin.feature.ownbusiness.finance.presentation
 
 import com.mmbazaar.admin.feature.ownbusiness.finance.domain.OwnExpense
+import com.mmbazaar.admin.feature.ownbusiness.finance.domain.OwnExpenseCursor
 import com.mmbazaar.admin.feature.ownbusiness.finance.domain.OwnExpenseRepository
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.CoroutineScope
@@ -21,11 +22,12 @@ class OwnFinanceControllerTest {
         var failRefresh = false
         var addCalls = 0
         var addGate: CompletableDeferred<Unit>? = null
-        val pageOffsets = mutableListOf<Int>()
-        override suspend fun fetchExpensesPage(offset: Int, limit: Int): List<OwnExpense> {
-            pageOffsets += offset
+        val cursors = mutableListOf<OwnExpenseCursor?>()
+        override suspend fun fetchExpensesPage(after: OwnExpenseCursor?, limit: Int): List<OwnExpense> {
+            cursors += after
             if (failRefresh) error("refresh failed")
-            return rows.drop(offset).take(limit)
+            val start = after?.let { cursor -> rows.indexOfFirst { it.id == cursor.id } + 1 } ?: 0
+            return rows.drop(start).take(limit)
         }
         override suspend fun addExpense(title: String, amount: BigDecimal) {
             addCalls++
@@ -82,7 +84,6 @@ class OwnFinanceControllerTest {
         } finally { scope.cancel() }
     }
 
-
     @Test fun repeatedSubmissionWhileSavingIsIgnored() = runBlocking {
         val repository = FakeRepository().apply { addGate = CompletableDeferred() }
         val scope = CoroutineScope(SupervisorJob() + Dispatchers.Unconfined)
@@ -93,17 +94,17 @@ class OwnFinanceControllerTest {
             controller.addExpense("Courier duplicate", "120")
             controller.load()
             assertEquals(1, repository.addCalls)
-            assertTrue(repository.pageOffsets.isEmpty())
+            assertTrue(repository.cursors.isEmpty())
             repository.addGate?.complete(Unit)
             assertFalse(controller.state.value.saving)
             assertEquals("Courier", controller.state.value.expenses.single().title)
         } finally { scope.cancel() }
     }
 
-    @Test fun paginationAppendsNextPageAndStopsAtEnd() = runBlocking {
+    @Test fun paginationUsesLastStableCursorAndStopsAtEnd() = runBlocking {
         val repository = FakeRepository().apply {
             repeat(51) { index ->
-                rows += OwnExpense("e$index", "Expense $index", BigDecimal("10"), "admin", "2026-12-29T03:00:00Z")
+                rows += OwnExpense("e${index.toString().padStart(2, '0')}", "Expense $index", BigDecimal("10"), "admin", "2026-12-29T03:00:00Z")
             }
         }
         val scope = CoroutineScope(SupervisorJob() + Dispatchers.Unconfined)
@@ -112,11 +113,12 @@ class OwnFinanceControllerTest {
             controller.load()
             assertEquals(50, controller.state.value.expenses.size)
             assertTrue(controller.state.value.hasMore)
+            val expectedCursor = repository.rows[49].let { OwnExpenseCursor(it.createdAt, it.id) }
             controller.loadMore()
             assertEquals(51, controller.state.value.expenses.size)
             assertFalse(controller.state.value.hasMore)
             controller.loadMore()
-            assertEquals(listOf(0, 50), repository.pageOffsets)
+            assertEquals(listOf(null, expectedCursor), repository.cursors)
         } finally { scope.cancel() }
     }
 }
