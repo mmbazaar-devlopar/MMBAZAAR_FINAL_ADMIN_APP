@@ -60,18 +60,25 @@ Implemented and connected:
 - Status: operational slice CODE COMPLETE / NOT VERIFIED.
 - Financial executive summary is separately BLOCKED pending a confirmed canonical backend summary contract. Do not infer cash, revenue, profit, supplier COD or supplier commission from GMV.
 
-## Active checkpoint — SUP-001 Supplier Management
+## Completed checkpoint — SUP-001 Supplier Management
 
-Implemented and connected:
-- Separate `SupplierManagementActivity` and Supplier Business navigation.
-- Supplier domain/draft model and profile validation.
-- Supabase repository using the shared authenticated gateway and existing `suppliers` table RLS.
-- Supplier list/search/create/edit for name, phone, WhatsApp, address, HTTPS API endpoint and Manual/ResellHat integration identifier.
-- Read-only display of business-rule, pricing, delivery-cost, settlement and automation configuration status.
-- No delete, API secret read/write, supplier API execution, automation activation or invented commission/pricing/settlement rules.
-- Main app composition root and Android manifest registration.
+Supplier profile CRUD and isolated Supplier Business routing are CODE COMPLETE / NOT VERIFIED. Secure API credential management and supplier-specific configuration remain BLOCKED until a server-side secret/API contract and verified supplier agreements exist.
 
-Status: profile CRUD + sector routing `CODE COMPLETE / NOT VERIFIED`; secure API connection remains `BLOCKED`. Current `suppliers` schema has no client-safe API credential column. Safe credential management needs a confirmed server-side secret/API contract; business-rule controls need confirmed supplier-specific agreement semantics. Do not expose secrets or enable automation from the client.
+## Active checkpoint — SUP-002 Supplier Product Catalogue
 
+Implemented in `SupplierCatalogActivity.kt`:
+- Supplier/category/active-state/stock filters, metadata search and product sorting.
+- Supplier names resolved through the existing authenticated supplier profile repository.
+- HTTPS-only image previews with bounded downloads and no redirect following.
+- CSV sharing of the currently filtered catalogue.
+- Separate supplier product prices and stock; removed the unapproved selling-minus-purchase margin projection.
+- Read-only product source remains the existing `admin_get_supplier_products` RPC through the shared authenticated gateway.
+
+Live backend contract observed: `public.admin_get_supplier_products()` calls a SECURITY DEFINER implementation that checks `private.can_manage_products()` and returns only products whose `supplier_id <> 'own'`. No schema, policy, data or migration change was made.
+
+Status: read-only catalogue code **CODE COMPLETE / NOT VERIFIED**. Supplier API import/sync and price mutation remain **BLOCKED** because there is no client-safe supplier credential contract or approved guarded supplier-product write/sync RPC; legacy ResellHat stock defaults and automatic price formulas are explicitly not reused.
+
+## Next action
+Continue SUP-003 Supplier Orders/Forwarding. Implement the safe read-only supplier-order tracking slice from existing backend contracts; keep forwarding/status writes blocked unless their owner, supplier contract and guarded RPC are confirmed. Do not restart the source audit or invent supplier business rules.
 ## Next action
 SUP-001 safe profile-management code is complete. The remaining credential/API execution path is blocked until an approved server-side secret/API contract exists. Continue with the next independently ready capability; do not invent supplier credentials, commission or settlement behavior.
