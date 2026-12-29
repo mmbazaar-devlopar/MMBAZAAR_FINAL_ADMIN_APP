@@ -5,6 +5,7 @@ import android.content.Intent
 import android.graphics.Color
 import android.os.Bundle
 import android.widget.Button
+import android.widget.HorizontalScrollView
 import android.widget.LinearLayout
 import android.widget.TextView
 import com.mmbazaar.admin.core.auth.AdminSessionState
@@ -100,17 +101,20 @@ class OwnBusinessWorkspaceActivity : Activity() {
         }
         header.addView(text("MM BAZAAR  /  OWN BUSINESS", 12f, MUTED, true))
         header.addView(text("ব্যবসা ব্যবস্থাপনা", 24f, INK, true))
-        val nav = LinearLayout(this).apply {
+        val navItems = LinearLayout(this).apply {
             orientation = LinearLayout.HORIZONTAL
             setPadding(dp(10), dp(4), dp(10), dp(8))
             setBackgroundColor(Color.WHITE)
         }
-        nav.addView(navButton("পণ্য") { showProducts() })
-        nav.addView(navButton("স্টক") { showInventory() })
-        nav.addView(navButton("ক্রয়") { showPurchases() })
-        nav.addView(navButton("অর্ডার") { showOrders() })
-        nav.addView(navButton("Finance") { showFinance() })
-        header.addView(nav)
+        navItems.addView(navButton("পণ্য") { showProducts() })
+        navItems.addView(navButton("স্টক") { showInventory() })
+        navItems.addView(navButton("ক্রয়") { showPurchases() })
+        navItems.addView(navButton("অর্ডার") { showOrders() })
+        navItems.addView(navButton("Finance") { showFinance() })
+        header.addView(HorizontalScrollView(this).apply {
+            isHorizontalScrollBarEnabled = false
+            addView(navItems)
+        })
         header.addView(
             navButton("সাইন আউট") { signOut() }.apply {
                 setTextColor(Color.rgb(185, 28, 28))
@@ -273,7 +277,7 @@ class OwnBusinessWorkspaceActivity : Activity() {
         isAllCaps = false
         textSize = 12f
         setOnClickListener { action() }
-        layoutParams = LinearLayout.LayoutParams(0, dp(44), 1f).apply {
+        layoutParams = LinearLayout.LayoutParams(dp(82), dp(44)).apply {
             marginEnd = dp(3)
         }
     }
