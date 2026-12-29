@@ -93,3 +93,19 @@ This cadence changes the size and reporting frequency of work units; it does not
 A fresh Target `main` inspection corrected the earlier toolchain note: the repository DOES contain `gradlew`, `gradlew.bat`, `gradle/wrapper/gradle-wrapper.jar` and `gradle/wrapper/gradle-wrapper.properties` (Gradle 8.11.1). The execution container has Java 21 but no installed Gradle executable and no Android SDK / ANDROID_HOME / ANDROID_SDK_ROOT. Therefore the wrapper is available in the repository, but Gradle sync/compile, lint and Android/JUnit tasks remain NOT RUN; no APK was built. Earlier statements that the repository had no wrapper are stale and superseded by this check.
 
 Read-only live Supabase recheck of owner-approved project `bxffcrmelmrtircrmipp`: project `ACTIVE_HEALTHY`, PostgreSQL 17.12; 19 applied migration records; 42 public tables with RLS enabled; Edge Function `admin-image-upload` ACTIVE with JWT verification; current Supabase issue checks returned no findings (security/performance/health checks complete). No Auth users or business rows were created and no backend mutation was performed. The current public/private function inventory contains product READ and inventory purchase/adjustment operations but no product create/update/delete RPCs. Own Product create/edit/active-state controls must not be treated as backend-integrated until the mutation contract is implemented and tested. Supplier/Reseller policy-dependent operations remain governed by the approved open decisions.
+
+
+## 13. Owner-approved efficient batch cadence
+
+The owner approved a faster, less repetitive delivery method:
+
+1. Aim for roughly **80% implementation/progress and 20% focused verification/documentation** across available work. This is a prioritization guide, not a hard quota; mandatory controls always take precedence.
+2. Group coherent dependency-ready work into end-to-end batches. Include the relevant domain/data/repository/use-case/UI/state/permission pieces and tests rather than stopping after each small file.
+3. Use focused checks during implementation, then run the applicable consolidated tests and regression suite at meaningful batch boundaries. Do not rerun all tests after every trivial edit.
+4. Trigger additional security, authorization, financial reconciliation, integration or performance checks whenever the changed capability or risk requires them. Never defer a critical check merely to preserve the 80/20 ratio.
+5. Reuse fresh audit and backend evidence. Repeat only the specific inspection made necessary by changed evidence, a defect or a concrete implementation decision.
+6. Continue into the next unblocked batch within the same session where practical. Isolate blockers; do not let one blocked feature stop unrelated safe work.
+7. Update tracker/status/handoff/independence records at batch boundaries. Keep user-facing updates concise and milestone-based; store detailed evidence in the repository.
+8. Preserve all latest-main/SHA, business-policy, backend, security, financial, production-approval and truthful-status requirements.
+
+This policy reduces repetition and context switching. It does not reduce acceptance criteria or authorize unverified claims.
