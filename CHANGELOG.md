@@ -152,3 +152,9 @@
 - Added Supplier catalogue delivery-charge editing and CSV export.
 - Migration remains unapplied; immutable order-time pricing/delivery snapshots and User App/Website checkout integration remain outstanding.
 - No live Supabase mutation or build/test verification performed.
+
+## 2026-12-29 — Supplier order commercial snapshots
+
+- Added a trusted order-insert migration to snapshot supplier purchase cost, configured markup percentage, customer price and product delivery charge at order time.
+- Added a distinct order-level supplier delivery-charge total and included it in the saved order payable amounts.
+- Checkout is rejected when supplier percentage pricing is not configured. Migration remains unapplied to live Supabase.
