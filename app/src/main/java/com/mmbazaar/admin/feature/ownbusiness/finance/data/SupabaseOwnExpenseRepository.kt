@@ -8,7 +8,6 @@ import com.mmbazaar.admin.feature.ownbusiness.finance.domain.OwnExpenseRepositor
 import org.json.JSONArray
 import org.json.JSONObject
 import java.math.BigDecimal
-import java.time.Instant
 
 /** Finance-owned adapter. RLS is the authoritative Admin/Manager boundary. */
 class SupabaseOwnExpenseRepository(
@@ -33,7 +32,7 @@ class SupabaseOwnExpenseRepository(
                 title = row.optString("title").trim(),
                 amount = BigDecimal(row.get("amount").toString()),
                 by = row.optString("by"),
-                createdAt = Instant.parse(row.getString("created_at"))
+                createdAt = row.getString("created_at")
             )
         }
     }
