@@ -1,5 +1,15 @@
 # BUSINESS RULES — AUTHORITATIVE REGISTER
 
+## 0. Business logic authority and legacy-source restriction
+
+The NEW APP business rules in this document are authoritative. The previous Admin App is known to contain incorrect business logic and must never be treated as the authority for business calculations or policy. It may be consulted only to discover existing features, UI/workflow references, API integrations, technical adapters, provider contracts and historical implementation details.
+
+- Do not copy legacy formulas, accounting treatment, pricing, commission, profit, COD, stock, payment, settlement, refund, delivery or status-transition logic unless each behavior is independently confirmed by an explicit NEW APP rule and the current backend contract.
+- When legacy behavior conflicts with or is not confirmed by this register or a newer explicit owner decision, reject it and implement the NEW APP rule instead.
+- Do not infer missing NEW APP rules from legacy code. Mark undefined behavior OPEN/BLOCKED until the owner confirms it.
+- Reusing a legacy API or technical workflow does not authorize reusing its business calculations or financial ownership rules.
+- For every migrated business-impacting capability, document whether legacy logic was rejected, adapted or independently confirmed.
+
 **Authority:** Explicit business-owner decisions. Confirmed rules are binding. Items marked OPEN must not be guessed, inferred or implemented as settled policy. Technical architecture and migration strategy cannot alter these rules.
 
 ## 1. Sector model
