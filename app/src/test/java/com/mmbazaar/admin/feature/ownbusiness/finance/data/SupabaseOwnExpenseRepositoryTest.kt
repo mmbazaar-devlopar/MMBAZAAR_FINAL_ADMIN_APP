@@ -131,4 +131,41 @@ class SupabaseOwnExpenseRepositoryTest {
             assertTrue(gateway.requests.isEmpty())
         }
     }
+
+    @Test fun fetchCustomerCollectionsMapsOwnLedgerAndUsesBoundedRecentQuery() = runBlocking {
+        val gateway = FakeGateway(ArrayDeque(listOf(SupabaseHttpResponse(
+            200, """[{"id":"c-1","order_id":"O-100","amount":"750.00","method":"bkash","transaction_ref":"TX-9","received_at":"2026-12-29T03:00:00Z","note":"advance"}]"""
+        ))))
+        val rows = SupabaseOwnExpenseRepository(gateway) { "admin-1" }.fetchCustomerCollections(50)
+        assertEquals(1, rows.size)
+        assertEquals("O-100", rows.single().orderId)
+        assertEquals(0, BigDecimal("750.00").compareTo(rows.single().amount))
+        assertEquals("bkash", rows.single().method)
+        val request = gateway.requests.single()
+        assertEquals("GET", request.method)
+        assertTrue(request.pathAndQuery.startsWith("/rest/v1/own_customer_collections?"))
+        assertTrue(request.pathAndQuery.contains("order=received_at.desc,id.desc"))
+        assertEquals("0-49", request.headers["Range"])
+    }
+
+    @Test fun collectionReadPropagatesFinanceRlsDenial() = runBlocking {
+        val gateway = FakeGateway(ArrayDeque(listOf(SupabaseHttpResponse(403, "{}"))))
+        try {
+            SupabaseOwnExpenseRepository(gateway) { "admin-1" }.fetchCustomerCollections(50)
+            throw AssertionError("Expected finance RLS denial")
+        } catch (failure: SupabaseHttpException) {
+            assertEquals(403, failure.statusCode)
+        }
+    }
+
+    @Test fun invalidCollectionPageBoundsAreRejectedBeforeBackendCall() = runBlocking {
+        val gateway = FakeGateway(ArrayDeque(emptyList()))
+        try {
+            SupabaseOwnExpenseRepository(gateway) { "admin-1" }.fetchCustomerCollections(0)
+            throw AssertionError("Expected invalid collection page rejection")
+        } catch (_: IllegalArgumentException) {
+            assertTrue(gateway.requests.isEmpty())
+        }
+    }
+
 }
