@@ -2,6 +2,8 @@ package com.mmbazaar.admin.feature.ownbusiness.dashboard.presentation
 
 import com.mmbazaar.admin.feature.ownbusiness.dashboard.domain.OwnDashboardSnapshot
 import com.mmbazaar.admin.feature.ownbusiness.products.domain.OwnProductDirectory
+import com.mmbazaar.admin.feature.ownbusiness.inventory.domain.OwnInventoryRepository
+import kotlinx.coroutines.async
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -17,6 +19,7 @@ data class OwnDashboardState(
 
 class OwnDashboardController(
     private val products: OwnProductDirectory,
+    private val inventory: OwnInventoryRepository,
     private val scope: CoroutineScope
 ) {
     private val mutable = MutableStateFlow(OwnDashboardState())
@@ -27,10 +30,11 @@ class OwnDashboardController(
         mutable.value = mutable.value.copy(loading = true, error = null)
         scope.launch {
             try {
-                val productRows = products.fetchProducts()
+                val productRows = scope.async { products.fetchProducts() }
+                val inventorySnapshot = scope.async { inventory.fetchSnapshot() }
                 mutable.value = OwnDashboardState(
                     loading = false,
-                    snapshot = OwnDashboardSnapshot.from(productRows)
+                    snapshot = OwnDashboardSnapshot.from(productRows.await(), inventorySnapshot.await())
                 )
             } catch (cancelled: CancellationException) {
                 mutable.value = mutable.value.copy(loading = false)
