@@ -410,9 +410,9 @@ The owner requires silent autonomous execution. Do not send routine progress, mi
 
 ### Next Own Business canonical isolation task
 
-Current read-only Own order/customer/collection projections are transitional adapters over shared `public.orders`; they are not proof of final order-data independence. Canonical Own product/inventory/purchase migration sources are now committed, with `public.products` retained as a neutral storefront mirror. These migrations remain unapplied to live Supabase.
+Canonical Own product/inventory/purchase/order schema and read-model migration sources are now committed; Admin source targets `own_business` tables after migrations apply. `public.products` remains a neutral storefront mirror and legacy `public.orders` remains preserved. All Own migrations remain unapplied to live Supabase.
 
-Resume with canonical Own order storage and approved checkout integration. Do not destructively remove legacy tables or break existing clients. Canonical `own_business.orders/order_items` and checkout integration remain blocked until authoritative pricing, delivery, tax/coupon, payment verification and mixed-basket rules are settled.
+Resume with approved checkout intake and Own order lifecycle integration. Do not destructively remove legacy tables or break existing clients. Checkout delivery, pricing, tax/coupon, payment verification and mixed-basket rules must be settled before implementation.
 
 
 ### Own Business canonical products and inventory — 2026-12-29
