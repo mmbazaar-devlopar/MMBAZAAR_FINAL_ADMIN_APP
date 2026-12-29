@@ -1,34 +1,71 @@
 package com.mmbazaar.admin.feature.ownbusiness.orders.presentation
 
+import com.mmbazaar.admin.core.auth.SupabaseHttpException
+import com.mmbazaar.admin.feature.ownbusiness.orders.domain.OwnOrder
+import com.mmbazaar.admin.feature.ownbusiness.orders.domain.OwnOrderFilter
+import com.mmbazaar.admin.feature.ownbusiness.orders.domain.OwnOrderRepository
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.launch
 
 data class OwnOrdersState(
-    val isLoading: Boolean = false,
-    val orders: List<com.mmbazaar.admin.feature.ownbusiness.orders.domain.OwnOrder> = emptyList(),
+    val loading: Boolean = false,
+    val orders: List<OwnOrder> = emptyList(),
     val query: String = "",
-    val status: String = "all",
+    val selectedStatus: String = "all",
     val permissionDenied: Boolean = false,
     val error: String? = null
 ) {
-    val visibleOrders get() = emptyList<com.mmbazaar.admin.feature.ownbusiness.orders.domain.OwnOrder>()
+    val visibleOrders: List<OwnOrder>
+        get() = OwnOrderFilter.filter(orders, query, selectedStatus)
+
+    val availableStatuses: List<String>
+        get() = orders.map { it.status.trim() }
+            .filter(String::isNotBlank)
+            .distinct()
+            .sorted()
 }
 
-/**
- * Fail-closed until the backend provides a verified Own-only order query.
- * admin_get_orders returns all Admin-managed sectors and is not safe here.
- */
-class OwnOrdersController(scope: CoroutineScope) {
-    private val mutableState = MutableStateFlow(
-        OwnOrdersState(
-            error = "MM BAZAAR নিজস্ব পণ্যের অর্ডার, fulfilment ও delivery-এর সম্পূর্ণ দায়িত্ব বহন করে। তবে বর্তমান admin_get_orders RPC সব সেক্টরের অর্ডার ফেরত দেয় এবং নির্ভরযোগ্য order-item-to-product ownership mapping এখনো নিশ্চিত নয়। তাই Supplier বা Reseller-এর অর্ডার ভুল করে Own Business-এ না দেখাতে যাচাইকৃত Own-product mapping না আসা পর্যন্ত তালিকা বন্ধ রাখা হয়েছে।"
-        )
-    )
+class OwnOrdersController(
+    private val repository: OwnOrderRepository,
+    private val scope: CoroutineScope
+) {
+    private val mutableState = MutableStateFlow(OwnOrdersState())
     val state: StateFlow<OwnOrdersState> = mutableState.asStateFlow()
 
-    fun load() = Unit
-    fun search(query: String) = Unit
-    fun filterStatus(status: String) = Unit
+    fun load() {
+        if (mutableState.value.loading) return
+        mutableState.value = mutableState.value.copy(loading = true, error = null, permissionDenied = false)
+        scope.launch {
+            try {
+                val orders = repository.fetchOrders()
+                mutableState.value = mutableState.value.copy(
+                    loading = false,
+                    orders = orders,
+                    error = null
+                )
+            } catch (cancelled: CancellationException) {
+                mutableState.value = mutableState.value.copy(loading = false)
+                throw cancelled
+            } catch (failure: Exception) {
+                mutableState.value = mutableState.value.copy(
+                    loading = false,
+                    permissionDenied = failure is SupabaseHttpException &&
+                        (failure.statusCode == 401 || failure.statusCode == 403),
+                    error = failure.message ?: "নিজস্ব অর্ডার লোড করা যায়নি।"
+                )
+            }
+        }
+    }
+
+    fun search(query: String) {
+        mutableState.value = mutableState.value.copy(query = query)
+    }
+
+    fun filterStatus(status: String) {
+        mutableState.value = mutableState.value.copy(selectedStatus = status)
+    }
 }
