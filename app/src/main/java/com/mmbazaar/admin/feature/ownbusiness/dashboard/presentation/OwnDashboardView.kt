@@ -1,6 +1,7 @@
 package com.mmbazaar.admin.feature.ownbusiness.dashboard.presentation
 
 import android.content.Context
+import android.content.Intent
 import android.graphics.Color
 import android.graphics.Typeface
 import android.graphics.drawable.GradientDrawable
@@ -50,6 +51,7 @@ class OwnDashboardView(
             addView(actionButton("রিফ্রেশ", onRefresh), weightParams())
             addView(actionButton("অর্ডার", openOrders), weightParams())
             addView(actionButton("পণ্য", openProducts), weightParams())
+            addView(actionButton("রিপোর্ট", { shareReport() }), weightParams())
         }
         content.addView(actions)
         content.addView(status)
@@ -59,6 +61,32 @@ class OwnDashboardView(
         })
         content.addView(recent)
     }
+
+    private var lastSnapshot: OwnDashboardSnapshot? = null
+
+    private fun shareReport() {
+        val snapshot = lastSnapshot ?: return
+        val rows = buildString {
+            appendLine("order_id,status,customer_order_value,item_count,created_at")
+            snapshot.allOrders.forEach { order ->
+                appendLine(listOf(
+                    csv(order.id),
+                    csv(order.status),
+                    csv(order.totalAmount.toPlainString()),
+                    csv(order.itemCount.toString()),
+                    csv(order.createdAt)
+                ).joinToString(","))
+            }
+        }
+        val send = Intent(Intent.ACTION_SEND).apply {
+            type = "text/csv"
+            putExtra(Intent.EXTRA_SUBJECT, "MM BAZAAR Own Business Orders Report")
+            putExtra(Intent.EXTRA_TEXT, rows)
+        }
+        context.startActivity(Intent.createChooser(send, "অর্ডার রিপোর্ট শেয়ার করুন"))
+    }
+
+    private fun csv(value: String): String = "\"" + value.replace("\"", "\"\"") + "\""
 
     fun render(state: OwnDashboardState) {
         status.text = when {
@@ -70,6 +98,7 @@ class OwnDashboardView(
         metrics.removeAllViews()
         recent.removeAllViews()
         val snapshot = state.snapshot ?: return
+        lastSnapshot = snapshot
         metrics.addView(metricRow(
             metricCard("মোট অর্ডার", snapshot.orderCount.toString(), "সব স্ট্যাটাস"),
             metricCard("ডেলিভার্ড", snapshot.deliveredCount.toString(), "Delivered / Completed")
