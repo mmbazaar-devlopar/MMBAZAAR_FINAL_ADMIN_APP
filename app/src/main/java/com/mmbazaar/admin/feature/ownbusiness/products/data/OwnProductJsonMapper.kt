@@ -22,22 +22,17 @@ internal object OwnProductJsonMapper {
         )
     }
 
-    fun toPayload(product: OwnProduct, creating: Boolean): JSONObject =
+    fun toSaveRpcPayload(product: OwnProduct): JSONObject =
         JSONObject()
-            .put("title", product.title)
-            .put("price", product.sellingPrice)
-            .put("old_price", product.previousPrice ?: JSONObject.NULL)
-            .put("brand", product.brand)
-            .put("description", product.description)
-            .put("category_id", product.categoryId ?: JSONObject.NULL)
-            .put("image_url", product.imageUrl.orEmpty())
-            .put("is_active", product.isActive)
-            .put("supplier_id", "own")
-            .apply {
-                // The legacy DB default is 50. New catalogue records start with no
-                // inventory; subsequent quantity/cost movements belong to Inventory.
-                if (creating) put("stock", 0)
-            }
+            .put("p_product_id", product.id.takeIf(String::isNotBlank) ?: JSONObject.NULL)
+            .put("p_title", product.title)
+            .put("p_price", product.sellingPrice)
+            .put("p_old_price", product.previousPrice ?: JSONObject.NULL)
+            .put("p_brand", product.brand)
+            .put("p_description", product.description)
+            .put("p_category_id", product.categoryId ?: JSONObject.NULL)
+            .put("p_image_url", product.imageUrl.orEmpty())
+            .put("p_is_active", product.isActive)
 
     private fun optionalString(row: JSONObject, key: String): String? =
         if (row.isNull(key)) null else row.optString(key).trim().takeIf(String::isNotEmpty)
