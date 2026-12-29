@@ -451,3 +451,12 @@ Target commits: `9d14eb9e283ce33c93bddc1a4c70bc856b2d1cdd` and `d7f8a7a3cec2f0b4
 Expanded the read-only Own Orders adapter's fail-closed parsing: missing/blank order IDs now reject the malformed response rather than silently omit a row; missing/null/non-numeric `total_amount` also rejects the response rather than displaying zero. Added regression test source for all these cases and 501-row pagination across the 500-row Range boundary. Exact expected ranges are asserted as `0-499` then `500-999`.
 
 Target commits: `55f107c888560bb2c67f0ea7023fc4de67265683` and `c3a3581c4c62f1607b7a30b4f61967c0e01177b8`. Runtime check: Java 21 exists; Gradle executable, local `gradlew`/wrapper JAR and Android SDK are absent from this runtime. Repository JUnit/Android build NOT RUN. No backend/database/production change and no APK build. OWN-005 remains IN PROGRESS / NOT VERIFIED / NOT ACCEPTED; the component remains unrouted pending server authorization remediation.
+
+
+## 14. Own Orders pagination integrity — 2026-12-29
+
+Implemented duplicate order-ID detection in the canonical read-only Own Orders adapter. Repeated IDs across pages now fail closed instead of silently inflating the displayed order set. Added a regression test source for a duplicate on the second page after a full 500-row first page.
+
+Target `main` implementation commits: `b81a9865e4462198ec09ec758d7462634faaf242`; test commit: `1d42baeb75c6d3ac51953d7e61bf14fbbef3b908`.
+
+Changed scope is limited to Own Orders read parsing and its test. No backend/database/production change. Test source has not been executed; Gradle/wrapper and Android SDK are unavailable. OWN-005 remains IN PROGRESS / NOT VERIFIED. The Admin App is not complete.
