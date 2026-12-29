@@ -1111,3 +1111,10 @@ Still incomplete: authenticated reseller account binding, client-safe per-resell
 ## Login brand alignment — 2026-12-29
 - Shifted the login screen's golden logo and MM BAZAAR wordmark 22dp to the right inside a dedicated header alignment container. Other screens' shared brand headers are unchanged.
 - Source commit: `f88f5579a6b620e69b4ff0b65e0f9839149003af`. APK/device verification pending.
+
+## Password visibility and biometric unlock — 2026-12-29
+- Added a password eye toggle: password stays masked by default and is revealed only while the user taps the eye control; successful sign-in clears the password and restores hidden mode.
+- Added AndroidX BiometricPrompt (BIOMETRIC_STRONG) for fingerprint/strong-biometric unlock of an existing persisted Admin session. Password sign-in remains the fallback. No password is stored by this UI and biometric data is handled by Android, not the app.
+- Automatic session restoration at screen launch was moved behind explicit biometric authentication; the biometric button is enabled only when a strong biometric is enrolled and available.
+- Added `androidx.biometric:biometric:1.1.0`, `USE_BIOMETRIC` permission and two vector eye icons. Source commits: `01a0bf8`, `883852e`, `2b4c164`, `2f7bdf5`, `2d5d1f5`, `c88067c`.
+- APK build and device verification are pending. Confirm biometric enrollment and persisted-session behavior on a real device before release.
