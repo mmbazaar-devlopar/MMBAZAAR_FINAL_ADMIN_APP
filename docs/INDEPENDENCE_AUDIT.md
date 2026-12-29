@@ -507,3 +507,10 @@ The Own Orders adapter remains the canonical owner of its read-only order projec
 ## OWN-005 order response integrity and pagination boundary — 2026-12-29
 
 Own Orders remains the canonical owner of its read-only order projection and the only feature using its adapter. The adapter rejects rows without a stable order ID and rejects missing/null/malformed customer order totals rather than silently dropping a row or defaulting a financial snapshot to zero. Test source covers the malformed cases and verifies pagination across a full 500-row page into the next page with exact Range boundaries. No extra RPC, writer, token access, cross-feature import or payment/revenue inference was introduced. JUnit, Android compile, runtime, RLS and feature-failure isolation remain NOT RUN / NOT VERIFIED. No backend/database change. Target commits: `55f107c888560bb2c67f0ea7023fc4de67265683`, `c3a3581c4c62f1607b7a30b4f61967c0e01177b8`.
+
+
+## 14. OWN-005 duplicate pagination boundary — 2026-12-29
+
+`SupabaseOwnOrderRepository` remains the sole Target owner of the read-only Own Orders projection. Its pagination loop now rejects a repeated stable order ID before appending a second row, so duplicate/overlapping RPC pages cannot inflate the order collection. A repository regression test source covers a duplicate on page two after a full 500-row page.
+
+No new data writer, RPC, token access, cross-feature import or sector dependency was added. The test source is NOT RUN; runtime failure isolation, Android compilation, live RPC and RLS tests remain NOT VERIFIED. No backend/database change. The UI remains unrouted pending server-side authorization remediation.
