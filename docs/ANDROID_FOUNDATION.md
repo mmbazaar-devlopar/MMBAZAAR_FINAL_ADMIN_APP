@@ -19,7 +19,7 @@
 - Supabase client and repositories: pending current backend contract/schema/RLS inspection.
 - Dashboard, Orders and sector features: no misleading placeholder navigation has been added.
 - Local persistence, dependency injection and networking libraries: defer until a concrete feature contract requires them.
-- Gradle wrapper: not committed because a verified wrapper JAR/distribution is not available in this environment.
+- Gradle wrapper: committed in Target main (`gradlew`, `gradlew.bat`, `gradle/wrapper/gradle-wrapper.jar`, and properties targeting Gradle 8.11.1).
 
 ## Verification limitation
 
@@ -51,3 +51,10 @@ No configuration value is committed. Never provide a service-role key. If values
 The launcher now presents a native email/password sign-in form backed by the shared session coordinator, restores an existing session on launch, and renders loading/signed-out/access-denied/failure/configuration-missing states. Activity coroutine work is cancelled on destroy. Keystore and preference access is dispatched to IO.
 
 A successful identity check does not open a business workspace; backend authorization defects and live RLS/permission tests remain unresolved. UI/keyboard/accessibility/device behavior and Android compilation have not been verified.
+
+
+## Continuation verification correction — 2026-12-29
+
+A fresh Target `main` inspection corrected the earlier toolchain note: the repository DOES contain `gradlew`, `gradlew.bat`, `gradle/wrapper/gradle-wrapper.jar` and `gradle/wrapper/gradle-wrapper.properties` (Gradle 8.11.1). The execution container has Java 21 but no installed Gradle executable and no Android SDK / ANDROID_HOME / ANDROID_SDK_ROOT. Therefore the wrapper is available in the repository, but Gradle sync/compile, lint and Android/JUnit tasks remain NOT RUN; no APK was built. Earlier statements that the repository had no wrapper are stale and superseded by this check.
+
+Read-only live Supabase recheck of owner-approved project `bxffcrmelmrtircrmipp`: project `ACTIVE_HEALTHY`, PostgreSQL 17.12; 19 applied migration records; 42 public tables with RLS enabled; Edge Function `admin-image-upload` ACTIVE with JWT verification; current Supabase issue checks returned no findings (security/performance/health checks complete). No Auth users or business rows were created and no backend mutation was performed. The current public/private function inventory contains product READ and inventory purchase/adjustment operations but no product create/update/delete RPCs. Own Product create/edit/active-state controls must not be treated as backend-integrated until the mutation contract is implemented and tested. Supplier/Reseller policy-dependent operations remain governed by the approved open decisions.
