@@ -172,3 +172,12 @@
 - Added private server-only credential storage and service-role-only key read/write RPCs.
 - Added Admin Supplier Catalogue setup/sync controls. Imported products default inactive; Admin can selectively activate products from the existing catalogue controls.
 - Live provider sync remains pending until a valid API key is configured in the Admin UI. Android build workflow is running.
+
+
+## 2026-12-29 — Reseller Website Supabase integration
+- Applied additive Auth binding, isolated Reseller order intake/Admin queue, website application/profile/order-history/wishlist RPCs and privacy-safe catalogue/order projections to the approved Supabase project.
+- Connected the Reseller Website to Supabase Auth and reseller-scoped RPCs for catalogue, orders and wishlist.
+- Reseller clients receive customer price and margin information but not source base price, supplier purchase cost or source product identity.
+- Updated checkout so Admin-configured delivery is shown as a reseller-borne cost and is not added to customer product payable.
+- Added dedicated Firebase Hosting configuration and guarded deployment workflow for `mm-bazaar-reseller`; live deployment remains pending.
+- Disabled legacy API key/Webhook API Hub pending migration from local storage to isolated Reseller schema.
