@@ -491,3 +491,13 @@ Next: continue the earliest unblocked capability batch from the tracker. OWN-005
 SupabaseAuthClient.parseTokens now rejects missing/non-positive relative expiry, expired absolute expiry and overflow in relative expiry arithmetic before storing the token pair. Added a fake-transport regression test for missing expires_in, zero lifetime and past expires_at.
 
 Target implementation commit: 380a940bcba6549a33a7bc89bf28b98bdf58a5c4; test commit: 6da1a3af029ae80815a0a200372a95320954a989. Both files were fetched after write and verified. JUnit/Gradle/Android build remain NOT RUN because Gradle and Android SDK are unavailable. No live Auth call or backend/database/production change. CORE-001 remains NOT VERIFIED; business workspace stays closed pending server-side identity remediation and RLS verification.
+
+
+## Latest continuation handoff — token presence validation (2026-12-29)
+
+- Shared `SupabaseAuthClient.parseTokens` now requires nonblank access and refresh tokens before persisting session tokens.
+- Added `signInRejectsBlankAccessOrRefreshTokensBeforePersistence` regression test source.
+- Target `main` commits: `62df5c8339633466b42b558c00708516cd8cc173` (implementation), `f907c715ce78c98c853fb94c28a32830b11945b5` (test).
+- Files were fetched before each write and reread after each write. Tests/build/runtime/RLS were NOT RUN. No backend/database/production change and no APK build.
+- CORE-001 remains IN PROGRESS / NOT VERIFIED / NOT ACCEPTED. Existing live `private.is_admin()` blocked-Admin enforcement issue remains unresolved; business workspaces stay closed.
+- Next: continue safe CORE-001 auth contract hardening and source-level verification; do not change live authorization functions/settings without owner approval. Continue unrelated ready capabilities where their own contracts and security boundaries permit.
