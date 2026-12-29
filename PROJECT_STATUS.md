@@ -857,3 +857,11 @@ Still incomplete: authenticated reseller account binding, client-safe per-resell
 - Added a dedicated Reseller dashboard repository/controller/view and wired it as the default Reseller workspace screen.
 - Dashboard reads Reseller-owned operational counts only: total/active/pending resellers, published catalogue products, eligible assignments, submitted orders and policy configured flags. No Own/Supplier totals or financial figures are combined.
 - The Admin-guarded dashboard RPC is included in the pending Reseller order migration `20261229141000`; it is not live until the migration is approved/applied. Code is **CODE COMPLETE / NOT VERIFIED**.
+
+
+## 2026-12-29 — Reseller customer collection recording source
+
+- Added append-only Reseller customer collection event storage and Admin-guarded record RPC to the pending order migration. Each event records actual amount received, Admin-entered method, optional reference/note, timestamp and actor.
+- Added collection totals/history to the Admin-only order queue projection and a confirmation-gated record-collection dialog in order details.
+- Collection records do not auto-mark an order paid/delivered, calculate revenue/profit, or create reseller payable/payout. No delivery-charge deduction or partial-payout formula is inferred.
+- The order/collection migration remains **NOT APPLIED** pending live-access/security approval. Android source is **CODE COMPLETE / NOT VERIFIED**.
