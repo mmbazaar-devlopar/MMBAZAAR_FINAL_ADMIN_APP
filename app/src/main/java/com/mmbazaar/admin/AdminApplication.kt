@@ -28,8 +28,6 @@ import com.mmbazaar.admin.feature.people.data.SupabasePeopleDirectoryRepository
 import com.mmbazaar.admin.feature.people.domain.PeopleDirectoryRepository
 import com.mmbazaar.admin.feature.activity.data.SupabaseAdminActivityRepository
 import com.mmbazaar.admin.feature.activity.domain.AdminActivityRepository
-import com.mmbazaar.admin.feature.overview.data.SupabaseGlobalOverviewRepository
-import com.mmbazaar.admin.feature.overview.domain.GlobalOverviewRepository
 import com.mmbazaar.admin.feature.resellerbusiness.policy.data.SupabaseResellerPolicyRepository
 import com.mmbazaar.admin.feature.resellerbusiness.catalogue.data.SupabaseResellerCatalogueRepository
 import com.mmbazaar.admin.integration.catalogue.ResellerSourceCatalogueSync
@@ -86,9 +84,6 @@ class AdminApplication : Application() {
         private set
 
     var adminActivityRepository: AdminActivityRepository? = null
-        private set
-
-    var globalOverviewRepository: GlobalOverviewRepository? = null
         private set
 
     var resellerPolicyRepository: SupabaseResellerPolicyRepository? = null
@@ -168,12 +163,5 @@ class AdminApplication : Application() {
         resellerEligibilityRepository = SupabaseResellerEligibilityRepository(authClient)
         resellerOrderRepository = SupabaseResellerOrderRepository(authClient)
         resellerDashboardRepository = SupabaseResellerDashboardRepository(authClient)
-        globalOverviewRepository = SupabaseGlobalOverviewRepository(
-            requireNotNull(ownInventoryRepository),
-            requireNotNull(ownProductRepository),
-            requireNotNull(supplierRepository),
-            requireNotNull(supplierCatalogRepository),
-            requireNotNull(supplierOrderRepository)
-        )
     }
 }
