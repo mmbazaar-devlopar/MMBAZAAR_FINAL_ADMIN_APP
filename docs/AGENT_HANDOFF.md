@@ -72,20 +72,16 @@ Read-only supplier catalogue code is **CODE COMPLETE / NOT VERIFIED**: supplier/
 
 Supplier-wise order queue, tracking details, search/status/supplier filters, CSV export and user-initiated WhatsApp order handoff are **CODE COMPLETE / NOT VERIFIED**. It reads canonical per-supplier fulfillment records and does not use the legacy single-supplier table. Supplier status writes and API forwarding remain blocked on approved transition policy and secure API contracts.
 
-## Active checkpoint — SUP-004 Supplier Earned Profit/Receivable/Remittance
+## Completed checkpoint — SUP-004 Supplier Earned Profit/Receivable/Remittance
 
-Implemented:
-- New Supplier Finance domain, finance repository and screen, wired through `AdminApplication` and Supplier Business navigation.
-- Reads `supplier_earned_profit`, `supplier_remittances`, `supplier_remittance_allocations` and `supplier_delivery_expenses` under their existing finance RLS policies.
-- Shows confirmed Earned Profit, actual Cash Received/Remittance, outstanding Supplier Receivable, unallocated remittance and prepaid delivery expenses as separate totals and records.
-- Lists only Delivered/Completed order-item candidates whose order-time `supplierId` exactly matches a supplier with `business_rules_status='configured'`; no fallback to current catalogue ownership for financial confirmation.
-- Earned Profit confirmation requires the operator to enter the supplier-agreement commission basis and amount, with optional rate. The guarded RPC rechecks Delivered status, item supplier ownership, configured agreement and duplicate item confirmation. No formula or commission rate is calculated by the app.
-- Actual remittance is recorded through `admin_record_supplier_remittance`. It remains unallocated until an explicit selection is made.
-- Partial remittance allocation uses `admin_allocate_supplier_remittance`; backend enforces same supplier, confirmed due status, and remaining remittance/receivable amounts.
-- Supplier COD is excluded. Delivery expenses remain a separate read-only ledger.
+Supplier finance ledger and guarded workflows are **CODE COMPLETE / NOT VERIFIED**. Confirmed Earned Profit is entered from the supplier agreement, actual remittance is recorded separately, partial allocations reduce only selected confirmed receivables, and prepaid delivery expense remains a separate read-only ledger. No commission formula is inferred; Supplier COD is excluded.
 
-Status: finance ledger and guarded confirmation/remittance/allocation workflows **CODE COMPLETE / NOT VERIFIED**. No schema, RLS, migration, policy or production data changes. No tests/builds run under the owner code-first instruction.
+## Blocked checkpoint — SUP-005 Supplier COD Settlement/Adjustments
 
+Current live final Supabase project has no supplier COD settlement or supplier settlement adjustment tables/RPCs. Existing `supplier_delivery_expenses` is available under finance RLS and already displayed separately in SUP-004. Delivery payer/advance policy is not confirmed. Do not create COD write paths, settlement adjustments or treat supplier-collected COD as MM BAZAAR Cash Received/Revenue. This capability is **BLOCKED** until the required schema/contract and business policy are approved.
+
+## Next action
+Continue SUP-006 Supplier operational dashboard/reports using catalogue and supplier-order operational projections only. Do not use all-status customer order value as revenue, Cash Received or settlement.
 ## Next action
 Continue SUP-005 Supplier COD Settlement/Delivery Expense. Build safe read-only projections from existing RLS-protected ledgers. Keep COD mutations, settlement adjustments and delivery-payer attribution blocked until a safe Admin RPC and confirmed payer policy exist.
 ## Owner priority override — Own Business first (2026-12-29)
