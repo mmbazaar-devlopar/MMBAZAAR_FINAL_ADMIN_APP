@@ -236,3 +236,9 @@
 - Replaced the dark login backdrop with a light ivory Soft Circles design using pale geometric circles, subtle gold rings and dotted accents.
 - Restyled the login card, fields, primary gold button and biometric action while retaining the official brand logo and existing authentication flow.
 - Commit: 7035bd2545be65551e7fb929dbef9d7796dbdd2a. Build/device verification remains pending.
+
+
+## 2026-12-29 — Authenticated Home dashboard redesign
+- Replaced the post-login landing page with the approved clean welcome-first dashboard layout, four neutral status cards, structural Business Overview chart and five-tab bottom navigation (Home, Own, Supplier, Reseller, Admin).
+- Connected sector tabs to existing independent workspace entry activities and kept Admin tools permission-gated.
+- UI implementation remains unverified; no build or tests were run under the current owner instruction.
