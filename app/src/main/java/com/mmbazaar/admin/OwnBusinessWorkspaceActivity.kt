@@ -260,6 +260,7 @@ class OwnBusinessWorkspaceActivity : Activity() {
             override fun reload() = ordersController.load()
             override fun search(query: String) = ordersController.search(query)
             override fun filterStatus(status: String) = ordersController.filterStatus(status)
+            override fun loadMore() = ordersController.loadMore()
         })
         ordersView = view
         body.addView(view, fill())
