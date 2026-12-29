@@ -738,3 +738,7 @@ Dashboard now loads the Own product directory and the existing guarded Own inven
 ### Own Purchases screen correction — 2026-12-29
 
 Corrected `OwnPurchaseView.render` scope so purchase history/error/empty states render within the screen render method. Existing purchase RPC, duplicate-submit protection for unknown outcomes and history projection remain unchanged. **NOT VERIFIED**; no build/tests run.
+
+### Own Finance source correction — 2026-12-29
+
+Removed the duplicate CSV helper declaration that would conflict in `OwnFinanceView` and corrected Finance Summary line-break rendering. Existing expense and collection exports remain limited to loaded records; no profit/cash balance inference or backend changes. **NOT VERIFIED**; no build/tests run.
