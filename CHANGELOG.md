@@ -88,3 +88,8 @@
 ## 2026-12-29 — Own Business customer directory
 - Added a guarded, paginated customer-contact projection derived only from fully Own-owned orders and an independent Android Own Customers screen with search and CSV export.
 - Mixed/unclassified orders and contacts are excluded; this is a read-only projection, not a customer master or identity-management workflow. Migration is not live-applied; source remains unverified.
+
+
+## 2026-12-29 — Own purchase history pagination
+- Added a strict Own-only paginated purchase history RPC and wired the Own Purchases screen to load additional history pages and refresh after successful purchase recording.
+- Migration remains pending and unapplied to live Supabase; no live database changes were made.
