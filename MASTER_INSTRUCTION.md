@@ -104,3 +104,21 @@ Do not claim tested, accepted or production-ready without later evidence.
 
 ## 10. Owner command
 “কাজ চালিয়ে যাও” means: resume the recorded active module immediately, write as much complete application code as possible, finish that module's safe approved scope, update the handoff/tracker, then continue to the next module. No repeated planning, no tiny progress reports, no unnecessary questions and no testing phase unless the owner changes this instruction.
+
+
+## 11. FINAL OWNER DIRECTIVE — STRICT THREE-MODEL ISOLATION (2026-12-29)
+
+This section supersedes any earlier wording that permits shared sector business code, shared sector repositories, shared business tables, shared business RPCs, or merely logical separation inside common business implementations.
+
+The app remains one Android Admin App, but Own Business, Supplier Business and Reseller Business must be three independently implemented business systems:
+
+1. Code isolation: Each model has its own feature root, screens, navigation destinations, state, controllers/view-models, domain entities, use cases, validators, business services, repositories, data sources, API/RPC clients/contracts, configuration and error handling. No model imports, invokes, mutates or depends on another model's business implementation.
+2. Data isolation: Each model has its own business data namespace, tables, records, policies, database functions/RPCs, triggers, storage paths where relevant, audit records and data-access boundary. Preferred namespaces are own_business, supplier_business and reseller_business. A single shared business table distinguished only by a sector discriminator does not satisfy complete data separation.
+3. Function isolation: Every business operation, calculation, lifecycle transition, pricing rule, stock operation, collection, finance action, settlement, report and policy enforcement is implemented independently within its owning model.
+4. Failure isolation: A model's core workflows must remain operable when another model's module or integration is unavailable. A change or migration in one model must not silently break another model.
+5. Allowed shared foundation only: Authentication identity/session, neutral app shell, design primitives, generic transport/security infrastructure and non-business utilities may be shared. Shared foundations must contain no sector-specific business conditions, mutable business state, pricing formula, finance formula or workflow logic.
+6. Cross-model communication: Only explicit, versioned, narrowly scoped integration contracts/events are allowed. No direct cross-model table access and no calling another model's business function.
+7. Backend boundary: Continue using only approved Supabase project bxffcrmelmrtircrmipp. Separate schemas/namespaces, grants, RLS and RPC/function ownership are required. Do not create another Supabase project. Do not destructively migrate or delete existing data/settings without approval.
+8. Acceptance: Do not describe a model as independent until code dependency, data access, function, permission and failure-isolation criteria are evidenced. Folder naming alone is not proof.
+
+This directive has higher priority than any older shared-sector architecture statement. Detailed workflows remain in docs/BUSINESS_RULES.md and docs/MASTER_ARCHITECTURE.md.
