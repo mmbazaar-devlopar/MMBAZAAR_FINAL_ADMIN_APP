@@ -576,3 +576,8 @@ Reseller policy is intentionally unconfigured (`reseller_business.policy_setting
 - `BusinessSectorActivity.kt` now stacks Profile, Settings and Notifications vertically at the top-right corner. Brand column receives the remaining width and a 150dp header height.
 - Profile displays authenticated account type from the existing in-memory principal and offers sign-out. Settings reuses the permission-filtered menu. Notifications opens Activity & Alerts only with `VIEW_ACTIVITY`; otherwise it denies access.
 - No notification unread count or personal profile fields were fabricated. Build/runtime checks remain paused; status is CODE UPDATED / NOT VERIFIED.
+
+
+### Compact bottom navigation handoff — 2026-12-29
+- Commit `e5a18c8fc7a96ee2435f5e801a617d44c609df06` reduces dashboard dock to 60dp with 12dp side insets, 5dp bottom inset, smaller icons and 34dp dividers. All five existing destinations/actions are preserved.
+- No build or runtime checks were run; status CODE UPDATED / NOT VERIFIED.
