@@ -44,10 +44,24 @@ object OwnPurchasePolicy {
     }
 }
 
+data class OwnPurchaseRecord(
+    val id: String,
+    val productId: String,
+    val productTitle: String,
+    val quantity: Int,
+    val unitCost: BigDecimal,
+    val totalCost: BigDecimal,
+    val vendorName: String,
+    val invoiceRef: String,
+    val note: String,
+    val createdAt: String
+)
+
 /** The server may have committed the purchase even though the client did not receive a usable result. */
 class OwnPurchaseOutcomeUnknownException(cause: Throwable? = null) :
     Exception("Purchase outcome is unknown; reconcile the ledger before retrying.", cause)
 
 interface OwnPurchaseRepository {
     suspend fun recordPurchase(request: OwnPurchaseRequest): String
+    suspend fun fetchHistory(limit: Int = 100): List<OwnPurchaseRecord>
 }
