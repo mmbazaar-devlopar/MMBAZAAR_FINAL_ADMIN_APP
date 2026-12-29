@@ -68,20 +68,26 @@ Supplier profile CRUD and isolated Supplier Business routing are CODE COMPLETE /
 
 Read-only supplier catalogue code is **CODE COMPLETE / NOT VERIFIED**: supplier/category/status/stock filters, metadata search, sorting, HTTPS image previews and CSV sharing. API import/sync and price mutation remain blocked on the secure supplier API contract and approved pricing rules. Legacy ResellHat defaults and auto-repricing were not reused.
 
-## Active checkpoint — SUP-003 Supplier Orders/Forwarding
+## Completed checkpoint — SUP-003 Supplier Orders/Forwarding
+
+Supplier-wise order queue, tracking details, search/status/supplier filters, CSV export and user-initiated WhatsApp order handoff are **CODE COMPLETE / NOT VERIFIED**. It reads canonical per-supplier fulfillment records and does not use the legacy single-supplier table. Supplier status writes and API forwarding remain blocked on approved transition policy and secure API contracts.
+
+## Active checkpoint — SUP-004 Supplier Earned Profit/Receivable/Remittance
 
 Implemented:
-- New Supplier-owned queue domain and authenticated repository.
-- One row per supplier within each customer order, grouping item snapshots by supplier ID and falling back to the supplier product catalogue.
-- Reads orders through `admin_get_orders`, supplier products through `admin_get_supplier_products`, supplier contacts through the existing supplier repository, and fulfillment records through RLS-protected SELECT on canonical `order_supplier_fulfillment_by_supplier`.
-- Search, supplier/status filters, customer/product/tracking detail dialog and filtered CSV export.
-- User-initiated WhatsApp handoff using the supplier's saved WhatsApp number when it is a valid international-format number; otherwise opens the standard share chooser. Message includes order/customer/product details only, not price or financial calculations.
-- The legacy single-supplier fulfillment table is not used. No customer-order mutation or supplier status write was added.
+- New Supplier Finance domain, finance repository and screen, wired through `AdminApplication` and Supplier Business navigation.
+- Reads `supplier_earned_profit`, `supplier_remittances`, `supplier_remittance_allocations` and `supplier_delivery_expenses` under their existing finance RLS policies.
+- Shows confirmed Earned Profit, actual Cash Received/Remittance, outstanding Supplier Receivable, unallocated remittance and prepaid delivery expenses as separate totals and records.
+- Lists only Delivered/Completed order-item candidates whose order-time `supplierId` exactly matches a supplier with `business_rules_status='configured'`; no fallback to current catalogue ownership for financial confirmation.
+- Earned Profit confirmation requires the operator to enter the supplier-agreement commission basis and amount, with optional rate. The guarded RPC rechecks Delivered status, item supplier ownership, configured agreement and duplicate item confirmation. No formula or commission rate is calculated by the app.
+- Actual remittance is recorded through `admin_record_supplier_remittance`. It remains unallocated until an explicit selection is made.
+- Partial remittance allocation uses `admin_allocate_supplier_remittance`; backend enforces same supplier, confirmed due status, and remaining remittance/receivable amounts.
+- Supplier COD is excluded. Delivery expenses remain a separate read-only ledger.
 
-Important backend facts: `admin_get_orders()` enforces `private.can_manage_orders()`; both fulfillment tables have admin read policies, but the per-supplier table is the canonical source used here. Existing status-save RPCs are not used because NEW APP status-transition rules are not approved. No schema, RLS, migration or production data changed.
+Status: finance ledger and guarded confirmation/remittance/allocation workflows **CODE COMPLETE / NOT VERIFIED**. No schema, RLS, migration, policy or production data changes. No tests/builds run under the owner code-first instruction.
 
-Status: supplier order queue + WhatsApp handoff **CODE COMPLETE / NOT VERIFIED**. Tracking/status mutation and API forwarding remain **BLOCKED** on approved transition policy and secure supplier API contract.
-
+## Next action
+Continue SUP-005 Supplier COD Settlement/Delivery Expense. Build safe read-only projections from existing RLS-protected ledgers. Keep COD mutations, settlement adjustments and delivery-payer attribution blocked until a safe Admin RPC and confirmed payer policy exist.
 ## Owner priority override — Own Business first (2026-12-29)
 The owner explicitly corrected the execution order: do not continue Supplier work until Own Business code scope is complete. Supplier implementation is paused. Keep Own Business as the active sector.
 
