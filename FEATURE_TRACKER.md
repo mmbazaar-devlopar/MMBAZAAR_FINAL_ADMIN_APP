@@ -652,3 +652,10 @@ Target `SupabaseOwnOrderRepository` now maintains a request-local set of stable 
 The shared Auth adapter now rejects token responses that omit both usable expiry fields, provide a non-positive expires_in, or provide an expires_at that is not in the future. Relative expiry uses checked addition to avoid overflow. Invalid token lifetimes are rejected before the token pair is persisted. Added a fake-transport regression test covering missing, zero and already-expired lifetime payloads.
 
 Target commits: implementation 380a940bcba6549a33a7bc89bf28b98bdf58a5c4; test 6da1a3af029ae80815a0a200372a95320954a989. Files were reread after each write and matched. Test source is NOT RUN; no Gradle executable, local wrapper runtime or Android SDK is available in this environment. No live Auth request or backend/database change. CORE-001 remains IN PROGRESS / NOT VERIFIED / NOT ACCEPTED; live server-side identity predicate defects remain unresolved.
+
+
+## CORE-001 Supabase token presence validation — 2026-12-29
+
+`SupabaseAuthClient.parseTokens` now rejects blank/missing `access_token` and `refresh_token` values before constructing or persisting a session. Added `signInRejectsBlankAccessOrRefreshTokensBeforePersistence` test source for empty access token and whitespace-only refresh token. This closes a malformed-auth-response acceptance gap; it does not resolve the live server-side blocked-Admin predicate issue.
+
+Target `main` implementation commit: `62df5c8339633466b42b558c00708516cd8cc173`; test commit: `f907c715ce78c98c853fb94c28a32830b11945b5`. Both changed files were fetched from `main` before their writes and reread after each write. Repository JUnit/Gradle, Android compile, runtime Auth refresh and live RLS tests were NOT RUN. No backend/database/production changes and no APK build. CORE-001 remains IN PROGRESS / NOT VERIFIED / NOT ACCEPTED.
