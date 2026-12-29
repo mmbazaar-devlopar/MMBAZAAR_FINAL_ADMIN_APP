@@ -69,7 +69,7 @@ class OwnPurchaseView(
     fun render(state: OwnPurchaseState) {
         stateHistory = state.purchaseHistory
         loadMoreHistoryButton.visibility = if (state.historyHasMore) android.view.View.VISIBLE else android.view.View.GONE
-        loadMoreHistoryButton.isEnabled = state.historyHasMore && !state.historyLoading
+        loadMoreHistoryButton.isEnabled = state.historyHasMore && !state.historyLoading && !state.isLoading && !state.isSaving
         status.text = when {
             state.isLoading -> "নিজস্ব পণ্যের তালিকা লোড হচ্ছে…"
             state.isSaving -> "ক্রয়ের তথ্য সংরক্ষণ হচ্ছে…"
