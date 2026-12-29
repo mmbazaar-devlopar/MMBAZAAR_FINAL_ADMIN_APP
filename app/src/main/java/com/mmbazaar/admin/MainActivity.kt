@@ -93,7 +93,10 @@ class MainActivity : FragmentActivity() {
         addMmBazaarBrandHeader(
             brandCard,
             dark = false,
-            brandNameColor = NAVY
+            brandNameColor = NAVY,
+            brandNameSize = 25f,
+            brandNameHeavy = true,
+            brandNameShadowRadiusDp = 5
         )
         page.addView(brandCard, LinearLayout.LayoutParams(-1, dp(136)).apply {
             bottomMargin = dp(14)
