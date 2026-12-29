@@ -10,8 +10,6 @@ import com.mmbazaar.admin.feature.ownbusiness.products.domain.OwnProductImageUpl
 import com.mmbazaar.admin.feature.ownbusiness.products.domain.OwnProductRepository
 import org.json.JSONArray
 import java.net.URI
-import java.net.URLEncoder
-import java.nio.charset.StandardCharsets
 
 /**
  * Canonical Own catalogue adapter. Reads/writes only own_products; RLS enforces
@@ -28,19 +26,15 @@ class SupabaseOwnProductRepository(
         while (true) {
             val response = gateway.executeAuthenticated(
                 AuthenticatedSupabaseRequest(
-                    method = "GET",
-                    pathAndQuery = "$COLLECTION_PATH?select=$PRODUCT_COLUMNS&order=created_at.desc",
-                    headers = mapOf(
-                        "Range-Unit" to "items",
-                        "Range" to "$offset-${offset + PAGE_SIZE - 1}"
-                    )
+                    method = "POST",
+                    pathAndQuery = OWN_PRODUCTS_RPC_PATH,
+                    body = "{}",
+                    headers = mapOf("Range-Unit" to "items", "Range" to "$offset-${offset + PAGE_SIZE - 1}")
                 )
             )
             requireSuccess(response.statusCode)
             val page = JSONArray(response.body)
-            for (index in 0 until page.length()) {
-                result += OwnProductJsonMapper.toDomain(page.getJSONObject(index))
-            }
+            for (index in 0 until page.length()) result += OwnProductJsonMapper.toDomain(page.getJSONObject(index))
             if (page.length() < PAGE_SIZE) break
             offset += PAGE_SIZE
         }
@@ -77,45 +71,29 @@ class SupabaseOwnProductRepository(
 
     override suspend fun saveProduct(product: OwnProduct): OwnProduct {
         val normalized = OwnProductPolicy.normalize(product)
-        val creating = normalized.id.isBlank()
-        val path = if (creating) {
-            "$COLLECTION_PATH?select=$PRODUCT_COLUMNS"
-        } else {
-            "$COLLECTION_PATH?id=eq.${encode(normalized.id)}&select=$PRODUCT_COLUMNS"
-        }
         val response = gateway.executeAuthenticated(
             AuthenticatedSupabaseRequest(
-                method = if (creating) "POST" else "PATCH",
-                pathAndQuery = path,
-                body = OwnProductJsonMapper.toPayload(normalized, creating).toString(),
-                headers = mapOf("Prefer" to "return=representation")
+                method = "POST",
+                pathAndQuery = SAVE_OWN_PRODUCT_RPC_PATH,
+                body = OwnProductJsonMapper.toSaveRpcPayload(normalized).toString()
             )
         )
         requireSuccess(response.statusCode)
-        val rows = JSONArray(response.body)
-        check(rows.length() == 1) {
-            if (creating) "Supabase did not return the created product"
-            else "Product was not found or the current role cannot update it"
-        }
-        return OwnProductJsonMapper.toDomain(rows.getJSONObject(0))
+        return OwnProductJsonMapper.toDomain(org.json.JSONObject(response.body))
     }
 
     override suspend fun setActive(productId: String, isActive: Boolean): OwnProduct {
         require(productId.isNotBlank()) { "Product id is required" }
         val response = gateway.executeAuthenticated(
             AuthenticatedSupabaseRequest(
-                method = "PATCH",
-                pathAndQuery = "$COLLECTION_PATH?id=eq.${encode(productId)}&select=$PRODUCT_COLUMNS",
-                body = org.json.JSONObject().put("is_active", isActive).toString(),
-                headers = mapOf("Prefer" to "return=representation")
+                method = "POST",
+                pathAndQuery = SET_OWN_PRODUCT_ACTIVE_RPC_PATH,
+                body = org.json.JSONObject().put("p_product_id", productId)
+                    .put("p_is_active", isActive).toString()
             )
         )
         requireSuccess(response.statusCode)
-        val rows = JSONArray(response.body)
-        check(rows.length() == 1) {
-            "Product was not found or the current role cannot update it"
-        }
-        return OwnProductJsonMapper.toDomain(rows.getJSONObject(0))
+        return OwnProductJsonMapper.toDomain(org.json.JSONObject(response.body))
     }
 
     override suspend fun uploadProductImage(jpegBytes: ByteArray): OwnProductImageUploadResult {
@@ -193,14 +171,11 @@ class SupabaseOwnProductRepository(
         if (statusCode !in 200..299) throw SupabaseHttpException(statusCode)
     }
 
-    private fun encode(value: String): String =
-        URLEncoder.encode(value, StandardCharsets.UTF_8.name())
-
     private companion object {
-        const val COLLECTION_PATH = "/rest/v1/own_products"
+        const val OWN_PRODUCTS_RPC_PATH = "/rest/v1/rpc/admin_get_own_products"
+        const val SAVE_OWN_PRODUCT_RPC_PATH = "/rest/v1/rpc/admin_save_own_product"
+        const val SET_OWN_PRODUCT_ACTIVE_RPC_PATH = "/rest/v1/rpc/admin_set_own_product_active"
         const val CATEGORY_PATH = "/rest/v1/categories"
-        const val PRODUCT_COLUMNS =
-            "id,title,price,old_price,brand,description,category_id,image_url,is_active"
         const val PAGE_SIZE = 500
         const val MAX_JPEG_BYTES = 5 * 1024 * 1024
         const val IMAGE_UPLOAD_FUNCTION_PATH = "/functions/v1/admin-image-upload"
