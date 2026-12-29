@@ -25,6 +25,7 @@ data class GuestOrderContact(
 )
 
 data class StaffAccount(
+    val id: String,
     val uid: String,
     val name: String,
     val email: String,
