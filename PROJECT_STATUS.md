@@ -1126,3 +1126,12 @@ Still incomplete: authenticated reseller account binding, client-safe per-resell
 - Updated the login card and input surfaces to warm white, retained the official golden MM BAZAAR logo, and changed the primary action to a champagne-gold gradient.
 - Adjusted system bars for the light background. Authentication, biometric unlock and access-control logic were not intentionally changed.
 - Source commit: 7035bd2545be65551e7fb929dbef9d7796dbdd2a. UI remains NOT VERIFIED; no build or device check was run.
+
+
+## Authenticated home layout refresh (2026-12-29)
+
+- Replaced the post-login business-card/tool-list landing page with the approved clean MM BAZAAR home layout: branded header, Bengali welcome message, four neutral system-summary cards and a Business Overview visual.
+- Added five bottom destinations: Home, Own, Supplier, Reseller and Admin. Sector destinations route to their existing independent workspace entry activities; Admin opens only the permission-allowed global administration destinations and sign-out.
+- Removed business workspace cards and operational tool lists from the Home content. No fabricated order, revenue, sales or finance totals are presented. The chart is explicitly labelled as a structural visual, not business performance data.
+- Source commits: `04b315a8f2d69976fc92b6b96d2490b59b9eb40d`, `3a04aa2c808533c02eaf8c8845ca32b125948b29`.
+- UI code is **NOT VERIFIED**. Per owner instruction, no build, tests, lint or device check was run.
