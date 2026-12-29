@@ -1,5 +1,7 @@
 package com.mmbazaar.admin.feature.resellerbusiness.profiles.domain
 
+import java.math.BigDecimal
+
 data class ResellerStatusHistoryItem(
     val oldStatus: String?,
     val newStatus: String,
@@ -18,7 +20,8 @@ data class ResellerProfile(
     val adminNotes: String,
     val createdAt: String = "",
     val updatedAt: String = "",
-    val history: List<ResellerStatusHistoryItem> = emptyList()
+    val history: List<ResellerStatusHistoryItem> = emptyList(),
+    val markupPercent: BigDecimal? = null
 )
 
 data class ResellerProfilesState(
