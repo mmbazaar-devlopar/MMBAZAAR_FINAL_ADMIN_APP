@@ -182,11 +182,25 @@ class ResellerOrdersView(context: Context, private val actions: Actions) : Scrol
             .setTitle("প্রকৃত কাস্টমার কালেকশন রেকর্ড")
             .setView(form)
             .setNegativeButton("বাতিল", null)
-            .setPositiveButton("রেকর্ড করুন") { _, _ ->
-                actions.recordCollection(
-                    order.id, amount.text.toString(), method.text.toString(),
-                    reference.text.toString(), note.text.toString()
-                )
+            .setPositiveButton("পরবর্তী") { _, _ ->
+                val amountValue = amount.text.toString().trim()
+                val methodValue = method.text.toString().trim()
+                val referenceValue = reference.text.toString().trim()
+                val noteValue = note.text.toString().trim()
+                AlertDialog.Builder(context)
+                    .setTitle("কালেকশন নিশ্চিত করুন")
+                    .setMessage(
+                        "অর্ডার: ${order.id}\nপরিমাণ: ৳${amountValue}\nপদ্ধতি: ${methodValue}\n" +
+                            (if (referenceValue.isBlank()) "" else "রেফারেন্স: ${referenceValue}\n") +
+                            "এই টাকা বাস্তবে MM BAZAAR গ্রহণ করেছে এবং তথ্য সঠিক?"
+                    )
+                    .setNegativeButton("ফিরে যান", null)
+                    .setPositiveButton("নিশ্চিত করে রেকর্ড") { _, _ ->
+                        actions.recordCollection(
+                            order.id, amountValue, methodValue, referenceValue, noteValue
+                        )
+                    }
+                    .show()
             }
             .show()
     }
