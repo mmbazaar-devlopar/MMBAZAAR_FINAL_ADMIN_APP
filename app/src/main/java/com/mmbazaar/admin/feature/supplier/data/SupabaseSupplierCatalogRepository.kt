@@ -14,25 +14,34 @@ class SupabaseSupplierCatalogRepository(
     suspend fun fetchProducts(): List<SupplierCatalogProduct> {
         val all = mutableListOf<SupplierCatalogProduct>()
         var offset = 0
-        val pageSize = 500
         while (true) {
-            val response = gateway.executeAuthenticated(
-                AuthenticatedSupabaseRequest(
-                    method = "POST",
-                    pathAndQuery = "/rest/v1/rpc/admin_get_supplier_products",
-                    body = "{}",
-                    headers = mapOf("Range" to "$offset-${offset + pageSize - 1}")
-                )
-            )
-            if (response.statusCode !in 200..299) {
-                throw SupabaseHttpException(response.statusCode, "সাপ্লায়ার পণ্যের তালিকা লোড করা যায়নি (HTTP ${response.statusCode})")
-            }
-            val page = JSONArray(response.body)
-            for (i in 0 until page.length()) all += page.getJSONObject(i).toDomain()
-            if (page.length() < pageSize) break
-            offset += pageSize
+            val page = fetchProductsPage(offset, PAGE_SIZE)
+            all += page
+            if (page.size < PAGE_SIZE) break
+            offset += page.size
         }
         return all
+    }
+
+    /** Bounded supplier catalogue page for the mobile workspace. */
+    suspend fun fetchProductsPage(offset: Int, limit: Int = PAGE_SIZE): List<SupplierCatalogProduct> {
+        require(offset >= 0) { "Catalogue page offset cannot be negative." }
+        require(limit in 1..100) { "Catalogue page size must be between 1 and 100." }
+        val response = gateway.executeAuthenticated(
+            AuthenticatedSupabaseRequest(
+                method = "POST",
+                pathAndQuery = "/rest/v1/rpc/admin_get_supplier_products",
+                body = "{}",
+                headers = mapOf("Range-Unit" to "items", "Range" to "$offset-${offset + limit - 1}")
+            )
+        )
+        if (response.statusCode !in 200..299) {
+            throw SupabaseHttpException(response.statusCode, "সাপ্লায়ার পণ্যের তালিকা লোড করা যায়নি (HTTP ${response.statusCode})")
+        }
+        val rows = JSONArray(response.body)
+        return buildList(rows.length()) {
+            for (index in 0 until rows.length()) add(rows.getJSONObject(index).toDomain())
+        }
     }
 
     private fun JSONObject.toDomain() = SupplierCatalogProduct(
