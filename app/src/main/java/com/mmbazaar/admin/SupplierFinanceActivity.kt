@@ -63,6 +63,7 @@ class SupplierFinanceActivity : Activity() {
             setPadding(dp(16), dp(12), dp(16), dp(8))
             setBackgroundColor(BACKGROUND)
         }
+        addMmBazaarBrandHeader(root)
         root.addView(text("MM BAZAAR  /  SUPPLIER BUSINESS", 12f, MUTED))
         root.addView(text("Supplier Finance", 24f, INK, true))
         root.addView(text(
