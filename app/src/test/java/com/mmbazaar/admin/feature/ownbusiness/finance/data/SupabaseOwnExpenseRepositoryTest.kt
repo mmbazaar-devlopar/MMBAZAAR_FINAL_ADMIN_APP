@@ -38,9 +38,9 @@ class SupabaseOwnExpenseRepositoryTest {
         val request = gateway.requests.single()
         assertEquals("POST", request.method)
         assertEquals("/rest/v1/expenses", request.pathAndQuery)
-        assertTrue(request.body!!.contains("\\"title\\":\\"Courier\\""))
-        assertTrue(request.body!!.contains("\\"by\\":\\"admin-1\\""))
-        assertTrue(request.body!!.contains("\\"created_by\\":\\"admin-1\\""))
+        assertTrue(request.body!!.contains("\"title\":\"Courier\""))
+        assertTrue(request.body!!.contains("\"by\":\"admin-1\""))
+        assertTrue(request.body!!.contains("\"created_by\":\"admin-1\""))
         assertEquals("return=minimal", request.headers["Prefer"])
     }
 
