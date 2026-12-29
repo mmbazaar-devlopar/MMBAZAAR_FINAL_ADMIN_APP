@@ -427,3 +427,10 @@ Target commit: c6067428004ae4135982e7c3c3536e1469129132. Next: verify source map
 Target `main` now maps the verified old Admin Orders JSON item and status-history shapes into the Own Orders read-only detail projection. Detail shows item title/quantity/size/colour and status/timestamp history. Sensitive/internal purchase-price, supplier identifiers and actor identity are excluded. Adapter and controller boundaries remain read-only; no new RPC, data writer, backend/database change or route exposure. Regression test source was added for item/status mapping. JUnit/Gradle/Android compile/UI/device/RLS tests remain NOT RUN; no APK was built. OWN-005 remains MIGRATED (partial), NOT VERIFIED / NOT ACCEPTED. Server-side identity and authorization defects still prevent business workspace exposure.
 
 **Next:** continue the next independent, policy-ready Own Business capability while preserving the Orders read-only boundary; revisit Orders mutations only after their transition/refund/payment contracts and server authorization are resolved.
+
+
+## 44. CORE-001 Supabase transport redirect hardening — 2026-12-29
+
+Target `main` commit: `8f680fcc5fc85f2c7f324765b4a938a462a29f9b`. The shared Supabase HTTP transport now sets `instanceFollowRedirects=false` before attaching Authorization and apikey headers. Automatic redirect forwarding is disabled; 3xx responses remain failures. Added injectable connection factory and a JUnit test source checking redirect setting and request headers.
+
+Files changed: `SupabaseAuthClient.kt`, `SupabaseAuthClientTest.kt`. Both were fetched from latest main before their sequential writes and reread for exact content equality. Test was NOT RUN: no Gradle executable/wrapper or Android SDK. No backend/database/production mutation, live Supabase request or APK build. CORE-001 remains IN PROGRESS / NOT VERIFIED / NOT ACCEPTED. Next: run the actual transport/Auth test suite and Android compile when a supported toolchain is available; continue safe, unexposed feature work while backend identity remediation remains approval-gated.
