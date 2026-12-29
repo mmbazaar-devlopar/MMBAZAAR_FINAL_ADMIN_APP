@@ -5,6 +5,7 @@ import com.mmbazaar.admin.core.auth.AuthenticatedSupabaseRestGateway
 import com.mmbazaar.admin.core.auth.SupabaseHttpException
 import com.mmbazaar.admin.feature.resellerbusiness.orders.domain.ResellerOrder
 import com.mmbazaar.admin.feature.resellerbusiness.orders.domain.ResellerOrderItem
+import com.mmbazaar.admin.feature.resellerbusiness.orders.domain.ResellerCustomerCollection
 import org.json.JSONArray
 import org.json.JSONObject
 import java.math.BigDecimal
@@ -43,7 +44,48 @@ class SupabaseResellerOrderRepository(
         )
     }
 
+    suspend fun recordCollection(
+        orderId: String,
+        amount: BigDecimal,
+        paymentMethod: String,
+        reference: String,
+        note: String
+    ) {
+        val args = JSONObject()
+            .put("p_order_id", orderId)
+            .put("p_amount", amount.toPlainString())
+            .put("p_payment_method", paymentMethod)
+            .put("p_reference", reference)
+            .put("p_note", note)
+        val response = gateway.executeAuthenticated(
+            AuthenticatedSupabaseRequest(
+                "POST", "/rest/v1/rpc/admin_record_reseller_customer_collection", args.toString()
+            )
+        )
+        if (response.statusCode !in 200..299) {
+            throw SupabaseHttpException(
+                response.statusCode,
+                if (response.statusCode == 401 || response.statusCode == 403)
+                    "কাস্টমার কালেকশন রেকর্ড করার অনুমতি নেই।"
+                else "কালেকশন রেকর্ড হয়নি (HTTP ${response.statusCode})।"
+            )
+        }
+    }
+
     private fun mapOrder(json: JSONObject): ResellerOrder {
+        val collectionRows = json.optJSONArray("collections") ?: JSONArray()
+        val collections = (0 until collectionRows.length()).mapNotNull { index ->
+            collectionRows.optJSONObject(index)?.let { item ->
+                ResellerCustomerCollection(
+                    id = item.optString("id"),
+                    amount = item.decimal("amount"),
+                    paymentMethod = item.optString("payment_method"),
+                    reference = item.optString("reference"),
+                    note = item.optString("note"),
+                    receivedAt = item.optString("received_at")
+                )
+            }
+        }
         val itemRows = json.optJSONArray("items") ?: JSONArray()
         val items = (0 until itemRows.length()).mapNotNull { index ->
             itemRows.optJSONObject(index)?.let { item ->
@@ -77,6 +119,8 @@ class SupabaseResellerOrderRepository(
             deliveryChargeScopeSnapshot = json.optString("delivery_charge_scope_snapshot"),
             status = json.optString("status"),
             submittedAt = json.optString("submitted_at"),
+            customerCollectedTotal = json.decimal("customer_collected_total"),
+            collections = collections,
             items = items
         )
     }
