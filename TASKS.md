@@ -42,3 +42,5 @@ Latest explicit owner decision → docs/BUSINESS_RULES.md → MASTER_INSTRUCTION
 - [x] Add an Own-only customer contact directory projection and independent read-only Android screen with search, pagination and CSV export.
 - [ ] Apply migration `20261229154000_own_business_customer_contact_projection.sql` after the required live-access/security approval.
 - [ ] Implement customer identity/profile writes only with a dedicated Own customer master and approved identity rules; current directory is read-only order-derived data.
+- [x] Replace fixed 100-row Own purchase history with a strict Own-only paginated RPC and load-more UI.
+- [ ] Apply migration `20261229155000_own_business_purchase_history_pagination.sql` after live-access/security approval.
