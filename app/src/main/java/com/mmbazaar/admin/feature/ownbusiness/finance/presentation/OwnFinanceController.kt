@@ -20,6 +20,8 @@ data class OwnFinanceState(
     val notice: String? = null,
     val hasMore: Boolean = true
 ) {
+    val loadedExpenseTotal get() = expenses.fold(BigDecimal.ZERO) { total, expense -> total.add(expense.amount) }
+    val visibleExpenseTotal get() = visibleExpenses.fold(BigDecimal.ZERO) { total, expense -> total.add(expense.amount) }
     val visibleExpenses get() = expenses.filter {
         query.isBlank() || it.title.contains(query.trim(), ignoreCase = true) ||
             it.by.contains(query.trim(), ignoreCase = true)
