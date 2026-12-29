@@ -278,3 +278,9 @@
 - Confirmed no live own_business or supplier_business schemas; Own/Supplier and legacy Reseller business data remain in shared public objects with cross-domain foreign keys.
 - Identified direct concrete Own/Supplier repository dependencies in Global Overview and recorded the required remediation sequence.
 - Updated docs/INDEPENDENCE_AUDIT.md, DATABASE.md, ARCHITECTURE.md, PROJECT_STATUS.md and TASKS.md with evidence and priority-zero remediation. No production data or schema was changed.
+
+
+## 2026-12-29 — Remove Global Overview cross-sector repository coupling
+- Replaced the data-aggregating Global Overview screen with a navigation-only Admin hub linking to independent sector workspaces.
+- Removed SupabaseGlobalOverviewRepository, its domain contract and AdminApplication composition wiring.
+- No business data, database schema or production records were changed. Build/runtime verification remains paused by owner instruction.
