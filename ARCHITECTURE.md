@@ -58,3 +58,9 @@ Supplier tracking metadata is written through a Supplier-specific authenticated 
 ## Live independence audit status — 2026-12-29
 
 The live approved Supabase project was inspected read-only. It currently has reseller_business but no own_business or supplier_business schema. Own and Supplier records remain in shared public tables and several legacy foreign keys cross business ownership boundaries. The Android Global Overview repository also directly injects concrete Own and Supplier repositories. Therefore the app is not yet fully independent. See docs/INDEPENDENCE_AUDIT.md Section 7 for evidence and the required additive migration/refactor sequence. Do not perform destructive data moves or legacy cleanup without explicit owner approval.
+
+
+## Admin hub decoupling — 2026-12-29
+- GlobalOverviewActivity is now a navigation-only Admin hub. It does not fetch, aggregate or calculate Own/Supplier business data.
+- Removed SupabaseGlobalOverviewRepository and its domain contract; AdminApplication no longer composes a repository across business-sector roots.
+- Sector dashboards remain the only destinations for their respective operational data. This closes the identified Global Overview repository coupling only; it does not establish whole-app independence.
