@@ -1197,3 +1197,9 @@ Still incomplete: authenticated reseller account binding, client-safe per-resell
 - Reduced login form vertical padding and internal spacing, and moved the form closer to the branded header to reduce the overall vertical footprint and raise its position.
 - Added subtle dimensional text shadow to bold login labels, raised the official logo with elevation, and added depth to the MM BAZAAR wordmark.
 - Authentication, biometric flow and business logic are unchanged. Build/device verification is pending.
+
+
+## Biometric button visibility fix — 2026-12-30
+- Wrapped the login layout in a fill-viewport vertical ScrollView so the biometric entry action remains reachable on shorter displays and can scroll instead of being clipped.
+- Reduced biometric button text size slightly and enforced centered single-line text with explicit padding and font metrics.
+- Authentication behavior unchanged. Build/device verification pending.
