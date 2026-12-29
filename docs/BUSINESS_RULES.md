@@ -38,7 +38,16 @@ This owner decision is binding and supersedes any weaker interpretation of separ
 
 ## 2. MM BAZAAR — Own Business
 
-MM BAZAAR owns the products and manages inventory, stock movements, purchase/cost records, sales, customer collection, delivery costs, revenue and profit. Own-product orders, costs, collections, refunds/adjustments and profit remain under Own Business ownership.
+MM BAZAAR is the direct owner and operator of Own Business. Its products are MM BAZAAR's own products, not supplier-owned or reseller-owned products. MM BAZAAR bears responsibility for the complete own-product business lifecycle: catalogue and inventory, purchases/costs, customer orders, order administration, sales, packing/fulfilment, delivery/courier coordination, customer payment collection, delivery costs, refunds/adjustments, revenue and profit. An order for MM BAZAAR-owned products and its delivery remain within MM BAZAAR's Own Business responsibility and records.
+
+### 2.1 Own-product order and delivery ownership — explicit owner decision (2026-12-29)
+
+- MM BAZAAR itself owns the products registered in the Own Business catalogue.
+- Every customer order attributable to those MM BAZAAR-owned products belongs to Own Business. MM BAZAAR is responsible for administering that order from receipt through fulfilment and delivery, including the applicable customer-facing and operational records.
+- Delivery/courier handling and costs for Own Business orders belong to the MM BAZAAR Own Business workflow; they must not be treated as Supplier delivery expense or Reseller fulfilment by default.
+- Supplier-owned products/orders and Reseller-submitted orders remain in their respective separate sectors. Do not classify an order as Own merely because it appears in a global Admin order list.
+- The backend must provide a reliable product/order-item ownership relationship so the app can identify orders containing MM BAZAAR-owned products and keep mixed/unclassified rows safe. Do not guess from `source`, `order_source`, product title or current supplier catalogue.
+- This ownership decision confirms who is responsible; it does not invent delivery provider, delivery charge amount/payer allocation for mixed baskets, payment verification, revenue recognition, refund formula or status-transition rules where those operational contracts remain undefined.
 
 ## 3. MM BAZAAR (Supplier) — confirmed workflow
 
