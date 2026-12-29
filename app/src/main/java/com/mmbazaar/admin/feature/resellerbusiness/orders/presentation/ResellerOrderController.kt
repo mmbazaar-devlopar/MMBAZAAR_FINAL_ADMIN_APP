@@ -33,27 +33,23 @@ class ResellerOrderController(
         reference: String,
         note: String
     ) {
+        if (mutable.value.saving) return
         request?.cancel()
         request = scope.launch {
+            val amount = amountText.trim().toBigDecimalOrNull()
+            if (amount == null || amount <= BigDecimal.ZERO) {
+                mutable.value = mutable.value.copy(error = "সংগৃহীত টাকার পরিমাণ শূন্যের বেশি হতে হবে।")
+                return@launch
+            }
+            if (paymentMethod.trim().length !in 2..80) {
+                mutable.value = mutable.value.copy(error = "পেমেন্ট পদ্ধতি লিখুন।")
+                return@launch
+            }
+
+            mutable.value = mutable.value.copy(saving = true, error = null, message = null)
             try {
-                val amount = amountText.trim().toBigDecimalOrNull()
-                require(amount != null && amount > BigDecimal.ZERO) {
-                    "সংগৃহীত টাকার পরিমাণ শূন্যের বেশি হতে হবে।"
-                }
-                require(paymentMethod.trim().length in 2..80) {
-                    "পেমেন্ট পদ্ধতি লিখুন।"
-                }
-                mutable.value = mutable.value.copy(saving = true, error = null, message = null)
                 repository.recordCollection(
                     orderId, amount, paymentMethod.trim(), reference.trim(), note.trim()
-                )
-                val current = mutable.value
-                val page = repository.load(current.search, current.limit, current.offset)
-                mutable.value = mutable.value.copy(
-                    saving = false,
-                    orders = page.orders,
-                    totalCount = page.totalCount,
-                    message = "কাস্টমার কালেকশন রেকর্ড হয়েছে।"
                 )
             } catch (cancelled: kotlinx.coroutines.CancellationException) {
                 throw cancelled
@@ -61,6 +57,27 @@ class ResellerOrderController(
                 mutable.value = mutable.value.copy(
                     saving = false,
                     error = failure.message ?: "কালেকশন রেকর্ড হয়নি।"
+                )
+                return@launch
+            }
+
+            val current = mutable.value
+            try {
+                val page = repository.load(current.search, current.limit, current.offset)
+                mutable.value = mutable.value.copy(
+                    saving = false,
+                    orders = page.orders,
+                    totalCount = page.totalCount,
+                    message = "কাস্টমার কালেকশন রেকর্ড হয়েছে।",
+                    error = null
+                )
+            } catch (cancelled: kotlinx.coroutines.CancellationException) {
+                throw cancelled
+            } catch (failure: Exception) {
+                mutable.value = mutable.value.copy(
+                    saving = false,
+                    message = "কাস্টমার কালেকশন রেকর্ড হয়েছে।",
+                    error = "কালেকশন সংরক্ষিত, তবে তালিকা রিফ্রেশ হয়নি: ${failure.message.orEmpty()}"
                 )
             }
         }
@@ -72,6 +89,7 @@ class ResellerOrderController(
     }
 
     private fun load(search: String, offset: Int) {
+        if (mutable.value.saving) return
         request?.cancel()
         request = scope.launch {
             val current = mutable.value
