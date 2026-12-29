@@ -665,3 +665,17 @@ The migration applied successfully and the schema/table/functions were confirmed
 - Reseller catalogue persistence is isolated in `reseller_business.catalogue_products`, with direct client table access revoked and guarded Admin RPCs.
 - Android catalogue code depends only on Reseller catalogue classes and neutral authenticated transport. It does not import Own Business or Supplier Business repositories/domain types.
 - Source provenance is explicit and snapshot-based; automated source-feed adapters are not yet implemented. This evidence covers only the catalogue/policy slice and does not establish full three-sector independence or completion of Reseller operations.
+
+
+## Own Business code/data boundary evidence — 2026-12-29
+
+| Capability | Android owner | Backend ownership/guard | Current limitation |
+|---|---|---|---|
+| Products | `feature/ownbusiness/products` | `admin_get_own_products` and Own product write RPCs | Product ownership must be explicit as `supplier_id='own'`; live catalogue currently empty |
+| Inventory | `feature/ownbusiness/inventory` | Pending `admin_get_own_inventory_snapshot`; strict purchase/adjustment guards | Migration `20261229151000` not applied |
+| Purchases | `feature/ownbusiness/purchases` | Strict Own product purchase RPC helper in pending migration | Existing product purchase RPC is replaced only after migration application |
+| Finance expenses | `feature/ownbusiness/finance` | Pending `own_business.expenses` plus Finance-guarded RPCs | Migration `20261229150000` not applied; legacy shared expenses untouched |
+| Customer collections | `feature/ownbusiness/finance` | Pending Finance-guarded all-Own-order projection | Mixed/unclassified orders excluded; migration `20261229152000` not applied |
+| Orders | `feature/ownbusiness/orders` | Pending read-only order projection requiring every item product ID to map to explicit Own product | Mixed baskets excluded; lifecycle writes absent; migration `20261229153000` not applied |
+
+This evidence covers source-level Own slices only. It does not establish full three-sector independence, live migration state, or production readiness. No migration in this Own batch was applied to live Supabase. No tests/builds were run under the current owner directive; source is NOT VERIFIED.
