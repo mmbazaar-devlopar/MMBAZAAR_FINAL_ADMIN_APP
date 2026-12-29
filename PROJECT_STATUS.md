@@ -1088,3 +1088,10 @@ Still incomplete: authenticated reseller account binding, client-safe per-resell
 - Authentication, routing, business logic, and data flows were not changed.
 - Build/device verification has not been performed.
 
+
+
+## Main Business Control Dashboard UI refresh — 2026-12-29
+
+- Reworked the authenticated landing screen with a branded control-center header, welcome hero, structural three-model donut visualization, permission-derived access chart, independent business cards, permission-gated global admin tools and fixed bottom navigation.
+- Charts intentionally show business-model structure and actual access permissions only; no fabricated sales, order, revenue or inventory metrics were introduced.
+- Existing authentication checks, permission gates and sector destinations were preserved. Source is NOT VERIFIED; no build or device verification was run.
