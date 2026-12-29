@@ -1186,3 +1186,14 @@ Status: BLOCKED on checkout business rules and client/backend contract; transiti
 - [ ] Create canonical `own_business.orders` and `order_items` plus order-time snapshots and update Admin read models after approved checkout rules and client intake integration.
 
 Status: OPEN. Existing strict filters are transitional safeguards, not final database independence. No destructive production data changes authorized.
+
+
+## Own Business canonical products and inventory — 2026-12-29
+
+- [x] Create canonical `own_business.products` source with idempotent copy from legacy Own rows and direct access revoked.
+- [x] Switch Own product CRUD RPCs to the canonical table; mirror writes to `public.products` only for neutral storefront compatibility.
+- [x] Create canonical `own_business.inventory_purchases` and `own_business.inventory_adjustments`; switch all Own purchase/stock/inventory read RPCs.
+- [x] Switch Own order/customer/collection attribution to canonical Own products.
+- [ ] Apply migrations `20261229159000`–`20261229159200` after live-access/security approval.
+
+Status: Android and migration source CODE COMPLETE / NOT VERIFIED; migrations NOT APPLIED. Legacy public tables are preserved.
