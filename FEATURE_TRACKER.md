@@ -1156,3 +1156,12 @@ Status: source CODE COMPLETE / NOT VERIFIED; migration NOT APPLIED.
 - [ ] Add customer counts and sales analytics only after their ownership and financial definitions are approved.
 
 Status: source CODE COMPLETE / NOT VERIFIED; migration NOT APPLIED.
+
+
+## Own Dashboard aggregate query — 2026-12-29
+
+- [x] Add a lightweight Product/Order Manager-guarded summary RPC over complete all-Own orders.
+- [x] Switch Own Dashboard to the aggregate contract and preserve catalogue/inventory display when order summary is unavailable.
+- [ ] Apply migration `20261229158000_own_business_order_dashboard_summary.sql` after live-access/security approval.
+
+Status: source CODE COMPLETE / NOT VERIFIED; migration NOT APPLIED.
