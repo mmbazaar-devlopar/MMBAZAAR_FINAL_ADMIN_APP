@@ -42,7 +42,6 @@ data class OwnProductCatalogState(
     val visibleProducts: List<OwnProduct>
         get() {
             val term = query.trim()
-            if (term.isEmpty()) return products
             return products.filter { product ->
                 val matchesQuery = term.isEmpty() ||
                     product.title.contains(term, ignoreCase = true) ||
