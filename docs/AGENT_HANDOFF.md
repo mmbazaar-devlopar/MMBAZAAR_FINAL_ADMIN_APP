@@ -47,6 +47,19 @@ MM BAZAAR directly owns its Own Business products and is responsible for their f
 
 Supplier model is the separate MM BAZAAR marketplace-to-supplier channel: supplier APIs provide product catalogue/details into Admin Supplier Business; customer orders arrive from MM BAZAAR User App and Website into the Admin Supplier model with supplier/product attribution; Admin forwards each order to the relevant supplier via WhatsApp or the supplier app; the supplier directly delivers to the customer and collects customer payment; supplier retains its agreed product amount and remits MM BAZAAR's profit share by bKash, Nagad or cash. Supplier COD is not MM BAZAAR cash/revenue. Track supplier product amount, earned commission, receivable, actual remittance and any separately confirmed delivery cost independently. Do not mark WhatsApp/app handoff as supplier acceptance or delivery without confirmation. Commission basis, delivery payer/deduction, refunds and exception policies remain governed by the explicit rules in BUSINESS_RULES.md; never invent them.
 
+### New Reseller model owner clarification — 2026-12-29
+
+- Admin Reseller model selects and publishes eligible products to the MM BAZAAR Reseller App and Reseller Website. Eligible catalogue products may originate from MM BAZAAR Own Business or Supplier Business; preserve product source ownership and identifiers.
+- Own Business supplies the authoritative base price for Own products. Supplier Business supplies the authoritative base/supply price for supplier products. Reseller model must not rewrite source prices.
+- Resellers apply a percentage markup over the source base/supply price and list the calculated customer price in their App/Website. Formula: base price × (1 + reseller percentage / 100). Snapshot base price, percentage and calculated customer price per order. Exact percentage scope/limits remain OPEN unless configured/confirmed.
+- Orders from Reseller App, Reseller Website or MM BAZAAR WhatsApp must be attributed to the correct reseller and deposited into the separate Admin Reseller queue. WhatsApp intake is not automatically an accepted/paid/delivered order.
+- MM BAZAAR Reseller model fulfils/delivers the order and collects customer payment. The reseller does not collect customer payment in this confirmed model.
+- Reseller bears delivery charge at order time. Keep delivery charge separate from source base price and reseller margin; exact rate, collection mechanics and carrier flow remain OPEN.
+- After customer collection, MM BAZAAR retains its predetermined base/supply price entitlement and pays the remaining reseller amount through bKash, Nagad or cash. Track customer collection, MM BAZAAR entitlement, reseller payable, delivery amount and actual payout separately. Exact payout eligibility timing, deductions, reversals and partial reconciliation remain OPEN.
+- Keep Reseller workflows, screens, repositories, permissions and ledgers independent from Own and Supplier. Product provenance does not transfer the reseller order into the source sector's order queue.
+
+Continue to use docs/BUSINESS_RULES.md sections 4–6 as the binding detailed rules. Reseller is the active next sector after the Own Business module boundary; do not reuse Own/Supplier business repositories or calculations as Reseller implementations.
+
 ## Business invariants
 - Supplier-collected COD is never MM BAZAAR Cash Received or Revenue.
 - Recognize supplier Earned Profit only when Delivered and configured/agreed commission is confirmed due.
