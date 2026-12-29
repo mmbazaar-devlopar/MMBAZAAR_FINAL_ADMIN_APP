@@ -60,4 +60,4 @@ Implemented and connected:
 Resume the existing Own Products implementation. Inspect only its current controller, view, repository and image-picker integration. Complete the remaining product-catalog code and navigation, including the existing image selection/upload flow and category/search/edit/active-state experience. Do not change stock or purchase cost through catalogue mutations. Preserve guarded RPC writes and canonical products table ownership.
 
 ## Next action
-Continue OWN-005 Orders and Customers implementation at maximum practical speed. Do not rerun broad audits or tests/builds.
+Continue OWN-006 Sales, Collections and Delivery implementation at maximum practical speed. Do not rerun broad audits or tests/builds.
