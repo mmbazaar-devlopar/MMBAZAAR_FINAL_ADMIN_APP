@@ -26,6 +26,7 @@ class OwnPurchaseView(
             productId: String, quantity: String, unitCost: String,
             vendorName: String, invoiceRef: String, note: String
         )
+        fun onLoadMoreHistory()
     }
 
     private val content = LinearLayout(context).apply {
@@ -36,6 +37,7 @@ class OwnPurchaseView(
     private val status = TextView(context)
     private val products = LinearLayout(context).apply { orientation = LinearLayout.VERTICAL }
     private val history = LinearLayout(context).apply { orientation = LinearLayout.VERTICAL }
+    private val loadMoreHistoryButton = button("আরও ক্রয় ইতিহাস দেখুন") { actions.onLoadMoreHistory() }
 
     init {
         isFillViewport = true
@@ -60,11 +62,14 @@ class OwnPurchaseView(
         content.addView(label("সাম্প্রতিক ক্রয় ইতিহাস", 20f, INK, true), spaced())
         content.addView(button("ক্রয় ইতিহাস CSV শেয়ার") { sharePurchaseReport() }, spaced())
         content.addView(history, spaced())
+        content.addView(loadMoreHistoryButton, spaced())
         addView(content)
     }
 
     fun render(state: OwnPurchaseState) {
         stateHistory = state.purchaseHistory
+        loadMoreHistoryButton.visibility = if (state.historyHasMore) android.view.View.VISIBLE else android.view.View.GONE
+        loadMoreHistoryButton.isEnabled = state.historyHasMore && !state.historyLoading
         status.text = when {
             state.isLoading -> "নিজস্ব পণ্যের তালিকা লোড হচ্ছে…"
             state.isSaving -> "ক্রয়ের তথ্য সংরক্ষণ হচ্ছে…"
@@ -105,10 +110,12 @@ class OwnPurchaseView(
 
         if (state.historyError != null) {
             history.addView(label("ইতিহাস লোড হয়নি: ${state.historyError}", 12f, DANGER), spaced())
+        } else if (state.historyLoading && state.visibleHistory.isEmpty()) {
+            history.addView(label("ক্রয় ইতিহাস লোড হচ্ছে…", 13f, MUTED), spaced())
         } else if (state.visibleHistory.isEmpty()) {
             history.addView(label("কোনো ক্রয় রেকর্ড পাওয়া যায়নি।", 13f, MUTED), spaced())
         } else {
-            history.addView(label("সাম্প্রতিক সর্বোচ্চ ১০০টি ক্রয় রেকর্ড", 12f, MUTED), spaced())
+            history.addView(label("লোড করা ${state.purchaseHistory.size}টি ক্রয় রেকর্ড", 12f, MUTED), spaced())
             state.visibleHistory.forEach { purchase ->
                 val card = LinearLayout(context).apply {
                     orientation = LinearLayout.VERTICAL
