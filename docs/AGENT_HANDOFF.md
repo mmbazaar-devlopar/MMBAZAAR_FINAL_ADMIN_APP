@@ -82,9 +82,16 @@ Important backend facts: `admin_get_orders()` enforces `private.can_manage_order
 
 Status: supplier order queue + WhatsApp handoff **CODE COMPLETE / NOT VERIFIED**. Tracking/status mutation and API forwarding remain **BLOCKED** on approved transition policy and secure supplier API contract.
 
-## Next action
-Continue SUP-004 Supplier Earned Profit/Receivable/Remittance. Use only confirmed commission agreements, current ledger contracts and the approved recognition policy. Do not infer commission basis, unmatched/excess remittance treatment, disputes or settlement adjustments.
-## Next action
-Continue SUP-003 Supplier Orders/Forwarding. Implement the safe read-only supplier-order tracking slice from existing backend contracts; keep forwarding/status writes blocked unless their owner, supplier contract and guarded RPC are confirmed. Do not restart the source audit or invent supplier business rules.
-## Next action
-SUP-001 safe profile-management code is complete. The remaining credential/API execution path is blocked until an approved server-side secret/API contract exists. Continue with the next independently ready capability; do not invent supplier credentials, commission or settlement behavior.
+## Owner priority override — Own Business first (2026-12-29)
+The owner explicitly corrected the execution order: do not continue Supplier work until Own Business code scope is complete. Supplier implementation is paused. Keep Own Business as the active sector.
+
+## Completed Own Business continuation slice — OWN-006 customer collections pagination
+- Extended the existing Own customer collection read contract with offset/limit pagination using PostgREST Range.
+- Controller now loads the first 50 rows on refresh and appends subsequent pages without replacing prior rows.
+- Finance UI exposes a separate load-more action and reports totals only for rows actually loaded.
+- Existing Finance RLS remains the access boundary. Search and CSV export continue to operate on loaded collection rows.
+- No payment inference, revenue recognition, sales formula, collection write, delivery-cost allocation or backend mutation was added.
+- Status: collection read/search/export/pagination **CODE COMPLETE / NOT VERIFIED**.
+
+## Active module — OWN-006 Sales, Collections and Delivery
+Continue only safe Own Business code. Sales recognition, payment settlement, delivery expense/payer and delivery workflow remain blocked until a canonical backend contract and explicit business rules exist. Next inspect/implement any other already-authorized Own-only read capability in this module without inferring revenue or delivery cost. Do not resume Supplier work until the owner-approved Own Business scope is code complete.
