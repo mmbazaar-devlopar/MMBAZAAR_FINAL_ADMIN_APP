@@ -11,6 +11,7 @@ data class SupplierOrderQueueItem(
     val orderId: String,
     val supplierId: String,
     val supplierName: String,
+    val supplierWhatsapp: String,
     val supplierOrderId: String,
     val supplierStatus: String,
     val courier: String,
