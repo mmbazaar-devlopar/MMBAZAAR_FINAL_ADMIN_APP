@@ -57,7 +57,7 @@ This is a binding owner decision. Reconcile implementation and feature acceptanc
 - Status labels: `CODE IN PROGRESS`, `CODE COMPLETE / NOT VERIFIED`, `BLOCKED`.
 - Update tracker/status/handoff only at meaningful module boundaries.
 
-## Completed checkpoint — OWN-001 Dashboard operational slice
+## Latest owner-separation implementation — Own Dashboard and Orders fail-closed (2026-12-29)\n\n- Own Dashboard now reads only the Own product directory and displays active/inactive/total Own products. Removed all order-derived counts, customer counts, GMV, popular items, recent orders and order CSV because the current admin_get_orders RPC returns all Admin-managed sectors and source/order_source ownership mapping is unconfirmed.\n- Own Orders screen no longer queries or displays admin_get_orders. It presents the exact sector-attribution blocker instead of exposing Supplier/Reseller records as Own Business. The existing read-only adapter/model is retained but is not routed as sector-owned data.\n- OwnBusinessWorkspaceActivity now constructs these fail-closed controllers.\n- No Supabase schema, RLS, data or privileged operation changed. No tests/build/lint/device checks run; code is NOT VERIFIED.\n\n## Completed checkpoint — OWN-001 Dashboard operational slice
 
 Implemented and connected:
 - Operational KPIs: total, delivered, open and cancelled orders; active/inactive own products.
