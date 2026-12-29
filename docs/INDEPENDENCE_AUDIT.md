@@ -485,3 +485,5 @@ An injectable connection factory and test source were added to verify the redire
 Feature adapters can no longer override the Auth transport's Authorization, apikey, Host, Proxy-Authorization or Cookie headers. The shared Auth client rejects those names case-insensitively before transport access. Range, Prefer and other non-reserved feature headers remain available. This maintains a single owner for session credentials, project key and request host; no feature receives raw tokens.
 
 A focused test source covers reserved-header rejection and confirms the fake transport receives no request. Test was NOT RUN because Gradle/wrapper and Android SDK are unavailable. This remains source-level hardening only; runtime/import/RLS isolation is NOT VERIFIED. No backend/database change.
+
+**Toolchain evidence:** repository JUnit was attempted via `gradle :app:testDebugUnitTest` but could not start (exit 127, Gradle executable missing); wrapper and Android SDK are absent. A temporary Kotlin/JDK probe passed 4 assertions for the fake connection redirect/header primitive only. No repository build, runtime or RLS isolation verification is claimed.
