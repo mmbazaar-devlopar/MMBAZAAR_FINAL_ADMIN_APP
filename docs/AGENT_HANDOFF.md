@@ -429,3 +429,10 @@ Resume with approved checkout intake and Own order lifecycle integration. Do not
 - Added `own_business.orders` and `own_business.order_items` with idempotent copy of complete all-Own legacy orders only. Raw item snapshots are preserved; invalid/missing quantity or unit price is left null rather than guessed.
 - Own Admin order queue, dashboard summary, customer directory and customer collection read/write RPCs now target canonical Own order/product tables after migrations apply. Legacy `public.orders` remains unchanged.
 - Migration `20261229159300_own_business_canonical_orders_and_read_models.sql` is NOT APPLIED to live Supabase. User App/Website checkout still calls `place_order_with_guest_token`, which is absent from the final project. Checkout pricing, delivery, tax/coupon, payment verification and mixed-basket rules remain unresolved; do not invent them.
+
+
+### Own Business actual delivery expense ledger — 2026-12-29
+
+- Own Finance now supports recording actual courier/provider cost against canonical Own orders, with amount, optional provider/tracking reference, note and authenticated actor. The ledger is paginated and exportable to CSV.
+- Actual delivery cost is distinct from customer delivery charge and customer collections. No provider booking, delivery-rate or payer allocation is inferred.
+- Migration `20261229159400_own_business_delivery_expense_ledger.sql` is NOT APPLIED to live Supabase. Source is CODE COMPLETE / NOT VERIFIED.
