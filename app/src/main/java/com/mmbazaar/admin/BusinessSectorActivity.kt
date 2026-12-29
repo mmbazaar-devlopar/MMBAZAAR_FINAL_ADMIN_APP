@@ -86,7 +86,7 @@ class BusinessSectorActivity : Activity() {
         ) { startActivity(Intent(this, OwnBusinessWorkspaceActivity::class.java)) })
         if (canSupplier) root.addView(sectorCard(
             "MM BAZAAR (Supplier)",
-            "সাপ্লায়ার প্রোফাইল, সংযোগ ও Supplier Business",
+            "সাপ্লায়ার প্রোফাইল/ক্যাটালগ অথবা Supplier Orders (role অনুযায়ী)",
             "সাপ্লায়ার ব্যবসায় প্রবেশ"
         ) {
             val target = if (canSupplierProducts) SupplierManagementActivity::class.java else SupplierOrdersActivity::class.java
