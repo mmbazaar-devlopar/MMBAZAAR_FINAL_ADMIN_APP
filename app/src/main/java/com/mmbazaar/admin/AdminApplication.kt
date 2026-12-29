@@ -114,8 +114,7 @@ class AdminApplication : Application() {
         supplierCatalogRepository = SupabaseSupplierCatalogRepository(authClient)
         supplierOrderRepository = SupabaseSupplierOrderRepository(
             authClient,
-            requireNotNull(supplierRepository),
-            requireNotNull(supplierCatalogRepository)
+            requireNotNull(supplierRepository)
         )
         supplierFinanceRepository = SupabaseSupplierFinanceRepository(
             authClient,
