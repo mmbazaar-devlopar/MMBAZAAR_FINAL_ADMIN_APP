@@ -79,7 +79,7 @@ The rows below are target audit scopes, not proof of implementation or independe
 | OWN-003 | Inventory/stock | Own Inventory | Pending audit | Not verified | Not run | NOT VERIFIED |
 | OWN-004 | Purchases/costs | Own Purchases | Pending audit | Not verified | Not run | NOT VERIFIED |
 | OWN-005 | Orders/customers | Own Orders | Source OrdersRepository/OrderMapper/OrderFilterPolicy mapped; Target read-only OwnOrderRepository + admin_get_orders adapter/controller/view | RPC checks private.can_manage_orders(); shared Auth gateway only; no writes | Filter smoke equivalent-domain 4 assertions; JUnit/Android/runtime/RPC tests NOT RUN | IN PROGRESS / NOT VERIFIED |
-| SUP-001 | Supplier management/import | Supplier Management/Imports | Pending audit | Not verified | Not run | NOT VERIFIED |
+| SUP-001 | Supplier management/profile | SupplierManagementActivity + BusinessSectorActivity | Supplier profiles owned by Supplier sector; isolated global sector entry; not embedded in Own Business workspace | Authenticated shared gateway; existing suppliers RLS uses private.can_manage_products(); explicit safe projection excludes credential fields; no secret/API execution writer | No tests/build/runtime checks run | CODE COMPLETE / NOT VERIFIED; secure credential path BLOCKED |
 | SUP-002 | Supplier orders/handoff | Supplier Orders | Pending audit | Not verified | Not run | NOT VERIFIED |
 | SUP-003 | Earned profit/receivable/remittance | Supplier Finance | Pending audit; policy defined in BUSINESS_RULES | Not fully verified | Not run | NOT VERIFIED |
 | RES-001 | Reseller profiles/access | Reseller Management | Pending audit | Not verified | Not run | NOT VERIFIED |
@@ -607,3 +607,8 @@ Own Inventory reads its own-product projection via the guarded admin_get_own_pro
 ## 17. OWN-007 Finance expense write attribution and test boundary — 2026-12-29
 
 Own Finance remains the sole owner of expense list/add and its repository adapter. Expense POST now serializes the resolved authenticated actor ID directly into both `by` and `created_by`; the repository rejects missing identity before network access. No synthetic actor identity or cross-feature writer exists. Finance repository tests cover authenticated payload attribution, missing identity, invalid amounts, invalid page bounds and RLS denial. Controller tests cover validation, search, duplicate-post avoidance after refresh failure, and 50+1 pagination termination. Test sources were repaired and re-read, but JUnit/build/runtime verification is NOT RUN. No backend/schema/data mutation. The Admin/Manager client gate and live `can_manage_finance()` RLS boundary remain unchanged; authenticated positive/negative runtime access tests remain outstanding.
+
+
+## 18. SUP-001 supplier profile and sector route boundary — 2026-12-29
+
+Supplier Business has a dedicated `SupplierManagementActivity` and is entered through `BusinessSectorActivity`. Own Business no longer links directly to Supplier Management; its sector-switch action returns to the global selector. Supplier profile reads/writes use `SupabaseSupplierRepository` through the shared authenticated REST gateway and the existing `suppliers` RLS policy (which delegates to `private.can_manage_products()`). The explicit profile projection omits credential/secret fields. No API credential, automation or accounting writer exists in this client capability. Server-side supplier secret management and supplier API execution remain blocked pending an approved backend contract. No runtime, RLS access-matrix or failure-isolation verification was run.
