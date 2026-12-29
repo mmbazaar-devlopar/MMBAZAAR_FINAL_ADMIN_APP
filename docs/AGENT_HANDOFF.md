@@ -85,7 +85,7 @@ Read-only supplier catalogue code is **CODE COMPLETE / NOT VERIFIED**: supplier/
 
 ## Completed checkpoint — SUP-003 Supplier Orders/Forwarding
 
-Supplier-wise order queue, tracking details, search/status/supplier filters, CSV export and user-initiated WhatsApp order handoff are **CODE COMPLETE / NOT VERIFIED**. It reads canonical per-supplier fulfillment records and does not use the legacy single-supplier table. Supplier status writes and API forwarding remain blocked on approved transition policy and secure API contracts.
+Supplier-wise order queue, tracking details, search/status/supplier filters, CSV export and guarded user-initiated WhatsApp order handoff are **CODE COMPLETE / NOT VERIFIED**. Handoff is available only for unrecorded/explicitly not_ordered supplier rows on non-terminal customer orders; already-tracked and terminal orders cannot be re-forwarded. It reads canonical per-supplier fulfillment records and does not use the legacy single-supplier table. Supplier status writes and API forwarding remain blocked on approved transition policy and secure API contracts.
 
 ## Completed checkpoint — SUP-004 Supplier Earned Profit/Receivable/Remittance
 
