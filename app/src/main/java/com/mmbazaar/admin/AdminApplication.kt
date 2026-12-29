@@ -19,6 +19,7 @@ import com.mmbazaar.admin.feature.ownbusiness.finance.data.SupabaseOwnExpenseRep
 import com.mmbazaar.admin.feature.ownbusiness.finance.domain.OwnExpenseRepository
 import com.mmbazaar.admin.feature.supplier.data.SupabaseSupplierRepository
 import com.mmbazaar.admin.feature.supplier.domain.SupplierRepository
+import com.mmbazaar.admin.feature.supplier.data.SupabaseSupplierCatalogRepository
 
 data class AdminAuthRuntime(
     val sessionCoordinator: AdminSessionCoordinator
@@ -49,6 +50,9 @@ class AdminApplication : Application() {
         private set
 
     var supplierRepository: SupplierRepository? = null
+        private set
+
+    var supplierCatalogRepository: SupabaseSupplierCatalogRepository? = null
         private set
 
     override fun onCreate() {
@@ -82,5 +86,6 @@ class AdminApplication : Application() {
                 ?.principal?.userId
         }
         supplierRepository = SupabaseSupplierRepository(authClient)
+        supplierCatalogRepository = SupabaseSupplierCatalogRepository(authClient)
     }
 }
