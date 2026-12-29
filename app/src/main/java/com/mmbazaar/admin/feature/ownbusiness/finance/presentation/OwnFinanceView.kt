@@ -30,7 +30,8 @@ class OwnFinanceView(context: Context, private val actions: Actions) : ScrollVie
     }
     private val status = TextView(context)
     private val rows = LinearLayout(context).apply { orientation = LinearLayout.VERTICAL }
-    private val loadMoreButton by lazy { button("আরও দেখুন") { actions.loadMore() } }
+    private val addExpenseButton = button("＋ নতুন খরচ যোগ করুন") { showAddDialog() }
+    private val loadMoreButton = button("আরও দেখুন") { actions.loadMore() }
 
     init {
         isFillViewport = true
@@ -38,7 +39,7 @@ class OwnFinanceView(context: Context, private val actions: Actions) : ScrollVie
         body.addView(label("নিজস্ব ব্যবসার Finance", 25f, INK, true))
         body.addView(label("ব্যবসার খরচের হিসাব • Supplier ও Reseller হিসাব এখানে অন্তর্ভুক্ত নয়", 14f, MUTED))
         body.addView(status, spaced())
-        body.addView(button("＋ নতুন খরচ যোগ করুন") { showAddDialog() }, spaced())
+        body.addView(addExpenseButton, spaced())
         body.addView(button("রিফ্রেশ") { actions.reload() }, spaced())
         val search = EditText(context).apply { hint = "বিবরণ বা এন্ট্রি অনুযায়ী খুঁজুন"; setSingleLine(true) }
         search.addTextChangedListener(object : android.text.TextWatcher {
@@ -56,11 +57,12 @@ class OwnFinanceView(context: Context, private val actions: Actions) : ScrollVie
         status.text = when {
             state.loading -> "লোড হচ্ছে…"
             state.saving -> "খরচ সংরক্ষণ হচ্ছে…"
+            state.notice != null -> state.notice + (state.error?.let { "\n$it" } ?: "")
             state.error != null -> state.error
-            state.notice != null -> state.notice
             else -> "মোট ${state.expenses.size}টি খরচের এন্ট্রি"
         }
         status.setTextColor(if (state.error != null) DANGER else MUTED)
+        addExpenseButton.isEnabled = !state.loading && !state.saving
         loadMoreButton.isEnabled = state.hasMore && !state.loading && !state.saving
         loadMoreButton.visibility = if (state.hasMore) VISIBLE else GONE
         rows.removeAllViews()
@@ -78,11 +80,17 @@ class OwnFinanceView(context: Context, private val actions: Actions) : ScrollVie
             card.addView(label("${expense.by} • ${expense.createdAt}", 12f, MUTED))
             rows.addView(card, spaced())
         }
-        if (state.visibleExpenses.isEmpty() && !state.loading) rows.addView(label("কোনো খরচের এন্ট্রি পাওয়া যায়নি।", 14f, MUTED))
+        if (state.visibleExpenses.isEmpty() && !state.loading) {
+            val emptyMessage = if (state.expenses.isEmpty()) "এখনও কোনো খরচের এন্ট্রি নেই।" else "এই অনুসন্ধানের সঙ্গে কোনো খরচ মেলেনি।"
+            rows.addView(label(emptyMessage, 14f, MUTED))
+        }
     }
 
     private fun showAddDialog() {
-        val title = EditText(context).apply { hint = "খরচের বিবরণ"; setSingleLine(true) }
+        val title = EditText(context).apply { hint = "খরচের বিবরণ"
+            setSingleLine(true)
+            filters = arrayOf(android.text.InputFilter.LengthFilter(240))
+            inputType = InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_FLAG_CAP_SENTENCES }
         val amount = EditText(context).apply {
             hint = "পরিমাণ (৳)"
             inputType = InputType.TYPE_CLASS_NUMBER or InputType.TYPE_NUMBER_FLAG_DECIMAL
