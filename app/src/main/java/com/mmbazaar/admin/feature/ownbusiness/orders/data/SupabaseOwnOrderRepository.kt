@@ -103,10 +103,17 @@ class SupabaseOwnOrderRepository(
         return total
     }
 
-    private fun decimalOrZero(row: JSONObject, key: String): BigDecimal =
-        if (row.isNull(key)) BigDecimal.ZERO else {
-            runCatching { BigDecimal(row.get(key).toString()) }.getOrDefault(BigDecimal.ZERO)
+    private fun decimalOrZero(row: JSONObject, key: String): BigDecimal {
+        val raw = row.opt(key)
+        require(raw != null && raw != JSONObject.NULL) {
+            "Order response is missing required $key."
         }
+        return try {
+            BigDecimal(raw.toString())
+        } catch (failure: NumberFormatException) {
+            throw IllegalArgumentException("Order response contains an invalid $key.", failure)
+        }
+    }
 
     private companion object {
         const val ORDERS_RPC = "/rest/v1/rpc/admin_get_orders?select=*"
