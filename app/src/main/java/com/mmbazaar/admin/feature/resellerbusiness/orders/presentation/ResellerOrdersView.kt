@@ -176,6 +176,14 @@ class ResellerOrdersView(context: Context, private val actions: Actions) : Scrol
             append("\nAddress: ").append(order.deliveryAddress)
             if (order.customerNote.isNotBlank()) append("\nNote: ").append(order.customerNote)
             append("\n\nProduct subtotal: ৳").append(money.format(order.productSubtotal))
+            append("\nCustomer collected: ৳").append(money.format(order.customerCollectedTotal))
+            order.collections.forEach { collection ->
+                append("\n  ").append(collection.receivedAt)
+                append(" · ৳").append(money.format(collection.amount))
+                append(" · ").append(collection.paymentMethod)
+                if (collection.reference.isNotBlank()) append(" · Ref: ").append(collection.reference)
+                if (collection.note.isNotBlank()) append("\n    ").append(collection.note)
+            }
             append("\nDelivery policy snapshot: ").append(order.deliveryChargeScopeSnapshot)
             append("\n\nProducts:")
             order.items.forEach { item ->
