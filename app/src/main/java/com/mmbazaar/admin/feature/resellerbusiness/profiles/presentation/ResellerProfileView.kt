@@ -3,10 +3,10 @@ package com.mmbazaar.admin.feature.resellerbusiness.profiles.presentation
 import android.app.AlertDialog
 import android.content.Context
 import android.graphics.Color
+import android.text.InputType
 import android.widget.*
 import com.mmbazaar.admin.feature.resellerbusiness.profiles.domain.ResellerProfile
 import com.mmbazaar.admin.feature.resellerbusiness.profiles.domain.ResellerProfilesState
-import java.text.SimpleDateFormat
 import java.util.Locale
 
 class ResellerProfileView(context: Context, private val actions: Actions) : ScrollView(context) {
@@ -14,7 +14,7 @@ class ResellerProfileView(context: Context, private val actions: Actions) : Scro
         fun reload()
         fun save(
             id: String, name: String, phone: String, whatsapp: String, email: String,
-            address: String, status: String, notes: String
+            address: String, status: String, notes: String, markup: String
         )
         fun changeStatus(profile: ResellerProfile, status: String)
     }
@@ -45,11 +45,15 @@ class ResellerProfileView(context: Context, private val actions: Actions) : Scro
             setTypeface(typeface, 1)
         })
         body.addView(statusText)
-        listOf("রিসেলারের নাম", "ফোন নম্বর", "WhatsApp নম্বর", "ইমেইল", "ঠিকানা", "Admin Note").forEach { hint ->
+        listOf(
+            "রিসেলারের নাম", "ফোন নম্বর", "WhatsApp নম্বর", "ইমেইল",
+            "ঠিকানা", "Reseller Markup % (per-reseller policy)", "Admin Note"
+        ).forEachIndexed { index, hint ->
             body.addView(label(hint))
             fields += EditText(context).apply {
                 this.hint = hint
                 if (hint == "ঠিকানা" || hint == "Admin Note") minLines = 2
+                if (index == 5) inputType = InputType.TYPE_CLASS_NUMBER or InputType.TYPE_NUMBER_FLAG_DECIMAL
             }
             body.addView(fields.last())
         }
@@ -65,7 +69,7 @@ class ResellerProfileView(context: Context, private val actions: Actions) : Scro
                 val values = fields.map { it.text.toString() }
                 actions.save(
                     selectedId, values[0], values[1], values[2], values[3], values[4],
-                    statusKeys[status.selectedItemPosition], values[5]
+                    statusKeys[status.selectedItemPosition], values[6], values[5]
                 )
             }
         })
@@ -120,6 +124,7 @@ class ResellerProfileView(context: Context, private val actions: Actions) : Scro
                     (if (profile.whatsapp.isNotBlank()) " · " + profile.whatsapp else "") +
                     "\n" + profile.email + "\n" + profile.address +
                     "\nStatus: " + profile.status.uppercase(Locale.ROOT) +
+                    "\nPer-reseller markup: " + (profile.markupPercent?.toPlainString() ?: "Not set") + "%" +
                     "\nStatus history: " + profile.history.size + " event(s)"
                 textSize = 14f
                 setTextColor(Color.rgb(30, 41, 59))
@@ -127,9 +132,8 @@ class ResellerProfileView(context: Context, private val actions: Actions) : Scro
             if (profile.history.isNotEmpty()) {
                 card.addView(TextView(context).apply {
                     text = profile.history.take(4).joinToString("\n") { event ->
-                        val previous = event.oldStatus?.uppercase(Locale.ROOT) ?: "NEW"
-                        previous + " → " + event.newStatus.uppercase(Locale.ROOT) +
-                            " · " + event.changedAt +
+                        (event.oldStatus?.uppercase(Locale.ROOT) ?: "NEW") + " → " +
+                            event.newStatus.uppercase(Locale.ROOT) + " · " + event.changedAt +
                             (if (event.note.isBlank()) "" else "\n" + event.note)
                     }
                     textSize = 12f
@@ -149,9 +153,7 @@ class ResellerProfileView(context: Context, private val actions: Actions) : Scro
                             .setTitle("রিসেলার স্ট্যাটাস পরিবর্তন")
                             .setMessage(profile.displayName + " → " + title + "?")
                             .setNegativeButton("বাতিল", null)
-                            .setPositiveButton("নিশ্চিত করুন") { _, _ ->
-                                actions.changeStatus(profile, key)
-                            }
+                            .setPositiveButton("নিশ্চিত করুন") { _, _ -> actions.changeStatus(profile, key) }
                             .show()
                     }
                 })
@@ -166,8 +168,8 @@ class ResellerProfileView(context: Context, private val actions: Actions) : Scro
     private fun edit(profile: ResellerProfile) {
         selectedId = profile.id
         listOf(
-            profile.displayName, profile.phone, profile.whatsapp,
-            profile.email, profile.address, profile.adminNotes
+            profile.displayName, profile.phone, profile.whatsapp, profile.email,
+            profile.address, profile.markupPercent?.toPlainString().orEmpty(), profile.adminNotes
         ).forEachIndexed { index, value -> fields[index].setText(value) }
         status.setSelection(statusKeys.indexOf(profile.status).coerceAtLeast(0))
         statusText.text = "Editing: " + profile.displayName
@@ -181,9 +183,7 @@ class ResellerProfileView(context: Context, private val actions: Actions) : Scro
     }
 
     private fun label(value: String) = TextView(context).apply {
-        text = value
-        textSize = 13f
-        setTextColor(Color.rgb(71, 85, 105))
+        text = value; textSize = 13f; setTextColor(Color.rgb(71, 85, 105))
     }
 
     private fun dp(value: Int) = (value * resources.displayMetrics.density).toInt()
