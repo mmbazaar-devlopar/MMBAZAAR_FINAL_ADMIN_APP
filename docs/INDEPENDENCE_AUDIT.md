@@ -514,3 +514,10 @@ Own Orders remains the canonical owner of its read-only order projection and the
 `SupabaseOwnOrderRepository` remains the sole Target owner of the read-only Own Orders projection. Its pagination loop now rejects a repeated stable order ID before appending a second row, so duplicate/overlapping RPC pages cannot inflate the order collection. A repository regression test source covers a duplicate on page two after a full 500-row page.
 
 No new data writer, RPC, token access, cross-feature import or sector dependency was added. The test source is NOT RUN; runtime failure isolation, Android compilation, live RPC and RLS tests remain NOT VERIFIED. No backend/database change. The UI remains unrouted pending server-side authorization remediation.
+
+
+## CORE-001 token lifetime validation boundary — 2026-12-29
+
+The shared Auth adapter remains the sole owner of token parsing and persistence. It now validates expiry before handing tokens to the token store: a positive expires_in is required when no absolute expiry is supplied; expires_at must be in the future; relative expiry uses checked addition. Invalid lifetime responses fail before persistence. A fake-transport regression test source covers missing, zero and past expiry cases.
+
+No feature token access, duplicate Auth client, backend call or business-data writer was added. JUnit/Gradle/Android compile, runtime refresh and RLS tests remain NOT RUN / NOT VERIFIED. No backend/database change. CORE-001 independence remains NOT VERIFIED.
