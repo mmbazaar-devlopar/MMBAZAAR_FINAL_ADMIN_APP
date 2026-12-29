@@ -1102,3 +1102,8 @@ Still incomplete: authenticated reseller account binding, client-safe per-resell
 - Located the original gold MM BAZAAR shopping-bag image in the Main Website brand assets and copied the exact image into Admin App drawable-nodpi. Shared branded headers and Android launcher/round icons now reference that golden asset.
 - Preserved authentication, session restoration and permission routing. Source change commit: `e82d44f4a6075107edf0b8a4867390bd347d6dcd` (following the login/header/manifest commits `3f664246668ea639f8fe0ea53ce0cd4c49f8ee2a`, `07e2d83f439e88dcab6248908bf6a019aa1dba5b`, `bab4d0662d16aa0af7884c29b16e12016166eb8a`).
 - Build and device rendering remain NOT VERIFIED; owner had paused routine builds/device checks.
+
+## Curved bottom navigation — 2026-12-29
+- Replaced the plain rectangular bottom bar with a custom curved white dock and raised center floating Businesses action.
+- Added clear Overview, Businesses (floating), Admin (permission-gated), and Sign out controls; section navigation still scrolls to the existing dashboard sections and does not create duplicate business workflows.
+- Source commit: `a778021c75ff41d13afcfafabf1ad66fd54f4aa7`. APK build and device layout verification pending.
