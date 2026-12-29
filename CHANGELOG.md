@@ -199,3 +199,8 @@
 - Exact retries return the original receipt; conflicting payload reuse is rejected. The request record and collection write are atomic.
 - Live migration is pending the production approval gate. No tests, build, lint or device checks were run under the current owner instruction.
 \n\n## 2026-12-29 — Admin login and first dashboard visual refresh\n- Redesigned the launch login screen with branded dark gradient header, Bengali welcome copy, elevated sign-in card, improved input styling and clear secure-access footer. Existing authentication and access policy were preserved.\n- Redesigned the first post-login screen into a visual dashboard with separate Own Business, Supplier Business and Reseller Business cards and permission-gated admin tools. Existing navigation and role checks were preserved.\n- UI source not verified; no business logic or database changes included.\n
+## 2026-12-29 — MM BAZAAR brand identity
+- Added the shared official MM BAZAAR logo resource and reusable branded header.
+- Applied consistent logo branding to all top-level Admin App screens and configured the launcher icon for the system launch screen.
+- No business logic or backend changes.
+
