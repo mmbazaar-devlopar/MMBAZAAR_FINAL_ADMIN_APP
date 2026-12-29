@@ -27,3 +27,9 @@ Backend settings are stored in `reseller_business.policy_settings`, with private
 - Source product provenance is represented as a versioned snapshot contract, not a direct dependency on Own/Supplier repositories or tables. Source product ownership remains explicit.
 - Backend `reseller_business.catalogue_products` and guarded Admin RPCs own publication and pricing calculation. Reseller policy configuration gates publication; source price, markup, customer price and delivery override remain separate fields.
 - Current UI supports manual snapshot entry. Automated source feed adapters and downstream App/Website publication are not yet implemented.
+
+
+## Reseller source integration (2026-12-29)
+- `integration/catalogue/ResellerSourceCatalogueSync` is a neutral adapter that reads Own and Supplier through guarded source RPCs and writes snapshots through a Reseller-owned RPC. It imports neither sector's repositories nor domain models.
+- Source provenance and price basis are explicit: Own catalogue price vs Supplier purchase cost. Source refresh does not overwrite Reseller policy overrides or publication state; source deactivation unpublishes the Reseller projection.
+- This integration currently feeds the Admin App's Reseller catalogue only. Downstream Reseller App and Website publication remains a separate pending integration.
