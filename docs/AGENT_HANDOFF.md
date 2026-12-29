@@ -484,3 +484,10 @@ Target `SupabaseOwnOrderRepository` now rejects duplicate order IDs within/acros
 Implementation commit: `b81a9865e4462198ec09ec758d7462634faaf242`; test commit: `1d42baeb75c6d3ac51953d7e61bf14fbbef3b908`. Both files were reread from Target `main` and matched after write. JUnit/Gradle/Android compile, live RPC/RLS and runtime tests remain NOT RUN; no backend/database/production changes.
 
 Next: continue the earliest unblocked capability batch from the tracker. OWN-005 remains read-only and unrouted pending verified server-side authorization; do not add mutation actions or infer payment/revenue from order status.
+
+
+## 23. CORE-001 invalid token lifetime rejection — 2026-12-29
+
+SupabaseAuthClient.parseTokens now rejects missing/non-positive relative expiry, expired absolute expiry and overflow in relative expiry arithmetic before storing the token pair. Added a fake-transport regression test for missing expires_in, zero lifetime and past expires_at.
+
+Target implementation commit: 380a940bcba6549a33a7bc89bf28b98bdf58a5c4; test commit: 6da1a3af029ae80815a0a200372a95320954a989. Both files were fetched after write and verified. JUnit/Gradle/Android build remain NOT RUN because Gradle and Android SDK are unavailable. No live Auth call or backend/database/production change. CORE-001 remains NOT VERIFIED; business workspace stays closed pending server-side identity remediation and RLS verification.
