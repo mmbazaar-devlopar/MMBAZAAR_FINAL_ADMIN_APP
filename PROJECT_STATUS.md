@@ -667,3 +667,8 @@ Inventory now includes current own stock and stock value, guarded stock adjustme
 ### OWN-004 Purchases — CODE COMPLETE / NOT VERIFIED
 
 Purchase entry, validation and guarded purchase RPC remain in place. Added recent purchase history from the deployed inventory summary RPC (maximum 100 rows), search across product/vendor/invoice/note, post-write history refresh, purchase detail cards and CSV export. The guarded purchase RPC remains the only stock and weighted-average cost writer. No edit/delete of immutable ledger records. No tests/builds run per owner instruction.
+
+
+### OWN-005 Orders — read-only capability CODE COMPLETE / NOT VERIFIED
+
+Expanded item-aware search, added completed/returned/refunded/failed filters, retained read-only customer/order/item/status-history detail, and added CSV order export. Customer order totals are not represented as cash or revenue. Order mutation/refund/delete and Supplier fulfillment actions remain blocked until their business ownership and guarded backend contracts are approved. No tests/builds run per owner instruction.
