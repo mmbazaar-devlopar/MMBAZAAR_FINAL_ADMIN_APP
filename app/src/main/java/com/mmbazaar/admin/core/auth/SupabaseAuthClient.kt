@@ -22,8 +22,20 @@ data class SupabaseProjectConfig(
     val publishableKey: String
 ) {
     init {
-        require(projectUrl.startsWith("https://", ignoreCase = true)) {
-            "Supabase project URL must use HTTPS"
+        require(projectUrl == projectUrl.trim()) {
+            "Supabase project URL must not contain surrounding whitespace"
+        }
+        val parsedUrl = runCatching { java.net.URI(projectUrl) }.getOrNull()
+        require(
+            parsedUrl != null &&
+                parsedUrl.scheme.equals("https", ignoreCase = true) &&
+                !parsedUrl.host.isNullOrBlank() &&
+                parsedUrl.userInfo == null &&
+                parsedUrl.query == null &&
+                parsedUrl.fragment == null &&
+                parsedUrl.path.orEmpty() in setOf("", "/")
+        ) {
+            "Supabase project URL must be an HTTPS origin without credentials, path, query or fragment"
         }
         require(publishableKey.isNotBlank()) { "Supabase publishable key is required" }
     }
