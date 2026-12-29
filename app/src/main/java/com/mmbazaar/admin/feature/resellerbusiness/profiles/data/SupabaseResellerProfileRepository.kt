@@ -7,6 +7,7 @@ import com.mmbazaar.admin.feature.resellerbusiness.profiles.domain.ResellerProfi
 import com.mmbazaar.admin.feature.resellerbusiness.profiles.domain.ResellerStatusHistoryItem
 import org.json.JSONArray
 import org.json.JSONObject
+import java.math.BigDecimal
 
 class SupabaseResellerProfileRepository(private val gateway: AuthenticatedSupabaseRestGateway) {
     suspend fun load(): List<ResellerProfile> {
@@ -30,6 +31,7 @@ class SupabaseResellerProfileRepository(private val gateway: AuthenticatedSupaba
             .put("address", profile.address)
             .put("status", profile.status)
             .put("admin_notes", profile.adminNotes)
+            .put("markup_percent", profile.markupPercent?.toPlainString() ?: JSONObject.NULL)
         val response = gateway.executeAuthenticated(
             AuthenticatedSupabaseRequest(
                 "POST", "/rest/v1/rpc/admin_save_reseller_profile",
@@ -62,7 +64,8 @@ class SupabaseResellerProfileRepository(private val gateway: AuthenticatedSupaba
             adminNotes = json.optString("admin_notes"),
             createdAt = json.optString("created_at"),
             updatedAt = json.optString("updated_at"),
-            history = history
+            history = history,
+            markupPercent = json.optString("markup_percent").toBigDecimalOrNull()
         )
     }
 
