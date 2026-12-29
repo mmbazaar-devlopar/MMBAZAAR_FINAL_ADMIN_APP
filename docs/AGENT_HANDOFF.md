@@ -57,16 +57,16 @@ This is a binding owner decision. Reconcile implementation and feature acceptanc
 - Status labels: `CODE IN PROGRESS`, `CODE COMPLETE / NOT VERIFIED`, `BLOCKED`.
 - Update tracker/status/handoff only at meaningful module boundaries.
 
-## Latest owner-separation implementation — Own Dashboard and Orders fail-closed (2026-12-29)\n\n- Own Dashboard now reads only the Own product directory and displays active/inactive/total Own products. Removed all order-derived counts, customer counts, GMV, popular items, recent orders and order CSV because the current admin_get_orders RPC returns all Admin-managed sectors and source/order_source ownership mapping is unconfirmed.\n- Own Orders screen no longer queries or displays admin_get_orders. It presents the exact sector-attribution blocker instead of exposing Supplier/Reseller records as Own Business. The existing read-only adapter/model is retained but is not routed as sector-owned data.\n- OwnBusinessWorkspaceActivity now constructs these fail-closed controllers.\n- No Supabase schema, RLS, data or privileged operation changed. No tests/build/lint/device checks run; code is NOT VERIFIED.\n\n## Completed checkpoint — OWN-001 Dashboard operational slice
+## Latest owner-separation implementation — Own Dashboard and Orders fail-closed (2026-12-29)
 
-Implemented and connected:
-- Operational KPIs: total, delivered, open and cancelled orders; active/inactive own products.
-- Distinct customer count by non-empty phone number and average/total GMV-style customer order value.
-- Order status breakdown, top-five ordered items based on item quantity, recent orders and shareable CSV order report.
-- Dashboard is the initial Own Business workspace screen, with refresh and Orders/Products shortcuts.
-- Uses the existing authenticated Own Orders and Own Products repositories. No new backend schema or privileged writes.
-- Status: operational slice CODE COMPLETE / NOT VERIFIED.
-- Financial executive summary is separately BLOCKED pending a confirmed canonical backend summary contract. Do not infer cash, revenue, profit, supplier COD or supplier commission from GMV.
+- Own Dashboard now reads only the Own product directory and displays active/inactive/total Own products. Removed all order-derived counts, customer counts, GMV, popular items, recent orders and order CSV because the current admin_get_orders RPC returns all Admin-managed sectors and source/order_source ownership mapping is unconfirmed.
+- Own Orders screen no longer queries or displays admin_get_orders. It presents the exact sector-attribution blocker instead of exposing Supplier/Reseller records as Own Business. The existing read-only adapter/model is retained but is not routed as sector-owned data.
+- OwnBusinessWorkspaceActivity now constructs these fail-closed controllers.
+- No Supabase schema, RLS, data or privileged operation changed. No tests/build/lint/device checks run; code is NOT VERIFIED.
+
+## Superseded checkpoint — OWN-001 Dashboard
+
+The earlier all-orders operational dashboard was narrowed on 2026-12-29 after the owner made complete sector separation explicit. It no longer displays any order-derived figures or order rows. Current implementation is an Own-products-only catalogue overview; all order-derived dashboard metrics and reports remain blocked until the backend provides verified Own-only order attribution. See the latest owner-separation implementation above.
 
 ## Completed checkpoint — SUP-001 Supplier Management
 
