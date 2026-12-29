@@ -69,3 +69,12 @@ Applied to approved Supabase project `bxffcrmelmrtircrmipp`:
 Migrations: `20261229130000_reseller_per_reseller_catalogue_eligibility.sql`, `20261229131000_reseller_pricing_scope_publish_gate.sql`, `20261229132000_reseller_access_delivery_override_and_source_reconcile.sql`.
 
 External Reseller client access is not yet implemented. Do not grant public/anon execution to these Admin RPCs or expose source base price/supplier cost; authenticated Reseller identity binding and a separate safe projection are still required.
+
+
+
+## Reseller policy-driven assignment reconciliation — 2026-12-29
+- Applied migration `20261229133000_reseller_policy_assignment_reconciliation.sql` to approved project `bxffcrmelmrtircrmipp`.
+- Saving a pricing policy now reconciles existing eligible reseller/product assignments against the selected global, per-reseller, per-product or per-reseller-product scope and recalculates customer prices from the current authoritative source base price.
+- Assignments with missing/out-of-range effective markup are disabled and their customer price is cleared (fail-closed). The existing assignment markup is retained as the effective value only for per-reseller-product scope.
+- Saving delivery policy refreshes eligible assignments that do not have an explicit per-reseller/product delivery override. Explicit overrides are preserved.
+- Payout policy changes remain configuration-only; no payout/order ledger exists yet.
