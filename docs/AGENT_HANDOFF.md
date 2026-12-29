@@ -111,5 +111,15 @@ Implemented:
 
 Status: read-only activity and zero-stock alert slice **CODE COMPLETE / NOT VERIFIED**. No backend/schema/data changes.
 
+## Completed checkpoint — CORE-001/CORE-002 Authentication and role-aware routing
+
+- Existing Supabase Auth adapter, Android Keystore token store, serialized session coordinator and identity resolver are connected through `AdminApplication` and `MainActivity`.
+- Admin sign-in requires explicit unblocked identity. MainActivity now opens the sector chooser for any principal with an approved action route, not only Admin.
+- BusinessSectorActivity routes by current action policy: Own Business requires product + order access; Supplier Business routes product-capable roles to Supplier Management and order-only roles directly to Supplier Orders. Admin People and Activity routes remain Admin-only.
+- Sign-in copy explicitly states that Staff login is currently blocked by the live staff self-read RLS gap. The client staff identity projection is retained, but no client-only bypass or production RLS change was introduced.
+- Reseller remains disabled pending a verified role/data contract.
+
+Status: Admin Auth/session and role-aware routing **CODE COMPLETE / NOT VERIFIED**. Staff login **BLOCKED** on approved staff self-read RLS; Reseller **BLOCKED** on access/business contract.
+
 ## Next action
-Continue CORE-001 authentication/session integration from the existing authorization contract. Keep staff self-read blocked until an approved RLS contract exists; do not modify production Auth/RLS or expose staff login based on client-only checks.
+Continue the next independently ready Own Business capability from the existing tracker. Keep OWN-006 sales recognition, collection mutations and delivery execution blocked until canonical backend contracts and payer rules exist. Do not repeat completed module audits.
