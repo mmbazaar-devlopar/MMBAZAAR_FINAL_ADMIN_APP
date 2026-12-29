@@ -95,63 +95,67 @@ This policy defines accounting recognition and separation only. It does not impl
 
 ## 4. MM BAZAAR (Reseller) — confirmed business model
 
-### 4.1 Order acquisition
-- A reseller independently collects orders from their own customers.
-- Reseller submits those customer orders to MM BAZAAR.
-- Reseller is not using the public User App/Website as the primary order collection path in the confirmed model.
+### 4.1 Product eligibility and catalogue source
+- The MM BAZAAR Reseller model in the Admin App determines which products are available to resellers and publishes that approved catalogue to the MM BAZAAR Reseller App and Reseller Website.
+- Eligible products may be MM BAZAAR Own Business products or supplier-owned products. Preserve the canonical product owner/source (Own or the exact supplier) throughout catalogue, order and financial records. Do not copy supplier-owned products into Own Business or change their ownership.
+- For supplier-owned products, the MM BAZAAR Supplier model provides the authoritative base/supply price to the Reseller model. For MM BAZAAR-owned products, the Own Business model provides the applicable base price. The Reseller model must not invent or overwrite either source price.
+- Product eligibility, reseller visibility and publication state are controlled by the MM BAZAAR Reseller model. Resellers see only products approved for their own access.
 
-### 4.2 Customer payment
-- MM BAZAAR collects the customer's payment.
-- Do not record customer payment as collected by the reseller.
-- Payment collection channel, COD/prepaid options and exact operational process must be checked against current business practice before implementation.
+### 4.2 Reseller percentage and customer pricing
+- Each reseller applies a percentage markup above the base/supply price provided by the relevant MM BAZAAR model. The reseller-facing App/Website displays the resulting customer price.
+- Formula: customer product price = authoritative base/supply price × (1 + reseller percentage / 100).
+- Preserve base/supply price, reseller percentage and calculated customer product price as distinct values. Snapshot all three on each submitted/accepted order so later base-price or reseller-percentage changes do not rewrite historical orders.
+- Reseller percentage is reseller margin, not a change to MM BAZAAR's base price. The reseller cannot edit the source base/supply price.
+- The Admin Reseller model controls the product's source price and the reseller's configured percentage policy/limits. No minimum, maximum or per-product versus per-reseller percentage scope is assumed beyond the configuration actually confirmed in the backend.
 
-### 4.3 Pricing
-- MM BAZAAR provides a fixed base/supply price for the product.
-- Reseller adds their own margin.
-- Customer-facing price = MM BAZAAR base price + reseller-added margin, subject to separately defined delivery/discount/adjustment rules.
-- Reseller cannot modify MM BAZAAR's base price.
-- Store base price and reseller margin snapshots on each accepted order so later catalogue price changes do not rewrite historical order economics.
+### 4.3 Order submission and intake
+- A reseller receives customer orders through their MM BAZAAR Reseller App or Reseller Website and submits each order to MM BAZAAR.
+- MM BAZAAR may also receive reseller orders through its official WhatsApp order channel. Such an order must be identified and recorded as a Reseller Business order with the correct reseller attribution; WhatsApp intake must not silently become an Own or Supplier order.
+- Every reseller-submitted order is deposited into the separate MM BAZAAR Reseller model queue in the Final Admin App.
+- Preserve reseller identity, customer/contact and delivery details, source channel (Reseller App, Reseller Website or MM BAZAAR WhatsApp), product owner/source, product identifiers, quantities and order-time price snapshots.
+- Validate that the reseller is authorized and that each product is currently eligible for that reseller before accepting the order. Enforce this on the trusted backend, not only in the client.
+- Do not treat an order submission or WhatsApp message as accepted, paid, dispatched or delivered unless the corresponding event is actually confirmed and recorded.
 
-### 4.4 Illustrative example
-Base price: BDT 500.  
-Reseller-added margin: BDT 100.  
-Customer price before separately defined delivery/discount adjustments: BDT 600.  
-Illustrative attribution: BDT 500 to MM BAZAAR and BDT 100 reseller margin.
+### 4.4 Fulfilment and customer collection
+- The MM BAZAAR Reseller model is responsible for arranging and carrying out product delivery to the customer and for collecting the customer's payment.
+- The reseller does not collect the customer's payment in this confirmed model. Customer payment collected by MM BAZAAR must be recorded in the Reseller Business collection ledger, not the reseller's personal collection.
+- Delivery charge is borne by the reseller at order time. It must be represented as a distinct order-time delivery amount and reseller-borne cost/charge, separate from product base price and reseller percentage/margin. Do not silently add it to MM BAZAAR base entitlement or reseller margin.
+- Record delivery charge responsibility and its order-time snapshot with the order. Do not assume an unconfirmed delivery carrier, delivery rate, deduction method or accounting treatment beyond the reseller-borne responsibility confirmed here.
 
-This example is not a final settlement formula. Do not assume when reseller margin becomes payable or what deductions apply until settlement policy is confirmed.
+### 4.5 MM BAZAAR entitlement and reseller payout
+- After customer payment is collected, MM BAZAAR retains its predetermined base/supply price entitlement. The remaining amount attributable to the reseller is payable to that reseller.
+- MM BAZAAR pays the reseller's payable through bKash, Nagad or cash.
+- Track customer collection, MM BAZAAR base-price entitlement, reseller margin/payable, delivery charge/cost and actual payout as separate records and amounts. Never classify reseller margin as MM BAZAAR revenue.
+- A payout must be reconciled against the relevant reseller payable; do not record the same amount as both new expense and settlement, and do not count customer collection again as payout.
+- The owner has confirmed the sequence and available payout channels, but has not defined exact payable eligibility timing, deductions, partial-payment allocation, refund/reversal handling or reconciliation rules. Those cases remain OPEN until explicitly defined; do not invent formulas.
 
-### 4.5 Data and access
-- A reseller can access only their own profile, customers and orders, subject to approved product visibility.
-- A reseller cannot access another reseller's private data.
-- MM BAZAAR admin controls reseller approval, activation and base product price.
-- Financial records must distinguish customer collection, MM BAZAAR base-price entitlement and reseller margin/payable.
+### 4.6 Data and access
+- A reseller can access only their own profile, approved product catalogue, customers and orders.
+- A reseller cannot access another reseller's private data, order details or financial records.
+- MM BAZAAR Admin controls reseller approval/activation, product eligibility, source/base price visibility and applicable reseller pricing configuration.
+- Own, Supplier and Reseller records, repositories, screens, workflows, permissions and ledgers remain separate even when a Reseller order contains a product sourced from Own or Supplier Business. Product source attribution must be preserved.
 
 ## 5. Reseller operational flow
 
 Confirmed:
-Reseller sources customer order → submits to MM BAZAAR → MM BAZAAR administers the order → MM BAZAAR collects customer payment.
+MM BAZAAR Admin Reseller model selects/publishes eligible Own and Supplier products → relevant Own/Supplier model supplies the authoritative base price → reseller applies percentage markup and lists the product in their Reseller App/Website → customer places order → reseller submits order through Reseller App, Reseller Website or MM BAZAAR WhatsApp → order enters the separate Admin Reseller model → MM BAZAAR Reseller model fulfils/delivers and collects customer payment → MM BAZAAR retains its predetermined base/supply price → remaining reseller amount is paid by bKash, Nagad or cash. Reseller bears delivery charge at order time.
 
-To be verified before detailed fulfillment implementation:
-- Who physically packs the product?
-- Who books and manages the courier?
-- Who handles delivery failure and return pickup?
-
-The prior architecture proposal assumed MM BAZAAR would manage packaging, courier and delivery, but the business owner has not explicitly confirmed those operational details. Treat them as OPEN, not binding facts.
+The reseller channel is a distinct order and financial owner. A product's source owner (Own or Supplier) remains recorded as product provenance and base-price authority; it does not move the reseller order into the Own or Supplier order queue.
 
 ## 6. Open business decisions — do not implement assumptions
 
-1. Reseller margin: can reseller choose any margin, or is there a minimum/maximum or admin cap?
-2. When reseller margin is payable: order accepted, shipped, delivered, customer payment collected, or after return window?
-3. Who bears delivery charge and how is it shown to the customer?
-4. How are discounts, coupons and partial refunds allocated between base price and reseller margin?
-5. How are failed delivery, cancellation, return and exchange reflected in reseller payable?
-6. Is reseller payout manual or automated, and which channels are supported?
-7. Can a reseller edit an order after submission, and until which status?
-8. Is there a reseller-facing app/portal now, or is this Admin App only? If a portal is planned, define its separate access contract.
-9. What customer data is required and what privacy/consent process applies when a reseller submits an order?
-10. What exact packing, courier booking and delivery responsibilities apply?
+1. Reseller percentage: is it configured per reseller, per product, per reseller-product combination, or globally, and what minimum/maximum/cap applies?
+2. Exact timing when reseller payable becomes eligible for payout, including delivery completion and any return window.
+3. How the reseller-borne delivery charge is collected/paid at order time, the configured amount/rate, carrier payment flow and whether it is included in customer checkout total or separately shown. Do not treat the confirmed payer as an unconfirmed pricing formula.
+4. How discounts, coupons, partial refunds and price adjustments are allocated between MM BAZAAR base entitlement and reseller margin.
+5. How failed delivery, cancellation, return and exchange affect customer collection, delivery charge and reseller payable.
+6. How partial, excess, disputed or unmatched reseller payouts are reconciled and adjusted.
+7. Whether a reseller can edit/cancel an order after submission and until which confirmed status.
+8. Exact WhatsApp intake verification and reseller identity matching process, including how orders are attributed when the sender identity is ambiguous.
+9. Required customer data, consent and privacy process for reseller-submitted customer details.
+10. Detailed courier booking, delivery tracking, failed-delivery and return-pickup operational steps, beyond the confirmed MM BAZAAR delivery responsibility.
 
-Supplier-side unresolved cases remain OPEN where source agreement/business rules do not define refund, return, cancellation-after-delivery, commission reversal, settlement adjustment or dispute behavior. Delivery charge is configured per applicable supplier product in the MM BAZAAR Supplier model, passed to the User App and Website as a distinct customer-facing charge, and borne/tracked by the Supplier model. The configured amount is product-specific; no default amount or supplier-remittance deduction rule is implied. Do not infer a formula.
+Supplier-side unresolved cases remain OPEN where source agreement/business rules do not define refund, return, cancellation-after-delivery, commission reversal, settlement adjustment or dispute behavior. Supplier product delivery charge remains configured per applicable product in the Supplier model, passed to User App and Website and borne/tracked by Supplier Business. Do not conflate that Supplier delivery rule with the separately confirmed Reseller-borne delivery charge.
 
 ## 7. Financial invariants
 
