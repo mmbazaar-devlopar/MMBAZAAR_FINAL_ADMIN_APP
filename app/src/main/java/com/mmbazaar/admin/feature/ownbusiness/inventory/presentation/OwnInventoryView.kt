@@ -32,6 +32,7 @@ class OwnInventoryView(
     private val status = TextView(context)
     private val summary = TextView(context)
     private val products = LinearLayout(context).apply { orientation = LinearLayout.VERTICAL }
+    private val movements = LinearLayout(context).apply { orientation = LinearLayout.VERTICAL }
 
     init {
         isFillViewport = true
@@ -54,6 +55,8 @@ class OwnInventoryView(
         })
         content.addView(search, spaced())
         content.addView(products, spaced())
+        content.addView(label("স্টক মুভমেন্ট ইতিহাস", 20f, INK, true), spaced())
+        content.addView(movements, spaced())
         addView(content)
     }
 
@@ -73,6 +76,7 @@ class OwnInventoryView(
                 "স্টক মূল্য (বর্তমান গড় ক্রয়মূল্য): ৳ ${it.stockValue.toPlainString()}"
         }.orEmpty()
         products.removeAllViews()
+        movements.removeAllViews()
         if (!state.isLoading && !state.permissionDenied) {
             state.visibleProducts.forEach { product ->
                 val card = LinearLayout(context).apply {
@@ -100,13 +104,42 @@ class OwnInventoryView(
                 products.addView(card, spaced())
             }
         }
-        products.addView(
-            label(
-                "ক্রয় ও স্টক সমন্বয়ের ইতিহাস backend ledger-এ সংরক্ষিত। ঐতিহাসিক পণ্যের মালিকানা snapshot যাচাই না হওয়া পর্যন্ত তালিকা দেখানো হচ্ছে না।",
-                13f, MUTED
-            ),
-            spaced()
-        )
+        if (state.isLoading) {
+            movements.addView(label("মুভমেন্ট ইতিহাস লোড হচ্ছে…", 13f, MUTED), spaced())
+        } else if (state.visibleMovements.isEmpty()) {
+            movements.addView(label("এই অনুসন্ধানে কোনো ক্রয় বা স্টক সমন্বয় পাওয়া যায়নি।", 13f, MUTED), spaced())
+        } else {
+            state.visibleMovements.forEach { movement ->
+                val isPurchase = movement.type == "purchase"
+                val card = LinearLayout(context).apply {
+                    orientation = LinearLayout.VERTICAL
+                    background = cardBackground()
+                    setPadding(dp(14), dp(12), dp(14), dp(12))
+                }
+                card.addView(label(
+                    "${if (isPurchase) "ক্রয়" else "স্টক সমন্বয়"} • ${movement.productTitle}",
+                    15f, INK, true
+                ))
+                val quantityText = if (isPurchase) "+${movement.quantity}" else movement.quantity.toString()
+                card.addView(label("পরিমাণ: $quantityText ইউনিট", 13f, if (movement.quantity < 0) DANGER else MUTED))
+                if (movement.stockBefore != null && movement.stockAfter != null) {
+                    card.addView(label("স্টক: ${movement.stockBefore} → ${movement.stockAfter}", 13f, MUTED))
+                }
+                if (isPurchase) {
+                    card.addView(label(
+                        "একক ক্রয়মূল্য: ৳ ${movement.unitCost.toPlainString()} • মোট: ৳ ${movement.totalCost?.toPlainString().orEmpty()}",
+                        13f, MUTED
+                    ))
+                    if (movement.vendorName.isNotBlank()) card.addView(label("সরবরাহকারী: ${movement.vendorName}", 12f, MUTED))
+                    if (movement.invoiceRef.isNotBlank()) card.addView(label("ইনভয়েস: ${movement.invoiceRef}", 12f, MUTED))
+                } else {
+                    card.addView(label("সমন্বয়ের সময়কার একক গড় ক্রয়মূল্য: ৳ ${movement.unitCost.toPlainString()}", 12f, MUTED))
+                }
+                if (movement.reason.isNotBlank()) card.addView(label("কারণ/নোট: ${movement.reason}", 12f, MUTED))
+                card.addView(label(movement.createdAt, 11f, MUTED))
+                movements.addView(card, spaced())
+            }
+        }
     }
 
     private fun showAdjustmentDialog(product: OwnInventoryProduct) {
