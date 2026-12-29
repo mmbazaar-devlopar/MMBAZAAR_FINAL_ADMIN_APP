@@ -4,6 +4,7 @@ import com.mmbazaar.admin.core.auth.AuthenticatedSupabaseRequest
 import com.mmbazaar.admin.core.auth.AuthenticatedSupabaseRestGateway
 import com.mmbazaar.admin.core.auth.SupabaseHttpException
 import com.mmbazaar.admin.feature.ownbusiness.inventory.domain.OwnInventoryProduct
+import com.mmbazaar.admin.feature.ownbusiness.inventory.domain.OwnInventoryMovement
 import com.mmbazaar.admin.feature.ownbusiness.inventory.domain.OwnInventoryRepository
 import com.mmbazaar.admin.feature.ownbusiness.inventory.domain.OwnInventorySnapshot
 import com.mmbazaar.admin.feature.ownbusiness.inventory.domain.OwnInventorySummary
@@ -61,7 +62,63 @@ class SupabaseOwnInventoryRepository(
                 total.add(product.purchaseUnitCost.multiply(BigDecimal.valueOf(product.stock.toLong())))
             }
         )
-        return OwnInventorySnapshot(products = products, summary = summary)
+        val movementResponse = gateway.executeAuthenticated(
+            AuthenticatedSupabaseRequest(
+                method = "POST",
+                pathAndQuery = OWN_INVENTORY_SUMMARY_RPC_PATH,
+                body = "{}"
+            )
+        )
+        requireSuccess(movementResponse.statusCode)
+        val ledger = JSONObject(movementResponse.body)
+        val movements = mutableListOf<OwnInventoryMovement>()
+        val purchases = ledger.optJSONArray("purchases") ?: JSONArray()
+        for (index in 0 until purchases.length()) {
+            val row = purchases.optJSONObject(index) ?: continue
+            val id = row.optString("id").trim()
+            val productId = row.optString("product_id").trim()
+            if (id.isBlank() || productId.isBlank()) continue
+            movements += OwnInventoryMovement(
+                id = id,
+                productId = productId,
+                productTitle = row.optString("product_title").trim().ifBlank { "নামহীন পণ্য" },
+                type = "purchase",
+                quantity = row.optInt("quantity", 0),
+                unitCost = decimalOrZero(row, "unit_cost"),
+                totalCost = decimalOrZero(row, "total_cost"),
+                stockBefore = null,
+                stockAfter = null,
+                vendorName = row.optString("vendor_name").trim(),
+                invoiceRef = row.optString("invoice_ref").trim(),
+                reason = row.optString("note").trim(),
+                createdAt = row.optString("created_at")
+            )
+        }
+        val adjustments = ledger.optJSONArray("adjustments") ?: JSONArray()
+        for (index in 0 until adjustments.length()) {
+            val row = adjustments.optJSONObject(index) ?: continue
+            val id = row.optString("id").trim()
+            val productId = row.optString("product_id").trim()
+            if (id.isBlank() || productId.isBlank()) continue
+            movements += OwnInventoryMovement(
+                id = id,
+                productId = productId,
+                productTitle = row.optString("product_title").trim().ifBlank { "নামহীন পণ্য" },
+                type = "adjustment",
+                quantity = row.optInt("quantity_delta", 0),
+                unitCost = decimalOrZero(row, "unit_cost_snapshot"),
+                totalCost = null,
+                stockBefore = row.optInt("stock_before"),
+                stockAfter = row.optInt("stock_after"),
+                reason = row.optString("reason").trim(),
+                createdAt = row.optString("created_at")
+            )
+        }
+        return OwnInventorySnapshot(
+            products = products,
+            summary = summary,
+            movements = movements.sortedByDescending { it.createdAt }
+        )
     }
 
     override suspend fun adjustStock(productId: String, quantityDelta: Int, reason: String): String {
@@ -94,6 +151,7 @@ class SupabaseOwnInventoryRepository(
 
     private companion object {
         const val OWN_PRODUCTS_RPC_PATH = "/rest/v1/rpc/admin_get_own_products"
+        const val OWN_INVENTORY_SUMMARY_RPC_PATH = "/rest/v1/rpc/admin_get_own_inventory_summary"
         const val PAGE_SIZE = 500
         const val ADJUST_STOCK_RPC = "/rest/v1/rpc/admin_adjust_own_product_stock"
     }
