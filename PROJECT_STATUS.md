@@ -946,8 +946,8 @@ Still incomplete: authenticated reseller account binding, client-safe per-resell
 ## Remaining Own Business canonical data isolation
 
 - Canonical Own product and inventory source migration code is now committed: `own_business.products`, `own_business.inventory_purchases` and `own_business.inventory_adjustments`; legacy public tables are preserved and `public.products` is retained only as a neutral storefront mirror. These migrations are not live-applied.
-- Own order/customer/collection projections remain transitional read-only joins to `public.orders`; canonical `own_business.orders` and `own_business.order_items` plus User App/Website intake integration are still required.
-- Next Own task is the canonical Own order store and approved checkout integration. No destructive migration or client breakage.
+- Canonical `own_business.orders` and `own_business.order_items` source/read-model migration is now committed, including safe all-Own legacy import; migration is not live-applied. Admin order/customer/collection code targets canonical Own tables after application.
+- User App/Website checkout intake and lifecycle writes remain blocked on the absent final-project checkout RPC and unresolved delivery/price/tax/coupon/payment/mixed-basket rules. No destructive migration or client breakage.
 
 
 ## 2026-12-29 — Own canonical product and inventory source
