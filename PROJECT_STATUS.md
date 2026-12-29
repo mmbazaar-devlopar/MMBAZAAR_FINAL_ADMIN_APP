@@ -21,13 +21,12 @@
 - Old Admin App is the Existing Functionality Reference Source, not the complete feature specification.
 - Target architecture and approved feature plan define required scope.
 - Development strategy is: reuse proven working features; correct/complete defective or incomplete features; newly develop all target-required capabilities absent from source.
-- Initial Android scaffold and partial OWN-002 Own Product implementation are present in Target. Product domain, repository/data adapter, category read contract, presentation controller and unexposed UI component exist; the feature is not verified or accepted.
-- This session added Android project/source files and continuity documentation. No backend/database object, RPC, RLS, production configuration, workflow or APK was changed.
+- Android app structure and operational code slices now cover Dashboard, Own Products, Inventory, Purchases, Orders, Own Finance/collection history, Supplier profiles, Supplier Catalogue, Supplier Orders, Supplier Finance and Supplier operational overview. All remain NOT VERIFIED until the owner authorizes builds/tests.
+- Recent supplier work added Android source, navigation, authenticated repository adapters and continuity documentation. No Supabase schema, RLS, migration or production data was changed.
 
 ## 2. Current feature and financial checkpoint
 
 - Dashboard: **CODE COMPLETE / NOT VERIFIED** for the operational overview (orders, delivered/open counts, active products, explicitly GMV-style order value, status breakdown, popular items, recent orders and CSV share); executive financial analytics/reporting remain blocked on a canonical approved financial-summary contract. No verification run per owner instruction.
-- Own Business remains the active implementation priority by latest owner instruction. Supplier work is paused until Own Business code scope is complete.
 - Supplier Management: profile CRUD + isolated sector routing **CODE COMPLETE / NOT VERIFIED**. Secure API credential management and supplier-specific business configuration remain BLOCKED on a server-side secret/API contract and verified supplier agreements.
 - Supplier Catalogue (SUP-002): read-only catalogue experience **CODE COMPLETE / NOT VERIFIED** with supplier/category/status/stock filters, metadata search, sorting, secure HTTPS image previews and CSV sharing. API import/sync and price mutation remain BLOCKED; no client-safe supplier credential contract or approved supplier pricing write RPC exists.
 - Orders: **CODE COMPLETE / NOT VERIFIED** for read-only list/detail/report; mutation workflows remain blocked by unsafe delete/refund semantics.
@@ -80,10 +79,10 @@ All writes were made sequentially to Target `main`, using freshly fetched file S
 - Supplier Orders: read-only supplier-wise fulfillment queue and WhatsApp handoff code complete; supplier tracking/status mutations blocked on approved transition policy and guarded write contract.
 - Supplier Finance: guarded confirmation/remittance/allocation workflows and finance-RLS ledger reads code complete; no commission formula is calculated by the app; Supplier COD remains outside this ledger.
 - Supplier COD/adjustments: blocked by absent live target tables/RPCs and unresolved delivery payer policy; no schema mutation performed.
-- Orders: not yet audited; not blocked by Dashboard.
+- Orders: read-only list/detail/report code complete; unsafe status/refund/delete mutations remain blocked.
 - Other capability groups: source classification and detailed source-to-target mapping remain NOT AUDITED / NOT CLASSIFIED until current source/backend inspection.
 - Reseller fulfillment and settlement: BLOCKED where unresolved business decisions are required.
-- Application implementation, build and runtime verification: not performed.
+- Application implementation: ongoing. Build and runtime verification are paused by owner instruction; all recent code remains NOT VERIFIED.
 
 ## 6. Verification
 
@@ -105,9 +104,9 @@ Not performed:
 
 ## 7. Next approved work
 
-1. SUP-005 Supplier COD/adjustments is blocked by absent live tables/RPCs and unresolved delivery payer policy; do not invent a schema or accounting treatment.
-2. Continue with SUP-006 Supplier operational dashboard/reports using non-financial catalogue and fulfillment projections only. Never use all-status order value as revenue, Cash Received or settlement.
-3. Continue the next independently ready Supplier/Own Business capabilities without repeating completed source audits; keep all Reseller policy-dependent workflows blocked until owner rules exist.
+1. SUP-005 Supplier COD/adjustments remains blocked by absent live tables/RPCs and unresolved delivery payer policy; do not invent a schema or accounting treatment.
+2. SUP-006 Supplier operational overview is code complete; never add all-status order value as revenue, Cash Received or settlement.
+3. Continue the next independently ready target capability from the existing tracker and source mapping without repeating completed audits; keep all policy-dependent Reseller workflows blocked.
 
 ## 8. Completion statement
 
