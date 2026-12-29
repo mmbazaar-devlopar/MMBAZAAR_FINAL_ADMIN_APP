@@ -1152,3 +1152,9 @@ Still incomplete: authenticated reseller account binding, client-safe per-resell
 ### Compact bottom navigation — 2026-12-29
 - Dashboard bottom navigation height reduced to 60dp, inset 12dp from both sides and 5dp from bottom; tighter padding, smaller icons and shorter separators create a slimmer dock while preserving all five destinations and existing actions.
 - Commit `e5a18c8fc7a96ee2435f5e801a617d44c609df06`. CODE UPDATED / NOT VERIFIED; no build/runtime checks.
+
+
+### Bottom navigation refinement — 2026-12-29
+- Reduced authenticated Home bottom navigation height from 76dp to 62dp, tightened dock padding/corners and divider height.
+- Replaced Unicode placeholder glyphs with five consistent custom-drawn outline icons for Home, Own, Supplier, Reseller and Admin. Existing navigation destinations and access gates are unchanged.
+- Commit `141fe209f71d88ab390fe5980fc5a9a60d80004f`. CODE UPDATED / NOT VERIFIED; no build/runtime checks performed.
