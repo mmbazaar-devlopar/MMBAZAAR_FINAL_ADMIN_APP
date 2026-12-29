@@ -253,3 +253,8 @@
 - Replaced the single horizontal settings shortcut with a vertical top-right rail for Profile, Settings and Notifications, freeing width for the MM BAZAAR brand header.
 - Profile uses available authenticated principal type only; Notifications opens existing Activity & Alerts with `VIEW_ACTIVITY` gating.
 - Commit: `6f217463a73076318d410d178f1289fc08beaf7f`. Not build/runtime verified.
+
+
+## 2026-12-29 — Compact bottom navigation
+- Slimmed the dashboard bottom dock to 60dp, inset it from screen edges, and reduced icon/divider spacing without changing navigation destinations.
+- Commit: `e5a18c8fc7a96ee2435f5e801a617d44c609df06`. Not build/runtime verified.
