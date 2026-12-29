@@ -151,3 +151,8 @@ The Admin App, User App and Website must use the one owner-approved Supabase pro
 - Before adding a feature, inspect existing schema/contracts/policies, estimate usage, reuse existing data paths where possible, and test access and request behavior.
 - Never commit service-role/secret keys or place privileged credentials in client apps. Use secure per-environment configuration.
 - A documentation change does not reconfigure deployed apps. Verify each app's actual Supabase URL/project ref and deployment environment before claiming it is connected.
+
+
+## 12. Owner-approved efficient batch execution
+
+Use an approximately 80/20 implementation-to-verification/documentation effort balance as a planning target, not a rigid quota. Prioritize coherent end-to-end batches over tiny edits and repetitive progress messages. Combine dependency-ready layers of a capability (domain, repository/data, use cases, UI/state, validation, permissions and tests) into the largest safe deliverable. Use focused checks during development and consolidated applicable tests/regression checks at the batch boundary; do not rerun the full suite after every trivial edit. Do not defer security, permission, financial reconciliation or other risk-specific checks when the change requires them. Reuse current audit evidence and repeat inspection only for stale/changed evidence or a concrete implementation need. Continue to the next unblocked batch within the session where practical. Update project records at meaningful batch boundaries and keep chat reports short. This cadence never weakens Git, backend, business-policy, security, testing or acceptance requirements.
