@@ -224,6 +224,7 @@ class OwnBusinessWorkspaceActivity : Activity() {
             override fun onSearch(query: String) = inventoryController.search(query)
             override fun onAdjustStock(productId: String, delta: String, reason: String) =
                 inventoryController.adjustStock(productId, delta, reason)
+            override fun onLoadMoreMovements() = inventoryController.loadMoreMovements()
         })
         inventoryView = view
         body.addView(view, fill())
