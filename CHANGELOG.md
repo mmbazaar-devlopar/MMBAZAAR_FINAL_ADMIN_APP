@@ -204,3 +204,10 @@
 - Applied consistent logo branding to all top-level Admin App screens and configured the launcher icon for the system launch screen.
 - No business logic or backend changes.
 
+
+
+## 2026-12-29 — Main Business Control Dashboard visual upgrade
+- Added a branded control-center header, welcome hero, structural business-model donut chart and permission-derived access chart.
+- Added a fixed bottom navigation bar for Overview, Businesses, Admin (when authorized) and Sign out.
+- Preserved existing sector access checks and navigation targets; no backend or business-data changes.
+- Source remains NOT VERIFIED; no build/device checks were run.
