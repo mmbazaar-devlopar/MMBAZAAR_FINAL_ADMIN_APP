@@ -167,3 +167,10 @@ The authenticated catalogue projection also returns the configured delivery-char
 - Added migration source `20261229157000_own_business_inventory_movement_pagination.sql` with an authenticated Product Manager-guarded paginated union of Own purchase and stock-adjustment events.
 - Every movement joins a product explicitly marked `supplier_id='own'`; supplier and unclassified movements are excluded. The Android Own Inventory screen now loads 50 movement rows at a time and supports load-more while keeping product stock metrics separate.
 - Migration is NOT APPLIED to live Supabase. Source is CODE COMPLETE / NOT VERIFIED.
+
+
+## Own Dashboard order summary — 2026-12-29
+
+- Added migration source `20261229158000_own_business_order_dashboard_summary.sql` with a Product/Order Manager-guarded lightweight aggregate over complete all-Own orders only.
+- The RPC returns order count and stored order total; it never labels the total as Cash Received or Revenue. Android dashboard uses this small summary instead of loading every order row.
+- Migration is NOT APPLIED to live Supabase. Source is CODE COMPLETE / NOT VERIFIED.
