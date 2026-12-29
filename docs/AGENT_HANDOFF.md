@@ -393,3 +393,9 @@ The owner requires silent autonomous execution. Do not send routine progress, mi
 - Own Dashboard now loads the read-only all-Own order repository and displays total complete Own orders plus stored order total. It does not call the cross-sector `admin_get_orders` RPC.
 - Stored order total is not presented as Cash Received or Revenue. Mixed/unclassified baskets are excluded. Customer counts, sales recognition and full financial analytics remain open.
 - Depends on pending migration `20261229153000_own_business_order_attribution_read_model.sql`; no live schema change. Source remains CODE COMPLETE / NOT VERIFIED.
+
+
+### Own Dashboard aggregate query — 2026-12-29
+
+- Own Dashboard now calls `admin_get_own_order_summary` instead of loading every order. It shows all-Own order count and stored order total only; not Cash Received or Revenue.
+- Catalogue/inventory dashboard metrics remain visible if the order summary RPC is unavailable. Migration `20261229158000_own_business_order_dashboard_summary.sql` is NOT APPLIED to live Supabase.
