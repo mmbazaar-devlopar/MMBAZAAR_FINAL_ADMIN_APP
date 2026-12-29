@@ -53,7 +53,7 @@ class SupabaseSupplierOrderRepository(
                     supplierName = supplierRows[supplierId]?.name.orEmpty().ifBlank { "সাপ্লায়ার ${supplierId.take(8)}" },
                     supplierWhatsapp = supplierRows[supplierId]?.whatsapp.orEmpty(),
                     supplierOrderId = saved?.supplierOrderId.orEmpty(),
-                    supplierStatus = saved?.status ?: "not_ordered",
+                    supplierStatus = saved?.status ?: "unrecorded",
                     courier = saved?.courier.orEmpty(),
                     trackingId = saved?.trackingId.orEmpty(),
                     note = saved?.note.orEmpty(),
