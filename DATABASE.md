@@ -247,3 +247,20 @@ Migration source: `supabase/migrations/20261229159500_supplier_product_commercia
 - Added `public.resellhat_store_api_key(text)` and `public.resellhat_get_api_key()`, executable only by service_role. The Edge Function uses these RPCs so the private schema is not exposed through the Data API.
 - Added a unique supplier/external-product index to make product sync idempotent.
 - Provider credentials are never returned to the Android client after storage.
+
+
+## Reseller Website integration and client projection privacy — 2026-12-29
+
+Applied additive migrations to approved project `bxffcrmelmrtircrmipp`:
+- Account binding and safe reseller catalogue projection.
+- Independent `reseller_business.orders`, `order_items`, `order_status_history` and `customer_collection_events` intake/Admin queue structures.
+- `reseller_business.wishlist_items` with RLS and no direct client table grants.
+- Authenticated `reseller_apply`, `reseller_get_my_profile`, `reseller_get_my_orders`, `reseller_get_my_wishlist` and `reseller_toggle_my_wishlist` RPCs.
+- Privacy-safe `reseller_get_my_catalogue` and `reseller_get_my_orders` projections: source base price, supplier purchase cost, source supplier identity and source product identifiers are not returned to the Reseller Website. The RPC exposes customer price, configured markup/margin and delivery amount only.
+- `reseller_business.resellers` now stores `business_name` and `website_url` separately.
+
+Applied migration records in Supabase: `reseller_account_binding_and_catalogue_projection`, `reseller_order_intake_and_admin_queue`, `reseller_website_self_service`, `reseller_website_catalogue_projection`, `reseller_application_business_profile_fields`, and `reseller_client_projection_privacy`. Corresponding SQL source files are maintained under `supabase/migrations/`.
+
+Security verification: all ten current `reseller_business` tables have RLS enabled; direct `anon` and `authenticated` SELECT privileges are false. The seven website-facing RPCs have `authenticated` EXECUTE and no `anon` EXECUTE. No production reseller account/order was seeded.
+
+Order semantics: website order submission is `submitted` only. Delivery amount is a reseller-borne cost and remains separate from customer product payable. Order snapshots preserve source base price and source ownership for Admin accounting, but those fields are not exposed by reseller-side read RPCs. Admin fulfilment, collection reconciliation and payout lifecycle remain pending.
