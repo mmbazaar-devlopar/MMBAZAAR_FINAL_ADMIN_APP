@@ -50,13 +50,11 @@ class ResellerPolicyView(context:Context,private val actions:Actions):ScrollView
   listOf(savePrice,saveDelivery,savePayout).forEach{it.isEnabled=!s.loading&&s.saving==null}
  }
  private fun put(f:EditText,v:String?){if(!f.hasFocus()&&v!=null&&f.text.toString()!=v)f.setText(v)}
- private fun select(sp:Spinner,v:String?){if(v==null)return;val a=sp.adapter as Values;val i=a.items.indexOfFirst{it.first==v};if(i>=0&&sp.selectedItemPosition!=i)sp.setSelection(i)}
- private fun Spinner.value()=(selectedItem as? Pair<*,*>)?.first as? String? ?: ""
- private fun spinner(items:List<Pair<String,String>>)=Spinner(context).apply{adapter=Values(context,items)}
- private class Values(c:Context,val items:List<Pair<String,String>>):ArrayAdapter<Pair<String,String>>(c,android.R.layout.simple_spinner_item,items){
-  init{setDropDownViewResource(android.R.layout.simple_spinner_dropdown_item)}
-  override fun getView(p:Int,v:View?,parent:android.view.ViewGroup)=super.getView(p,v,parent).apply{text=items[p].second}
-  override fun getDropDownView(p:Int,v:View?,parent:android.view.ViewGroup)=super.getDropDownView(p,v,parent).apply{text=items[p].second}
+ private fun select(sp:Spinner,v:String?){if(v==null)return;val items=sp.tag as List<Pair<String,String>>;val i=items.indexOfFirst{it.first==v};if(i>=0&&sp.selectedItemPosition!=i)sp.setSelection(i)}
+ private fun Spinner.value():String{val items=tag as List<Pair<String,String>>;return items.getOrNull(selectedItemPosition)?.first.orEmpty()}
+ private fun spinner(items:List<Pair<String,String>>)=Spinner(context).apply{
+  tag=items
+  adapter=ArrayAdapter(context,android.R.layout.simple_spinner_item,items.map{it.second}).also{it.setDropDownViewResource(android.R.layout.simple_spinner_dropdown_item)}
  }
  private fun field(h:String)=EditText(context).apply{hint=h;inputType=InputType.TYPE_CLASS_NUMBER or InputType.TYPE_NUMBER_FLAG_DECIMAL;setTextColor(INK);background=rounded(Color.WHITE);setPadding(dp(12),dp(10),dp(12),dp(10))}
  private fun button(t:String)=Button(context).apply{text=t;isAllCaps=false}
