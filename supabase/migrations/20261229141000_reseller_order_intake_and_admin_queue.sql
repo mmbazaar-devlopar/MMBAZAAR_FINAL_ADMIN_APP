@@ -110,7 +110,7 @@ begin
   v_note := left(coalesce(p_order->>'customer_note',''),2000);
 
   if v_request_id is null then raise exception 'client request id is required'; end if;
-  if v_channel not in ('reseller_app','reseller_website') then
+  if v_channel is null or v_channel not in ('reseller_app','reseller_website') then
     raise exception 'unsupported reseller submission channel';
   end if;
   if v_name is null or length(v_name) not between 2 and 160
@@ -118,6 +118,11 @@ begin
      or v_address is null or length(v_address) not between 5 and 2000 then
     raise exception 'customer name, phone and delivery address are required';
   end if;
+
+  perform 1 from reseller_business.resellers
+  where id=v_reseller_id and status='active'
+  for share;
+  if not found then raise exception 'reseller account is not active'; end if;
 
   if jsonb_typeof(p_order->'items') is distinct from 'array' then
     raise exception 'order items must be an array';
