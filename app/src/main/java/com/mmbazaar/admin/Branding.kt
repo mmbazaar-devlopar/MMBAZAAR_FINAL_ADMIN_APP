@@ -2,6 +2,7 @@ package com.mmbazaar.admin
 
 import android.app.Activity
 import android.graphics.Color
+import android.graphics.Typeface
 import android.view.Gravity
 import android.widget.ImageView
 import android.widget.LinearLayout
@@ -11,7 +12,10 @@ import android.widget.TextView
 internal fun Activity.addMmBazaarBrandHeader(
     parent: LinearLayout,
     dark: Boolean = false,
-    brandNameColor: Int? = null
+    brandNameColor: Int? = null,
+    brandNameSize: Float = 17f,
+    brandNameHeavy: Boolean = false,
+    brandNameShadowRadiusDp: Int = 2
 ) {
     val row = LinearLayout(this).apply {
         orientation = LinearLayout.HORIZONTAL
@@ -30,10 +34,16 @@ internal fun Activity.addMmBazaarBrandHeader(
         setPadding(brandDp(11), 0, 0, 0)
         addView(TextView(this@addMmBazaarBrandHeader).apply {
             text = "MM BAZAAR"
-            textSize = 17f
+            textSize = brandNameSize
             setTextColor(brandNameColor ?: if (dark) Color.WHITE else Color.rgb(15, 23, 42))
-            setTypeface(typeface, android.graphics.Typeface.BOLD)
-            setShadowLayer(brandDp(2).toFloat(), brandDp(1).toFloat(), brandDp(2).toFloat(), Color.rgb(104, 76, 31))
+            typeface = if (brandNameHeavy) Typeface.create("sans-serif-black", Typeface.NORMAL)
+                else Typeface.DEFAULT_BOLD
+            setShadowLayer(
+                brandDp(brandNameShadowRadiusDp).toFloat(),
+                brandDp(1).toFloat(),
+                brandDp(3).toFloat(),
+                Color.rgb(104, 76, 31)
+            )
         })
         addView(TextView(this@addMmBazaarBrandHeader).apply {
             text = "ADMINISTRATION"
