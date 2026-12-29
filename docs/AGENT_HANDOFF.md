@@ -497,3 +497,19 @@ Latest Supplier catalogue capability: migration `20261229159800_supplier_catalog
 - The source clients were switched to the new project, but storefront data population and customer order API compatibility are not complete. Do not represent this as full functional integration.
 
 **Next task:** inspect current target order schema, RLS, all checkout callers and confirmed docs/BUSINESS_RULES.md rules; implement a secure new customer order contract (guest/authenticated ownership, server-side price/stock validation, idempotency, guest tracking/cancellation token handling and safe status rules) with an additive migration. Do not trust client totals or copy legacy pricing/fulfillment behavior. Then map catalogue/category/banner/settings/coupon reads and writes, preserving Admin-owned writes and public-safe projections. Keep all three apps on the one approved project. No destructive migration or deployment; builds/tests remain paused by owner instruction.
+
+
+## Latest Reseller Website integration handoff — 2026-12-29
+
+The Reseller Website repository `mmbazaar-devlopar/MM-BAZAAR-RESELLER-Final-WEBSITE-` is now connected at source level to the approved Supabase Reseller model.
+
+- Applied Supabase migrations: account binding/catalogue projection, isolated order intake/Admin queue, website self-service profile/order-history/wishlist, privacy-safe client projections.
+- Website uses Supabase Auth and authenticated RPCs. New registrations remain pending until Admin activates them.
+- Website catalogue/order history are scoped to the active reseller. Client projections do not return source base price, supplier cost or source product identifiers.
+- Orders write only to `reseller_business.orders` and remain `submitted`; Admin fulfilment, collection and payout lifecycle are not complete.
+- Reseller delivery cost is borne separately by the reseller and reduces estimated margin; it is not added to customer product payable.
+- Dedicated Firebase Hosting config/workflow is committed for `mm-bazaar-reseller` in project `mm-bazaar-online`, but live deployment has not been executed.
+- Website API Hub is disabled until its legacy local-storage API key/Webhook backend is migrated to isolated Reseller tables/RPCs.
+- Website CI run `52500695785` succeeded for commit `a5da7830`; final privacy/margin UI changes are newer and require a fresh CI run.
+
+Continue from these exact states. Do not repeat the completed Supabase schema integration. Next priorities: run CI on the latest Website commit, complete API Hub migration, then execute guarded Firebase deployment; continue Admin Reseller order lifecycle/collection/payout work separately.
