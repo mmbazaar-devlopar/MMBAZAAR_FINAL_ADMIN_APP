@@ -432,20 +432,10 @@ Target Auth configuration now parses the configured URL and requires HTTPS, a no
 
 **Test run:** standalone Kotlin/JDK harness passed 7 URL-origin validation assertions. This does not replace repository JUnit, Android build or live Supabase verification; those remain NOT RUN (Gradle/wrapper and Android SDK unavailable). No backend/database/production changes. Target main code/test commits: `415ee86672af324c683975fc7a854ec759ffab36`, `61809590f3ff52a1df0f4fe5dd4dc1d8d962fb90`.
 
-## Build repair and Own Business routing — 2026-12-29
+## Build repair retained; premature routing removed — 2026-12-29
 
-**Owner decision:** the owner directed that the Own Products, Inventory, Purchases and Orders pages be routed now, before the backend identity correction. This replaces the earlier "business workspaces remain closed / UI remains unrouted" rule for these four pages. Server RLS/RPC authorization remains authoritative; recorded backend identity items remain open. Supplier, Reseller and accounting access are unchanged.
+**Retained safe changes:** compile fixes in MainActivity/token store/product repository and test source; `kotlinx-coroutines-android`; Gradle Wrapper 8.11.1; malformed Supabase build configuration now fails closed to the configuration-missing screen; purchase 4xx rejection is distinguished from ambiguous 5xx/network outcomes; stock adjustment retry is blocked until reload after uncertain outcomes; inactive/unlisted product category is preserved during edit. Associated regression test source remains.
 
-**Fixed:**
-- Four compile errors (MainActivity, token store, product repository) and one test compile error.
-- A rejected purchase (4xx) was reported as "outcome unknown" and locked purchasing, because the real gateway throws on non-2xx.
-- A timed-out or 5xx stock adjustment could be submitted again before stock was reloaded.
-- Editing a product with an unlisted (inactive) category could clear its category.
+**Removed:** the unauthorized `.github/workflows/android-checks.yml`; premature post-sign-in Own Business routing and shell/session classes; routing-only BusinessPage test. The secure sign-in-only screen is restored. Products, Inventory, Purchases and Orders remain unrouted until server-side identity/authorization defects are fixed and verified. No backend/database/production changes.
 
-**Added:** role-filtered menu after sign-in, page navigation with back handling, product image picker, `kotlinx-coroutines-android`, Gradle wrapper 8.11.1.
-
-**Verification:** `./gradlew :app:testDebugUnitTest :app:lintDebug` with Android SDK 36 and JDK 17: 83 tests passed, lint 0 errors. A temporary Robolectric smoke run with fake repositories opened the menu and all four pages and exercised product save, purchase and stock adjustment. **Not run:** device/emulator, real sign-in, live backend calls, APK build. Capabilities remain NOT VERIFIED / NOT ACCEPTED.
-
-**Next:** build with `MMBAZAAR_SUPABASE_URL` and `MMBAZAAR_SUPABASE_PUBLISHABLE_KEY` and verify sign-in and each page per role on a device, when the owner requests an APK or supplies a test environment.
-
-**Merge check on the combined `main` (after the CORE-001 hardening batch):** `AdminAuthenticationDomainTest.kt` was missing the `AdminRole` import, so no unit test could compile; fixed. A malformed Supabase build value now shows the missing-configuration message instead of crashing at launch. Combined result: 88 unit tests passed, lint 0 errors. The "Android checks" workflow now runs both on every push to `main`.
+**Historical test evidence:** the pre-cleanup GitHub Actions run reported 88 unit tests and lint successful. This does not verify the cleanup commit. No APK was built. Cleanup-specific Gradle/JUnit/lint rerun remains NOT RUN at this checkpoint.
