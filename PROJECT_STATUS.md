@@ -840,3 +840,13 @@ Still incomplete: authenticated reseller account binding, client-safe per-resell
 - Migration `20261229140000_reseller_account_binding_and_catalogue_projection.sql` is committed but **NOT APPLIED** to the approved Supabase project. It changes authenticated access by introducing a scoped client RPC and account binding; keep it pending the required live-access/security approval. Existing live schema remains unchanged by this batch.
 - Android source and migration are **CODE COMPLETE / NOT VERIFIED**. No build, tests, lint, static analysis or device checks were run under owner instruction.
 - Next safe work: define and implement the independent Reseller order intake/ledger schema and backend workflows only where approved business rules are complete; external client adoption remains dependent on the dedicated Reseller App/Website contract.
+
+
+## 2026-12-29 — Reseller order intake and Admin queue source
+
+- Added an isolated Reseller order schema migration for orders, immutable item price/provenance snapshots and append-only initial submission history. It does not reuse or write to legacy `public.orders`.
+- Authenticated Reseller order intake derives identity from the bound Auth account, validates current active profile and product eligibility, ignores client-supplied price/source fields, and records orders as `submitted` only. No acceptance, delivery, collection or payout is inferred.
+- Added a paginated/searchable Admin-only queue RPC and Android Reseller order domain, repository, controller, detail view and workspace navigation.
+- WhatsApp order intake remains excluded pending verified identity matching. Order lifecycle mutations remain absent because transition policy is not approved. Customer collection and payout are not posted by this queue.
+- Migration `20261229141000_reseller_order_intake_and_admin_queue.sql` is committed but **NOT APPLIED**; it depends on the pending identity-binding migration `20261229140000_reseller_account_binding_and_catalogue_projection.sql` and introduces authenticated RPC access. Both remain behind the live-access/security approval gate. No live schema or access permissions changed.
+- Android source and migrations are **CODE COMPLETE / NOT VERIFIED**. No tests/build/lint/static analysis/device checks were run.
