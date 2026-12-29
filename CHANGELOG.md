@@ -334,3 +334,6 @@
 - Increased the login MM BAZAAR wordmark size and font weight, with a stronger shadow for added depth.
 - Added optional wordmark style parameters to the shared branding helper; existing screens retain their previous defaults.
 - No authentication or backend behavior changed. Build/device verification pending.
+
+
+- Login branding: centered `MM` above metallic-gold `BAZAAR`; reinforced the existing logo artwork with tightly layered copies while preserving the existing wordmark shadow.
