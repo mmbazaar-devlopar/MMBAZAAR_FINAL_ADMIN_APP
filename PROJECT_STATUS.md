@@ -558,3 +558,19 @@ No Android source was changed in this checkpoint. Gradle wrapper exists in Targe
 ## 31. Finance permission foundation — 2026-12-29
 
 Implemented the first OWN-007 code slice: added `MANAGE_FINANCE` to the client permission model, allowing only Admin and Manager, matching the verified live backend predicate `private.can_manage_finance()`. Added unit-test assertions that Manager/Admin are allowed and Order Manager/Product Manager are denied. Target main commits: `0a4f76fb6f153abbd4dccf2ac6591d47403e3781` (policy), `c91e2e07bfe66cc35a2c9bb4a9945642858ae2d7` (tests). Files were re-fetched and exact content verified. JUnit was NOT RUN; Android SDK/build environment is unavailable. This is only the permission foundation; no Finance/Expenses UI/repository or backend changes were made. RLS remains authoritative.
+
+
+## 32. Own Business Finance/Expenses implementation slice — 2026-12-29
+
+Target main now contains an integrated first Finance/Expenses slice. It has a Finance navigation entry inside Own Business, Admin/Manager client gate, authenticated PostgREST repository, newest-first 50-row paging, expense search, add-expense validation and actor attribution (`by` and `created_by`), plus immutable historical expense display. No delete, supplier finance or reseller finance behavior was added. Added repository/controller tests, including RLS 403 handling and protection against duplicate POST when refresh fails after a successful insert.
+
+Implementation files:
+- `app/src/main/java/com/mmbazaar/admin/feature/ownbusiness/finance/domain/OwnExpense.kt`
+- `app/src/main/java/com/mmbazaar/admin/feature/ownbusiness/finance/data/SupabaseOwnExpenseRepository.kt`
+- `app/src/main/java/com/mmbazaar/admin/feature/ownbusiness/finance/presentation/OwnFinanceController.kt`
+- `app/src/main/java/com/mmbazaar/admin/feature/ownbusiness/finance/presentation/OwnFinanceView.kt`
+- `app/src/main/java/com/mmbazaar/admin/AdminApplication.kt`
+- `app/src/main/java/com/mmbazaar/admin/OwnBusinessWorkspaceActivity.kt`
+- Finance repository/controller tests under `app/src/test/java/com/mmbazaar/admin/feature/ownbusiness/finance/`.
+
+All changed files were re-fetched and content-verified. Build and JUnit remain NOT RUN due to unavailable Android SDK/build execution. No Supabase writes/migrations were run. Status: IMPLEMENTED_PENDING_BUILD_AND_RUNTIME_VERIFICATION; not claimed complete or production-ready.
