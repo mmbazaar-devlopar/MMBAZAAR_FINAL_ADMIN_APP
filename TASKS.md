@@ -29,3 +29,10 @@ Latest explicit owner decision → docs/BUSINESS_RULES.md → MASTER_INSTRUCTION
 - [ ] Integrate actual Reseller App/Website clients when their dedicated code/contracts are available.
 - [ ] Resolve WhatsApp sender identity verification before WhatsApp order intake.
 - [ ] Complete approved Reseller fulfilment, customer collection, reseller payable/payout and reporting; keep unresolved refund/deduction/partial settlement cases blocked.
+
+## Active Own Business continuation
+- [x] Remove Own Finance expense reads/writes from shared `public.expenses` in Android source.
+- [x] Add isolated `own_business.expenses` migration source with Finance-guarded read/add RPCs.
+- [ ] Apply the Own Business expense migration after the required live-access/security approval.
+- [ ] Complete Own order product-ownership attribution from a verified order-item/product contract; keep the queue fail-closed until then.
+- [ ] Complete remaining Own delivery/courier, customer, sales and financial capabilities only against confirmed business rules and backend contracts.
