@@ -1049,3 +1049,10 @@ Still incomplete: authenticated reseller account binding, client-safe per-resell
 - Website CI run `52500695785` passed TypeScript check and production build for commit `a5da7830`. Later privacy/margin UI changes require a fresh CI run.
 - Website API key/Webhook API Hub is deliberately disabled pending migration of its legacy local-storage backend into the isolated Reseller schema.
 - Reseller order intake is currently `submitted` only. Admin fulfilment lifecycle, customer collection reconciliation, reseller payable/payout and refund/deduction policies remain incomplete or blocked.
+
+
+## Reseller Website application review detail — 2026-12-29
+
+- Applied migration `20261229146000_reseller_admin_application_details.sql` so the Admin Reseller profile list receives website application `business_name` and `website_url`.
+- Updated the Admin Reseller profile model/repository/list card to display and search those fields. Existing profile status and markup actions are preserved.
+- This is additive; no existing reseller identity or business records were rewritten.
