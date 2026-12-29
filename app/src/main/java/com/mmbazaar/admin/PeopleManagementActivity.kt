@@ -78,6 +78,7 @@ class PeopleManagementActivity : Activity() {
             setPadding(dp(16), dp(12), dp(16), dp(8))
             setBackgroundColor(BACKGROUND)
         }
+        addMmBazaarBrandHeader(root)
         root.addView(text("MM BAZAAR  /  ADMINISTRATION", 12f, MUTED))
         root.addView(text("কাস্টমার, স্টাফ ও পারমিশন", 23f, INK, true))
         root.addView(text(
