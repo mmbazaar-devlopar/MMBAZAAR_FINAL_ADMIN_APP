@@ -10,6 +10,7 @@ data class SupplierProfile(
     val integrationKey: String,
     val businessRulesStatus: String,
     val pricingMode: String,
+    val profitPercent: Double,
     val deliveryCostMode: String,
     val settlementMode: String,
     val automationEnabled: Boolean
@@ -22,7 +23,8 @@ data class SupplierDraft(
     val whatsapp: String = "",
     val address: String = "",
     val apiEndpoint: String = "",
-    val integrationKey: String = "manual"
+    val integrationKey: String = "manual",
+    val profitPercent: String = ""
 )
 
 object SupplierProfilePolicy {
@@ -43,6 +45,14 @@ object SupplierProfilePolicy {
                 "API Endpoint অবশ্যই credentials/query ছাড়া HTTPS URL হতে হবে।"
             }
         }
+        val markupText = draft.profitPercent.trim()
+        val markup = markupText.takeIf(String::isNotEmpty)?.toBigDecimalOrNull()
+        if (markupText.isNotEmpty()) {
+            require(markup != null && markup >= java.math.BigDecimal.ZERO &&
+                markup <= java.math.BigDecimal("9999.9999") && markup.scale() <= 4) {
+                "Markup percentage ০ থেকে ৯৯৯৯.৯৯৯৯ এর মধ্যে সর্বোচ্চ ৪ দশমিকসহ লিখুন।"
+            }
+        }
         val integration = draft.integrationKey.trim().lowercase()
         require(integration in setOf("manual", "resellhat")) {
             "সমর্থিত Integration: Manual অথবা ResellHat।"
@@ -53,7 +63,8 @@ object SupplierProfilePolicy {
             whatsapp = draft.whatsapp.trim(),
             address = draft.address.trim(),
             apiEndpoint = endpoint,
-            integrationKey = integration
+            integrationKey = integration,
+            profitPercent = markup?.stripTrailingZeros()?.toPlainString().orEmpty()
         )
     }
 }
