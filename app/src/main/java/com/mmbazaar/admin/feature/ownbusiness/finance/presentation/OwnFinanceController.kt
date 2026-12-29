@@ -84,7 +84,7 @@ class OwnFinanceController(private val repository: OwnExpenseRepository, private
                     collections = if (refresh) rows else mutable.value.collections + rows,
                     collectionsLoading = false,
                     collectionsError = null,
-                    collectionOutcomeUnknown = if (refresh) false else mutable.value.collectionOutcomeUnknown,
+                    collectionOutcomeUnknown = if (pendingCollection == null) false else mutable.value.collectionOutcomeUnknown,
                     collectionsHasMore = rows.size == pageSize
                 )
             } catch (cancelled: CancellationException) {
