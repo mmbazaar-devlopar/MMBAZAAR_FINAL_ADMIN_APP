@@ -53,3 +53,9 @@
 - Added explicit Auth User UUID binding to Admin-managed Reseller profiles, preserving binding during status changes.
 - Added migration code for unique account binding, active-reseller identity resolution and a caller-scoped catalogue RPC that excludes source cost/base price and Admin-only data.
 - Migration is committed but intentionally not applied to the live Supabase project pending the live-access/security approval gate. Android code remains not verified; no build or test checks were run.
+
+
+## 2026-12-29 — Reseller order intake and Admin queue source
+- Added independent Reseller order/header/item/status-history schema and authenticated intake contract with server-derived reseller identity and immutable price/provenance snapshots.
+- Added Admin-guarded paginated order queue RPC and Android Reseller order list/detail UI with search and paging.
+- New migrations are committed but not applied to live Supabase pending the required live-access/security approval. WhatsApp intake and lifecycle/financial mutations remain intentionally unimplemented until their rules are verified.
