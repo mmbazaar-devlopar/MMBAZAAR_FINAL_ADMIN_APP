@@ -399,3 +399,10 @@ The owner requires silent autonomous execution. Do not send routine progress, mi
 
 - Own Dashboard now calls `admin_get_own_order_summary` instead of loading every order. It shows all-Own order count and stored order total only; not Cash Received or Revenue.
 - Catalogue/inventory dashboard metrics remain visible if the order summary RPC is unavailable. Migration `20261229158000_own_business_order_dashboard_summary.sql` is NOT APPLIED to live Supabase.
+
+
+### Own checkout integration blocker — 2026-12-29
+
+- User App and Website checkout source both call `place_order_with_guest_token`; the final Supabase project currently has no function with that name. Their item payload includes product ID in `id`, quantity and selected variants. Current final live products/orders are empty.
+- Own order/customer/collection read models in this batch are transitional read-only projections over legacy `public.orders`, not the final isolated `own_business.orders` source of truth. They filter only complete all-Own baskets by explicit product ID and ownership.
+- Do not invent checkout price/delivery/tax/coupon/payment verification or mixed-basket allocation. Build the versioned Own order intake contract and client integration only after those authoritative checkout rules are available. Old Admin search found no matching checkout RPC implementation; User App/Website repositories were inspected read-only and not modified.
