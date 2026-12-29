@@ -54,7 +54,7 @@ class SupabaseOwnExpenseRepositoryTest {
         }
     }
 
-    @Test fun forbiddenRlsResponseIsPropagated() = runBlocking {
+    @Test fun missingActorIdentityRejectsWriteBeforeBackendCall() = runBlocking {\n        val gateway = FakeGateway(ArrayDeque(emptyList()))\n        try {\n            SupabaseOwnExpenseRepository(gateway) { null }.addExpense("Courier", BigDecimal("120"))\n            throw AssertionError("Expected missing actor rejection")\n        } catch (_: IllegalArgumentException) {\n            assertTrue(gateway.requests.isEmpty())\n        }\n    }\n\n    @Test fun forbiddenRlsResponseIsPropagated() = runBlocking {
         val gateway = FakeGateway(ArrayDeque(listOf(SupabaseHttpResponse(403, "{}"))))
         try {
             SupabaseOwnExpenseRepository(gateway) { "admin-1" }.fetchExpensesPage(0, 20)
