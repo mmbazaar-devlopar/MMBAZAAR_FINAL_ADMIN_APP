@@ -612,3 +612,11 @@ The shared Auth client now rejects feature-supplied `Authorization`, `apikey`, `
 Target main commit for the test: `9e091bbb59dead4285d8f8ae7b856053f0e97891` (transport guard was committed immediately before it). Both code and test files were fetched from latest main before their writes and reread with exact content equality. JUnit test NOT RUN; no Gradle executable/wrapper or Android SDK. No backend/database/production change or live network call. CORE-001 remains IN PROGRESS / NOT VERIFIED / NOT ACCEPTED.
 
 **Toolchain evidence:** `gradle :app:testDebugUnitTest` attempted → exit 127 (`gradle: command not found`); no `./gradlew`; Android SDK environment variables unset. A temporary standalone Kotlin/JDK probe of the fake `HttpURLConnection` redirect/header behavior passed 4 assertions; this is not repository JUnit or Android build evidence.
+
+## 27. CORE-001 role/action matrix regression coverage — 2026-12-29
+
+Added two Auth-domain regression test cases to `AdminAuthenticationDomainTest.kt`:
+- `roleActionMatrixMatchesVerifiedBackendRoleGroups` covers Admin, Manager, Order Manager and Product Manager against every `AdminAction`; supplier-accounting and reseller access remain denied to all client roles, while product/order/user/settings/staff/activity groups follow the inspected role matrix.
+- `blockedInactiveBlankAndMissingPrincipalsFailClosedForEveryAction` covers null principal, blocked/unknown-block Admin, inactive/unknown-active Staff and blank user ID across every action.
+
+**Executed evidence:** compiled a standalone Kotlin/JDK smoke harness against the same current `AdminAccessPolicy` implementation and ran 80 role/action/fail-closed assertions; result PASS. This is not the repository JUnit suite, Android compile or server-side RLS test. Repository JUnit remains NOT RUN because Gradle executable/wrapper and Android SDK are unavailable. No backend/database/production change. CORE-001 remains IN PROGRESS / NOT VERIFIED / NOT ACCEPTED; the live `private.is_admin()` blocked-Admin defect remains unresolved and business workspace remains closed.
