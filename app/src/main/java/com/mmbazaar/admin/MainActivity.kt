@@ -100,11 +100,13 @@ class MainActivity : FragmentActivity() {
 
         val card = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
+            gravity = Gravity.CENTER_VERTICAL
+            minimumHeight = dp(430)
             background = rounded(CARD, dp(22)).apply {
                 setStroke(dp(1), Color.rgb(235, 224, 207))
             }
-            setPadding(dp(22), dp(20), dp(22), dp(20))
-            elevation = dp(7).toFloat()
+            setPadding(dp(22), dp(30), dp(22), dp(30))
+            elevation = dp(9).toFloat()
         }
         card.addView(label("অ্যাডমিন লগইন", 23f, NAVY, true).apply {
             setPadding(0, 0, 0, dp(5))
