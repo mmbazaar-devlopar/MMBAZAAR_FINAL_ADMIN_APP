@@ -7,6 +7,7 @@ import com.mmbazaar.admin.feature.ownbusiness.purchases.domain.OwnPurchaseOutcom
 import com.mmbazaar.admin.feature.ownbusiness.purchases.domain.OwnPurchasePolicy
 import com.mmbazaar.admin.feature.ownbusiness.purchases.domain.OwnPurchaseRepository
 import com.mmbazaar.admin.feature.ownbusiness.purchases.domain.OwnPurchaseRequest
+import com.mmbazaar.admin.feature.ownbusiness.purchases.domain.OwnPurchaseRecord
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -18,6 +19,8 @@ data class OwnPurchaseState(
     val isLoading: Boolean = false,
     val isSaving: Boolean = false,
     val products: List<OwnProduct> = emptyList(),
+    val purchaseHistory: List<OwnPurchaseRecord> = emptyList(),
+    val historyError: String? = null,
     val query: String = "",
     val permissionDenied: Boolean = false,
     val purchaseOutcomeUnknown: Boolean = false,
@@ -28,6 +31,13 @@ data class OwnPurchaseState(
         get() = if (query.isBlank()) products else products.filter {
             it.title.contains(query.trim(), ignoreCase = true) ||
                 it.brand.contains(query.trim(), ignoreCase = true)
+        }
+    val visibleHistory: List<OwnPurchaseRecord>
+        get() = if (query.isBlank()) purchaseHistory else purchaseHistory.filter { row ->
+            row.productTitle.contains(query.trim(), ignoreCase = true) ||
+                row.vendorName.contains(query.trim(), ignoreCase = true) ||
+                row.invoiceRef.contains(query.trim(), ignoreCase = true) ||
+                row.note.contains(query.trim(), ignoreCase = true)
         }
 }
 
@@ -50,6 +60,18 @@ class OwnPurchaseController(
                 mutableState.value = mutableState.value.copy(
                     isLoading = false, products = products, error = null
                 )
+                try {
+                    val history = purchaseRepository.fetchHistory(100)
+                    mutableState.value = mutableState.value.copy(
+                        purchaseHistory = history, historyError = null
+                    )
+                } catch (historyFailure: CancellationException) {
+                    throw historyFailure
+                } catch (historyFailure: Exception) {
+                    mutableState.value = mutableState.value.copy(
+                        historyError = historyFailure.message ?: "ক্রয় ইতিহাস লোড করা যায়নি।"
+                    )
+                }
             } catch (cancelled: CancellationException) {
                 mutableState.value = mutableState.value.copy(isLoading = false)
                 throw cancelled
