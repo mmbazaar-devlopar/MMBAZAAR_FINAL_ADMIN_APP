@@ -60,7 +60,16 @@ For every logical capability/sub-capability:
 
 A missing source feature remains required if present in Target scope. Do not blindly copy bugs or rewrite proven working code without a documented reason.
 
-## 4. Latest strict sector-isolation implementation (2026-12-29)\n\n- Own Dashboard now queries only the Own product directory; cross-sector order KPIs and GMV-style values are removed.\n- Own Orders screen is fail-closed and no longer queries or displays admin_get_orders, which returns all Admin-managed sectors without confirmed source ownership mapping.\n- Own Dashboard and Orders wiring updated in OwnBusinessWorkspaceActivity.\n- No Supabase schema, RLS, production data or privileged backend changes. No tests/builds/lint/device verification run per owner instruction; code is NOT VERIFIED.\n\n## 5. Documentation updated in this session
+## 4. Latest strict Own Business isolation implementation (2026-12-29)
+
+- Own Dashboard and Own Inventory use explicitly Own-owned product projections.
+- Own purchases and stock adjustments have strict supplier_id='own' guards in pending migration source.
+- Own Finance expenses use a dedicated own_business.expenses ledger contract; Own collection history is filtered to complete all-Own orders only.
+- Own Orders now has a read-only product-ID-attributed queue, details, search, status filters and CSV. Mixed/unclassified baskets are excluded.
+- Own Customers has a separate order-derived contact directory with search, pagination and CSV; it is not an identity master.
+- Pending Own migrations 20261229150000 through 20261229154000 are not applied to live Supabase. No live schema/data changes were made. All affected code remains NOT VERIFIED; tests/builds/lint/device checks remain paused by owner instruction.
+
+## 5. Documentation updated in this session
 
 - `MASTER_INSTRUCTION.md` (repository root): present on Target `main`; canonical project-wide instruction created from the complete owner-supplied instruction and aligned to the permanent development strategy. The separate owner-supplied Project Source copy remains the original reference.
 - `PROJECT_GUIDE.md`: consolidated source/target authority, classification, migration, independence, gate and Git controls.
