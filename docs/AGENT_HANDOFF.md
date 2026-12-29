@@ -378,8 +378,8 @@ The owner requires silent autonomous execution. Do not send routine progress, mi
 
 - Own Finance now has a confirmation-gated form to record actual customer receipts by Own order ID, amount, method, optional transaction reference and note.
 - Backend RPC revalidates that every order item is explicitly Own-owned, writes append-only to `public.own_customer_collections` and records `auth.uid()`. It does not change order status or recognize revenue/profit.
-- Ambiguous network/server outcomes block immediate retry until collection history is refreshed. Request-level idempotency remains a future hardening task.
-- Migration `20261229156000_own_business_customer_collection_recording.sql` is NOT APPLIED to live Supabase. Source is CODE COMPLETE / NOT VERIFIED.
+- Ambiguous network/server outcomes now retain the original UUID request ID in the current app process and expose an explicit retry action. The same UUID plus identical actor/payload returns the original receipt; mismatched reuse is rejected by the new server contract. This client retention is not durable across process restart.
+- Migration `20261229156000_own_business_customer_collection_recording.sql` and follow-up `20261229159900_own_business_customer_collection_idempotency.sql` are NOT APPLIED to live Supabase. The six-argument idempotent RPC is source-only until the production approval gate is cleared. No live database mutation was made.
 
 
 ### Own Business inventory movement pagination — 2026-12-29
@@ -533,3 +533,14 @@ Reseller policy is intentionally unconfigured (`reseller_business.policy_setting
 - The Supplier Catalogue screen already has `ResellHat API সেটআপ` and `ResellHat পণ্য Sync` actions. API key is stored only in `private.supplier_integration_secrets` via the Edge Function.
 - Live database has no ResellHat credential and no supplier products yet. Next action: Admin enters the provider API key in the app, then triggers Sync. Never request the key in chat or commit it. Newly imported products stay inactive until Admin explicitly activates them.
 - Supplier commercial pricing migration `20261229159500` and order-time/User App/Website commercial snapshots remain separate incomplete work; do not conflate with product ingestion.
+
+
+### Latest Own Finance receipt idempotency source checkpoint — 2026-12-29
+
+- Added `p_request_id uuid` to the Android Own Finance repository contract and six-argument RPC payload.
+- Controller retains the pending receipt UUID and full normalized payload after an ambiguous response; a retry action reuses it. A successful response clears the pending request. A ledger refresh does not discard an unresolved retry key.
+- Added `20261229159900_own_business_customer_collection_idempotency.sql`: isolated request ledger, actor/payload binding, atomic append-only receipt creation and exact-retry response. Reusing a key with a different payload is rejected.
+- Updated the Own workspace action bridge and controller fake repository signature.
+- No tests/build/lint/device checks run under the current owner directive. No Supabase migration applied; production schema remains unchanged.
+- Current Own Business blockers remain: migrations `20261229150000`–`20261229159900` pending the live-access/security approval gate; Own finance summary/reconciliation policy and expense reversal rules remain unresolved; User App/Website Own checkout intake and mixed-basket delivery/payment allocation remain incomplete or blocked.
+- Resume from the earliest unblocked Own Business code task. Do not build or generate APK until the owner changes the current pause.
