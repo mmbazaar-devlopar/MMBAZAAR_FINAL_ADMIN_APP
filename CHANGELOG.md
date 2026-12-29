@@ -143,3 +143,12 @@
 - Kept supplier catalogue/order reads within the Supplier feature and retained guarded WhatsApp handoff behavior.
 - Recorded the remaining confirmed Supplier pricing gap: trusted percentage uplift, per-product delivery charge and immutable order-time snapshots must be implemented in backend/customer-channel contracts, not Android-only calculations.
 - No Supabase schema/data changes. Build/tests remain unrun and code is NOT VERIFIED.
+
+
+## 2026-12-29 — Supplier commercial terms configuration
+
+- Added Supplier profile markup percentage editing backed by the existing `profit_percent` and `pricing_mode` fields.
+- Added prepared migration `20261229159500_supplier_product_commercial_terms.sql` with trusted supplier price recalculation triggers, per-product delivery-charge storage and guarded write RPC.
+- Added Supplier catalogue delivery-charge editing and CSV export.
+- Migration remains unapplied; immutable order-time pricing/delivery snapshots and User App/Website checkout integration remain outstanding.
+- No live Supabase mutation or build/test verification performed.
