@@ -386,3 +386,10 @@ The owner requires silent autonomous execution. Do not send routine progress, mi
 
 - Own Inventory now loads purchase/adjustment movement events through `admin_get_own_inventory_movements` in 50-row pages. Backend filters every event by explicit `products.supplier_id='own'` ownership.
 - Migration `20261229157000_own_business_inventory_movement_pagination.sql` is NOT APPLIED to live Supabase. Source is CODE COMPLETE / NOT VERIFIED.
+
+
+### Own Business Dashboard order overview — 2026-12-29
+
+- Own Dashboard now loads the read-only all-Own order repository and displays total complete Own orders plus stored order total. It does not call the cross-sector `admin_get_orders` RPC.
+- Stored order total is not presented as Cash Received or Revenue. Mixed/unclassified baskets are excluded. Customer counts, sales recognition and full financial analytics remain open.
+- Depends on pending migration `20261229153000_own_business_order_attribution_read_model.sql`; no live schema change. Source remains CODE COMPLETE / NOT VERIFIED.
