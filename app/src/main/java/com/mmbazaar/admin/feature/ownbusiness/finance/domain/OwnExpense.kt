@@ -10,7 +10,12 @@ data class OwnExpense(
     val createdAt: String
 )
 
+data class OwnExpenseCursor(
+    val createdAt: String,
+    val id: String
+)
+
 interface OwnExpenseRepository {
-    suspend fun fetchExpensesPage(offset: Int, limit: Int): List<OwnExpense>
+    suspend fun fetchExpensesPage(after: OwnExpenseCursor?, limit: Int): List<OwnExpense>
     suspend fun addExpense(title: String, amount: BigDecimal)
 }
