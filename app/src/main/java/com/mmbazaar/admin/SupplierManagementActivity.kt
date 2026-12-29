@@ -82,6 +82,13 @@ class SupplierManagementActivity : Activity() {
             setOnClickListener { startActivity(Intent(this@SupplierManagementActivity, SupplierCatalogActivity::class.java)) }
         }, LinearLayout.LayoutParams(0, dp(44), 1f))
         val principal = (app.authRuntime?.sessionCoordinator?.state as? AdminSessionState.Authenticated)?.principal
+        if (AdminAccessPolicy.allows(principal, AdminAction.MANAGE_FINANCE)) {
+            actions.addView(Button(this@SupplierManagementActivity).apply {
+                text = "Supplier Finance"
+                isAllCaps = false
+                setOnClickListener { startActivity(Intent(this@SupplierManagementActivity, SupplierFinanceActivity::class.java)) }
+            }, LinearLayout.LayoutParams(0, dp(44), 1f))
+        }
         if (AdminAccessPolicy.allows(principal, AdminAction.MANAGE_ORDERS)) {
             actions.addView(Button(this@SupplierManagementActivity).apply {
                 text = "সাপ্লায়ার অর্ডার"
