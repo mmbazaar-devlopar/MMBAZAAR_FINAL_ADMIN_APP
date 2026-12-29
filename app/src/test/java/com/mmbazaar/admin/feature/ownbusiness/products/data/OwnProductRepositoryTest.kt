@@ -37,7 +37,7 @@ class OwnProductRepositoryTest {
 
     @Test
     fun fetchReadsOnlyOwnCatalogueProjectionAndUsesRangePagination() = runBlocking {
-        val gateway = FakeGateway(ArrayDeque(listOf(SupabaseHttpResponse(200, productRows()))))
+        val gateway = FakeGateway(ArrayDeque(listOf(SupabaseHttpResponse(200, productObject()))))
         val repository = SupabaseOwnProductRepository(gateway)
 
         val products = repository.fetchProducts()
@@ -45,10 +45,9 @@ class OwnProductRepositoryTest {
         assertEquals(1, products.size)
         assertEquals("p-1", products.single().id)
         assertEquals(0, BigDecimal("125.50").compareTo(products.single().sellingPrice))
-        assertEquals(
-            "/rest/v1/own_products?select=id,title,price,old_price,brand,description,category_id,image_url,is_active&order=created_at.desc",
-            gateway.requests.single().pathAndQuery
-        )
+        assertEquals("POST", gateway.requests.single().method)
+        assertEquals("/rest/v1/rpc/admin_get_own_products", gateway.requests.single().pathAndQuery)
+        assertEquals("{}", gateway.requests.single().body)
         assertEquals("0-499", gateway.requests.single().headers["Range"])
         assertFalse(gateway.requests.single().pathAndQuery.contains("supplier_products"))
     }
@@ -76,7 +75,7 @@ class OwnProductRepositoryTest {
     @Test
     fun createSetsOwnOwnerAndZeroInitialStockWithoutWritingPurchaseCost() = runBlocking {
         val gateway = FakeGateway(
-            ArrayDeque(listOf(SupabaseHttpResponse(201, productRows())))
+            ArrayDeque(listOf(SupabaseHttpResponse(200, productObject())))
         )
         val repository = SupabaseOwnProductRepository(gateway)
 
@@ -87,10 +86,11 @@ class OwnProductRepositoryTest {
         val request = gateway.requests.single()
         val body = JSONObject(request.body!!)
         assertEquals("POST", request.method)
-        assertEquals("New item", body.getString("title"))
-        assertEquals("own", body.getString("supplier_id"))
-        assertEquals(0, body.getInt("stock"))
-        assertFalse(body.has("purchase_price"))
+        assertEquals("/rest/v1/rpc/admin_save_own_product", request.pathAndQuery)
+        assertEquals("New item", body.getString("p_title"))
+        assertTrue(body.isNull("p_product_id"))
+        assertFalse(body.has("p_stock"))
+        assertFalse(body.has("p_purchase_price"))
         assertEquals("p-1", saved.id)
     }
 
@@ -112,17 +112,17 @@ class OwnProductRepositoryTest {
 
         val request = gateway.requests.single()
         val body = JSONObject(request.body!!)
-        assertEquals("PATCH", request.method)
-        assertTrue(request.pathAndQuery.contains("id=eq.p+1"))
+        assertEquals("POST", request.method)
+        assertEquals("/rest/v1/rpc/admin_save_own_product", request.pathAndQuery)
+        assertEquals("p 1", body.getString("p_product_id"))
         assertFalse(body.has("stock"))
         assertFalse(body.has("purchase_price"))
-        assertEquals("own", body.getString("supplier_id"))
     }
 
     @Test
     fun activationToggleDoesNotTouchInventoryOrCost() = runBlocking {
         val gateway = FakeGateway(
-            ArrayDeque(listOf(SupabaseHttpResponse(200, productRows(active = false))))
+            ArrayDeque(listOf(SupabaseHttpResponse(200, productObject(active = false))))
         )
         val repository = SupabaseOwnProductRepository(gateway)
 
@@ -130,7 +130,9 @@ class OwnProductRepositoryTest {
 
         val body = JSONObject(gateway.requests.single().body!!)
         assertFalse(updated.isActive)
-        assertEquals(setOf("is_active"), body.keys().asSequence().toSet())
+        assertEquals("/rest/v1/rpc/admin_set_own_product_active", gateway.requests.single().pathAndQuery)
+        assertEquals("p-1", body.getString("p_product_id"))
+        assertEquals(setOf("p_product_id", "p_is_active"), body.keys().asSequence().toSet())
     }
 
     @Test
@@ -231,6 +233,9 @@ class OwnProductRepositoryTest {
         .put("avif_path", "admin/u1/id.avif")
         .put("original_path", "admin/u1/id-original.jpg")
         .toString()
+
+    private fun productObject(active: Boolean? = true): String =
+        productRows(active).removeSurrounding("[", "]")
 
     private fun productRows(active: Boolean? = true): String {
         val row = JSONObject()
