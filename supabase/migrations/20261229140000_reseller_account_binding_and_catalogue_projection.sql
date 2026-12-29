@@ -285,7 +285,7 @@ create or replace function public.reseller_get_my_catalogue()
 returns jsonb
 language sql
 stable
-security invoker
+security definer
 set search_path = 'pg_catalog','public','private','pg_temp'
 as $$
   select private.reseller_get_my_catalogue_impl()
