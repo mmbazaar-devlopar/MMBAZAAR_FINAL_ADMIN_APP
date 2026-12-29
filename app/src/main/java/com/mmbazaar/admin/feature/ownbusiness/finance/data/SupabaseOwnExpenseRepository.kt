@@ -7,9 +7,11 @@ import com.mmbazaar.admin.feature.ownbusiness.finance.domain.OwnCustomerCollecti
 import com.mmbazaar.admin.feature.ownbusiness.finance.domain.OwnExpense
 import com.mmbazaar.admin.feature.ownbusiness.finance.domain.OwnExpenseCursor
 import com.mmbazaar.admin.feature.ownbusiness.finance.domain.OwnExpenseRepository
+import com.mmbazaar.admin.feature.ownbusiness.finance.domain.OwnCollectionOutcomeUnknownException
 import org.json.JSONArray
 import org.json.JSONObject
 import java.math.BigDecimal
+import java.io.IOException
 
 /**
  * Own Finance adapter. Expenses use the dedicated own_business schema through
@@ -90,6 +92,59 @@ class SupabaseOwnExpenseRepository(
             )
         )
         requireSuccess(response.statusCode)
+    }
+
+    override suspend fun recordCustomerCollection(
+        orderId: String,
+        amount: BigDecimal,
+        method: String,
+        transactionRef: String,
+        note: String
+    ) {
+        val cleanOrderId = orderId.trim()
+        val cleanMethod = method.trim()
+        val cleanReference = transactionRef.trim()
+        val cleanNote = note.trim()
+        require(cleanOrderId.isNotBlank() && cleanOrderId.length <= 200) { "অর্ডার আইডি লিখুন।" }
+        require(amount > BigDecimal.ZERO && amount.scale() <= 2) {
+            "সংগ্রহের পরিমাণ শূন্যের বেশি হতে হবে (সর্বোচ্চ ২ দশমিক)।"
+        }
+        require(cleanMethod.isNotBlank() && cleanMethod.length <= 50) { "পেমেন্টের মাধ্যম লিখুন।" }
+        require(cleanReference.length <= 200 && cleanNote.length <= 2000) {
+            "রেফারেন্স বা নোট নির্ধারিত সীমার বেশি।"
+        }
+        try {
+            val response = gateway.executeAuthenticated(
+                AuthenticatedSupabaseRequest(
+                    method = "POST",
+                    pathAndQuery = "/rest/v1/rpc/admin_record_own_customer_collection",
+                    body = JSONObject()
+                        .put("p_order_id", cleanOrderId)
+                        .put("p_amount", amount.toPlainString())
+                        .put("p_method", cleanMethod)
+                        .put("p_transaction_ref", cleanReference)
+                        .put("p_note", cleanNote)
+                        .toString()
+                )
+            )
+            if (response.statusCode !in 200..299) {
+                if (response.statusCode >= 500) {
+                    throw OwnCollectionOutcomeUnknownException(SupabaseHttpException(response.statusCode))
+                }
+                throw SupabaseHttpException(response.statusCode)
+            }
+            require(response.body.trim().trim('"').isNotBlank()) {
+                "Collection was recorded without a receipt identifier."
+            }
+        } catch (cancelled: kotlinx.coroutines.CancellationException) {
+            throw cancelled
+        } catch (unknown: OwnCollectionOutcomeUnknownException) {
+            throw unknown
+        } catch (failure: SupabaseHttpException) {
+            throw failure
+        } catch (failure: IOException) {
+            throw OwnCollectionOutcomeUnknownException(failure)
+        }
     }
 
     private fun requireSuccess(status: Int) {
