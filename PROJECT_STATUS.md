@@ -662,3 +662,8 @@ Completed catalogue UI and code scope: list, search across metadata/category, ca
 ### OWN-003 Inventory — CODE COMPLETE / NOT VERIFIED
 
 Inventory now includes current own stock and stock value, guarded stock adjustment, and purchase/adjustment history via the deployed `admin_get_own_inventory_summary` RPC. History is searchable and includes adjustment stock-before/after, unit cost snapshot, vendor, invoice, note/reason and timestamp. CSV history sharing added. Financial summary fields in the RPC are intentionally ignored. No tests/builds run per owner instruction.
+
+
+### OWN-004 Purchases — CODE COMPLETE / NOT VERIFIED
+
+Purchase entry, validation and guarded purchase RPC remain in place. Added recent purchase history from the deployed inventory summary RPC (maximum 100 rows), search across product/vendor/invoice/note, post-write history refresh, purchase detail cards and CSV export. The guarded purchase RPC remains the only stock and weighted-average cost writer. No edit/delete of immutable ledger records. No tests/builds run per owner instruction.
