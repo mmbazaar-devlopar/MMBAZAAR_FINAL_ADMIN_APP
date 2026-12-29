@@ -82,6 +82,32 @@ class SupabaseSupplierCatalogRepository(
         }
     }
 
+    suspend fun configureResellhat(apiKey: String): String = invokeResellhat(
+        JSONObject().put("action", "configure").put("api_key", apiKey.trim()).toString()
+    )
+
+    suspend fun syncResellhat(): String = invokeResellhat(JSONObject().put("action", "sync").toString())
+
+    private suspend fun invokeResellhat(body: String): String {
+        val response = gateway.executeAuthenticated(
+            AuthenticatedSupabaseRequest(
+                method = "POST",
+                pathAndQuery = "/functions/v1/resellhat-sync",
+                body = body,
+                headers = mapOf("Content-Type" to "application/json")
+            )
+        )
+        if (response.statusCode !in 200..299) {
+            val message = runCatching { JSONObject(response.body).optString("error") }.getOrNull()
+            throw SupabaseHttpException(
+                response.statusCode,
+                message?.takeIf(String::isNotBlank) ?: "ResellHat API operation failed (HTTP ${response.statusCode})"
+            )
+        }
+        val json = JSONObject(response.body)
+        return json.optString("message").ifBlank { "ResellHat অপারেশন সম্পন্ন হয়েছে" }
+    }
+
     private fun JSONObject.toDomain() = SupplierCatalogProduct(
         id = optString("id"),
         supplierId = optString("supplier_id"),
