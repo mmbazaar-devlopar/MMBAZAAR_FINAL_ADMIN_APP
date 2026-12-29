@@ -70,7 +70,8 @@ class SupplierManagementController(
             draft = SupplierDraft(
                 id = profile.id, name = profile.name, phone = profile.phone,
                 whatsapp = profile.whatsapp, address = profile.address,
-                apiEndpoint = profile.apiEndpoint, integrationKey = profile.integrationKey
+                apiEndpoint = profile.apiEndpoint, integrationKey = profile.integrationKey,
+                profitPercent = if (profile.pricingMode == "purchase_plus_percentage") profile.profitPercent.toString() else ""
             ),
             error = null, message = null
         )
