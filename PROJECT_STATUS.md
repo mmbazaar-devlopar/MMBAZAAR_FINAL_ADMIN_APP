@@ -1175,3 +1175,10 @@ Still incomplete: authenticated reseller account binding, client-safe per-resell
 - Confirmed app coupling: SupabaseGlobalOverviewRepository directly depends on concrete Own and Supplier repositories. Feature lifecycle/failure isolation remains unverified.
 - No destructive database migration or data cutover performed. Additive schema build, backfill, parity verification, RPC/RLS migration and safe cutover remain pending; explicit owner approval is required before destructive legacy cleanup.
 - Do not start unrelated feature work until complete independence remediation and evidence-based audit pass are complete.
+
+
+## Independence remediation update — 2026-12-29
+- Completed one app-level isolation fix: GlobalOverviewActivity is now navigation-only and no longer reads Own or Supplier repositories.
+- Removed the cross-sector SupabaseGlobalOverviewRepository/domain contract and its AdminApplication wiring.
+- Remaining status: NOT INDEPENDENT. Live Own/Supplier schema isolation, legacy public-table ownership, Supplier/Own feature boundaries and whole-app dependency/failure-isolation evidence remain open.
+- Routine build/test/lint/device verification remains paused by owner instruction; this code change is NOT VERIFIED.
