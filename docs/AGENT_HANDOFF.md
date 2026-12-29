@@ -436,3 +436,12 @@ Resume with approved checkout intake and Own order lifecycle integration. Do not
 - Own Finance now supports recording actual courier/provider cost against canonical Own orders, with amount, optional provider/tracking reference, note and authenticated actor. The ledger is paginated and exportable to CSV.
 - Actual delivery cost is distinct from customer delivery charge and customer collections. No provider booking, delivery-rate or payer allocation is inferred.
 - Migration `20261229159400_own_business_delivery_expense_ledger.sql` is NOT APPLIED to live Supabase. Source is CODE COMPLETE / NOT VERIFIED.
+
+
+## Latest Own Business code continuation — Own Orders paging (2026-12-29)
+
+- Own Orders repository now fetches 50-row pages through the existing Own-only `admin_get_own_orders` projection; the UI exposes load-more.
+- Controller preserves loaded rows on later-page errors and prevents concurrent page requests; IDs are de-duplicated when appending.
+- Repository mapping now matches the actual `OwnOrder` domain contract and no longer passes unused generic `source` / `orderSource` fields.
+- This is read-only code completion only. Order status/fulfilment/refund/courier writes remain blocked by unapproved transitions/provider contracts. Own migrations `20261229150000`–`20261229159400` remain unapplied; no production database changes.
+- Resume Own Business only for newly identified safe code gaps. Do not invent checkout, delivery-charge, payment, refund or mixed-basket policies. If no further safe Own code exists, continue with the next project module while keeping Own's live migration and integration gates pending.
