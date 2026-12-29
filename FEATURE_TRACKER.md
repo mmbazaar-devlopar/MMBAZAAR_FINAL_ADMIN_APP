@@ -979,3 +979,14 @@ A sector discriminator in a shared business table is not sufficient. A model can
 - [ ] Prove end-to-end code, data/RLS, function, permission and failure isolation.
 
 This is a partial implementation milestone, not Reseller model completion. **NOT VERIFIED**; no build/tests/lint/device checks run.
+
+
+## Reseller catalogue implementation slice (2026-12-29)
+- [x] Separate Reseller catalogue table, RLS and Admin-only read/write RPCs.
+- [x] Versioned source provenance fields for Own/Supplier catalogue snapshots; source sector and source product identifiers remain explicit.
+- [x] Reseller catalogue Android domain/repository/controller/view and workspace navigation.
+- [x] Customer price calculation from source base price and configured markup; backend publication gate and configured min/max enforcement.
+- [ ] Automated source snapshot adapters from Own Business and Supplier Business (must use explicit versioned integration contract; no direct cross-sector repository/table dependency).
+- [ ] Reseller profile/eligibility and per-reseller pricing configuration.
+- [ ] Product publication sync to Reseller App and Website, order intake, fulfilment, collection, payable/payout, reports and end-to-end lifecycle.
+- [ ] Build/test/device verification remains intentionally deferred by owner instruction.
