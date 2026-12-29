@@ -22,6 +22,11 @@
             android:windowSoftInputMode="adjustResize" />
 
         <activity
+            android:name=".GlobalOverviewActivity"
+            android:exported="false"
+            android:windowSoftInputMode="adjustResize" />
+
+        <activity
             android:name=".AdminActivityActivity"
             android:exported="false"
             android:windowSoftInputMode="adjustResize" />
