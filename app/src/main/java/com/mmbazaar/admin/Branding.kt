@@ -12,16 +12,16 @@ internal fun Activity.addMmBazaarBrandHeader(parent: LinearLayout, dark: Boolean
     val row = LinearLayout(this).apply {
         orientation = LinearLayout.HORIZONTAL
         gravity = Gravity.CENTER_VERTICAL
-        setPadding(0, dp(4), 0, dp(12))
+        setPadding(0, brandDp(4), 0, brandDp(12))
     }
     row.addView(ImageView(this).apply {
         setImageResource(R.drawable.ic_mm_bazaar_logo)
         scaleType = ImageView.ScaleType.FIT_CENTER
         contentDescription = "MM BAZAAR logo"
-    }, LinearLayout.LayoutParams(dp(42), dp(42)))
+    }, LinearLayout.LayoutParams(brandDp(42), brandDp(42)))
     val brand = LinearLayout(this).apply {
         orientation = LinearLayout.VERTICAL
-        setPadding(dp(10), 0, 0, 0)
+        setPadding(brandDp(10), 0, 0, 0)
         addView(TextView(this@addMmBazaarBrandHeader).apply {
             text = "MM BAZAAR"
             textSize = 15f
@@ -38,3 +38,5 @@ internal fun Activity.addMmBazaarBrandHeader(parent: LinearLayout, dark: Boolean
     row.addView(brand)
     parent.addView(row)
 }
+
+private fun Activity.brandDp(value: Int): Int = (value * resources.displayMetrics.density).toInt()
