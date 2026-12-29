@@ -814,3 +814,8 @@ Continued the active Finance module. Repaired the expense repository test file's
 Target main commits: `bbe7ea0420ed154acf4491617efd74dda873407f` (repository tests), `8dbbc5c5750285e2a9dd16ca3629268df717c4d4` (repository attribution cleanup), `37e97ca4f9a3b2971d9afc969ed3521edcc4bfce` (controller tests), `12991dcdf296e178cd99f13df8587189248005dd` (JSON assertion correction). Each write targeted main with the current blob SHA and was re-fetched for content verification.
 
 No Supabase schema/data mutation. Tests are added/repaired but NOT RUN; Android Gradle/JUnit execution remains unavailable because this environment has no Android SDK/build execution. OWN-007 remains IN PROGRESS / NOT VERIFIED / NOT ACCEPTED. Remaining blockers are the owner-approved own-finance collection/metric semantics and trusted summary contract, traceable expense correction/reversal policy, plus Android build/runtime verification.
+
+
+## 35. OWN-007 Finance form and feedback hardening — 2026-12-29
+
+Improved the expense screen's submission and feedback behavior: the add-expense action is disabled while loading/saving, save-success messaging takes priority over a follow-up refresh error (so a committed expense is not mistaken for a failed write), and the empty state distinguishes an empty ledger from a search with no matches. The expense description field now applies the same 240-character input cap as repository validation. Existing history remains immutable in this screen. Main commit: `b1600e0ce647d9a3ed224a9dcd8c6f0861e9aee4`. Source was re-fetched and content-verified. Android UI/build tests remain NOT RUN because the environment lacks Android SDK/build execution. Finance remains IN PROGRESS / NOT VERIFIED / NOT ACCEPTED.
