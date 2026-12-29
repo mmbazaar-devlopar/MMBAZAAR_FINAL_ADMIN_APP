@@ -1,6 +1,7 @@
 package com.mmbazaar.admin.feature.ownbusiness.finance.presentation
 
 import com.mmbazaar.admin.feature.ownbusiness.finance.domain.OwnCustomerCollection
+import com.mmbazaar.admin.feature.ownbusiness.finance.domain.OwnCollectionOutcomeUnknownException
 import com.mmbazaar.admin.feature.ownbusiness.finance.domain.OwnExpense
 import com.mmbazaar.admin.feature.ownbusiness.finance.domain.OwnExpenseCursor
 import com.mmbazaar.admin.feature.ownbusiness.finance.domain.OwnExpenseRepository
@@ -11,12 +12,14 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
 import java.math.BigDecimal
+import java.io.IOException
 
 data class OwnFinanceState(
     val loading: Boolean = false, val saving: Boolean = false,
     val expenses: List<OwnExpense> = emptyList(),
     val collections: List<OwnCustomerCollection> = emptyList(),
-    val collectionsLoading: Boolean = false, val collectionsError: String? = null,
+    val collectionsLoading: Boolean = false, val collectionsSaving: Boolean = false,
+    val collectionOutcomeUnknown: Boolean = false, val collectionsError: String? = null,
     val collectionsHasMore: Boolean = true,
     val query: String = "", val collectionQuery: String = "", val error: String? = null, val notice: String? = null,
     val hasMore: Boolean = true
@@ -69,6 +72,7 @@ class OwnFinanceController(private val repository: OwnExpenseRepository, private
                     collections = if (refresh) rows else mutable.value.collections + rows,
                     collectionsLoading = false,
                     collectionsError = null,
+                    collectionOutcomeUnknown = if (refresh) false else mutable.value.collectionOutcomeUnknown,
                     collectionsHasMore = rows.size == pageSize
                 )
             } catch (cancelled: CancellationException) {
@@ -80,6 +84,57 @@ class OwnFinanceController(private val repository: OwnExpenseRepository, private
     }
 
     fun loadMoreCollections() { loadCustomerCollections(refresh = false) }
+
+    fun recordCustomerCollection(
+        orderId: String,
+        amountText: String,
+        method: String,
+        transactionRef: String,
+        note: String
+    ) {
+        val current = mutable.value
+        if (current.collectionsSaving || current.collectionsLoading || current.collectionOutcomeUnknown) return
+        val amount = runCatching { BigDecimal(amountText.trim()) }.getOrNull()
+        if (orderId.isBlank() || amount == null || amount <= BigDecimal.ZERO ||
+            amount.scale() > 2 || method.isBlank()) {
+            mutable.value = current.copy(collectionsError = "অর্ডার আইডি, পেমেন্টের মাধ্যম ও সঠিক সংগ্রহের পরিমাণ লিখুন।")
+            return
+        }
+        mutable.value = current.copy(
+            collectionsSaving = true,
+            collectionsError = null,
+            notice = null
+        )
+        scope.launch {
+            try {
+                repository.recordCustomerCollection(orderId, amount, method, transactionRef, note)
+                mutable.value = mutable.value.copy(
+                    collectionsSaving = false,
+                    notice = "গ্রাহকের পেমেন্ট সংগ্রহ সংরক্ষিত হয়েছে। এটি নিজে থেকে order status বা revenue পরিবর্তন করে না।"
+                )
+                loadCustomerCollections(refresh = true)
+            } catch (cancelled: CancellationException) {
+                mutable.value = mutable.value.copy(
+                    collectionsSaving = false,
+                    collectionOutcomeUnknown = true,
+                    collectionsError = "সংগ্রহের ফলাফল নিশ্চিত নয়। আবার জমা দেওয়ার আগে Collection ledger রিফ্রেশ করে যাচাই করুন।"
+                )
+                throw cancelled
+            } catch (failure: Exception) {
+                val unknown = failure is OwnCollectionOutcomeUnknownException ||
+                    (failure is IOException && !(failure is com.mmbazaar.admin.core.auth.SupabaseHttpException && failure.statusCode < 500))
+                mutable.value = mutable.value.copy(
+                    collectionsSaving = false,
+                    collectionOutcomeUnknown = unknown,
+                    collectionsError = if (unknown) {
+                        "সংগ্রহ সংরক্ষিত হয়েছে কি না নিশ্চিত নয়। আবার জমা দেওয়ার আগে Collection ledger রিফ্রেশ করে যাচাই করুন।"
+                    } else {
+                        failure.message ?: "গ্রাহকের পেমেন্ট সংগ্রহ সংরক্ষণ করা যায়নি।"
+                    }
+                )
+            }
+        }
+    }
 
     fun search(query: String) { mutable.value = mutable.value.copy(query = query) }
     fun searchCollections(query: String) { mutable.value = mutable.value.copy(collectionQuery = query) }
