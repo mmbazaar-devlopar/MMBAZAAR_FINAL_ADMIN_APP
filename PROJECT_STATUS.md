@@ -404,3 +404,10 @@ Target main commit: c6067428004ae4135982e7c3c3536e1469129132. UI remains unroute
 ## 7. Latest Own Orders detail batch — 2026-12-29
 
 Target `main` now maps the source-verified `items` and `status_history` JSON projections into the Own Orders read-only detail dialog. Item name, quantity, size and colour are shown; status and timestamp history are shown. Internal purchase-price, supplier identifiers and actor identity are deliberately excluded. No new backend call, mutation, payment inference, channel attribution or supplier workflow was added. The UI remains unrouted pending server-side authorization remediation and runtime role verification. Repository JUnit/Android build/UI/device tests remain NOT RUN; no backend/database change or APK build. OWN-005 remains MIGRATED (partial), NOT VERIFIED and NOT ACCEPTED.
+
+
+## 16. Supabase transport redirect hardening — 2026-12-29
+
+Target Auth transport now disables automatic HTTP redirects before setting the Authorization bearer token and publishable-key headers. This avoids automatic credential-bearing redirect requests; 3xx responses fail through the normal Supabase HTTP error path. Added a fake-connection test source for the redirect setting and header behavior.
+
+Changed files: `app/src/main/java/com/mmbazaar/admin/core/auth/SupabaseAuthClient.kt`, `app/src/test/java/com/mmbazaar/admin/core/auth/SupabaseAuthClientTest.kt`. Target main commit: `8f680fcc5fc85f2c7f324765b4a938a462a29f9b`. Both files were reread and exact content verified after sequential writes. JUnit/Gradle/Android build and runtime tests NOT RUN because Gradle executable/wrapper and Android SDK are unavailable. No backend/database/production change, live network call or APK build. CORE-001 remains IN PROGRESS / NOT VERIFIED.
