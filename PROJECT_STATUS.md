@@ -1135,3 +1135,9 @@ Still incomplete: authenticated reseller account binding, client-safe per-resell
 - Removed business workspace cards and operational tool lists from the Home content. No fabricated order, revenue, sales or finance totals are presented. The chart is explicitly labelled as a structural visual, not business performance data.
 - Source commits: `04b315a8f2d69976fc92b6b96d2490b59b9eb40d`, `3a04aa2c808533c02eaf8c8845ca32b125948b29`.
 - UI code is **NOT VERIFIED**. Per owner instruction, no build, tests, lint or device check was run.
+
+## Header settings shortcut (2026-12-29)
+
+- Added a compact gear button to the right side of the authenticated dashboard brand header, immediately before the existing SECURE badge. This keeps settings discoverable without consuming a bottom-navigation destination or cluttering the dashboard body.
+- The button opens the existing permission-gated Admin destinations (People & Permissions, Activity & Alerts, Global Overview) and Sign out. It does not expose settings actions beyond the current authorization policy.
+- Source commit: `e4f98d7dd373a384148c6d7a43a1e0148b00e656`. UI remains NOT VERIFIED; no build or runtime checks were run.
