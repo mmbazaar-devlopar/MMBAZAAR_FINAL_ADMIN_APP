@@ -309,6 +309,9 @@ class SupplierCatalogActivity : Activity() {
             card.addView(text("প্রতি পণ্যের ডেলিভারি চার্জ: ৳${money(product.deliveryCharge)}", 12f, MUTED))
             card.addView(button("ডেলিভারি চার্জ সম্পাদনা") { showDeliveryChargeEditor(product) }, LinearLayout.LayoutParams(-1, dp(42)))
             card.addView(text("স্টক: ${product.stock}   •   ${if (product.active) "সক্রিয়" else "নিষ্ক্রিয়"}", 12f, if (product.stock > 0 && product.active) GREEN else ERROR))
+            card.addView(button(if (product.active) "ক্যাটালগ থেকে নিষ্ক্রিয় করুন" else "ক্যাটালগে সক্রিয় করুন") {
+                confirmProductVisibility(product)
+            }, LinearLayout.LayoutParams(-1, dp(42)))
             card.addView(text("Supplier Product ID: ${product.supplierProductId.ifBlank { "—" }}", 11f, MUTED))
             if (product.sizes.isNotEmpty()) card.addView(text("সাইজ: ${product.sizes.joinToString(", ")}", 11f, MUTED))
             if (product.colors.isNotEmpty()) card.addView(text("রং: ${product.colors.joinToString(", ")}", 11f, MUTED))
@@ -320,6 +323,33 @@ class SupplierCatalogActivity : Activity() {
             }, LinearLayout.LayoutParams(-1, dp(48)).apply { topMargin = dp(6) })
         }
         status.text = "লোড করা ${products.size}টি পণ্য • ফিল্টার ফলাফল ${visible.size}টি"
+    }
+
+
+    private fun confirmProductVisibility(product: SupplierCatalogProduct) {
+        val nextActive = !product.active
+        AlertDialog.Builder(this)
+            .setTitle(if (nextActive) "সাপ্লায়ার পণ্য সক্রিয় করুন" else "সাপ্লায়ার পণ্য নিষ্ক্রিয় করুন")
+            .setMessage(
+                if (nextActive) "এই পণ্যটি customer catalogue-এ সক্রিয় হবে।" 
+                else "এই পণ্যটি customer catalogue থেকে লুকানো হবে। পুরোনো order বা snapshot পরিবর্তন হবে না।"
+            )
+            .setNegativeButton("বাতিল", null)
+            .setPositiveButton("নিশ্চিত করুন") { _, _ ->
+                scope.launch {
+                    runCatching {
+                        requireNotNull(app.supplierCatalogRepository).setProductActive(product.id, nextActive)
+                    }.onSuccess {
+                        val index = products.indexOfFirst { it.id == product.id }
+                        if (index >= 0) products[index] = products[index].copy(active = nextActive)
+                        status.text = if (nextActive) "সাপ্লায়ার পণ্য সক্রিয় হয়েছে" else "সাপ্লায়ার পণ্য নিষ্ক্রিয় হয়েছে"
+                        render()
+                    }.onFailure { failure ->
+                        status.text = "Catalogue status পরিবর্তন করা যায়নি: ${failure.message ?: "অজানা সমস্যা"}"
+                    }
+                }
+            }
+            .show()
     }
 
     private fun showDeliveryChargeEditor(product: SupplierCatalogProduct) {
