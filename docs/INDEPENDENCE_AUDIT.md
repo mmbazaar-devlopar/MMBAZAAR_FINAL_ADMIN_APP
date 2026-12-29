@@ -682,7 +682,7 @@ This evidence covers source-level Own slices only. It does not establish full th
 
 | Purchases | `feature/ownbusiness/purchases` | Pending canonical Own purchase ledger and paginated history RPC | Migrations `20261229159100` and `20261229155000` not applied |
 | Customers | `feature/ownbusiness/customers` | Pending Order Manager-guarded contact projection over canonical Own orders | Derived read model only; migration `20261229154000` not applied |
-| Own collection write | `feature/ownbusiness/finance` | Pending Finance-guarded append-only RPC; validates every item maps to explicit Own product and records authenticated actor | Migration `20261229156000` not applied; request-level idempotency remains open |
+| Own collection write | `feature/ownbusiness/finance` | Finance-guarded append-only RPC validates complete all-Own product attribution and authenticated actor; follow-up request ledger binds UUID to actor and exact payload for atomic idempotent retry | Migrations `20261229156000` and `20261229159900` not applied; Android retains retry key in-process only; no runtime/permission test evidence |
 | Own purchase history | `feature/ownbusiness/purchases` | Pending Product Manager-guarded paginated Own-only purchase history RPC | Migration `20261229155000` not applied |
 | Own inventory movements | `feature/ownbusiness/inventory` | Pending Product Manager-guarded paginated purchase/adjustment RPC, strict Own product joins | Migration `20261229157000` not applied |
 
@@ -693,3 +693,8 @@ This evidence covers source-level Own slices only. It does not establish full th
 - Canonical `own_business.orders` / `order_items` source and Admin read-model migration are now committed, with idempotent import of complete all-Own legacy orders. Migration `20261229159300` is not live-applied.
 - User App/Website checkout intake is still absent from the final Supabase project; order lifecycle writes and mixed-basket split remain blocked on approved business rules. Preserve legacy public tables.
 | Delivery expenses | `feature/ownbusiness/finance` | Pending canonical `own_business.delivery_expenses` with Finance-guarded append-only recording and paginated read | Migration `20261229159400` not applied; actual cost only, no courier booking/rate policy |
+
+
+### OWN-007 receipt idempotency source boundary — 2026-12-29
+
+The Own Finance repository sends a UUID request ID only to the Own customer-collection RPC. The idempotency request table and receipt writer are owned by `own_business`; direct client table access is revoked. The function binds the key to `auth.uid()` and the complete normalized receipt payload, then atomically stores the append-only Own collection and result ID. No Supplier/Reseller business code or table is called. This is source/migration design evidence only: migration `20261229159900` is not live-applied and no authenticated integration or failure-isolation test has run. Do not mark the Own finance independence boundary VERIFIED.
