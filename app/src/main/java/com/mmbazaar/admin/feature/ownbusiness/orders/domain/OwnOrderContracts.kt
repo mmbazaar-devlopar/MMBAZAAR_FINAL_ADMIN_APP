@@ -35,9 +35,7 @@ data class OwnOrder(
     val deliveryZone: String = "",
     val courierInfo: Map<String, String> = emptyMap(),
     val refundStatus: String = "",
-    val refundReason: String = "",
-    val source: String = "",
-    val orderSource: String = ""
+    val refundReason: String = ""
 )
 
 data class OwnOrderSummary(val orderCount: Int, val storedOrderTotal: BigDecimal)
