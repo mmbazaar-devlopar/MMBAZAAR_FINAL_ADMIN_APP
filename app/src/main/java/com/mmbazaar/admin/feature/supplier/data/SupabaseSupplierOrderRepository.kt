@@ -18,14 +18,37 @@ class SupabaseSupplierOrderRepository(
 
     override suspend fun fetchQueue(): List<SupplierOrderQueueItem> {
         val orderRows = fetchOrders()
-        val supplierRows = try {
-            suppliers.fetchSuppliers().associateBy { it.id }
-        } catch (error: SupabaseHttpException) {
-            if (error.statusCode == 403) emptyMap() else throw error
-        }
+        val supplierRows = fetchSupplierRows()
         val fulfillmentRows = fetchFulfillments().associateBy { it.orderId to it.supplierId }
-        val result = mutableListOf<SupplierOrderQueueItem>()
+        return mapQueue(orderRows, supplierRows, fulfillmentRows)
+    }
 
+    override suspend fun fetchQueuePage(orderOffset: Int, orderLimit: Int): SupplierOrderQueuePage {
+        require(orderOffset >= 0) { "Supplier order page offset cannot be negative." }
+        require(orderLimit in 1..100) { "Supplier order page size must be between 1 and 100." }
+        val orderRows = fetchOrdersPage(orderOffset, orderLimit)
+        val supplierRows = fetchSupplierRows()
+        val ids = orderRows.map { it.optString("id").trim() }.filter(String::isNotBlank).distinct()
+        val fulfillmentRows = fetchFulfillmentsForOrders(ids).associateBy { it.orderId to it.supplierId }
+        return SupplierOrderQueuePage(
+            rows = mapQueue(orderRows, supplierRows, fulfillmentRows),
+            nextOrderOffset = orderOffset + orderRows.size,
+            hasMore = orderRows.size == orderLimit
+        )
+    }
+
+    private suspend fun fetchSupplierRows() = try {
+        suppliers.fetchSuppliers().associateBy { it.id }
+    } catch (error: SupabaseHttpException) {
+        if (error.statusCode == 403) emptyMap() else throw error
+    }
+
+    private fun mapQueue(
+        orderRows: List<JSONObject>,
+        supplierRows: Map<String, com.mmbazaar.admin.feature.supplier.domain.SupplierProfile>,
+        fulfillmentRows: Map<Pair<String, String>, Fulfillment>
+    ): List<SupplierOrderQueueItem> {
+        val result = mutableListOf<SupplierOrderQueueItem>()
         orderRows.forEach { order ->
             val orderId = order.optString("id").trim()
             if (orderId.isEmpty()) return@forEach
@@ -68,6 +91,55 @@ class SupabaseSupplierOrderRepository(
             }
         }
         return result.sortedByDescending { it.orderCreatedAt }
+    }
+
+    private suspend fun fetchOrdersPage(offset: Int, limit: Int): List<JSONObject> {
+        val response = gateway.executeAuthenticated(
+            AuthenticatedSupabaseRequest(
+                method = "GET",
+                pathAndQuery = ORDERS_RPC,
+                headers = mapOf("Range-Unit" to "items", "Range" to "$offset-${offset + limit - 1}")
+            )
+        )
+        requireSuccess(response.statusCode, "অর্ডারের তালিকা")
+        val page = JSONArray(response.body)
+        val seen = mutableSetOf<String>()
+        return buildList(page.length()) {
+            for (index in 0 until page.length()) {
+                val row = page.getJSONObject(index)
+                val id = row.optString("id").trim()
+                require(id.isNotEmpty() && seen.add(id)) { "অর্ডারের তালিকায় অনুপস্থিত বা পুনরাবৃত্ত ID পাওয়া গেছে।" }
+                add(row)
+            }
+        }
+    }
+
+    private suspend fun fetchFulfillmentsForOrders(orderIds: List<String>): List<Fulfillment> {
+        if (orderIds.isEmpty()) return emptyList()
+        require(orderIds.all { UUID_PATTERN.matches(it) }) { "অর্ডার ID-এর ফরম্যাট সঠিক নয়।" }
+        val response = gateway.executeAuthenticated(
+            AuthenticatedSupabaseRequest(
+                method = "GET",
+                pathAndQuery = "$FULFILLMENT_BASE&order_id=in.(${orderIds.joinToString(",")})"
+            )
+        )
+        requireSuccess(response.statusCode, "সাপ্লায়ার fulfillment")
+        val page = JSONArray(response.body)
+        return buildList(page.length()) {
+            for (index in 0 until page.length()) {
+                val row = page.getJSONObject(index)
+                add(Fulfillment(
+                    orderId = row.optString("order_id").trim(),
+                    supplierId = row.optString("supplier_id").trim(),
+                    supplierOrderId = row.optString("supplier_order_id").trim(),
+                    status = row.optString("supplier_order_status").trim().ifBlank { "not_ordered" },
+                    courier = row.optString("supplier_courier").trim(),
+                    trackingId = row.optString("supplier_tracking_id").trim(),
+                    note = row.optString("supplier_order_note").trim(),
+                    updatedAt = row.optString("updated_at").trim()
+                ))
+            }
+        }
     }
 
     private suspend fun fetchOrders(): List<JSONObject> {
@@ -146,8 +218,10 @@ class SupabaseSupplierOrderRepository(
     )
 
     private companion object {
+        const val FULFILLMENT_BASE = "/rest/v1/order_supplier_fulfillment_by_supplier?select=order_id,supplier_id,supplier_order_id,supplier_order_status,supplier_courier,supplier_tracking_id,supplier_order_note,updated_at"
+        val UUID_PATTERN = Regex("^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$")
         const val PAGE_SIZE = 500
-        const val ORDERS_RPC = "/rest/v1/rpc/admin_get_orders?select=*"
+        const val ORDERS_RPC = "/rest/v1/rpc/admin_get_orders?select=*&order=created_at.desc,id.desc"
         const val FULFILLMENT_PATH = "/rest/v1/order_supplier_fulfillment_by_supplier?select=order_id,supplier_id,supplier_order_id,supplier_order_status,supplier_courier,supplier_tracking_id,supplier_order_note,updated_at&order=updated_at.desc"
     }
 }
