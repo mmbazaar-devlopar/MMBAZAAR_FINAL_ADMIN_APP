@@ -1084,3 +1084,13 @@ Status: source CODE COMPLETE / NOT VERIFIED; migration NOT APPLIED.
 
 - [x] Add CSV sharing for the currently loaded Reseller order page and expose recorded collection history in order details.
 - [x] Include configured delivery scope and the authenticated reseller's effective markup in the safe catalogue projection without exposing source base price or supplier cost.
+
+## Own Business finance expense isolation — 2026-12-29
+
+- [x] Move Own expense Android reads from shared `public.expenses` to dedicated Own Business RPC contract.
+- [x] Move Own expense Android writes to validated Admin/Finance RPC contract.
+- [x] Add `own_business.expenses` migration source with RLS enabled, direct client access revoked, cursor pagination and server-side permission/input checks.
+- [ ] Apply migration after live-access/security approval.
+- [ ] Reconcile existing shared `public.expenses` historical rows only after their sector ownership is proven; no bulk copy or deletion is authorized.
+
+Status: Android and migration source CODE COMPLETE / NOT VERIFIED; migration NOT APPLIED. Existing shared records preserved.
