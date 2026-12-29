@@ -634,3 +634,16 @@ A common table with only a sector discriminator is not sufficient. A common repo
 Cross-model integration must be explicit, versioned, scoped, idempotent and auditable. The receiving model owns its own persisted record and workflow. Direct cross-schema table access and hidden business-function calls are prohibited.
 
 Current status: requirement approved; implementation evidence is not established by this documentation update. Existing source paths must be preserved and incrementally aligned. Approved Supabase project remains bxffcrmelmrtircrmipp.
+
+
+## Evidence update — Reseller policy settings slice (2026-12-29)
+
+| Isolation area | Evidence now present | Remaining gap |
+|---|---|---|
+| Code | Dedicated `feature/resellerbusiness/policy` domain/data/presentation packages and `ResellerBusinessActivity`; no Own/Supplier repository injected into this workspace | Full Reseller features and complete dependency graph still pending |
+| Data | `reseller_business.policy_settings` created; RLS enabled; direct client privileges revoked | Other Reseller business entities/ledgers still need independent tables; legacy public reseller tables remain untouched |
+| Functions | Dedicated private Reseller policy functions and public RPC wrappers | Remaining catalogue/order/finance/fulfilment functions not yet implemented |
+| Permissions | Private settings write function checks `private.is_admin()`; direct table access revoked | Full positive/negative access matrix pending |
+| Failure isolation | Settings repository and workspace are Reseller-specific | End-to-end failure isolation cannot yet be claimed |
+
+The migration applied successfully and the schema/table/functions were confirmed present. This proves only the settings slice. The three-model architecture and complete Reseller model are not yet fully implemented or verified.
