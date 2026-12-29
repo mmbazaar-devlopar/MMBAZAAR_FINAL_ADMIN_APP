@@ -642,3 +642,8 @@ Implemented and connected the operational Dashboard:
 - Clearly labels all-status customer order totals as GMV-style order value, not Cash Received, recognized Revenue or Profit.
 
 Remaining Dashboard code: executive financial analytics, approved date-range reporting and exports, plus any additional canonical metrics whose data contract is confirmed. Status remains CODE IN PROGRESS / NOT VERIFIED. Tests/builds were not run per owner instruction.
+
+
+### OWN-001 Dashboard operational slice
+
+Dashboard now includes operational KPIs, customer count by distinct phone, cancelled and delivered/open order counts, average and total GMV-style order value, status distribution, top-five item demand, recent orders and shareable CSV order report. Its safe operational code slice is complete. Executive financial summary remains blocked pending a confirmed canonical backend metric contract. Status: CODE COMPLETE / NOT VERIFIED for operational slice; financial sub-capability BLOCKED. No tests/builds run per owner instruction.
