@@ -4,11 +4,14 @@ import com.mmbazaar.admin.core.auth.AuthenticatedSupabaseRequest
 import com.mmbazaar.admin.core.auth.AuthenticatedSupabaseRestGateway
 import com.mmbazaar.admin.core.auth.SupabaseHttpException
 import com.mmbazaar.admin.core.auth.SupabaseHttpResponse
+import com.mmbazaar.admin.feature.ownbusiness.finance.domain.OwnExpenseCursor
 import kotlinx.coroutines.runBlocking
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test
 import java.math.BigDecimal
+import java.net.URLDecoder
+import java.nio.charset.StandardCharsets
 
 class SupabaseOwnExpenseRepositoryTest {
     private class FakeGateway(private val replies: ArrayDeque<SupabaseHttpResponse>) :
@@ -20,16 +23,31 @@ class SupabaseOwnExpenseRepositoryTest {
         }
     }
 
-    @Test fun fetchUsesBoundedAuthenticatedRangeAndMapsRows() = runBlocking {
+    @Test fun fetchUsesStableKeysetCursorAndBoundedRange() = runBlocking {
         val gateway = FakeGateway(ArrayDeque(listOf(SupabaseHttpResponse(
-            200, """[{"id":7,"title":"Courier","amount":"120.50","by":"admin","created_at":"2026-12-29T03:00:00Z"}]"""
+            200, """[{"id":"expense-1","title":"Courier","amount":"120.50","by":"admin","created_at":"2026-12-29T03:00:00Z"}]"""
         ))))
-        val rows = SupabaseOwnExpenseRepository(gateway) { "admin-1" }.fetchExpensesPage(50, 50)
+        val rows = SupabaseOwnExpenseRepository(gateway) { "admin-1" }
+            .fetchExpensesPage(OwnExpenseCursor("2026-12-29T03:00:00Z", "expense-2"), 50)
         assertEquals(1, rows.size)
         assertEquals("Courier", rows.single().title)
         assertEquals(0, BigDecimal("120.50").compareTo(rows.single().amount))
-        assertEquals("50-99", gateway.requests.single().headers["Range"])
-        assertEquals("GET", gateway.requests.single().method)
+        val request = gateway.requests.single()
+        assertEquals("0-49", request.headers["Range"])
+        assertEquals("GET", request.method)
+        val encodedFilter = request.pathAndQuery.substringAfter("&or=")
+        val decodedFilter = URLDecoder.decode(encodedFilter, StandardCharsets.UTF_8.name())
+        assertEquals(
+            "(created_at.lt.2026-12-29T03:00:00Z,and(created_at.eq.2026-12-29T03:00:00Z,id.lt.expense-2))",
+            decodedFilter
+        )
+    }
+
+    @Test fun firstPageDoesNotSendCursorFilter() = runBlocking {
+        val gateway = FakeGateway(ArrayDeque(listOf(SupabaseHttpResponse(200, "[]"))))
+        SupabaseOwnExpenseRepository(gateway) { "admin-1" }.fetchExpensesPage(null, 50)
+        assertTrue(!gateway.requests.single().pathAndQuery.contains("&or="))
+        assertEquals("0-49", gateway.requests.single().headers["Range"])
     }
 
     @Test fun addSendsValidatedExpenseAndAuthenticatedActor() = runBlocking {
@@ -53,7 +71,6 @@ class SupabaseOwnExpenseRepositoryTest {
             assertTrue(gateway.requests.isEmpty())
         }
     }
-
 
     @Test fun invalidDescriptionAndPrecisionNeverReachBackend() = runBlocking {
         val gateway = FakeGateway(ArrayDeque(emptyList()))
@@ -98,7 +115,7 @@ class SupabaseOwnExpenseRepositoryTest {
     @Test fun forbiddenRlsResponseIsPropagated() = runBlocking {
         val gateway = FakeGateway(ArrayDeque(listOf(SupabaseHttpResponse(403, "{}"))))
         try {
-            SupabaseOwnExpenseRepository(gateway) { "admin-1" }.fetchExpensesPage(0, 20)
+            SupabaseOwnExpenseRepository(gateway) { "admin-1" }.fetchExpensesPage(null, 20)
             throw AssertionError("Expected RLS denial")
         } catch (failure: SupabaseHttpException) {
             assertEquals(403, failure.statusCode)
@@ -108,7 +125,7 @@ class SupabaseOwnExpenseRepositoryTest {
     @Test fun invalidPageBoundsAreRejectedBeforeBackendCall() = runBlocking {
         val gateway = FakeGateway(ArrayDeque(emptyList()))
         try {
-            SupabaseOwnExpenseRepository(gateway) { "admin-1" }.fetchExpensesPage(-1, 50)
+            SupabaseOwnExpenseRepository(gateway) { "admin-1" }.fetchExpensesPage(null, 0)
             throw AssertionError("Expected invalid page rejection")
         } catch (_: IllegalArgumentException) {
             assertTrue(gateway.requests.isEmpty())
