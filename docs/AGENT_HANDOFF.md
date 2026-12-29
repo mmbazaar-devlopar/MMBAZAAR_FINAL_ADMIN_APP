@@ -618,3 +618,8 @@ A first Own Business Finance/Expenses slice is now implemented on main. Finance 
 ## 15. Finance navigation follow-up — 2026-12-29
 
 The Own Business feature tab row is now horizontally scrollable with fixed-width buttons (main commit `429fe5064357739a17ac7ab4f4147e6ee8f889ca`). This avoids squeezing five navigation actions on narrow screens. Continue from Finance summary/reporting after verifying the exact own-sales collection and order attribution contract; do not mix supplier/reseller ledgers into Own Business finance. Android build/JUnit/device checks are still not run due to unavailable Android SDK.
+
+
+## Module delivery discipline (owner-mandated)
+
+The current active module must be completed end-to-end before moving to another module or sending routine progress updates. Complete all approved subfeatures, screens/actions, navigation, business logic, backend/RLS/permission integration, validation and UI states, tests/regression and documentation as applicable. Batch related changes; do not issue micro-updates for each small commit. Mark the module accepted only with integrated evidence. If an external blocker remains, finish all safe in-module work, record the exact pending gate and leave the module unaccepted. Continue from the active module on the next agent run; do not restart it or jump to unrelated work while safe in-scope tasks remain.
