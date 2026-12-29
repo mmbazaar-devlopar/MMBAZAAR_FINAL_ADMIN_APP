@@ -93,6 +93,11 @@ class BusinessSectorActivity : Activity() {
             startActivity(Intent(this, target))
         })
         if (AdminAccessPolicy.allows(current, AdminAction.MANAGE_STAFF)) root.addView(sectorCard(
+            "Global Overview",
+            "Own ও Supplier sector-এর আলাদা operational counts",
+            "Overview খুলুন"
+        ) { startActivity(Intent(this, GlobalOverviewActivity::class.java)) })
+        if (AdminAccessPolicy.allows(current, AdminAction.MANAGE_STAFF)) root.addView(sectorCard(
             "MM BAZAAR Admin",
             "কাস্টমার directory, staff directory ও role permissions",
             "Admin tools খুলুন"
