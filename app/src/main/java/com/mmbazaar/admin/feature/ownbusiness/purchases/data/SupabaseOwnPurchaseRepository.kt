@@ -7,6 +7,8 @@ import com.mmbazaar.admin.feature.ownbusiness.purchases.domain.OwnPurchaseOutcom
 import com.mmbazaar.admin.feature.ownbusiness.purchases.domain.OwnPurchasePolicy
 import com.mmbazaar.admin.feature.ownbusiness.purchases.domain.OwnPurchaseRepository
 import com.mmbazaar.admin.feature.ownbusiness.purchases.domain.OwnPurchaseRequest
+import com.mmbazaar.admin.feature.ownbusiness.purchases.domain.OwnPurchaseRecord
+import org.json.JSONArray
 import org.json.JSONObject
 import java.io.IOException
 import kotlinx.coroutines.CancellationException
@@ -59,7 +61,48 @@ class SupabaseOwnPurchaseRepository(
         return purchaseId
     }
 
+    override suspend fun fetchHistory(limit: Int): List<OwnPurchaseRecord> {
+        require(limit in 1..100) { "Purchase history limit must be between 1 and 100." }
+        val response = gateway.executeAuthenticated(
+            AuthenticatedSupabaseRequest(
+                method = "POST",
+                pathAndQuery = INVENTORY_SUMMARY_RPC,
+                body = "{}"
+            )
+        )
+        if (response.statusCode !in 200..299) throw SupabaseHttpException(response.statusCode)
+        val payload = JSONObject(response.body)
+        val rows = payload.optJSONArray("purchases") ?: JSONArray()
+        return buildList {
+            for (index in 0 until minOf(rows.length(), limit)) {
+                val row = rows.optJSONObject(index) ?: continue
+                val id = row.optString("id").trim()
+                val productId = row.optString("product_id").trim()
+                if (id.isBlank() || productId.isBlank()) continue
+                add(
+                    OwnPurchaseRecord(
+                        id = id,
+                        productId = productId,
+                        productTitle = row.optString("product_title").trim().ifBlank { "নামহীন পণ্য" },
+                        quantity = row.optInt("quantity", 0),
+                        unitCost = decimal(row, "unit_cost"),
+                        totalCost = decimal(row, "total_cost"),
+                        vendorName = row.optString("vendor_name").trim(),
+                        invoiceRef = row.optString("invoice_ref").trim(),
+                        note = row.optString("note").trim(),
+                        createdAt = row.optString("created_at")
+                    )
+                )
+            }
+        }
+    }
+
+    private fun decimal(row: JSONObject, key: String) =
+        if (row.isNull(key)) java.math.BigDecimal.ZERO
+        else java.math.BigDecimal(row.get(key).toString())
+
     private companion object {
         const val PURCHASE_RPC = "/rest/v1/rpc/admin_record_own_product_purchase"
+        const val INVENTORY_SUMMARY_RPC = "/rest/v1/rpc/admin_get_own_inventory_summary"
     }
 }
