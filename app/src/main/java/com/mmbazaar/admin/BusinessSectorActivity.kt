@@ -83,31 +83,27 @@ class BusinessSectorActivity : Activity() {
 
         val header = LinearLayout(this).apply {
             orientation = LinearLayout.HORIZONTAL
+            gravity = Gravity.TOP
+        }
+        val brandColumn = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
             gravity = Gravity.CENTER_VERTICAL
         }
-        val brandColumn = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }
         addMmBazaarBrandHeader(brandColumn)
-        header.addView(brandColumn, LinearLayout.LayoutParams(0, -2, 1f))
-        header.addView(TextView(this).apply {
-            text = "⚙"
-            textSize = 20f
-            gravity = Gravity.CENTER
-            setTextColor(NAVY)
-            background = rounded(Color.WHITE, dp(30)).apply { setStroke(dp(1), BORDER) }
-            contentDescription = "Settings"
-            isClickable = true
-            isFocusable = true
-            setPadding(dp(11), dp(9), dp(11), dp(9))
-            setOnClickListener { showSettingsMenu(canAdminTools) }
-        }, LinearLayout.LayoutParams(dp(44), dp(44)).apply { marginEnd = dp(8) })
-        header.addView(TextView(this).apply {
-            text = "● SECURE"
-            textSize = 10f
-            typeface = Typeface.DEFAULT_BOLD
-            setTextColor(GREEN)
-            background = rounded(Color.rgb(226, 247, 239), 30)
-            setPadding(dp(11), dp(8), dp(11), dp(8))
-        })
+        header.addView(brandColumn, LinearLayout.LayoutParams(0, dp(150), 1f))
+        val actionRail = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            gravity = Gravity.TOP or Gravity.CENTER_HORIZONTAL
+        }
+        actionRail.addView(headerActionButton("👤", "Profile") { showProfile() },
+            LinearLayout.LayoutParams(dp(44), dp(44)).apply { bottomMargin = dp(7) })
+        actionRail.addView(headerActionButton("⚙", "Settings") { showSettingsMenu(canAdminTools) },
+            LinearLayout.LayoutParams(dp(44), dp(44)).apply { bottomMargin = dp(7) })
+        actionRail.addView(headerActionButton("♧", "Notifications") {
+            if (activityAllowed) startActivity(Intent(this@BusinessSectorActivity, AdminActivityActivity::class.java))
+            else deniedAccess()
+        }, LinearLayout.LayoutParams(dp(44), dp(44)))
+        header.addView(actionRail)
         page.addView(header)
 
         page.addView(TextView(this).apply {
@@ -260,6 +256,34 @@ class BusinessSectorActivity : Activity() {
                 if (which < options.size) startActivity(Intent(this, options[which].second))
                 else signOut()
             }
+            .show()
+    }
+
+    private fun headerActionButton(icon: String, label: String, action: () -> Unit) =
+        TextView(this).apply {
+            text = icon
+            textSize = 20f
+            gravity = Gravity.CENTER
+            setTextColor(NAVY)
+            background = rounded(Color.WHITE, dp(30)).apply { setStroke(dp(1), BORDER) }
+            contentDescription = label
+            isClickable = true
+            isFocusable = true
+            setOnClickListener { action() }
+        }
+
+    /** Shows only identity information available in the authenticated in-memory principal. */
+    private fun showProfile() {
+        val current = principal ?: return
+        val role = when (current) {
+            is AdminPrincipal.AdminAccount -> "Admin account"
+            else -> current::class.java.simpleName.ifBlank { "Authenticated account" }
+        }
+        android.app.AlertDialog.Builder(this)
+            .setTitle("Profile")
+            .setMessage("Signed in\nAccount type: $role")
+            .setPositiveButton("Close", null)
+            .setNegativeButton("Sign out") { _, _ -> signOut() }
             .show()
     }
 
