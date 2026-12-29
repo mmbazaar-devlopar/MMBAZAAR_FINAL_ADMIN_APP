@@ -5,6 +5,7 @@ import android.content.Intent
 import android.graphics.Color
 import android.os.Bundle
 import android.widget.Button
+import android.widget.HorizontalScrollView
 import android.widget.LinearLayout
 import android.widget.TextView
 import com.mmbazaar.admin.core.auth.AdminSessionState
@@ -97,7 +98,7 @@ class SupplierManagementActivity : Activity() {
             text = "নিজস্ব ব্যবসায় ফিরুন"
             isAllCaps = false
             setOnClickListener { finish() }
-        }, LinearLayout.LayoutParams(0, dp(44), 1f))
+        }, LinearLayout.LayoutParams(dp(124), dp(44)).apply { marginEnd = dp(6) })
         actions.addView(Button(this@SupplierManagementActivity).apply {
             text = "সাপ্লায়ার পণ্য"
             isAllCaps = false
@@ -123,7 +124,10 @@ class SupplierManagementActivity : Activity() {
             isAllCaps = false
             setOnClickListener { signOut() }
         }, LinearLayout.LayoutParams(0, dp(44), 1f))
-        header.addView(actions)
+        header.addView(HorizontalScrollView(this).apply {
+            isHorizontalScrollBarEnabled = false
+            addView(actions)
+        })
         notice = TextView(this).apply {
             text = "Supplier profile & connection"
             textSize = 12f
