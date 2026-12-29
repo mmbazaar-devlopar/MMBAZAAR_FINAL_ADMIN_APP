@@ -28,7 +28,7 @@ Latest explicit owner decision → docs/BUSINESS_RULES.md → MASTER_INSTRUCTION
 - [x] Apply Reseller identity binding and isolated order intake/Admin queue migrations to the approved Supabase project.
 - [x] Integrate Reseller Website Supabase Auth, pending application, reseller-scoped catalogue, wishlist, order submission and order history.
 - [ ] Migrate legacy API key/Webhook API Hub into `reseller_business`; it is disabled in the website until this is complete.
-- [ ] Execute guarded Firebase Hosting deployment to the dedicated `mm-bazaar-reseller` site after service-account access is verified.
+- [ ] Add `FIREBASE_SERVICE_ACCOUNT` Actions secret to the Reseller Website repository, then let the guarded workflow provision/deploy the dedicated `mm-bazaar-reseller` site.
 - [ ] Resolve WhatsApp sender identity verification before WhatsApp order intake.
 - [ ] Complete Reseller order lifecycle, fulfilment, customer collection reconciliation, reseller payable/payout and reporting; keep unresolved refund/deduction/partial settlement cases blocked.
 
