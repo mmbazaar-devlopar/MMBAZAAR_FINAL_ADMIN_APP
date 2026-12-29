@@ -823,3 +823,14 @@ Improved the expense screen's submission and feedback behavior: the add-expense 
 ## OWN-007 Finance regression hardening — 2026-12-29
 
 Added controller coverage proving a second expense submission and concurrent reload are ignored while the first write is in flight. Expanded repository coverage for blank/overlong descriptions, amounts exceeding two decimal places, and propagation of denied expense inserts. Commits: `fd55fc8813cc62f24ac1ac4272c287760abe6ec6`, `36f0a810c4282ec5ba22389a7552dab67c5413c9`. Both test files were re-fetched and exact-content verified. These tests have not been executed: Android SDK/build execution remains unavailable, and no push-triggered workflow run was returned for the latest commit. OWN-007 remains IN PROGRESS / NOT VERIFIED / NOT ACCEPTED; approved finance collection/metric semantics, traceable correction policy, and Android/JUnit runtime verification remain open. No Supabase mutation.
+
+
+## 36. OWN-007 Finance keyset pagination and loaded-scope clarity — 2026-12-29
+
+Replaced offset pagination for the Own Business expense ledger with stable keyset pagination ordered by `created_at DESC, id DESC`. The next page is anchored to the last row's timestamp and text ID, so new expense inserts ahead of the current list no longer shift offsets and cause duplicate/missing rows across page boundaries. The repository keeps each bounded request at Range `0-(limit-1)`; the cursor predicate uses the verified non-null `expenses.created_at timestamptz` and `expenses.id text` fields. No schema/index/data mutation was made.
+
+Updated the controller/domain contract to carry the cursor, added adapter test coverage for encoded PostgREST cursor predicates and first-page behavior, and updated controller test coverage for cursor progression and end-of-list handling. The Finance search hint and status now clarify that search/count cover currently loaded entries, not the entire unpaged ledger.
+
+Target main commits: `8118d68b1abc21801ccfcfd6a0fd3aec079ffe1b` (domain cursor), `97b22d640106d4c987d798ea6ce75100a30a70ed` (keyset adapter), `57d15773a306a9acefa0951a203bff0fca656bf6` (controller), `0952dfe9fde98cc6cb721c51d147f2160424e908` (UI scope labels), `c846a1c9098377586d2fab71e38698ef4d7cde95` and `c49c9ccb645ace179519fdb8a67a5a3fe8f24b4b` (repository/controller regression tests).
+
+Verification: compiled the Finance domain/controller logic with Kotlin 2.2/JDK 21 and ran an isolated coroutine smoke harness; keyset cursor progression, 50+1 append and end-of-list guard passed. Repository JUnit, Android Gradle compilation, Android UI/runtime and authenticated live Supabase integration tests remain NOT RUN because this environment has no Android SDK and no local Target checkout/build runner. OWN-007 remains IN PROGRESS / NOT VERIFIED / NOT ACCEPTED. Finance summary/collection semantics and traceable expense correction/reversal policy remain unresolved; no destructive action was added.
