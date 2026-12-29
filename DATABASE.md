@@ -286,3 +286,15 @@ Order semantics: website order submission is `submitted` only. Delivery amount i
 - The six-argument Finance-guarded RPC binds a UUID request ID to the authenticated actor and normalized receipt payload. Exact retries return the original collection UUID; reusing the key with a different actor/payload is rejected. The collection write and request result are committed atomically.
 - Android retains an uncertain receipt request ID during the current process and exposes retry using the same ID. This is not durable across app process restart.
 - Migration is NOT APPLIED to live Supabase. No production schema or data was changed.
+
+
+## Live database independence verification — 2026-12-29
+
+Read-only inspection of approved project bxffcrmelmrtircrmipp found:
+- reseller_business: 10 tables, all with RLS enabled.
+- public: 42 tables and 1 view; all 42 tables have RLS, but RLS presence does not establish business-sector isolation.
+- No own_business schema and no supplier_business schema exist in the live project at inspection time.
+- Own, Supplier and legacy Reseller business records still use shared public objects. Examples include shared products/orders/suppliers and legacy Own/Supplier/Reseller tables whose foreign keys point to those shared objects.
+- Reseller's dedicated schema is a partial isolation slice; it does not make the complete Reseller business independent while legacy public tables remain in use.
+
+Status: NOT INDEPENDENT / REMEDIATION REQUIRED. Do not claim the target namespaces exist until live schema inspection proves it. Additive schemas, data backfill, parity checks and safe read/write cutover are required. Preserve legacy data and tables; destructive cleanup needs explicit owner approval. See docs/INDEPENDENCE_AUDIT.md Section 7.
