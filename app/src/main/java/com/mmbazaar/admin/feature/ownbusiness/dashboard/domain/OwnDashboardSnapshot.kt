@@ -11,7 +11,8 @@ data class OwnDashboardSnapshot(
     val stockUnits: Long,
     val outOfStockProductCount: Int,
     val orderCount: Int,
-    val storedOrderTotal: BigDecimal
+    val storedOrderTotal: BigDecimal,
+    val ordersAvailable: Boolean
 ) {
     val totalProductCount: Int get() = activeProductCount + inactiveProductCount
 
@@ -19,7 +20,8 @@ data class OwnDashboardSnapshot(
         fun from(
             products: List<OwnProduct>,
             inventory: com.mmbazaar.admin.feature.ownbusiness.inventory.domain.OwnInventorySnapshot,
-            orders: List<OwnOrder>
+            orders: List<OwnOrder>,
+            ordersAvailable: Boolean = true
         ): OwnDashboardSnapshot {
             val active = products.count { it.isActive }
             return OwnDashboardSnapshot(
@@ -28,7 +30,8 @@ data class OwnDashboardSnapshot(
                 stockUnits = inventory.summary.stockUnits,
                 outOfStockProductCount = inventory.products.count { it.stock <= 0 },
                 orderCount = orders.size,
-                storedOrderTotal = orders.fold(BigDecimal.ZERO) { total, order -> total.add(order.totalAmount) }
+                storedOrderTotal = orders.fold(BigDecimal.ZERO) { total, order -> total.add(order.totalAmount) },
+                ordersAvailable = ordersAvailable
             )
         }
     }
