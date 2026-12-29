@@ -1146,3 +1146,13 @@ Status: Android and migration source CODE COMPLETE / NOT VERIFIED; migration NOT
 - [ ] Apply migration `20261229157000_own_business_inventory_movement_pagination.sql` after live-access/security approval.
 
 Status: source CODE COMPLETE / NOT VERIFIED; migration NOT APPLIED.
+
+
+## Own Business Dashboard order overview — 2026-12-29
+
+- [x] Connect Own Dashboard to the dedicated all-Own order projection.
+- [x] Show complete Own order count and stored order total without labeling it as Cash Received or Revenue.
+- [ ] Apply the Own order projection migration `20261229153000_own_business_order_attribution_read_model.sql` after live-access/security approval.
+- [ ] Add customer counts and sales analytics only after their ownership and financial definitions are approved.
+
+Status: source CODE COMPLETE / NOT VERIFIED; migration NOT APPLIED.
