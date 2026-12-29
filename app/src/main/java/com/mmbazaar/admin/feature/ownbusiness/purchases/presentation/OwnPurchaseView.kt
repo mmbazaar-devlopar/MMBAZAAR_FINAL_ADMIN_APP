@@ -102,7 +102,6 @@ class OwnPurchaseView(
                 products.addView(card, spaced())
             }
         }
-    }
 
         if (state.historyError != null) {
             history.addView(label("ইতিহাস লোড হয়নি: ${state.historyError}", 12f, DANGER), spaced())
