@@ -475,3 +475,7 @@ Added `supabase/migrations/20261229159600_supplier_order_commercial_snapshots.sq
 The User App and Website repositories currently hard-code legacy Supabase project `xayxwilczioscmldqxxj`; the approved target is `bxffcrmelmrtircrmipp`. Do not integrate customer checkout against the new migration until the approved project connection/configuration and checkout contract are available. No net User App/Website source changes remain.
 
 Still open: supplier_business canonical namespace and Admin repository cutover; customer-channel target project cutover; supplier API credential vault/provider sync; fulfillment lifecycle transition policy; COD/settlement adjustments; migration application approval. Do not invent provider APIs, transition rules or financial adjustments. No tests/builds/live DB operations were run.
+
+### Latest Supplier tracking write slice
+
+Commit: `b4bdff47c58c4dc0b8d5418bda248bce102fb3a5`. Added migration `20261229159700_supplier_tracking_metadata_rpc.sql`, SupplierOrderRepository.updateTrackingDetails, authenticated RPC adapter, and a tracking editor in Supplier Orders. The editor changes supplier order ID, courier, tracking ID and internal note only. New rows start at `not_ordered`; updates preserve the current status. The RPC verifies order-time supplier attribution and requires Order Manager permission. Migration NOT APPLIED; code NOT VERIFIED. Lifecycle status transitions are still blocked pending approved transition policy.
