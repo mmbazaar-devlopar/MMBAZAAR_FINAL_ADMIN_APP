@@ -69,3 +69,5 @@
 ## 2026-12-29 — Reseller customer collection event ledger source
 - Added append-only Admin-recorded customer collection events, history/total projection in the Reseller order queue and a confirmation step before recording actual receipts.
 - Collection entries remain separate from revenue recognition, reseller payable and payout. Migration is not live-applied; no tests/build checks were run.
+
+- Added CSV sharing for the loaded Reseller order page, including recorded customer collection totals without treating them as revenue or reseller payout.
