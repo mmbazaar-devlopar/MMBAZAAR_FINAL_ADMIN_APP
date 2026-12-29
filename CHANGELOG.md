@@ -185,3 +185,10 @@
 - Added an Admin-only profile projection for website application business name and website URL.
 - Updated the Admin Reseller profile model, repository and list UI to display/search those application details.
 - Applied the additive migration to the approved Supabase project.
+
+## 2026-12-29 — ResellHat supplier import fix
+
+- Fixed ResellHat API-key retrieval validation in the server-side sync Edge Function.
+- Deduplicated repeated supplier product IDs before batched upsert.
+- Deployed `resellhat-sync` Edge Function v3 with JWT verification retained.
+- Confirmed live integration schema is applied; actual product import remains pending Admin-side API-key configuration.
