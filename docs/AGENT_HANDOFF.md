@@ -44,8 +44,14 @@ Reuse working code, complete incomplete code and build target-required missing c
 - Status labels: `CODE IN PROGRESS`, `CODE COMPLETE / NOT VERIFIED`, `BLOCKED`.
 - Update tracker/status/handoff only at meaningful module boundaries.
 
-## Active checkpoint
-The last recorded project checkpoint identifies several modules as partially implemented and unverified. Use the latest `FEATURE_TRACKER.md` and `PROJECT_STATUS.md` on Target `main` to identify the exact active capability and its remaining code. Do not rely on an old chat summary when the live tracker is available.
+## Active checkpoint — OWN-001 Dashboard
+
+Dashboard code implementation has started and is connected to the Own Business workspace:
+- Dashboard domain snapshot, controller and native view are present under `feature/ownbusiness/dashboard/`.
+- It uses the existing authenticated Orders and Own Products repositories.
+- Operational KPIs and recent orders are displayed. Customer order value is explicitly GMV-style, never represented as cash/revenue/profit.
+- Remaining Dashboard scope: executive financial analytics, verified period reporting/export and approved canonical metric contract.
+- Status: CODE IN PROGRESS / NOT VERIFIED. Do not move to another module until safe Dashboard code scope is complete.
 
 ## Next action
-Resume the earliest active/incomplete capability in the current tracker, inspect only its relevant implementation files, and continue writing the missing integrated app code immediately.
+Continue OWN-001 Dashboard implementation: complete its remaining non-financial operational analytics and reporting UI where source contracts are safe; do not invent financial metric definitions or supplier commission rules. Then update the tracker and proceed to the next module.
