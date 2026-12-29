@@ -28,6 +28,7 @@ import com.mmbazaar.admin.feature.people.data.SupabasePeopleDirectoryRepository
 import com.mmbazaar.admin.feature.people.domain.PeopleDirectoryRepository
 import com.mmbazaar.admin.feature.activity.data.SupabaseAdminActivityRepository
 import com.mmbazaar.admin.feature.activity.domain.AdminActivityRepository
+import com.mmbazaar.admin.integration.admin.SupabaseOperationalAlertSnapshotProviderV1
 import com.mmbazaar.admin.feature.resellerbusiness.policy.data.SupabaseResellerPolicyRepository
 import com.mmbazaar.admin.feature.resellerbusiness.catalogue.data.SupabaseResellerCatalogueRepository
 import com.mmbazaar.admin.integration.catalogue.ResellerSourceCatalogueSync
@@ -149,12 +150,10 @@ class AdminApplication : Application() {
             requireNotNull(supplierRepository)
         )
         peopleDirectoryRepository = SupabasePeopleDirectoryRepository(authClient)
+        val operationalAlertProvider = SupabaseOperationalAlertSnapshotProviderV1(authClient)
         adminActivityRepository = SupabaseAdminActivityRepository(
             authClient,
-            requireNotNull(ownInventoryRepository),
-            requireNotNull(ownProductRepository),
-            requireNotNull(supplierCatalogRepository),
-            requireNotNull(supplierRepository)
+            operationalAlertProvider
         )
         resellerPolicyRepository = SupabaseResellerPolicyRepository(authClient)
         resellerCatalogueRepository = SupabaseResellerCatalogueRepository(authClient)
