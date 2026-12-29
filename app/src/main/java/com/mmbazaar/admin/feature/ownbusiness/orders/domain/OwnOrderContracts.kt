@@ -33,7 +33,9 @@ data class OwnOrder(
     val items: List<OwnOrderItem> = emptyList(),
     val statusHistory: List<OwnOrderStatusEvent> = emptyList(),
     val deliveryZone: String = "",
-    val courierInfo: Map<String, String> = emptyMap()
+    val courierInfo: Map<String, String> = emptyMap(),
+    val refundStatus: String = "",
+    val refundReason: String = ""
 )
 
 interface OwnOrderRepository {
