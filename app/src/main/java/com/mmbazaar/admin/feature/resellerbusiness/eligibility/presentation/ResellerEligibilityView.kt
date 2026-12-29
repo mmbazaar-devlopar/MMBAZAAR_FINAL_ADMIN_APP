@@ -121,7 +121,7 @@ class ResellerEligibilityView(context: Context, private val actions: Actions) : 
         val delivery = EditText(context).apply {
             hint = "Delivery override ৳ (optional)"
             inputType = InputType.TYPE_CLASS_NUMBER or InputType.TYPE_NUMBER_FLAG_DECIMAL
-            setText(if (product.eligible) product.deliveryCharge?.toPlainString().orEmpty() else "")
+            setText(if (product.eligible) product.deliveryChargeOverride?.toPlainString().orEmpty() else "")
         }
         card.addView(delivery)
         card.addView(Button(context).apply {
