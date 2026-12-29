@@ -98,3 +98,7 @@
 ## 2026-12-29 — Own customer collection recording
 - Added a guarded append-only Own customer receipt RPC and confirmation-gated Finance UI. The backend accepts only complete all-Own orders and records actual receipt details/actor.
 - No order status or revenue/profit is inferred. Migration remains unapplied to live Supabase; source is unverified.
+
+
+## 2026-12-29 — Own inventory movement pagination
+- Added strict Own-only paginated inventory movement projection and load-more UI for purchase/adjustment history. Migration remains unapplied to live Supabase.
