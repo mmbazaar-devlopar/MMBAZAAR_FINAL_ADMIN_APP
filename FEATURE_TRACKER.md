@@ -1008,3 +1008,4 @@ This is a partial implementation milestone, not Reseller model completion. **NOT
 - [x] Approval, activation, suspension and rejection actions.
 - [ ] Profile edit UX and status history display.
 - [ ] Reseller account onboarding/auth identity binding.
+- [x] Edit an existing profile by selecting it from the Reseller list.
