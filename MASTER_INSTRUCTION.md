@@ -15,6 +15,19 @@ Build the complete Android Admin App with all required screens, navigation, comp
 7. Do not create duplicate implementations or redo code already present. Reuse sound existing code and continue from its actual gaps.
 8. Do not create unnecessary files, abstractions, modules or parallel versions. Follow the existing target architecture and naming conventions.
 
+## 2.1 Mandatory previous Admin App reference rule
+Whenever information, requirements, screen behavior, workflow, business logic, validation, API integration, supplier connection, database contract, permission rule, error handling or implementation detail is missing, unclear or needed for the active task, inspect the Existing Functionality Reference Source `mmbazaar-devlopar/MM_BAZAAR_ADMIN_APP` first. Do not guess, invent a replacement or ask the owner to repeat information that can be recovered from the previous Admin App.
+
+1. Search the old Admin App for the relevant screen/route, feature module, domain and repository, API client, Supabase Edge Function, migration, configuration contract, tests and callers. Read actual implementation, not only filenames or comments.
+2. Trace the applicable complete flow: UI → state/use-case → repository/API → Edge Function/server → database/schema/RLS → external provider. For supplier APIs, inspect provider adapter, credential handling, sync modes, pagination, mapping, image handling, logs, retries and failure behavior.
+3. Inspect related User App/Website code and shared Supabase migrations/contracts when behavior crosses app boundaries. Target the approved shared Supabase project. Never copy secrets or privileged credentials into client code.
+4. Reuse proven behavior in the Target architecture, preserving compatible business behavior and correcting evidenced defects or security/architecture incompatibilities. Do not blindly copy legacy code or schema.
+5. Compare source behavior with Target architecture, approved business rules and live backend contracts. Record differences, missing dependencies and unresolved decisions in the existing tracker. Never silently discard a useful working source capability.
+6. If implementation or contract cannot be found, search relevant old-repository and backend paths enough to establish absence before marking it missing or asking the owner. Record exact paths/search evidence and the remaining blocker.
+7. Never expose, copy into chat, commit or place in frontend code any API key, token, password, service-role key or other secret discovered in source/configuration. Secret use must move only through an approved server-side secret mechanism.
+
+The previous Admin App is the first reference for existing functionality and missing project information. The Target repository and approved business rules remain authoritative for final architecture and policy.
+
 ## 3. Testing and verification cadence
 The owner has explicitly directed that the current work priority is application code writing, not testing.
 - Do not spend time running tests, test suites, lint, static analysis, builds, device checks, APK generation or repetitive verification during this code-writing phase.
