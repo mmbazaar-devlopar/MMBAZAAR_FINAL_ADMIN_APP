@@ -29,7 +29,6 @@ class SupabaseSupplierOrderRepository(
             val grouped = linkedMapOf<String, MutableList<SupplierOrderLine>>()
             for (index in 0 until rawItems.length()) {
                 val item = rawItems.optJSONObject(index) ?: continue
-                val productId = item.optString("id").trim()
                 val supplierId = item.optString("supplierId").trim()
                     .ifBlank { item.optString("supplier_id").trim() }
                     .ifBlank { productSupplierIds[productId].orEmpty() }
