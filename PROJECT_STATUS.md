@@ -1147,3 +1147,8 @@ Still incomplete: authenticated reseller account binding, client-safe per-resell
 - Authenticated Home header now reserves the right corner for a vertical action rail: Profile, Settings, Notifications. Brand header receives the remaining width and additional vertical space.
 - Profile dialog shows only the authenticated account type available from the in-memory principal and provides sign-out. Notifications routes to existing Activity & Alerts only when `VIEW_ACTIVITY` is allowed; otherwise access is denied. Settings retains existing permission-gated destinations.
 - Commit `6f217463a73076318d410d178f1289fc08beaf7f`. CODE UPDATED / NOT VERIFIED; no build or runtime checks performed.
+
+
+### Compact bottom navigation — 2026-12-29
+- Dashboard bottom navigation height reduced to 60dp, inset 12dp from both sides and 5dp from bottom; tighter padding, smaller icons and shorter separators create a slimmer dock while preserving all five destinations and existing actions.
+- Commit `e5a18c8fc7a96ee2435f5e801a617d44c609df06`. CODE UPDATED / NOT VERIFIED; no build/runtime checks.
