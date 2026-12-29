@@ -120,3 +120,12 @@ Status: migration source CODE COMPLETE / NOT VERIFIED; checkout integration and 
 Status: source CODE COMPLETE / NOT VERIFIED; migration NOT APPLIED.
 - [x] Show order-time Supplier per-product delivery charges and aggregate Supplier delivery amount in Supplier order details.
 - [x] Add Supplier-only catalogue activation/deactivation control through a Product Manager-guarded RPC.
+
+
+## ResellHat supplier integration
+- [x] Port the supplier API integration pattern into the approved Supabase project using an authenticated Edge Function.
+- [x] Add server-only ResellHat credential storage and service-role-only secret RPCs.
+- [x] Add Admin UI controls to configure the key and sync supplier products.
+- [x] Keep newly imported products inactive and let Admin selectively activate them from Supplier Catalogue.
+- [ ] Configure the valid ResellHat API key through the Admin UI, then run a live sync and confirm the imported product list.
+- [ ] Complete APK build verification for the ResellHat UI changes.
