@@ -97,12 +97,14 @@ class SupabaseOwnExpenseRepository(
     }
 
     override suspend fun recordCustomerCollection(
+        requestId: String,
         orderId: String,
         amount: BigDecimal,
         method: String,
         transactionRef: String,
         note: String
     ) {
+        require(runCatching { java.util.UUID.fromString(requestId) }.isSuccess) { "Invalid collection request ID" }
         val cleanOrderId = orderId.trim()
         val cleanMethod = method.trim()
         val cleanReference = transactionRef.trim()
@@ -121,6 +123,7 @@ class SupabaseOwnExpenseRepository(
                     method = "POST",
                     pathAndQuery = "/rest/v1/rpc/admin_record_own_customer_collection",
                     body = JSONObject()
+                        .put("p_request_id", requestId)
                         .put("p_order_id", cleanOrderId)
                         .put("p_amount", amount.toPlainString())
                         .put("p_method", cleanMethod)
