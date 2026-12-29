@@ -98,13 +98,25 @@ class ResellerCatalogueController(
                     description, image.ifBlank { null }, price, rate, charge, published,
                     sourceUpdatedAt, sourceSnapshotJson
                 )
-                val refreshed = repo.load()
-                mutable.value = mutable.value.copy(
-                    saving = false, pricingConfigured = refreshed.first.first,
-                    deliveryConfigured = refreshed.first.second, products = refreshed.second,
-                    message = if (published) "পণ্যটি Reseller catalogue-এ প্রকাশিত হয়েছে।"
-                    else "Reseller catalogue পরিবর্তন সংরক্ষণ হয়েছে।"
-                )
+                val successMessage = if (published) {
+                    "পণ্যটি Reseller catalogue-এ প্রকাশিত হয়েছে।"
+                } else {
+                    "Reseller catalogue পরিবর্তন সংরক্ষণ হয়েছে।"
+                }
+                runCatching { repo.load() }
+                    .onSuccess { refreshed ->
+                        mutable.value = mutable.value.copy(
+                            saving = false, pricingConfigured = refreshed.first.first,
+                            deliveryConfigured = refreshed.first.second, products = refreshed.second,
+                            message = successMessage
+                        )
+                    }
+                    .onFailure { refreshError ->
+                        mutable.value = mutable.value.copy(
+                            saving = false, message = successMessage,
+                            error = "সংরক্ষণ হয়েছে, কিন্তু তালিকা রিফ্রেশ হয়নি: " + refreshError.message.orEmpty()
+                        )
+                    }
             } catch (error: Throwable) {
                 mutable.value = mutable.value.copy(
                     saving = false, error = error.message ?: "সংরক্ষণ হয়নি।"
