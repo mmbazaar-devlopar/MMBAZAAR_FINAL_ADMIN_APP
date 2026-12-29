@@ -467,3 +467,10 @@ Changed scope is limited to Own Orders read parsing and its test. No backend/dat
 Hardened SupabaseAuthClient.parseTokens: token responses now require a positive relative lifetime or a future absolute expiry; relative expiry addition is overflow-checked. Invalid/expired token responses are rejected before local session persistence. Added fake-transport regression test source for missing, zero and expired expiry values.
 
 Target commits: 380a940bcba6549a33a7bc89bf28b98bdf58a5c4 (implementation), 6da1a3af029ae80815a0a200372a95320954a989 (test). Source and test were reread and verified after writes. JUnit/Gradle/Android build NOT RUN; no Gradle executable or Android SDK is available. No backend/database/production change, live Auth request or APK build. CORE-001 remains IN PROGRESS / NOT VERIFIED. Business workspace remains closed pending server-side authorization remediation and verification.
+
+
+## Latest continuation — Supabase token presence validation (2026-12-29)
+
+Hardened the shared Auth token parser to reject blank/missing access and refresh tokens before session persistence. Added regression test source for empty access-token and whitespace-only refresh-token payloads.
+
+Target `main` commits: implementation `62df5c8339633466b42b558c00708516cd8cc173`; test `f907c715ce78c98c853fb94c28a32830b11945b5`. Source/test files were reread after each write and the new guards/test were confirmed. JUnit/Gradle/Android compilation and runtime tests NOT RUN; live Auth/RLS tests NOT RUN. No backend/database/production changes and no APK build. CORE-001 remains IN PROGRESS / NOT VERIFIED; business workspaces remain closed pending server-side authorization remediation and verification.
