@@ -102,3 +102,8 @@
 
 ## 2026-12-29 — Own inventory movement pagination
 - Added strict Own-only paginated inventory movement projection and load-more UI for purchase/adjustment history. Migration remains unapplied to live Supabase.
+
+
+## 2026-12-29 — Own Dashboard order overview
+- Connected the isolated all-Own order read model to the Own Dashboard and added order count plus stored order total, explicitly labeled as neither cash received nor revenue.
+- Mixed/unclassified orders remain excluded and no financial recognition is inferred. Backend migration remains pending.
