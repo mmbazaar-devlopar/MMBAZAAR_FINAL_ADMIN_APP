@@ -125,7 +125,6 @@ class OwnFinanceView(context: Context, private val actions: Actions) : ScrollVie
             state.collectionsSaving -> "গ্রাহকের পেমেন্ট সংগ্রহ সংরক্ষণ হচ্ছে…"
             state.collectionOutcomeUnknown -> state.collectionsError ?: "সংগ্রহের ফলাফল নিশ্চিত নয়। Ledger রিফ্রেশ করে যাচাই করুন।"
             state.collectionsError != null -> state.collectionsError
-            state.notice != null -> state.notice
             else -> "লোড করা ${state.collections.size}টি collection record"
         }
         collectionStatus.setTextColor(if (state.collectionsError != null || state.collectionOutcomeUnknown) DANGER else MUTED)
