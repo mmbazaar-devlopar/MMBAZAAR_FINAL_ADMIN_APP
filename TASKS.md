@@ -168,3 +168,9 @@ Status: source CODE COMPLETE / NOT VERIFIED; migration NOT APPLIED.
 - [x] Remove redundant login hero copy and the page ScrollView; make the login form compact.
 - [ ] Verify the updated login screen on a small Android device and confirm the form remains visible with the keyboard open.
 - [ ] Build and verify a new APK when build verification is authorized.
+
+## Dashboard navigation polish
+- [x] Replace flat bottom bar with curved dock and raised central Businesses floating button.
+- [x] Preserve Overview/Admin/Sign out actions and permission-gated Admin visibility.
+- [ ] Verify curve, FAB spacing, touch targets and bottom system-inset behavior on Android devices.
+- [ ] Build a fresh APK after source changes.
