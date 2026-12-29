@@ -1,0 +1,128 @@
+package com.mmbazaar.admin
+
+import android.app.Activity
+import android.content.Intent
+import android.graphics.Color
+import android.graphics.Typeface
+import android.os.Bundle
+import android.view.Gravity
+import android.widget.Button
+import android.widget.LinearLayout
+import android.widget.ScrollView
+import android.widget.TextView
+import com.mmbazaar.admin.core.auth.AdminSessionState
+import com.mmbazaar.admin.core.security.AdminAccessPolicy
+import com.mmbazaar.admin.core.security.AdminAction
+import com.mmbazaar.admin.core.security.AdminPrincipal
+
+/** Global sector entry. Each business sector opens its own independent workspace. */
+class BusinessSectorActivity : Activity() {
+    private val app get() = application as AdminApplication
+    private var principal: AdminPrincipal? = null
+
+    override fun onCreate(savedInstanceState: Bundle?) {
+        super.onCreate(savedInstanceState)
+        principal = ((app.authRuntime?.sessionCoordinator?.state as? AdminSessionState.Authenticated)
+            ?.principal)
+        if (principal !is AdminPrincipal.AdminAccount) {
+            finish()
+            return
+        }
+        render()
+    }
+
+    private fun render() {
+        val current = principal ?: return
+        val canOwn = AdminAccessPolicy.allows(current, AdminAction.MANAGE_PRODUCTS) &&
+            AdminAccessPolicy.allows(current, AdminAction.MANAGE_ORDERS)
+        val canSupplier = AdminAccessPolicy.allows(current, AdminAction.MANAGE_PRODUCTS)
+        val root = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            setPadding(dp(20), dp(28), dp(20), dp(24))
+            setBackgroundColor(Color.rgb(246, 248, 251))
+        }
+        root.addView(TextView(this).apply {
+            text = "MM BAZAAR"
+            textSize = 13f
+            letterSpacing = .14f
+            setTextColor(Color.rgb(71, 85, 105))
+        })
+        root.addView(TextView(this).apply {
+            text = "ব্যবসার সেক্টর নির্বাচন"
+            textSize = 26f
+            typeface = Typeface.DEFAULT_BOLD
+            setTextColor(Color.rgb(15, 23, 42))
+            setPadding(0, dp(8), 0, dp(4))
+        })
+        root.addView(TextView(this).apply {
+            text = "প্রতিটি ব্যবসার তথ্য, কার্যপ্রবাহ ও হিসাব আলাদা রাখা হয়েছে।"
+            textSize = 14f
+            setTextColor(Color.rgb(71, 85, 105))
+            setPadding(0, 0, 0, dp(20))
+        })
+        if (canOwn) root.addView(sectorCard(
+            "MM BAZAAR",
+            "নিজস্ব পণ্য, স্টক, ক্রয়, অর্ডার ও Finance",
+            "নিজস্ব ব্যবসায় প্রবেশ"
+        ) { startActivity(Intent(this, OwnBusinessWorkspaceActivity::class.java)) })
+        if (canSupplier) root.addView(sectorCard(
+            "MM BAZAAR (Supplier)",
+            "সাপ্লায়ার প্রোফাইল, সংযোগ ও Supplier Business",
+            "সাপ্লায়ার ব্যবসায় প্রবেশ"
+        ) { startActivity(Intent(this, SupplierManagementActivity::class.java)) })
+        root.addView(sectorCard(
+            "MM BAZAAR (Reseller)",
+            "রিসেলার প্রোফাইল, অর্ডার ও আলাদা হিসাব",
+            "এখনো চালু হয়নি",
+            enabled = false
+        ) {})
+        root.addView(Button(this).apply {
+            text = "সাইন আউট"
+            isAllCaps = false
+            setOnClickListener {
+                val coordinator = app.authRuntime?.sessionCoordinator ?: return@setOnClickListener
+                Thread {
+                    runCatching { kotlinx.coroutines.runBlocking { coordinator.signOut() } }
+                    runOnUiThread {
+                        startActivity(Intent(this@BusinessSectorActivity, MainActivity::class.java))
+                        finish()
+                    }
+                }.start()
+            }
+        })
+        setContentView(ScrollView(this).apply { addView(root) })
+    }
+
+    private fun sectorCard(title: String, subtitle: String, action: String, enabled: Boolean = true, onClick: () -> Unit) =
+        LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            setPadding(dp(18), dp(16), dp(18), dp(16))
+            background = android.graphics.drawable.GradientDrawable().apply {
+                setColor(Color.WHITE)
+                cornerRadius = dp(16).toFloat()
+                setStroke(dp(1), Color.rgb(226, 232, 240))
+            }
+            alpha = if (enabled) 1f else .55f
+            addView(TextView(this@BusinessSectorActivity).apply {
+                text = title
+                textSize = 18f
+                typeface = Typeface.DEFAULT_BOLD
+                setTextColor(Color.rgb(15, 23, 42))
+            })
+            addView(TextView(this@BusinessSectorActivity).apply {
+                text = subtitle
+                textSize = 13f
+                setTextColor(Color.rgb(71, 85, 105))
+                setPadding(0, dp(5), 0, dp(10))
+            })
+            addView(Button(this@BusinessSectorActivity).apply {
+                text = action
+                isAllCaps = false
+                isEnabled = enabled
+                setOnClickListener { onClick() }
+            })
+            layoutParams = LinearLayout.LayoutParams(-1, -2).apply { bottomMargin = dp(12) }
+        }
+
+    private fun dp(value: Int) = (value * resources.displayMetrics.density).toInt()
+}
