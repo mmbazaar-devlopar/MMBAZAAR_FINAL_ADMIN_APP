@@ -12,3 +12,7 @@ interface OwnExpenseRepository {
     suspend fun fetchCustomerCollections(offset: Int, limit: Int): List<OwnCustomerCollection>
     suspend fun recordCustomerCollection(orderId: String, amount: BigDecimal, method: String, transactionRef: String, note: String)
 }
+
+/** A receipt write may have committed; reconcile the Own collection ledger before retrying. */
+class OwnCollectionOutcomeUnknownException(cause: Throwable? = null) :
+    Exception("Customer collection outcome is unknown; reconcile the ledger before retrying.", cause)
