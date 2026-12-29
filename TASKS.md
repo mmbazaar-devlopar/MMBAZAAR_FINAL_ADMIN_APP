@@ -52,21 +52,27 @@ Latest explicit owner decision → docs/BUSINESS_RULES.md → MASTER_INSTRUCTION
 - [x] Replace Own Dashboard full order loading with a lightweight all-Own order count/total summary RPC.
 - [ ] Apply migration `20261229158000_own_business_order_dashboard_summary.sql` after live-access/security approval.
 
-## Own Business canonical data isolation
-- [x] Establish canonical `own_business.products`, inventory purchases and adjustments with guarded RPCs and idempotent preservation of legacy Own rows.
-- [x] Add a neutral storefront projection trigger so current User App/Website can read Own products while Admin writes canonical `own_business.products`.
-- [ ] Establish canonical `own_business.orders`, `order_items` and order-time ownership/price snapshots after checkout pricing/delivery/payment rules are approved.
-- [ ] Replace transitional Admin projections over `public.orders` with the canonical Own order store only after client/backend integration is ready.
-- [x] Add canonical `own_business.products` source and switch Own product CRUD RPCs to it with a neutral storefront projection.
-- [x] Add canonical Own purchase/adjustment ledgers and switch purchase, stock, inventory snapshot/history RPCs to them.
-- [x] Switch Own order/customer/collection attribution checks to canonical Own product ownership.
-- [ ] Apply migrations `20261229159000`–`20261229159200` after live-access/security approval.
-- [ ] Establish canonical `own_business.orders` and `order_items` plus order-time snapshots after checkout rules/client integration are approved.
-- [x] Create canonical `own_business.orders` / `order_items` schema and idempotently copy only complete all-Own legacy orders.
-- [x] Switch Own Admin order queue, dashboard summary, customer directory and collection recording/read functions to canonical Own order tables.
-- [ ] Apply migration `20261229159300_own_business_canonical_orders_and_read_models.sql` after live-access/security approval.
-- [ ] Implement authenticated/guest Own checkout intake and order-time pricing/ownership snapshots after authoritative checkout rules are approved.
-- [ ] Implement approved Own order lifecycle, fulfilment and delivery operations without guessing status or financial transitions.
-- [x] Add actual Own delivery expense ledger, guarded record/list RPCs, confirmation-gated Finance entry and CSV.
-- [ ] Apply migration `20261229159400_own_business_delivery_expense_ledger.sql` after live-access/security approval.
-- [ ] Implement courier booking/tracking integrations only after provider credentials, provider selection and exact workflow are approved.
+## Active Own Business completion
+
+### Completed in source (NOT VERIFIED)
+- [x] Dedicated Own Business expense ledger contract and Finance RPC source.
+- [x] Canonical `own_business.products` with guarded CRUD and neutral storefront mirror source.
+- [x] Canonical `own_business.inventory_purchases` and `inventory_adjustments`, strict purchase/stock RPCs, inventory snapshot, paginated purchase and movement history.
+- [x] Canonical `own_business.orders` and `order_items` schema source; idempotent import of complete all-Own legacy orders only.
+- [x] Own order queue, dashboard summary, customer contact directory and collection ledger read models switched to canonical Own tables.
+- [x] Actual customer collection recording and actual delivery expense recording, separately guarded and append-only.
+- [x] Own Products, Inventory, Purchases, Orders, Customers and Finance screens wired in the Own workspace.
+
+### Pending approval / integration
+- [ ] Apply Own migrations `20261229150000` through `20261229159400` to the approved Supabase project after the required live-access/security approval. None of these migrations has been applied in this work.
+- [ ] Implement versioned User App/Website Own checkout intake. The final Supabase project currently lacks `place_order_with_guest_token`; do not invent delivery, pricing, tax/coupon, payment-verification or mixed-basket rules.
+- [ ] Implement approved Own order lifecycle/status transitions and fulfilment.
+- [ ] Implement refund/return/cancellation accounting only after the financial rules are confirmed.
+- [ ] Integrate courier booking/tracking only after provider selection, credentials and workflow are approved.
+- [ ] Complete final canonical data/permission isolation review and authorized build/test verification.
+
+### Current blockers
+- No live Supabase migrations applied; Android source depends on the pending RPCs and remains NOT VERIFIED.
+- User App/Website checkout intake is absent from the final Supabase project.
+- Mixed baskets and delivery/payment allocation remain excluded until an approved sector-split contract exists.
+- No routine tests, builds, lint, device checks or APK generation under current owner instruction.
