@@ -271,3 +271,10 @@
 - Defined feature-owned UI/state/domain/data/permission boundaries, explicit minimal contracts, no hidden/circular coupling, change isolation and failure containment.
 - Added evidence-based acceptance requirements; separate files/folders alone do not prove independence. Applied the directive to all agents and handoff rules.
 - Existing feature boundaries are not retroactively claimed as verified; audit and remediation remain tracked.
+
+
+## 2026-12-29 — Whole-app independence audit
+- Read-only inspection of the current main source tree and approved live Supabase project confirmed that whole-app independence has not yet been achieved.
+- Confirmed no live own_business or supplier_business schemas; Own/Supplier and legacy Reseller business data remain in shared public objects with cross-domain foreign keys.
+- Identified direct concrete Own/Supplier repository dependencies in Global Overview and recorded the required remediation sequence.
+- Updated docs/INDEPENDENCE_AUDIT.md, DATABASE.md, ARCHITECTURE.md, PROJECT_STATUS.md and TASKS.md with evidence and priority-zero remediation. No production data or schema was changed.
