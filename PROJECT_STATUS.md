@@ -82,7 +82,7 @@ All writes were made sequentially to Target `main`, using freshly fetched file S
 - Supplier Finance: guarded confirmation/remittance/allocation workflows and finance-RLS ledger reads code complete; no commission formula is calculated by the app; Supplier COD remains outside this ledger.
 - Supplier COD/adjustments: blocked by absent live target tables/RPCs and unresolved delivery payer policy; no schema mutation performed.
 - Core People/Permissions (CORE-003): Admin-only registered customer, guest order-contact and staff directories with search/pagination/CSV and role matrix **CODE COMPLETE / NOT VERIFIED**. Identity writes remain blocked by staff/customer overlap and missing safe Auth/RPC contracts.
-- Core Activity/Alerts (CORE-004): Admin-only activity log and Own/Supplier zero-stock alerts (stock <= 0 only) with CSV **CODE COMPLETE / NOT VERIFIED**. Generic push and unapproved alert thresholds remain blocked.
+- Core Activity/Alerts (CORE-004): Admin-only activity log and active Own/Supplier zero-stock alerts (stock <= 0 only) with CSV **CODE COMPLETE / NOT VERIFIED**. Generic push and unapproved alert thresholds remain blocked.
 - Core Auth/Routing (CORE-001/002): Admin session and action-based sector routing **CODE COMPLETE / NOT VERIFIED**. Staff sign-in remains blocked by missing self-read RLS; Reseller remains disabled.
 - Cross-sector overview (XSEC-001): Admin-only, separate Own/Supplier operational counts **CODE COMPLETE / NOT VERIFIED**; no cross-sector financial totals.
 - Orders: read-only list/detail/report code complete; unsafe status/refund/delete mutations remain blocked.
@@ -717,7 +717,7 @@ Expense ledger remains paginated/searchable with guarded expense entry; added CS
 - SUP-006 Supplier overview: non-financial supplier/profile/product/stock/order operational counts.
 - CORE-001/002: Admin session route and action-based sector navigation. Staff self-read remains blocked by live RLS; Reseller stays disabled.
 - CORE-003: Admin-only registered customer, guest-order contact and staff directories, role/action matrix, pagination/search and CSV. Identity mutations remain blocked.
-- CORE-004: Admin-only read-only activity log and Own/Supplier zero-stock alerts. No push or low-stock threshold invented.
+- CORE-004: Admin-only read-only activity log and active Own/Supplier zero-stock alerts. No push or low-stock threshold invented.
 - XSEC-001: Admin-only Global Operational Overview with Own and Supplier metrics kept separate and no financial aggregation.
 
 ### Important blockers
