@@ -51,7 +51,6 @@ class OwnBusinessWorkspaceActivity : Activity() {
     private val app get() = application as AdminApplication
     private val dashboardController by lazy {
         OwnDashboardController(
-            requireNotNull(app.ownOrderRepository),
             requireNotNull(app.ownProductRepository),
             scope
         )
@@ -70,7 +69,7 @@ class OwnBusinessWorkspaceActivity : Activity() {
         )
     }
     private val ordersController by lazy {
-        OwnOrdersController(requireNotNull(app.ownOrderRepository), scope)
+        OwnOrdersController(scope)
     }
     private val financeController by lazy {
         OwnFinanceController(requireNotNull(app.ownExpenseRepository), scope)
