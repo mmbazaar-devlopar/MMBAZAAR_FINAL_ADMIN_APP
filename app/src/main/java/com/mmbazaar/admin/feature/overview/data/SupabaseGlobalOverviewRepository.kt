@@ -29,7 +29,8 @@ class SupabaseGlobalOverviewRepository(
             supplierActiveProductCount = supplierProducts.count { it.active },
             supplierOutOfStockCount = supplierProducts.count { it.stock <= 0 },
             supplierOrderRows = supplierOrderRows.size,
-            supplierNotOrderedRows = supplierOrderRows.count { it.supplierStatus == "not_ordered" }
+            supplierNotOrderedRows = supplierOrderRows.count { it.supplierStatus == "not_ordered" },
+            supplierUnrecordedRows = supplierOrderRows.count { it.supplierStatus == "unrecorded" }
         )
     }
 }
