@@ -17,6 +17,7 @@ data class OwnFinanceState(
     val expenses: List<OwnExpense> = emptyList(),
     val collections: List<OwnCustomerCollection> = emptyList(),
     val collectionsLoading: Boolean = false, val collectionsError: String? = null,
+    val collectionsHasMore: Boolean = true,
     val query: String = "", val collectionQuery: String = "", val error: String? = null, val notice: String? = null,
     val hasMore: Boolean = true
 ) {
@@ -31,6 +32,7 @@ class OwnFinanceController(private val repository: OwnExpenseRepository, private
     private val mutable = MutableStateFlow(OwnFinanceState())
     val state: StateFlow<OwnFinanceState> = mutable.asStateFlow()
     private var nextCursor: OwnExpenseCursor? = null
+    private var nextCollectionOffset = 0
     private val pageSize = 50
 
     fun load(refresh: Boolean = true) {
@@ -38,7 +40,10 @@ class OwnFinanceController(private val repository: OwnExpenseRepository, private
         if (current.loading || current.saving) return
         if (refresh) nextCursor = null
         mutable.value = current.copy(loading = true, error = null, notice = null, expenses = if (refresh) emptyList() else current.expenses)
-        if (refresh) loadCustomerCollections()
+        if (refresh) {
+            nextCollectionOffset = 0
+            loadCustomerCollections(refresh = true)
+        }
         scope.launch {
             try {
                 val page = repository.fetchExpensesPage(if (refresh) null else nextCursor, pageSize)
@@ -52,13 +57,20 @@ class OwnFinanceController(private val repository: OwnExpenseRepository, private
         }
     }
 
-    private fun loadCustomerCollections() {
-        if (mutable.value.collectionsLoading) return
+    private fun loadCustomerCollections(refresh: Boolean) {
+        if (mutable.value.collectionsLoading || (!refresh && !mutable.value.collectionsHasMore)) return
+        val offset = if (refresh) 0 else nextCollectionOffset
         mutable.value = mutable.value.copy(collectionsLoading = true, collectionsError = null)
         scope.launch {
             try {
-                val rows = repository.fetchCustomerCollections(50)
-                mutable.value = mutable.value.copy(collections = rows, collectionsLoading = false, collectionsError = null)
+                val rows = repository.fetchCustomerCollections(offset, pageSize)
+                nextCollectionOffset = offset + rows.size
+                mutable.value = mutable.value.copy(
+                    collections = if (refresh) rows else mutable.value.collections + rows,
+                    collectionsLoading = false,
+                    collectionsError = null,
+                    collectionsHasMore = rows.size == pageSize
+                )
             } catch (cancelled: CancellationException) {
                 mutable.value = mutable.value.copy(collectionsLoading = false); throw cancelled
             } catch (failure: Exception) {
@@ -66,6 +78,8 @@ class OwnFinanceController(private val repository: OwnExpenseRepository, private
             }
         }
     }
+
+    fun loadMoreCollections() { loadCustomerCollections(refresh = false) }
 
     fun search(query: String) { mutable.value = mutable.value.copy(query = query) }
     fun searchCollections(query: String) { mutable.value = mutable.value.copy(collectionQuery = query) }
