@@ -48,7 +48,8 @@ object OwnOrderFilter {
                     order.id.lowercase(Locale.ROOT).contains(normalizedQuery) ||
                     order.customerName.lowercase(Locale.ROOT).contains(normalizedQuery) ||
                     order.phone.lowercase(Locale.ROOT).contains(normalizedQuery) ||
-                    order.address.lowercase(Locale.ROOT).contains(normalizedQuery))
+                    order.address.lowercase(Locale.ROOT).contains(normalizedQuery) ||
+                    order.items.any { it.title.lowercase(Locale.ROOT).contains(normalizedQuery) })
         }
     }
 }
