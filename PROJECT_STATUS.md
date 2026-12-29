@@ -1182,3 +1182,6 @@ Still incomplete: authenticated reseller account binding, client-safe per-resell
 - Removed the cross-sector SupabaseGlobalOverviewRepository/domain contract and its AdminApplication wiring.
 - Remaining status: NOT INDEPENDENT. Live Own/Supplier schema isolation, legacy public-table ownership, Supplier/Own feature boundaries and whole-app dependency/failure-isolation evidence remain open.
 - Routine build/test/lint/device verification remains paused by owner instruction; this code change is NOT VERIFIED.
+
+
+- Activity stock alerts now use a neutral OperationalAlertSnapshotProviderV1 contract and dedicated adapter instead of direct Own/Supplier repository injection. No production DB/data changed. Whole-app status remains NOT INDEPENDENT and code is NOT VERIFIED (build/tests paused).
