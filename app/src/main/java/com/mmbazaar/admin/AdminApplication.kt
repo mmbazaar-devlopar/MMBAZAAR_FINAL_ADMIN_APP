@@ -27,6 +27,8 @@ import com.mmbazaar.admin.feature.people.data.SupabasePeopleDirectoryRepository
 import com.mmbazaar.admin.feature.people.domain.PeopleDirectoryRepository
 import com.mmbazaar.admin.feature.activity.data.SupabaseAdminActivityRepository
 import com.mmbazaar.admin.feature.activity.domain.AdminActivityRepository
+import com.mmbazaar.admin.feature.overview.data.SupabaseGlobalOverviewRepository
+import com.mmbazaar.admin.feature.overview.domain.GlobalOverviewRepository
 import com.mmbazaar.admin.feature.supplier.domain.SupplierOrderRepository
 
 data class AdminAuthRuntime(
@@ -73,6 +75,9 @@ class AdminApplication : Application() {
         private set
 
     var adminActivityRepository: AdminActivityRepository? = null
+        private set
+
+    var globalOverviewRepository: GlobalOverviewRepository? = null
         private set
 
     override fun onCreate() {
@@ -122,6 +127,12 @@ class AdminApplication : Application() {
             requireNotNull(ownInventoryRepository),
             requireNotNull(supplierCatalogRepository),
             requireNotNull(supplierRepository)
+        )
+        globalOverviewRepository = SupabaseGlobalOverviewRepository(
+            requireNotNull(ownInventoryRepository),
+            requireNotNull(supplierRepository),
+            requireNotNull(supplierCatalogRepository),
+            requireNotNull(supplierOrderRepository)
         )
     }
 }
