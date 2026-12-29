@@ -2,6 +2,7 @@ package com.mmbazaar.admin.feature.ownbusiness.products.presentation
 
 import android.content.Context
 import android.graphics.Color
+import android.graphics.BitmapFactory
 import android.graphics.Typeface
 import android.graphics.drawable.GradientDrawable
 import android.text.Editable
@@ -11,10 +12,16 @@ import android.widget.ArrayAdapter
 import android.widget.Button
 import android.widget.EditText
 import android.widget.LinearLayout
+import android.widget.ImageView
 import android.widget.ScrollView
 import android.widget.Spinner
 import android.widget.TextView
 import com.mmbazaar.admin.feature.ownbusiness.products.domain.OwnProductCategory
+import java.io.ByteArrayOutputStream
+import java.net.URL
+import java.util.concurrent.Executors
+import java.util.concurrent.atomic.AtomicInteger
+import javax.net.ssl.HttpsURLConnection
 
 /** Own Products UI component. No inventory/cost actions exist here. */
 class OwnProductCatalogView(
@@ -62,6 +69,9 @@ class OwnProductCatalogView(
     private lateinit var saveButton: Button
     private lateinit var imageButton: Button
     private val imageStatus = TextView(context)
+    private val editorImagePreview = ImageView(context)
+    private val imageExecutor = Executors.newSingleThreadExecutor()
+    private val imageRequestIds = AtomicInteger(0)
     private var currentDraft: OwnProductDraft? = null
     private var currentCategories: List<OwnProductCategory> = emptyList()
     private var suppressChanges = false
@@ -149,6 +159,13 @@ class OwnProductCatalogView(
                     setPadding(dp(14), dp(12), dp(14), dp(12))
                 }
                 card.addView(label(product.title, 17f, Color.rgb(15, 23, 42), true))
+                product.imageUrl?.takeIf { it.isNotBlank() }?.let { url ->
+                    val preview = imageView("পণ্যের ছবি: ${product.title}")
+                    card.addView(preview, LinearLayout.LayoutParams(
+                        android.view.ViewGroup.LayoutParams.MATCH_PARENT, dp(156)
+                    ).apply { topMargin = dp(6) })
+                    loadImage(url, preview)
+                }
                 card.addView(
                     label(
                         "৳ ${product.sellingPrice.toPlainString()}  •  " +
@@ -201,6 +218,11 @@ class OwnProductCatalogView(
             editor.addView(it, spaced())
         }
         imageButton = button("পণ্যের ছবি নির্বাচন করুন") { actions.onSelectImage() }
+        editorImagePreview.scaleType = ImageView.ScaleType.CENTER_CROP
+        editorImagePreview.background = cardBackground()
+        editor.addView(editorImagePreview, LinearLayout.LayoutParams(
+            android.view.ViewGroup.LayoutParams.MATCH_PARENT, dp(180)
+        ).apply { topMargin = dp(8) })
         editor.addView(imageButton, spaced())
         imageStatus.textSize = 13f
         imageStatus.setTextColor(Color.rgb(71, 85, 105))
@@ -270,8 +292,10 @@ class OwnProductCatalogView(
         val selected = state.categories.indexOfFirst { it.id == draft.categoryId }
         categorySpinner.setSelection(if (selected >= 0) selected + 1 else 0)
         imageStatus.text = if (draft.imageUrl.isNullOrBlank()) {
+            editorImagePreview.setImageDrawable(null)
             "এখনো কোনো ছবি যুক্ত করা হয়নি।"
         } else {
+            loadImage(draft.imageUrl, editorImagePreview)
             "পণ্যের ছবি সংযুক্ত আছে।"
         }
         imageButton.isEnabled = !state.isUploadingImage
@@ -291,6 +315,67 @@ class OwnProductCatalogView(
         )
         currentDraft = updated
         actions.onDraftChanged(updated)
+    }
+
+    private fun imageView(description: String) = ImageView(context).apply {
+        contentDescription = description
+        scaleType = ImageView.ScaleType.CENTER_CROP
+        background = cardBackground()
+    }
+
+    private fun loadImage(value: String, target: ImageView) {
+        val uri = runCatching { java.net.URI(value) }.getOrNull() ?: return
+        if (!uri.scheme.equals("https", true) ||
+            !uri.path.orEmpty().contains("/storage/v1/object/public/product-images/")
+        ) return
+        val requestId = imageRequestIds.incrementAndGet()
+        target.tag = "$requestId:$value"
+        imageExecutor.execute {
+            val bitmap = runCatching {
+                val connection = URL(value).openConnection() as HttpsURLConnection
+                connection.connectTimeout = 8_000
+                connection.readTimeout = 8_000
+                connection.instanceFollowRedirects = false
+                try {
+                    require(connection.responseCode in 200..299) { "Image request failed" }
+                    val bytes = ByteArrayOutputStream().use { output ->
+                        connection.inputStream.use { input ->
+                            val buffer = ByteArray(8 * 1024)
+                            var total = 0
+                            while (true) {
+                                val count = input.read(buffer)
+                                if (count < 0) break
+                                total += count
+                                require(total <= 8 * 1024 * 1024) { "Image too large" }
+                                output.write(buffer, 0, count)
+                            }
+                        }
+                        output.toByteArray()
+                    }
+                    val bounds = BitmapFactory.Options().apply { inJustDecodeBounds = true }
+                    BitmapFactory.decodeByteArray(bytes, 0, bytes.size, bounds)
+                    require(bounds.outWidth > 0 && bounds.outHeight > 0) { "Invalid image" }
+                    var sample = 1
+                    while (bounds.outWidth / sample > 1000 || bounds.outHeight / sample > 1000) sample *= 2
+                    BitmapFactory.decodeByteArray(
+                        bytes, 0, bytes.size,
+                        BitmapFactory.Options().apply { inSampleSize = sample }
+                    )
+                } finally {
+                    connection.disconnect()
+                }
+            }.getOrNull()
+            target.post {
+                if (target.tag == "$requestId:$value" && bitmap != null) {
+                    target.setImageBitmap(bitmap)
+                }
+            }
+        }
+    }
+
+    override fun onDetachedFromWindow() {
+        imageExecutor.shutdownNow()
+        super.onDetachedFromWindow()
     }
 
     private fun field(
