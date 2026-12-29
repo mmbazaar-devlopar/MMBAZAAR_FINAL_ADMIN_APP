@@ -10,6 +10,8 @@ import android.widget.LinearLayout
 import android.widget.ScrollView
 import android.widget.TextView
 import com.mmbazaar.admin.feature.ownbusiness.dashboard.domain.OwnDashboardSnapshot
+import java.text.NumberFormat
+import java.util.Locale
 
 /** Own Business dashboard: only Own-owned catalogue data is displayed here. */
 class OwnDashboardView(
@@ -37,7 +39,7 @@ class OwnDashboardView(
         setBackgroundColor(BACKGROUND)
         addView(content)
         content.addView(title("নিজস্ব ব্যবসার ড্যাশবোর্ড", 25f, INK, true))
-        content.addView(title("শুধু MM BAZAAR-এর নিজস্ব পণ্যের সারসংক্ষেপ", 13f, MUTED))
+        content.addView(title("শুধু MM BAZAAR-এর নিজস্ব পণ্য ও নিশ্চিত Own অর্ডার", 13f, MUTED))
         val actions = LinearLayout(context).apply {
             orientation = LinearLayout.HORIZONTAL
             gravity = Gravity.CENTER_VERTICAL
@@ -48,13 +50,6 @@ class OwnDashboardView(
         content.addView(actions)
         content.addView(status)
         content.addView(metrics)
-        content.addView(title(
-            "অর্ডার ও Sales তথ্য এখানে দেখানো হচ্ছে না। বর্তমান Admin orders data-তে Own, Supplier ও Reseller-এর নিশ্চিত sector attribution না থাকায় অন্য বিজনেসের রেকর্ড Own Dashboard-এ মেশানো হবে না।",
-            13f, MUTED
-        ).apply {
-            background = rounded(Color.WHITE, dp(14))
-            setPadding(dp(14), dp(14), dp(14), dp(14))
-        })
     }
 
     fun render(state: OwnDashboardState) {
@@ -76,6 +71,14 @@ class OwnDashboardView(
             metricCard("মোট স্টক ইউনিট", snapshot.stockUnits.toString(), "নিজস্ব পণ্যের বর্তমান stock")
         ))
         metrics.addView(metricCard("স্টক শূন্য বা ঋণাত্মক", snapshot.outOfStockProductCount.toString(), "শুধু Own inventory; low-stock threshold অনুমান করা হয়নি"))
+        metrics.addView(metricRow(
+            metricCard("সম্পূর্ণ Own অর্ডার", snapshot.orderCount.toString(), "প্রতিটি পণ্য Own-owned"),
+            metricCard(
+                "সংরক্ষিত অর্ডার total",
+                NumberFormat.getCurrencyInstance(Locale("bn", "BD")).format(snapshot.storedOrderTotal),
+                "এটি Cash Received বা Revenue নয়"
+            )
+        ))
     }
 
     private fun metricRow(first: View, second: View) = LinearLayout(context).apply {
