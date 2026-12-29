@@ -1141,3 +1141,9 @@ Still incomplete: authenticated reseller account binding, client-safe per-resell
 - Added a compact gear button to the right side of the authenticated dashboard brand header, immediately before the existing SECURE badge. This keeps settings discoverable without consuming a bottom-navigation destination or cluttering the dashboard body.
 - The button opens the existing permission-gated Admin destinations (People & Permissions, Activity & Alerts, Global Overview) and Sign out. It does not expose settings actions beyond the current authorization policy.
 - Source commit: `e4f98d7dd373a384148c6d7a43a1e0148b00e656`. UI remains NOT VERIFIED; no build or runtime checks were run.
+
+
+### Header action rail update — 2026-12-29
+- Authenticated Home header now reserves the right corner for a vertical action rail: Profile, Settings, Notifications. Brand header receives the remaining width and additional vertical space.
+- Profile dialog shows only the authenticated account type available from the in-memory principal and provides sign-out. Notifications routes to existing Activity & Alerts only when `VIEW_ACTIVITY` is allowed; otherwise access is denied. Settings retains existing permission-gated destinations.
+- Commit `6f217463a73076318d410d178f1289fc08beaf7f`. CODE UPDATED / NOT VERIFIED; no build or runtime checks performed.
