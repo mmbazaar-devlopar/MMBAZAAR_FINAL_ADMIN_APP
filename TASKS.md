@@ -31,8 +31,11 @@ Latest explicit owner decision → docs/BUSINESS_RULES.md → MASTER_INSTRUCTION
 - [ ] Complete approved Reseller fulfilment, customer collection, reseller payable/payout and reporting; keep unresolved refund/deduction/partial settlement cases blocked.
 
 ## Active Own Business continuation
-- [x] Remove Own Finance expense reads/writes from shared `public.expenses` in Android source.
-- [x] Add isolated `own_business.expenses` migration source with Finance-guarded read/add RPCs.
-- [ ] Apply the Own Business expense migration after the required live-access/security approval.
-- [ ] Complete Own order product-ownership attribution from a verified order-item/product contract; keep the queue fail-closed until then.
-- [ ] Complete remaining Own delivery/courier, customer, sales and financial capabilities only against confirmed business rules and backend contracts.
+- [x] Replace Own Finance expense repository's shared `public.expenses` access with dedicated `own_business.expenses` RPC contract.
+- [x] Add Own-only inventory snapshot and strict product ownership guards for purchase/stock-adjustment writes.
+- [x] Filter Own customer collection reads through verified product ownership; exclude mixed/unclassified baskets.
+- [x] Implement read-only Own Orders queue, search, status filter, detail and CSV over a dedicated product-ID ownership RPC.
+- [ ] Apply pending Own Business migrations `20261229150000` through `20261229153000` after the required live-access/security approval.
+- [ ] Build independent mixed-basket line fulfilment and allocation only after approved status, delivery, charge and payment rules are established.
+- [ ] Complete Own delivery/courier, customer, sales and financial capabilities against confirmed business rules and backend contracts.
+- [ ] Integrate order attribution at User App/Website order creation so the dedicated read projection can include actual live Own orders without legacy inference.
