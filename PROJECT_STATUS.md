@@ -1185,3 +1185,6 @@ Still incomplete: authenticated reseller account binding, client-safe per-resell
 
 
 - Activity stock alerts now use a neutral OperationalAlertSnapshotProviderV1 contract and dedicated adapter instead of direct Own/Supplier repository injection. No production DB/data changed. Whole-app status remains NOT INDEPENDENT and code is NOT VERIFIED (build/tests paused).
+
+
+- Corrected a malformed PostgreSQL dollar-quote delimiter in the pending Own canonical inventory-ledger migration. This prevents a known SQL parse failure when the migration is eventually reviewed/applied. Production database remains unchanged; code and migration are NOT VERIFIED.
