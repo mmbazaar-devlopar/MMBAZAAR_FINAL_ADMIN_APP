@@ -160,6 +160,7 @@ class SupplierOrdersActivity : Activity() {
     private fun loadMore() {
         if (loading || loadingMore || !hasMoreOrders) return
         loadingMore = true
+        render()
         status.text = "আরও supplier order লোড হচ্ছে…"
         scope.launch {
             runCatching {
