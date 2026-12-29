@@ -49,8 +49,8 @@ class SupabaseOwnExpenseRepository(
                 body = JSONObject()
                     .put("title", cleanTitle)
                     .put("amount", amount.toPlainString())
-                    .put("by", actorId ?: "admin")
-                    .apply { if (actorId != null) put("created_by", actorId) }
+                    .put("by", actorId)
+                    .put("created_by", actorId)
                     .toString(),
                 headers = mapOf("Prefer" to "return=minimal")
             )
