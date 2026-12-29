@@ -68,9 +68,6 @@ class OwnBusinessWorkspaceActivity : Activity() {
             scope
         )
     }
-    private val ordersController by lazy {
-        OwnOrdersController(scope)
-    }
     private val financeController by lazy {
         OwnFinanceController(requireNotNull(app.ownExpenseRepository), scope)
     }
@@ -153,7 +150,6 @@ class OwnBusinessWorkspaceActivity : Activity() {
         scope.launch { productController.state.collect { productView?.render(it) } }
         scope.launch { inventoryController.state.collect { inventoryView?.render(it) } }
         scope.launch { purchaseController.state.collect { purchaseView?.render(it) } }
-        scope.launch { ordersController.state.collect { ordersView?.render(it) } }
         scope.launch { financeController.state.collect { financeView?.render(it) } }
     }
 
@@ -244,15 +240,10 @@ class OwnBusinessWorkspaceActivity : Activity() {
     private fun showOrders() {
         if (!allowed(AdminAction.MANAGE_ORDERS)) return
         body.removeAllViews()
-        val view = OwnOrdersView(this, object : OwnOrdersView.Actions {
-            override fun onReload() = ordersController.load()
-            override fun onSearch(query: String) = ordersController.search(query)
-            override fun onStatusFilter(status: String) = ordersController.filterStatus(status)
-        })
+        val view = OwnOrdersView(this)
         ordersView = view
         body.addView(view, fill())
-        notice.text = "নিজস্ব অর্ডার • শুধু পড়া ও ফিল্টার"
-        ordersController.load()
+        notice.text = "নিজস্ব অর্ডার • sector attribution নিশ্চিত না হওয়া পর্যন্ত তালিকা বন্ধ"
     }
 
     private fun showFinance() {
