@@ -242,15 +242,29 @@ class SupplierOrdersActivity : Activity() {
             setTextColor(INK)
             setPadding(dp(18), dp(8), dp(18), dp(8))
         }
-        AlertDialog.Builder(this)
+        val dialog = AlertDialog.Builder(this)
             .setTitle("Supplier order details")
             .setView(ScrollView(this).apply { addView(body) })
-            .setNeutralButton("WhatsApp-এ অর্ডার পাঠান") { _, _ -> forwardToSupplier(row) }
             .setPositiveButton("বন্ধ", null)
-            .show()
+        if (canForwardToSupplier(row)) {
+            dialog.setNeutralButton("WhatsApp-এ অর্ডার পাঠান") { _, _ -> forwardToSupplier(row) }
+        } else {
+            body.append("\\n\\nForwarding বন্ধ: order terminal অথবা supplier order ইতোমধ্যে tracked।")
+        }
+        dialog.show()
+    }
+
+    private fun canForwardToSupplier(row: SupplierOrderQueueItem): Boolean {
+        val customerStatus = row.orderStatus.trim().lowercase()
+        val terminal = customerStatus in setOf("cancelled", "canceled", "returned", "delivered", "completed", "refunded")
+        return customerStatus.isNotBlank() && !terminal && row.supplierStatus in setOf("unrecorded", "not_ordered")
     }
 
     private fun forwardToSupplier(row: SupplierOrderQueueItem) {
+        if (!canForwardToSupplier(row)) {
+            status.text = "এই supplier order পুনরায় forward করা যাবে না।"
+            return
+        }
         val message = buildString {
             appendLine("MM BAZAAR Supplier Order")
             appendLine("Customer Order ID: ${row.orderId}")
