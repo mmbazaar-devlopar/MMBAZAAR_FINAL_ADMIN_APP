@@ -495,3 +495,7 @@ The shared client permission policy remains the only client owner of role/action
 ## 43. CORE-001 Supabase configuration origin boundary — 2026-12-29
 
 The shared Auth composition root is the only owner of Supabase project configuration. Its config now rejects non-HTTPS URLs, missing hosts, embedded user-info, non-root paths, query strings, fragments and surrounding whitespace. Feature adapters cannot select or override the base origin; they continue to use the shared authenticated gateway. A standalone Kotlin/JDK smoke harness passed 7 origin validation assertions. Repository JUnit, Android build, runtime and live network/RLS tests remain NOT RUN. No backend/database change.
+
+## 44. Business workspace exposure boundary restored — 2026-12-29
+
+The premature `BusinessShell` / `BusinessSession` route integration was removed. `MainActivity` again remains on the sign-in-only flow after identity resolution; `AdminApplication` composes Auth and repository adapters but does not create or expose a business session. The three shell source files and the routing-only `BusinessPageTest` were deleted. OWN-002/003/004/005 components remain feature-owned and unrouted. This restores the documented security boundary while live `private.is_admin()` blocked-account enforcement remains unresolved. Client role filtering is not server authorization. No backend/database change. Cleanup build/JUnit/UI verification remains NOT RUN; independence remains NOT VERIFIED / NOT ACCEPTED.
