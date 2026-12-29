@@ -411,3 +411,9 @@ Target `main` now maps the source-verified `items` and `status_history` JSON pro
 Target Auth transport now disables automatic HTTP redirects before setting the Authorization bearer token and publishable-key headers. This avoids automatic credential-bearing redirect requests; 3xx responses fail through the normal Supabase HTTP error path. Added a fake-connection test source for the redirect setting and header behavior.
 
 Changed files: `app/src/main/java/com/mmbazaar/admin/core/auth/SupabaseAuthClient.kt`, `app/src/test/java/com/mmbazaar/admin/core/auth/SupabaseAuthClientTest.kt`. Target main commit: `8f680fcc5fc85f2c7f324765b4a938a462a29f9b`. Both files were reread and exact content verified after sequential writes. JUnit/Gradle/Android build and runtime tests NOT RUN because Gradle executable/wrapper and Android SDK are unavailable. No backend/database/production change, live network call or APK build. CORE-001 remains IN PROGRESS / NOT VERIFIED.
+
+## 17. Authenticated REST header ownership hardening — 2026-12-29
+
+The shared Auth gateway now rejects feature-provided Authorization, apikey, Host, Proxy-Authorization and Cookie headers case-insensitively before sending a request. Feature adapters can continue to supply non-security headers (for example Range and Prefer) but cannot override the session bearer token, publishable key or request host. Added a focused JUnit test source for rejection/no network call.
+
+Target main commit: `9e091bbb59dead4285d8f8ae7b856053f0e97891`. JUnit/Gradle/Android build NOT RUN because Gradle/wrapper and Android SDK are unavailable. No live network call or backend/database/production change. CORE-001 remains IN PROGRESS / NOT VERIFIED.
