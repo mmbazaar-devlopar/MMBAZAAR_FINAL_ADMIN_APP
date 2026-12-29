@@ -117,11 +117,11 @@ class SupplierOrdersActivity : Activity() {
             }
         }
         statusFilter.adapter = adapter(listOf(
-            "সব স্ট্যাটাস", "অর্ডার হয়নি", "অর্ডার হয়েছে", "প্রসেসিং", "শিপড", "ডেলিভার্ড", "বাতিল", "রিটার্ন"
+            "সব স্ট্যাটাস", "Tracking রেকর্ড নেই", "অর্ডার হয়নি", "অর্ডার হয়েছে", "প্রসেসিং", "শিপড", "ডেলিভার্ড", "বাতিল", "রিটার্ন"
         ))
         statusFilter.onItemSelectedListener = listener { position ->
             if (!suppressFilters) {
-                selectedStatus = listOf("all", "not_ordered", "ordered", "processing", "shipped", "delivered", "cancelled", "returned")
+                selectedStatus = listOf("all", "unrecorded", "not_ordered", "ordered", "processing", "shipped", "delivered", "cancelled", "returned")
                     .getOrElse(position) { "all" }
                 render()
             }
@@ -178,8 +178,9 @@ class SupplierOrdersActivity : Activity() {
         list.removeAllViews()
         val visible = visibleRows()
         val delivered = rows.count { it.supplierStatus == "delivered" }
+        val unrecorded = rows.count { it.supplierStatus == "unrecorded" }
         val pending = rows.count { it.supplierStatus == "not_ordered" }
-        list.addView(text("মোট supplier-order: ${rows.size}  •  অর্ডার হয়নি: $pending  •  Delivered: $delivered", 12f, MUTED))
+        list.addView(text("মোট supplier-order: ${rows.size}  •  Tracking রেকর্ড নেই: $unrecorded  •  অর্ডার হয়নি: $pending  •  Delivered: $delivered", 12f, MUTED))
         list.addView(text("ফিল্টার ফলাফল: ${visible.size}", 13f, INK, true))
         if (visible.isEmpty()) {
             list.addView(text(if (rows.isEmpty()) "এখনো কোনো supplier product order পাওয়া যায়নি।" else "এই অনুসন্ধানে কোনো supplier order পাওয়া যায়নি।", 14f, MUTED))
@@ -315,6 +316,7 @@ class SupplierOrdersActivity : Activity() {
     }
 
     private fun statusLabel(value: String): String = when (value) {
+        "unrecorded" -> "Tracking রেকর্ড নেই"
         "not_ordered" -> "অর্ডার হয়নি"
         "ordered" -> "অর্ডার হয়েছে"
         "processing" -> "প্রসেসিং"
