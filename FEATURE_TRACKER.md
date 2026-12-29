@@ -76,7 +76,7 @@ These are target capability groups, not claims of source audit or implementation
 | RES-004 | Reseller | MM BAZAAR customer collection | NOT CLASSIFIED | NOT AUDITED | Collection source and ledger |
 | RES-005 | Reseller | Fulfillment and delivery | NOT CLASSIFIED | BLOCKED | Physical/courier responsibilities OPEN |
 | RES-006 | Reseller | Reseller payable and settlement | NOT CLASSIFIED | BLOCKED | Timing/deductions/payout rules OPEN |
-| XSEC-001 | Cross-sector | Authorized global overview | NOT CLASSIFIED | NOT AUDITED | Clearly labelled sector projections |
+| XSEC-001 | Cross-sector | Authorized global overview | AUDITED (target contracts) | CODE COMPLETE / NOT VERIFIED (non-financial operational counts) | Added Admin-only GlobalOverviewActivity with Own and Supplier counts kept in separate sections: Own product count, stock units, out-of-stock; supplier profiles/products/active/out-of-stock and supplier-order rows/not-ordered rows. Supplier-order rows are explicitly not unique customer orders. No GMV, revenue, COD, cash, commission or receivable is aggregated. Existing sector repositories and RLS/RPC contracts are reused; no backend/schema change.
 | XSEC-002 | Cross-sector | Integration/security/regression | NOT CLASSIFIED | NOT AUDITED | Contracts, RLS, permissions and isolation |
 
 * OWN-001 status is based on the recorded source audit checkpoint. It is not an implementation or acceptance claim. OWN-005 is not blocked by Dashboard; it requires its own source, backend, permission and business-rule mapping.
