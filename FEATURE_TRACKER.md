@@ -604,3 +604,9 @@ Target Own Orders now maps source-verified item snapshot fields (`title`, `qty`,
 Target `main` now sets `HttpURLConnection.instanceFollowRedirects=false` before attaching Supabase request headers. This prevents automatic redirect following for requests carrying the session bearer token and publishable-key header; 3xx responses are surfaced as failures rather than followed. Added an injectable connection factory and a focused test-source case verifying the redirect flag and request headers.
 
 Verification: code and test files were fetched from latest Target main before each sequential write and reread with exact content equality. The new JUnit test was NOT RUN because Gradle executable/wrapper and Android SDK are unavailable. No live HTTP/Supabase call, backend/database/production change or APK build. CORE-001 remains IN PROGRESS / NOT VERIFIED / NOT ACCEPTED.
+
+## 26. CORE-001 authenticated gateway header ownership — 2026-12-29
+
+The shared Auth client now rejects feature-supplied `Authorization`, `apikey`, `Host`, `Proxy-Authorization` and `Cookie` headers (case-insensitive) before network access. This preserves the Auth transport as the only owner of bearer credentials, publishable-key and host headers while retaining normal feature headers such as Range/Prefer. Added a focused test-source case covering all five reserved headers and no-request behavior.
+
+Target main commit for the test: `9e091bbb59dead4285d8f8ae7b856053f0e97891` (transport guard was committed immediately before it). Both code and test files were fetched from latest main before their writes and reread with exact content equality. JUnit test NOT RUN; no Gradle executable/wrapper or Android SDK. No backend/database/production change or live network call. CORE-001 remains IN PROGRESS / NOT VERIFIED / NOT ACCEPTED.
