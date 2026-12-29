@@ -96,7 +96,9 @@ class MainActivity : FragmentActivity() {
             brandNameColor = NAVY,
             brandNameSize = 25f,
             brandNameHeavy = true,
-            brandNameShadowRadiusDp = 5
+            brandNameShadowRadiusDp = 5,
+            stackedBrandName = true,
+            metallicGoldBrandName = true
         )
         page.addView(brandCard, LinearLayout.LayoutParams(-1, dp(136)).apply {
             bottomMargin = dp(14)
