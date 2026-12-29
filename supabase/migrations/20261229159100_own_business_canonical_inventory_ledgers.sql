@@ -272,3 +272,17 @@ to authenticated;
 
 comment on table own_business.inventory_purchases is 'Canonical Own Business purchase ledger.';
 comment on table own_business.inventory_adjustments is 'Canonical Own Business stock adjustment ledger.';
+
+-- Keep the legacy Own inventory summary RPC contract pointed at canonical ledgers.
+create or replace function private.admin_get_own_inventory_summary()
+returns jsonb
+language sql
+stable
+security definer
+set search_path = pg_catalog, public, private, own_business, pg_temp
+as $$ select private.admin_get_own_inventory_snapshot() $$;
+
+revoke all on function private.admin_get_own_inventory_summary()
+from public, anon, authenticated;
+grant execute on function private.admin_get_own_inventory_summary()
+to authenticated;
