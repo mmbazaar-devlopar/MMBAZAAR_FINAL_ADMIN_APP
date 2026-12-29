@@ -775,3 +775,19 @@ Checks: read-only source file inspection; read-only live schema, RLS policy and 
 ## 30. OWN-007 finance permission foundation — 2026-12-29
 
 Added `AdminAction.MANAGE_FINANCE` to the Target client access policy, aligned to the live `private.can_manage_finance()` predicate: Admin and Manager only. Product Manager and Order Manager are denied. Added unit-test cases for Manager/Admin allow and Order Manager/Product Manager deny. Files: `app/src/main/java/com/mmbazaar/admin/core/security/AdminAccessPolicy.kt` and `app/src/test/java/com/mmbazaar/admin/core/security/AdminAccessPolicyTest.kt`. Both writes targeted main and were re-fetched/content-verified. Tests were added but NOT RUN. This client action is only a UI gate; live RLS remains authoritative. Finance/Expenses feature itself is not yet implemented.
+
+
+## 31. OWN-007 Own Business Finance expense ledger implementation — 2026-12-29
+
+Implemented the first usable Finance/Expenses slice in Target main:
+- Added Own Business-owned expense domain contract and Supabase PostgREST repository.
+- Added authenticated, bounded 50-row paging against live `public.expenses`, newest-first.
+- Added validated expense creation with authenticated actor attribution in both `by` and `created_by`.
+- Added controller state, search, paging, add flow and refresh behavior.
+- Added native Finance screen to Own Business workspace navigation, gated by `MANAGE_FINANCE` (Admin/Manager only); existing RLS remains authoritative.
+- Historical entries are read-only in this screen. No hard delete or mutation/reversal path was added.
+- Added repository tests for paging, mapping, create payload, validation and RLS denial; controller tests for add, search, validation and no duplicate retry after successful write / failed refresh.
+
+Files under `app/src/main/java/com/mmbazaar/admin/feature/ownbusiness/finance/`, plus `AdminApplication.kt`, `OwnBusinessWorkspaceActivity.kt`; tests under matching `app/src/test/java/.../finance/`.
+
+Writes were made to main and re-fetched/content-verified. Android Gradle/JUnit execution remains NOT RUN because the available environment has no Android SDK/build runner. Live database was inspected read-only; no migration or business data was created. OWN-007 remains IMPLEMENTED_PENDING_BUILD_AND_RUNTIME_VERIFICATION, not accepted/production-ready.
