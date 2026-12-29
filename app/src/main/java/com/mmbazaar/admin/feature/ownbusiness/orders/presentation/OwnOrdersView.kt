@@ -1,6 +1,7 @@
 package com.mmbazaar.admin.feature.ownbusiness.orders.presentation
 
 import android.graphics.Color
+import android.content.Intent
 import android.graphics.Typeface
 import android.text.Editable
 import android.text.TextWatcher
@@ -61,7 +62,11 @@ class OwnOrdersView(
             "সাপ্লায়ার অর্ডার" to "supplier_ordered",
             "শিপড" to "shipped",
             "ডেলিভার্ড" to "delivered",
-            "বাতিল" to "cancelled"
+            "সম্পন্ন" to "completed",
+            "বাতিল" to "cancelled",
+            "ফেরত" to "returned",
+            "রিফান্ড" to "refunded",
+            "ব্যর্থ" to "failed"
         )
         val filter = Spinner(context).apply {
             adapter = ArrayAdapter(
@@ -79,11 +84,15 @@ class OwnOrdersView(
             }
         }
         content.addView(filter, spaced())
+        content.addView(button("অর্ডার CSV রিপোর্ট শেয়ার") { shareOrdersReport() }, spaced())
         content.addView(list, spaced())
         addView(content)
     }
 
+    private var allOrders: List<OwnOrder> = emptyList()
+
     fun render(state: OwnOrdersState) {
+        allOrders = state.orders
         statusText.text = when {
             state.isLoading -> "অর্ডারের তথ্য লোড হচ্ছে…"
             state.permissionDenied -> "এই অর্ডারগুলো দেখার অনুমতি নেই।"
@@ -115,6 +124,29 @@ class OwnOrdersView(
             list.addView(card, spaced())
         }
     }
+
+    private fun shareOrdersReport() {
+        if (allOrders.isEmpty()) return
+        val csv = buildString {
+            appendLine("order_id,customer_name,phone,address,status,customer_order_value,payment_method,item_count,items,created_at")
+            allOrders.forEach { order ->
+                val items = order.items.joinToString(" | ") { "${it.title} x${it.quantity}" }
+                appendLine(listOf(
+                    order.id, order.customerName, order.phone, order.address,
+                    order.status, order.totalAmount.toPlainString(), order.paymentMethod,
+                    order.itemCount.toString(), items, order.createdAt
+                ).joinToString(",") { csvCell(it) })
+            }
+        }
+        val intent = Intent(Intent.ACTION_SEND).apply {
+            type = "text/csv"
+            putExtra(Intent.EXTRA_SUBJECT, "MM BAZAAR Own Orders Report")
+            putExtra(Intent.EXTRA_TEXT, csv)
+        }
+        context.startActivity(Intent.createChooser(intent, "অর্ডার রিপোর্ট শেয়ার করুন"))
+    }
+
+    private fun csvCell(value: String): String = "\"" + value.replace("\"", "\"\"") + "\""
 
     private fun showReadOnlyDetails(order: OwnOrder) {
         val details = buildString {
