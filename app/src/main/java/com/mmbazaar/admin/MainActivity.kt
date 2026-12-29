@@ -69,20 +69,7 @@ class MainActivity : Activity() {
         }
         root.addView(page)
 
-        val brandRow = LinearLayout(this).apply { gravity = Gravity.CENTER_VERTICAL }
-        brandRow.addView(TextView(this).apply {
-            text = "M"; textSize = 23f; gravity = Gravity.CENTER
-            typeface = Typeface.DEFAULT_BOLD; setTextColor(NAVY)
-            background = GradientDrawable().apply { setColor(MINT); cornerRadius = dp(14).toFloat() }
-        }, LinearLayout.LayoutParams(dp(48), dp(48)))
-        val brand = LinearLayout(this).apply {
-            orientation = LinearLayout.VERTICAL
-            setPadding(dp(12), 0, 0, 0)
-            addView(label("MM BAZAAR", 15f, Color.WHITE, true))
-            addView(label("ADMINISTRATION", 10f, Color.rgb(172, 195, 213), true))
-        }
-        brandRow.addView(brand)
-        page.addView(brandRow)
+        addMmBazaarBrandHeader(page, dark = true)
 
         val hero = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
