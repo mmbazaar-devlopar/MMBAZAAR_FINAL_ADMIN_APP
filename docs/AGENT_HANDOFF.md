@@ -26,6 +26,11 @@ One Android Admin App with three separate sectors:
 
 Reuse working code, complete incomplete code and build target-required missing capabilities. Keep business data, permissions, workflows and ledgers separate.
 
+## Binding legacy-business-logic rule (owner confirmed 2026-12-29)
+- Previous Admin App is reference-only for feature discovery, UI/workflow evidence, APIs, integrations and technical implementation.
+- Its business logic is known to contain errors. Do not copy its formulas, accounting, pricing, commission, profit, COD, stock, payment, settlement, refund, delivery or status rules unless independently confirmed by the NEW APP rules.
+- Target `docs/BUSINESS_RULES.md` and latest explicit owner decisions control all business behavior. If undefined, mark OPEN/BLOCKED; never infer from legacy code.
+
 ## Business invariants
 - Supplier-collected COD is never MM BAZAAR Cash Received or Revenue.
 - Recognize supplier Earned Profit only when Delivered and configured/agreed commission is confirmed due.
