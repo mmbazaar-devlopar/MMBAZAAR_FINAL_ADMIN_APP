@@ -592,3 +592,8 @@ Commits: `8585e7247b7c81755534e6dd4a93f24980431423`, `c7e6ed2940bf87e007b3360205
 ## 35. OWN-007 Finance regression-test repair and pagination coverage — 2026-12-29
 
 Repaired malformed Finance repository regression-test source and corrected JSON body assertions. Added invalid pagination-bound coverage, simplified expense actor attribution to the required authenticated ID, replaced the stale controller test timestamp fixture with the String domain type, and added a 51-row pagination test covering append and end-of-list behavior. Target main commits: `bbe7ea0420ed154acf4491617efd74dda873407f`, `8dbbc5c5750285e2a9dd16ca3629268df717c4d4`, `37e97ca4f9a3b2971d9afc969ed3521edcc4bfce`, `12991dcdf296e178cd99f13df8587189248005dd`. Changed files were re-fetched and content-verified. No Supabase/database mutation. JUnit/Gradle/Android checks remain NOT RUN because the environment has no Android SDK/build execution. Finance remains IN PROGRESS, NOT VERIFIED and NOT ACCEPTED; metric/collection contract, expense correction policy and runtime verification remain open.
+
+
+## 36. OWN-007 Finance form and feedback hardening — 2026-12-29
+
+The Finance expense view now disables add while loading/saving, preserves successful-save messaging when list refresh fails, distinguishes no ledger entries from no search matches, and caps the description input at the repository's 240-character limit. Main commit: `b1600e0ce647d9a3ed224a9dcd8c6f0861e9aee4`; source readback verified. No Supabase mutation. Android UI/build tests remain NOT RUN due to missing Android SDK/build execution. Finance remains IN PROGRESS, NOT VERIFIED and NOT ACCEPTED.
