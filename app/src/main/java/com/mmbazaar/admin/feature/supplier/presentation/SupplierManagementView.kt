@@ -77,7 +77,7 @@ class SupplierManagementView(
                 addView(label("ফোন: ${supplier.phone.ifBlank { "নেই" }}  •  WhatsApp: ${supplier.whatsapp.ifBlank { "নেই" }}", 12f, MUTED))
                 if (supplier.address.isNotBlank()) addView(label(supplier.address, 12f, MUTED))
                 addView(label("Integration: ${supplier.integrationKey}  •  API endpoint: ${if (supplier.apiEndpoint.isBlank()) "সেট করা নেই" else "সেট করা আছে"}", 12f, MUTED))
-                addView(label("ব্যবসার নিয়ম: ${supplier.businessRulesStatus}  •  Pricing: ${supplier.pricingMode}", 12f, MUTED))
+                addView(label("ব্যবসার নিয়ম: ${supplier.businessRulesStatus}  •  Pricing: ${supplier.pricingMode}  •  Markup: ${supplier.profitPercent}%", 12f, MUTED))
                 addView(label("Delivery: ${supplier.deliveryCostMode}  •  Settlement: ${supplier.settlementMode}", 12f, MUTED))
                 addView(label(if (supplier.automationEnabled) "Automation: Enabled" else "Automation: Disabled", 12f, MUTED))
                 addView(button("প্রোফাইল সম্পাদনা") { actions.edit(supplier.id) })
@@ -94,17 +94,21 @@ class SupplierManagementView(
             val address = editorField("ঠিকানা", draft.address, multiline = true)
             val endpoint = editorField("API Endpoint (ঐচ্ছিক HTTPS URL)", draft.apiEndpoint)
             val integration = editorField("Integration: manual অথবা resellhat", draft.integrationKey)
-            listOf(name, phone, whatsapp, address, endpoint, integration).forEach(::addView)
+            val markup = editorField("Customer price markup percentage (ঐচ্ছিক)", draft.profitPercent).apply {
+                inputType = InputType.TYPE_CLASS_NUMBER or InputType.TYPE_NUMBER_FLAG_DECIMAL
+            }
+            listOf(name, phone, whatsapp, address, endpoint, integration, markup).forEach(::addView)
             fun current() = draft.copy(
                 name = name.text.toString(), phone = phone.text.toString(),
                 whatsapp = whatsapp.text.toString(), address = address.text.toString(),
-                apiEndpoint = endpoint.text.toString(), integrationKey = integration.text.toString()
+                apiEndpoint = endpoint.text.toString(), integrationKey = integration.text.toString(),
+                profitPercent = markup.text.toString()
             )
             addView(button(if (saving) "সংরক্ষণ হচ্ছে…" else "সংরক্ষণ") {
                 if (!saving) actions.draftChanged(current()).also { actions.save() }
             }.apply { isEnabled = !saving })
             addView(button("বাতিল") { actions.cancel() }.apply { isEnabled = !saving })
-            addView(label("এই স্ক্রিন থেকে কমিশন, মূল্য নির্ধারণ, COD settlement বা automation policy পরিবর্তন করা হয় না।", 11f, MUTED))
+            addView(label("Markup supplier purchase cost-এর উপর প্রয়োগ হবে। এটি supplier-এর retained amount বা COD নয়। Product delivery charge আলাদাভাবে প্রতি পণ্যে সেট হবে।", 11f, MUTED))
         })
     }
 
