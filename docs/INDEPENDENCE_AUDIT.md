@@ -528,3 +528,10 @@ No feature token access, duplicate Auth client, backend call or business-data wr
 The shared Auth feature remains the sole owner of Supabase token parsing and session persistence. `SupabaseAuthClient.parseTokens` now rejects blank access/refresh token values before calling the encrypted token store. Feature adapters still receive only the authenticated gateway and cannot inspect or persist raw tokens. Regression test source covers empty access and whitespace-only refresh tokens.
 
 No new token owner, client, data writer, feature dependency or backend operation was introduced. Source and test were reread after sequential writes. JUnit/Gradle/Android, runtime refresh, live Auth/RLS and failure-isolation tests remain NOT RUN; CORE-001 independence remains NOT VERIFIED / NOT ACCEPTED. No backend/database/production change.
+
+
+## CORE-001 token expiry integer validation — 2026-12-29
+
+The shared Supabase Auth token parser now accepts `expires_at` and `expires_in` only as non-negative integral JSON numbers representable by a signed 64-bit integer. Fractional, quoted-string, missing, zero-lifetime, expired and out-of-range values fail closed before token persistence. Added regression test-source cases for fractional, string and overflow expiry values. This tightens response parsing only; it does not change the Supabase backend or live authorization.
+
+Target commits: implementation 0dc8c82995e43fd77357857d5692300649d19290; tests e99e9799c50c89a6c30a8b11469ff7d10a2a3be0. Both files were fetched before their sequential writes and reread with exact content equality. Repository JUnit/Gradle/Android compile and runtime tests remain NOT RUN; no supported Android toolchain is available in this execution environment. No backend/database/production change and no APK build. CORE-001 remains IN PROGRESS / NOT VERIFIED / NOT ACCEPTED. The live blocked-Admin server predicate issue remains unresolved; business workspaces remain closed.
