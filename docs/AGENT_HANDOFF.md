@@ -596,3 +596,10 @@ Reseller policy is intentionally unconfigured (`reseller_business.policy_setting
 - Shared foundations must remain genuinely neutral. Necessary interactions use narrow documented contracts; sector boundaries remain stricter and backend-enforced.
 - Separate files/folders are not proof. Require evidence for dependency direction, data/state ownership, authorization, change isolation and failure containment. Unverified boundaries remain NOT VERIFIED.
 - Apply this directive to every future code change and expand docs/INDEPENDENCE_AUDIT.md coverage before marking any feature independent.
+
+
+## Priority-zero handoff — whole-app independence remediation (2026-12-29)
+
+Do not begin unrelated feature work until whole-app independence is proven. Read docs/INDEPENDENCE_AUDIT.md Section 7 first. The live Supabase project bxffcrmelmrtircrmipp currently has reseller_business but no own_business or supplier_business schema. Own/Supplier and legacy Reseller data still use shared public tables and cross-domain FKs. GlobalOverview directly depends on concrete Own and Supplier repositories. These are confirmed blockers, not hypothetical concerns.
+
+Next agent must continue the additive migration/refactor sequence in TASKS.md: inventory all feature dependencies; remove concrete cross-feature dependencies using narrow contracts; design additive Own/Supplier schemas and isolated RLS/RPCs; preserve and backfill existing records; reconcile IDs, counts, totals and FKs; switch readers/writers only after parity evidence; add architecture/security/failure-isolation tests. Never drop or destructively move legacy data without explicit owner approval. Mark each feature PASS only with evidence; all unknowns remain NOT VERIFIED.
