@@ -299,3 +299,16 @@ Continue with the remaining Reseller module, without redoing the completed polic
 - Delivery policy changes refresh effective delivery charges only where no explicit assignment override exists. Explicit overrides remain untouched.
 - Payout policy remains configuration-only. Continue with authenticated reseller identity binding and safe catalogue projection, then verified intake contract, independent orders, fulfilment, customer collections, reseller payable/payout and reports. Do not invent public identity claims or external contracts.
 - No build/test/lint/device checks were run. This batch is CODE COMPLETE / NOT VERIFIED.
+
+
+## Latest Reseller identity/projection implementation — 2026-12-29
+
+- Android profile model/repository/controller/view now expose an explicit Auth User UUID binding field. Existing binding is loaded and retained during status changes; no phone/email-based identity inference is used.
+- Added migration `20261229140000_reseller_account_binding_and_catalogue_projection.sql`. It adds a unique Auth-user binding, validates customer/unblocked/non-staff identities in the Admin-only save RPC, resolves the active Reseller from `auth.uid()`, and adds `public.reseller_get_my_catalogue()` as a safe per-reseller projection.
+- Safe projection contains only the caller's active Reseller summary and published/eligible customer-facing product fields, customer price and delivery charge. It excludes source base price, supplier purchase cost/identity, Admin notes and other private profile fields.
+- **The migration is committed but NOT APPLIED** to the approved Supabase project. Do not call the backend feature live or complete until the additive account-binding/authenticated-RPC migration passes the live-access/security approval gate and is applied. Existing live database schema has not been changed by this batch.
+- Android code and migration are CODE COMPLETE / NOT VERIFIED. No tests/build/lint/static analysis/device checks were run.
+
+## Highest-priority owner reporting directive
+
+The owner requires silent autonomous execution. Do not send routine progress, milestone, partial, completion or unsolicited final reports, including after project completion. Keep checkpoints, blockers and next tasks in repository documentation only. Continue independently from the earliest incomplete safe task whenever the owner says `কাজ করেন`. Ask only for a genuinely owner-only business decision or explicit approval-gated high-risk/destructive operation after completing unrelated safe work. Do not claim verification that was not performed.
