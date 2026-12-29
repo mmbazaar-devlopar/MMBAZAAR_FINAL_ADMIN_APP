@@ -121,6 +121,32 @@ class SupabaseOwnOrderRepositoryTest {
         assertEquals(2, gateway.requests.size)
     }
 
+
+    @Test fun duplicateOrderAcrossPagesIsRejectedInsteadOfDoubleCounting() = runBlocking {
+        val firstPage = (1..500).joinToString(",") { index ->
+            """{"id":"ord-$index","total_amount":"10.00"}"""
+        }
+        val gateway = FakeGateway(
+            ArrayDeque(
+                listOf(
+                    SupabaseHttpResponse(200, "[$firstPage]"),
+                    SupabaseHttpResponse(
+                        200,
+                        """[{"id":"ord-500","total_amount":"10.00"}]"""
+                    )
+                )
+            )
+        )
+
+        try {
+            SupabaseOwnOrderRepository(gateway).fetchOrders()
+            throw AssertionError("Expected duplicate order ID to be rejected")
+        } catch (failure: IllegalArgumentException) {
+            assertTrue(failure.message.orEmpty().contains("duplicate order ID"))
+        }
+        assertEquals(2, gateway.requests.size)
+    }
+
     @Test fun forbiddenReadIsSurfacedAsPermissionFailure() = runBlocking {
         val gateway = FakeGateway(ArrayDeque(listOf(SupabaseHttpResponse(403, "{}"))))
         try {
