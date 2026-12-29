@@ -597,3 +597,7 @@ Repaired malformed Finance repository regression-test source and corrected JSON 
 ## 36. OWN-007 Finance form and feedback hardening — 2026-12-29
 
 The Finance expense view now disables add while loading/saving, preserves successful-save messaging when list refresh fails, distinguishes no ledger entries from no search matches, and caps the description input at the repository's 240-character limit. Main commit: `b1600e0ce647d9a3ed224a9dcd8c6f0861e9aee4`; source readback verified. No Supabase mutation. Android UI/build tests remain NOT RUN due to missing Android SDK/build execution. Finance remains IN PROGRESS, NOT VERIFIED and NOT ACCEPTED.
+
+## OWN-007 Finance regression hardening — 2026-12-29
+
+Added controller coverage proving a second expense submission and concurrent reload are ignored while the first write is in flight. Expanded repository coverage for blank/overlong descriptions, amounts exceeding two decimal places, and propagation of denied expense inserts. Commits: `fd55fc8813cc62f24ac1ac4272c287760abe6ec6`, `36f0a810c4282ec5ba22389a7552dab67c5413c9`. Both test files were re-fetched and exact-content verified. These tests have not been executed: Android SDK/build execution remains unavailable, and no push-triggered workflow run was returned for the latest commit. OWN-007 remains IN PROGRESS / NOT VERIFIED / NOT ACCEPTED; approved finance collection/metric semantics, traceable correction policy, and Android/JUnit runtime verification remain open. No Supabase mutation.
