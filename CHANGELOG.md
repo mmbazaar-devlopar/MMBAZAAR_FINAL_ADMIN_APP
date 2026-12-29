@@ -14,3 +14,9 @@
 - Applied migration creating `reseller_business.policy_settings`, RLS and Admin-guarded policy RPCs.
 - Added configurable markup range/scope, delivery scope/amount, and payout eligibility event/waiting period.
 - Existing legacy business tables and data were preserved. Implementation remains partial and not verified.
+
+
+## 2026-12-29
+- Added the isolated Reseller catalogue database foundation, Admin-only RPCs, source provenance snapshots and backend markup-policy enforcement.
+- Added Reseller catalogue Android domain/repository/controller/view and wired Catalogue plus Policy/Settings navigation into the Reseller workspace.
+- Applied the Reseller catalogue migrations to the approved Supabase project. Automated source feeds and downstream publication remain pending.
