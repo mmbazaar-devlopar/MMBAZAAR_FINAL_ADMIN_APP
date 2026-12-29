@@ -23,13 +23,13 @@ class SupabaseOwnInventoryRepositoryTest {
         }
     }
 
-    @Test fun snapshotReadsOwnProductsAndCalculatesCurrentStockValue() = runBlocking {
+    @Test fun snapshotReadsOwnOnlyProjectionAndCalculatesCurrentStockValue() = runBlocking {
         val gateway = FakeGateway(
             ArrayDeque(
                 listOf(
                     SupabaseHttpResponse(
                         200,
-                        """[{"id":"p1","title":"Own item","stock":8,"purchase_price":"25.50"}]"""
+                        """{"product_count":1,"stock_units":8,"stock_value":"204.00","products":[{"id":"p1","title":"Own item","stock":8,"purchase_price":"25.50"}],"purchases":[],"adjustments":[]}"""
                     )
                 )
             )
@@ -41,7 +41,7 @@ class SupabaseOwnInventoryRepositoryTest {
         assertEquals(0, snapshot.summary.stockValue.compareTo(BigDecimal("204.00")))
         assertEquals(1, gateway.requests.size)
         assertEquals("POST", gateway.requests[0].method)
-        assertEquals("/rest/v1/rpc/admin_get_own_products", gateway.requests[0].pathAndQuery)
+        assertEquals("/rest/v1/rpc/admin_get_own_inventory_snapshot", gateway.requests[0].pathAndQuery)
         assertEquals("{}", gateway.requests[0].body)
     }
 
