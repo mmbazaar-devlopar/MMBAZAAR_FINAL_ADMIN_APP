@@ -22,55 +22,64 @@ class SupabaseOwnOrderRepository(
 
     override suspend fun fetchOrders(): List<OwnOrder> {
         val orders = mutableListOf<OwnOrder>()
-        val seenOrderIds = mutableSetOf<String>()
         var offset = 0
         while (true) {
-            val response = gateway.executeAuthenticated(
-                AuthenticatedSupabaseRequest(
-                    method = "GET",
-                    pathAndQuery = ORDERS_RPC,
-                    headers = mapOf(
-                        "Range-Unit" to "items",
-                        "Range" to "$offset-" + (offset + PAGE_SIZE - 1)
-                    )
-                )
-            )
-            if (response.statusCode !in 200..299) {
-                throw SupabaseHttpException(response.statusCode)
-            }
-            val rows = JSONArray(response.body)
-            for (index in 0 until rows.length()) {
-                val row = rows.getJSONObject(index)
-                val id = row.optString("id").trim()
-                require(id.isNotEmpty()) { "Order response contains a row without an order ID." }
-                require(seenOrderIds.add(id)) {
-                    "Order response contains a duplicate order ID."
-                }
-                orders += OwnOrder(
-                    id = id,
-                    customerName = row.optString("customer_name").trim(),
-                    phone = row.optString("phone").trim(),
-                    address = row.optString("address").trim(),
-                    status = row.optString("status").trim(),
-                    totalAmount = decimalRequired(row, "total_amount"),
-                    createdAt = row.optString("created_at"),
-                    paymentMethod = row.optString("payment_method"),
-                    itemCount = itemCount(row.optJSONArray("items")),
-                    items = mapItems(row.optJSONArray("items")),
-                    statusHistory = mapStatusHistory(row.optJSONArray("status_history")),
-                    deliveryZone = row.optString("delivery_zone").trim(),
-                    courierInfo = mapCourierInfo(row.optJSONObject("courier_info")),
-                    refundStatus = row.optString("refund_status").trim(),
-                    refundReason = row.optString("refund_reason").trim(),
-                    source = row.optString("source").trim(),
-                    orderSource = row.optString("order_source").trim()
-                )
-            }
-            if (rows.length() < PAGE_SIZE) break
-            offset += PAGE_SIZE
+            val page = fetchOrdersPage(offset, PAGE_SIZE)
+            orders += page
+            if (page.size < PAGE_SIZE) break
+            offset += page.size
         }
         return orders
     }
+
+    override suspend fun fetchOrdersPage(offset: Int, limit: Int): List<OwnOrder> {
+        require(offset >= 0) { "Order page offset cannot be negative." }
+        require(limit in 1..100) { "Order page size must be between 1 and 100." }
+
+        val response = gateway.executeAuthenticated(
+            AuthenticatedSupabaseRequest(
+                method = "GET",
+                pathAndQuery = ORDERS_RPC,
+                headers = mapOf(
+                    "Range-Unit" to "items",
+                    "Range" to "$offset-${offset + limit - 1}"
+                )
+            )
+        )
+        if (response.statusCode !in 200..299) {
+            throw SupabaseHttpException(response.statusCode)
+        }
+
+        val rows = JSONArray(response.body)
+        val orders = ArrayList<OwnOrder>(rows.length())
+        val seenOrderIds = mutableSetOf<String>()
+        for (index in 0 until rows.length()) {
+            val row = rows.getJSONObject(index)
+            val id = row.optString("id").trim()
+            require(id.isNotEmpty()) { "Order response contains a row without an order ID." }
+            require(seenOrderIds.add(id)) { "Order response contains a duplicate order ID." }
+            orders += mapOrder(row, id)
+        }
+        return orders
+    }
+
+    private fun mapOrder(row: JSONObject, id: String) = OwnOrder(
+        id = id,
+        customerName = row.optString("customer_name").trim(),
+        phone = row.optString("phone").trim(),
+        address = row.optString("address").trim(),
+        status = row.optString("status").trim(),
+        totalAmount = decimalRequired(row, "total_amount"),
+        createdAt = row.optString("created_at"),
+        paymentMethod = row.optString("payment_method"),
+        itemCount = itemCount(row.optJSONArray("items")),
+        items = mapItems(row.optJSONArray("items")),
+        statusHistory = mapStatusHistory(row.optJSONArray("status_history")),
+        deliveryZone = row.optString("delivery_zone").trim(),
+        courierInfo = mapCourierInfo(row.optJSONObject("courier_info")),
+        refundStatus = row.optString("refund_status").trim(),
+        refundReason = row.optString("refund_reason").trim()
+    )
 
     override suspend fun fetchSummary(): OwnOrderSummary {
         val response = gateway.executeAuthenticated(
