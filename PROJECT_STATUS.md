@@ -28,7 +28,7 @@
 
 - Dashboard: **PARTIAL / NOT VERIFIED** for isolated Own catalogue metrics plus complete all-Own order count and stored order total. The order projection requires every item product ID to map to an explicit Own product; mixed/unclassified baskets are excluded. Stored order total is explicitly not Cash Received or Revenue. Customer counts, sales recognition, popular items and full financial analytics remain open.
 - Supplier Management: profile CRUD + isolated sector routing **CODE COMPLETE / NOT VERIFIED**. Secure API credential management and supplier-specific business configuration remain BLOCKED on a server-side secret/API contract and verified supplier agreements.
-- Supplier Catalogue (SUP-002): read-only catalogue experience **CODE COMPLETE / NOT VERIFIED** with supplier/category/status/stock filters, metadata search, sorting, secure HTTPS image previews and CSV sharing. API import/sync and price mutation remain BLOCKED; no client-safe supplier credential contract or approved supplier pricing write RPC exists.
+- Supplier Catalogue (SUP-002): read-only catalogue experience **CODE COMPLETE / NOT VERIFIED** with supplier/category/status/stock filters, metadata search, sorting, secure HTTPS image previews, CSV sharing and 50-row load-more. Supplier API import/sync remains BLOCKED. Owner-confirmed percentage uplift, per-product delivery charge and order-time snapshots are NOT IMPLEMENTED; trusted backend catalogue/checkout RPCs shared by User App and Website are absent, so Android-side pricing is prohibited.
 - Orders: **CODE COMPLETE / NOT VERIFIED** for read-only list/detail/report; mutation workflows remain blocked by unsafe delete/refund semantics.
 - Own customer collection history: **PARTIAL / NOT VERIFIED** for Finance-guarded read, search, CSV export, offset pagination and confirmation-gated append-only receipt recording. Both read and write RPCs accept only complete all-Own orders; mixed/unclassified receipts are excluded. Migrations `20261229152000`, `20261229156000` and canonical order migration `20261229159300` are not live-applied.
 - OWN-005 Own Orders: **CODE COMPLETE / NOT VERIFIED (read-only slice)**. Dedicated queue uses canonical Own order projection, requires every item to be explicitly Own-owned, and now loads bounded 50-row pages with load-more, search, dynamic status filters, detail and CSV. Mixed, malformed, empty and unclassified baskets are excluded. Order lifecycle/refund/courier mutations remain blocked pending approved rules/contracts. Migrations `20261229153000` and `20261229159300` are not live-applied.
@@ -88,7 +88,7 @@ All writes were made sequentially to Target `main`, using freshly fetched file S
 - Dashboard: operational code complete; financial executive analytics blocked on canonical contract; runtime verification pending.
 - Supplier Management: profile CRUD and isolated sector route code complete; secure API connection/configuration blocked on approved server-side contracts.
 - Supplier Catalogue: read-only catalogue code complete; supplier API import/sync and pricing writes blocked on secure provider contract and approved pricing rules.
-- Supplier Orders: read-only supplier-wise fulfillment queue and WhatsApp handoff code complete; supplier tracking/status mutations blocked on approved transition policy and guarded write contract.
+- Supplier Orders: read-only supplier-wise fulfillment queue, guarded WhatsApp handoff and bounded 50-order paging **CODE COMPLETE / NOT VERIFIED**; supplier tracking/status mutations remain blocked on approved transition policy and guarded write contract.
 - Supplier Finance: guarded confirmation/remittance/allocation workflows and finance-RLS ledger reads code complete; no commission formula is calculated by the app; Supplier COD remains outside this ledger.
 - Supplier COD/adjustments: blocked by absent live target tables/RPCs and unresolved delivery payer policy; no schema mutation performed.
 - Core People/Permissions (CORE-003): Admin-only registered customer, guest order-contact and staff directories with search/pagination/CSV and role matrix **CODE COMPLETE / NOT VERIFIED**. Identity writes remain blocked by staff/customer overlap and missing safe Auth/RPC contracts.
@@ -979,3 +979,13 @@ Still incomplete: authenticated reseller account binding, client-safe per-resell
 - Own Orders UI exposes a load-more action and keeps the read-only, all-Own ownership boundary.
 - Corrected the repository mapping to match the actual OwnOrder domain fields; unused generic source/orderSource constructor values are not passed.
 - Code is CODE COMPLETE / NOT VERIFIED. Builds/tests remain paused under the current owner directive. No Supabase migration or live data change.
+
+
+## 2026-12-29 — Supplier code continuation
+
+- Supplier catalogue now loads in bounded 50-product pages with load-more and retains the load-more action when current loaded rows do not match search/filter.
+- Supplier order queue now loads bounded 50-order pages with deterministic order, page-scoped canonical fulfillment reads, load-more and duplicate order×supplier suppression.
+- Supplier profile CRUD, finance ledger workflows and non-financial operational dashboard remain as previously implemented.
+- The confirmed Supplier pricing requirement (configurable percentage uplift, per-product delivery charge and order-time snapshots delivered through the shared trusted User App/Website path) remains an implementation gap. No target backend contract/schema exists yet; no client-side calculation was added.
+- API import/sync, status writes and COD adjustments remain blocked by missing provider/authorization contracts or unresolved policy.
+- Code is **NOT VERIFIED**. No build/tests or live Supabase changes performed.
