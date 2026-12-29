@@ -7,19 +7,13 @@ import com.mmbazaar.admin.feature.activity.domain.ActivityLogEntry
 import com.mmbazaar.admin.feature.activity.domain.ActivityLogPage
 import com.mmbazaar.admin.feature.activity.domain.AdminActivityRepository
 import com.mmbazaar.admin.feature.activity.domain.OutOfStockAlert
-import com.mmbazaar.admin.feature.ownbusiness.inventory.domain.OwnInventoryRepository
-import com.mmbazaar.admin.feature.ownbusiness.products.domain.OwnProductDirectory
-import com.mmbazaar.admin.feature.supplier.data.SupabaseSupplierCatalogRepository
-import com.mmbazaar.admin.feature.supplier.domain.SupplierRepository
 import org.json.JSONArray
+import com.mmbazaar.admin.integration.admin.OperationalAlertSnapshotProviderV1
 
 /** Read-only activity history and explicit zero-stock alerts. No push or audit mutation. */
 class SupabaseAdminActivityRepository(
     private val gateway: AuthenticatedSupabaseRestGateway,
-    private val ownInventory: OwnInventoryRepository,
-    private val ownProducts: OwnProductDirectory,
-    private val supplierCatalog: SupabaseSupplierCatalogRepository,
-    private val suppliers: SupplierRepository
+    private val operationalAlerts: OperationalAlertSnapshotProviderV1
 ) : AdminActivityRepository {
 
     override suspend fun fetchActivityPage(offset: Int, limit: Int): ActivityLogPage {
@@ -54,24 +48,7 @@ class SupabaseAdminActivityRepository(
     }
 
     override suspend fun fetchOutOfStockAlerts(): List<OutOfStockAlert> {
-        val activeOwnProductIds = ownProducts.fetchProducts().filter { it.isActive }.map { it.id }.toSet()
-        val ownStockRows = ownInventory.fetchSnapshot().products
-            .filter { it.stock <= 0 && it.id in activeOwnProductIds }
-            .map { OutOfStockAlert("Own Business", it.id, it.title, it.stock) }
-        val supplierNames = suppliers.fetchSuppliers().associate { it.id to it.name }
-        val supplierProducts = supplierCatalog.fetchProducts()
-            .filter { it.active && it.stock <= 0 }
-            .map {
-                OutOfStockAlert(
-                    sector = "Supplier Business",
-                    productId = it.id,
-                    title = it.title,
-                    stock = it.stock,
-                    supplierName = supplierNames[it.supplierId].orEmpty()
-                )
-            }
-        return (ownStockRows + supplierProducts)
-            .sortedWith(compareBy<OutOfStockAlert> { it.sector }.thenBy { it.title.lowercase() })
+        return operationalAlerts.fetchSnapshot()
     }
 
     private fun requireSuccess(status: Int, label: String) {
