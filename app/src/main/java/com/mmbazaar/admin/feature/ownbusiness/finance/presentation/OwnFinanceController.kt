@@ -1,6 +1,7 @@
 package com.mmbazaar.admin.feature.ownbusiness.finance.presentation
 
 import com.mmbazaar.admin.feature.ownbusiness.finance.domain.OwnExpense
+import com.mmbazaar.admin.feature.ownbusiness.finance.domain.OwnExpenseCursor
 import com.mmbazaar.admin.feature.ownbusiness.finance.domain.OwnExpenseRepository
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
@@ -31,19 +32,19 @@ class OwnFinanceController(
 ) {
     private val mutable = MutableStateFlow(OwnFinanceState())
     val state: StateFlow<OwnFinanceState> = mutable.asStateFlow()
-    private var nextOffset = 0
+    private var nextCursor: OwnExpenseCursor? = null
     private val pageSize = 50
 
     fun load(refresh: Boolean = true) {
         val current = mutable.value
         if (current.loading || current.saving) return
-        if (refresh) nextOffset = 0
+        if (refresh) nextCursor = null
         mutable.value = current.copy(loading = true, error = null, notice = null,
             expenses = if (refresh) emptyList() else current.expenses)
         scope.launch {
             try {
-                val page = repository.fetchExpensesPage(nextOffset, pageSize)
-                nextOffset += page.size
+                val page = repository.fetchExpensesPage(if (refresh) null else nextCursor, pageSize)
+                nextCursor = page.lastOrNull()?.let { OwnExpenseCursor(it.createdAt, it.id) }
                 mutable.value = mutable.value.copy(
                     loading = false,
                     expenses = if (refresh) page else mutable.value.expenses + page,
@@ -77,10 +78,10 @@ class OwnFinanceController(
                 repository.addExpense(title, amount)
                 // Once POST succeeds, never report the write as failed just because
                 // the follow-up refresh failed; that would invite a duplicate submission.
-                nextOffset = 0
+                nextCursor = null
                 try {
-                    val page = repository.fetchExpensesPage(0, pageSize)
-                    nextOffset = page.size
+                    val page = repository.fetchExpensesPage(null, pageSize)
+                    nextCursor = page.lastOrNull()?.let { OwnExpenseCursor(it.createdAt, it.id) }
                     mutable.value = mutable.value.copy(
                         saving = false, expenses = page, hasMore = page.size == pageSize,
                         notice = "খরচ সংরক্ষণ হয়েছে।"
