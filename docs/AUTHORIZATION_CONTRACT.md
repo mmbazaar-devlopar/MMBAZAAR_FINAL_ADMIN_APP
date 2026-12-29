@@ -122,3 +122,12 @@ The shared Auth configuration now constrains the project URL to an HTTPS origin 
 The Auth adapter rejects token payloads with no usable expiry, non-positive expires_in, an absolute expires_at at or before the current clock, or overflow while calculating relative expiry. This check occurs before the token pair is persisted, preventing malformed/expired responses from becoming the locally stored session. Fake-transport test source covers missing, zero and past expiry values.
 
 These are source-level safeguards only. The test has not been executed; Gradle/JUnit, Android compilation, live refresh and device/Keystore checks remain NOT RUN. No backend or production setting was changed.
+
+
+## Live authorization recheck — 2026-12-29
+
+Read-only inspection of the owner-approved Supabase project `bxffcrmelmrtircrmipp` confirmed `private.current_admin_role()` checks `public.users.is_blocked` before returning an Admin/staff role. `private.is_admin()` delegates to that helper, so the earlier checkpoint stating that `is_admin()` omitted the blocked-user check is stale and must not be used as a current finding. `private.can_manage_products()`, `private.can_manage_orders()` and `private.can_manage_users()` also delegate to the same current role helper with their documented role allowlists.
+
+A separate staff identity read blocker remains: `public.staff` currently has only the `staff_admin_all` RLS policy (`private.can_manage_staff()`), while the Target login resolver reads the caller's own staff row using an authenticated SELECT. A non-Admin staff member therefore cannot currently read their own staff profile through this path. `public.users` permits self SELECT, but this does not resolve the staff row. Do not broaden the policy or change live RLS without owner approval. Staff sign-in remains BLOCKED pending an approved, narrowly scoped self-read contract and positive/negative RLS tests. Admin identity resolution can proceed under the current server role helper, subject to actual authenticated tests.
+
+Evidence: read-only `pg_get_functiondef` for `private.current_admin_role`, `private.is_admin`, `private.can_manage_products`, `private.can_manage_orders`, `private.can_manage_users`; `pg_policies` for `public.users` and `public.staff`; and `information_schema.role_table_grants` for authenticated access. No database, policy, grant or production data was changed. No authenticated end-to-end test was run.
