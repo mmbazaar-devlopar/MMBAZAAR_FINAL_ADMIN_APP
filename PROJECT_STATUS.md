@@ -652,3 +652,8 @@ Dashboard now includes operational KPIs, customer count by distinct phone, cance
 ### OWN-002 Products code continuation
 
 Added richer product cards (selling/previous price, category, brand, description, image-attached state), expanded search across product metadata, category and active/inactive filters, and two-decimal price validation. Existing guarded RPC and image upload integration retained. Remaining: actual image preview and remaining catalogue/editor polish. Status CODE IN PROGRESS / NOT VERIFIED; no tests/builds run per owner instruction.
+
+
+### OWN-002 Products — CODE COMPLETE / NOT VERIFIED
+
+Completed catalogue UI and code scope: list, search across metadata/category, category and active/inactive filters, create/edit, guarded active toggle, category assignment, product metadata, secure HTTPS image previews, bounded image selection/compression/upload and two-decimal currency validation. Catalogue writes remain guarded RPC-only; stock and purchase cost are excluded. Verification is intentionally not run under current owner instruction.
