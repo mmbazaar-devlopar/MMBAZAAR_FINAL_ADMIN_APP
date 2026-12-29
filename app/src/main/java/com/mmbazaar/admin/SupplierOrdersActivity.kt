@@ -75,6 +75,7 @@ class SupplierOrdersActivity : Activity() {
             setPadding(dp(16), dp(12), dp(16), dp(8))
             setBackgroundColor(BACKGROUND)
         }
+        addMmBazaarBrandHeader(root)
         root.addView(text("MM BAZAAR  /  SUPPLIER BUSINESS", 12f, MUTED))
         root.addView(text("সাপ্লায়ার অর্ডার", 24f, INK, true))
         root.addView(text("প্রতিটি customer order-এর supplier-wise পণ্য ও tracking record দেখুন। শুধু order-time supplierId snapshotযুক্ত item দেখানো হয়; snapshot না থাকলে current catalogue দেখে supplier অনুমান করা হয় না।", 12f, MUTED))
