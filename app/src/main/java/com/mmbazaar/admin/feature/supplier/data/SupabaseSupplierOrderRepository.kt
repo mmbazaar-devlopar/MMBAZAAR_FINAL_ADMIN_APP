@@ -13,14 +13,12 @@ import org.json.JSONObject
 /** Read-only Supplier Orders projection. It never calls legacy fulfillment writes or mutates customer orders. */
 class SupabaseSupplierOrderRepository(
     private val gateway: AuthenticatedSupabaseRestGateway,
-    private val suppliers: SupplierRepository,
-    private val catalogue: SupabaseSupplierCatalogRepository
+    private val suppliers: SupplierRepository
 ) : SupplierOrderRepository {
 
     override suspend fun fetchQueue(): List<SupplierOrderQueueItem> {
         val orderRows = fetchOrders()
         val supplierRows = suppliers.fetchSuppliers().associateBy { it.id }
-        val productSupplierIds = catalogue.fetchProducts().associate { it.id to it.supplierId }
         val fulfillmentRows = fetchFulfillments().associateBy { it.orderId to it.supplierId }
         val result = mutableListOf<SupplierOrderQueueItem>()
 
