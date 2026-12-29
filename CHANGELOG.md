@@ -258,3 +258,9 @@
 ## 2026-12-29 — Compact bottom navigation
 - Slimmed the dashboard bottom dock to 60dp, inset it from screen edges, and reduced icon/divider spacing without changing navigation destinations.
 - Commit: `e5a18c8fc7a96ee2435f5e801a617d44c609df06`. Not build/runtime verified.
+
+
+## 2026-12-29 — Bottom navigation refinement
+- Slimmed the bottom dock to 62dp and tightened spacing.
+- Added custom outline icons for all five destinations, replacing placeholder Unicode symbols.
+- Commit: `141fe209f71d88ab390fe5980fc5a9a60d80004f`. Not build/runtime verified.
