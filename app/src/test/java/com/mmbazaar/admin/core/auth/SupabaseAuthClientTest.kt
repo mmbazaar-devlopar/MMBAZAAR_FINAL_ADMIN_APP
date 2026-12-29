@@ -221,6 +221,26 @@ class SupabaseAuthClientTest {
     }
 
     @Test
+    fun projectConfigurationAcceptsOnlyCredentialFreeHttpsOrigins() {
+        val valid = SupabaseProjectConfig("https://project.supabase.co/", "publishable")
+        assertEquals("https://project.supabase.co", valid.baseUrl)
+
+        listOf(
+            "http://project.supabase.co",
+            "https://user:password@project.supabase.co",
+            "https://project.supabase.co/rest/v1",
+            "https://project.supabase.co?redirect=https://attacker.example",
+            "https://project.supabase.co#fragment",
+            " https://project.supabase.co"
+        ).forEach { invalidUrl ->
+            val failure = runCatching {
+                SupabaseProjectConfig(invalidUrl, "publishable")
+            }.exceptionOrNull()
+            assertTrue("$invalidUrl must be rejected", failure is IllegalArgumentException)
+        }
+    }
+
+    @Test
     fun projectConfigurationRejectsCleartextUrl() {
         val failure = runCatching {
             SupabaseProjectConfig("http://example.supabase.co", "publishable")
