@@ -25,3 +25,7 @@
 ## 2026-12-29
 - Added a neutral Own/Supplier-to-Reseller source snapshot sync action using guarded catalogue RPCs and versioned provenance.
 - Added backend upsert semantics that preserve Reseller-owned pricing/publication settings and automatically unpublish products whose source is inactive.
+
+## 2026-12-29
+- Added independent Reseller profile lifecycle storage, Admin-only RPCs and status history audit trail.
+- Added Reseller profile management UI with create and approval/activation/suspension/rejection controls.
