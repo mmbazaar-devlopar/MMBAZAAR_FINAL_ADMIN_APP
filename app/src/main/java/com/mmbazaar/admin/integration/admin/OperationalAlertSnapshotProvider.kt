@@ -1,8 +1,14 @@
 package com.mmbazaar.admin.integration.admin
 
-import com.mmbazaar.admin.feature.activity.domain.OutOfStockAlert
+data class OperationalAlertSnapshotV1(
+    val sector: String,
+    val productId: String,
+    val title: String,
+    val stock: Int,
+    val supplierName: String = ""
+)
 
 /** Versioned read-only integration boundary for Admin operational alerts. */
 interface OperationalAlertSnapshotProviderV1 {
-    suspend fun fetchSnapshot(): List<OutOfStockAlert>
+    suspend fun fetchSnapshot(): List<OperationalAlertSnapshotV1>
 }
