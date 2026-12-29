@@ -108,7 +108,7 @@ Added Admin-only `PeopleManagementActivity` and an authenticated read-only repos
 - Guest order contacts are paginated/searchable from guest orders.
 - Staff directory is paginated/searchable and shows role/active state.
 - Role permissions tab renders the existing fail-closed `AdminAccessPolicy` for Admin, Manager, Order Manager and Product Manager.
-- Customer rows whose `users.id` matches a `staff.uid` are excluded, preventing Auth-trigger-created staff/customer profile duplicates.
+- Customer rows whose `users.id` matches either `staff.id` or `staff.uid` are excluded, preventing Auth-trigger-created staff/customer profile duplicates.
 - CSV export is available for loaded/filtered customer, guest-order and staff rows.
 
 Identity writes are intentionally not exposed. Legacy `admin_set_user_blocked` can block a staff user's duplicate customer profile; no safe customer-only block RPC exists. Staff provisioning/activation/role changes lack a safe transactional Auth/staff contract and guarded RPC. The screen is Admin-only, consistent with staff RLS. No Auth, user, staff, RLS or production data mutation.
