@@ -380,3 +380,9 @@ The owner requires silent autonomous execution. Do not send routine progress, mi
 - Backend RPC revalidates that every order item is explicitly Own-owned, writes append-only to `public.own_customer_collections` and records `auth.uid()`. It does not change order status or recognize revenue/profit.
 - Ambiguous network/server outcomes block immediate retry until collection history is refreshed. Request-level idempotency remains a future hardening task.
 - Migration `20261229156000_own_business_customer_collection_recording.sql` is NOT APPLIED to live Supabase. Source is CODE COMPLETE / NOT VERIFIED.
+
+
+### Own Business inventory movement pagination — 2026-12-29
+
+- Own Inventory now loads purchase/adjustment movement events through `admin_get_own_inventory_movements` in 50-row pages. Backend filters every event by explicit `products.supplier_id='own'` ownership.
+- Migration `20261229157000_own_business_inventory_movement_pagination.sql` is NOT APPLIED to live Supabase. Source is CODE COMPLETE / NOT VERIFIED.
