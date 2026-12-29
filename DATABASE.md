@@ -298,3 +298,8 @@ Read-only inspection of approved project bxffcrmelmrtircrmipp found:
 - Reseller's dedicated schema is a partial isolation slice; it does not make the complete Reseller business independent while legacy public tables remain in use.
 
 Status: NOT INDEPENDENT / REMEDIATION REQUIRED. Do not claim the target namespaces exist until live schema inspection proves it. Additive schemas, data backfill, parity checks and safe read/write cutover are required. Preserve legacy data and tables; destructive cleanup needs explicit owner approval. See docs/INDEPENDENCE_AUDIT.md Section 7.
+
+
+## Pending migration source correction — 2026-12-29
+- Corrected the malformed dollar-quote delimiters in `20261229159100_own_business_canonical_inventory_ledgers.sql` (`DO $$ ... $$;`). The source migration was syntactically invalid before this correction.
+- This is a repository-only correction. The migration remains unapplied in the approved live Supabase project; no production schema or records were changed.
