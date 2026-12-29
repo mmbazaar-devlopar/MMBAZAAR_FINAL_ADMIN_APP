@@ -230,3 +230,9 @@
 - Added password eye toggle with masked-by-default behavior.
 - Added strong-biometric session unlock using AndroidX BiometricPrompt, retaining password sign-in fallback.
 - Added biometric permission, dependency and eye icons. Device/build verification pending.
+
+
+## 2026-12-29 — Login Soft Circles light theme
+- Replaced the dark login backdrop with a light ivory Soft Circles design using pale geometric circles, subtle gold rings and dotted accents.
+- Restyled the login card, fields, primary gold button and biometric action while retaining the official brand logo and existing authentication flow.
+- Commit: 7035bd2545be65551e7fb929dbef9d7796dbdd2a. Build/device verification remains pending.
