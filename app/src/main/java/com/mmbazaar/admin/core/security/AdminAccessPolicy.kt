@@ -40,6 +40,7 @@ sealed interface AdminPrincipal {
 enum class AdminAction {
     MANAGE_PRODUCTS,
     MANAGE_ORDERS,
+    MANAGE_FINANCE,
     MANAGE_USERS,
     MANAGE_SETTINGS,
     MANAGE_STAFF,
@@ -78,6 +79,8 @@ object AdminAccessPolicy {
             AdminAction.MANAGE_SETTINGS,
             AdminAction.MANAGE_STAFF,
             AdminAction.VIEW_ACTIVITY -> role == AdminRole.ADMIN
+
+            AdminAction.MANAGE_FINANCE -> role in setOf(AdminRole.ADMIN, AdminRole.MANAGER)
 
             AdminAction.MANAGE_PRODUCTS -> role in setOf(
                 AdminRole.ADMIN, AdminRole.MANAGER, AdminRole.PRODUCT_MANAGER
