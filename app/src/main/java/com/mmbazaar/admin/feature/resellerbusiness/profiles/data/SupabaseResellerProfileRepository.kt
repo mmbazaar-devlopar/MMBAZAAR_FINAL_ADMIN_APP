@@ -32,6 +32,7 @@ class SupabaseResellerProfileRepository(private val gateway: AuthenticatedSupaba
             .put("status", profile.status)
             .put("admin_notes", profile.adminNotes)
             .put("markup_percent", profile.markupPercent?.toPlainString() ?: JSONObject.NULL)
+            .put("auth_user_id", profile.authUserId?.takeIf(String::isNotBlank) ?: JSONObject.NULL)
         val response = gateway.executeAuthenticated(
             AuthenticatedSupabaseRequest(
                 "POST", "/rest/v1/rpc/admin_save_reseller_profile",
@@ -65,7 +66,8 @@ class SupabaseResellerProfileRepository(private val gateway: AuthenticatedSupaba
             createdAt = json.optString("created_at"),
             updatedAt = json.optString("updated_at"),
             history = history,
-            markupPercent = json.optString("markup_percent").toBigDecimalOrNull()
+            markupPercent = json.optString("markup_percent").toBigDecimalOrNull(),
+            authUserId = json.optString("auth_user_id").takeIf(String::isNotBlank)
         )
     }
 
