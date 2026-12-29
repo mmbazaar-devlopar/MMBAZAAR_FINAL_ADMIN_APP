@@ -684,3 +684,4 @@ This evidence covers source-level Own slices only. It does not establish full th
 | Customers | `feature/ownbusiness/customers` | Pending Order Manager-guarded Own-only contact projection | Derived read model only; migration `20261229154000` not applied |
 | Own collection write | `feature/ownbusiness/finance` | Pending Finance-guarded append-only RPC; validates every item maps to explicit Own product and records authenticated actor | Migration `20261229156000` not applied; request-level idempotency remains open |
 | Own purchase history | `feature/ownbusiness/purchases` | Pending Product Manager-guarded paginated Own-only purchase history RPC | Migration `20261229155000` not applied |
+| Own inventory movements | `feature/ownbusiness/inventory` | Pending Product Manager-guarded paginated purchase/adjustment RPC, strict Own product joins | Migration `20261229157000` not applied |
