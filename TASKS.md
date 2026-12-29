@@ -76,3 +76,24 @@ Latest explicit owner decision → docs/BUSINESS_RULES.md → MASTER_INSTRUCTION
 - User App/Website checkout intake is absent from the final Supabase project.
 - Mixed baskets and delivery/payment allocation remain excluded until an approved sector-split contract exists.
 - No routine tests, builds, lint, device checks or APK generation under current owner instruction.
+
+
+## Supplier Business completion — current code checkpoint (2026-12-29)
+
+### Completed in source (NOT VERIFIED)
+- [x] Supplier profile CRUD and isolated Supplier Business routing.
+- [x] Supplier profile markup percentage configuration using existing `suppliers.profit_percent` and `pricing_mode='purchase_plus_percentage'` fields.
+- [x] Supplier catalogue filters/search/sort, secure HTTPS image preview, CSV and bounded 50-product load-more.
+- [x] Per-product Supplier delivery-charge editor and guarded RPC source in migration `20261229159500_supplier_product_commercial_terms.sql`.
+- [x] Supplier order queue with order-time supplier attribution, bounded 50-order pages, page-scoped fulfillment reads, filters/details/CSV and guarded WhatsApp handoff.
+- [x] Supplier earned-profit confirmation, receivable, actual remittance and partial allocation workflows; supplier-collected COD excluded from MM BAZAAR cash/revenue.
+- [x] Supplier non-financial operational dashboard.
+
+### Pending integration / approval
+- [ ] Apply migration `20261229159500_supplier_product_commercial_terms.sql` to the approved live Supabase project after the required live-access/security approval. It has not been applied in this work.
+- [ ] Integrate supplier product catalogue API import/sync through verified per-provider contracts and a server-side credential vault; never expose API secrets to Android.
+- [ ] Update the shared User App/Website checkout and order-write contract to snapshot supplier purchase cost, markup percentage, customer price and per-product delivery charge immutably at order time.
+- [ ] Expose the separate per-product delivery charge to User App and Website and include it in the approved checkout totals without merging it into purchase cost or markup.
+- [ ] Add approved Supplier fulfilment status/tracking writes only after the transition policy and guarded RPC contract are finalized.
+- [ ] Supplier COD settlement/adjustments remain blocked until schema, delivery payer/advance policy and reconciliation rules are explicitly approved.
+- [ ] Complete authorized build/test/security verification; tests/builds remain paused under the current owner instruction.
