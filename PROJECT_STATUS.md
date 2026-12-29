@@ -1118,3 +1118,11 @@ Still incomplete: authenticated reseller account binding, client-safe per-resell
 - Automatic session restoration at screen launch was moved behind explicit biometric authentication; the biometric button is enabled only when a strong biometric is enrolled and available.
 - Added `androidx.biometric:biometric:1.1.0`, `USE_BIOMETRIC` permission and two vector eye icons. Source commits: `01a0bf8`, `883852e`, `2b4c164`, `2f7bdf5`, `2d5d1f5`, `c88067c`.
 - APK build and device verification are pending. Confirm biometric enrollment and persisted-session behavior on a real device before release.
+
+
+## Login visual refresh — Soft Circles (2026-12-29)
+
+- Replaced the dark navy login backdrop with a light ivory canvas and soft oversized circular forms, fine gold rings and restrained dotted accents.
+- Updated the login card and input surfaces to warm white, retained the official golden MM BAZAAR logo, and changed the primary action to a champagne-gold gradient.
+- Adjusted system bars for the light background. Authentication, biometric unlock and access-control logic were not intentionally changed.
+- Source commit: 7035bd2545be65551e7fb929dbef9d7796dbdd2a. UI remains NOT VERIFIED; no build or device check was run.
