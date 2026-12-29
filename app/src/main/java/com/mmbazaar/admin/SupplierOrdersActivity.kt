@@ -3,6 +3,7 @@ package com.mmbazaar.admin
 import android.app.Activity
 import android.app.AlertDialog
 import android.content.Intent
+import android.net.Uri
 import android.graphics.Color
 import android.graphics.Typeface
 import android.graphics.drawable.GradientDrawable
@@ -243,8 +244,48 @@ class SupplierOrdersActivity : Activity() {
         AlertDialog.Builder(this)
             .setTitle("Supplier order details")
             .setView(ScrollView(this).apply { addView(body) })
+            .setNeutralButton("WhatsApp-এ অর্ডার পাঠান") { _, _ -> forwardToSupplier(row) }
             .setPositiveButton("বন্ধ", null)
             .show()
+    }
+
+    private fun forwardToSupplier(row: SupplierOrderQueueItem) {
+        val message = buildString {
+            appendLine("MM BAZAAR Supplier Order")
+            appendLine("Customer Order ID: ${row.orderId}")
+            appendLine("Customer: ${row.customerName}")
+            appendLine("Phone: ${row.customerPhone}")
+            appendLine("Address: ${row.customerAddress}")
+            appendLine()
+            appendLine("Products:")
+            row.items.forEach { item ->
+                append("• ${item.title} × ${item.quantity}")
+                if (item.size.isNotBlank()) append(" | Size: ${item.size}")
+                if (item.color.isNotBlank()) append(" | Color: ${item.color}")
+                appendLine()
+            }
+        }
+        val digits = row.supplierWhatsapp.filter(Char::isDigit)
+        val validInternationalNumber = digits.length in 8..15 && !digits.startsWith("0")
+        val intent = if (validInternationalNumber) {
+            Intent(Intent.ACTION_VIEW, Uri.parse("https://wa.me/$digits?text=${Uri.encode(message)}"))
+        } else {
+            Intent(Intent.ACTION_SEND).apply {
+                type = "text/plain"
+                putExtra(Intent.EXTRA_TEXT, message)
+            }
+        }
+        runCatching {
+            startActivity(if (intent.action == Intent.ACTION_SEND) {
+                Intent.createChooser(intent, "সাপ্লায়ারের কাছে অর্ডার পাঠান")
+            } else intent)
+        }.onFailure {
+            val fallback = Intent(Intent.ACTION_SEND).apply {
+                type = "text/plain"
+                putExtra(Intent.EXTRA_TEXT, message)
+            }
+            startActivity(Intent.createChooser(fallback, "সাপ্লায়ারের কাছে অর্ডার পাঠান"))
+        }
     }
 
     private fun shareCsv() {
