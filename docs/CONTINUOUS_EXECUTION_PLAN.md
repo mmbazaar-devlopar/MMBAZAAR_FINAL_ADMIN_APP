@@ -73,21 +73,20 @@ Phase 2 has started: Target main now contains the initial Android Gradle project
 Next capability work: inspect and map the old Admin App's authentication/session and shell behavior, then inspect actual Supabase Auth/RLS/API contracts read-only. Implement secure authentication only after those contracts are verified. Do not fake authentication or expose business workspaces before server-enforced authorization exists. Continue other independent safe source mapping where access permits.
 
 
-## 12. Owner-directed batch execution cadence
+## 12. Owner-approved implementation-first, non-repetitive execution
 
-The owner has explicitly requested **larger batches of implementation and fewer, shorter progress reports**. Apply this cadence from now on:
+The owner approved larger delivery batches, fewer reports and less repeated inspection. Apply this operating loop on every continuation:
 
-1. Do not stop after each small file, domain class or minor audit finding to send an update.
-2. Group coherent, dependency-ready work into one end-to-end batch. For a feature, this may include domain, repository/data adapter, use cases, UI/state, validation, permission boundaries, tests and regression checks.
-3. After completing a batch, continue directly into the next unblocked batch within the session where practical. Do not wait for another prompt to perform routine authorized work.
-4. Inspect only the source/backend evidence required for the current implementation decision. Reuse recorded, still-current evidence; do not repeat completed audits or produce lengthy audit reports.
-5. Never bypass mandatory document reading, latest-main/SHA checks, verified backend contracts, business-policy boundaries, security review or applicable tests. If one part is blocked, complete the safe independent parts and clearly isolate the blocked portion.
-6. Update tracker/status/handoff/independence records at meaningful batch boundaries. Keep detailed technical evidence in the repository, not in repetitive chat reports.
-7. Chat updates should be concise and milestone-based: what batch was delivered, commit, actual test result, material blocker and next batch. Do not claim completion or PASS without evidence.
+1. **Select once:** use the earliest incomplete, unblocked capability in FEATURE_TRACKER. Before work, compare its capability ID, scope, latest commits, handoff and current code/backend state to prevent duplicate implementation.
+2. **One canonical record:** maintain a single tracker entry and canonical owner per capability. Update existing status/evidence instead of creating duplicate task entries or competing implementations.
+3. **Reuse current evidence:** do not repeat a completed audit or test while the inspected code, backend schema/policy, configuration and dependencies are unchanged. If something changed, recheck only the affected part and record why.
+4. **Deliver a coherent batch:** target approximately 80% implementation/progress and 20% focused verification/documentation as a planning guide. Combine all safe, dependency-ready layers of the capability and continue to the next unblocked batch within the session when practical.
+5. **Verify at the right boundary:** run focused checks during development and consolidated relevant tests/regression at batch boundaries. Do not rerun the entire suite after every trivial edit. Always run risk-required Auth/RLS, permission, financial reconciliation, API/integration and security checks.
+6. **Keep blockers local:** unresolved policy, access or dependency blocks only the affected capability. Continue unrelated safe work without guessing business decisions or backend contracts.
+7. **Update once per meaningful batch:** update tracker, status, handoff and independence records with exact commits, tests run/not run, evidence, remaining gaps and next task. Keep chat reports short and milestone-based.
+8. **No safeguard is relaxed:** mandatory document reading, latest-main/SHA checks, backend verification, production approvals, branch restrictions, test truthfulness and acceptance criteria remain mandatory.
 
-This cadence changes the size and reporting frequency of work units; it does not weaken acceptance, financial, security, Git or testing requirements.
-
-
+The objective is to eliminate duplicate effort and context switching while increasing implementation throughput. It is not permission to skip necessary engineering controls.
 ## Continuation verification correction — 2026-12-29
 
 A fresh Target `main` inspection corrected the earlier toolchain note: the repository DOES contain `gradlew`, `gradlew.bat`, `gradle/wrapper/gradle-wrapper.jar` and `gradle/wrapper/gradle-wrapper.properties` (Gradle 8.11.1). The execution container has Java 21 but no installed Gradle executable and no Android SDK / ANDROID_HOME / ANDROID_SDK_ROOT. Therefore the wrapper is available in the repository, but Gradle sync/compile, lint and Android/JUnit tasks remain NOT RUN; no APK was built. Earlier statements that the repository had no wrapper are stale and superseded by this check.
