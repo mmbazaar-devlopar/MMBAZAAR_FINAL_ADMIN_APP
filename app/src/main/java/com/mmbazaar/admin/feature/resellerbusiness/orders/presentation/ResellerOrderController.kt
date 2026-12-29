@@ -7,6 +7,7 @@ import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.launch
+import java.math.BigDecimal
 
 class ResellerOrderController(
     private val repository: SupabaseResellerOrderRepository,
@@ -23,6 +24,46 @@ class ResellerOrderController(
     fun nextPage() {
         val current = mutable.value
         if (!current.loading && current.hasNext) load(current.search, current.offset + current.limit)
+    }
+
+    fun recordCollection(
+        orderId: String,
+        amountText: String,
+        paymentMethod: String,
+        reference: String,
+        note: String
+    ) {
+        request?.cancel()
+        request = scope.launch {
+            try {
+                val amount = amountText.trim().toBigDecimalOrNull()
+                require(amount != null && amount > BigDecimal.ZERO) {
+                    "সংগৃহীত টাকার পরিমাণ শূন্যের বেশি হতে হবে।"
+                }
+                require(paymentMethod.trim().length in 2..80) {
+                    "পেমেন্ট পদ্ধতি লিখুন।"
+                }
+                mutable.value = mutable.value.copy(saving = true, error = null, message = null)
+                repository.recordCollection(
+                    orderId, amount, paymentMethod.trim(), reference.trim(), note.trim()
+                )
+                val current = mutable.value
+                val page = repository.load(current.search, current.limit, current.offset)
+                mutable.value = mutable.value.copy(
+                    saving = false,
+                    orders = page.orders,
+                    totalCount = page.totalCount,
+                    message = "কাস্টমার কালেকশন রেকর্ড হয়েছে।"
+                )
+            } catch (cancelled: kotlinx.coroutines.CancellationException) {
+                throw cancelled
+            } catch (failure: Exception) {
+                mutable.value = mutable.value.copy(
+                    saving = false,
+                    error = failure.message ?: "কালেকশন রেকর্ড হয়নি।"
+                )
+            }
+        }
     }
 
     fun previousPage() {
