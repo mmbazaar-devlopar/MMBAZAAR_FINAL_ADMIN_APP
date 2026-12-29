@@ -361,14 +361,26 @@ class SupabaseAuthClient(
         require(refresh.isNotBlank()) { "Supabase Auth response did not contain a refresh token" }
         val now = nowEpochSeconds()
         val expiresAt = if (payload.has("expires_at") && !payload.isNull("expires_at")) {
-            payload.getLong("expires_at")
+            requiredIntegralLong(payload, "expires_at")
         } else {
-            val expiresIn = payload.optLong("expires_in", 0L)
+            val expiresIn = requiredIntegralLong(payload, "expires_in")
             require(expiresIn > 0L) { "Supabase Auth response did not contain a positive token lifetime" }
             Math.addExact(now, expiresIn)
         }
         require(expiresAt > now) { "Supabase Auth response contains an expired session" }
         return AdminSessionTokens(access, refresh, expiresAt)
+    }
+
+    private fun requiredIntegralLong(payload: JSONObject, field: String): Long {
+        require(payload.has(field) && !payload.isNull(field)) {
+            "Supabase Auth response did not contain $field"
+        }
+        val raw = payload.get(field).toString()
+        require(raw.matches(Regex("[0-9]+"))) {
+            "Supabase Auth response contains an invalid $field"
+        }
+        return raw.toLongOrNull()
+            ?: throw IllegalArgumentException("Supabase Auth response contains an out-of-range $field")
     }
 
     private fun requireSuccess(response: SupabaseHttpResponse) {
