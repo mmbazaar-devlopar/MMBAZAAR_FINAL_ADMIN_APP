@@ -63,7 +63,9 @@ Deno.serve(async (req: Request) => {
 
   if (action !== "sync") return reply({ error: "Unsupported action" }, 400);
   const { data: apiKey, error: secretError } = await admin.rpc("resellhat_get_api_key");
-  if (secretError || !secret?.api_key) return reply({ error: "প্রথমে ResellHat API Key কনফিগার করুন" }, 409);
+  if (secretError || typeof apiKey !== "string" || !apiKey.trim()) {
+    return reply({ error: "প্রথমে ResellHat API Key কনফিগার করুন" }, 409);
+  }
   const { data: supplier, error: supplierError } = await admin.from("suppliers")
     .select("id,profit_percent").eq("id", supplierId).single();
   if (supplierError || !supplier) return reply({ error: "ResellHat supplier configuration missing" }, 409);
@@ -86,7 +88,7 @@ Deno.serve(async (req: Request) => {
     if (rows.length < 200) break;
     if (page === 25) return reply({ error: "API pagination exceeded safe limit; no products were imported" }, 422);
   }
-  const valid = all.map(row => ({
+  const normalized = all.map(row => ({
     externalId: String(row?.id ?? "").trim(),
     title: String(row?.name || row?.title || "").trim(),
     purchase: number(row?.wholesale_price ?? row?.purchase_price ?? row?.price),
@@ -97,6 +99,8 @@ Deno.serve(async (req: Request) => {
     stock: Math.max(0, Math.floor(number(row?.stock ?? row?.quantity ?? row?.qty))),
     sizes: options(row?.sizes), colors: options(row?.colors)
   })).filter(p => p.externalId && p.title && p.purchase > 0);
+  // Some supplier pages can repeat an item; Postgres cannot upsert duplicate conflict keys in one batch.
+  const valid = [...new Map(normalized.map(product => [product.externalId, product])).values()];
   if (!valid.length) return reply({ error: "API-তে কোনো বৈধ পণ্য পাওয়া যায়নি" }, 422);
 
   const existing = new Map<string, boolean>();
