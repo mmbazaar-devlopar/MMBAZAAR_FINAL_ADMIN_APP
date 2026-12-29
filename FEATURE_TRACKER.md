@@ -839,3 +839,8 @@ Verification: compiled the Finance domain/controller logic with Kotlin 2.2/JDK 2
 ## 37. OWN-007 expense form inline validation — 2026-12-29
 
 The new-expense dialog now validates the trimmed description and amount before closing. Empty/overlong descriptions and non-positive, malformed or over-precision amounts show field-level errors while preserving the entered values; valid submissions proceed through the existing controller and authenticated repository path. This is UI input handling only and does not alter finance policy, backend schema or historical records. Source commit: `cce950a15ba13c9f64695157d4adf78ccd5113ae`. Android compilation, UI/device and JUnit tests were NOT RUN because this environment has no Android SDK/build runner. OWN-007 remains IN PROGRESS / NOT VERIFIED / NOT ACCEPTED.
+
+
+## OWN-007 expense ledger presentation checkpoint — 2026-12-29
+
+Added loaded-ledger and filtered-result expense totals, Bangla-locale BDT formatting and localized date display. Added controller coverage for loaded and filtered totals. This total is explicitly scoped to currently loaded pages; it must not be represented as a lifetime/all-record total. Source commits: `1dee1d40b012382db96beb7630821edf72bf8590`, `6ebe44d4e6c7200ca4840752b83d58632aea0b5a`, `84969af394dbfb2600fd22cc27d88da16a5b8933`. Android build/JUnit/device checks NOT RUN in this environment; OWN-007 remains IN PROGRESS / NOT VERIFIED / NOT ACCEPTED.
