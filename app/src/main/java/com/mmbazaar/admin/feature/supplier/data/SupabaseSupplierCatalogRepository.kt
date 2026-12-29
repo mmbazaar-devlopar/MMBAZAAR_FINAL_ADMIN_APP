@@ -32,8 +32,8 @@ class SupabaseSupplierCatalogRepository(
             AuthenticatedSupabaseRequest(
                 method = "POST",
                 pathAndQuery = "/rest/v1/rpc/admin_get_supplier_products",
-                body = "{}",
-                headers = mapOf("Range-Unit" to "items", "Range" to "$offset-${offset + limit - 1}")
+                body = JSONObject().put("p_offset", offset).put("p_limit", limit).toString(),
+                headers = mapOf("Content-Type" to "application/json")
             )
         )
         if (response.statusCode !in 200..299) {
