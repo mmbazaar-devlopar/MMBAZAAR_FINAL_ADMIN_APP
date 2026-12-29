@@ -55,9 +55,18 @@ Implemented and connected:
 - Status: operational slice CODE COMPLETE / NOT VERIFIED.
 - Financial executive summary is separately BLOCKED pending a confirmed canonical backend summary contract. Do not infer cash, revenue, profit, supplier COD or supplier commission from GMV.
 
-## Active checkpoint — OWN-002 Products
+## Active checkpoint — SUP-001 Supplier Management
 
-Resume the existing Own Products implementation. Inspect only its current controller, view, repository and image-picker integration. Complete the remaining product-catalog code and navigation, including the existing image selection/upload flow and category/search/edit/active-state experience. Do not change stock or purchase cost through catalogue mutations. Preserve guarded RPC writes and canonical products table ownership.
+Implemented and connected:
+- Separate `SupplierManagementActivity` and Supplier Business navigation.
+- Supplier domain/draft model and profile validation.
+- Supabase repository using the shared authenticated gateway and existing `suppliers` table RLS.
+- Supplier list/search/create/edit for name, phone, WhatsApp, address, HTTPS API endpoint and Manual/ResellHat integration identifier.
+- Read-only display of business-rule, pricing, delivery-cost, settlement and automation configuration status.
+- No delete, API secret read/write, supplier API execution, automation activation or invented commission/pricing/settlement rules.
+- Main app composition root and Android manifest registration.
+
+Status: `CODE IN PROGRESS` / not verified. Current `suppliers` schema has no API credential column in the inspected live projection. Safe credential management needs a server-side secret contract; business-rule controls need confirmed supplier-specific agreement semantics. Do not expose secrets or enable automation from the client.
 
 ## Next action
-Continue SUP-001 Supplier Management implementation at maximum practical speed. Do not rerun broad audits or tests/builds.
+Continue SUP-001 by implementing only the remaining safe API connection/configuration code supported by existing backend contracts. Do not rerun broad audits or tests/builds.
