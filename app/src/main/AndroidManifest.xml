@@ -12,6 +12,11 @@
         android:theme="@android:style/Theme.Material.Light.NoActionBar">
 
         <activity
+            android:name=".BusinessSectorActivity"
+            android:exported="false"
+            android:windowSoftInputMode="adjustResize" />
+
+        <activity
             android:name=".OwnBusinessWorkspaceActivity"
             android:exported="false"
             android:windowSoftInputMode="adjustResize" />
