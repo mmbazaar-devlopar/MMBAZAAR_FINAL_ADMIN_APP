@@ -28,7 +28,10 @@ class OwnFinanceControllerTest {
             val start = after?.let { cursor -> rows.indexOfFirst { it.id == cursor.id } + 1 } ?: 0
             return rows.drop(start).take(limit)
         }
-        override suspend fun fetchCustomerCollections(limit: Int) = collections.take(limit)
+        override suspend fun fetchCustomerCollections(offset: Int, limit: Int) = collections.drop(offset).take(limit)
+        override suspend fun recordCustomerCollection(orderId: String, amount: BigDecimal, method: String, transactionRef: String, note: String) {
+            collections.add(0, OwnCustomerCollection("c" + (collections.size + 1), orderId, amount, method, transactionRef, "2026-12-29T03:00:00Z", note))
+        }
         override suspend fun addExpense(title: String, amount: BigDecimal) {
             addCalls++; addGate?.await()
             rows.add(0, OwnExpense("e$addCalls", title, amount, "admin", "2026-12-29T03:00:00Z"))
