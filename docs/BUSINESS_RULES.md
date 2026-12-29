@@ -64,8 +64,10 @@ MM BAZAAR is the direct owner and operator of Own Business. Its products are MM 
 - MM BAZAAR sets a configurable percentage in the Supplier Business model and applies it to the supplier's product purchase price/cost to calculate the customer-facing product price shown in both the MM BAZAAR User App and MM BAZAAR Website.
 - Calculation basis: supplier product purchase price × (1 + configured MM BAZAAR percentage / 100). Preserve the supplier's source purchase price/cost, configured percentage and resulting customer-facing price as distinct values. Store order-time snapshots so later supplier cost or percentage changes do not rewrite existing orders.
 - The configured percentage is the MM BAZAAR Supplier model's pricing uplift/share. Do not confuse it with the supplier's retained product amount or treat the supplier's customer COD as MM BAZAAR cash.
-- Delivery charge is borne by the MM BAZAAR Supplier model. Track the delivery charge as a distinct Supplier Business cost/expense against the relevant order; do not silently merge it into supplier product purchase cost or supplier-collected COD.
-- This decision confirms which model bears delivery charge. It does not specify a carrier, delivery-charge amount, whether a customer-facing delivery fee is displayed, or whether the charge is deducted from a supplier remittance. Do not invent those details.
+- A delivery charge must be configured/attached to each applicable supplier product from the MM BAZAAR Supplier model. The configured product delivery charge is part of the customer-facing pricing information supplied to both the User App and Website. Keep it as a distinct delivery-charge field/line, separate from supplier product purchase cost and the percentage-based product price uplift.
+- MM BAZAAR Supplier model bears and tracks this delivery charge as a separate Supplier Business delivery cost/expense against the relevant product/order. Do not merge it into supplier product purchase cost or supplier-collected COD.
+- Preserve the delivery-charge value as an order-time snapshot so later product delivery-charge edits do not rewrite existing orders. The actual delivery-charge amount is configured per product in the Supplier model; do not invent a default amount or universal rate.
+- The owner has confirmed that the delivery charge is attached to the supplier product and presented through the customer channels. Whether the UI displays it as a separate checkout line or includes it in a displayed total is a presentation detail; preserve the distinct amount in the data and do not silently drop it.
 - The configured percentage must be applied consistently by the trusted backend/catalogue pricing path used by both customer channels. Do not calculate authoritative customer prices independently in the Android client or expose supplier API credentials.
 
 ### 3.2 Accounting ownership and separation
@@ -149,7 +151,7 @@ The prior architecture proposal assumed MM BAZAAR would manage packaging, courie
 9. What customer data is required and what privacy/consent process applies when a reseller submits an order?
 10. What exact packing, courier booking and delivery responsibilities apply?
 
-Supplier-side unresolved cases remain OPEN where source agreement/business rules do not define refund, return, cancellation-after-delivery, commission reversal, settlement adjustment or dispute behavior. Delivery-charge payer is confirmed as the MM BAZAAR Supplier model; the charge amount and any customer display or remittance deduction are still unspecified. Do not infer a formula.
+Supplier-side unresolved cases remain OPEN where source agreement/business rules do not define refund, return, cancellation-after-delivery, commission reversal, settlement adjustment or dispute behavior. Delivery charge is configured per applicable supplier product in the MM BAZAAR Supplier model, passed to the User App and Website as a distinct customer-facing charge, and borne/tracked by the Supplier model. The configured amount is product-specific; no default amount or supplier-remittance deduction rule is implied. Do not infer a formula.
 
 ## 7. Financial invariants
 
