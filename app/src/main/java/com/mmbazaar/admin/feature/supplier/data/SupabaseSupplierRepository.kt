@@ -40,6 +40,10 @@ class SupabaseSupplierRepository(
             .put("address", value.address)
             .put("api_endpoint", value.apiEndpoint)
             .put("integration_key", value.integrationKey)
+        if (value.profitPercent.isNotBlank()) {
+            body.put("profit_percent", value.profitPercent.toBigDecimal())
+            body.put("pricing_mode", "purchase_plus_percentage")
+        }
         val response = if (value.id.isBlank()) {
             gateway.executeAuthenticated(
                 AuthenticatedSupabaseRequest(
@@ -76,6 +80,7 @@ class SupabaseSupplierRepository(
         integrationKey = optString("integration_key", "manual"),
         businessRulesStatus = optString("business_rules_status", "unconfigured"),
         pricingMode = optString("pricing_mode", "manual"),
+        profitPercent = optDouble("profit_percent", 0.0),
         deliveryCostMode = optString("delivery_cost_mode", "unconfigured"),
         settlementMode = optString("settlement_mode", "unconfigured"),
         automationEnabled = optBoolean("automation_enabled", false)
@@ -93,6 +98,6 @@ class SupabaseSupplierRepository(
 
     private companion object {
         const val SUPPLIERS_PATH = "/rest/v1/suppliers"
-        const val PROFILE_COLUMNS = "id,name,phone,whatsapp,address,api_endpoint,integration_key,business_rules_status,pricing_mode,delivery_cost_mode,settlement_mode,automation_enabled"
+        const val PROFILE_COLUMNS = "id,name,phone,whatsapp,address,api_endpoint,integration_key,business_rules_status,pricing_mode,profit_percent,delivery_cost_mode,settlement_mode,automation_enabled"
     }
 }
