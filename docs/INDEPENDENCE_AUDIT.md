@@ -690,5 +690,5 @@ This evidence covers source-level Own slices only. It does not establish full th
 ## Remaining Own Business canonical data isolation work — 2026-12-29
 
 - Canonical Own product and inventory table/RPC migration sources now exist for `own_business.products`, `own_business.inventory_purchases` and `own_business.inventory_adjustments`; Admin source uses those tables after migration application. `public.products` remains a neutral storefront projection for current clients.
-- Own order queue/customer/collection attribution still uses a read-only compatibility join to shared `public.orders`. It is not the final independent `own_business.orders` / `order_items` store.
-- Pending migration chain `20261229159000`–`20261229159200` is not live-applied; do not report canonical product/inventory source as active in production. Preserve legacy public tables.
+- Canonical `own_business.orders` / `order_items` source and Admin read-model migration are now committed, with idempotent import of complete all-Own legacy orders. Migration `20261229159300` is not live-applied.
+- User App/Website checkout intake is still absent from the final Supabase project; order lifecycle writes and mixed-basket split remain blocked on approved business rules. Preserve legacy public tables.
