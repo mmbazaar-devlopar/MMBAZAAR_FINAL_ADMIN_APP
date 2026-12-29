@@ -22,6 +22,7 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.cancel
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.Job
 
 /** Reseller-only workspace; no Own or Supplier business repository is injected. */
 class ResellerBusinessActivity : Activity() {
@@ -41,6 +42,7 @@ class ResellerBusinessActivity : Activity() {
     private var policyView: ResellerPolicyView? = null
     private var catalogueView: ResellerCatalogueView? = null
     private var profileView: ResellerProfileView? = null
+    private var renderJob: Job? = null
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -96,6 +98,7 @@ class ResellerBusinessActivity : Activity() {
     }
 
     private fun showCatalogue() {
+        renderJob?.cancel()
         if (catalogueView == null) {
             catalogueView = ResellerCatalogueView(this, object : ResellerCatalogueView.Actions {
                 override fun reload() = catalogueController.load()
@@ -113,11 +116,12 @@ class ResellerBusinessActivity : Activity() {
         }
         content.removeAllViews()
         content.addView(requireNotNull(catalogueView), LinearLayout.LayoutParams(-1, -1))
-        scope.launch { catalogueController.state.collect { catalogueView?.render(it) } }
+        renderJob = scope.launch { catalogueController.state.collect { catalogueView?.render(it) } }
         catalogueController.load()
     }
 
     private fun showProfiles() {
+        renderJob?.cancel()
         if (profileView == null) {
             profileView = ResellerProfileView(this, object : ResellerProfileView.Actions {
                 override fun reload() = profileController.load()
@@ -131,11 +135,12 @@ class ResellerBusinessActivity : Activity() {
         }
         content.removeAllViews()
         content.addView(requireNotNull(profileView), LinearLayout.LayoutParams(-1, -1))
-        scope.launch { profileController.state.collect { profileView?.render(it) } }
+        renderJob = scope.launch { profileController.state.collect { profileView?.render(it) } }
         profileController.load()
     }
 
     private fun showPolicies() {
+        renderJob?.cancel()
         if (policyView == null) {
             policyView = ResellerPolicyView(this, object : ResellerPolicyView.Actions {
                 override fun reload() = policyController.load()
@@ -149,7 +154,7 @@ class ResellerBusinessActivity : Activity() {
         }
         content.removeAllViews()
         content.addView(requireNotNull(policyView), LinearLayout.LayoutParams(-1, -1))
-        scope.launch { policyController.state.collect { policyView?.render(it) } }
+        renderJob = scope.launch { policyController.state.collect { policyView?.render(it) } }
         policyController.load()
     }
 
