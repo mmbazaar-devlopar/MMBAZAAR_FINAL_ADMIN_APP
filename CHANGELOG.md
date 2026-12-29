@@ -76,3 +76,10 @@
 - Added a dedicated `own_business.expenses` table and Admin/Finance guarded read/add RPC migration source with cursor pagination and server-side validation.
 - Switched the Own Finance Android expense repository from shared `public.expenses` access to the isolated Own Business RPC contract.
 - Preserved all existing shared expense records; no live Supabase migration was applied. Backend activation remains pending the approved live-access/security gate. No tests/build checks were run.
+
+
+## 2026-12-29 — Own Business inventory and order attribution hardening
+- Added strict Own product ownership checks to purchase/stock-adjustment RPC migration source and a dedicated Own inventory snapshot projection.
+- Added a Finance-only Own customer collection projection that excludes mixed/unclassified orders.
+- Replaced the disabled Own Orders placeholder with a read-only queue, details, search, status filters and CSV export backed by product-ID ownership attribution; generic order source fields are not trusted.
+- Added three pending migrations for strict inventory ownership, collection attribution and order projection. They were not applied to live Supabase; no production data changed. No tests/build checks were run under owner instruction.
