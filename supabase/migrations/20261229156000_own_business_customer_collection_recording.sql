@@ -53,7 +53,7 @@ begin
     raise exception 'Only a complete Own Business order can receive an Own collection' using errcode = 'P0002';
   end if;
 
-  insert into public.own_customer_collections(
+  insert into own_business.customer_collections(
     order_id, amount, method, transaction_ref, note, recorded_by
   ) values (
     p_order_id, p_amount, v_method, btrim(coalesce(p_transaction_ref, '')),
