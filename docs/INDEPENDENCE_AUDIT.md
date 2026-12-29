@@ -612,3 +612,25 @@ Own Finance remains the sole owner of expense list/add and its repository adapte
 ## 18. SUP-001 supplier profile and sector route boundary — 2026-12-29
 
 Supplier Business has a dedicated `SupplierManagementActivity` and is entered through `BusinessSectorActivity`. Own Business no longer links directly to Supplier Management; its sector-switch action returns to the global selector. Supplier profile reads/writes use `SupabaseSupplierRepository` through the shared authenticated REST gateway and the existing `suppliers` RLS policy (which delegates to `private.can_manage_products()`). The explicit profile projection omits credential/secret fields. No API credential, automation or accounting writer exists in this client capability. Server-side supplier secret management and supplier API execution remain blocked pending an approved backend contract. No runtime, RLS access-matrix or failure-isolation verification was run.
+
+
+## FINAL OWNER REQUIREMENT — STRICT CODE/DATA/FUNCTION ISOLATION (2026-12-29)
+
+This requirement supersedes earlier audit wording that accepted bounded ownership or controlled dependencies as sufficient. The target is complete separation of the three business implementations.
+
+| Boundary | Own Business | Supplier Business | Reseller Business | Acceptance evidence |
+|---|---|---|---|---|
+| Code root | Own-only feature root | Supplier-only feature root | Reseller-only feature root | Dependency/import graph; no cross-business calls |
+| UI/state/navigation | Own-only | Supplier-only | Reseller-only | Independent routes, state and actions |
+| Domain/functions | Own-only rules and functions | Supplier-only rules and functions | Reseller-only rules and functions | Function ownership map; no shared business service |
+| Data | own_business namespace | supplier_business namespace | reseller_business namespace | Schema/table inventory and data ownership |
+| Database functions | Own RPCs/triggers | Supplier RPCs/triggers | Reseller RPCs/triggers | Function/RPC inventory and grants |
+| Authorization | Own scoped RLS/grants | Supplier scoped RLS/grants | Reseller scoped RLS/grants | Positive/negative access matrix |
+| Finance | Own ledgers | Supplier ledgers | Reseller ledgers | Ledger source and reconciliation evidence |
+| Failure isolation | Own core workflows independent | Supplier core workflows independent | Reseller core workflows independent | Dependency outage/failure containment evidence |
+
+A common table with only a sector discriminator is not sufficient. A common repository, pricing service, order lifecycle, finance service or RPC handling multiple sectors is not sufficient. Shared authentication/session, neutral UI primitives and non-business infrastructure are allowed only when they contain no sector-specific logic or mutable business data.
+
+Cross-model integration must be explicit, versioned, scoped, idempotent and auditable. The receiving model owns its own persisted record and workflow. Direct cross-schema table access and hidden business-function calls are prohibited.
+
+Current status: requirement approved; implementation evidence is not established by this documentation update. Existing source paths must be preserved and incrementally aligned. Approved Supabase project remains bxffcrmelmrtircrmipp.
