@@ -914,3 +914,9 @@ Still incomplete: authenticated reseller account binding, client-safe per-resell
 - Added a confirmation-gated Finance workflow to record actual customer receipts against a complete Own Business order. Backend revalidates all product IDs against explicit Own ownership and records the authenticated actor.
 - Collection entries are append-only. No automatic Paid/Delivered status, revenue/profit recognition or refund allocation is introduced. Ambiguous write outcomes require ledger refresh before retry.
 - Migration `20261229156000_own_business_customer_collection_recording.sql` is NOT APPLIED to live Supabase. Android source is CODE COMPLETE / NOT VERIFIED.
+
+
+## 2026-12-29 — Own inventory movement pagination
+
+- Own Inventory now reads its movement history through a dedicated 50-row paginated RPC combining purchase and stock-adjustment events for explicitly Own-owned products only.
+- Added movement paging state, load-more UI and CSV export of loaded records. Migration `20261229157000_own_business_inventory_movement_pagination.sql` is NOT APPLIED to live Supabase; source is CODE COMPLETE / NOT VERIFIED.
