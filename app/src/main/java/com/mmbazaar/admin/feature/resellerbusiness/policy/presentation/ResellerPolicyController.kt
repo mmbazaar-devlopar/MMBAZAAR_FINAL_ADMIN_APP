@@ -21,15 +21,15 @@ class ResellerPolicyController(private val repo:SupabaseResellerPolicyRepository
    catch(c:CancellationException){mutable.value=mutable.value.copy(loading=false);throw c}
    catch(e:Exception){mutable.value=mutable.value.copy(loading=false,error=e.message?: "Reseller settings লোড হয়নি।")}}}
  fun savePricing(min:String,max:String,scopeValue:String,value:String){
-  try{ResellerPolicyValidator.pricing(min,max,scopeValue,value)}catch(e:IllegalArgumentException){mutable.value=mutable.value.copy(error=e.message);return}
+  try{ResellerPolicyValidator.pricing(min,max,scopeValue,value)}catch(e:Exception){mutable.value=mutable.value.copy(error=e.message);return}
   runSave("pricing"){repo.savePricing(min.toBigDecimal(),max.toBigDecimal(),scopeValue,value.toBigDecimal())}
  }
  fun saveDelivery(scopeValue:String,amount:String){
-  try{ResellerPolicyValidator.delivery(scopeValue,amount)}catch(e:IllegalArgumentException){mutable.value=mutable.value.copy(error=e.message);return}
+  try{ResellerPolicyValidator.delivery(scopeValue,amount)}catch(e:Exception){mutable.value=mutable.value.copy(error=e.message);return}
   runSave("delivery"){repo.saveDelivery(scopeValue,amount.toBigDecimal())}
  }
  fun savePayout(event:String,days:String){
-  try{ResellerPolicyValidator.payout(event,days)}catch(e:IllegalArgumentException){mutable.value=mutable.value.copy(error=e.message);return}
+  try{ResellerPolicyValidator.payout(event,days)}catch(e:Exception){mutable.value=mutable.value.copy(error=e.message);return}
   runSave("payout"){repo.savePayout(event,days.toInt())}
  }
  private fun runSave(section:String,op:suspend()->Unit){if(mutable.value.saving!=null)return
