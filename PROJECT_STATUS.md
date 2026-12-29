@@ -613,3 +613,8 @@ Target main commits: `8118d68b1abc21801ccfcfd6a0fd3aec079ffe1b`, `97b22d640106d4
 ## OWN-007 expense form validation checkpoint — 2026-12-29
 
 Improved the existing Own Business expense entry dialog: invalid description/amount input now receives inline field feedback and the dialog stays open, preventing loss of entered values; valid input continues through the existing authenticated save path. Commit: `cce950a15ba13c9f64695157d4adf78ccd5113ae`. No Supabase/database/data changes. Android build, JUnit and device/UI checks remain NOT RUN due to unavailable Android SDK/build execution. Finance remains IN PROGRESS / NOT VERIFIED / NOT ACCEPTED. The outstanding policy-dependent finance summary/collection contract and traceable expense correction/reversal policy remain unresolved; do not invent them. 
+
+
+## Finance expense ledger progress — 2026-12-29
+
+Added loaded-page and filtered expense totals, Bangla-locale BDT display and localized timestamps. The UI labels the total as loaded records to avoid falsely implying it is the lifetime total. Added a controller test for loaded/filtered totals. Commits: `1dee1d40b012382db96beb7630821edf72bf8590`, `6ebe44d4e6c7200ca4840752b83d58632aea0b5a`, `84969af394dbfb2600fd22cc27d88da16a5b8933`. Build/JUnit/device verification remains NOT RUN. Finance remains IN PROGRESS / NOT VERIFIED / NOT ACCEPTED.
