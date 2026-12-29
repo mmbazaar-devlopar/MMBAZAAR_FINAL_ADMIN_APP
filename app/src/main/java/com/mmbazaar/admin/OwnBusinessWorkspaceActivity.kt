@@ -56,6 +56,7 @@ class OwnBusinessWorkspaceActivity : Activity() {
         OwnDashboardController(
             requireNotNull(app.ownProductRepository),
             requireNotNull(app.ownInventoryRepository),
+            requireNotNull(app.ownOrderRepository),
             scope
         )
     }
