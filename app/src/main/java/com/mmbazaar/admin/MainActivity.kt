@@ -63,7 +63,12 @@ class MainActivity : Activity() {
                 intArrayOf(NAVY, Color.rgb(20, 48, 75), Color.rgb(13, 33, 53)))
             setPadding(dp(24), dp(18), dp(24), dp(18))
         }
-        addMmBazaarBrandHeader(page, dark = true)
+        val brandAlignment = LinearLayout(this).apply {
+            orientation = LinearLayout.HORIZONTAL
+            setPadding(dp(22), 0, 0, 0)
+        }
+        addMmBazaarBrandHeader(brandAlignment, dark = true)
+        page.addView(brandAlignment, LinearLayout.LayoutParams(-1, LinearLayout.LayoutParams.WRAP_CONTENT))
 
         val card = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
