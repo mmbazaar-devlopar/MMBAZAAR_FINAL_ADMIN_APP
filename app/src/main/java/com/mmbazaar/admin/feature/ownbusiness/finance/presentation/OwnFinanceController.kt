@@ -49,7 +49,7 @@ class OwnFinanceController(private val repository: OwnExpenseRepository, private
 
     fun load(refresh: Boolean = true) {
         val current = mutable.value
-        if (current.loading || current.saving) return
+        if (current.loading || current.saving || current.collectionsSaving || current.deliveryExpensesSaving) return
         if (refresh) nextCursor = null
         mutable.value = current.copy(loading = true, error = null, notice = null, expenses = if (refresh) emptyList() else current.expenses)
         if (refresh) {
