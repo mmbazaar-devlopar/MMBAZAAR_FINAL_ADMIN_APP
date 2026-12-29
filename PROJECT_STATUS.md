@@ -1026,3 +1026,12 @@ Still incomplete: authenticated reseller account binding, client-safe per-resell
 - Current shared backend contains the expected storefront tables, but `products`, `categories`, `banners`, `settings`, `coupons` and `orders` each currently have zero rows.
 - The customer-facing legacy order RPC contract is absent from the target backend: `place_order_with_guest_token`, `get_my_orders_safe`, `get_guest_orders_with_token`, `cancel_guest_order_with_token` and `track_order_by_phone_and_code`. Therefore shared-project configuration is connected in source, but catalogue population, checkout, order history/tracking and end-to-end Admin synchronization are NOT COMPLETE.
 - No live database schema, RLS, data, hosting configuration or deployment secret was changed. Next integration work: map and implement the new customer checkout/order contracts against approved business rules and the existing target order schema, then connect catalogue/category administration and verify the User App, Website and Admin App together when build/test authorization resumes.
+
+
+## 2026-12-29 — ResellHat integration implementation
+
+- Added an Admin-only ResellHat Edge Function in the approved Supabase project. It validates the authenticated Admin via `admin_can_manage_products`, fetches the ResellHat product API with bounded pagination, and upserts products into the Supplier Business catalogue.
+- Added a server-only credential table in the private schema plus service-role-only RPCs. ResellHat API credentials are not stored in Android source, GitHub Actions, or public PostgREST tables.
+- Added Supplier Catalogue controls to configure the API key and trigger product sync. Newly imported products remain inactive so Admin explicitly selects which products become visible; existing activation choices are preserved on refresh.
+- The approved Supabase migration and Edge Function deployment succeeded. Android build workflow run #10 is still in progress at the time of this update.
+- **Live API import is not yet complete:** the old Supabase project is not accessible through the current connector permission, and GitHub Actions workflow source contains no ResellHat secret reference. The new Admin UI now provides a secure one-time API-key setup path. No key was exposed or copied into source.
