@@ -212,3 +212,9 @@ Status: source CODE COMPLETE / NOT VERIFIED; migration NOT APPLIED.
 - [x] Keep branding in the wider left header column.
 - [x] Wire Profile to current session identity/sign-out, Settings to existing menu, Notifications to permission-gated Activity & Alerts.
 - [ ] Build/runtime verification (paused by owner instruction).
+
+
+### Compact bottom navigation — 2026-12-29
+- [x] Reduce dock height and horizontal footprint; tighten icon, divider and internal spacing.
+- [x] Preserve Home, Own, Supplier, Reseller and Admin actions.
+- [ ] Build/runtime verification remains paused.
