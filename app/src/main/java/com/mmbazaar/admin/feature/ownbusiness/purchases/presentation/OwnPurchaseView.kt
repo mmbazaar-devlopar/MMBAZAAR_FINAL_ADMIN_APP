@@ -2,6 +2,7 @@ package com.mmbazaar.admin.feature.ownbusiness.purchases.presentation
 
 import android.app.AlertDialog
 import android.content.Context
+import android.content.Intent
 import android.graphics.Color
 import android.graphics.Typeface
 import android.text.InputType
@@ -34,6 +35,7 @@ class OwnPurchaseView(
     }
     private val status = TextView(context)
     private val products = LinearLayout(context).apply { orientation = LinearLayout.VERTICAL }
+    private val history = LinearLayout(context).apply { orientation = LinearLayout.VERTICAL }
 
     init {
         isFillViewport = true
@@ -55,10 +57,14 @@ class OwnPurchaseView(
         }
         content.addView(search, spaced())
         content.addView(products, spaced())
+        content.addView(label("সাম্প্রতিক ক্রয় ইতিহাস", 20f, INK, true), spaced())
+        content.addView(button("ক্রয় ইতিহাস CSV শেয়ার") { sharePurchaseReport() }, spaced())
+        content.addView(history, spaced())
         addView(content)
     }
 
     fun render(state: OwnPurchaseState) {
+        stateHistory = state.purchaseHistory
         status.text = when {
             state.isLoading -> "নিজস্ব পণ্যের তালিকা লোড হচ্ছে…"
             state.isSaving -> "ক্রয়ের তথ্য সংরক্ষণ হচ্ছে…"
@@ -71,6 +77,7 @@ class OwnPurchaseView(
         }
         status.setTextColor(if (state.error != null || state.permissionDenied) DANGER else MUTED)
         products.removeAllViews()
+        history.removeAllViews()
         if (!state.isLoading && !state.permissionDenied) {
             state.visibleProducts.forEach { product ->
                 val card = LinearLayout(context).apply {
@@ -96,6 +103,56 @@ class OwnPurchaseView(
             }
         }
     }
+
+        if (state.historyError != null) {
+            history.addView(label("ইতিহাস লোড হয়নি: ${state.historyError}", 12f, DANGER), spaced())
+        } else if (state.visibleHistory.isEmpty()) {
+            history.addView(label("কোনো ক্রয় রেকর্ড পাওয়া যায়নি।", 13f, MUTED), spaced())
+        } else {
+            history.addView(label("সাম্প্রতিক সর্বোচ্চ ১০০টি ক্রয় রেকর্ড", 12f, MUTED), spaced())
+            state.visibleHistory.forEach { purchase ->
+                val card = LinearLayout(context).apply {
+                    orientation = LinearLayout.VERTICAL
+                    background = cardBackground()
+                    setPadding(dp(14), dp(12), dp(14), dp(12))
+                }
+                card.addView(label(purchase.productTitle, 15f, INK, true))
+                card.addView(label(
+                    "${purchase.quantity} ইউনিট × ৳ ${purchase.unitCost.toPlainString()} = ৳ ${purchase.totalCost.toPlainString()}",
+                    13f, MUTED
+                ))
+                if (purchase.vendorName.isNotBlank()) card.addView(label("সরবরাহকারী: ${purchase.vendorName}", 12f, MUTED))
+                if (purchase.invoiceRef.isNotBlank()) card.addView(label("ইনভয়েস: ${purchase.invoiceRef}", 12f, MUTED))
+                if (purchase.note.isNotBlank()) card.addView(label("নোট: ${purchase.note}", 12f, MUTED))
+                card.addView(label(purchase.createdAt, 11f, MUTED))
+                history.addView(card, spaced())
+            }
+        }
+    private fun sharePurchaseReport() {
+        val records = stateHistory
+        if (records.isEmpty()) return
+        val csv = buildString {
+            appendLine("purchase_id,product_id,product_title,quantity,unit_cost,total_cost,vendor,invoice,note,created_at")
+            records.forEach { purchase ->
+                appendLine(listOf(
+                    purchase.id, purchase.productId, purchase.productTitle,
+                    purchase.quantity.toString(), purchase.unitCost.toPlainString(),
+                    purchase.totalCost.toPlainString(), purchase.vendorName,
+                    purchase.invoiceRef, purchase.note, purchase.createdAt
+                ).joinToString(",") { csvCell(it) })
+            }
+        }
+        val intent = Intent(Intent.ACTION_SEND).apply {
+            type = "text/csv"
+            putExtra(Intent.EXTRA_SUBJECT, "MM BAZAAR Own Purchase Ledger")
+            putExtra(Intent.EXTRA_TEXT, csv)
+        }
+        context.startActivity(Intent.createChooser(intent, "ক্রয় রিপোর্ট শেয়ার করুন"))
+    }
+
+    private var stateHistory = emptyList<com.mmbazaar.admin.feature.ownbusiness.purchases.domain.OwnPurchaseRecord>()
+
+    private fun csvCell(value: String): String = "\"" + value.replace("\"", "\"\"") + "\""
 
     private fun showPurchaseDialog(productId: String, productTitle: String) {
         val quantity = input("ক্রয়ের পরিমাণ", InputType.TYPE_CLASS_NUMBER)
