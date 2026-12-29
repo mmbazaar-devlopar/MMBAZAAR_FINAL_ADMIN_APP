@@ -29,6 +29,7 @@ class OwnFinanceView(context: Context, private val actions: Actions) : ScrollVie
     }
     private val status = TextView(context)
     private val totals = TextView(context)
+    private val financeSummary = TextView(context)
     private val rows = LinearLayout(context).apply { orientation = LinearLayout.VERTICAL }
     private val collectionStatus = TextView(context)
     private val collectionTotal = TextView(context)
@@ -42,7 +43,7 @@ class OwnFinanceView(context: Context, private val actions: Actions) : ScrollVie
         body.addView(label("MM BAZAAR  /  OWN BUSINESS", 12f, MUTED))
         body.addView(label("নিজস্ব ব্যবসার Finance", 25f, INK, true))
         body.addView(label("ব্যবসার খরচ • নিজস্ব ব্যবসার গ্রাহক সংগ্রহ • Supplier ও Reseller হিসাব আলাদা", 14f, MUTED))
-        body.addView(status, spaced()); body.addView(totals, spaced())
+        body.addView(status, spaced()); body.addView(label("Finance Summary", 18f, INK, true), spaced()); body.addView(financeSummary, spaced()); body.addView(totals, spaced())
         body.addView(addExpenseButton, spaced()); body.addView(button("রিফ্রেশ") { actions.reload() }, spaced())
         val search = EditText(context).apply { hint = "লোড হওয়া খরচের মধ্যে খুঁজুন"; setSingleLine(true) }
         search.addTextChangedListener(object : android.text.TextWatcher {
@@ -87,6 +88,14 @@ class OwnFinanceView(context: Context, private val actions: Actions) : ScrollVie
         val money = NumberFormat.getCurrencyInstance(Locale("bn", "BD"))
         totals.text = "লোড হওয়া খরচ: ${money.format(state.loadedExpenseTotal)} • দেখানো: ${state.visibleExpenses.size}টি / ${money.format(state.visibleExpenseTotal)}"
         totals.setTextColor(INK)
+        financeSummary.text = "Customer collections (লোড হওয়া): ${money.format(state.recentCollectionTotal)}\\nBusiness expenses (লোড হওয়া): ${money.format(state.loadedExpenseTotal)}\\nCollection records: ${state.collections.size}টি • Expense records: ${state.expenses.size}টি\\nএটি পৃথক ledger-এর সারাংশ, Profit বা Cash Balance নয়। আরও রেকর্ড লোড হলে মোট পরিবর্তিত হবে।"
+        financeSummary.setTextColor(INK)
+        financeSummary.setPadding(dp(14), dp(12), dp(14), dp(12))
+        financeSummary.background = android.graphics.drawable.GradientDrawable().apply {
+            setColor(Color.WHITE)
+            cornerRadius = dp(14).toFloat()
+            setStroke(dp(1), Color.rgb(226, 232, 240))
+        }
         addExpenseButton.isEnabled = !state.loading && !state.saving
         loadMoreButton.isEnabled = state.hasMore && !state.loading && !state.saving
         loadMoreButton.visibility = if (state.hasMore) VISIBLE else GONE
