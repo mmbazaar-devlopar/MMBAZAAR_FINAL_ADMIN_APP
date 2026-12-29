@@ -681,7 +681,7 @@ The migration applied successfully and the schema/table/functions were confirmed
 This evidence covers source-level Own slices only. It does not establish full three-sector independence, live migration state, or production readiness. No migration in this Own batch was applied to live Supabase. No tests/builds were run under the current owner directive; source is NOT VERIFIED.
 
 | Purchases | `feature/ownbusiness/purchases` | Pending canonical Own purchase ledger and paginated history RPC | Migrations `20261229159100` and `20261229155000` not applied |
-| Customers | `feature/ownbusiness/customers` | Pending Order Manager-guarded Own-only contact projection | Derived read model only; migration `20261229154000` not applied |
+| Customers | `feature/ownbusiness/customers` | Pending Order Manager-guarded contact projection over canonical Own orders | Derived read model only; migration `20261229154000` not applied |
 | Own collection write | `feature/ownbusiness/finance` | Pending Finance-guarded append-only RPC; validates every item maps to explicit Own product and records authenticated actor | Migration `20261229156000` not applied; request-level idempotency remains open |
 | Own purchase history | `feature/ownbusiness/purchases` | Pending Product Manager-guarded paginated Own-only purchase history RPC | Migration `20261229155000` not applied |
 | Own inventory movements | `feature/ownbusiness/inventory` | Pending Product Manager-guarded paginated purchase/adjustment RPC, strict Own product joins | Migration `20261229157000` not applied |
