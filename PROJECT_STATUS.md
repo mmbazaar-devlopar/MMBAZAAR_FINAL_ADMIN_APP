@@ -1166,3 +1166,12 @@ Still incomplete: authenticated reseller account binding, client-safe per-resell
 - Dependencies must be narrow, explicit, documented and justified; no circular or hidden coupling. Changes, disablement or failure of one feature must not silently break unrelated features.
 - Shared foundations are restricted to neutral platform/app-shell/auth/session/design/transport/security utilities. Feature-specific mutable state or business rules are prohibited in shared infrastructure.
 - Independence requires evidence; file/folder separation alone is insufficient. All unevidenced feature boundaries remain NOT VERIFIED. This is binding for every agent.
+
+
+## Whole-app independence audit — live findings (2026-12-29)
+- Status: NOT INDEPENDENT / REMEDIATION REQUIRED. Static source and live Supabase checks are partial evidence, not full acceptance.
+- Confirmed: reseller_business has 10 RLS-enabled tables and Reseller source sync uses a neutral snapshot adapter.
+- Confirmed blockers: live Supabase has no own_business or supplier_business schema; Own/Supplier and legacy Reseller objects still coexist in public and several FKs bind records to shared public.orders / public.products / public.suppliers.
+- Confirmed app coupling: SupabaseGlobalOverviewRepository directly depends on concrete Own and Supplier repositories. Feature lifecycle/failure isolation remains unverified.
+- No destructive database migration or data cutover performed. Additive schema build, backfill, parity verification, RPC/RLS migration and safe cutover remain pending; explicit owner approval is required before destructive legacy cleanup.
+- Do not start unrelated feature work until complete independence remediation and evidence-based audit pass are complete.
