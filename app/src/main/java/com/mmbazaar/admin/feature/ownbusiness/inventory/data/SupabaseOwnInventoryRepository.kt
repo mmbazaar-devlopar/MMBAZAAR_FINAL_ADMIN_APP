@@ -27,8 +27,9 @@ class SupabaseOwnInventoryRepository(
         while (true) {
             val productsResponse = gateway.executeAuthenticated(
                 AuthenticatedSupabaseRequest(
-                    method = "GET",
-                    pathAndQuery = "$PRODUCTS_PATH?select=id,title,stock,purchase_price&supplier_id=eq.own&order=title.asc",
+                    method = "POST",
+                    pathAndQuery = OWN_PRODUCTS_RPC_PATH,
+                    body = "{}",
                     headers = mapOf(
                         "Range-Unit" to "items",
                         "Range" to "$offset-${offset + PAGE_SIZE - 1}"
@@ -93,7 +94,7 @@ class SupabaseOwnInventoryRepository(
     }
 
     private companion object {
-        const val PRODUCTS_PATH = "/rest/v1/own_products"
+        const val OWN_PRODUCTS_RPC_PATH = "/rest/v1/rpc/admin_get_own_products"
         const val PAGE_SIZE = 500
         const val ADJUST_STOCK_RPC = "/rest/v1/rpc/admin_adjust_own_product_stock"
     }
