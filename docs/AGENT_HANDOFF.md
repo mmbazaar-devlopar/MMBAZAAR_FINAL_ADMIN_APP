@@ -66,7 +66,7 @@ Implemented and connected:
 - No delete, API secret read/write, supplier API execution, automation activation or invented commission/pricing/settlement rules.
 - Main app composition root and Android manifest registration.
 
-Status: `CODE IN PROGRESS` / not verified. Current `suppliers` schema has no API credential column in the inspected live projection. Safe credential management needs a server-side secret contract; business-rule controls need confirmed supplier-specific agreement semantics. Do not expose secrets or enable automation from the client.
+Status: profile CRUD + sector routing `CODE COMPLETE / NOT VERIFIED`; secure API connection remains `BLOCKED`. Current `suppliers` schema has no client-safe API credential column. Safe credential management needs a confirmed server-side secret/API contract; business-rule controls need confirmed supplier-specific agreement semantics. Do not expose secrets or enable automation from the client.
 
 ## Next action
-Continue SUP-001 by implementing only the remaining safe API connection/configuration code supported by existing backend contracts. Do not rerun broad audits or tests/builds.
+SUP-001 safe profile-management code is complete. The remaining credential/API execution path is blocked until an approved server-side secret/API contract exists. Continue with the next independently ready capability; do not invent supplier credentials, commission or settlement behavior.
