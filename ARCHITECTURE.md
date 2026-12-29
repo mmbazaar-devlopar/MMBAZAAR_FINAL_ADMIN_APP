@@ -38,3 +38,7 @@ Backend settings are stored in `reseller_business.policy_settings`, with private
 - Reseller identity and approval state are owned by `reseller_business.resellers`; status changes are audited in `reseller_business.reseller_status_history`.
 - Android feature boundary: `feature/resellerbusiness/profiles/{domain,data,presentation}` with a dedicated repository injected by `AdminApplication` and rendered in `ResellerBusinessActivity`.
 - Profile operations do not reuse Own Business or Supplier Business repositories or records. Backend Admin RPC guards remain authoritative.
+
+## Supplier order-time commercial integration
+
+The Supplier model owns the authoritative markup and per-product delivery settings. The neutral storefront order intake is only an integration boundary: a trusted database trigger resolves supplier product terms from authoritative records and snapshots them at order insertion. Supplier cost, markup, customer price and product delivery amount remain distinct; the aggregate supplier delivery amount is separately preserved on the order. The migration is not live-applied. User App and Website are still configured to a legacy Supabase project and require an approved connection cutover before integration.
