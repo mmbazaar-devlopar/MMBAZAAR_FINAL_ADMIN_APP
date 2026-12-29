@@ -86,8 +86,22 @@ Supplier Business landing view now shows non-financial operational counts: suppl
 
 Status: operational overview code **CODE COMPLETE / NOT VERIFIED**. No backend/schema changes.
 
+## Completed checkpoint — CORE-003 Admin people and permissions
+
+Added Admin-only `PeopleManagementActivity` and an authenticated read-only repository:
+- Registered customer directory is paginated/searchable and shows account status, loyalty points and contact profile.
+- Guest order contacts are paginated/searchable from guest orders.
+- Staff directory is paginated/searchable and shows role/active state.
+- Role permissions tab renders the existing fail-closed `AdminAccessPolicy` for Admin, Manager, Order Manager and Product Manager.
+- Customer rows whose `users.id` matches a `staff.uid` are excluded, preventing Auth-trigger-created staff/customer profile duplicates.
+- CSV export is available for loaded/filtered customer, guest-order and staff rows.
+
+Identity writes are intentionally not exposed. Legacy `admin_set_user_blocked` can block a staff user's duplicate customer profile; no safe customer-only block RPC exists. Staff provisioning/activation/role changes lack a safe transactional Auth/staff contract and guarded RPC. The screen is Admin-only, consistent with staff RLS. No Auth, user, staff, RLS or production data mutation.
+
+Status: read-only people/role directory **CODE COMPLETE / NOT VERIFIED**; identity writes **BLOCKED**.
+
 ## Next action
-Continue the next independently ready capability in the existing tracker and source mapping. Do not repeat completed audits. Prioritize remaining unimplemented core/admin capabilities or Own Business work that has a confirmed backend contract; keep OWN-006 sales/delivery, SUP-005 COD and policy-dependent Reseller workflows blocked where their rules/contracts are missing.
+Continue CORE-004 activity log and in-app notification read capabilities from the existing audit. Do not implement push delivery or mutable audit-log actions without a verified backend contract.
 ## Next action
 Continue SUP-006 Supplier operational dashboard/reports using catalogue and supplier-order operational projections only. Do not use all-status customer order value as revenue, Cash Received or settlement.
 ## Next action
