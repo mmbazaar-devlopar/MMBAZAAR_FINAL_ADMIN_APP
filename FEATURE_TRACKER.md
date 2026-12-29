@@ -1117,3 +1117,12 @@ Status: Android and migration source CODE COMPLETE / NOT VERIFIED for the listed
 - [ ] Add customer master/profile writes only after defining identity ownership and safe mutation contracts.
 
 Status: source CODE COMPLETE / NOT VERIFIED; migration NOT APPLIED. This is an order-derived read model, not a customer master.
+
+
+## Own Business purchase history pagination — 2026-12-29
+
+- [x] Add product-ownership-guarded paginated purchase history RPC.
+- [x] Wire Own Purchases repository, controller and view to page through history and refresh after successful purchase recording.
+- [ ] Apply migration `20261229155000_own_business_purchase_history_pagination.sql` after live-access/security approval.
+
+Status: source CODE COMPLETE / NOT VERIFIED; migration NOT APPLIED.
