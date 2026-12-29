@@ -92,6 +92,7 @@ class SupplierCatalogActivity : Activity() {
             setBackgroundColor(BACKGROUND)
             setPadding(dp(16), dp(12), dp(16), dp(8))
         }
+        addMmBazaarBrandHeader(root)
         root.addView(text("MM BAZAAR  /  SUPPLIER BUSINESS", 12f, MUTED))
         root.addView(text("সাপ্লায়ার পণ্য ক্যাটালগ", 23f, INK, true))
         root.addView(text("সাপ্লায়ারের পণ্য, ক্রয়মূল্য, বিক্রয়মূল্য ও সরবরাহকারীর স্টক। নিজস্ব ইনভেন্টরি থেকে সম্পূর্ণ আলাদা।", 12f, MUTED))
