@@ -243,7 +243,7 @@ revoke all on function private.reseller_submit_order_impl(jsonb) from public,ano
 create or replace function public.reseller_submit_order(p_order jsonb)
 returns jsonb
 language sql
-security invoker
+security definer
 set search_path = 'pg_catalog','public','private','pg_temp'
 as $$ select private.reseller_submit_order_impl($1) $$;
 
@@ -337,9 +337,9 @@ create or replace function public.admin_get_reseller_orders(
 )
 returns jsonb
 language sql
-security invoker
+security definer
 set search_path = 'pg_catalog','public','private','pg_temp'
-as $$ select private.admin_get_reseller_orders($1,$2,$3) $$;
+as $ select private.admin_get_reseller_orders($1,$2,$3) $$;
 
 revoke all on function public.admin_get_reseller_orders(text,integer,integer) from public,anon;
 grant execute on function public.admin_get_reseller_orders(text,integer,integer) to authenticated;
