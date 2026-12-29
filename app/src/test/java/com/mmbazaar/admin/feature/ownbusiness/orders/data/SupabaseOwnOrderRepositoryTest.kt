@@ -156,4 +156,15 @@ class SupabaseOwnOrderRepositoryTest {
             assertEquals(403, failure.statusCode)
         }
     }
+    @Test fun dashboardSummaryUsesOwnOnlyAggregateRpc() = runBlocking {
+        val gateway = FakeGateway(ArrayDeque(listOf(SupabaseHttpResponse(
+            200, """{"order_count":4,"stored_order_total":"1250.50"}"""
+        ))))
+        val summary = SupabaseOwnOrderRepository(gateway).fetchSummary()
+        assertEquals(4, summary.orderCount)
+        assertEquals(0, BigDecimal("1250.50").compareTo(summary.storedOrderTotal))
+        assertEquals("POST", gateway.requests.single().method)
+        assertEquals("/rest/v1/rpc/admin_get_own_order_summary", gateway.requests.single().pathAndQuery)
+    }
+
 }
