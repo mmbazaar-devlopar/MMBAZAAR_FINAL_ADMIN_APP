@@ -299,3 +299,8 @@
 ## 2026-12-29 — Fix pending Own inventory migration syntax
 - Corrected malformed `DO` block dollar-quote delimiters in `20261229159100_own_business_canonical_inventory_ledgers.sql`.
 - Repository migration source only; not applied to live Supabase. No production data or schema changed.
+
+
+## 2026-12-29 — Login credentials card height refinement
+- Increased the login form card to a 430dp minimum height with expanded vertical padding, centered form content and slightly stronger elevation.
+- Preserved all login fields, authentication/session behavior and biometric actions. UI source remains NOT VERIFIED; no build or tests were run.
