@@ -963,3 +963,10 @@ Still incomplete: authenticated reseller account binding, client-safe per-resell
 - Added canonical `own_business.orders` and `own_business.order_items` migration source. It idempotently copies only complete all-Own legacy orders, preserving raw item snapshots and any available quantity/price snapshot without inventing missing values.
 - Own Admin order queue, dashboard summary, customer contacts and customer collection functions now read/validate canonical Own order tables rather than shared `public.orders` after migration application. Legacy shared orders remain untouched.
 - Migration `20261229159300_own_business_canonical_orders_and_read_models.sql` is NOT APPLIED. Checkout intake and order lifecycle writes remain blocked on missing final-project checkout RPC and unresolved delivery, price, tax/coupon, payment verification and mixed-basket rules.
+
+
+## 2026-12-29 — Own actual delivery expense ledger
+
+- Added a separate `own_business.delivery_expenses` ledger and Finance-only read/record RPC source. Android Finance can record actual incurred delivery cost against a canonical Own order, page through the ledger and export loaded rows.
+- Actual courier/provider cost is kept separate from customer delivery charge and customer collection. No courier booking, provider API, charge rate or payer allocation is invented.
+- Migration `20261229159400_own_business_delivery_expense_ledger.sql` is NOT APPLIED to live Supabase; source is CODE COMPLETE / NOT VERIFIED.
