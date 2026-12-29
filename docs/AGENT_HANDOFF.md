@@ -639,3 +639,8 @@ Remaining in-module work: obtain/verify owner-approved Own Business finance and 
 The Finance expense repository test source was repaired: malformed escaped-newline test content was replaced with valid Kotlin, JSON body assertions now check the actual serialized actor/title fields, and invalid page bounds are covered. Repository payload attribution uses the already-required authenticated actor ID directly. Controller tests now use the String timestamp type and cover 51-row pagination, append and end-of-list behavior. Commits: `bbe7ea0420ed154acf4491617efd74dda873407f`, `8dbbc5c5750285e2a9dd16ca3629268df717c4d4`, `37e97ca4f9a3b2971d9afc969ed3521edcc4bfce`, `12991dcdf296e178cd99f13df8587189248005dd`.
 
 These tests are source changes only and remain NOT RUN. Android SDK/build execution is unavailable. No Supabase/database mutation. Continue OWN-007; do not fabricate Own Business cash/revenue or profit metrics from delivered GMV. Owner-approved collection/metric semantics and summary contract, traceable expense correction policy, and Android build/runtime verification remain open. Do not switch modules while safe Finance work remains.
+
+
+## 18. OWN-007 Finance UI continuation — 2026-12-29
+
+Latest Finance screen hardening is in main commit `b1600e0ce647d9a3ed224a9dcd8c6f0861e9aee4`: add-expense is disabled while a request is in progress, successful-save messaging remains visible if the post-save refresh fails, empty ledger and no-search-match states are distinct, and description input is capped at 240 characters. Source readback verified. Continue Finance; no Supabase mutation. Build/UI runtime verification and the previously documented finance summary/collection and expense correction policy gates remain open.
