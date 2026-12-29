@@ -465,3 +465,13 @@ Resume with approved checkout intake and Own order lifecycle integration. Do not
 - Important remaining gate: the shared checkout/order-write path still needs immutable order-item snapshots of supplier purchase cost, markup percentage, customer price and per-product delivery charge, plus the distinct delivery charge exposed to both User App and Website. Do not claim pricing/checkout integration complete before that contract exists and is implemented.
 - Supplier API import/sync remains blocked on verified per-provider API contracts and server-side credential vault. COD settlement adjustments and supplier status writes remain blocked on missing schema/approved transition policy.
 - No tests/build/lint/device checks and no live Supabase changes were performed.
+
+## Supplier continuation handoff — 2026-12-29
+
+Latest Supplier-specific commit: `5f64d1238c9af7f149ae16798b154e9d4b3d344a` (markup configuration guard in order snapshot migration).
+
+Added `supabase/migrations/20261229159600_supplier_order_commercial_snapshots.sql`. It creates the distinct supplier delivery total on orders and a trusted before-insert trigger that snapshots supplierId, purchasePrice, profitPercent, customerPrice and supplierDeliveryCharge from current supplier/product records. It adds the per-product delivery amount to saved order delivery/payable totals. Supplier items fail closed if purchase cost or purchase-plus-percentage pricing is not configured. The migration is NOT APPLIED.
+
+The User App and Website repositories currently hard-code legacy Supabase project `xayxwilczioscmldqxxj`; the approved target is `bxffcrmelmrtircrmipp`. Do not integrate customer checkout against the new migration until the approved project connection/configuration and checkout contract are available. No net User App/Website source changes remain.
+
+Still open: supplier_business canonical namespace and Admin repository cutover; customer-channel target project cutover; supplier API credential vault/provider sync; fulfillment lifecycle transition policy; COD/settlement adjustments; migration application approval. Do not invent provider APIs, transition rules or financial adjustments. No tests/builds/live DB operations were run.
