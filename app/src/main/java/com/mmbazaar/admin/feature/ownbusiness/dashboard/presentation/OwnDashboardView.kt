@@ -57,7 +57,8 @@ class OwnDashboardView(
             state.loading -> "নিজস্ব পণ্যের তথ্য লোড হচ্ছে…"
             state.error != null -> "তথ্য লোড হয়নি: ${state.error}"
             state.snapshot == null -> "ড্যাশবোর্ড প্রস্তুত নয়। রিফ্রেশ করুন।"
-            else -> "সর্বশেষ লোড করা Own Business catalogue"
+            state.orderError != null -> "Own catalogue লোড হয়েছে; Own order projection এখনো উপলভ্য নয়।"
+            else -> "সর্বশেষ লোড করা Own Business catalogue ও অর্ডার"
         }
         status.setTextColor(if (state.error != null) DANGER else MUTED)
         metrics.removeAllViews()
@@ -72,10 +73,10 @@ class OwnDashboardView(
         ))
         metrics.addView(metricCard("স্টক শূন্য বা ঋণাত্মক", snapshot.outOfStockProductCount.toString(), "শুধু Own inventory; low-stock threshold অনুমান করা হয়নি"))
         metrics.addView(metricRow(
-            metricCard("সম্পূর্ণ Own অর্ডার", snapshot.orderCount.toString(), "প্রতিটি পণ্য Own-owned"),
+            metricCard("সম্পূর্ণ Own অর্ডার", if (snapshot.ordersAvailable) snapshot.orderCount.toString() else "—", "প্রতিটি পণ্য Own-owned"),
             metricCard(
                 "সংরক্ষিত অর্ডার total",
-                NumberFormat.getCurrencyInstance(Locale("bn", "BD")).format(snapshot.storedOrderTotal),
+                if (snapshot.ordersAvailable) NumberFormat.getCurrencyInstance(Locale("bn", "BD")).format(snapshot.storedOrderTotal) else "—",
                 "এটি Cash Received বা Revenue নয়"
             )
         ))
