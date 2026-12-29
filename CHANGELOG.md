@@ -305,3 +305,9 @@
 - Removed the fixed 430dp minimum height so the login card sizes to its actual content instead of being artificially enlarged.
 - Increased top/bottom padding to 26dp and elevation to 10dp for a thicker visual profile without changing the form layout or stretching the card.
 - Preserved all login fields, authentication/session behavior and biometric actions. UI source remains NOT VERIFIED; no build or tests were run.
+
+
+## 2026-12-30 — Login form compactness and 3D brand styling
+- Tightened the login card's vertical padding and internal spacing, and reduced its gap below the brand header to lift the form.
+- Added subtle 3D-style shadowing to bold login text and the MM BAZAAR wordmark, plus elevation on the official logo.
+- No authentication, session, biometric or database behavior changed. Build/device verification pending.
