@@ -149,3 +149,7 @@ Status: global operational overview **CODE COMPLETE / NOT VERIFIED**.
 
 ## Next action
 XSEC-002 integration/security/regression remains paused under the owner instruction prohibiting tests/builds/verification. Do not run tests, lint, builds, device checks or APK generation. Continue only with a newly identified safe code-only scope. Existing blockers remain: staff self-read RLS and identity writes; Own sales/delivery; Supplier API/fulfillment/COD; Reseller role and business contracts.
+
+### Latest Own Purchases source correction — 2026-12-29
+
+`OwnPurchaseView.render` now contains both product and purchase-history rendering branches. This corrects an out-of-scope history block in the Kotlin source. The change is committed but **NOT VERIFIED**; no build/test/lint/device check was run. Continue Own Business before Supplier. Order/Sales/Delivery remain fail-closed until order-sector attribution is proven from the authoritative order-creation path.
