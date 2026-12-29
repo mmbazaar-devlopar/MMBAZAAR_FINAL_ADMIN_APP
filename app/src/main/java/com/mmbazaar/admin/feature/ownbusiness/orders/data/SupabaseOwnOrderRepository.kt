@@ -40,14 +40,14 @@ class SupabaseOwnOrderRepository(
             for (index in 0 until rows.length()) {
                 val row = rows.getJSONObject(index)
                 val id = row.optString("id").trim()
-                if (id.isEmpty()) continue
+                require(id.isNotEmpty()) { "Order response contains a row without an order ID." }
                 orders += OwnOrder(
                     id = id,
                     customerName = row.optString("customer_name").trim(),
                     phone = row.optString("phone").trim(),
                     address = row.optString("address").trim(),
                     status = row.optString("status").trim(),
-                    totalAmount = decimalOrZero(row, "total_amount"),
+                    totalAmount = decimalRequired(row, "total_amount"),
                     createdAt = row.optString("created_at"),
                     paymentMethod = row.optString("payment_method"),
                     itemCount = itemCount(row.optJSONArray("items")),
@@ -103,7 +103,7 @@ class SupabaseOwnOrderRepository(
         return total
     }
 
-    private fun decimalOrZero(row: JSONObject, key: String): BigDecimal {
+    private fun decimalRequired(row: JSONObject, key: String): BigDecimal {
         val raw = row.opt(key)
         require(raw != null && raw != JSONObject.NULL) {
             "Order response is missing required $key."
