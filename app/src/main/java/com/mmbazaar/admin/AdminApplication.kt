@@ -21,6 +21,8 @@ import com.mmbazaar.admin.feature.supplier.data.SupabaseSupplierRepository
 import com.mmbazaar.admin.feature.supplier.domain.SupplierRepository
 import com.mmbazaar.admin.feature.supplier.data.SupabaseSupplierCatalogRepository
 import com.mmbazaar.admin.feature.supplier.data.SupabaseSupplierOrderRepository
+import com.mmbazaar.admin.feature.supplier.data.SupabaseSupplierFinanceRepository
+import com.mmbazaar.admin.feature.supplier.domain.SupplierFinanceRepository
 import com.mmbazaar.admin.feature.supplier.domain.SupplierOrderRepository
 
 data class AdminAuthRuntime(
@@ -60,6 +62,9 @@ class AdminApplication : Application() {
     var supplierOrderRepository: SupplierOrderRepository? = null
         private set
 
+    var supplierFinanceRepository: SupplierFinanceRepository? = null
+        private set
+
     override fun onCreate() {
         super.onCreate()
 
@@ -96,6 +101,10 @@ class AdminApplication : Application() {
             authClient,
             requireNotNull(supplierRepository),
             requireNotNull(supplierCatalogRepository)
+        )
+        supplierFinanceRepository = SupabaseSupplierFinanceRepository(
+            authClient,
+            requireNotNull(supplierRepository)
         )
     }
 }
