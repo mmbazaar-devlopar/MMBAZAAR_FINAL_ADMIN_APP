@@ -20,7 +20,8 @@ internal fun Activity.addMmBazaarBrandHeader(
     brandNameHeavy: Boolean = false,
     brandNameShadowRadiusDp: Int = 2,
     stackedBrandName: Boolean = false,
-    metallicGoldBrandName: Boolean = false
+    metallicGoldBrandName: Boolean = false,
+    metallicSilverBrandName: Boolean = false
 ) {
     val row = LinearLayout(this).apply {
         orientation = LinearLayout.HORIZONTAL
@@ -63,20 +64,33 @@ internal fun Activity.addMmBazaarBrandHeader(
             brandDp(brandNameShadowRadiusDp).toFloat(),
             brandDp(1).toFloat(),
             brandDp(3).toFloat(),
-            if (metallicGoldBrandName) Color.rgb(91, 55, 8) else Color.rgb(104, 76, 31)
+            when {
+                metallicSilverBrandName -> Color.rgb(35, 43, 55)
+                metallicGoldBrandName -> Color.rgb(91, 55, 8)
+                else -> Color.rgb(104, 76, 31)
+            }
         )
-        if (metallicGoldBrandName) {
+        if (metallicGoldBrandName || metallicSilverBrandName) {
             post {
                 if (width > 0) {
+                    val silverStops = intArrayOf(
+                        Color.rgb(255, 255, 255),
+                        Color.rgb(190, 198, 210),
+                        Color.rgb(248, 250, 255),
+                        Color.rgb(112, 122, 138),
+                        Color.rgb(225, 230, 238)
+                    )
+                    val goldStops = intArrayOf(
+                        Color.rgb(255, 246, 190),
+                        Color.rgb(226, 177, 50),
+                        Color.rgb(255, 224, 112),
+                        Color.rgb(164, 104, 18)
+                    )
                     paint.shader = LinearGradient(
                         0f, 0f, 0f, height.toFloat(),
-                        intArrayOf(
-                            Color.rgb(255, 246, 190),
-                            Color.rgb(226, 177, 50),
-                            Color.rgb(255, 224, 112),
-                            Color.rgb(164, 104, 18)
-                        ),
-                        floatArrayOf(0f, 0.28f, 0.58f, 1f),
+                        if (metallicSilverBrandName) silverStops else goldStops,
+                        if (metallicSilverBrandName) floatArrayOf(0f, 0.22f, 0.48f, 0.72f, 1f)
+                        else floatArrayOf(0f, 0.28f, 0.58f, 1f),
                         Shader.TileMode.CLAMP
                     )
                     invalidate()
