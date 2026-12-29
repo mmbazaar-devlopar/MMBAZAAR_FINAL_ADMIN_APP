@@ -20,3 +20,8 @@
 - Added the isolated Reseller catalogue database foundation, Admin-only RPCs, source provenance snapshots and backend markup-policy enforcement.
 - Added Reseller catalogue Android domain/repository/controller/view and wired Catalogue plus Policy/Settings navigation into the Reseller workspace.
 - Applied the Reseller catalogue migrations to the approved Supabase project. Automated source feeds and downstream publication remain pending.
+
+
+## 2026-12-29
+- Added a neutral Own/Supplier-to-Reseller source snapshot sync action using guarded catalogue RPCs and versioned provenance.
+- Added backend upsert semantics that preserve Reseller-owned pricing/publication settings and automatically unpublish products whose source is inactive.
