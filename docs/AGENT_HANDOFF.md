@@ -481,3 +481,19 @@ Still open: supplier_business canonical namespace and Admin repository cutover; 
 Commit: `b4bdff47c58c4dc0b8d5418bda248bce102fb3a5`. Added migration `20261229159700_supplier_tracking_metadata_rpc.sql`, SupplierOrderRepository.updateTrackingDetails, authenticated RPC adapter, and a tracking editor in Supplier Orders. The editor changes supplier order ID, courier, tracking ID and internal note only. New rows start at `not_ordered`; updates preserve the current status. The RPC verifies order-time supplier attribution and requires Order Manager permission. Migration NOT APPLIED; code NOT VERIFIED. Lifecycle status transitions are still blocked pending approved transition policy.
 The Supplier Orders UI now maps and displays `supplierDeliveryCharge` from each order-time item snapshot and the aggregate Supplier delivery charge total. Tracking editor saves metadata only; lifecycle status is preserved.
 Latest Supplier catalogue capability: migration `20261229159800_supplier_catalog_visibility_rpc.sql`, repository adapter `setProductActive`, and Admin UI activation/deactivation controls. Backend requires Product Manager permission and rejects Own products. Migration NOT APPLIED; code NOT VERIFIED.
+
+
+## Active integration checkpoint — User App + Website → shared Supabase
+
+**Completed source cutover (2026-12-29):**
+- Admin App uses bxffcrmelmrtircrmipp via app/build.gradle.kts.
+- User App core/core-network/src/main/java/com/mmbazaar/user/core/network/Supabase.kt now targets the same project and current publishable key.
+- Website src/services/supabase.ts now targets the same project by default and supports VITE_SUPABASE_URL / VITE_SUPABASE_PUBLISHABLE_KEY overrides.
+- No build, test, deployment, database migration or RLS change was run/performed.
+
+**Verified blockers before calling this end-to-end connected:**
+- The target backend currently has zero rows in public products, categories, banners, settings, coupons and orders.
+- Existing User App/Website checkout and order-history clients still call legacy RPCs absent from the target backend: place_order_with_guest_token, get_my_orders_safe, get_guest_orders_with_token, cancel_guest_order_with_token and track_order_by_phone_and_code.
+- The source clients were switched to the new project, but storefront data population and customer order API compatibility are not complete. Do not represent this as full functional integration.
+
+**Next task:** inspect current target order schema, RLS, all checkout callers and confirmed docs/BUSINESS_RULES.md rules; implement a secure new customer order contract (guest/authenticated ownership, server-side price/stock validation, idempotency, guest tracking/cancellation token handling and safe status rules) with an additive migration. Do not trust client totals or copy legacy pricing/fulfillment behavior. Then map catalogue/category/banner/settings/coupon reads and writes, preserving Admin-owned writes and public-safe projections. Keep all three apps on the one approved project. No destructive migration or deployment; builds/tests remain paused by owner instruction.
