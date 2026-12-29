@@ -801,3 +801,24 @@ Status: Reseller policy settings slice **CODE IMPLEMENTED / DATABASE MIGRATION A
 - Profile records are independent from Own Business and Supplier Business. Payout account credentials/details are intentionally not stored in this profile foundation.
 - Remaining: profile editing UX/history display, reseller-side account onboarding/auth linking, product eligibility editor, external catalogue publication, and Reseller order intake/fulfilment/settlement.
 - Follow-up: added profile edit selection from the Reseller list and preserved form contents during save.
+
+
+## Reseller Business implementation checkpoint — catalogue eligibility and profiles (2026-12-29)
+
+Implemented a substantial Reseller Admin capability batch on Target `main`:
+
+- Catalogue management now supports searching existing Own/Supplier source snapshots, editing Reseller-controlled metadata/markup/delivery override, and changing publication state without changing the authoritative source base price.
+- Source snapshot revision, source-updated timestamp and JSON provenance are preserved when an Admin edits a catalogue record. Source sync completion now remains visible after the catalogue refresh.
+- Reseller profile management now reads and displays append-only status history, supports profile search and confirmation before status changes, and exposes the per-reseller markup field for the `per_reseller` policy scope.
+- Added an isolated `reseller_business.reseller_catalogue_access` mapping so Admin can assign published products independently to each active reseller. Backend calculates and enforces the configured global, per-reseller, per-product or per-reseller-product markup scope and stores the customer-price and delivery-charge values for that reseller/product pair.
+- Source snapshot refresh now recalculates eligible reseller customer prices from the latest authoritative source base price, refreshes policy-derived delivery charge where no explicit reseller-product override exists, and disables eligibility when the source product becomes inactive.
+- Added an Admin-only Reseller product-assignment screen and repository/controller wiring. Repeated screen navigation now cancels the prior state collector instead of accumulating collectors.
+
+Applied to approved Supabase project `bxffcrmelmrtircrmipp`:
+- `20261229130000_reseller_per_reseller_catalogue_eligibility.sql`
+- `20261229131000_reseller_pricing_scope_publish_gate.sql`
+- `20261229132000_reseller_access_delivery_override_and_source_reconcile.sql`
+
+Status: Reseller profile/catalogue/eligibility Admin configuration code **CODE COMPLETE / NOT VERIFIED for this implemented slice**. No Android build/tests/lint/device checks run under the current owner instruction.
+
+Still incomplete: authenticated reseller account binding, client-safe per-reseller catalogue publication to the actual Reseller App/Website, external order intake contracts, WhatsApp identity verification/manual intake, independent Reseller order queue, fulfilment, customer collection, reseller payable/payout and reports. The inspected User App and Website repositories did not expose a dedicated Reseller App or a verified reseller-specific catalogue/order contract; neither reference repository was modified. Do not publish source base price, supplier cost or private profile fields through a public client endpoint.
