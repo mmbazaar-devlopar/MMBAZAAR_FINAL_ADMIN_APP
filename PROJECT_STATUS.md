@@ -1203,3 +1203,8 @@ Still incomplete: authenticated reseller account binding, client-safe per-resell
 - Wrapped the login layout in a fill-viewport vertical ScrollView so the biometric entry action remains reachable on shorter displays and can scroll instead of being clipped.
 - Reduced biometric button text size slightly and enforced centered single-line text with explicit padding and font metrics.
 - Authentication behavior unchanged. Build/device verification pending.
+
+
+## Fixed login screen layout — 2026-12-30
+- Removed scrolling from the login screen as requested. Kept the screen fixed and tightened card padding, field heights, button heights and vertical gaps so the biometric action fits within the available viewport.
+- Authentication and biometric session behavior unchanged. Build/device verification pending.
