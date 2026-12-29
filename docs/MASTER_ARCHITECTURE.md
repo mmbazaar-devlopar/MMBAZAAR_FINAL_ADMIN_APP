@@ -374,3 +374,10 @@ When a product or event must cross model boundaries, use a versioned contract/ev
 - Shared code is neutral infrastructure only.
 
 Until evidence is recorded in docs/INDEPENDENCE_AUDIT.md, use status: independence target specified / implementation not yet verified.
+
+
+## Reseller catalogue eligibility extension — 2026-12-29
+
+The Reseller namespace now includes `reseller_business.reseller_catalogue_access`, a reseller-to-catalogue-product eligibility mapping. It is independent of Own and Supplier business tables and is written only through Admin-guarded Reseller RPCs. The mapping stores effective markup/customer price and delivery amount separately from the source base price and an explicit delivery override. Pricing scope is enforced in the backend for global, per-reseller, per-product and per-reseller-product modes. Source refresh recalculates current eligible customer prices and deactivates access when a source product becomes inactive.
+
+This is an Admin configuration capability, not proof of external publication or Reseller account isolation. A separate authenticated reseller identity binding and safe per-reseller client projection remain required before the Reseller App/Website can consume this catalogue.
