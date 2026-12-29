@@ -56,15 +56,13 @@ Deno.serve(async (req: Request) => {
       automation_enabled: true, pricing_mode: "manual"
     }, { onConflict: "id" });
     if (supplierError) return reply({ error: supplierError.message }, 500);
-    const { error: secretError } = await admin.schema("private").from("supplier_integration_secrets")
-      .upsert({ supplier_id: supplierId, api_key: apiKey, updated_at: new Date().toISOString() }, { onConflict: "supplier_id" });
+    const { error: secretError } = await admin.rpc("resellhat_store_api_key", { p_api_key: apiKey });
     if (secretError) return reply({ error: "API credential secure storage failed" }, 500);
     return reply({ ok: true, message: "ResellHat API নিরাপদে সংরক্ষণ হয়েছে" });
   }
 
   if (action !== "sync") return reply({ error: "Unsupported action" }, 400);
-  const { data: secret, error: secretError } = await admin.schema("private")
-    .from("supplier_integration_secrets").select("api_key").eq("supplier_id", supplierId).maybeSingle();
+  const { data: apiKey, error: secretError } = await admin.rpc("resellhat_get_api_key");
   if (secretError || !secret?.api_key) return reply({ error: "প্রথমে ResellHat API Key কনফিগার করুন" }, 409);
   const { data: supplier, error: supplierError } = await admin.from("suppliers")
     .select("id,profit_percent").eq("id", supplierId).single();
@@ -76,7 +74,7 @@ Deno.serve(async (req: Request) => {
     target.searchParams.set("per_page", "200");
     target.searchParams.set("page", String(page));
     const response = await fetch(target, {
-      headers: { Authorization: `Bearer ${secret.api_key}`, Accept: "application/json" },
+      headers: { Authorization: `Bearer ${apiKey}`, Accept: "application/json" },
       redirect: "error",
       signal: AbortSignal.timeout(30000)
     });
