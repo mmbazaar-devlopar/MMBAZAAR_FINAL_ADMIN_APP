@@ -27,6 +27,8 @@ class OwnFinanceView(context: Context, private val actions: Actions) : ScrollVie
         fun searchCollections(value: String)
         fun add(title: String, amount: String)
         fun recordCollection(orderId: String, amount: String, method: String, reference: String, note: String)
+        fun recordDeliveryExpense(orderId: String, amount: String, provider: String, trackingRef: String, note: String)
+        fun loadMoreDeliveryExpenses()
         fun loadMore()
         fun loadMoreCollections()
     }
@@ -46,6 +48,11 @@ class OwnFinanceView(context: Context, private val actions: Actions) : ScrollVie
     private val loadMoreButton = button("আরও দেখুন") { actions.loadMore() }
     private val loadMoreCollectionsButton = button("আরও collection দেখুন") { actions.loadMoreCollections() }
     private val addCollectionButton = button("＋ গ্রাহকের পেমেন্ট সংগ্রহ যোগ করুন") { showAddCollectionDialog() }
+    private val deliveryStatus = TextView(context)
+    private val deliveryTotal = TextView(context)
+    private val deliveryRows = LinearLayout(context).apply { orientation = LinearLayout.VERTICAL }
+    private val addDeliveryExpenseButton = button("＋ প্রকৃত ডেলিভারি খরচ যোগ করুন") { showAddDeliveryExpenseDialog() }
+    private val loadMoreDeliveryExpensesButton = button("আরও ডেলিভারি খরচ দেখুন") { actions.loadMoreDeliveryExpenses() }
 
     init {
         isFillViewport = true
@@ -81,6 +88,14 @@ class OwnFinanceView(context: Context, private val actions: Actions) : ScrollVie
         body.addView(collectionSearch, spaced())
         body.addView(button("Collection CSV শেয়ার") { shareCollectionsReport() }, spaced())
         body.addView(collectionRows, spaced()); body.addView(loadMoreCollectionsButton, spaced())
+        body.addView(label("Own Business-এর প্রকৃত ডেলিভারি খরচ", 19f, INK, true), spaced())
+        body.addView(label("Courier/provider-কে বাস্তবে দেওয়া খরচ। এটি customer delivery charge থেকে আলাদা।", 12f, MUTED))
+        body.addView(deliveryStatus, spaced())
+        body.addView(deliveryTotal, spaced())
+        body.addView(addDeliveryExpenseButton, spaced())
+        body.addView(button("লোড হওয়া delivery expense CSV শেয়ার") { shareDeliveryExpenses() }, spaced())
+        body.addView(deliveryRows, spaced())
+        body.addView(loadMoreDeliveryExpensesButton, spaced())
         addView(body)
     }
 
