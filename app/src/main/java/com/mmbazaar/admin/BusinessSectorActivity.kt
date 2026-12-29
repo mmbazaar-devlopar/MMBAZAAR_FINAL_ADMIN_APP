@@ -345,7 +345,7 @@ class BusinessSectorActivity : Activity() {
         private val stroke = Paint(Paint.ANTI_ALIAS_FLAG).apply {
             this.color = color
             style = Paint.Style.STROKE
-            strokeWidth = dp(1.8).toFloat()
+            strokeWidth = dp(2).toFloat()
             strokeCap = Paint.Cap.ROUND
             strokeJoin = Paint.Join.ROUND
         }
@@ -539,9 +539,9 @@ class BusinessSectorActivity : Activity() {
                 canvas.drawLine(left, y, right, y, paint)
             }
             val series = listOf(
-                Triple(Color.rgb(224, 164, 0), floatArrayOf(.72f, .48f, .31f, .38f, .14f)),
-                Triple(Color.rgb(35, 125, 225), floatArrayOf(.88f, .72f, .57f, .62f, .40f)),
-                Triple(Color.rgb(77, 170, 80), floatArrayOf(.98f, .86f, .73f, .76f, .57f))
+                Pair(Color.rgb(224, 164, 0), floatArrayOf(.72f, .48f, .31f, .38f, .14f)),
+                Pair(Color.rgb(35, 125, 225), floatArrayOf(.88f, .72f, .57f, .62f, .40f)),
+                Pair(Color.rgb(77, 170, 80), floatArrayOf(.98f, .86f, .73f, .76f, .57f))
             )
             series.forEach { (color, values) ->
                 paint.color = color
