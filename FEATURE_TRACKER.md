@@ -851,3 +851,8 @@ Added loaded-ledger and filtered-result expense totals, Bangla-locale BDT format
 Target now reads the latest 50 rows from the existing `public.own_customer_collections` table through the authenticated Supabase REST gateway. Controller and UI keep collection amount separate from expense amount and label the aggregate as the recent loaded subset. Each record displays order ID, amount, method, transaction reference, received timestamp and note. Live database verification confirmed RLS enabled, policy `own_customer_collections_finance_read` using `private.can_manage_finance()`, and authenticated SELECT only. No schema, data, or write privilege was changed; no collection-write, refund, reconciliation or profit formula was invented.
 
 Commits: `ad8ba8949f280351711d778653a137a623158ad7`, `7364edb414881232d666ede8c67db9b86d0fbfdc`, `d681fc93ba868bce7122fbbc460f3c22148bfadf`, `6211078ef0eb886a0cacb1d7aed4bef4b0632034`, `2fb40498daa3ee5439d2c1630e4c5335152fa2b3`, `040d1fbb84c5499dbbaf82f8a288efe60164669b`. Controller tests updated but NOT RUN. Gradle/Android build, UI/device and authenticated runtime verification remain NOT RUN. OWN-007 remains IN PROGRESS / NOT VERIFIED / NOT ACCEPTED.
+
+
+### OWN-007 collection repository regression coverage — 2026-12-29
+
+Added adapter tests for collection row mapping, bounded newest-first query shape, finance-RLS denial propagation and invalid page bounds. Commit: `1a66c7835da46220b6fac941091dec67a4035f9b`. Tests remain NOT RUN; no Android SDK/build runner is available in this environment. This does not change the Finance acceptance status.
