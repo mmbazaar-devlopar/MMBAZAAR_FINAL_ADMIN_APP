@@ -850,3 +850,10 @@ Still incomplete: authenticated reseller account binding, client-safe per-resell
 - WhatsApp order intake remains excluded pending verified identity matching. Order lifecycle mutations remain absent because transition policy is not approved. Customer collection and payout are not posted by this queue.
 - Migration `20261229141000_reseller_order_intake_and_admin_queue.sql` is committed but **NOT APPLIED**; it depends on the pending identity-binding migration `20261229140000_reseller_account_binding_and_catalogue_projection.sql` and introduces authenticated RPC access. Both remain behind the live-access/security approval gate. No live schema or access permissions changed.
 - Android source and migrations are **CODE COMPLETE / NOT VERIFIED**. No tests/build/lint/static analysis/device checks were run.
+
+
+## 2026-12-29 — Reseller operational dashboard source
+
+- Added a dedicated Reseller dashboard repository/controller/view and wired it as the default Reseller workspace screen.
+- Dashboard reads Reseller-owned operational counts only: total/active/pending resellers, published catalogue products, eligible assignments, submitted orders and policy configured flags. No Own/Supplier totals or financial figures are combined.
+- The Admin-guarded dashboard RPC is included in the pending Reseller order migration `20261229141000`; it is not live until the migration is approved/applied. Code is **CODE COMPLETE / NOT VERIFIED**.
