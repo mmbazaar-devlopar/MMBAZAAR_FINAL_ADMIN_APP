@@ -100,6 +100,12 @@ class SupplierCatalogActivity : Activity() {
         actions.addView(button("রিফ্রেশ") { load() }, LinearLayout.LayoutParams(0, dp(44), 1f))
         actions.addView(button("CSV এক্সপোর্ট") { shareCsv() }, LinearLayout.LayoutParams(0, dp(44), 1f))
         root.addView(actions)
+        val resellhatActions = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL }
+        resellhatActions.addView(button("ResellHat API সেটআপ") { showResellhatKeyDialog() },
+            LinearLayout.LayoutParams(0, dp(44), 1f).apply { marginEnd = dp(4) })
+        resellhatActions.addView(button("ResellHat পণ্য Sync") { syncResellhat() },
+            LinearLayout.LayoutParams(0, dp(44), 1f).apply { marginStart = dp(4) })
+        root.addView(resellhatActions)
         search = EditText(this).apply {
             hint = "পণ্যের নাম, ব্র্যান্ড, ক্যাটাগরি বা Supplier ID"
             setSingleLine(true)
@@ -350,6 +356,60 @@ class SupplierCatalogActivity : Activity() {
                 }
             }
             .show()
+    }
+
+    private fun showResellhatKeyDialog() {
+        val input = EditText(this).apply {
+            hint = "ResellHat API Key"
+            inputType = android.text.InputType.TYPE_CLASS_TEXT or
+                android.text.InputType.TYPE_TEXT_VARIATION_PASSWORD
+            setSingleLine(true)
+        }
+        val dialog = AlertDialog.Builder(this)
+            .setTitle("ResellHat API নিরাপদ সেটআপ")
+            .setMessage("API Key শুধু Supabase-এর private server-side table-এ সংরক্ষণ হবে। Android app বা customer app-এ রাখা হবে না।")
+            .setView(input)
+            .setNegativeButton("বাতিল", null)
+            .setPositiveButton("নিরাপদে সংরক্ষণ", null)
+            .create()
+        dialog.setOnShowListener {
+            dialog.getButton(AlertDialog.BUTTON_POSITIVE).setOnClickListener {
+                val key = input.text.toString().trim()
+                if (key.length < 12 || key.length > 512) {
+                    input.error = "সঠিক API Key লিখুন"
+                    return@setOnClickListener
+                }
+                dialog.getButton(AlertDialog.BUTTON_POSITIVE).isEnabled = false
+                status.text = "ResellHat API Key নিরাপদে সংরক্ষণ হচ্ছে…"
+                scope.launch {
+                    runCatching {
+                        requireNotNull(app.supplierCatalogRepository).configureResellhat(key)
+                    }.onSuccess { message ->
+                        dialog.dismiss()
+                        input.text?.clear()
+                        status.text = message
+                    }.onFailure { failure ->
+                        status.text = "API Key সংরক্ষণ হয়নি: ${failure.message ?: "অজানা সমস্যা"}"
+                        dialog.getButton(AlertDialog.BUTTON_POSITIVE).isEnabled = true
+                    }
+                }
+            }
+        }
+        dialog.show()
+    }
+
+    private fun syncResellhat() {
+        status.text = "ResellHat থেকে পণ্য আনা হচ্ছে…"
+        scope.launch {
+            runCatching {
+                requireNotNull(app.supplierCatalogRepository).syncResellhat()
+            }.onSuccess { message ->
+                status.text = message
+                load()
+            }.onFailure { failure ->
+                status.text = "ResellHat Sync ব্যর্থ: ${failure.message ?: "অজানা সমস্যা"}"
+            }
+        }
     }
 
     private fun showDeliveryChargeEditor(product: SupplierCatalogProduct) {
