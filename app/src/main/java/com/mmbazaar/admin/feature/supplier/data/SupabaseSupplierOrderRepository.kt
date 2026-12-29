@@ -14,7 +14,7 @@ import java.math.BigDecimal
 import java.net.URLEncoder
 import java.nio.charset.StandardCharsets
 
-/** Read-only Supplier Orders projection. It never calls legacy fulfillment writes or mutates customer orders. */
+/** Supplier order projection plus a guarded tracking-metadata write that never changes lifecycle status or customer orders. */
 class SupabaseSupplierOrderRepository(
     private val gateway: AuthenticatedSupabaseRestGateway,
     private val suppliers: SupplierRepository
