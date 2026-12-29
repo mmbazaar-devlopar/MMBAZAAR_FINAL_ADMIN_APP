@@ -21,7 +21,15 @@ import java.util.Locale
 
 /** Own Business finance: expenses and its separately recorded customer collection ledger. */
 class OwnFinanceView(context: Context, private val actions: Actions) : ScrollView(context) {
-    interface Actions { fun reload(); fun search(value: String); fun searchCollections(value: String); fun add(title: String, amount: String); fun loadMore(); fun loadMoreCollections() }
+    interface Actions {
+        fun reload()
+        fun search(value: String)
+        fun searchCollections(value: String)
+        fun add(title: String, amount: String)
+        fun recordCollection(orderId: String, amount: String, method: String, reference: String, note: String)
+        fun loadMore()
+        fun loadMoreCollections()
+    }
     private val body = LinearLayout(context).apply {
         orientation = LinearLayout.VERTICAL
         setPadding(dp(20), dp(22), dp(20), dp(28))
@@ -37,6 +45,7 @@ class OwnFinanceView(context: Context, private val actions: Actions) : ScrollVie
     private val addExpenseButton = button("＋ নতুন খরচ যোগ করুন") { showAddDialog() }
     private val loadMoreButton = button("আরও দেখুন") { actions.loadMore() }
     private val loadMoreCollectionsButton = button("আরও collection দেখুন") { actions.loadMoreCollections() }
+    private val addCollectionButton = button("＋ গ্রাহকের পেমেন্ট সংগ্রহ যোগ করুন") { showAddCollectionDialog() }
 
     init {
         isFillViewport = true
@@ -57,6 +66,7 @@ class OwnFinanceView(context: Context, private val actions: Actions) : ScrollVie
         body.addView(label("গ্রাহকের কাছ থেকে পেমেন্ট সংগ্রহ", 19f, INK, true), spaced())
         body.addView(label("সব রেকর্ড পৃষ্ঠা ধরে লোড হবে • শুধু Own Business", 12f, MUTED))
         body.addView(collectionStatus, spaced()); body.addView(collectionTotal, spaced())
+        body.addView(addCollectionButton, spaced())
         val collectionSearch = EditText(context).apply {
             hint = "অর্ডার, মাধ্যম বা ট্রানজেকশন রেফারেন্স খুঁজুন"
             setSingleLine(true)
@@ -112,10 +122,14 @@ class OwnFinanceView(context: Context, private val actions: Actions) : ScrollVie
         }
         collectionStatus.text = when {
             state.collectionsLoading -> "গ্রাহক পেমেন্টের হিসাব লোড হচ্ছে…"
+            state.collectionsSaving -> "গ্রাহকের পেমেন্ট সংগ্রহ সংরক্ষণ হচ্ছে…"
+            state.collectionOutcomeUnknown -> state.collectionsError ?: "সংগ্রহের ফলাফল নিশ্চিত নয়। Ledger রিফ্রেশ করে যাচাই করুন।"
             state.collectionsError != null -> state.collectionsError
+            state.notice != null -> state.notice
             else -> "লোড করা ${state.collections.size}টি collection record"
         }
-        collectionStatus.setTextColor(if (state.collectionsError != null) DANGER else MUTED)
+        collectionStatus.setTextColor(if (state.collectionsError != null || state.collectionOutcomeUnknown) DANGER else MUTED)
+        addCollectionButton.isEnabled = !state.collectionsSaving && !state.collectionsLoading && !state.collectionOutcomeUnknown
         collectionTotal.text = "লোড হওয়া ${state.collections.size} রেকর্ডের মোট: ${money.format(state.recentCollectionTotal)}"
         loadMoreCollectionsButton.isEnabled = !state.collectionsLoading && state.collectionsHasMore
         loadMoreCollectionsButton.visibility = if (state.collectionsHasMore) VISIBLE else GONE
