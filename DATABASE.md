@@ -116,3 +116,6 @@ The pending order-intake migration also defines Admin-guarded `admin_get_reselle
 ## Reseller customer collection event ledger — 2026-12-29
 
 The pending Reseller order migration now also defines append-only `reseller_business.customer_collection_events` and an Admin-guarded `admin_record_reseller_customer_collection(uuid,numeric,text,text,text)` RPC. Each entry records the actual received amount, Admin-entered payment method, optional reference/note, timestamp and Admin actor. Direct table access is revoked; no update/delete or automatic status transition exists. The Admin order queue returns the recorded collection entries and their sum. This is a record of actual customer money received by MM BAZAAR, not an automatic revenue/profit or reseller-payout calculation. Delivery charge allocation, payable and payout remain separate/unimplemented. The migration is not applied live.
+
+
+The authenticated catalogue projection also returns the configured delivery-charge scope and each assigned product's effective reseller markup, alongside customer price and delivery charge. It still excludes source base price and supplier purchase cost.
