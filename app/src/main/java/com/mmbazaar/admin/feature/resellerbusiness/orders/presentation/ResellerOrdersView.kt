@@ -30,7 +30,7 @@ class ResellerOrdersView(context: Context, private val actions: Actions) : Scrol
     }
     private val search = EditText(context).apply {
         hint = "অর্ডার ID, রিসেলার বা কাস্টমার ফোন"
-        singleLine = true
+        setSingleLine(true)
     }
     private val status = TextView(context).apply {
         textSize = 13f
@@ -156,7 +156,7 @@ class ResellerOrdersView(context: Context, private val actions: Actions) : Scrol
             }
         }
         val payload = "﻿" + rows.joinToString("\n")
-        startActivity(Intent.createChooser(Intent(Intent.ACTION_SEND).apply {
+        context.startActivity(Intent.createChooser(Intent(Intent.ACTION_SEND).apply {
             type = "text/csv"
             putExtra(Intent.EXTRA_SUBJECT, "MM BAZAAR Reseller Orders")
             putExtra(Intent.EXTRA_TEXT, payload)
