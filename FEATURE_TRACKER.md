@@ -1254,3 +1254,15 @@ Status: supplier read-only catalogue/order code slice is CODE COMPLETE / NOT VER
 - [ ] Implement supplier API catalogue import/sync with server-side credentials and verified provider contracts.
 
 Status: Admin-side configuration code is implemented but NOT VERIFIED; live schema and checkout integration remain incomplete. Supplier end-to-end pricing must not be called complete yet.
+
+## SUP-002 / Supplier checkout commercial snapshots — 2026-12-29 continuation
+
+- [x] Prepared trusted database snapshot trigger for Supplier purchase cost, configured markup percentage, customer price and product delivery charge at order insertion.
+- [x] Preserved distinct aggregate supplier delivery charge and incorporated it into saved order totals.
+- [x] Enforced configured purchase-plus-percentage pricing before accepting supplier items.
+- [ ] Apply migration after live database authorization.
+- [ ] Integrate User App and Website only after their Supabase configuration is cut over from legacy project `xayxwilczioscmldqxxj` to approved project `bxffcrmelmrtircrmipp`.
+- [ ] Implement isolated `supplier_business` canonical schema/repository integration; current legacy public-table adapters are not yet a full independence acceptance.
+- [ ] Supplier API sync/credential vault and fulfillment status writes remain blocked on provider contracts and approved transition policy.
+
+Status: source migration CODE COMPLETE / NOT VERIFIED; end-to-end Supplier Business is NOT COMPLETE.
