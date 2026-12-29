@@ -122,6 +122,7 @@ class OwnBusinessWorkspaceActivity : Activity() {
         navItems.addView(navButton("ক্রয়") { showPurchases() })
         navItems.addView(navButton("অর্ডার") { showOrders() })
         navItems.addView(navButton("Finance") { showFinance() })
+        navItems.addView(navButton("Supplier") { openSupplierManagement() })
         header.addView(HorizontalScrollView(this).apply {
             isHorizontalScrollBarEnabled = false
             addView(navItems)
@@ -250,6 +251,11 @@ class OwnBusinessWorkspaceActivity : Activity() {
         body.addView(view, fill())
         notice.text = "নিজস্ব অর্ডার • শুধু পড়া ও ফিল্টার"
         ordersController.load()
+    }
+
+    private fun openSupplierManagement() {
+        if (!allowed(AdminAction.MANAGE_PRODUCTS)) return
+        startActivity(Intent(this, SupplierManagementActivity::class.java))
     }
 
     private fun showFinance() {
