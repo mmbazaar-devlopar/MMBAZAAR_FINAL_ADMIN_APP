@@ -44,3 +44,10 @@ Pricing, delivery and payout sections are configured independently. No settings 
 - Existing Reseller-owned `markup_percent`, `delivery_charge_override` and `published` state are preserved on source refresh. New source products are created as unpublished drafts.
 - Inactive source products are marked in the snapshot and automatically unpublished. Source disappearance is not treated as deletion until a verified source-removal contract exists.
 - The RPC is Admin-only. Migrations `20261229112000_reseller_source_snapshot_sync.sql` and `20261229113000_reseller_source_deactivation_guard.sql` applied to `bxffcrmelmrtircrmipp`.
+
+## Reseller profile lifecycle
+- Added `reseller_business.resellers` for Reseller-only identity/contact and Admin notes with lifecycle status constraint.
+- Added `reseller_business.reseller_status_history` for append-only status transition audit records.
+- Both tables have RLS enabled and direct `public`/`anon`/`authenticated` privileges revoked. Admin access is via `private.admin_get_reseller_profiles()` and `private.admin_save_reseller_profile(jsonb)` exposed through authenticated public RPC wrappers and guarded by `private.is_admin()`.
+- Migration: `20261229120000_reseller_profile_management.sql`.
+- No payout account secrets, existing user identities or legacy tables were modified.
