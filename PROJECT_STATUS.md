@@ -419,3 +419,9 @@ The shared Auth gateway now rejects feature-provided Authorization, apikey, Host
 Target main commit: `9e091bbb59dead4285d8f8ae7b856053f0e97891`. JUnit/Gradle/Android build NOT RUN because Gradle/wrapper and Android SDK are unavailable. No live network call or backend/database/production change. CORE-001 remains IN PROGRESS / NOT VERIFIED.
 
 **Toolchain check for this batch:** `gradle :app:testDebugUnitTest` was attempted and returned exit 127 (`gradle: command not found`); `./gradlew` is absent; `ANDROID_HOME` and `ANDROID_SDK_ROOT` are unset. A separate temporary Kotlin/JDK probe of the fake `HttpURLConnection` redirect/header behavior compiled and passed 4 assertions; this is not the repository JUnit suite or Android compilation.
+
+## 18. CORE-001 role/action permission regression batch — 2026-12-29
+
+Added two test-source cases covering the full client role/action matrix for Admin, Manager, Order Manager and Product Manager, plus fail-closed handling for null, blocked/unknown-block, inactive/unknown-active and blank-ID principals. Supplier-accounting and reseller actions remain denied to all current client roles because their mobile authorization contract is not established.
+
+**Test run:** standalone Kotlin/JDK harness against the current `AdminAccessPolicy` logic compiled and passed 80 assertions. This is a focused policy smoke test only, not repository JUnit, Android build or live RLS/API verification. Repository JUnit remains NOT RUN (no Gradle executable/wrapper or Android SDK). No backend/database/production changes. Target main test commit: `71cc4fae060d61d298dc9826770682c3a04ef239`. CORE-001 remains IN PROGRESS / NOT VERIFIED; live server `private.is_admin()` blocked-Admin enforcement defect is still unresolved.
