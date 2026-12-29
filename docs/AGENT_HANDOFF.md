@@ -265,3 +265,28 @@ The owner explicitly requires substantial end-to-end module work rather than rep
 - Preserve strict Own/Supplier/Reseller code, data and function isolation, backend security, existing data and all Git main-branch rules. Never invent unresolved business policy or perform destructive production changes without approval.
 
 Current active module remains Reseller Business. Continue from its latest recorded implementation checkpoint; do not repeat completed policy, catalogue source-sync or profile foundation work.
+
+
+## Latest Reseller continuation — Admin catalogue eligibility and profile batch (2026-12-29)
+
+Target `main` now includes:
+- Reseller catalogue search/edit, read-only source base price during edit, preserved source revision/timestamp/snapshot, publication control and persistent source-sync feedback.
+- Reseller profile search, status confirmation, status-history rendering and per-reseller markup configuration.
+- New `reseller_business.reseller_catalogue_access` table and Admin-only RPCs for per-reseller product eligibility and pricing.
+- Trusted backend enforcement of global/per-reseller/per-product/per-reseller-product pricing scope and configured min/max; source base price remains authoritative.
+- Separate effective delivery charge and explicit reseller-product delivery override.
+- Source refresh recalculates eligible customer prices, refreshes policy-derived delivery charges where not overridden and disables assignments when the source product becomes inactive.
+- Admin eligibility screen wired through its own Reseller repository/controller/view.
+- State collector lifecycle fixed in Reseller workspace navigation.
+
+Applied migrations in approved project `bxffcrmelmrtircrmipp`:
+`20261229130000_reseller_per_reseller_catalogue_eligibility`,
+`20261229131000_reseller_pricing_scope_publish_gate`,
+`20261229132000_reseller_access_delivery_override_and_source_reconcile`.
+
+Continue with the remaining Reseller module, without redoing the completed policy/profile/catalogue/eligibility slices. Critical next dependencies:
+1. Establish authenticated Reseller identity binding and a safe read-only per-reseller catalogue projection; external clients must never receive source base price, supplier purchase cost or Admin-only profile data.
+2. Map/build the actual Reseller App and Website integration contract. The inspected customer User App and customer Website trees did not contain a dedicated Reseller App or a verified reseller-specific catalogue/order contract. Do not edit those reference repositories.
+3. Implement independent Reseller order intake and queue only against a verified client/WhatsApp identity contract; do not accept arbitrary reseller identity from public payloads.
+4. Continue into MM BAZAAR fulfilment, customer collections, reseller payable/payout and reporting. Preserve unresolved refund, cancellation, deduction and partial payout rules as blocked.
+5. No tests/build/lint/device checks/APK during the current owner-directed code-writing phase. All new code remains NOT VERIFIED.
