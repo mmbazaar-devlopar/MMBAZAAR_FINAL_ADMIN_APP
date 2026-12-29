@@ -121,3 +121,7 @@
 ## 2026-12-29 — Own canonical order storage source
 - Added isolated Own order and normalized order-item tables with idempotent import of complete all-Own legacy orders and raw item snapshots.
 - Switched Own order/customer/collection read models and dashboard summary to canonical Own order storage. Checkout intake and lifecycle writes remain separate unresolved work; migration is not live-applied.
+
+
+## 2026-12-29 — Own actual delivery expense ledger
+- Added isolated actual delivery-cost ledger with Finance-guarded append-only recording, pagination and CSV export in Own Finance. It remains separate from customer delivery charges and collections; migration is pending.
