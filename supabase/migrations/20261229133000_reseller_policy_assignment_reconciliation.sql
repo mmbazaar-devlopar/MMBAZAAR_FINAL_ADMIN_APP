@@ -9,7 +9,6 @@ declare
 begin
  if not private.is_admin() then raise exception 'শুধু Admin Reseller policy পরিবর্তন করতে পারবেন'; end if;
  if p_settings is null or jsonb_typeof(p_settings)<>'object' then raise exception 'নীতিমালার তথ্য সঠিক নয়'; end if;
-
  if p_section='pricing' then
   v_min=(p_settings->>'pricing_min_percent')::numeric;
   v_max=(p_settings->>'pricing_max_percent')::numeric;
@@ -22,7 +21,6 @@ begin
   if v_scope not in('global','per_reseller','per_product','per_reseller_product') then
     raise exception 'মার্কআপ প্রয়োগক্ষেত্র সঠিক নয়';
   end if;
-
   insert into reseller_business.policy_settings(
    id,pricing_min_percent,pricing_max_percent,pricing_scope,default_markup_percent,
    pricing_configured,updated_at,updated_by
@@ -31,26 +29,26 @@ begin
    pricing_min_percent=excluded.pricing_min_percent,pricing_max_percent=excluded.pricing_max_percent,
    pricing_scope=excluded.pricing_scope,default_markup_percent=excluded.default_markup_percent,
    pricing_configured=true,updated_at=now(),updated_by=auth.uid();
-
-  -- The saved markup on an assignment is its effective per-reseller-product value.
-  -- For other scopes derive the authoritative value from the corresponding owner setting.
   update reseller_business.reseller_catalogue_access a set
-   markup_percent=x.markup,
-   customer_price=case when x.valid then round(p.source_base_price*(1+x.markup/100),2) else null end,
-   eligible=case when x.valid then a.eligible else false end,
+   markup_percent=case v_scope
+     when 'global' then v_markup
+     when 'per_reseller' then r.markup_percent
+     when 'per_product' then p.markup_percent
+     when 'per_reseller_product' then a.markup_percent end,
+   customer_price=case
+     when (case v_scope when 'global' then v_markup when 'per_reseller' then r.markup_percent
+       when 'per_product' then p.markup_percent when 'per_reseller_product' then a.markup_percent end)
+       between v_min and v_max
+     then round(p.source_base_price*(1+(case v_scope when 'global' then v_markup
+       when 'per_reseller' then r.markup_percent when 'per_product' then p.markup_percent
+       when 'per_reseller_product' then a.markup_percent end)/100),2)
+     else null end,
+   eligible=case when (case v_scope when 'global' then v_markup when 'per_reseller' then r.markup_percent
+       when 'per_product' then p.markup_percent when 'per_reseller_product' then a.markup_percent end)
+       between v_min and v_max then a.eligible else false end,
    updated_at=now()
-  from reseller_business.catalogue_products p,
-       reseller_business.resellers r,
-       lateral (select case v_scope
-         when 'global' then v_markup
-         when 'per_reseller' then r.markup_percent
-         when 'per_product' then p.markup_percent
-         when 'per_reseller_product' then a.markup_percent
-       end as markup) picked,
-       lateral (select picked.markup as markup,
-          (picked.markup is not null and picked.markup between v_min and v_max) as valid) x
+  from reseller_business.catalogue_products p,reseller_business.resellers r
   where p.id=a.catalogue_product_id and r.id=a.reseller_id and a.eligible=true;
-
  elsif p_section='delivery' then
   v_delivery_scope=p_settings->>'delivery_charge_scope';
   v_charge=(p_settings->>'default_delivery_charge')::numeric;
@@ -65,7 +63,6 @@ begin
    delivery_charge_scope=excluded.delivery_charge_scope,
    default_delivery_charge=excluded.default_delivery_charge,
    delivery_configured=true,updated_at=now(),updated_by=auth.uid();
-
   update reseller_business.reseller_catalogue_access a set
    delivery_charge=case when v_delivery_scope='per_product'
      then coalesce(p.delivery_charge_override,v_charge) else v_charge end,
@@ -73,7 +70,6 @@ begin
   from reseller_business.catalogue_products p
   where p.id=a.catalogue_product_id and a.eligible=true
     and a.delivery_charge_override is null;
-
  elsif p_section='payout' then
   v_event=p_settings->>'payout_eligibility_event';
   v_days=(p_settings->>'payout_waiting_days')::integer;
@@ -93,6 +89,5 @@ begin
   raise exception 'অজানা Reseller policy section';
  end if;
 end;$$;
-
 revoke all on function private.admin_save_reseller_policy_settings(text,jsonb) from public,anon,authenticated;
 grant execute on function private.admin_save_reseller_policy_settings(text,jsonb) to authenticated;
