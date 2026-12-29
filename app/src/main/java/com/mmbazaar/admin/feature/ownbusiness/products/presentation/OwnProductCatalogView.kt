@@ -25,6 +25,8 @@ class OwnProductCatalogView(
     interface Actions {
         fun onReload()
         fun onSearch(query: String)
+        fun onFilterCategory(categoryId: String?)
+        fun onFilterActive(value: String)
         fun onCreate()
         fun onEdit(productId: String)
         fun onSetActive(productId: String, active: Boolean)
@@ -55,12 +57,15 @@ class OwnProductCatalogView(
     private val brandInput = field("ব্র্যান্ড (ঐচ্ছিক)")
     private val descriptionInput = field("বিবরণ (ঐচ্ছিক)", multiline = true)
     private val categorySpinner = Spinner(context)
+    private val categoryFilterSpinner = Spinner(context)
+    private val activeFilterSpinner = Spinner(context)
     private lateinit var saveButton: Button
     private lateinit var imageButton: Button
     private val imageStatus = TextView(context)
     private var currentDraft: OwnProductDraft? = null
     private var currentCategories: List<OwnProductCategory> = emptyList()
     private var suppressChanges = false
+    private var suppressFilterChanges = false
 
     init {
         isFillViewport = true
@@ -77,6 +82,32 @@ class OwnProductCatalogView(
             override fun afterTextChanged(s: Editable?) = Unit
         })
         content.addView(search, spaced())
+        val filters = LinearLayout(context).apply {
+            orientation = LinearLayout.HORIZONTAL
+            addView(categoryFilterSpinner, LinearLayout.LayoutParams(0, dp(48), 1f).apply {
+                marginEnd = dp(6)
+            })
+            addView(activeFilterSpinner, LinearLayout.LayoutParams(0, dp(48), 1f).apply {
+                marginStart = dp(6)
+            })
+        }
+        content.addView(filters, spaced())
+        categoryFilterSpinner.onItemSelectedListener = object : android.widget.AdapterView.OnItemSelectedListener {
+            override fun onNothingSelected(parent: android.widget.AdapterView<*>?) = Unit
+            override fun onItemSelected(parent: android.widget.AdapterView<*>?, view: View?, position: Int, id: Long) {
+                if (!suppressFilterChanges) actions.onFilterCategory(currentCategories.getOrNull(position - 1)?.id)
+            }
+        }
+        activeFilterSpinner.adapter = ArrayAdapter(
+            context, android.R.layout.simple_spinner_dropdown_item,
+            listOf("সব অবস্থা", "সক্রিয়", "নিষ্ক্রিয়")
+        )
+        activeFilterSpinner.onItemSelectedListener = object : android.widget.AdapterView.OnItemSelectedListener {
+            override fun onNothingSelected(parent: android.widget.AdapterView<*>?) = Unit
+            override fun onItemSelected(parent: android.widget.AdapterView<*>?, view: View?, position: Int, id: Long) {
+                if (!suppressFilterChanges) actions.onFilterActive(listOf("all", "active", "inactive").getOrElse(position) { "all" })
+            }
+        }
         content.addView(button("নতুন পণ্য যোগ করুন") { actions.onCreate() }, spaced())
         content.addView(products, spaced())
         buildEditor()
@@ -99,6 +130,17 @@ class OwnProductCatalogView(
             else Color.rgb(71, 85, 105)
         )
         products.removeAllViews()
+        currentCategories = state.categories
+        suppressFilterChanges = true
+        categoryFilterSpinner.adapter = ArrayAdapter(
+            context, android.R.layout.simple_spinner_dropdown_item,
+            listOf("সব বিভাগ") + state.categories.map { it.name }
+        )
+        categoryFilterSpinner.setSelection(
+            state.categories.indexOfFirst { it.id == state.categoryFilterId }.let { if (it < 0) 0 else it + 1 }
+        )
+        activeFilterSpinner.setSelection(listOf("all", "active", "inactive").indexOf(state.activeFilter).coerceAtLeast(0))
+        suppressFilterChanges = false
         if (!state.isLoading && !state.permissionDenied) {
             state.visibleProducts.forEach { product ->
                 val card = LinearLayout(context).apply {
