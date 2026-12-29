@@ -944,9 +944,9 @@ Still incomplete: authenticated reseller account binding, client-safe per-resell
 
 ## Remaining Own Business canonical data isolation
 
-- Own product catalogue and stock fields still originate in shared `public.products` filtered by `supplier_id='own'`; Own purchase/adjustment events remain in public-schema tables. This is not the final required `own_business` data namespace.
+- Canonical Own product and inventory source migration code is now committed: `own_business.products`, `own_business.inventory_purchases` and `own_business.inventory_adjustments`; legacy public tables are preserved and `public.products` is retained only as a neutral storefront mirror. These migrations are not live-applied.
 - Own order/customer/collection projections remain transitional read-only joins to `public.orders`; canonical `own_business.orders` and `own_business.order_items` plus User App/Website intake integration are still required.
-- Next safe code task: design additive Own canonical product/category/inventory/purchase/adjustment schema and guarded RPCs, preserve existing data, and plan neutral storefront projection. No destructive migration or client breakage.
+- Next Own task is the canonical Own order store and approved checkout integration. No destructive migration or client breakage.
 
 
 ## 2026-12-29 — Own canonical product and inventory source
