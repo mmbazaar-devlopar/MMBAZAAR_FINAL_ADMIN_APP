@@ -218,3 +218,10 @@ Status: source CODE COMPLETE / NOT VERIFIED; migration NOT APPLIED.
 - [x] Reduce dock height and horizontal footprint; tighten icon, divider and internal spacing.
 - [x] Preserve Home, Own, Supplier, Reseller and Admin actions.
 - [ ] Build/runtime verification remains paused.
+
+
+### Bottom navigation visual refinement — 2026-12-29
+- [x] Make the bottom navigation slimmer and more compact.
+- [x] Replace placeholder text glyphs with consistent premium-style outline icons.
+- [x] Preserve existing navigation actions and permission checks.
+- [ ] Build/runtime verification (paused by owner instruction).
