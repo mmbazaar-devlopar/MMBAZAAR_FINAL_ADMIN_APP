@@ -18,7 +18,11 @@ class SupabaseSupplierOrderRepository(
 
     override suspend fun fetchQueue(): List<SupplierOrderQueueItem> {
         val orderRows = fetchOrders()
-        val supplierRows = suppliers.fetchSuppliers().associateBy { it.id }
+        val supplierRows = try {
+            suppliers.fetchSuppliers().associateBy { it.id }
+        } catch (error: SupabaseHttpException) {
+            if (error.statusCode == 403) emptyMap() else throw error
+        }
         val fulfillmentRows = fetchFulfillments().associateBy { it.orderId to it.supplierId }
         val result = mutableListOf<SupplierOrderQueueItem>()
 
