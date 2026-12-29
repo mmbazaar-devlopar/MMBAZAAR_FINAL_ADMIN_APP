@@ -106,26 +106,11 @@ class OwnOrdersView(
         statusText.setTextColor(
             if (state.error != null || state.permissionDenied) DANGER else MUTED
         )
-        val delivered = state.orders.filter { it.status.equals("delivered", true) || it.status.equals("completed", true) }
-        val inDelivery = state.orders.filter { it.status.equals("shipped", true) || it.status.equals("processing", true) }
-        val awaitingDispatch = state.orders.filter { it.status.equals("confirmed", true) || it.status.equals("pending", true) }
-        val deliveredOrderValue = delivered.fold(java.math.BigDecimal.ZERO) { total, order -> total.add(order.totalAmount) }
-        val courierAssigned = state.orders.count { it.courierInfo.isNotEmpty() }
-        val trackingAvailable = state.orders.count { order ->
-            order.courierInfo.keys.any { key ->
-                val normalized = key.lowercase(java.util.Locale.ROOT)
-                normalized.contains("tracking") || normalized == "awb" || normalized.contains("consignment")
-            }
-        }
-        val money = java.text.NumberFormat.getCurrencyInstance(java.util.Locale("bn", "BD"))
-        salesDeliverySummary.text = buildString {
-            append("Delivered / Completed অর্ডার: ${delivered.size}টি")
-            append("\nDelivered order value: ${money.format(deliveredOrderValue)}")
-            append("\nনোট: এটি গ্রাহকের অর্ডার-মূল্য; নিশ্চিত Sales Revenue বা Cash Received নয়।")
-            append("\nDelivery queue: ${inDelivery.size}টি • Dispatch অপেক্ষায়: ${awaitingDispatch.size}টি")
-            append("\nCourier তথ্যযুক্ত অর্ডার: ${courierAssigned}টি • Tracking reference-যুক্ত: ${trackingAvailable}টি")
-            append("\nCourier details অর্ডার খুললে দেখা যাবে; এখানে শুধু API-তে সংরক্ষিত তথ্য দেখানো হয়।")
-        }
+        salesDeliverySummary.text =
+            "Own Business-এর নির্ভুল Sales/Delivery total আপাতত দেখানো হচ্ছে না। " +
+            "বর্তমান admin_get_orders RPC সব Admin-managed order ফেরত দেয়; source/order_source-এর " +
+            "অনুমোদিত sector mapping নিশ্চিত না হওয়া পর্যন্ত Supplier/Reseller অর্ডার মিশে যাওয়ার ঝুঁকি আছে। " +
+            "প্রতিটি অর্ডারের source attribution বিস্তারিততে দেখানো হচ্ছে।"
         salesDeliverySummary.setTextColor(INK)
         list.removeAllViews()
         if (state.isLoading || state.permissionDenied) return
@@ -140,6 +125,9 @@ class OwnOrdersView(
             card.addView(label(order.phone, 13f, MUTED))
             card.addView(label(order.address, 13f, MUTED))
             card.addView(label("স্ট্যাটাস: " + order.status, 13f, INK, true))
+            if (order.source.isNotBlank() || order.orderSource.isNotBlank()) {
+                card.addView(label("Source: " + listOf(order.source, order.orderSource).filter { it.isNotBlank() }.joinToString(" / "), 12f, MUTED))
+            }
             card.addView(label("অর্ডারের মোট মূল্য: ৳ " + order.totalAmount.toPlainString(), 14f, INK))
             card.addView(label("পণ্য: " + order.itemCount + "টি  •  " + order.createdAt, 12f, MUTED))
             card.isClickable = true
