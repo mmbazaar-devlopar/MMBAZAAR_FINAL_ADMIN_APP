@@ -111,3 +111,8 @@
 
 ## 2026-12-29 — Own Dashboard aggregate query
 - Added a small guarded all-Own order summary RPC and switched the dashboard away from loading the entire order queue for two metrics. No revenue/cash label is inferred; migration is pending.
+
+
+## 2026-12-29 — Own canonical product and inventory storage source
+- Added Own-specific canonical products, purchase and stock-adjustment tables, idempotent preservation of legacy Own rows, guarded RPC source changes and a neutral storefront mirror for existing clients.
+- Switched Own order/customer/collection ownership checks to canonical Own product records. Legacy public tables remain untouched; migrations are pending live application.
