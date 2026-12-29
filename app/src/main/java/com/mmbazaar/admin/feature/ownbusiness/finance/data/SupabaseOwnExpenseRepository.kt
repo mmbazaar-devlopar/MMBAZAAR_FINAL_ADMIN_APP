@@ -1,0 +1,63 @@
+package com.mmbazaar.admin.feature.ownbusiness.finance.data
+
+import com.mmbazaar.admin.core.auth.AuthenticatedSupabaseRequest
+import com.mmbazaar.admin.core.auth.AuthenticatedSupabaseRestGateway
+import com.mmbazaar.admin.core.auth.SupabaseHttpException
+import com.mmbazaar.admin.feature.ownbusiness.finance.domain.OwnExpense
+import com.mmbazaar.admin.feature.ownbusiness.finance.domain.OwnExpenseRepository
+import org.json.JSONArray
+import org.json.JSONObject
+import java.math.BigDecimal
+import java.time.Instant
+
+/** Finance-owned adapter. RLS is the authoritative Admin/Manager boundary. */
+class SupabaseOwnExpenseRepository(
+    private val gateway: AuthenticatedSupabaseRestGateway,
+    private val actor: () -> String?
+) : OwnExpenseRepository {
+    override suspend fun fetchExpensesPage(offset: Int, limit: Int): List<OwnExpense> {
+        require(offset >= 0 && limit in 1..100) { "Invalid expense page" }
+        val response = gateway.executeAuthenticated(
+            AuthenticatedSupabaseRequest(
+                method = "GET",
+                pathAndQuery = "/rest/v1/expenses?select=id,title,amount,by,created_at&order=created_at.desc,id.desc",
+                headers = mapOf("Range-Unit" to "items", "Range" to "$offset-${offset + limit - 1}")
+            )
+        )
+        requireSuccess(response.statusCode)
+        val rows = JSONArray(response.body)
+        return (0 until rows.length()).map { index ->
+            val row = rows.getJSONObject(index)
+            OwnExpense(
+                id = row.get("id").toString(),
+                title = row.optString("title").trim(),
+                amount = BigDecimal(row.get("amount").toString()),
+                by = row.optString("by"),
+                createdAt = Instant.parse(row.getString("created_at"))
+            )
+        }
+    }
+
+    override suspend fun addExpense(title: String, amount: BigDecimal) {
+        val cleanTitle = title.trim()
+        require(cleanTitle.isNotEmpty() && cleanTitle.length <= 240) { "খরচের বিবরণ লিখুন (সর্বোচ্চ ২৪০ অক্ষর)।" }
+        require(amount > BigDecimal.ZERO && amount.scale() <= 2) { "খরচের পরিমাণ শূন্যের বেশি হতে হবে (সর্বোচ্চ ২ দশমিক)।" }
+        val response = gateway.executeAuthenticated(
+            AuthenticatedSupabaseRequest(
+                method = "POST",
+                pathAndQuery = "/rest/v1/expenses",
+                body = JSONObject()
+                    .put("title", cleanTitle)
+                    .put("amount", amount.toPlainString())
+                    .put("by", actor()?.takeIf { it.isNotBlank() } ?: "admin")
+                    .toString(),
+                headers = mapOf("Prefer" to "return=minimal")
+            )
+        )
+        requireSuccess(response.statusCode)
+    }
+
+    private fun requireSuccess(status: Int) {
+        if (status !in 200..299) throw SupabaseHttpException(status)
+    }
+}
