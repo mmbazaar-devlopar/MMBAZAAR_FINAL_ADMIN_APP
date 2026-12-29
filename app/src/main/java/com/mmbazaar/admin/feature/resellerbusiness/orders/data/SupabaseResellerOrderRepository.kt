@@ -1,0 +1,93 @@
+package com.mmbazaar.admin.feature.resellerbusiness.orders.data
+
+import com.mmbazaar.admin.core.auth.AuthenticatedSupabaseRequest
+import com.mmbazaar.admin.core.auth.AuthenticatedSupabaseRestGateway
+import com.mmbazaar.admin.core.auth.SupabaseHttpException
+import com.mmbazaar.admin.feature.resellerbusiness.orders.domain.ResellerOrder
+import com.mmbazaar.admin.feature.resellerbusiness.orders.domain.ResellerOrderItem
+import org.json.JSONArray
+import org.json.JSONObject
+import java.math.BigDecimal
+
+class SupabaseResellerOrderRepository(
+    private val gateway: AuthenticatedSupabaseRestGateway
+) {
+    suspend fun load(search: String, limit: Int, offset: Int): Page {
+        val args = JSONObject()
+            .put("p_search", search.takeIf(String::isNotBlank) ?: JSONObject.NULL)
+            .put("p_limit", limit)
+            .put("p_offset", offset)
+        val response = gateway.executeAuthenticated(
+            AuthenticatedSupabaseRequest(
+                "POST", "/rest/v1/rpc/admin_get_reseller_orders", args.toString()
+            )
+        )
+        if (response.statusCode !in 200..299) {
+            throw SupabaseHttpException(
+                response.statusCode,
+                if (response.statusCode == 401 || response.statusCode == 403)
+                    "রিসেলার অর্ডার দেখার অনুমতি নেই।"
+                else "রিসেলার অর্ডার লোড হয়নি (HTTP ${response.statusCode})।"
+            )
+        }
+        val root = JSONObject(response.body)
+        val rows = root.optJSONArray("items") ?: JSONArray()
+        val orders = (0 until rows.length()).mapNotNull { index ->
+            rows.optJSONObject(index)?.let(::mapOrder)
+        }
+        return Page(
+            orders = orders,
+            totalCount = root.optInt("total_count"),
+            limit = root.optInt("limit", limit),
+            offset = root.optInt("offset", offset)
+        )
+    }
+
+    private fun mapOrder(json: JSONObject): ResellerOrder {
+        val itemRows = json.optJSONArray("items") ?: JSONArray()
+        val items = (0 until itemRows.length()).mapNotNull { index ->
+            itemRows.optJSONObject(index)?.let { item ->
+                ResellerOrderItem(
+                    id = item.optString("id"),
+                    catalogueProductId = item.optString("catalogue_product_id"),
+                    sourceSector = item.optString("source_sector"),
+                    sourceProductId = item.optString("source_product_id"),
+                    sourceSupplierId = item.optString("source_supplier_id").takeIf(String::isNotBlank),
+                    productTitle = item.optString("product_title"),
+                    quantity = item.optInt("quantity"),
+                    sourceBasePriceSnapshot = item.decimal("source_base_price_snapshot"),
+                    resellerMarkupPercentSnapshot = item.decimal("reseller_markup_percent_snapshot"),
+                    customerPriceSnapshot = item.decimal("customer_price_snapshot"),
+                    deliveryChargeSnapshot = item.decimal("delivery_charge_snapshot"),
+                    productSubtotalSnapshot = item.decimal("product_subtotal_snapshot")
+                )
+            }
+        }
+        return ResellerOrder(
+            id = json.optString("id"),
+            resellerId = json.optString("reseller_id"),
+            resellerName = json.optString("reseller_name"),
+            resellerPhone = json.optString("reseller_phone"),
+            submittedVia = json.optString("submitted_via"),
+            customerName = json.optString("customer_name"),
+            customerPhone = json.optString("customer_phone"),
+            deliveryAddress = json.optString("delivery_address"),
+            customerNote = json.optString("customer_note"),
+            productSubtotal = json.decimal("product_subtotal"),
+            deliveryChargeScopeSnapshot = json.optString("delivery_charge_scope_snapshot"),
+            status = json.optString("status"),
+            submittedAt = json.optString("submitted_at"),
+            items = items
+        )
+    }
+
+    private fun JSONObject.decimal(field: String): BigDecimal =
+        optString(field).toBigDecimalOrNull() ?: BigDecimal.ZERO
+
+    data class Page(
+        val orders: List<ResellerOrder>,
+        val totalCount: Int,
+        val limit: Int,
+        val offset: Int
+    )
+}
