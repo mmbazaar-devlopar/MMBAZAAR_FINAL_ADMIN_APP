@@ -1,0 +1,279 @@
+package com.mmbazaar.admin
+
+import android.app.Activity
+import android.content.Intent
+import android.graphics.Color
+import android.os.Bundle
+import android.view.View
+import android.widget.Button
+import android.widget.LinearLayout
+import android.widget.TextView
+import androidx.core.content.ContextCompat
+import com.mmbazaar.admin.core.auth.AdminSessionState
+import com.mmbazaar.admin.core.security.AdminAccessPolicy
+import com.mmbazaar.admin.core.security.AdminAction
+import com.mmbazaar.admin.core.security.AdminPrincipal
+import com.mmbazaar.admin.feature.ownbusiness.orders.presentation.OwnOrdersController
+import com.mmbazaar.admin.feature.ownbusiness.orders.presentation.OwnOrdersView
+import com.mmbazaar.admin.feature.ownbusiness.products.data.OwnProductImageContentReader
+import com.mmbazaar.admin.feature.ownbusiness.products.presentation.OwnProductCatalogController
+import com.mmbazaar.admin.feature.ownbusiness.products.presentation.OwnProductCatalogView
+import com.mmbazaar.admin.feature.ownbusiness.inventory.presentation.OwnInventoryController
+import com.mmbazaar.admin.feature.ownbusiness.inventory.presentation.OwnInventoryView
+import com.mmbazaar.admin.feature.ownbusiness.purchases.presentation.OwnPurchaseController
+import com.mmbazaar.admin.feature.ownbusiness.purchases.presentation.OwnPurchaseView
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.cancel
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
+
+/**
+ * Admin-only Own Business workspace. It rechecks the in-memory server-resolved
+ * identity on entry and applies the feature action policy before constructing screens.
+ * Supplier and Reseller workspaces are intentionally not exposed here.
+ */
+class OwnBusinessWorkspaceActivity : Activity() {
+    private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate)
+    private lateinit var body: LinearLayout
+    private lateinit var notice: TextView
+    private var productView: OwnProductCatalogView? = null
+    private var inventoryView: OwnInventoryView? = null
+    private var purchaseView: OwnPurchaseView? = null
+    private var ordersView: OwnOrdersView? = null
+
+    private val app get() = application as AdminApplication
+    private val productController by lazy {
+        OwnProductCatalogController(requireNotNull(app.ownProductRepository), scope)
+    }
+    private val inventoryController by lazy {
+        OwnInventoryController(requireNotNull(app.ownInventoryRepository), scope)
+    }
+    private val purchaseController by lazy {
+        OwnPurchaseController(
+            requireNotNull(app.ownProductRepository),
+            requireNotNull(app.ownPurchaseRepository),
+            scope
+        )
+    }
+    private val ordersController by lazy {
+        OwnOrdersController(requireNotNull(app.ownOrderRepository), scope)
+    }
+
+    override fun onCreate(savedInstanceState: Bundle?) {
+        super.onCreate(savedInstanceState)
+        val session = app.authRuntime?.sessionCoordinator?.state
+        val principal = (session as? AdminSessionState.Authenticated)?.principal
+        if (principal !is AdminPrincipal.AdminAccount ||
+            !AdminAccessPolicy.allows(principal, AdminAction.MANAGE_PRODUCTS) ||
+            !AdminAccessPolicy.allows(principal, AdminAction.MANAGE_ORDERS)
+        ) {
+            finish()
+            return
+        }
+        buildShell()
+        observeFeatureStates()
+        showProducts()
+    }
+
+    override fun onDestroy() {
+        scope.cancel()
+        super.onDestroy()
+    }
+
+    private fun buildShell() {
+        window.statusBarColor = Color.rgb(15, 23, 42)
+        window.navigationBarColor = Color.rgb(15, 23, 42)
+        val root = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            setBackgroundColor(Color.rgb(246, 248, 251))
+        }
+        val header = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            setPadding(dp(18), dp(18), dp(18), dp(12))
+            setBackgroundColor(Color.WHITE)
+        }
+        header.addView(text("MM BAZAAR  /  OWN BUSINESS", 12f, MUTED, true))
+        header.addView(text("ব্যবসা ব্যবস্থাপনা", 24f, INK, true))
+        val nav = LinearLayout(this).apply {
+            orientation = LinearLayout.HORIZONTAL
+            setPadding(dp(10), dp(4), dp(10), dp(8))
+            setBackgroundColor(Color.WHITE)
+        }
+        nav.addView(navButton("পণ্য") { showProducts() })
+        nav.addView(navButton("স্টক") { showInventory() })
+        nav.addView(navButton("ক্রয়") { showPurchases() })
+        nav.addView(navButton("অর্ডার") { showOrders() })
+        header.addView(nav)
+        header.addView(
+            navButton("সাইন আউট") { signOut() }.apply {
+                setTextColor(Color.rgb(185, 28, 28))
+            }
+        )
+        notice = text("", 13f, MUTED)
+        notice.setPadding(dp(18), dp(6), dp(18), dp(6))
+        body = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            layoutParams = LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.MATCH_PARENT, 0, 1f
+            )
+        }
+        root.addView(header)
+        root.addView(notice)
+        root.addView(body)
+        setContentView(root)
+    }
+
+    private fun observeFeatureStates() {
+        scope.launch { productController.state.collect { productView?.render(it) } }
+        scope.launch { inventoryController.state.collect { inventoryView?.render(it) } }
+        scope.launch { purchaseController.state.collect { purchaseView?.render(it) } }
+        scope.launch { ordersController.state.collect { ordersView?.render(it) } }
+    }
+
+    private fun showProducts() {
+        if (!allowed(AdminAction.MANAGE_PRODUCTS)) return
+        body.removeAllViews()
+        val view = OwnProductCatalogView(this, object : OwnProductCatalogView.Actions {
+            override fun onReload() = productController.load()
+            override fun onSearch(query: String) = productController.search(query)
+            override fun onCreate() = productController.createNew()
+            override fun onEdit(productId: String) {
+                productController.state.value.products.firstOrNull { it.id == productId }
+                    ?.let(productController::edit)
+            }
+            override fun onSetActive(productId: String, active: Boolean) {
+                productController.state.value.products.firstOrNull { it.id == productId }
+                    ?.let { productController.setActive(it, active) }
+            }
+            override fun onDraftChanged(draft: com.mmbazaar.admin.feature.ownbusiness.products.presentation.OwnProductDraft) =
+                productController.updateDraft(draft)
+            override fun onSelectImage() {
+                val intent = Intent(Intent.ACTION_OPEN_DOCUMENT).apply {
+                    addCategory(Intent.CATEGORY_OPENABLE)
+                    type = "image/*"
+                }
+                startActivityForResult(intent, REQUEST_PRODUCT_IMAGE)
+            }
+            override fun onSave() = productController.save()
+            override fun onCancel() = productController.cancelEdit()
+        })
+        productView = view
+        body.addView(view, fill())
+        notice.text = "পণ্য ক্যাটালগ"
+        productController.load()
+    }
+
+    private fun showInventory() {
+        if (!allowed(AdminAction.MANAGE_PRODUCTS)) return
+        body.removeAllViews()
+        val view = OwnInventoryView(this, object : OwnInventoryView.Actions {
+            override fun onReload() = inventoryController.load()
+            override fun onSearch(query: String) = inventoryController.search(query)
+            override fun onAdjustStock(productId: String, delta: String, reason: String) =
+                inventoryController.adjustStock(productId, delta, reason)
+        })
+        inventoryView = view
+        body.addView(view, fill())
+        notice.text = "স্টক লেজার ও সমন্বয়"
+        inventoryController.load()
+    }
+
+    private fun showPurchases() {
+        if (!allowed(AdminAction.MANAGE_PRODUCTS)) return
+        body.removeAllViews()
+        val view = OwnPurchaseView(this, object : OwnPurchaseView.Actions {
+            override fun onReload() = purchaseController.load()
+            override fun onSearch(query: String) = purchaseController.search(query)
+            override fun onRecordPurchase(
+                productId: String, quantity: String, unitCost: String,
+                vendorName: String, invoiceRef: String, note: String
+            ) = purchaseController.recordPurchase(
+                productId, quantity, unitCost, vendorName, invoiceRef, note
+            )
+        })
+        purchaseView = view
+        body.addView(view, fill())
+        notice.text = "ক্রয় লেজার"
+        purchaseController.load()
+    }
+
+    private fun showOrders() {
+        if (!allowed(AdminAction.MANAGE_ORDERS)) return
+        body.removeAllViews()
+        val view = OwnOrdersView(this, object : OwnOrdersView.Actions {
+            override fun onReload() = ordersController.load()
+            override fun onSearch(query: String) = ordersController.search(query)
+            override fun onStatusFilter(status: String) = ordersController.filterStatus(status)
+        })
+        ordersView = view
+        body.addView(view, fill())
+        notice.text = "নিজস্ব অর্ডার • শুধু পড়া ও ফিল্টার"
+        ordersController.load()
+    }
+
+    private fun allowed(action: AdminAction): Boolean {
+        val principal = (app.authRuntime?.sessionCoordinator?.state as?
+            AdminSessionState.Authenticated)?.principal
+        val permitted = AdminAccessPolicy.allows(principal, action)
+        if (!permitted && ::notice.isInitialized) notice.text = "এই কাজের অনুমতি নেই।"
+        return permitted
+    }
+
+    @Deprecated("Legacy activity result API retained for minSdk 23 compatibility")
+    override fun onActivityResult(requestCode: Int, resultCode: Int, data: Intent?) {
+        super.onActivityResult(requestCode, resultCode, data)
+        if (requestCode != REQUEST_PRODUCT_IMAGE || resultCode != RESULT_OK) return
+        val uri = data?.data ?: return
+        scope.launch {
+            try {
+                val bytes = withContext(Dispatchers.IO) {
+                    OwnProductImageContentReader(contentResolver).readJpeg(uri)
+                }
+                productController.uploadImage(bytes)
+            } catch (failure: Exception) {
+                notice.text = failure.message ?: "ছবি পড়া যায়নি।"
+            }
+        }
+    }
+
+    private fun signOut() {
+        val coordinator = app.authRuntime?.sessionCoordinator ?: return
+        scope.launch {
+            coordinator.signOut()
+            startActivity(Intent(this@OwnBusinessWorkspaceActivity, MainActivity::class.java))
+            finish()
+        }
+    }
+
+    private fun navButton(label: String, action: () -> Unit) = Button(this).apply {
+        text = label
+        isAllCaps = false
+        textSize = 12f
+        setOnClickListener { action() }
+        layoutParams = LinearLayout.LayoutParams(0, dp(44), 1f).apply {
+            marginEnd = dp(3)
+        }
+    }
+
+    private fun text(value: String, size: Float, color: Int, bold: Boolean = false) =
+        TextView(this).apply {
+            text = value
+            textSize = size
+            setTextColor(color)
+            if (bold) setTypeface(typeface, android.graphics.Typeface.BOLD)
+        }
+
+    private fun fill() = LinearLayout.LayoutParams(
+        LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.MATCH_PARENT
+    )
+
+    private fun dp(value: Int) = (value * resources.displayMetrics.density).toInt()
+
+    private companion object {
+        const val REQUEST_PRODUCT_IMAGE = 4107
+        val INK = Color.rgb(15, 23, 42)
+        val MUTED = Color.rgb(71, 85, 105)
+    }
+}
