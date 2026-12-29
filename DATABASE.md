@@ -239,3 +239,11 @@ Migration source: `supabase/migrations/20261229159500_supplier_product_commercia
 - Adds `admin_set_supplier_product_active`, guarded by `private.can_manage_products()`.
 - Updates only non-Own product rows and rejects missing/Own product IDs. It changes catalogue visibility only; no order snapshots or historical orders are rewritten.
 - Migration is prepared only and NOT APPLIED.
+
+
+## ResellHat integration (2026-12-29)
+- Applied migrations `20261229160000_resellhat_supplier_integration` and `20261229160010_resellhat_secret_rpcs` in the approved project.
+- Added `private.supplier_integration_secrets` with RLS enabled and direct privileges revoked from public, anon and authenticated; service_role is the only direct accessor.
+- Added `public.resellhat_store_api_key(text)` and `public.resellhat_get_api_key()`, executable only by service_role. The Edge Function uses these RPCs so the private schema is not exposed through the Data API.
+- Added a unique supplier/external-product index to make product sync idempotent.
+- Provider credentials are never returned to the Android client after storage.
