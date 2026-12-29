@@ -742,3 +742,13 @@ Read-only live Supabase recheck of owner-approved project `bxffcrmelmrtircrmipp`
 ## 27. OWN-003 inventory read contract correction — 2026-12-29
 
 The inventory adapter's former direct /rest/v1/own_products read was stale because the live view was removed during product security hardening. Inventory now uses the same guarded admin_get_own_products RPC as Own Products, preserving its stock and purchase_price projection for the authenticated product manager while keeping the feature's stock-adjustment RPC as the only inventory writer. Updated the inventory repository contract test. Target commits: 63ee7cd3b2d4b797d982851978fd1a50e73d0fee (repository), 497038548193d731d48fbbacec1956329698fc71 (test). JUnit/Android compile and live authenticated runtime tests NOT RUN. OWN-003 remains IN PROGRESS / NOT VERIFIED.
+
+## 28. Owner-approved task deduplication and batch delivery — 2026-12-29
+
+**Execution rule:** before starting a capability, match its existing capability ID and scope against this tracker, latest Target main commits, current implementation and docs/AGENT_HANDOFF.md. Do not create or implement duplicate work. Keep one canonical owner and update the existing tracker entry with current state/evidence/next action.
+
+**Evidence reuse:** completed audit or test evidence remains reusable while the inspected code, backend schema/policies, configuration and dependencies are unchanged. Repeat only the affected check when evidence becomes stale, a defect appears or a concrete implementation decision requires it. No project-wide re-audit for a local change.
+
+**Delivery cadence:** group dependency-ready work into coherent end-to-end batches; use approximately 80/20 implementation-to-focused-verification/documentation as a planning guide. Run focused checks during work and consolidated applicable regression checks at batch boundaries. Continue the next unblocked capability within the session where practical. Security, Auth/RLS, permissions, financial reconciliation and integration tests remain risk-driven mandatory checks.
+
+**Reporting:** update tracker/status/handoff/independence at meaningful batch boundaries, not after every file. Keep chat updates concise. This policy reduces duplicate effort but does not relax Git, business-policy, backend, production-safety, testing or acceptance rules.
