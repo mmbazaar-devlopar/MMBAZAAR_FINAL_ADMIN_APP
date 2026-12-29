@@ -422,3 +422,10 @@ Resume with canonical Own order storage and approved checkout integration. Do no
 - Own order/customer/collection attribution functions now validate against `own_business.products` rather than the storefront mirror.
 - Migrations `20261229159000`–`20261229159200` are NOT APPLIED to live Supabase. Android source uses preserved RPC names and remains CODE COMPLETE / NOT VERIFIED.
 - Remaining canonical Own data gap: `own_business.orders` / `order_items` and the User App/Website order intake contract. Current Admin read models still read legacy `public.orders` and exclude mixed/unclassified baskets. Checkout price, delivery, tax/coupon, payment verification and mixed-basket allocation must not be guessed.
+
+
+### Own Business canonical order store — 2026-12-29
+
+- Added `own_business.orders` and `own_business.order_items` with idempotent copy of complete all-Own legacy orders only. Raw item snapshots are preserved; invalid/missing quantity or unit price is left null rather than guessed.
+- Own Admin order queue, dashboard summary, customer directory and customer collection read/write RPCs now target canonical Own order/product tables after migrations apply. Legacy `public.orders` remains unchanged.
+- Migration `20261229159300_own_business_canonical_orders_and_read_models.sql` is NOT APPLIED to live Supabase. User App/Website checkout still calls `place_order_with_guest_token`, which is absent from the final project. Checkout pricing, delivery, tax/coupon, payment verification and mixed-basket rules remain unresolved; do not invent them.
