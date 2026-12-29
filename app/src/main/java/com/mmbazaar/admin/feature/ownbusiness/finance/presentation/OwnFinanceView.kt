@@ -192,6 +192,7 @@ class OwnFinanceView(context: Context, private val actions: Actions) : ScrollVie
     }
 
     private var currentExpenses: List<com.mmbazaar.admin.feature.ownbusiness.finance.domain.OwnExpense> = emptyList()
+    private var currentDeliveryExpenses: List<com.mmbazaar.admin.feature.ownbusiness.finance.domain.OwnDeliveryExpense> = emptyList()
 
     private fun showAddCollectionDialog() {
         val orderId = inputField("Own order ID")
@@ -237,6 +238,40 @@ class OwnFinanceView(context: Context, private val actions: Actions) : ScrollVie
         dialog.show()
     }
 
+    private fun showAddDeliveryExpenseDialog() {
+        val orderId = inputField("Own order ID")
+        val amount = inputField("প্রকৃত ডেলিভারি খরচ (৳)", InputType.TYPE_CLASS_NUMBER or InputType.TYPE_NUMBER_FLAG_DECIMAL)
+        val provider = inputField("Courier / provider (ঐচ্ছিক)")
+        val tracking = inputField("Tracking reference (ঐচ্ছিক)")
+        val note = inputField("নোট (ঐচ্ছিক)")
+        val fields = LinearLayout(context).apply {
+            orientation = LinearLayout.VERTICAL
+            setPadding(dp(20), dp(8), dp(20), dp(4))
+            listOf(orderId, amount, provider, tracking, note).forEach { addView(it, spaced()) }
+            addView(label("এখানে শুধু বাস্তবে courier/provider-কে দেওয়া খরচ লিখুন। Customer-এর delivery charge আলাদা এবং এখানে যোগ হবে না।", 12f, MUTED), spaced())
+        }
+        val dialog = AlertDialog.Builder(context).setTitle("প্রকৃত ডেলিভারি খরচ")
+            .setView(fields).setNegativeButton("বাতিল", null).setPositiveButton("সংরক্ষণ", null).create()
+        dialog.setOnShowListener {
+            dialog.getButton(AlertDialog.BUTTON_POSITIVE).setOnClickListener {
+                val cleanOrder = orderId.text.toString().trim()
+                val parsed = runCatching { java.math.BigDecimal(amount.text.toString().trim()) }.getOrNull()
+                when {
+                    cleanOrder.isBlank() -> orderId.error = "Own order ID লিখুন।"
+                    parsed == null || parsed <= java.math.BigDecimal.ZERO || parsed.scale() > 2 -> amount.error = "শূন্যের বেশি খরচ লিখুন (সর্বোচ্চ ২ দশমিক)।"
+                    else -> AlertDialog.Builder(context).setTitle("ডেলিভারি খরচ নিশ্চিত করুন")
+                        .setMessage("Order: " + cleanOrder + "\nActual cost: " + parsed.toPlainString() + "\nএটি customer delivery charge নয়।")
+                        .setNegativeButton("ফিরে যান", null)
+                        .setPositiveButton("নিশ্চিত ও সংরক্ষণ") { _, _ ->
+                            actions.recordDeliveryExpense(cleanOrder, parsed.toPlainString(), provider.text.toString(), tracking.text.toString(), note.text.toString())
+                            dialog.dismiss()
+                        }.show()
+                }
+            }
+        }
+        dialog.show()
+    }
+
     private fun inputField(hintText: String, type: Int = InputType.TYPE_CLASS_TEXT) =
         EditText(context).apply {
             hint = hintText
@@ -244,6 +279,22 @@ class OwnFinanceView(context: Context, private val actions: Actions) : ScrollVie
             setSingleLine(true)
             textSize = 15f
         }
+
+    private fun shareDeliveryExpenses() {
+        if (currentDeliveryExpenses.isEmpty()) return
+        val csv = buildString {
+            appendLine("id,order_id,amount,provider,tracking_ref,note,incurred_at")
+            currentDeliveryExpenses.forEach { expense ->
+                appendLine(listOf(expense.id, expense.orderId, expense.amount.toPlainString(), expense.provider, expense.trackingRef, expense.note, expense.incurredAt).joinToString(",") { csvCell(it) })
+            }
+        }
+        val intent = Intent(Intent.ACTION_SEND).apply {
+            type = "text/csv"
+            putExtra(Intent.EXTRA_SUBJECT, "MM BAZAAR Own Delivery Expenses")
+            putExtra(Intent.EXTRA_TEXT, csv)
+        }
+        context.startActivity(Intent.createChooser(intent, "Delivery expense report শেয়ার করুন"))
+    }
 
     private fun shareExpenseReport() {
         if (currentExpenses.isEmpty()) return
