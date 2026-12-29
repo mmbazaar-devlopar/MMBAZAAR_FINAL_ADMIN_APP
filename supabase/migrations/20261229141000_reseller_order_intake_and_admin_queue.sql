@@ -348,3 +348,46 @@ as $ select private.admin_get_reseller_orders($1,$2,$3) $$;
 
 revoke all on function public.admin_get_reseller_orders(text,integer,integer) from public,anon;
 grant execute on function public.admin_get_reseller_orders(text,integer,integer) to authenticated;
+
+create or replace function private.admin_get_reseller_dashboard()
+returns jsonb
+language plpgsql
+stable
+security definer
+set search_path = ''
+as $$
+declare
+  v_result jsonb;
+begin
+  if not private.is_admin() then
+    raise exception 'admin access required' using errcode='42501';
+  end if;
+
+  select jsonb_build_object(
+    'total_resellers',(select count(*) from reseller_business.resellers),
+    'active_resellers',(select count(*) from reseller_business.resellers where status='active'),
+    'pending_resellers',(select count(*) from reseller_business.resellers where status='pending'),
+    'published_products',(select count(*) from reseller_business.catalogue_products where published=true),
+    'eligible_assignments',(select count(*) from reseller_business.reseller_catalogue_access where eligible=true),
+    'submitted_orders',(select count(*) from reseller_business.orders where status='submitted'),
+    'pricing_configured',coalesce((select pricing_configured from reseller_business.policy_settings where id=true),false),
+    'delivery_configured',coalesce((select delivery_configured from reseller_business.policy_settings where id=true),false),
+    'payout_configured',coalesce((select payout_configured from reseller_business.policy_settings where id=true),false)
+  ) into v_result;
+
+  return v_result;
+end
+$$;
+
+revoke all on function private.admin_get_reseller_dashboard() from public,anon,authenticated;
+
+create or replace function public.admin_get_reseller_dashboard()
+returns jsonb
+language sql
+stable
+security definer
+set search_path = 'pg_catalog','public','private','pg_temp'
+as $$ select private.admin_get_reseller_dashboard() $$;
+
+revoke all on function public.admin_get_reseller_dashboard() from public,anon;
+grant execute on function public.admin_get_reseller_dashboard() to authenticated;
