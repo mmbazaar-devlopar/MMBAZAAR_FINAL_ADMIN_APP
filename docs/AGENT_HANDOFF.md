@@ -128,6 +128,7 @@ The owner explicitly corrected the execution order: do not continue Supplier wor
 ## Completed Own Business continuation slice — OWN-006 courier metadata projection
 - Confirmed the live `admin_get_orders()` function returns `SETOF orders`, so the projection includes the canonical `delivery_zone` and `courier_info` columns.
 - Extended `OwnOrder` and `SupabaseOwnOrderRepository` to map delivery zone and arbitrary saved courier metadata without assuming provider-specific key names.
+- Extended the same read model with existing `refund_status` and `refund_reason` columns; order detail and CSV show these fields without enabling refund processing or changing financial records.
 - Own Orders summary now counts orders with courier metadata and tracking-reference-like keys. Read-only order detail and CSV include the saved metadata.
 - Current live order data has no courier_info keys, so the interface reports no saved courier metadata rather than inventing a courier/tracking value.
 - Changed `OwnOrderContracts.kt`, `SupabaseOwnOrderRepository.kt`, `OwnOrdersView.kt`. No database/schema/policy change.
