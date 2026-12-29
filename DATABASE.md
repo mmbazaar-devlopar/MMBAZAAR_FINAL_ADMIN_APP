@@ -160,3 +160,10 @@ The authenticated catalogue projection also returns the configured delivery-char
 - The RPC revalidates every item product ID against `products.supplier_id='own'`, validates positive amount/method/reference/note, records `auth.uid()` and relies on the existing append-only collection table. Mixed/unclassified orders are rejected.
 - Android Own Finance now exposes a confirmation-gated collection entry form and calls the dedicated RPC. Successful writes refresh the collection ledger. Timeout/server-error outcomes block immediate resubmission until the ledger is refreshed and reconciled.
 - Recording a collection does not mark the order paid/delivered, calculate revenue/profit, or create a financial summary. Migration is NOT APPLIED to live Supabase; source is CODE COMPLETE / NOT VERIFIED.
+
+
+## Own Business inventory movement pagination — 2026-12-29
+
+- Added migration source `20261229157000_own_business_inventory_movement_pagination.sql` with an authenticated Product Manager-guarded paginated union of Own purchase and stock-adjustment events.
+- Every movement joins a product explicitly marked `supplier_id='own'`; supplier and unclassified movements are excluded. The Android Own Inventory screen now loads 50 movement rows at a time and supports load-more while keeping product stock metrics separate.
+- Migration is NOT APPLIED to live Supabase. Source is CODE COMPLETE / NOT VERIFIED.
