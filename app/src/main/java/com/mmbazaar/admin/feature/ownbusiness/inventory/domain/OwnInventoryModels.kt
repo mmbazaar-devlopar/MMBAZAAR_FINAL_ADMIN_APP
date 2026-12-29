@@ -15,9 +15,26 @@ data class OwnInventorySummary(
     val stockValue: BigDecimal
 )
 
+data class OwnInventoryMovement(
+    val id: String,
+    val productId: String,
+    val productTitle: String,
+    val type: String,
+    val quantity: Int,
+    val unitCost: BigDecimal,
+    val totalCost: BigDecimal?,
+    val stockBefore: Int?,
+    val stockAfter: Int?,
+    val vendorName: String = "",
+    val invoiceRef: String = "",
+    val reason: String = "",
+    val createdAt: String
+)
+
 data class OwnInventorySnapshot(
     val products: List<OwnInventoryProduct>,
-    val summary: OwnInventorySummary
+    val summary: OwnInventorySummary,
+    val movements: List<OwnInventoryMovement> = emptyList()
 )
 
 /** Pure projection of the verified backend stock-adjustment behavior. */
