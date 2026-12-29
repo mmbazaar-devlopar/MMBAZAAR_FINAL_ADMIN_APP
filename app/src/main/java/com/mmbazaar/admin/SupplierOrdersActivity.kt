@@ -244,6 +244,7 @@ class SupplierOrdersActivity : Activity() {
             val tracking = listOf(row.courier, row.trackingId).filter(String::isNotBlank).joinToString(" • ")
             if (tracking.isNotBlank()) card.addView(text("Tracking: $tracking", 12f, MUTED))
             card.addView(button("বিস্তারিত") { showDetails(row) }, LinearLayout.LayoutParams(-1, dp(42)).apply { topMargin = dp(6) })
+            card.addView(button("Tracking তথ্য সম্পাদনা") { editTrackingDetails(row) }, LinearLayout.LayoutParams(-1, dp(42)).apply { topMargin = dp(5) })
             list.addView(card)
         }
         if (hasMoreOrders) list.addView(button(if (loadingMore) "লোড হচ্ছে…" else "আরও অর্ডার লোড করুন") { loadMore() }.apply {
@@ -295,6 +296,71 @@ class SupplierOrdersActivity : Activity() {
             dialog.setNeutralButton("WhatsApp-এ অর্ডার পাঠান") { _, _ -> forwardToSupplier(row) }
         } else {
             body.append("\\n\\nForwarding বন্ধ: order terminal অথবা supplier order ইতোমধ্যে tracked।")
+        }
+        dialog.show()
+    }
+
+
+    private fun editTrackingDetails(row: SupplierOrderQueueItem) {
+        val supplierOrderId = EditText(this).apply {
+            hint = "Supplier order ID"
+            setSingleLine(true)
+            setText(row.supplierOrderId)
+        }
+        val courier = EditText(this).apply {
+            hint = "Courier / delivery provider"
+            setSingleLine(true)
+            setText(row.courier)
+        }
+        val trackingId = EditText(this).apply {
+            hint = "Tracking ID"
+            setSingleLine(true)
+            setText(row.trackingId)
+        }
+        val note = EditText(this).apply {
+            hint = "Internal note"
+            minLines = 2
+            maxLines = 4
+            setText(row.note)
+        }
+        val form = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            setPadding(dp(18), dp(8), dp(18), dp(8))
+            addView(supplierOrderId)
+            addView(courier)
+            addView(trackingId)
+            addView(note)
+            addView(text("এই সংরক্ষণে Supplier status পরিবর্তন হবে না।", 12f, MUTED))
+        }
+        val dialog = AlertDialog.Builder(this)
+            .setTitle("Supplier tracking তথ্য")
+            .setView(ScrollView(this).apply { addView(form) })
+            .setNegativeButton("বাতিল", null)
+            .setPositiveButton("সংরক্ষণ", null)
+            .create()
+        dialog.setOnShowListener {
+            dialog.getButton(AlertDialog.BUTTON_POSITIVE).setOnClickListener { saveButton ->
+                saveButton.isEnabled = false
+                scope.launch {
+                    runCatching {
+                        requireNotNull(app.supplierOrderRepository).updateTrackingDetails(
+                            orderId = row.orderId,
+                            supplierId = row.supplierId,
+                            supplierOrderId = supplierOrderId.text.toString(),
+                            courier = courier.text.toString(),
+                            trackingId = trackingId.text.toString(),
+                            note = note.text.toString()
+                        )
+                    }.onSuccess {
+                        dialog.dismiss()
+                        status.text = "Supplier tracking তথ্য সংরক্ষিত হয়েছে। Supplier status অপরিবর্তিত।"
+                        load()
+                    }.onFailure { failure ->
+                        saveButton.isEnabled = true
+                        status.text = "Tracking তথ্য সংরক্ষণ করা যায়নি: ${failure.message ?: "অজানা সমস্যা"}"
+                    }
+                }
+            }
         }
         dialog.show()
     }
