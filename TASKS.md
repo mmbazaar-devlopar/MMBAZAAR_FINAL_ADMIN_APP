@@ -109,3 +109,12 @@ Latest explicit owner decision → docs/BUSINESS_RULES.md → MASTER_INSTRUCTION
 - [ ] Complete fulfillment transitions only after explicit lifecycle policy is approved.
 
 Status: migration source CODE COMPLETE / NOT VERIFIED; checkout integration and live schema remain NOT COMPLETE.
+
+## Supplier tracking metadata — 2026-12-29
+
+- [x] Add Admin-guarded tracking-only RPC that preserves Supplier status.
+- [x] Add authenticated Android repository method and Supplier Orders tracking editor for supplier order ID, courier, tracking ID and internal note.
+- [ ] Apply migration after live database authorization.
+- [ ] Add lifecycle status changes only after owner-approved transition rules are documented.
+
+Status: source CODE COMPLETE / NOT VERIFIED; migration NOT APPLIED.
