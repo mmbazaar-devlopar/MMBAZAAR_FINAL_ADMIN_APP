@@ -439,3 +439,9 @@ Target Auth configuration now parses the configured URL and requires HTTPS, a no
 **Removed:** the unauthorized `.github/workflows/android-checks.yml`; premature post-sign-in Own Business routing and shell/session classes; routing-only BusinessPage test. The secure sign-in-only screen is restored. Products, Inventory, Purchases and Orders remain unrouted until server-side identity/authorization defects are fixed and verified. No backend/database/production changes.
 
 **Historical test evidence:** the pre-cleanup GitHub Actions run reported 88 unit tests and lint successful. This does not verify the cleanup commit. No APK was built. Cleanup-specific Gradle/JUnit/lint rerun remains NOT RUN at this checkpoint.
+
+## Latest continuation — OWN-005 malformed order-total guard (2026-12-29)
+
+Corrected `SupabaseOwnOrderRepository` so missing/null/non-numeric `total_amount` no longer silently becomes `0`. Invalid financial snapshots now fail the read with a clear parsing error; valid numeric values are retained. Added a regression test source for malformed numeric text. This prevents misleading zero-value order display and does not reinterpret order total as cash collection or revenue.
+
+Target commits: `9d14eb9e283ce33c93bddc1a4c70bc856b2d1cdd` and `d7f8a7a3cec2f0b4455206124a22b15f9c8c6dbb`. The Gradle Wrapper files are present on Target main, but repository tests were NOT RUN: this runtime has no local checkout, outbound GitHub network resolution fails, and Android SDK variables are unset. No backend/database/production changes and no APK build. OWN-005 remains IN PROGRESS / NOT VERIFIED / NOT ACCEPTED.
