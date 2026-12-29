@@ -868,3 +868,10 @@ Still incomplete: authenticated reseller account binding, client-safe per-resell
 
 
 - Added CSV sharing for the currently loaded/filtered Reseller order page, including reseller/customer/channel/status, product subtotal, recorded customer collections and product summary. The export does not label collected amounts as revenue or payout.
+
+## 2026-12-29 — Own Business finance isolation continuation
+
+- Replaced Own Finance's shared `public.expenses` repository path with dedicated `own_business.expenses` RPC contract.
+- Added Admin/Finance guarded, cursor-paginated read and validated add RPC migration source. Direct table/schema access is revoked; existing shared expense rows were not modified or copied.
+- Android repository and migration source are committed to main. Migration `20261229150000_own_business_isolated_expense_ledger.sql` is NOT APPLIED to live Supabase, so this integration is CODE COMPLETE / NOT VERIFIED and not live-ready.
+- Own Orders remains fail-closed because order item to product ownership cannot be established from the available live contract/data. No order ownership guess was introduced.
