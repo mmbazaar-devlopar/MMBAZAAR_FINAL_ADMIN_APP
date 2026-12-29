@@ -413,3 +413,12 @@ The owner requires silent autonomous execution. Do not send routine progress, mi
 Current read-only Own order/customer/collection projections are transitional adapters over shared `public.orders`; Own product/inventory/purchase data still originate in public-schema tables. They are not proof of final data independence.
 
 Resume with additive Own canonical data isolation: create Own-specific product/category/inventory/purchase/adjustment tables and guarded RPCs in `own_business`, preserve existing records, and design a neutral storefront integration for User App/Website. Do not destructively remove legacy tables or break existing clients. Canonical `own_business.orders/order_items` and checkout integration remain blocked until authoritative pricing, delivery, tax/coupon, payment verification and mixed-basket rules are settled.
+
+
+### Own Business canonical products and inventory — 2026-12-29
+
+- Canonical Own product source is now defined as `own_business.products`; Own product CRUD private RPCs target it. Existing `public.products` is retained as a neutral storefront projection for current User App/Website compatibility. Trigger mirrors inserts/updates only and refuses cross-owner ID collisions.
+- Canonical Own inventory ledgers are `own_business.inventory_purchases` and `own_business.inventory_adjustments`; purchase, stock-adjustment, inventory snapshot, purchase history and movement RPCs target them. Existing public tables are copied idempotently and preserved.
+- Own order/customer/collection attribution functions now validate against `own_business.products` rather than the storefront mirror.
+- Migrations `20261229159000`–`20261229159200` are NOT APPLIED to live Supabase. Android source uses preserved RPC names and remains CODE COMPLETE / NOT VERIFIED.
+- Remaining canonical Own data gap: `own_business.orders` / `order_items` and the User App/Website order intake contract. Current Admin read models still read legacy `public.orders` and exclude mixed/unclassified baskets. Checkout price, delivery, tax/coupon, payment verification and mixed-basket allocation must not be guessed.
