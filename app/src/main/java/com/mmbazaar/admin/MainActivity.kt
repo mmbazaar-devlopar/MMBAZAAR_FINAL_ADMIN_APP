@@ -27,8 +27,8 @@ import kotlinx.coroutines.cancel
 import kotlinx.coroutines.launch
 
 /**
- * Auth entry screen only. No business workspace is exposed until server-side
- * authorization and the required backend security corrections are verified.
+ * Auth entry screen. Business-sector routes remain guarded by the current
+ * fail-closed client policy and authoritative Supabase RLS.
  */
 class MainActivity : Activity() {
 
