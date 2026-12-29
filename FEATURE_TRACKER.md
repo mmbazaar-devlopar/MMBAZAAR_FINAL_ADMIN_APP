@@ -1081,3 +1081,6 @@ Status: CODE COMPLETE / NOT VERIFIED; backend migration NOT APPLIED.
 - [ ] Define and implement any later collection reconciliation, refund, payable or payout policies only after owner-approved rules.
 
 Status: source CODE COMPLETE / NOT VERIFIED; migration NOT APPLIED.
+
+- [x] Add CSV sharing for the currently loaded Reseller order page and expose recorded collection history in order details.
+- [x] Include configured delivery scope and the authenticated reseller's effective markup in the safe catalogue projection without exposing source base price or supplier cost.
