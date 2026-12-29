@@ -698,3 +698,13 @@ The new project was verified empty of application tables and migration history b
 **Still IN PROGRESS:** product create/update/delete RPCs; checkout/order RPCs and guest-token flows; order status/refund/courier/note RPCs; review/search/category-resolution RPCs; supplier API credential vault/management and ResellHat sync/backfill Edge Functions; notifications; complete reseller workflow; app configuration/cutover; end-to-end integration and runtime tests. Reseller payable records remain unconfirmed until settlement policy is approved. Supplier commission is not inferred; Earned Profit confirmation requires explicit supplier basis and amount. No customer/financial rows have been seeded.
 
 **Verification limitations:** SQL migrations applied and schema/security metadata queried. Edge Function deployment status verified, but no authenticated image-upload runtime test was possible because there are no admin accounts or product data. No Android build, Gradle/JUnit, device or APK test was run.
+
+## CORE-001 live authorization contract recheck — 2026-12-29
+
+**Status:** Admin identity contract `AUDITED` (server blocked-account predicate confirmed); staff identity read `BLOCKED` on current RLS policy; overall CORE-001 remains `IN PROGRESS`, `NOT VERIFIED`, `NOT ACCEPTED`.
+
+Fresh read-only inspection of the final Supabase project `bxffcrmelmrtircrmipp` corrected a stale earlier finding: `private.current_admin_role()` checks `users.is_blocked` before returning the role, and `private.is_admin()` delegates to it. Product/order/user role helpers also use this current role resolver. Therefore the old statement that `private.is_admin()` ignores blocked Admin status is no longer current.
+
+A distinct staff sign-in blocker was verified. `public.staff` has only `staff_admin_all`, guarded by `private.can_manage_staff()`, and no self-read policy. The Target `SupabaseAuthClient.findStaffAccessProfile()` requests the signed-in user's own staff row. A non-Admin staff user cannot satisfy the existing staff policy, so the resolver sees no staff row and denies access. `public.users` self-select policy does not grant staff-table access. Do not alter live RLS without owner approval. Admin identity path remains eligible for further implementation/testing; staff login requires an approved self-read RLS contract.
+
+Evidence: live function definitions for `private.current_admin_role`, `private.is_admin`, `private.can_manage_products`, `private.can_manage_orders`, `private.can_manage_users`; current RLS policy definitions for `public.users` and `public.staff`; authenticated table grants. No backend mutation, authenticated user test or app runtime test was performed.
