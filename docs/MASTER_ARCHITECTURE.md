@@ -39,7 +39,17 @@ This is a single Android application. Feature independence means bounded ownersh
 
 ## 3. Business domains and ownership
 
-### 3.1 MM BAZAAR — Own Business
+### 3.0 Strict sector independence — binding owner decision (2026-12-29)
+
+Each of the three sectors is a complete, separate business workspace. Separation covers dashboards, products/catalogues, orders, customers, operations, reports, finance, collections/payables/settlements, expenses/costs, refunds/adjustments, settings, data access, domain rules, screen state, navigation and permissions wherever applicable. A sector must not borrow another sector's business feature implementation or show its records as its own.
+
+Only business-neutral technical foundations may be shared: app shell, authentication/session plumbing, design system, generic UI primitives, transport utilities, logging and other neutral infrastructure. Shared code must contain no cross-sector business decisions.
+
+Each sector must have its own dashboard and sector-owned feature entry points/contracts. Backend isolation must be enforced through verified ownership fields, RLS/authorization and guarded operations. UI-only filtering is insufficient. Global/unclassified records cannot be assumed to belong to Own Business. A separately authorized Global Overview, if present, is additional to and never replaces the three sector dashboards.
+
+If a capability does not apply to a sector, declare it not applicable rather than silently sharing another sector's screen or workflow. Existing cross-sector shared business screens/repositories must be separated before the affected feature is accepted as complete.
+
+## 3.1 MM BAZAAR — Own Business
 Own Business owns its catalogue, inventory, stock movements, purchases/costs, sales, customer collections, refunds/adjustments, delivery costs and profit. It must not treat Supplier or Reseller ledgers as its own.
 
 ### 3.2 MM BAZAAR (Supplier)
