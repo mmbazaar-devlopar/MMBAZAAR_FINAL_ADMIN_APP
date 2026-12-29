@@ -940,3 +940,10 @@ Still incomplete: authenticated reseller account binding, client-safe per-resell
 - User App and Website checkout code call `place_order_with_guest_token` and send item product IDs in each cart item's `id` field. The final Supabase project currently has no function with this name; live product/order tables are empty.
 - Current Own Orders/Customers/Finance read projections are transitional, read-only compatibility adapters over `public.orders` and include only complete all-Own baskets. They do not satisfy the final independent `own_business.orders` store or live checkout integration.
 - A new versioned server-side intake contract and User App/Website adoption are required. Delivery charge, tax, coupon, payment verification and mixed-basket split rules must not be guessed. No external client repository was modified.
+
+
+## Remaining Own Business canonical data isolation
+
+- Own product catalogue and stock fields still originate in shared `public.products` filtered by `supplier_id='own'`; Own purchase/adjustment events remain in public-schema tables. This is not the final required `own_business` data namespace.
+- Own order/customer/collection projections remain transitional read-only joins to `public.orders`; canonical `own_business.orders` and `own_business.order_items` plus User App/Website intake integration are still required.
+- Next safe code task: design additive Own canonical product/category/inventory/purchase/adjustment schema and guarded RPCs, preserve existing data, and plan neutral storefront projection. No destructive migration or client breakage.
