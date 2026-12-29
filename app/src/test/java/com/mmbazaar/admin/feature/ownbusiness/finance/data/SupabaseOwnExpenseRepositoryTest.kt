@@ -40,6 +40,7 @@ class SupabaseOwnExpenseRepositoryTest {
         assertEquals("/rest/v1/expenses", request.pathAndQuery)
         assertTrue(request.body!!.contains("\"title\":\"Courier\""))
         assertTrue(request.body!!.contains("\"by\":\"admin-1\""))
+        assertTrue(request.body!!.contains("created_by"))
         assertEquals("return=minimal", request.headers["Prefer"])
     }
 
