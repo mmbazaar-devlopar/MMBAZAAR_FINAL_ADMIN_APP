@@ -19,7 +19,9 @@ class OwnFinanceControllerTest {
         val rows = mutableListOf<OwnExpense>()
         var failRefresh = false
         var addCalls = 0
+        val pageOffsets = mutableListOf<Int>()
         override suspend fun fetchExpensesPage(offset: Int, limit: Int): List<OwnExpense> {
+            pageOffsets += offset
             if (failRefresh) error("refresh failed")
             return rows.drop(offset).take(limit)
         }
@@ -67,13 +69,33 @@ class OwnFinanceControllerTest {
     @Test fun searchFiltersExpenseRows() = runBlocking {
         val repository = FakeRepository()
         repository.rows += OwnExpense("e1", "Courier", BigDecimal("50"), "admin", "2026-12-29T03:00:00Z")
-        repository.rows += OwnExpense("e2", "Packaging", BigDecimal("20"), "admin", Instant.parse("2026-12-29T03:00:00Z"))
+        repository.rows += OwnExpense("e2", "Packaging", BigDecimal("20"), "manager", "2026-12-29T03:00:00Z")
         val scope = CoroutineScope(SupervisorJob() + Dispatchers.Unconfined)
         try {
             val controller = OwnFinanceController(repository, scope)
             controller.load()
             controller.search("pack")
             assertEquals(listOf("Packaging"), controller.state.value.visibleExpenses.map { it.title })
+        } finally { scope.cancel() }
+    }
+
+    @Test fun paginationAppendsNextPageAndStopsAtEnd() = runBlocking {
+        val repository = FakeRepository().apply {
+            repeat(51) { index ->
+                rows += OwnExpense("e$index", "Expense $index", BigDecimal("10"), "admin", "2026-12-29T03:00:00Z")
+            }
+        }
+        val scope = CoroutineScope(SupervisorJob() + Dispatchers.Unconfined)
+        try {
+            val controller = OwnFinanceController(repository, scope)
+            controller.load()
+            assertEquals(50, controller.state.value.expenses.size)
+            assertTrue(controller.state.value.hasMore)
+            controller.loadMore()
+            assertEquals(51, controller.state.value.expenses.size)
+            assertFalse(controller.state.value.hasMore)
+            controller.loadMore()
+            assertEquals(listOf(0, 50), repository.pageOffsets)
         } finally { scope.cancel() }
     }
 }
