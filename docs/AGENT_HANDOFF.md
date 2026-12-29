@@ -465,3 +465,13 @@ The preceding GitHub Actions run reported 88 unit tests and lint success on the 
 - Repository JUnit/Gradle and Android checks NOT RUN. Gradle wrapper exists in Target main, but no local checkout can be obtained in this runtime (GitHub DNS/network unavailable) and Android SDK is absent.
 - No backend/database/production mutation; no APK build. Orders remains read-only and unrouted pending server-side auth remediation. OWN-005 is not verified or accepted.
 - Next: continue safe feature work that does not expose business screens or require the blocked live authorization change; run wrapper/JUnit/build checks in a connected Android build environment.
+
+## Latest continuation — Own Orders identity and pagination (2026-12-29)
+
+- Orders adapter now rejects rows with missing/blank IDs; it no longer silently drops malformed order rows.
+- Required `total_amount` now fails closed when missing, null or non-numeric; legitimate numeric zero is still accepted.
+- Added regression test source for malformed/missing/null totals, missing order ID, and a 501-order two-page case asserting Range `0-499` and `500-999`.
+- Target commits: `55f107c888560bb2c67f0ea7023fc4de67265683`, `c3a3581c4c62f1607b7a30b4f61967c0e01177b8`.
+- Java 21 is present, but Gradle executable, local wrapper script/JAR and Android SDK are absent. Repository JUnit/Android build NOT RUN.
+- No backend/database/production change; no APK build. Orders remains read-only/unrouted. OWN-005 remains NOT VERIFIED / NOT ACCEPTED.
+- Next: continue independent Own Business work that does not assume payment collection or change live authorization; keep workspace closed until server-side blocked-admin enforcement is remediated and verified.
