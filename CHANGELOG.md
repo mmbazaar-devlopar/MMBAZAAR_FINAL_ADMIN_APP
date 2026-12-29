@@ -311,3 +311,9 @@
 - Tightened the login card's vertical padding and internal spacing, and reduced its gap below the brand header to lift the form.
 - Added subtle 3D-style shadowing to bold login text and the MM BAZAAR wordmark, plus elevation on the official logo.
 - No authentication, session, biometric or database behavior changed. Build/device verification pending.
+
+
+## 2026-12-30 — Fix clipped biometric login action
+- Added a fill-viewport scroll container around the login screen so content is not cut off on shorter displays.
+- Tuned biometric button typography and padding to keep the Bengali label centered on one line.
+- No authentication or biometric session logic changed. Build/device verification pending.
