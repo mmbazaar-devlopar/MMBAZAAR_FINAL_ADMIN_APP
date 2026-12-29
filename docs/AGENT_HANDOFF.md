@@ -101,7 +101,7 @@ The earlier all-orders operational dashboard was narrowed on 2026-12-29 after th
 
 ## Completed checkpoint — SUP-001 Supplier Management
 
-Supplier profile CRUD and isolated Supplier Business routing are CODE COMPLETE / NOT VERIFIED. Secure API credential management and supplier-specific configuration remain BLOCKED until a server-side secret/API contract and verified supplier agreements exist.
+Supplier profile CRUD, isolated Supplier Business routing and explicit markup percentage configuration are CODE COMPLETE / NOT VERIFIED. Secure API credential management, provider sync and agreement-dependent settlement configuration remain BLOCKED until server-side contracts and verified supplier agreements exist.
 
 ## Completed checkpoint — SUP-002 Supplier Product Catalogue
 
