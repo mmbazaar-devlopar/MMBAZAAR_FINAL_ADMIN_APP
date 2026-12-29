@@ -241,3 +241,11 @@ Continue by implementing the rest of Reseller entirely inside its own code root 
 - Source refresh preserves Reseller-controlled markup, delivery override and publication. Source inactive status automatically unpublishes the Reseller projection. Do not automatically delete Reseller records when a source disappears; deletion/revocation contract is still undefined.
 - `ResellerBusinessActivity` exposes the Own + Supplier sync action on the Catalogue screen. `AdminApplication` composes the neutral sync adapter separately.
 - Applied migrations: `20261229112000_reseller_source_snapshot_sync.sql`, `20261229113000_reseller_source_deactivation_guard.sql`. Next: implement downstream Reseller App/Website catalogue publication and secure source removal/revocation reconciliation, then Reseller profiles and order intake.
+
+## Latest continuation: Reseller profile management
+- Added `reseller_business.resellers` and `reseller_business.reseller_status_history` through migration `20261229120000_reseller_profile_management.sql` on approved project `bxffcrmelmrtircrmipp`.
+- Profile fields: display name, phone, WhatsApp, email, address, Admin notes, lifecycle status. Statuses: pending, approved, active, suspended, rejected.
+- Admin-only RPCs: `admin_get_reseller_profiles()` and `admin_save_reseller_profile(jsonb)`. Direct authenticated table access is revoked; RLS enabled.
+- Android files under `feature/resellerbusiness/profiles/` provide domain state, Supabase repository, controller and profile/status UI. `ResellerBusinessActivity` adds a dedicated Reseller tab; `AdminApplication` injects the independent repository.
+- No payout credentials or sensitive payout account details were added. Existing records were not migrated or modified.
+- Next: add profile editing/history UI, account onboarding/auth linkage, then catalogue eligibility editing and downstream publication contract. Continue without repeating completed catalogue/policy work.
