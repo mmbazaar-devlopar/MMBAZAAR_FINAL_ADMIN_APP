@@ -1015,3 +1015,14 @@ Still incomplete: authenticated reseller account binding, client-safe per-resell
 - Migration is NOT APPLIED and code is NOT VERIFIED. No live database mutation or tests/builds were run.
 - Supplier Orders now displays the immutable per-product delivery-charge snapshot and aggregate Supplier delivery amount on order details; tracking metadata can be edited without changing lifecycle status.
 - Supplier Catalogue now has an Admin-guarded active/inactive visibility toggle for supplier-owned products. The RPC explicitly rejects Own products and does not alter historical orders.
+
+
+## Shared User App and Website connection checkpoint — 2026-12-29
+
+- The Admin App already targets the approved Supabase project `bxffcrmelmrtircrmipp` through `app/build.gradle.kts`.
+- User App central client `core/core-network/src/main/java/com/mmbazaar/user/core/network/Supabase.kt` was switched from the former project to the approved project and its current publishable key.
+- Website central client `src/services/supabase.ts` was switched to the approved project; deployment overrides are supported through `VITE_SUPABASE_URL` and `VITE_SUPABASE_PUBLISHABLE_KEY`.
+- Both changes are source-only and not build-verified; no deployment was triggered.
+- Current shared backend contains the expected storefront tables, but `products`, `categories`, `banners`, `settings`, `coupons` and `orders` each currently have zero rows.
+- The customer-facing legacy order RPC contract is absent from the target backend: `place_order_with_guest_token`, `get_my_orders_safe`, `get_guest_orders_with_token`, `cancel_guest_order_with_token` and `track_order_by_phone_and_code`. Therefore shared-project configuration is connected in source, but catalogue population, checkout, order history/tracking and end-to-end Admin synchronization are NOT COMPLETE.
+- No live database schema, RLS, data, hosting configuration or deployment secret was changed. Next integration work: map and implement the new customer checkout/order contracts against approved business rules and the existing target order schema, then connect catalogue/category administration and verify the User App, Website and Admin App together when build/test authorization resumes.
