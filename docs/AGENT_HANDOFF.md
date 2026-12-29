@@ -554,3 +554,11 @@ Reseller policy is intentionally unconfigured (`reseller_business.policy_setting
 - Website code path is `useCatalog` → `api.getCatalog()` → `reseller_get_my_catalogue`. It is correctly scoped to active Auth-bound reseller accounts and returns only published catalogue products with eligible per-reseller access and configured price/delivery. It is not a public global product feed.
 - Fixed Admin `ResellerSourceCatalogueSync` to call `admin_get_supplier_products(p_offset,p_limit)` with 50-row bounded pages; old no-argument overload was being used and did not use the new bounded RPC. Commit `77b62106b129705ed7943d3cee6e4e7eaa86ccad`. Own source remains Range-paged. Build workflow `52513414832` was in progress at checkpoint.
 - No live product sync or data writes were run: sync requires an authenticated Admin session. Next: finish build; in Admin run Reseller Business → Catalogue → `Own + Supplier থেকে পণ্য Sync`; configure pricing and delivery policy; publish selected source snapshots; website signup creates a pending profile, then Admin must bind its Auth user ID and activate it; finally use `পণ্য বরাদ্দ` to enable published products for that reseller. Do not auto-publish or invent prices/delivery defaults.
+
+
+## Latest UI checkpoint — authenticated Home (2026-12-29)
+- Implemented the owner-approved dashboard composition in `BusinessSectorActivity.kt`: branded header, welcome message, four neutral system cards, structural overview chart and five bottom-navigation destinations.
+- Home no longer displays sector cards or operational tool lists. Own, Supplier and Reseller tabs route to their existing independent workspace entry points. Admin opens a permission-filtered menu with Global Overview, People & Permissions, Activity & Alerts and Sign out.
+- The chart is explicitly described as a structural visual, not sales/revenue data. Do not interpret its decorative lines as live business metrics.
+- Commits: `04b315a8f2d69976fc92b6b96d2490b59b9eb40d`, `3a04aa2c808533c02eaf8c8845ca32b125948b29`.
+- Status: **CODE UPDATED / NOT VERIFIED**. Testing/build/device verification remains paused by owner instruction.
