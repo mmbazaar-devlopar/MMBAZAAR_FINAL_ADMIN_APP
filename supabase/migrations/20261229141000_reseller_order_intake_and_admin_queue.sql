@@ -55,6 +55,22 @@ create table if not exists reseller_business.order_status_history (
   changed_by uuid references auth.users(id)
 );
 
+
+create table if not exists reseller_business.customer_collection_events (
+  id uuid primary key default gen_random_uuid(),
+  order_id uuid not null references reseller_business.orders(id) on delete restrict,
+  amount numeric(14,2) not null check (amount > 0),
+  payment_method text not null check (length(btrim(payment_method)) between 2 and 80),
+  reference text not null default '' check (length(reference) <= 200),
+  note text not null default '' check (length(note) <= 2000),
+  received_at timestamptz not null default now(),
+  recorded_by uuid not null references auth.users(id)
+);
+create index if not exists reseller_customer_collection_order_idx
+  on reseller_business.customer_collection_events(order_id,received_at desc);
+alter table reseller_business.customer_collection_events enable row level security;
+revoke all on reseller_business.customer_collection_events from public,anon,authenticated;
+
 alter table reseller_business.orders enable row level security;
 alter table reseller_business.order_items enable row level security;
 alter table reseller_business.order_status_history enable row level security;
@@ -311,7 +327,20 @@ begin
           'product_subtotal_snapshot',i.product_subtotal_snapshot
         ) order by i.created_at,i.id)
         from reseller_business.order_items i where i.order_id=o.id
-      ),'[]'::jsonb) as items
+      ),'[]'::jsonb) as items,
+      coalesce((
+        select sum(c.amount)
+        from reseller_business.customer_collection_events c
+        where c.order_id=o.id
+      ),0) as customer_collected_total,
+      coalesce((
+        select jsonb_agg(jsonb_build_object(
+          'id',c.id,'amount',c.amount,'payment_method',c.payment_method,
+          'reference',c.reference,'note',c.note,'received_at',c.received_at
+        ) order by c.received_at desc,c.id)
+        from reseller_business.customer_collection_events c
+        where c.order_id=o.id
+      ),'[]'::jsonb) as collections
     from reseller_business.orders o
     join reseller_business.resellers r on r.id=o.reseller_id
     where v_search is null
@@ -391,3 +420,71 @@ as $$ select private.admin_get_reseller_dashboard() $$;
 
 revoke all on function public.admin_get_reseller_dashboard() from public,anon;
 grant execute on function public.admin_get_reseller_dashboard() to authenticated;
+
+create or replace function private.admin_record_reseller_customer_collection(
+  p_order_id uuid,
+  p_amount numeric,
+  p_payment_method text,
+  p_reference text default '',
+  p_note text default ''
+)
+returns uuid
+language plpgsql
+security definer
+set search_path = ''
+as $$
+declare
+  v_id uuid;
+  v_method text := nullif(btrim(coalesce(p_payment_method,'')),'');
+begin
+  if not private.is_admin() then
+    raise exception 'admin access required' using errcode='42501';
+  end if;
+  if p_order_id is null or not exists(
+    select 1 from reseller_business.orders where id=p_order_id
+  ) then
+    raise exception 'reseller order not found';
+  end if;
+  if p_amount is null or p_amount<=0 then
+    raise exception 'collected amount must be greater than zero';
+  end if;
+  if v_method is null or length(v_method)>80 then
+    raise exception 'payment method is required';
+  end if;
+  if length(coalesce(p_reference,''))>200 or length(coalesce(p_note,''))>2000 then
+    raise exception 'collection reference or note is too long';
+  end if;
+
+  insert into reseller_business.customer_collection_events(
+    order_id,amount,payment_method,reference,note,received_at,recorded_by
+  ) values(
+    p_order_id,round(p_amount,2),v_method,
+    coalesce(p_reference,''),coalesce(p_note,''),now(),auth.uid()
+  ) returning id into v_id;
+
+  return v_id;
+end
+$$;
+
+revoke all on function private.admin_record_reseller_customer_collection(uuid,numeric,text,text,text)
+  from public,anon,authenticated;
+
+create or replace function public.admin_record_reseller_customer_collection(
+  p_order_id uuid,
+  p_amount numeric,
+  p_payment_method text,
+  p_reference text default '',
+  p_note text default ''
+)
+returns uuid
+language sql
+security definer
+set search_path = 'pg_catalog','public','private','pg_temp'
+as $$
+  select private.admin_record_reseller_customer_collection($1,$2,$3,$4,$5)
+$$;
+
+revoke all on function public.admin_record_reseller_customer_collection(uuid,numeric,text,text,text)
+  from public,anon;
+grant execute on function public.admin_record_reseller_customer_collection(uuid,numeric,text,text,text)
+  to authenticated;
