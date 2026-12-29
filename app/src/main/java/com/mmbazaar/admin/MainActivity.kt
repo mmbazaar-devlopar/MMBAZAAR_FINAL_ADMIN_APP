@@ -8,13 +8,19 @@ import android.graphics.drawable.GradientDrawable
 import android.os.Build
 import android.os.Bundle
 import android.text.InputType
+import android.text.method.HideReturnsTransformationMethod
+import android.text.method.PasswordTransformationMethod
 import android.view.Gravity
 import android.view.View
 import android.view.WindowInsets
 import android.widget.Button
 import android.widget.EditText
+import android.widget.ImageButton
 import android.widget.LinearLayout
 import android.widget.TextView
+import androidx.biometric.BiometricManager
+import androidx.biometric.BiometricPrompt
+import androidx.core.content.ContextCompat
 import com.mmbazaar.admin.core.auth.AdminSessionState
 import com.mmbazaar.admin.core.security.AdminAccessPolicy
 import com.mmbazaar.admin.core.security.AdminAction
@@ -24,28 +30,26 @@ import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.cancel
 import kotlinx.coroutines.launch
 
-/** Compact sign-in screen. Authentication and access policy remain unchanged. */
+/** Compact sign-in with password visibility and biometric session unlock. */
 class MainActivity : Activity() {
     private val activityScope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
     private var sessionCoordinator: com.mmbazaar.admin.core.auth.AdminSessionCoordinator? = null
     private var workspaceOpened = false
+    private var passwordVisible = false
     private lateinit var statusText: TextView
     private lateinit var emailInput: EditText
     private lateinit var passwordInput: EditText
+    private lateinit var passwordEyeButton: ImageButton
     private lateinit var signInButton: Button
+    private lateinit var biometricButton: Button
     private lateinit var signOutButton: Button
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         sessionCoordinator = (application as AdminApplication).authRuntime?.sessionCoordinator
         buildScreen()
-        if (sessionCoordinator == null) renderConfigurationMissing() else {
-            render(AdminSessionState.Resolving)
-            activityScope.launch {
-                val state = sessionCoordinator?.restoreSession() ?: AdminSessionState.Failed
-                runOnUiThread { render(state) }
-            }
-        }
+        if (sessionCoordinator == null) renderConfigurationMissing()
+        else render(AdminSessionState.SignedOut)
     }
 
     override fun onDestroy() {
@@ -92,8 +96,31 @@ class MainActivity : Activity() {
         emailInput = input("আপনার ইমেইল ঠিকানা", InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_VARIATION_EMAIL_ADDRESS)
         card.addView(emailInput, fieldParams())
         card.addView(fieldLabel("পাসওয়ার্ড"))
-        passwordInput = input("আপনার পাসওয়ার্ড", InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_VARIATION_PASSWORD)
-        card.addView(passwordInput, fieldParams())
+
+        val passwordRow = LinearLayout(this).apply {
+            orientation = LinearLayout.HORIZONTAL
+            gravity = Gravity.CENTER_VERTICAL
+            background = rounded(Color.rgb(247, 249, 252), dp(11)).apply {
+                setStroke(dp(1), Color.rgb(226, 232, 240))
+            }
+        }
+        passwordInput = input("আপনার পাসওয়ার্ড", InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_VARIATION_PASSWORD).apply {
+            background = null
+            setPadding(dp(13), 0, dp(5), 0)
+            transformationMethod = PasswordTransformationMethod.getInstance()
+        }
+        passwordRow.addView(passwordInput, LinearLayout.LayoutParams(0, -1, 1f))
+        passwordEyeButton = ImageButton(this).apply {
+            setImageResource(R.drawable.ic_password_eye_off)
+            contentDescription = "পাসওয়ার্ড দেখান"
+            background = rounded(Color.TRANSPARENT, dp(10))
+            scaleType = ImageButton.ScaleType.CENTER_INSIDE
+            setPadding(dp(12), dp(10), dp(12), dp(10))
+            setOnClickListener { togglePasswordVisibility() }
+        }
+        passwordRow.addView(passwordEyeButton, LinearLayout.LayoutParams(dp(48), dp(48)))
+        card.addView(passwordRow, fieldParams())
+
         signInButton = Button(this).apply {
             text = "সাইন ইন"; isAllCaps = false; textSize = 15f
             setTextColor(NAVY); typeface = Typeface.DEFAULT_BOLD
@@ -101,6 +128,16 @@ class MainActivity : Activity() {
             setOnClickListener { submitSignIn() }
         }
         card.addView(signInButton, LinearLayout.LayoutParams(-1, dp(50)).apply { topMargin = dp(5) })
+
+        biometricButton = Button(this).apply {
+            text = "⌁  ফিঙ্গারপ্রিন্ট দিয়ে প্রবেশ"; isAllCaps = false; textSize = 13f
+            setTextColor(NAVY); typeface = Typeface.DEFAULT_BOLD
+            background = rounded(Color.rgb(237, 244, 249), dp(13))
+            setOnClickListener { unlockWithBiometric() }
+        }
+        card.addView(biometricButton, LinearLayout.LayoutParams(-1, dp(48)).apply { topMargin = dp(9) })
+        updateBiometricAvailability()
+
         signOutButton = Button(this).apply {
             text = "সাইন আউট"; isAllCaps = false; visibility = View.GONE
             setOnClickListener { submitSignOut() }
@@ -111,6 +148,73 @@ class MainActivity : Activity() {
         })
         applyInsets(page)
         setContentView(page)
+    }
+
+    private fun togglePasswordVisibility() {
+        val cursor = passwordInput.selectionStart.coerceAtLeast(0)
+        passwordVisible = !passwordVisible
+        passwordInput.transformationMethod = if (passwordVisible)
+            HideReturnsTransformationMethod.getInstance()
+        else PasswordTransformationMethod.getInstance()
+        passwordInput.setSelection(cursor.coerceAtMost(passwordInput.text?.length ?: 0))
+        passwordEyeButton.setImageResource(
+            if (passwordVisible) R.drawable.ic_password_eye else R.drawable.ic_password_eye_off
+        )
+        passwordEyeButton.contentDescription =
+            if (passwordVisible) "পাসওয়ার্ড লুকান" else "পাসওয়ার্ড দেখান"
+    }
+
+    private fun updateBiometricAvailability() {
+        val result = BiometricManager.from(this).canAuthenticate(BiometricManager.Authenticators.BIOMETRIC_STRONG)
+        biometricButton.isEnabled = result == BiometricManager.BIOMETRIC_SUCCESS
+        biometricButton.alpha = if (biometricButton.isEnabled) 1f else .55f
+        if (!biometricButton.isEnabled) {
+            biometricButton.text = "ফিঙ্গারপ্রিন্ট সেটআপ করে নিন"
+            biometricButton.contentDescription = "ডিভাইসে ফিঙ্গারপ্রিন্ট সেটআপ প্রয়োজন"
+        }
+    }
+
+    private fun unlockWithBiometric() {
+        val coordinator = sessionCoordinator ?: return
+        val availability = BiometricManager.from(this).canAuthenticate(BiometricManager.Authenticators.BIOMETRIC_STRONG)
+        if (availability != BiometricManager.BIOMETRIC_SUCCESS) {
+            statusText.text = "এই ডিভাইসে ফিঙ্গারপ্রিন্ট প্রস্তুত নেই। পাসওয়ার্ড দিয়ে প্রবেশ করুন।"
+            updateBiometricAvailability()
+            return
+        }
+        val executor = ContextCompat.getMainExecutor(this)
+        val prompt = BiometricPrompt(this, executor, object : BiometricPrompt.AuthenticationCallback() {
+            override fun onAuthenticationSucceeded(result: BiometricPrompt.AuthenticationResult) {
+                super.onAuthenticationSucceeded(result)
+                statusText.text = "ফিঙ্গারপ্রিন্ট যাচাই হয়েছে। সেশন খোঁজা হচ্ছে…"
+                activityScope.launch {
+                    val state = coordinator.restoreSession()
+                    runOnUiThread {
+                        if (state == AdminSessionState.SignedOut || state == AdminSessionState.Failed) {
+                            statusText.text = "সংরক্ষিত Admin সেশন পাওয়া যায়নি। পাসওয়ার্ড দিয়ে প্রবেশ করুন।"
+                            showLoginControls()
+                        } else render(state)
+                    }
+                }
+            }
+
+            override fun onAuthenticationError(errorCode: Int, errString: CharSequence) {
+                super.onAuthenticationError(errorCode, errString)
+                statusText.text = "ফিঙ্গারপ্রিন্ট যাচাই সম্পন্ন হয়নি। পাসওয়ার্ড দিয়ে প্রবেশ করতে পারেন।"
+            }
+
+            override fun onAuthenticationFailed() {
+                super.onAuthenticationFailed()
+                statusText.text = "ফিঙ্গারপ্রিন্ট মেলেনি। আবার চেষ্টা করুন।"
+            }
+        })
+        val info = BiometricPrompt.PromptInfo.Builder()
+            .setTitle("MM BAZAAR Admin Unlock")
+            .setSubtitle("ফিঙ্গারপ্রিন্ট দিয়ে আপনার সংরক্ষিত Admin সেশন খুলুন")
+            .setAllowedAuthenticators(BiometricManager.Authenticators.BIOMETRIC_STRONG)
+            .setNegativeButtonText("পাসওয়ার্ড ব্যবহার করুন")
+            .build()
+        prompt.authenticate(info)
     }
 
     private fun submitSignIn() {
@@ -124,7 +228,14 @@ class MainActivity : Activity() {
         render(AdminSessionState.Resolving)
         activityScope.launch {
             val state = coordinator.signIn(email, password)
-            runOnUiThread { passwordInput.setText(""); render(state) }
+            runOnUiThread {
+                passwordInput.setText("")
+                passwordVisible = false
+                passwordInput.transformationMethod = PasswordTransformationMethod.getInstance()
+                passwordEyeButton.setImageResource(R.drawable.ic_password_eye_off)
+                passwordEyeButton.contentDescription = "পাসওয়ার্ড দেখান"
+                render(state)
+            }
         }
     }
 
@@ -140,7 +251,8 @@ class MainActivity : Activity() {
     private fun renderConfigurationMissing() {
         statusText.text = "নিরাপদ build configuration পাওয়া যায়নি।"
         emailInput.visibility = View.GONE; passwordInput.visibility = View.GONE
-        signInButton.visibility = View.GONE; signOutButton.visibility = View.GONE
+        signInButton.visibility = View.GONE; biometricButton.visibility = View.GONE
+        signOutButton.visibility = View.GONE
     }
 
     private fun render(state: AdminSessionState) {
@@ -168,7 +280,8 @@ class MainActivity : Activity() {
                 } else {
                     statusText.text = "এই অ্যাকাউন্টে workspace অনুমতি নেই।"
                     emailInput.visibility = View.GONE; passwordInput.visibility = View.GONE
-                    signInButton.visibility = View.GONE; signOutButton.visibility = View.VISIBLE
+                    signInButton.visibility = View.GONE; biometricButton.visibility = View.GONE
+                    signOutButton.visibility = View.VISIBLE
                     signOutButton.isEnabled = true
                 }
             }
@@ -185,13 +298,19 @@ class MainActivity : Activity() {
 
     private fun showLoginControls() {
         emailInput.visibility = View.VISIBLE; passwordInput.visibility = View.VISIBLE
-        signInButton.visibility = View.VISIBLE; signOutButton.visibility = View.GONE
+        signInButton.visibility = View.VISIBLE; biometricButton.visibility = View.VISIBLE
+        signOutButton.visibility = View.GONE
         setActionsEnabled(true)
+        updateBiometricAvailability()
     }
 
     private fun setActionsEnabled(enabled: Boolean) {
         emailInput.isEnabled = enabled; passwordInput.isEnabled = enabled
-        signInButton.isEnabled = enabled; signOutButton.isEnabled = enabled
+        passwordEyeButton.isEnabled = enabled
+        signInButton.isEnabled = enabled
+        biometricButton.isEnabled = enabled && BiometricManager.from(this)
+            .canAuthenticate(BiometricManager.Authenticators.BIOMETRIC_STRONG) == BiometricManager.BIOMETRIC_SUCCESS
+        signOutButton.isEnabled = enabled
         signInButton.alpha = if (enabled) 1f else .6f
     }
 
