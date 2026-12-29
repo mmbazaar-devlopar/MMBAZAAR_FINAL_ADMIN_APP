@@ -1032,3 +1032,15 @@ This is a partial implementation milestone, not Reseller model completion. **NOT
 Status: implemented Admin profile/catalogue/eligibility slice **CODE COMPLETE / NOT VERIFIED**. Reseller Business as a whole remains **CODE IN PROGRESS**. No tests/builds/lint/device checks run under owner instruction.
 
 Read-only integration mapping note: the inspected `MM_BAZAAR_USER_APP` is the customer User App and `MM_BAZAAR_WEBSITE` is the customer storefront. Their current source trees did not provide a dedicated Reseller App or a verified reseller-specific catalogue/order contract. Reference repositories were not modified.
+
+
+## Reseller authenticated identity and safe catalogue projection — 2026-12-29
+
+- [x] Add explicit Auth User UUID binding field to Admin-managed Reseller profile model, repository, controller and UI.
+- [x] Preserve bound identity during profile status changes; do not infer identity from phone/email.
+- [x] Author additive migration for unique `reseller_business.resellers.auth_user_id` binding and Admin-side validation of existing unblocked customer identities; reject staff identities.
+- [x] Author trusted active-reseller resolver based on `auth.uid()` and a scoped catalogue RPC returning only published/eligible customer-facing rows, price and delivery charge.
+- [ ] Obtain required live-access/security approval and apply `20261229140000_reseller_account_binding_and_catalogue_projection.sql` to approved Supabase project.
+- [ ] Integrate the RPC into the actual Reseller App and Reseller Website after their dedicated client contracts are available.
+
+Status: Android and migration source **CODE COMPLETE / NOT VERIFIED**; migration **NOT APPLIED**. No live schema or access permissions changed in this batch.
