@@ -75,6 +75,7 @@ All writes were made sequentially to Target `main`, using freshly fetched file S
 - Dashboard: operational code complete; financial executive analytics blocked on canonical contract; runtime verification pending.
 - Supplier Management: profile CRUD and isolated sector route code complete; secure API connection/configuration blocked on approved server-side contracts.
 - Supplier Catalogue: read-only catalogue code complete; supplier API import/sync and pricing writes blocked on secure provider contract and approved pricing rules.
+- Supplier Orders: read-only supplier-wise fulfillment queue and WhatsApp handoff code complete; supplier tracking/status mutations blocked on approved transition policy and guarded write contract.
 - Orders: not yet audited; not blocked by Dashboard.
 - Other capability groups: source classification and detailed source-to-target mapping remain NOT AUDITED / NOT CLASSIFIED until current source/backend inspection.
 - Reseller fulfillment and settlement: BLOCKED where unresolved business decisions are required.
@@ -100,8 +101,8 @@ Not performed:
 
 ## 7. Next approved work
 
-1. Continue with SUP-003 Supplier Orders/Forwarding using the existing supplier-order and fulfillment contracts; implement safe read-only tracking and only those actions already backed by approved business rules and guarded backend operations.
-2. Keep supplier API forwarding, status mutation and cross-table fulfillment changes blocked until their ownership, supplier contract and backend write paths are confirmed.
+1. Continue with SUP-004 Supplier Earned Profit/Receivable/Remittance. Implement only projections and reconciliation actions supported by confirmed commission agreements, current ledger contracts and the approved recognition policy.
+2. Keep commission formula/basis, unmatched or excess remittance, disputed amounts and settlement adjustments blocked where supplier-specific agreements or safe guarded contracts are absent.
 3. Continue the next independently ready Supplier/Own Business capabilities without repeating completed source audits; keep all Reseller policy-dependent workflows blocked until owner rules exist.
 
 ## 8. Completion statement
