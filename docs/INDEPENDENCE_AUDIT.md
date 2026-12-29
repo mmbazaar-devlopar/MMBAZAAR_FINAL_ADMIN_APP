@@ -597,3 +597,8 @@ Read-only live Supabase recheck of owner-approved project `bxffcrmelmrtircrmipp`
 ## 15. OWN-002 catalogue write ownership and RPC boundary — 2026-12-29
 
 Own Products is the sole owner of product catalogue metadata: title, selling/previous price, brand, description, category, image URL and active state. It reads through public.admin_get_own_products and writes through public.admin_save_own_product / public.admin_set_own_product_active. The private implementations require private.can_manage_products() and filter updates to supplier_id='own'. The create/update RPC accepts no stock or purchase-cost parameters; creation initializes both at zero. Inventory remains the canonical stock-adjustment owner and Purchases remains the purchase-cost/weighted-average owner. No direct REST table writer or cross-feature write was added. Public wrappers are SECURITY INVOKER; private helpers are SECURITY DEFINER and executable only by authenticated (not anon/public). Authenticated role-specific runtime and failure-isolation tests remain NOT RUN, so this boundary is designed and catalog/ACL-verified but not runtime-verified.
+
+
+## 16. OWN-003 inventory read boundary alignment — 2026-12-29
+
+Own Inventory reads its own-product projection via the guarded admin_get_own_products RPC instead of the removed own_products view. It consumes stock and purchase_price only for the inventory projection; stock writes remain exclusively through admin_adjust_own_product_stock. Own Products remains the catalogue metadata writer and Purchases remains the weighted-average cost writer. No duplicate data owner or direct table write was added. Contract test source updated; runtime/JUnit verification NOT RUN.
