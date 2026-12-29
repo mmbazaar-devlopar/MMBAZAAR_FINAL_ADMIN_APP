@@ -31,7 +31,12 @@ data class SupplierOrderQueueItem(
 
 interface SupplierOrderRepository {
     suspend fun fetchQueue(): List<SupplierOrderQueueItem>
-    suspend fun fetchQueuePage(orderOffset: Int, orderLimit: Int = 50): SupplierOrderQueuePage
+    suspend fun fetchQueuePage(orderOffset: Int, orderLimit: Int = 50): SupplierOrderQueuePage {
+        require(orderOffset >= 0 && orderLimit in 1..100)
+        val all = fetchQueue()
+        val page = all.drop(orderOffset).take(orderLimit)
+        return SupplierOrderQueuePage(page, orderOffset + page.size, orderOffset + page.size < all.size)
+    }
 }
 
 
