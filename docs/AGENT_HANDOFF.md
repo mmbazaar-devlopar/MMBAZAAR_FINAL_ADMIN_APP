@@ -366,3 +366,9 @@ The owner requires silent autonomous execution. Do not send routine progress, mi
 - Added dedicated Own customer contact domain/repository/controller/view and navigation. The read-only directory is paginated, search-debounced and supports CSV export.
 - Backend migration `20261229154000_own_business_customer_contact_projection.sql` derives contacts only from fully Own-owned orders. Grouping prefers user ID, then normalized phone, then order ID. Mixed/unclassified orders are excluded.
 - Migration is NOT APPLIED to live Supabase; no customer data was changed. The directory is not a customer master and does not support identity/profile mutations. Source is CODE COMPLETE / NOT VERIFIED.
+
+
+### Own Business purchase history pagination — 2026-12-29
+
+- Own Purchases now uses `admin_get_own_purchase_history` with 50-row pages and a load-more action; rows are restricted to products explicitly marked `supplier_id='own'`.
+- Successful purchase recording refreshes the first history page. Migration `20261229155000_own_business_purchase_history_pagination.sql` is NOT APPLIED to live Supabase. Source remains CODE COMPLETE / NOT VERIFIED.
