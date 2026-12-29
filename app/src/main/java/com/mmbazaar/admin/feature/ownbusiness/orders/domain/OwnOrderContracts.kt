@@ -35,7 +35,9 @@ data class OwnOrder(
     val deliveryZone: String = "",
     val courierInfo: Map<String, String> = emptyMap(),
     val refundStatus: String = "",
-    val refundReason: String = ""
+    val refundReason: String = "",
+    val source: String = "",
+    val orderSource: String = ""
 )
 
 interface OwnOrderRepository {
