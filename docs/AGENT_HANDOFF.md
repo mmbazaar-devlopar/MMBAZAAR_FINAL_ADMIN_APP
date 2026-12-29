@@ -513,3 +513,8 @@ The Reseller Website repository `mmbazaar-devlopar/MM-BAZAAR-RESELLER-Final-WEBS
 - Website CI run `52500695785` succeeded for commit `a5da7830`; final privacy/margin UI changes are newer and require a fresh CI run.
 
 Continue from these exact states. Do not repeat the completed Supabase schema integration. Next priorities: run CI on the latest Website commit, complete API Hub migration, then execute guarded Firebase deployment; continue Admin Reseller order lifecycle/collection/payout work separately.
+
+
+### Reseller Website application details visible to Admin — 2026-12-29
+
+The Admin Reseller profile read RPC now returns website application business name and website URL. The Kotlin profile model, repository and list card display/search these fields. Migration `20261229146000_reseller_admin_application_details.sql` is applied. Do not redo this work. Continue with order lifecycle, collection reconciliation, payable/payout and API Hub migration.
