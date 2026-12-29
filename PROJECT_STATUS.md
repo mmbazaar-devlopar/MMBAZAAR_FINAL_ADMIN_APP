@@ -1227,3 +1227,9 @@ Still incomplete: authenticated reseller account binding, client-safe per-resell
 - Applied a metallic gold vertical highlight gradient to the login wordmark while preserving its existing heavy typeface and 5dp shadow radius/offsets.
 - Reinforced the existing gold logo by tightly layering the same source artwork three times with sub-dp offsets; original asset, dimensions and proportions remain unchanged. Shared non-login wordmark layout remains unchanged.
 - No authentication, navigation, database or business logic changed. Build/device rendering verification pending.
+
+
+## Login wordmark switched to metallic silver — 2026-12-30
+- Changed only the login `MM` / `BAZAAR` wordmark from metallic gold to a high-contrast platinum/chrome silver gradient.
+- Preserved the stacked centered layout, heavy typeface, existing shadow radius/offsets, logo artwork, header and authentication behavior.
+- Android build and device rendering verification pending.
