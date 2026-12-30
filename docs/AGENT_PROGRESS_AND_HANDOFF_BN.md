@@ -992,3 +992,44 @@ Blueprint-এ থাকা অন্য feature-ও বাধ্যতামূ�
 - **Remaining work:** Evidence upload/storage authorization and retention, external courier callbacks, return/refund and return-to-origin processing, cancellation recovery, partial shipments, COD collection reconciliation and financial settlement remain separate features.
 - **Blockers / approvals:** No external courier API or proof authenticity service was assumed. A storage reference is not equivalent to verified evidence.
 - **Next agent task:** Implement Own Business cancellation and pre-dispatch reservation recovery as one transactional workflow. It must guard eligible lifecycle states, release active reservations with actor/reason events in the same transaction, prevent cancellation after dispatch (which requires delivery/return workflows), and expose cancellation history/recovery state in the full-page detail. Do not run build/test/check/audit/verification.
+
+
+## 37. Own Business cancellation and reservation recovery
+
+- **Updated at:** 2026-12-31 03:45 +06:00
+- **Status:** CODE_WRITTEN_NOT_TESTED
+- **Epic / Feature:** E06 Own Business OMS; pre-dispatch cancellation and stock reservation recovery
+- **UI/UX status:** PARTIAL_UI_UX — reason-required destructive cancellation action and persistent recovery history are wired into full-page detail; adaptive layout and visual verification remain.
+- **Implemented in this batch:**
+  - Added immutable Own order cancellation event storage with original status, reason, released/expired reservation counts, actor and timestamp.
+  - Added an atomic cancellation RPC with order locking, optimistic lifecycle status/version enforcement and idempotent replay for an already-cancelled order.
+  - Cancellation is limited to pending, confirmed, processing and packed states. Dispatched, delivered and return-to-origin shipments cannot use this pre-dispatch cancellation path.
+  - The same transaction marks elapsed active reservations expired, releases unexpired active reservations with actor/reason events, records the cancellation event and transitions the canonical Own lifecycle to cancelled.
+  - Added lifecycle trigger guard so generic status-transition RPCs cannot bypass the cancellation workflow and no active reservation can remain when status becomes cancelled.
+  - Picking/packing session is moved to cancelled and receives an append-only order-cancelled event when one exists.
+  - Added a fail-closed rule: if reservation stock was already consumed, cancellation is blocked until a separate inventory recovery/return workflow exists. The system does not silently add stock back without a physical recovery decision.
+  - Added an Own-only trigger preventing active stock reservation creation outside pending/confirmed/processing/packed lifecycle states.
+  - Added typed cancellation snapshot, repository read/write RPC integration, controller state and a destructive confirmation + required-reason action in the full-page order detail. Detail displays released/expired counts, original status, actor and timestamp.
+- **Changed files:**
+  - supabase/migrations/20261231018000_own_order_cancellation_reservation_recovery.sql
+  - supabase/migrations/20261231019000_own_order_reservation_terminal_guard.sql
+  - app/src/main/java/com/mmbazaar/admin/feature/ownbusiness/orders/domain/OwnOrderContracts.kt
+  - app/src/main/java/com/mmbazaar/admin/feature/ownbusiness/orders/data/SupabaseOwnOrderRepository.kt
+  - app/src/main/java/com/mmbazaar/admin/feature/ownbusiness/orders/presentation/OwnOrdersController.kt
+  - app/src/main/java/com/mmbazaar/admin/feature/ownbusiness/orders/presentation/OwnOrderDetailView.kt
+  - app/src/main/java/com/mmbazaar/admin/OwnBusinessWorkspaceActivity.kt
+  - docs/AGENT_PROGRESS_AND_HANDOFF_BN.md
+- **Commit SHAs:**
+  - Cancellation and recovery migration: 92688b364dbebc8f377c7b5bc9aec4e33d1f0800
+  - Consumed-stock and active-reservation guard migration: 977aa17effaf462936cc8ad1dc8c2473cf3db126
+  - Reservation trigger refinement: ef009b8a52cc01222f6b0169ef2009c799c1c577
+  - Domain contracts: f66064e821745fb3189e740149815027094f6567
+  - Repository: e3125e28ef4430b13cd8aafa6df869f94db009f7
+  - Controller: 5e05935b44ccff1ce2bc082a2477b0943f570287
+  - Detail UI: eef7e5ec66ac37477d298082c8eef7acfdca6731
+  - Activity wiring: 98c8e1c9c38e294c6333cb385dfb1a0d9b4a8b4e
+  - UI reservation lifecycle gate: 321c8bef861a792b14c7b177faf8901e8636019d
+  - Progress handoff: pending
+- **Remaining work:** Consumed stock recovery, customer returns/refunds, return-to-origin receiving/QC, partial fulfilment and financial reversal remain separate workflows. Cancellation intentionally fails closed for orders whose stock was already consumed.
+- **Blockers / approvals:** No automatic stock restock policy was assumed after physical pick/pack/consumption. Inventory recovery must record actual returned quantity and condition before a compensating ledger entry.
+- **Next agent task:** Implement Own Business return-to-origin receiving and consumed-stock recovery with a physical receiving/QC record, accepted/rejected quantities, reason/evidence, and an inventory adjustment ledger compensation linked to the original reservation/consumption event. Do not mark stock available until receiving QC accepts it. Keep customer refunds/financial reversals separate. Do not run build/test/check/audit/verification.
