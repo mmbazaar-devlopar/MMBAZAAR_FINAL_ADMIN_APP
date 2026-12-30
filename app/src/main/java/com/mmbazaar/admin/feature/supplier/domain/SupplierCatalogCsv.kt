@@ -1,5 +1,7 @@
 package com.mmbazaar.admin.feature.supplier.domain
 
+import java.util.Locale
+
 /** CSV export for the Supplier-owned catalogue. Every cell is quoted and formula-safe. */
 object SupplierCatalogCsv {
     fun toCsv(
