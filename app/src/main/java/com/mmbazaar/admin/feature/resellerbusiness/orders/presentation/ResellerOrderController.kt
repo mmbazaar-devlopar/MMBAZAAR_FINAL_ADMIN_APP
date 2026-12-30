@@ -30,6 +30,31 @@ class ResellerOrderController(
         if (!current.loading && current.hasNext) load(current.search, current.offset + current.limit)
     }
 
+    fun exportAll(onComplete: (Result<List<com.mmbazaar.admin.feature.resellerbusiness.orders.domain.ResellerOrder>>) -> Unit) {
+        if (mutable.value.saving || mutable.value.loading) {
+            onComplete(Result.failure(IllegalStateException("অন্য একটি অর্ডার অপারেশন চলছে।")))
+            return
+        }
+        request?.cancel()
+        request = scope.launch {
+            val current = mutable.value
+            mutable.value = current.copy(loading = true, error = null, message = null)
+            try {
+                val orders = repository.loadAll(current.search)
+                mutable.value = mutable.value.copy(loading = false, message = "সম্পূর্ণ রিপোর্ট প্রস্তুত: ${orders.size}টি অর্ডার")
+                onComplete(Result.success(orders))
+            } catch (cancelled: kotlinx.coroutines.CancellationException) {
+                throw cancelled
+            } catch (failure: Exception) {
+                mutable.value = mutable.value.copy(
+                    loading = false,
+                    error = failure.message ?: "সম্পূর্ণ রিসেলার রিপোর্ট তৈরি হয়নি।"
+                )
+                onComplete(Result.failure(failure))
+            }
+        }
+    }
+
     fun recordCollection(
         orderId: String,
         amountText: String,
