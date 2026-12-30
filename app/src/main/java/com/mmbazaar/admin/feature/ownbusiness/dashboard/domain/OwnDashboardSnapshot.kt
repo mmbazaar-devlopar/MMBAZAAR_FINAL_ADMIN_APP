@@ -36,7 +36,7 @@ data class OwnDashboardSnapshot(
     val purchaseSpend: BigDecimal,
     val collectionCount: Int,
     val customerCount: Int,
-    val newCustomerCount30d: Int,
+    val newCustomerCount30d: Int?,
     val repeatCustomerCount: Int,
     val topCustomer: OwnDashboardCustomerRank?,
     val topProducts: List<OwnDashboardProductRank>,
@@ -117,6 +117,10 @@ data class OwnDashboardSnapshot(
                 .map { (title, rows) -> OwnDashboardExpenseRank(title, sum(rows.map { it.amount })) }
                 .sortedByDescending { it.amount }.take(5)
             val currentPeriodOrders = orderValueBetween(currentStart, today.plusDays(1))
+            val hasCanonicalFirstOrderDates = customers.any { !it.firstOrderAt.isNullOrBlank() }
+            val newCustomers30d = if (!hasCanonicalFirstOrderDates) null else customers.count { customer ->
+                customer.firstOrderAt?.let(::date)?.let { !it.isBefore(today.minusDays(29)) } == true
+            }
             val previousPeriodOrders = orderValueBetween(previousStart, currentStart)
 
             return OwnDashboardSnapshot(
@@ -135,9 +139,7 @@ data class OwnDashboardSnapshot(
                 purchaseSpend = sum(purchases.map { it.totalCost }),
                 collectionCount = collections.size,
                 customerCount = customers.size,
-                newCustomerCount30d = firstOrderByCustomer.values.count { rows ->
-                    rows.mapNotNull { date(it.createdAt) }.minOrNull()?.let { !it.isBefore(today.minusDays(29)) } == true
-                },
+                newCustomerCount30d = newCustomers30d,
                 repeatCustomerCount = customers.count { it.orderCount > 1 },
                 topCustomer = customerRanks.maxByOrNull { it.storedOrderValue },
                 topProducts = productRanks,
