@@ -6,6 +6,12 @@ create table if not exists own_business.inventory_adjustments (
   like public.own_inventory_adjustments including all
 );
 
+-- LIKE INCLUDING ALL does not guarantee a copied primary key on every legacy schema.
+create unique index if not exists own_business_inventory_purchases_id_uidx
+  on own_business.inventory_purchases(id);
+create unique index if not exists own_business_inventory_adjustments_id_uidx
+  on own_business.inventory_adjustments(id);
+
 -- Preserve only events belonging to products migrated into the canonical Own catalogue.
 insert into own_business.inventory_purchases
 select ip.*
