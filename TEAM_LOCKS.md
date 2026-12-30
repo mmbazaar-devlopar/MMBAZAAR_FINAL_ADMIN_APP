@@ -27,3 +27,5 @@ No active file reservations at bootstrap. Add exact file paths, team, task ID, b
 
 | `app/src/test/java/com/mmbazaar/admin/feature/ownbusiness/customers/presentation/OwnCustomerControllerTest.kt` | Chat 1 | OWN-CUS-001 customer controller regression tests | IN PROGRESS — 2026-12-30 16:42 Asia/Dhaka |
 
+
+| `app/src/main/java/com/mmbazaar/admin/feature/ownbusiness/customers/presentation/OwnCustomerView.kt` | Chat 1 | OWN-CUS-001 optional first-order display | IN PROGRESS — 2026-12-30 16:48 Asia/Dhaka |
