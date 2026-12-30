@@ -8,6 +8,7 @@ import com.mmbazaar.admin.feature.ownbusiness.orders.domain.OwnOrderRepository
 import com.mmbazaar.admin.feature.ownbusiness.orders.domain.OwnOrderItem
 import com.mmbazaar.admin.feature.ownbusiness.orders.domain.OwnOrderStatusEvent
 import com.mmbazaar.admin.feature.ownbusiness.orders.domain.OwnOrderSummary
+import com.mmbazaar.admin.feature.ownbusiness.orders.domain.OwnOrderStockOperationResult
 import org.json.JSONArray
 import org.json.JSONObject
 import java.math.BigDecimal
@@ -103,6 +104,73 @@ class SupabaseOwnOrderRepository(
         return OwnOrderSummary(
             orderCount = payload.optInt("order_count", 0),
             storedOrderTotal = total
+        )
+    }
+
+    override suspend fun reserveOrderStock(
+        orderId: String,
+        ttlMinutes: Int
+    ): OwnOrderStockOperationResult {
+        require(orderId.isNotBlank()) { "অর্ডার নির্বাচন করুন।" }
+        require(ttlMinutes in 5..1440) { "Reservation TTL ৫ মিনিট থেকে ২৪ ঘণ্টার মধ্যে হতে হবে।" }
+        return executeStockOperation(
+            path = "/rest/v1/rpc/admin_reserve_own_order_stock",
+            body = JSONObject().put("p_order_id", orderId).put("p_ttl_minutes", ttlMinutes)
+        )
+    }
+
+    override suspend fun releaseOrderStock(
+        orderId: String,
+        reason: String
+    ): OwnOrderStockOperationResult {
+        require(orderId.isNotBlank()) { "অর্ডার নির্বাচন করুন।" }
+        require(reason.isNotBlank() && reason.length <= 2000) { "রিলিজের কারণ লিখুন।" }
+        return executeStockOperation(
+            path = "/rest/v1/rpc/admin_release_own_order_stock",
+            body = JSONObject().put("p_order_id", orderId).put("p_reason", reason.trim())
+        )
+    }
+
+    override suspend fun consumeOrderStock(orderId: String): OwnOrderStockOperationResult {
+        require(orderId.isNotBlank()) { "অর্ডার নির্বাচন করুন।" }
+        return executeStockOperation(
+            path = "/rest/v1/rpc/admin_consume_own_order_stock",
+            body = JSONObject().put("p_order_id", orderId)
+        )
+    }
+
+    private suspend fun executeStockOperation(
+        path: String,
+        body: JSONObject
+    ): OwnOrderStockOperationResult {
+        val response = gateway.executeAuthenticated(
+            AuthenticatedSupabaseRequest(
+                method = "POST",
+                pathAndQuery = path,
+                body = body.toString()
+            )
+        )
+        if (response.statusCode !in 200..299) throw SupabaseHttpException(response.statusCode)
+        val payload = JSONObject(response.body)
+        val status = payload.optString("status").trim().ifBlank {
+            if (path.endsWith("release_own_order_stock")) "released" else "completed"
+        }
+        val affected = when {
+            payload.has("reservation_count") -> payload.optInt("reservation_count", 0)
+            payload.has("released_count") -> payload.optInt("released_count", 0)
+            payload.has("product_count") -> payload.optInt("product_count", 0)
+            else -> 0
+        }
+        return OwnOrderStockOperationResult(
+            status = status,
+            affectedCount = affected,
+            message = when (status) {
+                "already_reserved" -> "এই অর্ডারের সক্রিয় reservation আগে থেকেই আছে।"
+                "reserved" -> "স্টক reservation তৈরি হয়েছে।"
+                "released" -> "$affectedটি reservation release হয়েছে।"
+                "consumed" -> "$affectedটি পণ্যের reserved stock inventory থেকে কাটা হয়েছে।"
+                else -> "Own Business stock operation সম্পন্ন হয়েছে।"
+            }
         )
     }
 
