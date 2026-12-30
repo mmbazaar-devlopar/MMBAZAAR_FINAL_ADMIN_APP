@@ -187,7 +187,7 @@ class OwnFinanceController(private val repository: OwnExpenseRepository, private
         if (current.collectionsSaving || current.collectionsLoading || current.collectionOutcomeUnknown) return
         val amount = runCatching { BigDecimal(amountText.trim()) }.getOrNull()
         if (orderId.isBlank() || amount == null || amount <= BigDecimal.ZERO ||
-            amount.scale() > 2 || method.isBlank() || paymentChannel !in setOf("cash", "cod_cash", "bank", "mobile_wallet", "card", "other")) {
+            amount.scale() > 2 || method.isBlank() || paymentChannel !in setOf("cash", "cod_cash", "cod_courier", "bank", "mobile_wallet", "card", "other")) {
             mutable.value = current.copy(collectionsError = "অর্ডার আইডি, পেমেন্টের মাধ্যম ও সঠিক সংগ্রহের পরিমাণ লিখুন।")
             return
         }
