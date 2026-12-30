@@ -104,6 +104,63 @@ data class OwnOrderStockOperationResult(
     val message: String = ""
 )
 
+data class OwnOrderStockConsumptionLink(
+    val consumptionLinkId: String,
+    val reservationId: String,
+    val orderItemId: String,
+    val productId: String,
+    val productTitle: String,
+    val consumedQuantity: Int,
+    val recoveredQuantity: Int,
+    val outstandingQuantity: Int,
+    val unitCostSnapshot: BigDecimal
+)
+
+data class OwnOrderStockRecoveryItem(
+    val consumptionLinkId: String,
+    val productId: String,
+    val outstandingBefore: Int,
+    val receivedQuantity: Int,
+    val acceptedQuantity: Int,
+    val rejectedQuantity: Int,
+    val condition: String,
+    val note: String,
+    val inventoryAdjustmentId: String,
+    val qcAt: String
+)
+
+data class OwnOrderStockRecoveryReceipt(
+    val receiptId: String,
+    val source: String,
+    val reason: String,
+    val evidenceReference: String,
+    val createdBy: String,
+    val createdAt: String,
+    val items: List<OwnOrderStockRecoveryItem>
+)
+
+data class OwnOrderStockRecoverySnapshot(
+    val orderId: String,
+    val consumptions: List<OwnOrderStockConsumptionLink>,
+    val receipts: List<OwnOrderStockRecoveryReceipt>
+)
+
+data class OwnOrderStockRecoveryLineRequest(
+    val consumptionLinkId: String,
+    val receivedQuantity: Int,
+    val acceptedQuantity: Int,
+    val condition: String,
+    val note: String
+)
+
+data class OwnOrderStockRecoveryRequest(
+    val idempotencyKey: String,
+    val source: String,
+    val reason: String,
+    val evidenceReference: String,
+    val items: List<OwnOrderStockRecoveryLineRequest>
+)
+
 data class OwnOrderCancellationSnapshot(
     val orderId: String,
     val cancelled: Boolean,
@@ -243,7 +300,8 @@ data class OwnOrderDetail(
     val stock: OwnOrderStockSnapshot,
     val fulfilment: OwnOrderFulfilmentSnapshot,
     val shipment: OwnOrderShipmentSnapshot,
-    val cancellation: OwnOrderCancellationSnapshot
+    val cancellation: OwnOrderCancellationSnapshot,
+    val stockRecovery: OwnOrderStockRecoverySnapshot
 )
 
 data class OwnOrderIntakeLine(
@@ -358,6 +416,16 @@ interface OwnOrderRepository {
         orderId: String, expectedStatus: String, expectedVersion: Long, reason: String
     ): OwnOrderCancellationSnapshot {
         throw UnsupportedOperationException("Own order cancellation is unavailable")
+    }
+
+    suspend fun fetchOwnOrderStockRecovery(orderId: String): OwnOrderStockRecoverySnapshot {
+        throw UnsupportedOperationException("Own stock recovery projection is unavailable")
+    }
+
+    suspend fun receiveOwnOrderStockRecovery(
+        orderId: String, request: OwnOrderStockRecoveryRequest
+    ): OwnOrderStockRecoverySnapshot {
+        throw UnsupportedOperationException("Own stock recovery receiving is unavailable")
     }
 
     suspend fun fetchOrderStockSnapshot(orderId: String): OwnOrderStockSnapshot {
