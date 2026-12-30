@@ -84,9 +84,10 @@ class ResellerOrderController(
             } catch (cancelled: kotlinx.coroutines.CancellationException) {
                 throw cancelled
             } catch (failure: Exception) {
-                if (!failure.isDefinitiveNoWrite()) {
-                    // A timeout/5xx may arrive after the database committed. Lock the exact
-                    // payload and request key until an identical retry resolves the outcome.
+                val priorOutcomeWasAmbiguous = existing?.writeSucceededAwaitingRefresh == true
+                if (!failure.isDefinitiveNoWrite() || priorOutcomeWasAmbiguous) {
+                    // A timeout/5xx may arrive after commit. Once ambiguous, keep the key
+                    // locked even if a later retry gets a rejection; do not lose the first outcome.
                     collectionRequests[orderId] = pending.copy(writeSucceededAwaitingRefresh = true)
                 } else {
                     collectionRequests.remove(orderId)
@@ -157,14 +158,15 @@ class ResellerOrderController(
             } catch (cancelled: kotlinx.coroutines.CancellationException) {
                 throw cancelled
             } catch (failure: Exception) {
-                if (!failure.isDefinitiveNoWrite()) {
+                val priorOutcomeWasAmbiguous = existing?.writeSucceededAwaitingRefresh == true
+                if (!failure.isDefinitiveNoWrite() || priorOutcomeWasAmbiguous) {
                     reviewRequests[collectionEventId] = pending.copy(writeSucceededAwaitingRefresh = true)
                 } else {
                     reviewRequests.remove(collectionEventId)
                 }
                 mutable.value = mutable.value.copy(
                     saving = false,
-                    error = if (failure.isDefinitiveNoWrite())
+                    error = if (failure.isDefinitiveNoWrite() && !priorOutcomeWasAmbiguous)
                         failure.message ?: "কালেকশন যাচাই সংরক্ষণ হয়নি।"
                     else "যাচাই সংরক্ষিত হয়ে থাকতে পারে। ডুপ্লিকেট/বিরোধ এড়াতে একই সিদ্ধান্ত ও প্রমাণ দিয়ে রিট্রাই করুন।"
                 )
