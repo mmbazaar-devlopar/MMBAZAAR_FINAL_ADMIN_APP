@@ -1,5 +1,8 @@
 # AGENT HANDOFF — MM BAZAAR FINAL ADMIN APP
 
+
+> **Current operating authority:** `docs/UNIFIED_OPERATING_RULES.md` and GitHub Task Registry Issue #29 govern task claims, duplicate prevention, branch ownership, continuous execution and evidence. This file remains authoritative for its specialist subject but must not override the unified operating mechanics or owner-approved business/security safeguards.
+
 ## Current owner execution instruction
 The owner requires complete end-to-end delivery of every capability in `docs/COMPLETE_CAPABILITY_CATALOG.md`, with the premium visual system in `docs/PRODUCT_VISION_AND_EXPERIENCE_STANDARD.md`. The detailed workspace lifecycle and owner roadmap constraints are binding. Continue from the earliest incomplete, unblocked module; do not restart broad audits or send tiny progress reports. Routine tests, lint, static analysis, compilation, builds, GitHub main commits, required additive migrations and approved ecosystem deployment are authorized by the owner's full-scope directive. Apply backup/recovery, security, least-privilege, no-new-paid-service and verification gates. Destructive or irreversible data loss is not authorized; unresolved business policy must not be invented.
 
