@@ -661,7 +661,7 @@ class OwnFinanceController(private val repository: OwnExpenseRepository, private
                     statementCollisionRetryFingerprint = null,
                     statementCollisionRetryRequestId = null
                 )
-                group.rows.firstOrNull()?.importId?.let { loadStatementImport(it) }
+                mutable.value.statementImport?.importId?.let { loadStatementImport(it) }
             } catch (cancelled: CancellationException) {
                 mutable.value = mutable.value.copy(statementCollisionSaving = false)
                 throw cancelled
