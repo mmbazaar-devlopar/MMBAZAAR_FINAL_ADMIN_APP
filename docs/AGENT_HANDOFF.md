@@ -620,3 +620,10 @@ Next agent must continue the additive migration/refactor sequence in TASKS.md: i
 - Profit/loss, recognized revenue, margin, receivables and cash position remain unavailable until a reconciled backend reporting contract is designed and implemented. Expense categories, low-stock thresholds, budgets, delivery due dates and credit terms are not currently modeled.
 - No DB changes; source not compile/test/device verified because the current owner directive pauses verification.
 - Next safe task: inspect and implement the canonical Own financial reporting data contract only after verifying order-time sale/cost snapshots, receipt allocation, expense payment state and the migration/isolated-schema plan; do not invent P&L rules or apply destructive production changes.
+
+
+## Owner's final product directive — 2026-12-30
+
+Owner is non-technical and will not perform coding, file editing, command execution or routine project management. Agent owns implementation, technical choices, relevant documentation, integration and verification work. Do not ask owner to repeat repository facts or choose the next safe task.
+
+The product must include all operational capabilities in `docs/COMPLETE_CAPABILITY_CATALOG.md`, not merely attractive dashboards. Apply `docs/PRODUCT_VISION_AND_EXPERIENCE_STANDARD.md` to every screen and interaction. Continue from the actual tracker and repository evidence; preserve main branch, production data, security boundaries and unresolved-policy blocks.
