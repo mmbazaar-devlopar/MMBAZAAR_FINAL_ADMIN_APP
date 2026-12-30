@@ -2,7 +2,7 @@
 
 **Protocol:** `docs/MULTI_CHAT_ORCHESTRATION.md`
 **Integration branch:** `main`
-**Bootstrap main SHA:** `dc12195ef12b9ca7fac65ee2111d137e218a81ef`
+**Bootstrap main SHA:** `e2cc33fe664dee99885d581219a4aac26b3aa42a`
 **Updated:** 2026-12-30
 
 | Team / Chat | Assigned branch | Current task | State | Claimed files | Handoff / PR |
@@ -11,7 +11,7 @@
 | Supplier / 2 | `team/supplier` | Select earliest incomplete unblocked Supplier capability from tracker | AVAILABLE | None | None |
 | Reseller / 3 | `team/reseller` | Resume RES-COL-001 acceptance tests and collection contract verification, then next unblocked Reseller capability | AVAILABLE | None | None |
 | Backend & Security / 4 | `team/backend-security` | Review Reseller collection migration/RPC/RLS and identify next backend-owned task | AVAILABLE | None | None |
-| QA & Integration / 5 | `team/qa-integration` | Verify CI run 52728531209 artifacts and review protocol readiness | AVAILABLE | None | None |
+| QA & Integration / 5 | `team/qa-integration` | Available for incoming PR review; baseline run 52728531209 inspected (all three jobs SUCCESS) | AVAILABLE | None | None |
 
 ## Branch bootstrap
 
