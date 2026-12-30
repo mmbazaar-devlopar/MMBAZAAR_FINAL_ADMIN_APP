@@ -1,7 +1,7 @@
 # Execution Checkpoint — MM BAZAAR Final Admin App
 
 **Checkpoint schema:** 1  
-**Last reconciled main HEAD:** 19ac42fc4f94c1ef47d3f0b7de0bde2cf6cae9ce  
+**Last reconciled main HEAD:** 0e1f259e426fb2ec69149d97f602de0cded57ef1  
 **Updated:** 2026-12-30  
 **Active workstream:** Reseller Business completion after CI baseline recovery  
 **Active capability:** Reseller collection reconciliation and auditable financial operations  
@@ -69,3 +69,16 @@
 - Three Reseller decisions are approved: verified registered reseller identity for WhatsApp intake; collection remains Pending Verification until evidence is checked; payout eligibility requires Delivered Order plus Reconciled Collection, without automatic return/refund/deduction absent an independently supported rule.
 - Next active capability: Reseller collection reconciliation. Inspect existing schema and source before changing it; use additive and idempotent operations, do not infer acceptable evidence policy beyond Admin verification, and preserve immutable event history.
 - Known delivery-policy blocker remains: `per_product` is not yet defined as per unit or per order line. Do not invent its interpretation or payout allocation.
+
+
+## Reseller collection verification implementation — 2026-12-30
+
+- Added additive migration `supabase/migrations/20261230170000_reseller_collection_verification_and_idempotency.sql`.
+- Existing collection events are backfilled with request UUIDs and remain immutable. New collection submissions carry a client request UUID; retries with the same UUID and identical payload return the existing event, while reuse with changed payload is rejected.
+- Added append-only `customer_collection_reviews` ledger. An Admin can issue one terminal decision per collection: `reconciled` or `rejected`; evidence note (3–2000 chars), reviewer identity and timestamp are mandatory. No direct table access is granted.
+- Admin order RPC now returns each collection's verification state and audit details; legacy non-idempotent five-argument RPC overloads are removed so calls resolve through the new idempotent signature.
+- Android repository/controller/view now send and retain collection request IDs across ambiguous retries, display review metadata, and expose Admin reconciliation/rejection with a required evidence note.
+- Source commits in this batch: `8b0e6ba81f6597033c41f71e6f94fdcd31cc908b`, `22413dc1d4227e5c27660b5129e8c57b2265cd5e`, `189955ad36f9aa3d22caae991e64838c8170eea8`, `1055fa0a6cc50e05e6f84019822260db188318c2`, `585feeb05af4c172862a67a6279af560da0adb7e`, `efa1c05fa72eb7f80b85737c237bf0dd91fe9a48`, `5a1b9df32fb139bdda6db31d348f8b0e855f1261`, `471090855893d8e5b6c468b365dd4777e90869bf`, `3bbd169b675af5a67b125ccd3baddcf7f0364bf5`, `0e1f259e426fb2ec69149d97f602de0cded57ef1`.
+- CI runs `52728293919` and `52728287688` were queued for the last two source commits when this checkpoint was written. No test/lint/APK result is claimed for this batch yet.
+- Migration is committed to GitHub only; it has NOT been applied to the live Supabase project. Production migration execution awaits safe backup/recovery and runtime verification gates.
+- Next: inspect CI; fix compilation/test/lint issues; add contract tests for idempotent collection/review payloads; then verify migration against a disposable/local PostgreSQL environment if available before live deployment.
