@@ -8,6 +8,17 @@ create table if not exists public.reseller_payout_evidence_review_policy (
   change_reason text not null check (length(btrim(change_reason)) >= 10)
 );
 
+create table if not exists public.reseller_payout_evidence_review_policy_events (
+  id uuid primary key default gen_random_uuid(),
+  previous_review_after_days integer,
+  new_review_after_days integer not null check (new_review_after_days between 1 and 36500),
+  reason text not null check (length(btrim(reason)) >= 10),
+  actor_id uuid not null references auth.users(id),
+  created_at timestamptz not null default now()
+);
+alter table public.reseller_payout_evidence_review_policy_events enable row level security;
+revoke all on public.reseller_payout_evidence_review_policy_events from public,anon,authenticated;
+
 alter table public.reseller_payout_evidence_review_policy enable row level security;
 revoke all on public.reseller_payout_evidence_review_policy from public, anon, authenticated;
 
@@ -16,7 +27,7 @@ returns jsonb language plpgsql stable security definer
 set search_path='pg_catalog','public','private','pg_temp'
 as $$
 declare v_policy public.reseller_payout_evidence_review_policy%rowtype;
-        v_due bigint := 0;
+        v_due bigint := 0;\n        v_queue jsonb := '[]'::jsonb;
 begin
   if not private.can_manage_finance() then
     raise exception 'finance access required' using errcode='42501';
@@ -31,7 +42,7 @@ begin
   return jsonb_build_object(
     'configured', v_policy.singleton is true,
     'review_after_days', case when v_policy.singleton is true then v_policy.review_after_days else null end,
-    'review_due_count', v_due,
+    'review_due_count', v_due,\n    'review_queue', v_queue,
     'updated_at', v_policy.updated_at,
     'updated_by', v_policy.updated_by,
     'change_reason', v_policy.change_reason,
@@ -47,7 +58,7 @@ create or replace function public.admin_set_reseller_payout_evidence_review_poli
 language plpgsql security definer
 set search_path='pg_catalog','public','private','pg_temp'
 as $$
-declare v_row public.reseller_payout_evidence_review_policy%rowtype;
+declare v_row public.reseller_payout_evidence_review_policy%rowtype;\n        v_previous integer;
 begin
   if not private.can_manage_finance() then
     raise exception 'finance access required' using errcode='42501';
@@ -58,7 +69,7 @@ begin
   if length(btrim(coalesce(p_reason,''))) < 10 then
     raise exception 'policy change reason must contain at least 10 characters' using errcode='22023';
   end if;
-  insert into public.reseller_payout_evidence_review_policy(
+  select review_after_days into v_previous from public.reseller_payout_evidence_review_policy where singleton=true;\n  insert into public.reseller_payout_evidence_review_policy(
     singleton,review_after_days,updated_at,updated_by,change_reason
   ) values(true,p_review_after_days,now(),(select auth.uid()),btrim(p_reason))
   on conflict(singleton) do update set
