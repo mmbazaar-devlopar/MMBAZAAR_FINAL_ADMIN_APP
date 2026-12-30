@@ -46,7 +46,7 @@ class SupabaseSupplierRepositoryTest {
             "/rest/v1/suppliers?select=id,name,phone,whatsapp,address,api_endpoint,integration_key,business_rules_status,pricing_mode,profit_percent,delivery_cost_mode,settlement_mode,automation_enabled&order=name.asc",
             gateway.requests.single().pathAndQuery
         )
-        assertTrue(gateway.requests.single().body.isEmpty())
+        assertTrue(gateway.requests.single().body.isNullOrEmpty())
     }
 
     @Test
