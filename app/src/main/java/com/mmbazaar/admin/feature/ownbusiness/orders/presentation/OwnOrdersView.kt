@@ -141,8 +141,25 @@ class OwnOrdersView(
             "কুরিয়ার/ট্র্যাকিং: ${courierSummary.ifBlank { "তথ্য সংরক্ষিত নেই" }}",
             11f, if (courierSummary.isBlank()) MUTED else INK
         ))
+        if (order.refundStatus.isNotBlank() || order.refundReason.isNotBlank()) {
+            addView(label(
+                "রিফান্ড: ${order.refundStatus.ifBlank { "তথ্য সংরক্ষিত নেই" }}",
+                11f, if (order.refundStatus.isBlank()) MUTED else INK
+            ))
+            if (order.refundReason.isNotBlank()) {
+                addView(label("রিফান্ডের কারণ: ${order.refundReason}", 11f, MUTED))
+            }
+        } else {
+            addView(label("রিফান্ড তথ্য: তথ্য সংরক্ষিত নেই", 11f, MUTED))
+        }
         if (order.statusHistory.isNotEmpty()) {
-            addView(label("স্ট্যাটাস ইতিহাস: ${order.statusHistory.size}টি ইভেন্ট", 10f, MUTED))
+            val latest = order.statusHistory.last()
+            addView(label(
+                "স্ট্যাটাস ইতিহাস: ${order.statusHistory.size}টি ইভেন্ট • সর্বশেষ: ${latest.status} (${latest.at})",
+                10f, MUTED
+            ))
+        } else {
+            addView(label("স্ট্যাটাস ইতিহাস: তথ্য সংরক্ষিত নেই", 10f, MUTED))
         }
         addView(button("বিস্তারিত দেখুন") { showDetails(order) })
     }
