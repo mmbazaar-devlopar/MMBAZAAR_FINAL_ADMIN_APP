@@ -123,6 +123,38 @@ class ResellerSettlementController(
         }
     }
 
+    fun archivePayoutEvidence(id: String, expectedStatus: String, reason: String) {
+        if (mutable.value.actionBusy) return
+        scope.launch {
+            mutable.value = mutable.value.copy(actionBusy = true, error = null, message = null)
+            try {
+                repository.archivePayoutEvidence(id,expectedStatus,reason)
+                mutable.value = mutable.value.copy(actionBusy = false, message = "Evidence archive করা হয়েছে; storage file অক্ষত আছে।")
+                load()
+            } catch (cancelled: kotlinx.coroutines.CancellationException) {
+                throw cancelled
+            } catch (failure: Exception) {
+                mutable.value = mutable.value.copy(actionBusy = false, error = failure.message ?: "Evidence archive হয়নি।")
+            }
+        }
+    }
+
+    fun restorePayoutEvidence(id: String, reason: String) {
+        if (mutable.value.actionBusy) return
+        scope.launch {
+            mutable.value = mutable.value.copy(actionBusy = true, error = null, message = null)
+            try {
+                repository.restorePayoutEvidence(id,reason)
+                mutable.value = mutable.value.copy(actionBusy = false, message = "Evidence archive থেকে restore হয়েছে।")
+                load()
+            } catch (cancelled: kotlinx.coroutines.CancellationException) {
+                throw cancelled
+            } catch (failure: Exception) {
+                mutable.value = mutable.value.copy(actionBusy = false, error = failure.message ?: "Evidence restore হয়নি।")
+            }
+        }
+    }
+
     fun loadStatement(resellerId: String) {
         scope.launch {
             mutable.value = mutable.value.copy(loading = true, error = null, message = null)
