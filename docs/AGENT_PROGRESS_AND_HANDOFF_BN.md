@@ -1476,3 +1476,44 @@ Blueprint-এ থাকা অন্য feature-ও বাধ্যতামূ�
 - **Remaining work:** Collision resolution/approval and audit event, process-death-safe import idempotency request persistence, raw statement evidence storage, dispute/chargeback/reversal, and provider-specific parser formats remain.
 - **Blockers / approvals:** Collision rows are never auto-resolved. A repeated transaction reference remains blocked from settlement selection until an explicit governed resolution workflow exists. Provider-specific CSV formats are not inferred.
 - **Next agent task:** Implement a finance-authorized, auditable collision resolution workflow that records operator decision and evidence/reason without modifying original statement rows. A collision may be cleared from settlement eligibility only after a deliberate resolution record and re-evaluation of the exact candidate. Do not run build/test/check/audit/verification.
+
+
+## 50. Own statement collision resolution and reversal governance
+
+- **Updated at:** 2026-12-31 09:25 +06:00
+- **Status:** CODE_WRITTEN_NOT_TESTED
+- **Epic / Feature:** E07 Own Finance; auditable duplicate-reference collision decision and settlement eligibility
+- **UI/UX status:** PARTIAL_UI_UX — collision group detail now exposes canonical selection, decision reason, evidence reference, immutable event history and resolution reversal controls. Final visual refinement and broader audit timeline remain.
+- **Implemented in this batch:**
+  - Added append-only Own collision resolution event ledger with idempotent request IDs, request fingerprints, collision group fingerprint, event type, canonical statement row, reason, evidence reference, actor and timestamp.
+  - Added finance-only resolve RPC. It requires a collision-group member, a valid exact-reference matched candidate, non-empty reason and evidence reference. A single row is selected as canonical; source rows remain immutable.
+  - Added finance-only reverse-resolution RPC. Reversal is a new immutable event with reason/evidence, not an update/delete of the original decision.
+  - Added database trigger serialization using transaction-scoped advisory locks to prevent concurrent resolve/reverse transitions from creating conflicting active decisions.
+  - Updated import detail projection so an explicitly selected canonical row can return to its original `matched_candidate` status. Other rows remain `duplicate_reference_collision`; reversing a resolution makes the group unresolved again.
+  - Updated collision group projection with active resolution state, canonical row ID and complete immutable decision event history.
+  - Added typed resolution event/domain contracts, repository RPC adapters and controller methods with request fingerprint/request ID reuse for same-payload retry.
+  - Added UI controls to select a valid canonical row, require decision reason and evidence reference, view resolution/reversal events and reverse an active decision. Only the canonical candidate can become selectable for the existing settlement batch form.
+- **Changed files:**
+  - supabase/migrations/20261231039000_own_statement_collision_resolution_events.sql
+  - supabase/migrations/20261231040000_own_statement_resolved_candidate_projection.sql
+  - supabase/migrations/20261231041000_own_statement_collision_resolution_concurrency_guard.sql
+  - app/src/main/java/com/mmbazaar/admin/feature/ownbusiness/finance/domain/OwnExpense.kt
+  - app/src/main/java/com/mmbazaar/admin/feature/ownbusiness/finance/data/SupabaseOwnExpenseRepository.kt
+  - app/src/main/java/com/mmbazaar/admin/feature/ownbusiness/finance/presentation/OwnFinanceController.kt
+  - app/src/main/java/com/mmbazaar/admin/feature/ownbusiness/finance/presentation/OwnStatementImportView.kt
+  - app/src/main/java/com/mmbazaar/admin/OwnBusinessWorkspaceActivity.kt
+  - docs/AGENT_PROGRESS_AND_HANDOFF_BN.md
+- **Commit SHAs:**
+  - Collision resolution/reversal migration: db49dc12d7c5474bf795df043982ab2f0796805a
+  - Resolved candidate projection: b1da2e1c0e91ea7214076bbce0a61a8a6ac07b2e
+  - Domain event contract: 68943f530d9a51cb9de2ab29596a4b3645de85f4
+  - Repository decision RPCs: 29b05ae047eaa8d7eea97d2c74db27f310fb9519
+  - Controller decision/retry flow: 6864bc253f3b0e40cf742c8c832d4351e827abcf
+  - Resolution UI: 69a684234f9612d3cb8b90bd139b563eaadac29a
+  - Activity wiring: 5a10bac534556180f057ffe8cd1e5cf32226b913
+  - Active import projection refresh: 431c5ed38b35ed2aa1e67e94e878c360b6b0905e
+  - Concurrency guard: 2df5f97d91340d168574d26ea046b2d681ea20be
+  - Progress handoff: pending
+- **Remaining work:** Persist statement import request ID and payload fingerprint across process death; import retry reconciliation; raw statement evidence storage; statement disputes/chargebacks and accounting reversal; collision resolution approver hierarchy if required by finance governance.
+- **Blockers / approvals:** Resolution requires an evidence reference and a reason, but the referenced evidence file itself is not uploaded or retained by this batch. No bank/provider-specific reference reuse policy is inferred. A reversal reopens the collision group and blocks all rows again.
+- **Next agent task:** Implement process-death-safe statement import retry identity/payload retention and duplicate-source replay handling. Preserve the same request ID for identical retries, prevent changed payload reuse, and safely reconcile a previously committed import by source fingerprint without creating duplicate source rows. Do not run build/test/check/audit/verification.
