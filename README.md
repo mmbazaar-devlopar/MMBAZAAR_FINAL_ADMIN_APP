@@ -6,6 +6,14 @@ Central administration platform for three separately governed MM BAZAAR business
 2. MM BAZAAR (supplier business)
 3. MM BAZAAR (reseller business)
 
+
+
+## Canonical GitHub repository — mandatory
+
+The only target repository for this project, all five team branches, commits, pull requests and automated merges is **`mmbazaar-devlopar/MMBAZAAR_FINAL_ADMIN_APP`**. Verify this exact owner/repository before every GitHub operation. Never switch to a similarly named repository or a connector/search default.
+
+`mmbazaar-devlopar/MM_BAZAAR_ADMIN_APP` is the old Admin App and is **read-only reference material only**, never the target. The User App and Website repositories are also read-only integration references. If the canonical target cannot be verified, stop all writes rather than guessing.
+
 ## Authoritative project documents
 
 Read these before making changes:
