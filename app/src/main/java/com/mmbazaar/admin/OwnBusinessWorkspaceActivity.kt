@@ -32,6 +32,7 @@ import com.mmbazaar.admin.feature.ownbusiness.customers.presentation.OwnCustomer
 import com.mmbazaar.admin.feature.ownbusiness.customers.presentation.OwnCustomerView
 import com.mmbazaar.admin.feature.ownbusiness.finance.presentation.OwnFinanceController
 import com.mmbazaar.admin.feature.ownbusiness.finance.presentation.OwnFinanceView
+import com.mmbazaar.admin.feature.ownbusiness.finance.presentation.OwnStatementImportView
 import com.mmbazaar.admin.feature.ownbusiness.products.data.OwnProductImageContentReader
 import com.mmbazaar.admin.feature.ownbusiness.products.presentation.OwnProductCatalogController
 import com.mmbazaar.admin.feature.ownbusiness.products.presentation.OwnProductCatalogView
@@ -59,6 +60,7 @@ class OwnBusinessWorkspaceActivity : Activity() {
     private var inventoryView: OwnInventoryView? = null
     private var purchaseView: OwnPurchaseView? = null
     private var financeView: OwnFinanceView? = null
+    private var statementImportView: OwnStatementImportView? = null
     private var dashboardView: OwnDashboardView? = null
     private var ordersView: OwnOrdersView? = null
     private var orderIntakeView: OwnOrderIntakeView? = null
@@ -281,7 +283,7 @@ class OwnBusinessWorkspaceActivity : Activity() {
         scope.launch { productController.state.collect { productView?.render(it) } }
         scope.launch { inventoryController.state.collect { inventoryView?.render(it) } }
         scope.launch { purchaseController.state.collect { purchaseView?.render(it) } }
-        scope.launch { financeController.state.collect { financeView?.render(it) } }
+        scope.launch { financeController.state.collect { financeView?.render(it); statementImportView?.render(it) } }
         scope.launch { ordersController.state.collect { ordersView?.render(it) } }
         scope.launch { orderIntakeController.state.collect { orderIntakeView?.render(it) } }
         scope.launch { ordersController.state.collect { orderDetailView?.render(it) } }
@@ -556,6 +558,7 @@ class OwnBusinessWorkspaceActivity : Activity() {
                 financeController.closeCashDrawer(countedCash, varianceReason)
             override fun recordCashMovement(eventType: String, amount: String, reason: String) =
                 financeController.recordCashMovement(eventType, amount, reason)
+            override fun openStatementImport() = showStatementImport()
             override fun loadCollectionSettlements() = financeController.loadCollectionSettlements()
             override fun recordCollectionSettlement(
                 settlementType: String,
