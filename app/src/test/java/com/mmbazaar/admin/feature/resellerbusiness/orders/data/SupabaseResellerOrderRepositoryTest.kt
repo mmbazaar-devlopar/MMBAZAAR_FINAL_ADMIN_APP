@@ -45,7 +45,7 @@ class SupabaseResellerOrderRepositoryTest {
         assertEquals("ord-1", page.orders.single().id)
         assertEquals(BigDecimal("100.00"), page.orders.single().productSubtotal)
         assertEquals(BigDecimal("25.00"), page.orders.single().customerCollectedTotal)
-        assertEquals(BigDecimal("10.00"), page.orders.single().customerReconciledTotal)
+        assertEquals(BigDecimal("0.00"), page.orders.single().customerReconciledTotal)
         assertEquals(BigDecimal("40.00"), page.orders.single().items.single().sourceBasePriceSnapshot)
         assertEquals(BigDecimal("25.000"), page.orders.single().items.single().resellerMarkupPercentSnapshot)
         assertEquals(BigDecimal("50.00"), page.orders.single().items.single().customerPriceSnapshot)
@@ -304,7 +304,7 @@ class SupabaseResellerOrderRepositoryTest {
             "status": "submitted",
             "submitted_at": "2026-12-30T08:00:00Z",
             "customer_collected_total": 25.00,
-            "customer_reconciled_total": 10.00,
+            "customer_reconciled_total": 0.00,
             "collections": [{
               "id": "col-1",
               "amount": 25.00,
