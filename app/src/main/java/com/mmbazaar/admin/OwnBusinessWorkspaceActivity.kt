@@ -1,6 +1,7 @@
 package com.mmbazaar.admin
 
 import com.mmbazaar.admin.core.design.AdminDesignTokens
+import com.mmbazaar.admin.core.navigation.BusinessAppHeader
 
 import android.app.Activity
 import android.app.Dialog
@@ -121,41 +122,12 @@ class OwnBusinessWorkspaceActivity : Activity() {
             orientation = LinearLayout.VERTICAL
             setBackgroundColor(AdminDesignTokens.light.canvas)
         }
-        addMmBazaarBrandHeader(root)
-        val header = LinearLayout(this).apply {
-            orientation = LinearLayout.VERTICAL
-            setPadding(dp(18), dp(18), dp(18), dp(12))
-            setBackgroundColor(AdminDesignTokens.light.surface)
-        }
-        val titleRow = LinearLayout(this).apply {
-            orientation = LinearLayout.HORIZONTAL
-            gravity = android.view.Gravity.CENTER_VERTICAL
-        }
-        val titleBlock = LinearLayout(this).apply {
-            orientation = LinearLayout.VERTICAL
-            layoutParams = LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f)
-        }
-        titleBlock.addView(text("MM BAZAAR  /  OWN BUSINESS", 12f, MUTED, true))
-        titleBlock.addView(text("ব্যবসা মনিটরিং", 23f, INK, true).apply {
-            setPadding(0, dp(4), 0, 0)
-        })
-        titleRow.addView(titleBlock)
-        val menuButton = Button(this).apply {
-            text = "☰"
-            contentDescription = "ব্যবসা পরিচালনা মেনু"
-            textSize = 23f
-            isAllCaps = false
-            setTextColor(INK)
-            background = android.graphics.drawable.GradientDrawable().apply {
-                setColor(AdminDesignTokens.light.canvas)
-                cornerRadius = dp(13).toFloat()
-                setStroke(dp(1), AdminDesignTokens.light.border)
-            }
-            layoutParams = LinearLayout.LayoutParams(dp(52), dp(48))
-            setOnClickListener { showManagementMenu(this) }
-        }
-        titleRow.addView(menuButton)
-        header.addView(titleRow)
+        root.addView(BusinessAppHeader.create(
+            activity = this,
+            appIdentity = "OWN BUSINESS",
+            pageTitle = "ব্যবসা মনিটরিং",
+            accentColor = AdminDesignTokens.light.own
+        ) { showManagementMenu(root) })
         notice = text("", 13f, MUTED)
         notice.setPadding(dp(18), dp(6), dp(18), dp(6))
         body = LinearLayout(this).apply {
