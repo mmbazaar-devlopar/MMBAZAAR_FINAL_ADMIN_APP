@@ -271,6 +271,9 @@ class ResellerBusinessActivity : Activity() {
                 restoreEvidence = { id, reason ->
                     settlementController.restorePayoutEvidence(id,reason)
                 },
+                setEvidenceReviewPolicy = { days, reason ->
+                    settlementController.setEvidenceReviewPolicy(days,reason)
+                },
                 canReview = AdminAccessPolicy.allows(principal, AdminAction.MANAGE_FINANCE)
             )
         }
