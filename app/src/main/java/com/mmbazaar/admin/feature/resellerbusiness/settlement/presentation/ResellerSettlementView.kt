@@ -22,6 +22,8 @@ class ResellerSettlementView(
     private val registerEvidence: (String,String,String,String,String) -> Unit,
     private val reviewEvidence: (String,String,String,String) -> Unit,
     private val loadStatement: (String) -> Unit,
+    private val pickEvidenceFile: (String) -> Unit,
+    private val openEvidence: (String) -> Unit,
     private val canReview: Boolean
 ) : ScrollView(context) {
     private val body = LinearLayout(context).apply {
@@ -124,7 +126,11 @@ class ResellerSettlementView(
                 setOnClickListener { showDisputeDialog(null,payout.id) }
             })
             card.addView(Button(context).apply {
-                text = "Payout evidence যোগ করুন"; isAllCaps = false
+                text = "Evidence file upload"; isAllCaps = false
+                setOnClickListener { pickEvidenceFile(payout.id) }
+            })
+            card.addView(Button(context).apply {
+                text = "Payout evidence reference যোগ করুন"; isAllCaps = false
                 setOnClickListener { showEvidenceDialog(payout.id) }
             })
             body.addView(card)
@@ -146,6 +152,12 @@ class ResellerSettlementView(
             ))
             evidence.events.forEach { event ->
                 card.addView(label("${event.eventType}: ${event.previousStatus} → ${event.newStatus} · ${event.createdAt}"))
+            }
+            if (evidence.storageObjectPath.isNotBlank()) {
+                card.addView(Button(context).apply {
+                    text = "Private evidence খুলুন"; isAllCaps = false
+                    setOnClickListener { openEvidence(evidence.storageObjectPath) }
+                })
             }
             if (canReview && evidence.status == "submitted") {
                 card.addView(Button(context).apply {
