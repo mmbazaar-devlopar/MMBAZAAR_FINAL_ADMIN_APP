@@ -63,7 +63,7 @@ class SupabaseResellerOrderRepositoryTest {
     @Test
     fun reconciledCollectionMetadataIsMappedSeparatelyFromRecordedReceipts() = runBlocking {
         val response = validPage()
-            .replace("\"customer_reconciled_total\": 10.00", "\"customer_reconciled_total\": 25.00")
+            .replace("\"customer_reconciled_total\": 0.00", "\"customer_reconciled_total\": 25.00")
             .replace("\"verification_status\": \"pending_verification\"", "\"verification_status\": \"reconciled\"")
             .replace("\"reviewed_at\": \"\"", "\"reviewed_at\": \"2026-12-30T09:00:00Z\"")
             .replace("\"reviewed_by\": \"\"", "\"reviewed_by\": \"admin-1\"")
