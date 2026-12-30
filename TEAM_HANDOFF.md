@@ -89,4 +89,6 @@ Append new entries in reverse chronological order. Do not use this file as a sub
 - Open PR audit: #1, #3, #6, #28. PR #1/#3/#6 have diverged heads and no exact-head CI. PR #28 exact-head Android CI run 52766328368 passed Unit tests, Android lint and Debug APK; disposable PostgreSQL/Supabase ACL runtime tests remain NOT RUN.
 - Canonical issues #29, #18 and #21 retained; no duplicates created.
 - Verification: repository identity and main SHA verified; branch compare confirmed only two QA-branch diff paths relative to main before this refresh; exact-head CI for the new governance branch is pending.
-- Next action: finish the unified documentation refresh, open QA governance PR, verify exact-head CI, then recheck main and reconcile checkpoint after merge. Do not claim this documentation refresh completes the application.
+- Governance PR: #31, head branch `team/qa-integration-ops-20261230`; latest reviewed head before this board/handoff refresh was `90297db030f164beb9d5978c137270d9ff7da3cb` (13 commits ahead / 0 behind main, mergeable=true).
+- Exact-head workflow run `52767842804` was pending for that preceding head; this handoff/board update will produce a newer head and must trigger/recheck CI again.
+- Next action: verify PR #31 exact-head Unit tests, Android lint and Debug APK; then recheck merge/auto-merge result and reconcile main checkpoint. Do not claim this documentation refresh completes the application.
