@@ -163,5 +163,17 @@ data class ResellerPayoutEvidenceReviewPolicy(
     val updatedBy: String,
     val changeReason: String,
     val generatedAt: String,
-    val notice: String
+    val notice: String,
+    val reviewQueue: List<ResellerPayoutEvidenceReviewQueueItem>
+)
+
+data class ResellerPayoutEvidenceReviewQueueItem(
+    val evidenceId: String,
+    val payoutId: String,
+    val resellerId: String,
+    val resellerName: String,
+    val evidenceType: String,
+    val status: String,
+    val createdAt: String,
+    val ageDays: Int
 )
