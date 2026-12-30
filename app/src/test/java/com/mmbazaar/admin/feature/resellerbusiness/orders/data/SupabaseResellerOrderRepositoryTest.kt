@@ -189,7 +189,8 @@ class SupabaseResellerOrderRepositoryTest {
         controller.recordCollection("order-1", "10.00", "bKash", "TX-1", "Received")
         assertTrue(controller.state.value.message.orEmpty().contains("রেকর্ড হয়েছে"))
         assertTrue(controller.state.value.error.orEmpty().contains("রিফ্রেশ হয়নি"))
-        controller.recordCollection("order-1", "10.00", "bKash", "TX-1", "Received")
+        // Equivalent numeric formatting must not rotate the idempotency key.
+        controller.recordCollection("order-1", "10.0", "bKash", "TX-1", "Received")
 
         val firstId = JSONObject(gateway.requests[0].body.orEmpty()).getString("p_client_request_id")
         val retryId = JSONObject(gateway.requests[2].body.orEmpty()).getString("p_client_request_id")
