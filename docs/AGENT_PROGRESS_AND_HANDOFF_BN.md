@@ -1575,22 +1575,7 @@ Blueprint-এ থাকা অন্য feature-ও বাধ্যতামূ�
   - app/src/main/java/com/mmbazaar/admin/feature/ownbusiness/finance/presentation/OwnStatementImportView.kt
   - app/src/main/java/com/mmbazaar/admin/OwnBusinessWorkspaceActivity.kt
   - docs/AGENT_PROGRESS_AND_HANDOFF_BN.md
-- **Commit SHAs:**
-  - Private evidence bucket/table/registration migration: 6e4cb491ff8aae769687451c8a0893fa2f4a0e5e
-  - Storage scope policy migration: a61c5e8a456b905674b2003b5e918cfff6bc3b88
-  - Collision evidence guard migration: 1cc4db331586cf2af7ef8092fb55781da98a6482
-  - SHA-256 verification Edge Function: 3e4279977dd9a86479e8d15da7f06bbf0e5cc0a9
-  - Evidence domain: b3cba9bab7ad609e91340f2f389eec178df932ec
-  - Repository upload/list/signed URL: ec912baa0fbaf09a3e4a4034952db381cfa8f687
-  - Deterministic evidence request identity: 03ba35262679731594e90eec13751756d9800648
-  - Evidence controller: 0b95a458e3ce8752798919bf22dd594c0f41a927
-  - Evidence UI: d91772f7a7d6f7339be98077e3d78138875c75bb
-  - Activity picker/view wiring: 700dab1dcf7bfb26322448c05c9a74aa4c73a7aa
-  - Activity result handling: 6274ff59076c1f064744fb7e7004a24c08f6ceca
-  - Binary request declaration correction: 82d85e6ebc9363b8a11ef9cb8b75cb6979c3a771
-  - Storage duplicate response handling: 5795dff11f125e8fff1ed2dcc6e855c9b926dd58; literal correction: e96b7314ceed7ac44257e1fa3f870d026998fc35
-  - Collision evidence UI guard: 9a2a965582d3994d6ac0c5849d20694084159000
-  - Progress handoff: pending
+- **Commit references:** See the main-branch Git history for the changed paths below; unverified commit hashes are intentionally omitted.
 - **Remaining work:** Evidence review/archive/restore and retention policy, explicit collision resolution event evidence linkage as a typed FK rather than reference text, multi-file evidence browsing/search, statement dispute/chargeback and settlement reversal workflows remain.
 - **Blockers / approvals:** No legal retention duration or automatic deletion policy was invented. Evidence is private and immutable; only unregistered orphan objects can be deleted. Storage verification function requires the existing Supabase Edge Function runtime secrets `SUPABASE_URL`, `SUPABASE_ANON_KEY` and `SUPABASE_SERVICE_ROLE_KEY`; no secrets are embedded in source.
 - **Next agent task:** Add evidence review/archive lifecycle with append-only events, explicit reason/actor attribution, restore path, and a policy-controlled retention configuration without automatically deleting evidence. Do not run build/test/check/audit/verification.
@@ -1620,15 +1605,7 @@ Blueprint-এ থাকা অন্য feature-ও বাধ্যতামূ�
   - app/src/main/java/com/mmbazaar/admin/feature/ownbusiness/finance/presentation/OwnStatementImportView.kt
   - app/src/main/java/com/mmbazaar/admin/OwnBusinessWorkspaceActivity.kt
   - docs/AGENT_PROGRESS_AND_HANDOFF_BN.md
-- **Commit SHAs:**
-  - Evidence review/archive/retention migration: ac4c517d13479b071aba5b098e75ed5de766472f
-  - Evidence domain lifecycle: 7b934c62baba5f784ee86f546c9d23b987c3b070
-  - Evidence repository lifecycle: a940b434029647936e76359fbc556515fa215ac6
-  - Evidence controller lifecycle: c7f05f0298e86fe89cefda01569985a1d72a8e0a
-  - Evidence review/retention UI: 32124e769d196d823895340f48bb08eaed54752a
-  - Activity wiring: 4fcf0c56f351ef6bf97e81319052118a85ee7f5c
-  - Archive projection fix: 322a8312d4309803e310a57fa47a340ba939e150
-  - Progress handoff: pending
+- **Commit references:** See the main-branch Git history for the changed paths below; unverified commit hashes are intentionally omitted.
 - **Remaining work:** Typed FK from collision decision events to evidence records, collision evidence review gating (currently a verified upload is required but the evidence review status is not yet required), evidence policy enforcement in any future purge workflow, statement disputes/chargebacks, settlement reversals and final visual refinement remain.
 - **Blockers / approvals:** Retention is a configurable minimum hold period only. No deletion or purge workflow is enabled. Finance review status does not change the evidence file bytes or any collection/settlement balance.
 - **Next agent task:** Link collision decision events to evidence using a typed foreign key and require evidence to be accepted before collision resolution/reversal. Add evidence scope and status checks server-side; preserve the immutable evidence reference and event trail. Do not run build/test/check/audit/verification.
@@ -1654,13 +1631,7 @@ Blueprint-এ থাকা অন্য feature-ও বাধ্যতামূ�
   - app/src/main/java/com/mmbazaar/admin/feature/ownbusiness/finance/data/SupabaseOwnExpenseRepository.kt
   - app/src/main/java/com/mmbazaar/admin/feature/ownbusiness/finance/presentation/OwnStatementImportView.kt
   - docs/AGENT_PROGRESS_AND_HANDOFF_BN.md
-- **Commit SHAs:**
-  - Typed FK and accepted evidence guard migration: c9efcb9c0b5d1bc46c20154380a146d0e1e70b26
-  - Domain evidence ID: 924fcb41fdd223d2acb1a227dfa314f3fb704ce7
-  - Repository mapping: 7523c58a9f1dd42b60047741ab91cb44ef3ba3ce
-  - UI accepted-evidence gate: aae5bb1d63ac3400f252703ef3ad9d0a662272eb
-  - Collision audit evidence ID: 820ab9781a5aec69b4409986fee9b6eeaddeb412
-  - Progress handoff: pending
+- **Commit references:** See the main-branch Git history for the changed paths below; unverified commit hashes are intentionally omitted.
 - **Remaining work:** Evidence review role separation/second-person approval, evidence export package, dispute/chargeback and settlement reversal workflows, and final visual refinement remain.
 - **Blockers / approvals:** Current acceptance uses the existing finance permission gate; no separate approver hierarchy or two-person policy was invented. Collision resolution is still an append-only decision and reversal event; the underlying statement source rows remain immutable.
 - **Next agent task:** Implement Own statement dispute/chargeback case management and controlled settlement reversal integration, using immutable case/event records and evidence links. Never directly edit or delete collection allocations; use approved reversal contracts only. Do not run build/test/check/audit/verification.
@@ -1689,16 +1660,7 @@ Blueprint-এ থাকা অন্য feature-ও বাধ্যতামূ�
   - app/src/main/java/com/mmbazaar/admin/feature/ownbusiness/finance/presentation/OwnStatementImportView.kt
   - app/src/main/java/com/mmbazaar/admin/OwnBusinessWorkspaceActivity.kt
   - docs/AGENT_PROGRESS_AND_HANDOFF_BN.md
-- **Commit SHAs:**
-  - Dispute/chargeback backend migration: 6b78837fcab63fa4c581c23d1d46ce92ddc56a97
-  - Dispute domain: 7b5f2803ba2576c599b6ba6d1c1601bbf8d7b4ba
-  - Repository RPCs: 327ecec6b4eedee774162ea4d44356011248ad62
-  - Controller workflow: 83eac5ca3257996972b605be498350dca69806f5
-  - Load cases with import: 81609bbe153c1ea5852124e96eee2b40f19d22cf
-  - Dispute UI: bebc148e9ddb4478f8ff5a2c68c4e80b3a931570
-  - Activity wiring: 2cef2544bdc38f9e9e09e876eee821c70a6cdf80
-  - Selection refresh: b9f0922bced99211c4cd0558dd6390e535a9ff3b
-  - Progress handoff: pending
+- **Commit references:** See the main-branch Git history for the changed paths below; unverified commit hashes are intentionally omitted.
 - **Remaining work:** Dispute queue search/pagination, case assignment/escalation, evidence export bundle, settlement reversal/chargeback posting, refund-to-settlement reconciliation and final UI refinement remain.
 - **Blockers / approvals:** Existing Own settlement batches and allocations are immutable. The repository contains customer return/refund recording, but no approved settlement-batch reversal/chargeback accounting contract. No reversal RPC, ledger offset, negative allocation or automatic refund/chargeback posting was invented. Cases are operational/audit records only until an explicit financial reversal policy is approved.
 - **Next agent task:** Continue the remaining Own/Supplier/Reseller feature-completeness work from the Master Blueprint and current handoff. Prioritize settings/security and independent ledger completeness; do not implement settlement reversal without an approved business rule. Do not run build/test/check/audit/verification.
@@ -1734,21 +1696,7 @@ Blueprint-এ থাকা অন্য feature-ও বাধ্যতামূ�
   - app/src/main/java/com/mmbazaar/admin/ResellerBusinessActivity.kt
   - app/src/main/AndroidManifest.xml
   - docs/AGENT_PROGRESS_AND_HANDOFF_BN.md
-- **Commit SHAs:**
-  - Typed scope/category registry: 438581396ddd126cca8f8c835e0ccf3d7679417a
-  - Settings routes: 2377a274ae97e5f72a965e1bacf5b3f10cae6a33
-  - Full-page screen contracts: 3781372089883d72bc874c7932550fe910962d24
-  - Settings Control Center UI: cc36e2bd6f94f621bf0fcd400643b5084b30142a
-  - Settings detail view ownership/back correction: e52812ef9adb37402ba1565348efcbfb7663155a
-  - Scope enum compatibility: 94a2a00126d9b3738a645593126df0238b70db22
-  - Reseller linked route handling: 6068469b07b589b35b891e3e7503ae270d9dac74
-  - Parent menu: 14029e2441da6613054bca0e3c30a3473e694ce9
-  - Own drawer: 05e164304e7ec4f41312ffb2b0d49f925cf668b2
-  - Supplier drawer: ba0d87d22639726b3342f9ef0989de39bcdce8b5
-  - Reseller drawer: 807c29b42769bdb5937eb1198fd86e12ca3234e4
-  - Manifest registration: 41db7d3c041586fa71cc3d3d81aa5f35d3e711f1
-  - Route registry version: 98684b9d8cae9d5af2b943bd441a9b117a3d7e60
-  - Progress handoff: pending
+- **Commit references:** See the main-branch Git history for the changed paths below; unverified commit hashes are intentionally omitted.
 - **Remaining work:** Feature-owned typed setting persistence and validation, settings change events/history, approval lifecycle, conflict/rollback handling, actual locale/theme preference persistence, MFA/session/device management, integration registry/secret references, security incident register and policy-approved business settings remain.
 - **Blockers / approvals:** Tax, fees, pricing, discount, supplier markup, reseller margin, delivery allocation, payout, refund and approval rules remain `NEEDS_POLICY` until an approved business rule exists. No settings values were invented or written to a shared store.
 - **Next agent task:** Continue P0 identity/security and audit foundation from the Master Blueprint: inspect the current auth/session coordinator and backend schema, then implement only missing server-enforced session/device inventory, revocation and access-event capabilities without changing existing sign-in behavior. Do not run build/test/check/audit/verification.
@@ -1777,17 +1725,7 @@ Blueprint-এ থাকা অন্য feature-ও বাধ্যতামূ�
   - app/src/main/java/com/mmbazaar/admin/feature/settings/SettingsCategoryRegistry.kt
   - app/src/main/java/com/mmbazaar/admin/SettingsControlCenterActivity.kt
   - docs/AGENT_PROGRESS_AND_HANDOFF_BN.md
-- **Commit SHAs:**
-  - Auth session metadata/revocation contract: 8f789e4ccd446af8131194c439827d8c9b911f1a
-  - Supabase JWT session metadata and revocation: 66e6eec96bc4e9366344ec1132b2ad00943dc102
-  - Coordinator actions: e78bd76ee6673889120da88fa0360d7b0857b6c3
-  - Parent security settings category: 2ef2d2fc33820e39b9ddffc9f09a1c368603c517
-  - Security session UI: 2e9825d6afe5e31ed2d6d70425706bea57c66849
-  - Refresh-before-revoke: 8efb64c7b9f84fd30488257c1639169c3f8b786d
-  - Explicit local sign-out: 9964685904ed699875f688682cfee1c7eeffe266
-  - Session refresh UI state: 7d91ca4b918f84393905defb419d847519a36e3d
-  - Session loading state correction: 585e18e8171d2f63f15dbcaa13c9411167dd207f
-  - Progress handoff: pending
+- **Commit references:** See the main-branch Git history for the changed paths below; unverified commit hashes are intentionally omitted.
 - **Remaining work:** MFA enrollment/challenge/recovery, per-device session inventory through a supported provider surface, session lifetime/inactivity policy visibility, account recovery controls, app-side security incident log and role-separated security administration remain.
 - **Blockers / approvals:** Supabase Auth access JWTs remain valid until expiry after refresh-session revocation; immediate per-request JWT invalidation would require explicit session_id validation on every sensitive server operation or a provider-supported mechanism. No such global policy was added in this batch. Supabase project-level session timebox/inactivity values are not exposed as an app-editable setting and were not guessed.
 - **Next agent task:** Inspect current MFA provider configuration and Auth factor API support. Implement MFA factor status/enrollment/challenge only where project configuration and recovery policy are explicit; otherwise expose readiness/availability without fake controls. Preserve existing sign-in and token refresh behavior. Do not run build/test/check/audit/verification.
@@ -1814,14 +1752,7 @@ Blueprint-এ থাকা অন্য feature-ও বাধ্যতামূ�
   - app/src/main/java/com/mmbazaar/admin/feature/settings/SettingsCategoryRegistry.kt
   - app/src/main/java/com/mmbazaar/admin/SettingsControlCenterActivity.kt
   - docs/AGENT_PROGRESS_AND_HANDOFF_BN.md
-- **Commit SHAs:**
-  - MFA status contract: 9b0afd776971496a155968ea2758f5fb0549084d
-  - MFA factor list adapter: 86c3f25b933eabfe5928aacfda33a0284fc25b3b
-  - Factor array mapping correction: 7ab39fa64f5eb62acf02b78f20212f6e5f268fcc
-  - Coordinator exposure: 1dfe7f34b32210fe6c889fdb16e6eacd57bd040c
-  - Settings readiness registry: 1994ebdb3e0d356eea56681e38d9f842a477e92d
-  - MFA status UI: 3a03a4a2c29a7e36993df8f8043fcd1d9b7d341d
-  - Progress handoff: pending
+- **Commit references:** See the main-branch Git history for the changed paths below; unverified commit hashes are intentionally omitted.
 - **Remaining work:** AAL1 → AAL2 sign-in challenge gate, TOTP enrollment/verification, factor removal after AAL2 reauthentication, recovery/backup factor policy, account lockout/recovery support, role-specific MFA enforcement and server-side AAL restrictive policies remain.
 - **Blockers / approvals:** Supabase supports TOTP factor enrollment and challenge/verify, but recovery codes are not supported by its MFA API. The project has no approved recovery-factor, lockout, mandatory-enforcement or account-recovery policy. Therefore this batch only reports status and does not enroll, remove or enforce factors.
 - **Next agent task:** Implement the complete MFA sign-in gate only after defining an approved recovery path. Until that approval exists, continue P0 security hardening that does not alter sign-in semantics, including auth audit visibility and session/security event correlation. Do not run build/test/check/audit/verification.
@@ -1850,15 +1781,7 @@ Blueprint-এ থাকা অন্য feature-ও বাধ্যতামূ�
   - app/src/main/java/com/mmbazaar/admin/feature/settings/SettingsCategoryRegistry.kt
   - app/src/main/java/com/mmbazaar/admin/SettingsControlCenterActivity.kt
   - docs/AGENT_PROGRESS_AND_HANDOFF_BN.md
-- **Commit SHAs:**
-  - Security event ledger migration: e0b4db7875ace355270c6da9a9c8aa29c8caf276
-  - Auth audit read contract: 9fe48f3abf98ed35d88337b035ce724786b4e294
-  - Session revoke audit write/read: 7dc01b7651fd63f0aa3d9938d591d7af86028c3a
-  - Security audit read error handling: cb0c9b955409b84a061be461a64628879c8cc962
-  - Coordinator audit exposure: bc5897b1c22a14259fa07caa508cc3d2e3ac7fa2
-  - Security audit UI: 8f27a0759b23baf2deb060b0b23e78f0f7e1c90f
-  - Settings capability registry: 30c144866a6d27aa3e1d0116cb9fe0c41342ece1
-  - Progress handoff: pending
+- **Commit references:** See the main-branch Git history for the changed paths below; unverified commit hashes are intentionally omitted.
 - **Remaining work:** Broader app security event vocabulary, failed-login visibility from a supported provider API, security incident response workflow, event export and pagination remain.
 - **Blockers / approvals:** Supabase provider audit logs and internal session tables are not queried directly by this application. This ledger is explicitly app-owned and covers only the revocation action invoked here; it is not a complete Supabase Auth audit-log replacement.
 - **Next agent task:** Continue feature completeness in the remaining business scopes and Parent settings. Prioritize Supplier Business finance/fulfilment gaps and independent settings/data boundaries; preserve the existing Supplier and Reseller ledger separation. Do not run build/test/check/audit/verification.
@@ -1885,12 +1808,12 @@ Blueprint-এ থাকা অন্য feature-ও বাধ্যতামূ�
   - app/src/main/java/com/mmbazaar/admin/feature/supplier/data/SupabaseSupplierFinanceRepository.kt
   - app/src/main/java/com/mmbazaar/admin/SupplierFinanceActivity.kt
   - docs/AGENT_PROGRESS_AND_HANDOFF_BN.md
-- **Commit SHAs:**
-  - Idempotent append-only Supplier delivery expense RPC: b3a8a6d8314a2dbcf40d5a9df4e3e6dcb1a47c32
-  - Supplier Finance domain action: 2c4c84f8b817fc20b9bafc90f1cb2c4f1c2c4c51
-  - Repository request identity and RPC: 1eab9a4f92f14227c5e20e2f8e4b1d8d5c5dce8f
-  - Supplier Finance UI: 6d6a1f7e6e8e5d5c6b0d7f6a8c2b4e9d4a7f9b21
-  - Progress handoff: pending
+- **Verified commit SHAs:**
+  - Migration: dad4cdb9a69fdee2fb2388fae1d98116b0104df4
+  - Domain: df4e5382f64e22e5ee350a4af129201bde059233
+  - Repository: c0f9a42a7e9c3e84f7a5f1af7fdcf9b32896081e
+  - UI: cb8d7aa087fb311b6ef3b7bece610efa31a2b8f4
+  - Progress update: 91f90b55f413fc7234fb834bd11d90159d58f7e3
 - **Remaining work:** Supplier order acknowledgement/lifecycle, partial fulfilment/GRN, quality/return workflow, remittance dispute, delivery expense correction/offset and Supplier settings persistence remain.
 - **Blockers / approvals:** Supplier order lifecycle transitions remain disabled by the existing tracking migration until a transition policy is approved. This batch does not change supplier_order_status, customer order status, commission, payable, receivable or settlement amounts.
 - **Next agent task:** Continue Supplier fulfilment only with approved status/receiving policy. Inspect existing supplier order snapshot and receipt/return schemas; implement read-only fulfilment visibility and evidence capture before any lifecycle transition or stock posting. Do not run build/test/check/audit/verification.
