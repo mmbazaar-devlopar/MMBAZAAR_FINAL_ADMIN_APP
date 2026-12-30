@@ -441,7 +441,7 @@ class OwnStatementImportView(
         }
         group.resolutionEvents.forEach { event ->
             collisionRows.addView(text(
-                "${event.eventType} • ${event.createdAt}\nReason: ${event.reason}\nEvidence: ${event.evidenceReference}",
+                "${event.eventType} • ${event.createdAt}\nReason: ${event.reason}\nVerified evidence ID: ${event.evidenceId ?: event.evidenceReference}",
                 11f, MUTED
             ), spaced())
         }
