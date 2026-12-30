@@ -340,3 +340,9 @@
 
 
 - Login wordmark: changed from metallic gold to reflective platinum silver; retained stacked MM-over-BAZAAR layout, heavy weight and existing 3D shadow treatment. Build/device verification pending.
+
+
+## 2026-12-30 — Login screen navy and silver visual refresh
+- Reworked the login palette around midnight navy, cool silver-blue and clean white surfaces.
+- Increased key login card, field and action borders to 2dp.
+- Preserved authentication and biometric behavior.
