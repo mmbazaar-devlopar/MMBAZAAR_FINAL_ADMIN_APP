@@ -1122,3 +1122,37 @@ Blueprint-এ থাকা অন্য feature-ও বাধ্যতামূ�
 - **Remaining work:** COD/customer collection reconciliation, return-to-origin customer settlement, refund approval policy if required, payment-provider integration, evidence upload/storage authorization and retention, partial shipment/order amendment and cross-ledger reporting remain separate workstreams. Actual refunds are manual ledger records only.
 - **Blockers / approvals:** No payment provider, auto-refund formula, return shipping fee or refund-on-order-total rule was inferred. The finance operator records the actual amount and real transaction reference after money is returned.
 - **Next agent task:** Implement Own Business collection reconciliation and order-level outstanding balance from actual recorded collection rows and actual refund rows. Add partial collection/reconciliation projection, prevent over-collection against explicit payable amount only where approved policy allows, and show collection/refund ledger alongside order detail. Do not mark orders paid or revenue recognized solely from order total or status. Do not run build/test/check/audit/verification.
+
+
+## 40. Own Business actual collection entry and order-level financial reconciliation
+
+- **Updated at:** 2026-12-31 04:45 +06:00
+- **Status:** CODE_WRITTEN_NOT_TESTED
+- **Epic / Feature:** E07 Own Finance; actual customer collection, refund-aware cash reconciliation
+- **UI/UX status:** PARTIAL_UI_UX — finance-only order-detail collection entry and reconciliation summary are wired; daily cash close, unmatched queue, evidence upload, responsive refinement and visual verification remain.
+- **Implemented in this batch:**
+  - Added finance-only actual customer collection entry directly from the Own order detail. Amount, method, optional actual transaction reference and note are operator-entered; payable/total is not used to prefill or imply a receipt.
+  - Reused the existing request-level idempotency contract and added an Own-order controller retry key scoped to the order and exact collection payload. Unknown write outcomes retain the same request ID for safe retry.
+  - Added canonical collection RPC replacement so collection recording resolves and validates the canonical Own order, item and product tables. This supports manual Own orders that exist only in the canonical Own store and prevents accidental dependence on the legacy public order store.
+  - Added order-detail finance reconciliation based on actual Own collection rows and actual refund rows: total actual collected, total actual refunds, net recorded cash retained, per-collection refundable balance and refund transaction references.
+  - Stored order payable snapshot is shown separately and explicitly labelled as not a receipt. Outstanding due is not calculated because the blueprint does not provide an approved collection/settlement formula for this workflow.
+  - Existing refund recording remains finance-only and linked to a specific actual collection. The reconciliation refreshes after collection/refund writes.
+  - No order is marked paid, no revenue is recognized, and no payment provider is called by collection entry.
+- **Changed files:**
+  - supabase/migrations/20261231025000_own_collection_canonical_order_scope.sql
+  - app/src/main/java/com/mmbazaar/admin/feature/ownbusiness/orders/domain/OwnOrderContracts.kt
+  - app/src/main/java/com/mmbazaar/admin/feature/ownbusiness/orders/data/SupabaseOwnOrderRepository.kt
+  - app/src/main/java/com/mmbazaar/admin/feature/ownbusiness/orders/presentation/OwnOrdersController.kt
+  - app/src/main/java/com/mmbazaar/admin/feature/ownbusiness/orders/presentation/OwnOrderDetailView.kt
+  - app/src/main/java/com/mmbazaar/admin/OwnBusinessWorkspaceActivity.kt
+  - docs/AGENT_PROGRESS_AND_HANDOFF_BN.md
+- **Commit SHAs:**
+  - Canonical Own collection RPC: e139768a0492671d59fab0ba7c9adb7d62936016
+  - Collection request contract: 71c980ab11004e6f5c1e1ce8f91a71f9cd2d243f
+  - Collection repository/controller: implementation commits recorded in the main branch history
+  - Collection detail UI: 7880a311f86758174ae3c2d14e053e163a600dae
+  - Activity wiring: 5dadbf9cfe4c3b90cecf849db3a27e0a01866223
+  - Progress handoff: pending
+- **Remaining work:** Daily cash register/opening/closing, COD reconciliation, cash variance, unmatched collection queue, collection reversal/dispute states, payment provider callbacks, evidence storage, partial collection ageing and formal accounting journal integration remain. No outstanding due or over-collection rule has been introduced.
+- **Blockers / approvals:** No approved payment allocation, payable cap, COD closing, fee, tax or revenue-recognition policy was found for this collection workflow. Those calculations remain intentionally absent rather than guessed.
+- **Next agent task:** Implement Own Business daily cash/COD close and collection reconciliation from immutable actual collection/refund records, with cash drawer opening/closing, counted amount, variance reason, actor/approver and append-only close events. Keep bank/mobile collections distinct from physical cash and do not infer cash balance from all payment methods combined. Do not run build/test/check/audit/verification.
