@@ -27,6 +27,7 @@ import com.mmbazaar.admin.feature.ownbusiness.orders.presentation.OwnOrdersView
 import com.mmbazaar.admin.feature.ownbusiness.orders.presentation.OwnOrdersController
 import com.mmbazaar.admin.feature.ownbusiness.orders.presentation.OwnOrderIntakeController
 import com.mmbazaar.admin.feature.ownbusiness.orders.presentation.OwnOrderIntakeView
+import com.mmbazaar.admin.feature.ownbusiness.orders.presentation.OwnOrderDetailView
 import com.mmbazaar.admin.feature.ownbusiness.customers.presentation.OwnCustomerController
 import com.mmbazaar.admin.feature.ownbusiness.customers.presentation.OwnCustomerView
 import com.mmbazaar.admin.feature.ownbusiness.finance.presentation.OwnFinanceController
@@ -61,6 +62,7 @@ class OwnBusinessWorkspaceActivity : Activity() {
     private var dashboardView: OwnDashboardView? = null
     private var ordersView: OwnOrdersView? = null
     private var orderIntakeView: OwnOrderIntakeView? = null
+    private var orderDetailView: OwnOrderDetailView? = null
     private var customerView: OwnCustomerView? = null
 
     private val app get() = application as AdminApplication
@@ -282,6 +284,7 @@ class OwnBusinessWorkspaceActivity : Activity() {
         scope.launch { financeController.state.collect { financeView?.render(it) } }
         scope.launch { ordersController.state.collect { ordersView?.render(it) } }
         scope.launch { orderIntakeController.state.collect { orderIntakeView?.render(it) } }
+        scope.launch { ordersController.state.collect { orderDetailView?.render(it) } }
         scope.launch { customerController.state.collect { customerView?.render(it) } }
     }
 
@@ -383,6 +386,7 @@ class OwnBusinessWorkspaceActivity : Activity() {
             override fun transitionStatus(orderId: String, nextStatus: String, reason: String) =
                 ordersController.transitionStatus(orderId, nextStatus, reason)
             override fun createOrder() = showOrderIntake()
+            override fun openOrderDetail(orderId: String) = showOrderDetail(orderId)
         }, canConsumeStock = allowed(AdminAction.MANAGE_PRODUCTS),
             canCreateOrder = allowed(AdminAction.MANAGE_PRODUCTS))
         ordersView = view
@@ -418,6 +422,29 @@ class OwnBusinessWorkspaceActivity : Activity() {
         body.addView(view, fill())
         notice.text = "নিজস্ব পণ্য snapshot দিয়ে নতুন Own Business অর্ডার"
         orderIntakeController.loadProducts()
+    }
+
+    private fun showOrderDetail(orderId: String) {
+        if (!allowed(AdminAction.MANAGE_ORDERS) || orderId.isBlank()) return
+        body.removeAllViews()
+        val view = OwnOrderDetailView(
+            context = this,
+            orderId = orderId,
+            canManageProducts = allowed(AdminAction.MANAGE_PRODUCTS),
+            actions = object : OwnOrderDetailView.Actions {
+                override fun back() = showOrders()
+                override fun reload(orderId: String) = ordersController.loadOrderDetail(orderId)
+                override fun reserveStock(orderId: String) = ordersController.reserveStock(orderId)
+                override fun releaseStock(orderId: String, reason: String) =
+                    ordersController.releaseStock(orderId, reason)
+                override fun consumeStock(orderId: String) = ordersController.consumeStock(orderId)
+                override fun transitionStatus(orderId: String, nextStatus: String, reason: String) =
+                    ordersController.transitionStatus(orderId, nextStatus, reason)
+            }
+        )
+        orderDetailView = view
+        body.addView(view, fill())
+        notice.text = "Own Business canonical order detail • #$orderId"
     }
 
     private fun showCustomers() {
