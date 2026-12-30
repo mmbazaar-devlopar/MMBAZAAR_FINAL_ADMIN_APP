@@ -170,3 +170,51 @@ docs/AGENT_PROGRESS_AND_HANDOFF_BN.md হলো একমাত্র authoritat
 7. Settings Center feature-এর business logic নিজের মধ্যে নেবে না; feature-owned typed contract/registry ব্যবহার করবে।
 8. অজানা business/financial policy বা approval condition উদ্ভাবন নয়; BLOCKED/NEEDS POLICY হিসেবে চিহ্নিত করতে হবে।
 9. Section 38 documentation specification মাত্র; UI/backend code না হলে complete/tested দাবি নয়।
+
+## 14. Blueprint-first দ্রুত Project Completion Directive (বাধ্যতামূলক)
+
+এই নির্দেশের উদ্দেশ্য হলো ছোট ছোট বিচ্ছিন্ন UI polish বা পুরোনো codebase ঘাঁটাঘাঁটিতে সময় নষ্ট না করে Master Blueprint-এর সম্পূর্ণ product scope বাস্তব implementation-এ রূপান্তর করা।
+
+### 14.1 Blueprint-first, legacy-code-second
+1. প্রতিটি নতুন session-এর শুরুতে Master Blueprint-এর সংশ্লিষ্ট epic/feature/screen/backend contract এবং Progress-এর সর্বশেষ handoff পড়বে। কাজের scope Blueprint থেকে নির্ধারিত হবে; পুরোনো source code দেখে product direction নির্ধারণ করা যাবে না।
+2. পুরোনো codebase কেবল প্রয়োজনীয় integration point, reusable domain logic, existing schema/API contract, permission, data migration impact এবং regression-sensitive dependency বোঝার জন্য সীমিতভাবে পড়বে। অপ্রাসঙ্গিক legacy file-by-file exploration, broad audit, cosmetic refactor বা পুরোনো design বাঁচিয়ে রাখার কাজ করবে না।
+3. Blueprint-এ নির্ধারিত কোনো feature/backend অনুপস্থিত হলে পুরোনো implementation খুঁজে সেটিকে জোর করে feature হিসেবে দেখাবে না; প্রয়োজনীয় নতুন feature, domain layer, repository, API contract, Supabase migration/RLS/RPC/Edge Function এবং UI তৈরি করবে।
+4. পুরোনো implementation Blueprint-এর সঙ্গে conflict করলে Blueprint অনুসারে নতুন/সংশোধিত implementation করবে। Existing code কেবল তখনই preserve করবে যখন তা Blueprint-compliant, নিরাপদ এবং বাস্তবে reuseযোগ্য। Preserve করার নামে Blueprint-এর UX, architecture, business isolation বা security compromise করা যাবে না।
+5. একই feature-এর পুরোনো ও নতুন implementation পাশাপাশি duplicate source of truth হিসেবে রাখা যাবে না। Replacement প্রয়োজন হলে স্পষ্ট ownership, compatibility boundary এবং safe migration path code/docs-এ নির্ধারণ করবে; unrelated legacy cleanup করবে না।
+
+### 14.2 বড় coherent batch বাধ্যতামূলক
+1. একবারে একটি ছোট control, card, header বা বিচ্ছিন্ন file edit করে থেমে থাকা যাবে না, যদি একই epic-এর একাধিক screen/API/data contract একসঙ্গে বাস্তবায়নযোগ্য হয়।
+2. প্রতিটি batch-এ একটি পূর্ণ feature slice বা একই domain-এর একাধিক feature অন্তর্ভুক্ত করবে: data model/schema + server authorization + repository/use case + UI/page + navigation/permission + loading/empty/error/offline state + audit/notification/settlement contract, যেখানে Blueprint অনুযায়ী প্রযোজ্য।
+3. Batch-এর আগে সংশ্লিষ্ট Blueprint requirements-কে implementation checklist-এ ভাঙবে; তারপর একই batch-এ সর্বাধিক সম্পর্কিত কাজ সম্পন্ন করবে। অপ্রাসঙ্গিক feature এক batch-এ মেশাবে না।
+4. একাধিক স্বাধীন feature parallel tool support থাকলে conflict-free ভাবে একত্রে implement করা যায়; একই file/path-এ parallel write নয়। সব কাজ main branch-এ ধারাবাহিকভাবে integrate করবে।
+5. শুধু পরিকল্পনা, placeholder, TODO, mock data, fake button, metadata-only registry বা UI shell-কে feature implementation বলা যাবে না। প্রতিটি action বাস্তব authorized use case/data contract-এর সঙ্গে যুক্ত হতে হবে।
+6. অল্প অগ্রগতিতে বারবার session শেষ না করে batch-এর scope যুক্তিসঙ্গতভাবে বড় করবে। তবে token/tool সীমা বা বাস্তব dependency এলে বর্তমান code ও progress handoff এমনভাবে commit করবে যাতে পরবর্তী agent নির্দিষ্ট জায়গা থেকে অব্যাহত রাখতে পারে।
+
+### 14.3 নতুন Backend ও End-to-End feature-কে অগ্রাধিকার
+Blueprint অনুযায়ী যেসব backend অনুপস্থিত, সেগুলোকে UI polish-এর আগে বা একই feature batch-এ বাস্তবায়ন করবে। প্রয়োজন অনুযায়ী:
+- Supabase schema/table/enum/index/constraint এবং versioned migration;
+- business-scoped RLS policy, least-privilege role/permission এবং server-side authorization;
+- transactional RPC/use case, idempotency, concurrency/stock/order/ledger consistency;
+- Edge Functions, webhook signature/idempotency, provider adapter এবং retry/reconciliation;
+- Storage bucket/access policy, Realtime subscription এবং scheduled job/queue;
+- audit trail, notification/event contract, observability-safe error mapping;
+- typed Android data/domain/repository layer এবং feature-owned UI state।
+কোনো provider integration credential বা external account ছাড়া সম্ভব না হলে provider-neutral interface, secure configuration contract ও সীমাবদ্ধতা বাস্তবায়ন করবে; credential উদ্ভাবন বা external action চালাবে না।
+
+### 14.4 সম্পূর্ণ Project Completion-এর বাধ্যতামূলক scope
+Master Blueprint-এর সব section ও feature inventory ধরে Parent Admin এবং Own Business, Supplier Business, Reseller Business-এর জন্য end-to-end completion করতে হবে। অন্তত নিচের domain-গুলো Blueprint-এর প্রযোজ্যতা অনুযায়ী পূর্ণ করতে হবে:
+- Parent Admin: dashboard, staff/roles/permissions, activity/audit, alerts/notifications, global overview, parent settings, profile/session/security।
+- Own Business: product/catalogue, category, inventory/stock, purchase/supplier procurement, order lifecycle, customer, delivery/collection, payment, finance/ledger, reports, settings।
+- Supplier Business: supplier onboarding/profile, API/manual catalogue sync, price/markup policy, supplier order handoff, delivery/payment collection responsibility, supplier finance/receivable/payable/settlement, reports, settings।
+- Reseller Business: reseller onboarding/profile, approved source catalogue/feed, provenance and own product/markup, eligibility/policy, order lifecycle, MM BAZAAR delivery/collection integration, reseller margin/settlement, reports, settings।
+- Shared platform: authentication/session, design system, navigation/deep links, permission contracts, localization/accessibility, offline/error handling, analytics/audit event plumbing, secure backend integration and operational configuration।
+এ তালিকা Blueprint-এর বিকল্প বা সীমা নয়; Blueprint-এ থাকা অতিরিক্ত feature-ও সম্পন্ন করতে হবে।
+
+### 14.5 Completion gate ও truthful reporting
+1. প্রতিটি Blueprint feature-এর UI, action, data owner, API/schema, server authorization, validation, lifecycle, error/retry, audit, permission এবং acceptance requirement traceable হতে হবে।
+2. Documentation-only, UI-only, Android-client-only বা schema-only কাজকে end-to-end complete বলা যাবে না, যদি feature-এর অন্য স্তর Blueprint অনুযায়ী প্রয়োজন হয়।
+3. No build/test/check restriction বহাল। তাই code লেখা হলেই status CODE_WRITTEN_NOT_TESTED; test evidence না থাকলে tested/verified/production-ready দাবি নয়।
+4. কোনো external provider/legal/commercial policy সত্যিই অনুপস্থিত হলে কেবল ওই integration/policy-dependent অংশ সীমিতভাবে BLOCKED করবে; বাকি independent implementation চালাবে।
+5. Final handoff-এ Blueprint feature inventory ধরে Completed in code (not tested), Partially implemented, Not implemented, Blocked by external dependency আলাদা করে দেখাবে। অবশিষ্ট কাজ না থাকলেই কেবল project scope implementation-complete বলা যাবে; test নিষেধাজ্ঞা স্পষ্টভাবে উল্লেখ থাকবে।
+
+**Execution priority:** Blueprint gap inventory → missing backend/data/security foundation → core end-to-end business workflows → remaining feature screens/actions → settings/reporting/notifications → navigation/audit/accessibility integration → final documentation handoff. পুরোনো UI-এর ছোটখাটো polish এই অগ্রাধিকারকে অকারণে থামাতে পারবে না।
