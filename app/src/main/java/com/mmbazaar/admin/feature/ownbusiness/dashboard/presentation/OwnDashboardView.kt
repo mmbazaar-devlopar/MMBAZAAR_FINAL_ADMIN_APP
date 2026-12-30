@@ -146,9 +146,11 @@ class OwnDashboardView(context: android.content.Context) : ScrollView(context) {
             setPadding(0, dp(6), 0, dp(2))
             maxLines = 2
         })
-        addView(View(context), LinearLayout.LayoutParams(dp(28), dp(3)).apply {
+        addView(View(context).apply {
+            background = rounded(tint, 3, tint)
+        }, LinearLayout.LayoutParams(dp(28), dp(3)).apply {
             topMargin = dp(7)
-        }.also { background = rounded(tint, 3, tint) })
+        })
     }
 
     private fun sectionTitle(title: String, subtitle: String) = LinearLayout(context).apply {
