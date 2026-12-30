@@ -5,73 +5,60 @@
 ## 1. What is configured
 
 ### Scheduled continuation
-A recurring ChatGPT task named **MM BAZAAR কাজ চালিয়ে যাও** is enabled in the Asia/Dhaka timezone. It starts with the next scheduled daily run and instructs the agent to:
-- read the repository's authoritative execution instructions and latest handoff;
-- verify the latest main commit and task evidence;
-- resume the earliest incomplete, unblocked task without repeating completed work;
-- implement a coherent feature batch and run relevant verification;
-- update the existing tracker, status, changelog and handoff;
-- preserve production, security and business-policy approval gates.
+A recurring ChatGPT task named **MM BAZAAR কাজ চালিয়ে যাও** is enabled in the Asia/Dhaka timezone. It is a scheduled execution opportunity, not a continuously running daemon. It instructs each run to read the repository's authoritative execution instructions and handoff, verify the latest main commit, resume the earliest incomplete unblocked task, implement a coherent batch, run checks, and leave an evidence-backed checkpoint. The user can also resume immediately in ChatGPT with “কাজ চালিয়ে যাও”.
 
-This is a scheduled execution opportunity, not a continuously running daemon. It cannot guarantee that the whole app will finish unattended or that a run will outlive its execution window. The user can also resume immediately in ChatGPT with “কাজ চালিয়ে যাও”.
+### Three-way parallel CI
+The Android GitHub Actions workflow starts three independent jobs at the same time, each on its own GitHub-hosted runner:
+1. Unit tests: `:app:testDebugUnitTest`
+2. Android lint: `:app:lintDebug`
+3. Debug APK assembly: `:app:assembleDebug`
 
-### Parallel CI quality gates
-The Android GitHub Actions workflow now runs these independent checks in parallel:
-1. Unit tests
-2. Android lint
+All three jobs use Gradle's build cache and parallel project execution. The APK artifact is uploaded independently, even if a test or lint job fails, so a usable development build can be inspected without waiting for unrelated checks. A successful APK assembly is not a substitute for passing tests and lint; the overall workflow remains failed if any job fails. Artifacts are retained for 14 days. The workflow supports manual dispatch and relevant pushes to main. New commits cancel stale runs.
 
-The Build debug APK job starts only after both checks pass, then uploads the debug APK as a 14-day artifact. The workflow still supports manual dispatch and runs on relevant pushes to main. Concurrency cancels stale runs when a newer commit arrives.
+This uses more concurrent runner capacity and shortens wall-clock feedback compared with waiting for tests and lint before starting APK assembly. Actual speed depends on GitHub runner availability, Gradle cache hits and project size.
 
-This parallelizes verification work. It does not parallelize source-code editing or create multiple independent coding agents.
+### 18 specialist responsibilities in each active ChatGPT run
+The 18 roles in `AGENTS.md` are used as a structured specialist review system on every “কাজ চালিয়ে যাও” invocation:
+- Project Manager coordinates priority, ownership and the checkpoint.
+- Architecture, Android, UI/UX and Frontend review structure, screens and interaction.
+- Backend, Supabase, Database, Database Security, API and Authentication review data contracts, isolation and access.
+- Financial Logic, Inventory and Order Management review sector rules and lifecycle correctness.
+- Performance reviews expensive operations and responsiveness.
+- QA and Security independently challenge the proposed change and its evidence.
+- Release checks build, artifact and release-readiness boundaries.
+
+The active ChatGPT execution performs these specialist reviews as coordinated reasoning/review passes, then assigns one accountable implementation owner to avoid conflicting edits. Independent repository reads and CI jobs are parallelized where safe. These roles are not 18 separate model instances and do not run independently in the background. The arrangement aims to reproduce the coverage and hand-off discipline of a specialist team without buying or hosting 18 agents; it cannot reproduce 18 independent model contexts.
 
 ## 2. Current verified baseline
 
-At setup time, the latest main commit was a43b3c0a997faf006242047013f9e3ca9d0f7925.
+The latest confirmed main commit before the acceleration change was `b8bc19d8a096f08012c4c8e6c462d6a10333a8ee`. The latest available workflow run at that point was `52716592023`, for older source commit `7b839bb74db3ae56c87fc33c786212fff81cf95d`. Its unit-test and lint jobs both failed; APK assembly was skipped by the previous dependency chain. This run does not test the current main commit. The new workflow removes that dependency chain and will provide fresh results after the workflow change reaches main.
 
-The GitHub Actions run for that commit (52715250007) failed in :app:testDebugUnitTest after compiling the app and test sources. Twelve tests failed:
-- AdminAuthenticationDomainTest.roleActionMatrixMatchesVerifiedBackendRoleGroups
-- SupabaseAuthClientTest.signInRejectsMissingZeroAndExpiredTokenLifetimes
-- AdminAccessPolicyTest.privilegedUnverifiedAreasRemainDenied
-- Six failures in SupabaseOwnOrderRepositoryTest
-- Two JSON parsing failures in OwnProductRepositoryTest
+Do not weaken or delete tests to obtain a green result. Fix failures against the actual contracts and preserve security/business rules.
 
-The exact test output is in the run logs. Lint analysis started, but the combined job stopped before the APK job. No successful APK artifact is established by that run. These failures must be fixed against the actual contracts; tests must not be weakened or deleted merely to obtain a green result.
+## 3. Why a persistent autonomous coding swarm is not configured
 
-## 3. Why a 100x autonomous coding swarm is not yet configured
+A true persistent coding swarm requires an execution service that starts multiple coding models, supplies isolated workspaces and scoped tasks, authenticates securely to a model provider, gathers results, reconciles edits and commits only verified work. The repository currently has GitHub Actions for CI and a scheduled ChatGPT continuation task, but no verified persistent coding-agent runner, no model-provider endpoint/credential for GitHub Actions, and no safe multi-agent write coordinator.
 
-A persistent coding swarm needs an execution service that can:
-- start one or more coding agents with the repository instructions and scoped tasks;
-- provide isolated working directories or a safe shared-work protocol;
-- authenticate to a model provider without exposing credentials;
-- run tests and collect results;
-- reconcile overlapping edits and commit only verified work;
-- stop before production or business-policy actions requiring owner approval.
-
-The current repository has GitHub Actions for CI and ChatGPT has a scheduled continuation task. There is no verified persistent coding-agent runner, no configured model-provider credential/endpoint for GitHub Actions, and no safe multi-agent write coordinator. Therefore this setup does not claim that multiple AI coding agents are independently editing the repository in the background.
-
-Do not add a personal access token, model API key, service-role key or other secret to source code or workflow YAML. Do not create an unreviewed self-modifying workflow that pushes model-generated code directly to main. Any future runner must use least-privilege credentials, isolated task ownership, validation gates and explicit approval for protected actions.
+Do not add personal access tokens, model API keys, service-role keys or other secrets to source code or workflow YAML. Do not create an unreviewed self-modifying workflow that pushes model-generated code directly to main. No paid service or new secret is authorized.
 
 ## 4. Safe parallelization rules
 
-- Parallelize read-only discovery, independent tests and static checks where useful.
-- Parallelize implementation only when each agent has explicit non-overlapping file ownership and a tested integration plan.
-- Respect the repository's current main-only write policy. Do not create branches or pull requests to simulate parallelism.
-- Do not allow two agents to edit the same module, migration, tracker or shared contract concurrently.
-- Keep one canonical task owner for each active module and record claims/checkpoints in existing project records.
-- A green CI run is evidence for the checks it ran, not proof of complete business workflows or production readiness.
+- Parallelize independent tests, lint, builds and read-only investigations.
+- Parallel implementation is allowed only with explicit non-overlapping file ownership and a tested integration plan; otherwise one accountable implementation owner writes.
+- Respect the existing main-only write policy. Do not create branches or pull requests to simulate parallelism.
+- Do not allow two owners to edit the same module, migration, tracker or shared contract concurrently.
+- A green CI run is evidence only for the checks it ran, not proof of complete business workflows or production readiness.
+- Preserve production data, RLS, guarded RPCs and all approval gates.
 
 ## 5. Next execution steps
 
-1. Fix the 12 currently failing tests and rerun the parallel CI workflow.
-2. Verify the debug APK artifact after both quality gates pass.
-3. Continue the earliest incomplete, unblocked product module in FEATURE_TRACKER.md and docs/AGENT_HANDOFF.md.
-4. Revisit a persistent multi-agent runner only when an approved secure execution endpoint and least-privilege credentials are available. Until then, use the scheduled continuation plus parallel CI without pretending background coding is active.
+1. Observe the new three-way CI run and fix real failures without weakening tests.
+2. Continue the earliest incomplete, unblocked product capability in `FEATURE_TRACKER.md` and `docs/AGENT_HANDOFF.md`.
+3. Use the 18-role review pass for architecture, domain, security, performance, QA and release checks on each meaningful batch.
+4. Revisit a true multi-agent runner only if a secure, approved, zero-cost execution option becomes available. Until then, do not describe coordinated roles as 18 independent hosted agents.
 
+## 6. Owner-approved 18-role specialist coordination
 
-## 6. Owner-approved 18-role specialist coordination (2026-12-30)
+The 18 responsibilities are: Chief Project Manager, System Architect, Android Developer, UI/UX Designer, Frontend Developer, Backend Developer, Supabase Engineer, Database Architect, Database Security Engineer, API Integration Engineer, Authentication Engineer, Financial Logic Engineer, Inventory Specialist, Order Management Specialist, Performance Engineer, QA Engineer, Security Auditor and Release Engineer.
 
-The repository execution contract now defines 18 specialist responsibilities: Chief Project Manager, System Architect, Android Developer, UI/UX Designer, Frontend Developer, Backend Developer, Supabase Engineer, Database Architect, Database Security Engineer, API Integration Engineer, Authentication Engineer, Financial Logic Engineer, Inventory Specialist, Order Management Specialist, Performance Engineer, QA Engineer, Security Auditor and Release Engineer.
-
-These are coordinated specialist roles within an active ChatGPT execution, not 18 independent hosted AI agents. The Chief Project Manager coordinates one accountable owner per active module. Reviews and parallel work must follow explicit non-overlapping ownership, main-only write policy, mandatory security/financial/architecture gates and truthful test evidence. The role model does not create a persistent coding swarm or background process. Each new “কাজ চালিয়ে যাও” invocation reconstructs role assignments from AGENTS.md and resumes from the latest repository checkpoint.
-
-No model-provider API, paid runner, new secret or separate agent hosting was configured as part of this setup. The existing daily scheduled continuation and parallel CI remain exactly what they were; they are not evidence of 18 independently executing agents.
+They are mandatory review responsibilities inside each active ChatGPT execution. They do not change business rules, task priority, approval gates or the truthful limitation that a repository instruction cannot keep an agent process alive after its execution window ends.
