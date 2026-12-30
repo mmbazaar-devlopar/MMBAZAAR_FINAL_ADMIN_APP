@@ -152,8 +152,9 @@ class ResellerOrdersView(context: Context, private val actions: Actions) : Scrol
             add(listOf(
                 "Order ID", "Reseller", "Reseller Phone", "Channel", "Status",
                 "Customer", "Customer Phone", "Delivery Address", "Product Subtotal",
-                "Customer Collected", "Customer Reconciled", "Collection Audit",
-                "Delivery Scope", "Submitted At", "Products"
+                "Customer Collected", "Customer Reconciled", "Base Price Snapshot Subtotal",
+                "Customer Price Snapshot Subtotal", "Reseller Gross Spread Snapshot (Not Payout)",
+                "Snapshot Reconciliation Delta", "Collection Audit", "Delivery Scope", "Submitted At", "Products"
             ).joinToString(",") { csv(it) })
             current.forEach { order ->
                 val products = order.items.joinToString(" | ") {
@@ -174,6 +175,8 @@ class ResellerOrdersView(context: Context, private val actions: Actions) : Scrol
                     order.id, order.resellerName, order.resellerPhone, order.submittedVia,
                     order.status, order.customerName, order.customerPhone, order.deliveryAddress,
                     order.productSubtotal, order.customerCollectedTotal, order.customerReconciledTotal,
+                    order.baseProductSubtotalSnapshot, order.customerPriceSubtotalSnapshot,
+                    order.resellerGrossSpreadSnapshot, order.snapshotReconciliationDelta,
                     collectionAudit, order.deliveryChargeScopeSnapshot, order.submittedAt, products
                 ).joinToString(",") { csv(it) })
             }
@@ -202,6 +205,11 @@ class ResellerOrdersView(context: Context, private val actions: Actions) : Scrol
             append("\n\nProduct subtotal: ৳").append(money.format(order.productSubtotal))
             append("\nCustomer collection recorded: ৳").append(money.format(order.customerCollectedTotal))
             append("\nCustomer collection reconciled: ৳").append(money.format(order.customerReconciledTotal))
+            append("\nBase price snapshot subtotal: ৳").append(money.format(order.baseProductSubtotalSnapshot))
+            append("\nCustomer price snapshot subtotal: ৳").append(money.format(order.customerPriceSubtotalSnapshot))
+            append("\nReseller gross spread snapshot: ৳").append(money.format(order.resellerGrossSpreadSnapshot))
+            append("\nSnapshot reconciliation delta: ৳").append(money.format(order.snapshotReconciliationDelta))
+            append("\n(Spread is a commercial snapshot, not approved payout or net profit.)")
             order.collections.forEach { collection ->
                 append("\n  ").append(collection.receivedAt)
                 append(" · ৳").append(money.format(collection.amount))
@@ -222,10 +230,15 @@ class ResellerOrdersView(context: Context, private val actions: Actions) : Scrol
                 append(" = ৳").append(money.format(item.productSubtotalSnapshot))
                 append("\n  Delivery snapshot: ৳").append(money.format(item.deliveryChargeSnapshot))
                 append("\n  Base snapshot: ৳").append(money.format(item.sourceBasePriceSnapshot))
+                append(" · Customer snapshot: ৳").append(money.format(item.customerPriceSnapshot))
+                append("\n  Gross spread snapshot: ৳").append(
+                    money.format(item.customerPriceSnapshot.subtract(item.sourceBasePriceSnapshot)
+                        .multiply(java.math.BigDecimal.valueOf(item.quantity.toLong())))
+                )
                 append(" · Reseller markup: ").append(item.resellerMarkupPercentSnapshot.toPlainString()).append("%")
                 append("\n  Source: ").append(item.sourceSector).append(" / ").append(item.sourceProductId)
             }
-            append("\n\nএই queue-তে order status পরিবর্তন, payment বা payout posting নেই।")
+            append("\n\nGross spread কেবল order snapshot থেকে হিসাব করা commercial difference; এটি payout entitlement বা net profit নয়। এই queue-তে order status পরিবর্তন, payment বা payout posting নেই।")
         }
         AlertDialog.Builder(context)
             .setTitle("রিসেলার অর্ডারের বিবরণ")
