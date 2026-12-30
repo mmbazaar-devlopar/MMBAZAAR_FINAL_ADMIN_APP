@@ -153,3 +153,15 @@ data class ResellerSettlementStatement(
     val generatedAt: String,
     val disclaimer: String
 )
+
+
+data class ResellerPayoutEvidenceReviewPolicy(
+    val configured: Boolean,
+    val reviewAfterDays: Int?,
+    val reviewDueCount: Int,
+    val updatedAt: String,
+    val updatedBy: String,
+    val changeReason: String,
+    val generatedAt: String,
+    val notice: String
+)
