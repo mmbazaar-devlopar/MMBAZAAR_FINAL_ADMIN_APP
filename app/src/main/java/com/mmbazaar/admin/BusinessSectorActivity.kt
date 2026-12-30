@@ -110,19 +110,24 @@ class BusinessSectorActivity : Activity() {
         })
         page.addView(header)
 
-        page.addView(TextView(this).apply {
-            text = "স্বাগতম, Admin"
-            textSize = 28f
-            typeface = Typeface.create("sans-serif", Typeface.BOLD)
-            setTextColor(NAVY)
-            setPadding(0, dp(26), 0, dp(3))
-        })
-        page.addView(txt("আপনার অ্যাডমিন কন্ট্রোল প্যানেলে স্বাগতম।", 15f, MUTED))
-        val accent = View(this).apply {
-            background = rounded(Color.rgb(218, 161, 25), dp(5))
+        val welcomeCard = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            background = rounded(Color.WHITE, dp(16)).apply { setStroke(dp(1), BORDER) }
+            elevation = dp(3).toFloat()
+            setPadding(dp(14), dp(9), dp(14), dp(9))
+            addView(TextView(this@BusinessSectorActivity).apply {
+                text = "স্বাগতম, Admin"
+                textSize = 16f
+                typeface = Typeface.create("sans-serif", Typeface.BOLD)
+                setTextColor(NAVY)
+            })
+            addView(txt("আপনার অ্যাডমিন কন্ট্রোল প্যানেলে স্বাগতম।", 11f, MUTED).apply {
+                setPadding(0, dp(2), 0, 0)
+            })
         }
-        page.addView(accent, LinearLayout.LayoutParams(dp(92), dp(5)).apply {
-            topMargin = dp(14); bottomMargin = dp(23)
+        page.addView(welcomeCard, LinearLayout.LayoutParams(-1, -2).apply {
+            topMargin = dp(10)
+            bottomMargin = dp(16)
         })
 
         // Four neutral system-summary cards. No fabricated sales, order or finance metrics.
