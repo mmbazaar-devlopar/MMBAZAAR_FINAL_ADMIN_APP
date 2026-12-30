@@ -1895,3 +1895,41 @@ Blueprint-এ থাকা অন্য feature-ও বাধ্যতামূ�
 - **Remaining work:** Supplier remittance evidence review/accept/reject, remittance dispute workflow, settlement reversal/offset and evidence export package remain.
 - **Blockers / approvals:** Evidence records and remittance/allocation rows are immutable. No reversal, negative allocation, chargeback accounting or remittance correction rule was introduced because no approved Supplier finance reversal policy is present.
 - **Next agent task:** Continue Reseller independent settings, order and settlement completeness. Inspect current Reseller settlement/commission/chargeback contracts before implementing any financial reversal; prioritize read-only reconciliation and evidence capture without changing balances. Do not run build/test/check/audit/verification.
+
+
+## 63. Reseller actual payout recording and manual payable allocation
+
+- **Updated at:** 2026-12-31 22:15 +06:00
+- **Status:** CODE_WRITTEN_NOT_TESTED
+- **Epic / Feature:** Reseller Business → Finance → Actual Payout & Confirmed Payable Allocation
+- **UI/UX status:** IMPLEMENTED — Reseller settlement workspace now supports actual payout entry per Reseller and explicit allocation of payout funds to eligible confirmed payable rows.
+- **Implemented in this batch:**
+  - Added request ID and request fingerprint to existing Reseller payout and payout allocation rows; legacy rows are backfilled without changing amounts or relationships.
+  - Added immutable update/delete guards for Reseller payout and allocation records.
+  - Added idempotent `admin_record_reseller_payout_v2` RPC. It records only operator-entered actual payout amount, method, optional reference and note. It does not confirm payable or allocate funds.
+  - Added idempotent `admin_allocate_reseller_payout_v2` RPC with payout/payable row locks, same-Reseller ownership check, confirmed-payable requirement, positive two-decimal amount validation and remaining-payout/remaining-payable caps.
+  - Removed the old unique payout/payable pair constraint to support multiple explicit partial allocation events. Request UUID is now the allocation idempotency boundary.
+  - Added repository and controller actions for payout recording and manual allocation.
+  - Added per-Reseller actual payout entry UI and per-payout allocation picker limited to the same Reseller's explicitly confirmed payables with positive remaining amount.
+  - Dialog request UUID is retained while the dialog remains open after an uncertain failure; the user can retry the exact same action without generating a second payout/allocation.
+  - Allocation is always operator-entered. No automatic allocation, payable confirmation, commission formula, payout schedule or overpayment offset rule was added.
+  - Existing read-only statement, payout evidence, dispute and evidence review workflows remain intact.
+- **Changed files:**
+  - supabase/migrations/20261231054000_reseller_payout_recording_and_allocation.sql
+  - app/src/main/java/com/mmbazaar/admin/feature/resellerbusiness/settlement/data/SupabaseResellerSettlementRepository.kt
+  - app/src/main/java/com/mmbazaar/admin/feature/resellerbusiness/settlement/presentation/ResellerSettlementController.kt
+  - app/src/main/java/com/mmbazaar/admin/feature/resellerbusiness/settlement/presentation/ResellerSettlementView.kt
+  - app/src/main/java/com/mmbazaar/admin/ResellerBusinessActivity.kt
+  - docs/AGENT_PROGRESS_AND_HANDOFF_BN.md
+- **Verified commit SHAs:**
+  - Payout/allocation backend migration: c0ca3922a052d68cec1bb8fe20d2f341ab9c10a1
+  - Repository actions: 030cad32f6c03949d7b3e4de0e6fdb63f724d72f
+  - Controller actions: c69461b3ca2b3c6b5425971253dab747f14d840b
+  - Settlement view UI: 0c0bee4a257433d612e1cdcaf75702e493fe3fa4
+  - Activity action wiring: e2c1a5148ffc08649b796e3602d225347c8547bb
+  - Loading-state mutation guard: 4dc187053c81b2589ecf103d6eb232a91bf69e01
+  - View loading-state guard: 2e7a7e2bb7ed7a62fc473e17183508d227ca2f5a
+  - Progress handoff: pending
+- **Remaining work:** Explicit payable confirmation workflow remains policy-gated; payout correction/reversal/chargeback, allocation reversal and overpayment offset remain unavailable.
+- **Blockers / approvals:** Only already-confirmed payable rows may receive allocation. The system still has no approved process for confirming a margin snapshot as payable or reversing a payout/allocation. No commission or payout formula was invented.
+- **Next agent task:** Continue Reseller order fulfilment/return and customer collection reconciliation only where current policy and immutable source snapshots define the allowed action. Do not change payable confirmation or payout reversal behavior without approved rules. Do not run build/test/check/audit/verification.
