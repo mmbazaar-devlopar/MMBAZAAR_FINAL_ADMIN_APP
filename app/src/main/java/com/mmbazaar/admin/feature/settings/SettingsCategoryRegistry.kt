@@ -1,0 +1,238 @@
+package com.mmbazaar.admin.feature.settings
+
+import com.mmbazaar.admin.core.security.AdminAction
+import com.mmbazaar.admin.core.navigation.AdminRouteRegistry
+
+/**
+ * Scope-owned settings catalogue. This registry describes settings contracts only;
+ * it is deliberately not a generic key/value store and does not grant permissions.
+ */
+internal object SettingsCategoryRegistry {
+    enum class Scope(val key: String, val label: String, val owner: AdminRouteRegistry.AppOwner) {
+        PARENT("parent", "PARENT ADMIN", AdminRouteRegistry.AppOwner.PARENT),
+        OWN("own", "OWN BUSINESS", AdminRouteRegistry.AppOwner.OWN),
+        SUPPLIER("supplier", "SUPPLIER BUSINESS", AdminRouteRegistry.AppOwner.SUPPLIER),
+        RESELLER("reseller", "RESELLER BUSINESS", AdminRouteRegistry.AppOwner.RESELLER);
+
+        companion object {
+            fun parse(value: String?): Scope =
+                entries.firstOrNull { it.key == value?.trim()?.lowercase() } ?: PARENT
+        }
+    }
+
+    enum class Availability { AVAILABLE, NOT_IMPLEMENTED, NEEDS_POLICY, UNAVAILABLE }
+    enum class ValueType {
+        READ_ONLY, TOGGLE, TEXT, NUMBER, PERCENTAGE, CURRENCY, DATE_TIME,
+        SECRET_REFERENCE, POLICY, PERMISSION_MATRIX, ACTION
+    }
+    enum class Sensitivity { PUBLIC, INTERNAL, SENSITIVE, SECRET }
+
+    data class SettingDefinition(
+        val settingId: String,
+        val displayName: String,
+        val description: String,
+        val valueType: ValueType,
+        val availability: Availability,
+        val requiredPermission: AdminAction,
+        val sensitivity: Sensitivity,
+        val validationSummary: String,
+        val owningFeature: String
+    )
+
+    data class Category(
+        val categoryId: String,
+        val scope: Scope,
+        val title: String,
+        val description: String,
+        val owningFeature: String,
+        val availability: Availability,
+        val linkedRouteId: String?,
+        val definitions: List<SettingDefinition>,
+        val statusReason: String
+    )
+
+    private fun definition(
+        id: String,
+        name: String,
+        description: String,
+        type: ValueType,
+        availability: Availability,
+        sensitivity: Sensitivity = Sensitivity.INTERNAL,
+        validation: String = "Feature-owned validation contract is not registered yet.",
+        owner: String
+    ) = SettingDefinition(
+        settingId = id,
+        displayName = name,
+        description = description,
+        valueType = type,
+        availability = availability,
+        requiredPermission = AdminAction.MANAGE_SETTINGS,
+        sensitivity = sensitivity,
+        validationSummary = validation,
+        owningFeature = owner
+    )
+
+    private fun category(
+        id: String,
+        scope: Scope,
+        title: String,
+        description: String,
+        owner: String,
+        availability: Availability,
+        route: String? = null,
+        reason: String,
+        vararg definitions: SettingDefinition
+    ) = Category(id, scope, title, description, owner, availability, route, definitions.toList(), reason)
+
+    val categories: List<Category> = listOf(
+        category("parent.account", Scope.PARENT, "Account & Profile",
+            "বর্তমান authenticated account-এর পরিচয় ও session action।",
+            "Identity", Availability.AVAILABLE, "parent.profile",
+            "শুধু বিদ্যমান read-only profile summary উপলব্ধ; profile edit contract নেই।",
+            definition("parent.account.identity", "Account identity", "বর্তমান account type ও signed-in identity দেখুন।", ValueType.READ_ONLY, Availability.AVAILABLE, owner = "Identity"),
+            definition("parent.account.session", "Session action", "Session coordinator-এর বিদ্যমান sign-out action।", ValueType.ACTION, Availability.AVAILABLE, owner = "Identity")),
+        category("parent.people", Scope.PARENT, "Users, Roles & Permissions",
+            "Staff account ও permission management-এর বিদ্যমান feature entry।",
+            "People Management", Availability.AVAILABLE, "parent.people.permissions",
+            "বিদ্যমান People Management screen-এ account ও permission action রয়েছে।",
+            definition("parent.people.role_matrix", "Role & permission matrix", "Server-enforced role access পরিচালনা।", ValueType.PERMISSION_MATRIX, Availability.AVAILABLE, owner = "People Management")),
+        category("parent.audit", Scope.PARENT, "Audit & Activity",
+            "Parent-level activity history ও alert review।",
+            "Activity", Availability.AVAILABLE, "parent.activity.alerts",
+            "বিদ্যমান activity feed উপলব্ধ; settings-specific change history আলাদা করে এখনো নেই।",
+            definition("parent.audit.activity", "Activity history", "Actor ও event অনুযায়ী activity review।", ValueType.READ_ONLY, Availability.AVAILABLE, owner = "Activity")),
+        category("parent.overview", Scope.PARENT, "Global Overview",
+            "Business source-labelled global operational overview।",
+            "Global Overview", Availability.AVAILABLE, "parent.global.overview",
+            "Read-oriented global overview আছে; এখানে কোনো business policy edit করা হয় না।",
+            definition("parent.overview.summary", "Business overview", "প্রতিটি business-এর আলাদা source-labelled summary।", ValueType.READ_ONLY, Availability.AVAILABLE, owner = "Global Overview")),
+        category("parent.security", Scope.PARENT, "Security, Sessions & Devices",
+            "MFA readiness, active sessions, device inventory, revoke ও security incident controls।",
+            "Identity & Security", Availability.NOT_IMPLEMENTED, null,
+            "বর্তমান backend-এ পূর্ণ session/device registry ও MFA administration contract নেই।",
+            definition("parent.security.mfa", "MFA policy", "MFA enforcement ও recovery configuration।", ValueType.POLICY, Availability.NOT_IMPLEMENTED, Sensitivity.SENSITIVE, owner = "Identity & Security"),
+            definition("parent.security.devices", "Session & device registry", "Active device list এবং revoke action।", ValueType.READ_ONLY, Availability.NOT_IMPLEMENTED, Sensitivity.SENSITIVE, owner = "Identity & Security")),
+        category("parent.integrations", Scope.PARENT, "Integration Registry",
+            "Approved provider, webhook, secret reference, connection health ও retry governance।",
+            "Integration Platform", Availability.NOT_IMPLEMENTED, null,
+            "Provider registry ও secret-manager contract না থাকায় কোনো credential form দেখানো হচ্ছে না।",
+            definition("parent.integrations.credentials", "Secret references", "Credential plaintext নয়; secret-manager reference।", ValueType.SECRET_REFERENCE, Availability.NOT_IMPLEMENTED, Sensitivity.SECRET, owner = "Integration Platform"),
+            definition("parent.integrations.webhooks", "Webhook registry", "Signature, replay protection ও delivery log।", ValueType.POLICY, Availability.NOT_IMPLEMENTED, Sensitivity.SENSITIVE, owner = "Integration Platform")),
+        category("parent.governance", Scope.PARENT, "Data Governance & Privacy",
+            "Export, retention, consent, data subject request ও privacy incident governance।",
+            "Data Governance", Availability.NEEDS_POLICY, null,
+            "Legal retention duration, consent purpose ও export approval policy অনুমোদিত নয়।",
+            definition("parent.governance.retention", "Retention policy", "Data-class-specific retention duration।", ValueType.NUMBER, Availability.NEEDS_POLICY, Sensitivity.SENSITIVE, owner = "Data Governance"),
+            definition("parent.governance.export", "Data export approval", "Scope-limited export permission and approval।", ValueType.POLICY, Availability.NEEDS_POLICY, Sensitivity.SENSITIVE, owner = "Data Governance")),
+        category("parent.locale", Scope.PARENT, "Language, Locale & Appearance",
+            "Language, timezone, number/currency formatting, theme ও accessibility preference।",
+            "App Preferences", Availability.NOT_IMPLEMENTED, null,
+            "App-wide locale/theme preference persistence contract এখনো নেই; কোনো dead toggle দেখানো হচ্ছে না।",
+            definition("parent.locale.language", "Language", "Bangla/English locale selection।", ValueType.TEXT, Availability.NOT_IMPLEMENTED, owner = "App Preferences"),
+            definition("parent.locale.timezone", "Timezone", "Display timezone preference।", ValueType.TEXT, Availability.NOT_IMPLEMENTED, owner = "App Preferences"),
+            definition("parent.locale.theme", "Appearance", "Light/dark appearance preference।", ValueType.TOGGLE, Availability.NOT_IMPLEMENTED, owner = "App Preferences")),
+        category("parent.operations", Scope.PARENT, "Maintenance, Release & Recovery",
+            "Maintenance mode, release channel, backup and recovery visibility।",
+            "Platform Operations", Availability.NOT_IMPLEMENTED, null,
+            "Operational health, backup/restore ও maintenance backend contract নেই।",
+            definition("parent.operations.maintenance", "Maintenance mode", "Controlled availability switch।", ValueType.TOGGLE, Availability.NOT_IMPLEMENTED, Sensitivity.SENSITIVE, owner = "Platform Operations"),
+            definition("parent.operations.backup", "Backup & recovery", "Backup status and restore drill metadata।", ValueType.READ_ONLY, Availability.NOT_IMPLEMENTED, Sensitivity.SENSITIVE, owner = "Platform Operations")),
+        category("parent.ai", Scope.PARENT, "AI Agent Governance",
+            "Allowlisted agent scope, action approval ও emergency revoke।",
+            "AI Governance", Availability.NOT_IMPLEMENTED, null,
+            "Agent registry ও delegated-action policy contract নেই।",
+            definition("parent.ai.allowlist", "Agent allowlist", "Agent scope and permitted action registry।", ValueType.POLICY, Availability.NOT_IMPLEMENTED, Sensitivity.SENSITIVE, owner = "AI Governance")),
+
+        category("own.profile", Scope.OWN, "Business Profile",
+            "Own Business-এর profile, contact, locale ও business identity configuration।",
+            "Own Business", Availability.NOT_IMPLEMENTED, null,
+            "Own Business settings-owned profile schema এখনো নিবন্ধিত নয়।",
+            definition("own.profile.identity", "Business identity", "Own Business profile and contact configuration।", ValueType.TEXT, Availability.NOT_IMPLEMENTED, owner = "Own Business")),
+        category("own.catalogue", Scope.OWN, "Product & Catalogue",
+            "Own-owned product catalogue, category, attribute ও SKU configuration।",
+            "Own Catalogue", Availability.NOT_IMPLEMENTED, null,
+            "Operational product management আছে; settings-owned catalogue configuration contract আলাদা করে নেই।",
+            definition("own.catalogue.sku", "SKU policy", "SKU generation and uniqueness policy।", ValueType.POLICY, Availability.NOT_IMPLEMENTED, owner = "Own Catalogue")),
+        category("own.inventory", Scope.OWN, "Inventory & Stock",
+            "Warehouse, stock thresholds, valuation and adjustment policy।",
+            "Own Inventory", Availability.NOT_IMPLEMENTED, null,
+            "Stock adjustment and valuation policies require explicit business approval।",
+            definition("own.inventory.warehouse", "Warehouse settings", "Warehouse and stock location configuration।", ValueType.TEXT, Availability.NOT_IMPLEMENTED, owner = "Own Inventory")),
+        category("own.pricing", Scope.OWN, "Pricing & Discounts",
+            "Own price, discount, tax, rounding and effective-date policy।",
+            "Own Pricing", Availability.NEEDS_POLICY, null,
+            "Tax, discount, margin and rounding rules cannot be inferred from existing data।",
+            definition("own.pricing.discount", "Discount policy", "Approved discount limits and approval path।", ValueType.POLICY, Availability.NEEDS_POLICY, Sensitivity.SENSITIVE, owner = "Own Pricing")),
+        category("own.payments", Scope.OWN, "Payments & Finance",
+            "Payment provider, finance report and settlement configuration।",
+            "Own Finance", Availability.NEEDS_POLICY, null,
+            "Provider credentials, fee rules and settlement recognition need approved provider/policy contracts।",
+            definition("own.payments.providers", "Payment providers", "Private provider references and environment mode।", ValueType.SECRET_REFERENCE, Availability.NOT_IMPLEMENTED, Sensitivity.SECRET, owner = "Own Finance")),
+        category("own.workflow", Scope.OWN, "Workflow & Staff",
+            "Own order lifecycle, approvals, notification and staff scope।",
+            "Own Operations", Availability.NEEDS_POLICY, null,
+            "Order transition and approval policy must be explicitly approved before configuration।",
+            definition("own.workflow.approval", "Approval rules", "High-impact change approval and segregation of duties।", ValueType.POLICY, Availability.NEEDS_POLICY, Sensitivity.SENSITIVE, owner = "Own Operations")),
+
+        category("supplier.profile", Scope.SUPPLIER, "Supplier Profile & Access",
+            "Supplier identity, documents, verification and account access।",
+            "Supplier Management", Availability.NOT_IMPLEMENTED, null,
+            "Supplier profile management exists; Supplier Business settings scope is not implemented।",
+            definition("supplier.profile.access", "Supplier access", "Supplier account and access policy।", ValueType.PERMISSION_MATRIX, Availability.NOT_IMPLEMENTED, Sensitivity.SENSITIVE, owner = "Supplier Management")),
+        category("supplier.sources", Scope.SUPPLIER, "Product Sources, API & Sync",
+            "Supplier source registry, API, mapping and synchronization configuration।",
+            "Supplier Catalogue", Availability.NOT_IMPLEMENTED, null,
+            "No supplier-owned integration registry/secret contract is exposed in this scope।",
+            definition("supplier.sources.api", "Supplier API credentials", "Secret-manager references only।", ValueType.SECRET_REFERENCE, Availability.NOT_IMPLEMENTED, Sensitivity.SECRET, owner = "Supplier Catalogue")),
+        category("supplier.pricing", Scope.SUPPLIER, "Supplier Pricing & Overrides",
+            "Supplier base price, markup/percentage, override and effective-date rules।",
+            "Supplier Pricing", Availability.NEEDS_POLICY, null,
+            "Supplier markup, percentage and override formulas require approved commercial policy।",
+            definition("supplier.pricing.rules", "Supplier pricing rules", "Versioned effective-dated price policy।", ValueType.POLICY, Availability.NEEDS_POLICY, Sensitivity.SENSITIVE, owner = "Supplier Pricing")),
+        category("supplier.routing", Scope.SUPPLIER, "Order Routing & Delivery",
+            "Supplier order forwarding, courier, delivery charge and fulfilment routing।",
+            "Supplier Fulfilment", Availability.NEEDS_POLICY, null,
+            "Order routing and delivery charge allocation rules need approved operating policy।",
+            definition("supplier.routing.delivery", "Delivery handling", "Provider and charge responsibility policy।", ValueType.POLICY, Availability.NEEDS_POLICY, owner = "Supplier Fulfilment")),
+        category("supplier.finance", Scope.SUPPLIER, "Collection, Remittance & Settlement",
+            "Supplier receivable/payable, collection, remittance and reconciliation settings।",
+            "Supplier Finance", Availability.NEEDS_POLICY, null,
+            "Settlement recognition, remittance timing and fee policy must be approved before configuration।",
+            definition("supplier.finance.settlement", "Settlement rules", "Provider-specific settlement contract।", ValueType.POLICY, Availability.NEEDS_POLICY, Sensitivity.SENSITIVE, owner = "Supplier Finance")),
+
+        category("reseller.profile", Scope.RESELLER, "Reseller Profiles & Onboarding",
+            "Reseller profile, onboarding and verification workflow entry।",
+            "Reseller Profiles", Availability.AVAILABLE, "reseller.profiles.list",
+            "Existing profile workflow is available; profile policy settings remain feature-owned।",
+            definition("reseller.profile.onboarding", "Onboarding workflow", "Existing profile and approval workflow।", ValueType.ACTION, Availability.AVAILABLE, owner = "Reseller Profiles")),
+        category("reseller.feeds", Scope.RESELLER, "Approved Product Feeds",
+            "Approved Own/Supplier source feed and reseller catalogue mapping।",
+            "Reseller Catalogue", Availability.AVAILABLE, "reseller.catalogue.list",
+            "Existing approved-feed catalogue page is available; source integration settings remain limited।",
+            definition("reseller.feeds.catalogue", "Approved feed catalogue", "Read/manage current reseller catalogue mapping।", ValueType.READ_ONLY, Availability.AVAILABLE, owner = "Reseller Catalogue")),
+        category("reseller.pricing", Scope.RESELLER, "Markup & Pricing Policy",
+            "Existing reseller-specific pricing policy and override settings।",
+            "Reseller Policy", Availability.AVAILABLE, "reseller.policy.settings",
+            "Existing Reseller policy settings page is the owner; no Parent/Own/Supplier pricing policy is shared here।",
+            definition("reseller.pricing.policy", "Reseller pricing policy", "Open existing versioned Reseller policy workflow।", ValueType.POLICY, Availability.AVAILABLE, Sensitivity.SENSITIVE, owner = "Reseller Policy")),
+        category("reseller.orders", Scope.RESELLER, "Order Intake & Validation",
+            "Reseller order intake and validation workflow entry।",
+            "Reseller Orders", Availability.AVAILABLE, "reseller.orders.list",
+            "Existing Reseller order workflow is available; lifecycle policy editor is not implemented।",
+            definition("reseller.orders.intake", "Order intake", "Existing order intake and validation page।", ValueType.ACTION, Availability.AVAILABLE, owner = "Reseller Orders")),
+        category("reseller.settlement", Scope.RESELLER, "Margin & Settlement",
+            "Reseller settlement and payout evidence workflow entry।",
+            "Reseller Settlement", Availability.AVAILABLE, "reseller.settlement.list",
+            "Existing settlement page is operational; payout policy configuration remains separate and unavailable।",
+            definition("reseller.settlement.payout", "Settlement records", "Open existing Reseller settlement workflow।", ValueType.ACTION, Availability.AVAILABLE, Sensitivity.SENSITIVE, owner = "Reseller Settlement")),
+        category("reseller.notifications", Scope.RESELLER, "Notifications & Roles",
+            "Reseller notification templates, channel and role scope।",
+            "Reseller Operations", Availability.NOT_IMPLEMENTED, null,
+            "Notification provider and role policy contracts are not registered in Reseller scope।",
+            definition("reseller.notifications.templates", "Notification templates", "Approved channel and consent policy required।", ValueType.POLICY, Availability.NEEDS_POLICY, owner = "Reseller Operations"))
+    )
+
+    fun forScope(scope: Scope): List<Category> = categories.filter { it.scope == scope }
+    fun find(categoryId: String, scope: Scope): Category? =
+        categories.firstOrNull { it.categoryId == categoryId && it.scope == scope }
+}
