@@ -169,7 +169,8 @@ data class ResellerPayoutEvidenceReviewPolicy(
     val reviewQueueLimit: Int = 50,
     val reviewQueueHasMore: Boolean = false,
     val reviewStatusFilter: String = "all",
-    val reviewSearch: String = ""
+    val reviewSearch: String = "",
+    val policyEvents: List<ResellerPayoutEvidenceReviewPolicyEvent> = emptyList()
 )
 
 data class ResellerPayoutEvidenceReviewQueueItem(
@@ -181,4 +182,14 @@ data class ResellerPayoutEvidenceReviewQueueItem(
     val status: String,
     val createdAt: String,
     val ageDays: Int
+)
+
+
+data class ResellerPayoutEvidenceReviewPolicyEvent(
+    val id: String,
+    val previousReviewAfterDays: Int?,
+    val newReviewAfterDays: Int,
+    val reason: String,
+    val actorId: String,
+    val createdAt: String
 )
