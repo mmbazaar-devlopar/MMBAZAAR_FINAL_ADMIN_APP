@@ -53,6 +53,8 @@
   - Supplier-collected COD is never MM BAZAAR Cash Received or Revenue.
 - Supplier commission rate/calculation basis remains supplier-agreement/configuration-specific and must be verified.
 - Refunds, returns, cancellation-after-delivery, settlement adjustments and disputes remain subject to verified contracts and explicit rules; unresolved cases are OPEN/BLOCKED.
+- Reseller App/Website order intake and Admin queue are implemented; WhatsApp inbound intake remains absent. Customer collection events are append-only and Admin-recorded, but payment verification/reconciliation and retry idempotency are absent. RES-003/RES-004 are audited partial, not accepted.
+- Reseller delivery charge scope/overrides and order-item snapshots exist, but per-product/per-order allocation semantics and carrier workflow are unresolved. Reseller payout eligibility can be configured, but no payable/payout ledger or transaction workflow exists. RES-005/RES-006 remain blocked; no formula, deduction or payout timing is inferred.
 - Reseller settlement timing/deductions, refund allocation and fulfillment/courier responsibilities remain OPEN.
 
 Recorded Dashboard source audit findings are retained as the current audit checkpoint. Do not repeat the same audit without changed/stale source/backend evidence or a specific implementation question. Dashboard implementation is scheduled as a normal feature according to app-wide dependencies; it does not gate Orders.
