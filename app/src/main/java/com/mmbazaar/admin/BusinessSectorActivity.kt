@@ -53,6 +53,19 @@ class BusinessSectorActivity : Activity() {
             return
         }
         render()
+        handlePendingParentRoute(intent)
+    }
+
+    override fun onNewIntent(intent: Intent) {
+        super.onNewIntent(intent)
+        setIntent(intent)
+        handlePendingParentRoute(intent)
+    }
+
+    private fun handlePendingParentRoute(source: Intent?) {
+        val routeId = source?.getStringExtra(EXTRA_PARENT_ROUTE) ?: return
+        source.removeExtra(EXTRA_PARENT_ROUTE)
+        openParentRoute(routeId)
     }
 
     override fun onDestroy() {
@@ -400,4 +413,8 @@ class BusinessSectorActivity : Activity() {
 
     private fun Int.withAlpha(alpha: Int): Int =
         (this and 0x00FFFFFF) or ((alpha.coerceIn(0, 255)) shl 24)
+
+    companion object {
+        const val EXTRA_PARENT_ROUTE = "extra_parent_route"
+    }
 }
