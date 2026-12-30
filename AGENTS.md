@@ -139,7 +139,7 @@ This latest owner instruction supersedes every earlier clause requiring, schedul
 4. Record progress, decisions, blockers and next actions in existing repository records only. Do not ask the owner to repeat known requirements or supervise sequencing.
 5. Ask only for a genuinely necessary owner-only business decision or explicit authorization for a high-risk/destructive production operation, after exhausting safe alternatives. Continue all unrelated safe work.
 6. No-report does not waive engineering quality, strict isolation, security, truthful status or acceptance criteria. Never claim production-ready without required evidence.
-7. The current owner pause on tests, builds, lint, static analysis, device checks and APK generation remains active. Do not fabricate verification.
+7. Routine local tests, lint/static analysis, compilation and build verification are authorized and expected under the owner's 2026-12-30 production-readiness directive. Production deployment/release and risky or destructive production operations remain approval-gated. Never fabricate verification.
 8. At execution-window end, update existing handoff/tracker with the exact resume point and next task. Do not send a final progress report simply because runtime ends.
 9. Even after full project completion, send no unsolicited completion report. Respond only to a direct owner question or new instruction. If interface requires a response, keep it minimal and do not report progress.
 
@@ -170,3 +170,7 @@ A feature is not complete because its screen exists. It must include, as applica
 
 ### Quality and delivery
 Preserve all existing work and production data. Work in the approved repository and existing main branch under current Git policy. Never expose secrets. Never apply destructive production changes, alter security posture, deploy or release when approval is required. Keep status truthful. Complete related work in coherent batches and maintain the project documents as the source of truth.
+
+## Production readiness and autonomous delivery standard (2026-12-30)
+
+The binding production acceptance contract is docs/PRODUCTION_READINESS_AND_AUTONOMOUS_DELIVERY.md. Routine local tests, lint/static analysis, compilation, non-destructive development validation and local build verification are authorized and expected; the previous blanket owner pause on these routine checks is superseded by the owner's approval of the production-readiness directive on 2026-12-30. Do not confuse local verification with permission to deploy, publish an APK, change production security posture, perform destructive production operations or move real money; those remain approval-gated. Update capability-level evidence and continue autonomously from the earliest incomplete, unblocked module.
