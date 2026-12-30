@@ -38,6 +38,7 @@ class OwnFinanceView(context: Context, private val actions: Actions) : ScrollVie
         fun openCashDrawer(businessDate: String, openingFloat: String, note: String)
         fun closeCashDrawer(countedCash: String, varianceReason: String)
         fun recordCashMovement(eventType: String, amount: String, reason: String)
+        fun openStatementImport()
         fun loadCollectionSettlements()
         fun recordCollectionSettlement(
             settlementType: String, provider: String, batchReference: String,
@@ -66,6 +67,7 @@ class OwnFinanceView(context: Context, private val actions: Actions) : ScrollVie
     private val settlementSummary = TextView(context)
     private val settlementRows = LinearLayout(context).apply { orientation = LinearLayout.VERTICAL }
     private val addSettlementButton = button("＋ COD / Bank / Wallet settlement রেকর্ড") { showSettlementDialog() }
+    private val statementImportButton = button("Bank / Wallet Statement Import & Review") { actions.openStatementImport() }
     private val cashDrawerStatus = TextView(context)
     private val cashDrawerSummary = TextView(context)
     private val cashDrawerRows = LinearLayout(context).apply { orientation = LinearLayout.VERTICAL }
@@ -98,6 +100,7 @@ class OwnFinanceView(context: Context, private val actions: Actions) : ScrollVie
         body.addView(addSettlementButton, spaced())
         body.addView(button("Settlement refresh") { actions.loadCollectionSettlements() }, spaced())
         body.addView(settlementRows, spaced())
+        body.addView(statementImportButton, spaced())
         body.addView(addExpenseButton, spaced()); body.addView(button("রিফ্রেশ") { actions.reload() }, spaced())
         val search = EditText(context).apply { hint = "লোড হওয়া খরচের মধ্যে খুঁজুন"; setSingleLine(true) }
         search.addTextChangedListener(object : android.text.TextWatcher {
