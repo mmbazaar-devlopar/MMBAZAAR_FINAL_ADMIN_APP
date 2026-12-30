@@ -283,18 +283,20 @@ class SupabaseOwnOrderRepository(
         require(orderId.isNotBlank())
         require(runCatching { java.util.UUID.fromString(request.requestId) }.isSuccess)
         require(request.amount > BigDecimal.ZERO && request.amount.scale() <= 2)
+        require(request.paymentChannel in setOf("cash", "cod_cash", "bank", "mobile_wallet", "card", "other"))
         require(request.method.trim().length in 1..50)
         require(request.transactionReference.length <= 200 && request.note.length <= 2000)
         try {
             val response = gateway.executeAuthenticated(
                 AuthenticatedSupabaseRequest(
                     method = "POST",
-                    pathAndQuery = "/rest/v1/rpc/admin_record_own_customer_collection",
+                    pathAndQuery = "/rest/v1/rpc/admin_record_own_customer_collection_v2",
                     body = JSONObject()
                         .put("p_request_id", request.requestId)
                         .put("p_order_id", orderId.trim())
                         .put("p_amount", request.amount.toPlainString())
                         .put("p_method", request.method.trim())
+                        .put("p_payment_channel", request.paymentChannel)
                         .put("p_transaction_ref", request.transactionReference.trim())
                         .put("p_note", request.note.trim())
                         .toString()
@@ -424,11 +426,12 @@ class SupabaseOwnOrderRepository(
         require(orderId.isNotBlank() && request.requestId.isNotBlank())
         require(request.amount > BigDecimal.ZERO && request.amount.scale() <= 2)
         require(request.method.isNotBlank() && request.transactionReference.isNotBlank())
+        require(request.paymentChannel in setOf("cash", "cod_cash", "bank", "mobile_wallet", "card", "other"))
         require(request.reason.isNotBlank())
         val response = gateway.executeAuthenticated(
             AuthenticatedSupabaseRequest(
                 method = "POST",
-                pathAndQuery = "/rest/v1/rpc/admin_record_own_customer_refund",
+                pathAndQuery = "/rest/v1/rpc/admin_record_own_customer_refund_v2",
                 body = JSONObject()
                     .put("p_request_id", request.requestId)
                     .put("p_order_id", orderId)
@@ -436,6 +439,7 @@ class SupabaseOwnOrderRepository(
                     .put("p_collection_id", request.collectionId)
                     .put("p_amount", request.amount.toPlainString())
                     .put("p_method", request.method.trim())
+                    .put("p_payment_channel", request.paymentChannel)
                     .put("p_transaction_ref", request.transactionReference.trim())
                     .put("p_reason", request.reason.trim())
                     .toString()
@@ -529,6 +533,7 @@ class SupabaseOwnOrderRepository(
                         collectionId = id,
                         amountCollected = decimalOrZero(row, "amount_collected"),
                         method = row.optString("method").trim(),
+                        paymentChannel = row.optString("payment_channel").trim(),
                         transactionReference = row.optString("transaction_ref").trim(),
                         receivedAt = row.optString("received_at").trim(),
                         refundedAmount = decimalOrZero(row, "refunded_amount"),
@@ -550,6 +555,7 @@ class SupabaseOwnOrderRepository(
                         collectionId = row.optString("collection_id").trim(),
                         amount = decimalOrZero(row, "amount"),
                         method = row.optString("method").trim(),
+                        paymentChannel = row.optString("payment_channel").trim(),
                         transactionReference = row.optString("transaction_ref").trim(),
                         reason = row.optString("reason").trim(),
                         recordedBy = row.optString("recorded_by").trim(),
