@@ -99,3 +99,14 @@ Append new entries in reverse chronological order. Do not use this file as a sub
 - Checks: source re-fetched and inspected; UI/device test not run. Backend contract remains pending Chat 4.
 - PR: https://github.com/mmbazaar-devlopar/MMBAZAAR_FINAL_ADMIN_APP/pull/1 (draft).
 - Next: QA review; test after backend supplies canonical field.
+
+
+### OWN-FUL-001 / OWN-006 — Read-only Own delivery metadata presentation
+- Source branch: `team/own-business`; implementation commit: `7bae391c9984dfe9334d2b09e64cf0a249b3bb1f`; adapter test commit: `b7774279ed4f0f6fabcc7ef07e6bbc7e3e78fd3e`; Backend contract request commit: `8448652476644873bf9b81258c5d5c0a95501fe2`.
+- Changed paths: `app/src/main/java/com/mmbazaar/admin/feature/ownbusiness/orders/presentation/OwnOrdersView.kt`; `app/src/test/java/com/mmbazaar/admin/feature/ownbusiness/orders/data/SupabaseOwnOrderRepositoryTest.kt`; `docs/OWN_DASHBOARD_BACKEND_CONTRACT_REQUEST.md`.
+- Behavior: Own order cards now show saved delivery zone, saved courier/tracking key-values, and status-history event count. Missing fields explicitly display “তথ্য সংরক্ষিত নেই”. Existing detail dialog retains delivery zone/courier/refund/status history. CSV now exports those persisted metadata fields. No mutation actions added.
+- Regression tests: adapter maps saved delivery/courier/refund metadata and leaves absent metadata empty; tests NOT RUN.
+- Backend dependency: Contract C requests a canonical read-only delivery metadata projection on the dedicated Own orders RPC. Backend Team owns SQL/RPC/RLS. Global admin_get_orders is not used.
+- Policy boundaries: no courier booking, dispatch/delivery status transition, proof upload, delivery-cost payer, refund action or financial formula implemented. Mixed/unclassified/Supplier/Reseller orders remain excluded by the dedicated Own projection.
+- PR: https://github.com/mmbazaar-devlopar/MMBAZAAR_FINAL_ADMIN_APP/pull/1 (draft).
+- QA: please run Own order repository tests and inspect CSV/card states once backend fields are available; no build/test/lint result claimed.
