@@ -2,7 +2,8 @@
 
 **Protocol:** `docs/MULTI_CHAT_ORCHESTRATION.md`
 **Integration branch:** `main`
-**Bootstrap main SHA:** `e2cc33fe664dee99885d581219a4aac26b3aa42a`
+**Initial branch creation baseline:** `e2cc33fe664dee99885d581219a4aac26b3aa42a`
+**Current aligned main/branch SHA at bootstrap:** `cb25bee5e9cf82403150fa18eb9a566ee2f2dbc9`
 **Updated:** 2026-12-30
 
 | Team / Chat | Assigned branch | Current task | State | Claimed files | Handoff / PR |
@@ -15,7 +16,7 @@
 
 ## Branch bootstrap
 
-All five branches were created from main SHA `dc12195ef12b9ca7fac65ee2111d137e218a81ef`. No feature work has been committed to them yet. After this board commit, the branches are advanced to the final bootstrap main SHA before use.
+All five branches were initially created from main SHA `dc12195ef12b9ca7fac65ee2111d137e218a81ef`, then fast-forwarded together to current bootstrap main SHA `cb25bee5e9cf82403150fa18eb9a566ee2f2dbc9`. No feature work has been committed to them yet.
 
 ## Claim format
 
