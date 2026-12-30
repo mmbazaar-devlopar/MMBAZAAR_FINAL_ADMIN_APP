@@ -11,6 +11,9 @@ import com.mmbazaar.admin.feature.ownbusiness.finance.domain.OwnCashDrawerOvervi
 import com.mmbazaar.admin.feature.ownbusiness.finance.domain.OwnCollectionSettlementOverview
 import com.mmbazaar.admin.feature.ownbusiness.finance.domain.OwnCollectionSettlementRequest
 import com.mmbazaar.admin.feature.ownbusiness.finance.domain.OwnSettlementAllocationRequest
+import com.mmbazaar.admin.feature.ownbusiness.finance.domain.OwnStatementImport
+import com.mmbazaar.admin.feature.ownbusiness.finance.domain.OwnStatementImportRequest
+import com.mmbazaar.admin.feature.ownbusiness.finance.data.OwnStatementCsvParser
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -44,6 +47,10 @@ data class OwnFinanceState(
     val settlementsError: String? = null,
     val settlementsNotice: String? = null,
     val settlementRetryRequest: OwnCollectionSettlementRequest? = null,
+    val statementImportLoading: Boolean = false,
+    val statementImport: OwnStatementImport? = null,
+    val statementImportError: String? = null,
+    val statementImportNotice: String? = null,
     val cashMovementSaving: Boolean = false,
     val cashMovementError: String? = null,
     val cashMovementRetryRequestId: String? = null,
@@ -481,6 +488,92 @@ class OwnFinanceController(private val repository: OwnExpenseRepository, private
                     cashDrawerSaving = false,
                     cashDrawerOverview = overview ?: mutable.value.cashDrawerOverview,
                     cashDrawerError = failure.message ?: "Cash drawer close করা যায়নি।"
+                )
+            }
+        }
+    }
+
+
+    fun importStatementCsv(
+        bytes: ByteArray,
+        fileName: String,
+        settlementChannel: String,
+        provider: String,
+        accountReference: String
+    ) {
+        val current = mutable.value
+        if (current.statementImportLoading) return
+        val cleanName = fileName.trim()
+        val cleanProvider = provider.trim()
+        val cleanAccount = accountReference.trim()
+        if (cleanName.isBlank() || cleanName.length > 240 ||
+            cleanProvider.isBlank() || cleanProvider.length > 120 ||
+            cleanAccount.length > 200 ||
+            settlementChannel !in setOf("bank", "mobile_wallet", "cod_courier")
+        ) {
+            mutable.value = current.copy(statementImportError = "ফাইলের নাম, provider, account reference ও settlement channel সঠিকভাবে দিন।")
+            return
+        }
+        val parsed = try {
+            OwnStatementCsvParser.parse(bytes)
+        } catch (failure: Exception) {
+            mutable.value = current.copy(statementImportError = failure.message ?: "CSV parse করা যায়নি।")
+            return
+        }
+        val request = OwnStatementImportRequest(
+            requestId = java.util.UUID.randomUUID().toString(),
+            settlementChannel = settlementChannel,
+            provider = cleanProvider,
+            accountReference = cleanAccount,
+            sourceFileName = cleanName,
+            sourceMimeType = "text/csv",
+            sourceSha256 = parsed.sourceSha256,
+            rows = parsed.rows
+        )
+        mutable.value = current.copy(
+            statementImportLoading = true,
+            statementImportError = null,
+            statementImportNotice = null
+        )
+        scope.launch {
+            try {
+                val imported = repository.importCollectionStatement(request)
+                mutable.value = mutable.value.copy(
+                    statementImportLoading = false,
+                    statementImport = imported,
+                    statementImportError = null,
+                    statementImportNotice = "Statement-এর ${imported.importedRowCount}টি row immutable source হিসেবে সংরক্ষিত হয়েছে। Matching candidate কোনো settlement সম্পন্ন করেনি।"
+                )
+            } catch (cancelled: CancellationException) {
+                mutable.value = mutable.value.copy(statementImportLoading = false)
+                throw cancelled
+            } catch (failure: Exception) {
+                mutable.value = mutable.value.copy(
+                    statementImportLoading = false,
+                    statementImportError = failure.message ?: "Statement import সম্পন্ন হয়নি।"
+                )
+            }
+        }
+    }
+
+    fun loadStatementImport(importId: String) {
+        if (importId.isBlank() || mutable.value.statementImportLoading) return
+        mutable.value = mutable.value.copy(statementImportLoading = true, statementImportError = null)
+        scope.launch {
+            try {
+                val imported = repository.fetchCollectionStatementImport(importId)
+                mutable.value = mutable.value.copy(
+                    statementImportLoading = false,
+                    statementImport = imported,
+                    statementImportError = null
+                )
+            } catch (cancelled: CancellationException) {
+                mutable.value = mutable.value.copy(statementImportLoading = false)
+                throw cancelled
+            } catch (failure: Exception) {
+                mutable.value = mutable.value.copy(
+                    statementImportLoading = false,
+                    statementImportError = failure.message ?: "Statement import history লোড করা যায়নি।"
                 )
             }
         }
