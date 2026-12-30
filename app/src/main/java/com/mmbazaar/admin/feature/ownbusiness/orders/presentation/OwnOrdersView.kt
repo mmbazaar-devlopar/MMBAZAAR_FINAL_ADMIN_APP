@@ -36,6 +36,8 @@ class OwnOrdersView(
         fun releaseStock(orderId: String, reason: String)
         fun consumeStock(orderId: String)
         fun loadStockSnapshot(orderId: String)
+        fun loadLifecycle(orderId: String)
+        fun transitionStatus(orderId: String, nextStatus: String, reason: String)
     }
 
     private val content = LinearLayout(context).apply {
@@ -96,6 +98,8 @@ class OwnOrdersView(
             append("দেখানো: ${state.visibleOrders.size}টি • মোট লোড: ${state.orders.size}টি\nঅর্ডারের total_amount নগদ সংগ্রহ বা স্বীকৃত revenue নয়।")
             state.stockOperationMessage?.let { append("\n✓ $it") }
             state.stockOperationError?.let { append("\nসমস্যা: $it") }
+            state.lifecycleActionMessage?.let { append("\n✓ $it") }
+            state.lifecycleActionError?.let { append("\nLifecycle error: $it") }
         }
         summary.setTextColor(INK)
 
@@ -166,6 +170,44 @@ class OwnOrdersView(
         currentState.stockSnapshotErrors[order.id]?.let {
             addView(label("History error: $it", 12f, DANGER))
         }
+        addView(button("Order lifecycle ও status history") {
+            actions.loadLifecycle(order.id)
+        })
+        if (currentState.lifecycleLoadingOrderId == order.id) {
+            addView(label("Order lifecycle লোড হচ্ছে…", 12f, MUTED))
+        }
+        currentState.lifecycleErrors[order.id]?.let {
+            addView(label("Lifecycle error: $it", 12f, DANGER))
+        }
+        currentState.lifecycleSnapshots[order.id]?.let { lifecycle ->
+            addView(label(
+                "Canonical status: ${lifecycle.status} • Version ${lifecycle.version}",
+                13f, INK, true
+            ))
+            val nextStatuses = when (lifecycle.status) {
+                "pending" -> listOf("confirmed", "cancelled")
+                "confirmed" -> listOf("processing", "cancelled")
+                "processing" -> listOf("packed", "cancelled")
+                "packed" -> listOf("dispatched", "cancelled")
+                "dispatched" -> listOf("delivered")
+                else -> emptyList()
+            }
+            nextStatuses.forEach { next ->
+                val busy = currentState.lifecycleActionOrderId == order.id
+                addView(button("Status → ${next.replaceFirstChar { it.uppercase() }}") {
+                    requestStatusTransition(order, next)
+                }.apply { isEnabled = !busy })
+            }
+            lifecycle.events.forEach { event ->
+                val actor = event.actorId.takeLast(6).takeIf(String::isNotBlank)
+                    ?.let { " • actor …$it" }.orEmpty()
+                addView(label(
+                    "${event.fromStatus.ifBlank { "শুরু" }} → ${event.toStatus} • v${event.version} • ${event.createdAt}$actor" +
+                        event.reason.takeIf(String::isNotBlank)?.let { "\nকারণ: $it" }.orEmpty(),
+                    11f, MUTED
+                ))
+            }
+        }
         currentState.stockSnapshots[order.id]?.let { snapshot ->
             addView(label("Stock availability", 13f, INK, true))
             snapshot.stock.forEach { stock ->
@@ -190,6 +232,27 @@ class OwnOrdersView(
                 ))
             }
         }
+    }
+
+    private fun requestStatusTransition(order: OwnOrder, nextStatus: String) {
+        val reason = EditText(context).apply {
+            hint = "Status পরিবর্তনের কারণ"
+            setSingleLine(false)
+        }
+        AlertDialog.Builder(context)
+            .setTitle("Order status পরিবর্তন")
+            .setMessage("অর্ডার #${order.id}: ${nextStatus}. Status transition-এর সঙ্গে stock, payment বা delivery স্বয়ংক্রিয়ভাবে পরিবর্তিত হবে না।")
+            .setView(reason)
+            .setNegativeButton("বাতিল", null)
+            .setPositiveButton("পরিবর্তন করুন") { _, _ ->
+                val value = reason.text?.toString().orEmpty().trim()
+                if (value.isNotBlank()) actions.transitionStatus(order.id, nextStatus, value)
+                else AlertDialog.Builder(context)
+                    .setMessage("Status পরিবর্তনের কারণ লিখতে হবে।")
+                    .setPositiveButton("ঠিক আছে", null)
+                    .show()
+            }
+            .show()
     }
 
     private fun requestRelease(order: OwnOrder) {
