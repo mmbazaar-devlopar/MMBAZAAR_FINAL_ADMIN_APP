@@ -48,3 +48,17 @@
 - Next owner action:
 
 Append new entries in reverse chronological order. Do not use this file as a substitute for the feature tracker or production evidence.
+
+
+## QA-INT-003 — Cross-team PR, CI and branch-divergence review (2026-12-30)
+
+- From / to: Chat 5 QA & Integration / Integration Maintainer.
+- Source branch and commit: `team/qa-integration`, based on latest `main` SHA `71eb4e82f35684316858a2c00f15ce6c0ff0fb54`; prior governance branch had no unique commits and was safely fast-forwarded from `d441c19` (0 ahead, 10 behind).
+- Target branch: `main`.
+- Governance PR #5 is merged (merge commit `ec713888f0ec9b8b293517f86245304345554a52`); its prior reservation is superseded.
+- Cross-team review: PR #1 Own is Draft, mergeable=false, 68 ahead / 18 behind and has no PR workflow/status; PR #2 Supplier is mergeable=true, 31 ahead / 18 behind and Build Android APK run 52751147799 is queued for the exact reviewed head; PR #3 Backend is mergeable=false, 24 ahead / 18 behind and has no PR workflow/status; PR #4 Reseller is mergeable=false, 39 ahead / 18 behind and has no PR workflow/status; PR #6 BE-SEC-002 is mergeable=false, 6 ahead / 9 behind and has no PR workflow/status. Current comparison base is main SHA `71eb4e8`; feature branches share merge base `fac7ea0` except PR #6 (`ec71388`).
+- QA comments were posted on PRs #1, #3, #4 and #6 requesting owner-branch conflict resolution and exact-head CI; backend-owned migrations remain with Chat 4. No feature UI or backend migration files were edited by Chat 5.
+- Checks run and exact results: repository identity/permissions verified; required project documents and coordination ledgers read; QA branch fast-forwarded without force from `d441c19` to `71eb4e8`; GitHub PR metadata, compare results, commit workflow runs and combined statuses inspected. Supplier PR CI is queued, not passed. No tests, Android build, device/UI, responsive or navigation tests were run by Chat 5 in this review.
+- Known limitations / blockers: current main is 18 commits ahead of PR #1–4 merge base, making #1, #3 and #4 non-mergeable; #6 is 9 commits behind current main and non-mergeable. No exact-head CI evidence exists for #1, #3, #4 or #6. Runtime PostgreSQL concurrency/RLS tests are still required for #3/#6. Visual/device regression remains NOT VERIFIED. Do not merge manually; eligible PRs are handled by the existing CI-gated automation.
+- PR: follow-up QA governance/integration PR to be created from `team/qa-integration`.
+- Next owner action: owning teams resolve their own branch divergence/conflicts and trigger/await exact-head CI; Chat 5 rechecks mergeability, CI and cross-sector regression evidence after updates.
