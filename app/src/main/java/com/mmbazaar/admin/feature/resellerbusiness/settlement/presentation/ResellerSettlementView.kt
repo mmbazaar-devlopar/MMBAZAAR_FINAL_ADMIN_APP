@@ -25,6 +25,8 @@ class ResellerSettlementView(
     private val loadStatement: (String) -> Unit,
     private val pickEvidenceFile: (String) -> Unit,
     private val openEvidence: (String) -> Unit,
+    private val archiveEvidence: (String,String,String) -> Unit,
+    private val restoreEvidence: (String,String) -> Unit,
     private val canReview: Boolean
 ) : ScrollView(context) {
     private val body = LinearLayout(context).apply {
@@ -141,7 +143,7 @@ class ResellerSettlementView(
         if (evidenceRows.isEmpty()) body.addView(label("কোনো payout evidence reference জমা হয়নি।"))
         evidenceRows.forEach { evidence ->
             val card = card()
-            card.addView(title("${evidence.evidenceType} · ${evidence.status.uppercase()}"))
+            card.addView(title("${evidence.evidenceType} · ${evidence.status.uppercase()}" + if (evidence.archivedAt.isNotBlank()) " · ARCHIVED" else ""))
             card.addView(label(
                 "Reseller: ${evidence.resellerName}" +
                 "\nPayout: ${evidence.payoutId}" +
@@ -149,6 +151,7 @@ class ResellerSettlementView(
                 (if (evidence.description.isBlank()) "" else "\nDescription: ${evidence.description}") +
                 (if (evidence.storageObjectPath.isBlank()) "" else "\nPrivate object: ${evidence.storageObjectPath}") +
                 (if (evidence.reviewNote.isBlank()) "" else "\nReview: ${evidence.reviewNote}") +
+                (if (evidence.archivedAt.isBlank()) "" else "\nArchived: ${evidence.archivedAt}\nArchive reason: ${evidence.archiveReason}") +
                 "\nSubmitted: ${evidence.createdAt}"
             ))
             evidence.events.forEach { event ->
@@ -157,10 +160,23 @@ class ResellerSettlementView(
             if (evidence.storageObjectPath.isNotBlank()) {
                 card.addView(Button(context).apply {
                     text = "Private evidence খুলুন"; isAllCaps = false
+                    isEnabled = evidence.archivedAt.isBlank()
                     setOnClickListener { openEvidence(evidence.storageObjectPath) }
                 })
             }
-            if (canReview && evidence.status == "submitted") {
+            if (canReview && evidence.archivedAt.isBlank() && evidence.status in setOf("accepted","rejected")) {
+                card.addView(Button(context).apply {
+                    text = "Evidence archive"; isAllCaps = false
+                    setOnClickListener { showArchiveDialog(evidence.id,evidence.status) }
+                })
+            }
+            if (canReview && evidence.archivedAt.isNotBlank()) {
+                card.addView(Button(context).apply {
+                    text = "Evidence restore"; isAllCaps = false
+                    setOnClickListener { showRestoreDialog(evidence.id) }
+                })
+            }
+            if (canReview && evidence.archivedAt.isBlank() && evidence.status == "submitted") {
                 card.addView(Button(context).apply {
                     text = "Evidence গ্রহণ"; isAllCaps = false
                     setOnClickListener { showEvidenceDecision(evidence.id,"accepted") }
@@ -296,6 +312,31 @@ class ResellerSettlementView(
                 registerEvidence(payoutId,type.text.toString().trim(),reference.text.toString(),
                     description.text.toString(),objectPath.text.toString())
             }.show()
+    }
+
+    private fun showArchiveDialog(id: String, status: String) {
+        val reason = EditText(context).apply {
+            hint = "Archive reason (কমপক্ষে ১০ অক্ষর)"
+            inputType = InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_FLAG_MULTI_LINE
+            minLines = 3
+        }
+        AlertDialog.Builder(context).setTitle("Evidence archive")
+            .setMessage("এটি শুধু evidence-কে archive করবে। Storage file বা financial record মুছবে না।")
+            .setView(reason).setNegativeButton("বাতিল",null)
+            .setPositiveButton("Archive") { _,_ -> archiveEvidence(id,status,reason.text.toString()) }
+            .show()
+    }
+
+    private fun showRestoreDialog(id: String) {
+        val reason = EditText(context).apply {
+            hint = "Restore reason (কমপক্ষে ১০ অক্ষর)"
+            inputType = InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_FLAG_MULTI_LINE
+            minLines = 3
+        }
+        AlertDialog.Builder(context).setTitle("Evidence restore")
+            .setView(reason).setNegativeButton("বাতিল",null)
+            .setPositiveButton("Restore") { _,_ -> restoreEvidence(id,reason.text.toString()) }
+            .show()
     }
 
     private fun showEvidenceDecision(id: String, decision: String) {
