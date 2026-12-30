@@ -458,7 +458,7 @@ class SupabaseResellerOrderRepositoryTest {
     fun controllerBlocksChangedCollectionPayloadAfterWriteSucceededButRefreshFailed() = runBlocking {
         val gateway = FakeGateway(
             SupabaseHttpResponse(200, "\"collection-1\""),
-            SupabaseHttpResponse(500, "{\\"message\\":\\"refresh unavailable\\"}")
+            SupabaseHttpResponse(500, """{"message":"refresh unavailable"}""")
         )
         val controller = ResellerOrderController(
             SupabaseResellerOrderRepository(gateway),
@@ -479,7 +479,7 @@ class SupabaseResellerOrderRepositoryTest {
     fun controllerBlocksChangedReviewPayloadAfterWriteSucceededButRefreshFailed() = runBlocking {
         val gateway = FakeGateway(
             SupabaseHttpResponse(200, "\"review-1\""),
-            SupabaseHttpResponse(500, "{\\"message\\":\\"refresh unavailable\\"}")
+            SupabaseHttpResponse(500, """{"message":"refresh unavailable"}""")
         )
         val controller = ResellerOrderController(
             SupabaseResellerOrderRepository(gateway),
