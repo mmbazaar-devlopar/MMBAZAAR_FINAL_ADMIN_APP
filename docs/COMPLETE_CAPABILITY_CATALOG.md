@@ -117,3 +117,74 @@ For every relevant capability: create/read/update/archive rules; validation; aut
 
 ## 7. Explicit non-goals until approved
 Do not invent financial formulas, tax/VAT rules, supplier commission basis, supplier COD ownership transfer, delivery payer, mixed-basket allocation, reseller deductions, refund/return allocation, payout timing, provider API contracts or destructive legacy-data migration. Block only dependent capabilities; continue unrelated safe work.
+
+## 8. Mandatory workspace navigation and end-to-end lifecycle coverage
+
+The following navigation map is part of the product scope. A destination may be hidden only when the authenticated role lacks permission; it must not be omitted merely because the first implementation is incomplete.
+
+### 8.1 Main Admin and neutral platform
+- Global Overview (authorized aggregates only, with separate Own/Supplier/Reseller breakdowns).
+- People, staff, roles and permissions.
+- Audit and activity history.
+- Notifications and operational alerts.
+- Global search and system settings.
+- Integrations and system health.
+- Import/export jobs and support diagnostics.
+
+### 8.2 Own Business workspace
+- Dashboard.
+- Products, categories, variants and media.
+- Inventory, movements, stocktake and adjustments.
+- Purchases, vendors and receiving.
+- Orders, customers and order history.
+- Sales, collections and delivery.
+- Expenses, refunds and adjustments.
+- Finance, reconciliation and reports.
+- Own settings and permissions.
+
+Required lifecycle: Own product/catalogue → purchase/receiving → append-only inventory movement → verified Own-attributed customer order → fulfilment/delivery → actual customer receipt → expense/refund/adjustment records → reconciled reports. Ownership must be proven at order-item level. A mixed or unclassified basket is excluded from Own workflows until a trusted line-level allocation contract exists.
+
+### 8.3 Supplier Business workspace
+- Dashboard.
+- Suppliers and agreements.
+- API connections, credentials status and sync operations.
+- Supplier catalogue and provenance.
+- Pricing uplift and product-specific delivery charges.
+- Supplier orders and handoff queue.
+- Acceptance, dispatch, delivery evidence and exceptions.
+- Supplier finance, receivables, remittances and reconciliation.
+- Reports and Supplier settings.
+
+Required lifecycle: supplier onboarding/API connection → catalogue sync with immutable source identity → configured uplift and per-product delivery charge → supplier-owned order intake → handoff → separately confirmed acceptance/dispatch/delivery → earned commission only under the agreed due condition → supplier receivable → matched actual remittance → reconciliation and reports. Supplier-held customer COD is never MM BAZAAR cash or revenue.
+
+### 8.4 Reseller Business workspace
+- Dashboard.
+- Resellers, applications and approval.
+- Source catalogue and product eligibility.
+- Pricing and margin policies.
+- Delivery settings and payout eligibility settings.
+- Reseller orders and channel intake.
+- Fulfilment and delivery.
+- Customer collections.
+- Reseller payables and payouts.
+- Reconciliation, reports and Reseller settings.
+
+Required lifecycle: reseller application/identity binding → approval/activation → Own/Supplier source-product eligibility → authoritative base/supply price and configured margin → published reseller catalogue → authenticated reseller order intake → MM BAZAAR fulfilment and customer collection → policy-qualified reseller payable → actual payout → reconciliation and reports. Reseller cannot alter MM BAZAAR's base price. Reseller margin is not MM BAZAAR revenue.
+
+### 8.5 Cross-model and channel contracts
+- Own and Supplier orders from the User App/Website must be routed using trusted line-level ownership and versioned backend contracts.
+- Reseller orders from Reseller App/Website or approved WhatsApp intake remain in the Reseller queue, even when their source products originate in Own or Supplier.
+- Product provenance and order-operating model are separate identifiers.
+- Mixed baskets require an explicit server-side split/allocation contract; never infer from names or client-supplied sector labels.
+- Every intake path must support stable IDs, idempotency, schema version, validation, audit, safe retry and visible exceptions.
+- Global reporting may aggregate only with explicit authorization and separately identifiable sector totals.
+
+## 9. Canonical ownership and completion rules
+
+- Every capability and meaningful sub-capability has exactly one canonical owner: Core, Own, Supplier, Reseller or a named integration boundary.
+- Every user-visible action must execute a real authorized operation, navigate to a real screen, or be visibly disabled with the reason. No silent no-op, demo-only data or fabricated metric.
+- Every relevant workflow must include validation, permission enforcement, loading/empty/error/offline/success/retry states, audit, bounded pagination, search/filter/sort and export where appropriate.
+- Financially material writes must be server-validated, idempotent where retries are possible, auditable and corrected through traceable reversal/adjustment rather than destructive editing.
+- A module cannot be accepted based only on a screen, CRUD form, source file or migration file. Require end-to-end workflow and evidence.
+- The uploaded owner roadmap `MM_BAZAAR_3_BUSINESS_MODELS_ROADMAP.md` is the detailed business-flow reference. This catalog translates its required capabilities into the product-wide inventory; the roadmap's isolation, financial and unresolved-policy constraints remain binding.
+
