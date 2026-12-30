@@ -21,6 +21,11 @@
             android:windowSoftInputMode="adjustResize" />
 
         <activity
+            android:name=".SupplierBusinessWorkspaceActivity"
+            android:exported="false"
+            android:windowSoftInputMode="adjustResize" />
+
+        <activity
             android:name=".OwnBusinessWorkspaceActivity"
             android:exported="false"
             android:windowSoftInputMode="adjustResize" />
