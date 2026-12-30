@@ -2,6 +2,7 @@ package com.mmbazaar.admin
 
 import com.mmbazaar.admin.core.design.AdminDesignTokens
 import com.mmbazaar.admin.core.navigation.BusinessAppHeader
+import com.mmbazaar.admin.core.navigation.AdminRouteRegistry
 
 import android.app.Activity
 import android.content.Intent
@@ -60,12 +61,15 @@ class BusinessSectorActivity : Activity() {
 
     private fun render() {
         val current = principal ?: return
-        val canOwn = AdminAccessPolicy.allows(current, AdminAction.MANAGE_PRODUCTS) &&
-            AdminAccessPolicy.allows(current, AdminAction.MANAGE_ORDERS)
-        val canSupplierProducts = AdminAccessPolicy.allows(current, AdminAction.MANAGE_PRODUCTS)
-        val canSupplierOrders = AdminAccessPolicy.allows(current, AdminAction.MANAGE_ORDERS)
-        val canSupplier = canSupplierProducts || canSupplierOrders
-        val canReseller = AdminAccessPolicy.allows(current, AdminAction.ACCESS_RESELLER)
+        val canOwn = AdminRouteRegistry.canOpen(
+            "parent.app.own.dashboard", AdminRouteRegistry.AppOwner.OWN, current
+        )
+        val canSupplier = AdminRouteRegistry.canOpen(
+            "parent.app.supplier.dashboard", AdminRouteRegistry.AppOwner.SUPPLIER, current
+        )
+        val canReseller = AdminRouteRegistry.canOpen(
+            "parent.app.reseller.dashboard", AdminRouteRegistry.AppOwner.RESELLER, current
+        )
         val canAdminTools = AdminAccessPolicy.allows(current, AdminAction.MANAGE_STAFF) ||
             AdminAccessPolicy.allows(current, AdminAction.VIEW_ACTIVITY)
 
