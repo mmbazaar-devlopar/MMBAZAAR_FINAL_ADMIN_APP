@@ -203,6 +203,22 @@ class SupabaseResellerSettlementRepository(
         return objectPath
     }
 
+    suspend fun deletePayoutEvidenceFile(objectPath: String) {
+        require(objectPath.startsWith("reseller-payouts/") && !objectPath.contains(".."))
+        val encodedPath = objectPath.split('/').joinToString("/") {
+            java.net.URLEncoder.encode(it, "UTF-8").replace("+", "%20")
+        }
+        val response = gateway.executeAuthenticated(
+            AuthenticatedSupabaseRequest(
+                method = "DELETE",
+                pathAndQuery = "/storage/v1/object/reseller-payout-evidence/$encodedPath"
+            )
+        )
+        if (response.statusCode !in 200..299 && response.statusCode != 404) {
+            throw SupabaseHttpException(response.statusCode, "Unregistered private evidence object cleanup সম্পন্ন হয়নি (HTTP ${response.statusCode})।")
+        }
+    }
+
     suspend fun createPayoutEvidenceSignedUrl(objectPath: String): String {
         require(objectPath.startsWith("reseller-payouts/") && !objectPath.contains(".."))
         val encodedPath = objectPath.split('/').joinToString("/") {
