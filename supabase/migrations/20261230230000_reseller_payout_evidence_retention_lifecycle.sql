@@ -14,6 +14,12 @@ alter table public.reseller_payout_evidence
 create index if not exists reseller_payout_evidence_archive_created_idx
   on public.reseller_payout_evidence(archived_at,created_at desc);
 
+alter table public.reseller_payout_evidence_events
+  drop constraint if exists reseller_payout_evidence_events_event_type_check;
+alter table public.reseller_payout_evidence_events
+  add constraint reseller_payout_evidence_events_event_type_check
+  check (event_type in ('submitted','accepted','rejected','archived','restored'));
+
 create or replace function public.admin_archive_reseller_payout_evidence(
   p_evidence_id uuid,p_expected_status text,p_reason text
 ) returns uuid
