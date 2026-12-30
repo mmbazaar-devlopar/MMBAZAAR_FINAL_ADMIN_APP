@@ -206,6 +206,8 @@ class ResellerBusinessActivity : Activity() {
                     orderController.recordCollection(orderId, amount, method, reference, note)
                 override fun reviewCollection(collectionEventId: String, decision: String, evidenceNote: String) =
                     orderController.reviewCollection(collectionEventId, decision, evidenceNote)
+                override fun exportAll(onComplete: (Result<List<com.mmbazaar.admin.feature.resellerbusiness.orders.domain.ResellerOrder>>) -> Unit) =
+                    orderController.exportAll(onComplete)
             })
         }
         content.removeAllViews()
