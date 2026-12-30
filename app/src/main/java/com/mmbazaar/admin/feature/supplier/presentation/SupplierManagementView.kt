@@ -1,5 +1,7 @@
 package com.mmbazaar.admin.feature.supplier.presentation
 
+import com.mmbazaar.admin.core.design.AdminDesignTokens
+
 import android.content.Context
 import android.graphics.Color
 import android.graphics.Typeface
@@ -56,8 +58,8 @@ class SupplierManagementView(
 
     fun render(state: SupplierManagementState) {
         content.removeAllViews()
-        state.error?.let { content.addView(message(it, Color.rgb(185, 28, 28))) }
-        state.message?.let { content.addView(message(it, Color.rgb(21, 128, 61))) }
+        state.error?.let { content.addView(message(it, AdminDesignTokens.Status.error)) }
+        state.message?.let { content.addView(message(it, AdminDesignTokens.Status.success)) }
         if (state.loading) content.addView(message("সাপ্লায়ারের তথ্য লোড হচ্ছে…", MUTED))
         state.draft?.let { renderEditor(it, state.saving); return }
         if (state.suppliers.isEmpty() && !state.loading) {
@@ -159,7 +161,7 @@ class SupplierManagementView(
     private fun rounded(color: Int) = GradientDrawable().apply {
         setColor(color)
         cornerRadius = dp(12).toFloat()
-        setStroke(dp(1), Color.rgb(226, 232, 240))
+        setStroke(dp(1), AdminDesignTokens.light.border)
     }
     private fun weighted() = LinearLayout.LayoutParams(0, LayoutParams.WRAP_CONTENT, 1f)
     private fun dp(value: Int) = (value * resources.displayMetrics.density).toInt()
@@ -173,8 +175,8 @@ class SupplierManagementView(
     }
 
     private companion object {
-        val BACKGROUND = Color.rgb(246, 248, 251)
-        val INK = Color.rgb(15, 23, 42)
-        val MUTED = Color.rgb(71, 85, 105)
+        val BACKGROUND = AdminDesignTokens.light.canvas
+        val INK = AdminDesignTokens.light.textPrimary
+        val MUTED = AdminDesignTokens.light.textSecondary
     }
 }
