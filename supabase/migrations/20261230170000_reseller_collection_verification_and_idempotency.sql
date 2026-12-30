@@ -182,6 +182,14 @@ begin
     raise exception 'review request id is required';
   end if;
 
+  -- Serialize retries that reuse the same request UUID, including requests
+  -- racing against a different collection event. Recheck the ledger only after
+  -- acquiring this transaction-scoped lock so payload mismatches cannot slip
+  -- through the pre-lock read.
+  perform pg_catalog.pg_advisory_xact_lock(
+    pg_catalog.hashtextextended(p_client_request_id::text, 0)
+  );
+
   select * into v_existing
   from reseller_business.customer_collection_reviews
   where client_request_id=p_client_request_id;
