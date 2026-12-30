@@ -19,7 +19,8 @@ data class ResellerSettlementState(
     val statement: com.mmbazaar.admin.feature.resellerbusiness.settlement.domain.ResellerSettlementStatement? = null,
     val error: String? = null,
     val message: String? = null,
-    val actionBusy: Boolean = false
+    val actionBusy: Boolean = false,
+    val reviewQueueLoading: Boolean = false
 )
 
 class ResellerSettlementController(
@@ -38,7 +39,12 @@ class ResellerSettlementController(
                 val overview = repository.load()
                 val disputes = repository.loadDisputes()
                 val evidence = repository.loadPayoutEvidence()
-                val reviewPolicy = repository.loadEvidenceReviewPolicy()
+                val currentPolicy = mutable.value.evidenceReviewPolicy
+                val reviewPolicy = repository.loadEvidenceReviewPolicy(
+                    offset = 0,
+                    status = currentPolicy?.reviewStatusFilter ?: "all",
+                    search = currentPolicy?.reviewSearch.orEmpty()
+                )
                 mutable.value = ResellerSettlementState(
                     overview = overview,
                     disputes = disputes,
@@ -158,6 +164,64 @@ class ResellerSettlementController(
         }
     }
 
+
+
+    fun filterEvidenceReviewQueue(status: String, search: String) {
+        if (status !in setOf("all","submitted","accepted","rejected")) return
+        scope.launch {
+            val current = mutable.value.evidenceReviewPolicy ?: return@launch
+            mutable.value = mutable.value.copy(reviewQueueLoading = true, error = null)
+            try {
+                val page = repository.loadEvidenceReviewPolicy(
+                    offset = 0,
+                    limit = current.reviewQueueLimit,
+                    status = status,
+                    search = search.trim()
+                )
+                mutable.value = mutable.value.copy(
+                    evidenceReviewPolicy = page,
+                    reviewQueueLoading = false
+                )
+            } catch (cancelled: kotlinx.coroutines.CancellationException) {
+                throw cancelled
+            } catch (failure: Exception) {
+                mutable.value = mutable.value.copy(
+                    reviewQueueLoading = false,
+                    error = failure.message ?: "Evidence review queue filter প্রয়োগ হয়নি।"
+                )
+            }
+        }
+    }
+
+    fun loadMoreEvidenceReviewQueue() {
+        if (mutable.value.reviewQueueLoading) return
+        val current = mutable.value.evidenceReviewPolicy ?: return
+        if (!current.reviewQueueHasMore) return
+        scope.launch {
+            mutable.value = mutable.value.copy(reviewQueueLoading = true, error = null)
+            try {
+                val next = repository.loadEvidenceReviewPolicy(
+                    offset = current.reviewQueueOffset + current.reviewQueue.size,
+                    limit = current.reviewQueueLimit,
+                    status = current.reviewStatusFilter,
+                    search = current.reviewSearch
+                )
+                val latest = mutable.value.evidenceReviewPolicy ?: current
+                val merged = (latest.reviewQueue + next.reviewQueue).distinctBy { it.evidenceId }
+                mutable.value = mutable.value.copy(
+                    evidenceReviewPolicy = next.copy(reviewQueue = merged),
+                    reviewQueueLoading = false
+                )
+            } catch (cancelled: kotlinx.coroutines.CancellationException) {
+                throw cancelled
+            } catch (failure: Exception) {
+                mutable.value = mutable.value.copy(
+                    reviewQueueLoading = false,
+                    error = failure.message ?: "পরবর্তী evidence review page লোড হয়নি।"
+                )
+            }
+        }
+    }
 
     fun setEvidenceReviewPolicy(days: Int, reason: String) {
         if (mutable.value.actionBusy) return
