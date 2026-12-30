@@ -1340,3 +1340,5 @@ Still incomplete: authenticated reseller account binding, client-safe per-resell
 - Verified the relevant function grants and public Own Orders RPC in Supabase. Critical and performance issue scans currently report no findings.
 - Data verification confirms 512 Supplier products, while Own products/orders and Reseller accounts/catalogue currently have zero rows. No business data was invented or deleted.
 - Full device-level navigation and authenticated screen-by-screen runtime testing remains outstanding; do not claim the whole app is production-ready until that is completed.
+
+- Hardened the new Own Orders public wrapper to return the exposed `public.orders` composite type while delegating reads to the canonical Own-only store; the corresponding follow-up migration is applied and committed.
