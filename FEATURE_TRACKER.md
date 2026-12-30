@@ -1318,3 +1318,7 @@ Scope is the complete business operating platform, not only the currently implem
 Every screen/action must meet `docs/PRODUCT_VISION_AND_EXPERIENCE_STANDARD.md`. Track visual/interaction acceptance separately from business-function acceptance; both are required. A visible control must work, navigate to a real destination, or show a clear disabled reason. No fake chart data, demo business records or placeholder actions.
 
 The owner is non-technical; the agent owns the next-task selection, code changes, docs and technical verification. Unresolved business-policy items remain BLOCKED individually while unrelated work continues.
+
+## Production readiness acceptance gates (2026-12-30)
+
+Every capability tracked here must map to the acceptance contract in docs/PRODUCTION_READINESS_AND_AUTONOMOUS_DELIVERY.md. Track canonical owner, dependencies, backend contract, permissions/RLS, UI states, audit/idempotency, tests, regression evidence and live verification separately. Do not mark a screen-only implementation ACCEPTED. Add explicit release-level gates for three-sector isolation, critical end-to-end workflows, financial invariants, security, migration parity, runtime/device verification, monitoring and recovery.
