@@ -429,6 +429,9 @@ class OwnOrderDetailView(
         }
         if (canManageFinance) {
             section("Actual collection ও refund reconciliation")
+            content.addView(button("বাস্তবে পাওয়া customer payment রেকর্ড করুন") {
+                requestCustomerCollection()
+            }.apply { isEnabled = state.collectionActionOrderId != orderId }, spaced())
             val eligibility = state.refundEligibility[orderId]
             if (eligibility == null) {
                 content.addView(button("Finance ledger থেকে actual collection/refund লোড করুন") {
@@ -489,6 +492,8 @@ class OwnOrderDetailView(
             }
             state.refundActionMessage?.let { content.addView(text(it, 12f, SUCCESS), spaced()) }
             state.refundActionError?.let { content.addView(text(it, 12f, DANGER), spaced()) }
+        state.collectionActionMessage?.let { content.addView(text(it, 12f, SUCCESS), spaced()) }
+        state.collectionActionError?.let { content.addView(text(it, 12f, DANGER), spaced()) }
         }
 
         section("অপারেশন")
@@ -670,6 +675,49 @@ class OwnOrderDetailView(
                         .setPositiveButton("ঠিক আছে", null)
                         .show()
                 } else actions.recordCustomerReturnQc(returnId, decisions)
+            }
+            .show()
+    }
+
+    private fun requestCustomerCollection() {
+        val panel = LinearLayout(context).apply {
+            orientation = LinearLayout.VERTICAL
+            setPadding(dp(8), dp(4), dp(8), dp(4))
+        }
+        val amount = EditText(context).apply {
+            hint = "বাস্তবে পাওয়া amount (৳)"
+            inputType = android.text.InputType.TYPE_CLASS_NUMBER or
+                android.text.InputType.TYPE_NUMBER_FLAG_DECIMAL
+        }
+        val method = EditText(context).apply { hint = "Payment method (cash / bank / wallet etc.)" }
+        val reference = EditText(context).apply { hint = "Actual transaction reference (ঐচ্ছিক)" }
+        val note = EditText(context).apply { hint = "Collection note (ঐচ্ছিক)" }
+        listOf(amount, method, reference, note).forEach { panel.addView(it, spaced()) }
+        AlertDialog.Builder(context)
+            .setTitle("Record actual customer collection")
+            .setMessage("শুধু বাস্তবে গ্রহণ করা payment রেকর্ড করুন। Order payable/total থেকে amount auto-fill বা payment received অনুমান করা হয় না।")
+            .setView(panel)
+            .setNegativeButton("বাতিল", null)
+            .setPositiveButton("Collection ledger-এ সংরক্ষণ") { _, _ ->
+                val amountText = amount.text?.toString().orEmpty().trim()
+                val methodText = method.text?.toString().orEmpty().trim()
+                val parsed = runCatching { java.math.BigDecimal(amountText) }.getOrNull()
+                if (parsed == null || parsed <= java.math.BigDecimal.ZERO ||
+                    parsed.scale() > 2 || methodText.isBlank()
+                ) {
+                    AlertDialog.Builder(context)
+                        .setMessage("Positive actual amount (সর্বোচ্চ ২ decimal) এবং payment method আবশ্যক।")
+                        .setPositiveButton("ঠিক আছে", null)
+                        .show()
+                } else {
+                    actions.recordCustomerCollection(
+                        orderId,
+                        amountText,
+                        methodText,
+                        reference.text?.toString().orEmpty(),
+                        note.text?.toString().orEmpty()
+                    )
+                }
             }
             .show()
     }
