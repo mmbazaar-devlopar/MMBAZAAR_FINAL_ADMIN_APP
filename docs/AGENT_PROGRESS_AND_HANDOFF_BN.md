@@ -954,3 +954,41 @@ Blueprint-এ থাকা অন্য feature-ও বাধ্যতামূ�
 - **Remaining work:** Proof of delivery (POD), recipient/evidence reference, delivery confirmation, failed delivery attempts and recovery, return-to-origin, cancellation/return coordination and partial shipments remain. Current Delivered transition is intentionally blocked by the shipment lifecycle trigger until POD exists.
 - **Blockers / approvals:** No courier vendor, API credentials, tracking status or external service capability was assumed. Evidence is stored as a reference string only; upload/storage integration is not implemented.
 - **Next agent task:** Implement Own Business proof-of-delivery and delivery-attempt recording: immutable delivery attempts, recipient/receiver and evidence reference, explicit delivery-confirmation RPC, actor/time audit, and guarded Dispatched → Delivered transition. Keep failed attempts and return-to-origin distinct from Delivered. Do not run build/test/check/audit/verification.
+
+
+## 36. Own Business proof-of-delivery and delivery-attempt ledger
+
+- **Updated at:** 2026-12-31 03:35 +06:00
+- **Status:** CODE_WRITTEN_NOT_TESTED
+- **Epic / Feature:** E06 Own Business OMS; delivery attempts, POD and delivered-state guard
+- **UI/UX status:** PARTIAL_UI_UX — delivery-attempt dialog, attempt history and delivery outcome states are wired into the full-page detail; evidence upload integration, adaptive layout and visual verification remain.
+- **Implemented in this batch:**
+  - Added an immutable Own-only delivery-attempt table with attempt number, outcome, recipient, receiver contact, evidence reference, note, required reason, actor and attempted timestamp.
+  - Added append-only shipment event outcomes for failed delivery attempts, delivery confirmation and return-to-origin.
+  - Extended shipment state with returned_to_origin while preserving Delivered as a separate state. Failed/recipient unavailable/address issue/refused outcomes do not mark the order delivered.
+  - Added a server-side delivery-attempt RPC with order/lifecycle/shipment row locks and expected lifecycle + shipment versions.
+  - Delivered outcome requires receiver name and evidence reference; the transaction writes delivery proof metadata, records the attempt, and transitions Dispatched → Delivered through the canonical lifecycle state machine.
+  - Return-to-origin records its own shipment status, actor/time and event without falsely changing the order lifecycle to Delivered.
+  - Added immutable UPDATE/DELETE protection to delivery attempts and extended the lifecycle trigger so Delivered remains impossible without shipment delivered state, server timestamp and proof reference.
+  - Expanded the shipment read projection to include delivery attempts and receiver/evidence details; added typed Kotlin delivery-attempt models and repository/controller integration.
+  - Added a full-page order-detail action to record delivered, failed, recipient unavailable, address issue, refused or return-to-origin outcomes and render the attempt history with actor, reason, receiver and evidence reference.
+  - Evidence is currently stored as an authorized storage reference string only; no file upload or external courier proof verification is claimed.
+- **Changed files:**
+  - supabase/migrations/20261231017000_own_order_delivery_proof_attempts.sql
+  - app/src/main/java/com/mmbazaar/admin/feature/ownbusiness/orders/domain/OwnOrderContracts.kt
+  - app/src/main/java/com/mmbazaar/admin/feature/ownbusiness/orders/data/SupabaseOwnOrderRepository.kt
+  - app/src/main/java/com/mmbazaar/admin/feature/ownbusiness/orders/presentation/OwnOrdersController.kt
+  - app/src/main/java/com/mmbazaar/admin/feature/ownbusiness/orders/presentation/OwnOrderDetailView.kt
+  - app/src/main/java/com/mmbazaar/admin/OwnBusinessWorkspaceActivity.kt
+  - docs/AGENT_PROGRESS_AND_HANDOFF_BN.md
+- **Commit SHAs:**
+  - POD and attempt migration: 8839df51b0170d281b1aaed799905d4a4d4e961f
+  - Domain contracts: 909adc667f65a772962c9585a8714cde2d247b83
+  - Repository integration: ee91bb7f4d5b223bb5cfa59d3ea8b0f1414f76fb
+  - Controller: b51711d3bb28b9cdad08679dfcd067c83ba59f08
+  - Delivery attempt UI: 1a78ded6d685459100096529a474477cc27af5d5
+  - Activity wiring: 97519c15e7a1ad964e8990b587359a815c6985b1
+  - Progress handoff: pending
+- **Remaining work:** Evidence upload/storage authorization and retention, external courier callbacks, return/refund and return-to-origin processing, cancellation recovery, partial shipments, COD collection reconciliation and financial settlement remain separate features.
+- **Blockers / approvals:** No external courier API or proof authenticity service was assumed. A storage reference is not equivalent to verified evidence.
+- **Next agent task:** Implement Own Business cancellation and pre-dispatch reservation recovery as one transactional workflow. It must guard eligible lifecycle states, release active reservations with actor/reason events in the same transaction, prevent cancellation after dispatch (which requires delivery/return workflows), and expose cancellation history/recovery state in the full-page detail. Do not run build/test/check/audit/verification.
