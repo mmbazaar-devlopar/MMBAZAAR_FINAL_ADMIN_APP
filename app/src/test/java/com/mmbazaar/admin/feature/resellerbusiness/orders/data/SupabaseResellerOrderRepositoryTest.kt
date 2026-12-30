@@ -197,6 +197,30 @@ class SupabaseResellerOrderRepositoryTest {
     }
 
     @Test
+    fun controllerReusesReviewRequestIdAfterAmbiguousFailure() = runBlocking {
+        val gateway = FakeGateway(
+            SupabaseHttpResponse(500, "{\"message\":\"temporary failure\"}"),
+            SupabaseHttpResponse(200, "\"review-1\""),
+            SupabaseHttpResponse(200, validPage())
+        )
+        val controller = ResellerOrderController(
+            SupabaseResellerOrderRepository(gateway),
+            CoroutineScope(Dispatchers.Unconfined)
+        )
+
+        controller.reviewCollection("collection-1", "reconciled", "Bank statement matched")
+        assertTrue(controller.state.value.error.orEmpty().isNotBlank())
+        controller.reviewCollection("collection-1", "reconciled", "Bank statement matched")
+
+        val firstId = JSONObject(gateway.requests[0].body.orEmpty()).getString("p_client_request_id")
+        val retryId = JSONObject(gateway.requests[1].body.orEmpty()).getString("p_client_request_id")
+        assertEquals(firstId, retryId)
+        assertEquals("/rest/v1/rpc/admin_review_reseller_customer_collection", gateway.requests[0].pathAndQuery)
+        assertEquals("/rest/v1/rpc/admin_get_reseller_orders", gateway.requests[2].pathAndQuery)
+        assertEquals("কালেকশন Reconciled হিসেবে সংরক্ষিত হয়েছে।", controller.state.value.message)
+    }
+
+    @Test
     fun collectionWriteMapsAuthorizationFailureWithoutRetryingAsSuccess() = runBlocking {
         val gateway = FakeGateway(SupabaseHttpResponse(403, "{\"message\":\"forbidden\"}"))
         val repository = SupabaseResellerOrderRepository(gateway)
