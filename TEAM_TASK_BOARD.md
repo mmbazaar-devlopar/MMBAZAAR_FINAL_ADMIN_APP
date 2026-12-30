@@ -14,7 +14,7 @@
 | Supplier / 2 | `team/supplier` | SUP-001–SUP-003: supplier profile, catalogue and order adapter contract tests | REVIEW | None | [PR #2](https://github.com/mmbazaar-devlopar/MMBAZAAR_FINAL_ADMIN_APP/pull/2) |
 | Reseller / 3 | `team/reseller` | Resume RES-COL-001 acceptance tests and collection contract verification, then next unblocked Reseller capability | AVAILABLE | None | None |
 | Backend & Security / 4 | `team/backend-security` | Review Reseller collection migration/RPC/RLS and identify next backend-owned task | AVAILABLE | None | None |
-| QA & Integration / Integration Maintainer / 5 | `team/qa-integration` | QA-INT-003: cross-team PR/CI/divergence review and integration follow-up; UI/UX regression governance | IN PROGRESS (2026-12-30) | `TEAM_TASK_BOARD.md`; `TEAM_LOCKS.md`; `TEAM_HANDOFF.md` | Governance PR #5 merged; follow-up QA PR #12 |
+| QA & Integration / Integration Maintainer / 5 | `team/qa-integration` | QA-INT-004: team competition and progress tracking specification; continue cross-team PR/CI integration review | IN PROGRESS (2026-12-30) | `docs/TEAM_COMPETITION_AND_PROGRESS.md`; `TEAM_TASK_BOARD.md`; `TEAM_LOCKS.md`; `TEAM_HANDOFF.md` | PR #13 |
 
 ## Branch bootstrap
 
