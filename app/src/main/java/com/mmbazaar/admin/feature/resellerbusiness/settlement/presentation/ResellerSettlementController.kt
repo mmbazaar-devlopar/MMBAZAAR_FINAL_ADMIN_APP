@@ -270,8 +270,12 @@ class ResellerSettlementController(
             mutable.value = mutable.value.copy(actionBusy = true, error = null, message = null)
             try {
                 repository.recordPayout(requestId, resellerId, amount, method, transactionReference, note)
-                mutable.value = mutable.value.copy(actionBusy = false, message = "Operator-entered actual payout record সংরক্ষিত হয়েছে; কোনো payable auto-allocate হয়নি।")
-                load()
+                val overview = repository.load()
+                mutable.value = mutable.value.copy(
+                    actionBusy = false,
+                    overview = overview,
+                    message = "Operator-entered actual payout record সংরক্ষিত হয়েছে; কোনো payable auto-allocate হয়নি।"
+                )
             } catch (cancelled: kotlinx.coroutines.CancellationException) {
                 throw cancelled
             } catch (failure: Exception) {
@@ -294,8 +298,12 @@ class ResellerSettlementController(
             mutable.value = mutable.value.copy(actionBusy = true, error = null, message = null)
             try {
                 repository.allocatePayout(requestId, payoutId, payableId, amount)
-                mutable.value = mutable.value.copy(actionBusy = false, message = "Manual payout allocation সংরক্ষিত হয়েছে।")
-                load()
+                val overview = repository.load()
+                mutable.value = mutable.value.copy(
+                    actionBusy = false,
+                    overview = overview,
+                    message = "Manual payout allocation সংরক্ষিত হয়েছে।"
+                )
             } catch (cancelled: kotlinx.coroutines.CancellationException) {
                 throw cancelled
             } catch (failure: Exception) {
