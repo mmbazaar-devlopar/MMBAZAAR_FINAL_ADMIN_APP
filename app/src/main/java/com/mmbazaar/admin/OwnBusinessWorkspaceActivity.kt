@@ -365,6 +365,9 @@ class OwnBusinessWorkspaceActivity : Activity() {
                 ordersController.releaseStock(orderId, reason)
             override fun consumeStock(orderId: String) = ordersController.consumeStock(orderId)
             override fun loadStockSnapshot(orderId: String) = ordersController.loadStockSnapshot(orderId)
+            override fun loadLifecycle(orderId: String) = ordersController.loadLifecycle(orderId)
+            override fun transitionStatus(orderId: String, nextStatus: String, reason: String) =
+                ordersController.transitionStatus(orderId, nextStatus, reason)
         }, canConsumeStock = allowed(AdminAction.MANAGE_PRODUCTS))
         ordersView = view
         body.addView(view, fill())
