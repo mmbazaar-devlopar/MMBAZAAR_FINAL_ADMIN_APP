@@ -154,9 +154,7 @@ class BusinessSectorActivity : Activity() {
                 accent = palette.supplier,
                 actionLabel = "Open Supplier Business"
             ) {
-                val target = if (canSupplierProducts) SupplierManagementActivity::class.java
-                    else SupplierOrdersActivity::class.java
-                startActivity(Intent(this, target))
+                startActivity(Intent(this, SupplierBusinessWorkspaceActivity::class.java))
             }, entryParams())
             visibleApps++
         }
