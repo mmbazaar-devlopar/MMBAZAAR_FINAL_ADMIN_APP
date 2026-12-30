@@ -205,25 +205,25 @@ security definer
 set search_path = pg_catalog, public, private, own_business, pg_temp
 as $$
 declare
-  v_inserted boolean := false;
+  v_inserted_count integer := 0;
 begin
   if not private.can_manage_orders() then
     raise exception 'Order management permission required' using errcode = '42501';
   end if;
-  if not exists (
-    select 1 from own_business.orders o
-    join own_business.order_lifecycle l on l.order_id = o.id
-    where o.id = p_order_id and l.current_status = 'processing'
-  ) then
+  perform 1 from own_business.orders o
+  join own_business.order_lifecycle l on l.order_id = o.id
+  where o.id = p_order_id and l.current_status = 'processing'
+  for update of o, l;
+  if not found then
     raise exception 'Only processing Own orders can enter picking'
       using errcode = '22023';
   end if;
   insert into own_business.order_fulfilment_sessions(order_id, phase, started_by, updated_by)
   values (p_order_id, 'picking', auth.uid(), auth.uid())
   on conflict (order_id) do nothing;
-  get diagnostics v_inserted = row_count;
+  get diagnostics v_inserted_count = row_count;
 
-  if v_inserted then
+  if v_inserted_count > 0 then
     insert into own_business.order_fulfilment_items(
       order_id, order_item_id, expected_quantity
     )
@@ -272,6 +272,14 @@ begin
   end if;
   if p_picked_quantity is null or p_picked_quantity < 0 or p_expected_version is null then
     raise exception 'Invalid picked quantity update' using errcode = '22023';
+  end if;
+  perform 1 from own_business.orders o
+  join own_business.order_lifecycle l on l.order_id = o.id
+  where o.id = p_order_id and l.current_status = 'processing'
+  for update of o, l;
+  if not found then
+    raise exception 'Pick/pack/QC is available only while the Own order is processing'
+      using errcode = '22023';
   end if;
   select phase, version into v_phase, v_version
   from own_business.order_fulfilment_sessions
@@ -482,6 +490,14 @@ begin
     raise exception 'Packing completion reason is required' using errcode = '22023';
   end if;
 
+  perform 1 from own_business.orders o
+  join own_business.order_lifecycle l on l.order_id = o.id
+  where o.id = p_order_id and l.current_status = 'processing'
+  for update of o, l;
+  if not found then
+    raise exception 'Pick/pack/QC is available only while the Own order is processing'
+      using errcode = '22023';
+  end if;
   select * into v_session
   from own_business.order_fulfilment_sessions
   where order_id = p_order_id for update;
