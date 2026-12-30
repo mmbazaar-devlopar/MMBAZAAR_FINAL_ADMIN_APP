@@ -14,7 +14,7 @@ data class AuthenticatedSupabaseRequest(
     val bodyBytes: ByteArray? = null
 ) {
     init { require(body == null || bodyBytes == null) { "Request cannot contain both text and binary bodies" } }
- {
+
     override fun toString(): String =
         "AuthenticatedSupabaseRequest(method=$method, pathAndQuery=$pathAndQuery, body=<redacted>, binaryBytes=${bodyBytes?.size ?: 0}, headerNames=${headers.keys})"
 }
