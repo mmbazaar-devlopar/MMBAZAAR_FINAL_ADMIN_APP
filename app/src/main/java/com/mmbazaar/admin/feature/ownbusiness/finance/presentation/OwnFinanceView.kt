@@ -37,6 +37,7 @@ class OwnFinanceView(context: Context, private val actions: Actions) : ScrollVie
         fun loadCashDrawer()
         fun openCashDrawer(businessDate: String, openingFloat: String, note: String)
         fun closeCashDrawer(countedCash: String, varianceReason: String)
+        fun recordCashMovement(eventType: String, amount: String, reason: String)
     }
     private val body = LinearLayout(context).apply {
         orientation = LinearLayout.VERTICAL
@@ -146,6 +147,7 @@ class OwnFinanceView(context: Context, private val actions: Actions) : ScrollVie
         cashDrawerStatus.text = when {
             state.cashDrawerLoading -> "Cash drawer status লোড হচ্ছে…"
             state.cashDrawerSaving -> "Cash drawer operation সংরক্ষণ হচ্ছে…"
+            state.cashMovementError != null -> state.cashMovementError
             state.cashDrawerError != null -> state.cashDrawerError
             state.cashDrawerNotice != null -> state.cashDrawerNotice
             state.cashDrawerOverview?.activeSession != null -> "একটি Own physical cash drawer session খোলা আছে।"
@@ -164,6 +166,8 @@ class OwnFinanceView(context: Context, private val actions: Actions) : ScrollVie
                 "Unclassified legacy receipts/refunds cash close-এর expected cash-এ যোগ হয় না। এগুলো আলাদা review করতে হবে।",
                 12f, AdminDesignTokens.Status.warning
             ), spaced())
+            cashDrawerRows.addView(button("＋ Cash-in movement") { showCashMovementDialog("cash_in") }, spaced())
+            cashDrawerRows.addView(button("− Cash-out movement") { showCashMovementDialog("cash_out") }, spaced())
             activeCashDrawer.events.forEach { event ->
                 cashDrawerRows.addView(label(
                     "${event.eventType} • ${money.format(event.amount)} • ${formatDate(event.createdAt)}" +
@@ -270,6 +274,34 @@ class OwnFinanceView(context: Context, private val actions: Actions) : ScrollVie
         if (session.varianceReason.isNotBlank()) append("\\nVariance reason: ${session.varianceReason}")
         append("\\nUnclassified collection: ${money.format(session.unclassifiedCollectionAmount)} (${session.unclassifiedCollectionCount})")
         append("\\nUnclassified refund: ${money.format(session.unclassifiedRefundAmount)} (${session.unclassifiedRefundCount})")
+    }
+
+    private fun showCashMovementDialog(eventType: String) {
+        val amount = inputField("Cash movement amount (৳)", InputType.TYPE_CLASS_NUMBER or InputType.TYPE_NUMBER_FLAG_DECIMAL)
+        val reason = inputField("Movement reason (আবশ্যক)")
+        val fields = LinearLayout(context).apply {
+            orientation = LinearLayout.VERTICAL
+            setPadding(dp(20), dp(8), dp(20), dp(4))
+            addView(amount, spaced())
+            addView(reason, spaced())
+        }
+        AlertDialog.Builder(context)
+            .setTitle(if (eventType == "cash_in") "Cash-in movement" else "Cash-out movement")
+            .setMessage("এটি customer collection/refund নয়। Drawer-এর অন্য physical cash movement আলাদা audit event হিসেবে সংরক্ষণ হবে।")
+            .setView(fields)
+            .setNegativeButton("বাতিল", null)
+            .setPositiveButton("সংরক্ষণ") { _, _ ->
+                val parsed = runCatching { java.math.BigDecimal(amount.text.toString().trim()) }.getOrNull()
+                if (parsed == null || parsed <= java.math.BigDecimal.ZERO ||
+                    parsed.scale() > 2 || reason.text.toString().isBlank()
+                ) {
+                    AlertDialog.Builder(context).setMessage("Positive amount ও movement reason লিখুন।")
+                        .setPositiveButton("ঠিক আছে", null).show()
+                } else actions.recordCashMovement(
+                    eventType, parsed.toPlainString(), reason.text.toString().trim()
+                )
+            }
+            .show()
     }
 
     private fun showOpenCashDrawerDialog() {
