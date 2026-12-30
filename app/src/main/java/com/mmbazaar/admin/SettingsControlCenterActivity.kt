@@ -31,6 +31,7 @@ import com.mmbazaar.admin.feature.settings.SettingsCategoryRegistry.Scope
 import com.mmbazaar.admin.feature.settings.SettingsCategoryRegistry.SettingDefinition
 import com.mmbazaar.admin.core.auth.AdminSessionState
 import com.mmbazaar.admin.core.auth.AdminSessionInfo
+import com.mmbazaar.admin.core.auth.AdminMfaStatus
 import com.mmbazaar.admin.core.security.AdminAccessPolicy
 import com.mmbazaar.admin.core.security.AdminPrincipal
 
@@ -48,6 +49,10 @@ class SettingsControlCenterActivity : Activity() {
     private var sessionInfoError: String? = null
     private var sessionActionLoading = false
     private var sessionActionNotice: String? = null
+    private var mfaStatus: AdminMfaStatus? = null
+    private var mfaStatusLoaded = false
+    private var mfaStatusLoading = false
+    private var mfaStatusError: String? = null
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -204,6 +209,7 @@ class SettingsControlCenterActivity : Activity() {
 
     private fun renderSecuritySessionControls() {
         if (!sessionInfoLoaded && !sessionInfoLoading) loadCurrentSessionInfo()
+        if (!mfaStatusLoaded && !mfaStatusLoading) loadCurrentMfaStatus()
         when {
             sessionInfoLoading -> content.addView(infoCard("Current session", "Session claims লোড হচ্ছে…"), spaced())
             sessionInfoError != null -> content.addView(infoCard("Current session unavailable", sessionInfoError.orEmpty()), spaced())
@@ -225,6 +231,7 @@ class SettingsControlCenterActivity : Activity() {
         if (sessionActionNotice != null) {
             content.addView(infoCard("Security action", sessionActionNotice.orEmpty()), spaced())
         }
+        renderMfaStatusControls()
         content.addView(button("Session metadata refresh") {
             sessionInfoLoaded = false
             sessionInfoError = null
@@ -244,6 +251,60 @@ class SettingsControlCenterActivity : Activity() {
             "Device inventory limitation",
             "Supabase Auth-এর supported client API সব active device/session-এর per-device list দেয় না। তাই কোনো অনুমানভিত্তিক device row, IP, location বা revoke-per-device action দেখানো হচ্ছে না।"
         ), spaced())
+    }
+
+
+    private fun renderMfaStatusControls() {
+        content.addView(title("MFA factor status", 18f, true), spaced())
+        when {
+            mfaStatusLoading -> content.addView(infoCard("MFA status", "Auth factor list লোড হচ্ছে…"), spaced())
+            mfaStatusError != null -> content.addView(infoCard("MFA status unavailable", mfaStatusError.orEmpty()), spaced())
+            mfaStatus == null -> content.addView(infoCard("MFA status unavailable", "Current user's factor status পাওয়া যায়নি।"), spaced())
+            else -> {
+                val status = requireNotNull(mfaStatus)
+                content.addView(infoCard(
+                    "Authenticator assurance",
+                    "Current AAL: ${status.currentAssuranceLevel.ifBlank { "Unknown" }}\nVerified factors: ${status.verifiedFactors.size}\nUnverified factors: ${status.unverifiedFactors.size}"
+                ), spaced())
+                if (status.factors.isEmpty()) {
+                    content.addView(infoCard("No MFA factors", "এই account-এর জন্য Supabase Auth কোনো MFA factor ফেরত দেয়নি।"), spaced())
+                } else {
+                    status.factors.forEach { factor ->
+                        content.addView(infoCard(
+                            "${factor.factorType.uppercase()} • ${factor.status}",
+                            "${factor.friendlyName.ifBlank { "Unnamed factor" }}\nCreated: ${factor.createdAt.ifBlank { "Not supplied" }}\nFactor ID: ${factor.factorId.take(8)}…"
+                        ), spaced())
+                    }
+                }
+            }
+        }
+        content.addView(button("MFA factor status refresh") {
+            mfaStatusLoaded = false
+            mfaStatusError = null
+            loadCurrentMfaStatus()
+            selectedCategory?.let(::renderCategoryDetail)
+        }, spaced())
+        content.addView(infoCard(
+            "MFA enforcement readiness",
+            "এই screen factor status read-only দেখায়। বর্তমান sign-in flow এখনো AAL1 থেকে TOTP challenge/verify gate-এ pause করে না। Recovery-factor/lockout policy অনুমোদিত না হওয়া পর্যন্ত enrollment, unenroll বা mandatory MFA control সক্রিয় করা হয়নি।"
+        ), spaced())
+    }
+
+    private fun loadCurrentMfaStatus() {
+        mfaStatusLoading = true
+        activityScope.launch {
+            try {
+                mfaStatus = (application as AdminApplication).authRuntime
+                    ?.sessionCoordinator?.currentMfaStatus()
+                mfaStatusError = null
+            } catch (failure: Exception) {
+                mfaStatusError = failure.message ?: "MFA factor status লোড করা যায়নি।"
+            } finally {
+                mfaStatusLoading = false
+                mfaStatusLoaded = true
+                selectedCategory?.takeIf { it.categoryId == "parent.security" }?.let(::renderCategoryDetail)
+            }
+        }
     }
 
     private fun loadCurrentSessionInfo() {
