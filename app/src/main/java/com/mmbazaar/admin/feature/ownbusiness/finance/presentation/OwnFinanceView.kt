@@ -1,5 +1,7 @@
 package com.mmbazaar.admin.feature.ownbusiness.finance.presentation
 
+import com.mmbazaar.admin.core.design.AdminDesignTokens
+
 import android.app.AlertDialog
 import android.content.Context
 import android.content.Intent
@@ -36,7 +38,7 @@ class OwnFinanceView(context: Context, private val actions: Actions) : ScrollVie
     private val body = LinearLayout(context).apply {
         orientation = LinearLayout.VERTICAL
         setPadding(dp(20), dp(22), dp(20), dp(28))
-        setBackgroundColor(Color.rgb(246, 248, 251))
+        setBackgroundColor(AdminDesignTokens.light.canvas)
     }
     private val status = TextView(context)
     private val totals = TextView(context)
@@ -123,7 +125,7 @@ class OwnFinanceView(context: Context, private val actions: Actions) : ScrollVie
         financeSummary.background = android.graphics.drawable.GradientDrawable().apply {
             setColor(Color.WHITE)
             cornerRadius = dp(14).toFloat()
-            setStroke(dp(1), Color.rgb(226, 232, 240))
+            setStroke(dp(1), AdminDesignTokens.light.border)
         }
         addExpenseButton.isEnabled = !state.loading && !state.saving
         loadMoreButton.isEnabled = state.hasMore && !state.loading && !state.saving
@@ -132,7 +134,7 @@ class OwnFinanceView(context: Context, private val actions: Actions) : ScrollVie
         state.visibleExpenses.forEach { expense ->
             val card = card()
             card.addView(label(expense.title, 16f, INK, true))
-            card.addView(label(money.format(expense.amount), 18f, Color.rgb(21, 128, 61), true))
+            card.addView(label(money.format(expense.amount), 18f, AdminDesignTokens.Status.success, true))
             card.addView(label("${expense.by} • ${formatDate(expense.createdAt)}", 12f, MUTED))
             rows.addView(card, spaced())
         }
@@ -157,7 +159,7 @@ class OwnFinanceView(context: Context, private val actions: Actions) : ScrollVie
         state.visibleCollections.forEach { row ->
             val card = card()
             card.addView(label("অর্ডার: ${row.orderId}", 15f, INK, true))
-            card.addView(label(money.format(row.amount), 18f, Color.rgb(21, 128, 61), true))
+            card.addView(label(money.format(row.amount), 18f, AdminDesignTokens.Status.success, true))
             card.addView(label("মাধ্যম: ${row.method} • ${formatDate(row.receivedAt)}", 12f, MUTED))
             if (row.transactionRef.isNotBlank()) card.addView(label("ট্রানজেকশন: ${row.transactionRef}", 12f, MUTED))
             if (row.note.isNotBlank()) card.addView(label(row.note, 12f, MUTED))
@@ -183,7 +185,7 @@ class OwnFinanceView(context: Context, private val actions: Actions) : ScrollVie
         state.deliveryExpenses.forEach { expense ->
             val card = card()
             card.addView(label("অর্ডার: ${expense.orderId}", 15f, INK, true))
-            card.addView(label(money.format(expense.amount), 18f, Color.rgb(185, 28, 28), true))
+            card.addView(label(money.format(expense.amount), 18f, AdminDesignTokens.Status.error, true))
             if (expense.provider.isNotBlank()) card.addView(label("Provider: ${expense.provider}", 12f, MUTED))
             if (expense.trackingRef.isNotBlank()) card.addView(label("Tracking: ${expense.trackingRef}", 12f, MUTED))
             if (expense.note.isNotBlank()) card.addView(label(expense.note, 12f, MUTED))
@@ -347,7 +349,7 @@ class OwnFinanceView(context: Context, private val actions: Actions) : ScrollVie
     private fun card() = LinearLayout(context).apply {
         orientation = LinearLayout.VERTICAL; setPadding(dp(14), dp(12), dp(14), dp(12))
         background = android.graphics.drawable.GradientDrawable().apply {
-            setColor(Color.WHITE); cornerRadius = dp(14).toFloat(); setStroke(dp(1), Color.rgb(226, 232, 240))
+            setColor(Color.WHITE); cornerRadius = dp(14).toFloat(); setStroke(dp(1), AdminDesignTokens.light.border)
         }
     }
 
@@ -382,5 +384,5 @@ class OwnFinanceView(context: Context, private val actions: Actions) : ScrollVie
     private fun label(value: String, size: Float, color: Int, bold: Boolean = false) = TextView(context).apply { text = value; textSize = size; setTextColor(color); if (bold) typeface = Typeface.DEFAULT_BOLD }
     private fun spaced() = LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT).apply { topMargin = dp(8) }
     private fun dp(value: Int) = (value * resources.displayMetrics.density).toInt()
-    private companion object { val INK = Color.rgb(15, 23, 42); val MUTED = Color.rgb(71, 85, 105); val DANGER = Color.rgb(185, 28, 28) }
+    private companion object { val INK = AdminDesignTokens.light.textPrimary; val MUTED = AdminDesignTokens.light.textSecondary; val DANGER = AdminDesignTokens.Status.error }
 }
