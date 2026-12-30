@@ -1,5 +1,7 @@
 package com.mmbazaar.admin
 
+import com.mmbazaar.admin.core.design.AdminDesignTokens
+
 import android.app.Activity
 import android.content.Intent
 import android.graphics.Color
@@ -65,33 +67,33 @@ class SupplierManagementActivity : Activity() {
     }
 
     private fun buildScreen() {
-        window.statusBarColor = Color.rgb(15, 23, 42)
-        window.navigationBarColor = Color.rgb(15, 23, 42)
+        window.statusBarColor = AdminDesignTokens.light.textPrimary
+        window.navigationBarColor = AdminDesignTokens.light.textPrimary
         val root = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
-            setBackgroundColor(Color.rgb(246, 248, 251))
+            setBackgroundColor(AdminDesignTokens.light.canvas)
         }
         addMmBazaarBrandHeader(root)
         val header = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
             setPadding(dp(16), dp(12), dp(16), dp(8))
-            setBackgroundColor(Color.WHITE)
+            setBackgroundColor(AdminDesignTokens.light.surface)
         }
         header.addView(TextView(this).apply {
             text = "MM BAZAAR  /  SUPPLIER BUSINESS"
             textSize = 12f
-            setTextColor(Color.rgb(71, 85, 105))
+            setTextColor(AdminDesignTokens.light.supplier)
         })
         header.addView(TextView(this).apply {
             text = "সাপ্লায়ার ব্যবস্থাপনা"
             textSize = 22f
-            setTextColor(Color.rgb(15, 23, 42))
+            setTextColor(AdminDesignTokens.light.textPrimary)
             setTypeface(typeface, android.graphics.Typeface.BOLD)
         })
         overview = TextView(this).apply {
             text = "Supplier operational overview লোড হচ্ছে…"
             textSize = 12f
-            setTextColor(Color.rgb(71, 85, 105))
+            setTextColor(AdminDesignTokens.light.textSecondary)
             setPadding(0, dp(5), 0, dp(7))
         }
         header.addView(overview)
@@ -133,7 +135,7 @@ class SupplierManagementActivity : Activity() {
         notice = TextView(this).apply {
             text = "Supplier profile & connection"
             textSize = 12f
-            setTextColor(Color.rgb(71, 85, 105))
+            setTextColor(AdminDesignTokens.light.textSecondary)
             setPadding(dp(16), dp(8), dp(16), dp(8))
         }
         body = LinearLayout(this).apply {
