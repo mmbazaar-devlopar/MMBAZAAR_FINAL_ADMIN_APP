@@ -32,3 +32,7 @@ The owner is non-technical and expects the agent to deliver the project end to e
 - `docs/COMPLETE_CAPABILITY_CATALOG.md` — full operational capability inventory for shared administration, Own, Supplier, Reseller and integrations.
 
 These are scope and quality requirements, not claims that all capabilities are implemented. Check `PROJECT_STATUS.md`, `TASKS.md` and `FEATURE_TRACKER.md` for actual progress and evidence.
+
+## Production readiness and delivery standard
+
+The binding definition of complete features, verification evidence, backend reliability and production release gates is documented in docs/PRODUCTION_READINESS_AND_AUTONOMOUS_DELIVERY.md. Routine local verification is part of normal development. Production readiness must be evidenced, not inferred from a polished UI, successful compile or documentation. Production release and destructive production operations remain approval-gated.
