@@ -170,6 +170,9 @@ class SupabaseResellerOrderRepository(
             status = json.optString("status"),
             submittedAt = json.optString("submitted_at"),
             customerCollectedTotal = json.decimal("customer_collected_total"),
+            customerReconciledTotal = json.opt("customer_reconciled_total")?.let {
+                json.decimal("customer_reconciled_total")
+            } ?: BigDecimal.ZERO,
             collections = collections,
             items = items
         )
