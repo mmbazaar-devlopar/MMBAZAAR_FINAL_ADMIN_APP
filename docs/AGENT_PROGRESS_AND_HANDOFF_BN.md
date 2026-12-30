@@ -1033,3 +1033,44 @@ Blueprint-এ থাকা অন্য feature-ও বাধ্যতামূ�
 - **Remaining work:** Consumed stock recovery, customer returns/refunds, return-to-origin receiving/QC, partial fulfilment and financial reversal remain separate workflows. Cancellation intentionally fails closed for orders whose stock was already consumed.
 - **Blockers / approvals:** No automatic stock restock policy was assumed after physical pick/pack/consumption. Inventory recovery must record actual returned quantity and condition before a compensating ledger entry.
 - **Next agent task:** Implement Own Business return-to-origin receiving and consumed-stock recovery with a physical receiving/QC record, accepted/rejected quantities, reason/evidence, and an inventory adjustment ledger compensation linked to the original reservation/consumption event. Do not mark stock available until receiving QC accepts it. Keep customer refunds/financial reversals separate. Do not run build/test/check/audit/verification.
+
+
+## 38. Own Business return receiving and consumed-stock recovery
+
+- **Updated at:** 2026-12-31 04:05 +06:00
+- **Status:** CODE_WRITTEN_NOT_TESTED
+- **Epic / Feature:** E05 Own Inventory + E06 OMS; return-to-origin receiving and pre-dispatch consumed-stock recovery
+- **UI/UX status:** PARTIAL_UI_UX — order-detail recovery history and per-line receiving/QC form are wired; responsive long-list composition, richer validation association, evidence upload and visual verification remain.
+- **Implemented in this batch:**
+  - Added explicit Own reservation-to-inventory-adjustment consumption links. A trigger captures new order stock-consumption adjustments before reservation rows are marked consumed; a backfill maps legacy consumed reservations to their matching Own inventory adjustment.
+  - Added immutable recovery receipt, line-level QC and event tables with actor, reason, source, timestamp, accepted/rejected quantity, condition and adjustment linkage.
+  - Added a permission-gated recovery projection showing consumed, already recovered and outstanding quantities plus receipt/QC/adjustment history.
+  - Added an idempotent receiving RPC. Each request is actor-scoped and fingerprinted; same request retry returns the prior recovery projection rather than adding stock twice.
+  - Recovery source is restricted to pre-dispatch recovery for eligible pending/confirmed/processing/packed orders, or return-to-origin recovery only when the shipment is explicitly returned_to_origin and order lifecycle remains dispatched.
+  - The RPC locks the Own order, consumption link and product rows, validates received/accepted quantities against outstanding consumed quantity, and writes positive Own inventory adjustments only for explicitly QC-accepted quantity.
+  - Rejected, damaged, missing or unreceived quantity never increases stock. Accepted quantity uses the original consumption unit-cost snapshot and links the compensating inventory adjustment to the recovery line.
+  - Added a lifecycle/source trigger so recovery receipts cannot bypass pre-dispatch versus return-to-origin eligibility.
+  - Updated pre-dispatch cancellation: consumed stock no longer blocks cancellation after all consumed quantities have been physically received and QC-accepted; any outstanding consumed quantity still blocks cancellation.
+  - Added typed Kotlin recovery models, authenticated repository projection/receiving RPC integration, controller idempotent retry state and full-page order-detail UI for consumed-stock history, receipt history and per-line receiving/QC input.
+  - The UI defaults accepted quantity to zero. Operators must explicitly enter QC-accepted quantity; the server remains the only authority that increases Own on-hand stock.
+- **Changed files:**
+  - supabase/migrations/20261231020000_own_order_return_receiving_stock_recovery.sql
+  - supabase/migrations/20261231021000_own_stock_recovery_source_guard.sql
+  - app/src/main/java/com/mmbazaar/admin/feature/ownbusiness/orders/domain/OwnOrderContracts.kt
+  - app/src/main/java/com/mmbazaar/admin/feature/ownbusiness/orders/data/SupabaseOwnOrderRepository.kt
+  - app/src/main/java/com/mmbazaar/admin/feature/ownbusiness/orders/presentation/OwnOrdersController.kt
+  - app/src/main/java/com/mmbazaar/admin/feature/ownbusiness/orders/presentation/OwnOrderDetailView.kt
+  - app/src/main/java/com/mmbazaar/admin/OwnBusinessWorkspaceActivity.kt
+  - docs/AGENT_PROGRESS_AND_HANDOFF_BN.md
+- **Commit SHAs:**
+  - Return receiving/recovery migration: 8c4a9b2e1606948f3358252c98ce747a3680aa2f
+  - Recovery source guard: b9b299f62f5f8ffb7626d64fe14073d0d2ab935f
+  - Domain contracts: 292dd72ef497c700e9383695008766944f70b6de
+  - Repository: 9a6d71640576ef2d646ec54aaaf78a8657f07d12
+  - Controller: bcad52f8303e533a517f4b1a80efe7c49b74fea2
+  - Recovery UI: c3e2b7436847fab4ea1ea37d7980f4f85fd6b135; ee4d0bfa7e5855d0992afc38afdf93bffd33398d
+  - Activity wiring: edb4647316c6f60674ec26c77921c0c461bdf028
+  - Progress handoff: pending
+- **Remaining work:** Customer returns/refunds and financial reversals, COD collection reconciliation, partial shipment/line-level amendments, failed-delivery retry routing, courier callbacks and evidence file upload/retention remain separate workflows. Historical consumed rows without a matching adjustment link fail closed and cannot be restocked through this path.
+- **Blockers / approvals:** No external storage upload or proof authenticity integration was assumed. Evidence references are metadata only. Only physically received and explicitly QC-accepted units are restocked.
+- **Next agent task:** Implement Own Business customer return/refund intake and financial reversal as a separate workflow linked to delivered orders and POD, with immutable return lines, returned/accepted/rejected quantities, reason/evidence, refund eligibility state, finance permission and append-only Own ledger reversal. Do not infer refund amount or payment-provider execution from order total; use explicit collected-payment records and recorded amounts. Do not run build/test/check/audit/verification.
