@@ -333,7 +333,7 @@ internal fun encodeResellerCsvCell(value: Any?): String {
     val firstNonWhitespace = text.firstOrNull { !it.isWhitespace() }
     val formulaPrefix = firstNonWhitespace != null &&
         firstNonWhitespace in setOf('=', '+', '-', '@')
-    val controlPrefix = first != null && first.isISOControl()
+    val controlPrefix = first != null && Character.isISOControl(first)
     val spreadsheetSafe = if (formulaPrefix || controlPrefix) "'$text" else text
-    return "\"\u0024{spreadsheetSafe.replace("\"", "\"\"")}\""
+    return "\"" + spreadsheetSafe.replace("\"", "\"\"") + "\""
 }
