@@ -97,16 +97,16 @@ class BusinessSectorActivity : Activity() {
                 cornerRadius = dp(20).toFloat()
                 setStroke(dp(3), Color.rgb(174, 190, 211))
             }
-            setPadding(dp(12), dp(8), dp(12), dp(8))
+            setPadding(dp(12), dp(3), dp(12), dp(3))
             elevation = dp(11).toFloat()
             translationZ = dp(2).toFloat()
         }
         addMmBazaarBrandHeader(brandColumn)
-        header.addView(brandColumn, LinearLayout.LayoutParams(0, dp(96), 1f))
+        header.addView(brandColumn, LinearLayout.LayoutParams(0, dp(72), 1f))
         val menuButton = headerActionButton("☰", "Menu") { showHeaderMenu(canAdminTools, activityAllowed) }
-        header.addView(menuButton, LinearLayout.LayoutParams(dp(48), dp(48)).apply {
+        header.addView(menuButton, LinearLayout.LayoutParams(dp(42), dp(42)).apply {
             leftMargin = dp(8)
-            topMargin = dp(4)
+            topMargin = dp(2)
         })
         page.addView(header)
 
