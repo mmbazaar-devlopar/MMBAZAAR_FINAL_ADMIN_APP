@@ -1,5 +1,7 @@
 package com.mmbazaar.admin.feature.ownbusiness.orders.presentation
 
+import com.mmbazaar.admin.core.design.AdminDesignTokens
+
 import android.app.AlertDialog
 import android.content.Context
 import android.content.Intent
@@ -217,7 +219,7 @@ class OwnOrdersView(
     private fun rounded(color: Int, radius: Int) = GradientDrawable().apply {
         setColor(color)
         cornerRadius = radius.toFloat()
-        if (color == Color.WHITE) setStroke(dp(1), Color.rgb(226, 232, 240))
+        if (color == Color.WHITE) setStroke(dp(1), AdminDesignTokens.light.border)
     }
 
     private fun spaced() = LinearLayout.LayoutParams(
@@ -227,9 +229,9 @@ class OwnOrdersView(
     private fun dp(value: Int) = (value * resources.displayMetrics.density).toInt()
 
     private companion object {
-        val BACKGROUND = Color.rgb(246, 248, 251)
-        val INK = Color.rgb(15, 23, 42)
-        val MUTED = Color.rgb(71, 85, 105)
-        val DANGER = Color.rgb(185, 28, 28)
+        val BACKGROUND = AdminDesignTokens.light.canvas
+        val INK = AdminDesignTokens.light.textPrimary
+        val MUTED = AdminDesignTokens.light.textSecondary
+        val DANGER = AdminDesignTokens.Status.error
     }
 }
