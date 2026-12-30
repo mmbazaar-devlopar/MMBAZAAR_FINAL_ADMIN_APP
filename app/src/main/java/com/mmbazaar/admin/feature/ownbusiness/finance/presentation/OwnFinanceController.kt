@@ -558,6 +558,7 @@ class OwnFinanceController(private val repository: OwnExpenseRepository, private
                     statementImportError = null,
                     statementImportNotice = "Statement-এর ${imported.importedRowCount}টি row immutable source হিসেবে সংরক্ষিত হয়েছে। Matching candidate কোনো settlement সম্পন্ন করেনি।"
                 )
+                loadStatementHistory(mutable.value.statementHistoryQuery, refresh = true)
             } catch (cancelled: CancellationException) {
                 mutable.value = mutable.value.copy(statementImportLoading = false)
                 throw cancelled
