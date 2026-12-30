@@ -96,3 +96,9 @@ Stop only the conflicting file/task, not the entire project. Record the exact co
 ## Honest capability statement
 
 Five chats are five separately invoked conversations, not five continuously running agents. They can work on isolated branches when invoked, but this setup does not itself schedule them, keep them awake, guarantee concurrent execution, or make their GitHub writes atomic. The board, branch scopes, locks, PRs and integrator reduce collisions; they do not eliminate the need for review.
+
+## Continuous execution loop (owner-mandated)
+
+Every invocation must resume from the latest verified checkpoint, inspect the current board/branch/PR/CI state, claim a concrete next task, implement and verify a small vertical slice, commit and hand it off, then immediately claim the next independent task while the invocation can safely continue. A progress report, commit, or PR is not a reason to stop after one small task. A dependency blocks only its exact dependent deliverable; continue all unrelated work. Stop only when the available execution window/tool budget is exhausted, all remaining owned tasks are concretely blocked with recorded owners/unblock conditions, or a safety/identity/permission conflict prevents safe work. Record exact next action and resume point before stopping. Never claim completion without commit and verification evidence.
+
+The detailed mandatory loop, valid stop conditions, team-specific continuation duties, and end-of-invocation reporting format are defined in `docs/CONTINUOUS_TEAM_EXECUTION.md`. Every team chat must follow that document whenever the owner says `কাজ চালিয়ে যাও`.
