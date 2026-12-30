@@ -67,3 +67,10 @@ The live approved Supabase project was inspected read-only. It currently has res
 
 
 - Activity no longer depends directly on Own/Supplier repositories for stock alerts. It consumes the neutral versioned OperationalAlertSnapshotProviderV1 contract through a dedicated read-only adapter. This closes that direct coupling only; overall independence remains incomplete.
+
+## Own Business monitoring dashboard aggregation — 2026-12-30
+- OwnDashboardController composes only Own product, inventory, order, purchase, finance and customer repositories.
+- Dashboard aggregates complete paginated Own orders, purchase history, operating expenses, customer collections, delivery expenses and customer contacts; it does not consume Supplier, Reseller or global business data.
+- OwnDashboardSnapshot is a pure projection for inventory, order-value trends, item quantities, customer cohorts, receipt/expense totals and trend alerts.
+- Financial boundaries: stored order totals are not Revenue; collections are actual recorded receipts; operating expenses, delivery costs and purchase spend remain separately visible. Profit/loss, margin, receivables and cash balance/flow are not derived without reconciled backend evidence.
+- Source changes are not compile/device verified because owner-directed build/test pause remains active.
