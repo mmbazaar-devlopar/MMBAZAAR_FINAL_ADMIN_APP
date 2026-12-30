@@ -1,119 +1,88 @@
 # MM BAZAAR ADMIN APP — PROJECT GUIDE
 
-**Project:** MMBAZAAR_FINAL_ADMIN_APP  
-**Primary branch:** `main` only  
-**Current execution mode:** Coding only; tests and checks are disabled by explicit user instruction (2026-12-30).
+**Repository:** `mmbazaar-devlopar/MMBAZAAR_FINAL_ADMIN_APP`  
+**Branch:** `main` only  
+**একক কাজ:** Admin App-এর পরবর্তী অসমাপ্ত অংশের implementation code লেখা।
 
-## 1. Single mission
+## 1. সর্বোচ্চ অগ্রাধিকার নির্দেশ
 
-Complete the implementation code for the full MM BAZAAR Admin App in this repository. This is an existing Kotlin Android + Supabase project, not an empty scaffold and not a migration from an assumed old Admin App. Preserve existing working code and continue from the latest committed state.
+এই project-এ বর্তমানে একটাই execution mode: **CODE ONLY**।
 
-Do not replace implementation work with repeated audits, generic roadmaps, speculative architecture documents or UI wishlists. Write the actual code for the next incomplete Admin capability.
+কাজের অংশ নয় এবং কোনো অবস্থাতেই চালানো যাবে না:
+- build, assemble, compile বা run;
+- unit/integration/UI/E2E/security/regression/migration বা যেকোনো test;
+- lint, formatting, static analysis, type check, dependency check;
+- audit, verification, validation, smoke test, runtime check;
+- CI/workflow চালানো, deployment check বা database check;
+- আগের code পুনরায় পরীক্ষা বা review করে কাজ থামিয়ে রাখা।
 
-## 2. Mandatory instruction for every AI agent
+কোনো command, tool বা workflow দিয়ে উপরোক্ত কাজ পরোক্ষভাবেও করা যাবে না। Test/check না চালানোর কারণে কোনো completion claim-ও করা যাবে না। Status লিখতে হবে `CODE_WRITTEN_NOT_TESTED` অথবা `IN_PROGRESS`।
 
-When the user writes **`কাজ চালিয়ে যাও`**, immediately continue implementation from the latest `main` state and the latest progress checkpoint.
+## 2. “কাজ চালিয়ে যাও” মানে কী
 
-- Do not ask the user to repeat project context already documented here.
-- Do not restart completed tasks or repeat previous audits.
-- Do not create a new plan unless a concrete implementation dependency requires a small decision.
-- Do not run tests or checks of any kind. This includes unit/integration/UI/E2E/security tests, builds, compilation, lint, static analysis, formatting, type checks, CI, smoke tests, migration validation, database checks and deployment verification.
-- Do not trigger CI manually or use a workflow as a substitute for a local check.
-- Do not claim that code was tested, checked, verified or is production-ready. Use `CODE_WRITTEN_NOT_TESTED` for code completed under this instruction.
-- Read only the specific source files and contracts needed for the next implementation task. This is not permission for a full repository audit before every task.
-- Write implementation code directly, then update `docs/WORK_PROGRESS_AND_HANDOFF_BN.md` with the checkpoint.
+ব্যবহারকারী যেকোনো chat-এ শুধু **“কাজ চালিয়ে যাও”** লিখলে:
+1. সরাসরি এই guide এবং `docs/COMPLETE_ADMIN_APP_FEATURE_ROADMAP_BN.md` থেকে কাজের নিয়ম ও product target নাও।
+2. সর্বশেষ main-branch code-এর পরবর্তী অসমাপ্ত feature বেছে নাও। Progress context পাওয়া গেলে সেখান থেকেই চালাও।
+3. কেবল ওই feature-এর প্রয়োজনীয় নির্দিষ্ট source/contract পড়ো। Full repository audit বা আগের code verification নয়।
+4. একটানা বড় ও অর্থপূর্ণ implementation batch-এ code লেখো। অল্প কয়েক লাইন লিখে report দিয়ে থেমে যেও না।
+5. একই feature/code দ্বিতীয়বার অকারণে তৈরি বা সম্পন্ন কাজ পুনরাবৃত্তি করো না।
+6. code change-এর পর কাজের সংক্ষিপ্ত handoff দাও: কী code লেখা হয়েছে, কোন files বদলেছে, কোন কাজ বাকি, পরবর্তী কাজ কী। কোনো test/check হয়েছে এমন দাবি নয়।
 
-The no-test/no-check rule is intentional and overrides test/check instructions in older planning documents for the current coding phase. It does not authorize unsafe claims or destructive operations.
+কাজের ধারাবাহিকতা বোঝার জন্য বিদ্যমান progress/handoff file থাকলে সেটি পড়া যাবে; নতুন progress, roadmap বা report file বানিয়ে file বাড়ানো যাবে না। প্রয়োজন হলে বিদ্যমান `PROJECT_GUIDE.md` বা একক blueprint-এর মধ্যেই সংক্ষিপ্ত progress note রাখা হবে।
 
-## 3. Branch and repository rules
+## 3. Branch ও Git নিয়ম
 
-- Work directly on `main` only.
-- Never create, checkout, use or depend on another branch.
-- Do not create a pull request as a required step.
-- Do not delete branches, modify repository settings, disable workflows or change branch protection unless the user separately instructs that exact governance action.
-- Repository: `mmbazaar-devlopar/MMBAZAAR_FINAL_ADMIN_APP`.
-- There is no old Admin App migration source established. The current repository is the source of truth.
+- সব কাজ সরাসরি `main` branch-এ।
+- অন্য branch তৈরি, checkout, switch বা ব্যবহার করা নিষিদ্ধ।
+- PR-ভিত্তিক workflow শুরু করা যাবে না।
+- কোনো existing branch delete করা বা repository settings/workflow/branch protection পরিবর্তন করা যাবে না, যদি না ব্যবহারকারী সেই নির্দিষ্ট কাজ আলাদাভাবে বলেন।
+- কাজের প্রতিটি batch main-এ commit করা যাবে; commit message পরিবর্তিত code-এর কাজ স্পষ্ট করবে।
+- Main branch-এ আগের কাজের সঙ্গে ধারাবাহিকতা বজায় রাখতে হবে; একই কাজ পুনরায় করা যাবে না।
 
-## 4. Product structure
+## 4. একক Product Blueprint
 
-The Admin App is one application with three distinct business sectors:
+অ্যাপের লক্ষ্য, design, screen, feature list, business model, workflow, sector rules, UI/UX, architecture ও implementation priority-এর একমাত্র বিস্তারিত উৎস:
 
-1. **MM BAZAAR** — Own Business.
-2. **MM BAZAAR (Supplier)** — Supplier operations.
-3. **MM BAZAAR (Reseller)** — Reseller operations.
+`docs/COMPLETE_ADMIN_APP_FEATURE_ROADMAP_BN.md`
 
-Keep sector boundaries explicit in domain logic, permissions, data access, navigation, financial records and reporting.
+Agent-কে ওই ফাইল দেখে code লিখতে হবে। একই তথ্যের জন্য নতুন architecture, roadmap, design, audit বা instruction file তৈরি করা যাবে না। অন্য পুরোনো document-এ ভিন্ন নির্দেশ থাকলে:
+1. এই guide-এর CODE ONLY, no-check ও main-only নিয়ম সর্বোচ্চ;
+2. Product/UI/business scope-এর জন্য একক blueprint সর্বোচ্চ;
+3. AI safety/permission-এর জন্য `docs/AI_AGENT_GOVERNANCE_AND_AUTONOMY_BN.md` প্রযোজ্য।
 
-### Reseller business rule
+## 5. Product-এর অপরিবর্তনীয় মূল বিষয়
 
-A reseller collects customer orders through the reseller's own channel. MM BAZAAR is the product provider and defines the base selling price. The reseller adds their own profit/margin on top. Order attribution, base price, reseller margin, final customer price, fulfilment, returns and settlement must remain traceable and separate.
+একটি Admin App, তিনটি পৃথক workspace:
+- MM BAZAAR — Own Business
+- MM BAZAAR (Supplier)
+- MM BAZAAR (Reseller)
 
-## 5. Architecture and implementation rules
+Reseller নিজের channel-এ customer order সংগ্রহ করে; MM BAZAAR product provider ও base selling price নির্ধারণকারী; reseller base price-এর সঙ্গে নিজের margin যোগ করে। Base price, margin, final price, order attribution ও settlement পৃথকভাবে traceable থাকবে।
 
-- The current Android client is Kotlin/Gradle and uses Android framework Views in the inspected implementation. Do not assume Jetpack Compose or a Web Admin client already exists.
-- Supabase migrations and backend functions already exist. Inspect only the relevant migration/RPC/RLS contract before changing a connected feature; do not invent duplicate schema objects.
-- Keep feature code modular. Prefer explicit domain contracts and repository boundaries over direct cross-feature calls.
-- Order Management is a major independence priority. Keep Own Business, Supplier and Reseller order lifecycles and policies distinct. Shared primitives may be reused only through stable, explicit contracts.
-- Preserve authentication, session, permission, security and audit boundaries.
-- Do not change dashboard calculations, queries or dashboard UI without separate explicit user approval. Dashboard work is review-only unless approved.
-- Do not invent business, financial, tax, supplier, refund, payout or approval thresholds. If a critical rule is missing, isolate the unresolved rule and continue with independent implementation.
-- Avoid unrelated refactors, broad rewrites and unnecessary dependencies.
-- Follow the existing project conventions and design tokens unless the requested feature requires a focused improvement.
+Order Management সর্বোচ্চ independence priority। প্রতিটি feature/sub-feature-এর domain responsibility, UI state, data contract, permission ও change boundary আলাদা রাখতে হবে। Shared code কেবল explicit stable contract দিয়ে। Sector-এর হিসাব/ownership/permission মিশবে না।
 
-## 6. Authoritative implementation roadmap and UI source
+Dashboard-এর existing calculation, query বা UI ব্যবহারকারীর আলাদা স্পষ্ট অনুমতি ছাড়া পরিবর্তন করা যাবে না।
 
-Before selecting an incomplete feature, use `docs/IMPLEMENTATION_EXECUTION_ROADMAP_BN.md`. It maps the implementation phases to the Master Feature Catalog IDs, Backlog Epic IDs and UI specifications, and defines how to compare required behaviour against existing source without running tests or checks.
+## 6. Codebase ও implementation discipline
 
-Feature scope source: `docs/MASTER_FEATURE_CATALOG_BN.md` and `docs/COMPLETE_ADMIN_APP_FEATURE_ROADMAP_BN.md`.
-Implementation order: `docs/IMPLEMENTATION_EXECUTION_ROADMAP_BN.md` and `docs/IMPLEMENTATION_BACKLOG_AND_ACCEPTANCE_BN.md`.
-New UI design source: `docs/NEXT_GENERATION_UI_UX_AND_DESIGN_SYSTEM_BN.md`, `docs/UI_EXPERIENCE_INNOVATION_AND_EXECUTION_STANDARD_BN.md`, and `docs/PLATFORM_AND_RESPONSIVE_EXPERIENCE_BN.md`.
-Existing implementation source: relevant Kotlin/Android source and Supabase files in this repository.
+- Current project Kotlin Android + Supabase। বাস্তব source-এ যে UI/framework/pattern আছে সেটি অনুসরণ করো; Compose বা অন্য platform অনুমান করো না।
+- Supabase migration, RLS, RPC, Edge Function ও existing domain contract না বুঝে duplicate schema বা business logic তৈরি করো না।
+- কেবল পরবর্তী feature-এর জন্য প্রয়োজনীয় files পড়ো। Full audit নয়।
+- Existing behaviour ও code অকারণে delete/replace/refactor নয়।
+- কাজের scope পূরণে প্রয়োজনীয় code লিখে সামনে এগোও; planning-only output নয়।
+- Feature ইতিমধ্যে আছে মনে হলেই থেমে যেও না, আবার একই কাজও লিখবে না। প্রয়োজনীয় source context দেখে পরবর্তী অসমাপ্ত অংশে এগোও; কোনো test/check নয়।
+- Unknown business/financial policy নিজে বানাবে না। ওই নির্দিষ্ট অংশ safe configurable boundary-তে রাখো, অন্য স্বাধীন code এগিয়ে নাও।
+- Security, authorization, data ownership, idempotency ও audit trail implementation-এর অংশ; এগুলোর জন্য test/check চালানো যাবে না।
 
-Do not decide that a feature is complete from a roadmap description or a screen placeholder. Map its catalog behaviours to the relevant existing source and implement only missing code. The progress file must record exact catalog IDs, files and remaining behaviours.
+## 7. Reporting format
 
-## 7. What to implement first
+প্রতিটি বড় implementation batch শেষে শুধু:
+- **Status:** `CODE_WRITTEN_NOT_TESTED` / `IN_PROGRESS`
+- **কাজ:** বাস্তবে কী code লেখা হয়েছে।
+- **Files:** পরিবর্তিত/নতুন file path।
+- **বাকি:** একই feature-এ কী অসমাপ্ত।
+- **Next:** পরবর্তী একক implementation task।
 
-Continue from the progress checkpoint. If it does not identify a next task, choose the next incomplete feature from the current source structure, prioritizing core Admin workflows and missing functionality across all three sectors.
+“সব ঠিক”, “verified”, “tested”, “production-ready” বলা যাবে না। Test/check/build চালানো হয়নি, এবং এই নির্দেশ পরিবর্তন না হওয়া পর্যন্ত চালানো হবে না।
 
-Recommended priority:
-1. Complete the core application shell, authentication/session and sector access paths where code is incomplete.
-2. Complete product/catalogue, supplier and inventory workflows.
-3. Complete independent order lifecycles and their required operational states.
-4. Complete payment, delivery, return, refund and reconciliation code using approved existing business rules.
-5. Complete reseller onboarding, catalogue, order attribution, margin and settlement workflows.
-6. Complete finance, customer/support and operational workflows.
-7. Complete reporting and AI/automation features after their underlying operational data flows exist.
-
-This is a prioritization guide, not permission to rebuild features that are already implemented. Resume from the actual progress record and source state.
-
-## 8. Continue-work protocol
-
-At the beginning of each `কাজ চালিয়ে যাও` session:
-
-1. Read this file and `docs/WORK_PROGRESS_AND_HANDOFF_BN.md`.
-2. Read only the source files needed for the next incomplete task.
-3. Implement the code directly on `main`.
-4. Do not run tests, builds, lint, checks, audits or verification.
-5. Update the progress file with:
-   - task ID/name and status;
-   - files created/changed;
-   - concise description of code written;
-   - remaining work in that feature;
-   - the next single implementation task;
-   - blockers that require a real business decision.
-6. Report the commit/change and state clearly: `CODE_WRITTEN_NOT_TESTED`.
-
-If the progress file is missing, create it from the current implementation context without starting a full audit. Never pretend unknown progress is known.
-
-## 9. Progress status vocabulary
-
-- `NOT_STARTED`: no implementation started.
-- `IN_PROGRESS`: implementation is underway or incomplete.
-- `CODE_WRITTEN_NOT_TESTED`: code for the stated scope has been written; no tests or checks were run, as instructed.
-- `BLOCKED_BY_BUSINESS_RULE`: a necessary business/financial rule is missing and safe implementation cannot proceed for that specific part.
-
-Do not use `TESTED`, `VERIFIED` or `PRODUCTION_READY` during this coding-only phase.
-
-## 10. Governing detail
-
-For AI autonomy and tool safety, see `docs/AI_AGENT_GOVERNANCE_AND_AUTONOMY_BN.md`. For verified repository facts, see `docs/REPOSITORY_REALITY_AUDIT_AND_EXECUTION_BASELINE_BN.md`. For feature scope, use the existing feature catalog and roadmap, but the immediate work instruction is always: continue the next incomplete implementation task and write code, without tests or checks.
+**শেষ কথা: একটাই কাজ—code লেখা। দ্রুত, বড় meaningful batch-এ, পুনরাবৃত্তি ছাড়া, শুধু main branch-এ।**
