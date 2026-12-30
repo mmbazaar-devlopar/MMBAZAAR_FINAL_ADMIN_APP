@@ -112,6 +112,48 @@ data class OwnStatementCsvRow(
     val amount: BigDecimal
 )
 
+
+data class OwnStatementImportSummary(
+    val importId: String,
+    val settlementChannel: String,
+    val provider: String,
+    val accountReference: String,
+    val sourceFileName: String,
+    val sourceSha256: String,
+    val importedRowCount: Int,
+    val collisionRowCount: Int,
+    val actorId: String,
+    val importedAt: String
+)
+
+data class OwnStatementImportHistoryPage(
+    val totalCount: Int,
+    val imports: List<OwnStatementImportSummary>
+)
+
+data class OwnStatementCollisionRow(
+    val rowId: String,
+    val importId: String,
+    val sourceFileName: String,
+    val settlementChannel: String,
+    val provider: String,
+    val accountReference: String,
+    val rowNumber: Int,
+    val externalReference: String,
+    val statementAmount: BigDecimal,
+    val postedAt: String,
+    val matchStatus: String,
+    val candidateCollectionId: String?,
+    val candidateRemainingAmount: BigDecimal?,
+    val importedAt: String,
+    val detectedAt: String
+)
+
+data class OwnStatementCollisionGroup(
+    val groupFingerprint: String,
+    val rows: List<OwnStatementCollisionRow>
+)
+
 data class OwnStatementImportRow(
     val rowId: String,
     val rowNumber: Int,
@@ -165,6 +207,8 @@ interface OwnExpenseRepository {
     suspend fun recordCollectionSettlement(request: OwnCollectionSettlementRequest): OwnCollectionSettlementOverview
     suspend fun importCollectionStatement(request: OwnStatementImportRequest): OwnStatementImport
     suspend fun fetchCollectionStatementImport(importId: String): OwnStatementImport
+    suspend fun fetchStatementImportHistory(query: String, offset: Int, limit: Int): OwnStatementImportHistoryPage
+    suspend fun fetchStatementCollisionGroup(statementRowId: String): OwnStatementCollisionGroup
 }
 
 /** A receipt write may have committed; reconcile the Own collection ledger before retrying. */
