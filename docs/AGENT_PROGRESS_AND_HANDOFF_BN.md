@@ -1825,3 +1825,40 @@ Blueprint-এ থাকা অন্য feature-ও বাধ্যতামূ�
 - **Remaining work:** AAL1 → AAL2 sign-in challenge gate, TOTP enrollment/verification, factor removal after AAL2 reauthentication, recovery/backup factor policy, account lockout/recovery support, role-specific MFA enforcement and server-side AAL restrictive policies remain.
 - **Blockers / approvals:** Supabase supports TOTP factor enrollment and challenge/verify, but recovery codes are not supported by its MFA API. The project has no approved recovery-factor, lockout, mandatory-enforcement or account-recovery policy. Therefore this batch only reports status and does not enroll, remove or enforce factors.
 - **Next agent task:** Implement the complete MFA sign-in gate only after defining an approved recovery path. Until that approval exists, continue P0 security hardening that does not alter sign-in semantics, including auth audit visibility and session/security event correlation. Do not run build/test/check/audit/verification.
+
+
+## 59. Parent security action audit and session correlation
+
+- **Updated at:** 2026-12-31 18:00 +06:00
+- **Status:** CODE_WRITTEN_NOT_TESTED
+- **Epic / Feature:** P0 Identity & Security; Parent Settings → Security audit
+- **UI/UX status:** PARTIAL_IMPLEMENTED — immutable audit events for successful revoke-other-sessions actions are visible with actor, masked session correlation, timestamp and action detail.
+- **Implemented in this batch:**
+  - Added a private-schema security event ledger with immutable rows, request idempotency, actor attribution, session ID correlation and timestamps.
+  - Added Parent Admin-only RPCs to append and read security events. Direct table access is revoked; write permission is enforced with the server-side `private.can_manage_staff()` predicate.
+  - Restricted the event vocabulary to the action currently supported by the app: `other_sessions_revoked`. No unimplemented MFA/device action is recorded.
+  - After Supabase Auth confirms `scope=others` revocation, the authenticated client records the event using the still-active current session. If audit persistence fails, the client reports that sessions were revoked but the audit event could not be saved.
+  - Added authenticated read of the latest 50 security events and typed domain mapping.
+  - Added Security Settings audit history panel with event type, actor, masked session ID, detail and refresh action.
+  - Added security audit history to the typed Settings capability registry.
+  - No direct reads from Supabase internal `auth.sessions` or `auth.audit_log_entries` tables were introduced. The app-owned event ledger records only actions performed by this application.
+- **Changed files:**
+  - supabase/migrations/20261231050000_admin_security_event_ledger.sql
+  - app/src/main/java/com/mmbazaar/admin/core/auth/AdminAuthContracts.kt
+  - app/src/main/java/com/mmbazaar/admin/core/auth/SupabaseAuthClient.kt
+  - app/src/main/java/com/mmbazaar/admin/core/auth/AdminSessionCoordinator.kt
+  - app/src/main/java/com/mmbazaar/admin/feature/settings/SettingsCategoryRegistry.kt
+  - app/src/main/java/com/mmbazaar/admin/SettingsControlCenterActivity.kt
+  - docs/AGENT_PROGRESS_AND_HANDOFF_BN.md
+- **Commit SHAs:**
+  - Security event ledger migration: e0b4db7875ace355270c6da9a9c8aa29c8caf276
+  - Auth audit read contract: 9fe48f3abf98ed35d88337b035ce724786b4e294
+  - Session revoke audit write/read: 7dc01b7651fd63f0aa3d9938d591d7af86028c3a
+  - Security audit read error handling: cb0c9b955409b84a061be461a64628879c8cc962
+  - Coordinator audit exposure: bc5897b1c22a14259fa07caa508cc3d2e3ac7fa2
+  - Security audit UI: 8f27a0759b23baf2deb060b0b23e78f0f7e1c90f
+  - Settings capability registry: 30c144866a6d27aa3e1d0116cb9fe0c41342ece1
+  - Progress handoff: pending
+- **Remaining work:** Broader app security event vocabulary, failed-login visibility from a supported provider API, security incident response workflow, event export and pagination remain.
+- **Blockers / approvals:** Supabase provider audit logs and internal session tables are not queried directly by this application. This ledger is explicitly app-owned and covers only the revocation action invoked here; it is not a complete Supabase Auth audit-log replacement.
+- **Next agent task:** Continue feature completeness in the remaining business scopes and Parent settings. Prioritize Supplier Business finance/fulfilment gaps and independent settings/data boundaries; preserve the existing Supplier and Reseller ledger separation. Do not run build/test/check/audit/verification.
