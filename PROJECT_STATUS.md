@@ -1331,3 +1331,12 @@ Still incomplete: authenticated reseller account binding, client-safe per-resell
 - Applied Supplier tracking metadata and catalogue visibility RPC migrations.
 - Fixed two source migration defects that blocked the canonical Own backend chain: inventory ledger unique ID conflict targets and malformed/duplicated order quantity SQL.
 - Verified key public authenticated RPC signatures exist in the live database. This is not yet proof that every Admin screen works end-to-end; cross-screen RPC/data/permission validation remains in progress. Do not treat the previous APK as the repaired build.
+
+
+## 2026-12-30 — Admin runtime permission and missing RPC fixes
+
+- Log review identified real runtime blockers: authenticated RLS policy checks were denied execution on `private.can_manage_products()`, `private.can_manage_staff()` and `private.can_manage_orders()`; the reseller-profile public wrapper could not execute its private implementation; the Android Own Orders repository called a public RPC that did not exist.
+- Restored the three role-check helper grants, granted the reseller-profile implementation, and created `public.admin_get_own_orders()` as an invoker wrapper over the guarded private function. Matching migration sources are committed on `main`.
+- Verified the relevant function grants and public Own Orders RPC in Supabase. Critical and performance issue scans currently report no findings.
+- Data verification confirms 512 Supplier products, while Own products/orders and Reseller accounts/catalogue currently have zero rows. No business data was invented or deleted.
+- Full device-level navigation and authenticated screen-by-screen runtime testing remains outstanding; do not claim the whole app is production-ready until that is completed.
