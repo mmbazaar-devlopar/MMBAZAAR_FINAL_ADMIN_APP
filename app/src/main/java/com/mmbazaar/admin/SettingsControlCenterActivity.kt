@@ -240,7 +240,7 @@ class SettingsControlCenterActivity : Activity() {
         finish()
     }
 
-    private fun header(title: String, identity: String, onBack: () -> Unit) =
+    private fun header(pageTitle: String, identity: String, onBack: () -> Unit) =
         LinearLayout(this).apply {
             orientation = LinearLayout.HORIZONTAL
             gravity = Gravity.CENTER_VERTICAL
@@ -250,7 +250,7 @@ class SettingsControlCenterActivity : Activity() {
             val titles = LinearLayout(this@SettingsControlCenterActivity).apply {
                 orientation = LinearLayout.VERTICAL
                 addView(label(identity, 10f, palette.brandGold, true))
-                addView(title(title, 16f, true))
+                addView(title(pageTitle, 16f, true))
             }
             addView(titles, LinearLayout.LayoutParams(0, -2, 1f))
         }
@@ -315,6 +315,11 @@ class SettingsControlCenterActivity : Activity() {
     private fun authenticatedPrincipal(): AdminPrincipal? =
         ((application as AdminApplication).authRuntime?.sessionCoordinator?.state
             as? AdminSessionState.Authenticated)?.principal
+
+    @Deprecated("Legacy back dispatch retained for minSdk compatibility")
+    override fun onBackPressed() {
+        if (selectedCategory != null) renderRoot() else super.onBackPressed()
+    }
 
     private fun dp(value: Int) = (value * resources.displayMetrics.density).toInt()
 
