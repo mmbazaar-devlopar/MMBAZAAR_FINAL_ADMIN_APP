@@ -119,7 +119,10 @@ data class ResellerPayoutEvidence(
     val reviewedAt: String,
     val reviewNote: String,
     val createdAt: String,
-    val events: List<ResellerPayoutEvidenceEvent>
+    val events: List<ResellerPayoutEvidenceEvent>,
+    val archivedAt: String = "",
+    val archivedBy: String = "",
+    val archiveReason: String = ""
 )
 
 data class ResellerPayoutEvidencePage(
