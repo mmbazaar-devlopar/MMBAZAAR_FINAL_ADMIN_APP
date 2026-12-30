@@ -428,3 +428,10 @@
 - Applied the idempotent collection RPC and Supplier tracking/catalogue visibility RPCs.
 - Fixed malformed migration SQL and added unique conflict indexes required by legacy inventory tables.
 - Full app navigation, role-based access and live data verification remain in progress; no new APK has been built from this backend repair checkpoint.
+
+
+## 2026-12-30 — Admin permission and Own Orders RPC repair
+- Restored authenticated execution on role-checked Admin RLS helper functions, fixing policy evaluation permission failures.
+- Fixed the reseller profile invoker wrapper's private-function execution grant.
+- Added the missing public Own Orders read RPC expected by the Android repository.
+- Recorded live table counts and Supabase issue scan results in DATABASE.md. Device-level verification remains pending.
