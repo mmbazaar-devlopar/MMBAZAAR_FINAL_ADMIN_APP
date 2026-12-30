@@ -43,6 +43,7 @@ class OwnOrderDetailView(
             orderId: String, outcome: String, recipientName: String, receiverPhone: String,
             evidenceReference: String, note: String, reason: String
         )
+        fun cancelOrder(orderId: String, reason: String)
     }
 
     private val content = LinearLayout(context).apply {
@@ -95,6 +96,8 @@ class OwnOrderDetailView(
         state.fulfilmentActionError?.let { content.addView(text(it, 12f, DANGER), spaced()) }
         state.shipmentActionMessage?.let { content.addView(text(it, 12f, SUCCESS), spaced()) }
         state.shipmentActionError?.let { content.addView(text(it, 12f, DANGER), spaced()) }
+        state.cancellationActionMessage?.let { content.addView(text(it, 12f, SUCCESS), spaced()) }
+        state.cancellationActionError?.let { content.addView(text(it, 12f, DANGER), spaced()) }
 
         section("গ্রাহক ও ডেলিভারি")
         cardSection {
@@ -130,6 +133,20 @@ class OwnOrderDetailView(
             line("Order total snapshot", money(detail.totalAmount))
             line("Payment method", detail.paymentMethod)
             line("Payment collection", "এই detail view-তে collection নিশ্চিত করা হয় না")
+        }
+
+        if (detail.cancellation.cancelled) {
+            section("Cancellation recovery")
+            cardSection {
+                line("Cancelled from", detail.cancellation.fromStatus)
+                line("Reason", detail.cancellation.reason)
+                line("Released reservations", detail.cancellation.releasedReservationCount.toString())
+                line("Expired reservations", detail.cancellation.expiredReservationCount.toString())
+                line("Cancelled at", detail.cancellation.createdAt)
+                if (detail.cancellation.actorId.isNotBlank()) {
+                    line("Actor", "…${detail.cancellation.actorId.takeLast(6)}")
+                }
+            }
         }
 
         section("Order lifecycle")
@@ -316,7 +333,7 @@ class OwnOrderDetailView(
         section("অপারেশন")
         val busy = state.stockOperationOrderId == orderId ||
             state.lifecycleActionOrderId == orderId || state.detailLoadingOrderId == orderId ||
-            fulfilmentBusy || shipmentBusy
+            fulfilmentBusy || shipmentBusy || state.cancellationActionOrderId == orderId
         content.addView(button("Stock reservation তৈরি করুন") {
             AlertDialog.Builder(context)
                 .setTitle("Own stock reservation")
@@ -341,6 +358,11 @@ class OwnOrderDetailView(
             })
         }
 
+        if (detail.lifecycle.status in listOf("pending", "confirmed", "processing", "packed")) {
+            content.addView(button("অর্ডার বাতিল করুন") {
+                requestCancellation()
+            }.apply { isEnabled = !busy }, spaced())
+        }
         val nextStatuses = when (detail.lifecycle.status) {
             "pending" -> listOf("confirmed", "cancelled")
             "confirmed" -> listOf("processing", "cancelled")
@@ -360,6 +382,29 @@ class OwnOrderDetailView(
         content.addView(button("Detail refresh") { actions.reload(orderId) }.apply {
             isEnabled = !busy
         }, spaced())
+    }
+
+    private fun requestCancellation() {
+        val reason = EditText(context).apply {
+            hint = "Cancellation-এর কারণ (আবশ্যক)"
+            minLines = 2
+            inputType = android.text.InputType.TYPE_CLASS_TEXT or
+                android.text.InputType.TYPE_TEXT_FLAG_MULTI_LINE
+        }
+        AlertDialog.Builder(context)
+            .setTitle("Own order cancellation")
+            .setMessage("শুধু pre-dispatch order বাতিল হবে। Active stock reservation একই transaction-এ release/expire হবে। Dispatched shipment এই action দিয়ে বাতিল করা যাবে না।")
+            .setView(reason)
+            .setNegativeButton("ফিরে যান", null)
+            .setPositiveButton("অর্ডার বাতিল নিশ্চিত করুন") { _, _ ->
+                val value = reason.text?.toString().orEmpty().trim()
+                if (value.isNotBlank()) actions.cancelOrder(orderId, value)
+                else AlertDialog.Builder(context)
+                    .setMessage("Cancellation-এর কারণ লিখতে হবে।")
+                    .setPositiveButton("ঠিক আছে", null)
+                    .show()
+            }
+            .show()
     }
 
     private fun requestDeliveryAttempt() {
