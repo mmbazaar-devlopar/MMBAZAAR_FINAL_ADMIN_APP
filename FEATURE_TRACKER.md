@@ -1347,7 +1347,7 @@ The following parent capability IDs are reserved to ensure every catalog area is
 | OWN-INV-001 | Own | Stock movements, valuation, stocktake, alerts and traceability | PARTIAL; see OWN-003 |
 | OWN-PROC-001 | Own | Vendors, purchase orders, receiving, invoices and returns | PARTIAL; see OWN-004 |
 | OWN-ORD-001 | Own | Order ownership, intake, lifecycle, assignment and exceptions | PARTIAL; see OWN-005 |
-| OWN-CUS-001 | Own | Customer identity, contact, address, consent and history | PARTIAL; directory read-only |
+| OWN-CUS-001 | Own | Customer identity, contact, address, consent and history | PARTIAL; directory read-only; controller paging/search/permission/failure regression tests added (NOT RUN) |
 | OWN-FUL-001 | Own | Picking, packing, dispatch, courier, tracking and proof | NOT COMPLETE |
 | OWN-COL-001 | Own | Customer receipts, payment evidence and reconciliation | PARTIAL |
 | OWN-FIN-001 | Own | Expense, refund, adjustment, receivable, revenue and reporting | PARTIAL; policy/contract gated |
