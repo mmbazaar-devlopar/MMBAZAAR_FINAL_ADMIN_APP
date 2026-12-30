@@ -331,8 +331,10 @@ internal fun encodeResellerCsvCell(value: Any?): String {
     val text = value?.toString().orEmpty()
     val first = text.firstOrNull()
     val firstNonWhitespace = text.firstOrNull { !it.isWhitespace() }
+    val isNumericValue = text.trim().toBigDecimalOrNull() != null
     val formulaPrefix = firstNonWhitespace != null &&
-        firstNonWhitespace in setOf('=', '+', '-', '@')
+        (firstNonWhitespace in setOf('=', '+', '@') ||
+            firstNonWhitespace == '-' && !isNumericValue)
     val controlPrefix = first != null && Character.isISOControl(first)
     val spreadsheetSafe = if (formulaPrefix || controlPrefix) "'$text" else text
     return "\"" + spreadsheetSafe.replace("\"", "\"\"") + "\""
