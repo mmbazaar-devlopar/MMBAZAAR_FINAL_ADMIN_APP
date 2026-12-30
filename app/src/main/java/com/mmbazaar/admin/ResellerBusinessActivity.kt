@@ -3,6 +3,9 @@ package com.mmbazaar.admin
 import com.mmbazaar.admin.core.design.AdminDesignTokens
 
 import android.app.Activity
+import android.content.Intent
+import android.net.Uri
+import android.provider.OpenableColumns
 import android.graphics.Color
 import android.os.Bundle
 import android.widget.Button
@@ -33,6 +36,7 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.cancel
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 import kotlinx.coroutines.Job
 
 /** Reseller-only workspace; no Own or Supplier business repository is injected. */
@@ -70,6 +74,7 @@ class ResellerBusinessActivity : Activity() {
     private var dashboardView: ResellerDashboardView? = null
     private var settlementView: ResellerSettlementView? = null
     private var renderJob: Job? = null
+    private var pendingEvidencePayoutId: String? = null
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -258,6 +263,8 @@ class ResellerBusinessActivity : Activity() {
                 loadStatement = { resellerId ->
                     settlementController.loadStatement(resellerId)
                 },
+                pickEvidenceFile = { payoutId -> choosePayoutEvidenceFile(payoutId) },
+                openEvidence = { objectPath -> openPrivatePayoutEvidence(objectPath) },
                 canReview = AdminAccessPolicy.allows(principal, AdminAction.MANAGE_FINANCE)
             )
         }
@@ -265,6 +272,95 @@ class ResellerBusinessActivity : Activity() {
         content.addView(requireNotNull(settlementView), LinearLayout.LayoutParams(-1, -1))
         renderJob = scope.launch { settlementController.state.collect { settlementView?.render(it) } }
         settlementController.load()
+    }
+
+
+    private fun choosePayoutEvidenceFile(payoutId: String) {
+        val principal = (app.authRuntime?.sessionCoordinator?.state as? AdminSessionState.Authenticated)?.principal
+        if (!AdminAccessPolicy.allows(principal, AdminAction.MANAGE_FINANCE)) return
+        pendingEvidencePayoutId = payoutId
+        startActivityForResult(
+            Intent(Intent.ACTION_OPEN_DOCUMENT).apply {
+                addCategory(Intent.CATEGORY_OPENABLE)
+                type = "*/*"
+                putExtra(Intent.EXTRA_MIME_TYPES, arrayOf("application/pdf","image/jpeg","image/png","image/webp"))
+            },
+            REQUEST_PAYOUT_EVIDENCE
+        )
+    }
+
+    @Deprecated("Legacy activity result is retained for this Activity's existing navigation model")
+    override fun onActivityResult(requestCode: Int, resultCode: Int, data: Intent?) {
+        super.onActivityResult(requestCode, resultCode, data)
+        if (requestCode != REQUEST_PAYOUT_EVIDENCE) return
+        val payoutId = pendingEvidencePayoutId ?: return
+        pendingEvidencePayoutId = null
+        if (resultCode != RESULT_OK) return
+        val uri = data?.data ?: return
+        scope.launch {
+            try {
+                val mime = contentResolver.getType(uri).orEmpty()
+                require(mime in setOf("application/pdf","image/jpeg","image/png","image/webp")) {
+                    "শুধু PDF, JPEG, PNG অথবা WebP evidence গ্রহণযোগ্য।"
+                }
+                val name = queryEvidenceFileName(uri)
+                val bytes = withContext(Dispatchers.IO) {
+                    contentResolver.openInputStream(uri)?.use { input ->
+                        val output = java.io.ByteArrayOutputStream()
+                        val buffer = ByteArray(8192)
+                        var total = 0
+                        while (true) {
+                            val count = input.read(buffer)
+                            if (count < 0) break
+                            total += count
+                            require(total <= 10 * 1024 * 1024) { "Evidence file ১০ MB-এর বেশি হতে পারবে না।" }
+                            output.write(buffer,0,count)
+                        }
+                        output.toByteArray()
+                    } ?: throw IllegalStateException("Evidence file পড়া যায়নি।")
+                }
+                settlementController.uploadPayoutEvidenceFile(payoutId,name,mime,bytes)
+            } catch (cancelled: kotlinx.coroutines.CancellationException) {
+                throw cancelled
+            } catch (failure: Exception) {
+                android.widget.Toast.makeText(this@ResellerBusinessActivity,
+                    failure.message ?: "Evidence file upload হয়নি।",android.widget.Toast.LENGTH_LONG).show()
+            }
+        }
+    }
+
+    private fun queryEvidenceFileName(uri: Uri): String {
+        var name = "payout-evidence"
+        contentResolver.query(uri,arrayOf(OpenableColumns.DISPLAY_NAME),null,null,null)?.use { cursor ->
+            if (cursor.moveToFirst()) {
+                val index = cursor.getColumnIndex(OpenableColumns.DISPLAY_NAME)
+                if (index >= 0) name = cursor.getString(index).orEmpty().ifBlank { name }
+            }
+        }
+        return name
+    }
+
+    private fun openPrivatePayoutEvidence(objectPath: String) {
+        val principal = (app.authRuntime?.sessionCoordinator?.state as? AdminSessionState.Authenticated)?.principal
+        if (!AdminAccessPolicy.allows(principal, AdminAction.MANAGE_FINANCE)) return
+        scope.launch {
+            try {
+                val signed = requireNotNull(app.resellerSettlementRepository)
+                    .createPayoutEvidenceSignedUrl(objectPath)
+                val url = if (signed.startsWith("https://")) signed
+                    else BuildConfig.SUPABASE_PROJECT_URL.trimEnd('/') + "/" + signed.trimStart('/')
+                startActivity(Intent(Intent.ACTION_VIEW,Uri.parse(url)))
+            } catch (cancelled: kotlinx.coroutines.CancellationException) {
+                throw cancelled
+            } catch (failure: Exception) {
+                android.widget.Toast.makeText(this@ResellerBusinessActivity,
+                    failure.message ?: "Evidence খোলা যায়নি।",android.widget.Toast.LENGTH_LONG).show()
+            }
+        }
+    }
+
+    private companion object {
+        const val REQUEST_PAYOUT_EVIDENCE = 8124
     }
 
     private fun showPolicies() {
