@@ -567,6 +567,7 @@ class SupabaseOwnExpenseRepository(
         }
         return OwnStatementImport(
             importId = payload.optString("import_id").trim(),
+            settlementChannel = payload.optString("settlement_channel").trim(),
             provider = payload.optString("provider").trim(),
             accountReference = payload.optString("account_reference").trim(),
             sourceFileName = payload.optString("source_file_name").trim(),
