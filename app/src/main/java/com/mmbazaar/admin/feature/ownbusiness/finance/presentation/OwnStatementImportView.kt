@@ -112,6 +112,9 @@ class OwnStatementImportView(
     fun render(state: OwnFinanceState) {
         status.text = when {
             state.statementImportLoading -> "Statement import / history লোড হচ্ছে…"
+            state.settlementsSaving -> "Selected allocation দিয়ে settlement batch সংরক্ষণ হচ্ছে…"
+            state.settlementsError != null -> state.settlementsError
+            state.settlementsNotice != null -> state.settlementsNotice
             state.statementImportError != null -> state.statementImportError
             state.statementImportNotice != null -> state.statementImportNotice
             state.statementImport != null -> "Import ${state.statementImport.importId} • ${state.statementImport.importedRowCount}টি row"
@@ -121,7 +124,11 @@ class OwnStatementImportView(
         renderImport(state.statementImport)
     }
 
+    private var renderedImportId: String? = null
+
     private fun renderImport(imported: OwnStatementImport?) {
+        if (imported?.importId == renderedImportId) return
+        renderedImportId = imported?.importId
         rows.removeAllViews()
         if (imported == null) return
         val money = NumberFormat.getCurrencyInstance(Locale("bn", "BD"))
