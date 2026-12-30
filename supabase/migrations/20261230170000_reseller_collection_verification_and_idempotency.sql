@@ -299,6 +299,17 @@ begin
         where c.order_id=o.id
       ),0) as customer_collected_total,
       coalesce((
+        select sum(c.amount)
+        from reseller_business.customer_collection_events c
+        join lateral (
+          select cr.decision
+          from reseller_business.customer_collection_reviews cr
+          where cr.collection_event_id=c.id
+          order by cr.reviewed_at desc,cr.id desc limit 1
+        ) rv on true
+        where c.order_id=o.id and rv.decision='reconciled'
+      ),0) as customer_reconciled_total,
+      coalesce((
         select jsonb_agg(jsonb_build_object(
           'id',c.id,'amount',c.amount,'payment_method',c.payment_method,
           'reference',c.reference,'note',c.note,'received_at',c.received_at,
