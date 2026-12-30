@@ -265,6 +265,12 @@ class ResellerBusinessActivity : Activity() {
                 },
                 pickEvidenceFile = { payoutId -> choosePayoutEvidenceFile(payoutId) },
                 openEvidence = { objectPath -> openPrivatePayoutEvidence(objectPath) },
+                archiveEvidence = { id, expected, reason ->
+                    settlementController.archivePayoutEvidence(id,expected,reason)
+                },
+                restoreEvidence = { id, reason ->
+                    settlementController.restorePayoutEvidence(id,reason)
+                },
                 canReview = AdminAccessPolicy.allows(principal, AdminAction.MANAGE_FINANCE)
             )
         }
