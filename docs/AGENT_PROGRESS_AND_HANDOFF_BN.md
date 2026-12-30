@@ -387,7 +387,7 @@
 
 ## 21. Development Agent পূর্ণ autonomy এবং Reseller app-entry access policy
 
-- **Updated at:** 2026-12-31 02:xx +06:00
+- **Updated at:** 2026-12-31
 - **Status:** CODE_WRITTEN_NOT_TESTED
 - **Epic / Feature:** E02 Identity & access foundation; Agent governance; Reseller app entry
 - **User authorization:** ব্যবহারকারী development agent-দের project roadmap/Blueprint অনুসারে feature, architecture, UI/UX, business/operational policy, permission matrix ও implementation নিজের সিদ্ধান্তে তৈরি/সংশোধনের পূর্ণ অধিকার দিয়েছেন। কোনো স্বাভাবিক development task ব্যবহারকারীর আলাদা approval/confirmation-এর অপেক্ষায় রাখা যাবে না।
