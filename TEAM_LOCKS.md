@@ -21,3 +21,6 @@ This is an advisory file-reservation ledger, not a transactional mutex. Before e
 
 No active file reservations at bootstrap. Add exact file paths, team, task ID, branch, timestamp and expected release before starting. Remove/release reservations immediately after merge or task abandonment.
 
+
+| `app/src/main/java/com/mmbazaar/admin/feature/ownbusiness/dashboard/domain/OwnDashboardSnapshot.kt` | Chat 1 | OWN-001 customer analytics correction | IN PROGRESS — 2026-12-30 16:31 Asia/Dhaka |
+| `app/src/test/java/com/mmbazaar/admin/feature/ownbusiness/dashboard/domain/OwnDashboardSnapshotTest.kt` | Chat 1 | OWN-001 customer analytics correction | IN PROGRESS — 2026-12-30 16:31 Asia/Dhaka |
