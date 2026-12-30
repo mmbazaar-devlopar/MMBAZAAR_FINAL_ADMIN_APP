@@ -83,6 +83,34 @@ class SupabaseResellerOrderRepository(
         }
     }
 
+    suspend fun reviewCollection(
+        collectionEventId: String,
+        decision: String,
+        evidenceNote: String,
+        clientRequestId: String
+    ) {
+        require(decision == "reconciled" || decision == "rejected")
+        require(evidenceNote.trim().length in 3..2000)
+        val args = JSONObject()
+            .put("p_collection_event_id", collectionEventId)
+            .put("p_decision", decision)
+            .put("p_evidence_note", evidenceNote.trim())
+            .put("p_client_request_id", clientRequestId)
+        val response = gateway.executeAuthenticated(
+            AuthenticatedSupabaseRequest(
+                "POST", "/rest/v1/rpc/admin_review_reseller_customer_collection", args.toString()
+            )
+        )
+        if (response.statusCode !in 200..299) {
+            throw SupabaseHttpException(
+                response.statusCode,
+                if (response.statusCode == 401 || response.statusCode == 403)
+                    "কালেকশন যাচাই করার অনুমতি নেই।"
+                else "কালেকশন যাচাই সংরক্ষণ হয়নি (HTTP ${response.statusCode})।"
+            )
+        }
+    }
+
     private fun mapOrder(json: JSONObject): ResellerOrder {
         val collectionRows = json.getJSONArray("collections")
         val collections = (0 until collectionRows.length()).map { index ->
