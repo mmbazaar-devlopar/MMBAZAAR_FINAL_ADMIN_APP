@@ -836,3 +836,42 @@ Blueprint-এ থাকা অন্য feature-ও বাধ্যতামূ�
 - **Policy rationale / assumptions:** Manual intake uses canonical Own selling price as the order-time price snapshot. No discount/tax/delivery calculation is inferred. The payment method field records the intended method only; it does not record a payment. Stock reservation/consumption is a separate explicit operation. Duplicate product IDs are rejected and the operator must combine quantities into one line.
 - **Remaining work:** Dedicated full-page order detail is still missing; the existing detail action remains a legacy dialog. Intake form needs field-specific inline validation binding and responsive medium/expanded layout. No build, test, compile, lint, audit, verification, screenshot, migration execution or runtime operation was performed.
 - **Next agent task:** Implement a dedicated Own order detail page from canonical orders + immutable order_items + lifecycle and reservation projections. Include customer/order snapshot, line-level price snapshot, lifecycle/reservation timelines, role-aware actions and safe recovery states. Replace the current dialog entry with the full-page detail route while preserving order list search/filter/pagination and all existing reservation/lifecycle actions. Then continue pick/pack/QC and shipment contracts as separate workflow slices. Do not run build/test/check/audit/verification.
+
+
+## 33. Own Business canonical full-page order detail
+
+- **Updated at:** 2026-12-31 03:05 +06:00
+- **Status:** CODE_WRITTEN_NOT_TESTED
+- **Epic / Feature:** E06 Own Business OMS; order detail and operational traceability
+- **UI/UX status:** PARTIAL_UI_UX — a dedicated full-page detail surface and primary actions are implemented; adaptive medium/expanded layout, fine-grained inline conflict/error states and visual verification remain.
+- **Implemented in this batch:**
+  - Added a single permission-gated Own order detail RPC returning the canonical Own order header, normalized immutable line snapshots, lifecycle projection and reservation/stock projection.
+  - Kept the detail payload scoped to required operational fields; it does not expose the customer auth user ID or payment transaction secret/reference fields.
+  - Added typed OwnOrderDetail and OwnOrderDetailLine domain contracts and authenticated repository mapping for all snapshot values and nested timelines.
+  - Added controller loading/cache/error state for order detail. Successful detail loads hydrate the existing lifecycle and reservation snapshots so the same guarded operations remain available from the detail surface.
+  - Added a dedicated full-page order detail screen with customer/contact/address snapshot, source/status, immutable product title/quantity/unit-price/line-total snapshots, order amount summary, payment method note, lifecycle event timeline, stock availability, reservation history and operation controls.
+  - Added role-aware stock consumption visibility, required-reason release/status transitions, reservation and consume confirmations, refresh and return-to-list actions.
+  - Replaced the order-card legacy detail dialog entry with full-page detail navigation and registered a stable Own detail route. Existing list filtering/search/pagination and order-level operations remain wired.
+- **Changed files:**
+  - supabase/migrations/20261231014000_own_order_detail_read_model.sql
+  - app/src/main/java/com/mmbazaar/admin/feature/ownbusiness/orders/domain/OwnOrderContracts.kt
+  - app/src/main/java/com/mmbazaar/admin/feature/ownbusiness/orders/data/SupabaseOwnOrderRepository.kt
+  - app/src/main/java/com/mmbazaar/admin/feature/ownbusiness/orders/presentation/OwnOrdersController.kt
+  - app/src/main/java/com/mmbazaar/admin/feature/ownbusiness/orders/presentation/OwnOrderDetailView.kt
+  - app/src/main/java/com/mmbazaar/admin/feature/ownbusiness/orders/presentation/OwnOrdersView.kt
+  - app/src/main/java/com/mmbazaar/admin/core/navigation/AdminRouteRegistry.kt
+  - app/src/main/java/com/mmbazaar/admin/OwnBusinessWorkspaceActivity.kt
+  - docs/AGENT_PROGRESS_AND_HANDOFF_BN.md
+- **Commit SHAs:**
+  - Detail read model migration: c7031151802c3e761b61036486025c8d644beac8
+  - Domain detail contracts: 63832964dbfff46147a626a5223572f0682a6e48
+  - Repository detail mapping: d0bcacd67e6e8d897015c6f2f06cbbf4fb1c11e9
+  - Controller detail state: 52d974fd3faad1c2d5b1345ddaf8c4586547d5e0
+  - Detail page: 42a64749b086a966891913fe934326babfdc6804
+  - List full-page navigation: 3e27c9c532f2d2382393976d0b8cfc187b55adc0
+  - Activity wiring: 058cdc084fbc285539c50b8193581f6adb9e142b
+  - Detail route: ccea48bf6daa5d3dc872fd2b8b53b129262639e3
+  - Progress handoff: pending
+- **Remaining work:** Pick/pack/QC has no independent task/event model yet. Shipment/courier assignment, dispatch evidence, proof of delivery, failed-delivery recovery, cancellation-to-reservation coordination, returns/refunds and partial fulfilment are not represented by this detail page.
+- **Blockers / approvals:** No new financial or fulfilment calculation was introduced. The detail page reports stored amounts as snapshots and does not equate order total with collection/revenue.
+- **Next agent task:** Implement an Own-only pick/pack/QC operational workflow with line-level picked quantity, pack checklist, QC pass/fail, actor/reason/timestamp audit and explicit guarded transition to packed only after required checks. Keep it independent from stock consumption, payment collection and courier dispatch; enforce permissions and optimistic concurrency server-side. Do not run build/test/check/audit/verification.
