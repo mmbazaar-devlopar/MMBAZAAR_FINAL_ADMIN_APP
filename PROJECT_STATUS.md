@@ -1397,3 +1397,11 @@ The binding acceptance and autonomous delivery contract is docs/PRODUCTION_READI
 - Corrected the conditional in commit `14d47d63098ace3a9d75f87dab1ab0e9b8ea7a32`. The replacement workflow run is queued; do not mark the batch verified until unit tests, lint and debug APK assembly complete successfully.
 
 - Latest rerun: GitHub Actions run `52714621558`, source commit `14d47d63098ace3a9d75f87dab1ab0e9b8ea7a32`; currently IN PROGRESS in `:app:testDebugUnitTest :app:lintDebug`. APK assembly has not yet started.
+
+## Owner authorization — full-scope MM BAZAAR execution (2026-12-30)
+
+- Owner explicitly authorized complete MM BAZAAR project execution and directed that routine permission must not be requested again.
+- Recorded binding scope and safeguards in `docs/OWNER_AUTHORIZATION_AND_EXECUTION_POLICY.md`; also added the directive to `MASTER_INSTRUCTION.md`, `docs/BUSINESS_RULES.md` and `docs/AGENT_HANDOFF.md`.
+- Approved Reseller policies: verified registered reseller identity for WhatsApp intake; collection remains Pending Verification until evidence is verified; payout requires Delivered Order + Reconciled Collection; no automatic return/refund/deduction without a supported rule.
+- Required additive production migrations and deployments are pre-authorized subject to exact-change review, backup/recovery, security and verification gates. Preserve data, do not incur new paid-service charges, and never expose secrets or invent unresolved financial rules.
+- This documentation commit records authorization only; it does not itself apply a migration, deploy a service or change production data.

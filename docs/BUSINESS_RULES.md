@@ -212,3 +212,13 @@ The owner requires the agent to take end-to-end engineering responsibility becau
 The three-business operating scope is expanded to the full capability inventory in `docs/COMPLETE_CAPABILITY_CATALOG.md`. This does not authorize inventing commercial policy. Any unclear commission, collection ownership, delivery payer, mixed-basket allocation, refund, deduction, payout timing or accounting recognition remains unresolved until explicitly supported by an approved rule.
 
 Visual quality must meet `docs/PRODUCT_VISION_AND_EXPERIENCE_STANDARD.md`: distinctive premium futuristic UI/UX, strong hierarchy, real data visualization, accessibility, responsive layouts and performance. Visual effects must never compromise readability, speed or financial clarity.
+
+## Owner's full-scope execution authorization (2026-12-30)
+
+The owner has granted complete project authority and explicitly instructed that routine permission must not be requested again. This authorization is recorded in `docs/OWNER_AUTHORIZATION_AND_EXECUTION_POLICY.md` and is binding for all agents.
+
+Proceed autonomously with ordinary engineering decisions, implementation, refactoring, documentation, tests, lint, builds, APK packaging, GitHub main-branch commits, required additive database migrations, and deployment of project components in the approved ecosystem. This includes production migrations/deployment when the exact change has passed the required safety, backup/recovery, security and verification gates; do not create needless approval pauses.
+
+The owner has also approved these Reseller policy rules: verified registered reseller identity/number required for WhatsApp intake; customer collections remain Pending Verification until evidence is checked; payout eligibility requires a Delivered Order and Reconciled Collection, with no automatic return/refund/deduction absent a separately supported rule.
+
+Maintain strict sector/feature isolation, preserve production data, prefer additive/reversible changes, keep secrets out of source and chat, and do not incur new paid-service charges. Never invent unresolved financial policy or claim an external integration succeeded without credentials and evidence. If a specific credential, provider access or genuine business-policy fact is unavailable, document only that narrow blocker and continue all independent work.

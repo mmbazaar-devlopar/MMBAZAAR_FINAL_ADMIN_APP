@@ -671,3 +671,9 @@ The first combined unit-test/lint workflow failed at Kotlin compilation in `Rese
 - Baseline at setup: commit a43b3c0a997faf006242047013f9e3ca9d0f7925; run 52715250007 failed with 12 unit-test failures. No APK artifact was produced by that run.
 - No persistent external coding-agent runner or model API credential is configured. No unattended multi-agent code-writing or automatic main-branch model commits are claimed.
 - Immediate next task: investigate and fix the 12 failing tests against current production contracts, then rerun parallel CI and verify APK artifact.
+
+## Owner authorization recorded — 2026-12-30
+
+The owner granted full-scope authority for MM BAZAAR project completion and instructed agents not to request routine permission again. See `docs/OWNER_AUTHORIZATION_AND_EXECUTION_POLICY.md`. The authorization includes required project code, docs, tests, CI, APK packaging, additive production migrations and deployment after safety/verification gates. No new paid services, secret exposure, guessed financial policy or avoidable data loss. Three reseller rules are approved: verified reseller identity for WhatsApp intake; collection Pending Verification until evidence is checked; payout requires Delivered + Reconciled, with no automatic refund/return/deduction absent an explicit rule.
+
+Continue autonomously from the current tracker/checkpoint. Only missing credentials/provider access or genuinely undefined business-policy facts should block their directly dependent capability; proceed with unrelated safe work.
