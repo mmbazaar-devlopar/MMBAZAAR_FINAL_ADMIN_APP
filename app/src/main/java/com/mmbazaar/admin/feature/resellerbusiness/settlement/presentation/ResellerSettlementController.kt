@@ -256,6 +256,57 @@ class ResellerSettlementController(
         }
     }
 
+
+    fun recordPayout(
+        requestId: String,
+        resellerId: String,
+        amount: java.math.BigDecimal,
+        method: String,
+        transactionReference: String,
+        note: String
+    ) {
+        if (mutable.value.actionBusy) return
+        scope.launch {
+            mutable.value = mutable.value.copy(actionBusy = true, error = null, message = null)
+            try {
+                repository.recordPayout(requestId, resellerId, amount, method, transactionReference, note)
+                mutable.value = mutable.value.copy(actionBusy = false, message = "Operator-entered actual payout record সংরক্ষিত হয়েছে; কোনো payable auto-allocate হয়নি।")
+                load()
+            } catch (cancelled: kotlinx.coroutines.CancellationException) {
+                throw cancelled
+            } catch (failure: Exception) {
+                mutable.value = mutable.value.copy(
+                    actionBusy = false,
+                    error = failure.message ?: "Reseller payout record সংরক্ষণ হয়নি।"
+                )
+            }
+        }
+    }
+
+    fun allocatePayout(
+        requestId: String,
+        payoutId: String,
+        payableId: String,
+        amount: java.math.BigDecimal
+    ) {
+        if (mutable.value.actionBusy) return
+        scope.launch {
+            mutable.value = mutable.value.copy(actionBusy = true, error = null, message = null)
+            try {
+                repository.allocatePayout(requestId, payoutId, payableId, amount)
+                mutable.value = mutable.value.copy(actionBusy = false, message = "Manual payout allocation সংরক্ষিত হয়েছে।")
+                load()
+            } catch (cancelled: kotlinx.coroutines.CancellationException) {
+                throw cancelled
+            } catch (failure: Exception) {
+                mutable.value = mutable.value.copy(
+                    actionBusy = false,
+                    error = failure.message ?: "Payout allocation সংরক্ষণ হয়নি।"
+                )
+            }
+        }
+    }
+
     fun submitDispute(payableId: String?, payoutId: String?, subject: String, description: String) {
         if (mutable.value.actionBusy) return
         scope.launch {
