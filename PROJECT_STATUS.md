@@ -1245,3 +1245,6 @@ Still incomplete: authenticated reseller account binding, client-safe per-resell
 - Increased the authenticated Dashboard brand-header card's visual thickness using a 3dp cool-silver outline, subtle light gradient, and stronger elevation/translationZ.
 - Preserved the existing header card layout footprint and width allocation; no navigation, authentication, or business logic changed.
 - Source commit: `82b7f229fecc3843ba6cb5f3296ab97a1d852241`. UI source remains NOT VERIFIED; no build or device check was run.
+
+
+- Dashboard header simplified: replaced the three separate Profile, Settings, and Notifications buttons with one hamburger menu; all three destinations remain available in the menu. Header card height reduced from 150dp to 96dp. UI change committed as `ba1e1a89187e129341ede5cb364bcf8506d37c9f`; build/device verification is pending.
