@@ -96,10 +96,12 @@ class SupplierBusinessWorkspaceActivity : Activity() {
             setPadding(0, dp(22), 0, dp(10))
             letterSpacing = .08f
         })
-        if (routeAllowed("supplier.profiles.list") || routeAllowed("supplier.catalogue.list")) {
+        if (routeAllowed("supplier.profiles.list")) {
             page.addView(moduleCard("সাপ্লায়ার ব্যবস্থাপনা", "Supplier profile, contact ও source configuration") {
                 open(SupplierManagementActivity::class.java)
             }, moduleParams())
+        }
+        if (routeAllowed("supplier.catalogue.list")) {
             page.addView(moduleCard("সাপ্লায়ার ক্যাটালগ", "Supplier product, availability ও catalogue controls") {
                 open(SupplierCatalogActivity::class.java)
             }, moduleParams())
