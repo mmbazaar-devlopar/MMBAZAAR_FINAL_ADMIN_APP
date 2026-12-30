@@ -1517,3 +1517,29 @@ Blueprint-এ থাকা অন্য feature-ও বাধ্যতামূ�
 - **Remaining work:** Persist statement import request ID and payload fingerprint across process death; import retry reconciliation; raw statement evidence storage; statement disputes/chargebacks and accounting reversal; collision resolution approver hierarchy if required by finance governance.
 - **Blockers / approvals:** Resolution requires an evidence reference and a reason, but the referenced evidence file itself is not uploaded or retained by this batch. No bank/provider-specific reference reuse policy is inferred. A reversal reopens the collision group and blocks all rows again.
 - **Next agent task:** Implement process-death-safe statement import retry identity/payload retention and duplicate-source replay handling. Preserve the same request ID for identical retries, prevent changed payload reuse, and safely reconcile a previously committed import by source fingerprint without creating duplicate source rows. Do not run build/test/check/audit/verification.
+
+
+## 51. Own statement import retry reconciliation across Android process recreation
+
+- **Updated at:** 2026-12-31 10:10 +06:00
+- **Status:** CODE_WRITTEN_NOT_TESTED
+- **Epic / Feature:** E07 Own Finance; statement import idempotency and duplicate source replay
+- **UI/UX status:** PARTIAL_UI_UX — import history refreshes after successful import/replay; explicit unknown-outcome retry guidance and process restoration messaging remain.
+- **Implemented in this batch:**
+  - Updated the finance-only statement import RPC to reconcile a retry by exact provider/account/source SHA-256 when a new request UUID is generated after app process recreation.
+  - The RPC locks the existing import row and compares normalized row count plus ordered row number, row fingerprint, external reference, description and numeric amount before returning the existing import detail.
+  - Reusing a source hash with a different settlement channel or changed parsed rows is rejected. A changed request payload cannot silently reuse an existing import.
+  - Added an `ON CONFLICT DO NOTHING` race-safe insert path and a post-conflict payload comparison so concurrent identical imports converge on one immutable import record.
+  - Existing same-request-ID fingerprint protection remains intact. The client does not need to persist raw statement bytes or sensitive parsed rows locally to recover a lost response.
+  - Controller refreshes paginated import history after a new import or exact-source replay.
+- **Changed files:**
+  - supabase/migrations/20261231042000_own_statement_source_fingerprint_retry_reconciliation.sql
+  - app/src/main/java/com/mmbazaar/admin/feature/ownbusiness/finance/presentation/OwnFinanceController.kt
+  - docs/AGENT_PROGRESS_AND_HANDOFF_BN.md
+- **Commit SHAs:**
+  - Source fingerprint retry migration: eba830437b692a860e4abfe7130769190a1343c3
+  - Controller history refresh: c487f3a57769fde97c46a0546dac529fa79e8568
+  - Progress handoff: pending
+- **Remaining work:** User-visible uncertain-outcome retry message and explicit same-file retry button, raw source file evidence storage with retention controls, provider-specific CSV formats, dispute/chargeback/reversal workflow, and process restoration of unsent draft metadata remain.
+- **Blockers / approvals:** Retry recovery requires the operator to reselect the same source file and use the same provider, account reference and settlement channel. The server source hash is caller-supplied; the native client computes SHA-256 from selected file bytes. No raw statement content is stored on device or uploaded to storage by this batch.
+- **Next agent task:** Add statement evidence attachment upload/storage with private Own-scoped access, SHA-256 verification and retention metadata, then link the evidence object to import and collision decision audit records. Keep evidence private and never expose public object URLs. Do not run build/test/check/audit/verification.
