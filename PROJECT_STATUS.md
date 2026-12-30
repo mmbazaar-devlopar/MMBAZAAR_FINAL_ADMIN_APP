@@ -1281,3 +1281,11 @@ Still incomplete: authenticated reseller account binding, client-safe per-resell
 - Replaced the divided layout with five evenly weighted, horizontally centered icon destinations while preserving the existing 60dp dock height and outer width/margins.
 - Enlarged the custom vector-drawn icons and added a subtle selected-state surface for Home.
 - Preserved all existing destination actions and permission checks. Per owner instruction, no build, tests or device verification were run; UI source remains NOT VERIFIED.
+
+
+## 2026-12-30 — Live Business Overview catalogue metrics
+- Replaced the decorative three-line chart with a live bar chart backed by each model's existing isolated catalogue repository.
+- Own, Supplier and Reseller bars count active/published catalogue products only; each source is queried independently and permission-gated. Failed or inaccessible sources remain unavailable rather than being fabricated as zero.
+- Removed the structural-chart disclaimer and oversized legend; compressed the chart header and reduced chart canvas height to 138dp.
+- Live database inspection at implementation time showed 0 Own products, 512 Supplier products, 0 Reseller catalogue products, and 0 canonical customer orders. Therefore this chart reports catalogue counts, not sales, revenue or profit.
+- No database schema or production records changed. Build/runtime verification remains pending.
