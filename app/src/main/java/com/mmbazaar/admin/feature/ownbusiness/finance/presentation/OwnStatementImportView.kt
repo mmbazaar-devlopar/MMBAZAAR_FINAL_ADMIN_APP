@@ -33,6 +33,8 @@ class OwnStatementImportView(
         fun loadHistory(query: String)
         fun loadMoreHistory()
         fun loadCollisionGroup(statementRowId: String)
+        fun resolveCollision(statementRowId: String, reason: String, evidenceReference: String)
+        fun reverseCollisionResolution(statementRowId: String, reason: String, evidenceReference: String)
         fun recordSettlement(channel: String, provider: String, batchReference: String, fee: String, actualReceived: String, reason: String, items: List<OwnSettlementAllocationRequest>)
     }
 
@@ -57,6 +59,8 @@ class OwnStatementImportView(
     private val historySearch = input("Provider, file, account বা SHA-256 দিয়ে খুঁজুন")
     private val historyRows = LinearLayout(context).apply { orientation = LinearLayout.VERTICAL }
     private val collisionRows = LinearLayout(context).apply { orientation = LinearLayout.VERTICAL }
+    private val collisionReason = input("Collision decision / reversal reason")
+    private val collisionEvidence = input("Evidence reference (file / case / document ID)")
     private val batchReference = input("Settlement batch reference")
     private val feeAmount = input("Recorded fee amount (৳)").apply { setText("0") }
     private val actualReceived = input("Actual received amount (৳)")
@@ -113,6 +117,8 @@ class OwnStatementImportView(
         body.addView(historyRows, spaced())
         body.addView(button("আরও import দেখুন") { actions.loadMoreHistory() }, spaced())
         body.addView(text("Duplicate reference collision group", 18f, INK, true), spaced())
+        body.addView(collisionReason, spaced())
+        body.addView(collisionEvidence, spaced())
         body.addView(collisionRows, spaced())
         addView(body)
     }
@@ -126,6 +132,8 @@ class OwnStatementImportView(
 
     fun render(state: OwnFinanceState) {
         status.text = when {
+            state.statementCollisionSaving -> "Collision decision সংরক্ষণ হচ্ছে…"
+            state.statementCollisionError != null -> state.statementCollisionError
             state.statementImportLoading -> "Statement import / history লোড হচ্ছে…"
             state.settlementsSaving -> "Selected allocation দিয়ে settlement batch সংরক্ষণ হচ্ছে…"
             state.settlementsError != null -> state.settlementsError
@@ -267,6 +275,10 @@ class OwnStatementImportView(
             "Group: ${group.groupFingerprint} • ${group.rows.size}টি colliding statement row",
             11f, AdminDesignTokens.Status.warning
         ), spaced())
+        collisionRows.addView(text(
+            if (group.isResolved) "Resolved canonical row: ${group.canonicalStatementRowId ?: "—"}" else "এই group unresolved; একটিমাত্র valid candidate canonical হিসেবে নির্বাচন করা যাবে।",
+            12f, if (group.isResolved) AdminDesignTokens.Status.success else AdminDesignTokens.Status.warning
+        ), spaced())
         group.rows.forEach { row ->
             val card = LinearLayout(context).apply {
                 orientation = LinearLayout.VERTICAL
@@ -279,11 +291,36 @@ class OwnStatementImportView(
             }
             card.addView(text("${row.sourceFileName} • Row ${row.rowNumber}", 13f, INK, true))
             card.addView(text(
-                "Import: ${row.importId}\nProvider: ${row.provider} • ${row.settlementChannel}\nReference: ${row.externalReference}\nAmount: ${row.statementAmount}\nCandidate: ${row.candidateCollectionId ?: "—"}",
+                "Import: ${row.importId}\nProvider: ${row.provider} • ${row.settlementChannel}\nReference: ${row.externalReference}\nAmount: ${row.statementAmount}\nCandidate: ${row.candidateCollectionId ?: "—"}\nStatus: ${row.matchStatus}",
                 11f, MUTED
             ))
             card.addView(button("এই import খুলুন") { actions.loadImport(row.importId) })
+            if (!group.isResolved && row.matchStatus == "matched_candidate" && row.candidateCollectionId != null) {
+                card.addView(button("এই row canonical হিসেবে resolve করুন") {
+                    val reason = collisionReason.text.toString().trim()
+                    val evidence = collisionEvidence.text.toString().trim()
+                    if (reason.isBlank()) collisionReason.error = "Decision reason লিখুন।"
+                    else if (evidence.isBlank()) collisionEvidence.error = "Evidence reference লিখুন।"
+                    else actions.resolveCollision(row.rowId, reason, evidence)
+                })
+            }
             collisionRows.addView(card, spaced())
+        }
+        group.resolutionEvents.forEach { event ->
+            collisionRows.addView(text(
+                "${event.eventType} • ${event.createdAt}\nReason: ${event.reason}\nEvidence: ${event.evidenceReference}",
+                11f, MUTED
+            ), spaced())
+        }
+        if (group.isResolved) {
+            collisionRows.addView(button("Resolution reverse করুন") {
+                val rowId = group.canonicalStatementRowId ?: group.rows.firstOrNull()?.rowId ?: return@button
+                val reason = collisionReason.text.toString().trim()
+                val evidence = collisionEvidence.text.toString().trim()
+                if (reason.isBlank()) collisionReason.error = "Reversal reason লিখুন।"
+                else if (evidence.isBlank()) collisionEvidence.error = "Reversal evidence reference লিখুন।"
+                else actions.reverseCollisionResolution(rowId, reason, evidence)
+            }, spaced())
         }
     }
 
