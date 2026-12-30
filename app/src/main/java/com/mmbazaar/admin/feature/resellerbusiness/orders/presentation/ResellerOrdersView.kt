@@ -25,6 +25,7 @@ class ResellerOrdersView(context: Context, private val actions: Actions) : Scrol
         fun previous()
         fun recordCollection(orderId: String, amount: String, method: String, reference: String, note: String)
         fun reviewCollection(collectionEventId: String, decision: String, evidenceNote: String)
+        fun exportAll(onComplete: (Result<List<ResellerOrder>>) -> Unit)
     }
 
     private val body = LinearLayout(context).apply {
@@ -79,8 +80,16 @@ class ResellerOrdersView(context: Context, private val actions: Actions) : Scrol
             setOnClickListener { actions.reload() }
         })
         body.addView(Button(context).apply {
-            text = "লোড করা অর্ডার CSV শেয়ার"; isAllCaps = false
-            setOnClickListener { shareCsv() }
+            text = "সব ফিল্টারকৃত অর্ডার CSV শেয়ার"; isAllCaps = false
+            setOnClickListener {
+                status.text = "সম্পূর্ণ রিপোর্ট প্রস্তুত হচ্ছে…"
+                actions.exportAll { result ->
+                    result.onSuccess { orders -> shareCsv(orders) }
+                    result.onFailure { failure ->
+                        status.text = failure.message ?: "সম্পূর্ণ রিপোর্ট তৈরি হয়নি।"
+                    }
+                }
+            }
         })
         body.addView(status)
         body.addView(list)
@@ -133,8 +142,7 @@ class ResellerOrdersView(context: Context, private val actions: Actions) : Scrol
         }
     }
 
-    private fun shareCsv() {
-        val current = renderedOrders
+    private fun shareCsv(current: List<ResellerOrder>) {
         if (current.isEmpty()) {
             status.text = "এক্সপোর্ট করার মতো রিসেলার অর্ডার নেই।"
             return
@@ -173,9 +181,10 @@ class ResellerOrdersView(context: Context, private val actions: Actions) : Scrol
         val payload = "\uFEFF" + rows.joinToString("\n")
         context.startActivity(Intent.createChooser(Intent(Intent.ACTION_SEND).apply {
             type = "text/csv"
-            putExtra(Intent.EXTRA_SUBJECT, "MM BAZAAR Reseller Orders")
+            putExtra(Intent.EXTRA_SUBJECT, "MM BAZAAR Reseller Orders (${current.size})")
             putExtra(Intent.EXTRA_TEXT, payload)
-        }, "রিসেলার অর্ডার রিপোর্ট শেয়ার করুন"))
+        }, "সম্পূর্ণ রিসেলার অর্ডার রিপোর্ট শেয়ার করুন"))
+        status.text = "সম্পূর্ণ রিপোর্ট শেয়ার করার জন্য প্রস্তুত: ${current.size}টি অর্ডার"
     }
 
     private fun showDetails(order: ResellerOrder) {
