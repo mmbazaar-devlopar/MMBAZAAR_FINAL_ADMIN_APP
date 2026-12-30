@@ -167,7 +167,10 @@ class ResellerSettlementController(
 
 
     fun filterEvidenceReviewQueue(status: String, search: String) {
-        if (status !in setOf("all","submitted","accepted","rejected")) return
+        if (status !in setOf("all","submitted","accepted","rejected")) {
+            mutable.value = mutable.value.copy(error = "Status all, submitted, accepted অথবা rejected হতে হবে।")
+            return
+        }
         scope.launch {
             val current = mutable.value.evidenceReviewPolicy ?: return@launch
             mutable.value = mutable.value.copy(reviewQueueLoading = true, error = null)
