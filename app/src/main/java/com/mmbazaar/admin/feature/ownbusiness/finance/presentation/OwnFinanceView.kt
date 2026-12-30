@@ -38,6 +38,12 @@ class OwnFinanceView(context: Context, private val actions: Actions) : ScrollVie
         fun openCashDrawer(businessDate: String, openingFloat: String, note: String)
         fun closeCashDrawer(countedCash: String, varianceReason: String)
         fun recordCashMovement(eventType: String, amount: String, reason: String)
+        fun loadCollectionSettlements()
+        fun recordCollectionSettlement(
+            settlementType: String, provider: String, batchReference: String,
+            feeAmount: String, actualReceived: String, reason: String,
+            items: List<com.mmbazaar.admin.feature.ownbusiness.finance.domain.OwnSettlementAllocationRequest>
+        )
     }
     private val body = LinearLayout(context).apply {
         orientation = LinearLayout.VERTICAL
@@ -56,6 +62,10 @@ class OwnFinanceView(context: Context, private val actions: Actions) : ScrollVie
     private val loadMoreCollectionsButton = button("আরও collection দেখুন") { actions.loadMoreCollections() }
     private val addCollectionButton = button("＋ গ্রাহকের পেমেন্ট সংগ্রহ যোগ করুন") { showAddCollectionDialog() }
     private val retryCollectionButton = button("একই অনুরোধ নিরাপদে আবার পাঠান") { actions.retryCollection() }.apply { visibility = GONE }
+    private val settlementStatus = TextView(context)
+    private val settlementSummary = TextView(context)
+    private val settlementRows = LinearLayout(context).apply { orientation = LinearLayout.VERTICAL }
+    private val addSettlementButton = button("＋ COD / Bank / Wallet settlement রেকর্ড") { showSettlementDialog() }
     private val cashDrawerStatus = TextView(context)
     private val cashDrawerSummary = TextView(context)
     private val cashDrawerRows = LinearLayout(context).apply { orientation = LinearLayout.VERTICAL }
@@ -81,6 +91,13 @@ class OwnFinanceView(context: Context, private val actions: Actions) : ScrollVie
         body.addView(closeCashDrawerButton, spaced())
         body.addView(button("Cash drawer refresh") { actions.loadCashDrawer() }, spaced())
         body.addView(cashDrawerRows, spaced())
+        body.addView(label("COD courier / Bank / Mobile wallet settlement", 19f, INK, true), spaced())
+        body.addView(label("শুধু আগে থেকে recorded actual collection row settle করা যাবে। Fee ও actual received amount operator-entered; কোনো fee rate বা auto-settlement নেই।", 12f, MUTED))
+        body.addView(settlementStatus, spaced())
+        body.addView(settlementSummary, spaced())
+        body.addView(addSettlementButton, spaced())
+        body.addView(button("Settlement refresh") { actions.loadCollectionSettlements() }, spaced())
+        body.addView(settlementRows, spaced())
         body.addView(addExpenseButton, spaced()); body.addView(button("রিফ্রেশ") { actions.reload() }, spaced())
         val search = EditText(context).apply { hint = "লোড হওয়া খরচের মধ্যে খুঁজুন"; setSingleLine(true) }
         search.addTextChangedListener(object : android.text.TextWatcher {
@@ -185,6 +202,42 @@ class OwnFinanceView(context: Context, private val actions: Actions) : ScrollVie
             cashDrawerRows.addView(card, spaced())
         }
 
+        settlementStatus.text = when {
+            state.settlementsLoading -> "Settlement reconciliation লোড হচ্ছে…"
+            state.settlementsSaving -> "Settlement batch সংরক্ষণ হচ্ছে…"
+            state.settlementsError != null -> state.settlementsError
+            state.settlementsNotice != null -> state.settlementsNotice
+            else -> "Unsettled COD / bank / wallet collection: ${state.settlementOverview?.unsettledCollections?.size ?: 0}টি"
+        }
+        settlementStatus.setTextColor(if (state.settlementsError != null) DANGER else MUTED)
+        addSettlementButton.isEnabled = !state.settlementsLoading && !state.settlementsSaving &&
+            state.settlementOverview?.unsettledCollections?.isNotEmpty() == true
+        settlementRows.removeAllViews()
+        val settlementOverview = state.settlementOverview
+        settlementSummary.text = settlementOverview?.let { overview ->
+            val outstanding = overview.unsettledCollections.fold(java.math.BigDecimal.ZERO) { total, row ->
+                total.add(row.remainingAmount)
+            }
+            "Unsettled allocated balance: ${money.format(outstanding)} • Recorded batches: ${overview.batches.size}টি"
+        } ?: "Settlement ledger এখনো লোড হয়নি।"
+        settlementOverview?.unsettledCollections?.forEach { row ->
+            val card = card()
+            card.addView(label("Order ${row.orderId} • ${row.paymentChannel}", 14f, INK, true))
+            card.addView(label("Collection ${money.format(row.amount)} • Settled ${money.format(row.settledAmount)} • Remaining ${money.format(row.remainingAmount)}", 12f, MUTED))
+            if (row.transactionReference.isNotBlank()) card.addView(label("Ref: ${row.transactionReference}", 11f, MUTED))
+            settlementRows.addView(card, spaced())
+        }
+        settlementOverview?.batches?.forEach { batch ->
+            val card = card()
+            card.addView(label("${batch.settlementType} • ${batch.provider} • ${batch.batchReference}", 14f, INK, true))
+            card.addView(label(
+                "Gross ${money.format(batch.grossAllocatedAmount)} • Fee ${money.format(batch.feeAmount)} • Expected net ${money.format(batch.expectedNetAmount)} • Actual ${money.format(batch.actualReceivedAmount)} • Variance ${money.format(batch.variance)}",
+                12f, MUTED
+            ))
+            card.addView(label(batch.reason, 11f, MUTED))
+            settlementRows.addView(card, spaced())
+        }
+
         addExpenseButton.isEnabled = !state.loading && !state.saving
         loadMoreButton.isEnabled = state.hasMore && !state.loading && !state.saving
         loadMoreButton.visibility = if (state.hasMore) VISIBLE else GONE
@@ -227,6 +280,7 @@ class OwnFinanceView(context: Context, private val actions: Actions) : ScrollVie
             collectionRows.addView(label(if (state.collections.isEmpty()) "এখনও কোনো customer collection রেকর্ড নেই।" else "কোনো collection রেকর্ড মেলেনি।", 14f, MUTED))
         }
 
+        currentSettlementOverview = state.settlementOverview
         currentDeliveryExpenses = state.deliveryExpenses
         deliveryStatus.text = when {
             state.deliveryExpensesLoading -> "ডেলিভারি খরচ লোড হচ্ছে…"
@@ -259,6 +313,76 @@ class OwnFinanceView(context: Context, private val actions: Actions) : ScrollVie
 
     private var currentExpenses: List<com.mmbazaar.admin.feature.ownbusiness.finance.domain.OwnExpense> = emptyList()
     private var currentDeliveryExpenses: List<com.mmbazaar.admin.feature.ownbusiness.finance.domain.OwnDeliveryExpense> = emptyList()
+
+    private var currentSettlementOverview: com.mmbazaar.admin.feature.ownbusiness.finance.domain.OwnCollectionSettlementOverview? = null
+
+    private fun showSettlementDialog() {
+        val overview = currentSettlementOverview ?: return
+        val channels = listOf("cod_courier", "bank", "mobile_wallet")
+        val type = android.widget.Spinner(context).apply {
+            adapter = android.widget.ArrayAdapter(context, android.R.layout.simple_spinner_dropdown_item, channels)
+        }
+        val provider = inputField("Courier / bank / wallet provider")
+        val batchReference = inputField("Provider statement / batch reference")
+        val fee = inputField("Recorded fee (৳; unknown হলে 0)", InputType.TYPE_CLASS_NUMBER or InputType.TYPE_NUMBER_FLAG_DECIMAL).apply { setText("0") }
+        val actual = inputField("বাস্তবে received amount (৳)", InputType.TYPE_CLASS_NUMBER or InputType.TYPE_NUMBER_FLAG_DECIMAL)
+        val reason = inputField("Settlement reason / note")
+        val linePanel = LinearLayout(context).apply { orientation = LinearLayout.VERTICAL }
+        val editors = overview.unsettledCollections.map { row ->
+            val amount = inputField("Allocate from ${row.paymentChannel} • ${row.orderId} • remaining ${row.remainingAmount}", InputType.TYPE_CLASS_NUMBER or InputType.TYPE_NUMBER_FLAG_DECIMAL).apply { setText("0") }
+            linePanel.addView(label(
+                "Order ${row.orderId} • ${row.paymentChannel} • Remaining ${row.remainingAmount}",
+                12f, INK, true
+            ), spaced())
+            linePanel.addView(amount, spaced())
+            row to amount
+        }
+        val fields = LinearLayout(context).apply {
+            orientation = LinearLayout.VERTICAL
+            setPadding(dp(20), dp(8), dp(20), dp(4))
+            listOf(label("Settlement type", 12f, MUTED), type, provider, batchReference, fee, actual, reason).forEach { addView(it, spaced()) }
+            addView(linePanel, spaced())
+        }
+        val scroll = ScrollView(context).apply { addView(fields) }
+        AlertDialog.Builder(context)
+            .setTitle("Record actual settlement batch")
+            .setMessage("COD courier, bank ও mobile wallet আলাদা settlement channel। Allocations actual collection row থেকে হবে। Fee manually recorded; expected net = allocated gross − recorded fee; variance = actual received − expected net.")
+            .setView(scroll)
+            .setNegativeButton("বাতিল", null)
+            .setPositiveButton("Settlement সংরক্ষণ") { _, _ ->
+                val settlementType = type.selectedItem?.toString().orEmpty()
+                val allocations = editors.mapNotNull { (row, input) ->
+                    val amount = runCatching { java.math.BigDecimal(input.text.toString().trim()) }.getOrNull()
+                        ?: return@mapNotNull null
+                    if (amount <= java.math.BigDecimal.ZERO) null
+                    else if (row.paymentChannel == settlementType) {
+                        com.mmbazaar.admin.feature.ownbusiness.finance.domain.OwnSettlementAllocationRequest(
+                            row.collectionId, amount
+                        )
+                    } else null
+                }
+                val invalidChannelAllocation = editors.any { (row, input) ->
+                    val amount = runCatching { java.math.BigDecimal(input.text.toString().trim()) }.getOrNull()
+                    amount != null && amount > java.math.BigDecimal.ZERO && row.paymentChannel != settlementType
+                }
+                val feeText = fee.text.toString().trim()
+                val actualText = actual.text.toString().trim()
+                if (allocations.isEmpty() || invalidChannelAllocation ||
+                    provider.text.isBlank() || batchReference.text.isBlank() ||
+                    reason.text.isBlank()
+                ) {
+                    AlertDialog.Builder(context)
+                        .setMessage("একই channel-এর অন্তত একটি valid allocation, provider, batch reference ও reason দিন।")
+                        .setPositiveButton("ঠিক আছে", null).show()
+                } else {
+                    actions.recordCollectionSettlement(
+                        settlementType, provider.text.toString(), batchReference.text.toString(),
+                        feeText, actualText, reason.text.toString(), allocations
+                    )
+                }
+            }
+            .show()
+    }
 
     private fun cashDrawerText(
         session: com.mmbazaar.admin.feature.ownbusiness.finance.domain.OwnCashDrawerSnapshot,
