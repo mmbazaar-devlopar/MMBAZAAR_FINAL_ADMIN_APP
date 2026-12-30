@@ -1267,3 +1267,10 @@ Still incomplete: authenticated reseller account binding, client-safe per-resell
 - Reworked the four summary cards into a full-width, edge-to-edge 2×2 grid directly beneath the compact welcome card; removed inter-card gutters and increased each card height.
 - Reduced card label/value typography and added four distinct lightweight chart motifs (bars, ring, progress tracks and trend line). These are explicitly decorative structural visuals, not fabricated operational metrics.
 - Existing summary values, dashboard navigation, access checks and business logic are unchanged. Build/device verification pending.
+
+
+## 2026-12-30 — Business Overview card expansion
+- Removed the gap between the four summary cards and Business Overview; expanded the overview card edge-to-edge across the dashboard content width.
+- Increased chart area and upgraded its presentation with a layered surface, structural area fills, smoothed series, highlighted points, model badge and separated legend.
+- Chart remains explicitly illustrative of the three independent business models; no real sales, revenue or performance metrics are fabricated.
+- Existing dashboard permissions, navigation and business behavior are unchanged. Build/device verification pending.
