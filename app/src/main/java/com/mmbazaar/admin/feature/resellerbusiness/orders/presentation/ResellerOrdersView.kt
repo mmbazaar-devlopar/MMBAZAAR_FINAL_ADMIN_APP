@@ -139,15 +139,7 @@ class ResellerOrdersView(context: Context, private val actions: Actions) : Scrol
             status.text = "এক্সপোর্ট করার মতো রিসেলার অর্ডার নেই।"
             return
         }
-        fun csv(value: Any?): String {
-            val text = value?.toString().orEmpty()
-            val spreadsheetSafe = if (text.firstOrNull() in setOf('=', '+', '-', '@', '\\t', '\\r')) {
-                "'$text"
-            } else {
-                text
-            }
-            return "\"${spreadsheetSafe.replace("\"", "\"\"")}\""
-        }
+        fun csv(value: Any?): String = encodeResellerCsvCell(value)
         val rows = buildList {
             add(listOf(
                 "Order ID", "Reseller", "Reseller Phone", "Channel", "Status",
@@ -333,4 +325,15 @@ class ResellerOrdersView(context: Context, private val actions: Actions) : Scrol
     }
 
     private fun dp(value: Int) = (value * resources.displayMetrics.density).toInt()
+}
+
+internal fun encodeResellerCsvCell(value: Any?): String {
+    val text = value?.toString().orEmpty()
+    val first = text.firstOrNull()
+    val firstNonWhitespace = text.firstOrNull { !it.isWhitespace() }
+    val formulaPrefix = firstNonWhitespace != null &&
+        firstNonWhitespace in setOf('=', '+', '-', '@')
+    val controlPrefix = first != null && first.isISOControl()
+    val spreadsheetSafe = if (formulaPrefix || controlPrefix) "'$text" else text
+    return "\"\u0024{spreadsheetSafe.replace("\"", "\"\"")}\""
 }
