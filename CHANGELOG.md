@@ -354,3 +354,9 @@
 
 
 - Dashboard: consolidated the three header shortcuts into a single hamburger menu and reduced the header card height to 96dp.
+
+
+## 2026-12-30 — Slimmer dashboard header
+- Reduced the dashboard brand header height from 96dp to 72dp and tightened vertical padding.
+- Reduced the hamburger menu button to 42dp while preserving all existing menu actions and access checks.
+- Build/device verification not performed.
