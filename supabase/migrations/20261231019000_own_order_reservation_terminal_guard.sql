@@ -26,7 +26,7 @@ from public, anon, authenticated;
 drop trigger if exists own_order_active_reservation_guard
   on own_business.order_stock_reservations;
 create trigger own_order_active_reservation_guard
-before insert or update of status on own_business.order_stock_reservations
+before insert or update on own_business.order_stock_reservations
 for each row execute function private.guard_own_order_active_reservation();
 
 create or replace function private.admin_cancel_own_order(
