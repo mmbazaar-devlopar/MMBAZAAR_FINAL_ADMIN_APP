@@ -279,13 +279,13 @@ Order semantics: website order submission is `submitted` only. Delivery amount i
 - Confirmed the three integration migrations (`20261229160000`, `20261229160010`, `20261229160020`) are applied. Current supplier integration has no supplier profile/product/key records; no live products were imported in this session.
 
 
-## Own Business customer collection request idempotency — 2026-12-29
+## Own Business live backend repair — 2026-12-30
 
-- Added pending migration source `20261229159900_own_business_customer_collection_idempotency.sql`.
-- Adds an isolated `own_business.customer_collection_requests` request ledger with direct client access revoked and RLS enabled.
-- The six-argument Finance-guarded RPC binds a UUID request ID to the authenticated actor and normalized receipt payload. Exact retries return the original collection UUID; reusing the key with a different actor/payload is rejected. The collection write and request result are committed atomically.
-- Android retains an uncertain receipt request ID during the current process and exposes retry using the same ID. This is not durable across app process restart.
-- Migration is NOT APPLIED to live Supabase. No production schema or data was changed.
+- Applied the Own Business expense, strict product ownership, customer-contact, purchase-history, collection guard/idempotency, inventory movement, order summary, canonical product, canonical inventory ledger, canonical order/read-model and delivery-expense migrations to approved project `bxffcrmelmrtircrmipp`.
+- Applied Supplier tracking metadata and catalogue visibility RPC migrations so the corresponding Admin actions have public authenticated RPC endpoints.
+- Corrected the canonical inventory migration to explicitly add unique ID indexes before using `ON CONFLICT (id)`; corrected the canonical order migration's quantity regex and removed a duplicated trailing SQL fragment.
+- Verified the expected public Own Business read/write RPC signatures exist, including the six-argument idempotent collection RPC. Older five-argument overload remains for backward compatibility.
+- No legacy tables or business records were deleted. This repairs backend dependencies only; end-to-end verification of every screen, permission path and data response is still pending.
 
 
 ## Live database independence verification — 2026-12-29
