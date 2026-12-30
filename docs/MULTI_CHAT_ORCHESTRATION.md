@@ -64,6 +64,20 @@ Decision order: latest explicit owner decision → `docs/BUSINESS_RULES.md` → 
 
 Use `BLOCKED` only for a concrete dependency or unresolved owner policy. A claim must include chat/team, task ID, branch, exact file paths, start timestamp and expected handoff. Release locks immediately when the task is merged, abandoned or no longer editing those paths.
 
+## Parallel execution and no-idle rule (owner-mandated)
+
+All five teams work independently and continuously within their exclusive ownership boundaries. A team completing one task MUST select and claim its next incomplete, unblocked capability from the relevant tracker; it must not wait for another team merely because a cross-team feature is unfinished. "AVAILABLE" means work is ready to be claimed, not that the team should remain idle.
+
+- Work in small, independently testable vertical slices. Each team owns its sector/client implementation and tests; Chat 4 owns backend implementation/contracts; Chat 5 owns integration, cross-sector QA and governance.
+- A dependency blocks only the exact deliverable that needs it. The team records the dependency, owner, requested contract and unblock condition, then immediately continues other work that does not touch the blocked paths.
+- For client work awaiting a backend endpoint, use a clearly labelled interface/contract fixture, fake repository or deterministic mock in tests and local UI development. Do not ship a fake production integration or invent business/financial/security rules. When the real contract arrives, replace the adapter and run contract/regression tests.
+- Backend work must not wait for sector UI. It can inspect schema/security, implement approved migrations/RPC/RLS, add SQL tests and publish versioned contracts independently. If business policy is genuinely missing, isolate only that policy-dependent behavior.
+- QA must not wait for every feature to finish. Review open PRs continuously, run exact-head CI checks, report actionable defects, maintain integration/regression evidence and prepare test coverage. QA does not become a serial gate for unrelated development.
+- After merge or handoff, release file reservations promptly and claim the next task. Keep each task small enough to integrate; do not accumulate a giant end-of-project PR.
+- At every invocation, read the current board and branch head, claim one next task before editing, and continue until the current invocation's work budget is exhausted or all remaining tasks are concretely blocked. Never report "waiting for another team" without naming the exact blocked paths and demonstrating what independent work was continued.
+
+This rule supersedes any interpretation of the task lifecycle or handoff process that would make an entire team wait for another team's completion. It does not permit cross-ownership edits, unsafe production mocks, speculative business rules, direct main writes or force pushes.
+
 ## Integration gates
 
 - Every PR names its capability IDs, changed paths, backend contracts, tests run/results, security/sector-isolation impact and unresolved blockers.
