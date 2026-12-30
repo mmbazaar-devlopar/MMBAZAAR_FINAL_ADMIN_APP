@@ -1,5 +1,8 @@
 # CONTINUOUS EXECUTION PLAN — CODE-FIRST DELIVERY
 
+
+> **Current operating authority:** `docs/UNIFIED_OPERATING_RULES.md` and GitHub Task Registry Issue #29 govern task claims, duplicate prevention, branch ownership, continuous execution and evidence. This file remains authoritative for its specialist subject but must not override the unified operating mechanics or owner-approved business/security safeguards.
+
 This roadmap follows the current owner instruction in root `MASTER_INSTRUCTION.md`. The command “কাজ চালিয়ে যাও” authorizes immediate continuation of actual app implementation at maximum practical speed.
 
 ## 1. Every continuation
