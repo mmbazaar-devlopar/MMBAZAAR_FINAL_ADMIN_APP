@@ -1,5 +1,7 @@
 # MM BAZAAR Multi-Chat Orchestration
 
+> **Current authority:** Read `docs/UNIFIED_OPERATING_RULES.md` and GitHub Issue #29 first. They define the canonical task registry, duplicate prevention, branch/file coordination, exact-head verification and stop conditions. Older bootstrap instructions are historical where they conflict. GitHub evidence supersedes stale board/lock/handoff text.
+
 **Status:** Active operating protocol, owner-authorized 2026-12-30.
 **Repository:** `mmbazaar-devlopar/MMBAZAAR_FINAL_ADMIN_APP`
 **Integration branch:** `main`
