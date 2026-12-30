@@ -1255,3 +1255,9 @@ Still incomplete: authenticated reseller account binding, client-safe per-resell
 - Reduced the adjacent hamburger menu button from 48dp to 42dp to keep the header controls visually balanced.
 - Preserved the existing menu actions, branding helper, border treatment, elevation, navigation and authorization behavior.
 - UI source remains NOT VERIFIED; no build or device check was run.
+
+
+## 2026-12-30 — Compact dashboard welcome card
+- Replaced the oversized welcome heading and separate subtitle/accent strip with a compact white card immediately below the branded header.
+- Reduced the welcome title to 16sp and supporting copy to 11sp; retained the existing Bengali welcome text and dashboard content/navigation.
+- UI source updated; build/device verification pending.
