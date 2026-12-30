@@ -23,6 +23,17 @@
 - PR: to be recorded after creation.
 - Next owner action: review governance PR, merge only after checks and required independent approval, then verify main and release reservations.
 
+## QA-GOV-002 — UI/UX & Design Governance ownership
+- From / to: Owner-approved direction / Chat 5 QA & Integration, acting as UI/UX & Design Governance owner
+- Source branch: `team/qa-integration`
+- Target branch: `main`
+- Changed paths: `docs/MULTI_CHAT_ORCHESTRATION.md`, `TEAM_TASK_BOARD.md`, `TEAM_LOCKS.md`, `TEAM_HANDOFF.md`
+- Responsibility split: Chat 5 defines and maintains app-wide design-system standards and reviews UI consistency, accessibility, dashboard/chart quality, responsive layout, navigation, sector identity and UI regression. Chat 1 implements Own Business UI; Chat 2 implements Supplier UI; Chat 3 implements Reseller UI. Feature teams remain the sole implementers of their own sector screens. Shared shell/design-system implementation requires one explicitly assigned writer.
+- Checks run and exact results: governance-document consistency review only; GitHub CI and independent review are pending for the updated PR head SHA.
+- Known limitations / blockers: this governance assignment does not itself create or implement a visual design system, redesign screens, or constitute UI regression approval. Those are follow-on design/feature tasks and reviews. Chat 5-authored PR requires independent authorized review and must not self-approve or self-merge.
+- PR: existing governance PR #5, updated on this branch.
+- Next owner action: obtain independent review and passing required checks on the exact updated head SHA; then merge through the approved integration process and verify main.
+
 ## Handoff entry template
 
 ### [Task ID] — [Short title]
