@@ -104,6 +104,14 @@ data class OwnOrderStockOperationResult(
     val message: String = ""
 )
 
+data class OwnCustomerCollectionRecordRequest(
+    val requestId: String,
+    val amount: BigDecimal,
+    val method: String,
+    val transactionReference: String,
+    val note: String
+)
+
 data class OwnCustomerReturnLine(
     val returnItemId: String,
     val orderItemId: String,
@@ -542,6 +550,12 @@ interface OwnOrderRepository {
         orderId: String, request: OwnCustomerRefundRequest
     ): OwnOrderRefundEligibilitySnapshot {
         throw UnsupportedOperationException("Own customer refund recording is unavailable")
+    }
+
+    suspend fun recordOwnCustomerCollection(
+        orderId: String, request: OwnCustomerCollectionRecordRequest
+    ): String {
+        throw UnsupportedOperationException("Own customer collection recording is unavailable")
     }
 
     suspend fun fetchOrderStockSnapshot(orderId: String): OwnOrderStockSnapshot {
