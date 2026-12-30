@@ -56,7 +56,13 @@ class OwnDashboardView(context: android.content.Context) : ScrollView(context) {
             Triple("প্রকৃত ডেলিভারি খরচ", money(snapshot.deliveryExpense), RED),
             Triple("পণ্য ক্রয় ব্যয়", money(snapshot.purchaseSpend), PURPLE),
             Triple("মোট রেকর্ডকৃত ব্যয়", money(snapshot.totalRecordedSpend), BLUE),
-            Triple("সংগ্রহ রেকর্ড", snapshot.collectionCount.toString(), TEAL)
+            Triple("সংগ্রহ রেকর্ড", snapshot.collectionCount.toString(), TEAL),
+            Triple("Revenue", "হিসাব নেই", MUTED),
+            Triple("Gross Profit", "হিসাব নেই", MUTED),
+            Triple("Net Profit / Loss", "হিসাব নেই", MUTED),
+            Triple("Profit Margin", "হিসাব নেই", MUTED),
+            Triple("গ্রাহকের বকেয়া", "হিসাব নেই", MUTED),
+            Triple("Cash Balance / Flow", "হিসাব নেই", MUTED)
         )), verticalParams(8))
         metrics.addView(infoCard(
             "লাভ-ক্ষতি, Revenue, Cash Balance ও বকেয়া",
@@ -71,8 +77,13 @@ class OwnDashboardView(context: android.content.Context) : ScrollView(context) {
             Triple("শেষ ৭ দিনের অর্ডার মূল্য", money(snapshot.current7DayOrderValue), BLUE),
             Triple("আগের ৭ দিনের অর্ডার মূল্য", money(snapshot.previous7DayOrderValue), MUTED)
         )), verticalParams(12))
+        metrics.addView(infoCard("৭ দিনের অর্ডার-মূল্য পরিবর্তন",
+            changeText(snapshot.current7DayOrderValue, snapshot.previous7DayOrderValue)), verticalParams(10))
         metrics.addView(barChartCard("দৈনিক অর্ডার মূল্য • শেষ ৭ দিন", snapshot.dailyOrderValue, BLUE), verticalParams(10))
         metrics.addView(barChartCard("মাসভিত্তিক অর্ডার মূল্য • শেষ ৬ মাস", snapshot.monthlyOrderValue, TEAL), verticalParams(10))
+        metrics.addView(barChartCard("গ্রাহক সংগ্রহ বনাম রেকর্ডকৃত ব্যয়",
+            listOf(OwnDashboardTrend("সংগ্রহ", snapshot.collectedAmount),
+                OwnDashboardTrend("ব্যয়", snapshot.totalRecordedSpend)), PURPLE), verticalParams(10))
         metrics.addView(statusCard(snapshot), verticalParams(14))
 
         metrics.addView(sectionTitle("পণ্য ও স্টক", "নিজস্ব ক্যাটালগ ও ইনভেন্টরি"), verticalParams(8))
@@ -170,7 +181,7 @@ class OwnDashboardView(context: android.content.Context) : ScrollView(context) {
         rows.forEachIndexed { index, value ->
             addView(label("${index + 1}. $value", 11f, MUTED).apply { setPadding(0, dp(8), 0, 0) })
         }
-        addView(label(note, 10f, MUTED).apply { setPadding(0, dp(8), 0, 0) })
+        addView(label(note + "\\nপণ্যের profit ranking ও unsold-stock aging-এর জন্য order-time product ID/cost snapshot এবং stock-age data নেই।", 10f, MUTED).apply { setPadding(0, dp(8), 0, 0) })
     }
 
     private fun statusCard(snapshot: OwnDashboardSnapshot) = card().apply {
@@ -212,7 +223,7 @@ class OwnDashboardView(context: android.content.Context) : ScrollView(context) {
             addView(label("•  $message", 11f, tint, true).apply { setPadding(0, dp(5), 0, dp(5)) })
         }
         addView(label(
-            "বাজেট সীমা, পণ্যের নির্ধারিত low-stock threshold, delivery due date ও credit terms নেই; তাই overspending, low-stock threshold বা overdue alert অনুমান করে দেখানো হয়নি।",
+            "বাজেট সীমা, পণ্যের নির্ধারিত low-stock threshold, delivery due date, credit terms ও reconciled profit data নেই; তাই overspending, overdue, loss বা low-margin alert অনুমান করে দেখানো হয়নি।",
             10f, MUTED
         ).apply { setPadding(0, dp(8), 0, 0) })
     }
@@ -284,6 +295,14 @@ class OwnDashboardView(context: android.content.Context) : ScrollView(context) {
     private fun verticalParams(bottom: Int) = LinearLayout.LayoutParams(
         LayoutParams.MATCH_PARENT, LayoutParams.WRAP_CONTENT
     ).apply { bottomMargin = dp(bottom) }
+
+    private fun changeText(current: BigDecimal, previous: BigDecimal): String {
+        if (previous <= BigDecimal.ZERO) return "আগের ৭ দিনের অর্ডার মূল্য শূন্য বা অনুপস্থিত; শতাংশ পরিবর্তন হিসাব করা যায়নি।"
+        val percent = current.subtract(previous).multiply(BigDecimal("100"))
+            .divide(previous, 1, RoundingMode.HALF_UP)
+        val direction = if (percent > BigDecimal.ZERO) "বৃদ্ধি" else if (percent < BigDecimal.ZERO) "হ্রাস" else "পরিবর্তন নেই"
+        return "$direction: ${percent.abs()}% (অর্ডারের সংরক্ষিত মূল্য; Revenue নয়)।"
+    }
 
     private fun divide(value: BigDecimal, count: Int): BigDecimal =
         if (count <= 0) BigDecimal.ZERO else value.divide(BigDecimal.valueOf(count.toLong()), 2, RoundingMode.HALF_UP)
