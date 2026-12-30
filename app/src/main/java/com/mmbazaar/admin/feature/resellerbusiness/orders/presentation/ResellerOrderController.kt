@@ -13,13 +13,12 @@ import java.util.UUID
 
 class ResellerOrderController(
     private val repository: SupabaseResellerOrderRepository,
-    private val scope: CoroutineScope
+    private val scope: CoroutineScope,
+    private val requestJournal: ResellerOrderRequestJournal
 ) {
     private val mutable = MutableStateFlow(ResellerOrdersState())
     val state: StateFlow<ResellerOrdersState> = mutable
     private var request: Job? = null
-    private val collectionRequests = mutableMapOf<String, PendingCollectionRequest>()
-    private val reviewRequests = mutableMapOf<String, PendingReviewRequest>()
 
     fun load() = load(mutable.value.search, mutable.value.offset)
 
@@ -85,7 +84,7 @@ class ResellerOrderController(
                 reference = reference.trim(),
                 note = note.trim()
             )
-            val existing = collectionRequests[orderId]
+            val existing = requestJournal.readCollection(orderId)?.toPending()
             if (existing?.writeSucceededAwaitingRefresh == true && existing.payload != payload) {
                 mutable.value = mutable.value.copy(
                     error = "আগের কালেকশন সংরক্ষিত হতে পারে। ডুপ্লিকেট এড়াতে একই তথ্য দিয়ে রিফ্রেশ/রিট্রাই করুন।"
@@ -94,7 +93,7 @@ class ResellerOrderController(
             }
             val pending = existing?.takeIf { it.payload == payload }
                 ?: PendingCollectionRequest(payload, UUID.randomUUID().toString())
-            collectionRequests[orderId] = pending
+            requestJournal.writeCollection(pending.toRecord(orderId))
 
             mutable.value = mutable.value.copy(saving = true, error = null, message = null)
             try {
@@ -113,9 +112,9 @@ class ResellerOrderController(
                 if (!failure.isDefinitiveNoWrite() || priorOutcomeWasAmbiguous) {
                     // A timeout/5xx may arrive after commit. Once ambiguous, keep the key
                     // locked even if a later retry gets a rejection; do not lose the first outcome.
-                    collectionRequests[orderId] = pending.copy(writeSucceededAwaitingRefresh = true)
+                    requestJournal.writeCollection(pending.copy(writeSucceededAwaitingRefresh = true).toRecord(orderId))
                 } else {
-                    collectionRequests.remove(orderId)
+                    requestJournal.clearCollection(orderId)
                 }
                 mutable.value = mutable.value.copy(
                     saving = false,
@@ -161,7 +160,7 @@ class ResellerOrderController(
         request?.cancel()
         request = scope.launch {
             val payload = ReviewPayload(decision, evidenceNote.trim())
-            val existing = reviewRequests[collectionEventId]
+            val existing = requestJournal.readReview(collectionEventId)?.toPending()
             if (existing?.writeSucceededAwaitingRefresh == true && existing.payload != payload) {
                 mutable.value = mutable.value.copy(
                     error = "আগের যাচাই সংরক্ষিত হতে পারে। ডুপ্লিকেট/বিরোধ এড়াতে একই সিদ্ধান্ত ও প্রমাণ দিয়ে রিট্রাই করুন।"
@@ -170,7 +169,7 @@ class ResellerOrderController(
             }
             val pending = existing?.takeIf { it.payload == payload }
                 ?: PendingReviewRequest(payload, UUID.randomUUID().toString())
-            reviewRequests[collectionEventId] = pending
+            requestJournal.writeReview(pending.toRecord(collectionEventId))
 
             mutable.value = mutable.value.copy(saving = true, error = null, message = null)
             try {
@@ -185,9 +184,9 @@ class ResellerOrderController(
             } catch (failure: Exception) {
                 val priorOutcomeWasAmbiguous = existing?.writeSucceededAwaitingRefresh == true
                 if (!failure.isDefinitiveNoWrite() || priorOutcomeWasAmbiguous) {
-                    reviewRequests[collectionEventId] = pending.copy(writeSucceededAwaitingRefresh = true)
+                    requestJournal.writeReview(pending.copy(writeSucceededAwaitingRefresh = true).toRecord(collectionEventId))
                 } else {
-                    reviewRequests.remove(collectionEventId)
+                    requestJournal.clearReview(collectionEventId)
                 }
                 mutable.value = mutable.value.copy(
                     saving = false,
@@ -285,5 +284,40 @@ class ResellerOrderController(
         val payload: ReviewPayload,
         val requestId: String,
         val writeSucceededAwaitingRefresh: Boolean = false
+    )
+
+    private fun CollectionRequestRecord.toPending() = PendingCollectionRequest(
+        payload = CollectionPayload(
+            amount = BigDecimal(amount),
+            paymentMethod = paymentMethod,
+            reference = reference,
+            note = note
+        ),
+        requestId = requestId,
+        writeSucceededAwaitingRefresh = writeSucceededAwaitingRefresh
+    )
+
+    private fun PendingCollectionRequest.toRecord(orderId: String) = CollectionRequestRecord(
+        orderId = orderId,
+        amount = payload.amount.toPlainString(),
+        paymentMethod = payload.paymentMethod,
+        reference = payload.reference,
+        note = payload.note,
+        requestId = requestId,
+        writeSucceededAwaitingRefresh = writeSucceededAwaitingRefresh
+    )
+
+    private fun ReviewRequestRecord.toPending() = PendingReviewRequest(
+        payload = ReviewPayload(decision, evidenceNote),
+        requestId = requestId,
+        writeSucceededAwaitingRefresh = writeSucceededAwaitingRefresh
+    )
+
+    private fun PendingReviewRequest.toRecord(collectionEventId: String) = ReviewRequestRecord(
+        collectionEventId = collectionEventId,
+        decision = payload.decision,
+        evidenceNote = payload.evidenceNote,
+        requestId = requestId,
+        writeSucceededAwaitingRefresh = writeSucceededAwaitingRefresh
     )
 }
