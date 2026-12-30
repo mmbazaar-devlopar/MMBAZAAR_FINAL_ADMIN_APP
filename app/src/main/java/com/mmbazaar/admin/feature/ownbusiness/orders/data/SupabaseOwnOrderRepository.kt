@@ -283,7 +283,7 @@ class SupabaseOwnOrderRepository(
         require(orderId.isNotBlank())
         require(runCatching { java.util.UUID.fromString(request.requestId) }.isSuccess)
         require(request.amount > BigDecimal.ZERO && request.amount.scale() <= 2)
-        require(request.paymentChannel in setOf("cash", "cod_cash", "bank", "mobile_wallet", "card", "other"))
+        require(request.paymentChannel in setOf("cash", "cod_cash", "cod_courier", "bank", "mobile_wallet", "card", "other"))
         require(request.method.trim().length in 1..50)
         require(request.transactionReference.length <= 200 && request.note.length <= 2000)
         try {
@@ -426,7 +426,7 @@ class SupabaseOwnOrderRepository(
         require(orderId.isNotBlank() && request.requestId.isNotBlank())
         require(request.amount > BigDecimal.ZERO && request.amount.scale() <= 2)
         require(request.method.isNotBlank() && request.transactionReference.isNotBlank())
-        require(request.paymentChannel in setOf("cash", "cod_cash", "bank", "mobile_wallet", "card", "other"))
+        require(request.paymentChannel in setOf("cash", "cod_cash", "cod_courier", "bank", "mobile_wallet", "card", "other"))
         require(request.reason.isNotBlank())
         val response = gateway.executeAuthenticated(
             AuthenticatedSupabaseRequest(
