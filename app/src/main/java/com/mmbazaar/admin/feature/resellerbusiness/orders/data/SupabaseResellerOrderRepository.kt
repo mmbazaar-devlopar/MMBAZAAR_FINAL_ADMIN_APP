@@ -45,6 +45,12 @@ class SupabaseResellerOrderRepository(
         require(totalCount >= 0) { "Reseller order response contains an invalid total_count." }
         require(responseLimit in 1..100) { "Reseller order response contains an invalid limit." }
         require(responseOffset >= 0) { "Reseller order response contains an invalid offset." }
+        require(responseLimit == limit && responseOffset == offset) {
+            "Reseller order response pagination does not match the requested page."
+        }
+        require(orders.size <= responseLimit && responseOffset + orders.size <= totalCount) {
+            "Reseller order response contains rows outside its declared page or total."
+        }
         return Page(
             orders = orders,
             totalCount = totalCount,
