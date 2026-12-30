@@ -1,0 +1,67 @@
+# MM BAZAAR Multi-Chat Orchestration
+
+**Status:** Active operating protocol, owner-authorized 2026-12-30.
+**Repository:** `mmbazaar-devlopar/MMBAZAAR_FINAL_ADMIN_APP`
+**Integration branch:** `main`
+
+## Purpose and limits
+
+This protocol lets up to five separate ChatGPT conversations contribute through isolated Git branches and reviewed pull requests. It does not create five persistent/background AI agents, guarantee simultaneous execution, or provide a transactional distributed lock. Each chat acts only when invoked. GitHub branches isolate commits; pull requests and the coordination ledger control integration.
+
+## Team assignments
+
+| Chat | Team | Branch | Exclusive primary scope |
+|---|---|---|---|
+| 1 | Own Business | `team/own-business` | Own-only Android feature code, tests and docs |
+| 2 | Supplier Business | `team/supplier` | Supplier-only Android feature code, tests and docs |
+| 3 | Reseller Business | `team/reseller` | Reseller-only Android feature code, tests and docs |
+| 4 | Backend & Security | `team/backend-security` | Supabase migrations, SQL/RPC/RLS, Edge Functions, backend contracts and security review |
+| 5 | QA & Integration | `team/qa-integration` | Read-only cross-team review, regression/CI evidence, integration coordination, release-readiness documentation; no concurrent feature implementation by default |
+
+## Authority and conflict resolution
+
+This addendum is the owner's newer explicit instruction and supersedes older repository instructions that require all writes directly to `main`, prohibit branches/PRs, or prohibit parallel scoped teams. The owner-approved repository and business/security rules remain binding. `main` is protected by process: team chats must not write directly to it.
+
+Decision order: latest explicit owner decision → `docs/BUSINESS_RULES.md` → `PROJECT_GUIDE.md` / `MASTER_INSTRUCTION.md` → architecture and feature specs → verified implementation. This protocol changes collaboration mechanics only; it does not relax financial, privacy, security, isolation, migration, cost or verification safeguards.
+
+## Required start procedure in every chat
+
+1. Read this file, `TEAM_TASK_BOARD.md`, `TEAM_LOCKS.md`, `TEAM_HANDOFF.md`, `docs/EXECUTION_CHECKPOINT.md`, `docs/AGENT_HANDOFF.md`, and the relevant tracker/status section.
+2. Fetch the latest `main` SHA and the assigned branch SHA. Never assume a previous chat's memory is current.
+3. Confirm the branch matches the assignment above. Do not work on another team's branch.
+4. Claim a task in `TEAM_TASK_BOARD.md` and reserve the exact files in `TEAM_LOCKS.md` before editing. These markdown reservations are advisory coordination records, not atomic GitHub locks. If another active claim conflicts, do not edit those paths; select a non-overlapping task or leave a handoff.
+5. Keep work bounded to the assigned domain. For cross-domain changes, submit a contract/request to the owning team instead of editing its files.
+6. Use latest file content/SHA for each write. Commit only to the assigned branch. Never force-push.
+7. Before handoff, run relevant available checks, update task/lock/handoff records, and open a PR from the assigned branch to `main`. Do not self-merge or bypass required checks/review.
+8. If branch conflicts or stale-base problems arise, fetch latest state and resolve only on the assigned branch. Never overwrite another team's commits.
+
+## Ownership boundaries
+
+- Chats 1–3 own their sector's Android UI, domain, controller, repository/client-side adapter, tests and sector docs.
+- Chat 4 owns database schema, SQL migrations, RPCs, RLS/grants/triggers, Edge Functions and backend authorization contracts. Sector chats must not edit migrations or shared backend security files.
+- Chat 5 coordinates integration and review. It should not modify feature code while reviewing that same change. It can request corrections through PR comments/handoffs.
+- Shared neutral Android infrastructure and root architecture/security policy require a task explicitly assigned by Chat 5 to one named writer. Never have multiple teams edit the same shared path.
+- Feature teams must publish backend contract needs to Chat 4 before depending on new database behavior. Backend changes return through a PR and contract handoff.
+- No team may change another sector's financial rules, ledger ownership, permissions or workflows.
+
+## Task lifecycle
+
+`AVAILABLE → CLAIMED → IN PROGRESS → REVIEW → MERGED → VERIFIED`
+
+Use `BLOCKED` only for a concrete dependency or unresolved owner policy. A claim must include chat/team, task ID, branch, exact file paths, start timestamp and expected handoff. Release locks immediately when the task is merged, abandoned or no longer editing those paths.
+
+## Integration gates
+
+- Every PR names its capability IDs, changed paths, backend contracts, tests run/results, security/sector-isolation impact and unresolved blockers.
+- No PR is accepted with failing required checks, unreviewed conflicts, missing migrations/contracts, secrets, invented business rules or cross-sector coupling.
+- Chat 5 reviews scope overlap, integration contracts, regression impact and current CI evidence. The code owner remains responsible for fixing defects.
+- Merge one coherent PR at a time. After merge, refresh `main`, reconcile checkpoint/tracker/status and update the task board before the next dependent PR.
+- Existing GitHub Actions workflows are not to be duplicated or expanded without a separate architecture review. Do not claim a PR is CI-verified unless a workflow actually ran on its head SHA.
+
+## When to stop
+
+Stop only the conflicting file/task, not the entire project. Record the exact conflict or missing policy in `TEAM_HANDOFF.md`; continue independent work within the assigned scope. Never guess ambiguous delivery, payout, refund, commission or settlement policy.
+
+## Honest capability statement
+
+Five chats are five separately invoked conversations, not five continuously running agents. They can work on isolated branches when invoked, but this setup does not itself schedule them, keep them awake, guarantee concurrent execution, or make their GitHub writes atomic. The board, branch scopes, locks, PRs and integrator reduce collisions; they do not eliminate the need for review.
