@@ -466,7 +466,7 @@ class SupplierOrdersActivity : Activity() {
             uri, arrayOf(OpenableColumns.DISPLAY_NAME), null, null, null
         )?.use { cursor ->
             if (cursor.moveToFirst()) cursor.getString(0) else null
-        }?.takeIf(String::isNotBlank) ?: "supplier-evidence"
+        }?.takeIf { it.isNotBlank() } ?: "supplier-evidence"
         require(name.length <= 240) { "Evidence filename সর্বোচ্চ ২৪০ অক্ষর হতে পারবে।" }
         val mime = contentResolver.getType(uri)?.lowercase(Locale.ROOT).orEmpty()
         require(mime in setOf("application/pdf", "image/jpeg", "image/png", "image/webp", "text/csv", "text/plain")) {
