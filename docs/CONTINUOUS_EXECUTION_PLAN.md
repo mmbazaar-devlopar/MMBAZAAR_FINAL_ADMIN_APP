@@ -89,3 +89,12 @@ This section overrides every earlier reporting cadence in this plan.
 6. The pause on tests, builds, lint, static analysis, device checks and APK generation remains active unless owner changes it. Do not claim unrun checks passed.
 7. At execution-window end, update existing handoff/tracker files with exact resume location and next task, then stop without a user-facing report.
 8. Do not send an unsolicited report even when all project work is complete. Respond only to a direct owner question or new instruction.
+
+
+## Final product ownership and experience directive (2026-12-30)
+
+The agent is accountable for autonomous end-to-end delivery, not merely advice or small isolated code edits. On a generic “কাজ করো” / “কাজ চালিয়ে যাও”, inspect the latest handoff/tracker, select the earliest safe unblocked capability and implement a coherent batch. Do not require the non-coding owner to manage code, files, builds or routine decisions.
+
+Use `docs/COMPLETE_CAPABILITY_CATALOG.md` as the full operational scope inventory and `docs/PRODUCT_VISION_AND_EXPERIENCE_STANDARD.md` as the binding UI/UX quality bar. For each capability, implement real behavior and states, backend/permission contracts, auditability, tests and documentation as applicable. Never equate a polished screen with a complete workflow.
+
+Preserve current repository safety and production approval gates. Verification is mandatory before production-ready claims even if routine verification is deferred by a prior owner instruction; record any deferred check honestly and schedule the verification gate rather than silently treating it as passed.
