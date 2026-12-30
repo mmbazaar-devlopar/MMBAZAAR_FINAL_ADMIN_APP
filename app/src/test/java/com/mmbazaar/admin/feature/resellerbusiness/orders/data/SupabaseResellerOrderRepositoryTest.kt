@@ -174,6 +174,35 @@ class SupabaseResellerOrderRepositoryTest {
     }
 
     @Test
+    fun controllerRetainsCollectionRequestIdWhenWriteSucceedsButRefreshFails() = runBlocking {
+        val gateway = FakeGateway(
+            SupabaseHttpResponse(200, "\"collection-1\""),
+            SupabaseHttpResponse(500, "{\"message\":\"refresh unavailable\"}"),
+            SupabaseHttpResponse(200, "\"collection-1\""),
+            SupabaseHttpResponse(200, validPage())
+        )
+        val controller = ResellerOrderController(
+            SupabaseResellerOrderRepository(gateway),
+            CoroutineScope(Dispatchers.Unconfined)
+        )
+
+        controller.recordCollection("order-1", "10.00", "bKash", "TX-1", "Received")
+        assertTrue(controller.state.value.message.orEmpty().contains("রেকর্ড হয়েছে"))
+        assertTrue(controller.state.value.error.orEmpty().contains("রিফ্রেশ হয়নি"))
+        controller.recordCollection("order-1", "10.00", "bKash", "TX-1", "Received")
+
+        val firstId = JSONObject(gateway.requests[0].body.orEmpty()).getString("p_client_request_id")
+        val retryId = JSONObject(gateway.requests[2].body.orEmpty()).getString("p_client_request_id")
+        assertEquals(firstId, retryId)
+        assertEquals("/rest/v1/rpc/admin_record_reseller_customer_collection", gateway.requests[0].pathAndQuery)
+        assertEquals("/rest/v1/rpc/admin_get_reseller_orders", gateway.requests[1].pathAndQuery)
+        assertEquals("/rest/v1/rpc/admin_record_reseller_customer_collection", gateway.requests[2].pathAndQuery)
+        assertEquals("/rest/v1/rpc/admin_get_reseller_orders", gateway.requests[3].pathAndQuery)
+        assertEquals("কাস্টমার কালেকশন রেকর্ড হয়েছে।", controller.state.value.message)
+        assertEquals(null, controller.state.value.error)
+    }
+
+    @Test
     fun controllerUsesNewRequestIdWhenPayloadChangesAfterFailedAttempt() = runBlocking {
         val gateway = FakeGateway(
             SupabaseHttpResponse(500, "{\"message\":\"temporary failure\"}"),
