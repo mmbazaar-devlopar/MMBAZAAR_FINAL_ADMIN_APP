@@ -1314,3 +1314,35 @@ Blueprint-এ থাকা অন্য feature-ও বাধ্যতামূ�
 - **Remaining work:** Native CSV/XLSX statement parsing and source-file upload/storage, import/review UI, list/history projection, row-level match review, explicit allocation confirmation through the existing settlement RPC, partial allocation handling, duplicate transaction detection across distinct files, and reversal/dispute workflow remain. The current backend only stores caller-supplied source hash/metadata and parsed rows; raw file bytes are not uploaded or retained by this batch.
 - **Blockers / approvals:** No bank/mobile provider file format, fee, settlement schedule, automatic payment allocation, or settlement recognition policy was inferred. Exact transaction reference produces a review candidate only; finance must explicitly confirm the actual received amount and allocation using the existing settlement workflow.
 - **Next agent task:** Implement the Own Finance statement import client contract and file-to-row parser for an explicitly supported CSV format, then add a full-page finance-only import/review surface wired to the new RPC. Preserve original source metadata/hash and never mark any collection settled until an operator records an explicit actual settlement batch. Do not run build/test/check/audit/verification.
+
+
+## 45. Own Finance statement CSV parser and import client/controller
+
+- **Updated at:** 2026-12-31 06:20 +06:00
+- **Status:** CODE_WRITTEN_NOT_TESTED
+- **Epic / Feature:** E07 Own Finance; bounded CSV ingestion and statement import review data contract
+- **UI/UX status:** NOT_IMPLEMENTED — parser, repository and controller contract are now present; file picker, import form, full-page history/review UI and explicit allocation confirmation remain.
+- **Implemented in this batch:**
+  - Added a dependency-free UTF-8 CSV parser for the supported normalized header contract: required `external_reference`, `amount`; optional `posted_at`, `description`.
+  - Added RFC4180-style quoted cell, escaped quote, CRLF and BOM handling. Parser bounds source file to 5 MB, rows to 5,000, columns to 20 and individual field size to 8,192 characters.
+  - Added positive decimal validation with at most two fractional digits, bounded reference/description validation and ISO-8601 offset timestamp parsing.
+  - Added SHA-256 source file fingerprint and stable per-row MD5 fingerprint including source row number. The row fingerprint is a deduplication key, not a security credential.
+  - Added Own domain contracts for parsed CSV rows, statement import requests, immutable import metadata and row-level matching projection.
+  - Added authenticated Supabase adapter methods for statement import and import-detail retrieval. Import response is followed by detail retrieval so both first-write and idempotent replay return the same client projection.
+  - Added Own Finance controller import flow with validation, request UUID, CSV parse, import progress/error/notice state and import-detail refresh. It does not auto-settle any collection.
+- **Changed files:**
+  - app/src/main/java/com/mmbazaar/admin/feature/ownbusiness/finance/domain/OwnExpense.kt
+  - app/src/main/java/com/mmbazaar/admin/feature/ownbusiness/finance/data/OwnStatementCsvParser.kt
+  - app/src/main/java/com/mmbazaar/admin/feature/ownbusiness/finance/data/SupabaseOwnExpenseRepository.kt
+  - app/src/main/java/com/mmbazaar/admin/feature/ownbusiness/finance/presentation/OwnFinanceController.kt
+  - docs/AGENT_PROGRESS_AND_HANDOFF_BN.md
+- **Commit SHAs:**
+  - Statement import domain contract: f675eae751ffc32107ea554d08d77692f87fcbc5
+  - Domain CSV row ownership correction: e2de3b77d1ffccf018ad95dc82b5ba6d3f33e05d
+  - CSV parser: d85ed301568892cf888c1641c4245336d6b355b8
+  - Repository RPC adapter: 8c1329300ec2ef633d0ff7a904fda984064f3543
+  - Controller import flow: 72e4c7d74ff08b8f7d820e34d456627e43374f9c
+  - Progress handoff: pending
+- **Remaining work:** Full-page finance-only statement import and review screen, Android document picker/content resolver integration, import history pagination, row-level candidate/variance display, explicit selection/allocation confirmation using the existing settlement batch RPC, retry-safe import request persistence across process death, and duplicate transaction reference detection across distinct source files remain.
+- **Blockers / approvals:** CSV provider-specific headers are not inferred. The current parser accepts only the normalized documented contract. No raw file bytes are uploaded or retained; only caller-supplied filename/MIME, SHA-256 and parsed rows are stored. No match candidate is treated as a settlement.
+- **Next agent task:** Implement the full-page Own Finance Statement Import & Review UI with Android document picker, provider/channel/account metadata, parsed row preview and matching state display. Wire its callbacks to the new controller methods; preserve the existing Own Finance page and use the existing explicit settlement workflow for actual allocations. Do not run build/test/check/audit/verification.
