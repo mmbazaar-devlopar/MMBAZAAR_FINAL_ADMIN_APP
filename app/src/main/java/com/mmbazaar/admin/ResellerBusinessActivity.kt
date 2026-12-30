@@ -274,6 +274,12 @@ class ResellerBusinessActivity : Activity() {
                 setEvidenceReviewPolicy = { days, reason ->
                     settlementController.setEvidenceReviewPolicy(days,reason)
                 },
+                filterEvidenceReviewQueue = { status, search ->
+                    settlementController.filterEvidenceReviewQueue(status,search)
+                },
+                loadMoreEvidenceReviewQueue = {
+                    settlementController.loadMoreEvidenceReviewQueue()
+                },
                 canReview = AdminAccessPolicy.allows(principal, AdminAction.MANAGE_FINANCE)
             )
         }
