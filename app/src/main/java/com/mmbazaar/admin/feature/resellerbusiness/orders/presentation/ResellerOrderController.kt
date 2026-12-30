@@ -81,10 +81,10 @@ class ResellerOrderController(
                 return@launch
             }
 
-            collectionRequests.remove(orderId)
             val current = mutable.value
             try {
                 val page = repository.load(current.search, current.limit, current.offset)
+                collectionRequests.remove(orderId)
                 mutable.value = mutable.value.copy(
                     saving = false,
                     orders = page.orders,
@@ -95,6 +95,8 @@ class ResellerOrderController(
             } catch (cancelled: kotlinx.coroutines.CancellationException) {
                 throw cancelled
             } catch (failure: Exception) {
+                // Keep the exact request key: the write may have committed even though
+                // the follow-up read failed, so an identical retry must not append twice.
                 mutable.value = mutable.value.copy(
                     saving = false,
                     message = "কাস্টমার কালেকশন রেকর্ড হয়েছে।",
