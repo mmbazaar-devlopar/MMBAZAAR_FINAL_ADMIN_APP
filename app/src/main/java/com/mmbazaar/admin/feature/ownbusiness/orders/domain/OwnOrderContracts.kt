@@ -104,6 +104,17 @@ data class OwnOrderStockOperationResult(
     val message: String = ""
 )
 
+data class OwnOrderCancellationSnapshot(
+    val orderId: String,
+    val cancelled: Boolean,
+    val fromStatus: String,
+    val reason: String,
+    val releasedReservationCount: Int,
+    val expiredReservationCount: Int,
+    val actorId: String,
+    val createdAt: String
+)
+
 data class OwnOrderShipment(
     val shipmentId: String,
     val orderId: String,
@@ -231,7 +242,8 @@ data class OwnOrderDetail(
     val lifecycle: OwnOrderLifecycleSnapshot,
     val stock: OwnOrderStockSnapshot,
     val fulfilment: OwnOrderFulfilmentSnapshot,
-    val shipment: OwnOrderShipmentSnapshot
+    val shipment: OwnOrderShipmentSnapshot,
+    val cancellation: OwnOrderCancellationSnapshot
 )
 
 data class OwnOrderIntakeLine(
@@ -336,6 +348,16 @@ interface OwnOrderRepository {
         evidenceReference: String, note: String, reason: String
     ): OwnOrderShipmentSnapshot {
         throw UnsupportedOperationException("Own delivery attempt recording is unavailable")
+    }
+
+    suspend fun fetchOrderCancellation(orderId: String): OwnOrderCancellationSnapshot {
+        throw UnsupportedOperationException("Own order cancellation history is unavailable")
+    }
+
+    suspend fun cancelOwnOrder(
+        orderId: String, expectedStatus: String, expectedVersion: Long, reason: String
+    ): OwnOrderCancellationSnapshot {
+        throw UnsupportedOperationException("Own order cancellation is unavailable")
     }
 
     suspend fun fetchOrderStockSnapshot(orderId: String): OwnOrderStockSnapshot {
