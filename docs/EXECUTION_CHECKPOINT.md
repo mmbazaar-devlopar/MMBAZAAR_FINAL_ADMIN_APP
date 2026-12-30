@@ -1,12 +1,12 @@
 # Execution Checkpoint — MM BAZAAR Final Admin App
 
 **Checkpoint schema:** 1  
-**Last reconciled main HEAD:** d16e544bbb406e670f9aae0f52f72a636f426136  
+**Last reconciled main HEAD:** 39de0b926211047f38eae772bcc54dae8f85e016  
 **Updated:** 2026-12-30  
 **Active workstream:** Reseller Business completion after CI baseline recovery  
 **Active capability:** Reseller collection reconciliation and auditable financial operations  
 **Accountable writer:** Current ChatGPT execution, one writer per scoped file  
-**Repository policy:** `mmbazaar-devlopar/MMBAZAAR_FINAL_ADMIN_APP`, `main` only
+**Repository policy:** `mmbazaar-devlopar/MMBAZAAR_FINAL_ADMIN_APP`; five assigned team branches submit PRs to `main`
 
 ## Verified state
 
@@ -99,3 +99,14 @@
 - Final branch bootstrap source before this checkpoint refresh: `e2cc33fe664dee99885d581219a4aac26b3aa42a`; all five team branches were verified at that exact SHA.
 - Latest collection implementation CI run `52728531209` completed SUCCESS: Unit tests, Android lint and Debug APK build/upload all succeeded for source SHA `98e12fca0ada6f605365b072d252635aab064446`. This run predates the documentation-only orchestration commits; it verifies the collection source snapshot, not the newer documentation HEAD.
 - Five-chat orchestration is active. See `docs/MULTI_CHAT_ORCHESTRATION.md`; all team branches are PR-only into main. No active file reservations or feature claims exist at setup.
+
+
+## Unified governance reconciliation — 2026-12-30
+
+- Current main verified at `39de0b926211047f38eae772bcc54dae8f85e016` before this governance branch was created.
+- New single operational authority: `docs/UNIFIED_OPERATING_RULES.md`; central duplicate-prevention registry: GitHub Issue #29. Master Instruction, Project Guide, Task Board, Locks, Handoff, Orchestration and Continuous Execution documents now point to the unified standard.
+- QA branch `team/qa-integration` is 17 ahead / 5 behind main and diverged. Its compare diff contains only `docs/CONTINUOUS_TEAM_EXECUTION.md` and `docs/MULTI_CHAT_ORCHESTRATION.md`; this governance refresh uses temporary scoped branch `team/qa-integration-ops-20261230` from the latest main rather than overwriting the diverged branch.
+- Latest open PRs observed: #1 Own, #3 Backend, #6 Backend RLS and #28 Backend ACL. #1/#3/#6 remain diverged and have no exact-head CI. PR #28 Android CI run 52766328368 passed all three Android jobs, but SQL ACL/RLS runtime validation remains NOT RUN; keep it unmerged.
+- Canonical task issues #29, #18 and #21 remain in force. No duplicate issue was created.
+- Governance refresh is documentation-only. No feature implementation, test run, Android build, database migration, production deployment or live data change was performed in this checkpoint.
+- Next: finish governance PR and exact-head CI; continue QA review of all open PRs; owning teams reconcile their own branches and provide exact-head CI plus required DB/runtime evidence.

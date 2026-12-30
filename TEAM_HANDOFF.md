@@ -79,3 +79,16 @@ Append new entries in reverse chronological order. Do not use this file as a sub
 - Known limitations / blockers: This is a governance specification only. Dashboard, automated scoring and task assignment are NOT IMPLEMENTED. Future implementation requires a separate scoped task, read-only GitHub access and tests.
 - PR: #13.
 - Next owner action: complete exact-head CI and verify main after the existing CI-gated integration process.
+
+
+## QA-OPS-005 — Unified operating rules and live repository audit (2026-12-30)
+
+- From / to: Owner direction / Chat 5 QA & Integration.
+- Source branch: `team/qa-integration-ops-20261230`, created from main SHA `39de0b926211047f38eae772bcc54dae8f85e016` because the assigned QA branch is 17 ahead / 5 behind and diverged; it was not safe to write into without synchronization.
+- Scope: unified operating standard, master/project guide authority pointers, task board, advisory locks, orchestration, continuous execution and checkpoint evidence. No application feature code or backend migration changed.
+- Open PR audit: #1, #3, #6, #28. PR #1/#3/#6 have diverged heads and no exact-head CI. PR #28 exact-head Android CI run 52766328368 passed Unit tests, Android lint and Debug APK; disposable PostgreSQL/Supabase ACL runtime tests remain NOT RUN.
+- Canonical issues #29, #18 and #21 retained; no duplicates created.
+- Verification: repository identity and main SHA verified; branch compare confirmed only two QA-branch diff paths relative to main before this refresh; exact-head CI for the new governance branch is pending.
+- Governance PR: #31, head branch `team/qa-integration-ops-20261230`; latest reviewed head before this board/handoff refresh was `90297db030f164beb9d5978c137270d9ff7da3cb` (13 commits ahead / 0 behind main, mergeable=true).
+- Exact-head workflow run `52767842804` was pending for that preceding head; this handoff/board update will produce a newer head and must trigger/recheck CI again.
+- Next action: verify PR #31 exact-head Unit tests, Android lint and Debug APK; then recheck merge/auto-merge result and reconcile main checkpoint. Do not claim this documentation refresh completes the application.

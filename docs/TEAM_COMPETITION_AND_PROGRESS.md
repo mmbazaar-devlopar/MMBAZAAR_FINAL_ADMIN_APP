@@ -1,5 +1,8 @@
 # Team Competition & Progress Tracking
 
+
+> **Current operating authority:** `docs/UNIFIED_OPERATING_RULES.md` and GitHub Task Registry Issue #29 govern task claims, duplicate prevention, branch ownership, continuous execution and evidence. This file remains authoritative for its specialist subject but must not override the unified operating mechanics or owner-approved business/security safeguards.
+
 **Owner:** Chat 5 — QA & Integration  
 **Status:** Governance specification; implementation is not yet automated.  
 **Applies to:** Own Business, Supplier, Reseller, Backend & Security, QA & Integration.

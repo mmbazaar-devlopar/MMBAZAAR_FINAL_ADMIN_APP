@@ -1,5 +1,7 @@
 # Continuous Team Execution Standard
 
+> **Mandatory preflight:** Read `docs/UNIFIED_OPERATING_RULES.md` and GitHub Issue #29 before resuming. Search existing canonical issues/PRs/commits before claiming or creating a task. Continue an existing task from its last commit; never restart a completed or already claimed deliverable.
+
 **Owner-mandated:** 2026-12-30  
 **Applies to:** Chats 1–5 in this repository.
 

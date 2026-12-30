@@ -1,44 +1,57 @@
-# Team Task Board
+# Team Task Board — Live Coordination Index
 
-**Protocol:** `docs/MULTI_CHAT_ORCHESTRATION.md`
-**Integration branch:** `main`
-**Initial branch creation baseline:** `e2cc33fe664dee99885d581219a4aac26b3aa42a`
-**Current aligned main/branch SHA at bootstrap:** `cb25bee5e9cf82403150fa18eb9a566ee2f2dbc9`
-**Updated:** 2026-12-30 19:00 Asia/Dhaka
+**Authoritative rules:** `docs/UNIFIED_OPERATING_RULES.md`  
+**Canonical task registry:** GitHub Issue #29  
+**Integration target:** `main`  
+**Last reconciled:** 2026-12-30 (Asia/Dhaka)  
+**Audit base main SHA:** `39de0b926211047f38eae772bcc54dae8f85e016`
 
-**Integration authority:** Chat 5 (QA & Integration) is the designated Integration Maintainer and UI/UX & Design Governance owner. It defines app-wide design standards and reviews consistency, responsive/navigation quality, dashboard/chart presentation, sector identity and UI regression. Chats 1–3 implement UI only for their respective sectors. No team chat merges directly. Eligible non-draft PRs from same-repository `team/*` branches targeting `main` are automatically squash-merged by GitHub Actions only after Unit tests, Android lint and Debug APK build all succeed on the exact PR head SHA. Manual QA approval/review clicks are not part of this owner-authorized merge path; Chat 5 retains cross-team QA coordination and regression tracking.
+GitHub issues, commits, PRs and exact-head CI are the source of truth. This Markdown board is a compact index, not a mutex. Reconcile it whenever GitHub evidence advances. Never infer completion from a stale row.
 
-| Team / Chat | Assigned branch | Current task | State | Claimed files | Handoff / PR |
-|---|---|---|---|---|---|
-| Own Business / 1 | `team/own-business` | Continuously implement next incomplete Own capability; skip only exact blocked dependencies | ACTIVE / PARALLEL | Own-only feature paths; claim exact files before editing | Independent sector delivery; PR per vertical slice |
-| Supplier / 2 | `team/supplier` | Continue next incomplete Supplier capability after merged operational reporting; do not idle on backend contracts | ACTIVE / PARALLEL | Supplier-only feature paths; claim exact files before editing | PRs #2, #14, #15 merged; continue next slice |
-| Reseller / 3 | `team/reseller` | Complete RES-COL-001 client acceptance/contract coverage, then immediately next incomplete Reseller capability; mock only at test boundary | ACTIVE / PARALLEL | Reseller-only feature and test paths; claim exact files before editing | Independent PRs per slice |
-| Backend & Security / 4 | `team/backend-security` | Independently complete collection migration/RPC/RLS review and next backend-owned schema, API, security and SQL-test capability | ACTIVE / PARALLEL | `supabase/migrations/**`, `supabase/functions/**`, SQL/RLS/RPC | Publish contracts/handoffs; do not wait for sector UI |
-| QA & Integration / Integration Maintainer / 5 | `team/qa-integration` | Continuously review PR/CI, resolve integration defects on owned governance paths, run regression and maintain evidence; do not wait for all feature teams | ACTIVE / PARALLEL | Coordination docs and QA-owned tests/review records; exact claims required | PR #13 merged; ongoing integration queue |
+## Team ownership and current integration queue
 
-## Branch bootstrap
+| Team | Assigned branch | Current responsibility | Latest observed state | Immediate next action |
+|---|---|---|---|---|
+| Own Business / Chat 1 | `team/own-business` | Own-only features, domain, client integration and tests | PR #1 Draft; branch 77 ahead / 34 behind main; non-mergeable; no exact-head CI | Reconcile own branch with latest main, preserve Own-only work, run exact-head Unit tests/Lint/Debug APK, update PR #1 |
+| Supplier / Chat 2 | `team/supplier` | Supplier features, finance, integrations and tests | PRs #2, #14, #15 recorded merged; no open Supplier PR surfaced in latest open-PR audit | Continue next incomplete Supplier tracker capability; do not recreate merged deliverables |
+| Reseller / Chat 3 | `team/reseller` | Reseller features, collection/order workflows and tests | Canonical issue #21 remains; no open Reseller PR surfaced in latest open-PR audit | Continue #21 or next existing canonical Reseller task after checking its latest commit/PR evidence |
+| Backend & Security / Chat 4 | `team/backend-security` | Supabase schema, migrations, SQL/RPC/RLS, Edge Functions and security | PR #3 and #6 open, diverged and without exact-head CI; PR #28 exact-head Android CI passed but SQL runtime gate remains | Reconcile owned branches; run disposable PostgreSQL concurrency/RLS/ACL tests; update each canonical PR with exact evidence |
+| QA & Integration / Chat 5 | `team/qa-integration` | PR/CI, integration, regression, evidence, UI/UX governance | Unified rules PR #31 open from temporary QA governance branch; exact-head CI pending | Complete docs refresh, open governance PR, verify exact-head CI and reconcile main after merge |
 
-All five branches were initially created from main SHA `dc12195ef12b9ca7fac65ee2111d137e218a81ef`, then fast-forwarded together to current bootstrap main SHA `cb25bee5e9cf82403150fa18eb9a566ee2f2dbc9`. No feature work has been committed to them yet.
+## Canonical open integration items (observed 2026-12-30)
 
-## Supplier handoff
+| PR | Owner | Current QA state | Required gate |
+|---|---|---|---|
+| #1 | Own | Draft, 77 ahead / 34 behind, mergeable=false; exact-head CI absent | Own branch reconciliation + exact-head Android CI + responsive/device evidence |
+| #3 | Backend | 24 ahead / 34 behind, mergeable=false; exact-head CI absent | Backend branch reconciliation + exact-head CI + PostgreSQL idempotency/concurrency/authorization tests |
+| #6 | Backend | 6 ahead / 25 behind, mergeable=false; exact-head CI absent | Backend branch reconciliation + exact-head CI + positive/negative PostgreSQL RLS tests |
+| #28 | Backend | 3 ahead / 2 behind, mergeable=true; exact-head Android CI run 52766328368 passed | Disposable PostgreSQL/Supabase ACL regression tests; keep Draft/unmerged until SQL tests pass |
 
-SUP-001 profile, SUP-002 catalogue adapter and SUP-003 order queue/tracking regression tests are committed on `team/supplier` and included in PR #2. Tests and Android build have not been run; capabilities remain CODE COMPLETE / NOT VERIFIED. Remaining SUP-002 canonical `supplier_business` schema/repository integration and customer-channel checkout snapshots require Backend & Security contracts and User App/Website cutover. SUP-003 supplier acceptance/status mutations remain blocked pending approved transition policy and backend contracts.
+No Supplier or Reseller open PR was returned by the latest repository-scoped open-PR search. This is an audit observation, not proof that their entire feature scope is complete.
 
-## Supplier task boundary
+## Canonical issues
 
-SUP-004 tests validate explicit confirmed-profit, remittance, allocation and delivery-expense records only. No commission formula, COD treatment, settlement adjustment or delivery-payer rule is invented. Backend financial contracts remain owned by Chat 4.
+- #29 — OPS registry and duplicate-task prevention. Read before every new task.
+- #18 — BE-RES-006 reseller payout eligibility contract. Continue; do not recreate.
+- #21 — RES-RPT-001 complete filtered reseller order/collection audit report. Continue; do not recreate.
 
-## Supplier handoff
+## Operating requirements
 
-SUP-001 profile, SUP-002 catalogue adapter, SUP-003 order queue/tracking and SUP-004 finance ledger regression tests are committed on `team/supplier` and included in PR #2. Tests and Android build have not been run; capabilities remain CODE COMPLETE / NOT VERIFIED. Remaining SUP-002 canonical `supplier_business` schema/repository integration and customer-channel checkout snapshots require Backend & Security contracts and User App/Website cutover. SUP-003 supplier acceptance/status mutations remain blocked pending approved transition policy. SUP-005 COD/adjustment remains blocked by missing backend contracts and payer policy.
+1. Search Issue #29, existing issues, PRs, commits and tracker before creating or claiming work.
+2. Every deliverable has one canonical Task ID. Use existing issue where it exists.
+3. Record exact branch, paths, commit, PR, checks and next action.
+4. A blocked dependency blocks only its dependent paths; teams continue unrelated work.
+5. No direct main writes, force-push, cross-team edits or manual PR merges.
+6. Exact-head CI is required; Android CI does not replace database, device, UI or live integration tests.
+7. A task is COMPLETE only after merge + applicable verification evidence.
 
 ## Claim format
 
-A team must update its row before editing code:
-- Task ID and precise deliverable.
-- State and timestamp.
-- Exact paths claimed.
-- Dependencies and owner team.
-- Expected PR/handoff.
+- Canonical Task ID / owner:
+- Branch / exact start SHA:
+- Exact paths:
+- Start timestamp:
+- Dependency and measurable unblock condition:
+- Expected tests / PR:
 
-Do not assign the same path to two teams. Do not mark work complete without commit SHA and verification evidence. Keep this board concise and update only on meaningful state transitions.
+Update only on meaningful state transitions. Release file reservations promptly.

@@ -1,28 +1,33 @@
-# Team File Locks
+# Team File Locks — Advisory Reservation Ledger
 
-**Protocol:** `docs/MULTI_CHAT_ORCHESTRATION.md`
-**Updated:** 2026-12-30 19:00 Asia/Dhaka
+**Authoritative rules:** `docs/UNIFIED_OPERATING_RULES.md`  
+**Protocol:** `docs/MULTI_CHAT_ORCHESTRATION.md`  
+**Last reconciled:** 2026-12-30
 
-This is an advisory file-reservation ledger, not a transactional mutex. Before editing, read the latest `main` and assigned branch versions. If a reservation conflicts or is stale/ambiguous, do not edit the path until the owners reconcile it. A conflict blocks only the reserved path, never the team's unrelated work. Release reservations as soon as editing ends; do not reserve broad paths speculatively.
+This file is an advisory reservation ledger, NOT an atomic mutex. Issue #29 is the canonical task registry. Before editing, inspect GitHub issue claims, branch heads, PRs and current reservations. If two chats race, stop overlapping writes and resolve ownership using actual commits. A conflict blocks only the exact overlapping path, not unrelated work.
 
 | Path / path pattern | Owner | Reservation | State |
 |---|---|---|---|
-| `app/src/main/java/com/mmbazaar/admin/feature/ownbusiness/**` | Chat 1 | Own-only feature implementation | AVAILABLE |
-| Own feature tests under `app/src/test/**` | Chat 1 | Claim exact test paths before editing | AVAILABLE |
-| `app/src/main/java/com/mmbazaar/admin/feature/supplierbusiness/**` | Chat 2 | Supplier-only feature implementation | AVAILABLE |
-| Supplier feature tests under `app/src/test/**` | Chat 2 | Claim exact test paths before editing | AVAILABLE |
-| `app/src/main/java/com/mmbazaar/admin/feature/resellerbusiness/**` | Chat 3 | Reseller-only feature implementation | AVAILABLE |
-| Reseller feature tests under `app/src/test/**` | Chat 3 | Claim exact test paths before editing | AVAILABLE |
-| `supabase/migrations/**`, `supabase/functions/**`, SQL/RLS/RPC backend contracts | Chat 4 | Backend and security ownership | AVAILABLE |
-| Root/shared Android shell, shared design-system implementation, global navigation, auth, global Gradle/config | Chat 5 assigns one named writer per task | Chat 5 owns standards/review; a single feature team may implement a specifically delegated shared change. No parallel writers. | RESERVED |
-| `TEAM_TASK_BOARD.md`, `TEAM_LOCKS.md`, `TEAM_HANDOFF.md`, `docs/MULTI_CHAT_ORCHESTRATION.md` | Chat 5 | Coordination, UI/UX design governance and integration governance; sequential updates only | RESERVED |
-| `docs/TEAM_COMPETITION_AND_PROGRESS.md` | Chat 5 | Evidence-based scoring, progress and dashboard specification | RESERVED |
-| App-wide UI/UX standards, design tokens/specifications and cross-sector visual review records | Chat 5 | Design-system governance, accessibility/consistency criteria, dashboard/chart and responsive/navigation review; Chat 5 reviews but does not implement sector screens | RESERVED |
+| `app/src/main/java/com/mmbazaar/admin/feature/ownbusiness/**` | Chat 1 | Own sector implementation | AVAILABLE; claim exact files before edit |
+| Own tests under `app/src/test/**` | Chat 1 | Exact test paths only | AVAILABLE; claim exact files |
+| `app/src/main/java/com/mmbazaar/admin/feature/supplierbusiness/**` | Chat 2 | Supplier sector implementation | AVAILABLE; claim exact files |
+| Supplier tests under `app/src/test/**` | Chat 2 | Exact test paths only | AVAILABLE; claim exact files |
+| `app/src/main/java/com/mmbazaar/admin/feature/resellerbusiness/**` | Chat 3 | Reseller sector implementation | AVAILABLE; claim exact files |
+| Reseller tests under `app/src/test/**` | Chat 3 | Exact test paths only | AVAILABLE; claim exact files |
+| `supabase/migrations/**`, `supabase/functions/**`, SQL/RLS/RPC | Chat 4 | Backend/security implementation | AVAILABLE; claim exact files |
+| Root/shared Android shell, global navigation, auth, Gradle/config | Chat 5 assigns one named writer | Governance/review; delegated implementation only | RESERVED until explicit named writer/task |
+| `TEAM_TASK_BOARD.md`, `TEAM_LOCKS.md`, `TEAM_HANDOFF.md`, `docs/MULTI_CHAT_ORCHESTRATION.md`, `docs/UNIFIED_OPERATING_RULES.md` | Chat 5 | Coordination and integration governance | RESERVED; sequential single-writer updates |
+| `docs/CONTINUOUS_TEAM_EXECUTION.md`, `docs/EXECUTION_CHECKPOINT.md` | Chat 5 | Execution and evidence governance | RESERVED; sequential single-writer updates |
+| `docs/TEAM_COMPETITION_AND_PROGRESS.md` | Chat 5 | Evidence-based progress specification | RESERVED; update only with verified evidence |
 
-## Active reservations
+## Active reservation — QA governance refresh
 
-No long-lived QA-INT-004 reservation remains; its specification PR #13 is merged. New work must be claimed with exact paths and released promptly. Teams may hold only the files needed for their current small vertical slice.
+- Owner: Chat 5 / QA & Integration.
+- Branch: `team/qa-integration-ops-20261230` (temporary scoped governance PR branch, based on main SHA `39de0b926211047f38eae772bcc54dae8f85e016`).
+- Scope: unified operating rules and coordination-document reconciliation only.
+- No feature UI, backend migration or other team's code paths are reserved.
+- Release after governance PR handoff; no broad long-lived reservation.
 
-## No-idle operating rule
+## No-idle and safe parallel work
 
-Every team must continue its next independent tracker item when a dependency blocks one deliverable. For blocked work, record exact path, dependency owner, contract/request and unblock condition in the task board/handoff. Use deterministic mocks or interface fixtures only for local/client tests; never represent them as production integrations or invent business rules. QA reviews available PRs and CI continuously while feature/backend teams continue development.
+Every team continues its next dependency-ready task. A backend contract, PR review or other team's completion does not justify idling on unrelated work. Use deterministic mocks only at test boundaries; never fake production integration or invent business rules. Never edit another team's paths. Release exact reservations when the edit/handoff ends.
