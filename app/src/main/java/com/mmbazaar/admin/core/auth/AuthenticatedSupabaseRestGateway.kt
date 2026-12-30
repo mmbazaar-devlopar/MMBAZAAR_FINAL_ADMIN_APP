@@ -10,10 +10,13 @@ data class AuthenticatedSupabaseRequest(
     val method: String,
     val pathAndQuery: String,
     val body: String? = null,
-    val headers: Map<String, String> = emptyMap()
+    val headers: Map<String, String> = emptyMap(),
+    val bodyBytes: ByteArray? = null
 ) {
+    init { require(body == null || bodyBytes == null) { "Request cannot contain both text and binary bodies" } }
+ {
     override fun toString(): String =
-        "AuthenticatedSupabaseRequest(method=$method, pathAndQuery=$pathAndQuery, body=<redacted>, headerNames=${headers.keys})"
+        "AuthenticatedSupabaseRequest(method=$method, pathAndQuery=$pathAndQuery, body=<redacted>, binaryBytes=${bodyBytes?.size ?: 0}, headerNames=${headers.keys})"
 }
 
 interface AuthenticatedSupabaseRestGateway {
