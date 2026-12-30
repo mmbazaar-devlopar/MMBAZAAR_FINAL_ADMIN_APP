@@ -14,7 +14,7 @@
 | Supplier / 2 | `team/supplier` | Select earliest incomplete unblocked Supplier capability from tracker | AVAILABLE | None | None |
 | Reseller / 3 | `team/reseller` | Resume RES-COL-001 acceptance tests and collection contract verification, then next unblocked Reseller capability | AVAILABLE | None | None |
 | Backend & Security / 4 | `team/backend-security` | Review Reseller collection migration/RPC/RLS and identify next backend-owned task | AVAILABLE | None | None |
-| QA & Integration / Integration Maintainer / 5 | `team/qa-integration` | QA-INT-003: cross-team PR/CI/divergence review and integration follow-up; UI/UX regression governance | IN PROGRESS (2026-12-30) | `TEAM_TASK_BOARD.md`; `TEAM_LOCKS.md`; `TEAM_HANDOFF.md` | Governance PR #5 merged; follow-up QA PR pending |
+| QA & Integration / Integration Maintainer / 5 | `team/qa-integration` | QA-INT-003: cross-team PR/CI/divergence review and integration follow-up; UI/UX regression governance | IN PROGRESS (2026-12-30) | `TEAM_TASK_BOARD.md`; `TEAM_LOCKS.md`; `TEAM_HANDOFF.md` | Governance PR #5 merged; follow-up QA PR #12 |
 
 ## Branch bootstrap
 
