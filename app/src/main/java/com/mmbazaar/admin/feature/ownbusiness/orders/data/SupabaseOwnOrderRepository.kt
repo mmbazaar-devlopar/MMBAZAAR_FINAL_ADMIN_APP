@@ -376,7 +376,7 @@ class SupabaseOwnOrderRepository(
         request: OwnCustomerRefundRequest
     ): OwnOrderRefundEligibilitySnapshot {
         require(orderId.isNotBlank() && request.requestId.isNotBlank())
-        require(request.amount > BigDecimal.ZERO)
+        require(request.amount > BigDecimal.ZERO && request.amount.scale() <= 2)
         require(request.method.isNotBlank() && request.transactionReference.isNotBlank())
         require(request.reason.isNotBlank())
         val response = gateway.executeAuthenticated(
