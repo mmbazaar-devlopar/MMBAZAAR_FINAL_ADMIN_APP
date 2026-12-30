@@ -246,6 +246,7 @@ declare
   v_adjustment_id uuid;
   v_consumed integer := 0;
   v_stock integer;
+  v_unit_cost numeric(12,2);
 begin
   if not private.can_manage_orders() or not private.can_manage_products() then
     raise exception 'Order and product management permissions required' using errcode = '42501';
@@ -281,7 +282,7 @@ begin
      order by r.product_id
   loop
     select coalesce(p.stock, 0), coalesce(p.purchase_price, 0)
-      into v_stock, v_item.unit_cost
+      into v_stock, v_unit_cost
       from own_business.products p
      where p.id = v_item.product_id
      for update;
@@ -299,7 +300,7 @@ begin
       product_id, quantity_delta, unit_cost_snapshot, stock_before,
       stock_after, reason, created_by
     ) values (
-      v_item.product_id, -v_item.quantity, v_item.unit_cost,
+      v_item.product_id, -v_item.quantity, v_unit_cost,
       v_stock, v_stock - v_item.quantity,
       'Own order stock consumed: ' || p_order_id, auth.uid()
     ) returning id into v_adjustment_id;
