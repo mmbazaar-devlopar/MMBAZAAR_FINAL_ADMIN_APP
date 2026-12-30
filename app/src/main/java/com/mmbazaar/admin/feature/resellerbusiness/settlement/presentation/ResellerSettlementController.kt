@@ -14,6 +14,8 @@ data class ResellerSettlementState(
     val loading: Boolean = false,
     val overview: ResellerSettlementOverview? = null,
     val disputes: ResellerSettlementDisputePage? = null,
+    val payoutEvidence: com.mmbazaar.admin.feature.resellerbusiness.settlement.domain.ResellerPayoutEvidencePage? = null,
+    val statement: com.mmbazaar.admin.feature.resellerbusiness.settlement.domain.ResellerSettlementStatement? = null,
     val error: String? = null,
     val message: String? = null,
     val actionBusy: Boolean = false
@@ -34,9 +36,11 @@ class ResellerSettlementController(
             try {
                 val overview = repository.load()
                 val disputes = repository.loadDisputes()
+                val evidence = repository.loadPayoutEvidence()
                 mutable.value = ResellerSettlementState(
                     overview = overview,
                     disputes = disputes,
+                    payoutEvidence = evidence,
                     message = "সেটেলমেন্ট লেজার ও dispute queue রিফ্রেশ হয়েছে।"
                 )
             } catch (cancelled: kotlinx.coroutines.CancellationException) {
@@ -46,6 +50,53 @@ class ResellerSettlementController(
                     loading = false,
                     error = failure.message ?: "সেটেলমেন্ট তথ্য লোড হয়নি।"
                 )
+            }
+        }
+    }
+
+
+    fun registerPayoutEvidence(payoutId: String, evidenceType: String, reference: String, description: String, privateObjectPath: String) {
+        if (mutable.value.actionBusy) return
+        scope.launch {
+            mutable.value = mutable.value.copy(actionBusy = true, error = null, message = null)
+            try {
+                repository.registerPayoutEvidence(payoutId,evidenceType,reference,description,privateObjectPath)
+                mutable.value = mutable.value.copy(actionBusy = false, message = "Payout evidence reference জমা হয়েছে।")
+                load()
+            } catch (cancelled: kotlinx.coroutines.CancellationException) {
+                throw cancelled
+            } catch (failure: Exception) {
+                mutable.value = mutable.value.copy(actionBusy = false, error = failure.message ?: "Evidence জমা হয়নি।")
+            }
+        }
+    }
+
+    fun reviewPayoutEvidence(id: String, expectedStatus: String, decision: String, reason: String) {
+        if (mutable.value.actionBusy) return
+        scope.launch {
+            mutable.value = mutable.value.copy(actionBusy = true, error = null, message = null)
+            try {
+                repository.reviewPayoutEvidence(id,expectedStatus,decision,reason)
+                mutable.value = mutable.value.copy(actionBusy = false, message = "Evidence review সংরক্ষিত হয়েছে।")
+                load()
+            } catch (cancelled: kotlinx.coroutines.CancellationException) {
+                throw cancelled
+            } catch (failure: Exception) {
+                mutable.value = mutable.value.copy(actionBusy = false, error = failure.message ?: "Evidence review হয়নি।")
+            }
+        }
+    }
+
+    fun loadStatement(resellerId: String) {
+        scope.launch {
+            mutable.value = mutable.value.copy(loading = true, error = null, message = null)
+            try {
+                val statement = repository.loadStatement(resellerId)
+                mutable.value = mutable.value.copy(loading = false, statement = statement, message = "Read-only settlement statement তৈরি হয়েছে।")
+            } catch (cancelled: kotlinx.coroutines.CancellationException) {
+                throw cancelled
+            } catch (failure: Exception) {
+                mutable.value = mutable.value.copy(loading = false, error = failure.message ?: "Statement তৈরি হয়নি।")
             }
         }
     }
