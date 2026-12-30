@@ -96,7 +96,6 @@ class SupplierBusinessWorkspaceActivity : Activity() {
             setPadding(0, dp(22), 0, dp(10))
             letterSpacing = .08f
         })
-        val principal = (app.authRuntime?.sessionCoordinator?.state as? AdminSessionState.Authenticated)?.principal
         if (routeAllowed("supplier.profiles.list") || routeAllowed("supplier.catalogue.list")) {
             page.addView(moduleCard("সাপ্লায়ার ব্যবস্থাপনা", "Supplier profile, contact ও source configuration") {
                 open(SupplierManagementActivity::class.java)
@@ -143,7 +142,7 @@ class SupplierBusinessWorkspaceActivity : Activity() {
                 var totalOrders: Int? = null
                 var pendingOrders: Int? = null
                 var unrecordedOrders: Int? = null
-                if (AdminAccessPolicy.allows(principal, AdminAction.MANAGE_ORDERS)) {
+                if (routeAllowed("supplier.orders.queue")) {
                     var offset = 0
                     var total = 0
                     var pending = 0
@@ -236,8 +235,7 @@ class SupplierBusinessWorkspaceActivity : Activity() {
         })
         drawerSection(content, "OVERVIEW")
         drawerItem(content, "ড্যাশবোর্ড", "supplier.dashboard.home", true) { dialog.dismiss() }
-        val principal = (app.authRuntime?.sessionCoordinator?.state as? AdminSessionState.Authenticated)?.principal
-        if (AdminAccessPolicy.allows(principal, AdminAction.MANAGE_PRODUCTS)) {
+        if (routeAllowed("supplier.profiles.list") || routeAllowed("supplier.catalogue.list")) {
             drawerSection(content, "SUPPLIER OPERATIONS")
             drawerItem(content, "সাপ্লায়ার ব্যবস্থাপনা", "supplier.profiles.list") {
                 dialog.dismiss(); open(SupplierManagementActivity::class.java)
@@ -252,7 +250,7 @@ class SupplierBusinessWorkspaceActivity : Activity() {
                 dialog.dismiss(); open(SupplierOrdersActivity::class.java)
             }
         }
-        if (AdminAccessPolicy.allows(principal, AdminAction.MANAGE_FINANCE)) {
+        if (routeAllowed("supplier.finance.overview")) {
             drawerSection(content, "FINANCE")
             drawerItem(content, "Supplier Finance", "supplier.finance.overview") {
                 dialog.dismiss(); open(SupplierFinanceActivity::class.java)
