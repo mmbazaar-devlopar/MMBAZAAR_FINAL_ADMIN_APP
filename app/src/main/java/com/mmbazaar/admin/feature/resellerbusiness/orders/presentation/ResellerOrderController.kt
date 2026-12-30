@@ -56,8 +56,14 @@ class ResellerOrderController(
                 reference = reference.trim(),
                 note = note.trim()
             )
-            val pending = collectionRequests[orderId]
-                ?.takeIf { it.payload == payload }
+            val existing = collectionRequests[orderId]
+            if (existing?.writeSucceededAwaitingRefresh == true && existing.payload != payload) {
+                mutable.value = mutable.value.copy(
+                    error = "আগের কালেকশন সংরক্ষিত হতে পারে। ডুপ্লিকেট এড়াতে একই তথ্য দিয়ে রিফ্রেশ/রিট্রাই করুন।"
+                )
+                return@launch
+            }
+            val pending = existing?.takeIf { it.payload == payload }
                 ?: PendingCollectionRequest(payload, UUID.randomUUID().toString())
             collectionRequests[orderId] = pending
 
@@ -81,6 +87,7 @@ class ResellerOrderController(
                 return@launch
             }
 
+            collectionRequests[orderId] = pending.copy(writeSucceededAwaitingRefresh = true)
             val current = mutable.value
             try {
                 val page = repository.load(current.search, current.limit, current.offset)
@@ -115,8 +122,14 @@ class ResellerOrderController(
         request?.cancel()
         request = scope.launch {
             val payload = ReviewPayload(decision, evidenceNote.trim())
-            val pending = reviewRequests[collectionEventId]
-                ?.takeIf { it.payload == payload }
+            val existing = reviewRequests[collectionEventId]
+            if (existing?.writeSucceededAwaitingRefresh == true && existing.payload != payload) {
+                mutable.value = mutable.value.copy(
+                    error = "আগের যাচাই সংরক্ষিত হতে পারে। ডুপ্লিকেট/বিরোধ এড়াতে একই সিদ্ধান্ত ও প্রমাণ দিয়ে রিট্রাই করুন।"
+                )
+                return@launch
+            }
+            val pending = existing?.takeIf { it.payload == payload }
                 ?: PendingReviewRequest(payload, UUID.randomUUID().toString())
             reviewRequests[collectionEventId] = pending
 
@@ -138,6 +151,7 @@ class ResellerOrderController(
                 return@launch
             }
 
+            reviewRequests[collectionEventId] = pending.copy(writeSucceededAwaitingRefresh = true)
             try {
                 val current = mutable.value
                 val page = repository.load(current.search, current.limit, current.offset)
@@ -205,7 +219,8 @@ class ResellerOrderController(
 
     private data class PendingCollectionRequest(
         val payload: CollectionPayload,
-        val requestId: String
+        val requestId: String,
+        val writeSucceededAwaitingRefresh: Boolean = false
     )
 
     private data class ReviewPayload(
@@ -215,6 +230,7 @@ class ResellerOrderController(
 
     private data class PendingReviewRequest(
         val payload: ReviewPayload,
-        val requestId: String
+        val requestId: String,
+        val writeSucceededAwaitingRefresh: Boolean = false
     )
 }
