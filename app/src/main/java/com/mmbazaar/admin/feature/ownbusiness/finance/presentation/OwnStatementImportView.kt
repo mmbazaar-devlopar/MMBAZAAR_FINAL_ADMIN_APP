@@ -149,11 +149,14 @@ class OwnStatementImportView(
         renderCollisionGroup(state.statementCollisionGroup, state.statementCollisionLoading, state.statementCollisionError)
     }
 
-    private var renderedImportId: String? = null
+    private var renderedImportFingerprint: String? = null
 
     private fun renderImport(imported: OwnStatementImport?) {
-        if (imported?.importId == renderedImportId) return
-        renderedImportId = imported?.importId
+        val fingerprint = imported?.let { item ->
+            item.importId + item.rows.joinToString(separator = "|") { row -> row.rowId + ":" + row.matchStatus + ":" + row.candidateRemainingAmount }
+        }
+        if (fingerprint == renderedImportFingerprint) return
+        renderedImportFingerprint = fingerprint
         rows.removeAllViews()
         if (imported == null) return
         val money = NumberFormat.getCurrencyInstance(Locale("bn", "BD"))
