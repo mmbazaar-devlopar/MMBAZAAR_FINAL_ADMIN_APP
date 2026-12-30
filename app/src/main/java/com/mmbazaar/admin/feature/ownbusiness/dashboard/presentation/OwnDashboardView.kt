@@ -106,7 +106,7 @@ class OwnDashboardView(context: android.content.Context) : ScrollView(context) {
         metrics.addView(sectionTitle("গ্রাহক বিশ্লেষণ", "শুধু Own Business অর্ডার ইতিহাস"), verticalParams(8))
         metrics.addView(metricGrid(listOf(
             Triple("মোট গ্রাহক", snapshot.customerCount.toString(), BLUE),
-            Triple("নতুন গ্রাহক • ৩০ দিন", snapshot.newCustomerCount30d.toString(), TEAL),
+            Triple("নতুন গ্রাহক • ৩০ দিন", snapshot.newCustomerCount30d?.toString() ?: "তথ্য নেই", MUTED),
             Triple("পুনরায় অর্ডারকারী", snapshot.repeatCustomerCount.toString(), PURPLE)
         )), verticalParams(10))
         val topCustomer = snapshot.topCustomer?.let {
