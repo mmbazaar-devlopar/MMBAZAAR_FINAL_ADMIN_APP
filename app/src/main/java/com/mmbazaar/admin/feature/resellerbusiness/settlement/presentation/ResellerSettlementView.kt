@@ -148,7 +148,7 @@ class ResellerSettlementView(
                 policy == null -> "Review-age policy লোড হয়নি।"
                 !policy.configured -> "কোনো review-age threshold নির্ধারিত নেই। Finance admin-কে ব্যবসায়িক ও আইনগত নীতির সঙ্গে মিলিয়ে threshold নির্ধারণ করতে হবে।"
                 else -> "Manual review threshold: ${policy.reviewAfterDays} দিন · Review due: ${policy.reviewDueCount}টি evidence"
-            } + (policy?.notice?.let { "\\n$it" } ?: "")
+            } + (policy?.notice?.let { "\n$it" } ?: "")
         ))
         if (policy?.configured == true && policy.changeReason.isNotBlank()) {
             body.addView(label("সর্বশেষ policy পরিবর্তন: ${policy.updatedAt} · কারণ: ${policy.changeReason}"))
@@ -172,9 +172,9 @@ class ResellerSettlementView(
                         addView(title("Review due · ${due.ageDays} দিন"))
                         addView(label(
                             "${due.resellerName} · ${due.evidenceType} · ${due.status}" +
-                            "\\nPayout: ${due.payoutId}" +
-                            "\\nEvidence: ${due.evidenceId}" +
-                            "\\nCreated: ${due.createdAt}"
+                            "\nPayout: ${due.payoutId}" +
+                            "\nEvidence: ${due.evidenceId}" +
+                            "\nCreated: ${due.createdAt}"
                         ))
                     })
                 }
@@ -197,7 +197,7 @@ class ResellerSettlementView(
                     ))
                     addView(label(
                         "${event.createdAt} · Actor: ${event.actorId}" +
-                        "\\nকারণ: ${event.reason}"
+                        "\nকারণ: ${event.reason}"
                     ))
                 })
             }
