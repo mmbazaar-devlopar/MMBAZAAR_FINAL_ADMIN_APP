@@ -8,7 +8,7 @@
 
 | Team / Chat | Assigned branch | Current task | State | Claimed files | Handoff / PR |
 |---|---|---|---|---|---|
-| Own Business / 1 | `team/own-business` | OWN-001 follow-up: correct anonymous-customer grouping and authoritative repeat-customer count in dashboard analytics | IN PROGRESS (2026-12-30 16:31 Asia/Dhaka) | `app/src/main/java/com/mmbazaar/admin/feature/ownbusiness/dashboard/domain/OwnDashboardSnapshot.kt`; `app/src/test/java/com/mmbazaar/admin/feature/ownbusiness/dashboard/domain/OwnDashboardSnapshotTest.kt` | Own-only domain change; PR #1 remains separate and draft; hand off new commit in updated PR/branch |
+| Own Business / 1 | `team/own-business` | OWN-001 follow-up: anonymous-customer aggregation corrected; repeat count now uses authoritative Own customer projection | REVIEW (2026-12-30 16:33 Asia/Dhaka) | `app/src/main/java/com/mmbazaar/admin/feature/ownbusiness/dashboard/domain/OwnDashboardSnapshot.kt`; `app/src/test/java/com/mmbazaar/admin/feature/ownbusiness/dashboard/domain/OwnDashboardSnapshotTest.kt` | Included in PR #1 draft; CI pending for latest branch head |
 | Supplier / 2 | `team/supplier` | Select earliest incomplete unblocked Supplier capability from tracker | AVAILABLE | None | None |
 | Reseller / 3 | `team/reseller` | Resume RES-COL-001 acceptance tests and collection contract verification, then next unblocked Reseller capability | AVAILABLE | None | None |
 | Backend & Security / 4 | `team/backend-security` | Review Reseller collection migration/RPC/RLS and identify next backend-owned task | AVAILABLE | None | None |
