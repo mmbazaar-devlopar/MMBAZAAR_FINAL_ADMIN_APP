@@ -40,7 +40,8 @@ declare
   v_policy public.reseller_payout_evidence_review_policy%rowtype;
   v_configured boolean := false;
   v_due bigint := 0;
-  v_queue jsonb := '[]'::jsonb;\n  v_events jsonb := '[]'::jsonb;
+  v_queue jsonb := '[]'::jsonb;
+  v_events jsonb := '[]'::jsonb;
   v_offset integer := greatest(coalesce(p_offset,0),0);
   v_limit integer := least(greatest(coalesce(p_limit,50),1),100);
   v_status text := lower(coalesce(nullif(btrim(p_status),''),'all'));
@@ -107,7 +108,8 @@ begin
     'configured',v_configured,
     'review_after_days',case when v_configured then v_policy.review_after_days else null end,
     'review_due_count',v_due,
-    'review_queue',v_queue,\n    'policy_events',v_events,
+    'review_queue',v_queue,
+    'policy_events',v_events,
     'review_queue_offset',v_offset,
     'review_queue_limit',v_limit,
     'review_queue_has_more',(v_offset + jsonb_array_length(v_queue)) < v_due,
