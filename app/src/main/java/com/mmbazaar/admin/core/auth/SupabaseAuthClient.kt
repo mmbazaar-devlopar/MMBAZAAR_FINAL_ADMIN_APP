@@ -260,15 +260,8 @@ class SupabaseAuthClient(
 
     override suspend fun currentSessionInfo(): AdminSessionInfo? = sessionMutex.withLock {
         val tokens = tokenStore.read() ?: return@withLock null
-        val claims = runCatching {
-            val parts = tokens.accessToken.split('.')
-            require(parts.size == 3) { "Access token is not a JWT" }
-            val payload = Base64.decode(
-                parts[1],
-                Base64.URL_SAFE or Base64.NO_WRAP or Base64.NO_PADDING
-            )
-            JSONObject(String(payload, StandardCharsets.UTF_8)).also { payload.fill(0) }
-        }.getOrNull() ?: return@withLock null
+        val claims = runCatching { decodeAccessTokenClaims(tokens.accessToken) }
+            .getOrNull() ?: return@withLock null
 
         val sessionId = claims.optString("session_id").trim()
         if (sessionId.isBlank()) return@withLock null
@@ -289,6 +282,53 @@ class SupabaseAuthClient(
             assuranceLevel = claims.optString("aal").trim(),
             authenticationMethods = methods
         )
+    }
+
+
+    override suspend fun currentMfaStatus(): AdminMfaStatus? = sessionMutex.withLock {
+        val response = authenticatedRequest("GET", "/auth/v1/factors") ?: return@withLock null
+        val payload = JSONObject(response.body)
+        val all = payload.optJSONArray("all") ?: JSONArray().apply {
+            listOf("totp", "phone").forEach { key ->
+                val rows = payload.optJSONArray(key) ?: JSONArray()
+                for (index in 0 until rows.length()) rows.optJSONObject(index)?.let(::put)
+            }
+        }
+        val factors = buildList {
+            for (index in 0 until all.length()) {
+                val factor = all.optJSONObject(index) ?: continue
+                val id = factor.optString("id").trim()
+                if (id.isBlank()) continue
+                add(
+                    AdminMfaFactor(
+                        factorId = id,
+                        factorType = factor.optString("factor_type", factor.optString("type")).trim(),
+                        status = factor.optString("status").trim().lowercase(),
+                        friendlyName = factor.optString("friendly_name").trim(),
+                        createdAt = factor.optString("created_at").trim()
+                    )
+                )
+            }
+        }
+        val claims = tokenStore.read()?.let { runCatching { decodeAccessTokenClaims(it.accessToken) }.getOrNull() }
+        AdminMfaStatus(
+            currentAssuranceLevel = claims?.optString("aal").orEmpty(),
+            factors = factors
+        )
+    }
+
+    private fun decodeAccessTokenClaims(accessToken: String): JSONObject {
+        val parts = accessToken.split('.')
+        require(parts.size == 3) { "Access token is not a JWT" }
+        val payload = Base64.decode(
+            parts[1],
+            Base64.URL_SAFE or Base64.NO_WRAP or Base64.NO_PADDING
+        )
+        return try {
+            JSONObject(String(payload, StandardCharsets.UTF_8))
+        } finally {
+            payload.fill(0)
+        }
     }
 
     override suspend fun signOutOtherSessions() = sessionMutex.withLock {
