@@ -291,7 +291,10 @@ class SupabaseAuthClient(
         val all = payload.optJSONArray("all") ?: JSONArray().apply {
             listOf("totp", "phone").forEach { key ->
                 val rows = payload.optJSONArray(key) ?: JSONArray()
-                for (index in 0 until rows.length()) rows.optJSONObject(index)?.let(::put)
+                for (index in 0 until rows.length()) {
+                    val factor = rows.optJSONObject(index)
+                    if (factor != null) put(factor)
+                }
             }
         }
         val factors = buildList {
