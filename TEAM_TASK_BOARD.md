@@ -8,7 +8,7 @@
 
 | Team / Chat | Assigned branch | Current task | State | Claimed files | Handoff / PR |
 |---|---|---|---|---|---|
-| Own Business / 1 | `team/own-business` | OWN-001: add a concise recent Own orders panel using existing attributed order projection; no new financial interpretation | IN PROGRESS (2026-12-30 16:27 Asia/Dhaka) | `app/src/main/java/com/mmbazaar/admin/feature/ownbusiness/dashboard/domain/OwnDashboardSnapshot.kt`; `app/src/main/java/com/mmbazaar/admin/feature/ownbusiness/dashboard/presentation/OwnDashboardView.kt` | Depends only on existing OwnOrder read model; expected PR to main after source update |
+| Own Business / 1 | `team/own-business` | OWN-001: recent Own orders panel implemented; awaiting PR review | REVIEW (2026-12-30 16:29 Asia/Dhaka) | `app/src/main/java/com/mmbazaar/admin/feature/ownbusiness/dashboard/domain/OwnDashboardSnapshot.kt`; `app/src/main/java/com/mmbazaar/admin/feature/ownbusiness/dashboard/presentation/OwnDashboardView.kt` | PR pending; source not tested per current owner instruction |
 | Supplier / 2 | `team/supplier` | Select earliest incomplete unblocked Supplier capability from tracker | AVAILABLE | None | None |
 | Reseller / 3 | `team/reseller` | Resume RES-COL-001 acceptance tests and collection contract verification, then next unblocked Reseller capability | AVAILABLE | None | None |
 | Backend & Security / 4 | `team/backend-security` | Review Reseller collection migration/RPC/RLS and identify next backend-owned task | AVAILABLE | None | None |
