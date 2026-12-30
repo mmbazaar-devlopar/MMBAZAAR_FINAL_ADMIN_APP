@@ -342,7 +342,52 @@ class SupabaseAuthClient(
         if (response.statusCode !in 200..299) {
             throw SupabaseHttpException(response.statusCode, "Other sessions could not be revoked")
         }
+
+        val currentTokens = tokenStore.read() ?: throw IllegalStateException("Current session disappeared after revocation")
+        val sessionId = decodeAccessTokenClaims(currentTokens.accessToken).optString("session_id").trim()
+        require(sessionId.isNotBlank()) { "Current session ID is unavailable for security audit correlation" }
+        val audit = authenticatedRequest(
+            method = "POST",
+            pathAndQuery = "/rest/v1/rpc/admin_record_security_event",
+            body = JSONObject()
+                .put("p_request_id", java.util.UUID.randomUUID().toString())
+                .put("p_event_type", "other_sessions_revoked")
+                .put("p_session_id", sessionId)
+                .put("p_detail", "Other Supabase Auth sessions revoked; current session retained.")
+                .toString()
+        ) ?: throw IOException("Other sessions were revoked, but the security audit event could not be saved.")
+        if (audit.statusCode !in 200..299) {
+            throw IOException("Other sessions were revoked, but the security audit event could not be saved.")
+        }
     }
+
+    override suspend fun recentSecurityEvents(limit: Int): List<AdminSecurityEvent> =
+        sessionMutex.withLock {
+            require(limit in 1..100)
+            val response = authenticatedRequest(
+                method = "POST",
+                pathAndQuery = "/rest/v1/rpc/admin_get_security_events",
+                body = JSONObject().put("p_limit", limit).toString()
+            ) ?: return@withLock emptyList()
+            val rows = JSONObject(response.body).optJSONArray("events") ?: JSONArray()
+            buildList {
+                for (index in 0 until rows.length()) {
+                    val row = rows.optJSONObject(index) ?: continue
+                    val id = row.optString("event_id").trim()
+                    if (id.isBlank()) continue
+                    add(
+                        AdminSecurityEvent(
+                            eventId = id,
+                            eventType = row.optString("event_type").trim(),
+                            sessionId = row.optString("session_id").trim(),
+                            detail = row.optString("detail").trim(),
+                            actorId = row.optString("actor_id").trim(),
+                            createdAt = row.optString("created_at").trim()
+                        )
+                    )
+                }
+            }
+        }
 
     override suspend fun findUserAccessProfile(userId: String): UserAccessProfile? =
         sessionMutex.withLock {
