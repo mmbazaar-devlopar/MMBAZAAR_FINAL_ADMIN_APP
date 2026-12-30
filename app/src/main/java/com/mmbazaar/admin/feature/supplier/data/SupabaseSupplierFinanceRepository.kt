@@ -9,11 +9,13 @@ import com.mmbazaar.admin.feature.supplier.domain.SupplierFinanceCandidate
 import com.mmbazaar.admin.feature.supplier.domain.SupplierFinanceRepository
 import com.mmbazaar.admin.feature.supplier.domain.SupplierFinanceSnapshot
 import com.mmbazaar.admin.feature.supplier.domain.SupplierRemittance
+import com.mmbazaar.admin.feature.supplier.domain.SupplierRemittanceEvidence
 import com.mmbazaar.admin.feature.supplier.domain.SupplierRemittanceAllocation
 import com.mmbazaar.admin.feature.supplier.domain.SupplierRepository
 import org.json.JSONArray
 import org.json.JSONObject
 import java.math.BigDecimal
+import java.security.MessageDigest
 
 /** Finance-RLS reads and guarded RPC writes for confirmed supplier accounting events. */
 class SupabaseSupplierFinanceRepository(
@@ -81,12 +83,34 @@ class SupabaseSupplierFinanceRepository(
         )
     }
 
-    override suspend fun recordRemittance(supplierId: String, amount: BigDecimal, method: String, transactionRef: String, note: String) {
-        require(amount > BigDecimal.ZERO) { "রেমিট্যান্সের পরিমাণ শূন্যের বেশি হতে হবে।" }
-        require(method in setOf("bkash", "nagad", "cash")) { "সমর্থিত পদ্ধতি: bKash, Nagad অথবা Cash।" }
+    override suspend fun recordRemittance(
+        supplierId: String,
+        amount: BigDecimal,
+        method: String,
+        transactionRef: String,
+        note: String
+    ) {
+        recordRemittanceIdempotent(
+            java.util.UUID.randomUUID().toString(), supplierId, amount, method, transactionRef, note
+        )
+    }
+
+    override suspend fun recordRemittanceIdempotent(
+        requestId: String,
+        supplierId: String,
+        amount: BigDecimal,
+        method: String,
+        transactionRef: String,
+        note: String
+    ) {
+        require(runCatching { java.util.UUID.fromString(requestId) }.isSuccess)
+        require(supplierId.isNotBlank() && amount > BigDecimal.ZERO && amount.scale() <= 2)
+        require(method in setOf("bkash", "nagad", "cash"))
+        require(transactionRef.trim().length <= 200 && note.trim().length <= 2000)
         executeRpc(
-            "admin_record_supplier_remittance",
+            "admin_record_supplier_remittance_v2",
             JSONObject()
+                .put("p_request_id", requestId)
                 .put("p_supplier_id", supplierId)
                 .put("p_amount", amount.toPlainString())
                 .put("p_method", method)
@@ -94,6 +118,129 @@ class SupabaseSupplierFinanceRepository(
                 .put("p_note", note.trim())
         )
     }
+
+    override suspend fun fetchRemittanceEvidence(remittanceId: String): List<SupplierRemittanceEvidence> {
+        require(remittanceId.isNotBlank())
+        val response = gateway.executeAuthenticated(
+            AuthenticatedSupabaseRequest(
+                "POST",
+                "/rest/v1/rpc/admin_get_supplier_remittance_evidence",
+                JSONObject().put("p_remittance_id", remittanceId).toString()
+            )
+        )
+        requireSuccess(response.statusCode)
+        val rows = JSONObject(response.body).optJSONArray("evidence") ?: JSONArray()
+        return buildList {
+            for (index in 0 until rows.length()) {
+                val row = rows.optJSONObject(index) ?: continue
+                if (row.optString("id").isBlank()) continue
+                add(mapRemittanceEvidence(row))
+            }
+        }
+    }
+
+    override suspend fun uploadRemittanceEvidence(
+        remittanceId: String,
+        supplierId: String,
+        fileName: String,
+        mimeType: String,
+        bytes: ByteArray,
+        evidenceType: String,
+        note: String
+    ): SupplierRemittanceEvidence {
+        require(runCatching { java.util.UUID.fromString(remittanceId) }.isSuccess)
+        require(supplierId.isNotBlank() && fileName.isNotBlank() && fileName.length <= 240)
+        require(mimeType.lowercase() in ALLOWED_EVIDENCE_MIME)
+        require(bytes.isNotEmpty() && bytes.size <= MAX_EVIDENCE_BYTES)
+        require(evidenceType in ALLOWED_REMITTANCE_EVIDENCE_TYPES && note.length <= 2000)
+        val safeName = fileName.substringAfterLast('/').substringAfterLast('\\')
+            .replace(Regex("[^A-Za-z0-9._-]"), "_").trim('.', '_').take(80).ifBlank { "evidence" }
+        val sha256 = MessageDigest.getInstance("SHA-256").digest(bytes)
+            .joinToString("") { "%02x".format(it) }
+        val cleanNote = note.trim()
+        val requestMaterial = listOf(
+            remittanceId, supplierId, safeName, mimeType.lowercase(), sha256, evidenceType, cleanNote
+        ).joinToString("|")
+        val requestId = java.util.UUID.nameUUIDFromBytes(
+            requestMaterial.toByteArray(Charsets.UTF_8)
+        ).toString()
+        val objectPath = "supplier-remittances/$remittanceId/${requestId}_${sha256}_$safeName"
+        val encodedPath = objectPath.split('/').joinToString("/") {
+            java.net.URLEncoder.encode(it, "UTF-8").replace("+", "%20")
+        }
+        val upload = gateway.executeAuthenticated(
+            AuthenticatedSupabaseRequest(
+                method = "POST",
+                pathAndQuery = "/storage/v1/object/supplier-remittance-evidence/$encodedPath",
+                headers = mapOf(
+                    "Content-Type" to mimeType.lowercase(),
+                    "Cache-Control" to "private, max-age=0",
+                    "x-upsert" to "false"
+                ),
+                bodyBytes = bytes
+            )
+        )
+        val existingObject = upload.statusCode == 409 ||
+            (upload.statusCode == 400 && upload.body.contains("already exists", ignoreCase = true))
+        if (upload.statusCode !in 200..299 && !existingObject) {
+            throw SupabaseHttpException(upload.statusCode, "Supplier remittance evidence upload failed.")
+        }
+        val verification = gateway.executeAuthenticated(
+            AuthenticatedSupabaseRequest(
+                method = "POST",
+                pathAndQuery = "/functions/v1/supplier-remittance-evidence-verify",
+                body = JSONObject()
+                    .put("request_id", requestId)
+                    .put("remittance_id", remittanceId)
+                    .put("supplier_id", supplierId)
+                    .put("storage_object_path", objectPath)
+                    .put("file_name", safeName)
+                    .put("mime_type", mimeType.lowercase())
+                    .put("sha256", sha256)
+                    .put("evidence_type", evidenceType)
+                    .put("note", cleanNote)
+                    .toString()
+            )
+        )
+        requireSuccess(verification.statusCode)
+        val evidence = JSONObject(verification.body).optJSONObject("evidence")
+            ?: throw IllegalStateException("Supplier remittance evidence response is incomplete.")
+        return mapRemittanceEvidence(evidence)
+    }
+
+    override suspend fun createRemittanceEvidenceSignedUrl(objectPath: String): String {
+        require(objectPath.startsWith("supplier-remittances/") && !objectPath.contains(".."))
+        val encodedPath = objectPath.split('/').joinToString("/") {
+            java.net.URLEncoder.encode(it, "UTF-8").replace("+", "%20")
+        }
+        val response = gateway.executeAuthenticated(
+            AuthenticatedSupabaseRequest(
+                "POST",
+                "/storage/v1/object/sign/supplier-remittance-evidence/$encodedPath",
+                JSONObject().put("expiresIn", 120).toString()
+            )
+        )
+        requireSuccess(response.statusCode)
+        val signed = JSONObject(response.body).optString("signedURL").trim()
+        require(signed.isNotBlank()) { "Supplier remittance evidence signed URL is missing." }
+        return signed
+    }
+
+    private fun mapRemittanceEvidence(row: JSONObject) = SupplierRemittanceEvidence(
+        evidenceId = row.optString("id").trim(),
+        remittanceId = row.optString("remittance_id").trim(),
+        supplierId = row.optString("supplier_id").trim(),
+        evidenceType = row.optString("evidence_type").trim(),
+        fileName = row.optString("file_name").trim(),
+        mimeType = row.optString("mime_type").trim(),
+        byteSize = row.optLong("byte_size", 0L).coerceAtLeast(0L),
+        sha256 = row.optString("sha256").trim(),
+        storageObjectPath = row.optString("storage_object_path").trim(),
+        note = row.optString("note").trim(),
+        verifiedAt = row.optString("verified_at").trim(),
+        uploadedBy = row.optString("uploaded_by").trim(),
+        createdAt = row.optString("created_at").trim()
+    )
 
     override suspend fun allocateRemittance(remittanceId: String, earnedProfitId: String, amount: BigDecimal) {
         require(amount > BigDecimal.ZERO) { "বরাদ্দের পরিমাণ শূন্যের বেশি হতে হবে।" }
