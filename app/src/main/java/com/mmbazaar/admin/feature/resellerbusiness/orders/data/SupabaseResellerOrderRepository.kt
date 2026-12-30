@@ -9,6 +9,7 @@ import com.mmbazaar.admin.feature.resellerbusiness.orders.domain.ResellerCustome
 import org.json.JSONArray
 import org.json.JSONObject
 import java.math.BigDecimal
+import java.util.UUID
 
 class SupabaseResellerOrderRepository(
     private val gateway: AuthenticatedSupabaseRestGateway
@@ -57,7 +58,8 @@ class SupabaseResellerOrderRepository(
         amount: BigDecimal,
         paymentMethod: String,
         reference: String,
-        note: String
+        note: String,
+        clientRequestId: String
     ) {
         val args = JSONObject()
             .put("p_order_id", orderId)
@@ -65,6 +67,7 @@ class SupabaseResellerOrderRepository(
             .put("p_payment_method", paymentMethod)
             .put("p_reference", reference)
             .put("p_note", note)
+            .put("p_client_request_id", clientRequestId)
         val response = gateway.executeAuthenticated(
             AuthenticatedSupabaseRequest(
                 "POST", "/rest/v1/rpc/admin_record_reseller_customer_collection", args.toString()
@@ -94,7 +97,11 @@ class SupabaseResellerOrderRepository(
                 paymentMethod = item.optString("payment_method"),
                 reference = item.optString("reference"),
                 note = item.optString("note"),
-                receivedAt = item.optString("received_at")
+                receivedAt = item.optString("received_at"),
+                verificationStatus = item.optString("verification_status", "pending_verification"),
+                reviewedAt = item.optString("reviewed_at"),
+                reviewedBy = item.optString("reviewed_by"),
+                verificationNote = item.optString("verification_note")
             )
         }
         val itemRows = json.getJSONArray("items")
