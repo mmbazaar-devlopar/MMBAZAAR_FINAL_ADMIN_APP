@@ -346,3 +346,8 @@
 - Reworked the login palette around midnight navy, cool silver-blue and clean white surfaces.
 - Increased key login card, field and action borders to 2dp.
 - Preserved authentication and biometric behavior.
+
+
+## 2026-12-30 — Dashboard header card depth
+- Made the post-login brand header card appear thicker and more raised with a 3dp silver border, restrained surface gradient and increased elevation.
+- Kept its existing layout dimensions and all header actions/navigation unchanged. Not build-verified.
