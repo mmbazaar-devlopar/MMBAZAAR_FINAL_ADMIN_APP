@@ -317,7 +317,8 @@ class SupabaseAuthClient(
                     pathAndQuery = pathAndQuery,
                     accessToken = tokens.accessToken,
                     body = body,
-                    headers = headers
+                    headers = headers,
+                    bodyBytes = bodyBytes
                 )
             )
         }
