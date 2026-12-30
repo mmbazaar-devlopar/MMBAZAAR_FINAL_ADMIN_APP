@@ -378,3 +378,9 @@
 - Added a larger chart canvas, layered chart-area visuals, smoothed model lines, point highlights, a model-count badge and a dedicated legend surface.
 - Preserved the chart's structural-only meaning; no operational sales or revenue data was invented.
 - Build/device verification pending.
+
+
+## 2026-12-30 — Dashboard icon-only bottom navigation
+- Removed visible labels and divider lines, then evenly centered the five destinations within the unchanged bottom-navigation card.
+- Increased icon drawing size and added a subtle active Home background; retained destination accessibility labels and all existing click/permission behavior.
+- No build or device verification performed under the current owner pause.
