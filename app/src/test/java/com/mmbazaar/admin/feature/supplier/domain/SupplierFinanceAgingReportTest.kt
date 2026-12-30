@@ -74,6 +74,24 @@ class SupplierFinanceAgingReportTest {
         assertFalse(csv.contains("SUPPLIER_COD_AS_CASH"))
     }
 
+    @Test
+    fun statementNeutralizesFormulaAfterControlOrBomPrefix() {
+        val snapshot = SupplierFinanceSnapshot(
+            suppliers = listOf(profile("supplier-1", "\u0001=HYPERLINK(\"https://example.invalid\",\"x\")")),
+            candidates = emptyList(),
+            earnedProfits = emptyList(),
+            remittances = listOf(
+                SupplierRemittance("r1", "supplier-1", BigDecimal("1"), "manual", "", "\uFEFF+SUM(1,1)", "2026-12-10")
+            ),
+            allocations = emptyList(),
+            deliveryExpenses = emptyList()
+        )
+
+        val csv = SupplierFinanceAgingReport.statementCsv(snapshot)
+
+        assertTrue(csv.contains("\"'\u0001=HYPERLINK("))
+        assertTrue(csv.contains("\"'\uFEFF+SUM(1,1)\""))
+    }
     private fun snapshot(profit: SupplierEarnedProfit) = SupplierFinanceSnapshot(
         listOf(profile("supplier-1", "Supplier")), emptyList(), listOf(profit),
         emptyList(), emptyList(), emptyList()
