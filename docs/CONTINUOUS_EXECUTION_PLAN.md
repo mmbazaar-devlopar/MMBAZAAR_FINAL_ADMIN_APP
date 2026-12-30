@@ -102,3 +102,13 @@ Preserve current repository safety and production approval gates. Verification i
 ## Production-readiness execution gates (2026-12-30)
 
 Use docs/PRODUCTION_READINESS_AND_AUTONOMOUS_DELIVERY.md as the execution contract. For each active module, complete the whole safe vertical slice, run relevant local tests/lint/compile/build checks, fix regressions caused by the work, and record exact evidence. Keep the tracker granular by capability and distinguish CODE COMPLETE / NOT VERIFIED from VERIFIED and ACCEPTED. Production deployment/release, destructive production changes and unresolved owner-only business decisions remain approval-gated. At runtime end, leave a reproducible checkpoint and exact next task.
+
+## Owner's full-scope authorization (2026-12-30)
+
+The owner has granted complete MM BAZAAR project authority and explicitly directed that routine permission must not be requested again. This supersedes earlier wording in this plan that required repeated owner approval for normal project operations.
+
+Agents may autonomously implement and commit code/docs, run CI/tests/lint/builds, package APKs, apply required additive production migrations and deploy project components in the approved ecosystem after exact-change review, backup/recovery preparation, security checks and applicable verification. Preserve production data and prefer reversible/idempotent changes. Do not create avoidable data loss.
+
+The owner approved the following Reseller rules: WhatsApp intake requires a verified registered reseller identity; customer collection remains Pending Verification until payment evidence is checked; payout eligibility requires a Delivered Order and Reconciled Collection; no automatic return/refund/deduction is allowed without a separately supported rule.
+
+Do not request routine permission again. Missing credentials/provider access or genuinely undefined business-policy facts remain narrow technical/policy blockers. Do not incur new paid-service charges, expose secrets, bypass security controls or invent financial rules. See `docs/OWNER_AUTHORIZATION_AND_EXECUTION_POLICY.md` for the complete binding authorization.

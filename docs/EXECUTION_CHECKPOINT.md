@@ -37,7 +37,7 @@
 - The 18 specialist responsibilities are coordinated review roles, not 18 independent hosted model instances.
 - ChatGPT continuation is invocation/schedule-based, not a 24/7 daemon.
 - No paid services, model API credentials or new secrets.
-- No production database migration, destructive data change, production deployment or APK publication without the required owner approval.
+- Required production migrations/deployments/APK publication are pre-authorized by the owner's 2026-12-30 full-scope directive, subject to backup/recovery, security and verification gates; avoid irreversible data loss.
 - Preserve strict Own/Supplier/Reseller code, data, permission and financial isolation.
 - Never mark a capability complete without implementation and verification evidence.
 
@@ -48,3 +48,13 @@
 3. Fix remaining test/lint failures without weakening tests or security.
 4. Resume the next dependency-safe incomplete capability recorded in the current handoff and tracker.
 5. Update this checkpoint with exact new HEAD, actual checks and next task.
+
+## Owner authorization update — 2026-12-30
+
+- Authorization source commit: `4230cd780cb33d7b2b12595dc7de3f7569774363`; full policy: `docs/OWNER_AUTHORIZATION_AND_EXECUTION_POLICY.md`.
+- Owner granted full-scope MM BAZAAR project authority and explicitly directed agents not to request routine permission again.
+- Required additive production migrations and project deployments are pre-authorized, subject to exact-change review, backups/recovery, security and verification. Preserve data and prefer reversible changes.
+- No new paid-service charges; no secrets in source/chat; no invented unresolved financial rules.
+- Three Reseller decisions approved: verified reseller identity for WhatsApp intake; collections remain Pending Verification until evidence is checked; payout requires Delivered Order and Reconciled Collection; no automatic refund/return/deduction without a supported rule.
+- Documentation-only authorization change; no production database migration or deployment was performed by this commit.
+- Reconciled main HEAD before this checkpoint update: `4230cd780cb33d7b2b12595dc7de3f7569774363`.
