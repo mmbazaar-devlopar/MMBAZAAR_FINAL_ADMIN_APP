@@ -67,7 +67,9 @@ declare
   v_order_id text;
   v_order_item_id uuid;
   v_accepted_total integer := 0;
+  v_returned_total integer := 0;
   v_already_recovered integer := 0;
+  v_already_received integer := 0;
 begin
   select r.source, r.order_id into v_source, v_order_id
   from own_business.order_stock_recovery_receipts r
@@ -84,18 +86,29 @@ begin
       using errcode = 'P0002';
   end if;
 
+  select coalesce(sum(ri.returned_quantity), 0)::integer into v_returned_total
+  from own_business.customer_returns r
+  join own_business.customer_return_items ri on ri.return_id = r.id
+  where r.order_id = v_order_id and ri.order_item_id = v_order_item_id;
+
   select coalesce(sum(qc.accepted_quantity), 0)::integer into v_accepted_total
   from own_business.customer_returns r
   join own_business.customer_return_items ri on ri.return_id = r.id
   join own_business.customer_return_qc qc on qc.return_item_id = ri.id
   where r.order_id = v_order_id and ri.order_item_id = v_order_item_id;
 
-  select coalesce(sum(ri.accepted_quantity), 0)::integer into v_already_recovered
+  select coalesce(sum(ri.received_quantity), 0)::integer,
+         coalesce(sum(ri.accepted_quantity), 0)::integer
+    into v_already_received, v_already_recovered
   from own_business.order_stock_recovery_items ri
   join own_business.order_stock_recovery_receipts r on r.id = ri.receipt_id
   where r.order_id = v_order_id and r.source = 'customer_return'
     and ri.consumption_link_id = new.consumption_link_id;
 
+  if new.received_quantity > (v_returned_total - v_already_received) then
+    raise exception 'Received stock cannot exceed total customer-return quantity'
+      using errcode = '23514';
+  end if;
   if new.accepted_quantity > (v_accepted_total - v_already_recovered) then
     raise exception 'Stock recovery cannot exceed customer-return QC accepted quantity'
       using errcode = '23514';
