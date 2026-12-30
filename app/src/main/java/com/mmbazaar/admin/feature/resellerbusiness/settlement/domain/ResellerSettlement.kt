@@ -42,6 +42,40 @@ data class ResellerSettlementPayout(
     val unallocatedAmount: BigDecimal
 )
 
+data class ResellerSettlementDisputeEvent(
+    val id: String,
+    val eventType: String,
+    val previousStatus: String,
+    val newStatus: String,
+    val note: String,
+    val actorId: String,
+    val createdAt: String
+)
+
+data class ResellerSettlementDispute(
+    val id: String,
+    val resellerId: String,
+    val resellerName: String,
+    val payableId: String,
+    val payoutId: String,
+    val subject: String,
+    val description: String,
+    val status: String,
+    val resolutionNote: String,
+    val submittedBy: String,
+    val reviewedBy: String,
+    val reviewedAt: String,
+    val createdAt: String,
+    val events: List<ResellerSettlementDisputeEvent>
+)
+
+data class ResellerSettlementDisputePage(
+    val disputes: List<ResellerSettlementDispute>,
+    val recordCount: Int,
+    val truncated: Boolean,
+    val generatedAt: String
+)
+
 data class ResellerSettlementOverview(
     val resellers: List<ResellerSettlementReseller>,
     val payables: List<ResellerSettlementPayable>,
