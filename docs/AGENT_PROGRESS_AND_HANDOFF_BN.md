@@ -1156,3 +1156,57 @@ Blueprint-এ থাকা অন্য feature-ও বাধ্যতামূ�
 - **Remaining work:** Daily cash register/opening/closing, COD reconciliation, cash variance, unmatched collection queue, collection reversal/dispute states, payment provider callbacks, evidence storage, partial collection ageing and formal accounting journal integration remain. No outstanding due or over-collection rule has been introduced.
 - **Blockers / approvals:** No approved payment allocation, payable cap, COD closing, fee, tax or revenue-recognition policy was found for this collection workflow. Those calculations remain intentionally absent rather than guessed.
 - **Next agent task:** Implement Own Business daily cash/COD close and collection reconciliation from immutable actual collection/refund records, with cash drawer opening/closing, counted amount, variance reason, actor/approver and append-only close events. Keep bank/mobile collections distinct from physical cash and do not infer cash balance from all payment methods combined. Do not run build/test/check/audit/verification.
+
+
+## 41. Own Business physical cash drawer and daily close reconciliation
+
+- **Updated at:** 2026-12-31 05:10 +06:00
+- **Status:** CODE_WRITTEN_NOT_TESTED
+- **Epic / Feature:** E07 Own Finance; channel-aware collections/refunds and physical cash drawer opening/closing
+- **UI/UX status:** PARTIAL_UI_UX — finance workspace includes cash drawer open/close, expected/count/variance, unclassified receipt warnings and recent session history; drawer movement controls, multi-drawer attribution, responsive refinement and visual verification remain.
+- **Implemented in this batch:**
+  - Added explicit payment-channel classification to Own customer collections and refunds: cash, COD cash, bank, mobile wallet, card and other. Legacy rows with null channel remain unclassified and are not silently treated as cash.
+  - Added channel-aware idempotent Own collection/refund RPC variants. Physical cash and COD-cash writes are rejected unless a cash drawer is open; bank/mobile/card/other channels do not require a cash drawer.
+  - Updated the canonical Own collection entry in both order detail and finance workspace to require an explicit payment channel. Actual amount and method remain operator-entered; no order total is auto-received.
+  - Added finance-only Own cash drawer session and append-only event tables. The current implementation deliberately allows one physical drawer session open globally until per-drawer collection attribution exists.
+  - Added opening float, explicit business date, opening actor/time, session state, cash collection/refund totals, expected cash, counted cash, variance, variance reason, unclassified collection count/amount and recent close history.
+  - Expected physical cash is calculated only from opening float + cash/COD-cash collections − cash/COD-cash refunds + manual cash movement events. Bank, mobile wallet, card and other channels are excluded.
+  - Added variance-reason enforcement for non-zero close variance. Cash drawer open and close operations are idempotent for identical retries after uncertain network outcomes.
+  - Added finance-only cash drawer overview RPC with active session and recent closed sessions. Legacy unclassified refunds are surfaced separately from unclassified collections and excluded from expected cash.
+  - Added typed cash drawer domain models, authenticated repository open/close/overview integration, controller state and finance workspace UI for open/close/count/variance review.
+  - Updated Own collection list projection and CSV export to include payment channel. Order detail reconciliation now displays channel on each collection/refund.
+  - Refreshes cash drawer projection after finance workspace collection recording.
+- **Changed files:**
+  - supabase/migrations/20261231026000_own_cash_drawer_reconciliation.sql
+  - supabase/migrations/20261231027000_own_cash_drawer_single_session_guard.sql
+  - supabase/migrations/20261231028000_own_cash_drawer_overview.sql
+  - supabase/migrations/20261231029000_own_cash_drawer_retry_safety.sql
+  - supabase/migrations/20261231030000_own_refund_channel_projection.sql
+  - supabase/migrations/20261231031000_own_customer_collection_channel_projection.sql
+  - app/src/main/java/com/mmbazaar/admin/feature/ownbusiness/finance/domain/OwnExpense.kt
+  - app/src/main/java/com/mmbazaar/admin/feature/ownbusiness/finance/data/SupabaseOwnExpenseRepository.kt
+  - app/src/main/java/com/mmbazaar/admin/feature/ownbusiness/finance/presentation/OwnFinanceController.kt
+  - app/src/main/java/com/mmbazaar/admin/feature/ownbusiness/finance/presentation/OwnFinanceView.kt
+  - app/src/main/java/com/mmbazaar/admin/feature/ownbusiness/orders/domain/OwnOrderContracts.kt
+  - app/src/main/java/com/mmbazaar/admin/feature/ownbusiness/orders/data/SupabaseOwnOrderRepository.kt
+  - app/src/main/java/com/mmbazaar/admin/feature/ownbusiness/orders/presentation/OwnOrdersController.kt
+  - app/src/main/java/com/mmbazaar/admin/feature/ownbusiness/orders/presentation/OwnOrderDetailView.kt
+  - app/src/main/java/com/mmbazaar/admin/OwnBusinessWorkspaceActivity.kt
+  - docs/AGENT_PROGRESS_AND_HANDOFF_BN.md
+- **Commit SHAs:**
+  - Cash drawer/channel migration: 7fac54c613fd239de790c4fa5d44a8b375d5e5a4
+  - Single open drawer guard: 7fac54c613fd239de790c4fa5d44a8b375d5e5a4 (cash session global guard)
+  - Cash drawer overview: 7fac54c613fd239de790c4fa5d44a8b375d5e5a4 (overview projection)
+  - Cash drawer retry safety: d2b3f9b206a47d86d9462f84d62ef590a113f9e6
+  - Refund channel projection: 991facddd819d89c14bf4c8f365663d2dd27a6d0
+  - Collection channel projection: dc000e08da00522d6f1dca93a763ae5b7ee72fd6
+  - Finance domain: 261605964fb2fbb032205a859a5bf193073b10a0; d71d248bbcf385f059303a298a2171d4eb8e684f
+  - Finance repository: 22bb31f223abd033cb6616fe6f78716ad26c1ff2; 9052b73f4a3fc6c670b5ac5bf0607858403a8735
+  - Finance controller: 333be0057e0be8e9d00cbc593dc7658606906530; a82fec0b217cae568293a0e16000dd3e5ea6908b; 88529a62c53cbc4bd3c48181615b67525d428c63; 684545177efb35672d9ec68ec2268026af5ba4d2
+  - Finance UI: 7fac54c613fd239de790c4fa5d44a8b375d5e5a4; 48d11e81a3e50a22902ea9442700e76f0092b0ac
+  - Activity wiring: 36f1b1674698f11276a6d5e84ba01fd1dad37905; b7a58631a22857b3cd3ff520851dbfb79846371c
+  - Order-detail channel wiring: e9064fee4981bd988cc7b2ce3789591ecc8873f4 (refund channel request path from preceding batch); cf683b65bdc613f8e97ba843bd8aef083b5a733e
+  - Progress handoff: pending
+- **Remaining work:** Cash drawer manual movement UI, drawer assignment when multiple drawers exist, cash variance approval policy, bank/mobile settlement reconciliation, COD courier remittance, cash session export, unclassified legacy transaction review and formal accounting journal integration remain.
+- **Blockers / approvals:** No multi-drawer attribution, COD remittance fee, bank settlement timing, cash variance approval hierarchy or payable/over-collection policy was invented. One active physical cash drawer is enforced until drawer attribution is implemented. Legacy unclassified records are excluded from physical cash expected balance and shown separately.
+- **Next agent task:** Implement cash movement idempotency and finance UI for cash-in/cash-out, then implement COD courier remittance and bank/mobile settlement reconciliation as separate non-cash ledgers. Add an explicit legacy payment-channel classification event path instead of mutating old immutable collection/refund rows. Do not run build/test/check/audit/verification.
