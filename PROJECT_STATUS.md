@@ -1413,3 +1413,10 @@ The binding acceptance and autonomous delivery contract is docs/PRODUCTION_READI
 - Wired the Reseller Orders Android repository, controller, order detail UI and Admin workspace action to the new contract.
 - This is implementation in GitHub source only. CI for the latest commits was queued at checkpoint time; no tests, lint, APK, live Supabase migration or device verification is claimed as complete.
 - Reseller Collection remains PARTIAL / NOT VERIFIED until all backend and runtime acceptance checks pass.
+
+## Five-chat coordination setup (2026-12-30)
+
+- Added owner-authorized orchestration protocol: `docs/MULTI_CHAT_ORCHESTRATION.md`.
+- Added coordination records: `TEAM_TASK_BOARD.md`, `TEAM_LOCKS.md`, `TEAM_HANDOFF.md`.
+- Five scoped branches are provisioned from the orchestration baseline: Own, Supplier, Reseller, Backend/Security and QA/Integration. The newer owner instruction supersedes older main-only/no-branch/no-PR text; team commits go to their assigned branch and are integrated only through reviewed PRs to `main`.
+- ChatGPT chats are invocation-driven and do not remain active in the background. File reservations are advisory, not atomic locks. No feature task was claimed during bootstrap.
