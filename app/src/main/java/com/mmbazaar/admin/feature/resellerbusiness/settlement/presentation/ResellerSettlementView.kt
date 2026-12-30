@@ -151,6 +151,26 @@ class ResellerSettlementView(
         if (policy?.configured == true && policy.changeReason.isNotBlank()) {
             body.addView(label("সর্বশেষ policy পরিবর্তন: ${policy.updatedAt} · কারণ: ${policy.changeReason}"))
         }
+        if (policy?.configured == true) {
+            if (policy.reviewQueue.isEmpty()) {
+                body.addView(label("বর্তমানে review threshold অতিক্রম করা কোনো active evidence নেই।"))
+            } else {
+                policy.reviewQueue.forEach { due ->
+                    body.addView(card().apply {
+                        addView(title("Review due · ${due.ageDays} দিন"))
+                        addView(label(
+                            "${due.resellerName} · ${due.evidenceType} · ${due.status}" +
+                            "\\nPayout: ${due.payoutId}" +
+                            "\\nEvidence: ${due.evidenceId}" +
+                            "\\nCreated: ${due.createdAt}"
+                        ))
+                    })
+                }
+                if (policy.reviewDueCount > policy.reviewQueue.size) {
+                    body.addView(label("সর্বোচ্চ ১০০টি due item দেখানো হয়েছে; মোট due: ${policy.reviewDueCount}।"))
+                }
+            }
+        }
         if (canReview) {
             body.addView(Button(context).apply {
                 text = if (policy?.configured == true) "Review-age policy পরিবর্তন" else "Review-age policy নির্ধারণ"
