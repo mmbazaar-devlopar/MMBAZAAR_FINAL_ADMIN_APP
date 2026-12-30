@@ -461,7 +461,7 @@ class OwnOrderDetailView(
                 eligibility.collections.forEach { collection ->
                     cardSection {
                         line("Collection #${collection.collectionId}", money(collection.amountCollected))
-                        line("Method / received", "${collection.method} • ${collection.receivedAt}")
+                        line("Method / channel / received", "${collection.method} • ${collection.paymentChannel.ifBlank { "Unclassified" }} • ${collection.receivedAt}")
                         if (collection.transactionReference.isNotBlank()) {
                             line("Actual transaction reference", collection.transactionReference)
                         }
@@ -482,7 +482,7 @@ class OwnOrderDetailView(
                 }
                 eligibility.refunds.forEach { refund ->
                     content.addView(text(
-                        "Refund ${money(refund.amount)} • ${refund.method} • ${refund.processedAt}\nRef: ${refund.transactionReference}",
+                        "Refund ${money(refund.amount)} • ${refund.method} / ${refund.paymentChannel} • ${refund.processedAt}\nRef: ${refund.transactionReference}",
                         11f, MUTED
                     ), spaced())
                 }
