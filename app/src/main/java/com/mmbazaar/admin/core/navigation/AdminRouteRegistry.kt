@@ -1,6 +1,8 @@
 package com.mmbazaar.admin.core.navigation
 
 import com.mmbazaar.admin.core.security.AdminAction
+import com.mmbazaar.admin.core.security.AdminAccessPolicy
+import com.mmbazaar.admin.core.security.AdminPrincipal
 
 /**
  * Stable navigation metadata shared by the shell layer.
@@ -22,7 +24,9 @@ internal object AdminRouteRegistry {
         FULL_PAGE_ACTIVITY,
         FULL_PAGE_IN_ACTIVITY,
         RECORD_DETAIL,
-        APPROVED_EXTERNAL_HANDOFF
+        APPROVED_EXTERNAL_HANDOFF,
+        APP_SWITCHER,
+        SESSION_ACTION
     }
 
     enum class PermissionMatch { ALL, ANY }
@@ -82,8 +86,10 @@ internal object AdminRouteRegistry {
         permissionMatch = permissionMatch,
         destinationType = destinationType,
         destination = destination,
-        deepLinkPolicy = if (availability == Availability.AVAILABLE)
-            DeepLinkPolicy.AUTHORIZED_INTERNAL else DeepLinkPolicy.DISABLED,
+        deepLinkPolicy = if (availability == Availability.AVAILABLE &&
+            destinationType != DestinationType.APP_SWITCHER &&
+            destinationType != DestinationType.SESSION_ACTION
+        ) DeepLinkPolicy.AUTHORIZED_INTERNAL else DeepLinkPolicy.DISABLED,
         analyticsEvent = analytics,
         auditEvent = audit,
         availability = availability,
@@ -91,6 +97,45 @@ internal object AdminRouteRegistry {
     )
 
     val routes: List<Route> = listOf(
+        route("own.dashboard.home", "own.overview", AppOwner.OWN,
+            "own.dashboard", "own.dashboard.home", "route.own.dashboard", "dashboard", 0,
+            emptySet(), DestinationType.FULL_PAGE_IN_ACTIVITY,
+            "OwnBusinessWorkspaceActivity#dashboard", "own.dashboard.open", "own.dashboard.access"),
+        route("own.navigation.app_switcher", "own.navigation", AppOwner.OWN,
+            "own.navigation", "own.navigation.app_switcher", "route.app_switcher", "apps", 90,
+            emptySet(), DestinationType.APP_SWITCHER, "BusinessSectorActivity",
+            "own.parent_launcher.open", "own.navigation.app_switcher"),
+        route("own.session.sign_out", "own.session", AppOwner.OWN,
+            "own.session", "own.session.sign_out", "route.sign_out", "logout", 100,
+            emptySet(), DestinationType.SESSION_ACTION, "AdminSessionCoordinator#signOut",
+            "own.auth.sign_out", "own.session.sign_out"),
+
+        route("supplier.dashboard.home", "supplier.overview", AppOwner.SUPPLIER,
+            "supplier.dashboard", "supplier.dashboard.home", "route.supplier.dashboard", "dashboard", 0,
+            emptySet(), DestinationType.FULL_PAGE_ACTIVITY,
+            "SupplierBusinessWorkspaceActivity", "supplier.dashboard.open", "supplier.dashboard.access"),
+        route("supplier.navigation.app_switcher", "supplier.navigation", AppOwner.SUPPLIER,
+            "supplier.navigation", "supplier.navigation.app_switcher", "route.app_switcher", "apps", 90,
+            emptySet(), DestinationType.APP_SWITCHER, "BusinessSectorActivity",
+            "supplier.parent_launcher.open", "supplier.navigation.app_switcher"),
+        route("supplier.session.sign_out", "supplier.session", AppOwner.SUPPLIER,
+            "supplier.session", "supplier.session.sign_out", "route.sign_out", "logout", 100,
+            emptySet(), DestinationType.SESSION_ACTION, "AdminSessionCoordinator#signOut",
+            "supplier.auth.sign_out", "supplier.session.sign_out"),
+
+        route("reseller.dashboard.home", "reseller.overview", AppOwner.RESELLER,
+            "reseller.dashboard", "reseller.dashboard.home", "route.reseller.dashboard", "dashboard", 0,
+            emptySet(), DestinationType.FULL_PAGE_IN_ACTIVITY,
+            "ResellerBusinessActivity#dashboard", "reseller.dashboard.open", "reseller.dashboard.access"),
+        route("reseller.navigation.app_switcher", "reseller.navigation", AppOwner.RESELLER,
+            "reseller.navigation", "reseller.navigation.app_switcher", "route.app_switcher", "apps", 90,
+            emptySet(), DestinationType.APP_SWITCHER, "BusinessSectorActivity",
+            "reseller.parent_launcher.open", "reseller.navigation.app_switcher"),
+        route("reseller.session.sign_out", "reseller.session", AppOwner.RESELLER,
+            "reseller.session", "reseller.session.sign_out", "route.sign_out", "logout", 100,
+            emptySet(), DestinationType.SESSION_ACTION, "AdminSessionCoordinator#signOut",
+            "reseller.auth.sign_out", "reseller.session.sign_out"),
+
         route("parent.app.own.dashboard", "parent.business_apps", AppOwner.OWN,
             "own.dashboard", "own.dashboard.home", "route.own.dashboard", "business.own", 10,
             setOf(AdminAction.MANAGE_PRODUCTS, AdminAction.MANAGE_ORDERS),
@@ -177,6 +222,17 @@ internal object AdminRouteRegistry {
     )
 
     fun find(routeId: String): Route? = routes.firstOrNull { it.routeId == routeId }
+
+    fun canOpen(routeId: String, owner: AppOwner, principal: AdminPrincipal?): Boolean {
+        val route = find(routeId) ?: return false
+        if (route.owner != owner || route.availability != Availability.AVAILABLE) return false
+        if (route.requiredPermissions.isEmpty()) return principal != null
+        val permissions = route.requiredPermissions.map { AdminAccessPolicy.allows(principal, it) }
+        return when (route.permissionMatch) {
+            PermissionMatch.ALL -> permissions.all { it }
+            PermissionMatch.ANY -> permissions.any { it }
+        }
+    }
 
     fun forApp(owner: AppOwner): List<Route> =
         routes.filter { it.owner == owner }.sortedBy { it.order }
