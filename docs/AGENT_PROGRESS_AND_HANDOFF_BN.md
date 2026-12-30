@@ -1414,3 +1414,29 @@ Blueprint-এ থাকা অন্য feature-ও বাধ্যতামূ�
 - **Remaining work:** Cross-import duplicate transaction reference detection and collision states, persisted idempotency retry request ID after process death, import history list/search/pagination, post-settlement allocation status projection, dispute/chargeback evidence and reversal flow remain.
 - **Blockers / approvals:** No bank/mobile fee schedule or automatic recognition policy is assumed. Actual settlement is recorded only through existing explicit finance batch workflow. The current candidate match is exact-reference-only and requires manual operator review.
 - **Next agent task:** Add cross-import transaction-reference collision detection without mutating imported source rows, expose collision status in import review and prevent ambiguous duplicate statement transactions from being allocated twice. Keep the underlying customer collection and settlement ledger immutable except through the existing settlement/reversal contracts. Do not run build/test/check/audit/verification.
+
+
+## 48. Own statement cross-import duplicate reference collision protection
+
+- **Updated at:** 2026-12-31 08:05 +06:00
+- **Status:** CODE_WRITTEN_NOT_TESTED
+- **Epic / Feature:** E07 Own Finance; duplicate transaction reference prevention across imported statement sources
+- **UI/UX status:** PARTIAL_UI_UX — row-level collision status and summary count are surfaced; dedicated collision-group drill-down, history search and operator resolution workflow remain.
+- **Implemented in this batch:**
+  - Added Own-scoped append-only collision history table keyed by normalized channel/provider/account/reference group and statement row.
+  - Added an after-insert detector on immutable statement source rows. A repeated transaction reference in the same or another import under the same channel/provider/account scope creates collision history for every involved row without updating or deleting source records.
+  - Added immutable collision history trigger and restricted direct table access.
+  - Updated the finance-authorized import detail projection to dynamically override a colliding source row's review status to `duplicate_reference_collision` and return an explanatory manual-review note.
+  - Existing UI selection remains limited to `matched_candidate`, so a collision row cannot be selected for settlement even when an exact collection candidate was initially found.
+  - Added duplicate collision count and row-level collision label to the statement review UI.
+- **Changed files:**
+  - supabase/migrations/20261231037000_own_statement_cross_import_reference_collisions.sql
+  - app/src/main/java/com/mmbazaar/admin/feature/ownbusiness/finance/presentation/OwnStatementImportView.kt
+  - docs/AGENT_PROGRESS_AND_HANDOFF_BN.md
+- **Commit SHAs:**
+  - Cross-import collision migration: f65d4c1cf15767339e0f3c84a6b96fd7051ea744
+  - Collision review UI: d60c90c48824a6e7122545ddffd61ec295648d4d
+  - Progress handoff: pending
+- **Remaining work:** Collision group drill-down across multiple import IDs, import history list/search/pagination, safe operator resolution/reclassification workflow, process-death-safe import idempotency and evidence/dispute/reversal workflow remain.
+- **Blockers / approvals:** A repeated reference in the same provider/account/channel scope is conservatively treated as a collision, even if the provider legitimately reuses references. No collision is automatically resolved and no source row is modified. Finance must resolve the ambiguity before any settlement allocation.
+- **Next agent task:** Implement an Own Finance statement import history query with pagination/search and a collision-group drill-down that shows all involved import/row metadata. Keep the collision/source tables immutable and require a separate auditable operator decision before any candidate becomes eligible for settlement. Do not run build/test/check/audit/verification.
