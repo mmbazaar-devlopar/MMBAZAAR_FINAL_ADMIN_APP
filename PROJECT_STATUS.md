@@ -1322,3 +1322,12 @@ Still incomplete: authenticated reseller account binding, client-safe per-resell
 - First compile attempt exposed four Kotlin errors: an outdated permission variable in `BusinessSectorActivity`, missing await before unpacking the finance Triple in `OwnDashboardController`, and Bengali count interpolation in `OwnDashboardView`. All four were corrected in commits `abc9055`, `db2cb31` and `a473bce`.
 - GitHub Actions run `52704525001` completed successfully; APK artifact `mmbazaar-final-admin-debug-apk` was uploaded.
 - Downloaded APK archive was extracted and ZIP integrity checked; APK is present at the generated CI artifact output. Runtime/device installation and UI verification have not been performed.
+
+
+## 2026-12-30 — Live Supabase dependency repair
+
+- Owner reported that multiple screens cannot be opened or do not load data, beyond the Own dashboard 404.
+- Applied missing Own Business database dependencies in the approved Supabase project: canonical products, canonical inventory ledgers, canonical orders/read models, customer collections, delivery expenses, customer contacts, expense/purchase/movement paging, collection idempotency and order summaries.
+- Applied Supplier tracking metadata and catalogue visibility RPC migrations.
+- Fixed two source migration defects that blocked the canonical Own backend chain: inventory ledger unique ID conflict targets and malformed/duplicated order quantity SQL.
+- Verified key public authenticated RPC signatures exist in the live database. This is not yet proof that every Admin screen works end-to-end; cross-screen RPC/data/permission validation remains in progress. Do not treat the previous APK as the repaired build.
