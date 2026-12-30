@@ -109,6 +109,10 @@ class OwnDashboardView(context: android.content.Context) : ScrollView(context) {
             Triple("নতুন গ্রাহক • ৩০ দিন", snapshot.newCustomerCount30d?.toString() ?: "তথ্য নেই", MUTED),
             Triple("পুনরায় অর্ডারকারী", snapshot.repeatCustomerCount.toString(), PURPLE)
         )), verticalParams(10))
+        if (snapshot.newCustomerCount30d == null) {
+            metrics.addView(infoCard("নতুন গ্রাহকের সময়ভিত্তিক হিসাব",
+                "Backend-এর Own customer projection-এ canonical first_order_at না আসা পর্যন্ত এই সংখ্যা দেখানো হচ্ছে না। অনুমানভিত্তিক ফোন/নাম grouping ব্যবহার করা হয়নি."), verticalParams(10))
+        }
         val topCustomer = snapshot.topCustomer?.let {
             "${it.name} • ${it.orderCount}টি অর্ডার • সংরক্ষিত অর্ডার মূল্য ${money(it.storedOrderValue)}"
         } ?: "এখনও গ্রাহক অর্ডার ডেটা নেই।"
