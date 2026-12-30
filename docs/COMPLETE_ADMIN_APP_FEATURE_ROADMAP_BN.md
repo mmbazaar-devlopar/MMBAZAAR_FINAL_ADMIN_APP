@@ -473,3 +473,32 @@ Business policy-তে A–Z Business Roadmap ও management-approved SOP সর
 - `NEXT_GENERATION_UI_UX_AND_DESIGN_SYSTEM_BN.md` — Business Command Interface, role-based cockpit, responsive app shell, universal command palette, contextual workspaces, design tokens, component library, Bangla accessibility, interaction states, visual testing ও UX research।
 - `UI_EXPERIENCE_INNOVATION_AND_EXECUTION_STANDARD_BN.md` — Command/Workbench/Flow/Insight/Review interaction modes, signature interaction patterns, adaptive personalization, role × sector × device matrix, high-value screen families, benchmark protocol, UX scorecard, prototype gates ও mandatory design review।
 - UI implementation শুরু করার আগে core workflows-এর wireframe, high-fidelity screens, interactive prototype এবং component system তৈরি ও যাচাই করতে হবে। শুধু feature list বা backend architecture দিয়ে UI quality নিশ্চিত হয় না।
+
+
+---
+
+## 16. Verified Repository Baseline — replaces unverified migration assumptions
+
+The repository was inspected directly on `main` at commit `0c8271c3a9d647442ca0671fa4c3adf9f0080356`. The verified findings and execution constraints are recorded in `REPOSITORY_REALITY_AUDIT_AND_EXECUTION_BASELINE_BN.md`.
+
+### Critical correction
+There is no old Admin App migration source established for this project. The user has clarified that no old Admin App exists. Therefore, do not plan a migration from an assumed old repository and do not ask for an old Admin App URL. `MMBAZAAR_FINAL_ADMIN_APP` itself already contains an Android application, three business feature areas, Supabase migrations, tests and CI. Work must audit and improve this current codebase, preserving existing behaviour.
+
+### Current technology facts
+- The checked-in client is a Kotlin Android Gradle application (`:app`), currently using Android framework Views/programmatic Activity UI in inspected source.
+- Jetpack Compose is not currently declared in the app module dependencies.
+- Supabase SQL migrations, one checked-in Edge Function, and SQL security test assets exist.
+- A responsive Web Admin client was not found in the audited repository tree. Do not describe it as already implemented.
+- User App and Website repository boundaries remain unverified and must not be guessed.
+
+### Existing implementation must be respected
+Own Business, Supplier and Reseller feature packages already exist, including separate order-related code paths. This does not prove full feature completion or order independence. Review actual source, database contracts and tests before planning replacements or rewrites. Dashboard code already exists and remains review-only unless the user explicitly approves changes.
+
+### Main-only branch governance conflict
+The user requires main-only work and no new branches. The GitHub branch listing nevertheless showed multiple existing `team/*` branches, and the repository includes an auto-merge workflow designed for qualifying `team/*` pull requests. Treat this as a governance conflict. Do not create/use more branches, and do not silently delete existing branches or disable workflows. Reconcile automation with the main-only policy through a deliberate, documented governance change.
+
+### Documentation truth
+The audited tree did not contain root `README.md`, `PROJECT_GUIDE.md` or `MASTER_ARCHITECTURE.md`, although earlier roadmap text referenced them as governing documents. Create required governing documents or correct those references; never claim absent files exist.
+
+### Mandatory next step
+Before writing more speculative feature documents or starting broad UI/backend changes, complete the evidence-based source, Supabase schema/RLS/RPC, business workflow, order dependency, current UI and CI audit described in `REPOSITORY_REALITY_AUDIT_AND_EXECUTION_BASELINE_BN.md`. Every finding must be labelled Verified in source, Tested, Runtime verified, Specified only, Unknown or Blocked.
