@@ -7,6 +7,7 @@ import com.mmbazaar.admin.feature.ownbusiness.finance.domain.OwnDeliveryExpenseO
 import com.mmbazaar.admin.feature.ownbusiness.finance.domain.OwnExpense
 import com.mmbazaar.admin.feature.ownbusiness.finance.domain.OwnExpenseCursor
 import com.mmbazaar.admin.feature.ownbusiness.finance.domain.OwnExpenseRepository
+import com.mmbazaar.admin.feature.ownbusiness.finance.domain.OwnCashDrawerOverview
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -29,6 +30,11 @@ data class OwnFinanceState(
     val deliveryExpensesHasMore: Boolean = true,
     val deliveryExpenseOutcomeUnknown: Boolean = false,
     val deliveryExpensesError: String? = null,
+    val cashDrawerLoading: Boolean = false,
+    val cashDrawerSaving: Boolean = false,
+    val cashDrawerOverview: OwnCashDrawerOverview? = null,
+    val cashDrawerError: String? = null,
+    val cashDrawerNotice: String? = null,
     val query: String = "", val collectionQuery: String = "", val error: String? = null, val notice: String? = null,
     val hasMore: Boolean = true
 ) {
@@ -223,6 +229,98 @@ class OwnFinanceController(private val repository: OwnExpenseRepository, private
                     } else {
                         failure.message ?: "গ্রাহকের পেমেন্ট সংগ্রহ সংরক্ষণ করা যায়নি।"
                     }
+                )
+            }
+        }
+    }
+
+    fun loadCashDrawer() {
+        if (mutable.value.cashDrawerLoading || mutable.value.cashDrawerSaving) return
+        mutable.value = mutable.value.copy(cashDrawerLoading = true, cashDrawerError = null)
+        scope.launch {
+            try {
+                val overview = repository.fetchCashDrawerOverview()
+                mutable.value = mutable.value.copy(
+                    cashDrawerLoading = false,
+                    cashDrawerOverview = overview,
+                    cashDrawerError = null
+                )
+            } catch (cancelled: CancellationException) {
+                mutable.value = mutable.value.copy(cashDrawerLoading = false)
+                throw cancelled
+            } catch (failure: Exception) {
+                mutable.value = mutable.value.copy(
+                    cashDrawerLoading = false,
+                    cashDrawerError = failure.message ?: "Cash drawer status লোড করা যায়নি।"
+                )
+            }
+        }
+    }
+
+    fun openCashDrawer(businessDate: String, openingFloatText: String, note: String) {
+        val current = mutable.value
+        if (current.cashDrawerSaving || current.cashDrawerLoading) return
+        val amount = runCatching { BigDecimal(openingFloatText.trim()) }.getOrNull()
+        if (amount == null || amount < BigDecimal.ZERO || amount.scale() > 2 ||
+            !businessDate.matches(Regex("\\d{4}-\\d{2}-\\d{2}"))
+        ) {
+            mutable.value = current.copy(cashDrawerError = "সঠিক business date ও opening float লিখুন।")
+            return
+        }
+        mutable.value = current.copy(cashDrawerSaving = true, cashDrawerError = null, cashDrawerNotice = null)
+        scope.launch {
+            try {
+                repository.openCashDrawer("main", businessDate, amount, note)
+                val overview = repository.fetchCashDrawerOverview()
+                mutable.value = mutable.value.copy(
+                    cashDrawerSaving = false,
+                    cashDrawerOverview = overview,
+                    cashDrawerNotice = "Own physical cash drawer খোলা হয়েছে।",
+                    cashDrawerError = null
+                )
+            } catch (cancelled: CancellationException) {
+                mutable.value = mutable.value.copy(cashDrawerSaving = false)
+                throw cancelled
+            } catch (failure: Exception) {
+                val overview = runCatching { repository.fetchCashDrawerOverview() }.getOrNull()
+                mutable.value = mutable.value.copy(
+                    cashDrawerSaving = false,
+                    cashDrawerOverview = overview ?: mutable.value.cashDrawerOverview,
+                    cashDrawerError = failure.message ?: "Cash drawer খোলা যায়নি।"
+                )
+            }
+        }
+    }
+
+    fun closeCashDrawer(countedCashText: String, varianceReason: String) {
+        val current = mutable.value
+        val session = current.cashDrawerOverview?.activeSession ?: return
+        if (current.cashDrawerSaving || session.status != "open") return
+        val counted = runCatching { BigDecimal(countedCashText.trim()) }.getOrNull()
+        if (counted == null || counted < BigDecimal.ZERO || counted.scale() > 2) {
+            mutable.value = current.copy(cashDrawerError = "সঠিক counted cash amount লিখুন।")
+            return
+        }
+        mutable.value = current.copy(cashDrawerSaving = true, cashDrawerError = null, cashDrawerNotice = null)
+        scope.launch {
+            try {
+                repository.closeCashDrawer(session.sessionId, counted, varianceReason)
+                val overview = repository.fetchCashDrawerOverview()
+                mutable.value = mutable.value.copy(
+                    cashDrawerSaving = false,
+                    cashDrawerOverview = overview,
+                    cashDrawerNotice = "Cash drawer close সম্পন্ন হয়েছে। Variance ও unclassified amount সংরক্ষিত হয়েছে।",
+                    cashDrawerError = null
+                )
+            } catch (cancelled: CancellationException) {
+                mutable.value = mutable.value.copy(cashDrawerSaving = false)
+                throw cancelled
+            } catch (failure: Exception) {
+                val overview = runCatching { repository.fetchCashDrawerOverview() }.getOrNull()
+                mutable.value = mutable.value.copy(
+                    cashDrawerSaving = false,
+                    cashDrawerOverview = overview ?: mutable.value.cashDrawerOverview,
+                    cashDrawerError = failure.message ?: "Cash drawer close করা যায়নি।"
                 )
             }
         }
