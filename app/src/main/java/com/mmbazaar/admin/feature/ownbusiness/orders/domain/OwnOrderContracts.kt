@@ -104,6 +104,46 @@ data class OwnOrderStockOperationResult(
     val message: String = ""
 )
 
+data class OwnOrderFulfilmentItem(
+    val orderItemId: String,
+    val productId: String,
+    val productTitle: String,
+    val expectedQuantity: Int,
+    val pickedQuantity: Int,
+    val qcStatus: String,
+    val qcNote: String,
+    val pickedAt: String,
+    val qcAt: String
+)
+
+data class OwnOrderPackCheck(
+    val checkKey: String,
+    val label: String,
+    val required: Boolean,
+    val checked: Boolean,
+    val note: String,
+    val checkedAt: String
+)
+
+data class OwnOrderFulfilmentEvent(
+    val eventId: String,
+    val eventType: String,
+    val orderItemId: String,
+    val checkKey: String,
+    val actorId: String,
+    val reason: String,
+    val createdAt: String
+)
+
+data class OwnOrderFulfilmentSnapshot(
+    val orderId: String,
+    val phase: String,
+    val version: Long,
+    val items: List<OwnOrderFulfilmentItem>,
+    val checks: List<OwnOrderPackCheck>,
+    val events: List<OwnOrderFulfilmentEvent>
+)
+
 data class OwnOrderDetailLine(
     val orderItemId: String,
     val itemIndex: Int,
@@ -134,7 +174,8 @@ data class OwnOrderDetail(
     val totalAmount: BigDecimal,
     val items: List<OwnOrderDetailLine>,
     val lifecycle: OwnOrderLifecycleSnapshot,
-    val stock: OwnOrderStockSnapshot
+    val stock: OwnOrderStockSnapshot,
+    val fulfilment: OwnOrderFulfilmentSnapshot
 )
 
 data class OwnOrderIntakeLine(
@@ -179,6 +220,39 @@ interface OwnOrderRepository {
 
     suspend fun fetchOrderDetail(orderId: String): OwnOrderDetail {
         throw UnsupportedOperationException("Own order detail is unavailable")
+    }
+
+    suspend fun fetchOrderFulfilment(orderId: String): OwnOrderFulfilmentSnapshot {
+        throw UnsupportedOperationException("Own order fulfilment is unavailable")
+    }
+
+    suspend fun startOrderPicking(orderId: String): OwnOrderFulfilmentSnapshot {
+        throw UnsupportedOperationException("Own order picking is unavailable")
+    }
+
+    suspend fun updatePickedQuantity(
+        orderId: String, orderItemId: String, quantity: Int, expectedVersion: Long, reason: String
+    ): OwnOrderFulfilmentSnapshot {
+        throw UnsupportedOperationException("Own picked quantity update is unavailable")
+    }
+
+    suspend fun updatePackCheck(
+        orderId: String, checkKey: String, checked: Boolean, expectedVersion: Long, note: String
+    ): OwnOrderFulfilmentSnapshot {
+        throw UnsupportedOperationException("Own pack checklist update is unavailable")
+    }
+
+    suspend fun recordOrderQc(
+        orderId: String, passed: Boolean, expectedVersion: Long, reason: String
+    ): OwnOrderFulfilmentSnapshot {
+        throw UnsupportedOperationException("Own order QC is unavailable")
+    }
+
+    suspend fun completeOrderPacking(
+        orderId: String, expectedLifecycleVersion: Long,
+        expectedFulfilmentVersion: Long, reason: String
+    ): OwnOrderFulfilmentSnapshot {
+        throw UnsupportedOperationException("Own order packing completion is unavailable")
     }
 
     suspend fun fetchOrderStockSnapshot(orderId: String): OwnOrderStockSnapshot {
