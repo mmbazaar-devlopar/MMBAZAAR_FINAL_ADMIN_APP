@@ -647,3 +647,10 @@ Before implementation, consult docs/PRODUCTION_READINESS_AND_AUTONOMOUS_DELIVERY
 - Token adoption now covers the core shell, sector chooser, Own dashboard/workspace, global overview, People, Activity, Supplier management/catalogue/orders/finance and Reseller workspace shell.
 - Remaining UI work is feature-level: reusable component primitives and states, typography/spacing/radius consistency, full dark/light screen support, accessibility/focus/touch semantics, contrast, Bengali/large-number overflow, reduced motion and responsive checks. Do not mark UX-SYS-001 accepted yet.
 - CI workflow now executes unit tests, Android lint and debug APK assembly. Latest run must be checked against the final source commit before recording results.
+
+
+## Feature view palette migration checkpoint — 2026-12-30
+
+- `AdminDesignTokens` is now consumed by the core/shell screens and all current Own, Supplier and Reseller feature views. Targeted duplicated neutral/status RGB literals were checked absent from the migrated views.
+- This is only the first visual-system layer. Continue with sector accent usage, typography/spacing/shape tokens, reusable component states, dark/light parity, accessibility and responsive/contrast validation. Keep UX-SYS-001 PARTIAL / NOT VERIFIED.
+- Latest source commit for this batch: `5584931510114ada1e3def9116871e5a2747b5be`. CI run pending with unit tests, lint and debug APK assembly enabled.
