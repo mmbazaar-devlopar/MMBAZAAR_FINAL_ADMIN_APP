@@ -351,3 +351,6 @@
 ## 2026-12-30 — Dashboard header card depth
 - Made the post-login brand header card appear thicker and more raised with a 3dp silver border, restrained surface gradient and increased elevation.
 - Kept its existing layout dimensions and all header actions/navigation unchanged. Not build-verified.
+
+
+- Dashboard: consolidated the three header shortcuts into a single hamburger menu and reduced the header card height to 96dp.
