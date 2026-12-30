@@ -206,7 +206,7 @@ class SupabaseResellerOrderRepositoryTest {
     @Test
     fun controllerUsesNewRequestIdWhenPayloadChangesAfterFailedAttempt() = runBlocking {
         val gateway = FakeGateway(
-            SupabaseHttpResponse(500, "{\"message\":\"temporary failure\"}"),
+            SupabaseHttpResponse(400, "{\"message\":\"invalid payload\"}"),
             SupabaseHttpResponse(200, "\"collection-2\""),
             SupabaseHttpResponse(200, validPage())
         )
@@ -226,6 +226,57 @@ class SupabaseResellerOrderRepositoryTest {
         assertEquals("কাস্টমার কালেকশন রেকর্ড হয়েছে।", controller.state.value.message)
     }
 
+    @Test
+    fun controllerLocksCollectionPayloadAfterAmbiguousServerFailure() = runBlocking {
+        val gateway = FakeGateway(
+            SupabaseHttpResponse(500, "{\"message\":\"temporary failure\"}"),
+            SupabaseHttpResponse(200, "\"collection-1\""),
+            SupabaseHttpResponse(200, validPage())
+        )
+        val controller = ResellerOrderController(
+            SupabaseResellerOrderRepository(gateway),
+            CoroutineScope(Dispatchers.Unconfined)
+        )
+
+        controller.recordCollection("order-1", "10.00", "bKash", "TX-1", "Received")
+        assertTrue(controller.state.value.error.orEmpty().contains("সংরক্ষিত হয়ে থাকতে পারে"))
+        controller.recordCollection("order-1", "11.00", "bKash", "TX-2", "Received")
+        assertEquals(1, gateway.requests.size)
+        assertTrue(controller.state.value.error.orEmpty().contains("একই তথ্য"))
+        controller.recordCollection("order-1", "10.0", "bKash", "TX-1", "Received")
+
+        val firstId = JSONObject(gateway.requests[0].body.orEmpty()).getString("p_client_request_id")
+        val retryId = JSONObject(gateway.requests[1].body.orEmpty()).getString("p_client_request_id")
+        assertEquals(firstId, retryId)
+        assertEquals("10", JSONObject(gateway.requests[1].body.orEmpty()).getString("p_amount"))
+        assertEquals(3, gateway.requests.size)
+    }
+
+    @Test
+    fun controllerLocksReviewPayloadAfterAmbiguousServerFailure() = runBlocking {
+        val gateway = FakeGateway(
+            SupabaseHttpResponse(500, "{\"message\":\"temporary failure\"}"),
+            SupabaseHttpResponse(200, "\"review-1\""),
+            SupabaseHttpResponse(200, validPage())
+        )
+        val controller = ResellerOrderController(
+            SupabaseResellerOrderRepository(gateway),
+            CoroutineScope(Dispatchers.Unconfined)
+        )
+
+        controller.reviewCollection("collection-1", "reconciled", "Bank statement matched")
+        assertTrue(controller.state.value.error.orEmpty().contains("সংরক্ষিত হয়ে থাকতে পারে"))
+        controller.reviewCollection("collection-1", "rejected", "Evidence says not received")
+        assertEquals(1, gateway.requests.size)
+        assertTrue(controller.state.value.error.orEmpty().contains("একই সিদ্ধান্ত"))
+        controller.reviewCollection("collection-1", "reconciled", "Bank statement matched")
+
+        val firstId = JSONObject(gateway.requests[0].body.orEmpty()).getString("p_client_request_id")
+        val retryId = JSONObject(gateway.requests[1].body.orEmpty()).getString("p_client_request_id")
+        assertEquals(firstId, retryId)
+        assertEquals("reconciled", JSONObject(gateway.requests[1].body.orEmpty()).getString("p_decision"))
+        assertEquals(3, gateway.requests.size)
+    }
     @Test
     fun controllerReusesReviewRequestIdAfterAmbiguousFailure() = runBlocking {
         val gateway = FakeGateway(
