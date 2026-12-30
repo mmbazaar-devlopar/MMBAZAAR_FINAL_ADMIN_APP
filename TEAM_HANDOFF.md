@@ -50,3 +50,13 @@ Append new entries in reverse chronological order. Do not use this file as a sub
 - Known limitation: first-order timestamp is not returned by the Own customer contacts RPC, so first-time customer-in-30-days metric remains derived from available order contact history and must not be treated as authoritative for anonymous/changed contact records.
 - PR: https://github.com/mmbazaar-devlopar/MMBAZAAR_FINAL_ADMIN_APP/pull/1 (draft).
 - Next owner action: review latest PR head and verify CI before merge.
+
+
+### OWN-001 — Own dashboard analytics backend contract request
+- From / to: Chat 1 Own Business / Chat 4 Backend & Security
+- Request document: `docs/OWN_DASHBOARD_BACKEND_CONTRACT_REQUEST.md` (commit `fb2cb40ad30be4d7c64f0b6ace0c5f9ba3a63333`).
+- Requested fields: `first_order_at` from the canonical Own customer grouping and `product_id` on safely attributed Own order items.
+- Security boundary: Backend Team owns migrations/RPC/RLS/grants. Own team does not modify backend files. Existing Own attribution, pagination, permissions and mixed/Supplier/Reseller exclusions must remain unchanged.
+- Reason: customer first-order analytics cannot be reliably reconstructed from mutable phone/name fields; product ranking must group by stable product UUID rather than title.
+- State: REQUESTED / BLOCKED ON BACKEND CONTRACT. No SQL change or live database change made by Own team.
+- Next action: Backend Team reviews request and implements a versioned, permission-checked additive contract if accepted; Own team will integrate only after the backend PR is available.
