@@ -7,6 +7,7 @@ import com.mmbazaar.admin.feature.ownbusiness.orders.domain.OwnOrderRepository
 import com.mmbazaar.admin.feature.ownbusiness.orders.domain.OwnOrderStockOperation
 import com.mmbazaar.admin.feature.ownbusiness.orders.domain.OwnOrderStockSnapshot
 import com.mmbazaar.admin.feature.ownbusiness.orders.domain.OwnOrderLifecycleSnapshot
+import com.mmbazaar.admin.feature.ownbusiness.orders.domain.OwnOrderDetail
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -34,6 +35,9 @@ data class OwnOrdersState(
     val lifecycleActionError: String? = null,
     val lifecycleSnapshots: Map<String, OwnOrderLifecycleSnapshot> = emptyMap(),
     val lifecycleErrors: Map<String, String> = emptyMap(),
+    val detailLoadingOrderId: String? = null,
+    val orderDetails: Map<String, OwnOrderDetail> = emptyMap(),
+    val orderDetailErrors: Map<String, String> = emptyMap(),
     val error: String? = null
 ) {
     val visibleOrders: List<OwnOrder>
@@ -118,6 +122,36 @@ class OwnOrdersController(
         }
     }
 
+    fun loadOrderDetail(orderId: String) {
+        if (orderId.isBlank() || mutableState.value.detailLoadingOrderId != null) return
+        mutableState.value = mutableState.value.copy(
+            detailLoadingOrderId = orderId,
+            orderDetailErrors = mutableState.value.orderDetailErrors - orderId
+        )
+        scope.launch {
+            try {
+                val detail = repository.fetchOrderDetail(orderId)
+                val current = mutableState.value
+                mutableState.value = current.copy(
+                    detailLoadingOrderId = null,
+                    orderDetails = current.orderDetails + (orderId to detail),
+                    lifecycleSnapshots = current.lifecycleSnapshots + (orderId to detail.lifecycle),
+                    stockSnapshots = current.stockSnapshots + (orderId to detail.stock)
+                )
+            } catch (cancelled: CancellationException) {
+                mutableState.value = mutableState.value.copy(detailLoadingOrderId = null)
+                throw cancelled
+            } catch (failure: Exception) {
+                val current = mutableState.value
+                mutableState.value = current.copy(
+                    detailLoadingOrderId = null,
+                    orderDetailErrors = current.orderDetailErrors +
+                        (orderId to (failure.message ?: "অর্ডারের বিস্তারিত লোড করা যায়নি।"))
+                )
+            }
+        }
+    }
+
     fun loadLifecycle(orderId: String) {
         if (orderId.isBlank() || mutableState.value.lifecycleLoadingOrderId != null) return
         mutableState.value = mutableState.value.copy(
@@ -170,6 +204,7 @@ class OwnOrdersController(
                     lifecycleActionError = null,
                     lifecycleSnapshots = current.lifecycleSnapshots + (orderId to updated)
                 )
+                loadOrderDetail(orderId)
                 load()
             } catch (cancelled: CancellationException) {
                 mutableState.value = mutableState.value.copy(lifecycleActionOrderId = null)
@@ -243,6 +278,7 @@ class OwnOrdersController(
                     stockOperationMessage = result.message,
                     stockOperationError = null
                 )
+                loadOrderDetail(orderId)
             } catch (cancelled: CancellationException) {
                 mutableState.value = mutableState.value.copy(stockOperationOrderId = null)
                 throw cancelled
