@@ -506,7 +506,7 @@ class OwnStatementImportView(
                     promptReason("Evidence restore", 10) { actions.restoreEvidence(item, it) }
                 })
             }
-            if (item.evidenceType == "collision_support" && item.collisionGroupFingerprint != null) {
+            if (item.evidenceType == "collision_support" && item.collisionGroupFingerprint != null && item.status == "accepted") {
                 card.addView(button("Collision evidence ID ব্যবহার করুন") {
                     collisionEvidence.setText(item.evidenceId)
                 })
