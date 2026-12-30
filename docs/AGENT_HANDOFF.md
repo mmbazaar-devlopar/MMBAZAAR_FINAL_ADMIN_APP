@@ -640,3 +640,10 @@ Before implementation, consult docs/PRODUCTION_READINESS_AND_AUTONOMOUS_DELIVERY
 - Routine verification is authorized by the owner's 2026-12-30 production-readiness directive. This supersedes earlier handoff sentences that paused builds/tests/lint. Run relevant checks and record actual results; production release and destructive production changes remain approval-gated.
 - Latest source commits: `80fa3fa2e8d447d2085f89ac63f4018b0e2f58c4`, `c9a23a138fbe19bfecbc31dd8fa29f6ce66abe3a`, `fc4f1322a3166050fa0f6078c47d35ce2e0bac1d`, `252f002a7c3881ad780a48d79291a866eb0c49d6`.
 - GitHub Actions debug APK build triggered; verify workflow outcome before recording build success. No production APK publication.
+
+
+## Design token migration continuation — 2026-12-30
+
+- Token adoption now covers the core shell, sector chooser, Own dashboard/workspace, global overview, People, Activity, Supplier management/catalogue/orders/finance and Reseller workspace shell.
+- Remaining UI work is feature-level: reusable component primitives and states, typography/spacing/radius consistency, full dark/light screen support, accessibility/focus/touch semantics, contrast, Bengali/large-number overflow, reduced motion and responsive checks. Do not mark UX-SYS-001 accepted yet.
+- CI workflow now executes unit tests, Android lint and debug APK assembly. Latest run must be checked against the final source commit before recording results.
