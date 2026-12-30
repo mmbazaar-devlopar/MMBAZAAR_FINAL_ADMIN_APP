@@ -671,3 +671,38 @@ Blueprint-এ থাকা অন্য feature-ও বাধ্যতামূ�
 - **Assumptions explicitly recorded:** Reservation TTL defaults to 30 minutes and can be supplied between 5 and 1440 minutes. Active reservations reduce available stock but do not change on-hand stock. Stock is consumed only by the explicit consume RPC. This batch deliberately does not infer order status transitions, refund eligibility, payment state, partial fulfilment or delivery policy.
 - **Blockers / approvals:** None for the implemented reservation contract. Status-transition policy and partial/split fulfilment rules remain separate OMS work and must not be inferred from reservation status.
 - **Next agent task:** Implement the Own Orders Android end-to-end reservation actions and reservation read projection: add typed reservation state/result contracts, authenticated RPC adapter methods, controller action/loading/error states, and full-page order detail actions for reserve, release and consume. Keep consume behind the existing product+order permission checks; preserve current order list read semantics and all three-business isolation. Do not run build/test/check/audit/verification.
+
+
+## 28. Own Business OMS reservation Android integration
+
+- **Updated at:** 2026-12-31 02:35 +06:00
+- **Status:** CODE_WRITTEN_NOT_TESTED
+- **Epic / Feature:** E06 Independent Order Management + E05 Inventory; Own Orders stock reservation actions
+- **Implemented in this batch:**
+  - Added typed Own order stock operation contracts and backward-compatible repository methods for reserve, release and consume.
+  - Connected the authenticated Android repository to the three Own-only PostgREST RPC endpoints. Request payloads are explicit and response status/count/message are mapped into a typed result.
+  - Added controller operation serialization, per-order busy state, success message and error state. Coroutine cancellation is propagated rather than converted into a normal failure.
+  - Added full-page order-card actions to reserve stock, release a reservation with a required operator reason, and consume reserved stock with a destructive-action confirmation.
+  - Consumption action is only exposed when the current Own workspace principal also has MANAGE_PRODUCTS; server RPC independently enforces both MANAGE_ORDERS and MANAGE_PRODUCTS.
+  - Existing read-only order list, pagination, search, order snapshot display and source ownership filter remain intact.
+- **Changed files:**
+  - `app/src/main/java/com/mmbazaar/admin/feature/ownbusiness/orders/domain/OwnOrderContracts.kt`
+  - `app/src/main/java/com/mmbazaar/admin/feature/ownbusiness/orders/data/SupabaseOwnOrderRepository.kt`
+  - `app/src/main/java/com/mmbazaar/admin/feature/ownbusiness/orders/presentation/OwnOrdersController.kt`
+  - `app/src/main/java/com/mmbazaar/admin/feature/ownbusiness/orders/presentation/OwnOrdersView.kt`
+  - `app/src/main/java/com/mmbazaar/admin/OwnBusinessWorkspaceActivity.kt`
+  - `docs/AGENT_PROGRESS_AND_HANDOFF_BN.md`
+- **Commit SHAs:**
+  - Domain contract: `e2c2de790aaf693bcca7a57d2ecd904d3dce74b1`
+  - Supabase adapter: `7d1921d11f2715a846f1ecd4aa2fd05379cc1f43`
+  - Controller: `6d0e6fc268e53015752bb59355f0ae4b3fe5e9b4`
+  - Order view: `4c6d671de9917e15ac2fa52ebe9ecfd4b8b56899`
+  - Workspace wiring: `e02462c19a18fddf64913bf73a7730711a866a10`
+  - Progress handoff: pending
+- **Remaining work:**
+  - Order detail still needs a dedicated reservation timeline/read projection and reservation expiry visibility; this UI batch exposes mutation results but does not claim a persisted reservation-state display.
+  - Order lifecycle status transitions, confirmation/contact attempts, pick-pack-QC, shipments, cancellation/recovery and partial fulfilment remain separate OMS features.
+  - The current canonical order projection remains read-only; this batch does not add customer/admin order intake.
+  - No build, test, compile, lint, audit, verification, migration execution or runtime operation was performed.
+- **Blockers / approvals:** No new business policy added beyond the explicitly configurable reservation TTL default (30 minutes) and the separation of reserve/release/consume operations. Status transition and partial fulfilment policy remain unresolved implementation tasks, not blockers to this stock reservation slice.
+- **Next agent task:** Implement the Own-only reservation read model and order-detail timeline, including reservation status, expiry, actor-safe event history and available/reserved stock projection. Keep all reads behind order/product permissions and do not expose raw auth or customer secrets. Then continue with guarded Own order status transitions as a separate transactional contract. Do not run build/test/check/audit/verification.
