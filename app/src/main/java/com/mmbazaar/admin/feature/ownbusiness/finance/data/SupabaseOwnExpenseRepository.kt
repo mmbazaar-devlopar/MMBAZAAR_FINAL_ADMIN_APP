@@ -265,6 +265,7 @@ class SupabaseOwnExpenseRepository(
     }
 
     override suspend fun recordCashMovement(
+        requestId: String,
         sessionId: String,
         eventType: String,
         amount: BigDecimal,
@@ -275,8 +276,9 @@ class SupabaseOwnExpenseRepository(
         val response = gateway.executeAuthenticated(
             AuthenticatedSupabaseRequest(
                 method = "POST",
-                pathAndQuery = "/rest/v1/rpc/admin_record_own_cash_movement",
+                pathAndQuery = "/rest/v1/rpc/admin_record_own_cash_movement_v2",
                 body = JSONObject()
+                    .put("p_request_id", requestId)
                     .put("p_session_id", sessionId)
                     .put("p_event_type", eventType)
                     .put("p_amount", amount.toPlainString())
