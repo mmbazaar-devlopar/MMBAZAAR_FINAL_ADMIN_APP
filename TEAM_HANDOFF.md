@@ -79,3 +79,14 @@ Append new entries in reverse chronological order. Do not use this file as a sub
 - Known limits: customer directory remains read-only. Contact/address history, consent/preferences and per-customer order history require backend projection contracts and are not fabricated by this change.
 - PR: https://github.com/mmbazaar-devlopar/MMBAZAAR_FINAL_ADMIN_APP/pull/1 (draft).
 - Next owner action: QA review and execute focused test plus full CI against latest PR head.
+
+
+### OWN-CUS-001 — Own customer repository RPC contract regression coverage
+- From / to: Chat 1 Own Business / Chat 5 QA & Integration
+- Source branch: `team/own-business`; commits: `068b5cb0c15e7c778e376726a2d1277f20d19c9f` (initial contract tests), `69be4275cb823f0581adea8036c49492a242acef` (suspend test cleanup).
+- Changed path: `app/src/test/java/com/mmbazaar/admin/feature/ownbusiness/customers/data/SupabaseOwnCustomerRepositoryTest.kt`.
+- Coverage: Own-only RPC endpoint/method and bounded offset/limit/search payload; customer key/name/phone/address/order count/first and last order timestamp mapping; absent/null first_order_at remains unavailable; 403 propagation; invalid page/search bounds rejected before network; empty page remains empty.
+- Checks: committed and source re-fetched. Unit tests NOT RUN; no CI result claimed.
+- Security: no table access, SQL, grants or RLS changed. Adapter continues to use the authenticated gateway and dedicated Own customer RPC.
+- PR: https://github.com/mmbazaar-devlopar/MMBAZAAR_FINAL_ADMIN_APP/pull/1 (draft).
+- Next owner action: QA execute focused and full test/lint/build against latest PR head.
