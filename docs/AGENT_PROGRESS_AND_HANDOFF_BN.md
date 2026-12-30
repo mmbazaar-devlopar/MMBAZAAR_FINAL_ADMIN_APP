@@ -630,3 +630,44 @@ Blueprint-এ থাকা অন্য feature-ও বাধ্যতামূ�
 প্রতিটি batch-এ changed files, exact commit SHA, implemented contracts, unresolved assumptions/blockers এবং পরবর্তী batch লিখবে। Project শেষের রিপোর্টে Blueprint feature inventory অনুযায়ী implemented-but-not-tested, partial, not implemented এবং external blocker আলাদা থাকবে। No-test policy বহাল থাকায় code completion-কে tested release বা production readiness বলা যাবে না।
 
 **Next task:** Blueprint-এর full gap-to-implementation matrix তৈরি করে প্রথম বড় backend/domain transaction batch শুরু করা। পুরোনো কোডের broad exploration নয়; প্রয়োজনীয় contract-focused inspection, Blueprint-first implementation, বড় coherent batch।
+
+
+## 27. Own Business OMS stock reservation backend foundation
+
+- **Updated at:** 2026-12-31 02:35 +06:00
+- **Status:** CODE_WRITTEN_NOT_TESTED
+- **Epic / Feature:** E05 Warehouse & Inventory + E06 Independent Order Management; Own Business stock reservation lifecycle
+- **Blueprint alignment:** OMS 8.10 (stock reservation/expiry/oversell control), 8.21 (order-stock traceability), inventory ledger and stock-changing acceptance criteria. Scope is Own Business only.
+- **Implemented in this batch:**
+  - Added an Own-scoped reservation ledger with one reservation row per canonical order item, expiry timestamp, actor attribution and constrained lifecycle states: active, released, consumed, expired.
+  - Added append-only reservation event records for reserved/released/expired/consumed lifecycle transitions.
+  - Added transactional reservation RPC with bounded TTL (5 minutes–24 hours), canonical Own order/item ownership checks, positive item-quantity checks, stable product-row locking and available-stock calculation that subtracts other active reservations before allocation.
+  - Repeated reservation requests for an order with an active reservation return the existing reservation snapshot rather than allocating stock twice.
+  - Added explicit release RPC with required reason and actor attribution.
+  - Added consume RPC requiring both order and product management permissions. It locks Own product rows, deducts reserved quantities from Own on-hand stock and writes corresponding negative entries to the existing Own inventory adjustment ledger in the same transaction.
+  - Exposed only authenticated PostgREST wrappers; private implementation functions are revoked from PUBLIC/anon/authenticated and grant is restricted to authenticated callers. Table RLS is enabled and direct client table access revoked.
+  - Added no Supplier/Reseller references, shared stock table, pricing rule, payment rule or financial ledger mutation.
+- **Changed files:**
+  - `supabase/migrations/20261231010000_own_order_stock_reservation_lifecycle.sql`
+  - `docs/AGENT_PROGRESS_AND_HANDOFF_BN.md`
+- **Commit SHAs:**
+  - Migration: `4b314a57cbd1f3563a4462d7e7e32ff5f6ebce04`
+  - SQL local-variable correction: `8ea93acd53f02ce85d513f86b0e60c9df0de872e`
+  - Progress handoff: pending
+- **Initial gap-to-implementation classification (based on current handoff and task-specific contracts, not a full repository audit):**
+  - Parent identity/session and route shell: PARTIAL; route/shell work exists, server authorization and governance breadth remain.
+  - Own Business catalogue, purchase and inventory ledger: PARTIAL; canonical Own products and purchase/adjustment ledger exist; reservation client workflow and broader warehouse functions remain.
+  - Own Business OMS: PARTIAL; read-only canonical order projection exists; intake, reservation client actions, guarded lifecycle transitions, picking/packing, shipment/returns remain.
+  - Own Business payment/COD/reconciliation and finance: PARTIAL; customer collection/expense/delivery ledger slices exist; payment allocation, reversal, COD and closing remain.
+  - Supplier catalogue/order/finance: PARTIAL; profiles/catalogue/order/finance and commercial snapshots exist; full forwarding/collection/remittance lifecycle and policy-backed reconciliation remain.
+  - Reseller catalogue/order/settlement: PARTIAL; isolated feeds, intake, collection verification, settlement/dispute and payout evidence slices exist; complete fulfilment integration and remaining policy-driven workflow remain.
+  - Parent + three app Settings, notifications/tasks, integration governance, reports/analytics, CRM/support, returns/refunds, HR/workforce, marketing, documents, offline/resilience and Business Digital Twin: NOT_ASSESSED in this focused batch; require feature-scoped continuation before any completion claim.
+- **Remaining work:**
+  - Android Own Orders repository/controller/detail actions do not yet call the three new RPCs; no UI reservation action is wired in this batch.
+  - Reservation status/read projection and operational queue visibility need a typed Own-only read contract.
+  - The OMS still needs approved order intake, status state machine, pick/pack/dispatch, shipment tracking and cancellation/recovery contracts.
+  - Reservation consumption is a distinct inventory mutation; it does not itself change order status or assert delivery/fulfilment completion.
+  - No migration execution, build, test, compile, lint, audit, verification or runtime operation was performed.
+- **Assumptions explicitly recorded:** Reservation TTL defaults to 30 minutes and can be supplied between 5 and 1440 minutes. Active reservations reduce available stock but do not change on-hand stock. Stock is consumed only by the explicit consume RPC. This batch deliberately does not infer order status transitions, refund eligibility, payment state, partial fulfilment or delivery policy.
+- **Blockers / approvals:** None for the implemented reservation contract. Status-transition policy and partial/split fulfilment rules remain separate OMS work and must not be inferred from reservation status.
+- **Next agent task:** Implement the Own Orders Android end-to-end reservation actions and reservation read projection: add typed reservation state/result contracts, authenticated RPC adapter methods, controller action/loading/error states, and full-page order detail actions for reserve, release and consume. Keep consume behind the existing product+order permission checks; preserve current order list read semantics and all three-business isolation. Do not run build/test/check/audit/verification.
