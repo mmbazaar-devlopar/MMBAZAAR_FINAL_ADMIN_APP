@@ -53,3 +53,15 @@ Append new entries in reverse chronological order. Do not use this file as a sub
 - Interpretation: this is not proof that all 81 functions are exploitable. Public/business schema wrappers are intentionally authenticated RPC entry points and must retain their grants only after body authorization review. Internal `private` implementations should be reviewed for unnecessary authenticated EXECUTE; do not mass-revoke because RLS predicate helpers and approved call paths may require it. Leaked-password protection is an Auth project setting, not a SQL migration.
 - Candidate next task: BE-SEC-003 — inventory each SECURITY DEFINER function by exposed schema, caller, authorization predicate, fixed search_path, and required role grants; revoke authenticated execution only from confirmed internal functions with no direct client contract. Separately report leaked-password protection as a platform setting recommendation.
 - Status: queued only; no ACL, Auth setting, migration or production configuration changed.
+
+### BE-SEC-002 — Active staff self-read RLS
+- From / to: Chat 4 Backend & Security → Chat 5 QA & Integration; contract impact to Core/Auth owner.
+- Source branch: `team/backend-security`; migration commit `985bb7a9f7e8218f3ad28b03f0f247324c31e451` (branch also contains coordination claim commits).
+- Target branch: `main`.
+- Changed paths: `supabase/migrations/20261230173000_active_staff_self_read_rls.sql`, `TEAM_TASK_BOARD.md`, `TEAM_LOCKS.md`, `TEAM_HANDOFF.md`.
+- Live evidence (read-only catalog inspection, project `bxffcrmelmrtircrmipp`, 2026-12-30): `public.staff` has RLS enabled; its only policy was `staff_admin_all` (authenticated, ALL, guarded by `private.can_manage_staff()`). Authenticated has SELECT privileges on staff identity columns, but RLS prevented non-Admin staff from reading their own row. Columns confirmed: `uid uuid`, `is_active boolean NOT NULL`, `role text`, `name`, `email`.
+- Change: adds one permissive SELECT-only policy requiring `uid = (select auth.uid())` and `is_active IS TRUE`. Existing Admin policy remains unchanged. No grants, table data, staff mutation policies, sector tables, Android files, or production settings changed.
+- Security expectation: active staff can read their own row only; inactive staff, other staff rows, and users without a staff row see no rows. INSERT/UPDATE/DELETE remain blocked for non-Admins because the existing Admin-only ALL policy remains the only write policy.
+- Checks: migration source statically reviewed against live table columns and policy inventory. PostgreSQL RLS positive/negative runtime tests NOT RUN; no disposable database runner is available in this environment. Live migration NOT APPLIED. QA must verify active-own, inactive-own, other-user, no-staff-user and non-Admin mutation-denial cases before merge/deployment.
+- PR: pending.
+- Next owner action: Chat 5 review migration and require disposable PostgreSQL/Supabase RLS tests before merge. Do not apply to production until those gates pass.
