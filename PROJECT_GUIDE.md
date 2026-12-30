@@ -2,10 +2,15 @@
 
 **Purpose:** Mandatory day-to-day engineering guide. Read this file and all required project documents before every task. `MASTER_INSTRUCTION.md` contains the complete project-wide rules; this guide operationalizes them without weakening any restriction.
 
-## 1. Authority and repository roles
+## 1. Authority and repository roles — ABSOLUTE REPOSITORY LOCK
 
-- Target repository: `mmbazaar-devlopar/MMBAZAAR_FINAL_ADMIN_APP`, write branch `main` only.
-- Existing Functionality Reference Source: `mmbazaar-devlopar/MM_BAZAAR_ADMIN_APP`, inspect `main` read-only.
+**ONLY TARGET REPOSITORY FOR ALL TEAM BRANCHES, COMMITS, PRs AND MERGES:** `mmbazaar-devlopar/MMBAZAAR_FINAL_ADMIN_APP`.
+
+Before every GitHub action, explicitly set `repository_full_name: "mmbazaar-devlopar/MMBAZAAR_FINAL_ADMIN_APP"` (or the corresponding exact repo argument) and verify the returned repository identity. Never rely on search ranking, recent repos, a tool's remembered default, or another chat's context. If this exact repo cannot be verified, stop writes; never switch to a similarly named repo.
+
+**READ-ONLY LEGACY REFERENCE:** `mmbazaar-devlopar/MM_BAZAAR_ADMIN_APP` — inspect only for existing functionality. Never commit, branch, open PRs or otherwise write there. `MM_BAZAAR_USER_APP` and `MM_BAZAAR_WEBSITE` are also read-only integration references.
+
+Five team branches exist only in the target repository: `team/own-business`, `team/supplier`, `team/reseller`, `team/backend-security`, `team/qa-integration`. Each team writes only to its assigned branch and opens PRs to target `main`; CI-gated automation handles eligible merges.
 - Integration references: `mmbazaar-devlopar/MM_BAZAAR_USER_APP` and `mmbazaar-devlopar/MM_BAZAAR_WEBSITE`, inspect `main` read-only.
 - `docs/BUSINESS_RULES.md`: authoritative confirmed business rules and open decisions.
 - `docs/MASTER_ARCHITECTURE.md`: final target architecture and feature ownership.
@@ -114,14 +119,13 @@ Dashboard calculations and UI still require correct financial definitions, secto
 
 ## 9. Git, build and write protocol
 
-- All Target writes are directly to existing `main`.
-- Never create/switch/use another branch or PR.
-- Before each write, fetch latest content and blob SHA, explicitly target main, and use that SHA.
-- Writes to the same path must be sequential. Reread every changed file and verify.
-- If main targeting cannot be guaranteed, stop.
-- Do not add workflows; exactly one existing workflow is permitted: Admin App Low Device APK Build.
-- Do not build/trigger APK unless explicitly requested.
-- Do not modify source repositories without explicit authorization.
+- All writes go only to `mmbazaar-devlopar/MMBAZAAR_FINAL_ADMIN_APP` and only to the team's assigned branch from the five-chat protocol.
+- Never write directly to target `main` from a team chat. Open a PR from the assigned `team/*` branch to target `main`; eligible PRs are merged by the existing exact-SHA CI-gated auto-merge workflow.
+- Never create/switch/use a branch or PR in `MM_BAZAAR_ADMIN_APP`, User App, Website, or any other repository. Those are read-only references.
+- Before each write, verify the exact target repository identity, fetch latest branch/file SHA, explicitly pass the target repository and assigned branch, and use that SHA.
+- Writes to the same path must be sequential. Reread every changed file and verify. If target repo/branch identity cannot be guaranteed, stop.
+- Do not add workflows or build/trigger APK unless explicitly requested.
+- This section and the multi-chat protocol supersede older single-writer/main-only wording elsewhere in this guide.
 
 ## 10. Status and reporting
 
