@@ -80,3 +80,23 @@
 - **Guide update:** PROJECT_GUIDE.md-তে settings isolation, feature ownership, server-side authorization ও implementation discipline বাধ্যতামূলক করা হয়েছে।
 - **Implementation status:** Documentation/specification only. কোনো Settings UI/backend/control code লেখা হয়নি; build/test/check/audit/verification চালানো হয়নি।
 - **Next:** বিদ্যমান app shell/navigation, settings/preferences, auth/RLS ও configuration contracts inspect করে চার scope-এর implementation map তৈরি; তারপর code-only workflow-তে পরবর্তী অসমাপ্ত Settings foundation implement। অজানা business policy অনুমান নয়।
+
+
+## 10. Design foundation correction — initial implementation batch
+
+- **Updated at:** 2026-12-31
+- **Status:** CODE_WRITTEN_NOT_TESTED
+- **Epic / Feature:** App shell / shared visual foundation / authentication entry
+- **Implemented in this batch:**
+  - Centralized semantic palette roles for surfaces, borders, text, disabled state, focus, brand action, and app identity accents.
+  - Replaced the login page's decorative pastel-circle background, metallic wordmark, layered logo, heavy gradients, and oversized borders with a restrained neutral surface and a single gold primary action.
+  - Simplified the shared brand header to one original logo asset and a consistent wordmark, avoiding decorative duplication and metallic effects.
+  - Preserved authentication, biometric, session, and permission flow logic; only presentation styling was changed.
+- **Changed files:**
+  - `app/src/main/java/com/mmbazaar/admin/core/design/AdminDesignTokens.kt`
+  - `app/src/main/java/com/mmbazaar/admin/Branding.kt`
+  - `app/src/main/java/com/mmbazaar/admin/MainActivity.kt`
+- **Commit SHA:** pending
+- **Remaining work:** Apply the same token-driven visual system to the parent launcher, Own/Supplier/Reseller shells, dashboards, and feature screens. Inspect each screen only when its implementation batch is selected.
+- **Blockers / approvals:** None for this visual foundation batch.
+- **Next agent task:** Refactor the parent business-app launcher and top-level shell to the Blueprint's dashboard-first and per-app hamburger-drawer navigation rules, using the shared semantic design tokens. Do not run build/test/check/audit/verification.

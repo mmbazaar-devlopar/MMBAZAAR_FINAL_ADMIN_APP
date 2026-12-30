@@ -5,10 +5,6 @@ import com.mmbazaar.admin.core.design.AdminDesignTokens
 import android.app.Activity
 import android.content.Intent
 import android.graphics.Color
-import android.graphics.Canvas
-import android.graphics.Paint
-import android.graphics.PixelFormat
-import android.graphics.drawable.Drawable
 import android.graphics.Typeface
 import android.graphics.drawable.GradientDrawable
 import android.os.Build
@@ -79,43 +75,42 @@ class MainActivity : FragmentActivity() {
         val page = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
             gravity = Gravity.CENTER_VERTICAL
-            background = SoftCircleBackground()
+            background = rounded(AdminDesignTokens.light.canvas, 0)
             setPadding(dp(24), dp(18), dp(24), dp(18))
         }
         val brandCard = LinearLayout(this).apply {
             orientation = LinearLayout.HORIZONTAL
             gravity = Gravity.CENTER_VERTICAL
             background = GradientDrawable(GradientDrawable.Orientation.TOP_BOTTOM,
-                intArrayOf(Color.rgb(31, 49, 76), Color.rgb(18, 31, 52))).apply {
-                cornerRadius = dp(24).toFloat()
-                setStroke(dp(2), Color.rgb(174, 190, 211))
+                intArrayOf(AdminDesignTokens.light.surface, AdminDesignTokens.light.surface)).apply {
+                cornerRadius = dp(18).toFloat()
+                setStroke(dp(1), AdminDesignTokens.light.border)
             }
-            setPadding(dp(26), dp(28), dp(26), dp(28))
-            elevation = dp(20).toFloat()
-            translationZ = dp(4).toFloat()
+            setPadding(dp(20), dp(16), dp(20), dp(16))
+            elevation = dp(1).toFloat()
         }
         addMmBazaarBrandHeader(
             brandCard,
             dark = true,
-            brandNameColor = Color.WHITE,
-            brandNameSize = 25f,
+            brandNameColor = AdminDesignTokens.light.textPrimary,
+            brandNameSize = 22f,
             brandNameHeavy = true,
-            brandNameShadowRadiusDp = 5,
-            stackedBrandName = true,
+            brandNameShadowRadiusDp = 0,
+            stackedBrandName = false,
             metallicGoldBrandName = false,
-            metallicSilverBrandName = true
+            metallicSilverBrandName = false
         )
-        page.addView(brandCard, LinearLayout.LayoutParams(-1, dp(136)).apply {
+        page.addView(brandCard, LinearLayout.LayoutParams(-1, dp(88)).apply {
             bottomMargin = dp(14)
         })
 
         val card = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
-            background = rounded(CARD, dp(22)).apply {
-                setStroke(dp(2), Color.rgb(177, 194, 215))
+            background = rounded(CARD, dp(18)).apply {
+                setStroke(dp(1), AdminDesignTokens.light.border)
             }
-            setPadding(dp(20), dp(12), dp(20), dp(12))
-            elevation = dp(10).toFloat()
+            setPadding(dp(20), dp(18), dp(20), dp(18))
+            elevation = dp(1).toFloat()
         }
         card.addView(label("অ্যাডমিন লগইন", 23f, NAVY, true).apply {
             setPadding(0, 0, 0, dp(1))
@@ -137,8 +132,8 @@ class MainActivity : FragmentActivity() {
         val passwordRow = LinearLayout(this).apply {
             orientation = LinearLayout.HORIZONTAL
             gravity = Gravity.CENTER_VERTICAL
-            background = rounded(Color.rgb(242, 246, 251), dp(11)).apply {
-                setStroke(dp(2), Color.rgb(174, 191, 211))
+            background = rounded(AdminDesignTokens.light.overlay, dp(12)).apply {
+                setStroke(dp(1), AdminDesignTokens.light.border)
             }
         }
         passwordInput = input("আপনার পাসওয়ার্ড", InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_VARIATION_PASSWORD).apply {
@@ -160,27 +155,24 @@ class MainActivity : FragmentActivity() {
 
         signInButton = Button(this).apply {
             text = "সাইন ইন"; isAllCaps = false; textSize = 15f
-            setTextColor(NAVY); typeface = Typeface.DEFAULT_BOLD
-            background = GradientDrawable(GradientDrawable.Orientation.LEFT_RIGHT,
-                intArrayOf(Color.rgb(42, 69, 105), Color.rgb(25, 47, 78), Color.rgb(16, 34, 60))).apply {
-                cornerRadius = dp(13).toFloat()
-                setStroke(dp(2), Color.rgb(119, 145, 177))
-            }
+            setTextColor(AdminDesignTokens.light.onBrand); typeface = Typeface.DEFAULT_BOLD
+            minHeight = dp(AdminDesignTokens.Layout.touchTargetMinDp)
+            background = rounded(AdminDesignTokens.light.brandAction, dp(12))
             setOnClickListener { submitSignIn() }
         }
         card.addView(signInButton, LinearLayout.LayoutParams(-1, dp(46)).apply { topMargin = dp(3) })
 
         biometricButton = Button(this).apply {
-            text = "⌁  ফিঙ্গারপ্রিন্ট দিয়ে প্রবেশ"; isAllCaps = false; textSize = 12f
+            text = "ফিঙ্গারপ্রিন্ট দিয়ে প্রবেশ"; isAllCaps = false; textSize = 12f
             includeFontPadding = false
             isSingleLine = true
             gravity = Gravity.CENTER
             minHeight = dp(50)
             minWidth = 0
             setPadding(dp(8), 0, dp(8), 0)
-            setTextColor(NAVY); typeface = Typeface.DEFAULT_BOLD
-            background = rounded(Color.rgb(239, 245, 252), dp(13)).apply {
-                setStroke(dp(2), Color.rgb(155, 177, 204))
+            setTextColor(AdminDesignTokens.light.textPrimary); typeface = Typeface.DEFAULT_BOLD
+            background = rounded(AdminDesignTokens.light.surface, dp(12)).apply {
+                setStroke(dp(1), AdminDesignTokens.light.borderStrong)
             }
             setOnClickListener { unlockWithBiometric() }
         }
@@ -365,10 +357,10 @@ class MainActivity : FragmentActivity() {
 
     private fun input(hintText: String, type: Int) = EditText(this).apply {
         hint = hintText; inputType = type; isSingleLine = true; textSize = 14f
-        setTextColor(NAVY); setHintTextColor(Color.rgb(137, 143, 153))
+        setTextColor(AdminDesignTokens.light.textPrimary); setHintTextColor(AdminDesignTokens.light.textTertiary)
         setPadding(dp(13), 0, dp(13), 0)
-        background = rounded(INPUT, dp(11)).apply {
-            setStroke(dp(2), Color.rgb(174, 191, 211))
+        background = rounded(AdminDesignTokens.light.overlay, dp(12)).apply {
+            setStroke(dp(1), AdminDesignTokens.light.border)
         }
     }
 
@@ -382,7 +374,7 @@ class MainActivity : FragmentActivity() {
             text = value; textSize = size; setTextColor(color)
             if (bold) {
                 typeface = Typeface.DEFAULT_BOLD
-                setShadowLayer(dp(1).toFloat(), dp(1).toFloat(), dp(1).toFloat(), Color.rgb(190, 194, 201))
+                
             }
         }
 
@@ -403,56 +395,11 @@ class MainActivity : FragmentActivity() {
 
     private fun dp(value: Int) = (value * resources.displayMetrics.density).toInt()
     private companion object {
-        val NAVY = AdminDesignTokens.dark.canvas
+        val NAVY = AdminDesignTokens.light.textPrimary
         val PAGE = AdminDesignTokens.light.canvas
         val CARD = AdminDesignTokens.light.surface
-        val INPUT = AdminDesignTokens.light.canvas
-        val GOLD_LIGHT = AdminDesignTokens.dark.brandGold
-        val GOLD = AdminDesignTokens.dark.brandGold
-        val GOLD_DARK = AdminDesignTokens.light.brandGold
+        val INPUT = AdminDesignTokens.light.overlay
         val MUTED = AdminDesignTokens.light.textSecondary
     }
 }
 
- 
-/** Soft ivory login canvas with oversized pastel circles, arcs and subtle gold dots. */
-private class SoftCircleBackground : Drawable() {
-    private val paint = Paint(Paint.ANTI_ALIAS_FLAG)
-
-    override fun draw(canvas: Canvas) {
-        val w = bounds.width().toFloat()
-        val h = bounds.height().toFloat()
-        canvas.drawColor(Color.rgb(242, 246, 251))
-        paint.style = Paint.Style.FILL
-        paint.color = Color.rgb(224, 233, 245)
-        canvas.drawCircle(w * 0.02f, h * 0.12f, w * 0.48f, paint)
-        paint.color = Color.rgb(218, 229, 242)
-        canvas.drawCircle(w * 1.04f, h * 0.16f, w * 0.34f, paint)
-        paint.color = Color.rgb(229, 235, 244)
-        canvas.drawCircle(w * 0.02f, h * 0.94f, w * 0.36f, paint)
-        paint.color = Color.rgb(232, 239, 247)
-        canvas.drawCircle(w * 1.02f, h * 0.88f, w * 0.43f, paint)
-        paint.style = Paint.Style.STROKE
-        paint.strokeWidth = 2.2f
-        paint.color = Color.rgb(157, 179, 207)
-        canvas.drawCircle(w * 1.03f, h * 0.15f, w * 0.43f, paint)
-        paint.color = Color.rgb(193, 207, 225)
-        canvas.drawCircle(w * -0.08f, h * 0.91f, w * 0.48f, paint)
-        paint.style = Paint.Style.FILL
-        paint.color = Color.rgb(146, 170, 201)
-        val gap = 13f
-        for (row in 0..4) for (col in 0..4) {
-            canvas.drawCircle(w * 0.83f + col * gap, h * 0.78f + row * gap, 1.7f, paint)
-        }
-        for (row in 0..3) for (col in 0..3) {
-            canvas.drawCircle(w * 0.08f + col * gap, h * 0.08f + row * gap, 1.5f, paint)
-        }
-    }
-
-    override fun setAlpha(alpha: Int) { paint.alpha = alpha }
-    override fun setColorFilter(colorFilter: android.graphics.ColorFilter?) {
-        paint.colorFilter = colorFilter
-    }
-    @Suppress("DEPRECATION")
-    override fun getOpacity(): Int = PixelFormat.OPAQUE
-}
