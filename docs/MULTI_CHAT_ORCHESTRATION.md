@@ -32,7 +32,7 @@ Decision order: latest explicit owner decision → `docs/BUSINESS_RULES.md` → 
 4. Claim a task in `TEAM_TASK_BOARD.md` and reserve the exact files in `TEAM_LOCKS.md` before editing. These markdown reservations are advisory coordination records, not atomic GitHub locks. If another active claim conflicts, do not edit those paths; select a non-overlapping task or leave a handoff.
 5. Keep work bounded to the assigned domain. For cross-domain changes, submit a contract/request to the owning team instead of editing its files.
 6. Use latest file content/SHA for each write. Commit only to the assigned branch. Never force-push.
-7. Before handoff, run relevant available checks, update task/lock/handoff records, and open a PR from the assigned branch to `main`. Do not self-merge or bypass required checks/review.
+7. Before handoff, run relevant available checks, update task/lock/handoff records, and open a PR from the assigned branch to `main`. Do not merge directly from a team chat. The repository automation merges eligible PRs after the exact PR head SHA passes the required CI workflow.
 8. If branch conflicts or stale-base problems arise, fetch latest state and resolve only on the assigned branch. Never overwrite another team's commits.
 
 ## Ownership boundaries
@@ -54,12 +54,13 @@ Use `BLOCKED` only for a concrete dependency or unresolved owner policy. A claim
 ## Integration gates
 
 - Every PR names its capability IDs, changed paths, backend contracts, tests run/results, security/sector-isolation impact and unresolved blockers.
-- No PR is accepted with failing required checks, unreviewed conflicts, missing migrations/contracts, secrets, invented business rules or cross-sector coupling.
-- Chat 5 is the designated QA authority and Integration Maintainer. It reviews scope overlap, backend contracts, security, sector isolation, regression impact and CI evidence. The code owner remains responsible for fixing defects.
-- Only Chat 5 may perform the routine merge of team PRs into `main`, and only after QA approval is recorded, all required GitHub checks pass on the exact PR head SHA, conflicts are resolved, and the PR is mergeable. Feature teams must never self-merge. Chat 5 must not merge its own PR; any PR authored by Chat 5 requires a separate authorized maintainer/reviewer to approve and merge it.
-- QA approval and merge are distinct recorded gates even though Chat 5 coordinates both roles. Never use admin bypass or merge while required checks are pending/failing. If GitHub branch protection/rulesets are not configured to enforce these gates, treat this protocol as a process requirement and report that repository-level enforcement is still pending.
-- Merge one coherent PR at a time. After merge, refresh `main`, verify the merge commit, run/check post-merge CI and regression evidence, reconcile checkpoint/tracker/status and update the task board before the next dependent PR.
-- Existing GitHub Actions workflows are not to be duplicated or expanded without a separate architecture review. Do not claim a PR is CI-verified unless a workflow actually ran on its head SHA.
+- Every PR targeting `main` runs the `Build Android APK` workflow, including documentation/config-only PRs. The workflow runs Android unit tests, Android lint and debug APK build as independent jobs.
+- The `Auto-merge verified team PRs` workflow listens for completion of `Build Android APK`. It merges only a non-draft, same-repository PR targeting `main` from a `team/*` branch when the workflow conclusion is `success` and the PR head SHA exactly matches the SHA that passed CI. Merge uses squash. Failed, cancelled, stale-SHA, draft, fork-origin and non-team PRs are not auto-merged.
+- No separate manual QA approval or GitHub review click is required for this owner-authorized automation. Chat 5 remains responsible for cross-team QA coordination, scope/contract/security review and follow-up regression tracking; automation does not replace those engineering responsibilities.
+- The automation does not invent business rules, resolve conflicts, or force-merge. GitHub's normal mergeability and repository rules still apply; a conflict or enforced rule that blocks the API merge leaves the PR open for correction.
+- Feature teams must never merge directly. The automation is the only routine merge path for eligible `team/*` PRs. Do not claim a PR is merged until GitHub reports `merged: true`.
+- After merge, refresh `main`, verify the merge commit, check post-merge CI and regression evidence, reconcile checkpoint/tracker/status and update the task board before dependent work.
+- Do not claim a PR is CI-verified unless a workflow actually ran successfully on its exact head SHA.
 
 ## When to stop
 
