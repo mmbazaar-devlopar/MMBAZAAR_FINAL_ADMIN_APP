@@ -103,6 +103,15 @@ data class OwnCashDrawerOverview(
 
 
 
+data class OwnStatementCsvRow(
+    val rowNumber: Int,
+    val rowFingerprint: String,
+    val externalReference: String,
+    val postedAt: String?,
+    val description: String,
+    val amount: BigDecimal
+)
+
 data class OwnStatementImportRow(
     val rowId: String,
     val rowNumber: Int,
