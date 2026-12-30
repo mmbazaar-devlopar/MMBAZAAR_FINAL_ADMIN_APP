@@ -60,18 +60,33 @@ class ResellerSettlementController(
         if (mutable.value.actionBusy) return
         scope.launch {
             mutable.value = mutable.value.copy(actionBusy = true, error = null, message = null)
+            var uploadedPath: String? = null
             try {
-                val path = repository.uploadPayoutEvidenceFile(payoutId,fileName,mimeType,bytes)
+                uploadedPath = repository.uploadPayoutEvidenceFile(payoutId,fileName,mimeType,bytes)
                 repository.registerPayoutEvidence(
                     payoutId,"other",fileName.take(240).ifBlank { "Uploaded evidence" },
-                    "Private evidence file uploaded: $fileName",path
+                    "Private evidence file uploaded: $fileName",uploadedPath
                 )
                 mutable.value = mutable.value.copy(actionBusy = false, message = "Private evidence file সংরক্ষিত হয়েছে।")
                 load()
             } catch (cancelled: kotlinx.coroutines.CancellationException) {
+                uploadedPath?.let { path ->
+                    try { repository.deletePayoutEvidenceFile(path) } catch (_: Exception) { }
+                }
                 throw cancelled
             } catch (failure: Exception) {
-                mutable.value = mutable.value.copy(actionBusy = false, error = failure.message ?: "Evidence file upload হয়নি।")
+                val cleanupMessage = if (uploadedPath != null) {
+                    try {
+                        repository.deletePayoutEvidenceFile(uploadedPath)
+                        " Uploaded object cleanup হয়েছে."
+                    } catch (cleanupFailure: Exception) {
+                        " Cleanup ব্যর্থ; orphan object path: $uploadedPath"
+                    }
+                } else ""
+                mutable.value = mutable.value.copy(
+                    actionBusy = false,
+                    error = (failure.message ?: "Evidence file upload হয়নি।") + cleanupMessage
+                )
             }
         }
     }
