@@ -117,9 +117,15 @@ data class OwnDashboardSnapshot(
                 .map { (title, rows) -> OwnDashboardExpenseRank(title, sum(rows.map { it.amount })) }
                 .sortedByDescending { it.amount }.take(5)
             val currentPeriodOrders = orderValueBetween(currentStart, today.plusDays(1))
-            val hasCanonicalFirstOrderDates = customers.any { it.firstOrderAt?.let(::date) != null }
-            val newCustomers30d = if (!hasCanonicalFirstOrderDates) null else customers.count { customer ->
-                customer.firstOrderAt?.let(::date)?.let { !it.isBefore(today.minusDays(29)) } == true
+            // A partial canonical projection must never be presented as a complete count.
+            // An empty, successfully loaded customer set is a valid zero.
+            val hasCompleteCanonicalFirstOrderDates = customers.all { it.firstOrderAt?.let(::date) != null }
+            val newCustomers30d = when {
+                customers.isEmpty() -> 0
+                !hasCompleteCanonicalFirstOrderDates -> null
+                else -> customers.count { customer ->
+                    customer.firstOrderAt?.let(::date)?.let { !it.isBefore(today.minusDays(29)) } == true
+                }
             }
             val previousPeriodOrders = orderValueBetween(previousStart, currentStart)
 
