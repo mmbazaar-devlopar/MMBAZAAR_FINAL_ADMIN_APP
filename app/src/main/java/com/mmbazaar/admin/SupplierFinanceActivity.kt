@@ -293,6 +293,7 @@ class SupplierFinanceActivity : Activity() {
         box.addView(method, spaced())
         box.addView(reference, spaced())
         box.addView(note, spaced())
+        val requestId = java.util.UUID.randomUUID().toString()
         val dialog = AlertDialog.Builder(this)
             .setTitle("প্রকৃত Remittance রেকর্ড")
             .setView(ScrollView(this).apply { addView(box) })
@@ -308,14 +309,19 @@ class SupplierFinanceActivity : Activity() {
                 }
                 val supplier = suppliers.getOrNull(supplierSpinner.selectedItemPosition) ?: return@setOnClickListener
                 val methodKey = listOf("bkash", "nagad", "cash").getOrElse(method.selectedItemPosition) { "cash" }
-                dialog.dismiss()
+                val saveButton = dialog.getButton(AlertDialog.BUTTON_POSITIVE)
+                saveButton.isEnabled = false
                 scope.launch {
                     runCatching {
-                        requireNotNull(app.supplierFinanceRepository).recordRemittance(
-                            supplier.id, value, methodKey, reference.text.toString(), note.text.toString()
+                        requireNotNull(app.supplierFinanceRepository).recordRemittanceIdempotent(
+                            requestId, supplier.id, value, methodKey, reference.text.toString(), note.text.toString()
                         )
-                    }.onSuccess { load() }.onFailure {
-                        status.text = "Remittance রেকর্ড হয়নি: ${it.message ?: "অজানা সমস্যা"}"
+                    }.onSuccess {
+                        dialog.dismiss()
+                        load()
+                    }.onFailure {
+                        saveButton.isEnabled = true
+                        status.text = "Remittance রেকর্ড হয়নি; একই request ID দিয়ে retry করতে পারবেন: ${it.message ?: "অজানা সমস্যা"}"
                     }
                 }
             }
