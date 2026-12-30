@@ -340,3 +340,46 @@
 - **Next agent task:** Establish the shared app-shell header and route metadata contract across Parent, Own, Supplier and Reseller using the existing Activity/View architecture, without merging their navigation trees or changing app entitlement. Keep the Reseller Parent Launcher entry fail-closed until a server-authoritative entitlement exists.
 - **Validation note:** No build, test, compile, lint, audit, verification or runtime operation was run, as required by CODE ONLY policy.
 
+
+
+## 20. Shared App Header, Route Metadata ও Reseller entitlement fail-closed correction
+
+- **Updated at:** 2026-12-31 01:54 +06:00
+- **Status:** CODE_WRITTEN_NOT_TESTED
+- **Epic / Feature:** E01 Product foundation / Shared app-shell navigation contract
+- **Blueprint alignment:** Sections 3, 4, 36.1–36.3, 36.8–36.15 এবং feature independence requirements।
+- **Implemented in this batch:**
+  - Added a presentation-only shared business app header component with app identity, current page title, semantic accent, custom drawn hamburger glyph, accessible content description এবং 48dp minimum touch target।
+  - Adopted the shared header in Parent Admin Launcher, Own Business, Supplier Business এবং Reseller Business. Each shell retains its own drawer callback and app-specific identity/accent; navigation trees and business state remain independent.
+  - Added a typed central route metadata registry with stable route IDs/version, parent group, owning app, feature/screen IDs, title resource key, icon token, ordering, required action permissions, ALL/ANY permission matching, destination type/target, deep-link policy, analytics/audit event IDs, availability and disabled reason.
+  - Registered current Own, Supplier and Reseller shell/module routes based on existing Activity destinations and in-Activity full-page destinations. This registry is metadata foundation only; it does not grant permissions or replace existing server-side authorization.
+  - Reseller app-entry route is explicitly marked POLICY_BLOCKED and requires ACCESS_RESELLER. Parent Launcher now checks ACCESS_RESELLER rather than reusing MANAGE_SETTINGS, and ResellerBusinessActivity independently applies the same explicit gate. Current client policy denies ACCESS_RESELLER, so Reseller app entry remains unavailable until a server-authoritative entitlement contract is implemented. No permission grant was added.
+- **Changed files:**
+  - app/src/main/java/com/mmbazaar/admin/core/navigation/BusinessAppHeader.kt
+  - app/src/main/java/com/mmbazaar/admin/core/navigation/AdminRouteRegistry.kt
+  - app/src/main/java/com/mmbazaar/admin/BusinessSectorActivity.kt
+  - app/src/main/java/com/mmbazaar/admin/OwnBusinessWorkspaceActivity.kt
+  - app/src/main/java/com/mmbazaar/admin/SupplierBusinessWorkspaceActivity.kt
+  - app/src/main/java/com/mmbazaar/admin/ResellerBusinessActivity.kt
+  - docs/AGENT_PROGRESS_AND_HANDOFF_BN.md
+- **Commit SHAs:**
+  - Shared header component: 83ae66e118294241485189c88ee9b1648bf44d6b
+  - Route metadata registry: 67edf4ae7ee5b8121e58d8cf2b8de1036cb5f8e8
+  - Own Business shared header: d7635d287c6660806ed1b01a70518e82f8a40293
+  - Supplier Business shared header: fd59533bd3d845ff6254548ef8bdf0c24fab3e64
+  - Reseller Business shared header: fe12b25f05776ecceaa8200dc709c8ca9959bab0
+  - Parent Admin shared header: 2b7a6eded20d39069364f0201cdbb27a0f447536
+  - Shared header density-aware border correction: 676686296d70f08370def1be691da220db4092ef
+  - Parent Reseller entitlement fail-closed: a2b5e8af19b699adbc7d4919aa1b8ab8d6ae7c3c
+  - Reseller Activity explicit entitlement gate: 2d65faa9dc49d219a572f0f38b5901a2039fd03e
+  - Progress handoff: pending
+- **Remaining work:**
+  - Route registry is not yet consumed as the runtime navigation source. Existing drawer entries and Activity navigation remain authoritative until a controlled migration maps every current action to registry metadata.
+  - Parent app menu and business headers now share the visual header primitive, but header contextual actions, route-aware title updates, responsive medium/expanded shell behavior, safe-inset handling and focus traversal need follow-up.
+  - Parent launcher app access for Own/Supplier still follows the existing inspected action predicates; Supplier app entry uses ANY matching for product/order actions. No backend permission policy was changed.
+  - Reseller app entry is intentionally blocked because ACCESS_RESELLER has no approved server entitlement mapping. Required next input is a backend-authoritative entitlement/RLS/RPC contract and matching client principal projection/policy.
+  - Existing feature pages still need incremental header/context and central token migration; this batch does not claim all screens comply with Section 36.
+- **Screen/action traceability:** Shared header hamburger action delegates to each app's existing drawer method. Parent menu delegates to existing parent admin menu. Route metadata records stable route/action IDs and required permissions, but runtime registry dispatch and analytics/audit emission are not yet wired.
+- **Blockers / approvals:** No business or financial policy was invented. No Supabase schema, RLS, RPC, Edge Function, live data, role grant or entitlement grant was changed.
+- **Next agent task:** Migrate the existing Parent/Own/Supplier/Reseller drawer item definitions to consume AdminRouteRegistry metadata for stable route identity, ownership, permission and availability, while preserving each app's separate navigation tree and current full-page destinations. Do not wire any blocked Reseller route as available. Do not run build/test/check/audit/verification.
+- **Validation note:** No build, test, compile, lint, audit, verification or runtime operation was run, as required by CODE ONLY policy.
