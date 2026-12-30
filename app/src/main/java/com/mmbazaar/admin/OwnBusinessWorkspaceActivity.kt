@@ -607,6 +607,35 @@ class OwnBusinessWorkspaceActivity : Activity() {
                 financeController.resolveStatementCollision(statementRowId, reason, evidenceReference)
             override fun reverseCollisionResolution(statementRowId: String, reason: String, evidenceReference: String) =
                 financeController.reverseStatementCollisionResolution(statementRowId, reason, evidenceReference)
+            override fun pickEvidence() {
+                val intent = Intent(Intent.ACTION_OPEN_DOCUMENT).apply {
+                    addCategory(Intent.CATEGORY_OPENABLE)
+                    type = "*/*"
+                    putExtra(Intent.EXTRA_MIME_TYPES, arrayOf("application/pdf", "image/jpeg", "image/png", "image/webp", "text/csv", "text/plain"))
+                }
+                startActivityForResult(intent, REQUEST_STATEMENT_EVIDENCE)
+            }
+            override fun uploadEvidence(
+                importId: String,
+                fileName: String,
+                mimeType: String,
+                bytes: ByteArray,
+                evidenceType: String,
+                description: String,
+                collisionGroupFingerprint: String?
+            ) = financeController.uploadStatementEvidence(
+                importId, fileName, mimeType, bytes, evidenceType, description, collisionGroupFingerprint
+            )
+            override fun openEvidence(objectPath: String) {
+                scope.launch {
+                    try {
+                        val url = requireNotNull(app.ownExpenseRepository).createStatementEvidenceSignedUrl(objectPath)
+                        startActivity(Intent(Intent.ACTION_VIEW, android.net.Uri.parse(url)))
+                    } catch (failure: Exception) {
+                        notice.text = failure.message ?: "Private evidence খোলা যায়নি।"
+                    }
+                }
+            }
             override fun recordSettlement(
                 channel: String,
                 provider: String,
@@ -647,6 +676,35 @@ class OwnBusinessWorkspaceActivity : Activity() {
             output.toByteArray()
         }
         return bytes to displayName
+    }
+
+
+    private fun readStatementEvidence(uri: android.net.Uri): Triple<ByteArray, String, String> {
+        val displayName = contentResolver.query(
+            uri, arrayOf(android.provider.OpenableColumns.DISPLAY_NAME), null, null, null
+        )?.use { cursor ->
+            if (cursor.moveToFirst()) cursor.getString(0) else null
+        }?.takeIf { it.isNotBlank() } ?: "statement-evidence"
+        require(displayName.length <= 240) { "Evidence file name অত্যধিক বড়।" }
+        val mimeType = contentResolver.getType(uri)?.lowercase().orEmpty()
+        require(mimeType in setOf("application/pdf", "image/jpeg", "image/png", "image/webp", "text/csv", "text/plain")) {
+            "শুধু PDF, JPEG, PNG, WebP অথবা CSV evidence গ্রহণযোগ্য।"
+        }
+        val stream = contentResolver.openInputStream(uri) ?: error("Evidence file পড়া যায়নি।")
+        val bytes = stream.use { input ->
+            val output = java.io.ByteArrayOutputStream()
+            val buffer = ByteArray(8 * 1024)
+            var total = 0
+            while (true) {
+                val count = input.read(buffer)
+                if (count < 0) break
+                total += count
+                require(total <= 10 * 1024 * 1024) { "Evidence file সর্বোচ্চ ১০ MB হতে পারবে।" }
+                output.write(buffer, 0, count)
+            }
+            output.toByteArray()
+        }
+        return Triple(bytes, displayName, mimeType)
     }
 
     private fun routeAllowed(routeId: String): Boolean {
