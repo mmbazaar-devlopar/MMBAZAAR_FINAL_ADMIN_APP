@@ -1263,6 +1263,7 @@ Blueprint-এ থাকা অন্য feature-ও বাধ্যতামূ�
   - Gross allocated amount is derived only from the submitted actual collection allocations. Fee amount is manually recorded, expected net is gross minus the recorded fee, and variance is actual received minus expected net. No fee percentage or settlement amount is inferred.
   - Added request fingerprinting and idempotent replay for settlement batches; reusing a request ID with changed allocations or batch details is rejected.
   - Added finance-only read projection for unsettled collection balances and immutable settlement batch history with per-collection allocations.
+  - Settlement dialog validates each allocation against the collection's remaining balance and selected channel before submission; fee defaults to an explicit zero value, never a calculated percentage.
   - Added Kotlin settlement domain models, repository RPC mapping, controller state/retry request, and Finance workspace batch form/history.
   - Extended channel constraints and channel-aware collection/refund RPCs to accept COD courier receivables while preserving the cash drawer separation.
 - **Changed files:**
@@ -1283,7 +1284,7 @@ Blueprint-এ থাকা অন্য feature-ও বাধ্যতামূ�
   - Settlement domain: f5462ff4c79e50a2a734cd9d7e11b7c38373dec3
   - Settlement repository: 4b9311cc29148b0be5caf1366f15cb6224139d0e
   - Settlement controller: 27ff91fc40558fab01174af3cbb8ccd5b6fea974
-  - Settlement UI: 034f5c1bd273780fae9b507668f38231f73abeae
+  - Settlement UI: 034f5c1bd273780fae9b507668f38231f73abeae; validation refinement: 273c6f700543ad2b698355d1ea87c9bad4cc1543
   - Activity wiring: 2f8f6717962d56cb5f19dd1d328e0503a414ad0e
   - Channel choices/repository updates: 70c2bc3e1497e1a22cec5268db0913cd71f250c5; 2e5dfdb8feef8023fe00222760d94e228c5800cc; 3dc388497e8bc8a51e132d5797a32840463f0a23; e2798b33f8cc4fe728670b8612b0b5f241c8cbb5; 36d94075f438c74a5cafcec8f07ce38033ebfb18
   - Progress handoff: pending
