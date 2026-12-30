@@ -3,7 +3,6 @@ package com.mmbazaar.admin.feature.ownbusiness.dashboard.presentation
 import com.mmbazaar.admin.core.design.AdminDesignTokens
 
 import android.graphics.Canvas
-import android.graphics.Color
 import android.graphics.Paint
 import android.graphics.Path
 import android.graphics.RectF
@@ -123,17 +122,21 @@ class OwnDashboardView(context: android.content.Context) : ScrollView(context) {
 
     private fun hero() = LinearLayout(context).apply {
         orientation = LinearLayout.VERTICAL
-        background = GradientDrawable(
-            GradientDrawable.Orientation.TL_BR,
-            intArrayOf(Color.rgb(12, 35, 64), Color.rgb(24, 74, 112), Color.rgb(22, 112, 112))
-        ).apply { cornerRadius = dp(22).toFloat() }
-        elevation = dp(5).toFloat()
+        background = GradientDrawable().apply {
+            setColor(SURFACE)
+            cornerRadius = dp(20).toFloat()
+            setStroke(dp(1), BORDER)
+        }
         setPadding(dp(18), dp(18), dp(18), dp(18))
-        addView(label("MM BAZAAR  /  OWN BUSINESS", 10f, Color.rgb(177, 211, 235), true))
-        addView(label("ব্যবসা মনিটরিং ড্যাশবোর্ড", 22f, Color.WHITE, true).apply {
+        addView(label("MM BAZAAR  /  OWN BUSINESS", 10f, TEAL, true))
+        addView(label("ব্যবসা মনিটরিং ড্যাশবোর্ড", 22f, INK, true).apply {
             setPadding(0, dp(7), 0, dp(3))
         })
-        addView(label("আর্থিক হিসাব • বিক্রয় • পণ্য • গ্রাহক • বিশ্লেষণ • সতর্কতা", 11f, Color.rgb(222, 235, 245)))
+        addView(label(
+            "আর্থিক হিসাব • বিক্রয় • পণ্য • গ্রাহক • বিশ্লেষণ • সতর্কতা",
+            11f,
+            MUTED
+        ))
     }
 
     private fun metricGrid(items: List<Triple<String, String, Int>>) = LinearLayout(context).apply {
@@ -155,7 +158,7 @@ class OwnDashboardView(context: android.content.Context) : ScrollView(context) {
 
     private fun metricCard(title: String, value: String, tint: Int, fraction: Float?, chartType: Int) = LinearLayout(context).apply {
         orientation = LinearLayout.VERTICAL
-        background = rounded(Color.WHITE, 15, BORDER)
+        background = rounded(SURFACE, 15, BORDER)
         elevation = dp(2).toFloat()
         setPadding(dp(12), dp(12), dp(10), dp(12))
         addView(label(title, 10f, MUTED, true))
@@ -364,7 +367,7 @@ class OwnDashboardView(context: android.content.Context) : ScrollView(context) {
 
     private fun card() = LinearLayout(context).apply {
         orientation = LinearLayout.VERTICAL
-        background = rounded(Color.WHITE, 16, BORDER)
+        background = rounded(SURFACE, 16, BORDER)
         elevation = dp(2).toFloat()
         setPadding(dp(14), dp(14), dp(14), dp(14))
     }
@@ -405,6 +408,7 @@ class OwnDashboardView(context: android.content.Context) : ScrollView(context) {
 
     private companion object {
         val BACKGROUND = AdminDesignTokens.light.canvas
+        val SURFACE = AdminDesignTokens.light.surface
         val INK = AdminDesignTokens.light.textPrimary
         val MUTED = AdminDesignTokens.light.textSecondary
         val BORDER = AdminDesignTokens.light.border
