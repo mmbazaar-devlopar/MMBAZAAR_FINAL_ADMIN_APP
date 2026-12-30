@@ -12,22 +12,8 @@ class SupabaseResellerSettlementRepository(
     private val gateway: AuthenticatedSupabaseRestGateway
 ) {
     suspend fun load(): ResellerSettlementOverview {
-        val response = gateway.executeAuthenticated(
-            AuthenticatedSupabaseRequest(
-                "POST",
-                "/rest/v1/rpc/admin_get_reseller_settlement_overview",
-                "{}"
-            )
-        )
-        if (response.statusCode !in 200..299) {
-            throw SupabaseHttpException(
-                response.statusCode,
-                if (response.statusCode == 401 || response.statusCode == 403)
-                    "রিসেলার সেটেলমেন্ট দেখার Finance permission নেই।"
-                else "রিসেলার সেটেলমেন্ট তথ্য লোড হয়নি (HTTP ${response.statusCode})।"
-            )
-        }
-        val root = JSONObject(response.body)
+        val response = rpc("admin_get_reseller_settlement_overview", "{}")
+        val root = JSONObject(response)
         return ResellerSettlementOverview(
             resellers = root.array("resellers").objects().map { row ->
                 ResellerSettlementReseller(
@@ -80,31 +66,103 @@ class SupabaseResellerSettlementRepository(
         )
     }
 
+    suspend fun loadDisputes(): ResellerSettlementDisputePage {
+        val root = JSONObject(rpc("admin_get_reseller_settlement_disputes", "{}"))
+        return ResellerSettlementDisputePage(
+            disputes = root.array("disputes").objects().map { row ->
+                ResellerSettlementDispute(
+                    id = row.requiredString("id"),
+                    resellerId = row.requiredString("reseller_id"),
+                    resellerName = row.optString("reseller_name"),
+                    payableId = row.optString("payable_id"),
+                    payoutId = row.optString("payout_id"),
+                    subject = row.requiredString("subject"),
+                    description = row.optString("description"),
+                    status = row.requiredString("status"),
+                    resolutionNote = row.optString("resolution_note"),
+                    submittedBy = row.optString("submitted_by"),
+                    reviewedBy = row.optString("reviewed_by"),
+                    reviewedAt = row.optString("reviewed_at"),
+                    createdAt = row.optString("created_at"),
+                    events = row.array("events").objects().map { event ->
+                        ResellerSettlementDisputeEvent(
+                            id = event.requiredString("id"),
+                            eventType = event.requiredString("event_type"),
+                            previousStatus = event.optString("previous_status"),
+                            newStatus = event.requiredString("new_status"),
+                            note = event.optString("note"),
+                            actorId = event.optString("actor_id"),
+                            createdAt = event.optString("created_at")
+                        )
+                    }
+                )
+            },
+            recordCount = root.int("record_count"),
+            truncated = root.optBoolean("truncated"),
+            generatedAt = root.optString("generated_at")
+        )
+    }
+
+    suspend fun submitDispute(payableId: String?, payoutId: String?, subject: String, description: String) {
+        require((payableId == null) xor (payoutId == null)) { "একটি payable অথবা payout record নির্বাচন করুন।" }
+        require(subject.trim().length in 4..160) { "বিষয় ৪ থেকে ১৬০ অক্ষরের মধ্যে দিন।" }
+        require(description.trim().length in 10..4000) { "বিস্তারিত ১০ থেকে ৪০০০ অক্ষরের মধ্যে দিন।" }
+        val body = JSONObject()
+            .put("p_payable_id", payableId?.let(::orgJsonNull))
+            .put("p_payout_id", payoutId?.let(::orgJsonNull))
+            .put("p_subject", subject.trim())
+            .put("p_description", description.trim())
+        rpc("reseller_submit_settlement_dispute", body.toString())
+    }
+
+    suspend fun updateDispute(id: String, expectedStatus: String, newStatus: String, reason: String = "") {
+        require(newStatus in setOf("under_review","resolved","rejected"))
+        if (newStatus in setOf("resolved","rejected")) {
+            require(reason.trim().length >= 4) { "সিদ্ধান্তের কারণ কমপক্ষে ৪ অক্ষরের হতে হবে।" }
+        }
+        val body = JSONObject()
+            .put("p_dispute_id", id)
+            .put("p_expected_status", expectedStatus)
+            .put("p_new_status", newStatus)
+            .put("p_resolution_note", reason.trim())
+        rpc("admin_update_reseller_settlement_dispute", body.toString())
+    }
+
+    private suspend fun rpc(name: String, body: String): String {
+        val response = gateway.executeAuthenticated(
+            AuthenticatedSupabaseRequest("POST", "/rest/v1/rpc/$name", body)
+        )
+        if (response.statusCode !in 200..299) {
+            throw SupabaseHttpException(
+                response.statusCode,
+                when (response.statusCode) {
+                    401,403 -> "এই settlement action-এর অনুমতি নেই।"
+                    409 -> "রেকর্ডের অবস্থা বদলেছে। রিফ্রেশ করে আবার দেখুন।"
+                    else -> "Settlement request সম্পন্ন হয়নি (HTTP ${response.statusCode})।"
+                }
+            )
+        }
+        return response.body
+    }
+
+    private fun orgJsonNull(value: String): Any = value
+
     private fun JSONObject.array(key: String): JSONArray {
         val value = opt(key)
         require(value is JSONArray) { "Settlement response is missing $key." }
         return value
     }
-
-    private fun JSONArray.objects(): List<JSONObject> =
-        (0 until length()).map { getJSONObject(it) }
-
+    private fun JSONArray.objects(): List<JSONObject> = (0 until length()).map { getJSONObject(it) }
     private fun JSONObject.requiredString(key: String): String =
         optString(key).also { require(it.isNotBlank()) { "Settlement response is missing $key." } }
-
     private fun JSONObject.decimal(key: String): BigDecimal {
         val raw = opt(key)
         require(raw is Number) { "Settlement response contains an invalid $key." }
-        return BigDecimal(raw.toString()).also {
-            require(it >= BigDecimal.ZERO) { "Settlement response contains a negative $key." }
-        }
+        return BigDecimal(raw.toString()).also { require(it >= BigDecimal.ZERO) }
     }
-
     private fun JSONObject.int(key: String): Int {
         val raw = opt(key)
         require(raw is Number) { "Settlement response contains an invalid $key." }
-        return BigDecimal(raw.toString()).intValueExact().also {
-            require(it >= 0) { "Settlement response contains a negative $key." }
-        }
+        return BigDecimal(raw.toString()).intValueExact().also { require(it >= 0) }
     }
 }
