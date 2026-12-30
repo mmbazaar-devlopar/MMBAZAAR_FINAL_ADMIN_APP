@@ -389,6 +389,9 @@ class SupabaseSupplierFinanceRepository(
     }
 
     private companion object {
+        const val MAX_EVIDENCE_BYTES = 10 * 1024 * 1024
+        val ALLOWED_EVIDENCE_MIME = setOf("application/pdf", "image/jpeg", "image/png", "image/webp", "text/csv", "text/plain")
+        val ALLOWED_REMITTANCE_EVIDENCE_TYPES = setOf("payment_receipt", "bank_statement", "cash_receipt", "other")
         const val PAGE_SIZE = 500
         const val ORDERS_RPC = "/rest/v1/rpc/admin_get_orders?select=*"
         const val EARNED_PROFIT_PATH = "/rest/v1/supplier_earned_profit?select=id,supplier_id,order_id,order_item_index,commission_basis,commission_rate,commission_amount,due_confirmed,due_confirmed_at,created_at&order=created_at.desc"
