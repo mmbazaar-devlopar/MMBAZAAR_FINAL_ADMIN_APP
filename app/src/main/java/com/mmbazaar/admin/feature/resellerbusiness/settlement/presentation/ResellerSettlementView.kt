@@ -176,6 +176,29 @@ class ResellerSettlementView(
                             "\nEvidence: ${due.evidenceId}" +
                             "\nCreated: ${due.createdAt}"
                         ))
+                        val evidenceRecord = state.payoutEvidence?.evidence?.firstOrNull { it.id == due.evidenceId }
+                        if (evidenceRecord?.storageObjectPath?.isNotBlank() == true) {
+                            addView(Button(context).apply {
+                                text = "Private evidence খুলুন"; isAllCaps = false
+                                isEnabled = evidenceRecord.archivedAt.isBlank()
+                                setOnClickListener { openEvidence(evidenceRecord.storageObjectPath) }
+                            })
+                        }
+                        if (canReview && due.status == "submitted") {
+                            addView(Button(context).apply {
+                                text = "Evidence গ্রহণ"; isAllCaps = false
+                                setOnClickListener { showEvidenceDecision(due.evidenceId,"accepted") }
+                            })
+                            addView(Button(context).apply {
+                                text = "Evidence প্রত্যাখ্যান"; isAllCaps = false
+                                setOnClickListener { showEvidenceDecision(due.evidenceId,"rejected") }
+                            })
+                        } else if (canReview && due.status in setOf("accepted","rejected") && evidenceRecord?.archivedAt.isNullOrBlank()) {
+                            addView(Button(context).apply {
+                                text = "Evidence archive"; isAllCaps = false
+                                setOnClickListener { showArchiveDialog(due.evidenceId,due.status) }
+                            })
+                        }
                     })
                 }
                 if (policy.reviewQueueHasMore) {
