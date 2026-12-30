@@ -102,8 +102,9 @@ begin
     into v_already_received, v_already_recovered
   from own_business.order_stock_recovery_items ri
   join own_business.order_stock_recovery_receipts r on r.id = ri.receipt_id
+  join own_business.order_stock_consumption_links l on l.id = ri.consumption_link_id
   where r.order_id = v_order_id and r.source = 'customer_return'
-    and ri.consumption_link_id = new.consumption_link_id;
+    and l.order_item_id = v_order_item_id;
 
   if new.received_quantity > (v_returned_total - v_already_received) then
     raise exception 'Received stock cannot exceed total customer-return quantity'
