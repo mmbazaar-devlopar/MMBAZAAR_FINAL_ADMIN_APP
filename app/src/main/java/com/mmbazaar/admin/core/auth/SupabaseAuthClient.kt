@@ -4,6 +4,7 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
+import android.util.Base64
 import org.json.JSONArray
 import org.json.JSONObject
 import java.io.ByteArrayOutputStream
@@ -189,7 +190,7 @@ class SupabaseAuthClient(
                     transport.execute(
                         SupabaseHttpRequest(
                             method = "POST",
-                            pathAndQuery = "/auth/v1/logout",
+                            pathAndQuery = "/auth/v1/logout?scope=local",
                             accessToken = tokens.accessToken
                         )
                     )
@@ -253,6 +254,54 @@ class SupabaseAuthClient(
             }
         } finally {
             tokenStore.clear()
+        }
+    }
+
+
+    override suspend fun currentSessionInfo(): AdminSessionInfo? = sessionMutex.withLock {
+        val tokens = tokenStore.read() ?: return@withLock null
+        val claims = runCatching {
+            val parts = tokens.accessToken.split('.')
+            require(parts.size == 3) { "Access token is not a JWT" }
+            val payload = Base64.decode(
+                parts[1],
+                Base64.URL_SAFE or Base64.NO_WRAP or Base64.NO_PADDING
+            )
+            JSONObject(String(payload, StandardCharsets.UTF_8)).also { payload.fill(0) }
+        }.getOrNull() ?: return@withLock null
+
+        val sessionId = claims.optString("session_id").trim()
+        if (sessionId.isBlank()) return@withLock null
+        val amr = claims.optJSONArray("amr") ?: JSONArray()
+        val methods = buildList {
+            for (index in 0 until amr.length()) {
+                when (val value = amr.opt(index)) {
+                    is String -> value.trim().takeIf { it.isNotBlank() }?.let(::add)
+                    is JSONObject -> value.optString("method").trim()
+                        .takeIf { it.isNotBlank() }?.let(::add)
+                }
+            }
+        }.distinct()
+        AdminSessionInfo(
+            sessionId = sessionId,
+            issuedAtEpochSeconds = claims.optLong("iat", 0L).coerceAtLeast(0L),
+            expiresAtEpochSeconds = claims.optLong("exp", tokens.expiresAtEpochSeconds).coerceAtLeast(0L),
+            assuranceLevel = claims.optString("aal").trim(),
+            authenticationMethods = methods
+        )
+    }
+
+    override suspend fun signOutOtherSessions() = sessionMutex.withLock {
+        val tokens = tokenStore.read() ?: throw IllegalStateException("No authenticated session")
+        val response = transport.execute(
+            SupabaseHttpRequest(
+                method = "POST",
+                pathAndQuery = "/auth/v1/logout?scope=others",
+                accessToken = tokens.accessToken
+            )
+        )
+        if (response.statusCode !in 200..299) {
+            throw SupabaseHttpException(response.statusCode, "Other sessions could not be revoked")
         }
     }
 
