@@ -16,7 +16,7 @@ internal object SettingsCategoryRegistry {
 
         companion object {
             fun parse(value: String?): Scope =
-                entries.firstOrNull { it.key == value?.trim()?.lowercase() } ?: PARENT
+                values().firstOrNull { it.key == value?.trim()?.lowercase() } ?: PARENT
         }
     }
 
