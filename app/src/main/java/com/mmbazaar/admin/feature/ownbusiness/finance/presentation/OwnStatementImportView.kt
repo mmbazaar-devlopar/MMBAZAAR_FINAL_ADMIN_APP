@@ -136,8 +136,9 @@ class OwnStatementImportView(
         val ambiguous = imported.rows.count { it.matchStatus == "ambiguous" }
         val variance = imported.rows.count { it.matchStatus == "amount_variance" }
         val unmatched = imported.rows.count { it.matchStatus == "unmatched" }
+        val collisions = imported.rows.count { it.matchStatus == "duplicate_reference_collision" }
         rows.addView(text(
-            "Provider: ${imported.provider}\nAccount: ${imported.accountReference.ifBlank { "—" }}\nFile: ${imported.sourceFileName}\nSHA-256: ${imported.sourceSha256}\nRows: ${imported.importedRowCount}\nCandidates: $matched • Ambiguous: $ambiguous • Variance: $variance • Unmatched: $unmatched",
+            "Provider: ${imported.provider}\nAccount: ${imported.accountReference.ifBlank { "—" }}\nFile: ${imported.sourceFileName}\nSHA-256: ${imported.sourceSha256}\nRows: ${imported.importedRowCount}\nCandidates: $matched • Ambiguous: $ambiguous • Variance: $variance • Unmatched: $unmatched • Duplicate collisions: $collisions",
             12f, INK
         ).apply {
             setPadding(dp(14), dp(12), dp(14), dp(12))
@@ -242,6 +243,7 @@ class OwnStatementImportView(
         "matched_candidate" -> "Review candidate"
         "ambiguous" -> "Ambiguous"
         "amount_variance" -> "Amount variance"
+        "duplicate_reference_collision" -> "Duplicate reference collision"
         else -> "Unmatched"
     }
 
