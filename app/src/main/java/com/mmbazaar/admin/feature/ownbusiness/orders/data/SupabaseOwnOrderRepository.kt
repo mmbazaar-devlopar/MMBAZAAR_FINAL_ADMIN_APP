@@ -535,7 +535,7 @@ class SupabaseOwnOrderRepository(
         request: OwnOrderStockRecoveryRequest
     ): OwnOrderStockRecoverySnapshot {
         require(orderId.isNotBlank() && request.idempotencyKey.isNotBlank())
-        require(request.source in setOf("pre_dispatch_recovery", "return_to_origin"))
+        require(request.source in setOf("pre_dispatch_recovery", "return_to_origin", "customer_return"))
         require(request.reason.isNotBlank() && request.reason.length <= 2000)
         require(request.evidenceReference.length <= 500)
         require(request.items.isNotEmpty() && request.items.size <= 100)
@@ -551,18 +551,29 @@ class SupabaseOwnOrderRepository(
                 )
             }
         }
+        val body = if (request.source == "customer_return") {
+            JSONObject()
+                .put("p_order_id", orderId)
+                .put("p_idempotency_key", request.idempotencyKey)
+                .put("p_reason", request.reason.trim())
+                .put("p_evidence_reference", request.evidenceReference.trim())
+                .put("p_items", items)
+        } else {
+            JSONObject()
+                .put("p_order_id", orderId)
+                .put("p_idempotency_key", request.idempotencyKey)
+                .put("p_source", request.source)
+                .put("p_reason", request.reason.trim())
+                .put("p_evidence_reference", request.evidenceReference.trim())
+                .put("p_items", items)
+        }
         val response = gateway.executeAuthenticated(
             AuthenticatedSupabaseRequest(
                 method = "POST",
-                pathAndQuery = "/rest/v1/rpc/admin_receive_own_order_stock_recovery",
-                body = JSONObject()
-                    .put("p_order_id", orderId)
-                    .put("p_idempotency_key", request.idempotencyKey)
-                    .put("p_source", request.source)
-                    .put("p_reason", request.reason.trim())
-                    .put("p_evidence_reference", request.evidenceReference.trim())
-                    .put("p_items", items)
-                    .toString()
+                pathAndQuery = if (request.source == "customer_return") {
+                    "/rest/v1/rpc/admin_receive_own_customer_return_stock_recovery"
+                } else "/rest/v1/rpc/admin_receive_own_order_stock_recovery",
+                body = body.toString()
             )
         )
         if (response.statusCode !in 200..299) throw SupabaseHttpException(response.statusCode)
