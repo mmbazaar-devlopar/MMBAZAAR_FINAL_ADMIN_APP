@@ -27,6 +27,7 @@ import com.mmbazaar.admin.feature.ownbusiness.orders.domain.OwnOrderShipmentSnap
 import com.mmbazaar.admin.feature.ownbusiness.orders.domain.OwnOrderShipment
 import com.mmbazaar.admin.feature.ownbusiness.orders.domain.OwnOrderShipmentEvent
 import com.mmbazaar.admin.feature.ownbusiness.orders.domain.OwnOrderShipmentDraft
+import com.mmbazaar.admin.feature.ownbusiness.orders.domain.OwnOrderDeliveryAttempt
 import org.json.JSONArray
 import org.json.JSONObject
 import java.math.BigDecimal
@@ -299,6 +300,47 @@ class SupabaseOwnOrderRepository(
         return mapShipmentSnapshot(JSONObject(response.body), orderId)
     }
 
+    override suspend fun recordDeliveryAttempt(
+        orderId: String,
+        expectedLifecycleVersion: Long,
+        expectedShipmentVersion: Long,
+        outcome: String,
+        recipientName: String,
+        receiverPhone: String,
+        evidenceReference: String,
+        note: String,
+        reason: String
+    ): OwnOrderShipmentSnapshot {
+        require(orderId.isNotBlank() && expectedLifecycleVersion >= 0 && expectedShipmentVersion >= 1)
+        require(outcome in setOf(
+            "delivered", "failed", "recipient_unavailable",
+            "address_issue", "refused", "return_to_origin"
+        ))
+        require(reason.isNotBlank() && reason.length <= 2000)
+        require(recipientName.length <= 150 && receiverPhone.length <= 32)
+        require(evidenceReference.length <= 500 && note.length <= 2000)
+        val response = gateway.executeAuthenticated(
+            AuthenticatedSupabaseRequest(
+                method = "POST",
+                pathAndQuery = "/rest/v1/rpc/admin_record_own_delivery_attempt",
+                body = JSONObject()
+                    .put("p_order_id", orderId)
+                    .put("p_expected_lifecycle_version", expectedLifecycleVersion)
+                    .put("p_expected_shipment_version", expectedShipmentVersion)
+                    .put("p_outcome", outcome)
+                    .put("p_recipient_name", recipientName.trim())
+                    .put("p_receiver_phone", receiverPhone.trim())
+                    .put("p_evidence_reference", evidenceReference.trim())
+                    .put("p_note", note.trim())
+                    .put("p_reason", reason.trim())
+                    .toString()
+            )
+        )
+        if (response.statusCode !in 200..299) throw SupabaseHttpException(response.statusCode)
+        val snapshot = JSONObject(response.body).optJSONObject("shipment_snapshot") ?: JSONObject()
+        return mapShipmentSnapshot(snapshot, orderId)
+    }
+
     override suspend fun dispatchOwnOrderShipment(
         orderId: String,
         expectedLifecycleVersion: Long,
@@ -367,7 +409,29 @@ class SupabaseOwnOrderRepository(
                 )
             }
         }
-        return OwnOrderShipmentSnapshot(fallbackOrderId, shipment, events)
+        val attemptsJson = payload.optJSONArray("attempts") ?: JSONArray()
+        val attempts = buildList {
+            for (index in 0 until attemptsJson.length()) {
+                val attempt = attemptsJson.optJSONObject(index) ?: continue
+                val id = attempt.optString("attempt_id").trim()
+                if (id.isBlank()) continue
+                add(
+                    OwnOrderDeliveryAttempt(
+                        attemptId = id,
+                        attemptNumber = attempt.optInt("attempt_number", 0).coerceAtLeast(0),
+                        outcome = attempt.optString("outcome").trim(),
+                        recipientName = attempt.optString("recipient_name").trim(),
+                        receiverPhone = attempt.optString("receiver_phone").trim(),
+                        evidenceReference = attempt.optString("evidence_reference").trim(),
+                        note = attempt.optString("note").trim(),
+                        reason = attempt.optString("reason").trim(),
+                        actorId = attempt.optString("actor_id").trim(),
+                        attemptedAt = attempt.optString("attempted_at").trim()
+                    )
+                )
+            }
+        }
+        return OwnOrderShipmentSnapshot(fallbackOrderId, shipment, events, attempts)
     }
 
     override suspend fun fetchOrderFulfilment(orderId: String): OwnOrderFulfilmentSnapshot {
