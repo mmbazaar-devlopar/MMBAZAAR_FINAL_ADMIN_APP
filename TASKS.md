@@ -265,3 +265,12 @@ Status: source CODE COMPLETE / NOT VERIFIED; migration NOT APPLIED.
 
 - [x] Fix malformed dollar-quote delimiter in pending Own canonical inventory-ledger migration source.
 - [ ] Review and safely sequence all remaining Own/Supplier source migrations against live schema before any production application.
+
+## Own Business dashboard analytics expansion — 2026-12-30
+- [x] Expand Own dashboard monitoring sections across finance, sales/orders, products/stock, customers, charts and operational alerts.
+- [x] Aggregate complete paginated Own orders, purchases, expenses, customer collections, delivery expenses and customer contacts for dashboard summaries.
+- [x] Add daily/monthly order-value trends, 7-day comparison, order-status chart, top ordered items, customer cohort summary, expense-description breakdown and collection-versus-recorded-spend chart.
+- [x] Clearly mark Revenue, gross/net profit, margin, receivables and cash balance/flow unavailable rather than infer them from stored order totals or incomplete ledger semantics.
+- [ ] Add backend-supported, reconciled Own financial reporting projection with order-time revenue/cost snapshots, receipt allocation, expense payment state, opening cash balance and receivables before enabling P&L/cashflow metrics.
+- [ ] Add explicit Own expense categories, low-stock thresholds, stock aging, delivery due dates and budget/credit policies before enabling category, aging, low-stock, overspending and overdue alerts.
+- [ ] Run dashboard compile, tests and device verification when the owner lifts the current verification pause.
