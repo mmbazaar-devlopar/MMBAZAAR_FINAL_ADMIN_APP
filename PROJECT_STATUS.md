@@ -1,5 +1,12 @@
 # PROJECT STATUS
 
+## Own Business monitoring dashboard update (2026-12-30)
+
+- Refocused the Own Business dashboard on business monitoring only: live product and inventory metrics, product-status chart and Own order summary remain; dashboard-level management shortcuts were removed.
+- Added a three-line management menu button at the upper-right of the Own Business workspace header. Product, stock, purchase, order, customer and Finance destinations are shown only when the current Admin principal has the corresponding permission; sector switch and sign-out remain available in the menu.
+- Existing screen controllers and data sources were preserved. Source is NOT VERIFIED; no build or device checks were run.
+
+
 ## 0. Current owner execution directive (2026-12-29)
 
 - Delivery priority is now maximum-speed application code implementation.
