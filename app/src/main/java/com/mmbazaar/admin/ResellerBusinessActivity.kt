@@ -83,6 +83,8 @@ class ResellerBusinessActivity : Activity() {
     private var settlementView: ResellerSettlementView? = null
     private var renderJob: Job? = null
     private var pendingEvidencePayoutId: String? = null
+    private var pendingCollectionEvidenceOrder: ResellerOrder? = null
+    private var pendingCollectionEvidence: ResellerCustomerCollection? = null
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -375,6 +377,47 @@ class ResellerBusinessActivity : Activity() {
                     orderController.recordCollection(orderId, amount, method, reference, note)
                 override fun reviewCollection(collectionEventId: String, decision: String, evidenceNote: String) =
                     orderController.reviewCollection(collectionEventId, decision, evidenceNote)
+                override fun loadCollectionEvidence(
+                    collectionEventId: String,
+                    onComplete: (Result<List<com.mmbazaar.admin.feature.resellerbusiness.orders.domain.ResellerCustomerCollectionEvidence>>) -> Unit
+                ) {
+                    scope.launch {
+                        runCatching {
+                            requireNotNull(app.resellerOrderRepository).fetchCollectionEvidence(collectionEventId)
+                        }.onSuccess { onComplete(Result.success(it)) }
+                            .onFailure { onComplete(Result.failure(it)) }
+                    }
+                }
+                override fun pickCollectionEvidenceFile(order: ResellerOrder, collection: ResellerCustomerCollection) =
+                    chooseCollectionEvidenceFile(order, collection)
+                override fun uploadCollectionEvidence(
+                    order: ResellerOrder,
+                    collection: ResellerCustomerCollection,
+                    fileName: String,
+                    mimeType: String,
+                    bytes: ByteArray,
+                    evidenceType: String,
+                    note: String,
+                    onComplete: (Result<Unit>) -> Unit
+                ) {
+                    scope.launch {
+                        runCatching {
+                            requireNotNull(app.resellerOrderRepository).uploadCollectionEvidence(
+                                collectionEventId = collection.id,
+                                orderId = order.id,
+                                resellerId = order.resellerId,
+                                fileName = fileName,
+                                mimeType = mimeType,
+                                bytes = bytes,
+                                evidenceType = evidenceType,
+                                note = note
+                            )
+                        }.onSuccess { onComplete(Result.success(Unit)) }
+                            .onFailure { onComplete(Result.failure(it)) }
+                    }
+                }
+                override fun openCollectionEvidence(objectPath: String) =
+                    openPrivateCollectionEvidence(objectPath)
                 override fun exportAll(onComplete: (Result<List<com.mmbazaar.admin.feature.resellerbusiness.orders.domain.ResellerOrder>>) -> Unit) =
                     orderController.exportAll(onComplete)
             })
@@ -459,6 +502,17 @@ class ResellerBusinessActivity : Activity() {
     @Deprecated("Legacy activity result is retained for this Activity's existing navigation model")
     override fun onActivityResult(requestCode: Int, resultCode: Int, data: Intent?) {
         super.onActivityResult(requestCode, resultCode, data)
+        if (requestCode == REQUEST_RESELLER_COLLECTION_EVIDENCE) {
+            val order = pendingCollectionEvidenceOrder
+            val collection = pendingCollectionEvidence
+            pendingCollectionEvidenceOrder = null
+            pendingCollectionEvidence = null
+            if (resultCode == RESULT_OK && order != null && collection != null) {
+                val uri = data?.data
+                if (uri != null) readAndPresentCollectionEvidence(order, collection, uri)
+            }
+            return
+        }
         if (requestCode != REQUEST_PAYOUT_EVIDENCE) return
         val payoutId = pendingEvidencePayoutId ?: return
         pendingEvidencePayoutId = null
@@ -507,6 +561,84 @@ class ResellerBusinessActivity : Activity() {
         return name
     }
 
+
+    private fun chooseCollectionEvidenceFile(order: ResellerOrder, collection: ResellerCustomerCollection) {
+        val principal = (app.authRuntime?.sessionCoordinator?.state as? AdminSessionState.Authenticated)?.principal
+        if (!AdminAccessPolicy.allows(principal, AdminAction.MANAGE_ORDERS)) return
+        pendingCollectionEvidenceOrder = order
+        pendingCollectionEvidence = collection
+        val intent = Intent(Intent.ACTION_OPEN_DOCUMENT).apply {
+            addCategory(Intent.CATEGORY_OPENABLE)
+            type = "*/*"
+            putExtra(Intent.EXTRA_MIME_TYPES, arrayOf(
+                "application/pdf","image/jpeg","image/png","image/webp","text/csv","text/plain"
+            ))
+        }
+        startActivityForResult(intent, REQUEST_RESELLER_COLLECTION_EVIDENCE)
+    }
+
+    private fun readAndPresentCollectionEvidence(
+        order: ResellerOrder,
+        collection: ResellerCustomerCollection,
+        uri: Uri
+    ) {
+        scope.launch {
+            try {
+                val mime = contentResolver.getType(uri)?.lowercase(Locale.ROOT).orEmpty()
+                require(mime in setOf(
+                    "application/pdf","image/jpeg","image/png","image/webp","text/csv","text/plain"
+                )) { "শুধু PDF, JPEG, PNG, WebP, CSV বা text evidence গ্রহণযোগ্য।" }
+                val name = queryEvidenceFileName(uri)
+                val bytes = withContext(Dispatchers.IO) {
+                    contentResolver.openInputStream(uri)?.use { input ->
+                        val output = java.io.ByteArrayOutputStream()
+                        val buffer = ByteArray(8192)
+                        var total = 0
+                        while (true) {
+                            val count = input.read(buffer)
+                            if (count < 0) break
+                            total += count
+                            require(total <= 10 * 1024 * 1024) { "Collection evidence file ১০ MB-এর বেশি হতে পারবে না।" }
+                            output.write(buffer,0,count)
+                        }
+                        output.toByteArray()
+                    } ?: throw IllegalStateException("Collection evidence file পড়া যায়নি।")
+                }
+                ordersView?.showCollectionEvidenceUploadDialog(order,collection,name,mime,bytes)
+            } catch (cancelled: kotlinx.coroutines.CancellationException) {
+                throw cancelled
+            } catch (failure: Exception) {
+                android.widget.Toast.makeText(
+                    this@ResellerBusinessActivity,
+                    failure.message ?: "Collection evidence file পড়া যায়নি.",
+                    android.widget.Toast.LENGTH_LONG
+                ).show()
+            }
+        }
+    }
+
+    private fun openPrivateCollectionEvidence(objectPath: String) {
+        val principal = (app.authRuntime?.sessionCoordinator?.state as? AdminSessionState.Authenticated)?.principal
+        if (!AdminAccessPolicy.allows(principal, AdminAction.MANAGE_ORDERS)) return
+        scope.launch {
+            try {
+                val signed = requireNotNull(app.resellerOrderRepository)
+                    .createCollectionEvidenceSignedUrl(objectPath)
+                val url = if (signed.startsWith("https://")) signed
+                    else BuildConfig.SUPABASE_PROJECT_URL.trimEnd('/') + "/" + signed.trimStart('/')
+                startActivity(Intent(Intent.ACTION_VIEW,Uri.parse(url)))
+            } catch (cancelled: kotlinx.coroutines.CancellationException) {
+                throw cancelled
+            } catch (failure: Exception) {
+                android.widget.Toast.makeText(
+                    this@ResellerBusinessActivity,
+                    failure.message ?: "Collection evidence খোলা যায়নি।",
+                    android.widget.Toast.LENGTH_LONG
+                ).show()
+            }
+        }
+    }
+
     private fun openPrivatePayoutEvidence(objectPath: String) {
         val principal = (app.authRuntime?.sessionCoordinator?.state as? AdminSessionState.Authenticated)?.principal
         if (!AdminAccessPolicy.allows(principal, AdminAction.MANAGE_FINANCE)) return
@@ -528,6 +660,7 @@ class ResellerBusinessActivity : Activity() {
 
     private companion object {
         const val REQUEST_PAYOUT_EVIDENCE = 8124
+        const val REQUEST_RESELLER_COLLECTION_EVIDENCE = 8125
     }
 
     private fun showPolicies() {
