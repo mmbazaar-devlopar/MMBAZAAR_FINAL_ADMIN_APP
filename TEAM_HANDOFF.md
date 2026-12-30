@@ -29,13 +29,13 @@ Append new entries in reverse chronological order. Do not use this file as a sub
 
 ### BE-SEC-001 — Concurrent collection-review idempotency
 - From / to: Chat 4 Backend & Security → Chat 5 QA & Integration; contract notice to Chat 3 Reseller.
-- Source branch and commit: `team/backend-security` @ `4a77ff31094c3addd0787a1b15b597a00d3532c5` (current PR head; 10 commits ahead of current `main` HEAD `fac7ea017ceca4411ef1116598ee0a0371992710`, 0 behind).
+- Source branch and commit: `team/backend-security` @ `1402882dccec084a5a70f8c99c071067a740b949` (PR #3 head; 11 commits ahead of current `main` HEAD `fac7ea017ceca4411ef1116598ee0a0371992710`, 0 behind; verified against GitHub compare on 2026-12-30).
 - Target branch: `main`.
-- Changed paths: `supabase/migrations/20261230170000_reseller_collection_verification_and_idempotency.sql`, `TEAM_TASK_BOARD.md`, `TEAM_LOCKS.md`.
+- Changed paths: `supabase/migrations/20261230170000_reseller_collection_verification_and_idempotency.sql`, `TEAM_TASK_BOARD.md`, `TEAM_LOCKS.md`, `TEAM_HANDOFF.md`.
 - Contract and ownership notes: Collection-review RPC signature is unchanged. A transaction-scoped advisory lock serializes identical request UUIDs globally before the existing payload comparison; the collection event row lock continues to serialize competing terminal decisions. Admin-only authorization, append-only review history, RLS and grants are unchanged. No Android feature files changed.
-- Checks run and exact results: Static review covers search_path, SECURITY DEFINER, Admin guard, grants, RLS, immutable trigger, request-level advisory lock and event-level row lock. Follow-up correction rejects a second distinct request even when it repeats the same decision, so its evidence note is never silently discarded. No SQL runtime/integration test, live migration or deploy was run; no workflow run was attached to this push.
+- Checks run and exact results: Static review covers fixed search_path, SECURITY DEFINER, Admin guard, grants, RLS, immutable trigger, request-level advisory lock and event-level row lock. Follow-up correction rejects a second distinct request even when it repeats the same decision, so its evidence note is never silently discarded. Latest PR review is COMMENTED, not APPROVED, and requires automated PostgreSQL concurrency tests. No PostgreSQL runtime/integration test, live migration or deploy was run; no workflow run is attached to current PR head `1402882dccec084a5a70f8c99c071067a740b949`.
 - Known limitations / blockers: Must verify advisory-lock behavior, exact-retry behavior, changed-payload rejection, competing terminal decisions and evidence-note persistence in disposable PostgreSQL/Supabase before merge or live migration. Migration remains unapplied.
-- PR: https://github.com/mmbazaar-devlopar/MMBAZAAR_FINAL_ADMIN_APP/pull/3 (open; review required).
+- PR: https://github.com/mmbazaar-devlopar/MMBAZAAR_FINAL_ADMIN_APP/pull/3 (OPEN, mergeable; QA COMMENTED, not APPROVED).
 - Next owner action: Chat 5 to review; Backend team to run PostgreSQL concurrency contract tests when a disposable database runner is available. Keep the migration reservation until review/merge or explicit handoff.
 
 ### Backend follow-up discovery — Staff self-read RLS (queued, not claimed)
