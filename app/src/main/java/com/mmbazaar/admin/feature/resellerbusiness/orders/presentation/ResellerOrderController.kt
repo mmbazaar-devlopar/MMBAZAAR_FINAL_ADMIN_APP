@@ -18,6 +18,7 @@ class ResellerOrderController(
     val state: StateFlow<ResellerOrdersState> = mutable
     private var request: Job? = null
     private val collectionRequests = mutableMapOf<String, PendingCollectionRequest>()
+    private val reviewRequests = mutableMapOf<String, PendingReviewRequest>()
 
     fun load() = load(mutable.value.search, mutable.value.offset)
 
@@ -111,18 +112,39 @@ class ResellerOrderController(
         if (mutable.value.saving) return
         request?.cancel()
         request = scope.launch {
+            val payload = ReviewPayload(decision, evidenceNote.trim())
+            val pending = reviewRequests[collectionEventId]
+                ?.takeIf { it.payload == payload }
+                ?: PendingReviewRequest(payload, UUID.randomUUID().toString())
+            reviewRequests[collectionEventId] = pending
+
             mutable.value = mutable.value.copy(saving = true, error = null, message = null)
             try {
                 repository.reviewCollection(
-                    collectionEventId, decision, evidenceNote.trim(), UUID.randomUUID().toString()
+                    collectionEventId,
+                    payload.decision,
+                    payload.evidenceNote,
+                    pending.requestId
                 )
+            } catch (cancelled: kotlinx.coroutines.CancellationException) {
+                throw cancelled
+            } catch (failure: Exception) {
+                mutable.value = mutable.value.copy(
+                    saving = false,
+                    error = failure.message ?: "কালেকশন যাচাই সংরক্ষণ হয়নি।"
+                )
+                return@launch
+            }
+
+            reviewRequests.remove(collectionEventId)
+            try {
                 val current = mutable.value
                 val page = repository.load(current.search, current.limit, current.offset)
                 mutable.value = mutable.value.copy(
                     saving = false,
                     orders = page.orders,
                     totalCount = page.totalCount,
-                    message = if (decision == "reconciled")
+                    message = if (payload.decision == "reconciled")
                         "কালেকশন Reconciled হিসেবে সংরক্ষিত হয়েছে।"
                     else "কালেকশন Rejected হিসেবে সংরক্ষিত হয়েছে।",
                     error = null
@@ -132,7 +154,10 @@ class ResellerOrderController(
             } catch (failure: Exception) {
                 mutable.value = mutable.value.copy(
                     saving = false,
-                    error = failure.message ?: "কালেকশন যাচাই সংরক্ষণ হয়নি।"
+                    message = if (payload.decision == "reconciled")
+                        "কালেকশন Reconciled হিসেবে সংরক্ষিত হয়েছে।"
+                    else "কালেকশন Rejected হিসেবে সংরক্ষিত হয়েছে।",
+                    error = "যাচাই সংরক্ষিত, তবে তালিকা রিফ্রেশ হয়নি: ${failure.message.orEmpty()}"
                 )
             }
         }
@@ -178,6 +203,16 @@ class ResellerOrderController(
 
     private data class PendingCollectionRequest(
         val payload: CollectionPayload,
+        val requestId: String
+    )
+
+    private data class ReviewPayload(
+        val decision: String,
+        val evidenceNote: String
+    )
+
+    private data class PendingReviewRequest(
+        val payload: ReviewPayload,
         val requestId: String
     )
 }
