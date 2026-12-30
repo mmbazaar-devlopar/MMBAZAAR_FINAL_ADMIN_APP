@@ -227,3 +227,11 @@ A feature is not complete because its screen exists. It must include, as applica
 
 ### Quality and delivery
 Preserve all existing work and production data. Work in the approved repository and existing main branch under current Git policy. Never expose secrets. Never apply destructive production changes, alter security posture, deploy or release when approval is required. Keep status truthful. Complete related work in coherent batches and maintain the project documents as the source of truth.
+
+## Final product ownership and quality bar (2026-12-30)
+
+The owner is non-technical. The agent owns implementation, safe technical decisions, integrations, relevant documentation and verification; do not transfer coding or routine project management to the owner. Continue autonomously from the active tracker and handoff.
+
+The complete operations inventory is `docs/COMPLETE_CAPABILITY_CATALOG.md`. The binding design bar is `docs/PRODUCT_VISION_AND_EXPERIENCE_STANDARD.md`. Cover the entire business lifecycle and all required small/large controls. No fake data, no placeholder/no-op buttons, no unsupported financial calculations. A screen is complete only when real behavior, permissions, states, audit and backend contract are implemented as applicable.
+
+The futuristic visual direction is premium and distinctive but must remain readable, accessible, responsive, performant and consistent. Existing isolation, financial, security, Git and production approval rules remain fully binding.
