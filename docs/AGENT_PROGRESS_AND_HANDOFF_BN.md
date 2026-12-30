@@ -740,3 +740,40 @@ Blueprint-এ থাকা অন্য feature-ও বাধ্যতামূ�
 - **Remaining work:** The order status field is still a legacy source snapshot and is not changed by reservation actions. The OMS state machine, order intake, confirmation, pick/pack/QC, dispatch/shipment, cancellation/reversal, return/refund and partial fulfilment remain unimplemented or partial.
 - **Blockers / approvals:** None for the read-only reservation timeline. No lifecycle or refund policy was inferred.
 - **Next agent task:** Implement the Own Business order lifecycle state machine as a separately permission-gated transactional contract: persist append-only transition events, enforce explicit allowed transitions and expected-current-status concurrency, and expose a transition preview/read projection. Do not couple status transitions to stock consumption, payment collection or delivery completion unless an explicit workflow contract does so. Do not run build/test/check/audit/verification.
+
+
+## 30. Own Business order lifecycle state machine
+
+- **Updated at:** 2026-12-31 02:35 +06:00
+- **Status:** CODE_WRITTEN_NOT_TESTED
+- **Epic / Feature:** E06 Independent Order Management; Own Business canonical status transitions
+- **Implemented in this batch:**
+  - Added Own-only canonical order lifecycle state and append-only lifecycle event tables, with versioned status, actor attribution, required reason and event timestamps.
+  - Added a server-side transition RPC with order-row locking, expected-status + expected-version optimistic concurrency, fail-closed legacy status mapping and an explicit transition graph.
+  - Initial state is mapped only from a finite list of known legacy labels; unknown legacy status does not get guessed and requires manual lifecycle mapping.
+  - Implemented conservative transition graph: pending → confirmed/cancelled; confirmed → processing/cancelled; processing → packed/cancelled; packed → dispatched/cancelled; dispatched → delivered. Terminal states have no outgoing transition in this contract.
+  - Lifecycle transition changes only canonical Own order status and its event history. It does not implicitly reserve/consume stock, collect payment, dispatch courier, refund, or settle a ledger.
+  - Added a permission-gated read RPC for current lifecycle status, version and event history.
+  - Added typed Android lifecycle/event contracts, authenticated repository read/write methods, controller loading/action/error state, and order-card UI for timeline and permitted next-state actions with mandatory reason entry.
+  - After a successful transition the Own order list is refreshed so the displayed order snapshot can reflect the canonical status.
+- **Changed files:**
+  - `supabase/migrations/20261231012000_own_order_lifecycle_state_machine.sql`
+  - `app/src/main/java/com/mmbazaar/admin/feature/ownbusiness/orders/domain/OwnOrderContracts.kt`
+  - `app/src/main/java/com/mmbazaar/admin/feature/ownbusiness/orders/data/SupabaseOwnOrderRepository.kt`
+  - `app/src/main/java/com/mmbazaar/admin/feature/ownbusiness/orders/presentation/OwnOrdersController.kt`
+  - `app/src/main/java/com/mmbazaar/admin/feature/ownbusiness/orders/presentation/OwnOrdersView.kt`
+  - `app/src/main/java/com/mmbazaar/admin/OwnBusinessWorkspaceActivity.kt`
+  - `docs/AGENT_PROGRESS_AND_HANDOFF_BN.md`
+- **Commit SHAs:**
+  - State machine migration: `d193e95686f32d4367773aa409fbab00888112b0`
+  - Initial lifecycle concurrency handling: `c53ab0d6f5588f544e850555542ee6bb5d4d781e`
+  - Domain contracts: `f5dcd502e7da734549258241ddb40ec1a3a4360a`
+  - Repository: `54c65b19403deef982743df5250c15c3c317e7b2`
+  - Controller: `d7e32994bb8d3d1f386efc17ea050fa7eafc0323`
+  - Order lifecycle UI: `3c9ce8d22220b56ac0a66074073ae56960510d55`
+  - Workspace wiring: `cbf23909c3aaaabd8b9ad6c14c954c0f87814717`
+  - Progress handoff: pending
+- **Policy rationale / assumptions:** A finite, conservative transition graph is used to prevent arbitrary status mutation. Cancellation is available only before dispatch. Post-dispatch failure/return-to-origin, returns, replacements and refunds require their own delivery/returns workflow and are intentionally not represented as delivered or cancelled here.
+- **Remaining work:** The lifecycle graph is a first guarded slice, not the complete OMS. Confirmation/contact logs, assignment/SLA, order intake/idempotency, line-level edits/versioning, pick/pack/QC, dispatch/shipment, POD, COD reconciliation, cancellation stock-release coordination, return/refund and partial shipment remain.
+- **Blockers / approvals:** Unknown legacy status values are intentionally rejected by transition RPC until explicitly mapped. No external/legal dependency is introduced.
+- **Next agent task:** Build the Own order intake foundation (admin/manual channel) with immutable item snapshots, duplicate/idempotency protection, product ownership checks and transactional stock/price snapshot capture. Keep it independent from Supplier and Reseller intake; do not invent tax, discount, delivery or payment formulas. Do not run build/test/check/audit/verification.
