@@ -9,6 +9,8 @@ import com.mmbazaar.admin.feature.ownbusiness.orders.domain.OwnOrderStockSnapsho
 import com.mmbazaar.admin.feature.ownbusiness.orders.domain.OwnOrderLifecycleSnapshot
 import com.mmbazaar.admin.feature.ownbusiness.orders.domain.OwnOrderDetail
 import com.mmbazaar.admin.feature.ownbusiness.orders.domain.OwnOrderFulfilmentSnapshot
+import com.mmbazaar.admin.feature.ownbusiness.orders.domain.OwnOrderShipmentSnapshot
+import com.mmbazaar.admin.feature.ownbusiness.orders.domain.OwnOrderShipmentDraft
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -42,6 +44,9 @@ data class OwnOrdersState(
     val fulfilmentActionOrderId: String? = null,
     val fulfilmentActionMessage: String? = null,
     val fulfilmentActionError: String? = null,
+    val shipmentActionOrderId: String? = null,
+    val shipmentActionMessage: String? = null,
+    val shipmentActionError: String? = null,
     val error: String? = null
 ) {
     val visibleOrders: List<OwnOrder>
@@ -151,6 +156,63 @@ class OwnOrdersController(
                     detailLoadingOrderId = null,
                     orderDetailErrors = current.orderDetailErrors +
                         (orderId to (failure.message ?: "অর্ডারের বিস্তারিত লোড করা যায়নি।"))
+                )
+            }
+        }
+    }
+
+    fun saveShipment(orderId: String, draft: OwnOrderShipmentDraft) {
+        val detail = mutableState.value.orderDetails[orderId] ?: return
+        val expectedShipmentVersion = detail.shipment.shipment?.version ?: 0L
+        runShipmentAction(orderId) {
+            repository.saveOrderShipment(
+                orderId, detail.lifecycle.version, expectedShipmentVersion, draft
+            )
+        }
+    }
+
+    fun dispatchShipment(orderId: String, reason: String, evidenceReference: String) {
+        val detail = mutableState.value.orderDetails[orderId] ?: return
+        val shipmentVersion = detail.shipment.shipment?.version ?: return
+        runShipmentAction(orderId) {
+            repository.dispatchOwnOrderShipment(
+                orderId, detail.lifecycle.version, shipmentVersion, reason, evidenceReference
+            )
+        }
+    }
+
+    private fun runShipmentAction(
+        orderId: String,
+        action: suspend () -> OwnOrderShipmentSnapshot
+    ) {
+        if (orderId.isBlank() || mutableState.value.shipmentActionOrderId != null) return
+        mutableState.value = mutableState.value.copy(
+            shipmentActionOrderId = orderId,
+            shipmentActionMessage = null,
+            shipmentActionError = null
+        )
+        scope.launch {
+            try {
+                action()
+                val detail = repository.fetchOrderDetail(orderId)
+                val current = mutableState.value
+                mutableState.value = current.copy(
+                    shipmentActionOrderId = null,
+                    shipmentActionMessage = "Shipment information সংরক্ষিত হয়েছে।",
+                    shipmentActionError = null,
+                    orderDetails = current.orderDetails + (orderId to detail),
+                    lifecycleSnapshots = current.lifecycleSnapshots + (orderId to detail.lifecycle)
+                )
+                load()
+            } catch (cancelled: CancellationException) {
+                mutableState.value = mutableState.value.copy(shipmentActionOrderId = null)
+                throw cancelled
+            } catch (failure: Exception) {
+                mutableState.value = mutableState.value.copy(
+                    shipmentActionOrderId = null,
+                    shipmentActionMessage = null,
+                    shipmentActionError = failure.message
+                        ?: "Shipment action সম্পন্ন হয়নি। সর্বশেষ state refresh করুন।"
                 )
             }
         }
