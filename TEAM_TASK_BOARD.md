@@ -9,7 +9,7 @@
 | Team / Chat | Assigned branch | Current task | State | Claimed files | Handoff / PR |
 |---|---|---|---|---|---|
 | Own Business / 1 | `team/own-business` | Select earliest incomplete unblocked Own capability from tracker | AVAILABLE | None | None |
-| Supplier / 2 | `team/supplier` | SUP-003: add supplier order queue attribution and tracking contract tests | IN PROGRESS | `app/src/test/java/com/mmbazaar/admin/feature/supplier/data/SupabaseSupplierOrderRepositoryTest.kt` | Extend existing Supplier PR #2 |
+| Supplier / 2 | `team/supplier` | SUP-001–SUP-003: supplier profile, catalogue and order adapter contract tests | REVIEW | None | [PR #2](https://github.com/mmbazaar-devlopar/MMBAZAAR_FINAL_ADMIN_APP/pull/2) |
 | Reseller / 3 | `team/reseller` | Resume RES-COL-001 acceptance tests and collection contract verification, then next unblocked Reseller capability | AVAILABLE | None | None |
 | Backend & Security / 4 | `team/backend-security` | Review Reseller collection migration/RPC/RLS and identify next backend-owned task | AVAILABLE | None | None |
 | QA & Integration / 5 | `team/qa-integration` | Available for incoming PR review; baseline run 52728531209 inspected (all three jobs SUCCESS) | AVAILABLE | None | None |
@@ -20,11 +20,7 @@ All five branches were initially created from main SHA `dc12195ef12b9ca7fac65ee2
 
 ## Supplier handoff
 
-SUP-001 profile and SUP-002 catalogue adapter regression tests are committed on `team/supplier` and included in PR #2. Tests and Android build have not been run; capabilities remain CODE COMPLETE / NOT VERIFIED. Remaining SUP-002 canonical `supplier_business` schema/repository integration and customer-channel checkout snapshots require Backend & Security contracts and User App/Website cutover.
-
-## Supplier task boundary
-
-SUP-003 test-only work covers Supplier-owned order queue projection and guarded tracking metadata adapter. No lifecycle status transition, delivery confirmation, commission or COD behavior is introduced. Backend contracts remain owned by Chat 4.
+SUP-001 profile, SUP-002 catalogue adapter and SUP-003 order queue/tracking regression tests are committed on `team/supplier` and included in PR #2. Tests and Android build have not been run; capabilities remain CODE COMPLETE / NOT VERIFIED. Remaining SUP-002 canonical `supplier_business` schema/repository integration and customer-channel checkout snapshots require Backend & Security contracts and User App/Website cutover. SUP-003 supplier acceptance/status mutations remain blocked pending approved transition policy and backend contracts.
 
 ## Claim format
 
