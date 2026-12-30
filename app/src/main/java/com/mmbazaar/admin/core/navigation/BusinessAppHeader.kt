@@ -57,7 +57,7 @@ internal object BusinessAppHeader {
                 isClickable = true
                 isFocusable = true
                 contentDescription = "$appIdentity navigation menu"
-                setBackground(roundedBackground(palette.surface, dp(activity, 13), palette.border))
+                setBackground(roundedBackground(palette.surface, dp(activity, 13), palette.border, dp(activity, 1)))
                 addView(HamburgerGlyph(activity, palette.textPrimary),
                     LinearLayout.LayoutParams(dp(activity, 24), dp(activity, 24)))
                 setOnClickListener { onMenuClick() }
@@ -72,15 +72,12 @@ internal object BusinessAppHeader {
     private fun dp(activity: Activity, value: Int): Int =
         (value * activity.resources.displayMetrics.density).toInt()
 
-    private fun roundedBackground(color: Int, radius: Int, stroke: Int) =
+    private fun roundedBackground(color: Int, radius: Int, stroke: Int, strokeWidth: Int) =
         android.graphics.drawable.GradientDrawable().apply {
             setColor(color)
             cornerRadius = radius.toFloat()
-            setStroke(dpFromPx(radius, 1f), stroke)
+            setStroke(strokeWidth, stroke)
         }
-
-    private fun dpFromPx(radius: Int, densityFallback: Float): Int =
-        (radius / 13f * densityFallback).toInt().coerceAtLeast(1)
 }
 
 private class HamburgerGlyph(activity: Activity, color: Int) : View(activity) {
