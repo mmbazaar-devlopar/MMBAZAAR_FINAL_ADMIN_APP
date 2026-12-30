@@ -7,10 +7,12 @@ import com.mmbazaar.admin.feature.supplier.domain.SupplierOrderLine
 import com.mmbazaar.admin.feature.supplier.domain.SupplierOrderQueueItem
 import com.mmbazaar.admin.feature.supplier.domain.SupplierOrderQueuePage
 import com.mmbazaar.admin.feature.supplier.domain.SupplierOrderRepository
+import com.mmbazaar.admin.feature.supplier.domain.SupplierFulfillmentEvidence
 import com.mmbazaar.admin.feature.supplier.domain.SupplierRepository
 import org.json.JSONArray
 import org.json.JSONObject
 import java.math.BigDecimal
+import java.security.MessageDigest
 import java.net.URLEncoder
 import java.nio.charset.StandardCharsets
 
@@ -50,6 +52,145 @@ class SupabaseSupplierOrderRepository(
         )
         requireSuccess(response.statusCode, "সাপ্লায়ার tracking তথ্য")
     }
+
+
+    override suspend fun fetchFulfillmentEvidence(
+        orderId: String,
+        supplierId: String
+    ): List<SupplierFulfillmentEvidence> {
+        require(orderId.isNotBlank() && supplierId.isNotBlank())
+        val response = gateway.executeAuthenticated(
+            AuthenticatedSupabaseRequest(
+                method = "POST",
+                pathAndQuery = "/rest/v1/rpc/admin_get_supplier_fulfillment_evidence",
+                body = JSONObject().put("p_order_id", orderId).put("p_supplier_id", supplierId).toString()
+            )
+        )
+        requireSuccess(response.statusCode, "Supplier fulfilment evidence")
+        val rows = JSONObject(response.body).optJSONArray("evidence") ?: JSONArray()
+        return buildList {
+            for (index in 0 until rows.length()) {
+                val row = rows.optJSONObject(index) ?: continue
+                val id = row.optString("id").trim()
+                if (id.isBlank()) continue
+                add(mapFulfillmentEvidence(row))
+            }
+        }
+    }
+
+    override suspend fun uploadFulfillmentEvidence(
+        orderId: String,
+        supplierId: String,
+        supplierOrderId: String,
+        fileName: String,
+        mimeType: String,
+        bytes: ByteArray,
+        evidenceType: String,
+        note: String
+    ): SupplierFulfillmentEvidence {
+        require(SAFE_ORDER_ID.matches(orderId) && SAFE_ORDER_ID.matches(supplierId))
+        require(supplierOrderId.length <= 200 && fileName.isNotBlank() && fileName.length <= 240)
+        require(mimeType.lowercase() in ALLOWED_EVIDENCE_MIME)
+        require(bytes.isNotEmpty() && bytes.size <= MAX_EVIDENCE_BYTES)
+        require(evidenceType in ALLOWED_EVIDENCE_TYPES && note.length <= 2000)
+
+        val safeName = fileName.substringAfterLast('/').substringAfterLast('\\')
+            .replace(Regex("[^A-Za-z0-9._-]"), "_")
+            .trim('.', '_')
+            .take(80)
+            .ifBlank { "evidence" }
+        val sha256 = MessageDigest.getInstance("SHA-256")
+            .digest(bytes)
+            .joinToString("") { "%02x".format(it) }
+        val cleanSupplierOrderId = supplierOrderId.trim()
+        val cleanNote = note.trim()
+        val requestMaterial = listOf(
+            orderId, supplierId, cleanSupplierOrderId, safeName, mimeType.lowercase(),
+            sha256, evidenceType, cleanNote
+        ).joinToString("|")
+        val requestId = java.util.UUID.nameUUIDFromBytes(
+            requestMaterial.toByteArray(StandardCharsets.UTF_8)
+        ).toString()
+        val objectPath = "supplier-fulfillment/$orderId/$supplierId/${sha256}_$safeName"
+        val encodedPath = objectPath.split('/').joinToString("/") {
+            URLEncoder.encode(it, StandardCharsets.UTF_8.name()).replace("+", "%20")
+        }
+        val upload = gateway.executeAuthenticated(
+            AuthenticatedSupabaseRequest(
+                method = "POST",
+                pathAndQuery = "/storage/v1/object/supplier-fulfillment-evidence/$encodedPath",
+                headers = mapOf(
+                    "Content-Type" to mimeType.lowercase(),
+                    "Cache-Control" to "private, max-age=0",
+                    "x-upsert" to "false"
+                ),
+                bodyBytes = bytes
+            )
+        )
+        val existingObject = upload.statusCode == 409 ||
+            (upload.statusCode == 400 && upload.body.contains("already exists", ignoreCase = true))
+        if (upload.statusCode !in 200..299 && !existingObject) {
+            throw SupabaseHttpException(upload.statusCode, "Supplier evidence upload failed.")
+        }
+
+        val verification = gateway.executeAuthenticated(
+            AuthenticatedSupabaseRequest(
+                method = "POST",
+                pathAndQuery = "/functions/v1/supplier-fulfillment-evidence-verify",
+                body = JSONObject()
+                    .put("request_id", requestId)
+                    .put("order_id", orderId)
+                    .put("supplier_id", supplierId)
+                    .put("supplier_order_id", cleanSupplierOrderId)
+                    .put("storage_object_path", objectPath)
+                    .put("file_name", safeName)
+                    .put("mime_type", mimeType.lowercase())
+                    .put("sha256", sha256)
+                    .put("evidence_type", evidenceType)
+                    .put("note", cleanNote)
+                    .toString()
+            )
+        )
+        requireSuccess(verification.statusCode, "Supplier evidence verification")
+        val evidence = JSONObject(verification.body).optJSONObject("evidence")
+            ?: throw IllegalStateException("Supplier evidence verification response is incomplete.")
+        return mapFulfillmentEvidence(evidence)
+    }
+
+    override suspend fun createFulfillmentEvidenceSignedUrl(objectPath: String): String {
+        require(objectPath.startsWith("supplier-fulfillment/") && !objectPath.contains(".."))
+        val encodedPath = objectPath.split('/').joinToString("/") {
+            URLEncoder.encode(it, StandardCharsets.UTF_8.name()).replace("+", "%20")
+        }
+        val response = gateway.executeAuthenticated(
+            AuthenticatedSupabaseRequest(
+                method = "POST",
+                pathAndQuery = "/storage/v1/object/sign/supplier-fulfillment-evidence/$encodedPath",
+                body = JSONObject().put("expiresIn", 120).toString()
+            )
+        )
+        requireSuccess(response.statusCode, "Supplier evidence signed URL")
+        val signed = JSONObject(response.body).optString("signedURL").trim()
+        require(signed.isNotBlank()) { "Supplier evidence signed URL is missing." }
+        return signed
+    }
+
+    private fun mapFulfillmentEvidence(row: JSONObject) = SupplierFulfillmentEvidence(
+        evidenceId = row.optString("id").trim(),
+        orderId = row.optString("order_id").trim(),
+        supplierId = row.optString("supplier_id").trim(),
+        supplierOrderId = row.optString("supplier_order_id").trim(),
+        evidenceType = row.optString("evidence_type").trim(),
+        fileName = row.optString("file_name").trim(),
+        mimeType = row.optString("mime_type").trim(),
+        byteSize = row.optLong("byte_size", 0L).coerceAtLeast(0L),
+        sha256 = row.optString("sha256").trim(),
+        storageObjectPath = row.optString("storage_object_path").trim(),
+        note = row.optString("note").trim(),
+        verifiedAt = row.optString("verified_at").trim(),
+        uploadedBy = row.optString("uploaded_by").trim(),
+        createdAt = row.optString("created_at").trim()
+    )
 
     override suspend fun fetchQueue(): List<SupplierOrderQueueItem> {
         val orderRows = fetchOrders()
@@ -267,6 +408,9 @@ class SupabaseSupplierOrderRepository(
         const val FULFILLMENT_BASE = "/rest/v1/order_supplier_fulfillment_by_supplier?select=order_id,supplier_id,supplier_order_id,supplier_order_status,supplier_courier,supplier_tracking_id,supplier_order_note,updated_at"
         val SAFE_ORDER_ID = Regex("^[A-Za-z0-9_-]{1,128}$")
         const val PAGE_SIZE = 500
+        const val MAX_EVIDENCE_BYTES = 10 * 1024 * 1024
+        val ALLOWED_EVIDENCE_MIME = setOf("application/pdf", "image/jpeg", "image/png", "image/webp", "text/csv", "text/plain")
+        val ALLOWED_EVIDENCE_TYPES = setOf("packing_list", "supplier_invoice", "dispatch_proof", "courier_receipt", "delivery_proof", "return_proof", "other")
         const val ORDERS_RPC = "/rest/v1/rpc/admin_get_orders?select=*&order=created_at.desc,id.desc"
         const val FULFILLMENT_PATH = "/rest/v1/order_supplier_fulfillment_by_supplier?select=order_id,supplier_id,supplier_order_id,supplier_order_status,supplier_courier,supplier_tracking_id,supplier_order_note,updated_at&order=updated_at.desc"
     }
