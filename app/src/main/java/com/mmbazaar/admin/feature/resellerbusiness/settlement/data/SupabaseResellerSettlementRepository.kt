@@ -108,8 +108,8 @@ class SupabaseResellerSettlementRepository(
         require(subject.trim().length in 4..160) { "বিষয় ৪ থেকে ১৬০ অক্ষরের মধ্যে দিন।" }
         require(description.trim().length in 10..4000) { "বিস্তারিত ১০ থেকে ৪০০০ অক্ষরের মধ্যে দিন।" }
         val body = JSONObject()
-            .put("p_payable_id", payableId?.let(::orgJsonNull))
-            .put("p_payout_id", payoutId?.let(::orgJsonNull))
+            .put("p_payable_id", orgJsonNull(payableId))
+            .put("p_payout_id", orgJsonNull(payoutId))
             .put("p_subject", subject.trim())
             .put("p_description", description.trim())
         rpc("reseller_submit_settlement_dispute", body.toString())
@@ -145,7 +145,7 @@ class SupabaseResellerSettlementRepository(
         return response.body
     }
 
-    private fun orgJsonNull(value: String): Any = value
+    private fun orgJsonNull(value: String?): Any = value ?: JSONObject.NULL
 
     private fun JSONObject.array(key: String): JSONArray {
         val value = opt(key)
