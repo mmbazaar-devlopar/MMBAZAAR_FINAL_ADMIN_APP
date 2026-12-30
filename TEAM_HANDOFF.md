@@ -38,3 +38,15 @@ Append new entries in reverse chronological order. Do not use this file as a sub
 - Known limitations / blockers: PR #4 still needs Unit tests, Android lint and Debug APK checks on its exact head. Backend migration review and safe database verification remain owned by Chat 4.
 - PR: #4
 - Next owner action: Chat 5 re-review CSV hardening and existing collection retry fix; Chat 4 complete migration/RPC/RLS review and publish RES-006 payout contract.
+
+
+### RES-COL-001 — ambiguous commit payload lock hardening (2026-12-30)
+- From / to: Chat 3 Reseller / Chat 5 QA and Chat 4 Backend
+- Source branch and commit: `team/reseller` / latest source commit `68d1685ad6a8370cd516827e1e3c1b1c5d847356`; coordination update `0248d11cac4d6d32b525e7b49a6447975a3e51d9`
+- Target branch: `main`
+- Changed paths: `ResellerOrderController.kt`, `SupabaseResellerOrderRepositoryTest.kt`, `TEAM_TASK_BOARD.md`
+- Contract and ownership notes: after a successful collection/review RPC followed by a failed list refresh, the original payload and UUID are locked. A changed payload is rejected locally until an identical retry completes the refresh; definite RPC failures still permit corrected payloads. No migration or backend file changed.
+- Checks run and exact results: source-level inspection only. Added regression tests for changed collection payload and changed review payload after ambiguous write-success/refresh-failure. Tests have NOT been executed; no PR-head Unit tests, Android lint or Debug APK evidence is available.
+- Known limitations / blockers: PR #4 still requires current-head CI, Chat 5 QA re-review, and Chat 4 review of migration `20261230170000_reseller_collection_verification_and_idempotency.sql` including the evidence-note idempotency behavior. Live migration remains unverified.
+- PR: #4
+- Next owner action: Chat 5 re-review latest head; Chat 4 verify backend contract/migration; after RES-COL-001 gates, Chat 3 resumes next unblocked Reseller capability. RES-006 payout contract is awaiting Chat 4's server-enforced design; do not edit SQL or invent payout allocation.
