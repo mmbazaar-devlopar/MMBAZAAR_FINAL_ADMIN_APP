@@ -38,3 +38,15 @@ Append new entries in reverse chronological order. Do not use this file as a sub
 - Known limitations / blockers: Existing `fetchOrders()` projection availability and its upstream pagination remain unchanged; this panel reflects the orders supplied by that repository.
 - PR: https://github.com/mmbazaar-devlopar/MMBAZAAR_FINAL_ADMIN_APP/pull/1 (draft; awaiting review/CI).
 - Next owner action: Chat 5 review scope and request any required correction; do not merge without required CI/review evidence.
+
+
+### OWN-001 — Customer identity analytics correction
+- From / to: Chat 1 Own Business / Chat 5 integration review
+- Source branch: `team/own-business`; source commits: `43467bd17a5c934206a40e6ce8c819752bed3026` (snapshot correction), `13983bc1bf1ef868253758dc98928443b770e4eb` (new regression tests)
+- Target branch: `main`; included in existing draft PR #1.
+- Changed paths: `app/src/main/java/com/mmbazaar/admin/feature/ownbusiness/dashboard/domain/OwnDashboardSnapshot.kt`; `app/src/test/java/com/mmbazaar/admin/feature/ownbusiness/dashboard/domain/OwnDashboardSnapshotTest.kt`.
+- Contract and ownership notes: repeat-customer count now comes from the canonical Own customer contact projection's stable customer identity/order_count. Orders lacking both phone and name are assigned per-order fallback keys and are not falsely merged. No cross-sector, backend, finance or shared files changed.
+- Checks: two focused JUnit tests added for anonymous-order separation and canonical repeat-customer counts. CI/build/test results pending; no test result claimed.
+- Known limitation: first-order timestamp is not returned by the Own customer contacts RPC, so first-time customer-in-30-days metric remains derived from available order contact history and must not be treated as authoritative for anonymous/changed contact records.
+- PR: https://github.com/mmbazaar-devlopar/MMBAZAAR_FINAL_ADMIN_APP/pull/1 (draft).
+- Next owner action: review latest PR head and verify CI before merge.
