@@ -185,6 +185,9 @@ class ResellerOrdersView(context: Context, private val actions: Actions) : Scrol
                 append(" · ৳").append(money.format(collection.amount))
                 append(" · ").append(collection.paymentMethod)
                 if (collection.reference.isNotBlank()) append(" · Ref: ").append(collection.reference)
+                append(" · ").append(collection.verificationStatus.uppercase(Locale.ROOT))
+                if (collection.reviewedAt.isNotBlank()) append(" · Reviewed: ").append(collection.reviewedAt)
+                if (collection.verificationNote.isNotBlank()) append("\n    Verification: ").append(collection.verificationNote)
                 if (collection.note.isNotBlank()) append("\n    ").append(collection.note)
             }
             append("\nDelivery policy snapshot: ").append(order.deliveryChargeScopeSnapshot)
@@ -205,7 +208,7 @@ class ResellerOrdersView(context: Context, private val actions: Actions) : Scrol
             .setTitle("রিসেলার অর্ডারের বিবরণ")
             .setMessage(details)
             .setNeutralButton("কালেকশন যাচাই") { _, _ -> showCollectionReviewDialog(order) }
-            .setNegativeButton("কালেকশন রেকর্ড", null)
+            .setNegativeButton("কালেকশন রেকর্ড") { _, _ -> showCollectionDialog(order) }
             .setPositiveButton("বন্ধ", null)
             .show()
     }
