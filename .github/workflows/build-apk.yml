@@ -5,14 +5,6 @@ on:
   pull_request:
     branches:
       - main
-    paths:
-      - "app/**"
-      - "supabase/migrations/**"
-      - "gradle/**"
-      - "*.gradle.kts"
-      - "gradle.properties"
-      - ".github/workflows/build-apk.yml"
-      - ".github/workflows/auto-merge-team-prs.yml"
   push:
     branches:
       - main
@@ -112,3 +104,4 @@ jobs:
           path: app/build/outputs/apk/debug/*.apk
           if-no-files-found: error
           retention-days: 14
+# Re-run CI after enabling verified auto-merge permissions.
