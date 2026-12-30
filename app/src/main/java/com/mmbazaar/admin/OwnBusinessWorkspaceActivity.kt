@@ -578,6 +578,58 @@ class OwnBusinessWorkspaceActivity : Activity() {
         financeController.load()
     }
 
+
+    private fun showStatementImport() {
+        if (!allowed(AdminAction.MANAGE_FINANCE)) return
+        body.removeAllViews()
+        val view = OwnStatementImportView(this, object : OwnStatementImportView.Actions {
+            override fun back() = showFinance()
+            override fun pickFile() {
+                val intent = Intent(Intent.ACTION_OPEN_DOCUMENT).apply {
+                    addCategory(Intent.CATEGORY_OPENABLE)
+                    type = "*/*"
+                    putExtra(Intent.EXTRA_MIME_TYPES, arrayOf("text/csv", "application/csv", "text/plain", "application/vnd.ms-excel"))
+                }
+                startActivityForResult(intent, REQUEST_STATEMENT_CSV)
+            }
+            override fun importFile(
+                bytes: ByteArray,
+                fileName: String,
+                channel: String,
+                provider: String,
+                accountReference: String
+            ) = financeController.importStatementCsv(bytes, fileName, channel, provider, accountReference)
+            override fun loadImport(importId: String) = financeController.loadStatementImport(importId)
+        })
+        statementImportView = view
+        body.addView(view, fill())
+        notice.text = "Own Business bank / wallet statement reconciliation"
+    }
+
+    private fun readStatementCsv(uri: android.net.Uri): Pair<ByteArray, String> {
+        val displayName = contentResolver.query(
+            uri, arrayOf(android.provider.OpenableColumns.DISPLAY_NAME), null, null, null
+        )?.use { cursor ->
+            if (cursor.moveToFirst()) cursor.getString(0) else null
+        }?.takeIf { it.isNotBlank() } ?: "statement.csv"
+        require(displayName.length <= 240) { "CSV file name অত্যধিক বড়।" }
+        val stream = contentResolver.openInputStream(uri) ?: error("CSV file পড়া যায়নি।")
+        val bytes = stream.use { input ->
+            val output = java.io.ByteArrayOutputStream()
+            val buffer = ByteArray(8 * 1024)
+            var total = 0
+            while (true) {
+                val count = input.read(buffer)
+                if (count < 0) break
+                total += count
+                require(total <= 5 * 1024 * 1024) { "CSV ফাইল সর্বোচ্চ ৫ MB হতে পারবে।" }
+                output.write(buffer, 0, count)
+            }
+            output.toByteArray()
+        }
+        return bytes to displayName
+    }
+
     private fun routeAllowed(routeId: String): Boolean {
         val principal = (app.authRuntime?.sessionCoordinator?.state as?
             AdminSessionState.Authenticated)?.principal ?: return false
