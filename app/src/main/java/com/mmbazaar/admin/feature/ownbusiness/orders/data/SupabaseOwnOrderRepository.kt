@@ -28,6 +28,7 @@ import com.mmbazaar.admin.feature.ownbusiness.orders.domain.OwnOrderShipment
 import com.mmbazaar.admin.feature.ownbusiness.orders.domain.OwnOrderShipmentEvent
 import com.mmbazaar.admin.feature.ownbusiness.orders.domain.OwnOrderShipmentDraft
 import com.mmbazaar.admin.feature.ownbusiness.orders.domain.OwnOrderDeliveryAttempt
+import com.mmbazaar.admin.feature.ownbusiness.orders.domain.OwnOrderCancellationSnapshot
 import org.json.JSONArray
 import org.json.JSONObject
 import java.math.BigDecimal
@@ -251,9 +252,62 @@ class SupabaseOwnOrderRepository(
                 stock = mapStockAvailability(stockJson.optJSONArray("stock_projection"))
             ),
             fulfilment = fetchOrderFulfilment(orderId),
-            shipment = fetchOrderShipment(orderId)
+            shipment = fetchOrderShipment(orderId),
+            cancellation = fetchOrderCancellation(orderId)
         )
     }
+
+    override suspend fun fetchOrderCancellation(orderId: String): OwnOrderCancellationSnapshot {
+        require(orderId.isNotBlank()) { "অর্ডার নির্বাচন করুন।" }
+        val response = gateway.executeAuthenticated(
+            AuthenticatedSupabaseRequest(
+                method = "POST",
+                pathAndQuery = "/rest/v1/rpc/admin_get_own_order_cancellation",
+                body = JSONObject().put("p_order_id", orderId).toString()
+            )
+        )
+        if (response.statusCode !in 200..299) throw SupabaseHttpException(response.statusCode)
+        return mapCancellationSnapshot(JSONObject(response.body), orderId)
+    }
+
+    override suspend fun cancelOwnOrder(
+        orderId: String,
+        expectedStatus: String,
+        expectedVersion: Long,
+        reason: String
+    ): OwnOrderCancellationSnapshot {
+        require(orderId.isNotBlank() && expectedStatus.isNotBlank() && expectedVersion >= 0)
+        require(reason.isNotBlank() && reason.length <= 2000)
+        val response = gateway.executeAuthenticated(
+            AuthenticatedSupabaseRequest(
+                method = "POST",
+                pathAndQuery = "/rest/v1/rpc/admin_cancel_own_order",
+                body = JSONObject()
+                    .put("p_order_id", orderId)
+                    .put("p_expected_status", expectedStatus)
+                    .put("p_expected_version", expectedVersion)
+                    .put("p_reason", reason.trim())
+                    .toString()
+            )
+        )
+        if (response.statusCode !in 200..299) throw SupabaseHttpException(response.statusCode)
+        val cancellation = JSONObject(response.body).optJSONObject("cancellation") ?: JSONObject()
+        return mapCancellationSnapshot(cancellation, orderId)
+    }
+
+    private fun mapCancellationSnapshot(
+        payload: JSONObject,
+        fallbackOrderId: String
+    ) = OwnOrderCancellationSnapshot(
+        orderId = payload.optString("order_id", fallbackOrderId),
+        cancelled = payload.optBoolean("cancelled", false),
+        fromStatus = payload.optString("from_status").trim(),
+        reason = payload.optString("reason").trim(),
+        releasedReservationCount = payload.optInt("released_reservation_count", 0).coerceAtLeast(0),
+        expiredReservationCount = payload.optInt("expired_reservation_count", 0).coerceAtLeast(0),
+        actorId = payload.optString("actor_id").trim(),
+        createdAt = payload.optString("created_at").trim()
+    )
 
     override suspend fun fetchOrderShipment(orderId: String): OwnOrderShipmentSnapshot {
         require(orderId.isNotBlank()) { "অর্ডার নির্বাচন করুন।" }
