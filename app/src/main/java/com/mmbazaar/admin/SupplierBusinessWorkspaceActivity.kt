@@ -16,6 +16,7 @@ import android.widget.ScrollView
 import android.widget.TextView
 import com.mmbazaar.admin.core.auth.AdminSessionState
 import com.mmbazaar.admin.core.design.AdminDesignTokens
+import com.mmbazaar.admin.core.navigation.BusinessAppHeader
 import com.mmbazaar.admin.core.security.AdminAccessPolicy
 import com.mmbazaar.admin.core.security.AdminAction
 import kotlinx.coroutines.CancellationException
@@ -62,30 +63,12 @@ class SupplierBusinessWorkspaceActivity : Activity() {
             orientation = LinearLayout.VERTICAL
             setBackgroundColor(palette.canvas)
         }
-        val header = LinearLayout(this).apply {
-            orientation = LinearLayout.HORIZONTAL
-            gravity = Gravity.CENTER_VERTICAL
-            setPadding(dp(16), dp(8), dp(16), dp(8))
-            setBackgroundColor(palette.surface)
-        }
-        val brand = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }
-        addMmBazaarBrandHeader(brand, dark = false)
-        header.addView(brand, LinearLayout.LayoutParams(0, dp(56), 1f))
-        val menu = FrameLayout(this).apply {
-            contentDescription = "Supplier Business navigation"
-            isClickable = true
-            isFocusable = true
-            background = rounded(palette.surface, 14, palette.border)
-            addView(TextView(this@SupplierBusinessWorkspaceActivity).apply {
-                text = "☰"
-                textSize = 24f
-                gravity = Gravity.CENTER
-                setTextColor(palette.textPrimary)
-            }, FrameLayout.LayoutParams(-1, -1))
-            setOnClickListener { showDrawer() }
-        }
-        header.addView(menu, LinearLayout.LayoutParams(dp(48), dp(48)).apply { marginStart = dp(8) })
-        root.addView(header)
+        root.addView(BusinessAppHeader.create(
+            activity = this,
+            appIdentity = "SUPPLIER BUSINESS",
+            pageTitle = "সাপ্লায়ার ড্যাশবোর্ড",
+            accentColor = palette.supplier
+        ) { showDrawer() })
 
         val scroll = ScrollView(this).apply { isFillViewport = true }
         val page = LinearLayout(this).apply {
