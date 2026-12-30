@@ -218,3 +218,36 @@ Master Blueprint-এর সব section ও feature inventory ধরে Parent Ad
 5. Final handoff-এ Blueprint feature inventory ধরে Completed in code (not tested), Partially implemented, Not implemented, Blocked by external dependency আলাদা করে দেখাবে। অবশিষ্ট কাজ না থাকলেই কেবল project scope implementation-complete বলা যাবে; test নিষেধাজ্ঞা স্পষ্টভাবে উল্লেখ থাকবে।
 
 **Execution priority:** Blueprint gap inventory → missing backend/data/security foundation → core end-to-end business workflows → remaining feature screens/actions → settings/reporting/notifications → navigation/audit/accessibility integration → final documentation handoff. পুরোনো UI-এর ছোটখাটো polish এই অগ্রাধিকারকে অকারণে থামাতে পারবে না।
+
+## 15. সর্বোচ্চ মানের Premium UI/UX বাধ্যতামূলক (Non-negotiable)
+
+MM BAZAAR-এর কোনো page, screen, form, dialog, sheet, card, table, chart, menu, navigation item, button, icon action, input, filter, empty/error/loading state বা অন্য কোনো user-facing element-কে সাধারণ, default-template, unfinished বা শুধু কার্যকর হলেই গ্রহণযোগ্য ধরা যাবে না। প্রতিটি user-facing surface-এ সর্বোচ্চ বাস্তবসম্মত আধুনিক, স্বতন্ত্র, polished এবং premium-grade UI/UX quality অর্জন করতে হবে। “দেখতে মোটামুটি”, “সাধারণ Material layout”, “কাজ করছে” বা “পরে polish হবে” কোনো completion standard নয়।
+
+### 15.1 প্রতিটি স্তরে design quality
+1. প্রতিটি পূর্ণ page-এ সুস্পষ্ট visual hierarchy, purposeful composition, consistent spacing/grid, refined typography, semantic color, intentional density, clear grouping, meaningful whitespace এবং polished responsive layout থাকতে হবে।
+2. প্রতিটি form-এ logical grouping/section, clear label ও helper text, appropriate keyboard/input type, inline validation, error prevention, sensible defaults, required/optional indication, save/cancel behavior, unsaved-change handling, loading/success/failure feedback এবং accessible focus order থাকতে হবে।
+3. প্রতিটি button/action-এ action hierarchy (primary/secondary/destructive), precise label/icon, consistent shape/size, adequate touch target, enabled/disabled/loading state, progress feedback, confirmation where consequential, success/error outcome এবং duplicate submission protection থাকতে হবে।
+4. প্রতিটি table/list/card/filter/search/sort/pagination/chart/menu/dialog/sheet-এর interaction model, information density, scanability, responsive behavior, empty/partial/error/offline state এবং contextual action deliberateভাবে design করতে হবে।
+5. প্রতিটি icon-এর meaning unambiguous হতে হবে; icon-only control-এ accessible content description/tooltip এবং consistent icon family/optical alignment থাকতে হবে।
+6. Loading state-এ context-appropriate skeleton/progress; empty state-এ কারণ ও useful next action; error state-এ human-readable explanation, retry/recovery; success state-এ clear outcome ও next step থাকবে। শুধু spinner বা generic “Something went wrong” যথেষ্ট নয়।
+7. Motion/microinteraction purposeful, subtle, consistent এবং reduced-motion preference সম্মানকারী হবে। Animation দিয়ে latency বা broken state ঢেকে রাখা যাবে না।
+8. Compact, Medium ও Expanded layout-এ information architecture ও interaction quality বজায় রাখতে হবে; শুধু screen stretch করা responsive design নয়।
+9. বাংলা ও ইংরেজি উভয় ভাষায় typography, line-height, wrapping, number/date/currency formatting, mixed-script alignment এবং glyph shaping নিখুঁতভাবে বিবেচনা করতে হবে।
+10. Accessibility (contrast, 48dp touch target, TalkBack semantics, keyboard/focus, scalable text, error announcement) premium quality-এর অংশ; আলাদা পরবর্তী কাজ নয়।
+
+### 15.2 Design system ও product identity
+- Master Blueprint-এর approved design tokens, brand identity, semantic color roles, typography scale, spacing, shape, elevation, iconography, component states ও motion principles ব্যবহার করতে হবে।
+- একই component-এর visual/behavioral consistency বজায় থাকবে, কিন্তু সব page-কে একঘেয়ে একই template-এ ফেলা যাবে না। প্রতিটি domain-এর কাজ ও data density অনুযায়ী tailored composition হবে।
+- পুরোনো অসামঞ্জস্যপূর্ণ color, gradient, shadow, spacing বা legacy component কেবল আগে থেকে আছে বলে preserve করা যাবে না। Blueprint-compliant না হলে redesign/replace করতে হবে।
+- Premium মানে অপ্রয়োজনীয় decoration, excessive gradient, glass effect, animation বা visual noise নয়; clarity, usability, precision, consistency ও craft-ই premium quality-এর ভিত্তি।
+- নতুন arbitrary palette/token/component variant বানানো যাবে না; design system-এ প্রয়োজনীয় gap থাকলে token/system level-এ যুক্তিসহ সংজ্ঞায়িত করতে হবে।
+
+### 15.3 Premium UX completion gate
+কোনো page বা feature complete বলা যাবে না যতক্ষণ:
+- সংশ্লিষ্ট সব page, subpage, form, field, button, icon, menu, dialog, card/table action ও navigation element inventory অনুযায়ী implement এবং visually/behaviorally refined নয়;
+- loading, empty, populated, partial, validation, disabled, permission-denied, offline, error, retry, success এবং destructive/confirmation state প্রযোজ্য ক্ষেত্রে সম্পূর্ণ নয়;
+- real data/action contract, permission, accessibility, localization ও responsive behavior যুক্ত নয়;
+- visual hierarchy, spacing, typography, component consistency এবং domain-specific usability-এর জন্য generic placeholder/default UI অবশিষ্ট থাকে;
+- সংশ্লিষ্ট UI-র প্রতিটি interactive element-এর stable action ID, responsibility, state, result/error ও audit contract নেই।
+
+প্রতিটি feature batch-এ পুরো screen-এর পাশাপাশি প্রতিটি form ও control-level UI/UX refinement করতে হবে। Backend/domain কাজের অগ্রাধিকার বজায় থাকবে, কিন্তু UI-কে সাধারণ shell রেখে feature complete ঘোষণা করা যাবে না। এক batch-এ সংশ্লিষ্ট domain-এর backend, screen এবং সব interaction যতটা সম্ভব end-to-end সম্পন্ন করতে হবে। No-build/test/check policy বহাল; visual quality কাজ করা হয়েছে বলা যাবে, কিন্তু screenshot/runtime verification হয়েছে এমন দাবি করা যাবে না।
