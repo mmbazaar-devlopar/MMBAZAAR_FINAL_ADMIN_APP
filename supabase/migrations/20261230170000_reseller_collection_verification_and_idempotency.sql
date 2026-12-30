@@ -50,6 +50,11 @@ create trigger reseller_collection_reviews_immutable
   before update or delete on reseller_business.customer_collection_reviews
   for each row execute function private.prevent_reseller_collection_review_mutation();
 
+-- Remove the legacy five-argument wrappers so calls use the idempotent
+-- six-argument contract (the request id has a server default for old clients).
+drop function if exists public.admin_record_reseller_customer_collection(uuid,numeric,text,text,text);
+drop function if exists private.admin_record_reseller_customer_collection(uuid,numeric,text,text,text);
+
 create or replace function private.admin_record_reseller_customer_collection(
   p_order_id uuid,
   p_amount numeric,
