@@ -1304,3 +1304,13 @@ Still incomplete: authenticated reseller account binding, client-safe per-resell
 - Added explicit unavailable indicators for Revenue, gross/net profit or loss, margin, receivables and cash balance/flow. Stored order totals are not treated as revenue; collected receipts are not double-counted as income; expense descriptions are not invented categories.
 - Alerting is limited to verified zero-stock, declining order-value trend and increasing recorded-spend trend. Budget, low-stock thresholds, due dates and credit terms are not present, so overspending/overdue/low-margin alerts remain unavailable.
 - No database schema, RPC or production data was changed. Source remains NOT VERIFIED; tests/build/device checks remain paused by owner directive.
+
+
+## Own Business card-level chart visuals (2026-12-30)
+
+- Added compact chart motifs to each metric card, cycling through area/sparkline, mini-bar, donut, gauge and progress styles.
+- Numeric card visuals scale from the actual displayed metric values within each metric group. Unavailable finance metrics remain neutral/empty and are not assigned invented values.
+- Added small visual bars to ranked product and expense rows; status distribution already uses proportional bars, and trend panels retain their full charts.
+- Informational/alert cards now include a neutral chart motif where no numeric series exists; it is intentionally not presented as measured data.
+- Source change commit: `7b9972f7636379e137b7d9909c8bd88cfb52aaba`.
+- Build/device verification remains paused and NOT VERIFIED.
