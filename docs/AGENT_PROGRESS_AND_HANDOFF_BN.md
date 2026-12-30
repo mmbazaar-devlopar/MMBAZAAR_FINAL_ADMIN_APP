@@ -530,3 +530,51 @@
   - Supabase RLS/RPC/Edge Function authorization আলাদা backend task; Android client route guard server authorization-এর বিকল্প নয়।
 - **Next agent task:** Legacy feature screen UI migration-এ বড় coherent batch নাও: প্রথমে Supplier legacy screens (SupplierManagementActivity, SupplierCatalogActivity, SupplierOrdersActivity, SupplierFinanceActivity) এবং Parent People/Activity/Global Overview-এর existing UI inspect করে central design tokens, full-page header, responsive spacing, 48dp controls ও state presentation-এ migrate করো। Existing repository/controller/business logic এবং feature permission guard অক্ষুণ্ণ রাখবে।
 - **Validation note:** কোনো build, test, compile, lint, audit, verification, database বা runtime operation চালানো হয়নি। Status CODE_WRITTEN_NOT_TESTED।
+
+
+## 25. Parent ও Supplier Legacy Screen Shell Migration
+
+- **Updated at:** 2026-12-31
+- **Status:** CODE_WRITTEN_NOT_TESTED
+- **Epic / Feature:** E01 Design system/navigation; Parent Admin + Supplier Business screen shell
+- **Implemented:**
+  - Supplier feature Activity-গুলোর জন্য shared Supplier-owned navigation component SupplierBusinessNavigation যোগ হয়েছে। এতে Supplier Dashboard, Profiles, Catalogue, Orders, Finance, Parent App Switcher ও Sign Out route metadata এবং current principal permission দিয়ে gate হয়।
+  - SupplierManagementActivity, SupplierCatalogActivity, SupplierOrdersActivity ও SupplierFinanceActivity-তে পুরোনো brand strip/title header বাদ দিয়ে shared BusinessAppHeader যুক্ত হয়েছে; header menu থেকে Supplier app-এর route-aware navigation পাওয়া যায়।
+  - Supplier Management-এর overview, report/export এবং feature actions নিজস্ব screen-এর মধ্যে রাখা হয়েছে; repository/controller, catalogue sync, order queue, finance ledger ও export workflow পরিবর্তন করা হয়নি।
+  - Parent feature Activity-গুলোর জন্য ParentAdminNavigation component যুক্ত হয়েছে। People & Permissions, Activity & Alerts, Global Overview, Profile ও Sign Out route metadata থেকে resolve হয়।
+  - BusinessSectorActivity এখন Parent feature screen থেকে Profile route handoff গ্রহণ করতে পারে; CLEAR_TOP/SINGLE_TOP route handoff-এর মাধ্যমে একই Parent Activity profile destination খুলতে পারে।
+  - PeopleManagementActivity, AdminActivityActivity ও GlobalOverviewActivity shared Parent Admin header/menu ব্যবহার করছে।
+  - GlobalOverviewActivity-এর তিন Business App entry এখন পৃথক Parent app-entry route permission দিয়ে gate হয়। Parent-level MANAGE_STAFF থাকা মানেই Own/Supplier/Reseller app access ধরে নেওয়া হয় না।
+  - Parent/Supplier feature screen-এর পুরোনো data repositories, controllers, pagination, filters, export, read-only restrictions এবং feature permission guards অক্ষুণ্ণ রাখা হয়েছে।
+- **Changed files:**
+  - app/src/main/java/com/mmbazaar/admin/SupplierBusinessNavigation.kt (new)
+  - app/src/main/java/com/mmbazaar/admin/ParentAdminNavigation.kt (new)
+  - app/src/main/java/com/mmbazaar/admin/SupplierManagementActivity.kt
+  - app/src/main/java/com/mmbazaar/admin/SupplierCatalogActivity.kt
+  - app/src/main/java/com/mmbazaar/admin/SupplierOrdersActivity.kt
+  - app/src/main/java/com/mmbazaar/admin/SupplierFinanceActivity.kt
+  - app/src/main/java/com/mmbazaar/admin/PeopleManagementActivity.kt
+  - app/src/main/java/com/mmbazaar/admin/AdminActivityActivity.kt
+  - app/src/main/java/com/mmbazaar/admin/GlobalOverviewActivity.kt
+  - app/src/main/java/com/mmbazaar/admin/BusinessSectorActivity.kt
+  - docs/AGENT_PROGRESS_AND_HANDOFF_BN.md
+- **Commit SHAs:**
+  - Supplier navigation component: 95d02e2f7959cf869c01b1242d81fda70fa55d51
+  - Supplier Management header migration: 8e46362d2bec089da591fa3fb48beb278c77f5b6
+  - Supplier Catalogue header migration: dc29952918bc13d74cbca39e24978bd81abca751
+  - Supplier Orders header migration: 5fae532daec547fb96870abe09745d4dce52c0e5
+  - Supplier Finance header migration: 82bc78b2b7faacd3149c419724887744b78ad65c
+  - Parent navigation component: fb78f8c600000d49230139fe1ef17c82bb40de02
+  - Parent route handoff: 2558c49745624f2a6fa5fe17fdf82e846746646e
+  - People Management header migration: c48d41b4409e73f59eeb8c8c21d4f6d2ded67218
+  - Activity header migration: 33badaae05f0fabc32fc30582903451bbdd82ac9
+  - Global Overview header migration: 0990e4de863e2da092660f96dde88a06fe890260
+  - Global Overview app-entry permission fix: fd0a11d01860320bfd5e05bb415e91dcd206e813
+  - Progress handoff: pending
+- **Remaining work:**
+  - Supplier feature pages-এর content controls, form fields, filter groups, card/list density, empty/loading/error state এবং responsive behavior central tokens অনুযায়ী পূর্ণ migration বাকি।
+  - Parent People/Activity/Global Overview content controls ও adaptive layouts-এর migration বাকি; এই batch-এ shell header/navigation একীভূত হয়েছে।
+  - Own Business-এর legacy feature screens এবং Reseller-এর remaining feature content একই design/accessibility standard-এ migrate করতে হবে।
+  - Runtime analytics/audit sink, server-side authorization ও route deep-link dispatch এখনো আলাদা implementation task।
+- **Next agent task:** Own Business legacy operational feature pages এক coherent batch-এ migrate করো। Products, Inventory, Purchases, Orders, Customers ও Finance screen source দেখে central tokens/header/navigation, responsive list/filter layout এবং explicit loading/empty/error states-এ আনো। Existing Own repositories, financial calculations, business rules ও permission gates না বদলে শুধু প্রয়োজনীয় UI/navigation integration করো।
+- **Validation note:** কোনো build, test, compile, lint, audit, verification, database বা runtime operation চালানো হয়নি। Status CODE_WRITTEN_NOT_TESTED।
