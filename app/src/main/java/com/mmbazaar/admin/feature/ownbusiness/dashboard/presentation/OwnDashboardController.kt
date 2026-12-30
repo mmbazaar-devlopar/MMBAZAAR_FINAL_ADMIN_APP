@@ -46,14 +46,15 @@ class OwnDashboardController(
                 val financeRows = scope.async { fetchAllFinance() }
                 val customerRows = scope.async { fetchAllCustomers() }
 
+                val loadedFinance = financeRows.await()
                 val snapshot = OwnDashboardSnapshot.from(
                     products = productRows.await(),
                     inventory = inventorySnapshot.await(),
                     orders = orderRows.await(),
                     purchases = purchaseRows.await(),
-                    expenses = financeRows.first,
-                    collections = financeRows.second,
-                    deliveryExpenses = financeRows.third,
+                    expenses = loadedFinance.first,
+                    collections = loadedFinance.second,
+                    deliveryExpenses = loadedFinance.third,
                     customers = customerRows.await()
                 )
                 mutable.value = OwnDashboardState(loading = false, snapshot = snapshot)
