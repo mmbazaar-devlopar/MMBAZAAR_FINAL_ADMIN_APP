@@ -8,6 +8,7 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.launch
 import java.math.BigDecimal
+import java.util.UUID
 
 class ResellerOrderController(
     private val repository: SupabaseResellerOrderRepository,
@@ -16,6 +17,7 @@ class ResellerOrderController(
     private val mutable = MutableStateFlow(ResellerOrdersState())
     val state: StateFlow<ResellerOrdersState> = mutable
     private var request: Job? = null
+    private val collectionRequestIds = mutableMapOf<String, String>()
 
     fun load() = load(mutable.value.search, mutable.value.offset)
 
@@ -49,7 +51,8 @@ class ResellerOrderController(
             mutable.value = mutable.value.copy(saving = true, error = null, message = null)
             try {
                 repository.recordCollection(
-                    orderId, amount, paymentMethod.trim(), reference.trim(), note.trim()
+                    orderId, amount, paymentMethod.trim(), reference.trim(), note.trim(),
+                    collectionRequestIds.getOrPut(orderId) { UUID.randomUUID().toString() }
                 )
             } catch (cancelled: kotlinx.coroutines.CancellationException) {
                 throw cancelled
@@ -61,6 +64,7 @@ class ResellerOrderController(
                 return@launch
             }
 
+            collectionRequestIds.remove(orderId)
             val current = mutable.value
             try {
                 val page = repository.load(current.search, current.limit, current.offset)
