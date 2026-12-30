@@ -24,13 +24,17 @@ import java.util.Locale
 /** Read-only Own Business orders. Backend returns only fully Own-owned product baskets. */
 class OwnOrdersView(
     context: Context,
-    private val actions: Actions
+    private val actions: Actions,
+    private val canConsumeStock: Boolean
 ) : ScrollView(context) {
     interface Actions {
         fun reload()
         fun search(query: String)
         fun filterStatus(status: String)
         fun loadMore()
+        fun reserveStock(orderId: String)
+        fun releaseStock(orderId: String, reason: String)
+        fun consumeStock(orderId: String)
     }
 
     private val content = LinearLayout(context).apply {
@@ -87,7 +91,11 @@ class OwnOrdersView(
             else -> "লোড করা ${state.orders.size}টি সম্পূর্ণ Own Business অর্ডার"
         }
         status.setTextColor(if (state.error != null || state.permissionDenied) DANGER else MUTED)
-        summary.text = "দেখানো: ${state.visibleOrders.size}টি • মোট লোড: ${state.orders.size}টি\nঅর্ডারের total_amount নগদ সংগ্রহ বা স্বীকৃত revenue নয়।"
+        summary.text = buildString {
+            append("দেখানো: ${state.visibleOrders.size}টি • মোট লোড: ${state.orders.size}টি\nঅর্ডারের total_amount নগদ সংগ্রহ বা স্বীকৃত revenue নয়।")
+            state.stockOperationMessage?.let { append("\n✓ $it") }
+            state.stockOperationError?.let { append("\nসমস্যা: $it") }
+        }
         summary.setTextColor(INK)
 
         filters.removeAllViews()
@@ -136,6 +144,50 @@ class OwnOrdersView(
         addView(label("${order.itemCount} ইউনিট • ${money(order.totalAmount)}", 14f, INK, true))
         addView(label(order.createdAt, 11f, MUTED))
         addView(button("বিস্তারিত দেখুন") { showDetails(order) })
+        val busy = currentState.stockOperationOrderId == order.id
+        addView(button(if (busy) "স্টক অপারেশন চলছে…" else "স্টক সংরক্ষণ করুন") {
+            actions.reserveStock(order.id)
+        }.apply { isEnabled = !busy })
+        addView(button("Reservation release") {
+            requestRelease(order)
+        }.apply { isEnabled = !busy })
+        if (canConsumeStock) {
+            addView(button("সংরক্ষিত স্টক inventory থেকে কাটুন") {
+                confirmConsume(order)
+            }.apply { isEnabled = !busy })
+        }
+    }
+
+    private fun requestRelease(order: OwnOrder) {
+        val reason = EditText(context).apply {
+            hint = "Reservation release করার কারণ"
+            setSingleLine(false)
+        }
+        AlertDialog.Builder(context)
+            .setTitle("স্টক reservation release")
+            .setMessage("অর্ডার #${order.id}-এর সক্রিয় reservation মুক্ত হবে।")
+            .setView(reason)
+            .setNegativeButton("বাতিল", null)
+            .setPositiveButton("Release") { _, _ ->
+                val value = reason.text?.toString().orEmpty().trim()
+                if (value.isNotBlank()) actions.releaseStock(order.id, value)
+                else AlertDialog.Builder(context)
+                    .setMessage("Release-এর কারণ লিখতে হবে।")
+                    .setPositiveButton("ঠিক আছে", null)
+                    .show()
+            }
+            .show()
+    }
+
+    private fun confirmConsume(order: OwnOrder) {
+        AlertDialog.Builder(context)
+            .setTitle("Own stock deduction")
+            .setMessage(
+                "অর্ডার #${order.id}-এর unexpired reservation অনুযায়ী Own Business-এর on-hand stock কমবে এবং inventory adjustment ledger-এ entry হবে। এই কাজ ফেরত নেওয়া যাবে না; correction হলে আলাদা stock adjustment লাগবে।"
+            )
+            .setNegativeButton("বাতিল", null)
+            .setPositiveButton("Stock consume") { _, _ -> actions.consumeStock(order.id) }
+            .show()
     }
 
     private fun showDetails(order: OwnOrder) {
