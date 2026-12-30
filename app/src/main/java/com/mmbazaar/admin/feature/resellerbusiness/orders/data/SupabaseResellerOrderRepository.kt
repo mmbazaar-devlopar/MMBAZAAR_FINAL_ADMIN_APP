@@ -53,6 +53,63 @@ class SupabaseResellerOrderRepository(
         )
     }
 
+    /**
+     * Loads the complete filtered operational result for reporting. Pagination is bounded
+     * and every response must agree on the snapshot count; partial exports are rejected.
+     */
+    suspend fun loadAll(
+        search: String,
+        pageSize: Int = 100,
+        maxOrders: Int = 10_000
+    ): List<ResellerOrder> {
+        require(pageSize in 1..100) { "Reseller report page size must be between 1 and 100." }
+        require(maxOrders in 1..50_000) { "Reseller report row limit is outside the supported range." }
+
+        val first = load(search, pageSize, 0)
+        val expectedTotal = first.totalCount
+        require(expectedTotal <= maxOrders) {
+            "রিপোর্টে $expectedTotal টি অর্ডার আছে; নিরাপদ এক্সপোর্ট সীমা $maxOrders। ফিল্টার সংকুচিত করুন।"
+        }
+        require(first.limit == pageSize && first.offset == 0) {
+            "Reseller report pagination did not honor its initial page request."
+        }
+        val result = first.orders.toMutableList()
+        require(result.size <= expectedTotal) {
+            "Reseller report returned more rows than its declared total."
+        }
+        if (result.size == expectedTotal) return result
+        require(result.isNotEmpty()) {
+            "Reseller report returned an empty first page before reaching its declared total."
+        }
+
+        var nextOffset = first.offset + first.orders.size
+        while (result.size < expectedTotal) {
+            val page = load(search, pageSize, nextOffset)
+            require(page.totalCount == expectedTotal) {
+                "Reseller report total changed during pagination; export was cancelled."
+            }
+            require(page.limit == pageSize && page.offset == nextOffset) {
+                "Reseller report pagination returned an unexpected page boundary."
+            }
+            require(page.orders.isNotEmpty()) {
+                "Reseller report returned an empty page before reaching its declared total."
+            }
+            result += page.orders
+            require(result.size <= expectedTotal) {
+                "Reseller report returned more rows than its declared total."
+            }
+            val advancedOffset = page.offset + page.orders.size
+            require(advancedOffset > nextOffset) {
+                "Reseller report pagination did not advance."
+            }
+            nextOffset = advancedOffset
+        }
+        require(result.size == expectedTotal) {
+            "Reseller report is incomplete; expected $expectedTotal rows but received " + result.size + "."
+        }
+        return result
+    }
+
     suspend fun recordCollection(
         orderId: String,
         amount: BigDecimal,
