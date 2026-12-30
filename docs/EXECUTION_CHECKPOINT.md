@@ -1,7 +1,7 @@
 # Execution Checkpoint — MM BAZAAR Final Admin App
 
 **Checkpoint schema:** 1  
-**Last reconciled main HEAD:** 0f4271529b98385ae01dfee635303ff394dce5d1  
+**Last reconciled main HEAD:** a5276bd63aa9c951174e0b438a003f4bbe59c2ef  
 **Updated:** 2026-12-30  
 **Active workstream:** CI reliability and accelerated continuation protocol  
 **Active capability:** CI baseline repair, then resume the next dependency-safe incomplete module  
@@ -15,7 +15,11 @@
 - Debug APK assembly succeeded and uploaded artifact `mmbazaar-final-admin-debug-apk` (3,903,969 bytes, SHA-256 `40cbb067e70f4c35116066bd0348ba7016856fae9df2e0037214617e23cb7aca`). This is a development debug artifact, not a production release.
 - Unit-test and Android-lint jobs failed. Their detailed console output was not retrievable from the available GitHub fetch endpoint.
 - Source inspection found and patched two defects covered by existing tests: Own Orders bulk pagination's 500-row page conflicted with a 100-row validation cap and duplicate IDs were checked only within each page; Auth expiry arithmetic overflow was not normalized to IllegalArgumentException.
-- The next CI run must verify these fixes and expose test/lint reports as retained artifacts.
+- Unit-test report from run `52720914466` identified five failures: one malformed token-lifetime assertion, two Own Product test fixtures that returned JSON shapes inconsistent with the SQL RPC contracts, one Admin policy test showing unverified Admin-only areas were accidentally granted, and one conflicting Manager finance expectation between two tests. The Own Orders paging and cross-page duplicate tests passed after the repository fix.
+- Corrected the product fixtures to match SQL contracts (`admin_get_own_products` returns a row set; save RPC returns one JSON object), aligned the Manager finance matrix to `private.can_manage_finance()` (Admin/Manager), and made Admin-only unverified areas fail closed even for Admin.
+- Added an overflow boundary case and diagnostic assertion to the token-lifetime test; its precise failing payload remains to be identified from the next report.
+- Lint report from run `52720914466` contained 54 errors and 210 warnings. The 54 errors are grouped into 47 Java Time API-26 compatibility findings (minSdk 23), six invalid numeric Typeface style constants, and one literal UTF-8 BOM in CSV export. Fix with core-library desugaring, `Typeface.BOLD`, and escaped `\\uFEFF` while preserving CSV behavior.
+- Latest CI run `52721410786` is running for commit `a5276bd63aa9c951174e0b438a003f4bbe59c2ef`; it will verify the source/test corrections above.
 
 ## Acceleration protocol
 
