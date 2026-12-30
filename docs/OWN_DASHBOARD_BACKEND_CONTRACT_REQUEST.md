@@ -47,3 +47,19 @@ Extend the item objects returned by the existing `admin_get_own_orders` Own-only
 ## Ownership and change boundary
 
 Backend Team owns all SQL migrations, RPC definitions, grants and RLS changes. Own Business Team will not edit backend files. This request does not authorize a new revenue, profit, collection, delivery or accounting formula. Existing stored order values remain non-revenue snapshots.
+
+
+## Contract C — canonical read-only Own delivery metadata
+
+Extend or version the dedicated `admin_get_own_orders` projection so the Own fulfilment screen can display saved delivery data without querying the global `admin_get_orders()` feed. For each fully Own-attributed order only, expose the canonical values that actually exist in the trusted order/delivery records:
+
+- `delivery_zone` (existing saved value, if present).
+- `courier_info` as a structured object containing only persisted provider/courier identifier, tracking reference and booking metadata already authorized for Admin read access.
+- Existing order `status_history`, and any separately persisted delivery milestone/evidence metadata if the backend already has a canonical source.
+- Existing `refund_status` and `refund_reason` only where already authorized and relevant to the same Own order.
+
+Do not synthesize courier bookings, tracking IDs, delivery milestones or proof. Missing fields must remain null/absent. Do not derive delivery status from generic order status. Do not add client-side status mutation, courier booking, proof upload, delivery-cost allocation or refund actions as part of this read contract. If new write operations are later approved, they require a separate versioned guarded RPC, permission checks, idempotency, audit history and an explicit delivery-state policy.
+
+Preserve the same verified order-item Own attribution used by the current Own orders projection. Mixed/unclassified baskets and Supplier/Reseller orders must remain excluded. Do not expose a global orders endpoint or grant direct table access to the Android client.
+
+**Client behavior:** show only returned saved values on the Own order card/detail/CSV; clearly label absent delivery metadata as not recorded/available. This request does not define delivery payer, per-product delivery-charge interpretation, courier booking transitions or revenue/expense treatment.
