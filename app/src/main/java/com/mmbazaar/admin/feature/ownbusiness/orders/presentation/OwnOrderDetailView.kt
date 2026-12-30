@@ -13,6 +13,7 @@ import android.widget.ScrollView
 import android.widget.TextView
 import com.mmbazaar.admin.core.design.AdminDesignTokens
 import com.mmbazaar.admin.feature.ownbusiness.orders.domain.OwnOrderDetail
+import com.mmbazaar.admin.feature.ownbusiness.orders.domain.OwnOrderShipmentDraft
 import java.text.NumberFormat
 import java.util.Locale
 
@@ -36,6 +37,8 @@ class OwnOrderDetailView(
         fun updatePackCheck(orderId: String, checkKey: String, checked: Boolean, note: String)
         fun recordQc(orderId: String, passed: Boolean, reason: String)
         fun completePacking(orderId: String, reason: String)
+        fun saveShipment(orderId: String, draft: OwnOrderShipmentDraft)
+        fun dispatchShipment(orderId: String, reason: String, evidenceReference: String)
     }
 
     private val content = LinearLayout(context).apply {
@@ -86,6 +89,8 @@ class OwnOrderDetailView(
         state.lifecycleActionError?.let { content.addView(text(it, 12f, DANGER), spaced()) }
         state.fulfilmentActionMessage?.let { content.addView(text(it, 12f, SUCCESS), spaced()) }
         state.fulfilmentActionError?.let { content.addView(text(it, 12f, DANGER), spaced()) }
+        state.shipmentActionMessage?.let { content.addView(text(it, 12f, SUCCESS), spaced()) }
+        state.shipmentActionError?.let { content.addView(text(it, 12f, DANGER), spaced()) }
 
         section("গ্রাহক ও ডেলিভারি")
         cardSection {
@@ -235,10 +240,56 @@ class OwnOrderDetailView(
             }
         }
 
+        section("Shipment ও dispatch")
+        val shipment = detail.shipment.shipment
+        val shipmentBusy = state.shipmentActionOrderId == orderId
+        when {
+            shipment == null -> {
+                content.addView(text(
+                    "Shipment এখনো তৈরি হয়নি। Packed status-এর পরে manual carrier বা courier record যোগ করা যাবে।",
+                    12f, MUTED
+                ), spaced())
+                content.addView(button("Carrier / shipment assign করুন") {
+                    requestShipmentDraft(detail)
+                }.apply { isEnabled = !shipmentBusy && detail.lifecycle.status == "packed" }, spaced())
+            }
+            else -> {
+                cardSection {
+                    line("Carrier", "${shipment.carrierName} • ${shipment.carrierType}")
+                    if (shipment.carrierContact.isNotBlank()) line("Carrier contact", shipment.carrierContact)
+                    if (shipment.trackingReference.isNotBlank()) line("Tracking reference", shipment.trackingReference)
+                    if (shipment.trackingUrl.isNotBlank()) line("Tracking URL", shipment.trackingUrl)
+                    line("Shipment status", shipment.status)
+                    line("Shipment version", shipment.version.toString())
+                    if (shipment.dispatchedAt.isNotBlank()) line("Dispatched at", shipment.dispatchedAt)
+                    if (shipment.dispatchEvidenceReference.isNotBlank()) {
+                        line("Dispatch evidence reference", shipment.dispatchEvidenceReference)
+                    }
+                    if (shipment.dispatchNote.isNotBlank()) line("Dispatch note", shipment.dispatchNote)
+                }
+                if (shipment.status == "prepared") {
+                    content.addView(button("Shipment assignment সম্পাদনা") {
+                        requestShipmentDraft(detail)
+                    }.apply { isEnabled = !shipmentBusy && detail.lifecycle.status == "packed" }, spaced())
+                    content.addView(button("Dispatch নিশ্চিত করুন") {
+                        requestDispatch()
+                    }.apply { isEnabled = !shipmentBusy && detail.lifecycle.status == "packed" }, spaced())
+                }
+            }
+        }
+        detail.shipment.events.forEach { event ->
+            content.addView(text(
+                "${event.eventType} • ${event.createdAt}" +
+                    event.actorId.takeLast(6).takeIf(String::isNotBlank)?.let { " • actor …$it" }.orEmpty() +
+                    event.reason.takeIf(String::isNotBlank)?.let { "\\n${it}" }.orEmpty(),
+                11f, MUTED
+            ), spaced())
+        }
+
         section("অপারেশন")
         val busy = state.stockOperationOrderId == orderId ||
             state.lifecycleActionOrderId == orderId || state.detailLoadingOrderId == orderId ||
-            fulfilmentBusy
+            fulfilmentBusy || shipmentBusy
         content.addView(button("Stock reservation তৈরি করুন") {
             AlertDialog.Builder(context)
                 .setTitle("Own stock reservation")
@@ -282,6 +333,89 @@ class OwnOrderDetailView(
         content.addView(button("Detail refresh") { actions.reload(orderId) }.apply {
             isEnabled = !busy
         }, spaced())
+    }
+
+    private fun requestShipmentDraft(detail: OwnOrderDetail) {
+        val existing = detail.shipment.shipment
+        val panel = LinearLayout(context).apply {
+            orientation = LinearLayout.VERTICAL
+            setPadding(dp(8), dp(4), dp(8), dp(4))
+        }
+        val type = android.widget.Spinner(context).apply {
+            adapter = android.widget.ArrayAdapter(
+                context,
+                android.R.layout.simple_spinner_dropdown_item,
+                listOf("manual", "courier")
+            )
+            setSelection(if (existing?.carrierType == "courier") 1 else 0)
+        }
+        fun field(hintText: String, value: String = "") = EditText(context).apply {
+            hint = hintText
+            setText(value)
+            minHeight = dp(48)
+        }
+        val name = field("Carrier / delivery service name", existing?.carrierName.orEmpty())
+        val contact = field("Carrier contact (ঐচ্ছিক)", existing?.carrierContact.orEmpty())
+        val tracking = field("Tracking reference (ঐচ্ছিক)", existing?.trackingReference.orEmpty())
+        val url = field("Tracking URL (HTTP/HTTPS, ঐচ্ছিক)", existing?.trackingUrl.orEmpty())
+        val note = field("Dispatch note", existing?.dispatchNote.orEmpty())
+        listOf(
+            text("Carrier type", 12f, MUTED), type, name, contact, tracking, url, note
+        ).forEach(panel::addView)
+        AlertDialog.Builder(context)
+            .setTitle(if (existing == null) "Shipment assignment" else "Shipment assignment update")
+            .setMessage("শুধু Packed Own order-এর জন্য। Courier provider API সংযুক্ত নয়; এখানে manual carrier metadata সংরক্ষিত হবে।")
+            .setView(panel)
+            .setNegativeButton("বাতিল", null)
+            .setPositiveButton("সংরক্ষণ") { _, _ ->
+                actions.saveShipment(
+                    orderId,
+                    OwnOrderShipmentDraft(
+                        carrierType = type.selectedItem?.toString().orEmpty(),
+                        carrierName = name.text?.toString().orEmpty(),
+                        carrierContact = contact.text?.toString().orEmpty(),
+                        trackingReference = tracking.text?.toString().orEmpty(),
+                        trackingUrl = url.text?.toString().orEmpty(),
+                        dispatchNote = note.text?.toString().orEmpty()
+                    )
+                )
+            }
+            .show()
+    }
+
+    private fun requestDispatch() {
+        val panel = LinearLayout(context).apply {
+            orientation = LinearLayout.VERTICAL
+            setPadding(dp(8), dp(4), dp(8), dp(4))
+        }
+        val reason = EditText(context).apply {
+            hint = "Dispatch reason"
+            minLines = 2
+        }
+        val evidence = EditText(context).apply {
+            hint = "Dispatch evidence reference (ঐচ্ছিক)"
+        }
+        panel.addView(reason)
+        panel.addView(evidence)
+        AlertDialog.Builder(context)
+            .setTitle("Own order dispatch")
+            .setMessage("এই action shipment status এবং canonical order status Dispatched করবে। Tracking/evidence বাস্তব না হলে বানিয়ে লিখবেন না।")
+            .setView(panel)
+            .setNegativeButton("বাতিল", null)
+            .setPositiveButton("Dispatch করুন") { _, _ ->
+                val value = reason.text?.toString().orEmpty().trim()
+                if (value.isNotBlank()) {
+                    actions.dispatchShipment(
+                        orderId, value, evidence.text?.toString().orEmpty().trim()
+                    )
+                } else {
+                    AlertDialog.Builder(context)
+                        .setMessage("Dispatch reason লিখতে হবে।")
+                        .setPositiveButton("ঠিক আছে", null)
+                        .show()
+                }
+            }
+            .show()
     }
 
     private fun lineInline(label: String, value: String) {
