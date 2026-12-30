@@ -203,3 +203,27 @@
 - **Blockers / approvals:** No business policy was invented. No Supabase schema, RLS, RPC, Edge Function or live data was changed.
 - **Next agent task:** Begin a focused visual migration of the Reseller dashboard view and its screen components to the central semantic design tokens. Inspect the existing Reseller dashboard view/controller and token usage first; replace hard-coded, inconsistent colors, gradients, decorative effects and typography with the Blueprint token system while preserving data loading, calculations, states, actions and repository contracts. Do not run build/test/check/audit/verification.
 - **Validation note:** No build, test, compile, lint, audit, verification, or runtime operation was run, as required by CODE ONLY policy.
+
+## 15. Reseller Dashboard visual foundation migration
+
+- **Updated at:** 2026-12-31 02:18 +06:00
+- **Status:** CODE_WRITTEN_NOT_TESTED
+- **Epic / Feature:** E01 Product foundation / Reseller Business dashboard presentation
+- **Blueprint alignment:** Sections 3.3, 36.1, 36.5–36.20. Dashboard remains the Reseller app landing surface and uses central semantic design tokens.
+- **Implemented in this batch:**
+  - Replaced hard-coded white dashboard cards and message panels with token-backed surface, border, canvas, text and Reseller accent roles.
+  - Removed default platform Button styling from the refresh action and replaced it with a token-backed, 48dp-minimum action surface.
+  - Reworked metric cards with consistent card radius, border, spacing, elevation and Reseller accent typography.
+  - Grouped policy configuration into a clear token-backed summary card without changing configuration values or fail-closed wording.
+  - Added a visible retry action in the dashboard error state, retaining the existing reload callback.
+  - Preserved the existing six source-backed dashboard metrics, loading/error/content/empty-fallback behavior, controller, repository and data contract. No dashboard formula or business policy was changed.
+- **Changed files:**
+  - `app/src/main/java/com/mmbazaar/admin/feature/resellerbusiness/dashboard/presentation/ResellerDashboardView.kt`
+  - `docs/AGENT_PROGRESS_AND_HANDOFF_BN.md`
+- **Commit SHAs:**
+  - Dashboard visual migration: `a7ecac96e931c39fe247ee13dc8d4a5569e2e308`
+  - Progress handoff: pending
+- **Remaining work:** Reseller catalogue, profile, eligibility, policy, orders and settlement screens still need individual token migration. This batch only migrates the Reseller dashboard presentation. Supplier feature Activities and Own Business feature pages still have separate legacy visual cleanup work.
+- **Blockers / approvals:** None for this visual-only change. No percentage, margin, payout, delivery or settlement rule was introduced. No Supabase schema, RLS, RPC, Edge Function or live data was changed.
+- **Next agent task:** Migrate the Reseller Catalogue screen presentation to the central semantic design tokens. Inspect its view and any directly composed local components; replace hard-coded colors, default button styling, gradients and inconsistent spacing with palette/layout tokens while preserving source sync, save/publish actions, pagination, source snapshots, loading/empty/error states and repository contracts. Do not run build/test/check/audit/verification.
+- **Validation note:** No build, test, compile, lint, audit, verification, or runtime operation was run, as required by CODE ONLY policy.
