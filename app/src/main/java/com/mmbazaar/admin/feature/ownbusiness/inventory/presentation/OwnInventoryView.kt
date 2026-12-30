@@ -1,5 +1,7 @@
 package com.mmbazaar.admin.feature.ownbusiness.inventory.presentation
 
+import com.mmbazaar.admin.core.design.AdminDesignTokens
+
 import android.app.AlertDialog
 import android.content.Context
 import android.content.Intent
@@ -29,7 +31,7 @@ class OwnInventoryView(
     private val content = LinearLayout(context).apply {
         orientation = LinearLayout.VERTICAL
         setPadding(dp(20), dp(24), dp(20), dp(24))
-        setBackgroundColor(Color.rgb(246, 248, 251))
+        setBackgroundColor(AdminDesignTokens.light.canvas)
     }
     private val status = TextView(context)
     private val summary = TextView(context)
@@ -223,7 +225,7 @@ class OwnInventoryView(
     private fun cardBackground() = android.graphics.drawable.GradientDrawable().apply {
         setColor(Color.WHITE)
         cornerRadius = dp(16).toFloat()
-        setStroke(dp(1), Color.rgb(226, 232, 240))
+        setStroke(dp(1), AdminDesignTokens.light.border)
     }
 
     private fun spaced() = LinearLayout.LayoutParams(
@@ -239,8 +241,8 @@ class OwnInventoryView(
     private fun dp(value: Int) = (value * resources.displayMetrics.density).toInt()
 
     private companion object {
-        val INK = Color.rgb(15, 23, 42)
-        val MUTED = Color.rgb(71, 85, 105)
-        val DANGER = Color.rgb(185, 28, 28)
+        val INK = AdminDesignTokens.light.textPrimary
+        val MUTED = AdminDesignTokens.light.textSecondary
+        val DANGER = AdminDesignTokens.Status.error
     }
 }
