@@ -1,7 +1,7 @@
 # AGENT HANDOFF — MM BAZAAR FINAL ADMIN APP
 
 ## Current owner execution instruction
-The owner has changed the delivery cadence: prioritize writing the complete application code at maximum practical speed. Do not restart broad audits, create repeated plans, send tiny progress reports or run tests/builds/lint/device checks during this phase. Read this checkpoint, resume the active module and implement code.
+The owner requires complete end-to-end delivery of every capability in `docs/COMPLETE_CAPABILITY_CATALOG.md`, with the premium visual system in `docs/PRODUCT_VISION_AND_EXPERIENCE_STANDARD.md`. The detailed workspace lifecycle and owner roadmap constraints are binding. Continue from the earliest incomplete, unblocked module; do not restart broad audits or send tiny progress reports. Routine local tests, lint, static analysis, compilation and builds are authorized and expected under `docs/PRODUCTION_READINESS_AND_AUTONOMOUS_DELIVERY.md`. Production release, destructive production operations and unresolved owner-only policy decisions remain approval-gated.
 
 ## Continuation reading order
 1. This file: `docs/AGENT_HANDOFF.md`.
