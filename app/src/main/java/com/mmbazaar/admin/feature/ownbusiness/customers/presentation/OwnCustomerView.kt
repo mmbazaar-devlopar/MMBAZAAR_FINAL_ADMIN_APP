@@ -1,5 +1,7 @@
 package com.mmbazaar.admin.feature.ownbusiness.customers.presentation
 
+import com.mmbazaar.admin.core.design.AdminDesignTokens
+
 import android.content.Context
 import android.content.Intent
 import android.graphics.Color
@@ -28,7 +30,7 @@ class OwnCustomerView(
     private val content = LinearLayout(context).apply {
         orientation = LinearLayout.VERTICAL
         setPadding(dp(18), dp(22), dp(18), dp(28))
-        setBackgroundColor(Color.rgb(246, 248, 251))
+        setBackgroundColor(AdminDesignTokens.light.canvas)
     }
     private val status = TextView(context)
     private val rows = LinearLayout(context).apply { orientation = LinearLayout.VERTICAL }
@@ -80,7 +82,7 @@ class OwnCustomerView(
                 background = GradientDrawable().apply {
                     setColor(Color.WHITE)
                     cornerRadius = dp(15).toFloat()
-                    setStroke(dp(1), Color.rgb(226, 232, 240))
+                    setStroke(dp(1), AdminDesignTokens.light.border)
                 }
                 setPadding(dp(14), dp(12), dp(14), dp(12))
             }
@@ -141,8 +143,8 @@ class OwnCustomerView(
     private companion object {
         const val VISIBLE = android.view.View.VISIBLE
         const val GONE = android.view.View.GONE
-        val INK = Color.rgb(15, 23, 42)
-        val MUTED = Color.rgb(71, 85, 105)
-        val DANGER = Color.rgb(185, 28, 28)
+        val INK = AdminDesignTokens.light.textPrimary
+        val MUTED = AdminDesignTokens.light.textSecondary
+        val DANGER = AdminDesignTokens.Status.error
     }
 }
