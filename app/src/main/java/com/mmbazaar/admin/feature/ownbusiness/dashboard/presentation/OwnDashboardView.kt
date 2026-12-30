@@ -8,119 +8,103 @@ import android.graphics.Typeface
 import android.graphics.drawable.GradientDrawable
 import android.view.Gravity
 import android.view.View
-import android.widget.Button
 import android.widget.LinearLayout
 import android.widget.ScrollView
 import android.widget.TextView
+import com.mmbazaar.admin.feature.ownbusiness.dashboard.domain.OwnDashboardExpenseRank
 import com.mmbazaar.admin.feature.ownbusiness.dashboard.domain.OwnDashboardSnapshot
+import com.mmbazaar.admin.feature.ownbusiness.dashboard.domain.OwnDashboardTrend
+import java.math.BigDecimal
+import java.math.RoundingMode
 import java.text.NumberFormat
 import java.util.Locale
 
-/** Own Business dashboard: every metric is sourced from an Own-only repository projection. */
+/** Full Own-only business monitoring dashboard. Financial labels preserve ledger limitations. */
 class OwnDashboardView(context: android.content.Context) : ScrollView(context) {
     private val content = LinearLayout(context).apply {
         orientation = LinearLayout.VERTICAL
-        setPadding(dp(16), dp(14), dp(16), dp(28))
+        setPadding(dp(16), dp(14), dp(16), dp(30))
     }
-    private val status = TextView(context).apply {
-        textSize = 12f
-        setTextColor(MUTED)
-        accessibilityLiveRegion = View.ACCESSIBILITY_LIVE_REGION_POLITE
-        setPadding(dp(2), dp(8), dp(2), dp(10))
-    }
-    private val metricGrid = LinearLayout(context).apply {
-        orientation = LinearLayout.VERTICAL
-    }
-    private val productChart = ProductStatusChart(context)
-    private val activeValue = TextView(context)
-    private val inactiveValue = TextView(context)
-    private val orderCount = TextView(context)
-    private val orderTotal = TextView(context)
-    private val stockValue = TextView(context)
-    private val stockUnits = TextView(context)
-    private val outOfStock = TextView(context)
+    private val status = label("", 12f, MUTED)
+    private val metrics = LinearLayout(context).apply { orientation = LinearLayout.VERTICAL }
 
     init {
         isFillViewport = true
         clipToPadding = false
         setBackgroundColor(BACKGROUND)
         addView(content)
-
         content.addView(hero())
-        content.addView(status, verticalParams(2))
-
-        content.addView(sectionTitle("ব্যবসার সংক্ষিপ্ত চিত্র", "নিজস্ব পণ্য ও ইনভেন্টরির লাইভ সারাংশ"), verticalParams(8))
-        val firstRow = LinearLayout(context).apply { orientation = LinearLayout.HORIZONTAL }
-        firstRow.addView(metricCard("সক্রিয় পণ্য", activeValue, "বিক্রির জন্য চালু", BLUE), weightParams())
-        firstRow.addView(metricCard("মোট স্টক ইউনিট", stockUnits, "নিজস্ব ইনভেন্টরি", TEAL), weightParams())
-        metricGrid.addView(firstRow)
-        val secondRow = LinearLayout(context).apply { orientation = LinearLayout.HORIZONTAL }
-        secondRow.addView(metricCard("স্টক ভ্যালু", stockValue, "সংরক্ষিত ক্রয়মূল্য", PURPLE), weightParams())
-        secondRow.addView(metricCard("স্টক শূন্য", outOfStock, "স্টক নেই এমন পণ্য", ORANGE), weightParams())
-        metricGrid.addView(secondRow)
-        content.addView(metricGrid, verticalParams(14))
-
-        content.addView(sectionTitle("পণ্যের অবস্থা", "সক্রিয় ও নিষ্ক্রিয় নিজস্ব পণ্যের তুলনা"), verticalParams(8))
-        val productCard = card()
-        productCard.addView(productChart, LinearLayout.LayoutParams(LayoutParams.MATCH_PARENT, dp(126)))
-        val productLegend = LinearLayout(context).apply {
-            orientation = LinearLayout.HORIZONTAL
-            gravity = Gravity.CENTER_VERTICAL
-            addView(legendDot(BLUE), LinearLayout.LayoutParams(dp(9), dp(9)))
-            addView(label("সক্রিয়", 11f, MUTED), LinearLayout.LayoutParams(0, LayoutParams.WRAP_CONTENT, 1f).apply {
-                leftMargin = dp(6)
-            })
-            addView(label("নিষ্ক্রিয়", 11f, MUTED))
-            addView(legendDot(ORANGE), LinearLayout.LayoutParams(dp(9), dp(9)).apply {
-                leftMargin = dp(6)
-            })
-        }
-        productCard.addView(productLegend)
-        content.addView(productCard, verticalParams(14))
-
-        content.addView(sectionTitle("অর্ডার সারাংশ", "শুধু নিশ্চিত Own-owned পণ্যের অর্ডার"), verticalParams(8))
-        val orderCard = card().apply {
-            background = GradientDrawable(
-                GradientDrawable.Orientation.TL_BR,
-                intArrayOf(Color.WHITE, Color.rgb(239, 246, 255))
-            ).apply {
-                cornerRadius = dp(18).toFloat()
-                setStroke(dp(1), BORDER)
-            }
-        }
-        val orderRow = LinearLayout(context).apply { orientation = LinearLayout.HORIZONTAL }
-        orderRow.addView(summaryBlock("মোট Own অর্ডার", orderCount), LinearLayout.LayoutParams(0, LayoutParams.WRAP_CONTENT, 1f))
-        val divider = View(context).apply { setBackgroundColor(BORDER) }
-        orderRow.addView(divider, LinearLayout.LayoutParams(dp(1), dp(52)).apply {
-            leftMargin = dp(10); rightMargin = dp(12)
-        })
-        orderRow.addView(summaryBlock("সংরক্ষিত অর্ডার total", orderTotal), LinearLayout.LayoutParams(0, LayoutParams.WRAP_CONTENT, 1.3f))
-        orderCard.addView(orderRow)
-        orderCard.addView(label("সংরক্ষিত অর্ডার total Cash Received বা Revenue নয়।", 10f, MUTED).apply {
-            setPadding(0, dp(12), 0, 0)
-        })
-        content.addView(orderCard, verticalParams(14))
-
+        content.addView(status, verticalParams(12))
+        content.addView(sectionTitle("আর্থিক অবস্থা", "প্রকৃত collection ও আলাদা expense ledger"), verticalParams(8))
+        content.addView(metrics, verticalParams(14))
     }
 
     fun render(state: OwnDashboardState) {
         status.text = when {
-            state.loading -> "নিজস্ব ব্যবসার তথ্য আপডেট হচ্ছে…"
+            state.loading -> "নিজস্ব ব্যবসার সব ledger ও monitoring data লোড হচ্ছে…"
             state.error != null -> "ড্যাশবোর্ড লোড করা যায়নি: ${state.error}"
             state.snapshot == null -> "ডেটা পাওয়া যায়নি। রিফ্রেশ করুন।"
-            state.orderError != null -> "পণ্য ও স্টকের তথ্য আপডেট হয়েছে; Own অর্ডার সারাংশ এখন উপলভ্য নয়।"
-            else -> "সর্বশেষ প্রাপ্ত Own Business ডেটা"
+            else -> "সর্বশেষ সম্পূর্ণ পৃষ্ঠা-ভিত্তিক Own Business ডেটা"
         }
         status.setTextColor(if (state.error != null) DANGER else MUTED)
         val snapshot = state.snapshot ?: return
-        activeValue.text = snapshot.activeProductCount.toString()
-        stockUnits.text = NumberFormat.getIntegerInstance(Locale("en", "BD")).format(snapshot.stockUnits)
-        stockValue.text = money(snapshot.stockValue)
-        outOfStock.text = snapshot.outOfStockProductCount.toString()
-        inactiveValue.text = snapshot.inactiveProductCount.toString()
-        productChart.setCounts(snapshot.activeProductCount, snapshot.inactiveProductCount)
-        orderCount.text = if (snapshot.ordersAvailable) snapshot.orderCount.toString() else "—"
-        orderTotal.text = if (snapshot.ordersAvailable) money(snapshot.storedOrderTotal) else "—"
+        metrics.removeAllViews()
+
+        metrics.addView(metricGrid(listOf(
+            Triple("প্রকৃত গ্রাহক সংগ্রহ", money(snapshot.collectedAmount), TEAL),
+            Triple("অপারেটিং খরচ", money(snapshot.operatingExpense), ORANGE),
+            Triple("প্রকৃত ডেলিভারি খরচ", money(snapshot.deliveryExpense), RED),
+            Triple("পণ্য ক্রয় ব্যয়", money(snapshot.purchaseSpend), PURPLE),
+            Triple("মোট রেকর্ডকৃত ব্যয়", money(snapshot.totalRecordedSpend), BLUE),
+            Triple("সংগ্রহ রেকর্ড", snapshot.collectionCount.toString(), TEAL)
+        )), verticalParams(8))
+        metrics.addView(infoCard(
+            "লাভ-ক্ষতি, Revenue, Cash Balance ও বকেয়া",
+            "এগুলো এখন নির্ভরযোগ্যভাবে গণনা করা যাচ্ছে না। অর্ডারের সংরক্ষিত total প্রকৃত Revenue নয়; collection, purchase ও expense ledger-এ payment/recognition-এর সব তথ্য নেই। তাই ভুল লাভ বা নগদ ব্যালেন্স দেখানো হচ্ছে না।"
+        ), verticalParams(14))
+
+        metrics.addView(sectionTitle("বিক্রয় ও অর্ডার", "অর্ডারের সংরক্ষিত মূল্যকে বিক্রয়-আয় হিসেবে ধরা হয়নি"), verticalParams(8))
+        metrics.addView(metricGrid(listOf(
+            Triple("মোট Own অর্ডার", snapshot.orderCount.toString(), BLUE),
+            Triple("সংরক্ষিত অর্ডার মূল্য", money(snapshot.storedOrderTotal), PURPLE),
+            Triple("গড় সংরক্ষিত অর্ডার মূল্য", money(divide(snapshot.storedOrderTotal, snapshot.orderCount)), TEAL),
+            Triple("শেষ ৭ দিনের অর্ডার মূল্য", money(snapshot.current7DayOrderValue), BLUE),
+            Triple("আগের ৭ দিনের অর্ডার মূল্য", money(snapshot.previous7DayOrderValue), MUTED)
+        )), verticalParams(12))
+        metrics.addView(barChartCard("দৈনিক অর্ডার মূল্য • শেষ ৭ দিন", snapshot.dailyOrderValue, BLUE), verticalParams(10))
+        metrics.addView(barChartCard("মাসভিত্তিক অর্ডার মূল্য • শেষ ৬ মাস", snapshot.monthlyOrderValue, TEAL), verticalParams(10))
+        metrics.addView(statusCard(snapshot), verticalParams(14))
+
+        metrics.addView(sectionTitle("পণ্য ও স্টক", "নিজস্ব ক্যাটালগ ও ইনভেন্টরি"), verticalParams(8))
+        metrics.addView(metricGrid(listOf(
+            Triple("মোট পণ্য", snapshot.totalProductCount.toString(), BLUE),
+            Triple("সক্রিয় পণ্য", snapshot.activeProductCount.toString(), TEAL),
+            Triple("নিষ্ক্রিয় পণ্য", snapshot.inactiveProductCount.toString(), MUTED),
+            Triple("স্টক ইউনিট", snapshot.stockUnits.toString(), PURPLE),
+            Triple("স্টকের ক্রয়মূল্য", money(snapshot.stockValue), BLUE),
+            Triple("স্টক শূন্য", snapshot.outOfStockProductCount.toString(), RED)
+        )), verticalParams(10))
+        metrics.addView(rankCard("শীর্ষ বিক্রীত পণ্য • অর্ডার আইটেমের পরিমাণ", snapshot.topProducts.map {
+            "${it.title}  •  ${it.units} ইউনিট  •  ${it.orderCount} অর্ডার"
+        }, "অর্ডার আইটেমে পণ্যের নাম ও পরিমাণ না থাকলে সেটি এই তালিকায় ধরা যাবে না।"), verticalParams(14))
+
+        metrics.addView(sectionTitle("গ্রাহক বিশ্লেষণ", "শুধু Own Business অর্ডার ইতিহাস"), verticalParams(8))
+        metrics.addView(metricGrid(listOf(
+            Triple("মোট গ্রাহক", snapshot.customerCount.toString(), BLUE),
+            Triple("নতুন গ্রাহক • ৩০ দিন", snapshot.newCustomerCount30d.toString(), TEAL),
+            Triple("পুনরায় অর্ডারকারী", snapshot.repeatCustomerCount.toString(), PURPLE)
+        )), verticalParams(10))
+        val topCustomer = snapshot.topCustomer?.let {
+            "${it.name} • ${it.orderCount}টি অর্ডার • সংরক্ষিত অর্ডার মূল্য ${money(it.storedOrderValue)}"
+        } ?: "এখনও গ্রাহক অর্ডার ডেটা নেই।"
+        metrics.addView(infoCard("সর্বোচ্চ অর্ডার-মূল্যের গ্রাহক", topCustomer +
+            "\nএটি paid amount বা customer lifetime spend নয়; সংরক্ষিত অর্ডার total-এর যোগফল।"), verticalParams(14))
+
+        metrics.addView(sectionTitle("খরচের বিশ্লেষণ", "Finance ledger-এ থাকা খরচের বিবরণ অনুযায়ী"), verticalParams(8))
+        metrics.addView(expenseCard(snapshot.expenseBreakdown), verticalParams(14))
+
+        metrics.addView(sectionTitle("ব্যবসার সতর্কতা", "উপলভ্য ডেটা থেকে শনাক্ত হওয়া সংকেত"), verticalParams(8))
+        metrics.addView(alertCard(snapshot), verticalParams(14))
     }
 
     private fun hero() = LinearLayout(context).apply {
@@ -132,10 +116,39 @@ class OwnDashboardView(context: android.content.Context) : ScrollView(context) {
         elevation = dp(5).toFloat()
         setPadding(dp(18), dp(18), dp(18), dp(18))
         addView(label("MM BAZAAR  /  OWN BUSINESS", 10f, Color.rgb(177, 211, 235), true))
-        addView(label("নিজস্ব ব্যবসার ড্যাশবোর্ড", 23f, Color.WHITE, true).apply {
+        addView(label("ব্যবসা মনিটরিং ড্যাশবোর্ড", 22f, Color.WHITE, true).apply {
             setPadding(0, dp(7), 0, dp(3))
         })
-        addView(label("পণ্য, স্টক ও অর্ডারের এক নজরের চিত্র", 12f, Color.rgb(222, 235, 245)))
+        addView(label("আর্থিক হিসাব • বিক্রয় • পণ্য • গ্রাহক • বিশ্লেষণ • সতর্কতা", 11f, Color.rgb(222, 235, 245)))
+    }
+
+    private fun metricGrid(items: List<Triple<String, String, Int>>) = LinearLayout(context).apply {
+        orientation = LinearLayout.VERTICAL
+        items.chunked(2).forEach { rowItems ->
+            val row = LinearLayout(context).apply { orientation = LinearLayout.HORIZONTAL }
+            rowItems.forEach { (title, value, tint) ->
+                row.addView(metricCard(title, value, tint), LinearLayout.LayoutParams(0, LayoutParams.WRAP_CONTENT, 1f).apply {
+                    marginEnd = dp(6)
+                })
+            }
+            if (rowItems.size == 1) row.addView(View(context), LinearLayout.LayoutParams(0, 1, 1f))
+            addView(row, verticalParams(7))
+        }
+    }
+
+    private fun metricCard(title: String, value: String, tint: Int) = LinearLayout(context).apply {
+        orientation = LinearLayout.VERTICAL
+        background = rounded(Color.WHITE, 15, BORDER)
+        elevation = dp(2).toFloat()
+        setPadding(dp(12), dp(12), dp(10), dp(12))
+        addView(label(title, 10f, MUTED, true))
+        addView(label(value, 18f, INK, true).apply {
+            setPadding(0, dp(6), 0, dp(2))
+            maxLines = 2
+        })
+        addView(View(context), LinearLayout.LayoutParams(dp(28), dp(3)).apply {
+            topMargin = dp(7)
+        }.also { background = rounded(tint, 3, tint) })
     }
 
     private fun sectionTitle(title: String, subtitle: String) = LinearLayout(context).apply {
@@ -144,46 +157,106 @@ class OwnDashboardView(context: android.content.Context) : ScrollView(context) {
         addView(label(subtitle, 10f, MUTED).apply { setPadding(0, dp(2), 0, 0) })
     }
 
-    private fun metricCard(title: String, value: TextView, detail: String, tint: Int) =
-        LinearLayout(context).apply {
-            orientation = LinearLayout.VERTICAL
-            background = rounded(Color.WHITE, 15, BORDER)
-            elevation = dp(2).toFloat()
-            setPadding(dp(12), dp(12), dp(8), dp(12))
-            addView(label(title, 11f, MUTED, true))
-            value.textSize = 22f
-            value.setTextColor(INK)
-            value.typeface = Typeface.create("sans-serif", Typeface.BOLD)
-            value.setSingleLine(true)
-            value.maxLines = 1
-            value.setPadding(0, dp(5), 0, dp(3))
-            addView(value)
-            addView(label(detail, 9f, MUTED))
-            addView(View(context).apply {
-                background = rounded(tint, 3, tint)
-            }, LinearLayout.LayoutParams(dp(30), dp(3)).apply { topMargin = dp(9) })
+    private fun infoCard(title: String, body: String) = card().apply {
+        addView(label(title, 13f, INK, true))
+        addView(label(body, 11f, MUTED).apply { setPadding(0, dp(7), 0, 0) })
+    }
+
+    private fun rankCard(title: String, rows: List<String>, note: String) = card().apply {
+        addView(label(title, 13f, INK, true))
+        if (rows.isEmpty()) addView(label("এখনও পর্যাপ্ত ডেটা নেই।", 11f, MUTED).apply { setPadding(0, dp(8), 0, 0) })
+        rows.forEachIndexed { index, value ->
+            addView(label("${index + 1}. $value", 11f, MUTED).apply { setPadding(0, dp(8), 0, 0) })
         }
-
-    private fun summaryBlock(title: String, value: TextView) = LinearLayout(context).apply {
-        orientation = LinearLayout.VERTICAL
-        addView(label(title, 10f, MUTED, true))
-        value.textSize = 19f
-        value.setTextColor(INK)
-        value.typeface = Typeface.create("sans-serif", Typeface.BOLD)
-        value.setPadding(0, dp(5), 0, 0)
-        addView(value)
+        addView(label(note, 10f, MUTED).apply { setPadding(0, dp(8), 0, 0) })
     }
 
-    private fun actionButton(textValue: String, action: () -> Unit) = Button(context).apply {
-        text = textValue
-        isAllCaps = false
-        textSize = 11f
-        setTextColor(INK)
-        background = rounded(Color.WHITE, 12, BORDER)
-        setOnClickListener { action() }
+    private fun statusCard(snapshot: OwnDashboardSnapshot) = card().apply {
+        addView(label("অর্ডার স্ট্যাটাস অনুযায়ী", 13f, INK, true))
+        val total = snapshot.orderStatusCounts.values.sum().coerceAtLeast(1)
+        snapshot.orderStatusCounts.entries.sortedByDescending { it.value }.forEach { (status, count) ->
+            addView(label("$status  •  $countটি  (${count * 100 / total}%)", 11f, MUTED).apply {
+                setPadding(0, dp(8), 0, dp(1))
+            })
+            addView(progressBar(count.toFloat() / total, BLUE), LinearLayout.LayoutParams(LayoutParams.MATCH_PARENT, dp(6)).apply {
+                topMargin = dp(3)
+            })
+        }
     }
 
-    private fun legendDot(color: Int) = View(context).apply { background = rounded(color, 9, color) }
+    private fun expenseCard(rows: List<OwnDashboardExpenseRank>) = card().apply {
+        addView(label("শীর্ষ ৫ খরচের বিবরণ", 13f, INK, true))
+        if (rows.isEmpty()) addView(label("কোনো অপারেটিং খরচের রেকর্ড নেই।", 11f, MUTED).apply { setPadding(0, dp(8), 0, 0) })
+        rows.forEach { row ->
+            addView(LinearLayout(context).apply {
+                orientation = LinearLayout.HORIZONTAL
+                gravity = Gravity.CENTER_VERTICAL
+                addView(label(row.title, 11f, MUTED), LinearLayout.LayoutParams(0, LayoutParams.WRAP_CONTENT, 1f))
+                addView(label(money(row.amount), 11f, INK, true))
+            }, verticalParams(5))
+        }
+        addView(label("বর্তমান expense schema-তে আলাদা category field নেই, তাই category বানিয়ে দেখানো হয়নি।", 10f, MUTED).apply {
+            setPadding(0, dp(8), 0, 0)
+        })
+    }
+
+    private fun alertCard(snapshot: OwnDashboardSnapshot) = card().apply {
+        val alerts = mutableListOf<Pair<String, Int>>()
+        if (snapshot.outOfStockProductCount > 0) alerts += "${snapshot.outOfStockProductCount}টি পণ্যের স্টক শূন্য।" to RED
+        if (snapshot.salesDeclining) alerts += "শেষ ৭ দিনের অর্ডার মূল্য আগের ৭ দিনের চেয়ে কম।" to ORANGE
+        if (snapshot.recordedSpendRising) alerts += "শেষ ৭ দিনে রেকর্ডকৃত ব্যয় আগের ৭ দিনের চেয়ে বেশি।" to ORANGE
+        if (alerts.isEmpty()) alerts += "বর্তমান উপলভ্য ডেটায় কোনো স্বয়ংক্রিয় সতর্কতা ট্রিগার হয়নি।" to TEAL
+        alerts.forEach { (message, tint) ->
+            addView(label("•  $message", 11f, tint, true).apply { setPadding(0, dp(5), 0, dp(5)) })
+        }
+        addView(label(
+            "বাজেট সীমা, পণ্যের নির্ধারিত low-stock threshold, delivery due date ও credit terms নেই; তাই overspending, low-stock threshold বা overdue alert অনুমান করে দেখানো হয়নি।",
+            10f, MUTED
+        ).apply { setPadding(0, dp(8), 0, 0) })
+    }
+
+    private fun barChartCard(title: String, values: List<OwnDashboardTrend>, tint: Int) = card().apply {
+        addView(label(title, 13f, INK, true))
+        addView(MiniBarChart(context, values, tint), LinearLayout.LayoutParams(LayoutParams.MATCH_PARENT, dp(132)).apply {
+            topMargin = dp(8)
+        })
+    }
+
+    private inner class MiniBarChart(
+        context: android.content.Context,
+        private val values: List<OwnDashboardTrend>,
+        private val tint: Int
+    ) : View(context) {
+        private val paint = Paint(Paint.ANTI_ALIAS_FLAG)
+        override fun onDraw(canvas: Canvas) {
+            super.onDraw(canvas)
+            if (values.isEmpty()) return
+            val d = resources.displayMetrics.density
+            val max = values.maxOfOrNull { it.value }?.toFloat()?.coerceAtLeast(1f) ?: 1f
+            val slot = width.toFloat() / values.size
+            values.forEachIndexed { index, item ->
+                val x = index * slot
+                val fraction = (item.value.toFloat() / max).coerceIn(0f, 1f)
+                val barHeight = fraction * 82f * d
+                val rect = RectF(x + slot * .18f, 88f * d - barHeight, x + slot * .82f, 88f * d)
+                paint.color = tint
+                canvas.drawRoundRect(rect, 5f * d, 5f * d, paint)
+                paint.color = MUTED
+                paint.textSize = 8f * d
+                paint.textAlign = Paint.Align.CENTER
+                canvas.drawText(item.label.take(7), x + slot / 2f, 106f * d, paint)
+            }
+        }
+    }
+
+    private fun progressBar(fraction: Float, color: Int) = View(context).apply {
+        background = GradientDrawable().apply {
+            setColor(color)
+            cornerRadius = dp(5).toFloat()
+        }
+        scaleX = fraction.coerceIn(0.02f, 1f)
+        pivotX = 0f
+    }
 
     private fun card() = LinearLayout(context).apply {
         orientation = LinearLayout.VERTICAL
@@ -206,64 +279,17 @@ class OwnDashboardView(context: android.content.Context) : ScrollView(context) {
         setStroke(dp(1), stroke)
     }
 
-    private fun weightParams() = LinearLayout.LayoutParams(0, LayoutParams.WRAP_CONTENT, 1f).apply {
-        marginEnd = dp(6)
-    }
-
     private fun verticalParams(bottom: Int) = LinearLayout.LayoutParams(
         LayoutParams.MATCH_PARENT, LayoutParams.WRAP_CONTENT
     ).apply { bottomMargin = dp(bottom) }
 
-    private fun money(value: java.math.BigDecimal): String =
+    private fun divide(value: BigDecimal, count: Int): BigDecimal =
+        if (count <= 0) BigDecimal.ZERO else value.divide(BigDecimal.valueOf(count.toLong()), 2, RoundingMode.HALF_UP)
+
+    private fun money(value: BigDecimal): String =
         NumberFormat.getCurrencyInstance(Locale("bn", "BD")).format(value)
 
     private fun dp(value: Int) = (value * resources.displayMetrics.density).toInt()
-
-    private inner class ProductStatusChart(context: android.content.Context) : View(context) {
-        private val paint = Paint(Paint.ANTI_ALIAS_FLAG)
-        private var active = 0
-        private var inactive = 0
-
-        fun setCounts(activeCount: Int, inactiveCount: Int) {
-            active = activeCount.coerceAtLeast(0)
-            inactive = inactiveCount.coerceAtLeast(0)
-            invalidate()
-        }
-
-        override fun onDraw(canvas: Canvas) {
-            super.onDraw(canvas)
-            val d = resources.displayMetrics.density
-            val left = 2f * d
-            val right = width - 2f * d
-            val barWidth = right - left
-            val total = active.toLong() + inactive.toLong()
-            val rows = listOf(
-                Triple("সক্রিয় পণ্য", active, BLUE),
-                Triple("নিষ্ক্রিয় পণ্য", inactive, ORANGE)
-            )
-            rows.forEachIndexed { index, row ->
-                val y = (14f + index * 55f) * d
-                paint.color = MUTED
-                paint.textSize = 10f * d
-                paint.typeface = Typeface.DEFAULT_BOLD
-                paint.textAlign = Paint.Align.LEFT
-                canvas.drawText(row.first, left, y, paint)
-                paint.textAlign = Paint.Align.RIGHT
-                canvas.drawText(row.second.toString(), right, y, paint)
-                val track = RectF(left, y + 9f * d, right, y + 20f * d)
-                paint.color = Color.rgb(235, 239, 244)
-                canvas.drawRoundRect(track, 6f * d, 6f * d, paint)
-                val fraction = if (total == 0L) 0f else row.second.toFloat() / total.toFloat()
-                if (fraction > 0f) {
-                    paint.color = row.third
-                    canvas.drawRoundRect(
-                        RectF(left, track.top, left + barWidth * fraction, track.bottom),
-                        6f * d, 6f * d, paint
-                    )
-                }
-            }
-        }
-    }
 
     private companion object {
         val BACKGROUND = Color.rgb(245, 248, 252)
@@ -274,6 +300,7 @@ class OwnDashboardView(context: android.content.Context) : ScrollView(context) {
         val TEAL = Color.rgb(27, 151, 139)
         val PURPLE = Color.rgb(126, 93, 194)
         val ORANGE = Color.rgb(222, 145, 49)
+        val RED = Color.rgb(185, 45, 45)
         val DANGER = Color.rgb(185, 45, 45)
     }
 }
