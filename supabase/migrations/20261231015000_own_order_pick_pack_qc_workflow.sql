@@ -89,7 +89,9 @@ begin
       raise exception 'Order cannot enter packed state before QC passes'
         using errcode = '23514';
     end if;
-    if exists (
+    if (select count(*) from own_business.order_fulfilment_items where order_id = new.order_id)
+       <> (select count(*) from own_business.order_items where order_id = new.order_id)
+       or exists (
       select 1
       from own_business.order_fulfilment_items fi
       where fi.order_id = new.order_id
@@ -217,6 +219,16 @@ begin
   if not found then
     raise exception 'Only processing Own orders can enter picking'
       using errcode = '22023';
+  end if;
+  if not exists (
+    select 1 from own_business.order_items oi where oi.order_id = p_order_id
+  ) or exists (
+    select 1 from own_business.order_items oi
+    where oi.order_id = p_order_id
+      and (oi.source_owner <> 'own' or oi.quantity_snapshot is null or oi.quantity_snapshot <= 0)
+  ) then
+    raise exception 'Picking requires complete Own order lines with positive quantities'
+      using errcode = '23514';
   end if;
   insert into own_business.order_fulfilment_sessions(order_id, phase, started_by, updated_by)
   values (p_order_id, 'picking', auth.uid(), auth.uid())
@@ -422,7 +434,9 @@ begin
   end if;
 
   if p_passed and (
-    exists (
+    (select count(*) from own_business.order_fulfilment_items where order_id = p_order_id)
+      <> (select count(*) from own_business.order_items where order_id = p_order_id)
+    or exists (
       select 1 from own_business.order_fulfilment_items fi
       where fi.order_id = p_order_id
         and fi.picked_quantity <> fi.expected_quantity
