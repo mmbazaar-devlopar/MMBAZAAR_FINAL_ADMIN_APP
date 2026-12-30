@@ -15,20 +15,26 @@
 - এই handoff তৈরির সময় কোনো নতুন Admin feature code লেখা হয়নি। তাই কোনো feature-কে এই checkpoint-এ সম্পূর্ণ বলা হচ্ছে না।
 - আগের implementation অকারণে পুনরায় লেখা যাবে না। পরবর্তী agent source-এর নির্দিষ্ট অংশ দেখে অসমাপ্ত কাজের পরের code লিখবে।
 
+## Authoritative roadmap and feature gap method
+
+নতুন `docs/IMPLEMENTATION_EXECUTION_ROADMAP_BN.md` হলো কাজের ক্রম ও feature gap নির্ধারণের মূল execution map। এটি `MASTER_FEATURE_CATALOG_BN.md`-এর feature IDs, `IMPLEMENTATION_BACKLOG_AND_ACCEPTANCE_BN.md`-এর Epic IDs এবং নতুন UI/UX specification files-কে একত্র করেছে। নতুন UI এই তিনটি UI/UX specification দেখে লিখতে হবে; শুধু পুরোনো screen দেখে নতুন design অনুমান করা যাবে না।
+
+অসমাপ্ত কাজ নির্ধারণ হবে সংশ্লিষ্ট Catalog ID-র required behaviour-কে বর্তমান source file-এর সঙ্গে মিলিয়ে। যে behaviour-এর code নেই বা আংশিক আছে, শুধু সেটুকু implement করতে হবে। Test/check চালানো হবে না। Progress-এ প্রতিটি task-এর Catalog ID, Epic, source file, missing behaviour এবং changed file লিখতে হবে।
+
 ## Immediate next task
 
-**TASK-001 — Resume Admin feature implementation from the current source state.**
+**TASK-001 — Phase A: Shared Admin Foundation and New UI System (E01/E02).**
 
-Status: `NOT_STARTED`
+Status: `IN_PROGRESS / source mapping pending`
+
+প্রথমে `IMPLEMENTATION_EXECUTION_ROADMAP_BN.md`-এর Phase A এবং UI spec-এর relevant sections ধরে বর্তমান app shell, navigation, sector switcher, design tokens ও reusable component implementation-এর প্রয়োজনীয় source files সীমিতভাবে পড়বে। Source-to-Scope Map করে missing code লিখবে। Existing auth/session/security/navigation অকারণে replace করবে না। Existing Dashboard UI/calculations পরিবর্তন করবে না।
 
 পরবর্তী agent-এর করণীয়:
-1. `PROJECT_GUIDE.md` এবং এই progress file পড়বে।
-2. বিদ্যমান feature catalog/roadmap-এ প্রথম অগ্রাধিকার পাওয়া Admin workflow-এর সংশ্লিষ্ট source file-গুলো সীমিতভাবে পড়বে।
-3. শুধু ওই workflow-তে অনুপস্থিত/অসমাপ্ত code implement করবে; full repository audit বা পুরোনো কাজের পুনরাবৃত্তি করবে না।
-4. কোনো test, build, lint, compile, CI, check বা verification চালাবে না।
-5. এই ফাইল update করে পরবর্তী নির্দিষ্ট coding task লিখে যাবে।
-
-প্রথম implementation task বাছাইয়ের সময় বিদ্যমান feature code যেন অকারণে replace না হয় এবং Dashboard পরিবর্তিত না হয়, তা মানতে হবে।
+1. `PROJECT_GUIDE.md`, `IMPLEMENTATION_EXECUTION_ROADMAP_BN.md` এবং এই progress file পড়বে।
+2. Phase A-র relevant UI spec sections এবং সংশ্লিষ্ট source files পড়বে।
+3. Missing shared foundation/UI code implement করবে।
+4. কোনো test, build, lint, compile, CI, check, audit বা verification চালাবে না।
+5. এই ফাইল update করে Catalog/Epic mapping, files changed, remaining behaviours এবং পরবর্তী task লিখবে।
 
 ## Feature progress register
 
