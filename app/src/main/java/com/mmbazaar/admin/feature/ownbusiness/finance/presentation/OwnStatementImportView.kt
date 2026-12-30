@@ -14,6 +14,8 @@ import android.widget.Spinner
 import android.widget.TextView
 import com.mmbazaar.admin.core.design.AdminDesignTokens
 import com.mmbazaar.admin.feature.ownbusiness.finance.domain.OwnStatementImport
+import com.mmbazaar.admin.feature.ownbusiness.finance.domain.OwnStatementImportSummary
+import com.mmbazaar.admin.feature.ownbusiness.finance.domain.OwnStatementCollisionGroup
 import com.mmbazaar.admin.feature.ownbusiness.finance.domain.OwnSettlementAllocationRequest
 import java.text.NumberFormat
 import java.util.Locale
@@ -28,6 +30,9 @@ class OwnStatementImportView(
         fun pickFile()
         fun importFile(bytes: ByteArray, fileName: String, channel: String, provider: String, accountReference: String)
         fun loadImport(importId: String)
+        fun loadHistory(query: String)
+        fun loadMoreHistory()
+        fun loadCollisionGroup(statementRowId: String)
         fun recordSettlement(channel: String, provider: String, batchReference: String, fee: String, actualReceived: String, reason: String, items: List<OwnSettlementAllocationRequest>)
     }
 
@@ -49,6 +54,9 @@ class OwnStatementImportView(
     }
     private val importId = input("Existing import ID দিয়ে history খুলুন")
     private val rows = LinearLayout(context).apply { orientation = LinearLayout.VERTICAL }
+    private val historySearch = input("Provider, file, account বা SHA-256 দিয়ে খুঁজুন")
+    private val historyRows = LinearLayout(context).apply { orientation = LinearLayout.VERTICAL }
+    private val collisionRows = LinearLayout(context).apply { orientation = LinearLayout.VERTICAL }
     private val batchReference = input("Settlement batch reference")
     private val feeAmount = input("Recorded fee amount (৳)").apply { setText("0") }
     private val actualReceived = input("Actual received amount (৳)")
@@ -99,6 +107,13 @@ class OwnStatementImportView(
             if (id.isBlank()) importId.error = "Import ID লিখুন।" else actions.loadImport(id)
         }, spaced())
         body.addView(rows, spaced())
+        body.addView(text("Statement import history", 18f, INK, true), spaced())
+        body.addView(historySearch, spaced())
+        body.addView(button("History খুঁজুন / refresh") { actions.loadHistory(historySearch.text.toString()) }, spaced())
+        body.addView(historyRows, spaced())
+        body.addView(button("আরও import দেখুন") { actions.loadMoreHistory() }, spaced())
+        body.addView(text("Duplicate reference collision group", 18f, INK, true), spaced())
+        body.addView(collisionRows, spaced())
         addView(body)
     }
 
@@ -122,6 +137,8 @@ class OwnStatementImportView(
         }
         status.setTextColor(if (state.statementImportError != null) DANGER else MUTED)
         renderImport(state.statementImport)
+        renderHistory(state.statementHistory, state.statementHistoryLoading, state.statementHistoryError, state.statementHistoryHasMore)
+        renderCollisionGroup(state.statementCollisionGroup, state.statementCollisionLoading, state.statementCollisionError)
     }
 
     private var renderedImportId: String? = null
@@ -188,6 +205,9 @@ class OwnStatementImportView(
                 card.addView(check)
                 card.addView(amountField)
             }
+            if (row.matchStatus == "duplicate_reference_collision") {
+                card.addView(button("সব duplicate row দেখুন") { actions.loadCollisionGroup(row.rowId) })
+            }
             if (row.matchNote.isNotBlank()) card.addView(text(row.matchNote, 11f, MUTED))
             rows.addView(card, spaced())
         }
@@ -198,6 +218,73 @@ class OwnStatementImportView(
         rows.addView(actualReceived, spaced())
         rows.addView(settlementReason, spaced())
         rows.addView(button("Selected rows দিয়ে settlement batch সংরক্ষণ") { submitSelectedSettlement() }, spaced())
+    }
+
+
+    private fun renderHistory(
+        imports: List<OwnStatementImportSummary>,
+        loading: Boolean,
+        error: String?,
+        hasMore: Boolean
+    ) {
+        historyRows.removeAllViews()
+        if (loading) historyRows.addView(text("History লোড হচ্ছে…", 12f, MUTED), spaced())
+        if (error != null) historyRows.addView(text(error, 12f, DANGER), spaced())
+        if (imports.isEmpty() && !loading && error == null) {
+            historyRows.addView(text("কোনো statement import পাওয়া যায়নি।", 12f, MUTED), spaced())
+        }
+        imports.forEach { item ->
+            val card = LinearLayout(context).apply {
+                orientation = LinearLayout.VERTICAL
+                setPadding(dp(12), dp(10), dp(12), dp(10))
+                background = android.graphics.drawable.GradientDrawable().apply {
+                    setColor(Color.WHITE)
+                    cornerRadius = dp(12).toFloat()
+                    setStroke(dp(1), AdminDesignTokens.light.border)
+                }
+            }
+            card.addView(text("${item.sourceFileName} • ${item.provider}", 14f, INK, true))
+            card.addView(text(
+                "${item.settlementChannel} • ${item.importedRowCount} rows • ${item.collisionRowCount} collisions\n${item.importedAt}",
+                11f, MUTED
+            ))
+            card.addView(button("Import খুলুন") { actions.loadImport(item.importId) })
+            historyRows.addView(card, spaced())
+        }
+        historyRows.addView(text(if (hasMore) "আরও import উপলব্ধ।" else "সব import দেখানো হয়েছে।", 11f, MUTED), spaced())
+    }
+
+    private fun renderCollisionGroup(
+        group: OwnStatementCollisionGroup?,
+        loading: Boolean,
+        error: String?
+    ) {
+        collisionRows.removeAllViews()
+        if (loading) collisionRows.addView(text("Collision group লোড হচ্ছে…", 12f, MUTED), spaced())
+        if (error != null) collisionRows.addView(text(error, 12f, DANGER), spaced())
+        if (group == null) return
+        collisionRows.addView(text(
+            "Group: ${group.groupFingerprint} • ${group.rows.size}টি colliding statement row",
+            11f, AdminDesignTokens.Status.warning
+        ), spaced())
+        group.rows.forEach { row ->
+            val card = LinearLayout(context).apply {
+                orientation = LinearLayout.VERTICAL
+                setPadding(dp(12), dp(10), dp(12), dp(10))
+                background = android.graphics.drawable.GradientDrawable().apply {
+                    setColor(Color.WHITE)
+                    cornerRadius = dp(12).toFloat()
+                    setStroke(dp(1), AdminDesignTokens.light.border)
+                }
+            }
+            card.addView(text("${row.sourceFileName} • Row ${row.rowNumber}", 13f, INK, true))
+            card.addView(text(
+                "Import: ${row.importId}\nProvider: ${row.provider} • ${row.settlementChannel}\nReference: ${row.externalReference}\nAmount: ${row.statementAmount}\nCandidate: ${row.candidateCollectionId ?: "—"}",
+                11f, MUTED
+            ))
+            card.addView(button("এই import খুলুন") { actions.loadImport(row.importId) })
+            collisionRows.addView(card, spaced())
+        }
     }
 
     private var latestImport: OwnStatementImport? = null
