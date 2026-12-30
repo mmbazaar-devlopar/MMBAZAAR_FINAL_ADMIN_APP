@@ -2,6 +2,7 @@ package com.mmbazaar.admin.feature.resellerbusiness.settlement.presentation
 
 import android.app.AlertDialog
 import android.content.Context
+import android.content.Intent
 import android.graphics.Color
 import android.text.InputType
 import android.widget.Button
@@ -177,9 +178,14 @@ class ResellerSettlementView(
             body.addView(label(
                 "Confirmed payable: ৳${money.format(statement.confirmedPayableTotal)}" +
                 "\nRecorded payout: ৳${money.format(statement.recordedPayoutTotal)}" +
+                "\nNet recorded difference: ৳${money.format(statement.confirmedPayableTotal.subtract(statement.recordedPayoutTotal))}" +
                 "\nRecords: ${statement.recordCount} · Generated: ${statement.generatedAt}" +
                 "\n${statement.disclaimer}"
             ))
+            body.addView(Button(context).apply {
+                text = "CSV statement export"; isAllCaps = false
+                setOnClickListener { exportStatementCsv(statement) }
+            })
             statement.entries.forEach { entry ->
                 body.addView(card().apply {
                     addView(title("${entry.entryType.uppercase()} · ৳${money.format(entry.amount)}"))
@@ -232,6 +238,47 @@ class ResellerSettlementView(
         if (state.disputes?.truncated == true) body.addView(label("সর্বশেষ ৫০০টি dispute দেখানো হয়েছে।"))
     }
 
+
+    private fun exportStatementCsv(statement: com.mmbazaar.admin.feature.resellerbusiness.settlement.domain.ResellerSettlementStatement) {
+        fun csv(value: String): String = "\"" + value.replace("\"", "\"\"") + "\""
+        val rows = mutableListOf(
+            listOf("entry_at","entry_type","record_id","reference","amount_bdt","confirmed","allocated_amount_bdt","description")
+                .joinToString(","),
+            *statement.entries.map { entry ->
+                listOf(
+                    csv(entry.entryAt),
+                    csv(entry.entryType),
+                    csv(entry.recordId),
+                    csv(entry.reference),
+                    entry.amount.toPlainString(),
+                    entry.confirmed.toString(),
+                    entry.allocatedAmount.toPlainString(),
+                    csv(entry.description)
+                ).joinToString(",")
+            }.toTypedArray()
+        )
+        rows.add("")
+        rows.add("reseller_id,reseller_name,confirmed_payable_total_bdt,recorded_payout_total_bdt,record_count,generated_at")
+        rows.add(
+            listOf(
+                csv(statement.resellerId),
+                csv(statement.resellerName),
+                statement.confirmedPayableTotal.toPlainString(),
+                statement.recordedPayoutTotal.toPlainString(),
+                statement.recordCount.toString(),
+                csv(statement.generatedAt)
+            ).joinToString(",")
+        )
+        rows.add(csv("Disclaimer: " + statement.disclaimer))
+        val payload = "\uFEFF" + rows.joinToString("\r\n")
+        val send = Intent(Intent.ACTION_SEND).apply {
+            type = "text/csv"
+            putExtra(Intent.EXTRA_SUBJECT, "MM BAZAAR settlement statement - ${statement.resellerName}")
+            putExtra(Intent.EXTRA_TEXT, payload)
+            addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+        }
+        context.startActivity(Intent.createChooser(send, "Settlement CSV শেয়ার বা সংরক্ষণ করুন"))
+    }
 
     private fun showEvidenceDialog(payoutId: String) {
         val layout = LinearLayout(context).apply {
