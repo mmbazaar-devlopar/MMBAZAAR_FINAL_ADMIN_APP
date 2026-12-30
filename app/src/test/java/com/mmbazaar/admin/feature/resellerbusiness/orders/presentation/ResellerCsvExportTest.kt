@@ -17,6 +17,7 @@ class ResellerCsvExportTest {
         assertEquals("\"'  =1+1\"", encodeResellerCsvCell("  =1+1"))
         assertEquals("\"'@SUM(A1:A2)\"", encodeResellerCsvCell("@SUM(A1:A2)"))
         assertEquals("\"'+cmd|' /C calc'!A0\"", encodeResellerCsvCell("+cmd|' /C calc'!A0"))
+        assertEquals("\"'-cmd|' /C calc'!A0\"", encodeResellerCsvCell("-cmd|' /C calc'!A0"))
     }
 
     @Test
