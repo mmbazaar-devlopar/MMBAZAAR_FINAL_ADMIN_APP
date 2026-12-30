@@ -74,3 +74,7 @@ The live approved Supabase project was inspected read-only. It currently has res
 - OwnDashboardSnapshot is a pure projection for inventory, order-value trends, item quantities, customer cohorts, receipt/expense totals and trend alerts.
 - Financial boundaries: stored order totals are not Revenue; collections are actual recorded receipts; operating expenses, delivery costs and purchase spend remain separately visible. Profit/loss, margin, receivables and cash balance/flow are not derived without reconciled backend evidence.
 - Source changes are not compile/device verified because owner-directed build/test pause remains active.
+
+## Product scope and experience standard (2026-12-30)
+
+See `docs/PRODUCT_VISION_AND_EXPERIENCE_STANDARD.md` for the binding premium futuristic design/UX quality bar and `docs/COMPLETE_CAPABILITY_CATALOG.md` for the complete business capability inventory. Architecture must support real workflows, isolated domain ownership, server-enforced permissions, auditability, resilient integrations and responsive UI. Visual primitives may be shared; business state and calculations may not.
