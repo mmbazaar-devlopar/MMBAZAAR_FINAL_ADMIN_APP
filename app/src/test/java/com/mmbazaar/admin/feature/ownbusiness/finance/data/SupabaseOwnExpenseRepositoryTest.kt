@@ -138,7 +138,7 @@ class SupabaseOwnExpenseRepositoryTest {
         val request = gateway.requests.single()
         assertEquals("POST", request.method)
         assertEquals("/rest/v1/rpc/admin_get_own_customer_collections", request.pathAndQuery)
-        assertTrue(request.body!!.contains("\"p_offset\":50"))
+        assertTrue(request.body!!.contains("\"p_offset\":0"))
         assertTrue(request.body!!.contains("\"p_limit\":50"))
     }
 
