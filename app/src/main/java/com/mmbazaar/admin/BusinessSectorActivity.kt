@@ -255,44 +255,96 @@ class BusinessSectorActivity : Activity() {
         setOnClickListener { onOpen() }
     }
 
+    private data class ParentMenuItem(val routeId: String, val title: String)
+
     private fun showHeaderMenu(canAdmin: Boolean) {
         val current = principal ?: return
-        val options = mutableListOf<Pair<String, Class<out Activity>>>()
-        if (AdminAccessPolicy.allows(current, AdminAction.MANAGE_STAFF))
-            options += "People & Permissions" to PeopleManagementActivity::class.java
-        if (AdminAccessPolicy.allows(current, AdminAction.VIEW_ACTIVITY))
-            options += "Activity & Alerts" to AdminActivityActivity::class.java
-        if (AdminAccessPolicy.allows(current, AdminAction.MANAGE_STAFF))
-            options += "Global Overview" to GlobalOverviewActivity::class.java
-
-        val labels = options.map { it.first }.toMutableList().apply {
-            add("Profile")
-            add("Sign out")
+        val candidates = listOf(
+            ParentMenuItem("parent.people.permissions", "People & Permissions"),
+            ParentMenuItem("parent.activity.alerts", "Activity & Alerts"),
+            ParentMenuItem("parent.global.overview", "Global Overview"),
+            ParentMenuItem("parent.profile", "Profile"),
+            ParentMenuItem("parent.session.sign_out", "Sign out")
+        )
+        val options = candidates.filter { item ->
+            AdminRouteRegistry.canOpen(item.routeId, AdminRouteRegistry.AppOwner.PARENT, current)
         }
         android.app.AlertDialog.Builder(this)
             .setTitle("Parent Admin")
-            .setItems(labels.toTypedArray()) { _, which ->
-                when {
-                    which < options.size -> startActivity(Intent(this, options[which].second))
-                    which == options.size -> showProfile()
-                    else -> signOut()
-                }
+            .setItems(options.map { it.title }.toTypedArray()) { _, which ->
+                options.getOrNull(which)?.let { openParentRoute(it.routeId) }
             }
             .show()
     }
 
-    private fun showProfile() {
+    private fun openParentRoute(routeId: String) {
+        val current = principal ?: return
+        val contract = AdminRouteRegistry.screenContract(
+            routeId, AdminRouteRegistry.AppOwner.PARENT, current
+        ) ?: return
+        when (val destination = AdminRouteRegistry.authorizedDestination(
+            routeId, AdminRouteRegistry.AppOwner.PARENT, current
+        ) ?: return) {
+            is AdminRouteRegistry.Destination.Activity -> {
+                val target = when (routeId) {
+                    "parent.people.permissions" -> PeopleManagementActivity::class.java
+                    "parent.activity.alerts" -> AdminActivityActivity::class.java
+                    "parent.global.overview" -> GlobalOverviewActivity::class.java
+                    else -> return
+                }
+                startActivity(Intent(this, target))
+            }
+            is AdminRouteRegistry.Destination.InActivity -> when (destination.screenKey) {
+                "profile" -> showProfilePage(contract)
+                else -> Unit
+            }
+            is AdminRouteRegistry.Destination.SessionAction -> signOut()
+            else -> Unit
+        }
+    }
+
+    private fun showProfilePage(contract: com.mmbazaar.admin.core.navigation.AdminScreenContractRegistry.ScreenContract) {
         val current = principal ?: return
         val role = when (current) {
             is AdminPrincipal.AdminAccount -> "Admin account"
             else -> current::class.java.simpleName.ifBlank { "Authenticated account" }
         }
-        android.app.AlertDialog.Builder(this)
-            .setTitle("Profile")
-            .setMessage("Signed in\nAccount type: $role")
-            .setPositiveButton("Close", null)
-            .setNegativeButton("Sign out") { _, _ -> signOut() }
-            .show()
+        val palette = AdminDesignTokens.light
+        val root = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            setBackgroundColor(palette.canvas)
+        }
+        root.addView(BusinessAppHeader.create(
+            activity = this,
+            appIdentity = "PARENT ADMIN",
+            pageTitle = contract.purpose,
+            accentColor = palette.brandGold
+        ) { render() })
+        val body = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            setPadding(dp(20), dp(24), dp(20), dp(24))
+        }
+        body.addView(text("Profile", 22f, palette.textPrimary, true))
+        body.addView(text("Signed in", 14f, palette.textSecondary).apply {
+            setPadding(0, dp(14), 0, dp(5))
+        })
+        body.addView(text("Account type: $role", 14f, palette.textPrimary))
+        body.addView(TextView(this).apply {
+            text = "Sign out"
+            textSize = 14f
+            gravity = Gravity.CENTER
+            typeface = Typeface.DEFAULT_BOLD
+            setTextColor(palette.onBrand)
+            background = rounded(palette.brandAction, dp(12))
+            minHeight = dp(48)
+            setOnClickListener { openParentRoute("parent.session.sign_out") }
+        }, LinearLayout.LayoutParams(-1, dp(48)).apply { topMargin = dp(24) })
+        root.addView(body)
+        setContentView(root)
+    }
+
+    override fun onBackPressed() {
+        render()
     }
 
     private fun signOut() {
