@@ -88,6 +88,18 @@ class BusinessSectorActivity : Activity() {
         val brandColumn = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
             gravity = Gravity.CENTER_VERTICAL
+            // Raised header card: preserve its existing footprint while increasing
+            // the visible edge weight and dimensional lift.
+            background = GradientDrawable(
+                GradientDrawable.Orientation.TOP_BOTTOM,
+                intArrayOf(Color.rgb(255, 255, 255), Color.rgb(247, 249, 252))
+            ).apply {
+                cornerRadius = dp(20).toFloat()
+                setStroke(dp(3), Color.rgb(174, 190, 211))
+            }
+            setPadding(dp(12), dp(8), dp(12), dp(8))
+            elevation = dp(11).toFloat()
+            translationZ = dp(2).toFloat()
         }
         addMmBazaarBrandHeader(brandColumn)
         header.addView(brandColumn, LinearLayout.LayoutParams(0, dp(150), 1f))
