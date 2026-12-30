@@ -1543,3 +1543,54 @@ Blueprint-এ থাকা অন্য feature-ও বাধ্যতামূ�
 - **Remaining work:** User-visible uncertain-outcome retry message and explicit same-file retry button, raw source file evidence storage with retention controls, provider-specific CSV formats, dispute/chargeback/reversal workflow, and process restoration of unsent draft metadata remain.
 - **Blockers / approvals:** Retry recovery requires the operator to reselect the same source file and use the same provider, account reference and settlement channel. The server source hash is caller-supplied; the native client computes SHA-256 from selected file bytes. No raw statement content is stored on device or uploaded to storage by this batch.
 - **Next agent task:** Add statement evidence attachment upload/storage with private Own-scoped access, SHA-256 verification and retention metadata, then link the evidence object to import and collision decision audit records. Keep evidence private and never expose public object URLs. Do not run build/test/check/audit/verification.
+
+
+## 52. Own statement private evidence storage and SHA-256 verification
+
+- **Updated at:** 2026-12-31 11:35 +06:00
+- **Status:** CODE_WRITTEN_NOT_TESTED
+- **Epic / Feature:** E07 Own Finance; private statement source evidence, collision decision proof and evidence retrieval
+- **UI/UX status:** PARTIAL_UI_UX — full-page evidence picker/upload, verification status, evidence listing, temporary private open action and collision-evidence ID selection are implemented. Evidence archive/retention workflow and final visual refinement remain.
+- **Implemented in this batch:**
+  - Added a private Supabase Storage bucket scoped to Own statement evidence, with a 10 MB cap and allowlisted PDF/JPEG/PNG/WebP/CSV/text MIME types.
+  - Added Storage RLS insert/select policies that require Own Finance permission and a real Own statement import in the object path. Added delete policy only for unregistered orphan objects; registered evidence objects cannot be deleted through the user session.
+  - Added immutable Own statement evidence metadata table with import/collision group scope, evidence type, filename/MIME/size, SHA-256, private object path, description, verified timestamp, actor and creation time.
+  - Added a service-role-only registration RPC. Only the server-side verification function can register evidence metadata; authenticated clients cannot call the privileged registration endpoint directly.
+  - Added Edge Function `own-statement-evidence-verify`. It validates the caller JWT and finance access via the protected import RPC, downloads the uploaded object under the caller's Storage RLS, recomputes SHA-256 from the stored bytes, compares the expected digest and only then registers metadata through the service-role-only RPC.
+  - Added deterministic evidence request IDs and deterministic content-addressed object paths. Retrying the same file after an uncertain upload/registration response reconciles the existing object and replays the same metadata request.
+  - Added authenticated Android repository upload, verification invocation, evidence listing and 120-second signed URL generation. Public bucket access and public URLs are not used.
+  - Added typed evidence domain model and controller upload/list state.
+  - Added evidence picker and bounded 10 MB content reader to the Own statement review page. The UI shows MIME, size, SHA-256 and server verification timestamp; file open uses a short-lived private signed URL.
+  - Added collision-support evidence selection. Collision resolve/reverse RPCs now require a verified `collision_support` evidence ID belonging to the same collision group; resolve additionally requires the evidence to belong to the selected canonical row's import.
+  - Corrected the authenticated request declaration so its existing binary body support is represented as a normal data-class member and can carry Storage upload bytes through the shared authenticated transport.
+- **Changed files:**
+  - supabase/migrations/20261231043000_own_statement_private_evidence_storage.sql
+  - supabase/migrations/20261231044000_own_statement_evidence_storage_scope_policy.sql
+  - supabase/migrations/20261231045000_own_statement_collision_evidence_reference_guard.sql
+  - supabase/functions/own-statement-evidence-verify/index.ts
+  - app/src/main/java/com/mmbazaar/admin/core/auth/AuthenticatedSupabaseRestGateway.kt
+  - app/src/main/java/com/mmbazaar/admin/feature/ownbusiness/finance/domain/OwnExpense.kt
+  - app/src/main/java/com/mmbazaar/admin/feature/ownbusiness/finance/data/SupabaseOwnExpenseRepository.kt
+  - app/src/main/java/com/mmbazaar/admin/feature/ownbusiness/finance/presentation/OwnFinanceController.kt
+  - app/src/main/java/com/mmbazaar/admin/feature/ownbusiness/finance/presentation/OwnStatementImportView.kt
+  - app/src/main/java/com/mmbazaar/admin/OwnBusinessWorkspaceActivity.kt
+  - docs/AGENT_PROGRESS_AND_HANDOFF_BN.md
+- **Commit SHAs:**
+  - Private evidence bucket/table/registration migration: 6e4cb491ff8aae769687451c8a0893fa2f4a0e5e
+  - Storage scope policy migration: a61c5e8a456b905674b2003b5e918cfff6bc3b88
+  - Collision evidence guard migration: 1cc4db331586cf2af7ef8092fb55781da98a6482
+  - SHA-256 verification Edge Function: 3e4279977dd9a86479e8d15da7f06bbf0e5cc0a9
+  - Evidence domain: b3cba9bab7ad609e91340f2f389eec178df932ec
+  - Repository upload/list/signed URL: ec912baa0fbaf09a3e4a4034952db381cfa8f687
+  - Deterministic evidence request identity: 03ba35262679731594e90eec13751756d9800648
+  - Evidence controller: 0b95a458e3ce8752798919bf22dd594c0f41a927
+  - Evidence UI: d91772f7a7d6f7339be98077e3d78138875c75bb
+  - Activity picker/view wiring: 700dab1dcf7bfb26322448c05c9a74aa4c73a7aa
+  - Activity result handling: 6274ff59076c1f064744fb7e7004a24c08f6ceca
+  - Binary request declaration correction: 82d85e6ebc9363b8a11ef9cb8b75cb6979c3a771
+  - Storage duplicate response handling: 5795dff11f125e8fff1ed2dcc6e855c9b926dd58; literal correction: e96b7314ceed7ac44257e1fa3f870d026998fc35
+  - Collision evidence UI guard: 9a2a965582d3994d6ac0c5849d20694084159000
+  - Progress handoff: pending
+- **Remaining work:** Evidence review/archive/restore and retention policy, explicit collision resolution event evidence linkage as a typed FK rather than reference text, multi-file evidence browsing/search, statement dispute/chargeback and settlement reversal workflows remain.
+- **Blockers / approvals:** No legal retention duration or automatic deletion policy was invented. Evidence is private and immutable; only unregistered orphan objects can be deleted. Storage verification function requires the existing Supabase Edge Function runtime secrets `SUPABASE_URL`, `SUPABASE_ANON_KEY` and `SUPABASE_SERVICE_ROLE_KEY`; no secrets are embedded in source.
+- **Next agent task:** Add evidence review/archive lifecycle with append-only events, explicit reason/actor attribution, restore path, and a policy-controlled retention configuration without automatically deleting evidence. Do not run build/test/check/audit/verification.
