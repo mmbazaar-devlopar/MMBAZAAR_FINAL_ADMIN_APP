@@ -56,19 +56,19 @@ internal object AdminScreenContractRegistry {
     )
 
     val contracts: List<ScreenContract> = listOf(
-        contract("parent.app.own.dashboard", "own.dashboard.home", "own.dashboard",
+        contract("own.dashboard.home", "own.dashboard.home", "own.dashboard",
             AdminRouteRegistry.AppOwner.OWN, "নিজস্ব ব্যবসার কার্যক্রমের সারসংক্ষেপ",
             "Own Business-এর পণ্য, স্টক, অর্ডার ও আর্থিক মডিউলে প্রবেশ",
             setOf("parent_launcher"), "Own drawer অথবা Parent App Switcher-এ ফিরে যাওয়া",
             HeaderMode.BUSINESS_SHELL_HEADER, listOf("business_identity", "dashboard_summary", "module_entry_points"),
             "OwnBusinessWorkspaceActivity", "own.dashboard.open", "own.dashboard.access"),
-        contract("parent.app.supplier.dashboard", "supplier.dashboard.home", "supplier.dashboard",
+        contract("supplier.dashboard.home", "supplier.dashboard.home", "supplier.dashboard",
             AdminRouteRegistry.AppOwner.SUPPLIER, "Supplier Business-এর কার্যক্রমের সারসংক্ষেপ",
             "Supplier profiles, catalogue, orders ও finance module-এ প্রবেশ",
             setOf("parent_launcher"), "Supplier drawer অথবা Parent App Switcher-এ ফিরে যাওয়া",
             HeaderMode.BUSINESS_SHELL_HEADER, listOf("business_identity", "supplier_summary", "module_entry_points"),
             "SupplierBusinessWorkspaceActivity", "supplier.dashboard.open", "supplier.dashboard.access"),
-        contract("parent.app.reseller.dashboard", "reseller.dashboard.home", "reseller.dashboard",
+        contract("reseller.dashboard.home", "reseller.dashboard.home", "reseller.dashboard",
             AdminRouteRegistry.AppOwner.RESELLER, "Reseller Business-এর কার্যক্রমের সারসংক্ষেপ",
             "Reseller catalogue, profiles, orders ও settlement-এ প্রবেশ",
             setOf("parent_launcher"), "Reseller drawer অথবা Parent App Switcher-এ ফিরে যাওয়া",
