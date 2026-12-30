@@ -137,7 +137,7 @@ begin
   if exists (
     select 1 from jsonb_array_elements(p_items) item
     where nullif(btrim(item->>'collection_id'), '') is null
-       or coalesce(item->>'allocated_amount','') !~ '^[0-9]+(\\.[0-9]{1,2})?$'
+       or coalesce(item->>'allocated_amount','') !~ '^[0-9]+(\.[0-9]{1,2})?$'
   ) or (select count(*) from jsonb_array_elements(p_items))
        <> (select count(distinct item->>'collection_id') from jsonb_array_elements(p_items) item) then
     raise exception 'Settlement allocation lines are invalid or duplicated'
