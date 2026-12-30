@@ -50,18 +50,6 @@ Agent-কে ওই ফাইল দেখে code লিখতে হবে। 
 2. Product/UI/business scope-এর জন্য একক blueprint সর্বোচ্চ;
 3. AI safety/permission-এর জন্য `docs/AI_AGENT_GOVERNANCE_AND_AUTONOMY_BN.md` প্রযোজ্য।
 
-## 5. Product-এর অপরিবর্তনীয় মূল বিষয়
-
-একটি Admin App, তিনটি পৃথক workspace:
-- MM BAZAAR — Own Business
-- MM BAZAAR (Supplier)
-- MM BAZAAR (Reseller)
-
-Reseller নিজের channel-এ customer order সংগ্রহ করে; MM BAZAAR product provider ও base selling price নির্ধারণকারী; reseller base price-এর সঙ্গে নিজের margin যোগ করে। Base price, margin, final price, order attribution ও settlement পৃথকভাবে traceable থাকবে।
-
-Order Management সর্বোচ্চ independence priority। প্রতিটি feature/sub-feature-এর domain responsibility, UI state, data contract, permission ও change boundary আলাদা রাখতে হবে। Shared code কেবল explicit stable contract দিয়ে। Sector-এর হিসাব/ownership/permission মিশবে না।
-
-
 ## 6. Codebase ও implementation discipline
 
 - Current project Kotlin Android + Supabase। বাস্তব source-এ যে UI/framework/pattern আছে সেটি অনুসরণ করো; Compose বা অন্য platform অনুমান করো না।
