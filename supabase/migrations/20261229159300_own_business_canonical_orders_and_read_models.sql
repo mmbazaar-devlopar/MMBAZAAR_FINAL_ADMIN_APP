@@ -46,7 +46,8 @@ select
   p.id,
   coalesce(nullif(btrim(entry.item->>'title'), ''), p.title),
   case
-    when coalesce(entry.item->>'qty', entry.item->>'quantity') ~ '^[0-9]{1,9} (coalesce(entry.item->>'qty', entry.item->>'quantity'))::integer
+    when coalesce(entry.item->>'qty', entry.item->>'quantity') ~ '^[0-9]{1,9}$'
+      then (coalesce(entry.item->>'qty', entry.item->>'quantity'))::integer
     else null
   end,
   case
