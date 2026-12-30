@@ -199,3 +199,7 @@ A feature is not complete because its screen exists. It must include, as applica
 
 ### Quality and delivery
 Preserve all existing work and production data. Work in the approved repository and existing main branch under current Git policy. Never expose secrets. Never apply destructive production changes, alter security posture, deploy or release when approval is required. Keep status truthful. Complete related work in coherent batches and maintain the project documents as the source of truth.
+
+## Production readiness and autonomous delivery standard (2026-12-30)
+
+Follow docs/PRODUCTION_READINESS_AND_AUTONOMOUS_DELIVERY.md as the binding acceptance and execution standard. It defines agent accountability, complete business operations, feature-level acceptance, verification, backend reliability, release gates and truthful readiness status. Routine local tests/builds are expected; production release and risky/destructive production actions remain approval-gated. Documentation is not implementation evidence.
