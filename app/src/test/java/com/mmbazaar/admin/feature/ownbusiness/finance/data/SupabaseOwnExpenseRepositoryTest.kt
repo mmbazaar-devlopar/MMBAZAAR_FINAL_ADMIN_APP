@@ -145,7 +145,7 @@ class SupabaseOwnExpenseRepositoryTest {
     @Test fun collectionReadPropagatesFinanceRlsDenial() = runBlocking {
         val gateway = FakeGateway(ArrayDeque(listOf(SupabaseHttpResponse(403, "{}"))))
         try {
-            SupabaseOwnExpenseRepository(gateway) { "admin-1" }.fetchCustomerCollections(50)
+            SupabaseOwnExpenseRepository(gateway) { "admin-1" }.fetchCustomerCollections(0, 50)
             throw AssertionError("Expected finance RLS denial")
         } catch (failure: SupabaseHttpException) {
             assertEquals(403, failure.statusCode)
@@ -155,7 +155,7 @@ class SupabaseOwnExpenseRepositoryTest {
     @Test fun invalidCollectionPageBoundsAreRejectedBeforeBackendCall() = runBlocking {
         val gateway = FakeGateway(ArrayDeque(emptyList()))
         try {
-            SupabaseOwnExpenseRepository(gateway) { "admin-1" }.fetchCustomerCollections(0)
+            SupabaseOwnExpenseRepository(gateway) { "admin-1" }.fetchCustomerCollections(0, 0)
             throw AssertionError("Expected invalid collection page rejection")
         } catch (_: IllegalArgumentException) {
             assertTrue(gateway.requests.isEmpty())
