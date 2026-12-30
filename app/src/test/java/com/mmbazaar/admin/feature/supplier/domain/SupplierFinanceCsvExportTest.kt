@@ -54,7 +54,8 @@ class SupplierFinanceCsvExportTest {
 
         val csv = SupplierFinanceCsvExport.toCsv(snapshot)
 
-        assertTrue(csv.contains(""" "'=HYPERLINK("""".trimStart()))
+        assertTrue(csv.contains("'=HYPERLINK("))
+        assertTrue(csv.contains("\"\"https://example.invalid\"\""))
     }
 
     @Test
