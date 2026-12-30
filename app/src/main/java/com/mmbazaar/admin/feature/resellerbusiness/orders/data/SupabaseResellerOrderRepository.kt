@@ -74,6 +74,10 @@ class SupabaseResellerOrderRepository(
             "Reseller report pagination did not honor its initial page request."
         }
         val result = first.orders.toMutableList()
+        val seenOrderIds = mutableSetOf<String>()
+        require(result.all { it.id.isNotBlank() && seenOrderIds.add(it.id) }) {
+            "Reseller report contains a missing or duplicate order identifier."
+        }
         require(result.size <= expectedTotal) {
             "Reseller report returned more rows than its declared total."
         }
@@ -93,6 +97,9 @@ class SupabaseResellerOrderRepository(
             }
             require(page.orders.isNotEmpty()) {
                 "Reseller report returned an empty page before reaching its declared total."
+            }
+            require(page.orders.all { it.id.isNotBlank() && seenOrderIds.add(it.id) }) {
+                "Reseller report changed during pagination and returned a duplicate or missing order."
             }
             result += page.orders
             require(result.size <= expectedTotal) {
