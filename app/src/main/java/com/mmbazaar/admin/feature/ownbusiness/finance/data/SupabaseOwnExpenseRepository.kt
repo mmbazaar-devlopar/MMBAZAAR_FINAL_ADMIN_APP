@@ -26,10 +26,12 @@ import com.mmbazaar.admin.feature.ownbusiness.finance.domain.OwnStatementImportH
 import com.mmbazaar.admin.feature.ownbusiness.finance.domain.OwnStatementCollisionRow
 import com.mmbazaar.admin.feature.ownbusiness.finance.domain.OwnStatementCollisionGroup
 import com.mmbazaar.admin.feature.ownbusiness.finance.domain.OwnStatementCollisionResolutionEvent
+import com.mmbazaar.admin.feature.ownbusiness.finance.domain.OwnStatementEvidence
 import org.json.JSONArray
 import org.json.JSONObject
 import java.math.BigDecimal
 import java.io.IOException
+import java.security.MessageDigest
 
 /**
  * Own Finance adapter. Expenses use the dedicated own_business schema through
@@ -755,6 +757,138 @@ class SupabaseOwnExpenseRepository(
             rows = rows
         )
     }
+
+
+    override suspend fun uploadStatementEvidence(
+        importId: String,
+        fileName: String,
+        mimeType: String,
+        bytes: ByteArray,
+        evidenceType: String,
+        description: String,
+        collisionGroupFingerprint: String?
+    ): OwnStatementEvidence {
+        require(importId.isNotBlank())
+        require(bytes.isNotEmpty() && bytes.size <= 10 * 1024 * 1024) {
+            "Evidence file ১০ MB-এর মধ্যে হতে হবে।"
+        }
+        require(mimeType in setOf("application/pdf", "image/jpeg", "image/png", "image/webp", "text/csv", "text/plain")) {
+            "শুধু PDF, JPEG, PNG, WebP অথবা CSV evidence গ্রহণযোগ্য।"
+        }
+        require(evidenceType in setOf("statement_document", "transaction_receipt", "collision_support", "other"))
+        require(description.length <= 2000)
+        require(collisionGroupFingerprint == null || collisionGroupFingerprint.matches(Regex("[0-9a-f]{32}")))
+
+        val safeName = fileName.substringAfterLast('/').substringAfterLast('\\')
+            .replace(Regex("[^A-Za-z0-9._-]"), "_")
+            .take(80).ifBlank { "evidence" }
+        require(safeName.length <= 80)
+        val sha256 = MessageDigest.getInstance("SHA-256").digest(bytes)
+            .joinToString("") { "%02x".format(it) }
+        val requestMaterial = listOf(importId, sha256, evidenceType, collisionGroupFingerprint.orEmpty())
+            .joinToString("|")
+        val requestId = java.util.UUID.nameUUIDFromBytes(requestMaterial.toByteArray(Charsets.UTF_8)).toString()
+        val objectPath = "own-statements/$importId/$sha256-$safeName"
+        val encodedPath = objectPath.split('/').joinToString("/") {
+            java.net.URLEncoder.encode(it, "UTF-8").replace("+", "%20")
+        }
+
+        val upload = gateway.executeAuthenticated(
+            AuthenticatedSupabaseRequest(
+                method = "POST",
+                pathAndQuery = "/storage/v1/object/own-collection-statement-evidence/$encodedPath",
+                headers = mapOf(
+                    "Content-Type" to mimeType,
+                    "x-upsert" to "false",
+                    "cache-control" to "private, max-age=0"
+                ),
+                bodyBytes = bytes
+            )
+        )
+        // HTTP 409 means the same deterministic source object already exists; continue
+        // to server-side hash verification and idempotent evidence registration.
+        if (upload.statusCode !in 200..299 && upload.statusCode != 409) {
+            throw SupabaseHttpException(upload.statusCode, "Private statement evidence upload সম্পন্ন হয়নি।")
+        }
+
+        val verified = gateway.executeAuthenticated(
+            AuthenticatedSupabaseRequest(
+                method = "POST",
+                pathAndQuery = "/functions/v1/own-statement-evidence-verify",
+                body = JSONObject()
+                    .put("request_id", requestId)
+                    .put("import_id", importId)
+                    .put("storage_object_path", objectPath)
+                    .put("file_name", safeName)
+                    .put("mime_type", mimeType)
+                    .put("sha256", sha256)
+                    .put("evidence_type", evidenceType)
+                    .put("description", description.trim())
+                    .put("collision_group_fingerprint", collisionGroupFingerprint ?: JSONObject.NULL)
+                    .toString()
+            )
+        )
+        if (verified.statusCode !in 200..299) {
+            throw SupabaseHttpException(verified.statusCode, "Evidence SHA-256 verification বা registration সম্পন্ন হয়নি। একই file দিয়ে retry করুন।")
+        }
+        val evidence = JSONObject(verified.body).optJSONObject("evidence")
+            ?: throw IOException("Evidence verification response is incomplete.")
+        return mapStatementEvidence(evidence)
+    }
+
+    override suspend fun fetchStatementEvidence(importId: String): List<OwnStatementEvidence> {
+        require(importId.isNotBlank())
+        val response = gateway.executeAuthenticated(
+            AuthenticatedSupabaseRequest(
+                method = "POST",
+                pathAndQuery = "/rest/v1/rpc/admin_get_own_statement_evidence",
+                body = JSONObject().put("p_import_id", importId).toString()
+            )
+        )
+        requireSuccess(response.statusCode)
+        val rows = JSONObject(response.body).optJSONArray("evidence") ?: JSONArray()
+        return buildList {
+            for (index in 0 until rows.length()) {
+                rows.optJSONObject(index)?.let { add(mapStatementEvidence(it)) }
+            }
+        }
+    }
+
+    override suspend fun createStatementEvidenceSignedUrl(objectPath: String): String {
+        require(objectPath.startsWith("own-statements/") && !objectPath.contains(".."))
+        val encodedPath = objectPath.split('/').joinToString("/") {
+            java.net.URLEncoder.encode(it, "UTF-8").replace("+", "%20")
+        }
+        val response = gateway.executeAuthenticated(
+            AuthenticatedSupabaseRequest(
+                method = "POST",
+                pathAndQuery = "/storage/v1/object/sign/own-collection-statement-evidence/$encodedPath",
+                body = JSONObject().put("expiresIn", 120).toString()
+            )
+        )
+        requireSuccess(response.statusCode)
+        val signed = JSONObject(response.body).optString("signedURL").trim()
+        require(signed.isNotBlank()) { "Temporary evidence link response is incomplete." }
+        return signed
+    }
+
+    private fun mapStatementEvidence(row: JSONObject): OwnStatementEvidence =
+        OwnStatementEvidence(
+            evidenceId = row.optString("evidence_id").trim(),
+            importId = row.optString("import_id").trim(),
+            collisionGroupFingerprint = row.optString("collision_group_fingerprint").trim()
+                .takeIf { it.isNotBlank() && it != "null" },
+            evidenceType = row.optString("evidence_type").trim(),
+            fileName = row.optString("file_name").trim(),
+            mimeType = row.optString("mime_type").trim(),
+            byteSize = row.optLong("byte_size", 0L).coerceAtLeast(0L),
+            sha256 = row.optString("sha256").trim(),
+            storageObjectPath = row.optString("storage_object_path").trim(),
+            description = row.optString("description").trim(),
+            sha256VerifiedAt = row.optString("sha256_verified_at").trim(),
+            submittedBy = row.optString("submitted_by").trim(),
+            createdAt = row.optString("created_at").trim()
+        )
 
     private fun requireSuccess(status: Int) {
         if (status !in 200..299) throw SupabaseHttpException(status)
