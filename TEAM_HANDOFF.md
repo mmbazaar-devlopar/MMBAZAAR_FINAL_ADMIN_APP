@@ -60,3 +60,11 @@ Append new entries in reverse chronological order. Do not use this file as a sub
 - Reason: customer first-order analytics cannot be reliably reconstructed from mutable phone/name fields; product ranking must group by stable product UUID rather than title.
 - State: REQUESTED / BLOCKED ON BACKEND CONTRACT. No SQL change or live database change made by Own team.
 - Next action: Backend Team reviews request and implements a versioned, permission-checked additive contract if accepted; Own team will integrate only after the backend PR is available.
+
+
+### OWN-001 — Fail-closed first-time customer metric
+- Source branch: `team/own-business`; relevant commits: `d77cc63caa894f07745024dfe04a96ea9e5fb668` (customer model), `8c140ce3c284d3a3aa7a6d7bf19f1750643acdf5` (optional RPC field mapping), `96d52f0d61affade636c58633645303ecf5a8e85` and `8886f5bf75d5bc1c92b3000c7396b9b3f57d9424` (dashboard fail-closed aggregation), `71ec08ac504ee86fbf42ab287b69ba38164bb280` and `1f34bf7d81e7f12080b6c871ba551db590ecc697` (UI state and explanation), `1aba3d89e9461b1d7fc1a6e05aa834a768aa834e` (regression test).
+- Changed paths: Own customer domain/data projection, Own dashboard snapshot/view and dashboard unit test.
+- Behavior: if no parseable canonical `first_order_at` exists, the dashboard shows “তথ্য নেই” and explains the backend dependency. When the field is supplied, only that timestamp determines the 30-day new-customer count. The client no longer guesses first order date from mutable phone/name grouping.
+- Checks: regression test added for canonical timestamp window; test not run. The GitHub Actions workflow currently triggers on `main` push or manual dispatch, not feature-branch push/PR; no run exists for this branch head. Do not claim CI/build verification.
+- State: CODE COMPLETE / NOT VERIFIED; PR #1 remains draft.
