@@ -1,5 +1,7 @@
 package com.mmbazaar.admin
 
+import com.mmbazaar.admin.core.design.AdminDesignTokens
+
 import android.app.Activity
 import android.app.AlertDialog
 import android.graphics.Color
@@ -380,10 +382,10 @@ class SupplierFinanceActivity : Activity() {
     private fun dp(value: Int) = (value * resources.displayMetrics.density).toInt()
 
     private companion object {
-        val INK = Color.rgb(15, 23, 42)
-        val MUTED = Color.rgb(71, 85, 105)
-        val BACKGROUND = Color.rgb(246, 248, 251)
-        val GREEN = Color.rgb(21, 128, 61)
-        val ERROR = Color.rgb(185, 28, 28)
+        val INK = AdminDesignTokens.light.textPrimary
+        val MUTED = AdminDesignTokens.light.textSecondary
+        val BACKGROUND = AdminDesignTokens.light.canvas
+        val GREEN = AdminDesignTokens.Status.success
+        val ERROR = AdminDesignTokens.Status.error
     }
 }
