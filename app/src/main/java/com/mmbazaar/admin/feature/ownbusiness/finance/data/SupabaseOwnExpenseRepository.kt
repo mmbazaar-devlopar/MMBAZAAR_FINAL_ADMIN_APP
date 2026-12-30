@@ -118,7 +118,7 @@ class SupabaseOwnExpenseRepository(
             "সংগ্রহের পরিমাণ শূন্যের বেশি হতে হবে (সর্বোচ্চ ২ দশমিক)।"
         }
         require(cleanMethod.isNotBlank() && cleanMethod.length <= 50) { "পেমেন্টের মাধ্যম লিখুন।" }
-        require(paymentChannel in setOf("cash", "cod_cash", "bank", "mobile_wallet", "card", "other")) { "Payment channel নির্বাচন করুন।" }
+        require(paymentChannel in setOf("cash", "cod_cash", "cod_courier", "bank", "mobile_wallet", "card", "other")) { "Payment channel নির্বাচন করুন।" }
         require(cleanReference.length <= 200 && cleanNote.length <= 2000) {
             "রেফারেন্স বা নোট নির্ধারিত সীমার বেশি।"
         }
