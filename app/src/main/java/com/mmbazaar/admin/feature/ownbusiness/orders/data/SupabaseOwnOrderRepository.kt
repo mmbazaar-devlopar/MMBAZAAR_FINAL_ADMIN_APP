@@ -23,6 +23,10 @@ import com.mmbazaar.admin.feature.ownbusiness.orders.domain.OwnOrderFulfilmentSn
 import com.mmbazaar.admin.feature.ownbusiness.orders.domain.OwnOrderFulfilmentItem
 import com.mmbazaar.admin.feature.ownbusiness.orders.domain.OwnOrderPackCheck
 import com.mmbazaar.admin.feature.ownbusiness.orders.domain.OwnOrderFulfilmentEvent
+import com.mmbazaar.admin.feature.ownbusiness.orders.domain.OwnOrderShipmentSnapshot
+import com.mmbazaar.admin.feature.ownbusiness.orders.domain.OwnOrderShipment
+import com.mmbazaar.admin.feature.ownbusiness.orders.domain.OwnOrderShipmentEvent
+import com.mmbazaar.admin.feature.ownbusiness.orders.domain.OwnOrderShipmentDraft
 import org.json.JSONArray
 import org.json.JSONObject
 import java.math.BigDecimal
@@ -245,8 +249,125 @@ class SupabaseOwnOrderRepository(
                 events = mapReservationEvents(stockJson.optJSONArray("events")),
                 stock = mapStockAvailability(stockJson.optJSONArray("stock_projection"))
             ),
-            fulfilment = fetchOrderFulfilment(orderId)
+            fulfilment = fetchOrderFulfilment(orderId),
+            shipment = fetchOrderShipment(orderId)
         )
+    }
+
+    override suspend fun fetchOrderShipment(orderId: String): OwnOrderShipmentSnapshot {
+        require(orderId.isNotBlank()) { "অর্ডার নির্বাচন করুন।" }
+        val response = gateway.executeAuthenticated(
+            AuthenticatedSupabaseRequest(
+                method = "POST",
+                pathAndQuery = "/rest/v1/rpc/admin_get_own_order_shipment",
+                body = JSONObject().put("p_order_id", orderId).toString()
+            )
+        )
+        if (response.statusCode !in 200..299) throw SupabaseHttpException(response.statusCode)
+        return mapShipmentSnapshot(JSONObject(response.body), orderId)
+    }
+
+    override suspend fun saveOrderShipment(
+        orderId: String,
+        expectedLifecycleVersion: Long,
+        expectedShipmentVersion: Long,
+        draft: OwnOrderShipmentDraft
+    ): OwnOrderShipmentSnapshot {
+        require(orderId.isNotBlank() && expectedLifecycleVersion >= 0 && expectedShipmentVersion >= 0)
+        require(draft.carrierType in setOf("manual", "courier"))
+        require(draft.carrierName.trim().length in 1..120)
+        require(draft.carrierContact.length <= 80 && draft.trackingReference.length <= 160)
+        require(draft.trackingUrl.length <= 500 && draft.dispatchNote.length <= 2000)
+        val response = gateway.executeAuthenticated(
+            AuthenticatedSupabaseRequest(
+                method = "POST",
+                pathAndQuery = "/rest/v1/rpc/admin_save_own_order_shipment",
+                body = JSONObject()
+                    .put("p_order_id", orderId)
+                    .put("p_expected_lifecycle_version", expectedLifecycleVersion)
+                    .put("p_expected_shipment_version", expectedShipmentVersion)
+                    .put("p_carrier_type", draft.carrierType)
+                    .put("p_carrier_name", draft.carrierName.trim())
+                    .put("p_carrier_contact", draft.carrierContact.trim())
+                    .put("p_tracking_reference", draft.trackingReference.trim())
+                    .put("p_tracking_url", draft.trackingUrl.trim())
+                    .put("p_dispatch_note", draft.dispatchNote.trim())
+                    .toString()
+            )
+        )
+        if (response.statusCode !in 200..299) throw SupabaseHttpException(response.statusCode)
+        return mapShipmentSnapshot(JSONObject(response.body), orderId)
+    }
+
+    override suspend fun dispatchOwnOrderShipment(
+        orderId: String,
+        expectedLifecycleVersion: Long,
+        expectedShipmentVersion: Long,
+        reason: String,
+        evidenceReference: String
+    ): OwnOrderShipmentSnapshot {
+        require(orderId.isNotBlank() && expectedLifecycleVersion >= 0 && expectedShipmentVersion >= 1)
+        require(reason.isNotBlank() && reason.length <= 2000 && evidenceReference.length <= 500)
+        val response = gateway.executeAuthenticated(
+            AuthenticatedSupabaseRequest(
+                method = "POST",
+                pathAndQuery = "/rest/v1/rpc/admin_dispatch_own_order_shipment",
+                body = JSONObject()
+                    .put("p_order_id", orderId)
+                    .put("p_expected_lifecycle_version", expectedLifecycleVersion)
+                    .put("p_expected_shipment_version", expectedShipmentVersion)
+                    .put("p_dispatch_reason", reason.trim())
+                    .put("p_evidence_reference", evidenceReference.trim())
+                    .toString()
+            )
+        )
+        if (response.statusCode !in 200..299) throw SupabaseHttpException(response.statusCode)
+        return mapShipmentSnapshot(JSONObject(response.body), orderId)
+    }
+
+    private fun mapShipmentSnapshot(
+        payload: JSONObject,
+        fallbackOrderId: String
+    ): OwnOrderShipmentSnapshot {
+        val row = payload.optJSONObject("shipment")
+        val shipment = row?.let {
+            val id = it.optString("shipment_id").trim()
+            if (id.isBlank()) null else OwnOrderShipment(
+                shipmentId = id,
+                orderId = it.optString("order_id", fallbackOrderId),
+                carrierType = it.optString("carrier_type").trim(),
+                carrierName = it.optString("carrier_name").trim(),
+                carrierContact = it.optString("carrier_contact").trim(),
+                trackingReference = it.optString("tracking_reference").trim(),
+                trackingUrl = it.optString("tracking_url").trim(),
+                dispatchNote = it.optString("dispatch_note").trim(),
+                dispatchEvidenceReference = it.optString("dispatch_evidence_reference").trim(),
+                status = it.optString("status").trim(),
+                version = it.optLong("version", 0L).coerceAtLeast(0L),
+                dispatchedAt = it.optString("dispatched_at").trim(),
+                deliveredAt = it.optString("delivered_at").trim(),
+                deliveryProofReference = it.optString("delivery_proof_reference").trim(),
+                receivedBy = it.optString("received_by").trim()
+            )
+        }
+        val eventsJson = payload.optJSONArray("events") ?: JSONArray()
+        val events = buildList {
+            for (index in 0 until eventsJson.length()) {
+                val event = eventsJson.optJSONObject(index) ?: continue
+                val id = event.optString("event_id").trim()
+                if (id.isBlank()) continue
+                add(
+                    OwnOrderShipmentEvent(
+                        eventId = id,
+                        eventType = event.optString("event_type").trim(),
+                        actorId = event.optString("actor_id").trim(),
+                        reason = event.optString("reason").trim(),
+                        createdAt = event.optString("created_at").trim()
+                    )
+                )
+            }
+        }
+        return OwnOrderShipmentSnapshot(fallbackOrderId, shipment, events)
     }
 
     override suspend fun fetchOrderFulfilment(orderId: String): OwnOrderFulfilmentSnapshot {
