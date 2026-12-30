@@ -2,6 +2,7 @@ package com.mmbazaar.admin
 
 import com.mmbazaar.admin.core.design.AdminDesignTokens
 import com.mmbazaar.admin.core.navigation.BusinessAppHeader
+import com.mmbazaar.admin.core.navigation.AdminRouteRegistry
 
 import android.app.Activity
 import android.app.Dialog
@@ -125,40 +126,40 @@ class ResellerBusinessActivity : Activity() {
             setPadding(0, dp(6), 0, dp(20))
         })
         drawerSection(body, "OVERVIEW")
-        drawerItem(body, "ড্যাশবোর্ড", "reseller.dashboard.open", true) {
+        drawerItem(body, "ড্যাশবোর্ড", "reseller.dashboard.home", true) {
             dialog.dismiss(); showDashboard()
         }
         val principal = (app.authRuntime?.sessionCoordinator?.state as? AdminSessionState.Authenticated)?.principal
-        if (AdminAccessPolicy.allows(principal, AdminAction.MANAGE_PRODUCTS)) {
+        if (routeAllowed("reseller.catalogue.list")) {
             drawerSection(body, "RESELLER CATALOGUE")
-            drawerItem(body, "অনুমোদিত পণ্য ক্যাটালগ", "reseller.catalogue.open") {
+            drawerItem(body, "অনুমোদিত পণ্য ক্যাটালগ", "reseller.catalogue.list") {
                 dialog.dismiss(); showCatalogue()
             }
-            drawerItem(body, "পণ্য বরাদ্দ ও Eligibility", "reseller.product_eligibility.open") {
+            drawerItem(body, "পণ্য বরাদ্দ ও Eligibility", "reseller.eligibility.list") {
                 dialog.dismiss(); showEligibility()
             }
         }
-        if (AdminAccessPolicy.allows(principal, AdminAction.MANAGE_USERS)) {
+        if (routeAllowed("reseller.profiles.list")) {
             drawerSection(body, "RESELLER PROFILES")
-            drawerItem(body, "রিসেলার প্রোফাইল", "reseller.profiles.open") {
+            drawerItem(body, "রিসেলার প্রোফাইল", "reseller.profiles.list") {
                 dialog.dismiss(); showProfiles()
             }
         }
-        if (AdminAccessPolicy.allows(principal, AdminAction.MANAGE_SETTINGS)) {
+        if (routeAllowed("reseller.policy.settings")) {
             drawerSection(body, "POLICY & SETTINGS")
-            drawerItem(body, "নীতি ও ব্যবসার সেটিংস", "reseller.policy_settings.open") {
+            drawerItem(body, "নীতি ও ব্যবসার সেটিংস", "reseller.policy.settings") {
                 dialog.dismiss(); showPolicies()
             }
         }
-        if (AdminAccessPolicy.allows(principal, AdminAction.MANAGE_ORDERS)) {
+        if (routeAllowed("reseller.orders.list")) {
             drawerSection(body, "ORDERS & FULFILMENT")
-            drawerItem(body, "রিসেলার অর্ডার", "reseller.orders.open") {
+            drawerItem(body, "রিসেলার অর্ডার", "reseller.orders.list") {
                 dialog.dismiss(); showOrders()
             }
         }
-        if (AdminAccessPolicy.allows(principal, AdminAction.MANAGE_FINANCE)) {
+        if (routeAllowed("reseller.settlement.list")) {
             drawerSection(body, "FINANCE & SETTLEMENT")
-            drawerItem(body, "রিসেলার সেটেলমেন্ট", "reseller.settlement.open") {
+            drawerItem(body, "রিসেলার সেটেলমেন্ট", "reseller.settlement.list") {
                 dialog.dismiss(); showSettlement()
             }
         }
@@ -168,12 +169,12 @@ class ResellerBusinessActivity : Activity() {
             topMargin = dp(18)
             bottomMargin = dp(12)
         })
-        drawerItem(body, "ব্যবসার অ্যাপ নির্বাচন", "reseller.parent_launcher.open") {
+        drawerItem(body, "ব্যবসার অ্যাপ নির্বাচন", "reseller.navigation.app_switcher") {
             dialog.dismiss()
             startActivity(Intent(this, BusinessSectorActivity::class.java))
             finish()
         }
-        drawerItem(body, "সাইন আউট", "reseller.auth.sign_out", destructive = true) {
+        drawerItem(body, "সাইন আউট", "reseller.session.sign_out", destructive = true) {
             dialog.dismiss()
             signOut()
         }
@@ -196,6 +197,12 @@ class ResellerBusinessActivity : Activity() {
         })
     }
 
+    private fun routeAllowed(routeId: String): Boolean {
+        val principal = (app.authRuntime?.sessionCoordinator?.state as?
+            AdminSessionState.Authenticated)?.principal
+        return AdminRouteRegistry.canOpen(routeId, AdminRouteRegistry.AppOwner.RESELLER, principal)
+    }
+
     private fun drawerItem(
         parent: LinearLayout,
         title: String,
@@ -204,6 +211,7 @@ class ResellerBusinessActivity : Activity() {
         destructive: Boolean = false,
         onClick: () -> Unit
     ) {
+        if (!routeAllowed(actionId)) return
         parent.addView(TextView(this).apply {
             text = title
             textSize = 14f
