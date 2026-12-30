@@ -83,6 +83,40 @@ class SupabaseResellerOrderRepositoryTest {
     }
 
     @Test
+    fun loadAllRejectsDuplicateOrderAcrossPagesInsteadOfExportingChangedSnapshot() = runBlocking {
+        fun page(offset: Int) = validPage()
+            .replace("\"total_count\": 1", "\"total_count\": 2")
+            .replace("\"limit\": 30", "\"limit\": 1")
+            .replace("\"offset\": 0", "\"offset\": $offset")
+        val gateway = FakeGateway(
+            SupabaseHttpResponse(200, page(0)),
+            SupabaseHttpResponse(200, page(1))
+        )
+
+        val failure = assertThrows(IllegalArgumentException::class.java) {
+            runBlocking { SupabaseResellerOrderRepository(gateway).loadAll("", pageSize = 1) }
+        }
+
+        assertTrue(failure.message.orEmpty().contains("duplicate or missing order"))
+        assertEquals(2, gateway.requests.size)
+    }
+
+    @Test
+    fun loadAllRejectsReportAboveConfiguredSafetyLimitBeforeFetchingMorePages() = runBlocking {
+        val first = validPage()
+            .replace("\"total_count\": 1", "\"total_count\": 2")
+            .replace("\"limit\": 30", "\"limit\": 1")
+        val gateway = FakeGateway(SupabaseHttpResponse(200, first))
+
+        val failure = assertThrows(IllegalArgumentException::class.java) {
+            runBlocking { SupabaseResellerOrderRepository(gateway).loadAll("", pageSize = 1, maxOrders = 1) }
+        }
+
+        assertTrue(failure.message.orEmpty().contains("নিরাপদ এক্সপোর্ট সীমা"))
+        assertEquals(1, gateway.requests.size)
+    }
+
+    @Test
     fun loadAllRejectsChangingTotalInsteadOfExportingPartialSnapshot() = runBlocking {
         val first = validPage()
             .replace("\"total_count\": 1", "\"total_count\": 2")
