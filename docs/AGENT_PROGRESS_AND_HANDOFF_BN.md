@@ -1291,3 +1291,26 @@ Blueprint-এ থাকা অন্য feature-ও বাধ্যতামূ�
 - **Remaining work:** Bank/mobile provider callback ingestion, statement import, automated matching, settlement disputes, chargebacks, provider fee evidence, multi-currency support and formal general-ledger posting remain separate workflows.
 - **Blockers / approvals:** No provider settlement API, fee schedule, COD courier commission, bank transfer timing or chargeback policy was assumed. Finance manually records actual received amounts and explicit fees.
 - **Next agent task:** Implement bank/mobile statement import and settlement matching with immutable source-file metadata, row-level matching to actual Own collection IDs, duplicate statement row prevention, unmatched/matched/variance states and finance actor history. Keep raw bank statement records separate from customer collection rows; never auto-mark an unmatched collection as settled. Do not run build/test/check/audit/verification.
+
+
+## 44. Own Business bank/mobile statement import and reconciliation candidates
+
+- **Updated at:** 2026-12-31 03:46 +06:00
+- **Status:** CODE_WRITTEN_NOT_TESTED
+- **Epic / Feature:** E07 Own Finance; statement import metadata, immutable statement rows and collection matching candidates
+- **UI/UX status:** NOT_IMPLEMENTED — এই batch backend contract ও database layer-এ সীমিত; import screen, CSV parser, file picker, statement review list এবং explicit settlement-confirmation UI পরবর্তী কাজ।
+- **Implemented in this batch:**
+  - Added Own-scoped statement import metadata with request idempotency, provider/account scope, source filename/MIME, SHA-256 source fingerprint, imported row count and actor/time attribution.
+  - Added immutable source statement rows with original row number, stable row fingerprint, external transaction reference, posting timestamp, description and actual statement amount.
+  - Added finance-authorized import RPC with bounded payload size, strict row/amount/reference validation, duplicate row prevention, request fingerprint protection and duplicate source-file protection within provider/account scope.
+  - Added conservative exact-reference matching against actual Own customer collection records of the same payment channel. A row is classified as unmatched, ambiguous, amount_variance or matched_candidate; it is never treated as settled.
+  - Matching candidates preserve the candidate collection ID and remaining unsettled balance. A statement amount exceeding the remaining balance is surfaced as amount variance rather than silently allocated.
+  - Added finance-authorized import-detail retrieval RPC for source metadata and row-level match review.
+  - Source imports and rows are append-only; no customer collection, settlement allocation or settlement batch is mutated by statement ingestion.
+- **Changed files:**
+  - supabase/migrations/20261231035000_own_collection_statement_import_matching.sql
+  - docs/AGENT_PROGRESS_AND_HANDOFF_BN.md
+- **Commit SHA:** `5cc186ddb2cfad751ea7da607595aa487f4a993a` (migration); progress update commit recorded after this entry.
+- **Remaining work:** Native CSV/XLSX statement parsing and source-file upload/storage, import/review UI, list/history projection, row-level match review, explicit allocation confirmation through the existing settlement RPC, partial allocation handling, duplicate transaction detection across distinct files, and reversal/dispute workflow remain. The current backend only stores caller-supplied source hash/metadata and parsed rows; raw file bytes are not uploaded or retained by this batch.
+- **Blockers / approvals:** No bank/mobile provider file format, fee, settlement schedule, automatic payment allocation, or settlement recognition policy was inferred. Exact transaction reference produces a review candidate only; finance must explicitly confirm the actual received amount and allocation using the existing settlement workflow.
+- **Next agent task:** Implement the Own Finance statement import client contract and file-to-row parser for an explicitly supported CSV format, then add a full-page finance-only import/review surface wired to the new RPC. Preserve original source metadata/hash and never mark any collection settled until an operator records an explicit actual settlement batch. Do not run build/test/check/audit/verification.
