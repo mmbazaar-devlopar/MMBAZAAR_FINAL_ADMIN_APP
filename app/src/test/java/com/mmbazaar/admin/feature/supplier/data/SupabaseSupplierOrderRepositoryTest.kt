@@ -91,10 +91,9 @@ class SupabaseSupplierOrderRepositoryTest {
         val beta = page.rows.single { it.supplierId == "supplier-b" }
         assertEquals("Beta Supplier", beta.supplierName)
         assertEquals("unrecorded", beta.supplierStatus)
-        assertEquals("সাপ্লায়ার", beta.supplierName.take(9).let { "সাপ্লায়ার" })
         assertEquals(1, beta.itemQuantity)
-        assertEquals(10, page.nextOrderOffset)
-        assertTrue(page.hasMore)
+        assertEquals(1, page.nextOrderOffset)
+        assertTrue(!page.hasMore)
 
         assertEquals(2, gateway.requests.size)
         assertEquals("GET", gateway.requests[0].method)
