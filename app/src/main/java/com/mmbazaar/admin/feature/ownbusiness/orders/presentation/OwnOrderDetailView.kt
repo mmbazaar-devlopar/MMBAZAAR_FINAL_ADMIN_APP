@@ -732,7 +732,7 @@ class OwnOrderDetailView(
         val amount = field("Actual refunded amount (৳)")
         amount.inputType = android.text.InputType.TYPE_CLASS_NUMBER or
             android.text.InputType.TYPE_NUMBER_FLAG_DECIMAL
-        val channels = listOf("cash", "cod_cash", "bank", "mobile_wallet", "card", "other")
+        val channels = listOf("cash", "cod_cash", "cod_courier", "bank", "mobile_wallet", "card", "other")
         val channel = android.widget.Spinner(context).apply {
             adapter = android.widget.ArrayAdapter(context, android.R.layout.simple_spinner_dropdown_item, channels)
         }
