@@ -1,0 +1,324 @@
+package com.mmbazaar.admin
+
+import android.app.Activity
+import android.content.Intent
+import android.graphics.Typeface
+import android.os.Bundle
+import android.text.Editable
+import android.text.TextWatcher
+import android.view.Gravity
+import android.view.ViewGroup
+import android.widget.Button
+import android.widget.EditText
+import android.widget.LinearLayout
+import android.widget.ScrollView
+import android.widget.TextView
+import com.mmbazaar.admin.core.design.AdminDesignTokens
+import com.mmbazaar.admin.core.navigation.AdminRouteRegistry
+import com.mmbazaar.admin.feature.settings.SettingsCategoryRegistry
+import com.mmbazaar.admin.feature.settings.SettingsCategoryRegistry.Availability
+import com.mmbazaar.admin.feature.settings.SettingsCategoryRegistry.Category
+import com.mmbazaar.admin.feature.settings.SettingsCategoryRegistry.Scope
+import com.mmbazaar.admin.feature.settings.SettingsCategoryRegistry.SettingDefinition
+import com.mmbazaar.admin.core.auth.AdminSessionState
+import com.mmbazaar.admin.core.security.AdminAccessPolicy
+import com.mmbazaar.admin.core.security.AdminPrincipal
+
+/** Scope-isolated Settings catalogue; feature-owned pages remain owners of actual configuration. */
+class SettingsControlCenterActivity : Activity() {
+    private val palette get() = AdminDesignTokens.light
+    private lateinit var scope: Scope
+    private lateinit var content: LinearLayout
+    private lateinit var search: EditText
+    private var selectedCategory: Category? = null
+
+    override fun onCreate(savedInstanceState: Bundle?) {
+        super.onCreate(savedInstanceState)
+        scope = Scope.parse(intent.getStringExtra(EXTRA_SCOPE))
+        val principal = authenticatedPrincipal()
+        val routeId = settingsRoute(scope)
+        if (!AdminRouteRegistry.canOpen(routeId, scope.owner, principal) ||
+            AdminRouteRegistry.screenContract(routeId, scope.owner, principal) == null
+        ) {
+            finish()
+            return
+        }
+        window.statusBarColor = palette.canvas
+        window.navigationBarColor = palette.canvas
+        @Suppress("DEPRECATION")
+        window.decorView.systemUiVisibility =
+            android.view.View.SYSTEM_UI_FLAG_LIGHT_STATUS_BAR or
+                android.view.View.SYSTEM_UI_FLAG_LIGHT_NAVIGATION_BAR
+        renderRoot()
+    }
+
+    private fun renderRoot() {
+        selectedCategory = null
+        val root = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            setBackgroundColor(palette.canvas)
+        }
+        root.addView(header("Settings & Control Center", scope.label) { finish() })
+        val scroll = ScrollView(this).apply { isFillViewport = true }
+        content = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            setPadding(dp(18), dp(18), dp(18), dp(28))
+        }
+        scroll.addView(content)
+        root.addView(scroll, LinearLayout.LayoutParams(-1, 0, 1f))
+
+        content.addView(title("Settings", 25f, true))
+        content.addView(label(
+            "Scope: ${scope.label}. এই তালিকায় শুধু এই scope-এর feature-owned settings contract দেখানো হয়। অন্য business-এর configuration এখানে মেশানো হয় না।",
+            13f, palette.textSecondary
+        ), spaced())
+
+        if (scope == Scope.PARENT) addBusinessScopeShortcuts()
+
+        val categories = SettingsCategoryRegistry.forScope(scope)
+        val available = categories.count { it.availability == Availability.AVAILABLE }
+        val policy = categories.count { it.availability == Availability.NEEDS_POLICY }
+        val pending = categories.count { it.availability == Availability.NOT_IMPLEMENTED }
+        content.addView(infoCard(
+            "Capability status",
+            "Available: $available • Needs policy: $policy • Not implemented: $pending\nকোনো unsupported setting active বা configured হিসেবে দেখানো হচ্ছে না।"
+        ), spaced())
+
+        search = EditText(this).apply {
+            hint = "Settings category বা feature খুঁজুন"
+            setSingleLine(true)
+            addTextChangedListener(object : TextWatcher {
+                override fun beforeTextChanged(s: CharSequence?, start: Int, count: Int, after: Int) = Unit
+                override fun onTextChanged(s: CharSequence?, start: Int, before: Int, count: Int) {
+                    renderCategories()
+                }
+                override fun afterTextChanged(s: Editable?) = Unit
+            })
+        }
+        content.addView(search, spaced())
+        content.addView(title("Categories", 18f, true), spaced())
+        val categoryContainer = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }
+        content.addView(categoryContainer, spaced())
+        categoryHost = categoryContainer
+        renderCategories()
+
+        content.addView(title("Recently changed", 18f, true), spaced())
+        content.addView(infoCard(
+            "Settings change history unavailable",
+            "এই scope-এ typed settings persistence ও settings-change event store এখনো সক্রিয় নয়। Operational activity feed settings history-এর বিকল্প নয়।"
+        ), spaced())
+        content.addView(title("Pending approvals", 18f, true), spaced())
+        content.addView(infoCard(
+            "No settings approval queue configured",
+            "Approval workflow বা dual-control policy অনুমোদিত/নিবন্ধিত না থাকায় কোনো fake approval action দেখানো হচ্ছে না।"
+        ), spaced())
+        setContentView(root)
+    }
+
+    private lateinit var categoryHost: LinearLayout
+
+    private fun renderCategories() {
+        if (!::categoryHost.isInitialized) return
+        categoryHost.removeAllViews()
+        val query = if (::search.isInitialized) search.text.toString().trim() else ""
+        val items = SettingsCategoryRegistry.forScope(scope).filter { category ->
+            query.isBlank() ||
+                category.title.contains(query, true) ||
+                category.description.contains(query, true) ||
+                category.owningFeature.contains(query, true) ||
+                category.definitions.any {
+                    it.displayName.contains(query, true) ||
+                        it.settingId.contains(query, true) ||
+                        it.description.contains(query, true)
+                }
+        }
+        if (items.isEmpty()) {
+            categoryHost.addView(infoCard("কোনো category পাওয়া যায়নি", "Search query পরিবর্তন করুন।"), spaced())
+            return
+        }
+        items.forEach { category ->
+            val card = LinearLayout(this).apply {
+                orientation = LinearLayout.VERTICAL
+                setPadding(dp(14), dp(13), dp(14), dp(13))
+                background = rounded(palette.surface, 14).apply { setStroke(dp(1), palette.border) }
+                isClickable = true
+                isFocusable = true
+                setOnClickListener { renderCategoryDetail(category) }
+            }
+            card.addView(title(category.title, 15f, true))
+            card.addView(label(category.description, 12f, palette.textSecondary), spaced())
+            card.addView(label(
+                "${category.owningFeature} • ${statusLabel(category.availability)} • ${category.definitions.size} setting contract",
+                11f, statusColor(category.availability)
+            ), spaced())
+            categoryHost.addView(card, spaced())
+        }
+    }
+
+    private fun renderCategoryDetail(category: Category) {
+        selectedCategory = category
+        content.removeAllViews()
+        content.addView(button("← Settings categories") { renderRoot() }, spaced())
+        content.addView(title(category.title, 24f, true), spaced())
+        content.addView(label("${scope.label} / ${category.owningFeature}", 12f, palette.textSecondary), spaced())
+        content.addView(infoCard(statusLabel(category.availability), category.statusReason), spaced())
+        content.addView(title("Typed setting contracts", 18f, true), spaced())
+
+        category.definitions.forEach { setting ->
+            content.addView(settingCard(setting), spaced())
+        }
+        if (category.availability == Availability.AVAILABLE && category.linkedRouteId != null) {
+            content.addView(button("Owning feature page খুলুন") { openLinkedRoute(category.linkedRouteId) }, spaced())
+        } else {
+            content.addView(infoCard(
+                "No editable controls exposed",
+                "Feature-owned schema, validation, permission and save contract সক্রিয় না হওয়া পর্যন্ত এখানে কোনো toggle, input বা no-op Save action দেখানো হবে না।"
+            ), spaced())
+        }
+        content.addView(infoCard(
+            "Change lifecycle",
+            "Save/approval/history/rollback action কেবল তখনই যোগ হবে যখন সংশ্লিষ্ট feature তার typed setting contract, server authorization ও audit behavior প্রকাশ করবে।"
+        ), spaced())
+        setDetailContent()
+    }
+
+    private fun setDetailContent() {
+        val scroll = ScrollView(this).apply { isFillViewport = true }
+        val detail = content
+        val root = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            setBackgroundColor(palette.canvas)
+            addView(header("Setting detail", scope.label) { renderRoot() })
+            addView(scroll, LinearLayout.LayoutParams(-1, 0, 1f))
+        }
+        scroll.addView(detail)
+        setContentView(root)
+    }
+
+    private fun settingCard(setting: SettingDefinition) = LinearLayout(this).apply {
+        orientation = LinearLayout.VERTICAL
+        setPadding(dp(13), dp(11), dp(13), dp(11))
+        background = rounded(palette.surface, 12).apply { setStroke(dp(1), palette.border) }
+        addView(title(setting.displayName, 14f, true))
+        addView(label(setting.settingId, 10f, palette.textTertiary), spaced())
+        addView(label(setting.description, 12f, palette.textSecondary), spaced())
+        addView(label(
+            "Type: ${setting.valueType} • Sensitivity: ${setting.sensitivity} • ${statusLabel(setting.availability)}",
+            10f, statusColor(setting.availability)
+        ), spaced())
+        addView(label("Owner: ${setting.owningFeature}", 10f, palette.textSecondary), spaced())
+        addView(label(setting.validationSummary, 10f, palette.textTertiary), spaced())
+    }
+
+    private fun addBusinessScopeShortcuts() {
+        content.addView(title("Business settings scopes", 18f, true), spaced())
+        listOf(Scope.OWN, Scope.SUPPLIER, Scope.RESELLER).forEach { target ->
+            val routeId = settingsRoute(target)
+            if (AdminRouteRegistry.canOpen(routeId, target.owner, authenticatedPrincipal())) {
+                content.addView(button("${target.label} Settings খুলুন") {
+                    startActivity(Intent(this, SettingsControlCenterActivity::class.java)
+                        .putExtra(EXTRA_SCOPE, target.key))
+                }, spaced())
+            }
+        }
+    }
+
+    private fun openLinkedRoute(routeId: String) {
+        val principal = authenticatedPrincipal() ?: return
+        if (!AdminRouteRegistry.canOpen(routeId, scope.owner, principal)) return
+        when (scope) {
+            Scope.PARENT -> {
+                startActivity(Intent(this, BusinessSectorActivity::class.java)
+                    .putExtra(BusinessSectorActivity.EXTRA_PARENT_ROUTE, routeId))
+            }
+            Scope.RESELLER -> {
+                startActivity(Intent(this, ResellerBusinessActivity::class.java)
+                    .putExtra(ResellerBusinessActivity.EXTRA_OPEN_SCREEN, routeId))
+            }
+            Scope.OWN, Scope.SUPPLIER -> return
+        }
+        finish()
+    }
+
+    private fun header(title: String, identity: String, onBack: () -> Unit) =
+        LinearLayout(this).apply {
+            orientation = LinearLayout.HORIZONTAL
+            gravity = Gravity.CENTER_VERTICAL
+            setPadding(dp(16), dp(10), dp(16), dp(10))
+            setBackgroundColor(palette.surface)
+            addView(button("‹") { onBack() }, LinearLayout.LayoutParams(dp(48), dp(48)))
+            val titles = LinearLayout(this@SettingsControlCenterActivity).apply {
+                orientation = LinearLayout.VERTICAL
+                addView(label(identity, 10f, palette.brandGold, true))
+                addView(title(title, 16f, true))
+            }
+            addView(titles, LinearLayout.LayoutParams(0, -2, 1f))
+        }
+
+    private fun infoCard(heading: String, body: String) = LinearLayout(this).apply {
+        orientation = LinearLayout.VERTICAL
+        setPadding(dp(14), dp(12), dp(14), dp(12))
+        background = rounded(palette.surface, 13).apply { setStroke(dp(1), palette.border) }
+        addView(title(heading, 14f, true))
+        addView(label(body, 12f, palette.textSecondary), spaced())
+    }
+
+    private fun button(value: String, action: () -> Unit) = Button(this).apply {
+        text = value
+        isAllCaps = false
+        minHeight = dp(48)
+        setOnClickListener { action() }
+    }
+
+    private fun title(value: String, size: Float, bold: Boolean) = label(
+        value, size, palette.textPrimary, bold
+    )
+
+    private fun label(value: String, size: Float, color: Int, bold: Boolean = false) =
+        TextView(this).apply {
+            text = value
+            textSize = size
+            setTextColor(color)
+            if (bold) typeface = Typeface.DEFAULT_BOLD
+        }
+
+    private fun spaced() = LinearLayout.LayoutParams(
+        ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT
+    ).apply { topMargin = dp(8) }
+
+    private fun rounded(color: Int, radius: Int) =
+        android.graphics.drawable.GradientDrawable().apply {
+            setColor(color)
+            cornerRadius = dp(radius).toFloat()
+        }
+
+    private fun statusLabel(value: Availability) = when (value) {
+        Availability.AVAILABLE -> "Available"
+        Availability.NEEDS_POLICY -> "Needs policy"
+        Availability.NOT_IMPLEMENTED -> "Not implemented"
+        Availability.UNAVAILABLE -> "Unavailable"
+    }
+
+    private fun statusColor(value: Availability) = when (value) {
+        Availability.AVAILABLE -> AdminDesignTokens.Status.success
+        Availability.NEEDS_POLICY -> AdminDesignTokens.Status.warning
+        Availability.NOT_IMPLEMENTED, Availability.UNAVAILABLE -> palette.textTertiary
+    }
+
+    private fun settingsRoute(scope: Scope) = when (scope) {
+        Scope.PARENT -> "parent.settings.root"
+        Scope.OWN -> "own.settings.root"
+        Scope.SUPPLIER -> "supplier.settings.root"
+        Scope.RESELLER -> "reseller.settings.root"
+    }
+
+    private fun authenticatedPrincipal(): AdminPrincipal? =
+        ((application as AdminApplication).authRuntime?.sessionCoordinator?.state
+            as? AdminSessionState.Authenticated)?.principal
+
+    private fun dp(value: Int) = (value * resources.displayMetrics.density).toInt()
+
+    companion object {
+        const val EXTRA_SCOPE = "extra_settings_scope"
+    }
+}
