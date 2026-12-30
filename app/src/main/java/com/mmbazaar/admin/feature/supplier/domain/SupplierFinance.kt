@@ -95,10 +95,52 @@ data class SupplierFinanceSnapshot(
         get() = deliveryExpenses.fold(BigDecimal.ZERO) { total, row -> total + row.amount }
 }
 
+
+data class SupplierRemittanceEvidence(
+    val evidenceId: String,
+    val remittanceId: String,
+    val supplierId: String,
+    val evidenceType: String,
+    val fileName: String,
+    val mimeType: String,
+    val byteSize: Long,
+    val sha256: String,
+    val storageObjectPath: String,
+    val note: String,
+    val verifiedAt: String,
+    val uploadedBy: String,
+    val createdAt: String
+)
+
 interface SupplierFinanceRepository {
     suspend fun fetchSnapshot(): SupplierFinanceSnapshot
     suspend fun confirmEarnedProfit(candidate: SupplierFinanceCandidate, basis: String, rate: BigDecimal?, amount: BigDecimal)
     suspend fun recordRemittance(supplierId: String, amount: BigDecimal, method: String, transactionRef: String, note: String)
+    suspend fun recordRemittanceIdempotent(
+        requestId: String,
+        supplierId: String,
+        amount: BigDecimal,
+        method: String,
+        transactionRef: String,
+        note: String
+    ) {
+        recordRemittance(supplierId, amount, method, transactionRef, note)
+    }
+    suspend fun fetchRemittanceEvidence(remittanceId: String): List<SupplierRemittanceEvidence> = emptyList()
+    suspend fun uploadRemittanceEvidence(
+        remittanceId: String,
+        supplierId: String,
+        fileName: String,
+        mimeType: String,
+        bytes: ByteArray,
+        evidenceType: String,
+        note: String
+    ): SupplierRemittanceEvidence {
+        throw UnsupportedOperationException("Supplier remittance evidence upload is not supported by this repository.")
+    }
+    suspend fun createRemittanceEvidenceSignedUrl(objectPath: String): String {
+        throw UnsupportedOperationException("Supplier remittance evidence preview is not supported by this repository.")
+    }
     suspend fun allocateRemittance(remittanceId: String, earnedProfitId: String, amount: BigDecimal)
     suspend fun recordDeliveryExpense(
         supplierId: String,
