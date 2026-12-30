@@ -418,39 +418,6 @@ class OwnOrderDetailView(
                     requestReturnQc(returnReceipt.returnId, pendingQc)
                 }.apply { isEnabled = state.returnActionOrderId != orderId }, spaced())
             }
-            val hasAccepted = returnReceipt.items.any { (it.acceptedQuantity ?: 0) > 0 } &&
-                returnReceipt.items.all { it.acceptedQuantity != null }
-            if (hasAccepted && canManageFinance) {
-                val eligibility = state.refundEligibility[orderId]
-                if (eligibility == null) {
-                    content.addView(button("Actual collection ও refund eligibility লোড করুন") {
-                        actions.loadRefundEligibility(orderId)
-                    }.apply { isEnabled = state.refundEligibilityLoadingOrderId != orderId }, spaced())
-                } else {
-                    eligibility.collections.forEach { collection ->
-                        cardSection {
-                            line("Actual collection", money(collection.amountCollected))
-                            line("Method / received", "${collection.method} • ${collection.receivedAt}")
-                            line("Already refunded", money(collection.refundedAmount))
-                            line("Refundable balance", money(collection.refundableBalance))
-                        }
-                        if (collection.refundableBalance > java.math.BigDecimal.ZERO) {
-                            content.addView(button("এই collection থেকে actual refund record করুন") {
-                                requestCustomerRefund(returnReceipt.returnId, collection.collectionId)
-                            }.apply { isEnabled = state.refundActionOrderId != orderId }, spaced())
-                        }
-                    }
-                }
-                state.refundEligibilityErrors[orderId]?.let {
-                    content.addView(text("Refund eligibility: $it", 11f, DANGER), spaced())
-                }
-                state.refundEligibility[orderId]?.refunds?.forEach { refund ->
-                    content.addView(text(
-                        "Refund ${money(refund.amount)} • ${refund.method} • ${refund.processedAt}\nRef: ${refund.transactionReference}",
-                        11f, MUTED
-                    ), spaced())
-                }
-            }
         }
         returns.events.forEach { event ->
             content.addView(text(
@@ -459,6 +426,69 @@ class OwnOrderDetailView(
                     event.reason.takeIf(String::isNotBlank)?.let { "\\n${it}" }.orEmpty(),
                 11f, MUTED
             ), spaced())
+        }
+        if (canManageFinance) {
+            section("Actual collection ও refund reconciliation")
+            val eligibility = state.refundEligibility[orderId]
+            if (eligibility == null) {
+                content.addView(button("Finance ledger থেকে actual collection/refund লোড করুন") {
+                    actions.loadRefundEligibility(orderId)
+                }.apply { isEnabled = state.refundEligibilityLoadingOrderId != orderId }, spaced())
+            } else {
+                val collected = eligibility.collections.fold(java.math.BigDecimal.ZERO) { total, row ->
+                    total.add(row.amountCollected)
+                }
+                val refunded = eligibility.collections.fold(java.math.BigDecimal.ZERO) { total, row ->
+                    total.add(row.refundedAmount)
+                }
+                val netCollected = collected.subtract(refunded)
+                cardSection {
+                    line("Actual collected", money(collected))
+                    line("Actual refunds", money(refunded))
+                    line("Net recorded cash retained", money(netCollected))
+                    line("Stored order payable snapshot (not a receipt)", money(detail.payableAmount))
+                    line("Outstanding due", "এখানে গণনা করা হয় না; অনুমোদিত settlement policy প্রয়োজন")
+                }
+                if (eligibility.collections.isEmpty()) {
+                    content.addView(text(
+                        "এই Own order-এর জন্য কোনো actual customer collection ledger row নেই। Order total থেকে payment অনুমান করা হয় না।",
+                        12f, MUTED
+                    ), spaced())
+                }
+                eligibility.collections.forEach { collection ->
+                    cardSection {
+                        line("Collection #${collection.collectionId}", money(collection.amountCollected))
+                        line("Method / received", "${collection.method} • ${collection.receivedAt}")
+                        if (collection.transactionReference.isNotBlank()) {
+                            line("Actual transaction reference", collection.transactionReference)
+                        }
+                        line("Refunded", money(collection.refundedAmount))
+                        line("Refundable balance", money(collection.refundableBalance))
+                    }
+                    val eligibleReturns = returns.returns.filter { receipt ->
+                        receipt.items.any { (it.acceptedQuantity ?: 0) > 0 } &&
+                            receipt.items.all { it.acceptedQuantity != null }
+                    }
+                    if (collection.refundableBalance > java.math.BigDecimal.ZERO) {
+                        eligibleReturns.forEach { receipt ->
+                            content.addView(button("Return #${receipt.returnId.takeLast(8)} • এই collection থেকে actual refund record") {
+                                requestCustomerRefund(receipt.returnId, collection.collectionId)
+                            }.apply { isEnabled = state.refundActionOrderId != orderId }, spaced())
+                        }
+                    }
+                }
+                eligibility.refunds.forEach { refund ->
+                    content.addView(text(
+                        "Refund ${money(refund.amount)} • ${refund.method} • ${refund.processedAt}\nRef: ${refund.transactionReference}",
+                        11f, MUTED
+                    ), spaced())
+                }
+            }
+            state.refundEligibilityErrors[orderId]?.let {
+                content.addView(text("Finance reconciliation: $it", 11f, DANGER), spaced())
+            }
+            state.refundActionMessage?.let { content.addView(text(it, 12f, SUCCESS), spaced()) }
+            state.refundActionError?.let { content.addView(text(it, 12f, DANGER), spaced()) }
         }
 
         section("অপারেশন")
