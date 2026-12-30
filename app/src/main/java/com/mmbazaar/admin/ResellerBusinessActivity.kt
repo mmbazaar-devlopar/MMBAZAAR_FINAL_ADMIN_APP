@@ -3,13 +3,19 @@ package com.mmbazaar.admin
 import com.mmbazaar.admin.core.design.AdminDesignTokens
 
 import android.app.Activity
+import android.app.Dialog
 import android.content.Intent
 import android.net.Uri
 import android.provider.OpenableColumns
 import android.graphics.Color
+import android.graphics.Typeface
+import android.graphics.drawable.ColorDrawable
+import android.graphics.drawable.GradientDrawable
 import android.os.Bundle
-import android.widget.Button
+import android.view.Gravity
+import android.view.WindowManager
 import android.widget.LinearLayout
+import android.widget.ScrollView
 import android.widget.TextView
 import com.mmbazaar.admin.core.auth.AdminSessionState
 import com.mmbazaar.admin.core.security.AdminAccessPolicy
@@ -108,43 +114,162 @@ class ResellerBusinessActivity : Activity() {
             setTextColor(AdminDesignTokens.light.textPrimary)
             setTypeface(typeface, android.graphics.Typeface.BOLD)
         })
-        header.addView(android.widget.HorizontalScrollView(this).apply {
-            isHorizontalScrollBarEnabled = false
-            addView(LinearLayout(this@ResellerBusinessActivity).apply {
+        val headerActions = LinearLayout(this).apply {
             orientation = LinearLayout.HORIZONTAL
-            addView(Button(this@ResellerBusinessActivity).apply {
-                text = "ড্যাশবোর্ড"; isAllCaps = false; setOnClickListener { showDashboard() }
-            })
-            addView(Button(this@ResellerBusinessActivity).apply {
-                text = "ক্যাটালগ"; isAllCaps = false; setOnClickListener { showCatalogue() }
-            })
-            addView(Button(this@ResellerBusinessActivity).apply {
-                text = "রিসেলার"; isAllCaps = false; setOnClickListener { showProfiles() }
-            })
-            addView(Button(this@ResellerBusinessActivity).apply {
-                text = "পণ্য বরাদ্দ"; isAllCaps = false; setOnClickListener { showEligibility() }
-            })
-            addView(Button(this@ResellerBusinessActivity).apply {
-                text = "নীতি ও সেটিংস"; isAllCaps = false; setOnClickListener { showPolicies() }
-            })
-            addView(Button(this@ResellerBusinessActivity).apply {
-                text = "অর্ডার"; isAllCaps = false; setOnClickListener { showOrders() }
-            })
-            if (AdminAccessPolicy.allows(principal, AdminAction.MANAGE_FINANCE)) {
-                addView(Button(this@ResellerBusinessActivity).apply {
-                    text = "সেটেলমেন্ট"; isAllCaps = false; setOnClickListener { showSettlement() }
-                })
+            gravity = Gravity.CENTER_VERTICAL
+            setPadding(0, dp(10), 0, dp(2))
+        }
+        headerActions.addView(TextView(this).apply {
+            text = "কাজের বিভাগ"
+            textSize = 11f
+            setTextColor(AdminDesignTokens.light.textSecondary)
+        }, LinearLayout.LayoutParams(0, dp(44), 1f))
+        headerActions.addView(TextView(this).apply {
+            text = "☰"
+            textSize = 23f
+            gravity = Gravity.CENTER
+            contentDescription = "Reseller Business navigation"
+            setTextColor(AdminDesignTokens.light.textPrimary)
+            background = GradientDrawable().apply {
+                setColor(AdminDesignTokens.light.surface)
+                cornerRadius = dp(13).toFloat()
+                setStroke(dp(1), AdminDesignTokens.light.border)
             }
-            addView(Button(this@ResellerBusinessActivity).apply {
-                text = "সেক্টর"; isAllCaps = false; setOnClickListener { finish() }
-            })
-            })
-        })
+            isClickable = true
+            isFocusable = true
+            setOnClickListener { showDrawer() }
+        }, LinearLayout.LayoutParams(dp(48), dp(44)))
+        header.addView(headerActions)
+
         content = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }
         root.addView(header)
         root.addView(content, LinearLayout.LayoutParams(-1, 0, 1f))
         setContentView(root)
         showDashboard()
+    }
+
+    private fun showDrawer() {
+        val dialog = Dialog(this)
+        val scroll = ScrollView(this).apply {
+            isFillViewport = true
+            setBackgroundColor(AdminDesignTokens.light.surface)
+        }
+        val body = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            setPadding(dp(18), dp(24), dp(16), dp(24))
+        }
+        body.addView(drawerLabel("MM BAZAAR", 10f, AdminDesignTokens.light.textTertiary, true))
+        body.addView(drawerLabel("RESELLER BUSINESS", 19f, AdminDesignTokens.light.reseller, true).apply {
+            setPadding(0, dp(6), 0, dp(20))
+        })
+        drawerSection(body, "OVERVIEW")
+        drawerItem(body, "ড্যাশবোর্ড", "reseller.dashboard.open", true) {
+            dialog.dismiss(); showDashboard()
+        }
+        drawerSection(body, "RESELLER OPERATIONS")
+        drawerItem(body, "অনুমোদিত পণ্য ক্যাটালগ", "reseller.catalogue.open") {
+            dialog.dismiss(); showCatalogue()
+        }
+        drawerItem(body, "রিসেলার প্রোফাইল", "reseller.profiles.open") {
+            dialog.dismiss(); showProfiles()
+        }
+        drawerItem(body, "পণ্য বরাদ্দ ও Eligibility", "reseller.product_eligibility.open") {
+            dialog.dismiss(); showEligibility()
+        }
+        drawerItem(body, "নীতি ও ব্যবসার সেটিংস", "reseller.policy_settings.open") {
+            dialog.dismiss(); showPolicies()
+        }
+        drawerSection(body, "ORDERS & FULFILMENT")
+        drawerItem(body, "রিসেলার অর্ডার", "reseller.orders.open") {
+            dialog.dismiss(); showOrders()
+        }
+        val principal = (app.authRuntime?.sessionCoordinator?.state as? AdminSessionState.Authenticated)?.principal
+        if (AdminAccessPolicy.allows(principal, AdminAction.MANAGE_FINANCE)) {
+            drawerSection(body, "FINANCE & SETTLEMENT")
+            drawerItem(body, "রিসেলার সেটেলমেন্ট", "reseller.settlement.open") {
+                dialog.dismiss(); showSettlement()
+            }
+        }
+        body.addView(android.view.View(this).apply {
+            setBackgroundColor(AdminDesignTokens.light.divider)
+        }, LinearLayout.LayoutParams(-1, dp(1)).apply {
+            topMargin = dp(18)
+            bottomMargin = dp(12)
+        })
+        drawerItem(body, "ব্যবসার অ্যাপ নির্বাচন", "reseller.parent_launcher.open") {
+            dialog.dismiss()
+            startActivity(Intent(this, BusinessSectorActivity::class.java))
+            finish()
+        }
+        drawerItem(body, "সাইন আউট", "reseller.auth.sign_out", destructive = true) {
+            dialog.dismiss()
+            signOut()
+        }
+        scroll.addView(body)
+        dialog.setContentView(scroll)
+        dialog.window?.setBackgroundDrawable(ColorDrawable(Color.TRANSPARENT))
+        dialog.show()
+        dialog.window?.apply {
+            setLayout(dp(312), WindowManager.LayoutParams.MATCH_PARENT)
+            setGravity(Gravity.START)
+            addFlags(WindowManager.LayoutParams.FLAG_DIM_BEHIND)
+            attributes = attributes.apply { dimAmount = .42f }
+        }
+    }
+
+    private fun drawerSection(parent: LinearLayout, title: String) {
+        parent.addView(drawerLabel(title, 10f, AdminDesignTokens.light.textTertiary, true).apply {
+            letterSpacing = .08f
+            setPadding(dp(2), dp(12), 0, dp(6))
+        })
+    }
+
+    private fun drawerItem(
+        parent: LinearLayout,
+        title: String,
+        actionId: String,
+        selected: Boolean = false,
+        destructive: Boolean = false,
+        onClick: () -> Unit
+    ) {
+        parent.addView(TextView(this).apply {
+            text = title
+            textSize = 14f
+            gravity = Gravity.CENTER_VERTICAL
+            minHeight = dp(AdminDesignTokens.Layout.touchTargetMinDp)
+            setPadding(dp(12), 0, dp(8), 0)
+            setTextColor(when {
+                destructive -> AdminDesignTokens.Status.error
+                selected -> AdminDesignTokens.light.reseller
+                else -> AdminDesignTokens.light.textPrimary
+            })
+            typeface = if (selected) Typeface.DEFAULT_BOLD else Typeface.DEFAULT
+            tag = actionId
+            isClickable = true
+            isFocusable = true
+            val value = android.util.TypedValue()
+            theme.resolveAttribute(android.R.attr.selectableItemBackground, value, true)
+            background = if (value.resourceId != 0) getDrawable(value.resourceId)
+                else ColorDrawable(Color.TRANSPARENT)
+            setOnClickListener { onClick() }
+        }, LinearLayout.LayoutParams(-1, dp(AdminDesignTokens.Layout.touchTargetMinDp)))
+    }
+
+    private fun drawerLabel(value: String, size: Float, color: Int, bold: Boolean = false) =
+        TextView(this).apply {
+            text = value
+            textSize = size
+            setTextColor(color)
+            if (bold) typeface = Typeface.DEFAULT_BOLD
+        }
+
+    private fun signOut() {
+        val coordinator = app.authRuntime?.sessionCoordinator ?: return
+        scope.launch {
+            runCatching { coordinator.signOut() }
+            startActivity(Intent(this@ResellerBusinessActivity, MainActivity::class.java))
+            finish()
+        }
     }
 
     private fun showDashboard() {
