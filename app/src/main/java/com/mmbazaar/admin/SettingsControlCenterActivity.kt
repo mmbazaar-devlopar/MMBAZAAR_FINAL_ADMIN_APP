@@ -183,6 +183,7 @@ class SettingsControlCenterActivity : Activity() {
     }
 
     private fun setDetailContent() {
+        (content.parent as? ViewGroup)?.removeView(content)
         val scroll = ScrollView(this).apply { isFillViewport = true }
         val detail = content
         val root = LinearLayout(this).apply {
