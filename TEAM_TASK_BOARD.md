@@ -12,7 +12,7 @@
 | Supplier / 2 | `team/supplier` | Select earliest incomplete unblocked Supplier capability from tracker | AVAILABLE | None | None |
 | Reseller / 3 | `team/reseller` | Resume RES-COL-001 acceptance tests and collection contract verification, then next unblocked Reseller capability | AVAILABLE | None | None |
 | Backend & Security / 4 | `team/backend-security` | BE-SEC-001: harden concurrent idempotent collection-review request handling; review collection migration security contract | REVIEW (PR #3 open; SQL runtime verification pending) | `supabase/migrations/20261230170000_reseller_collection_verification_and_idempotency.sql` | https://github.com/mmbazaar-devlopar/MMBAZAAR_FINAL_ADMIN_APP/pull/3 |
-| Backend & Security / 4 | `team/backend-security` | BE-SEC-002: restore least-privilege active staff self-SELECT for authenticated identity resolution | IN PROGRESS (separate additive migration; live deployment not authorized by this task) | `supabase/migrations/20261230173000_active_staff_self_read_rls.sql` | Pending PR |
+| Backend & Security / 4 | `team/backend-security` | BE-SEC-002: restore least-privilege active staff self-SELECT for authenticated identity resolution | REVIEW (PR pending; RLS runtime tests required) | `supabase/migrations/20261230173000_active_staff_self_read_rls.sql` | Pending PR |
 | QA & Integration / 5 | `team/qa-integration` | Available for incoming PR review; baseline run 52728531209 inspected (all three jobs SUCCESS) | AVAILABLE | None | None |
 
 ## Branch bootstrap
