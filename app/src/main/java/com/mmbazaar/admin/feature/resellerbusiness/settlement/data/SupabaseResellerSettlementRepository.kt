@@ -94,7 +94,10 @@ class SupabaseResellerSettlementRepository(
                             actorId = event.optString("actor_id"),
                             createdAt = event.optString("created_at")
                         )
-                    }
+                    },
+                    archivedAt = row.optString("archived_at"),
+                    archivedBy = row.optString("archived_by"),
+                    archiveReason = row.optString("archive_reason")
                 )
             },
             recordCount = root.int("record_count"),
@@ -272,6 +275,24 @@ class SupabaseResellerSettlementRepository(
             .put("p_expected_status", expectedStatus)
             .put("p_decision", decision)
             .put("p_review_note", reason.trim())
+            .toString())
+    }
+
+    suspend fun archivePayoutEvidence(id: String, expectedStatus: String, reason: String) {
+        require(expectedStatus in setOf("accepted","rejected"))
+        require(reason.trim().length >= 10) { "Archive reason কমপক্ষে ১০ অক্ষরের হতে হবে।" }
+        rpc("admin_archive_reseller_payout_evidence", JSONObject()
+            .put("p_evidence_id", id)
+            .put("p_expected_status", expectedStatus)
+            .put("p_reason", reason.trim())
+            .toString())
+    }
+
+    suspend fun restorePayoutEvidence(id: String, reason: String) {
+        require(reason.trim().length >= 10) { "Restore reason কমপক্ষে ১০ অক্ষরের হতে হবে।" }
+        rpc("admin_restore_reseller_payout_evidence", JSONObject()
+            .put("p_evidence_id", id)
+            .put("p_reason", reason.trim())
             .toString())
     }
 
