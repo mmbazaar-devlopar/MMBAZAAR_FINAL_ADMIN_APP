@@ -435,3 +435,5 @@
 - Fixed the reseller profile invoker wrapper's private-function execution grant.
 - Added the missing public Own Orders read RPC expected by the Android repository.
 - Recorded live table counts and Supabase issue scan results in DATABASE.md. Device-level verification remains pending.
+
+- Aligned the Own Orders public RPC return type to the exposed API schema, retaining the isolated Own Business read source.
