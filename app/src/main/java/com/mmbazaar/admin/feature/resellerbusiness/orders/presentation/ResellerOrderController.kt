@@ -138,10 +138,10 @@ class ResellerOrderController(
                 return@launch
             }
 
-            reviewRequests.remove(collectionEventId)
             try {
                 val current = mutable.value
                 val page = repository.load(current.search, current.limit, current.offset)
+                reviewRequests.remove(collectionEventId)
                 mutable.value = mutable.value.copy(
                     saving = false,
                     orders = page.orders,
