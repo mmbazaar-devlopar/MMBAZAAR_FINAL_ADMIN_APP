@@ -1248,3 +1248,10 @@ Still incomplete: authenticated reseller account binding, client-safe per-resell
 
 
 - Dashboard header simplified: replaced the three separate Profile, Settings, and Notifications buttons with one hamburger menu; all three destinations remain available in the menu. Header card height reduced from 150dp to 96dp. UI change committed as `ba1e1a89187e129341ede5cb364bcf8506d37c9f`; build/device verification is pending.
+
+
+## 2026-12-30 — Dashboard header slimmer refinement
+- Reduced the authenticated dashboard brand header card height from 96dp to 72dp and tightened its vertical inner padding.
+- Reduced the adjacent hamburger menu button from 48dp to 42dp to keep the header controls visually balanced.
+- Preserved the existing menu actions, branding helper, border treatment, elevation, navigation and authorization behavior.
+- UI source remains NOT VERIFIED; no build or device check was run.
