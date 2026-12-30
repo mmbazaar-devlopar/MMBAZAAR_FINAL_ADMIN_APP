@@ -1261,3 +1261,9 @@ Still incomplete: authenticated reseller account binding, client-safe per-resell
 - Replaced the oversized welcome heading and separate subtitle/accent strip with a compact white card immediately below the branded header.
 - Reduced the welcome title to 16sp and supporting copy to 11sp; retained the existing Bengali welcome text and dashboard content/navigation.
 - UI source updated; build/device verification pending.
+
+
+## 2026-12-30 — Dashboard summary cards expanded
+- Reworked the four summary cards into a full-width, edge-to-edge 2×2 grid directly beneath the compact welcome card; removed inter-card gutters and increased each card height.
+- Reduced card label/value typography and added four distinct lightweight chart motifs (bars, ring, progress tracks and trend line). These are explicitly decorative structural visuals, not fabricated operational metrics.
+- Existing summary values, dashboard navigation, access checks and business logic are unchanged. Build/device verification pending.
