@@ -203,6 +203,13 @@ class OwnBusinessWorkspaceActivity : Activity() {
             drawerSection(content, "FINANCE")
             drawerItem(content, "ফাইন্যান্স ও খরচ", "own.finance.overview") { drawer.dismiss(); showFinance() }
         }
+        if (routeAllowed("own.settings.root")) {
+            drawerItem(content, "Settings & Control Center", "own.settings.root") {
+                drawer.dismiss()
+                startActivity(Intent(this, SettingsControlCenterActivity::class.java)
+                    .putExtra(SettingsControlCenterActivity.EXTRA_SCOPE, "own"))
+            }
+        }
         content.addView(android.view.View(this).apply {
             setBackgroundColor(palette.divider)
         }, LinearLayout.LayoutParams(-1, dp(1)).apply {
