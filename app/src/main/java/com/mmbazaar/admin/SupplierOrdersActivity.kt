@@ -10,6 +10,7 @@ import android.graphics.Color
 import android.graphics.Typeface
 import android.graphics.drawable.GradientDrawable
 import android.os.Bundle
+import android.provider.OpenableColumns
 import android.text.Editable
 import android.text.TextWatcher
 import android.view.View
@@ -26,11 +27,13 @@ import com.mmbazaar.admin.core.auth.AdminSessionState
 import com.mmbazaar.admin.core.security.AdminAccessPolicy
 import com.mmbazaar.admin.core.security.AdminAction
 import com.mmbazaar.admin.feature.supplier.domain.SupplierOrderQueueItem
+import com.mmbazaar.admin.feature.supplier.domain.SupplierFulfillmentEvidence
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.cancel
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 import java.util.Locale
 
 /** Supplier-owned queue. Tracking metadata is editable; supplier lifecycle status and customer orders are never mutated here. */
@@ -52,6 +55,7 @@ class SupplierOrdersActivity : Activity() {
     private var loadingMore = false
     private var hasMoreOrders = true
     private var nextOrderOffset = 0
+    private var pendingEvidenceRow: SupplierOrderQueueItem? = null
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -246,6 +250,7 @@ class SupplierOrdersActivity : Activity() {
             if (tracking.isNotBlank()) card.addView(text("Tracking: $tracking", 12f, MUTED))
             card.addView(button("বিস্তারিত") { showDetails(row) }, LinearLayout.LayoutParams(-1, dp(42)).apply { topMargin = dp(6) })
             card.addView(button("Tracking তথ্য সম্পাদনা") { editTrackingDetails(row) }, LinearLayout.LayoutParams(-1, dp(42)).apply { topMargin = dp(5) })
+            card.addView(button("Fulfilment evidence / documents") { showFulfillmentEvidence(row) }, LinearLayout.LayoutParams(-1, dp(42)).apply { topMargin = dp(5) })
             list.addView(card)
         }
         if (hasMoreOrders) list.addView(button(if (loadingMore) "লোড হচ্ছে…" else "আরও অর্ডার লোড করুন") { loadMore() }.apply {
@@ -367,6 +372,208 @@ class SupplierOrdersActivity : Activity() {
         dialog.show()
     }
 
+
+    private fun showFulfillmentEvidence(row: SupplierOrderQueueItem) {
+        scope.launch {
+            runCatching {
+                requireNotNull(app.supplierOrderRepository)
+                    .fetchFulfillmentEvidence(row.orderId, row.supplierId)
+            }.onSuccess { evidence ->
+                renderFulfillmentEvidenceDialog(row, evidence)
+            }.onFailure { failure ->
+                AlertDialog.Builder(this@SupplierOrdersActivity)
+                    .setTitle("Fulfilment evidence")
+                    .setMessage("Evidence list লোড করা যায়নি: ${failure.message ?: "অজানা সমস্যা"}")
+                    .setNegativeButton("বন্ধ", null)
+                    .setPositiveButton("ফাইল যোগ করুন") { _, _ -> pickFulfillmentEvidence(row) }
+                    .show()
+            }
+        }
+    }
+
+    private fun renderFulfillmentEvidenceDialog(
+        row: SupplierOrderQueueItem,
+        evidence: List<SupplierFulfillmentEvidence>
+    ) {
+        val box = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            setPadding(dp(16), dp(8), dp(16), dp(8))
+        }
+        box.addView(text(
+            "Order ${row.orderId} • ${row.supplierName}\nশুধু order-time supplier snapshot-এর evidence। কোনো supplier/customer lifecycle status এখানে পরিবর্তন হয় না।",
+            12f, MUTED
+        ))
+        if (evidence.isEmpty()) {
+            box.addView(text("এখনো কোনো fulfilment evidence নেই।", 13f, MUTED))
+        }
+        evidence.forEach { item ->
+            val card = LinearLayout(this).apply {
+                orientation = LinearLayout.VERTICAL
+                setPadding(dp(10), dp(8), dp(10), dp(8))
+                background = cardBackground()
+            }
+            card.addView(text("${item.fileName} • ${item.evidenceType}", 13f, INK, true))
+            card.addView(text(
+                "${item.mimeType} • ${item.byteSize} bytes\nSHA-256: ${item.sha256}\nVerified: ${item.verifiedAt}",
+                10f, MUTED
+            ))
+            if (item.note.isNotBlank()) card.addView(text(item.note, 11f, MUTED))
+            card.addView(button("Private document খুলুন") { openFulfillmentEvidence(item) })
+            box.addView(card, LinearLayout.LayoutParams(-1, ViewGroup.LayoutParams.WRAP_CONTENT).apply {
+                bottomMargin = dp(8)
+            })
+        }
+        val dialog = AlertDialog.Builder(this)
+            .setTitle("Supplier fulfilment evidence")
+            .setView(ScrollView(this).apply { addView(box) })
+            .setNegativeButton("বন্ধ", null)
+            .setPositiveButton("＋ Evidence file যোগ করুন") { _, _ -> pickFulfillmentEvidence(row) }
+            .create()
+        dialog.show()
+    }
+
+    private fun pickFulfillmentEvidence(row: SupplierOrderQueueItem) {
+        pendingEvidenceRow = row
+        val intent = Intent(Intent.ACTION_OPEN_DOCUMENT).apply {
+            addCategory(Intent.CATEGORY_OPENABLE)
+            type = "*/*"
+            putExtra(Intent.EXTRA_MIME_TYPES, arrayOf(
+                "application/pdf", "image/jpeg", "image/png", "image/webp", "text/csv", "text/plain"
+            ))
+        }
+        startActivityForResult(intent, REQUEST_SUPPLIER_EVIDENCE)
+    }
+
+    @Deprecated("Legacy document picker retained for minSdk compatibility")
+    override fun onActivityResult(requestCode: Int, resultCode: Int, data: Intent?) {
+        super.onActivityResult(requestCode, resultCode, data)
+        if (requestCode != REQUEST_SUPPLIER_EVIDENCE || resultCode != RESULT_OK) return
+        val uri = data?.data ?: return
+        val row = pendingEvidenceRow ?: return
+        scope.launch {
+            runCatching { withContext(Dispatchers.IO) { readSupplierEvidence(uri) } }
+                .onSuccess { selected ->
+                    showUploadFulfillmentEvidenceDialog(row, selected.first, selected.second, selected.third)
+                }
+                .onFailure { failure ->
+                    status.text = failure.message ?: "Evidence file পড়া যায়নি।"
+                }
+        }
+    }
+
+    private fun readSupplierEvidence(uri: Uri): Triple<ByteArray, String, String> {
+        val name = contentResolver.query(
+            uri, arrayOf(OpenableColumns.DISPLAY_NAME), null, null, null
+        )?.use { cursor ->
+            if (cursor.moveToFirst()) cursor.getString(0) else null
+        }?.takeIf(String::isNotBlank) ?: "supplier-evidence"
+        require(name.length <= 240) { "Evidence filename সর্বোচ্চ ২৪০ অক্ষর হতে পারবে।" }
+        val mime = contentResolver.getType(uri)?.lowercase(Locale.ROOT).orEmpty()
+        require(mime in setOf("application/pdf", "image/jpeg", "image/png", "image/webp", "text/csv", "text/plain")) {
+            "শুধু PDF, JPEG, PNG, WebP, CSV বা text evidence গ্রহণযোগ্য।"
+        }
+        val input = contentResolver.openInputStream(uri) ?: error("Evidence file পড়া যায়নি।")
+        val bytes = input.use { stream ->
+            val output = java.io.ByteArrayOutputStream()
+            val buffer = ByteArray(8 * 1024)
+            var total = 0
+            while (true) {
+                val count = stream.read(buffer)
+                if (count < 0) break
+                total += count
+                require(total <= 10 * 1024 * 1024) { "Evidence file সর্বোচ্চ ১০ MB হতে পারবে।" }
+                output.write(buffer, 0, count)
+            }
+            output.toByteArray()
+        }
+        return Triple(bytes, name, mime)
+    }
+
+    private fun showUploadFulfillmentEvidenceDialog(
+        row: SupplierOrderQueueItem,
+        bytes: ByteArray,
+        fileName: String,
+        mimeType: String
+    ) {
+        val type = Spinner(this).apply {
+            adapter = adapter(listOf(
+                "Packing list", "Supplier invoice", "Dispatch proof",
+                "Courier receipt", "Delivery proof", "Return proof", "Other"
+            ))
+        }
+        val note = EditText(this).apply {
+            hint = "Evidence note (ঐচ্ছিক)"
+            minLines = 2
+            maxLines = 4
+        }
+        val form = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            setPadding(dp(18), dp(8), dp(18), dp(8))
+            addView(text("$fileName • $mimeType • ${bytes.size} bytes", 12f, MUTED))
+            addView(type)
+            addView(note)
+        }
+        val dialog = AlertDialog.Builder(this)
+            .setTitle("Evidence upload confirmation")
+            .setView(form)
+            .setNegativeButton("বাতিল", null)
+            .setPositiveButton("Upload & verify", null)
+            .create()
+        dialog.setOnShowListener {
+            dialog.getButton(AlertDialog.BUTTON_POSITIVE).setOnClickListener { saveButton ->
+                val noteValue = note.text.toString().trim()
+                if (noteValue.length > 2000) {
+                    note.error = "সর্বোচ্চ ২,০০০ অক্ষর।"
+                    return@setOnClickListener
+                }
+                val evidenceType = when (type.selectedItemPosition) {
+                    0 -> "packing_list"
+                    1 -> "supplier_invoice"
+                    2 -> "dispatch_proof"
+                    3 -> "courier_receipt"
+                    4 -> "delivery_proof"
+                    5 -> "return_proof"
+                    else -> "other"
+                }
+                saveButton.isEnabled = false
+                scope.launch {
+                    runCatching {
+                        requireNotNull(app.supplierOrderRepository).uploadFulfillmentEvidence(
+                            orderId = row.orderId,
+                            supplierId = row.supplierId,
+                            supplierOrderId = row.supplierOrderId,
+                            fileName = fileName,
+                            mimeType = mimeType,
+                            bytes = bytes,
+                            evidenceType = evidenceType,
+                            note = noteValue
+                        )
+                    }.onSuccess {
+                        dialog.dismiss()
+                        status.text = "Supplier fulfilment evidence upload ও SHA-256 verification সম্পন্ন হয়েছে।"
+                        showFulfillmentEvidence(row)
+                    }.onFailure { failure ->
+                        saveButton.isEnabled = true
+                        status.text = "Evidence upload/verification ব্যর্থ: ${failure.message ?: "অজানা সমস্যা"}"
+                    }
+                }
+            }
+        }
+        dialog.show()
+    }
+
+    private fun openFulfillmentEvidence(item: SupplierFulfillmentEvidence) {
+        scope.launch {
+            runCatching {
+                val url = requireNotNull(app.supplierOrderRepository)
+                    .createFulfillmentEvidenceSignedUrl(item.storageObjectPath)
+                startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(url)))
+            }.onFailure { failure ->
+                status.text = "Private evidence খোলা যায়নি: ${failure.message ?: "অজানা সমস্যা"}"
+            }
+        }
+    }
+
     private fun canForwardToSupplier(row: SupplierOrderQueueItem): Boolean {
         val customerStatus = row.orderStatus.trim().lowercase()
         val terminal = customerStatus in setOf("cancelled", "canceled", "returned", "delivered", "completed", "refunded")
@@ -486,6 +693,7 @@ class SupplierOrdersActivity : Activity() {
 
     private companion object {
         const val PAGE_SIZE = 50
+        const val REQUEST_SUPPLIER_EVIDENCE = 5110
         val INK = AdminDesignTokens.light.textPrimary
         val MUTED = AdminDesignTokens.light.textSecondary
         val BACKGROUND = AdminDesignTokens.light.canvas
