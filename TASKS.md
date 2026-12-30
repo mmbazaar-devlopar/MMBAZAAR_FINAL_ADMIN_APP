@@ -294,3 +294,12 @@ Status: source CODE COMPLETE / NOT VERIFIED; migration NOT APPLIED.
 - [ ] Verify three-sector code/data/function/permission/failure isolation and preserve financial separation.
 - [ ] Establish evidence-backed monitoring, backup/recovery, rollback and operational support readiness.
 - [ ] Do not declare production-ready or publish a release until every critical acceptance gate passes and required owner release approval is obtained.
+
+## Production readiness workstream (2026-12-30)
+
+- [ ] Map every capability in docs/COMPLETE_CAPABILITY_CATALOG.md to a unique tracker ID, owner, dependencies, permission, backend contract and acceptance evidence.
+- [ ] Complete active modules as end-to-end vertical slices, including real data behavior, server-side authorization, lifecycle/error states, audit and idempotency where applicable.
+- [ ] Run and record relevant unit, integration, RLS/permission, regression, lint/static-analysis, compile and build checks.
+- [ ] Verify three-sector code/data/function/permission/failure isolation and preserve financial separation.
+- [ ] Establish evidence-backed monitoring, backup/recovery, rollback and operational support readiness.
+- [ ] Do not declare production-ready or publish a release until every critical acceptance gate passes and required owner release approval is obtained.
