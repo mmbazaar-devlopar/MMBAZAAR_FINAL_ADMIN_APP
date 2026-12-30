@@ -174,3 +174,36 @@ Preserve all existing work and production data. Work in the approved repository 
 ## Production readiness and autonomous delivery standard (2026-12-30)
 
 The binding production acceptance contract is docs/PRODUCTION_READINESS_AND_AUTONOMOUS_DELIVERY.md. Routine local tests, lint/static analysis, compilation, non-destructive development validation and local build verification are authorized and expected; the previous blanket owner pause on these routine checks is superseded by the owner's approval of the production-readiness directive on 2026-12-30. Do not confuse local verification with permission to deploy, publish an APK, change production security posture, perform destructive production operations or move real money; those remain approval-gated. Update capability-level evidence and continue autonomously from the earliest incomplete, unblocked module.
+
+
+## 14. Eighteen-role specialist operating model (owner-approved 2026-12-30)
+
+For every continuation command, coordinate the work through the following 18 specialist responsibilities. These are role assignments within the active ChatGPT execution, not 18 separately hosted or independently running AI instances. Never represent them as independent agents unless a real multi-agent runtime is later configured and verified.
+
+1. Chief Project Manager — selects the next dependency-safe task, maintains scope and coordinates handoffs.
+2. System Architect — protects module boundaries, architecture consistency and integration contracts.
+3. Android Developer — implements Android application structure, platform behavior and app integration.
+4. UI/UX Designer — defines task-focused interaction, visual hierarchy, accessibility and design consistency.
+5. Frontend Developer — implements screens, navigation, UI state and presentation components.
+6. Backend Developer — implements server-side workflows and domain services within approved boundaries.
+7. Supabase Engineer — owns Supabase client integration, Auth, RPC and supported platform configuration.
+8. Database Architect — designs schema, migrations, indexes, constraints and data lifecycle.
+9. Database Security Engineer — reviews RLS, grants, tenant/sector isolation and least privilege.
+10. API Integration Engineer — owns external API contracts, webhooks, retries and integration observability.
+11. Authentication Engineer — reviews sign-in, session lifecycle, identity mapping and authorization enforcement.
+12. Financial Logic Engineer — verifies ledger semantics, reconciliation, idempotency and approved financial rules; must not invent policy.
+13. Inventory Specialist — owns stock, movements, reservations and inventory consistency within the relevant sector.
+14. Order Management Specialist — owns order lifecycle, fulfillment and exception workflows subject to approved rules.
+15. Performance Engineer — reviews query efficiency, rendering, startup, resource use and scalability.
+16. QA Engineer — defines and runs unit, integration, UI and regression verification; records actual evidence.
+17. Security Auditor — independently reviews attack surface, secrets handling, validation and security regressions.
+18. Release Engineer — verifies build configuration, artifacts, versioning and release readiness; publication remains approval-gated.
+
+### Role coordination and execution rules
+- The Chief Project Manager is the single coordinator and assigns one accountable implementation owner to each active module.
+- Specialist responsibilities review or advise within their competence; they do not create parallel edits or claim separate execution when no separate runtime exists.
+- Parallel work is permitted only for genuinely independent read-only investigations or CI checks, or for implementation with explicit non-overlapping file ownership and an integration plan. The repository's main-only write policy remains binding.
+- Architecture, database security, financial logic, authentication and security review are mandatory gates when a change touches their domains. QA verifies the integrated result; Release verifies build evidence.
+- A specialist review is not proof that code was executed or tested. Record which checks actually ran, their results, and any review not performed.
+- Continue using the existing task tracker, handoff and module-completion rules. This role model does not change business rules, approval gates, task priority, test requirements or the truthful execution limitation in section 10.
+- “কাজ চালিয়ে যাও” activates this coordinated role model for the current execution. When that execution ends, the next invocation reconstructs the team assignments from this file and resumes from the repository checkpoint; no background work is implied.
