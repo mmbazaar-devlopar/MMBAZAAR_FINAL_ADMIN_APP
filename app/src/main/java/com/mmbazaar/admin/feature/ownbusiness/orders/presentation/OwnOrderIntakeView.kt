@@ -67,6 +67,7 @@ class OwnOrderIntakeView(
             13f, MUTED
         ), spaced())
         content.addView(status, spaced())
+        content.addView(button("ক্যাটালগ আবার লোড করুন") { actions.loadProducts() }, spaced())
         section("১. গ্রাহকের তথ্য")
         field("গ্রাহকের নাম", customerName)
         field("ফোন নম্বর", phone)
