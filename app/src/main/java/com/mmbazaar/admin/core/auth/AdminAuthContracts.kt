@@ -6,10 +6,22 @@ import com.mmbazaar.admin.core.security.AdminPrincipal
  * Minimal auth transport boundary. Implementations own token storage/refresh and must
  * never expose refresh tokens to Presentation or feature code.
  */
+data class AdminSessionInfo(
+    val sessionId: String,
+    val issuedAtEpochSeconds: Long,
+    val expiresAtEpochSeconds: Long,
+    val assuranceLevel: String,
+    val authenticationMethods: List<String>
+)
+
 interface AdminAuthGateway {
     suspend fun signIn(email: String, password: String): String
     suspend fun currentUserId(): String?
     suspend fun signOut()
+    suspend fun currentSessionInfo(): AdminSessionInfo? = null
+    suspend fun signOutOtherSessions() {
+        throw UnsupportedOperationException("Other-session revocation is not supported by this auth adapter")
+    }
 }
 
 /**
