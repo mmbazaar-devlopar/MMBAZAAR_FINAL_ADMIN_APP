@@ -1,5 +1,7 @@
 package com.mmbazaar.admin
 
+import com.mmbazaar.admin.core.design.AdminDesignTokens
+
 import android.app.Activity
 import android.content.Intent
 import android.graphics.Color
@@ -91,8 +93,8 @@ class GlobalOverviewActivity : Activity() {
     private fun dp(value: Int) = (value * resources.displayMetrics.density).toInt()
 
     private companion object {
-        val INK = Color.rgb(15, 23, 42)
-        val MUTED = Color.rgb(71, 85, 105)
-        val BACKGROUND = Color.rgb(246, 248, 251)
+        val INK = AdminDesignTokens.light.textPrimary
+        val MUTED = AdminDesignTokens.light.textSecondary
+        val BACKGROUND = AdminDesignTokens.light.canvas
     }
 }
