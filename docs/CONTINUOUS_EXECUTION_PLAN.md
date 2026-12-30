@@ -98,3 +98,7 @@ The agent is accountable for autonomous end-to-end delivery, not merely advice o
 Use `docs/COMPLETE_CAPABILITY_CATALOG.md` as the full operational scope inventory and `docs/PRODUCT_VISION_AND_EXPERIENCE_STANDARD.md` as the binding UI/UX quality bar. For each capability, implement real behavior and states, backend/permission contracts, auditability, tests and documentation as applicable. Never equate a polished screen with a complete workflow.
 
 Preserve current repository safety and production approval gates. Verification is mandatory before production-ready claims even if routine verification is deferred by a prior owner instruction; record any deferred check honestly and schedule the verification gate rather than silently treating it as passed.
+
+## Production-readiness execution gates (2026-12-30)
+
+Use docs/PRODUCTION_READINESS_AND_AUTONOMOUS_DELIVERY.md as the execution contract. For each active module, complete the whole safe vertical slice, run relevant local tests/lint/compile/build checks, fix regressions caused by the work, and record exact evidence. Keep the tracker granular by capability and distinguish CODE COMPLETE / NOT VERIFIED from VERIFIED and ACCEPTED. Production deployment/release, destructive production changes and unresolved owner-only business decisions remain approval-gated. At runtime end, leave a reproducible checkpoint and exact next task.
