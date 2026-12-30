@@ -16,6 +16,7 @@ import com.mmbazaar.admin.feature.ownbusiness.finance.domain.OwnStatementImportR
 import com.mmbazaar.admin.feature.ownbusiness.finance.domain.OwnStatementImportSummary
 import com.mmbazaar.admin.feature.ownbusiness.finance.domain.OwnStatementCollisionGroup
 import com.mmbazaar.admin.feature.ownbusiness.finance.domain.OwnStatementEvidence
+import com.mmbazaar.admin.feature.ownbusiness.finance.domain.OwnStatementEvidenceRetentionPolicy
 import com.mmbazaar.admin.feature.ownbusiness.finance.data.OwnStatementCsvParser
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
@@ -67,8 +68,13 @@ data class OwnFinanceState(
     val statementCollisionRetryFingerprint: String? = null,
     val statementEvidenceLoading: Boolean = false,
     val statementEvidenceUploading: Boolean = false,
+    val statementEvidenceSaving: Boolean = false,
     val statementEvidence: List<OwnStatementEvidence> = emptyList(),
     val statementEvidenceError: String? = null,
+    val statementEvidenceRetentionLoading: Boolean = false,
+    val statementEvidenceRetentionSaving: Boolean = false,
+    val statementEvidenceRetentionPolicy: OwnStatementEvidenceRetentionPolicy? = null,
+    val statementEvidenceRetentionError: String? = null,
     val cashMovementSaving: Boolean = false,
     val cashMovementError: String? = null,
     val cashMovementRetryRequestId: String? = null,
@@ -578,6 +584,110 @@ class OwnFinanceController(private val repository: OwnExpenseRepository, private
     }
 
 
+
+
+    fun reviewStatementEvidence(evidence: OwnStatementEvidence, decision: String, reason: String) {
+        if (evidence.status != "submitted" || decision !in setOf("accepted", "rejected")) return
+        changeStatementEvidenceStatus(evidence, decision, reason)
+    }
+
+    fun archiveStatementEvidence(evidence: OwnStatementEvidence, reason: String) {
+        if (evidence.status !in setOf("accepted", "rejected")) return
+        changeStatementEvidenceStatus(evidence, "archived", reason)
+    }
+
+    fun restoreStatementEvidence(evidence: OwnStatementEvidence, reason: String) {
+        if (evidence.status != "archived") return
+        changeStatementEvidenceStatus(evidence, "restored", reason)
+    }
+
+    private fun changeStatementEvidenceStatus(evidence: OwnStatementEvidence, action: String, reason: String) {
+        val cleanReason = reason.trim()
+        val minimum = if (action in setOf("archived", "restored")) 10 else 4
+        if (cleanReason.length !in minimum..2000 || mutable.value.statementEvidenceSaving) {
+            mutable.value = mutable.value.copy(statementEvidenceError = "Evidence decision reason সঠিকভাবে লিখুন।")
+            return
+        }
+        val expected = evidence.status
+        val fingerprint = "${evidence.evidenceId}|$expected|$action|$cleanReason"
+        val requestId = java.util.UUID.nameUUIDFromBytes(fingerprint.toByteArray(Charsets.UTF_8)).toString()
+        mutable.value = mutable.value.copy(statementEvidenceSaving = true, statementEvidenceError = null)
+        scope.launch {
+            try {
+                when (action) {
+                    "accepted", "rejected" -> repository.reviewStatementEvidence(requestId, evidence.evidenceId, expected, action, cleanReason)
+                    "archived" -> repository.archiveStatementEvidence(requestId, evidence.evidenceId, expected, cleanReason)
+                    "restored" -> repository.restoreStatementEvidence(requestId, evidence.evidenceId, cleanReason)
+                }
+                mutable.value = mutable.value.copy(statementEvidenceSaving = false, statementEvidenceError = null)
+                loadStatementEvidence(evidence.importId)
+            } catch (cancelled: CancellationException) {
+                mutable.value = mutable.value.copy(statementEvidenceSaving = false)
+                throw cancelled
+            } catch (failure: Exception) {
+                mutable.value = mutable.value.copy(
+                    statementEvidenceSaving = false,
+                    statementEvidenceError = failure.message ?: "Evidence review decision সংরক্ষণ করা যায়নি।"
+                )
+            }
+        }
+    }
+
+    fun loadStatementEvidenceRetentionPolicy() {
+        if (mutable.value.statementEvidenceRetentionLoading) return
+        mutable.value = mutable.value.copy(statementEvidenceRetentionLoading = true, statementEvidenceRetentionError = null)
+        scope.launch {
+            try {
+                val policy = repository.fetchStatementEvidenceRetentionPolicy()
+                mutable.value = mutable.value.copy(
+                    statementEvidenceRetentionLoading = false,
+                    statementEvidenceRetentionPolicy = policy,
+                    statementEvidenceRetentionError = null
+                )
+            } catch (cancelled: CancellationException) {
+                mutable.value = mutable.value.copy(statementEvidenceRetentionLoading = false)
+                throw cancelled
+            } catch (failure: Exception) {
+                mutable.value = mutable.value.copy(
+                    statementEvidenceRetentionLoading = false,
+                    statementEvidenceRetentionError = failure.message ?: "Evidence retention policy লোড করা যায়নি।"
+                )
+            }
+        }
+    }
+
+    fun setStatementEvidenceRetentionPolicy(daysText: String, reason: String) {
+        val days = daysText.trim().toIntOrNull()
+        val cleanReason = reason.trim()
+        if (days == null || days !in 1..36500 || cleanReason.length !in 10..2000 ||
+            mutable.value.statementEvidenceRetentionSaving
+        ) {
+            mutable.value = mutable.value.copy(statementEvidenceRetentionError = "Retention days ১–৩৬,৫০০ এবং reason কমপক্ষে ১০ অক্ষরের হতে হবে।")
+            return
+        }
+        val requestId = java.util.UUID.nameUUIDFromBytes(
+            "$days|$cleanReason".toByteArray(Charsets.UTF_8)
+        ).toString()
+        mutable.value = mutable.value.copy(
+            statementEvidenceRetentionSaving = true,
+            statementEvidenceRetentionError = null
+        )
+        scope.launch {
+            try {
+                repository.setStatementEvidenceRetentionPolicy(requestId, days, cleanReason)
+                mutable.value = mutable.value.copy(statementEvidenceRetentionSaving = false)
+                loadStatementEvidenceRetentionPolicy()
+            } catch (cancelled: CancellationException) {
+                mutable.value = mutable.value.copy(statementEvidenceRetentionSaving = false)
+                throw cancelled
+            } catch (failure: Exception) {
+                mutable.value = mutable.value.copy(
+                    statementEvidenceRetentionSaving = false,
+                    statementEvidenceRetentionError = failure.message ?: "Retention policy সংরক্ষণ করা যায়নি।"
+                )
+            }
+        }
+    }
 
     fun loadStatementEvidence(importId: String) {
         if (importId.isBlank() || mutable.value.statementEvidenceLoading) return
