@@ -369,6 +369,9 @@ class SupabaseAuthClient(
                 pathAndQuery = "/rest/v1/rpc/admin_get_security_events",
                 body = JSONObject().put("p_limit", limit).toString()
             ) ?: return@withLock emptyList()
+            if (response.statusCode !in 200..299) {
+                throw SupabaseHttpException(response.statusCode, "Security audit history could not be loaded")
+            }
             val rows = JSONObject(response.body).optJSONArray("events") ?: JSONArray()
             buildList {
                 for (index in 0 until rows.length()) {
