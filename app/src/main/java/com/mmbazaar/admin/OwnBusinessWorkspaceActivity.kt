@@ -3,13 +3,17 @@ package com.mmbazaar.admin
 import com.mmbazaar.admin.core.design.AdminDesignTokens
 
 import android.app.Activity
+import android.app.Dialog
 import android.content.Intent
 import android.graphics.Color
+import android.graphics.drawable.ColorDrawable
 import android.os.Bundle
+import android.view.Gravity
+import android.view.WindowManager
 import android.widget.Button
 import android.widget.HorizontalScrollView
-import android.widget.PopupMenu
 import android.widget.LinearLayout
+import android.widget.ScrollView
 import android.widget.TextView
 import com.mmbazaar.admin.core.auth.AdminSessionState
 import com.mmbazaar.admin.core.security.AdminAccessPolicy
@@ -167,40 +171,114 @@ class OwnBusinessWorkspaceActivity : Activity() {
     }
 
     private fun showManagementMenu(anchor: android.view.View) {
-        val menu = PopupMenu(this, anchor)
-        menu.menu.add(0, 1, 0, "ড্যাশবোর্ড / মনিটরিং")
+        val palette = AdminDesignTokens.light
+        val drawer = Dialog(this)
+        val scroll = ScrollView(this).apply {
+            isFillViewport = true
+            setBackgroundColor(palette.surface)
+        }
+        val content = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            setPadding(dp(20), dp(24), dp(16), dp(24))
+        }
+        content.addView(text("MM BAZAAR", 11f, palette.textTertiary, true))
+        content.addView(text("OWN BUSINESS", 20f, palette.own, true).apply {
+            setPadding(0, dp(5), 0, dp(5))
+        })
+        content.addView(text("নিজস্ব ব্যবসার পরিচালনা", 12f, palette.textSecondary).apply {
+            setPadding(0, 0, 0, dp(22))
+        })
+        drawerSection(content, "OVERVIEW")
+        drawerItem(content, "ড্যাশবোর্ড", "own.dashboard.open", true) {
+            drawer.dismiss()
+            showDashboard()
+        }
+        drawerSection(content, "BUSINESS OPERATIONS")
         if (menuAllowed(AdminAction.MANAGE_PRODUCTS)) {
-            menu.menu.add(0, 2, 1, "পণ্য ব্যবস্থাপনা")
-            menu.menu.add(0, 3, 2, "স্টক ব্যবস্থাপনা")
-            menu.menu.add(0, 4, 3, "ক্রয় ব্যবস্থাপনা")
+            drawerItem(content, "পণ্য ব্যবস্থাপনা", "own.products.open") { drawer.dismiss(); showProducts() }
+            drawerItem(content, "স্টক ব্যবস্থাপনা", "own.inventory.open") { drawer.dismiss(); showInventory() }
+            drawerItem(content, "ক্রয় ব্যবস্থাপনা", "own.purchases.open") { drawer.dismiss(); showPurchases() }
         }
         if (menuAllowed(AdminAction.MANAGE_ORDERS)) {
-            menu.menu.add(0, 5, 4, "অর্ডার ব্যবস্থাপনা")
-            menu.menu.add(0, 6, 5, "গ্রাহক তালিকা")
+            drawerItem(content, "অর্ডার ব্যবস্থাপনা", "own.orders.open") { drawer.dismiss(); showOrders() }
+            drawerItem(content, "গ্রাহক তালিকা", "own.customers.open") { drawer.dismiss(); showCustomers() }
         }
         if (menuAllowed(AdminAction.MANAGE_FINANCE)) {
-            menu.menu.add(0, 7, 6, "ফাইন্যান্স ও খরচ")
+            drawerSection(content, "FINANCE")
+            drawerItem(content, "ফাইন্যান্স ও খরচ", "own.finance.open") { drawer.dismiss(); showFinance() }
         }
-        menu.menu.add(0, 8, 7, "ব্যবসার সেক্টর পরিবর্তন")
-        menu.menu.add(0, 9, 8, "সাইন আউট")
-        menu.setOnMenuItemClickListener { item ->
-            when (item.itemId) {
-                1 -> showDashboard()
-                2 -> showProducts()
-                3 -> showInventory()
-                4 -> showPurchases()
-                5 -> showOrders()
-                6 -> showCustomers()
-                7 -> showFinance()
-                8 -> {
-                    startActivity(Intent(this, BusinessSectorActivity::class.java))
-                    finish()
-                }
-                9 -> signOut()
+        content.addView(android.view.View(this).apply {
+            setBackgroundColor(palette.divider)
+        }, LinearLayout.LayoutParams(-1, dp(1)).apply {
+            topMargin = dp(18)
+            bottomMargin = dp(14)
+        })
+        drawerItem(content, "ব্যবসার অ্যাপ নির্বাচন", "own.parent_launcher.open") {
+            drawer.dismiss()
+            startActivity(Intent(this, BusinessSectorActivity::class.java))
+            finish()
+        }
+        drawerItem(content, "সাইন আউট", "own.auth.sign_out", destructive = true) {
+            drawer.dismiss()
+            signOut()
+        }
+        scroll.addView(content)
+        drawer.setContentView(scroll)
+        drawer.window?.setBackgroundDrawable(ColorDrawable(Color.TRANSPARENT))
+        drawer.setOnShowListener {
+            drawer.window?.apply {
+                setLayout(dp(312), WindowManager.LayoutParams.MATCH_PARENT)
+                setGravity(Gravity.START)
+                addFlags(WindowManager.LayoutParams.FLAG_DIM_BEHIND)
+                attributes = attributes.apply { dimAmount = 0.42f }
             }
-            true
         }
-        menu.show()
+        drawer.show()
+        drawer.window?.setLayout(dp(312), WindowManager.LayoutParams.MATCH_PARENT)
+        drawer.window?.setGravity(Gravity.START)
+    }
+
+    private fun drawerSection(parent: LinearLayout, title: String) {
+        parent.addView(text(title, 10f, AdminDesignTokens.light.textTertiary, true).apply {
+            letterSpacing = .08f
+            setPadding(dp(2), dp(10), 0, dp(7))
+        })
+    }
+
+    private fun drawerItem(
+        parent: LinearLayout,
+        title: String,
+        actionId: String,
+        selected: Boolean = false,
+        destructive: Boolean = false,
+        onClick: () -> Unit
+    ) {
+        val palette = AdminDesignTokens.light
+        parent.addView(TextView(this).apply {
+            text = title
+            textSize = 14f
+            setTextColor(
+                when {
+                    destructive -> AdminDesignTokens.Status.error
+                    selected -> palette.own
+                    else -> palette.textPrimary
+                }
+            )
+            typeface = if (selected) android.graphics.Typeface.DEFAULT_BOLD else android.graphics.Typeface.DEFAULT
+            gravity = Gravity.CENTER_VERTICAL
+            minHeight = dp(AdminDesignTokens.Layout.touchTargetMinDp)
+            setPadding(dp(12), 0, dp(10), 0)
+            contentDescription = title
+            tag = actionId
+            isClickable = true
+            isFocusable = true
+            background = android.util.TypedValue().let {
+                val value = android.util.TypedValue()
+                theme.resolveAttribute(android.R.attr.selectableItemBackground, value, true)
+                if (value.resourceId != 0) getDrawable(value.resourceId) else ColorDrawable(Color.TRANSPARENT)
+            }
+            setOnClickListener { onClick() }
+        }, LinearLayout.LayoutParams(-1, dp(AdminDesignTokens.Layout.touchTargetMinDp)))
     }
 
     private fun observeFeatureStates() {
