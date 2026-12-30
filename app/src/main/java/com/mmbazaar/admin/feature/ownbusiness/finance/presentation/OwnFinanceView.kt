@@ -360,7 +360,7 @@ class OwnFinanceView(context: Context, private val actions: Actions) : ScrollVie
         val orderId = inputField("Own order ID")
         val amount = inputField("সংগ্রহের পরিমাণ (৳)", InputType.TYPE_CLASS_NUMBER or InputType.TYPE_NUMBER_FLAG_DECIMAL)
         val method = inputField("পেমেন্টের মাধ্যম (Cash / bKash / Nagad)")
-        val channels = listOf("cash", "cod_cash", "bank", "mobile_wallet", "card", "other")
+        val channels = listOf("cash", "cod_cash", "cod_courier", "bank", "mobile_wallet", "card", "other")
         val channel = android.widget.Spinner(context).apply {
             adapter = android.widget.ArrayAdapter(context, android.R.layout.simple_spinner_dropdown_item, channels)
         }
