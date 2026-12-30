@@ -6,6 +6,7 @@ import android.graphics.Typeface
 import android.view.ViewGroup
 import android.widget.ArrayAdapter
 import android.widget.Button
+import android.widget.CheckBox
 import android.widget.EditText
 import android.widget.LinearLayout
 import android.widget.ScrollView
@@ -13,6 +14,7 @@ import android.widget.Spinner
 import android.widget.TextView
 import com.mmbazaar.admin.core.design.AdminDesignTokens
 import com.mmbazaar.admin.feature.ownbusiness.finance.domain.OwnStatementImport
+import com.mmbazaar.admin.feature.ownbusiness.finance.domain.OwnSettlementAllocationRequest
 import java.text.NumberFormat
 import java.util.Locale
 
@@ -26,6 +28,7 @@ class OwnStatementImportView(
         fun pickFile()
         fun importFile(bytes: ByteArray, fileName: String, channel: String, provider: String, accountReference: String)
         fun loadImport(importId: String)
+        fun recordSettlement(channel: String, provider: String, batchReference: String, fee: String, actualReceived: String, reason: String, items: List<OwnSettlementAllocationRequest>)
     }
 
     private val body = LinearLayout(context).apply {
@@ -46,6 +49,11 @@ class OwnStatementImportView(
     }
     private val importId = input("Existing import ID দিয়ে history খুলুন")
     private val rows = LinearLayout(context).apply { orientation = LinearLayout.VERTICAL }
+    private val batchReference = input("Settlement batch reference")
+    private val feeAmount = input("Recorded fee amount (৳)").apply { setText("0") }
+    private val actualReceived = input("Actual received amount (৳)")
+    private val settlementReason = input("Settlement / variance reason")
+    private val selectedAllocations = linkedMapOf<String, Pair<String, EditText>>()
     private var selectedBytes: ByteArray? = null
     private var selectedFileName: String = ""
 
@@ -132,6 +140,8 @@ class OwnStatementImportView(
                 setStroke(dp(1), AdminDesignTokens.light.border)
             }
         }, spaced())
+        latestImport = imported
+        selectedAllocations.clear()
         imported.rows.forEach { row ->
             val card = LinearLayout(context).apply {
                 orientation = LinearLayout.VERTICAL
@@ -155,13 +165,70 @@ class OwnStatementImportView(
                     11f, AdminDesignTokens.Status.warning
                 ))
             }
+
+            if (row.matchStatus == "matched_candidate" && row.candidateCollectionId != null && row.candidateRemainingAmount != null) {
+                val amountField = input("Allocation amount (৳)").apply {
+                    setText(row.amount.min(row.candidateRemainingAmount).toPlainString())
+                }
+                val check = CheckBox(context).apply {
+                    text = "এই collection settlement batch-এ অন্তর্ভুক্ত করুন"
+                    setOnCheckedChangeListener { _, checked ->
+                        if (checked) selectedAllocations[row.rowId] = row.candidateCollectionId to amountField
+                        else selectedAllocations.remove(row.rowId)
+                    }
+                }
+                card.addView(check)
+                card.addView(amountField)
+            }
             if (row.matchNote.isNotBlank()) card.addView(text(row.matchNote, 11f, MUTED))
             rows.addView(card, spaced())
         }
-        rows.addView(text(
-            "পরবর্তী ধাপ: finance operator বিদ্যমান settlement form-এ actual received amount, fee ও selected collection allocation নিশ্চিত করবেন। এই screen কোনো allocation বা payment posting করে না।",
-            12f, AdminDesignTokens.Status.warning
-        ), spaced())
+        rows.addView(text("Review candidates কেবল reference match; settlement batch সংরক্ষণ না হওয়া পর্যন্ত collection unsettled থাকবে।", 12f, AdminDesignTokens.Status.warning), spaced())
+        rows.addView(text("Explicit settlement form", 18f, INK, true), spaced())
+        rows.addView(batchReference, spaced())
+        rows.addView(feeAmount, spaced())
+        rows.addView(actualReceived, spaced())
+        rows.addView(settlementReason, spaced())
+        rows.addView(button("Selected rows দিয়ে settlement batch সংরক্ষণ") { submitSelectedSettlement() }, spaced())
+    }
+
+    private var latestImport: OwnStatementImport? = null
+
+    private fun submitSelectedSettlement() {
+        val imported = latestImport ?: return
+        val selected = selectedAllocations.values.toList()
+        if (selected.isEmpty()) {
+            status.text = "কমপক্ষে একটি matched candidate row নির্বাচন করুন।"
+            status.setTextColor(DANGER)
+            return
+        }
+        if (selected.map { it.first }.distinct().size != selected.size) {
+            status.text = "একই collection একাধিক statement row-তে আছে। একটি row নির্বাচন করুন।"
+            status.setTextColor(DANGER)
+            return
+        }
+        val allocations = mutableListOf<OwnSettlementAllocationRequest>()
+        for ((collectionId, amountField) in selected) {
+            val row = imported.rows.firstOrNull { it.candidateCollectionId == collectionId && it.matchStatus == "matched_candidate" }
+            val amount = runCatching { java.math.BigDecimal(amountField.text.toString().trim()) }.getOrNull()
+            val remaining = row?.candidateRemainingAmount
+            if (amount == null || amount <= java.math.BigDecimal.ZERO || remaining == null || amount > remaining || amount.scale() > 2) {
+                status.text = "প্রতিটি allocation positive হতে হবে এবং remaining balance অতিক্রম করতে পারবে না।"
+                status.setTextColor(DANGER)
+                return
+            }
+            allocations.add(OwnSettlementAllocationRequest(collectionId, amount))
+        }
+        val batch = batchReference.text.toString().trim().ifBlank { imported.sourceFileName }
+        val fee = feeAmount.text.toString().trim()
+        val actual = actualReceived.text.toString().trim()
+        val reason = settlementReason.text.toString().trim()
+        if (batch.isBlank() || reason.isBlank()) {
+            status.text = "Batch reference ও reason লিখুন।"
+            status.setTextColor(DANGER)
+            return
+        }
+        actions.recordSettlement(imported.settlementChannel, imported.provider, batch, fee, actual, reason, allocations)
     }
 
     private fun statusLabel(value: String): String = when (value) {
