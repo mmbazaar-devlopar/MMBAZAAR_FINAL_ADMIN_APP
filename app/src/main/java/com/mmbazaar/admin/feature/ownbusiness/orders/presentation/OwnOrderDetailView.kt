@@ -341,7 +341,10 @@ class OwnOrderDetailView(
                 .setNegativeButton("বাতিল", null)
                 .setPositiveButton("Reservation তৈরি") { _, _ -> actions.reserveStock(orderId) }
                 .show()
-        }.apply { isEnabled = !busy && detail.items.isNotEmpty() })
+        }.apply {
+            isEnabled = !busy && detail.items.isNotEmpty() &&
+                detail.lifecycle.status in listOf("pending", "confirmed", "processing", "packed")
+        })
         content.addView(button("Active reservation release") {
             requestReason("Reservation release", "Release-এর কারণ") { actions.releaseStock(orderId, it) }
         }.apply { isEnabled = !busy && detail.stock.reservations.any { it.status == "active" } })
