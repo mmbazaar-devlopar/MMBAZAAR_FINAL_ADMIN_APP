@@ -19,6 +19,9 @@ class ResellerSettlementView(
     private val reload: () -> Unit,
     private val submitDispute: (String?,String?,String,String) -> Unit,
     private val updateDispute: (String,String,String,String) -> Unit,
+    private val registerEvidence: (String,String,String,String,String) -> Unit,
+    private val reviewEvidence: (String,String,String,String) -> Unit,
+    private val loadStatement: (String) -> Unit,
     private val canReview: Boolean
 ) : ScrollView(context) {
     private val body = LinearLayout(context).apply {
@@ -76,6 +79,10 @@ class ResellerSettlementView(
                 if (row.overallocatedConfirmedPayable > BigDecimal.ZERO)
                     "\nAllocation exceeds payable: ৳${money.format(row.overallocatedConfirmedPayable)}" else ""
             ))
+            card.addView(Button(context).apply {
+                text = "Payout evidence যোগ করুন"; isAllCaps = false
+                setOnClickListener { showEvidenceDialog(payout.id) }
+            })
             body.addView(card)
         }
         body.addView(label(
@@ -118,6 +125,57 @@ class ResellerSettlementView(
             })
             body.addView(card)
         }
+        body.addView(sectionTitle("Payout evidence register"))
+        val evidenceRows = state.payoutEvidence?.evidence.orEmpty()
+        if (evidenceRows.isEmpty()) body.addView(label("কোনো payout evidence reference জমা হয়নি।"))
+        evidenceRows.forEach { evidence ->
+            val card = card()
+            card.addView(title("${evidence.evidenceType} · ${evidence.status.uppercase()}"))
+            card.addView(label(
+                "Reseller: ${evidence.resellerName}" +
+                "\nPayout: ${evidence.payoutId}" +
+                "\nReference: ${evidence.referenceValue}" +
+                (if (evidence.description.isBlank()) "" else "\nDescription: ${evidence.description}") +
+                (if (evidence.storageObjectPath.isBlank()) "" else "\nPrivate object: ${evidence.storageObjectPath}") +
+                (if (evidence.reviewNote.isBlank()) "" else "\nReview: ${evidence.reviewNote}") +
+                "\nSubmitted: ${evidence.createdAt}"
+            ))
+            evidence.events.forEach { event ->
+                card.addView(label("${event.eventType}: ${event.previousStatus} → ${event.newStatus} · ${event.createdAt}"))
+            }
+            if (canReview && evidence.status == "submitted") {
+                card.addView(Button(context).apply {
+                    text = "Evidence গ্রহণ"; isAllCaps = false
+                    setOnClickListener { showEvidenceDecision(evidence.id,"accepted") }
+                })
+                card.addView(Button(context).apply {
+                    text = "Evidence প্রত্যাখ্যান"; isAllCaps = false
+                    setOnClickListener { showEvidenceDecision(evidence.id,"rejected") }
+                })
+            }
+            body.addView(card)
+        }
+        if (state.payoutEvidence?.truncated == true) body.addView(label("সর্বশেষ ৫০০টি evidence record দেখানো হয়েছে।"))
+        state.statement?.let { statement ->
+            body.addView(sectionTitle("Settlement statement · ${statement.resellerName}"))
+            body.addView(label(
+                "Confirmed payable: ৳${money.format(statement.confirmedPayableTotal)}" +
+                "\nRecorded payout: ৳${money.format(statement.recordedPayoutTotal)}" +
+                "\nRecords: ${statement.recordCount} · Generated: ${statement.generatedAt}" +
+                "\n${statement.disclaimer}"
+            ))
+            statement.entries.forEach { entry ->
+                body.addView(card().apply {
+                    addView(title("${entry.entryType.uppercase()} · ৳${money.format(entry.amount)}"))
+                    addView(label(
+                        "${entry.entryAt} · ${entry.reference}" +
+                        "\nConfirmed: ${entry.confirmed} · Allocated: ৳${money.format(entry.allocatedAmount)}" +
+                        (if (entry.description.isBlank()) "" else "\n${entry.description}") +
+                        "\nRecord: ${entry.recordId}"
+                    ))
+                })
+            }
+        }
         body.addView(sectionTitle("Settlement dispute queue"))
         val disputes = state.disputes?.disputes.orEmpty()
         if (disputes.isEmpty()) body.addView(label("কোনো settlement dispute জমা হয়নি।"))
@@ -156,6 +214,37 @@ class ResellerSettlementView(
             body.addView(card)
         }
         if (state.disputes?.truncated == true) body.addView(label("সর্বশেষ ৫০০টি dispute দেখানো হয়েছে।"))
+    }
+
+
+    private fun showEvidenceDialog(payoutId: String) {
+        val layout = LinearLayout(context).apply {
+            orientation = LinearLayout.VERTICAL
+            setPadding(dp(18),dp(8),dp(18),0)
+        }
+        val type = EditText(context).apply { hint = "Type: bank_transfer / mobile_financial_service / cash_receipt / gateway_reference / other" }
+        val reference = EditText(context).apply { hint = "Transaction / receipt reference" }
+        val description = EditText(context).apply { hint = "বিবরণ"; minLines = 2 }
+        val objectPath = EditText(context).apply { hint = "Private storage object path (optional, public URL নয়)" }
+        layout.addView(type); layout.addView(reference); layout.addView(description); layout.addView(objectPath)
+        AlertDialog.Builder(context).setTitle("Payout evidence reference")
+            .setView(layout).setNegativeButton("বাতিল",null)
+            .setPositiveButton("জমা দিন") { _,_ ->
+                registerEvidence(payoutId,type.text.toString().trim(),reference.text.toString(),
+                    description.text.toString(),objectPath.text.toString())
+            }.show()
+    }
+
+    private fun showEvidenceDecision(id: String, decision: String) {
+        val reason = EditText(context).apply {
+            hint = "Review reason (কমপক্ষে ৪ অক্ষর)"
+            inputType = InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_FLAG_MULTI_LINE
+            minLines = 2
+        }
+        AlertDialog.Builder(context).setTitle(if (decision=="accepted") "Evidence গ্রহণ" else "Evidence প্রত্যাখ্যান")
+            .setView(reason).setNegativeButton("বাতিল",null)
+            .setPositiveButton("সংরক্ষণ") { _,_ -> reviewEvidence(id,"submitted",decision,reason.text.toString()) }
+            .show()
     }
 
     private fun showDisputeDialog(payableId: String?, payoutId: String?) {
