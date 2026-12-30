@@ -2,21 +2,19 @@
 
 **Protocol:** `docs/MULTI_CHAT_ORCHESTRATION.md`
 **Integration branch:** `main`
-**Initial branch creation baseline:** `e2cc33fe664dee99885d581219a4aac26b3aa42a`
-**Current aligned main/branch SHA at bootstrap:** `cb25bee5e9cf82403150fa18eb9a566ee2f2dbc9`
-**Updated:** 2026-12-30 16:32 Asia/Dhaka
+**Updated:** 2026-12-30 16:34 Asia/Dhaka
 
 | Team / Chat | Assigned branch | Current task | State | Claimed files | Handoff / PR |
 |---|---|---|---|---|---|
 | Own Business / 1 | `team/own-business` | Select earliest incomplete unblocked Own capability from tracker | AVAILABLE | None | None |
-| Supplier / 2 | `team/supplier` | SUP-001: supplier profile policy and Supabase repository contract tests | REVIEW | None | [PR #2](https://github.com/mmbazaar-devlopar/MMBAZAAR_FINAL_ADMIN_APP/pull/2) |
+| Supplier / 2 | `team/supplier` | SUP-002: add regression tests for authenticated Supplier catalogue paging, mapping and guarded actions | IN PROGRESS | `app/src/test/java/com/mmbazaar/admin/feature/supplier/data/SupabaseSupplierCatalogRepositoryTest.kt` | Extend existing Supplier PR #2; no second branch |
 | Reseller / 3 | `team/reseller` | Resume RES-COL-001 acceptance tests and collection contract verification, then next unblocked Reseller capability | AVAILABLE | None | None |
 | Backend & Security / 4 | `team/backend-security` | Review Reseller collection migration/RPC/RLS and identify next backend-owned task | AVAILABLE | None | None |
 | QA & Integration / 5 | `team/qa-integration` | Available for incoming PR review; baseline run 52728531209 inspected (all three jobs SUCCESS) | AVAILABLE | None | None |
 
-## Branch bootstrap
+## Supplier task boundary
 
-All five team branches were initially created from main SHA `dc12195ef12b9ca7fac65ee2111d137e218a81ef`, then fast-forwarded together to bootstrap main SHA `cb25bee5e9cf82403150fa18eb9a566ee2f2dbc9`. Current main and `team/supplier` were reverified at `fac7ea017ceca4411ef1116598ee0a0371992710` before this task.
+SUP-002 test-only work covers the existing Supplier-owned Android catalogue adapter. Backend schema, RPCs, migrations, Edge Functions, User App and Website remain outside this team's ownership. The open Supplier PR #2 already uses the assigned branch, so this follow-up is added to that same review rather than creating a competing branch/PR.
 
 ## Claim format
 
