@@ -130,10 +130,24 @@ data class OwnOrderShipmentEvent(
     val createdAt: String
 )
 
+data class OwnOrderDeliveryAttempt(
+    val attemptId: String,
+    val attemptNumber: Int,
+    val outcome: String,
+    val recipientName: String,
+    val receiverPhone: String,
+    val evidenceReference: String,
+    val note: String,
+    val reason: String,
+    val actorId: String,
+    val attemptedAt: String
+)
+
 data class OwnOrderShipmentSnapshot(
     val orderId: String,
     val shipment: OwnOrderShipment?,
-    val events: List<OwnOrderShipmentEvent>
+    val events: List<OwnOrderShipmentEvent>,
+    val attempts: List<OwnOrderDeliveryAttempt>
 )
 
 data class OwnOrderShipmentDraft(
@@ -313,6 +327,15 @@ interface OwnOrderRepository {
         expectedShipmentVersion: Long, reason: String, evidenceReference: String
     ): OwnOrderShipmentSnapshot {
         throw UnsupportedOperationException("Own shipment dispatch is unavailable")
+    }
+
+    suspend fun recordDeliveryAttempt(
+        orderId: String, expectedLifecycleVersion: Long,
+        expectedShipmentVersion: Long, outcome: String,
+        recipientName: String, receiverPhone: String,
+        evidenceReference: String, note: String, reason: String
+    ): OwnOrderShipmentSnapshot {
+        throw UnsupportedOperationException("Own delivery attempt recording is unavailable")
     }
 
     suspend fun fetchOrderStockSnapshot(orderId: String): OwnOrderStockSnapshot {
