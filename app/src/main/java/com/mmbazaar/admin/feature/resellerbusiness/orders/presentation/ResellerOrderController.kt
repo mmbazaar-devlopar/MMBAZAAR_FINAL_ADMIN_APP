@@ -17,7 +17,7 @@ class ResellerOrderController(
     private val mutable = MutableStateFlow(ResellerOrdersState())
     val state: StateFlow<ResellerOrdersState> = mutable
     private var request: Job? = null
-    private val collectionRequestIds = mutableMapOf<String, String>()
+    private val collectionRequests = mutableMapOf<String, PendingCollectionRequest>()
 
     fun load() = load(mutable.value.search, mutable.value.offset)
 
@@ -43,16 +43,32 @@ class ResellerOrderController(
                 mutable.value = mutable.value.copy(error = "সংগৃহীত টাকার পরিমাণ শূন্যের বেশি হতে হবে।")
                 return@launch
             }
-            if (paymentMethod.trim().length !in 2..80) {
+            val normalizedMethod = paymentMethod.trim()
+            if (normalizedMethod.length !in 2..80) {
                 mutable.value = mutable.value.copy(error = "পেমেন্ট পদ্ধতি লিখুন।")
                 return@launch
             }
 
+            val payload = CollectionPayload(
+                amount = amount,
+                paymentMethod = normalizedMethod,
+                reference = reference.trim(),
+                note = note.trim()
+            )
+            val pending = collectionRequests[orderId]
+                ?.takeIf { it.payload == payload }
+                ?: PendingCollectionRequest(payload, UUID.randomUUID().toString())
+            collectionRequests[orderId] = pending
+
             mutable.value = mutable.value.copy(saving = true, error = null, message = null)
             try {
                 repository.recordCollection(
-                    orderId, amount, paymentMethod.trim(), reference.trim(), note.trim(),
-                    collectionRequestIds.getOrPut(orderId) { UUID.randomUUID().toString() }
+                    orderId,
+                    payload.amount,
+                    payload.paymentMethod,
+                    payload.reference,
+                    payload.note,
+                    pending.requestId
                 )
             } catch (cancelled: kotlinx.coroutines.CancellationException) {
                 throw cancelled
@@ -64,7 +80,7 @@ class ResellerOrderController(
                 return@launch
             }
 
-            collectionRequestIds.remove(orderId)
+            collectionRequests.remove(orderId)
             val current = mutable.value
             try {
                 val page = repository.load(current.search, current.limit, current.offset)
@@ -152,4 +168,16 @@ class ResellerOrderController(
             }
         }
     }
+
+    private data class CollectionPayload(
+        val amount: BigDecimal,
+        val paymentMethod: String,
+        val reference: String,
+        val note: String
+    )
+
+    private data class PendingCollectionRequest(
+        val payload: CollectionPayload,
+        val requestId: String
+    )
 }
