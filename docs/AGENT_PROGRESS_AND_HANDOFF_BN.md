@@ -451,3 +451,37 @@
 - **Not implemented in this batch:** Runtime route analytics/audit event dispatch, localized title-resource resolution, route deep-link dispatcher, parent admin utility route catalog, and server-side entitlement enforcement. Metadata fields remain declarative until those integrations are implemented.
 - **Next task:** Continue Section 36.3/36.4 by consolidating route destination resolution and full-page screen contracts for the current registered routes. Preserve Activity/in-Activity ownership and do not create duplicate navigation stacks. Then continue visual and accessibility migration for remaining legacy feature pages.
 - **Validation note:** No build, test, compile, lint, audit, verification, database or runtime operation was run. Status CODE_WRITTEN_NOT_TESTED.
+
+
+## 23. Authorized Destination Resolution ও Full-page Screen Contract Foundation
+
+- **Updated at:** 2026-12-31
+- **Status:** CODE_WRITTEN_NOT_TESTED
+- **Epic / Feature:** E01 Navigation architecture; Blueprint Sections 36.3–36.4
+- **Implemented:**
+  - Added separate `AdminScreenContractRegistry`; navigation metadata এবং screen responsibility contract আলাদা রাখা হয়েছে।
+  - বর্তমানে নিবন্ধিত Own, Supplier ও Reseller dashboard/module route-এর জন্য 18টি full-page screen contract যুক্ত হয়েছে।
+  - প্রতিটি contract-এ stable route/screen/feature identity, owning app, purpose, primary task, entry point, exit/back behavior, header mode, component responsibility, data owner, required UI states, route-entry analytics/audit identity, accessibility ও responsive requirements সংরক্ষিত।
+  - Unknown field-level data schema ও feature-specific action details বানিয়ে লেখা হয়নি; সেগুলো সংশ্লিষ্ট feature Activity/controller/repository-এর ownership-এ রাখা হয়েছে।
+  - `AdminRouteRegistry.Destination` typed destination result যুক্ত হয়েছে: Activity, in-Activity page, record detail, approved external handoff, app switcher এবং session action।
+  - `authorizedDestination(routeId, owner, principal)` route availability, owner ও permission resolve হওয়ার পর typed destination দেয়; unknown/malformed in-Activity destination fail-closed।
+  - `screenContract(routeId, owner, principal)` কেবল authorized route-এর contract দেয় এবং owner/feature/screen identity route metadata-র সঙ্গে মিলিয়ে নেয়।
+  - Dashboard screen contracts এখন app-owned dashboard route ID-তে যুক্ত; Parent Launcher-এর app-entry route-কে ভুল করে feature page contract হিসেবে দেখানো হয়নি।
+- **Changed files:**
+  - `app/src/main/java/com/mmbazaar/admin/core/navigation/AdminScreenContractRegistry.kt` (new)
+  - `app/src/main/java/com/mmbazaar/admin/core/navigation/AdminRouteRegistry.kt`
+  - `docs/AGENT_PROGRESS_AND_HANDOFF_BN.md`
+- **Commit SHAs:**
+  - Screen contract registry: `1b76ae67a48f06b83be441f966fbc0b82e88d24a`
+  - Authorized destination + contract resolver: `1fd0785a121a5ebb7805a63aafca98ad76da8ab8`
+  - Dashboard contract route identity alignment: `18c5ad466c6f3d50311533107aaf767f5494fc2d`
+  - Progress handoff: pending
+- **Runtime integration boundary:** Typed destination ও screen contract resolver এখন metadata/API foundation। Existing Activities এবং in-Activity callbacks এখনো তাদের বর্তমান navigation dispatch চালায়; এই batch-এ reflection-based Activity launch, duplicate back stack, global dispatcher বা feature-state sharing যোগ করা হয়নি।
+- **Remaining work:**
+  - Parent Admin utility routes-এর জন্য পৃথক Parent-owned screen contracts এবং route metadata তৈরি করা।
+  - Existing destination screens-এ route contract থেকে page title/header context এবং contextual action binding ধাপে ধাপে যুক্ত করা।
+  - প্রতিটি feature screen-এর প্রকৃত field validation, pagination/filter/sort, action confirmation/result/error ও data query contract সংশ্লিষ্ট feature source থেকে পূর্ণ করা।
+  - Runtime analytics/audit event dispatch এবং approved deep-link handling পরে server authorization ও event contract-এর সঙ্গে সংযুক্ত করা।
+  - Compact/Medium/Expanded adaptive layout, safe inset ও keyboard/TalkBack focus behavior feature-by-feature বাস্তবায়ন চলবে।
+- **Next agent task:** Parent Admin menu-এর বর্তমান destinations (People & Permissions, Activity & Alerts, Global Overview, Profile, Sign Out) inspect করে কেবল বাস্তবে বিদ্যমান destinations-এর Parent-owned route metadata ও screen contracts যোগ করা। Existing permission checks বজায় রাখতে হবে; অনুমোদনহীন নতুন admin action বা business feature বানানো যাবে না।
+- **Validation note:** কোনো build, test, compile, lint, audit, verification, database বা runtime operation চালানো হয়নি। Status CODE_WRITTEN_NOT_TESTED।
