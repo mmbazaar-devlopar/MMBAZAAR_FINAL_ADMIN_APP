@@ -265,7 +265,7 @@ class ResellerSettlementController(
         transactionReference: String,
         note: String
     ) {
-        if (mutable.value.actionBusy) return
+        if (mutable.value.actionBusy || mutable.value.loading) return
         scope.launch {
             mutable.value = mutable.value.copy(actionBusy = true, error = null, message = null)
             try {
@@ -293,7 +293,7 @@ class ResellerSettlementController(
         payableId: String,
         amount: java.math.BigDecimal
     ) {
-        if (mutable.value.actionBusy) return
+        if (mutable.value.actionBusy || mutable.value.loading) return
         scope.launch {
             mutable.value = mutable.value.copy(actionBusy = true, error = null, message = null)
             try {
