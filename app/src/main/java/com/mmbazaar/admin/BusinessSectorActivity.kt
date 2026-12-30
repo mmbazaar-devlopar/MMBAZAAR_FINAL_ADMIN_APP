@@ -278,6 +278,7 @@ class BusinessSectorActivity : Activity() {
             ParentMenuItem("parent.people.permissions", "People & Permissions"),
             ParentMenuItem("parent.activity.alerts", "Activity & Alerts"),
             ParentMenuItem("parent.global.overview", "Global Overview"),
+            ParentMenuItem("parent.settings.root", "Settings & Control Center"),
             ParentMenuItem("parent.profile", "Profile"),
             ParentMenuItem("parent.session.sign_out", "Sign out")
         )
