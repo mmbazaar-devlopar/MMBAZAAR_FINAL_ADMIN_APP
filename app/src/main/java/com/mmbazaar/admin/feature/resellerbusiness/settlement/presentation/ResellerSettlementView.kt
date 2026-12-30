@@ -110,7 +110,7 @@ class ResellerSettlementView(
             })
             card.addView(Button(context).apply {
                 text = "＋ Actual payout record"; isAllCaps = false
-                isEnabled = !state.actionBusy
+                isEnabled = !state.actionBusy && !state.loading
                 setOnClickListener { showRecordPayoutDialog(row.resellerId, row.businessName) }
             })
             body.addView(card)
