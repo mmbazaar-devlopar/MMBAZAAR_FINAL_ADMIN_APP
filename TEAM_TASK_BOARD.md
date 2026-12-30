@@ -11,7 +11,7 @@
 | Own Business / 1 | `team/own-business` | Select earliest incomplete unblocked Own capability from tracker | AVAILABLE | None | None |
 | Supplier / 2 | `team/supplier` | Select earliest incomplete unblocked Supplier capability from tracker | AVAILABLE | None | None |
 | Reseller / 3 | `team/reseller` | Resume RES-COL-001 acceptance tests and collection contract verification, then next unblocked Reseller capability | AVAILABLE | None | None |
-| Backend & Security / 4 | `team/backend-security` | BE-SEC-001: harden concurrent idempotent collection-review request handling; review collection migration security contract | IN PROGRESS (2026-12-30 16:30 Asia/Dhaka) | `supabase/migrations/20261230170000_reseller_collection_verification_and_idempotency.sql` | PR to main after SQL review and checks |
+| Backend & Security / 4 | `team/backend-security` | BE-SEC-001: harden concurrent idempotent collection-review request handling; review collection migration security contract | REVIEW (PR #3 open; SQL runtime verification pending) | `supabase/migrations/20261230170000_reseller_collection_verification_and_idempotency.sql` | https://github.com/mmbazaar-devlopar/MMBAZAAR_FINAL_ADMIN_APP/pull/3 |
 | QA & Integration / 5 | `team/qa-integration` | Available for incoming PR review; baseline run 52728531209 inspected (all three jobs SUCCESS) | AVAILABLE | None | None |
 
 ## Branch bootstrap
