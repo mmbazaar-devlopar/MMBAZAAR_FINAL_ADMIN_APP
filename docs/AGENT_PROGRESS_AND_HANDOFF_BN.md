@@ -1752,3 +1752,42 @@ Blueprint-এ থাকা অন্য feature-ও বাধ্যতামূ�
 - **Remaining work:** Feature-owned typed setting persistence and validation, settings change events/history, approval lifecycle, conflict/rollback handling, actual locale/theme preference persistence, MFA/session/device management, integration registry/secret references, security incident register and policy-approved business settings remain.
 - **Blockers / approvals:** Tax, fees, pricing, discount, supplier markup, reseller margin, delivery allocation, payout, refund and approval rules remain `NEEDS_POLICY` until an approved business rule exists. No settings values were invented or written to a shared store.
 - **Next agent task:** Continue P0 identity/security and audit foundation from the Master Blueprint: inspect the current auth/session coordinator and backend schema, then implement only missing server-enforced session/device inventory, revocation and access-event capabilities without changing existing sign-in behavior. Do not run build/test/check/audit/verification.
+
+
+## 57. Parent session security: current session metadata and revoke-other-sessions
+
+- **Updated at:** 2026-12-31 16:20 +06:00
+- **Status:** CODE_WRITTEN_NOT_TESTED
+- **Epic / Feature:** P0 Identity & Security; Parent Settings → Security, Sessions & Devices
+- **UI/UX status:** PARTIAL_IMPLEMENTED — current authenticated session metadata, assurance/auth-method display, refresh and revoke-other-sessions action are available. Per-device inventory, MFA enrollment/recovery and per-device revoke remain unavailable.
+- **Implemented in this batch:**
+  - Added an auth-domain session metadata contract exposing only the current JWT's session ID, issue/expiry timestamps, AAL and AMR method names. Access/refresh tokens are never returned to Presentation.
+  - Implemented session metadata extraction inside `SupabaseAuthClient` from the already encrypted token store. JWT payload is used for display only; it is not used as a substitute for server authorization.
+  - Added serialized coordinator operations for current session metadata and revoking other sessions.
+  - Added Supabase Auth `scope=others` request with normal token refresh/retry behavior. It revokes other sessions while preserving the current device session.
+  - Changed ordinary app sign-out to explicitly use `scope=local`, preventing a normal sign-out action from accidentally terminating every device session.
+  - Updated Parent Settings security category with current-session metadata and revoke-other-sessions capability; per-device inventory and MFA administration remain explicitly unavailable.
+  - Added confirmation UI, session ID masking, issue/expiry, assurance level, authentication methods, action result and provider behavior notice.
+  - Explicitly documents that revoked access JWTs may remain valid until their expiry; refresh-token revocation does not retroactively invalidate already issued JWTs.
+  - Does not fabricate device names, IP addresses, locations or per-device records. The supported Supabase Auth client API does not provide a per-device session listing surface; the app uses the documented `others` revocation scope only.
+- **Changed files:**
+  - app/src/main/java/com/mmbazaar/admin/core/auth/AdminAuthContracts.kt
+  - app/src/main/java/com/mmbazaar/admin/core/auth/AdminSessionCoordinator.kt
+  - app/src/main/java/com/mmbazaar/admin/core/auth/SupabaseAuthClient.kt
+  - app/src/main/java/com/mmbazaar/admin/feature/settings/SettingsCategoryRegistry.kt
+  - app/src/main/java/com/mmbazaar/admin/SettingsControlCenterActivity.kt
+  - docs/AGENT_PROGRESS_AND_HANDOFF_BN.md
+- **Commit SHAs:**
+  - Auth session metadata/revocation contract: 8f789e4ccd446af8131194c439827d8c9b911f1a
+  - Supabase JWT session metadata and revocation: 66e6eec96bc4e9366344ec1132b2ad00943dc102
+  - Coordinator actions: e78bd76ee6673889120da88fa0360d7b0857b6c3
+  - Parent security settings category: 2ef2d2fc33820e39b9ddffc9f09a1c368603c517
+  - Security session UI: 2e9825d6afe5e31ed2d6d70425706bea57c66849
+  - Refresh-before-revoke: 8efb64c7b9f84fd30488257c1639169c3f8b786d
+  - Explicit local sign-out: 9964685904ed699875f688682cfee1c7eeffe266
+  - Session refresh UI state: 7d91ca4b918f84393905defb419d847519a36e3d
+  - Session loading state correction: 585e18e8171d2f63f15dbcaa13c9411167dd207f
+  - Progress handoff: pending
+- **Remaining work:** MFA enrollment/challenge/recovery, per-device session inventory through a supported provider surface, session lifetime/inactivity policy visibility, account recovery controls, app-side security incident log and role-separated security administration remain.
+- **Blockers / approvals:** Supabase Auth access JWTs remain valid until expiry after refresh-session revocation; immediate per-request JWT invalidation would require explicit session_id validation on every sensitive server operation or a provider-supported mechanism. No such global policy was added in this batch. Supabase project-level session timebox/inactivity values are not exposed as an app-editable setting and were not guessed.
+- **Next agent task:** Inspect current MFA provider configuration and Auth factor API support. Implement MFA factor status/enrollment/challenge only where project configuration and recovery policy are explicit; otherwise expose readiness/availability without fake controls. Preserve existing sign-in and token refresh behavior. Do not run build/test/check/audit/verification.
