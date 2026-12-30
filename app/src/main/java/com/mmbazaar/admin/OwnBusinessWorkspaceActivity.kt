@@ -1,5 +1,7 @@
 package com.mmbazaar.admin
 
+import com.mmbazaar.admin.core.design.AdminDesignTokens
+
 import android.app.Activity
 import android.content.Intent
 import android.graphics.Color
@@ -109,17 +111,17 @@ class OwnBusinessWorkspaceActivity : Activity() {
     }
 
     private fun buildShell() {
-        window.statusBarColor = Color.rgb(15, 23, 42)
-        window.navigationBarColor = Color.rgb(15, 23, 42)
+        window.statusBarColor = AdminDesignTokens.dark.canvas
+        window.navigationBarColor = AdminDesignTokens.dark.canvas
         val root = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
-            setBackgroundColor(Color.rgb(246, 248, 251))
+            setBackgroundColor(AdminDesignTokens.light.canvas)
         }
         addMmBazaarBrandHeader(root)
         val header = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
             setPadding(dp(18), dp(18), dp(18), dp(12))
-            setBackgroundColor(Color.WHITE)
+            setBackgroundColor(AdminDesignTokens.light.surface)
         }
         val titleRow = LinearLayout(this).apply {
             orientation = LinearLayout.HORIZONTAL
@@ -410,7 +412,7 @@ class OwnBusinessWorkspaceActivity : Activity() {
 
     private companion object {
         const val REQUEST_PRODUCT_IMAGE = 4107
-        val INK = Color.rgb(15, 23, 42)
-        val MUTED = Color.rgb(71, 85, 105)
+        val INK = AdminDesignTokens.light.textPrimary
+        val MUTED = AdminDesignTokens.light.textSecondary
     }
 }
