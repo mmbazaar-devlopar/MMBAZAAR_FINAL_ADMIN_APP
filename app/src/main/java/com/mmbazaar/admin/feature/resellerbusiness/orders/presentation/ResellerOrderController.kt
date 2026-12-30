@@ -39,11 +39,14 @@ class ResellerOrderController(
         if (mutable.value.saving) return
         request?.cancel()
         request = scope.launch {
-            val amount = amountText.trim().toBigDecimalOrNull()
-            if (amount == null || amount <= BigDecimal.ZERO) {
+            val parsedAmount = amountText.trim().toBigDecimalOrNull()
+            if (parsedAmount == null || parsedAmount <= BigDecimal.ZERO) {
                 mutable.value = mutable.value.copy(error = "সংগৃহীত টাকার পরিমাণ শূন্যের বেশি হতে হবে।")
                 return@launch
             }
+            // BigDecimal.equals is scale-sensitive (10.0 != 10.00). Canonicalize
+            // numeric input so an equivalent retry keeps the original idempotency key.
+            val amount = parsedAmount.stripTrailingZeros()
             val normalizedMethod = paymentMethod.trim()
             if (normalizedMethod.length !in 2..80) {
                 mutable.value = mutable.value.copy(error = "পেমেন্ট পদ্ধতি লিখুন।")
