@@ -6,7 +6,7 @@
 **Current aligned main/branch SHA at bootstrap:** `cb25bee5e9cf82403150fa18eb9a566ee2f2dbc9`
 **Updated:** 2026-12-30
 
-**Integration authority:** Chat 5 (QA & Integration) is the designated Integration Maintainer and UI/UX & Design Governance owner. It defines app-wide design standards and reviews consistency, responsive/navigation quality, dashboard/chart presentation, sector identity and UI regression. Chats 1–3 implement UI only for their respective sectors. No feature team may merge its own PR. QA approval and merge eligibility are separate gates; Chat 5 merges only after all required checks pass on the exact PR head SHA. Chat 5-authored PRs require a separate authorized reviewer/maintainer.
+**Integration authority:** Chat 5 (QA & Integration) is the designated Integration Maintainer and UI/UX & Design Governance owner. It defines app-wide design standards and reviews consistency, responsive/navigation quality, dashboard/chart presentation, sector identity and UI regression. Chats 1–3 implement UI only for their respective sectors. No team chat merges directly. Eligible non-draft PRs from same-repository `team/*` branches targeting `main` are automatically squash-merged by GitHub Actions only after Unit tests, Android lint and Debug APK build all succeed on the exact PR head SHA. Manual QA approval/review clicks are not part of this owner-authorized merge path; Chat 5 retains cross-team QA coordination and regression tracking.
 
 | Team / Chat | Assigned branch | Current task | State | Claimed files | Handoff / PR |
 |---|---|---|---|---|---|
@@ -14,7 +14,7 @@
 | Supplier / 2 | `team/supplier` | Select earliest incomplete unblocked Supplier capability from tracker | AVAILABLE | None | None |
 | Reseller / 3 | `team/reseller` | Resume RES-COL-001 acceptance tests and collection contract verification, then next unblocked Reseller capability | AVAILABLE | None | None |
 | Backend & Security / 4 | `team/backend-security` | Review Reseller collection migration/RPC/RLS and identify next backend-owned task | AVAILABLE | None | None |
-| QA & Integration / Integration Maintainer / 5 | `team/qa-integration` | QA-GOV-002: establish UI/UX & Design Governance ownership and review standards; continue QA-GOV-001 independent approval gates | IN PROGRESS (2026-12-30) | `docs/MULTI_CHAT_ORCHESTRATION.md`; `TEAM_TASK_BOARD.md`; `TEAM_LOCKS.md`; `TEAM_HANDOFF.md` | Update existing governance PR #5; post-merge verification required |
+| QA & Integration / Integration Maintainer / 5 | `team/qa-integration` | QA-GOV-002: establish UI/UX & Design Governance ownership and review standards; maintain automated CI-gated team PR integration | IN PROGRESS (2026-12-30) | `docs/MULTI_CHAT_ORCHESTRATION.md`; `TEAM_TASK_BOARD.md`; `TEAM_LOCKS.md`; `TEAM_HANDOFF.md` | Update existing governance PR #5; post-merge verification required |
 
 ## Branch bootstrap
 
