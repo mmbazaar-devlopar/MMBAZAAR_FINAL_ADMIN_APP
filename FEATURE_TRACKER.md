@@ -1390,3 +1390,7 @@ Before a child capability is marked VERIFIED or ACCEPTED, record its exact sourc
 - Migrated the Own Business dashboard palette and Own workspace shell canvas/surface/text colors to the shared neutral token source. No business logic, data access, permissions or backend behavior changed.
 - Remaining: migrate every screen and component to semantic tokens, establish reusable component/state primitives, validate contrast and Bengali/large-value layouts, add reduced-motion/accessibility handling and tests. This capability is not complete or verified.
 - Verification: GitHub Actions Android debug build triggered by the source commits; run status pending at checkpoint creation. No production APK was published.
+
+### UX-SYS-001 — Feature screen palette adoption (2026-12-30)
+
+Migrated existing neutral surface/text/border and semantic success/error colors to `AdminDesignTokens` in the following feature views: Own Customers, Finance, Inventory, Orders, Products, Purchases; Reseller Catalogue, Dashboard, Eligibility, Orders, Policy and Profiles; Supplier Management. This is palette centralization only. Typography, spacing, shape, component state, contrast, responsive behavior and reduced-motion acceptance are still open. No screen is accepted by this change.
