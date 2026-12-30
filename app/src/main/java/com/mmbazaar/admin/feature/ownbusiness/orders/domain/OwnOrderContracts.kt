@@ -104,6 +104,39 @@ data class OwnOrderStockOperationResult(
     val message: String = ""
 )
 
+data class OwnOrderDetailLine(
+    val orderItemId: String,
+    val itemIndex: Int,
+    val productId: String,
+    val productTitle: String,
+    val quantity: Int,
+    val unitPrice: BigDecimal,
+    val lineTotal: BigDecimal
+)
+
+data class OwnOrderDetail(
+    val orderId: String,
+    val customerName: String,
+    val phone: String,
+    val address: String,
+    val notes: String,
+    val status: String,
+    val paymentMethod: String,
+    val source: String,
+    val orderSource: String,
+    val createdAt: String,
+    val updatedAt: String,
+    val subtotal: BigDecimal,
+    val discount: BigDecimal,
+    val tax: BigDecimal,
+    val deliveryCharge: BigDecimal,
+    val payableAmount: BigDecimal,
+    val totalAmount: BigDecimal,
+    val items: List<OwnOrderDetailLine>,
+    val lifecycle: OwnOrderLifecycleSnapshot,
+    val stock: OwnOrderStockSnapshot
+)
+
 data class OwnOrderIntakeLine(
     val productId: String,
     val quantity: Int
@@ -142,6 +175,10 @@ interface OwnOrderRepository {
 
     suspend fun createManualOrder(request: OwnManualOrderRequest): OwnManualOrderResult {
         throw UnsupportedOperationException("Own manual order intake is unavailable")
+    }
+
+    suspend fun fetchOrderDetail(orderId: String): OwnOrderDetail {
+        throw UnsupportedOperationException("Own order detail is unavailable")
     }
 
     suspend fun fetchOrderStockSnapshot(orderId: String): OwnOrderStockSnapshot {
