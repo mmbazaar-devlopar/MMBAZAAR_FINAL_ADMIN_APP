@@ -360,3 +360,9 @@
 - Reduced the dashboard brand header height from 96dp to 72dp and tightened vertical padding.
 - Reduced the hamburger menu button to 42dp while preserving all existing menu actions and access checks.
 - Build/device verification not performed.
+
+
+## 2026-12-30 — Compact dashboard welcome card
+- Moved the welcome message into a compact card directly below the dashboard brand header.
+- Reduced title and supporting text sizes and removed the separate accent strip to keep the top section concise.
+- Existing dashboard navigation, permissions and business logic unchanged.
