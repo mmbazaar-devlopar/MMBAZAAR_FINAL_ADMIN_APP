@@ -303,3 +303,8 @@ Status: NOT INDEPENDENT / REMEDIATION REQUIRED. Do not claim the target namespac
 ## Pending migration source correction — 2026-12-29
 - Corrected the malformed dollar-quote delimiters in `20261229159100_own_business_canonical_inventory_ledgers.sql` (`DO $$ ... $$;`). The source migration was syntactically invalid before this correction.
 - This is a repository-only correction. The migration remains unapplied in the approved live Supabase project; no production schema or records were changed.
+
+## Own Business dashboard reporting source boundary — 2026-12-30
+- Dashboard reads existing authenticated Own-only repository projections for products, inventory, orders, purchase history, operating expenses, customer collections, actual delivery expenses and customer contacts.
+- No schema, RPC, policy, grant, trigger or production record was changed for this dashboard update.
+- Existing reporting limitations remain: order total is a stored customer-order snapshot, not recognized revenue; expense records do not expose payment state/category; customer collections do not establish full receivables allocation; no opening cash balance is available. Therefore P&L, margin, receivables and cash balance/flow remain unavailable in the UI.
