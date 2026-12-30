@@ -64,6 +64,7 @@ class OwnFinanceController(private val repository: OwnExpenseRepository, private
             nextCollectionOffset = 0
             loadCustomerCollections(refresh = true)
             loadDeliveryExpenses(refresh = true)
+            loadCashDrawer()
         }
         scope.launch {
             try {
