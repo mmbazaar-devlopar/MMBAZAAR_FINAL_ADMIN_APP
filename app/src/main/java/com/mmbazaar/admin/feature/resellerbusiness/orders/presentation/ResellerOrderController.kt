@@ -94,7 +94,7 @@ class ResellerOrderController(
                 }
                 mutable.value = mutable.value.copy(
                     saving = false,
-                    error = if (failure.isDefinitiveNoWrite())
+                    error = if (failure.isDefinitiveNoWrite() && !priorOutcomeWasAmbiguous)
                         failure.message ?: "কালেকশন রেকর্ড হয়নি।"
                     else "কালেকশন সংরক্ষিত হয়ে থাকতে পারে। ডুপ্লিকেট এড়াতে একই তথ্য দিয়ে রিট্রাই করুন।"
                 )
