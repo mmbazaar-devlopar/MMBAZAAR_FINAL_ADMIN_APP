@@ -109,9 +109,9 @@ class OwnDashboardView(context: android.content.Context) : ScrollView(context) {
             "${it.name} • ${it.orderCount}টি অর্ডার • সংরক্ষিত অর্ডার মূল্য ${money(it.storedOrderValue)}"
         } ?: "এখনও গ্রাহক অর্ডার ডেটা নেই।"
         metrics.addView(infoCard("সর্বোচ্চ অর্ডার-মূল্যের গ্রাহক", topCustomer +
-            "\nএটি paid amount বা customer lifetime spend নয়; সংরক্ষিত অর্ডার total-এর যোগফল।"), verticalParams(14))
+            "\nএটি paid amount বা customer lifetime spend নয়; সংরক্ষিত অর্ডার total-এর যোগফল।\\nRegular customer-এর সংজ্ঞা ও customer-wise outstanding ledger নেই, তাই ওই হিসাব দেখানো হয়নি।"), verticalParams(14))
 
-        metrics.addView(sectionTitle("খরচের বিশ্লেষণ", "Finance ledger-এ থাকা খরচের বিবরণ অনুযায়ী"), verticalParams(8))
+        metrics.addView(sectionTitle("অপারেটিং খরচের বিশ্লেষণ", "Finance ledger-এ থাকা খরচের বিবরণ অনুযায়ী"), verticalParams(8))
         metrics.addView(expenseCard(snapshot.expenseBreakdown), verticalParams(14))
 
         metrics.addView(sectionTitle("ব্যবসার সতর্কতা", "উপলভ্য ডেটা থেকে শনাক্ত হওয়া সংকেত"), verticalParams(8))
