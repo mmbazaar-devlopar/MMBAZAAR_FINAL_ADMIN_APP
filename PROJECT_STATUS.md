@@ -1387,3 +1387,8 @@ The binding acceptance and autonomous delivery contract is docs/PRODUCTION_READI
 - Static source inspection confirmed each listed view imports the token object and no longer contains the targeted duplicated neutral/status RGB literals. This is a source inspection only, not a compile or UI verification result.
 - UX-SYS-001 remains PARTIAL CODE COMPLETE / NOT VERIFIED. Remaining work includes sector accent application within relevant components, typography/spacing/shape migration, reusable component states, light/dark parity, accessibility, responsive/Bengali overflow, contrast, reduced motion and visual/device regression.
 - Latest CI run for source commit `5584931510114ada1e3def9116871e5a2747b5be` is pending; the updated workflow includes unit tests, lint and debug APK assembly.
+
+## UI token migration CI defect and correction (2026-12-30)
+
+- First full CI run `52714424093` failed during Kotlin compilation because a compact conditional in `ResellerPolicyView.kt` lost whitespace around the `else` branch during palette replacement. No tests or lint could complete after compilation failed, and APK assembly was skipped.
+- Corrected the conditional in commit `14d47d63098ace3a9d75f87dab1ab0e9b8ea7a32`. The replacement workflow run is queued; do not mark the batch verified until unit tests, lint and debug APK assembly complete successfully.
