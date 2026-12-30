@@ -79,6 +79,7 @@ data class OwnOrdersState(
     val collectionActionMessage: String? = null,
     val collectionActionError: String? = null,
     val collectionRetryRequest: OwnCustomerCollectionRecordRequest? = null,
+    val collectionRetryOrderId: String? = null,
     val error: String? = null
 ) {
     val visibleOrders: List<OwnOrder>
@@ -319,7 +320,7 @@ class OwnOrdersController(
         val current = mutableState.value
         if (current.collectionActionOrderId != null || amount == null ||
             amount <= java.math.BigDecimal.ZERO || amount.scale() > 2 ||
-            method.trim().isBlank() || transactionReference.trim().isBlank()
+            method.trim().isBlank()
         ) {
             mutableState.value = current.copy(
                 collectionActionError = "Positive actual amount, payment method এবং transaction reference আবশ্যক।"
@@ -327,7 +328,7 @@ class OwnOrdersController(
             return
         }
         val previous = current.collectionRetryRequest
-        val matches = previous != null &&
+        val matches = previous != null && current.collectionRetryOrderId == orderId &&
             previous.amount == amount &&
             previous.method == method.trim() &&
             previous.transactionReference == transactionReference.trim() &&
@@ -343,7 +344,8 @@ class OwnOrdersController(
             collectionActionOrderId = orderId,
             collectionActionMessage = null,
             collectionActionError = null,
-            collectionRetryRequest = request
+            collectionRetryRequest = request,
+            collectionRetryOrderId = orderId
         )
         scope.launch {
             try {
@@ -356,6 +358,7 @@ class OwnOrdersController(
                     collectionActionMessage = "প্রকৃত customer collection append-only Own ledger-এ সংরক্ষিত হয়েছে।",
                     collectionActionError = null,
                     collectionRetryRequest = null,
+                    collectionRetryOrderId = null,
                     refundEligibility = latest.refundEligibility + (orderId to eligibility),
                     orderDetails = latest.orderDetails + (orderId to detail)
                 )
