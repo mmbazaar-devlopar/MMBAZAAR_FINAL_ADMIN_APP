@@ -87,7 +87,7 @@ data class OwnDashboardSnapshot(
                 return sum(operating + delivery + buying)
             }
 
-            val firstOrderByCustomer = orders.groupBy { customerKey(it.phone, it.customerName) }
+            val firstOrderByCustomer = orders.groupBy { customerKey(it.phone, it.customerName, it.id) }
             val customerRanks = firstOrderByCustomer.map { (_, rows) ->
                 OwnDashboardCustomerRank(
                     name = rows.firstOrNull()?.customerName?.ifBlank { "নামহীন গ্রাহক" } ?: "নামহীন গ্রাহক",
@@ -138,7 +138,7 @@ data class OwnDashboardSnapshot(
                 newCustomerCount30d = firstOrderByCustomer.values.count { rows ->
                     rows.mapNotNull { date(it.createdAt) }.minOrNull()?.let { !it.isBefore(today.minusDays(29)) } == true
                 },
-                repeatCustomerCount = firstOrderByCustomer.values.count { it.size > 1 },
+                repeatCustomerCount = customers.count { it.orderCount > 1 },
                 topCustomer = customerRanks.maxByOrNull { it.storedOrderValue },
                 topProducts = productRanks,
                 orderStatusCounts = orders.groupingBy { it.status.trim().ifBlank { "অনির্ধারিত" } }.eachCount(),
@@ -152,7 +152,14 @@ data class OwnDashboardSnapshot(
             )
         }
 
-        private fun customerKey(phone: String, name: String): String =
-            phone.filter { it.isDigit() }.ifBlank { name.trim().lowercase() }
+        private fun customerKey(phone: String, name: String, orderId: String): String {
+            val normalizedPhone = phone.filter { it.isDigit() }
+            if (normalizedPhone.isNotBlank()) return "phone:$normalizedPhone"
+            val normalizedName = name.trim().lowercase()
+            if (normalizedName.isNotBlank()) return "name:$normalizedName"
+            // Anonymous orders have no safe shared identity. Keep them separate instead of
+            // silently merging unrelated customers into one synthetic repeat customer.
+            return "order:$orderId"
+        }
     }
 }
