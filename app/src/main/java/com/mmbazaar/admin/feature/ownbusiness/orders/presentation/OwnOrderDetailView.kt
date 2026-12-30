@@ -333,7 +333,8 @@ class OwnOrderDetailView(
         section("অপারেশন")
         val busy = state.stockOperationOrderId == orderId ||
             state.lifecycleActionOrderId == orderId || state.detailLoadingOrderId == orderId ||
-            fulfilmentBusy || shipmentBusy || state.cancellationActionOrderId == orderId
+            fulfilmentBusy || shipmentBusy || state.cancellationActionOrderId == orderId ||
+            state.recoveryActionOrderId == orderId
         content.addView(button("Stock reservation তৈরি করুন") {
             AlertDialog.Builder(context)
                 .setTitle("Own stock reservation")
@@ -386,6 +387,112 @@ class OwnOrderDetailView(
             isEnabled = !busy
         }, spaced())
     }
+
+    private fun requestStockRecovery(
+        outstanding: List<com.mmbazaar.admin.feature.ownbusiness.orders.domain.OwnOrderStockConsumptionLink>,
+        source: String
+    ) {
+        val panel = LinearLayout(context).apply {
+            orientation = LinearLayout.VERTICAL
+            setPadding(dp(8), dp(4), dp(8), dp(4))
+        }
+        val editors = outstanding.map { link ->
+            val row = LinearLayout(context).apply {
+                orientation = LinearLayout.VERTICAL
+                setPadding(dp(8), dp(8), dp(8), dp(8))
+                background = GradientDrawable().apply {
+                    setColor(AdminDesignTokens.light.surface)
+                    cornerRadius = dp(10).toFloat()
+                    setStroke(dp(1), AdminDesignTokens.light.border)
+                }
+            }
+            val received = EditText(context).apply {
+                hint = "বাস্তবে ফেরত পাওয়া quantity (max ${link.outstandingQuantity})"
+                inputType = android.text.InputType.TYPE_CLASS_NUMBER
+                setText(link.outstandingQuantity.toString())
+            }
+            val accepted = EditText(context).apply {
+                hint = "QC-accepted quantity (default 0)"
+                inputType = android.text.InputType.TYPE_CLASS_NUMBER
+                setText("0")
+            }
+            val conditions = listOf("good", "damaged", "missing", "incomplete", "other")
+            val condition = android.widget.Spinner(context).apply {
+                adapter = android.widget.ArrayAdapter(
+                    context, android.R.layout.simple_spinner_dropdown_item, conditions
+                )
+                setSelection(4)
+            }
+            val note = EditText(context).apply { hint = "QC note (ঐচ্ছিক)" }
+            row.addView(text(
+                "${link.productTitle} • বাকি ${link.outstandingQuantity} • Cost ${money(link.unitCostSnapshot)}",
+                12f, INK, true
+            ))
+            row.addView(received)
+            row.addView(accepted)
+            row.addView(text("Condition", 11f, MUTED))
+            row.addView(condition)
+            row.addView(note)
+            panel.addView(row, spaced())
+            RecoveryEditor(link.consumptionLinkId, received, accepted, condition, note)
+        }
+        val reason = EditText(context).apply {
+            hint = "Receiving / QC reason (আবশ্যক)"
+            minLines = 2
+        }
+        val evidence = EditText(context).apply {
+            hint = if (source == "return_to_origin") "Return evidence reference (আবশ্যক)" else "Evidence reference (ঐচ্ছিক)"
+        }
+        panel.addView(text(
+            "শুধু QC-accepted quantity Own on-hand stock-এ যোগ হবে। Rejected বা missing quantity stock-এ ফেরত যাবে না।",
+            12f, MUTED
+        ), spaced())
+        panel.addView(reason)
+        panel.addView(evidence)
+        val scroll = ScrollView(context).apply { addView(panel) }
+        AlertDialog.Builder(context)
+            .setTitle("Own stock receiving & QC")
+            .setMessage("Source: $source. Evidence reference আগে থেকে authorized storage-এ থাকা file/path নির্দেশ করবে; এখানে file upload হয় না।")
+            .setView(scroll)
+            .setNegativeButton("বাতিল", null)
+            .setPositiveButton("Receive & QC সংরক্ষণ") { _, _ ->
+                val lines = editors.mapNotNull { editor ->
+                    val receivedQty = editor.received.text?.toString()?.toIntOrNull() ?: return@mapNotNull null
+                    val acceptedQty = editor.accepted.text?.toString()?.toIntOrNull() ?: return@mapNotNull null
+                    if (receivedQty < 0 || acceptedQty < 0 || acceptedQty > receivedQty) {
+                        return@mapNotNull null
+                    }
+                    OwnOrderStockRecoveryLineRequest(
+                        consumptionLinkId = editor.linkId,
+                        receivedQuantity = receivedQty,
+                        acceptedQuantity = acceptedQty,
+                        condition = editor.condition.selectedItem?.toString().orEmpty(),
+                        note = editor.note.text?.toString().orEmpty().trim()
+                    )
+                }
+                val reasonText = reason.text?.toString().orEmpty().trim()
+                val evidenceText = evidence.text?.toString().orEmpty().trim()
+                if (lines.size != editors.size || reasonText.isBlank() ||
+                    (source == "return_to_origin" && evidenceText.isBlank())
+                ) {
+                    AlertDialog.Builder(context)
+                        .setMessage("প্রতিটি quantity, QC condition, reason এবং প্রযোজ্য evidence reference সঠিকভাবে দিন।")
+                        .setPositiveButton("ঠিক আছে", null)
+                        .show()
+                } else {
+                    actions.receiveStockRecovery(orderId, source, reasonText, evidenceText, lines)
+                }
+            }
+            .show()
+    }
+
+    private data class RecoveryEditor(
+        val linkId: String,
+        val received: EditText,
+        val accepted: EditText,
+        val condition: android.widget.Spinner,
+        val note: EditText
+    )
 
     private fun requestCancellation() {
         val reason = EditText(context).apply {
