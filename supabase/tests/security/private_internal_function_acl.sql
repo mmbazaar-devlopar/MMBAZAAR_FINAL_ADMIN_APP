@@ -5,7 +5,6 @@ do $$
 declare
   v_bad record;
   v_helper text;
-  v_policy_expr text;
   v_expected text[] := array[
     'can_manage_chats',
     'can_manage_finance',
