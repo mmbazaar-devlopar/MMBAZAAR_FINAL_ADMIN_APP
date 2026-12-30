@@ -106,8 +106,7 @@ internal object AdminRouteRegistry {
             setOf(AdminAction.ACCESS_RESELLER),
             DestinationType.FULL_PAGE_ACTIVITY, "com.mmbazaar.admin.ResellerBusinessActivity",
             "reseller.dashboard.open", "reseller.dashboard.access",
-            availability = Availability.POLICY_BLOCKED,
-            disabledReason = "Server-authoritative Reseller app-entry entitlement is not yet defined."),
+            availability = Availability.AVAILABLE),
 
         route("own.products.list", "own.operations", AppOwner.OWN,
             "own.products", "own.products.list", "route.own.products", "catalogue", 10,
