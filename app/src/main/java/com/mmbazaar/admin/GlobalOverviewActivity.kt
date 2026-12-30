@@ -1,6 +1,7 @@
 package com.mmbazaar.admin
 
 import com.mmbazaar.admin.core.design.AdminDesignTokens
+import com.mmbazaar.admin.core.navigation.AdminRouteRegistry
 
 import android.app.Activity
 import android.content.Intent
@@ -43,14 +44,26 @@ class GlobalOverviewActivity : Activity() {
             14f, MUTED
         ))
         root.addView(label("প্রতিটি মডেলের তথ্য তার নিজস্ব workspace-এ দেখুন।", 13f, INK, true))
-        addDestination(root, "Own Business", "নিজস্ব পণ্য, স্টক, অর্ডার ও হিসাব") {
-            startActivity(Intent(this, OwnBusinessWorkspaceActivity::class.java))
+        if (AdminRouteRegistry.canOpen(
+                "parent.app.own.dashboard", AdminRouteRegistry.AppOwner.OWN, principal
+            )) {
+            addDestination(root, "Own Business", "নিজস্ব পণ্য, স্টক, অর্ডার ও হিসাব") {
+                startActivity(Intent(this, OwnBusinessWorkspaceActivity::class.java))
+            }
         }
-        addDestination(root, "Supplier Business", "সাপ্লায়ার, catalogue, supplier order ও finance") {
-            startActivity(Intent(this, SupplierManagementActivity::class.java))
+        if (AdminRouteRegistry.canOpen(
+                "parent.app.supplier.dashboard", AdminRouteRegistry.AppOwner.SUPPLIER, principal
+            )) {
+            addDestination(root, "Supplier Business", "সাপ্লায়ার, catalogue, supplier order ও finance") {
+                startActivity(Intent(this, SupplierBusinessWorkspaceActivity::class.java))
+            }
         }
-        addDestination(root, "Reseller Business", "Reseller policy, catalogue, profile ও order") {
-            startActivity(Intent(this, ResellerBusinessActivity::class.java))
+        if (AdminRouteRegistry.canOpen(
+                "parent.app.reseller.dashboard", AdminRouteRegistry.AppOwner.RESELLER, principal
+            )) {
+            addDestination(root, "Reseller Business", "Reseller policy, catalogue, profile ও order") {
+                startActivity(Intent(this, ResellerBusinessActivity::class.java))
+            }
         }
         root.addView(Button(this).apply {
             text = "ফিরে যান"
