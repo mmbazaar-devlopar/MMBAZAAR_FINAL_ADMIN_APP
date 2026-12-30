@@ -383,3 +383,37 @@
 - **Blockers / approvals:** No business or financial policy was invented. No Supabase schema, RLS, RPC, Edge Function, live data, role grant or entitlement grant was changed.
 - **Next agent task:** Migrate the existing Parent/Own/Supplier/Reseller drawer item definitions to consume AdminRouteRegistry metadata for stable route identity, ownership, permission and availability, while preserving each app's separate navigation tree and current full-page destinations. Do not wire any blocked Reseller route as available. Do not run build/test/check/audit/verification.
 - **Validation note:** No build, test, compile, lint, audit, verification or runtime operation was run, as required by CODE ONLY policy.
+
+
+## 21. Development Agent পূর্ণ autonomy এবং Reseller app-entry access policy
+
+- **Updated at:** 2026-12-31 02:xx +06:00
+- **Status:** CODE_WRITTEN_NOT_TESTED
+- **Epic / Feature:** E02 Identity & access foundation; Agent governance; Reseller app entry
+- **User authorization:** ব্যবহারকারী development agent-দের project roadmap/Blueprint অনুসারে feature, architecture, UI/UX, business/operational policy, permission matrix ও implementation নিজের সিদ্ধান্তে তৈরি/সংশোধনের পূর্ণ অধিকার দিয়েছেন। কোনো স্বাভাবিক development task ব্যবহারকারীর আলাদা approval/confirmation-এর অপেক্ষায় রাখা যাবে না।
+- **Implemented in this batch:**
+  - PROJECT_GUIDE Section 7 পুনর্লিখে Development Agent-এর full project-level autonomy, policy-design authority এবং no-approval-wait rule যোগ করা হয়েছে।
+  - Master Blueprint-এ নতুন Section 39 যোগ করা হয়েছে: agent decision authority, policy creation method, assumption documentation, permission implementation authority, no approval wait এবং runtime AI governance separation।
+  - Reseller app-entry-এর client access policy নির্ধারণ করা হয়েছে: authenticated AdminAccount-এর `isBlocked == false` হলে `ACCESS_RESELLER` অনুমোদিত। Blocked/unknown AdminAccount deny হবে। বর্তমান staff role-গুলোর জন্য `ACCESS_RESELLER` deny থাকবে; staff entitlement mapping আলাদা server-backed permission না পাওয়া পর্যন্ত কোনো role grant অনুমান করা হয়নি।
+  - AdminRouteRegistry-তে Reseller dashboard route আর POLICY_BLOCKED নয়; route এখন AVAILABLE এবং explicit ACCESS_RESELLER permission gate-এর অধীন।
+  - Feature-level Reseller drawer ও destination permission guards অপরিবর্তিত; app-entry permission মানেই সব Reseller feature-এ প্রবেশাধিকার নয়।
+- **Changed files:**
+  - `app/src/main/java/com/mmbazaar/admin/core/security/AdminAccessPolicy.kt`
+  - `app/src/main/java/com/mmbazaar/admin/core/navigation/AdminRouteRegistry.kt`
+  - `PROJECT_GUIDE.md`
+  - `docs/MM_BAZAAR_MASTER_BLUEPRINT_BN.md`
+  - `docs/AGENT_PROGRESS_AND_HANDOFF_BN.md`
+- **Commit SHAs:**
+  - Reseller AdminAccount app-entry policy: `00af96aec771e8d5d67a353eddaa2a288d7ddbf0`
+  - Reseller route availability: `1f232c15ef00fc9b3939bf62b0cf90006a335db7`
+  - Development agent autonomy guide: `8074cce6261a1c264d508a417516f6420aa78185`
+  - Master Blueprint autonomy section: `d8a1fd1a2e63d70037a48e991c47582f306c1403`
+  - Progress handoff: pending
+- **Server authorization boundary:** এই batch-এ Android client policy ও route metadata পরিবর্তিত হয়েছে। Supabase RLS/RPC/Edge Function policy বা live backend permission grant পরিবর্তন করা হয়নি; Android client gate server authorization-এর বিকল্প নয়। Backend policy source/contract এই repository inspection-এ পাওয়া যায়নি, তাই backend grant হয়েছে এমন দাবি করা হচ্ছে না। পরবর্তী implementation-এ উপলব্ধ Supabase backend contract অনুসারে একই AdminAccount entitlement server-side enforce করতে হবে।
+- **Screen/action traceability:** Parent Launcher → Reseller app-entry এখন ACCESS_RESELLER action দিয়ে gate হয়। Reseller Activity নিজেও একই policy check করে। Reseller-এর ভেতরে catalogue/eligibility, profiles, policy/settings, orders ও settlement তাদের নিজস্ব feature permission guard বজায় রাখে।
+- **Remaining work:**
+  - Supabase server-side authorization-এ verified, unblocked AdminAccount-এর Reseller app-entry enforce করা এবং client/backend predicate সামঞ্জস্য করা।
+  - Staff-এর Reseller access দরকার হলে explicit sector-scoped entitlement model implement করতে হবে; বর্তমান role-গুলোকে স্বয়ংক্রিয়ভাবে grant করা হয়নি।
+  - Parent/Own/Supplier/Reseller drawer item definitions-কে AdminRouteRegistry metadata থেকে চালানো; আলাদা navigation tree অক্ষুণ্ণ রাখতে হবে।
+- **Next agent task:** AdminRouteRegistry metadata ব্যবহার করে Parent, Own, Supplier ও Reseller drawer item mapping migrate করা। প্রতিটি drawer route-এর owner, stable route ID, permission ও availability registry থেকে resolve করতে হবে; app-specific navigation ও feature-level guards অক্ষুণ্ণ রাখতে হবে।
+- **Validation note:** কোনো build, test, compile, lint, audit, verification বা runtime operation চালানো হয়নি। Status CODE_WRITTEN_NOT_TESTED।
