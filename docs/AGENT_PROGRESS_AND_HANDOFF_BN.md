@@ -1,0 +1,67 @@
+# MM BAZAAR — Agent Progress & Handoff
+
+**Repository:** mmbazaar-devlopar/MMBAZAAR_FINAL_ADMIN_APP
+**Branch:** main
+**Authority:** PROJECT_GUIDE.md এবং docs/MM_BAZAAR_MASTER_BLUEPRINT_BN.md
+**Purpose:** Agent/session বদলালেও বাস্তব implementation progress ও পরবর্তী কাজের নির্ভুল handoff ধরে রাখা।
+
+## 1. বর্তমান baseline
+
+- **Tracking state:** BASELINE_NOT_ASSESSED
+- **Implementation status:** এই ফাইলে এখনো কোনো feature completion claim করা হয়নি।
+- **Repository context:** main branch-এ বিদ্যমান Kotlin Android/Supabase codebase আছে। এই progress record তৈরির সময় কোনো build, test, lint, audit বা runtime verification করা হয়নি।
+- **Business architecture:** Parent Admin App-এর ভিতরে Own Business, Supplier ও Reseller তিনটি সম্পূর্ণ স্বতন্ত্র Business Application।
+- **Current phase:** Existing codebase-এর পরবর্তী অসমাপ্ত P0/P1 implementation scope চিহ্নিত করার জন্য task-specific source context সংগ্রহ। এটি full repository audit নয়।
+
+## 2. Active work item
+
+- **Epic:** নির্ধারিত হয়নি।
+- **Feature/Sub-feature:** নির্ধারিত হয়নি।
+- **Status:** IN_PROGRESS
+- **Owner/Agent:** পরবর্তী দায়িত্বপ্রাপ্ত coding agent।
+- **Blocker:** কোনো business policy অজানা থাকলে সংশ্লিষ্ট অংশ আলাদাভাবে নথিভুক্ত করতে হবে; অনুমান নয়।
+
+## 3. Completed implementation
+
+এই baseline entry-তে কোনো application feature implementation সম্পন্ন হয়েছে বলে দাবি করা হচ্ছে না। আগের commit/code-কে এই file তৈরির কারণে tested বা verified বলা যাবে না। পরবর্তী agent বাস্তব code context দেখে কেবল নিশ্চিতভাবে শনাক্ত করা কাজই এখানে completed হিসেবে যোগ করবে।
+
+## 4. Changed files / commits
+
+| Date | Commit SHA | Files | Actual change | Status |
+|---|---|---|---|---|
+| Initial documentation setup | এই handoff file তৈরির commit | PROJECT_GUIDE.md, README.md, docs/MM_BAZAAR_MASTER_BLUEPRINT_BN.md, docs/AGENT_PROGRESS_AND_HANDOFF_BN.md | Agent documentation structure প্রতিষ্ঠা | Documentation only; app code unchanged |
+
+## 5. Known constraints
+
+1. PROJECT_GUIDE.md-এর CODE ONLY policy কার্যকর: কোনো build/test/check/lint/audit/verification নয়।
+2. সব কাজ main branch-এ; branch/PR workflow নয়।
+3. Product/business authority একমাত্র docs/MM_BAZAAR_MASTER_BLUEPRINT_BN.md।
+4. তিনটি business app-এর operational data, dashboard, navigation, permissions, workflows ও financial ledger আলাদা।
+5. অজানা business/financial policy অনুমান করা যাবে না।
+6. এই progress file ছাড়া অন্য progress/report file তৈরি করা যাবে না।
+
+## 6. Next agent — exact resume instructions
+
+1. PROJECT_GUIDE.md সম্পূর্ণ পড়ো।
+2. docs/MM_BAZAAR_MASTER_BLUEPRINT_BN.md-এর authority section এবং প্রাসঙ্গিক epic/feature পড়ো।
+3. এই progress file পড়ো এবং বর্তমান main-branch code থেকে পরবর্তী অসমাপ্ত P0/P1 item নির্ধারণ করো।
+4. শুধু নির্বাচিত item-এর প্রয়োজনীয় Kotlin source, Supabase contract, schema/RLS/RPC/Edge Function পড়ো; full audit নয়।
+5. Existing code ও contracts-এর সঙ্গে মিলে একটি coherent implementation batch লেখো।
+6. কোনো build/test/check/audit/verification চালাবে না।
+7. Batch শেষে এই progress file update করো এবং পরবর্তী agent-এর জন্য নির্দিষ্ট file paths ও next task লিখে দাও।
+
+**পরবর্তী একক task:** Master Blueprint-এর P0/P1 priority অনুসারে বর্তমান codebase-এ সবচেয়ে আগে প্রয়োজনীয়, অসমাপ্ত এবং নিরাপদে implement করা যায় এমন feature নির্ধারণ করে তার implementation শুরু করা।
+
+## 7. Update template
+
+পরবর্তী batch-এ এই অংশ append/replace করে হালনাগাদ করবে:
+
+- **Updated at:** YYYY-MM-DD HH:mm TZ
+- **Status:** IN_PROGRESS / CODE_WRITTEN_NOT_TESTED / BLOCKED_BY_BUSINESS_RULE
+- **Epic / Feature:**
+- **Implemented in this batch:**
+- **Changed files:**
+- **Commit SHA:**
+- **Remaining work:**
+- **Blockers / approvals:**
+- **Next agent task:**
