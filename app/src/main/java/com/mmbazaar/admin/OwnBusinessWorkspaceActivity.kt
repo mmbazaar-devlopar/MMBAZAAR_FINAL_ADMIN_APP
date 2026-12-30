@@ -626,6 +626,22 @@ class OwnBusinessWorkspaceActivity : Activity() {
             ) = financeController.uploadStatementEvidence(
                 importId, fileName, mimeType, bytes, evidenceType, description, collisionGroupFingerprint
             )
+            override fun reviewEvidence(
+                evidence: com.mmbazaar.admin.feature.ownbusiness.finance.domain.OwnStatementEvidence,
+                decision: String,
+                reason: String
+            ) = financeController.reviewStatementEvidence(evidence, decision, reason)
+            override fun archiveEvidence(
+                evidence: com.mmbazaar.admin.feature.ownbusiness.finance.domain.OwnStatementEvidence,
+                reason: String
+            ) = financeController.archiveStatementEvidence(evidence, reason)
+            override fun restoreEvidence(
+                evidence: com.mmbazaar.admin.feature.ownbusiness.finance.domain.OwnStatementEvidence,
+                reason: String
+            ) = financeController.restoreStatementEvidence(evidence, reason)
+            override fun loadRetentionPolicy() = financeController.loadStatementEvidenceRetentionPolicy()
+            override fun setRetentionPolicy(days: String, reason: String) =
+                financeController.setStatementEvidenceRetentionPolicy(days, reason)
             override fun openEvidence(objectPath: String) {
                 scope.launch {
                     try {
@@ -652,6 +668,7 @@ class OwnBusinessWorkspaceActivity : Activity() {
         body.addView(view, fill())
         notice.text = "Own Business bank / wallet statement reconciliation"
         financeController.loadStatementHistory()
+        financeController.loadStatementEvidenceRetentionPolicy()
     }
 
     private fun readStatementCsv(uri: android.net.Uri): Pair<ByteArray, String> {
