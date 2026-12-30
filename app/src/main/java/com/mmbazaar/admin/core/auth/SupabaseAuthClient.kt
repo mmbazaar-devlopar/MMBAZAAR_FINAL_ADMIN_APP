@@ -365,7 +365,14 @@ class SupabaseAuthClient(
         } else {
             val expiresIn = requiredIntegralLong(payload, "expires_in")
             require(expiresIn > 0L) { "Supabase Auth response did not contain a positive token lifetime" }
-            Math.addExact(now, expiresIn)
+            try {
+                Math.addExact(now, expiresIn)
+            } catch (failure: ArithmeticException) {
+                throw IllegalArgumentException(
+                    "Supabase Auth response contains an out-of-range expires_in",
+                    failure
+                )
+            }
         }
         require(expiresAt > now) { "Supabase Auth response contains an expired session" }
         return AdminSessionTokens(access, refresh, expiresAt)

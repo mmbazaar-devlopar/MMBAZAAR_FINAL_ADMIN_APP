@@ -29,9 +29,9 @@ The 18 roles in `AGENTS.md` are used as a structured specialist review system on
 
 The active ChatGPT execution performs these specialist reviews as coordinated reasoning/review passes, then assigns one accountable implementation owner to avoid conflicting edits. Independent repository reads and CI jobs are parallelized where safe. These roles are not 18 separate model instances and do not run independently in the background. The arrangement aims to reproduce the coverage and hand-off discipline of a specialist team without buying or hosting 18 agents; it cannot reproduce 18 independent model contexts.
 
-## 2. Current verified baseline
+## 2. Verified CI checkpoint before this acceleration batch
 
-The latest confirmed main commit before the acceleration change was `b8bc19d8a096f08012c4c8e6c462d6a10333a8ee`. The latest available workflow run at that point was `52716592023`, for older source commit `7b839bb74db3ae56c87fc33c786212fff81cf95d`. Its unit-test and lint jobs both failed; APK assembly was skipped by the previous dependency chain. This run does not test the current main commit. The new workflow removes that dependency chain and will provide fresh results after the workflow change reaches main.
+Main was at `5f45ce71b47f4011c0e827a8618c94febf21de02`. Workflow run `52719719946` tested source commit `060584cf959a43d6c7354d957b238091946f9c1e` immediately before the documentation-only specialist-role commit. The independent debug APK job succeeded and uploaded artifact `mmbazaar-final-admin-debug-apk` (3,903,969 bytes; SHA-256 `40cbb067e70f4c35116066bd0348ba7016856fae9df2e0037214617e23cb7aca`). Unit tests and Android lint failed. The new source fixes in this batch address two confirmed defects: bulk Own Orders pagination rejected its own 500-row page size and did not detect duplicate IDs across page boundaries; Auth token-lifetime overflow leaked an ArithmeticException instead of the adapter's expected IllegalArgumentException. The exact failing test output was not available from the workflow log endpoint, so those fixes are hypotheses grounded in the existing regression tests and source, not yet verified. Preserve test/lint reports as artifacts in subsequent runs.
 
 Do not weaken or delete tests to obtain a green result. Fix failures against the actual contracts and preserve security/business rules.
 
@@ -62,3 +62,17 @@ Do not add personal access tokens, model API keys, service-role keys or other se
 The 18 responsibilities are: Chief Project Manager, System Architect, Android Developer, UI/UX Designer, Frontend Developer, Backend Developer, Supabase Engineer, Database Architect, Database Security Engineer, API Integration Engineer, Authentication Engineer, Financial Logic Engineer, Inventory Specialist, Order Management Specialist, Performance Engineer, QA Engineer, Security Auditor and Release Engineer.
 
 They are mandatory review responsibilities inside each active ChatGPT execution. They do not change business rules, task priority, approval gates or the truthful limitation that a repository instruction cannot keep an agent process alive after its execution window ends.
+
+
+## 7. Acceleration protocol added — dependency queue, checkpoints and diagnostic artifacts
+
+Each continuation now follows a short critical-path loop:
+
+1. Read `docs/EXECUTION_CHECKPOINT.md` first, then validate its HEAD and active-task pointers against `main`; read only the linked handoff/tracker sections and source files needed for that task.
+2. Keep one active capability and one accountable writer. Run independent read-only reviews and non-overlapping work in parallel only when file ownership and integration order are explicit. Never create competing writes to the same file or bypass main-only repository policy.
+3. Select the highest-priority task whose dependencies are satisfied. If a capability is blocked, record its exact blocker and immediately advance to the next independent, unblocked task rather than waiting or repeating discovery.
+4. Run unit tests, lint and debug APK assembly as independent CI jobs. Preserve test/lint reports even when jobs fail, so the next run can inspect exact failures without reconstructing them from console logs.
+5. Commit coherent implementation batches and update the checkpoint with HEAD, active capability, completed scope, test evidence, blockers and next task. The checkpoint is a compact index, not a replacement for authoritative specifications.
+6. At the start of each invocation, validate the checkpoint against GitHub. If stale or contradictory, the repository's latest code and binding owner decisions win; repair the checkpoint before proceeding.
+
+The protocol improves context efficiency, reduces idle time around blocked tasks, shortens feedback latency and preserves actionable diagnostics. It does not create a persistent background process or 18 independent coding models.

@@ -4,9 +4,9 @@
 The owner requires complete end-to-end delivery of every capability in `docs/COMPLETE_CAPABILITY_CATALOG.md`, with the premium visual system in `docs/PRODUCT_VISION_AND_EXPERIENCE_STANDARD.md`. The detailed workspace lifecycle and owner roadmap constraints are binding. Continue from the earliest incomplete, unblocked module; do not restart broad audits or send tiny progress reports. Routine local tests, lint, static analysis, compilation and builds are authorized and expected under `docs/PRODUCTION_READINESS_AND_AUTONOMOUS_DELIVERY.md`. Production release, destructive production operations and unresolved owner-only policy decisions remain approval-gated.
 
 ## Continuation reading order
-1. This file: `docs/AGENT_HANDOFF.md`.
-2. Active-module section in `PROJECT_STATUS.md`.
-3. Relevant active capability in `FEATURE_TRACKER.md).
+1. Compact resume pointer: `docs/EXECUTION_CHECKPOINT.md`; verify its recorded HEAD against Target `main` before relying on it.
+2. This file: `docs/AGENT_HANDOFF.md`, only the active module and relevant latest decision sections.
+3. Active capability in `FEATURE_TRACKER.md` and matching status in `PROJECT_STATUS.md`.
 4. Latest Target `main` commit and only the source files/contracts needed for the next coding task.
 
 A new chat is not a new project. Do not redo completed work or repeat broad audits.
@@ -77,7 +77,7 @@ Continue to use docs/BUSINESS_RULES.md sections 4–6 as the binding detailed ru
 - Batch UI, navigation, state, domain logic, repository/API integration, permissions, validation and loading/empty/error states.
 - Do not create placeholders, empty buttons, duplicate modules or unnecessary files.
 - If a genuine dependency blocks one capability, finish the rest of the safe module code and record the exact blocker.
-- Do not run tests, lint, builds, device checks or APK generation during this code-first phase. Never claim unrun verification.
+- Routine unit tests, lint/static analysis, compilation and debug builds are authorized and expected under `docs/PRODUCTION_READINESS_AND_AUTONOMOUS_DELIVERY.md`. Run independent checks in parallel through CI; preserve reports. Production release, deployment and risky/destructive production operations remain approval-gated. Never claim unrun verification.
 - Status labels: `CODE IN PROGRESS`, `CODE COMPLETE / NOT VERIFIED`, `BLOCKED`.
 - Update tracker/status/handoff only at meaningful module boundaries.
 

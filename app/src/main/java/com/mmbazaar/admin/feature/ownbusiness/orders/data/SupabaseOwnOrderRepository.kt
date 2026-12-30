@@ -22,9 +22,15 @@ class SupabaseOwnOrderRepository(
 
     override suspend fun fetchOrders(): List<OwnOrder> {
         val orders = mutableListOf<OwnOrder>()
+        val seenOrderIds = mutableSetOf<String>()
         var offset = 0
         while (true) {
             val page = fetchOrdersPage(offset, PAGE_SIZE)
+            for (order in page) {
+                require(seenOrderIds.add(order.id)) {
+                    "Order response contains a duplicate order ID across pages."
+                }
+            }
             orders += page
             if (page.size < PAGE_SIZE) break
             offset += page.size
@@ -34,7 +40,7 @@ class SupabaseOwnOrderRepository(
 
     override suspend fun fetchOrdersPage(offset: Int, limit: Int): List<OwnOrder> {
         require(offset >= 0) { "Order page offset cannot be negative." }
-        require(limit in 1..100) { "Order page size must be between 1 and 100." }
+        require(limit in 1..PAGE_SIZE) { "Order page size must be between 1 and $PAGE_SIZE." }
 
         val response = gateway.executeAuthenticated(
             AuthenticatedSupabaseRequest(
