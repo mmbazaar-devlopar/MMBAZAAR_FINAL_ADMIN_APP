@@ -62,7 +62,7 @@ class SupabaseResellerOrderRepositoryTest {
 
     @Test
     fun loadRejectsServerPageSizeThatDiffersFromRequestedPage() = runBlocking {
-        val response = validPage().replace("\\"limit\\": 30", "\\"limit\\": 10")
+        val response = validPage().replace("\"limit\": 30", "\"limit\": 10")
         val gateway = FakeGateway(SupabaseHttpResponse(200, response))
 
         val failure = assertThrows(IllegalArgumentException::class.java) {
@@ -75,7 +75,7 @@ class SupabaseResellerOrderRepositoryTest {
 
     @Test
     fun loadRejectsServerOffsetThatDiffersFromRequestedPage() = runBlocking {
-        val response = validPage().replace("\\"offset\\": 0", "\\"offset\\": 30")
+        val response = validPage().replace("\"offset\": 0", "\"offset\": 30")
         val gateway = FakeGateway(SupabaseHttpResponse(200, response))
 
         val failure = assertThrows(IllegalArgumentException::class.java) {
@@ -88,7 +88,7 @@ class SupabaseResellerOrderRepositoryTest {
 
     @Test
     fun loadRejectsRowsBeyondDeclaredTotalCount() = runBlocking {
-        val response = validPage().replace("\\"total_count\\": 1", "\\"total_count\\": 0")
+        val response = validPage().replace("\"total_count\": 1", "\"total_count\": 0")
         val gateway = FakeGateway(SupabaseHttpResponse(200, response))
 
         val failure = assertThrows(IllegalArgumentException::class.java) {
