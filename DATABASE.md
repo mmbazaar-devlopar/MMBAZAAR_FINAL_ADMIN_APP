@@ -320,3 +320,7 @@ Status: NOT INDEPENDENT / REMEDIATION REQUIRED. Do not claim the target namespac
 - Supabase critical issue scan and performance warning scan returned no findings. The general warning scan still reports authenticated SECURITY DEFINER functions; many are deliberate role-checked Admin RPCs and should not be globally revoked.
 
 - The public Own Orders RPC returns `public.orders` as its PostgREST-visible composite type while reading from the canonical `own_business.orders` store. This avoids requiring the private business schema to be exposed through PostgREST.
+
+## Product capability and database completeness directive (2026-12-30)
+
+Database work must support the complete operational catalog in `docs/COMPLETE_CAPABILITY_CATALOG.md`, but only after the canonical owner, business rule, data lifecycle, access matrix and migration safety are established. Each sector owns its tables, functions/RPCs, triggers, RLS/grants and audit data. Cross-sector exchange uses explicit versioned contracts only. No migration is considered live until applied state is verified. Preserve existing records and never fabricate financial fields or defaults.
