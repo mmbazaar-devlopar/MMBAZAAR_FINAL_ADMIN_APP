@@ -13,7 +13,7 @@
 | Own Business / 1 | `team/own-business` | Select earliest incomplete unblocked Own capability from tracker | AVAILABLE | None | None |
 | Supplier / 2 | `team/supplier` | Select earliest incomplete unblocked Supplier capability from tracker | AVAILABLE | None | None |
 | Reseller / 3 | `team/reseller` | Resume RES-COL-001 acceptance tests and collection contract verification, then next unblocked Reseller capability | AVAILABLE | None | None |
-| Backend & Security / 4 | `team/backend-security` | Review Reseller collection migration/RPC/RLS and identify next backend-owned task | AVAILABLE | None | None |
+| Backend & Security / 4 | `team/backend-security` | BE-SEC-002: add least-privilege active staff self-SELECT RLS policy | REVIEW (PR pending; runtime RLS tests required) | `supabase/migrations/20261230173000_active_staff_self_read_rls.sql` | Pending PR |
 | QA & Integration / Integration Maintainer / 5 | `team/qa-integration` | QA-GOV-002: establish UI/UX & Design Governance ownership and review standards; continue QA-GOV-001 independent approval gates | IN PROGRESS (2026-12-30) | `docs/MULTI_CHAT_ORCHESTRATION.md`; `TEAM_TASK_BOARD.md`; `TEAM_LOCKS.md`; `TEAM_HANDOFF.md` | Update existing governance PR #5; post-merge verification required |
 
 ## Branch bootstrap
