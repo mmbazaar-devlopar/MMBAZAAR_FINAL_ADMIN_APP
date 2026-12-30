@@ -1314,3 +1314,11 @@ Still incomplete: authenticated reseller account binding, client-safe per-resell
 - Informational/alert cards now include a neutral chart motif where no numeric series exists; it is intentionally not presented as measured data.
 - Source change commit: `7b9972f7636379e137b7d9909c8bd88cfb52aaba`.
 - Build/device verification remains paused and NOT VERIFIED.
+
+
+## APK build checkpoint (2026-12-30)
+
+- Owner-requested debug APK build completed successfully from `main` commit `a473bceae6e0717a184f8ca76c5d2bf4b44a7b2e`.
+- First compile attempt exposed four Kotlin errors: an outdated permission variable in `BusinessSectorActivity`, missing await before unpacking the finance Triple in `OwnDashboardController`, and Bengali count interpolation in `OwnDashboardView`. All four were corrected in commits `abc9055`, `db2cb31` and `a473bce`.
+- GitHub Actions run `52704525001` completed successfully; APK artifact `mmbazaar-final-admin-debug-apk` was uploaded.
+- Downloaded APK archive was extracted and ZIP integrity checked; APK is present at the generated CI artifact output. Runtime/device installation and UI verification have not been performed.
