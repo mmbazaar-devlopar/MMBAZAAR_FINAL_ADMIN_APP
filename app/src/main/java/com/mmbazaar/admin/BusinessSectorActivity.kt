@@ -35,6 +35,7 @@ class BusinessSectorActivity : Activity() {
     private val app get() = application as AdminApplication
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate)
     private var principal: AdminPrincipal? = null
+    private var showingProfile = false
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -95,12 +96,13 @@ class BusinessSectorActivity : Activity() {
         scroll.addView(content)
         root.addView(scroll, LinearLayout.LayoutParams(-1, 0, 1f))
 
+        showingProfile = false
         content.addView(BusinessAppHeader.create(
             activity = this,
             appIdentity = "PARENT ADMIN",
             pageTitle = "Business Applications",
             accentColor = palette.brandGold
-        ) { showHeaderMenu(canAdminTools) })
+        ) { showHeaderMenu() })
 
         content.addView(TextView(this).apply {
             text = "Business Applications"
@@ -257,7 +259,7 @@ class BusinessSectorActivity : Activity() {
 
     private data class ParentMenuItem(val routeId: String, val title: String)
 
-    private fun showHeaderMenu(canAdmin: Boolean) {
+    private fun showHeaderMenu() {
         val current = principal ?: return
         val candidates = listOf(
             ParentMenuItem("parent.people.permissions", "People & Permissions"),
@@ -304,6 +306,7 @@ class BusinessSectorActivity : Activity() {
     }
 
     private fun showProfilePage(contract: com.mmbazaar.admin.core.navigation.AdminScreenContractRegistry.ScreenContract) {
+        showingProfile = true
         val current = principal ?: return
         val role = when (current) {
             is AdminPrincipal.AdminAccount -> "Admin account"
@@ -344,7 +347,7 @@ class BusinessSectorActivity : Activity() {
     }
 
     override fun onBackPressed() {
-        render()
+        if (showingProfile) render() else super.onBackPressed()
     }
 
     private fun signOut() {
