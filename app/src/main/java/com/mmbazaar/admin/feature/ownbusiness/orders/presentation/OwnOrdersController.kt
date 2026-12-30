@@ -4,6 +4,7 @@ import com.mmbazaar.admin.core.auth.SupabaseHttpException
 import com.mmbazaar.admin.feature.ownbusiness.orders.domain.OwnOrder
 import com.mmbazaar.admin.feature.ownbusiness.orders.domain.OwnOrderFilter
 import com.mmbazaar.admin.feature.ownbusiness.orders.domain.OwnOrderRepository
+import com.mmbazaar.admin.feature.ownbusiness.orders.domain.OwnOrderStockOperation
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -19,6 +20,9 @@ data class OwnOrdersState(
     val query: String = "",
     val selectedStatus: String = "all",
     val permissionDenied: Boolean = false,
+    val stockOperationOrderId: String? = null,
+    val stockOperationMessage: String? = null,
+    val stockOperationError: String? = null,
     val error: String? = null
 ) {
     val visibleOrders: List<OwnOrder>
@@ -98,6 +102,49 @@ class OwnOrdersController(
                     permissionDenied = failure is SupabaseHttpException &&
                         (failure.statusCode == 401 || failure.statusCode == 403),
                     error = failure.message ?: "আরও নিজস্ব অর্ডার লোড করা যায়নি।"
+                )
+            }
+        }
+    }
+
+    fun reserveStock(orderId: String) = runStockOperation(orderId, OwnOrderStockOperation.RESERVE)
+
+    fun releaseStock(orderId: String, reason: String) =
+        runStockOperation(orderId, OwnOrderStockOperation.RELEASE, reason)
+
+    fun consumeStock(orderId: String) = runStockOperation(orderId, OwnOrderStockOperation.CONSUME)
+
+    private fun runStockOperation(
+        orderId: String,
+        operation: OwnOrderStockOperation,
+        reason: String = "Own order stock reservation released"
+    ) {
+        if (orderId.isBlank() || mutableState.value.stockOperationOrderId != null) return
+        mutableState.value = mutableState.value.copy(
+            stockOperationOrderId = orderId,
+            stockOperationMessage = null,
+            stockOperationError = null
+        )
+        scope.launch {
+            try {
+                val result = when (operation) {
+                    OwnOrderStockOperation.RESERVE -> repository.reserveOrderStock(orderId)
+                    OwnOrderStockOperation.RELEASE -> repository.releaseOrderStock(orderId, reason)
+                    OwnOrderStockOperation.CONSUME -> repository.consumeOrderStock(orderId)
+                }
+                mutableState.value = mutableState.value.copy(
+                    stockOperationOrderId = null,
+                    stockOperationMessage = result.message,
+                    stockOperationError = null
+                )
+            } catch (cancelled: CancellationException) {
+                mutableState.value = mutableState.value.copy(stockOperationOrderId = null)
+                throw cancelled
+            } catch (failure: Exception) {
+                mutableState.value = mutableState.value.copy(
+                    stockOperationOrderId = null,
+                    stockOperationMessage = null,
+                    stockOperationError = failure.message ?: "স্টক অপারেশন সম্পন্ন করা যায়নি।"
                 )
             }
         }
