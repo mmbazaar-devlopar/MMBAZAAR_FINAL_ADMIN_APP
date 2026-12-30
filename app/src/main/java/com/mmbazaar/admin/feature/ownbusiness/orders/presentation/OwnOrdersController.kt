@@ -6,6 +6,7 @@ import com.mmbazaar.admin.feature.ownbusiness.orders.domain.OwnOrderFilter
 import com.mmbazaar.admin.feature.ownbusiness.orders.domain.OwnOrderRepository
 import com.mmbazaar.admin.feature.ownbusiness.orders.domain.OwnOrderStockOperation
 import com.mmbazaar.admin.feature.ownbusiness.orders.domain.OwnOrderStockSnapshot
+import com.mmbazaar.admin.feature.ownbusiness.orders.domain.OwnOrderLifecycleSnapshot
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -27,6 +28,12 @@ data class OwnOrdersState(
     val stockSnapshotLoadingOrderId: String? = null,
     val stockSnapshots: Map<String, OwnOrderStockSnapshot> = emptyMap(),
     val stockSnapshotErrors: Map<String, String> = emptyMap(),
+    val lifecycleLoadingOrderId: String? = null,
+    val lifecycleActionOrderId: String? = null,
+    val lifecycleActionMessage: String? = null,
+    val lifecycleActionError: String? = null,
+    val lifecycleSnapshots: Map<String, OwnOrderLifecycleSnapshot> = emptyMap(),
+    val lifecycleErrors: Map<String, String> = emptyMap(),
     val error: String? = null
 ) {
     val visibleOrders: List<OwnOrder>
@@ -106,6 +113,73 @@ class OwnOrdersController(
                     permissionDenied = failure is SupabaseHttpException &&
                         (failure.statusCode == 401 || failure.statusCode == 403),
                     error = failure.message ?: "আরও নিজস্ব অর্ডার লোড করা যায়নি।"
+                )
+            }
+        }
+    }
+
+    fun loadLifecycle(orderId: String) {
+        if (orderId.isBlank() || mutableState.value.lifecycleLoadingOrderId != null) return
+        mutableState.value = mutableState.value.copy(
+            lifecycleLoadingOrderId = orderId,
+            lifecycleErrors = mutableState.value.lifecycleErrors - orderId
+        )
+        scope.launch {
+            try {
+                val snapshot = repository.fetchOrderLifecycle(orderId)
+                val current = mutableState.value
+                mutableState.value = current.copy(
+                    lifecycleLoadingOrderId = null,
+                    lifecycleSnapshots = current.lifecycleSnapshots + (orderId to snapshot)
+                )
+            } catch (cancelled: CancellationException) {
+                mutableState.value = mutableState.value.copy(lifecycleLoadingOrderId = null)
+                throw cancelled
+            } catch (failure: Exception) {
+                val current = mutableState.value
+                mutableState.value = current.copy(
+                    lifecycleLoadingOrderId = null,
+                    lifecycleErrors = current.lifecycleErrors +
+                        (orderId to (failure.message ?: "Order lifecycle লোড করা যায়নি।"))
+                )
+            }
+        }
+    }
+
+    fun transitionStatus(orderId: String, nextStatus: String, reason: String) {
+        val snapshot = mutableState.value.lifecycleSnapshots[orderId] ?: return
+        if (mutableState.value.lifecycleActionOrderId != null) return
+        mutableState.value = mutableState.value.copy(
+            lifecycleActionOrderId = orderId,
+            lifecycleActionMessage = null,
+            lifecycleActionError = null
+        )
+        scope.launch {
+            try {
+                val updated = repository.transitionOrderStatus(
+                    orderId = orderId,
+                    expectedStatus = snapshot.status,
+                    expectedVersion = snapshot.version,
+                    nextStatus = nextStatus,
+                    reason = reason
+                )
+                val current = mutableState.value
+                mutableState.value = current.copy(
+                    lifecycleActionOrderId = null,
+                    lifecycleActionMessage = "অর্ডার status ${updated.status}-এ পরিবর্তিত হয়েছে।",
+                    lifecycleActionError = null,
+                    lifecycleSnapshots = current.lifecycleSnapshots + (orderId to updated)
+                )
+                load()
+            } catch (cancelled: CancellationException) {
+                mutableState.value = mutableState.value.copy(lifecycleActionOrderId = null)
+                throw cancelled
+            } catch (failure: Exception) {
+                mutableState.value = mutableState.value.copy(
+                    lifecycleActionOrderId = null,
+                    lifecycleActionMessage = null,
+                    lifecycleActionError = failure.message
+                        ?: "Status পরিবর্তন হয়নি। সর্বশেষ order state refresh করুন।"
                 )
             }
         }
