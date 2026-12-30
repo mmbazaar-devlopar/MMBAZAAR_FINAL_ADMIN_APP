@@ -55,6 +55,27 @@ class ResellerSettlementController(
     }
 
 
+
+    fun uploadPayoutEvidenceFile(payoutId: String, fileName: String, mimeType: String, bytes: ByteArray) {
+        if (mutable.value.actionBusy) return
+        scope.launch {
+            mutable.value = mutable.value.copy(actionBusy = true, error = null, message = null)
+            try {
+                val path = repository.uploadPayoutEvidenceFile(payoutId,fileName,mimeType,bytes)
+                repository.registerPayoutEvidence(
+                    payoutId,"other",fileName.take(240).ifBlank { "Uploaded evidence" },
+                    "Private evidence file uploaded: $fileName",path
+                )
+                mutable.value = mutable.value.copy(actionBusy = false, message = "Private evidence file সংরক্ষিত হয়েছে।")
+                load()
+            } catch (cancelled: kotlinx.coroutines.CancellationException) {
+                throw cancelled
+            } catch (failure: Exception) {
+                mutable.value = mutable.value.copy(actionBusy = false, error = failure.message ?: "Evidence file upload হয়নি।")
+            }
+        }
+    }
+
     fun registerPayoutEvidence(payoutId: String, evidenceType: String, reference: String, description: String, privateObjectPath: String) {
         if (mutable.value.actionBusy) return
         scope.launch {
