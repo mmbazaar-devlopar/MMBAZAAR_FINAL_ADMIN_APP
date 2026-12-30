@@ -25,7 +25,8 @@ import java.util.Locale
 class OwnOrdersView(
     context: Context,
     private val actions: Actions,
-    private val canConsumeStock: Boolean
+    private val canConsumeStock: Boolean,
+    private val canCreateOrder: Boolean
 ) : ScrollView(context) {
     interface Actions {
         fun reload()
@@ -38,6 +39,7 @@ class OwnOrdersView(
         fun loadStockSnapshot(orderId: String)
         fun loadLifecycle(orderId: String)
         fun transitionStatus(orderId: String, nextStatus: String, reason: String)
+        fun createOrder()
     }
 
     private val content = LinearLayout(context).apply {
@@ -62,6 +64,7 @@ class OwnOrdersView(
         ))
         content.addView(status, spaced())
         content.addView(summary, spaced())
+        if (canCreateOrder) content.addView(button("＋ নতুন Own Business অর্ডার") { actions.createOrder() }, spaced())
         content.addView(button("রিফ্রেশ") { actions.reload() }, spaced())
         val search = EditText(context).apply {
             hint = "অর্ডার ID, গ্রাহক, ফোন, ঠিকানা বা পণ্য খুঁজুন"
