@@ -1,5 +1,7 @@
 package com.mmbazaar.admin.feature.ownbusiness.products.presentation
 
+import com.mmbazaar.admin.core.design.AdminDesignTokens
+
 import android.content.Context
 import android.graphics.Color
 import android.graphics.BitmapFactory
@@ -46,7 +48,7 @@ class OwnProductCatalogView(
     private val content = LinearLayout(context).apply {
         orientation = LinearLayout.VERTICAL
         setPadding(dp(20), dp(24), dp(20), dp(24))
-        setBackgroundColor(Color.rgb(246, 248, 251))
+        setBackgroundColor(AdminDesignTokens.light.canvas)
     }
     private val status = TextView(context)
     private val products = LinearLayout(context).apply {
@@ -79,8 +81,8 @@ class OwnProductCatalogView(
 
     init {
         isFillViewport = true
-        content.addView(label("MM BAZAAR  /  OWN BUSINESS", 12f, Color.rgb(71, 85, 105)))
-        content.addView(label("পণ্য ব্যবস্থাপনা", 27f, Color.rgb(15, 23, 42), true))
+        content.addView(label("MM BAZAAR  /  OWN BUSINESS", 12f, AdminDesignTokens.light.textSecondary))
+        content.addView(label("পণ্য ব্যবস্থাপনা", 27f, AdminDesignTokens.light.textPrimary, true))
         content.addView(status, matchWidth())
         content.addView(button("রিফ্রেশ") { actions.onReload() }, spaced())
         val search = field("নাম বা ব্র্যান্ড দিয়ে খুঁজুন")
@@ -136,8 +138,8 @@ class OwnProductCatalogView(
             else -> "${state.visibleProducts.size}টি পণ্য"
         }
         status.setTextColor(
-            if (state.error != null || state.permissionDenied) Color.rgb(185, 28, 28)
-            else Color.rgb(71, 85, 105)
+            if (state.error != null || state.permissionDenied) AdminDesignTokens.Status.error
+            else AdminDesignTokens.light.textSecondary
         )
         products.removeAllViews()
         currentCategories = state.categories
@@ -158,7 +160,7 @@ class OwnProductCatalogView(
                     background = cardBackground()
                     setPadding(dp(14), dp(12), dp(14), dp(12))
                 }
-                card.addView(label(product.title, 17f, Color.rgb(15, 23, 42), true))
+                card.addView(label(product.title, 17f, AdminDesignTokens.light.textPrimary, true))
                 product.imageUrl?.takeIf { it.isNotBlank() }?.let { url ->
                     val preview = imageView("পণ্যের ছবি: ${product.title}")
                     card.addView(preview, LinearLayout.LayoutParams(
@@ -171,24 +173,24 @@ class OwnProductCatalogView(
                         "৳ ${product.sellingPrice.toPlainString()}  •  " +
                             if (product.isActive) "সক্রিয়" else "নিষ্ক্রিয়",
                         14f,
-                        if (product.isActive) Color.rgb(21, 128, 61) else Color.rgb(185, 28, 28)
+                        if (product.isActive) AdminDesignTokens.Status.success else AdminDesignTokens.Status.error
                     )
                 )
                 product.previousPrice?.let { previous ->
-                    card.addView(label("পূর্বের মূল্য: ৳ ${previous.toPlainString()}", 12f, Color.rgb(100, 116, 139)))
+                    card.addView(label("পূর্বের মূল্য: ৳ ${previous.toPlainString()}", 12f, AdminDesignTokens.light.textTertiary))
                 }
                 val categoryName = currentCategories.firstOrNull { it.id == product.categoryId }?.name
                 if (!categoryName.isNullOrBlank()) {
-                    card.addView(label("বিভাগ: $categoryName", 12f, Color.rgb(71, 85, 105)))
+                    card.addView(label("বিভাগ: $categoryName", 12f, AdminDesignTokens.light.textSecondary))
                 }
                 if (product.brand.isNotBlank()) {
-                    card.addView(label("ব্র্যান্ড: ${product.brand}", 13f, Color.rgb(100, 116, 139)))
+                    card.addView(label("ব্র্যান্ড: ${product.brand}", 13f, AdminDesignTokens.light.textTertiary))
                 }
                 if (product.description.isNotBlank()) {
-                    card.addView(label(product.description, 12f, Color.rgb(71, 85, 105)))
+                    card.addView(label(product.description, 12f, AdminDesignTokens.light.textSecondary))
                 }
                 if (!product.imageUrl.isNullOrBlank()) {
-                    card.addView(label("পণ্যের ছবি সংযুক্ত", 12f, Color.rgb(21, 128, 61)))
+                    card.addView(label("পণ্যের ছবি সংযুক্ত", 12f, AdminDesignTokens.Status.success))
                 }
                 val row = LinearLayout(context).apply { orientation = LinearLayout.HORIZONTAL }
                 row.addView(
@@ -213,7 +215,7 @@ class OwnProductCatalogView(
     }
 
     private fun buildEditor() {
-        editor.addView(label("পণ্যের তথ্য", 19f, Color.rgb(15, 23, 42), true))
+        editor.addView(label("পণ্যের তথ্য", 19f, AdminDesignTokens.light.textPrimary, true))
         listOf(titleInput, priceInput, previousPriceInput, brandInput, descriptionInput).forEach {
             editor.addView(it, spaced())
         }
@@ -225,7 +227,7 @@ class OwnProductCatalogView(
         ).apply { topMargin = dp(8) })
         editor.addView(imageButton, spaced())
         imageStatus.textSize = 13f
-        imageStatus.setTextColor(Color.rgb(71, 85, 105))
+        imageStatus.setTextColor(AdminDesignTokens.light.textSecondary)
         editor.addView(imageStatus, spaced())
         editor.addView(categorySpinner, spaced())
         saveButton = button("সংরক্ষণ") { actions.onSave() }
@@ -417,7 +419,7 @@ class OwnProductCatalogView(
     private fun cardBackground() = GradientDrawable().apply {
         setColor(Color.WHITE)
         cornerRadius = dp(16).toFloat()
-        setStroke(dp(1), Color.rgb(226, 232, 240))
+        setStroke(dp(1), AdminDesignTokens.light.border)
     }
 
     private fun spaced() = LinearLayout.LayoutParams(
