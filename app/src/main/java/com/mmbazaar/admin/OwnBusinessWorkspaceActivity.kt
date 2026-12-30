@@ -761,6 +761,17 @@ class OwnBusinessWorkspaceActivity : Activity() {
                     }
                 }
             }
+            REQUEST_STATEMENT_EVIDENCE -> {
+                if (!allowed(AdminAction.MANAGE_FINANCE)) return
+                scope.launch {
+                    try {
+                        val selected = withContext(Dispatchers.IO) { readStatementEvidence(uri) }
+                        statementImportView?.setSelectedEvidenceFile(selected.first, selected.second, selected.third)
+                    } catch (failure: Exception) {
+                        notice.text = failure.message ?: "Evidence file পড়া যায়নি।"
+                    }
+                }
+            }
         }
     }
 
@@ -800,6 +811,7 @@ class OwnBusinessWorkspaceActivity : Activity() {
     private companion object {
         const val REQUEST_PRODUCT_IMAGE = 4107
         const val REQUEST_STATEMENT_CSV = 4108
+        const val REQUEST_STATEMENT_EVIDENCE = 4109
         val INK = AdminDesignTokens.light.textPrimary
         val MUTED = AdminDesignTokens.light.textSecondary
     }
