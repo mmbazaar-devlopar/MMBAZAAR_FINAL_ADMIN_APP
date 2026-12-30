@@ -916,3 +916,41 @@ Blueprint-এ থাকা অন্য feature-ও বাধ্যতামূ�
 - **Remaining work:** Courier/shipment assignment, dispatch evidence, proof of delivery, failed-delivery recovery, cancellation/reservation release coordination, returns/refunds and partial fulfilment are not implemented. Current picked-quantity workflow deliberately requires full quantity; shortage/partial fulfilment needs a separate policy and line-level order amendment/exception contract.
 - **Blockers / approvals:** No external courier provider contract was assumed. No financial or stock deduction policy was added.
 - **Next agent task:** Implement Own Business shipment/dispatch tracking as a separate transactional workflow: shipment record, courier/manual carrier assignment, tracking reference, dispatch actor/time/evidence metadata, append-only shipment events and guarded transition packed → dispatched. Keep courier integration as an optional adapter; never fabricate tracking status or proof of delivery. Do not run build/test/check/audit/verification.
+
+
+## 35. Own Business shipment assignment and dispatch tracking
+
+- **Updated at:** 2026-12-31 03:25 +06:00
+- **Status:** CODE_WRITTEN_NOT_TESTED
+- **Epic / Feature:** E06 Own Business OMS; shipment preparation and dispatch
+- **UI/UX status:** PARTIAL_UI_UX — shipment assignment/editor and dispatch controls are available in the full-page order detail; responsive adaptive layout, secure evidence upload integration and visual verification remain.
+- **Implemented in this batch:**
+  - Added Own-only shipment and append-only shipment event tables. Shipment metadata is scoped to a single canonical Own order; no Supplier or Reseller shipment records are shared.
+  - Added permission-gated shipment read, preparation/update and dispatch RPCs with optimistic lifecycle/shipment versions and order/lifecycle/shipment row locking.
+  - Supports explicit manual carrier or courier-type metadata, carrier name/contact, optional tracking reference, HTTP(S) tracking URL and dispatch note. No external courier provider API or tracking status is fabricated.
+  - Shipment assignment is only allowed after the order reaches Packed. Dispatch requires a prepared shipment, required reason and current versions.
+  - Dispatch transaction updates shipment actor/time/evidence metadata and transitions canonical order Packed → Dispatched through the existing lifecycle state machine in the same transaction.
+  - Added a database lifecycle trigger guard so an order cannot enter Dispatched without a shipment record in dispatched state and server-recorded dispatch time. Direct lifecycle RPC calls cannot bypass the shipment contract.
+  - Added a second lifecycle guard preventing Delivered until a future delivery-proof workflow records delivered state, proof reference and timestamp.
+  - Added typed shipment/event/draft models, authenticated repository read/write RPC mapping, controller action state and shipment assignment/dispatch UI in the full-page Own order detail.
+  - Existing pick/pack/QC, stock reservation and lifecycle history remain separate contracts; shipment dispatch does not consume additional stock or record customer payment.
+- **Changed files:**
+  - supabase/migrations/20261231016000_own_order_shipment_dispatch.sql
+  - app/src/main/java/com/mmbazaar/admin/feature/ownbusiness/orders/domain/OwnOrderContracts.kt
+  - app/src/main/java/com/mmbazaar/admin/feature/ownbusiness/orders/data/SupabaseOwnOrderRepository.kt
+  - app/src/main/java/com/mmbazaar/admin/feature/ownbusiness/orders/presentation/OwnOrdersController.kt
+  - app/src/main/java/com/mmbazaar/admin/feature/ownbusiness/orders/presentation/OwnOrderDetailView.kt
+  - app/src/main/java/com/mmbazaar/admin/OwnBusinessWorkspaceActivity.kt
+  - docs/AGENT_PROGRESS_AND_HANDOFF_BN.md
+- **Commit SHAs:**
+  - Shipment/dispatch migration: 1a1471c789b4852e0b01d743341014a816bc98d3
+  - Shipment domain contracts: 466f933eae22e7bcf4569d5285c6c0d47c80e90c
+  - Repository RPC integration: 981794961b666b0194aea55dcfef22d90038f61a
+  - Controller: 6b7c8c3c06ba5126360db4447fbae517ad4393bd
+  - Shipment UI: cc6cc86d3ffef75f422438937b155de88ecd2e92
+  - Activity wiring: 8f925bd08cf3303f7e39634d24cf5a7c24cb97db
+  - UI refinement: c8331b5011f5f1155009373fbf64b3a691b1f67c
+  - Progress handoff: pending
+- **Remaining work:** Proof of delivery (POD), recipient/evidence reference, delivery confirmation, failed delivery attempts and recovery, return-to-origin, cancellation/return coordination and partial shipments remain. Current Delivered transition is intentionally blocked by the shipment lifecycle trigger until POD exists.
+- **Blockers / approvals:** No courier vendor, API credentials, tracking status or external service capability was assumed. Evidence is stored as a reference string only; upload/storage integration is not implemented.
+- **Next agent task:** Implement Own Business proof-of-delivery and delivery-attempt recording: immutable delivery attempts, recipient/receiver and evidence reference, explicit delivery-confirmation RPC, actor/time audit, and guarded Dispatched → Delivered transition. Keep failed attempts and return-to-origin distinct from Delivered. Do not run build/test/check/audit/verification.
