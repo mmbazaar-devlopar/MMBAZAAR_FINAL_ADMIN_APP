@@ -471,4 +471,5 @@ Business policy-তে A–Z Business Roadmap ও management-approved SOP সর
 
 ### UI/UX ও Design System (আবশ্যিক)
 - `NEXT_GENERATION_UI_UX_AND_DESIGN_SYSTEM_BN.md` — Business Command Interface, role-based cockpit, responsive app shell, universal command palette, contextual workspaces, design tokens, component library, Bangla accessibility, interaction states, visual testing ও UX research।
+- `UI_EXPERIENCE_INNOVATION_AND_EXECUTION_STANDARD_BN.md` — Command/Workbench/Flow/Insight/Review interaction modes, signature interaction patterns, adaptive personalization, role × sector × device matrix, high-value screen families, benchmark protocol, UX scorecard, prototype gates ও mandatory design review।
 - UI implementation শুরু করার আগে core workflows-এর wireframe, high-fidelity screens, interactive prototype এবং component system তৈরি ও যাচাই করতে হবে। শুধু feature list বা backend architecture দিয়ে UI quality নিশ্চিত হয় না।
