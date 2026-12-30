@@ -1,5 +1,7 @@
 package com.mmbazaar.admin.feature.resellerbusiness.catalogue.presentation
 
+import com.mmbazaar.admin.core.design.AdminDesignTokens
+
 import android.content.Context
 import android.graphics.Color
 import android.text.InputType
@@ -41,7 +43,7 @@ class ResellerCatalogueView(context: Context, private val actions: Actions) : Sc
         body.addView(TextView(context).apply {
             text = "রিসেলার ক্যাটালগ"
             textSize = 21f
-            setTextColor(Color.rgb(15, 23, 42))
+            setTextColor(AdminDesignTokens.light.textPrimary)
             setTypeface(typeface, 1)
         })
         body.addView(status)
@@ -148,7 +150,7 @@ class ResellerCatalogueView(context: Context, private val actions: Actions) : Sc
                     (product.deliveryChargeOverride?.let { "৳" + it.toPlainString() } ?: "Policy default") +
                     "\n" + if (product.published) "Published" else "Draft"
                 textSize = 14f
-                setTextColor(Color.rgb(30, 41, 59))
+                setTextColor(AdminDesignTokens.light.textPrimary)
             })
             card.addView(Button(context).apply {
                 text = "সম্পাদনা / প্রকাশনা নিয়ন্ত্রণ"; isAllCaps = false
@@ -193,7 +195,7 @@ class ResellerCatalogueView(context: Context, private val actions: Actions) : Sc
     private fun label(value: String) = TextView(context).apply {
         text = value
         textSize = 13f
-        setTextColor(Color.rgb(71, 85, 105))
+        setTextColor(AdminDesignTokens.light.textSecondary)
     }
 
     private fun dp(value: Int) = (value * resources.displayMetrics.density).toInt()
