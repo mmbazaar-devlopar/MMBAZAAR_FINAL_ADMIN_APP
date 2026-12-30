@@ -213,7 +213,9 @@ begin
   limit 1;
 
   if found then
-    if v_latest.decision=p_decision then return v_latest.id; end if;
+    -- A retry of the original request was handled above by request UUID.
+    -- A different request must not silently discard its evidence note, even
+    -- when it repeats the same decision.
     raise exception 'collection has already received a final review decision';
   end if;
 
