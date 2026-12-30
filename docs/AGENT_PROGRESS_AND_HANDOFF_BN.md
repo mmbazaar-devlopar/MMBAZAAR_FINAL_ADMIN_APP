@@ -1594,3 +1594,41 @@ Blueprint-এ থাকা অন্য feature-ও বাধ্যতামূ�
 - **Remaining work:** Evidence review/archive/restore and retention policy, explicit collision resolution event evidence linkage as a typed FK rather than reference text, multi-file evidence browsing/search, statement dispute/chargeback and settlement reversal workflows remain.
 - **Blockers / approvals:** No legal retention duration or automatic deletion policy was invented. Evidence is private and immutable; only unregistered orphan objects can be deleted. Storage verification function requires the existing Supabase Edge Function runtime secrets `SUPABASE_URL`, `SUPABASE_ANON_KEY` and `SUPABASE_SERVICE_ROLE_KEY`; no secrets are embedded in source.
 - **Next agent task:** Add evidence review/archive lifecycle with append-only events, explicit reason/actor attribution, restore path, and a policy-controlled retention configuration without automatically deleting evidence. Do not run build/test/check/audit/verification.
+
+
+## 53. Own statement evidence review, archive and retention lifecycle
+
+- **Updated at:** 2026-12-31 12:40 +06:00
+- **Status:** CODE_WRITTEN_NOT_TESTED
+- **Epic / Feature:** E07 Own Finance; evidence governance and retention metadata
+- **UI/UX status:** PARTIAL_UI_UX — evidence accept/reject, archive/restore, immutable event history and configurable retention metadata are available on the statement review page. Final interaction polish and broader audit reporting remain.
+- **Implemented in this batch:**
+  - Added append-only evidence review event ledger with request idempotency, prior/new status, decision note, actor and timestamp.
+  - Added finance-only review transitions: submitted → accepted/rejected; accepted/rejected → archived; archived → prior accepted/rejected status through a separate restore event.
+  - Added row locking and expected-status checks so stale or concurrent review actions cannot silently overwrite newer decisions.
+  - Added a configurable Own statement evidence minimum-retention policy with an immutable policy change event ledger, actor attribution and mandatory reason. No default legal retention duration was invented.
+  - Retention policy reports `automatic_deletion_enabled=false`; the setting records a minimum retention requirement only. No storage object is automatically deleted.
+  - Updated evidence detail RPC to return current status, active archive timestamp and immutable event history. Restore clears the active archive marker in the projection while preserving the archive event in history.
+  - Added typed evidence event and retention policy domain models, repository RPC methods and controller actions with deterministic request IDs for same-payload retry.
+  - Added UI controls for evidence accept/reject, archive/restore, decision reasons, event history, policy configuration, policy event history and explicit no-auto-delete notice.
+- **Changed files:**
+  - supabase/migrations/20261231046000_own_statement_evidence_review_archive_retention.sql
+  - supabase/migrations/20261231047000_own_statement_evidence_archive_projection_fix.sql
+  - app/src/main/java/com/mmbazaar/admin/feature/ownbusiness/finance/domain/OwnExpense.kt
+  - app/src/main/java/com/mmbazaar/admin/feature/ownbusiness/finance/data/SupabaseOwnExpenseRepository.kt
+  - app/src/main/java/com/mmbazaar/admin/feature/ownbusiness/finance/presentation/OwnFinanceController.kt
+  - app/src/main/java/com/mmbazaar/admin/feature/ownbusiness/finance/presentation/OwnStatementImportView.kt
+  - app/src/main/java/com/mmbazaar/admin/OwnBusinessWorkspaceActivity.kt
+  - docs/AGENT_PROGRESS_AND_HANDOFF_BN.md
+- **Commit SHAs:**
+  - Evidence review/archive/retention migration: ac4c517d13479b071aba5b098e75ed5de766472f
+  - Evidence domain lifecycle: 7b934c62baba5f784ee86f546c9d23b987c3b070
+  - Evidence repository lifecycle: a940b434029647936e76359fbc556515fa215ac6
+  - Evidence controller lifecycle: c7f05f0298e86fe89cefda01569985a1d72a8e0a
+  - Evidence review/retention UI: 32124e769d196d823895340f48bb08eaed54752a
+  - Activity wiring: 4fcf0c56f351ef6bf97e81319052118a85ee7f5c
+  - Archive projection fix: 322a8312d4309803e310a57fa47a340ba939e150
+  - Progress handoff: pending
+- **Remaining work:** Typed FK from collision decision events to evidence records, collision evidence review gating (currently a verified upload is required but the evidence review status is not yet required), evidence policy enforcement in any future purge workflow, statement disputes/chargebacks, settlement reversals and final visual refinement remain.
+- **Blockers / approvals:** Retention is a configurable minimum hold period only. No deletion or purge workflow is enabled. Finance review status does not change the evidence file bytes or any collection/settlement balance.
+- **Next agent task:** Link collision decision events to evidence using a typed foreign key and require evidence to be accepted before collision resolution/reversal. Add evidence scope and status checks server-side; preserve the immutable evidence reference and event trail. Do not run build/test/check/audit/verification.
