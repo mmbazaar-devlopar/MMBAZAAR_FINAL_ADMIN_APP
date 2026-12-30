@@ -472,3 +472,8 @@
 - Migrated the core login/shell, sector chooser, global overview, People, Activity, Supplier and Reseller workspace shell palettes to canonical semantic tokens; remaining feature-level component migration is still open.
 - Updated the Android GitHub Actions workflow to run unit tests and Android lint before assembling the debug APK.
 - Verification is pending the latest workflow run; no successful build/test/lint result is claimed here.
+
+## 2026-12-30 — Feature-level palette token migration
+
+- Migrated neutral surface, text, border and semantic success/error colors in all current Own, Supplier and Reseller feature views to the shared design token foundation.
+- Source-level checks confirmed the listed views no longer contain the targeted duplicated RGB palette literals. Compilation, tests, lint and device-level visual validation remain pending.
