@@ -2,10 +2,15 @@ package com.mmbazaar.admin.feature.resellerbusiness.orders.data
 
 import com.mmbazaar.admin.core.auth.AuthenticatedSupabaseRequest
 import com.mmbazaar.admin.core.auth.AuthenticatedSupabaseRestGateway
+import com.mmbazaar.admin.core.auth.SupabaseHttpException
 import com.mmbazaar.admin.core.auth.SupabaseHttpResponse
+import com.mmbazaar.admin.feature.resellerbusiness.orders.presentation.ResellerOrderController
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.runBlocking
 import org.json.JSONObject
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNotEquals
 import org.junit.Assert.assertThrows
 import org.junit.Assert.assertTrue
 import org.junit.Test
@@ -13,14 +18,18 @@ import java.math.BigDecimal
 
 class SupabaseResellerOrderRepositoryTest {
     private class FakeGateway(
-        private val response: SupabaseHttpResponse
+        vararg responses: SupabaseHttpResponse
     ) : AuthenticatedSupabaseRestGateway {
+        private val responses = responses.toList()
+        private var responseIndex = 0
         val requests = mutableListOf<AuthenticatedSupabaseRequest>()
 
         override suspend fun executeAuthenticated(
             request: AuthenticatedSupabaseRequest
         ): SupabaseHttpResponse {
             requests += request
+            val response = responses.getOrElse(responseIndex) { responses.last() }
+            responseIndex += 1
             return response
         }
     }
@@ -52,7 +61,7 @@ class SupabaseResellerOrderRepositoryTest {
     }
 
     @Test
-    fun reconciledCollectionMetadataIsMappedWithoutTreatingPendingEventsAsReconciled() = runBlocking {
+    fun reconciledCollectionMetadataIsMappedSeparatelyFromRecordedReceipts() = runBlocking {
         val response = validPage()
             .replace("\"customer_reconciled_total\": 10.00", "\"customer_reconciled_total\": 25.00")
             .replace("\"verification_status\": \"pending_verification\"", "\"verification_status\": \"reconciled\"")
@@ -141,11 +150,58 @@ class SupabaseResellerOrderRepositoryTest {
     }
 
     @Test
+    fun controllerReusesRequestIdAfterAmbiguousFailureForIdenticalCollectionPayload() = runBlocking {
+        val gateway = FakeGateway(
+            SupabaseHttpResponse(500, "{\"message\":\"temporary failure\"}"),
+            SupabaseHttpResponse(200, "\"collection-1\""),
+            SupabaseHttpResponse(200, validPage())
+        )
+        val controller = ResellerOrderController(
+            SupabaseResellerOrderRepository(gateway),
+            CoroutineScope(Dispatchers.Unconfined)
+        )
+
+        controller.recordCollection("order-1", "10.00", "bKash", "TX-1", "Received")
+        assertTrue(controller.state.value.error.orEmpty().isNotBlank())
+        controller.recordCollection("order-1", "10.00", "bKash", "TX-1", "Received")
+
+        val firstId = JSONObject(gateway.requests[0].body.orEmpty()).getString("p_client_request_id")
+        val retryId = JSONObject(gateway.requests[1].body.orEmpty()).getString("p_client_request_id")
+        assertEquals(firstId, retryId)
+        assertEquals("/rest/v1/rpc/admin_record_reseller_customer_collection", gateway.requests[0].pathAndQuery)
+        assertEquals("/rest/v1/rpc/admin_get_reseller_orders", gateway.requests[2].pathAndQuery)
+        assertEquals("কাস্টমার কালেকশন রেকর্ড হয়েছে।", controller.state.value.message)
+    }
+
+    @Test
+    fun controllerUsesNewRequestIdWhenPayloadChangesAfterFailedAttempt() = runBlocking {
+        val gateway = FakeGateway(
+            SupabaseHttpResponse(500, "{\"message\":\"temporary failure\"}"),
+            SupabaseHttpResponse(200, "\"collection-2\""),
+            SupabaseHttpResponse(200, validPage())
+        )
+        val controller = ResellerOrderController(
+            SupabaseResellerOrderRepository(gateway),
+            CoroutineScope(Dispatchers.Unconfined)
+        )
+
+        controller.recordCollection("order-1", "10.00", "bKash", "TX-1", "Received")
+        controller.recordCollection("order-1", "11.00", "bKash", "TX-2", "Received")
+
+        val firstId = JSONObject(gateway.requests[0].body.orEmpty()).getString("p_client_request_id")
+        val changedPayloadId = JSONObject(gateway.requests[1].body.orEmpty()).getString("p_client_request_id")
+        assertNotEquals(firstId, changedPayloadId)
+        assertEquals("11.00", JSONObject(gateway.requests[1].body.orEmpty()).getString("p_amount"))
+        assertEquals("TX-2", JSONObject(gateway.requests[1].body.orEmpty()).getString("p_reference"))
+        assertEquals("কাস্টমার কালেকশন রেকর্ড হয়েছে।", controller.state.value.message)
+    }
+
+    @Test
     fun collectionWriteMapsAuthorizationFailureWithoutRetryingAsSuccess() = runBlocking {
         val gateway = FakeGateway(SupabaseHttpResponse(403, "{\"message\":\"forbidden\"}"))
         val repository = SupabaseResellerOrderRepository(gateway)
 
-        val failure = assertThrows(com.mmbazaar.admin.core.auth.SupabaseHttpException::class.java) {
+        val failure = assertThrows(SupabaseHttpException::class.java) {
             runBlocking {
                 repository.recordCollection(
                     "order-1", BigDecimal("10.00"), "cash", "", "", "request-1"
