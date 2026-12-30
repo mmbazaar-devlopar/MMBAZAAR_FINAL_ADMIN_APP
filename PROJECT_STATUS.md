@@ -1233,3 +1233,9 @@ Still incomplete: authenticated reseller account binding, client-safe per-resell
 - Changed only the login `MM` / `BAZAAR` wordmark from metallic gold to a high-contrast platinum/chrome silver gradient.
 - Preserved the stacked centered layout, heavy typeface, existing shadow radius/offsets, logo artwork, header and authentication behavior.
 - Android build and device rendering verification pending.
+
+
+## 2026-12-30 — Login visual palette and border refinement
+- Refreshed the login screen with a midnight-navy brand header, cool blue-gray background accents, brighter form card and coordinated field/action surfaces.
+- Increased the brand card, credentials card, email/password fields and both login action borders to 2dp for clearer definition.
+- Preserved login, session, password visibility and biometric behavior. Build verification is pending.
