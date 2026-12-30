@@ -682,3 +682,7 @@ Continue autonomously from the current tracker/checkpoint. Only missing credenti
 ## Owner full-scope authorization reconciliation — 2026-12-30
 
 The owner's explicit full-scope authorization is binding and is recorded in `docs/OWNER_AUTHORIZATION_AND_EXECUTION_POLICY.md`. It supersedes any earlier handoff sentence that requires another approval for routine builds, commits, additive migrations or project deployments. Continue without asking routine permission. Never bypass security, backup/recovery, access controls, no-new-paid-service constraint, data preservation or verification. Do not invent unresolved commercial/accounting rules. The three Reseller intake/collection/payout rules listed in the owner authorization are approved and may be implemented as stated.
+
+## Owner-authorized multi-chat handoff (2026-12-30)
+
+The five-chat collaboration protocol in `docs/MULTI_CHAT_ORCHESTRATION.md` supersedes the older main-only write rule above. Each chat must use its dedicated team branch, claim its work in `TEAM_TASK_BOARD.md`, reserve exact paths in `TEAM_LOCKS.md`, and record handoffs in `TEAM_HANDOFF.md`. Submit changes as PRs to `main`; do not write directly to `main`. Chat 4 owns backend SQL/migrations/RLS/RPC/security; Chats 1–3 own Own/Supplier/Reseller client features; Chat 5 coordinates review and integration. The file ledger is advisory, not a mutex. Five conversations do not run continuously in the background; invoke each chat to make progress. All existing business/security/production safety rules remain binding.
