@@ -8,7 +8,7 @@
 
 | Team / Chat | Assigned branch | Current task | State | Claimed files | Handoff / PR |
 |---|---|---|---|---|---|
-| Own Business / 1 | `team/own-business` | OWN-CUS-001: Own customer controller and repository contract regression tests added; awaiting QA | REVIEW (2026-12-30 16:47 Asia/Dhaka) | `app/src/test/java/com/mmbazaar/admin/feature/ownbusiness/customers/presentation/OwnCustomerControllerTest.kt`; `app/src/test/java/com/mmbazaar/admin/feature/ownbusiness/customers/data/SupabaseOwnCustomerRepositoryTest.kt` | Commits `4c8c435`, `068b5cb`, `69be427`; included in PR #1 draft; tests not executed |
+| Own Business / 1 | `team/own-business` | OWN-CUS-001: surface canonical first-order timestamp in Own customer cards and CSV when supplied; omit when unavailable | IN PROGRESS (2026-12-30 16:48 Asia/Dhaka) | `app/src/main/java/com/mmbazaar/admin/feature/ownbusiness/customers/presentation/OwnCustomerView.kt` | UI-only Own customer projection; optional field remains fail-closed; add to PR #1 draft |
 | Supplier / 2 | `team/supplier` | Select earliest incomplete unblocked Supplier capability from tracker | AVAILABLE | None | None |
 | Reseller / 3 | `team/reseller` | Resume RES-COL-001 acceptance tests and collection contract verification, then next unblocked Reseller capability | AVAILABLE | None | None |
 | Backend & Security / 4 | `team/backend-security` | Review Reseller collection migration/RPC/RLS and identify next backend-owned task | AVAILABLE | None | None |
