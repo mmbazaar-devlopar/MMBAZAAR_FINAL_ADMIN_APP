@@ -239,7 +239,18 @@ class ResellerBusinessActivity : Activity() {
         if (!AdminAccessPolicy.allows(principal, AdminAction.MANAGE_FINANCE)) return
         renderJob?.cancel()
         if (settlementView == null) {
-            settlementView = ResellerSettlementView(this) { settlementController.load() }
+            val principal = (app.authRuntime?.sessionCoordinator?.state as? AdminSessionState.Authenticated)?.principal
+            settlementView = ResellerSettlementView(
+                context = this,
+                reload = { settlementController.load() },
+                submitDispute = { payableId, payoutId, subject, description ->
+                    settlementController.submitDispute(payableId, payoutId, subject, description)
+                },
+                updateDispute = { id, expected, next, reason ->
+                    settlementController.updateDispute(id, expected, next, reason)
+                },
+                canReview = AdminAccessPolicy.allows(principal, AdminAction.MANAGE_FINANCE)
+            )
         }
         content.removeAllViews()
         content.addView(requireNotNull(settlementView), LinearLayout.LayoutParams(-1, -1))
