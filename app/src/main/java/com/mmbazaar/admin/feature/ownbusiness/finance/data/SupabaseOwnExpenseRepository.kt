@@ -785,7 +785,7 @@ class SupabaseOwnExpenseRepository(
         require(safeName.length <= 80)
         val sha256 = MessageDigest.getInstance("SHA-256").digest(bytes)
             .joinToString("") { "%02x".format(it) }
-        val requestMaterial = listOf(importId, sha256, evidenceType, collisionGroupFingerprint.orEmpty())
+        val requestMaterial = listOf(importId, sha256, safeName, evidenceType, collisionGroupFingerprint.orEmpty())
             .joinToString("|")
         val requestId = java.util.UUID.nameUUIDFromBytes(requestMaterial.toByteArray(Charsets.UTF_8)).toString()
         val objectPath = "own-statements/$importId/$sha256-$safeName"
