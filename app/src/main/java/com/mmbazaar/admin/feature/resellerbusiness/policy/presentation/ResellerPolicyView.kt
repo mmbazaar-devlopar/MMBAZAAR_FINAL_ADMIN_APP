@@ -1,5 +1,7 @@
 package com.mmbazaar.admin.feature.resellerbusiness.policy.presentation
 
+import com.mmbazaar.admin.core.design.AdminDesignTokens
+
 import android.content.Context
 import android.graphics.Color
 import android.graphics.Typeface
@@ -24,7 +26,7 @@ class ResellerPolicyView(context:Context,private val actions:Actions):ScrollView
  private val days=field("অতিরিক্ত অপেক্ষার দিন");private val feedback=TextView(context)
  private val priceStatus=TextView(context);private val deliveryStatus=TextView(context);private val payoutStatus=TextView(context)
  private val savePrice=button("Pricing সংরক্ষণ");private val saveDelivery=button("Delivery সংরক্ষণ");private val savePayout=button("Payout সংরক্ষণ")
- init{setBackgroundColor(Color.rgb(246,248,251));isFillViewport=true;addView(root)
+ init{setBackgroundColor(AdminDesignTokens.light.canvas);isFillViewport=true;addView(root)
   root.addView(label("Reseller Business Settings",23f,INK,true))
   root.addView(label("শুধু Reseller মডেলের নীতি। Own ও Supplier-এর কোড বা ডেটা এখানে ব্যবহার করা হয় না।",13f,MUTED))
   root.addView(button("রিফ্রেশ").apply{setOnClickListener{actions.reload()}})
@@ -37,7 +39,7 @@ class ResellerPolicyView(context:Context,private val actions:Actions):ScrollView
   savePayout.setOnClickListener{actions.payout(payoutEvent.value(),days.text.toString())}
  }
  fun render(s:ResellerPolicyState){
-  feedback.text=s.error?:s.message.orEmpty();feedback.setTextColor(if(s.error!=null)Color.rgb(185,28,28)else Color.rgb(21,128,61))
+  feedback.text=s.error?:s.message.orEmpty();feedback.setTextColor(if(s.error!=null)AdminDesignTokens.Status.errorelse AdminDesignTokens.Status.success)
   priceStatus.text=if(s.settings.pricingConfigured)"Configured" else "Not configured • Pricing actions remain blocked"
   deliveryStatus.text=if(s.settings.deliveryConfigured)"Configured" else "Not configured • Delivery actions remain blocked"
   payoutStatus.text=if(s.settings.payoutConfigured)"Configured" else "Not configured • Payout actions remain blocked"
@@ -60,7 +62,7 @@ class ResellerPolicyView(context:Context,private val actions:Actions):ScrollView
  private fun button(t:String)=Button(context).apply{text=t;isAllCaps=false}
  private fun card(block:LinearLayout.()->Unit)=LinearLayout(context).apply{orientation=LinearLayout.VERTICAL;background=rounded(Color.WHITE);setPadding(dp(14),dp(14),dp(14),dp(14));block();layoutParams=LayoutParams(-1,-2).apply{bottomMargin=dp(12)}}
  private fun label(t:String,size:Float,color:Int,bold:Boolean=false)=TextView(context).apply{text=t;textSize=size;setTextColor(color);if(bold)setTypeface(typeface,Typeface.BOLD);setPadding(0,dp(4),0,dp(6))}
- private fun rounded(c:Int)=GradientDrawable().apply{setColor(c);cornerRadius=dp(12).toFloat();setStroke(dp(1),Color.rgb(226,232,240))}
+ private fun rounded(c:Int)=GradientDrawable().apply{setColor(c);cornerRadius=dp(12).toFloat();setStroke(dp(1),AdminDesignTokens.light.border)}
  private fun dp(n:Int)=(n*resources.displayMetrics.density).toInt()
  private companion object{val INK=Color.rgb(15,23,42);val MUTED=Color.rgb(71,85,105)}
 }
