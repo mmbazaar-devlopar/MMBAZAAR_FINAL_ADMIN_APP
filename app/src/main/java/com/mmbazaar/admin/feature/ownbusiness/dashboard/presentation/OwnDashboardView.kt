@@ -3,6 +3,7 @@ package com.mmbazaar.admin.feature.ownbusiness.dashboard.presentation
 import android.graphics.Canvas
 import android.graphics.Color
 import android.graphics.Paint
+import android.graphics.Path
 import android.graphics.RectF
 import android.graphics.Typeface
 import android.graphics.drawable.GradientDrawable
@@ -147,7 +148,7 @@ class OwnDashboardView(context: android.content.Context) : ScrollView(context) {
         }
     }
 
-    private fun metricCard(title: String, value: String, tint: Int) = LinearLayout(context).apply {
+    private fun metricCard(title: String, value: String, tint: Int, fraction: Float?, chartType: Int) = LinearLayout(context).apply {
         orientation = LinearLayout.VERTICAL
         background = rounded(Color.WHITE, 15, BORDER)
         elevation = dp(2).toFloat()
@@ -157,10 +158,8 @@ class OwnDashboardView(context: android.content.Context) : ScrollView(context) {
             setPadding(0, dp(6), 0, dp(2))
             maxLines = 2
         })
-        addView(View(context).apply {
-            background = rounded(tint, 3, tint)
-        }, LinearLayout.LayoutParams(dp(28), dp(3)).apply {
-            topMargin = dp(7)
+        addView(MetricMiniChart(context, tint, fraction, chartType), LinearLayout.LayoutParams(LayoutParams.MATCH_PARENT, dp(30)).apply {
+            topMargin = dp(9)
         })
     }
 
@@ -172,6 +171,7 @@ class OwnDashboardView(context: android.content.Context) : ScrollView(context) {
 
     private fun infoCard(title: String, body: String) = card().apply {
         addView(label(title, 13f, INK, true))
+        addView(MetricMiniChart(context, BLUE, null, 0), LinearLayout.LayoutParams(LayoutParams.MATCH_PARENT, dp(24)).apply { topMargin = dp(5) })
         addView(label(body, 11f, MUTED).apply { setPadding(0, dp(7), 0, 0) })
     }
 
@@ -180,6 +180,8 @@ class OwnDashboardView(context: android.content.Context) : ScrollView(context) {
         if (rows.isEmpty()) addView(label("এখনও পর্যাপ্ত ডেটা নেই।", 11f, MUTED).apply { setPadding(0, dp(8), 0, 0) })
         rows.forEachIndexed { index, value ->
             addView(label("${index + 1}. $value", 11f, MUTED).apply { setPadding(0, dp(8), 0, 0) })
+            addView(MetricMiniChart(context, PURPLE, (rows.size - index).toFloat() / rows.size.coerceAtLeast(1), 1),
+                LinearLayout.LayoutParams(LayoutParams.MATCH_PARENT, dp(13)).apply { topMargin = dp(3) })
         }
         addView(label(note + "\\nপণ্যের profit ranking ও unsold-stock aging-এর জন্য order-time product ID/cost snapshot এবং stock-age data নেই।", 10f, MUTED).apply { setPadding(0, dp(8), 0, 0) })
     }
@@ -206,7 +208,10 @@ class OwnDashboardView(context: android.content.Context) : ScrollView(context) {
                 gravity = Gravity.CENTER_VERTICAL
                 addView(label(row.title, 11f, MUTED), LinearLayout.LayoutParams(0, LayoutParams.WRAP_CONTENT, 1f))
                 addView(label(money(row.amount), 11f, INK, true))
-            }, verticalParams(5))
+            }, verticalParams(2))
+            val maxExpense = rows.maxOfOrNull { it.amount }?.toFloat()?.coerceAtLeast(1f) ?: 1f
+            addView(MetricMiniChart(context, ORANGE, (row.amount.toFloat() / maxExpense).coerceIn(0.03f, 1f), 1),
+                LinearLayout.LayoutParams(LayoutParams.MATCH_PARENT, dp(12)).apply { bottomMargin = dp(5) })
         }
         addView(label("বর্তমান expense schema-তে আলাদা category field নেই, তাই category বানিয়ে দেখানো হয়নি।", 10f, MUTED).apply {
             setPadding(0, dp(8), 0, 0)
@@ -219,8 +224,10 @@ class OwnDashboardView(context: android.content.Context) : ScrollView(context) {
         if (snapshot.salesDeclining) alerts += "শেষ ৭ দিনের অর্ডার মূল্য আগের ৭ দিনের চেয়ে কম।" to ORANGE
         if (snapshot.recordedSpendRising) alerts += "শেষ ৭ দিনে রেকর্ডকৃত ব্যয় আগের ৭ দিনের চেয়ে বেশি।" to ORANGE
         if (alerts.isEmpty()) alerts += "বর্তমান উপলভ্য ডেটায় কোনো স্বয়ংক্রিয় সতর্কতা ট্রিগার হয়নি।" to TEAL
-        alerts.forEach { (message, tint) ->
+        alerts.forEachIndexed { index, (message, tint) ->
             addView(label("•  $message", 11f, tint, true).apply { setPadding(0, dp(5), 0, dp(5)) })
+            addView(MetricMiniChart(context, tint, if (snapshot.outOfStockProductCount > 0 && index == 0) 1f else null, 3),
+                LinearLayout.LayoutParams(LayoutParams.MATCH_PARENT, dp(16)).apply { bottomMargin = dp(4) })
         }
         addView(label(
             "বাজেট সীমা, পণ্যের নির্ধারিত low-stock threshold, delivery due date, credit terms ও reconciled profit data নেই; তাই overspending, overdue, loss বা low-margin alert অনুমান করে দেখানো হয়নি।",
@@ -260,6 +267,85 @@ class OwnDashboardView(context: android.content.Context) : ScrollView(context) {
                 canvas.drawText(item.label.take(7), x + slot / 2f, 106f * d, paint)
             }
         }
+    }
+
+    /** Compact chart motifs on dashboard cards; no values are invented for unavailable metrics. */
+    private inner class MetricMiniChart(context: android.content.Context, private val tint: Int, private val fraction: Float?, private val type: Int) : View(context) {
+        private val p = Paint(Paint.ANTI_ALIAS_FLAG)
+        override fun onDraw(canvas: Canvas) {
+            super.onDraw(canvas)
+            val d = resources.displayMetrics.density
+            val w = width.toFloat()
+            val h = height.toFloat()
+            val f = fraction?.coerceIn(0f, 1f)
+            p.style = Paint.Style.STROKE
+            p.strokeWidth = 2f * d
+            p.strokeCap = Paint.Cap.ROUND
+            p.color = BORDER
+            when (type) {
+                0 -> {
+                    val base = h * .72f
+                    canvas.drawLine(2f*d, base, w-2f*d, base, p)
+                    if (f != null) {
+                        p.color = tint
+                        p.style = Paint.Style.FILL
+                        val path = Path().apply {
+                            moveTo(2f*d, base); lineTo(w*.24f, base-h*.18f*f)
+                            lineTo(w*.48f, base-h*.08f*f); lineTo(w*.72f, base-h*.48f*f)
+                            lineTo(w-2f*d, base-h*.32f*f); lineTo(w-2f*d, base); close()
+                        }
+                        canvas.drawPath(path, p)
+                    }
+                }
+                1 -> {
+                    val count = 7
+                    val gap = 4f*d
+                    val bw = ((w-gap*(count-1))/count).coerceAtLeast(2f*d)
+                    repeat(count) { i ->
+                        val factor = if (f == null) .12f else .18f + f*((i+2)%5+2)/7f
+                        val bh = (h*.82f*factor).coerceAtLeast(2f*d)
+                        p.style = Paint.Style.FILL
+                        p.color = if (f == null) BORDER else tint
+                        canvas.drawRoundRect(i*(bw+gap), h-bh, i*(bw+gap)+bw, h, 2f*d, 2f*d, p)
+                    }
+                }
+                2 -> {
+                    val size = (h-4f*d).coerceAtLeast(4f*d)
+                    val left = (w-size)/2f
+                    p.style = Paint.Style.STROKE
+                    p.strokeWidth = 4f*d
+                    p.color = BORDER
+                    canvas.drawArc(left, 2f*d, left+size, size+2f*d, -90f, 360f, false, p)
+                    if (f != null) { p.color = tint; canvas.drawArc(left, 2f*d, left+size, size+2f*d, -90f, 360f*f, false, p) }
+                }
+                3 -> {
+                    val left = 2f*d
+                    val cy = h/2f
+                    val radius = (h*.42f).coerceAtLeast(3f*d)
+                    p.color = BORDER
+                    canvas.drawArc(left, cy-radius, left+radius*2, cy+radius, 180f, 180f, false, p)
+                    if (f != null) { p.color = tint; canvas.drawArc(left, cy-radius, left+radius*2, cy+radius, 180f, 180f*f, false, p) }
+                    p.color = BORDER
+                    canvas.drawLine(left+radius*2+8f*d, cy, w-2f*d, cy, p)
+                    if (f != null) { p.color = tint; canvas.drawLine(left+radius*2+8f*d, cy, left+radius*2+8f*d+(w-left-radius*2-12f*d)*f, cy, p) }
+                }
+                else -> {
+                    val top = h*.2f
+                    val bottom = h*.8f
+                    p.color = BORDER
+                    canvas.drawRoundRect(2f*d, top, w-2f*d, bottom, 4f*d, 4f*d, p)
+                    if (f != null) { p.style = Paint.Style.FILL; p.color = tint; canvas.drawRoundRect(2f*d, top, 2f*d+(w-4f*d)*f, bottom, 4f*d, 4f*d, p) }
+                }
+            }
+        }
+    }
+
+    private fun parseMetric(value: String): Double? {
+        if (value.contains("হিসাব নেই") || value.isBlank()) return null
+        val normalized = value.map { ch ->
+            if (ch in '০'..'৯') ('0'.code + ch.code - '০'.code).toChar() else ch
+        }.joinToString("")
+        return normalized.filter { it.isDigit() || it == '.' || it == '-' }.toDoubleOrNull()?.takeIf { it >= 0.0 }
     }
 
     private fun progressBar(fraction: Float, color: Int) = View(context).apply {
