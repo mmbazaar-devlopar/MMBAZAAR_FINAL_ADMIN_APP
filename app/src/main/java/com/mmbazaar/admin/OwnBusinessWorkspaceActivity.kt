@@ -556,6 +556,18 @@ class OwnBusinessWorkspaceActivity : Activity() {
                 financeController.closeCashDrawer(countedCash, varianceReason)
             override fun recordCashMovement(eventType: String, amount: String, reason: String) =
                 financeController.recordCashMovement(eventType, amount, reason)
+            override fun loadCollectionSettlements() = financeController.loadCollectionSettlements()
+            override fun recordCollectionSettlement(
+                settlementType: String,
+                provider: String,
+                batchReference: String,
+                feeAmount: String,
+                actualReceived: String,
+                reason: String,
+                items: List<com.mmbazaar.admin.feature.ownbusiness.finance.domain.OwnSettlementAllocationRequest>
+            ) = financeController.recordCollectionSettlement(
+                settlementType, provider, batchReference, feeAmount, actualReceived, reason, items
+            )
         })
         financeView = view
         body.addView(view, fill())
