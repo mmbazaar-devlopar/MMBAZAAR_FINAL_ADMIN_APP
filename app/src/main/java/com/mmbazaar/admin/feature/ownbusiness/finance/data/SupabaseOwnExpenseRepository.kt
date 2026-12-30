@@ -9,6 +9,9 @@ import com.mmbazaar.admin.feature.ownbusiness.finance.domain.OwnExpenseCursor
 import com.mmbazaar.admin.feature.ownbusiness.finance.domain.OwnExpenseRepository
 import com.mmbazaar.admin.feature.ownbusiness.finance.domain.OwnCollectionOutcomeUnknownException
 import com.mmbazaar.admin.feature.ownbusiness.finance.domain.OwnDeliveryExpense
+import com.mmbazaar.admin.feature.ownbusiness.finance.domain.OwnCashDrawerEvent
+import com.mmbazaar.admin.feature.ownbusiness.finance.domain.OwnCashDrawerSnapshot
+import com.mmbazaar.admin.feature.ownbusiness.finance.domain.OwnCashDrawerOverview
 import com.mmbazaar.admin.feature.ownbusiness.finance.domain.OwnDeliveryExpenseOutcomeUnknownException
 import org.json.JSONArray
 import org.json.JSONObject
@@ -210,6 +213,144 @@ class SupabaseOwnExpenseRepository(
             throw OwnDeliveryExpenseOutcomeUnknownException(failure)
         }
     }
+
+    override suspend fun fetchCashDrawerOverview(): OwnCashDrawerOverview {
+        val response = gateway.executeAuthenticated(
+            AuthenticatedSupabaseRequest(
+                method = "POST",
+                pathAndQuery = "/rest/v1/rpc/admin_get_own_cash_drawer_overview",
+                body = "{}"
+            )
+        )
+        requireSuccess(response.statusCode)
+        val payload = JSONObject(response.body)
+        val activeJson = payload.optJSONObject("active_session")
+        val recentJson = payload.optJSONArray("recent_sessions") ?: JSONArray()
+        val recent = buildList {
+            for (index in 0 until recentJson.length()) {
+                recentJson.optJSONObject(index)?.let { add(mapCashDrawerSnapshot(it)) }
+            }
+        }
+        return OwnCashDrawerOverview(
+            activeSession = activeJson?.let(::mapCashDrawerSnapshot),
+            recentSessions = recent
+        )
+    }
+
+    override suspend fun openCashDrawer(
+        drawerKey: String,
+        businessDate: String,
+        openingFloat: BigDecimal,
+        note: String
+    ): OwnCashDrawerSnapshot {
+        require(drawerKey.isNotBlank() && businessDate.matches(Regex("\\d{4}-\\d{2}-\\d{2}")))
+        require(openingFloat >= BigDecimal.ZERO && openingFloat.scale() <= 2)
+        val response = gateway.executeAuthenticated(
+            AuthenticatedSupabaseRequest(
+                method = "POST",
+                pathAndQuery = "/rest/v1/rpc/admin_open_own_cash_drawer",
+                body = JSONObject()
+                    .put("p_drawer_key", drawerKey.trim())
+                    .put("p_business_date", businessDate)
+                    .put("p_opening_float", openingFloat.toPlainString())
+                    .put("p_note", note.trim())
+                    .toString()
+            )
+        )
+        requireSuccess(response.statusCode)
+        return mapCashDrawerSnapshot(JSONObject(response.body))
+    }
+
+    override suspend fun recordCashMovement(
+        sessionId: String,
+        eventType: String,
+        amount: BigDecimal,
+        reason: String
+    ): OwnCashDrawerSnapshot {
+        require(sessionId.isNotBlank() && eventType in setOf("cash_in", "cash_out"))
+        require(amount > BigDecimal.ZERO && amount.scale() <= 2 && reason.isNotBlank())
+        val response = gateway.executeAuthenticated(
+            AuthenticatedSupabaseRequest(
+                method = "POST",
+                pathAndQuery = "/rest/v1/rpc/admin_record_own_cash_movement",
+                body = JSONObject()
+                    .put("p_session_id", sessionId)
+                    .put("p_event_type", eventType)
+                    .put("p_amount", amount.toPlainString())
+                    .put("p_reason", reason.trim())
+                    .toString()
+            )
+        )
+        requireSuccess(response.statusCode)
+        return mapCashDrawerSnapshot(JSONObject(response.body))
+    }
+
+    override suspend fun closeCashDrawer(
+        sessionId: String,
+        countedCash: BigDecimal,
+        varianceReason: String
+    ): OwnCashDrawerSnapshot {
+        require(sessionId.isNotBlank() && countedCash >= BigDecimal.ZERO && countedCash.scale() <= 2)
+        val response = gateway.executeAuthenticated(
+            AuthenticatedSupabaseRequest(
+                method = "POST",
+                pathAndQuery = "/rest/v1/rpc/admin_close_own_cash_drawer",
+                body = JSONObject()
+                    .put("p_session_id", sessionId)
+                    .put("p_counted_cash", countedCash.toPlainString())
+                    .put("p_variance_reason", varianceReason.trim())
+                    .toString()
+            )
+        )
+        requireSuccess(response.statusCode)
+        return mapCashDrawerSnapshot(JSONObject(response.body))
+    }
+
+    private fun mapCashDrawerSnapshot(row: JSONObject): OwnCashDrawerSnapshot {
+        val eventsJson = row.optJSONArray("events") ?: JSONArray()
+        val events = buildList {
+            for (index in 0 until eventsJson.length()) {
+                val event = eventsJson.optJSONObject(index) ?: continue
+                val id = event.optString("event_id").trim()
+                if (id.isBlank()) continue
+                add(
+                    OwnCashDrawerEvent(
+                        eventId = id,
+                        eventType = event.optString("event_type").trim(),
+                        amount = decimal(event, "amount"),
+                        reason = event.optString("reason").trim(),
+                        actorId = event.optString("actor_id").trim(),
+                        createdAt = event.optString("created_at").trim()
+                    )
+                )
+            }
+        }
+        return OwnCashDrawerSnapshot(
+            sessionId = row.optString("session_id").trim(),
+            drawerKey = row.optString("drawer_key").trim(),
+            businessDate = row.optString("business_date").trim(),
+            status = row.optString("status").trim(),
+            openingFloat = decimal(row, "opening_float"),
+            cashCollections = decimal(row, "cash_collections"),
+            cashRefunds = decimal(row, "cash_refunds"),
+            manualNetMovements = decimal(row, "manual_net_movements"),
+            expectedCash = decimal(row, "expected_cash"),
+            countedCash = if (row.has("counted_cash") && !row.isNull("counted_cash")) decimal(row, "counted_cash") else null,
+            variance = if (row.has("variance") && !row.isNull("variance")) decimal(row, "variance") else null,
+            varianceReason = row.optString("variance_reason").trim(),
+            unclassifiedCollectionAmount = decimal(row, "unclassified_collection_amount"),
+            unclassifiedCollectionCount = row.optInt("unclassified_collection_count", 0).coerceAtLeast(0),
+            unclassifiedRefundAmount = decimal(row, "unclassified_refund_amount"),
+            unclassifiedRefundCount = row.optInt("unclassified_refund_count", 0).coerceAtLeast(0),
+            note = row.optString("note").trim(),
+            openedAt = row.optString("opened_at").trim(),
+            closedAt = row.optString("closed_at").trim(),
+            events = events
+        )
+    }
+
+    private fun decimal(row: JSONObject, key: String): BigDecimal =
+        runCatching { BigDecimal(row.opt(key).toString()) }.getOrDefault(BigDecimal.ZERO)
 
     private fun requireSuccess(status: Int) {
         if (status !in 200..299) throw SupabaseHttpException(status)
