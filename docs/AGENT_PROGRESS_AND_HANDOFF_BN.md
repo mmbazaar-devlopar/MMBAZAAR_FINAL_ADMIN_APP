@@ -777,3 +777,18 @@ Blueprint-এ থাকা অন্য feature-ও বাধ্যতামূ�
 - **Remaining work:** The lifecycle graph is a first guarded slice, not the complete OMS. Confirmation/contact logs, assignment/SLA, order intake/idempotency, line-level edits/versioning, pick/pack/QC, dispatch/shipment, POD, COD reconciliation, cancellation stock-release coordination, return/refund and partial shipment remain.
 - **Blockers / approvals:** Unknown legacy status values are intentionally rejected by transition RPC until explicitly mapped. No external/legal dependency is introduced.
 - **Next agent task:** Build the Own order intake foundation (admin/manual channel) with immutable item snapshots, duplicate/idempotency protection, product ownership checks and transactional stock/price snapshot capture. Keep it independent from Supplier and Reseller intake; do not invent tax, discount, delivery or payment formulas. Do not run build/test/check/audit/verification.
+
+## 31. Premium-grade UI/UX quality mandate
+
+- **Updated at:** 2026-12-31 02:45 +06:00
+- **Status:** DOCUMENTATION_UPDATED
+- **Scope:** সব Parent Admin, Own Business, Supplier Business, Reseller Business এবং shared platform-এর প্রতিটি page, subpage, form, field, button, icon, menu, dialog, table, card, chart, navigation action ও UI state।
+- **নতুন বাধ্যতামূলক নির্দেশ:** কোনো সাধারণ/default/template UI-কে complete বলা যাবে না। প্রতিটি surface-এ modern, polished, premium-grade visual craft ও task-focused UX থাকতে হবে। Page-level composition-এর পাশাপাশি প্রতিটি form/control/action-এর state, validation, feedback, permission, responsive behavior, Bangla/English typography, accessibility এবং error/recovery design সম্পূর্ণ করতে হবে।
+- **Updated documents:**
+  - `PROJECT_GUIDE.md` — Section 15: সর্বোচ্চ মানের Premium UI/UX বাধ্যতামূলক।
+  - `docs/MM_BAZAAR_MASTER_BLUEPRINT_BN.md` — Section 40: Premium-grade UI/UX Quality Standard।
+  - `docs/AGENT_PROGRESS_AND_HANDOFF_BN.md` — Section 31: এই mandate ও handoff।
+- **Completion interpretation:** UI shell, functional-but-generic screen, placeholder form, dead/no-op control অথবা অসম্পূর্ণ state থাকলে সংশ্লিষ্ট feature Partial। UI implementation আর visual verification এক বিষয় নয়; কোনো screenshot/runtime verification হয়নি এমন দাবি করা যাবে না।
+- **Execution impact:** Blueprint gap inventory ও backend-first end-to-end priority বহাল থাকবে। প্রতিটি coherent feature batch-এ সংশ্লিষ্ট backend/domain slice-এর সঙ্গে full page + every form/control refinement করতে হবে। একেকটি button আলাদা করে polish করে batch থামানো যাবে না।
+- **Next agent task:** বর্তমান Own Business order-intake foundation চালিয়ে যাওয়ার সময় order intake, order detail ও সংশ্লিষ্ট forms/actions-এর complete premium UI/UX contract এবং implementation একই feature batch-এ অন্তর্ভুক্ত করো। Existing screen inventory থেকে প্রতিটি field/button/state trace করো; generic form/control অবশিষ্ট রেখো না। তারপর একই quality gate Supplier ও Reseller order workflows এবং বাকি সব module-এ প্রয়োগ করো।
+- **Restrictions:** No build, test, compile, lint, static analysis, audit, verification, screenshot capture, runtime check, database check বা deployment check। Documentation update মাত্র; কোনো UI code এই batch-এ লেখা হয়নি।
