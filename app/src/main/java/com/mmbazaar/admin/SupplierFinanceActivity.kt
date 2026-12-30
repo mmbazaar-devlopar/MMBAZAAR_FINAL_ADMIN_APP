@@ -165,6 +165,7 @@ class SupplierFinanceActivity : Activity() {
         val buttons = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }
         buttons.addView(button("Delivered item-এর কমিশন নিশ্চিত করুন (${data.candidates.size})") { showConfirmEarnedProfit(data) }, spaced())
         buttons.addView(button("নতুন প্রকৃত Remittance রেকর্ড করুন") { showRecordRemittance(data) }, spaced())
+        buttons.addView(button("প্রকৃত Supplier Delivery Expense রেকর্ড করুন") { showRecordDeliveryExpense(data) }, spaced())
         body.addView(buttons, spaced())
 
         body.addView(sectionTitle("Earned Profit ও Receivable"))
@@ -309,6 +310,84 @@ class SupplierFinanceActivity : Activity() {
                         )
                     }.onSuccess { load() }.onFailure {
                         status.text = "Remittance রেকর্ড হয়নি: ${it.message ?: "অজানা সমস্যা"}"
+                    }
+                }
+            }
+        }
+        dialog.show()
+    }
+
+
+    private fun showRecordDeliveryExpense(data: SupplierFinanceSnapshot) {
+        if (data.suppliers.isEmpty()) {
+            status.text = "Delivery expense রেকর্ডের আগে Supplier profile তৈরি করুন।"
+            return
+        }
+        val suppliers = data.suppliers
+        val box = dialogBox()
+        val supplierSpinner = Spinner(this).apply {
+            adapter = spinnerAdapter(suppliers.map { it.name })
+        }
+        val orderId = field("Customer order ID")
+        val amount = field("বাস্তবে পরিশোধিত Supplier delivery expense (BDT)", decimal = true)
+        val paymentMethod = field("Payment method (ঐচ্ছিক)")
+        val reference = field("Transaction reference (ঐচ্ছিক)")
+        val note = field("নোট (ঐচ্ছিক)")
+        box.addView(text(
+            "শুধু Supplier-এর order fulfilment-এর জন্য বাস্তবে পরিশোধিত খরচ লিখুন। Customer delivery charge, supplier-collected COD বা supplier commission এখানে যোগ হবে না। Backend যাচাই করবে নির্বাচিত Supplier-এর পণ্য order snapshot-এ আছে কি না।",
+            12f, MUTED
+        ))
+        box.addView(supplierSpinner, spaced())
+        box.addView(orderId, spaced())
+        box.addView(amount, spaced())
+        box.addView(paymentMethod, spaced())
+        box.addView(reference, spaced())
+        box.addView(note, spaced())
+        val dialog = AlertDialog.Builder(this)
+            .setTitle("Supplier Delivery Expense")
+            .setView(ScrollView(this).apply { addView(box) })
+            .setNegativeButton("বাতিল", null)
+            .setPositiveButton("পরবর্তী", null)
+            .create()
+        dialog.setOnShowListener {
+            dialog.getButton(AlertDialog.BUTTON_POSITIVE).setOnClickListener {
+                val supplier = suppliers.getOrNull(supplierSpinner.selectedItemPosition) ?: return@setOnClickListener
+                val cleanOrderId = orderId.text.toString().trim()
+                val parsedAmount = amount.text.toString().trim().toBigDecimalOrNull()
+                when {
+                    cleanOrderId.isBlank() -> orderId.error = "Order ID লিখুন।"
+                    parsedAmount == null || parsedAmount <= BigDecimal.ZERO || parsedAmount.scale() > 2 ->
+                        amount.error = "শূন্যের বেশি এবং সর্বোচ্চ দুই দশমিকের amount লিখুন।"
+                    paymentMethod.text.length > 80 -> paymentMethod.error = "সর্বোচ্চ ৮০ অক্ষর।"
+                    reference.text.length > 200 -> reference.error = "সর্বোচ্চ ২০০ অক্ষর।"
+                    note.text.length > 2000 -> note.error = "সর্বোচ্চ ২,০০০ অক্ষর।"
+                    else -> {
+                        val methodValue = paymentMethod.text.toString().trim()
+                        val referenceValue = reference.text.toString().trim()
+                        val noteValue = note.text.toString().trim()
+                        AlertDialog.Builder(this)
+                            .setTitle("Delivery expense নিশ্চিত করুন")
+                            .setMessage(
+                                "Supplier: ${supplier.name}\nOrder: $cleanOrderId\nActual expense: ৳${parsedAmount.toPlainString()}\nPayment method: ${methodValue.ifBlank { "Not supplied" }}\nএটি immutable Supplier delivery expense হিসেবে সংরক্ষিত হবে।"
+                            )
+                            .setNegativeButton("ফিরে যান", null)
+                            .setPositiveButton("নিশ্চিত ও সংরক্ষণ") { _, _ ->
+                                dialog.dismiss()
+                                scope.launch {
+                                    runCatching {
+                                        requireNotNull(app.supplierFinanceRepository).recordDeliveryExpense(
+                                            supplier.id, cleanOrderId, parsedAmount,
+                                            methodValue, referenceValue, noteValue
+                                        )
+                                    }.onSuccess {
+                                        status.text = "প্রকৃত Supplier delivery expense সংরক্ষিত হয়েছে।"
+                                        load()
+                                    }.onFailure { failure ->
+                                        status.text = "Delivery expense সংরক্ষণ হয়নি: ${failure.message ?: "অজানা সমস্যা"}"
+                                    }
+                                }
+                            }
+                            .show()
                     }
                 }
             }
