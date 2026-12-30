@@ -4,6 +4,19 @@
 **Repository:** `mmbazaar-devlopar/MMBAZAAR_FINAL_ADMIN_APP`
 **Integration branch:** `main`
 
+
+
+## ABSOLUTE REPOSITORY IDENTITY LOCK — MANDATORY FOR EVERY CHAT
+
+**Target repository for all five teams:** `mmbazaar-devlopar/MMBAZAAR_FINAL_ADMIN_APP`.
+
+Every agent must explicitly pass this exact repository identity to every GitHub read/write action, then verify the returned repository/PR URL belongs to this repository. The five assigned branches exist only here. Do not choose a repository from search results, recent items, cached chat memory or a connector default. Do not perform any write if this exact target cannot be verified; stop rather than guessing.
+
+**Legacy reference only (read-only):** `mmbazaar-devlopar/MM_BAZAAR_ADMIN_APP`. This is the previous Admin App and may be inspected only to recover existing functionality. It is never the target repository. User App and Website repositories are also read-only integration references. Never create a branch, commit, issue or PR in any reference repository.
+
+**Mandatory first line in every newly opened team chat:**
+`Work ONLY in GitHub repository mmbazaar-devlopar/MMBAZAAR_FINAL_ADMIN_APP. Verify this exact repository before every GitHub operation. Your assigned team branch exists in this repository only. MM_BAZAAR_ADMIN_APP is read-only legacy reference, never the target. If target identity cannot be verified, stop and report; do not switch repositories.`
+
 ## Purpose and limits
 
 This protocol lets up to five separate ChatGPT conversations contribute through isolated Git branches and reviewed pull requests. It does not create five persistent/background AI agents, guarantee simultaneous execution, or provide a transactional distributed lock. Each chat acts only when invoked. GitHub branches isolate commits; pull requests and the coordination ledger control integration.
