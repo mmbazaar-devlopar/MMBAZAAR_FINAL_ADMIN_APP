@@ -14,13 +14,14 @@ This is an advisory file-reservation ledger, not a transactional mutex. Before e
 | `app/src/main/java/com/mmbazaar/admin/feature/resellerbusiness/**` | Chat 3 | Reseller-only feature implementation | AVAILABLE |
 | Reseller feature tests under `app/src/test/**` | Chat 3 | Claim exact test paths before editing | AVAILABLE |
 | `supabase/migrations/**`, `supabase/functions/**`, SQL/RLS/RPC backend contracts | Chat 4 | Backend and security ownership | AVAILABLE |
-| Root/shared Android shell, shared design, navigation, auth, global Gradle/config | Chat 5 assigns one writer | Must be explicitly delegated to one team | RESERVED |
-| `TEAM_TASK_BOARD.md`, `TEAM_LOCKS.md`, `TEAM_HANDOFF.md`, `docs/MULTI_CHAT_ORCHESTRATION.md` | Chat 5 | Coordination and integration governance; sequential updates only | RESERVED |
+| Root/shared Android shell, shared design-system implementation, global navigation, auth, global Gradle/config | Chat 5 assigns one named writer per task | Chat 5 owns standards/review; a single feature team may implement a specifically delegated shared change. No parallel writers. | RESERVED |
+| `TEAM_TASK_BOARD.md`, `TEAM_LOCKS.md`, `TEAM_HANDOFF.md`, `docs/MULTI_CHAT_ORCHESTRATION.md` | Chat 5 | Coordination, UI/UX design governance and integration governance; sequential updates only | RESERVED |
+| App-wide UI/UX standards, design tokens/specifications and cross-sector visual review records | Chat 5 | Design-system governance, accessibility/consistency criteria, dashboard/chart and responsive/navigation review; Chat 5 reviews but does not implement sector screens | RESERVED |
 
 ## Active reservations
 
 | Team | Task | Branch | Exact paths | State / release condition |
 |---|---|---|---|---|
-| Chat 5 QA & Integration | QA-GOV-001: define QA approval and main merge authority | `team/qa-integration` | `docs/MULTI_CHAT_ORCHESTRATION.md`, `TEAM_TASK_BOARD.md`, `TEAM_LOCKS.md`, `TEAM_HANDOFF.md` | IN PROGRESS; release after governance PR merges and main is verified |
+| Chat 5 QA & Integration | QA-GOV-002: establish UI/UX & Design Governance | `team/qa-integration` | `docs/MULTI_CHAT_ORCHESTRATION.md`, `TEAM_TASK_BOARD.md`, `TEAM_LOCKS.md`, `TEAM_HANDOFF.md` | IN PROGRESS; release after governance PR merges and main is verified |
 
 Remove/release reservations immediately after merge or task abandonment.
