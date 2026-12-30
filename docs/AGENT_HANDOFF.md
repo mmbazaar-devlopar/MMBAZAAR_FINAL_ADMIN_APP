@@ -611,3 +611,12 @@ Next agent must continue the additive migration/refactor sequence in TASKS.md: i
 - The order panel uses the existing guarded Own order summary projection. It does not fall back to the global Admin orders endpoint. Stored order total is explicitly not Cash Received or Revenue.
 - No database changes. Pending migration 20261229158000 remains unapplied, so order summary may be unavailable until the approval gate is cleared.
 - Source is CODE COMPLETE / NOT VERIFIED. No build, test, lint or device checks run under the current owner pause.
+
+## 2026-12-30 — Own Business dashboard continuation checkpoint
+
+- Active source area: `feature/ownbusiness/dashboard`.
+- Dashboard now includes six monitoring groups and full paginated Own-only repository aggregation for product, inventory, orders, purchases, operating expenses, customer collections, delivery expenses and customer contacts.
+- The view deliberately labels order totals as stored order value, collection totals as actual recorded receipts, and combined ledger spend as a ledger sum that may contain duplicate entries across ledgers.
+- Profit/loss, recognized revenue, margin, receivables and cash position remain unavailable until a reconciled backend reporting contract is designed and implemented. Expense categories, low-stock thresholds, budgets, delivery due dates and credit terms are not currently modeled.
+- No DB changes; source not compile/test/device verified because the current owner directive pauses verification.
+- Next safe task: inspect and implement the canonical Own financial reporting data contract only after verifying order-time sale/cost snapshots, receipt allocation, expense payment state and the migration/isolated-schema plan; do not invent P&L rules or apply destructive production changes.
