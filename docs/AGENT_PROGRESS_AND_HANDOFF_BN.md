@@ -1247,3 +1247,46 @@ Blueprint-এ থাকা অন্য feature-ও বাধ্যতামূ�
 - **Remaining work:** COD courier remittance and bank/mobile settlement remain separate non-cash ledgers. Multi-drawer attribution and variance approval remain unresolved. Legacy collection/refund rows with null channel need an immutable classification-event workflow.
 - **Blockers / approvals:** Cash movement reason is mandatory. No cash variance approval hierarchy or external settlement API was inferred.
 - **Next agent task:** Implement COD courier remittance and bank/mobile wallet settlement reconciliation as separate ledgers. Each settlement must reference actual collection rows, provider/batch reference, amount received, fees only where explicitly recorded, variance reason and actor. Never treat COD order totals or bank transfer screenshots as settled funds without an explicit actual settlement record. Do not run build/test/check/audit/verification.
+
+
+## 43. Own Business COD courier and bank/mobile settlement reconciliation
+
+- **Updated at:** 2026-12-31 05:45 +06:00
+- **Status:** CODE_WRITTEN_NOT_TESTED
+- **Epic / Feature:** E07 Own Finance; non-cash collection settlement batches
+- **UI/UX status:** PARTIAL_UI_UX — Own Finance workspace now lists unsettled allocations and recorded batches, and provides a batch entry dialog with explicit channel, provider, batch reference, fee, actual received amount and per-collection allocations; responsive refinement and visual verification remain.
+- **Implemented in this batch:**
+  - Added the explicit cod_courier collection/refund channel. It is separate from cod_cash and is never included in physical cash drawer expected balance.
+  - Added immutable Own collection settlement batch, settlement item allocation and settlement event tables.
+  - Added finance-only settlement recording RPC for COD courier, bank and mobile-wallet channels. Each allocation must reference an actual Own collection row whose channel matches the selected settlement type.
+  - Settlement allocation is capped at each collection's unsettled balance under collection-row locks. Partial allocation across multiple batches is supported.
+  - Gross allocated amount is derived only from the submitted actual collection allocations. Fee amount is manually recorded, expected net is gross minus the recorded fee, and variance is actual received minus expected net. No fee percentage or settlement amount is inferred.
+  - Added request fingerprinting and idempotent replay for settlement batches; reusing a request ID with changed allocations or batch details is rejected.
+  - Added finance-only read projection for unsettled collection balances and immutable settlement batch history with per-collection allocations.
+  - Added Kotlin settlement domain models, repository RPC mapping, controller state/retry request, and Finance workspace batch form/history.
+  - Extended channel constraints and channel-aware collection/refund RPCs to accept COD courier receivables while preserving the cash drawer separation.
+- **Changed files:**
+  - supabase/migrations/20261231033000_own_collection_settlement_batches.sql
+  - supabase/migrations/20261231034000_own_cod_courier_collection_channel.sql
+  - app/src/main/java/com/mmbazaar/admin/feature/ownbusiness/finance/domain/OwnExpense.kt
+  - app/src/main/java/com/mmbazaar/admin/feature/ownbusiness/finance/data/SupabaseOwnExpenseRepository.kt
+  - app/src/main/java/com/mmbazaar/admin/feature/ownbusiness/finance/presentation/OwnFinanceController.kt
+  - app/src/main/java/com/mmbazaar/admin/feature/ownbusiness/finance/presentation/OwnFinanceView.kt
+  - app/src/main/java/com/mmbazaar/admin/feature/ownbusiness/orders/data/SupabaseOwnOrderRepository.kt
+  - app/src/main/java/com/mmbazaar/admin/feature/ownbusiness/orders/presentation/OwnOrderDetailView.kt
+  - app/src/main/java/com/mmbazaar/admin/OwnBusinessWorkspaceActivity.kt
+  - docs/AGENT_PROGRESS_AND_HANDOFF_BN.md
+- **Commit SHAs:**
+  - Settlement batch migration: d696d4d49c02172da6e695c8656d2340f641c241
+  - Settlement idempotency fingerprint/regex correction: d35f870708509a42f09afc559c94192c1e2d6fa1
+  - COD courier channel migration: 53789b12be72fa7e291b2ff793df25b6acb0f0c6
+  - Settlement domain: f5462ff4c79e50a2a734cd9d7e11b7c38373dec3
+  - Settlement repository: 4b9311cc29148b0be5caf1366f15cb6224139d0e
+  - Settlement controller: 27ff91fc40558fab01174af3cbb8ccd5b6fea974
+  - Settlement UI: 034f5c1bd273780fae9b507668f38231f73abeae
+  - Activity wiring: 2f8f6717962d56cb5f19dd1d328e0503a414ad0e
+  - Channel choices/repository updates: 70c2bc3e1497e1a22cec5268db0913cd71f250c5; 2e5dfdb8feef8023fe00222760d94e228c5800cc; 3dc388497e8bc8a51e132d5797a32840463f0a23; e2798b33f8cc4fe728670b8612b0b5f241c8cbb5; 36d94075f438c74a5cafcec8f07ce38033ebfb18
+  - Progress handoff: pending
+- **Remaining work:** Bank/mobile provider callback ingestion, statement import, automated matching, settlement disputes, chargebacks, provider fee evidence, multi-currency support and formal general-ledger posting remain separate workflows.
+- **Blockers / approvals:** No provider settlement API, fee schedule, COD courier commission, bank transfer timing or chargeback policy was assumed. Finance manually records actual received amounts and explicit fees.
+- **Next agent task:** Implement bank/mobile statement import and settlement matching with immutable source-file metadata, row-level matching to actual Own collection IDs, duplicate statement row prevention, unmatched/matched/variance states and finance actor history. Keep raw bank statement records separate from customer collection rows; never auto-mark an unmatched collection as settled. Do not run build/test/check/audit/verification.
