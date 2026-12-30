@@ -3978,3 +3978,61 @@ Feedback: inline field error, page-level alert, snackbar/toast for transient res
 - কোনো button-এর কাজ অন্য button-এর সঙ্গে অঘোষিতভাবে share হবে না।
 - কোনো screen-এ dead end নয়; back, cancel, save, retry, empty state ও next action সংজ্ঞায়িত থাকবে।
 - “A-Z complete” দাবি কেবল blueprint coverage matrix, implementation status ও acceptance evidence দিয়ে সমর্থিত হলে করা যাবে। এই নথি requirement নির্ধারণ করে; code বাস্তবায়িত হয়েছে এমন দাবি করে না।
+
+# 38. CENTRAL SETTINGS & ADMIN CONTROL CENTER — বাধ্যতামূলক specification
+
+## 38.1 মূল নীতি
+সম্পূর্ণ MM BAZAAR Admin App-এর সব configurable capability ও administration-এর জন্য একটি সুসংগঠিত Settings & Control Center থাকবে। Settings হবে configuration, policy administration, access ও system preference নিয়ন্ত্রণের কেন্দ্র। তবে Product, Order, Customer, Inventory, Payment, Finance ইত্যাদির দৈনন্দিন operational record তাদের নিজস্ব পূর্ণাঙ্গ feature page-এই থাকবে। Settings থেকে configuration নিয়ন্ত্রণ করা যাবে, কিন্তু business data, workflow বা ledger একীভূত করা যাবে না। Settings কোনো বিশাল একক form নয়; এটি searchable, category-based, permission-aware control center। প্রতিটি category ও setting detail নিজস্ব পূর্ণাঙ্গ page/route হবে।
+
+## 38.2 চারটি আলাদা Settings scope
+1. **Parent Admin Settings:** Parent shell, identity/account, user access, app entitlement, session/device, global security, cross-app integration governance, parent notification, maintenance, release, data governance, locale/appearance এবং AI agent governance।
+2. **Own Business Settings:** Business profile, product/catalogue/category/SKU, inventory/stock, pricing/discount, order lifecycle, fulfilment/delivery, customer preferences, payment configuration, finance/report preferences, notification, workflow, staff/role/permission।
+3. **Supplier Business Settings:** Supplier profile/access, API/catalogue/manual source, sync/mapping, supplier-specific base price ও percentage/markup rules, product override/rule version/effective date, order routing/WhatsApp forwarding, delivery charge recording, customer collection, supplier remittance, settlement/reconciliation, reports, notification, roles/permissions।
+4. **Reseller Business Settings:** Reseller onboarding/profile/access, approved Own/Supplier feeds, source sync/mapping, reseller-specific markup/percentage rules ও overrides, channel/order intake, fulfilment coordination, margin/settlement/payout tracking, reports, notification, roles/permissions।
+
+প্রতিটি business scope-এর Settings, configuration storage, permission ও owner সম্পূর্ণ পৃথক। Parent Settings থেকে business setting-এ গেলে destination app/scope স্পষ্টভাবে দেখিয়ে সেই app-এর নিজস্ব Settings route খুলতে হবে। Parent scope business-specific pricing, payout বা operational policy-র owner হবে না। Cross-app governance কেবল explicit authorized integration contract-এ সীমাবদ্ধ।
+
+## 38.3 Navigation ও screen behavior
+- Parent launcher/navigation-এ **Settings & Control Center** থাকবে।
+- Own, Supplier ও Reseller প্রত্যেকটির নিজস্ব hamburger drawer-এ **Settings** থাকবে।
+- প্রতিটি app-এর Settings entry শুধু সংশ্লিষ্ট app-এর Settings root খুলবে।
+- Settings root-এ scope label, category, search, breadcrumbs/back, recently changed এবং pending approval/attention summary থাকবে, permission অনুযায়ী।
+- প্রতিটি category, setting detail, history ও approval detail পূর্ণাঙ্গ page হবে; গুরুত্বপূর্ণ configuration half-screen/modal-এ আটকে রাখা যাবে না।
+- Search result-এ scope, category path, description ও access state দেখাতে হবে; unauthorized sensitive value snippet-এ প্রকাশ নয়।
+- Parent-level এবং business-level settings visually ও semantically আলাদা রাখতে হবে।
+
+## 38.4 Category inventory
+Parent scope: Account/Profile; Users; Roles & Permissions; App Access/Entitlements; Sessions/Devices; Security; Integration Registry; Parent Notifications; Audit; Maintenance/Availability; Release/Version; Data Export/Retention/Privacy; Language/Locale/Timezone; Appearance/Accessibility; AI Agent Governance; Backup/Recovery (শুধু backend capability থাকলে)।
+
+Own Business scope: Business Profile; Product & Catalogue; Category/Attributes; Inventory & Stock; Pricing & Discounts; Orders; Fulfilment/Delivery; Customers; Payments; Finance; Reports/Dashboard; Notifications/Templates; Workflow/Automation; Staff/Roles/Approvals।
+
+Supplier Business scope: Supplier Profiles/Access; Product Sources/API/Catalogue; Sync & Mapping; Supplier Pricing/Percentage Rules; Product Overrides; Order Routing/Forwarding; Delivery Charge Handling; Collection/Remittance; Payable/Receivable & Settlement; Reconciliation; Supplier Notifications; Reports; Roles/Approvals।
+
+Reseller Business scope: Reseller Profiles/Onboarding; Access & Channels; Approved Product Feeds; Source Sync/Mapping; Reseller Markup Rules; Product/Category/Tier Overrides; Order Intake/Validation; Fulfilment Coordination; Margin & Settlement; Payout Tracking; Disputes/Reconciliation; Notifications; Reports; Roles/Approvals।
+
+প্রতিটি feature নিজের configuration category নিবন্ধন করবে। Feature capability এখনো না থাকলে সেটিকে implemented/active বলে দেখানো যাবে না; Planned, Unavailable বা Needs Policy status স্পষ্ট হবে। কোনো percentage formula, tax, delivery cost allocation, refund, margin eligibility, payout condition বা approval rule agent নিজেরা উদ্ভাবন করবে না।
+
+## 38.5 Typed setting contract
+প্রতিটি setting-এ ন্যূনতম থাকবে: stable setting ID/key; schema/version; display name/description/help; scope ও owning feature; data type; allowed values/range/format; validation; default/current/effective value; required permission; sensitivity classification; dependency/impact reference; effective date/expiry (প্রযোজ্য হলে); actor/reason/timestamp; approval requirement/state; previous version ও rollback strategy। Secret/credential হলে raw secret নয়, secure reference ব্যবহার করতে হবে।
+
+Setting-এর type হতে পারে toggle, single/multi-select, text/number/percentage/currency/date/time, read-only status, secure credential reference, rule builder, schedule editor, table/list manager এবং permission matrix। প্রতিটি control-এর label, help, current value, validation ও access state থাকবে। Save/Apply, Cancel/Discard, Reset (অনুমোদিত হলে), View History, Restore (অনুমোদিত হলে) এবং Test Connection (বাস্তব capability থাকলেই) পৃথক action ID ও আচরণ পাবে। কোনো fake/no-op control নয়।
+
+## 38.6 Save, approval ও change lifecycle
+Unsaved changes-এ navigation করলে discard confirmation; save চলাকালে duplicate submission protection; success/error/conflict result স্পষ্ট; concurrent stale edit হলে silent overwrite নয়, conflict resolution দেখাতে হবে। High-impact change-এর আগে impact summary ও confirmation লাগবে। Business approval প্রয়োজন হলে live value সরাসরি পরিবর্তন না করে approval request তৈরি হবে। প্রতিটি meaningful change versioned ও audited হবে; rollback নিজেও নতুন audit event হবে।
+
+## 38.7 Permission ও security
+View, edit, approve, reset, manage credential, export ও audit-history access পৃথক permission হতে পারে। Settings UI-তে hide/disable করা server-side authorization-এর বিকল্প নয়; API/database/RLS স্তরেও enforce করতে হবে। Least privilege ও scope restriction বাধ্যতামূলক। Password, API key, token বা secret plaintext-এ সংরক্ষণ/দেখানো/log করা যাবে না। Pricing, payment, payout, refund, permission ও security-impacting setting-এর approval/dual-control প্রয়োজন কি না অনুমোদিত policy নির্ধারণ করবে। AI agent কেবল allowlisted scope/action করতে পারবে; high-risk action human approval ছাড়া নয়। Emergency revoke/kill switch-এ actor, reason, scope ও audit বাধ্যতামূলক।
+
+## 38.8 Audit, history ও observability
+History-তে setting ID/name, scope, previous/new value-এর safe representation, actor, approver, reason, timestamp, version, outcome এবং correlation/source ID থাকবে। Integration/automation setting change-এর ফল ও failure reason observable হবে, secret log করা যাবে না। Rollback permission ও policy অনুযায়ী হবে এবং আলাদা audited change হিসেবে রেকর্ড হবে।
+
+## 38.9 Feature independence
+Settings Center সব feature-এর business logic নিজের মধ্যে নেবে না। এটি category registry ও typed setting contract-এর মাধ্যমে feature-owned configuration surface করবে। প্রতিটি feature নিজের schema, validation ও use case-এর owner থাকবে। অন্য feature-এর private ViewModel/repository/database/state সরাসরি access নিষিদ্ধ; cross-feature impact explicit typed contract/event ও dependency metadata দিয়ে হবে। Shared preference কেবল প্রকৃত global preference হলে Parent scope-এ থাকবে; business policy সংশ্লিষ্ট business scope-এ থাকবে।
+
+## 38.10 বাধ্যতামূলক screen inventory ও acceptance
+ন্যূনতম route: Parent Settings Overview; Parent Category List; Parent Setting Detail/Edit; প্রতিটি Business App-এর পৃথক Settings Overview; Business Category List; Feature Setting Detail/Edit; Search Results; Pending Approval/Approval Detail; Change History; Integration/Connection Detail; Permission Denied/Unavailable/Configuration Error। প্রতিটি route Section 36-এর screen contract পূরণ করবে। প্রতিটি action-এর ID, permission, validation, loading/saving, success, error, offline, conflict ও audit behavior নির্ধারিত থাকতে হবে। Empty, partial configuration, read-only ও unsupported state-ও নথিভুক্ত হবে।
+
+কোনো setting/category complete নয় যতক্ষণ scope/owner, setting inventory, permission/server enforcement, validation/dependency, save/cancel/reset/approval/history/rollback, audit/error/offline/conflict behavior নির্ধারিত এবং কোনো dead/no-op action অবশিষ্ট না থাকে।
+
+## 38.11 বাস্তবায়ন নির্দেশ
+প্রথমে বিদ্যমান app shell, navigation, settings/preferences, auth/RLS ও backend configuration contract inspect করতে হবে। তারপর Parent এবং তিন business scope-এর Settings root/category registry ও typed contract map করতে হবে। Existing schema না বুঝে generic key-value table, নতুন global settings store, module migration বা architecture replacement করা যাবে না। অজানা policy-নির্ভর setting BLOCKED/NEEDS POLICY হবে। এই specification যোগ হওয়া মানে Settings UI/backend implementation সম্পন্ন বা tested হয়েছে এমন দাবি নয়।

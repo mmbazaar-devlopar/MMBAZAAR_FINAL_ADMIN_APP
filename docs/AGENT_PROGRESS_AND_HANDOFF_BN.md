@@ -73,3 +73,10 @@
 - **Guide update:** PROJECT_GUIDE.md-তে UI/UX ও feature independence execution rules যোগ হয়েছে।
 - **Implementation status:** Documentation/specification only. কোনো Android UI বা business feature code লেখা হয়নি; build/test/check/audit/verification চালানো হয়নি।
 - **Next:** Agent প্রথমে বিদ্যমান Android UI framework/navigation structure অনুযায়ী Section 36-এর target map তৈরি করবে, তারপর অনুমোদিত code-only workflow-তে parent shell ও shared design foundation-এর পরবর্তী অসমাপ্ত implementation শুরু করবে। Existing framework না বুঝে নতুন architecture/module migration করবে না।
+
+## 9. Settings & Control Center specification update
+
+- **Update:** Master Blueprint-এর Section 38-এ Parent Admin এবং Own, Supplier, Reseller-এর পৃথক Settings scope, category inventory, navigation, typed setting contract, validation, permission, approval, audit/history, rollback, security, search, screen inventory ও acceptance criteria যোগ হয়েছে।
+- **Guide update:** PROJECT_GUIDE.md-তে settings isolation, feature ownership, server-side authorization ও implementation discipline বাধ্যতামূলক করা হয়েছে।
+- **Implementation status:** Documentation/specification only. কোনো Settings UI/backend/control code লেখা হয়নি; build/test/check/audit/verification চালানো হয়নি।
+- **Next:** বিদ্যমান app shell/navigation, settings/preferences, auth/RLS ও configuration contracts inspect করে চার scope-এর implementation map তৈরি; তারপর code-only workflow-তে পরবর্তী অসমাপ্ত Settings foundation implement। অজানা business policy অনুমান নয়।

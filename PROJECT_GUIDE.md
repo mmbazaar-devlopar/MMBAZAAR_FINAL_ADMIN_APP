@@ -148,3 +148,15 @@ docs/AGENT_PROGRESS_AND_HANDOFF_BN.md হলো একমাত্র authoritat
 10. Agent নিজের পছন্দে নতুন layout, bottom navigation, floating mini-page, half-screen feature, arbitrary token বা brand palette উদ্ভাবন করতে পারবে না। conflict হলে সর্বশেষ user instruction ও Master Blueprint-এর authority rules মানবে।
 11. প্রতিটি implementation batch-এ changed feature-এর screen/action inventory এবং traceability status progress file-এ লিখতে হবে।
 12. UI specification যোগ করা মানে UI code তৈরি বা tested হওয়া নয়। বাস্তব status-ই report করতে হবে।
+
+## 13. বাধ্যতামূলক Settings & Control Center rules
+
+1. Master Blueprint-এর Section 38 Parent Admin ও তিন Business App-এর Settings architecture/UI-এর বাধ্যতামূলক specification।
+2. Parent Settings এবং Own, Supplier, Reseller-এর পৃথক business-scoped Settings থাকবে; এক scope অন্য scope-এর mutable settings owner নয়।
+3. Settings configuration/control center; operational Product, Order, Customer, Inventory, Payment ও Finance record তাদের নিজস্ব feature page-এ থাকবে।
+4. প্রতিটি setting-এর stable ID, type/schema, scope, owner, validation, permission, dependency, version, audit এবং প্রয়োজনমতো approval/rollback contract থাকবে।
+5. Settings category ও detail পূর্ণাঙ্গ route/page; dead/no-op action, fake test control ও arbitrary giant form নিষিদ্ধ।
+6. UI hide/disable server-side authorization-এর বিকল্প নয়; secret plaintext-এ রাখা, দেখানো বা log করা যাবে না।
+7. Settings Center feature-এর business logic নিজের মধ্যে নেবে না; feature-owned typed contract/registry ব্যবহার করবে।
+8. অজানা business/financial policy বা approval condition উদ্ভাবন নয়; BLOCKED/NEEDS POLICY হিসেবে চিহ্নিত করতে হবে।
+9. Section 38 documentation specification মাত্র; UI/backend code না হলে complete/tested দাবি নয়।
