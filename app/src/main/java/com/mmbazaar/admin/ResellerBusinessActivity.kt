@@ -204,6 +204,8 @@ class ResellerBusinessActivity : Activity() {
                 override fun previous() = orderController.previousPage()
                 override fun recordCollection(orderId: String, amount: String, method: String, reference: String, note: String) =
                     orderController.recordCollection(orderId, amount, method, reference, note)
+                override fun reviewCollection(collectionEventId: String, decision: String, evidenceNote: String) =
+                    orderController.reviewCollection(collectionEventId, decision, evidenceNote)
             })
         }
         content.removeAllViews()
