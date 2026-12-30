@@ -148,3 +148,32 @@
 - **Blockers / approvals:** No new business or financial policy introduced. No Supabase schema, RLS, RPC, Edge Function, or live project data was changed.
 - **Next agent task:** Inspect the Supplier app's current entry Activity and feature destination contracts, then implement its dashboard-first app shell and Supplier-only hamburger drawer. Preserve existing Supplier repositories, permissions and finance/order flows. Do not run build/test/check/audit/verification.
 - **Validation note:** No build, test, compile, lint, audit, verification, or runtime operation was run, as required by CODE ONLY policy.
+
+## 13. Supplier Business dashboard-first application shell
+
+- **Updated at:** 2026-12-31 01:46 +06:00
+- **Status:** CODE_WRITTEN_NOT_TESTED
+- **Epic / Feature:** E01 Product foundation / Supplier Business app shell and navigation
+- **Blueprint alignment:** Sections 3.2, 4, 7, 36 and 36.1–36.20. Supplier dashboard and navigation are independent from Own and Reseller.
+- **Implemented in this batch:**
+  - Added `SupplierBusinessWorkspaceActivity` as the Supplier Business application landing page.
+  - Added a Supplier-only dashboard using existing Supplier profile, catalogue and supplier-order repositories.
+  - Dashboard summaries are limited to source-backed counts: supplier profiles, catalogue products, active products, active zero-stock products, supplier order records, acknowledgement-pending records and missing tracking records. No unsupported supplier share, receivable, remittance, delivery-charge or profit amount is fabricated.
+  - Added a full-height Supplier-scoped hamburger drawer with stable action IDs and permission-gated full-page destinations for supplier profiles, catalogue, orders and finance.
+  - Added explicit parent app switch and sign-out actions.
+  - Registered the new Activity in AndroidManifest and routed the Parent Launcher Supplier entry to it.
+  - Existing Supplier management/catalogue/order/finance Activities and their repositories remain the destination implementations; no Supplier data contract or backend behavior was replaced.
+- **Changed files:**
+  - `app/src/main/java/com/mmbazaar/admin/SupplierBusinessWorkspaceActivity.kt` (new)
+  - `app/src/main/AndroidManifest.xml`
+  - `app/src/main/java/com/mmbazaar/admin/BusinessSectorActivity.kt`
+  - `docs/AGENT_PROGRESS_AND_HANDOFF_BN.md`
+- **Commit SHAs:**
+  - Supplier workspace Activity: `f69f283e4a140278a15b6c41d62740cb4615bb31`
+  - Manifest registration: `6a797ca297e427be2a04552fedd78ef89268d89a`
+  - Parent launcher routing: `d9748ee650f15cab6f62020a15da6e94d365a20e`
+  - Progress handoff: pending
+- **Remaining work:** Supplier module Activities still contain legacy horizontal action rows and local visual styling; convert their headers/navigation to the shared app-shell contract without changing module workflows. Supplier dashboard currently reports operational source counts only; full Supplier finance KPIs require explicit, source-backed KPI definitions and reconciliation contracts. Reseller Activity already has a dashboard controller/view but still uses a horizontal top-level navigation row; refactor it into the same dashboard-first hamburger pattern and apply the Reseller semantic palette.
+- **Blockers / approvals:** Supplier settlement formulas, remittance due/overdue definitions, supplier percentage recognition, delivery cost treatment and other financial policy were not inferred. No Supabase schema, RLS, RPC, Edge Function or live data was changed.
+- **Next agent task:** Refactor `ResellerBusinessActivity` top-level horizontal navigation into a Reseller-only hamburger drawer, preserving its existing dashboard controller/view, per-feature controllers, permission gates, payout evidence workflow and Reseller-only repositories. Keep all feature destinations full-page within the current Activity. Do not run build/test/check/audit/verification.
+- **Validation note:** No build, test, compile, lint, audit, verification, or runtime operation was run, as required by CODE ONLY policy.
