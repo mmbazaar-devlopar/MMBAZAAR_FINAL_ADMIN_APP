@@ -6,6 +6,7 @@ import android.graphics.Color
 import android.os.Bundle
 import android.widget.Button
 import android.widget.HorizontalScrollView
+import android.widget.PopupMenu
 import android.widget.LinearLayout
 import android.widget.TextView
 import com.mmbazaar.admin.core.auth.AdminSessionState
@@ -117,33 +118,35 @@ class OwnBusinessWorkspaceActivity : Activity() {
             setPadding(dp(18), dp(18), dp(18), dp(12))
             setBackgroundColor(Color.WHITE)
         }
-        header.addView(text("MM BAZAAR  /  OWN BUSINESS", 12f, MUTED, true))
-        header.addView(text("ব্যবসা ব্যবস্থাপনা", 24f, INK, true))
-        val navItems = LinearLayout(this).apply {
+        val titleRow = LinearLayout(this).apply {
             orientation = LinearLayout.HORIZONTAL
-            setPadding(dp(10), dp(4), dp(10), dp(8))
-            setBackgroundColor(Color.WHITE)
+            gravity = android.view.Gravity.CENTER_VERTICAL
         }
-        navItems.addView(navButton("Overview") { showDashboard() })
-        navItems.addView(navButton("পণ্য") { showProducts() })
-        navItems.addView(navButton("স্টক") { showInventory() })
-        navItems.addView(navButton("ক্রয়") { showPurchases() })
-        navItems.addView(navButton("অর্ডার") { showOrders() })
-        navItems.addView(navButton("গ্রাহক") { showCustomers() })
-        navItems.addView(navButton("Finance") { showFinance() })
-        header.addView(HorizontalScrollView(this).apply {
-            isHorizontalScrollBarEnabled = false
-            addView(navItems)
+        val titleBlock = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            layoutParams = LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f)
+        }
+        titleBlock.addView(text("MM BAZAAR  /  OWN BUSINESS", 12f, MUTED, true))
+        titleBlock.addView(text("ব্যবসা মনিটরিং", 23f, INK, true).apply {
+            setPadding(0, dp(4), 0, 0)
         })
-        header.addView(navButton("সেক্টর পরিবর্তন") {
-            startActivity(Intent(this, BusinessSectorActivity::class.java))
-            finish()
-        })
-        header.addView(
-            navButton("সাইন আউট") { signOut() }.apply {
-                setTextColor(Color.rgb(185, 28, 28))
+        titleRow.addView(titleBlock)
+        val menuButton = Button(this).apply {
+            text = "☰"
+            contentDescription = "ব্যবসা পরিচালনা মেনু"
+            textSize = 23f
+            isAllCaps = false
+            setTextColor(INK)
+            background = android.graphics.drawable.GradientDrawable().apply {
+                setColor(Color.rgb(246, 248, 251))
+                cornerRadius = dp(13).toFloat()
+                setStroke(dp(1), Color.rgb(218, 226, 236))
             }
-        )
+            layoutParams = LinearLayout.LayoutParams(dp(52), dp(48))
+            setOnClickListener { showManagementMenu(this) }
+        }
+        titleRow.addView(menuButton)
+        header.addView(titleRow)
         notice = text("", 13f, MUTED)
         notice.setPadding(dp(18), dp(6), dp(18), dp(6))
         body = LinearLayout(this).apply {
@@ -156,6 +159,43 @@ class OwnBusinessWorkspaceActivity : Activity() {
         root.addView(notice)
         root.addView(body)
         setContentView(root)
+    }
+
+    private fun showManagementMenu(anchor: android.view.View) {
+        val menu = PopupMenu(this, anchor)
+        menu.menu.add(0, 1, 0, "ড্যাশবোর্ড / মনিটরিং")
+        if (allowed(AdminAction.MANAGE_PRODUCTS)) {
+            menu.menu.add(0, 2, 1, "পণ্য ব্যবস্থাপনা")
+            menu.menu.add(0, 3, 2, "স্টক ব্যবস্থাপনা")
+            menu.menu.add(0, 4, 3, "ক্রয় ব্যবস্থাপনা")
+        }
+        if (allowed(AdminAction.MANAGE_ORDERS)) {
+            menu.menu.add(0, 5, 4, "অর্ডার ব্যবস্থাপনা")
+            menu.menu.add(0, 6, 5, "গ্রাহক তালিকা")
+        }
+        if (allowed(AdminAction.MANAGE_FINANCE)) {
+            menu.menu.add(0, 7, 6, "ফাইন্যান্স ও খরচ")
+        }
+        menu.menu.add(0, 8, 7, "ব্যবসার সেক্টর পরিবর্তন")
+        menu.menu.add(0, 9, 8, "সাইন আউট")
+        menu.setOnMenuItemClickListener { item ->
+            when (item.itemId) {
+                1 -> showDashboard()
+                2 -> showProducts()
+                3 -> showInventory()
+                4 -> showPurchases()
+                5 -> showOrders()
+                6 -> showCustomers()
+                7 -> showFinance()
+                8 -> {
+                    startActivity(Intent(this, BusinessSectorActivity::class.java))
+                    finish()
+                }
+                9 -> signOut()
+            }
+            true
+        }
+        menu.show()
     }
 
     private fun observeFeatureStates() {
@@ -171,12 +211,7 @@ class OwnBusinessWorkspaceActivity : Activity() {
     private fun showDashboard() {
         if (!allowed(AdminAction.MANAGE_ORDERS) || !allowed(AdminAction.MANAGE_PRODUCTS)) return
         body.removeAllViews()
-        val view = OwnDashboardView(
-            this,
-            onRefresh = { dashboardController.load() },
-            openOrders = { showOrders() },
-            openProducts = { showProducts() }
-        )
+        val view = OwnDashboardView(this)
         dashboardView = view
         body.addView(view, fill())
         notice.text = "নিজস্ব ব্যবসার Overview"
