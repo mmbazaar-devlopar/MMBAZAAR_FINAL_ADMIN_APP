@@ -40,6 +40,16 @@ data class OwnOrder(
 
 data class OwnOrderSummary(val orderCount: Int, val storedOrderTotal: BigDecimal)
 
+enum class OwnOrderStockOperation {
+    RESERVE, RELEASE, CONSUME
+}
+
+data class OwnOrderStockOperationResult(
+    val status: String,
+    val affectedCount: Int = 0,
+    val message: String = ""
+)
+
 interface OwnOrderRepository {
     suspend fun fetchOrders(): List<OwnOrder>
 
@@ -51,6 +61,19 @@ interface OwnOrderRepository {
     }
 
     suspend fun fetchSummary(): OwnOrderSummary
+
+    /** Own-only stock reservation. Default methods preserve compatibility with read-only adapters. */
+    suspend fun reserveOrderStock(orderId: String, ttlMinutes: Int = 30): OwnOrderStockOperationResult {
+        throw UnsupportedOperationException("Own order stock reservation is unavailable")
+    }
+
+    suspend fun releaseOrderStock(orderId: String, reason: String): OwnOrderStockOperationResult {
+        throw UnsupportedOperationException("Own order stock release is unavailable")
+    }
+
+    suspend fun consumeOrderStock(orderId: String): OwnOrderStockOperationResult {
+        throw UnsupportedOperationException("Own order stock consumption is unavailable")
+    }
 }
 
 object OwnOrderFilter {
