@@ -249,6 +249,15 @@ class ResellerBusinessActivity : Activity() {
                 updateDispute = { id, expected, next, reason ->
                     settlementController.updateDispute(id, expected, next, reason)
                 },
+                registerEvidence = { payoutId, type, reference, description, privatePath ->
+                    settlementController.registerPayoutEvidence(payoutId, type, reference, description, privatePath)
+                },
+                reviewEvidence = { id, expected, decision, reason ->
+                    settlementController.reviewPayoutEvidence(id, expected, decision, reason)
+                },
+                loadStatement = { resellerId ->
+                    settlementController.loadStatement(resellerId)
+                },
                 canReview = AdminAccessPolicy.allows(principal, AdminAction.MANAGE_FINANCE)
             )
         }
