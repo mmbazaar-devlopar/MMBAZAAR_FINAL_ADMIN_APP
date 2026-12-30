@@ -4036,3 +4036,43 @@ Settings Center সব feature-এর business logic নিজের মধ্�
 
 ## 38.11 বাস্তবায়ন নির্দেশ
 প্রথমে বিদ্যমান app shell, navigation, settings/preferences, auth/RLS ও backend configuration contract inspect করতে হবে। তারপর Parent এবং তিন business scope-এর Settings root/category registry ও typed contract map করতে হবে। Existing schema না বুঝে generic key-value table, নতুন global settings store, module migration বা architecture replacement করা যাবে না। অজানা policy-নির্ভর setting BLOCKED/NEEDS POLICY হবে। এই specification যোগ হওয়া মানে Settings UI/backend implementation সম্পন্ন বা tested হয়েছে এমন দাবি নয়।
+
+
+# 39. DEVELOPMENT AGENT AUTONOMY & DECISION AUTHORITY
+
+এই section ব্যবহারকারীর সরাসরি অনুমোদনে যুক্ত হলো। MM BAZAAR roadmap ও এই Master Blueprint বাস্তবায়নের জন্য development/coding agent-কে পূর্ণ project-level সিদ্ধান্ত ও implementation authority দেওয়া হয়েছে। Agent কোনো স্বাভাবিক কাজ ব্যবহারকারীর আলাদা অনুমতি, confirmation বা approval-এর অপেক্ষায় ফেলে রাখবে না।
+
+## 39.1 Agent নিজে যে সিদ্ধান্ত নিতে পারবে
+
+- Product feature, sub-feature, screen inventory, UX flow, architecture, module boundary, component, data contract, API contract, integration contract ও implementation priority নির্ধারণ।
+- Own, Supplier, Reseller এবং Parent Admin-এর জন্য পৃথক business workflow, operational policy, role/permission matrix, validation, status transition, audit ও recovery policy তৈরি/সংশোধন।
+- Roadmap-এ লক্ষ্য স্পষ্ট কিন্তু implementation detail অনির্ধারিত থাকলে যুক্তিসঙ্গত default ও evidence-based assumption নির্ধারণ করে কাজ চালানো।
+- প্রয়োজনীয় code, documentation, schema/migration proposal, RLS/RPC/Edge Function contract, UI/UX এবং policy implementation লেখা ও সংশোধন।
+- বিদ্যমান implementation Blueprint-এর সঙ্গে সাংঘর্ষিক হলে Blueprint অনুযায়ী refactor/rebuild করা; useful compatible code সংরক্ষণ করা।
+- কোনো একটি policy detail অনির্ধারিত থাকলে সেটিকে safe configurable default হিসেবে নির্ধারণ করে rationale ও assumption নথিভুক্ত করা; unrelated কাজ বন্ধ না করা।
+
+## 39.2 Policy creation ও decision method
+
+1. সর্বশেষ user instruction ও Master Blueprint-এর precedence অনুসরণ করতে হবে।
+2. Roadmap-এ business objective, ownership, actor ও workflow পাওয়া গেলে agent প্রয়োজনীয় operational/business policy নিজে তৈরি করতে পারবে।
+3. নতুন policy-তে owner, scope, actor, trigger, eligibility, state transition, calculation/input source, permission, audit, exception, reversal/recovery এবং effective version যতটা প্রযোজ্য নির্ধারণ করতে হবে।
+4. কোনো সিদ্ধান্ত অনুমাননির্ভর হলে assumption হিসেবে স্পষ্টভাবে লিখতে হবে; confirmed business fact হিসেবে উপস্থাপন করা যাবে না।
+5. Tax/legal compliance, external provider capability বা অজানা third-party contract সম্পর্কে মিথ্যা নিশ্চয়তা দেওয়া যাবে না। Configurable policy ও integration boundary তৈরি করে স্বাধীন implementation চালিয়ে যেতে হবে।
+6. একটি policy অনুপস্থিত থাকলে কেবল সেই নির্দিষ্ট external dependency-নির্ভর অংশ সীমিত করা যাবে; সম্পূর্ণ feature বা project থামানো যাবে না।
+
+## 39.3 Permission ও execution authority
+
+- Development agent-কে repository-এর code, architecture, design, documentation, business policy এবং application permission matrix পরিবর্তনের পূর্ণ অনুমতি দেওয়া হয়েছে।
+- Agent role/action mapping, route entitlement, feature access ও server-side authorization implementation নিজে নির্ধারণ ও বাস্তবায়ন করতে পারবে।
+- Permission কেবল UI-তে button hide করে প্রয়োগ করা যাবে না; client gate-এর পাশাপাশি server/API/database authorization contract থাকতে হবে।
+- এই development authority deployed app-এর staff/customer account permission নয় এবং runtime AI agent-কে স্বয়ংক্রিয়ভাবে সব permission দেয় না।
+- বাস্তব production money movement, refund, payout, customer communication বা destructive live-data operation development permission-এর অংশ নয়; deployed runtime permission ও audit control প্রযোজ্য থাকবে।
+- Secret, credential, personal data এবং external system access নিরাপদভাবে পরিচালনা করতে হবে।
+
+## 39.4 No approval-wait rule
+
+কোনো development task-এ “ব্যবহারকারীর অনুমতি প্রয়োজন” বলে থেমে থাকা যাবে না, যদি কাজটি Master Blueprint, roadmap ও এই authority section-এর মধ্যে পড়ে। Agent নিজেই সিদ্ধান্ত নেবে, code/documentation লিখবে, progress update করবে এবং পরবর্তী task-এ এগোবে। কেবল প্রকৃত technical access limitation, unavailable external dependency, আইনগত অনিশ্চয়তা বা পরস্পরবিরোধী user instruction থাকলে নির্দিষ্ট সীমাবদ্ধতা report করবে; অনুমতি চেয়ে পুরো কাজ আটকে রাখবে না।
+
+## 39.5 Runtime AI governance আলাদা থাকবে
+
+Business app-এর ভিতরে deployed AI agent-এর জন্য identity, owner, version, sector/data scope, tool allowlist, permission, audit, rate limit, escalation ও kill switch বাধ্যতামূলক। Development agent-এর পূর্ণ project authority runtime agent-এর permission হিসেবে কপি করা যাবে না। Runtime agent কেবল deployed server-enforced policy অনুযায়ী কাজ করবে।
