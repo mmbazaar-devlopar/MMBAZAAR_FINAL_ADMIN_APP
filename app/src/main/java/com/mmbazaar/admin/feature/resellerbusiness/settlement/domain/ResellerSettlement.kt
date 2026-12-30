@@ -93,3 +93,60 @@ data class ResellerSettlementOverview(
     val payoutRecordedTotal: BigDecimal
         get() = resellers.fold(BigDecimal.ZERO) { sum, row -> sum.add(row.payoutRecordedTotal) }
 }
+
+data class ResellerPayoutEvidenceEvent(
+    val id: String,
+    val eventType: String,
+    val previousStatus: String,
+    val newStatus: String,
+    val note: String,
+    val actorId: String,
+    val createdAt: String
+)
+
+data class ResellerPayoutEvidence(
+    val id: String,
+    val payoutId: String,
+    val resellerId: String,
+    val resellerName: String,
+    val evidenceType: String,
+    val referenceValue: String,
+    val description: String,
+    val storageObjectPath: String,
+    val status: String,
+    val submittedBy: String,
+    val reviewedBy: String,
+    val reviewedAt: String,
+    val reviewNote: String,
+    val createdAt: String,
+    val events: List<ResellerPayoutEvidenceEvent>
+)
+
+data class ResellerPayoutEvidencePage(
+    val evidence: List<ResellerPayoutEvidence>,
+    val recordCount: Int,
+    val truncated: Boolean,
+    val generatedAt: String
+)
+
+data class ResellerSettlementStatementEntry(
+    val entryAt: String,
+    val entryType: String,
+    val recordId: String,
+    val reference: String,
+    val amount: BigDecimal,
+    val confirmed: Boolean,
+    val allocatedAmount: BigDecimal,
+    val description: String
+)
+
+data class ResellerSettlementStatement(
+    val resellerId: String,
+    val resellerName: String,
+    val entries: List<ResellerSettlementStatementEntry>,
+    val confirmedPayableTotal: BigDecimal,
+    val recordedPayoutTotal: BigDecimal,
+    val recordCount: Int,
+    val generatedAt: String,
+    val disclaimer: String
+)
