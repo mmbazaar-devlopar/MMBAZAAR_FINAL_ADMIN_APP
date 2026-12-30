@@ -659,3 +659,5 @@ Before implementation, consult docs/PRODUCTION_READINESS_AND_AUTONOMOUS_DELIVERY
 ## CI correction note — 2026-12-30
 
 The first combined unit-test/lint workflow failed at Kotlin compilation in `ResellerPolicyView.kt` due to an `else`-branch spacing defect introduced by the automated color migration. Fixed in `14d47d63098ace3a9d75f87dab1ab0e9b8ea7a32`; latest rerun is queued. Verify all three CI steps before changing UX-SYS-001 from PARTIAL / NOT VERIFIED.
+
+- Exact latest CI rerun: `52714621558` at source commit `14d47d63098ace3a9d75f87dab1ab0e9b8ea7a32`; currently executing unit tests and Android lint. APK assembly remains pending.
