@@ -1213,3 +1213,37 @@ Blueprint-এ থাকা অন্য feature-ও বাধ্যতামূ�
 - **Remaining work:** Cash drawer manual movement UI, drawer assignment when multiple drawers exist, cash variance approval policy, bank/mobile settlement reconciliation, COD courier remittance, cash session export, unclassified legacy transaction review and formal accounting journal integration remain.
 - **Blockers / approvals:** No multi-drawer attribution, COD remittance fee, bank settlement timing, cash variance approval hierarchy or payable/over-collection policy was invented. One active physical cash drawer is enforced until drawer attribution is implemented. Legacy unclassified records are excluded from physical cash expected balance and shown separately.
 - **Next agent task:** Implement cash movement idempotency and finance UI for cash-in/cash-out, then implement COD courier remittance and bank/mobile settlement reconciliation as separate non-cash ledgers. Add an explicit legacy payment-channel classification event path instead of mutating old immutable collection/refund rows. Do not run build/test/check/audit/verification.
+
+
+## 42. Own cash drawer cash-in/cash-out idempotency
+
+- **Updated at:** 2026-12-31 05:25 +06:00
+- **Status:** CODE_WRITTEN_NOT_TESTED
+- **Epic / Feature:** E07 Own Finance; manual cash movement and cash close accuracy
+- **UI/UX status:** PARTIAL_UI_UX — finance workspace exposes cash-in/cash-out controls with reason, active-session expected cash and append-only event history; responsive refinement and visual verification remain.
+- **Implemented in this batch:**
+  - Added request ID support and a unique partial index to Own cash drawer events.
+  - Added finance-only cash movement v2 RPC with session row locking, open-session enforcement, required positive amount/reason, actor attribution and exact-payload idempotent replay.
+  - Reused the existing immutable cash drawer event table; manual cash-in and cash-out events are included in expected physical cash calculation.
+  - Added a typed repository request contract and authenticated RPC mapping.
+  - Added controller retry fingerprint/request ID state so an uncertain cash movement retry with identical session/type/amount/reason does not create a duplicate movement.
+  - Added cash-in and cash-out dialogs in the Own Finance workspace; these are explicitly separate from customer collections/refunds.
+- **Changed files:**
+  - supabase/migrations/20261231032000_own_cash_movement_idempotency.sql
+  - app/src/main/java/com/mmbazaar/admin/feature/ownbusiness/finance/domain/OwnExpense.kt
+  - app/src/main/java/com/mmbazaar/admin/feature/ownbusiness/finance/data/SupabaseOwnExpenseRepository.kt
+  - app/src/main/java/com/mmbazaar/admin/feature/ownbusiness/finance/presentation/OwnFinanceController.kt
+  - app/src/main/java/com/mmbazaar/admin/feature/ownbusiness/finance/presentation/OwnFinanceView.kt
+  - app/src/main/java/com/mmbazaar/admin/OwnBusinessWorkspaceActivity.kt
+  - docs/AGENT_PROGRESS_AND_HANDOFF_BN.md
+- **Commit SHAs:**
+  - Cash movement idempotency migration: 8a14d12be0213de66ae7aeec73540758172650c6
+  - Finance domain: 653dfba66dd02afd0ac1f7d69be1c6f030b4ea02
+  - Repository: 26e2ce37de94a083f797e927f37b757ff4e98705
+  - Controller: 8c34d686de01474b8800403736267408694a91f4
+  - Finance UI: f998012f26bb0586ec7d6f946c7339e422383237
+  - Activity wiring: 57d554fb6f439b23d72da57d27737297063279ea
+  - Progress handoff: pending
+- **Remaining work:** COD courier remittance and bank/mobile settlement remain separate non-cash ledgers. Multi-drawer attribution and variance approval remain unresolved. Legacy collection/refund rows with null channel need an immutable classification-event workflow.
+- **Blockers / approvals:** Cash movement reason is mandatory. No cash variance approval hierarchy or external settlement API was inferred.
+- **Next agent task:** Implement COD courier remittance and bank/mobile wallet settlement reconciliation as separate ledgers. Each settlement must reference actual collection rows, provider/batch reference, amount received, fees only where explicitly recorded, variance reason and actor. Never treat COD order totals or bank transfer screenshots as settled funds without an explicit actual settlement record. Do not run build/test/check/audit/verification.
