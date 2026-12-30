@@ -1664,3 +1664,41 @@ Blueprint-এ থাকা অন্য feature-ও বাধ্যতামূ�
 - **Remaining work:** Evidence review role separation/second-person approval, evidence export package, dispute/chargeback and settlement reversal workflows, and final visual refinement remain.
 - **Blockers / approvals:** Current acceptance uses the existing finance permission gate; no separate approver hierarchy or two-person policy was invented. Collision resolution is still an append-only decision and reversal event; the underlying statement source rows remain immutable.
 - **Next agent task:** Implement Own statement dispute/chargeback case management and controlled settlement reversal integration, using immutable case/event records and evidence links. Never directly edit or delete collection allocations; use approved reversal contracts only. Do not run build/test/check/audit/verification.
+
+
+## 55. Own statement dispute and chargeback case management
+
+- **Updated at:** 2026-12-31 14:10 +06:00
+- **Status:** CODE_WRITTEN_NOT_TESTED
+- **Epic / Feature:** E07 Own Finance; statement discrepancy, duplicate-reference, fee variance and chargeback cases
+- **UI/UX status:** PARTIAL_UI_UX — dispute intake, case status workflow, event history and private evidence linking are integrated into statement import review. Search/queue pagination, case assignment and final visual refinement remain.
+- **Implemented in this batch:**
+  - Added immutable Own statement dispute case records linked to the source import and exact statement row, with optional candidate collection reference.
+  - Added supported case categories: duplicate reference, amount mismatch, missing collection, unrecognized transaction, fee variance, chargeback and other.
+  - Added append-only case event ledger with opened, under-review, resolved and rejected transitions, request idempotency, expected-status checks, actor and reason.
+  - Allowed only explicit status transitions: open → under_review/resolved/rejected; under_review → resolved/rejected. No silent reopen or financial action is available.
+  - Added immutable dispute-evidence links. Evidence must belong to the same Own statement import and cannot be archived when linked.
+  - Added finance-authorized create, update, evidence-link and case-detail RPCs, plus repository/domain/controller integration.
+  - Added row-level dispute/chargeback intake from statement review cards, case list/status controls, event history and selected-case evidence attachment controls.
+  - Added explicit UI notice and backend separation: dispute status never reverses settlement batches, changes collection balances or mutates payment records.
+- **Changed files:**
+  - supabase/migrations/20261231049000_own_statement_dispute_cases.sql
+  - app/src/main/java/com/mmbazaar/admin/feature/ownbusiness/finance/domain/OwnExpense.kt
+  - app/src/main/java/com/mmbazaar/admin/feature/ownbusiness/finance/data/SupabaseOwnExpenseRepository.kt
+  - app/src/main/java/com/mmbazaar/admin/feature/ownbusiness/finance/presentation/OwnFinanceController.kt
+  - app/src/main/java/com/mmbazaar/admin/feature/ownbusiness/finance/presentation/OwnStatementImportView.kt
+  - app/src/main/java/com/mmbazaar/admin/OwnBusinessWorkspaceActivity.kt
+  - docs/AGENT_PROGRESS_AND_HANDOFF_BN.md
+- **Commit SHAs:**
+  - Dispute/chargeback backend migration: 6b78837fcab63fa4c581c23d1d46ce92ddc56a97
+  - Dispute domain: 7b5f2803ba2576c599b6ba6d1c1601bbf8d7b4ba
+  - Repository RPCs: 327ecec6b4eedee774162ea4d44356011248ad62
+  - Controller workflow: 83eac5ca3257996972b605be498350dca69806f5
+  - Load cases with import: 81609bbe153c1ea5852124e96eee2b40f19d22cf
+  - Dispute UI: bebc148e9ddb4478f8ff5a2c68c4e80b3a931570
+  - Activity wiring: 2cef2544bdc38f9e9e09e876eee821c70a6cdf80
+  - Selection refresh: b9f0922bced99211c4cd0558dd6390e535a9ff3b
+  - Progress handoff: pending
+- **Remaining work:** Dispute queue search/pagination, case assignment/escalation, evidence export bundle, settlement reversal/chargeback posting, refund-to-settlement reconciliation and final UI refinement remain.
+- **Blockers / approvals:** Existing Own settlement batches and allocations are immutable. The repository contains customer return/refund recording, but no approved settlement-batch reversal/chargeback accounting contract. No reversal RPC, ledger offset, negative allocation or automatic refund/chargeback posting was invented. Cases are operational/audit records only until an explicit financial reversal policy is approved.
+- **Next agent task:** Continue the remaining Own/Supplier/Reseller feature-completeness work from the Master Blueprint and current handoff. Prioritize settings/security and independent ledger completeness; do not implement settlement reversal without an approved business rule. Do not run build/test/check/audit/verification.
