@@ -87,6 +87,10 @@ class AdminSessionCoordinator(
         authGateway.currentMfaStatus()
     }
 
+    suspend fun recentSecurityEvents(limit: Int = 50): List<AdminSecurityEvent> = operationMutex.withLock {
+        authGateway.recentSecurityEvents(limit)
+    }
+
     /** Revoke every other Supabase Auth session while preserving this device's session. */
     suspend fun signOutOtherSessions(): Boolean = operationMutex.withLock {
         if (state !is AdminSessionState.Authenticated) return@withLock false
