@@ -104,6 +104,94 @@ data class OwnOrderStockOperationResult(
     val message: String = ""
 )
 
+data class OwnCustomerReturnLine(
+    val returnItemId: String,
+    val orderItemId: String,
+    val productId: String,
+    val productTitle: String,
+    val returnedQuantity: Int,
+    val acceptedQuantity: Int?,
+    val rejectedQuantity: Int?,
+    val condition: String,
+    val qcReason: String,
+    val qcAt: String
+)
+
+data class OwnCustomerReturnReceipt(
+    val returnId: String,
+    val reason: String,
+    val evidenceReference: String,
+    val createdBy: String,
+    val createdAt: String,
+    val items: List<OwnCustomerReturnLine>
+)
+
+data class OwnCustomerReturnEvent(
+    val eventId: String,
+    val returnId: String,
+    val eventType: String,
+    val actorId: String,
+    val reason: String,
+    val createdAt: String
+)
+
+data class OwnCustomerReturnSnapshot(
+    val orderId: String,
+    val returns: List<OwnCustomerReturnReceipt>,
+    val events: List<OwnCustomerReturnEvent>
+)
+
+data class OwnCustomerReturnLineRequest(
+    val orderItemId: String,
+    val returnedQuantity: Int
+)
+
+data class OwnCustomerReturnQcLineRequest(
+    val returnItemId: String,
+    val acceptedQuantity: Int,
+    val rejectedQuantity: Int,
+    val condition: String,
+    val reason: String
+)
+
+data class OwnRefundCollectionEligibility(
+    val collectionId: String,
+    val amountCollected: BigDecimal,
+    val method: String,
+    val transactionReference: String,
+    val receivedAt: String,
+    val refundedAmount: BigDecimal,
+    val refundableBalance: BigDecimal
+)
+
+data class OwnCustomerRefundRecord(
+    val refundId: String,
+    val returnId: String,
+    val collectionId: String,
+    val amount: BigDecimal,
+    val method: String,
+    val transactionReference: String,
+    val reason: String,
+    val recordedBy: String,
+    val processedAt: String
+)
+
+data class OwnOrderRefundEligibilitySnapshot(
+    val orderId: String,
+    val collections: List<OwnRefundCollectionEligibility>,
+    val refunds: List<OwnCustomerRefundRecord>
+)
+
+data class OwnCustomerRefundRequest(
+    val requestId: String,
+    val returnId: String,
+    val collectionId: String,
+    val amount: BigDecimal,
+    val method: String,
+    val transactionReference: String,
+    val reason: String
+)
+
 data class OwnOrderStockConsumptionLink(
     val consumptionLinkId: String,
     val reservationId: String,
@@ -301,7 +389,8 @@ data class OwnOrderDetail(
     val fulfilment: OwnOrderFulfilmentSnapshot,
     val shipment: OwnOrderShipmentSnapshot,
     val cancellation: OwnOrderCancellationSnapshot,
-    val stockRecovery: OwnOrderStockRecoverySnapshot
+    val stockRecovery: OwnOrderStockRecoverySnapshot,
+    val customerReturns: OwnCustomerReturnSnapshot
 )
 
 data class OwnOrderIntakeLine(
@@ -426,6 +515,33 @@ interface OwnOrderRepository {
         orderId: String, request: OwnOrderStockRecoveryRequest
     ): OwnOrderStockRecoverySnapshot {
         throw UnsupportedOperationException("Own stock recovery receiving is unavailable")
+    }
+
+    suspend fun fetchOwnOrderReturns(orderId: String): OwnCustomerReturnSnapshot {
+        throw UnsupportedOperationException("Own customer returns are unavailable")
+    }
+
+    suspend fun createOwnCustomerReturn(
+        orderId: String, requestId: String, reason: String,
+        evidenceReference: String, items: List<OwnCustomerReturnLineRequest>
+    ): OwnCustomerReturnSnapshot {
+        throw UnsupportedOperationException("Own customer return intake is unavailable")
+    }
+
+    suspend fun recordOwnCustomerReturnQc(
+        returnId: String, items: List<OwnCustomerReturnQcLineRequest>
+    ): OwnCustomerReturnSnapshot {
+        throw UnsupportedOperationException("Own customer return QC is unavailable")
+    }
+
+    suspend fun fetchOwnOrderRefundEligibility(orderId: String): OwnOrderRefundEligibilitySnapshot {
+        throw UnsupportedOperationException("Own refund eligibility is unavailable")
+    }
+
+    suspend fun recordOwnCustomerRefund(
+        orderId: String, request: OwnCustomerRefundRequest
+    ): OwnOrderRefundEligibilitySnapshot {
+        throw UnsupportedOperationException("Own customer refund recording is unavailable")
     }
 
     suspend fun fetchOrderStockSnapshot(orderId: String): OwnOrderStockSnapshot {
