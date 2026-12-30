@@ -15,6 +15,7 @@ data class ResellerSettlementState(
     val overview: ResellerSettlementOverview? = null,
     val disputes: ResellerSettlementDisputePage? = null,
     val payoutEvidence: com.mmbazaar.admin.feature.resellerbusiness.settlement.domain.ResellerPayoutEvidencePage? = null,
+    val evidenceReviewPolicy: com.mmbazaar.admin.feature.resellerbusiness.settlement.domain.ResellerPayoutEvidenceReviewPolicy? = null,
     val statement: com.mmbazaar.admin.feature.resellerbusiness.settlement.domain.ResellerSettlementStatement? = null,
     val error: String? = null,
     val message: String? = null,
@@ -37,10 +38,12 @@ class ResellerSettlementController(
                 val overview = repository.load()
                 val disputes = repository.loadDisputes()
                 val evidence = repository.loadPayoutEvidence()
+                val reviewPolicy = repository.loadEvidenceReviewPolicy()
                 mutable.value = ResellerSettlementState(
                     overview = overview,
                     disputes = disputes,
                     payoutEvidence = evidence,
+                    evidenceReviewPolicy = reviewPolicy,
                     message = "সেটেলমেন্ট লেজার ও dispute queue রিফ্রেশ হয়েছে।"
                 )
             } catch (cancelled: kotlinx.coroutines.CancellationException) {
@@ -151,6 +154,23 @@ class ResellerSettlementController(
                 throw cancelled
             } catch (failure: Exception) {
                 mutable.value = mutable.value.copy(actionBusy = false, error = failure.message ?: "Evidence restore হয়নি।")
+            }
+        }
+    }
+
+
+    fun setEvidenceReviewPolicy(days: Int, reason: String) {
+        if (mutable.value.actionBusy) return
+        scope.launch {
+            mutable.value = mutable.value.copy(actionBusy = true, error = null, message = null)
+            try {
+                repository.setEvidenceReviewPolicy(days, reason)
+                mutable.value = mutable.value.copy(actionBusy = false, message = "Evidence review-age policy সংরক্ষিত হয়েছে।")
+                load()
+            } catch (cancelled: kotlinx.coroutines.CancellationException) {
+                throw cancelled
+            } catch (failure: Exception) {
+                mutable.value = mutable.value.copy(actionBusy = false, error = failure.message ?: "Review-age policy সংরক্ষণ হয়নি।")
             }
         }
     }
