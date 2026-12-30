@@ -1,5 +1,18 @@
 # MM BAZAAR FINAL ADMIN APP — CODE-FIRST MASTER INSTRUCTION
 
+## ABSOLUTE REPOSITORY IDENTITY LOCK — READ FIRST
+
+**THE ONLY TARGET / WRITE / COMMIT / PR / AUTO-MERGE REPOSITORY IS:**
+
+`mmbazaar-devlopar/MMBAZAAR_FINAL_ADMIN_APP`
+
+Before any GitHub operation, explicitly set and verify this exact `owner/repo`. Never select a repository from search results, recent repositories, a similarly named project, or prior chat context. Never create branches, commits, files, issues or PRs in any other repository. All five teams' assigned branches (`team/own-business`, `team/supplier`, `team/reseller`, `team/backend-security`, `team/qa-integration`) exist only in this target repository.
+
+**READ-ONLY REFERENCE REPOSITORY:** `mmbazaar-devlopar/MM_BAZAAR_ADMIN_APP`. It may be inspected only when recovering legacy functionality. Never write to it, create branches/PRs there, or treat it as the target app. `MM_BAZAAR_USER_APP` and `MM_BAZAAR_WEBSITE` are also read-only integration references only.
+
+If the exact target repository cannot be opened or verified, STOP GitHub writes and report the repository-access blocker. Do not guess or silently switch repositories. This rule overrides repository names or destinations in old prompts, cached context and generic tool defaults.
+
+
 **Owner's current instruction (highest priority for execution cadence):** When the owner says “কাজ চালিয়ে যাও”, continue writing the actual application code at maximum practical speed. The mission is to build the complete MM BAZAAR Final Admin App, not to spend sessions repeatedly auditing, testing, planning or reporting.
 
 ## 1. Primary objective
@@ -77,11 +90,12 @@ Implement all approved modules and their real workflows. Keep sector-specific re
 - Do not invent backend contracts or silently change financial/security behavior to make a screen appear functional. Continue other safe code work if a specific dependency is blocked.
 
 ## 7. Git and repository rules
-- Target repository: `mmbazaar-devlopar/MMBAZAAR_FINAL_ADMIN_APP`.
-- All writes go to existing `main` only. Never create/switch branches, create PRs, force-push, rewrite history or modify reference repositories.
-- Fetch the latest file and SHA before each write; explicitly target `main`; preserve other agents' work.
-- Do not add GitHub Actions workflows. Do not build or trigger an APK unless explicitly requested.
-- Make coherent commits for substantial completed code batches where repository tools permit.
+- The only target repository is `mmbazaar-devlopar/MMBAZAAR_FINAL_ADMIN_APP`; see the ABSOLUTE REPOSITORY IDENTITY LOCK at the top.
+- Follow the five-branch/PR workflow in `docs/MULTI_CHAT_ORCHESTRATION.md`: each team writes only to its assigned `team/*` branch in the target repository and opens a PR to target `main`. Never write directly to `main` from a team chat.
+- `mmbazaar-devlopar/MM_BAZAAR_ADMIN_APP` is a read-only legacy reference, never the destination. User App and Website repositories are read-only integration references.
+- Fetch the latest target branch/file SHA before each write; explicitly pass the exact target `repository_full_name` and assigned branch. Preserve other agents' work.
+- Never force-push or rewrite history. Do not create a branch/commit/PR in any repository other than the target.
+- Do not add GitHub Actions workflows or trigger APK builds unless explicitly requested. Existing CI-gated auto-merge is the routine PR merge path.
 
 ## 8. New-chat continuation
 At the start of a continuation, read only:
