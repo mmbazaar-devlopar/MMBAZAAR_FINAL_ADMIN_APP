@@ -29,7 +29,7 @@ Append new entries in reverse chronological order. Do not use this file as a sub
 
 ### BE-SEC-001 — Concurrent collection-review idempotency
 - From / to: Chat 4 Backend & Security → Chat 5 QA & Integration; contract notice to Chat 3 Reseller.
-- Source branch and commit: `team/backend-security` @ `fa93cacecd0de1e21892d44f7dcd7b6b3ccc9cec` (PR head updated).
+- Source branch and commit: `team/backend-security` @ `575e1ccdcc82a132e2e533c9342b5cc577523a67` (current PR head at last verification; 12 commits ahead of current `main` HEAD `d16e544bbb406e670f9aae0f52f72a636f426136`, 0 behind).
 - Target branch: `main`.
 - Changed paths: `supabase/migrations/20261230170000_reseller_collection_verification_and_idempotency.sql`, `TEAM_TASK_BOARD.md`, `TEAM_LOCKS.md`.
 - Contract and ownership notes: Collection-review RPC signature is unchanged. A transaction-scoped advisory lock serializes identical request UUIDs globally before the existing payload comparison; the collection event row lock continues to serialize competing terminal decisions. Admin-only authorization, append-only review history, RLS and grants are unchanged. No Android feature files changed.
