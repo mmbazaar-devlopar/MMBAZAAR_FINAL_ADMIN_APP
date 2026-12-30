@@ -1,0 +1,287 @@
+package com.mmbazaar.admin.feature.ownbusiness.orders.presentation
+
+import android.app.AlertDialog
+import android.content.Context
+import android.graphics.Typeface
+import android.graphics.drawable.GradientDrawable
+import android.view.View
+import android.view.ViewGroup
+import android.widget.Button
+import android.widget.EditText
+import android.widget.LinearLayout
+import android.widget.ScrollView
+import android.widget.TextView
+import com.mmbazaar.admin.core.design.AdminDesignTokens
+import com.mmbazaar.admin.feature.ownbusiness.orders.domain.OwnOrderDetail
+import java.text.NumberFormat
+import java.util.Locale
+
+/** Full-page, Own-only canonical order detail with immutable item and operational timelines. */
+class OwnOrderDetailView(
+    context: Context,
+    private val orderId: String,
+    private val actions: Actions,
+    private val canManageProducts: Boolean
+) : ScrollView(context) {
+
+    interface Actions {
+        fun back()
+        fun reload(orderId: String)
+        fun reserveStock(orderId: String)
+        fun releaseStock(orderId: String, reason: String)
+        fun consumeStock(orderId: String)
+        fun transitionStatus(orderId: String, nextStatus: String, reason: String)
+    }
+
+    private val content = LinearLayout(context).apply {
+        orientation = LinearLayout.VERTICAL
+        setPadding(dp(20), dp(18), dp(20), dp(28))
+        setBackgroundColor(AdminDesignTokens.light.canvas)
+    }
+    private var currentState = OwnOrdersState()
+
+    init {
+        isFillViewport = true
+        content.addView(button("‹  অর্ডার তালিকায় ফিরুন") { actions.back() }, spaced())
+        content.addView(text("OWN BUSINESS  /  ORDER DETAIL", 11f, BRAND, true), spaced())
+        content.addView(text("অর্ডারের বিস্তারিত", 25f, INK, true), spaced())
+        addView(content)
+        actions.reload(orderId)
+    }
+
+    fun render(state: OwnOrdersState) {
+        currentState = state
+        content.removeViews(3, (content.childCount - 3).coerceAtLeast(0))
+        if (state.detailLoadingOrderId == orderId && state.orderDetails[orderId] == null) {
+            content.addView(text("Canonical order detail লোড হচ্ছে…", 14f, MUTED), spaced())
+            return
+        }
+        val detail = state.orderDetails[orderId]
+        if (detail == null) {
+            content.addView(text(
+                state.orderDetailErrors[orderId] ?: "অর্ডারের তথ্য এখনো পাওয়া যায়নি।",
+                14f, DANGER
+            ), spaced())
+            content.addView(button("আবার চেষ্টা করুন") { actions.reload(orderId) }, spaced())
+            return
+        }
+
+        content.addView(text("#${detail.orderId}", 22f, INK, true), spaced())
+        content.addView(text(
+            "Status: ${detail.status}   •   Source: ${detail.orderSource.ifBlank { detail.source }}",
+            13f, BRAND, true
+        ), spaced())
+        if (state.detailLoadingOrderId == orderId) {
+            content.addView(text("তথ্য refresh হচ্ছে…", 11f, MUTED), spaced())
+        }
+        state.orderDetailErrors[orderId]?.let { content.addView(text(it, 12f, DANGER), spaced()) }
+        state.stockOperationMessage?.let { content.addView(text(it, 12f, SUCCESS), spaced()) }
+        state.stockOperationError?.let { content.addView(text(it, 12f, DANGER), spaced()) }
+        state.lifecycleActionMessage?.let { content.addView(text(it, 12f, SUCCESS), spaced()) }
+        state.lifecycleActionError?.let { content.addView(text(it, 12f, DANGER), spaced()) }
+
+        section("গ্রাহক ও ডেলিভারি")
+        cardSection {
+            line("গ্রাহক", detail.customerName)
+            line("ফোন", detail.phone)
+            line("ঠিকানা", detail.address)
+            if (detail.notes.isNotBlank()) line("নোট", detail.notes)
+            line("তৈরি", detail.createdAt)
+            line("সর্বশেষ পরিবর্তন", detail.updatedAt)
+        }
+
+        section("অর্ডারের পণ্য ও immutable price snapshot")
+        if (detail.items.isEmpty()) {
+            content.addView(text("এই অর্ডারে normalized item snapshot নেই।", 12f, WARNING), spaced())
+        } else {
+            detail.items.forEach { item ->
+                cardSection {
+                    line(item.productTitle, "× ${item.quantity}")
+                    line("প্রতি ইউনিট", money(item.unitPrice))
+                    line("লাইন মোট", money(item.lineTotal))
+                    line("Product reference", item.productId)
+                }
+            }
+        }
+
+        section("অর্থের সারাংশ")
+        cardSection {
+            line("Subtotal", money(detail.subtotal))
+            line("Discount", money(detail.discount))
+            line("Tax", money(detail.tax))
+            line("Delivery charge", money(detail.deliveryCharge))
+            line("Payable amount", money(detail.payableAmount))
+            line("Order total snapshot", money(detail.totalAmount))
+            line("Payment method", detail.paymentMethod)
+            line("Payment collection", "এই detail view-তে collection নিশ্চিত করা হয় না")
+        }
+
+        section("Order lifecycle")
+        cardSection {
+            line("Canonical status", detail.lifecycle.status)
+            line("Version", detail.lifecycle.version.toString())
+            detail.lifecycle.events.forEach { event ->
+                line(
+                    "${event.fromStatus.ifBlank { "শুরু" }} → ${event.toStatus} • v${event.version}",
+                    "${event.createdAt}\n${event.reason}" +
+                        event.actorId.takeLast(6).takeIf(String::isNotBlank)?.let { "\nActor …$it" }.orEmpty()
+                )
+            }
+        }
+
+        section("Stock reservation ও availability")
+        if (detail.stock.stock.isEmpty()) {
+            content.addView(text("এই অর্ডারের জন্য stock projection নেই।", 12f, MUTED), spaced())
+        } else {
+            detail.stock.stock.forEach { stock ->
+                cardSection {
+                    line(stock.productTitle, "হাতে ${stock.onHand}")
+                    line("সংরক্ষিত", stock.reserved.toString())
+                    line("ব্যবহারযোগ্য", stock.available.toString())
+                }
+            }
+        }
+        detail.stock.reservations.forEach { reservation ->
+            cardSection {
+                line(reservation.productTitle, "× ${reservation.quantity}")
+                line("Reservation status", reservation.status)
+                line("Expiry", reservation.expiresAt)
+                line("Created", reservation.createdAt)
+            }
+        }
+        detail.stock.events.forEach { event ->
+            content.addView(text(
+                "${event.eventType} × ${event.quantity} • ${event.createdAt}" +
+                    event.reason.takeIf(String::isNotBlank)?.let { "\nকারণ: $it" }.orEmpty(),
+                11f, MUTED
+            ), spaced())
+        }
+
+        section("অপারেশন")
+        val busy = state.stockOperationOrderId == orderId ||
+            state.lifecycleActionOrderId == orderId || state.detailLoadingOrderId == orderId
+        content.addView(button("Stock reservation তৈরি করুন") {
+            AlertDialog.Builder(context)
+                .setTitle("Own stock reservation")
+                .setMessage("অর্ডারের Own product quantity-এর জন্য ৩০ মিনিটের stock reservation তৈরি হবে। On-hand stock এখনই কমবে না।")
+                .setNegativeButton("বাতিল", null)
+                .setPositiveButton("Reservation তৈরি") { _, _ -> actions.reserveStock(orderId) }
+                .show()
+        }.apply { isEnabled = !busy && detail.items.isNotEmpty() })
+        content.addView(button("Active reservation release") {
+            requestReason("Reservation release", "Release-এর কারণ") { actions.releaseStock(orderId, it) }
+        }.apply { isEnabled = !busy && detail.stock.reservations.any { it.status == "active" } })
+        if (canManageProducts) {
+            content.addView(button("Reserved stock consume") {
+                AlertDialog.Builder(context)
+                    .setTitle("Stock deduction নিশ্চিত করুন")
+                    .setMessage("Unexpired reservation অনুযায়ী Own on-hand stock কমবে এবং inventory adjustment ledger-এ entry হবে। এটি destructive operation।")
+                    .setNegativeButton("বাতিল", null)
+                    .setPositiveButton("Consume") { _, _ -> actions.consumeStock(orderId) }
+                    .show()
+            }.apply {
+                isEnabled = !busy && detail.stock.reservations.any { it.status == "active" }
+            })
+        }
+
+        val nextStatuses = when (detail.lifecycle.status) {
+            "pending" -> listOf("confirmed", "cancelled")
+            "confirmed" -> listOf("processing", "cancelled")
+            "processing" -> listOf("packed", "cancelled")
+            "packed" -> listOf("dispatched", "cancelled")
+            "dispatched" -> listOf("delivered")
+            else -> emptyList()
+        }
+        nextStatuses.forEach { next ->
+            content.addView(button("Status → ${next.replaceFirstChar { it.uppercase() }}") {
+                requestReason(
+                    "Order status পরিবর্তন",
+                    "এই transition-এর কারণ"
+                ) { actions.transitionStatus(orderId, next, it) }
+            }.apply { isEnabled = !busy })
+        }
+        content.addView(button("Detail refresh") { actions.reload(orderId) }.apply {
+            isEnabled = !busy
+        }, spaced())
+    }
+
+    private fun requestReason(title: String, hintText: String, submit: (String) -> Unit) {
+        val reason = EditText(context).apply {
+            hint = hintText
+            minLines = 2
+            inputType = android.text.InputType.TYPE_CLASS_TEXT or
+                android.text.InputType.TYPE_TEXT_FLAG_MULTI_LINE
+        }
+        AlertDialog.Builder(context)
+            .setTitle(title)
+            .setView(reason)
+            .setNegativeButton("বাতিল", null)
+            .setPositiveButton("নিশ্চিত করুন") { _, _ ->
+                val value = reason.text?.toString().orEmpty().trim()
+                if (value.isNotBlank()) submit(value)
+                else AlertDialog.Builder(context)
+                    .setMessage("কারণ লিখতে হবে।")
+                    .setPositiveButton("ঠিক আছে", null)
+                    .show()
+            }
+            .show()
+    }
+
+    private fun section(title: String) {
+        content.addView(text(title, 16f, INK, true), spaced())
+    }
+
+    private fun cardSection(block: LinearLayout.() -> Unit) {
+        val card = LinearLayout(context).apply {
+            orientation = LinearLayout.VERTICAL
+            setPadding(dp(14), dp(10), dp(14), dp(10))
+            background = GradientDrawable().apply {
+                setColor(AdminDesignTokens.light.surface)
+                cornerRadius = dp(14).toFloat()
+                setStroke(dp(1), AdminDesignTokens.light.border)
+            }
+            block()
+        }
+        content.addView(card, spaced())
+    }
+
+    private fun LinearLayout.line(label: String, value: String) {
+        addView(text(label, 11f, MUTED, true))
+        addView(text(value, 13f, INK))
+    }
+
+    private fun button(title: String, action: () -> Unit) = Button(context).apply {
+        text = title
+        isAllCaps = false
+        minHeight = dp(48)
+        setOnClickListener { action() }
+    }
+
+    private fun text(value: String, size: Float, color: Int, bold: Boolean = false) =
+        TextView(context).apply {
+            text = value
+            textSize = size
+            setTextColor(color)
+            if (bold) typeface = Typeface.DEFAULT_BOLD
+            setPadding(0, dp(3), 0, dp(3))
+            accessibilityLiveRegion = View.ACCESSIBILITY_LIVE_REGION_POLITE
+        }
+
+    private fun spaced() = LinearLayout.LayoutParams(
+        ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT
+    ).apply { topMargin = dp(8) }
+
+    private fun money(value: java.math.BigDecimal) =
+        NumberFormat.getCurrencyInstance(Locale("bn", "BD")).format(value)
+
+    private fun dp(value: Int) = (value * resources.displayMetrics.density).toInt()
+
+    private companion object {
+        val INK = AdminDesignTokens.light.textPrimary
+        val MUTED = AdminDesignTokens.light.textSecondary
+        val BRAND = AdminDesignTokens.light.own
+        val DANGER = AdminDesignTokens.Status.error
+        val SUCCESS = AdminDesignTokens.Status.success
+        val WARNING = AdminDesignTokens.Status.warning
+    }
+}
