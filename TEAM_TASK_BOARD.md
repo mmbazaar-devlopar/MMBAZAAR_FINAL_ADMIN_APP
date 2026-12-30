@@ -8,7 +8,7 @@
 
 | Team / Chat | Assigned branch | Current task | State | Claimed files | Handoff / PR |
 |---|---|---|---|---|---|
-| Own Business / 1 | `team/own-business` | OWN-CUS-001: optional canonical first-order timestamp displayed/exported only when supplied | REVIEW (2026-12-30 16:49 Asia/Dhaka) | `app/src/main/java/com/mmbazaar/admin/feature/ownbusiness/customers/presentation/OwnCustomerView.kt` | Commit `8988684`; included in PR #1 draft; UI source inspected, no UI test run |
+| Own Business / 1 | `team/own-business` | OWN-FUL-001: surface saved Own delivery/courier/refund/status-history metadata in order cards and CSV, read-only | IN PROGRESS (2026-12-30 16:52 Asia/Dhaka) | `app/src/main/java/com/mmbazaar/admin/feature/ownbusiness/orders/presentation/OwnOrdersView.kt` | Only fields returned by Own-only orders RPC; no status mutation or courier booking; backend contract dependency remains |
 | Supplier / 2 | `team/supplier` | Select earliest incomplete unblocked Supplier capability from tracker | AVAILABLE | None | None |
 | Reseller / 3 | `team/reseller` | Resume RES-COL-001 acceptance tests and collection contract verification, then next unblocked Reseller capability | AVAILABLE | None | None |
 | Backend & Security / 4 | `team/backend-security` | Review Reseller collection migration/RPC/RLS and identify next backend-owned task | AVAILABLE | None | None |
