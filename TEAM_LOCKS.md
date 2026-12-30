@@ -19,4 +19,4 @@ This is an advisory file-reservation ledger, not a transactional mutex. Before e
 
 ## Active reservations
 
-- Chat 2 / SUP-003 / `team/supplier`: `app/src/test/java/com/mmbazaar/admin/feature/supplier/data/SupabaseSupplierOrderRepositoryTest.kt` (claimed 2026-12-30 16:38 Asia/Dhaka; release after PR handoff).
+No active file reservations at bootstrap. Add exact file paths, team, task ID, branch, timestamp and expected release before starting. Remove/release reservations immediately after merge or task abandonment.
