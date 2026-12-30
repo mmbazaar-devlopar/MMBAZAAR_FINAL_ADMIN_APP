@@ -689,6 +689,7 @@ class SupplierFinanceActivity : Activity() {
     private fun dp(value: Int) = (value * resources.displayMetrics.density).toInt()
 
     private companion object {
+        const val REQUEST_SUPPLIER_REMITTANCE_EVIDENCE = 5210
         val INK = AdminDesignTokens.light.textPrimary
         val MUTED = AdminDesignTokens.light.textSecondary
         val BACKGROUND = AdminDesignTokens.light.canvas
