@@ -96,7 +96,29 @@
   - `app/src/main/java/com/mmbazaar/admin/core/design/AdminDesignTokens.kt`
   - `app/src/main/java/com/mmbazaar/admin/Branding.kt`
   - `app/src/main/java/com/mmbazaar/admin/MainActivity.kt`
-- **Commit SHA:** pending
+- **Commit SHA:** `cb10f3f3317104307576011a2bf0dcc8848edbd6`
 - **Remaining work:** Apply the same token-driven visual system to the parent launcher, Own/Supplier/Reseller shells, dashboards, and feature screens. Inspect each screen only when its implementation batch is selected.
 - **Blockers / approvals:** None for this visual foundation batch.
 - **Next agent task:** Refactor the parent business-app launcher and top-level shell to the Blueprint's dashboard-first and per-app hamburger-drawer navigation rules, using the shared semantic design tokens. Do not run build/test/check/audit/verification.
+
+
+## 11. Parent Launcher realignment — independent business app entry points
+
+- **Updated at:** 2026-12-31
+- **Status:** CODE_WRITTEN_NOT_TESTED
+- **Epic / Feature:** Parent Launcher / business application entry
+- **Blueprint alignment:** Section 36.1–36.3
+- **Implemented in this batch:**
+  - Replaced the former global dashboard-style landing screen and five-item bottom navigation with a focused Parent Launcher.
+  - Added three permission-gated, individually identified application entries for Own Business, Supplier Business and Reseller Business.
+  - Removed the cross-business catalogue comparison chart and decorative synthetic KPI cards from the launcher; each business app remains responsible for its own operational dashboard and metrics.
+  - Applied semantic design tokens to launcher surfaces, typography, borders, business identity accents and primary entry actions.
+  - Added a 48dp accessible hamburger-style Parent Admin menu action, retaining only existing permission-gated administrative destinations, profile and sign-out.
+  - Preserved existing session and authorization checks and reused current destination Activities; no business repository, Supabase schema, RLS, RPC or Edge Function was modified.
+- **Changed files:**
+  - `app/src/main/java/com/mmbazaar/admin/BusinessSectorActivity.kt`
+  - `docs/AGENT_PROGRESS_AND_HANDOFF_BN.md`
+- **Commit SHA:** pending
+- **Remaining work:** Refactor each business application's own landing Activity so its first page is its own dashboard and its hamburger drawer exposes only that app's feature routes. Continue applying the semantic design system to feature screens.
+- **Blockers / approvals:** No new business policy introduced. Existing permission mapping was preserved as currently implemented; it may need a dedicated authorization-policy task if the product owner changes the entitlement model.
+- **Next agent task:** Inspect the current Own Business dashboard/workspace entry and its existing feature destinations, then implement the Own Business dashboard-first shell with app-specific hamburger navigation and full-page route destinations. Do not run build/test/check/audit/verification.
