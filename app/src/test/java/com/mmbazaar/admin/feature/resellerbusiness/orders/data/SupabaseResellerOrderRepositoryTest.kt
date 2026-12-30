@@ -76,9 +76,8 @@ class SupabaseResellerOrderRepositoryTest {
 
         assertEquals(listOf("ord-1", "ord-2"), orders.map { it.id })
         assertEquals(2, gateway.requests.size)
-        assertEquals("\"p_search\":\"Seller\"", gateway.requests[0].body?.let {
-            JSONObject(it).toString().replace(" ", "")
-        }?.let { body -> if (body.contains("\"p_search\":\"Seller\"")) "\"p_search\":\"Seller\"" else body })
+        assertEquals("Seller", JSONObject(gateway.requests[0].body.orEmpty()).getString("p_search"))
+        assertEquals("Seller", JSONObject(gateway.requests[1].body.orEmpty()).getString("p_search"))
         assertEquals(0, JSONObject(gateway.requests[0].body.orEmpty()).getInt("p_offset"))
         assertEquals(1, JSONObject(gateway.requests[1].body.orEmpty()).getInt("p_offset"))
     }
