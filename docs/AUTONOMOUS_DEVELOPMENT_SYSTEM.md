@@ -66,3 +66,12 @@ Do not add a personal access token, model API key, service-role key or other sec
 2. Verify the debug APK artifact after both quality gates pass.
 3. Continue the earliest incomplete, unblocked product module in FEATURE_TRACKER.md and docs/AGENT_HANDOFF.md.
 4. Revisit a persistent multi-agent runner only when an approved secure execution endpoint and least-privilege credentials are available. Until then, use the scheduled continuation plus parallel CI without pretending background coding is active.
+
+
+## 6. Owner-approved 18-role specialist coordination (2026-12-30)
+
+The repository execution contract now defines 18 specialist responsibilities: Chief Project Manager, System Architect, Android Developer, UI/UX Designer, Frontend Developer, Backend Developer, Supabase Engineer, Database Architect, Database Security Engineer, API Integration Engineer, Authentication Engineer, Financial Logic Engineer, Inventory Specialist, Order Management Specialist, Performance Engineer, QA Engineer, Security Auditor and Release Engineer.
+
+These are coordinated specialist roles within an active ChatGPT execution, not 18 independent hosted AI agents. The Chief Project Manager coordinates one accountable owner per active module. Reviews and parallel work must follow explicit non-overlapping ownership, main-only write policy, mandatory security/financial/architecture gates and truthful test evidence. The role model does not create a persistent coding swarm or background process. Each new “কাজ চালিয়ে যাও” invocation reconstructs role assignments from AGENTS.md and resumes from the latest repository checkpoint.
+
+No model-provider API, paid runner, new secret or separate agent hosting was configured as part of this setup. The existing daily scheduled continuation and parallel CI remain exactly what they were; they are not evidence of 18 independently executing agents.
