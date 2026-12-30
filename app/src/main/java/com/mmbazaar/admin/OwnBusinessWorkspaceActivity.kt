@@ -143,9 +143,9 @@ class OwnBusinessWorkspaceActivity : Activity() {
             isAllCaps = false
             setTextColor(INK)
             background = android.graphics.drawable.GradientDrawable().apply {
-                setColor(Color.rgb(246, 248, 251))
+                setColor(AdminDesignTokens.light.canvas)
                 cornerRadius = dp(13).toFloat()
-                setStroke(dp(1), Color.rgb(218, 226, 236))
+                setStroke(dp(1), AdminDesignTokens.light.border)
             }
             layoutParams = LinearLayout.LayoutParams(dp(52), dp(48))
             setOnClickListener { showManagementMenu(this) }
