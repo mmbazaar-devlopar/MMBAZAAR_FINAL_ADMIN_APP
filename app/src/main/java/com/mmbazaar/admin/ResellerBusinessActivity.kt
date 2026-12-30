@@ -176,6 +176,13 @@ class ResellerBusinessActivity : Activity() {
                 dialog.dismiss(); showSettlement()
             }
         }
+        if (routeAllowed("reseller.settings.root")) {
+            drawerItem(body, "Settings & Control Center", "reseller.settings.root") {
+                dialog.dismiss()
+                startActivity(Intent(this, SettingsControlCenterActivity::class.java)
+                    .putExtra(SettingsControlCenterActivity.EXTRA_SCOPE, "reseller"))
+            }
+        }
         body.addView(android.view.View(this).apply {
             setBackgroundColor(AdminDesignTokens.light.divider)
         }, LinearLayout.LayoutParams(-1, dp(1)).apply {
