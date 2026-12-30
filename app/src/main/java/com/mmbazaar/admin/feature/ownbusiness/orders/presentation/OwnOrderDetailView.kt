@@ -330,6 +330,60 @@ class OwnOrderDetailView(
             }
         }
 
+        section("Consumed stock recovery / return receiving")
+        val recovery = detail.stockRecovery
+        val outstandingRecovery = recovery.consumptions.filter { it.outstandingQuantity > 0 }
+        if (recovery.consumptions.isEmpty()) {
+            content.addView(text(
+                "এই অর্ডারের কোনো traceable consumed-stock adjustment পাওয়া যায়নি।",
+                12f, MUTED
+            ), spaced())
+        }
+        recovery.consumptions.forEach { consumed ->
+            cardSection {
+                line(consumed.productTitle, "Consumed ${consumed.consumedQuantity}")
+                line("Already recovered", consumed.recoveredQuantity.toString())
+                line("Outstanding", consumed.outstandingQuantity.toString())
+                line("Original unit cost snapshot", money(consumed.unitCostSnapshot))
+            }
+        }
+        recovery.receipts.forEach { receipt ->
+            cardSection {
+                line("Receipt", "${receipt.source} • ${receipt.createdAt}")
+                line("Reason", receipt.reason)
+                line("Lines", receipt.items.size.toString())
+                receipt.items.forEach { item ->
+                    line(
+                        item.productId,
+                        "Received ${item.receivedQuantity} • Accepted ${item.acceptedQuantity} • Rejected ${item.rejectedQuantity}"
+                    )
+                    if (item.inventoryAdjustmentId.isNotBlank()) {
+                        line("Inventory adjustment", item.inventoryAdjustmentId)
+                    }
+                }
+            }
+        }
+        val recoverySource = when {
+            shipment?.status == "returned_to_origin" -> "return_to_origin"
+            (shipment == null || shipment.status == "prepared") &&
+                detail.lifecycle.status in listOf("pending", "confirmed", "processing", "packed") ->
+                "pre_dispatch_recovery"
+            else -> null
+        }
+        if (outstandingRecovery.isNotEmpty() && recoverySource != null) {
+            content.addView(button(
+                if (recoverySource == "return_to_origin") "Returned stock receive ও QC করুন"
+                else "Pre-dispatch stock recovery receive ও QC করুন"
+            ) {
+                requestStockRecovery(outstandingRecovery, recoverySource)
+            }.apply { isEnabled = state.recoveryActionOrderId != orderId }, spaced())
+        } else if (outstandingRecovery.isNotEmpty()) {
+            content.addView(text(
+                "বর্তমান shipment/order state-এ এই stock recovery path অনুমোদিত নয়।",
+                11f, MUTED
+            ), spaced())
+        }
+
         section("অপারেশন")
         val busy = state.stockOperationOrderId == orderId ||
             state.lifecycleActionOrderId == orderId || state.detailLoadingOrderId == orderId ||
