@@ -130,24 +130,27 @@ class BusinessSectorActivity : Activity() {
             bottomMargin = dp(16)
         })
 
-        // Four neutral system-summary cards. No fabricated sales, order or finance metrics.
-        val summaryGrid = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }
-        val rowOne = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL }
-        rowOne.addView(summaryCard("▣", "Business Models", "03", Color.rgb(218, 235, 255)),
-            LinearLayout.LayoutParams(0, dp(112), 1f).apply { marginEnd = dp(8) })
-        rowOne.addView(summaryCard("▤", "Workspaces", "03", Color.rgb(226, 245, 213)),
-            LinearLayout.LayoutParams(0, dp(112), 1f).apply { marginStart = dp(8) })
-        val rowTwo = LinearLayout(this).apply {
-            orientation = LinearLayout.HORIZONTAL
-            setPadding(0, dp(12), 0, 0)
+        // Four edge-to-edge summary cards. Mini charts are structural visuals, not business metrics.
+        val summaryGrid = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            background = rounded(Color.WHITE, dp(16)).apply { setStroke(dp(1), BORDER) }
+            clipToOutline = true
         }
-        rowTwo.addView(summaryCard("✓", "Access", if (canOwn || canSupplier || canReseller || canAdminTools) "Secure" else "Limited",
-            Color.rgb(255, 235, 195)), LinearLayout.LayoutParams(0, dp(112), 1f).apply { marginEnd = dp(8) })
-        rowTwo.addView(summaryCard("⚙", "System", "Active", Color.rgb(239, 224, 255)),
-            LinearLayout.LayoutParams(0, dp(112), 1f).apply { marginStart = dp(8) })
+        val rowOne = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL }
+        rowOne.addView(summaryCard("Business Models", "03", Color.rgb(47, 125, 210), 0),
+            LinearLayout.LayoutParams(0, dp(132), 1f))
+        rowOne.addView(summaryCard("Workspaces", "03", Color.rgb(52, 157, 111), 1),
+            LinearLayout.LayoutParams(0, dp(132), 1f))
+        val rowTwo = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL }
+        rowTwo.addView(summaryCard("Access", if (canOwn || canSupplier || canReseller || canAdminTools) "Secure" else "Limited",
+            Color.rgb(222, 157, 35), 2), LinearLayout.LayoutParams(0, dp(132), 1f))
+        rowTwo.addView(summaryCard("System", "Active", Color.rgb(133, 94, 194), 3),
+            LinearLayout.LayoutParams(0, dp(132), 1f))
         summaryGrid.addView(rowOne)
+        summaryGrid.addView(View(this).apply { setBackgroundColor(BORDER) },
+            LinearLayout.LayoutParams(-1, dp(1)))
         summaryGrid.addView(rowTwo)
-        page.addView(summaryGrid)
+        page.addView(summaryGrid, spaced(dp(16)))
 
         val chartCard = card().apply { setPadding(dp(16), dp(17), dp(16), dp(14)) }
         val chartHeading = LinearLayout(this).apply {
@@ -184,31 +187,95 @@ class BusinessSectorActivity : Activity() {
         setContentView(root)
     }
 
-    private fun summaryCard(icon: String, title: String, value: String, tint: Int) =
+    private fun summaryCard(title: String, value: String, tint: Int, chartStyle: Int) =
         LinearLayout(this).apply {
-            orientation = LinearLayout.HORIZONTAL
-            gravity = Gravity.CENTER_VERTICAL
-            background = rounded(Color.WHITE, dp(19)).apply { setStroke(dp(1), BORDER) }
-            elevation = dp(2).toFloat()
-            setPadding(dp(12), dp(10), dp(10), dp(10))
-            val badge = TextView(this@BusinessSectorActivity).apply {
-                text = icon
-                textSize = 25f
-                gravity = Gravity.CENTER
-                setTextColor(NAVY)
-                background = rounded(tint, dp(40))
-            }
-            addView(badge, LinearLayout.LayoutParams(dp(49), dp(49)))
-            val labels = LinearLayout(this@BusinessSectorActivity).apply {
-                orientation = LinearLayout.VERTICAL
-                setPadding(dp(10), 0, 0, 0)
-                addView(txt(title, 11f, MUTED, true))
-                addView(txt(value, if (value.length > 5) 17f else 23f, NAVY, true).apply {
-                    setPadding(0, dp(3), 0, 0)
-                })
-            }
-            addView(labels, LinearLayout.LayoutParams(0, -2, 1f))
+            orientation = LinearLayout.VERTICAL
+            background = rounded(Color.WHITE, dp(12))
+            setPadding(dp(11), dp(9), dp(11), dp(7))
+            addView(txt(title, 10f, MUTED, true))
+            addView(txt(value, 17f, NAVY, true).apply {
+                setPadding(0, dp(1), 0, 0)
+            })
+            addView(MiniSummaryChart(this@BusinessSectorActivity, tint, chartStyle),
+                LinearLayout.LayoutParams(-1, 0, 1f).apply { topMargin = dp(3) })
         }
+
+    /** Compact decorative chart motifs; no synthetic business data is displayed. */
+    private inner class MiniSummaryChart(
+        context: android.content.Context,
+        private val tint: Int,
+        private val style: Int
+    ) : View(context) {
+        private val paint = Paint(Paint.ANTI_ALIAS_FLAG)
+        override fun onDraw(canvas: Canvas) {
+            super.onDraw(canvas)
+            val d = resources.displayMetrics.density
+            val w = width.toFloat()
+            val h = height.toFloat()
+            paint.strokeCap = Paint.Cap.ROUND
+            paint.strokeWidth = 3f * d
+            when (style) {
+                0 -> {
+                    val heights = floatArrayOf(.42f, .78f, .58f, .94f, .68f)
+                    val gap = 7f * d
+                    val barW = (w - gap * 4f) / 5f
+                    heights.forEachIndexed { i, fraction ->
+                        val left = i * (barW + gap)
+                        paint.color = Color.argb(35, Color.red(tint), Color.green(tint), Color.blue(tint))
+                        canvas.drawRoundRect(left, 1f, left + barW, h - 1f, 4f * d, 4f * d, paint)
+                        paint.color = tint
+                        canvas.drawRoundRect(left, h * (1f - fraction), left + barW, h - 1f,
+                            4f * d, 4f * d, paint)
+                    }
+                }
+                1 -> {
+                    val radius = minOf(h * .37f, w * .17f)
+                    val bounds = RectF(3f, h / 2f - radius, 3f + radius * 2f, h / 2f + radius)
+                    paint.style = Paint.Style.STROKE
+                    paint.strokeWidth = 7f * d
+                    paint.color = Color.argb(35, Color.red(tint), Color.green(tint), Color.blue(tint))
+                    canvas.drawArc(bounds, 0f, 360f, false, paint)
+                    paint.color = tint
+                    canvas.drawArc(bounds, -90f, 255f, false, paint)
+                    paint.style = Paint.Style.FILL
+                    val lineY = h * .28f
+                    for (i in 0..3) {
+                        val x = w * .48f + i * w * .13f
+                        canvas.drawRoundRect(x, lineY + (i % 2) * h * .17f, x + 5f * d, h * .83f,
+                            3f * d, 3f * d, paint.apply { color = tint })
+                    }
+                }
+                2 -> {
+                    for (i in 0..2) {
+                        val y = h * (.22f + i * .29f)
+                        paint.color = Color.argb(35, Color.red(tint), Color.green(tint), Color.blue(tint))
+                        canvas.drawRoundRect(0f, y, w, y + 5f * d, 4f * d, 4f * d, paint)
+                        paint.color = tint
+                        canvas.drawRoundRect(0f, y, w * floatArrayOf(.88f, .63f, .76f)[i],
+                            y + 5f * d, 4f * d, 4f * d, paint)
+                    }
+                }
+                else -> {
+                    val points = floatArrayOf(.78f, .53f, .65f, .27f, .39f, .14f)
+                    val path = Path()
+                    points.forEachIndexed { i, v ->
+                        val x = if (points.size == 1) 0f else i * (w / (points.size - 1))
+                        val y = h * v
+                        if (i == 0) path.moveTo(x, y) else path.lineTo(x, y)
+                    }
+                    paint.color = tint
+                    paint.style = Paint.Style.STROKE
+                    paint.strokeWidth = 2.5f * d
+                    canvas.drawPath(path, paint)
+                    paint.style = Paint.Style.FILL
+                    points.forEachIndexed { i, v ->
+                        canvas.drawCircle(i * (w / (points.size - 1)), h * v, 2.3f * d, paint)
+                    }
+                }
+            }
+            paint.style = Paint.Style.FILL
+        }
+    }
 
     /** Five destinations: Home, Own, Supplier, Reseller and Admin. */
     private fun bottomNavigation(canOwn: Boolean, canSupplier: Boolean, canReseller: Boolean, canAdmin: Boolean) =
