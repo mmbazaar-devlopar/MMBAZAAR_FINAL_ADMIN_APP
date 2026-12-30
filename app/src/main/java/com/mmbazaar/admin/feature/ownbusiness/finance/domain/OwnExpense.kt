@@ -202,6 +202,7 @@ data class OwnStatementCollisionResolutionEvent(
     val eventId: String,
     val eventType: String,
     val canonicalStatementRowId: String?,
+    val evidenceId: String?,
     val reason: String,
     val evidenceReference: String,
     val actorId: String,
