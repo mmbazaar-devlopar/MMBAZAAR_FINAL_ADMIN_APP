@@ -258,6 +258,13 @@ class SupplierBusinessWorkspaceActivity : Activity() {
                 dialog.dismiss(); open(SupplierFinanceActivity::class.java)
             }
         }
+        if (routeAllowed("supplier.settings.root")) {
+            drawerItem(content, "Settings & Control Center", "supplier.settings.root") {
+                dialog.dismiss()
+                startActivity(Intent(this, SettingsControlCenterActivity::class.java)
+                    .putExtra(SettingsControlCenterActivity.EXTRA_SCOPE, "supplier"))
+            }
+        }
         content.addView(android.view.View(this).apply { setBackgroundColor(palette.divider) },
             LinearLayout.LayoutParams(-1, dp(1)).apply { topMargin = dp(18); bottomMargin = dp(12) })
         drawerItem(content, "ব্যবসার অ্যাপ নির্বাচন", "supplier.navigation.app_switcher") {
