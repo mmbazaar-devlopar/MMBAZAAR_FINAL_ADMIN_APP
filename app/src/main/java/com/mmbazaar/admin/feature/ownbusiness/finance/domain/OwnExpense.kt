@@ -114,6 +114,35 @@ data class OwnStatementCsvRow(
 
 
 
+data class OwnStatementEvidenceEvent(
+    val eventId: String,
+    val eventType: String,
+    val previousStatus: String,
+    val newStatus: String,
+    val note: String,
+    val actorId: String,
+    val createdAt: String
+)
+
+data class OwnStatementEvidenceRetentionEvent(
+    val eventId: String,
+    val previousRetentionDays: Int?,
+    val newRetentionDays: Int,
+    val reason: String,
+    val actorId: String,
+    val createdAt: String
+)
+
+data class OwnStatementEvidenceRetentionPolicy(
+    val configured: Boolean,
+    val retentionDays: Int?,
+    val updatedAt: String,
+    val updatedBy: String,
+    val changeReason: String,
+    val events: List<OwnStatementEvidenceRetentionEvent>,
+    val automaticDeletionEnabled: Boolean
+)
+
 data class OwnStatementEvidence(
     val evidenceId: String,
     val importId: String,
@@ -127,7 +156,10 @@ data class OwnStatementEvidence(
     val description: String,
     val sha256VerifiedAt: String,
     val submittedBy: String,
-    val createdAt: String
+    val createdAt: String,
+    val status: String,
+    val archivedAt: String,
+    val events: List<OwnStatementEvidenceEvent>
 )
 
 data class OwnStatementImportSummary(
@@ -244,6 +276,11 @@ interface OwnExpenseRepository {
     suspend fun uploadStatementEvidence(importId: String, fileName: String, mimeType: String, bytes: ByteArray, evidenceType: String, description: String, collisionGroupFingerprint: String?): OwnStatementEvidence
     suspend fun fetchStatementEvidence(importId: String): List<OwnStatementEvidence>
     suspend fun createStatementEvidenceSignedUrl(objectPath: String): String
+    suspend fun reviewStatementEvidence(requestId: String, evidenceId: String, expectedStatus: String, decision: String, reason: String)
+    suspend fun archiveStatementEvidence(requestId: String, evidenceId: String, expectedStatus: String, reason: String)
+    suspend fun restoreStatementEvidence(requestId: String, evidenceId: String, reason: String)
+    suspend fun fetchStatementEvidenceRetentionPolicy(): OwnStatementEvidenceRetentionPolicy
+    suspend fun setStatementEvidenceRetentionPolicy(requestId: String, retentionDays: Int, reason: String)
 }
 
 /** A receipt write may have committed; reconcile the Own collection ledger before retrying. */
