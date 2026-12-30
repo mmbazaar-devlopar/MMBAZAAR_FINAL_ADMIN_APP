@@ -404,3 +404,10 @@
 - Added inventory stock valuation to the Own dashboard snapshot using the existing isolated Own inventory projection.
 - Kept all dashboard data within Own repositories. No global order fallback, fabricated sales metrics or database changes.
 - Build/device verification remains pending under the owner-directed verification pause.
+
+## 2026-12-30 — Comprehensive Own Business monitoring dashboard
+- Expanded dashboard into finance, sales/orders, product/stock, customer, analytics/chart and alert sections.
+- Added complete paginated Own-only ledger loading and summaries for customer collections, operating expenses, delivery expenses, purchases, orders and customers.
+- Added daily/monthly order-value charts, 7-day comparison, order status distribution, top ordered products, customer repeat/new metrics, expense description ranking and collection-versus-recorded-spend comparison.
+- Revenue, profit/loss, margin, receivables and cash balance/flow are visibly unavailable until source ledgers support reconciled calculations. No financial formula or business policy was invented.
+- No database changes. Build and tests not run under the current owner pause.
