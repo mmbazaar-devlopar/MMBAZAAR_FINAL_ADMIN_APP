@@ -78,3 +78,7 @@ The live approved Supabase project was inspected read-only. It currently has res
 ## Product scope and experience standard (2026-12-30)
 
 See `docs/PRODUCT_VISION_AND_EXPERIENCE_STANDARD.md` for the binding premium futuristic design/UX quality bar and `docs/COMPLETE_CAPABILITY_CATALOG.md` for the complete business capability inventory. Architecture must support real workflows, isolated domain ownership, server-enforced permissions, auditability, resilient integrations and responsive UI. Visual primitives may be shared; business state and calculations may not.
+
+## Production readiness architecture contract (2026-12-30)
+
+The binding acceptance standard is docs/PRODUCTION_READINESS_AND_AUTONOMOUS_DELIVERY.md. The architecture must provide feature ownership, strict three-sector isolation, server-enforced permissions, audit/idempotency, resilient integrations, observable failure handling and safe recovery. A code or UI change is not accepted without relevant runtime and regression evidence; production release remains approval-gated.
