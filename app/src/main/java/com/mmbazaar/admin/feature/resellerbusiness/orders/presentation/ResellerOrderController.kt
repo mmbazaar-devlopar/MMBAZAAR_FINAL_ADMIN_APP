@@ -1,6 +1,7 @@
 package com.mmbazaar.admin.feature.resellerbusiness.orders.presentation
 
 import com.mmbazaar.admin.feature.resellerbusiness.orders.data.SupabaseResellerOrderRepository
+import com.mmbazaar.admin.core.auth.SupabaseHttpException
 import com.mmbazaar.admin.feature.resellerbusiness.orders.domain.ResellerOrdersState
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Job
@@ -83,9 +84,18 @@ class ResellerOrderController(
             } catch (cancelled: kotlinx.coroutines.CancellationException) {
                 throw cancelled
             } catch (failure: Exception) {
+                if (!failure.isDefinitiveNoWrite()) {
+                    // A timeout/5xx may arrive after the database committed. Lock the exact
+                    // payload and request key until an identical retry resolves the outcome.
+                    collectionRequests[orderId] = pending.copy(writeSucceededAwaitingRefresh = true)
+                } else {
+                    collectionRequests.remove(orderId)
+                }
                 mutable.value = mutable.value.copy(
                     saving = false,
-                    error = failure.message ?: "কালেকশন রেকর্ড হয়নি।"
+                    error = if (failure.isDefinitiveNoWrite())
+                        failure.message ?: "কালেকশন রেকর্ড হয়নি।"
+                    else "কালেকশন সংরক্ষিত হয়ে থাকতে পারে। ডুপ্লিকেট এড়াতে একই তথ্য দিয়ে রিট্রাই করুন।"
                 )
                 return@launch
             }
@@ -147,9 +157,16 @@ class ResellerOrderController(
             } catch (cancelled: kotlinx.coroutines.CancellationException) {
                 throw cancelled
             } catch (failure: Exception) {
+                if (!failure.isDefinitiveNoWrite()) {
+                    reviewRequests[collectionEventId] = pending.copy(writeSucceededAwaitingRefresh = true)
+                } else {
+                    reviewRequests.remove(collectionEventId)
+                }
                 mutable.value = mutable.value.copy(
                     saving = false,
-                    error = failure.message ?: "কালেকশন যাচাই সংরক্ষণ হয়নি।"
+                    error = if (failure.isDefinitiveNoWrite())
+                        failure.message ?: "কালেকশন যাচাই সংরক্ষণ হয়নি।"
+                    else "যাচাই সংরক্ষিত হয়ে থাকতে পারে। ডুপ্লিকেট/বিরোধ এড়াতে একই সিদ্ধান্ত ও প্রমাণ দিয়ে রিট্রাই করুন।"
                 )
                 return@launch
             }
@@ -213,6 +230,12 @@ class ResellerOrderController(
         }
     }
 
+    private fun Exception.isDefinitiveNoWrite(): Boolean {
+        val statusCode = (this as? SupabaseHttpException)?.statusCode ?: return false
+        // These PostgREST responses reject the request before executing the RPC.
+        // Timeouts, conflicts and server errors remain ambiguous and retain the key.
+        return statusCode in setOf(400, 401, 403, 404, 422)
+    }
     private data class CollectionPayload(
         val amount: BigDecimal,
         val paymentMethod: String,
