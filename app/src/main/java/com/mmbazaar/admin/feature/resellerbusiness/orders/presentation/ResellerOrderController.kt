@@ -1,6 +1,7 @@
 package com.mmbazaar.admin.feature.resellerbusiness.orders.presentation
 
 import com.mmbazaar.admin.feature.resellerbusiness.orders.data.SupabaseResellerOrderRepository
+import com.mmbazaar.admin.core.auth.SupabaseHttpException
 import com.mmbazaar.admin.feature.resellerbusiness.orders.domain.ResellerOrdersState
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Job
@@ -17,7 +18,8 @@ class ResellerOrderController(
     private val mutable = MutableStateFlow(ResellerOrdersState())
     val state: StateFlow<ResellerOrdersState> = mutable
     private var request: Job? = null
-    private val collectionRequestIds = mutableMapOf<String, String>()
+    private val collectionRequests = mutableMapOf<String, PendingCollectionRequest>()
+    private val reviewRequests = mutableMapOf<String, PendingReviewRequest>()
 
     fun load() = load(mutable.value.search, mutable.value.offset)
 
@@ -38,36 +40,72 @@ class ResellerOrderController(
         if (mutable.value.saving) return
         request?.cancel()
         request = scope.launch {
-            val amount = amountText.trim().toBigDecimalOrNull()
-            if (amount == null || amount <= BigDecimal.ZERO) {
+            val parsedAmount = amountText.trim().toBigDecimalOrNull()
+            if (parsedAmount == null || parsedAmount <= BigDecimal.ZERO) {
                 mutable.value = mutable.value.copy(error = "সংগৃহীত টাকার পরিমাণ শূন্যের বেশি হতে হবে।")
                 return@launch
             }
-            if (paymentMethod.trim().length !in 2..80) {
+            // BigDecimal.equals is scale-sensitive (10.0 != 10.00). Canonicalize
+            // numeric input so an equivalent retry keeps the original idempotency key.
+            val amount = parsedAmount.stripTrailingZeros()
+            val normalizedMethod = paymentMethod.trim()
+            if (normalizedMethod.length !in 2..80) {
                 mutable.value = mutable.value.copy(error = "পেমেন্ট পদ্ধতি লিখুন।")
                 return@launch
             }
 
+            val payload = CollectionPayload(
+                amount = amount,
+                paymentMethod = normalizedMethod,
+                reference = reference.trim(),
+                note = note.trim()
+            )
+            val existing = collectionRequests[orderId]
+            if (existing?.writeSucceededAwaitingRefresh == true && existing.payload != payload) {
+                mutable.value = mutable.value.copy(
+                    error = "আগের কালেকশন সংরক্ষিত হতে পারে। ডুপ্লিকেট এড়াতে একই তথ্য দিয়ে রিফ্রেশ/রিট্রাই করুন।"
+                )
+                return@launch
+            }
+            val pending = existing?.takeIf { it.payload == payload }
+                ?: PendingCollectionRequest(payload, UUID.randomUUID().toString())
+            collectionRequests[orderId] = pending
+
             mutable.value = mutable.value.copy(saving = true, error = null, message = null)
             try {
                 repository.recordCollection(
-                    orderId, amount, paymentMethod.trim(), reference.trim(), note.trim(),
-                    collectionRequestIds.getOrPut(orderId) { UUID.randomUUID().toString() }
+                    orderId,
+                    payload.amount,
+                    payload.paymentMethod,
+                    payload.reference,
+                    payload.note,
+                    pending.requestId
                 )
             } catch (cancelled: kotlinx.coroutines.CancellationException) {
                 throw cancelled
             } catch (failure: Exception) {
+                val priorOutcomeWasAmbiguous = existing?.writeSucceededAwaitingRefresh == true
+                if (!failure.isDefinitiveNoWrite() || priorOutcomeWasAmbiguous) {
+                    // A timeout/5xx may arrive after commit. Once ambiguous, keep the key
+                    // locked even if a later retry gets a rejection; do not lose the first outcome.
+                    collectionRequests[orderId] = pending.copy(writeSucceededAwaitingRefresh = true)
+                } else {
+                    collectionRequests.remove(orderId)
+                }
                 mutable.value = mutable.value.copy(
                     saving = false,
-                    error = failure.message ?: "কালেকশন রেকর্ড হয়নি।"
+                    error = if (failure.isDefinitiveNoWrite() && !priorOutcomeWasAmbiguous)
+                        failure.message ?: "কালেকশন রেকর্ড হয়নি।"
+                    else "কালেকশন সংরক্ষিত হয়ে থাকতে পারে। ডুপ্লিকেট এড়াতে একই তথ্য দিয়ে রিট্রাই করুন।"
                 )
                 return@launch
             }
 
-            collectionRequestIds.remove(orderId)
+            collectionRequests[orderId] = pending.copy(writeSucceededAwaitingRefresh = true)
             val current = mutable.value
             try {
                 val page = repository.load(current.search, current.limit, current.offset)
+                collectionRequests.remove(orderId)
                 mutable.value = mutable.value.copy(
                     saving = false,
                     orders = page.orders,
@@ -78,6 +116,8 @@ class ResellerOrderController(
             } catch (cancelled: kotlinx.coroutines.CancellationException) {
                 throw cancelled
             } catch (failure: Exception) {
+                // Keep the exact request key: the write may have committed even though
+                // the follow-up read failed, so an identical retry must not append twice.
                 mutable.value = mutable.value.copy(
                     saving = false,
                     message = "কাস্টমার কালেকশন রেকর্ড হয়েছে।",
@@ -95,18 +135,54 @@ class ResellerOrderController(
         if (mutable.value.saving) return
         request?.cancel()
         request = scope.launch {
+            val payload = ReviewPayload(decision, evidenceNote.trim())
+            val existing = reviewRequests[collectionEventId]
+            if (existing?.writeSucceededAwaitingRefresh == true && existing.payload != payload) {
+                mutable.value = mutable.value.copy(
+                    error = "আগের যাচাই সংরক্ষিত হতে পারে। ডুপ্লিকেট/বিরোধ এড়াতে একই সিদ্ধান্ত ও প্রমাণ দিয়ে রিট্রাই করুন।"
+                )
+                return@launch
+            }
+            val pending = existing?.takeIf { it.payload == payload }
+                ?: PendingReviewRequest(payload, UUID.randomUUID().toString())
+            reviewRequests[collectionEventId] = pending
+
             mutable.value = mutable.value.copy(saving = true, error = null, message = null)
             try {
                 repository.reviewCollection(
-                    collectionEventId, decision, evidenceNote.trim(), UUID.randomUUID().toString()
+                    collectionEventId,
+                    payload.decision,
+                    payload.evidenceNote,
+                    pending.requestId
                 )
+            } catch (cancelled: kotlinx.coroutines.CancellationException) {
+                throw cancelled
+            } catch (failure: Exception) {
+                val priorOutcomeWasAmbiguous = existing?.writeSucceededAwaitingRefresh == true
+                if (!failure.isDefinitiveNoWrite() || priorOutcomeWasAmbiguous) {
+                    reviewRequests[collectionEventId] = pending.copy(writeSucceededAwaitingRefresh = true)
+                } else {
+                    reviewRequests.remove(collectionEventId)
+                }
+                mutable.value = mutable.value.copy(
+                    saving = false,
+                    error = if (failure.isDefinitiveNoWrite() && !priorOutcomeWasAmbiguous)
+                        failure.message ?: "কালেকশন যাচাই সংরক্ষণ হয়নি।"
+                    else "যাচাই সংরক্ষিত হয়ে থাকতে পারে। ডুপ্লিকেট/বিরোধ এড়াতে একই সিদ্ধান্ত ও প্রমাণ দিয়ে রিট্রাই করুন।"
+                )
+                return@launch
+            }
+
+            reviewRequests[collectionEventId] = pending.copy(writeSucceededAwaitingRefresh = true)
+            try {
                 val current = mutable.value
                 val page = repository.load(current.search, current.limit, current.offset)
+                reviewRequests.remove(collectionEventId)
                 mutable.value = mutable.value.copy(
                     saving = false,
                     orders = page.orders,
                     totalCount = page.totalCount,
-                    message = if (decision == "reconciled")
+                    message = if (payload.decision == "reconciled")
                         "কালেকশন Reconciled হিসেবে সংরক্ষিত হয়েছে।"
                     else "কালেকশন Rejected হিসেবে সংরক্ষিত হয়েছে।",
                     error = null
@@ -116,7 +192,10 @@ class ResellerOrderController(
             } catch (failure: Exception) {
                 mutable.value = mutable.value.copy(
                     saving = false,
-                    error = failure.message ?: "কালেকশন যাচাই সংরক্ষণ হয়নি।"
+                    message = if (payload.decision == "reconciled")
+                        "কালেকশন Reconciled হিসেবে সংরক্ষিত হয়েছে।"
+                    else "কালেকশন Rejected হিসেবে সংরক্ষিত হয়েছে।",
+                    error = "যাচাই সংরক্ষিত, তবে তালিকা রিফ্রেশ হয়নি: ${failure.message.orEmpty()}"
                 )
             }
         }
@@ -152,4 +231,34 @@ class ResellerOrderController(
             }
         }
     }
+
+    private fun Exception.isDefinitiveNoWrite(): Boolean {
+        val statusCode = (this as? SupabaseHttpException)?.statusCode ?: return false
+        // These PostgREST responses reject the request before executing the RPC.
+        // Timeouts, conflicts and server errors remain ambiguous and retain the key.
+        return statusCode in setOf(400, 401, 403, 404, 422)
+    }
+    private data class CollectionPayload(
+        val amount: BigDecimal,
+        val paymentMethod: String,
+        val reference: String,
+        val note: String
+    )
+
+    private data class PendingCollectionRequest(
+        val payload: CollectionPayload,
+        val requestId: String,
+        val writeSucceededAwaitingRefresh: Boolean = false
+    )
+
+    private data class ReviewPayload(
+        val decision: String,
+        val evidenceNote: String
+    )
+
+    private data class PendingReviewRequest(
+        val payload: ReviewPayload,
+        val requestId: String,
+        val writeSucceededAwaitingRefresh: Boolean = false
+    )
 }
