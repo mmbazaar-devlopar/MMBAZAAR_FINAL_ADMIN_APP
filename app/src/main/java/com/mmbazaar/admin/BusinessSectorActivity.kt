@@ -191,7 +191,7 @@ class BusinessSectorActivity : Activity() {
                 bottomMargin = dp(5)
             })
         setContentView(root)
-        loadBusinessOverview(overviewChart, canOwn, canSupplierProducts, canReseller)
+        loadBusinessOverview(overviewChart, canOwnProducts, canSupplierProducts, canReseller)
     }
 
     /** Loads each model's own active catalogue count through its existing isolated repository. */
