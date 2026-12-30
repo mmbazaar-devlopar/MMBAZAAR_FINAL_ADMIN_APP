@@ -308,3 +308,13 @@ Status: NOT INDEPENDENT / REMEDIATION REQUIRED. Do not claim the target namespac
 - Dashboard reads existing authenticated Own-only repository projections for products, inventory, orders, purchase history, operating expenses, customer collections, actual delivery expenses and customer contacts.
 - No schema, RPC, policy, grant, trigger or production record was changed for this dashboard update.
 - Existing reporting limitations remain: order total is a stored customer-order snapshot, not recognized revenue; expense records do not expose payment state/category; customer collections do not establish full receivables allocation; no opening cash balance is available. Therefore P&L, margin, receivables and cash balance/flow remain unavailable in the UI.
+
+
+## 2026-12-30 — Additional runtime permission and RPC repair
+
+- Supersedes earlier notes that marked Own Business migrations as pending: the listed Own Business migrations have now been applied to approved project `bxffcrmelmrtircrmipp`.
+- Granted `authenticated` execution on the three narrowly scoped private authorization helpers `can_manage_products()`, `can_manage_staff()` and `can_manage_orders()`. Each helper is `SECURITY DEFINER` and evaluates the current Admin role before returning permission; this fixes RLS policies failing with `permission denied for function ...`.
+- Granted authenticated execution on `private.admin_get_reseller_profiles()` because its public PostgREST wrapper is `SECURITY INVOKER` and delegates to that guarded implementation.
+- Added the missing public PostgREST entry point `public.admin_get_own_orders()` delegating to the guarded private implementation. This fixes the Android repository's `/rest/v1/rpc/admin_get_own_orders` route.
+- Confirmed all four function grants and the public Own orders RPC exist. Current canonical table counts: Own products 0, Own orders 0, Own inventory purchase/adjustment/collection/expense rows 0; Supplier products 512; Reseller accounts/catalogue products 0. Empty Own/Reseller data is reported as empty, not replaced with synthetic records.
+- Supabase critical issue scan and performance warning scan returned no findings. The general warning scan still reports authenticated SECURITY DEFINER functions; many are deliberate role-checked Admin RPCs and should not be globally revoked.
