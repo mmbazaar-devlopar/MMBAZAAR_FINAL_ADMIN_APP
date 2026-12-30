@@ -1791,3 +1791,37 @@ Blueprint-এ থাকা অন্য feature-ও বাধ্যতামূ�
 - **Remaining work:** MFA enrollment/challenge/recovery, per-device session inventory through a supported provider surface, session lifetime/inactivity policy visibility, account recovery controls, app-side security incident log and role-separated security administration remain.
 - **Blockers / approvals:** Supabase Auth access JWTs remain valid until expiry after refresh-session revocation; immediate per-request JWT invalidation would require explicit session_id validation on every sensitive server operation or a provider-supported mechanism. No such global policy was added in this batch. Supabase project-level session timebox/inactivity values are not exposed as an app-editable setting and were not guessed.
 - **Next agent task:** Inspect current MFA provider configuration and Auth factor API support. Implement MFA factor status/enrollment/challenge only where project configuration and recovery policy are explicit; otherwise expose readiness/availability without fake controls. Preserve existing sign-in and token refresh behavior. Do not run build/test/check/audit/verification.
+
+
+## 58. MFA factor readiness visibility (read-only)
+
+- **Updated at:** 2026-12-31 17:05 +06:00
+- **Status:** CODE_WRITTEN_NOT_TESTED
+- **Epic / Feature:** P0 Identity & Security; Parent Settings → Security, Sessions & Devices
+- **UI/UX status:** READ_ONLY_IMPLEMENTED — current AAL and verified/unverified factor metadata are displayed. Enrollment, challenge/verify, unenroll and mandatory enforcement are intentionally not exposed.
+- **Implemented in this batch:**
+  - Added auth-domain MFA factor/status models with factor ID, type, verified state, friendly name, creation time and current assurance level. No TOTP secret, QR secret or recovery material is returned to Presentation.
+  - Added authenticated Supabase Auth factor-list retrieval via the user's session and token refresh boundary.
+  - Added coordinator exposure for MFA status.
+  - Updated Parent Settings security registry to distinguish available factor-status visibility from policy-gated enrollment/recovery.
+  - Added MFA status panel with current AAL, verified/unverified counts and per-factor metadata.
+  - Added refresh action and explicit warning that current sign-in flow does not yet pause at AAL1 for a TOTP challenge.
+  - No factor enrollment, deletion, recovery code, lockout, mandatory MFA or account-recovery behavior was invented.
+- **Changed files:**
+  - app/src/main/java/com/mmbazaar/admin/core/auth/AdminAuthContracts.kt
+  - app/src/main/java/com/mmbazaar/admin/core/auth/SupabaseAuthClient.kt
+  - app/src/main/java/com/mmbazaar/admin/core/auth/AdminSessionCoordinator.kt
+  - app/src/main/java/com/mmbazaar/admin/feature/settings/SettingsCategoryRegistry.kt
+  - app/src/main/java/com/mmbazaar/admin/SettingsControlCenterActivity.kt
+  - docs/AGENT_PROGRESS_AND_HANDOFF_BN.md
+- **Commit SHAs:**
+  - MFA status contract: 9b0afd776971496a155968ea2758f5fb0549084d
+  - MFA factor list adapter: 86c3f25b933eabfe5928aacfda33a0284fc25b3b
+  - Factor array mapping correction: 7ab39fa64f5eb62acf02b78f20212f6e5f268fcc
+  - Coordinator exposure: 1dfe7f34b32210fe6c889fdb16e6eacd57bd040c
+  - Settings readiness registry: 1994ebdb3e0d356eea56681e38d9f842a477e92d
+  - MFA status UI: 3a03a4a2c29a7e36993df8f8043fcd1d9b7d341d
+  - Progress handoff: pending
+- **Remaining work:** AAL1 → AAL2 sign-in challenge gate, TOTP enrollment/verification, factor removal after AAL2 reauthentication, recovery/backup factor policy, account lockout/recovery support, role-specific MFA enforcement and server-side AAL restrictive policies remain.
+- **Blockers / approvals:** Supabase supports TOTP factor enrollment and challenge/verify, but recovery codes are not supported by its MFA API. The project has no approved recovery-factor, lockout, mandatory-enforcement or account-recovery policy. Therefore this batch only reports status and does not enroll, remove or enforce factors.
+- **Next agent task:** Implement the complete MFA sign-in gate only after defining an approved recovery path. Until that approval exists, continue P0 security hardening that does not alter sign-in semantics, including auth audit visibility and session/security event correlation. Do not run build/test/check/audit/verification.
