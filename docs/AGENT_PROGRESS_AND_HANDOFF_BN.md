@@ -280,3 +280,34 @@
 - **Blockers / approvals:** No profile approval policy, markup rule, role permission, or account-linking behavior was invented. No Supabase schema, RLS, RPC, Edge Function or live data was changed.
 - **Next agent task:** Migrate the Reseller Product Eligibility screen presentation to central semantic design tokens. Preserve eligibility assignment scope, per-reseller product decisions, source references, permissions, save/reconciliation behavior, loading/error/empty states and repository contracts. Do not run build/test/check/audit/verification.
 - **Validation note:** No build, test, compile, lint, audit, verification or runtime operation was run, as required by CODE ONLY policy.
+
+
+## 18. Reseller feature permission boundary correction
+
+- **Updated at:** 2026-12-31 03:18 +06:00
+- **Status:** CODE_WRITTEN_NOT_TESTED
+- **Epic / Feature:** E01 Product foundation / Reseller navigation authorization alignment
+- **Blueprint alignment:** Sections 36.1, 36.3, 36.5, 36.6 and 36.8. Reseller drawer visibility and destination entry now both consult the existing action-level access policy.
+- **Implemented in this batch:**
+  - Split Reseller drawer navigation into permission-scoped groups instead of exposing all operational destinations unconditionally.
+  - Catalogue and product eligibility entries require the existing `MANAGE_PRODUCTS` action.
+  - Reseller profile entry requires the existing `MANAGE_USERS` action.
+  - Policy/settings entry requires the existing `MANAGE_SETTINGS` action.
+  - Reseller order entry requires the existing `MANAGE_ORDERS` action.
+  - Settlement remains gated by `MANAGE_FINANCE`.
+  - Added matching destination-entry guards inside the corresponding private screen navigation methods, so hiding a drawer item is not the only client-side boundary.
+  - Preserved existing Reseller controllers, repositories, state, workflow callbacks, and financial evidence handling. No role grants or backend authorization policy were changed.
+- **Changed files:**
+  - `app/src/main/java/com/mmbazaar/admin/ResellerBusinessActivity.kt`
+  - `docs/AGENT_PROGRESS_AND_HANDOFF_BN.md`
+- **Commit SHAs:**
+  - Reseller permission boundary correction: `5cabbc4d47b716e663fe2f076760a3fcc3a8f196`
+  - Progress handoff: this commit
+- **Remaining work / blockers:**
+  - Parent Launcher currently uses `MANAGE_SETTINGS` as a proxy for Reseller app access, while the existing `ACCESS_RESELLER` action is explicitly denied by the current client policy. The backend entitlement/RLS contract for Reseller app entry must be inspected before changing this mapping; no access grant was invented.
+  - Parent launcher and Reseller header still need consolidation to the complete Section 36.2 header contract.
+  - Central design tokens still lack the complete typography, responsive breakpoint, elevation/layering, density and accessibility token contracts from Sections 36.9–36.15.
+  - Own and Supplier feature-level permission mapping and legacy visual migration remain outstanding.
+- **Screen/action traceability:** Each Reseller drawer destination now has an existing action-level permission gate; settlement remains finance-gated. Dashboard, app switch and sign-out remain separate shell actions. Server-side authorization remains authoritative.
+- **Next agent task:** Inspect the existing backend entitlement/RLS contract relevant to Parent Launcher app access and map each app entry to an existing authoritative permission/entitlement without granting new access. If no explicit Reseller entitlement exists, leave the mapping blocked and document the required policy instead of reusing an unrelated permission. Do not run build/test/check/audit/verification.
+- **Validation note:** No build, test, compile, lint, audit, verification or runtime operation was run, as required by CODE ONLY policy.
