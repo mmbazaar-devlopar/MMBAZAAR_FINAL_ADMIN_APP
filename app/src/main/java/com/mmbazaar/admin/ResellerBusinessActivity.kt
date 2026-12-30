@@ -1,5 +1,7 @@
 package com.mmbazaar.admin
 
+import com.mmbazaar.admin.core.design.AdminDesignTokens
+
 import android.app.Activity
 import android.graphics.Color
 import android.os.Bundle
@@ -65,27 +67,27 @@ class ResellerBusinessActivity : Activity() {
             finish()
             return
         }
-        window.statusBarColor = Color.rgb(15, 23, 42)
-        window.navigationBarColor = Color.rgb(15, 23, 42)
+        window.statusBarColor = AdminDesignTokens.light.textPrimary
+        window.navigationBarColor = AdminDesignTokens.light.textPrimary
         val root = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
-            setBackgroundColor(Color.rgb(246, 248, 251))
+            setBackgroundColor(AdminDesignTokens.light.canvas)
         }
         addMmBazaarBrandHeader(root)
         val header = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
             setPadding(dp(16), dp(12), dp(16), dp(8))
-            setBackgroundColor(Color.WHITE)
+            setBackgroundColor(AdminDesignTokens.light.surface)
         }
         header.addView(TextView(this).apply {
             text = "MM BAZAAR / RESELLER BUSINESS"
             textSize = 12f
-            setTextColor(Color.rgb(71, 85, 105))
+            setTextColor(AdminDesignTokens.light.reseller)
         })
         header.addView(TextView(this).apply {
             text = "রিসেলার ব্যবসা ব্যবস্থাপনা"
             textSize = 23f
-            setTextColor(Color.rgb(15, 23, 42))
+            setTextColor(AdminDesignTokens.light.textPrimary)
             setTypeface(typeface, android.graphics.Typeface.BOLD)
         })
         header.addView(android.widget.HorizontalScrollView(this).apply {
