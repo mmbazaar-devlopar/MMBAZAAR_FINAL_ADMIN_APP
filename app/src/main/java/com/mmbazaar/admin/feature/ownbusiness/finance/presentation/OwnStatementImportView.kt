@@ -16,6 +16,7 @@ import com.mmbazaar.admin.core.design.AdminDesignTokens
 import com.mmbazaar.admin.feature.ownbusiness.finance.domain.OwnStatementImport
 import com.mmbazaar.admin.feature.ownbusiness.finance.domain.OwnStatementImportSummary
 import com.mmbazaar.admin.feature.ownbusiness.finance.domain.OwnStatementCollisionGroup
+import com.mmbazaar.admin.feature.ownbusiness.finance.domain.OwnStatementEvidence
 import com.mmbazaar.admin.feature.ownbusiness.finance.domain.OwnSettlementAllocationRequest
 import java.text.NumberFormat
 import java.util.Locale
@@ -35,6 +36,9 @@ class OwnStatementImportView(
         fun loadCollisionGroup(statementRowId: String)
         fun resolveCollision(statementRowId: String, reason: String, evidenceReference: String)
         fun reverseCollisionResolution(statementRowId: String, reason: String, evidenceReference: String)
+        fun pickEvidence()
+        fun uploadEvidence(importId: String, fileName: String, mimeType: String, bytes: ByteArray, evidenceType: String, description: String, collisionGroupFingerprint: String?)
+        fun openEvidence(objectPath: String)
         fun recordSettlement(channel: String, provider: String, batchReference: String, fee: String, actualReceived: String, reason: String, items: List<OwnSettlementAllocationRequest>)
     }
 
@@ -60,7 +64,18 @@ class OwnStatementImportView(
     private val historyRows = LinearLayout(context).apply { orientation = LinearLayout.VERTICAL }
     private val collisionRows = LinearLayout(context).apply { orientation = LinearLayout.VERTICAL }
     private val collisionReason = input("Collision decision / reversal reason")
-    private val collisionEvidence = input("Evidence reference (file / case / document ID)")
+    private val collisionEvidence = input("Evidence ID (upload a private file and select it below)")
+    private val evidenceFileLabel = text("কোনো evidence file নির্বাচন করা হয়নি।", 12f, MUTED)
+    private val evidenceDescription = input("Evidence description (ঐচ্ছিক)")
+    private val evidenceType = Spinner(context).apply {
+        adapter = ArrayAdapter(context, android.R.layout.simple_spinner_dropdown_item,
+            listOf("Statement document", "Transaction receipt", "Collision support", "Other"))
+    }
+    private val evidenceRows = LinearLayout(context).apply { orientation = LinearLayout.VERTICAL }
+    private var selectedEvidenceBytes: ByteArray? = null
+    private var selectedEvidenceFileName: String = ""
+    private var selectedEvidenceMimeType: String = ""
+    private var latestCollisionGroup: OwnStatementCollisionGroup? = null
     private val batchReference = input("Settlement batch reference")
     private val feeAmount = input("Recorded fee amount (৳)").apply { setText("0") }
     private val actualReceived = input("Actual received amount (৳)")
@@ -120,7 +135,35 @@ class OwnStatementImportView(
         body.addView(collisionReason, spaced())
         body.addView(collisionEvidence, spaced())
         body.addView(collisionRows, spaced())
+        body.addView(text("Private evidence attachment", 18f, INK, true), spaced())
+        body.addView(evidenceType, spaced())
+        body.addView(evidenceDescription, spaced())
+        body.addView(button("Evidence file নির্বাচন করুন") { actions.pickEvidence() }, spaced())
+        body.addView(evidenceFileLabel, spaced())
+        body.addView(button("Evidence upload ও SHA-256 verify করুন") {
+            val imported = latestImport ?: return@button
+            val bytes = selectedEvidenceBytes ?: return@button
+            val type = when (evidenceType.selectedItemPosition) {
+                1 -> "transaction_receipt"
+                2 -> "collision_support"
+                3 -> "other"
+                else -> "statement_document"
+            }
+            actions.uploadEvidence(
+                imported.importId, selectedEvidenceFileName, selectedEvidenceMimeType,
+                bytes, type, evidenceDescription.text.toString().trim(),
+                if (type == "collision_support") latestCollisionGroup?.groupFingerprint else null
+            )
+        }, spaced())
+        body.addView(evidenceRows, spaced())
         addView(body)
+    }
+
+    fun setSelectedEvidenceFile(bytes: ByteArray, fileName: String, mimeType: String) {
+        selectedEvidenceBytes = bytes
+        selectedEvidenceFileName = fileName
+        selectedEvidenceMimeType = mimeType
+        evidenceFileLabel.text = "$fileName • ${bytes.size} bytes • $mimeType"
     }
 
     fun setSelectedFile(bytes: ByteArray, fileName: String) {
@@ -147,6 +190,7 @@ class OwnStatementImportView(
         renderImport(state.statementImport)
         renderHistory(state.statementHistory, state.statementHistoryLoading, state.statementHistoryError, state.statementHistoryHasMore)
         renderCollisionGroup(state.statementCollisionGroup, state.statementCollisionLoading, state.statementCollisionError)
+        renderEvidence(state.statementEvidence, state.statementEvidenceLoading, state.statementEvidenceUploading, state.statementEvidenceError)
     }
 
     private var renderedImportFingerprint: String? = null
@@ -271,6 +315,7 @@ class OwnStatementImportView(
         error: String?
     ) {
         collisionRows.removeAllViews()
+        latestCollisionGroup = group
         if (loading) collisionRows.addView(text("Collision group লোড হচ্ছে…", 12f, MUTED), spaced())
         if (error != null) collisionRows.addView(text(error, 12f, DANGER), spaced())
         if (group == null) return
@@ -324,6 +369,46 @@ class OwnStatementImportView(
                 else if (evidence.isBlank()) collisionEvidence.error = "Reversal evidence reference লিখুন।"
                 else actions.reverseCollisionResolution(rowId, reason, evidence)
             }, spaced())
+        }
+    }
+
+
+    private fun renderEvidence(
+        evidence: List<OwnStatementEvidence>,
+        loading: Boolean,
+        uploading: Boolean,
+        error: String?
+    ) {
+        evidenceRows.removeAllViews()
+        if (loading) evidenceRows.addView(text("Evidence list লোড হচ্ছে…", 12f, MUTED), spaced())
+        if (uploading) evidenceRows.addView(text("Private evidence upload ও SHA-256 verification হচ্ছে…", 12f, MUTED), spaced())
+        if (error != null) evidenceRows.addView(text(error, 12f, DANGER), spaced())
+        val importId = latestImport?.importId ?: return
+        val scoped = evidence.filter { it.importId == importId }
+        if (scoped.isEmpty() && !loading && error == null) {
+            evidenceRows.addView(text("এই statement import-এর কোনো evidence নেই।", 12f, MUTED), spaced())
+        }
+        scoped.forEach { item ->
+            val card = LinearLayout(context).apply {
+                orientation = LinearLayout.VERTICAL
+                setPadding(dp(12), dp(10), dp(12), dp(10))
+                background = android.graphics.drawable.GradientDrawable().apply {
+                    setColor(Color.WHITE)
+                    cornerRadius = dp(12).toFloat()
+                    setStroke(dp(1), AdminDesignTokens.light.border)
+                }
+            }
+            card.addView(text("${item.fileName} • ${item.evidenceType}", 13f, INK, true))
+            card.addView(text(
+                "${item.mimeType} • ${item.byteSize} bytes\nSHA-256: ${item.sha256}\nVerified: ${item.sha256VerifiedAt}",
+                11f, MUTED
+            ))
+            if (item.description.isNotBlank()) card.addView(text(item.description, 11f, MUTED))
+            card.addView(button("Private evidence খুলুন") { actions.openEvidence(item.storageObjectPath) })
+            card.addView(button("Collision evidence ID ব্যবহার করুন") {
+                collisionEvidence.setText(item.evidenceId)
+            })
+            evidenceRows.addView(card, spaced())
         }
     }
 
