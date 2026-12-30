@@ -78,6 +78,18 @@ class AdminSessionCoordinator(
         }
     }
 
+
+    suspend fun currentSessionInfo(): AdminSessionInfo? = operationMutex.withLock {
+        authGateway.currentSessionInfo()
+    }
+
+    /** Revoke every other Supabase Auth session while preserving this device's session. */
+    suspend fun signOutOtherSessions(): Boolean = operationMutex.withLock {
+        if (state !is AdminSessionState.Authenticated) return@withLock false
+        authGateway.signOutOtherSessions()
+        true
+    }
+
     private suspend fun clearRejectedSession() {
         try {
             authGateway.signOut()
