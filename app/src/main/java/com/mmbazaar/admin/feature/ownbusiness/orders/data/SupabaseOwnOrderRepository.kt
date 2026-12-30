@@ -44,6 +44,8 @@ import com.mmbazaar.admin.feature.ownbusiness.orders.domain.OwnOrderRefundEligib
 import com.mmbazaar.admin.feature.ownbusiness.orders.domain.OwnRefundCollectionEligibility
 import com.mmbazaar.admin.feature.ownbusiness.orders.domain.OwnCustomerRefundRecord
 import com.mmbazaar.admin.feature.ownbusiness.orders.domain.OwnCustomerRefundRequest
+import com.mmbazaar.admin.feature.ownbusiness.orders.domain.OwnCustomerCollectionRecordRequest
+import com.mmbazaar.admin.feature.ownbusiness.finance.domain.OwnCollectionOutcomeUnknownException
 import org.json.JSONArray
 import org.json.JSONObject
 import java.math.BigDecimal
@@ -272,6 +274,50 @@ class SupabaseOwnOrderRepository(
             stockRecovery = fetchOwnOrderStockRecovery(orderId),
             customerReturns = fetchOwnOrderReturns(orderId)
         )
+    }
+
+    override suspend fun recordOwnCustomerCollection(
+        orderId: String,
+        request: OwnCustomerCollectionRecordRequest
+    ): String {
+        require(orderId.isNotBlank())
+        require(runCatching { java.util.UUID.fromString(request.requestId) }.isSuccess)
+        require(request.amount > BigDecimal.ZERO && request.amount.scale() <= 2)
+        require(request.method.trim().length in 1..50)
+        require(request.transactionReference.length <= 200 && request.note.length <= 2000)
+        try {
+            val response = gateway.executeAuthenticated(
+                AuthenticatedSupabaseRequest(
+                    method = "POST",
+                    pathAndQuery = "/rest/v1/rpc/admin_record_own_customer_collection",
+                    body = JSONObject()
+                        .put("p_request_id", request.requestId)
+                        .put("p_order_id", orderId.trim())
+                        .put("p_amount", request.amount.toPlainString())
+                        .put("p_method", request.method.trim())
+                        .put("p_transaction_ref", request.transactionReference.trim())
+                        .put("p_note", request.note.trim())
+                        .toString()
+                )
+            )
+            if (response.statusCode !in 200..299) {
+                if (response.statusCode >= 500) {
+                    throw OwnCollectionOutcomeUnknownException(SupabaseHttpException(response.statusCode))
+                }
+                throw SupabaseHttpException(response.statusCode)
+            }
+            val receiptId = response.body.trim().trim('"')
+            require(receiptId.isNotBlank()) { "Collection was recorded without a receipt identifier." }
+            return receiptId
+        } catch (cancelled: kotlinx.coroutines.CancellationException) {
+            throw cancelled
+        } catch (unknown: OwnCollectionOutcomeUnknownException) {
+            throw unknown
+        } catch (failure: SupabaseHttpException) {
+            throw failure
+        } catch (failure: java.io.IOException) {
+            throw OwnCollectionOutcomeUnknownException(failure)
+        }
     }
 
     override suspend fun fetchOwnOrderReturns(orderId: String): OwnCustomerReturnSnapshot {
