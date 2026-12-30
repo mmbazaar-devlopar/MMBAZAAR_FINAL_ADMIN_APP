@@ -316,3 +316,9 @@ Status: source CODE COMPLETE / NOT VERIFIED; migration NOT APPLIED.
 - [ ] Run routine local verification as required by the production-readiness standard; production release and destructive production changes remain approval-gated.
 
 
+
+
+### UX-SYS-001 implementation checkpoint — 2026-12-30
+- Partial token foundation is implemented in `app/src/main/java/com/mmbazaar/admin/core/design/AdminDesignTokens.kt` and consumed by the core shell, sector chooser, Own dashboard/workspace, global overview, People, Activity, Supplier management/catalogue/orders/finance and Reseller workspace shell.
+- Full feature-level component migration, typography/spacing/shape application, accessible states, responsive/Bengali overflow validation, contrast checks, reduced-motion behavior and test coverage remain open. Keep the design-system task unchecked until these gates pass.
+- CI now runs unit tests, Android lint and debug APK assembly in sequence.
