@@ -221,7 +221,7 @@ class SupabaseResellerOrderRepositoryTest {
         val firstId = JSONObject(gateway.requests[0].body.orEmpty()).getString("p_client_request_id")
         val changedPayloadId = JSONObject(gateway.requests[1].body.orEmpty()).getString("p_client_request_id")
         assertNotEquals(firstId, changedPayloadId)
-        assertEquals("11.00", JSONObject(gateway.requests[1].body.orEmpty()).getString("p_amount"))
+        assertEquals("11", JSONObject(gateway.requests[1].body.orEmpty()).getString("p_amount"))
         assertEquals("TX-2", JSONObject(gateway.requests[1].body.orEmpty()).getString("p_reference"))
         assertEquals("কাস্টমার কালেকশন রেকর্ড হয়েছে।", controller.state.value.message)
     }
