@@ -34,12 +34,18 @@ class SupabaseOwnCustomerRepository(
         val rows = JSONArray(response.body)
         return (0 until rows.length()).map { index ->
             val row = rows.getJSONObject(index)
+            val orderCountValue = row.opt("order_count") as? Number
+                ?: throw IllegalStateException("Own customer order_count is missing or invalid")
+            val orderCount = orderCountValue.toLong()
+            require(orderCountValue.toDouble() == orderCount.toDouble() && orderCount >= 0) {
+                "Own customer order_count must be a non-negative integer"
+            }
             OwnCustomerContact(
                 customerKey = row.getString("customer_key"),
                 customerName = row.optString("customer_name").trim(),
                 phone = row.optString("phone").trim(),
                 address = row.optString("address").trim(),
-                orderCount = row.optLong("order_count", 0),
+                orderCount = orderCount,
                 lastOrderAt = row.optString("last_order_at"),
                 firstOrderAt = row.optString("first_order_at").takeIf { it.isNotBlank() && it != "null" }
             )
