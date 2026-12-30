@@ -1,5 +1,7 @@
 package com.mmbazaar.admin.feature.resellerbusiness.orders.presentation
 
+import com.mmbazaar.admin.core.design.AdminDesignTokens
+
 import android.app.AlertDialog
 import android.content.Context
 import android.content.Intent
@@ -34,7 +36,7 @@ class ResellerOrdersView(context: Context, private val actions: Actions) : Scrol
     }
     private val status = TextView(context).apply {
         textSize = 13f
-        setTextColor(Color.rgb(71, 85, 105))
+        setTextColor(AdminDesignTokens.light.textSecondary)
     }
     private val list = LinearLayout(context).apply { orientation = LinearLayout.VERTICAL }
     private var renderedOrders = emptyList<ResellerOrder>()
@@ -57,13 +59,13 @@ class ResellerOrdersView(context: Context, private val actions: Actions) : Scrol
         body.addView(TextView(context).apply {
             text = "রিসেলার অর্ডার"
             textSize = 21f
-            setTextColor(Color.rgb(15, 23, 42))
+            setTextColor(AdminDesignTokens.light.textPrimary)
             setTypeface(typeface, 1)
         })
         body.addView(TextView(context).apply {
             text = "শুধু Reseller Business-এর আলাদা intake queue। জমা পড়া মানেই অনুমোদিত, পরিশোধিত বা ডেলিভারি সম্পন্ন নয়।"
             textSize = 13f
-            setTextColor(Color.rgb(71, 85, 105))
+            setTextColor(AdminDesignTokens.light.textSecondary)
             setPadding(0, dp(5), 0, dp(8))
         })
         body.addView(search)
@@ -122,7 +124,7 @@ class ResellerOrdersView(context: Context, private val actions: Actions) : Scrol
                     "Channel: ${order.submittedVia} · Status: ${order.status.uppercase(Locale.ROOT)}\n" +
                     order.submittedAt
                 textSize = 14f
-                setTextColor(Color.rgb(30, 41, 59))
+                setTextColor(AdminDesignTokens.light.textPrimary)
             })
             list.addView(card, LayoutParams(-1, LayoutParams.WRAP_CONTENT).apply {
                 bottomMargin = dp(8)
