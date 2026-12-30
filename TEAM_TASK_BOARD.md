@@ -2,23 +2,25 @@
 
 **Protocol:** `docs/MULTI_CHAT_ORCHESTRATION.md`
 **Integration branch:** `main`
-**Updated:** 2026-12-30 16:36 Asia/Dhaka
+**Initial branch creation baseline:** `e2cc33fe664dee99885d581219a4aac26b3aa42a`
+**Current aligned main/branch SHA at bootstrap:** `cb25bee5e9cf82403150fa18eb9a566ee2f2dbc9`
+**Updated:** 2026-12-30 16:37 Asia/Dhaka
 
 | Team / Chat | Assigned branch | Current task | State | Claimed files | Handoff / PR |
 |---|---|---|---|---|---|
 | Own Business / 1 | `team/own-business` | Select earliest incomplete unblocked Own capability from tracker | AVAILABLE | None | None |
-| Supplier / 2 | `team/supplier` | SUP-002: Supplier catalogue adapter regression tests | REVIEW | None | [PR #2](https://github.com/mmbazaar-devlopar/MMBAZAAR_FINAL_ADMIN_APP/pull/2) |
+| Supplier / 2 | `team/supplier` | SUP-001/SUP-002: supplier profile and catalogue repository contract tests | REVIEW | None | [PR #2](https://github.com/mmbazaar-devlopar/MMBAZAAR_FINAL_ADMIN_APP/pull/2) |
 | Reseller / 3 | `team/reseller` | Resume RES-COL-001 acceptance tests and collection contract verification, then next unblocked Reseller capability | AVAILABLE | None | None |
 | Backend & Security / 4 | `team/backend-security` | Review Reseller collection migration/RPC/RLS and identify next backend-owned task | AVAILABLE | None | None |
 | QA & Integration / 5 | `team/qa-integration` | Available for incoming PR review; baseline run 52728531209 inspected (all three jobs SUCCESS) | AVAILABLE | None | None |
 
-## Supplier task boundary
+## Branch bootstrap
 
-SUP-002 changes are test-only coverage of the existing Supplier-owned Android catalogue adapter. Backend schema, RPCs, migrations, Edge Functions, User App and Website remain outside this team's ownership. The follow-up is included in the existing Supplier PR #2 because it already uses the assigned branch.
+All five branches were initially created from main SHA `dc12195ef12b9ca7fac65ee2111d137e218a81ef`, then fast-forwarded together to current bootstrap main SHA `cb25bee5e9cf82403150fa18eb9a566ee2f2dbc9`. No feature work has been committed to them yet.
 
-## Verification discipline
+## Supplier handoff
 
-SUP-001 and SUP-002 test sources are committed, but JVM tests, lint, Android build and runtime checks have not been executed in this environment. Keep both capabilities CODE COMPLETE / NOT VERIFIED until CI or a local Android build verifies them.
+SUP-001 profile and SUP-002 catalogue adapter regression tests are committed on `team/supplier` and included in PR #2. Tests and Android build have not been run; capabilities remain CODE COMPLETE / NOT VERIFIED. Remaining SUP-002 canonical `supplier_business` schema/repository integration and customer-channel checkout snapshots require Backend & Security contracts and User App/Website cutover.
 
 ## Claim format
 
