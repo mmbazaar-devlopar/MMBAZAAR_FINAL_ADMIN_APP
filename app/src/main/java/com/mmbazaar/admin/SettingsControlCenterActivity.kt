@@ -224,6 +224,11 @@ class SettingsControlCenterActivity : Activity() {
         if (sessionActionNotice != null) {
             content.addView(infoCard("Security action", sessionActionNotice.orEmpty()), spaced())
         }
+        content.addView(button("Session metadata refresh") {
+            sessionInfoLoaded = false
+            sessionInfoError = null
+            loadCurrentSessionInfo()
+        }, spaced())
         content.addView(button(
             if (sessionActionLoading) "Other sessions revoke হচ্ছে…" else "অন্য সব session/device sign out করুন"
         ) {
