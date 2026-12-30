@@ -603,3 +603,11 @@ Reseller policy is intentionally unconfigured (`reseller_business.policy_setting
 Do not begin unrelated feature work until whole-app independence is proven. Read docs/INDEPENDENCE_AUDIT.md Section 7 first. The live Supabase project bxffcrmelmrtircrmipp currently has reseller_business but no own_business or supplier_business schema. Own/Supplier and legacy Reseller data still use shared public tables and cross-domain FKs. GlobalOverview directly depends on concrete Own and Supplier repositories. These are confirmed blockers, not hypothetical concerns.
 
 Next agent must continue the additive migration/refactor sequence in TASKS.md: inventory all feature dependencies; remove concrete cross-feature dependencies using narrow contracts; design additive Own/Supplier schemas and isolated RLS/RPCs; preserve and backfill existing records; reconcile IDs, counts, totals and FKs; switch readers/writers only after parity evidence; add architecture/security/failure-isolation tests. Never drop or destructively move legacy data without explicit owner approval. Mark each feature PASS only with evidence; all unknowns remain NOT VERIFIED.
+
+ 
+## Latest OWN-001 Own Business dashboard UI — 2026-12-30
+- Rebuilt the existing Own dashboard view as a scrolling dashboard: branded Own hero, refresh/orders/products actions, four live KPI cards, active/inactive product chart, Own order summary panel and quick-navigation cards.
+- Added stock valuation to OwnDashboardSnapshot from the existing Own inventory snapshot; all displayed metrics remain Own-only.
+- The order panel uses the existing guarded Own order summary projection. It does not fall back to the global Admin orders endpoint. Stored order total is explicitly not Cash Received or Revenue.
+- No database changes. Pending migration 20261229158000 remains unapplied, so order summary may be unavailable until the approval gate is cleared.
+- Source is CODE COMPLETE / NOT VERIFIED. No build, test, lint or device checks run under the current owner pause.
