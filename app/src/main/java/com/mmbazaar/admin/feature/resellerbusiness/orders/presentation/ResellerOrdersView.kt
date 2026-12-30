@@ -11,9 +11,13 @@ import android.widget.Button
 import android.widget.EditText
 import android.widget.LinearLayout
 import android.widget.ScrollView
+import android.widget.Spinner
+import android.widget.ArrayAdapter
 import android.widget.TextView
 import com.mmbazaar.admin.feature.resellerbusiness.orders.domain.ResellerOrder
 import com.mmbazaar.admin.feature.resellerbusiness.orders.domain.ResellerOrdersState
+import com.mmbazaar.admin.feature.resellerbusiness.orders.domain.ResellerCustomerCollection
+import com.mmbazaar.admin.feature.resellerbusiness.orders.domain.ResellerCustomerCollectionEvidence
 import java.text.NumberFormat
 import java.util.Locale
 
@@ -25,6 +29,22 @@ class ResellerOrdersView(context: Context, private val actions: Actions) : Scrol
         fun previous()
         fun recordCollection(orderId: String, amount: String, method: String, reference: String, note: String)
         fun reviewCollection(collectionEventId: String, decision: String, evidenceNote: String)
+        fun loadCollectionEvidence(
+            collectionEventId: String,
+            onComplete: (Result<List<ResellerCustomerCollectionEvidence>>) -> Unit
+        )
+        fun pickCollectionEvidenceFile(order: ResellerOrder, collection: ResellerCustomerCollection)
+        fun uploadCollectionEvidence(
+            order: ResellerOrder,
+            collection: ResellerCustomerCollection,
+            fileName: String,
+            mimeType: String,
+            bytes: ByteArray,
+            evidenceType: String,
+            note: String,
+            onComplete: (Result<Unit>) -> Unit
+        )
+        fun openCollectionEvidence(objectPath: String)
         fun exportAll(onComplete: (Result<List<ResellerOrder>>) -> Unit)
     }
 
@@ -240,9 +260,33 @@ class ResellerOrdersView(context: Context, private val actions: Actions) : Scrol
             }
             append("\n\nGross spread কেবল order snapshot থেকে হিসাব করা commercial difference; এটি payout entitlement বা net profit নয়। এই queue-তে order status পরিবর্তন, payment বা payout posting নেই।")
         }
+        val detailPanel = LinearLayout(context).apply {
+            orientation = LinearLayout.VERTICAL
+            setPadding(dp(18), dp(8), dp(18), dp(8))
+            addView(TextView(context).apply {
+                text = details
+                textSize = 12f
+                setTextColor(AdminDesignTokens.light.textPrimary)
+            })
+            if (order.collections.isNotEmpty()) {
+                addView(TextView(context).apply {
+                    text = "Customer collection proof"
+                    textSize = 15f
+                    setTypeface(typeface, android.graphics.Typeface.BOLD)
+                    setPadding(0, dp(10), 0, dp(4))
+                })
+                order.collections.forEach { collection ->
+                    addView(Button(context).apply {
+                        text = "৳${money.format(collection.amount)} · ${collection.verificationStatus} · Evidence"
+                        isAllCaps = false
+                        setOnClickListener { showCollectionEvidenceDialog(order, collection) }
+                    })
+                }
+            }
+        }
         AlertDialog.Builder(context)
             .setTitle("রিসেলার অর্ডারের বিবরণ")
-            .setMessage(details)
+            .setView(ScrollView(context).apply { addView(detailPanel) })
             .setNeutralButton("কালেকশন যাচাই") { _, _ -> showCollectionReviewDialog(order) }
             .setNegativeButton("কালেকশন রেকর্ড") { _, _ -> showCollectionDialog(order) }
             .setPositiveButton("বন্ধ", null)
@@ -297,6 +341,155 @@ class ResellerOrdersView(context: Context, private val actions: Actions) : Scrol
                     .show()
             }
             .show()
+    }
+
+
+    private fun showCollectionEvidenceDialog(
+        order: ResellerOrder,
+        collection: ResellerCustomerCollection
+    ) {
+        actions.loadCollectionEvidence(collection.id) { result ->
+            result.onSuccess { evidence ->
+                renderCollectionEvidenceDialog(order, collection, evidence)
+            }.onFailure { failure ->
+                AlertDialog.Builder(context)
+                    .setTitle("Customer collection evidence")
+                    .setMessage("Evidence list লোড করা যায়নি: ${failure.message ?: "অজানা সমস্যা"}")
+                    .setNegativeButton("বন্ধ", null)
+                    .setPositiveButton("ফাইল যোগ করুন") { _, _ ->
+                        actions.pickCollectionEvidenceFile(order, collection)
+                    }
+                    .show()
+            }
+        }
+    }
+
+    private fun renderCollectionEvidenceDialog(
+        order: ResellerOrder,
+        collection: ResellerCustomerCollection,
+        evidence: List<ResellerCustomerCollectionEvidence>
+    ) {
+        val panel = LinearLayout(context).apply {
+            orientation = LinearLayout.VERTICAL
+            setPadding(dp(16), dp(8), dp(16), dp(8))
+            addView(TextView(context).apply {
+                text = "Collection: ৳${money.format(collection.amount)} · ${collection.paymentMethod}\nOrder: ${order.id}\nProof upload/review does not change collection amount or reconciliation status."
+                textSize = 12f
+                setTextColor(AdminDesignTokens.light.textSecondary)
+            })
+        }
+        if (evidence.isEmpty()) {
+            panel.addView(TextView(context).apply {
+                text = "এই collection event-এর কোনো file evidence নেই।"
+                textSize = 13f
+                setTextColor(AdminDesignTokens.light.textSecondary)
+            })
+        }
+        evidence.forEach { item ->
+            val card = LinearLayout(context).apply {
+                orientation = LinearLayout.VERTICAL
+                setPadding(dp(10), dp(8), dp(10), dp(8))
+                background = android.graphics.drawable.GradientDrawable().apply {
+                    setColor(Color.WHITE)
+                    cornerRadius = dp(10).toFloat()
+                    setStroke(dp(1), AdminDesignTokens.light.border)
+                }
+            }
+            card.addView(TextView(context).apply {
+                text = "${item.fileName} · ${item.evidenceType}"
+                textSize = 13f
+                setTextColor(AdminDesignTokens.light.textPrimary)
+                setTypeface(typeface, android.graphics.Typeface.BOLD)
+            })
+            card.addView(TextView(context).apply {
+                text = "${item.mimeType} · ${item.byteSize} bytes\nSHA-256: ${item.sha256}\nVerified: ${item.verifiedAt}" +
+                    item.note.takeIf(String::isNotBlank)?.let { "\n$it" }.orEmpty()
+                textSize = 10f
+                setTextColor(AdminDesignTokens.light.textSecondary)
+            })
+            card.addView(Button(context).apply {
+                text = "Private proof খুলুন"
+                isAllCaps = false
+                setOnClickListener { actions.openCollectionEvidence(item.storageObjectPath) }
+            })
+            panel.addView(card, LinearLayout.LayoutParams(-1, -2).apply { bottomMargin = dp(8) })
+        }
+        AlertDialog.Builder(context)
+            .setTitle("Reseller customer collection evidence")
+            .setView(ScrollView(context).apply { addView(panel) })
+            .setNegativeButton("বন্ধ", null)
+            .setPositiveButton("＋ Payment proof যোগ করুন") { _, _ ->
+                actions.pickCollectionEvidenceFile(order, collection)
+            }
+            .show()
+    }
+
+    fun showCollectionEvidenceUploadDialog(
+        order: ResellerOrder,
+        collection: ResellerCustomerCollection,
+        fileName: String,
+        mimeType: String,
+        bytes: ByteArray
+    ) {
+        val types = listOf(
+            "Payment receipt", "Bank statement", "Mobile wallet receipt", "Cash receipt", "Other"
+        )
+        val type = Spinner(context).apply {
+            adapter = ArrayAdapter(context, android.R.layout.simple_spinner_item, types).also {
+                it.setDropDownViewResource(android.R.layout.simple_spinner_dropdown_item)
+            }
+        }
+        val note = EditText(context).apply {
+            hint = "Evidence note (optional)"
+            minLines = 2
+        }
+        val panel = LinearLayout(context).apply {
+            orientation = LinearLayout.VERTICAL
+            setPadding(dp(18), dp(8), dp(18), dp(8))
+            addView(TextView(context).apply {
+                text = "$fileName · $mimeType · ${bytes.size} bytes"
+                textSize = 12f
+                setTextColor(AdminDesignTokens.light.textSecondary)
+            })
+            addView(type)
+            addView(note)
+        }
+        val dialog = AlertDialog.Builder(context)
+            .setTitle("Collection proof upload")
+            .setView(panel)
+            .setNegativeButton("বাতিল", null)
+            .setPositiveButton("Upload & verify", null)
+            .create()
+        dialog.setOnShowListener {
+            val submit = dialog.getButton(AlertDialog.BUTTON_POSITIVE)
+            submit.setOnClickListener {
+                val cleanNote = note.text.toString().trim()
+                if (cleanNote.length > 2000) {
+                    note.error = "সর্বোচ্চ ২,০০০ অক্ষর।"
+                    return@setOnClickListener
+                }
+                val evidenceType = when (type.selectedItemPosition) {
+                    0 -> "payment_receipt"
+                    1 -> "bank_statement"
+                    2 -> "mobile_wallet_receipt"
+                    3 -> "cash_receipt"
+                    else -> "other"
+                }
+                submit.isEnabled = false
+                actions.uploadCollectionEvidence(
+                    order, collection, fileName, mimeType, bytes, evidenceType, cleanNote
+                ) { result ->
+                    result.onSuccess {
+                        dialog.dismiss()
+                        showCollectionEvidenceDialog(order, collection)
+                    }.onFailure { failure ->
+                        submit.isEnabled = true
+                        status.text = "Collection proof upload ব্যর্থ: ${failure.message ?: "অজানা সমস্যা"}"
+                    }
+                }
+            }
+        }
+        dialog.show()
     }
 
     private fun showCollectionDialog(order: ResellerOrder) {
