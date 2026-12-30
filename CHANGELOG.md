@@ -366,3 +366,8 @@
 - Moved the welcome message into a compact card directly below the dashboard brand header.
 - Reduced title and supporting text sizes and removed the separate accent strip to keep the top section concise.
 - Existing dashboard navigation, permissions and business logic unchanged.
+
+
+## 2026-12-30 — Expanded dashboard summary cards
+- Enlarged the four summary cards into a gap-free, full-width 2×2 layout immediately below the welcome card.
+- Reduced text sizing and added distinct bar, ring, progress and trend-line chart visuals without introducing synthetic business metrics.
