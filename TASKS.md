@@ -303,3 +303,16 @@ Status: source CODE COMPLETE / NOT VERIFIED; migration NOT APPLIED.
 - [ ] Verify three-sector code/data/function/permission/failure isolation and preserve financial separation.
 - [ ] Establish evidence-backed monitoring, backup/recovery, rollback and operational support readiness.
 - [ ] Do not declare production-ready or publish a release until every critical acceptance gate passes and required owner release approval is obtained.
+
+## Owner's complete-scope and visual-system directive (2026-12-30)
+
+- [x] Read and reconcile the owner-supplied three-business-model roadmap against the existing capability catalog.
+- [x] Expand the catalog with complete workspace navigation, three end-to-end business lifecycles, channel contracts and capability acceptance rules.
+- [x] Define the canonical dark/light palette, workspace signatures, semantic colors, typography, spacing, shape, motion and screen composition tokens in the product experience standard.
+- [x] Link the complete scope and design standards from README and the project handoff.
+- [ ] Expand FEATURE_TRACKER.md so every meaningful catalog capability has a stable capability ID, one canonical owner, dependency, permission, backend contract and acceptance evidence.
+- [ ] Implement the canonical design tokens in the existing Android theme foundation, then migrate screens in coherent batches without changing business behavior.
+- [ ] Continue the earliest incomplete, unblocked business module from verified repository evidence; do not reopen policy-blocked financial calculations.
+- [ ] Run routine local verification as required by the production-readiness standard; production release and destructive production changes remain approval-gated.
+
+
