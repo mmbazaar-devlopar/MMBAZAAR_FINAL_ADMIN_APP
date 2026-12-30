@@ -113,6 +113,23 @@ data class OwnStatementCsvRow(
 )
 
 
+
+data class OwnStatementEvidence(
+    val evidenceId: String,
+    val importId: String,
+    val collisionGroupFingerprint: String?,
+    val evidenceType: String,
+    val fileName: String,
+    val mimeType: String,
+    val byteSize: Long,
+    val sha256: String,
+    val storageObjectPath: String,
+    val description: String,
+    val sha256VerifiedAt: String,
+    val submittedBy: String,
+    val createdAt: String
+)
+
 data class OwnStatementImportSummary(
     val importId: String,
     val settlementChannel: String,
@@ -224,6 +241,9 @@ interface OwnExpenseRepository {
     suspend fun fetchStatementCollisionGroup(statementRowId: String): OwnStatementCollisionGroup
     suspend fun resolveStatementCollision(requestId: String, statementRowId: String, reason: String, evidenceReference: String): OwnStatementCollisionGroup
     suspend fun reverseStatementCollisionResolution(requestId: String, statementRowId: String, reason: String, evidenceReference: String): OwnStatementCollisionGroup
+    suspend fun uploadStatementEvidence(importId: String, fileName: String, mimeType: String, bytes: ByteArray, evidenceType: String, description: String, collisionGroupFingerprint: String?): OwnStatementEvidence
+    suspend fun fetchStatementEvidence(importId: String): List<OwnStatementEvidence>
+    suspend fun createStatementEvidenceSignedUrl(objectPath: String): String
 }
 
 /** A receipt write may have committed; reconcile the Own collection ledger before retrying. */
