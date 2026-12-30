@@ -26,3 +26,15 @@
 - Next owner action:
 
 Append new entries in reverse chronological order. Do not use this file as a substitute for the feature tracker or production evidence.
+
+
+### OWN-001 — Recent Own orders dashboard panel
+- From / to: Chat 1 Own Business / Chat 5 integration review
+- Source branch and commit: `team/own-business` / `cd552db26ffc44378de5f730b3513f88bd8ae186` (dashboard view commit; preceded by snapshot commit `d0a8ac2504cff7912e420b690f8800e042d872dd`)
+- Target branch: `main`
+- Changed paths: `app/src/main/java/com/mmbazaar/admin/feature/ownbusiness/dashboard/domain/OwnDashboardSnapshot.kt`; `app/src/main/java/com/mmbazaar/admin/feature/ownbusiness/dashboard/presentation/OwnDashboardView.kt`
+- Contract and ownership notes: Uses only existing Own-attributed `OwnOrder` projection; shows latest five by ISO timestamp, customer, status and stored order amount. Explicitly labels amount as stored order value, not cash received, revenue or profit. No backend or cross-sector files changed.
+- Checks run and exact results: Source re-fetched and inspected after writes; no tests/build/lint run under the current owner no-verification instruction. Status: CODE COMPLETE / NOT VERIFIED.
+- Known limitations / blockers: Existing `fetchOrders()` projection availability and its upstream pagination remain unchanged; this panel reflects the orders supplied by that repository.
+- PR: Pending creation.
+- Next owner action: Chat 5 review scope and request any required correction; do not merge without required CI/review evidence.
