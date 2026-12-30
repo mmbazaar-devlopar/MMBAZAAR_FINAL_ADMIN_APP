@@ -1854,3 +1854,44 @@ Blueprint-এ থাকা অন্য feature-ও বাধ্যতামূ�
 - **Remaining work:** Supplier evidence review/accept/reject/archive, GRN and partial receipt, quality inspection, supplier return/dispute and evidence-linked lifecycle events remain.
 - **Blockers / approvals:** Supplier lifecycle status transitions and stock posting remain disabled by the existing project policy. This batch does not infer received quantities, stock effects, quality pass/fail or payable recognition from uploaded documents.
 - **Next agent task:** Continue Supplier-side read-only fulfilment and finance reconciliation visibility. Implement receipt/quality/return only after the business transition and stock-accounting policy is approved. Do not run build/test/check/audit/verification.
+
+
+## 62. Supplier remittance idempotency and private payment proof
+
+- **Updated at:** 2026-12-31 21:05 +06:00
+- **Status:** CODE_WRITTEN_NOT_TESTED
+- **Epic / Feature:** Supplier Business → Finance → Actual Remittance & Evidence
+- **UI/UX status:** IMPLEMENTED — remittance entry keeps one request identity across retries; each remittance exposes private proof listing, upload and temporary preview.
+- **Implemented in this batch:**
+  - Added request ID and payload fingerprint to Supplier remittance records, backfilled existing rows without changing amounts or allocations.
+  - Added idempotent `admin_record_supplier_remittance_v2` RPC with finance permission, supplier validation, supported method validation, bounded reference/note fields and concurrent retry protection.
+  - Revoked the legacy non-idempotent remittance write entry point. Android now uses v2.
+  - Updated remittance entry UI to generate one request ID per confirmation dialog and retain it while retrying after uncertain failures.
+  - Made Supplier remittance and remittance allocation rows append-only. No update/delete or negative allocation correction was invented.
+  - Added a separate private `supplier-remittance-evidence` bucket and immutable evidence metadata table, independent from Supplier fulfilment evidence and all Own/Reseller evidence.
+  - Added finance-scoped Storage RLS, service-role-only evidence registration, user-JWT access check and orphan-only object deletion.
+  - Added `supplier-remittance-evidence-verify` Edge Function to authenticate, check remittance scope, download under caller RLS, recompute SHA-256 and register only verified bytes.
+  - Added repository methods for remittance proof list/upload/signed URL and typed evidence model.
+  - Added remittance-card payment proof UI with receipt/bank statement/cash receipt/other categories, 10 MB file bound, SHA-256, server verification timestamp and 120-second private signed preview.
+  - Evidence attachment does not alter remittance amount, supplier receivable, allocation or cash received.
+- **Changed files:**
+  - supabase/migrations/20261231053000_supplier_remittance_idempotency_and_evidence.sql
+  - supabase/functions/supplier-remittance-evidence-verify/index.ts
+  - app/src/main/java/com/mmbazaar/admin/feature/supplier/domain/SupplierFinance.kt
+  - app/src/main/java/com/mmbazaar/admin/feature/supplier/data/SupabaseSupplierFinanceRepository.kt
+  - app/src/main/java/com/mmbazaar/admin/SupplierFinanceActivity.kt
+  - docs/AGENT_PROGRESS_AND_HANDOFF_BN.md
+- **Verified commit SHAs:**
+  - Remittance idempotency and evidence migration: 18c2829656d970520693c6ced01efc2dbb6a3db2
+  - Evidence verification Edge Function: 3522a4092fc5852531e5b843c2e9c4ef1ad0ebda
+  - Domain contract: 0aed904c902b88ef4cde954f77e6ca61670d4da7
+  - Repository remittance/evidence implementation: 136caccee50d188766b273abd3478bc4bef7d8fb
+  - Remittance evidence UI entry: bd9f98e36cb841388cdf3cac8cc30df71a67d02e
+  - Retry-safe remittance submission: 0eb7cdca9a816194d01ea10abc19b29d9cd67360
+  - Evidence picker/list/upload UI: 1d14b3a6eba1859e2fc4279207caf3c9099253f5
+  - Picker request code: a7b72d8019f63e291ff8d81e44b8df5711bb0653
+  - Amount scale validation: aa32eeaf9551b207e9f8c66deadd0af63d339ac3
+  - Progress handoff: pending
+- **Remaining work:** Supplier remittance evidence review/accept/reject, remittance dispute workflow, settlement reversal/offset and evidence export package remain.
+- **Blockers / approvals:** Evidence records and remittance/allocation rows are immutable. No reversal, negative allocation, chargeback accounting or remittance correction rule was introduced because no approved Supplier finance reversal policy is present.
+- **Next agent task:** Continue Reseller independent settings, order and settlement completeness. Inspect current Reseller settlement/commission/chargeback contracts before implementing any financial reversal; prioritize read-only reconciliation and evidence capture without changing balances. Do not run build/test/check/audit/verification.
