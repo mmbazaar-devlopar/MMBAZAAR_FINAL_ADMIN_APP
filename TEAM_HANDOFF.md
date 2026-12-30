@@ -29,11 +29,11 @@ Append new entries in reverse chronological order. Do not use this file as a sub
 
 ### BE-SEC-001 — Concurrent collection-review idempotency
 - From / to: Chat 4 Backend & Security → Chat 5 QA & Integration; contract notice to Chat 3 Reseller.
-- Source branch and commit: `team/backend-security` @ `b7000033f1650186c786ac81f137d634850c7e6a`.
+- Source branch and commit: `team/backend-security` @ `fa93cacecd0de1e21892d44f7dcd7b6b3ccc9cec` (PR head updated).
 - Target branch: `main`.
 - Changed paths: `supabase/migrations/20261230170000_reseller_collection_verification_and_idempotency.sql`, `TEAM_TASK_BOARD.md`, `TEAM_LOCKS.md`.
 - Contract and ownership notes: Collection-review RPC signature is unchanged. A transaction-scoped advisory lock serializes identical request UUIDs globally before the existing payload comparison; the collection event row lock continues to serialize competing terminal decisions. Admin-only authorization, append-only review history, RLS and grants are unchanged. No Android feature files changed.
-- Checks run and exact results: Git compare reports 3 commits ahead / 0 behind main; 8 SQL lines added. Static source review completed for search_path, SECURITY DEFINER, Admin guard, grants, RLS, immutable trigger, and lock order. No SQL runtime/integration test, live migration or deploy was run; no workflow run was attached to this push.
-- Known limitations / blockers: Must verify advisory-lock and concurrent request behavior in disposable PostgreSQL/Supabase before merge or live migration. Migration remains unapplied.
+- Checks run and exact results: Static review covers search_path, SECURITY DEFINER, Admin guard, grants, RLS, immutable trigger, request-level advisory lock and event-level row lock. Follow-up correction rejects a second distinct request even when it repeats the same decision, so its evidence note is never silently discarded. No SQL runtime/integration test, live migration or deploy was run; no workflow run was attached to this push.
+- Known limitations / blockers: Must verify advisory-lock behavior, exact-retry behavior, changed-payload rejection, competing terminal decisions and evidence-note persistence in disposable PostgreSQL/Supabase before merge or live migration. Migration remains unapplied.
 - PR: https://github.com/mmbazaar-devlopar/MMBAZAAR_FINAL_ADMIN_APP/pull/3 (open; review required).
 - Next owner action: Chat 5 to review; Backend team to run PostgreSQL concurrency contract tests when a disposable database runner is available. Keep the migration reservation until review/merge or explicit handoff.
