@@ -177,3 +177,29 @@
 - **Blockers / approvals:** Supplier settlement formulas, remittance due/overdue definitions, supplier percentage recognition, delivery cost treatment and other financial policy were not inferred. No Supabase schema, RLS, RPC, Edge Function or live data was changed.
 - **Next agent task:** Refactor `ResellerBusinessActivity` top-level horizontal navigation into a Reseller-only hamburger drawer, preserving its existing dashboard controller/view, per-feature controllers, permission gates, payout evidence workflow and Reseller-only repositories. Keep all feature destinations full-page within the current Activity. Do not run build/test/check/audit/verification.
 - **Validation note:** No build, test, compile, lint, audit, verification, or runtime operation was run, as required by CODE ONLY policy.
+
+## 14. Reseller Business dashboard-first navigation refactor
+
+- **Updated at:** 2026-12-31 02:02 +06:00
+- **Status:** CODE_WRITTEN_NOT_TESTED
+- **Epic / Feature:** E01 Product foundation / Reseller Business app shell and navigation
+- **Blueprint alignment:** Sections 3.3, 4, 7, 36 and 36.1–36.20. Reseller dashboard remains the landing page and all Reseller modules are reached through its own hamburger drawer.
+- **Implemented in this batch:**
+  - Removed the legacy horizontal-scroll, top-level row of navigation buttons from `ResellerBusinessActivity`.
+  - Added a Reseller-scoped hamburger action and full-height side drawer with grouped destinations: dashboard, approved catalogue, reseller profiles, product eligibility, policy/settings, reseller orders and finance/settlement.
+  - Added stable action IDs to drawer entries; settlement destination remains permission-gated by `MANAGE_FINANCE`.
+  - Kept each destination as its existing full-page view hosted by the Reseller Activity; no half-screen feature or global bottom navigation introduced.
+  - Added explicit parent app switch and sign-out actions to the drawer.
+  - Preserved existing Reseller controllers, state collectors, repositories, order request journal, collection review, payout evidence upload/open/archive/restore, dispute and policy workflows.
+  - Preserved Reseller-only repository injection; no Own or Supplier repository was introduced.
+  - Drawer colors, typography, border, touch target and selected state consume the central Reseller semantic palette and layout tokens.
+- **Changed files:**
+  - `app/src/main/java/com/mmbazaar/admin/ResellerBusinessActivity.kt`
+  - `docs/AGENT_PROGRESS_AND_HANDOFF_BN.md`
+- **Commit SHAs:**
+  - Reseller navigation refactor: `f9500d02e4f0d9aadf5bb4101af53fb52e4f2730`
+  - Progress handoff: pending
+- **Remaining work:** Reseller dashboard and module screens still need a screen-by-screen visual migration from legacy local styles to central semantic tokens; the current batch changes only the app-level navigation shell. Supplier module Activities still need shared header/drawer consistency and screen-level palette cleanup. Own Business feature pages also need the same screen-by-screen palette migration. Existing screens should be refactored incrementally without changing their domain workflows or inventing financial policy.
+- **Blockers / approvals:** No business policy was invented. No Supabase schema, RLS, RPC, Edge Function or live data was changed.
+- **Next agent task:** Begin a focused visual migration of the Reseller dashboard view and its screen components to the central semantic design tokens. Inspect the existing Reseller dashboard view/controller and token usage first; replace hard-coded, inconsistent colors, gradients, decorative effects and typography with the Blueprint token system while preserving data loading, calculations, states, actions and repository contracts. Do not run build/test/check/audit/verification.
+- **Validation note:** No build, test, compile, lint, audit, verification, or runtime operation was run, as required by CODE ONLY policy.
