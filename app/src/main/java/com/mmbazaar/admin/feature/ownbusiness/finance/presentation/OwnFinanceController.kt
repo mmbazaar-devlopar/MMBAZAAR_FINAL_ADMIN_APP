@@ -59,8 +59,11 @@ data class OwnFinanceState(
     val statementHistoryHasMore: Boolean = false,
     val statementHistoryError: String? = null,
     val statementCollisionLoading: Boolean = false,
+    val statementCollisionSaving: Boolean = false,
     val statementCollisionGroup: OwnStatementCollisionGroup? = null,
     val statementCollisionError: String? = null,
+    val statementCollisionRetryRequestId: String? = null,
+    val statementCollisionRetryFingerprint: String? = null,
     val cashMovementSaving: Boolean = false,
     val cashMovementError: String? = null,
     val cashMovementRetryRequestId: String? = null,
@@ -605,6 +608,70 @@ class OwnFinanceController(private val repository: OwnExpenseRepository, private
         val current = mutable.value
         if (!current.statementHistoryHasMore || current.statementHistoryLoading) return
         loadStatementHistory(current.statementHistoryQuery, refresh = false)
+    }
+
+
+    fun resolveStatementCollision(statementRowId: String, reason: String, evidenceReference: String) {
+        submitStatementCollisionDecision(false, statementRowId, reason, evidenceReference)
+    }
+
+    fun reverseStatementCollisionResolution(statementRowId: String, reason: String, evidenceReference: String) {
+        submitStatementCollisionDecision(true, statementRowId, reason, evidenceReference)
+    }
+
+    private fun submitStatementCollisionDecision(
+        reverse: Boolean,
+        statementRowId: String,
+        reason: String,
+        evidenceReference: String
+    ) {
+        val cleanReason = reason.trim()
+        val cleanEvidence = evidenceReference.trim()
+        if (statementRowId.isBlank() || cleanReason.isBlank() || cleanReason.length > 1000 ||
+            cleanEvidence.isBlank() || cleanEvidence.length > 500
+        ) {
+            mutable.value = mutable.value.copy(
+                statementCollisionError = "Collision decision-এর reason ও evidence reference আবশ্যক।"
+            )
+            return
+        }
+        val fingerprint = "${if (reverse) "reverse" else "resolve"}|$statementRowId|$cleanReason|$cleanEvidence"
+        val current = mutable.value
+        if (current.statementCollisionSaving) return
+        val requestId = if (current.statementCollisionRetryFingerprint == fingerprint) {
+            current.statementCollisionRetryRequestId ?: java.util.UUID.randomUUID().toString()
+        } else java.util.UUID.randomUUID().toString()
+        mutable.value = current.copy(
+            statementCollisionSaving = true,
+            statementCollisionError = null,
+            statementCollisionRetryFingerprint = fingerprint,
+            statementCollisionRetryRequestId = requestId
+        )
+        scope.launch {
+            try {
+                val group = if (reverse) {
+                    repository.reverseStatementCollisionResolution(requestId, statementRowId, cleanReason, cleanEvidence)
+                } else {
+                    repository.resolveStatementCollision(requestId, statementRowId, cleanReason, cleanEvidence)
+                }
+                mutable.value = mutable.value.copy(
+                    statementCollisionSaving = false,
+                    statementCollisionGroup = group,
+                    statementCollisionError = null,
+                    statementCollisionRetryFingerprint = null,
+                    statementCollisionRetryRequestId = null
+                )
+                group.rows.firstOrNull()?.importId?.let { loadStatementImport(it) }
+            } catch (cancelled: CancellationException) {
+                mutable.value = mutable.value.copy(statementCollisionSaving = false)
+                throw cancelled
+            } catch (failure: Exception) {
+                mutable.value = mutable.value.copy(
+                    statementCollisionSaving = false,
+                    statementCollisionError = failure.message ?: "Collision decision সংরক্ষণ করা যায়নি। একই তথ্য দিয়ে retry করুন।"
+                )
+            }
+        }
     }
 
     fun loadStatementCollisionGroup(statementRowId: String) {
