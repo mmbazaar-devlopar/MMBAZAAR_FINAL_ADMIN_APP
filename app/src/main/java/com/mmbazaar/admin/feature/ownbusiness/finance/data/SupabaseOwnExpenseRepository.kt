@@ -72,7 +72,7 @@ class SupabaseOwnExpenseRepository(
             OwnCustomerCollection(
                 row.getString("id"), row.getString("order_id"),
                 BigDecimal(row.get("amount").toString()), row.optString("method"),
-                row.optString("transaction_ref"), row.getString("received_at"), row.optString("note")
+                row.optString("transaction_ref"), row.getString("received_at"), row.optString("note"), row.optString("payment_channel")
             )
         }
     }
@@ -104,6 +104,7 @@ class SupabaseOwnExpenseRepository(
         orderId: String,
         amount: BigDecimal,
         method: String,
+        paymentChannel: String,
         transactionRef: String,
         note: String
     ) {
@@ -117,6 +118,7 @@ class SupabaseOwnExpenseRepository(
             "সংগ্রহের পরিমাণ শূন্যের বেশি হতে হবে (সর্বোচ্চ ২ দশমিক)।"
         }
         require(cleanMethod.isNotBlank() && cleanMethod.length <= 50) { "পেমেন্টের মাধ্যম লিখুন।" }
+        require(paymentChannel in setOf("cash", "cod_cash", "bank", "mobile_wallet", "card", "other")) { "Payment channel নির্বাচন করুন।" }
         require(cleanReference.length <= 200 && cleanNote.length <= 2000) {
             "রেফারেন্স বা নোট নির্ধারিত সীমার বেশি।"
         }
@@ -124,12 +126,13 @@ class SupabaseOwnExpenseRepository(
             val response = gateway.executeAuthenticated(
                 AuthenticatedSupabaseRequest(
                     method = "POST",
-                    pathAndQuery = "/rest/v1/rpc/admin_record_own_customer_collection",
+                    pathAndQuery = "/rest/v1/rpc/admin_record_own_customer_collection_v2",
                     body = JSONObject()
                         .put("p_request_id", requestId)
                         .put("p_order_id", cleanOrderId)
                         .put("p_amount", amount.toPlainString())
                         .put("p_method", cleanMethod)
+                        .put("p_payment_channel", paymentChannel)
                         .put("p_transaction_ref", cleanReference)
                         .put("p_note", cleanNote)
                         .toString()
