@@ -86,3 +86,10 @@
 
 - Follow-up financial display safeguard: the order RPC and Android model/UI now expose `customer_reconciled_total` separately from all recorded collection events. Pending/rejected amounts are not represented as reconciled funds.
 - Latest source HEAD after UI correction: `98e12fca0ada6f605365b072d252635aab064446`. CI run list at checkpoint update: 52728531209 queued/pending (98e12fca); 52728485005 completed/cancelled (7fb7bb4e); 52728476961 completed/cancelled (8a9d3183); 52728469715 completed/cancelled (11bcb4a3). No new CI pass claimed.
+
+## Five-chat orchestration bootstrap (2026-12-30)
+
+- Orchestration docs committed: `docs/MULTI_CHAT_ORCHESTRATION.md`, `TEAM_TASK_BOARD.md`, `TEAM_LOCKS.md`, `TEAM_HANDOFF.md`.
+- Five team branch workflow supersedes the old main-only rule. Each team works on its dedicated branch and submits PRs to main; Chat 4 owns backend SQL/RLS/RPC/migrations; Chat 5 coordinates QA/review/integration.
+- Team coordination is invocation-based; the file lock ledger is advisory and not an atomic mutex. No team task was claimed at setup.
+- Latest source CI run 52728531209 succeeded for source SHA 98e12fca0ada6f605365b072d252635aab064446; current main at bootstrap began at 972ad0fe5848135db7ea6cb19732dcde141e251a. The run predates docs-only changes and is not proof for a future PR head.
