@@ -440,6 +440,17 @@ class OwnBusinessWorkspaceActivity : Activity() {
                 override fun consumeStock(orderId: String) = ordersController.consumeStock(orderId)
                 override fun transitionStatus(orderId: String, nextStatus: String, reason: String) =
                     ordersController.transitionStatus(orderId, nextStatus, reason)
+                override fun startPicking(orderId: String) = ordersController.startPicking(orderId)
+                override fun updatePickedQuantity(
+                    orderId: String, orderItemId: String, quantity: Int, reason: String
+                ) = ordersController.updatePickedQuantity(orderId, orderItemId, quantity, reason)
+                override fun updatePackCheck(
+                    orderId: String, checkKey: String, checked: Boolean, note: String
+                ) = ordersController.updatePackCheck(orderId, checkKey, checked, note)
+                override fun recordQc(orderId: String, passed: Boolean, reason: String) =
+                    ordersController.recordQc(orderId, passed, reason)
+                override fun completePacking(orderId: String, reason: String) =
+                    ordersController.completePacking(orderId, reason)
             }
         )
         orderDetailView = view
