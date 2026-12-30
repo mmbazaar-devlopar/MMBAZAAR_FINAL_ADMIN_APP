@@ -227,3 +227,29 @@
 - **Blockers / approvals:** None for this visual-only change. No percentage, margin, payout, delivery or settlement rule was introduced. No Supabase schema, RLS, RPC, Edge Function or live data was changed.
 - **Next agent task:** Migrate the Reseller Catalogue screen presentation to the central semantic design tokens. Inspect its view and any directly composed local components; replace hard-coded colors, default button styling, gradients and inconsistent spacing with palette/layout tokens while preserving source sync, save/publish actions, pagination, source snapshots, loading/empty/error states and repository contracts. Do not run build/test/check/audit/verification.
 - **Validation note:** No build, test, compile, lint, audit, verification, or runtime operation was run, as required by CODE ONLY policy.
+
+
+## 16. Reseller Catalogue visual migration
+
+- **Updated at:** 2026-12-31 02:35 +06:00
+- **Status:** CODE_WRITTEN_NOT_TESTED
+- **Epic / Feature:** E01 Product foundation / Reseller Business catalogue presentation
+- **Blueprint alignment:** Sections 3.3, 36.4–36.5 and 36.14–36.20. Reseller catalogue remains owned by the Reseller application and uses the central semantic design system.
+- **Implemented in this batch:**
+  - Reworked the Reseller Catalogue screen hierarchy with a clear page title, explanatory context, status surface, search, source selection, source snapshot/configuration form and saved-product cards.
+  - Replaced hard-coded white/dark-grey styling and default platform Buttons with central light-palette semantic roles, Reseller accent, status colors, border/surface tokens, spacing/radius tokens and custom 48dp-minimum action surfaces.
+  - Applied consistent field backgrounds, typography, card surfaces, publication status treatment and empty-search/empty-catalogue messaging.
+  - Preserved source business selection, immutable source identity/detail/base-price behavior while editing, markup/delivery override controls, publication toggle, source updated-at and source snapshot payload, save callback, source sync callback, reload callback and client-side search behavior.
+  - Added presentation-level action lock while the existing state reports loading or saving; no controller or repository contract was changed.
+  - Existing catalogue state/controller/repository currently expose a full loaded product list and client-side search, but no pagination cursor/page contract. Pagination was not fabricated or introduced as part of a visual-only migration.
+- **Changed files:**
+  - `app/src/main/java/com/mmbazaar/admin/feature/resellerbusiness/catalogue/presentation/ResellerCatalogueView.kt`
+  - `docs/AGENT_PROGRESS_AND_HANDOFF_BN.md`
+- **Commit SHAs:**
+  - Catalogue presentation: `b149ce67b7e89653da4498e4985e07ea623d7da2`
+  - Progress handoff: pending
+- **Remaining work:** Reseller profiles, product eligibility, policy/settings, orders and settlement still require screen-by-screen visual migration. The catalogue screen has no pagination contract in its current controller/repository; pagination needs a separately specified data contract before implementation. Supplier feature screens and Own Business feature screens also retain legacy visual areas.
+- **Screen/action traceability:** Search filters the loaded list; source selector selects the source business for a new record and becomes immutable for an existing record; save delegates the current form plus source snapshot to the existing save action; clear resets the form; sync delegates to the existing source-sync action; refresh delegates to reload; each saved-product edit action loads that record into the existing editable fields. Existing controller validation and backend authorization remain authoritative.
+- **Blockers / approvals:** No pricing, delivery, margin, payout or publication policy was invented. No Supabase schema, RLS, RPC, Edge Function or live data was changed.
+- **Next agent task:** Migrate the Reseller Profiles screen presentation to central semantic design tokens. Preserve profile ownership, permissions, create/update lifecycle, status handling, repository contracts and all existing business rules. Do not run build/test/check/audit/verification.
+- **Validation note:** No build, test, compile, lint, audit, verification or runtime operation was run, as required by CODE ONLY policy.
