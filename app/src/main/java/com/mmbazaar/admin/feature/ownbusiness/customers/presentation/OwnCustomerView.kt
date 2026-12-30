@@ -90,6 +90,9 @@ class OwnCustomerView(
             if (customer.phone.isNotBlank()) card.addView(label(customer.phone, 14f, MUTED))
             if (customer.address.isNotBlank()) card.addView(label(customer.address, 13f, MUTED))
             card.addView(label("Own orders: ${customer.orderCount}", 12f, INK))
+            customer.firstOrderAt?.takeIf { it.isNotBlank() }?.let { firstOrderAt ->
+                card.addView(label("প্রথম অর্ডার: $firstOrderAt", 11f, MUTED))
+            }
             card.addView(label("সর্বশেষ অর্ডার: ${customer.lastOrderAt}", 11f, MUTED))
             rows.addView(card, spaced())
         }
@@ -100,11 +103,11 @@ class OwnCustomerView(
     private fun shareCsv() {
         if (currentCustomers.isEmpty()) return
         val csv = buildString {
-            appendLine("customer_key,customer_name,phone,address,own_order_count,last_order_at")
+            appendLine("customer_key,customer_name,phone,address,own_order_count,first_order_at,last_order_at")
             currentCustomers.forEach { customer ->
                 appendLine(listOf(
                     customer.customerKey, customer.customerName, customer.phone,
-                    customer.address, customer.orderCount.toString(), customer.lastOrderAt
+                    customer.address, customer.orderCount.toString(), customer.firstOrderAt.orEmpty(), customer.lastOrderAt
                 ).joinToString(",") { cell(it) })
             }
         }
