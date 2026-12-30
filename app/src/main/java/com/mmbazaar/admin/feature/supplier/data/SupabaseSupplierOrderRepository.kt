@@ -111,7 +111,7 @@ class SupabaseSupplierOrderRepository(
         val requestId = java.util.UUID.nameUUIDFromBytes(
             requestMaterial.toByteArray(StandardCharsets.UTF_8)
         ).toString()
-        val objectPath = "supplier-fulfillment/$orderId/$supplierId/${sha256}_$safeName"
+        val objectPath = "supplier-fulfillment/$orderId/$supplierId/${requestId}_${sha256}_$safeName"
         val encodedPath = objectPath.split('/').joinToString("/") {
             URLEncoder.encode(it, StandardCharsets.UTF_8.name()).replace("+", "%20")
         }
