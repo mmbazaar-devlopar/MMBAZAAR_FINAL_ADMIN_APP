@@ -14,11 +14,28 @@ data class AdminSessionInfo(
     val authenticationMethods: List<String>
 )
 
+data class AdminMfaFactor(
+    val factorId: String,
+    val factorType: String,
+    val status: String,
+    val friendlyName: String,
+    val createdAt: String
+)
+
+data class AdminMfaStatus(
+    val currentAssuranceLevel: String,
+    val factors: List<AdminMfaFactor>
+) {
+    val verifiedFactors: List<AdminMfaFactor> get() = factors.filter { it.status == "verified" }
+    val unverifiedFactors: List<AdminMfaFactor> get() = factors.filter { it.status == "unverified" }
+}
+
 interface AdminAuthGateway {
     suspend fun signIn(email: String, password: String): String
     suspend fun currentUserId(): String?
     suspend fun signOut()
     suspend fun currentSessionInfo(): AdminSessionInfo? = null
+    suspend fun currentMfaStatus(): AdminMfaStatus? = null
     suspend fun signOutOtherSessions() {
         throw UnsupportedOperationException("Other-session revocation is not supported by this auth adapter")
     }
