@@ -360,7 +360,11 @@ class OwnBusinessWorkspaceActivity : Activity() {
             override fun search(query: String) = ordersController.search(query)
             override fun filterStatus(status: String) = ordersController.filterStatus(status)
             override fun loadMore() = ordersController.loadMore()
-        })
+            override fun reserveStock(orderId: String) = ordersController.reserveStock(orderId)
+            override fun releaseStock(orderId: String, reason: String) =
+                ordersController.releaseStock(orderId, reason)
+            override fun consumeStock(orderId: String) = ordersController.consumeStock(orderId)
+        }, canConsumeStock = allowed(AdminAction.MANAGE_PRODUCTS))
         ordersView = view
         body.addView(view, fill())
         notice.text = "শুধু নিশ্চিত Own product ownership-যুক্ত অর্ডার"
