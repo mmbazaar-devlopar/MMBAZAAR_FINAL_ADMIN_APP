@@ -45,11 +45,11 @@ Mandatory rules:
 
 
 ## 3. Testing and verification cadence
-The owner has explicitly directed that the current work priority is application code writing, not testing.
-- Do not spend time running tests, test suites, lint, static analysis, builds, device checks, APK generation or repetitive verification during this code-writing phase.
-- Do not add test-only work as a substitute for implementing missing app functionality.
+The current delivery priority is real application implementation, but the later owner-approved `docs/PRODUCTION_READINESS_AND_AUTONOMOUS_DELIVERY.md` supersedes the earlier blanket pause on routine verification.
+- Run relevant local tests, lint/static analysis, compilation and builds as part of normal development; do not substitute test work for missing implementation.
 - Do not claim that unrun tests/builds passed, and do not label unverified code as tested, production-verified or production-ready.
-- Record implementation status honestly as CODE COMPLETE / NOT VERIFIED where code is implemented but not checked. The owner may separately authorize a verification phase later.
+- Record implementation status honestly as CODE COMPLETE / NOT VERIFIED until the relevant checks actually pass.
+- Production deployment/release, APK publication and destructive/irreversible production operations remain approval-gated.
 
 ## 4. App scope and sector separation
 One Android app must contain three separately governed sectors:
