@@ -164,16 +164,16 @@ class OwnBusinessWorkspaceActivity : Activity() {
     private fun showManagementMenu(anchor: android.view.View) {
         val menu = PopupMenu(this, anchor)
         menu.menu.add(0, 1, 0, "ড্যাশবোর্ড / মনিটরিং")
-        if (allowed(AdminAction.MANAGE_PRODUCTS)) {
+        if (menuAllowed(AdminAction.MANAGE_PRODUCTS)) {
             menu.menu.add(0, 2, 1, "পণ্য ব্যবস্থাপনা")
             menu.menu.add(0, 3, 2, "স্টক ব্যবস্থাপনা")
             menu.menu.add(0, 4, 3, "ক্রয় ব্যবস্থাপনা")
         }
-        if (allowed(AdminAction.MANAGE_ORDERS)) {
+        if (menuAllowed(AdminAction.MANAGE_ORDERS)) {
             menu.menu.add(0, 5, 4, "অর্ডার ব্যবস্থাপনা")
             menu.menu.add(0, 6, 5, "গ্রাহক তালিকা")
         }
-        if (allowed(AdminAction.MANAGE_FINANCE)) {
+        if (menuAllowed(AdminAction.MANAGE_FINANCE)) {
             menu.menu.add(0, 7, 6, "ফাইন্যান্স ও খরচ")
         }
         menu.menu.add(0, 8, 7, "ব্যবসার সেক্টর পরিবর্তন")
@@ -339,6 +339,12 @@ class OwnBusinessWorkspaceActivity : Activity() {
         body.addView(view, fill())
         notice.text = "নিজস্ব ব্যবসার Finance & Expenses"
         financeController.load()
+    }
+
+    private fun menuAllowed(action: AdminAction): Boolean {
+        val principal = (app.authRuntime?.sessionCoordinator?.state as?
+            AdminSessionState.Authenticated)?.principal
+        return AdminAccessPolicy.allows(principal, action)
     }
 
     private fun allowed(action: AdminAction): Boolean {
