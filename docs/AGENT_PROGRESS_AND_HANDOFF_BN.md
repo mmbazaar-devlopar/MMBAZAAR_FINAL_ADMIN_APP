@@ -485,3 +485,48 @@
   - Compact/Medium/Expanded adaptive layout, safe inset ও keyboard/TalkBack focus behavior feature-by-feature বাস্তবায়ন চলবে।
 - **Next agent task:** Parent Admin menu-এর বর্তমান destinations (People & Permissions, Activity & Alerts, Global Overview, Profile, Sign Out) inspect করে কেবল বাস্তবে বিদ্যমান destinations-এর Parent-owned route metadata ও screen contracts যোগ করা। Existing permission checks বজায় রাখতে হবে; অনুমোদনহীন নতুন admin action বা business feature বানানো যাবে না।
 - **Validation note:** কোনো build, test, compile, lint, audit, verification, database বা runtime operation চালানো হয়নি। Status CODE_WRITTEN_NOT_TESTED।
+
+
+## 24. Parent Admin Route Completion ও তিন Business App Contract Enforcement
+
+- **Updated at:** 2026-12-31
+- **Status:** CODE_WRITTEN_NOT_TESTED
+- **Epic / Feature:** E01 Navigation architecture; Parent Admin shell; Blueprint Sections 36.3–36.4
+- **Batch scope:** আগের handoff-এর Parent Admin destinations একসঙ্গে সম্পন্ন করা হয়েছে এবং typed destination/screen contract resolver তিনটি Business App shell-এ যুক্ত হয়েছে।
+- **Implemented:**
+  - Parent Admin-এর জন্য পৃথক PARENT owner-এর 6টি route যুক্ত হয়েছে: Parent Dashboard, People & Permissions, Activity & Alerts, Global Overview, Profile এবং Sign Out।
+  - People & Permissions route MANAGE_STAFF, Activity & Alerts VIEW_ACTIVITY, Global Overview MANAGE_STAFF দিয়ে gate হয়। Profile ও Sign Out authenticated principal ছাড়া resolve হয় না।
+  - Parent route-এর জন্য 6টি পৃথক screen contract যুক্ত হয়েছে; Parent route-গুলো Own/Supplier/Reseller feature owner-এর সঙ্গে মেশানো হয়নি।
+  - Parent hamburger menu এখন hard-coded permission branching-এর বদলে Parent route registry থেকে menu availability resolve করে।
+  - Parent destination execution typed resolver-এর মাধ্যমে হয়; Activity destination explicit class mapping দিয়ে launch হয়, profile route Parent Activity-র full-page profile view-তে যায়, sign-out session coordinator ব্যবহার করে।
+  - Parent profile page-এর Back behavior profile থেকে Parent launcher-এ ফেরে; Parent launcher-এ Back চাপলে Activity-র স্বাভাবিক Back behavior বজায় থাকে।
+  - Own, Supplier ও Reseller-এর routeAllowed() এখন শুধু permission boolean নয়; route lookup, owner-bound authorized destination এবং page route-এর matching screen contract resolve করে। Unknown route/contract mismatch fail-closed।
+  - Supplier dashboard-এর Supplier Profile ও Supplier Catalogue card এখন পৃথক permission route দিয়ে gate হয়। আগে যেকোনো একটির permission থাকলে দুইটি card-ই দেখা যেত; সেটি সংশোধন হয়েছে।
+  - Three business app-এর drawer navigation tree, feature callbacks, Activity ownership ও feature-level permission guards অপরিবর্তিত রাখা হয়েছে।
+- **Changed files:**
+  - app/src/main/java/com/mmbazaar/admin/core/navigation/AdminRouteRegistry.kt
+  - app/src/main/java/com/mmbazaar/admin/core/navigation/AdminScreenContractRegistry.kt
+  - app/src/main/java/com/mmbazaar/admin/BusinessSectorActivity.kt
+  - app/src/main/java/com/mmbazaar/admin/OwnBusinessWorkspaceActivity.kt
+  - app/src/main/java/com/mmbazaar/admin/SupplierBusinessWorkspaceActivity.kt
+  - app/src/main/java/com/mmbazaar/admin/ResellerBusinessActivity.kt
+  - docs/AGENT_PROGRESS_AND_HANDOFF_BN.md
+- **Commit SHAs:**
+  - Parent route metadata: 997fc1551b3328948fc7e486e187b8097a5fef21
+  - Parent screen contracts: 71af3890c18dd04ca094d7d3a5abf2dd1069aa7f
+  - Parent menu typed route integration: 046961b4f0379745025a46f223c14b30f5a730a6
+  - Own route + contract enforcement: 2a88e1de3648cd5013431c90c94bbc73e11ff485
+  - Supplier route + contract enforcement: ff1b5e5403750af91e28b04a6f727092a1dedba5
+  - Reseller route + contract enforcement: 9183def6d0561d04237c34a9e3d566f60d82301b
+  - Parent profile Back behavior: bf3dd781be03444a1b6eb955d587a06ddc7a02aa
+  - Supplier dashboard per-route card gate: 82299be9609ea36e103ad809dcb83ec875efa65a
+  - Progress handoff: pending
+- **Contract coverage:** Parent + Own + Supplier + Reseller-এর 25টি বর্তমান primary screen route-এর contract আছে। Utility route (app switcher/sign-out) screen page নয়; সেগুলো action destination হিসেবে থাকে।
+- **Remaining work:**
+  - Parent global overview, people management ও activity screens-এর internal content/header/action contract source অনুযায়ী পূর্ণ করা।
+  - Feature screen-এ route context/title ও action IDs runtime-এ ব্যবহার করা; event dispatch এখনো বাস্তব analytics/audit sink-এ wired নয়।
+  - Route destination resolver থেকে navigation dispatch একক করা; existing Activity start এবং in-Activity content callback-গুলো ধাপে ধাপে migrate করতে হবে, duplicate back stack তৈরি করা যাবে না।
+  - Parent/Business feature screens-এর visual refresh, accessibility, responsive layouts ও state handling অব্যাহত রাখা।
+  - Supabase RLS/RPC/Edge Function authorization আলাদা backend task; Android client route guard server authorization-এর বিকল্প নয়।
+- **Next agent task:** Legacy feature screen UI migration-এ বড় coherent batch নাও: প্রথমে Supplier legacy screens (SupplierManagementActivity, SupplierCatalogActivity, SupplierOrdersActivity, SupplierFinanceActivity) এবং Parent People/Activity/Global Overview-এর existing UI inspect করে central design tokens, full-page header, responsive spacing, 48dp controls ও state presentation-এ migrate করো। Existing repository/controller/business logic এবং feature permission guard অক্ষুণ্ণ রাখবে।
+- **Validation note:** কোনো build, test, compile, lint, audit, verification, database বা runtime operation চালানো হয়নি। Status CODE_WRITTEN_NOT_TESTED।
