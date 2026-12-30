@@ -660,16 +660,29 @@ class OwnBusinessWorkspaceActivity : Activity() {
     @Deprecated("Legacy activity result API retained for minSdk 23 compatibility")
     override fun onActivityResult(requestCode: Int, resultCode: Int, data: Intent?) {
         super.onActivityResult(requestCode, resultCode, data)
-        if (requestCode != REQUEST_PRODUCT_IMAGE || resultCode != RESULT_OK) return
+        if (resultCode != RESULT_OK) return
         val uri = data?.data ?: return
-        scope.launch {
-            try {
-                val bytes = withContext(Dispatchers.IO) {
-                    OwnProductImageContentReader(contentResolver).readJpeg(uri)
+        when (requestCode) {
+            REQUEST_PRODUCT_IMAGE -> scope.launch {
+                try {
+                    val bytes = withContext(Dispatchers.IO) {
+                        OwnProductImageContentReader(contentResolver).readJpeg(uri)
+                    }
+                    productController.uploadImage(bytes)
+                } catch (failure: Exception) {
+                    notice.text = failure.message ?: "ছবি পড়া যায়নি।"
                 }
-                productController.uploadImage(bytes)
-            } catch (failure: Exception) {
-                notice.text = failure.message ?: "ছবি পড়া যায়নি।"
+            }
+            REQUEST_STATEMENT_CSV -> {
+                if (!allowed(AdminAction.MANAGE_FINANCE)) return
+                scope.launch {
+                    try {
+                        val selected = withContext(Dispatchers.IO) { readStatementCsv(uri) }
+                        statementImportView?.setSelectedFile(selected.first, selected.second)
+                    } catch (failure: Exception) {
+                        notice.text = failure.message ?: "CSV ফাইল পড়া যায়নি।"
+                    }
+                }
             }
         }
     }
@@ -709,6 +722,7 @@ class OwnBusinessWorkspaceActivity : Activity() {
 
     private companion object {
         const val REQUEST_PRODUCT_IMAGE = 4107
+        const val REQUEST_STATEMENT_CSV = 4108
         val INK = AdminDesignTokens.light.textPrimary
         val MUTED = AdminDesignTokens.light.textSecondary
     }
