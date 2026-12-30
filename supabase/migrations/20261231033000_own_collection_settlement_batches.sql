@@ -24,6 +24,7 @@ alter table own_business.customer_refunds
 create table if not exists own_business.customer_collection_settlements (
   id uuid primary key default gen_random_uuid(),
   request_id uuid not null unique,
+  request_fingerprint text not null check (length(request_fingerprint) = 32),
   settlement_type text not null check (settlement_type in ('cod_courier', 'bank', 'mobile_wallet')),
   provider text not null check (length(btrim(provider)) between 1 and 120),
   batch_reference text not null check (length(btrim(batch_reference)) between 1 and 200),
@@ -110,6 +111,7 @@ declare
   v_gross numeric(14,2) := 0;
   v_expected numeric(14,2);
   v_variance numeric(14,2);
+  v_fingerprint text;
   v_settlement_id uuid;
   v_existing own_business.customer_collection_settlements%rowtype;
   v_item record;
@@ -142,10 +144,27 @@ begin
       using errcode = '22023';
   end if;
 
+  select md5(jsonb_build_object(
+    'settlement_type', p_settlement_type,
+    'provider', v_provider,
+    'batch_reference', v_reference,
+    'fee_amount', p_fee_amount,
+    'actual_received_amount', p_actual_received_amount,
+    'reason', v_reason,
+    'items', (
+      select jsonb_agg(jsonb_build_object(
+        'collection_id', btrim(item->>'collection_id'),
+        'allocated_amount', (item->>'allocated_amount')::numeric(14,2)
+      ) order by item->>'collection_id')
+      from jsonb_array_elements(p_items) item
+    )
+  )::text) into v_fingerprint;
+
   select * into v_existing from own_business.customer_collection_settlements
   where request_id = p_request_id;
   if found then
-    if v_existing.settlement_type <> p_settlement_type
+    if v_existing.request_fingerprint <> v_fingerprint
+       or v_existing.settlement_type <> p_settlement_type
        or v_existing.provider <> v_provider
        or v_existing.batch_reference <> v_reference
        or v_existing.fee_amount <> p_fee_amount
@@ -188,11 +207,11 @@ begin
   v_variance := p_actual_received_amount - v_expected;
 
   insert into own_business.customer_collection_settlements(
-    request_id, settlement_type, provider, batch_reference,
+    request_id, request_fingerprint, settlement_type, provider, batch_reference,
     gross_allocated_amount, fee_amount, expected_net_amount,
     actual_received_amount, variance, reason, actor_id
   ) values (
-    p_request_id, p_settlement_type, v_provider, v_reference,
+    p_request_id, v_fingerprint, p_settlement_type, v_provider, v_reference,
     v_gross, p_fee_amount, v_expected, p_actual_received_amount,
     v_variance, v_reason, auth.uid()
   ) returning id into v_settlement_id;
