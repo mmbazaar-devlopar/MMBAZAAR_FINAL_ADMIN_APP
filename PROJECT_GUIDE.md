@@ -61,7 +61,6 @@ Reseller নিজের channel-এ customer order সংগ্রহ করে
 
 Order Management সর্বোচ্চ independence priority। প্রতিটি feature/sub-feature-এর domain responsibility, UI state, data contract, permission ও change boundary আলাদা রাখতে হবে। Shared code কেবল explicit stable contract দিয়ে। Sector-এর হিসাব/ownership/permission মিশবে না।
 
-Dashboard-এর existing calculation, query বা UI ব্যবহারকারীর আলাদা স্পষ্ট অনুমতি ছাড়া পরিবর্তন করা যাবে না।
 
 ## 6. Codebase ও implementation discipline
 
