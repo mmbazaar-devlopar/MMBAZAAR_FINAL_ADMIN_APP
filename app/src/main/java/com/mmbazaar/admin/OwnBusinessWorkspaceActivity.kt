@@ -25,6 +25,8 @@ import com.mmbazaar.admin.feature.ownbusiness.dashboard.presentation.OwnDashboar
 import com.mmbazaar.admin.feature.ownbusiness.dashboard.presentation.OwnDashboardView
 import com.mmbazaar.admin.feature.ownbusiness.orders.presentation.OwnOrdersView
 import com.mmbazaar.admin.feature.ownbusiness.orders.presentation.OwnOrdersController
+import com.mmbazaar.admin.feature.ownbusiness.orders.presentation.OwnOrderIntakeController
+import com.mmbazaar.admin.feature.ownbusiness.orders.presentation.OwnOrderIntakeView
 import com.mmbazaar.admin.feature.ownbusiness.customers.presentation.OwnCustomerController
 import com.mmbazaar.admin.feature.ownbusiness.customers.presentation.OwnCustomerView
 import com.mmbazaar.admin.feature.ownbusiness.finance.presentation.OwnFinanceController
@@ -58,6 +60,7 @@ class OwnBusinessWorkspaceActivity : Activity() {
     private var financeView: OwnFinanceView? = null
     private var dashboardView: OwnDashboardView? = null
     private var ordersView: OwnOrdersView? = null
+    private var orderIntakeView: OwnOrderIntakeView? = null
     private var customerView: OwnCustomerView? = null
 
     private val app get() = application as AdminApplication
@@ -87,6 +90,13 @@ class OwnBusinessWorkspaceActivity : Activity() {
     }
     private val ordersController by lazy {
         OwnOrdersController(requireNotNull(app.ownOrderRepository), scope)
+    }
+    private val orderIntakeController by lazy {
+        OwnOrderIntakeController(
+            requireNotNull(app.ownProductRepository),
+            requireNotNull(app.ownOrderRepository),
+            scope
+        )
     }
     private val customerController by lazy {
         OwnCustomerController(requireNotNull(app.ownCustomerRepository), scope)
@@ -179,6 +189,9 @@ class OwnBusinessWorkspaceActivity : Activity() {
         if (routeAllowed("own.orders.list")) {
             drawerItem(content, "অর্ডার ব্যবস্থাপনা", "own.orders.list") { drawer.dismiss(); showOrders() }
         }
+        if (routeAllowed("own.orders.create")) {
+            drawerItem(content, "নতুন অর্ডার তৈরি", "own.orders.create") { drawer.dismiss(); showOrderIntake() }
+        }
         if (routeAllowed("own.customers.list")) {
             drawerItem(content, "গ্রাহক তালিকা", "own.customers.list") { drawer.dismiss(); showCustomers() }
         }
@@ -268,6 +281,7 @@ class OwnBusinessWorkspaceActivity : Activity() {
         scope.launch { purchaseController.state.collect { purchaseView?.render(it) } }
         scope.launch { financeController.state.collect { financeView?.render(it) } }
         scope.launch { ordersController.state.collect { ordersView?.render(it) } }
+        scope.launch { orderIntakeController.state.collect { orderIntakeView?.render(it) } }
         scope.launch { customerController.state.collect { customerView?.render(it) } }
     }
 
@@ -368,11 +382,42 @@ class OwnBusinessWorkspaceActivity : Activity() {
             override fun loadLifecycle(orderId: String) = ordersController.loadLifecycle(orderId)
             override fun transitionStatus(orderId: String, nextStatus: String, reason: String) =
                 ordersController.transitionStatus(orderId, nextStatus, reason)
-        }, canConsumeStock = allowed(AdminAction.MANAGE_PRODUCTS))
+            override fun createOrder() = showOrderIntake()
+        }, canConsumeStock = allowed(AdminAction.MANAGE_PRODUCTS),
+            canCreateOrder = allowed(AdminAction.MANAGE_PRODUCTS))
         ordersView = view
         body.addView(view, fill())
         notice.text = "শুধু নিশ্চিত Own product ownership-যুক্ত অর্ডার"
         ordersController.load()
+    }
+
+    private fun showOrderIntake() {
+        if (!allowed(AdminAction.MANAGE_ORDERS) || !allowed(AdminAction.MANAGE_PRODUCTS)) return
+        body.removeAllViews()
+        val view = OwnOrderIntakeView(this, object : OwnOrderIntakeView.Actions {
+            override fun loadProducts() = orderIntakeController.loadProducts()
+            override fun addLine(productId: String, quantity: String) =
+                orderIntakeController.addLine(productId, quantity)
+            override fun removeLine(productId: String) =
+                orderIntakeController.removeLine(productId)
+            override fun submit(
+                customerName: String,
+                phone: String,
+                address: String,
+                notes: String,
+                paymentMethod: String
+            ) = orderIntakeController.submit(
+                customerName, phone, address, notes, paymentMethod
+            )
+            override fun cancel() {
+                orderIntakeController.clearResult()
+                showOrders()
+            }
+        })
+        orderIntakeView = view
+        body.addView(view, fill())
+        notice.text = "নিজস্ব পণ্য snapshot দিয়ে নতুন Own Business অর্ডার"
+        orderIntakeController.loadProducts()
     }
 
     private fun showCustomers() {
