@@ -35,6 +35,10 @@ data class OwnFinanceState(
     val cashDrawerOverview: OwnCashDrawerOverview? = null,
     val cashDrawerError: String? = null,
     val cashDrawerNotice: String? = null,
+    val cashMovementSaving: Boolean = false,
+    val cashMovementError: String? = null,
+    val cashMovementRetryRequestId: String? = null,
+    val cashMovementRetryFingerprint: String? = null,
     val query: String = "", val collectionQuery: String = "", val error: String? = null, val notice: String? = null,
     val hasMore: Boolean = true
 ) {
@@ -290,6 +294,55 @@ class OwnFinanceController(private val repository: OwnExpenseRepository, private
                     cashDrawerSaving = false,
                     cashDrawerOverview = overview ?: mutable.value.cashDrawerOverview,
                     cashDrawerError = failure.message ?: "Cash drawer খোলা যায়নি।"
+                )
+            }
+        }
+    }
+
+    fun recordCashMovement(eventType: String, amountText: String, reason: String) {
+        val current = mutable.value
+        val session = current.cashDrawerOverview?.activeSession ?: return
+        if (current.cashMovementSaving || session.status != "open") return
+        val amount = runCatching { BigDecimal(amountText.trim()) }.getOrNull()
+        val cleanReason = reason.trim()
+        if (eventType !in setOf("cash_in", "cash_out") ||
+            amount == null || amount <= BigDecimal.ZERO || amount.scale() > 2 ||
+            cleanReason.isBlank()
+        ) {
+            mutable.value = current.copy(cashMovementError = "Positive amount ও movement reason আবশ্যক।")
+            return
+        }
+        val fingerprint = "${session.sessionId}|$eventType|${amount.toPlainString()}|$cleanReason"
+        val requestId = if (current.cashMovementRetryFingerprint == fingerprint) {
+            current.cashMovementRetryRequestId ?: java.util.UUID.randomUUID().toString()
+        } else java.util.UUID.randomUUID().toString()
+        mutable.value = current.copy(
+            cashMovementSaving = true,
+            cashMovementError = null,
+            cashMovementRetryFingerprint = fingerprint,
+            cashMovementRetryRequestId = requestId
+        )
+        scope.launch {
+            try {
+                repository.recordCashMovement(requestId, session.sessionId, eventType, amount, cleanReason)
+                val overview = repository.fetchCashDrawerOverview()
+                mutable.value = mutable.value.copy(
+                    cashMovementSaving = false,
+                    cashMovementError = null,
+                    cashMovementRetryFingerprint = null,
+                    cashMovementRetryRequestId = null,
+                    cashDrawerOverview = overview,
+                    cashDrawerNotice = if (eventType == "cash_in") "Cash-in movement সংরক্ষিত হয়েছে。" else "Cash-out movement সংরক্ষিত হয়েছে।"
+                )
+            } catch (cancelled: CancellationException) {
+                mutable.value = mutable.value.copy(cashMovementSaving = false)
+                throw cancelled
+            } catch (failure: Exception) {
+                val overview = runCatching { repository.fetchCashDrawerOverview() }.getOrNull()
+                mutable.value = mutable.value.copy(
+                    cashMovementSaving = false,
+                    cashMovementError = failure.message ?: "Cash movement সংরক্ষণ হয়নি। একই তথ্য দিয়ে retry করুন।",
+                    cashDrawerOverview = overview ?: mutable.value.cashDrawerOverview
                 )
             }
         }
