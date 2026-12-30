@@ -62,16 +62,14 @@ class SupplierFinanceActivity : Activity() {
     }
 
     private fun buildScreen() {
-        window.statusBarColor = INK
-        window.navigationBarColor = INK
+        window.statusBarColor = BACKGROUND
+        window.navigationBarColor = BACKGROUND
         val root = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
-            setPadding(dp(16), dp(12), dp(16), dp(8))
+            setPadding(dp(16), dp(8), dp(16), dp(8))
             setBackgroundColor(BACKGROUND)
         }
-        addMmBazaarBrandHeader(root)
-        root.addView(text("MM BAZAAR  /  SUPPLIER BUSINESS", 12f, MUTED))
-        root.addView(text("Supplier Finance", 24f, INK, true))
+        root.addView(SupplierBusinessNavigation.header(this, "Supplier Finance"))
         root.addView(text(
             "Earned Profit, Supplier Receivable, প্রকৃত Remittance এবং Delivery Expense আলাদা লেজারে দেখানো হয়। Supplier-collected COD এখানে Cash Received বা Revenue নয়।",
             12f, MUTED
