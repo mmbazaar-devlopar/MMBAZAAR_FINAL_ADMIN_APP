@@ -706,3 +706,37 @@ Blueprint-এ থাকা অন্য feature-ও বাধ্যতামূ�
   - No build, test, compile, lint, audit, verification, migration execution or runtime operation was performed.
 - **Blockers / approvals:** No new business policy added beyond the explicitly configurable reservation TTL default (30 minutes) and the separation of reserve/release/consume operations. Status transition and partial fulfilment policy remain unresolved implementation tasks, not blockers to this stock reservation slice.
 - **Next agent task:** Implement the Own-only reservation read model and order-detail timeline, including reservation status, expiry, actor-safe event history and available/reserved stock projection. Keep all reads behind order/product permissions and do not expose raw auth or customer secrets. Then continue with guarded Own order status transitions as a separate transactional contract. Do not run build/test/check/audit/verification.
+
+
+## 29. Own Business reservation timeline and availability read model
+
+- **Updated at:** 2026-12-31 02:35 +06:00
+- **Status:** CODE_WRITTEN_NOT_TESTED
+- **Epic / Feature:** E05 Inventory + E06 OMS; Own reservation visibility and traceability
+- **Implemented in this batch:**
+  - Added a permission-gated read-only Postgres projection for a single Own order's reservation rows, lifecycle events and per-product on-hand/reserved/available quantities.
+  - Reservation status is presented as expired when its active expiry timestamp has elapsed, without mutating the ledger during a read.
+  - Added an authenticated public RPC wrapper; private implementation execution is restricted to authenticated callers and the function checks Own order-management permission.
+  - Added typed Android models for reservation entries, events, stock availability and the combined snapshot.
+  - Added repository JSON mapping for reservation history and availability; the UI does not query Own/Supplier/Reseller base tables directly.
+  - Added controller loading, per-order snapshot cache and isolated error state.
+  - Added an inline reservation timeline and available-stock projection to each Own order card, including event type, quantity, timestamp, reason and a shortened actor reference.
+- **Changed files:**
+  - `supabase/migrations/20261231011000_own_order_stock_reservation_read_model.sql`
+  - `app/src/main/java/com/mmbazaar/admin/feature/ownbusiness/orders/domain/OwnOrderContracts.kt`
+  - `app/src/main/java/com/mmbazaar/admin/feature/ownbusiness/orders/data/SupabaseOwnOrderRepository.kt`
+  - `app/src/main/java/com/mmbazaar/admin/feature/ownbusiness/orders/presentation/OwnOrdersController.kt`
+  - `app/src/main/java/com/mmbazaar/admin/feature/ownbusiness/orders/presentation/OwnOrdersView.kt`
+  - `app/src/main/java/com/mmbazaar/admin/OwnBusinessWorkspaceActivity.kt`
+  - `docs/AGENT_PROGRESS_AND_HANDOFF_BN.md`
+- **Commit SHAs:**
+  - Read model migration: `a5402e10d6917e1ad8096b8546614603dee70639`
+  - Domain models: `9d9f8f9daec99724e6fc3bf2a55bd617a9587706`
+  - Repository mapping: `37992a1aa995b1662c65fed78bf5c4b29f327b7d`
+  - Controller: `69f20e721eb6c17e838e0650645bf95242cd4f26`
+  - Order timeline UI: `4ed5865b7150206d363ae252a967ee2c51593ce9`
+  - Workspace wiring: `88e8740efa035b33cd19276def79f09257a779dc`
+  - Progress handoff: pending
+- **Remaining work:** The order status field is still a legacy source snapshot and is not changed by reservation actions. The OMS state machine, order intake, confirmation, pick/pack/QC, dispatch/shipment, cancellation/reversal, return/refund and partial fulfilment remain unimplemented or partial.
+- **Blockers / approvals:** None for the read-only reservation timeline. No lifecycle or refund policy was inferred.
+- **Next agent task:** Implement the Own Business order lifecycle state machine as a separately permission-gated transactional contract: persist append-only transition events, enforce explicit allowed transitions and expected-current-status concurrency, and expose a transition preview/read projection. Do not couple status transitions to stock consumption, payment collection or delivery completion unless an explicit workflow contract does so. Do not run build/test/check/audit/verification.
