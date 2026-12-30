@@ -63,7 +63,10 @@ object AdminAccessPolicy {
                 // A verified, explicitly unblocked Admin has full Admin-App navigation access.
                 // Backend RLS/RPC policies remain authoritative for every data operation.
                 if (principal.isBlocked != false) return false
-                return true
+                return action !in setOf(
+                    AdminAction.MANAGE_SUPPLIER_ACCOUNTING,
+                    AdminAction.ACCESS_RESELLER
+                )
             }
             is AdminPrincipal.StaffAccount -> {
                 // NULL is denied here, even though the legacy server helper treats it active.

@@ -37,7 +37,7 @@ class OwnProductRepositoryTest {
 
     @Test
     fun fetchReadsOnlyOwnCatalogueProjectionAndUsesRangePagination() = runBlocking {
-        val gateway = FakeGateway(ArrayDeque(listOf(SupabaseHttpResponse(200, productObject()))))
+        val gateway = FakeGateway(ArrayDeque(listOf(SupabaseHttpResponse(200, productRows()))))
         val repository = SupabaseOwnProductRepository(gateway)
 
         val products = repository.fetchProducts()
@@ -97,7 +97,7 @@ class OwnProductRepositoryTest {
     @Test
     fun updateChangesOnlyCatalogueFieldsAndEncodesProductId() = runBlocking {
         val gateway = FakeGateway(
-            ArrayDeque(listOf(SupabaseHttpResponse(200, productRows())))
+            ArrayDeque(listOf(SupabaseHttpResponse(200, productObject())))
         )
         val repository = SupabaseOwnProductRepository(gateway)
 

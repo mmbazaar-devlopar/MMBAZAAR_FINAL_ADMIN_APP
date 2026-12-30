@@ -228,6 +228,7 @@ class SupabaseAuthClientTest {
             """{"access_token":"access","refresh_token":"refresh","expires_in":0,"user":{"id":"u-1"}}""",
             """{"access_token":"access","refresh_token":"refresh","expires_at":999,"user":{"id":"u-1"}}""",
             """{"access_token":"access","refresh_token":"refresh","expires_in":1.5,"user":{"id":"u-1"}}""",
+            """{"access_token":"access","refresh_token":"refresh","expires_in":9223372036854775807,"user":{"id":"u-1"}}""",
             """{"access_token":"access","refresh_token":"refresh","expires_in":9223372036854775808,"user":{"id":"u-1"}}""",
             """{"access_token":"access","refresh_token":"refresh","expires_in":"3600","user":{"id":"u-1"}}""",
             """{"access_token":"access","refresh_token":"refresh","expires_at":1000.5,"user":{"id":"u-1"}}""",
@@ -245,7 +246,7 @@ class SupabaseAuthClientTest {
                 client.signIn("admin@example.com", "secret")
             }.exceptionOrNull()
 
-            assertTrue(failure is IllegalArgumentException)
+            assertTrue("Invalid token lifetime must be rejected as IllegalArgumentException for " + body + ", got " + failure?.javaClass?.name, failure is IllegalArgumentException)
             assertNull(store.stored)
         }
     }

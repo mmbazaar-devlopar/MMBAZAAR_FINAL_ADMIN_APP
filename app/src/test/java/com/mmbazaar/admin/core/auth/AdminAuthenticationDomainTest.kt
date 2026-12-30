@@ -99,7 +99,8 @@ class AdminAuthenticationDomainTest {
                 action in setOf(
                     AdminAction.MANAGE_PRODUCTS,
                     AdminAction.MANAGE_ORDERS,
-                    AdminAction.MANAGE_USERS
+                    AdminAction.MANAGE_USERS,
+                    AdminAction.MANAGE_FINANCE
                 ),
                 AdminAccessPolicy.allows(manager, action)
             )
