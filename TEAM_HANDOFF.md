@@ -36,5 +36,5 @@ Append new entries in reverse chronological order. Do not use this file as a sub
 - Contract and ownership notes: Uses only existing Own-attributed `OwnOrder` projection; shows latest five by ISO timestamp, customer, status and stored order amount. Explicitly labels amount as stored order value, not cash received, revenue or profit. No backend or cross-sector files changed.
 - Checks run and exact results: Source re-fetched and inspected after writes; no tests/build/lint run under the current owner no-verification instruction. Status: CODE COMPLETE / NOT VERIFIED.
 - Known limitations / blockers: Existing `fetchOrders()` projection availability and its upstream pagination remain unchanged; this panel reflects the orders supplied by that repository.
-- PR: Pending creation.
+- PR: https://github.com/mmbazaar-devlopar/MMBAZAAR_FINAL_ADMIN_APP/pull/1 (draft; awaiting review/CI).
 - Next owner action: Chat 5 review scope and request any required correction; do not merge without required CI/review evidence.
