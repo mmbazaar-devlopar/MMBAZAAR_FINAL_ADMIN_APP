@@ -394,6 +394,12 @@ class ResellerBusinessActivity : Activity() {
             settlementView = ResellerSettlementView(
                 context = this,
                 reload = { settlementController.load() },
+                recordPayout = { requestId, resellerId, amount, method, reference, note ->
+                    settlementController.recordPayout(requestId, resellerId, amount, method, reference, note)
+                },
+                allocatePayout = { requestId, payoutId, payableId, amount ->
+                    settlementController.allocatePayout(requestId, payoutId, payableId, amount)
+                },
                 submitDispute = { payableId, payoutId, subject, description ->
                     settlementController.submitDispute(payableId, payoutId, subject, description)
                 },
