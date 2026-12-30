@@ -27,6 +27,9 @@ import com.mmbazaar.admin.feature.ownbusiness.finance.domain.OwnStatementCollisi
 import com.mmbazaar.admin.feature.ownbusiness.finance.domain.OwnStatementCollisionGroup
 import com.mmbazaar.admin.feature.ownbusiness.finance.domain.OwnStatementCollisionResolutionEvent
 import com.mmbazaar.admin.feature.ownbusiness.finance.domain.OwnStatementEvidence
+import com.mmbazaar.admin.feature.ownbusiness.finance.domain.OwnStatementEvidenceEvent
+import com.mmbazaar.admin.feature.ownbusiness.finance.domain.OwnStatementEvidenceRetentionPolicy
+import com.mmbazaar.admin.feature.ownbusiness.finance.domain.OwnStatementEvidenceRetentionEvent
 import org.json.JSONArray
 import org.json.JSONObject
 import java.math.BigDecimal
@@ -877,8 +880,27 @@ class SupabaseOwnExpenseRepository(
         return signed
     }
 
-    private fun mapStatementEvidence(row: JSONObject): OwnStatementEvidence =
-        OwnStatementEvidence(
+    private fun mapStatementEvidence(row: JSONObject): OwnStatementEvidence {
+        val eventRows = row.optJSONArray("events") ?: JSONArray()
+        val events = buildList {
+            for (index in 0 until eventRows.length()) {
+                val event = eventRows.optJSONObject(index) ?: continue
+                val id = event.optString("event_id").trim()
+                if (id.isBlank()) continue
+                add(
+                    OwnStatementEvidenceEvent(
+                        eventId = id,
+                        eventType = event.optString("event_type").trim(),
+                        previousStatus = event.optString("previous_status").trim(),
+                        newStatus = event.optString("new_status").trim(),
+                        note = event.optString("note").trim(),
+                        actorId = event.optString("actor_id").trim(),
+                        createdAt = event.optString("created_at").trim()
+                    )
+                )
+            }
+        }
+        return OwnStatementEvidence(
             evidenceId = row.optString("evidence_id").trim(),
             importId = row.optString("import_id").trim(),
             collisionGroupFingerprint = row.optString("collision_group_fingerprint").trim()
@@ -892,8 +914,116 @@ class SupabaseOwnExpenseRepository(
             description = row.optString("description").trim(),
             sha256VerifiedAt = row.optString("sha256_verified_at").trim(),
             submittedBy = row.optString("submitted_by").trim(),
-            createdAt = row.optString("created_at").trim()
+            createdAt = row.optString("created_at").trim(),
+            status = row.optString("status", "submitted").trim(),
+            archivedAt = row.optString("archived_at").trim(),
+            events = events
         )
+    }
+
+    override suspend fun reviewStatementEvidence(
+        requestId: String,
+        evidenceId: String,
+        expectedStatus: String,
+        decision: String,
+        reason: String
+    ) {
+        require(decision in setOf("accepted", "rejected") && expectedStatus == "submitted")
+        require(reason.trim().length in 4..2000)
+        changeStatementEvidenceStatus(
+            "/rest/v1/rpc/admin_review_own_statement_evidence",
+            JSONObject().put("p_request_id", requestId).put("p_evidence_id", evidenceId)
+                .put("p_expected_status", expectedStatus).put("p_decision", decision)
+                .put("p_reason", reason.trim())
+        )
+    }
+
+    override suspend fun archiveStatementEvidence(
+        requestId: String,
+        evidenceId: String,
+        expectedStatus: String,
+        reason: String
+    ) {
+        require(expectedStatus in setOf("accepted", "rejected") && reason.trim().length in 10..2000)
+        changeStatementEvidenceStatus(
+            "/rest/v1/rpc/admin_archive_own_statement_evidence",
+            JSONObject().put("p_request_id", requestId).put("p_evidence_id", evidenceId)
+                .put("p_expected_status", expectedStatus).put("p_reason", reason.trim())
+        )
+    }
+
+    override suspend fun restoreStatementEvidence(requestId: String, evidenceId: String, reason: String) {
+        require(reason.trim().length in 10..2000)
+        changeStatementEvidenceStatus(
+            "/rest/v1/rpc/admin_restore_own_statement_evidence",
+            JSONObject().put("p_request_id", requestId).put("p_evidence_id", evidenceId)
+                .put("p_reason", reason.trim())
+        )
+    }
+
+    private suspend fun changeStatementEvidenceStatus(path: String, body: JSONObject) {
+        require(runCatching { java.util.UUID.fromString(body.optString("p_request_id")) }.isSuccess)
+        val response = gateway.executeAuthenticated(
+            AuthenticatedSupabaseRequest("POST", path, body.toString())
+        )
+        requireSuccess(response.statusCode)
+    }
+
+    override suspend fun fetchStatementEvidenceRetentionPolicy(): OwnStatementEvidenceRetentionPolicy {
+        val response = gateway.executeAuthenticated(
+            AuthenticatedSupabaseRequest("POST", "/rest/v1/rpc/admin_get_own_statement_evidence_retention_policy", "{}")
+        )
+        requireSuccess(response.statusCode)
+        val root = JSONObject(response.body)
+        val rawDays = root.opt("retention_days")
+        val eventRows = root.optJSONArray("events") ?: JSONArray()
+        val events = buildList {
+            for (index in 0 until eventRows.length()) {
+                val event = eventRows.optJSONObject(index) ?: continue
+                val id = event.optString("event_id").trim()
+                if (id.isBlank()) continue
+                val previous = event.opt("previous_retention_days")
+                add(
+                    OwnStatementEvidenceRetentionEvent(
+                        eventId = id,
+                        previousRetentionDays = if (previous is Number) previous.toInt() else null,
+                        newRetentionDays = event.optInt("new_retention_days", 0),
+                        reason = event.optString("reason").trim(),
+                        actorId = event.optString("actor_id").trim(),
+                        createdAt = event.optString("created_at").trim()
+                    )
+                )
+            }
+        }
+        return OwnStatementEvidenceRetentionPolicy(
+            configured = root.optBoolean("configured"),
+            retentionDays = if (rawDays is Number) rawDays.toInt() else null,
+            updatedAt = root.optString("updated_at").trim(),
+            updatedBy = root.optString("updated_by").trim(),
+            changeReason = root.optString("change_reason").trim(),
+            events = events,
+            automaticDeletionEnabled = root.optBoolean("automatic_deletion_enabled", false)
+        )
+    }
+
+    override suspend fun setStatementEvidenceRetentionPolicy(
+        requestId: String,
+        retentionDays: Int,
+        reason: String
+    ) {
+        require(runCatching { java.util.UUID.fromString(requestId) }.isSuccess)
+        require(retentionDays in 1..36500 && reason.trim().length in 10..2000)
+        val response = gateway.executeAuthenticated(
+            AuthenticatedSupabaseRequest(
+                "POST",
+                "/rest/v1/rpc/admin_set_own_statement_evidence_retention_policy",
+                JSONObject().put("p_request_id", requestId)
+                    .put("p_retention_days", retentionDays)
+                    .put("p_reason", reason.trim()).toString()
+            )
+        )
+        requireSuccess(response.statusCode)
+    }
 
     private fun requireSuccess(status: Int) {
         if (status !in 200..299) throw SupabaseHttpException(status)
