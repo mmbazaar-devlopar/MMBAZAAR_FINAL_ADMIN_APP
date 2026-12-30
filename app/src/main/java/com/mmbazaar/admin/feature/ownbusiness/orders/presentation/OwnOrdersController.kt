@@ -17,6 +17,8 @@ import com.mmbazaar.admin.feature.ownbusiness.orders.domain.OwnCustomerReturnLin
 import com.mmbazaar.admin.feature.ownbusiness.orders.domain.OwnCustomerReturnQcLineRequest
 import com.mmbazaar.admin.feature.ownbusiness.orders.domain.OwnOrderRefundEligibilitySnapshot
 import com.mmbazaar.admin.feature.ownbusiness.orders.domain.OwnCustomerRefundRequest
+import com.mmbazaar.admin.feature.ownbusiness.orders.domain.OwnCustomerCollectionRecordRequest
+import com.mmbazaar.admin.feature.ownbusiness.finance.domain.OwnCollectionOutcomeUnknownException
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -73,6 +75,10 @@ data class OwnOrdersState(
     val refundActionMessage: String? = null,
     val refundActionError: String? = null,
     val refundRetryRequest: OwnCustomerRefundRequest? = null,
+    val collectionActionOrderId: String? = null,
+    val collectionActionMessage: String? = null,
+    val collectionActionError: String? = null,
+    val collectionRetryRequest: OwnCustomerCollectionRecordRequest? = null,
     val error: String? = null
 ) {
     val visibleOrders: List<OwnOrder>
@@ -297,6 +303,74 @@ class OwnOrdersController(
                     refundEligibilityLoadingOrderId = null,
                     refundEligibilityErrors = current.refundEligibilityErrors +
                         (orderId to (failure.message ?: "Refund eligibility লোড করা যায়নি।"))
+                )
+            }
+        }
+    }
+
+    fun recordCustomerCollection(
+        orderId: String,
+        amountText: String,
+        method: String,
+        transactionReference: String,
+        note: String
+    ) {
+        val amount = runCatching { java.math.BigDecimal(amountText.trim()) }.getOrNull()
+        val current = mutableState.value
+        if (current.collectionActionOrderId != null || amount == null ||
+            amount <= java.math.BigDecimal.ZERO || amount.scale() > 2 ||
+            method.trim().isBlank() || transactionReference.trim().isBlank()
+        ) {
+            mutableState.value = current.copy(
+                collectionActionError = "Positive actual amount, payment method এবং transaction reference আবশ্যক।"
+            )
+            return
+        }
+        val previous = current.collectionRetryRequest
+        val matches = previous != null &&
+            previous.amount == amount &&
+            previous.method == method.trim() &&
+            previous.transactionReference == transactionReference.trim() &&
+            previous.note == note.trim()
+        val request = if (matches) requireNotNull(previous) else OwnCustomerCollectionRecordRequest(
+            requestId = UUID.randomUUID().toString(),
+            amount = amount,
+            method = method.trim(),
+            transactionReference = transactionReference.trim(),
+            note = note.trim()
+        )
+        mutableState.value = current.copy(
+            collectionActionOrderId = orderId,
+            collectionActionMessage = null,
+            collectionActionError = null,
+            collectionRetryRequest = request
+        )
+        scope.launch {
+            try {
+                repository.recordOwnCustomerCollection(orderId, request)
+                val eligibility = repository.fetchOwnOrderRefundEligibility(orderId)
+                val detail = repository.fetchOrderDetail(orderId)
+                val latest = mutableState.value
+                mutableState.value = latest.copy(
+                    collectionActionOrderId = null,
+                    collectionActionMessage = "প্রকৃত customer collection append-only Own ledger-এ সংরক্ষিত হয়েছে।",
+                    collectionActionError = null,
+                    collectionRetryRequest = null,
+                    refundEligibility = latest.refundEligibility + (orderId to eligibility),
+                    orderDetails = latest.orderDetails + (orderId to detail)
+                )
+            } catch (cancelled: CancellationException) {
+                mutableState.value = mutableState.value.copy(collectionActionOrderId = null)
+                throw cancelled
+            } catch (failure: Exception) {
+                val unknown = failure is OwnCollectionOutcomeUnknownException ||
+                    failure is java.io.IOException
+                mutableState.value = mutableState.value.copy(
+                    collectionActionOrderId = null,
+                    collectionActionMessage = null,
+                    collectionActionError = if (unknown) {
+                        "Collection request commit হয়েছে কি না নিশ্চিত নয়। একই তথ্য দিয়ে একই request ID পুনরায় ব্যবহার করুন।"
+                    } else failure.message ?: "Customer collection সংরক্ষণ করা যায়নি।"
                 )
             }
         }
