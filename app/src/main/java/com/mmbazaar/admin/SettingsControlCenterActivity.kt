@@ -1,6 +1,7 @@
 package com.mmbazaar.admin
 
 import android.app.Activity
+import android.app.AlertDialog
 import android.content.Intent
 import android.graphics.Typeface
 import android.os.Bundle
@@ -13,6 +14,14 @@ import android.widget.EditText
 import android.widget.LinearLayout
 import android.widget.ScrollView
 import android.widget.TextView
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.cancel
+import kotlinx.coroutines.launch
+import java.time.Instant
+import java.time.ZoneId
+import java.time.format.DateTimeFormatter
 import com.mmbazaar.admin.core.design.AdminDesignTokens
 import com.mmbazaar.admin.core.navigation.AdminRouteRegistry
 import com.mmbazaar.admin.feature.settings.SettingsCategoryRegistry
@@ -21,6 +30,7 @@ import com.mmbazaar.admin.feature.settings.SettingsCategoryRegistry.Category
 import com.mmbazaar.admin.feature.settings.SettingsCategoryRegistry.Scope
 import com.mmbazaar.admin.feature.settings.SettingsCategoryRegistry.SettingDefinition
 import com.mmbazaar.admin.core.auth.AdminSessionState
+import com.mmbazaar.admin.core.auth.AdminSessionInfo
 import com.mmbazaar.admin.core.security.AdminAccessPolicy
 import com.mmbazaar.admin.core.security.AdminPrincipal
 
@@ -31,6 +41,13 @@ class SettingsControlCenterActivity : Activity() {
     private lateinit var content: LinearLayout
     private lateinit var search: EditText
     private var selectedCategory: Category? = null
+    private val activityScope = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate)
+    private var sessionInfo: AdminSessionInfo? = null
+    private var sessionInfoLoaded = false
+    private var sessionInfoLoading = false
+    private var sessionInfoError: String? = null
+    private var sessionActionLoading = false
+    private var sessionActionNotice: String? = null
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -167,7 +184,9 @@ class SettingsControlCenterActivity : Activity() {
         category.definitions.forEach { setting ->
             content.addView(settingCard(setting), spaced())
         }
-        if (category.availability == Availability.AVAILABLE && category.linkedRouteId != null) {
+        if (category.categoryId == "parent.security") {
+            renderSecuritySessionControls()
+        } else if (category.availability == Availability.AVAILABLE && category.linkedRouteId != null) {
             content.addView(button("Owning feature page খুলুন") { openLinkedRoute(category.linkedRouteId) }, spaced())
         } else {
             content.addView(infoCard(
@@ -181,6 +200,100 @@ class SettingsControlCenterActivity : Activity() {
         ), spaced())
         setDetailContent()
     }
+
+
+    private fun renderSecuritySessionControls() {
+        when {
+            sessionInfoLoading -> content.addView(infoCard("Current session", "Session claims লোড হচ্ছে…"), spaced())
+            sessionInfoError != null -> content.addView(infoCard("Current session unavailable", sessionInfoError.orEmpty()), spaced())
+            sessionInfo == null -> content.addView(infoCard(
+                "Current session unavailable",
+                "বর্তমান authenticated session-এর safe metadata পড়া যায়নি। Token বা refresh credential UI-তে প্রকাশ করা হয় না।"
+            ), spaced())
+            else -> {
+                val info = requireNotNull(sessionInfo)
+                val shortId = if (info.sessionId.length > 16) {
+                    info.sessionId.take(8) + "…" + info.sessionId.takeLast(4)
+                } else info.sessionId
+                content.addView(infoCard(
+                    "Current authenticated session",
+                    "Session ID: $shortId\nIssued: ${formatEpoch(info.issuedAtEpochSeconds)}\nJWT expires: ${formatEpoch(info.expiresAtEpochSeconds)}\nAssurance level: ${info.assuranceLevel.ifBlank { "Not supplied" }}\nAuthentication methods: ${info.authenticationMethods.joinToString().ifBlank { "Not supplied" }}"
+                ), spaced())
+            }
+        }
+        if (sessionActionNotice != null) {
+            content.addView(infoCard("Security action", sessionActionNotice.orEmpty()), spaced())
+        }
+        content.addView(button(
+            if (sessionActionLoading) "Other sessions revoke হচ্ছে…" else "অন্য সব session/device sign out করুন"
+        ) {
+            if (!sessionActionLoading) confirmRevokeOtherSessions()
+        }.apply { isEnabled = !sessionActionLoading }, spaced())
+        content.addView(infoCard(
+            "Provider session behavior",
+            "এই action Supabase Auth-এর scope=others ব্যবহার করে। অন্য session-এর refresh token revoke হবে; বর্তমান device-এর session থাকবে। আগে issue হওয়া access JWT তার expiry পর্যন্ত statelessভাবে valid থাকতে পারে।"
+        ), spaced())
+        content.addView(infoCard(
+            "Device inventory limitation",
+            "Supabase Auth-এর supported client API সব active device/session-এর per-device list দেয় না। তাই কোনো অনুমানভিত্তিক device row, IP, location বা revoke-per-device action দেখানো হচ্ছে না।"
+        ), spaced())
+        if (!sessionInfoLoaded && !sessionInfoLoading) loadCurrentSessionInfo()
+    }
+
+    private fun loadCurrentSessionInfo() {
+        sessionInfoLoading = true
+        activityScope.launch {
+            try {
+                sessionInfo = (application as AdminApplication).authRuntime
+                    ?.sessionCoordinator?.currentSessionInfo()
+                sessionInfoError = null
+            } catch (failure: Exception) {
+                sessionInfoError = failure.message ?: "Session metadata লোড করা যায়নি।"
+            } finally {
+                sessionInfoLoading = false
+                sessionInfoLoaded = true
+                selectedCategory?.takeIf { it.categoryId == "parent.security" }?.let(::renderCategoryDetail)
+            }
+        }
+    }
+
+    private fun confirmRevokeOtherSessions() {
+        AlertDialog.Builder(this)
+            .setTitle("অন্য সব session revoke করবেন?")
+            .setMessage("অন্য device/browser-এর Supabase Auth refresh session revoke হবে। এই device-এর বর্তমান session অক্ষত থাকবে। পুরোনো access token expiry পর্যন্ত valid থাকতে পারে।")
+            .setNegativeButton("বাতিল", null)
+            .setPositiveButton("Revoke other sessions") { _, _ -> revokeOtherSessions() }
+            .show()
+    }
+
+    private fun revokeOtherSessions() {
+        sessionActionLoading = true
+        sessionActionNotice = null
+        selectedCategory?.let(::renderCategoryDetail)
+        activityScope.launch {
+            try {
+                val revoked = (application as AdminApplication).authRuntime
+                    ?.sessionCoordinator?.signOutOtherSessions() == true
+                sessionActionNotice = if (revoked) {
+                    "Supabase Auth অন্য সব session revoke করেছে। এই device signed in আছে।"
+                } else {
+                    "অন্য session revoke করা যায়নি; current authenticated session পাওয়া যায়নি।"
+                }
+                sessionInfo = (application as AdminApplication).authRuntime
+                    ?.sessionCoordinator?.currentSessionInfo()
+            } catch (failure: Exception) {
+                sessionActionNotice = failure.message ?: "Other-session revocation ব্যর্থ হয়েছে।"
+            } finally {
+                sessionActionLoading = false
+                selectedCategory?.takeIf { it.categoryId == "parent.security" }?.let(::renderCategoryDetail)
+            }
+        }
+    }
+
+    private fun formatEpoch(value: Long): String = if (value <= 0L) "Unavailable" else runCatching {
+        DateTimeFormatter.ofPattern("dd MMM yyyy, hh:mm a", java.util.Locale("bn", "BD"))
+            .format(Instant.ofEpochSecond(value).atZone(ZoneId.systemDefault()))
+    }.getOrDefault(value.toString())
 
     private fun setDetailContent() {
         (content.parent as? ViewGroup)?.removeView(content)
@@ -316,6 +429,11 @@ class SettingsControlCenterActivity : Activity() {
     private fun authenticatedPrincipal(): AdminPrincipal? =
         ((application as AdminApplication).authRuntime?.sessionCoordinator?.state
             as? AdminSessionState.Authenticated)?.principal
+
+    override fun onDestroy() {
+        activityScope.cancel()
+        super.onDestroy()
+    }
 
     @Deprecated("Legacy back dispatch retained for minSdk compatibility")
     override fun onBackPressed() {
