@@ -28,7 +28,7 @@ class OwnFinanceView(context: Context, private val actions: Actions) : ScrollVie
         fun search(value: String)
         fun searchCollections(value: String)
         fun add(title: String, amount: String)
-        fun recordCollection(orderId: String, amount: String, method: String, reference: String, note: String)
+        fun recordCollection(orderId: String, amount: String, method: String, paymentChannel: String, reference: String, note: String)
         fun retryCollection()
         fun recordDeliveryExpense(orderId: String, amount: String, provider: String, trackingRef: String, note: String)
         fun loadMoreDeliveryExpenses()
@@ -214,7 +214,7 @@ class OwnFinanceView(context: Context, private val actions: Actions) : ScrollVie
             val card = card()
             card.addView(label("অর্ডার: ${row.orderId}", 15f, INK, true))
             card.addView(label(money.format(row.amount), 18f, AdminDesignTokens.Status.success, true))
-            card.addView(label("মাধ্যম: ${row.method} • ${formatDate(row.receivedAt)}", 12f, MUTED))
+            card.addView(label("মাধ্যম: ${row.method} • Channel: ${row.paymentChannel.ifBlank { "Unclassified" }} • ${formatDate(row.receivedAt)}", 12f, MUTED))
             if (row.transactionRef.isNotBlank()) card.addView(label("ট্রানজেকশন: ${row.transactionRef}", 12f, MUTED))
             if (row.note.isNotBlank()) card.addView(label(row.note, 12f, MUTED))
             collectionRows.addView(card, spaced())
@@ -328,12 +328,16 @@ class OwnFinanceView(context: Context, private val actions: Actions) : ScrollVie
         val orderId = inputField("Own order ID")
         val amount = inputField("সংগ্রহের পরিমাণ (৳)", InputType.TYPE_CLASS_NUMBER or InputType.TYPE_NUMBER_FLAG_DECIMAL)
         val method = inputField("পেমেন্টের মাধ্যম (Cash / bKash / Nagad)")
+        val channels = listOf("cash", "cod_cash", "bank", "mobile_wallet", "card", "other")
+        val channel = android.widget.Spinner(context).apply {
+            adapter = android.widget.ArrayAdapter(context, android.R.layout.simple_spinner_dropdown_item, channels)
+        }
         val reference = inputField("Transaction reference (ঐচ্ছিক)")
         val note = inputField("নোট (ঐচ্ছিক)")
         val fields = LinearLayout(context).apply {
             orientation = LinearLayout.VERTICAL
             setPadding(dp(20), dp(8), dp(20), dp(4))
-            listOf(orderId, amount, method, reference, note).forEach { addView(it, spaced()) }
+            listOf(orderId, amount, method, label("Payment channel", 12f, MUTED), channel, reference, note).forEach { addView(it, spaced()) }
             addView(label("শুধু সম্পূর্ণ Own Business অর্ডারে প্রকৃত প্রাপ্ত অর্থ রেকর্ড হবে। এটি নিজে থেকে অর্ডার Paid/Delivered বা Revenue করবে না।", 12f, MUTED), spaced())
         }
         val dialog = AlertDialog.Builder(context)
@@ -357,7 +361,7 @@ class OwnFinanceView(context: Context, private val actions: Actions) : ScrollVie
                             .setMessage("Order: " + cleanOrder + "\nAmount: " + parsed.toPlainString() + "\nMethod: " + cleanMethod + "\nএটি একটি প্রকৃত পেমেন্ট সংগ্রহ রেকর্ড হিসেবে সংরক্ষণ হবে।")
                             .setNegativeButton("ফিরে যান", null)
                             .setPositiveButton("নিশ্চিত ও সংরক্ষণ") { _, _ ->
-                                actions.recordCollection(cleanOrder, parsed.toPlainString(), cleanMethod, reference.text.toString(), note.text.toString())
+                                actions.recordCollection(cleanOrder, parsed.toPlainString(), cleanMethod, channel.selectedItem?.toString().orEmpty(), reference.text.toString(), note.text.toString())
                                 dialog.dismiss()
                             }
                             .show()
@@ -452,11 +456,11 @@ class OwnFinanceView(context: Context, private val actions: Actions) : ScrollVie
     private fun shareCollectionsReport() {
         if (currentCollections.isEmpty()) return
         val csv = buildString {
-            appendLine("collection_id,order_id,amount,method,transaction_ref,received_at,note")
+            appendLine("collection_id,order_id,amount,method,payment_channel,transaction_ref,received_at,note")
             currentCollections.forEach { row ->
                 appendLine(listOf(
                     row.id, row.orderId, row.amount.toPlainString(), row.method,
-                    row.transactionRef, row.receivedAt, row.note
+                    row.paymentChannel, row.transactionRef, row.receivedAt, row.note
                 ).joinToString(",") { csvCell(it) })
             }
         }
