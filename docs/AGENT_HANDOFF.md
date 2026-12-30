@@ -661,3 +661,13 @@ Before implementation, consult docs/PRODUCTION_READINESS_AND_AUTONOMOUS_DELIVERY
 The first combined unit-test/lint workflow failed at Kotlin compilation in `ResellerPolicyView.kt` due to an `else`-branch spacing defect introduced by the automated color migration. Fixed in `14d47d63098ace3a9d75f87dab1ab0e9b8ea7a32`; latest rerun is queued. Verify all three CI steps before changing UX-SYS-001 from PARTIAL / NOT VERIFIED.
 
 - Exact latest CI rerun: `52714621558` at source commit `14d47d63098ace3a9d75f87dab1ab0e9b8ea7a32`; currently executing unit tests and Android lint. APK assembly remains pending.
+
+
+## Autonomous development setup — 2026-12-30
+
+- Added docs/AUTONOMOUS_DEVELOPMENT_SYSTEM.md as the factual setup/limits record.
+- Enabled a daily Asia/Dhaka ChatGPT continuation task named MM BAZAAR কাজ চালিয়ে যাও. It resumes from repository instructions and handoff; it is a scheduled run, not an always-on daemon.
+- Split GitHub Android CI into parallel Unit tests and Android lint jobs. APK assembly/upload is gated on both passing.
+- Baseline at setup: commit a43b3c0a997faf006242047013f9e3ca9d0f7925; run 52715250007 failed with 12 unit-test failures. No APK artifact was produced by that run.
+- No persistent external coding-agent runner or model API credential is configured. No unattended multi-agent code-writing or automatic main-branch model commits are claimed.
+- Immediate next task: investigate and fix the 12 failing tests against current production contracts, then rerun parallel CI and verify APK artifact.

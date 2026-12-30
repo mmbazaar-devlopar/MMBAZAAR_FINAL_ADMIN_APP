@@ -477,3 +477,11 @@
 
 - Migrated neutral surface, text, border and semantic success/error colors in all current Own, Supplier and Reseller feature views to the shared design token foundation.
 - Source-level checks confirmed the listed views no longer contain the targeted duplicated RGB palette literals. Compilation, tests, lint and device-level visual validation remain pending.
+
+
+## 2026-12-30 — Autonomous development workflow setup
+
+- Added docs/AUTONOMOUS_DEVELOPMENT_SYSTEM.md to document the scheduled continuation, parallel CI, safety model and the limits of unattended coding.
+- Changed Android CI so unit tests and Android lint run concurrently; APK build and artifact upload require both gates to pass.
+- Enabled a daily Asia/Dhaka ChatGPT continuation task. This is scheduled execution, not a persistent always-on coding daemon.
+- Recorded the failing baseline at commit a43b3c0a997faf006242047013f9e3ca9d0f7925: 12 unit tests failed in run 52715250007; no APK artifact was produced.
