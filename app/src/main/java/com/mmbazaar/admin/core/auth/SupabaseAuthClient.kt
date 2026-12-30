@@ -244,7 +244,7 @@ class SupabaseAuthClient(
                 val response = transport.execute(
                     SupabaseHttpRequest(
                         method = "POST",
-                        pathAndQuery = "/auth/v1/logout",
+                        pathAndQuery = "/auth/v1/logout?scope=local",
                         accessToken = tokens.accessToken
                     )
                 )
