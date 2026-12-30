@@ -93,8 +93,6 @@ Navigation structure:
 - KPI trend, period comparison ও source-record drill-down।
 - Widget arrangement, saved layout, actionable alerts ও quick actions।
 - প্রতিটি KPI-এর formula ও source lineage নির্দিষ্ট থাকবে।
-**Dashboard-এর বর্তমান calculation, query বা UI user-এর আলাদা অনুমতি ছাড়া পরিবর্তন করা যাবে না।**
-
 ### B. Product & Catalogue
 - Product, category, subcategory, brand, SKU, barcode/QR।
 - Variant (size, colour, model), unit, bundle/kit, weight/dimensions।
