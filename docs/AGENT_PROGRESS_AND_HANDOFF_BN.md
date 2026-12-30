@@ -122,3 +122,29 @@
 - **Remaining work:** Refactor each business application's own landing Activity so its first page is its own dashboard and its hamburger drawer exposes only that app's feature routes. Continue applying the semantic design system to feature screens.
 - **Blockers / approvals:** No new business policy introduced. Existing permission mapping was preserved as currently implemented; it may need a dedicated authorization-policy task if the product owner changes the entitlement model.
 - **Next agent task:** Inspect the current Own Business dashboard/workspace entry and its existing feature destinations, then implement the Own Business dashboard-first shell with app-specific hamburger navigation and full-page route destinations. Do not run build/test/check/audit/verification.
+
+## 12. Own Business app shell and dashboard visual correction
+
+- **Updated at:** 2026-12-31 01:29 +06:00
+- **Status:** CODE_WRITTEN_NOT_TESTED
+- **Epic / Feature:** E01 Product foundation / Own Business app shell and dashboard
+- **Blueprint alignment:** Section 36 dashboard-first, app-scoped hamburger navigation, full-page feature destinations, semantic visual tokens.
+- **Implemented in this batch:**
+  - Replaced the Own Business floating PopupMenu navigation with a full-height, app-scoped side drawer.
+  - Added grouped navigation entries for Own dashboard, products, inventory, purchases, orders, customers and finance, each guarded by its existing AdminAction permission.
+  - Added stable action identifiers to drawer destinations and retained the existing full-page screen methods/controllers.
+  - Kept parent app switching and sign-out as explicit drawer actions; no Supplier or Reseller destinations were mixed into Own Business navigation.
+  - Removed the Own dashboard's decorative blue/teal gradient hero and aligned its hero/card surfaces with the central semantic surface, border and Own accent tokens.
+  - Preserved dashboard data loading, metric formulas, ledger caveats, and all Supabase repositories/contracts.
+- **Changed files:**
+  - `app/src/main/java/com/mmbazaar/admin/OwnBusinessWorkspaceActivity.kt`
+  - `app/src/main/java/com/mmbazaar/admin/feature/ownbusiness/dashboard/presentation/OwnDashboardView.kt`
+  - `docs/AGENT_PROGRESS_AND_HANDOFF_BN.md`
+- **Commit SHAs:**
+  - Own Business drawer: `caa2ed2679af3906e96e51ce88a2809acebbd171`
+  - Own dashboard token alignment: `9e4a17ece83b83199fee830d61eb84b13656e321`
+  - Progress handoff: pending
+- **Remaining work:** Own Business screen-level palette cleanup remains for feature views; Supplier and Reseller still need their own independent dashboard-first shells and drawer navigation. Parent launcher currently routes Supplier to management/orders destinations rather than a dedicated Supplier shell.
+- **Blockers / approvals:** No new business or financial policy introduced. No Supabase schema, RLS, RPC, Edge Function, or live project data was changed.
+- **Next agent task:** Inspect the Supplier app's current entry Activity and feature destination contracts, then implement its dashboard-first app shell and Supplier-only hamburger drawer. Preserve existing Supplier repositories, permissions and finance/order flows. Do not run build/test/check/audit/verification.
+- **Validation note:** No build, test, compile, lint, audit, verification, or runtime operation was run, as required by CODE ONLY policy.
