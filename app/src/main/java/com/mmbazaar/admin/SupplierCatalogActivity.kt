@@ -27,6 +27,7 @@ import com.mmbazaar.admin.core.auth.AdminSessionState
 import com.mmbazaar.admin.core.security.AdminAccessPolicy
 import com.mmbazaar.admin.core.security.AdminAction
 import com.mmbazaar.admin.feature.supplier.domain.SupplierCatalogProduct
+import com.mmbazaar.admin.feature.supplier.domain.SupplierCatalogCsv
 import com.mmbazaar.admin.feature.supplier.domain.SupplierProfile
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -506,19 +507,7 @@ class SupplierCatalogActivity : Activity() {
             status.text = "এক্সপোর্ট করার মতো পণ্য নেই।"
             return
         }
-        fun csv(value: Any?): String = "\"${value?.toString().orEmpty().replace("\"", "\"\"")}\""
-        val lines = buildList {
-            add(listOf("Product ID", "Supplier", "Supplier Product ID", "Title", "Brand", "Category", "Purchase Price", "Selling Price", "Supplier Delivery Charge", "Stock", "Active", "Sizes", "Colors").joinToString(",") { csv(it) })
-            rows.forEach { product ->
-                add(listOf(
-                    product.id, supplierNames[product.supplierId].orEmpty(), product.supplierProductId,
-                    product.title, product.brand, product.category, money(product.purchasePrice),
-                    money(product.sellingPrice), money(product.deliveryCharge), product.stock, product.active,
-                    product.sizes.joinToString("|"), product.colors.joinToString("|")
-                ).joinToString(",") { csv(it) })
-            }
-        }
-        val payload = "\uFEFF" + lines.joinToString("\n")
+        val payload = SupplierCatalogCsv.toCsv(rows, supplierNames)
         startActivity(Intent.createChooser(Intent(Intent.ACTION_SEND).apply {
             type = "text/csv"
             putExtra(Intent.EXTRA_SUBJECT, "MM BAZAAR Supplier Catalogue")
