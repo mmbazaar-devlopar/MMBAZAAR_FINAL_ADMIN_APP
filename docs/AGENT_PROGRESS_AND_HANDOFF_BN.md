@@ -1346,3 +1346,35 @@ Blueprint-এ থাকা অন্য feature-ও বাধ্যতামূ�
 - **Remaining work:** Full-page finance-only statement import and review screen, Android document picker/content resolver integration, import history pagination, row-level candidate/variance display, explicit selection/allocation confirmation using the existing settlement batch RPC, retry-safe import request persistence across process death, and duplicate transaction reference detection across distinct source files remain.
 - **Blockers / approvals:** CSV provider-specific headers are not inferred. The current parser accepts only the normalized documented contract. No raw file bytes are uploaded or retained; only caller-supplied filename/MIME, SHA-256 and parsed rows are stored. No match candidate is treated as a settlement.
 - **Next agent task:** Implement the full-page Own Finance Statement Import & Review UI with Android document picker, provider/channel/account metadata, parsed row preview and matching state display. Wire its callbacks to the new controller methods; preserve the existing Own Finance page and use the existing explicit settlement workflow for actual allocations. Do not run build/test/check/audit/verification.
+
+
+## 46. Own Finance full-page statement import and review UI
+
+- **Updated at:** 2026-12-31 06:55 +06:00
+- **Status:** CODE_WRITTEN_NOT_TESTED
+- **Epic / Feature:** E07 Own Finance; Android CSV selection and statement review surface
+- **UI/UX status:** PARTIAL_UI_UX — dedicated full-page Own Finance statement screen, file selection, import metadata, history lookup and row-level review projection implemented. Explicit review-to-settlement allocation selection, history pagination and final visual refinement remain.
+- **Implemented in this batch:**
+  - Added a dedicated full-page `OwnStatementImportView` with Finance back navigation, settlement channel selection, provider/account metadata, CSV file selection, import action, existing import ID lookup and row-level result cards.
+  - Added row status summaries for matched candidates, ambiguous references, amount variances and unmatched rows. Candidate collection ID and remaining unsettled amount are visible where available.
+  - Added a clear safety boundary in the UI: import/matching does not post a payment, allocate a collection or mark any collection settled.
+  - Added Own Finance entry point to the full-page statement import screen without changing the existing expense, collection, cash drawer or settlement views.
+  - Wired screen callbacks to the statement import controller and live state rendering.
+  - Added Android document picker integration with CSV-oriented MIME hints, content resolver filename retrieval and bounded stream reading (5 MB maximum) before passing bytes to the parser.
+  - Rechecked permission at file-result handling and at statement page entry using the existing Own Finance permission action.
+- **Changed files:**
+  - app/src/main/java/com/mmbazaar/admin/feature/ownbusiness/finance/presentation/OwnStatementImportView.kt
+  - app/src/main/java/com/mmbazaar/admin/feature/ownbusiness/finance/presentation/OwnFinanceView.kt
+  - app/src/main/java/com/mmbazaar/admin/OwnBusinessWorkspaceActivity.kt
+  - docs/AGENT_PROGRESS_AND_HANDOFF_BN.md
+- **Commit SHAs:**
+  - Full-page statement import UI: e2ee2c421a3269dc77423ae3dd94e87c23566551
+  - Own Finance navigation entry: c3680cfe79753e99353fa83cf934be4ff1ed19fc
+  - Activity state wiring: f7f3b58f6415814f93463a02168482aaf8239aaf
+  - Full-page navigation and bounded file reader: 0b7cd78daf0923fc5581076dfcba396f593e6a39
+  - Document picker result handling: 66cf4de31e61205088a54974eafc20ffb7dab750
+  - UI wording refinement: recorded after this handoff entry
+  - Progress handoff: pending
+- **Remaining work:** Review candidate rows and explicitly select allocations to the existing settlement batch form; preserve import request IDs across process death; add import history pagination/search; detect duplicate transaction references across separate statement files and surface cross-import collision states; add statement dispute/chargeback workflow and evidence attachments. Current review screen is intentionally read-only after import.
+- **Blockers / approvals:** Provider-specific CSV schemas, statement fee recognition and settlement policy remain unspecified; only normalized CSV headers are supported. No raw statement file is uploaded to storage. No bank/mobile provider API or automatic settlement recognition was added.
+- **Next agent task:** Implement row-level explicit collection allocation selection from an imported statement, with channel and remaining-balance validation, then pass only operator-confirmed allocations into the existing `admin_record_own_collection_settlement` workflow. Preserve actual received amount, fee, variance reason and actor attribution. Never auto-settle from a match candidate. Do not run build/test/check/audit/verification.
