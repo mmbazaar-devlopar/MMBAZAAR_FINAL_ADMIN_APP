@@ -31,6 +31,11 @@ class OwnOrderDetailView(
         fun releaseStock(orderId: String, reason: String)
         fun consumeStock(orderId: String)
         fun transitionStatus(orderId: String, nextStatus: String, reason: String)
+        fun startPicking(orderId: String)
+        fun updatePickedQuantity(orderId: String, orderItemId: String, quantity: Int, reason: String)
+        fun updatePackCheck(orderId: String, checkKey: String, checked: Boolean, note: String)
+        fun recordQc(orderId: String, passed: Boolean, reason: String)
+        fun completePacking(orderId: String, reason: String)
     }
 
     private val content = LinearLayout(context).apply {
@@ -79,6 +84,8 @@ class OwnOrderDetailView(
         state.stockOperationError?.let { content.addView(text(it, 12f, DANGER), spaced()) }
         state.lifecycleActionMessage?.let { content.addView(text(it, 12f, SUCCESS), spaced()) }
         state.lifecycleActionError?.let { content.addView(text(it, 12f, DANGER), spaced()) }
+        state.fulfilmentActionMessage?.let { content.addView(text(it, 12f, SUCCESS), spaced()) }
+        state.fulfilmentActionError?.let { content.addView(text(it, 12f, DANGER), spaced()) }
 
         section("গ্রাহক ও ডেলিভারি")
         cardSection {
@@ -157,9 +164,80 @@ class OwnOrderDetailView(
             ), spaced())
         }
 
+        section("Picking, packing ও quality control")
+        val fulfilment = detail.fulfilment
+        val fulfilmentBusy = state.fulfilmentActionOrderId == orderId
+        lineInline("Workflow phase", fulfilment.phase)
+        lineInline("Fulfilment version", fulfilment.version.toString())
+        if (fulfilment.phase == "not_started") {
+            content.addView(button("Picking workflow শুরু করুন") {
+                actions.startPicking(orderId)
+            }.apply {
+                isEnabled = !fulfilmentBusy && detail.lifecycle.status == "processing"
+            }, spaced())
+            if (detail.lifecycle.status != "processing") {
+                content.addView(text(
+                    "Picking শুরু করতে order status Processing হতে হবে।",
+                    11f, MUTED
+                ), spaced())
+            }
+        } else {
+            fulfilment.items.forEach { item ->
+                cardSection {
+                    line(item.productTitle, "Ordered ${item.expectedQuantity} • Picked ${item.pickedQuantity}")
+                    line("QC", item.qcStatus)
+                    if (item.qcNote.isNotBlank()) line("QC note", item.qcNote)
+                    addView(button("Picked quantity আপডেট") {
+                        requestPickedQuantity(item.orderItemId, item.pickedQuantity)
+                    }.apply { isEnabled = !fulfilmentBusy && fulfilment.phase in listOf("picking", "packing", "qc_failed") })
+                }
+            }
+            content.addView(text("Pack checklist", 14f, INK, true), spaced())
+            fulfilment.checks.forEach { check ->
+                val checkbox = android.widget.CheckBox(context).apply {
+                    text = check.label + if (check.required) " • বাধ্যতামূলক" else ""
+                    isChecked = check.checked
+                    isEnabled = !fulfilmentBusy && fulfilment.phase in listOf("picking", "packing", "qc_failed")
+                    minHeight = dp(48)
+                    setOnCheckedChangeListener { _, checked ->
+                        actions.updatePackCheck(orderId, check.checkKey, checked, "")
+                    }
+                }
+                content.addView(checkbox, spaced())
+                if (check.note.isNotBlank()) content.addView(text(check.note, 11f, MUTED), spaced())
+            }
+            if (fulfilment.phase in listOf("picking", "packing", "qc_failed")) {
+                content.addView(button("QC Pass") {
+                    requestQc(true)
+                }.apply { isEnabled = !fulfilmentBusy })
+                content.addView(button("QC Fail") {
+                    requestQc(false)
+                }.apply { isEnabled = !fulfilmentBusy })
+            }
+            if (fulfilment.phase == "qc_passed") {
+                content.addView(text(
+                    "সব item pick এবং required pack check সম্পন্ন। এখনই stock বা payment পরিবর্তন হবে না।",
+                    12f, SUCCESS
+                ), spaced())
+                content.addView(button("Packing complete করে Packed status দিন") {
+                    requestPackingCompletion()
+                }.apply {
+                    isEnabled = !fulfilmentBusy && detail.lifecycle.status == "processing"
+                }, spaced())
+            }
+            fulfilment.events.forEach { event ->
+                content.addView(text(
+                    "${event.eventType} • ${event.createdAt}" +
+                        event.reason.takeIf(String::isNotBlank)?.let { "\n${it}" }.orEmpty(),
+                    11f, MUTED
+                ), spaced())
+            }
+        }
+
         section("অপারেশন")
         val busy = state.stockOperationOrderId == orderId ||
-            state.lifecycleActionOrderId == orderId || state.detailLoadingOrderId == orderId
+            state.lifecycleActionOrderId == orderId || state.detailLoadingOrderId == orderId ||
+            fulfilmentBusy
         content.addView(button("Stock reservation তৈরি করুন") {
             AlertDialog.Builder(context)
                 .setTitle("Own stock reservation")
@@ -203,6 +281,61 @@ class OwnOrderDetailView(
         content.addView(button("Detail refresh") { actions.reload(orderId) }.apply {
             isEnabled = !busy
         }, spaced())
+    }
+
+    private fun lineInline(label: String, value: String) {
+        content.addView(text("$label: $value", 12f, MUTED), spaced())
+    }
+
+    private fun requestPickedQuantity(orderItemId: String, currentQuantity: Int) {
+        val panel = LinearLayout(context).apply {
+            orientation = LinearLayout.VERTICAL
+            setPadding(dp(8), dp(4), dp(8), dp(4))
+        }
+        val quantity = EditText(context).apply {
+            hint = "Picked quantity"
+            inputType = android.text.InputType.TYPE_CLASS_NUMBER
+            setText(currentQuantity.toString())
+        }
+        val reason = EditText(context).apply {
+            hint = "Pick note (ঐচ্ছিক)"
+            minLines = 2
+        }
+        panel.addView(quantity)
+        panel.addView(reason)
+        AlertDialog.Builder(context)
+            .setTitle("Picked quantity update")
+            .setView(panel)
+            .setNegativeButton("বাতিল", null)
+            .setPositiveButton("সংরক্ষণ") { _, _ ->
+                val value = quantity.text?.toString()?.toIntOrNull()
+                if (value != null && value >= 0) {
+                    actions.updatePickedQuantity(
+                        orderId, orderItemId, value,
+                        reason.text?.toString().orEmpty().trim()
+                    )
+                } else {
+                    AlertDialog.Builder(context)
+                        .setMessage("সঠিক picked quantity লিখুন।")
+                        .setPositiveButton("ঠিক আছে", null)
+                        .show()
+                }
+            }
+            .show()
+    }
+
+    private fun requestQc(passed: Boolean) {
+        requestReason(
+            if (passed) "Quality control pass" else "Quality control fail",
+            if (passed) "QC পর্যবেক্ষণ / note" else "QC failure-এর কারণ"
+        ) { actions.recordQc(orderId, passed, it) }
+    }
+
+    private fun requestPackingCompletion() {
+        requestReason(
+            "Packing completion",
+            "Packing সম্পন্ন হওয়ার audit reason"
+        ) { actions.completePacking(orderId, it) }
     }
 
     private fun requestReason(title: String, hintText: String, submit: (String) -> Unit) {
