@@ -15,6 +15,8 @@ import com.mmbazaar.admin.feature.ownbusiness.orders.domain.OwnOrderStockEvent
 import com.mmbazaar.admin.feature.ownbusiness.orders.domain.OwnOrderStockAvailability
 import com.mmbazaar.admin.feature.ownbusiness.orders.domain.OwnOrderLifecycleSnapshot
 import com.mmbazaar.admin.feature.ownbusiness.orders.domain.OwnOrderLifecycleEvent
+import com.mmbazaar.admin.feature.ownbusiness.orders.domain.OwnManualOrderRequest
+import com.mmbazaar.admin.feature.ownbusiness.orders.domain.OwnManualOrderResult
 import org.json.JSONArray
 import org.json.JSONObject
 import java.math.BigDecimal
@@ -93,6 +95,71 @@ class SupabaseOwnOrderRepository(
         refundStatus = row.optString("refund_status").trim(),
         refundReason = row.optString("refund_reason").trim()
     )
+
+    override suspend fun createManualOrder(
+        request: OwnManualOrderRequest
+    ): OwnManualOrderResult {
+        require(request.customerName.trim().length in 1..150) {
+            "গ্রাহকের নাম ১–১৫০ অক্ষরের মধ্যে হতে হবে।"
+        }
+        require(request.phone.trim().length in 5..32) {
+            "সঠিক ফোন নম্বর লিখুন।"
+        }
+        require(request.address.trim().length in 5..1000) {
+            "কমপক্ষে ৫ অক্ষরের ডেলিভারি ঠিকানা লিখুন।"
+        }
+        require(request.notes.length <= 2000) { "নোট ২০০০ অক্ষরের বেশি হতে পারবে না।" }
+        require(request.paymentMethod.trim().length in 1..40) {
+            "পেমেন্ট মাধ্যম নির্বাচন করুন।"
+        }
+        require(request.items.isNotEmpty() && request.items.size <= 100) {
+            "অর্ডারে ১–১০০টি পণ্য লাইন থাকতে হবে।"
+        }
+        require(request.items.all { it.productId.isNotBlank() && it.quantity in 1..9999 }) {
+            "প্রতিটি পণ্যের সঠিক quantity দিন।"
+        }
+        require(request.items.map { it.productId }.distinct().size == request.items.size) {
+            "একই পণ্য একাধিক লাইনে যোগ করবেন না।"
+        }
+        val itemPayload = JSONArray().apply {
+            request.items.forEach { item ->
+                put(
+                    JSONObject()
+                        .put("product_id", item.productId)
+                        .put("quantity", item.quantity)
+                )
+            }
+        }
+        val response = gateway.executeAuthenticated(
+            AuthenticatedSupabaseRequest(
+                method = "POST",
+                pathAndQuery = "/rest/v1/rpc/admin_create_own_manual_order",
+                body = JSONObject()
+                    .put("p_idempotency_key", request.idempotencyKey)
+                    .put("p_customer_name", request.customerName.trim())
+                    .put("p_phone", request.phone.trim())
+                    .put("p_address", request.address.trim())
+                    .put("p_notes", request.notes.trim())
+                    .put("p_payment_method", request.paymentMethod.trim())
+                    .put("p_items", itemPayload)
+                    .toString()
+            )
+        )
+        if (response.statusCode !in 200..299) throw SupabaseHttpException(response.statusCode)
+        val payload = JSONObject(response.body)
+        val orderId = payload.optString("order_id").trim()
+        require(orderId.isNotBlank()) { "Backend order ID ফেরত দেয়নি।" }
+        val subtotal = BigDecimal(payload.opt("subtotal")?.toString() ?: "0")
+        val total = BigDecimal(payload.opt("total_amount")?.toString() ?: "0")
+        return OwnManualOrderResult(
+            orderId = orderId,
+            status = payload.optString("status", "pending"),
+            itemCount = payload.optInt("item_count", request.items.size),
+            subtotal = subtotal,
+            totalAmount = total,
+            idempotentReplay = payload.optBoolean("idempotent_replay", false)
+        )
+    }
 
     override suspend fun fetchSummary(): OwnOrderSummary {
         val response = gateway.executeAuthenticated(
