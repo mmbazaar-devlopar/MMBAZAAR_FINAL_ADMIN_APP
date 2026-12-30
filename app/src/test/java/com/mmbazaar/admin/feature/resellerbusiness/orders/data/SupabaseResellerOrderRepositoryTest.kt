@@ -395,4 +395,46 @@ class SupabaseResellerOrderRepositoryTest {
           "offset": 0
         }
     """.trimIndent()
+
+    @Test
+    fun controllerBlocksChangedCollectionPayloadAfterWriteSucceededButRefreshFailed() = runBlocking {
+        val gateway = FakeGateway(
+            SupabaseHttpResponse(200, "\"collection-1\""),
+            SupabaseHttpResponse(500, "{\\"message\\":\\"refresh unavailable\\"}")
+        )
+        val controller = ResellerOrderController(
+            SupabaseResellerOrderRepository(gateway),
+            CoroutineScope(Dispatchers.Unconfined)
+        )
+
+        controller.recordCollection("order-1", "10.00", "bKash", "TX-1", "Received")
+        assertTrue(controller.state.value.error.orEmpty().contains("রিফ্রেশ হয়নি"))
+        controller.recordCollection("order-1", "11.00", "bKash", "TX-2", "Changed details")
+
+        assertEquals(2, gateway.requests.size)
+        assertEquals("/rest/v1/rpc/admin_record_reseller_customer_collection", gateway.requests[0].pathAndQuery)
+        assertEquals("/rest/v1/rpc/admin_get_reseller_orders", gateway.requests[1].pathAndQuery)
+        assertTrue(controller.state.value.error.orEmpty().contains("একই তথ্য"))
+    }
+
+    @Test
+    fun controllerBlocksChangedReviewPayloadAfterWriteSucceededButRefreshFailed() = runBlocking {
+        val gateway = FakeGateway(
+            SupabaseHttpResponse(200, "\"review-1\""),
+            SupabaseHttpResponse(500, "{\\"message\\":\\"refresh unavailable\\"}")
+        )
+        val controller = ResellerOrderController(
+            SupabaseResellerOrderRepository(gateway),
+            CoroutineScope(Dispatchers.Unconfined)
+        )
+
+        controller.reviewCollection("collection-1", "reconciled", "Bank statement matched")
+        assertTrue(controller.state.value.error.orEmpty().contains("রিফ্রেশ হয়নি"))
+        controller.reviewCollection("collection-1", "rejected", "Changed evidence")
+
+        assertEquals(2, gateway.requests.size)
+        assertEquals("/rest/v1/rpc/admin_review_reseller_customer_collection", gateway.requests[0].pathAndQuery)
+        assertEquals("/rest/v1/rpc/admin_get_reseller_orders", gateway.requests[1].pathAndQuery)
+        assertTrue(controller.state.value.error.orEmpty().contains("একই সিদ্ধান্ত"))
+    }
 }
