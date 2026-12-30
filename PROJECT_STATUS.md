@@ -1239,3 +1239,9 @@ Still incomplete: authenticated reseller account binding, client-safe per-resell
 - Refreshed the login screen with a midnight-navy brand header, cool blue-gray background accents, brighter form card and coordinated field/action surfaces.
 - Increased the brand card, credentials card, email/password fields and both login action borders to 2dp for clearer definition.
 - Preserved login, session, password visibility and biometric behavior. Build verification is pending.
+
+## Dashboard header card depth refinement (2026-12-30)
+
+- Increased the authenticated Dashboard brand-header card's visual thickness using a 3dp cool-silver outline, subtle light gradient, and stronger elevation/translationZ.
+- Preserved the existing header card layout footprint and width allocation; no navigation, authentication, or business logic changed.
+- Source commit: `82b7f229fecc3843ba6cb5f3296ab97a1d852241`. UI source remains NOT VERIFIED; no build or device check was run.
