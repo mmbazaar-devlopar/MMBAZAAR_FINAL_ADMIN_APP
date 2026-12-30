@@ -1817,3 +1817,40 @@ Blueprint-এ থাকা অন্য feature-ও বাধ্যতামূ�
 - **Remaining work:** Supplier order acknowledgement/lifecycle, partial fulfilment/GRN, quality/return workflow, remittance dispute, delivery expense correction/offset and Supplier settings persistence remain.
 - **Blockers / approvals:** Supplier order lifecycle transitions remain disabled by the existing tracking migration until a transition policy is approved. This batch does not change supplier_order_status, customer order status, commission, payable, receivable or settlement amounts.
 - **Next agent task:** Continue Supplier fulfilment only with approved status/receiving policy. Inspect existing supplier order snapshot and receipt/return schemas; implement read-only fulfilment visibility and evidence capture before any lifecycle transition or stock posting. Do not run build/test/check/audit/verification.
+
+
+## 61. Supplier fulfilment private evidence capture
+
+- **Updated at:** 2026-12-31 20:10 +06:00
+- **Status:** CODE_WRITTEN_NOT_TESTED
+- **Epic / Feature:** Supplier Business → Orders & Fulfilment → Shipment/Delivery Evidence
+- **UI/UX status:** IMPLEMENTED — each supplier-order row exposes a private evidence list, document upload, verified metadata and temporary private preview action.
+- **Implemented in this batch:**
+  - Added Supplier-only private Storage bucket and immutable `supplier_fulfillment_evidence` metadata table. No Own or Reseller evidence table/bucket is shared.
+  - Added Storage insert/select policies scoped to exact order-time supplier attribution. Orphan-object delete is permitted only before metadata registration; registered evidence cannot be deleted through the authenticated app.
+  - Added order/supplier scope access RPC using `private.can_manage_orders()` and the immutable order-time supplierId snapshot.
+  - Added service-role-only evidence registration RPC with request idempotency, file/MIME/size/hash/path validation and verified object existence check.
+  - Added `supplier-fulfillment-evidence-verify` Edge Function. It authenticates the user, checks the order/supplier scope, downloads through user Storage RLS, recomputes SHA-256 from stored bytes and only then registers metadata through service role.
+  - Added typed Supplier fulfilment evidence domain model, authenticated upload/list/signed URL repository methods and deterministic request identity.
+  - Added a 10 MB bounded document picker and upload UI for packing list, supplier invoice, dispatch proof, courier receipt, delivery proof, return proof and other evidence.
+  - Added evidence metadata list showing file type, MIME, size, SHA-256 and server verification time. Preview uses a 120-second signed private URL.
+  - Evidence capture is read-only with respect to order lifecycle. No supplier status, customer order status, inventory, GRN, payable or settlement balance is changed.
+- **Changed files:**
+  - supabase/migrations/20261231052000_supplier_fulfillment_private_evidence.sql
+  - supabase/functions/supplier-fulfillment-evidence-verify/index.ts
+  - app/src/main/java/com/mmbazaar/admin/feature/supplier/domain/SupplierOrder.kt
+  - app/src/main/java/com/mmbazaar/admin/feature/supplier/data/SupabaseSupplierOrderRepository.kt
+  - app/src/main/java/com/mmbazaar/admin/SupplierOrdersActivity.kt
+  - docs/AGENT_PROGRESS_AND_HANDOFF_BN.md
+- **Verified commit SHAs:**
+  - Private storage and evidence schema/RPC: aa1a1655c2e7865ff0c2e715a91ad17d278724cd
+  - Edge verification function: 44ec1ad428517bd726af7e77558c7022967dd077
+  - Domain model/actions: 1dfb90448276dddc8aaa6d1d92aefed5d5588430
+  - Repository upload/list/signed URL: 7438c4a2e59e4cde9f8d168372047c7dc70b6b08
+  - Request-scoped object path correction: 2403f06b05bd40b768642c3c2450bc14c6967c91
+  - Supplier order evidence UI: 28cefac289db405ad20c27f039c3ad33f498ac49
+  - Optional filename handling: 7e859ee39621aa9d7f1b4854c74643288bd02a4b
+  - Progress handoff: pending
+- **Remaining work:** Supplier evidence review/accept/reject/archive, GRN and partial receipt, quality inspection, supplier return/dispute and evidence-linked lifecycle events remain.
+- **Blockers / approvals:** Supplier lifecycle status transitions and stock posting remain disabled by the existing project policy. This batch does not infer received quantities, stock effects, quality pass/fail or payable recognition from uploaded documents.
+- **Next agent task:** Continue Supplier-side read-only fulfilment and finance reconciliation visibility. Implement receipt/quality/return only after the business transition and stock-accounting policy is approved. Do not run build/test/check/audit/verification.
