@@ -1,10 +1,10 @@
 # Execution Checkpoint — MM BAZAAR Final Admin App
 
 **Checkpoint schema:** 1  
-**Last reconciled main HEAD:** cbfcd28ad899c15a0065a8fa425344398e735d3e  
+**Last reconciled main HEAD:** 19ac42fc4f94c1ef47d3f0b7de0bde2cf6cae9ce  
 **Updated:** 2026-12-30  
-**Active workstream:** CI reliability and accelerated continuation protocol  
-**Active capability:** CI baseline repair, then resume the next dependency-safe incomplete module  
+**Active workstream:** Reseller Business completion after CI baseline recovery  
+**Active capability:** Reseller collection reconciliation and auditable financial operations  
 **Accountable writer:** Current ChatGPT execution, one writer per scoped file  
 **Repository policy:** `mmbazaar-devlopar/MMBAZAAR_FINAL_ADMIN_APP`, `main` only
 
@@ -21,7 +21,7 @@
 - Lint report from run `52720914466` contained 54 errors and 210 warnings. The 54 errors are grouped into 47 Java Time API-26 compatibility findings (minSdk 23), six invalid numeric Typeface style constants, and one literal UTF-8 BOM in CSV export. Fix with core-library desugaring, `Typeface.BOLD`, and escaped `\\uFEFF` while preserving CSV behavior.
 - Run `52721410786` verified the APK build succeeds, while tests still failed only because a numeric string (`expires_in: "3600"`) was incorrectly accepted as a token lifetime. The parser now requires a JSON Number and rejects numeric strings.
 - The same run confirmed the 54 lint errors described above. The current commit enables Java API desugaring for minSdk 23, replaces six numeric Typeface styles with `Typeface.BOLD`, and represents the CSV UTF-8 BOM as an escaped Kotlin character sequence so the runtime output remains compatible without a source-file BOM.
-- Latest CI run `52721858738` is queued for commit `b6e9fdb75f295b4c95f98a07348765c176ab1129`; it must verify unit tests, lint and APK assembly before any checks are called passed.
+- Run `52722953950` completed successfully for source commit `24e2f75753fda3ce02f85019781b9896d61c32bf`: 123 unit tests passed, Android lint reported 0 errors and 210 warnings, and debug APK assembly/upload succeeded (artifact `mmbazaar-final-admin-debug-apk`, 5,035,648 bytes). Unit-test and lint report artifacts were retained. This run predates the documentation-only authorization commit `19ac42fc4f94c1ef47d3f0b7de0bde2cf6cae9ce`; a fresh CI run for current main is still required.
 
 ## Acceleration protocol
 
@@ -58,3 +58,14 @@
 - Three Reseller decisions approved: verified reseller identity for WhatsApp intake; collections remain Pending Verification until evidence is checked; payout requires Delivered Order and Reconciled Collection; no automatic refund/return/deduction without a supported rule.
 - Documentation-only authorization change; no production database migration or deployment was performed by this commit.
 - Reconciled main HEAD before this checkpoint update: `4230cd780cb33d7b2b12595dc7de3f7569774363`.
+
+
+## Continuation reconciliation — 2026-12-30 16:07 Asia/Dhaka
+
+- Current Target `main` was re-read and verified at `19ac42fc4f94c1ef47d3f0b7de0bde2cf6cae9ce`; this is the owner-authorization documentation commit. The checkpoint HEAD has been reconciled to it.
+- Latest completed workflow available at this checkpoint is run `52722953950`, source commit `24e2f75753fda3ce02f85019781b9896d61c32bf`: Unit tests SUCCESS (123 passed, 0 failed), Android lint SUCCESS (0 errors, 210 warnings), Debug APK SUCCESS (5,035,648 bytes). Artifacts `android-unit-test-reports`, `android-lint-reports`, and `mmbazaar-final-admin-debug-apk` exist and are not expired.
+- This CI run is older than the current authorization-doc commit. Do not represent it as verification of current main until a fresh run completes.
+- Owner authorization supersedes older handoff/checkpoint wording that asks for approval for routine engineering, builds, required additive migrations or project deployment. It does not waive data-preservation, backup/recovery, security, no-new-paid-services, credential or truthful-verification requirements.
+- Three Reseller decisions are approved: verified registered reseller identity for WhatsApp intake; collection remains Pending Verification until evidence is checked; payout eligibility requires Delivered Order plus Reconciled Collection, without automatic return/refund/deduction absent an independently supported rule.
+- Next active capability: Reseller collection reconciliation. Inspect existing schema and source before changing it; use additive and idempotent operations, do not infer acceptable evidence policy beyond Admin verification, and preserve immutable event history.
+- Known delivery-policy blocker remains: `per_product` is not yet defined as per unit or per order line. Do not invent its interpretation or payout allocation.
