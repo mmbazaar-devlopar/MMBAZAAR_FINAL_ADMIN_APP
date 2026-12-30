@@ -21,6 +21,10 @@ import com.mmbazaar.admin.feature.ownbusiness.finance.domain.OwnDeliveryExpenseO
 import com.mmbazaar.admin.feature.ownbusiness.finance.domain.OwnStatementImport
 import com.mmbazaar.admin.feature.ownbusiness.finance.domain.OwnStatementImportRequest
 import com.mmbazaar.admin.feature.ownbusiness.finance.domain.OwnStatementImportRow
+import com.mmbazaar.admin.feature.ownbusiness.finance.domain.OwnStatementImportSummary
+import com.mmbazaar.admin.feature.ownbusiness.finance.domain.OwnStatementImportHistoryPage
+import com.mmbazaar.admin.feature.ownbusiness.finance.domain.OwnStatementCollisionRow
+import com.mmbazaar.admin.feature.ownbusiness.finance.domain.OwnStatementCollisionGroup
 import org.json.JSONArray
 import org.json.JSONObject
 import java.math.BigDecimal
@@ -577,6 +581,103 @@ class SupabaseOwnExpenseRepository(
             actorId = payload.optString("actor_id").trim(),
             importedAt = payload.optString("imported_at").trim(),
             rows = mappedRows
+        )
+    }
+
+
+    override suspend fun fetchStatementImportHistory(
+        query: String,
+        offset: Int,
+        limit: Int
+    ): OwnStatementImportHistoryPage {
+        require(query.length <= 200 && offset in 0..100_000 && limit in 1..100)
+        val response = gateway.executeAuthenticated(
+            AuthenticatedSupabaseRequest(
+                method = "POST",
+                pathAndQuery = "/rest/v1/rpc/admin_list_own_collection_statement_imports",
+                body = JSONObject()
+                    .put("p_query", query.trim())
+                    .put("p_offset", offset)
+                    .put("p_limit", limit)
+                    .toString()
+            )
+        )
+        requireSuccess(response.statusCode)
+        val payload = JSONObject(response.body)
+        val rows = payload.optJSONArray("imports") ?: JSONArray()
+        val imports = buildList {
+            for (index in 0 until rows.length()) {
+                val row = rows.optJSONObject(index) ?: continue
+                val id = row.optString("import_id").trim()
+                if (id.isBlank()) continue
+                add(
+                    OwnStatementImportSummary(
+                        importId = id,
+                        settlementChannel = row.optString("settlement_channel").trim(),
+                        provider = row.optString("provider").trim(),
+                        accountReference = row.optString("account_reference").trim(),
+                        sourceFileName = row.optString("source_file_name").trim(),
+                        sourceSha256 = row.optString("source_sha256").trim(),
+                        importedRowCount = row.optInt("imported_row_count", 0).coerceAtLeast(0),
+                        collisionRowCount = row.optInt("collision_row_count", 0).coerceAtLeast(0),
+                        actorId = row.optString("actor_id").trim(),
+                        importedAt = row.optString("imported_at").trim()
+                    )
+                )
+            }
+        }
+        return OwnStatementImportHistoryPage(
+            totalCount = payload.optInt("total_count", imports.size).coerceAtLeast(0),
+            imports = imports
+        )
+    }
+
+    override suspend fun fetchStatementCollisionGroup(statementRowId: String): OwnStatementCollisionGroup {
+        require(statementRowId.isNotBlank())
+        val response = gateway.executeAuthenticated(
+            AuthenticatedSupabaseRequest(
+                method = "POST",
+                pathAndQuery = "/rest/v1/rpc/admin_get_own_statement_collision_group",
+                body = JSONObject().put("p_statement_row_id", statementRowId).toString()
+            )
+        )
+        requireSuccess(response.statusCode)
+        val payload = JSONObject(response.body)
+        val sourceRows = payload.optJSONArray("rows") ?: JSONArray()
+        val rows = buildList {
+            for (index in 0 until sourceRows.length()) {
+                val row = sourceRows.optJSONObject(index) ?: continue
+                val id = row.optString("row_id").trim()
+                if (id.isBlank()) continue
+                val candidateId = row.optString("candidate_collection_id").trim()
+                    .takeIf { it.isNotBlank() && it != "null" }
+                val remaining = if (row.has("candidate_remaining_amount") && !row.isNull("candidate_remaining_amount")) {
+                    runCatching { BigDecimal(row.get("candidate_remaining_amount").toString()) }.getOrNull()
+                } else null
+                add(
+                    OwnStatementCollisionRow(
+                        rowId = id,
+                        importId = row.optString("import_id").trim(),
+                        sourceFileName = row.optString("source_file_name").trim(),
+                        settlementChannel = row.optString("settlement_channel").trim(),
+                        provider = row.optString("provider").trim(),
+                        accountReference = row.optString("account_reference").trim(),
+                        rowNumber = row.optInt("row_number", 0),
+                        externalReference = row.optString("external_reference").trim(),
+                        statementAmount = BigDecimal(row.opt("statement_amount").toString()),
+                        postedAt = row.optString("posted_at").trim(),
+                        matchStatus = row.optString("match_status").trim(),
+                        candidateCollectionId = candidateId,
+                        candidateRemainingAmount = remaining,
+                        importedAt = row.optString("imported_at").trim(),
+                        detectedAt = row.optString("detected_at").trim()
+                    )
+                )
+            }
+        }
+        return OwnStatementCollisionGroup(
+            groupFingerprint = payload.optString("group_fingerprint").trim(),
+            rows = rows
         )
     }
 
