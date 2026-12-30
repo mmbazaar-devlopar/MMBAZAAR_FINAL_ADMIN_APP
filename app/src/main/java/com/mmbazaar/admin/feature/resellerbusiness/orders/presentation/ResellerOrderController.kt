@@ -87,6 +87,41 @@ class ResellerOrderController(
         }
     }
 
+    fun reviewCollection(
+        collectionEventId: String,
+        decision: String,
+        evidenceNote: String
+    ) {
+        if (mutable.value.saving) return
+        request?.cancel()
+        request = scope.launch {
+            mutable.value = mutable.value.copy(saving = true, error = null, message = null)
+            try {
+                repository.reviewCollection(
+                    collectionEventId, decision, evidenceNote.trim(), UUID.randomUUID().toString()
+                )
+                val current = mutable.value
+                val page = repository.load(current.search, current.limit, current.offset)
+                mutable.value = mutable.value.copy(
+                    saving = false,
+                    orders = page.orders,
+                    totalCount = page.totalCount,
+                    message = if (decision == "reconciled")
+                        "কালেকশন Reconciled হিসেবে সংরক্ষিত হয়েছে।"
+                    else "কালেকশন Rejected হিসেবে সংরক্ষিত হয়েছে।",
+                    error = null
+                )
+            } catch (cancelled: kotlinx.coroutines.CancellationException) {
+                throw cancelled
+            } catch (failure: Exception) {
+                mutable.value = mutable.value.copy(
+                    saving = false,
+                    error = failure.message ?: "কালেকশন যাচাই সংরক্ষণ হয়নি।"
+                )
+            }
+        }
+    }
+
     fun previousPage() {
         val current = mutable.value
         if (!current.loading && current.hasPrevious) load(current.search, (current.offset - current.limit).coerceAtLeast(0))
