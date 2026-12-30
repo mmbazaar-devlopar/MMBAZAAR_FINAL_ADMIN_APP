@@ -143,7 +143,22 @@ class SupabaseResellerSettlementRepository(
             updatedBy = root.optString("updated_by"),
             changeReason = root.optString("change_reason"),
             generatedAt = root.optString("generated_at"),
-            notice = root.optString("policy_notice")
+            notice = root.optString("policy_notice"),
+            reviewQueue = root.optJSONArray("review_queue")?.let { queue ->
+                (0 until queue.length()).map { index ->
+                    val row = queue.getJSONObject(index)
+                    ResellerPayoutEvidenceReviewQueueItem(
+                        evidenceId = row.requiredString("id"),
+                        payoutId = row.requiredString("payout_id"),
+                        resellerId = row.requiredString("reseller_id"),
+                        resellerName = row.optString("reseller_name"),
+                        evidenceType = row.optString("evidence_type"),
+                        status = row.optString("status"),
+                        createdAt = row.optString("created_at"),
+                        ageDays = row.optInt("age_days")
+                    )
+                }
+            }.orEmpty()
         )
     }
 
