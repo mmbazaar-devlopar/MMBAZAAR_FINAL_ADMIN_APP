@@ -65,6 +65,7 @@ Latest explicit owner decision → docs/BUSINESS_RULES.md → MASTER_INSTRUCTION
 - [x] Own order queue, dashboard summary, customer contact directory and collection ledger read models switched to canonical Own tables.
 - [x] Actual customer collection recording and actual delivery expense recording, separately guarded and append-only.
 - [x] Own Products, Inventory, Purchases, Orders, Customers and Finance screens wired in the Own workspace.
+- [x] Own Business Dashboard UI expanded with Own-only product/inventory KPIs, stock valuation, product-status chart and guarded Own order summary presentation.
 
 ### Pending approval / integration
 - [ ] Apply Own migrations `20261229150000` through `20261229159400` to the approved Supabase project after the required live-access/security approval. None of these migrations has been applied in this work.
