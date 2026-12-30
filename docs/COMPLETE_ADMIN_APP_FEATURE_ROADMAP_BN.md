@@ -436,3 +436,23 @@ Critical bug থাকলে release বন্ধ। Money, stock, commission, r
 Admin App-এর সাফল্য feature-এর সংখ্যা দিয়ে নয়, বরং নির্ভুল business outcome দিয়ে মাপা হবে: প্রতিটি order traceable, প্রতিটি payment reconcilable, প্রতিটি stock movement explainable, প্রতিটি commission verifiable, প্রতিটি approval attributable এবং প্রতিটি report source data-তে drill-down করা যায়। দ্রুততা গুরুত্বপূর্ণ, কিন্তু accuracy, transparency, security ও customer trust-এর বিনিময়ে নয়।
 
 **এই roadmap একটি living document।** বাস্তব SOP, প্রযুক্তি, আইন, বাজার ও pilot result অনুযায়ী version update করতে হবে; প্রতিটি পরিবর্তনের কারণ ও অনুমোদন Decision Log-এ রাখতে হবে।
+
+
+---
+
+## 14. Roadmap Expansion — Detailed Specifications
+
+এই roadmap-এর সংক্ষিপ্ত feature overview-কে নিচের বিস্তারিত specification দিয়ে সম্প্রসারণ করা হয়েছে। কাজের সময় সংশ্লিষ্ট document-ও পড়তে হবে:
+
+- `MASTER_FEATURE_CATALOG_BN.md` — module, sub-module এবং granular feature inventory; business domain, workflow ও prohibited shortcuts।
+- `PLATFORM_AND_RESPONSIVE_EXPERIENCE_BN.md` — Android, Tablet, Web, Desktop, Browser, accessibility, responsive behaviour ও device testing।
+- `IMPLEMENTATION_BACKLOG_AND_ACCEPTANCE_BN.md` — Epics, priority, end-to-end scenarios, acceptance criteria, release gates ও Definition of Done।
+
+### Platform architecture clarification
+বর্তমান repository-র Android Gradle/Kotlin structure একটি native Android client নির্দেশ করে। Native Android application একাই iOS, Windows, macOS বা browser-এ চলবে না। তাই cross-device লক্ষ্য পূরণে একই backend/domain/API ব্যবহার করে Android client এবং responsive Web Admin client-এর পরিকল্পনা করতে হবে। iOS client ভবিষ্যৎ প্রয়োজন ও অনুমোদিত technology decision অনুযায়ী যুক্ত হবে। প্রতিটি platform-এ বাস্তব device/browser test ছাড়া universal compatibility দাবি করা যাবে না।
+
+### Specification precedence
+Business policy-তে A–Z Business Roadmap ও management-approved SOP সর্বোচ্চ কর্তৃত্ব পাবে। Architecture, feature boundary ও domain contract-এ `MASTER_ARCHITECTURE.md` এবং `PROJECT_GUIDE.md` অনুসরণ করতে হবে। এই roadmap ও supporting specifications scope/acceptance ব্যাখ্যা করবে; কোনো conflict হলে নথি silently override নয়, Decision Log-এ conflict লিখে অনুমোদন নিতে হবে।
+
+### Feature status discipline
+এই নথিগুলো target scope বর্ণনা করে; repository-তে কোনো feature বাস্তবায়িত বা production-ready আছে তার প্রমাণ নয়। প্রতিটি feature-এর status, owner, tests, evidence ও blocker backlog-এ আলাদা রাখতে হবে।
