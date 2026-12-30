@@ -697,3 +697,11 @@ The five-chat collaboration protocol in `docs/MULTI_CHAT_ORCHESTRATION.md` super
 - Branch sync commit: `f8772ad1f71b858fce1085760937365396c18946`; `team/supplier` is 0 behind main and has no file diff.
 - Next safe Supplier work: resume only when backend contracts/customer-channel integration are available for immutable checkout snapshots and supplier lifecycle; live ResellHat import additionally needs Admin API-key configuration. SUP-005 COD/adjustments remain blocked by missing schema and unresolved payer/adjustment rules. Do not implement speculative financial or status policy.
 - Device/runtime and live-data acceptance remain NOT VERIFIED.
+
+## Supplier overview paging handoff — 2026-12-30
+
+- Supplier landing overview no longer calls unbounded `fetchProducts()` / `fetchQueue()` aggregation paths. It iterates 50-row catalogue and order pages and accumulates summary counts without retaining all rows.
+- Supplier order summary remains gated by `MANAGE_ORDERS` and checks that each reported next offset advances.
+- Source: `app/src/main/java/com/mmbazaar/admin/SupplierManagementActivity.kt`.
+- CODE COMPLETE / NOT VERIFIED. No tests/build/CI or device/runtime verification initiated.
+- Continue to treat checkout snapshots, supplier lifecycle status writes, COD/adjustments and live ResellHat import as blocked by their recorded dependencies; do not infer policies or bypass credential configuration.
