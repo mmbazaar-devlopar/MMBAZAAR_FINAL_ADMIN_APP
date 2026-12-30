@@ -287,8 +287,21 @@ class SupplierBusinessWorkspaceActivity : Activity() {
 
     private fun routeAllowed(routeId: String): Boolean {
         val principal = (app.authRuntime?.sessionCoordinator?.state as?
-            AdminSessionState.Authenticated)?.principal
-        return AdminRouteRegistry.canOpen(routeId, AdminRouteRegistry.AppOwner.SUPPLIER, principal)
+            AdminSessionState.Authenticated)?.principal ?: return false
+        val route = AdminRouteRegistry.find(routeId) ?: return false
+        val destination = AdminRouteRegistry.authorizedDestination(
+            routeId, AdminRouteRegistry.AppOwner.SUPPLIER, principal
+        ) ?: return false
+        return when (route.destinationType) {
+            AdminRouteRegistry.DestinationType.FULL_PAGE_ACTIVITY,
+            AdminRouteRegistry.DestinationType.FULL_PAGE_IN_ACTIVITY,
+            AdminRouteRegistry.DestinationType.RECORD_DETAIL ->
+                AdminRouteRegistry.screenContract(
+                    routeId, AdminRouteRegistry.AppOwner.SUPPLIER, principal
+                ) != null
+            else -> destination !is AdminRouteRegistry.Destination.ExternalHandoff ||
+                route.deepLinkPolicy != AdminRouteRegistry.DeepLinkPolicy.DISABLED
+        }
     }
 
     private fun drawerItem(
