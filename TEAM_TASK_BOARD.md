@@ -16,7 +16,7 @@ GitHub issues, commits, PRs and exact-head CI are the source of truth. This Mark
 | Supplier / Chat 2 | `team/supplier` | Supplier features, finance, integrations and tests | PRs #2, #14, #15 recorded merged; no open Supplier PR surfaced in latest open-PR audit | Continue next incomplete Supplier tracker capability; do not recreate merged deliverables |
 | Reseller / Chat 3 | `team/reseller` | Reseller features, collection/order workflows and tests | Canonical issue #21 remains; no open Reseller PR surfaced in latest open-PR audit | Continue #21 or next existing canonical Reseller task after checking its latest commit/PR evidence |
 | Backend & Security / Chat 4 | `team/backend-security` | Supabase schema, migrations, SQL/RPC/RLS, Edge Functions and security | PR #3 and #6 open, diverged and without exact-head CI; PR #28 exact-head Android CI passed but SQL runtime gate remains | Reconcile owned branches; run disposable PostgreSQL concurrency/RLS/ACL tests; update each canonical PR with exact evidence |
-| QA & Integration / Chat 5 | `team/qa-integration` | PR/CI, integration, regression, evidence, UI/UX governance | Audit completed against main SHA above; temporary QA governance PR branch created for this unified rules refresh | Complete docs refresh, open governance PR, verify exact-head CI and reconcile main after merge |
+| QA & Integration / Chat 5 | `team/qa-integration` | PR/CI, integration, regression, evidence, UI/UX governance | Unified rules PR #31 open from temporary QA governance branch; exact-head CI pending | Complete docs refresh, open governance PR, verify exact-head CI and reconcile main after merge |
 
 ## Canonical open integration items (observed 2026-12-30)
 
