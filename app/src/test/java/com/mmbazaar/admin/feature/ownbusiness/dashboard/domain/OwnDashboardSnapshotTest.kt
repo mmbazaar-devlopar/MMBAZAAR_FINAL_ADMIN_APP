@@ -78,6 +78,43 @@ class OwnDashboardSnapshotTest {
         assertEquals(1, snapshot.newCustomerCount30d)
     }
 
+    @Test
+    fun newCustomerMetricFailsClosedWhenAnyCanonicalTimestampIsMissingOrInvalid() {
+        val recentFirstOrder = Instant.now().minusSeconds(24 * 60 * 60L).toString()
+        val snapshot = OwnDashboardSnapshot.from(
+            products = emptyList<OwnProduct>(),
+            inventory = emptyInventory(),
+            orders = emptyList(),
+            purchases = emptyList(),
+            expenses = emptyList(),
+            collections = emptyList<OwnCustomerCollection>(),
+            deliveryExpenses = emptyList(),
+            customers = listOf(
+                customer(key = "known", orderCount = 1, firstOrderAt = recentFirstOrder),
+                customer(key = "missing", orderCount = 2),
+                customer(key = "invalid", orderCount = 1, firstOrderAt = "not-a-timestamp")
+            )
+        )
+
+        assertEquals(null, snapshot.newCustomerCount30d)
+    }
+
+    @Test
+    fun emptyCustomerProjectionHasZeroNewCustomers() {
+        val snapshot = OwnDashboardSnapshot.from(
+            products = emptyList<OwnProduct>(),
+            inventory = emptyInventory(),
+            orders = emptyList(),
+            purchases = emptyList(),
+            expenses = emptyList(),
+            collections = emptyList<OwnCustomerCollection>(),
+            deliveryExpenses = emptyList(),
+            customers = emptyList()
+        )
+
+        assertEquals(0, snapshot.newCustomerCount30d)
+    }
+
     private fun emptyInventory() = OwnInventorySnapshot(
         products = emptyList(),
         summary = OwnInventorySummary(0, 0, BigDecimal.ZERO)
