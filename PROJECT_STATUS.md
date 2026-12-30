@@ -1296,3 +1296,11 @@ Still incomplete: authenticated reseller account binding, client-safe per-resell
 - Removed the structural-chart disclaimer and oversized legend; compressed the chart header and reduced chart canvas height to 138dp.
 - Live database inspection at implementation time showed 0 Own products, 512 Supplier products, 0 Reseller catalogue products, and 0 canonical customer orders. Therefore this chart reports catalogue counts, not sales, revenue or profit.
 - No database schema or production records changed. Build/runtime verification remains pending.
+
+## 2026-12-30 — Own Business comprehensive monitoring dashboard (source implementation)
+- Expanded the Own dashboard from catalogue/inventory/order summary into six monitoring areas: finance, sales/orders, products/stock, customers, charts/analysis and alerts.
+- Dashboard now loads complete paginated Own order, purchase, expense, customer-collection, delivery-expense and customer projections alongside Own products and inventory. All data remains inside Own Business repositories.
+- Added daily and monthly stored-order-value trends, 7-day comparison, order-status distribution, top ordered items, customer repeat/new-customer summaries, expense-description ranking and recorded collection-versus-spend comparison.
+- Added explicit unavailable indicators for Revenue, gross/net profit or loss, margin, receivables and cash balance/flow. Stored order totals are not treated as revenue; collected receipts are not double-counted as income; expense descriptions are not invented categories.
+- Alerting is limited to verified zero-stock, declining order-value trend and increasing recorded-spend trend. Budget, low-stock thresholds, due dates and credit terms are not present, so overspending/overdue/low-margin alerts remain unavailable.
+- No database schema, RPC or production data was changed. Source remains NOT VERIFIED; tests/build/device checks remain paused by owner directive.
