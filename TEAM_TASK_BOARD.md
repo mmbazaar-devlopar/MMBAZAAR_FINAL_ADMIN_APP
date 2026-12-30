@@ -4,17 +4,17 @@
 **Integration branch:** `main`
 **Initial branch creation baseline:** `e2cc33fe664dee99885d581219a4aac26b3aa42a`
 **Current aligned main/branch SHA at bootstrap:** `cb25bee5e9cf82403150fa18eb9a566ee2f2dbc9`
-**Updated:** 2026-12-30 16:40 Asia/Dhaka
+**Updated:** 2026-12-30 19:00 Asia/Dhaka
 
 **Integration authority:** Chat 5 (QA & Integration) is the designated Integration Maintainer and UI/UX & Design Governance owner. It defines app-wide design standards and reviews consistency, responsive/navigation quality, dashboard/chart presentation, sector identity and UI regression. Chats 1–3 implement UI only for their respective sectors. No team chat merges directly. Eligible non-draft PRs from same-repository `team/*` branches targeting `main` are automatically squash-merged by GitHub Actions only after Unit tests, Android lint and Debug APK build all succeed on the exact PR head SHA. Manual QA approval/review clicks are not part of this owner-authorized merge path; Chat 5 retains cross-team QA coordination and regression tracking.
 
 | Team / Chat | Assigned branch | Current task | State | Claimed files | Handoff / PR |
 |---|---|---|---|---|---|
-| Own Business / 1 | `team/own-business` | Select earliest incomplete unblocked Own capability from tracker | AVAILABLE | None | None |
-| Supplier / 2 | `team/supplier` | SUP-001–SUP-003: supplier profile, catalogue and order adapter contract tests | REVIEW | None | [PR #2](https://github.com/mmbazaar-devlopar/MMBAZAAR_FINAL_ADMIN_APP/pull/2) |
-| Reseller / 3 | `team/reseller` | Resume RES-COL-001 acceptance tests and collection contract verification, then next unblocked Reseller capability | AVAILABLE | None | None |
-| Backend & Security / 4 | `team/backend-security` | Review Reseller collection migration/RPC/RLS and identify next backend-owned task | AVAILABLE | None | None |
-| QA & Integration / Integration Maintainer / 5 | `team/qa-integration` | QA-INT-004: team competition and progress tracking specification; continue cross-team PR/CI integration review | IN PROGRESS (2026-12-30) | `docs/TEAM_COMPETITION_AND_PROGRESS.md`; `TEAM_TASK_BOARD.md`; `TEAM_LOCKS.md`; `TEAM_HANDOFF.md` | PR #13 |
+| Own Business / 1 | `team/own-business` | Continuously implement next incomplete Own capability; skip only exact blocked dependencies | ACTIVE / PARALLEL | Own-only feature paths; claim exact files before editing | Independent sector delivery; PR per vertical slice |
+| Supplier / 2 | `team/supplier` | Continue next incomplete Supplier capability after merged operational reporting; do not idle on backend contracts | ACTIVE / PARALLEL | Supplier-only feature paths; claim exact files before editing | PRs #2, #14, #15 merged; continue next slice |
+| Reseller / 3 | `team/reseller` | Complete RES-COL-001 client acceptance/contract coverage, then immediately next incomplete Reseller capability; mock only at test boundary | ACTIVE / PARALLEL | Reseller-only feature and test paths; claim exact files before editing | Independent PRs per slice |
+| Backend & Security / 4 | `team/backend-security` | Independently complete collection migration/RPC/RLS review and next backend-owned schema, API, security and SQL-test capability | ACTIVE / PARALLEL | `supabase/migrations/**`, `supabase/functions/**`, SQL/RLS/RPC | Publish contracts/handoffs; do not wait for sector UI |
+| QA & Integration / Integration Maintainer / 5 | `team/qa-integration` | Continuously review PR/CI, resolve integration defects on owned governance paths, run regression and maintain evidence; do not wait for all feature teams | ACTIVE / PARALLEL | Coordination docs and QA-owned tests/review records; exact claims required | PR #13 merged; ongoing integration queue |
 
 ## Branch bootstrap
 

@@ -1,9 +1,9 @@
 # Team File Locks
 
 **Protocol:** `docs/MULTI_CHAT_ORCHESTRATION.md`
-**Updated:** 2026-12-30 16:40 Asia/Dhaka
+**Updated:** 2026-12-30 19:00 Asia/Dhaka
 
-This is an advisory file-reservation ledger, not a transactional mutex. Before editing, read the latest `main` and assigned branch versions. If a reservation conflicts or is stale/ambiguous, do not edit the path until the owners reconcile it.
+This is an advisory file-reservation ledger, not a transactional mutex. Before editing, read the latest `main` and assigned branch versions. If a reservation conflicts or is stale/ambiguous, do not edit the path until the owners reconcile it. A conflict blocks only the reserved path, never the team's unrelated work. Release reservations as soon as editing ends; do not reserve broad paths speculatively.
 
 | Path / path pattern | Owner | Reservation | State |
 |---|---|---|---|
@@ -21,8 +21,8 @@ This is an advisory file-reservation ledger, not a transactional mutex. Before e
 
 ## Active reservations
 
-| Team | Task | Branch | Exact paths | State / release condition |
-|---|---|---|---|---|
-| Chat 5 QA & Integration | QA-INT-004: team competition and progress tracking specification | `team/qa-integration` | `docs/TEAM_COMPETITION_AND_PROGRESS.md`, `TEAM_TASK_BOARD.md`, `TEAM_LOCKS.md`, `TEAM_HANDOFF.md` | IN PROGRESS; release after PR #13 merges and main is verified |
+No long-lived QA-INT-004 reservation remains; its specification PR #13 is merged. New work must be claimed with exact paths and released promptly. Teams may hold only the files needed for their current small vertical slice.
 
-Remove/release reservations immediately after merge or task abandonment.
+## No-idle operating rule
+
+Every team must continue its next independent tracker item when a dependency blocks one deliverable. For blocked work, record exact path, dependency owner, contract/request and unblock condition in the task board/handoff. Use deterministic mocks or interface fixtures only for local/client tests; never represent them as production integrations or invent business rules. QA reviews available PRs and CI continuously while feature/backend teams continue development.
