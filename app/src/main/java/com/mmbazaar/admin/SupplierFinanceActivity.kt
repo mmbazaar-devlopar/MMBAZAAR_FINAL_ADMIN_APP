@@ -9,6 +9,8 @@ import android.graphics.Color
 import android.graphics.Typeface
 import android.graphics.drawable.GradientDrawable
 import android.os.Bundle
+import android.net.Uri
+import android.provider.OpenableColumns
 import android.text.InputType
 import android.view.ViewGroup
 import android.widget.ArrayAdapter
@@ -28,11 +30,13 @@ import com.mmbazaar.admin.feature.supplier.domain.SupplierFinanceCsvExport
 import com.mmbazaar.admin.feature.supplier.domain.SupplierFinanceAgingReport
 import com.mmbazaar.admin.feature.supplier.domain.SupplierReceivableAgeBucket
 import com.mmbazaar.admin.feature.supplier.domain.SupplierRemittance
+import com.mmbazaar.admin.feature.supplier.domain.SupplierRemittanceEvidence
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.cancel
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 import java.math.BigDecimal
 import java.util.Locale
 
@@ -44,6 +48,7 @@ class SupplierFinanceActivity : Activity() {
     private lateinit var body: LinearLayout
     private lateinit var status: TextView
     private var loading = false
+    private var pendingRemittanceEvidence: SupplierRemittance? = null
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -203,6 +208,7 @@ class SupplierFinanceActivity : Activity() {
             card.addView(text("Allocated: ৳${money(allocated)}  •  Unallocated: ৳${money(unallocated)}", 12f, if (unallocated > BigDecimal.ZERO) ERROR else GREEN))
             if (remittance.note.isNotBlank()) card.addView(text(remittance.note, 12f, MUTED))
             if (unallocated > BigDecimal.ZERO) card.addView(button("Earned Profit-এ বরাদ্দ করুন") { showAllocate(remittance, data) }, spaced())
+            card.addView(button("Payment proof / evidence দেখুন") { showRemittanceEvidence(remittance) }, spaced())
             body.addView(card, spaced())
         }
 
