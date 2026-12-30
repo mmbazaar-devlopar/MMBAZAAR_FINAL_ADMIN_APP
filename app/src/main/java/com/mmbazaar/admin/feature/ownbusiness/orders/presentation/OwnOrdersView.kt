@@ -40,6 +40,7 @@ class OwnOrdersView(
         fun loadLifecycle(orderId: String)
         fun transitionStatus(orderId: String, nextStatus: String, reason: String)
         fun createOrder()
+        fun openOrderDetail(orderId: String)
     }
 
     private val content = LinearLayout(context).apply {
@@ -151,7 +152,7 @@ class OwnOrdersView(
         addView(label("${order.phone} • ${order.status}", 12f, MUTED))
         addView(label("${order.itemCount} ইউনিট • ${money(order.totalAmount)}", 14f, INK, true))
         addView(label(order.createdAt, 11f, MUTED))
-        addView(button("বিস্তারিত দেখুন") { showDetails(order) })
+        addView(button("বিস্তারিত ও অপারেশন খুলুন") { actions.openOrderDetail(order.id) })
         val busy = currentState.stockOperationOrderId == order.id
         addView(button(if (busy) "স্টক অপারেশন চলছে…" else "স্টক সংরক্ষণ করুন") {
             actions.reserveStock(order.id)
