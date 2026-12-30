@@ -17,6 +17,8 @@ import com.mmbazaar.admin.feature.ownbusiness.orders.domain.OwnOrderLifecycleSna
 import com.mmbazaar.admin.feature.ownbusiness.orders.domain.OwnOrderLifecycleEvent
 import com.mmbazaar.admin.feature.ownbusiness.orders.domain.OwnManualOrderRequest
 import com.mmbazaar.admin.feature.ownbusiness.orders.domain.OwnManualOrderResult
+import com.mmbazaar.admin.feature.ownbusiness.orders.domain.OwnOrderDetail
+import com.mmbazaar.admin.feature.ownbusiness.orders.domain.OwnOrderDetailLine
 import org.json.JSONArray
 import org.json.JSONObject
 import java.math.BigDecimal
@@ -178,6 +180,74 @@ class SupabaseOwnOrderRepository(
             orderCount = payload.optInt("order_count", 0),
             storedOrderTotal = total
         )
+    }
+
+    override suspend fun fetchOrderDetail(orderId: String): OwnOrderDetail {
+        require(orderId.isNotBlank()) { "অর্ডার নির্বাচন করুন।" }
+        val response = gateway.executeAuthenticated(
+            AuthenticatedSupabaseRequest(
+                method = "POST",
+                pathAndQuery = "/rest/v1/rpc/admin_get_own_order_detail",
+                body = JSONObject().put("p_order_id", orderId).toString()
+            )
+        )
+        if (response.statusCode !in 200..299) throw SupabaseHttpException(response.statusCode)
+        val payload = JSONObject(response.body)
+        val itemsJson = payload.optJSONArray("items") ?: JSONArray()
+        val items = buildList {
+            for (index in 0 until itemsJson.length()) {
+                val row = itemsJson.optJSONObject(index) ?: continue
+                val itemId = row.optString("order_item_id").trim()
+                val productId = row.optString("product_id").trim()
+                if (itemId.isBlank() || productId.isBlank()) continue
+                add(
+                    OwnOrderDetailLine(
+                        orderItemId = itemId,
+                        itemIndex = row.optInt("item_index", index).coerceAtLeast(0),
+                        productId = productId,
+                        productTitle = row.optString("product_title").trim(),
+                        quantity = row.optInt("quantity", 0).coerceAtLeast(0),
+                        unitPrice = decimalOrZero(row, "unit_price"),
+                        lineTotal = decimalOrZero(row, "line_total")
+                    )
+                )
+            }
+        }
+        val lifecycleJson = payload.optJSONObject("lifecycle") ?: JSONObject()
+        val stockJson = payload.optJSONObject("stock") ?: JSONObject()
+        return OwnOrderDetail(
+            orderId = payload.optString("order_id", orderId),
+            customerName = payload.optString("customer_name").trim(),
+            phone = payload.optString("phone").trim(),
+            address = payload.optString("address").trim(),
+            notes = payload.optString("notes").trim(),
+            status = payload.optString("status").trim(),
+            paymentMethod = payload.optString("payment_method").trim(),
+            source = payload.optString("source").trim(),
+            orderSource = payload.optString("order_source").trim(),
+            createdAt = payload.optString("created_at").trim(),
+            updatedAt = payload.optString("updated_at").trim(),
+            subtotal = decimalOrZero(payload, "subtotal"),
+            discount = decimalOrZero(payload, "discount"),
+            tax = decimalOrZero(payload, "tax"),
+            deliveryCharge = decimalOrZero(payload, "delivery_charge"),
+            payableAmount = decimalOrZero(payload, "payable_amount"),
+            totalAmount = decimalOrZero(payload, "total_amount"),
+            items = items,
+            lifecycle = mapLifecycleSnapshot(lifecycleJson, orderId),
+            stock = OwnOrderStockSnapshot(
+                orderId = stockJson.optString("order_id", orderId),
+                reservations = mapReservations(stockJson.optJSONArray("reservations")),
+                events = mapReservationEvents(stockJson.optJSONArray("events")),
+                stock = mapStockAvailability(stockJson.optJSONArray("stock_projection"))
+            )
+        )
+    }
+
+    private fun decimalOrZero(row: JSONObject, key: String): BigDecimal {
+        val value = row.opt(key)
+        return if (value == null || value == JSONObject.NULL) BigDecimal.ZERO
+        else runCatching { BigDecimal(value.toString()) }.getOrDefault(BigDecimal.ZERO)
     }
 
     override suspend fun fetchOrderLifecycle(orderId: String): OwnOrderLifecycleSnapshot {
