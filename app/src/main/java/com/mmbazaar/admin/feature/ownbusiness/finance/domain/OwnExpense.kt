@@ -162,6 +162,43 @@ data class OwnStatementEvidence(
     val events: List<OwnStatementEvidenceEvent>
 )
 
+
+data class OwnStatementDisputeEvent(
+    val eventId: String,
+    val eventType: String,
+    val previousStatus: String,
+    val newStatus: String,
+    val note: String,
+    val actorId: String,
+    val createdAt: String
+)
+
+data class OwnStatementDisputeEvidence(
+    val linkId: String,
+    val evidenceId: String,
+    val fileName: String,
+    val evidenceType: String,
+    val sha256: String,
+    val note: String,
+    val linkedBy: String,
+    val linkedAt: String
+)
+
+data class OwnStatementDispute(
+    val disputeId: String,
+    val importId: String,
+    val statementRowId: String,
+    val collectionId: String?,
+    val disputeType: String,
+    val subject: String,
+    val description: String,
+    val openedBy: String,
+    val openedAt: String,
+    val status: String,
+    val events: List<OwnStatementDisputeEvent>,
+    val evidence: List<OwnStatementDisputeEvidence>
+)
+
 data class OwnStatementImportSummary(
     val importId: String,
     val settlementChannel: String,
@@ -282,6 +319,10 @@ interface OwnExpenseRepository {
     suspend fun restoreStatementEvidence(requestId: String, evidenceId: String, reason: String)
     suspend fun fetchStatementEvidenceRetentionPolicy(): OwnStatementEvidenceRetentionPolicy
     suspend fun setStatementEvidenceRetentionPolicy(requestId: String, retentionDays: Int, reason: String)
+    suspend fun fetchStatementDisputes(importId: String): List<OwnStatementDispute>
+    suspend fun createStatementDispute(requestId: String, importId: String, statementRowId: String, collectionId: String?, disputeType: String, subject: String, description: String)
+    suspend fun updateStatementDispute(requestId: String, disputeId: String, expectedStatus: String, newStatus: String, reason: String)
+    suspend fun attachStatementDisputeEvidence(requestId: String, disputeId: String, evidenceId: String, note: String)
 }
 
 /** A receipt write may have committed; reconcile the Own collection ledger before retrying. */
