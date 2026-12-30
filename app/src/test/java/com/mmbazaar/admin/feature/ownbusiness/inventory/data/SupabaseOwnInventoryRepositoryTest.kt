@@ -74,8 +74,8 @@ class SupabaseOwnInventoryRepositoryTest {
         assertEquals(3, rows.single().quantity)
         assertEquals("POST", gateway.requests.single().method)
         assertEquals("/rest/v1/rpc/admin_get_own_inventory_movements", gateway.requests.single().pathAndQuery)
-        assertTrue(gateway.requests.single().body!!.contains("\\"p_offset\\":50"))
-        assertTrue(gateway.requests.single().body!!.contains("\\"p_limit\\":25"))
+        assertTrue(gateway.requests.single().body!!.contains("\"p_offset\":50"))
+        assertTrue(gateway.requests.single().body!!.contains("\"p_limit\":25"))
     }
 
 }
