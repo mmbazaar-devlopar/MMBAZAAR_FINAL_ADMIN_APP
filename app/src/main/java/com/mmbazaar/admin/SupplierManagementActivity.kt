@@ -71,29 +71,18 @@ class SupplierManagementActivity : Activity() {
     }
 
     private fun buildScreen() {
-        window.statusBarColor = AdminDesignTokens.light.textPrimary
-        window.navigationBarColor = AdminDesignTokens.light.textPrimary
+        window.statusBarColor = AdminDesignTokens.light.canvas
+        window.navigationBarColor = AdminDesignTokens.light.canvas
         val root = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
             setBackgroundColor(AdminDesignTokens.light.canvas)
         }
-        addMmBazaarBrandHeader(root)
+        root.addView(SupplierBusinessNavigation.header(this, "সাপ্লায়ার ব্যবস্থাপনা"))
         val header = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
             setPadding(dp(16), dp(12), dp(16), dp(8))
             setBackgroundColor(AdminDesignTokens.light.surface)
         }
-        header.addView(TextView(this).apply {
-            text = "MM BAZAAR  /  SUPPLIER BUSINESS"
-            textSize = 12f
-            setTextColor(AdminDesignTokens.light.supplier)
-        })
-        header.addView(TextView(this).apply {
-            text = "সাপ্লায়ার ব্যবস্থাপনা"
-            textSize = 22f
-            setTextColor(AdminDesignTokens.light.textPrimary)
-            setTypeface(typeface, android.graphics.Typeface.BOLD)
-        })
         overview = TextView(this).apply {
             text = "Supplier operational overview লোড হচ্ছে…"
             textSize = 12f
