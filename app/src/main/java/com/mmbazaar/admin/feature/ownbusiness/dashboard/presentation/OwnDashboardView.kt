@@ -136,12 +136,15 @@ class OwnDashboardView(context: android.content.Context) : ScrollView(context) {
 
     private fun metricGrid(items: List<Triple<String, String, Int>>) = LinearLayout(context).apply {
         orientation = LinearLayout.VERTICAL
-        items.chunked(2).forEach { rowItems ->
+        val numeric = items.map { parseMetric(it.second) }
+        val maxValue = numeric.filterNotNull().maxOrNull()?.coerceAtLeast(1.0) ?: 1.0
+        items.chunked(2).forEachIndexed { rowIndex, rowItems ->
             val row = LinearLayout(context).apply { orientation = LinearLayout.HORIZONTAL }
-            rowItems.forEach { (title, value, tint) ->
-                row.addView(metricCard(title, value, tint), LinearLayout.LayoutParams(0, LayoutParams.WRAP_CONTENT, 1f).apply {
-                    marginEnd = dp(6)
-                })
+            rowItems.forEachIndexed { columnIndex, item ->
+                val index = rowIndex * 2 + columnIndex
+                val fraction = numeric[index]?.let { (it / maxValue).toFloat().coerceIn(0.04f, 1f) }
+                row.addView(metricCard(item.first, item.second, item.third, fraction, index % 5),
+                    LinearLayout.LayoutParams(0, LayoutParams.WRAP_CONTENT, 1f).apply { marginEnd = dp(6) })
             }
             if (rowItems.size == 1) row.addView(View(context), LinearLayout.LayoutParams(0, 1, 1f))
             addView(row, verticalParams(7))
