@@ -1322,3 +1322,64 @@ The owner is non-technical; the agent owns the next-task selection, code changes
 ## Production readiness acceptance gates (2026-12-30)
 
 Every capability tracked here must map to the acceptance contract in docs/PRODUCTION_READINESS_AND_AUTONOMOUS_DELIVERY.md. Track canonical owner, dependencies, backend contract, permissions/RLS, UI states, audit/idempotency, tests, regression evidence and live verification separately. Do not mark a screen-only implementation ACCEPTED. Add explicit release-level gates for three-sector isolation, critical end-to-end workflows, financial invariants, security, migration parity, runtime/device verification, monitoring and recovery.
+
+## 5. Owner-approved full-scope coverage and design authority (2026-12-30)
+
+The complete capability inventory and mandatory workspace lifecycle map are defined in `docs/COMPLETE_CAPABILITY_CATALOG.md`. The exact UI/UX and canonical visual tokens are defined in `docs/PRODUCT_VISION_AND_EXPERIENCE_STANDARD.md`. The acceptance and verification contract is `docs/PRODUCTION_READINESS_AND_AUTONOMOUS_DELIVERY.md`.
+
+The following parent capability IDs are reserved to ensure every catalog area is tracked. Each meaningful sub-capability must receive a child ID in this section or a detailed tracker subsection before implementation/acceptance. Parent IDs are not proof of implementation.
+
+| Parent ID | Canonical owner | Coverage | Initial tracking state |
+|---|---|---|---|
+| CORE-PLAT-001 | Core | Authentication, sessions, account recovery, biometric gate | NOT CLASSIFIED |
+| CORE-PLAT-002 | Core | Staff, identity, roles, permission matrix and onboarding/offboarding | PARTIAL; see CORE-003 |
+| CORE-PLAT-003 | Core | Workspace routing, scoped navigation and deep links | PARTIAL; see CORE-002 |
+| CORE-PLAT-004 | Core | Global and sector-local search | NOT CLASSIFIED |
+| CORE-PLAT-005 | Core | Notifications, alert rules, delivery preferences and history | PARTIAL; see CORE-004 |
+| CORE-PLAT-006 | Core | Audit/activity explorer and privileged-action history | PARTIAL; see CORE-004 |
+| CORE-PLAT-007 | Core | Settings, language, timezone, appearance and accessibility preferences | NOT CLASSIFIED |
+| CORE-PLAT-008 | Core | Secure media/file storage and upload lifecycle | PARTIAL; source evidence required |
+| CORE-PLAT-009 | Core | Import/export center, formats, jobs and access control | NOT CLASSIFIED |
+| CORE-PLAT-010 | Core | Integration/system health, retry queue and diagnostics | NOT CLASSIFIED |
+| CORE-PLAT-011 | Core | Help, support diagnostics, version and maintenance states | NOT CLASSIFIED |
+| CORE-PLAT-012 | Core | Backup, restore, retention and disaster recovery | NOT CLASSIFIED |
+| OWN-CAT-001 | Own | Product, category, variant, SKU, barcode and media | PARTIAL; see OWN-002 |
+| OWN-INV-001 | Own | Stock movements, valuation, stocktake, alerts and traceability | PARTIAL; see OWN-003 |
+| OWN-PROC-001 | Own | Vendors, purchase orders, receiving, invoices and returns | PARTIAL; see OWN-004 |
+| OWN-ORD-001 | Own | Order ownership, intake, lifecycle, assignment and exceptions | PARTIAL; see OWN-005 |
+| OWN-CUS-001 | Own | Customer identity, contact, address, consent and history | PARTIAL; directory read-only |
+| OWN-FUL-001 | Own | Picking, packing, dispatch, courier, tracking and proof | NOT COMPLETE |
+| OWN-COL-001 | Own | Customer receipts, payment evidence and reconciliation | PARTIAL |
+| OWN-FIN-001 | Own | Expense, refund, adjustment, receivable, revenue and reporting | PARTIAL; policy/contract gated |
+| OWN-RPT-001 | Own | Sales, product, stock, purchase, delivery and finance reports | PARTIAL |
+| SUP-NET-001 | Supplier | Supplier profiles, agreements, contacts, service areas and documents | PARTIAL |
+| SUP-API-001 | Supplier | API connection, secret vault, scopes, health and credential rotation | PARTIAL |
+| SUP-SYNC-001 | Supplier | Catalogue sync, pagination, retry, mapping and provenance | PARTIAL |
+| SUP-PRICE-001 | Supplier | Uplift policy, effective versions and price snapshots | PARTIAL |
+| SUP-DEL-001 | Supplier | Product-level delivery charge and expense tracking | PARTIAL |
+| SUP-ORD-001 | Supplier | Order intake, ownership, isolated queue and snapshots | PARTIAL |
+| SUP-HAND-001 | Supplier | WhatsApp/app handoff, acceptance, dispatch, delivery evidence and exceptions | PARTIAL |
+| SUP-FIN-001 | Supplier | Earned profit, receivable, remittance, allocation and reconciliation | PARTIAL; agreement-dependent cases blocked |
+| SUP-RPT-001 | Supplier | Statements, aging, disputes and operational/financial reports | NOT COMPLETE |
+| RES-PART-001 | Reseller | Application, identity binding, approval, activation and suspension | PARTIAL |
+| RES-CAT-001 | Reseller | Own/Supplier source catalogue, eligibility and publication | PARTIAL |
+| RES-PRICE-001 | Reseller | Base price, min/max/scope margin policy and snapshots | PARTIAL |
+| RES-DEL-001 | Reseller | Delivery amount/rules and immutable order snapshots | PARTIAL |
+| RES-PAYOUT-001 | Reseller | Payout eligibility policy and server-side enforcement | PARTIAL |
+| RES-ORD-001 | Reseller | App/website/approved WhatsApp intake, identity and isolated queue | PARTIAL |
+| RES-FUL-001 | Reseller | MM BAZAAR fulfilment, delivery and evidence | NOT COMPLETE |
+| RES-COL-001 | Reseller | Customer collection and reconciliation | PARTIAL |
+| RES-FIN-001 | Reseller | Reseller payable, payout, partial settlement and adjustment | PARTIAL; policy-dependent cases blocked |
+| RES-RPT-001 | Reseller | Statements, payout history, aging and reports | NOT COMPLETE |
+| INT-CHAN-001 | Integration | User App/Website Own and Supplier order routing | NOT COMPLETE |
+| INT-RES-001 | Integration | Reseller App/Website catalogue, pricing and order contracts | PARTIAL |
+| INT-WA-001 | Integration | WhatsApp identity, order confirmation and handoff contracts | BLOCKED where identity policy is unresolved |
+| INT-EVT-001 | Integration | Versioned events, idempotency, retries and exception handling | NOT CLASSIFIED |
+| INT-GLOBAL-001 | Integration | Authorized consolidated reporting with sector breakdown | PARTIAL; navigation/read-only constraints apply |
+| UX-SYS-001 | Core | Canonical design tokens and theme implementation | SPECIFIED / NOT IMPLEMENTED |
+| UX-COMP-001 | Core | Shared neutral components, component states and interaction patterns | NOT CLASSIFIED |
+| UX-RESP-001 | Core | Phone/tablet responsiveness, Bengali text fit and accessibility | NOT CLASSIFIED |
+| UX-PERF-001 | Core | Startup, scrolling, rendering, network and battery performance | NOT CLASSIFIED |
+
+Before a child capability is marked VERIFIED or ACCEPTED, record its exact source paths, dependency, permission, backend contract, acceptance tests, evidence and unresolved policy blockers. Status labels above are initial scope-mapping placeholders and must be reconciled against current code/backend evidence before they are treated as current implementation facts.
+
