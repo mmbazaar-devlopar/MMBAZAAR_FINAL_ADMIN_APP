@@ -34,6 +34,16 @@ import com.mmbazaar.admin.feature.ownbusiness.orders.domain.OwnOrderStockConsump
 import com.mmbazaar.admin.feature.ownbusiness.orders.domain.OwnOrderStockRecoveryReceipt
 import com.mmbazaar.admin.feature.ownbusiness.orders.domain.OwnOrderStockRecoveryItem
 import com.mmbazaar.admin.feature.ownbusiness.orders.domain.OwnOrderStockRecoveryRequest
+import com.mmbazaar.admin.feature.ownbusiness.orders.domain.OwnCustomerReturnSnapshot
+import com.mmbazaar.admin.feature.ownbusiness.orders.domain.OwnCustomerReturnReceipt
+import com.mmbazaar.admin.feature.ownbusiness.orders.domain.OwnCustomerReturnLine
+import com.mmbazaar.admin.feature.ownbusiness.orders.domain.OwnCustomerReturnEvent
+import com.mmbazaar.admin.feature.ownbusiness.orders.domain.OwnCustomerReturnLineRequest
+import com.mmbazaar.admin.feature.ownbusiness.orders.domain.OwnCustomerReturnQcLineRequest
+import com.mmbazaar.admin.feature.ownbusiness.orders.domain.OwnOrderRefundEligibilitySnapshot
+import com.mmbazaar.admin.feature.ownbusiness.orders.domain.OwnRefundCollectionEligibility
+import com.mmbazaar.admin.feature.ownbusiness.orders.domain.OwnCustomerRefundRecord
+import com.mmbazaar.admin.feature.ownbusiness.orders.domain.OwnCustomerRefundRequest
 import org.json.JSONArray
 import org.json.JSONObject
 import java.math.BigDecimal
@@ -259,8 +269,250 @@ class SupabaseOwnOrderRepository(
             fulfilment = fetchOrderFulfilment(orderId),
             shipment = fetchOrderShipment(orderId),
             cancellation = fetchOrderCancellation(orderId),
-            stockRecovery = fetchOwnOrderStockRecovery(orderId)
+            stockRecovery = fetchOwnOrderStockRecovery(orderId),
+            customerReturns = fetchOwnOrderReturns(orderId)
         )
+    }
+
+    override suspend fun fetchOwnOrderReturns(orderId: String): OwnCustomerReturnSnapshot {
+        require(orderId.isNotBlank())
+        val response = gateway.executeAuthenticated(
+            AuthenticatedSupabaseRequest(
+                method = "POST",
+                pathAndQuery = "/rest/v1/rpc/admin_get_own_order_returns",
+                body = JSONObject().put("p_order_id", orderId).toString()
+            )
+        )
+        if (response.statusCode !in 200..299) throw SupabaseHttpException(response.statusCode)
+        return mapCustomerReturnSnapshot(JSONObject(response.body), orderId)
+    }
+
+    override suspend fun createOwnCustomerReturn(
+        orderId: String,
+        requestId: String,
+        reason: String,
+        evidenceReference: String,
+        items: List<OwnCustomerReturnLineRequest>
+    ): OwnCustomerReturnSnapshot {
+        require(orderId.isNotBlank() && requestId.isNotBlank())
+        require(reason.isNotBlank() && reason.length <= 2000)
+        require(evidenceReference.length <= 500 && items.isNotEmpty() && items.size <= 100)
+        val payload = JSONArray().apply {
+            items.forEach { line ->
+                put(
+                    JSONObject()
+                        .put("order_item_id", line.orderItemId)
+                        .put("returned_quantity", line.returnedQuantity)
+                )
+            }
+        }
+        val response = gateway.executeAuthenticated(
+            AuthenticatedSupabaseRequest(
+                method = "POST",
+                pathAndQuery = "/rest/v1/rpc/admin_create_own_customer_return",
+                body = JSONObject()
+                    .put("p_order_id", orderId)
+                    .put("p_request_id", requestId)
+                    .put("p_reason", reason.trim())
+                    .put("p_evidence_reference", evidenceReference.trim())
+                    .put("p_items", payload)
+                    .toString()
+            )
+        )
+        if (response.statusCode !in 200..299) throw SupabaseHttpException(response.statusCode)
+        return mapCustomerReturnSnapshot(JSONObject(response.body), orderId)
+    }
+
+    override suspend fun recordOwnCustomerReturnQc(
+        returnId: String,
+        items: List<OwnCustomerReturnQcLineRequest>
+    ): OwnCustomerReturnSnapshot {
+        require(returnId.isNotBlank() && items.isNotEmpty() && items.size <= 100)
+        val payload = JSONArray().apply {
+            items.forEach { line ->
+                put(
+                    JSONObject()
+                        .put("return_item_id", line.returnItemId)
+                        .put("accepted_quantity", line.acceptedQuantity)
+                        .put("rejected_quantity", line.rejectedQuantity)
+                        .put("condition", line.condition)
+                        .put("reason", line.reason.trim())
+                )
+            }
+        }
+        val response = gateway.executeAuthenticated(
+            AuthenticatedSupabaseRequest(
+                method = "POST",
+                pathAndQuery = "/rest/v1/rpc/admin_record_own_customer_return_qc",
+                body = JSONObject()
+                    .put("p_return_id", returnId)
+                    .put("p_items", payload)
+                    .toString()
+            )
+        )
+        if (response.statusCode !in 200..299) throw SupabaseHttpException(response.statusCode)
+        val payloadObject = JSONObject(response.body)
+        val orderId = payloadObject.optString("order_id").trim()
+        return mapCustomerReturnSnapshot(payloadObject, orderId)
+    }
+
+    override suspend fun fetchOwnOrderRefundEligibility(
+        orderId: String
+    ): OwnOrderRefundEligibilitySnapshot {
+        require(orderId.isNotBlank())
+        val response = gateway.executeAuthenticated(
+            AuthenticatedSupabaseRequest(
+                method = "POST",
+                pathAndQuery = "/rest/v1/rpc/admin_get_own_order_refund_eligibility",
+                body = JSONObject().put("p_order_id", orderId).toString()
+            )
+        )
+        if (response.statusCode !in 200..299) throw SupabaseHttpException(response.statusCode)
+        return mapRefundEligibility(JSONObject(response.body), orderId)
+    }
+
+    override suspend fun recordOwnCustomerRefund(
+        orderId: String,
+        request: OwnCustomerRefundRequest
+    ): OwnOrderRefundEligibilitySnapshot {
+        require(orderId.isNotBlank() && request.requestId.isNotBlank())
+        require(request.amount > BigDecimal.ZERO)
+        require(request.method.isNotBlank() && request.transactionReference.isNotBlank())
+        require(request.reason.isNotBlank())
+        val response = gateway.executeAuthenticated(
+            AuthenticatedSupabaseRequest(
+                method = "POST",
+                pathAndQuery = "/rest/v1/rpc/admin_record_own_customer_refund",
+                body = JSONObject()
+                    .put("p_request_id", request.requestId)
+                    .put("p_order_id", orderId)
+                    .put("p_return_id", request.returnId)
+                    .put("p_collection_id", request.collectionId)
+                    .put("p_amount", request.amount.toPlainString())
+                    .put("p_method", request.method.trim())
+                    .put("p_transaction_ref", request.transactionReference.trim())
+                    .put("p_reason", request.reason.trim())
+                    .toString()
+            )
+        )
+        if (response.statusCode !in 200..299) throw SupabaseHttpException(response.statusCode)
+        return mapRefundEligibility(JSONObject(response.body), orderId)
+    }
+
+    private fun mapCustomerReturnSnapshot(
+        payload: JSONObject,
+        fallbackOrderId: String
+    ): OwnCustomerReturnSnapshot {
+        val returnRows = payload.optJSONArray("returns") ?: JSONArray()
+        val returns = buildList {
+            for (index in 0 until returnRows.length()) {
+                val row = returnRows.optJSONObject(index) ?: continue
+                val returnId = row.optString("return_id").trim()
+                if (returnId.isBlank()) continue
+                val lineRows = row.optJSONArray("items") ?: JSONArray()
+                val lines = buildList {
+                    for (lineIndex in 0 until lineRows.length()) {
+                        val line = lineRows.optJSONObject(lineIndex) ?: continue
+                        val itemId = line.optString("return_item_id").trim()
+                        if (itemId.isBlank()) continue
+                        val accepted = if (line.has("accepted_quantity") && !line.isNull("accepted_quantity"))
+                            line.optInt("accepted_quantity") else null
+                        val rejected = if (line.has("rejected_quantity") && !line.isNull("rejected_quantity"))
+                            line.optInt("rejected_quantity") else null
+                        add(
+                            OwnCustomerReturnLine(
+                                returnItemId = itemId,
+                                orderItemId = line.optString("order_item_id").trim(),
+                                productId = line.optString("product_id").trim(),
+                                productTitle = line.optString("product_title").trim(),
+                                returnedQuantity = line.optInt("returned_quantity", 0).coerceAtLeast(0),
+                                acceptedQuantity = accepted,
+                                rejectedQuantity = rejected,
+                                condition = line.optString("condition").trim(),
+                                qcReason = line.optString("qc_reason").trim(),
+                                qcAt = line.optString("qc_at").trim()
+                            )
+                        )
+                    }
+                }
+                add(
+                    OwnCustomerReturnReceipt(
+                        returnId = returnId,
+                        reason = row.optString("reason").trim(),
+                        evidenceReference = row.optString("evidence_reference").trim(),
+                        createdBy = row.optString("created_by").trim(),
+                        createdAt = row.optString("created_at").trim(),
+                        items = lines
+                    )
+                )
+            }
+        }
+        val eventRows = payload.optJSONArray("events") ?: JSONArray()
+        val events = buildList {
+            for (index in 0 until eventRows.length()) {
+                val row = eventRows.optJSONObject(index) ?: continue
+                val id = row.optString("event_id").trim()
+                if (id.isBlank()) continue
+                add(
+                    OwnCustomerReturnEvent(
+                        eventId = id,
+                        returnId = row.optString("return_id").trim(),
+                        eventType = row.optString("event_type").trim(),
+                        actorId = row.optString("actor_id").trim(),
+                        reason = row.optString("reason").trim(),
+                        createdAt = row.optString("created_at").trim()
+                    )
+                )
+            }
+        }
+        return OwnCustomerReturnSnapshot(fallbackOrderId, returns, events)
+    }
+
+    private fun mapRefundEligibility(
+        payload: JSONObject,
+        fallbackOrderId: String
+    ): OwnOrderRefundEligibilitySnapshot {
+        val collectionRows = payload.optJSONArray("collections") ?: JSONArray()
+        val collections = buildList {
+            for (index in 0 until collectionRows.length()) {
+                val row = collectionRows.optJSONObject(index) ?: continue
+                val id = row.optString("collection_id").trim()
+                if (id.isBlank()) continue
+                add(
+                    OwnRefundCollectionEligibility(
+                        collectionId = id,
+                        amountCollected = decimalOrZero(row, "amount_collected"),
+                        method = row.optString("method").trim(),
+                        transactionReference = row.optString("transaction_ref").trim(),
+                        receivedAt = row.optString("received_at").trim(),
+                        refundedAmount = decimalOrZero(row, "refunded_amount"),
+                        refundableBalance = decimalOrZero(row, "refundable_balance")
+                    )
+                )
+            }
+        }
+        val refundRows = payload.optJSONArray("refunds") ?: JSONArray()
+        val refunds = buildList {
+            for (index in 0 until refundRows.length()) {
+                val row = refundRows.optJSONObject(index) ?: continue
+                val id = row.optString("refund_id").trim()
+                if (id.isBlank()) continue
+                add(
+                    OwnCustomerRefundRecord(
+                        refundId = id,
+                        returnId = row.optString("return_id").trim(),
+                        collectionId = row.optString("collection_id").trim(),
+                        amount = decimalOrZero(row, "amount"),
+                        method = row.optString("method").trim(),
+                        transactionReference = row.optString("transaction_ref").trim(),
+                        reason = row.optString("reason").trim(),
+                        recordedBy = row.optString("recorded_by").trim(),
+                        processedAt = row.optString("processed_at").trim()
+                    )
+                )
+            }
+        }
+        return OwnOrderRefundEligibilitySnapshot(fallbackOrderId, collections, refunds)
     }
 
     override suspend fun fetchOwnOrderStockRecovery(
