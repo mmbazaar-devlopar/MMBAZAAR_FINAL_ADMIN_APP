@@ -1309,3 +1309,12 @@ Added an actor-bound UUID idempotency contract for Own customer receipt recordin
 - Added daily/monthly stored order-value trends, 7-day comparison, order-status distribution, top ordered item quantities, customer new/repeat metrics, operating-expense description ranking, and customer collection versus recorded-ledger-spend comparison.
 - Explicitly unavailable: recognized Revenue, gross/net P&L, profit margin, receivables, cash balance/cash flow, regular-customer policy, product profit ranking, unsold-stock aging, expense category reporting, budget overspend, configured low-stock and overdue alerts. These require additional canonical backend fields/contracts or approved business policies.
 - No database changes. Status: expanded source implemented / NOT VERIFIED / NOT ACCEPTED. Owner-directed build, tests and device checks remain paused.
+
+
+## Product-wide capability and experience directive (2026-12-30)
+
+Scope is the complete business operating platform, not only the currently implemented screens. Use `docs/COMPLETE_CAPABILITY_CATALOG.md` to expand the tracker into independently owned capabilities for platform administration, Own, Supplier, Reseller, cross-ecosystem integrations and universal operational requirements. Do not mark catalog entries complete without implementation and evidence.
+
+Every screen/action must meet `docs/PRODUCT_VISION_AND_EXPERIENCE_STANDARD.md`. Track visual/interaction acceptance separately from business-function acceptance; both are required. A visible control must work, navigate to a real destination, or show a clear disabled reason. No fake chart data, demo business records or placeholder actions.
+
+The owner is non-technical; the agent owns the next-task selection, code changes, docs and technical verification. Unresolved business-policy items remain BLOCKED individually while unrelated work continues.
