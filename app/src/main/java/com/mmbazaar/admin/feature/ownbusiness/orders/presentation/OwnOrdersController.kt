@@ -181,6 +181,32 @@ class OwnOrdersController(
         }
     }
 
+    fun recordDeliveryAttempt(
+        orderId: String,
+        outcome: String,
+        recipientName: String,
+        receiverPhone: String,
+        evidenceReference: String,
+        note: String,
+        reason: String
+    ) {
+        val detail = mutableState.value.orderDetails[orderId] ?: return
+        val shipmentVersion = detail.shipment.shipment?.version ?: return
+        runShipmentAction(orderId) {
+            repository.recordDeliveryAttempt(
+                orderId,
+                detail.lifecycle.version,
+                shipmentVersion,
+                outcome,
+                recipientName,
+                receiverPhone,
+                evidenceReference,
+                note,
+                reason
+            )
+        }
+    }
+
     private fun runShipmentAction(
         orderId: String,
         action: suspend () -> OwnOrderShipmentSnapshot
