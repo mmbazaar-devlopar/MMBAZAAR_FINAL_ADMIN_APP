@@ -1376,10 +1376,17 @@ The following parent capability IDs are reserved to ensure every catalog area is
 | INT-WA-001 | Integration | WhatsApp identity, order confirmation and handoff contracts | BLOCKED where identity policy is unresolved |
 | INT-EVT-001 | Integration | Versioned events, idempotency, retries and exception handling | NOT CLASSIFIED |
 | INT-GLOBAL-001 | Integration | Authorized consolidated reporting with sector breakdown | PARTIAL; navigation/read-only constraints apply |
-| UX-SYS-001 | Core | Canonical design tokens and theme implementation | SPECIFIED / NOT IMPLEMENTED |
+| UX-SYS-001 | Core | Canonical design tokens and theme implementation | PARTIAL CODE COMPLETE / NOT VERIFIED |
 | UX-COMP-001 | Core | Shared neutral components, component states and interaction patterns | NOT CLASSIFIED |
 | UX-RESP-001 | Core | Phone/tablet responsiveness, Bengali text fit and accessibility | NOT CLASSIFIED |
 | UX-PERF-001 | Core | Startup, scrolling, rendering, network and battery performance | NOT CLASSIFIED |
 
 Before a child capability is marked VERIFIED or ACCEPTED, record its exact source paths, dependency, permission, backend contract, acceptance tests, evidence and unresolved policy blockers. Status labels above are initial scope-mapping placeholders and must be reconciled against current code/backend evidence before they are treated as current implementation facts.
 
+
+## UX-SYS-001 — Initial Android design token foundation (2026-12-30)
+
+- Added `app/src/main/java/com/mmbazaar/admin/core/design/AdminDesignTokens.kt` with canonical dark/light surface and text palettes, brand gold, independent Own/Supplier/Reseller identity accents, semantic status colors, chart series, spacing/radius/touch-target and motion-duration tokens.
+- Migrated the Own Business dashboard palette and Own workspace shell canvas/surface/text colors to the shared neutral token source. No business logic, data access, permissions or backend behavior changed.
+- Remaining: migrate every screen and component to semantic tokens, establish reusable component/state primitives, validate contrast and Bengali/large-value layouts, add reduced-motion/accessibility handling and tests. This capability is not complete or verified.
+- Verification: GitHub Actions Android debug build triggered by the source commits; run status pending at checkpoint creation. No production APK was published.
