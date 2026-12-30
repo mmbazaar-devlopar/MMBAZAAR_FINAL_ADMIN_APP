@@ -24,3 +24,11 @@ This repository starts as an architecture and migration destination. Do not clai
 ## Strict three-model independence
 
 Own Business, Supplier Business and Reseller Business are three independently implemented business systems inside one Android Admin App. Their code, business data, functions, repositories, workflows, permissions and financial ledgers are separate. Only neutral infrastructure may be shared. Cross-model exchange uses explicit integration contracts; see docs/MASTER_ARCHITECTURE.md and docs/BUSINESS_RULES.md for binding details. This is a target requirement, not a claim that implementation has already been verified.
+
+## Product ambition and complete scope
+
+The owner is non-technical and expects the agent to deliver the project end to end. The target is a premium, futuristic, accessible and high-performance business operating platform, not a dashboard mockup. See:
+- `docs/PRODUCT_VISION_AND_EXPERIENCE_STANDARD.md` — binding visual, UI/UX and quality standard.
+- `docs/COMPLETE_CAPABILITY_CATALOG.md` — full operational capability inventory for shared administration, Own, Supplier, Reseller and integrations.
+
+These are scope and quality requirements, not claims that all capabilities are implemented. Check `PROJECT_STATUS.md`, `TASKS.md` and `FEATURE_TRACKER.md` for actual progress and evidence.
