@@ -52,10 +52,12 @@ data class SupabaseHttpRequest(
     val pathAndQuery: String,
     val accessToken: String? = null,
     val body: String? = null,
-    val headers: Map<String, String> = emptyMap()
+    val headers: Map<String, String> = emptyMap(),
+    val bodyBytes: ByteArray? = null
 ) {
+    init { require(body == null || bodyBytes == null) { "Request cannot contain both text and binary bodies" } }
     override fun toString(): String =
-        "SupabaseHttpRequest(method=$method, pathAndQuery=$pathAndQuery, accessToken=<redacted>, body=<redacted>, headerNames=${headers.keys})"
+        "SupabaseHttpRequest(method=$method, pathAndQuery=$pathAndQuery, accessToken=<redacted>, body=<redacted>, binaryBytes=${bodyBytes?.size ?: 0}, headerNames=${headers.keys})"
 }
 
 data class SupabaseHttpResponse(val statusCode: Int, val body: String) {
@@ -97,7 +99,7 @@ class UrlConnectionSupabaseTransport(
                     setRequestProperty("Authorization", "Bearer $it")
                 }
                 request.headers.forEach { (name, value) -> setRequestProperty(name, value) }
-                request.body?.let {
+                if (request.body != null || request.bodyBytes != null) {
                     doOutput = true
                     if (request.headers.keys.none { it.equals("Content-Type", ignoreCase = true) }) {
                         setRequestProperty("Content-Type", "application/json; charset=utf-8")
@@ -106,9 +108,10 @@ class UrlConnectionSupabaseTransport(
             }
 
             try {
-                request.body?.let { body ->
-                    connection.outputStream.use {
-                        it.write(body.toByteArray(StandardCharsets.UTF_8))
+                if (request.body != null || request.bodyBytes != null) {
+                    connection.outputStream.use { output ->
+                        request.bodyBytes?.let(output::write)
+                            ?: output.write(request.body!!.toByteArray(StandardCharsets.UTF_8))
                     }
                 }
                 val status = connection.responseCode
@@ -222,7 +225,8 @@ class SupabaseAuthClient(
             method = request.method,
             pathAndQuery = request.pathAndQuery,
             body = request.body,
-            headers = request.headers
+            headers = request.headers,
+            bodyBytes = request.bodyBytes
         ) ?: throw IllegalStateException("No authenticated Supabase session")
     }
 
@@ -287,7 +291,8 @@ class SupabaseAuthClient(
         method: String,
         pathAndQuery: String,
         body: String? = null,
-        headers: Map<String, String> = emptyMap()
+        headers: Map<String, String> = emptyMap(),
+        bodyBytes: ByteArray? = null
     ): SupabaseHttpResponse? {
         var tokens = tokenStore.read() ?: return null
         if (tokens.expiresAtEpochSeconds <= nowEpochSeconds() + REFRESH_SKEW_SECONDS) {
@@ -300,7 +305,8 @@ class SupabaseAuthClient(
                 pathAndQuery = pathAndQuery,
                 accessToken = tokens.accessToken,
                 body = body,
-                headers = headers
+                headers = headers,
+                bodyBytes = bodyBytes
             )
         )
         if (response.statusCode == 401) {
