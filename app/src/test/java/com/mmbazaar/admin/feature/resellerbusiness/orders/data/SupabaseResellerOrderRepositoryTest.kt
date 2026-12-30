@@ -61,6 +61,45 @@ class SupabaseResellerOrderRepositoryTest {
     }
 
     @Test
+    fun loadRejectsServerPageSizeThatDiffersFromRequestedPage() = runBlocking {
+        val response = validPage().replace("\"limit\": 30", "\"limit\": 10")
+        val gateway = FakeGateway(SupabaseHttpResponse(200, response))
+
+        val failure = assertThrows(IllegalArgumentException::class.java) {
+            runBlocking { SupabaseResellerOrderRepository(gateway).load("", limit = 30, offset = 0) }
+        }
+
+        assertTrue(failure.message.orEmpty().contains("pagination"))
+        assertEquals(1, gateway.requests.size)
+    }
+
+    @Test
+    fun loadRejectsServerOffsetThatDiffersFromRequestedPage() = runBlocking {
+        val response = validPage().replace("\"offset\": 0", "\"offset\": 30")
+        val gateway = FakeGateway(SupabaseHttpResponse(200, response))
+
+        val failure = assertThrows(IllegalArgumentException::class.java) {
+            runBlocking { SupabaseResellerOrderRepository(gateway).load("", limit = 30, offset = 0) }
+        }
+
+        assertTrue(failure.message.orEmpty().contains("pagination"))
+        assertEquals(1, gateway.requests.size)
+    }
+
+    @Test
+    fun loadRejectsRowsBeyondDeclaredTotalCount() = runBlocking {
+        val response = validPage().replace("\"total_count\": 1", "\"total_count\": 0")
+        val gateway = FakeGateway(SupabaseHttpResponse(200, response))
+
+        val failure = assertThrows(IllegalArgumentException::class.java) {
+            runBlocking { SupabaseResellerOrderRepository(gateway).load("", limit = 30, offset = 0) }
+        }
+
+        assertTrue(failure.message.orEmpty().contains("outside its declared page"))
+        assertEquals(1, gateway.requests.size)
+    }
+
+    @Test
     fun loadAllFetchesEveryFilteredPageAndUsesAdvancingOffsets() = runBlocking {
         fun page(orderId: String, offset: Int) = validPage()
             .replace("\"ord-1\"", "\"$orderId\"")
