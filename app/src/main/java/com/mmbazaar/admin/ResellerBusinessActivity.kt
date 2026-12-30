@@ -86,9 +86,7 @@ class ResellerBusinessActivity : Activity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         val principal = (app.authRuntime?.sessionCoordinator?.state as? AdminSessionState.Authenticated)?.principal
-        if (principal !is AdminPrincipal.AdminAccount ||
-            !AdminAccessPolicy.allows(principal, AdminAction.MANAGE_SETTINGS)
-        ) {
+        if (!AdminAccessPolicy.allows(principal, AdminAction.ACCESS_RESELLER)) {
             finish()
             return
         }
