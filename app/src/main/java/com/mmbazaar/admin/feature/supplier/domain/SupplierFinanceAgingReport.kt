@@ -132,7 +132,9 @@ object SupplierFinanceAgingReport {
     }
 
     private fun csvCell(value: String): String {
-        val firstMeaningful = value.firstOrNull { !it.isWhitespace() }
+        val firstMeaningful = value.firstOrNull {
+            !it.isWhitespace() && !it.isISOControl() && it != '\uFEFF'
+        }
         val safe = if (firstMeaningful != null && firstMeaningful in setOf('=', '+', '-', '@')) "'$value" else value
         return "\"${safe.replace("\"", "\"\"")}\""
     }
