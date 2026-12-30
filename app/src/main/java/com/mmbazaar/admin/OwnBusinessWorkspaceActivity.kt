@@ -554,6 +554,8 @@ class OwnBusinessWorkspaceActivity : Activity() {
                 financeController.openCashDrawer(businessDate, openingFloat, note)
             override fun closeCashDrawer(countedCash: String, varianceReason: String) =
                 financeController.closeCashDrawer(countedCash, varianceReason)
+            override fun recordCashMovement(eventType: String, amount: String, reason: String) =
+                financeController.recordCashMovement(eventType, amount, reason)
         })
         financeView = view
         body.addView(view, fill())
