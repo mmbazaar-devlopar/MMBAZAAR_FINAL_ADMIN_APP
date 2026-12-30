@@ -1,5 +1,7 @@
 package com.mmbazaar.admin.feature.ownbusiness.dashboard.presentation
 
+import com.mmbazaar.admin.core.design.AdminDesignTokens
+
 import android.graphics.Canvas
 import android.graphics.Color
 import android.graphics.Paint
@@ -402,15 +404,15 @@ class OwnDashboardView(context: android.content.Context) : ScrollView(context) {
     private fun dp(value: Int) = (value * resources.displayMetrics.density).toInt()
 
     private companion object {
-        val BACKGROUND = Color.rgb(245, 248, 252)
-        val INK = Color.rgb(18, 35, 58)
-        val MUTED = Color.rgb(102, 117, 136)
-        val BORDER = Color.rgb(222, 230, 239)
-        val BLUE = Color.rgb(48, 123, 218)
-        val TEAL = Color.rgb(27, 151, 139)
-        val PURPLE = Color.rgb(126, 93, 194)
-        val ORANGE = Color.rgb(222, 145, 49)
-        val RED = Color.rgb(185, 45, 45)
-        val DANGER = Color.rgb(185, 45, 45)
+        val BACKGROUND = AdminDesignTokens.light.canvas
+        val INK = AdminDesignTokens.light.textPrimary
+        val MUTED = AdminDesignTokens.light.textSecondary
+        val BORDER = AdminDesignTokens.light.border
+        val BLUE = AdminDesignTokens.Chart.own
+        val TEAL = AdminDesignTokens.light.own
+        val PURPLE = AdminDesignTokens.Chart.supporting
+        val ORANGE = AdminDesignTokens.Status.warning
+        val RED = AdminDesignTokens.Status.error
+        val DANGER = AdminDesignTokens.Status.error
     }
 }
