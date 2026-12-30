@@ -1194,18 +1194,21 @@ Blueprint-এ থাকা অন্য feature-ও বাধ্যতামূ�
   - app/src/main/java/com/mmbazaar/admin/OwnBusinessWorkspaceActivity.kt
   - docs/AGENT_PROGRESS_AND_HANDOFF_BN.md
 - **Commit SHAs:**
-  - Cash drawer/channel migration: 7fac54c613fd239de790c4fa5d44a8b375d5e5a4
-  - Single open drawer guard: 7fac54c613fd239de790c4fa5d44a8b375d5e5a4 (cash session global guard)
-  - Cash drawer overview: 7fac54c613fd239de790c4fa5d44a8b375d5e5a4 (overview projection)
+  - Cash drawer/channel migration: 09c1d21b9525d3621a4a77d3a29982e5201aa417
+  - Single open drawer guard: 9a8cb69428c53ef80701208d69c76518c1c38067
+  - Cash drawer overview: 57caacb5babf8533db4e72e23e6ec9402a070106
   - Cash drawer retry safety: d2b3f9b206a47d86d9462f84d62ef590a113f9e6
   - Refund channel projection: 991facddd819d89c14bf4c8f365663d2dd27a6d0
   - Collection channel projection: dc000e08da00522d6f1dca93a763ae5b7ee72fd6
-  - Finance domain: 261605964fb2fbb032205a859a5bf193073b10a0; d71d248bbcf385f059303a298a2171d4eb8e684f
-  - Finance repository: 22bb31f223abd033cb6616fe6f78716ad26c1ff2; 9052b73f4a3fc6c670b5ac5bf0607858403a8735
-  - Finance controller: 333be0057e0be8e9d00cbc593dc7658606906530; a82fec0b217cae568293a0e16000dd3e5ea6908b; 88529a62c53cbc4bd3c48181615b67525d428c63; 684545177efb35672d9ec68ec2268026af5ba4d2
-  - Finance UI: 7fac54c613fd239de790c4fa5d44a8b375d5e5a4; 48d11e81a3e50a22902ea9442700e76f0092b0ac
-  - Activity wiring: 36f1b1674698f11276a6d5e84ba01fd1dad37905; b7a58631a22857b3cd3ff520851dbfb79846371c
-  - Order-detail channel wiring: e9064fee4981bd988cc7b2ce3789591ecc8873f4 (refund channel request path from preceding batch); cf683b65bdc613f8e97ba843bd8aef083b5a733e
+  - Finance domain: d71d248bbcf385f059303a298a2171d4eb8e684f
+  - Finance repository: 9052b73f4a3fc6c670b5ac5bf0607858403a8735
+  - Finance controller: 684545177efb35672d9ec68ec2268026af5ba4d2
+  - Finance UI: 48d11e81a3e50a22902ea9442700e76f0092b0ac
+  - Orders domain: a6118fac4f3036da44b871063c8d3e503214c190
+  - Orders repository: 225b523381ffc615db0791bf0b5bcdbad2870ef2
+  - Orders controller: 49e55bb4b735a8c118e8e4a71e5a923f1119fe2d
+  - Order detail UI: cf683b65bdc613f8e97ba843bd8aef083b5a733e
+  - Activity wiring: b7a58631a22857b3cd3ff520851dbfb79846371c
   - Progress handoff: pending
 - **Remaining work:** Cash drawer manual movement UI, drawer assignment when multiple drawers exist, cash variance approval policy, bank/mobile settlement reconciliation, COD courier remittance, cash session export, unclassified legacy transaction review and formal accounting journal integration remain.
 - **Blockers / approvals:** No multi-drawer attribution, COD remittance fee, bank settlement timing, cash variance approval hierarchy or payable/over-collection policy was invented. One active physical cash drawer is enforced until drawer attribution is implemented. Legacy unclassified records are excluded from physical cash expected balance and shown separately.
