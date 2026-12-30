@@ -125,11 +125,11 @@ class ResellerOrderController(
                 return@launch
             }
 
-            collectionRequests[orderId] = pending.copy(writeSucceededAwaitingRefresh = true)
+            requestJournal.writeCollection(pending.copy(writeSucceededAwaitingRefresh = true).toRecord(orderId))
             val current = mutable.value
             try {
                 val page = repository.load(current.search, current.limit, current.offset)
-                collectionRequests.remove(orderId)
+                requestJournal.clearCollection(orderId)
                 mutable.value = mutable.value.copy(
                     saving = false,
                     orders = page.orders,
@@ -197,11 +197,11 @@ class ResellerOrderController(
                 return@launch
             }
 
-            reviewRequests[collectionEventId] = pending.copy(writeSucceededAwaitingRefresh = true)
+            requestJournal.writeReview(pending.copy(writeSucceededAwaitingRefresh = true).toRecord(collectionEventId))
             try {
                 val current = mutable.value
                 val page = repository.load(current.search, current.limit, current.offset)
-                reviewRequests.remove(collectionEventId)
+                requestJournal.clearReview(collectionEventId)
                 mutable.value = mutable.value.copy(
                     saving = false,
                     orders = page.orders,
