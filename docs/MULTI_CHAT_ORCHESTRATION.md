@@ -16,7 +16,7 @@ This protocol lets up to five separate ChatGPT conversations contribute through 
 | 2 | Supplier Business | `team/supplier` | Supplier-only Android feature code, tests and docs |
 | 3 | Reseller Business | `team/reseller` | Reseller-only Android feature code, tests and docs |
 | 4 | Backend & Security | `team/backend-security` | Supabase migrations, SQL/RPC/RLS, Edge Functions, backend contracts and security review |
-| 5 | QA & Integration / Integration Maintainer | `team/qa-integration` | Independent cross-team PR review, QA approval, regression/CI evidence, controlled merge to `main`, post-merge verification and integration coordination; no concurrent feature implementation by default |
+| 5 | QA & Integration / Integration Maintainer / UI/UX & Design Governance | `team/qa-integration` | App-wide design-system governance, UI/UX standards and consistency review, responsive/navigation and dashboard/chart quality review, sector-identity review, UI regression, cross-team QA and controlled integration; no feature UI implementation by default |
 
 ## Authority and conflict resolution
 
@@ -37,9 +37,10 @@ Decision order: latest explicit owner decision → `docs/BUSINESS_RULES.md` → 
 
 ## Ownership boundaries
 
-- Chats 1–3 own their sector's Android UI, domain, controller, repository/client-side adapter, tests and sector docs.
+- Chats 1–3 own their sector's Android UI, visual design implementation, domain, controller, repository/client-side adapter, tests and sector docs. Chat 1 implements Own Business UI; Chat 2 implements Supplier UI; Chat 3 implements Reseller UI. Each team may change only its own sector's UI and must follow the approved shared design-system standards.
 - Chat 4 owns database schema, SQL migrations, RPCs, RLS/grants/triggers, Edge Functions and backend authorization contracts. Sector chats must not edit migrations or shared backend security files.
-- Chat 5 coordinates integration and review. It should not modify feature code while reviewing that same change. It can request corrections through PR comments/handoffs.
+- Chat 5 owns UI/UX & Design Governance in addition to QA/integration. It defines and maintains app-wide design-system tokens, typography, spacing, component patterns, accessibility and interaction standards; reviews UI consistency, modern dashboard/chart presentation, responsive layouts, navigation and distinct Own/Supplier/Reseller identities; and owns UI regression review. Chat 5 governs and reviews, but does not implement sector feature screens or modify feature UI while reviewing the same PR. It records standards and actionable findings for the owning feature team.
+- Feature teams (Chats 1–3) implement and maintain their own pages using the approved design system. They must not edit another sector's screens or visual identity. Shared shell, global navigation and shared design-system implementation paths require an explicitly assigned single writer from Chat 5 before any edits; Chat 5 may assign that implementation task to one team, while retaining governance and review authority.
 - Shared neutral Android infrastructure and root architecture/security policy require a task explicitly assigned by Chat 5 to one named writer. Never have multiple teams edit the same shared path.
 - Feature teams must publish backend contract needs to Chat 4 before depending on new database behavior. Backend changes return through a PR and contract handoff.
 - No team may change another sector's financial rules, ledger ownership, permissions or workflows.
