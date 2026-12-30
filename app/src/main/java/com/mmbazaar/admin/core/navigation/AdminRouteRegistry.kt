@@ -35,6 +35,15 @@ internal object AdminRouteRegistry {
 
     enum class Availability { AVAILABLE, POLICY_BLOCKED, NOT_IMPLEMENTED }
 
+    sealed class Destination {
+        data class Activity(val className: String) : Destination()
+        data class InActivity(val activityClassName: String, val screenKey: String) : Destination()
+        data class RecordDetail(val target: String) : Destination()
+        data class ExternalHandoff(val target: String) : Destination()
+        data class AppSwitcher(val target: String) : Destination()
+        data class SessionAction(val target: String) : Destination()
+    }
+
     data class Route(
         val routeId: String,
         val routeVersion: Int = ROUTE_VERSION,
@@ -232,6 +241,46 @@ internal object AdminRouteRegistry {
             PermissionMatch.ALL -> permissions.all { it }
             PermissionMatch.ANY -> permissions.any { it }
         }
+    }
+
+    /**
+     * Returns a destination only after route ownership, availability and permission
+     * have been resolved for the current authenticated principal.
+     */
+    fun authorizedDestination(
+        routeId: String,
+        owner: AppOwner,
+        principal: AdminPrincipal?
+    ): Destination? {
+        if (!canOpen(routeId, owner, principal)) return null
+        val route = find(routeId) ?: return null
+        return when (route.destinationType) {
+            DestinationType.FULL_PAGE_ACTIVITY -> Destination.Activity(route.destination)
+            DestinationType.FULL_PAGE_IN_ACTIVITY -> {
+                val parts = route.destination.split("#", limit = 2)
+                if (parts.size != 2 || parts.any { it.isBlank() }) null
+                else Destination.InActivity(parts[0], parts[1])
+            }
+            DestinationType.RECORD_DETAIL -> Destination.RecordDetail(route.destination)
+            DestinationType.APPROVED_EXTERNAL_HANDOFF -> Destination.ExternalHandoff(route.destination)
+            DestinationType.APP_SWITCHER -> Destination.AppSwitcher(route.destination)
+            DestinationType.SESSION_ACTION -> Destination.SessionAction(route.destination)
+        }
+    }
+
+    fun screenContract(
+        routeId: String,
+        owner: AppOwner,
+        principal: AdminPrincipal?
+    ): AdminScreenContractRegistry.ScreenContract? {
+        if (!canOpen(routeId, owner, principal)) return null
+        val route = find(routeId) ?: return null
+        val contract = AdminScreenContractRegistry.find(routeId) ?: return null
+        if (contract.owner != owner ||
+            contract.featureId != route.featureId ||
+            contract.screenId != route.screenId
+        ) return null
+        return contract
     }
 
     fun forApp(owner: AppOwner): List<Route> =
