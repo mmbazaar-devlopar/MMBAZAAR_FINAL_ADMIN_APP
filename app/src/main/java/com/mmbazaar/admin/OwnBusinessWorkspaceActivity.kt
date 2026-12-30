@@ -603,6 +603,10 @@ class OwnBusinessWorkspaceActivity : Activity() {
             override fun loadHistory(query: String) = financeController.loadStatementHistory(query, refresh = true)
             override fun loadMoreHistory() = financeController.loadMoreStatementHistory()
             override fun loadCollisionGroup(statementRowId: String) = financeController.loadStatementCollisionGroup(statementRowId)
+            override fun resolveCollision(statementRowId: String, reason: String, evidenceReference: String) =
+                financeController.resolveStatementCollision(statementRowId, reason, evidenceReference)
+            override fun reverseCollisionResolution(statementRowId: String, reason: String, evidenceReference: String) =
+                financeController.reverseStatementCollisionResolution(statementRowId, reason, evidenceReference)
             override fun recordSettlement(
                 channel: String,
                 provider: String,
