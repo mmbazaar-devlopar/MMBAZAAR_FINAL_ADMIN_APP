@@ -7,13 +7,14 @@
 - Existing screen controllers and data sources were preserved. Source is NOT VERIFIED; no build or device checks were run.
 
 
-## 0. Current owner execution directive (2026-12-29)
+## 0. Current owner execution directive (2026-12-30)
 
-- Delivery priority is now maximum-speed application code implementation.
-- Work one module at a time and finish its complete approved, unblocked code scope before moving on.
-- Routine tests, lint, builds, device checks and APK generation are paused by owner instruction. Do not claim unrun verification; code remains NOT VERIFIED until separately authorized.
-- Continue from the active tracker/handoff without repeating broad audits or sending tiny progress reports.
-- Preserve existing backend security, sector separation, confirmed business rules, production data and approval boundaries.
+- Delivery priority is maximum-speed implementation of the complete Admin App.
+- Work one capability at a time, finish its approved and unblocked code scope, and move to the next dependency-ready capability without waiting on unrelated blockers.
+- Routine unit tests, Android lint and debug APK builds are authorized and expected. GitHub Actions runs these as independent parallel jobs and retains test/lint reports and the APK artifact.
+- Record only checks that actually passed. Device/runtime checks, live database migrations, production deployment, destructive data changes and APK publication remain separately approval- or environment-gated.
+- Continue from the active tracker/checkpoint without repeating broad audits or sending tiny progress reports.
+- Preserve backend security, sector separation, confirmed business rules, production data and approval boundaries.
 
 **Last updated:** 2026-12-29  
 **Target repository:** `mmbazaar-devlopar/MMBAZAAR_FINAL_ADMIN_APP`  
@@ -31,7 +32,7 @@
 - Old Admin App is the Existing Functionality Reference Source, not the complete feature specification.
 - Target architecture and approved feature plan define required scope.
 - Development strategy is: reuse proven working features; correct/complete defective or incomplete features; newly develop all target-required capabilities absent from source.
-- Android app structure and operational code slices now cover Dashboard, Own Products, Inventory, Purchases, Orders, Own Finance/collection history, Supplier profiles, Supplier Catalogue, Supplier Orders, Supplier Finance and Supplier operational overview. All remain NOT VERIFIED until the owner authorizes builds/tests.
+- Android app structure and operational code slices now cover Dashboard, Own Products, Inventory, Purchases, Orders, Own Finance/collection history, Supplier profiles, Supplier Catalogue, Supplier Orders, Supplier Finance and Supplier operational overview. Each capability retains its own verification status. Source CI is now authorized; runtime/device and live-backend integration still require their own evidence.
 - Recent supplier work added Android source, navigation, authenticated repository adapters and continuity documentation. No Supabase schema, RLS, migration or production data was changed.
 
 ## 2. Current feature and financial checkpoint
