@@ -15,6 +15,7 @@ import com.mmbazaar.admin.feature.ownbusiness.finance.domain.OwnStatementImport
 import com.mmbazaar.admin.feature.ownbusiness.finance.domain.OwnStatementImportRequest
 import com.mmbazaar.admin.feature.ownbusiness.finance.domain.OwnStatementImportSummary
 import com.mmbazaar.admin.feature.ownbusiness.finance.domain.OwnStatementCollisionGroup
+import com.mmbazaar.admin.feature.ownbusiness.finance.domain.OwnStatementEvidence
 import com.mmbazaar.admin.feature.ownbusiness.finance.data.OwnStatementCsvParser
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
@@ -64,6 +65,10 @@ data class OwnFinanceState(
     val statementCollisionError: String? = null,
     val statementCollisionRetryRequestId: String? = null,
     val statementCollisionRetryFingerprint: String? = null,
+    val statementEvidenceLoading: Boolean = false,
+    val statementEvidenceUploading: Boolean = false,
+    val statementEvidence: List<OwnStatementEvidence> = emptyList(),
+    val statementEvidenceError: String? = null,
     val cashMovementSaving: Boolean = false,
     val cashMovementError: String? = null,
     val cashMovementRetryRequestId: String? = null,
@@ -556,8 +561,9 @@ class OwnFinanceController(private val repository: OwnExpenseRepository, private
                     statementImportLoading = false,
                     statementImport = imported,
                     statementImportError = null,
-                    statementImportNotice = "Statement-এর ${imported.importedRowCount}টি row immutable source হিসেবে সংরক্ষিত হয়েছে। Matching candidate কোনো settlement সম্পন্ন করেনি।"
+                    statementImportNotice = "Statement-এর ${imported.importedRowCount}টি row immutable source হিসেবে সংরক্ষিত হয়েছে। Matching candidate কোনো settlement সম্পন্ন করেনি。"
                 )
+                loadStatementEvidence(imported.importId)
                 loadStatementHistory(mutable.value.statementHistoryQuery, refresh = true)
             } catch (cancelled: CancellationException) {
                 mutable.value = mutable.value.copy(statementImportLoading = false)
@@ -571,6 +577,65 @@ class OwnFinanceController(private val repository: OwnExpenseRepository, private
         }
     }
 
+
+
+    fun loadStatementEvidence(importId: String) {
+        if (importId.isBlank() || mutable.value.statementEvidenceLoading) return
+        mutable.value = mutable.value.copy(statementEvidenceLoading = true, statementEvidenceError = null)
+        scope.launch {
+            try {
+                val evidence = repository.fetchStatementEvidence(importId)
+                mutable.value = mutable.value.copy(
+                    statementEvidenceLoading = false,
+                    statementEvidence = evidence,
+                    statementEvidenceError = null
+                )
+            } catch (cancelled: CancellationException) {
+                mutable.value = mutable.value.copy(statementEvidenceLoading = false)
+                throw cancelled
+            } catch (failure: Exception) {
+                mutable.value = mutable.value.copy(
+                    statementEvidenceLoading = false,
+                    statementEvidenceError = failure.message ?: "Statement evidence history লোড করা যায়নি।"
+                )
+            }
+        }
+    }
+
+    fun uploadStatementEvidence(
+        importId: String,
+        fileName: String,
+        mimeType: String,
+        bytes: ByteArray,
+        evidenceType: String,
+        description: String,
+        collisionGroupFingerprint: String? = null
+    ) {
+        if (mutable.value.statementEvidenceUploading || importId.isBlank()) return
+        mutable.value = mutable.value.copy(statementEvidenceUploading = true, statementEvidenceError = null)
+        scope.launch {
+            try {
+                val uploaded = repository.uploadStatementEvidence(
+                    importId, fileName, mimeType, bytes, evidenceType, description, collisionGroupFingerprint
+                )
+                mutable.value = mutable.value.copy(
+                    statementEvidenceUploading = false,
+                    statementEvidence = (mutable.value.statementEvidence.filterNot { it.evidenceId == uploaded.evidenceId } + uploaded)
+                        .sortedByDescending { it.createdAt },
+                    statementEvidenceError = null,
+                    statementImportNotice = "Evidence private storage-এ upload, SHA-256 verify এবং immutable metadata register হয়েছে।"
+                )
+            } catch (cancelled: CancellationException) {
+                mutable.value = mutable.value.copy(statementEvidenceUploading = false)
+                throw cancelled
+            } catch (failure: Exception) {
+                mutable.value = mutable.value.copy(
+                    statementEvidenceUploading = false,
+                    statementEvidenceError = failure.message ?: "Evidence upload/verification সম্পন্ন হয়নি। একই file দিয়ে retry করুন।"
+                )
+            }
+        }
+    }
 
     fun loadStatementHistory(query: String = mutable.value.statementHistoryQuery, refresh: Boolean = true) {
         val current = mutable.value
@@ -713,6 +778,7 @@ class OwnFinanceController(private val repository: OwnExpenseRepository, private
                     statementImport = imported,
                     statementImportError = null
                 )
+                loadStatementEvidence(imported.importId)
             } catch (cancelled: CancellationException) {
                 mutable.value = mutable.value.copy(statementImportLoading = false)
                 throw cancelled
