@@ -150,33 +150,67 @@ class BusinessSectorActivity : Activity() {
         summaryGrid.addView(View(this).apply { setBackgroundColor(BORDER) },
             LinearLayout.LayoutParams(-1, dp(1)))
         summaryGrid.addView(rowTwo)
-        page.addView(summaryGrid, spaced(dp(16)))
+        page.addView(summaryGrid, LinearLayout.LayoutParams(-1, -2))
 
-        val chartCard = card().apply { setPadding(dp(16), dp(17), dp(16), dp(14)) }
+        val chartCard = card().apply {
+            setPadding(dp(18), dp(18), dp(18), dp(18))
+            background = GradientDrawable(
+                GradientDrawable.Orientation.TOP_BOTTOM,
+                intArrayOf(Color.WHITE, Color.rgb(246, 249, 253))
+            ).apply {
+                cornerRadius = dp(20).toFloat()
+                setStroke(dp(1), Color.rgb(205, 216, 230))
+            }
+            elevation = dp(5).toFloat()
+        }
         val chartHeading = LinearLayout(this).apply {
             orientation = LinearLayout.HORIZONTAL
             gravity = Gravity.CENTER_VERTICAL
         }
-        chartHeading.addView(txt("▥", 25f, Color.rgb(205, 148, 15), true))
-        chartHeading.addView(txt("Business Overview", 19f, NAVY, true).apply {
+        chartHeading.addView(txt("▥", 27f, Color.rgb(205, 148, 15), true))
+        val headingText = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
             setPadding(dp(10), 0, 0, 0)
-        }, LinearLayout.LayoutParams(0, -2, 1f))
-        chartHeading.addView(txt("•••", 17f, MUTED, true))
+            addView(txt("Business Overview", 20f, NAVY, true))
+            addView(txt("Business model structure", 10f, MUTED).apply {
+                setPadding(0, dp(2), 0, 0)
+            })
+        }
+        chartHeading.addView(headingText, LinearLayout.LayoutParams(0, -2, 1f))
+        chartHeading.addView(txt("03 MODELS", 9f, Color.rgb(38, 103, 164), true).apply {
+            background = rounded(Color.rgb(230, 241, 252), dp(20))
+            setPadding(dp(10), dp(7), dp(10), dp(7))
+        })
         chartCard.addView(chartHeading)
-        chartCard.addView(BusinessOverviewChart(this), LinearLayout.LayoutParams(-1, dp(176)))
+        chartCard.addView(View(this).apply { setBackgroundColor(Color.rgb(228, 234, 242)) },
+            LinearLayout.LayoutParams(-1, dp(1)).apply { topMargin = dp(14) })
+        chartCard.addView(BusinessOverviewChart(this), LinearLayout.LayoutParams(-1, dp(250)).apply {
+            topMargin = dp(8)
+        })
         val legend = LinearLayout(this).apply {
             orientation = LinearLayout.HORIZONTAL
             gravity = Gravity.CENTER
+            background = rounded(Color.WHITE, dp(14)).apply {
+                setStroke(dp(1), Color.rgb(229, 235, 242))
+            }
+            setPadding(dp(8), dp(11), dp(8), dp(11))
         }
         legend.addView(legendItem(Color.rgb(224, 164, 0), "Own"))
         legend.addView(legendItem(Color.rgb(35, 125, 225), "Supplier"))
         legend.addView(legendItem(Color.rgb(77, 170, 80), "Reseller"))
-        chartCard.addView(legend)
-        chartCard.addView(txt("তিনটি মডেল আলাদা। এই গ্রাফটি কাঠামোগত ভিজ্যুয়াল, বিক্রি বা আয়ের তথ্য নয়।", 10f, MUTED).apply {
-            gravity = Gravity.CENTER
-            setPadding(0, dp(8), 0, 0)
+        chartCard.addView(legend, LinearLayout.LayoutParams(-1, -2).apply {
+            topMargin = dp(8)
         })
-        page.addView(chartCard, spaced(dp(18)))
+        chartCard.addView(txt("তিনটি বিজনেস মডেল স্বতন্ত্রভাবে পরিচালিত হয়। চার্টটি কাঠামোগত ভিজ্যুয়াল, বিক্রি বা আয়ের তথ্য নয়।", 10f, MUTED).apply {
+            gravity = Gravity.CENTER
+            setLineSpacing(dp(2).toFloat(), 1f)
+            setPadding(dp(4), dp(12), dp(4), 0)
+        })
+        page.addView(chartCard, LinearLayout.LayoutParams(-1, -2).apply {
+            leftMargin = -dp(18)
+            rightMargin = -dp(18)
+            topMargin = dp(2)
+        })
 
         root.addView(bottomNavigation(canOwn, canSupplier, canReseller, canAdminTools),
             LinearLayout.LayoutParams(-1, dp(60)).apply {
@@ -636,23 +670,39 @@ class BusinessSectorActivity : Activity() {
                 Pair(Color.rgb(35, 125, 225), floatArrayOf(.88f, .72f, .57f, .62f, .40f)),
                 Pair(Color.rgb(77, 170, 80), floatArrayOf(.98f, .86f, .73f, .76f, .57f))
             )
-            series.forEach { (color, values) ->
-                paint.color = color
-                paint.style = Paint.Style.STROKE
-                paint.strokeWidth = 3f * d
-                paint.strokeCap = Paint.Cap.ROUND
-                val path = Path()
+            series.forEachIndexed { seriesIndex, (color, values) ->
+                val line = Path()
                 values.forEachIndexed { index, value ->
                     val x = left + (right - left) * index / (values.size - 1)
                     val y = top + (bottom - top) * value
-                    if (index == 0) path.moveTo(x, y) else path.lineTo(x, y)
+                    if (index == 0) line.moveTo(x, y) else line.cubicTo(
+                        x - (right - left) / 12f, y,
+                        x - (right - left) / 12f, y,
+                        x, y
+                    )
                 }
-                canvas.drawPath(path, paint)
+                val area = Path(line).apply {
+                    lineTo(right, bottom)
+                    lineTo(left, bottom)
+                    close()
+                }
+                paint.color = Color.argb(if (seriesIndex == 0) 25 else 13, Color.red(color), Color.green(color), Color.blue(color))
+                paint.style = Paint.Style.FILL
+                canvas.drawPath(area, paint)
+                paint.color = color
+                paint.style = Paint.Style.STROKE
+                paint.strokeWidth = 3.2f * d
+                paint.strokeCap = Paint.Cap.ROUND
+                paint.strokeJoin = Paint.Join.ROUND
+                canvas.drawPath(line, paint)
                 paint.style = Paint.Style.FILL
                 values.forEachIndexed { index, value ->
                     val x = left + (right - left) * index / (values.size - 1)
                     val y = top + (bottom - top) * value
-                    canvas.drawCircle(x, y, 4.2f * d, paint)
+                    paint.color = Color.WHITE
+                    canvas.drawCircle(x, y, 5.2f * d, paint)
+                    paint.color = color
+                    canvas.drawCircle(x, y, 3.4f * d, paint)
                 }
             }
         }
