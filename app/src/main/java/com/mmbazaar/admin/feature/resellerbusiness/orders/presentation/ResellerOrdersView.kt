@@ -60,7 +60,7 @@ class ResellerOrdersView(context: Context, private val actions: Actions) : Scrol
             text = "রিসেলার অর্ডার"
             textSize = 21f
             setTextColor(AdminDesignTokens.light.textPrimary)
-            setTypeface(typeface, 1)
+            setTypeface(typeface, android.graphics.Typeface.BOLD)
         })
         body.addView(TextView(context).apply {
             text = "শুধু Reseller Business-এর আলাদা intake queue। জমা পড়া মানেই অনুমোদিত, পরিশোধিত বা ডেলিভারি সম্পন্ন নয়।"
@@ -157,7 +157,7 @@ class ResellerOrdersView(context: Context, private val actions: Actions) : Scrol
                 ).joinToString(",") { csv(it) })
             }
         }
-        val payload = "﻿" + rows.joinToString("\n")
+        val payload = "\uFEFF" + rows.joinToString("\n")
         context.startActivity(Intent.createChooser(Intent(Intent.ACTION_SEND).apply {
             type = "text/csv"
             putExtra(Intent.EXTRA_SUBJECT, "MM BAZAAR Reseller Orders")

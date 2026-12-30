@@ -44,7 +44,7 @@ class ResellerCatalogueView(context: Context, private val actions: Actions) : Sc
             text = "রিসেলার ক্যাটালগ"
             textSize = 21f
             setTextColor(AdminDesignTokens.light.textPrimary)
-            setTypeface(typeface, 1)
+            setTypeface(typeface, android.graphics.Typeface.BOLD)
         })
         body.addView(status)
         body.addView(label("ক্যাটালগ খুঁজুন"))

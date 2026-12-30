@@ -44,7 +44,7 @@ class ResellerProfileView(context: Context, private val actions: Actions) : Scro
             text = "রিসেলার প্রোফাইল ও অনুমোদন"
             textSize = 21f
             setTextColor(AdminDesignTokens.light.textPrimary)
-            setTypeface(typeface, 1)
+            setTypeface(typeface, android.graphics.Typeface.BOLD)
         })
         body.addView(statusText)
         listOf(

@@ -382,7 +382,11 @@ class SupabaseAuthClient(
         require(payload.has(field) && !payload.isNull(field)) {
             "Supabase Auth response did not contain $field"
         }
-        val raw = payload.get(field).toString()
+        val rawValue = payload.get(field)
+        require(rawValue is Number) {
+            "Supabase Auth response contains an invalid $field"
+        }
+        val raw = rawValue.toString()
         require(raw.matches(Regex("[0-9]+"))) {
             "Supabase Auth response contains an invalid $field"
         }

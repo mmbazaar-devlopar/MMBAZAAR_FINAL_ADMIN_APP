@@ -27,7 +27,7 @@ class ResellerDashboardView(context: Context, private val reload: () -> Unit) : 
             text = "রিসেলার ড্যাশবোর্ড"
             textSize = 22f
             setTextColor(AdminDesignTokens.light.textPrimary)
-            setTypeface(typeface, 1)
+            setTypeface(typeface, android.graphics.Typeface.BOLD)
         })
         body.addView(TextView(context).apply {
             text = "শুধু Reseller Business-এর অপারেশনাল সারাংশ। কোনো Own বা Supplier financial total এখানে মেশানো হয় না।"
@@ -78,7 +78,7 @@ class ResellerDashboardView(context: Context, private val reload: () -> Unit) : 
                     text = count.toString()
                     textSize = 25f
                     setTextColor(AdminDesignTokens.light.textPrimary)
-                    setTypeface(typeface, 1)
+                    setTypeface(typeface, android.graphics.Typeface.BOLD)
                 })
                 row.addView(card, LinearLayout.LayoutParams(0, -2, 1f).apply {
                     marginEnd = dp(8)

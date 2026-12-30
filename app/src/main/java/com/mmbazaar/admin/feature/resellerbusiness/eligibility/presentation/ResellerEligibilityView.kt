@@ -34,7 +34,7 @@ class ResellerEligibilityView(context: Context, private val actions: Actions) : 
             text = "রিসেলার পণ্য বরাদ্দ"
             textSize = 21f
             setTextColor(AdminDesignTokens.light.textPrimary)
-            setTypeface(typeface, 1)
+            setTypeface(typeface, android.graphics.Typeface.BOLD)
         })
         body.addView(status)
         body.addView(label("রিসেলার নির্বাচন করুন"))
