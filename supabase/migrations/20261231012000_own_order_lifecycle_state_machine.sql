@@ -52,6 +52,7 @@ declare
   v_version bigint;
   v_reason text := btrim(coalesce(p_reason, ''));
   v_event_id uuid;
+  v_initialized boolean := false;
 begin
   if not private.can_manage_orders() then
     raise exception 'Order management permission required' using errcode = '42501';
@@ -114,6 +115,7 @@ begin
       from own_business.order_lifecycle l
      where l.order_id = p_order_id
      for update;
+    v_initialized := true;
 
     insert into own_business.order_lifecycle_events(
       order_id, from_status, to_status, event_type, version, reason, actor_id
@@ -126,7 +128,8 @@ begin
     );
   end if;
 
-  if v_current_status <> v_expected_status or v_version <> p_expected_version then
+  if v_current_status <> v_expected_status
+     or (v_version <> p_expected_version and not (v_initialized and p_expected_version = 0 and v_version = 1)) then
     raise exception 'Order status changed; refresh the order before retrying'
       using errcode = '40001',
             detail = jsonb_build_object(
