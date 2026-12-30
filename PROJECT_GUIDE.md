@@ -1,5 +1,8 @@
 # PROJECT GUIDE — MM BAZAAR FINAL ADMIN APP
 
+
+> **CURRENT OPERATING AUTHORITY (2026-12-30):** Follow `docs/UNIFIED_OPERATING_RULES.md` and central GitHub Task Registry Issue #29 before any work. This addendum supersedes stale bootstrap/task-cadence/duplicate-task wording in older sections of this file. It does not override owner-approved business rules, repository identity, security, financial integrity or production safeguards. GitHub commit/PR/CI evidence is authoritative over stale Markdown status.
+
 **Purpose:** Mandatory day-to-day engineering guide. Read this file and all required project documents before every task. `MASTER_INSTRUCTION.md` contains the complete project-wide rules; this guide operationalizes them without weakening any restriction.
 
 ## 1. Authority and repository roles — ABSOLUTE REPOSITORY LOCK
