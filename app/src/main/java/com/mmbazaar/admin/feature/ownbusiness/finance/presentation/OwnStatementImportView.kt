@@ -19,6 +19,7 @@ import com.mmbazaar.admin.feature.ownbusiness.finance.domain.OwnStatementImportS
 import com.mmbazaar.admin.feature.ownbusiness.finance.domain.OwnStatementCollisionGroup
 import com.mmbazaar.admin.feature.ownbusiness.finance.domain.OwnStatementEvidence
 import com.mmbazaar.admin.feature.ownbusiness.finance.domain.OwnStatementEvidenceRetentionPolicy
+import com.mmbazaar.admin.feature.ownbusiness.finance.domain.OwnStatementDispute
 import com.mmbazaar.admin.feature.ownbusiness.finance.domain.OwnSettlementAllocationRequest
 import java.text.NumberFormat
 import java.util.Locale
@@ -46,6 +47,9 @@ class OwnStatementImportView(
         fun restoreEvidence(evidence: OwnStatementEvidence, reason: String)
         fun loadRetentionPolicy()
         fun setRetentionPolicy(days: String, reason: String)
+        fun createDispute(importId: String, statementRowId: String, collectionId: String?, disputeType: String, subject: String, description: String)
+        fun updateDispute(dispute: OwnStatementDispute, newStatus: String, reason: String)
+        fun attachDisputeEvidence(dispute: OwnStatementDispute, evidence: OwnStatementEvidence, note: String)
         fun recordSettlement(channel: String, provider: String, batchReference: String, fee: String, actualReceived: String, reason: String, items: List<OwnSettlementAllocationRequest>)
     }
 
@@ -83,6 +87,9 @@ class OwnStatementImportView(
     private val retentionReason = input("Retention policy change reason")
     private val retentionStatus = text("Retention policy এখনো load হয়নি।", 12f, MUTED)
     private val retentionEvents = LinearLayout(context).apply { orientation = LinearLayout.VERTICAL }
+    private val disputeRows = LinearLayout(context).apply { orientation = LinearLayout.VERTICAL }
+    private var latestDisputes: List<OwnStatementDispute> = emptyList()
+    private var selectedDisputeId: String? = null
     private var selectedEvidenceBytes: ByteArray? = null
     private var selectedEvidenceFileName: String = ""
     private var selectedEvidenceMimeType: String = ""
@@ -181,6 +188,8 @@ class OwnStatementImportView(
         }, spaced())
         body.addView(button("Retention policy refresh") { actions.loadRetentionPolicy() }, spaced())
         body.addView(retentionEvents, spaced())
+        body.addView(text("Statement disputes / chargeback cases", 18f, INK, true), spaced())
+        body.addView(disputeRows, spaced())
         addView(body)
     }
 
@@ -217,6 +226,7 @@ class OwnStatementImportView(
         renderCollisionGroup(state.statementCollisionGroup, state.statementCollisionLoading, state.statementCollisionError)
         renderEvidence(state.statementEvidence, state.statementEvidenceLoading, state.statementEvidenceUploading, state.statementEvidenceSaving, state.statementEvidenceError)
         renderRetentionPolicy(state.statementEvidenceRetentionPolicy, state.statementEvidenceRetentionLoading, state.statementEvidenceRetentionSaving, state.statementEvidenceRetentionError)
+        renderDisputes(state.statementDisputes, state.statementDisputesLoading, state.statementDisputesSaving, state.statementDisputesError)
     }
 
     private var renderedImportFingerprint: String? = null
@@ -286,6 +296,7 @@ class OwnStatementImportView(
                 card.addView(check)
                 card.addView(amountField)
             }
+            card.addView(button("Dispute / chargeback case খুলুন") { showCreateDisputeDialog(row) })
             if (row.matchStatus == "duplicate_reference_collision") {
                 card.addView(button("সব duplicate row দেখুন") { actions.loadCollisionGroup(row.rowId) })
             }
@@ -302,6 +313,116 @@ class OwnStatementImportView(
     }
 
 
+
+
+    private fun showCreateDisputeDialog(row: com.mmbazaar.admin.feature.ownbusiness.finance.domain.OwnStatementImportRow) {
+        val type = Spinner(context).apply {
+            adapter = ArrayAdapter(context, android.R.layout.simple_spinner_dropdown_item, listOf(
+                "Duplicate reference", "Amount mismatch", "Missing collection",
+                "Unrecognized transaction", "Fee variance", "Chargeback", "Other"
+            ))
+        }
+        val subject = input("Dispute subject")
+        val description = EditText(context).apply {
+            hint = "ঘটনার বিস্তারিত (কমপক্ষে ১০ অক্ষর)"
+            minLines = 3
+            textSize = 14f
+        }
+        val fields = LinearLayout(context).apply {
+            orientation = LinearLayout.VERTICAL
+            setPadding(dp(20), dp(8), dp(20), dp(4))
+            addView(type, spaced())
+            addView(subject, spaced())
+            addView(description, spaced())
+        }
+        val dialog = AlertDialog.Builder(context)
+            .setTitle("Statement dispute / chargeback")
+            .setView(fields)
+            .setNegativeButton("বাতিল", null)
+            .setPositiveButton("Case তৈরি করুন", null)
+            .create()
+        dialog.setOnShowListener {
+            dialog.getButton(AlertDialog.BUTTON_POSITIVE).setOnClickListener {
+                val cleanSubject = subject.text.toString().trim()
+                val cleanDescription = description.text.toString().trim()
+                if (cleanSubject.length !in 4..160) subject.error = "Subject ৪–১৬০ অক্ষর দিন।"
+                else if (cleanDescription.length !in 10..4000) description.error = "Description ১০–৪,০০০ অক্ষর দিন।"
+                else {
+                    val typeValue = when (type.selectedItemPosition) {
+                        0 -> "duplicate_reference"
+                        1 -> "amount_mismatch"
+                        2 -> "missing_collection"
+                        3 -> "unrecognized_transaction"
+                        4 -> "fee_variance"
+                        5 -> "chargeback"
+                        else -> "other"
+                    }
+                    val imported = latestImport ?: return@setOnClickListener
+                    actions.createDispute(
+                        imported.importId, row.rowId, row.candidateCollectionId,
+                        typeValue, cleanSubject, cleanDescription
+                    )
+                    dialog.dismiss()
+                }
+            }
+        }
+        dialog.show()
+    }
+
+    private fun renderDisputes(
+        disputes: List<OwnStatementDispute>,
+        loading: Boolean,
+        saving: Boolean,
+        error: String?
+    ) {
+        disputeRows.removeAllViews()
+        latestDisputes = disputes
+        if (loading) disputeRows.addView(text("Dispute cases লোড হচ্ছে…", 12f, MUTED), spaced())
+        if (saving) disputeRows.addView(text("Dispute action সংরক্ষণ হচ্ছে…", 12f, MUTED), spaced())
+        if (error != null) disputeRows.addView(text(error, 12f, DANGER), spaced())
+        if (disputes.isEmpty() && !loading && error == null) {
+            disputeRows.addView(text("এই import-এর কোনো dispute / chargeback case নেই।", 12f, MUTED), spaced())
+        }
+        disputes.forEach { dispute ->
+            val card = LinearLayout(context).apply {
+                orientation = LinearLayout.VERTICAL
+                setPadding(dp(12), dp(10), dp(12), dp(10))
+                background = android.graphics.drawable.GradientDrawable().apply {
+                    setColor(Color.WHITE)
+                    cornerRadius = dp(12).toFloat()
+                    setStroke(dp(1), AdminDesignTokens.light.border)
+                }
+            }
+            card.addView(text("${dispute.subject} • ${dispute.status}", 14f, INK, true))
+            card.addView(text(
+                "${dispute.disputeType} • Row: ${dispute.statementRowId}\nCollection: ${dispute.collectionId ?: "—"}\n${dispute.description}",
+                11f, MUTED
+            ))
+            card.addView(button(if (selectedDisputeId == dispute.disputeId) "Evidence attachment target selected" else "এই case-এ evidence attach করুন") {
+                selectedDisputeId = dispute.disputeId
+                status.text = "Selected dispute: ${dispute.subject}"
+            })
+            dispute.events.forEach { event ->
+                card.addView(text("${event.eventType} • ${event.createdAt} • ${event.note}", 10f, MUTED))
+            }
+            dispute.evidence.forEach { evidence ->
+                card.addView(text("Evidence: ${evidence.fileName} • ${evidence.evidenceId}", 10f, MUTED))
+            }
+            if (dispute.status == "open") {
+                card.addView(button("Under review") { promptReason("Review note", 4) { actions.updateDispute(dispute, "under_review", it) } })
+                card.addView(button("Resolve case") { promptReason("Resolution note", 4) { actions.updateDispute(dispute, "resolved", it) } })
+                card.addView(button("Reject case") { promptReason("Rejection reason", 4) { actions.updateDispute(dispute, "rejected", it) } })
+            } else if (dispute.status == "under_review") {
+                card.addView(button("Resolve case") { promptReason("Resolution note", 4) { actions.updateDispute(dispute, "resolved", it) } })
+                card.addView(button("Reject case") { promptReason("Rejection reason", 4) { actions.updateDispute(dispute, "rejected", it) } })
+            }
+            disputeRows.addView(card, spaced())
+        }
+        disputeRows.addView(text(
+            "Case status is an audit workflow only. It does not reverse settlement batches, change collection balances or mutate payment records.",
+            11f, AdminDesignTokens.Status.warning
+        ), spaced())
+    }
 
     private fun renderRetentionPolicy(
         policy: OwnStatementEvidenceRetentionPolicy?,
@@ -505,6 +626,15 @@ class OwnStatementImportView(
                 "archived" -> card.addView(button("Evidence restore করুন") {
                     promptReason("Evidence restore", 10) { actions.restoreEvidence(item, it) }
                 })
+            }
+            selectedDisputeId?.let { disputeId ->
+                latestDisputes.firstOrNull { it.disputeId == disputeId }?.let { dispute ->
+                    if (dispute.importId == item.importId && item.archivedAt.isBlank()) {
+                        card.addView(button("Selected dispute-এ evidence attach করুন") {
+                            promptReason("Evidence link note", 0) { actions.attachDisputeEvidence(dispute, item, it) }
+                        })
+                    }
+                }
             }
             if (item.evidenceType == "collision_support" && item.collisionGroupFingerprint != null && item.status == "accepted") {
                 card.addView(button("Collision evidence ID ব্যবহার করুন") {
