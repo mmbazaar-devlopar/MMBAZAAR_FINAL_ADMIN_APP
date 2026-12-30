@@ -16,7 +16,7 @@ This protocol lets up to five separate ChatGPT conversations contribute through 
 | 2 | Supplier Business | `team/supplier` | Supplier-only Android feature code, tests and docs |
 | 3 | Reseller Business | `team/reseller` | Reseller-only Android feature code, tests and docs |
 | 4 | Backend & Security | `team/backend-security` | Supabase migrations, SQL/RPC/RLS, Edge Functions, backend contracts and security review |
-| 5 | QA & Integration | `team/qa-integration` | Read-only cross-team review, regression/CI evidence, integration coordination, release-readiness documentation; no concurrent feature implementation by default |
+| 5 | QA & Integration / Integration Maintainer / UI/UX & Design Governance | `team/qa-integration` | App-wide design-system governance, UI/UX standards and consistency review, responsive/navigation and dashboard/chart quality review, sector-identity review, UI regression, cross-team QA and controlled integration; no feature UI implementation by default |
 
 ## Authority and conflict resolution
 
@@ -37,9 +37,10 @@ Decision order: latest explicit owner decision → `docs/BUSINESS_RULES.md` → 
 
 ## Ownership boundaries
 
-- Chats 1–3 own their sector's Android UI, domain, controller, repository/client-side adapter, tests and sector docs.
+- Chats 1–3 own their sector's Android UI, visual design implementation, domain, controller, repository/client-side adapter, tests and sector docs. Chat 1 implements Own Business UI; Chat 2 implements Supplier UI; Chat 3 implements Reseller UI. Each team may change only its own sector's UI and must follow the approved shared design-system standards.
 - Chat 4 owns database schema, SQL migrations, RPCs, RLS/grants/triggers, Edge Functions and backend authorization contracts. Sector chats must not edit migrations or shared backend security files.
-- Chat 5 coordinates integration and review. It should not modify feature code while reviewing that same change. It can request corrections through PR comments/handoffs.
+- Chat 5 owns UI/UX & Design Governance in addition to QA/integration. It defines and maintains app-wide design-system tokens, typography, spacing, component patterns, accessibility and interaction standards; reviews UI consistency, modern dashboard/chart presentation, responsive layouts, navigation and distinct Own/Supplier/Reseller identities; and owns UI regression review. Chat 5 governs and reviews, but does not implement sector feature screens or modify feature UI while reviewing the same PR. It records standards and actionable findings for the owning feature team.
+- Feature teams (Chats 1–3) implement and maintain their own pages using the approved design system. They must not edit another sector's screens or visual identity. Shared shell, global navigation and shared design-system implementation paths require an explicitly assigned single writer from Chat 5 before any edits; Chat 5 may assign that implementation task to one team, while retaining governance and review authority.
 - Shared neutral Android infrastructure and root architecture/security policy require a task explicitly assigned by Chat 5 to one named writer. Never have multiple teams edit the same shared path.
 - Feature teams must publish backend contract needs to Chat 4 before depending on new database behavior. Backend changes return through a PR and contract handoff.
 - No team may change another sector's financial rules, ledger ownership, permissions or workflows.
@@ -54,8 +55,10 @@ Use `BLOCKED` only for a concrete dependency or unresolved owner policy. A claim
 
 - Every PR names its capability IDs, changed paths, backend contracts, tests run/results, security/sector-isolation impact and unresolved blockers.
 - No PR is accepted with failing required checks, unreviewed conflicts, missing migrations/contracts, secrets, invented business rules or cross-sector coupling.
-- Chat 5 reviews scope overlap, integration contracts, regression impact and current CI evidence. The code owner remains responsible for fixing defects.
-- Merge one coherent PR at a time. After merge, refresh `main`, reconcile checkpoint/tracker/status and update the task board before the next dependent PR.
+- Chat 5 is the designated QA authority and Integration Maintainer. It reviews scope overlap, backend contracts, security, sector isolation, regression impact and CI evidence. The code owner remains responsible for fixing defects.
+- Only Chat 5 may perform the routine merge of team PRs into `main`, and only after QA approval is recorded, all required GitHub checks pass on the exact PR head SHA, conflicts are resolved, and the PR is mergeable. Feature teams must never self-merge. Chat 5 must not merge its own PR; any PR authored by Chat 5 requires a separate authorized maintainer/reviewer to approve and merge it.
+- QA approval and merge are distinct recorded gates even though Chat 5 coordinates both roles. Never use admin bypass or merge while required checks are pending/failing. If GitHub branch protection/rulesets are not configured to enforce these gates, treat this protocol as a process requirement and report that repository-level enforcement is still pending.
+- Merge one coherent PR at a time. After merge, refresh `main`, verify the merge commit, run/check post-merge CI and regression evidence, reconcile checkpoint/tracker/status and update the task board before the next dependent PR.
 - Existing GitHub Actions workflows are not to be duplicated or expanded without a separate architecture review. Do not claim a PR is CI-verified unless a workflow actually ran on its head SHA.
 
 ## When to stop
