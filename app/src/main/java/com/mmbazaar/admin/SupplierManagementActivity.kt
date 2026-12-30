@@ -15,6 +15,10 @@ import com.mmbazaar.admin.core.security.AdminAccessPolicy
 import com.mmbazaar.admin.core.security.AdminAction
 import com.mmbazaar.admin.feature.supplier.presentation.SupplierManagementController
 import com.mmbazaar.admin.feature.supplier.presentation.SupplierManagementView
+import com.mmbazaar.admin.feature.supplier.domain.SupplierOperationalReportCsv
+import com.mmbazaar.admin.feature.supplier.domain.SupplierCatalogProduct
+import com.mmbazaar.admin.feature.supplier.domain.SupplierOrderQueueItem
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
@@ -107,6 +111,11 @@ class SupplierManagementActivity : Activity() {
             text = "সাপ্লায়ার পণ্য"
             isAllCaps = false
             setOnClickListener { startActivity(Intent(this@SupplierManagementActivity, SupplierCatalogActivity::class.java)) }
+        }, LinearLayout.LayoutParams(dp(124), dp(44)).apply { marginEnd = dp(6) })
+        actions.addView(Button(this@SupplierManagementActivity).apply {
+            text = "অপারেশন রিপোর্ট"
+            isAllCaps = false
+            setOnClickListener { shareOperationalReport() }
         }, LinearLayout.LayoutParams(dp(124), dp(44)).apply { marginEnd = dp(6) })
         val principal = (app.authRuntime?.sessionCoordinator?.state as? AdminSessionState.Authenticated)?.principal
         if (AdminAccessPolicy.allows(principal, AdminAction.MANAGE_FINANCE)) {
@@ -205,6 +214,57 @@ class SupplierManagementActivity : Activity() {
         overview.text = parts.joinToString("  •  ")
     }
 
+    private fun shareOperationalReport() {
+        val principal = (app.authRuntime?.sessionCoordinator?.state as?
+            AdminSessionState.Authenticated)?.principal
+        val canReadOrders = AdminAccessPolicy.allows(principal, AdminAction.MANAGE_ORDERS)
+        notice.text = "Supplier operational report তৈরি হচ্ছে…"
+        scope.launch {
+            try {
+                val suppliers = requireNotNull(app.supplierRepository).fetchSuppliers()
+                val products = mutableListOf<SupplierCatalogProduct>()
+                var productOffset = 0
+                while (true) {
+                    val page = requireNotNull(app.supplierCatalogRepository)
+                        .fetchProductsPage(productOffset, REPORT_PAGE_SIZE)
+                    products.addAll(page)
+                    if (page.size < REPORT_PAGE_SIZE) break
+                    productOffset += page.size
+                }
+
+                val orders: List<SupplierOrderQueueItem>? = if (canReadOrders) {
+                    val allOrders = mutableListOf<SupplierOrderQueueItem>()
+                    var orderOffset = 0
+                    while (true) {
+                        val page = requireNotNull(app.supplierOrderRepository)
+                            .fetchQueuePage(orderOffset, REPORT_PAGE_SIZE)
+                        allOrders.addAll(page.rows)
+                        if (!page.hasMore) break
+                        require(page.nextOrderOffset > orderOffset) {
+                            "Supplier order report pagination did not advance."
+                        }
+                        orderOffset = page.nextOrderOffset
+                    }
+                    allOrders
+                } else null
+
+                val csv = SupplierOperationalReportCsv.toCsv(suppliers, products, orders)
+                val send = Intent(Intent.ACTION_SEND).apply {
+                    type = "text/csv"
+                    putExtra(Intent.EXTRA_SUBJECT, "MM BAZAAR Supplier Operational Report")
+                    putExtra(Intent.EXTRA_TEXT, csv)
+                }
+                notice.text = "Operational report প্রস্তুত: ${suppliers.size} supplier, ${products.size} product" +
+                    (orders?.let { ", ${it.size} supplier-order" } ?: ", order data এই role-এর জন্য উপলভ্য নয়")
+                startActivity(Intent.createChooser(send, "Supplier Operational Report শেয়ার করুন"))
+            } catch (cancelled: CancellationException) {
+                throw cancelled
+            } catch (failure: Exception) {
+                notice.text = "Operational report তৈরি করা যায়নি: ${failure.message ?: "অজানা সমস্যা"}"
+            }
+        }
+    }
+
     private fun signOut() {
         val coordinator = app.authRuntime?.sessionCoordinator ?: return
         scope.launch {
@@ -215,4 +275,8 @@ class SupplierManagementActivity : Activity() {
     }
 
     private fun dp(value: Int) = (value * resources.displayMetrics.density).toInt()
+
+    private companion object {
+        const val REPORT_PAGE_SIZE = 50
+    }
 }
