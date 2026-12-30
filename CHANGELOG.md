@@ -460,3 +460,9 @@
 - Documentation-only batch; no app code, live database, tests, build or APK changed.
 
 
+
+## 2026-12-30 — Initial Android design token implementation
+
+- Added a business-neutral Android token foundation for canonical dark/light surfaces, brand and sector accents, semantic states, chart colors, spacing, shape, touch targets and motion durations.
+- Applied the tokens to the Own Business dashboard palette and workspace shell foundation without changing business behavior or backend contracts.
+- Full-screen migration, component states, accessibility/contrast validation and complete design-system acceptance remain in progress; automated build verification is pending.
