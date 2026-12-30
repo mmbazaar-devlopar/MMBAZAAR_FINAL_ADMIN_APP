@@ -17,6 +17,7 @@ import android.widget.TextView
 import com.mmbazaar.admin.core.auth.AdminSessionState
 import com.mmbazaar.admin.core.design.AdminDesignTokens
 import com.mmbazaar.admin.core.navigation.BusinessAppHeader
+import com.mmbazaar.admin.core.navigation.AdminRouteRegistry
 import com.mmbazaar.admin.core.security.AdminAccessPolicy
 import com.mmbazaar.admin.core.security.AdminAction
 import kotlinx.coroutines.CancellationException
@@ -96,7 +97,7 @@ class SupplierBusinessWorkspaceActivity : Activity() {
             letterSpacing = .08f
         })
         val principal = (app.authRuntime?.sessionCoordinator?.state as? AdminSessionState.Authenticated)?.principal
-        if (AdminAccessPolicy.allows(principal, AdminAction.MANAGE_PRODUCTS)) {
+        if (routeAllowed("supplier.profiles.list") || routeAllowed("supplier.catalogue.list")) {
             page.addView(moduleCard("সাপ্লায়ার ব্যবস্থাপনা", "Supplier profile, contact ও source configuration") {
                 open(SupplierManagementActivity::class.java)
             }, moduleParams())
@@ -104,12 +105,12 @@ class SupplierBusinessWorkspaceActivity : Activity() {
                 open(SupplierCatalogActivity::class.java)
             }, moduleParams())
         }
-        if (AdminAccessPolicy.allows(principal, AdminAction.MANAGE_ORDERS)) {
+        if (routeAllowed("supplier.orders.queue")) {
             page.addView(moduleCard("সাপ্লায়ার অর্ডার", "Supplier-wise order handoff, acknowledgement ও tracking") {
                 open(SupplierOrdersActivity::class.java)
             }, moduleParams())
         }
-        if (AdminAccessPolicy.allows(principal, AdminAction.MANAGE_FINANCE)) {
+        if (routeAllowed("supplier.finance.overview")) {
             page.addView(moduleCard("Supplier Finance", "Supplier receivable, remittance ও settlement records") {
                 open(SupplierFinanceActivity::class.java)
             }, moduleParams())
@@ -234,37 +235,37 @@ class SupplierBusinessWorkspaceActivity : Activity() {
             setPadding(0, dp(6), 0, dp(20))
         })
         drawerSection(content, "OVERVIEW")
-        drawerItem(content, "ড্যাশবোর্ড", "supplier.dashboard.open", true) { dialog.dismiss() }
+        drawerItem(content, "ড্যাশবোর্ড", "supplier.dashboard.home", true) { dialog.dismiss() }
         val principal = (app.authRuntime?.sessionCoordinator?.state as? AdminSessionState.Authenticated)?.principal
         if (AdminAccessPolicy.allows(principal, AdminAction.MANAGE_PRODUCTS)) {
             drawerSection(content, "SUPPLIER OPERATIONS")
-            drawerItem(content, "সাপ্লায়ার ব্যবস্থাপনা", "supplier.profiles.open") {
+            drawerItem(content, "সাপ্লায়ার ব্যবস্থাপনা", "supplier.profiles.list") {
                 dialog.dismiss(); open(SupplierManagementActivity::class.java)
             }
-            drawerItem(content, "সাপ্লায়ার ক্যাটালগ", "supplier.catalogue.open") {
+            drawerItem(content, "সাপ্লায়ার ক্যাটালগ", "supplier.catalogue.list") {
                 dialog.dismiss(); open(SupplierCatalogActivity::class.java)
             }
         }
         if (AdminAccessPolicy.allows(principal, AdminAction.MANAGE_ORDERS)) {
             drawerSection(content, "ORDERS & FULFILMENT")
-            drawerItem(content, "সাপ্লায়ার অর্ডার", "supplier.orders.open") {
+            drawerItem(content, "সাপ্লায়ার অর্ডার", "supplier.orders.queue") {
                 dialog.dismiss(); open(SupplierOrdersActivity::class.java)
             }
         }
         if (AdminAccessPolicy.allows(principal, AdminAction.MANAGE_FINANCE)) {
             drawerSection(content, "FINANCE")
-            drawerItem(content, "Supplier Finance", "supplier.finance.open") {
+            drawerItem(content, "Supplier Finance", "supplier.finance.overview") {
                 dialog.dismiss(); open(SupplierFinanceActivity::class.java)
             }
         }
         content.addView(android.view.View(this).apply { setBackgroundColor(palette.divider) },
             LinearLayout.LayoutParams(-1, dp(1)).apply { topMargin = dp(18); bottomMargin = dp(12) })
-        drawerItem(content, "ব্যবসার অ্যাপ নির্বাচন", "supplier.parent_launcher.open") {
+        drawerItem(content, "ব্যবসার অ্যাপ নির্বাচন", "supplier.navigation.app_switcher") {
             dialog.dismiss()
             startActivity(Intent(this, BusinessSectorActivity::class.java))
             finish()
         }
-        drawerItem(content, "সাইন আউট", "supplier.auth.sign_out", destructive = true) {
+        drawerItem(content, "সাইন আউট", "supplier.session.sign_out", destructive = true) {
             dialog.dismiss(); signOut()
         }
         scroll.addView(content)
@@ -286,10 +287,17 @@ class SupplierBusinessWorkspaceActivity : Activity() {
         })
     }
 
+    private fun routeAllowed(routeId: String): Boolean {
+        val principal = (app.authRuntime?.sessionCoordinator?.state as?
+            AdminSessionState.Authenticated)?.principal
+        return AdminRouteRegistry.canOpen(routeId, AdminRouteRegistry.AppOwner.SUPPLIER, principal)
+    }
+
     private fun drawerItem(
         parent: LinearLayout, title: String, actionId: String,
         selected: Boolean = false, destructive: Boolean = false, action: () -> Unit
     ) {
+        if (!routeAllowed(actionId)) return
         parent.addView(TextView(this).apply {
             text = title
             textSize = 14f
