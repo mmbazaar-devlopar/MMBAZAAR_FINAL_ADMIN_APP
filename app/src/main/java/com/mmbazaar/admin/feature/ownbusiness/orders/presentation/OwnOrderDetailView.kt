@@ -549,17 +549,21 @@ class OwnOrderDetailView(
             .setView(scroll)
             .setNegativeButton("বাতিল", null)
             .setPositiveButton("Return intake সংরক্ষণ") { _, _ ->
-                val lines = editors.mapNotNull { (item, input) ->
-                    val quantity = input.text?.toString()?.toIntOrNull() ?: return@mapNotNull null
-                    if (quantity == 0) null
-                    else if (quantity in 1..item.quantity) {
-                        OwnCustomerReturnLineRequest(item.orderItemId, quantity)
-                    } else null
+                val parsedQuantities = editors.map { (item, input) ->
+                    item to (input.text?.toString()?.toIntOrNull())
+                }
+                val invalidQuantity = parsedQuantities.any { (item, quantity) ->
+                    quantity == null || quantity !in 0..item.quantity
+                }
+                val lines = parsedQuantities.mapNotNull { (item, quantity) ->
+                    quantity?.takeIf { it > 0 }?.let {
+                        OwnCustomerReturnLineRequest(item.orderItemId, it)
+                    }
                 }
                 val reasonText = reason.text?.toString().orEmpty().trim()
-                if (lines.isEmpty() || reasonText.isBlank()) {
+                if (invalidQuantity || lines.isEmpty() || reasonText.isBlank()) {
                     AlertDialog.Builder(context)
-                        .setMessage("কমপক্ষে একটি valid returned quantity এবং reason দিন।")
+                        .setMessage("প্রতিটি returned quantity ০ থেকে ordered quantity-এর মধ্যে এবং কমপক্ষে একটি quantity positive হতে হবে; reason-ও আবশ্যক।")
                         .setPositiveButton("ঠিক আছে", null)
                         .show()
                 } else {
