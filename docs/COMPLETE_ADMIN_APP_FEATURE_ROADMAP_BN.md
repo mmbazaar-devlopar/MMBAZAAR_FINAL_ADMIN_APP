@@ -467,3 +467,8 @@ Business policy-তে A–Z Business Roadmap ও management-approved SOP সর
 - `BUSINESS_DIGITAL_TWIN_AND_DECISION_INTELLIGENCE_BN.md` — actual/planned/predicted/simulated state separation, business graph, event model, scenario simulation, forecasting, KPI lineage ও decision journal।
 
 **Innovation rule:** কোনো capability-কে “পৃথিবীতে প্রথম” বা “কেউ বানায়নি” বলা যাবে না competitor research, user validation ও evidence ছাড়া। লক্ষ্য হবে existing best practices-কে MM BAZAAR-এর business model-এ নতুনভাবে integrate করে measurable superiority তৈরি করা।
+
+
+### UI/UX ও Design System (আবশ্যিক)
+- `NEXT_GENERATION_UI_UX_AND_DESIGN_SYSTEM_BN.md` — Business Command Interface, role-based cockpit, responsive app shell, universal command palette, contextual workspaces, design tokens, component library, Bangla accessibility, interaction states, visual testing ও UX research।
+- UI implementation শুরু করার আগে core workflows-এর wireframe, high-fidelity screens, interactive prototype এবং component system তৈরি ও যাচাই করতে হবে। শুধু feature list বা backend architecture দিয়ে UI quality নিশ্চিত হয় না।
