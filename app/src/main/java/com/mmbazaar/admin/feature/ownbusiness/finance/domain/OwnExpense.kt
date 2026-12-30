@@ -127,6 +127,7 @@ data class OwnStatementImportRow(
 
 data class OwnStatementImport(
     val importId: String,
+    val settlementChannel: String,
     val provider: String,
     val accountReference: String,
     val sourceFileName: String,
