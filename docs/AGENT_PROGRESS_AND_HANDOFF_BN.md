@@ -1933,3 +1933,40 @@ Blueprint-এ থাকা অন্য feature-ও বাধ্যতামূ�
 - **Remaining work:** Explicit payable confirmation workflow remains policy-gated; payout correction/reversal/chargeback, allocation reversal and overpayment offset remain unavailable.
 - **Blockers / approvals:** Only already-confirmed payable rows may receive allocation. The system still has no approved process for confirming a margin snapshot as payable or reversing a payout/allocation. No commission or payout formula was invented.
 - **Next agent task:** Continue Reseller order fulfilment/return and customer collection reconciliation only where current policy and immutable source snapshots define the allowed action. Do not change payable confirmation or payout reversal behavior without approved rules. Do not run build/test/check/audit/verification.
+
+
+## 64. Reseller customer collection private proof evidence
+
+- **Updated at:** 2026-12-31 23:20 +06:00
+- **Status:** CODE_WRITTEN_NOT_TESTED
+- **Epic / Feature:** Reseller Business → Orders → Customer Collection Reconciliation Evidence
+- **UI/UX status:** IMPLEMENTED — order details expose evidence per collection event, with private upload, verified metadata and short-lived preview before/after a review decision.
+- **Implemented in this batch:**
+  - Added a Reseller-only private Storage bucket and `reseller_business.customer_collection_evidence` metadata table. No Supplier, Own or other business evidence bucket/table is reused.
+  - Added immutable evidence rows with request idempotency, collection-event/order/reseller attribution, file metadata, byte size, SHA-256, note, verified time and uploader.
+  - Added RLS-scoped object insert/select and orphan-only deletion policies using the existing Parent Admin authorization boundary.
+  - Added service-role-only evidence registration RPC and authenticated access/list RPCs. The registration RPC verifies the immutable Reseller collection event, its order/reseller ownership and the private Storage object.
+  - Added `reseller-collection-evidence-verify` Edge Function to authenticate the caller, verify collection-event scope, download through user RLS, recompute SHA-256 and register only verified bytes.
+  - Added typed domain model and authenticated repository upload/list/signed-URL actions with deterministic request identity.
+  - Added collection evidence buttons to each order's customer collection records, a proof list, payment receipt/bank statement/mobile wallet/cash receipt categories, 10 MB file bound, server verification metadata and 120-second private preview.
+  - Collection proof attachment does not change collection amount, review status, reconciled total, order status or payout. Reconciled/rejected decisions remain controlled by the existing explicit review workflow.
+- **Changed files:**
+  - supabase/migrations/20261231055000_reseller_customer_collection_private_evidence.sql
+  - supabase/functions/reseller-collection-evidence-verify/index.ts
+  - app/src/main/java/com/mmbazaar/admin/feature/resellerbusiness/orders/domain/ResellerOrder.kt
+  - app/src/main/java/com/mmbazaar/admin/feature/resellerbusiness/orders/data/SupabaseResellerOrderRepository.kt
+  - app/src/main/java/com/mmbazaar/admin/feature/resellerbusiness/orders/presentation/ResellerOrdersView.kt
+  - app/src/main/java/com/mmbazaar/admin/ResellerBusinessActivity.kt
+  - docs/AGENT_PROGRESS_AND_HANDOFF_BN.md
+- **Verified commit SHAs:**
+  - Private evidence schema/storage/RPC: 0dd1d54599bbb9b428a54764111364a920b3120c
+  - SHA-256 verification Edge Function: ee1200830448c5a5b85461eec87032de868521bc
+  - Domain evidence model: d2103bb6e082d2667129ba7b8d06e073fb46226a
+  - Repository upload/list/signed URL: cd83ede5de544b53763169f82114927402f9979c
+  - Collection evidence UI: 53166a76da653a1f9dc4d518e2812286dee4ca4a
+  - Activity upload/preview wiring: 6db2fefe7e6b0ce20bc35718fac0dcb6b42b7a48
+  - Domain import correction: bdcde93ea41e3f261fbbb15ba4cc27e18a03b295
+  - Progress handoff: pending
+- **Remaining work:** Reseller order fulfilment/dispatch evidence, return/refund workflow, collection dispute appeal, evidence review/archive lifecycle and collection event export remain.
+- **Blockers / approvals:** Collection evidence is proof only. It does not automatically reconcile a collection or authorize a refund/return. No order status, return eligibility, refund amount, stock movement or payable adjustment policy was inferred.
+- **Next agent task:** Continue Reseller order fulfilment/return read-only visibility. Inspect existing Reseller order snapshot, delivery charge snapshot and status schema; add evidence-only shipment/dispatch attachments where the immutable order scope permits. Do not add return/refund status or stock/payout effects without approved policy. Do not run build/test/check/audit/verification.
