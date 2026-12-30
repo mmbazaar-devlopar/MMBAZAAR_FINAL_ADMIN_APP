@@ -392,3 +392,10 @@ Each feature owns its applicable UI composition, state/lifecycle, validation, do
 Shared foundations are limited to genuinely neutral platform/app-shell/authentication/design/transport/security utilities. Feature-specific behavior and mutable state cannot be placed in shared infrastructure. Necessary feature interactions use stable, minimal, documented contracts; cross-sector interactions additionally obey strict sector isolation and backend-enforced authorization.
 
 This does not require a separate Gradle module, process or duplicated infrastructure for every button or visual element. It requires real feature ownership and isolation, not artificial fragmentation. Acceptance requires evidence of dependency direction, private-state/data access, permissions, change isolation and failure containment. Separate files/folders alone are insufficient. Unverified boundaries remain NOT VERIFIED.
+
+
+## Product experience and complete capability scope (2026-12-30)
+
+The complete product ambition and visual acceptance standard are binding in `docs/PRODUCT_VISION_AND_EXPERIENCE_STANDARD.md`; the broad operational inventory is in `docs/COMPLETE_CAPABILITY_CATALOG.md`. These documents extend, but do not weaken, the strict sector isolation, approved business rules or safety gates already defined here.
+
+The app must cover the full operational lifecycle, not only dashboards and CRUD screens: staff/access, catalogue, procurement, inventory, orders, customer/partner operations, fulfilment, delivery, collections, finance, settlement, reconciliation, reporting, notifications, audit, integrations, system health, import/export, exception recovery and support. Each capability must have a canonical owner and real backend contract. Shared UI primitives are neutral only.
