@@ -686,3 +686,14 @@ The owner's explicit full-scope authorization is binding and is recorded in `doc
 ## Owner-authorized multi-chat handoff (2026-12-30)
 
 The five-chat collaboration protocol in `docs/MULTI_CHAT_ORCHESTRATION.md` supersedes the older main-only write rule above. Each chat must use its dedicated team branch, claim its work in `TEAM_TASK_BOARD.md`, reserve exact paths in `TEAM_LOCKS.md`, and record handoffs in `TEAM_HANDOFF.md`. Submit changes as PRs to `main`; do not write directly to `main`. Chat 4 owns backend SQL/migrations/RLS/RPC/security; Chats 1–3 own Own/Supplier/Reseller client features; Chat 5 coordinates review and integration. The file ledger is advisory, not a mutex. Five conversations do not run continuously in the background; invoke each chat to make progress. All existing business/security/production safety rules remain binding.
+
+
+## Supplier continuation handoff — 2026-12-30
+
+- Completed SUP-006 operational reporting continuation. Supplier Management now offers an operational CSV export with per-supplier catalogue/order counts, product identity, active/stock status, catalogue purchase/customer price and delivery-charge fields, and order status/item quantity/courier/tracking references.
+- Report uses bounded 50-row pagination, distinguishes unavailable/unauthorized order scope from a zero-order result, omits customer PII and does not infer finance or SLA metrics.
+- Exact source files: `app/src/main/java/com/mmbazaar/admin/SupplierManagementActivity.kt`, `app/src/main/java/com/mmbazaar/admin/feature/supplier/domain/SupplierOperationalReportCsv.kt`, `app/src/test/java/com/mmbazaar/admin/feature/supplier/domain/SupplierOperationalReportCsvTest.kt`.
+- PR #14 merged by CI automation: `70a97b120c82d24a5da3e09ec3ec45cefb7de874`. Exact-head run `52755071863` passed Unit tests, Android lint and Debug APK build. Retained APK artifact: `18241683475`.
+- Branch sync commit: `f8772ad1f71b858fce1085760937365396c18946`; `team/supplier` is 0 behind main and has no file diff.
+- Next safe Supplier work: resume only when backend contracts/customer-channel integration are available for immutable checkout snapshots and supplier lifecycle; live ResellHat import additionally needs Admin API-key configuration. SUP-005 COD/adjustments remain blocked by missing schema and unresolved payer/adjustment rules. Do not implement speculative financial or status policy.
+- Device/runtime and live-data acceptance remain NOT VERIFIED.
