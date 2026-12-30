@@ -81,11 +81,11 @@ class SupabaseOwnCustomerRepositoryTest {
     fun invalidPageBoundsAndOverlongSearchAreRejectedBeforeBackendCall() = runBlocking {
         val gateway = FakeGateway(ArrayDeque(emptyList()))
         val repository = SupabaseOwnCustomerRepository(gateway)
-        val invalidCalls = listOf<() -> Unit>(
-            { runBlocking { repository.fetchCustomersPage(-1, 20, "") } },
-            { runBlocking { repository.fetchCustomersPage(0, 0, "") } },
-            { runBlocking { repository.fetchCustomersPage(0, 101, "") } },
-            { runBlocking { repository.fetchCustomersPage(0, 20, "x".repeat(101)) } }
+        val invalidCalls: List<suspend () -> Unit> = listOf(
+            { repository.fetchCustomersPage(-1, 20, "") },
+            { repository.fetchCustomersPage(0, 0, "") },
+            { repository.fetchCustomersPage(0, 101, "") },
+            { repository.fetchCustomersPage(0, 20, "x".repeat(101)) }
         )
 
         invalidCalls.forEach { call ->
