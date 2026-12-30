@@ -139,7 +139,15 @@ class ResellerOrdersView(context: Context, private val actions: Actions) : Scrol
             status.text = "এক্সপোর্ট করার মতো রিসেলার অর্ডার নেই।"
             return
         }
-        fun csv(value: Any?): String = "\"${value?.toString().orEmpty().replace("\"", "\"\"")}\""
+        fun csv(value: Any?): String {
+            val text = value?.toString().orEmpty()
+            val spreadsheetSafe = if (text.firstOrNull() in setOf('=', '+', '-', '@', '\\t', '\\r')) {
+                "'$text"
+            } else {
+                text
+            }
+            return "\"${spreadsheetSafe.replace("\"", "\"\"")}\""
+        }
         val rows = buildList {
             add(listOf(
                 "Order ID", "Reseller", "Reseller Phone", "Channel", "Status",
