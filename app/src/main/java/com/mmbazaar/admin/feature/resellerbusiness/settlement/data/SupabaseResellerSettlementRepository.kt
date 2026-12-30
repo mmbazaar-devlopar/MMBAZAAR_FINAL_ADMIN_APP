@@ -132,6 +132,30 @@ class SupabaseResellerSettlementRepository(
     }
 
 
+    suspend fun loadEvidenceReviewPolicy(): ResellerPayoutEvidenceReviewPolicy {
+        val root = JSONObject(rpc("admin_get_reseller_payout_evidence_review_policy", "{}"))
+        val days = root.opt("review_after_days")
+        return ResellerPayoutEvidenceReviewPolicy(
+            configured = root.optBoolean("configured"),
+            reviewAfterDays = if (days is Number) days.toInt() else null,
+            reviewDueCount = root.optInt("review_due_count", 0),
+            updatedAt = root.optString("updated_at"),
+            updatedBy = root.optString("updated_by"),
+            changeReason = root.optString("change_reason"),
+            generatedAt = root.optString("generated_at"),
+            notice = root.optString("policy_notice")
+        )
+    }
+
+    suspend fun setEvidenceReviewPolicy(days: Int, reason: String) {
+        require(days in 1..36500) { "Review threshold ১ থেকে ৩৬,৫০০ দিনের মধ্যে হতে হবে।" }
+        require(reason.trim().length >= 10) { "Policy change reason কমপক্ষে ১০ অক্ষরের হতে হবে।" }
+        rpc("admin_set_reseller_payout_evidence_review_policy", JSONObject()
+            .put("p_review_after_days", days)
+            .put("p_reason", reason.trim())
+            .toString())
+    }
+
     suspend fun loadPayoutEvidence(): ResellerPayoutEvidencePage {
         val root = JSONObject(rpc("admin_get_reseller_payout_evidence", "{}"))
         return ResellerPayoutEvidencePage(
