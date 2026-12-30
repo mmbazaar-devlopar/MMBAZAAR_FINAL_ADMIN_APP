@@ -18,6 +18,9 @@ import com.mmbazaar.admin.feature.ownbusiness.finance.domain.OwnCollectionSettle
 import com.mmbazaar.admin.feature.ownbusiness.finance.domain.OwnCollectionSettlementItem
 import com.mmbazaar.admin.feature.ownbusiness.finance.domain.OwnCollectionSettlementRequest
 import com.mmbazaar.admin.feature.ownbusiness.finance.domain.OwnDeliveryExpenseOutcomeUnknownException
+import com.mmbazaar.admin.feature.ownbusiness.finance.domain.OwnStatementImport
+import com.mmbazaar.admin.feature.ownbusiness.finance.domain.OwnStatementImportRequest
+import com.mmbazaar.admin.feature.ownbusiness.finance.domain.OwnStatementImportRow
 import org.json.JSONArray
 import org.json.JSONObject
 import java.math.BigDecimal
@@ -475,6 +478,105 @@ class SupabaseOwnExpenseRepository(
             }
         }
         return OwnCollectionSettlementOverview(unsettled, batches)
+    }
+
+
+    override suspend fun importCollectionStatement(request: OwnStatementImportRequest): OwnStatementImport {
+        require(runCatching { java.util.UUID.fromString(request.requestId) }.isSuccess)
+        require(request.settlementChannel in setOf("bank", "mobile_wallet", "cod_courier"))
+        require(request.provider.isNotBlank() && request.provider.length <= 120)
+        require(request.accountReference.length <= 200)
+        require(request.sourceFileName.isNotBlank() && request.sourceFileName.length <= 240)
+        require(request.sourceMimeType in setOf("text/csv", "application/csv", "text/plain"))
+        require(request.sourceSha256.matches(Regex("[0-9a-f]{64}")))
+        require(request.rows.isNotEmpty() && request.rows.size <= 5_000)
+
+        val rows = JSONArray().apply {
+            request.rows.forEach { row ->
+                put(
+                    JSONObject()
+                        .put("row_number", row.rowNumber)
+                        .put("row_fingerprint", row.rowFingerprint)
+                        .put("external_reference", row.externalReference)
+                        .put("posted_at", row.postedAt ?: JSONObject.NULL)
+                        .put("description", row.description)
+                        .put("amount", row.amount.toPlainString())
+                )
+            }
+        }
+        val response = gateway.executeAuthenticated(
+            AuthenticatedSupabaseRequest(
+                method = "POST",
+                pathAndQuery = "/rest/v1/rpc/admin_import_own_collection_statement",
+                body = JSONObject()
+                    .put("p_request_id", request.requestId)
+                    .put("p_settlement_channel", request.settlementChannel)
+                    .put("p_provider", request.provider.trim())
+                    .put("p_account_reference", request.accountReference.trim())
+                    .put("p_source_file_name", request.sourceFileName.trim())
+                    .put("p_source_mime_type", request.sourceMimeType)
+                    .put("p_source_sha256", request.sourceSha256)
+                    .put("p_rows", rows)
+                    .toString()
+            )
+        )
+        requireSuccess(response.statusCode)
+        val importId = JSONObject(response.body).optString("import_id").trim()
+        require(importId.isNotBlank()) { "Statement import ID পাওয়া যায়নি।" }
+        return fetchCollectionStatementImport(importId)
+    }
+
+    override suspend fun fetchCollectionStatementImport(importId: String): OwnStatementImport {
+        require(importId.isNotBlank())
+        val response = gateway.executeAuthenticated(
+            AuthenticatedSupabaseRequest(
+                method = "POST",
+                pathAndQuery = "/rest/v1/rpc/admin_get_own_collection_statement_import",
+                body = JSONObject().put("p_import_id", importId).toString()
+            )
+        )
+        requireSuccess(response.statusCode)
+        val payload = JSONObject(response.body)
+        require(payload.optString("import_id").isNotBlank()) { "Statement import পাওয়া যায়নি।" }
+        val sourceRows = payload.optJSONArray("rows") ?: JSONArray()
+        val mappedRows = buildList {
+            for (index in 0 until sourceRows.length()) {
+                val row = sourceRows.optJSONObject(index) ?: continue
+                val rowId = row.optString("row_id").trim()
+                if (rowId.isBlank()) continue
+                val candidateId = row.optString("candidate_collection_id").trim()
+                    .takeIf { it.isNotBlank() && it != "null" }
+                val candidateRemaining = if (row.has("candidate_remaining_amount") && !row.isNull("candidate_remaining_amount")) {
+                    runCatching { BigDecimal(row.get("candidate_remaining_amount").toString()) }.getOrNull()
+                } else null
+                add(
+                    OwnStatementImportRow(
+                        rowId = rowId,
+                        rowNumber = row.optInt("row_number", 0),
+                        externalReference = row.optString("external_reference").trim(),
+                        postedAt = row.optString("posted_at").trim(),
+                        description = row.optString("description").trim(),
+                        amount = BigDecimal(row.opt("amount").toString()),
+                        matchStatus = row.optString("match_status").trim(),
+                        candidateCollectionId = candidateId,
+                        candidateRemainingAmount = candidateRemaining,
+                        matchNote = row.optString("match_note").trim()
+                    )
+                )
+            }
+        }
+        return OwnStatementImport(
+            importId = payload.optString("import_id").trim(),
+            provider = payload.optString("provider").trim(),
+            accountReference = payload.optString("account_reference").trim(),
+            sourceFileName = payload.optString("source_file_name").trim(),
+            sourceMimeType = payload.optString("source_mime_type").trim(),
+            sourceSha256 = payload.optString("source_sha256").trim(),
+            importedRowCount = payload.optInt("imported_row_count", mappedRows.size).coerceAtLeast(0),
+            actorId = payload.optString("actor_id").trim(),
+            importedAt = payload.optString("imported_at").trim(),
+            rows = mappedRows
+        )
     }
 
     private fun requireSuccess(status: Int) {
