@@ -48,7 +48,31 @@ data class ResellerOrder(
     val collections: List<ResellerCustomerCollection>,
     val items: List<ResellerOrderItem>,
     val customerReconciledTotal: BigDecimal = BigDecimal.ZERO
-)
+) {
+    /**
+     * Commercial values are derived only from immutable order-item snapshots.
+     * This is a gross price spread, not an approved reseller payout or net profit.
+     */
+    val baseProductSubtotalSnapshot: BigDecimal
+        get() = items.fold(BigDecimal.ZERO) { total, item ->
+            total.add(item.sourceBasePriceSnapshot.multiply(BigDecimal.valueOf(item.quantity.toLong())))
+        }
+
+    val customerPriceSubtotalSnapshot: BigDecimal
+        get() = items.fold(BigDecimal.ZERO) { total, item ->
+            total.add(item.customerPriceSnapshot.multiply(BigDecimal.valueOf(item.quantity.toLong())))
+        }
+
+    val resellerGrossSpreadSnapshot: BigDecimal
+        get() = items.fold(BigDecimal.ZERO) { total, item ->
+            val quantity = BigDecimal.valueOf(item.quantity.toLong())
+            val spreadPerUnit = item.customerPriceSnapshot.subtract(item.sourceBasePriceSnapshot)
+            total.add(spreadPerUnit.multiply(quantity))
+        }
+
+    val snapshotReconciliationDelta: BigDecimal
+        get() = productSubtotal.subtract(customerPriceSubtotalSnapshot)
+}
 
 data class ResellerOrdersState(
     val loading: Boolean = false,
