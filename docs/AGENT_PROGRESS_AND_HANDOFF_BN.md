@@ -253,3 +253,30 @@
 - **Blockers / approvals:** No pricing, delivery, margin, payout or publication policy was invented. No Supabase schema, RLS, RPC, Edge Function or live data was changed.
 - **Next agent task:** Migrate the Reseller Profiles screen presentation to central semantic design tokens. Preserve profile ownership, permissions, create/update lifecycle, status handling, repository contracts and all existing business rules. Do not run build/test/check/audit/verification.
 - **Validation note:** No build, test, compile, lint, audit, verification or runtime operation was run, as required by CODE ONLY policy.
+
+
+## 17. Reseller Profiles visual migration
+
+- **Updated at:** 2026-12-31 02:52 +06:00
+- **Status:** CODE_WRITTEN_NOT_TESTED
+- **Epic / Feature:** E01 Product foundation / Reseller Business profile management presentation
+- **Blueprint alignment:** Sections 3.3, 36.2, 36.4–36.5 and 36.14–36.20. Profile management remains within the Reseller Business boundary and follows the central semantic design system.
+- **Implemented in this batch:**
+  - Rebuilt the profile screen visual hierarchy around page context, profile form, approval status, explicit save/clear/refresh actions, searchable profile list and profile detail cards.
+  - Replaced hard-coded colors, white card backgrounds and default platform Buttons with central palette/status/layout tokens, semantic surfaces, border/radius/spacing tokens and custom 48dp-minimum action surfaces.
+  - Improved field readability, multi-line address/admin-note inputs, status text hierarchy, empty/search result states and status-history presentation.
+  - Replaced the cramped four-button horizontal status-action row with two rows of individually labeled status actions. Every status transition still requires explicit confirmation.
+  - Added state-driven action disabling while the existing controller reports loading or saving.
+  - Preserved profile search, edit-to-form behavior, create/update save callback, status spinner values, markup and Auth User UUID fields, status history, status-change callback, and existing controller/repository contracts.
+  - Kept profile business name and website as read-only displayed profile details because the current save contract does not accept those fields; did not invent write behavior for them.
+- **Changed files:**
+  - `app/src/main/java/com/mmbazaar/admin/feature/resellerbusiness/profiles/presentation/ResellerProfileView.kt`
+  - `docs/AGENT_PROGRESS_AND_HANDOFF_BN.md`
+- **Commit SHAs:**
+  - Profile presentation: `41cf0817d90b857f38528c15dff86f7e49df5a90`
+  - Progress handoff: pending
+- **Remaining work:** Reseller product eligibility, policy/settings, orders and settlement still need screen-by-screen semantic token migration. Profile create/update contract currently omits business name and website URL, so this visual batch intentionally did not add editable controls for them. Supplier and Own Business feature screens still retain legacy visual areas.
+- **Screen/action traceability:** Save delegates all existing editable fields to the existing save action; clear resets the form; refresh reloads profiles; search filters the loaded profiles; tapping a profile loads its existing editable fields; each Approve/Activate/Suspend/Reject action opens a confirmation dialog before invoking the existing status callback. Server-side authorization and controller validation remain authoritative.
+- **Blockers / approvals:** No profile approval policy, markup rule, role permission, or account-linking behavior was invented. No Supabase schema, RLS, RPC, Edge Function or live data was changed.
+- **Next agent task:** Migrate the Reseller Product Eligibility screen presentation to central semantic design tokens. Preserve eligibility assignment scope, per-reseller product decisions, source references, permissions, save/reconciliation behavior, loading/error/empty states and repository contracts. Do not run build/test/check/audit/verification.
+- **Validation note:** No build, test, compile, lint, audit, verification or runtime operation was run, as required by CODE ONLY policy.
