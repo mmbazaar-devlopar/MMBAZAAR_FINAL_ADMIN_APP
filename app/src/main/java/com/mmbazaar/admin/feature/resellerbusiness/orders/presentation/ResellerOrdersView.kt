@@ -24,6 +24,7 @@ class ResellerOrdersView(context: Context, private val actions: Actions) : Scrol
         fun next()
         fun previous()
         fun recordCollection(orderId: String, amount: String, method: String, reference: String, note: String)
+        fun reviewCollection(collectionEventId: String, decision: String, evidenceNote: String)
     }
 
     private val body = LinearLayout(context).apply {
@@ -203,8 +204,59 @@ class ResellerOrdersView(context: Context, private val actions: Actions) : Scrol
         AlertDialog.Builder(context)
             .setTitle("রিসেলার অর্ডারের বিবরণ")
             .setMessage(details)
-            .setNeutralButton("কাস্টমার কালেকশন রেকর্ড") { _, _ -> showCollectionDialog(order) }
+            .setNeutralButton("কালেকশন যাচাই") { _, _ -> showCollectionReviewDialog(order) }
+            .setNegativeButton("কালেকশন রেকর্ড", null)
             .setPositiveButton("বন্ধ", null)
+            .show()
+    }
+
+    private fun showCollectionReviewDialog(order: ResellerOrder) {
+        val pending = order.collections.filter {
+            it.verificationStatus == "pending_verification"
+        }
+        if (pending.isEmpty()) {
+            AlertDialog.Builder(context)
+                .setMessage("এই অর্ডারে যাচাই করার মতো Pending Verification কালেকশন নেই।")
+                .setPositiveButton("বন্ধ", null)
+                .show()
+            return
+        }
+        val labels = pending.map {
+            "৳${money.format(it.amount)} · ${it.paymentMethod}" +
+                if (it.reference.isBlank()) "" else " · ${it.reference}"
+        }.toTypedArray()
+        AlertDialog.Builder(context)
+            .setTitle("যাচাইয়ের জন্য কালেকশন নির্বাচন")
+            .setItems(labels) { _, which ->
+                val selected = pending[which]
+                val note = EditText(context).apply {
+                    hint = "যাচাইকৃত প্রমাণের বিবরণ / রেফারেন্স (অন্তত ৩ অক্ষর)"
+                    minLines = 2
+                }
+                AlertDialog.Builder(context)
+                    .setTitle("প্রমাণ যাচাইয়ের নোট")
+                    .setView(note)
+                    .setNegativeButton("বাতিল", null)
+                    .setPositiveButton("সিদ্ধান্ত") { _, _ ->
+                        val evidence = note.text.toString().trim()
+                        if (evidence.length < 3) {
+                            status.text = "যাচাইয়ের প্রমাণের নোট লিখতে হবে।"
+                        } else {
+                            AlertDialog.Builder(context)
+                                .setTitle("চূড়ান্ত যাচাই")
+                                .setMessage("প্রমাণ পরীক্ষা করা হয়েছে? Reconciled করলে এই সিদ্ধান্ত অপরিবর্তনীয় থাকবে।")
+                                .setNegativeButton("বাতিল", null)
+                                .setNeutralButton("Rejected") { _, _ ->
+                                    actions.reviewCollection(selected.id, "rejected", evidence)
+                                }
+                                .setPositiveButton("Reconciled") { _, _ ->
+                                    actions.reviewCollection(selected.id, "reconciled", evidence)
+                                }
+                                .show()
+                        }
+                    }
+                    .show()
+            }
             .show()
     }
 
