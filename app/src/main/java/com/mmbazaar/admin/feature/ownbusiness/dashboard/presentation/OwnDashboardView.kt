@@ -17,12 +17,7 @@ import java.text.NumberFormat
 import java.util.Locale
 
 /** Own Business dashboard: every metric is sourced from an Own-only repository projection. */
-class OwnDashboardView(
-    context: android.content.Context,
-    private val onRefresh: () -> Unit,
-    private val openOrders: () -> Unit,
-    private val openProducts: () -> Unit
-) : ScrollView(context) {
+class OwnDashboardView(context: android.content.Context) : ScrollView(context) {
     private val content = LinearLayout(context).apply {
         orientation = LinearLayout.VERTICAL
         setPadding(dp(16), dp(14), dp(16), dp(28))
@@ -52,7 +47,6 @@ class OwnDashboardView(
         addView(content)
 
         content.addView(hero())
-        content.addView(actionRow(), verticalParams(12))
         content.addView(status, verticalParams(2))
 
         content.addView(sectionTitle("ব্যবসার সংক্ষিপ্ত চিত্র", "নিজস্ব পণ্য ও ইনভেন্টরির লাইভ সারাংশ"), verticalParams(8))
@@ -107,11 +101,6 @@ class OwnDashboardView(
         })
         content.addView(orderCard, verticalParams(14))
 
-        content.addView(sectionTitle("দ্রুত কাজ", "নিজস্ব ব্যবসার গুরুত্বপূর্ণ অংশে যান"), verticalParams(8))
-        val shortcuts = LinearLayout(context).apply { orientation = LinearLayout.HORIZONTAL }
-        shortcuts.addView(shortcut("পণ্য ব্যবস্থাপনা", "ক্যাটালগ খুলুন", BLUE, openProducts), weightParams())
-        shortcuts.addView(shortcut("অর্ডার ব্যবস্থাপনা", "Own অর্ডার দেখুন", TEAL, openOrders), weightParams())
-        content.addView(shortcuts)
     }
 
     fun render(state: OwnDashboardState) {
@@ -149,14 +138,6 @@ class OwnDashboardView(
         addView(label("পণ্য, স্টক ও অর্ডারের এক নজরের চিত্র", 12f, Color.rgb(222, 235, 245)))
     }
 
-    private fun actionRow() = LinearLayout(context).apply {
-        orientation = LinearLayout.HORIZONTAL
-        gravity = Gravity.CENTER_VERTICAL
-        addView(actionButton("↻  রিফ্রেশ", onRefresh), weightParams())
-        addView(actionButton("অর্ডার", openOrders), weightParams())
-        addView(actionButton("পণ্য", openProducts), weightParams())
-    }
-
     private fun sectionTitle(title: String, subtitle: String) = LinearLayout(context).apply {
         orientation = LinearLayout.VERTICAL
         addView(label(title, 16f, INK, true))
@@ -192,24 +173,6 @@ class OwnDashboardView(
         value.setPadding(0, dp(5), 0, 0)
         addView(value)
     }
-
-    private fun shortcut(title: String, detail: String, tint: Int, action: () -> Unit) =
-        LinearLayout(context).apply {
-            orientation = LinearLayout.VERTICAL
-            background = rounded(Color.WHITE, 15, BORDER)
-            elevation = dp(2).toFloat()
-            setPadding(dp(12), dp(12), dp(8), dp(12))
-            addView(label(title, 12f, INK, true))
-            addView(label(detail, 10f, MUTED).apply { setPadding(0, dp(3), 0, dp(9)) })
-            addView(Button(context).apply {
-                text = "খুলুন"
-                isAllCaps = false
-                textSize = 11f
-                setTextColor(Color.WHITE)
-                background = rounded(tint, 10, tint)
-                setOnClickListener { action() }
-            }, LinearLayout.LayoutParams(LayoutParams.MATCH_PARENT, dp(38)))
-        }
 
     private fun actionButton(textValue: String, action: () -> Unit) = Button(context).apply {
         text = textValue
