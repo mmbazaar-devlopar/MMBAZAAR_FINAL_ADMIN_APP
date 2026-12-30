@@ -390,3 +390,10 @@
 - Connected Own, Supplier and Reseller active catalogue counts to their existing isolated repositories.
 - Replaced synthetic trend lines with a compact data-driven bar chart, removed the explanatory disclaimer and legend panel, and reduced chart height to 138dp.
 - The chart reports catalogue counts only; no sales/revenue/profit metric is inferred. No database changes.
+
+ 
+## 2026-12-30 — MM BAZAAR Own Business dashboard
+- Rebuilt the Own workspace dashboard with a branded hero, compact actions, four live KPI cards, active/inactive product status chart, Own order summary and quick-navigation cards.
+- Added inventory stock valuation to the Own dashboard snapshot using the existing isolated Own inventory projection.
+- Kept all dashboard data within Own repositories. No global order fallback, fabricated sales metrics or database changes.
+- Build/device verification remains pending under the owner-directed verification pause.
