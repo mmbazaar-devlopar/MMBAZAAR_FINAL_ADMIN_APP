@@ -83,8 +83,10 @@ class MainActivity : FragmentActivity() {
         val brandCard = LinearLayout(this).apply {
             orientation = LinearLayout.HORIZONTAL
             gravity = Gravity.CENTER_VERTICAL
-            background = rounded(Color.rgb(250, 240, 218), dp(24)).apply {
-                setStroke(dp(1), Color.rgb(218, 181, 112))
+            background = GradientDrawable(GradientDrawable.Orientation.TOP_BOTTOM,
+                intArrayOf(Color.rgb(31, 49, 76), Color.rgb(18, 31, 52))).apply {
+                cornerRadius = dp(24).toFloat()
+                setStroke(dp(2), Color.rgb(174, 190, 211))
             }
             setPadding(dp(26), dp(28), dp(26), dp(28))
             elevation = dp(20).toFloat()
@@ -92,8 +94,8 @@ class MainActivity : FragmentActivity() {
         }
         addMmBazaarBrandHeader(
             brandCard,
-            dark = false,
-            brandNameColor = NAVY,
+            dark = true,
+            brandNameColor = Color.WHITE,
             brandNameSize = 25f,
             brandNameHeavy = true,
             brandNameShadowRadiusDp = 5,
@@ -108,7 +110,7 @@ class MainActivity : FragmentActivity() {
         val card = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
             background = rounded(CARD, dp(22)).apply {
-                setStroke(dp(1), Color.rgb(235, 224, 207))
+                setStroke(dp(2), Color.rgb(177, 194, 215))
             }
             setPadding(dp(20), dp(12), dp(20), dp(12))
             elevation = dp(10).toFloat()
@@ -133,8 +135,8 @@ class MainActivity : FragmentActivity() {
         val passwordRow = LinearLayout(this).apply {
             orientation = LinearLayout.HORIZONTAL
             gravity = Gravity.CENTER_VERTICAL
-            background = rounded(Color.rgb(247, 249, 252), dp(11)).apply {
-                setStroke(dp(1), Color.rgb(226, 232, 240))
+            background = rounded(Color.rgb(242, 246, 251), dp(11)).apply {
+                setStroke(dp(2), Color.rgb(174, 191, 211))
             }
         }
         passwordInput = input("আপনার পাসওয়ার্ড", InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_VARIATION_PASSWORD).apply {
@@ -158,9 +160,9 @@ class MainActivity : FragmentActivity() {
             text = "সাইন ইন"; isAllCaps = false; textSize = 15f
             setTextColor(NAVY); typeface = Typeface.DEFAULT_BOLD
             background = GradientDrawable(GradientDrawable.Orientation.LEFT_RIGHT,
-                intArrayOf(GOLD_LIGHT, GOLD, GOLD_DARK)).apply {
+                intArrayOf(Color.rgb(42, 69, 105), Color.rgb(25, 47, 78), Color.rgb(16, 34, 60))).apply {
                 cornerRadius = dp(13).toFloat()
-                setStroke(dp(1), Color.rgb(196, 139, 39))
+                setStroke(dp(2), Color.rgb(119, 145, 177))
             }
             setOnClickListener { submitSignIn() }
         }
@@ -175,8 +177,8 @@ class MainActivity : FragmentActivity() {
             minWidth = 0
             setPadding(dp(8), 0, dp(8), 0)
             setTextColor(NAVY); typeface = Typeface.DEFAULT_BOLD
-            background = rounded(Color.rgb(255, 249, 238), dp(13)).apply {
-                setStroke(dp(1), Color.rgb(229, 197, 137))
+            background = rounded(Color.rgb(239, 245, 252), dp(13)).apply {
+                setStroke(dp(2), Color.rgb(155, 177, 204))
             }
             setOnClickListener { unlockWithBiometric() }
         }
@@ -364,7 +366,7 @@ class MainActivity : FragmentActivity() {
         setTextColor(NAVY); setHintTextColor(Color.rgb(137, 143, 153))
         setPadding(dp(13), 0, dp(13), 0)
         background = rounded(INPUT, dp(11)).apply {
-            setStroke(dp(1), Color.rgb(226, 220, 210))
+            setStroke(dp(2), Color.rgb(174, 191, 211))
         }
     }
 
@@ -400,13 +402,13 @@ class MainActivity : FragmentActivity() {
     private fun dp(value: Int) = (value * resources.displayMetrics.density).toInt()
     private companion object {
         val NAVY = Color.rgb(19, 34, 58)
-        val PAGE = Color.rgb(248, 247, 244)
+        val PAGE = Color.rgb(242, 246, 251)
         val CARD = Color.rgb(255, 255, 255)
-        val INPUT = Color.rgb(251, 250, 248)
+        val INPUT = Color.rgb(247, 250, 253)
         val GOLD_LIGHT = Color.rgb(250, 218, 145)
         val GOLD = Color.rgb(226, 174, 70)
         val GOLD_DARK = Color.rgb(205, 148, 43)
-        val MUTED = Color.rgb(105, 112, 124)
+        val MUTED = Color.rgb(91, 105, 123)
     }
 }
 
@@ -418,24 +420,24 @@ private class SoftCircleBackground : Drawable() {
     override fun draw(canvas: Canvas) {
         val w = bounds.width().toFloat()
         val h = bounds.height().toFloat()
-        canvas.drawColor(Color.rgb(248, 247, 244))
+        canvas.drawColor(Color.rgb(242, 246, 251))
         paint.style = Paint.Style.FILL
-        paint.color = Color.rgb(239, 240, 244)
+        paint.color = Color.rgb(224, 233, 245)
         canvas.drawCircle(w * 0.02f, h * 0.12f, w * 0.48f, paint)
-        paint.color = Color.rgb(246, 231, 204)
+        paint.color = Color.rgb(218, 229, 242)
         canvas.drawCircle(w * 1.04f, h * 0.16f, w * 0.34f, paint)
-        paint.color = Color.rgb(237, 230, 219)
+        paint.color = Color.rgb(229, 235, 244)
         canvas.drawCircle(w * 0.02f, h * 0.94f, w * 0.36f, paint)
-        paint.color = Color.rgb(242, 241, 238)
+        paint.color = Color.rgb(232, 239, 247)
         canvas.drawCircle(w * 1.02f, h * 0.88f, w * 0.43f, paint)
         paint.style = Paint.Style.STROKE
-        paint.strokeWidth = 1.4f
-        paint.color = Color.rgb(232, 194, 126)
+        paint.strokeWidth = 2.2f
+        paint.color = Color.rgb(157, 179, 207)
         canvas.drawCircle(w * 1.03f, h * 0.15f, w * 0.43f, paint)
-        paint.color = Color.rgb(232, 226, 216)
+        paint.color = Color.rgb(193, 207, 225)
         canvas.drawCircle(w * -0.08f, h * 0.91f, w * 0.48f, paint)
         paint.style = Paint.Style.FILL
-        paint.color = Color.rgb(226, 190, 128)
+        paint.color = Color.rgb(146, 170, 201)
         val gap = 13f
         for (row in 0..4) for (col in 0..4) {
             canvas.drawCircle(w * 0.83f + col * gap, h * 0.78f + row * gap, 1.7f, paint)
