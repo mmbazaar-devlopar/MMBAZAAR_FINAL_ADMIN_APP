@@ -191,12 +191,13 @@ class OwnOrderIntakeView(
 
     private fun input(hintText: String, type: Int) = EditText(context).apply {
         hint = hintText
+        contentDescription = hintText
         inputType = type
         textSize = 14f
         minHeight = dp(50)
         setPadding(dp(12), dp(10), dp(12), dp(10))
         background = card()
-        if (type and InputType.TYPE_TEXT_FLAG_MULTI_LINE != 0) minLines = 2
+        if ((type and InputType.TYPE_TEXT_FLAG_MULTI_LINE) != 0) minLines = 2
     }
 
     private fun button(title: String, onClick: () -> Unit) = Button(context).apply {
