@@ -312,6 +312,7 @@ class OwnOrdersController(
     fun recordCustomerCollection(
         orderId: String,
         amountText: String,
+        paymentChannel: String,
         method: String,
         transactionReference: String,
         note: String
@@ -330,12 +331,14 @@ class OwnOrdersController(
         val previous = current.collectionRetryRequest
         val matches = previous != null && current.collectionRetryOrderId == orderId &&
             previous.amount == amount &&
+            previous.paymentChannel == paymentChannel &&
             previous.method == method.trim() &&
             previous.transactionReference == transactionReference.trim() &&
             previous.note == note.trim()
         val request = if (matches) requireNotNull(previous) else OwnCustomerCollectionRecordRequest(
             requestId = UUID.randomUUID().toString(),
             amount = amount,
+            paymentChannel = paymentChannel,
             method = method.trim(),
             transactionReference = transactionReference.trim(),
             note = note.trim()
@@ -384,6 +387,7 @@ class OwnOrdersController(
         returnId: String,
         collectionId: String,
         amount: java.math.BigDecimal,
+        paymentChannel: String,
         method: String,
         transactionReference: String,
         reason: String
@@ -395,6 +399,7 @@ class OwnOrdersController(
             previous.returnId == returnId &&
             previous.collectionId == collectionId &&
             previous.amount == amount &&
+            previous.paymentChannel == paymentChannel &&
             previous.method == method.trim() &&
             previous.transactionReference == transactionReference.trim() &&
             previous.reason == reason.trim()
@@ -404,6 +409,7 @@ class OwnOrdersController(
             collectionId = collectionId,
             amount = amount,
             method = method.trim(),
+            paymentChannel = paymentChannel,
             transactionReference = transactionReference.trim(),
             reason = reason.trim()
         )
