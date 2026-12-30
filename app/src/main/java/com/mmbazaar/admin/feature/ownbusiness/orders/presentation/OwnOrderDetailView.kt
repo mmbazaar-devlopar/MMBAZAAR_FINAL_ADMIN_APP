@@ -692,7 +692,7 @@ class OwnOrderDetailView(
         val method = EditText(context).apply { hint = "Payment method (cash / bank / wallet etc.)" }
         val reference = EditText(context).apply { hint = "Actual transaction reference (ঐচ্ছিক)" }
         val note = EditText(context).apply { hint = "Collection note (ঐচ্ছিক)" }
-        listOf(amount, method, reference, note).forEach { panel.addView(it, spaced()) }
+        listOf(text("Payment channel", 12f, MUTED), channel, amount, method, reference, note).forEach { panel.addView(it, spaced()) }
         AlertDialog.Builder(context)
             .setTitle("Record actual customer collection")
             .setMessage("শুধু বাস্তবে গ্রহণ করা payment রেকর্ড করুন। Order payable/total থেকে amount auto-fill বা payment received অনুমান করা হয় না।")
@@ -713,6 +713,7 @@ class OwnOrderDetailView(
                     actions.recordCustomerCollection(
                         orderId,
                         amountText,
+                        channel.selectedItem?.toString().orEmpty(),
                         methodText,
                         reference.text?.toString().orEmpty(),
                         note.text?.toString().orEmpty()
@@ -731,10 +732,14 @@ class OwnOrderDetailView(
         val amount = field("Actual refunded amount (৳)")
         amount.inputType = android.text.InputType.TYPE_CLASS_NUMBER or
             android.text.InputType.TYPE_NUMBER_FLAG_DECIMAL
+        val channels = listOf("cash", "cod_cash", "bank", "mobile_wallet", "card", "other")
+        val channel = android.widget.Spinner(context).apply {
+            adapter = android.widget.ArrayAdapter(context, android.R.layout.simple_spinner_dropdown_item, channels)
+        }
         val method = field("Actual refund method")
         val reference = field("Actual provider / cash refund transaction reference")
         val reason = field("Refund reason")
-        listOf(amount, method, reference, reason).forEach { panel.addView(it, spaced()) }
+        listOf(text("Refund channel", 12f, MUTED), channel, amount, method, reference, reason).forEach { panel.addView(it, spaced()) }
         AlertDialog.Builder(context)
             .setTitle("Record actual refund")
             .setMessage("এই action কোনো payment পাঠায় না। বাস্তবে ফেরত দেওয়া amount, method ও transaction reference রেকর্ড করুন। Refund amount শুধু selected actual collection-এর refundable balance থেকে সীমাবদ্ধ।")
@@ -757,6 +762,7 @@ class OwnOrderDetailView(
                 } else {
                     actions.recordCustomerRefund(
                         orderId, returnId, collectionId, value,
+                        channel.selectedItem?.toString().orEmpty(),
                         methodText, referenceText, reasonText
                     )
                 }
