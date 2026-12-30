@@ -29,16 +29,14 @@ class GlobalOverviewActivity : Activity() {
             return
         }
 
-        window.statusBarColor = INK
-        window.navigationBarColor = INK
+        window.statusBarColor = BACKGROUND
+        window.navigationBarColor = BACKGROUND
         val root = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
-            setPadding(dp(20), dp(18), dp(20), dp(18))
+            setPadding(dp(20), dp(8), dp(20), dp(18))
             setBackgroundColor(BACKGROUND)
         }
-        addMmBazaarBrandHeader(root)
-        root.addView(label("MM BAZAAR / ADMINISTRATION", 12f, MUTED))
-        root.addView(label("Independent Business Workspaces", 24f, INK, true))
+        root.addView(ParentAdminNavigation.header(this, "Independent Business Workspaces"))
         root.addView(label(
             "Own Business, Supplier Business এবং Reseller Business সম্পূর্ণ আলাদা workspace। " +
                 "এই Admin hub কোনো sector-এর business data পড়ে না, একত্র করে না বা এক sector থেকে অন্য sector-এ প্রবেশ করে না।",
