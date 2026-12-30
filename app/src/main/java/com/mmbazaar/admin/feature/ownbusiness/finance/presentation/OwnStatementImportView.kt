@@ -224,9 +224,9 @@ class OwnStatementImportView(
         renderImport(state.statementImport)
         renderHistory(state.statementHistory, state.statementHistoryLoading, state.statementHistoryError, state.statementHistoryHasMore)
         renderCollisionGroup(state.statementCollisionGroup, state.statementCollisionLoading, state.statementCollisionError)
+        renderDisputes(state.statementDisputes, state.statementDisputesLoading, state.statementDisputesSaving, state.statementDisputesError)
         renderEvidence(state.statementEvidence, state.statementEvidenceLoading, state.statementEvidenceUploading, state.statementEvidenceSaving, state.statementEvidenceError)
         renderRetentionPolicy(state.statementEvidenceRetentionPolicy, state.statementEvidenceRetentionLoading, state.statementEvidenceRetentionSaving, state.statementEvidenceRetentionError)
-        renderDisputes(state.statementDisputes, state.statementDisputesLoading, state.statementDisputesSaving, state.statementDisputesError)
     }
 
     private var renderedImportFingerprint: String? = null
@@ -401,6 +401,7 @@ class OwnStatementImportView(
             card.addView(button(if (selectedDisputeId == dispute.disputeId) "Evidence attachment target selected" else "এই case-এ evidence attach করুন") {
                 selectedDisputeId = dispute.disputeId
                 status.text = "Selected dispute: ${dispute.subject}"
+                renderEvidence(currentEvidence, false, false, false, null)
             })
             dispute.events.forEach { event ->
                 card.addView(text("${event.eventType} • ${event.createdAt} • ${event.note}", 10f, MUTED))
@@ -579,6 +580,8 @@ class OwnStatementImportView(
     }
 
 
+    private var currentEvidence: List<OwnStatementEvidence> = emptyList()
+
     private fun renderEvidence(
         evidence: List<OwnStatementEvidence>,
         loading: Boolean,
@@ -586,6 +589,7 @@ class OwnStatementImportView(
         saving: Boolean,
         error: String?
     ) {
+        currentEvidence = evidence
         evidenceRows.removeAllViews()
         if (loading) evidenceRows.addView(text("Evidence list লোড হচ্ছে…", 12f, MUTED), spaced())
         if (uploading) evidenceRows.addView(text("Private evidence upload ও SHA-256 verification হচ্ছে…", 12f, MUTED), spaced())
