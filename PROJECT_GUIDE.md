@@ -78,19 +78,29 @@ Parent Admin App-এর ভিতরে Own Business, Supplier এবং Reselle
 - Unknown business/financial policy নিজে বানাবে না। Policy-dependent অংশ safe boundary-তে রাখো এবং স্বাধীন কাজ এগিয়ে নাও।
 - Money, stock, order lifecycle, pricing snapshot, authorization, idempotency, audit, reversal ও reconciliation-এর correctness implementation-এর অংশ; তবে test/check নিষিদ্ধ।
 
-## 7. AI agent autonomy ও permission boundary
+## 7. Development Agent-এর পূর্ণ সিদ্ধান্তক্ষমতা ও execution autonomy
 
-AI agent অনুমোদিত সহায়ক, business owner নয়। Agent-এর autonomy স্তর:
-- **L0 Observe:** অনুমোদিত data পড়া।
-- **L1 Explain:** তথ্য ব্যাখ্যা, summary ও discrepancy চিহ্নিত করা।
-- **L2 Draft:** message, report বা proposed change draft করা।
-- **L3 Recommend:** evidence, impact ও risk-সহ recommendation।
-- **L4 Limited execute:** পূর্বনির্ধারিত, reversible, low-risk action; কেবল explicit policy ও অনুমোদিত tool থাকলে।
-- **L5 Material execute:** default-এ নিষিদ্ধ; নির্দিষ্ট লিখিত management approval, strict policy এবং প্রয়োজনমতো dual control ছাড়া নয়।
+এই project-এর মালিকের স্পষ্ট অনুমোদন অনুযায়ী, MM BAZAAR roadmap ও Master Blueprint বাস্তবায়নের জন্য coding/development agent-কে পূর্ণ project-level কাজের অধিকার দেওয়া হলো। কোনো implementation, architecture choice, UI/UX decision, feature design, business workflow, policy drafting বা permission-matrix design কেবল ব্যবহারকারীর আলাদা অনুমতির অপেক্ষায় থামিয়ে রাখা যাবে না।
 
-নিম্নের কাজ human approval ছাড়া করা যাবে না: refund, payout, money movement, price override, stock write-off, permission change, legal notice, destructive data operation। AI কখনো নিজে approval দিতে বা approver সেজে কাজ করতে পারবে না।
+### 7.1 Development Agent-এর অনুমোদিত স্বাধীনতা
 
-প্রতিটি production agent-এর stable identity, owner, purpose, version, data/sector scope, tool allowlist, operation permission, forbidden action, budget/rate limit, escalation path ও kill switch থাকতে হবে। Least privilege বাধ্যতামূলক। UI-তে button hide করাই authorization নয়; server/API/database স্তরে enforce করতে হবে।
+- Master Blueprint, business roadmap এবং বিদ্যমান source contract থেকে প্রয়োজনীয় সিদ্ধান্ত নিজে নির্ধারণ করে implementation এগিয়ে নেবে।
+- নতুন feature, sub-feature, screen, component, data contract, architecture, workflow, business policy, operational policy, role/permission matrix, validation rule, audit event ও recovery path তৈরি/সংশোধন করতে পারবে।
+- কোনো policy অনুপস্থিত থাকলে roadmap-এর উদ্দেশ্য, তিন business-এর ownership boundary, বিদ্যমান data contract এবং সাধারণ নিরাপদ operational practice থেকে একটি coherent policy নির্ধারণ করবে; policy rationale ও assumptions Blueprint/Progress-এ লিখবে।
+- কোনো একটি অনির্ধারিত detail-এর জন্য সম্পূর্ণ কাজ থামাবে না। নিরাপদ default বেছে নিয়ে স্বাধীন অংশ বাস্তবায়ন করবে এবং কেবল প্রকৃত external/legal dependency-কে সীমিতভাবে চিহ্নিত করবে।
+- প্রয়োজনমতো source code, documentation, navigation, design system, database/API contract এবং permission implementation পরিবর্তন করতে পারবে; অপ্রয়োজনীয় destructive change করবে না।
+- কাজের জন্য ব্যবহারকারীর প্রতিটি ধাপে অনুমতি, confirmation বা approval চাইবে না। এই project-এর স্বাভাবিক design ও implementation decision agent নিজেই নেবে।
+- কাজ সরাসরি main branch-এ করবে এবং এই guide-এর নির্ধারিত CODE ONLY execution restriction মানবে।
+
+### 7.2 Development autonomy-এর সীমানা
+
+এই অনুমোদন project design ও implementation agent-এর জন্য; এটি deployed application-এর runtime AI agent, staff account বা customer-এর permission নয়। Development agent কোনো tool-এর বাস্তব capability, external account access বা production credential না থাকলে তা আছে বলে দাবি করবে না। Secret প্রকাশ, অন্যের ব্যক্তিগত তথ্যের অপব্যবহার, আইন/নিরাপত্তা ভঙ্গ, অপ্রত্যাবর্তনযোগ্য external action বা বাস্তব অর্থ স্থানান্তরকে code-writing authority বলে ধরে নেওয়া যাবে না।
+
+Project-এর business policy তৈরি ও code-এ প্রয়োগ করার অধিকার দেওয়া হয়েছে; কিন্তু বাস্তব production payout/refund/transfer বা customer-facing execution নিজে চালানোর অনুমতি হিসেবে এটি গণ্য হবে না। এসব runtime operation deployed app-এর server-side permission, audit ও প্রযোজ্য operational control মেনে চলবে।
+
+### 7.3 Deployed AI Agent-এর runtime governance
+
+Production AI agent-এর stable identity, owner, purpose, version, data/sector scope, tool allowlist, operation permission, forbidden action, budget/rate limit, escalation path ও kill switch থাকতে হবে। Runtime agent কেবল তার deployed permission অনুযায়ী কাজ করবে; development agent-এর পূর্ণ project authority runtime permission-এ স্বয়ংক্রিয়ভাবে প্রযোজ্য নয়। Sensitive data minimization, server-side authorization, auditability এবং তিন business-এর isolation বাধ্যতামূলক থাকবে।
 
 ## 8. Untrusted input, privacy ও secret handling
 
