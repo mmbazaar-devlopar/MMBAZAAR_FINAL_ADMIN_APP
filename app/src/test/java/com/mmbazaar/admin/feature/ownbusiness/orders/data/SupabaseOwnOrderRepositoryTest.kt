@@ -29,7 +29,7 @@ class SupabaseOwnOrderRepositoryTest {
                 listOf(
                     SupabaseHttpResponse(
                         200,
-                        """[{"id":"ord-1","customer_name":"Customer","phone":"01700000000","address":"Dhaka","status":"pending","total_amount":"650.00","created_at":"2026-12-29T08:00:00Z","payment_method":"cod","items":[{"title":"Shirt","qty":2,"selectedSize":"L","selectedColor":"Blue","purchasePrice":250,"supplierId":"supplier-1"},{"title":"Cap","qty":1}],"status_history":[{"status":"pending","at":"2026-12-29T08:00:00Z","by":"admin@example.com"},{"status":"confirmed","at":"2026-12-29T08:10:00Z","by":"admin@example.com"}]}]"""
+                        """[{"id":"ord-1","customer_name":"Customer","phone":"01700000000","address":"Dhaka","status":"pending","total_amount":"650.00","created_at":"2026-12-29T08:00:00Z","payment_method":"cod","items":[{"title":"Shirt","qty":2,"selectedSize":"L","selectedColor":"Blue","purchasePrice":250,"supplierId":"supplier-1"},{"title":"Cap","qty":1}],"status_history":[{"status":"pending","at":"2026-12-29T08:00:00Z","by":"admin@example.com"},{"status":"confirmed","at":"2026-12-29T08:10:00Z","by":"admin@example.com"}],"delivery_zone":"Dhaka North","courier_info":{"provider":"Courier X","tracking_id":"TRK-100"},"refund_status":"none","refund_reason":""}]"""
                     )
                 )
             )
@@ -45,9 +45,29 @@ class SupabaseOwnOrderRepositoryTest {
         assertEquals("Blue", orders.single().items.first().selectedColor)
         assertEquals(2, orders.single().statusHistory.size)
         assertEquals("confirmed", orders.single().statusHistory.last().status)
+        assertEquals("Dhaka North", orders.single().deliveryZone)
+        assertEquals("Courier X", orders.single().courierInfo["provider"])
+        assertEquals("TRK-100", orders.single().courierInfo["tracking_id"])
+        assertEquals("none", orders.single().refundStatus)
+        assertEquals("", orders.single().refundReason)
         assertEquals("GET", gateway.requests.single().method)
         assertTrue(gateway.requests.single().pathAndQuery.contains("admin_get_own_orders"))
         assertTrue(gateway.requests.single().pathAndQuery.contains("select=*"))
+    }
+
+
+    @Test fun absentDeliveryAndRefundMetadataRemainEmptyRatherThanInvented() = runBlocking {
+        val gateway = FakeGateway(ArrayDeque(listOf(SupabaseHttpResponse(
+            200, """[{"id":"ord-no-delivery","total_amount":"99.00"}]"""
+        ))))
+
+        val order = SupabaseOwnOrderRepository(gateway).fetchOrders().single()
+
+        assertEquals("", order.deliveryZone)
+        assertTrue(order.courierInfo.isEmpty())
+        assertEquals("", order.refundStatus)
+        assertEquals("", order.refundReason)
+        assertTrue(order.statusHistory.isEmpty())
     }
 
     @Test fun malformedCustomerOrderTotalIsRejectedInsteadOfDefaultingToZero() = runBlocking {
