@@ -66,3 +66,16 @@ Append new entries in reverse chronological order. Do not use this file as a sub
 - Known limitations / blockers: current main is 18 commits ahead of PR #1–4 merge base, making #1, #3 and #4 non-mergeable; #6 is 9 commits behind current main and non-mergeable. No exact-head CI evidence exists for #1, #3, #4 or #6. Runtime PostgreSQL concurrency/RLS tests are still required for #3/#6. Visual/device regression remains NOT VERIFIED. Do not merge manually; eligible PRs are handled by the existing CI-gated automation.
 - PR: follow-up QA governance/integration PR to be created from `team/qa-integration`.
 - Next owner action: owning teams resolve their own branch divergence/conflicts and trigger/await exact-head CI; Chat 5 rechecks mergeability, CI and cross-sector regression evidence after updates.
+
+
+## QA-INT-004 — Evidence-based team competition and progress tracking specification (2026-12-30)
+
+- From / to: Owner direction / Chat 5 QA & Integration.
+- Source branch and commit: `team/qa-integration` / `18c6e12abd36599ec3937845a82d333f6bf228df` (competition specification commit; subsequent coordination commits follow).
+- Target branch: `main`.
+- Changed paths: `docs/TEAM_COMPETITION_AND_PROGRESS.md`, `TEAM_TASK_BOARD.md`, `TEAM_LOCKS.md`, `TEAM_HANDOFF.md`.
+- Contract and ownership notes: Defines five-team task continuation, evidence-based points, weighted progress, leaderboard/dashboard requirements and read-only reporting automation boundaries. Existing auto-merge workflow is explicitly unchanged. It does not claim to create persistent/background ChatGPT agents.
+- Checks run and exact results: repository identity and write permissions verified; required project instructions and coordination records read; specification reviewed for ownership, evidence traceability, duplicate scoring, stale CI SHA, least privilege and merge separation. No application code or workflow automation implemented; no Android tests/build run.
+- Known limitations / blockers: This is a governance specification only. Dashboard, automated scoring and task assignment are NOT IMPLEMENTED. Future implementation requires a separate scoped task, read-only GitHub access and tests.
+- PR: to be created from `team/qa-integration` to `main`.
+- Next owner action: implement the read-only GitHub reporting/dashboard in a separately claimed task after this specification is accepted.
