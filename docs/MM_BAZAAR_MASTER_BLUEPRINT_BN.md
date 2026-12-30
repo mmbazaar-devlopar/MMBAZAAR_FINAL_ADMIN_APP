@@ -3584,3 +3584,397 @@ Potential moat is not “AI everywhere”. It is trusted operational data + expl
 10. Independent security, privacy, reliability and usability validation.
 
 A feature is not “innovative” because it uses a new model. It is innovative when it solves a real problem better, safely, measurably and sustainably.
+
+
+---
+
+# 36. বাধ্যতামূলক UI/UX, SCREEN-BY-SCREEN ও VISUAL FOUNDATION EXECUTION SPEC
+
+এই অধ্যায়টি Section 25-এর UI/UX নীতিকে বাস্তব screen, navigation, component, interaction ও implementation contract-এ রূপ দেয়। Section 25 এবং এই অধ্যায় একসঙ্গে পড়তে হবে। কোনো agent নিজের পছন্দমতো layout invent করে এই specification পাশ কাটাতে পারবে না।
+
+## 36.1 সর্বোচ্চ UI সিদ্ধান্ত: Dashboard + Header + Full-page navigation
+
+1. Parent Launcher ছাড়া প্রতিটি Business Application-এর প্রধান landing screen হবে সেই app-এর নিজস্ব Dashboard।
+2. প্রতিটি business app-এর মূল header-এর নির্দিষ্ট এক কর্নারে দৃশ্যমান তিন-লাইন (hamburger) menu button থাকবে। এটি ওই app-এর সম্পূর্ণ module navigation drawer খুলবে।
+3. Drawer-এ ওই app-এর অনুমোদিত সব module, submodule এবং screen থাকবে। Role/permission অনুযায়ী অননুমোদিত item দেখানো হবে না; server authorization তবুও বাধ্যতামূলক।
+4. Drawer-এর item নির্বাচন করলে সংশ্লিষ্ট feature একটি পূর্ণাঙ্গ destination page হিসেবে খুলবে। অর্ধেক screen, floating mini-page, অপ্রাসঙ্গিক overlay-তে পুরো feature চালানো যাবে না।
+5. Bottom navigation হবে না primary/global module navigation। Primary navigation হলো header hamburger + full-page destination. কোনো workflow-তে local tabs/segmented control প্রয়োজন হলে তা কেবল একই পূর্ণ page-এর সম্পর্কিত sub-view-এর জন্য; নতুন module navigation-এর বিকল্প নয়।
+6. Dashboard-এ KPI/card/widget থাকলে সেটি কেবল summary/entry point। Tap করলে নির্দিষ্ট full-page feature বা নির্দিষ্ট record detail খুলবে। Dashboard card-কে feature-এর একমাত্র UI বানানো যাবে না।
+7. Parent launcher-এ তিনটি আলাদা app entry থাকবে। Business app-এর ভিতরে app switcher/identity indicator স্পষ্ট থাকবে, কিন্তু এক app-এর drawer অন্য app-এর menu দেখাবে না।
+8. প্রতিটি screen-এ app identity, screen title এবং প্রাসঙ্গিক navigation context দৃশ্যমান থাকবে। Back navigation route stack অনুযায়ী কাজ করবে; app switch, logout এবং destructive operation-এর ক্ষেত্রে unsaved state handling নির্দিষ্ট থাকবে।
+
+## 36.2 Header contract
+
+প্রতিটি business app-এর header-এ:
+- এক পাশে hamburger menu button (ন্যূনতম 48dp touch target)।
+- app/business identity indicator।
+- বর্তমান page title বা context title।
+- প্রয়োজনমতো search, notification, profile/session বা contextual action; সব একসঙ্গে জোর করে বসানো যাবে না।
+- Header-এর প্রতিটি action পৃথক semantic action ID, permission, event ও destination পাবে।
+- Header action-এর কাজ শুধু icon দেখে অনুমান করা যাবে না; TalkBack label, tooltip (যেখানে প্রযোজ্য), এবং accessible name থাকতে হবে।
+- Header height, icon alignment, safe inset, status bar treatment ও scroll behavior design token/host shell দিয়ে নির্ধারিত হবে।
+- কোনো feature screen নিজে থেকে global header duplicate করবে না; screen-specific contextual action header slot-এ নিবন্ধিত হবে।
+
+## 36.3 Navigation information architecture
+
+প্রতিটি business app-এর drawer-এ প্রয়োজন অনুযায়ী পৃথক module group থাকবে: Dashboard, Products/Catalogue, Categories/Brands, Pricing/Promotion, Orders, Customers/Support, Inventory/Warehouse, Delivery/Courier, Payments/Collection, Finance/Accounting, Returns/Refunds/Disputes, Reports/Analytics, Notifications, Staff/Roles/Permissions, Tasks/Approvals, Documents, Integrations/API, Settings/Policies, Audit/System Health, Automation/AI। বাস্তব business applicability ও অনুমোদিত feature scope অনুযায়ী item থাকবে; অপ্রযোজ্য module মিথ্যা UI হিসেবে দেখানো যাবে না।
+
+প্রতিটি navigation node-এর বাধ্যতামূলক metadata:
+- stable route ID ও route version;
+- parent/group ID;
+- owning business app;
+- feature ID এবং screen ID;
+- title resource key, icon token ও ordering;
+- required permission/entitlement;
+- destination type (full page, record detail, approved external handoff);
+- deep-link policy;
+- analytics/audit event name;
+- feature availability state এবং disabled reason (যদি disabled হয়)।
+
+Route string, display label বা icon-কে business identity হিসেবে ব্যবহার করা যাবে না। Navigation registry এবং feature route contract আলাদা থাকবে।
+
+## 36.4 Full-page screen contract
+
+প্রতিটি screen একটি সম্পূর্ণ specification দিয়ে তৈরি হবে:
+1. Screen ID, feature ID, owning app এবং route।
+2. উদ্দেশ্য, primary user/task এবং success outcome।
+3. entry points, exit/back behavior এবং deep-link behavior।
+4. permission/entitlement matrix এবং sensitive data scope।
+5. page header: title, subtitle/breadcrumb, primary/secondary actions।
+6. content hierarchy ও responsive layout।
+7. component inventory এবং প্রতিটি component-এর দায়িত্ব।
+8. data source, query/use case, pagination/filter/sort contract।
+9. UI state: initial, loading, content, empty, error, offline, stale, partial, permission denied, submitting, success।
+10. form fields, validation, helper/error copy, keyboard/input type।
+11. action contract: button ID, label, icon, exact action, confirmation, result, failure/retry।
+12. audit/analytics event এবং sensitive action approval।
+13. accessibility semantics, focus order, text scaling ও TalkBack announcement।
+14. responsive behavior: compact, medium, expanded window।
+15. acceptance criteria ও implementation status।
+
+কোনো screen শুধু title ও কয়েকটি placeholder card দিয়ে complete গণ্য হবে না। প্রতিটি screen-এর বাস্তব content, actions, states এবং navigation সম্পূর্ণ করতে হবে।
+
+## 36.5 Button, control ও interaction rules
+
+- প্রতিটি button-এর একটিমাত্র স্পষ্ট primary responsibility থাকবে। এক button-এ unrelated action গুঁজে দেওয়া যাবে না।
+- Button-এর stable action ID, label, icon (যদি থাকে), enabled/disabled rule, permission, loading state, confirmation rule, success result এবং error handling লিখিত থাকবে।
+- Icon-only button কেবল universally recognizable action হলে এবং accessible label থাকলে ব্যবহারযোগ্য।
+- Primary, secondary, tertiary, destructive ও text action-এর visual hierarchy token দ্বারা নিয়ন্ত্রিত হবে।
+- Save, submit, approve, reject, delete/archive, refund, payout, stock adjustment, price override ইত্যাদি আলাদা action। একই generic handler দিয়ে business meaning মিশিয়ে ফেলা যাবে না।
+- Double tap/duplicate submit ঠেকাতে UI lock একা যথেষ্ট নয়; domain/API idempotency প্রয়োজন।
+- Disabled button কেন disabled তা accessible explanation-সহ জানাতে হবে।
+- কোনো dead button, fake action, placeholder click, silent no-op বা অকার্যকর menu item রাখা নিষিদ্ধ।
+- কোনো feature অসম্পূর্ণ হলে সেটি production navigation-এ active হিসেবে প্রকাশ করা যাবে না। প্রয়োজন হলে স্পষ্ট “not available” state এবং documented reason দেখাতে হবে।
+- Action success কেবল backend/domain confirmation-এর পর দেখাতে হবে; financial বা stock action-এ optimistic success নিষিদ্ধ।
+
+## 36.6 Feature independence ও dependency rules
+
+“স্বাধীন” মানে প্রতিটি feature-এর নিজস্ব দায়িত্ব, contract, state ও lifecycle; একই UI primitive পুনঃব্যবহার নিষিদ্ধ নয়। লক্ষ্য হলো loose coupling, not code duplication.
+
+প্রতিটি feature-এর:
+- নিজস্ব feature package/module boundary;
+- নিজস্ব route/screen registry;
+- নিজস্ব UI state ও ViewModel/Presenter;
+- নিজস্ব domain use-case boundary;
+- নিজস্ব repository interface এবং data contract;
+- নিজস্ব permission declaration;
+- নিজস্ব component composition;
+- নিজস্ব loading/empty/error/offline states;
+- নিজস্ব analytics/audit event contract;
+- নিজস্ব documentation ও acceptance criteria থাকবে।
+
+এক feature অন্য feature-এর internal ViewModel, repository implementation, database table বা private state সরাসরি ব্যবহার করতে পারবে না। Interaction প্রয়োজন হলে public typed interface, domain command/query, event বা integration contract ব্যবহার করবে। Circular dependency নিষিদ্ধ। Shared module-এ business-specific rule রাখা যাবে না।
+
+একটি feature যোগ, সরানো বা পরিবর্তন করলে unrelated feature-এর implementation বদলানোর প্রয়োজন হওয়া উচিত নয়। Shared contract পরিবর্তন করলে explicit versioning, migration/deprecation এবং affected consumer list লাগবে। Cross-feature dependency থাকলে dependency map-এ কারণসহ লিখতে হবে।
+
+## 36.7 প্রস্তাবিত logical folder/module architecture
+
+নিচের structure হলো target logical architecture, বর্তমান repository-র বাস্তব Gradle/module/package structure দেখার পর migration plan ছাড়া অন্ধভাবে directory move বা module create করা যাবে না। Existing code style বজায় রেখে একই boundary package স্তরেও enforce করা যেতে পারে।
+
+```
+app/
+  shell/
+    launcher/
+    session/
+    appcontext/
+    navigation/
+    globalheader/
+  design/
+    tokens/
+    typography/
+    icons/
+    theme/
+    components/
+    patterns/
+    accessibility/
+    motion/
+  core/
+    common/
+    model/
+    result/
+    errors/
+    network/
+    database/
+    datastore/
+    security/
+    permissions/
+    analytics/
+    audit/
+    files/
+    notifications/
+    sync/
+  business/
+    own/
+      dashboard/
+      products/
+      categories/
+      pricing/
+      orders/
+      customers/
+      inventory/
+      warehouse/
+      delivery/
+      payments/
+      finance/
+      returns/
+      reports/
+      staff/
+      settings/
+    supplier/
+      dashboard/
+      suppliers/
+      catalogue/
+      pricing/
+      orders/
+      handoff/
+      delivery-charge/
+      collections/
+      settlements/
+      disputes/
+      reports/
+      staff/
+      settings/
+    reseller/
+      dashboard/
+      resellers/
+      catalogue/
+      feeds/
+      pricing/
+      orders/
+      fulfilment/
+      collections/
+      margins/
+      payouts/
+      disputes/
+      reports/
+      staff/
+      settings/
+  integration/
+    contracts/
+    own-to-reseller/
+    supplier-to-reseller/
+    supplier-handoff/
+    reseller-order-intake/
+    eventing/
+  platform/
+    supabase/
+    storage/
+    push/
+    whatsapp/
+    observability/
+```
+
+প্রতিটি feature folder-এর ভিতরে প্রয়োজন অনুযায়ী:
+```
+feature-name/
+  presentation/
+    screen/
+    component/
+    state/
+    viewmodel/
+  domain/
+    model/
+    usecase/
+    contract/
+    validation/
+  data/
+    repository/
+    datasource/
+    mapper/
+  navigation/
+  permission/
+  analytics/
+  docs/
+```
+
+শুধু বাস্তবে প্রয়োজনীয় স্তর তৈরি হবে; empty folder বা ceremonial abstraction নয়। Feature ছোট হলে অপ্রয়োজনীয় layer তৈরি করা যাবে না, কিন্তু ownership boundary অক্ষুণ্ণ থাকবে। Gradle module extraction কেবল dependency graph ও build configuration বোঝার পরে করা যাবে; CODE ONLY policy-র নিষেধাজ্ঞা অমান্য করে build চালানো যাবে না।
+
+## 36.8 Shared design system বনাম app-specific UI
+
+Shared থাকবে: token engine, typography, spacing, shape, elevation, icon sizing, base controls, form primitives, accessibility behavior, motion primitives, common state patterns, responsive utilities।
+
+প্রতিটি app আলাদা রাখবে: brand accent/identity, dashboard composition, navigation tree, terminology, business-specific widgets, table columns, status dictionary, business forms, domain actions, permissions এবং data presentation।
+
+Shared component configurable হলেও business logic জানবে না। উদাহরণ: BaseDataTable generic sorting/pagination/rendering করতে পারে; Supplier settlement-এর payable calculation জানবে না। BaseStatusBadge semantic status token দেখাবে; status transition অনুমোদন করবে না।
+
+## 36.9 Visual Foundation: Design tokens
+
+Token naming semantic ও platform-independent হবে। Hard-coded color/dp/typography values screen-এ ছড়িয়ে দেওয়া যাবে না। Token set:
+- color: background, surface, surfaceVariant, elevatedSurface, textPrimary/Secondary/Disabled, outline, divider, brand, onBrand, focus, selection, success, warning, error, info;
+- spacing: 0, 4, 8, 12, 16, 20, 24, 32, 40, 48, 64dp scale; exception documented;
+- size: touchTarget, icon, controlHeight, inputHeight, appBarHeight, drawerWidth, contentMaxWidth;
+- shape: none, xs, sm, md, lg, xl, pill;
+- border: width, style, semantic color;
+- elevation: level 0–5, tonal surface and shadow policy;
+- typography: display, headline, title, body, label, caption, numeric/data;
+- motion: duration, easing, distance, reduced-motion alternative;
+- opacity: disabled, scrim, subtle overlay;
+- z-index/layer: base, sticky, menu, scrim, modal, toast;
+- density: comfortable and compact, without shrinking touch targets.
+
+এই numeric spacing values initial scale only; final tokens codebase/device usability ও approved brand review অনুযায়ী এক জায়গায় নির্ধারিত হবে। Individual screen-এ নতুন arbitrary token বানানো যাবে না।
+
+## 36.10 Typography ও Bangla content
+
+- বাংলা primary language; English fallback/secondary localization থাকবে।
+- Bangla glyph shaping, যুক্তাক্ষর, কার/ফলা, punctuation, mixed Bangla-English, currency, phone number, date এবং large numeric value বাস্তব device-এ পাঠযোগ্য হতে হবে।
+- Font family নির্বাচন repository-তে থাকা licensed font ও rendering compatibility দেখে হবে; কোনো unlicensed font embed নয়।
+- Font size sp-তে, layout dimension dp-তে।
+- Text scale system setting সম্মান করবে; বড় font-এ text clip/truncate করে action লুকানো যাবে না।
+- Heading, body, metadata, numeric KPI এবং button label-এর hierarchy স্থির থাকবে।
+- Long title, empty text, translation expansion এবং dynamic content-এর wrap/ellipsis policy প্রতিটি component-এ থাকবে।
+- Money/quantity alignment ও locale formatting domain formatter দ্বারা হবে; UI-তে ad-hoc string concatenation নয়।
+
+## 36.11 Iconography
+
+- একটিমাত্র approved icon family/consistent stroke ও fill style।
+- একই action-এর icon সব screen-এ একই অর্থে ব্যবহৃত হবে।
+- 16/20/24/32dp standard optical sizes; touch target আলাদা 48dp minimum।
+- Filled/outlined variant কেবল selected/unselected বা semantic state-এ ধারাবাহিক নিয়মে।
+- Decorative icon screen reader থেকে বাদ; meaningful icon-এ label।
+- Emoji-কে functional icon হিসেবে ব্যবহার নয়।
+- Unknown/unsupported icon glyph fallback থাকবে; arbitrary Unicode symbol দিয়ে icon বানানো যাবে না।
+
+## 36.12 Grid, breakpoints ও responsive layout
+
+Android-এর Window Size Class ভিত্তিক adaptive layout:
+- Compact: width < 600dp; single-column full-page content।
+- Medium: 600–839dp; navigation rail/drawer এবং প্রয়োজনমতো two-pane।
+- Expanded: ≥ 840dp; wider content, navigation rail/permanent drawer বা master-detail।
+- Breakpoint পরিবর্তন window size class অনুযায়ী হবে; device name/model ধরে নয়।
+- Content max-width ও horizontal gutter token দিয়ে নিয়ন্ত্রিত হবে।
+- Phone-এ squeezed multi-column table নয়; readable card/list বা horizontal table strategy with clear affordance।
+- Tablet-এ master-detail কেবল task-এ সত্যিকারের উপকার হলে।
+- Landscape, split-screen, fold/unfold ও keyboard-open অবস্থায় layout reflow হবে।
+- Window resize-এ state হারাবে না; navigation destination একই থাকবে।
+
+## 36.13 Elevation ও layering
+
+Level 0: base page; Level 1: contained card/surface; Level 2: sticky header/rail; Level 3: dropdown/menu; Level 4: modal/dialog/sheet; Level 5: critical overlay/toast/urgent system layer। Platform-native z-order প্রয়োজন অনুযায়ী map হবে। Shadow শুধু decoration নয়; layer hierarchy বোঝাতে ব্যবহার হবে। Dark theme-এ tonal elevation ব্যবহার করতে হবে, অতিরিক্ত shadow নয়।
+
+## 36.14 Motion specification
+
+- Micro feedback: 100–150ms।
+- Component state: 150–250ms।
+- Page transition: 200–350ms।
+- Dialog/sheet: 180–250ms।
+- Easing standardized; spring motion কেবল প্রয়োজনীয় interaction-এ।
+- Motion কখনো user action আটকে রাখবে না।
+- Reduced motion/system animator scale preference সম্মান করবে।
+- Motion ছাড়াও state change text/icon/semantics দিয়ে বোঝাতে হবে।
+- Loading animation-এর পাশাপাশি progress/status text থাকবে; indefinite spinner-এ আটকে রাখা যাবে না।
+
+## 36.15 Accessibility contract
+
+- Interactive target কমপক্ষে 48dp × 48dp।
+- Text/background contrast সাধারণ text-এর জন্য অন্তত 4.5:1 এবং large text-এর জন্য 3:1 লক্ষ্য; state indicator-ও যথেষ্ট contrast পাবে।
+- Color একা status বোঝাবে না; text/icon/shape সহায়তা করবে।
+- TalkBack semantics, role, state, label, hint এবং meaningful traversal order।
+- Keyboard/focus navigation ও visible focus indicator।
+- Error summary-তে focus/announcement; field error সংশ্লিষ্ট field-এর সঙ্গে যুক্ত।
+- Font scaling, display scaling, landscape এবং switch/accessibility service support।
+- Touch target overlap নয়; icon এবং label-এর hit region যথাযথ।
+- Motion sensitivity ও flashing এড়ানো।
+- Bengali screen reader pronunciation ও mixed-language content বিবেচনা।
+- Sensitive data screen reader announcement-এ অপ্রয়োজনীয়ভাবে প্রকাশ নয়।
+
+## 36.16 Page templates ও complete screen inventory
+
+প্রতিটি feature-এ প্রয়োজনমতো পূর্ণাঙ্গ page template:
+- Dashboard/Command Center;
+- searchable list + filter/sort/pagination;
+- record detail + timeline + actions;
+- create/edit form;
+- multi-step wizard;
+- approval/review;
+- transaction/settlement detail;
+- report builder + result;
+- settings/policy detail;
+- integration configuration + logs;
+- audit/event detail;
+- empty/error/offline/recovery page।
+
+প্রতিটি module-এর screen inventory-তে list, create, detail, edit, history, archive, bulk action, import/export, settings এবং permission-denied screen প্রযোজ্যতা অনুযায়ী উল্লেখ করতে হবে। প্রত্যেক button, menu item, row action, card click, tab ও deep link screen registry-তে traceable হবে। “সব screen” বলতে blueprint-এ থাকা সব module-এর প্রয়োজনীয় operational screen ও state; business-এ অপ্রযোজ্য capability বানিয়ে যোগ করা নয়।
+
+## 36.17 Forms, tables, cards ও feedback components
+
+Forms: label, required marker, helper, validation, input mask, keyboard type, dirty-state, save/cancel, draft recovery, submit progress এবং server error mapping।
+
+Tables/lists: stable columns, sorting, filters, pagination, row selection, bulk action preview, empty/loading/error, responsive alternative, row detail route এবং permission-aware actions।
+
+Cards: one clear purpose; metric definition/source/period/freshness; click target স্পষ্ট; decorative card যেন button-এর মতো না দেখায়।
+
+Feedback: inline field error, page-level alert, snackbar/toast for transient result, dialog only when decision/confirmation প্রয়োজন। Critical financial outcome শুধু toast-এ জানানো যাবে না; persistent transaction result/detail থাকবে।
+
+## 36.18 UI state matrix
+
+প্রতিটি data-backed screen-এ অন্তত:
+- Initial/loading: skeleton বা progress, blank page নয়।
+- Content: real authorized data ও freshness.
+- Empty: কারণ এবং অনুমোদিত next action।
+- Error: safe explanation, retry, trace/reference ID যেখানে উপযুক্ত।
+- Offline: cached/stale state স্পষ্ট; unsupported action disable with reason।
+- Partial: কোন অংশ load হয়নি তা দেখানো।
+- Permission denied: access refusal; sensitive data leak নয়।
+- Submitting: duplicate submit prevention ও progress।
+- Success: confirmed outcome ও next destination।
+- Conflict: stale version/conflict resolution; silent overwrite নয়।
+
+## 36.19 Screen documentation ও traceability format
+
+প্রতিটি screen-এর জন্য docs বা feature-local specification-এ এই format:
+- App / Module / Feature / Screen ID
+- Route / Permission
+- User goal / Entry / Exit
+- Header / Content hierarchy
+- Components and token usage
+- Data contract / state model
+- Buttons and exact action mapping
+- Validation / confirmation / audit
+- Responsive / accessibility
+- Empty/error/offline behavior
+- Acceptance criteria
+- Implementation status: NOT_STARTED / IN_PROGRESS / CODE_WRITTEN_NOT_TESTED / BLOCKED_BY_BUSINESS_RULE
+
+প্রতিটি roadmap requirement → feature → screen → action → use case → data contract mapping থাকবে। কোনো requirement-এর screen/action mapping অনুপস্থিত থাকলে তা implementation-ready নয়।
+
+## 36.20 Design approval ও implementation gate
+
+1. Agent প্রথমে existing codebase-এর UI framework ও navigation convention অনুযায়ী target map করবে; framework নিজে থেকে বদলাবে না।
+2. Parent shell, three app shells, dashboard, header/drawer, design tokens ও component foundation-এর contract স্থির না করে বিচ্ছিন্ন screen-এ নতুন visual pattern বানানো যাবে না।
+3. Feature implementation-এর আগে screen inventory, action map, permission ও data contract নির্দিষ্ট থাকবে।
+4. Placeholder UI production-ready বলে গণ্য নয়।
+5. Brand palette/logo/font asset অনুমোদিত source ছাড়া কল্পনা করা যাবে না। Semantic tokens ও neutral fallback ব্যবহার করতে হবে।
+6. UI completeness domain/API completeness-এর বিকল্প নয়।
+7. CODE ONLY execution policy থাকলে build/test/check চালানো যাবে না; status-এ তা স্পষ্ট থাকবে।
+
+---
+
+# 37. COMPLETE FEATURE & COMPONENT COMPLETENESS RULE
+
+- Blueprint-এর প্রতিটি module, submodule, workflow, screen, state, option, field, button, header action, drawer item, card action, table row action, filter, sort, pagination, export/import, permission, error path ও recovery path implementation planning-এ trace করতে হবে।
+- Feature breakdown শুধু “Products screen” বা “Orders screen” নামে শেষ হবে না; list/create/detail/edit/history/approval/archive এবং সংশ্লিষ্ট interaction/state আলাদা করে নথিভুক্ত হবে।
+- কোনো button শুধু visual উপস্থিতির জন্য থাকবে না; action contract, authorization, loading, success/error ও audit behavior থাকতে হবে।
+- কোনো button-এর কাজ অন্য button-এর সঙ্গে অঘোষিতভাবে share হবে না।
+- কোনো screen-এ dead end নয়; back, cancel, save, retry, empty state ও next action সংজ্ঞায়িত থাকবে।
+- “A-Z complete” দাবি কেবল blueprint coverage matrix, implementation status ও acceptance evidence দিয়ে সমর্থিত হলে করা যাবে। এই নথি requirement নির্ধারণ করে; code বাস্তবায়িত হয়েছে এমন দাবি করে না।

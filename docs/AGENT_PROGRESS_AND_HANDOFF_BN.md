@@ -65,3 +65,11 @@
 - **Remaining work:**
 - **Blockers / approvals:**
 - **Next agent task:**
+
+
+## 8. UI/UX specification update
+
+- **Update:** Master Blueprint-এর Section 36–37-এ বাধ্যতামূলক dashboard-first, hamburger drawer, full-page feature navigation, screen-by-screen contract, প্রতিটি button/action mapping, feature independence, logical folder architecture, visual foundation tokens, typography, iconography, grid/breakpoints, elevation, motion, accessibility এবং completeness rules যোগ করা হয়েছে।
+- **Guide update:** PROJECT_GUIDE.md-তে UI/UX ও feature independence execution rules যোগ হয়েছে।
+- **Implementation status:** Documentation/specification only. কোনো Android UI বা business feature code লেখা হয়নি; build/test/check/audit/verification চালানো হয়নি।
+- **Next:** Agent প্রথমে বিদ্যমান Android UI framework/navigation structure অনুযায়ী Section 36-এর target map তৈরি করবে, তারপর অনুমোদিত code-only workflow-তে parent shell ও shared design foundation-এর পরবর্তী অসমাপ্ত implementation শুরু করবে। Existing framework না বুঝে নতুন architecture/module migration করবে না।

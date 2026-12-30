@@ -132,3 +132,19 @@ docs/AGENT_PROGRESS_AND_HANDOFF_BN.md হলো একমাত্র authoritat
 - **Next:** পরবর্তী একক implementation task।
 
 **শেষ নিয়ম:** শুধু code লেখা; no build/test/check/audit/verification; main branch only; এক blueprint, এক guide, এক progress/handoff file; তিন business application সম্পূর্ণ আলাদা।
+
+
+## 12. বাধ্যতামূলক UI/UX ও feature-independence execution rules
+
+1. docs/MM_BAZAAR_MASTER_BLUEPRINT_BN.md-এর Section 36–37 UI/UX, screen, navigation, component ও feature architecture-এর বাধ্যতামূলক specification।
+2. প্রতিটি Business Application-এর landing page তার নিজস্ব Dashboard। Header-এর এক কর্নারে hamburger থাকবে; drawer-এ ওই app-এর অনুমোদিত সব module/submodule থাকবে।
+3. প্রতিটি feature destination পূর্ণাঙ্গ page হিসেবে খুলবে। Dashboard card কেবল summary/entry point; পূর্ণ feature page-এর বিকল্প নয়।
+4. Primary module navigation hamburger drawer; bottom navigation primary navigation নয়। Local tabs একই page-এর related sub-view-এর জন্য সীমিত।
+5. প্রতিটি screen, button, icon action, menu item, card, table row action ও form control-এর stable ID, exact responsibility, permission, state, result/error behavior থাকতে হবে। Dead/placeholder/no-op action নিষিদ্ধ।
+6. Feature boundary হবে loose-coupled এবং independently changeable। Feature অন্য feature-এর private ViewModel/repository/database/state সরাসরি access করবে না। Public typed contract/event/use case ছাড়া cross-feature coupling নয়।
+7. Shared design primitives অনুমোদিত; shared business logic, state, records বা ledger নয়। Shared UI component domain policy জানবে না।
+8. Master Blueprint-এর logical folder architecture target guide; existing source structure যাচাই ছাড়া অন্ধভাবে directory/module move বা framework migration নয়।
+9. কোনো feature production-ready বলা যাবে না যতক্ষণ তার screen inventory, action mapping, permission, data contract, loading/empty/error/offline states এবং acceptance criteria নির্ধারিত ও বাস্তবায়িত না হয়।
+10. Agent নিজের পছন্দে নতুন layout, bottom navigation, floating mini-page, half-screen feature, arbitrary token বা brand palette উদ্ভাবন করতে পারবে না। conflict হলে সর্বশেষ user instruction ও Master Blueprint-এর authority rules মানবে।
+11. প্রতিটি implementation batch-এ changed feature-এর screen/action inventory এবং traceability status progress file-এ লিখতে হবে।
+12. UI specification যোগ করা মানে UI code তৈরি বা tested হওয়া নয়। বাস্তব status-ই report করতে হবে।
