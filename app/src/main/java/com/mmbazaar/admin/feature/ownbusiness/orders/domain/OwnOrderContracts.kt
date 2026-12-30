@@ -104,6 +104,30 @@ data class OwnOrderStockOperationResult(
     val message: String = ""
 )
 
+data class OwnOrderIntakeLine(
+    val productId: String,
+    val quantity: Int
+)
+
+data class OwnManualOrderRequest(
+    val idempotencyKey: String,
+    val customerName: String,
+    val phone: String,
+    val address: String,
+    val notes: String,
+    val paymentMethod: String,
+    val items: List<OwnOrderIntakeLine>
+)
+
+data class OwnManualOrderResult(
+    val orderId: String,
+    val status: String,
+    val itemCount: Int,
+    val subtotal: BigDecimal,
+    val totalAmount: BigDecimal,
+    val idempotentReplay: Boolean
+)
+
 interface OwnOrderRepository {
     suspend fun fetchOrders(): List<OwnOrder>
 
@@ -115,6 +139,10 @@ interface OwnOrderRepository {
     }
 
     suspend fun fetchSummary(): OwnOrderSummary
+
+    suspend fun createManualOrder(request: OwnManualOrderRequest): OwnManualOrderResult {
+        throw UnsupportedOperationException("Own manual order intake is unavailable")
+    }
 
     suspend fun fetchOrderStockSnapshot(orderId: String): OwnOrderStockSnapshot {
         throw UnsupportedOperationException("Own order reservation history is unavailable")
