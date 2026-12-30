@@ -303,8 +303,8 @@ class SupplierFinanceActivity : Activity() {
         dialog.setOnShowListener {
             dialog.getButton(AlertDialog.BUTTON_POSITIVE).setOnClickListener {
                 val value = amount.text.toString().trim().toBigDecimalOrNull()
-                if (value == null || value <= BigDecimal.ZERO) {
-                    amount.error = "সঠিক Remittance amount লিখুন"
+                if (value == null || value <= BigDecimal.ZERO || value.scale() > 2) {
+                    amount.error = "শূন্যের বেশি এবং সর্বোচ্চ দুই দশমিকের Remittance amount লিখুন"
                     return@setOnClickListener
                 }
                 val supplier = suppliers.getOrNull(supplierSpinner.selectedItemPosition) ?: return@setOnClickListener
