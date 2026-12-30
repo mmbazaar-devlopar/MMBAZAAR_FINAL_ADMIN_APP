@@ -149,6 +149,11 @@ class OwnStatementImportView(
                 3 -> "other"
                 else -> "statement_document"
             }
+            if (type == "collision_support" && latestCollisionGroup == null) {
+                status.text = "Collision support evidence দিতে আগে একটি collision group খুলুন।"
+                status.setTextColor(DANGER)
+                return@button
+            }
             actions.uploadEvidence(
                 imported.importId, selectedEvidenceFileName, selectedEvidenceMimeType,
                 bytes, type, evidenceDescription.text.toString().trim(),
@@ -405,9 +410,11 @@ class OwnStatementImportView(
             ))
             if (item.description.isNotBlank()) card.addView(text(item.description, 11f, MUTED))
             card.addView(button("Private evidence খুলুন") { actions.openEvidence(item.storageObjectPath) })
-            card.addView(button("Collision evidence ID ব্যবহার করুন") {
-                collisionEvidence.setText(item.evidenceId)
-            })
+            if (item.evidenceType == "collision_support" && item.collisionGroupFingerprint != null) {
+                card.addView(button("Collision evidence ID ব্যবহার করুন") {
+                    collisionEvidence.setText(item.evidenceId)
+                })
+            }
             evidenceRows.addView(card, spaced())
         }
     }
