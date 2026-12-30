@@ -23,4 +23,3 @@ No active file reservations at bootstrap. Add exact file paths, team, task ID, b
 
 
 
-| `docs/OWN_DASHBOARD_BACKEND_CONTRACT_REQUEST.md` | Chat 1 | OWN-001 dashboard analytics contract request | COMPLETE — 2026-12-30 16:34 Asia/Dhaka |
