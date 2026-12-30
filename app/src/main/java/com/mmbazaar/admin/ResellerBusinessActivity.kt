@@ -22,6 +22,7 @@ import com.mmbazaar.admin.feature.resellerbusiness.profiles.domain.ResellerProfi
 import com.mmbazaar.admin.feature.resellerbusiness.eligibility.presentation.ResellerEligibilityController
 import com.mmbazaar.admin.feature.resellerbusiness.eligibility.presentation.ResellerEligibilityView
 import com.mmbazaar.admin.feature.resellerbusiness.orders.presentation.ResellerOrderController
+import com.mmbazaar.admin.feature.resellerbusiness.orders.presentation.ResellerOrderRequestJournalStore
 import com.mmbazaar.admin.feature.resellerbusiness.orders.presentation.ResellerOrdersView
 import com.mmbazaar.admin.feature.resellerbusiness.dashboard.presentation.ResellerDashboardController
 import com.mmbazaar.admin.feature.resellerbusiness.dashboard.presentation.ResellerDashboardView
@@ -46,7 +47,13 @@ class ResellerBusinessActivity : Activity() {
     }
     private val profileController by lazy { ResellerProfileController(requireNotNull(app.resellerProfileRepository), scope) }
     private val eligibilityController by lazy { ResellerEligibilityController(requireNotNull(app.resellerEligibilityRepository), scope) }
-    private val orderController by lazy { ResellerOrderController(requireNotNull(app.resellerOrderRepository), scope) }
+    private val orderController by lazy {
+        ResellerOrderController(
+            requireNotNull(app.resellerOrderRepository),
+            scope,
+            ResellerOrderRequestJournalStore(applicationContext)
+        )
+    }
     private val dashboardController by lazy { ResellerDashboardController(requireNotNull(app.resellerDashboardRepository), scope) }
 
     private lateinit var content: LinearLayout
