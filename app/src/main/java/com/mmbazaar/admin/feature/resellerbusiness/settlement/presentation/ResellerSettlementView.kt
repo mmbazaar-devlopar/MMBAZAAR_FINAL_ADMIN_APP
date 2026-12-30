@@ -51,7 +51,7 @@ class ResellerSettlementView(
             else -> state.message.orEmpty()
         }
         val overview = state.overview ?: return
-        while (body.childCount > 3) body.removeViewAt(3)
+        while (body.childCount > 4) body.removeViewAt(3)
         body.addView(metric("Confirmed payable", overview.confirmedPayableTotal))
         body.addView(metric("Outstanding confirmed payable", overview.outstandingConfirmedPayableTotal))
         body.addView(metric("Recorded payout", overview.payoutRecordedTotal))
@@ -106,6 +106,49 @@ class ResellerSettlementView(
             setTextColor(AdminDesignTokens.light.textSecondary)
             setPadding(0, dp(12), 0, 0)
         })
+
+        body.addView(TextView(context).apply {
+            text = "সাম্প্রতিক payable records"
+            textSize = 17f
+            setTypeface(typeface, android.graphics.Typeface.BOLD)
+            setTextColor(AdminDesignTokens.light.textPrimary)
+            setPadding(0, dp(16), 0, dp(8))
+        })
+        overview.payables.take(40).forEach { payable ->
+            body.addView(TextView(context).apply {
+                text = "Order ${payable.orderId} · ${if (payable.payableConfirmed) "CONFIRMED" else "UNCONFIRMED"}" +
+                    "\nSnapshot: ৳${money.format(payable.marginSnapshotAmount)} · Allocated: ৳${money.format(payable.allocatedAmount)}" +
+                    "\nRemaining: ৳${money.format(payable.remainingAmount)}" +
+                    (if (payable.note.isBlank()) "" else "\nNote: ${payable.note}") +
+                    "\nRecord: ${payable.id}"
+                textSize = 12f
+                setTextColor(AdminDesignTokens.light.textSecondary)
+                setPadding(dp(10), dp(8), dp(10), dp(8))
+                setBackgroundColor(Color.WHITE)
+            }, LinearLayout.LayoutParams(-1, -2).apply { bottomMargin = dp(5) })
+        }
+        body.addView(TextView(context).apply {
+            text = "সাম্প্রতিক payout records"
+            textSize = 17f
+            setTypeface(typeface, android.graphics.Typeface.BOLD)
+            setTextColor(AdminDesignTokens.light.textPrimary)
+            setPadding(0, dp(16), 0, dp(8))
+        })
+        overview.payouts.take(40).forEach { payout ->
+            body.addView(TextView(context).apply {
+                text = "৳${money.format(payout.amount)} · ${payout.method.ifBlank { "Method not specified" }}" +
+                    "\nReference: ${payout.transactionReference.ifBlank { "Not provided" }}" +
+                    "\nAllocated: ৳${money.format(payout.allocatedAmount)} · Unallocated: ৳${money.format(payout.unallocatedAmount)}" +
+                    "\nPaid at: ${payout.paidAt}" +
+                    (if (payout.note.isBlank()) "" else "\nNote: ${payout.note}") +
+                    "\nPayout ID: ${payout.id}"
+                textSize = 12f
+                setTextColor(AdminDesignTokens.light.textSecondary)
+                setPadding(dp(10), dp(8), dp(10), dp(8))
+                setBackgroundColor(Color.WHITE)
+            }, LinearLayout.LayoutParams(-1, -2).apply { bottomMargin = dp(5) })
+        }
+
         if (overview.payables.any { !it.payableConfirmed }) {
             body.addView(TextView(context).apply {
                 text = "Pending policy/owner confirmation: unconfirmed margin snapshots are excluded from outstanding payable totals."
