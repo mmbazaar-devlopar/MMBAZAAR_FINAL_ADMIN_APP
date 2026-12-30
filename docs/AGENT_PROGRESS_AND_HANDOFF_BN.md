@@ -311,3 +311,32 @@
 - **Screen/action traceability:** Each Reseller drawer destination now has an existing action-level permission gate; settlement remains finance-gated. Dashboard, app switch and sign-out remain separate shell actions. Server-side authorization remains authoritative.
 - **Next agent task:** Inspect the existing backend entitlement/RLS contract relevant to Parent Launcher app access and map each app entry to an existing authoritative permission/entitlement without granting new access. If no explicit Reseller entitlement exists, leave the mapping blocked and document the required policy instead of reusing an unrelated permission. Do not run build/test/check/audit/verification.
 - **Validation note:** No build, test, compile, lint, audit, verification or runtime operation was run, as required by CODE ONLY policy.
+
+## 19. Shared design-token contract completion
+
+- **Updated at:** 2026-12-31
+- **Status:** CODE_WRITTEN_NOT_TESTED
+- **Epic / Feature:** Shared visual foundation / semantic design tokens
+- **Blueprint alignment:** Sections 36.9–36.15.
+- **Implemented in this batch:**
+  - Extended the existing central token object with a shared typography scale covering display, headline, title, body, label, caption and numeric/data roles. Font sizes are SP values and system scaling remains authoritative.
+  - Added centralized component/shell size tokens for controls, inputs, app bar, compact drawer, content max-width and responsive page gutters.
+  - Added semantic shape, border-width and six-level elevation scales.
+  - Added disabled/subtle/selected/scrim opacity tokens and logical base/sticky/menu/scrim/modal/toast layer levels.
+  - Added the Blueprint's Compact (<600dp), Medium (600–839dp) and Expanded (>=840dp) width boundaries.
+  - Added comfortable/compact density identifiers while retaining a 48dp minimum interactive target.
+  - Kept the change additive: existing palette, spacing, status, chart, motion values and all current call sites remain unchanged.
+- **Changed files:**
+  - `app/src/main/java/com/mmbazaar/admin/core/design/AdminDesignTokens.kt`
+  - `docs/AGENT_PROGRESS_AND_HANDOFF_BN.md`
+- **Commit SHA:** a5ee1b197d7ab2b366ed0b1191a7bd1f75f7105c
+- **Remaining work:**
+  - These new tokens are a foundation, not proof that every screen consumes them. Existing screens still contain local typography/dimension/elevation values and require controlled migration.
+  - Bangla font asset/licensing and actual glyph rendering remain unresolved at implementation level; no unlicensed font was added.
+  - Shared header/drawer and navigation metadata registry are not yet consolidated.
+  - Parent Launcher Reseller access remains blocked pending an explicit backend entitlement contract. Existing inspected migrations define Admin/Staff identity and role-based admin operations but no app-specific Reseller entitlement. The client `ACCESS_RESELLER` denial must not be bypassed by reusing `MANAGE_SETTINGS`.
+- **Screen/action traceability:** Token foundation only; no feature screen/action contract or runtime behavior changed.
+- **Blockers / approvals:** No role grant, entitlement, business policy, Supabase schema, RLS, RPC or Edge Function was changed.
+- **Next agent task:** Establish the shared app-shell header and route metadata contract across Parent, Own, Supplier and Reseller using the existing Activity/View architecture, without merging their navigation trees or changing app entitlement. Keep the Reseller Parent Launcher entry fail-closed until a server-authoritative entitlement exists.
+- **Validation note:** No build, test, compile, lint, audit, verification or runtime operation was run, as required by CODE ONLY policy.
+
