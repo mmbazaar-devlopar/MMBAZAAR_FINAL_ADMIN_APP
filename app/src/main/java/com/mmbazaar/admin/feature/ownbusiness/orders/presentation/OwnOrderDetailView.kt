@@ -525,13 +525,19 @@ class OwnOrderDetailView(
             setPadding(dp(8), dp(4), dp(8), dp(4))
         }
         val editors = detail.items.map { item ->
+            val previouslyReturned = detail.customerReturns.returns
+                .flatMap { it.items }
+                .filter { it.orderItemId == item.orderItemId }
+                .sumOf { it.returnedQuantity }
+            val remaining = (item.quantity - previouslyReturned).coerceAtLeast(0)
             val quantity = EditText(context).apply {
-                hint = "${item.productTitle} • returned quantity (max ${item.quantity})"
+                hint = "${item.productTitle} • returned quantity (remaining ${remaining})"
                 inputType = android.text.InputType.TYPE_CLASS_NUMBER
                 setText("0")
+                isEnabled = remaining > 0
             }
             panel.addView(quantity, spaced())
-            item to quantity
+            ReturnIntakeEditor(item.orderItemId, remaining, quantity)
         }
         val reason = EditText(context).apply {
             hint = "Customer return reason (আবশ্যক)"
@@ -549,15 +555,15 @@ class OwnOrderDetailView(
             .setView(scroll)
             .setNegativeButton("বাতিল", null)
             .setPositiveButton("Return intake সংরক্ষণ") { _, _ ->
-                val parsedQuantities = editors.map { (item, input) ->
-                    item to (input.text?.toString()?.toIntOrNull())
+                val parsedQuantities = editors.map { editor ->
+                    editor to (editor.quantity.text?.toString()?.toIntOrNull())
                 }
-                val invalidQuantity = parsedQuantities.any { (item, quantity) ->
-                    quantity == null || quantity !in 0..item.quantity
+                val invalidQuantity = parsedQuantities.any { (editor, quantity) ->
+                    quantity == null || quantity !in 0..editor.remainingQuantity
                 }
-                val lines = parsedQuantities.mapNotNull { (item, quantity) ->
+                val lines = parsedQuantities.mapNotNull { (editor, quantity) ->
                     quantity?.takeIf { it > 0 }?.let {
-                        OwnCustomerReturnLineRequest(item.orderItemId, it)
+                        OwnCustomerReturnLineRequest(editor.orderItemId, it)
                     }
                 }
                 val reasonText = reason.text?.toString().orEmpty().trim()
@@ -679,6 +685,12 @@ class OwnOrderDetailView(
             }
             .show()
     }
+
+    private data class ReturnIntakeEditor(
+        val orderItemId: String,
+        val remainingQuantity: Int,
+        val quantity: EditText
+    )
 
     private data class ReturnQcEditor(
         val returnItemId: String,
