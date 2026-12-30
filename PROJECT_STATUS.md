@@ -1405,3 +1405,11 @@ The binding acceptance and autonomous delivery contract is docs/PRODUCTION_READI
 - Approved Reseller policies: verified registered reseller identity for WhatsApp intake; collection remains Pending Verification until evidence is verified; payout requires Delivered Order + Reconciled Collection; no automatic return/refund/deduction without a supported rule.
 - Required additive production migrations and deployments are pre-authorized subject to exact-change review, backup/recovery, security and verification gates. Preserve data, do not incur new paid-service charges, and never expose secrets or invent unresolved financial rules.
 - This documentation commit records authorization only; it does not itself apply a migration, deploy a service or change production data.
+
+
+## Reseller customer collection reconciliation — 2026-12-30
+
+- Added an additive SQL migration for Pending Verification, immutable review history, idempotent recording and Admin-only Reconciled/Rejected decisions with mandatory evidence notes.
+- Wired the Reseller Orders Android repository, controller, order detail UI and Admin workspace action to the new contract.
+- This is implementation in GitHub source only. CI for the latest commits was queued at checkpoint time; no tests, lint, APK, live Supabase migration or device verification is claimed as complete.
+- Reseller Collection remains PARTIAL / NOT VERIFIED until all backend and runtime acceptance checks pass.
