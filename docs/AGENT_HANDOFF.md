@@ -631,3 +631,12 @@ The product must include all operational capabilities in `docs/COMPLETE_CAPABILI
 ## Production-readiness handoff rule (2026-12-30)
 
 Before implementation, consult docs/PRODUCTION_READINESS_AND_AUTONOMOUS_DELIVERY.md for the feature acceptance contract and release gates. Routine local verification is authorized and expected. Never mark a capability accepted without implementation and evidence; never claim production readiness while critical isolation, security, financial, workflow, runtime or recovery gates remain unverified. Production release and destructive production actions remain approval-gated.
+
+
+## Latest execution checkpoint — initial design token foundation (2026-12-30)
+
+- Latest implementation added `core/design/AdminDesignTokens.kt` and migrated the Own dashboard palette plus Own workspace shell colors to canonical semantic tokens.
+- UX-SYS-001 remains PARTIAL CODE COMPLETE / NOT VERIFIED. Continue migrating remaining screens/components in coherent batches; do not claim the design system complete until states, accessibility, responsive layouts, contrast and reduced-motion behavior are implemented and verified.
+- Routine verification is authorized by the owner's 2026-12-30 production-readiness directive. This supersedes earlier handoff sentences that paused builds/tests/lint. Run relevant checks and record actual results; production release and destructive production changes remain approval-gated.
+- Latest source commits: `80fa3fa2e8d447d2085f89ac63f4018b0e2f58c4`, `c9a23a138fbe19bfecbc31dd8fa29f6ce66abe3a`, `fc4f1322a3166050fa0f6078c47d35ce2e0bac1d`, `252f002a7c3881ad780a48d79291a866eb0c49d6`.
+- GitHub Actions debug APK build triggered; verify workflow outcome before recording build success. No production APK publication.
