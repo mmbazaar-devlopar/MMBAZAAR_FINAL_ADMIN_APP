@@ -12,6 +12,11 @@ import com.mmbazaar.admin.feature.ownbusiness.finance.domain.OwnDeliveryExpense
 import com.mmbazaar.admin.feature.ownbusiness.finance.domain.OwnCashDrawerEvent
 import com.mmbazaar.admin.feature.ownbusiness.finance.domain.OwnCashDrawerSnapshot
 import com.mmbazaar.admin.feature.ownbusiness.finance.domain.OwnCashDrawerOverview
+import com.mmbazaar.admin.feature.ownbusiness.finance.domain.OwnCollectionSettlementOverview
+import com.mmbazaar.admin.feature.ownbusiness.finance.domain.OwnUnsettledCollection
+import com.mmbazaar.admin.feature.ownbusiness.finance.domain.OwnCollectionSettlementBatch
+import com.mmbazaar.admin.feature.ownbusiness.finance.domain.OwnCollectionSettlementItem
+import com.mmbazaar.admin.feature.ownbusiness.finance.domain.OwnCollectionSettlementRequest
 import com.mmbazaar.admin.feature.ownbusiness.finance.domain.OwnDeliveryExpenseOutcomeUnknownException
 import org.json.JSONArray
 import org.json.JSONObject
@@ -356,6 +361,121 @@ class SupabaseOwnExpenseRepository(
 
     private fun decimal(row: JSONObject, key: String): BigDecimal =
         runCatching { BigDecimal(row.opt(key).toString()) }.getOrDefault(BigDecimal.ZERO)
+
+    override suspend fun fetchCollectionSettlements(): OwnCollectionSettlementOverview {
+        val response = gateway.executeAuthenticated(
+            AuthenticatedSupabaseRequest(
+                method = "POST",
+                pathAndQuery = "/rest/v1/rpc/admin_get_own_collection_settlements",
+                body = "{}"
+            )
+        )
+        requireSuccess(response.statusCode)
+        return mapSettlementOverview(JSONObject(response.body))
+    }
+
+    override suspend fun recordCollectionSettlement(
+        request: OwnCollectionSettlementRequest
+    ): OwnCollectionSettlementOverview {
+        require(runCatching { java.util.UUID.fromString(request.requestId) }.isSuccess)
+        require(request.settlementType in setOf("cod_courier", "bank", "mobile_wallet"))
+        require(request.provider.isNotBlank() && request.batchReference.isNotBlank())
+        require(request.feeAmount >= BigDecimal.ZERO && request.actualReceivedAmount > BigDecimal.ZERO)
+        require(request.feeAmount.scale() <= 2 && request.actualReceivedAmount.scale() <= 2)
+        require(request.reason.isNotBlank() && request.items.isNotEmpty())
+        val items = JSONArray().apply {
+            request.items.forEach { line ->
+                put(
+                    JSONObject()
+                        .put("collection_id", line.collectionId)
+                        .put("allocated_amount", line.allocatedAmount.toPlainString())
+                )
+            }
+        }
+        val response = gateway.executeAuthenticated(
+            AuthenticatedSupabaseRequest(
+                method = "POST",
+                pathAndQuery = "/rest/v1/rpc/admin_record_own_collection_settlement",
+                body = JSONObject()
+                    .put("p_request_id", request.requestId)
+                    .put("p_settlement_type", request.settlementType)
+                    .put("p_provider", request.provider.trim())
+                    .put("p_batch_reference", request.batchReference.trim())
+                    .put("p_fee_amount", request.feeAmount.toPlainString())
+                    .put("p_actual_received_amount", request.actualReceivedAmount.toPlainString())
+                    .put("p_reason", request.reason.trim())
+                    .put("p_items", items)
+                    .toString()
+            )
+        )
+        requireSuccess(response.statusCode)
+        return mapSettlementOverview(JSONObject(response.body))
+    }
+
+    private fun mapSettlementOverview(payload: JSONObject): OwnCollectionSettlementOverview {
+        val unsettledRows = payload.optJSONArray("unsettled_collections") ?: JSONArray()
+        val unsettled = buildList {
+            for (index in 0 until unsettledRows.length()) {
+                val row = unsettledRows.optJSONObject(index) ?: continue
+                val id = row.optString("collection_id").trim()
+                if (id.isBlank()) continue
+                add(
+                    OwnUnsettledCollection(
+                        collectionId = id,
+                        orderId = row.optString("order_id").trim(),
+                        amount = decimal(row, "amount"),
+                        method = row.optString("method").trim(),
+                        paymentChannel = row.optString("payment_channel").trim(),
+                        transactionReference = row.optString("transaction_ref").trim(),
+                        receivedAt = row.optString("received_at").trim(),
+                        settledAmount = decimal(row, "settled_amount"),
+                        remainingAmount = decimal(row, "remaining_amount")
+                    )
+                )
+            }
+        }
+        val batchRows = payload.optJSONArray("batches") ?: JSONArray()
+        val batches = buildList {
+            for (index in 0 until batchRows.length()) {
+                val row = batchRows.optJSONObject(index) ?: continue
+                val id = row.optString("settlement_id").trim()
+                if (id.isBlank()) continue
+                val itemRows = row.optJSONArray("items") ?: JSONArray()
+                val items = buildList {
+                    for (itemIndex in 0 until itemRows.length()) {
+                        val item = itemRows.optJSONObject(itemIndex) ?: continue
+                        val collectionId = item.optString("collection_id").trim()
+                        if (collectionId.isBlank()) continue
+                        add(
+                            OwnCollectionSettlementItem(
+                                collectionId,
+                                item.optString("order_id").trim(),
+                                decimal(item, "allocated_amount")
+                            )
+                        )
+                    }
+                }
+                add(
+                    OwnCollectionSettlementBatch(
+                        settlementId = id,
+                        settlementType = row.optString("settlement_type").trim(),
+                        provider = row.optString("provider").trim(),
+                        batchReference = row.optString("batch_reference").trim(),
+                        grossAllocatedAmount = decimal(row, "gross_allocated_amount"),
+                        feeAmount = decimal(row, "fee_amount"),
+                        expectedNetAmount = decimal(row, "expected_net_amount"),
+                        actualReceivedAmount = decimal(row, "actual_received_amount"),
+                        variance = decimal(row, "variance"),
+                        reason = row.optString("reason").trim(),
+                        actorId = row.optString("actor_id").trim(),
+                        createdAt = row.optString("created_at").trim(),
+                        items = items
+                    )
+                )
+            }
+        }
+        return OwnCollectionSettlementOverview(unsettled, batches)
+    }
 
     private fun requireSuccess(status: Int) {
         if (status !in 200..299) throw SupabaseHttpException(status)
