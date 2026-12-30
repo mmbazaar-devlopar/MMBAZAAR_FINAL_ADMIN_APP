@@ -371,3 +371,10 @@
 ## 2026-12-30 — Expanded dashboard summary cards
 - Enlarged the four summary cards into a gap-free, full-width 2×2 layout immediately below the welcome card.
 - Reduced text sizing and added distinct bar, ring, progress and trend-line chart visuals without introducing synthetic business metrics.
+
+
+## 2026-12-30 — Expanded Business Overview dashboard card
+- Removed the visual gap below the four summary cards and expanded Business Overview edge-to-edge.
+- Added a larger chart canvas, layered chart-area visuals, smoothed model lines, point highlights, a model-count badge and a dedicated legend surface.
+- Preserved the chart's structural-only meaning; no operational sales or revenue data was invented.
+- Build/device verification pending.
