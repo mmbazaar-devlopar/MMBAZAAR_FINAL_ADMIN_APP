@@ -505,6 +505,12 @@ class OwnBusinessWorkspaceActivity : Activity() {
                 ) = ordersController.recordCustomerRefund(
                     orderId, returnId, collectionId, amount, method, transactionReference, reason
                 )
+                override fun recordCustomerCollection(
+                    orderId: String, amount: String, method: String,
+                    transactionReference: String, note: String
+                ) = ordersController.recordCustomerCollection(
+                    orderId, amount, method, transactionReference, note
+                )
             }
         )
         orderDetailView = view
