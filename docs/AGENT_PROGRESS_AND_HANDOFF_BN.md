@@ -1632,3 +1632,35 @@ Blueprint-এ থাকা অন্য feature-ও বাধ্যতামূ�
 - **Remaining work:** Typed FK from collision decision events to evidence records, collision evidence review gating (currently a verified upload is required but the evidence review status is not yet required), evidence policy enforcement in any future purge workflow, statement disputes/chargebacks, settlement reversals and final visual refinement remain.
 - **Blockers / approvals:** Retention is a configurable minimum hold period only. No deletion or purge workflow is enabled. Finance review status does not change the evidence file bytes or any collection/settlement balance.
 - **Next agent task:** Link collision decision events to evidence using a typed foreign key and require evidence to be accepted before collision resolution/reversal. Add evidence scope and status checks server-side; preserve the immutable evidence reference and event trail. Do not run build/test/check/audit/verification.
+
+
+## 54. Typed and accepted evidence enforcement for collision decisions
+
+- **Updated at:** 2026-12-31 13:20 +06:00
+- **Status:** CODE_WRITTEN_NOT_TESTED
+- **Epic / Feature:** E07 Own Finance; collision decision evidence integrity
+- **UI/UX status:** PARTIAL_UI_UX — collision resolution/reversal now accepts only an approved private evidence record; evidence cards expose the ID only after evidence review acceptance.
+- **Implemented in this batch:**
+  - Added a typed nullable `evidence_id` foreign key to immutable collision resolution events. Existing historical text references remain preserved; new decisions store both the FK and the reference ID.
+  - Updated collision resolve/reverse RPCs to parse a UUID evidence ID and require a `collision_support` evidence row with the exact collision group scope.
+  - Resolve additionally requires the evidence import to match the selected canonical statement row's import.
+  - Both resolve and reverse now require the evidence record's latest review status to be `accepted`. Submitted, rejected or archived evidence cannot authorize a collision decision.
+  - Updated collision group projection to return typed evidence IDs in the immutable decision event history.
+  - Added evidence ID to the collision resolution domain/event mapping.
+  - Updated UI so only accepted collision-support evidence can be selected as the decision evidence ID; collision event history displays the typed evidence ID.
+- **Changed files:**
+  - supabase/migrations/20261231048000_own_statement_collision_accepted_evidence_fk.sql
+  - app/src/main/java/com/mmbazaar/admin/feature/ownbusiness/finance/domain/OwnExpense.kt
+  - app/src/main/java/com/mmbazaar/admin/feature/ownbusiness/finance/data/SupabaseOwnExpenseRepository.kt
+  - app/src/main/java/com/mmbazaar/admin/feature/ownbusiness/finance/presentation/OwnStatementImportView.kt
+  - docs/AGENT_PROGRESS_AND_HANDOFF_BN.md
+- **Commit SHAs:**
+  - Typed FK and accepted evidence guard migration: c9efcb9c0b5d1bc46c20154380a146d0e1e70b26
+  - Domain evidence ID: 924fcb41fdd223d2acb1a227dfa314f3fb704ce7
+  - Repository mapping: 7523c58a9f1dd42b60047741ab91cb44ef3ba3ce
+  - UI accepted-evidence gate: aae5bb1d63ac3400f252703ef3ad9d0a662272eb
+  - Collision audit evidence ID: 820ab9781a5aec69b4409986fee9b6eeaddeb412
+  - Progress handoff: pending
+- **Remaining work:** Evidence review role separation/second-person approval, evidence export package, dispute/chargeback and settlement reversal workflows, and final visual refinement remain.
+- **Blockers / approvals:** Current acceptance uses the existing finance permission gate; no separate approver hierarchy or two-person policy was invented. Collision resolution is still an append-only decision and reversal event; the underlying statement source rows remain immutable.
+- **Next agent task:** Implement Own statement dispute/chargeback case management and controlled settlement reversal integration, using immutable case/event records and evidence links. Never directly edit or delete collection allocations; use approved reversal contracts only. Do not run build/test/check/audit/verification.
