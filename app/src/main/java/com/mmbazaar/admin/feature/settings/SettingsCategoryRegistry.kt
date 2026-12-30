@@ -114,6 +114,7 @@ internal object SettingsCategoryRegistry {
             definition("parent.security.revoke_others", "Revoke other sessions", "Supabase Auth signOut scope=others; current device remains signed in.", ValueType.ACTION, Availability.AVAILABLE, Sensitivity.SENSITIVE, owner = "Identity & Security"),
             definition("parent.security.devices", "Per-device inventory", "Provider does not expose a supported list API for every active session/device.", ValueType.READ_ONLY, Availability.NOT_IMPLEMENTED, Sensitivity.SENSITIVE, owner = "Identity & Security"),
             definition("parent.security.mfa_status", "MFA factor status", "Read-only verified/unverified factor list and current AAL.", ValueType.READ_ONLY, Availability.AVAILABLE, Sensitivity.SENSITIVE, owner = "Identity & Security"),
+            definition("parent.security.audit", "Security action audit", "Immutable app-owned log of session revocation actions with actor and session correlation.", ValueType.READ_ONLY, Availability.AVAILABLE, Sensitivity.SENSITIVE, owner = "Identity & Security"),
             definition("parent.security.mfa_enrollment", "MFA enrollment & recovery", "Enrollment, sign-in challenge, recovery and enforcement need a complete approved recovery policy and sign-in gate.", ValueType.POLICY, Availability.NEEDS_POLICY, Sensitivity.SENSITIVE, owner = "Identity & Security")),
         category("parent.integrations", Scope.PARENT, "Integration Registry",
             "Approved provider, webhook, secret reference, connection health ও retry governance।",
