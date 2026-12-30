@@ -421,3 +421,10 @@
 - Added daily/monthly order-value charts, 7-day comparison, order status distribution, top ordered products, customer repeat/new metrics, expense description ranking and collection-versus-recorded-spend comparison.
 - Revenue, profit/loss, margin, receivables and cash balance/flow are visibly unavailable until source ledgers support reconciled calculations. No financial formula or business policy was invented.
 - No database changes. Build and tests not run under the current owner pause.
+
+
+## 2026-12-30 — Supabase backend dependency repair
+- Applied missing Own Business schema/read-model/ledger migrations to the approved Supabase project, including canonical products, inventory, orders, customer collections, delivery expenses, expenses and paging RPCs.
+- Applied the idempotent collection RPC and Supplier tracking/catalogue visibility RPCs.
+- Fixed malformed migration SQL and added unique conflict indexes required by legacy inventory tables.
+- Full app navigation, role-based access and live data verification remain in progress; no new APK has been built from this backend repair checkpoint.
