@@ -36,8 +36,45 @@ data class SupplierOrderQueueItem(
     }
 }
 
+
+data class SupplierFulfillmentEvidence(
+    val evidenceId: String,
+    val orderId: String,
+    val supplierId: String,
+    val supplierOrderId: String,
+    val evidenceType: String,
+    val fileName: String,
+    val mimeType: String,
+    val byteSize: Long,
+    val sha256: String,
+    val storageObjectPath: String,
+    val note: String,
+    val verifiedAt: String,
+    val uploadedBy: String,
+    val createdAt: String
+)
+
 interface SupplierOrderRepository {
     suspend fun fetchQueue(): List<SupplierOrderQueueItem>
+    suspend fun fetchFulfillmentEvidence(orderId: String, supplierId: String): List<SupplierFulfillmentEvidence> = emptyList()
+
+    suspend fun uploadFulfillmentEvidence(
+        orderId: String,
+        supplierId: String,
+        supplierOrderId: String,
+        fileName: String,
+        mimeType: String,
+        bytes: ByteArray,
+        evidenceType: String,
+        note: String
+    ): SupplierFulfillmentEvidence {
+        throw UnsupportedOperationException("Supplier fulfilment evidence upload is not supported by this repository.")
+    }
+
+    suspend fun createFulfillmentEvidenceSignedUrl(objectPath: String): String {
+        throw UnsupportedOperationException("Supplier fulfilment evidence preview is not supported by this repository.")
+    }
+
     suspend fun updateTrackingDetails(
         orderId: String,
         supplierId: String,
