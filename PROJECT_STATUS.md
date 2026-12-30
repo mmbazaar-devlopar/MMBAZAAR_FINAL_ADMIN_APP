@@ -1431,3 +1431,11 @@ The binding acceptance and autonomous delivery contract is docs/PRODUCTION_READI
 - `team/supplier` synchronized to main with merge commit `f8772ad1f71b858fce1085760937365396c18946`; branch compare confirms 0 behind and no file diff.
 - Remaining dependencies: ResellHat import awaits Admin API-key configuration; immutable supplier commercial checkout snapshots await Backend & Security migration/contract and User App/Website integration; supplier lifecycle writes await approved transition policy and guarded backend contract; COD/adjustment workflows await backend schema and explicit payer/adjustment policy.
 - Device/runtime and live supplier data acceptance remain NOT VERIFIED.
+
+## Supplier overview pagination continuation — 2026-12-30
+
+- Supplier landing-page operational counts now iterate catalogue and supplier-order data in bounded 50-row pages rather than loading all products/orders into a single in-memory list.
+- Product counts are accumulated per page; order counts use the scoped page queue and reject a non-advancing cursor. Order reads remain permission-gated.
+- This is a client-side memory/query-bound improvement only. No schema, business policy, financial treatment or supplier lifecycle mutation changed.
+- Source: `app/src/main/java/com/mmbazaar/admin/SupplierManagementActivity.kt`.
+- Status: CODE COMPLETE / NOT VERIFIED; no tests/build/CI or device/runtime verification initiated.
