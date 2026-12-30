@@ -1420,3 +1420,14 @@ The binding acceptance and autonomous delivery contract is docs/PRODUCTION_READI
 - Added coordination records: `TEAM_TASK_BOARD.md`, `TEAM_LOCKS.md`, `TEAM_HANDOFF.md`.
 - Five scoped branches are provisioned from the orchestration baseline: Own, Supplier, Reseller, Backend/Security and QA/Integration. The newer owner instruction supersedes older main-only/no-branch/no-PR text; team commits go to their assigned branch and are integrated only through reviewed PRs to `main`.
 - ChatGPT chats are invocation-driven and do not remain active in the background. File reservations are advisory, not atomic locks. No feature task was claimed during bootstrap.
+
+
+## Supplier operational reporting continuation — 2026-12-30
+
+- Added an Operational Report action to Supplier Management and a dedicated CSV projection covering supplier profiles, product counts/status/stock/catalogue commercial fields, supplier-order statuses, item quantities and courier/tracking references.
+- The report loads product and order data in bounded 50-row pages, preserves the distinction between no order permission and zero orders, excludes customer PII, and does not present COD, revenue, cash, commission, receivable, delivery-payer or SLA assumptions.
+- Source paths: `SupplierManagementActivity.kt`, `feature/supplier/domain/SupplierOperationalReportCsv.kt`, and `feature/supplier/domain/SupplierOperationalReportCsvTest.kt`.
+- PR #14 merged automatically as `70a97b120c82d24a5da3e09ec3ec45cefb7de874`. Exact-head CI run `52755071863`: Unit tests SUCCESS, Android lint SUCCESS, Debug APK SUCCESS. Artifacts: APK `18241683475`, unit tests `18241658538`, lint `18242836935`.
+- `team/supplier` synchronized to main with merge commit `f8772ad1f71b858fce1085760937365396c18946`; branch compare confirms 0 behind and no file diff.
+- Remaining dependencies: ResellHat import awaits Admin API-key configuration; immutable supplier commercial checkout snapshots await Backend & Security migration/contract and User App/Website integration; supplier lifecycle writes await approved transition policy and guarded backend contract; COD/adjustment workflows await backend schema and explicit payer/adjustment policy.
+- Device/runtime and live supplier data acceptance remain NOT VERIFIED.
