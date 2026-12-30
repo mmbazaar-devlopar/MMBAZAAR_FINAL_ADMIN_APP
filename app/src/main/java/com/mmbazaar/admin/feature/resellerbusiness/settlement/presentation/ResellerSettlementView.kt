@@ -1,19 +1,25 @@
 package com.mmbazaar.admin.feature.resellerbusiness.settlement.presentation
 
+import android.app.AlertDialog
 import android.content.Context
 import android.graphics.Color
+import android.text.InputType
 import android.widget.Button
+import android.widget.EditText
 import android.widget.LinearLayout
 import android.widget.ScrollView
 import android.widget.TextView
 import com.mmbazaar.admin.core.design.AdminDesignTokens
-import com.mmbazaar.admin.feature.resellerbusiness.settlement.domain.ResellerSettlementOverview
+import com.mmbazaar.admin.feature.resellerbusiness.settlement.domain.ResellerSettlementDispute
 import java.math.BigDecimal
 import java.text.DecimalFormat
 
 class ResellerSettlementView(
     context: Context,
-    private val reload: () -> Unit
+    private val reload: () -> Unit,
+    private val submitDispute: (String?,String?,String,String) -> Unit,
+    private val updateDispute: (String,String,String,String) -> Unit,
+    private val canReview: Boolean
 ) : ScrollView(context) {
     private val body = LinearLayout(context).apply {
         orientation = LinearLayout.VERTICAL
@@ -32,7 +38,7 @@ class ResellerSettlementView(
             setTypeface(typeface, android.graphics.Typeface.BOLD)
         })
         body.addView(TextView(context).apply {
-            text = "শুধু Finance অনুমোদিত read-only snapshot। এই স্ক্রিন payable confirm, payout create বা টাকা transfer করে না।"
+            text = "Finance-gated ledger। Dispute review নথিভুক্ত হয়; এই স্ক্রিন payable amount বা payout পরিবর্তন করে না।"
             textSize = 13f
             setTextColor(AdminDesignTokens.light.textSecondary)
             setPadding(0, dp(6), 0, dp(10))
@@ -50,129 +56,166 @@ class ResellerSettlementView(
             state.error != null -> state.error
             else -> state.message.orEmpty()
         }
+        while (body.childCount > 4) body.removeViewAt(4)
         val overview = state.overview ?: return
-        while (body.childCount > 4) body.removeViewAt(3)
         body.addView(metric("Confirmed payable", overview.confirmedPayableTotal))
         body.addView(metric("Outstanding confirmed payable", overview.outstandingConfirmedPayableTotal))
         body.addView(metric("Recorded payout", overview.payoutRecordedTotal))
-        body.addView(TextView(context).apply {
-            text = "রিসেলারভিত্তিক হিসাব"
-            textSize = 17f
-            setTypeface(typeface, android.graphics.Typeface.BOLD)
-            setTextColor(AdminDesignTokens.light.textPrimary)
-            setPadding(0, dp(16), 0, dp(8))
-        })
-        if (overview.resellers.isEmpty()) {
-            body.addView(TextView(context).apply {
-                text = "এখনও কোনো payable বা payout record নেই।"
-                setTextColor(AdminDesignTokens.light.textSecondary)
-            })
-        }
+        body.addView(sectionTitle("রিসেলারভিত্তিক হিসাব"))
+        if (overview.resellers.isEmpty()) body.addView(label("এখনও কোনো payable বা payout record নেই।"))
         overview.resellers.forEach { row ->
-            val card = LinearLayout(context).apply {
-                orientation = LinearLayout.VERTICAL
-                setPadding(dp(12), dp(10), dp(12), dp(10))
-                setBackgroundColor(Color.WHITE)
-            }
-            card.addView(TextView(context).apply {
-                text = row.businessName + (if (row.phone.isBlank()) "" else " · " + row.phone)
-                textSize = 15f
-                setTypeface(typeface, android.graphics.Typeface.BOLD)
-                setTextColor(AdminDesignTokens.light.textPrimary)
-            })
-            card.addView(TextView(context).apply {
-                text = "Confirmed payable: ৳${money.format(row.confirmedPayableTotal)}" +
-                    "\nAllocated to payable: ৳${money.format(row.allocatedToConfirmedPayables)}" +
-                    "\nOutstanding: ৳${money.format(row.outstandingConfirmedPayable)}" +
-                    "\nRecorded payout: ৳${money.format(row.payoutRecordedTotal)}" +
-                    "\nPayout not allocated: ৳${money.format(row.payoutUnallocatedTotal)}" +
-                    "\nUnconfirmed margin snapshot (not payable): ৳${money.format(row.unconfirmedMarginSnapshotTotal)}" +
-                    (if (row.overallocatedConfirmedPayable > BigDecimal.ZERO)
-                        "\nAllocation exceeds payable: ৳${money.format(row.overallocatedConfirmedPayable)}"
-                    else "")
-                textSize = 13f
-                setTextColor(AdminDesignTokens.light.textSecondary)
-                setPadding(0, dp(6), 0, 0)
-            })
-            body.addView(card, LinearLayout.LayoutParams(-1, -2).apply { bottomMargin = dp(8) })
+            val card = card()
+            card.addView(title(row.businessName + if (row.phone.isBlank()) "" else " · " + row.phone))
+            card.addView(label(
+                "Confirmed payable: ৳${money.format(row.confirmedPayableTotal)}" +
+                "\nAllocated: ৳${money.format(row.allocatedToConfirmedPayables)}" +
+                "\nOutstanding: ৳${money.format(row.outstandingConfirmedPayable)}" +
+                "\nRecorded payout: ৳${money.format(row.payoutRecordedTotal)}" +
+                "\nPayout not allocated: ৳${money.format(row.payoutUnallocatedTotal)}" +
+                "\nUnconfirmed margin snapshot (not payable): ৳${money.format(row.unconfirmedMarginSnapshotTotal)}" +
+                if (row.overallocatedConfirmedPayable > BigDecimal.ZERO)
+                    "\nAllocation exceeds payable: ৳${money.format(row.overallocatedConfirmedPayable)}" else ""
+            ))
+            body.addView(card)
         }
-        body.addView(TextView(context).apply {
-            text = "Payable records: ${overview.payableRecordCount}" +
-                (if (overview.payablesTruncated) " · সর্বশেষ ৫০০টি দেখানো হয়েছে" else "") +
-                "\nPayout records: ${overview.payoutRecordCount}" +
-                (if (overview.payoutsTruncated) " · সর্বশেষ ৫০০টি দেখানো হয়েছে" else "") +
-                "\nGenerated: ${overview.generatedAt}"
-            textSize = 12f
-            setTextColor(AdminDesignTokens.light.textSecondary)
-            setPadding(0, dp(12), 0, 0)
-        })
-
-        body.addView(TextView(context).apply {
-            text = "সাম্প্রতিক payable records"
-            textSize = 17f
-            setTypeface(typeface, android.graphics.Typeface.BOLD)
-            setTextColor(AdminDesignTokens.light.textPrimary)
-            setPadding(0, dp(16), 0, dp(8))
-        })
+        body.addView(label(
+            "Payable records: ${overview.payableRecordCount}" +
+            (if (overview.payablesTruncated) " · সর্বশেষ ৫০০টি" else "") +
+            "\nPayout records: ${overview.payoutRecordCount}" +
+            (if (overview.payoutsTruncated) " · সর্বশেষ ৫০০টি" else "") +
+            "\nGenerated: ${overview.generatedAt}"
+        ))
+        body.addView(sectionTitle("Payable records"))
         overview.payables.take(40).forEach { payable ->
-            body.addView(TextView(context).apply {
-                text = "Order ${payable.orderId} · ${if (payable.payableConfirmed) "CONFIRMED" else "UNCONFIRMED"}" +
-                    "\nSnapshot: ৳${money.format(payable.marginSnapshotAmount)} · Allocated: ৳${money.format(payable.allocatedAmount)}" +
-                    "\nRemaining: ৳${money.format(payable.remainingAmount)}" +
-                    (if (payable.note.isBlank()) "" else "\nNote: ${payable.note}") +
-                    "\nRecord: ${payable.id}"
-                textSize = 12f
-                setTextColor(AdminDesignTokens.light.textSecondary)
-                setPadding(dp(10), dp(8), dp(10), dp(8))
-                setBackgroundColor(Color.WHITE)
-            }, LinearLayout.LayoutParams(-1, -2).apply { bottomMargin = dp(5) })
-        }
-        body.addView(TextView(context).apply {
-            text = "সাম্প্রতিক payout records"
-            textSize = 17f
-            setTypeface(typeface, android.graphics.Typeface.BOLD)
-            setTextColor(AdminDesignTokens.light.textPrimary)
-            setPadding(0, dp(16), 0, dp(8))
-        })
-        overview.payouts.take(40).forEach { payout ->
-            body.addView(TextView(context).apply {
-                text = "৳${money.format(payout.amount)} · ${payout.method.ifBlank { "Method not specified" }}" +
-                    "\nReference: ${payout.transactionReference.ifBlank { "Not provided" }}" +
-                    "\nAllocated: ৳${money.format(payout.allocatedAmount)} · Unallocated: ৳${money.format(payout.unallocatedAmount)}" +
-                    "\nPaid at: ${payout.paidAt}" +
-                    (if (payout.note.isBlank()) "" else "\nNote: ${payout.note}") +
-                    "\nPayout ID: ${payout.id}"
-                textSize = 12f
-                setTextColor(AdminDesignTokens.light.textSecondary)
-                setPadding(dp(10), dp(8), dp(10), dp(8))
-                setBackgroundColor(Color.WHITE)
-            }, LinearLayout.LayoutParams(-1, -2).apply { bottomMargin = dp(5) })
-        }
-
-        if (overview.payables.any { !it.payableConfirmed }) {
-            body.addView(TextView(context).apply {
-                text = "Pending policy/owner confirmation: unconfirmed margin snapshots are excluded from outstanding payable totals."
-                textSize = 12f
-                setTextColor(AdminDesignTokens.light.textSecondary)
-                setPadding(0, dp(8), 0, 0)
+            val card = card()
+            card.addView(title("Order ${payable.orderId} · ${if (payable.payableConfirmed) "CONFIRMED" else "UNCONFIRMED"}"))
+            card.addView(label(
+                "Snapshot: ৳${money.format(payable.marginSnapshotAmount)} · Allocated: ৳${money.format(payable.allocatedAmount)}" +
+                "\nRemaining: ৳${money.format(payable.remainingAmount)}" +
+                (if (payable.note.isBlank()) "" else "\nNote: ${payable.note}") +
+                "\nRecord: ${payable.id}"
+            ))
+            card.addView(Button(context).apply {
+                text = "এই payable নিয়ে dispute"; isAllCaps = false
+                setOnClickListener { showDisputeDialog(payable.id,null) }
             })
+            body.addView(card)
         }
+        body.addView(sectionTitle("Payout records"))
+        overview.payouts.take(40).forEach { payout ->
+            val card = card()
+            card.addView(title("৳${money.format(payout.amount)} · ${payout.method.ifBlank { "Method not specified" }}"))
+            card.addView(label(
+                "Reference: ${payout.transactionReference.ifBlank { "Not provided" }}" +
+                "\nAllocated: ৳${money.format(payout.allocatedAmount)} · Unallocated: ৳${money.format(payout.unallocatedAmount)}" +
+                "\nPaid at: ${payout.paidAt}" +
+                (if (payout.note.isBlank()) "" else "\nNote: ${payout.note}") +
+                "\nPayout ID: ${payout.id}"
+            ))
+            card.addView(Button(context).apply {
+                text = "এই payout নিয়ে dispute"; isAllCaps = false
+                setOnClickListener { showDisputeDialog(null,payout.id) }
+            })
+            body.addView(card)
+        }
+        body.addView(sectionTitle("Settlement dispute queue"))
+        val disputes = state.disputes?.disputes.orEmpty()
+        if (disputes.isEmpty()) body.addView(label("কোনো settlement dispute জমা হয়নি।"))
+        disputes.forEach { dispute ->
+            val card = card()
+            card.addView(title("${dispute.subject} · ${dispute.status.uppercase()}"))
+            card.addView(label(
+                "Reseller: ${dispute.resellerName}" +
+                "\nTarget: ${if (dispute.payableId.isNotBlank()) "Payable ${dispute.payableId}" else "Payout ${dispute.payoutId}"}" +
+                "\nClaim: ${dispute.description}" +
+                (if (dispute.resolutionNote.isBlank()) "" else "\nDecision: ${dispute.resolutionNote}") +
+                "\nSubmitted: ${dispute.createdAt}"
+            ))
+            dispute.events.forEach { event ->
+                card.addView(label(
+                    "• ${event.eventType}: ${event.previousStatus} → ${event.newStatus} · ${event.createdAt}" +
+                    (if (event.note.isBlank()) "" else "\n${event.note}")
+                ))
+            }
+            if (canReview && dispute.status == "open") {
+                card.addView(Button(context).apply {
+                    text = "Review শুরু"; isAllCaps = false
+                    setOnClickListener { updateDispute(dispute.id,dispute.status,"under_review","") }
+                })
+            }
+            if (canReview && dispute.status in setOf("open","under_review")) {
+                card.addView(Button(context).apply {
+                    text = "Resolve"; isAllCaps = false
+                    setOnClickListener { showDecisionDialog(dispute,"resolved") }
+                })
+                card.addView(Button(context).apply {
+                    text = "Reject"; isAllCaps = false
+                    setOnClickListener { showDecisionDialog(dispute,"rejected") }
+                })
+            }
+            body.addView(card)
+        }
+        if (state.disputes?.truncated == true) body.addView(label("সর্বশেষ ৫০০টি dispute দেখানো হয়েছে।"))
     }
 
-    private fun metric(title: String, value: BigDecimal) = LinearLayout(context).apply {
-        orientation = LinearLayout.VERTICAL
-        setPadding(dp(12), dp(10), dp(12), dp(10))
-        setBackgroundColor(Color.WHITE)
-        addView(TextView(context).apply {
-            text = title; textSize = 12f
-            setTextColor(AdminDesignTokens.light.textSecondary)
-        })
+    private fun showDisputeDialog(payableId: String?, payoutId: String?) {
+        val layout = LinearLayout(context).apply {
+            orientation = LinearLayout.VERTICAL
+            setPadding(dp(18),dp(8),dp(18),0)
+        }
+        val subject = EditText(context).apply { hint = "Dispute-এর বিষয়"; maxLines = 2 }
+        val description = EditText(context).apply {
+            hint = "সমস্যার বিস্তারিত লিখুন"
+            inputType = InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_FLAG_MULTI_LINE
+            minLines = 4
+        }
+        layout.addView(subject)
+        layout.addView(description)
+        AlertDialog.Builder(context).setTitle("Settlement dispute জমা")
+            .setView(layout)
+            .setNegativeButton("বাতিল",null)
+            .setPositiveButton("জমা দিন") { _,_ ->
+                submitDispute(payableId,payoutId,subject.text.toString(),description.text.toString())
+            }.show()
+    }
+
+    private fun showDecisionDialog(dispute: ResellerSettlementDispute, decision: String) {
+        val reason = EditText(context).apply {
+            hint = "সিদ্ধান্তের কারণ (কমপক্ষে ৪ অক্ষর)"
+            inputType = InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_FLAG_MULTI_LINE
+            minLines = 3
+        }
+        AlertDialog.Builder(context).setTitle(if (decision=="resolved") "Dispute resolve" else "Dispute reject")
+            .setView(reason)
+            .setNegativeButton("বাতিল",null)
+            .setPositiveButton("সিদ্ধান্ত সংরক্ষণ") { _,_ ->
+                updateDispute(dispute.id,dispute.status,decision,reason.text.toString())
+            }.show()
+    }
+
+    private fun metric(title: String, value: BigDecimal) = card().apply {
+        addView(label(title))
         addView(TextView(context).apply {
             text = "৳" + money.format(value); textSize = 19f
             setTextColor(AdminDesignTokens.light.textPrimary)
-            setTypeface(typeface, android.graphics.Typeface.BOLD)
+            setTypeface(typeface,android.graphics.Typeface.BOLD)
         })
-    }.also { it.layoutParams = LinearLayout.LayoutParams(-1, -2).apply { bottomMargin = dp(8) } }
+    }
 
-    private fun dp(value: Int) = (value * resources.displayMetrics.density).toInt()
+    private fun sectionTitle(value: String) = title(value).apply { setPadding(0,dp(16),0,dp(8)) }
+    private fun title(value: String) = TextView(context).apply {
+        text=value;textSize=16f;setTypeface(typeface,android.graphics.Typeface.BOLD)
+        setTextColor(AdminDesignTokens.light.textPrimary)
+    }
+    private fun label(value: String) = TextView(context).apply {
+        text=value;textSize=13f;setTextColor(AdminDesignTokens.light.textSecondary)
+        setPadding(0,dp(5),0,dp(5))
+    }
+    private fun card() = LinearLayout(context).apply {
+        orientation=LinearLayout.VERTICAL
+        setPadding(dp(12),dp(10),dp(12),dp(10))
+        setBackgroundColor(Color.WHITE)
+        layoutParams=LinearLayout.LayoutParams(-1,-2).apply { bottomMargin=dp(8) }
+    }
+    private fun dp(value: Int) = (value*resources.displayMetrics.density).toInt()
 }
