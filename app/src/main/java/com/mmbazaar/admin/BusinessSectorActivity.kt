@@ -65,8 +65,7 @@ class BusinessSectorActivity : Activity() {
         val canSupplierProducts = AdminAccessPolicy.allows(current, AdminAction.MANAGE_PRODUCTS)
         val canSupplierOrders = AdminAccessPolicy.allows(current, AdminAction.MANAGE_ORDERS)
         val canSupplier = canSupplierProducts || canSupplierOrders
-        val canReseller = current is AdminPrincipal.AdminAccount &&
-            AdminAccessPolicy.allows(current, AdminAction.MANAGE_SETTINGS)
+        val canReseller = AdminAccessPolicy.allows(current, AdminAction.ACCESS_RESELLER)
         val canAdminTools = AdminAccessPolicy.allows(current, AdminAction.MANAGE_STAFF) ||
             AdminAccessPolicy.allows(current, AdminAction.VIEW_ACTIVITY)
 
