@@ -58,5 +58,5 @@ Append new entries in reverse chronological order. Do not use this file as a sub
 - Change: adds one permissive SELECT-only policy requiring `uid = (select auth.uid())` and `is_active IS TRUE`. Existing Admin policy remains unchanged. No grants, table data, staff mutation policies, sector tables, Android files, or production settings changed.
 - Security expectation: active staff can read their own row only; inactive staff, other staff rows, and users without a staff row see no rows. INSERT/UPDATE/DELETE remain blocked for non-Admins because the existing Admin-only ALL policy remains the only write policy.
 - Checks: migration source statically reviewed against live table columns and policy inventory. PostgreSQL RLS positive/negative runtime tests NOT RUN; no disposable database runner is available in this environment. Live migration NOT APPLIED. QA must verify active-own, inactive-own, other-user, no-staff-user and non-Admin mutation-denial cases before merge/deployment.
-- PR: pending.
+- PR: https://github.com/mmbazaar-devlopar/MMBAZAAR_FINAL_ADMIN_APP/pull/6 (OPEN; current branch head is updated by coordination follow-up commits).
 - Next owner action: Chat 5 review migration and require disposable PostgreSQL/Supabase RLS tests before merge. Do not apply to production until those gates pass.
