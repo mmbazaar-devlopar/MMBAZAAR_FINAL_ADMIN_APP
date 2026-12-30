@@ -121,21 +121,26 @@ class OwnOrderIntakeController(
         if (method.isBlank() || method.length > 40) return fail("পেমেন্ট মাধ্যম নির্বাচন করুন।")
         if (current.lines.isEmpty()) return fail("অর্ডারে অন্তত একটি Own পণ্য যোগ করুন।")
 
-        val request = current.retryRequest ?: OwnManualOrderRequest(
-            idempotencyKey = UUID.randomUUID().toString(),
-            customerName = name,
-            phone = normalizedPhone,
-            address = normalizedAddress,
-            notes = normalizedNotes,
-            paymentMethod = method,
-            items = current.lines.toList()
-        )
-        if (current.retryRequest != null &&
-            (request.customerName != name || request.phone != normalizedPhone ||
-                request.address != normalizedAddress || request.notes != normalizedNotes ||
-                request.paymentMethod != method || request.items != current.lines)
-        ) {
-            return fail("নতুন তথ্যের জন্য ফর্ম পরিবর্তিত হয়েছে। নিরাপদে নতুন অর্ডার তৈরি করতে আবার Submit করুন।")
+        val previousRequest = current.retryRequest
+        val requestMatchesPrevious = previousRequest != null &&
+            previousRequest.customerName == name &&
+            previousRequest.phone == normalizedPhone &&
+            previousRequest.address == normalizedAddress &&
+            previousRequest.notes == normalizedNotes &&
+            previousRequest.paymentMethod == method &&
+            previousRequest.items == current.lines
+        val request = if (requestMatchesPrevious) {
+            requireNotNull(previousRequest)
+        } else {
+            OwnManualOrderRequest(
+                idempotencyKey = UUID.randomUUID().toString(),
+                customerName = name,
+                phone = normalizedPhone,
+                address = normalizedAddress,
+                notes = normalizedNotes,
+                paymentMethod = method,
+                items = current.lines.toList()
+            )
         }
 
         mutableState.value = current.copy(submitting = true, error = null, retryRequest = request)
