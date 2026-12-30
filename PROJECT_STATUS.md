@@ -4,7 +4,7 @@
 
 - Refocused the Own Business dashboard on business monitoring only: live product and inventory metrics, product-status chart and Own order summary remain; dashboard-level management shortcuts were removed.
 - Added a three-line management menu button at the upper-right of the Own Business workspace header. Product, stock, purchase, order, customer and Finance destinations are shown only when the current Admin principal has the corresponding permission; sector switch and sign-out remain available in the menu.
-- Existing screen controllers and data sources were preserved. Source is NOT VERIFIED; no build or device checks were run.
+- Existing screen controllers and data sources were preserved. Source unit tests, Android lint and debug APK build passed in CI run 52721858738; device/runtime and live migration/RPC behavior remain NOT VERIFIED.
 
 
 ## 0. Current owner execution directive (2026-12-30)
@@ -16,7 +16,7 @@
 - Continue from the active tracker/checkpoint without repeating broad audits or sending tiny progress reports.
 - Preserve backend security, sector separation, confirmed business rules, production data and approval boundaries.
 
-**Last updated:** 2026-12-29  
+**Last updated:** 2026-12-30  
 **Target repository:** `mmbazaar-devlopar/MMBAZAAR_FINAL_ADMIN_APP`  
 **Write branch:** `main` only
 
@@ -37,7 +37,7 @@
 
 ## 2. Current feature and financial checkpoint
 
-- Dashboard (OWN-001): **UI CODE COMPLETE / NOT VERIFIED**. Rebuilt the Own workspace landing page with a branded hero, compact actions, four live KPI cards (active products, stock units, stock valuation, zero-stock products), a data-driven active/inactive product chart, and a dedicated complete-Own-order summary panel. All figures use existing Own product, inventory and Own-attributed order repositories only; mixed/unclassified orders remain excluded. Stored order total is not Cash Received or Revenue. Customer counts, verified sales recognition, popular items and full financial analytics remain open. Stock valuation is sourced from the existing Own inventory snapshot. The order-summary RPC migration 20261229158000 remains unapplied, so order metrics may correctly show unavailable until the approved migration gate is cleared. Source remains NOT VERIFIED; no build/tests run.
+- Dashboard (OWN-001): **UI CODE COMPLETE / NOT VERIFIED**. Rebuilt the Own workspace landing page with a branded hero, compact actions, four live KPI cards (active products, stock units, stock valuation, zero-stock products), a data-driven active/inactive product chart, and a dedicated complete-Own-order summary panel. All figures use existing Own product, inventory and Own-attributed order repositories only; mixed/unclassified orders remain excluded. Stored order total is not Cash Received or Revenue. Customer counts, verified sales recognition, popular items and full financial analytics remain open. Stock valuation is sourced from the existing Own inventory snapshot. The order-summary RPC migration 20261229158000 remains unapplied, so order metrics may correctly show unavailable until the approved migration gate is cleared. Source unit tests, Android lint and debug APK build passed in CI run 52721858738; dashboard-specific device/runtime and pending live migration/RPC behavior remain NOT VERIFIED.
 - Supplier Management: profile CRUD, isolated sector routing, supplier markup configuration, ResellHat API-key setup UI and server-side credential storage **CODE COMPLETE / NOT VERIFIED**. The approved Supabase project has the private credential table/RPCs applied; ResellHat API key is not yet configured. Agreement-dependent settlement configuration remains BLOCKED on verified supplier agreements.
 - Supplier Catalogue (SUP-002): filters/search/sort, HTTPS image previews, CSV, 50-row paging, product visibility controls, ResellHat API-key setup and sync actions **CODE COMPLETE / NOT VERIFIED**. ResellHat Edge Function is deployed ACTIVE v3 in the approved Supabase project; its undefined-variable credential check and duplicate external-ID batch issue are fixed. Integration migrations `20261229160000`, `20261229160010`, and `20261229160020` are applied. Live database currently has 0 supplier profiles, 0 supplier products and no ResellHat API credential, so product import awaits Admin configuration of the ResellHat API key through Supplier Catalogue. Migration `20261229159500` (commercial pricing/delivery-charge contract) remains unapplied; order-time commercial snapshots and shared User App/Website checkout exposure remain incomplete.
 - Orders: **CODE COMPLETE / NOT VERIFIED** for read-only list/detail/report; mutation workflows remain blocked by unsafe delete/refund semantics.
@@ -79,7 +79,7 @@ A missing source feature remains required if present in Target scope. Do not bli
 - Own Finance expenses use a dedicated own_business.expenses ledger contract; Own collection history is filtered to complete all-Own orders only.
 - Own Orders now has a read-only product-ID-attributed queue, details, search, status filters and CSV. Mixed/unclassified baskets are excluded.
 - Own Customers has a separate order-derived contact directory with search, pagination and CSV; it is not an identity master.
-- Pending Own migrations 20261229150000 through 20261229159400 are not applied to live Supabase. No live schema/data changes were made. All affected code remains NOT VERIFIED; tests/builds/lint/device checks remain paused by owner instruction.
+- Pending Own migrations 20261229150000 through 20261229159400 are not applied to live Supabase. No live schema/data changes were made. Source CI now passes (run 52721858738); live schema/RPC integration and device/runtime behavior remain NOT VERIFIED.
 
 ## 5. Documentation updated in this session
 
@@ -109,7 +109,7 @@ All writes were made sequentially to Target `main`, using freshly fetched file S
 - Orders: read-only list/detail/report code complete; unsafe status/refund/delete mutations remain blocked.
 - Other capability groups: source classification and detailed source-to-target mapping remain NOT AUDITED / NOT CLASSIFIED until current source/backend inspection.
 - Reseller fulfillment and settlement: BLOCKED where unresolved business decisions are required.
-- Application implementation: ongoing. Build and runtime verification are paused by owner instruction; all recent code remains NOT VERIFIED.
+- Application implementation: ongoing. Routine unit tests, lint and debug APK builds are authorized and run in parallel CI. Device/runtime and production integration remain unverified until evidence exists.
 
 ## 6. Verification
 
@@ -133,7 +133,7 @@ Not performed:
 
 1. SUP-005 COD, staff/customer identity writes, Own sales/delivery mutations and Reseller workflows remain blocked by absent contracts or unresolved owner policy; do not invent backend or business rules.
 2. CORE-001/002/003/004 and XSEC-001 safe code slices are implemented and documented; all remain NOT VERIFIED under the owner instruction.
-3. XSEC-002 integration/security/regression is paused with all builds/tests/verification. Do not run those tasks until the owner changes the instruction.
+3. XSEC-002 integration/security/regression remains NOT AUDITED. Routine unit tests, lint and debug builds are authorized; inspect the next scoped capability and run CI. Production migrations, destructive operations and release publication remain approval-gated.
 4. Continue only if a new safe code-only capability is identified from the tracker; do not repeat completed source audits.
 
 ## 8. Completion statement
