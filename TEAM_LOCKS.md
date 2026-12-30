@@ -22,6 +22,6 @@ This is an advisory file-reservation ledger, not a transactional mutex. Before e
 
 | Team | Task | Branch | Exact paths | State / release condition |
 |---|---|---|---|---|
-| Chat 5 QA & Integration | QA-GOV-002: establish UI/UX & Design Governance | `team/qa-integration` | `docs/MULTI_CHAT_ORCHESTRATION.md`, `TEAM_TASK_BOARD.md`, `TEAM_LOCKS.md`, `TEAM_HANDOFF.md` | IN PROGRESS; release after governance PR merges and main is verified |
+| Chat 5 QA & Integration | QA-INT-003: cross-team PR/CI/divergence review and integration follow-up | `team/qa-integration` | `TEAM_TASK_BOARD.md`, `TEAM_LOCKS.md`, `TEAM_HANDOFF.md` | IN PROGRESS; release after follow-up QA PR merges and main is verified |
 
 Remove/release reservations immediately after merge or task abandonment.
