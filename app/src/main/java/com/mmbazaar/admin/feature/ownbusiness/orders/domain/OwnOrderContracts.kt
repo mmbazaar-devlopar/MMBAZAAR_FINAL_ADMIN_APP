@@ -107,6 +107,7 @@ data class OwnOrderStockOperationResult(
 data class OwnCustomerCollectionRecordRequest(
     val requestId: String,
     val amount: BigDecimal,
+    val paymentChannel: String,
     val method: String,
     val transactionReference: String,
     val note: String
@@ -166,6 +167,7 @@ data class OwnRefundCollectionEligibility(
     val collectionId: String,
     val amountCollected: BigDecimal,
     val method: String,
+    val paymentChannel: String,
     val transactionReference: String,
     val receivedAt: String,
     val refundedAmount: BigDecimal,
@@ -178,6 +180,7 @@ data class OwnCustomerRefundRecord(
     val collectionId: String,
     val amount: BigDecimal,
     val method: String,
+    val paymentChannel: String,
     val transactionReference: String,
     val reason: String,
     val recordedBy: String,
@@ -196,6 +199,7 @@ data class OwnCustomerRefundRequest(
     val collectionId: String,
     val amount: BigDecimal,
     val method: String,
+    val paymentChannel: String,
     val transactionReference: String,
     val reason: String
 )
