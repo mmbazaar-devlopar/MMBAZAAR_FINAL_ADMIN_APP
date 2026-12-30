@@ -167,6 +167,62 @@ class SupabaseResellerSettlementRepository(
         )
     }
 
+
+    suspend fun uploadPayoutEvidenceFile(
+        payoutId: String,
+        fileName: String,
+        mimeType: String,
+        bytes: ByteArray
+    ): String {
+        require(bytes.isNotEmpty() && bytes.size <= 10 * 1024 * 1024) { "Evidence file ১০ MB-এর মধ্যে হতে হবে।" }
+        require(mimeType in setOf("application/pdf","image/jpeg","image/png","image/webp")) {
+            "শুধু PDF, JPEG, PNG অথবা WebP evidence গ্রহণযোগ্য।"
+        }
+        val safeName = fileName.substringAfterLast('/').substringAfterLast('\\')
+            .replace(Regex("[^A-Za-z0-9._-]"), "_")
+            .take(80).ifBlank { "evidence" }
+        val objectPath = "reseller-payouts/$payoutId/${java.util.UUID.randomUUID()}-$safeName"
+        val encodedPath = objectPath.split('/').joinToString("/") {
+            java.net.URLEncoder.encode(it, "UTF-8").replace("+", "%20")
+        }
+        val response = gateway.executeAuthenticated(
+            AuthenticatedSupabaseRequest(
+                method = "POST",
+                pathAndQuery = "/storage/v1/object/reseller-payout-evidence/$encodedPath",
+                headers = mapOf(
+                    "Content-Type" to mimeType,
+                    "x-upsert" to "false",
+                    "cache-control" to "private, max-age=0"
+                ),
+                bodyBytes = bytes
+            )
+        )
+        if (response.statusCode !in 200..299) {
+            throw SupabaseHttpException(response.statusCode, "Private evidence upload সম্পন্ন হয়নি (HTTP ${response.statusCode})।")
+        }
+        return objectPath
+    }
+
+    suspend fun createPayoutEvidenceSignedUrl(objectPath: String): String {
+        require(objectPath.startsWith("reseller-payouts/") && !objectPath.contains(".."))
+        val encodedPath = objectPath.split('/').joinToString("/") {
+            java.net.URLEncoder.encode(it, "UTF-8").replace("+", "%20")
+        }
+        val response = gateway.executeAuthenticated(
+            AuthenticatedSupabaseRequest(
+                method = "POST",
+                pathAndQuery = "/storage/v1/object/sign/reseller-payout-evidence/$encodedPath",
+                body = JSONObject().put("expiresIn", 120).toString()
+            )
+        )
+        if (response.statusCode !in 200..299) {
+            throw SupabaseHttpException(response.statusCode, "Evidence-এর temporary access link তৈরি হয়নি।")
+        }
+        val signed = JSONObject(response.body).optString("signedURL")
+        require(signed.isNotBlank()) { "Storage signed URL response is incomplete." }
+        return signed
+    }
+
     suspend fun registerPayoutEvidence(
         payoutId: String,
         evidenceType: String,
