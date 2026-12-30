@@ -4,6 +4,7 @@ import com.mmbazaar.admin.core.design.AdminDesignTokens
 
 import android.app.Activity
 import android.app.AlertDialog
+import android.content.Intent
 import android.graphics.Color
 import android.graphics.Typeface
 import android.graphics.drawable.GradientDrawable
@@ -23,6 +24,7 @@ import com.mmbazaar.admin.core.security.AdminAction
 import com.mmbazaar.admin.feature.supplier.domain.SupplierEarnedProfit
 import com.mmbazaar.admin.feature.supplier.domain.SupplierFinanceCandidate
 import com.mmbazaar.admin.feature.supplier.domain.SupplierFinanceSnapshot
+import com.mmbazaar.admin.feature.supplier.domain.SupplierFinanceCsvExport
 import com.mmbazaar.admin.feature.supplier.domain.SupplierRemittance
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -75,6 +77,7 @@ class SupplierFinanceActivity : Activity() {
         val actions = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL }
         actions.addView(button("ফিরে যান") { finish() }, LinearLayout.LayoutParams(0, dp(44), 1f))
         actions.addView(button("রিফ্রেশ") { load() }, LinearLayout.LayoutParams(0, dp(44), 1f))
+        actions.addView(button("CSV রিপোর্ট") { shareFinanceReport() }, LinearLayout.LayoutParams(0, dp(44), 1f))
         root.addView(actions)
         status = text("Finance ledger লোড হচ্ছে…", 13f, MUTED)
         root.addView(status)
@@ -105,6 +108,20 @@ class SupplierFinanceActivity : Activity() {
         }
     }
 
+    private fun shareFinanceReport() {
+        val current = snapshot
+        if (current == null) {
+            status.text = "রিপোর্ট তৈরির আগে Finance ledger লোড করুন।"
+            return
+        }
+        val csv = SupplierFinanceCsvExport.toCsv(current)
+        val send = Intent(Intent.ACTION_SEND).apply {
+            type = "text/csv"
+            putExtra(Intent.EXTRA_SUBJECT, "MM BAZAAR Supplier Finance Report")
+            putExtra(Intent.EXTRA_TEXT, csv)
+        }
+        startActivity(Intent.createChooser(send, "Supplier Finance রিপোর্ট শেয়ার করুন"))
+    }
     private fun render(data: SupplierFinanceSnapshot) {
         body.removeAllViews()
         val supplierNames = data.suppliers.associate { it.id to it.name }
