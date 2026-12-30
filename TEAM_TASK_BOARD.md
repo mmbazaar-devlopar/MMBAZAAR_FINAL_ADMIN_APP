@@ -8,7 +8,7 @@
 
 | Team / Chat | Assigned branch | Current task | State | Claimed files | Handoff / PR |
 |---|---|---|---|---|---|
-| Own Business / 1 | `team/own-business` | OWN-001: recent Own orders panel implemented; awaiting PR review | REVIEW (2026-12-30 16:30 Asia/Dhaka) | `app/src/main/java/com/mmbazaar/admin/feature/ownbusiness/dashboard/domain/OwnDashboardSnapshot.kt`; `app/src/main/java/com/mmbazaar/admin/feature/ownbusiness/dashboard/presentation/OwnDashboardView.kt` | PR #1: https://github.com/mmbazaar-devlopar/MMBAZAAR_FINAL_ADMIN_APP/pull/1 (draft) |
+| Own Business / 1 | `team/own-business` | OWN-001 follow-up: correct anonymous-customer grouping and authoritative repeat-customer count in dashboard analytics | IN PROGRESS (2026-12-30 16:31 Asia/Dhaka) | `app/src/main/java/com/mmbazaar/admin/feature/ownbusiness/dashboard/domain/OwnDashboardSnapshot.kt`; `app/src/test/java/com/mmbazaar/admin/feature/ownbusiness/dashboard/domain/OwnDashboardSnapshotTest.kt` | Own-only domain change; PR #1 remains separate and draft; hand off new commit in updated PR/branch |
 | Supplier / 2 | `team/supplier` | Select earliest incomplete unblocked Supplier capability from tracker | AVAILABLE | None | None |
 | Reseller / 3 | `team/reseller` | Resume RES-COL-001 acceptance tests and collection contract verification, then next unblocked Reseller capability | AVAILABLE | None | None |
 | Backend & Security / 4 | `team/backend-security` | Review Reseller collection migration/RPC/RLS and identify next backend-owned task | AVAILABLE | None | None |
