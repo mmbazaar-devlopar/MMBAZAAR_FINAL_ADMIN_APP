@@ -499,17 +499,18 @@ class OwnBusinessWorkspaceActivity : Activity() {
                     returnId: String,
                     collectionId: String,
                     amount: java.math.BigDecimal,
+                    paymentChannel: String,
                     method: String,
                     transactionReference: String,
                     reason: String
                 ) = ordersController.recordCustomerRefund(
-                    orderId, returnId, collectionId, amount, method, transactionReference, reason
+                    orderId, returnId, collectionId, amount, paymentChannel, method, transactionReference, reason
                 )
                 override fun recordCustomerCollection(
-                    orderId: String, amount: String, method: String,
+                    orderId: String, amount: String, paymentChannel: String, method: String,
                     transactionReference: String, note: String
                 ) = ordersController.recordCustomerCollection(
-                    orderId, amount, method, transactionReference, note
+                    orderId, amount, paymentChannel, method, transactionReference, note
                 )
             }
         )
