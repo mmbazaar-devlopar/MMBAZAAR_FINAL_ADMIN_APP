@@ -132,8 +132,20 @@ class SupabaseResellerSettlementRepository(
     }
 
 
-    suspend fun loadEvidenceReviewPolicy(): ResellerPayoutEvidenceReviewPolicy {
-        val root = JSONObject(rpc("admin_get_reseller_payout_evidence_review_policy", "{}"))
+    suspend fun loadEvidenceReviewPolicy(
+        offset: Int = 0,
+        limit: Int = 50,
+        status: String = "all",
+        search: String = ""
+    ): ResellerPayoutEvidenceReviewPolicy {
+        require(offset >= 0 && limit in 1..100)
+        require(status in setOf("all","submitted","accepted","rejected"))
+        val root = JSONObject(rpc("admin_get_reseller_payout_evidence_review_policy", JSONObject()
+            .put("p_offset", offset)
+            .put("p_limit", limit)
+            .put("p_status", status)
+            .put("p_search", search.trim().take(120))
+            .toString()))
         val days = root.opt("review_after_days")
         return ResellerPayoutEvidenceReviewPolicy(
             configured = root.optBoolean("configured"),
@@ -144,6 +156,11 @@ class SupabaseResellerSettlementRepository(
             changeReason = root.optString("change_reason"),
             generatedAt = root.optString("generated_at"),
             notice = root.optString("policy_notice"),
+            reviewQueueOffset = root.optInt("review_queue_offset", offset),
+            reviewQueueLimit = root.optInt("review_queue_limit", limit),
+            reviewQueueHasMore = root.optBoolean("review_queue_has_more"),
+            reviewStatusFilter = root.optString("review_status_filter", status),
+            reviewSearch = root.optString("review_search", search),
             reviewQueue = root.optJSONArray("review_queue")?.let { queue ->
                 (0 until queue.length()).map { index ->
                     val row = queue.getJSONObject(index)
