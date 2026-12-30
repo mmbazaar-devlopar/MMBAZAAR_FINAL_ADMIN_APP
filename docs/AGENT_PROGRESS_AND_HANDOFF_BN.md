@@ -1378,3 +1378,39 @@ Blueprint-এ থাকা অন্য feature-ও বাধ্যতামূ�
 - **Remaining work:** Review candidate rows and explicitly select allocations to the existing settlement batch form; preserve import request IDs across process death; add import history pagination/search; detect duplicate transaction references across separate statement files and surface cross-import collision states; add statement dispute/chargeback workflow and evidence attachments. Current review screen is intentionally read-only after import.
 - **Blockers / approvals:** Provider-specific CSV schemas, statement fee recognition and settlement policy remain unspecified; only normalized CSV headers are supported. No raw statement file is uploaded to storage. No bank/mobile provider API or automatic settlement recognition was added.
 - **Next agent task:** Implement row-level explicit collection allocation selection from an imported statement, with channel and remaining-balance validation, then pass only operator-confirmed allocations into the existing `admin_record_own_collection_settlement` workflow. Preserve actual received amount, fee, variance reason and actor attribution. Never auto-settle from a match candidate. Do not run build/test/check/audit/verification.
+
+
+## 47. Own statement candidate-to-settlement explicit allocation workflow
+
+- **Updated at:** 2026-12-31 07:25 +06:00
+- **Status:** CODE_WRITTEN_NOT_TESTED
+- **Epic / Feature:** E07 Own Finance; statement row review and operator-confirmed settlement allocation
+- **UI/UX status:** PARTIAL_UI_UX — imported statement rows now expose candidate selection and allocation amounts, and the explicit settlement batch form is connected to the existing Own settlement controller/RPC. History pagination, post-settlement row projection, dispute/evidence handling and visual refinement remain.
+- **Implemented in this batch:**
+  - Added a follow-up database projection migration exposing the persisted statement settlement channel in import detail, so a reviewed import cannot be settled against a different channel.
+  - Added the settlement channel to the Own statement import domain model and repository mapping.
+  - Added per-row selection controls only for exact-reference `matched_candidate` rows with a known candidate collection and remaining balance. Unmatched, ambiguous and amount-variance rows cannot be selected.
+  - Added operator-editable allocation amount per selected row. Client validation requires positive amounts with at most two decimals and prevents an allocation from exceeding the candidate remaining balance.
+  - Added duplicate candidate collection selection prevention within one imported statement review.
+  - Added batch reference, actual recorded fee, actual received amount and settlement reason inputs. Fee remains operator-entered; no rate or value is inferred.
+  - Connected selected allocations to the existing `recordCollectionSettlement` flow. The existing server-side settlement RPC remains the authority for channel matching, locked remaining-balance checks, idempotency, actual received amount, fee, variance and actor attribution.
+  - Preserved row selection UI during settlement state changes and surfaced settlement saving/error/success status on the review page.
+  - Statement import itself remains append-only and does not mutate collection/settlement state. Only explicit operator submission creates a settlement batch.
+- **Changed files:**
+  - supabase/migrations/20261231036000_own_statement_import_channel_projection.sql
+  - app/src/main/java/com/mmbazaar/admin/feature/ownbusiness/finance/domain/OwnExpense.kt
+  - app/src/main/java/com/mmbazaar/admin/feature/ownbusiness/finance/data/SupabaseOwnExpenseRepository.kt
+  - app/src/main/java/com/mmbazaar/admin/feature/ownbusiness/finance/presentation/OwnStatementImportView.kt
+  - app/src/main/java/com/mmbazaar/admin/OwnBusinessWorkspaceActivity.kt
+  - docs/AGENT_PROGRESS_AND_HANDOFF_BN.md
+- **Commit SHAs:**
+  - Channel projection migration: e6a5564a7911bbc3c127c3281f314b7a56ae33d7
+  - Domain channel: 0fe09ff6be0d04a32f2071e5d72e514159e211f3
+  - Repository channel mapping: d1a38cbad6857f4ed8809684561355ab0ff75e7f
+  - Explicit allocation UI: 907ccf34b4726527efbd5640f8c9dbf683bb2238
+  - Activity settlement callback: 92bdf24632968041e57d159fa3c648c2af7eab79
+  - Selection preservation/status: 781c9508a830b7b5d7f76b6bb0701feae3a1ca47
+  - Progress handoff: pending
+- **Remaining work:** Cross-import duplicate transaction reference detection and collision states, persisted idempotency retry request ID after process death, import history list/search/pagination, post-settlement allocation status projection, dispute/chargeback evidence and reversal flow remain.
+- **Blockers / approvals:** No bank/mobile fee schedule or automatic recognition policy is assumed. Actual settlement is recorded only through existing explicit finance batch workflow. The current candidate match is exact-reference-only and requires manual operator review.
+- **Next agent task:** Add cross-import transaction-reference collision detection without mutating imported source rows, expose collision status in import review and prevent ambiguous duplicate statement transactions from being allocated twice. Keep the underlying customer collection and settlement ledger immutable except through the existing settlement/reversal contracts. Do not run build/test/check/audit/verification.
