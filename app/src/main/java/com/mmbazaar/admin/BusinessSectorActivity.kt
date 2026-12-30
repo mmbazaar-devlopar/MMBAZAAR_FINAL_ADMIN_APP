@@ -1,6 +1,7 @@
 package com.mmbazaar.admin
 
 import com.mmbazaar.admin.core.design.AdminDesignTokens
+import com.mmbazaar.admin.core.navigation.BusinessAppHeader
 
 import android.app.Activity
 import android.content.Intent
@@ -91,31 +92,12 @@ class BusinessSectorActivity : Activity() {
         scroll.addView(content)
         root.addView(scroll, LinearLayout.LayoutParams(-1, 0, 1f))
 
-        val header = LinearLayout(this).apply {
-            orientation = LinearLayout.HORIZONTAL
-            gravity = Gravity.CENTER_VERTICAL
-        }
-        val brand = LinearLayout(this).apply {
-            orientation = LinearLayout.VERTICAL
-            gravity = Gravity.CENTER_VERTICAL
-        }
-        addMmBazaarBrandHeader(brand, dark = false)
-        header.addView(brand, LinearLayout.LayoutParams(0, dp(56), 1f))
-        val menuButton = FrameLayout(this).apply {
-            contentDescription = "Parent Admin menu"
-            isClickable = true
-            isFocusable = true
-            setBackground(rounded(palette.surface, dp(14)).apply {
-                setStroke(dp(1), palette.border)
-            })
-            addView(HamburgerGlyph(this@BusinessSectorActivity, palette.textPrimary),
-                FrameLayout.LayoutParams(dp(24), dp(24), Gravity.CENTER))
-            setOnClickListener { showHeaderMenu(canAdminTools) }
-        }
-        header.addView(menuButton, LinearLayout.LayoutParams(dp(48), dp(48)).apply {
-            marginStart = dp(10)
-        })
-        content.addView(header)
+        content.addView(BusinessAppHeader.create(
+            activity = this,
+            appIdentity = "PARENT ADMIN",
+            pageTitle = "Business Applications",
+            accentColor = palette.brandGold
+        ) { showHeaderMenu(canAdminTools) })
 
         content.addView(TextView(this).apply {
             text = "Business Applications"
