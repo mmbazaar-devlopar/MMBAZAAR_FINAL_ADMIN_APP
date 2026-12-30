@@ -1,5 +1,7 @@
 package com.mmbazaar.admin.feature.resellerbusiness.profiles.presentation
 
+import com.mmbazaar.admin.core.design.AdminDesignTokens
+
 import android.app.AlertDialog
 import android.content.Context
 import android.graphics.Color
@@ -41,7 +43,7 @@ class ResellerProfileView(context: Context, private val actions: Actions) : Scro
         body.addView(TextView(context).apply {
             text = "রিসেলার প্রোফাইল ও অনুমোদন"
             textSize = 21f
-            setTextColor(Color.rgb(15, 23, 42))
+            setTextColor(AdminDesignTokens.light.textPrimary)
             setTypeface(typeface, 1)
         })
         body.addView(statusText)
@@ -131,7 +133,7 @@ class ResellerProfileView(context: Context, private val actions: Actions) : Scro
                     "\nAuth account: " + (profile.authUserId ?: "Not linked") +
                     "\nStatus history: " + profile.history.size + " event(s)"
                 textSize = 14f
-                setTextColor(Color.rgb(30, 41, 59))
+                setTextColor(AdminDesignTokens.light.textPrimary)
             })
             if (profile.history.isNotEmpty()) {
                 card.addView(TextView(context).apply {
@@ -141,7 +143,7 @@ class ResellerProfileView(context: Context, private val actions: Actions) : Scro
                             (if (event.note.isBlank()) "" else "\n" + event.note)
                     }
                     textSize = 12f
-                    setTextColor(Color.rgb(71, 85, 105))
+                    setTextColor(AdminDesignTokens.light.textSecondary)
                     setPadding(0, dp(8), 0, dp(4))
                 })
             }
@@ -188,7 +190,7 @@ class ResellerProfileView(context: Context, private val actions: Actions) : Scro
     }
 
     private fun label(value: String) = TextView(context).apply {
-        text = value; textSize = 13f; setTextColor(Color.rgb(71, 85, 105))
+        text = value; textSize = 13f; setTextColor(AdminDesignTokens.light.textSecondary)
     }
 
     private fun dp(value: Int) = (value * resources.displayMetrics.density).toInt()
