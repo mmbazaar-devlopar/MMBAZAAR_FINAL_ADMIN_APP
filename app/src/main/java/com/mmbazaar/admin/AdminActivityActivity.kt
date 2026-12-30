@@ -67,16 +67,14 @@ class AdminActivityActivity : Activity() {
     }
 
     private fun buildScreen() {
-        window.statusBarColor = INK
-        window.navigationBarColor = INK
+        window.statusBarColor = BACKGROUND
+        window.navigationBarColor = BACKGROUND
         val root = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
-            setPadding(dp(16), dp(12), dp(16), dp(8))
+            setPadding(dp(16), dp(8), dp(16), dp(8))
             setBackgroundColor(BACKGROUND)
         }
-        addMmBazaarBrandHeader(root)
-        root.addView(text("MM BAZAAR  /  ADMINISTRATION", 12f, MUTED))
-        root.addView(text("Activity & Stock Alerts", 24f, INK, true))
+        root.addView(ParentAdminNavigation.header(this, "Activity & Stock Alerts"))
         root.addView(text(
             "Activity log শুধু read-only। Stock alert কেবল শূন্য/ঋণাত্মক স্টক দেখায়; low-stock threshold বা push notification অনুমান করা হয়নি।",
             12f, MUTED
