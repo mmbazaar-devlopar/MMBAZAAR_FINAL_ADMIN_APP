@@ -17,6 +17,7 @@ import com.mmbazaar.admin.feature.ownbusiness.finance.domain.OwnStatementImportS
 import com.mmbazaar.admin.feature.ownbusiness.finance.domain.OwnStatementCollisionGroup
 import com.mmbazaar.admin.feature.ownbusiness.finance.domain.OwnStatementEvidence
 import com.mmbazaar.admin.feature.ownbusiness.finance.domain.OwnStatementEvidenceRetentionPolicy
+import com.mmbazaar.admin.feature.ownbusiness.finance.domain.OwnStatementDispute
 import com.mmbazaar.admin.feature.ownbusiness.finance.data.OwnStatementCsvParser
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
@@ -75,6 +76,11 @@ data class OwnFinanceState(
     val statementEvidenceRetentionSaving: Boolean = false,
     val statementEvidenceRetentionPolicy: OwnStatementEvidenceRetentionPolicy? = null,
     val statementEvidenceRetentionError: String? = null,
+    val statementDisputesLoading: Boolean = false,
+    val statementDisputesSaving: Boolean = false,
+    val statementDisputes: List<OwnStatementDispute> = emptyList(),
+    val statementDisputesImportId: String = "",
+    val statementDisputesError: String? = null,
     val cashMovementSaving: Boolean = false,
     val cashMovementError: String? = null,
     val cashMovementRetryRequestId: String? = null,
@@ -628,6 +634,133 @@ class OwnFinanceController(private val repository: OwnExpenseRepository, private
                 mutable.value = mutable.value.copy(
                     statementEvidenceSaving = false,
                     statementEvidenceError = failure.message ?: "Evidence review decision সংরক্ষণ করা যায়নি।"
+                )
+            }
+        }
+    }
+
+
+    fun loadStatementDisputes(importId: String) {
+        if (importId.isBlank() || mutable.value.statementDisputesLoading) return
+        mutable.value = mutable.value.copy(
+            statementDisputesLoading = true,
+            statementDisputesImportId = importId,
+            statementDisputesError = null
+        )
+        scope.launch {
+            try {
+                val disputes = repository.fetchStatementDisputes(importId)
+                mutable.value = mutable.value.copy(
+                    statementDisputesLoading = false,
+                    statementDisputes = disputes,
+                    statementDisputesError = null
+                )
+            } catch (cancelled: CancellationException) {
+                mutable.value = mutable.value.copy(statementDisputesLoading = false)
+                throw cancelled
+            } catch (failure: Exception) {
+                mutable.value = mutable.value.copy(
+                    statementDisputesLoading = false,
+                    statementDisputesError = failure.message ?: "Statement dispute cases লোড করা যায়নি।"
+                )
+            }
+        }
+    }
+
+    fun createStatementDispute(
+        importId: String,
+        statementRowId: String,
+        collectionId: String?,
+        disputeType: String,
+        subject: String,
+        description: String
+    ) {
+        val cleanSubject = subject.trim()
+        val cleanDescription = description.trim()
+        if (cleanSubject.length !in 4..160 || cleanDescription.length !in 10..4000 ||
+            mutable.value.statementDisputesSaving
+        ) {
+            mutable.value = mutable.value.copy(statementDisputesError = "Dispute subject ও description সঠিকভাবে লিখুন।")
+            return
+        }
+        val requestId = java.util.UUID.nameUUIDFromBytes(
+            listOf(importId, statementRowId, collectionId.orEmpty(), disputeType, cleanSubject, cleanDescription)
+                .joinToString("|").toByteArray(Charsets.UTF_8)
+        ).toString()
+        mutable.value = mutable.value.copy(statementDisputesSaving = true, statementDisputesError = null)
+        scope.launch {
+            try {
+                repository.createStatementDispute(
+                    requestId, importId, statementRowId, collectionId, disputeType, cleanSubject, cleanDescription
+                )
+                mutable.value = mutable.value.copy(statementDisputesSaving = false, statementDisputesError = null)
+                loadStatementDisputes(importId)
+            } catch (cancelled: CancellationException) {
+                mutable.value = mutable.value.copy(statementDisputesSaving = false)
+                throw cancelled
+            } catch (failure: Exception) {
+                mutable.value = mutable.value.copy(
+                    statementDisputesSaving = false,
+                    statementDisputesError = failure.message ?: "Dispute case তৈরি করা যায়নি।"
+                )
+            }
+        }
+    }
+
+    fun updateStatementDispute(dispute: OwnStatementDispute, newStatus: String, reason: String) {
+        val cleanReason = reason.trim()
+        if (dispute.status !in setOf("open", "under_review") ||
+            newStatus !in setOf("under_review", "resolved", "rejected") ||
+            cleanReason.length !in 4..4000 || mutable.value.statementDisputesSaving
+        ) {
+            mutable.value = mutable.value.copy(statementDisputesError = "Dispute status decision ও reason সঠিক নয়।")
+            return
+        }
+        val requestId = java.util.UUID.nameUUIDFromBytes(
+            "${dispute.disputeId}|${dispute.status}|$newStatus|$cleanReason".toByteArray(Charsets.UTF_8)
+        ).toString()
+        mutable.value = mutable.value.copy(statementDisputesSaving = true, statementDisputesError = null)
+        scope.launch {
+            try {
+                repository.updateStatementDispute(requestId, dispute.disputeId, dispute.status, newStatus, cleanReason)
+                mutable.value = mutable.value.copy(statementDisputesSaving = false, statementDisputesError = null)
+                loadStatementDisputes(dispute.importId)
+            } catch (cancelled: CancellationException) {
+                mutable.value = mutable.value.copy(statementDisputesSaving = false)
+                throw cancelled
+            } catch (failure: Exception) {
+                mutable.value = mutable.value.copy(
+                    statementDisputesSaving = false,
+                    statementDisputesError = failure.message ?: "Dispute decision সংরক্ষণ করা যায়নি।"
+                )
+            }
+        }
+    }
+
+    fun attachStatementDisputeEvidence(dispute: OwnStatementDispute, evidence: OwnStatementEvidence, note: String) {
+        if (dispute.importId != evidence.importId || evidence.archivedAt.isNotBlank() ||
+            mutable.value.statementDisputesSaving
+        ) {
+            mutable.value = mutable.value.copy(statementDisputesError = "Evidence ও dispute একই import-এর হতে হবে এবং evidence archived হওয়া যাবে না।")
+            return
+        }
+        val cleanNote = note.trim()
+        val requestId = java.util.UUID.nameUUIDFromBytes(
+            "${dispute.disputeId}|${evidence.evidenceId}|$cleanNote".toByteArray(Charsets.UTF_8)
+        ).toString()
+        mutable.value = mutable.value.copy(statementDisputesSaving = true, statementDisputesError = null)
+        scope.launch {
+            try {
+                repository.attachStatementDisputeEvidence(requestId, dispute.disputeId, evidence.evidenceId, cleanNote)
+                mutable.value = mutable.value.copy(statementDisputesSaving = false, statementDisputesError = null)
+                loadStatementDisputes(dispute.importId)
+            } catch (cancelled: CancellationException) {
+                mutable.value = mutable.value.copy(statementDisputesSaving = false)
+                throw cancelled
+            } catch (failure: Exception) {
+                mutable.value = mutable.value.copy(
+                    statementDisputesSaving = false,
+                    statementDisputesError = failure.message ?: "Dispute evidence link সংরক্ষণ করা যায়নি।"
                 )
             }
         }
