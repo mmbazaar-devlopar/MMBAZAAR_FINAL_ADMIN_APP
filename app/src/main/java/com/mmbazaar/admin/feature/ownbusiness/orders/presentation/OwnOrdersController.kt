@@ -11,12 +11,15 @@ import com.mmbazaar.admin.feature.ownbusiness.orders.domain.OwnOrderDetail
 import com.mmbazaar.admin.feature.ownbusiness.orders.domain.OwnOrderFulfilmentSnapshot
 import com.mmbazaar.admin.feature.ownbusiness.orders.domain.OwnOrderShipmentSnapshot
 import com.mmbazaar.admin.feature.ownbusiness.orders.domain.OwnOrderShipmentDraft
+import com.mmbazaar.admin.feature.ownbusiness.orders.domain.OwnOrderStockRecoveryRequest
+import com.mmbazaar.admin.feature.ownbusiness.orders.domain.OwnOrderStockRecoveryLineRequest
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
+import java.util.UUID
 
 data class OwnOrdersState(
     val loading: Boolean = false,
@@ -50,6 +53,10 @@ data class OwnOrdersState(
     val cancellationActionOrderId: String? = null,
     val cancellationActionMessage: String? = null,
     val cancellationActionError: String? = null,
+    val recoveryActionOrderId: String? = null,
+    val recoveryActionMessage: String? = null,
+    val recoveryActionError: String? = null,
+    val recoveryRetryRequest: OwnOrderStockRecoveryRequest? = null,
     val error: String? = null
 ) {
     val visibleOrders: List<OwnOrder>
@@ -159,6 +166,63 @@ class OwnOrdersController(
                     detailLoadingOrderId = null,
                     orderDetailErrors = current.orderDetailErrors +
                         (orderId to (failure.message ?: "অর্ডারের বিস্তারিত লোড করা যায়নি।"))
+                )
+            }
+        }
+    }
+
+    fun receiveStockRecovery(
+        orderId: String,
+        source: String,
+        reason: String,
+        evidenceReference: String,
+        items: List<OwnOrderStockRecoveryLineRequest>
+    ) {
+        val current = mutableState.value
+        if (current.recoveryActionOrderId != null || items.isEmpty()) return
+        val normalizedReason = reason.trim()
+        val normalizedEvidence = evidenceReference.trim()
+        val previous = current.recoveryRetryRequest
+        val sameRequest = previous != null &&
+            previous.source == source &&
+            previous.reason == normalizedReason &&
+            previous.evidenceReference == normalizedEvidence &&
+            previous.items == items
+        val request = if (sameRequest) requireNotNull(previous) else OwnOrderStockRecoveryRequest(
+            idempotencyKey = UUID.randomUUID().toString(),
+            source = source,
+            reason = normalizedReason,
+            evidenceReference = normalizedEvidence,
+            items = items
+        )
+        mutableState.value = current.copy(
+            recoveryActionOrderId = orderId,
+            recoveryActionMessage = null,
+            recoveryActionError = null,
+            recoveryRetryRequest = request
+        )
+        scope.launch {
+            try {
+                repository.receiveOwnOrderStockRecovery(orderId, request)
+                val detail = repository.fetchOrderDetail(orderId)
+                val latest = mutableState.value
+                mutableState.value = latest.copy(
+                    recoveryActionOrderId = null,
+                    recoveryActionMessage = "QC-accepted quantity Own inventory-তে ফেরত যোগ হয়েছে।",
+                    recoveryActionError = null,
+                    recoveryRetryRequest = null,
+                    orderDetails = latest.orderDetails + (orderId to detail)
+                )
+                load()
+            } catch (cancelled: CancellationException) {
+                mutableState.value = mutableState.value.copy(recoveryActionOrderId = null)
+                throw cancelled
+            } catch (failure: Exception) {
+                mutableState.value = mutableState.value.copy(
+                    recoveryActionOrderId = null,
+                    recoveryActionMessage = null,
+                    recoveryActionError = failure.message
+                        ?: "Stock recovery সম্পন্ন হয়নি। একই তথ্য দিয়ে নিরাপদ retry করুন।"
                 )
             }
         }
