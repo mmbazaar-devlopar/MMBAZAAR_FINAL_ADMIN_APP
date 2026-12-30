@@ -1,7 +1,7 @@
 # AGENT HANDOFF — MM BAZAAR FINAL ADMIN APP
 
 ## Current owner execution instruction
-The owner requires complete end-to-end delivery of every capability in `docs/COMPLETE_CAPABILITY_CATALOG.md`, with the premium visual system in `docs/PRODUCT_VISION_AND_EXPERIENCE_STANDARD.md`. The detailed workspace lifecycle and owner roadmap constraints are binding. Continue from the earliest incomplete, unblocked module; do not restart broad audits or send tiny progress reports. Routine local tests, lint, static analysis, compilation and builds are authorized and expected under `docs/PRODUCTION_READINESS_AND_AUTONOMOUS_DELIVERY.md`. Production release, destructive production operations and unresolved owner-only policy decisions remain approval-gated.
+The owner requires complete end-to-end delivery of every capability in `docs/COMPLETE_CAPABILITY_CATALOG.md`, with the premium visual system in `docs/PRODUCT_VISION_AND_EXPERIENCE_STANDARD.md`. The detailed workspace lifecycle and owner roadmap constraints are binding. Continue from the earliest incomplete, unblocked module; do not restart broad audits or send tiny progress reports. Routine tests, lint, static analysis, compilation, builds, GitHub main commits, required additive migrations and approved ecosystem deployment are authorized by the owner's full-scope directive. Apply backup/recovery, security, least-privilege, no-new-paid-service and verification gates. Destructive or irreversible data loss is not authorized; unresolved business policy must not be invented.
 
 ## Continuation reading order
 1. Compact resume pointer: `docs/EXECUTION_CHECKPOINT.md`; verify its recorded HEAD against Target `main` before relying on it.
@@ -16,7 +16,7 @@ A new chat is not a new project. Do not redo completed work or repeat broad audi
 - Write branch: existing `main` only. No branches, PRs, force pushes or reference-repository writes.
 - Final shared Supabase project: `bxffcrmelmrtircrmipp`.
 - Preserve RLS, guarded RPCs, secrets, sector boundaries and existing production data.
-- No destructive production changes, access lockouts, deployment/release or APK build without explicit approval.
+- Owner authorization dated 2026-12-30 removes repeated permission pauses for routine engineering, required additive/reversible migrations, builds, APK packaging and approved project deployments. Preserve data, verify backups/recovery, and do not incur new paid charges.
 
 ## Product scope
 One Android Admin App with three separate sectors:
@@ -677,3 +677,8 @@ The first combined unit-test/lint workflow failed at Kotlin compilation in `Rese
 The owner granted full-scope authority for MM BAZAAR project completion and instructed agents not to request routine permission again. See `docs/OWNER_AUTHORIZATION_AND_EXECUTION_POLICY.md`. The authorization includes required project code, docs, tests, CI, APK packaging, additive production migrations and deployment after safety/verification gates. No new paid services, secret exposure, guessed financial policy or avoidable data loss. Three reseller rules are approved: verified reseller identity for WhatsApp intake; collection Pending Verification until evidence is checked; payout requires Delivered + Reconciled, with no automatic refund/return/deduction absent an explicit rule.
 
 Continue autonomously from the current tracker/checkpoint. Only missing credentials/provider access or genuinely undefined business-policy facts should block their directly dependent capability; proceed with unrelated safe work.
+
+
+## Owner full-scope authorization reconciliation — 2026-12-30
+
+The owner's explicit full-scope authorization is binding and is recorded in `docs/OWNER_AUTHORIZATION_AND_EXECUTION_POLICY.md`. It supersedes any earlier handoff sentence that requires another approval for routine builds, commits, additive migrations or project deployments. Continue without asking routine permission. Never bypass security, backup/recovery, access controls, no-new-paid-service constraint, data preservation or verification. Do not invent unresolved commercial/accounting rules. The three Reseller intake/collection/payout rules listed in the owner authorization are approved and may be implemented as stated.
