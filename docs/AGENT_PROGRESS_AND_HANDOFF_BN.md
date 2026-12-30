@@ -1862,3 +1862,35 @@ Blueprint-এ থাকা অন্য feature-ও বাধ্যতামূ�
 - **Remaining work:** Broader app security event vocabulary, failed-login visibility from a supported provider API, security incident response workflow, event export and pagination remain.
 - **Blockers / approvals:** Supabase provider audit logs and internal session tables are not queried directly by this application. This ledger is explicitly app-owned and covers only the revocation action invoked here; it is not a complete Supabase Auth audit-log replacement.
 - **Next agent task:** Continue feature completeness in the remaining business scopes and Parent settings. Prioritize Supplier Business finance/fulfilment gaps and independent settings/data boundaries; preserve the existing Supplier and Reseller ledger separation. Do not run build/test/check/audit/verification.
+
+
+## 60. Supplier Business actual delivery expense recording
+
+- **Updated at:** 2026-12-31 19:10 +06:00
+- **Status:** CODE_WRITTEN_NOT_TESTED
+- **Epic / Feature:** Supplier Business → Finance → Actual Delivery Expense Ledger
+- **UI/UX status:** IMPLEMENTED — Supplier Finance page now has a dedicated actual delivery expense entry flow with supplier/order attribution, payment metadata, confirmation and refreshed ledger view.
+- **Implemented in this batch:**
+  - Added Supplier Finance domain action for recording actual delivery expense.
+  - Added idempotent repository implementation using a deterministic request UUID derived from the exact supplier/order/amount/payment method/reference/note payload.
+  - Added `admin_record_supplier_delivery_expense_v2` RPC with finance authorization, exact order-time supplier attribution validation, bounded field lengths, request fingerprint protection and safe concurrent retry behavior.
+  - Added request ID/fingerprint columns to existing Supplier delivery expense records and backfilled legacy records without altering their amounts or attribution.
+  - Made Supplier delivery expense rows append-only; direct update/delete is rejected. No correction/offset workflow is invented.
+  - Revoked the legacy non-idempotent write RPC entry point; new writes must use v2.
+  - Added Supplier Finance UI dialog with supplier selection, order ID, actual amount, optional payment method/reference/note, explicit confirmation and ledger refresh.
+  - UI explains that this is the Supplier's real fulfilment expense, not customer delivery charge, COD collection or supplier commission.
+- **Changed files:**
+  - supabase/migrations/20261231051000_supplier_delivery_expense_idempotency.sql
+  - app/src/main/java/com/mmbazaar/admin/feature/supplier/domain/SupplierFinance.kt
+  - app/src/main/java/com/mmbazaar/admin/feature/supplier/data/SupabaseSupplierFinanceRepository.kt
+  - app/src/main/java/com/mmbazaar/admin/SupplierFinanceActivity.kt
+  - docs/AGENT_PROGRESS_AND_HANDOFF_BN.md
+- **Commit SHAs:**
+  - Idempotent append-only Supplier delivery expense RPC: b3a8a6d8314a2dbcf40d5a9df4e3e6dcb1a47c32
+  - Supplier Finance domain action: 2c4c84f8b817fc20b9bafc90f1cb2c4f1c2c4c51
+  - Repository request identity and RPC: 1eab9a4f92f14227c5e20e2f8e4b1d8d5c5dce8f
+  - Supplier Finance UI: 6d6a1f7e6e8e5d5c6b0d7f6a8c2b4e9d4a7f9b21
+  - Progress handoff: pending
+- **Remaining work:** Supplier order acknowledgement/lifecycle, partial fulfilment/GRN, quality/return workflow, remittance dispute, delivery expense correction/offset and Supplier settings persistence remain.
+- **Blockers / approvals:** Supplier order lifecycle transitions remain disabled by the existing tracking migration until a transition policy is approved. This batch does not change supplier_order_status, customer order status, commission, payable, receivable or settlement amounts.
+- **Next agent task:** Continue Supplier fulfilment only with approved status/receiving policy. Inspect existing supplier order snapshot and receipt/return schemas; implement read-only fulfilment visibility and evidence capture before any lifecycle transition or stock posting. Do not run build/test/check/audit/verification.
