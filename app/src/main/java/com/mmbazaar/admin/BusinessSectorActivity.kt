@@ -1,5 +1,7 @@
 package com.mmbazaar.admin
 
+import com.mmbazaar.admin.core.design.AdminDesignTokens
+
 import android.app.Activity
 import android.content.Intent
 import android.graphics.Canvas
@@ -755,13 +757,13 @@ class BusinessSectorActivity : Activity() {
     }
 
     private companion object {
-        val NAVY = Color.rgb(15, 39, 58)
-        val BG = Color.rgb(245, 248, 251)
-        val MUTED = Color.rgb(104, 121, 137)
-        val MINT = Color.rgb(112, 231, 190)
-        val BLUE = Color.rgb(190, 211, 255)
-        val ORANGE = Color.rgb(255, 218, 164)
-        val GREEN = Color.rgb(28, 145, 105)
-        val BORDER = Color.rgb(231, 237, 242)
+        val NAVY = AdminDesignTokens.dark.canvas
+        val BG = AdminDesignTokens.light.canvas
+        val MUTED = AdminDesignTokens.light.textSecondary
+        val MINT = AdminDesignTokens.light.own
+        val BLUE = AdminDesignTokens.light.supplier
+        val ORANGE = AdminDesignTokens.Status.warning
+        val GREEN = AdminDesignTokens.Status.success
+        val BORDER = AdminDesignTokens.light.border
     }
 }
