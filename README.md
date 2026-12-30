@@ -36,3 +36,11 @@ These are scope and quality requirements, not claims that all capabilities are i
 ## Production readiness and delivery standard
 
 The binding definition of complete features, verification evidence, backend reliability and production release gates is documented in docs/PRODUCTION_READINESS_AND_AUTONOMOUS_DELIVERY.md. Routine local verification is part of normal development. Production readiness must be evidenced, not inferred from a polished UI, successful compile or documentation. Production release and destructive production operations remain approval-gated.
+
+## Full three-workspace lifecycle map
+
+The complete capability inventory is `docs/COMPLETE_CAPABILITY_CATALOG.md`. Its required Own, Supplier and Reseller workspace navigation and end-to-end lifecycle map is binding. The detailed business-flow roadmap supplied by the owner is represented there, including order ownership, supplier handoff/remittance, reseller pricing/fulfilment/payout, integration contracts and unresolved policy gates.
+
+The canonical visual tokens and screen acceptance rules are in `docs/PRODUCT_VISION_AND_EXPERIENCE_STANDARD.md`. The palette defines a midnight-navy foundation, visible champagne-gold MM BAZAAR brand accent, separate teal/blue/violet workspace signatures, semantic status colors, and light/dark mappings. It is a design target, not a claim that all screens already use it.
+
+
