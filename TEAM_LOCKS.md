@@ -27,3 +27,5 @@ No active file reservations at bootstrap. Add exact file paths, team, task ID, b
 
 
 
+
+| `app/src/main/java/com/mmbazaar/admin/feature/ownbusiness/orders/presentation/OwnOrdersView.kt` | Chat 1 | OWN-FUL-001 read-only delivery metadata | IN PROGRESS — 2026-12-30 16:52 Asia/Dhaka |
