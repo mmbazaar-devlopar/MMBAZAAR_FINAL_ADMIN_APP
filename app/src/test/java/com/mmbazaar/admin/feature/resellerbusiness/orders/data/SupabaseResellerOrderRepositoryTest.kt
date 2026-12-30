@@ -46,7 +46,7 @@ class SupabaseResellerOrderRepositoryTest {
 
     @Test
     fun missingOrderSubtotalIsRejectedInsteadOfDefaultingToZero() = runBlocking {
-        val malformed = validPage().replace("\"product_subtotal\":100.00,", "")
+        val malformed = validPage().replace("\"product_subtotal\": 100.00,", "")
         val gateway = FakeGateway(SupabaseHttpResponse(200, malformed))
 
         val failure = assertThrows(IllegalArgumentException::class.java) {
@@ -57,7 +57,7 @@ class SupabaseResellerOrderRepositoryTest {
 
     @Test
     fun malformedCollectionAmountIsRejectedInsteadOfDefaultingToZero() = runBlocking {
-        val malformed = validPage().replace("\"amount\":25.00", "\"amount\":\"not-money\"")
+        val malformed = validPage().replace("\"amount\": 25.00", "\"amount\":\"not-money\"")
         val gateway = FakeGateway(SupabaseHttpResponse(200, malformed))
 
         val failure = assertThrows(IllegalArgumentException::class.java) {
@@ -69,7 +69,7 @@ class SupabaseResellerOrderRepositoryTest {
     @Test
     fun malformedItemPriceSnapshotIsRejectedInsteadOfDefaultingToZero() = runBlocking {
         val malformed = validPage().replace(
-            "\"customer_price_snapshot\":50.00",
+            "\"customer_price_snapshot\": 50.00",
             "\"customer_price_snapshot\":\"invalid\""
         )
         val gateway = FakeGateway(SupabaseHttpResponse(200, malformed))
