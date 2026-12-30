@@ -1366,3 +1366,10 @@ The binding acceptance and autonomous delivery contract is docs/PRODUCTION_READI
 - Next: expand capability-level tracker coverage, then implement the existing app's canonical theme tokens and continue the earliest safe, unblocked end-to-end module. Routine local verification is authorized under the production-readiness standard.
 
 
+
+## Initial Android design token implementation (2026-12-30)
+
+- Added `app/src/main/java/com/mmbazaar/admin/core/design/AdminDesignTokens.kt` as the shared neutral token source for canonical dark/light palettes, sector identity, semantic status, chart series, spacing, radius, touch targets and motion timing.
+- Migrated `feature/ownbusiness/dashboard/presentation/OwnDashboardView.kt` palette and `OwnBusinessWorkspaceActivity.kt` shell canvas/surface/text colors to those tokens. Business logic, repositories, permissions and Supabase were not changed.
+- UX-SYS-001 is PARTIAL CODE COMPLETE / NOT VERIFIED, not accepted. Remaining work: migrate all app screens/components, add accessible component states, contrast and responsive validation, reduced-motion behavior and automated coverage.
+- Android debug build workflow was triggered on the latest source commit; result is pending. No production release or APK publication occurred.
