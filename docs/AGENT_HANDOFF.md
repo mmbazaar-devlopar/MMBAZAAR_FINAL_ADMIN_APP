@@ -654,3 +654,8 @@ Before implementation, consult docs/PRODUCTION_READINESS_AND_AUTONOMOUS_DELIVERY
 - `AdminDesignTokens` is now consumed by the core/shell screens and all current Own, Supplier and Reseller feature views. Targeted duplicated neutral/status RGB literals were checked absent from the migrated views.
 - This is only the first visual-system layer. Continue with sector accent usage, typography/spacing/shape tokens, reusable component states, dark/light parity, accessibility and responsive/contrast validation. Keep UX-SYS-001 PARTIAL / NOT VERIFIED.
 - Latest source commit for this batch: `5584931510114ada1e3def9116871e5a2747b5be`. CI run pending with unit tests, lint and debug APK assembly enabled.
+
+
+## CI correction note — 2026-12-30
+
+The first combined unit-test/lint workflow failed at Kotlin compilation in `ResellerPolicyView.kt` due to an `else`-branch spacing defect introduced by the automated color migration. Fixed in `14d47d63098ace3a9d75f87dab1ab0e9b8ea7a32`; latest rerun is queued. Verify all three CI steps before changing UX-SYS-001 from PARTIAL / NOT VERIFIED.
