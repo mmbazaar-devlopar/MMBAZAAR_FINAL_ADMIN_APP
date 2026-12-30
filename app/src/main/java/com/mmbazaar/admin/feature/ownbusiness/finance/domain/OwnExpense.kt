@@ -101,6 +101,45 @@ data class OwnCashDrawerOverview(
     val recentSessions: List<OwnCashDrawerSnapshot>
 )
 
+
+
+data class OwnStatementImportRow(
+    val rowId: String,
+    val rowNumber: Int,
+    val externalReference: String,
+    val postedAt: String,
+    val description: String,
+    val amount: BigDecimal,
+    val matchStatus: String,
+    val candidateCollectionId: String?,
+    val candidateRemainingAmount: BigDecimal?,
+    val matchNote: String
+)
+
+data class OwnStatementImport(
+    val importId: String,
+    val provider: String,
+    val accountReference: String,
+    val sourceFileName: String,
+    val sourceMimeType: String,
+    val sourceSha256: String,
+    val importedRowCount: Int,
+    val actorId: String,
+    val importedAt: String,
+    val rows: List<OwnStatementImportRow>
+)
+
+data class OwnStatementImportRequest(
+    val requestId: String,
+    val settlementChannel: String,
+    val provider: String,
+    val accountReference: String,
+    val sourceFileName: String,
+    val sourceMimeType: String,
+    val sourceSha256: String,
+    val rows: List<OwnStatementCsvRow>
+)
+
 interface OwnExpenseRepository {
     suspend fun fetchExpensesPage(after: OwnExpenseCursor?, limit: Int): List<OwnExpense>
     suspend fun addExpense(title: String, amount: BigDecimal)
@@ -114,6 +153,8 @@ interface OwnExpenseRepository {
     suspend fun closeCashDrawer(sessionId: String, countedCash: BigDecimal, varianceReason: String): OwnCashDrawerSnapshot
     suspend fun fetchCollectionSettlements(): OwnCollectionSettlementOverview
     suspend fun recordCollectionSettlement(request: OwnCollectionSettlementRequest): OwnCollectionSettlementOverview
+    suspend fun importCollectionStatement(request: OwnStatementImportRequest): OwnStatementImport
+    suspend fun fetchCollectionStatementImport(importId: String): OwnStatementImport
 }
 
 /** A receipt write may have committed; reconcile the Own collection ledger before retrying. */
