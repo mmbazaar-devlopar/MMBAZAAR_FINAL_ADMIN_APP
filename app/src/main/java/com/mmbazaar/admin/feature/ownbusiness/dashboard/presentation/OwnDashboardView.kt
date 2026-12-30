@@ -88,6 +88,7 @@ class OwnDashboardView(context: android.content.Context) : ScrollView(context) {
             listOf(OwnDashboardTrend("সংগ্রহ", snapshot.collectedAmount),
                 OwnDashboardTrend("ব্যয়", snapshot.totalRecordedSpend)), PURPLE), verticalParams(10))
         metrics.addView(statusCard(snapshot), verticalParams(14))
+        metrics.addView(recentOrdersCard(snapshot), verticalParams(14))
 
         metrics.addView(sectionTitle("পণ্য ও স্টক", "নিজস্ব ক্যাটালগ ও ইনভেন্টরি"), verticalParams(8))
         metrics.addView(metricGrid(listOf(
@@ -189,6 +190,39 @@ class OwnDashboardView(context: android.content.Context) : ScrollView(context) {
                 LinearLayout.LayoutParams(LayoutParams.MATCH_PARENT, dp(13)).apply { topMargin = dp(3) })
         }
         addView(label(note + "\\nপণ্যের profit ranking ও unsold-stock aging-এর জন্য order-time product ID/cost snapshot এবং stock-age data নেই।", 10f, MUTED).apply { setPadding(0, dp(8), 0, 0) })
+    }
+
+    private fun recentOrdersCard(snapshot: OwnDashboardSnapshot) = card().apply {
+        addView(label("সাম্প্রতিক Own অর্ডার", 13f, INK, true))
+        addView(label("সর্বশেষ ৫টি সম্পূর্ণ Own-attributed অর্ডার • সংরক্ষিত অর্ডার মূল্য", 10f, MUTED).apply {
+            setPadding(0, dp(3), 0, dp(7))
+        })
+        if (snapshot.recentOrders.isEmpty()) {
+            addView(label("এখনও কোনো Own অর্ডার পাওয়া যায়নি।", 11f, MUTED).apply {
+                setPadding(0, dp(8), 0, 0)
+            })
+        }
+        snapshot.recentOrders.forEachIndexed { index, order ->
+            if (index > 0) addView(View(context).apply { setBackgroundColor(BORDER) },
+                LinearLayout.LayoutParams(LayoutParams.MATCH_PARENT, dp(1)).apply {
+                    topMargin = dp(7); bottomMargin = dp(7)
+                })
+            addView(LinearLayout(context).apply {
+                orientation = LinearLayout.HORIZONTAL
+                gravity = Gravity.CENTER_VERTICAL
+                addView(LinearLayout(context).apply {
+                    orientation = LinearLayout.VERTICAL
+                    addView(label(order.customerName.ifBlank { "নামহীন গ্রাহক" }, 11f, INK, true))
+                    addView(label("অর্ডার #${order.id.takeLast(8)} • ${order.status.ifBlank { "অনির্ধারিত" }}", 10f, MUTED).apply {
+                        setPadding(0, dp(3), 0, 0)
+                    })
+                }, LinearLayout.LayoutParams(0, LayoutParams.WRAP_CONTENT, 1f))
+                addView(label(money(order.totalAmount), 11f, BLUE, true))
+            }, verticalParams(2))
+        }
+        addView(label("এই অঙ্ক অর্ডারে সংরক্ষিত মূল্য; এটি আদায়, Revenue বা Profit নয়।", 10f, MUTED).apply {
+            setPadding(0, dp(8), 0, 0)
+        })
     }
 
     private fun statusCard(snapshot: OwnDashboardSnapshot) = card().apply {
