@@ -235,3 +235,7 @@ The owner is non-technical. The agent owns implementation, safe technical decisi
 The complete operations inventory is `docs/COMPLETE_CAPABILITY_CATALOG.md`. The binding design bar is `docs/PRODUCT_VISION_AND_EXPERIENCE_STANDARD.md`. Cover the entire business lifecycle and all required small/large controls. No fake data, no placeholder/no-op buttons, no unsupported financial calculations. A screen is complete only when real behavior, permissions, states, audit and backend contract are implemented as applicable.
 
 The futuristic visual direction is premium and distinctive but must remain readable, accessible, responsive, performant and consistent. Existing isolation, financial, security, Git and production approval rules remain fully binding.
+
+## Production readiness and autonomous delivery standard (2026-12-30)
+
+The binding production acceptance contract is docs/PRODUCTION_READINESS_AND_AUTONOMOUS_DELIVERY.md. Agents must deliver complete vertical slices with real backend behavior, server-enforced permissions, reliable states, auditability, tests and evidence. Run relevant local verification as part of development. Keep production deployment/release, destructive production changes and owner-only business-policy decisions behind the existing approval gates.
