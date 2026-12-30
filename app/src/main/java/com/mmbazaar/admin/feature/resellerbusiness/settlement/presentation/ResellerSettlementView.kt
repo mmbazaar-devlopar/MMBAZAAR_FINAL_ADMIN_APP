@@ -28,6 +28,8 @@ class ResellerSettlementView(
     private val archiveEvidence: (String,String,String) -> Unit,
     private val restoreEvidence: (String,String) -> Unit,
     private val setEvidenceReviewPolicy: (Int,String) -> Unit,
+    private val filterEvidenceReviewQueue: (String,String) -> Unit,
+    private val loadMoreEvidenceReviewQueue: () -> Unit,
     private val canReview: Boolean
 ) : ScrollView(context) {
     private val body = LinearLayout(context).apply {
@@ -152,6 +154,16 @@ class ResellerSettlementView(
             body.addView(label("সর্বশেষ policy পরিবর্তন: ${policy.updatedAt} · কারণ: ${policy.changeReason}"))
         }
         if (policy?.configured == true) {
+            body.addView(label(
+                "Showing ${policy.reviewQueue.size} of ${policy.reviewDueCount} due records" +
+                " · Status: ${policy.reviewStatusFilter} · Search: ${policy.reviewSearch.ifBlank { "none" }}"
+            ))
+            body.addView(Button(context).apply {
+                text = "Review queue filter"; isAllCaps = false
+                isEnabled = !state.reviewQueueLoading
+                setOnClickListener { showReviewQueueFilterDialog(policy.reviewStatusFilter,policy.reviewSearch) }
+            })
+            if (policy.reviewQueueLoading) body.addView(label("Review queue আপডেট হচ্ছে…"))
             if (policy.reviewQueue.isEmpty()) {
                 body.addView(label("বর্তমানে review threshold অতিক্রম করা কোনো active evidence নেই।"))
             } else {
@@ -166,8 +178,12 @@ class ResellerSettlementView(
                         ))
                     })
                 }
-                if (policy.reviewDueCount > policy.reviewQueue.size) {
-                    body.addView(label("সর্বোচ্চ ১০০টি due item দেখানো হয়েছে; মোট due: ${policy.reviewDueCount}।"))
+                if (policy.reviewQueueHasMore) {
+                    body.addView(Button(context).apply {
+                        text = "আরও evidence দেখুন"; isAllCaps = false
+                        isEnabled = !state.reviewQueueLoading
+                        setOnClickListener { loadMoreEvidenceReviewQueue() }
+                    })
                 }
             }
         }
@@ -354,6 +370,34 @@ class ResellerSettlementView(
             }.show()
     }
 
+
+
+    private fun showReviewQueueFilterDialog(currentStatus: String, currentSearch: String) {
+        val layout = LinearLayout(context).apply {
+            orientation = LinearLayout.VERTICAL
+            setPadding(dp(18),dp(8),dp(18),0)
+        }
+        val statusFilter = EditText(context).apply {
+            hint = "Status: all / submitted / accepted / rejected"
+            setText(currentStatus)
+            inputType = InputType.TYPE_CLASS_TEXT
+        }
+        val search = EditText(context).apply {
+            hint = "Reseller, phone, payout/evidence ID, type বা reference"
+            setText(currentSearch)
+            inputType = InputType.TYPE_CLASS_TEXT
+        }
+        layout.addView(statusFilter)
+        layout.addView(search)
+        AlertDialog.Builder(context).setTitle("Evidence review queue filter")
+            .setView(layout)
+            .setNegativeButton("বাতিল",null)
+            .setNeutralButton("Clear") { _,_ -> filterEvidenceReviewQueue("all","") }
+            .setPositiveButton("Apply") { _,_ ->
+                val status = statusFilter.text.toString().trim().lowercase().ifBlank { "all" }
+                filterEvidenceReviewQueue(status,search.text.toString())
+            }.show()
+    }
 
     private fun showReviewPolicyDialog(currentDays: Int?) {
         val layout = LinearLayout(context).apply {
