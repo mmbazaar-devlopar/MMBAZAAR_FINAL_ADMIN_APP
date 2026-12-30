@@ -324,7 +324,7 @@ class OwnFinanceView(context: Context, private val actions: Actions) : ScrollVie
         }
         val provider = inputField("Courier / bank / wallet provider")
         val batchReference = inputField("Provider statement / batch reference")
-        val fee = inputField("Recorded fee (৳; unknown হলে 0)", InputType.TYPE_CLASS_NUMBER or InputType.TYPE_NUMBER_FLAG_DECIMAL).apply { setText("0") }
+        val fee = inputField("Recorded fee (৳; unknown হলে 0)", InputType.TYPE_CLASS_NUMBER or InputType.TYPE_NUMBER_FLAG_DECIMAL).apply { setText("0") }.apply { setText("0") }
         val actual = inputField("বাস্তবে received amount (৳)", InputType.TYPE_CLASS_NUMBER or InputType.TYPE_NUMBER_FLAG_DECIMAL)
         val reason = inputField("Settlement reason / note")
         val linePanel = LinearLayout(context).apply { orientation = LinearLayout.VERTICAL }
@@ -351,23 +351,24 @@ class OwnFinanceView(context: Context, private val actions: Actions) : ScrollVie
             .setNegativeButton("বাতিল", null)
             .setPositiveButton("Settlement সংরক্ষণ") { _, _ ->
                 val settlementType = type.selectedItem?.toString().orEmpty()
-                val allocations = editors.mapNotNull { (row, input) ->
-                    val amount = runCatching { java.math.BigDecimal(input.text.toString().trim()) }.getOrNull()
-                        ?: return@mapNotNull null
-                    if (amount <= java.math.BigDecimal.ZERO) null
-                    else if (row.paymentChannel == settlementType) {
-                        com.mmbazaar.admin.feature.ownbusiness.finance.domain.OwnSettlementAllocationRequest(
-                            row.collectionId, amount
-                        )
-                    } else null
+                val parsedLines = editors.map { (row, input) ->
+                    row to runCatching { java.math.BigDecimal(input.text.toString().trim()) }.getOrNull()
                 }
-                val invalidChannelAllocation = editors.any { (row, input) ->
-                    val amount = runCatching { java.math.BigDecimal(input.text.toString().trim()) }.getOrNull()
-                    amount != null && amount > java.math.BigDecimal.ZERO && row.paymentChannel != settlementType
+                val invalidAllocation = parsedLines.any { (row, amount) ->
+                    amount == null || amount < java.math.BigDecimal.ZERO ||
+                        amount > row.remainingAmount ||
+                        (amount > java.math.BigDecimal.ZERO && row.paymentChannel != settlementType)
+                }
+                val allocations = parsedLines.mapNotNull { (row, amount) ->
+                    amount?.takeIf { it > java.math.BigDecimal.ZERO }?.let {
+                        com.mmbazaar.admin.feature.ownbusiness.finance.domain.OwnSettlementAllocationRequest(
+                            row.collectionId, it
+                        )
+                    }
                 }
                 val feeText = fee.text.toString().trim()
                 val actualText = actual.text.toString().trim()
-                if (allocations.isEmpty() || invalidChannelAllocation ||
+                if (allocations.isEmpty() || invalidAllocation ||
                     provider.text.isBlank() || batchReference.text.isBlank() ||
                     reason.text.isBlank()
                 ) {
