@@ -68,3 +68,14 @@ Append new entries in reverse chronological order. Do not use this file as a sub
 - Behavior: if no parseable canonical `first_order_at` exists, the dashboard shows “তথ্য নেই” and explains the backend dependency. When the field is supplied, only that timestamp determines the 30-day new-customer count. The client no longer guesses first order date from mutable phone/name grouping.
 - Checks: regression test added for canonical timestamp window; test not run. The GitHub Actions workflow currently triggers on `main` push or manual dispatch, not feature-branch push/PR; no run exists for this branch head. Do not claim CI/build verification.
 - State: CODE COMPLETE / NOT VERIFIED; PR #1 remains draft.
+
+
+### OWN-CUS-001 — Own customer controller regression coverage
+- From / to: Chat 1 Own Business / Chat 5 QA & Integration
+- Source branch: `team/own-business`; test commit: `4c8c4359a4fec0c58978a8203354544a3a76037f`.
+- Changed path: `app/src/test/java/com/mmbazaar/admin/feature/ownbusiness/customers/presentation/OwnCustomerControllerTest.kt`.
+- Coverage: 50-row page offsets and end-of-list behavior; search debounce resetting pagination and applying the new query; 403 permission-denied state; transient fetch failure and retry preserving the query. Uses a fake Own customer repository; no live customer data or backend contract changed.
+- Checks: source committed and re-fetched. Tests NOT RUN; feature-branch CI is not triggered by current workflow filters. Do not claim test/build/lint pass.
+- Known limits: customer directory remains read-only. Contact/address history, consent/preferences and per-customer order history require backend projection contracts and are not fabricated by this change.
+- PR: https://github.com/mmbazaar-devlopar/MMBAZAAR_FINAL_ADMIN_APP/pull/1 (draft).
+- Next owner action: QA review and execute focused test plus full CI against latest PR head.
