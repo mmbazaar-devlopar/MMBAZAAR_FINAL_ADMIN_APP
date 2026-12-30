@@ -34,6 +34,10 @@
 - PR: existing governance PR #5, updated on this branch.
 - Next owner action: obtain independent review and passing required checks on the exact updated head SHA; then merge through the approved integration process and verify main.
 
+
+- CI follow-up after the initial review: Supplier run `52751147799` on exact PR #2 head `243cd01eb93abf2d711cc179b381af3ba327f971` has Unit tests FAILED (152 tests, 2 failures), Debug APK SUCCESS, and Android lint still IN PROGRESS at last poll. Failures are the two Supplier CSV sanitizer assertions in `SupplierFinanceCsvExportTest` lines 57 and 76; QA identified that the malicious value is appended after a normal transaction reference in the same CSV cell, so the assertions expect a prefix in the middle of a cell. QA posted the concrete fixture correction recommendation on PR #2. The build is not green and the automation must not merge this head.
+- Follow-up QA governance PR: #12, head `72ea99a4793c6748616275babc401d51aca0d24a`, mergeable=true, no PR workflow run or combined status observed at last check. No manual merge was performed.
+
 ## Handoff entry template
 
 ### [Task ID] — [Short title]
