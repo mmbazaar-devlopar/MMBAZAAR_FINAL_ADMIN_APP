@@ -25,6 +25,7 @@ import com.mmbazaar.admin.feature.ownbusiness.finance.domain.OwnStatementImportS
 import com.mmbazaar.admin.feature.ownbusiness.finance.domain.OwnStatementImportHistoryPage
 import com.mmbazaar.admin.feature.ownbusiness.finance.domain.OwnStatementCollisionRow
 import com.mmbazaar.admin.feature.ownbusiness.finance.domain.OwnStatementCollisionGroup
+import com.mmbazaar.admin.feature.ownbusiness.finance.domain.OwnStatementCollisionResolutionEvent
 import org.json.JSONArray
 import org.json.JSONObject
 import java.math.BigDecimal
@@ -632,6 +633,7 @@ class SupabaseOwnExpenseRepository(
         )
     }
 
+
     override suspend fun fetchStatementCollisionGroup(statementRowId: String): OwnStatementCollisionGroup {
         require(statementRowId.isNotBlank())
         val response = gateway.executeAuthenticated(
@@ -642,7 +644,56 @@ class SupabaseOwnExpenseRepository(
             )
         )
         requireSuccess(response.statusCode)
-        val payload = JSONObject(response.body)
+        return mapStatementCollisionGroup(JSONObject(response.body))
+    }
+
+    override suspend fun resolveStatementCollision(
+        requestId: String,
+        statementRowId: String,
+        reason: String,
+        evidenceReference: String
+    ): OwnStatementCollisionGroup = submitStatementCollisionDecision(
+        "/rest/v1/rpc/admin_resolve_own_statement_collision",
+        requestId, statementRowId, reason, evidenceReference
+    )
+
+    override suspend fun reverseStatementCollisionResolution(
+        requestId: String,
+        statementRowId: String,
+        reason: String,
+        evidenceReference: String
+    ): OwnStatementCollisionGroup = submitStatementCollisionDecision(
+        "/rest/v1/rpc/admin_reverse_own_statement_collision_resolution",
+        requestId, statementRowId, reason, evidenceReference
+    )
+
+    private suspend fun submitStatementCollisionDecision(
+        path: String,
+        requestId: String,
+        statementRowId: String,
+        reason: String,
+        evidenceReference: String
+    ): OwnStatementCollisionGroup {
+        require(runCatching { java.util.UUID.fromString(requestId) }.isSuccess)
+        require(statementRowId.isNotBlank() && reason.isNotBlank() && reason.length <= 1000)
+        require(evidenceReference.isNotBlank() && evidenceReference.length <= 500)
+        val response = gateway.executeAuthenticated(
+            AuthenticatedSupabaseRequest(
+                method = "POST",
+                pathAndQuery = path,
+                body = JSONObject()
+                    .put("p_request_id", requestId)
+                    .put("p_statement_row_id", statementRowId)
+                    .put("p_reason", reason.trim())
+                    .put("p_evidence_reference", evidenceReference.trim())
+                    .toString()
+            )
+        )
+        requireSuccess(response.statusCode)
+        return mapStatementCollisionGroup(JSONObject(response.body))
+    }
+
+    private fun mapStatementCollisionGroup(payload: JSONObject): OwnStatementCollisionGroup {
         val sourceRows = payload.optJSONArray("rows") ?: JSONArray()
         val rows = buildList {
             for (index in 0 until sourceRows.length()) {
@@ -675,8 +726,32 @@ class SupabaseOwnExpenseRepository(
                 )
             }
         }
+        val eventRows = payload.optJSONArray("resolution_events") ?: JSONArray()
+        val events = buildList {
+            for (index in 0 until eventRows.length()) {
+                val event = eventRows.optJSONObject(index) ?: continue
+                val id = event.optString("event_id").trim()
+                if (id.isBlank()) continue
+                add(
+                    OwnStatementCollisionResolutionEvent(
+                        eventId = id,
+                        eventType = event.optString("event_type").trim(),
+                        canonicalStatementRowId = event.optString("canonical_statement_row_id").trim()
+                            .takeIf { it.isNotBlank() && it != "null" },
+                        reason = event.optString("reason").trim(),
+                        evidenceReference = event.optString("evidence_reference").trim(),
+                        actorId = event.optString("actor_id").trim(),
+                        createdAt = event.optString("created_at").trim()
+                    )
+                )
+            }
+        }
         return OwnStatementCollisionGroup(
             groupFingerprint = payload.optString("group_fingerprint").trim(),
+            isResolved = payload.optBoolean("is_resolved", false),
+            canonicalStatementRowId = payload.optString("canonical_statement_row_id").trim()
+                .takeIf { it.isNotBlank() && it != "null" },
+            resolutionEvents = events,
             rows = rows
         )
     }
