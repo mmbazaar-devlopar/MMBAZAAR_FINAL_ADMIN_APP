@@ -161,6 +161,20 @@ class SupabaseResellerSettlementRepository(
             reviewQueueHasMore = root.optBoolean("review_queue_has_more"),
             reviewStatusFilter = root.optString("review_status_filter", status),
             reviewSearch = root.optString("review_search", search),
+            policyEvents = root.optJSONArray("policy_events")?.let { events ->
+                (0 until events.length()).map { index ->
+                    val event = events.getJSONObject(index)
+                    val previous = event.opt("previous_review_after_days")
+                    ResellerPayoutEvidenceReviewPolicyEvent(
+                        id = event.requiredString("id"),
+                        previousReviewAfterDays = if (previous is Number) previous.toInt() else null,
+                        newReviewAfterDays = event.optInt("new_review_after_days"),
+                        reason = event.optString("reason"),
+                        actorId = event.optString("actor_id"),
+                        createdAt = event.optString("created_at")
+                    )
+                }
+            }.orEmpty(),
             reviewQueue = root.optJSONArray("review_queue")?.let { queue ->
                 (0 until queue.length()).map { index ->
                     val row = queue.getJSONObject(index)
