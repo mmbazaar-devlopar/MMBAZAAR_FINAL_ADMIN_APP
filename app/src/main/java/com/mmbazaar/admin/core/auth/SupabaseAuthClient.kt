@@ -292,14 +292,10 @@ class SupabaseAuthClient(
     }
 
     override suspend fun signOutOtherSessions() = sessionMutex.withLock {
-        val tokens = tokenStore.read() ?: throw IllegalStateException("No authenticated session")
-        val response = transport.execute(
-            SupabaseHttpRequest(
-                method = "POST",
-                pathAndQuery = "/auth/v1/logout?scope=others",
-                accessToken = tokens.accessToken
-            )
-        )
+        val response = authenticatedRequest(
+            method = "POST",
+            pathAndQuery = "/auth/v1/logout?scope=others"
+        ) ?: throw IllegalStateException("No authenticated session")
         if (response.statusCode !in 200..299) {
             throw SupabaseHttpException(response.statusCode, "Other sessions could not be revoked")
         }
