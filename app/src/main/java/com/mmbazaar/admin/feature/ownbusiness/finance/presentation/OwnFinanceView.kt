@@ -34,6 +34,9 @@ class OwnFinanceView(context: Context, private val actions: Actions) : ScrollVie
         fun loadMoreDeliveryExpenses()
         fun loadMore()
         fun loadMoreCollections()
+        fun loadCashDrawer()
+        fun openCashDrawer(businessDate: String, openingFloat: String, note: String)
+        fun closeCashDrawer(countedCash: String, varianceReason: String)
     }
     private val body = LinearLayout(context).apply {
         orientation = LinearLayout.VERTICAL
@@ -52,6 +55,11 @@ class OwnFinanceView(context: Context, private val actions: Actions) : ScrollVie
     private val loadMoreCollectionsButton = button("আরও collection দেখুন") { actions.loadMoreCollections() }
     private val addCollectionButton = button("＋ গ্রাহকের পেমেন্ট সংগ্রহ যোগ করুন") { showAddCollectionDialog() }
     private val retryCollectionButton = button("একই অনুরোধ নিরাপদে আবার পাঠান") { actions.retryCollection() }.apply { visibility = GONE }
+    private val cashDrawerStatus = TextView(context)
+    private val cashDrawerSummary = TextView(context)
+    private val cashDrawerRows = LinearLayout(context).apply { orientation = LinearLayout.VERTICAL }
+    private val openCashDrawerButton = button("＋ Cash drawer খুলুন") { showOpenCashDrawerDialog() }
+    private val closeCashDrawerButton = button("Cash drawer close করুন") { showCloseCashDrawerDialog() }
     private val deliveryStatus = TextView(context)
     private val deliveryTotal = TextView(context)
     private val deliveryRows = LinearLayout(context).apply { orientation = LinearLayout.VERTICAL }
@@ -64,6 +72,14 @@ class OwnFinanceView(context: Context, private val actions: Actions) : ScrollVie
         body.addView(label("নিজস্ব ব্যবসার Finance", 25f, INK, true))
         body.addView(label("ব্যবসার খরচ • নিজস্ব ব্যবসার গ্রাহক সংগ্রহ • Supplier ও Reseller হিসাব আলাদা", 14f, MUTED))
         body.addView(status, spaced()); body.addView(label("Finance Summary", 18f, INK, true), spaced()); body.addView(financeSummary, spaced()); body.addView(totals, spaced())
+        body.addView(label("Own physical cash drawer / daily close", 19f, INK, true), spaced())
+        body.addView(label("শুধু cash ও COD cash অন্তর্ভুক্ত। Bank, mobile wallet ও card receipt physical cash drawer-এ যোগ হবে না।", 12f, MUTED))
+        body.addView(cashDrawerStatus, spaced())
+        body.addView(cashDrawerSummary, spaced())
+        body.addView(openCashDrawerButton, spaced())
+        body.addView(closeCashDrawerButton, spaced())
+        body.addView(button("Cash drawer refresh") { actions.loadCashDrawer() }, spaced())
+        body.addView(cashDrawerRows, spaced())
         body.addView(addExpenseButton, spaced()); body.addView(button("রিফ্রেশ") { actions.reload() }, spaced())
         val search = EditText(context).apply { hint = "লোড হওয়া খরচের মধ্যে খুঁজুন"; setSingleLine(true) }
         search.addTextChangedListener(object : android.text.TextWatcher {
@@ -127,6 +143,44 @@ class OwnFinanceView(context: Context, private val actions: Actions) : ScrollVie
             cornerRadius = dp(14).toFloat()
             setStroke(dp(1), AdminDesignTokens.light.border)
         }
+        cashDrawerStatus.text = when {
+            state.cashDrawerLoading -> "Cash drawer status লোড হচ্ছে…"
+            state.cashDrawerSaving -> "Cash drawer operation সংরক্ষণ হচ্ছে…"
+            state.cashDrawerError != null -> state.cashDrawerError
+            state.cashDrawerNotice != null -> state.cashDrawerNotice
+            state.cashDrawerOverview?.activeSession != null -> "একটি Own physical cash drawer session খোলা আছে।"
+            else -> "কোনো active cash drawer নেই।"
+        }
+        cashDrawerStatus.setTextColor(if (state.cashDrawerError != null) DANGER else MUTED)
+        val activeCashDrawer = state.cashDrawerOverview?.activeSession
+        openCashDrawerButton.visibility = if (activeCashDrawer == null) VISIBLE else GONE
+        closeCashDrawerButton.visibility = if (activeCashDrawer != null) VISIBLE else GONE
+        openCashDrawerButton.isEnabled = !state.cashDrawerLoading && !state.cashDrawerSaving
+        closeCashDrawerButton.isEnabled = !state.cashDrawerLoading && !state.cashDrawerSaving
+        cashDrawerRows.removeAllViews()
+        if (activeCashDrawer != null) {
+            cashDrawerSummary.text = cashDrawerText(activeCashDrawer, money)
+            cashDrawerRows.addView(label(
+                "Unclassified legacy receipts/refunds cash close-এর expected cash-এ যোগ হয় না। এগুলো আলাদা review করতে হবে।",
+                12f, AdminDesignTokens.Status.warning
+            ), spaced())
+            activeCashDrawer.events.forEach { event ->
+                cashDrawerRows.addView(label(
+                    "${event.eventType} • ${money.format(event.amount)} • ${formatDate(event.createdAt)}" +
+                        event.reason.takeIf(String::isNotBlank)?.let { "\\n$it" }.orEmpty(),
+                    11f, MUTED
+                ), spaced())
+            }
+        } else {
+            cashDrawerSummary.text = "Physical cash reconciliation-এর জন্য আগে একটি drawer open করুন।"
+        }
+        state.cashDrawerOverview?.recentSessions?.forEach { session ->
+            val card = card()
+            card.addView(label("${session.drawerKey} • ${session.businessDate} • Closed", 14f, INK, true))
+            card.addView(label(cashDrawerText(session, money), 12f, MUTED))
+            cashDrawerRows.addView(card, spaced())
+        }
+
         addExpenseButton.isEnabled = !state.loading && !state.saving
         loadMoreButton.isEnabled = state.hasMore && !state.loading && !state.saving
         loadMoreButton.visibility = if (state.hasMore) VISIBLE else GONE
@@ -201,6 +255,74 @@ class OwnFinanceView(context: Context, private val actions: Actions) : ScrollVie
 
     private var currentExpenses: List<com.mmbazaar.admin.feature.ownbusiness.finance.domain.OwnExpense> = emptyList()
     private var currentDeliveryExpenses: List<com.mmbazaar.admin.feature.ownbusiness.finance.domain.OwnDeliveryExpense> = emptyList()
+
+    private fun cashDrawerText(
+        session: com.mmbazaar.admin.feature.ownbusiness.finance.domain.OwnCashDrawerSnapshot,
+        money: NumberFormat
+    ) = buildString {
+        append("Opening float: ${money.format(session.openingFloat)}")
+        append("\\nCash collections: ${money.format(session.cashCollections)}")
+        append("\\nCash refunds: ${money.format(session.cashRefunds)}")
+        append("\\nManual cash movement: ${money.format(session.manualNetMovements)}")
+        append("\\nExpected cash: ${money.format(session.expectedCash)}")
+        session.countedCash?.let { append("\\nCounted cash: ${money.format(it)}") }
+        session.variance?.let { append("\\nVariance: ${money.format(it)}") }
+        if (session.varianceReason.isNotBlank()) append("\\nVariance reason: ${session.varianceReason}")
+        append("\\nUnclassified collection: ${money.format(session.unclassifiedCollectionAmount)} (${session.unclassifiedCollectionCount})")
+        append("\\nUnclassified refund: ${money.format(session.unclassifiedRefundAmount)} (${session.unclassifiedRefundCount})")
+    }
+
+    private fun showOpenCashDrawerDialog() {
+        val date = inputField("Business date (YYYY-MM-DD)").apply {
+            setText(java.time.LocalDate.now().toString())
+        }
+        val opening = inputField("Opening cash float (৳)", InputType.TYPE_CLASS_NUMBER or InputType.TYPE_NUMBER_FLAG_DECIMAL)
+        val note = inputField("Opening note (ঐচ্ছিক)")
+        val fields = LinearLayout(context).apply {
+            orientation = LinearLayout.VERTICAL
+            setPadding(dp(20), dp(8), dp(20), dp(4))
+            listOf(date, opening, note).forEach { addView(it, spaced()) }
+        }
+        AlertDialog.Builder(context)
+            .setTitle("Own cash drawer opening")
+            .setMessage("এক সময়ে একটি physical cash drawer session খোলা রাখা যাবে। Cash/COD cash receipt এই session-এর expected cash-এ যোগ হবে।")
+            .setView(fields)
+            .setNegativeButton("বাতিল", null)
+            .setPositiveButton("Drawer খুলুন") { _, _ ->
+                val amount = runCatching { java.math.BigDecimal(opening.text.toString().trim()) }.getOrNull()
+                if (date.text.toString().trim().matches(Regex("\\d{4}-\\d{2}-\\d{2}")) &&
+                    amount != null && amount >= java.math.BigDecimal.ZERO && amount.scale() <= 2
+                ) actions.openCashDrawer(date.text.toString().trim(), amount.toPlainString(), note.text.toString())
+                else AlertDialog.Builder(context).setMessage("Business date ও opening float সঠিকভাবে দিন।")
+                    .setPositiveButton("ঠিক আছে", null).show()
+            }
+            .show()
+    }
+
+    private fun showCloseCashDrawerDialog() {
+        val counted = inputField("বাস্তবে গণনা করা cash (৳)", InputType.TYPE_CLASS_NUMBER or InputType.TYPE_NUMBER_FLAG_DECIMAL)
+        val reason = inputField("Variance থাকলে কারণ (ঐচ্ছিক, variance হলে আবশ্যক)")
+        val fields = LinearLayout(context).apply {
+            orientation = LinearLayout.VERTICAL
+            setPadding(dp(20), dp(8), dp(20), dp(4))
+            addView(counted, spaced())
+            addView(reason, spaced())
+        }
+        AlertDialog.Builder(context)
+            .setTitle("Own cash drawer close")
+            .setMessage("বাস্তবে drawer-এ থাকা cash গণনা করে লিখুন। Expected cash কেবল cash/COD cash receipt, cash refund, opening float ও manual movement থেকে গণনা হয়।")
+            .setView(fields)
+            .setNegativeButton("বাতিল", null)
+            .setPositiveButton("Close drawer") { _, _ ->
+                val amount = runCatching { java.math.BigDecimal(counted.text.toString().trim()) }.getOrNull()
+                if (amount != null && amount >= java.math.BigDecimal.ZERO && amount.scale() <= 2) {
+                    actions.closeCashDrawer(amount.toPlainString(), reason.text.toString())
+                } else AlertDialog.Builder(context)
+                    .setMessage("সঠিক counted cash amount দিন।")
+                    .setPositiveButton("ঠিক আছে", null).show()
+            }
+            .show()
+    }
 
     private fun showAddCollectionDialog() {
         val orderId = inputField("Own order ID")
