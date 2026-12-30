@@ -88,16 +88,14 @@ class SupplierCatalogActivity : Activity() {
     }
 
     private fun buildScreen() {
-        window.statusBarColor = INK
-        window.navigationBarColor = INK
+        window.statusBarColor = BACKGROUND
+        window.navigationBarColor = BACKGROUND
         val root = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
             setBackgroundColor(BACKGROUND)
-            setPadding(dp(16), dp(12), dp(16), dp(8))
+            setPadding(dp(16), dp(8), dp(16), dp(8))
         }
-        addMmBazaarBrandHeader(root)
-        root.addView(text("MM BAZAAR  /  SUPPLIER BUSINESS", 12f, MUTED))
-        root.addView(text("সাপ্লায়ার পণ্য ক্যাটালগ", 23f, INK, true))
+        root.addView(SupplierBusinessNavigation.header(this, "সাপ্লায়ার পণ্য ক্যাটালগ"))
         root.addView(text("সাপ্লায়ারের পণ্য, ক্রয়মূল্য, বিক্রয়মূল্য ও সরবরাহকারীর স্টক। নিজস্ব ইনভেন্টরি থেকে সম্পূর্ণ আলাদা।", 12f, MUTED))
         val actions = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL }
         actions.addView(button("ফিরে যান") { finish() }, LinearLayout.LayoutParams(0, dp(44), 1f))
