@@ -21,7 +21,8 @@ object SupplierOperationalReportCsv {
             "Record Type", "Supplier", "Supplier ID", "Reference ID", "Status",
             "Product Count", "Active Products", "Active Out Of Stock",
             "Supplier Orders", "Unrecorded Tracking", "Not Ordered",
-            "Processing", "Shipped", "Delivered", "Item Quantity", "Courier", "Tracking ID"
+            "Processing", "Shipped", "Delivered", "Item Quantity", "Courier", "Tracking ID",
+            "Product", "Brand", "Category", "Stock", "Purchase Price (BDT)", "Customer Price (BDT)", "Delivery Charge (BDT)"
         )
         rows += listOf(
             "SUMMARY", "", "", "", "Catalogue",
@@ -35,7 +36,7 @@ object SupplierOperationalReportCsv {
             orders?.count { it.supplierStatus == "shipped" }?.toString().orEmpty(),
             orders?.count { it.supplierStatus == "delivered" }?.toString().orEmpty(),
             orders?.sumOf { it.itemQuantity }?.toString().orEmpty(),
-            "", ""
+            "", "", "", "", "", "", "", ""
         )
 
         suppliers.sortedBy { it.name.lowercase() }.forEach { supplier ->
@@ -57,7 +58,7 @@ object SupplierOperationalReportCsv {
                 supplierOrders?.count { it.supplierStatus == "shipped" }?.toString() ?: if (orders == null) "" else "0",
                 supplierOrders?.count { it.supplierStatus == "delivered" }?.toString() ?: if (orders == null) "" else "0",
                 supplierOrders?.sumOf { it.itemQuantity }?.toString() ?: if (orders == null) "" else "0",
-                "", ""
+                "", "", "", "", "", "", "", ""
             )
         }
 
@@ -69,7 +70,9 @@ object SupplierOperationalReportCsv {
                 product.supplierProductId.ifBlank { product.id },
                 if (product.active) "ACTIVE" else "INACTIVE",
                 "1", "", if (product.active && product.stock <= 0) "1" else "0",
-                "", "", "", "", "", "", "", "", ""
+                "", "", "", "", "", "", "", "", "",
+                product.title, product.brand, product.category, product.stock.toString(),
+                product.purchasePrice.toString(), product.sellingPrice.toString(), product.deliveryCharge.toString()
             )
         }
 
@@ -88,7 +91,8 @@ object SupplierOperationalReportCsv {
                 if (order.supplierStatus == "delivered") "1" else "0",
                 order.itemQuantity.toString(),
                 order.courier,
-                order.trackingId
+                order.trackingId,
+                "", "", "", "", "", "", ""
             )
         }
 
