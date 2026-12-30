@@ -30,6 +30,9 @@ import com.mmbazaar.admin.feature.ownbusiness.finance.domain.OwnStatementEvidenc
 import com.mmbazaar.admin.feature.ownbusiness.finance.domain.OwnStatementEvidenceEvent
 import com.mmbazaar.admin.feature.ownbusiness.finance.domain.OwnStatementEvidenceRetentionPolicy
 import com.mmbazaar.admin.feature.ownbusiness.finance.domain.OwnStatementEvidenceRetentionEvent
+import com.mmbazaar.admin.feature.ownbusiness.finance.domain.OwnStatementDispute
+import com.mmbazaar.admin.feature.ownbusiness.finance.domain.OwnStatementDisputeEvent
+import com.mmbazaar.admin.feature.ownbusiness.finance.domain.OwnStatementDisputeEvidence
 import org.json.JSONArray
 import org.json.JSONObject
 import java.math.BigDecimal
@@ -1021,6 +1024,158 @@ class SupabaseOwnExpenseRepository(
                 JSONObject().put("p_request_id", requestId)
                     .put("p_retention_days", retentionDays)
                     .put("p_reason", reason.trim()).toString()
+            )
+        )
+        requireSuccess(response.statusCode)
+    }
+
+
+    override suspend fun fetchStatementDisputes(importId: String): List<OwnStatementDispute> {
+        require(importId.isNotBlank())
+        val response = gateway.executeAuthenticated(
+            AuthenticatedSupabaseRequest(
+                "POST",
+                "/rest/v1/rpc/admin_get_own_statement_disputes",
+                JSONObject().put("p_import_id", importId).toString()
+            )
+        )
+        requireSuccess(response.statusCode)
+        val rows = JSONObject(response.body).optJSONArray("disputes") ?: JSONArray()
+        return buildList {
+            for (index in 0 until rows.length()) {
+                val row = rows.optJSONObject(index) ?: continue
+                val id = row.optString("dispute_id").trim()
+                if (id.isBlank()) continue
+                val eventRows = row.optJSONArray("events") ?: JSONArray()
+                val events = buildList {
+                    for (eventIndex in 0 until eventRows.length()) {
+                        val event = eventRows.optJSONObject(eventIndex) ?: continue
+                        val eventId = event.optString("event_id").trim()
+                        if (eventId.isBlank()) continue
+                        add(
+                            OwnStatementDisputeEvent(
+                                eventId = eventId,
+                                eventType = event.optString("event_type").trim(),
+                                previousStatus = event.optString("previous_status").trim(),
+                                newStatus = event.optString("new_status").trim(),
+                                note = event.optString("note").trim(),
+                                actorId = event.optString("actor_id").trim(),
+                                createdAt = event.optString("created_at").trim()
+                            )
+                        )
+                    }
+                }
+                val evidenceRows = row.optJSONArray("evidence") ?: JSONArray()
+                val evidence = buildList {
+                    for (evidenceIndex in 0 until evidenceRows.length()) {
+                        val item = evidenceRows.optJSONObject(evidenceIndex) ?: continue
+                        val linkId = item.optString("link_id").trim()
+                        if (linkId.isBlank()) continue
+                        add(
+                            OwnStatementDisputeEvidence(
+                                linkId = linkId,
+                                evidenceId = item.optString("evidence_id").trim(),
+                                fileName = item.optString("file_name").trim(),
+                                evidenceType = item.optString("evidence_type").trim(),
+                                sha256 = item.optString("sha256").trim(),
+                                note = item.optString("note").trim(),
+                                linkedBy = item.optString("linked_by").trim(),
+                                linkedAt = item.optString("linked_at").trim()
+                            )
+                        )
+                    }
+                }
+                add(
+                    OwnStatementDispute(
+                        disputeId = id,
+                        importId = row.optString("import_id").trim(),
+                        statementRowId = row.optString("statement_row_id").trim(),
+                        collectionId = row.optString("collection_id").trim().takeIf { it.isNotBlank() && it != "null" },
+                        disputeType = row.optString("dispute_type").trim(),
+                        subject = row.optString("subject").trim(),
+                        description = row.optString("description").trim(),
+                        openedBy = row.optString("opened_by").trim(),
+                        openedAt = row.optString("opened_at").trim(),
+                        status = row.optString("status", "open").trim(),
+                        events = events,
+                        evidence = evidence
+                    )
+                )
+            }
+        }
+    }
+
+    override suspend fun createStatementDispute(
+        requestId: String,
+        importId: String,
+        statementRowId: String,
+        collectionId: String?,
+        disputeType: String,
+        subject: String,
+        description: String
+    ) {
+        require(runCatching { java.util.UUID.fromString(requestId) }.isSuccess)
+        require(disputeType in setOf("duplicate_reference", "amount_mismatch", "missing_collection", "unrecognized_transaction", "fee_variance", "chargeback", "other"))
+        require(subject.trim().length in 4..160 && description.trim().length in 10..4000)
+        val response = gateway.executeAuthenticated(
+            AuthenticatedSupabaseRequest(
+                "POST",
+                "/rest/v1/rpc/admin_create_own_statement_dispute",
+                JSONObject().put("p_request_id", requestId)
+                    .put("p_import_id", importId)
+                    .put("p_statement_row_id", statementRowId)
+                    .put("p_collection_id", collectionId ?: JSONObject.NULL)
+                    .put("p_dispute_type", disputeType)
+                    .put("p_subject", subject.trim())
+                    .put("p_description", description.trim())
+                    .toString()
+            )
+        )
+        requireSuccess(response.statusCode)
+    }
+
+    override suspend fun updateStatementDispute(
+        requestId: String,
+        disputeId: String,
+        expectedStatus: String,
+        newStatus: String,
+        reason: String
+    ) {
+        require(runCatching { java.util.UUID.fromString(requestId) }.isSuccess)
+        require(expectedStatus in setOf("open", "under_review") && newStatus in setOf("under_review", "resolved", "rejected"))
+        require(reason.trim().length in 4..4000)
+        val response = gateway.executeAuthenticated(
+            AuthenticatedSupabaseRequest(
+                "POST",
+                "/rest/v1/rpc/admin_update_own_statement_dispute",
+                JSONObject().put("p_request_id", requestId)
+                    .put("p_dispute_id", disputeId)
+                    .put("p_expected_status", expectedStatus)
+                    .put("p_new_status", newStatus)
+                    .put("p_reason", reason.trim())
+                    .toString()
+            )
+        )
+        requireSuccess(response.statusCode)
+    }
+
+    override suspend fun attachStatementDisputeEvidence(
+        requestId: String,
+        disputeId: String,
+        evidenceId: String,
+        note: String
+    ) {
+        require(runCatching { java.util.UUID.fromString(requestId) }.isSuccess)
+        require(disputeId.isNotBlank() && evidenceId.isNotBlank() && note.length <= 1000)
+        val response = gateway.executeAuthenticated(
+            AuthenticatedSupabaseRequest(
+                "POST",
+                "/rest/v1/rpc/admin_attach_own_statement_dispute_evidence",
+                JSONObject().put("p_request_id", requestId)
+                    .put("p_dispute_id", disputeId)
+                    .put("p_evidence_id", evidenceId)
+                    .put("p_note", note.trim())
+                    .toString()
             )
         )
         requireSuccess(response.statusCode)
