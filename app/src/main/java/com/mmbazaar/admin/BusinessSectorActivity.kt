@@ -102,20 +102,12 @@ class BusinessSectorActivity : Activity() {
             translationZ = dp(2).toFloat()
         }
         addMmBazaarBrandHeader(brandColumn)
-        header.addView(brandColumn, LinearLayout.LayoutParams(0, dp(150), 1f))
-        val actionRail = LinearLayout(this).apply {
-            orientation = LinearLayout.VERTICAL
-            gravity = Gravity.TOP or Gravity.CENTER_HORIZONTAL
-        }
-        actionRail.addView(headerActionButton("👤", "Profile") { showProfile() },
-            LinearLayout.LayoutParams(dp(44), dp(44)).apply { bottomMargin = dp(7) })
-        actionRail.addView(headerActionButton("⚙", "Settings") { showSettingsMenu(canAdminTools) },
-            LinearLayout.LayoutParams(dp(44), dp(44)).apply { bottomMargin = dp(7) })
-        actionRail.addView(headerActionButton("♧", "Notifications") {
-            if (activityAllowed) startActivity(Intent(this@BusinessSectorActivity, AdminActivityActivity::class.java))
-            else deniedAccess()
-        }, LinearLayout.LayoutParams(dp(44), dp(44)))
-        header.addView(actionRail)
+        header.addView(brandColumn, LinearLayout.LayoutParams(0, dp(96), 1f))
+        val menuButton = headerActionButton("☰", "Menu") { showHeaderMenu(canAdminTools, activityAllowed) }
+        header.addView(menuButton, LinearLayout.LayoutParams(dp(48), dp(48)).apply {
+            leftMargin = dp(8)
+            topMargin = dp(4)
+        })
         page.addView(header)
 
         page.addView(TextView(this).apply {
@@ -287,6 +279,23 @@ class BusinessSectorActivity : Activity() {
             isFocusable = true
             setOnClickListener { action() }
         }
+
+    /** Single header menu keeps the three former shortcuts available in one place. */
+    private fun showHeaderMenu(canAdmin: Boolean, activityAllowed: Boolean) {
+        val labels = listOf("Profile", "Settings", "Notifications")
+        android.app.AlertDialog.Builder(this)
+            .setTitle("Menu")
+            .setItems(labels.toTypedArray()) { _, which ->
+                when (which) {
+                    0 -> showProfile()
+                    1 -> showSettingsMenu(canAdmin)
+                    2 -> if (activityAllowed) {
+                        startActivity(Intent(this@BusinessSectorActivity, AdminActivityActivity::class.java))
+                    } else deniedAccess()
+                }
+            }
+            .show()
+    }
 
     /** Shows only identity information available in the authenticated in-memory principal. */
     private fun showProfile() {
