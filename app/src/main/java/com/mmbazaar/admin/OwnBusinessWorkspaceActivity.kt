@@ -470,6 +470,8 @@ class OwnBusinessWorkspaceActivity : Activity() {
                     orderId, outcome, recipientName, receiverPhone,
                     evidenceReference, note, reason
                 )
+                override fun cancelOrder(orderId: String, reason: String) =
+                    ordersController.cancelOrder(orderId, reason)
             }
         )
         orderDetailView = view
