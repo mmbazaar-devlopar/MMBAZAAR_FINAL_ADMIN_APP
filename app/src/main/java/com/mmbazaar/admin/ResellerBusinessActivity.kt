@@ -26,6 +26,8 @@ import com.mmbazaar.admin.feature.resellerbusiness.orders.presentation.ResellerO
 import com.mmbazaar.admin.feature.resellerbusiness.orders.presentation.ResellerOrdersView
 import com.mmbazaar.admin.feature.resellerbusiness.dashboard.presentation.ResellerDashboardController
 import com.mmbazaar.admin.feature.resellerbusiness.dashboard.presentation.ResellerDashboardView
+import com.mmbazaar.admin.feature.resellerbusiness.settlement.presentation.ResellerSettlementController
+import com.mmbazaar.admin.feature.resellerbusiness.settlement.presentation.ResellerSettlementView
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
@@ -55,6 +57,9 @@ class ResellerBusinessActivity : Activity() {
         )
     }
     private val dashboardController by lazy { ResellerDashboardController(requireNotNull(app.resellerDashboardRepository), scope) }
+    private val settlementController by lazy {
+        ResellerSettlementController(requireNotNull(app.resellerSettlementRepository), scope)
+    }
 
     private lateinit var content: LinearLayout
     private var policyView: ResellerPolicyView? = null
@@ -63,6 +68,7 @@ class ResellerBusinessActivity : Activity() {
     private var eligibilityView: ResellerEligibilityView? = null
     private var ordersView: ResellerOrdersView? = null
     private var dashboardView: ResellerDashboardView? = null
+    private var settlementView: ResellerSettlementView? = null
     private var renderJob: Job? = null
 
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -119,6 +125,11 @@ class ResellerBusinessActivity : Activity() {
             addView(Button(this@ResellerBusinessActivity).apply {
                 text = "অর্ডার"; isAllCaps = false; setOnClickListener { showOrders() }
             })
+            if (AdminAccessPolicy.allows(principal, AdminAction.MANAGE_FINANCE)) {
+                addView(Button(this@ResellerBusinessActivity).apply {
+                    text = "সেটেলমেন্ট"; isAllCaps = false; setOnClickListener { showSettlement() }
+                })
+            }
             addView(Button(this@ResellerBusinessActivity).apply {
                 text = "সেক্টর"; isAllCaps = false; setOnClickListener { finish() }
             })
@@ -221,6 +232,19 @@ class ResellerBusinessActivity : Activity() {
         content.addView(requireNotNull(ordersView), LinearLayout.LayoutParams(-1, -1))
         renderJob = scope.launch { orderController.state.collect { ordersView?.render(it) } }
         orderController.load()
+    }
+
+    private fun showSettlement() {
+        val principal = (app.authRuntime?.sessionCoordinator?.state as? AdminSessionState.Authenticated)?.principal
+        if (!AdminAccessPolicy.allows(principal, AdminAction.MANAGE_FINANCE)) return
+        renderJob?.cancel()
+        if (settlementView == null) {
+            settlementView = ResellerSettlementView(this) { settlementController.load() }
+        }
+        content.removeAllViews()
+        content.addView(requireNotNull(settlementView), LinearLayout.LayoutParams(-1, -1))
+        renderJob = scope.launch { settlementController.state.collect { settlementView?.render(it) } }
+        settlementController.load()
     }
 
     private fun showPolicies() {
