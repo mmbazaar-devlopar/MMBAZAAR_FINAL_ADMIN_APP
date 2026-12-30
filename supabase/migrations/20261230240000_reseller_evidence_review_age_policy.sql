@@ -104,6 +104,15 @@ begin
     ) q;
   end if;
 
+  select coalesce(jsonb_agg(to_jsonb(h) order by h.created_at desc,h.id desc),'[]'::jsonb)
+  into v_events
+  from (
+    select id,previous_review_after_days,new_review_after_days,reason,actor_id,created_at
+    from public.reseller_payout_evidence_review_policy_events
+    order by created_at desc,id desc
+    limit 20
+  ) h;
+
   return jsonb_build_object(
     'configured',v_configured,
     'review_after_days',case when v_configured then v_policy.review_after_days else null end,
