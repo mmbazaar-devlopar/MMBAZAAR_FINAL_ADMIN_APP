@@ -139,22 +139,34 @@ class ResellerOrdersView(context: Context, private val actions: Actions) : Scrol
             status.text = "এক্সপোর্ট করার মতো রিসেলার অর্ডার নেই।"
             return
         }
-        fun csv(value: Any?): String = "\"${value?.toString().orEmpty().replace("\"", "\"\"")}\""
+        fun csv(value: Any?): String = encodeResellerCsvCell(value)
         val rows = buildList {
             add(listOf(
                 "Order ID", "Reseller", "Reseller Phone", "Channel", "Status",
                 "Customer", "Customer Phone", "Delivery Address", "Product Subtotal",
-                "Customer Collected", "Delivery Scope", "Submitted At", "Products"
+                "Customer Collected", "Customer Reconciled", "Collection Audit",
+                "Delivery Scope", "Submitted At", "Products"
             ).joinToString(",") { csv(it) })
             current.forEach { order ->
                 val products = order.items.joinToString(" | ") {
                     "${it.productTitle} x${it.quantity} @ ${it.customerPriceSnapshot}"
                 }
+                val collectionAudit = order.collections.joinToString(" | ") { collection ->
+                    listOfNotNull(
+                        "৳${money.format(collection.amount)} ${collection.paymentMethod}",
+                        collection.reference.takeIf(String::isNotBlank)?.let { "Ref: $it" },
+                        collection.verificationStatus,
+                        collection.reviewedAt.takeIf(String::isNotBlank)?.let { "Reviewed: $it" },
+                        collection.reviewedBy.takeIf(String::isNotBlank)?.let { "Reviewer: $it" },
+                        collection.verificationNote.takeIf(String::isNotBlank)?.let { "Evidence: $it" },
+                        collection.note.takeIf(String::isNotBlank)?.let { "Note: $it" }
+                    ).joinToString(" · ")
+                }
                 add(listOf(
                     order.id, order.resellerName, order.resellerPhone, order.submittedVia,
                     order.status, order.customerName, order.customerPhone, order.deliveryAddress,
-                    order.productSubtotal, order.customerCollectedTotal,
-                    order.deliveryChargeScopeSnapshot, order.submittedAt, products
+                    order.productSubtotal, order.customerCollectedTotal, order.customerReconciledTotal,
+                    collectionAudit, order.deliveryChargeScopeSnapshot, order.submittedAt, products
                 ).joinToString(",") { csv(it) })
             }
         }
@@ -188,6 +200,7 @@ class ResellerOrdersView(context: Context, private val actions: Actions) : Scrol
                 if (collection.reference.isNotBlank()) append(" · Ref: ").append(collection.reference)
                 append(" · ").append(collection.verificationStatus.uppercase(Locale.ROOT))
                 if (collection.reviewedAt.isNotBlank()) append(" · Reviewed: ").append(collection.reviewedAt)
+                if (collection.reviewedBy.isNotBlank()) append(" · Reviewer: ").append(collection.reviewedBy)
                 if (collection.verificationNote.isNotBlank()) append("\n    Verification: ").append(collection.verificationNote)
                 if (collection.note.isNotBlank()) append("\n    ").append(collection.note)
             }
@@ -312,4 +325,17 @@ class ResellerOrdersView(context: Context, private val actions: Actions) : Scrol
     }
 
     private fun dp(value: Int) = (value * resources.displayMetrics.density).toInt()
+}
+
+internal fun encodeResellerCsvCell(value: Any?): String {
+    val text = value?.toString().orEmpty()
+    val first = text.firstOrNull()
+    val firstNonWhitespace = text.firstOrNull { !it.isWhitespace() }
+    val isNumericValue = text.trim().toBigDecimalOrNull() != null
+    val formulaPrefix = firstNonWhitespace != null &&
+        (firstNonWhitespace in setOf('=', '+', '@') ||
+            firstNonWhitespace == '-' && !isNumericValue)
+    val controlPrefix = first != null && Character.isISOControl(first)
+    val spreadsheetSafe = if (formulaPrefix || controlPrefix) "'$text" else text
+    return "\"" + spreadsheetSafe.replace("\"", "\"\"") + "\""
 }
