@@ -35,6 +35,7 @@ class OwnOrdersView(
         fun reserveStock(orderId: String)
         fun releaseStock(orderId: String, reason: String)
         fun consumeStock(orderId: String)
+        fun loadStockSnapshot(orderId: String)
     }
 
     private val content = LinearLayout(context).apply {
@@ -155,6 +156,39 @@ class OwnOrdersView(
             addView(button("সংরক্ষিত স্টক inventory থেকে কাটুন") {
                 confirmConsume(order)
             }.apply { isEnabled = !busy })
+        }
+        addView(button("Reservation history ও stock availability") {
+            actions.loadStockSnapshot(order.id)
+        })
+        if (currentState.stockSnapshotLoadingOrderId == order.id) {
+            addView(label("Reservation history লোড হচ্ছে…", 12f, MUTED))
+        }
+        currentState.stockSnapshotErrors[order.id]?.let {
+            addView(label("History error: $it", 12f, DANGER))
+        }
+        currentState.stockSnapshots[order.id]?.let { snapshot ->
+            addView(label("Stock availability", 13f, INK, true))
+            snapshot.stock.forEach { stock ->
+                addView(label(
+                    "${stock.productTitle}: হাতে ${stock.onHand} • সংরক্ষিত ${stock.reserved} • ব্যবহারযোগ্য ${stock.available}",
+                    12f, MUTED
+                ))
+            }
+            addView(label("Reservation timeline", 13f, INK, true))
+            snapshot.reservations.forEach { reservation ->
+                addView(label(
+                    "${reservation.productTitle} × ${reservation.quantity} • ${reservation.status} • Expiry: ${reservation.expiresAt}",
+                    12f, MUTED
+                ))
+            }
+            snapshot.events.forEach { event ->
+                val actor = event.actorId.takeLast(6).takeIf(String::isNotBlank)?.let { " • actor …$it" }.orEmpty()
+                addView(label(
+                    "${event.eventType} × ${event.quantity} • ${event.createdAt}$actor" +
+                        event.reason.takeIf(String::isNotBlank)?.let { "\nকারণ: $it" }.orEmpty(),
+                    11f, MUTED
+                ))
+            }
         }
     }
 
