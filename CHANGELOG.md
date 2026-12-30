@@ -1,3 +1,10 @@
+# Changelog
+
+## 2026-12-30 — Own Business monitoring dashboard and management menu
+- Removed management shortcut controls from the Own dashboard so it remains a monitoring-only screen with live metrics, charts and order summary.
+- Added an upper-right three-line menu in the Own Business header for products, stock, purchases, orders, customers, Finance, sector switching and sign-out, respecting existing Admin permission gates.
+- No database or business logic changes. Build/device verification remains pending.
+
 ## 2026-12-29 — Login brand header card refinement
 - Moved the MM BAZAAR logo and brand text into a dedicated, taller elevated navy header card above the login form.
 - Increased the logo to 58dp as before, retained the existing gold brand palette and applied the existing login gold accent to the MM BAZAAR name for clear contrast.
