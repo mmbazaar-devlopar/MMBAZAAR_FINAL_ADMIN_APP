@@ -40,7 +40,8 @@ class SupabaseOwnCustomerRepository(
                 phone = row.optString("phone").trim(),
                 address = row.optString("address").trim(),
                 orderCount = row.optLong("order_count", 0),
-                lastOrderAt = row.optString("last_order_at")
+                lastOrderAt = row.optString("last_order_at"),
+                firstOrderAt = row.optString("first_order_at").takeIf { it.isNotBlank() && it != "null" }
             )
         }
     }
