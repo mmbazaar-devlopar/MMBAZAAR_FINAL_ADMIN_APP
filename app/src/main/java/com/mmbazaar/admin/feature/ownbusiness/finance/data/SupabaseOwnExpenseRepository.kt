@@ -810,7 +810,7 @@ class SupabaseOwnExpenseRepository(
         val existingObject = upload.statusCode == 409 ||
             (upload.statusCode == 400 && (
                 upload.body.contains("already exists", ignoreCase = true) ||
-                    upload.body.contains("\\"statusCode\\":\\"409\\"")
+                    upload.body.contains("\"statusCode\":\"409\"")
             ))
         if (upload.statusCode !in 200..299 && !existingObject) {
             throw SupabaseHttpException(upload.statusCode, "Private statement evidence upload সম্পন্ন হয়নি।")
