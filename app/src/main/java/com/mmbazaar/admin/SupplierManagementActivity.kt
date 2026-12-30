@@ -172,24 +172,47 @@ class SupplierManagementActivity : Activity() {
 
     private fun loadOverview() {
         scope.launch {
-            val products = runCatching {
-                requireNotNull(app.supplierCatalogRepository).fetchProducts()
-            }.getOrNull()
-            if (products != null) {
-                productCount = products.size
-                activeProductCount = products.count { it.active }
-                outOfStockCount = products.count { it.active && it.stock <= 0 }
+            runCatching {
+                val repository = requireNotNull(app.supplierCatalogRepository)
+                var offset = 0
+                var total = 0
+                var active = 0
+                var outOfStock = 0
+                while (true) {
+                    val page = repository.fetchProductsPage(offset, OVERVIEW_PAGE_SIZE)
+                    total += page.size
+                    active += page.count { it.active }
+                    outOfStock += page.count { it.active && it.stock <= 0 }
+                    if (page.size < OVERVIEW_PAGE_SIZE) break
+                    offset += page.size
+                }
+                productCount = total
+                activeProductCount = active
+                outOfStockCount = outOfStock
                 productsLoaded = true
             }
             val principal = (app.authRuntime?.sessionCoordinator?.state as? AdminSessionState.Authenticated)?.principal
             if (AdminAccessPolicy.allows(principal, AdminAction.MANAGE_ORDERS)) {
-                val queue = runCatching {
-                    requireNotNull(app.supplierOrderRepository).fetchQueue()
-                }.getOrNull()
-                if (queue != null) {
-                    supplierOrderCount = queue.size
-                    pendingSupplierOrderCount = queue.count { it.supplierStatus == "not_ordered" }
-                    unrecordedSupplierOrderCount = queue.count { it.supplierStatus == "unrecorded" }
+                runCatching {
+                    val repository = requireNotNull(app.supplierOrderRepository)
+                    var offset = 0
+                    var total = 0
+                    var pending = 0
+                    var unrecorded = 0
+                    while (true) {
+                        val page = repository.fetchQueuePage(offset, OVERVIEW_PAGE_SIZE)
+                        total += page.rows.size
+                        pending += page.rows.count { it.supplierStatus == "not_ordered" }
+                        unrecorded += page.rows.count { it.supplierStatus == "unrecorded" }
+                        if (!page.hasMore) break
+                        require(page.nextOrderOffset > offset) {
+                            "Supplier overview pagination did not advance."
+                        }
+                        offset = page.nextOrderOffset
+                    }
+                    supplierOrderCount = total
+                    pendingSupplierOrderCount = pending
+                    unrecordedSupplierOrderCount = unrecorded
                 }
             }
             renderOverview()
@@ -277,6 +300,6 @@ class SupplierManagementActivity : Activity() {
     private fun dp(value: Int) = (value * resources.displayMetrics.density).toInt()
 
     private companion object {
-        const val REPORT_PAGE_SIZE = 50
+        const val REPORT_PAGE_SIZE = 50\n        const val OVERVIEW_PAGE_SIZE = 50
     }
 }
