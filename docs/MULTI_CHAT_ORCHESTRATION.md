@@ -16,7 +16,7 @@ This protocol lets up to five separate ChatGPT conversations contribute through 
 | 2 | Supplier Business | `team/supplier` | Supplier-only Android feature code, tests and docs |
 | 3 | Reseller Business | `team/reseller` | Reseller-only Android feature code, tests and docs |
 | 4 | Backend & Security | `team/backend-security` | Supabase migrations, SQL/RPC/RLS, Edge Functions, backend contracts and security review |
-| 5 | QA & Integration | `team/qa-integration` | Read-only cross-team review, regression/CI evidence, integration coordination, release-readiness documentation; no concurrent feature implementation by default |
+| 5 | QA & Integration / Integration Maintainer | `team/qa-integration` | Independent cross-team PR review, QA approval, regression/CI evidence, controlled merge to `main`, post-merge verification and integration coordination; no concurrent feature implementation by default |
 
 ## Authority and conflict resolution
 
@@ -54,8 +54,10 @@ Use `BLOCKED` only for a concrete dependency or unresolved owner policy. A claim
 
 - Every PR names its capability IDs, changed paths, backend contracts, tests run/results, security/sector-isolation impact and unresolved blockers.
 - No PR is accepted with failing required checks, unreviewed conflicts, missing migrations/contracts, secrets, invented business rules or cross-sector coupling.
-- Chat 5 reviews scope overlap, integration contracts, regression impact and current CI evidence. The code owner remains responsible for fixing defects.
-- Merge one coherent PR at a time. After merge, refresh `main`, reconcile checkpoint/tracker/status and update the task board before the next dependent PR.
+- Chat 5 is the designated QA authority and Integration Maintainer. It reviews scope overlap, backend contracts, security, sector isolation, regression impact and CI evidence. The code owner remains responsible for fixing defects.
+- Only Chat 5 may perform the routine merge of team PRs into `main`, and only after QA approval is recorded, all required GitHub checks pass on the exact PR head SHA, conflicts are resolved, and the PR is mergeable. Feature teams must never self-merge. Chat 5 must not merge its own PR; any PR authored by Chat 5 requires a separate authorized maintainer/reviewer to approve and merge it.
+- QA approval and merge are distinct recorded gates even though Chat 5 coordinates both roles. Never use admin bypass or merge while required checks are pending/failing. If GitHub branch protection/rulesets are not configured to enforce these gates, treat this protocol as a process requirement and report that repository-level enforcement is still pending.
+- Merge one coherent PR at a time. After merge, refresh `main`, verify the merge commit, run/check post-merge CI and regression evidence, reconcile checkpoint/tracker/status and update the task board before the next dependent PR.
 - Existing GitHub Actions workflows are not to be duplicated or expanded without a separate architecture review. Do not claim a PR is CI-verified unless a workflow actually ran on its head SHA.
 
 ## When to stop
