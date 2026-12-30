@@ -37,3 +37,11 @@ Append new entries in reverse chronological order. Do not use this file as a sub
 - Known limitations / blockers: Must verify advisory-lock behavior, exact-retry behavior, changed-payload rejection, competing terminal decisions and evidence-note persistence in disposable PostgreSQL/Supabase before merge or live migration. Migration remains unapplied.
 - PR: https://github.com/mmbazaar-devlopar/MMBAZAAR_FINAL_ADMIN_APP/pull/3 (open; review required).
 - Next owner action: Chat 5 to review; Backend team to run PostgreSQL concurrency contract tests when a disposable database runner is available. Keep the migration reservation until review/merge or explicit handoff.
+
+### Backend follow-up discovery — Staff self-read RLS (queued, not claimed)
+- From / to: Chat 4 Backend & Security → Chat 5 QA & Integration; future backend task after BE-SEC-001 review.
+- Evidence source: live Supabase project `bxffcrmelmrtircrmipp`, read-only catalog query on 2026-12-30.
+- Observed contract: `public.staff` has RLS enabled and only the `staff_admin_all` policy (`FOR ALL`, predicate `private.can_manage_staff()`). No active-staff self-SELECT policy exists. Authenticated has table SELECT privilege and column SELECT privileges for `uid` and `role`. Live `staff.is_active` is NOT NULL, unlike an older audit note. The live migration history does not include `20261230170000`; BE-SEC-001 remains source-only.
+- Impact: the Admin client cannot resolve an active non-Admin staff identity by selecting its own staff row under current RLS. This matches the documented CORE-001 staff sign-in blocker.
+- Candidate next task: BE-SEC-002 — add a narrowly scoped SELECT-only policy for the authenticated active staff row where `staff.uid = auth.uid()`; preserve the Admin policy and deny all staff self INSERT/UPDATE/DELETE. Before implementation, confirm the Target identity resolver's exact projected columns and add positive/negative RLS tests (active own row allowed; inactive own row denied; other staff rows denied; customer with no staff row denied; no self-mutation).
+- Status: queued only; no migration, policy, grants, data or production setting changed. Do not fold this follow-up into PR #3.
