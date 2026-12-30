@@ -18,6 +18,8 @@ import java.text.DecimalFormat
 class ResellerSettlementView(
     context: Context,
     private val reload: () -> Unit,
+    private val recordPayout: (String,String,BigDecimal,String,String,String) -> Unit,
+    private val allocatePayout: (String,String,String,BigDecimal) -> Unit,
     private val submitDispute: (String?,String?,String,String) -> Unit,
     private val updateDispute: (String,String,String,String) -> Unit,
     private val registerEvidence: (String,String,String,String,String) -> Unit,
@@ -38,6 +40,9 @@ class ResellerSettlementView(
     }
     private val status = TextView(context).apply { textSize = 13f }
     private val money = DecimalFormat("#,##0.00")
+    private var pendingActionDialog: AlertDialog? = null
+    private var pendingActionButton: Button? = null
+    private var pendingActionSuccessPrefix: String = ""
 
     init {
         setFillViewport(true)
@@ -49,7 +54,7 @@ class ResellerSettlementView(
             setTypeface(typeface, android.graphics.Typeface.BOLD)
         })
         body.addView(TextView(context).apply {
-            text = "Finance-gated ledger। Dispute review নথিভুক্ত হয়; এই স্ক্রিন payable amount বা payout পরিবর্তন করে না।"
+            text = "Finance-gated ledger। Actual payout operator manually records; allocation only to confirmed payable and always explicit. Dispute review নিজে financial balance বদলায় না।"
             textSize = 13f
             setTextColor(AdminDesignTokens.light.textSecondary)
             setPadding(0, dp(6), 0, dp(10))
@@ -62,6 +67,18 @@ class ResellerSettlementView(
     }
 
     fun render(state: ResellerSettlementState) {
+        if (state.actionBusy) {
+            pendingActionButton?.isEnabled = false
+        } else if (state.error != null) {
+            pendingActionButton?.isEnabled = true
+        } else if (pendingActionSuccessPrefix.isNotBlank() &&
+            state.message?.startsWith(pendingActionSuccessPrefix) == true
+        ) {
+            pendingActionDialog?.dismiss()
+            pendingActionDialog = null
+            pendingActionButton = null
+            pendingActionSuccessPrefix = ""
+        }
         status.text = when {
             state.loading -> "সেটেলমেন্ট তথ্য লোড হচ্ছে…"
             state.error != null -> state.error
@@ -90,6 +107,11 @@ class ResellerSettlementView(
             card.addView(Button(context).apply {
                 text = "Settlement statement"; isAllCaps = false
                 setOnClickListener { loadStatement(row.resellerId) }
+            })
+            card.addView(Button(context).apply {
+                text = "＋ Actual payout record"; isAllCaps = false
+                isEnabled = !state.actionBusy
+                setOnClickListener { showRecordPayoutDialog(row.resellerId, row.businessName) }
             })
             body.addView(card)
         }
@@ -131,6 +153,16 @@ class ResellerSettlementView(
                 text = "এই payout নিয়ে dispute"; isAllCaps = false
                 setOnClickListener { showDisputeDialog(null,payout.id) }
             })
+            val eligiblePayables = overview.payables.filter {
+                it.resellerId == payout.resellerId && it.payableConfirmed && it.remainingAmount > BigDecimal.ZERO
+            }
+            if (payout.unallocatedAmount > BigDecimal.ZERO && eligiblePayables.isNotEmpty()) {
+                card.addView(Button(context).apply {
+                    text = "Confirmed payable-এ manual allocation"; isAllCaps = false
+                    isEnabled = !state.actionBusy
+                    setOnClickListener { showPayoutPayablePicker(payout, eligiblePayables) }
+                })
+            }
             card.addView(Button(context).apply {
                 text = "Evidence file upload"; isAllCaps = false
                 setOnClickListener { pickEvidenceFile(payout.id) }
@@ -388,6 +420,121 @@ class ResellerSettlementView(
             addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
         }
         context.startActivity(Intent.createChooser(send, "Settlement CSV শেয়ার বা সংরক্ষণ করুন"))
+    }
+
+
+    private fun showRecordPayoutDialog(resellerId: String, resellerName: String) {
+        val layout = LinearLayout(context).apply {
+            orientation = LinearLayout.VERTICAL
+            setPadding(dp(18), dp(8), dp(18), 0)
+        }
+        val amount = EditText(context).apply {
+            hint = "বাস্তবে পরিশোধিত amount (BDT)"
+            inputType = InputType.TYPE_CLASS_NUMBER or InputType.TYPE_NUMBER_FLAG_DECIMAL
+        }
+        val method = EditText(context).apply { hint = "Payment method (required)" }
+        val reference = EditText(context).apply { hint = "Transaction reference (optional)" }
+        val note = EditText(context).apply {
+            hint = "Note (optional)"
+            inputType = InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_FLAG_MULTI_LINE
+            minLines = 2
+        }
+        layout.addView(label("Reseller: $resellerName"))
+        layout.addView(amount)
+        layout.addView(method)
+        layout.addView(reference)
+        layout.addView(note)
+        val requestId = java.util.UUID.randomUUID().toString()
+        val dialog = AlertDialog.Builder(context)
+            .setTitle("Actual Reseller payout record")
+            .setMessage("শুধু বাস্তবে সম্পন্ন payout-এর amount লিখুন। এটি payable confirm বা auto-allocate করবে না।")
+            .setView(layout)
+            .setNegativeButton("বাতিল", null)
+            .setPositiveButton("পরিশোধ রেকর্ড করুন", null)
+            .create()
+        dialog.setOnShowListener {
+            val submit = dialog.getButton(AlertDialog.BUTTON_POSITIVE)
+            submit.setOnClickListener {
+                val value = amount.text.toString().trim().toBigDecimalOrNull()
+                val methodValue = method.text.toString().trim()
+                val referenceValue = reference.text.toString().trim()
+                val noteValue = note.text.toString().trim()
+                when {
+                    value == null || value <= BigDecimal.ZERO || value.scale() > 2 ->
+                        amount.error = "শূন্যের বেশি এবং সর্বোচ্চ দুই দশমিকের amount লিখুন।"
+                    methodValue.isBlank() || methodValue.length > 80 ->
+                        method.error = "Payment method ১–৮০ অক্ষর দিন।"
+                    referenceValue.length > 200 -> reference.error = "সর্বোচ্চ ২০০ অক্ষর।"
+                    noteValue.length > 2000 -> note.error = "সর্বোচ্চ ২,০০০ অক্ষর।"
+                    else -> {
+                        pendingActionDialog = dialog
+                        pendingActionButton = submit
+                        pendingActionSuccessPrefix = "Operator-entered actual payout record"
+                        submit.isEnabled = false
+                        recordPayout(requestId,resellerId,value,methodValue,referenceValue,noteValue)
+                    }
+                }
+            }
+        }
+        dialog.show()
+    }
+
+    private fun showPayoutPayablePicker(
+        payout: com.mmbazaar.admin.feature.resellerbusiness.settlement.domain.ResellerSettlementPayout,
+        payables: List<com.mmbazaar.admin.feature.resellerbusiness.settlement.domain.ResellerSettlementPayable>
+    ) {
+        val labels = payables.map {
+            "Order ${it.orderId} · Remaining ৳${money.format(it.remainingAmount)}"
+        }.toTypedArray()
+        AlertDialog.Builder(context)
+            .setTitle("Confirmed payable নির্বাচন করুন")
+            .setItems(labels) { _, index ->
+                payables.getOrNull(index)?.let { showPayoutAllocationDialog(payout,it) }
+            }
+            .setNegativeButton("বাতিল", null)
+            .show()
+    }
+
+    private fun showPayoutAllocationDialog(
+        payout: com.mmbazaar.admin.feature.resellerbusiness.settlement.domain.ResellerSettlementPayout,
+        payable: com.mmbazaar.admin.feature.resellerbusiness.settlement.domain.ResellerSettlementPayable
+    ) {
+        val amount = EditText(context).apply {
+            hint = "Allocation amount (BDT)"
+            inputType = InputType.TYPE_CLASS_NUMBER or InputType.TYPE_NUMBER_FLAG_DECIMAL
+        }
+        val layout = LinearLayout(context).apply {
+            orientation = LinearLayout.VERTICAL
+            setPadding(dp(18), dp(8), dp(18), 0)
+            addView(label("Payout remaining: ৳${money.format(payout.unallocatedAmount)}"))
+            addView(label("Confirmed payable remaining: ৳${money.format(payable.remainingAmount)}"))
+            addView(amount)
+        }
+        val requestId = java.util.UUID.randomUUID().toString()
+        val dialog = AlertDialog.Builder(context)
+            .setTitle("Manual payout allocation")
+            .setMessage("একই Reseller-এর confirmed payable-এ operator-entered allocation। কোনো automatic allocation হবে না।")
+            .setView(layout)
+            .setNegativeButton("বাতিল", null)
+            .setPositiveButton("Allocation সংরক্ষণ", null)
+            .create()
+        dialog.setOnShowListener {
+            val submit = dialog.getButton(AlertDialog.BUTTON_POSITIVE)
+            submit.setOnClickListener {
+                val value = amount.text.toString().trim().toBigDecimalOrNull()
+                val max = minOf(payout.unallocatedAmount,payable.remainingAmount)
+                if (value == null || value <= BigDecimal.ZERO || value.scale() > 2 || value > max) {
+                    amount.error = "শূন্যের বেশি, দুই দশমিকের মধ্যে এবং সর্বোচ্চ ৳${money.format(max)} দিন।"
+                } else {
+                    pendingActionDialog = dialog
+                    pendingActionButton = submit
+                    pendingActionSuccessPrefix = "Manual payout allocation"
+                    submit.isEnabled = false
+                    allocatePayout(requestId,payout.id,payable.id,value)
+                }
+            }
+        }
+        dialog.show()
     }
 
     private fun showEvidenceDialog(payoutId: String) {
