@@ -106,6 +106,39 @@ class SupabaseSupplierFinanceRepository(
         )
     }
 
+    override suspend fun recordDeliveryExpense(
+        supplierId: String,
+        orderId: String,
+        amount: BigDecimal,
+        paymentMethod: String,
+        transactionReference: String,
+        note: String
+    ) {
+        require(supplierId.isNotBlank() && orderId.isNotBlank())
+        require(amount > BigDecimal.ZERO && amount.scale() <= 2)
+        require(paymentMethod.length <= 80 && transactionReference.length <= 200 && note.length <= 2000)
+        val cleanMethod = paymentMethod.trim()
+        val cleanReference = transactionReference.trim()
+        val cleanNote = note.trim()
+        val requestMaterial = listOf(
+            supplierId, orderId, amount.toPlainString(), cleanMethod, cleanReference, cleanNote
+        ).joinToString("|")
+        val requestId = java.util.UUID.nameUUIDFromBytes(
+            requestMaterial.toByteArray(Charsets.UTF_8)
+        ).toString()
+        executeRpc(
+            "admin_record_supplier_delivery_expense_v2",
+            JSONObject()
+                .put("p_request_id", requestId)
+                .put("p_supplier_id", supplierId)
+                .put("p_order_id", orderId)
+                .put("p_amount", amount.toPlainString())
+                .put("p_payment_method", cleanMethod)
+                .put("p_transaction_ref", cleanReference)
+                .put("p_note", cleanNote)
+        )
+    }
+
     private suspend fun fetchCandidates(
         suppliers: List<com.mmbazaar.admin.feature.supplier.domain.SupplierProfile>,
         earnings: List<SupplierEarnedProfit>
