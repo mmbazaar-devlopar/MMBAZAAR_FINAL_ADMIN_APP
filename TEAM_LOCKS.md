@@ -15,8 +15,12 @@ This is an advisory file-reservation ledger, not a transactional mutex. Before e
 | Reseller feature tests under `app/src/test/**` | Chat 3 | Claim exact test paths before editing | AVAILABLE |
 | `supabase/migrations/**`, `supabase/functions/**`, SQL/RLS/RPC backend contracts | Chat 4 | Backend and security ownership | AVAILABLE |
 | Root/shared Android shell, shared design, navigation, auth, global Gradle/config | Chat 5 assigns one writer | Must be explicitly delegated to one team | RESERVED |
-| `TEAM_TASK_BOARD.md`, `TEAM_LOCKS.md`, `TEAM_HANDOFF.md` | Chat 5 | Coordination ledger; sequential updates only | RESERVED |
+| `TEAM_TASK_BOARD.md`, `TEAM_LOCKS.md`, `TEAM_HANDOFF.md`, `docs/MULTI_CHAT_ORCHESTRATION.md` | Chat 5 | Coordination and integration governance; sequential updates only | RESERVED |
 
 ## Active reservations
 
-No active file reservations at bootstrap. Add exact file paths, team, task ID, branch, timestamp and expected release before starting. Remove/release reservations immediately after merge or task abandonment.
+| Team | Task | Branch | Exact paths | State / release condition |
+|---|---|---|---|---|
+| Chat 5 QA & Integration | QA-GOV-001: define QA approval and main merge authority | `team/qa-integration` | `docs/MULTI_CHAT_ORCHESTRATION.md`, `TEAM_TASK_BOARD.md`, `TEAM_LOCKS.md`, `TEAM_HANDOFF.md` | IN PROGRESS; release after governance PR merges and main is verified |
+
+Remove/release reservations immediately after merge or task abandonment.
