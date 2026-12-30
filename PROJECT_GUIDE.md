@@ -60,7 +60,18 @@ A reseller collects customer orders through the reseller's own channel. MM BAZAA
 - Avoid unrelated refactors, broad rewrites and unnecessary dependencies.
 - Follow the existing project conventions and design tokens unless the requested feature requires a focused improvement.
 
-## 6. What to implement first
+## 6. Authoritative implementation roadmap and UI source
+
+Before selecting an incomplete feature, use `docs/IMPLEMENTATION_EXECUTION_ROADMAP_BN.md`. It maps the implementation phases to the Master Feature Catalog IDs, Backlog Epic IDs and UI specifications, and defines how to compare required behaviour against existing source without running tests or checks.
+
+Feature scope source: `docs/MASTER_FEATURE_CATALOG_BN.md` and `docs/COMPLETE_ADMIN_APP_FEATURE_ROADMAP_BN.md`.
+Implementation order: `docs/IMPLEMENTATION_EXECUTION_ROADMAP_BN.md` and `docs/IMPLEMENTATION_BACKLOG_AND_ACCEPTANCE_BN.md`.
+New UI design source: `docs/NEXT_GENERATION_UI_UX_AND_DESIGN_SYSTEM_BN.md`, `docs/UI_EXPERIENCE_INNOVATION_AND_EXECUTION_STANDARD_BN.md`, and `docs/PLATFORM_AND_RESPONSIVE_EXPERIENCE_BN.md`.
+Existing implementation source: relevant Kotlin/Android source and Supabase files in this repository.
+
+Do not decide that a feature is complete from a roadmap description or a screen placeholder. Map its catalog behaviours to the relevant existing source and implement only missing code. The progress file must record exact catalog IDs, files and remaining behaviours.
+
+## 7. What to implement first
 
 Continue from the progress checkpoint. If it does not identify a next task, choose the next incomplete feature from the current source structure, prioritizing core Admin workflows and missing functionality across all three sectors.
 
@@ -75,7 +86,7 @@ Recommended priority:
 
 This is a prioritization guide, not permission to rebuild features that are already implemented. Resume from the actual progress record and source state.
 
-## 7. Continue-work protocol
+## 8. Continue-work protocol
 
 At the beginning of each `কাজ চালিয়ে যাও` session:
 
@@ -94,7 +105,7 @@ At the beginning of each `কাজ চালিয়ে যাও` session:
 
 If the progress file is missing, create it from the current implementation context without starting a full audit. Never pretend unknown progress is known.
 
-## 8. Progress status vocabulary
+## 9. Progress status vocabulary
 
 - `NOT_STARTED`: no implementation started.
 - `IN_PROGRESS`: implementation is underway or incomplete.
@@ -103,6 +114,6 @@ If the progress file is missing, create it from the current implementation conte
 
 Do not use `TESTED`, `VERIFIED` or `PRODUCTION_READY` during this coding-only phase.
 
-## 9. Governing detail
+## 10. Governing detail
 
 For AI autonomy and tool safety, see `docs/AI_AGENT_GOVERNANCE_AND_AUTONOMY_BN.md`. For verified repository facts, see `docs/REPOSITORY_REALITY_AUDIT_AND_EXECUTION_BASELINE_BN.md`. For feature scope, use the existing feature catalog and roadmap, but the immediate work instruction is always: continue the next incomplete implementation task and write code, without tests or checks.
