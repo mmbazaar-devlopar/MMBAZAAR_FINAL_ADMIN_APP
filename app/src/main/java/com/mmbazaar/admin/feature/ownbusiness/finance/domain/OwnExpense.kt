@@ -54,7 +54,7 @@ interface OwnExpenseRepository {
     suspend fun recordDeliveryExpense(orderId: String, amount: BigDecimal, provider: String, trackingRef: String, note: String)
     suspend fun fetchCashDrawerOverview(): OwnCashDrawerOverview
     suspend fun openCashDrawer(drawerKey: String, businessDate: String, openingFloat: BigDecimal, note: String): OwnCashDrawerSnapshot
-    suspend fun recordCashMovement(sessionId: String, eventType: String, amount: BigDecimal, reason: String): OwnCashDrawerSnapshot
+    suspend fun recordCashMovement(requestId: String, sessionId: String, eventType: String, amount: BigDecimal, reason: String): OwnCashDrawerSnapshot
     suspend fun closeCashDrawer(sessionId: String, countedCash: BigDecimal, varianceReason: String): OwnCashDrawerSnapshot
 }
 
