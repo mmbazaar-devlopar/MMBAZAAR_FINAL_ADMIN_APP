@@ -29,6 +29,11 @@ import com.mmbazaar.admin.feature.ownbusiness.orders.domain.OwnOrderShipmentEven
 import com.mmbazaar.admin.feature.ownbusiness.orders.domain.OwnOrderShipmentDraft
 import com.mmbazaar.admin.feature.ownbusiness.orders.domain.OwnOrderDeliveryAttempt
 import com.mmbazaar.admin.feature.ownbusiness.orders.domain.OwnOrderCancellationSnapshot
+import com.mmbazaar.admin.feature.ownbusiness.orders.domain.OwnOrderStockRecoverySnapshot
+import com.mmbazaar.admin.feature.ownbusiness.orders.domain.OwnOrderStockConsumptionLink
+import com.mmbazaar.admin.feature.ownbusiness.orders.domain.OwnOrderStockRecoveryReceipt
+import com.mmbazaar.admin.feature.ownbusiness.orders.domain.OwnOrderStockRecoveryItem
+import com.mmbazaar.admin.feature.ownbusiness.orders.domain.OwnOrderStockRecoveryRequest
 import org.json.JSONArray
 import org.json.JSONObject
 import java.math.BigDecimal
@@ -253,8 +258,132 @@ class SupabaseOwnOrderRepository(
             ),
             fulfilment = fetchOrderFulfilment(orderId),
             shipment = fetchOrderShipment(orderId),
-            cancellation = fetchOrderCancellation(orderId)
+            cancellation = fetchOrderCancellation(orderId),
+            stockRecovery = fetchOwnOrderStockRecovery(orderId)
         )
+    }
+
+    override suspend fun fetchOwnOrderStockRecovery(
+        orderId: String
+    ): OwnOrderStockRecoverySnapshot {
+        require(orderId.isNotBlank()) { "অর্ডার নির্বাচন করুন।" }
+        val response = gateway.executeAuthenticated(
+            AuthenticatedSupabaseRequest(
+                method = "POST",
+                pathAndQuery = "/rest/v1/rpc/admin_get_own_order_stock_recovery",
+                body = JSONObject().put("p_order_id", orderId).toString()
+            )
+        )
+        if (response.statusCode !in 200..299) throw SupabaseHttpException(response.statusCode)
+        return mapStockRecoverySnapshot(JSONObject(response.body), orderId)
+    }
+
+    override suspend fun receiveOwnOrderStockRecovery(
+        orderId: String,
+        request: OwnOrderStockRecoveryRequest
+    ): OwnOrderStockRecoverySnapshot {
+        require(orderId.isNotBlank() && request.idempotencyKey.isNotBlank())
+        require(request.source in setOf("pre_dispatch_recovery", "return_to_origin"))
+        require(request.reason.isNotBlank() && request.reason.length <= 2000)
+        require(request.evidenceReference.length <= 500)
+        require(request.items.isNotEmpty() && request.items.size <= 100)
+        val items = JSONArray().apply {
+            request.items.forEach { line ->
+                put(
+                    JSONObject()
+                        .put("consumption_link_id", line.consumptionLinkId)
+                        .put("received_quantity", line.receivedQuantity)
+                        .put("accepted_quantity", line.acceptedQuantity)
+                        .put("condition", line.condition)
+                        .put("note", line.note)
+                )
+            }
+        }
+        val response = gateway.executeAuthenticated(
+            AuthenticatedSupabaseRequest(
+                method = "POST",
+                pathAndQuery = "/rest/v1/rpc/admin_receive_own_order_stock_recovery",
+                body = JSONObject()
+                    .put("p_order_id", orderId)
+                    .put("p_idempotency_key", request.idempotencyKey)
+                    .put("p_source", request.source)
+                    .put("p_reason", request.reason.trim())
+                    .put("p_evidence_reference", request.evidenceReference.trim())
+                    .put("p_items", items)
+                    .toString()
+            )
+        )
+        if (response.statusCode !in 200..299) throw SupabaseHttpException(response.statusCode)
+        return mapStockRecoverySnapshot(JSONObject(response.body), orderId)
+    }
+
+    private fun mapStockRecoverySnapshot(
+        payload: JSONObject,
+        fallbackOrderId: String
+    ): OwnOrderStockRecoverySnapshot {
+        val consumptionJson = payload.optJSONArray("consumptions") ?: JSONArray()
+        val consumptions = buildList {
+            for (index in 0 until consumptionJson.length()) {
+                val row = consumptionJson.optJSONObject(index) ?: continue
+                val id = row.optString("consumption_link_id").trim()
+                if (id.isBlank()) continue
+                add(
+                    OwnOrderStockConsumptionLink(
+                        consumptionLinkId = id,
+                        reservationId = row.optString("reservation_id").trim(),
+                        orderItemId = row.optString("order_item_id").trim(),
+                        productId = row.optString("product_id").trim(),
+                        productTitle = row.optString("product_title").trim(),
+                        consumedQuantity = row.optInt("consumed_quantity", 0).coerceAtLeast(0),
+                        recoveredQuantity = row.optInt("recovered_quantity", 0).coerceAtLeast(0),
+                        outstandingQuantity = row.optInt("outstanding_quantity", 0).coerceAtLeast(0),
+                        unitCostSnapshot = decimalOrZero(row, "unit_cost_snapshot")
+                    )
+                )
+            }
+        }
+        val receiptsJson = payload.optJSONArray("receipts") ?: JSONArray()
+        val receipts = buildList {
+            for (index in 0 until receiptsJson.length()) {
+                val row = receiptsJson.optJSONObject(index) ?: continue
+                val receiptId = row.optString("receipt_id").trim()
+                if (receiptId.isBlank()) continue
+                val itemsJson = row.optJSONArray("items") ?: JSONArray()
+                val items = buildList {
+                    for (itemIndex in 0 until itemsJson.length()) {
+                        val item = itemsJson.optJSONObject(itemIndex) ?: continue
+                        val linkId = item.optString("consumption_link_id").trim()
+                        if (linkId.isBlank()) continue
+                        add(
+                            OwnOrderStockRecoveryItem(
+                                consumptionLinkId = linkId,
+                                productId = item.optString("product_id").trim(),
+                                outstandingBefore = item.optInt("outstanding_before", 0).coerceAtLeast(0),
+                                receivedQuantity = item.optInt("received_quantity", 0).coerceAtLeast(0),
+                                acceptedQuantity = item.optInt("accepted_quantity", 0).coerceAtLeast(0),
+                                rejectedQuantity = item.optInt("rejected_quantity", 0).coerceAtLeast(0),
+                                condition = item.optString("condition").trim(),
+                                note = item.optString("note").trim(),
+                                inventoryAdjustmentId = item.optString("inventory_adjustment_id").trim(),
+                                qcAt = item.optString("qc_at").trim()
+                            )
+                        )
+                    }
+                }
+                add(
+                    OwnOrderStockRecoveryReceipt(
+                        receiptId = receiptId,
+                        source = row.optString("source").trim(),
+                        reason = row.optString("reason").trim(),
+                        evidenceReference = row.optString("evidence_reference").trim(),
+                        createdBy = row.optString("created_by").trim(),
+                        createdAt = row.optString("created_at").trim(),
+                        items = items
+                    )
+                )
+            }
+        }
+        return OwnOrderStockRecoverySnapshot(fallbackOrderId, consumptions, receipts)
     }
 
     override suspend fun fetchOrderCancellation(orderId: String): OwnOrderCancellationSnapshot {
