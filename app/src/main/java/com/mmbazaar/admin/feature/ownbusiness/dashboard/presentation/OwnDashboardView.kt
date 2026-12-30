@@ -66,7 +66,7 @@ class OwnDashboardView(context: android.content.Context) : ScrollView(context) {
         )), verticalParams(8))
         metrics.addView(infoCard(
             "লাভ-ক্ষতি, Revenue, Cash Balance ও বকেয়া",
-            "এগুলো এখন নির্ভরযোগ্যভাবে গণনা করা যাচ্ছে না। অর্ডারের সংরক্ষিত total প্রকৃত Revenue নয়; collection, purchase ও expense ledger-এ payment/recognition-এর সব তথ্য নেই। তাই ভুল লাভ বা নগদ ব্যালেন্স দেখানো হচ্ছে না।"
+            "এগুলো এখন নির্ভরযোগ্যভাবে গণনা করা যাচ্ছে না। অর্ডারের সংরক্ষিত total প্রকৃত Revenue নয়; collection, purchase ও expense ledger-এ payment/recognition-এর সব তথ্য নেই। মোট রেকর্ডকৃত ব্যয় আলাদা ledger-এর যোগফল, একই ব্যয় একাধিক ledger-এ থাকলে duplicate হতে পারে। তাই ভুল লাভ বা নগদ ব্যালেন্স দেখানো হচ্ছে না।"
         ), verticalParams(14))
 
         metrics.addView(sectionTitle("বিক্রয় ও অর্ডার", "অর্ডারের সংরক্ষিত মূল্যকে বিক্রয়-আয় হিসেবে ধরা হয়নি"), verticalParams(8))
@@ -81,7 +81,7 @@ class OwnDashboardView(context: android.content.Context) : ScrollView(context) {
             changeText(snapshot.current7DayOrderValue, snapshot.previous7DayOrderValue)), verticalParams(10))
         metrics.addView(barChartCard("দৈনিক অর্ডার মূল্য • শেষ ৭ দিন", snapshot.dailyOrderValue, BLUE), verticalParams(10))
         metrics.addView(barChartCard("মাসভিত্তিক অর্ডার মূল্য • শেষ ৬ মাস", snapshot.monthlyOrderValue, TEAL), verticalParams(10))
-        metrics.addView(barChartCard("গ্রাহক সংগ্রহ বনাম রেকর্ডকৃত ব্যয়",
+        metrics.addView(barChartCard("গ্রাহক সংগ্রহ বনাম রেকর্ডকৃত ব্যয়ের ledger তুলনা",
             listOf(OwnDashboardTrend("সংগ্রহ", snapshot.collectedAmount),
                 OwnDashboardTrend("ব্যয়", snapshot.totalRecordedSpend)), PURPLE), verticalParams(10))
         metrics.addView(statusCard(snapshot), verticalParams(14))
