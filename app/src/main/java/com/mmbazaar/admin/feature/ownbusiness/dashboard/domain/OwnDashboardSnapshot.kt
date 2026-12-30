@@ -117,7 +117,7 @@ data class OwnDashboardSnapshot(
                 .map { (title, rows) -> OwnDashboardExpenseRank(title, sum(rows.map { it.amount })) }
                 .sortedByDescending { it.amount }.take(5)
             val currentPeriodOrders = orderValueBetween(currentStart, today.plusDays(1))
-            val hasCanonicalFirstOrderDates = customers.any { !it.firstOrderAt.isNullOrBlank() }
+            val hasCanonicalFirstOrderDates = customers.any { it.firstOrderAt?.let(::date) != null }
             val newCustomers30d = if (!hasCanonicalFirstOrderDates) null else customers.count { customer ->
                 customer.firstOrderAt?.let(::date)?.let { !it.isBefore(today.minusDays(29)) } == true
             }
