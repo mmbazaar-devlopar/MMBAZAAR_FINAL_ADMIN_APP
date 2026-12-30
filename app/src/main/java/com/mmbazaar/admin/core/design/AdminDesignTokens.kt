@@ -27,7 +27,7 @@ internal object AdminDesignTokens {
     )
 
     val dark = Palette(
-        canvas = color("#0A1220"),
+        canvas = tokenColor("#0A1220"),
         surface = color("#101B2B"),
         raised = color("#17263A"),
         overlay = color("#203149"),
@@ -102,5 +102,6 @@ internal object AdminDesignTokens {
         const val revealMaxMs = 360
     }
 
-    private fun color(hex: String): Int = Color.parseColor(hex)
 }
+
+private fun tokenColor(hex: String): Int = Color.parseColor(hex)
