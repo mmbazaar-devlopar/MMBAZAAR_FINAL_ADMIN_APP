@@ -792,3 +792,47 @@ Blueprint-এ থাকা অন্য feature-ও বাধ্যতামূ�
 - **Execution impact:** Blueprint gap inventory ও backend-first end-to-end priority বহাল থাকবে। প্রতিটি coherent feature batch-এ সংশ্লিষ্ট backend/domain slice-এর সঙ্গে full page + every form/control refinement করতে হবে। একেকটি button আলাদা করে polish করে batch থামানো যাবে না।
 - **Next agent task:** বর্তমান Own Business order-intake foundation চালিয়ে যাওয়ার সময় order intake, order detail ও সংশ্লিষ্ট forms/actions-এর complete premium UI/UX contract এবং implementation একই feature batch-এ অন্তর্ভুক্ত করো। Existing screen inventory থেকে প্রতিটি field/button/state trace করো; generic form/control অবশিষ্ট রেখো না। তারপর একই quality gate Supplier ও Reseller order workflows এবং বাকি সব module-এ প্রয়োগ করো।
 - **Restrictions:** No build, test, compile, lint, static analysis, audit, verification, screenshot capture, runtime check, database check বা deployment check। Documentation update মাত্র; কোনো UI code এই batch-এ লেখা হয়নি।
+
+
+## 32. Own Business admin/manual order intake foundation
+
+- **Updated at:** 2026-12-31 02:55 +06:00
+- **Status:** CODE_WRITTEN_NOT_TESTED
+- **Epic / Feature:** E06 Own Business OMS; manual/admin order intake
+- **UI/UX status:** PARTIAL_UI_UX — a dedicated full-page form and core control states were implemented; responsive medium/expanded composition, richer field-level error binding, and visual verification remain outstanding.
+- **Implemented in this batch:**
+  - Added an Own-only idempotent Postgres intake RPC and actor-scoped idempotency registry. Reusing the same key and same request returns the original order; reusing it with different order data is rejected.
+  - The server ignores client-supplied price and reads canonical Own product ID/title/current selling price under stable product-row locks. Only active own_business.products rows with Own ownership are eligible.
+  - Added immutable normalized own_business.order_items snapshots containing product ID, title, quantity and unit price/line total. UPDATE/DELETE of item snapshots is blocked; future corrections must use a versioned amendment workflow.
+  - Created a canonical Own order with admin_manual source attribution, customer snapshot, pending status, server-calculated subtotal/total and initial lifecycle event.
+  - Explicitly kept discount, tax and delivery charge at zero for this intake path because no approved calculation policy was available; no price markup or hidden fee is introduced.
+  - Order creation does not deduct stock, reserve stock, record customer collection, or claim payment receipt. Those remain separately permission-gated workflows.
+  - Added an Own-only active product directory RPC, protected by both order and product permissions.
+  - Added typed Kotlin request/result/line contracts, authenticated PostgREST repository mapping, controller state and retry behavior using the same idempotency key for an unchanged uncertain request.
+  - Added a dedicated full-page manual intake form with customer fields, active Own product selection, quantity/cart controls, subtotal preview, payment-method note, validation/error/result states and a return-to-orders action.
+  - Registered a stable Own order-create route and added permission-aware entry points in the Own drawer and order list. Both MANAGE_ORDERS and MANAGE_PRODUCTS are required.
+- **Changed files:**
+  - supabase/migrations/20261231013000_own_manual_order_intake.sql
+  - app/src/main/java/com/mmbazaar/admin/feature/ownbusiness/orders/domain/OwnOrderContracts.kt
+  - app/src/main/java/com/mmbazaar/admin/feature/ownbusiness/orders/data/SupabaseOwnOrderRepository.kt
+  - app/src/main/java/com/mmbazaar/admin/feature/ownbusiness/orders/presentation/OwnOrderIntakeController.kt
+  - app/src/main/java/com/mmbazaar/admin/feature/ownbusiness/orders/presentation/OwnOrderIntakeView.kt
+  - app/src/main/java/com/mmbazaar/admin/feature/ownbusiness/orders/presentation/OwnOrdersView.kt
+  - app/src/main/java/com/mmbazaar/admin/core/navigation/AdminRouteRegistry.kt
+  - app/src/main/java/com/mmbazaar/admin/OwnBusinessWorkspaceActivity.kt
+  - docs/AGENT_PROGRESS_AND_HANDOFF_BN.md
+- **Commit SHAs:**
+  - Intake backend migration: d75a757f291a91630cb39dccd4c843a2822cd5d9
+  - Domain contracts: 6e5a9e3c9456a4a28d1d27489bb1ef7a6f082774
+  - Repository RPC integration: c9f707a282e6cc2ffd5fd3eb34a04b12f97d17c6
+  - Intake controller: 3ab5801e04c498bd5651548f831944211ce12d3a
+  - Idempotency draft handling: 546a2899d67976b6ead6089baeb5ab72105e3ed9
+  - Orders entry action: e46de30a71531aee8ef252b27e82ed6c1ad2fa56
+  - Product retry action: 13130aed94fc04c439052180c1fedfbf7f524432
+  - Route registration: 72a3d65f2aa58be2cd7df182ae2b01f6d188bf90
+  - Activity wiring: 9be05f19c191f7b7493ef45d5188bdf8c66b9a24
+  - Intake page and copy/accessibility refinements: 3e75f177e03f06dacb2b5811e560d0904efea91e; ca1e90a4e8d66896e78083243ebf8e577721b389
+  - Progress handoff: pending
+- **Policy rationale / assumptions:** Manual intake uses canonical Own selling price as the order-time price snapshot. No discount/tax/delivery calculation is inferred. The payment method field records the intended method only; it does not record a payment. Stock reservation/consumption is a separate explicit operation. Duplicate product IDs are rejected and the operator must combine quantities into one line.
+- **Remaining work:** Dedicated full-page order detail is still missing; the existing detail action remains a legacy dialog. Intake form needs field-specific inline validation binding and responsive medium/expanded layout. No build, test, compile, lint, audit, verification, screenshot, migration execution or runtime operation was performed.
+- **Next agent task:** Implement a dedicated Own order detail page from canonical orders + immutable order_items + lifecycle and reservation projections. Include customer/order snapshot, line-level price snapshot, lifecycle/reservation timelines, role-aware actions and safe recovery states. Replace the current dialog entry with the full-page detail route while preserving order list search/filter/pagination and all existing reservation/lifecycle actions. Then continue pick/pack/QC and shipment contracts as separate workflow slices. Do not run build/test/check/audit/verification.
