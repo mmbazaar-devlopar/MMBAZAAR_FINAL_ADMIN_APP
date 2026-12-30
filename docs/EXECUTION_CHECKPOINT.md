@@ -1,7 +1,7 @@
 # Execution Checkpoint — MM BAZAAR Final Admin App
 
 **Checkpoint schema:** 1  
-**Last reconciled main HEAD:** 0e1f259e426fb2ec69149d97f602de0cded57ef1  
+**Last reconciled main HEAD:** 98e12fca0ada6f605365b072d252635aab064446  
 **Updated:** 2026-12-30  
 **Active workstream:** Reseller Business completion after CI baseline recovery  
 **Active capability:** Reseller collection reconciliation and auditable financial operations  
@@ -82,3 +82,7 @@
 - CI runs `52728293919` and `52728287688` were queued for the last two source commits when this checkpoint was written. No test/lint/APK result is claimed for this batch yet.
 - Migration is committed to GitHub only; it has NOT been applied to the live Supabase project. Production migration execution awaits safe backup/recovery and runtime verification gates.
 - Next: inspect CI; fix compilation/test/lint issues; add contract tests for idempotent collection/review payloads; then verify migration against a disposable/local PostgreSQL environment if available before live deployment.
+
+
+- Follow-up financial display safeguard: the order RPC and Android model/UI now expose `customer_reconciled_total` separately from all recorded collection events. Pending/rejected amounts are not represented as reconciled funds.
+- Latest source HEAD after UI correction: `98e12fca0ada6f605365b072d252635aab064446`. CI run list at checkpoint update: 52728531209 queued/pending (98e12fca); 52728485005 completed/cancelled (7fb7bb4e); 52728476961 completed/cancelled (8a9d3183); 52728469715 completed/cancelled (11bcb4a3). No new CI pass claimed.
