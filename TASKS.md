@@ -274,3 +274,14 @@ Status: source CODE COMPLETE / NOT VERIFIED; migration NOT APPLIED.
 - [ ] Add backend-supported, reconciled Own financial reporting projection with order-time revenue/cost snapshots, receipt allocation, expense payment state, opening cash balance and receivables before enabling P&L/cashflow metrics.
 - [ ] Add explicit Own expense categories, low-stock thresholds, stock aging, delivery due dates and budget/credit policies before enabling category, aging, low-stock, overspending and overdue alerts.
 - [ ] Run dashboard compile, tests and device verification when the owner lifts the current verification pause.
+
+
+## Final product scope expansion — 2026-12-30
+
+- [ ] Expand FEATURE_TRACKER.md against `docs/COMPLETE_CAPABILITY_CATALOG.md`; assign a unique capability ID, canonical sector/owner, dependency, acceptance criteria and evidence status to every meaningful capability.
+- [ ] Establish/finish the shared neutral design token and component system under `docs/PRODUCT_VISION_AND_EXPERIENCE_STANDARD.md`; apply it consistently to all existing and new screens.
+- [ ] Ensure every visible UI action has a real authorized operation or destination, or a clear disabled reason; remove/resolve no-op and placeholder actions.
+- [ ] Implement all unblocked small and large capabilities across Own, Supplier, Reseller and neutral platform administration in dependency order.
+- [ ] Add operational exception queues, retry/idempotency, audit visibility, import/export, notifications, health monitoring and recovery capabilities where required.
+- [ ] Complete responsive/accessibility/performance and screen-level visual acceptance across supported device sizes.
+- [ ] Verify all critical business, security, integration, financial and regression paths before production-ready release; do not infer success from source-only status.
