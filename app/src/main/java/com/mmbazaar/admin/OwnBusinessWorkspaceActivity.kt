@@ -2,6 +2,7 @@ package com.mmbazaar.admin
 
 import com.mmbazaar.admin.core.design.AdminDesignTokens
 import com.mmbazaar.admin.core.navigation.BusinessAppHeader
+import com.mmbazaar.admin.core.navigation.AdminRouteRegistry
 
 import android.app.Activity
 import android.app.Dialog
@@ -161,23 +162,29 @@ class OwnBusinessWorkspaceActivity : Activity() {
             setPadding(0, 0, 0, dp(22))
         })
         drawerSection(content, "OVERVIEW")
-        drawerItem(content, "ড্যাশবোর্ড", "own.dashboard.open", true) {
+        drawerItem(content, "ড্যাশবোর্ড", "own.dashboard.home", true) {
             drawer.dismiss()
             showDashboard()
         }
         drawerSection(content, "BUSINESS OPERATIONS")
-        if (menuAllowed(AdminAction.MANAGE_PRODUCTS)) {
-            drawerItem(content, "পণ্য ব্যবস্থাপনা", "own.products.open") { drawer.dismiss(); showProducts() }
-            drawerItem(content, "স্টক ব্যবস্থাপনা", "own.inventory.open") { drawer.dismiss(); showInventory() }
-            drawerItem(content, "ক্রয় ব্যবস্থাপনা", "own.purchases.open") { drawer.dismiss(); showPurchases() }
+        if (routeAllowed("own.products.list")) {
+            drawerItem(content, "পণ্য ব্যবস্থাপনা", "own.products.list") { drawer.dismiss(); showProducts() }
         }
-        if (menuAllowed(AdminAction.MANAGE_ORDERS)) {
-            drawerItem(content, "অর্ডার ব্যবস্থাপনা", "own.orders.open") { drawer.dismiss(); showOrders() }
-            drawerItem(content, "গ্রাহক তালিকা", "own.customers.open") { drawer.dismiss(); showCustomers() }
+        if (routeAllowed("own.inventory.overview")) {
+            drawerItem(content, "স্টক ব্যবস্থাপনা", "own.inventory.overview") { drawer.dismiss(); showInventory() }
         }
-        if (menuAllowed(AdminAction.MANAGE_FINANCE)) {
+        if (routeAllowed("own.purchases.list")) {
+            drawerItem(content, "ক্রয় ব্যবস্থাপনা", "own.purchases.list") { drawer.dismiss(); showPurchases() }
+        }
+        if (routeAllowed("own.orders.list")) {
+            drawerItem(content, "অর্ডার ব্যবস্থাপনা", "own.orders.list") { drawer.dismiss(); showOrders() }
+        }
+        if (routeAllowed("own.customers.list")) {
+            drawerItem(content, "গ্রাহক তালিকা", "own.customers.list") { drawer.dismiss(); showCustomers() }
+        }
+        if (routeAllowed("own.finance.overview")) {
             drawerSection(content, "FINANCE")
-            drawerItem(content, "ফাইন্যান্স ও খরচ", "own.finance.open") { drawer.dismiss(); showFinance() }
+            drawerItem(content, "ফাইন্যান্স ও খরচ", "own.finance.overview") { drawer.dismiss(); showFinance() }
         }
         content.addView(android.view.View(this).apply {
             setBackgroundColor(palette.divider)
@@ -185,12 +192,12 @@ class OwnBusinessWorkspaceActivity : Activity() {
             topMargin = dp(18)
             bottomMargin = dp(14)
         })
-        drawerItem(content, "ব্যবসার অ্যাপ নির্বাচন", "own.parent_launcher.open") {
+        drawerItem(content, "ব্যবসার অ্যাপ নির্বাচন", "own.navigation.app_switcher") {
             drawer.dismiss()
             startActivity(Intent(this, BusinessSectorActivity::class.java))
             finish()
         }
-        drawerItem(content, "সাইন আউট", "own.auth.sign_out", destructive = true) {
+        drawerItem(content, "সাইন আউট", "own.session.sign_out", destructive = true) {
             drawer.dismiss()
             signOut()
         }
@@ -225,6 +232,7 @@ class OwnBusinessWorkspaceActivity : Activity() {
         destructive: Boolean = false,
         onClick: () -> Unit
     ) {
+        if (!routeAllowed(actionId)) return
         val palette = AdminDesignTokens.light
         parent.addView(TextView(this).apply {
             text = title
@@ -396,10 +404,10 @@ class OwnBusinessWorkspaceActivity : Activity() {
         financeController.load()
     }
 
-    private fun menuAllowed(action: AdminAction): Boolean {
+    private fun routeAllowed(routeId: String): Boolean {
         val principal = (app.authRuntime?.sessionCoordinator?.state as?
             AdminSessionState.Authenticated)?.principal
-        return AdminAccessPolicy.allows(principal, action)
+        return AdminRouteRegistry.canOpen(routeId, AdminRouteRegistry.AppOwner.OWN, principal)
     }
 
     private fun allowed(action: AdminAction): Boolean {
