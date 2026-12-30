@@ -90,3 +90,12 @@ Append new entries in reverse chronological order. Do not use this file as a sub
 - Security: no table access, SQL, grants or RLS changed. Adapter continues to use the authenticated gateway and dedicated Own customer RPC.
 - PR: https://github.com/mmbazaar-devlopar/MMBAZAAR_FINAL_ADMIN_APP/pull/1 (draft).
 - Next owner action: QA execute focused and full test/lint/build against latest PR head.
+
+
+### OWN-CUS-001 — Optional canonical first-order display
+- Source branch: `team/own-business`; commit: `89886842f0deca928313a8a83ae627dae61c52a6`.
+- Changed path: `app/src/main/java/com/mmbazaar/admin/feature/ownbusiness/customers/presentation/OwnCustomerView.kt`.
+- Behavior: render the customer's first-order timestamp only when a nonblank canonical `first_order_at` value is present; include the same optional field in the customer CSV. Missing values remain omitted, not inferred. Existing read-only customer directory and Own-only projection are unchanged.
+- Checks: source re-fetched and inspected; UI/device test not run. Backend contract remains pending Chat 4.
+- PR: https://github.com/mmbazaar-devlopar/MMBAZAAR_FINAL_ADMIN_APP/pull/1 (draft).
+- Next: QA review; test after backend supplies canonical field.
