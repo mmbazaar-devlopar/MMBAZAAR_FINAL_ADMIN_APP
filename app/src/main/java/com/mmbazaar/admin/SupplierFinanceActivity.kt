@@ -407,6 +407,180 @@ class SupplierFinanceActivity : Activity() {
         dialog.show()
     }
 
+
+    private fun showRemittanceEvidence(remittance: SupplierRemittance) {
+        scope.launch {
+            runCatching {
+                requireNotNull(app.supplierFinanceRepository).fetchRemittanceEvidence(remittance.id)
+            }.onSuccess { evidence ->
+                renderRemittanceEvidenceDialog(remittance, evidence)
+            }.onFailure { failure ->
+                AlertDialog.Builder(this@SupplierFinanceActivity)
+                    .setTitle("Supplier remittance proof")
+                    .setMessage("Evidence list লোড করা যায়নি: ${failure.message ?: "অজানা সমস্যা"}")
+                    .setNegativeButton("বন্ধ", null)
+                    .setPositiveButton("ফাইল যোগ করুন") { _, _ -> pickRemittanceEvidence(remittance) }
+                    .show()
+            }
+        }
+    }
+
+    private fun renderRemittanceEvidenceDialog(
+        remittance: SupplierRemittance,
+        evidence: List<SupplierRemittanceEvidence>
+    ) {
+        val box = dialogBox()
+        box.addView(text(
+            "Remittance: ৳${money(remittance.amount)} • ${methodLabel(remittance.method)}\nReference: ${remittance.transactionRef.ifBlank { "Not supplied" }}\nProof file কেবল এই remittance-এর সঙ্গে যুক্ত হবে; amount বা allocation পরিবর্তন করবে না।",
+            12f, MUTED
+        ))
+        if (evidence.isEmpty()) box.addView(text("এই remittance-এর কোনো payment proof নেই।", 13f, MUTED), spaced())
+        evidence.forEach { item ->
+            val card = card()
+            card.addView(text("${item.fileName} • ${item.evidenceType}", 13f, INK, true))
+            card.addView(text(
+                "${item.mimeType} • ${item.byteSize} bytes\nSHA-256: ${item.sha256}\nVerified: ${item.verifiedAt}",
+                10f, MUTED
+            ))
+            if (item.note.isNotBlank()) card.addView(text(item.note, 11f, MUTED))
+            card.addView(button("Private proof খুলুন") { openRemittanceEvidence(item) })
+            box.addView(card, spaced())
+        }
+        AlertDialog.Builder(this)
+            .setTitle("Supplier remittance evidence")
+            .setView(ScrollView(this).apply { addView(box) })
+            .setNegativeButton("বন্ধ", null)
+            .setPositiveButton("＋ Payment proof যোগ করুন") { _, _ -> pickRemittanceEvidence(remittance) }
+            .show()
+    }
+
+    private fun pickRemittanceEvidence(remittance: SupplierRemittance) {
+        pendingRemittanceEvidence = remittance
+        val intent = Intent(Intent.ACTION_OPEN_DOCUMENT).apply {
+            addCategory(Intent.CATEGORY_OPENABLE)
+            type = "*/*"
+            putExtra(Intent.EXTRA_MIME_TYPES, arrayOf(
+                "application/pdf", "image/jpeg", "image/png", "image/webp", "text/csv", "text/plain"
+            ))
+        }
+        startActivityForResult(intent, REQUEST_SUPPLIER_REMITTANCE_EVIDENCE)
+    }
+
+    @Deprecated("Legacy document picker retained for minSdk compatibility")
+    override fun onActivityResult(requestCode: Int, resultCode: Int, data: Intent?) {
+        super.onActivityResult(requestCode, resultCode, data)
+        if (requestCode != REQUEST_SUPPLIER_REMITTANCE_EVIDENCE || resultCode != RESULT_OK) return
+        val uri = data?.data ?: return
+        val remittance = pendingRemittanceEvidence ?: return
+        scope.launch {
+            runCatching { withContext(Dispatchers.IO) { readRemittanceEvidence(uri) } }
+                .onSuccess { selected ->
+                    showUploadRemittanceEvidenceDialog(remittance, selected.first, selected.second, selected.third)
+                }
+                .onFailure { failure ->
+                    status.text = failure.message ?: "Remittance evidence file পড়া যায়নি।"
+                }
+        }
+    }
+
+    private fun readRemittanceEvidence(uri: Uri): Triple<ByteArray, String, String> {
+        val name = contentResolver.query(
+            uri, arrayOf(OpenableColumns.DISPLAY_NAME), null, null, null
+        )?.use { cursor ->
+            if (cursor.moveToFirst()) cursor.getString(0) else null
+        }?.takeIf { it.isNotBlank() } ?: "remittance-proof"
+        require(name.length <= 240)
+        val mime = contentResolver.getType(uri)?.lowercase(Locale.ROOT).orEmpty()
+        require(mime in setOf("application/pdf", "image/jpeg", "image/png", "image/webp", "text/csv", "text/plain")) {
+            "শুধু PDF, JPEG, PNG, WebP, CSV বা text proof গ্রহণযোগ্য।"
+        }
+        val input = contentResolver.openInputStream(uri) ?: error("Remittance proof file পড়া যায়নি।")
+        val bytes = input.use { stream ->
+            val output = java.io.ByteArrayOutputStream()
+            val buffer = ByteArray(8 * 1024)
+            var total = 0
+            while (true) {
+                val count = stream.read(buffer)
+                if (count < 0) break
+                total += count
+                require(total <= 10 * 1024 * 1024) { "Proof file সর্বোচ্চ ১০ MB হতে পারবে।" }
+                output.write(buffer, 0, count)
+            }
+            output.toByteArray()
+        }
+        return Triple(bytes, name, mime)
+    }
+
+    private fun showUploadRemittanceEvidenceDialog(
+        remittance: SupplierRemittance,
+        bytes: ByteArray,
+        fileName: String,
+        mimeType: String
+    ) {
+        val type = Spinner(this).apply {
+            adapter = spinnerAdapter(listOf("Payment receipt", "Bank statement", "Cash receipt", "Other"))
+        }
+        val note = field("নোট (ঐচ্ছিক)")
+        val box = dialogBox()
+        box.addView(text("$fileName • $mimeType • ${bytes.size} bytes", 12f, MUTED))
+        box.addView(type, spaced())
+        box.addView(note, spaced())
+        val dialog = AlertDialog.Builder(this)
+            .setTitle("Remittance proof upload")
+            .setView(box)
+            .setNegativeButton("বাতিল", null)
+            .setPositiveButton("Upload & verify", null)
+            .create()
+        dialog.setOnShowListener {
+            dialog.getButton(AlertDialog.BUTTON_POSITIVE).setOnClickListener { saveButton ->
+                if (note.text.length > 2000) {
+                    note.error = "সর্বোচ্চ ২,০০০ অক্ষর।"
+                    return@setOnClickListener
+                }
+                val evidenceType = when (type.selectedItemPosition) {
+                    0 -> "payment_receipt"
+                    1 -> "bank_statement"
+                    2 -> "cash_receipt"
+                    else -> "other"
+                }
+                saveButton.isEnabled = false
+                scope.launch {
+                    runCatching {
+                        requireNotNull(app.supplierFinanceRepository).uploadRemittanceEvidence(
+                            remittanceId = remittance.id,
+                            supplierId = remittance.supplierId,
+                            fileName = fileName,
+                            mimeType = mimeType,
+                            bytes = bytes,
+                            evidenceType = evidenceType,
+                            note = note.text.toString().trim()
+                        )
+                    }.onSuccess {
+                        dialog.dismiss()
+                        status.text = "Supplier remittance proof upload ও SHA-256 verification সম্পন্ন হয়েছে।"
+                        showRemittanceEvidence(remittance)
+                    }.onFailure { failure ->
+                        saveButton.isEnabled = true
+                        status.text = "Remittance proof upload ব্যর্থ: ${failure.message ?: "অজানা সমস্যা"}"
+                    }
+                }
+            }
+        }
+        dialog.show()
+    }
+
+    private fun openRemittanceEvidence(item: SupplierRemittanceEvidence) {
+        scope.launch {
+            runCatching {
+                val url = requireNotNull(app.supplierFinanceRepository)
+                    .createRemittanceEvidenceSignedUrl(item.storageObjectPath)
+                startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(url)))
+            }.onFailure { failure ->
+                status.text = "Private remittance proof খোলা যায়নি: ${failure.message ?: "অজানা সমস্যা"}"
+            }
+        }
+    }
+
     private fun showAllocate(remittance: SupplierRemittance, data: SupplierFinanceSnapshot) {
         val profits = data.earnedProfits.filter {
             it.dueConfirmed && it.supplierId == remittance.supplierId &&
