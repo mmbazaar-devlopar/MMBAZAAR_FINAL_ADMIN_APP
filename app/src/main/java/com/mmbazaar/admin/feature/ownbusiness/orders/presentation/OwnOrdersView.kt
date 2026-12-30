@@ -135,6 +135,15 @@ class OwnOrdersView(
         addView(label("${order.phone} • ${order.status}", 12f, MUTED))
         addView(label("${order.itemCount} ইউনিট • ${money(order.totalAmount)}", 14f, INK, true))
         addView(label(order.createdAt, 11f, MUTED))
+        addView(label("ডেলিভারি জোন: ${order.deliveryZone.ifBlank { "তথ্য সংরক্ষিত নেই" }}", 11f, MUTED))
+        val courierSummary = order.courierInfo.entries.joinToString(" • ") { (key, value) -> "$key: $value" }
+        addView(label(
+            "কুরিয়ার/ট্র্যাকিং: ${courierSummary.ifBlank { "তথ্য সংরক্ষিত নেই" }}",
+            11f, if (courierSummary.isBlank()) MUTED else INK
+        ))
+        if (order.statusHistory.isNotEmpty()) {
+            addView(label("স্ট্যাটাস ইতিহাস: ${order.statusHistory.size}টি ইভেন্ট", 10f, MUTED))
+        }
         addView(button("বিস্তারিত দেখুন") { showDetails(order) })
     }
 
@@ -178,12 +187,15 @@ class OwnOrdersView(
         val orders = currentState.visibleOrders
         if (orders.isEmpty()) return
         val csv = buildString {
-            appendLine("order_id,customer_name,phone,address,status,total_amount,payment_method,item_count,created_at")
+            appendLine("order_id,customer_name,phone,address,status,total_amount,payment_method,item_count,created_at,delivery_zone,courier_info,refund_status,refund_reason,status_history")
             orders.forEach { order ->
                 appendLine(listOf(
                     order.id, order.customerName, order.phone, order.address, order.status,
                     order.totalAmount.toPlainString(), order.paymentMethod,
-                    order.itemCount.toString(), order.createdAt
+                    order.itemCount.toString(), order.createdAt, order.deliveryZone,
+                    order.courierInfo.entries.joinToString("; ") { (key, value) -> "$key=$value" },
+                    order.refundStatus, order.refundReason,
+                    order.statusHistory.joinToString("; ") { event -> "${event.status}@${event.at}" }
                 ).joinToString(",") { csvCell(it) })
             }
         }
