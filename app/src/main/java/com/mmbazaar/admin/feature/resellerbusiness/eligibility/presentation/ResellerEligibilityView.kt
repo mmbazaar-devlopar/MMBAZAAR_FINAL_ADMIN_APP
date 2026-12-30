@@ -1,5 +1,7 @@
 package com.mmbazaar.admin.feature.resellerbusiness.eligibility.presentation
 
+import com.mmbazaar.admin.core.design.AdminDesignTokens
+
 import android.content.Context
 import android.graphics.Color
 import android.text.InputType
@@ -31,7 +33,7 @@ class ResellerEligibilityView(context: Context, private val actions: Actions) : 
         body.addView(TextView(context).apply {
             text = "রিসেলার পণ্য বরাদ্দ"
             textSize = 21f
-            setTextColor(Color.rgb(15, 23, 42))
+            setTextColor(AdminDesignTokens.light.textPrimary)
             setTypeface(typeface, 1)
         })
         body.addView(status)
@@ -105,7 +107,7 @@ class ResellerEligibilityView(context: Context, private val actions: Actions) : 
                 "\nCurrent customer price: " + (product.customerPrice?.let { "৳$it" } ?: "Not calculated") +
                 "\nDelivery charge: " + (product.deliveryCharge?.let { "৳$it" } ?: "Not configured")
             textSize = 14f
-            setTextColor(Color.rgb(30, 41, 59))
+            setTextColor(AdminDesignTokens.light.textPrimary)
         })
         val eligible = CheckBox(context).apply {
             text = "এই রিসেলারকে পণ্যটি দিন"
@@ -137,7 +139,7 @@ class ResellerEligibilityView(context: Context, private val actions: Actions) : 
     }
 
     private fun label(value: String) = TextView(context).apply {
-        text = value; textSize = 13f; setTextColor(Color.rgb(71, 85, 105))
+        text = value; textSize = 13f; setTextColor(AdminDesignTokens.light.textSecondary)
     }
 
     private fun dp(value: Int) = (value * resources.displayMetrics.density).toInt()
