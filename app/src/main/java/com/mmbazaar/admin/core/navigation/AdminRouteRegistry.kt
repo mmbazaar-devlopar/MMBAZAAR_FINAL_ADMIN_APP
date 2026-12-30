@@ -265,7 +265,31 @@ internal object AdminRouteRegistry {
         route("reseller.settlement.list", "reseller.finance", AppOwner.RESELLER,
             "reseller.settlement", "reseller.settlement.list", "route.reseller.settlement", "finance", 60,
             setOf(AdminAction.MANAGE_FINANCE), DestinationType.FULL_PAGE_IN_ACTIVITY,
-            "ResellerBusinessActivity#settlement", "reseller.settlement.open", "reseller.settlement.access")
+            "ResellerBusinessActivity#settlement", "reseller.settlement.open", "reseller.settlement.access"),
+
+        route("parent.settings.root", "parent.administration", AppOwner.PARENT,
+            "parent.settings", "parent.settings.root", "route.parent.settings", "settings", 70,
+            setOf(AdminAction.MANAGE_SETTINGS), DestinationType.FULL_PAGE_ACTIVITY,
+            "com.mmbazaar.admin.SettingsControlCenterActivity",
+            "parent.settings.open", "parent.settings.access"),
+
+        route("own.settings.root", "own.administration", AppOwner.OWN,
+            "own.settings", "own.settings.root", "route.own.settings", "settings", 110,
+            setOf(AdminAction.MANAGE_SETTINGS), DestinationType.FULL_PAGE_ACTIVITY,
+            "com.mmbazaar.admin.SettingsControlCenterActivity",
+            "own.settings.open", "own.settings.access"),
+
+        route("supplier.settings.root", "supplier.administration", AppOwner.SUPPLIER,
+            "supplier.settings", "supplier.settings.root", "route.supplier.settings", "settings", 110,
+            setOf(AdminAction.MANAGE_SETTINGS), DestinationType.FULL_PAGE_ACTIVITY,
+            "com.mmbazaar.admin.SettingsControlCenterActivity",
+            "supplier.settings.open", "supplier.settings.access"),
+
+        route("reseller.settings.root", "reseller.administration", AppOwner.RESELLER,
+            "reseller.settings", "reseller.settings.root", "route.reseller.settings", "settings", 110,
+            setOf(AdminAction.MANAGE_SETTINGS), DestinationType.FULL_PAGE_ACTIVITY,
+            "com.mmbazaar.admin.SettingsControlCenterActivity",
+            "reseller.settings.open", "reseller.settings.access")
     )
 
     fun find(routeId: String): Route? = routes.firstOrNull { it.routeId == routeId }
