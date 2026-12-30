@@ -167,13 +167,14 @@ class OwnOrderDetailView(
         section("Picking, packing ও quality control")
         val fulfilment = detail.fulfilment
         val fulfilmentBusy = state.fulfilmentActionOrderId == orderId
+        val canEditFulfilment = !fulfilmentBusy && detail.lifecycle.status == "processing"
         lineInline("Workflow phase", fulfilment.phase)
         lineInline("Fulfilment version", fulfilment.version.toString())
         if (fulfilment.phase == "not_started") {
             content.addView(button("Picking workflow শুরু করুন") {
                 actions.startPicking(orderId)
             }.apply {
-                isEnabled = !fulfilmentBusy && detail.lifecycle.status == "processing"
+                isEnabled = canEditFulfilment
             }, spaced())
             if (detail.lifecycle.status != "processing") {
                 content.addView(text(
@@ -189,7 +190,7 @@ class OwnOrderDetailView(
                     if (item.qcNote.isNotBlank()) line("QC note", item.qcNote)
                     addView(button("Picked quantity আপডেট") {
                         requestPickedQuantity(item.orderItemId, item.pickedQuantity)
-                    }.apply { isEnabled = !fulfilmentBusy && fulfilment.phase in listOf("picking", "packing", "qc_failed") })
+                    }.apply { isEnabled = canEditFulfilment && fulfilment.phase in listOf("picking", "packing", "qc_failed") })
                 }
             }
             content.addView(text("Pack checklist", 14f, INK, true), spaced())
@@ -209,7 +210,7 @@ class OwnOrderDetailView(
             if (fulfilment.phase in listOf("picking", "packing", "qc_failed")) {
                 content.addView(button("QC Pass") {
                     requestQc(true)
-                }.apply { isEnabled = !fulfilmentBusy })
+                }.apply { isEnabled = canEditFulfilment })
                 content.addView(button("QC Fail") {
                     requestQc(false)
                 }.apply { isEnabled = !fulfilmentBusy })
