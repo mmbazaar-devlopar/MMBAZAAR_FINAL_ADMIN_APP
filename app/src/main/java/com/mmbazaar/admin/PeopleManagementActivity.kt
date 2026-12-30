@@ -73,16 +73,14 @@ class PeopleManagementActivity : Activity() {
     }
 
     private fun buildScreen() {
-        window.statusBarColor = INK
-        window.navigationBarColor = INK
+        window.statusBarColor = BACKGROUND
+        window.navigationBarColor = BACKGROUND
         val root = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
-            setPadding(dp(16), dp(12), dp(16), dp(8))
+            setPadding(dp(16), dp(8), dp(16), dp(8))
             setBackgroundColor(BACKGROUND)
         }
-        addMmBazaarBrandHeader(root)
-        root.addView(text("MM BAZAAR  /  ADMINISTRATION", 12f, MUTED))
-        root.addView(text("কাস্টমার, স্টাফ ও পারমিশন", 23f, INK, true))
+        root.addView(ParentAdminNavigation.header(this, "কাস্টমার, স্টাফ ও পারমিশন"))
         root.addView(text(
             "এই স্ক্রিনে পরিচিতি ও বর্তমান role status দেখা যাবে। Staff provisioning, activation এবং customer block/unblock আপাতত বন্ধ রাখা হয়েছে।",
             12f, MUTED
