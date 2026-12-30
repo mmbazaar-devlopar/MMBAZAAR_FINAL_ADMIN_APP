@@ -149,8 +149,21 @@ data class OwnStatementCollisionRow(
     val detectedAt: String
 )
 
+data class OwnStatementCollisionResolutionEvent(
+    val eventId: String,
+    val eventType: String,
+    val canonicalStatementRowId: String?,
+    val reason: String,
+    val evidenceReference: String,
+    val actorId: String,
+    val createdAt: String
+)
+
 data class OwnStatementCollisionGroup(
     val groupFingerprint: String,
+    val isResolved: Boolean,
+    val canonicalStatementRowId: String?,
+    val resolutionEvents: List<OwnStatementCollisionResolutionEvent>,
     val rows: List<OwnStatementCollisionRow>
 )
 
@@ -209,6 +222,8 @@ interface OwnExpenseRepository {
     suspend fun fetchCollectionStatementImport(importId: String): OwnStatementImport
     suspend fun fetchStatementImportHistory(query: String, offset: Int, limit: Int): OwnStatementImportHistoryPage
     suspend fun fetchStatementCollisionGroup(statementRowId: String): OwnStatementCollisionGroup
+    suspend fun resolveStatementCollision(requestId: String, statementRowId: String, reason: String, evidenceReference: String): OwnStatementCollisionGroup
+    suspend fun reverseStatementCollisionResolution(requestId: String, statementRowId: String, reason: String, evidenceReference: String): OwnStatementCollisionGroup
 }
 
 /** A receipt write may have committed; reconcile the Own collection ledger before retrying. */
