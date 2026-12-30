@@ -43,4 +43,6 @@ The complete capability inventory is `docs/COMPLETE_CAPABILITY_CATALOG.md`. Its 
 
 The canonical visual tokens and screen acceptance rules are in `docs/PRODUCT_VISION_AND_EXPERIENCE_STANDARD.md`. The palette defines a midnight-navy foundation, visible champagne-gold MM BAZAAR brand accent, separate teal/blue/violet workspace signatures, semantic status colors, and light/dark mappings. It is a design target, not a claim that all screens already use it.
 
+## Multi-chat collaboration
 
+Five-chat collaboration and branch ownership are defined in `docs/MULTI_CHAT_ORCHESTRATION.md`. The live coordination records are `TEAM_TASK_BOARD.md`, `TEAM_LOCKS.md` and `TEAM_HANDOFF.md`. Each chat must use its assigned branch and submit a PR to `main`; never let two teams edit the same file. This is an invocation-based workflow, not a continuously running agent service.
