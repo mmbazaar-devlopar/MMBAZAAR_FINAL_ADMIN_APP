@@ -472,6 +472,15 @@ class OwnBusinessWorkspaceActivity : Activity() {
                 )
                 override fun cancelOrder(orderId: String, reason: String) =
                     ordersController.cancelOrder(orderId, reason)
+                override fun receiveStockRecovery(
+                    orderId: String,
+                    source: String,
+                    reason: String,
+                    evidenceReference: String,
+                    items: List<com.mmbazaar.admin.feature.ownbusiness.orders.domain.OwnOrderStockRecoveryLineRequest>
+                ) = ordersController.receiveStockRecovery(
+                    orderId, source, reason, evidenceReference, items
+                )
             }
         )
         orderDetailView = view
