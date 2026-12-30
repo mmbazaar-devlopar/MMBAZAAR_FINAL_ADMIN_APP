@@ -13,6 +13,10 @@ import com.mmbazaar.admin.feature.ownbusiness.orders.domain.OwnOrderShipmentSnap
 import com.mmbazaar.admin.feature.ownbusiness.orders.domain.OwnOrderShipmentDraft
 import com.mmbazaar.admin.feature.ownbusiness.orders.domain.OwnOrderStockRecoveryRequest
 import com.mmbazaar.admin.feature.ownbusiness.orders.domain.OwnOrderStockRecoveryLineRequest
+import com.mmbazaar.admin.feature.ownbusiness.orders.domain.OwnCustomerReturnLineRequest
+import com.mmbazaar.admin.feature.ownbusiness.orders.domain.OwnCustomerReturnQcLineRequest
+import com.mmbazaar.admin.feature.ownbusiness.orders.domain.OwnOrderRefundEligibilitySnapshot
+import com.mmbazaar.admin.feature.ownbusiness.orders.domain.OwnCustomerRefundRequest
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -57,6 +61,18 @@ data class OwnOrdersState(
     val recoveryActionMessage: String? = null,
     val recoveryActionError: String? = null,
     val recoveryRetryRequest: OwnOrderStockRecoveryRequest? = null,
+    val returnActionOrderId: String? = null,
+    val returnActionMessage: String? = null,
+    val returnActionError: String? = null,
+    val returnRetryRequestId: String? = null,
+    val returnRetryFingerprint: String? = null,
+    val refundEligibilityLoadingOrderId: String? = null,
+    val refundEligibility: Map<String, OwnOrderRefundEligibilitySnapshot> = emptyMap(),
+    val refundEligibilityErrors: Map<String, String> = emptyMap(),
+    val refundActionOrderId: String? = null,
+    val refundActionMessage: String? = null,
+    val refundActionError: String? = null,
+    val refundRetryRequest: OwnCustomerRefundRequest? = null,
     val error: String? = null
 ) {
     val visibleOrders: List<OwnOrder>
@@ -166,6 +182,180 @@ class OwnOrdersController(
                     detailLoadingOrderId = null,
                     orderDetailErrors = current.orderDetailErrors +
                         (orderId to (failure.message ?: "অর্ডারের বিস্তারিত লোড করা যায়নি।"))
+                )
+            }
+        }
+    }
+
+    fun createCustomerReturn(
+        orderId: String,
+        reason: String,
+        evidenceReference: String,
+        items: List<OwnCustomerReturnLineRequest>
+    ) {
+        if (items.isEmpty() || mutableState.value.returnActionOrderId != null) return
+        val fingerprint = listOf(
+            orderId, reason.trim(), evidenceReference.trim(),
+            items.sortedBy { it.orderItemId }.joinToString("|") {
+                "${it.orderItemId}:${it.returnedQuantity}"
+            }
+        ).joinToString("::")
+        val current = mutableState.value
+        val requestId = if (current.returnRetryFingerprint == fingerprint) {
+            current.returnRetryRequestId ?: UUID.randomUUID().toString()
+        } else UUID.randomUUID().toString()
+        mutableState.value = current.copy(
+            returnActionOrderId = orderId,
+            returnActionMessage = null,
+            returnActionError = null,
+            returnRetryFingerprint = fingerprint,
+            returnRetryRequestId = requestId
+        )
+        scope.launch {
+            try {
+                repository.createOwnCustomerReturn(
+                    orderId, requestId, reason, evidenceReference, items
+                )
+                val detail = repository.fetchOrderDetail(orderId)
+                val latest = mutableState.value
+                mutableState.value = latest.copy(
+                    returnActionOrderId = null,
+                    returnActionMessage = "Customer return intake সংরক্ষিত হয়েছে; QC pending।",
+                    returnActionError = null,
+                    returnRetryFingerprint = null,
+                    returnRetryRequestId = null,
+                    orderDetails = latest.orderDetails + (orderId to detail)
+                )
+            } catch (cancelled: CancellationException) {
+                mutableState.value = mutableState.value.copy(returnActionOrderId = null)
+                throw cancelled
+            } catch (failure: Exception) {
+                mutableState.value = mutableState.value.copy(
+                    returnActionOrderId = null,
+                    returnActionMessage = null,
+                    returnActionError = failure.message ?: "Return intake সংরক্ষণ হয়নি। একই তথ্য দিয়ে retry করুন।"
+                )
+            }
+        }
+    }
+
+    fun recordCustomerReturnQc(returnId: String, items: List<OwnCustomerReturnQcLineRequest>) {
+        val current = mutableState.value
+        val orderId = current.orderDetails.values
+            .firstOrNull { detail -> detail.customerReturns.returns.any { it.returnId == returnId } }
+            ?.orderId ?: return
+        if (current.returnActionOrderId != null) return
+        mutableState.value = current.copy(
+            returnActionOrderId = orderId,
+            returnActionMessage = null,
+            returnActionError = null
+        )
+        scope.launch {
+            try {
+                repository.recordOwnCustomerReturnQc(returnId, items)
+                val detail = repository.fetchOrderDetail(orderId)
+                val latest = mutableState.value
+                mutableState.value = latest.copy(
+                    returnActionOrderId = null,
+                    returnActionMessage = "Return QC decision সংরক্ষিত হয়েছে।",
+                    returnActionError = null,
+                    orderDetails = latest.orderDetails + (orderId to detail)
+                )
+            } catch (cancelled: CancellationException) {
+                mutableState.value = mutableState.value.copy(returnActionOrderId = null)
+                throw cancelled
+            } catch (failure: Exception) {
+                mutableState.value = mutableState.value.copy(
+                    returnActionOrderId = null,
+                    returnActionMessage = null,
+                    returnActionError = failure.message ?: "Return QC সংরক্ষণ হয়নি।"
+                )
+            }
+        }
+    }
+
+    fun loadRefundEligibility(orderId: String) {
+        if (mutableState.value.refundEligibilityLoadingOrderId != null) return
+        mutableState.value = mutableState.value.copy(
+            refundEligibilityLoadingOrderId = orderId,
+            refundEligibilityErrors = mutableState.value.refundEligibilityErrors - orderId
+        )
+        scope.launch {
+            try {
+                val eligibility = repository.fetchOwnOrderRefundEligibility(orderId)
+                val current = mutableState.value
+                mutableState.value = current.copy(
+                    refundEligibilityLoadingOrderId = null,
+                    refundEligibility = current.refundEligibility + (orderId to eligibility)
+                )
+            } catch (cancelled: CancellationException) {
+                mutableState.value = mutableState.value.copy(refundEligibilityLoadingOrderId = null)
+                throw cancelled
+            } catch (failure: Exception) {
+                val current = mutableState.value
+                mutableState.value = current.copy(
+                    refundEligibilityLoadingOrderId = null,
+                    refundEligibilityErrors = current.refundEligibilityErrors +
+                        (orderId to (failure.message ?: "Refund eligibility লোড করা যায়নি।"))
+                )
+            }
+        }
+    }
+
+    fun recordCustomerRefund(
+        orderId: String,
+        returnId: String,
+        collectionId: String,
+        amount: java.math.BigDecimal,
+        method: String,
+        transactionReference: String,
+        reason: String
+    ) {
+        val current = mutableState.value
+        if (current.refundActionOrderId != null) return
+        val previous = current.refundRetryRequest
+        val matches = previous != null &&
+            previous.returnId == returnId &&
+            previous.collectionId == collectionId &&
+            previous.amount == amount &&
+            previous.method == method.trim() &&
+            previous.transactionReference == transactionReference.trim() &&
+            previous.reason == reason.trim()
+        val request = if (matches) requireNotNull(previous) else OwnCustomerRefundRequest(
+            requestId = UUID.randomUUID().toString(),
+            returnId = returnId,
+            collectionId = collectionId,
+            amount = amount,
+            method = method.trim(),
+            transactionReference = transactionReference.trim(),
+            reason = reason.trim()
+        )
+        mutableState.value = current.copy(
+            refundActionOrderId = orderId,
+            refundActionMessage = null,
+            refundActionError = null,
+            refundRetryRequest = request
+        )
+        scope.launch {
+            try {
+                val eligibility = repository.recordOwnCustomerRefund(orderId, request)
+                val latest = mutableState.value
+                mutableState.value = latest.copy(
+                    refundActionOrderId = null,
+                    refundActionMessage = "Actual refund ledger entry সংরক্ষিত হয়েছে।",
+                    refundActionError = null,
+                    refundRetryRequest = null,
+                    refundEligibility = latest.refundEligibility + (orderId to eligibility)
+                )
+            } catch (cancelled: CancellationException) {
+                mutableState.value = mutableState.value.copy(refundActionOrderId = null)
+                throw cancelled
+            } catch (failure: Exception) {
+                mutableState.value = mutableState.value.copy(
+                    refundActionOrderId = null,
+                    refundActionMessage = null,
+                    refundActionError = failure.message
+                        ?: "Refund ledger entry সংরক্ষিত হয়নি। একই তথ্য দিয়ে নিরাপদ retry করুন।"
                 )
             }
         }
