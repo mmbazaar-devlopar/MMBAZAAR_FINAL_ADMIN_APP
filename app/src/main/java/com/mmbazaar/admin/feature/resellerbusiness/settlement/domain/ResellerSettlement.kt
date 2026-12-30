@@ -164,7 +164,12 @@ data class ResellerPayoutEvidenceReviewPolicy(
     val changeReason: String,
     val generatedAt: String,
     val notice: String,
-    val reviewQueue: List<ResellerPayoutEvidenceReviewQueueItem>
+    val reviewQueue: List<ResellerPayoutEvidenceReviewQueueItem>,
+    val reviewQueueOffset: Int = 0,
+    val reviewQueueLimit: Int = 50,
+    val reviewQueueHasMore: Boolean = false,
+    val reviewStatusFilter: String = "all",
+    val reviewSearch: String = ""
 )
 
 data class ResellerPayoutEvidenceReviewQueueItem(
