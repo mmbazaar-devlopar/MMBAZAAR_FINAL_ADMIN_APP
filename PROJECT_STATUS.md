@@ -1351,3 +1351,11 @@ Still incomplete: authenticated reseller account binding, client-safe per-resell
 - Binding scope references added: `docs/COMPLETE_CAPABILITY_CATALOG.md` and `docs/PRODUCT_VISION_AND_EXPERIENCE_STANDARD.md`.
 - This is a scope/design directive only. It does not claim new business features, backend migrations, builds or tests are implemented. Existing status and blockers remain authoritative.
 - Next execution: expand/sequence the capability tracker against the catalog, then implement the earliest safe unblocked capability in a coherent batch. Maintain existing branch, production and verification gates.
+
+## Final owner directive — complete product scope and experience (2026-12-30)
+
+- Owner confirmed that they do not code; agent is responsible for end-to-end engineering, source changes, relevant documentation, integration, testing/build verification and truthful delivery reporting.
+- Product ambition: a category-leading, futuristic, premium and operationally complete business platform. “Alien-level” visual direction means exceptional polish and distinctiveness without sacrificing legibility, accessibility, performance or trust.
+- Binding scope references added: `docs/COMPLETE_CAPABILITY_CATALOG.md` and `docs/PRODUCT_VISION_AND_EXPERIENCE_STANDARD.md`.
+- This is a scope/design directive only. It does not claim new business features, backend migrations, builds or tests are implemented. Existing status and blockers remain authoritative.
+- Next execution: expand/sequence the capability tracker against the catalog, then implement the earliest safe unblocked capability in a coherent batch. Maintain existing branch, production and verification gates.
