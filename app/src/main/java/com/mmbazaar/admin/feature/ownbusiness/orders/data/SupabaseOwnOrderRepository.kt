@@ -9,6 +9,10 @@ import com.mmbazaar.admin.feature.ownbusiness.orders.domain.OwnOrderItem
 import com.mmbazaar.admin.feature.ownbusiness.orders.domain.OwnOrderStatusEvent
 import com.mmbazaar.admin.feature.ownbusiness.orders.domain.OwnOrderSummary
 import com.mmbazaar.admin.feature.ownbusiness.orders.domain.OwnOrderStockOperationResult
+import com.mmbazaar.admin.feature.ownbusiness.orders.domain.OwnOrderStockSnapshot
+import com.mmbazaar.admin.feature.ownbusiness.orders.domain.OwnOrderStockReservation
+import com.mmbazaar.admin.feature.ownbusiness.orders.domain.OwnOrderStockEvent
+import com.mmbazaar.admin.feature.ownbusiness.orders.domain.OwnOrderStockAvailability
 import org.json.JSONArray
 import org.json.JSONObject
 import java.math.BigDecimal
@@ -105,6 +109,89 @@ class SupabaseOwnOrderRepository(
             orderCount = payload.optInt("order_count", 0),
             storedOrderTotal = total
         )
+    }
+
+    override suspend fun fetchOrderStockSnapshot(orderId: String): OwnOrderStockSnapshot {
+        require(orderId.isNotBlank()) { "অর্ডার নির্বাচন করুন।" }
+        val response = gateway.executeAuthenticated(
+            AuthenticatedSupabaseRequest(
+                method = "POST",
+                pathAndQuery = "/rest/v1/rpc/admin_get_own_order_stock_reservations",
+                body = JSONObject().put("p_order_id", orderId).toString()
+            )
+        )
+        if (response.statusCode !in 200..299) throw SupabaseHttpException(response.statusCode)
+        val payload = JSONObject(response.body)
+        return OwnOrderStockSnapshot(
+            orderId = payload.optString("order_id", orderId),
+            reservations = mapReservations(payload.optJSONArray("reservations")),
+            events = mapReservationEvents(payload.optJSONArray("events")),
+            stock = mapStockAvailability(payload.optJSONArray("stock_projection"))
+        )
+    }
+
+    private fun mapReservations(rows: JSONArray?): List<OwnOrderStockReservation> {
+        if (rows == null) return emptyList()
+        return buildList {
+            for (index in 0 until rows.length()) {
+                val row = rows.optJSONObject(index) ?: continue
+                val id = row.optString("reservation_id").trim()
+                if (id.isBlank()) continue
+                add(
+                    OwnOrderStockReservation(
+                        reservationId = id,
+                        productId = row.optString("product_id").trim(),
+                        productTitle = row.optString("product_title").trim(),
+                        quantity = row.optInt("quantity", 0).coerceAtLeast(0),
+                        status = row.optString("status").trim(),
+                        expiresAt = row.optString("expires_at").trim(),
+                        createdAt = row.optString("created_at").trim()
+                    )
+                )
+            }
+        }
+    }
+
+    private fun mapReservationEvents(rows: JSONArray?): List<OwnOrderStockEvent> {
+        if (rows == null) return emptyList()
+        return buildList {
+            for (index in 0 until rows.length()) {
+                val row = rows.optJSONObject(index) ?: continue
+                val id = row.optString("event_id").trim()
+                if (id.isBlank()) continue
+                add(
+                    OwnOrderStockEvent(
+                        eventId = id,
+                        reservationId = row.optString("reservation_id").trim(),
+                        eventType = row.optString("event_type").trim(),
+                        quantity = row.optInt("quantity", 0).coerceAtLeast(0),
+                        actorId = row.optString("actor_id").trim(),
+                        reason = row.optString("reason").trim(),
+                        createdAt = row.optString("created_at").trim()
+                    )
+                )
+            }
+        }
+    }
+
+    private fun mapStockAvailability(rows: JSONArray?): List<OwnOrderStockAvailability> {
+        if (rows == null) return emptyList()
+        return buildList {
+            for (index in 0 until rows.length()) {
+                val row = rows.optJSONObject(index) ?: continue
+                val id = row.optString("product_id").trim()
+                if (id.isBlank()) continue
+                add(
+                    OwnOrderStockAvailability(
+                        productId = id,
+                        productTitle = row.optString("product_title").trim(),
+                        onHand = row.optInt("on_hand", 0).coerceAtLeast(0),
+                        reserved = row.optInt("reserved", 0).coerceAtLeast(0),
+                        available = row.optInt("available", 0).coerceAtLeast(0)
+                    )
+                )
+            }
+        }
     }
 
     override suspend fun reserveOrderStock(
