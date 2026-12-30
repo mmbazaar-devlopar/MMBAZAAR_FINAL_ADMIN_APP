@@ -70,7 +70,7 @@ class SupplierFinanceAgingReportTest {
         assertTrue(csv.contains("REMITTANCE"))
         assertTrue(csv.contains("REMITTANCE_ALLOCATION"))
         assertTrue(csv.contains("DELIVERY_EXPENSE"))
-        assertTrue(csv.contains(""'=CMD()""))
+        assertTrue(csv.contains("\"'=CMD()\""))
         assertFalse(csv.contains("SUPPLIER_COD_AS_CASH"))
     }
 
