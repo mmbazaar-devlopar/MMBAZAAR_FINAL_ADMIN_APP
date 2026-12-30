@@ -311,7 +311,7 @@ class BusinessSectorActivity : Activity() {
         }
     }
 
-    /** Five destinations: Home, Own, Supplier, Reseller and Admin. */
+    /** Five icon-only destinations, evenly centered across the existing dock. */
     private fun bottomNavigation(canOwn: Boolean, canSupplier: Boolean, canReseller: Boolean, canAdmin: Boolean) =
         LinearLayout(this).apply {
             orientation = LinearLayout.HORIZONTAL
@@ -321,30 +321,24 @@ class BusinessSectorActivity : Activity() {
             setPadding(dp(2), dp(2), dp(2), dp(2))
             addView(navItem("home", "Home", true) { scroll.smoothScrollTo(0, 0) },
                 LinearLayout.LayoutParams(0, -1, 1f))
-            addView(navDivider(), LinearLayout.LayoutParams(dp(1), dp(30)))
-            addView(navItem("own", "Own", false) {
+            addView(navItem("own", "Own Business", false) {
                 if (canOwn) startActivity(Intent(this@BusinessSectorActivity, OwnBusinessWorkspaceActivity::class.java))
                 else deniedAccess()
             }, LinearLayout.LayoutParams(0, -1, 1f))
-            addView(navDivider(), LinearLayout.LayoutParams(dp(1), dp(30)))
-            addView(navItem("supplier", "Supplier", false) {
+            addView(navItem("supplier", "Supplier Business", false) {
                 if (canSupplier) {
                     val target = if (AdminAccessPolicy.allows(principal, AdminAction.MANAGE_PRODUCTS))
                         SupplierManagementActivity::class.java else SupplierOrdersActivity::class.java
                     startActivity(Intent(this@BusinessSectorActivity, target))
                 } else deniedAccess()
             }, LinearLayout.LayoutParams(0, -1, 1f))
-            addView(navDivider(), LinearLayout.LayoutParams(dp(1), dp(48)))
-            addView(navItem("reseller", "Reseller", false) {
+            addView(navItem("reseller", "Reseller Business", false) {
                 if (canReseller) startActivity(Intent(this@BusinessSectorActivity, ResellerBusinessActivity::class.java))
                 else deniedAccess()
             }, LinearLayout.LayoutParams(0, -1, 1f))
-            addView(navDivider(), LinearLayout.LayoutParams(dp(1), dp(48)))
-            addView(navItem("admin", "Admin", false) { showAdminMenu(canAdmin) },
+            addView(navItem("admin", "Admin Tools", false) { showAdminMenu(canAdmin) },
                 LinearLayout.LayoutParams(0, -1, 1f))
         }
-
-    private fun navDivider() = View(this).apply { setBackgroundColor(BORDER) }
 
     private fun deniedAccess() {
         android.widget.Toast.makeText(this, "এই বিভাগের অনুমতি আপনার অ্যাকাউন্টে নেই।", android.widget.Toast.LENGTH_SHORT).show()
@@ -443,23 +437,19 @@ class BusinessSectorActivity : Activity() {
     }
 
     private fun navItem(icon: String, label: String, selected: Boolean, action: () -> Unit) =
-        LinearLayout(this).apply {
-            orientation = LinearLayout.VERTICAL
+        FrameLayout(this).apply {
             gravity = Gravity.CENTER
             isClickable = true
             isFocusable = true
             contentDescription = label
-            setPadding(dp(1), dp(1), dp(1), dp(1))
             addView(PremiumNavIcon(this@BusinessSectorActivity, icon,
-                if (selected) GREEN else MUTED), LinearLayout.LayoutParams(dp(25), dp(25)))
-            addView(TextView(this@BusinessSectorActivity).apply {
-                text = label
-                textSize = 9f
-                gravity = Gravity.CENTER
-                typeface = if (selected) Typeface.DEFAULT_BOLD else Typeface.DEFAULT
-                setTextColor(if (selected) NAVY else MUTED)
-                setPadding(0, dp(1), 0, 0)
-            })
+                if (selected) GREEN else Color.rgb(91, 108, 128)).apply {
+                background = rounded(
+                    if (selected) Color.rgb(231, 245, 237) else Color.TRANSPARENT,
+                    dp(14)
+                )
+                contentDescription = label
+            }, FrameLayout.LayoutParams(dp(42), dp(42), Gravity.CENTER))
             setOnClickListener { action() }
         }
 
@@ -478,11 +468,12 @@ class BusinessSectorActivity : Activity() {
         }
         override fun onDraw(canvas: Canvas) {
             super.onDraw(canvas)
-            val s = dp(24).toFloat()
+            val s = dp(30).toFloat()
             val x = (width - s) / 2f
             val y = (height - s) / 2f
             canvas.save()
             canvas.translate(x, y)
+            canvas.scale(s / 24f, s / 24f)
             val p = Path()
             when (kind) {
                 "home" -> {
