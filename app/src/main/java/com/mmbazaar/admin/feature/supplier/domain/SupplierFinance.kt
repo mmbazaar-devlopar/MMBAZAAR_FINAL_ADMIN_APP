@@ -100,4 +100,14 @@ interface SupplierFinanceRepository {
     suspend fun confirmEarnedProfit(candidate: SupplierFinanceCandidate, basis: String, rate: BigDecimal?, amount: BigDecimal)
     suspend fun recordRemittance(supplierId: String, amount: BigDecimal, method: String, transactionRef: String, note: String)
     suspend fun allocateRemittance(remittanceId: String, earnedProfitId: String, amount: BigDecimal)
+    suspend fun recordDeliveryExpense(
+        supplierId: String,
+        orderId: String,
+        amount: BigDecimal,
+        paymentMethod: String,
+        transactionReference: String,
+        note: String
+    ) {
+        throw UnsupportedOperationException("Supplier delivery expense recording is not supported by this repository.")
+    }
 }
