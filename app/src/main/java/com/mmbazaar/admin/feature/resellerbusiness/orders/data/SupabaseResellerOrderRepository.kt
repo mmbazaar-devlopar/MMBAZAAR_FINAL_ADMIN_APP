@@ -14,6 +14,8 @@ class SupabaseResellerOrderRepository(
     private val gateway: AuthenticatedSupabaseRestGateway
 ) {
     suspend fun load(search: String, limit: Int, offset: Int): Page {
+        require(limit in 1..100) { "Reseller order page size must be between 1 and 100." }
+        require(offset >= 0) { "Reseller order page offset cannot be negative." }
         val args = JSONObject()
             .put("p_search", search.takeIf(String::isNotBlank) ?: JSONObject.NULL)
             .put("p_limit", limit)
@@ -32,15 +34,21 @@ class SupabaseResellerOrderRepository(
             )
         }
         val root = JSONObject(response.body)
-        val rows = root.optJSONArray("items") ?: JSONArray()
-        val orders = (0 until rows.length()).mapNotNull { index ->
-            rows.optJSONObject(index)?.let(::mapOrder)
+        val rows = root.getJSONArray("items")
+        val orders = (0 until rows.length()).map { index ->
+            mapOrder(rows.getJSONObject(index))
         }
+        val totalCount = root.requiredInt("total_count")
+        val responseLimit = root.requiredInt("limit")
+        val responseOffset = root.requiredInt("offset")
+        require(totalCount >= 0) { "Reseller order response contains an invalid total_count." }
+        require(responseLimit in 1..100) { "Reseller order response contains an invalid limit." }
+        require(responseOffset >= 0) { "Reseller order response contains an invalid offset." }
         return Page(
             orders = orders,
-            totalCount = root.optInt("total_count"),
-            limit = root.optInt("limit", limit),
-            offset = root.optInt("offset", offset)
+            totalCount = totalCount,
+            limit = responseLimit,
+            offset = responseOffset
         )
     }
 
@@ -73,38 +81,45 @@ class SupabaseResellerOrderRepository(
     }
 
     private fun mapOrder(json: JSONObject): ResellerOrder {
-        val collectionRows = json.optJSONArray("collections") ?: JSONArray()
-        val collections = (0 until collectionRows.length()).mapNotNull { index ->
-            collectionRows.optJSONObject(index)?.let { item ->
-                ResellerCustomerCollection(
-                    id = item.optString("id"),
-                    amount = item.decimal("amount"),
-                    paymentMethod = item.optString("payment_method"),
-                    reference = item.optString("reference"),
-                    note = item.optString("note"),
-                    receivedAt = item.optString("received_at")
-                )
+        val collectionRows = json.getJSONArray("collections")
+        val collections = (0 until collectionRows.length()).map { index ->
+            val item = collectionRows.getJSONObject(index)
+            val amount = item.decimal("amount")
+            require(amount > BigDecimal.ZERO) {
+                "Reseller collection response contains an invalid amount."
             }
+            ResellerCustomerCollection(
+                id = item.optString("id"),
+                amount = amount,
+                paymentMethod = item.optString("payment_method"),
+                reference = item.optString("reference"),
+                note = item.optString("note"),
+                receivedAt = item.optString("received_at")
+            )
         }
-        val itemRows = json.optJSONArray("items") ?: JSONArray()
-        val items = (0 until itemRows.length()).mapNotNull { index ->
-            itemRows.optJSONObject(index)?.let { item ->
-                ResellerOrderItem(
-                    id = item.optString("id"),
-                    catalogueProductId = item.optString("catalogue_product_id"),
-                    sourceSector = item.optString("source_sector"),
-                    sourceProductId = item.optString("source_product_id"),
-                    sourceSupplierId = item.optString("source_supplier_id").takeIf(String::isNotBlank),
-                    productTitle = item.optString("product_title"),
-                    quantity = item.optInt("quantity"),
-                    sourceBasePriceSnapshot = item.decimal("source_base_price_snapshot"),
-                    resellerMarkupPercentSnapshot = item.decimal("reseller_markup_percent_snapshot"),
-                    customerPriceSnapshot = item.decimal("customer_price_snapshot"),
-                    deliveryChargeSnapshot = item.decimal("delivery_charge_snapshot"),
-                    productSubtotalSnapshot = item.decimal("product_subtotal_snapshot")
-                )
+        val itemRows = json.getJSONArray("items")
+        val items = (0 until itemRows.length()).map { index ->
+            val item = itemRows.getJSONObject(index)
+            val quantity = item.requiredInt("quantity")
+            require(quantity in 1..1000) {
+                "Reseller order item response contains an invalid quantity."
             }
+            ResellerOrderItem(
+                id = item.optString("id"),
+                catalogueProductId = item.optString("catalogue_product_id"),
+                sourceSector = item.optString("source_sector"),
+                sourceProductId = item.optString("source_product_id"),
+                sourceSupplierId = item.optString("source_supplier_id").takeIf(String::isNotBlank),
+                productTitle = item.optString("product_title"),
+                quantity = quantity,
+                sourceBasePriceSnapshot = item.decimal("source_base_price_snapshot"),
+                resellerMarkupPercentSnapshot = item.decimal("reseller_markup_percent_snapshot"),
+                customerPriceSnapshot = item.decimal("customer_price_snapshot"),
+                deliveryChargeSnapshot = item.decimal("delivery_charge_snapshot"),
+                productSubtotalSnapshot = item.decimal("product_subtotal_snapshot")
+            )
         }
+        require(items.isNotEmpty()) { "Reseller order response contains no item snapshots." }
         return ResellerOrder(
             id = json.optString("id"),
             resellerId = json.optString("reseller_id"),
@@ -125,8 +140,45 @@ class SupabaseResellerOrderRepository(
         )
     }
 
-    private fun JSONObject.decimal(field: String): BigDecimal =
-        optString(field).toBigDecimalOrNull() ?: BigDecimal.ZERO
+    /** Never turn a malformed financial snapshot into a plausible-looking zero. */
+    private fun JSONObject.decimal(field: String): BigDecimal {
+        val raw = opt(field)
+        require(raw is Number) {
+            "Reseller order response is missing or has an invalid $field."
+        }
+        val value = try {
+            BigDecimal(raw.toString())
+        } catch (failure: NumberFormatException) {
+            throw IllegalArgumentException(
+                "Reseller order response contains an invalid $field.",
+                failure
+            )
+        }
+        require(value >= BigDecimal.ZERO) {
+            "Reseller order response contains a negative $field."
+        }
+        return value
+    }
+
+    private fun JSONObject.requiredInt(field: String): Int {
+        val raw = opt(field)
+        require(raw is Number) {
+            "Reseller order response is missing or has an invalid $field."
+        }
+        return try {
+            BigDecimal(raw.toString()).intValueExact()
+        } catch (failure: ArithmeticException) {
+            throw IllegalArgumentException(
+                "Reseller order response contains an invalid $field.",
+                failure
+            )
+        } catch (failure: NumberFormatException) {
+            throw IllegalArgumentException(
+                "Reseller order response contains an invalid $field.",
+                failure
+            )
+        }
+    }
 
     data class Page(
         val orders: List<ResellerOrder>,
