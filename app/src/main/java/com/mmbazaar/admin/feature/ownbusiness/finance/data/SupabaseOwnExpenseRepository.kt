@@ -743,6 +743,7 @@ class SupabaseOwnExpenseRepository(
                         eventType = event.optString("event_type").trim(),
                         canonicalStatementRowId = event.optString("canonical_statement_row_id").trim()
                             .takeIf { it.isNotBlank() && it != "null" },
+                        evidenceId = event.optString("evidence_id").trim().takeIf { it.isNotBlank() && it != "null" },
                         reason = event.optString("reason").trim(),
                         evidenceReference = event.optString("evidence_reference").trim(),
                         actorId = event.optString("actor_id").trim(),
