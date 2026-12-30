@@ -1,5 +1,6 @@
 package com.mmbazaar.admin.feature.ownbusiness.finance.presentation
 
+import android.app.AlertDialog
 import android.content.Context
 import android.graphics.Color
 import android.graphics.Typeface
@@ -17,6 +18,7 @@ import com.mmbazaar.admin.feature.ownbusiness.finance.domain.OwnStatementImport
 import com.mmbazaar.admin.feature.ownbusiness.finance.domain.OwnStatementImportSummary
 import com.mmbazaar.admin.feature.ownbusiness.finance.domain.OwnStatementCollisionGroup
 import com.mmbazaar.admin.feature.ownbusiness.finance.domain.OwnStatementEvidence
+import com.mmbazaar.admin.feature.ownbusiness.finance.domain.OwnStatementEvidenceRetentionPolicy
 import com.mmbazaar.admin.feature.ownbusiness.finance.domain.OwnSettlementAllocationRequest
 import java.text.NumberFormat
 import java.util.Locale
@@ -39,6 +41,11 @@ class OwnStatementImportView(
         fun pickEvidence()
         fun uploadEvidence(importId: String, fileName: String, mimeType: String, bytes: ByteArray, evidenceType: String, description: String, collisionGroupFingerprint: String?)
         fun openEvidence(objectPath: String)
+        fun reviewEvidence(evidence: OwnStatementEvidence, decision: String, reason: String)
+        fun archiveEvidence(evidence: OwnStatementEvidence, reason: String)
+        fun restoreEvidence(evidence: OwnStatementEvidence, reason: String)
+        fun loadRetentionPolicy()
+        fun setRetentionPolicy(days: String, reason: String)
         fun recordSettlement(channel: String, provider: String, batchReference: String, fee: String, actualReceived: String, reason: String, items: List<OwnSettlementAllocationRequest>)
     }
 
@@ -72,6 +79,10 @@ class OwnStatementImportView(
             listOf("Statement document", "Transaction receipt", "Collision support", "Other"))
     }
     private val evidenceRows = LinearLayout(context).apply { orientation = LinearLayout.VERTICAL }
+    private val retentionDays = input("Minimum evidence retention days (১–৩৬,৫০০)")
+    private val retentionReason = input("Retention policy change reason")
+    private val retentionStatus = text("Retention policy এখনো load হয়নি।", 12f, MUTED)
+    private val retentionEvents = LinearLayout(context).apply { orientation = LinearLayout.VERTICAL }
     private var selectedEvidenceBytes: ByteArray? = null
     private var selectedEvidenceFileName: String = ""
     private var selectedEvidenceMimeType: String = ""
@@ -161,6 +172,15 @@ class OwnStatementImportView(
             )
         }, spaced())
         body.addView(evidenceRows, spaced())
+        body.addView(text("Evidence retention policy", 18f, INK, true), spaced())
+        body.addView(retentionStatus, spaced())
+        body.addView(retentionDays, spaced())
+        body.addView(retentionReason, spaced())
+        body.addView(button("Retention policy সংরক্ষণ করুন") {
+            actions.setRetentionPolicy(retentionDays.text.toString(), retentionReason.text.toString())
+        }, spaced())
+        body.addView(button("Retention policy refresh") { actions.loadRetentionPolicy() }, spaced())
+        body.addView(retentionEvents, spaced())
         addView(body)
     }
 
@@ -195,7 +215,8 @@ class OwnStatementImportView(
         renderImport(state.statementImport)
         renderHistory(state.statementHistory, state.statementHistoryLoading, state.statementHistoryError, state.statementHistoryHasMore)
         renderCollisionGroup(state.statementCollisionGroup, state.statementCollisionLoading, state.statementCollisionError)
-        renderEvidence(state.statementEvidence, state.statementEvidenceLoading, state.statementEvidenceUploading, state.statementEvidenceError)
+        renderEvidence(state.statementEvidence, state.statementEvidenceLoading, state.statementEvidenceUploading, state.statementEvidenceSaving, state.statementEvidenceError)
+        renderRetentionPolicy(state.statementEvidenceRetentionPolicy, state.statementEvidenceRetentionLoading, state.statementEvidenceRetentionSaving, state.statementEvidenceRetentionError)
     }
 
     private var renderedImportFingerprint: String? = null
@@ -280,6 +301,65 @@ class OwnStatementImportView(
         rows.addView(button("Selected rows দিয়ে settlement batch সংরক্ষণ") { submitSelectedSettlement() }, spaced())
     }
 
+
+
+    private fun renderRetentionPolicy(
+        policy: OwnStatementEvidenceRetentionPolicy?,
+        loading: Boolean,
+        saving: Boolean,
+        error: String?
+    ) {
+        retentionEvents.removeAllViews()
+        retentionStatus.text = when {
+            loading -> "Retention policy লোড হচ্ছে…"
+            saving -> "Retention policy সংরক্ষণ হচ্ছে…"
+            error != null -> error
+            policy == null || !policy.configured -> "Retention policy configured নয়। কোনো retention duration অনুমান করা হয়নি।"
+            else -> "Minimum retention: ${policy.retentionDays} days • Automatic deletion: disabled"
+        }
+        retentionStatus.setTextColor(if (error != null) DANGER else MUTED)
+        if (policy == null) return
+        if (policy.configured && retentionDays.text.isNullOrBlank()) {
+            retentionDays.setText(policy.retentionDays?.toString().orEmpty())
+        }
+        policy.events.forEach { event ->
+            retentionEvents.addView(text(
+                "${event.previousRetentionDays ?: "Unconfigured"} → ${event.newRetentionDays} days • ${event.createdAt}\n${event.reason}",
+                11f, MUTED
+            ), spaced())
+        }
+        if (!policy.automaticDeletionEnabled) {
+            retentionEvents.addView(text(
+                "এই policy শুধু minimum retention metadata নির্ধারণ করে। কোনো evidence file স্বয়ংক্রিয়ভাবে delete হবে না।",
+                11f, AdminDesignTokens.Status.warning
+            ), spaced())
+        }
+    }
+
+    private fun promptReason(title: String, minimumLength: Int, submit: (String) -> Unit) {
+        val field = EditText(context).apply {
+            hint = if (minimumLength >= 10) "কমপক্ষে ১০ অক্ষরের reason" else "Review reason"
+            minLines = 2
+        }
+        val dialog = AlertDialog.Builder(context)
+            .setTitle(title)
+            .setView(field)
+            .setNegativeButton("বাতিল", null)
+            .setPositiveButton("নিশ্চিত", null)
+            .create()
+        dialog.setOnShowListener {
+            dialog.getButton(AlertDialog.BUTTON_POSITIVE).setOnClickListener {
+                val reason = field.text.toString().trim()
+                if (reason.length < minimumLength || reason.length > 2000) {
+                    field.error = "Reason ${minimumLength}–২০০০ অক্ষরের মধ্যে দিন।"
+                } else {
+                    submit(reason)
+                    dialog.dismiss()
+                }
+            }
+        }
+        dialog.show()
+    }
 
     private fun renderHistory(
         imports: List<OwnStatementImportSummary>,
@@ -382,11 +462,13 @@ class OwnStatementImportView(
         evidence: List<OwnStatementEvidence>,
         loading: Boolean,
         uploading: Boolean,
+        saving: Boolean,
         error: String?
     ) {
         evidenceRows.removeAllViews()
         if (loading) evidenceRows.addView(text("Evidence list লোড হচ্ছে…", 12f, MUTED), spaced())
         if (uploading) evidenceRows.addView(text("Private evidence upload ও SHA-256 verification হচ্ছে…", 12f, MUTED), spaced())
+        if (saving) evidenceRows.addView(text("Evidence review/archive decision সংরক্ষণ হচ্ছে…", 12f, MUTED), spaced())
         if (error != null) evidenceRows.addView(text(error, 12f, DANGER), spaced())
         val importId = latestImport?.importId ?: return
         val scoped = evidence.filter { it.importId == importId }
@@ -409,7 +491,21 @@ class OwnStatementImportView(
                 11f, MUTED
             ))
             if (item.description.isNotBlank()) card.addView(text(item.description, 11f, MUTED))
+            card.addView(text("Review status: ${item.status}${if (item.archivedAt.isNotBlank()) " • Archived" else ""}", 11f, MUTED))
             card.addView(button("Private evidence খুলুন") { actions.openEvidence(item.storageObjectPath) })
+            item.events.forEach { event -> card.addView(text("${event.eventType} • ${event.createdAt} • ${event.note}", 10f, MUTED)) }
+            when (item.status) {
+                "submitted" -> {
+                    card.addView(button("Evidence accept করুন") { promptReason("Evidence accept", 4) { actions.reviewEvidence(item, "accepted", it) } })
+                    card.addView(button("Evidence reject করুন") { promptReason("Evidence reject", 4) { actions.reviewEvidence(item, "rejected", it) } })
+                }
+                "accepted", "rejected" -> card.addView(button("Evidence archive করুন") {
+                    promptReason("Evidence archive", 10) { actions.archiveEvidence(item, it) }
+                })
+                "archived" -> card.addView(button("Evidence restore করুন") {
+                    promptReason("Evidence restore", 10) { actions.restoreEvidence(item, it) }
+                })
+            }
             if (item.evidenceType == "collision_support" && item.collisionGroupFingerprint != null) {
                 card.addView(button("Collision evidence ID ব্যবহার করুন") {
                     collisionEvidence.setText(item.evidenceId)
