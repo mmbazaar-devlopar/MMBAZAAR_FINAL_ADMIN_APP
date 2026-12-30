@@ -361,7 +361,7 @@ class OwnOrderDetailView(
         val note = field("Dispatch note", existing?.dispatchNote.orEmpty())
         listOf(
             text("Carrier type", 12f, MUTED), type, name, contact, tracking, url, note
-        ).forEach(panel::addView)
+        ).forEach { panel.addView(it) }
         AlertDialog.Builder(context)
             .setTitle(if (existing == null) "Shipment assignment" else "Shipment assignment update")
             .setMessage("শুধু Packed Own order-এর জন্য। Courier provider API সংযুক্ত নয়; এখানে manual carrier metadata সংরক্ষিত হবে।")
