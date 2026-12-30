@@ -437,3 +437,10 @@
 - Recorded live table counts and Supabase issue scan results in DATABASE.md. Device-level verification remains pending.
 
 - Aligned the Own Orders public RPC return type to the exposed API schema, retaining the isolated Own Business read source.
+
+## 2026-12-30 — Product scope and experience directive
+
+- Added the binding premium futuristic UI/UX and screen acceptance standard in `docs/PRODUCT_VISION_AND_EXPERIENCE_STANDARD.md`.
+- Added a broad operational capability inventory for platform administration, Own, Supplier, Reseller and cross-ecosystem operations in `docs/COMPLETE_CAPABILITY_CATALOG.md`.
+- Recorded the owner's non-technical operating model: the agent owns end-to-end implementation and safe technical execution.
+- No application feature, database migration, deployment, build or test is claimed as completed by this documentation update.
