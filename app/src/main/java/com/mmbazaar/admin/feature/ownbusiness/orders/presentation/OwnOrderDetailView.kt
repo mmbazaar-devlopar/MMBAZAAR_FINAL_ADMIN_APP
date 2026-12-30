@@ -22,7 +22,8 @@ class OwnOrderDetailView(
     context: Context,
     private val orderId: String,
     private val actions: Actions,
-    private val canManageProducts: Boolean
+    private val canManageProducts: Boolean,
+    private val canManageFinance: Boolean
 ) : ScrollView(context) {
 
     interface Actions {
@@ -384,6 +385,77 @@ class OwnOrderDetailView(
             ), spaced())
         }
 
+        section("Customer returns ও refund")
+        val returns = detail.customerReturns
+        if (detail.lifecycle.status == "delivered" && shipment?.status == "delivered") {
+            content.addView(button("Customer return intake তৈরি করুন") {
+                requestCustomerReturn(detail)
+            }.apply { isEnabled = state.returnActionOrderId != orderId }, spaced())
+        }
+        returns.returns.forEach { returnReceipt ->
+            cardSection {
+                line("Return #${returnReceipt.returnId}", returnReceipt.createdAt)
+                line("Reason", returnReceipt.reason)
+                if (returnReceipt.evidenceReference.isNotBlank()) {
+                    line("Evidence reference", returnReceipt.evidenceReference)
+                }
+                returnReceipt.items.forEach { line ->
+                    line(
+                        line.productTitle,
+                        "Returned ${line.returnedQuantity} • Accepted ${line.acceptedQuantity ?: "QC pending"} • Rejected ${line.rejectedQuantity ?: "—"}"
+                    )
+                    if (line.qcReason.isNotBlank()) line("QC reason", line.qcReason)
+                }
+            }
+            val pendingQc = returnReceipt.items.filter { it.acceptedQuantity == null }
+            if (pendingQc.isNotEmpty()) {
+                content.addView(button("Return line QC রেকর্ড করুন") {
+                    requestReturnQc(returnReceipt.returnId, pendingQc)
+                }.apply { isEnabled = state.returnActionOrderId != orderId }, spaced())
+            }
+            val hasAccepted = returnReceipt.items.any { (it.acceptedQuantity ?: 0) > 0 } &&
+                returnReceipt.items.all { it.acceptedQuantity != null }
+            if (hasAccepted && canManageFinance) {
+                val eligibility = state.refundEligibility[orderId]
+                if (eligibility == null) {
+                    content.addView(button("Actual collection ও refund eligibility লোড করুন") {
+                        actions.loadRefundEligibility(orderId)
+                    }.apply { isEnabled = state.refundEligibilityLoadingOrderId != orderId }, spaced())
+                } else {
+                    eligibility.collections.forEach { collection ->
+                        cardSection {
+                            line("Actual collection", money(collection.amountCollected))
+                            line("Method / received", "${collection.method} • ${collection.receivedAt}")
+                            line("Already refunded", money(collection.refundedAmount))
+                            line("Refundable balance", money(collection.refundableBalance))
+                        }
+                        if (collection.refundableBalance > java.math.BigDecimal.ZERO) {
+                            content.addView(button("এই collection থেকে actual refund record করুন") {
+                                requestCustomerRefund(returnReceipt.returnId, collection.collectionId)
+                            }.apply { isEnabled = state.refundActionOrderId != orderId }, spaced())
+                        }
+                    }
+                }
+                state.refundEligibilityErrors[orderId]?.let {
+                    content.addView(text("Refund eligibility: $it", 11f, DANGER), spaced())
+                }
+                state.refundEligibility[orderId]?.refunds?.forEach { refund ->
+                    content.addView(text(
+                        "Refund ${money(refund.amount)} • ${refund.method} • ${refund.processedAt}\nRef: ${refund.transactionReference}",
+                        11f, MUTED
+                    ), spaced())
+                }
+            }
+        }
+        returns.events.forEach { event ->
+            content.addView(text(
+                "${event.eventType} • ${event.createdAt}" +
+                    event.actorId.takeLast(6).takeIf(String::isNotBlank)?.let { " • actor …$it" }.orEmpty() +
+                    event.reason.takeIf(String::isNotBlank)?.let { "\\n${it}" }.orEmpty(),
+                11f, MUTED
+            ), spaced())
+        }
+
         section("অপারেশন")
         val busy = state.stockOperationOrderId == orderId ||
             state.lifecycleActionOrderId == orderId || state.detailLoadingOrderId == orderId ||
@@ -441,6 +513,172 @@ class OwnOrderDetailView(
             isEnabled = !busy
         }, spaced())
     }
+
+    private fun requestCustomerReturn(detail: OwnOrderDetail) {
+        val panel = LinearLayout(context).apply {
+            orientation = LinearLayout.VERTICAL
+            setPadding(dp(8), dp(4), dp(8), dp(4))
+        }
+        val editors = detail.items.map { item ->
+            val quantity = EditText(context).apply {
+                hint = "${item.productTitle} • returned quantity (max ${item.quantity})"
+                inputType = android.text.InputType.TYPE_CLASS_NUMBER
+                setText("0")
+            }
+            panel.addView(quantity, spaced())
+            item to quantity
+        }
+        val reason = EditText(context).apply {
+            hint = "Customer return reason (আবশ্যক)"
+            minLines = 2
+        }
+        val evidence = EditText(context).apply {
+            hint = "Return evidence reference (ঐচ্ছিক)"
+        }
+        panel.addView(reason, spaced())
+        panel.addView(evidence, spaced())
+        val scroll = ScrollView(context).apply { addView(panel) }
+        AlertDialog.Builder(context)
+            .setTitle("Own customer return intake")
+            .setMessage("শুধু Delivered order with POD গ্রহণযোগ্য। Return quantity original order line-এর অবশিষ্ট ফেরতযোগ্য quantity অতিক্রম করতে পারবে না।")
+            .setView(scroll)
+            .setNegativeButton("বাতিল", null)
+            .setPositiveButton("Return intake সংরক্ষণ") { _, _ ->
+                val lines = editors.mapNotNull { (item, input) ->
+                    val quantity = input.text?.toString()?.toIntOrNull() ?: return@mapNotNull null
+                    if (quantity == 0) null
+                    else if (quantity in 1..item.quantity) {
+                        OwnCustomerReturnLineRequest(item.orderItemId, quantity)
+                    } else null
+                }
+                val reasonText = reason.text?.toString().orEmpty().trim()
+                if (lines.isEmpty() || reasonText.isBlank()) {
+                    AlertDialog.Builder(context)
+                        .setMessage("কমপক্ষে একটি valid returned quantity এবং reason দিন।")
+                        .setPositiveButton("ঠিক আছে", null)
+                        .show()
+                } else {
+                    actions.createCustomerReturn(
+                        orderId, reasonText, evidence.text?.toString().orEmpty().trim(), lines
+                    )
+                }
+            }
+            .show()
+    }
+
+    private fun requestReturnQc(
+        returnId: String,
+        pending: List<com.mmbazaar.admin.feature.ownbusiness.orders.domain.OwnCustomerReturnLine>
+    ) {
+        val panel = LinearLayout(context).apply {
+            orientation = LinearLayout.VERTICAL
+            setPadding(dp(8), dp(4), dp(8), dp(4))
+        }
+        val editors = pending.map { line ->
+            val accepted = EditText(context).apply {
+                hint = "${line.productTitle} • accepted qty"
+                inputType = android.text.InputType.TYPE_CLASS_NUMBER
+                setText("0")
+            }
+            val rejected = EditText(context).apply {
+                hint = "Rejected qty (returned ${line.returnedQuantity})"
+                inputType = android.text.InputType.TYPE_CLASS_NUMBER
+                setText(line.returnedQuantity.toString())
+            }
+            val conditions = listOf("good", "damaged", "incomplete", "other")
+            val condition = android.widget.Spinner(context).apply {
+                adapter = android.widget.ArrayAdapter(
+                    context, android.R.layout.simple_spinner_dropdown_item, conditions
+                )
+                setSelection(1)
+            }
+            val reason = EditText(context).apply { hint = "QC reason (আবশ্যক)" }
+            panel.addView(text(
+                "${line.productTitle} • Returned ${line.returnedQuantity}",
+                12f, INK, true
+            ), spaced())
+            listOf(accepted, rejected, condition, reason).forEach { panel.addView(it, spaced()) }
+            ReturnQcEditor(line.returnItemId, line.returnedQuantity, accepted, rejected, condition, reason)
+        }
+        val scroll = ScrollView(context).apply { addView(panel) }
+        AlertDialog.Builder(context)
+            .setTitle("Customer return QC")
+            .setMessage("Accepted + rejected quantity অবশ্যই returned quantity-এর সমান হতে হবে। Accepted quantity-এর condition Good হতে হবে।")
+            .setView(scroll)
+            .setNegativeButton("বাতিল", null)
+            .setPositiveButton("QC সংরক্ষণ") { _, _ ->
+                val decisions = editors.mapNotNull { editor ->
+                    val accepted = editor.accepted.text?.toString()?.toIntOrNull() ?: return@mapNotNull null
+                    val rejected = editor.rejected.text?.toString()?.toIntOrNull() ?: return@mapNotNull null
+                    val reason = editor.reason.text?.toString().orEmpty().trim()
+                    if (accepted < 0 || rejected < 0 ||
+                        accepted + rejected != editor.returnedQuantity || reason.isBlank()
+                    ) return@mapNotNull null
+                    OwnCustomerReturnQcLineRequest(
+                        editor.returnItemId, accepted, rejected,
+                        editor.condition.selectedItem?.toString().orEmpty(), reason
+                    )
+                }
+                if (decisions.size != editors.size) {
+                    AlertDialog.Builder(context)
+                        .setMessage("প্রতিটি QC line-এর quantity, condition ও reason সঠিকভাবে দিন।")
+                        .setPositiveButton("ঠিক আছে", null)
+                        .show()
+                } else actions.recordCustomerReturnQc(returnId, decisions)
+            }
+            .show()
+    }
+
+    private fun requestCustomerRefund(returnId: String, collectionId: String) {
+        val panel = LinearLayout(context).apply {
+            orientation = LinearLayout.VERTICAL
+            setPadding(dp(8), dp(4), dp(8), dp(4))
+        }
+        fun field(hintText: String) = EditText(context).apply { hint = hintText }
+        val amount = field("Actual refunded amount (৳)")
+        amount.inputType = android.text.InputType.TYPE_CLASS_NUMBER or
+            android.text.InputType.TYPE_NUMBER_FLAG_DECIMAL
+        val method = field("Actual refund method")
+        val reference = field("Actual provider / cash refund transaction reference")
+        val reason = field("Refund reason")
+        listOf(amount, method, reference, reason).forEach { panel.addView(it, spaced()) }
+        AlertDialog.Builder(context)
+            .setTitle("Record actual refund")
+            .setMessage("এই action কোনো payment পাঠায় না। বাস্তবে ফেরত দেওয়া amount, method ও transaction reference রেকর্ড করুন। Refund amount শুধু selected actual collection-এর refundable balance থেকে সীমাবদ্ধ।")
+            .setView(panel)
+            .setNegativeButton("বাতিল", null)
+            .setPositiveButton("Actual refund ledger-এ সংরক্ষণ") { _, _ ->
+                val value = runCatching {
+                    java.math.BigDecimal(amount.text?.toString()?.trim().orEmpty())
+                }.getOrNull()
+                val methodText = method.text?.toString().orEmpty().trim()
+                val referenceText = reference.text?.toString().orEmpty().trim()
+                val reasonText = reason.text?.toString().orEmpty().trim()
+                if (value == null || value <= java.math.BigDecimal.ZERO ||
+                    methodText.isBlank() || referenceText.isBlank() || reasonText.isBlank()
+                ) {
+                    AlertDialog.Builder(context)
+                        .setMessage("Positive amount, actual method, transaction reference ও reason আবশ্যক।")
+                        .setPositiveButton("ঠিক আছে", null)
+                        .show()
+                } else {
+                    actions.recordCustomerRefund(
+                        orderId, returnId, collectionId, value,
+                        methodText, referenceText, reasonText
+                    )
+                }
+            }
+            .show()
+    }
+
+    private data class ReturnQcEditor(
+        val returnItemId: String,
+        val returnedQuantity: Int,
+        val accepted: EditText,
+        val rejected: EditText,
+        val condition: android.widget.Spinner,
+        val reason: EditText
+    )
 
     private fun requestStockRecovery(
         outstanding: List<com.mmbazaar.admin.feature.ownbusiness.orders.domain.OwnOrderStockConsumptionLink>,
