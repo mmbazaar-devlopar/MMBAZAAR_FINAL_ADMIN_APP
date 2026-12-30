@@ -25,6 +25,8 @@ import com.mmbazaar.admin.feature.supplier.domain.SupplierEarnedProfit
 import com.mmbazaar.admin.feature.supplier.domain.SupplierFinanceCandidate
 import com.mmbazaar.admin.feature.supplier.domain.SupplierFinanceSnapshot
 import com.mmbazaar.admin.feature.supplier.domain.SupplierFinanceCsvExport
+import com.mmbazaar.admin.feature.supplier.domain.SupplierFinanceAgingReport
+import com.mmbazaar.admin.feature.supplier.domain.SupplierReceivableAgeBucket
 import com.mmbazaar.admin.feature.supplier.domain.SupplierRemittance
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -78,6 +80,7 @@ class SupplierFinanceActivity : Activity() {
         actions.addView(button("ফিরে যান") { finish() }, LinearLayout.LayoutParams(0, dp(44), 1f))
         actions.addView(button("রিফ্রেশ") { load() }, LinearLayout.LayoutParams(0, dp(44), 1f))
         actions.addView(button("CSV রিপোর্ট") { shareFinanceReport() }, LinearLayout.LayoutParams(0, dp(44), 1f))
+        actions.addView(button("Supplier Statement") { shareStatementReport() }, LinearLayout.LayoutParams(0, dp(44), 1f))
         root.addView(actions)
         status = text("Finance ledger লোড হচ্ছে…", 13f, MUTED)
         root.addView(status)
@@ -122,6 +125,20 @@ class SupplierFinanceActivity : Activity() {
         }
         startActivity(Intent.createChooser(send, "Supplier Finance রিপোর্ট শেয়ার করুন"))
     }
+    private fun shareStatementReport() {
+        val current = snapshot
+        if (current == null) {
+            status.text = "Statement তৈরির আগে Finance ledger লোড করুন।"
+            return
+        }
+        val send = Intent(Intent.ACTION_SEND).apply {
+            type = "text/csv"
+            putExtra(Intent.EXTRA_SUBJECT, "MM BAZAAR Supplier Statement")
+            putExtra(Intent.EXTRA_TEXT, SupplierFinanceAgingReport.statementCsv(current))
+        }
+        startActivity(Intent.createChooser(send, "Supplier Statement শেয়ার করুন"))
+    }
+
     private fun render(data: SupplierFinanceSnapshot) {
         body.removeAllViews()
         val supplierNames = data.suppliers.associate { it.id to it.name }
@@ -133,6 +150,16 @@ class SupplierFinanceActivity : Activity() {
             "Prepaid Delivery Expense" to data.deliveryExpenseTotal
         )
         metrics.forEach { (label, amount) -> body.addView(metricCard(label, money(amount)), spaced()) }
+        val agingRows = SupplierFinanceAgingReport.agingRows(
+            data, java.time.LocalDate.now(java.time.ZoneId.of("Asia/Dhaka"))
+        )
+        val agingTotals = SupplierFinanceAgingReport.agingTotals(agingRows)
+        body.addView(sectionTitle("Supplier Receivable Aging"))
+        body.addView(text("বয়স গণনা Due confirmation তারিখ থেকে; এটি চুক্তিভিত্তিক payment overdue নির্ধারণ করে না।", 12f, MUTED), spaced())
+        SupplierReceivableAgeBucket.entries.forEach { bucket ->
+            val amount = agingTotals[bucket] ?: BigDecimal.ZERO
+            body.addView(metricCard(bucket.label, money(amount)), spaced())
+        }
         body.addView(text(
             "নিয়ম: Delivered + supplier agreement অনুযায়ী কমিশন due নিশ্চিত হলেই Earned Profit। Remittance কেবল explicit allocation-এর মাধ্যমে matching Receivable কমায়।",
             12f, MUTED

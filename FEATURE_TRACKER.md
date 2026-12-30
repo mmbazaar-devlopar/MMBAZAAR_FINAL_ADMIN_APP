@@ -1409,3 +1409,13 @@ Migrated existing neutral surface/text/border and semantic success/error colors 
 - No payment-provider verification is claimed. Admin evidence inspection remains a human control. No collection amount is automatically treated as MM BAZAAR revenue or reseller payable.
 - Source files: migration above; `SupabaseResellerOrderRepository.kt`, `ResellerOrder.kt`, `ResellerOrderController.kt`, `ResellerOrdersView.kt`, `ResellerBusinessActivity.kt`.
 - Acceptance still requires unit/contract tests, CI pass, SQL migration execution in a safe test DB, RLS/RPC verification, and end-to-end runtime test. No live migration has been applied.
+
+
+## SUP-006 — bounded Supplier overview loading continuation (2026-12-30)
+
+- Replaced the Supplier landing overview's unbounded catalogue/order fetch helpers with 50-row page iteration.
+- Product summary counts are accumulated page-by-page without retaining the full catalogue in memory.
+- Supplier-order summary counts use the page-scoped fulfillment projection and enforce forward cursor progress; order queries remain gated by `MANAGE_ORDERS`.
+- Report export retains its separate bounded paging implementation. No business calculations, customer PII, backend schema, or financial/status policy changed.
+- Source: `app/src/main/java/com/mmbazaar/admin/SupplierManagementActivity.kt`.
+- Status: CODE COMPLETE / NOT VERIFIED. No local test/build or CI run was initiated for this continuation.
