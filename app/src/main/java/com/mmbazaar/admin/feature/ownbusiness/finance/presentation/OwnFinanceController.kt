@@ -8,6 +8,9 @@ import com.mmbazaar.admin.feature.ownbusiness.finance.domain.OwnExpense
 import com.mmbazaar.admin.feature.ownbusiness.finance.domain.OwnExpenseCursor
 import com.mmbazaar.admin.feature.ownbusiness.finance.domain.OwnExpenseRepository
 import com.mmbazaar.admin.feature.ownbusiness.finance.domain.OwnCashDrawerOverview
+import com.mmbazaar.admin.feature.ownbusiness.finance.domain.OwnCollectionSettlementOverview
+import com.mmbazaar.admin.feature.ownbusiness.finance.domain.OwnCollectionSettlementRequest
+import com.mmbazaar.admin.feature.ownbusiness.finance.domain.OwnSettlementAllocationRequest
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -35,6 +38,12 @@ data class OwnFinanceState(
     val cashDrawerOverview: OwnCashDrawerOverview? = null,
     val cashDrawerError: String? = null,
     val cashDrawerNotice: String? = null,
+    val settlementsLoading: Boolean = false,
+    val settlementsSaving: Boolean = false,
+    val settlementOverview: OwnCollectionSettlementOverview? = null,
+    val settlementsError: String? = null,
+    val settlementsNotice: String? = null,
+    val settlementRetryRequest: OwnCollectionSettlementRequest? = null,
     val cashMovementSaving: Boolean = false,
     val cashMovementError: String? = null,
     val cashMovementRetryRequestId: String? = null,
@@ -69,6 +78,7 @@ class OwnFinanceController(private val repository: OwnExpenseRepository, private
             loadCustomerCollections(refresh = true)
             loadDeliveryExpenses(refresh = true)
             loadCashDrawer()
+            loadCollectionSettlements()
         }
         scope.launch {
             try {
@@ -236,6 +246,100 @@ class OwnFinanceController(private val repository: OwnExpenseRepository, private
                     } else {
                         failure.message ?: "গ্রাহকের পেমেন্ট সংগ্রহ সংরক্ষণ করা যায়নি।"
                     }
+                )
+            }
+        }
+    }
+
+    fun loadCollectionSettlements() {
+        if (mutable.value.settlementsLoading || mutable.value.settlementsSaving) return
+        mutable.value = mutable.value.copy(settlementsLoading = true, settlementsError = null)
+        scope.launch {
+            try {
+                val overview = repository.fetchCollectionSettlements()
+                mutable.value = mutable.value.copy(
+                    settlementsLoading = false,
+                    settlementOverview = overview,
+                    settlementsError = null
+                )
+            } catch (cancelled: CancellationException) {
+                mutable.value = mutable.value.copy(settlementsLoading = false)
+                throw cancelled
+            } catch (failure: Exception) {
+                mutable.value = mutable.value.copy(
+                    settlementsLoading = false,
+                    settlementsError = failure.message ?: "Settlement reconciliation লোড করা যায়নি।"
+                )
+            }
+        }
+    }
+
+    fun recordCollectionSettlement(
+        settlementType: String,
+        provider: String,
+        batchReference: String,
+        feeAmountText: String,
+        actualReceivedText: String,
+        reason: String,
+        items: List<OwnSettlementAllocationRequest>
+    ) {
+        val current = mutable.value
+        if (current.settlementsSaving || items.isEmpty()) return
+        val fee = runCatching { BigDecimal(feeAmountText.trim()) }.getOrNull()
+        val actual = runCatching { BigDecimal(actualReceivedText.trim()) }.getOrNull()
+        if (settlementType !in setOf("cod_courier", "bank", "mobile_wallet") ||
+            provider.isBlank() || batchReference.isBlank() ||
+            fee == null || fee < BigDecimal.ZERO || fee.scale() > 2 ||
+            actual == null || actual <= BigDecimal.ZERO || actual.scale() > 2 ||
+            reason.isBlank()
+        ) {
+            mutable.value = current.copy(settlementsError = "Settlement type, provider, batch reference, fee, actual received amount ও reason সঠিকভাবে দিন।")
+            return
+        }
+        val previous = current.settlementRetryRequest
+        val matches = previous != null &&
+            previous.settlementType == settlementType &&
+            previous.provider == provider.trim() &&
+            previous.batchReference == batchReference.trim() &&
+            previous.feeAmount == fee &&
+            previous.actualReceivedAmount == actual &&
+            previous.reason == reason.trim() &&
+            previous.items == items
+        val request = if (matches) requireNotNull(previous) else OwnCollectionSettlementRequest(
+            requestId = java.util.UUID.randomUUID().toString(),
+            settlementType = settlementType,
+            provider = provider.trim(),
+            batchReference = batchReference.trim(),
+            feeAmount = fee,
+            actualReceivedAmount = actual,
+            reason = reason.trim(),
+            items = items
+        )
+        mutable.value = current.copy(
+            settlementsSaving = true,
+            settlementsError = null,
+            settlementsNotice = null,
+            settlementRetryRequest = request
+        )
+        scope.launch {
+            try {
+                val overview = repository.recordCollectionSettlement(request)
+                mutable.value = mutable.value.copy(
+                    settlementsSaving = false,
+                    settlementOverview = overview,
+                    settlementsError = null,
+                    settlementsNotice = "Actual settlement batch ও variance সংরক্ষিত হয়েছে।",
+                    settlementRetryRequest = null
+                )
+            } catch (cancelled: CancellationException) {
+                mutable.value = mutable.value.copy(settlementsSaving = false)
+                throw cancelled
+            } catch (failure: Exception) {
+                val overview = runCatching { repository.fetchCollectionSettlements() }.getOrNull()
+                mutable.value = mutable.value.copy(
+                    settlementsSaving = false,
+                    settlementOverview = overview ?: mutable.value.settlementOverview,
+                    settlementsError = failure.message ?: "Settlement সংরক্ষণ হয়নি। একই তথ্য দিয়ে retry করুন।"
                 )
             }
         }
