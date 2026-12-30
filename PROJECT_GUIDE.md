@@ -201,3 +201,29 @@ Every meaningful feature and sub-feature across the whole app must be independen
 - Every agent must follow this rule, preserve existing work, avoid speculative shortcuts, update the relevant audit/tracker/handoff and never claim unsupported completion.
 
 This owner directive supersedes any narrower feature-independence wording.
+
+
+## FINAL OWNER DIRECTIVE — PRODUCT OWNERSHIP, WORLD-CLASS UX AND COMPLETE BUSINESS OPERATIONS (2026-12-30)
+
+This is a binding product directive, not a suggestion or a request for mockups.
+
+### Product ownership and agent accountability
+The autonomous agent is accountable for carrying the MM BAZAAR product from the verified current repository state to a complete, secure, reliable and maintainable release. Treat product quality, customer impact, business continuity, data integrity and operational outcomes with the care of a responsible product/engineering owner. Do not claim legal ownership, invent business policy, bypass owner approval for risky actions, or treat the owner's lack of coding knowledge as a reason to transfer engineering work back to them.
+
+The owner may simply say “কাজ করো” / “কাজ চালিয়ে যাও”. The agent must select and execute the next safe, highest-priority incomplete task from repository state, existing decisions and dependencies. Do not ask the owner to manage files, write code, run commands, interpret logs or choose routine implementation details. Ask only for a genuinely missing business decision, credential/action that only the owner can provide, or explicitly approval-gated risk.
+
+### Complete business operations mandate
+The target is not a collection of dashboards. It is the operating system for the three MM BAZAAR business models. Discover and implement every small and large capability needed to run the business end to end, including lifecycle management, settings, validation, permissions, search, filtering, bulk operations, pagination, imports/exports, audit history, notifications, exception handling, reconciliation, reporting and recovery. Use the canonical capability catalog in `docs/COMPLETE_CAPABILITY_CATALOG.md` as the scope inventory. Expand it when verified business needs or integrations reveal additional capabilities.
+
+No menu, tab, card, chart, action or control may be decorative-only. Every visible action must either perform its authorized real operation, navigate to a real destination, or be clearly disabled with an actionable reason. No fake metrics, demo records, placeholder workflows, silent no-ops or invented business calculations.
+
+### World-class visual and interaction quality
+Use `docs/PRODUCT_VISION_AND_EXPERIENCE_STANDARD.md` as the binding design quality bar. The visual ambition is premium, futuristic, distinctive and technically credible: exceptional hierarchy, sophisticated color/material systems, restrained depth, precise typography, high-quality data visualization, responsive composition, meaningful motion and excellent accessibility. “Alien-level” means unusually polished and forward-looking, not noisy neon, gratuitous 3D, unreadable text or effects that reduce speed and clarity.
+
+Every screen must be designed for its actual job and data density. Use consistent design tokens and shared neutral UI primitives, while preserving the independent identity and workflows of Own, Supplier and Reseller. Do not sacrifice legibility, contrast, performance, accessibility, battery use or task completion for visual effects. Motion must be purposeful, respect reduced-motion preferences and never block business operations.
+
+### Definition of a complete feature
+A feature is not complete because its screen exists. It must include, as applicable: domain model; validated inputs; permission checks; real repository/API/RPC; backend constraints and RLS; loading, empty, error, offline and success states; pagination and filtering; audit trail; idempotency for retryable writes; lifecycle rules; tests; documentation; and integration/regression evidence. If a required policy or contract is unknown, isolate and mark only that capability BLOCKED while continuing independent safe work.
+
+### Quality and delivery
+Preserve all existing work and production data. Work in the approved repository and existing main branch under current Git policy. Never expose secrets. Never apply destructive production changes, alter security posture, deploy or release when approval is required. Keep status truthful. Complete related work in coherent batches and maintain the project documents as the source of truth.
