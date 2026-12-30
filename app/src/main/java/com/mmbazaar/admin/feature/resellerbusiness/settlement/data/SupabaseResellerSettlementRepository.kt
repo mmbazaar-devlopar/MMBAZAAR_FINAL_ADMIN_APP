@@ -128,6 +128,110 @@ class SupabaseResellerSettlementRepository(
         rpc("admin_update_reseller_settlement_dispute", body.toString())
     }
 
+
+    suspend fun loadPayoutEvidence(): ResellerPayoutEvidencePage {
+        val root = JSONObject(rpc("admin_get_reseller_payout_evidence", "{}"))
+        return ResellerPayoutEvidencePage(
+            evidence = root.array("evidence").objects().map { row ->
+                ResellerPayoutEvidence(
+                    id = row.requiredString("id"),
+                    payoutId = row.requiredString("payout_id"),
+                    resellerId = row.requiredString("reseller_id"),
+                    resellerName = row.optString("reseller_name"),
+                    evidenceType = row.requiredString("evidence_type"),
+                    referenceValue = row.requiredString("reference_value"),
+                    description = row.optString("description"),
+                    storageObjectPath = row.optString("storage_object_path"),
+                    status = row.requiredString("status"),
+                    submittedBy = row.optString("submitted_by"),
+                    reviewedBy = row.optString("reviewed_by"),
+                    reviewedAt = row.optString("reviewed_at"),
+                    reviewNote = row.optString("review_note"),
+                    createdAt = row.optString("created_at"),
+                    events = row.array("events").objects().map { event ->
+                        ResellerPayoutEvidenceEvent(
+                            id = event.requiredString("id"),
+                            eventType = event.requiredString("event_type"),
+                            previousStatus = event.optString("previous_status"),
+                            newStatus = event.requiredString("new_status"),
+                            note = event.optString("note"),
+                            actorId = event.optString("actor_id"),
+                            createdAt = event.optString("created_at")
+                        )
+                    }
+                )
+            },
+            recordCount = root.int("record_count"),
+            truncated = root.optBoolean("truncated"),
+            generatedAt = root.optString("generated_at")
+        )
+    }
+
+    suspend fun registerPayoutEvidence(
+        payoutId: String,
+        evidenceType: String,
+        referenceValue: String,
+        description: String,
+        privateObjectPath: String
+    ) {
+        require(evidenceType in setOf("bank_transfer","mobile_financial_service","cash_receipt","gateway_reference","other"))
+        require(referenceValue.trim().length in 3..240) { "প্রমাণের reference ৩ থেকে ২৪০ অক্ষরের মধ্যে দিন।" }
+        require(description.length <= 2000) { "বিবরণ ২০০০ অক্ষরের মধ্যে রাখুন।" }
+        val path = privateObjectPath.trim()
+        require(path.isEmpty() || (
+            path.startsWith("reseller-payouts/$payoutId/") &&
+                !path.startsWith("/") && !path.contains("..") &&
+                !path.startsWith("http://") && !path.startsWith("https://")
+        )) { "শুধু payout-এর private storage object path দিন; public URL নয়।" }
+        rpc("admin_register_reseller_payout_evidence", JSONObject()
+            .put("p_payout_id", payoutId)
+            .put("p_evidence_type", evidenceType)
+            .put("p_reference_value", referenceValue.trim())
+            .put("p_description", description.trim())
+            .put("p_storage_object_path", path)
+            .toString())
+    }
+
+    suspend fun reviewPayoutEvidence(id: String, expectedStatus: String, decision: String, reason: String) {
+        require(expectedStatus == "submitted" && decision in setOf("accepted","rejected"))
+        require(reason.trim().length >= 4) { "Review reason কমপক্ষে ৪ অক্ষরের হতে হবে।" }
+        rpc("admin_review_reseller_payout_evidence", JSONObject()
+            .put("p_evidence_id", id)
+            .put("p_expected_status", expectedStatus)
+            .put("p_decision", decision)
+            .put("p_review_note", reason.trim())
+            .toString())
+    }
+
+    suspend fun loadStatement(resellerId: String, from: String = "", to: String = ""): ResellerSettlementStatement {
+        val root = JSONObject(rpc("admin_get_reseller_settlement_statement", JSONObject()
+            .put("p_reseller_id", resellerId)
+            .put("p_from", if (from.isBlank()) JSONObject.NULL else from)
+            .put("p_to", if (to.isBlank()) JSONObject.NULL else to)
+            .toString()))
+        return ResellerSettlementStatement(
+            resellerId = root.requiredString("reseller_id"),
+            resellerName = root.requiredString("reseller_name"),
+            entries = root.array("entries").objects().map { row ->
+                ResellerSettlementStatementEntry(
+                    entryAt = row.optString("entry_at"),
+                    entryType = row.requiredString("entry_type"),
+                    recordId = row.requiredString("record_id"),
+                    reference = row.optString("reference"),
+                    amount = row.decimal("amount"),
+                    confirmed = row.optBoolean("confirmed"),
+                    allocatedAmount = row.decimal("allocated_amount"),
+                    description = row.optString("description")
+                )
+            },
+            confirmedPayableTotal = root.decimal("confirmed_payable_total"),
+            recordedPayoutTotal = root.decimal("recorded_payout_total"),
+            recordCount = root.int("record_count"),
+            generatedAt = root.optString("generated_at"),
+            disclaimer = root.optString("disclaimer")
+        )
+    }
+
     private suspend fun rpc(name: String, body: String): String {
         val response = gateway.executeAuthenticated(
             AuthenticatedSupabaseRequest("POST", "/rest/v1/rpc/$name", body)
