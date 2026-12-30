@@ -130,7 +130,7 @@ class SupabaseOwnExpenseRepositoryTest {
         val gateway = FakeGateway(ArrayDeque(listOf(SupabaseHttpResponse(
             200, """[{"id":"c-1","order_id":"O-100","amount":"750.00","method":"bkash","transaction_ref":"TX-9","received_at":"2026-12-29T03:00:00Z","note":"advance"}]"""
         ))))
-        val rows = SupabaseOwnExpenseRepository(gateway) { "admin-1" }.fetchCustomerCollections(50)
+        val rows = SupabaseOwnExpenseRepository(gateway) { "admin-1" }.fetchCustomerCollections(0, 50)
         assertEquals(1, rows.size)
         assertEquals("O-100", rows.single().orderId)
         assertEquals(0, BigDecimal("750.00").compareTo(rows.single().amount))
@@ -165,7 +165,7 @@ class SupabaseOwnExpenseRepositoryTest {
     @Test fun recordCustomerCollectionUsesGuardedOwnCollectionRpc() = runBlocking {
         val gateway = FakeGateway(ArrayDeque(listOf(SupabaseHttpResponse(200, "\"collection-1\""))))
         SupabaseOwnExpenseRepository(gateway) { "admin-1" }.recordCustomerCollection(
-            "O-100", BigDecimal("500.25"), "bKash", "TX-1", "Paid by customer"
+            "6a6a1e20-45b8-4c0b-a3e5-39b80a6ddf02", "O-100", BigDecimal("500.25"), "bKash", "TX-1", "Paid by customer"
         )
         val request = gateway.requests.single()
         assertEquals("POST", request.method)
