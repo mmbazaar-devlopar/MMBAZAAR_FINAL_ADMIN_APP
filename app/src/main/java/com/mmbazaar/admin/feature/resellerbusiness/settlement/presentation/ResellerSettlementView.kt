@@ -193,7 +193,7 @@ class ResellerSettlementView(
                                 text = "Evidence প্রত্যাখ্যান"; isAllCaps = false
                                 setOnClickListener { showEvidenceDecision(due.evidenceId,"rejected") }
                             })
-                        } else if (canReview && due.status in setOf("accepted","rejected") && evidenceRecord?.archivedAt.isNullOrBlank()) {
+                        } else if (canReview && due.status in setOf("accepted","rejected") && evidenceRecord != null && evidenceRecord.archivedAt.isBlank()) {
                             addView(Button(context).apply {
                                 text = "Evidence archive"; isAllCaps = false
                                 setOnClickListener { showArchiveDialog(due.evidenceId,due.status) }
