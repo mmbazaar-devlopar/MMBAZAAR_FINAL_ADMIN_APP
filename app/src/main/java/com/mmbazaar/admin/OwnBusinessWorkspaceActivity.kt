@@ -642,6 +642,26 @@ class OwnBusinessWorkspaceActivity : Activity() {
             override fun loadRetentionPolicy() = financeController.loadStatementEvidenceRetentionPolicy()
             override fun setRetentionPolicy(days: String, reason: String) =
                 financeController.setStatementEvidenceRetentionPolicy(days, reason)
+            override fun createDispute(
+                importId: String,
+                statementRowId: String,
+                collectionId: String?,
+                disputeType: String,
+                subject: String,
+                description: String
+            ) = financeController.createStatementDispute(
+                importId, statementRowId, collectionId, disputeType, subject, description
+            )
+            override fun updateDispute(
+                dispute: com.mmbazaar.admin.feature.ownbusiness.finance.domain.OwnStatementDispute,
+                newStatus: String,
+                reason: String
+            ) = financeController.updateStatementDispute(dispute, newStatus, reason)
+            override fun attachDisputeEvidence(
+                dispute: com.mmbazaar.admin.feature.ownbusiness.finance.domain.OwnStatementDispute,
+                evidence: com.mmbazaar.admin.feature.ownbusiness.finance.domain.OwnStatementEvidence,
+                note: String
+            ) = financeController.attachStatementDisputeEvidence(dispute, evidence, note)
             override fun openEvidence(objectPath: String) {
                 scope.launch {
                     try {
