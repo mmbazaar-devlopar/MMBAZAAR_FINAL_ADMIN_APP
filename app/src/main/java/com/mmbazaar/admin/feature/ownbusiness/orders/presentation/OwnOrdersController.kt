@@ -47,6 +47,9 @@ data class OwnOrdersState(
     val shipmentActionOrderId: String? = null,
     val shipmentActionMessage: String? = null,
     val shipmentActionError: String? = null,
+    val cancellationActionOrderId: String? = null,
+    val cancellationActionMessage: String? = null,
+    val cancellationActionError: String? = null,
     val error: String? = null
 ) {
     val visibleOrders: List<OwnOrder>
@@ -156,6 +159,45 @@ class OwnOrdersController(
                     detailLoadingOrderId = null,
                     orderDetailErrors = current.orderDetailErrors +
                         (orderId to (failure.message ?: "অর্ডারের বিস্তারিত লোড করা যায়নি।"))
+                )
+            }
+        }
+    }
+
+    fun cancelOrder(orderId: String, reason: String) {
+        val detail = mutableState.value.orderDetails[orderId] ?: return
+        if (detail.lifecycle.status !in listOf("pending", "confirmed", "processing", "packed")) return
+        if (mutableState.value.cancellationActionOrderId != null) return
+        mutableState.value = mutableState.value.copy(
+            cancellationActionOrderId = orderId,
+            cancellationActionMessage = null,
+            cancellationActionError = null
+        )
+        scope.launch {
+            try {
+                repository.cancelOwnOrder(
+                    orderId, detail.lifecycle.status, detail.lifecycle.version, reason
+                )
+                val updated = repository.fetchOrderDetail(orderId)
+                val current = mutableState.value
+                mutableState.value = current.copy(
+                    cancellationActionOrderId = null,
+                    cancellationActionMessage = "অর্ডার বাতিল হয়েছে এবং সক্রিয় reservation recovery সম্পন্ন হয়েছে।",
+                    cancellationActionError = null,
+                    orderDetails = current.orderDetails + (orderId to updated),
+                    lifecycleSnapshots = current.lifecycleSnapshots + (orderId to updated.lifecycle),
+                    stockSnapshots = current.stockSnapshots + (orderId to updated.stock)
+                )
+                load()
+            } catch (cancelled: CancellationException) {
+                mutableState.value = mutableState.value.copy(cancellationActionOrderId = null)
+                throw cancelled
+            } catch (failure: Exception) {
+                mutableState.value = mutableState.value.copy(
+                    cancellationActionOrderId = null,
+                    cancellationActionMessage = null,
+                    cancellationActionError = failure.message
+                        ?: "Order cancellation সম্পন্ন হয়নি। সর্বশেষ order state refresh করুন।"
                 )
             }
         }
