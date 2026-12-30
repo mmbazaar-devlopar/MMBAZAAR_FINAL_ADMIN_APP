@@ -384,3 +384,9 @@
 - Removed visible labels and divider lines, then evenly centered the five destinations within the unchanged bottom-navigation card.
 - Increased icon drawing size and added a subtle active Home background; retained destination accessibility labels and all existing click/permission behavior.
 - No build or device verification performed under the current owner pause.
+
+
+## 2026-12-30 — Business Overview live catalogue chart
+- Connected Own, Supplier and Reseller active catalogue counts to their existing isolated repositories.
+- Replaced synthetic trend lines with a compact data-driven bar chart, removed the explanatory disclaimer and legend panel, and reduced chart height to 138dp.
+- The chart reports catalogue counts only; no sales/revenue/profit metric is inferred. No database changes.
