@@ -324,3 +324,7 @@ Status: NOT INDEPENDENT / REMEDIATION REQUIRED. Do not claim the target namespac
 ## Product capability and database completeness directive (2026-12-30)
 
 Database work must support the complete operational catalog in `docs/COMPLETE_CAPABILITY_CATALOG.md`, but only after the canonical owner, business rule, data lifecycle, access matrix and migration safety are established. Each sector owns its tables, functions/RPCs, triggers, RLS/grants and audit data. Cross-sector exchange uses explicit versioned contracts only. No migration is considered live until applied state is verified. Preserve existing records and never fabricate financial fields or defaults.
+
+## Production database acceptance alignment (2026-12-30)
+
+Follow docs/PRODUCTION_READINESS_AND_AUTONOMOUS_DELIVERY.md for database acceptance. Every capability must have canonical schema ownership, constraints, indexes, relationships, RLS/grants, guarded RPC/API contracts, transaction/idempotency behavior, migration order, parity evidence and recovery planning. Migration source is not proof of live application. Preserve existing data; destructive cleanup and risky production changes remain owner-approval gated. Never fabricate financial values or cross-sector ownership.
