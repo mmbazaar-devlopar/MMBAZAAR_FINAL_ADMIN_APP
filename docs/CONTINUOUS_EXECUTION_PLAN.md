@@ -11,8 +11,8 @@ This roadmap follows the current owner instruction in root `MASTER_INSTRUCTION.m
 6. Update only the relevant tracker/status/handoff records and move to the next module.
 7. Report only a meaningful module milestone or genuine blocker.
 
-## 2. Testing is paused
-The owner has explicitly prioritized writing the app code and directed that no tests or other verification work be performed during this phase. Do not run tests, lint, builds, device checks, APK generation or repetitive audits. Do not add test-only tasks instead of app code. Keep status honest: implemented but unverified code is `CODE COMPLETE / NOT VERIFIED`, never tested or production-ready.
+## 2. Routine verification is required
+The owner's 2026-12-30 production-readiness directive supersedes the earlier testing pause. Run relevant unit/integration tests, lint/static analysis, compilation and routine debug builds as part of each coherent implementation batch. Do not claim a check passed unless it actually ran and passed. Device/runtime checks should be run when a suitable environment is available. Production release, APK publication, destructive production changes and risky live permission/security changes remain approval-gated.
 
 ## 3. Module completion
 A module's code is complete only when all approved and unblocked screens, navigation, actions, business logic, data access, backend integration, permissions, validation and loading/empty/error states in its scope are implemented and connected. Do not move to unrelated modules while safe in-scope coding remains.
@@ -86,7 +86,7 @@ This section overrides every earlier reporting cadence in this plan.
 3. No routine progress update, partial report, module milestone report, completion report or unsolicited summary is allowed. Record changes, status, blockers and next task in existing project files only.
 4. Do not ask the owner to repeat known instructions or make ordinary implementation choices. Escalate only a true owner-only policy decision or approval-gated risky/destructive production action, while continuing unrelated safe work.
 5. Full completion criteria, strict isolation, security, financial correctness and truthful evidence remain unchanged. Silence is not permission to lower quality or claim completion without evidence.
-6. The pause on tests, builds, lint, static analysis, device checks and APK generation remains active unless owner changes it. Do not claim unrun checks passed.
+6. Routine tests, builds, lint and static analysis are authorized and expected under the 2026-12-30 production-readiness directive. Do not claim unrun checks passed. Production release and APK publication remain approval-gated.
 7. At execution-window end, update existing handoff/tracker files with exact resume location and next task, then stop without a user-facing report.
 8. Do not send an unsolicited report even when all project work is complete. Respond only to a direct owner question or new instruction.
 
