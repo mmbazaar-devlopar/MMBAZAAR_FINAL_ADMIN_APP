@@ -7,6 +7,44 @@ data class OwnCustomerCollection(val id: String, val orderId: String, val amount
 data class OwnDeliveryExpense(val id: String, val orderId: String, val amount: BigDecimal, val provider: String, val trackingRef: String, val note: String, val incurredAt: String)
 data class OwnExpenseCursor(val createdAt: String, val id: String)
 
+
+data class OwnCashDrawerEvent(
+    val eventId: String,
+    val eventType: String,
+    val amount: BigDecimal,
+    val reason: String,
+    val actorId: String,
+    val createdAt: String
+)
+
+data class OwnCashDrawerSnapshot(
+    val sessionId: String,
+    val drawerKey: String,
+    val businessDate: String,
+    val status: String,
+    val openingFloat: BigDecimal,
+    val cashCollections: BigDecimal,
+    val cashRefunds: BigDecimal,
+    val manualNetMovements: BigDecimal,
+    val expectedCash: BigDecimal,
+    val countedCash: BigDecimal?,
+    val variance: BigDecimal?,
+    val varianceReason: String,
+    val unclassifiedCollectionAmount: BigDecimal,
+    val unclassifiedCollectionCount: Int,
+    val unclassifiedRefundAmount: BigDecimal,
+    val unclassifiedRefundCount: Int,
+    val note: String,
+    val openedAt: String,
+    val closedAt: String,
+    val events: List<OwnCashDrawerEvent>
+)
+
+data class OwnCashDrawerOverview(
+    val activeSession: OwnCashDrawerSnapshot?,
+    val recentSessions: List<OwnCashDrawerSnapshot>
+)
+
 interface OwnExpenseRepository {
     suspend fun fetchExpensesPage(after: OwnExpenseCursor?, limit: Int): List<OwnExpense>
     suspend fun addExpense(title: String, amount: BigDecimal)
@@ -14,6 +52,10 @@ interface OwnExpenseRepository {
     suspend fun recordCustomerCollection(requestId: String, orderId: String, amount: BigDecimal, method: String, transactionRef: String, note: String)
     suspend fun fetchDeliveryExpenses(offset: Int, limit: Int): List<OwnDeliveryExpense>
     suspend fun recordDeliveryExpense(orderId: String, amount: BigDecimal, provider: String, trackingRef: String, note: String)
+    suspend fun fetchCashDrawerOverview(): OwnCashDrawerOverview
+    suspend fun openCashDrawer(drawerKey: String, businessDate: String, openingFloat: BigDecimal, note: String): OwnCashDrawerSnapshot
+    suspend fun recordCashMovement(sessionId: String, eventType: String, amount: BigDecimal, reason: String): OwnCashDrawerSnapshot
+    suspend fun closeCashDrawer(sessionId: String, countedCash: BigDecimal, varianceReason: String): OwnCashDrawerSnapshot
 }
 
 /** A receipt write may have committed; reconcile the Own collection ledger before retrying. */
