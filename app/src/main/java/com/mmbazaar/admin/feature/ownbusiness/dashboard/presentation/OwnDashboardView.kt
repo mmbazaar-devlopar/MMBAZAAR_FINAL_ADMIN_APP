@@ -193,7 +193,7 @@ class OwnDashboardView(context: android.content.Context) : ScrollView(context) {
         addView(label("অর্ডার স্ট্যাটাস অনুযায়ী", 13f, INK, true))
         val total = snapshot.orderStatusCounts.values.sum().coerceAtLeast(1)
         snapshot.orderStatusCounts.entries.sortedByDescending { it.value }.forEach { (status, count) ->
-            addView(label("$status  •  $countটি  (${count * 100 / total}%)", 11f, MUTED).apply {
+            addView(label("$status  •  ${count}টি  (${count * 100 / total}%)", 11f, MUTED).apply {
                 setPadding(0, dp(8), 0, dp(1))
             })
             addView(progressBar(count.toFloat() / total, BLUE), LinearLayout.LayoutParams(LayoutParams.MATCH_PARENT, dp(6)).apply {
