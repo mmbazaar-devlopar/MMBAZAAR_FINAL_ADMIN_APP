@@ -6,7 +6,8 @@ data class OwnCustomerContact(
     val phone: String,
     val address: String,
     val orderCount: Long,
-    val lastOrderAt: String
+    val lastOrderAt: String,
+    val firstOrderAt: String? = null
 )
 
 interface OwnCustomerRepository {
