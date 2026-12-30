@@ -318,3 +318,5 @@ Status: NOT INDEPENDENT / REMEDIATION REQUIRED. Do not claim the target namespac
 - Added the missing public PostgREST entry point `public.admin_get_own_orders()` delegating to the guarded private implementation. This fixes the Android repository's `/rest/v1/rpc/admin_get_own_orders` route.
 - Confirmed all four function grants and the public Own orders RPC exist. Current canonical table counts: Own products 0, Own orders 0, Own inventory purchase/adjustment/collection/expense rows 0; Supplier products 512; Reseller accounts/catalogue products 0. Empty Own/Reseller data is reported as empty, not replaced with synthetic records.
 - Supabase critical issue scan and performance warning scan returned no findings. The general warning scan still reports authenticated SECURITY DEFINER functions; many are deliberate role-checked Admin RPCs and should not be globally revoked.
+
+- The public Own Orders RPC returns `public.orders` as its PostgREST-visible composite type while reading from the canonical `own_business.orders` store. This avoids requiring the private business schema to be exposed through PostgREST.
