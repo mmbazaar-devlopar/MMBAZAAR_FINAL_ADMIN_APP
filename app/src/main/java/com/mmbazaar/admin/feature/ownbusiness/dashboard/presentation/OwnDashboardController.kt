@@ -1,12 +1,16 @@
 package com.mmbazaar.admin.feature.ownbusiness.dashboard.presentation
 
+import com.mmbazaar.admin.feature.ownbusiness.customers.domain.OwnCustomerRepository
 import com.mmbazaar.admin.feature.ownbusiness.dashboard.domain.OwnDashboardSnapshot
-import com.mmbazaar.admin.feature.ownbusiness.products.domain.OwnProductDirectory
+import com.mmbazaar.admin.feature.ownbusiness.finance.domain.OwnExpenseCursor
+import com.mmbazaar.admin.feature.ownbusiness.finance.domain.OwnExpenseRepository
 import com.mmbazaar.admin.feature.ownbusiness.inventory.domain.OwnInventoryRepository
 import com.mmbazaar.admin.feature.ownbusiness.orders.domain.OwnOrderRepository
-import kotlinx.coroutines.async
+import com.mmbazaar.admin.feature.ownbusiness.products.domain.OwnProductDirectory
+import com.mmbazaar.admin.feature.ownbusiness.purchases.domain.OwnPurchaseRepository
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.async
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -15,14 +19,16 @@ import kotlinx.coroutines.launch
 data class OwnDashboardState(
     val loading: Boolean = false,
     val snapshot: OwnDashboardSnapshot? = null,
-    val error: String? = null,
-    val orderError: String? = null
+    val error: String? = null
 )
 
 class OwnDashboardController(
     private val products: OwnProductDirectory,
     private val inventory: OwnInventoryRepository,
     private val orders: OwnOrderRepository,
+    private val purchases: OwnPurchaseRepository,
+    private val finance: OwnExpenseRepository,
+    private val customers: OwnCustomerRepository,
     private val scope: CoroutineScope
 ) {
     private val mutable = MutableStateFlow(OwnDashboardState())
@@ -35,33 +41,91 @@ class OwnDashboardController(
             try {
                 val productRows = scope.async { products.fetchProducts() }
                 val inventorySnapshot = scope.async { inventory.fetchSnapshot() }
-                val productData = productRows.await()
-                val inventoryData = inventorySnapshot.await()
-                var orderError: String? = null
-                val ownOrderSummary = try {
-                    orders.fetchSummary()
-                } catch (cancelled: CancellationException) {
-                    throw cancelled
-                } catch (failure: Exception) {
-                    orderError = failure.message ?: "Own order projection is not available."
-                    null
-                }
-                mutable.value = OwnDashboardState(
-                    loading = false,
-                    snapshot = OwnDashboardSnapshot.from(
-                        productData, inventoryData, ownOrderSummary
-                    ),
-                    orderError = orderError
+                val orderRows = scope.async { orders.fetchOrders() }
+                val purchaseRows = scope.async { fetchAllPurchases() }
+                val financeRows = scope.async { fetchAllFinance() }
+                val customerRows = scope.async { fetchAllCustomers() }
+
+                val snapshot = OwnDashboardSnapshot.from(
+                    products = productRows.await(),
+                    inventory = inventorySnapshot.await(),
+                    orders = orderRows.await(),
+                    purchases = purchaseRows.await(),
+                    expenses = financeRows.first,
+                    collections = financeRows.second,
+                    deliveryExpenses = financeRows.third,
+                    customers = customerRows.await()
                 )
+                mutable.value = OwnDashboardState(loading = false, snapshot = snapshot)
             } catch (cancelled: CancellationException) {
                 mutable.value = mutable.value.copy(loading = false)
                 throw cancelled
             } catch (failure: Exception) {
                 mutable.value = mutable.value.copy(
                     loading = false,
-                    error = failure.message ?: "নিজস্ব পণ্যের তথ্য লোড করা যায়নি।"
+                    error = failure.message ?: "নিজস্ব ব্যবসার পূর্ণ মনিটরিং তথ্য লোড করা যায়নি।"
                 )
             }
         }
+    }
+
+    private suspend fun fetchAllPurchases() = buildList {
+        var offset = 0
+        while (true) {
+            val page = purchases.fetchHistory(offset, PAGE_SIZE)
+            addAll(page)
+            if (page.size < PAGE_SIZE) break
+            offset += page.size
+        }
+    }
+
+    private suspend fun fetchAllCustomers() = buildList {
+        var offset = 0
+        while (true) {
+            val page = customers.fetchCustomersPage(offset, PAGE_SIZE, "")
+            addAll(page)
+            if (page.size < PAGE_SIZE) break
+            offset += page.size
+        }
+    }
+
+    private suspend fun fetchAllFinance(): Triple<
+        List<com.mmbazaar.admin.feature.ownbusiness.finance.domain.OwnExpense>,
+        List<com.mmbazaar.admin.feature.ownbusiness.finance.domain.OwnCustomerCollection>,
+        List<com.mmbazaar.admin.feature.ownbusiness.finance.domain.OwnDeliveryExpense>
+    > {
+        val expenses = buildList {
+            var cursor: OwnExpenseCursor? = null
+            while (true) {
+                val page = finance.fetchExpensesPage(cursor, PAGE_SIZE)
+                addAll(page)
+                if (page.size < PAGE_SIZE) break
+                val last = page.last()
+                cursor = OwnExpenseCursor(last.createdAt, last.id)
+            }
+        }
+        val collections = buildList {
+            var offset = 0
+            while (true) {
+                val page = finance.fetchCustomerCollections(offset, PAGE_SIZE)
+                addAll(page)
+                if (page.size < PAGE_SIZE) break
+                offset += page.size
+            }
+        }
+        val delivery = buildList {
+            var offset = 0
+            while (true) {
+                val page = finance.fetchDeliveryExpenses(offset, PAGE_SIZE)
+                addAll(page)
+                if (page.size < PAGE_SIZE) break
+                offset += page.size
+            }
+        }
+        return Triple(expenses, collections, delivery)
+    }
+
+    private companion object {
+        const val PAGE_SIZE = 100
     }
 }
