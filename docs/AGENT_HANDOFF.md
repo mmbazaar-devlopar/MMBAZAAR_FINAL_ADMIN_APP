@@ -172,7 +172,7 @@ Added Admin-only `GlobalOverviewActivity` and a read-only repository using exist
 Status: global operational overview **CODE COMPLETE / NOT VERIFIED**.
 
 ## Next action
-XSEC-002 integration/security/regression remains paused under the owner instruction prohibiting tests/builds/verification. Do not run tests, lint, builds, device checks or APK generation. Continue only with a newly identified safe code-only scope. Existing blockers remain: staff self-read RLS and identity writes; Own sales/delivery; Supplier API/fulfillment/COD; Reseller role and business contracts.
+The code-first testing pause is superseded by `docs/PRODUCTION_READINESS_AND_AUTONOMOUS_DELIVERY.md`: routine tests, lint and debug builds are authorized. First inspect CI run `52721858738` for current main commit `b6e9fdb75f295b4c95f98a07348765c176ab1129`, fix any remaining failures using retained reports, and keep the active CI repair batch open until the checks are clean. Then resume the next dependency-safe incomplete capability from the compact execution checkpoint and tracker. Existing narrow blockers remain: staff self-read RLS and identity writes; Own sales/delivery policies; Supplier API/fulfillment/COD contracts; Reseller identity and unresolved lifecycle/payout rules.
 
 ### Latest Own Purchases source correction — 2026-12-29
 

@@ -29,9 +29,15 @@ The 18 roles in `AGENTS.md` are used as a structured specialist review system on
 
 The active ChatGPT execution performs these specialist reviews as coordinated reasoning/review passes, then assigns one accountable implementation owner to avoid conflicting edits. Independent repository reads and CI jobs are parallelized where safe. These roles are not 18 separate model instances and do not run independently in the background. The arrangement aims to reproduce the coverage and hand-off discipline of a specialist team without buying or hosting 18 agents; it cannot reproduce 18 independent model contexts.
 
-## 2. Verified CI checkpoint before this acceleration batch
+## 2. Current CI findings and repair status
 
-Main was at `5f45ce71b47f4011c0e827a8618c94febf21de02`. Workflow run `52719719946` tested source commit `060584cf959a43d6c7354d957b238091946f9c1e` immediately before the documentation-only specialist-role commit. The independent debug APK job succeeded and uploaded artifact `mmbazaar-final-admin-debug-apk` (3,903,969 bytes; SHA-256 `40cbb067e70f4c35116066bd0348ba7016856fae9df2e0037214617e23cb7aca`). Unit tests and Android lint failed. The new source fixes in this batch address two confirmed defects: bulk Own Orders pagination rejected its own 500-row page size and did not detect duplicate IDs across page boundaries; Auth token-lifetime overflow leaked an ArithmeticException instead of the adapter's expected IllegalArgumentException. The exact failing test output was not available from the workflow log endpoint, so those fixes are hypotheses grounded in the existing regression tests and source, not yet verified. Preserve test/lint reports as artifacts in subsequent runs.
+- Run `52719719946`: debug APK succeeded and uploaded a 3,903,969-byte artifact; tests and lint failed.
+- Run `52720914466`: debug APK succeeded; the retained test report exposed five defects/contract mismatches and lint reported 54 errors plus 210 warnings. Test failures were traced to Own Orders 500-row pagination validation and cross-page duplicate detection, strict token lifetime parsing, mismatched Own Product test response fixtures, an Admin access-policy bypass for unverified Supplier Accounting/Reseller areas, and inconsistent Manager finance expectations. The Manager finance rule was reconciled to the backend helper `private.can_manage_finance()`, which grants Admin and Manager.
+- Run `52721410786`: APK succeeded; test report narrowed the remaining failure to accepting a string-valued `expires_in`. The parser now requires the JSON value to be numeric.
+- Lint report: 47 Java Time API compatibility errors on minSdk 23, six invalid numeric Typeface style constants, one literal BOM in a Kotlin source file; 210 warnings. Current source enables core-library desugaring, uses `Typeface.BOLD`, and escapes the CSV BOM character. These fixes are pending CI confirmation.
+- Run `52721858738` is the verification run for current main commit `b6e9fdb75f295b4c95f98a07348765c176ab1129`. Do not mark tests/lint passed until its jobs and reports are inspected.
+
+Retain test and lint reports as workflow artifacts for diagnosis. Never weaken or delete tests to obtain a green run.
 
 Do not weaken or delete tests to obtain a green result. Fix failures against the actual contracts and preserve security/business rules.
 

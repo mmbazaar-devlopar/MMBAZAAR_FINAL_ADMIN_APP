@@ -1,7 +1,7 @@
 # Execution Checkpoint — MM BAZAAR Final Admin App
 
 **Checkpoint schema:** 1  
-**Last reconciled main HEAD:** a5276bd63aa9c951174e0b438a003f4bbe59c2ef  
+**Last reconciled main HEAD:** b6e9fdb75f295b4c95f98a07348765c176ab1129  
 **Updated:** 2026-12-30  
 **Active workstream:** CI reliability and accelerated continuation protocol  
 **Active capability:** CI baseline repair, then resume the next dependency-safe incomplete module  
@@ -19,7 +19,9 @@
 - Corrected the product fixtures to match SQL contracts (`admin_get_own_products` returns a row set; save RPC returns one JSON object), aligned the Manager finance matrix to `private.can_manage_finance()` (Admin/Manager), and made Admin-only unverified areas fail closed even for Admin.
 - Added an overflow boundary case and diagnostic assertion to the token-lifetime test; its precise failing payload remains to be identified from the next report.
 - Lint report from run `52720914466` contained 54 errors and 210 warnings. The 54 errors are grouped into 47 Java Time API-26 compatibility findings (minSdk 23), six invalid numeric Typeface style constants, and one literal UTF-8 BOM in CSV export. Fix with core-library desugaring, `Typeface.BOLD`, and escaped `\\uFEFF` while preserving CSV behavior.
-- Latest CI run `52721410786` is running for commit `a5276bd63aa9c951174e0b438a003f4bbe59c2ef`; it will verify the source/test corrections above.
+- Run `52721410786` verified the APK build succeeds, while tests still failed only because a numeric string (`expires_in: "3600"`) was incorrectly accepted as a token lifetime. The parser now requires a JSON Number and rejects numeric strings.
+- The same run confirmed the 54 lint errors described above. The current commit enables Java API desugaring for minSdk 23, replaces six numeric Typeface styles with `Typeface.BOLD`, and represents the CSV UTF-8 BOM as an escaped Kotlin character sequence so the runtime output remains compatible without a source-file BOM.
+- Latest CI run `52721858738` is queued for commit `b6e9fdb75f295b4c95f98a07348765c176ab1129`; it must verify unit tests, lint and APK assembly before any checks are called passed.
 
 ## Acceleration protocol
 
