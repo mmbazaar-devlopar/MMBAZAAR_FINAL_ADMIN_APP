@@ -106,6 +106,54 @@ class SupabaseResellerSettlementRepository(
         )
     }
 
+
+    suspend fun recordPayout(
+        requestId: String,
+        resellerId: String,
+        amount: BigDecimal,
+        method: String,
+        transactionReference: String,
+        note: String
+    ) {
+        require(runCatching { java.util.UUID.fromString(requestId) }.isSuccess)
+        require(runCatching { java.util.UUID.fromString(resellerId) }.isSuccess)
+        require(amount > BigDecimal.ZERO && amount.scale() <= 2)
+        require(method.trim().length in 1..80)
+        require(transactionReference.trim().length <= 200 && note.trim().length <= 2000)
+        rpc(
+            "admin_record_reseller_payout_v2",
+            JSONObject()
+                .put("p_request_id", requestId)
+                .put("p_reseller_id", resellerId)
+                .put("p_amount", amount.toPlainString())
+                .put("p_method", method.trim())
+                .put("p_transaction_ref", transactionReference.trim())
+                .put("p_note", note.trim())
+                .toString()
+        )
+    }
+
+    suspend fun allocatePayout(
+        requestId: String,
+        payoutId: String,
+        payableId: String,
+        amount: BigDecimal
+    ) {
+        require(runCatching { java.util.UUID.fromString(requestId) }.isSuccess)
+        require(runCatching { java.util.UUID.fromString(payoutId) }.isSuccess)
+        require(runCatching { java.util.UUID.fromString(payableId) }.isSuccess)
+        require(amount > BigDecimal.ZERO && amount.scale() <= 2)
+        rpc(
+            "admin_allocate_reseller_payout_v2",
+            JSONObject()
+                .put("p_request_id", requestId)
+                .put("p_payout_id", payoutId)
+                .put("p_payable_id", payableId)
+                .put("p_amount", amount.toPlainString())
+                .toString()
+        )
+    }
+
     suspend fun submitDispute(payableId: String?, payoutId: String?, subject: String, description: String) {
         require((payableId == null) xor (payoutId == null)) { "একটি payable অথবা payout record নির্বাচন করুন।" }
         require(subject.trim().length in 4..160) { "বিষয় ৪ থেকে ১৬০ অক্ষরের মধ্যে দিন।" }
