@@ -12,6 +12,7 @@ on:
       - "*.gradle.kts"
       - "gradle.properties"
       - ".github/workflows/build-apk.yml"
+      - ".github/workflows/auto-merge-team-prs.yml"
   push:
     branches:
       - main
@@ -22,6 +23,7 @@ on:
       - "*.gradle.kts"
       - "gradle.properties"
       - ".github/workflows/build-apk.yml"
+      - ".github/workflows/auto-merge-team-prs.yml"
 
 permissions:
   contents: read
@@ -100,8 +102,7 @@ jobs:
         with:
           distribution: temurin
           java-version: "17"
-      - name: Set up Gradle
-        uses: gradle/actions/setup-gradle@v4
+      - uses: gradle/actions/setup-gradle@v4
       - name: Build APK
         run: ./gradlew --no-daemon --build-cache --parallel :app:assembleDebug
       - name: Upload APK artifact
