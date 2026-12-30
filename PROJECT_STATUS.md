@@ -1380,3 +1380,10 @@ The binding acceptance and autonomous delivery contract is docs/PRODUCTION_READI
 - Neutral canvas/surface/text, workspace accents and semantic success/warning/error colors now reference `AdminDesignTokens` in these shell and top-level screens. The login's decorative background and all remaining feature-level components are not yet fully tokenized.
 - Updated `.github/workflows/build-apk.yml` to run `:app:testDebugUnitTest` and `:app:lintDebug` before `:app:assembleDebug`. The latest workflow run must complete before any verification result is recorded.
 - UX-SYS-001 remains PARTIAL CODE COMPLETE / NOT VERIFIED. No Supabase schema, financial rule, business repository or permission behavior changed.
+
+## Feature-level design token adoption (2026-12-30)
+
+- Migrated neutral and semantic color references in all current Own, Supplier and Reseller feature `*View.kt` files to `AdminDesignTokens`: Own Customers/Finance/Inventory/Orders/Products/Purchases; Supplier Management; Reseller Catalogue/Dashboard/Eligibility/Orders/Policy/Profiles.
+- Static source inspection confirmed each listed view imports the token object and no longer contains the targeted duplicated neutral/status RGB literals. This is a source inspection only, not a compile or UI verification result.
+- UX-SYS-001 remains PARTIAL CODE COMPLETE / NOT VERIFIED. Remaining work includes sector accent application within relevant components, typography/spacing/shape migration, reusable component states, light/dark parity, accessibility, responsive/Bengali overflow, contrast, reduced motion and visual/device regression.
+- Latest CI run for source commit `5584931510114ada1e3def9116871e5a2747b5be` is pending; the updated workflow includes unit tests, lint and debug APK assembly.
