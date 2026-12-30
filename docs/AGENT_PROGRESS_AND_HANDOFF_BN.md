@@ -578,3 +578,55 @@
   - Runtime analytics/audit sink, server-side authorization ও route deep-link dispatch এখনো আলাদা implementation task।
 - **Next agent task:** Own Business legacy operational feature pages এক coherent batch-এ migrate করো। Products, Inventory, Purchases, Orders, Customers ও Finance screen source দেখে central tokens/header/navigation, responsive list/filter layout এবং explicit loading/empty/error states-এ আনো। Existing Own repositories, financial calculations, business rules ও permission gates না বদলে শুধু প্রয়োজনীয় UI/navigation integration করো।
 - **Validation note:** কোনো build, test, compile, lint, audit, verification, database বা runtime operation চালানো হয়নি। Status CODE_WRITTEN_NOT_TESTED।
+
+## 26. Full Project Completion Directive ও পরবর্তী Agent-এর Master Handoff
+
+- **Updated at:** 2026-12-31
+- **Status:** IN_PROGRESS
+- **Purpose:** শুধু আগের UI shell migration চালিয়ে যাওয়া নয়; Master Blueprint-এর সম্পূর্ণ product scope নতুন feature, নতুন backend এবং end-to-end workflow হিসেবে দ্রুত সম্পন্ন করা।
+- **Authority:** এই handoff-এর execution rules PROJECT_GUIDE.md Section 14-এ বাধ্যতামূলক করা হয়েছে। Product requirement-এর একমাত্র source docs/MM_BAZAAR_MASTER_BLUEPRINT_BN.md; এই section Blueprint-এর scope কমায় না বা বদলায় না।
+
+### 26.1 পরবর্তী এজেন্টের কাজের পদ্ধতি
+1. প্রথমে Master Blueprint-এর feature/epic inventory ও সংশ্লিষ্ট backend/security/business contract পড়বে। Progress-এর আগের sections শুধু বর্তমান implementation context ও completed-code evidence বোঝার জন্য পড়বে।
+2. পুরোনো source code নিয়ে অপ্রয়োজনীয় ঘাঁটাঘাঁটি করবে না। নির্দিষ্ট feature implement করতে যতটুকু দরকার, শুধু সেই Activity/UI entry point, repository/domain contract, schema/migration, RLS/RPC/Edge Function এবং permission path পড়বে।
+3. পুরোনো code-এর UI/design/architecture-কে Blueprint-এর উপর কর্তৃত্ব দিতে পারবে না। Blueprint-compliant ও reusable code থাকলে ব্যবহার করবে; অনুপস্থিত feature/backend নতুন করে Blueprint অনুযায়ী তৈরি করবে; conflict থাকলে targeted replacement করবে।
+4. broad legacy refactor, unrelated cleanup, পুরোনো color/layout preserve, cosmetic header/card polish এবং metadata-only work-এ সময় নষ্ট করবে না।
+5. ছোট ছোট বিচ্ছিন্ন edit নয়। একই epic-এর schema + RLS + RPC/Edge Function + Android repository/use case + complete screen/actions + states + audit/event একত্রে একটি বড় coherent feature batch হিসেবে implement করবে, যতটুকু dependency ও tool limit বাস্তবে অনুমতি দেয়।
+6. এক batch-এ অপ্রাসঙ্গিক business domain মেশাবে না। Own/Supplier/Reseller-এর data, ledger, workflow ও permission পৃথক রাখবে।
+7. Placeholder, TODO, mock-only screen, dead button বা UI shell-কে completed feature হিসেবে report করবে না।
+8. প্রতি meaningful batch শেষে code ও এই progress file update করে commit করবে; no build/test/check/audit/verification।
+
+### 26.2 Full-project implementation scope
+পরবর্তী এজেন্টকে Master Blueprint-এর সব section/feature শেষ করতে হবে, কেবল নিচের পরিচিত scope-এ সীমাবদ্ধ নয়:
+- Parent Admin: staff/role/permission, activity/audit, alerts, global overview, parent settings, profile/session/security।
+- Own Business: products/catalogue, category, inventory, purchase/procurement, orders, customers, delivery/collection, payments, ledger/finance, reports, business settings।
+- Supplier Business: supplier profiles/onboarding, catalogue API/manual sync, supplier pricing/markup, order forwarding, delivery and collection handoff, supplier receivable/payable/settlement, reports, settings।
+- Reseller Business: reseller profiles/onboarding, approved catalogue/feed, source provenance, own product/markup, eligibility/policy, orders, MM BAZAAR delivery/collection integration, reseller margin/settlement, reports, settings।
+- Shared platform: auth/session, design tokens and adaptive UI, route dispatch/deep links, server-side authorization, Supabase schema/migrations/RLS/RPC/Edge Functions, Storage/Realtime/queues/schedules as required, audit/event/notification plumbing, localization/accessibility, resilient error/offline handling।
+Blueprint-এ থাকা অন্য feature-ও বাধ্যতামূলক।
+
+### 26.3 Backend-first / end-to-end requirement
+- Android client permission check-কে server authorization হিসেবে ধরা যাবে না।
+- প্রতিটি sensitive business mutation server-side enforce করতে হবে; RLS, transactional RPC বা Edge Function-এ owner/scope/permission validation, idempotency, concurrency এবং audit বিবেচনা করতে হবে।
+- Money, stock, pricing snapshot, order lifecycle, supplier receivable/payable এবং reseller payable আলাদা transactional contract-এ বাস্তবায়ন করতে হবে।
+- Provider credentials না থাকলে secure provider adapter/configuration contract তৈরি করবে; fake successful integration বা hard-coded secret নয়।
+- নতুন backend object তৈরি করার আগে শুধু সংশ্লিষ্ট existing schema/API contract পড়বে যাতে duplicate table/RPC না হয়; এটি full legacy audit-এর অনুমতি নয়।
+
+### 26.4 বর্তমান কাজের বাস্তব অবস্থান
+- Section 25 পর্যন্ত documented work: foundation, central design/navigation metadata, Parent/Own/Supplier/Reseller app shells এবং কিছু screen header/navigation migration।
+- এটি পূর্ণ feature completion নয়। Own operational screens, Supplier/Parent screen content, Reseller remaining features, full settings, backend authorization, transactional workflows, analytics/audit sink, deep-link dispatcher এবং Blueprint-এর অন্যান্য feature এখনো অসম্পূর্ণ বা আংশিক।
+- আগের progress sections-এ কোনো feature UI shell/route contract হিসেবে লেখা থাকলে সেটিকে end-to-end complete ধরে নেওয়া যাবে না।
+- বর্তমান execution restriction: কোনো build, test, compile, lint, static analysis, audit, verification, database/runtime check বা deployment verification চালানো যাবে না। Report status হবে CODE_WRITTEN_NOT_TESTED।
+
+### 26.5 পরবর্তী agent-এর প্রথম execution batch
+**প্রথমে Blueprint Gap-to-Implementation Matrix তৈরি করে একই session-এ প্রথম বড় backend/domain batch implement করবে।** শুধু matrix লিখে থামবে না।
+- Blueprint-এর সব epic/feature-কে NOT_STARTED, PARTIAL, CODE_WRITTEN_NOT_TESTED, BLOCKED_EXTERNAL হিসেবে trace করবে।
+- আগের progress report-এ PARTIAL বা শুধু shell/metadata হিসেবে থাকা feature-গুলোকে end-to-end gap হিসেবে ধরবে।
+- প্রথম implementation batch হিসেবে core business transaction backend-এর অনুপস্থিত contractগুলোকে অগ্রাধিকার দেবে: Own order/stock/payment/ledger, Supplier order handoff/receivable-payable/settlement, Reseller order/margin/payable/settlement। Existing schema অনুযায়ী domain boundary আলাদা রাখবে; একসঙ্গে সবকিছু একটি generic ledger/order model-এ মিশাবে না।
+- একই batch-এ যতগুলো পরস্পর-নির্ভর backend component বাস্তবসম্মতভাবে সম্পন্ন করা যায়, versioned migration + RLS + transactional RPC/Edge Function + typed Android data/domain integration + সংশ্লিষ্ট UI action contract পর্যন্ত নিয়ে যাবে। কোনো একটি স্তর না থাকলে partial status লিখবে।
+- Backend transaction foundation-এর পরে বাকি feature-গুলো domain-wise বড় batch-এ শেষ করবে; পুরোনো screen cosmetic migration কেবল feature delivery-র প্রয়োজন হলে করবে।
+
+### 26.6 Completion reporting
+প্রতিটি batch-এ changed files, exact commit SHA, implemented contracts, unresolved assumptions/blockers এবং পরবর্তী batch লিখবে। Project শেষের রিপোর্টে Blueprint feature inventory অনুযায়ী implemented-but-not-tested, partial, not implemented এবং external blocker আলাদা থাকবে। No-test policy বহাল থাকায় code completion-কে tested release বা production readiness বলা যাবে না।
+
+**Next task:** Blueprint-এর full gap-to-implementation matrix তৈরি করে প্রথম বড় backend/domain transaction batch শুরু করা। পুরোনো কোডের broad exploration নয়; প্রয়োজনীয় contract-focused inspection, Blueprint-first implementation, বড় coherent batch।
