@@ -1274,3 +1274,10 @@ Still incomplete: authenticated reseller account binding, client-safe per-resell
 - Increased chart area and upgraded its presentation with a layered surface, structural area fills, smoothed series, highlighted points, model badge and separated legend.
 - Chart remains explicitly illustrative of the three independent business models; no real sales, revenue or performance metrics are fabricated.
 - Existing dashboard permissions, navigation and business behavior are unchanged. Build/device verification pending.
+
+
+## 2026-12-30 — Dashboard icon-only bottom navigation
+- Removed all destination captions from the dashboard bottom navigation; accessible content descriptions remain on each destination.
+- Replaced the divided layout with five evenly weighted, horizontally centered icon destinations while preserving the existing 60dp dock height and outer width/margins.
+- Enlarged the custom vector-drawn icons and added a subtle selected-state surface for Home.
+- Preserved all existing destination actions and permission checks. Per owner instruction, no build, tests or device verification were run; UI source remains NOT VERIFIED.
