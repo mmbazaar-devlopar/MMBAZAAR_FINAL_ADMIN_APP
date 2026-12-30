@@ -153,58 +153,30 @@ class BusinessSectorActivity : Activity() {
         page.addView(summaryGrid, LinearLayout.LayoutParams(-1, -2))
 
         val chartCard = card().apply {
-            setPadding(dp(18), dp(18), dp(18), dp(18))
+            setPadding(dp(12), dp(10), dp(12), dp(10))
             background = GradientDrawable(
                 GradientDrawable.Orientation.TOP_BOTTOM,
                 intArrayOf(Color.WHITE, Color.rgb(246, 249, 253))
             ).apply {
-                cornerRadius = dp(20).toFloat()
+                cornerRadius = dp(18).toFloat()
                 setStroke(dp(1), Color.rgb(205, 216, 230))
             }
-            elevation = dp(5).toFloat()
+            elevation = dp(4).toFloat()
         }
         val chartHeading = LinearLayout(this).apply {
             orientation = LinearLayout.HORIZONTAL
             gravity = Gravity.CENTER_VERTICAL
         }
-        chartHeading.addView(txt("▥", 27f, Color.rgb(205, 148, 15), true))
-        val headingText = LinearLayout(this).apply {
-            orientation = LinearLayout.VERTICAL
-            setPadding(dp(10), 0, 0, 0)
-            addView(txt("Business Overview", 20f, NAVY, true))
-            addView(txt("Business model structure", 10f, MUTED).apply {
-                setPadding(0, dp(2), 0, 0)
-            })
-        }
-        chartHeading.addView(headingText, LinearLayout.LayoutParams(0, -2, 1f))
-        chartHeading.addView(txt("03 MODELS", 9f, Color.rgb(38, 103, 164), true).apply {
-            background = rounded(Color.rgb(230, 241, 252), dp(20))
-            setPadding(dp(10), dp(7), dp(10), dp(7))
+        chartHeading.addView(txt("Business Overview", 16f, NAVY, true),
+            LinearLayout.LayoutParams(0, -2, 1f))
+        chartHeading.addView(txt("LIVE CATALOGUE", 8f, Color.rgb(38, 103, 164), true).apply {
+            background = rounded(Color.rgb(230, 241, 252), dp(18))
+            setPadding(dp(8), dp(5), dp(8), dp(5))
         })
         chartCard.addView(chartHeading)
-        chartCard.addView(View(this).apply { setBackgroundColor(Color.rgb(228, 234, 242)) },
-            LinearLayout.LayoutParams(-1, dp(1)).apply { topMargin = dp(14) })
-        chartCard.addView(BusinessOverviewChart(this), LinearLayout.LayoutParams(-1, dp(250)).apply {
-            topMargin = dp(8)
-        })
-        val legend = LinearLayout(this).apply {
-            orientation = LinearLayout.HORIZONTAL
-            gravity = Gravity.CENTER
-            background = rounded(Color.WHITE, dp(14)).apply {
-                setStroke(dp(1), Color.rgb(229, 235, 242))
-            }
-            setPadding(dp(8), dp(11), dp(8), dp(11))
-        }
-        legend.addView(legendItem(Color.rgb(224, 164, 0), "Own"))
-        legend.addView(legendItem(Color.rgb(35, 125, 225), "Supplier"))
-        legend.addView(legendItem(Color.rgb(77, 170, 80), "Reseller"))
-        chartCard.addView(legend, LinearLayout.LayoutParams(-1, -2).apply {
-            topMargin = dp(8)
-        })
-        chartCard.addView(txt("তিনটি বিজনেস মডেল স্বতন্ত্রভাবে পরিচালিত হয়। চার্টটি কাঠামোগত ভিজ্যুয়াল, বিক্রি বা আয়ের তথ্য নয়।", 10f, MUTED).apply {
-            gravity = Gravity.CENTER
-            setLineSpacing(dp(2).toFloat(), 1f)
-            setPadding(dp(4), dp(12), dp(4), 0)
+        val overviewChart = BusinessOverviewChart(this)
+        chartCard.addView(overviewChart, LinearLayout.LayoutParams(-1, dp(138)).apply {
+            topMargin = dp(4)
         })
         page.addView(chartCard, LinearLayout.LayoutParams(-1, -2).apply {
             leftMargin = -dp(18)
@@ -219,6 +191,29 @@ class BusinessSectorActivity : Activity() {
                 bottomMargin = dp(5)
             })
         setContentView(root)
+        loadBusinessOverview(overviewChart, canOwn, canSupplierProducts, canReseller)
+    }
+
+    /** Loads each model's own active catalogue count through its existing isolated repository. */
+    private fun loadBusinessOverview(
+        chart: BusinessOverviewChart,
+        canOwn: Boolean,
+        canSupplier: Boolean,
+        canReseller: Boolean
+    ) {
+        scope.launch {
+            chart.setCounts(null, null, null)
+            val own = if (canOwn) runCatching {
+                app.ownProductRepository?.fetchProducts()?.count { it.isActive }
+            }.getOrNull() else null
+            val supplier = if (canSupplier) runCatching {
+                app.supplierCatalogRepository?.fetchProducts()?.count { it.active }
+            }.getOrNull() else null
+            val reseller = if (canReseller) runCatching {
+                app.resellerCatalogueRepository?.load()?.second?.count { it.published }
+            }.getOrNull() else null
+            chart.setCounts(own, supplier, reseller)
+        }
     }
 
     private fun summaryCard(title: String, value: String, tint: Int, chartStyle: Int) =
@@ -640,60 +635,63 @@ class BusinessSectorActivity : Activity() {
     private fun spaced(top: Int) = LinearLayout.LayoutParams(-1, -2).apply { topMargin = top }
     private fun dp(value: Int) = (value * resources.displayMetrics.density).toInt()
 
+    /** Three real, independently sourced active-catalogue counts; no synthetic series. */
     private inner class BusinessOverviewChart(context: android.content.Context) : View(context) {
         private val paint = Paint(Paint.ANTI_ALIAS_FLAG)
+        private var ownCount: Int? = null
+        private var supplierCount: Int? = null
+        private var resellerCount: Int? = null
+
+        fun setCounts(own: Int?, supplier: Int?, reseller: Int?) {
+            ownCount = own
+            supplierCount = supplier
+            resellerCount = reseller
+            invalidate()
+        }
+
         override fun onDraw(canvas: Canvas) {
             super.onDraw(canvas)
             val d = resources.displayMetrics.density
-            val left = 10f * d
-            val right = width - 10f * d
-            val top = 16f * d
-            val bottom = height - 14f * d
-            paint.color = Color.rgb(235, 235, 235)
+            val values = listOf(
+                Triple("Own", ownCount, Color.rgb(224, 164, 0)),
+                Triple("Supplier", supplierCount, Color.rgb(35, 125, 225)),
+                Triple("Reseller", resellerCount, Color.rgb(77, 170, 80))
+            )
+            val left = 12f * d
+            val right = width - 12f * d
+            val top = 28f * d
+            val bottom = height - 26f * d
+            val available = (bottom - top).coerceAtLeast(1f)
+            val maxValue = values.mapNotNull { it.second }.maxOrNull()?.coerceAtLeast(1) ?: 1
+            paint.color = Color.rgb(235, 239, 244)
             paint.strokeWidth = 1f * d
-            for (i in 0..3) {
-                val y = top + (bottom - top) * i / 3f
+            for (i in 0..2) {
+                val y = top + available * i / 2f
                 canvas.drawLine(left, y, right, y, paint)
             }
-            val series = listOf(
-                Pair(Color.rgb(224, 164, 0), floatArrayOf(.72f, .48f, .31f, .38f, .14f)),
-                Pair(Color.rgb(35, 125, 225), floatArrayOf(.88f, .72f, .57f, .62f, .40f)),
-                Pair(Color.rgb(77, 170, 80), floatArrayOf(.98f, .86f, .73f, .76f, .57f))
-            )
-            series.forEachIndexed { seriesIndex, (color, values) ->
-                val line = Path()
-                values.forEachIndexed { index, value ->
-                    val x = left + (right - left) * index / (values.size - 1)
-                    val y = top + (bottom - top) * value
-                    if (index == 0) line.moveTo(x, y) else line.cubicTo(
-                        x - (right - left) / 12f, y,
-                        x - (right - left) / 12f, y,
-                        x, y
-                    )
+            val slot = (right - left) / 3f
+            values.forEachIndexed { index, item ->
+                val centerX = left + slot * (index + .5f)
+                val barWidth = minOf(34f * d, slot * .34f)
+                val count = item.second
+                val barHeight = count?.let { available * it.toFloat() / maxValue } ?: 0f
+                paint.color = Color.argb(30, Color.red(item.third), Color.green(item.third), Color.blue(item.third))
+                canvas.drawRoundRect(centerX - barWidth / 2f, top, centerX + barWidth / 2f,
+                    bottom, 6f * d, 6f * d, paint)
+                if (count != null && count > 0) {
+                    paint.color = item.third
+                    canvas.drawRoundRect(centerX - barWidth / 2f, bottom - barHeight,
+                        centerX + barWidth / 2f, bottom, 6f * d, 6f * d, paint)
                 }
-                val area = Path(line).apply {
-                    lineTo(right, bottom)
-                    lineTo(left, bottom)
-                    close()
-                }
-                paint.color = Color.argb(if (seriesIndex == 0) 25 else 13, Color.red(color), Color.green(color), Color.blue(color))
-                paint.style = Paint.Style.FILL
-                canvas.drawPath(area, paint)
-                paint.color = color
-                paint.style = Paint.Style.STROKE
-                paint.strokeWidth = 3.2f * d
-                paint.strokeCap = Paint.Cap.ROUND
-                paint.strokeJoin = Paint.Join.ROUND
-                canvas.drawPath(line, paint)
-                paint.style = Paint.Style.FILL
-                values.forEachIndexed { index, value ->
-                    val x = left + (right - left) * index / (values.size - 1)
-                    val y = top + (bottom - top) * value
-                    paint.color = Color.WHITE
-                    canvas.drawCircle(x, y, 5.2f * d, paint)
-                    paint.color = color
-                    canvas.drawCircle(x, y, 3.4f * d, paint)
-                }
+                paint.color = NAVY
+                paint.textAlign = Paint.Align.CENTER
+                paint.typeface = Typeface.DEFAULT_BOLD
+                paint.textSize = 12f * d
+                canvas.drawText(count?.toString() ?: "—", centerX, top - 8f * d, paint)
+                paint.color = MUTED
+                paint.typeface = Typeface.DEFAULT
+                paint.textSize = 10f * d
+                canvas.drawText(item.first, centerX, height - 7f * d, paint)
             }
         }
     }
