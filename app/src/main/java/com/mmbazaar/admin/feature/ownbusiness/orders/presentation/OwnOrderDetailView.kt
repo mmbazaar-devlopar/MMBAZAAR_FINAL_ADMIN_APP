@@ -366,6 +366,10 @@ class OwnOrderDetailView(
         }
         val recoverySource = when {
             shipment?.status == "returned_to_origin" -> "return_to_origin"
+            shipment?.status == "delivered" && detail.lifecycle.status == "delivered" &&
+                detail.customerReturns.returns.any { receipt ->
+                    receipt.items.any { (it.acceptedQuantity ?: 0) > 0 }
+                } -> "customer_return"
             (shipment == null || shipment.status == "prepared") &&
                 detail.lifecycle.status in listOf("pending", "confirmed", "processing", "packed") ->
                 "pre_dispatch_recovery"
@@ -374,6 +378,7 @@ class OwnOrderDetailView(
         if (outstandingRecovery.isNotEmpty() && recoverySource != null) {
             content.addView(button(
                 if (recoverySource == "return_to_origin") "Returned stock receive ও QC করুন"
+                else if (recoverySource == "customer_return") "Customer returned stock receive ও QC করুন"
                 else "Pre-dispatch stock recovery receive ও QC করুন"
             ) {
                 requestStockRecovery(outstandingRecovery, recoverySource)
@@ -733,7 +738,7 @@ class OwnOrderDetailView(
             minLines = 2
         }
         val evidence = EditText(context).apply {
-            hint = if (source == "return_to_origin") "Return evidence reference (আবশ্যক)" else "Evidence reference (ঐচ্ছিক)"
+            hint = if (source in listOf("return_to_origin", "customer_return")) "Return evidence reference (আবশ্যক)" else "Evidence reference (ঐচ্ছিক)"
         }
         panel.addView(text(
             "শুধু QC-accepted quantity Own on-hand stock-এ যোগ হবে। Rejected বা missing quantity stock-এ ফেরত যাবে না।",
@@ -765,7 +770,7 @@ class OwnOrderDetailView(
                 val reasonText = reason.text?.toString().orEmpty().trim()
                 val evidenceText = evidence.text?.toString().orEmpty().trim()
                 if (lines.size != editors.size || reasonText.isBlank() ||
-                    (source == "return_to_origin" && evidenceText.isBlank())
+                    (source in listOf("return_to_origin", "customer_return") && evidenceText.isBlank())
                 ) {
                     AlertDialog.Builder(context)
                         .setMessage("প্রতিটি quantity, QC condition, reason এবং প্রযোজ্য evidence reference সঠিকভাবে দিন।")
