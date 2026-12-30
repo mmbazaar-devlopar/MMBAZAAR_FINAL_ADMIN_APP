@@ -61,6 +61,50 @@ class SupabaseResellerOrderRepositoryTest {
     }
 
     @Test
+    fun loadAllFetchesEveryFilteredPageAndUsesAdvancingOffsets() = runBlocking {
+        fun page(orderId: String, offset: Int) = validPage()
+            .replace("\"ord-1\"", "\"$orderId\"")
+            .replace("\"total_count\": 1", "\"total_count\": 2")
+            .replace("\"limit\": 30", "\"limit\": 1")
+            .replace("\"offset\": 0", "\"offset\": $offset")
+        val gateway = FakeGateway(
+            SupabaseHttpResponse(200, page("ord-1", 0)),
+            SupabaseHttpResponse(200, page("ord-2", 1))
+        )
+
+        val orders = SupabaseResellerOrderRepository(gateway).loadAll("Seller", pageSize = 1)
+
+        assertEquals(listOf("ord-1", "ord-2"), orders.map { it.id })
+        assertEquals(2, gateway.requests.size)
+        assertEquals("\"p_search\":\"Seller\"", gateway.requests[0].body?.let {
+            JSONObject(it).toString().replace(" ", "")
+        }?.let { body -> if (body.contains("\"p_search\":\"Seller\"")) "\"p_search\":\"Seller\"" else body })
+        assertEquals(0, JSONObject(gateway.requests[0].body.orEmpty()).getInt("p_offset"))
+        assertEquals(1, JSONObject(gateway.requests[1].body.orEmpty()).getInt("p_offset"))
+    }
+
+    @Test
+    fun loadAllRejectsChangingTotalInsteadOfExportingPartialSnapshot() = runBlocking {
+        val first = validPage()
+            .replace("\"total_count\": 1", "\"total_count\": 2")
+            .replace("\"limit\": 30", "\"limit\": 1")
+        val second = validPage()
+            .replace("\"total_count\": 1", "\"total_count\": 3")
+            .replace("\"limit\": 30", "\"limit\": 1")
+            .replace("\"offset\": 0", "\"offset\": 1")
+        val gateway = FakeGateway(
+            SupabaseHttpResponse(200, first),
+            SupabaseHttpResponse(200, second)
+        )
+
+        val failure = assertThrows(IllegalArgumentException::class.java) {
+            runBlocking { SupabaseResellerOrderRepository(gateway).loadAll("", pageSize = 1) }
+        }
+        assertTrue(failure.message.orEmpty().contains("total changed"))
+        assertEquals(2, gateway.requests.size)
+    }
+
+    @Test
     fun reconciledCollectionMetadataIsMappedSeparatelyFromRecordedReceipts() = runBlocking {
         val response = validPage()
             .replace("\"customer_reconciled_total\": 0.00", "\"customer_reconciled_total\": 25.00")
