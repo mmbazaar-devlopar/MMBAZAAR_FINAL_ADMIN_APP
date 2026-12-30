@@ -1394,3 +1394,18 @@ Before a child capability is marked VERIFIED or ACCEPTED, record its exact sourc
 ### UX-SYS-001 — Feature screen palette adoption (2026-12-30)
 
 Migrated existing neutral surface/text/border and semantic success/error colors to `AdminDesignTokens` in the following feature views: Own Customers, Finance, Inventory, Orders, Products, Purchases; Reseller Catalogue, Dashboard, Eligibility, Orders, Policy and Profiles; Supplier Management. This is palette centralization only. Typography, spacing, shape, component state, contrast, responsive behavior and reduced-motion acceptance are still open. No screen is accepted by this change.
+
+
+## RES-COL-001 — Collection verification and reconciliation implementation (2026-12-30)
+
+**State: CODE IMPLEMENTED / CI AND LIVE DATABASE NOT VERIFIED.**
+
+- Canonical owner: Reseller Business. Backend owner: `reseller_business.customer_collection_events` and `reseller_business.customer_collection_reviews`.
+- Migration: `supabase/migrations/20261230170000_reseller_collection_verification_and_idempotency.sql`.
+- New events default to `pending_verification` in the read model. They are not included as reconciled money until an Admin records a final review decision.
+- Idempotency: `client_request_id` unique per collection event; exact payload replay returns the same event, changed-payload reuse is rejected. Android retains the same request UUID across an ambiguous failed response for that order.
+- Review: Admin-only RPC `admin_review_reseller_customer_collection`; one terminal decision (`reconciled` or `rejected`) per collection event; evidence note required; reviewer UUID and timestamp are persisted in an append-only review ledger. RLS is enabled and direct client table privileges are revoked.
+- Admin order read RPC exposes verification status and review audit metadata. Android order details show status; Admin can select pending collection, enter evidence note, and reconcile or reject.
+- No payment-provider verification is claimed. Admin evidence inspection remains a human control. No collection amount is automatically treated as MM BAZAAR revenue or reseller payable.
+- Source files: migration above; `SupabaseResellerOrderRepository.kt`, `ResellerOrder.kt`, `ResellerOrderController.kt`, `ResellerOrdersView.kt`, `ResellerBusinessActivity.kt`.
+- Acceptance still requires unit/contract tests, CI pass, SQL migration execution in a safe test DB, RLS/RPC verification, and end-to-end runtime test. No live migration has been applied.
