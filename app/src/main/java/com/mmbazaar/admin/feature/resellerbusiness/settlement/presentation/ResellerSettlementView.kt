@@ -27,6 +27,7 @@ class ResellerSettlementView(
     private val openEvidence: (String) -> Unit,
     private val archiveEvidence: (String,String,String) -> Unit,
     private val restoreEvidence: (String,String) -> Unit,
+    private val setEvidenceReviewPolicy: (Int,String) -> Unit,
     private val canReview: Boolean
 ) : ScrollView(context) {
     private val body = LinearLayout(context).apply {
@@ -137,6 +138,25 @@ class ResellerSettlementView(
                 setOnClickListener { showEvidenceDialog(payout.id) }
             })
             body.addView(card)
+        }
+        body.addView(sectionTitle("Evidence review-age policy"))
+        val policy = state.evidenceReviewPolicy
+        body.addView(label(
+            when {
+                policy == null -> "Review-age policy লোড হয়নি।"
+                !policy.configured -> "কোনো review-age threshold নির্ধারিত নেই। Finance admin-কে ব্যবসায়িক ও আইনগত নীতির সঙ্গে মিলিয়ে threshold নির্ধারণ করতে হবে।"
+                else -> "Manual review threshold: ${policy.reviewAfterDays} দিন · Review due: ${policy.reviewDueCount}টি evidence"
+            } + (policy?.notice?.let { "\\n$it" } ?: "")
+        ))
+        if (policy?.configured == true && policy.changeReason.isNotBlank()) {
+            body.addView(label("সর্বশেষ policy পরিবর্তন: ${policy.updatedAt} · কারণ: ${policy.changeReason}"))
+        }
+        if (canReview) {
+            body.addView(Button(context).apply {
+                text = if (policy?.configured == true) "Review-age policy পরিবর্তন" else "Review-age policy নির্ধারণ"
+                isAllCaps = false
+                setOnClickListener { showReviewPolicyDialog(policy?.reviewAfterDays) }
+            })
         }
         body.addView(sectionTitle("Payout evidence register"))
         val evidenceRows = state.payoutEvidence?.evidence.orEmpty()
@@ -311,6 +331,33 @@ class ResellerSettlementView(
             .setPositiveButton("জমা দিন") { _,_ ->
                 registerEvidence(payoutId,type.text.toString().trim(),reference.text.toString(),
                     description.text.toString(),objectPath.text.toString())
+            }.show()
+    }
+
+
+    private fun showReviewPolicyDialog(currentDays: Int?) {
+        val layout = LinearLayout(context).apply {
+            orientation = LinearLayout.VERTICAL
+            setPadding(dp(18),dp(8),dp(18),0)
+        }
+        val days = EditText(context).apply {
+            hint = "Manual review threshold in days"
+            inputType = InputType.TYPE_CLASS_NUMBER
+            setText(currentDays?.toString().orEmpty())
+        }
+        val reason = EditText(context).apply {
+            hint = "কারণ (কমপক্ষে ১০ অক্ষর)"
+            inputType = InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_FLAG_MULTI_LINE
+            minLines = 3
+        }
+        layout.addView(label("এটি শুধু evidence-এর বয়সভিত্তিক manual review queue তৈরি করে। এটি legal retention period নয় এবং কোনো evidence auto-archive বা delete করবে না।"))
+        layout.addView(days)
+        layout.addView(reason)
+        AlertDialog.Builder(context).setTitle("Evidence review-age policy")
+            .setView(layout).setNegativeButton("বাতিল",null)
+            .setPositiveButton("Policy সংরক্ষণ") { _,_ ->
+                val value = days.text.toString().toIntOrNull()
+                if (value != null) setEvidenceReviewPolicy(value,reason.text.toString())
             }.show()
     }
 
