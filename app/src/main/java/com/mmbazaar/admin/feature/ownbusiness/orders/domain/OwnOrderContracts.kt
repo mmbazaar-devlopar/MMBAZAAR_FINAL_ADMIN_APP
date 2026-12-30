@@ -104,6 +104,47 @@ data class OwnOrderStockOperationResult(
     val message: String = ""
 )
 
+data class OwnOrderShipment(
+    val shipmentId: String,
+    val orderId: String,
+    val carrierType: String,
+    val carrierName: String,
+    val carrierContact: String,
+    val trackingReference: String,
+    val trackingUrl: String,
+    val dispatchNote: String,
+    val dispatchEvidenceReference: String,
+    val status: String,
+    val version: Long,
+    val dispatchedAt: String,
+    val deliveredAt: String,
+    val deliveryProofReference: String,
+    val receivedBy: String
+)
+
+data class OwnOrderShipmentEvent(
+    val eventId: String,
+    val eventType: String,
+    val actorId: String,
+    val reason: String,
+    val createdAt: String
+)
+
+data class OwnOrderShipmentSnapshot(
+    val orderId: String,
+    val shipment: OwnOrderShipment?,
+    val events: List<OwnOrderShipmentEvent>
+)
+
+data class OwnOrderShipmentDraft(
+    val carrierType: String,
+    val carrierName: String,
+    val carrierContact: String,
+    val trackingReference: String,
+    val trackingUrl: String,
+    val dispatchNote: String
+)
+
 data class OwnOrderFulfilmentItem(
     val orderItemId: String,
     val productId: String,
@@ -175,7 +216,8 @@ data class OwnOrderDetail(
     val items: List<OwnOrderDetailLine>,
     val lifecycle: OwnOrderLifecycleSnapshot,
     val stock: OwnOrderStockSnapshot,
-    val fulfilment: OwnOrderFulfilmentSnapshot
+    val fulfilment: OwnOrderFulfilmentSnapshot,
+    val shipment: OwnOrderShipmentSnapshot
 )
 
 data class OwnOrderIntakeLine(
@@ -253,6 +295,24 @@ interface OwnOrderRepository {
         expectedFulfilmentVersion: Long, reason: String
     ): OwnOrderFulfilmentSnapshot {
         throw UnsupportedOperationException("Own order packing completion is unavailable")
+    }
+
+    suspend fun fetchOrderShipment(orderId: String): OwnOrderShipmentSnapshot {
+        throw UnsupportedOperationException("Own order shipment is unavailable")
+    }
+
+    suspend fun saveOrderShipment(
+        orderId: String, expectedLifecycleVersion: Long,
+        expectedShipmentVersion: Long, draft: OwnOrderShipmentDraft
+    ): OwnOrderShipmentSnapshot {
+        throw UnsupportedOperationException("Own shipment preparation is unavailable")
+    }
+
+    suspend fun dispatchOwnOrderShipment(
+        orderId: String, expectedLifecycleVersion: Long,
+        expectedShipmentVersion: Long, reason: String, evidenceReference: String
+    ): OwnOrderShipmentSnapshot {
+        throw UnsupportedOperationException("Own shipment dispatch is unavailable")
     }
 
     suspend fun fetchOrderStockSnapshot(orderId: String): OwnOrderStockSnapshot {
