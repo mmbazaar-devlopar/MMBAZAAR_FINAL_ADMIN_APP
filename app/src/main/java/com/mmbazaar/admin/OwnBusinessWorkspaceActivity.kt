@@ -431,6 +431,7 @@ class OwnBusinessWorkspaceActivity : Activity() {
             context = this,
             orderId = orderId,
             canManageProducts = allowed(AdminAction.MANAGE_PRODUCTS),
+            canManageFinance = allowed(AdminAction.MANAGE_FINANCE),
             actions = object : OwnOrderDetailView.Actions {
                 override fun back() = showOrders()
                 override fun reload(orderId: String) = ordersController.loadOrderDetail(orderId)
@@ -480,6 +481,29 @@ class OwnBusinessWorkspaceActivity : Activity() {
                     items: List<com.mmbazaar.admin.feature.ownbusiness.orders.domain.OwnOrderStockRecoveryLineRequest>
                 ) = ordersController.receiveStockRecovery(
                     orderId, source, reason, evidenceReference, items
+                )
+                override fun createCustomerReturn(
+                    orderId: String,
+                    reason: String,
+                    evidenceReference: String,
+                    items: List<com.mmbazaar.admin.feature.ownbusiness.orders.domain.OwnCustomerReturnLineRequest>
+                ) = ordersController.createCustomerReturn(orderId, reason, evidenceReference, items)
+                override fun recordCustomerReturnQc(
+                    returnId: String,
+                    items: List<com.mmbazaar.admin.feature.ownbusiness.orders.domain.OwnCustomerReturnQcLineRequest>
+                ) = ordersController.recordCustomerReturnQc(returnId, items)
+                override fun loadRefundEligibility(orderId: String) =
+                    ordersController.loadRefundEligibility(orderId)
+                override fun recordCustomerRefund(
+                    orderId: String,
+                    returnId: String,
+                    collectionId: String,
+                    amount: java.math.BigDecimal,
+                    method: String,
+                    transactionReference: String,
+                    reason: String
+                ) = ordersController.recordCustomerRefund(
+                    orderId, returnId, collectionId, amount, method, transactionReference, reason
                 )
             }
         )
