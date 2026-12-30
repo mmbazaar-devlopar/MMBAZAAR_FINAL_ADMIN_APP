@@ -3,6 +3,7 @@ package com.mmbazaar.admin.feature.ownbusiness.products.presentation
 import com.mmbazaar.admin.core.design.AdminDesignTokens
 
 import android.content.Context
+import android.content.Intent
 import android.graphics.Color
 import android.graphics.BitmapFactory
 import android.graphics.Typeface
@@ -51,6 +52,7 @@ class OwnProductCatalogView(
         setBackgroundColor(AdminDesignTokens.light.canvas)
     }
     private val status = TextView(context)
+    private lateinit var exportButton: Button
     private val products = LinearLayout(context).apply {
         orientation = LinearLayout.VERTICAL
     }
@@ -76,6 +78,7 @@ class OwnProductCatalogView(
     private val imageRequestIds = AtomicInteger(0)
     private var currentDraft: OwnProductDraft? = null
     private var currentCategories: List<OwnProductCategory> = emptyList()
+    private var renderedState = OwnProductCatalogState()
     private var suppressChanges = false
     private var suppressFilterChanges = false
 
@@ -104,6 +107,8 @@ class OwnProductCatalogView(
             })
         }
         content.addView(filters, spaced())
+        exportButton = button("ফিল্টার করা পণ্য CSV শেয়ার") { shareProducts() }
+        content.addView(exportButton, spaced())
         categoryFilterSpinner.onItemSelectedListener = object : android.widget.AdapterView.OnItemSelectedListener {
             override fun onNothingSelected(parent: android.widget.AdapterView<*>?) = Unit
             override fun onItemSelected(parent: android.widget.AdapterView<*>?, view: View?, position: Int, id: Long) {
@@ -128,6 +133,8 @@ class OwnProductCatalogView(
     }
 
     fun render(state: OwnProductCatalogState) {
+        renderedState = state
+        exportButton.isEnabled = !state.isLoading && !state.permissionDenied && state.visibleProducts.isNotEmpty()
         status.text = when {
             state.isLoading -> "পণ্য ও বিভাগ লোড হচ্ছে…"
             state.isUploadingImage -> "পণ্যের ছবি আপলোড হচ্ছে…"
@@ -212,6 +219,19 @@ class OwnProductCatalogView(
             saveButton.isEnabled = !state.isSaving && !state.isUploadingImage
             imageButton.isEnabled = !state.isUploadingImage
         }
+    }
+
+    private fun shareProducts() {
+        val state = renderedState
+        val products = state.visibleProducts
+        if (state.isLoading || state.permissionDenied || products.isEmpty()) return
+        val csv = OwnProductCatalogCsv.export(products, state.categories)
+        val intent = Intent(Intent.ACTION_SEND).apply {
+            type = "text/csv"
+            putExtra(Intent.EXTRA_SUBJECT, "MM BAZAAR Own Business Product Catalogue")
+            putExtra(Intent.EXTRA_TEXT, csv)
+        }
+        context.startActivity(Intent.createChooser(intent, "Own product catalogue শেয়ার করুন"))
     }
 
     private fun buildEditor() {
