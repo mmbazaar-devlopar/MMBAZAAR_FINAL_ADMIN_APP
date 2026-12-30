@@ -22,6 +22,15 @@ data class AdminMfaFactor(
     val createdAt: String
 )
 
+data class AdminSecurityEvent(
+    val eventId: String,
+    val eventType: String,
+    val sessionId: String,
+    val detail: String,
+    val actorId: String,
+    val createdAt: String
+)
+
 data class AdminMfaStatus(
     val currentAssuranceLevel: String,
     val factors: List<AdminMfaFactor>
@@ -36,6 +45,7 @@ interface AdminAuthGateway {
     suspend fun signOut()
     suspend fun currentSessionInfo(): AdminSessionInfo? = null
     suspend fun currentMfaStatus(): AdminMfaStatus? = null
+    suspend fun recentSecurityEvents(limit: Int = 50): List<AdminSecurityEvent> = emptyList()
     suspend fun signOutOtherSessions() {
         throw UnsupportedOperationException("Other-session revocation is not supported by this auth adapter")
     }
