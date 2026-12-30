@@ -627,3 +627,7 @@ Next agent must continue the additive migration/refactor sequence in TASKS.md: i
 Owner is non-technical and will not perform coding, file editing, command execution or routine project management. Agent owns implementation, technical choices, relevant documentation, integration and verification work. Do not ask owner to repeat repository facts or choose the next safe task.
 
 The product must include all operational capabilities in `docs/COMPLETE_CAPABILITY_CATALOG.md`, not merely attractive dashboards. Apply `docs/PRODUCT_VISION_AND_EXPERIENCE_STANDARD.md` to every screen and interaction. Continue from the actual tracker and repository evidence; preserve main branch, production data, security boundaries and unresolved-policy blocks.
+
+## Production-readiness handoff rule (2026-12-30)
+
+Before implementation, consult docs/PRODUCTION_READINESS_AND_AUTONOMOUS_DELIVERY.md for the feature acceptance contract and release gates. Routine local verification is authorized and expected. Never mark a capability accepted without implementation and evidence; never claim production readiness while critical isolation, security, financial, workflow, runtime or recovery gates remain unverified. Production release and destructive production actions remain approval-gated.
