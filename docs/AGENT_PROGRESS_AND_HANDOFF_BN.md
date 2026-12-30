@@ -1440,3 +1440,39 @@ Blueprint-এ থাকা অন্য feature-ও বাধ্যতামূ�
 - **Remaining work:** Collision group drill-down across multiple import IDs, import history list/search/pagination, safe operator resolution/reclassification workflow, process-death-safe import idempotency and evidence/dispute/reversal workflow remain.
 - **Blockers / approvals:** A repeated reference in the same provider/account/channel scope is conservatively treated as a collision, even if the provider legitimately reuses references. No collision is automatically resolved and no source row is modified. Finance must resolve the ambiguity before any settlement allocation.
 - **Next agent task:** Implement an Own Finance statement import history query with pagination/search and a collision-group drill-down that shows all involved import/row metadata. Keep the collision/source tables immutable and require a separate auditable operator decision before any candidate becomes eligible for settlement. Do not run build/test/check/audit/verification.
+
+
+## 49. Own statement import history pagination and collision-group drill-down
+
+- **Updated at:** 2026-12-31 08:45 +06:00
+- **Status:** CODE_WRITTEN_NOT_TESTED
+- **Epic / Feature:** E07 Own Finance; statement history and duplicate-reference investigation
+- **UI/UX status:** PARTIAL_UI_UX — paginated history search, import detail navigation and cross-import collision group drill-down are wired into the full-page review screen; collision decision/audit workflow and final visual refinement remain.
+- **Implemented in this batch:**
+  - Added finance-only paginated statement history RPC with provider, account, file name, SHA-256 and channel search, stable imported-at/ID ordering, bounded page size and collision row counts.
+  - Added finance-only collision group RPC that returns all colliding statement rows across imports, including source file, import ID, provider/account/channel scope, row number, external reference, amount, candidate and detection/import timestamps.
+  - Added typed Own Finance history summary/page and collision group domain models.
+  - Added authenticated repository mapping for history pages and collision group detail.
+  - Added controller state and pagination for history search/load-more, plus collision-group retrieval with loading/error state.
+  - Added history search and paginated import cards to the statement review page. Each import can be opened for row-level review.
+  - Added a row-level collision drill-down action that displays all rows/imports sharing the normalized provider/account/channel/reference collision group. The operator can navigate to each source import.
+  - History and collision queries remain read-only. Imported source and collision records remain immutable.
+- **Changed files:**
+  - supabase/migrations/20261231038000_own_statement_history_and_collision_group_queries.sql
+  - app/src/main/java/com/mmbazaar/admin/feature/ownbusiness/finance/domain/OwnExpense.kt
+  - app/src/main/java/com/mmbazaar/admin/feature/ownbusiness/finance/data/SupabaseOwnExpenseRepository.kt
+  - app/src/main/java/com/mmbazaar/admin/feature/ownbusiness/finance/presentation/OwnFinanceController.kt
+  - app/src/main/java/com/mmbazaar/admin/feature/ownbusiness/finance/presentation/OwnStatementImportView.kt
+  - app/src/main/java/com/mmbazaar/admin/OwnBusinessWorkspaceActivity.kt
+  - docs/AGENT_PROGRESS_AND_HANDOFF_BN.md
+- **Commit SHAs:**
+  - History and collision RPC migration: 302d78f5c4735ecfc0e626ffa0bdc731237118f3
+  - Domain history/collision models: 94bab2ff851152fce3dd7ed84182a714d7c3159a
+  - Repository history/collision adapter: 518ffa606095c22b1a700442c981676af2e74caf
+  - Controller history/collision state: b737c8f400b1e0b41bdbd156d3a0886f7f936fa8
+  - Review history/collision UI: 2f8633158d4b251685f302458d3b436f68911432
+  - Activity wiring: 9e67a6c23aa81207fb8b3248a2403bc12efc9340
+  - Progress handoff: pending
+- **Remaining work:** Collision resolution/approval and audit event, process-death-safe import idempotency request persistence, raw statement evidence storage, dispute/chargeback/reversal, and provider-specific parser formats remain.
+- **Blockers / approvals:** Collision rows are never auto-resolved. A repeated transaction reference remains blocked from settlement selection until an explicit governed resolution workflow exists. Provider-specific CSV formats are not inferred.
+- **Next agent task:** Implement a finance-authorized, auditable collision resolution workflow that records operator decision and evidence/reason without modifying original statement rows. A collision may be cleared from settlement eligibility only after a deliberate resolution record and re-evaluation of the exact candidate. Do not run build/test/check/audit/verification.
