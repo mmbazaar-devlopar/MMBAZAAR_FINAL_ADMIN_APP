@@ -875,3 +875,44 @@ Blueprint-এ থাকা অন্য feature-ও বাধ্যতামূ�
 - **Remaining work:** Pick/pack/QC has no independent task/event model yet. Shipment/courier assignment, dispatch evidence, proof of delivery, failed-delivery recovery, cancellation-to-reservation coordination, returns/refunds and partial fulfilment are not represented by this detail page.
 - **Blockers / approvals:** No new financial or fulfilment calculation was introduced. The detail page reports stored amounts as snapshots and does not equate order total with collection/revenue.
 - **Next agent task:** Implement an Own-only pick/pack/QC operational workflow with line-level picked quantity, pack checklist, QC pass/fail, actor/reason/timestamp audit and explicit guarded transition to packed only after required checks. Keep it independent from stock consumption, payment collection and courier dispatch; enforce permissions and optimistic concurrency server-side. Do not run build/test/check/audit/verification.
+
+
+## 34. Own Business pick/pack/QC guarded fulfilment workflow
+
+- **Updated at:** 2026-12-31 03:15 +06:00
+- **Status:** CODE_WRITTEN_NOT_TESTED
+- **Epic / Feature:** E06 Own Business OMS; pick, pack checklist and quality control
+- **UI/UX status:** PARTIAL_UI_UX — detail-page controls and operational states are implemented; responsive tablet/expanded layout, finer field-level error association and visual verification remain.
+- **Implemented in this batch:**
+  - Added Own-only fulfilment session, per-order-line picked quantity/QC state, required pack checklist and append-only actor/reason event history.
+  - Added permission-gated read, start-picking, picked-quantity update, pack-check update, QC pass/fail and packing-completion RPCs.
+  - Added optimistic concurrency using the fulfilment session version for every mutation, plus order/lifecycle row locking to serialize operational updates against cancellation/status changes.
+  - Picking can start only for a processing Own order with complete Own-owned order lines and positive snapshotted quantities.
+  - Pack checklist is initialized with four required checks: item identity, quantity match, package integrity and shipping label.
+  - QC pass requires every canonical order line to be fully picked and every required pack check to be checked. QC failure requires a reason and remains recoverable through picking/check updates and a later QC decision.
+  - Added a database trigger guard on the canonical Own lifecycle row: no transition to packed is possible unless a QC-passed session exists, every canonical line is represented and fully picked/QC-passed, and all required pack checks are complete. This also protects transitions through other server paths.
+  - Packing completion atomically transitions processing → packed through the existing guarded lifecycle contract, increments fulfilment version and appends a packing-completed event.
+  - The workflow does not consume stock, collect payment, assign courier or mark dispatch/delivery. Those remain separate operational contracts.
+  - Added typed Kotlin fulfilment models, repository RPC methods/mappers, controller optimistic-version action state and full-page order detail controls for picking, checklist, QC, packing completion and event history.
+  - UI disables fulfilment edits when the order is no longer in processing and refreshes the canonical detail/order list after successful actions.
+- **Changed files:**
+  - supabase/migrations/20261231015000_own_order_pick_pack_qc_workflow.sql
+  - app/src/main/java/com/mmbazaar/admin/feature/ownbusiness/orders/domain/OwnOrderContracts.kt
+  - app/src/main/java/com/mmbazaar/admin/feature/ownbusiness/orders/data/SupabaseOwnOrderRepository.kt
+  - app/src/main/java/com/mmbazaar/admin/feature/ownbusiness/orders/presentation/OwnOrdersController.kt
+  - app/src/main/java/com/mmbazaar/admin/feature/ownbusiness/orders/presentation/OwnOrderDetailView.kt
+  - app/src/main/java/com/mmbazaar/admin/OwnBusinessWorkspaceActivity.kt
+  - docs/AGENT_PROGRESS_AND_HANDOFF_BN.md
+- **Commit SHAs:**
+  - Fulfilment schema/RPC migration: b3556b58c10e77230955c03cfefd0673ea42086f
+  - Concurrency and complete-line guard refinement: 4bccd99029dff1a792bb1737fe771a0e77b7dd1d; 4d4e11b6d619dc17deb4040c64dc975cb9fc16e6
+  - Domain contracts: 82c4b80d27ca67de5515ccd1baa49fa42cfa5aca
+  - Repository RPC integration: 9fa60241f2017d69b74e8f9f141a312fc87d416e
+  - Controller: a98be6695af7fb471ee62cac0ffba55609350982
+  - Detail UI: dbaf4011a48a78a17cc2a3e98d07ea95aceae54d
+  - Activity wiring: 2b7736a9aa6033a8b8fa2618cf981655e4245c5a
+  - Lifecycle-aware UI gate: 8070057bac1ae3e6b55a7756bcdbdd0e5f3b8562
+  - Progress handoff: pending
+- **Remaining work:** Courier/shipment assignment, dispatch evidence, proof of delivery, failed-delivery recovery, cancellation/reservation release coordination, returns/refunds and partial fulfilment are not implemented. Current picked-quantity workflow deliberately requires full quantity; shortage/partial fulfilment needs a separate policy and line-level order amendment/exception contract.
+- **Blockers / approvals:** No external courier provider contract was assumed. No financial or stock deduction policy was added.
+- **Next agent task:** Implement Own Business shipment/dispatch tracking as a separate transactional workflow: shipment record, courier/manual carrier assignment, tracking reference, dispatch actor/time/evidence metadata, append-only shipment events and guarded transition packed → dispatched. Keep courier integration as an optional adapter; never fabricate tracking status or proof of delivery. Do not run build/test/check/audit/verification.
