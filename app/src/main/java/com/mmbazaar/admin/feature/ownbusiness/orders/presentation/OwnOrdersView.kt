@@ -207,13 +207,21 @@ class OwnOrdersView(
             appendLine("order_id,customer_name,phone,address,status,total_amount,payment_method,item_count,created_at,delivery_zone,courier_info,refund_status,refund_reason,status_history")
             orders.forEach { order ->
                 appendLine(listOf(
-                    order.id, order.customerName, order.phone, order.address, order.status,
-                    order.totalAmount.toPlainString(), order.paymentMethod,
-                    order.itemCount.toString(), order.createdAt, order.deliveryZone,
-                    order.courierInfo.entries.joinToString("; ") { (key, value) -> "$key=$value" },
-                    order.refundStatus, order.refundReason,
-                    order.statusHistory.joinToString("; ") { event -> "${event.status}@${event.at}" }
-                ).joinToString(",") { csvCell(it) })
+                    OwnOrdersCsv.cell(order.id),
+                    OwnOrdersCsv.cell(order.customerName),
+                    OwnOrdersCsv.cell(order.phone),
+                    OwnOrdersCsv.cell(order.address),
+                    OwnOrdersCsv.cell(order.status),
+                    OwnOrdersCsv.cell(order.totalAmount.toPlainString(), protectFormula = false),
+                    OwnOrdersCsv.cell(order.paymentMethod),
+                    OwnOrdersCsv.cell(order.itemCount.toString(), protectFormula = false),
+                    OwnOrdersCsv.cell(order.createdAt),
+                    OwnOrdersCsv.cell(order.deliveryZone),
+                    OwnOrdersCsv.cell(order.courierInfo.entries.joinToString("; ") { (key, value) -> "$key=$value" }),
+                    OwnOrdersCsv.cell(order.refundStatus),
+                    OwnOrdersCsv.cell(order.refundReason),
+                    OwnOrdersCsv.cell(order.statusHistory.joinToString("; ") { event -> "${event.status}@${event.at}" })
+                ).joinToString(","))
             }
         }
         val intent = Intent(Intent.ACTION_SEND).apply {
@@ -227,7 +235,6 @@ class OwnOrdersView(
     private fun money(value: java.math.BigDecimal) =
         NumberFormat.getCurrencyInstance(Locale("bn", "BD")).format(value)
 
-    private fun csvCell(value: String) = "\"" + value.replace("\"", "\"\"") + "\""
 
     private fun button(value: String, onClick: () -> Unit) = Button(context).apply {
         text = value
