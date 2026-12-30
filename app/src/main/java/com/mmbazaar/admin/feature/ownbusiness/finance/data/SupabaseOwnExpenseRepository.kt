@@ -805,9 +805,14 @@ class SupabaseOwnExpenseRepository(
                 bodyBytes = bytes
             )
         )
-        // HTTP 409 means the same deterministic source object already exists; continue
-        // to server-side hash verification and idempotent evidence registration.
-        if (upload.statusCode !in 200..299 && upload.statusCode != 409) {
+        // Supabase Storage reports an existing object as HTTP 400 with statusCode 409
+        // in its JSON body on current REST versions. Reconcile that deterministic path.
+        val existingObject = upload.statusCode == 409 ||
+            (upload.statusCode == 400 && (
+                upload.body.contains("already exists", ignoreCase = true) ||
+                    upload.body.contains("\\"statusCode\\":\\"409\\"")
+            ))
+        if (upload.statusCode !in 200..299 && !existingObject) {
             throw SupabaseHttpException(upload.statusCode, "Private statement evidence upload সম্পন্ন হয়নি।")
         }
 
