@@ -1392,3 +1392,5 @@ The binding acceptance and autonomous delivery contract is docs/PRODUCTION_READI
 
 - First full CI run `52714424093` failed during Kotlin compilation because a compact conditional in `ResellerPolicyView.kt` lost whitespace around the `else` branch during palette replacement. No tests or lint could complete after compilation failed, and APK assembly was skipped.
 - Corrected the conditional in commit `14d47d63098ace3a9d75f87dab1ab0e9b8ea7a32`. The replacement workflow run is queued; do not mark the batch verified until unit tests, lint and debug APK assembly complete successfully.
+
+- Latest rerun: GitHub Actions run `52714621558`, source commit `14d47d63098ace3a9d75f87dab1ab0e9b8ea7a32`; currently IN PROGRESS in `:app:testDebugUnitTest :app:lintDebug`. APK assembly has not yet started.
