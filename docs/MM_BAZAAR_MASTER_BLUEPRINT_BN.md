@@ -4076,3 +4076,41 @@ Settings Center সব feature-এর business logic নিজের মধ্�
 ## 39.5 Runtime AI governance আলাদা থাকবে
 
 Business app-এর ভিতরে deployed AI agent-এর জন্য identity, owner, version, sector/data scope, tool allowlist, permission, audit, rate limit, escalation ও kill switch বাধ্যতামূলক। Development agent-এর পূর্ণ project authority runtime agent-এর permission হিসেবে কপি করা যাবে না। Runtime agent কেবল deployed server-enforced policy অনুযায়ী কাজ করবে।
+
+# 40. PREMIUM-GRADE UI/UX QUALITY STANDARD — EVERY PIXEL, EVERY ACTION
+
+এই section সব Parent Admin, Own Business, Supplier Business, Reseller Business এবং shared platform-এর প্রতিটি user-facing surface-এর জন্য বাধ্যতামূলক। এটি Section 36–37-এর বিকল্প নয়; বরং সেগুলোর উপর অতিরিক্ত quality bar। কোনো screen বা feature কেবল functional, visually acceptable, generic বা template-based হলেই complete নয়।
+
+## 40.1 Scope: কোনো UI element বাদ নয়
+এই মান প্রতিটি page/subpage, dashboard, detail view, list, table, card, chart, navigation/drawer item, tab, toolbar/header action, button, icon button, text field, dropdown, selector, checkbox, radio, switch, date/time picker, search/filter/sort, pagination, upload control, form section, validation message, tooltip, menu, dialog, bottom sheet, confirmation, toast/snackbar, loading/empty/error/offline/success state এবং responsive/accessibility variant-এ প্রযোজ্য। Nested screen ও edge-state-ও scope-এর অংশ।
+
+## 40.2 Premium visual craft
+- প্রতিটি screen-এ purposeful composition, strong information hierarchy, consistent grid/spacing, refined Bangla/English typography, semantic color, balanced density, meaningful whitespace এবং clear visual grouping থাকতে হবে।
+- Header, content, section heading, metric, form, list/table, action zone ও footer/navigation-এর hierarchy page purpose অনুযায়ী নির্ধারিত হবে; সব screen-এ এক template চাপানো যাবে না।
+- Component-এর shape, border, elevation, icon size, typography, state treatment ও alignment token-driven এবং optically balanced হবে।
+- Domain অনুযায়ী tailored layout হবে: operational dashboard, dense data table, financial ledger, product editor, order timeline ও settings form-এর interaction/visual structure এক হবে না।
+- Premium design decoration-এর সমার্থক নয়। Excessive gradient, shadow, glassmorphism, animation, random color ও ornamental card নিষিদ্ধ; readability, confidence, clarity এবং task completion অগ্রাধিকার পাবে।
+- Legacy visual inconsistency Blueprint-compliant না হলে preserve নয়; redesign করতে হবে। Approved brand asset/token ছাড়া logo, font বা palette উদ্ভাবন নয়।
+
+## 40.3 Form ও input excellence
+প্রতিটি form-এ field-level label, helper/description, required/optional semantics, correct input type/keyboard, input masking/formatting যেখানে প্রয়োজন, inline validation, actionable error, cross-field validation, sensible grouping, logical focus order, submit state, duplicate-submit prevention, save/cancel, unsaved-change protection, success/failure feedback এবং permission-aware read-only state থাকতে হবে। দীর্ঘ form-এ sectioning/progress/navigation প্রয়োজন অনুযায়ী থাকবে; অযথা giant form নয়।
+
+## 40.4 Button ও interaction excellence
+প্রতিটি interactive control-এর stable action ID, unique responsibility, permission, clear copy/icon, primary/secondary/tertiary/destructive hierarchy, consistent sizing, minimum 48dp target, focus/pressed/selected/disabled/loading state, async progress, result/error, retry/recovery এবং প্রয়োজনীয় confirmation/audit থাকতে হবে। Icon-only action-এর accessible label ও tooltip থাকবে। Destructive/financial/security-sensitive action-এর confirmation ও server-side guard থাকবে। Fake, dead, duplicate, misleading বা no-op action সম্পূর্ণ নিষিদ্ধ।
+
+## 40.5 Complete state design
+প্রতিটি data-driven page/component-এর applicable state আলাদাভাবে design করতে হবে: initial/loading/skeleton, first-use empty, filtered-empty, populated, partial data, stale/offline, permission denied, validation, submitting, success, recoverable error, terminal error, conflict, retry এবং destructive confirmation/result। Generic spinner, blank screen বা vague error text দিয়ে state coverage পূরণ হয় না। Error copy-তে কী ঘটেছে, কী করা যায় এবং retry নিরাপদ কি না স্পষ্ট থাকবে।
+
+## 40.6 Responsive, localization ও accessibility
+- Compact <600dp, Medium 600–839dp এবং Expanded >=840dp-এ layout, density, navigation, table adaptation ও form composition intentional হবে।
+- বাংলা/ইংরেজি text wrapping, font metrics, line-height, mixed-script content, numeral/date/currency formatting এবং long labels পরীক্ষা-উপযোগীভাবে design করতে হবে।
+- Contrast, scalable text, 48dp touch target, TalkBack semantics, keyboard navigation, focus visibility, validation announcement এবং reduced-motion support বাধ্যতামূলক।
+- Motion purposeful ও subtle হবে; motion preference ও performance consideration মানতে হবে।
+
+## 40.7 Design-system governance
+সব page একই approved design token/component foundation ব্যবহার করবে। নতুন token বা component variant প্রয়োজন হলে global consistency, semantic purpose ও usage rule নির্ধারণ করতে হবে। Shared component reusable হবে, কিন্তু business-specific policy বা state নিজের মধ্যে ধারণ করবে না। Reuse-এর নামে সব feature-কে generic template-এ নামিয়ে আনা যাবে না।
+
+## 40.8 UI/UX completion gate
+একটি page/feature complete হওয়ার আগে তার complete screen/action inventory, page-level composition, control-level design, form validation, all applicable states, responsive behavior, localization, accessibility, permission-aware behavior, real data/action binding এবং audit/result semantics implementation থাকতে হবে। কোনো generic/default/placeholder visual বা unfinished control থাকলে তা Partial। শুধু dashboard বা shell সুন্দর করলেই পুরো feature complete নয়। Progress handoff-এ UI/UX status আলাদা করে লিখতে হবে: PREMIUM_UI_IMPLEMENTED_NOT_VISUALLY_VERIFIED, PARTIAL_UI_UX অথবা NOT_IMPLEMENTED। Build/test/runtime/screenshot verification নিষিদ্ধ থাকলে visual verification দাবি করা যাবে না।
+
+এই মান Backend-first/end-to-end implementation priority বাতিল করে না। সংশ্লিষ্ট domain batch-এ backend ও UI একসঙ্গে সম্পন্ন করতে হবে; UI polish-এর নামে backend ফেলে রাখা যাবে না, আবার backend লেখা হয়েছে বলে সাধারণ UI-কে complete বলা যাবে না।
