@@ -166,24 +166,34 @@ class ResellerBusinessActivity : Activity() {
         drawerItem(body, "ড্যাশবোর্ড", "reseller.dashboard.open", true) {
             dialog.dismiss(); showDashboard()
         }
-        drawerSection(body, "RESELLER OPERATIONS")
-        drawerItem(body, "অনুমোদিত পণ্য ক্যাটালগ", "reseller.catalogue.open") {
-            dialog.dismiss(); showCatalogue()
-        }
-        drawerItem(body, "রিসেলার প্রোফাইল", "reseller.profiles.open") {
-            dialog.dismiss(); showProfiles()
-        }
-        drawerItem(body, "পণ্য বরাদ্দ ও Eligibility", "reseller.product_eligibility.open") {
-            dialog.dismiss(); showEligibility()
-        }
-        drawerItem(body, "নীতি ও ব্যবসার সেটিংস", "reseller.policy_settings.open") {
-            dialog.dismiss(); showPolicies()
-        }
-        drawerSection(body, "ORDERS & FULFILMENT")
-        drawerItem(body, "রিসেলার অর্ডার", "reseller.orders.open") {
-            dialog.dismiss(); showOrders()
-        }
         val principal = (app.authRuntime?.sessionCoordinator?.state as? AdminSessionState.Authenticated)?.principal
+        if (AdminAccessPolicy.allows(principal, AdminAction.MANAGE_PRODUCTS)) {
+            drawerSection(body, "RESELLER CATALOGUE")
+            drawerItem(body, "অনুমোদিত পণ্য ক্যাটালগ", "reseller.catalogue.open") {
+                dialog.dismiss(); showCatalogue()
+            }
+            drawerItem(body, "পণ্য বরাদ্দ ও Eligibility", "reseller.product_eligibility.open") {
+                dialog.dismiss(); showEligibility()
+            }
+        }
+        if (AdminAccessPolicy.allows(principal, AdminAction.MANAGE_USERS)) {
+            drawerSection(body, "RESELLER PROFILES")
+            drawerItem(body, "রিসেলার প্রোফাইল", "reseller.profiles.open") {
+                dialog.dismiss(); showProfiles()
+            }
+        }
+        if (AdminAccessPolicy.allows(principal, AdminAction.MANAGE_SETTINGS)) {
+            drawerSection(body, "POLICY & SETTINGS")
+            drawerItem(body, "নীতি ও ব্যবসার সেটিংস", "reseller.policy_settings.open") {
+                dialog.dismiss(); showPolicies()
+            }
+        }
+        if (AdminAccessPolicy.allows(principal, AdminAction.MANAGE_ORDERS)) {
+            drawerSection(body, "ORDERS & FULFILMENT")
+            drawerItem(body, "রিসেলার অর্ডার", "reseller.orders.open") {
+                dialog.dismiss(); showOrders()
+            }
+        }
         if (AdminAccessPolicy.allows(principal, AdminAction.MANAGE_FINANCE)) {
             drawerSection(body, "FINANCE & SETTLEMENT")
             drawerItem(body, "রিসেলার সেটেলমেন্ট", "reseller.settlement.open") {
@@ -284,6 +294,8 @@ class ResellerBusinessActivity : Activity() {
     }
 
     private fun showCatalogue() {
+        val principal = (app.authRuntime?.sessionCoordinator?.state as? AdminSessionState.Authenticated)?.principal
+        if (!AdminAccessPolicy.allows(principal, AdminAction.MANAGE_PRODUCTS)) return
         renderJob?.cancel()
         if (catalogueView == null) {
             catalogueView = ResellerCatalogueView(this, object : ResellerCatalogueView.Actions {
@@ -307,6 +319,8 @@ class ResellerBusinessActivity : Activity() {
     }
 
     private fun showProfiles() {
+        val principal = (app.authRuntime?.sessionCoordinator?.state as? AdminSessionState.Authenticated)?.principal
+        if (!AdminAccessPolicy.allows(principal, AdminAction.MANAGE_USERS)) return
         renderJob?.cancel()
         if (profileView == null) {
             profileView = ResellerProfileView(this, object : ResellerProfileView.Actions {
@@ -327,6 +341,8 @@ class ResellerBusinessActivity : Activity() {
 
 
     private fun showEligibility() {
+        val principal = (app.authRuntime?.sessionCoordinator?.state as? AdminSessionState.Authenticated)?.principal
+        if (!AdminAccessPolicy.allows(principal, AdminAction.MANAGE_PRODUCTS)) return
         renderJob?.cancel()
         if (eligibilityView == null) {
             eligibilityView = ResellerEligibilityView(this, object : ResellerEligibilityView.Actions {
@@ -343,6 +359,8 @@ class ResellerBusinessActivity : Activity() {
     }
 
     private fun showOrders() {
+        val principal = (app.authRuntime?.sessionCoordinator?.state as? AdminSessionState.Authenticated)?.principal
+        if (!AdminAccessPolicy.allows(principal, AdminAction.MANAGE_ORDERS)) return
         renderJob?.cancel()
         if (ordersView == null) {
             ordersView = ResellerOrdersView(this, object : ResellerOrdersView.Actions {
@@ -504,6 +522,8 @@ class ResellerBusinessActivity : Activity() {
     }
 
     private fun showPolicies() {
+        val principal = (app.authRuntime?.sessionCoordinator?.state as? AdminSessionState.Authenticated)?.principal
+        if (!AdminAccessPolicy.allows(principal, AdminAction.MANAGE_SETTINGS)) return
         renderJob?.cancel()
         if (policyView == null) {
             policyView = ResellerPolicyView(this, object : ResellerPolicyView.Actions {
