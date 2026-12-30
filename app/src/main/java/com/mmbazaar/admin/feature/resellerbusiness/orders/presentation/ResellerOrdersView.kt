@@ -121,7 +121,7 @@ class ResellerOrdersView(context: Context, private val actions: Actions) : Scrol
             card.addView(TextView(context).apply {
                 text = "${order.customerName} · ${order.customerPhone}\n" +
                     "রিসেলার: ${order.resellerName} · ${order.resellerPhone}\n" +
-                    "পণ্য মূল্য: ৳${money.format(order.productSubtotal)} · সংগৃহীত: ৳${money.format(order.customerCollectedTotal)}\n" +
+                    "পণ্য মূল্য: ৳${money.format(order.productSubtotal)} · রেকর্ডেড: ৳${money.format(order.customerCollectedTotal)} · Reconciled: ৳${money.format(order.customerReconciledTotal)}\n" +
                     "Channel: ${order.submittedVia} · Status: ${order.status.uppercase(Locale.ROOT)}\n" +
                     order.submittedAt
                 textSize = 14f
@@ -179,7 +179,8 @@ class ResellerOrdersView(context: Context, private val actions: Actions) : Scrol
             append("\nAddress: ").append(order.deliveryAddress)
             if (order.customerNote.isNotBlank()) append("\nNote: ").append(order.customerNote)
             append("\n\nProduct subtotal: ৳").append(money.format(order.productSubtotal))
-            append("\nCustomer collected: ৳").append(money.format(order.customerCollectedTotal))
+            append("\nCustomer collection recorded: ৳").append(money.format(order.customerCollectedTotal))
+            append("\nCustomer collection reconciled: ৳").append(money.format(order.customerReconciledTotal))
             order.collections.forEach { collection ->
                 append("\n  ").append(collection.receivedAt)
                 append(" · ৳").append(money.format(collection.amount))
