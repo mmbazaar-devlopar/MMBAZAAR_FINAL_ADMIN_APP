@@ -451,3 +451,12 @@
 - Linked the standard from agent instructions, architecture, execution plan, tracker, status, database and README documentation.
 - Clarified that routine local verification is authorized and expected while production release and risky/destructive production actions remain approval-gated.
 - Documentation-only change; no application feature, live database migration, test, build or deployment is claimed as completed.
+
+## 2026-12-30 — Owner roadmap and canonical design system
+
+- Reconciled the owner-supplied three-business-model roadmap into the capability catalog's required workspace navigation, lifecycle, channel-contract and acceptance sections.
+- Defined canonical dark/light UI color tokens, sector signatures, semantic colors, typography, spacing, shape, motion and component composition rules.
+- Updated README, TASKS and PROJECT_STATUS with the scope/design authority and next implementation sequence.
+- Documentation-only batch; no app code, live database, tests, build or APK changed.
+
+
