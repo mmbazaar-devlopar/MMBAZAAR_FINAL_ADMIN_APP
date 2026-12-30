@@ -32,6 +32,7 @@ import com.mmbazaar.admin.feature.settings.SettingsCategoryRegistry.SettingDefin
 import com.mmbazaar.admin.core.auth.AdminSessionState
 import com.mmbazaar.admin.core.auth.AdminSessionInfo
 import com.mmbazaar.admin.core.auth.AdminMfaStatus
+import com.mmbazaar.admin.core.auth.AdminSecurityEvent
 import com.mmbazaar.admin.core.security.AdminAccessPolicy
 import com.mmbazaar.admin.core.security.AdminPrincipal
 
@@ -53,6 +54,10 @@ class SettingsControlCenterActivity : Activity() {
     private var mfaStatusLoaded = false
     private var mfaStatusLoading = false
     private var mfaStatusError: String? = null
+    private var securityEvents: List<AdminSecurityEvent> = emptyList()
+    private var securityEventsLoaded = false
+    private var securityEventsLoading = false
+    private var securityEventsError: String? = null
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -210,6 +215,7 @@ class SettingsControlCenterActivity : Activity() {
     private fun renderSecuritySessionControls() {
         if (!sessionInfoLoaded && !sessionInfoLoading) loadCurrentSessionInfo()
         if (!mfaStatusLoaded && !mfaStatusLoading) loadCurrentMfaStatus()
+        if (!securityEventsLoaded && !securityEventsLoading) loadSecurityEvents()
         when {
             sessionInfoLoading -> content.addView(infoCard("Current session", "Session claims লোড হচ্ছে…"), spaced())
             sessionInfoError != null -> content.addView(infoCard("Current session unavailable", sessionInfoError.orEmpty()), spaced())
@@ -232,6 +238,7 @@ class SettingsControlCenterActivity : Activity() {
             content.addView(infoCard("Security action", sessionActionNotice.orEmpty()), spaced())
         }
         renderMfaStatusControls()
+        renderSecurityEvents()
         content.addView(button("Session metadata refresh") {
             sessionInfoLoaded = false
             sessionInfoError = null
@@ -253,6 +260,48 @@ class SettingsControlCenterActivity : Activity() {
         ), spaced())
     }
 
+
+
+    private fun renderSecurityEvents() {
+        content.addView(title("Security audit events", 18f, true), spaced())
+        when {
+            securityEventsLoading -> content.addView(infoCard("Security audit", "Security events লোড হচ্ছে…"), spaced())
+            securityEventsError != null -> content.addView(infoCard("Security audit unavailable", securityEventsError.orEmpty()), spaced())
+            securityEvents.isEmpty() -> content.addView(infoCard("No security events", "এই Parent Admin security ledger-এ এখনো কোনো event নেই।"), spaced())
+            else -> securityEvents.forEach { event ->
+                val masked = if (event.sessionId.length > 16) {
+                    event.sessionId.take(8) + "…" + event.sessionId.takeLast(4)
+                } else event.sessionId
+                content.addView(infoCard(
+                    event.eventType.replace('_', ' ').uppercase(),
+                    "${event.createdAt}\nSession: $masked\nActor: ${event.actorId}\n${event.detail}"
+                ), spaced())
+            }
+        }
+        content.addView(button("Security audit refresh") {
+            securityEventsLoaded = false
+            securityEventsError = null
+            loadSecurityEvents()
+            selectedCategory?.let(::renderCategoryDetail)
+        }, spaced())
+    }
+
+    private fun loadSecurityEvents() {
+        securityEventsLoading = true
+        activityScope.launch {
+            try {
+                securityEvents = (application as AdminApplication).authRuntime
+                    ?.sessionCoordinator?.recentSecurityEvents(50).orEmpty()
+                securityEventsError = null
+            } catch (failure: Exception) {
+                securityEventsError = failure.message ?: "Security audit history লোড করা যায়নি।"
+            } finally {
+                securityEventsLoading = false
+                securityEventsLoaded = true
+                selectedCategory?.takeIf { it.categoryId == "parent.security" }?.let(::renderCategoryDetail)
+            }
+        }
+    }
 
     private fun renderMfaStatusControls() {
         content.addView(title("MFA factor status", 18f, true), spaced())
@@ -313,6 +362,8 @@ class SettingsControlCenterActivity : Activity() {
             try {
                 sessionInfo = (application as AdminApplication).authRuntime
                     ?.sessionCoordinator?.currentSessionInfo()
+                securityEventsLoaded = false
+                loadSecurityEvents()
                 sessionInfoError = null
             } catch (failure: Exception) {
                 sessionInfoError = failure.message ?: "Session metadata লোড করা যায়নি।"
