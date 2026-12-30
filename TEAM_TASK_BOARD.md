@@ -4,7 +4,7 @@
 **Integration branch:** `main`
 **Initial branch creation baseline:** `e2cc33fe664dee99885d581219a4aac26b3aa42a`
 **Current aligned main/branch SHA at bootstrap:** `cb25bee5e9cf82403150fa18eb9a566ee2f2dbc9`
-**Updated:** 2026-12-30 16:38 Asia/Dhaka
+**Updated:** 2026-12-30 16:39 Asia/Dhaka
 
 | Team / Chat | Assigned branch | Current task | State | Claimed files | Handoff / PR |
 |---|---|---|---|---|---|
@@ -21,6 +21,10 @@ All five branches were initially created from main SHA `dc12195ef12b9ca7fac65ee2
 ## Supplier handoff
 
 SUP-001 profile, SUP-002 catalogue adapter and SUP-003 order queue/tracking regression tests are committed on `team/supplier` and included in PR #2. Tests and Android build have not been run; capabilities remain CODE COMPLETE / NOT VERIFIED. Remaining SUP-002 canonical `supplier_business` schema/repository integration and customer-channel checkout snapshots require Backend & Security contracts and User App/Website cutover. SUP-003 supplier acceptance/status mutations remain blocked pending approved transition policy and backend contracts.
+
+## Supplier task boundary
+
+SUP-004 tests validate explicit confirmed-profit, remittance, allocation and delivery-expense records only. No commission formula, COD treatment, settlement adjustment or delivery-payer rule is invented. Backend financial contracts remain owned by Chat 4.
 
 ## Claim format
 
