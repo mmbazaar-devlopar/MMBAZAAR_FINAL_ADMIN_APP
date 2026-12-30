@@ -1,5 +1,7 @@
 package com.mmbazaar.admin.feature.resellerbusiness.dashboard.presentation
 
+import com.mmbazaar.admin.core.design.AdminDesignTokens
+
 import android.content.Context
 import android.graphics.Color
 import android.widget.Button
@@ -24,13 +26,13 @@ class ResellerDashboardView(context: Context, private val reload: () -> Unit) : 
         body.addView(TextView(context).apply {
             text = "রিসেলার ড্যাশবোর্ড"
             textSize = 22f
-            setTextColor(Color.rgb(15, 23, 42))
+            setTextColor(AdminDesignTokens.light.textPrimary)
             setTypeface(typeface, 1)
         })
         body.addView(TextView(context).apply {
             text = "শুধু Reseller Business-এর অপারেশনাল সারাংশ। কোনো Own বা Supplier financial total এখানে মেশানো হয় না।"
             textSize = 13f
-            setTextColor(Color.rgb(71, 85, 105))
+            setTextColor(AdminDesignTokens.light.textSecondary)
             setPadding(0, dp(4), 0, dp(8))
         })
         body.addView(Button(context).apply {
@@ -70,12 +72,12 @@ class ResellerDashboardView(context: Context, private val reload: () -> Unit) : 
                 card.addView(TextView(context).apply {
                     text = title
                     textSize = 13f
-                    setTextColor(Color.rgb(71, 85, 105))
+                    setTextColor(AdminDesignTokens.light.textSecondary)
                 })
                 card.addView(TextView(context).apply {
                     text = count.toString()
                     textSize = 25f
-                    setTextColor(Color.rgb(15, 23, 42))
+                    setTextColor(AdminDesignTokens.light.textPrimary)
                     setTypeface(typeface, 1)
                 })
                 row.addView(card, LinearLayout.LayoutParams(0, -2, 1f).apply {
@@ -98,7 +100,7 @@ class ResellerDashboardView(context: Context, private val reload: () -> Unit) : 
     private fun message(value: String) = TextView(context).apply {
         text = value
         textSize = 14f
-        setTextColor(Color.rgb(51, 65, 85))
+        setTextColor(AdminDesignTokens.light.textSecondary)
         setPadding(dp(12), dp(14), dp(12), dp(14))
         setBackgroundColor(Color.WHITE)
     }
