@@ -39,6 +39,10 @@ class OwnOrderDetailView(
         fun completePacking(orderId: String, reason: String)
         fun saveShipment(orderId: String, draft: OwnOrderShipmentDraft)
         fun dispatchShipment(orderId: String, reason: String, evidenceReference: String)
+        fun recordDeliveryAttempt(
+            orderId: String, outcome: String, recipientName: String, receiverPhone: String,
+            evidenceReference: String, note: String, reason: String
+        )
     }
 
     private val content = LinearLayout(context).apply {
@@ -285,6 +289,29 @@ class OwnOrderDetailView(
                 11f, MUTED
             ), spaced())
         }
+        if (shipment?.status == "dispatched") {
+            content.addView(button("Delivery attempt / POD রেকর্ড করুন") {
+                requestDeliveryAttempt()
+            }.apply { isEnabled = !shipmentBusy }, spaced())
+        }
+        if (shipment?.status == "returned_to_origin") {
+            content.addView(text(
+                "Shipment Return-to-origin হিসেবে চিহ্নিত। এটি Delivered নয় এবং order lifecycle Dispatched-এই রয়েছে।",
+                12f, WARNING
+            ), spaced())
+        }
+        detail.shipment.attempts.forEach { attempt ->
+            cardSection {
+                line("Attempt #${attempt.attemptNumber}", attempt.outcome)
+                line("Attempted at", attempt.attemptedAt)
+                if (attempt.recipientName.isNotBlank()) line("Receiver", attempt.recipientName)
+                if (attempt.receiverPhone.isNotBlank()) line("Receiver phone", attempt.receiverPhone)
+                if (attempt.evidenceReference.isNotBlank()) line("Evidence reference", attempt.evidenceReference)
+                line("Reason", attempt.reason)
+                if (attempt.note.isNotBlank()) line("Note", attempt.note)
+                if (attempt.actorId.isNotBlank()) line("Actor", "…${attempt.actorId.takeLast(6)}")
+            }
+        }
 
         section("অপারেশন")
         val busy = state.stockOperationOrderId == orderId ||
@@ -333,6 +360,59 @@ class OwnOrderDetailView(
         content.addView(button("Detail refresh") { actions.reload(orderId) }.apply {
             isEnabled = !busy
         }, spaced())
+    }
+
+    private fun requestDeliveryAttempt() {
+        val panel = LinearLayout(context).apply {
+            orientation = LinearLayout.VERTICAL
+            setPadding(dp(8), dp(4), dp(8), dp(4))
+        }
+        val outcomes = listOf(
+            "delivered", "failed", "recipient_unavailable",
+            "address_issue", "refused", "return_to_origin"
+        )
+        val outcome = android.widget.Spinner(context).apply {
+            adapter = android.widget.ArrayAdapter(
+                context, android.R.layout.simple_spinner_dropdown_item, outcomes
+            )
+        }
+        fun field(hintText: String) = EditText(context).apply {
+            hint = hintText
+            minHeight = dp(48)
+        }
+        val recipient = field("Receiver / recipient name (Delivered হলে আবশ্যক)")
+        val phone = field("Receiver phone (ঐচ্ছিক)")
+        val evidence = field("POD evidence storage reference (Delivered হলে আবশ্যক)")
+        val note = field("Delivery note (ঐচ্ছিক)")
+        val reason = field("Attempt outcome-এর কারণ")
+        listOf(outcome, recipient, phone, evidence, note, reason).forEach { panel.addView(it) }
+        AlertDialog.Builder(context)
+            .setTitle("Delivery attempt")
+            .setMessage("Delivered বেছে নিলে receiver ও evidence reference আবশ্যক। Failed attempt এবং Return-to-origin কখনো Delivered হিসেবে গণ্য হবে না। এখানে evidence file upload হয় না; আগে থেকে থাকা authorized storage reference দিন।")
+            .setView(panel)
+            .setNegativeButton("বাতিল", null)
+            .setPositiveButton("Attempt সংরক্ষণ") { _, _ ->
+                val reasonText = reason.text?.toString().orEmpty().trim()
+                val recipientText = recipient.text?.toString().orEmpty().trim()
+                val evidenceText = evidence.text?.toString().orEmpty().trim()
+                if (reasonText.isBlank()) {
+                    AlertDialog.Builder(context)
+                        .setMessage("Delivery attempt-এর কারণ লিখতে হবে।")
+                        .setPositiveButton("ঠিক আছে", null)
+                        .show()
+                } else {
+                    actions.recordDeliveryAttempt(
+                        orderId,
+                        outcome.selectedItem?.toString().orEmpty(),
+                        recipientText,
+                        phone.text?.toString().orEmpty(),
+                        evidenceText,
+                        note.text?.toString().orEmpty(),
+                        reasonText
+                    )
+                }
+            }
+            .show()
     }
 
     private fun requestShipmentDraft(detail: OwnOrderDetail) {
