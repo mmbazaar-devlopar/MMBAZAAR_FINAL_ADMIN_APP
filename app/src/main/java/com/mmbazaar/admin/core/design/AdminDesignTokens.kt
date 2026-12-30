@@ -123,6 +123,92 @@ internal object AdminDesignTokens {
         const val dialogMinMs = 180
         const val dialogMaxMs = 250
     }
+
+    /** Shared typography scale; values are SP and remain subject to system font scaling. */
+    object Typography {
+        const val displaySp = 32
+        const val headlineSp = 24
+        const val titleLargeSp = 20
+        const val titleMediumSp = 16
+        const val titleSmallSp = 14
+        const val bodyLargeSp = 16
+        const val bodyMediumSp = 14
+        const val bodySmallSp = 12
+        const val labelLargeSp = 14
+        const val labelMediumSp = 12
+        const val labelSmallSp = 11
+        const val captionSp = 11
+        const val numericKpiSp = 28
+        const val numericDataSp = 16
+    }
+
+    /** Common component and shell dimensions in DP. */
+    object Size {
+        const val controlHeightDp = 48
+        const val inputHeightDp = 52
+        const val appBarHeightDp = 64
+        const val drawerWidthCompactDp = 304
+        const val contentMaxWidthDp = 1200
+        const val pageGutterCompactDp = 16
+        const val pageGutterMediumDp = 24
+        const val pageGutterExpandedDp = 32
+    }
+
+    object Shape {
+        const val noneDp = 0
+        const val extraSmallDp = 4
+        const val smallDp = 8
+        const val mediumDp = 12
+        const val largeDp = 16
+        const val extraLargeDp = 20
+        const val pillDp = 999
+    }
+
+    object Border {
+        const val hairlineDp = 1
+        const val emphasisDp = 2
+    }
+
+    /** Semantic elevation levels map to platform elevation/tonal treatment in shell components. */
+    object Elevation {
+        const val level0Dp = 0
+        const val level1Dp = 1
+        const val level2Dp = 3
+        const val level3Dp = 6
+        const val level4Dp = 8
+        const val level5Dp = 12
+    }
+
+    object Opacity {
+        const val disabled = 0.38f
+        const val subtle = 0.08f
+        const val selected = 0.12f
+        const val scrim = 0.56f
+    }
+
+    /** Logical layer order, not a replacement for Android window/security boundaries. */
+    object Layer {
+        const val base = 0
+        const val sticky = 10
+        const val menu = 20
+        const val scrim = 30
+        const val modal = 40
+        const val toast = 50
+    }
+
+    object Responsive {
+        const val compactMaxWidthDp = 599
+        const val mediumMinWidthDp = 600
+        const val mediumMaxWidthDp = 839
+        const val expandedMinWidthDp = 840
+    }
+
+    object Density {
+        const val comfortable = 0
+        const val compact = 1
+        const val minimumInteractiveTargetDp = 48
+    }
+
 }
 
 private fun tokenColor(hex: String): Int = Color.parseColor(hex)
