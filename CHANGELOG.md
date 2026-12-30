@@ -444,3 +444,10 @@
 - Added a broad operational capability inventory for platform administration, Own, Supplier, Reseller and cross-ecosystem operations in `docs/COMPLETE_CAPABILITY_CATALOG.md`.
 - Recorded the owner's non-technical operating model: the agent owns end-to-end implementation and safe technical execution.
 - No application feature, database migration, deployment, build or test is claimed as completed by this documentation update.
+
+## 2026-12-30 — Production readiness and autonomous delivery standard
+
+- Added docs/PRODUCTION_READINESS_AND_AUTONOMOUS_DELIVERY.md defining agent accountability, complete capability delivery, feature acceptance, verification, backend reliability and release gates.
+- Linked the standard from agent instructions, architecture, execution plan, tracker, status, database and README documentation.
+- Clarified that routine local verification is authorized and expected while production release and risky/destructive production actions remain approval-gated.
+- Documentation-only change; no application feature, live database migration, test, build or deployment is claimed as completed.
