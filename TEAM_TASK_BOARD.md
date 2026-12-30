@@ -6,13 +6,15 @@
 **Current aligned main/branch SHA at bootstrap:** `cb25bee5e9cf82403150fa18eb9a566ee2f2dbc9`
 **Updated:** 2026-12-30
 
+**Integration authority:** Chat 5 (QA & Integration) is the designated Integration Maintainer. No feature team may merge its own PR. QA approval and merge eligibility are separate gates; Chat 5 merges only after all required checks pass on the exact PR head SHA. Chat 5-authored PRs require a separate authorized reviewer/maintainer.
+
 | Team / Chat | Assigned branch | Current task | State | Claimed files | Handoff / PR |
 |---|---|---|---|---|---|
 | Own Business / 1 | `team/own-business` | Select earliest incomplete unblocked Own capability from tracker | AVAILABLE | None | None |
 | Supplier / 2 | `team/supplier` | Select earliest incomplete unblocked Supplier capability from tracker | AVAILABLE | None | None |
 | Reseller / 3 | `team/reseller` | Resume RES-COL-001 acceptance tests and collection contract verification, then next unblocked Reseller capability | AVAILABLE | None | None |
 | Backend & Security / 4 | `team/backend-security` | Review Reseller collection migration/RPC/RLS and identify next backend-owned task | AVAILABLE | None | None |
-| QA & Integration / 5 | `team/qa-integration` | Available for incoming PR review; baseline run 52728531209 inspected (all three jobs SUCCESS) | AVAILABLE | None | None |
+| QA & Integration / Integration Maintainer / 5 | `team/qa-integration` | QA-GOV-001: formalize QA approval and controlled main-branch merge authority; then review incoming PRs | CLAIMED (2026-12-30) | `docs/MULTI_CHAT_ORCHESTRATION.md`; `TEAM_TASK_BOARD.md`; `TEAM_LOCKS.md`; `TEAM_HANDOFF.md` | This governance PR; post-merge verification required |
 
 ## Branch bootstrap
 
