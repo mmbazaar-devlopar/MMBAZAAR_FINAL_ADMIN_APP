@@ -44,6 +44,41 @@ enum class OwnOrderStockOperation {
     RESERVE, RELEASE, CONSUME
 }
 
+data class OwnOrderStockReservation(
+    val reservationId: String,
+    val productId: String,
+    val productTitle: String,
+    val quantity: Int,
+    val status: String,
+    val expiresAt: String,
+    val createdAt: String
+)
+
+data class OwnOrderStockEvent(
+    val eventId: String,
+    val reservationId: String,
+    val eventType: String,
+    val quantity: Int,
+    val actorId: String,
+    val reason: String,
+    val createdAt: String
+)
+
+data class OwnOrderStockAvailability(
+    val productId: String,
+    val productTitle: String,
+    val onHand: Int,
+    val reserved: Int,
+    val available: Int
+)
+
+data class OwnOrderStockSnapshot(
+    val orderId: String,
+    val reservations: List<OwnOrderStockReservation>,
+    val events: List<OwnOrderStockEvent>,
+    val stock: List<OwnOrderStockAvailability>
+)
+
 data class OwnOrderStockOperationResult(
     val status: String,
     val affectedCount: Int = 0,
@@ -61,6 +96,10 @@ interface OwnOrderRepository {
     }
 
     suspend fun fetchSummary(): OwnOrderSummary
+
+    suspend fun fetchOrderStockSnapshot(orderId: String): OwnOrderStockSnapshot {
+        throw UnsupportedOperationException("Own order reservation history is unavailable")
+    }
 
     /** Own-only stock reservation. Default methods preserve compatibility with read-only adapters. */
     suspend fun reserveOrderStock(orderId: String, ttlMinutes: Int = 30): OwnOrderStockOperationResult {
