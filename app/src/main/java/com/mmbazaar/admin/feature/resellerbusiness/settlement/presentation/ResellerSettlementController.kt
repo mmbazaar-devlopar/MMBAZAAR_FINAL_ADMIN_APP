@@ -209,7 +209,7 @@ class ResellerSettlementController(
                 val latest = mutable.value.evidenceReviewPolicy ?: current
                 val merged = (latest.reviewQueue + next.reviewQueue).distinctBy { it.evidenceId }
                 mutable.value = mutable.value.copy(
-                    evidenceReviewPolicy = next.copy(reviewQueue = merged),
+                    evidenceReviewPolicy = next.copy(reviewQueue = merged, reviewQueueOffset = 0),
                     reviewQueueLoading = false
                 )
             } catch (cancelled: kotlinx.coroutines.CancellationException) {
