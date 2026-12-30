@@ -1373,3 +1373,10 @@ The binding acceptance and autonomous delivery contract is docs/PRODUCTION_READI
 - Migrated `feature/ownbusiness/dashboard/presentation/OwnDashboardView.kt` palette and `OwnBusinessWorkspaceActivity.kt` shell canvas/surface/text colors to those tokens. Business logic, repositories, permissions and Supabase were not changed.
 - UX-SYS-001 is PARTIAL CODE COMPLETE / NOT VERIFIED, not accepted. Remaining work: migrate all app screens/components, add accessible component states, contrast and responsive validation, reduced-motion behavior and automated coverage.
 - Android debug build workflow was triggered on the latest source commit; result is pending. No production release or APK publication occurred.
+
+## Admin workspace design token migration expansion (2026-12-30)
+
+- Extended token consumption across `MainActivity`, `BusinessSectorActivity`, `GlobalOverviewActivity`, `PeopleManagementActivity`, `AdminActivityActivity`, `SupplierManagementActivity`, `SupplierCatalogActivity`, `SupplierOrdersActivity`, `SupplierFinanceActivity`, `ResellerBusinessActivity`, `OwnBusinessWorkspaceActivity` and `OwnDashboardView`.
+- Neutral canvas/surface/text, workspace accents and semantic success/warning/error colors now reference `AdminDesignTokens` in these shell and top-level screens. The login's decorative background and all remaining feature-level components are not yet fully tokenized.
+- Updated `.github/workflows/build-apk.yml` to run `:app:testDebugUnitTest` and `:app:lintDebug` before `:app:assembleDebug`. The latest workflow run must complete before any verification result is recorded.
+- UX-SYS-001 remains PARTIAL CODE COMPLETE / NOT VERIFIED. No Supabase schema, financial rule, business repository or permission behavior changed.
