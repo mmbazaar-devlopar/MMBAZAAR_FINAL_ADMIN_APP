@@ -8,6 +8,62 @@ data class OwnDeliveryExpense(val id: String, val orderId: String, val amount: B
 data class OwnExpenseCursor(val createdAt: String, val id: String)
 
 
+
+data class OwnUnsettledCollection(
+    val collectionId: String,
+    val orderId: String,
+    val amount: BigDecimal,
+    val method: String,
+    val paymentChannel: String,
+    val transactionReference: String,
+    val receivedAt: String,
+    val settledAmount: BigDecimal,
+    val remainingAmount: BigDecimal
+)
+
+data class OwnCollectionSettlementItem(
+    val collectionId: String,
+    val orderId: String,
+    val allocatedAmount: BigDecimal
+)
+
+data class OwnCollectionSettlementBatch(
+    val settlementId: String,
+    val settlementType: String,
+    val provider: String,
+    val batchReference: String,
+    val grossAllocatedAmount: BigDecimal,
+    val feeAmount: BigDecimal,
+    val expectedNetAmount: BigDecimal,
+    val actualReceivedAmount: BigDecimal,
+    val variance: BigDecimal,
+    val reason: String,
+    val actorId: String,
+    val createdAt: String,
+    val items: List<OwnCollectionSettlementItem>
+)
+
+data class OwnCollectionSettlementOverview(
+    val unsettledCollections: List<OwnUnsettledCollection>,
+    val batches: List<OwnCollectionSettlementBatch>
+)
+
+data class OwnSettlementAllocationRequest(
+    val collectionId: String,
+    val allocatedAmount: BigDecimal
+)
+
+data class OwnCollectionSettlementRequest(
+    val requestId: String,
+    val settlementType: String,
+    val provider: String,
+    val batchReference: String,
+    val feeAmount: BigDecimal,
+    val actualReceivedAmount: BigDecimal,
+    val reason: String,
+    val items: List<OwnSettlementAllocationRequest>
+)
+
 data class OwnCashDrawerEvent(
     val eventId: String,
     val eventType: String,
@@ -56,6 +112,8 @@ interface OwnExpenseRepository {
     suspend fun openCashDrawer(drawerKey: String, businessDate: String, openingFloat: BigDecimal, note: String): OwnCashDrawerSnapshot
     suspend fun recordCashMovement(requestId: String, sessionId: String, eventType: String, amount: BigDecimal, reason: String): OwnCashDrawerSnapshot
     suspend fun closeCashDrawer(sessionId: String, countedCash: BigDecimal, varianceReason: String): OwnCashDrawerSnapshot
+    suspend fun fetchCollectionSettlements(): OwnCollectionSettlementOverview
+    suspend fun recordCollectionSettlement(request: OwnCollectionSettlementRequest): OwnCollectionSettlementOverview
 }
 
 /** A receipt write may have committed; reconcile the Own collection ledger before retrying. */
