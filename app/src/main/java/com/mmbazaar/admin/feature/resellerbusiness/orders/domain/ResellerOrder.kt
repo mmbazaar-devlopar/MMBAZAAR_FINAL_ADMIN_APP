@@ -46,7 +46,8 @@ data class ResellerOrder(
     val submittedAt: String,
     val customerCollectedTotal: BigDecimal,
     val collections: List<ResellerCustomerCollection>,
-    val items: List<ResellerOrderItem>
+    val items: List<ResellerOrderItem>,
+    val customerReconciledTotal: BigDecimal = BigDecimal.ZERO
 )
 
 data class ResellerOrdersState(
