@@ -1355,3 +1355,14 @@ Still incomplete: authenticated reseller account binding, client-safe per-resell
 ## Production readiness directive recorded (2026-12-30)
 
 The binding acceptance and autonomous delivery contract is docs/PRODUCTION_READINESS_AND_AUTONOMOUS_DELIVERY.md. Routine local tests, lint/static analysis, compilation and build verification are authorized and expected; this supersedes the earlier blanket pause on those routine checks. Production deployment/release, destructive production operations, security-posture changes and unresolved owner-only business policies remain approval-gated. This documentation update does not itself complete any application capability or establish production readiness. Continue from the earliest incomplete, unblocked tracker item and record evidence against the acceptance gates.
+
+## Owner roadmap and canonical design system expansion (2026-12-30)
+
+- Read the owner-supplied `MM_BAZAAR_3_BUSINESS_MODELS_ROADMAP.md` and reconciled its Own, Supplier, Reseller, isolation, finance, navigation, integration and unresolved-policy requirements against the existing product scope.
+- Expanded `docs/COMPLETE_CAPABILITY_CATALOG.md` with required workspace navigation, end-to-end lifecycle coverage, channel contracts and universal acceptance rules.
+- Expanded `docs/PRODUCT_VISION_AND_EXPERIENCE_STANDARD.md` with canonical dark/light color tokens, MM BAZAAR gold brand accent, distinct Own/Supplier/Reseller colors, semantic status palette, chart colors, typography, spacing, component and screen acceptance rules.
+- Linked both standards from README. These are binding requirements, not implementation claims.
+- **No Android source, Supabase schema/data, runtime behavior or APK was changed by this documentation batch.**
+- Next: expand capability-level tracker coverage, then implement the existing app's canonical theme tokens and continue the earliest safe, unblocked end-to-end module. Routine local verification is authorized under the production-readiness standard.
+
+
