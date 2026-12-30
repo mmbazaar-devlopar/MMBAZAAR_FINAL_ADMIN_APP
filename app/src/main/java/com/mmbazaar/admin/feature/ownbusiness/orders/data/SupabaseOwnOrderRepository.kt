@@ -13,6 +13,8 @@ import com.mmbazaar.admin.feature.ownbusiness.orders.domain.OwnOrderStockSnapsho
 import com.mmbazaar.admin.feature.ownbusiness.orders.domain.OwnOrderStockReservation
 import com.mmbazaar.admin.feature.ownbusiness.orders.domain.OwnOrderStockEvent
 import com.mmbazaar.admin.feature.ownbusiness.orders.domain.OwnOrderStockAvailability
+import com.mmbazaar.admin.feature.ownbusiness.orders.domain.OwnOrderLifecycleSnapshot
+import com.mmbazaar.admin.feature.ownbusiness.orders.domain.OwnOrderLifecycleEvent
 import org.json.JSONArray
 import org.json.JSONObject
 import java.math.BigDecimal
@@ -108,6 +110,81 @@ class SupabaseOwnOrderRepository(
         return OwnOrderSummary(
             orderCount = payload.optInt("order_count", 0),
             storedOrderTotal = total
+        )
+    }
+
+    override suspend fun fetchOrderLifecycle(orderId: String): OwnOrderLifecycleSnapshot {
+        require(orderId.isNotBlank()) { "অর্ডার নির্বাচন করুন।" }
+        val response = gateway.executeAuthenticated(
+            AuthenticatedSupabaseRequest(
+                method = "POST",
+                pathAndQuery = "/rest/v1/rpc/admin_get_own_order_lifecycle",
+                body = JSONObject().put("p_order_id", orderId).toString()
+            )
+        )
+        if (response.statusCode !in 200..299) throw SupabaseHttpException(response.statusCode)
+        return mapLifecycleSnapshot(JSONObject(response.body), orderId)
+    }
+
+    override suspend fun transitionOrderStatus(
+        orderId: String,
+        expectedStatus: String,
+        expectedVersion: Long,
+        nextStatus: String,
+        reason: String
+    ): OwnOrderLifecycleSnapshot {
+        require(orderId.isNotBlank() && expectedStatus.isNotBlank() && nextStatus.isNotBlank()) {
+            "অর্ডার ও status নির্বাচন করুন।"
+        }
+        require(expectedVersion >= 0) { "Lifecycle version invalid." }
+        require(reason.isNotBlank() && reason.length <= 2000) { "Status পরিবর্তনের কারণ লিখুন।" }
+        val response = gateway.executeAuthenticated(
+            AuthenticatedSupabaseRequest(
+                method = "POST",
+                pathAndQuery = "/rest/v1/rpc/admin_transition_own_order_status",
+                body = JSONObject()
+                    .put("p_order_id", orderId)
+                    .put("p_expected_status", expectedStatus)
+                    .put("p_expected_version", expectedVersion)
+                    .put("p_next_status", nextStatus)
+                    .put("p_reason", reason.trim())
+                    .toString()
+            )
+        )
+        if (response.statusCode !in 200..299) throw SupabaseHttpException(response.statusCode)
+        return fetchOrderLifecycle(orderId)
+    }
+
+    private fun mapLifecycleSnapshot(
+        payload: JSONObject,
+        fallbackOrderId: String
+    ): OwnOrderLifecycleSnapshot {
+        val eventsJson = payload.optJSONArray("events") ?: JSONArray()
+        val events = buildList {
+            for (index in 0 until eventsJson.length()) {
+                val row = eventsJson.optJSONObject(index) ?: continue
+                val id = row.optString("event_id").trim()
+                if (id.isBlank()) continue
+                add(
+                    OwnOrderLifecycleEvent(
+                        eventId = id,
+                        fromStatus = row.optString("from_status").trim(),
+                        toStatus = row.optString("to_status").trim(),
+                        eventType = row.optString("event_type").trim(),
+                        version = row.optLong("version", 0L).coerceAtLeast(0L),
+                        reason = row.optString("reason").trim(),
+                        actorId = row.optString("actor_id").trim(),
+                        createdAt = row.optString("created_at").trim()
+                    )
+                )
+            }
+        }
+        return OwnOrderLifecycleSnapshot(
+            orderId = payload.optString("order_id", fallbackOrderId),
+            status = payload.optString("status").trim(),
+            version = payload.optLong("version", 0L).coerceAtLeast(0L),
+            canTransition = payload.optBoolean("can_transition", false),
+            events = events
         )
     }
 
