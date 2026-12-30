@@ -58,6 +58,9 @@ class OwnBusinessWorkspaceActivity : Activity() {
             requireNotNull(app.ownProductRepository),
             requireNotNull(app.ownInventoryRepository),
             requireNotNull(app.ownOrderRepository),
+            requireNotNull(app.ownPurchaseRepository),
+            requireNotNull(app.ownExpenseRepository),
+            requireNotNull(app.ownCustomerRepository),
             scope
         )
     }
