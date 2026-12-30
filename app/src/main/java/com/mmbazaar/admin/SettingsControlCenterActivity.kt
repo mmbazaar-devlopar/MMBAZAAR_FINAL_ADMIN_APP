@@ -203,6 +203,7 @@ class SettingsControlCenterActivity : Activity() {
 
 
     private fun renderSecuritySessionControls() {
+        if (!sessionInfoLoaded && !sessionInfoLoading) loadCurrentSessionInfo()
         when {
             sessionInfoLoading -> content.addView(infoCard("Current session", "Session claims লোড হচ্ছে…"), spaced())
             sessionInfoError != null -> content.addView(infoCard("Current session unavailable", sessionInfoError.orEmpty()), spaced())
@@ -228,6 +229,7 @@ class SettingsControlCenterActivity : Activity() {
             sessionInfoLoaded = false
             sessionInfoError = null
             loadCurrentSessionInfo()
+            selectedCategory?.let(::renderCategoryDetail)
         }, spaced())
         content.addView(button(
             if (sessionActionLoading) "Other sessions revoke হচ্ছে…" else "অন্য সব session/device sign out করুন"
@@ -242,7 +244,6 @@ class SettingsControlCenterActivity : Activity() {
             "Device inventory limitation",
             "Supabase Auth-এর supported client API সব active device/session-এর per-device list দেয় না। তাই কোনো অনুমানভিত্তিক device row, IP, location বা revoke-per-device action দেখানো হচ্ছে না।"
         ), spaced())
-        if (!sessionInfoLoaded && !sessionInfoLoading) loadCurrentSessionInfo()
     }
 
     private fun loadCurrentSessionInfo() {
