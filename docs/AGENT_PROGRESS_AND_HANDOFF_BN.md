@@ -1074,3 +1074,51 @@ Blueprint-এ থাকা অন্য feature-ও বাধ্যতামূ�
 - **Remaining work:** Customer returns/refunds and financial reversals, COD collection reconciliation, partial shipment/line-level amendments, failed-delivery retry routing, courier callbacks and evidence file upload/retention remain separate workflows. Historical consumed rows without a matching adjustment link fail closed and cannot be restocked through this path.
 - **Blockers / approvals:** No external storage upload or proof authenticity integration was assumed. Evidence references are metadata only. Only physically received and explicitly QC-accepted units are restocked.
 - **Next agent task:** Implement Own Business customer return/refund intake and financial reversal as a separate workflow linked to delivered orders and POD, with immutable return lines, returned/accepted/rejected quantities, reason/evidence, refund eligibility state, finance permission and append-only Own ledger reversal. Do not infer refund amount or payment-provider execution from order total; use explicit collected-payment records and recorded amounts. Do not run build/test/check/audit/verification.
+
+
+## 39. Own Business customer returns, QC and actual refund ledger
+
+- **Updated at:** 2026-12-31 04:25 +06:00
+- **Status:** CODE_WRITTEN_NOT_TESTED
+- **Epic / Feature:** E06 Own OMS + E07 Own Finance; customer return intake, return QC, stock recovery and actual refund record
+- **UI/UX status:** PARTIAL_UI_UX — return intake, per-line QC, refund eligibility and actual refund record dialogs are integrated into full-page detail; tablet/expanded layout, inline validation refinement, evidence upload and visual verification remain.
+- **Implemented in this batch:**
+  - Added immutable Own customer return headers and return item snapshots linked to canonical delivered Own orders and their POD-backed shipment.
+  - Return intake validates that every item belongs to the order, duplicate lines are rejected, and cumulative returned quantity cannot exceed the original order-line quantity.
+  - Added immutable per-line return QC decisions with accepted/rejected quantities summing exactly to returned quantity, condition, reason, actor and timestamp. Exact replay of an already committed QC batch is safe; conflicting or partial duplicate decisions fail closed.
+  - Added append-only customer return events for intake, QC and refund recording.
+  - Added finance-only refund eligibility projection based solely on actual Own customer collection rows. It reports collected amount, previously refunded amount and remaining refundable balance per collection; order total is not used as a cash proxy.
+  - Added an append-only actual refund ledger linked to a specific return and a specific recorded customer collection. Finance permission, delivered/POD state, completed return QC, positive amount, method, actual transaction reference and reason are required.
+  - Refund amount is locked against the actual collection row and cannot exceed its unrefunded balance. Reusing a refund request ID with identical payload returns the existing ledger projection; mismatched reuse is rejected.
+  - The refund RPC records a refund that has already been executed outside the app. It does not call a payment provider, initiate a transfer or infer refund amount.
+  - Added customer-return inventory recovery source. Only physically received quantities covered by return intake and explicitly QC-accepted quantities can be added back to Own stock; positive Own inventory adjustments use the original consumed unit-cost snapshot and remain linked to the consumption/recovery ledger.
+  - Added server-side caps across all returns/recovery receipts for each order line so cumulative received quantity cannot exceed return intake and cumulative accepted restock cannot exceed return QC accepted quantity.
+  - Added typed Kotlin return/QC/refund models, repository RPC mapping, controller retry/action states, role-aware finance visibility and full-page detail UI for return intake, per-line QC, actual collection/refund eligibility, actual refund recording and recovery history.
+  - Return intake form shows remaining returnable quantity per order line. The return QC form requires accepted + rejected quantities to equal returned quantity; accepted units must be marked Good.
+- **Changed files:**
+  - supabase/migrations/20261231022000_own_customer_returns_and_refunds.sql
+  - supabase/migrations/20261231023000_own_customer_return_qc_retry_safety.sql
+  - supabase/migrations/20261231024000_own_customer_return_inventory_restock.sql
+  - app/src/main/java/com/mmbazaar/admin/feature/ownbusiness/orders/domain/OwnOrderContracts.kt
+  - app/src/main/java/com/mmbazaar/admin/feature/ownbusiness/orders/data/SupabaseOwnOrderRepository.kt
+  - app/src/main/java/com/mmbazaar/admin/feature/ownbusiness/orders/presentation/OwnOrdersController.kt
+  - app/src/main/java/com/mmbazaar/admin/feature/ownbusiness/orders/presentation/OwnOrderDetailView.kt
+  - app/src/main/java/com/mmbazaar/admin/OwnBusinessWorkspaceActivity.kt
+  - docs/AGENT_PROGRESS_AND_HANDOFF_BN.md
+- **Commit SHAs:**
+  - Customer return/QC/refund migration: cbaf50ad690adbbe2ecaece45a0325ccb96b8887
+  - Immutable QC retry safety: 508d572ed15eaec572f31cf8e2fc2a4686673072
+  - Customer return stock recovery: 9d97fd0a8c6cc46af2266a23da748f5037717d59
+  - Recovery quantity cap: 3b084ef7da9da2c4432e925cff2a56e04b03b352
+  - Domain contracts: e251de3831c822f0c002844bfb977b5a03fddcab
+  - Repository integration: 7fd5a7e943bb252494399553df63d5c2bef2d966
+  - Controller: 443ae77625b8c579d78ebfa3b1a10c509201949c
+  - Return/refund UI: 9f1665fb6273a9f82c07fa4c2d371f3efc1b4cc5
+  - Activity wiring: 72f38f7b6174251ca52e4c4f4350840bf44a153e
+  - Return quantity validation: 257193c179cc565fc386a52f2ec1b28a920cc0dc
+  - Refund precision guard: e9064fee4981bd988cc7b2ce3789591ecc8873f4
+  - Remaining returnable quantity UI: abaee4af3b897704e432b1f2bf3ade4577be8ae2
+  - Progress handoff: pending
+- **Remaining work:** COD/customer collection reconciliation, return-to-origin customer settlement, refund approval policy if required, payment-provider integration, evidence upload/storage authorization and retention, partial shipment/order amendment and cross-ledger reporting remain separate workstreams. Actual refunds are manual ledger records only.
+- **Blockers / approvals:** No payment provider, auto-refund formula, return shipping fee or refund-on-order-total rule was inferred. The finance operator records the actual amount and real transaction reference after money is returned.
+- **Next agent task:** Implement Own Business collection reconciliation and order-level outstanding balance from actual recorded collection rows and actual refund rows. Add partial collection/reconciliation projection, prevent over-collection against explicit payable amount only where approved policy allows, and show collection/refund ledger alongside order detail. Do not mark orders paid or revenue recognized solely from order total or status. Do not run build/test/check/audit/verification.
