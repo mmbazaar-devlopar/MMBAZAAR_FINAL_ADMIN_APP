@@ -1,5 +1,7 @@
 package com.mmbazaar.admin
 
+import com.mmbazaar.admin.core.design.AdminDesignTokens
+
 import android.app.Activity
 import android.content.Intent
 import android.graphics.Color
@@ -401,14 +403,14 @@ class MainActivity : FragmentActivity() {
 
     private fun dp(value: Int) = (value * resources.displayMetrics.density).toInt()
     private companion object {
-        val NAVY = Color.rgb(19, 34, 58)
-        val PAGE = Color.rgb(242, 246, 251)
-        val CARD = Color.rgb(255, 255, 255)
-        val INPUT = Color.rgb(247, 250, 253)
-        val GOLD_LIGHT = Color.rgb(250, 218, 145)
-        val GOLD = Color.rgb(226, 174, 70)
-        val GOLD_DARK = Color.rgb(205, 148, 43)
-        val MUTED = Color.rgb(91, 105, 123)
+        val NAVY = AdminDesignTokens.dark.canvas
+        val PAGE = AdminDesignTokens.light.canvas
+        val CARD = AdminDesignTokens.light.surface
+        val INPUT = AdminDesignTokens.light.canvas
+        val GOLD_LIGHT = AdminDesignTokens.dark.brandGold
+        val GOLD = AdminDesignTokens.dark.brandGold
+        val GOLD_DARK = AdminDesignTokens.light.brandGold
+        val MUTED = AdminDesignTokens.light.textSecondary
     }
 }
 
