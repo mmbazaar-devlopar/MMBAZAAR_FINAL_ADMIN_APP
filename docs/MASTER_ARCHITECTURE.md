@@ -399,3 +399,7 @@ This does not require a separate Gradle module, process or duplicated infrastruc
 The complete product ambition and visual acceptance standard are binding in `docs/PRODUCT_VISION_AND_EXPERIENCE_STANDARD.md`; the broad operational inventory is in `docs/COMPLETE_CAPABILITY_CATALOG.md`. These documents extend, but do not weaken, the strict sector isolation, approved business rules or safety gates already defined here.
 
 The app must cover the full operational lifecycle, not only dashboards and CRUD screens: staff/access, catalogue, procurement, inventory, orders, customer/partner operations, fulfilment, delivery, collections, finance, settlement, reconciliation, reporting, notifications, audit, integrations, system health, import/export, exception recovery and support. Each capability must have a canonical owner and real backend contract. Shared UI primitives are neutral only.
+
+## Production architecture and acceptance alignment (2026-12-30)
+
+The production acceptance standard is docs/PRODUCTION_READINESS_AND_AUTONOMOUS_DELIVERY.md. Architecture decisions must account for feature ownership, three-sector isolation, server-side authorization, audit/idempotency, integration failure containment, migration reversibility, observability, recovery and measurable performance. A capability is not accepted solely because its screen or schema exists; require end-to-end evidence and preserve the unresolved business-policy boundaries.
