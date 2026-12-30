@@ -1702,3 +1702,53 @@ Blueprint-এ থাকা অন্য feature-ও বাধ্যতামূ�
 - **Remaining work:** Dispute queue search/pagination, case assignment/escalation, evidence export bundle, settlement reversal/chargeback posting, refund-to-settlement reconciliation and final UI refinement remain.
 - **Blockers / approvals:** Existing Own settlement batches and allocations are immutable. The repository contains customer return/refund recording, but no approved settlement-batch reversal/chargeback accounting contract. No reversal RPC, ledger offset, negative allocation or automatic refund/chargeback posting was invented. Cases are operational/audit records only until an explicit financial reversal policy is approved.
 - **Next agent task:** Continue the remaining Own/Supplier/Reseller feature-completeness work from the Master Blueprint and current handoff. Prioritize settings/security and independent ledger completeness; do not implement settlement reversal without an approved business rule. Do not run build/test/check/audit/verification.
+
+
+## 56. Central Settings & Admin Control Center foundation
+
+- **Updated at:** 2026-12-31 15:05 +06:00
+- **Status:** CODE_WRITTEN_NOT_TESTED
+- **Epic / Feature:** E15 Platform reliability/security foundation; Master Blueprint Section 38 settings control center
+- **UI/UX status:** FOUNDATION_IMPLEMENTED — Parent, Own, Supplier ও Reseller scope-এর পৃথক Settings root, category search, full-page category detail, typed setting metadata এবং capability status UI যুক্ত হয়েছে। Actual settings persistence/edit/approval/history এখনো feature-owned contracts ছাড়া সক্রিয় নয়।
+- **Implemented in this batch:**
+  - Added versioned route metadata and full-page screen contracts for Parent Settings and each of the three independent Business Settings scopes.
+  - Added a scope-owned `SettingsCategoryRegistry` with stable category/setting IDs, owning feature, value type, permission, sensitivity, validation summary and explicit availability state.
+  - Parent Settings categories include account/profile, people/roles, activity/audit, global overview, security/session/device, integration registry, data governance/privacy, locale/appearance, maintenance/release and AI governance.
+  - Own, Supplier and Reseller each have separate category inventories. Supplier/Own commercial and finance settings that need approved policy are explicitly marked `NEEDS_POLICY`; unsupported settings are `NOT_IMPLEMENTED`.
+  - Added full-page Settings Control Center Activity with scope label, capability summary, category search, category detail pages, typed setting-contract metadata and explicit read-only/unavailable states.
+  - Added Parent Settings menu entry and separate Settings entries in Own, Supplier and Reseller business drawers.
+  - Added parent-to-business scope shortcuts that open only the selected business's own Settings root.
+  - Added linked navigation from Parent Settings to existing Profile, People & Permissions, Activity & Alerts and Global Overview features.
+  - Added linked navigation from Reseller Settings to its existing profile, approved catalogue, policy, orders and settlement feature pages.
+  - Added manifest registration and pending-route support for linked Reseller feature pages.
+  - No generic global key/value settings table or cross-business policy store was introduced. No fake Save, Reset, Test Connection or approval controls are exposed.
+  - Recently changed and pending approval panels explicitly state that a Settings-specific event/approval store is not yet configured; operational activity is not misrepresented as settings history.
+- **Changed files:**
+  - app/src/main/java/com/mmbazaar/admin/feature/settings/SettingsCategoryRegistry.kt
+  - app/src/main/java/com/mmbazaar/admin/SettingsControlCenterActivity.kt
+  - app/src/main/java/com/mmbazaar/admin/core/navigation/AdminRouteRegistry.kt
+  - app/src/main/java/com/mmbazaar/admin/core/navigation/AdminScreenContractRegistry.kt
+  - app/src/main/java/com/mmbazaar/admin/BusinessSectorActivity.kt
+  - app/src/main/java/com/mmbazaar/admin/OwnBusinessWorkspaceActivity.kt
+  - app/src/main/java/com/mmbazaar/admin/SupplierBusinessWorkspaceActivity.kt
+  - app/src/main/java/com/mmbazaar/admin/ResellerBusinessActivity.kt
+  - app/src/main/AndroidManifest.xml
+  - docs/AGENT_PROGRESS_AND_HANDOFF_BN.md
+- **Commit SHAs:**
+  - Typed scope/category registry: 438581396ddd126cca8f8c835e0ccf3d7679417a
+  - Settings routes: 2377a274ae97e5f72a965e1bacf5b3f10cae6a33
+  - Full-page screen contracts: 3781372089883d72bc874c7932550fe910962d24
+  - Settings Control Center UI: cc36e2bd6f94f621bf0fcd400643b5084b30142a
+  - Settings detail view ownership/back correction: e52812ef9adb37402ba1565348efcbfb7663155a
+  - Scope enum compatibility: 94a2a00126d9b3738a645593126df0238b70db22
+  - Reseller linked route handling: 6068469b07b589b35b891e3e7503ae270d9dac74
+  - Parent menu: 14029e2441da6613054bca0e3c30a3473e694ce9
+  - Own drawer: 05e164304e7ec4f41312ffb2b0d49f925cf668b2
+  - Supplier drawer: ba0d87d22639726b3342f9ef0989de39bcdce8b5
+  - Reseller drawer: 807c29b42769bdb5937eb1198fd86e12ca3234e4
+  - Manifest registration: 41db7d3c041586fa71cc3d3d81aa5f35d3e711f1
+  - Route registry version: 98684b9d8cae9d5af2b943bd441a9b117a3d7e60
+  - Progress handoff: pending
+- **Remaining work:** Feature-owned typed setting persistence and validation, settings change events/history, approval lifecycle, conflict/rollback handling, actual locale/theme preference persistence, MFA/session/device management, integration registry/secret references, security incident register and policy-approved business settings remain.
+- **Blockers / approvals:** Tax, fees, pricing, discount, supplier markup, reseller margin, delivery allocation, payout, refund and approval rules remain `NEEDS_POLICY` until an approved business rule exists. No settings values were invented or written to a shared store.
+- **Next agent task:** Continue P0 identity/security and audit foundation from the Master Blueprint: inspect the current auth/session coordinator and backend schema, then implement only missing server-enforced session/device inventory, revocation and access-event capabilities without changing existing sign-in behavior. Do not run build/test/check/audit/verification.
