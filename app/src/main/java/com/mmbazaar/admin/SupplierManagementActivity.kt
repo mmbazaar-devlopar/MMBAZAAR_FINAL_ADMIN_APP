@@ -300,8 +300,7 @@ class SupplierManagementActivity : Activity() {
     private fun dp(value: Int) = (value * resources.displayMetrics.density).toInt()
 
     private companion object {
-        const val REPORT_PAGE_SIZE = 50\n        const val OVERVIEW_PAGE_SIZE = 50
-    }
-}
         const val REPORT_PAGE_SIZE = 50
         const val OVERVIEW_PAGE_SIZE = 50
+    }
+}
