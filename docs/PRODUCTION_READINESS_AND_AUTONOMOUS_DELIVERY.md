@@ -1,5 +1,8 @@
 # Production Readiness and Autonomous Delivery Standard
 
+
+> **Current operating authority:** `docs/UNIFIED_OPERATING_RULES.md` and GitHub Task Registry Issue #29 govern task claims, duplicate prevention, branch ownership, continuous execution and evidence. This file remains authoritative for its specialist subject but must not override the unified operating mechanics or owner-approved business/security safeguards.
+
 **Status:** Binding project-wide acceptance standard  
 **Owner directive:** 2026-12-30  
 **Applies to:** Android Admin App, all three business sectors, Supabase, integrations, CI/CD and operational documentation.
