@@ -215,6 +215,7 @@ class OwnFinanceController(private val repository: OwnExpenseRepository, private
                     notice = "গ্রাহকের পেমেন্ট সংগ্রহ সংরক্ষিত হয়েছে। এটি নিজে থেকে order status বা revenue পরিবর্তন করে না."
                 )
                 loadCustomerCollections(refresh = true)
+                loadCashDrawer()
             } catch (cancelled: CancellationException) {
                 mutable.value = mutable.value.copy(
                     collectionsSaving = false, collectionOutcomeUnknown = true,
