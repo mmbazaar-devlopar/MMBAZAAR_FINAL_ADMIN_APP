@@ -417,3 +417,37 @@
   - Parent/Own/Supplier/Reseller drawer item definitions-কে AdminRouteRegistry metadata থেকে চালানো; আলাদা navigation tree অক্ষুণ্ণ রাখতে হবে।
 - **Next agent task:** AdminRouteRegistry metadata ব্যবহার করে Parent, Own, Supplier ও Reseller drawer item mapping migrate করা। প্রতিটি drawer route-এর owner, stable route ID, permission ও availability registry থেকে resolve করতে হবে; app-specific navigation ও feature-level guards অক্ষুণ্ণ রাখতে হবে।
 - **Validation note:** কোনো build, test, compile, lint, audit, verification বা runtime operation চালানো হয়নি। Status CODE_WRITTEN_NOT_TESTED।
+
+
+## 22. AdminRouteRegistry-driven Parent ও Business Drawer Navigation
+
+- **Updated at:** 2026-12-31
+- **Status:** CODE_WRITTEN_NOT_TESTED
+- **Epic / Feature:** E01 Design/navigation foundation; E02 Identity & access; Section 36.3 navigation metadata
+- **Implemented:**
+  - `AdminRouteRegistry` এখন route ID + owning app + availability + ALL/ANY permission metadata মিলিয়ে `canOpen(routeId, owner, principal)` resolve করে। Unknown route, owner mismatch, unavailable route এবং permission mismatch fail-closed।
+  - Route metadata-তে Own, Supplier ও Reseller dashboard home এবং প্রতিটি app-এর app-switcher/sign-out action যুক্ত হয়েছে। Utility action deep-link disabled।
+  - Parent Launcher-এর Own/Supplier/Reseller app-entry visibility এখন registry route permission metadata থেকে নির্ধারিত; Supplier-এর ANY permission semantics এবং Own-এর ALL permission semantics registry-তেই থাকে।
+  - Own Business drawer-এর Dashboard, Products, Inventory, Purchases, Orders, Customers, Finance, App Switcher ও Sign Out stable route ID ব্যবহার করে। Drawer item render হওয়ার সময় owner ও route permission পুনরায় resolve হয়।
+  - Supplier Business dashboard module cards ও drawer entries route registry থেকে gate হয়। Supplier profile/catalogue, orders ও finance পৃথক route metadata ব্যবহার করে।
+  - Reseller Business drawer-এর dashboard, catalogue, eligibility, profiles, policy/settings, orders, settlement, app switcher ও sign out registry-backed route ID ব্যবহার করে। Existing feature-level destination permission checks অপরিবর্তিত।
+  - Three business navigation tree ও business-specific callbacks আলাদা রাখা হয়েছে; shared registry শুধু route metadata/access resolution দেয়, feature state বা repository ownership নেয় না।
+- **Changed files:**
+  - `app/src/main/java/com/mmbazaar/admin/core/navigation/AdminRouteRegistry.kt`
+  - `app/src/main/java/com/mmbazaar/admin/BusinessSectorActivity.kt`
+  - `app/src/main/java/com/mmbazaar/admin/OwnBusinessWorkspaceActivity.kt`
+  - `app/src/main/java/com/mmbazaar/admin/SupplierBusinessWorkspaceActivity.kt`
+  - `app/src/main/java/com/mmbazaar/admin/ResellerBusinessActivity.kt`
+  - `docs/AGENT_PROGRESS_AND_HANDOFF_BN.md`
+- **Commit SHAs:**
+  - Route registry + route resolver: `f54697831366a82f75265c2bb91a650de01670fe`
+  - Parent Launcher registry integration: `e7206daa37eeaa18fe7c781e3f427e0f360359c6`
+  - Own Business drawer integration: `4b7cd6898b28d424c468172c277419735df4874a`
+  - Supplier Business initial integration: `180b15bf57317188323e701983c3702bfdfbcd03`
+  - Reseller Business drawer integration: `b7192a81efa3a9525ff8a1b07f9c12e3052edb60`
+  - Supplier drawer group gating refinement: `918dd456a17ac615646b5a6cdd2de34505eabee9`
+  - Progress handoff: pending
+- **Preserved:** Existing Activity destinations, navigation callbacks, per-feature guards, repositories/controllers, dashboard-first app shells, and Own/Supplier/Reseller isolation.
+- **Not implemented in this batch:** Runtime route analytics/audit event dispatch, localized title-resource resolution, route deep-link dispatcher, parent admin utility route catalog, and server-side entitlement enforcement. Metadata fields remain declarative until those integrations are implemented.
+- **Next task:** Continue Section 36.3/36.4 by consolidating route destination resolution and full-page screen contracts for the current registered routes. Preserve Activity/in-Activity ownership and do not create duplicate navigation stacks. Then continue visual and accessibility migration for remaining legacy feature pages.
+- **Validation note:** No build, test, compile, lint, audit, verification, database or runtime operation was run. Status CODE_WRITTEN_NOT_TESTED.
