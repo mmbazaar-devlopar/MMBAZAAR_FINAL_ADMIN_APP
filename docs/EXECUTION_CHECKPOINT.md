@@ -1,7 +1,7 @@
 # Execution Checkpoint — MM BAZAAR Final Admin App
 
 **Checkpoint schema:** 1  
-**Last reconciled main HEAD:** 98e12fca0ada6f605365b072d252635aab064446  
+**Last reconciled main HEAD:** e2cc33fe664dee99885d581219a4aac26b3aa42a  
 **Updated:** 2026-12-30  
 **Active workstream:** Reseller Business completion after CI baseline recovery  
 **Active capability:** Reseller collection reconciliation and auditable financial operations  
@@ -93,3 +93,9 @@
 - Five team branch workflow supersedes the old main-only rule. Each team works on its dedicated branch and submits PRs to main; Chat 4 owns backend SQL/RLS/RPC/migrations; Chat 5 coordinates QA/review/integration.
 - Team coordination is invocation-based; the file lock ledger is advisory and not an atomic mutex. No team task was claimed at setup.
 - Latest source CI run 52728531209 succeeded for source SHA 98e12fca0ada6f605365b072d252635aab064446; current main at bootstrap began at 972ad0fe5848135db7ea6cb19732dcde141e251a. The run predates docs-only changes and is not proof for a future PR head.
+
+## Five-chat setup verification — 2026-12-30
+
+- Final branch bootstrap source before this checkpoint refresh: `e2cc33fe664dee99885d581219a4aac26b3aa42a`; all five team branches were verified at that exact SHA.
+- Latest collection implementation CI run `52728531209` completed SUCCESS: Unit tests, Android lint and Debug APK build/upload all succeeded for source SHA `98e12fca0ada6f605365b072d252635aab064446`. This run predates the documentation-only orchestration commits; it verifies the collection source snapshot, not the newer documentation HEAD.
+- Five-chat orchestration is active. See `docs/MULTI_CHAT_ORCHESTRATION.md`; all team branches are PR-only into main. No active file reservations or feature claims exist at setup.
