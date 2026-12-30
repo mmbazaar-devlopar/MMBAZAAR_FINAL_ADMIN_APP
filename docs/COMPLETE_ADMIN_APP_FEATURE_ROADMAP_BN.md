@@ -456,3 +456,14 @@ Business policy-তে A–Z Business Roadmap ও management-approved SOP সর
 
 ### Feature status discipline
 এই নথিগুলো target scope বর্ণনা করে; repository-তে কোনো feature বাস্তবায়িত বা production-ready আছে তার প্রমাণ নয়। প্রতিটি feature-এর status, owner, tests, evidence ও blocker backlog-এ আলাদা রাখতে হবে।
+
+
+## 15. Next-Generation Business OS specifications
+
+এই প্রজেক্টের ambition সাধারণ ERP/Admin App-এর বাইরে। তাই নিচের strategic specifications-ও বাধ্যতামূলকভাবে review করতে হবে:
+
+- `NEXT_GENERATION_BUSINESS_OS_VISION_BN.md` — Business Digital Twin, Decision Intelligence, Exception Center, Governed Agent Workforce, continuous improvement loop, global-ready product strategy ও measurable differentiation।
+- `AI_AGENT_GOVERNANCE_AND_AUTONOMY_BN.md` — AI agent identity, autonomy levels, policy-as-code, human approvals, threat model, evaluation, kill switch ও audit।
+- `BUSINESS_DIGITAL_TWIN_AND_DECISION_INTELLIGENCE_BN.md` — actual/planned/predicted/simulated state separation, business graph, event model, scenario simulation, forecasting, KPI lineage ও decision journal।
+
+**Innovation rule:** কোনো capability-কে “পৃথিবীতে প্রথম” বা “কেউ বানায়নি” বলা যাবে না competitor research, user validation ও evidence ছাড়া। লক্ষ্য হবে existing best practices-কে MM BAZAAR-এর business model-এ নতুনভাবে integrate করে measurable superiority তৈরি করা।
