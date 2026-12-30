@@ -11,7 +11,7 @@ import com.mmbazaar.admin.core.security.AdminPrincipal
  * own feature state, or replace server-side authorization.
  */
 internal object AdminRouteRegistry {
-    const val ROUTE_VERSION = 1
+    const val ROUTE_VERSION = 2
 
     enum class AppOwner(val key: String) {
         PARENT("parent"),
