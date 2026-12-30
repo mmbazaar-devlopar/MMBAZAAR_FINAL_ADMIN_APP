@@ -600,6 +600,9 @@ class OwnBusinessWorkspaceActivity : Activity() {
                 accountReference: String
             ) = financeController.importStatementCsv(bytes, fileName, channel, provider, accountReference)
             override fun loadImport(importId: String) = financeController.loadStatementImport(importId)
+            override fun loadHistory(query: String) = financeController.loadStatementHistory(query, refresh = true)
+            override fun loadMoreHistory() = financeController.loadMoreStatementHistory()
+            override fun loadCollisionGroup(statementRowId: String) = financeController.loadStatementCollisionGroup(statementRowId)
             override fun recordSettlement(
                 channel: String,
                 provider: String,
@@ -615,6 +618,7 @@ class OwnBusinessWorkspaceActivity : Activity() {
         statementImportView = view
         body.addView(view, fill())
         notice.text = "Own Business bank / wallet statement reconciliation"
+        financeController.loadStatementHistory()
     }
 
     private fun readStatementCsv(uri: android.net.Uri): Pair<ByteArray, String> {
