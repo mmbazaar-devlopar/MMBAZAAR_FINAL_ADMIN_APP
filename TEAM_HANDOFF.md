@@ -5,10 +5,10 @@
 
 ## Bootstrap handoff
 
-- Source main HEAD: `972ad0fe5848135db7ea6cb19732dcde141e251a`.
-- Five scoped team branches are created from this baseline after the orchestration documents are committed.
+- All five team branches were created from baseline main SHA `dc12195ef12b9ca7fac65ee2111d137e218a81ef`.
+- Branches will be advanced to the final bootstrap main SHA after the coordination board update. Confirm branch SHA before first work.
 - No feature task is claimed by any team at bootstrap.
-- Reseller collection reconciliation is the latest active implementation milestone: source committed, but CI and live database acceptance remain separate gates. CI run 52728531209 completed successfully for code source SHA `98e12fca0ada6f605365b072d252635aab064446`; main later received documentation-only commits. Live migration remains unapplied.
+- Reseller collection reconciliation is the latest active implementation milestone: source committed, but live database acceptance remains a separate gate. CI run 52728531209 completed successfully for code source SHA `98e12fca0ada6f605365b072d252635aab064446`; main later received documentation-only commits. Live migration remains unapplied.
 - Chat 4 must inspect migration SQL and backend contract; Chat 3 owns Reseller client feature work. Avoid both editing the same migration/client paths.
 - Chat 5 is integration reviewer, not an autonomous background worker. It must verify PR head SHA and actual CI evidence before recommending merge.
 
