@@ -109,6 +109,19 @@ class ResellerBusinessActivity : Activity() {
         root.addView(content, LinearLayout.LayoutParams(-1, 0, 1f))
         setContentView(root)
         showDashboard()
+        handlePendingSettingsRoute(intent)
+    }
+
+
+    private fun handlePendingSettingsRoute(source: Intent?) {
+        when (source?.getStringExtra(EXTRA_OPEN_SCREEN)) {
+            "reseller.profiles.list" -> showProfiles()
+            "reseller.catalogue.list" -> showCatalogue()
+            "reseller.policy.settings" -> showPolicies()
+            "reseller.orders.list" -> showOrders()
+            "reseller.settlement.list" -> showSettlement()
+        }
+        source?.removeExtra(EXTRA_OPEN_SCREEN)
     }
 
     private fun showDrawer() {
@@ -532,4 +545,6 @@ class ResellerBusinessActivity : Activity() {
     }
 
     private fun dp(value: Int) = (value * resources.displayMetrics.density).toInt()
+
+    companion object { const val EXTRA_OPEN_SCREEN = "extra_reseller_open_screen" }
 }
