@@ -1352,4 +1352,6 @@ Still incomplete: authenticated reseller account binding, client-safe per-resell
 - This is a scope/design directive only. It does not claim new business features, backend migrations, builds or tests are implemented. Existing status and blockers remain authoritative.
 - Next execution: expand/sequence the capability tracker against the catalog, then implement the earliest safe unblocked capability in a coherent batch. Maintain existing branch, production and verification gates.
 
+## Production readiness directive recorded (2026-12-30)
 
+The binding acceptance and autonomous delivery contract is docs/PRODUCTION_READINESS_AND_AUTONOMOUS_DELIVERY.md. Routine local tests, lint/static analysis, compilation and build verification are authorized and expected; this supersedes the earlier blanket pause on those routine checks. Production deployment/release, destructive production operations, security-posture changes and unresolved owner-only business policies remain approval-gated. This documentation update does not itself complete any application capability or establish production readiness. Continue from the earliest incomplete, unblocked tracker item and record evidence against the acceptance gates.
