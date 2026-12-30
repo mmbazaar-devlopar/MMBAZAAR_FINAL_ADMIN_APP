@@ -208,7 +208,46 @@ internal object AdminScreenContractRegistry {
             "Reseller settlement, dispute ও payout evidence workflow পরিচালনা",
             setOf("reseller_drawer"), "Reseller dashboard বা পূর্ববর্তী Reseller screen-এ ফেরা",
             HeaderMode.BUSINESS_SHELL_HEADER, listOf("payable_records", "settlement_evidence", "dispute_actions"),
-            "ResellerBusinessActivity#settlement", "reseller.settlement.open", "reseller.settlement.access")
+            "ResellerBusinessActivity#settlement", "reseller.settlement.open", "reseller.settlement.access"),
+
+        settingsContract("parent.settings.root", "parent.settings.root", "parent.settings",
+            AdminRouteRegistry.AppOwner.PARENT, "Parent Admin Settings & Control Center", "parent_launcher"),
+        settingsContract("own.settings.root", "own.settings.root", "own.settings",
+            AdminRouteRegistry.AppOwner.OWN, "Own Business Settings", "own_business_drawer"),
+        settingsContract("supplier.settings.root", "supplier.settings.root", "supplier.settings",
+            AdminRouteRegistry.AppOwner.SUPPLIER, "Supplier Business Settings", "supplier_business_drawer"),
+        settingsContract("reseller.settings.root", "reseller.settings.root", "reseller.settings",
+            AdminRouteRegistry.AppOwner.RESELLER, "Reseller Business Settings", "reseller_business_drawer")
+    )
+
+
+    private fun settingsContract(
+        routeId: String,
+        screenId: String,
+        featureId: String,
+        owner: AdminRouteRegistry.AppOwner,
+        title: String,
+        entryPoint: String
+    ) = ScreenContract(
+        routeId = routeId,
+        screenId = screenId,
+        featureId = featureId,
+        owner = owner,
+        purpose = title,
+        primaryTask = "Scope-isolated settings category search and typed capability status review",
+        entryPoints = setOf(entryPoint),
+        exitBehavior = "Return to the originating business application or Parent launcher",
+        headerMode = HeaderMode.FEATURE_PAGE_HEADER,
+        componentResponsibilities = listOf(
+            "scope_identity", "category_search", "category_cards",
+            "typed_setting_contract_detail", "availability_and_policy_state"
+        ),
+        dataContractStatus = DataContractStatus.DISCOVER_FROM_DESTINATION,
+        dataOwner = "SettingsCategoryRegistry and feature-owned setting contracts",
+        requiredUiStates = commonStates + setOf("read_only", "not_implemented", "needs_policy", "unavailable"),
+        actionContractStatus = ActionContractStatus.ROUTE_ENTRY_ONLY,
+        entryAnalyticsEvent = "${owner.key}.settings.open",
+        entryAuditEvent = "${owner.key}.settings.access"
     )
 
     private fun contract(
