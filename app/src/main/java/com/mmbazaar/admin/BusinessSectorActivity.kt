@@ -438,7 +438,6 @@ class BusinessSectorActivity : Activity() {
 
     private fun navItem(icon: String, label: String, selected: Boolean, action: () -> Unit) =
         FrameLayout(this).apply {
-            gravity = Gravity.CENTER
             isClickable = true
             isFocusable = true
             contentDescription = label
