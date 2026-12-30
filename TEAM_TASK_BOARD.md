@@ -8,7 +8,7 @@
 
 | Team / Chat | Assigned branch | Current task | State | Claimed files | Handoff / PR |
 |---|---|---|---|---|---|
-| Own Business / 1 | `team/own-business` | OWN-FUL-001: surface saved Own delivery/courier/refund/status-history metadata in order cards and CSV, read-only | IN PROGRESS (2026-12-30 16:52 Asia/Dhaka) | `app/src/main/java/com/mmbazaar/admin/feature/ownbusiness/orders/presentation/OwnOrdersView.kt` | Only fields returned by Own-only orders RPC; no status mutation or courier booking; backend contract dependency remains |
+| Own Business / 1 | `team/own-business` | OWN-FUL-001: saved delivery/courier/refund/status-history fields surfaced in Own order cards, details and CSV; backend metadata contract requested | REVIEW (2026-12-30 16:54 Asia/Dhaka) | `app/src/main/java/com/mmbazaar/admin/feature/ownbusiness/orders/presentation/OwnOrdersView.kt`; `app/src/test/java/com/mmbazaar/admin/feature/ownbusiness/orders/data/SupabaseOwnOrderRepositoryTest.kt`; `docs/OWN_DASHBOARD_BACKEND_CONTRACT_REQUEST.md` | Commits `7bae391`, `b777427`, `8448652`; read-only only; tests not run |
 | Supplier / 2 | `team/supplier` | Select earliest incomplete unblocked Supplier capability from tracker | AVAILABLE | None | None |
 | Reseller / 3 | `team/reseller` | Resume RES-COL-001 acceptance tests and collection contract verification, then next unblocked Reseller capability | AVAILABLE | None | None |
 | Backend & Security / 4 | `team/backend-security` | Review Reseller collection migration/RPC/RLS and identify next backend-owned task | AVAILABLE | None | None |
