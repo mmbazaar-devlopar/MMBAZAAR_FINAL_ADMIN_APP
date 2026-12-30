@@ -20,6 +20,8 @@ concurrency:
   group: android-apk-${{ github.ref }}
   cancel-in-progress: true
 
+# Each independent verification task gets its own GitHub-hosted runner.
+# This trades additional runner concurrency for shorter wall-clock feedback.
 jobs:
   unit-tests:
     name: Unit tests
@@ -36,7 +38,7 @@ jobs:
       - name: Set up Gradle
         uses: gradle/actions/setup-gradle@v4
       - name: Run unit tests
-        run: ./gradlew --no-daemon :app:testDebugUnitTest
+        run: ./gradlew --no-daemon --build-cache --parallel :app:testDebugUnitTest
 
   android-lint:
     name: Android lint
@@ -53,13 +55,10 @@ jobs:
       - name: Set up Gradle
         uses: gradle/actions/setup-gradle@v4
       - name: Run Android lint
-        run: ./gradlew --no-daemon :app:lintDebug
+        run: ./gradlew --no-daemon --build-cache --parallel :app:lintDebug
 
   build:
     name: Build debug APK
-    needs:
-      - unit-tests
-      - android-lint
     runs-on: ubuntu-latest
     timeout-minutes: 30
     steps:
@@ -73,7 +72,7 @@ jobs:
       - name: Set up Gradle
         uses: gradle/actions/setup-gradle@v4
       - name: Build APK
-        run: ./gradlew --no-daemon :app:assembleDebug
+        run: ./gradlew --no-daemon --build-cache --parallel :app:assembleDebug
       - name: Upload APK artifact
         uses: actions/upload-artifact@v4
         with:
