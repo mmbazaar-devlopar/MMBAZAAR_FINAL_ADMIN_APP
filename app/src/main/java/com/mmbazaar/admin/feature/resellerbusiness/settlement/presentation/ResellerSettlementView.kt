@@ -187,6 +187,21 @@ class ResellerSettlementView(
                 }
             }
         }
+        if (policy?.policyEvents?.isNotEmpty() == true) {
+            body.addView(sectionTitle("Review policy audit history"))
+            policy.policyEvents.forEach { event ->
+                body.addView(card().apply {
+                    addView(title(
+                        (event.previousReviewAfterDays?.let { "$it দিন → " } ?: "Initial → ") +
+                        "${event.newReviewAfterDays} দিন"
+                    ))
+                    addView(label(
+                        "${event.createdAt} · Actor: ${event.actorId}" +
+                        "\\nকারণ: ${event.reason}"
+                    ))
+                })
+            }
+        }
         if (canReview) {
             body.addView(Button(context).apply {
                 text = if (policy?.configured == true) "Review-age policy পরিবর্তন" else "Review-age policy নির্ধারণ"
