@@ -1,6 +1,7 @@
 package com.mmbazaar.admin
 
 import com.mmbazaar.admin.core.design.AdminDesignTokens
+import com.mmbazaar.admin.core.navigation.BusinessAppHeader
 
 import android.app.Activity
 import android.app.Dialog
@@ -97,49 +98,12 @@ class ResellerBusinessActivity : Activity() {
             orientation = LinearLayout.VERTICAL
             setBackgroundColor(AdminDesignTokens.light.canvas)
         }
-        addMmBazaarBrandHeader(root)
-        val header = LinearLayout(this).apply {
-            orientation = LinearLayout.VERTICAL
-            setPadding(dp(16), dp(12), dp(16), dp(8))
-            setBackgroundColor(AdminDesignTokens.light.surface)
-        }
-        header.addView(TextView(this).apply {
-            text = "MM BAZAAR / RESELLER BUSINESS"
-            textSize = 12f
-            setTextColor(AdminDesignTokens.light.reseller)
-        })
-        header.addView(TextView(this).apply {
-            text = "রিসেলার ব্যবসা ব্যবস্থাপনা"
-            textSize = 23f
-            setTextColor(AdminDesignTokens.light.textPrimary)
-            setTypeface(typeface, android.graphics.Typeface.BOLD)
-        })
-        val headerActions = LinearLayout(this).apply {
-            orientation = LinearLayout.HORIZONTAL
-            gravity = Gravity.CENTER_VERTICAL
-            setPadding(0, dp(10), 0, dp(2))
-        }
-        headerActions.addView(TextView(this).apply {
-            text = "কাজের বিভাগ"
-            textSize = 11f
-            setTextColor(AdminDesignTokens.light.textSecondary)
-        }, LinearLayout.LayoutParams(0, dp(44), 1f))
-        headerActions.addView(TextView(this).apply {
-            text = "☰"
-            textSize = 23f
-            gravity = Gravity.CENTER
-            contentDescription = "Reseller Business navigation"
-            setTextColor(AdminDesignTokens.light.textPrimary)
-            background = GradientDrawable().apply {
-                setColor(AdminDesignTokens.light.surface)
-                cornerRadius = dp(13).toFloat()
-                setStroke(dp(1), AdminDesignTokens.light.border)
-            }
-            isClickable = true
-            isFocusable = true
-            setOnClickListener { showDrawer() }
-        }, LinearLayout.LayoutParams(dp(48), dp(44)))
-        header.addView(headerActions)
+        root.addView(BusinessAppHeader.create(
+            activity = this,
+            appIdentity = "RESELLER BUSINESS",
+            pageTitle = "রিসেলার ব্যবসা ব্যবস্থাপনা",
+            accentColor = AdminDesignTokens.light.reseller
+        ) { showDrawer() })
 
         content = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }
         root.addView(header)
