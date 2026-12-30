@@ -466,3 +466,9 @@
 - Added a business-neutral Android token foundation for canonical dark/light surfaces, brand and sector accents, semantic states, chart colors, spacing, shape, touch targets and motion durations.
 - Applied the tokens to the Own Business dashboard palette and workspace shell foundation without changing business behavior or backend contracts.
 - Full-screen migration, component states, accessibility/contrast validation and complete design-system acceptance remain in progress; automated build verification is pending.
+
+## 2026-12-30 — Broader workspace token adoption and CI checks
+
+- Migrated the core login/shell, sector chooser, global overview, People, Activity, Supplier and Reseller workspace shell palettes to canonical semantic tokens; remaining feature-level component migration is still open.
+- Updated the Android GitHub Actions workflow to run unit tests and Android lint before assembling the debug APK.
+- Verification is pending the latest workflow run; no successful build/test/lint result is claimed here.
