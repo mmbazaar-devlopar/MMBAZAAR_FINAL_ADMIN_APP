@@ -13,6 +13,8 @@ import com.mmbazaar.admin.feature.ownbusiness.finance.domain.OwnCollectionSettle
 import com.mmbazaar.admin.feature.ownbusiness.finance.domain.OwnSettlementAllocationRequest
 import com.mmbazaar.admin.feature.ownbusiness.finance.domain.OwnStatementImport
 import com.mmbazaar.admin.feature.ownbusiness.finance.domain.OwnStatementImportRequest
+import com.mmbazaar.admin.feature.ownbusiness.finance.domain.OwnStatementImportSummary
+import com.mmbazaar.admin.feature.ownbusiness.finance.domain.OwnStatementCollisionGroup
 import com.mmbazaar.admin.feature.ownbusiness.finance.data.OwnStatementCsvParser
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
@@ -51,6 +53,14 @@ data class OwnFinanceState(
     val statementImport: OwnStatementImport? = null,
     val statementImportError: String? = null,
     val statementImportNotice: String? = null,
+    val statementHistoryLoading: Boolean = false,
+    val statementHistoryQuery: String = "",
+    val statementHistory: List<OwnStatementImportSummary> = emptyList(),
+    val statementHistoryHasMore: Boolean = false,
+    val statementHistoryError: String? = null,
+    val statementCollisionLoading: Boolean = false,
+    val statementCollisionGroup: OwnStatementCollisionGroup? = null,
+    val statementCollisionError: String? = null,
     val cashMovementSaving: Boolean = false,
     val cashMovementError: String? = null,
     val cashMovementRetryRequestId: String? = null,
@@ -71,6 +81,7 @@ class OwnFinanceController(private val repository: OwnExpenseRepository, private
     private var nextCursor: OwnExpenseCursor? = null
     private var nextCollectionOffset = 0
     private var nextDeliveryExpenseOffset = 0
+    private var nextStatementHistoryOffset = 0
     private val pageSize = 50
     private data class PendingCollection(val requestId: String, val orderId: String, val amount: BigDecimal, val method: String, val paymentChannel: String, val reference: String, val note: String)
     private var pendingCollection: PendingCollection? = null
@@ -551,6 +562,73 @@ class OwnFinanceController(private val repository: OwnExpenseRepository, private
                 mutable.value = mutable.value.copy(
                     statementImportLoading = false,
                     statementImportError = failure.message ?: "Statement import সম্পন্ন হয়নি।"
+                )
+            }
+        }
+    }
+
+
+    fun loadStatementHistory(query: String = mutable.value.statementHistoryQuery, refresh: Boolean = true) {
+        val current = mutable.value
+        if (current.statementHistoryLoading || query.length > 200) return
+        val cleanQuery = query.trim()
+        val offset = if (refresh || cleanQuery != current.statementHistoryQuery) 0 else nextStatementHistoryOffset
+        mutable.value = current.copy(
+            statementHistoryLoading = true,
+            statementHistoryQuery = cleanQuery,
+            statementHistory = if (offset == 0) emptyList() else current.statementHistory,
+            statementHistoryError = null
+        )
+        scope.launch {
+            try {
+                val page = repository.fetchStatementImportHistory(cleanQuery, offset, 30)
+                nextStatementHistoryOffset = offset + page.imports.size
+                mutable.value = mutable.value.copy(
+                    statementHistoryLoading = false,
+                    statementHistory = if (offset == 0) page.imports else mutable.value.statementHistory + page.imports,
+                    statementHistoryHasMore = nextStatementHistoryOffset < page.totalCount,
+                    statementHistoryError = null
+                )
+            } catch (cancelled: CancellationException) {
+                mutable.value = mutable.value.copy(statementHistoryLoading = false)
+                throw cancelled
+            } catch (failure: Exception) {
+                mutable.value = mutable.value.copy(
+                    statementHistoryLoading = false,
+                    statementHistoryError = failure.message ?: "Statement import history লোড করা যায়নি।"
+                )
+            }
+        }
+    }
+
+    fun loadMoreStatementHistory() {
+        val current = mutable.value
+        if (!current.statementHistoryHasMore || current.statementHistoryLoading) return
+        loadStatementHistory(current.statementHistoryQuery, refresh = false)
+    }
+
+    fun loadStatementCollisionGroup(statementRowId: String) {
+        if (statementRowId.isBlank() || mutable.value.statementCollisionLoading) return
+        mutable.value = mutable.value.copy(
+            statementCollisionLoading = true,
+            statementCollisionError = null,
+            statementCollisionGroup = null
+        )
+        scope.launch {
+            try {
+                val group = repository.fetchStatementCollisionGroup(statementRowId)
+                mutable.value = mutable.value.copy(
+                    statementCollisionLoading = false,
+                    statementCollisionGroup = group,
+                    statementCollisionError = null
+                )
+            } catch (cancelled: CancellationException) {
+                mutable.value = mutable.value.copy(statementCollisionLoading = false)
+                throw cancelled
+            } catch (failure: Exception) {
+                mutable.value = mutable.value.copy(
+                    statementCollisionLoading = false,
+                    statementCollisionError = failure.message ?: "Duplicate reference collision group লোড করা যায়নি।"
                 )
             }
         }
