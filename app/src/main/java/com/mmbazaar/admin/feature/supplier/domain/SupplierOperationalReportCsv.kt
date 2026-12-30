@@ -36,7 +36,7 @@ object SupplierOperationalReportCsv {
             orders?.count { it.supplierStatus == "shipped" }?.toString().orEmpty(),
             orders?.count { it.supplierStatus == "delivered" }?.toString().orEmpty(),
             orders?.sumOf { it.itemQuantity }?.toString().orEmpty(),
-            "", "", "", "", "", "", "", ""
+            "", "", "", "", "", "", "", "", ""
         )
 
         suppliers.sortedBy { it.name.lowercase() }.forEach { supplier ->
@@ -58,7 +58,7 @@ object SupplierOperationalReportCsv {
                 supplierOrders?.count { it.supplierStatus == "shipped" }?.toString() ?: if (orders == null) "" else "0",
                 supplierOrders?.count { it.supplierStatus == "delivered" }?.toString() ?: if (orders == null) "" else "0",
                 supplierOrders?.sumOf { it.itemQuantity }?.toString() ?: if (orders == null) "" else "0",
-                "", "", "", "", "", "", "", ""
+                "", "", "", "", "", "", "", "", ""
             )
         }
 
