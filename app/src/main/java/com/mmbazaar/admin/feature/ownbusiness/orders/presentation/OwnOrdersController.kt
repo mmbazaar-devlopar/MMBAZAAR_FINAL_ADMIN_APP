@@ -8,6 +8,7 @@ import com.mmbazaar.admin.feature.ownbusiness.orders.domain.OwnOrderStockOperati
 import com.mmbazaar.admin.feature.ownbusiness.orders.domain.OwnOrderStockSnapshot
 import com.mmbazaar.admin.feature.ownbusiness.orders.domain.OwnOrderLifecycleSnapshot
 import com.mmbazaar.admin.feature.ownbusiness.orders.domain.OwnOrderDetail
+import com.mmbazaar.admin.feature.ownbusiness.orders.domain.OwnOrderFulfilmentSnapshot
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -38,6 +39,9 @@ data class OwnOrdersState(
     val detailLoadingOrderId: String? = null,
     val orderDetails: Map<String, OwnOrderDetail> = emptyMap(),
     val orderDetailErrors: Map<String, String> = emptyMap(),
+    val fulfilmentActionOrderId: String? = null,
+    val fulfilmentActionMessage: String? = null,
+    val fulfilmentActionError: String? = null,
     val error: String? = null
 ) {
     val visibleOrders: List<OwnOrder>
@@ -147,6 +151,90 @@ class OwnOrdersController(
                     detailLoadingOrderId = null,
                     orderDetailErrors = current.orderDetailErrors +
                         (orderId to (failure.message ?: "অর্ডারের বিস্তারিত লোড করা যায়নি।"))
+                )
+            }
+        }
+    }
+
+    fun startPicking(orderId: String) = runFulfilmentAction(orderId) {
+        repository.startOrderPicking(orderId)
+    }
+
+    fun updatePickedQuantity(
+        orderId: String,
+        orderItemId: String,
+        quantity: Int,
+        reason: String
+    ) {
+        val detail = mutableState.value.orderDetails[orderId] ?: return
+        runFulfilmentAction(orderId) {
+            repository.updatePickedQuantity(
+                orderId, orderItemId, quantity, detail.fulfilment.version, reason
+            )
+        }
+    }
+
+    fun updatePackCheck(orderId: String, checkKey: String, checked: Boolean, note: String) {
+        val detail = mutableState.value.orderDetails[orderId] ?: return
+        runFulfilmentAction(orderId) {
+            repository.updatePackCheck(
+                orderId, checkKey, checked, detail.fulfilment.version, note
+            )
+        }
+    }
+
+    fun recordQc(orderId: String, passed: Boolean, reason: String) {
+        val detail = mutableState.value.orderDetails[orderId] ?: return
+        runFulfilmentAction(orderId) {
+            repository.recordOrderQc(orderId, passed, detail.fulfilment.version, reason)
+        }
+    }
+
+    fun completePacking(orderId: String, reason: String) {
+        val detail = mutableState.value.orderDetails[orderId] ?: return
+        runFulfilmentAction(orderId) {
+            repository.completeOrderPacking(
+                orderId,
+                detail.lifecycle.version,
+                detail.fulfilment.version,
+                reason
+            )
+        }
+    }
+
+    private fun runFulfilmentAction(
+        orderId: String,
+        action: suspend () -> OwnOrderFulfilmentSnapshot
+    ) {
+        if (orderId.isBlank() || mutableState.value.fulfilmentActionOrderId != null) return
+        mutableState.value = mutableState.value.copy(
+            fulfilmentActionOrderId = orderId,
+            fulfilmentActionMessage = null,
+            fulfilmentActionError = null
+        )
+        scope.launch {
+            try {
+                action()
+                val detail = repository.fetchOrderDetail(orderId)
+                val current = mutableState.value
+                mutableState.value = current.copy(
+                    fulfilmentActionOrderId = null,
+                    fulfilmentActionMessage = "Pick/pack/QC তথ্য সংরক্ষিত হয়েছে।",
+                    fulfilmentActionError = null,
+                    orderDetails = current.orderDetails + (orderId to detail),
+                    lifecycleSnapshots = current.lifecycleSnapshots + (orderId to detail.lifecycle),
+                    stockSnapshots = current.stockSnapshots + (orderId to detail.stock)
+                )
+                load()
+            } catch (cancelled: CancellationException) {
+                mutableState.value = mutableState.value.copy(fulfilmentActionOrderId = null)
+                throw cancelled
+            } catch (failure: Exception) {
+                mutableState.value = mutableState.value.copy(
+                    fulfilmentActionOrderId = null,
+                    fulfilmentActionMessage = null,
+                    fulfilmentActionError = failure.message
+                        ?: "Pick/pack/QC action সম্পন্ন হয়নি। সর্বশেষ state refresh করে পুনরায় চেষ্টা করুন।"
                 )
             }
         }
