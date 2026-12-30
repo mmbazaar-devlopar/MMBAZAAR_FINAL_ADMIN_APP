@@ -203,3 +203,12 @@ Use approved Supabase project bxffcrmelmrtircrmipp only. Establish separate name
 
 ### 8.6 Independence acceptance
 Independence requires evidence for code dependency isolation, database/RLS isolation, function ownership, permission isolation and failure isolation. Separate screens or package names alone do not meet the requirement.
+
+
+## Owner's complete-operations and product-quality directive (2026-12-30)
+
+The owner requires the agent to take end-to-end engineering responsibility because the owner does not code. Routine engineering decisions, source changes, documentation, integration work and safe implementation sequencing belong to the agent. Owner-only credentials, unresolved business policy and approval-gated production/security/destructive actions remain with the owner.
+
+The three-business operating scope is expanded to the full capability inventory in `docs/COMPLETE_CAPABILITY_CATALOG.md`. This does not authorize inventing commercial policy. Any unclear commission, collection ownership, delivery payer, mixed-basket allocation, refund, deduction, payout timing or accounting recognition remains unresolved until explicitly supported by an approved rule.
+
+Visual quality must meet `docs/PRODUCT_VISION_AND_EXPERIENCE_STANDARD.md`: distinctive premium futuristic UI/UX, strong hierarchy, real data visualization, accessibility, responsive layouts and performance. Visual effects must never compromise readability, speed or financial clarity.
