@@ -20,6 +20,8 @@ This is an advisory file-reservation ledger, not a transactional mutex. Before e
 
 ## Active reservations
 
+- Chat 4 / BE-SEC-002 / `team/backend-security-be-sec-002` / 2026-12-30 / `supabase/migrations/20261230173000_active_staff_self_read_rls.sql` / release after PR handoff.
+
 | Team | Task | Branch | Exact paths | State / release condition |
 |---|---|---|---|---|
 | Chat 5 QA & Integration | QA-GOV-002: establish UI/UX & Design Governance | `team/qa-integration` | `docs/MULTI_CHAT_ORCHESTRATION.md`, `TEAM_TASK_BOARD.md`, `TEAM_LOCKS.md`, `TEAM_HANDOFF.md` | IN PROGRESS; release after governance PR merges and main is verified |
