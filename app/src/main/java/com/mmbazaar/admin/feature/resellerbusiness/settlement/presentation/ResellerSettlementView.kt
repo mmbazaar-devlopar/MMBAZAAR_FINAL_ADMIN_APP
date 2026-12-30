@@ -80,8 +80,8 @@ class ResellerSettlementView(
                     "\nAllocation exceeds payable: ৳${money.format(row.overallocatedConfirmedPayable)}" else ""
             ))
             card.addView(Button(context).apply {
-                text = "Payout evidence যোগ করুন"; isAllCaps = false
-                setOnClickListener { showEvidenceDialog(payout.id) }
+                text = "Settlement statement"; isAllCaps = false
+                setOnClickListener { loadStatement(row.resellerId) }
             })
             body.addView(card)
         }
@@ -122,6 +122,10 @@ class ResellerSettlementView(
             card.addView(Button(context).apply {
                 text = "এই payout নিয়ে dispute"; isAllCaps = false
                 setOnClickListener { showDisputeDialog(null,payout.id) }
+            })
+            card.addView(Button(context).apply {
+                text = "Payout evidence যোগ করুন"; isAllCaps = false
+                setOnClickListener { showEvidenceDialog(payout.id) }
             })
             body.addView(card)
         }
