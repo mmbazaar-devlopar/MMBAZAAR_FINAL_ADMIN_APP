@@ -52,7 +52,7 @@ class OwnFinanceController(private val repository: OwnExpenseRepository, private
     private var nextCollectionOffset = 0
     private var nextDeliveryExpenseOffset = 0
     private val pageSize = 50
-    private data class PendingCollection(val requestId: String, val orderId: String, val amount: BigDecimal, val method: String, val reference: String, val note: String)
+    private data class PendingCollection(val requestId: String, val orderId: String, val amount: BigDecimal, val method: String, val paymentChannel: String, val reference: String, val note: String)
     private var pendingCollection: PendingCollection? = null
 
     fun load(refresh: Boolean = true) {
@@ -175,6 +175,7 @@ class OwnFinanceController(private val repository: OwnExpenseRepository, private
         orderId: String,
         amountText: String,
         method: String,
+        paymentChannel: String,
         transactionRef: String,
         note: String
     ) {
@@ -182,13 +183,13 @@ class OwnFinanceController(private val repository: OwnExpenseRepository, private
         if (current.collectionsSaving || current.collectionsLoading || current.collectionOutcomeUnknown) return
         val amount = runCatching { BigDecimal(amountText.trim()) }.getOrNull()
         if (orderId.isBlank() || amount == null || amount <= BigDecimal.ZERO ||
-            amount.scale() > 2 || method.isBlank()) {
+            amount.scale() > 2 || method.isBlank() || paymentChannel !in setOf("cash", "cod_cash", "bank", "mobile_wallet", "card", "other")) {
             mutable.value = current.copy(collectionsError = "অর্ডার আইডি, পেমেন্টের মাধ্যম ও সঠিক সংগ্রহের পরিমাণ লিখুন।")
             return
         }
         pendingCollection = PendingCollection(
             java.util.UUID.randomUUID().toString(), orderId.trim(), amount,
-            method.trim(), transactionRef.trim(), note.trim()
+            method.trim(), paymentChannel, transactionRef.trim(), note.trim()
         )
         submitCustomerCollection()
     }
@@ -206,7 +207,7 @@ class OwnFinanceController(private val repository: OwnExpenseRepository, private
             try {
                 repository.recordCustomerCollection(
                     pending.requestId, pending.orderId, pending.amount, pending.method,
-                    pending.reference, pending.note
+                    pending.paymentChannel, pending.reference, pending.note
                 )
                 pendingCollection = null
                 mutable.value = mutable.value.copy(
