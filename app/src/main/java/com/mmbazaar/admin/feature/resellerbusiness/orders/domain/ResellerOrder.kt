@@ -23,7 +23,11 @@ data class ResellerCustomerCollection(
     val paymentMethod: String,
     val reference: String,
     val note: String,
-    val receivedAt: String
+    val receivedAt: String,
+    val verificationStatus: String = "pending_verification",
+    val reviewedAt: String = "",
+    val reviewedBy: String = "",
+    val verificationNote: String = ""
 )
 
 data class ResellerOrder(
