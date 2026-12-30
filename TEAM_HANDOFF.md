@@ -48,3 +48,15 @@
 - Next owner action:
 
 Append new entries in reverse chronological order. Do not use this file as a substitute for the feature tracker or production evidence.
+
+### BE-SEC-002 — Active staff self-read RLS
+- From / to: Chat 4 Backend & Security → Chat 5 QA & Integration; contract impact to Core/Auth owner.
+- Source branch: `team/backend-security-be-sec-002` (temporary isolated PR branch because GitHub allows only one open PR per head branch and the assigned `team/backend-security` already backs open PR #3).
+- Target branch: `main`.
+- Changed paths: `supabase/migrations/20261230173000_active_staff_self_read_rls.sql`, `TEAM_TASK_BOARD.md`, `TEAM_LOCKS.md`, `TEAM_HANDOFF.md`.
+- Live evidence (read-only catalog inspection, project `bxffcrmelmrtircrmipp`, 2026-12-30): `public.staff` has RLS enabled; its only policy was `staff_admin_all` (authenticated, ALL, guarded by `private.can_manage_staff()`). Authenticated has SELECT privileges on staff identity columns, but RLS prevented non-Admin staff from reading their own row. Columns confirmed: `uid uuid`, `is_active boolean NOT NULL`, `role text`, `name`, `email`.
+- Change: adds one permissive SELECT-only policy requiring `uid = (select auth.uid())` and `is_active IS TRUE`. Existing Admin policy remains unchanged. No grants, table data, staff mutation policies, sector tables, Android files, or production settings changed.
+- Security expectation: active staff can read their own row only; inactive staff, other staff rows, and users without a staff row see no rows. INSERT/UPDATE/DELETE remain blocked for non-Admins because the existing Admin-only ALL policy remains the only write policy.
+- Checks: migration source statically reviewed against live table columns and policy inventory. PostgreSQL RLS positive/negative runtime tests NOT RUN; no disposable database runner is available in this environment. Live migration NOT APPLIED. QA must verify active-own, inactive-own, other-user, no-staff-user and non-Admin mutation-denial cases before merge/deployment.
+- PR: pending.
+- Next owner action: Chat 5 review migration and require disposable PostgreSQL/Supabase RLS tests before merge. Do not apply to production until those gates pass.
