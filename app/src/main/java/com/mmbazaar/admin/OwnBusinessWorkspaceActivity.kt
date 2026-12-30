@@ -451,6 +451,13 @@ class OwnBusinessWorkspaceActivity : Activity() {
                     ordersController.recordQc(orderId, passed, reason)
                 override fun completePacking(orderId: String, reason: String) =
                     ordersController.completePacking(orderId, reason)
+                override fun saveShipment(
+                    orderId: String,
+                    draft: com.mmbazaar.admin.feature.ownbusiness.orders.domain.OwnOrderShipmentDraft
+                ) = ordersController.saveShipment(orderId, draft)
+                override fun dispatchShipment(
+                    orderId: String, reason: String, evidenceReference: String
+                ) = ordersController.dispatchShipment(orderId, reason, evidenceReference)
             }
         )
         orderDetailView = view
