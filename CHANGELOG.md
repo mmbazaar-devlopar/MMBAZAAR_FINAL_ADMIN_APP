@@ -1,3 +1,8 @@
+## 2026-12-30 — Debug APK build fixed and completed
+- Fixed Kotlin compile errors in BusinessSectorActivity permission references, OwnDashboardController finance Deferred awaiting, and Bengali order-count interpolation.
+- GitHub Actions run 52704525001 successfully built :app:assembleDebug and uploaded mmbazaar-final-admin-debug-apk.
+- No database changes. Device/runtime validation remains pending.
+
 ## 2026-12-30 — Own dashboard card-level chart visuals
 - Added five compact chart styles (sparkline/area, mini bars, donut, gauge and progress) across metric cards, with visual proportions derived from actual available values.
 - Added rank/expense row bars and neutral chart motifs to text-only insight and alert cards. Existing full-width trend charts and order-status bars remain.
