@@ -46,7 +46,7 @@ class SupplierFinanceCsvExportTest {
             candidates = emptyList(),
             earnedProfits = emptyList(),
             remittances = listOf(
-                SupplierRemittance("remit-2", "supplier-2", BigDecimal("1.00"), "cash", "TX-2", "=HYPERLINK(""https://example.invalid"",""click"")", "2026-12-30")
+                SupplierRemittance("remit-2", "supplier-2", BigDecimal("1.00"), "cash", "TX-2", "=HYPERLINK(\"https://example.invalid\",\"click\")", "2026-12-30")
             ),
             allocations = emptyList(),
             deliveryExpenses = emptyList()
