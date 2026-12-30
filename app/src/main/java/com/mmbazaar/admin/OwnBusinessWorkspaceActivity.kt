@@ -549,6 +549,11 @@ class OwnBusinessWorkspaceActivity : Activity() {
             override fun loadMoreDeliveryExpenses() = financeController.loadMoreDeliveryExpenses()
             override fun loadMore() = financeController.loadMore()
             override fun loadMoreCollections() = financeController.loadMoreCollections()
+            override fun loadCashDrawer() = financeController.loadCashDrawer()
+            override fun openCashDrawer(businessDate: String, openingFloat: String, note: String) =
+                financeController.openCashDrawer(businessDate, openingFloat, note)
+            override fun closeCashDrawer(countedCash: String, varianceReason: String) =
+                financeController.closeCashDrawer(countedCash, varianceReason)
         })
         financeView = view
         body.addView(view, fill())
