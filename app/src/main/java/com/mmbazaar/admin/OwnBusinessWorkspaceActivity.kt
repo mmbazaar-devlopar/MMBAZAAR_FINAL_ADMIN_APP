@@ -458,6 +458,18 @@ class OwnBusinessWorkspaceActivity : Activity() {
                 override fun dispatchShipment(
                     orderId: String, reason: String, evidenceReference: String
                 ) = ordersController.dispatchShipment(orderId, reason, evidenceReference)
+                override fun recordDeliveryAttempt(
+                    orderId: String,
+                    outcome: String,
+                    recipientName: String,
+                    receiverPhone: String,
+                    evidenceReference: String,
+                    note: String,
+                    reason: String
+                ) = ordersController.recordDeliveryAttempt(
+                    orderId, outcome, recipientName, receiverPhone,
+                    evidenceReference, note, reason
+                )
             }
         )
         orderDetailView = view
