@@ -1301,3 +1301,11 @@ Status: source CODE COMPLETE / NOT VERIFIED; migration NOT APPLIED.
 Added an actor-bound UUID idempotency contract for Own customer receipt recording. Android Finance domain, Supabase adapter, controller, view and workspace action wiring now retain the same request ID after an ambiguous response and expose a retry action; retry does not generate a second receipt when the same request and payload already committed. Conflicting payload reuse is rejected server-side. Test fake signature was updated, but no tests/build/lint/device checks were run. Migration source `20261229159900_own_business_customer_collection_idempotency.sql` is NOT APPLIED to live Supabase; six-argument RPC integration remains CODE COMPLETE / NOT VERIFIED / NOT LIVE. Client request retention is in-process only, not durable across app process restart.
 
 - Added controller regression coverage for a receipt that commits but returns an ambiguous outcome: retry uses the identical request UUID and the fake ledger confirms only one receipt is created. Test is NOT RUN under the current owner pause.
+
+### OWN-001 comprehensive monitoring dashboard expansion — 2026-12-30
+
+- Expanded the Own dashboard across finance, sales/orders, product/stock, customer insights, charts and alerts.
+- Controller composes Own-only product, inventory, order, purchase, finance and customer repositories and reads complete bounded pages until each ledger is exhausted.
+- Added daily/monthly stored order-value trends, 7-day comparison, order-status distribution, top ordered item quantities, customer new/repeat metrics, operating-expense description ranking, and customer collection versus recorded-ledger-spend comparison.
+- Explicitly unavailable: recognized Revenue, gross/net P&L, profit margin, receivables, cash balance/cash flow, regular-customer policy, product profit ranking, unsold-stock aging, expense category reporting, budget overspend, configured low-stock and overdue alerts. These require additional canonical backend fields/contracts or approved business policies.
+- No database changes. Status: expanded source implemented / NOT VERIFIED / NOT ACCEPTED. Owner-directed build, tests and device checks remain paused.
