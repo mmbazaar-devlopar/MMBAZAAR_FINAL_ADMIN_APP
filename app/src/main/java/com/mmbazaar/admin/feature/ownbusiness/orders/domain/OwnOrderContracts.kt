@@ -79,6 +79,25 @@ data class OwnOrderStockSnapshot(
     val stock: List<OwnOrderStockAvailability>
 )
 
+data class OwnOrderLifecycleEvent(
+    val eventId: String,
+    val fromStatus: String,
+    val toStatus: String,
+    val eventType: String,
+    val version: Long,
+    val reason: String,
+    val actorId: String,
+    val createdAt: String
+)
+
+data class OwnOrderLifecycleSnapshot(
+    val orderId: String,
+    val status: String,
+    val version: Long,
+    val canTransition: Boolean,
+    val events: List<OwnOrderLifecycleEvent>
+)
+
 data class OwnOrderStockOperationResult(
     val status: String,
     val affectedCount: Int = 0,
@@ -99,6 +118,20 @@ interface OwnOrderRepository {
 
     suspend fun fetchOrderStockSnapshot(orderId: String): OwnOrderStockSnapshot {
         throw UnsupportedOperationException("Own order reservation history is unavailable")
+    }
+
+    suspend fun fetchOrderLifecycle(orderId: String): OwnOrderLifecycleSnapshot {
+        throw UnsupportedOperationException("Own order lifecycle is unavailable")
+    }
+
+    suspend fun transitionOrderStatus(
+        orderId: String,
+        expectedStatus: String,
+        expectedVersion: Long,
+        nextStatus: String,
+        reason: String
+    ): OwnOrderLifecycleSnapshot {
+        throw UnsupportedOperationException("Own order lifecycle transition is unavailable")
     }
 
     /** Own-only stock reservation. Default methods preserve compatibility with read-only adapters. */
