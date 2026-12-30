@@ -230,6 +230,7 @@ class SupabaseResellerOrderRepositoryTest {
     fun controllerLocksCollectionPayloadAfterAmbiguousServerFailure() = runBlocking {
         val gateway = FakeGateway(
             SupabaseHttpResponse(500, "{\"message\":\"temporary failure\"}"),
+            SupabaseHttpResponse(400, "{\"message\":\"retry rejected\"}"),
             SupabaseHttpResponse(200, "\"collection-1\""),
             SupabaseHttpResponse(200, validPage())
         )
@@ -240,22 +241,25 @@ class SupabaseResellerOrderRepositoryTest {
 
         controller.recordCollection("order-1", "10.00", "bKash", "TX-1", "Received")
         assertTrue(controller.state.value.error.orEmpty().contains("সংরক্ষিত হয়ে থাকতে পারে"))
+        controller.recordCollection("order-1", "10.00", "bKash", "TX-1", "Received")
+        assertTrue(controller.state.value.error.orEmpty().contains("সংরক্ষিত হয়ে থাকতে পারে"))
         controller.recordCollection("order-1", "11.00", "bKash", "TX-2", "Received")
-        assertEquals(1, gateway.requests.size)
+        assertEquals(2, gateway.requests.size)
         assertTrue(controller.state.value.error.orEmpty().contains("একই তথ্য"))
         controller.recordCollection("order-1", "10.0", "bKash", "TX-1", "Received")
 
         val firstId = JSONObject(gateway.requests[0].body.orEmpty()).getString("p_client_request_id")
-        val retryId = JSONObject(gateway.requests[1].body.orEmpty()).getString("p_client_request_id")
+        val retryId = JSONObject(gateway.requests[2].body.orEmpty()).getString("p_client_request_id")
         assertEquals(firstId, retryId)
-        assertEquals("10", JSONObject(gateway.requests[1].body.orEmpty()).getString("p_amount"))
-        assertEquals(3, gateway.requests.size)
+        assertEquals("10", JSONObject(gateway.requests[2].body.orEmpty()).getString("p_amount"))
+        assertEquals(4, gateway.requests.size)
     }
 
     @Test
     fun controllerLocksReviewPayloadAfterAmbiguousServerFailure() = runBlocking {
         val gateway = FakeGateway(
             SupabaseHttpResponse(500, "{\"message\":\"temporary failure\"}"),
+            SupabaseHttpResponse(400, "{\"message\":\"retry rejected\"}"),
             SupabaseHttpResponse(200, "\"review-1\""),
             SupabaseHttpResponse(200, validPage())
         )
@@ -266,16 +270,18 @@ class SupabaseResellerOrderRepositoryTest {
 
         controller.reviewCollection("collection-1", "reconciled", "Bank statement matched")
         assertTrue(controller.state.value.error.orEmpty().contains("সংরক্ষিত হয়ে থাকতে পারে"))
+        controller.reviewCollection("collection-1", "reconciled", "Bank statement matched")
+        assertTrue(controller.state.value.error.orEmpty().contains("সংরক্ষিত হয়ে থাকতে পারে"))
         controller.reviewCollection("collection-1", "rejected", "Evidence says not received")
-        assertEquals(1, gateway.requests.size)
+        assertEquals(2, gateway.requests.size)
         assertTrue(controller.state.value.error.orEmpty().contains("একই সিদ্ধান্ত"))
         controller.reviewCollection("collection-1", "reconciled", "Bank statement matched")
 
         val firstId = JSONObject(gateway.requests[0].body.orEmpty()).getString("p_client_request_id")
-        val retryId = JSONObject(gateway.requests[1].body.orEmpty()).getString("p_client_request_id")
+        val retryId = JSONObject(gateway.requests[2].body.orEmpty()).getString("p_client_request_id")
         assertEquals(firstId, retryId)
-        assertEquals("reconciled", JSONObject(gateway.requests[1].body.orEmpty()).getString("p_decision"))
-        assertEquals(3, gateway.requests.size)
+        assertEquals("reconciled", JSONObject(gateway.requests[2].body.orEmpty()).getString("p_decision"))
+        assertEquals(4, gateway.requests.size)
     }
     @Test
     fun controllerReusesReviewRequestIdAfterAmbiguousFailure() = runBlocking {
