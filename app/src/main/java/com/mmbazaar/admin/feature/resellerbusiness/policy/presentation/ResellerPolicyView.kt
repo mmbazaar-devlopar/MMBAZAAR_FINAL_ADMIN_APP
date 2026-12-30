@@ -39,7 +39,7 @@ class ResellerPolicyView(context:Context,private val actions:Actions):ScrollView
   savePayout.setOnClickListener{actions.payout(payoutEvent.value(),days.text.toString())}
  }
  fun render(s:ResellerPolicyState){
-  feedback.text=s.error?:s.message.orEmpty();feedback.setTextColor(if(s.error!=null)AdminDesignTokens.Status.errorelse AdminDesignTokens.Status.success)
+  feedback.text=s.error?:s.message.orEmpty();feedback.setTextColor(if(s.error!=null)AdminDesignTokens.Status.error else AdminDesignTokens.Status.success)
   priceStatus.text=if(s.settings.pricingConfigured)"Configured" else "Not configured • Pricing actions remain blocked"
   deliveryStatus.text=if(s.settings.deliveryConfigured)"Configured" else "Not configured • Delivery actions remain blocked"
   payoutStatus.text=if(s.settings.payoutConfigured)"Configured" else "Not configured • Payout actions remain blocked"
