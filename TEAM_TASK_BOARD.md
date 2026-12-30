@@ -2,16 +2,20 @@
 
 **Protocol:** `docs/MULTI_CHAT_ORCHESTRATION.md`
 **Integration branch:** `main`
-**Last reconciled main SHA:** `972ad0fe5848135db7ea6cb19732dcde141e251a`
+**Bootstrap main SHA:** `dc12195ef12b9ca7fac65ee2111d137e218a81ef`
 **Updated:** 2026-12-30
 
 | Team / Chat | Assigned branch | Current task | State | Claimed files | Handoff / PR |
 |---|---|---|---|---|---|
-| Own Business / 1 | `team/own-business` | Awaiting first claim from current Own tracker | AVAILABLE | None | None |
-| Supplier / 2 | `team/supplier` | Awaiting first claim from current Supplier tracker | AVAILABLE | None | None |
-| Reseller / 3 | `team/reseller` | Resume RES-COL-001 CI/contract acceptance, then next unblocked Reseller capability | AVAILABLE | None | None |
-| Backend & Security / 4 | `team/backend-security` | Review Reseller collection migration contract and identify next backend-owned task | AVAILABLE | None | None |
-| QA & Integration / 5 | `team/qa-integration` | Review current CI run 52728531209 and establish PR integration checklist | AVAILABLE | None | None |
+| Own Business / 1 | `team/own-business` | Select earliest incomplete unblocked Own capability from tracker | AVAILABLE | None | None |
+| Supplier / 2 | `team/supplier` | Select earliest incomplete unblocked Supplier capability from tracker | AVAILABLE | None | None |
+| Reseller / 3 | `team/reseller` | Resume RES-COL-001 acceptance tests and collection contract verification, then next unblocked Reseller capability | AVAILABLE | None | None |
+| Backend & Security / 4 | `team/backend-security` | Review Reseller collection migration/RPC/RLS and identify next backend-owned task | AVAILABLE | None | None |
+| QA & Integration / 5 | `team/qa-integration` | Verify CI run 52728531209 artifacts and review protocol readiness | AVAILABLE | None | None |
+
+## Branch bootstrap
+
+All five branches were created from main SHA `dc12195ef12b9ca7fac65ee2111d137e218a81ef`. No feature work has been committed to them yet. After this board commit, the branches are advanced to the final bootstrap main SHA before use.
 
 ## Claim format
 
