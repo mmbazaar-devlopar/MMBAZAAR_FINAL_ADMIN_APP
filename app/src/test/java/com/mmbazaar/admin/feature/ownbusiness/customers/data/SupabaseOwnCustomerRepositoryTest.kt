@@ -107,4 +107,53 @@ class SupabaseOwnCustomerRepositoryTest {
         assertTrue(rows.isEmpty())
         assertEquals(1, gateway.requests.size)
     }
+
+    @Test
+    fun malformedOrderCountIsRejectedInsteadOfSilentlyBecomingZero() = runBlocking {
+        val gateway = FakeGateway(ArrayDeque(listOf(SupabaseHttpResponse(
+            200,
+            """[{"customer_key":"customer-1","customer_name":"Rahim","order_count":"unknown"}]"""
+        ))))
+
+        try {
+            SupabaseOwnCustomerRepository(gateway).fetchCustomersPage(0, 20, "")
+            throw AssertionError("Expected malformed order_count to be rejected")
+        } catch (failure: IllegalStateException) {
+            assertTrue(failure.message!!.contains("order_count"))
+        }
+    }
+
+    @Test
+    fun negativeAndFractionalOrderCountsAreRejected() = runBlocking {
+        val invalidPayloads = listOf(
+            """[{"customer_key":"negative","order_count":-1}]""",
+            """[{"customer_key":"fractional","order_count":1.5}]"""
+        )
+
+        invalidPayloads.forEach { payload ->
+            val gateway = FakeGateway(ArrayDeque(listOf(SupabaseHttpResponse(200, payload))))
+            try {
+                SupabaseOwnCustomerRepository(gateway).fetchCustomersPage(0, 20, "")
+                throw AssertionError("Expected invalid order_count to be rejected")
+            } catch (_: IllegalArgumentException) {
+                assertEquals(1, gateway.requests.size)
+            }
+        }
+    }
+
+    @Test
+    fun missingOrderCountIsRejectedInsteadOfInventingCustomerActivity() = runBlocking {
+        val gateway = FakeGateway(ArrayDeque(listOf(SupabaseHttpResponse(
+            200,
+            """[{"customer_key":"customer-1","customer_name":"Rahim"}]"""
+        ))))
+
+        try {
+            SupabaseOwnCustomerRepository(gateway).fetchCustomersPage(0, 20, "")
+            throw AssertionError("Expected missing order_count to be rejected")
+        } catch (failure: IllegalStateException) {
+            assertTrue(failure.message!!.contains("order_count"))
+        }
+    }
+
 }
