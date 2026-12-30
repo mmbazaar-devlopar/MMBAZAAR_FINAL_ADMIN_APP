@@ -32,7 +32,7 @@ object SupplierFinanceCsvExport {
 
     private fun csvCell(value: String): String {
         val firstMeaningful = value.firstOrNull { !it.isWhitespace() }
-        val safe = if (firstMeaningful in FORMULA_PREFIXES) "'$value" else value
+        val safe = if (firstMeaningful != null && firstMeaningful in FORMULA_PREFIXES) "'$value" else value
         return "\"" + safe.replace("\"", "\"\"") + "\""
     }
 
