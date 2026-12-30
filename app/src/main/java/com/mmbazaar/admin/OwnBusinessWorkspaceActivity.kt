@@ -600,6 +600,17 @@ class OwnBusinessWorkspaceActivity : Activity() {
                 accountReference: String
             ) = financeController.importStatementCsv(bytes, fileName, channel, provider, accountReference)
             override fun loadImport(importId: String) = financeController.loadStatementImport(importId)
+            override fun recordSettlement(
+                channel: String,
+                provider: String,
+                batchReference: String,
+                fee: String,
+                actualReceived: String,
+                reason: String,
+                items: List<com.mmbazaar.admin.feature.ownbusiness.finance.domain.OwnSettlementAllocationRequest>
+            ) = financeController.recordCollectionSettlement(
+                channel, provider, batchReference, fee, actualReceived, reason, items
+            )
         })
         statementImportView = view
         body.addView(view, fill())
