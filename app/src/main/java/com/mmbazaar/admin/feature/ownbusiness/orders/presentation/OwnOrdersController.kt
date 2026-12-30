@@ -5,6 +5,7 @@ import com.mmbazaar.admin.feature.ownbusiness.orders.domain.OwnOrder
 import com.mmbazaar.admin.feature.ownbusiness.orders.domain.OwnOrderFilter
 import com.mmbazaar.admin.feature.ownbusiness.orders.domain.OwnOrderRepository
 import com.mmbazaar.admin.feature.ownbusiness.orders.domain.OwnOrderStockOperation
+import com.mmbazaar.admin.feature.ownbusiness.orders.domain.OwnOrderStockSnapshot
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -23,6 +24,9 @@ data class OwnOrdersState(
     val stockOperationOrderId: String? = null,
     val stockOperationMessage: String? = null,
     val stockOperationError: String? = null,
+    val stockSnapshotLoadingOrderId: String? = null,
+    val stockSnapshots: Map<String, OwnOrderStockSnapshot> = emptyMap(),
+    val stockSnapshotErrors: Map<String, String> = emptyMap(),
     val error: String? = null
 ) {
     val visibleOrders: List<OwnOrder>
@@ -102,6 +106,34 @@ class OwnOrdersController(
                     permissionDenied = failure is SupabaseHttpException &&
                         (failure.statusCode == 401 || failure.statusCode == 403),
                     error = failure.message ?: "আরও নিজস্ব অর্ডার লোড করা যায়নি।"
+                )
+            }
+        }
+    }
+
+    fun loadStockSnapshot(orderId: String) {
+        if (orderId.isBlank() || mutableState.value.stockSnapshotLoadingOrderId != null) return
+        mutableState.value = mutableState.value.copy(
+            stockSnapshotLoadingOrderId = orderId,
+            stockSnapshotErrors = mutableState.value.stockSnapshotErrors - orderId
+        )
+        scope.launch {
+            try {
+                val snapshot = repository.fetchOrderStockSnapshot(orderId)
+                val current = mutableState.value
+                mutableState.value = current.copy(
+                    stockSnapshotLoadingOrderId = null,
+                    stockSnapshots = current.stockSnapshots + (orderId to snapshot)
+                )
+            } catch (cancelled: CancellationException) {
+                mutableState.value = mutableState.value.copy(stockSnapshotLoadingOrderId = null)
+                throw cancelled
+            } catch (failure: Exception) {
+                val current = mutableState.value
+                mutableState.value = current.copy(
+                    stockSnapshotLoadingOrderId = null,
+                    stockSnapshotErrors = current.stockSnapshotErrors +
+                        (orderId to (failure.message ?: "Reservation history লোড করা যায়নি।"))
                 )
             }
         }
