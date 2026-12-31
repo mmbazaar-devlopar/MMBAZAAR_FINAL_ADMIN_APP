@@ -7,6 +7,8 @@ import com.mmbazaar.admin.feature.ownbusiness.reports.domain.OwnReportsExportDel
 import com.mmbazaar.admin.feature.ownbusiness.reports.domain.OwnReportsExportCleanupAudit
 import com.mmbazaar.admin.feature.ownbusiness.reports.domain.OwnReportsCleanupWorkerHealth
 import com.mmbazaar.admin.feature.ownbusiness.reports.domain.OwnReportsCleanupAlertAudit
+import com.mmbazaar.admin.feature.ownbusiness.reports.domain.OwnReportsCleanupAlertTriage
+import com.mmbazaar.admin.feature.ownbusiness.reports.domain.OwnReportsCleanupRunAudit
 import com.mmbazaar.admin.feature.ownbusiness.reports.domain.OwnReportsSnapshot
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
@@ -41,7 +43,13 @@ data class OwnReportsState(
     val cleanupAlertsError: String? = null,
     val cleanupAlerts: List<OwnReportsCleanupAlertAudit> = emptyList(),
     val acknowledgingAlertId: String? = null,
-    val cleanupAlertActionError: String? = null
+    val cleanupAlertActionError: String? = null,
+    val cleanupAlertTriageLoading: Boolean = false,
+    val cleanupAlertTriageError: String? = null,
+    val cleanupAlertTriage: OwnReportsCleanupAlertTriage? = null,
+    val cleanupRunLoading: Boolean = false,
+    val cleanupRunError: String? = null,
+    val selectedCleanupRun: OwnReportsCleanupRunAudit? = null
 )
 
 class OwnReportsController(
@@ -71,6 +79,54 @@ class OwnReportsController(
                 mutableState.value = mutableState.value.copy(
                     exportLoading = false,
                     exportError = failure.message ?: "Signed download link could not be refreshed."
+                )
+            }
+        }
+    }
+
+    fun loadCleanupAlertTriage() {
+        if (mutableState.value.cleanupAlertTriageLoading) return
+        mutableState.value = mutableState.value.copy(cleanupAlertTriageLoading = true, cleanupAlertTriageError = null)
+        scope.launch {
+            try {
+                val triage = exportRepository.fetchCleanupAlertTriage()
+                mutableState.value = mutableState.value.copy(
+                    cleanupAlertTriageLoading = false,
+                    cleanupAlertTriageError = null,
+                    cleanupAlertTriage = triage
+                )
+            } catch (cancelled: CancellationException) {
+                mutableState.value = mutableState.value.copy(cleanupAlertTriageLoading = false)
+                throw cancelled
+            } catch (failure: Exception) {
+                mutableState.value = mutableState.value.copy(
+                    cleanupAlertTriageLoading = false,
+                    cleanupAlertTriageError = failure.message ?: "Own Reports cleanup alert triage could not be loaded."
+                )
+            }
+        }
+    }
+
+    fun openCleanupRun(runId: String) {
+        if (runId.isBlank() || mutableState.value.cleanupRunLoading) return
+        mutableState.value = mutableState.value.copy(
+            cleanupRunLoading = true, cleanupRunError = null, selectedCleanupRun = null
+        )
+        scope.launch {
+            try {
+                val run = exportRepository.fetchCleanupRun(runId)
+                mutableState.value = mutableState.value.copy(
+                    cleanupRunLoading = false,
+                    cleanupRunError = null,
+                    selectedCleanupRun = run
+                )
+            } catch (cancelled: CancellationException) {
+                mutableState.value = mutableState.value.copy(cleanupRunLoading = false)
+                throw cancelled
+            } catch (failure: Exception) {
+                mutableState.value = mutableState.value.copy(
+                    cleanupRunLoading = false,
+                    cleanupRunError = failure.message ?: "Own Reports cleanup run could not be loaded."
                 )
             }
         }
