@@ -272,6 +272,9 @@ class OwnReportsView(
             if (!state.exportHistoryLoading && state.exportHistoryError == null && state.exportHistory.isEmpty()) {
                 body.addView(text(context.getString(R.string.own_reports_export_history_empty), 12f), spaced())
             }
+            if (state.exportHistory.size >= 50) {
+                body.addView(card(context.getString(R.string.own_reports_history_limit_notice), warning = true), spaced())
+            }
             state.exportHistory.forEach { event ->
                 body.addView(card(
                     context.getString(
@@ -311,6 +314,9 @@ class OwnReportsView(
                 }
                 if (!state.deliveryHistoryLoading && state.deliveryHistoryError == null && state.deliveryHistory.isEmpty()) {
                     body.addView(text(context.getString(R.string.own_reports_delivery_history_empty), 12f), spaced())
+                }
+                if (state.deliveryHistory.size >= 50) {
+                    body.addView(card(context.getString(R.string.own_reports_history_limit_notice), warning = true), spaced())
                 }
                 state.deliveryHistory.forEach { delivery ->
                     body.addView(card(
@@ -579,6 +585,9 @@ class OwnReportsView(
             }
             if (!state.cleanupHistoryLoading && state.cleanupHistoryError == null && state.cleanupHistory.isEmpty()) {
                 body.addView(text(context.getString(R.string.own_reports_cleanup_history_empty), 12f), spaced())
+            }
+            if (state.cleanupHistory.size >= 50) {
+                body.addView(card(context.getString(R.string.own_reports_history_limit_notice), warning = true), spaced())
             }
             state.cleanupHistory.forEach { cleanup ->
                 body.addView(card(
