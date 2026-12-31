@@ -135,7 +135,7 @@ class OwnReportsController(
 
     private fun csvCell(value: String): String {
         val first = value.firstOrNull()
-        val safe = if (first in setOf('=', '+', '-', '@', '\\t', '\\r')) "'$value" else value
+        val safe = if (first != null && first in setOf('=', '+', '-', '@', '\t', '\r')) "'$value" else value
         return "\"${safe.replace("\"", "\"\"")}\""
     }
 
