@@ -6396,3 +6396,37 @@ Build/test/compile/lint/audit/check/verification/runtime execution নিষি�
 - **Validation:** No build, compile, test, lint, migration execution, database query, audit, check, verification, CI/workflow or runtime execution was performed, as required by CODE ONLY policy.
 - **Known limitations:** The readiness projection is informational and read-only. The existing server-side period-lock RPC remains authoritative and independently rechecks pending journal statuses at mutation time. The UI does not imply that a read-model snapshot guarantees a later lock will succeed.
 - **Next single task:** Continue Own Business P1 accounting governance by inspecting the journal review/posting and period lock lifecycle for a missing immutable close/reopen audit linkage; implement only a source-backed audit/read-model gap without weakening maker-checker, lock authorization or journal posting controls.
+
+
+## 213. Own Accounting period lock/reopen append-only audit linkage
+
+- **Updated at:** 2027-01-01 02:22 +06:00 (Asia/Dhaka)
+- **Status:** CODE_WRITTEN_NOT_TESTED
+- **Phase/Epic:** P1 — Own Business / Finance / Accounting Period Governance.
+- **Blueprint alignment:** Own-only accounting ownership; immutable audit trail; maker-checker period reopen; source-linked lifecycle evidence; server-side Finance authorization.
+- **Implemented in this batch:**
+  - Added an Own-only append-only accounting period event store with period, actor, source record, prior/new status, reason and timestamp linkage.
+  - Added database triggers to capture period creation, lock and approved reopen transitions, plus reopen request submission and approval/rejection transitions. Events are written in the same transaction as the owning lifecycle mutation.
+  - Added an immutable-event guard that rejects update/delete attempts and withheld direct table access from application roles.
+  - Added an authenticated Finance-permission read RPC returning a bounded, newest-first audit timeline with period labels and source identifiers.
+  - Added typed Kotlin audit-event contracts, authenticated repository mapping and controller loading state.
+  - Added period-scoped audit timeline rendering in the Own Accounting Control Center, including event type, status transition, reason, actor and timestamp.
+  - Existing period lock blocker policy, controlled reopen request/reviewer separation, journal approval/posting, and ledger mutation paths were not changed.
+- **Changed files:**
+  - supabase/migrations/20270101080000_own_accounting_period_audit_linkage.sql (new)
+  - app/src/main/java/com/mmbazaar/admin/feature/ownbusiness/finance/accounting/domain/OwnAccountingContracts.kt
+  - app/src/main/java/com/mmbazaar/admin/feature/ownbusiness/finance/accounting/data/SupabaseOwnAccountingRepository.kt
+  - app/src/main/java/com/mmbazaar/admin/feature/ownbusiness/finance/accounting/presentation/OwnAccountingController.kt
+  - app/src/main/java/com/mmbazaar/admin/feature/ownbusiness/finance/accounting/presentation/OwnAccountingView.kt
+  - docs/AGENT_PROGRESS_AND_HANDOFF_BN.md
+- **Commit SHAs:**
+  - e415a90672248e77c049b2b496f8566b708f4d99 (initial period audit migration)
+  - cc2a6e1aeba7d3fb54ee8d3c1b89bcf6c956b3a5 (constrain event capture to supported lock/reopen transitions)
+  - e519529a764a103247fb863b617873d12a1ae416 (domain audit event contract)
+  - c852cf98229afaf02d597f43e7f15f9ec4afc1ae (repository read mapping)
+  - 6ffad521fc0adfbc97b274ce9eeaa2669eabdd05 (controller state integration)
+  - edf3a023dcdf537e907e6333458d2181714a650d (period audit timeline UI)
+  - Progress handoff commit: pending.
+- **UI/action traceability:** Accounting Control Center → Accounting Periods → Period audit timeline. Timeline is read-only; no audit event mutation action is exposed. Period lock and reopen controls continue to call the existing server-authorized RPCs.
+- **Known limitations:** Audit capture begins when this migration is applied; historical period/reopen transitions are not backfilled or inferred. No migration execution, database query, build, compile, test, lint, audit, check, verification, CI/workflow or runtime operation was performed, as required by CODE ONLY policy.
+- **Next single task:** Integrate the existing journal lifecycle event array returned by `admin_get_own_journal_detail` into the Kotlin journal detail contract, repository mapping and full-page Journal Detail UI; preserve immutable event history and do not change journal approval/posting behavior.
