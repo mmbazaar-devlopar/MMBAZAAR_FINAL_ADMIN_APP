@@ -2,6 +2,7 @@ package com.mmbazaar.admin.feature.ownbusiness.products.data
 
 import com.mmbazaar.admin.feature.ownbusiness.products.domain.OwnProduct
 import com.mmbazaar.admin.feature.ownbusiness.products.domain.OwnProductVariant
+import com.mmbazaar.admin.feature.ownbusiness.products.domain.OwnProductVariantHistoryEntry
 import org.json.JSONObject
 import java.math.BigDecimal
 
@@ -47,6 +48,29 @@ internal object OwnProductJsonMapper {
             isActive = row.optBoolean("is_active", false),
             version = row.optInt("version", 0)
         )
+    }
+
+    fun variantHistoryToDomain(row: JSONObject): OwnProductVariantHistoryEntry =
+        OwnProductVariantHistoryEntry(
+            variantId = row.getString("variant_id"),
+            productId = row.getString("product_id"),
+            version = row.getInt("version"),
+            eventType = row.getString("event_type"),
+            beforeState = if (row.isNull("before_state")) null else stateMap(row.getJSONObject("before_state")),
+            afterState = stateMap(row.getJSONObject("after_state")),
+            actorId = optionalString(row, "actor_id"),
+            occurredAt = row.optString("occurred_at")
+        )
+
+    private fun stateMap(value: JSONObject): Map<String, String> = buildMap {
+        val keys = value.keys()
+        while (keys.hasNext()) {
+            val key = keys.next()
+            if (!value.isNull(key)) {
+                val raw = value.get(key)
+                put(key, if (raw is JSONObject || raw is org.json.JSONArray) raw.toString() else raw.toString())
+            }
+        }
     }
 
     fun toVariantSaveRpcPayload(variant: OwnProductVariant): JSONObject =
