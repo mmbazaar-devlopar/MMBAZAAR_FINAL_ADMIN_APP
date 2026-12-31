@@ -6046,3 +6046,32 @@ Build/test/compile/lint/audit/check/verification/runtime execution নিষি�
 - **Blockers:** Server-side date/type filters and CSV filter parity remain separate future work; current screen filters are intentionally limited to loaded movement rows.
 - **Next single task:** Correct Own Inventory movement CSV truncation disclosure and audit row-count semantics so exports over the 1,000-row server limit cannot be silently represented as complete.
 - **Validation:** No build, compile, test, lint, audit, check, verification, CI/workflow or runtime execution was performed.
+
+
+## 202. Truthful Own Inventory CSV export truncation metadata
+
+- **Updated at:** 2027-01-01 (Asia/Dhaka)
+- **Status:** CODE_WRITTEN_NOT_TESTED
+- **Phase/Epic:** P1 — Own Business / Inventory / Audited Movement Export.
+- **Blueprint alignment:** Own-only inventory movement export, append-only export audit, truthful bounded-result disclosure and immutable product-level stock ledger.
+- **Implemented in this batch:**
+  - Added a Supabase migration that computes the total number of matching movement records separately from the bounded CSV page and returns row_count, total_count and an accurate truncated flag.
+  - The immutable inventory export event continues to record the number of rows actually included in the CSV; its existing 1,000-row constraint remains intact.
+  - Added a typed OwnInventoryMovementExport result and mapped the server completeness metadata in the repository.
+  - Controller captures the search query at export start and exposes exported/total row counts and truncation state.
+  - UI now displays a localized success count or an explicit warning when only the newest 1,000 matching rows were included.
+  - Export dialog copy now states that date/type screen filters are not included in the CSV and explains the 1,000-row cap.
+- **Changed files:**
+  - supabase/migrations/20270101020000_own_inventory_export_truncation_truth.sql
+  - app/src/main/java/com/mmbazaar/admin/feature/ownbusiness/inventory/domain/OwnInventoryModels.kt
+  - app/src/main/java/com/mmbazaar/admin/feature/ownbusiness/inventory/data/SupabaseOwnInventoryRepository.kt
+  - app/src/main/java/com/mmbazaar/admin/feature/ownbusiness/inventory/presentation/OwnInventoryController.kt
+  - app/src/main/java/com/mmbazaar/admin/feature/ownbusiness/inventory/presentation/OwnInventoryView.kt
+  - app/src/main/res/values/strings.xml
+  - app/src/main/res/values-bn/strings.xml
+  - docs/AGENT_PROGRESS_AND_HANDOFF_BN.md
+- **Commit SHAs:** 7767f3b878c4a354ca103dd0364743d8d7044376 (migration), 081b2ae2d38b0d09abdadd44c911cb24f5a7daa6 (domain), 945c10cbd58732080eec44932f28ab46d8d4afb3 (repository), 844e7c11c8ffc971cf1f516fa0343276f135141b (controller), cce4b7b388fd54394656e814f1c9daad883a6e53 (view), 2127f0166a4bcf7f458e35527f15e3ba56b64b82 and 4453f5040c96030ed80a9a649e4be54fce9d4e26 (English/Bengali resources).
+- **UI/UX status:** CODE_WRITTEN_NOT_TESTED. Export count/truncation disclosure is implemented; no build, migration execution, database query, runtime, visual or automated verification was performed.
+- **Blockers:** Exports remain bounded to 1,000 rows. Multi-page CSV bundling and server-side date/type export filters remain future work.
+- **Next single task:** Add an explicit product-level stock reconciliation read model that compares current product stock with the available purchase/adjustment ledger projection, clearly marks missing/incomplete source coverage, and performs no stock mutation or valuation inference.
+- **Validation:** No build, compile, test, lint, audit, check, verification, CI/workflow or runtime execution was performed.
