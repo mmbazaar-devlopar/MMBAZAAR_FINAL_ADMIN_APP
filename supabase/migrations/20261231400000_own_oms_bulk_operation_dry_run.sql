@@ -59,13 +59,15 @@ as $$
 declare v_job uuid;v_order_id text;v_index integer:=0;
         v_operation own_business.order_operations%rowtype;
         v_expected bigint;v_before jsonb;v_after jsonb;v_reason text;
-        v_eligible integer:=0;v_blocked integer:=0;v_tags text[];
+        v_eligible integer:=0;v_blocked integer:=0;v_tags text[];v_action_reason text;
 begin
  if not private.can_manage_orders() then raise exception 'Order management permission required' using errcode='42501'; end if;
  if coalesce(array_length(p_order_ids,1),0) not between 1 and 100
    or cardinality(p_order_ids)<>(select count(distinct x) from unnest(p_order_ids) x) then
    raise exception 'Select 1–100 unique Own orders' using errcode='22023';
  end if;
+ v_action_reason:=btrim(coalesce(p_payload->>'reason',''));
+ if length(v_action_reason) not between 3 and 500 then raise exception 'Bulk operation reason is required' using errcode='22023'; end if;
  if p_action not in ('assign_to_me','set_priority','replace_tags','add_tags') then
    raise exception 'Unsupported bulk action' using errcode='22023';
  end if;
@@ -165,7 +167,7 @@ begin
        where order_id=v_row.order_id;
      end if;
      insert into own_business.order_operation_events(order_id,event_type,reason,before_state,after_state)
-     values(v_row.order_id,'bulk_updated','Bulk job '||p_job_id::text||' action '||v_job.action,
+     values(v_row.order_id,'bulk_updated',coalesce(v_job.payload->>'reason','Bulk operation')||' • bulk job '||p_job_id::text||' • action '||v_job.action,
        v_row.before_state,v_row.after_state);
      update own_business.order_bulk_operation_job_rows set status='applied',updated_at=now()
        where job_id=p_job_id and row_number=v_row.row_number;
