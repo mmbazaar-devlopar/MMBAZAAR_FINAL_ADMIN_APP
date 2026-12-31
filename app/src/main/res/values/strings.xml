@@ -1665,4 +1665,5 @@ SLA: %5$s • Escalation L%6$d • v%7$d
     <string name="own_statement_ui_evidence_status_accepted">Accepted</string>
     <string name="own_statement_ui_evidence_status_rejected">Rejected</string>
     <string name="own_statement_ui_evidence_status_archived">Archived</string>
+    <string name="own_statement_ui_dispute_workflow_event">%1$s • %2$s • %3$s</string>
 </resources>
