@@ -489,7 +489,7 @@ class OwnReportsController(
             selectedDeliveryExportId = exportId,
             deliveryHistory = if (sameExport) previous.deliveryHistory else emptyList(),
             deliveryHistoryNextCursor = if (sameExport) previous.deliveryHistoryNextCursor else null,
-            deliveryHistoryStale = sameExport && previous.deliveryHistory.isNotEmpty()
+            deliveryHistoryStale = cursor == null && sameExport && previous.deliveryHistory.isNotEmpty()
         )
         scope.launch {
             try {
@@ -524,7 +524,8 @@ class OwnReportsController(
                 mutableState.value = mutableState.value.copy(
                     deliveryHistoryLoading = false,
                     deliveryHistoryError = failure.message ?: "Own Reports delivery history could not be loaded.",
-                    deliveryHistoryStale = mutableState.value.deliveryHistory.isNotEmpty()
+                    deliveryHistoryStale = if (cursor == null) mutableState.value.deliveryHistory.isNotEmpty()
+                        else mutableState.value.deliveryHistoryStale
                 )
             }
         }
@@ -538,7 +539,7 @@ class OwnReportsController(
         mutableState.value = previous.copy(
             exportHistoryLoading = true,
             exportHistoryError = null,
-            exportHistoryStale = previous.exportHistory.isNotEmpty()
+            exportHistoryStale = if (cursor == null) previous.exportHistory.isNotEmpty() else previous.exportHistoryStale
         )
         scope.launch {
             try {
@@ -563,7 +564,8 @@ class OwnReportsController(
                 mutableState.value = mutableState.value.copy(
                     exportHistoryLoading = false,
                     exportHistoryError = failure.message ?: "Own Reports export history could not be loaded.",
-                    exportHistoryStale = cursor == null && mutableState.value.exportHistory.isNotEmpty()
+                    exportHistoryStale = if (cursor == null) mutableState.value.exportHistory.isNotEmpty()
+                        else mutableState.value.exportHistoryStale
                 )
             }
         }
