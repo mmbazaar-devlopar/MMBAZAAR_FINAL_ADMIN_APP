@@ -6133,3 +6133,41 @@ Build/test/compile/lint/audit/check/verification/runtime execution নিষি�
 - **UI/UX status:** CODE_WRITTEN_NOT_TESTED. Preview and fallback/download actions are implemented; no build, compile, test, lint, audit, check, verification, CI/workflow or runtime execution was performed.
 - **Blockers:** No external business policy blocker recorded. Preview intentionally supports only JPEG, PNG, WebP and PDF up to 8 MB; other evidence remains downloadable.
 - **Next single task:** Inspect the Own Inventory product-level current-stock and purchase/adjustment ledger source contracts, then implement a read-only reconciliation projection that reports source coverage gaps without mutating stock or inferring valuation.
+
+
+## 205. Own Inventory read-only product-level stock reconciliation
+
+- **Updated at:** 2027-01-01 (Asia/Dhaka)
+- **Status:** CODE_WRITTEN_NOT_TESTED
+- **Phase/Epic:** P1 — Own Business / Inventory / Stock Reconciliation.
+- **Blueprint alignment:** Product-level current-stock visibility, canonical Own purchase/adjustment ledger lineage, truthful incomplete-source disclosure and strict non-mutating reconciliation.
+- **Implemented in this batch:**
+  - Added authenticated admin_get_own_inventory_reconciliation read model over own_business.products, own_business.inventory_purchases and own_business.inventory_adjustments.
+  - The projection reports per-product current stock, purchase count/latest purchase time, adjustment count/latest adjustment stock snapshot/time and a conservative reconciliation status.
+  - Explicit statuses distinguish latest adjustment anchor match, stock mismatch, missing adjustment anchor and a purchase newer than the latest adjustment (therefore inconclusive).
+  - Every product is explicitly marked opening_balance_verified=false; the report never treats a latest adjustment match as proof of complete ledger coverage.
+  - Added summary counts and product-level detail rows to the Own Inventory screen, including manual refresh, loading/error states and English/Bengali copy.
+  - Repository access uses the existing authenticated Supabase gateway and a permission-checked SECURITY DEFINER read-only RPC.
+  - No stock, purchase, adjustment, valuation, or ledger data is mutated; no opening balance or purchase stock transition is inferred.
+- **Changed files:**
+  - supabase/migrations/20270101030000_own_inventory_read_only_reconciliation.sql
+  - app/src/main/java/com/mmbazaar/admin/feature/ownbusiness/inventory/domain/OwnInventoryModels.kt
+  - app/src/main/java/com/mmbazaar/admin/feature/ownbusiness/inventory/data/SupabaseOwnInventoryRepository.kt
+  - app/src/main/java/com/mmbazaar/admin/feature/ownbusiness/inventory/presentation/OwnInventoryController.kt
+  - app/src/main/java/com/mmbazaar/admin/feature/ownbusiness/inventory/presentation/OwnInventoryView.kt
+  - app/src/main/java/com/mmbazaar/admin/OwnBusinessWorkspaceActivity.kt
+  - app/src/main/res/values/strings.xml
+  - app/src/main/res/values-bn/strings.xml
+  - docs/AGENT_PROGRESS_AND_HANDOFF_BN.md
+- **Commit SHAs:**
+  - fc202389df2f3567ddc5a51ec1c161e3d57adf7e (read-only SQL projection)
+  - 0c257ee1ab4ee9ae6413927b80131f511470f227 (domain contract)
+  - 1a0fe419374afd6d7542f59086b6c56ed30f9ac7 (authenticated repository)
+  - 7ba72a005e09c1c3a4dd39500d8d71bc64c3459d and 6ff663a53d1df6a252ad9f72b92d5d004a301153 (controller state and refresh lifecycle)
+  - 3b73da7b9cbbd97c350d6ad6519bbd40ced2b7a3 (reconciliation UI)
+  - ab2bbb4e79c67b285f9ba72f63d605081dcc72ce (Activity wiring)
+  - 68f9de151269ae988357e7acfc10af1932d5f1c7 and c3ead284a3c38931ae97f91e6c9ceb242f16fdcb (English/Bengali resources)
+  - Progress handoff commit: pending.
+- **UI/UX status:** CODE_WRITTEN_NOT_TESTED. Read-only reconciliation panel, per-product statuses, conservative source coverage disclosure and localized refresh/error states are implemented. No build, compile, test, lint, migration execution, database query, audit, check, verification, CI/workflow or runtime execution was performed.
+- **Known limitations:** Purchase rows do not contain stock-before/stock-after snapshots and the canonical history does not establish a trusted opening balance. Accordingly, the report marks opening balance unverified for every product; a matching latest adjustment anchor is not represented as full ledger reconciliation.
+- **Next single task:** Inspect the Own Inventory movement RPC and export RPC contracts for server-side date/type filtering parity, then implement bounded server-side filters with export audit metadata that exactly describes the applied filter set.
