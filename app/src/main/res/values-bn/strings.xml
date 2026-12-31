@@ -2165,4 +2165,11 @@ SLA: %5$s • Escalation L%6$d • সংস্করণ %7$d
     <string name="own_reports_cleanup_alerts_loading_for_filter">%1$s এবং %2$s severity-এর cleanup alert লোড হচ্ছে…</string>
     <string name="own_reports_cleanup_alerts_filtered_empty">%1$s এবং %2$s severity-এর কোনো cleanup alert পাওয়া যায়নি।</string>
     <string name="own_reports_cleanup_alerts_retry">Alert লোড করতে আবার চেষ্টা করুন</string>
+    <string name="own_reports_cleanup_alert_from_date">শুরু: %1$s</string>
+    <string name="own_reports_cleanup_alert_to_date">শেষ: %1$s</string>
+    <string name="own_reports_cleanup_alert_clear_dates">Alert date filter মুছুন</string>
+    <string name="own_reports_cleanup_alert_invalid_dates">শুরুর তারিখ শেষের তারিখের পরে হতে পারবে না।</string>
+    <string name="own_reports_cleanup_alert_run_status_filter">সংশ্লিষ্ট cleanup run-এর অবস্থা</string>
+    <string name="own_reports_filter_completed">সম্পন্ন</string>
+    <string name="own_reports_filter_failed">ব্যর্থ</string>
 </resources>
