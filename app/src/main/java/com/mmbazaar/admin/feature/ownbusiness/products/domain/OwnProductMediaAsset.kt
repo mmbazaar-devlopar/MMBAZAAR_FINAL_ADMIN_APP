@@ -24,3 +24,15 @@ data class OwnProductMediaAsset(
     val scanStatus: String,
     val uploadedAt: String
 )
+
+data class OwnProductMediaScanEvent(
+    val assetId: String,
+    val productId: String,
+    val scannerJobId: String,
+    val scannerProvider: String,
+    val scannerVersion: String?,
+    val sha256: String,
+    val verdict: String,
+    val detailCode: String?,
+    val occurredAt: String
+)
