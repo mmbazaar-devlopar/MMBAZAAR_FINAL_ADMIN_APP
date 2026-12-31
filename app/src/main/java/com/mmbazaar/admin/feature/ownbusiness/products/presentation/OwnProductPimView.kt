@@ -43,6 +43,7 @@ class OwnProductPimView(
         fun onApplyCsvImport(categoryId: String, mode: String)
         fun onOpenCsvImportJob(categoryId: String, jobId: String)
         fun onCancelCsvImportJob(categoryId: String, jobId: String)
+        fun onCorrectCsvImportRow(categoryId: String, jobId: String, rowNumber: Int, productId: String)
         fun onSaveMedia(value: OwnProductMedia)
         fun onUploadAsset(mediaId: String)
         fun onOpenAsset(assetId: String)
@@ -384,8 +385,27 @@ class OwnProductPimView(
         )
         state.csvJobRows.filter { it.status in setOf("invalid", "failed", "conflict") }.forEach { row ->
             csvImportRows.addView(label(
-                "Row ${row.rowNumber} • ${row.productId ?: "no product_id"} • ${row.status}: ${row.errors.joinToString("; ")}",
+                "Row ${row.rowNumber} • ${row.productId ?: "no product_id"} • ${row.status} • identity ${row.identityStatus ?: "unavailable"}: ${row.errors.joinToString("; ")}",
                 11f, AdminDesignTokens.Status.error
+            ), spaced())
+            if (state.csvImportJob?.status == "previewed" && state.csvImportJob.nextOffset == 0) {
+                val productIdInput = field("সঠিক Own product ID দিন").apply {
+                    setText(row.identityCandidateProductIds.singleOrNull().orEmpty())
+                }
+                csvImportRows.addView(productIdInput, spaced())
+                csvImportRows.addView(button("এই row-এর product match সংশোধন করুন") {
+                    val jobId = state.csvImportJob?.id ?: return@button
+                    actions.onCorrectCsvImportRow(
+                        templateCategoryId.text.toString().trim(), jobId,
+                        row.rowNumber, productIdInput.text.toString()
+                    )
+                }, spaced())
+            }
+        }
+        state.csvImportJob?.mappingSnapshot?.takeIf(Map<String, String>::isNotEmpty)?.let { mapping ->
+            csvImportRows.addView(label(
+                "Saved mapping • " + mapping.entries.joinToString(" • ") { "${it.key} → ${it.value}" },
+                11f, AdminDesignTokens.light.textSecondary
             ), spaced())
         }
         csvImportJobsView.removeAllViews()
