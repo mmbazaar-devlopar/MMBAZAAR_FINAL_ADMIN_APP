@@ -83,6 +83,7 @@ class OwnBusinessWorkspaceActivity : ScopedPreferencesActivity() {
     private var pendingOrderAttachmentDownload: OwnOrderAttachmentDownload? = null
     private var pendingOwnOrderExportCsv: String? = null
     private var pendingStatementDisputeManifest: String? = null
+    private var pendingOwnInventoryExportCsv: String? = null
     private var inventoryView: OwnInventoryView? = null
     private var purchaseView: OwnPurchaseView? = null
     private var procurementView: OwnProcurementView? = null
@@ -537,6 +538,17 @@ class OwnBusinessWorkspaceActivity : ScopedPreferencesActivity() {
                 inventoryController.adjustStock(productId, delta, reason)
             override fun onLoadMoreMovements() = inventoryController.loadMoreMovements()
             override fun onLoadProductVariants(productId: String) = inventoryController.loadProductVariantReferences(productId)
+            override fun onExportMovements(reason: String) {
+                inventoryController.exportMovements(reason) { csv ->
+                    pendingOwnInventoryExportCsv = csv
+                    val intent = Intent(Intent.ACTION_CREATE_DOCUMENT).apply {
+                        addCategory(Intent.CATEGORY_OPENABLE)
+                        type = "text/csv"
+                        putExtra(Intent.EXTRA_TITLE, "own-inventory-movements.csv")
+                    }
+                    startActivityForResult(intent, REQUEST_OWN_INVENTORY_EXPORT)
+                }
+            }
         })
         inventoryView = view
         body.addView(view, fill())
@@ -1276,6 +1288,22 @@ class OwnBusinessWorkspaceActivity : ScopedPreferencesActivity() {
                     }
                 }
             }
+            REQUEST_OWN_INVENTORY_EXPORT -> {
+                val csv = pendingOwnInventoryExportCsv ?: return
+                pendingOwnInventoryExportCsv = null
+                scope.launch {
+                    try {
+                        withContext(Dispatchers.IO) {
+                            contentResolver.openOutputStream(uri, "wt")?.use { output ->
+                                output.write(csv.toByteArray(Charsets.UTF_8))
+                            } ?: throw IllegalStateException("Inventory CSV file তৈরি করা যায়নি।")
+                        }
+                        notice.text = "Audited Own inventory movement CSV সংরক্ষিত হয়েছে।"
+                    } catch (failure: Exception) {
+                        notice.text = failure.message ?: "Inventory CSV সংরক্ষণ করা যায়নি।"
+                    }
+                }
+            }
             REQUEST_STATEMENT_DISPUTE_MANIFEST -> {
                 val manifest = pendingStatementDisputeManifest ?: return
                 pendingStatementDisputeManifest = null
@@ -1423,5 +1451,6 @@ class OwnBusinessWorkspaceActivity : ScopedPreferencesActivity() {
         const val REQUEST_OWN_ORDER_ATTACHMENT_DOWNLOAD = 4113
         const val REQUEST_OWN_ORDER_EXPORT = 4114
         const val REQUEST_STATEMENT_DISPUTE_MANIFEST = 4115
+        const val REQUEST_OWN_INVENTORY_EXPORT = 4116
     }
 }
