@@ -3626,3 +3626,29 @@ Build/test/compile/lint/audit/check/verification/runtime execution নিষি�
 - **Blockers / approvals:** No blocker for product-ID based durable import. Cancellation stops future batches only and does not reverse previously committed partial batches. Atomic mode is capped at 100 rows. No import job was created or applied in production.
 - **Next single task:** Implement Own PIM CSV mapping and identity resolution: SKU/barcode/variant-to-product mapping, user-reviewed column mapping, preview of duplicate/ambiguous product matches, downloadable category import template and explicit conflict policy.
 - **Validation:** No build, compile, test, lint, audit, check, verification, CI/workflow or runtime execution was performed. Status remains CODE_WRITTEN_NOT_TESTED.
+
+
+## 117. Own PIM CSV identity resolution foundation
+
+- **Updated at:** 2026-12-31 17:22 +06:00 (Asia/Dhaka)
+- **Status:** CODE_WRITTEN_NOT_TESTED
+- **Phase/Epic:** Own Business only — PIM / CSV identity mapping and product resolution.
+- **Blueprint alignment:** Own product catalogue ownership, variant registry, import traceability and three-business data isolation.
+- **Implemented in this batch:**
+  - Added a read-only, authenticated Own-scoped identity resolver RPC for canonical Own product ID, variant ID, SKU, barcode, variant SKU and variant barcode.
+  - Resolver intersects all supplied identifiers per row; returns matched, ambiguous, conflict, not_found or missing_identifier without mutating product or variant records.
+  - Product and variant candidates are constrained to the selected Own category and Own ownership; inactive variants are excluded.
+  - Added typed Android identity-match result model and repository contract.
+  - Connected the Supabase repository adapter to the new RPC with bounded 100-row requests and structured candidate/result mapping.
+- **Changed/created files:**
+  - `supabase/migrations/20261231300000_own_pim_import_identity_resolution.sql`
+  - `app/src/main/java/com/mmbazaar/admin/feature/ownbusiness/products/domain/OwnProductPim.kt`
+  - `app/src/main/java/com/mmbazaar/admin/feature/ownbusiness/products/domain/OwnProductRepository.kt`
+  - `app/src/main/java/com/mmbazaar/admin/feature/ownbusiness/products/data/SupabaseOwnProductRepository.kt`
+  - `docs/AGENT_PROGRESS_AND_HANDOFF_BN.md`
+- **Commits:** `a8e7045226fd8a1aa8893bb3fb7707520430c155`, `d1c9866bd3bf08ea676ff602d9681c96f43687eb`, `45ea71ce4c56547e16609ead60548f232c45f6c0`, `edfc5451a18cd46a55126d331be92e74dce12ecd`, `1ecee9ebcf2b2dc241f844f6cdb5481d74a1e2a6`
+- **UI/UX status:** BACKEND_CONTRACT_ONLY. Identity resolver is exposed to the Own PIM repository; no user-reviewed mapping screen or import flow wiring has been added in this batch.
+- **Remaining work:** CSV parser still requires `product_id`; add arbitrary-header parsing, user-reviewed mapping of columns to product/variant identifiers and attribute keys, resolution preview with ambiguous/conflict row details, and durable job creation using resolved product IDs. Add category CSV template export.
+- **Blockers / approvals:** None. No product, variant, stock, order or finance record was changed. No Supabase migration was executed.
+- **Next single task:** Implement the Own PIM CSV mapping wizard end-to-end: parse arbitrary unique headers, map each header to one supported Own identity field or category attribute, preview identity resolution and row-level conflicts, then create/resume the existing durable import job only from reviewed mappings. Add category-specific template export. Do not run build/test/check/audit/verification.
+- **Validation:** No build, compile, test, lint, audit, check, verification, CI/workflow or runtime execution was performed. Status remains CODE_WRITTEN_NOT_TESTED.
