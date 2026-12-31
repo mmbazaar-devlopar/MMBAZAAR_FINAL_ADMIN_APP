@@ -44,6 +44,7 @@ interface OwnProductRepository : OwnProductDirectory {
     suspend fun previewOwnProductMerge(sourceProductId: String, targetProductId: String): OwnProductMergePreview
     suspend fun mergeOwnProducts(sourceProductId: String, targetProductId: String, reason: String): OwnProductMergeResult
     suspend fun fetchOwnProductVariantIdentityDiagnostics(categoryId: String): OwnProductVariantIdentityDiagnostics
+    suspend fun searchOwnProductVariantIdentityCandidates(categoryId: String, query: String, limit: Int): List<OwnProductVariantIdentityCandidate>
     suspend fun fetchOwnProductMergeHistory(categoryId: String, limit: Int): List<OwnProductMergeHistoryEntry>
     suspend fun fetchPimImportJobs(categoryId: String, limit: Int): List<OwnProductPimImportJob>
     suspend fun fetchPimImportJobRows(jobId: String): List<OwnProductPimImportJobRow>
