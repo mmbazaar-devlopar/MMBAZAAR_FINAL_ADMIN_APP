@@ -4939,3 +4939,38 @@ Build/test/compile/lint/audit/check/verification/runtime execution নিষি�
 - **Blockers / approvals:** No blocker for aggregate reporting. The report does not calculate refundable balance, recognize refund expense, or infer inventory value adjustment from QC acceptance alone.
 - **Next single task:** Implement audited Own Reports CSV export with explicit date range, report type, requester/reason, immutable export event and bounded server-side data projection; keep customer PII excluded and preserve the report's accounting caveats in the exported file.
 - **Validation:** No build, compile, test, lint, audit, check, verification, CI/workflow or runtime execution was performed.
+
+
+## 160. Own Reports audited CSV export — immutable export event and scoped file sharing
+
+- **Updated at:** 2026-12-31 22:47 +06:00 (Asia/Dhaka)
+- **Status:** CODE_WRITTEN_NOT_TESTED
+- **Phase/Epic:** Own Business / Reports & Analytics / Audited Export.
+- **Blueprint alignment:** Master Blueprint Sections 18 and 38.5 — report export, actor/reason traceability, bounded report scope and secure file delivery.
+- **Implemented in this batch:**
+  - Added private own_reports_export_events with immutable update/delete protection, request idempotency, actor, report type, date range, mandatory reason, CSV SHA-256 and row count.
+  - Added permission-gated admin_create_own_reports_export_audit RPC. Backend enforces Own order, product and finance access, a maximum 367-day period, a 3–500 character reason, a 64-character SHA-256 and a bounded CSV row count.
+  - Added Own Reports export audit domain contract and Supabase repository adapter.
+  - Added CSV generation from the already-loaded aggregate-only Own Reports snapshot. Export includes operational metrics, source status counts and explicit accounting/privacy caveats; customer PII and free-text fields are excluded.
+  - Added formula-injection-safe CSV cell escaping and SHA-256 content hashing before audit submission.
+  - Added a mandatory export reason dialog and audit ID feedback in the Reports UI.
+  - Added a cache-scoped FileProvider path and share intent for the generated CSV. The CSV is shared only after the server confirms the immutable audit event.
+  - Export event records the report hash and row count; it does not claim the server generated or independently validated the client file contents.
+- **Changed files:**
+  - supabase/migrations/20261231560000_own_reports_export_audit.sql
+  - app/src/main/java/com/mmbazaar/admin/feature/ownbusiness/reports/domain/OwnReportsExport.kt
+  - app/src/main/java/com/mmbazaar/admin/feature/ownbusiness/reports/data/SupabaseOwnReportsExportRepository.kt
+  - app/src/main/java/com/mmbazaar/admin/feature/ownbusiness/reports/presentation/OwnReportsController.kt
+  - app/src/main/java/com/mmbazaar/admin/feature/ownbusiness/reports/presentation/OwnReportsView.kt
+  - app/src/main/java/com/mmbazaar/admin/AdminApplication.kt
+  - app/src/main/java/com/mmbazaar/admin/OwnBusinessWorkspaceActivity.kt
+  - app/src/main/AndroidManifest.xml
+  - app/src/main/res/xml/file_paths.xml
+  - app/src/main/res/values/strings.xml
+  - app/src/main/res/values-bn/strings.xml
+  - docs/AGENT_PROGRESS_AND_HANDOFF_BN.md
+- **Commit SHAs:** 0e0de13f418db261ed42e79b93ba16d9e3409dcf, 9a3f384aae3f5c8fa3c0bae486f15b79f112321b, 95d8b9f83dc5ac6a75bf69ed077d0ecb1eac9846, 624d872d2290cbdc1cc32029596881566b3e4e3e, 54ae7181b5a783fbdcd68eee84c7957eb18a4014, 93c677ad4e6788b17b605bc6f15e3cb5af773bbf, 3a038fc221affecd46343e1acbd2a5de59a89d6a, 00ca0483d154d72c8084b9b07fbf5511774c3bfe, 76a731244cce7a6063cd2847fbf5f724861594a1, 4c3406645761db4303722a74573c79db6c21b11b, f30f788844c4f0b21bb6f1147fca87ce119b0e5e, aa72c1ae2373033b0b983f745a7bd1365b1ffd00.
+- **UI/UX status:** CODE_WRITTEN_NOT_TESTED. CSV export requires a user-entered reason and displays the audit ID; file sharing uses a non-exported cache-scoped FileProvider.
+- **Blockers / approvals:** No blocker for aggregate-only export. Server records the supplied file hash and metadata but does not independently recompute the CSV. A future server-rendered export can replace client generation if required.
+- **Next single task:** Add an Own Reports export audit history screen with actor, reason, period, report type, hash prefix and timestamp; keep access admin-only and provide no edit/delete operation.
+- **Validation:** No build, compile, test, lint, audit, check, verification, CI/workflow or runtime execution was performed.
