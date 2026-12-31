@@ -12,6 +12,7 @@ import android.text.Editable
 import android.text.TextWatcher
 import android.view.View
 import android.widget.Button
+import android.widget.CheckBox
 import android.widget.EditText
 import android.widget.HorizontalScrollView
 import android.widget.LinearLayout
@@ -49,6 +50,10 @@ class OwnOrdersView(
         fun setOrderSla(orderId: String, dueAt: String, expectedVersion: Long, reason: String)
         fun escalateOrderSla(orderId: String, expectedVersion: Long, reason: String)
         fun resolveOrderSla(orderId: String, resolved: Boolean, expectedVersion: Long, reason: String)
+        fun selectOrderForBulk(orderId: String, selected: Boolean)
+        fun clearBulkSelection()
+        fun previewBulkOperation(action: String, payload: Map<String, String>)
+        fun applyBulkOperation(jobId: String)
     }
 
     private val content = LinearLayout(context).apply {
@@ -61,6 +66,7 @@ class OwnOrdersView(
     private val filters = LinearLayout(context).apply { orientation = LinearLayout.HORIZONTAL }
     private val rows = LinearLayout(context).apply { orientation = LinearLayout.VERTICAL }
     private val slaQueueView = LinearLayout(context).apply { orientation = LinearLayout.VERTICAL }
+    private val bulkPreviewView = LinearLayout(context).apply { orientation = LinearLayout.VERTICAL }
     private val loadMoreButton = button("আরও অর্ডার লোড করুন") { actions.loadMore() }
     private var currentState = OwnOrdersState()
 
@@ -101,6 +107,27 @@ class OwnOrdersView(
             addView(button("Resolved") { actions.loadOrderSlaQueue("resolved") })
         }, spaced())
         content.addView(slaQueueView, spaced())
+        content.addView(label("Bulk order operations • dry-run required", 13f, INK, true), spaced())
+        content.addView(button("Preview assign selected to me") {
+            actions.previewBulkOperation("assign_to_me", emptyMap())
+        }, spaced())
+        content.addView(button("Preview priority update") {
+            val priorities = arrayOf("low", "normal", "high", "urgent")
+            AlertDialog.Builder(context).setTitle("Bulk priority")
+                .setItems(priorities) { _, index ->
+                    actions.previewBulkOperation("set_priority", mapOf("priority" to priorities[index]))
+                }.setNegativeButton("Cancel", null).show()
+        }, spaced())
+        content.addView(button("Preview replace tags") {
+            val tags = EditText(context).apply { hint = "Comma separated tags" }
+            AlertDialog.Builder(context).setTitle("Bulk tags").setView(tags)
+                .setNegativeButton("Cancel", null)
+                .setPositiveButton("Preview") { _, _ ->
+                    actions.previewBulkOperation("replace_tags", mapOf("tags" to tags.text.toString()))
+                }.show()
+        }, spaced())
+        content.addView(button("Clear bulk selection") { actions.clearBulkSelection() }, spaced())
+        content.addView(bulkPreviewView, spaced())
         content.addView(button("লোড হওয়া Own orders CSV শেয়ার") { shareOrders() }, spaced())
         content.addView(rows, spaced())
         addView(content)
@@ -129,6 +156,30 @@ class OwnOrdersView(
         addFilter("সব", "all", state.selectedStatus)
         state.availableStatuses.forEach { value -> addFilter(value, value, state.selectedStatus) }
 
+        bulkPreviewView.removeAllViews()
+        bulkPreviewView.addView(label(
+            "Selected: ${state.selectedOrderIds.size}/100",
+            12f, INK, true
+        ))
+        state.bulkOperationError?.let { bulkPreviewView.addView(label(it, 11f, DANGER)) }
+        if (state.bulkOperationLoading) bulkPreviewView.addView(label("Bulk dry-run/apply চলছে…", 11f, MUTED))
+        state.bulkOperationJob?.let { job ->
+            bulkPreviewView.addView(label(
+                "Bulk job ${job.id} • ${job.action} • ${job.status} • eligible ${job.eligibleRows} • blocked ${job.blockedRows} • applied ${job.appliedRows} • failed ${job.failedRows}",
+                12f, INK, true
+            ))
+            job.rows.forEach { row ->
+                bulkPreviewView.addView(label(
+                    "Row ${row.rowNumber} • #${row.orderId} • ${row.status} • ${row.reason} ${row.error}",
+                    11f, if (row.status in setOf("blocked", "failed")) DANGER else MUTED
+                ))
+            }
+            if (job.status == "previewed" && job.eligibleRows > 0) {
+                bulkPreviewView.addView(button("Confirm and apply ${job.eligibleRows} eligible rows") {
+                    actions.applyBulkOperation(job.id)
+                })
+            }
+        }
         slaQueueView.removeAllViews()
         if (state.slaQueueLoading) {
             slaQueueView.addView(label("SLA queue লোড হচ্ছে…", 11f, MUTED))
@@ -178,6 +229,14 @@ class OwnOrdersView(
         background = rounded(Color.WHITE, dp(15))
         setPadding(dp(14), dp(12), dp(14), dp(12))
         addView(label("Order #${order.id}", 16f, INK, true))
+        val selection = CheckBox(context).apply {
+            text = "Select for bulk operation"
+            isChecked = currentState.selectedOrderIds.contains(order.id)
+        }
+        selection.setOnCheckedChangeListener { _, checked ->
+            actions.selectOrderForBulk(order.id, checked)
+        }
+        addView(selection)
         addView(label(order.customerName.ifBlank { "নাম উল্লেখ নেই" }, 14f, INK))
         addView(label("${order.phone} • ${order.status}", 12f, MUTED))
         addView(label("${order.itemCount} ইউনিট • ${money(order.totalAmount)}", 14f, INK, true))
