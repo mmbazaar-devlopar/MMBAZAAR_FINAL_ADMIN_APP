@@ -58,6 +58,22 @@ class SupabaseOwnAccountingRepository(
         }
     }
 
+    override suspend fun fetchPeriodReopenRequests(): List<OwnPeriodReopenRequest> {
+        val rows = JSONArray(callJson("/rest/v1/rpc/admin_get_own_accounting_period_reopen_requests", JSONObject()))
+        return buildList {
+            for (i in 0 until rows.length()) {
+                val row = rows.optJSONObject(i) ?: continue
+                val id = row.optString("id").trim()
+                if (id.isBlank()) continue
+                add(OwnPeriodReopenRequest(
+                    id, row.optString("period_id"), row.optString("period_code"),
+                    row.optString("period_name"), row.optString("status"),
+                    row.optString("reason"), row.optString("requested_by"), row.optString("created_at")
+                ))
+            }
+        }
+    }
+
     override suspend fun createPeriod(code: String, name: String, startsOn: String, endsOn: String): String =
         scalar("/rest/v1/rpc/admin_create_own_accounting_period", JSONObject()
             .put("p_period_code", code.trim()).put("p_period_name", name.trim())
