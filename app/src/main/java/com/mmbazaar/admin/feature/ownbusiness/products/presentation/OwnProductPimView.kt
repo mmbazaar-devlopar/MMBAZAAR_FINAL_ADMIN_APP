@@ -6,6 +6,9 @@ import android.graphics.Typeface
 import android.graphics.drawable.GradientDrawable
 import android.view.View
 import android.widget.Button
+import android.widget.CheckBox
+import android.widget.ArrayAdapter
+import android.widget.Spinner
 import android.widget.EditText
 import android.widget.LinearLayout
 import android.widget.ScrollView
@@ -27,6 +30,9 @@ class OwnProductPimView(
         fun onSaveDefinition(value: OwnProductAttributeDefinition)
         fun onSaveValues(values: Map<String, String>)
         fun onSaveTemplate(value: OwnProductAttributeTemplate)
+        fun onSelectTemplateCategory(categoryId: String)
+        fun onPreviewTemplateImpact(categoryId: String, requiredIds: List<String>)
+        fun onLoadIncompleteProducts(categoryId: String, search: String, append: Boolean)
         fun onSaveMedia(value: OwnProductMedia)
         fun onUploadAsset(mediaId: String)
         fun onOpenAsset(assetId: String)
@@ -46,7 +52,11 @@ class OwnProductPimView(
     private val attributeType = field("Type: text / number / boolean / choice / multi_choice")
     private val allowedValues = field("Allowed values, comma separated (choice types)")
     private val categoryId = field("Category ID (blank = all Own categories)")
-    private val templateCategoryId = field("Template category ID")
+    private val templateCategoryId = field("Template category ID").apply { visibility = View.GONE }
+    private val templateCategorySpinner = Spinner(context)
+    private val templateAttributeChoices = LinearLayout(context).apply { orientation = LinearLayout.VERTICAL }
+    private val incompleteSearch = field("অসম্পূর্ণ পণ্য খুঁজুন")
+    private val incompleteList = LinearLayout(context).apply { orientation = LinearLayout.VERTICAL }
     private val templateName = field("Template name")
     private val templateDescription = field("Template description")
     private val templateRequiredIds = field("Required attribute IDs, comma separated")
@@ -64,6 +74,9 @@ class OwnProductPimView(
     private var editingDefinition: OwnProductAttributeDefinition? = null
     private var editingMedia: OwnProductMedia? = null
     private var editingTemplate: OwnProductAttributeTemplate? = null
+    private val selectedTemplateAttributeIds = linkedSetOf<String>()
+    private var suppressTemplateCategoryChanges = false
+    private var boundCategories: List<com.mmbazaar.admin.feature.ownbusiness.products.domain.OwnProductCategory> = emptyList()
 
     init {
         isFillViewport = true
@@ -82,9 +95,18 @@ class OwnProductPimView(
 
         content.addView(sectionTitle("Category template & completeness"), spaced())
         content.addView(label("Category-specific required attribute template. Attribute IDs are shown in the dictionary above.", 13f, AdminDesignTokens.light.textSecondary))
-        listOf(templateCategoryId, templateName, templateDescription, templateRequiredIds).forEach { content.addView(it, spaced()) }
+        content.addView(templateCategorySpinner, spaced())
+        content.addView(templateCategoryId, spaced())
+        listOf(templateName, templateDescription).forEach { content.addView(it, spaced()) }
+        content.addView(label("Required attributes", 14f, AdminDesignTokens.light.textPrimary, true), spaced())
+        content.addView(templateAttributeChoices, spaced())
+        content.addView(templateRequiredIds, spaced())
+        content.addView(button("Impact preview") { previewTemplateImpact() }, spaced())
         content.addView(button("Category template সংরক্ষণ") { saveTemplate() }, spaced())
         content.addView(label("Completeness score", 15f, AdminDesignTokens.light.textPrimary, true), spaced())
+        content.addView(incompleteSearch, spaced())
+        content.addView(button("অসম্পূর্ণ Own products দেখুন") { loadIncomplete(false) }, spaced())
+        content.addView(incompleteList, spaced())
         content.addView(sectionTitle("২. Product attributes"), spaced())
         content.addView(label("প্রতিটি field-এর type ও required rule অনুযায়ী মান দিন। ফাঁকা optional value মুছে যাবে।", 13f, AdminDesignTokens.light.textSecondary))
         content.addView(values, spaced())
@@ -95,6 +117,19 @@ class OwnProductPimView(
         listOf(mediaUrl, mediaType, mediaAlt, mediaSource, mediaRights, rightsReference, rightsExpiry, mediaOrder).forEach { content.addView(it, spaced()) }
         content.addView(button("Media metadata যোগ করুন") { saveMedia() }, spaced())
         content.addView(mediaList, spaced())
+        templateCategorySpinner.onItemSelectedListener = object : android.widget.AdapterView.OnItemSelectedListener {
+            override fun onNothingSelected(parent: android.widget.AdapterView<*>?) = Unit
+            override fun onItemSelected(parent: android.widget.AdapterView<*>?, view: View?, position: Int, id: Long) {
+                if (suppressTemplateCategoryChanges) return
+                val category = boundCategories.getOrNull(position) ?: return
+                if (templateCategoryId.text.toString() != category.id) {
+                    editingTemplate = null
+                    selectedTemplateAttributeIds.clear()
+                    templateCategoryId.setText(category.id)
+                    actions.onSelectTemplateCategory(category.id)
+                }
+            }
+        }
         addView(content)
     }
 
@@ -118,12 +153,40 @@ class OwnProductPimView(
         }
         status.setTextColor(if (state.error != null || state.permissionDenied) AdminDesignTokens.Status.error else AdminDesignTokens.light.textSecondary)
         content.isEnabled = !state.saving
+        boundCategories = state.categories
+        suppressTemplateCategoryChanges = true
+        templateCategorySpinner.adapter = ArrayAdapter(
+            context, android.R.layout.simple_spinner_dropdown_item,
+            state.categories.map { it.name }
+        )
+        val selectedCategoryIndex = state.categories.indexOfFirst { it.id == state.selectedTemplateCategoryId }
+        if (selectedCategoryIndex >= 0) templateCategorySpinner.setSelection(selectedCategoryIndex)
+        suppressTemplateCategoryChanges = false
         definitions.removeAllViews()
         values.removeAllViews()
         mediaList.removeAllViews()
         valueInputs.clear()
         val snapshot = state.snapshot ?: return
 
+        templateAttributeChoices.removeAllViews()
+        val templateDefinitionIds = state.templateDefinitions.map(OwnProductAttributeDefinition::id).toSet()
+        selectedTemplateAttributeIds.retainAll(templateDefinitionIds)
+        state.templateDefinitions.forEach { definition ->
+            val checkbox = CheckBox(context).apply {
+                text = "${definition.displayName} • ${definition.key}"
+                minHeight = dp(48)
+                isChecked = definition.id in selectedTemplateAttributeIds
+                setOnCheckedChangeListener { _, checked ->
+                    if (checked) selectedTemplateAttributeIds.add(definition.id)
+                    else selectedTemplateAttributeIds.remove(definition.id)
+                    templateRequiredIds.setText(selectedTemplateAttributeIds.joinToString(","))
+                }
+            }
+            templateAttributeChoices.addView(checkbox, spaced())
+        }
+        if (state.templateDefinitions.isEmpty()) {
+            templateAttributeChoices.addView(label("এই category-তে active attribute definition নেই। আগে dictionary-তে attribute তৈরি করুন।", 12f, AdminDesignTokens.light.textSecondary))
+        }
         if (snapshot.definitions.isEmpty()) {
             definitions.addView(label("এখনো কোনো attribute definition নেই। উপরের ফর্ম দিয়ে তৈরি করুন।", 13f, AdminDesignTokens.light.textSecondary))
         } else snapshot.definitions.forEach { definition ->
@@ -152,11 +215,38 @@ class OwnProductPimView(
         }
         if (snapshot.definitions.isEmpty()) values.addView(label("Attribute তৈরি হওয়ার পর এখানে product-specific value field দেখা যাবে।", 13f, AdminDesignTokens.light.textSecondary))
         snapshot.template?.let { template ->
-            editingTemplate = template
-            templateCategoryId.setText(template.categoryId)
-            templateName.setText(template.name)
-            templateDescription.setText(template.description)
-            templateRequiredIds.setText(template.requiredAttributeIds.joinToString(","))
+            if (template.categoryId == state.selectedTemplateCategoryId) {
+                editingTemplate = template
+                templateCategoryId.setText(template.categoryId)
+                templateName.setText(template.name)
+                templateDescription.setText(template.description)
+                selectedTemplateAttributeIds.clear()
+                selectedTemplateAttributeIds.addAll(template.requiredAttributeIds)
+                templateRequiredIds.setText(template.requiredAttributeIds.joinToString(","))
+            }
+        }
+        state.templateImpact?.let { impact ->
+            content.addView(label(
+                "Impact preview • Active products ${impact.activeProductCount} • Incomplete after template ${impact.incompleteProductCount} • Complete ${impact.completeProductCount}",
+                12f, AdminDesignTokens.light.textSecondary
+            ), spaced())
+        }
+        incompleteList.removeAllViews()
+        when {
+            state.loadingIncomplete -> incompleteList.addView(label("অসম্পূর্ণ product queue লোড হচ্ছে…", 12f, AdminDesignTokens.light.textSecondary))
+            state.incompleteError != null -> incompleteList.addView(label(state.incompleteError, 12f, AdminDesignTokens.Status.error))
+            state.incompleteProducts.isEmpty() -> incompleteList.addView(label("এই category-তে অসম্পূর্ণ product নেই বা এখনো তালিকা লোড হয়নি।", 12f, AdminDesignTokens.light.textSecondary))
+            else -> {
+                state.incompleteProducts.forEach { product ->
+                    incompleteList.addView(label(
+                        "${product.title} • ${product.completenessPercent}% • ${product.completedCount}/${product.requiredCount} • Missing: ${product.missingAttributeIds.joinToString()}",
+                        12f, AdminDesignTokens.light.textPrimary
+                    ), spaced())
+                }
+                if (state.incompleteHasMore) incompleteList.addView(
+                    button("আরও পণ্য লোড করুন") { loadIncomplete(true) }, spaced()
+                )
+            }
         }
         snapshot.completeness?.let { completeness ->
             val names = completeness.missingAttributeIds.mapNotNull { id ->
@@ -242,16 +332,36 @@ class OwnProductPimView(
         }
     }
 
+    private fun previewTemplateImpact() {
+        val category = templateCategoryId.text.toString().trim()
+        if (category.isBlank()) {
+            status.text = "Category নির্বাচন করুন।"
+            return
+        }
+        actions.onPreviewTemplateImpact(category, selectedTemplateAttributeIds.toList())
+    }
+
+    private fun loadIncomplete(append: Boolean) {
+        val category = templateCategoryId.text.toString().trim()
+        if (category.isBlank()) {
+            status.text = "Category নির্বাচন করুন।"
+            return
+        }
+        actions.onLoadIncompleteProducts(category, incompleteSearch.text.toString(), append)
+    }
+
     private fun saveTemplate() {
         try {
-            val ids = templateRequiredIds.text.toString().split(",").map(String::trim).filter(String::isNotEmpty)
+            val ids = selectedTemplateAttributeIds.toList()
+            templateRequiredIds.setText(ids.joinToString(","))
             actions.onSaveTemplate(OwnProductAttributeTemplate(
                 id = editingTemplate?.id.orEmpty(),
                 categoryId = templateCategoryId.text.toString().trim(),
                 name = templateName.text.toString().trim(),
                 description = templateDescription.text.toString().trim(),
                 requiredAttributeIds = ids,
-                version = editingTemplate?.version ?: 0
+                version = editingTemplate?.version ?: 0,
+                active = editingTemplate?.active ?: true
             ))
         } catch (failure: IllegalArgumentException) {
             status.text = failure.message ?: "Template তথ্য সঠিক নয়।"
