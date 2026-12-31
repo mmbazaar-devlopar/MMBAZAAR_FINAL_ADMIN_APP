@@ -637,6 +637,15 @@ class OwnProcurementView(
         }
     }
 
+    private fun payableEventLabel(eventType: String): String = when (eventType) {
+        "invoice_approved" -> context.getString(R.string.own_procurement_ui_payable_event_invoice_approved)
+        "payment_recorded" -> context.getString(R.string.own_procurement_ui_payable_event_payment_recorded)
+        "credit_note" -> context.getString(R.string.own_procurement_ui_payable_event_credit_note)
+        "reversal" -> context.getString(R.string.own_procurement_ui_payable_event_reversal)
+        "adjustment" -> context.getString(R.string.own_procurement_ui_payable_event_adjustment)
+        else -> eventType
+    }
+
     private fun sectionPayables(parent: LinearLayout, rows: List<OwnSupplierPayable>) {
         parent.addView(label(context.getString(R.string.own_procurement_ui_approved_payables), 14f, INK, true), spaced())
         if (rows.isEmpty()) {
