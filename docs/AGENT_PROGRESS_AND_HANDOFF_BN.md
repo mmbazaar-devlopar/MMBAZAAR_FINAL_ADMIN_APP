@@ -5851,3 +5851,25 @@ Build/test/compile/lint/audit/check/verification/runtime execution নিষি�
 - **Blockers:** None recorded.
 - **Next single task:** Review and isolate the cleanup alert triage summary refresh so an older triage response cannot replace newer summary data after a filter change or acknowledgement.
 - **Validation:** No build, compile, test, lint, audit, check, verification, CI/workflow or runtime execution was performed.
+
+
+## 193. Cleanup alert triage summary request isolation
+
+- **Updated at:** 2027-01-01 (Asia/Dhaka)
+- **Status:** CODE_WRITTEN_NOT_TESTED
+- **Phase/Epic:** Own Business / Reports & Analytics / Cleanup Alert Triage Summary.
+- **Blueprint alignment:** Master Blueprint Sections 18, 19.12–19.13 and 40.5 — current summary snapshot, acknowledgement lineage and explicit recoverable error state.
+- **Implemented in this batch:**
+  - Added a dedicated triage-summary request generation so superseded summary responses cannot replace newer data.
+  - Manual triage refresh now reports repository failures instead of silently converting them to a successful null result.
+  - Cancellation and failure only clear loading or update error state when the request still owns the active generation.
+  - Cleanup-alert acknowledgement refreshes the summary under its own generation; a later manual refresh can supersede it without being overwritten by the acknowledgement response.
+  - Summary data remains retained when a refresh fails, with an explicit error state for retry.
+- **Changed files:**
+  - app/src/main/java/com/mmbazaar/admin/feature/ownbusiness/reports/presentation/OwnReportsController.kt
+  - docs/AGENT_PROGRESS_AND_HANDOFF_BN.md
+- **Commit SHAs:** 55afd2467fc3f0427f66755f70b924994f3f34f0 (controller); progress handoff commit pending.
+- **UI/UX status:** CODE_WRITTEN_NOT_TESTED. Existing triage loading/error and summary components are reused; no build, runtime, visual or automated verification was performed.
+- **Blockers:** None recorded.
+- **Next single task:** Make cleanup-run detail refresh consistent with the selected run's immutable audit snapshot when cleanup worker health reports a newly completed run, without changing or fabricating audit records.
+- **Validation:** No build, compile, test, lint, audit, check, verification, CI/workflow or runtime execution was performed.
