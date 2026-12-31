@@ -130,7 +130,7 @@ class SupabaseSupplierOnboardingRepository(
         ))
         val alreadyExists = upload.statusCode == 409 ||
             (upload.statusCode == 400 && upload.body.contains("already exists", true))
-        if (upload.statusCode !in 200..299 && !alreadyExists) throw SupabaseHttpException(upload.statusCode, "Supplier KYC upload failed.")
+        if (upload.statusCode !in 200..299 && !alreadyExists) throw SupabaseHttpException(upload.statusCode)
         val id = scalar("/rest/v1/rpc/admin_register_supplier_kyc_document", JSONObject()
             .put("p_request_id", requestId).put("p_supplier_id", supplierId)
             .put("p_document_type", documentType.trim()).put("p_file_name", safeName)
@@ -232,7 +232,7 @@ class SupabaseSupplierOnboardingRepository(
     }
 
     private fun requireSuccess(status: Int) {
-        if (status !in 200..299) throw SupabaseHttpException(status, "Supplier onboarding operation failed (HTTP $status).")
+        if (status !in 200..299) throw SupabaseHttpException(status)
     }
 
     private fun JSONObject.toSupplierProfile() = SupplierProfile(
