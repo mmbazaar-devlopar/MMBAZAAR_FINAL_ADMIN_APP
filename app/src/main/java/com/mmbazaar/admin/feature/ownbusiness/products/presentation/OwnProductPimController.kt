@@ -17,6 +17,7 @@ import com.mmbazaar.admin.feature.ownbusiness.products.domain.OwnProductPimImpor
 import com.mmbazaar.admin.feature.ownbusiness.products.domain.OwnProductPimImportApplyResult
 import com.mmbazaar.admin.feature.ownbusiness.products.domain.OwnProductPimImportJob
 import com.mmbazaar.admin.feature.ownbusiness.products.domain.OwnProductPimImportJobRow
+import com.mmbazaar.admin.feature.ownbusiness.products.domain.OwnProductPimImportJobEvent
 import com.mmbazaar.admin.feature.ownbusiness.products.domain.OwnProductPimImportIdentityMatch
 import com.mmbazaar.admin.feature.ownbusiness.products.data.OwnProductPimCsvReader
 import com.mmbazaar.admin.feature.ownbusiness.products.domain.OwnProductPimPolicy
@@ -63,6 +64,7 @@ data class OwnProductPimState(
     val csvImportJob: OwnProductPimImportJob? = null,
     val csvImportJobs: List<OwnProductPimImportJob> = emptyList(),
     val csvJobRows: List<OwnProductPimImportJobRow> = emptyList(),
+    val csvJobEvents: List<OwnProductPimImportJobEvent> = emptyList(),
     val csvHeaders: List<String> = emptyList(),
     val csvRawRows: List<Map<String, String>> = emptyList(),
     val csvFileName: String = "Own-PIM-Import.csv",
@@ -102,6 +104,9 @@ class OwnProductPimController(
                 val activeImportJob = importJobs.firstOrNull { it.status in setOf("previewed", "applying") }
                 val activeImportRows = activeImportJob?.let {
                     runCatching { repository.fetchPimImportJobRows(it.id) }.getOrDefault(emptyList())
+                }.orEmpty()
+                val activeImportEvents = activeImportJob?.let {
+                    runCatching { repository.fetchPimImportJobEvents(it.id) }.getOrDefault(emptyList())
                 }.orEmpty()
                 val snapshot = repository.fetchPimSnapshot(productId)
                 if (request == requestId && mutableState.value.productId == productId) {
@@ -149,7 +154,8 @@ class OwnProductPimController(
                     categoryTemplates = templates,
                     queueJobs = queueJobs,
                     csvImportJobs = importJobs, csvImportJob = activeImportJob,
-                    csvJobRows = activeImportRows, csvNextOffset = activeImportJob?.nextOffset ?: 0,
+                    csvJobRows = activeImportRows, csvJobEvents = activeImportEvents,
+                    csvNextOffset = activeImportJob?.nextOffset ?: 0,
                     templateImpact = null,
                     incompleteProducts = emptyList(),
                     incompleteOffset = 0,
@@ -274,9 +280,10 @@ class OwnProductPimController(
                 val job = repository.createPimImportJob(categoryId, state.csvFileName, candidates, mapping, matches)
                 val importJobs = repository.fetchPimImportJobs(categoryId, 50)
                 val jobRows = repository.fetchPimImportJobRows(job.id)
+                val jobEvents = repository.fetchPimImportJobEvents(job.id)
                 mutableState.value = mutableState.value.copy(
                     csvPreview = preview, csvImportJob = job, csvImportJobs = importJobs,
-                    csvJobRows = jobRows, csvImportLoading = false,
+                    csvJobRows = jobRows, csvJobEvents = jobEvents, csvImportLoading = false,
                     csvImportError = null, csvNextOffset = job.nextOffset,
                     csvApplyResult = null, csvIdentityMatches = matches,
                     csvRawRows = emptyList(), csvHeaders = emptyList()
@@ -310,9 +317,10 @@ class OwnProductPimController(
                 do {
                     current = repository.applyPimImportJobBatch(current.id, categoryId, mode, 100)
                     val rows = repository.fetchPimImportJobRows(current.id)
+                    val events = repository.fetchPimImportJobEvents(current.id)
                     val jobs = repository.fetchPimImportJobs(categoryId, 50)
                     mutableState.value = mutableState.value.copy(
-                        csvImportJob = current, csvImportJobs = jobs, csvJobRows = rows,
+                        csvImportJob = current, csvImportJobs = jobs, csvJobRows = rows, csvJobEvents = events,
                         csvNextOffset = current.nextOffset
                     )
                 } while (mode == "partial" && current.status == "applying")
@@ -346,8 +354,9 @@ class OwnProductPimController(
                 val jobs = repository.fetchPimImportJobs(categoryId, 50)
                 val job = jobs.firstOrNull { it.id == jobId } ?: return@launch
                 val rows = repository.fetchPimImportJobRows(jobId)
+                val events = repository.fetchPimImportJobEvents(jobId)
                 mutableState.value = mutableState.value.copy(
-                    csvImportJob = job, csvImportJobs = jobs, csvJobRows = rows,
+                    csvImportJob = job, csvImportJobs = jobs, csvJobRows = rows, csvJobEvents = events,
                     csvNextOffset = job.nextOffset, csvImportError = null,
                     csvIdentityMatches = job.identityMatches
                 )
@@ -372,9 +381,10 @@ class OwnProductPimController(
                 val job = jobs.firstOrNull { it.id == jobId }
                     ?: throw IllegalStateException("Import job পাওয়া যায়নি।")
                 val rows = repository.fetchPimImportJobRows(jobId)
+                val events = repository.fetchPimImportJobEvents(jobId)
                 mutableState.value = mutableState.value.copy(
                     csvImportJob = job, csvImportJobs = jobs, csvJobRows = rows,
-                    csvIdentityMatches = job.identityMatches,
+                    csvIdentityMatches = job.identityMatches, csvJobEvents = events,
                     csvImportLoading = false, csvImportError = null
                 )
             } catch (failure: Exception) {
