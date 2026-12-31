@@ -121,6 +121,11 @@ class SupplierOnboardingController(
         }
     }
 
+    fun reviewPaymentDestination(id: String, decision: String, reason: String) =
+        mutate("Supplier payment destination review সংরক্ষিত হয়েছে।") {
+            repository.reviewPaymentDestination(id, decision, reason)
+        }
+
     fun savePaymentDestination(provider: String, beneficiary: String, masked: String, secretReference: String) =
         mutate("Supplier payment destination secret reference সংরক্ষিত হয়েছে।") {
             repository.savePaymentDestination(supplierId, provider, beneficiary, masked, secretReference)
