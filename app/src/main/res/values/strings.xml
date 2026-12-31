@@ -2202,4 +2202,6 @@ Actor: %4$s</string>
     <string name="own_reports_export_history_refreshing">Refreshing export history. Previously loaded audit rows remain visible until the updated snapshot arrives.</string>
     <string name="own_reports_delivery_history_refreshing">Refreshing delivery history for this export. Previously loaded rows remain visible while they are updated.</string>
     <string name="own_reports_cleanup_history_refreshing">Refreshing cleanup history. Previously loaded audit rows remain visible until the updated snapshot arrives.</string>
+
+    <string name="own_reports_history_limit_notice">Showing the newest 50 records. More history may exist; older records are not currently pageable from this screen.</string>
 </resources>
