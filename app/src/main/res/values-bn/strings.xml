@@ -2010,7 +2010,7 @@ SLA: %5$s • Escalation L%6$d • সংস্করণ %7$d
     <string name="own_reports_status_refunded">রিফান্ড হয়েছে</string>
     <string name="own_reports_status_unknown">অন্যান্য: %1$s</string>
     <string name="own_reports_empty">নির্বাচিত সময়ে কোনো রিপোর্ট ডেটা পাওয়া যায়নি।</string>
-    <string name="own_reports_access_denied">রিপোর্ট দেখতে Own Orders, Inventory ও Finance permission প্রয়োজন।</string>
+    <string name="own_reports_access_denied">রিপোর্ট দেখতে Own Orders, Inventory, Finance ও customer-management permission প্রয়োজন।</string>
     <string name="own_reports_back">Own Business-এ ফিরে যান</string>
     <string name="own_nav_analytics_section">রিপোর্ট ও অ্যানালিটিক্স</string>
     <string name="own_nav_reports">রিপোর্ট ও অ্যানালিটিক্স</string>
