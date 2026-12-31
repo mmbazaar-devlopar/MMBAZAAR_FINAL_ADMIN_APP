@@ -43,7 +43,8 @@ data class OwnProductPimSnapshot(
     val scanEvents: List<OwnProductMediaScanEvent> = emptyList(),
     val template: OwnProductAttributeTemplate? = null,
     val completeness: OwnProductPimCompleteness? = null,
-    val templates: List<OwnProductAttributeTemplate> = emptyList()
+    val templates: List<OwnProductAttributeTemplate> = emptyList(),
+    val completenessHistory: List<OwnProductPimCompletenessHistoryEntry> = emptyList()
 )
 
 object OwnProductPimPolicy {
@@ -123,4 +124,15 @@ data class OwnProductPimIncompleteProduct(
     val completedCount: Int,
     val missingAttributeIds: List<String>,
     val completenessPercent: Int
+)
+
+
+data class OwnProductPimCompletenessHistoryEntry(
+    val id: Long,
+    val templateVersion: Int,
+    val requiredCount: Int,
+    val completedCount: Int,
+    val missingAttributeIds: List<String>,
+    val completenessPercent: Int,
+    val evaluatedAt: String
 )
