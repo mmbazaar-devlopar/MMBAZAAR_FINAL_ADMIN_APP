@@ -341,7 +341,7 @@ class OwnBusinessWorkspaceActivity : ScopedPreferencesActivity() {
             gravity = Gravity.CENTER_VERTICAL
             minHeight = dp(AdminDesignTokens.Layout.touchTargetMinDp)
             setPadding(dp(12), 0, dp(10), 0)
-            contentDescription = title
+            contentDescription = if (badgeCount > 0) getString(R.string.own_nav_reports_alert_badge, title, badgeCount) else title
             tag = actionId
             isClickable = true
             isFocusable = true
