@@ -818,4 +818,37 @@
     <string name="own_order_detail_refund_line">Refund %1$s • %2$s / %3$s • %4$s\nReference: %5$s</string>
     <string name="own_order_detail_status_transition">Status → %1$s</string>
 
+    <string name="common_save">Save</string>
+    <string name="common_confirm">Confirm</string>
+    <string name="own_order_detail_customer_delivery">Customer &amp; delivery</string>
+    <string name="own_order_detail_products_snapshot">Order products &amp; immutable price snapshot</string>
+    <string name="own_order_detail_financial_summary">Financial summary</string>
+    <string name="own_order_detail_cancellation_recovery">Cancellation recovery</string>
+    <string name="own_order_detail_lifecycle">Order lifecycle</string>
+    <string name="own_order_detail_fulfilment">Picking, packing &amp; quality control</string>
+    <string name="own_order_detail_shipment">Shipment &amp; dispatch</string>
+    <string name="own_order_detail_stock_recovery">Consumed stock recovery / return receiving</string>
+    <string name="own_order_detail_returns_refunds">Customer returns &amp; refunds</string>
+    <string name="own_order_detail_collection_reconciliation">Actual collection &amp; refund reconciliation</string>
+    <string name="own_order_detail_operations">Operations</string>
+    <string name="own_order_detail_create_reservation">Create reservation</string>
+    <string name="own_order_detail_consume">Consume</string>
+    <string name="own_order_detail_save_return">Save return intake</string>
+    <string name="own_order_detail_save_qc">Save QC</string>
+    <string name="own_order_detail_save_collection">Save to collection ledger</string>
+    <string name="own_order_detail_save_stock_receipt">Save receiving &amp; QC</string>
+    <string name="own_order_detail_confirm_cancel">Confirm order cancellation</string>
+    <string name="own_order_detail_save_attempt">Save attempt</string>
+    <string name="own_order_detail_dispatch">Dispatch</string>
+    <string name="own_order_detail_assign_shipment_title">Shipment assignment</string>
+    <string name="own_order_detail_update_shipment_title">Update shipment assignment</string>
+    <string name="own_order_detail_return_evidence_hint">Return evidence reference (optional)</string>
+    <string name="own_order_detail_actual_amount_hint">Actual amount received (৳)</string>
+    <string name="own_order_detail_payment_method_hint">Payment method (cash / bank / wallet etc.)</string>
+    <string name="own_order_detail_transaction_reference_hint">Actual transaction reference (optional)</string>
+    <string name="own_order_detail_collection_note_hint">Collection note (optional)</string>
+    <string name="own_order_detail_qc_note_hint">QC note (optional)</string>
+    <string name="own_order_detail_cancellation_reason_hint">Cancellation reason (required)</string>
+    <string name="own_order_detail_dispatch_evidence_hint">Dispatch evidence reference (optional)</string>
+    <string name="own_order_detail_pick_note_hint">Pick note (optional)</string>
 </resources>
