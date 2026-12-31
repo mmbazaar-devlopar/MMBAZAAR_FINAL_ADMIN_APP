@@ -2262,5 +2262,15 @@ Actor: %4$s</string>
     <string name="own_reports_history_load_more">Load more audit history</string>
 
     <string name="own_reports_cleanup_alerts_stale">The alert list may be out of date. Refresh the current filters to load the latest acknowledgement and alert state.</string>
+
+    <string name="own_expense_lifecycle_accounts_loading">Loading Own accounting periods and chart of accounts…</string>
+    <string name="own_expense_lifecycle_accounting_options_missing">Configure an open accounting period, an active expense account, and an active asset or liability account before preparing this journal.</string>
+    <string name="own_expense_lifecycle_period_selector">Open accounting period</string>
+    <string name="own_expense_lifecycle_expense_account_selector">Active expense debit account</string>
+    <string name="own_expense_lifecycle_offset_account_selector">Active asset/liability offset account</string>
+    <string name="own_expense_lifecycle_date_outside_period">Journal date must be inside the selected open accounting period.</string>
+    <string name="own_expense_lifecycle_accounts_must_differ">Expense and offset accounts must be different.</string>
+    <string name="own_expense_lifecycle_reason_required">Enter a journal preparation reason of at least 10 characters.</string>
+
 </resources>
     <string name="own_inventory_reconciliation_status_unlinked_grn">Accepted GRN receipt line has no linked inventory purchase ledger event</string>
