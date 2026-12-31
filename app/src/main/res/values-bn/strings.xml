@@ -596,6 +596,20 @@
     <string name="own_product_image_is_attached">পণ্যের ছবি সংযুক্ত আছে।</string>
     <string name="own_inventory_load_more">আরও মুভমেন্ট দেখুন</string>
     <string name="own_inventory_title">ইনভেন্টরি ও স্টক</string>
+    <string name="own_inventory_reconciliation_title">স্টক সমন্বয়</string>
+    <string name="own_inventory_reconciliation_disclaimer">এটি শুধু-পঠন প্রতিবেদন। প্রারম্ভিক ব্যালেন্সের প্রমাণ নেই; কোনো স্টক পরিবর্তন করা হবে না।</string>
+    <string name="own_inventory_reconciliation_refresh">সমন্বয় প্রতিবেদন রিফ্রেশ</string>
+    <string name="own_inventory_reconciliation_loading">স্টক সমন্বয় তথ্য লোড হচ্ছে…</string>
+    <string name="own_inventory_reconciliation_failed">সমন্বয় প্রতিবেদন লোড করা যায়নি: %1$s</string>
+    <string name="own_inventory_reconciliation_not_loaded">সমন্বয় প্রতিবেদন এখনো লোড হয়নি।</string>
+    <string name="own_inventory_reconciliation_summary">পণ্য: %1$d • সমন্বয় অ্যাঙ্কর মিলে: %2$d • স্টক অমিল: %3$d • অ্যাঙ্কর নেই: %4$d • অ্যাঙ্করের পর ক্রয়: %5$d • প্রারম্ভিক ব্যালেন্স অযাচাইকৃত: %6$d</string>
+    <string name="own_inventory_reconciliation_status_match">সর্বশেষ সমন্বয় স্টক বর্তমান স্টকের সঙ্গে মেলে</string>
+    <string name="own_inventory_reconciliation_status_mismatch">সর্বশেষ সমন্বয় স্টক ও বর্তমান স্টকে অমিল</string>
+    <string name="own_inventory_reconciliation_status_no_anchor">কোনো স্টক সমন্বয় অ্যাঙ্কর নেই</string>
+    <string name="own_inventory_reconciliation_status_purchase_after">সর্বশেষ সমন্বয়ের পরে ক্রয় আছে; তুলনা অনির্ণীত</string>
+    <string name="own_inventory_reconciliation_product_detail">বর্তমান স্টক: %1$d • সর্বশেষ সমন্বয় স্টক: %2$s • সমন্বয়: %3$d • ক্রয়: %4$d</string>
+    <string name="own_inventory_reconciliation_opening_unverified">প্রারম্ভিক ব্যালেন্স অযাচাইকৃত; এটি সম্পূর্ণ লেজার সমন্বয়ের প্রমাণ নয়।</string>
+
     <string name="own_inventory_search_hint">পণ্যের নাম দিয়ে খুঁজুন</string>
     <string name="own_inventory_movement_filter_label">মুভমেন্ট ইতিহাস ফিল্টার</string>
     <string name="own_inventory_filter_all_types">সব ধরনের মুভমেন্ট</string>
