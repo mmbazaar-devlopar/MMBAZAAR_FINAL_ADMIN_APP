@@ -83,25 +83,35 @@ class OwnReportsController(
     @Volatile private var exportHistoryRequestVersion: Long = 0L
     @Volatile private var cleanupAlertsRequestVersion: Long = 0L
     @Volatile private var cleanupAlertTriageRequestVersion: Long = 0L
+    @Volatile private var reportSnapshotRequestVersion: Long = 0L
+    @Volatile private var exportPreparationRequestVersion: Long = 0L
     val state: StateFlow<OwnReportsState> = mutableState.asStateFlow()
 
     fun refreshDownloadLink() {
         val exportId = mutableState.value.exportAuditId ?: return
         if (mutableState.value.exportLoading) return
+        val requestVersion = ++exportPreparationRequestVersion
         mutableState.value = mutableState.value.copy(exportLoading = true, exportError = null, exportSuccess = false)
         scope.launch {
             try {
                 val url = exportRepository.createSignedDownload(exportId)
-                mutableState.value = mutableState.value.copy(
+                val current = mutableState.value
+                if (requestVersion != exportPreparationRequestVersion || current.exportAuditId != exportId) return@launch
+                mutableState.value = current.copy(
                     exportLoading = false,
                     exportError = null,
                     exportSuccess = true,
                     exportDownloadUrl = url
                 )
             } catch (cancelled: CancellationException) {
-                mutableState.value = mutableState.value.copy(exportLoading = false)
+                if (requestVersion == exportPreparationRequestVersion &&
+                    mutableState.value.exportAuditId == exportId
+                ) mutableState.value = mutableState.value.copy(exportLoading = false)
                 throw cancelled
             } catch (failure: Exception) {
+                if (requestVersion != exportPreparationRequestVersion ||
+                    mutableState.value.exportAuditId != exportId
+                ) return@launch
                 mutableState.value = mutableState.value.copy(
                     exportLoading = false,
                     exportSuccess = false,
@@ -567,6 +577,7 @@ class OwnReportsController(
             mutableState.value = mutableState.value.copy(exportError = "Export reason must be between 3 and 500 characters.")
             return
         }
+        val requestVersion = ++exportPreparationRequestVersion
         mutableState.value = mutableState.value.copy(
             exportLoading = true,
             exportError = null,
@@ -583,25 +594,33 @@ class OwnReportsController(
                     reason = normalizedReason
                 )
                 val beforeExport = mutableState.value
-                // Invalidate any page request based on the pre-export audit snapshot.
-                // Keep its cursor because the new immutable row is prepended, not inserted into older pages.
+                // Preserve the immutable server audit even if the displayed report snapshot changed meanwhile.
                 exportHistoryRequestVersion += 1
+                val stillCurrent = requestVersion == exportPreparationRequestVersion
                 mutableState.value = beforeExport.copy(
-                    exportAuditId = audit.exportId,
+                    exportLoading = if (stillCurrent) beforeExport.exportLoading else false,
+                    exportError = if (stillCurrent) beforeExport.exportError else null,
+                    exportSuccess = if (stillCurrent) beforeExport.exportSuccess else false,
+                    exportDownloadUrl = if (stillCurrent) beforeExport.exportDownloadUrl else null,
+                    exportAuditId = if (stillCurrent) audit.exportId else beforeExport.exportAuditId,
                     exportHistoryLoading = false,
                     exportHistoryError = null,
                     exportHistory = (listOf(audit) + beforeExport.exportHistory).distinctBy { it.exportId },
                     exportHistoryStale = false,
-                    selectedDeliveryExportId = audit.exportId,
-                    deliveryHistoryLoading = false,
-                    deliveryHistoryError = null,
-                    deliveryHistory = emptyList(),
-                    deliveryHistoryNextCursor = null,
-                    deliveryHistoryStale = false
+                    selectedDeliveryExportId = if (stillCurrent) audit.exportId else beforeExport.selectedDeliveryExportId,
+                    deliveryHistoryLoading = if (stillCurrent) false else beforeExport.deliveryHistoryLoading,
+                    deliveryHistoryError = if (stillCurrent) null else beforeExport.deliveryHistoryError,
+                    deliveryHistory = if (stillCurrent) emptyList() else beforeExport.deliveryHistory,
+                    deliveryHistoryNextCursor = if (stillCurrent) null else beforeExport.deliveryHistoryNextCursor,
+                    deliveryHistoryStale = if (stillCurrent) false else beforeExport.deliveryHistoryStale
                 )
+                if (!stillCurrent) return@launch
+
                 loadDeliveryHistory(audit.exportId)
                 val downloadUrl = exportRepository.createSignedDownload(audit.exportId)
-                mutableState.value = mutableState.value.copy(
+                val current = mutableState.value
+                if (requestVersion != exportPreparationRequestVersion || current.exportAuditId != audit.exportId) return@launch
+                mutableState.value = current.copy(
                     exportLoading = false,
                     exportError = null,
                     exportSuccess = true,
@@ -609,9 +628,12 @@ class OwnReportsController(
                     exportAuditId = audit.exportId
                 )
             } catch (cancelled: CancellationException) {
-                mutableState.value = mutableState.value.copy(exportLoading = false)
+                if (requestVersion == exportPreparationRequestVersion) {
+                    mutableState.value = mutableState.value.copy(exportLoading = false)
+                }
                 throw cancelled
             } catch (failure: Exception) {
+                if (requestVersion != exportPreparationRequestVersion) return@launch
                 mutableState.value = mutableState.value.copy(
                     exportLoading = false,
                     exportSuccess = false,
@@ -622,8 +644,10 @@ class OwnReportsController(
     }
 
     fun load(fromDate: String, toDate: String) {
-        if (mutableState.value.loading) return
-        // A new report snapshot invalidates delivery context selected for the previous report.
+        val requestVersion = ++reportSnapshotRequestVersion
+        // A new date-range snapshot supersedes report, export-link and delivery requests
+        // associated with the previously displayed snapshot.
+        exportPreparationRequestVersion += 1
         deliveryHistoryRequestVersion += 1
         mutableState.value = mutableState.value.copy(
             loading = true, error = null,
@@ -638,11 +662,15 @@ class OwnReportsController(
         scope.launch {
             try {
                 val snapshot = repository.fetchSnapshot(fromDate, toDate)
+                if (requestVersion != reportSnapshotRequestVersion) return@launch
                 mutableState.value = mutableState.value.copy(loading = false, error = null, snapshot = snapshot)
             } catch (cancelled: CancellationException) {
-                mutableState.value = mutableState.value.copy(loading = false)
+                if (requestVersion == reportSnapshotRequestVersion) {
+                    mutableState.value = mutableState.value.copy(loading = false)
+                }
                 throw cancelled
             } catch (failure: Exception) {
+                if (requestVersion != reportSnapshotRequestVersion) return@launch
                 mutableState.value = mutableState.value.copy(
                     loading = false,
                     error = failure.message ?: "Own Business report could not be loaded."
