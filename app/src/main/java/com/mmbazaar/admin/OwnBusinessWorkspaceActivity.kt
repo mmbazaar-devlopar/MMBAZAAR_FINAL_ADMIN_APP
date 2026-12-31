@@ -32,6 +32,9 @@ import com.mmbazaar.admin.feature.ownbusiness.customers.presentation.OwnCustomer
 import com.mmbazaar.admin.feature.ownbusiness.customers.presentation.OwnCustomerView
 import com.mmbazaar.admin.feature.ownbusiness.finance.presentation.OwnFinanceController
 import com.mmbazaar.admin.feature.ownbusiness.finance.presentation.OwnFinanceView
+import com.mmbazaar.admin.feature.ownbusiness.finance.accounting.presentation.OwnAccountingController
+import com.mmbazaar.admin.feature.ownbusiness.finance.accounting.presentation.OwnAccountingView
+import com.mmbazaar.admin.feature.ownbusiness.finance.accounting.domain.*
 import com.mmbazaar.admin.feature.ownbusiness.finance.presentation.OwnStatementImportView
 import com.mmbazaar.admin.feature.ownbusiness.products.data.OwnProductImageContentReader
 import com.mmbazaar.admin.feature.ownbusiness.products.presentation.OwnProductCatalogController
@@ -67,6 +70,7 @@ class OwnBusinessWorkspaceActivity : ScopedPreferencesActivity() {
     private var purchaseView: OwnPurchaseView? = null
     private var procurementView: OwnProcurementView? = null
     private var financeView: OwnFinanceView? = null
+    private var accountingView: OwnAccountingView? = null
     private var statementImportView: OwnStatementImportView? = null
     private var dashboardView: OwnDashboardView? = null
     private var ordersView: OwnOrdersView? = null
@@ -118,6 +122,9 @@ class OwnBusinessWorkspaceActivity : ScopedPreferencesActivity() {
     }
     private val customerController by lazy {
         OwnCustomerController(requireNotNull(app.ownCustomerRepository), scope)
+    }
+    private val accountingController by lazy {
+        OwnAccountingController(requireNotNull(app.ownAccountingRepository), scope)
     }
     private val financeController by lazy {
         OwnFinanceController(requireNotNull(app.ownExpenseRepository), scope)
@@ -305,6 +312,7 @@ class OwnBusinessWorkspaceActivity : ScopedPreferencesActivity() {
         scope.launch { purchaseController.state.collect { purchaseView?.render(it) } }
         scope.launch { procurementController.state.collect { procurementView?.render(it) } }
         scope.launch { financeController.state.collect { financeView?.render(it); statementImportView?.render(it) } }
+        scope.launch { accountingController.state.collect { accountingView?.render(it) } }
         scope.launch { ordersController.state.collect { ordersView?.render(it) } }
         scope.launch { orderIntakeController.state.collect { orderIntakeView?.render(it) } }
         scope.launch { ordersController.state.collect { orderDetailView?.render(it) } }
@@ -612,6 +620,7 @@ class OwnBusinessWorkspaceActivity : ScopedPreferencesActivity() {
         body.removeAllViews()
         val view = OwnFinanceView(this, object : OwnFinanceView.Actions {
             override fun reload() = financeController.load()
+            override fun openAccounting() = showAccounting()
             override fun search(value: String) = financeController.search(value)
             override fun searchCollections(value: String) = financeController.searchCollections(value)
             override fun add(title: String, amount: String) = financeController.addExpense(title, amount)
@@ -655,6 +664,36 @@ class OwnBusinessWorkspaceActivity : ScopedPreferencesActivity() {
         financeController.load()
     }
 
+
+    private fun showAccounting() {
+        if (!allowed(AdminAction.MANAGE_FINANCE)) return
+        body.removeAllViews()
+        val view = OwnAccountingView(this, object : OwnAccountingView.Actions {
+            override fun reload() = accountingController.load()
+            override fun saveAccount(draft: OwnChartAccountDraft) = accountingController.saveAccount(draft)
+            override fun archiveAccount(id: String, reason: String) = accountingController.archiveAccount(id, reason)
+            override fun createPeriod(code: String, name: String, from: String, to: String) =
+                accountingController.createPeriod(code, name, from, to)
+            override fun lockPeriod(id: String, reason: String) = accountingController.lockPeriod(id, reason)
+            override fun requestPeriodReopen(id: String, reason: String) =
+                accountingController.requestPeriodReopen(id, reason)
+            override fun createJournal(draft: OwnJournalDraft) = accountingController.createJournal(draft)
+            override fun submitJournal(id: String) = accountingController.submitJournal(id)
+            override fun reviewJournal(id: String, approve: Boolean, reason: String) =
+                accountingController.reviewJournal(id, approve, reason)
+            override fun postJournal(id: String) = accountingController.postJournal(id)
+            override fun openJournal(id: String) = accountingController.openJournal(id)
+            override fun loadStatements(asOf: String, from: String, to: String) =
+                accountingController.loadStatements(asOf, from, to)
+            override fun loadGeneralLedger(accountId: String, from: String, to: String) =
+                accountingController.loadGeneralLedger(accountId, from, to)
+            override fun back() = showFinance()
+        })
+        accountingView = view
+        body.addView(view, fill())
+        notice.text = "Own Business accounting • COA, journals and statements"
+        accountingController.load()
+    }
 
     private fun showStatementImport() {
         if (!allowed(AdminAction.MANAGE_FINANCE)) return
