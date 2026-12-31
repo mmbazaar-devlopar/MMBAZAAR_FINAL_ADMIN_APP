@@ -2288,5 +2288,21 @@ SLA: %5$s • Escalation L%6$d • সংস্করণ %7$d
     <string name="own_accounting_journal_event_reversed">Journal reversal সম্পন্ন</string>
     <string name="own_accounting_journal_event_unknown">অন্যান্য Journal event: %1$s</string>
 
+
+    <string name="own_accounting_journal_source_heading">Source Reference</string>
+    <string name="own_accounting_journal_source_linked">Source record সংযুক্ত আছে</string>
+    <string name="own_accounting_journal_source_missing">এই Journal-এর সঙ্গে কোনো Source record যুক্ত নেই। প্রমাণ না পাওয়া পর্যন্ত এটিকে manually entered বা historical হিসেবে বিবেচনা করুন।</string>
+    <string name="own_accounting_journal_source_unresolved">Source reference সংরক্ষিত আছে, তবে এই screen-এর জন্য এর type-এর কোনো supported resolver নেই।</string>
+    <string name="own_accounting_journal_source_type">Source type: %1$s</string>
+    <string name="own_accounting_journal_source_id">Source ID: %1$s</string>
+    <string name="own_accounting_journal_source_record">Source record: %1$s</string>
+    <string name="own_accounting_journal_source_record_status">Source status: %1$s</string>
+    <string name="own_accounting_journal_source_amount">Source amount: ৳ %1$s</string>
+    <string name="own_accounting_journal_source_date">Source date: %1$s</string>
+    <string name="own_accounting_journal_open_expense">সংযুক্ত Expense history খুলুন</string>
+    <string name="own_accounting_journal_related_heading">সম্পর্কিত Journal</string>
+    <string name="own_accounting_journal_related_original">মূল Journal</string>
+    <string name="own_accounting_journal_related_reversal">Reversal Journal</string>
+    <string name="own_accounting_journal_open_related">সম্পর্কিত Journal detail খুলুন</string>
+    <string name="own_accounting_journal_event_related">সম্পর্কিত Journal খুলুন: %1$s</string>
 </resources>
-    <string name="own_inventory_reconciliation_status_unlinked_grn">গ্রহণ করা GRN লাইনের সঙ্গে inventory purchase ledger link অনুপস্থিত</string>
