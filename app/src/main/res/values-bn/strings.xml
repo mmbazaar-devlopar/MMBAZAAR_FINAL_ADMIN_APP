@@ -367,4 +367,36 @@
     <string name="settings_category_reseller_settlement_description">Reseller settlement ও payout evidence workflow entry।</string>
     <string name="settings_category_reseller_notifications_title">Notification ও role</string>
     <string name="settings_category_reseller_notifications_description">Reseller notification template, channel ও role scope।</string>
+
+    <string name="settings_category_parent_account_status_reason">শুধু বিদ্যমান read-only profile summary উপলব্ধ; profile edit contract নেই।</string>
+    <string name="settings_category_parent_people_status_reason">বিদ্যমান People Management screen-এ account ও permission action রয়েছে।</string>
+    <string name="settings_category_parent_audit_status_reason">বিদ্যমান activity feed উপলব্ধ; settings-specific change history আলাদা করে এখনো নেই।</string>
+    <string name="settings_category_parent_overview_status_reason">Read-oriented global overview আছে; এখানে কোনো business policy edit করা হয় না।</string>
+    <string name="settings_category_parent_security_status_reason">বর্তমান JWT session metadata এবং অন্য session revoke করার সুবিধা রয়েছে। Supabase Auth client API per-device session list দেয় না; MFA administration এখনো উপলব্ধ নয়।</string>
+    <string name="settings_category_parent_integrations_status_reason">Provider registry ও secret-manager contract না থাকায় কোনো credential form দেখানো হচ্ছে না।</string>
+    <string name="settings_category_parent_brand_presence_status_reason">Public profile URL-গুলো Parent Admin permission দিয়ে server-side validate ও versioned audit event সহ সংরক্ষিত হয়। এটি provider OAuth/API authorization নয়।</string>
+    <string name="settings_category_parent_governance_status_reason">Legal retention duration, consent purpose ও export approval policy অনুমোদিত নয়।</string>
+    <string name="settings_category_parent_locale_status_reason">Parent preference records versioned এবং Parent Activity presentation boundary-তে প্রয়োগ হয়; hard-coded feature copy-এর সম্পূর্ণ resource localization এখনো বাকি।</string>
+    <string name="settings_category_parent_operations_status_reason">Operational health, backup/restore ও maintenance backend contract নেই।</string>
+    <string name="settings_category_parent_ai_status_reason">Agent registry ও delegated-action policy contract নেই।</string>
+    <string name="settings_category_own_locale_status_reason">Own preference records Parent, Supplier ও Reseller scope থেকে আলাদা versioned store-এ থাকে।</string>
+    <string name="settings_category_supplier_locale_status_reason">Supplier preference records Parent, Own ও Reseller scope থেকে আলাদা versioned store-এ থাকে।</string>
+    <string name="settings_category_reseller_locale_status_reason">Reseller preference records Parent, Own ও Supplier scope থেকে আলাদা versioned store-এ থাকে।</string>
+    <string name="settings_category_own_profile_status_reason">Own Business settings-owned profile schema এখনো নিবন্ধিত নয়।</string>
+    <string name="settings_category_own_catalogue_status_reason">Operational product management আছে; settings-owned catalogue configuration contract আলাদা করে নিবন্ধিত নয়।</string>
+    <string name="settings_category_own_inventory_status_reason">Stock adjustment ও valuation policy-এর জন্য স্পষ্ট business approval প্রয়োজন।</string>
+    <string name="settings_category_own_pricing_status_reason">বিদ্যমান data থেকে tax, discount, margin ও rounding rule অনুমান করা যায় না।</string>
+    <string name="settings_category_own_payments_status_reason">Provider credential, fee rule ও settlement recognition-এর জন্য অনুমোদিত provider ও policy contract প্রয়োজন।</string>
+    <string name="settings_category_own_workflow_status_reason">Configuration-এর আগে order transition ও approval policy স্পষ্টভাবে অনুমোদিত হতে হবে।</string>
+    <string name="settings_category_supplier_profile_status_reason">Supplier profile management আছে; Supplier Business settings scope এখনো বাস্তবায়িত নয়।</string>
+    <string name="settings_category_supplier_sources_status_reason">এই scope-এ supplier-owned integration registry বা secret contract প্রকাশ করা হয়নি।</string>
+    <string name="settings_category_supplier_pricing_status_reason">Supplier markup, percentage ও override formula-এর জন্য অনুমোদিত commercial policy প্রয়োজন।</string>
+    <string name="settings_category_supplier_routing_status_reason">Order routing ও delivery-charge allocation rule-এর জন্য অনুমোদিত operating policy প্রয়োজন।</string>
+    <string name="settings_category_supplier_finance_status_reason">Configuration-এর আগে settlement recognition, remittance timing ও fee policy অনুমোদিত হতে হবে।</string>
+    <string name="settings_category_reseller_profile_status_reason">বিদ্যমান profile workflow উপলব্ধ; profile policy setting সংশ্লিষ্ট feature-এর মালিকানায় থাকে।</string>
+    <string name="settings_category_reseller_feeds_status_reason">বিদ্যমান approved-feed catalogue page উপলব্ধ; source integration setting সীমিত।</string>
+    <string name="settings_category_reseller_pricing_status_reason">বিদ্যমান Reseller policy settings page এই workflow-এর owner; এখানে Parent, Own বা Supplier pricing policy share করা হয় না।</string>
+    <string name="settings_category_reseller_orders_status_reason">বিদ্যমান Reseller order workflow উপলব্ধ; lifecycle policy editor বাস্তবায়িত নয়।</string>
+    <string name="settings_category_reseller_settlement_status_reason">বিদ্যমান settlement page কার্যকর; payout policy configuration আলাদা এবং এখনো উপলব্ধ নয়।</string>
+    <string name="settings_category_reseller_notifications_status_reason">Reseller scope-এ notification provider ও role policy contract নিবন্ধিত নয়।</string>
 </resources>
