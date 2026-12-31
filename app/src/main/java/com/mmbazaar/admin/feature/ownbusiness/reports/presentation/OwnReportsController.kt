@@ -76,6 +76,7 @@ class OwnReportsController(
     private val exportRepository: OwnReportsExportRepository
 ) {
     private val mutableState = MutableStateFlow(OwnReportsState())
+    @Volatile private var cleanupHistoryRequestVersion: Long = 0L
     val state: StateFlow<OwnReportsState> = mutableState.asStateFlow()
 
     fun refreshDownloadLink() {
@@ -203,6 +204,7 @@ class OwnReportsController(
                     cleanupAlertsStale = refreshedAlerts == null && current.cleanupAlerts.isNotEmpty(),
                     cleanupAlertTriage = triage ?: current.cleanupAlertTriage
                 )
+                refreshCleanupHistory()
             } catch (cancelled: CancellationException) {
                 mutableState.value = mutableState.value.copy(acknowledgingAlertId = null)
                 throw cancelled
@@ -281,11 +283,21 @@ class OwnReportsController(
         scope.launch {
             try {
                 val health = exportRepository.fetchCleanupWorkerHealth()
+                val previousHealth = mutableState.value.cleanupHealth
+                val workerRunChanged = previousHealth != null && (
+                    previousHealth.lastRunId != health.lastRunId ||
+                        previousHealth.lastRunStatus != health.lastRunStatus ||
+                        previousHealth.lastRunCompletedAt != health.lastRunCompletedAt ||
+                        previousHealth.lastDeletedCount != health.lastDeletedCount ||
+                        previousHealth.lastOrphanedCount != health.lastOrphanedCount ||
+                        previousHealth.lastPendingExpiredObjectCount != health.lastPendingExpiredObjectCount
+                    )
                 mutableState.value = mutableState.value.copy(
                     cleanupHealthLoading = false,
                     cleanupHealthError = null,
                     cleanupHealth = health
                 )
+                if (workerRunChanged) refreshCleanupHistory()
             } catch (cancelled: CancellationException) {
                 mutableState.value = mutableState.value.copy(cleanupHealthLoading = false)
                 throw cancelled
@@ -298,32 +310,82 @@ class OwnReportsController(
         }
     }
 
-    fun loadCleanupHistory() {
-        if (mutableState.value.cleanupHistoryLoading) return
-        mutableState.value = mutableState.value.copy(
+    /**
+     * Re-reads the newest immutable cleanup audit page after a known cleanup-related
+     * mutation/worker run. Existing rows are retained on failure, but the old cursor
+     * is discarded because it was issued against a pre-mutation snapshot.
+     */
+    private fun refreshCleanupHistory() {
+        val requestVersion = ++cleanupHistoryRequestVersion
+        val previous = mutableState.value
+        mutableState.value = previous.copy(
             cleanupHistoryLoading = true,
             cleanupHistoryError = null,
-            cleanupHistoryStale = mutableState.value.cleanupHistory.isNotEmpty()
+            cleanupHistoryNextCursor = null,
+            cleanupHistoryStale = previous.cleanupHistory.isNotEmpty()
         )
         scope.launch {
             try {
-                val cursor = mutableState.value.cleanupHistoryNextCursor
-                val page = exportRepository.fetchCleanupHistoryPage(50, cursor)
-                val history = page.items
+                val page = exportRepository.fetchCleanupHistoryPage(50, null)
+                if (requestVersion != cleanupHistoryRequestVersion) return@launch
                 mutableState.value = mutableState.value.copy(
                     cleanupHistoryLoading = false,
                     cleanupHistoryError = null,
-                    cleanupHistory = if (cursor == null) history else (mutableState.value.cleanupHistory + history).distinctBy { it.cleanupId },
+                    cleanupHistory = page.items.distinctBy { it.cleanupId },
                     cleanupHistoryNextCursor = page.nextCursor,
                     cleanupHistoryStale = false
                 )
             } catch (cancelled: CancellationException) {
-                mutableState.value = mutableState.value.copy(cleanupHistoryLoading = false)
+                if (requestVersion == cleanupHistoryRequestVersion) {
+                    mutableState.value = mutableState.value.copy(cleanupHistoryLoading = false)
+                }
                 throw cancelled
             } catch (failure: Exception) {
+                if (requestVersion != cleanupHistoryRequestVersion) return@launch
                 mutableState.value = mutableState.value.copy(
                     cleanupHistoryLoading = false,
-                    cleanupHistoryError = failure.message ?: "Own Reports cleanup history could not be loaded."
+                    cleanupHistoryError = failure.message ?: "Cleanup history changed, but its latest snapshot could not be refreshed. Retry to reload from the newest page.",
+                    cleanupHistoryNextCursor = null,
+                    cleanupHistoryStale = mutableState.value.cleanupHistory.isNotEmpty()
+                )
+            }
+        }
+    }
+
+    fun loadCleanupHistory() {
+        val previous = mutableState.value
+        if (previous.cleanupHistoryLoading) return
+        val cursor = previous.cleanupHistoryNextCursor
+        val requestVersion = cleanupHistoryRequestVersion
+        mutableState.value = previous.copy(
+            cleanupHistoryLoading = true,
+            cleanupHistoryError = null,
+            cleanupHistoryStale = if (cursor == null) previous.cleanupHistory.isNotEmpty() else previous.cleanupHistoryStale
+        )
+        scope.launch {
+            try {
+                val page = exportRepository.fetchCleanupHistoryPage(50, cursor)
+                if (requestVersion != cleanupHistoryRequestVersion) return@launch
+                val current = mutableState.value
+                mutableState.value = current.copy(
+                    cleanupHistoryLoading = false,
+                    cleanupHistoryError = null,
+                    cleanupHistory = if (cursor == null) page.items.distinctBy { it.cleanupId }
+                        else (current.cleanupHistory + page.items).distinctBy { it.cleanupId },
+                    cleanupHistoryNextCursor = page.nextCursor,
+                    cleanupHistoryStale = false
+                )
+            } catch (cancelled: CancellationException) {
+                if (requestVersion == cleanupHistoryRequestVersion) {
+                    mutableState.value = mutableState.value.copy(cleanupHistoryLoading = false)
+                }
+                throw cancelled
+            } catch (failure: Exception) {
+                if (requestVersion != cleanupHistoryRequestVersion) return@launch
+                mutableState.value = mutableState.value.copy(
+                    cleanupHistoryLoading = false,
+                    cleanupHistoryError = failure.message ?: "Own Reports cleanup history could not be loaded.",
+                    cleanupHistoryStale = cursor == null && mutableState.value.cleanupHistory.isNotEmpty()
                 )
             }
         }
