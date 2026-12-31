@@ -101,7 +101,7 @@ begin
     end if;
     v_title:=null;
     if v_product_id is not null then
-      select p.name into v_title from public.products p where p.id=v_product_id;
+      select p.title into v_title from public.products p where p.id=v_product_id;
     end if;
     v_results:=v_results||jsonb_build_array(jsonb_build_object(
       'row_number',v_row_number,'status',v_status,'product_id',v_product_id,
