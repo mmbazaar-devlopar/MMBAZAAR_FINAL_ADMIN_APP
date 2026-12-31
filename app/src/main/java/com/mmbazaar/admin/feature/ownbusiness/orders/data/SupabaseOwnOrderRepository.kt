@@ -18,6 +18,8 @@ import com.mmbazaar.admin.feature.ownbusiness.orders.domain.OwnOrderBulkOperatio
 import com.mmbazaar.admin.feature.ownbusiness.orders.domain.OwnOrderBulkOperationRow
 import com.mmbazaar.admin.feature.ownbusiness.orders.domain.OwnOrderAttachment
 import com.mmbazaar.admin.feature.ownbusiness.orders.domain.OwnOrderAttachmentDownload
+import com.mmbazaar.admin.feature.ownbusiness.orders.domain.OwnOrderDeliveryException
+import com.mmbazaar.admin.feature.ownbusiness.orders.domain.OwnOrderDeliveryExceptionPage
 import com.mmbazaar.admin.feature.ownbusiness.orders.domain.OwnOrderSavedView
 import com.mmbazaar.admin.feature.ownbusiness.orders.domain.OwnOrderStockOperationResult
 import com.mmbazaar.admin.feature.ownbusiness.orders.domain.OwnOrderStockSnapshot
@@ -361,6 +363,36 @@ class SupabaseOwnOrderRepository(
         if (response.statusCode !in 200..299) throw SupabaseHttpException(response.statusCode)
         val jobId = JSONObject(response.body).optString("job_id")
         return fetchOrderBulkOperation(jobId)
+    }
+
+    override suspend fun fetchDeliveryExceptions(
+        query: String, outcome: String, offset: Int, limit: Int
+    ): OwnOrderDeliveryExceptionPage {
+        require(query.length <= 120 && offset >= 0 && limit in 1..100)
+        val response = gateway.executeAuthenticated(AuthenticatedSupabaseRequest(
+            method = "POST", pathAndQuery = DELIVERY_EXCEPTION_QUEUE_RPC,
+            body = JSONObject().put("p_query", query.trim()).put("p_outcome", outcome)
+                .put("p_offset", offset).put("p_limit", limit).toString()
+        ))
+        if (response.statusCode !in 200..299) throw SupabaseHttpException(response.statusCode)
+        val payload = JSONObject(response.body)
+        val rows = payload.optJSONArray("rows") ?: JSONArray()
+        return OwnOrderDeliveryExceptionPage(
+            totalCount = payload.optInt("total_count"),
+            rows = buildList {
+                for (index in 0 until rows.length()) {
+                    val row = rows.optJSONObject(index) ?: continue
+                    add(OwnOrderDeliveryException(
+                        shipmentId = row.optString("shipment_id"), orderId = row.optString("order_id"),
+                        carrier = row.optString("carrier"), trackingReference = row.optString("tracking_reference"),
+                        shipmentStatus = row.optString("shipment_status"), latestOutcome = row.optString("latest_outcome"),
+                        lastAttemptAt = row.optString("last_attempt_at"),
+                        evidenceAttachmentId = row.optString("evidence_attachment_id").takeIf { it.isNotBlank() && it != "null" },
+                        latestNote = row.optString("latest_note"), attemptCount = row.optInt("attempt_count")
+                    ))
+                }
+            }
+        )
     }
 
     override suspend fun fetchOrderBulkOperationHistory(limit: Int): List<OwnOrderBulkOperationJob> {
@@ -1981,6 +2013,7 @@ class SupabaseOwnOrderRepository(
         const val GET_ORDER_BULK_OPERATION_RPC = "/rest/v1/rpc/admin_get_own_order_bulk_operation"
         const val LIST_ORDER_BULK_OPERATION_HISTORY_RPC = "/rest/v1/rpc/admin_list_own_order_bulk_operations"
         const val EXPORT_ORDER_BULK_OPERATION_RPC = "/rest/v1/rpc/admin_export_own_order_bulk_operation"
+        const val DELIVERY_EXCEPTION_QUEUE_RPC = "/rest/v1/rpc/admin_list_own_delivery_exceptions"
         const val PREPARE_ORDER_ATTACHMENT_RPC = "/rest/v1/rpc/admin_prepare_own_order_attachment"
         const val COMPLETE_ORDER_ATTACHMENT_RPC = "/rest/v1/rpc/admin_complete_own_order_attachment"
         const val LIST_ORDER_ATTACHMENTS_RPC = "/rest/v1/rpc/admin_list_own_order_attachments"
