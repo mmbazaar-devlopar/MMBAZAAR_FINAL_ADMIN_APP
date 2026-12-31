@@ -298,6 +298,12 @@ internal object AdminRouteRegistry {
             "com.mmbazaar.admin.OwnBusinessWorkspaceActivity",
             "own.products.catalogue.open", "own.products.catalogue.access"),
 
+        route("own.reports", "own.analytics", AppOwner.OWN,
+            "own.reports", "own.reports.root", "route.own.reports", "reports", 110,
+            setOf(AdminAction.MANAGE_ORDERS, AdminAction.MANAGE_PRODUCTS, AdminAction.MANAGE_FINANCE),
+            DestinationType.FULL_PAGE_ACTIVITY, "com.mmbazaar.admin.OwnBusinessWorkspaceActivity",
+            "own.reports.open", "own.reports.access"),
+
         route("own.settings.root", "own.administration", AppOwner.OWN,
             "own.settings", "own.settings.root", "route.own.settings", "settings", 110,
             setOf(AdminAction.MANAGE_SETTINGS), DestinationType.FULL_PAGE_ACTIVITY,
