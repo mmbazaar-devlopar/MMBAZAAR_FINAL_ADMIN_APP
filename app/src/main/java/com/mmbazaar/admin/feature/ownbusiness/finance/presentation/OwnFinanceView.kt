@@ -333,11 +333,6 @@ class OwnFinanceView(context: Context, private val actions: Actions) : ScrollVie
             }, spaced())
             rows.addView(card, spaced())
         }
-        state.visibleExpenses.forEach { expense ->
-            // Keep the legacy expense card intact; lifecycle is opened as a separate full-width detail panel.
-            val card = rows.getChildAt(rows.childCount - 1) as? LinearLayout
-            if (card != null && card.tag == expense.id) return@forEach
-        }
         expenseLifecyclePanel.removeAllViews()
         state.expenseLifecycleDetail?.let { detail ->
             val panel = card()
