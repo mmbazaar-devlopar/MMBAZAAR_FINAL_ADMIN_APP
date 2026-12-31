@@ -227,6 +227,14 @@ data class OwnProductPimImportJob(
 )
 
 
+data class OwnProductPimImportJobEvent(
+    val id: Long,
+    val eventType: String,
+    val detailsJson: String,
+    val actorId: String?,
+    val occurredAt: String
+)
+
 data class OwnProductPimImportJobRow(
     val rowNumber: Int,
     val productId: String?,
