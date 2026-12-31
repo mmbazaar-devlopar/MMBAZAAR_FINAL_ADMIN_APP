@@ -2124,3 +2124,24 @@ Blueprint-এ থাকা অন্য feature-ও বাধ্যতামূ�
 - **Commit SHA:** pending
 - **Validation:** CODE ONLY. No build, compile, test, lint, static analysis, migration execution, database check, runtime check, audit or verification was run.
 - **Next task:** Apply the saved Parent brand presence links to the Parent Admin app's public-facing contact/share affordances where those destinations are relevant, without injecting them into Own/Supplier/Reseller business records or claiming provider API integration. Then continue the next Blueprint gap with a coherent backend/domain/UI batch.
+
+
+## 69. Parent Admin official channel quick access ও share affordance
+
+- **Updated at:** 2026-12-31
+- **Status:** CODE_WRITTEN_NOT_TESTED
+- **Scope:** Parent Admin navigation menu only.
+- **Implemented:**
+  - Added a dedicated Official website & social channels entry to the Parent Admin navigation menu, shown only when the signed-in principal has `MANAGE_SETTINGS`.
+  - The menu loads the current Parent-owned brand profile through the authenticated Supabase settings repository rather than duplicating URLs in Android resources or another business app.
+  - Added quick open actions for Website, TikTok, Facebook Page and YouTube, with HTTPS-only URI launch guard.
+  - Added a native Android share chooser that shares all four currently saved public destinations as plain text.
+  - Handles profile-load failure without displaying stale or fabricated channel values.
+  - Keeps public channel navigation separate from provider OAuth, account authorization, publishing, inbox and analytics capabilities.
+- **Changed files:**
+  - app/src/main/java/com/mmbazaar/admin/ParentAdminNavigation.kt
+  - docs/MM_BAZAAR_MASTER_BLUEPRINT_BN.md
+  - docs/AGENT_PROGRESS_AND_HANDOFF_BN.md
+- **Commit SHA:** `0a768452db3d2eb0aca9e65ebbce79d1ed175614`
+- **Validation:** CODE ONLY per PROJECT_GUIDE.md. No build, compile, test, lint, static analysis, migration execution, database check, runtime check, audit or verification was run.
+- **Next task:** Continue Parent Admin brand-presence experience with a branded share preview and safe copy-link actions inside the Brand Presence settings page. Preserve the same authenticated source of truth and MANAGE_SETTINGS boundary. Do not add provider OAuth or social account management without provider contracts.

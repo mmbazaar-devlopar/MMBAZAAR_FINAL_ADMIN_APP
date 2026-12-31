@@ -26,36 +26,6 @@ internal object ParentAdminNavigation {
             accentColor = AdminDesignTokens.light.brandGold
         ) { showMenu(activity) }
 
-    private fun showOfficialChannels(activity: Activity) {
-        val repository = (activity.application as AdminApplication).scopedSettingsRepository ?: return
-        val scope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
-        scope.launch {
-            val profile = runCatching { repository.loadBrandPresence() }.getOrNull()
-            activity.runOnUiThread {
-                if (activity.isFinishing || activity.isDestroyed) { scope.cancel(); return@runOnUiThread }
-                if (profile == null) {
-                    AlertDialog.Builder(activity).setTitle("Official channels unavailable")
-                        .setMessage("Saved brand links could not be loaded.").setPositiveButton("OK", null).show()
-                    scope.cancel(); return@runOnUiThread
-                }
-                val channels = listOf("Website" to profile.websiteUrl, "TikTok" to profile.tiktokUrl,
-                    "Facebook Page" to profile.facebookUrl, "YouTube" to profile.youtubeUrl)
-                AlertDialog.Builder(activity).setTitle("MM BAZAAR official channels")
-                    .setItems(channels.map { it.first + "  •  " + it.second }.toTypedArray()) { _, index ->
-                        val uri = Uri.parse(channels[index].second)
-                        if (uri.scheme == "https" && !uri.host.isNullOrBlank())
-                            runCatching { activity.startActivity(Intent(Intent.ACTION_VIEW, uri)) }
-                    }
-                    .setNeutralButton("Share all links") { _, _ ->
-                        val text = channels.joinToString("\n") { it.first + ": " + it.second }
-                        val share = Intent(Intent.ACTION_SEND).apply { type = "text/plain"; putExtra(Intent.EXTRA_TEXT, text) }
-                        activity.startActivity(Intent.createChooser(share, "Share MM BAZAAR"))
-                    }.setNegativeButton("Close", null).show()
-                scope.cancel()
-            }
-        }
-    }
-
     private fun showMenu(activity: Activity) {
         val app = activity.application as AdminApplication
         val principal = (app.authRuntime?.sessionCoordinator?.state as?
