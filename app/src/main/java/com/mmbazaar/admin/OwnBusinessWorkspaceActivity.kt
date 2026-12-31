@@ -536,6 +536,7 @@ class OwnBusinessWorkspaceActivity : ScopedPreferencesActivity() {
             override fun onAdjustStock(productId: String, delta: String, reason: String) =
                 inventoryController.adjustStock(productId, delta, reason)
             override fun onLoadMoreMovements() = inventoryController.loadMoreMovements()
+            override fun onLoadProductVariants(productId: String) = inventoryController.loadProductVariantReferences(productId)
         })
         inventoryView = view
         body.addView(view, fill())
