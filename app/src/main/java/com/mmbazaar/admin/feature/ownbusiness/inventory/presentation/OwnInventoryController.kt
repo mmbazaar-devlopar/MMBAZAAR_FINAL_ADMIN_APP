@@ -87,6 +87,7 @@ class OwnInventoryController(
     private val movementPageSize = 50
     private var nextMovementOffset = 0
     private var reconciliationRequestId = 0L
+    private var movementRequestId = 0L
 
     fun load() {
         loadReconciliation()
@@ -99,7 +100,7 @@ class OwnInventoryController(
             try {
                 val snapshot = repository.fetchSnapshot()
                 try {
-                    val movements = repository.fetchMovementsPage(0, movementPageSize)
+                    val filters = mutableState.value\n                    val movements = repository.fetchMovementsPage(0, movementPageSize, filters.query, filters.movementTypeFilter, filters.movementFromDate, filters.movementToDate)
                     nextMovementOffset = movements.size
                     mutableState.value = mutableState.value.copy(
                         isLoading = false,
@@ -181,7 +182,7 @@ class OwnInventoryController(
         mutableState.value = current.copy(movementLoading = true, movementError = null, movementErrorMessage = null)
         scope.launch {
             try {
-                val page = repository.fetchMovementsPage(nextMovementOffset, movementPageSize)
+                val filters = mutableState.value\n                val page = repository.fetchMovementsPage(nextMovementOffset, movementPageSize, filters.query, filters.movementTypeFilter, filters.movementFromDate, filters.movementToDate)
                 nextMovementOffset += page.size
                 val latest = mutableState.value
                 mutableState.value = latest.copy(
@@ -219,7 +220,7 @@ class OwnInventoryController(
         )
         scope.launch {
             try {
-                val result = repository.exportMovementsCsv(querySnapshot, reason.trim())
+                val result = repository.exportMovementsCsv(\n                    querySnapshot, current.movementTypeFilter, current.movementFromDate, current.movementToDate, reason.trim()\n                )
                 mutableState.value = mutableState.value.copy(
                     exportLoading = false,
                     exportError = null,
@@ -271,7 +272,52 @@ class OwnInventoryController(
     }
 
     fun search(query: String) {
+        if (mutableState.value.query == query) return
         mutableState.value = mutableState.value.copy(query = query)
+        refreshMovements()
+    }
+
+    private fun refreshMovements() {
+        val current = mutableState.value
+        val requestId = ++movementRequestId
+        nextMovementOffset = 0
+        mutableState.value = current.copy(
+            movementLoading = true,
+            movementError = null,
+            movementErrorMessage = null
+        )
+        scope.launch {
+            try {
+                val latest = mutableState.value
+                val page = repository.fetchMovementsPage(
+                    0, movementPageSize, latest.query, latest.movementTypeFilter,
+                    latest.movementFromDate, latest.movementToDate
+                )
+                if (requestId != movementRequestId) return@launch
+                nextMovementOffset = page.size
+                val state = mutableState.value
+                mutableState.value = state.copy(
+                    movementLoading = false,
+                    snapshot = state.snapshot?.copy(movements = page),
+                    movementsHasMore = page.size == movementPageSize,
+                    movementError = null,
+                    movementErrorMessage = null
+                )
+            } catch (cancelled: CancellationException) {
+                if (requestId == movementRequestId) {
+                    mutableState.value = mutableState.value.copy(movementLoading = false)
+                }
+                throw cancelled
+            } catch (failure: Exception) {
+                if (requestId == movementRequestId) {
+                    mutableState.value = mutableState.value.copy(
+                        movementLoading = false,
+                        movementError = failure.message,
+                        movementErrorMessage = if (failure.message == null) OwnInventoryMessage.MOVEMENT_LOAD_FAILED else null
+                    )
+                }
+            }
+        }
     }
 
     fun filterMovements(type: String, fromDate: String, toDate: String) {
@@ -287,12 +333,16 @@ class OwnInventoryController(
             )
             return
         }
-        mutableState.value = mutableState.value.copy(
+        val current = mutableState.value
+        if (current.movementTypeFilter == type && current.movementFromDate == from &&
+            current.movementToDate == to) return
+        mutableState.value = current.copy(
             movementTypeFilter = type,
             movementFromDate = from,
             movementToDate = to,
             movementFilterErrorMessage = null
         )
+        refreshMovements()
     }
 
     fun adjustStock(productId: String, deltaText: String, reason: String) {
