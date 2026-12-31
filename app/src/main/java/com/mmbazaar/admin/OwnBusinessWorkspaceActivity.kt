@@ -436,6 +436,10 @@ class OwnBusinessWorkspaceActivity : ScopedPreferencesActivity() {
             }
             override fun onApplyCsvImport(categoryId: String, mode: String) =
                 productPimController.applyCsvImport(categoryId, mode)
+            override fun onOpenCsvImportJob(categoryId: String, jobId: String) =
+                productPimController.openCsvImportJob(categoryId, jobId)
+            override fun onCancelCsvImportJob(categoryId: String, jobId: String) =
+                productPimController.cancelCsvImportJob(categoryId, jobId)
             override fun onOpenIncompleteProduct(productId: String) {
                 val product = productController.state.value.products.firstOrNull { it.id == productId }
                 if (product == null) {
