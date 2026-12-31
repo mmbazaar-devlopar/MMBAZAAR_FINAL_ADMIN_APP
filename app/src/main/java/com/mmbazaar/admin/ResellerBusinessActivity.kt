@@ -99,8 +99,13 @@ class ResellerBusinessActivity : ScopedPreferencesActivity() {
             finish()
             return
         }
-        window.statusBarColor = scopedPalette.textPrimary
-        window.navigationBarColor = scopedPalette.textPrimary
+        window.statusBarColor = scopedPalette.canvas
+        window.navigationBarColor = scopedPalette.canvas
+        @Suppress("DEPRECATION")
+        window.decorView.systemUiVisibility =
+            if (scopedPalette == AdminDesignTokens.dark) 0 else
+                android.view.View.SYSTEM_UI_FLAG_LIGHT_STATUS_BAR or
+                    android.view.View.SYSTEM_UI_FLAG_LIGHT_NAVIGATION_BAR
         val root = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
             setBackgroundColor(scopedPalette.canvas)
