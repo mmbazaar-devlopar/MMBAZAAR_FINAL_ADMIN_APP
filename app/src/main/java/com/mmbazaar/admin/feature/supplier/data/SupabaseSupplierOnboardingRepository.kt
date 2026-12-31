@@ -200,10 +200,15 @@ class SupabaseSupplierOnboardingRepository(
                 add(SupplierPaymentDestination(
                     row.optString("id"), row.optString("supplier_id"), row.optString("provider_key"),
                     row.optString("beneficiary_name"), row.optString("masked_identifier"),
-                    row.optString("status"), row.optString("verified_at").takeIf(String::isNotBlank)
+                    row.optString("status"), row.optString("verified_at").takeIf(String::isNotBlank), row.optString("review_reason")
                 ))
             }
         }
+    }
+
+    override suspend fun reviewPaymentDestination(id: String, decision: String, reason: String) {
+        rpc("/rest/v1/rpc/admin_review_supplier_payment_destination", JSONObject()
+            .put("p_destination_id", id).put("p_decision", decision).put("p_reason", reason.trim()))
     }
 
     override suspend fun savePaymentDestination(
