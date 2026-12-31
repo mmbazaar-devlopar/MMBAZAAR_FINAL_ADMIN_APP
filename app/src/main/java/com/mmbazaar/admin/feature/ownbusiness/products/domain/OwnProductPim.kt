@@ -165,6 +165,15 @@ data class OwnProductPimRecomputeJob(
 )
 
 
+data class OwnProductPimImportIdentityMatch(
+    val rowNumber: Int,
+    val status: String,
+    val productId: String?,
+    val productTitle: String?,
+    val matchType: String?,
+    val candidateProductIds: List<String> = emptyList()
+)
+
 data class OwnProductPimImportCandidate(
     val productId: String,
     val values: Map<String, String>
