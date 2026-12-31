@@ -29,6 +29,7 @@ class OwnProcurementView(
         fun createRfq(input: OwnProcurementRfqDraft)
         fun reviewRequisition(id: String, approved: Boolean, lines: List<OwnProcurementLineInput>, note: String)
         fun openRfq(id: String)
+        fun recordQuotation(input: OwnVendorQuotationInput)
         fun awardQuotation(quotationId: String, notes: String)
         fun openPurchaseOrder(id: String)
         fun receivePurchaseOrder(id: String, lines: List<OwnProcurementReceiptLineInput>, reference: String, note: String)
@@ -159,6 +160,22 @@ class OwnProcurementView(
             }
             details.addView(panel, spaced())
         }
+        state.rfqDetail?.let { rfq ->
+            val panel = card()
+            panel.addView(label("RFQ ${rfq.rfqNumber} • ${rfq.status}", 15f, INK, true))
+            panel.addView(label("Invited vendors", 13f, INK, true))
+            rfq.vendors.forEach { vendor ->
+                panel.addView(label("${vendor.legalName} • ${vendor.responseStatus}", 12f, MUTED))
+            }
+            panel.addView(label("Approved requisition lines", 13f, INK, true))
+            rfq.items.forEach { line ->
+                panel.addView(label("${line.productTitle} • Approved ${line.approvedQuantity}", 12f, MUTED))
+            }
+            if (rfq.status == "open") {
+                panel.addView(button("Vendor quotation record করুন") { showQuotationDialog(rfq) }, spaced())
+            }
+            details.addView(panel, spaced())
+        }
         state.purchaseOrderDetail?.let { po ->
             val panel = card()
             panel.addView(label("Purchase Order ${po.purchaseOrderNumber} • ${po.status}", 15f, INK, true))
@@ -247,6 +264,70 @@ class OwnProcurementView(
                     if (qty > 0) OwnProcurementReceiptLineInput(line.id, qty) else null
                 }
                 actions.receivePurchaseOrder(po.id, lines, reference.text.toString(), note.text.toString())
+            }.show()
+    }
+
+    private fun showQuotationDialog(rfq: OwnPurchaseRfqDetail) {
+        if (rfq.vendors.isEmpty() || rfq.items.isEmpty()) return
+        var selectedVendor = 0
+        val vendorPicker = TextView(context).apply {
+            text = rfq.vendors.first().legalName
+            textSize = 14f
+            setTextColor(INK)
+            setPadding(0, dp(10), 0, dp(10))
+            setOnClickListener {
+                AlertDialog.Builder(context).setTitle("Invited vendor নির্বাচন")
+                    .setSingleChoiceItems(rfq.vendors.map { it.legalName }.toTypedArray(), selectedVendor) { dialog, which ->
+                        selectedVendor = which
+                        text = rfq.vendors[which].legalName
+                        dialog.dismiss()
+                    }.setNegativeButton("বন্ধ", null).show()
+            }
+        }
+        val quotationNo = input("Quotation number")
+        val deliveryDays = input("Delivery days", InputType.TYPE_CLASS_NUMBER).apply { setText("0") }
+        val paymentTerms = input("Payment terms")
+        val freight = input("Freight cost", InputType.TYPE_CLASS_NUMBER or InputType.TYPE_NUMBER_FLAG_DECIMAL).apply { setText("0") }
+        val other = input("Other charges", InputType.TYPE_CLASS_NUMBER or InputType.TYPE_NUMBER_FLAG_DECIMAL).apply { setText("0") }
+        val lineFields = rfq.items.map { line ->
+            val quantity = input("${line.productTitle} • offered qty (max ${line.approvedQuantity})", InputType.TYPE_CLASS_NUMBER)
+                .apply { setText(line.approvedQuantity.toString()) }
+            val cost = input("${line.productTitle} • unit cost", InputType.TYPE_CLASS_NUMBER or InputType.TYPE_NUMBER_FLAG_DECIMAL)
+            Triple(line, quantity, cost)
+        }
+        val form = LinearLayout(context).apply {
+            orientation = LinearLayout.VERTICAL
+            setPadding(dp(20), dp(8), dp(20), dp(4))
+            addView(vendorPicker)
+            addView(quotationNo, spaced())
+            addView(deliveryDays, spaced())
+            addView(paymentTerms, spaced())
+            addView(freight, spaced())
+            addView(other, spaced())
+            lineFields.forEach { (line, quantity, cost) ->
+                addView(label(line.productTitle, 12f, INK, true))
+                addView(quantity, spaced())
+                addView(cost, spaced())
+            }
+        }
+        AlertDialog.Builder(context).setTitle("Record vendor quotation")
+            .setView(form).setNegativeButton("বাতিল", null)
+            .setPositiveButton("Quotation সংরক্ষণ") { _, _ ->
+                val lines = lineFields.mapNotNull { (line, quantity, cost) ->
+                    val qty = quantity.text.toString().toIntOrNull() ?: 0
+                    val unitCost = cost.text.toString().toBigDecimalOrNull()
+                    if (qty > 0 && unitCost != null) OwnVendorQuotationLineInput(line.requisitionItemId, qty, unitCost) else null
+                }
+                actions.recordQuotation(OwnVendorQuotationInput(
+                    rfqId = rfq.id,
+                    vendorId = rfq.vendors[selectedVendor].id,
+                    quotationNumber = quotationNo.text.toString(),
+                    lines = lines,
+                    deliveryDays = deliveryDays.text.toString().toIntOrNull() ?: -1,
+                    paymentTerms = paymentTerms.text.toString(),
+                    freightCost = freight.text.toString().toBigDecimalOrNull() ?: BigDecimal("-1"),
+                    otherCost = other.text.toString().toBigDecimalOrNull() ?: BigDecimal("-1")
+                ))
             }.show()
     }
 
