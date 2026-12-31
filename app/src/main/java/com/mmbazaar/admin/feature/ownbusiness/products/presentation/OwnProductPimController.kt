@@ -271,7 +271,7 @@ class OwnProductPimController(
                     invalidRows = previews.sumOf(OwnProductPimImportPreview::invalidRows),
                     rows = previews.flatMap(OwnProductPimImportPreview::rows)
                 )
-                val job = repository.createPimImportJob(categoryId, state.csvFileName, candidates)
+                val job = repository.createPimImportJob(categoryId, state.csvFileName, candidates, mapping, matches)
                 val importJobs = repository.fetchPimImportJobs(categoryId, 50)
                 val jobRows = repository.fetchPimImportJobRows(job.id)
                 mutableState.value = mutableState.value.copy(
@@ -348,10 +348,40 @@ class OwnProductPimController(
                 val rows = repository.fetchPimImportJobRows(jobId)
                 mutableState.value = mutableState.value.copy(
                     csvImportJob = job, csvImportJobs = jobs, csvJobRows = rows,
-                    csvNextOffset = job.nextOffset, csvImportError = null
+                    csvNextOffset = job.nextOffset, csvImportError = null,
+                    csvIdentityMatches = job.identityMatches
                 )
             } catch (failure: Exception) {
                 mutableState.value = mutableState.value.copy(csvImportError = failure.message ?: "Import job খোলা যায়নি।")
+            }
+        }
+    }
+
+    fun correctCsvImportJobRow(categoryId: String, jobId: String, rowNumber: Int, productId: String) {
+        if (mutableState.value.csvImportLoading) return
+        val normalizedProductId = productId.trim()
+        if (normalizedProductId.isBlank()) {
+            mutableState.value = mutableState.value.copy(csvImportError = "সঠিক Own product ID দিন।")
+            return
+        }
+        mutableState.value = mutableState.value.copy(csvImportLoading = true, csvImportError = null)
+        scope.launch {
+            try {
+                repository.correctPimImportJobRow(jobId, rowNumber, normalizedProductId)
+                val jobs = repository.fetchPimImportJobs(categoryId, 50)
+                val job = jobs.firstOrNull { it.id == jobId }
+                    ?: throw IllegalStateException("Import job পাওয়া যায়নি।")
+                val rows = repository.fetchPimImportJobRows(jobId)
+                mutableState.value = mutableState.value.copy(
+                    csvImportJob = job, csvImportJobs = jobs, csvJobRows = rows,
+                    csvIdentityMatches = job.identityMatches,
+                    csvImportLoading = false, csvImportError = null
+                )
+            } catch (failure: Exception) {
+                mutableState.value = mutableState.value.copy(
+                    csvImportLoading = false,
+                    csvImportError = failure.message ?: "Import row correction সংরক্ষণ করা যায়নি।"
+                )
             }
         }
     }
