@@ -98,6 +98,7 @@ declare
   v_fingerprint text;
   v_next_version bigint;
   v_event_id uuid;
+  v_saved_profile jsonb;
   v_display text:=btrim(coalesce(p_display_name,''));
   v_legal text:=btrim(coalesce(p_legal_name,''));
   v_email text:=lower(btrim(coalesce(p_support_email,'')));
@@ -174,7 +175,14 @@ begin
     previous_value,next_value,reason,actor_id
   ) values(p_request_id,v_fingerprint,coalesce(v_current.version,0),v_next_version,
     v_previous,v_next,v_reason,auth.uid()) returning id into v_event_id;
-  return jsonb_build_object('profile',v_next,'version',v_next_version,
+  select jsonb_build_object(
+    'display_name',display_name,'legal_name',legal_name,
+    'support_email',support_email,'support_phone',support_phone,
+    'business_address',business_address,'website_url',website_url,
+    'version',version,'created_at',created_at,'updated_at',updated_at,
+    'created_by',created_by,'updated_by',updated_by
+  ) into v_saved_profile from private.own_business_profile_settings where profile_key='own';
+  return jsonb_build_object('profile',v_saved_profile,'version',v_next_version,
     'event_id',v_event_id,'idempotent_replay',false);
 end $$;
 
