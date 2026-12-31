@@ -102,13 +102,9 @@ class OwnProcurementView(
             } else if (state.payablesPermissionDenied) {
                 metrics.addView(label("Supplier payable ledger দেখতে Finance permission প্রয়োজন।", 12f, MUTED), spaced())
             } else {
-                sectionRows(metrics, "Approved supplier payables", state.supplierPayables.map {
-                    OwnProcurementSummaryRow(
-                        id = it.id, reference = it.invoiceNumber, status = it.status,
-                        description = "${it.vendorName} • Outstanding ৳ ${it.outstandingAmount.toPlainString()} • Overdue ${it.overdueDays} days",
-                        amount = it.amount, createdAt = it.createdAt
-                    )
-                }, "Payable detail") { }
+                sectionStaticRows(metrics, "Approved supplier payables", state.supplierPayables.map {
+                    "${it.invoiceNumber} • ${it.vendorName} • ${it.status} • Outstanding ৳ ${it.outstandingAmount.toPlainString()} • Overdue ${it.overdueDays} days"
+                })
             }
         } else if (!state.loading) {
             metrics.addView(label("কোনো procurement overview পাওয়া যায়নি।", 13f, MUTED))
@@ -527,6 +523,15 @@ class OwnProcurementView(
             if (row.amount > BigDecimal.ZERO) item.addView(label("৳ ${row.amount.toPlainString()}", 12f, MUTED))
             item.addView(button(actionLabel) { onOpen(row.id) })
             parent.addView(item, spaced())
+        }
+    }
+
+    private fun sectionStaticRows(parent: LinearLayout, title: String, rows: List<String>) {
+        parent.addView(label(title, 14f, INK, true), spaced())
+        if (rows.isEmpty()) {
+            parent.addView(label("কোনো approved payable নেই।", 12f, MUTED))
+        } else {
+            rows.forEach { parent.addView(label(it, 12f, MUTED), spaced()) }
         }
     }
 
