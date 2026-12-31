@@ -10,6 +10,11 @@ import com.mmbazaar.admin.feature.ownbusiness.products.domain.OwnProductReposito
 import com.mmbazaar.admin.feature.ownbusiness.products.domain.OwnProductVariant
 import com.mmbazaar.admin.feature.ownbusiness.products.domain.OwnProductVariantPolicy
 import com.mmbazaar.admin.feature.ownbusiness.products.domain.OwnProductImageUploadResult
+import com.mmbazaar.admin.feature.ownbusiness.products.domain.OwnProductAttributeDefinition
+import com.mmbazaar.admin.feature.ownbusiness.products.domain.OwnProductAttributeValue
+import com.mmbazaar.admin.feature.ownbusiness.products.domain.OwnProductMedia
+import com.mmbazaar.admin.feature.ownbusiness.products.domain.OwnProductPimSnapshot
+import com.mmbazaar.admin.feature.ownbusiness.products.domain.OwnProductPimPolicy
 import org.json.JSONArray
 import java.net.URI
 
@@ -153,6 +158,131 @@ class SupabaseOwnProductRepository(
         }
     }
 
+    override suspend fun fetchPimSnapshot(productId: String): OwnProductPimSnapshot {
+        require(productId.isNotBlank()) { "Product id is required" }
+        val response = gateway.executeAuthenticated(AuthenticatedSupabaseRequest(
+            method = "POST", pathAndQuery = LIST_OWN_PIM_ATTRIBUTES_RPC_PATH,
+            body = org.json.JSONObject().put("p_product_id", productId).toString()
+        ))
+        requireSuccess(response.statusCode)
+        val payload = org.json.JSONObject(response.body)
+        val definitionsJson = payload.optJSONArray("definitions") ?: JSONArray()
+        val valuesJson = payload.optJSONArray("values") ?: JSONArray()
+        val definitions = buildList {
+            for (i in 0 until definitionsJson.length()) {
+                val row = definitionsJson.getJSONObject(i)
+                val choices = row.optJSONArray("allowed_values") ?: JSONArray()
+                add(OwnProductAttributeDefinition(
+                    id = row.optString("id"), categoryId = if (row.isNull("category_id")) null else row.optString("category_id"),
+                    key = row.optString("attribute_key"), displayName = row.optString("display_name"),
+                    dataType = row.optString("data_type"), allowedValues = buildList {
+                        for (j in 0 until choices.length()) add(choices.optString(j))
+                    }, required = row.optBoolean("is_required"), active = row.optBoolean("is_active"),
+                    sortOrder = row.optInt("sort_order"), version = row.optInt("version")
+                ))
+            }
+        }
+        val values = buildList {
+            for (i in 0 until valuesJson.length()) {
+                val row = valuesJson.getJSONObject(i)
+                add(OwnProductAttributeValue(
+                    attributeId = row.optString("attribute_id"),
+                    value = row.opt("value")?.toString().orEmpty(),
+                    version = row.optInt("version")
+                ))
+            }
+        }
+        val mediaResponse = gateway.executeAuthenticated(AuthenticatedSupabaseRequest(
+            method = "POST", pathAndQuery = LIST_OWN_PRODUCT_MEDIA_RPC_PATH,
+            body = org.json.JSONObject().put("p_product_id", productId).toString()
+        ))
+        requireSuccess(mediaResponse.statusCode)
+        val mediaRows = JSONArray(mediaResponse.body)
+        val media = buildList {
+            for (i in 0 until mediaRows.length()) add(mediaToDomain(mediaRows.getJSONObject(i)))
+        }
+        return OwnProductPimSnapshot(definitions, values, media)
+    }
+
+    override suspend fun saveAttributeDefinition(
+        definition: OwnProductAttributeDefinition
+    ): OwnProductAttributeDefinition {
+        val value = OwnProductPimPolicy.normalizeDefinition(definition)
+        val payload = org.json.JSONObject()
+            .put("p_attribute_id", value.id.takeIf(String::isNotBlank) ?: org.json.JSONObject.NULL)
+            .put("p_category_id", value.categoryId ?: org.json.JSONObject.NULL)
+            .put("p_attribute_key", value.key).put("p_display_name", value.displayName)
+            .put("p_data_type", value.dataType)
+            .put("p_allowed_values", JSONArray(value.allowedValues))
+            .put("p_is_required", value.required).put("p_sort_order", value.sortOrder)
+            .put("p_expected_version", value.version)
+        val response = gateway.executeAuthenticated(AuthenticatedSupabaseRequest(
+            method = "POST", pathAndQuery = SAVE_OWN_PIM_ATTRIBUTE_RPC_PATH, body = payload.toString()
+        ))
+        requireSuccess(response.statusCode)
+        val row = org.json.JSONObject(response.body)
+        val choices = row.optJSONArray("allowed_values") ?: JSONArray()
+        return value.copy(
+            id = row.optString("id"), categoryId = if (row.isNull("category_id")) null else row.optString("category_id"),
+            version = row.optInt("version"), active = row.optBoolean("is_active"),
+            allowedValues = buildList { for (i in 0 until choices.length()) add(choices.optString(i)) }
+        )
+    }
+
+    override suspend fun saveAttributeValues(
+        productId: String,
+        values: Map<String, String>
+    ): OwnProductPimSnapshot {
+        require(productId.isNotBlank()) { "Product id is required" }
+        val json = org.json.JSONObject()
+        values.forEach { (key, raw) ->
+            val value = raw.trim()
+            json.put(key, when {
+                value.isEmpty() -> org.json.JSONObject.NULL
+                value == "true" || value == "false" -> org.json.JSONArray(listOf(value)).let {
+                    if (value == "true") true else false
+                }
+                value.startsWith("[") -> JSONArray(value)
+                value.matches(Regex("-?[0-9]+(\\.[0-9]+)?")) -> value.toBigDecimal()
+                else -> value
+            })
+        }
+        val response = gateway.executeAuthenticated(AuthenticatedSupabaseRequest(
+            method = "POST", pathAndQuery = SAVE_OWN_PIM_VALUES_RPC_PATH,
+            body = org.json.JSONObject().put("p_product_id", productId).put("p_values", json).toString()
+        ))
+        requireSuccess(response.statusCode)
+        return fetchPimSnapshot(productId)
+    }
+
+    override suspend fun saveProductMedia(media: OwnProductMedia): OwnProductMedia {
+        val value = OwnProductPimPolicy.normalizeMedia(media)
+        val payload = org.json.JSONObject()
+            .put("p_media_id", value.id.takeIf(String::isNotBlank) ?: org.json.JSONObject.NULL)
+            .put("p_product_id", value.productId).put("p_media_type", value.mediaType)
+            .put("p_source_url", value.sourceUrl).put("p_alt_text", value.altText)
+            .put("p_source_name", value.sourceName).put("p_usage_rights", value.usageRights)
+            .put("p_rights_reference", value.rightsReference ?: org.json.JSONObject.NULL)
+            .put("p_rights_expires_at", value.rightsExpiresAt ?: org.json.JSONObject.NULL)
+            .put("p_sort_order", value.sortOrder).put("p_is_active", value.active)
+            .put("p_expected_version", value.version)
+        val response = gateway.executeAuthenticated(AuthenticatedSupabaseRequest(
+            method = "POST", pathAndQuery = SAVE_OWN_PRODUCT_MEDIA_RPC_PATH, body = payload.toString()
+        ))
+        requireSuccess(response.statusCode)
+        return mediaToDomain(org.json.JSONObject(response.body))
+    }
+
+    private fun mediaToDomain(row: org.json.JSONObject) = OwnProductMedia(
+        id = row.optString("id"), productId = row.optString("product_id"),
+        mediaType = row.optString("media_type"), sourceUrl = row.optString("source_url"),
+        altText = row.optString("alt_text"), sourceName = row.optString("source_name"),
+        usageRights = row.optString("usage_rights"), rightsReference = if (row.isNull("rights_reference")) null else row.optString("rights_reference"),
+        rightsExpiresAt = if (row.isNull("rights_expires_at")) null else row.optString("rights_expires_at"),
+        sortOrder = row.optInt("sort_order"), active = row.optBoolean("is_active"),
+        version = row.optInt("version")
+    )
+
     override suspend fun uploadProductImage(jpegBytes: ByteArray): OwnProductImageUploadResult {
         require(jpegBytes.isNotEmpty() && jpegBytes.size <= MAX_JPEG_BYTES) {
             "ছবির আকার ৫ MB-এর মধ্যে হতে হবে।"
@@ -235,6 +365,11 @@ class SupabaseOwnProductRepository(
         const val LIST_OWN_PRODUCT_VARIANTS_RPC_PATH = "/rest/v1/rpc/admin_list_own_product_variants"
         const val SAVE_OWN_PRODUCT_VARIANT_RPC_PATH = "/rest/v1/rpc/admin_save_own_product_variant"
         const val LIST_OWN_PRODUCT_VARIANT_HISTORY_RPC_PATH = "/rest/v1/rpc/admin_list_own_product_variant_history"
+        const val LIST_OWN_PIM_ATTRIBUTES_RPC_PATH = "/rest/v1/rpc/admin_list_own_pim_attributes"
+        const val SAVE_OWN_PIM_ATTRIBUTE_RPC_PATH = "/rest/v1/rpc/admin_save_own_pim_attribute"
+        const val SAVE_OWN_PIM_VALUES_RPC_PATH = "/rest/v1/rpc/admin_save_own_pim_values"
+        const val LIST_OWN_PRODUCT_MEDIA_RPC_PATH = "/rest/v1/rpc/admin_list_own_product_media"
+        const val SAVE_OWN_PRODUCT_MEDIA_RPC_PATH = "/rest/v1/rpc/admin_save_own_product_media"
         const val CATEGORY_PATH = "/rest/v1/categories"
         const val PAGE_SIZE = 500
         const val MAX_JPEG_BYTES = 5 * 1024 * 1024
