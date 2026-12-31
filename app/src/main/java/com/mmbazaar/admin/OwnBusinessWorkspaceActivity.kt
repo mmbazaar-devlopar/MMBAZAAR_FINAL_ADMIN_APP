@@ -854,11 +854,12 @@ class OwnBusinessWorkspaceActivity : ScopedPreferencesActivity() {
 
     private fun dp(value: Int) = (value * resources.displayMetrics.density).toInt()
 
+    private val INK get() = scopedPalette.textPrimary
+    private val MUTED get() = scopedPalette.textSecondary
+
     private companion object {
         const val REQUEST_PRODUCT_IMAGE = 4107
         const val REQUEST_STATEMENT_CSV = 4108
         const val REQUEST_STATEMENT_EVIDENCE = 4109
-        val INK = scopedPalette.textPrimary
-        val MUTED = scopedPalette.textSecondary
     }
 }
