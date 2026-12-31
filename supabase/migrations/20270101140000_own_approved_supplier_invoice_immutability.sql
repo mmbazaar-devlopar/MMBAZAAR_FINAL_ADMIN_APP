@@ -24,11 +24,11 @@ begin
     if row(
       new.id,new.invoice_no,new.vendor_id,new.purchase_order_id,new.invoice_date,new.due_date,
       new.subtotal,new.freight_cost,new.tax_amount,new.total_amount,new.vendor_reference,
-      new.note,new.created_by,new.created_at
+      new.note,new.status,new.created_by,new.created_at
     ) is distinct from row(
       old.id,old.invoice_no,old.vendor_id,old.purchase_order_id,old.invoice_date,old.due_date,
       old.subtotal,old.freight_cost,old.tax_amount,old.total_amount,old.vendor_reference,
-      old.note,old.created_by,old.created_at
+      old.note,old.status,old.created_by,old.created_at
     ) then
       raise exception 'Approved supplier invoice source facts cannot be changed'
         using errcode='55000';
@@ -45,19 +45,33 @@ security definer
 set search_path=pg_catalog,public,private,own_business,pg_temp
 as $$
 declare
-  v_invoice_id uuid;
-  v_invoice_status text;
+  v_old_invoice_id uuid;
+  v_new_invoice_id uuid;
 begin
-  v_invoice_id:=case when tg_op='DELETE' then old.invoice_id else new.invoice_id end;
-  select i.status into v_invoice_status
-  from own_business.supplier_invoices i
-  where i.id=v_invoice_id;
+  if tg_op in ('UPDATE','DELETE') then
+    v_old_invoice_id:=old.invoice_id;
+    if exists (
+      select 1 from own_business.supplier_invoices i
+      where i.id=v_old_invoice_id and i.status='approved'
+    ) or exists (
+      select 1 from own_business.supplier_payables p where p.invoice_id=v_old_invoice_id
+    ) then
+      raise exception 'Approved supplier invoice lines are immutable while their payable snapshot exists'
+        using errcode='55000';
+    end if;
+  end if;
 
-  if v_invoice_status='approved' or exists (
-    select 1 from own_business.supplier_payables p where p.invoice_id=v_invoice_id
-  ) then
-    raise exception 'Approved supplier invoice lines are immutable while their payable snapshot exists'
-      using errcode='55000';
+  if tg_op in ('INSERT','UPDATE') then
+    v_new_invoice_id:=new.invoice_id;
+    if exists (
+      select 1 from own_business.supplier_invoices i
+      where i.id=v_new_invoice_id and i.status='approved'
+    ) or exists (
+      select 1 from own_business.supplier_payables p where p.invoice_id=v_new_invoice_id
+    ) then
+      raise exception 'Approved supplier invoice lines are immutable while their payable snapshot exists'
+        using errcode='55000';
+    end if;
   end if;
 
   if tg_op='DELETE' then return old; end if;
