@@ -38,7 +38,8 @@ data class OwnProductMedia(
 data class OwnProductPimSnapshot(
     val definitions: List<OwnProductAttributeDefinition>,
     val values: List<OwnProductAttributeValue>,
-    val media: List<OwnProductMedia>
+    val media: List<OwnProductMedia>,
+    val assets: List<OwnProductMediaAsset> = emptyList()
 )
 
 object OwnProductPimPolicy {
