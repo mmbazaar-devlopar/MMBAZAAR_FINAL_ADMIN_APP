@@ -261,6 +261,25 @@ class OwnProcurementView(
                 context.getString(R.string.own_procurement_ui_payable_updated_at, detail.updatedAt),
                 11f, MUTED
             ))
+            panel.addView(label(context.getString(R.string.own_procurement_ui_payable_reconciliation_title), 14f, INK, true), spaced())
+            panel.addView(label(
+                context.getString(
+                    R.string.own_procurement_ui_payable_reconciliation_summary,
+                    detail.paymentEventTotal.toPlainString(),
+                    detail.paymentEventCount
+                ), 11f, MUTED
+            ))
+            panel.addView(label(
+                if (detail.paymentEventsReconciled) {
+                    context.getString(R.string.own_procurement_ui_payable_reconciled)
+                } else {
+                    context.getString(
+                        R.string.own_procurement_ui_payable_reconciliation_mismatch,
+                        detail.paymentEventDelta.toPlainString()
+                    )
+                },
+                12f, if (detail.paymentEventsReconciled) INK else DANGER, true
+            ), spaced())
             panel.addView(label(context.getString(R.string.own_procurement_ui_payable_event_history), 14f, INK, true), spaced())
             if (detail.events.isEmpty()) {
                 panel.addView(label(context.getString(R.string.own_procurement_ui_payable_no_events), 12f, MUTED))
