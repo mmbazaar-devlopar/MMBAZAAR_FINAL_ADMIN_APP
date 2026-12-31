@@ -2273,5 +2273,19 @@ Actor: %4$s</string>
     <string name="own_expense_lifecycle_accounts_must_differ">Expense and offset accounts must be different.</string>
     <string name="own_expense_lifecycle_reason_required">Enter a journal preparation reason of at least 10 characters.</string>
 
+
+    <string name="own_accounting_journal_audit_heading">Journal lifecycle audit history</string>
+    <string name="own_accounting_journal_audit_empty">No journal lifecycle events are available for this entry.</string>
+    <string name="own_accounting_journal_audit_loading">Loading journal detail and audit history…</string>
+    <string name="own_accounting_journal_audit_actor">Actor: %1$s</string>
+    <string name="own_accounting_journal_audit_reason">Reason: %1$s</string>
+    <string name="own_accounting_journal_event_created">Journal created</string>
+    <string name="own_accounting_journal_event_submitted">Submitted for approval</string>
+    <string name="own_accounting_journal_event_approved">Journal approved</string>
+    <string name="own_accounting_journal_event_rejected">Journal rejected</string>
+    <string name="own_accounting_journal_event_posted">Journal posted</string>
+    <string name="own_accounting_journal_event_reversed">Journal reversed</string>
+    <string name="own_accounting_journal_event_unknown">Other journal event: %1$s</string>
+
 </resources>
     <string name="own_inventory_reconciliation_status_unlinked_grn">Accepted GRN receipt line has no linked inventory purchase ledger event</string>
