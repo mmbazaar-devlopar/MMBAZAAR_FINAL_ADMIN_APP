@@ -682,6 +682,8 @@ class OwnBusinessWorkspaceActivity : ScopedPreferencesActivity() {
             override fun reviewJournal(id: String, approve: Boolean, reason: String) =
                 accountingController.reviewJournal(id, approve, reason)
             override fun postJournal(id: String) = accountingController.postJournal(id)
+            override fun reverseJournal(id: String, date: String, reason: String) =
+                accountingController.createJournalReversal(id, date, reason)
             override fun openJournal(id: String) = accountingController.openJournal(id)
             override fun loadStatements(asOf: String, from: String, to: String) =
                 accountingController.loadStatements(asOf, from, to)
