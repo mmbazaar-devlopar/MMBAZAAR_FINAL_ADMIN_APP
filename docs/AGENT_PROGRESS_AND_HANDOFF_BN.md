@@ -2434,3 +2434,24 @@ Blueprint-এ থাকা অন্য feature-ও বাধ্যতামূ�
 - **Validation:** Workflow source edit only. কোনো build, test, lint, static analysis, audit বা verification চালানো হয়নি।
 - **Remaining work:** নতুন dispatch input-এর default `false` রেখে GitHub Actions থেকে Debug APK build dispatch এবং artifact সংগ্রহ করতে হবে; build result এখনো অজানা।
 - **Next task:** `main` branch-এর `Build Android APK` workflow-এ `run_checks=false` দিয়ে manual dispatch করে শুধু Debug APK build চালানো এবং সফল হলে APK artifact link সংগ্রহ করা।
+
+## 83. Debug APK resource merger blocker correction
+
+- **Updated at:** 2026-12-31
+- **Status:** CODE_WRITTEN_NOT_TESTED
+- **Epic / Feature:** Android delivery → Bengali Android string resources
+- **Implemented:**
+  - প্রথম Debug APK build run #753-এ resource merger duplicate `String/settings_control_center_title` error-এ ব্যর্থ হয়েছে; একই Settings/Security resource block-এর 106টি key Bengali resource file-এ দুইবার ছিল।
+  - Bengali `strings.xml`-এ duplicate key-গুলোর প্রথম English copy বাদ দিয়ে Bengali localized definition অক্ষুণ্ণ রাখা হয়েছে।
+  - Workflow-এ `[debug-only]` push commit marker যোগ করা হয়েছে: tagged push-এ Unit tests ও Android lint skip হবে, কিন্তু Debug APK build চলবে। `[skip-apk]` marker workflow-only commit-কে সব build job থেকে বিরত রাখে; সাধারণ push ও pull_request-এর পূর্বের CI behavior অক্ষুণ্ণ।
+  - Resource correction commit `[debug-only]` marker দিয়ে করা হয়েছে; সংশ্লিষ্ট Debug APK workflow run স্বয়ংক্রিয়ভাবে queued হয়েছে।
+- **Changed files:**
+  - `app/src/main/res/values-bn/strings.xml`
+  - `.github/workflows/build-apk.yml`
+  - `docs/AGENT_PROGRESS_AND_HANDOFF_BN.md`
+- **Commit SHAs:**
+  - Workflow dispatch/push isolation: `4cc8b4bafa6db14a10fc124cb9819bd21d97cd50`
+  - Bengali duplicate resource correction: `543ef5d5913f0398cfade920ca0594047341caf7`
+- **Validation:** প্রথম build run #753-এ resource merger error পাওয়া গেছে; duplicate resource definitions source-এ সংশোধন করা হয়েছে। সংশোধনের পর নতুন Debug APK build run queued; তার ফলাফল এখনো অজানা। কোনো unit test বা Android lint চালানো হয়নি।
+- **Remaining work:** নতুন Debug APK build run #755-এর ফলাফল এবং artifact সংগ্রহ করতে হবে।
+- **Next task:** run #755-এর Debug APK build completion status পড়ে সফল হলে `mmbazaar-final-admin-debug-apk` artifact link সংগ্রহ করা; ব্যর্থ হলে build log-এর পরবর্তী নির্দিষ্ট blocker সংশোধন করে একই debug-only সীমা বজায় রাখা।
