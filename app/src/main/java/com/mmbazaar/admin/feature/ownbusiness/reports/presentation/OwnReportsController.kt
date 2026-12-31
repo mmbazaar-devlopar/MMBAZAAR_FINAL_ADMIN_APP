@@ -197,7 +197,7 @@ class OwnReportsController(
                     reason = normalizedReason
                 )
                 // The acknowledgement changes the alert result set; discard requests based on its prior snapshot.
-                cleanupAlertsRequestVersion += 1
+                val alertRefreshVersion = ++cleanupAlertsRequestVersion
                 val current = mutableState.value
                 var refreshedAlerts: List<OwnReportsCleanupAlertAudit>? = null
                 var refreshFailure: String? = null
@@ -218,16 +218,27 @@ class OwnReportsController(
                 } catch (_: Exception) {
                     null
                 }
-                mutableState.value = mutableState.value.copy(
+                val latest = mutableState.value
+                val alertFiltersUnchanged =
+                    latest.cleanupAlertAckFilter == current.cleanupAlertAckFilter &&
+                        latest.cleanupAlertSeverityFilter == current.cleanupAlertSeverityFilter &&
+                        latest.cleanupAlertFromDate == current.cleanupAlertFromDate &&
+                        latest.cleanupAlertToDate == current.cleanupAlertToDate &&
+                        latest.cleanupAlertRunStatusFilter == current.cleanupAlertRunStatusFilter
+                val acknowledgementRefreshStillCurrent =
+                    alertRefreshVersion == cleanupAlertsRequestVersion && alertFiltersUnchanged
+                mutableState.value = latest.copy(
                     acknowledgingAlertId = null,
-                    cleanupAlertsLoading = false,
+                    cleanupAlertsLoading = if (acknowledgementRefreshStillCurrent) false else latest.cleanupAlertsLoading,
                     cleanupAlertActionError = null,
                     cleanupAlertActionNotice = "Cleanup alert acknowledgement saved.",
-                    cleanupAlertsError = refreshFailure,
-                    cleanupAlerts = refreshedAlerts ?: current.cleanupAlerts,
-                    cleanupAlertsNextCursor = null,
-                    cleanupAlertsStale = refreshedAlerts == null && current.cleanupAlerts.isNotEmpty(),
-                    cleanupAlertTriage = triage ?: current.cleanupAlertTriage
+                    cleanupAlertsError = if (acknowledgementRefreshStillCurrent) refreshFailure else latest.cleanupAlertsError,
+                    cleanupAlerts = if (acknowledgementRefreshStillCurrent) refreshedAlerts ?: latest.cleanupAlerts else latest.cleanupAlerts,
+                    cleanupAlertsNextCursor = if (acknowledgementRefreshStillCurrent) null else latest.cleanupAlertsNextCursor,
+                    cleanupAlertsStale = if (acknowledgementRefreshStillCurrent) {
+                        refreshedAlerts == null && latest.cleanupAlerts.isNotEmpty()
+                    } else latest.cleanupAlertsStale,
+                    cleanupAlertTriage = triage ?: latest.cleanupAlertTriage
                 )
                 refreshCleanupHistory()
             } catch (cancelled: CancellationException) {
