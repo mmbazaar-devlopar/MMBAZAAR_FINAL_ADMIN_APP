@@ -9,18 +9,16 @@ data class OwnReportsExportAudit(
     val contentSha256: String,
     val csvRowCount: Int,
     val actorId: String,
-    val createdAt: String
+    val createdAt: String,
+    val csvContent: String? = null
 )
 
 interface OwnReportsExportRepository {
-    suspend fun recordExport(
+    suspend fun createServerExport(
         requestId: String,
-        reportType: String,
         fromDate: String,
         toDate: String,
-        reason: String,
-        contentSha256: String,
-        csvRowCount: Int
+        reason: String
     ): OwnReportsExportAudit
 
     suspend fun fetchHistory(limit: Int): List<OwnReportsExportAudit>
