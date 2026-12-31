@@ -1038,4 +1038,6 @@ Attachment ID: %4$s</string>
     <string name="own_order_detail_release_reservation_title">Reservation release</string>
     <string name="own_order_detail_release_reservation_hint">Reason for releasing reservation</string>
     <string name="own_order_detail_qc_pending">QC pending</string>
+    <string name="own_order_detail_lifecycle_start">Start</string>
+    <string name="own_order_detail_return_line_summary">Returned %1$d • Accepted %2$s • Rejected %3$s</string>
 </resources>
