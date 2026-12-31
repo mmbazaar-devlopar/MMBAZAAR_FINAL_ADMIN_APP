@@ -22,13 +22,23 @@ data class OwnReportsExportDeliveryAudit(
     val expiresAt: String
 )
 
+data class OwnReportsCleanupAlertAcknowledgementAudit(
+    val acknowledgementId: String,
+    val alertId: String,
+    val actorId: String,
+    val reason: String,
+    val createdAt: String
+)
+
 data class OwnReportsCleanupAlertAudit(
     val alertId: String,
     val alertType: String,
     val severity: String,
     val runId: String?,
     val details: String,
-    val createdAt: String
+    val createdAt: String,
+    val acknowledgementCount: Int,
+    val latestAcknowledgement: OwnReportsCleanupAlertAcknowledgementAudit?
 )
 
 data class OwnReportsCleanupWorkerHealth(
@@ -75,4 +85,5 @@ interface OwnReportsExportRepository {
     suspend fun fetchCleanupHistory(limit: Int): List<OwnReportsExportCleanupAudit>
     suspend fun fetchCleanupWorkerHealth(): OwnReportsCleanupWorkerHealth
     suspend fun fetchCleanupAlerts(limit: Int): List<OwnReportsCleanupAlertAudit>
+    suspend fun acknowledgeCleanupAlert(alertId: String, requestId: String, reason: String): OwnReportsCleanupAlertAcknowledgementAudit
 }
