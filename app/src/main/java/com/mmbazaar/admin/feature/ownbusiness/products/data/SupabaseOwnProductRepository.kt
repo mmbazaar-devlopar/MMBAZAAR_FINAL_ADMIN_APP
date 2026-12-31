@@ -38,6 +38,7 @@ import com.mmbazaar.admin.feature.ownbusiness.products.domain.OwnProductDuplicat
 import com.mmbazaar.admin.feature.ownbusiness.products.domain.OwnProductMergePreview
 import com.mmbazaar.admin.feature.ownbusiness.products.domain.OwnProductMergeResult
 import com.mmbazaar.admin.feature.ownbusiness.products.domain.OwnProductVariantIdentityConflict
+import com.mmbazaar.admin.feature.ownbusiness.products.domain.OwnProductVariantIdentityCandidate
 import com.mmbazaar.admin.feature.ownbusiness.products.domain.OwnProductVariantIdentityDiagnostics
 import com.mmbazaar.admin.feature.ownbusiness.products.domain.OwnProductMergeHistoryEntry
 import com.mmbazaar.admin.feature.ownbusiness.products.domain.OwnProductPimCompletenessHistoryEntry
@@ -626,6 +627,36 @@ class SupabaseOwnProductRepository(
         requireSuccess(response.statusCode)
         return fetchPimImportJobs(categoryId, 100).firstOrNull { it.id == jobId }
             ?: throw IllegalStateException("Updated Own PIM import job could not be loaded")
+    }
+
+    override suspend fun searchOwnProductVariantIdentityCandidates(
+        categoryId: String,
+        query: String,
+        limit: Int
+    ): List<OwnProductVariantIdentityCandidate> {
+        require(categoryId.isNotBlank() && query.trim().length in 2..80 && limit in 1..100)
+        val response = gateway.executeAuthenticated(AuthenticatedSupabaseRequest(
+            method = "POST", pathAndQuery = SEARCH_OWN_PRODUCT_VARIANT_IDENTITY_CANDIDATES_RPC_PATH,
+            body = org.json.JSONObject().put("p_category_id", categoryId)
+                .put("p_query", query.trim()).put("p_limit", limit).toString()
+        ))
+        requireSuccess(response.statusCode)
+        val rows = JSONArray(response.body)
+        return buildList {
+            for (index in 0 until rows.length()) {
+                val row = rows.getJSONObject(index)
+                add(OwnProductVariantIdentityCandidate(
+                    productId = row.optString("product_id"),
+                    productTitle = row.optString("product_title"),
+                    brand = row.optString("brand"),
+                    variantId = row.optString("variant_id"),
+                    sku = row.optString("sku"),
+                    barcode = row.optString("barcode").takeIf { it.isNotBlank() && it != "null" },
+                    matchType = row.optString("match_type"),
+                    matchedValue = row.optString("matched_value")
+                ))
+            }
+        }
     }
 
     override suspend fun fetchOwnProductVariantIdentityDiagnostics(
@@ -1369,6 +1400,7 @@ class SupabaseOwnProductRepository(
         const val PREVIEW_OWN_PRODUCT_MERGE_RPC_PATH = "/rest/v1/rpc/admin_preview_own_product_merge"
         const val MERGE_OWN_PRODUCTS_RPC_PATH = "/rest/v1/rpc/admin_merge_own_products"
         const val GET_OWN_PRODUCT_VARIANT_IDENTITY_CONFLICTS_RPC_PATH = "/rest/v1/rpc/admin_get_own_product_variant_identity_conflicts"
+        const val SEARCH_OWN_PRODUCT_VARIANT_IDENTITY_CANDIDATES_RPC_PATH = "/rest/v1/rpc/admin_search_own_product_variant_identity_candidates"
         const val LIST_OWN_PRODUCT_MERGE_HISTORY_RPC_PATH = "/rest/v1/rpc/admin_list_own_product_merge_history"
         const val PREVIEW_OWN_PIM_IMPORT_RPC_PATH = "/rest/v1/rpc/admin_preview_own_pim_import"
         const val APPLY_OWN_PIM_IMPORT_RPC_PATH = "/rest/v1/rpc/admin_apply_own_pim_import"
