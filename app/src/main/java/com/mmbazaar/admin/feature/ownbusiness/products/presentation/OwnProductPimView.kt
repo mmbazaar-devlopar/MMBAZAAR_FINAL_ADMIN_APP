@@ -398,7 +398,7 @@ class OwnProductPimView(
         )
         state.csvJobRows.filter { it.status in setOf("invalid", "failed", "conflict") }.forEach { row ->
             csvImportRows.addView(label(
-                "Row ${row.rowNumber} • ${row.productId ?: "no product_id"} • ${row.status} • identity ${row.identityStatus ?: "unavailable"}: ${row.errors.joinToString("; ")}",
+                "Row ${row.rowNumber} • ${row.productId ?: "no product_id"} • ${row.status} • identity ${row.identityStatus ?: "unavailable"} • compensation ${row.compensationStatus}: ${row.errors.joinToString("; ")}",
                 11f, AdminDesignTokens.Status.error
             ), spaced())
             if (state.csvImportJob?.status == "previewed" && state.csvImportJob.nextOffset == 0) {
@@ -468,14 +468,14 @@ class OwnProductPimView(
                 csvJobEventsView.addView(button("Row-level import report export") {
                     val headers = listOf(
                         "row_number", "product_id", "status", "identity_status",
-                        "identity_match_type", "candidate_product_ids", "errors"
+                        "identity_match_type", "candidate_product_ids", "compensation_status", "compensated_at", "errors"
                     )
                     val lines = state.csvJobRows.map { row ->
                         listOf(
                             row.rowNumber.toString(), row.productId.orEmpty(), row.status,
                             row.identityStatus.orEmpty(), row.identityMatchType.orEmpty(),
-                            row.identityCandidateProductIds.joinToString("|"),
-                            row.errors.joinToString(" | ")
+                            row.identityCandidateProductIds.joinToString("|"), row.compensationStatus,
+                            row.compensatedAt.orEmpty(), row.errors.joinToString(" | ")
                         ).joinToString(",") { csvCell(it) }
                     }
                     val csv = (headers.joinToString(",") { csvCell(it) } + "\n" + lines.joinToString("\n"))
