@@ -595,6 +595,14 @@
     <string name="own_inventory_load_more">আরও মুভমেন্ট দেখুন</string>
     <string name="own_inventory_title">ইনভেন্টরি ও স্টক</string>
     <string name="own_inventory_search_hint">পণ্যের নাম দিয়ে খুঁজুন</string>
+    <string name="own_inventory_movement_filter_label">মুভমেন্ট ইতিহাস ফিল্টার</string>
+    <string name="own_inventory_filter_all_types">সব ধরনের মুভমেন্ট</string>
+    <string name="own_inventory_filter_purchases">ক্রয়</string>
+    <string name="own_inventory_filter_adjustments">স্টক সমন্বয়</string>
+    <string name="own_inventory_filter_from_date">শুরুর তারিখ (YYYY-MM-DD)</string>
+    <string name="own_inventory_filter_to_date">শেষের তারিখ (YYYY-MM-DD)</string>
+    <string name="own_inventory_filter_scope_notice">ফিল্টার শুধু বর্তমানে লোড করা মুভমেন্টে প্রযোজ্য। ফলাফল বাড়াতে আরও মুভমেন্ট লোড করুন।</string>
+    <string name="own_inventory_filter_invalid">সঠিক YYYY-MM-DD তারিখ দিন এবং শুরুর তারিখ শেষের তারিখের পরে দেবেন না।</string>
     <string name="own_inventory_movement_history">স্টক মুভমেন্ট ইতিহাস</string>
     <string name="own_inventory_share_csv">ইতিহাস CSV শেয়ার</string>
     <string name="own_inventory_loading">ইনভেন্টরি লোড হচ্ছে…</string>
