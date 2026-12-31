@@ -114,8 +114,7 @@ class SupplierBusinessWorkspaceActivity : ScopedPreferencesActivity() {
                 open(SupplierOrdersActivity::class.java)
             }, moduleParams())
         }
-        val principal = (app.authRuntime?.sessionCoordinator?.state as? AdminSessionState.Authenticated)?.principal
-        if (AdminAccessPolicy.allows(principal, AdminAction.MANAGE_ORDERS)) {
+        if (routeAllowed("supplier.support.queue")) {
             page.addView(moduleCard("Supplier Support", "Supplier-scoped support case, internal notes, SLA ও private attachments") {
                 open(SupplierSupportActivity::class.java)
             }, moduleParams())
@@ -261,6 +260,9 @@ class SupplierBusinessWorkspaceActivity : ScopedPreferencesActivity() {
             drawerSection(content, "ORDERS & FULFILMENT")
             drawerItem(content, "সাপ্লায়ার অর্ডার", "supplier.orders.queue") {
                 dialog.dismiss(); open(SupplierOrdersActivity::class.java)
+            }
+            drawerItem(content, "Supplier Support", "supplier.support.queue") {
+                dialog.dismiss(); open(SupplierSupportActivity::class.java)
             }
         }
         if (routeAllowed("supplier.finance.overview")) {
