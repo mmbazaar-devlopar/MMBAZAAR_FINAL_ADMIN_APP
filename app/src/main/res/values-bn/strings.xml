@@ -2053,4 +2053,17 @@ SLA: %5$s • Escalation L%6$d • সংস্করণ %7$d
     <string name="own_reports_no_delivery_sample">এই সময়ে stored delivered-event sample নেই।</string>
     <string name="own_reports_stock_no_activity_sample">স্টক মুভমেন্টের age sample পাওয়া যায়নি।</string>
     <string name="own_reports_privacy_note">Support SLA ও feedback server-এ aggregate করা হয়। Raw customer identifier, ticket description ও feedback comment এই report-এ লোড হয় না।</string>
+    <string name="own_reports_returns_title">Physical return, QC ও প্রকৃত refund</string>
+    <string name="own_reports_return_count">Return receipt: %1$dটি</string>
+    <string name="own_reports_return_items">ফেরত line item: %1$dটি</string>
+    <string name="own_reports_returned_units">ফেরত ইউনিট: %1$dটি</string>
+    <string name="own_reports_pending_qc_units">নির্বাচিত সময়ের return-এর pending QC ইউনিট: %1$dটি</string>
+    <string name="own_reports_qc_items">QC করা return line: %1$dটি</string>
+    <string name="own_reports_accepted_qc_units">QC-তে গৃহীত ইউনিট: %1$dটি</string>
+    <string name="own_reports_rejected_qc_units">QC-তে বাতিল ইউনিট: %1$dটি</string>
+    <string name="own_reports_actual_refund_count">প্রকৃত refund record: %1$dটি</string>
+    <string name="own_reports_actual_refund_amount">রেকর্ডকৃত প্রকৃত refund: ৳ %1$s</string>
+    <string name="own_reports_return_restock_receipts">Return stock-recovery receipt: %1$dটি</string>
+    <string name="own_reports_return_restock_units">স্টকে ফেরত যোগ হওয়া accepted return ইউনিট: %1$dটি</string>
+    <string name="own_reports_returns_note">Return intake, QC, refund ও stock recovery তাদের নিজস্ব event timestamp ব্যবহার করে। Refund amount শুধু প্রকৃত customer collection-এর সঙ্গে linked recorded refund থেকে আসে; QC accepted quantity স্বয়ংক্রিয়ভাবে restocked stock ধরা হয় না।</string>
 </resources>
