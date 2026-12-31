@@ -2455,3 +2455,20 @@ Blueprint-এ থাকা অন্য feature-ও বাধ্যতামূ�
 - **Validation:** প্রথম build run #753-এ resource merger error পাওয়া গেছে; duplicate resource definitions source-এ সংশোধন করা হয়েছে। সংশোধনের পর নতুন Debug APK build run queued; তার ফলাফল এখনো অজানা। কোনো unit test বা Android lint চালানো হয়নি।
 - **Remaining work:** নতুন Debug APK build run #755-এর ফলাফল এবং artifact সংগ্রহ করতে হবে।
 - **Next task:** run #755-এর Debug APK build completion status পড়ে সফল হলে `mmbazaar-final-admin-debug-apk` artifact link সংগ্রহ করা; ব্যর্থ হলে build log-এর পরবর্তী নির্দিষ্ট blocker সংশোধন করে একই debug-only সীমা বজায় রাখা।
+
+## 84. Android string apostrophe escaping correction
+
+- **Updated at:** 2026-12-31
+- **Status:** CODE_WRITTEN_NOT_TESTED
+- **Epic / Feature:** Android delivery → Default English string resources
+- **Implemented:**
+  - Debug APK run #755-এ duplicate Bengali resource blocker আর ছিল না; পরবর্তী resource merge error-এ ছয়টি English string resource-এ unescaped apostrophe শনাক্ত হয়েছে।
+  - Android string resource escaping অনুযায়ী `settings_scope_description`, `settings_scope_history_description`, `settings_independent_preferences_description`, `security_mfa_user_status_unavailable`, `settings_category_parent_brand_presence_description` এবং `settings_category_parent_security_status_reason`-এর apostrophe escape করা হয়েছে।
+  - Build workflow-এর `[debug-only]` push behavior বজায় আছে; Unit tests ও Android lint এই corrective push-এর জন্য skip হবে, Debug APK build চলবে।
+- **Changed files:**
+  - `app/src/main/res/values/strings.xml`
+  - `docs/AGENT_PROGRESS_AND_HANDOFF_BN.md`
+- **Commit SHA:** `149c2cf70338062951c351228885a1c35ca7ca35`
+- **Validation:** Run #755-এ resource merge failure-এর log পড়ে source correction লেখা হয়েছে। এই correction-এর পর নতুন Debug APK build ফলাফল এখনো অজানা। কোনো unit test বা Android lint চালানো হয়নি।
+- **Remaining work:** নতুন Debug APK run-এর build result ও artifact সংগ্রহ করা।
+- **Next task:** সর্বশেষ debug-only workflow run সম্পন্ন হওয়া পর্যন্ত অপেক্ষা করা; সফল হলে APK artifact URL সরবরাহ করা, ব্যর্থ হলে নির্দিষ্ট build error source-এ সংশোধন করা।
