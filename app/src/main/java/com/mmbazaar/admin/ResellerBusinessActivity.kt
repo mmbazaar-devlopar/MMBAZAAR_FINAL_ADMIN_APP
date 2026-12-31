@@ -50,7 +50,6 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import kotlinx.coroutines.Job
 import java.util.Locale
-import java.util.Locale
 
 /** Reseller-only workspace; no Own or Supplier business repository is injected. */
 class ResellerBusinessActivity : ScopedPreferencesActivity() {
@@ -548,7 +547,8 @@ class ResellerBusinessActivity : ScopedPreferencesActivity() {
                 data?.data?.let { uri -> readAndPresentFulfillmentEvidence(order, uri) }
             }
             return
-        }\n        if (requestCode == REQUEST_RESELLER_COLLECTION_EVIDENCE) {
+        }
+        if (requestCode == REQUEST_RESELLER_COLLECTION_EVIDENCE) {
             val order = pendingCollectionEvidenceOrder
             val collection = pendingCollectionEvidence
             pendingCollectionEvidenceOrder = null
