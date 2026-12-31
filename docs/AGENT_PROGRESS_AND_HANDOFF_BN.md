@@ -3847,3 +3847,27 @@ Build/test/compile/lint/audit/check/verification/runtime execution নিষি�
 - **Blockers / approvals:** Export includes PIM attribute snapshots and therefore remains creator-scoped and permission-gated. No production import or export was executed.
 - **Next single task:** Improve the unresolved-row product picker with searchable category-scoped results and clearer candidate matching, keeping server-side Own/category/active validation authoritative. Do not run build/test/check/audit/verification.
 - **Validation:** No build, compile, test, lint, audit, check, verification, CI/workflow or runtime execution was performed. Status remains CODE_WRITTEN_NOT_TESTED.
+
+
+## 124. Own PIM searchable correction picker
+
+- **Updated at:** 2026-12-31 17:22 +06:00 (Asia/Dhaka)
+- **Status:** CODE_WRITTEN_NOT_TESTED
+- **Phase/Epic:** Own Business only — PIM / unresolved CSV identity correction.
+- **Blueprint alignment:** Own product master identity, category-scoped access and operator-safe bulk import correction.
+- **Implemented in this batch:**
+  - Added live name/ID filtering to the category-scoped product correction picker.
+  - Search updates the available product choices without changing the selected durable import job or row payload.
+  - Candidate identity matches are preselected when a single candidate exists; the server still validates active Own ownership and category on correction.
+  - Kept the manual ID fallback only when no matching local product choice is available.
+  - Registered searchable picker capability in the Own PIM screen contract.
+- **Changed/created files:**
+  - `app/src/main/java/com/mmbazaar/admin/feature/ownbusiness/products/presentation/OwnProductPimView.kt`
+  - `app/src/main/java/com/mmbazaar/admin/core/navigation/AdminScreenContractRegistry.kt`
+  - `docs/AGENT_PROGRESS_AND_HANDOFF_BN.md`
+- **Commits:** `e430b401b56168f4ece4b4e6022fb86dd4c0ba62`, `3a61ed92f8e09315c01a8ecb163fb1665e8ad2c5`
+- **UI/UX status:** PARTIAL_UI_UX. Unresolved rows can be corrected using searchable Own product choices constrained to the import category.
+- **Remaining work:** The current PIM import flow has identity resolution, reviewed mappings, durable evidence, row correction, apply/resume, archive, compensation and audit export. Next blueprint gap in this area is product duplicate detection/merge governance, including safe SKU/barcode collision handling and immutable merge audit.
+- **Blockers / approvals:** No cross-category or non-Own product selection is offered. Server-side validation remains authoritative.
+- **Next single task:** Implement Own product duplicate SKU/barcode detection and a preview-first merge workflow with explicit source/target selection, conflict reporting, preserved historical order-line references and immutable before/after audit. Do not run build/test/check/audit/verification.
+- **Validation:** No build, compile, test, lint, audit, check, verification, CI/workflow or runtime execution was performed. Status remains CODE_WRITTEN_NOT_TESTED.
