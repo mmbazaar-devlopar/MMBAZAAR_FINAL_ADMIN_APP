@@ -23,6 +23,11 @@ import com.mmbazaar.admin.feature.ownbusiness.products.domain.OwnProductPimIncom
 import com.mmbazaar.admin.feature.ownbusiness.products.domain.OwnProductPimBulkResult
 import com.mmbazaar.admin.feature.ownbusiness.products.domain.OwnProductPimBulkRowResult
 import com.mmbazaar.admin.feature.ownbusiness.products.domain.OwnProductPimRecomputeJob
+import com.mmbazaar.admin.feature.ownbusiness.products.domain.OwnProductPimImportCandidate
+import com.mmbazaar.admin.feature.ownbusiness.products.domain.OwnProductPimImportPreview
+import com.mmbazaar.admin.feature.ownbusiness.products.domain.OwnProductPimImportPreviewRow
+import com.mmbazaar.admin.feature.ownbusiness.products.domain.OwnProductPimImportApplyResult
+import com.mmbazaar.admin.feature.ownbusiness.products.domain.OwnProductPimImportApplyRow
 import com.mmbazaar.admin.feature.ownbusiness.products.domain.OwnProductPimCompletenessHistoryEntry
 import com.mmbazaar.admin.feature.ownbusiness.products.domain.OwnProductMediaScanEvent
 import com.mmbazaar.admin.feature.ownbusiness.products.domain.OwnProductPimSnapshot
@@ -510,6 +515,100 @@ class SupabaseOwnProductRepository(
         )
     }
 
+    override suspend fun previewPimImport(
+        categoryId: String,
+        rows: List<OwnProductPimImportCandidate>
+    ): OwnProductPimImportPreview {
+        val encoded = encodePimImportRows(categoryId, rows)
+        val response = gateway.executeAuthenticated(AuthenticatedSupabaseRequest(
+            method = "POST", pathAndQuery = PREVIEW_OWN_PIM_IMPORT_RPC_PATH,
+            body = org.json.JSONObject().put("p_rows", encoded).toString()
+        ))
+        requireSuccess(response.statusCode)
+        val payload = org.json.JSONObject(response.body)
+        val resultRows = payload.optJSONArray("rows") ?: JSONArray()
+        return OwnProductPimImportPreview(
+            totalRows = payload.optInt("total_rows"),
+            validRows = payload.optInt("valid_rows"),
+            invalidRows = payload.optInt("invalid_rows"),
+            rows = buildList {
+                for (i in 0 until resultRows.length()) {
+                    val row = resultRows.getJSONObject(i)
+                    val errors = row.optJSONArray("errors") ?: JSONArray()
+                    add(OwnProductPimImportPreviewRow(
+                        rowNumber = row.optInt("row_number"),
+                        productId = if (row.isNull("product_id")) null else row.optString("product_id"),
+                        valid = row.optBoolean("valid"),
+                        errors = buildList { for (j in 0 until errors.length()) add(errors.optString(j)) }
+                    ))
+                }
+            }
+        )
+    }
+
+    override suspend fun applyPimImport(
+        categoryId: String,
+        rows: List<OwnProductPimImportCandidate>,
+        mode: String
+    ): OwnProductPimImportApplyResult {
+        require(mode in setOf("atomic", "partial")) { "Import mode must be atomic or partial" }
+        val encoded = encodePimImportRows(categoryId, rows)
+        val response = gateway.executeAuthenticated(AuthenticatedSupabaseRequest(
+            method = "POST", pathAndQuery = APPLY_OWN_PIM_IMPORT_RPC_PATH,
+            body = org.json.JSONObject().put("p_rows", encoded).put("p_mode", mode).toString()
+        ))
+        requireSuccess(response.statusCode)
+        val payload = org.json.JSONObject(response.body)
+        val resultRows = payload.optJSONArray("rows") ?: JSONArray()
+        return OwnProductPimImportApplyResult(
+            mode = payload.optString("mode"), savedCount = payload.optInt("saved_count"),
+            failedCount = payload.optInt("failed_count"),
+            rows = buildList {
+                for (i in 0 until resultRows.length()) {
+                    val row = resultRows.getJSONObject(i)
+                    add(OwnProductPimImportApplyRow(
+                        rowNumber = row.optInt("row_number"),
+                        productId = if (row.isNull("product_id")) null else row.optString("product_id"),
+                        status = row.optString("status"),
+                        message = if (row.isNull("message")) null else row.optString("message")
+                    ))
+                }
+            }
+        )
+    }
+
+    private suspend fun encodePimImportRows(
+        categoryId: String,
+        rows: List<OwnProductPimImportCandidate>
+    ): JSONArray {
+        require(categoryId.isNotBlank() && rows.isNotEmpty() && rows.size <= 100) {
+            "CSV import accepts 1–100 rows for an Own category"
+        }
+        val definitions = fetchAttributeDefinitions(categoryId).associateBy(OwnProductAttributeDefinition::key)
+        return JSONArray().apply {
+            rows.forEach { candidate ->
+                val values = org.json.JSONObject()
+                candidate.values.forEach { (key, raw) ->
+                    val definition = definitions[key]
+                        ?: throw IllegalArgumentException("Unknown attribute column: $key")
+                    val value = raw.trim()
+                    if (value.isNotEmpty()) {
+                        val typed: Any = when (definition.dataType) {
+                            "boolean" -> value.toBooleanStrictOrNull()
+                                ?: throw IllegalArgumentException("${definition.displayName}: true অথবা false দিন।")
+                            "number" -> value.toBigDecimalOrNull()
+                                ?: throw IllegalArgumentException("${definition.displayName}: বৈধ সংখ্যা দিন।")
+                            "multi_choice" -> JSONArray(value.split(",").map(String::trim).filter(String::isNotEmpty))
+                            else -> value
+                        }
+                        values.put(definition.id, typed)
+                    }
+                }
+                put(org.json.JSONObject().put("product_id", candidate.productId).put("values", values))
+            }
+        }
+    }
+
     override suspend fun fetchPimRecomputeJobs(
         categoryId: String,
         status: String?,
@@ -792,6 +891,8 @@ class SupabaseOwnProductRepository(
         const val PREVIEW_OWN_PIM_TEMPLATE_IMPACT_RPC_PATH = "/rest/v1/rpc/admin_preview_own_pim_template_impact"
         const val LIST_OWN_PIM_INCOMPLETE_PRODUCTS_RPC_PATH = "/rest/v1/rpc/admin_list_own_pim_incomplete_products"
         const val BULK_FILL_OWN_PIM_ATTRIBUTE_RPC_PATH = "/rest/v1/rpc/admin_bulk_fill_own_pim_attribute"
+        const val PREVIEW_OWN_PIM_IMPORT_RPC_PATH = "/rest/v1/rpc/admin_preview_own_pim_import"
+        const val APPLY_OWN_PIM_IMPORT_RPC_PATH = "/rest/v1/rpc/admin_apply_own_pim_import"
         const val LIST_OWN_PIM_RECOMPUTE_JOBS_RPC_PATH = "/rest/v1/rpc/admin_list_own_pim_recompute_jobs"
         const val RETRY_OWN_PIM_RECOMPUTE_JOB_RPC_PATH = "/rest/v1/rpc/admin_retry_own_pim_recompute_job"
         const val SAVE_OWN_PRODUCT_MEDIA_RPC_PATH = "/rest/v1/rpc/admin_save_own_product_media"
