@@ -238,3 +238,27 @@ grant execute on function private.admin_create_own_pim_import_job(text,text,json
 
 comment on table public.own_product_pim_import_jobs is
 'Durable Own PIM CSV import jobs with persisted normalized rows, preview outcomes, apply checkpoint and cancellation state.';
+
+create or replace function private.admin_list_own_pim_import_job_rows(p_job_id text)
+returns setof public.own_product_pim_import_job_rows
+language plpgsql stable security definer
+set search_path=pg_catalog,public,private,pg_temp
+as $$
+begin
+  if not exists(select 1 from public.own_product_pim_import_jobs j
+      where j.id=p_job_id and j.created_by=auth.uid() and private.can_manage_products()) then
+    raise exception 'Own PIM import job access denied' using errcode='42501';
+  end if;
+  return query select * from public.own_product_pim_import_job_rows
+    where job_id=p_job_id order by row_number limit 1000;
+end $$;
+
+create or replace function public.admin_list_own_pim_import_job_rows(p_job_id text)
+returns setof public.own_product_pim_import_job_rows
+language sql stable security invoker set search_path=public,private,pg_temp
+as $$ select * from private.admin_list_own_pim_import_job_rows($1) $$;
+
+revoke all on function private.admin_list_own_pim_import_job_rows(text),
+ public.admin_list_own_pim_import_job_rows(text) from public,anon;
+grant execute on function private.admin_list_own_pim_import_job_rows(text),
+ public.admin_list_own_pim_import_job_rows(text) to authenticated;
