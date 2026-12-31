@@ -41,6 +41,9 @@ class OwnOrdersView(
         fun transitionStatus(orderId: String, nextStatus: String, reason: String)
         fun createOrder()
         fun openOrderDetail(orderId: String)
+        fun loadOrderOperations(orderId: String)
+        fun updateOrderOperations(orderId: String, assigneeId: String?, assignToMe: Boolean, priority: String, tags: List<String>, expectedVersion: Long, reason: String)
+        fun addOrderInternalNote(orderId: String, note: String)
     }
 
     private val content = LinearLayout(context).apply {
@@ -177,6 +180,70 @@ class OwnOrdersView(
         addView(button("Order lifecycle ও status history") {
             actions.loadLifecycle(order.id)
         })
+        addView(button("Assignment, priority, tags ও internal notes") {
+            actions.loadOrderOperations(order.id)
+        })
+        if (currentState.operationLoadingOrderId == order.id) {
+            addView(label("Order queue operations লোড হচ্ছে…", 12f, MUTED))
+        }
+        currentState.operationErrors[order.id]?.let { addView(label("Operations error: $it", 12f, DANGER)) }
+        currentState.operationMessages[order.id]?.let { addView(label(it, 12f, INK)) }
+        currentState.operationSnapshots[order.id]?.let { operations ->
+            addView(label(
+                "Assigned: ${operations.assigneeId?.takeLast(8) ?: "Unassigned"} • Priority: ${operations.priority} • Tags: ${operations.tags.joinToString()} • v${operations.version}",
+                12f, INK, true
+            ))
+            val operationBusy = currentState.operationActionOrderId == order.id
+            addView(button(if (operations.assigneeId == null) "Assign to me" else "Unassign from me") {
+                requestOperationsUpdate(
+                    order, operations,
+                    assigneeId = null, assignToMe = operations.assigneeId == null,
+                    priority = operations.priority, tags = operations.tags,
+                    actionLabel = if (operations.assigneeId == null) "Assign to me" else "Unassign"
+                )
+            }.apply { isEnabled = !operationBusy })
+            addView(button("Priority পরিবর্তন") {
+                val priorities = arrayOf("low", "normal", "high", "urgent")
+                AlertDialog.Builder(context)
+                    .setTitle("Order priority")
+                    .setItems(priorities) { _, index ->
+                        requestOperationsUpdate(
+                            order, operations, operations.assigneeId, false,
+                            priorities[index], operations.tags, "Priority changed"
+                        )
+                    }.setNegativeButton("বাতিল", null).show()
+            }.apply { isEnabled = !operationBusy })
+            val tagsInput = EditText(context).apply {
+                hint = "Tags comma দিয়ে লিখুন"
+                setText(operations.tags.joinToString(", "))
+            }
+            addView(tagsInput)
+            addView(button("Queue tags সংরক্ষণ") {
+                val tags = tagsInput.text.toString().split(",").map(String::trim).filter(String::isNotBlank).distinct()
+                requestOperationsUpdate(
+                    order, operations, operations.assigneeId, false,
+                    operations.priority, tags, "Queue tags updated"
+                )
+            }.apply { isEnabled = !operationBusy })
+            val noteInput = EditText(context).apply {
+                hint = "Internal-only order note"
+                setSingleLine(false)
+            }
+            addView(noteInput)
+            addView(button(if (operationBusy) "Note সংরক্ষণ হচ্ছে…" else "Internal note যোগ করুন") {
+                val note = noteInput.text.toString().trim()
+                if (note.isNotBlank()) actions.addOrderInternalNote(order.id, note)
+            }.apply { isEnabled = !operationBusy })
+            operations.notes.take(8).forEach { note ->
+                addView(label("Internal note • ${note.createdAt} • ${note.note}", 11f, MUTED))
+            }
+            operations.events.take(12).forEach { event ->
+                addView(label(
+                    "${event.eventType} • ${event.createdAt} • ${event.reason}",
+                    10f, MUTED
+                ))
+            }
+        }
         if (currentState.lifecycleLoadingOrderId == order.id) {
             addView(label("Order lifecycle লোড হচ্ছে…", 12f, MUTED))
         }
@@ -236,6 +303,35 @@ class OwnOrdersView(
                 ))
             }
         }
+    }
+
+    private fun requestOperationsUpdate(
+        order: OwnOrder,
+        snapshot: com.mmbazaar.admin.feature.ownbusiness.orders.domain.OwnOrderOperationsSnapshot,
+        assigneeId: String?,
+        assignToMe: Boolean,
+        priority: String,
+        tags: List<String>,
+        actionLabel: String
+    ) {
+        val reason = EditText(context).apply { hint = "কারণ (৩–৫০০ অক্ষর)" }
+        AlertDialog.Builder(context)
+            .setTitle(actionLabel)
+            .setMessage("Order #${order.id} • Version ${snapshot.version}")
+            .setView(reason)
+            .setNegativeButton("বাতিল", null)
+            .setPositiveButton("সংরক্ষণ") { _, _ ->
+                val value = reason.text?.toString().orEmpty().trim()
+                if (value.length in 3..500) {
+                    actions.updateOrderOperations(
+                        order.id, assigneeId, assignToMe, priority, tags, snapshot.version, value
+                    )
+                } else {
+                    AlertDialog.Builder(context)
+                        .setMessage("কারণ ৩–৫০০ অক্ষরের মধ্যে হতে হবে।")
+                        .setPositiveButton("ঠিক আছে", null).show()
+                }
+            }.show()
     }
 
     private fun requestStatusTransition(order: OwnOrder, nextStatus: String) {
