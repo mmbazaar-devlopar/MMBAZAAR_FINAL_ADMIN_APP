@@ -152,7 +152,7 @@ internal object AdminScreenContractRegistry {
             "নিজস্ব পণ্যের stock অবস্থা দেখা ও বিদ্যমান inventory workflow ব্যবহার",
             setOf("own_drawer"), "Own dashboard বা পূর্ববর্তী Own screen-এ ফেরা",
             HeaderMode.BUSINESS_SHELL_HEADER, listOf("inventory_summary", "stock_list", "stock_actions",
-                "typed_variant_identity_reference", "product_level_stock_guard"),
+                "typed_variant_identity_reference", "product_level_stock_guard", "audited_movement_history_export"),
             "OwnBusinessWorkspaceActivity", "own.inventory.open", "own.inventory.access"),
         contract("own.purchases.list", "own.purchases.list", "own.purchases",
             AdminRouteRegistry.AppOwner.OWN, "নিজস্ব ব্যবসার purchase record ব্যবস্থাপনা",
