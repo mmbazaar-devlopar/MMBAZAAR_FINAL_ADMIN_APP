@@ -26,7 +26,8 @@ data class OwnReportsState(
     val exportHistory: List<OwnReportsExportAudit> = emptyList(),
     val deliveryHistoryLoading: Boolean = false,
     val deliveryHistoryError: String? = null,
-    val deliveryHistory: List<OwnReportsExportDeliveryAudit> = emptyList()
+    val deliveryHistory: List<OwnReportsExportDeliveryAudit> = emptyList(),
+    val selectedDeliveryExportId: String? = null
 )
 
 class OwnReportsController(
@@ -61,8 +62,8 @@ class OwnReportsController(
         }
     }
 
-    fun loadDeliveryHistory() {
-        val exportId = mutableState.value.exportAuditId ?: return
+    fun loadDeliveryHistory(exportId: String) {
+        if (exportId.isBlank()) return
         if (mutableState.value.deliveryHistoryLoading) return
         mutableState.value = mutableState.value.copy(deliveryHistoryLoading = true, deliveryHistoryError = null)
         scope.launch {
@@ -136,7 +137,8 @@ class OwnReportsController(
                     exportLoading = false,
                     exportError = null,
                     exportDownloadUrl = downloadUrl,
-                    exportAuditId = audit.exportId
+                    exportAuditId = audit.exportId,
+                    selectedDeliveryExportId = audit.exportId
                 )
             } catch (cancelled: CancellationException) {
                 mutableState.value = mutableState.value.copy(exportLoading = false)
