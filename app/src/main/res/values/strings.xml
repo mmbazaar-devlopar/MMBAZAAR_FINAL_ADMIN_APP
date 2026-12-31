@@ -2074,4 +2074,11 @@ Actor: %4$s</string>
     <string name="own_reports_share_chooser">Share audited Own Business report</string>
     <string name="own_reports_export_share_failed">Audit recorded, but CSV file could not be shared: %1$s</string>
     <string name="own_reports_export_audit_recorded">Export audit ID: %1$s</string>
+    <string name="own_reports_export_history_title">Export audit history (admin only)</string>
+    <string name="own_reports_export_history_load">Load export history</string>
+    <string name="own_reports_export_history_loading">Loading immutable export audit events…</string>
+    <string name="own_reports_export_history_empty">No audited exports found.</string>
+    <string name="own_reports_export_history_entry">%1$s • %2$s to %3$s • CSV rows %4$d • actor …%5$s • %6$s</string>
+    <string name="own_reports_export_history_reason">Reason: %1$s</string>
+    <string name="own_reports_export_history_hash">SHA-256 prefix: %1$s</string>
 </resources>
