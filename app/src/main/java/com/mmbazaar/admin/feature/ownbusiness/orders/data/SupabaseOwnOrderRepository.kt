@@ -11,6 +11,9 @@ import com.mmbazaar.admin.feature.ownbusiness.orders.domain.OwnOrderSummary
 import com.mmbazaar.admin.feature.ownbusiness.orders.domain.OwnOrderOperationsSnapshot
 import com.mmbazaar.admin.feature.ownbusiness.orders.domain.OwnOrderInternalNote
 import com.mmbazaar.admin.feature.ownbusiness.orders.domain.OwnOrderOperationEvent
+import com.mmbazaar.admin.feature.ownbusiness.orders.domain.OwnOrderSlaSnapshot
+import com.mmbazaar.admin.feature.ownbusiness.orders.domain.OwnOrderSlaEvent
+import com.mmbazaar.admin.feature.ownbusiness.orders.domain.OwnOrderSlaQueueRow
 import com.mmbazaar.admin.feature.ownbusiness.orders.domain.OwnOrderStockOperationResult
 import com.mmbazaar.admin.feature.ownbusiness.orders.domain.OwnOrderStockSnapshot
 import com.mmbazaar.admin.feature.ownbusiness.orders.domain.OwnOrderStockReservation
@@ -306,6 +309,106 @@ class SupabaseOwnOrderRepository(
                 for (index in 0 until events.length()) {
                     val row = events.optJSONObject(index) ?: continue
                     add(OwnOrderOperationEvent(
+                        id = row.optString("id"), eventType = row.optString("event_type"),
+                        actorId = row.optString("actor_id"), reason = row.optString("reason"),
+                        beforeStateJson = row.optJSONObject("before_state")?.toString() ?: "{}",
+                        afterStateJson = row.optJSONObject("after_state")?.toString() ?: "{}",
+                        createdAt = row.optString("created_at")
+                    ))
+                }
+            }
+        )
+    }
+
+    override suspend fun fetchOrderSla(orderId: String): OwnOrderSlaSnapshot {
+        require(orderId.isNotBlank())
+        val response = gateway.executeAuthenticated(AuthenticatedSupabaseRequest(
+            method = "POST", pathAndQuery = ORDER_SLA_RPC,
+            body = JSONObject().put("p_order_id", orderId).toString()
+        ))
+        if (response.statusCode !in 200..299) throw SupabaseHttpException(response.statusCode)
+        return mapOrderSla(JSONObject(response.body), orderId)
+    }
+
+    override suspend fun setOrderSla(
+        orderId: String, dueAt: String, expectedVersion: Long, reason: String
+    ): OwnOrderSlaSnapshot {
+        require(orderId.isNotBlank() && dueAt.isNotBlank() && expectedVersion >= 0 && reason.trim().length in 3..500)
+        val response = gateway.executeAuthenticated(AuthenticatedSupabaseRequest(
+            method = "POST", pathAndQuery = SET_ORDER_SLA_RPC,
+            body = JSONObject().put("p_order_id", orderId).put("p_due_at", dueAt.trim())
+                .put("p_expected_version", expectedVersion).put("p_reason", reason.trim()).toString()
+        ))
+        if (response.statusCode !in 200..299) throw SupabaseHttpException(response.statusCode)
+        return fetchOrderSla(orderId)
+    }
+
+    override suspend fun escalateOrderSla(
+        orderId: String, expectedVersion: Long, reason: String
+    ): OwnOrderSlaSnapshot {
+        require(orderId.isNotBlank() && expectedVersion >= 0 && reason.trim().length in 3..500)
+        val response = gateway.executeAuthenticated(AuthenticatedSupabaseRequest(
+            method = "POST", pathAndQuery = ESCALATE_ORDER_SLA_RPC,
+            body = JSONObject().put("p_order_id", orderId)
+                .put("p_expected_version", expectedVersion).put("p_reason", reason.trim()).toString()
+        ))
+        if (response.statusCode !in 200..299) throw SupabaseHttpException(response.statusCode)
+        return fetchOrderSla(orderId)
+    }
+
+    override suspend fun resolveOrderSla(
+        orderId: String, resolved: Boolean, expectedVersion: Long, reason: String
+    ): OwnOrderSlaSnapshot {
+        require(orderId.isNotBlank() && expectedVersion >= 0 && reason.trim().length in 3..500)
+        val response = gateway.executeAuthenticated(AuthenticatedSupabaseRequest(
+            method = "POST", pathAndQuery = RESOLVE_ORDER_SLA_RPC,
+            body = JSONObject().put("p_order_id", orderId).put("p_resolved", resolved)
+                .put("p_expected_version", expectedVersion).put("p_reason", reason.trim()).toString()
+        ))
+        if (response.statusCode !in 200..299) throw SupabaseHttpException(response.statusCode)
+        return fetchOrderSla(orderId)
+    }
+
+    override suspend fun fetchOrderSlaQueue(
+        filter: String, offset: Int, limit: Int
+    ): List<OwnOrderSlaQueueRow> {
+        require(filter in setOf("all", "due", "overdue", "resolved") && offset >= 0 && limit in 1..100)
+        val response = gateway.executeAuthenticated(AuthenticatedSupabaseRequest(
+            method = "POST", pathAndQuery = ORDER_SLA_QUEUE_RPC,
+            body = JSONObject().put("p_filter", filter).put("p_offset", offset).put("p_limit", limit).toString()
+        ))
+        if (response.statusCode !in 200..299) throw SupabaseHttpException(response.statusCode)
+        val rows = JSONArray(response.body)
+        return buildList {
+            for (index in 0 until rows.length()) {
+                val row = rows.getJSONObject(index)
+                add(OwnOrderSlaQueueRow(
+                    orderId = row.optString("order_id"), dueAt = row.optString("due_at"),
+                    status = row.optString("sla_status"), isOverdue = row.optBoolean("is_overdue"),
+                    escalationLevel = row.optInt("escalation_level"),
+                    assigneeId = if (row.isNull("assignee_id")) null else row.optString("assignee_id"),
+                    priority = row.optString("priority", "normal"),
+                    customerName = row.optString("customer_name"), phone = row.optString("phone")
+                ))
+            }
+        }
+    }
+
+    private fun mapOrderSla(payload: JSONObject, orderId: String): OwnOrderSlaSnapshot {
+        val events = payload.optJSONArray("events") ?: JSONArray()
+        return OwnOrderSlaSnapshot(
+            orderId = orderId,
+            dueAt = if (payload.isNull("due_at")) null else payload.optString("due_at"),
+            status = payload.optString("status", "unset"),
+            isOverdue = payload.optBoolean("is_overdue"),
+            escalationLevel = payload.optInt("escalation_level"),
+            version = payload.optLong("version"),
+            reason = payload.optString("reason"),
+            resolvedAt = if (payload.isNull("resolved_at")) null else payload.optString("resolved_at"),
+            events = buildList {
+                for (index in 0 until events.length()) {
+                    val row = events.optJSONObject(index) ?: continue
+                    add(OwnOrderSlaEvent(
                         id = row.optString("id"), eventType = row.optString("event_type"),
                         actorId = row.optString("actor_id"), reason = row.optString("reason"),
                         beforeStateJson = row.optJSONObject("before_state")?.toString() ?: "{}",
@@ -1551,6 +1654,11 @@ class SupabaseOwnOrderRepository(
         const val ORDER_OPERATIONS_RPC = "/rest/v1/rpc/admin_get_own_order_operations"
         const val UPDATE_ORDER_OPERATIONS_RPC = "/rest/v1/rpc/admin_update_own_order_operations"
         const val ADD_ORDER_INTERNAL_NOTE_RPC = "/rest/v1/rpc/admin_add_own_order_internal_note"
+        const val ORDER_SLA_RPC = "/rest/v1/rpc/admin_get_own_order_sla"
+        const val SET_ORDER_SLA_RPC = "/rest/v1/rpc/admin_set_own_order_sla"
+        const val ESCALATE_ORDER_SLA_RPC = "/rest/v1/rpc/admin_escalate_own_order_sla"
+        const val RESOLVE_ORDER_SLA_RPC = "/rest/v1/rpc/admin_resolve_own_order_sla"
+        const val ORDER_SLA_QUEUE_RPC = "/rest/v1/rpc/admin_get_own_order_sla_queue"
         const val PAGE_SIZE = 500
     }
 }
