@@ -94,6 +94,23 @@ class OwnFinanceView(context: Context, private val actions: Actions) : ScrollVie
     private val addDeliveryExpenseButton = button(context.getString(R.string.own_finance_ui_add_delivery_expense)) { showAddDeliveryExpenseDialog() }
     private val loadMoreDeliveryExpensesButton = button(context.getString(R.string.own_finance_ui_load_more_delivery)) { actions.loadMoreDeliveryExpenses() }
 
+    private var accountingAccounts: List<com.mmbazaar.admin.feature.ownbusiness.finance.accounting.domain.OwnChartAccount> = emptyList()
+    private var accountingPeriods: List<com.mmbazaar.admin.feature.ownbusiness.finance.accounting.domain.OwnAccountingPeriod> = emptyList()
+    private var accountingOptionsLoading: Boolean = true
+    private var accountingOptionsError: String? = null
+
+    fun setAccountingOptions(
+        accounts: List<com.mmbazaar.admin.feature.ownbusiness.finance.accounting.domain.OwnChartAccount>,
+        periods: List<com.mmbazaar.admin.feature.ownbusiness.finance.accounting.domain.OwnAccountingPeriod>,
+        loading: Boolean,
+        error: String?
+    ) {
+        accountingAccounts = accounts
+        accountingPeriods = periods
+        accountingOptionsLoading = loading
+        accountingOptionsError = error
+    }
+
     init {
         isFillViewport = true
         body.addView(label(context.getString(R.string.own_finance_ui_brand), 12f, MUTED))
@@ -852,20 +869,56 @@ class OwnFinanceView(context: Context, private val actions: Actions) : ScrollVie
         detail: com.mmbazaar.admin.feature.ownbusiness.finance.domain.OwnExpenseLifecycleDetail,
         onSubmit: (String, String, String, String, String) -> Unit
     ) {
-        fun field(hintText: String, value: String = "") = EditText(context).apply {
-            hint = hintText
-            setSingleLine(true)
-            setText(value)
+        if (accountingOptionsLoading) {
+            AlertDialog.Builder(context)
+                .setMessage(context.getString(R.string.own_expense_lifecycle_accounts_loading))
+                .setPositiveButton(context.getString(R.string.common_ok), null).show()
+            return
         }
-        val period = field(context.getString(R.string.own_expense_lifecycle_period_id_hint))
-        val date = field(context.getString(R.string.own_expense_lifecycle_journal_date_hint), detail.expenseDate)
-        val debit = field(context.getString(R.string.own_expense_lifecycle_expense_account_id_hint))
-        val offset = field(context.getString(R.string.own_expense_lifecycle_offset_account_id_hint))
-        val reason = field(context.getString(R.string.own_expense_lifecycle_journal_reason_hint))
+        val openPeriods = accountingPeriods.filter { it.status.equals("open", true) }
+            .sortedBy { it.startsOn }
+        val activeExpenseAccounts = accountingAccounts.filter {
+            it.status.equals("active", true) && it.type.equals("expense", true)
+        }.sortedBy { it.code }
+        val activeOffsetAccounts = accountingAccounts.filter {
+            it.status.equals("active", true) &&
+                (it.type.equals("asset", true) || it.type.equals("liability", true))
+        }.sortedBy { it.code }
+        if (openPeriods.isEmpty() || activeExpenseAccounts.isEmpty() || activeOffsetAccounts.isEmpty()) {
+            val reason = accountingOptionsError
+                ?: context.getString(R.string.own_expense_lifecycle_accounting_options_missing)
+            AlertDialog.Builder(context).setMessage(reason)
+                .setPositiveButton(context.getString(R.string.common_ok), null).show()
+            return
+        }
+        fun selector(labels: List<String>) = android.widget.Spinner(context).apply {
+            adapter = android.widget.ArrayAdapter(
+                context, android.R.layout.simple_spinner_dropdown_item, labels
+            )
+        }
+        val period = selector(openPeriods.map { "${it.code} • ${it.name} (${it.startsOn} – ${it.endsOn})" })
+        val date = EditText(context).apply {
+            hint = context.getString(R.string.own_expense_lifecycle_journal_date_hint)
+            setSingleLine(true)
+            setText(detail.expenseDate)
+        }
+        val debit = selector(activeExpenseAccounts.map { "${it.code} • ${it.name}" })
+        val offset = selector(activeOffsetAccounts.map { "${it.code} • ${it.name} (${it.type})" })
+        val reason = EditText(context).apply {
+            hint = context.getString(R.string.own_expense_lifecycle_journal_reason_hint)
+            setSingleLine(true)
+        }
         val fields = LinearLayout(context).apply {
             orientation = LinearLayout.VERTICAL
             setPadding(dp(20), dp(8), dp(20), dp(4))
-            listOf(period, date, debit, offset, reason).forEach { addView(it, spaced()) }
+            addView(label(context.getString(R.string.own_expense_lifecycle_period_selector), 12f, MUTED), spaced())
+            addView(period, spaced())
+            addView(date, spaced())
+            addView(label(context.getString(R.string.own_expense_lifecycle_expense_account_selector), 12f, MUTED), spaced())
+            addView(debit, spaced())
+            addView(label(context.getString(R.string.own_expense_lifecycle_offset_account_selector), 12f, MUTED), spaced())
+            addView(offset, spaced())
+            addView(reason, spaced())
         }
         val dialog = AlertDialog.Builder(context)
             .setTitle(context.getString(R.string.own_expense_lifecycle_prepare_journal))
@@ -876,14 +929,31 @@ class OwnFinanceView(context: Context, private val actions: Actions) : ScrollVie
             .create()
         dialog.setOnShowListener {
             dialog.getButton(AlertDialog.BUTTON_POSITIVE).setOnClickListener {
-                val values = listOf(period, date, debit, offset, reason).map { it.text.toString().trim() }
-                val invalid = values.indexOfFirst(String::isBlank)
-                if (invalid >= 0) {
-                    listOf(period, date, debit, offset, reason)[invalid].error =
-                        context.getString(R.string.own_expense_lifecycle_field_required)
-                } else {
-                    onSubmit(values[0], values[1], values[2], values[3], values[4])
-                    dialog.dismiss()
+                val selectedPeriod = openPeriods.getOrNull(period.selectedItemPosition)
+                val selectedDebit = activeExpenseAccounts.getOrNull(debit.selectedItemPosition)
+                val selectedOffset = activeOffsetAccounts.getOrNull(offset.selectedItemPosition)
+                val journalDate = date.text.toString().trim()
+                val parsedDate = runCatching { java.time.LocalDate.parse(journalDate) }.getOrNull()
+                when {
+                    selectedPeriod == null -> period.requestFocus()
+                    parsedDate == null -> date.error = context.getString(R.string.own_expense_lifecycle_field_required)
+                    parsedDate.isBefore(java.time.LocalDate.parse(selectedPeriod.startsOn)) ||
+                        parsedDate.isAfter(java.time.LocalDate.parse(selectedPeriod.endsOn)) ->
+                        date.error = context.getString(R.string.own_expense_lifecycle_date_outside_period)
+                    selectedDebit == null -> debit.requestFocus()
+                    selectedOffset == null -> offset.requestFocus()
+                    selectedDebit.id == selectedOffset.id ->
+                        AlertDialog.Builder(context).setMessage(context.getString(R.string.own_expense_lifecycle_accounts_must_differ))
+                            .setPositiveButton(context.getString(R.string.common_ok), null).show()
+                    reason.text.toString().trim().length < 10 ->
+                        reason.error = context.getString(R.string.own_expense_lifecycle_reason_required)
+                    else -> {
+                        onSubmit(
+                            selectedPeriod.id, journalDate, selectedDebit.id,
+                            selectedOffset.id, reason.text.toString().trim()
+                        )
+                        dialog.dismiss()
+                    }
                 }
             }
         }
