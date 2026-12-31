@@ -229,6 +229,22 @@ data class OwnProductPimImportJob(
 )
 
 
+data class OwnProductPimImportCompensationRow(
+    val rowNumber: Int,
+    val productId: String,
+    val status: String,
+    val canCompensate: Boolean,
+    val attributeCount: Int,
+    val conflicts: List<String>,
+    val compensatedAt: String? = null
+)
+
+data class OwnProductPimImportCompensationResult(
+    val compensatedCount: Int,
+    val conflictCount: Int,
+    val rows: List<OwnProductPimImportCompensationRow>
+)
+
 data class OwnProductPimImportJobEvent(
     val id: Long,
     val eventType: String,
