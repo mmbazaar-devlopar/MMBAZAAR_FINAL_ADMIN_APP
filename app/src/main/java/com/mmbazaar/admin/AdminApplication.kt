@@ -181,7 +181,8 @@ class AdminApplication : Application() {
                 ?.principal?.userId
         }
         ownReportsRepository = CompositeOwnReportsRepository(
-            requireNotNull(ownOrderRepository), requireNotNull(ownInventoryRepository), requireNotNull(ownExpenseRepository)
+            requireNotNull(ownOrderRepository), requireNotNull(ownInventoryRepository),
+            requireNotNull(ownExpenseRepository), requireNotNull(ownCustomerRepository)
         )
         supplierRepository = SupabaseSupplierRepository(authClient)
         supplierOnboardingRepository = SupabaseSupplierOnboardingRepository(authClient)
