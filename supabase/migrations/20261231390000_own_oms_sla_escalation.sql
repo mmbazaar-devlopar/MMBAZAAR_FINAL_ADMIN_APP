@@ -168,7 +168,7 @@ begin
  from own_business.order_sla_targets s
  join own_business.orders ord on ord.id=s.order_id
  left join own_business.order_operations o on o.order_id=s.order_id
- where (p_filter='all' or (p_filter='due' and s.status='open') or
+ where (p_filter='all' or (p_filter='due' and s.status='open' and s.due_at>=now()) or
    (p_filter='overdue' and s.status='open' and s.due_at<now()) or
    (p_filter='resolved' and s.status='resolved'))
  order by case when s.status='open' and s.due_at<now() then 0 else 1 end,
