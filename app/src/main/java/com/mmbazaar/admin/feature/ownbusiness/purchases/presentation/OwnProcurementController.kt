@@ -23,6 +23,7 @@ data class OwnProcurementState(
     val goodsReceiptDetail: OwnGoodsReceiptDetail? = null,
     val requisitionDetail: OwnPurchaseRequisitionDetail? = null,
     val supplierInvoiceDetail: OwnSupplierInvoiceDetail? = null,
+    val invoiceApprovalNeedsReconciliation: Boolean = false,
     val rfqDetail: OwnPurchaseRfqDetail? = null,
     val supplierPayables: List<OwnSupplierPayable> = emptyList(),
     val payablesLoading: Boolean = false,
@@ -169,11 +170,37 @@ class OwnProcurementController(
         repository.awardQuotation(quotationId, notes)
     }
 
-    fun reviewInvoice(invoiceId: String, approve: Boolean, reason: String) =
-        mutate(if (approve) "Invoice অনুমোদিত হয়েছে।" else "Invoice dispute-এ পাঠানো হয়েছে।") {
-            repository.reviewSupplierInvoice(invoiceId, approve, reason)
-            invoiceId
+    fun reviewInvoice(invoiceId: String, approve: Boolean, reason: String) {
+        if (mutableState.value.loading || mutableState.value.saving) return
+        mutableState.value = mutableState.value.copy(saving = true, error = null, success = null)
+        scope.launch {
+            try {
+                repository.reviewSupplierInvoice(invoiceId, approve, reason)
+                mutableState.value = mutableState.value.copy(
+                    saving = false,
+                    invoiceApprovalNeedsReconciliation = false,
+                    success = if (approve) "Invoice অনুমোদিত হয়েছে।" else "Invoice dispute-এ পাঠানো হয়েছে।"
+                )
+                load()
+                loadSupplierInvoiceDetail(invoiceId)
+            } catch (cancelled: CancellationException) {
+                mutableState.value = mutableState.value.copy(saving = false)
+                throw cancelled
+            } catch (failure: Exception) {
+                val staleEvidence = approve && (
+                    failure.message.orEmpty().contains("stale", ignoreCase = true) ||
+                    failure.message.orEmpty().contains("mismatched", ignoreCase = true)
+                )
+                mutableState.value = mutableState.value.copy(
+                    saving = false,
+                    invoiceApprovalNeedsReconciliation = staleEvidence,
+                    permissionDenied = failure is SupabaseHttpException && failure.statusCode in 401..403,
+                    error = if (staleEvidence) "PO/GRN evidence পরিবর্তিত হয়েছে। Invoice detail refresh করে তিন-পক্ষীয় মিল পুনরায় যাচাই করুন; matched evidence ঠিক না হওয়া পর্যন্ত approval বন্ধ থাকবে।"
+                        else failure.message ?: "Invoice review সম্পন্ন হয়নি।"
+                )
+            }
         }
+    }
 
     fun loadPurchaseOrderDetail(id: String) {
         scope.launch {
@@ -288,7 +315,9 @@ class OwnProcurementController(
         scope.launch {
             try {
                 mutableState.value = mutableState.value.copy(
-                    supplierInvoiceDetail = repository.fetchSupplierInvoiceDetail(id), error = null
+                    supplierInvoiceDetail = repository.fetchSupplierInvoiceDetail(id),
+                    invoiceApprovalNeedsReconciliation = false,
+                    error = null
                 )
             } catch (failure: Exception) {
                 mutableState.value = mutableState.value.copy(error = failure.message ?: "Invoice detail লোড হয়নি।")
