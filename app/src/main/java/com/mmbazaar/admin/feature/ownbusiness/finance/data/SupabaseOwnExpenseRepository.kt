@@ -688,7 +688,13 @@ class SupabaseOwnExpenseRepository(
                         matchStatus = row.optString("match_status").trim(),
                         candidateCollectionId = candidateId,
                         candidateRemainingAmount = candidateRemaining,
-                        matchNote = row.optString("match_note").trim()
+                        matchNote = row.optString("match_note").trim(),
+                        settlementAllocatedAmount = row.optString("settlement_allocated_amount").toBigDecimalOrNull() ?: BigDecimal.ZERO,
+                        settlementRemainingAmount = row.optString("settlement_remaining_amount").toBigDecimalOrNull(),
+                        settlementStatus = row.optString("settlement_status", "not_applicable"),
+                        settlementBatchIds = row.optJSONArray("settlement_batch_ids")?.let { ids ->
+                            buildList { for (index in 0 until ids.length()) add(ids.optString(index)) }
+                        }.orEmpty()
                     )
                 )
             }
