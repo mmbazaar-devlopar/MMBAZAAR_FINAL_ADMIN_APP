@@ -1970,3 +1970,39 @@ Blueprint-এ থাকা অন্য feature-ও বাধ্যতামূ�
 - **Remaining work:** Reseller order fulfilment/dispatch evidence, return/refund workflow, collection dispute appeal, evidence review/archive lifecycle and collection event export remain.
 - **Blockers / approvals:** Collection evidence is proof only. It does not automatically reconcile a collection or authorize a refund/return. No order status, return eligibility, refund amount, stock movement or payable adjustment policy was inferred.
 - **Next agent task:** Continue Reseller order fulfilment/return read-only visibility. Inspect existing Reseller order snapshot, delivery charge snapshot and status schema; add evidence-only shipment/dispatch attachments where the immutable order scope permits. Do not add return/refund status or stock/payout effects without approved policy. Do not run build/test/check/audit/verification.
+
+
+## 65. Reseller order fulfilment evidence capture
+
+- **Updated at:** 2026-12-31 11:20 +06:00
+- **Status:** CODE_WRITTEN_NOT_TESTED
+- **Epic / Feature:** Reseller Business → Orders & Fulfilment → Private Shipment/Delivery Evidence
+- **UI/UX status:** IMPLEMENTED — Reseller order detail now exposes an independent shipment/delivery evidence workspace with private upload, verified metadata and short-lived preview.
+- **Implemented in this batch:**
+  - Added a Reseller-only private Storage bucket and immutable `reseller_business.order_fulfillment_evidence` metadata table, separate from collection and payout evidence and all other business apps.
+  - Added order/reseller-scoped Storage insert/select policies and orphan-only object deletion. Registered evidence cannot be updated or deleted through the authenticated app.
+  - Added authenticated order-scope access RPC, service-role-only registration RPC, payload fingerprint/idempotency and private object existence checks.
+  - Added `reseller-fulfillment-evidence-verify` Edge Function. It authenticates the user, validates exact order/reseller scope, downloads through user RLS, recomputes SHA-256 and registers only verified bytes.
+  - Added typed Android evidence model and repository actions for list, upload, SHA-256 verification handoff and 120-second signed private preview.
+  - Added order detail evidence workspace for packing, dispatch, courier receipt, delivery, failed-delivery and return proof categories.
+  - Added bounded document picker and upload flow with 10 MB limit and supported MIME allowlist.
+  - Evidence remains proof-only: no order status, delivery completion, stock, collection reconciliation, refund, return eligibility or reseller payable is changed.
+- **Changed files:**
+  - supabase/migrations/20261231056000_reseller_order_fulfillment_private_evidence.sql
+  - supabase/functions/reseller-fulfillment-evidence-verify/index.ts
+  - app/src/main/java/com/mmbazaar/admin/feature/resellerbusiness/orders/domain/ResellerOrder.kt
+  - app/src/main/java/com/mmbazaar/admin/feature/resellerbusiness/orders/data/SupabaseResellerOrderRepository.kt
+  - app/src/main/java/com/mmbazaar/admin/feature/resellerbusiness/orders/presentation/ResellerOrdersView.kt
+  - app/src/main/java/com/mmbazaar/admin/ResellerBusinessActivity.kt
+  - docs/AGENT_PROGRESS_AND_HANDOFF_BN.md
+- **Commit SHAs:**
+  - Backend migration: 3e40379f50de586d27609527335a187f247b9723
+  - Evidence verification Edge Function: 235a821102ee6106981b90fe909d899642677589
+  - Domain model: 6408ef4daa45b8f91592659c128874f743a2489e
+  - Repository implementation/import: 349f34d3c3e96a3a6072dc3cef69b27c0f2c4bcf; b1257f7c443a28c8440f133e40854baeddaddb04
+  - Evidence workspace UI: 80f6df1e79e460719681846903e36419fa61340e
+  - Activity integration: 337570bc916c9b210079bd2247d3f5761bc34971
+  - Progress handoff: pending
+- **Remaining work:** Reseller order lifecycle transitions, partial fulfilment, return/refund decision workflow, collection dispute appeal, evidence review/archive/export and delivery reconciliation remain. These require explicit business transition and accounting policy before changing state or balances.
+- **Blockers / approvals:** Evidence capture intentionally does not authorize return/refund, stock movement, failed-delivery accounting or payable adjustments. No such policy was inferred in this batch.
+- **Next agent task:** Continue Parent Admin and three business app independent Settings persistence and permission/control coverage, starting from the existing Settings registry and Supabase settings contracts. Do not run build/test/check/audit/verification.
