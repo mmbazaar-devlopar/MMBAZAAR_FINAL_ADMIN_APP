@@ -535,6 +535,7 @@ class SupabaseOwnProductRepository(
 
     override suspend fun applyPimImportJobBatch(
         jobId: String,
+        categoryId: String,
         mode: String,
         batchSize: Int
     ): OwnProductPimImportJob {
@@ -544,8 +545,6 @@ class SupabaseOwnProductRepository(
                 .put("p_mode", mode).put("p_batch_size", batchSize).toString()
         ))
         requireSuccess(response.statusCode)
-        val payload = org.json.JSONObject(response.body)
-        val categoryId = fetchPimImportJobsForId(jobId).first
         return fetchPimImportJobs(categoryId, 100).firstOrNull { it.id == jobId }
             ?: throw IllegalStateException("Updated Own PIM import job could not be loaded")
     }
@@ -569,16 +568,6 @@ class SupabaseOwnProductRepository(
         return buildList {
             for (i in 0 until rows.length()) add(importJobFromJson(rows.getJSONObject(i)))
         }
-    }
-
-    private suspend fun fetchPimImportJobsForId(jobId: String): Pair<String, List<OwnProductPimImportJob>> {
-        val response = gateway.executeAuthenticated(AuthenticatedSupabaseRequest(
-            method = "GET", pathAndQuery = "/rest/v1/own_product_pim_import_jobs?select=*&id=eq.${Uri.encode(jobId)}"
-        ))
-        requireSuccess(response.statusCode)
-        val rows = JSONArray(response.body)
-        val jobs = buildList { for (i in 0 until rows.length()) add(importJobFromJson(rows.getJSONObject(i))) }
-        return (jobs.firstOrNull()?.categoryId ?: throw IllegalStateException("Import job not found")) to jobs
     }
 
     private fun importJobFromJson(row: org.json.JSONObject) = OwnProductPimImportJob(
