@@ -687,4 +687,37 @@
     <string name="own_order_pod_evidence_input_hint">আপলোড করা অর্ডার প্রমাণের সংযুক্তি ID (Delivered-এর জন্য আবশ্যক)</string>
     <string name="own_order_pod_evidence_dialog_message">Delivered নিশ্চিত করতে এই অর্ডারের ব্যক্তিগত আপলোড করা প্রমাণ সংযুক্তি আবশ্যক। Evidence section থেকে একটি সংযুক্তি নির্বাচন করুন। Failed attempt ও return-to-origin কখনো Delivered হিসেবে গণ্য হবে না।</string>
 
+
+    <string name="own_order_intake_header">নিজস্ব ব্যবসা / অর্ডার গ্রহণ</string>
+    <string name="own_order_intake_title">নতুন নিজস্ব ব্যবসার অর্ডার</string>
+    <string name="own_order_intake_description">শুধু সক্রিয় নিজস্ব ব্যবসার ক্যাটালগ থেকে পণ্য নির্বাচন করুন। মূল্য সার্ভারের canonical product price থেকে snapshot হবে।</string>
+    <string name="own_order_intake_reload_catalogue">ক্যাটালগ আবার লোড করুন</string>
+    <string name="own_order_intake_customer_section">১. গ্রাহকের তথ্য</string>
+    <string name="own_order_intake_customer_name">গ্রাহকের নাম</string>
+    <string name="own_order_intake_phone">ফোন নম্বর</string>
+    <string name="own_order_intake_address">সম্পূর্ণ ডেলিভারি ঠিকানা</string>
+    <string name="own_order_intake_notes">অর্ডার নোট (ঐচ্ছিক)</string>
+    <string name="own_order_intake_products_section">২. অর্ডারের পণ্য</string>
+    <string name="own_order_intake_product_label">নিজস্ব ক্যাটালগের পণ্য</string>
+    <string name="own_order_intake_quantity_hint">পরিমাণ</string>
+    <string name="own_order_intake_add_line">অর্ডারে পণ্য যোগ করুন</string>
+    <string name="own_order_intake_preview_subtotal">প্রিভিউ সাবটোটাল: %1$s</string>
+    <string name="own_order_intake_preview_note">শুধু প্রিভিউ। Backend বর্তমান নিজস্ব পণ্যের বিক্রয়মূল্য দিয়ে মোট পুনর্গণনা করবে। এখানে discount, tax ও delivery charge শূন্য; কোনো অঘোষিত formula প্রয়োগ হবে না।</string>
+    <string name="own_order_intake_payment_section">৩. পেমেন্ট নির্দেশনা</string>
+    <string name="own_order_intake_payment_method">গ্রাহকের পেমেন্ট পদ্ধতি (শুধু রেকর্ড)</string>
+    <string name="own_order_intake_submit">অর্ডার তৈরি করুন</string>
+    <string name="own_order_intake_cancel">বাতিল করে অর্ডার তালিকায় ফিরুন</string>
+    <string name="own_order_intake_loading">নিজস্ব ক্যাটালগ লোড হচ্ছে…</string>
+    <string name="own_order_intake_load_error">পণ্য ক্যাটালগ লোড হয়নি। আবার চেষ্টা করুন।</string>
+    <string name="own_order_intake_empty_products">কোনো সক্রিয় নিজস্ব পণ্য নেই। আগে Own Product Management-এ পণ্য সক্রিয় করুন।</string>
+    <string name="own_order_intake_product_count">%1$dটি সক্রিয় নিজস্ব পণ্য পাওয়া গেছে।</string>
+    <string name="own_order_intake_empty_lines">এখনো কোনো পণ্য যোগ করা হয়নি।</string>
+    <string name="own_order_intake_line_format">%1$s\n%2$d × %3$s</string>
+    <string name="own_order_intake_remove_line">বাদ দিন</string>
+    <string name="own_order_intake_order_created">অর্ডার তৈরি হয়েছে: #%1$s\nঅবস্থা: %2$s • %3$dটি পণ্য লাইন\nসার্ভার সাবটোটাল/মোট: %4$s</string>
+    <string name="own_order_intake_idempotent_replay">\nএটি আগের সফল request-এর নিরাপদ পুনরুদ্ধার।</string>
+    <string name="own_order_intake_saving">অর্ডার সংরক্ষণ হচ্ছে…</string>
+    <string name="own_order_intake_created_success">অর্ডার সফলভাবে তৈরি হয়েছে</string>
+    <string name="own_order_intake_retry">একই request নিরাপদে আবার চেষ্টা করুন</string>
+
 </resources>
