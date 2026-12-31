@@ -54,7 +54,8 @@ enum class OwnInventoryReconciliationStatus {
     ANCHORED_MATCH,
     STOCK_MISMATCH,
     NO_ADJUSTMENT_ANCHOR,
-    PURCHASE_AFTER_ANCHOR
+    PURCHASE_AFTER_ANCHOR,
+    UNLINKED_GRN_LEDGER
 }
 
 data class OwnInventoryReconciliationRow(
@@ -66,6 +67,8 @@ data class OwnInventoryReconciliationRow(
     val latestAdjustmentAt: String?,
     val purchaseCount: Long,
     val latestPurchaseAt: String?,
+    val acceptedReceiptLineCount: Long,
+    val unlinkedAcceptedReceiptLineCount: Long,
     val status: OwnInventoryReconciliationStatus,
     val openingBalanceVerified: Boolean
 )
@@ -76,6 +79,8 @@ data class OwnInventoryReconciliation(
     val stockMismatchCount: Int,
     val noAdjustmentAnchorCount: Int,
     val purchaseAfterAnchorCount: Int,
+    val unlinkedGrnLedgerCount: Int,
+    val unlinkedAcceptedReceiptLineCount: Int,
     val openingBalanceUnverifiedCount: Int,
     val products: List<OwnInventoryReconciliationRow>
 )
