@@ -261,6 +261,9 @@ class OwnReportsView(
                     actions.onLoadExportHistory()
                 }.apply { isEnabled = !state.exportHistoryLoading }, spaced())
             }
+            if (state.exportHistoryStale) {
+                body.addView(card(context.getString(R.string.own_reports_export_history_stale), warning = true), spaced())
+            }
             if (!state.exportHistoryLoading && state.exportHistoryError == null && state.exportHistory.isEmpty()) {
                 body.addView(text(context.getString(R.string.own_reports_export_history_empty), 12f), spaced())
             }
@@ -292,6 +295,9 @@ class OwnReportsView(
                     body.addView(button(context.getString(R.string.own_reports_delivery_history_retry)) {
                         state.selectedDeliveryExportId?.let(actions::onLoadDeliveryHistory)
                     }.apply { isEnabled = !state.deliveryHistoryLoading && !state.selectedDeliveryExportId.isNullOrBlank() }, spaced())
+                }
+                if (state.deliveryHistoryStale) {
+                    body.addView(card(context.getString(R.string.own_reports_delivery_history_stale), warning = true), spaced())
                 }
                 if (!state.deliveryHistoryLoading && state.deliveryHistoryError == null && state.deliveryHistory.isEmpty()) {
                     body.addView(text(context.getString(R.string.own_reports_delivery_history_empty), 12f), spaced())
@@ -552,6 +558,9 @@ class OwnReportsView(
                 body.addView(button(context.getString(R.string.own_reports_cleanup_history_retry)) {
                     actions.onLoadCleanupHistory()
                 }.apply { isEnabled = !state.cleanupHistoryLoading }, spaced())
+            }
+            if (state.cleanupHistoryStale) {
+                body.addView(card(context.getString(R.string.own_reports_cleanup_history_stale), warning = true), spaced())
             }
             if (!state.cleanupHistoryLoading && state.cleanupHistoryError == null && state.cleanupHistory.isEmpty()) {
                 body.addView(text(context.getString(R.string.own_reports_cleanup_history_empty), 12f), spaced())
