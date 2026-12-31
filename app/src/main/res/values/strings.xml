@@ -63,7 +63,7 @@
 <string name="permission_view_activity">View activity log</string><string name="permission_supplier_accounting">Supplier accounting</string><string name="permission_reseller_sector">Reseller sector</string>
 <string name="role_admin">Admin</string><string name="role_manager">Manager</string><string name="role_order_manager">Order Manager</string><string name="role_product_manager">Product Manager</string>
 <string name="people_permission_status_format">%1$s: %2$s</string>
-<string name="people_permission_disclaimer">This list shows the app's fail-closed UI policy. Live Supabase RLS and guarded RPC remain the final authorization authority; permissions cannot be changed here.</string>
+<string name="people_permission_disclaimer">This list shows the fail-closed UI policy enforced by this app. Live Supabase RLS and guarded RPC remain the final authorization authority; permissions cannot be changed here.</string>
 <string name="people_share_csv">Share directory CSV</string>
 <string name="activity_page_title">Activity &amp; Stock Alerts</string>
 <string name="activity_page_description">Activity logs are read-only. Stock alerts show only zero or negative stock; no low-stock threshold or push notification is assumed.</string>
