@@ -5914,3 +5914,26 @@ Build/test/compile/lint/audit/check/verification/runtime execution নিষি�
 - **Blockers:** None recorded.
 - **Next single task:** Review report snapshot loading and export preparation for late asynchronous responses that can write into a newer date-range selection, then isolate the active report snapshot from superseded requests.
 - **Validation:** No build, compile, test, lint, audit, check, verification, CI/workflow or runtime execution was performed.
+
+
+## 196. Report snapshot and export preparation request isolation
+
+- **Updated at:** 2027-01-01 (Asia/Dhaka)
+- **Status:** CODE_WRITTEN_NOT_TESTED
+- **Phase/Epic:** Own Business / Reports & Analytics / Snapshot and Export Lifecycle.
+- **Blueprint alignment:** Master Blueprint Sections 18, 19.12–19.13 and 40.5 — date-range snapshot consistency, export audit retention, signed-link context and stale-response isolation.
+- **Implemented in this batch:**
+  - Added independent request generations for report snapshots and export/link preparation.
+  - A newer date-range load supersedes an older snapshot request rather than being ignored while the old request is loading; only the newest snapshot response can update the report state.
+  - Changing the report snapshot invalidates outstanding export preparation/signed-link requests and resets delivery context/loading/error/cursor.
+  - Export creation retains its immutable server-created audit row even if the user changes report range while the export request is in flight, but it does not switch the new report's selected delivery context or publish a stale download link.
+  - Signed-link refresh and export preparation responses are applied only when their request generation and export ID remain current.
+  - Superseded cancellation/failure responses cannot clear a newer request's loading state or attach an old report's result to the current snapshot.
+- **Changed files:**
+  - app/src/main/java/com/mmbazaar/admin/feature/ownbusiness/reports/presentation/OwnReportsController.kt
+  - docs/AGENT_PROGRESS_AND_HANDOFF_BN.md
+- **Commit SHAs:** 2ecec9bac4d32c9d7f4267025a434e75a5eb5a26 (controller); progress handoff commit pending.
+- **UI/UX status:** CODE_WRITTEN_NOT_TESTED. Existing report/export/delivery UI states are reused; no build, runtime, visual or automated verification was performed.
+- **Blockers:** None recorded.
+- **Next single task:** Review export-history first-page refresh and pagination failure semantics after the recent request-generation changes, ensuring a failed refresh never discards visible immutable audit rows and does not expose an obsolete cursor as if it were current.
+- **Validation:** No build, compile, test, lint, audit, check, verification, CI/workflow or runtime execution was performed.
