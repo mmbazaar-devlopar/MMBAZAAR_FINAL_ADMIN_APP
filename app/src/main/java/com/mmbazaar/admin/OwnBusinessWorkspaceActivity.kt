@@ -142,7 +142,7 @@ class OwnBusinessWorkspaceActivity : ScopedPreferencesActivity() {
         root.addView(BusinessAppHeader.create(
             activity = this,
             appIdentity = "OWN BUSINESS",
-            pageTitle = "ব্যবসা মনিটরিং",
+            pageTitle = getString(R.string.own_shell_page_title),
             accentColor = scopedPalette.own
         ) { showManagementMenu(root) })
         notice = text("", 13f, MUTED)
@@ -174,39 +174,39 @@ class OwnBusinessWorkspaceActivity : ScopedPreferencesActivity() {
         content.addView(text("OWN BUSINESS", 20f, palette.own, true).apply {
             setPadding(0, dp(5), 0, dp(5))
         })
-        content.addView(text("নিজস্ব ব্যবসার পরিচালনা", 12f, palette.textSecondary).apply {
+        content.addView(text(getString(R.string.own_shell_description), 12f, palette.textSecondary).apply {
             setPadding(0, 0, 0, dp(22))
         })
-        drawerSection(content, "OVERVIEW")
-        drawerItem(content, "ড্যাশবোর্ড", "own.dashboard.home", true) {
+        drawerSection(content, getString(R.string.own_nav_overview_section))
+        drawerItem(content, getString(R.string.own_nav_dashboard), "own.dashboard.home", true) {
             drawer.dismiss()
             showDashboard()
         }
-        drawerSection(content, "BUSINESS OPERATIONS")
+        drawerSection(content, getString(R.string.own_nav_operations_section))
         if (routeAllowed("own.products.list")) {
-            drawerItem(content, "পণ্য ব্যবস্থাপনা", "own.products.list") { drawer.dismiss(); showProducts() }
+            drawerItem(content, getString(R.string.own_nav_products), "own.products.list") { drawer.dismiss(); showProducts() }
         }
         if (routeAllowed("own.inventory.overview")) {
-            drawerItem(content, "স্টক ব্যবস্থাপনা", "own.inventory.overview") { drawer.dismiss(); showInventory() }
+            drawerItem(content, getString(R.string.own_nav_inventory), "own.inventory.overview") { drawer.dismiss(); showInventory() }
         }
         if (routeAllowed("own.purchases.list")) {
-            drawerItem(content, "ক্রয় ব্যবস্থাপনা", "own.purchases.list") { drawer.dismiss(); showPurchases() }
+            drawerItem(content, getString(R.string.own_nav_purchases), "own.purchases.list") { drawer.dismiss(); showPurchases() }
         }
         if (routeAllowed("own.orders.list")) {
-            drawerItem(content, "অর্ডার ব্যবস্থাপনা", "own.orders.list") { drawer.dismiss(); showOrders() }
+            drawerItem(content, getString(R.string.own_nav_orders), "own.orders.list") { drawer.dismiss(); showOrders() }
         }
         if (routeAllowed("own.orders.create")) {
-            drawerItem(content, "নতুন অর্ডার তৈরি", "own.orders.create") { drawer.dismiss(); showOrderIntake() }
+            drawerItem(content, getString(R.string.own_nav_create_order), "own.orders.create") { drawer.dismiss(); showOrderIntake() }
         }
         if (routeAllowed("own.customers.list")) {
-            drawerItem(content, "গ্রাহক তালিকা", "own.customers.list") { drawer.dismiss(); showCustomers() }
+            drawerItem(content, getString(R.string.own_nav_customers), "own.customers.list") { drawer.dismiss(); showCustomers() }
         }
         if (routeAllowed("own.finance.overview")) {
-            drawerSection(content, "FINANCE")
-            drawerItem(content, "ফাইন্যান্স ও খরচ", "own.finance.overview") { drawer.dismiss(); showFinance() }
+            drawerSection(content, getString(R.string.own_nav_finance_section))
+            drawerItem(content, getString(R.string.own_nav_finance), "own.finance.overview") { drawer.dismiss(); showFinance() }
         }
         if (routeAllowed("own.settings.root")) {
-            drawerItem(content, "Settings & Control Center", "own.settings.root") {
+            drawerItem(content, getString(R.string.own_nav_settings), "own.settings.root") {
                 drawer.dismiss()
                 startActivity(Intent(this, SettingsControlCenterActivity::class.java)
                     .putExtra(SettingsControlCenterActivity.EXTRA_SCOPE, "own"))
@@ -218,12 +218,12 @@ class OwnBusinessWorkspaceActivity : ScopedPreferencesActivity() {
             topMargin = dp(18)
             bottomMargin = dp(14)
         })
-        drawerItem(content, "ব্যবসার অ্যাপ নির্বাচন", "own.navigation.app_switcher") {
+        drawerItem(content, getString(R.string.own_nav_app_switcher), "own.navigation.app_switcher") {
             drawer.dismiss()
             startActivity(Intent(this, BusinessSectorActivity::class.java))
             finish()
         }
-        drawerItem(content, "সাইন আউট", "own.session.sign_out", destructive = true) {
+        drawerItem(content, getString(R.string.own_nav_sign_out), "own.session.sign_out", destructive = true) {
             drawer.dismiss()
             signOut()
         }
@@ -305,7 +305,7 @@ class OwnBusinessWorkspaceActivity : ScopedPreferencesActivity() {
         val view = OwnDashboardView(this)
         dashboardView = view
         body.addView(view, fill())
-        notice.text = "নিজস্ব ব্যবসার Overview"
+        notice.text = getString(R.string.own_notice_dashboard)
         dashboardController.load()
     }
 
@@ -340,7 +340,7 @@ class OwnBusinessWorkspaceActivity : ScopedPreferencesActivity() {
         })
         productView = view
         body.addView(view, fill())
-        notice.text = "পণ্য ক্যাটালগ"
+        notice.text = getString(R.string.own_notice_products)
         productController.load()
     }
 
@@ -356,7 +356,7 @@ class OwnBusinessWorkspaceActivity : ScopedPreferencesActivity() {
         })
         inventoryView = view
         body.addView(view, fill())
-        notice.text = "স্টক লেজার ও সমন্বয়"
+        notice.text = getString(R.string.own_notice_inventory)
         inventoryController.load()
     }
 
@@ -376,7 +376,7 @@ class OwnBusinessWorkspaceActivity : ScopedPreferencesActivity() {
         })
         purchaseView = view
         body.addView(view, fill())
-        notice.text = "ক্রয় লেজার"
+        notice.text = getString(R.string.own_notice_purchases)
         purchaseController.load()
     }
 
@@ -402,7 +402,7 @@ class OwnBusinessWorkspaceActivity : ScopedPreferencesActivity() {
             canCreateOrder = allowed(AdminAction.MANAGE_PRODUCTS))
         ordersView = view
         body.addView(view, fill())
-        notice.text = "শুধু নিশ্চিত Own product ownership-যুক্ত অর্ডার"
+        notice.text = getString(R.string.own_notice_orders)
         ordersController.load()
     }
 
@@ -431,7 +431,7 @@ class OwnBusinessWorkspaceActivity : ScopedPreferencesActivity() {
         })
         orderIntakeView = view
         body.addView(view, fill())
-        notice.text = "নিজস্ব পণ্য snapshot দিয়ে নতুন Own Business অর্ডার"
+        notice.text = getString(R.string.own_notice_order_intake)
         orderIntakeController.loadProducts()
     }
 
@@ -527,7 +527,7 @@ class OwnBusinessWorkspaceActivity : ScopedPreferencesActivity() {
         )
         orderDetailView = view
         body.addView(view, fill())
-        notice.text = "Own Business canonical order detail • #$orderId"
+        notice.text = getString(R.string.own_notice_order_detail, orderId)
     }
 
     private fun showCustomers() {
@@ -540,7 +540,7 @@ class OwnBusinessWorkspaceActivity : ScopedPreferencesActivity() {
         })
         customerView = view
         body.addView(view, fill())
-        notice.text = "শুধু Own Business অর্ডারভিত্তিক গ্রাহক"
+        notice.text = getString(R.string.own_notice_customers)
         customerController.load()
     }
 
@@ -583,7 +583,7 @@ class OwnBusinessWorkspaceActivity : ScopedPreferencesActivity() {
         })
         financeView = view
         body.addView(view, fill())
-        notice.text = "নিজস্ব ব্যবসার Finance & Expenses"
+        notice.text = getString(R.string.own_notice_finance)
         financeController.load()
     }
 
