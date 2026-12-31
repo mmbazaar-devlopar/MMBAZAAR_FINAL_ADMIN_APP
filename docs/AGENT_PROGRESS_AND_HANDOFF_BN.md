@@ -6430,3 +6430,34 @@ Build/test/compile/lint/audit/check/verification/runtime execution নিষি�
 - **UI/action traceability:** Accounting Control Center → Accounting Periods → Period audit timeline. Timeline is read-only; no audit event mutation action is exposed. Period lock and reopen controls continue to call the existing server-authorized RPCs.
 - **Known limitations:** Audit capture begins when this migration is applied; historical period/reopen transitions are not backfilled or inferred. No migration execution, database query, build, compile, test, lint, audit, check, verification, CI/workflow or runtime operation was performed, as required by CODE ONLY policy.
 - **Next single task:** Integrate the existing journal lifecycle event array returned by `admin_get_own_journal_detail` into the Kotlin journal detail contract, repository mapping and full-page Journal Detail UI; preserve immutable event history and do not change journal approval/posting behavior.
+
+
+## 214. Own Accounting Journal Lifecycle Audit Timeline Integration
+
+- **Updated at:** 2027-01-01 02:22 +06:00 (Asia/Dhaka)
+- **Status:** CODE_WRITTEN_NOT_TESTED
+- **Phase/Epic:** P1 — Own Business / Finance / Journal Lifecycle and Auditability.
+- **Blueprint alignment:** Own-only accounting ownership; immutable journal lifecycle history; authenticated Finance read contract; maker-checker approval and posting controls remain authoritative.
+- **Implemented in this batch:**
+  - Confirmed the existing `admin_get_own_journal_detail` RPC already returns the journal's `events` array from the Own-only `journal_events` table, ordered newest-first. No duplicate event store, migration, RPC or mutation path was added.
+  - Added a typed Kotlin `OwnJournalEvent` contract carrying event ID, event type, actor ID, reason and timestamp.
+  - Extended the existing journal detail repository mapping to consume the RPC's event array while retaining the existing line-item mapping and authenticated RPC boundary.
+  - Added independent journal-detail loading/error state and request sequencing so a slower response for a previously selected journal cannot overwrite the latest selected journal detail.
+  - Expanded the Journal Detail panel with journal metadata, line descriptions and a read-only lifecycle timeline for creation, submission, approval, rejection, posting and reversal.
+  - Added English and Bengali resource labels for event types, actor, reason, loading and empty-history states.
+  - No journal lifecycle mutation, approval, posting, reversal, ledger or period-lock behavior was changed.
+- **Changed files:**
+  - app/src/main/java/com/mmbazaar/admin/feature/ownbusiness/finance/accounting/domain/OwnAccountingContracts.kt
+  - app/src/main/java/com/mmbazaar/admin/feature/ownbusiness/finance/accounting/data/SupabaseOwnAccountingRepository.kt
+  - app/src/main/java/com/mmbazaar/admin/feature/ownbusiness/finance/accounting/presentation/OwnAccountingController.kt
+  - app/src/main/java/com/mmbazaar/admin/feature/ownbusiness/finance/accounting/presentation/OwnAccountingView.kt
+  - app/src/main/res/values/strings.xml
+  - app/src/main/res/values-bn/strings.xml
+  - docs/AGENT_PROGRESS_AND_HANDOFF_BN.md
+- **Commit SHAs:**
+  - Domain contract, repository mapping, controller state, resources and UI commits are recorded in the Git history above this handoff.
+  - Progress handoff commit: pending.
+- **UI/action traceability:** Accounting Control Center → Journal Entries → Journal Detail. Selecting a journal loads the existing authenticated detail RPC; the detail panel displays its immutable lifecycle event history. The timeline exposes no edit/delete action.
+- **Validation:** No build, compile, test, lint, migration execution, database query, audit, check, verification, CI/workflow or runtime operation was performed, as required by PROJECT_GUIDE.md CODE ONLY policy.
+- **Known limitations:** Existing historical events are shown only to the extent already recorded in `own_business.journal_events`; this batch does not backfill events or infer missing actor/reason data. Actor is displayed as the stored actor UUID because no approved actor-directory projection is part of this journal detail contract.
+- **Next single task:** Continue Own Business P1 finance/accounting by inspecting the existing journal lifecycle event capture and source-lineage contract for any remaining read-only audit disclosure gap; preserve immutable event history, maker-checker separation, posting controls and the existing authenticated detail RPC.
