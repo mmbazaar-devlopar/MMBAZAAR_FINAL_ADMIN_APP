@@ -37,6 +37,9 @@ import com.mmbazaar.admin.feature.ownbusiness.products.domain.OwnProductPimImpor
 import com.mmbazaar.admin.feature.ownbusiness.products.domain.OwnProductDuplicateCandidate
 import com.mmbazaar.admin.feature.ownbusiness.products.domain.OwnProductMergePreview
 import com.mmbazaar.admin.feature.ownbusiness.products.domain.OwnProductMergeResult
+import com.mmbazaar.admin.feature.ownbusiness.products.domain.OwnProductVariantIdentityConflict
+import com.mmbazaar.admin.feature.ownbusiness.products.domain.OwnProductVariantIdentityDiagnostics
+import com.mmbazaar.admin.feature.ownbusiness.products.domain.OwnProductMergeHistoryEntry
 import com.mmbazaar.admin.feature.ownbusiness.products.domain.OwnProductPimCompletenessHistoryEntry
 import com.mmbazaar.admin.feature.ownbusiness.products.domain.OwnProductMediaScanEvent
 import com.mmbazaar.admin.feature.ownbusiness.products.domain.OwnProductPimSnapshot
@@ -623,6 +626,66 @@ class SupabaseOwnProductRepository(
         requireSuccess(response.statusCode)
         return fetchPimImportJobs(categoryId, 100).firstOrNull { it.id == jobId }
             ?: throw IllegalStateException("Updated Own PIM import job could not be loaded")
+    }
+
+    override suspend fun fetchOwnProductVariantIdentityDiagnostics(
+        categoryId: String
+    ): OwnProductVariantIdentityDiagnostics {
+        require(categoryId.isNotBlank()) { "Category is required" }
+        val response = gateway.executeAuthenticated(AuthenticatedSupabaseRequest(
+            method = "POST", pathAndQuery = GET_OWN_PRODUCT_VARIANT_IDENTITY_CONFLICTS_RPC_PATH,
+            body = org.json.JSONObject().put("p_category_id", categoryId).toString()
+        ))
+        requireSuccess(response.statusCode)
+        val payload = org.json.JSONObject(response.body)
+        fun conflicts(key: String, identifierKey: String): List<OwnProductVariantIdentityConflict> {
+            val rows = payload.optJSONArray(key) ?: JSONArray()
+            return buildList {
+                for (index in 0 until rows.length()) {
+                    val row = rows.getJSONObject(index)
+                    val productIds = row.optJSONArray("product_ids") ?: JSONArray()
+                    add(OwnProductVariantIdentityConflict(
+                        identifier = row.optString(identifierKey),
+                        productIds = buildList { for (i in 0 until productIds.length()) add(productIds.optString(i)) },
+                        variantCount = row.optInt("variant_count")
+                    ))
+                }
+            }
+        }
+        return OwnProductVariantIdentityDiagnostics(
+            skuConflicts = conflicts("sku_conflicts", "normalized_sku"),
+            barcodeConflicts = conflicts("barcode_conflicts", "barcode")
+        )
+    }
+
+    override suspend fun fetchOwnProductMergeHistory(
+        categoryId: String,
+        limit: Int
+    ): List<OwnProductMergeHistoryEntry> {
+        require(categoryId.isNotBlank() && limit in 1..100) { "Invalid merge history request" }
+        val response = gateway.executeAuthenticated(AuthenticatedSupabaseRequest(
+            method = "POST", pathAndQuery = LIST_OWN_PRODUCT_MERGE_HISTORY_RPC_PATH,
+            body = org.json.JSONObject().put("p_category_id", categoryId).put("p_limit", limit).toString()
+        ))
+        requireSuccess(response.statusCode)
+        val rows = JSONArray(response.body)
+        return buildList {
+            for (index in 0 until rows.length()) {
+                val row = rows.getJSONObject(index)
+                add(OwnProductMergeHistoryEntry(
+                    mergeId = row.optLong("merge_id"),
+                    sourceProductId = row.optString("source_product_id"),
+                    sourceTitle = row.optString("source_title"),
+                    targetProductId = row.optString("target_product_id"),
+                    targetTitle = row.optString("target_title"),
+                    reason = row.optString("reason"),
+                    beforeStateJson = row.optJSONObject("before_state")?.toString() ?: "{}",
+                    afterStateJson = row.optJSONObject("after_state")?.toString() ?: "{}",
+                    actorId = if (row.isNull("actor_id")) null else row.optString("actor_id"),
+                    occurredAt = row.optString("occurred_at")
+                ))
+            }
+        }
     }
 
     override suspend fun fetchOwnProductDuplicateCandidates(
@@ -1305,6 +1368,8 @@ class SupabaseOwnProductRepository(
         const val LIST_OWN_PRODUCT_DUPLICATE_CANDIDATES_RPC_PATH = "/rest/v1/rpc/admin_list_own_product_duplicate_candidates"
         const val PREVIEW_OWN_PRODUCT_MERGE_RPC_PATH = "/rest/v1/rpc/admin_preview_own_product_merge"
         const val MERGE_OWN_PRODUCTS_RPC_PATH = "/rest/v1/rpc/admin_merge_own_products"
+        const val GET_OWN_PRODUCT_VARIANT_IDENTITY_CONFLICTS_RPC_PATH = "/rest/v1/rpc/admin_get_own_product_variant_identity_conflicts"
+        const val LIST_OWN_PRODUCT_MERGE_HISTORY_RPC_PATH = "/rest/v1/rpc/admin_list_own_product_merge_history"
         const val PREVIEW_OWN_PIM_IMPORT_RPC_PATH = "/rest/v1/rpc/admin_preview_own_pim_import"
         const val APPLY_OWN_PIM_IMPORT_RPC_PATH = "/rest/v1/rpc/admin_apply_own_pim_import"
         const val LIST_OWN_PIM_RECOMPUTE_JOBS_RPC_PATH = "/rest/v1/rpc/admin_list_own_pim_recompute_jobs"
