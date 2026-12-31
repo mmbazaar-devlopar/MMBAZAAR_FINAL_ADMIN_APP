@@ -16,6 +16,8 @@ import com.mmbazaar.admin.feature.ownbusiness.orders.domain.OwnOrderSlaEvent
 import com.mmbazaar.admin.feature.ownbusiness.orders.domain.OwnOrderSlaQueueRow
 import com.mmbazaar.admin.feature.ownbusiness.orders.domain.OwnOrderBulkOperationJob
 import com.mmbazaar.admin.feature.ownbusiness.orders.domain.OwnOrderBulkOperationRow
+import com.mmbazaar.admin.feature.ownbusiness.orders.domain.OwnOrderAttachment
+import com.mmbazaar.admin.feature.ownbusiness.orders.domain.OwnOrderAttachmentDownload
 import com.mmbazaar.admin.feature.ownbusiness.orders.domain.OwnOrderStockOperationResult
 import com.mmbazaar.admin.feature.ownbusiness.orders.domain.OwnOrderStockSnapshot
 import com.mmbazaar.admin.feature.ownbusiness.orders.domain.OwnOrderStockReservation
@@ -56,6 +58,9 @@ import com.mmbazaar.admin.feature.ownbusiness.orders.domain.OwnCustomerCollectio
 import com.mmbazaar.admin.feature.ownbusiness.finance.domain.OwnCollectionOutcomeUnknownException
 import org.json.JSONArray
 import org.json.JSONObject
+import android.net.Uri
+import java.security.MessageDigest
+import java.util.UUID
 import java.math.BigDecimal
 
 /**
@@ -377,6 +382,98 @@ class SupabaseOwnOrderRepository(
                     ))
                 }
             }
+        )
+    }
+
+    override suspend fun fetchOrderAttachments(orderId: String): List<OwnOrderAttachment> {
+        require(orderId.isNotBlank())
+        val response = gateway.executeAuthenticated(AuthenticatedSupabaseRequest(
+            method = "POST", pathAndQuery = LIST_ORDER_ATTACHMENTS_RPC,
+            body = JSONObject().put("p_order_id", orderId).toString()
+        ))
+        if (response.statusCode !in 200..299) throw SupabaseHttpException(response.statusCode)
+        val rows = JSONArray(response.body)
+        return buildList {
+            for (index in 0 until rows.length()) {
+                val row = rows.optJSONObject(index) ?: continue
+                add(OwnOrderAttachment(
+                    id = row.optString("id"), orderId = row.optString("order_id"),
+                    fileName = row.optString("file_name"), mimeType = row.optString("mime_type"),
+                    byteSize = row.optLong("byte_size"), sha256 = row.optString("sha256"),
+                    uploadedBy = row.optString("uploaded_by"), uploadedAt = row.optString("uploaded_at")
+                ))
+            }
+        }
+    }
+
+    override suspend fun uploadOrderAttachment(
+        orderId: String, fileName: String, mimeType: String, bytes: ByteArray
+    ): OwnOrderAttachment {
+        require(orderId.isNotBlank() && fileName.isNotBlank())
+        require(mimeType in setOf("image/jpeg", "image/png", "application/pdf", "text/plain"))
+        require(bytes.isNotEmpty() && bytes.size <= 10 * 1024 * 1024) { "Evidence must be 1 byte–10 MB." }
+        val attachmentId = UUID.randomUUID().toString()
+        val sha256 = MessageDigest.getInstance("SHA-256")
+            .digest(bytes).joinToString("") { "%02x".format(it) }
+        val prepare = gateway.executeAuthenticated(AuthenticatedSupabaseRequest(
+            method = "POST", pathAndQuery = PREPARE_ORDER_ATTACHMENT_RPC,
+            body = JSONObject().put("p_attachment_id", attachmentId)
+                .put("p_order_id", orderId).put("p_file_name", fileName)
+                .put("p_mime_type", mimeType).put("p_byte_size", bytes.size)
+                .put("p_sha256", sha256).toString()
+        ))
+        if (prepare.statusCode !in 200..299) throw SupabaseHttpException(prepare.statusCode)
+        val objectPath = JSONObject(prepare.body).optString("object_path")
+        require(objectPath.isNotBlank()) { "Attachment upload path was not returned." }
+        val encodedPath = objectPath.split("/").joinToString("/") { Uri.encode(it) }
+        val upload = gateway.executeAuthenticated(AuthenticatedSupabaseRequest(
+            method = "POST",
+            pathAndQuery = "/storage/v1/object/own-order-evidence/$encodedPath",
+            headers = mapOf("Content-Type" to mimeType, "x-upsert" to "false"),
+            bodyBytes = bytes
+        ))
+        if (upload.statusCode !in 200..299) throw SupabaseHttpException(upload.statusCode)
+        val complete = gateway.executeAuthenticated(AuthenticatedSupabaseRequest(
+            method = "POST", pathAndQuery = COMPLETE_ORDER_ATTACHMENT_RPC,
+            body = JSONObject().put("p_attachment_id", attachmentId).toString()
+        ))
+        if (complete.statusCode !in 200..299) throw SupabaseHttpException(complete.statusCode)
+        return fetchOrderAttachments(orderId).firstOrNull { it.id == attachmentId }
+            ?: throw IllegalStateException("Uploaded evidence metadata was not returned.")
+    }
+
+    override suspend fun downloadOrderAttachment(attachmentId: String): OwnOrderAttachmentDownload {
+        require(attachmentId.isNotBlank())
+        val metadataResponse = gateway.executeAuthenticated(AuthenticatedSupabaseRequest(
+            method = "POST", pathAndQuery = GET_ORDER_ATTACHMENT_DOWNLOAD_RPC,
+            body = JSONObject().put("p_attachment_id", attachmentId).toString()
+        ))
+        if (metadataResponse.statusCode !in 200..299) throw SupabaseHttpException(metadataResponse.statusCode)
+        val metadata = JSONObject(metadataResponse.body)
+        val objectPath = metadata.optString("object_path")
+        val encodedPath = objectPath.split("/").joinToString("/") { Uri.encode(it) }
+        val download = gateway.executeAuthenticated(AuthenticatedSupabaseRequest(
+            method = "GET",
+            pathAndQuery = "/storage/v1/object/authenticated/own-order-evidence/$encodedPath"
+        ))
+        if (download.statusCode !in 200..299) throw SupabaseHttpException(download.statusCode)
+        val bytes = download.bodyBytes ?: throw IllegalStateException("Storage response did not contain binary data.")
+        val expectedSize = metadata.optLong("byte_size")
+        val expectedSha = metadata.optString("sha256")
+        val actualSha = MessageDigest.getInstance("SHA-256")
+            .digest(bytes).joinToString("") { "%02x".format(it) }
+        require(bytes.size.toLong() == expectedSize && actualSha == expectedSha) {
+            "Downloaded evidence checksum/size did not match its immutable metadata."
+        }
+        val recorded = gateway.executeAuthenticated(AuthenticatedSupabaseRequest(
+            method = "POST", pathAndQuery = RECORD_ORDER_ATTACHMENT_DOWNLOAD_RPC,
+            body = JSONObject().put("p_attachment_id", attachmentId).toString()
+        ))
+        if (recorded.statusCode !in 200..299) throw SupabaseHttpException(recorded.statusCode)
+        return OwnOrderAttachmentDownload(
+            fileName = metadata.optString("file_name"),
+            mimeType = metadata.optString("mime_type"),
+            bytes = bytes
         )
     }
 
@@ -1722,6 +1819,11 @@ class SupabaseOwnOrderRepository(
         const val PREVIEW_ORDER_BULK_OPERATION_RPC = "/rest/v1/rpc/admin_preview_own_order_bulk_operation"
         const val APPLY_ORDER_BULK_OPERATION_RPC = "/rest/v1/rpc/admin_apply_own_order_bulk_operation"
         const val GET_ORDER_BULK_OPERATION_RPC = "/rest/v1/rpc/admin_get_own_order_bulk_operation"
+        const val PREPARE_ORDER_ATTACHMENT_RPC = "/rest/v1/rpc/admin_prepare_own_order_attachment"
+        const val COMPLETE_ORDER_ATTACHMENT_RPC = "/rest/v1/rpc/admin_complete_own_order_attachment"
+        const val LIST_ORDER_ATTACHMENTS_RPC = "/rest/v1/rpc/admin_list_own_order_attachments"
+        const val GET_ORDER_ATTACHMENT_DOWNLOAD_RPC = "/rest/v1/rpc/admin_get_own_order_attachment_download"
+        const val RECORD_ORDER_ATTACHMENT_DOWNLOAD_RPC = "/rest/v1/rpc/admin_record_own_order_attachment_download"
         const val PAGE_SIZE = 500
     }
 }
