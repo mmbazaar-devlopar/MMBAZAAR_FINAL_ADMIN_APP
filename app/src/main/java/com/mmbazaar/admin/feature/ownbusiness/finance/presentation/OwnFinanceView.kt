@@ -396,7 +396,7 @@ class OwnFinanceView(context: Context, private val actions: Actions) : ScrollVie
         val overview = currentSettlementOverview ?: return
         val channels = listOf("cod_courier", "bank", "mobile_wallet")
         val type = android.widget.Spinner(context).apply {
-            adapter = android.widget.ArrayAdapter(context, android.R.layout.simple_spinner_dropdown_item, channels)
+            adapter = android.widget.ArrayAdapter(context, android.R.layout.simple_spinner_dropdown_item, channels.map { paymentChannelLabel(it) })
         }
         val provider = inputField(context.getString(R.string.own_finance_ui_settlement_provider_hint))
         val batchReference = inputField(context.getString(R.string.own_finance_ui_batch_reference_hint))
@@ -405,9 +405,9 @@ class OwnFinanceView(context: Context, private val actions: Actions) : ScrollVie
         val reason = inputField(context.getString(R.string.own_finance_ui_settlement_reason_hint))
         val linePanel = LinearLayout(context).apply { orientation = LinearLayout.VERTICAL }
         val editors = overview.unsettledCollections.map { row ->
-            val amount = inputField("Allocate from ${row.paymentChannel} • ${row.orderId} • remaining ${row.remainingAmount}", InputType.TYPE_CLASS_NUMBER or InputType.TYPE_NUMBER_FLAG_DECIMAL).apply { setText("0") }
+            val amount = inputField(context.getString(R.string.own_finance_ui_settlement_allocation_hint, paymentChannelLabel(row.paymentChannel), row.orderId, row.remainingAmount.toPlainString()), InputType.TYPE_CLASS_NUMBER or InputType.TYPE_NUMBER_FLAG_DECIMAL).apply { setText("0") }
             linePanel.addView(label(
-                "Order ${row.orderId} • ${row.paymentChannel} • Remaining ${row.remainingAmount}",
+                context.getString(R.string.own_finance_ui_settlement_allocation_row, row.orderId, paymentChannelLabel(row.paymentChannel), row.remainingAmount.toPlainString()),
                 12f, INK, true
             ), spaced())
             linePanel.addView(amount, spaced())
@@ -424,9 +424,9 @@ class OwnFinanceView(context: Context, private val actions: Actions) : ScrollVie
             .setTitle(context.getString(R.string.own_finance_ui_settlement_dialog_title))
             .setMessage(context.getString(R.string.own_finance_ui_settlement_dialog_message))
             .setView(scroll)
-            .setNegativeButton("বাতিল", null)
+            .setNegativeButton(context.getString(R.string.common_cancel), null)
             .setPositiveButton(context.getString(R.string.own_finance_ui_settlement_save)) { _, _ ->
-                val settlementType = type.selectedItem?.toString().orEmpty()
+                val settlementType = channels.getOrElse(type.selectedItemPosition) { channels.first() }
                 val parsedLines = editors.map { (row, input) ->
                     row to runCatching { java.math.BigDecimal(input.text.toString().trim()) }.getOrNull()
                 }
@@ -450,7 +450,7 @@ class OwnFinanceView(context: Context, private val actions: Actions) : ScrollVie
                 ) {
                     AlertDialog.Builder(context)
                         .setMessage(context.getString(R.string.own_finance_ui_settlement_validation))
-                        .setPositiveButton("ঠিক আছে", null).show()
+                        .setPositiveButton(context.getString(R.string.common_ok), null).show()
                 } else {
                     actions.recordCollectionSettlement(
                         settlementType, provider.text.toString(), batchReference.text.toString(),
@@ -465,16 +465,20 @@ class OwnFinanceView(context: Context, private val actions: Actions) : ScrollVie
         session: com.mmbazaar.admin.feature.ownbusiness.finance.domain.OwnCashDrawerSnapshot,
         money: NumberFormat
     ) = buildString {
-        append("Opening float: ${money.format(session.openingFloat)}")
-        append("\\nCash collections: ${money.format(session.cashCollections)}")
-        append("\\nCash refunds: ${money.format(session.cashRefunds)}")
-        append("\\nManual cash movement: ${money.format(session.manualNetMovements)}")
-        append("\\nExpected cash: ${money.format(session.expectedCash)}")
-        session.countedCash?.let { append("\\nCounted cash: ${money.format(it)}") }
-        session.variance?.let { append("\\nVariance: ${money.format(it)}") }
-        if (session.varianceReason.isNotBlank()) append("\\nVariance reason: ${session.varianceReason}")
-        append("\\nUnclassified collection: ${money.format(session.unclassifiedCollectionAmount)} (${session.unclassifiedCollectionCount})")
-        append("\\nUnclassified refund: ${money.format(session.unclassifiedRefundAmount)} (${session.unclassifiedRefundCount})")
+        append(context.getString(R.string.own_finance_ui_cash_opening_summary, money.format(session.openingFloat)))
+        append("\n")
+        append(context.getString(R.string.own_finance_ui_cash_collections_summary, money.format(session.cashCollections)))
+        append("\n")
+        append(context.getString(R.string.own_finance_ui_cash_refunds_summary, money.format(session.cashRefunds)))
+        append("\n")
+        append(context.getString(R.string.own_finance_ui_cash_manual_summary, money.format(session.manualNetMovements)))
+        append("\n")
+        append(context.getString(R.string.own_finance_ui_cash_expected_summary, money.format(session.expectedCash)))
+        session.countedCash?.let { append("\n" + context.getString(R.string.own_finance_ui_cash_counted_summary, money.format(it))) }
+        session.variance?.let { append("\n" + context.getString(R.string.own_finance_ui_cash_variance_summary, money.format(it))) }
+        if (session.varianceReason.isNotBlank()) append("\n" + context.getString(R.string.own_finance_ui_cash_variance_reason_summary, session.varianceReason))
+        append("\n" + context.getString(R.string.own_finance_ui_cash_unclassified_collection_summary, money.format(session.unclassifiedCollectionAmount), session.unclassifiedCollectionCount))
+        append("\n" + context.getString(R.string.own_finance_ui_cash_unclassified_refund_summary, money.format(session.unclassifiedRefundAmount), session.unclassifiedRefundCount))
     }
 
     private fun showOpenCashDrawerDialog() {
@@ -520,15 +524,15 @@ class OwnFinanceView(context: Context, private val actions: Actions) : ScrollVie
             .setMessage(context.getString(R.string.own_finance_cash_movement_message))
             .setView(form)
             .setNegativeButton("বাতিল", null)
-            .setPositiveButton("Record", null)
+            .setPositiveButton(context.getString(R.string.own_finance_ui_cash_record), null)
             .create()
         dialog.setOnShowListener {
             dialog.getButton(AlertDialog.BUTTON_POSITIVE).setOnClickListener {
                 val parsed = amount.text.toString().trim().toBigDecimalOrNull()
                 if (parsed == null || parsed <= java.math.BigDecimal.ZERO) {
-                    amount.error = "সঠিক positive amount দিন।"
+                    amount.error = context.getString(R.string.own_finance_ui_positive_amount_error)
                 } else if (reason.text.toString().trim().length !in 3..500) {
-                    reason.error = "৩–৫০০ অক্ষরের reason দিন।"
+                    reason.error = context.getString(R.string.own_finance_ui_reason_length_error)
                 } else {
                     actions.recordCashMovement(eventType, parsed.toPlainString(), reason.text.toString().trim())
                     dialog.dismiss()
@@ -564,7 +568,7 @@ class OwnFinanceView(context: Context, private val actions: Actions) : ScrollVie
     }
 
     private fun showSupplierPayablePaymentDialog(payable: com.mmbazaar.admin.feature.ownbusiness.finance.domain.OwnSupplierPayable) {
-        val amount = inputField("Actual paid amount (max ৳ ${payable.outstandingAmount.toPlainString()}", InputType.TYPE_CLASS_NUMBER or InputType.TYPE_NUMBER_FLAG_DECIMAL)
+        val amount = inputField(context.getString(R.string.own_finance_ui_supplier_paid_amount_hint, payable.outstandingAmount.toPlainString()), InputType.TYPE_CLASS_NUMBER or InputType.TYPE_NUMBER_FLAG_DECIMAL)
         val channels = listOf("cash", "bank", "mobile_wallet", "card", "other")
         val channel = android.widget.Spinner(context).apply {
             adapter = android.widget.ArrayAdapter(context, android.R.layout.simple_spinner_dropdown_item, channels)
@@ -610,7 +614,7 @@ class OwnFinanceView(context: Context, private val actions: Actions) : ScrollVie
             .setTitle(context.getString(R.string.own_finance_ui_collection_title))
             .setView(fields)
             .setNegativeButton("বাতিল", null)
-            .setPositiveButton("সংরক্ষণ", null)
+            .setPositiveButton(context.getString(R.string.common_save), null)
             .create()
         dialog.setOnShowListener {
             dialog.getButton(AlertDialog.BUTTON_POSITIVE).setOnClickListener {
@@ -627,7 +631,7 @@ class OwnFinanceView(context: Context, private val actions: Actions) : ScrollVie
                             .setMessage(context.getString(R.string.own_finance_ui_collection_confirm_message, cleanOrder, parsed.toPlainString(), cleanMethod))
                             .setNegativeButton("ফিরে যান", null)
                             .setPositiveButton(context.getString(R.string.own_finance_ui_confirm_save)) { _, _ ->
-                                actions.recordCollection(cleanOrder, parsed.toPlainString(), cleanMethod, channel.selectedItem?.toString().orEmpty(), reference.text.toString(), note.text.toString())
+                                actions.recordCollection(cleanOrder, parsed.toPlainString(), cleanMethod, channels.getOrElse(channel.selectedItemPosition) { channels.first() }, reference.text.toString(), note.text.toString())
                                 dialog.dismiss()
                             }
                             .show()
@@ -670,6 +674,18 @@ class OwnFinanceView(context: Context, private val actions: Actions) : ScrollVie
             }
         }
         dialog.show()
+    }
+
+
+    private fun paymentChannelLabel(value: String): String = when (value) {
+        "cash" -> context.getString(R.string.own_finance_ui_channel_cash)
+        "cod_cash" -> context.getString(R.string.own_finance_ui_channel_cod_cash)
+        "cod_courier" -> context.getString(R.string.own_finance_ui_channel_cod_courier)
+        "bank" -> context.getString(R.string.own_finance_ui_channel_bank)
+        "mobile_wallet" -> context.getString(R.string.own_finance_ui_channel_mobile_wallet)
+        "card" -> context.getString(R.string.own_finance_ui_channel_card)
+        "other" -> context.getString(R.string.own_finance_ui_channel_other)
+        else -> value
     }
 
     private fun inputField(hintText: String, type: Int = InputType.TYPE_CLASS_TEXT) =
