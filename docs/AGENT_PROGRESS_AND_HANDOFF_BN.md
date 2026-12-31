@@ -5585,3 +5585,27 @@ Build/test/compile/lint/audit/check/verification/runtime execution নিষি�
 - **Blockers:** None.
 - **Next single task:** Improve Own Reports history panel loading feedback with non-blocking inline progress and retained-row context, and expose explicit initial-load versus refresh semantics without obscuring already loaded audit evidence.
 - **Validation:** No build, compile, test, lint, audit, check, verification, CI/workflow or runtime execution was performed.
+
+
+## 182. Own Reports non-blocking audit history refresh feedback
+
+- **Updated at:** 2027-01-01 (Asia/Dhaka)
+- **Status:** CODE_WRITTEN_NOT_TESTED
+- **Phase/Epic:** Own Business / Reports & Analytics / Export, Delivery and Cleanup Audit UI.
+- **Blueprint alignment:** Master Blueprint Sections 18, 19.12–19.13 and 40.5 — immutable audit history, retained snapshot clarity and explicit loading/partial-data states.
+- **Implemented in this batch:**
+  - Replaced blocking-style history loading cards with compact inline progress copy for export audit, delivery and cleanup history.
+  - Distinguished initial load from refresh: initial load retains the existing loading message; refresh with previously loaded rows explicitly says the last loaded records remain visible while the new snapshot is fetched.
+  - Preserved existing stale-snapshot notices and contextual retry/error states, so a failed refresh continues to label retained records as potentially outdated.
+  - Delivery refresh copy is scoped to the selected export; existing controller behavior still clears old delivery rows when the selected export changes and retains rows only for the same export ID.
+  - Added matching English and Bengali resources. No audit, delivery or cleanup records are mutated.
+- **Changed files:**
+  - app/src/main/java/com/mmbazaar/admin/feature/ownbusiness/reports/presentation/OwnReportsView.kt
+  - app/src/main/res/values/strings.xml
+  - app/src/main/res/values-bn/strings.xml
+  - docs/AGENT_PROGRESS_AND_HANDOFF_BN.md
+- **Commit SHAs:** pending
+- **UI/UX status:** CODE_WRITTEN_NOT_TESTED. Inline initial-load/refresh distinction is written; no build, runtime or visual verification was performed.
+- **Blockers:** None.
+- **Next single task:** Add explicit partial-data context to Own Reports export, delivery and cleanup history panels when a server response is capped at 50 rows, including a clear bounded-history notice and safe continuation contract without silently implying that the displayed rows are the complete audit history.
+- **Validation:** No build, compile, test, lint, audit, check, verification, CI/workflow or runtime execution was performed.
