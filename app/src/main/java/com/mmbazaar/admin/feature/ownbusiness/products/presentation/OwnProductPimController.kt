@@ -31,6 +31,8 @@ data class OwnProductPimState(
     val lastUpload: OwnProductMediaAssetUploadResult? = null,
     val openingAssetId: String? = null,
     val categories: List<OwnProductCategory> = emptyList(),
+    val templateDefinitions: List<OwnProductAttributeDefinition> = emptyList(),
+    val selectedTemplateCategoryId: String? = null,
     val templateImpact: OwnProductPimTemplateImpact? = null,
     val incompleteProducts: List<OwnProductPimIncompleteProduct> = emptyList(),
     val loadingIncomplete: Boolean = false,
@@ -47,16 +49,19 @@ class OwnProductPimController(
     private var requestId = 0L
     val state: StateFlow<OwnProductPimState> = mutableState.asStateFlow()
 
-    fun load(productId: String) {
+    fun load(productId: String, categoryId: String? = null) {
         if (productId.isBlank()) return
         val request = ++requestId
         mutableState.value = mutableState.value.copy(productId = productId, snapshot = null, loading = true, error = null, message = null, permissionDenied = false)
         scope.launch {
             try {
                 val categories = runCatching { repository.fetchCategories() }.getOrDefault(emptyList())
+                val templateDefinitions = if (!categoryId.isNullOrBlank()) {
+                    runCatching { repository.fetchAttributeDefinitions(categoryId) }.getOrDefault(emptyList())
+                } else emptyList()
                 val snapshot = repository.fetchPimSnapshot(productId)
                 if (request == requestId && mutableState.value.productId == productId) {
-                    mutableState.value = mutableState.value.copy(snapshot = snapshot, categories = categories, loading = false)
+                    mutableState.value = mutableState.value.copy(snapshot = snapshot, categories = categories, templateDefinitions = templateDefinitions, selectedTemplateCategoryId = categoryId, loading = false)
                 }
             } catch (cancelled: CancellationException) {
                 if (request == requestId) mutableState.value = mutableState.value.copy(loading = false)
@@ -81,6 +86,27 @@ class OwnProductPimController(
         mutate {
             repository.saveAttributeDefinition(normalized)
             "Attribute definition সংরক্ষিত হয়েছে।"
+        }
+    }
+
+    fun loadTemplateCategory(categoryId: String) {
+        if (categoryId.isBlank()) return
+        scope.launch {
+            try {
+                val definitions = repository.fetchAttributeDefinitions(categoryId)
+                mutableState.value = mutableState.value.copy(
+                    selectedTemplateCategoryId = categoryId,
+                    templateDefinitions = definitions,
+                    templateImpact = null,
+                    incompleteProducts = emptyList(),
+                    incompleteOffset = 0,
+                    incompleteHasMore = false
+                )
+            } catch (failure: Exception) {
+                mutableState.value = mutableState.value.copy(
+                    error = failure.message ?: "Category attributes লোড করা যায়নি।"
+                )
+            }
         }
     }
 
