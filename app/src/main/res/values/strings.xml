@@ -1249,4 +1249,16 @@ Reason: %1$s</string>
     <string name="own_orders_ui_priority_changed">Priority changed</string>
     <string name="own_orders_ui_queue_tags_updated">Queue tags updated</string>
     <string name="own_orders_ui_mine_short">Mine</string>
+    <string name="own_orders_ui_bulk_history_job_format">%1$s • %2$s • %3$s • %4$d/%5$d • %6$s</string>
+    <string name="own_orders_ui_bulk_action_assign">Assign to me</string>
+    <string name="own_orders_ui_bulk_action_priority">Set priority</string>
+    <string name="own_orders_ui_bulk_action_tags">Replace tags</string>
+    <string name="own_orders_ui_bulk_status_previewed">Previewed</string>
+    <string name="own_orders_ui_bulk_status_applying">Applying</string>
+    <string name="own_orders_ui_bulk_status_completed">Completed</string>
+    <string name="own_orders_ui_bulk_status_cancelled">Cancelled</string>
+    <string name="own_orders_ui_bulk_status_failed">Failed</string>
+    <string name="own_orders_ui_bulk_row_blocked">Blocked</string>
+    <string name="own_orders_ui_bulk_row_failed">Failed</string>
+    <string name="own_orders_ui_bulk_row_saved">Applied</string>
 </resources>
