@@ -4330,3 +4330,34 @@ Build/test/compile/lint/audit/check/verification/runtime execution নিষি�
 - **Blockers / approvals:** No automated courier callback, geolocation proof or biometric receiver confirmation is added. Existing shipment and order lifecycle version checks remain authoritative.
 - **Next single task:** Review Own delivery, return, payment and inventory remaining gaps; implement the next policy-approved read-only or evidence-backed improvement. Do not invent partial/split fulfilment, payment reversal or stock movement rules. Do not run build/test/check/audit/verification.
 - **Validation:** No build, compile, test, lint, audit, check, verification, CI/workflow or runtime execution was performed. Status remains CODE_WRITTEN_NOT_TESTED.
+
+
+## 139. Own Inventory typed variant identity reference contract
+
+- **Updated at:** 2026-12-31 17:22 +06:00 (Asia/Dhaka)
+- **Status:** CODE_WRITTEN_NOT_TESTED
+- **Phase/Epic:** P1 — Own Business / Inventory / Variant registry integration.
+- **Blueprint alignment:** Typed Own Inventory-to-Own PIM variant reference contract before any stock-by-variant behavior.
+- **Implemented in this batch:**
+  - Added a permission-checked, read-only RPC returning active/inactive Own PIM variant identities for one Own inventory product.
+  - Added typed domain reference with variant ID, product ID, SKU, barcode, option values, unit, active state, version and update timestamp.
+  - Repository maps variant identity metadata from the dedicated RPC.
+  - Inventory controller stores per-product variant reference state and loading/error status.
+  - Own Inventory product cards can load and display SKU/barcode/option identities with an explicit note that stock remains product-level.
+  - Existing stock adjustment, purchase cost, reservation and movement logic remain unchanged; no per-variant stock quantity or stock mutation was introduced.
+  - Registered typed variant identity reference and product-level stock guard in the Own Inventory screen contract.
+- **Changed/created files:**
+  - `supabase/migrations/20261231490000_own_inventory_variant_reference_contract.sql`
+  - `app/src/main/java/com/mmbazaar/admin/feature/ownbusiness/inventory/domain/OwnInventoryModels.kt`
+  - `app/src/main/java/com/mmbazaar/admin/feature/ownbusiness/inventory/data/SupabaseOwnInventoryRepository.kt`
+  - `app/src/main/java/com/mmbazaar/admin/feature/ownbusiness/inventory/presentation/OwnInventoryController.kt`
+  - `app/src/main/java/com/mmbazaar/admin/feature/ownbusiness/inventory/presentation/OwnInventoryView.kt`
+  - `app/src/main/java/com/mmbazaar/admin/OwnBusinessWorkspaceActivity.kt`
+  - `app/src/main/java/com/mmbazaar/admin/core/navigation/AdminScreenContractRegistry.kt`
+  - `docs/AGENT_PROGRESS_AND_HANDOFF_BN.md`
+- **Commits:** `bd1cd0fb394cdb1462643f2dc2c316d570ddc2e1`, `713ab99d0b985229e7a841a73b53d918fe030ceb`, `d731680df07d893aac751c1e6af65b890d615309`, `105023e57264a0bee2e910de9525e917e3d4bb46`, `675868ea7280c9ca588b84ce9970a696e5236dc7`, `b565c1f30a288e6363cf242e8f0ed4921a232d0c`, `dfe65a7df21657f782f3f19e7633ebe4b14149d9`
+- **UI/UX status:** PARTIAL_UI_UX. Inventory cards expose variant identity references without implying variant-level stock or purchase cost.
+- **Remaining work:** Stock-by-variant reservation/movement remains blocked until product/variant stock policy and order allocation rules are approved; add barcode checksum validation and inventory movement pagination export.
+- **Blockers / approvals:** No stock-by-variant behavior, per-variant quantity, or variant-level cost is introduced. Existing product-level stock remains the only authoritative quantity.
+- **Next single task:** Review the remaining Own inventory/delivery/payment backlog and implement a policy-safe read-only or reconciliation improvement. Keep COD, bank/mobile settlement and payment-provider callbacks separate until provider contracts and reconciliation policy are approved. Do not run build/test/check/audit/verification.
+- **Validation:** No build, compile, test, lint, audit, check, verification, CI/workflow or runtime execution was performed. Status remains CODE_WRITTEN_NOT_TESTED.
