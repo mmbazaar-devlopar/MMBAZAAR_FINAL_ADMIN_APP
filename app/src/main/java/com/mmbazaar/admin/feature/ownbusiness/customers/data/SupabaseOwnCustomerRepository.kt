@@ -70,11 +70,21 @@ class SupabaseOwnCustomerRepository(
                 ))
             }
         }
+        val orderRows = row.optJSONArray("orders") ?: JSONArray()
+        val orders = buildList {
+            for (i in 0 until orderRows.length()) {
+                val item = orderRows.optJSONObject(i) ?: continue
+                add(OwnCustomerOrderHistory(
+                    item.optString("order_id"), item.optString("status"),
+                    item.optString("created_at"), item.optString("phone"), item.optString("address")
+                ))
+            }
+        }
         return OwnCustomerProfile(
             customerKey, row.optString("display_name"), row.optString("email"),
             row.optString("preferred_language", "bn"), row.optString("notes"),
             row.optString("phone_verification_status", "unverified"),
-            row.optString("email_verification_status", "unverified"), addresses, consents
+            row.optString("email_verification_status", "unverified"), addresses, consents, orders
         )
     }
 
