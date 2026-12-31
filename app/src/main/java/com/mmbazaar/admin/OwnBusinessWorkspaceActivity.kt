@@ -415,7 +415,17 @@ class OwnBusinessWorkspaceActivity : ScopedPreferencesActivity() {
         scope.launch { purchaseController.state.collect { purchaseView?.render(it) } }
         scope.launch { procurementController.state.collect { procurementView?.render(it) } }
         scope.launch { financeController.state.collect { financeView?.render(it); statementImportView?.render(it) } }
-        scope.launch { accountingController.state.collect { accountingView?.render(it) } }
+        scope.launch {
+            accountingController.state.collect { state ->
+                accountingView?.render(state)
+                financeView?.setAccountingOptions(
+                    accounts = state.accounts,
+                    periods = state.periods,
+                    loading = state.loading,
+                    error = state.error
+                )
+            }
+        }
         scope.launch { ordersController.state.collect { ordersView?.render(it) } }
         scope.launch { orderIntakeController.state.collect { orderIntakeView?.render(it) } }
         scope.launch { ordersController.state.collect { orderDetailView?.render(it) } }
@@ -1133,6 +1143,7 @@ class OwnBusinessWorkspaceActivity : ScopedPreferencesActivity() {
         financeView = view
         body.addView(view, fill())
         notice.text = getString(R.string.own_notice_finance)
+        accountingController.load()
         financeController.load()
     }
 
