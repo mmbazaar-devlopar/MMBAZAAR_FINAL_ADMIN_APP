@@ -2083,4 +2083,6 @@ SLA: %5$s • Escalation L%6$d • সংস্করণ %7$d
     <string name="own_reports_export_history_reason">কারণ: %1$s</string>
     <string name="own_reports_export_history_hash">SHA-256 prefix: %1$s</string>
     <string name="own_reports_server_export_note">CSV server-এ bounded, PII-free core ledger projection থেকে তৈরি ও SHA-256 hash করা হয়। Current stock movement inactivity proxy screen-এ দেখানো হলেও server export-এ নেই।</string>
+    <string name="own_reports_share_download_link">Secure download link শেয়ার করুন</string>
+    <string name="own_reports_signed_url_expiry">এই signed download link ৫ মিনিট পর মেয়াদোত্তীর্ণ হবে।</string>
 </resources>
