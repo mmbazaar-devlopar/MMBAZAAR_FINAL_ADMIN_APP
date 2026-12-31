@@ -22,6 +22,8 @@ import com.mmbazaar.admin.feature.ownbusiness.orders.domain.OwnOrderRepository
 import com.mmbazaar.admin.feature.ownbusiness.finance.data.SupabaseOwnExpenseRepository
 import com.mmbazaar.admin.feature.ownbusiness.finance.domain.OwnExpenseRepository
 import com.mmbazaar.admin.feature.ownbusiness.reports.data.CompositeOwnReportsRepository
+import com.mmbazaar.admin.feature.ownbusiness.reports.data.SupabaseOwnReportsExportRepository
+import com.mmbazaar.admin.feature.ownbusiness.reports.domain.OwnReportsExportRepository
 import com.mmbazaar.admin.feature.ownbusiness.reports.domain.OwnReportsRepository
 import com.mmbazaar.admin.feature.ownbusiness.finance.accounting.data.SupabaseOwnAccountingRepository
 import com.mmbazaar.admin.feature.ownbusiness.finance.accounting.domain.OwnAccountingRepository
@@ -87,6 +89,9 @@ class AdminApplication : Application() {
         private set
 
     var ownReportsRepository: OwnReportsRepository? = null
+        private set
+
+    var ownReportsExportRepository: OwnReportsExportRepository? = null
         private set
 
     var ownAccountingRepository: OwnAccountingRepository? = null
@@ -184,6 +189,7 @@ class AdminApplication : Application() {
             requireNotNull(ownOrderRepository), requireNotNull(ownInventoryRepository),
             requireNotNull(ownExpenseRepository), requireNotNull(ownCustomerRepository)
         )
+        ownReportsExportRepository = SupabaseOwnReportsExportRepository(authClient)
         supplierRepository = SupabaseSupplierRepository(authClient)
         supplierOnboardingRepository = SupabaseSupplierOnboardingRepository(authClient)
         supplierCatalogRepository = SupabaseSupplierCatalogRepository(authClient)
