@@ -9,6 +9,7 @@ import com.mmbazaar.admin.feature.ownbusiness.inventory.domain.OwnInventoryRepos
 import com.mmbazaar.admin.feature.ownbusiness.inventory.domain.OwnInventoryMovement
 import com.mmbazaar.admin.feature.ownbusiness.customers.domain.OwnCustomerRepository
 import com.mmbazaar.admin.feature.ownbusiness.customers.domain.OwnCustomerExperienceReport
+import com.mmbazaar.admin.feature.ownbusiness.customers.domain.OwnCustomerReturnReport
 import com.mmbazaar.admin.feature.ownbusiness.orders.domain.OwnOrder
 import com.mmbazaar.admin.feature.ownbusiness.orders.domain.OwnOrderRepository
 import com.mmbazaar.admin.feature.ownbusiness.reports.domain.OwnReportsRepository
@@ -43,14 +44,16 @@ class CompositeOwnReportsRepository(
             val deliveryRequest = async { fetchDeliveryExpenses() }
             val movementRequest = async { fetchInventoryMovements() }
             val customerExperienceRequest = async { customers.fetchCustomerExperienceReport(fromDate, toDate) }
-            Septuple(
+            val returnReportRequest = async { customers.fetchCustomerReturnReport(fromDate, toDate) }
+            Octuple(
                 orders = orderRequest.await(),
                 inventory = inventoryRequest.await(),
                 expenses = expenseRequest.await(),
                 collections = collectionRequest.await(),
                 delivery = deliveryRequest.await(),
                 movements = movementRequest.await(),
-                customerExperience = customerExperienceRequest.await()
+                customerExperience = customerExperienceRequest.await(),
+                returnReport = returnReportRequest.await()
             )
         }
         val orderRows = loaded.orders
@@ -60,6 +63,7 @@ class CompositeOwnReportsRepository(
         val deliveryRows = loaded.delivery
         val movementRows = loaded.movements
         val customerExperience = loaded.customerExperience
+        val returnReport = loaded.returnReport
 
         val periodOrders = orderRows.rows.filter { inPeriod(it.createdAt, from, to) }
         val periodExpenses = expenseRows.rows.filter { inPeriod(it.createdAt, from, to) }
@@ -132,6 +136,17 @@ class CompositeOwnReportsRepository(
             approvedFeedbackCount = customerExperience.approvedFeedbackCount,
             pendingFeedbackCount = customerExperience.pendingFeedbackCount,
             averageApprovedRating = averageRating,
+            returnCount = returnReport.returnCount,
+            returnItemCount = returnReport.returnItemCount,
+            returnedUnits = returnReport.returnedUnits,
+            pendingQcUnitsForPeriodReturns = returnReport.pendingQcUnitsForPeriodReturns,
+            qcItemCount = returnReport.qcItemCount,
+            acceptedQcUnits = returnReport.acceptedQcUnits,
+            rejectedQcUnits = returnReport.rejectedQcUnits,
+            refundCount = returnReport.refundCount,
+            actualRefundAmount = returnReport.actualRefundAmount,
+            customerReturnRestockReceiptCount = returnReport.restockReceiptCount,
+            customerReturnRestockedUnits = returnReport.restockedUnits,
             averageDeliveryLeadTimeHours = averageDeliveryHours,
             deliveryLeadTimeSampleCount = deliveryLeadHours.size,
             ordersWithRefundStatus = periodOrders.count { it.refundStatus.isNotBlank() },
@@ -208,14 +223,15 @@ class CompositeOwnReportsRepository(
     }
 
     private data class Loaded<T>(val rows: List<T>, val truncated: Boolean)
-    private data class Septuple(
+    private data class Octuple(
         val orders: Loaded<OwnOrder>,
         val inventory: com.mmbazaar.admin.feature.ownbusiness.inventory.domain.OwnInventorySnapshot,
         val expenses: Loaded<OwnExpense>,
         val collections: Loaded<OwnCustomerCollection>,
         val delivery: Loaded<OwnDeliveryExpense>,
         val movements: Loaded<OwnInventoryMovement>,
-        val customerExperience: OwnCustomerExperienceReport
+        val customerExperience: OwnCustomerExperienceReport,
+        val returnReport: OwnCustomerReturnReport
     )
 
     private companion object {
