@@ -176,6 +176,8 @@ class OwnInventoryView(
                 state.reconciliation.stockMismatchCount,
                 state.reconciliation.noAdjustmentAnchorCount,
                 state.reconciliation.purchaseAfterAnchorCount,
+                state.reconciliation.unlinkedGrnLedgerCount,
+                state.reconciliation.unlinkedAcceptedReceiptLineCount,
                 state.reconciliation.openingBalanceUnverifiedCount
             )
         }
@@ -190,6 +192,7 @@ class OwnInventoryView(
                 OwnInventoryReconciliationStatus.STOCK_MISMATCH -> R.string.own_inventory_reconciliation_status_mismatch
                 OwnInventoryReconciliationStatus.NO_ADJUSTMENT_ANCHOR -> R.string.own_inventory_reconciliation_status_no_anchor
                 OwnInventoryReconciliationStatus.PURCHASE_AFTER_ANCHOR -> R.string.own_inventory_reconciliation_status_purchase_after
+                OwnInventoryReconciliationStatus.UNLINKED_GRN_LEDGER -> R.string.own_inventory_reconciliation_status_unlinked_grn
             })
             val card = LinearLayout(context).apply {
                 orientation = LinearLayout.VERTICAL
@@ -202,10 +205,13 @@ class OwnInventoryView(
                 row.currentStock,
                 row.latestAdjustmentStockAfter?.toString() ?: "—",
                 row.adjustmentCount,
-                row.purchaseCount
+                row.purchaseCount,
+                row.acceptedReceiptLineCount,
+                row.unlinkedAcceptedReceiptLineCount
             ), 12f, MUTED))
             card.addView(label(statusText, 12f,
-                if (row.status == OwnInventoryReconciliationStatus.STOCK_MISMATCH) DANGER else MUTED, true))
+                if (row.status == OwnInventoryReconciliationStatus.STOCK_MISMATCH ||
+                    row.status == OwnInventoryReconciliationStatus.UNLINKED_GRN_LEDGER) DANGER else MUTED, true))
             card.addView(label(context.getString(R.string.own_inventory_reconciliation_opening_unverified), 11f, MUTED))
             reconciliationRows.addView(card, spaced())
         }
