@@ -655,7 +655,7 @@
     <string name="own_inventory_variant_item_format">%1$s • barcode %2$s • %3$s • %4$s • v%5$d</string>
     <string name="own_inventory_export_loading">Preparing inventory movement CSV…</string>
     <string name="own_inventory_export_title">Audited inventory movement export</string>
-    <string name="own_inventory_export_message">Up to 1,000 Own inventory movements will be exported from the server using the current search filter.</string>
+    <string name="own_inventory_export_message">Up to 1,000 Own inventory movements will be exported from the server using the current search filter only. Date/type filters apply to loaded screen rows and are not included in this CSV.</string>
     <string name="own_inventory_export_reason_hint">Export reason (3–500 characters)</string>
     <string name="own_inventory_export_create">Create CSV</string>
     <string name="own_pim_variant_identity_search_hint">Search Own products by variant SKU or barcode</string>
