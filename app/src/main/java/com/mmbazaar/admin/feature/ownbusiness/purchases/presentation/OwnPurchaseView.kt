@@ -77,10 +77,10 @@ class OwnPurchaseView(
         status.text = when {
             state.isLoading -> context.getString(R.string.own_purchase_ui_loading_products)
             state.isSaving -> context.getString(R.string.own_purchase_ui_saving_purchase)
-            state.purchaseOutcomeUnknown -> state.error ?: context.getString(R.string.own_purchase_ui_purchase_unknown)
+            state.purchaseOutcomeUnknown -> state.error?.let(::purchaseMessage) ?: context.getString(R.string.own_purchase_ui_purchase_unknown)
             state.permissionDenied -> context.getString(R.string.own_purchase_ui_permission_denied)
-            state.error != null -> state.error
-            state.success != null -> state.success
+            state.error != null -> purchaseMessage(state.error)
+            state.success != null -> purchaseMessage(state.success)
             state.visibleProducts.isEmpty() -> context.getString(R.string.own_purchase_ui_no_products)
             else -> context.getString(R.string.own_purchase_ui_select_to_purchase, state.visibleProducts.size)
         }
@@ -113,7 +113,7 @@ class OwnPurchaseView(
         }
 
         if (state.historyError != null) {
-            history.addView(label(context.getString(R.string.own_purchase_ui_history_error, state.historyError), 12f, DANGER), spaced())
+            history.addView(label(context.getString(R.string.own_purchase_ui_history_error, purchaseMessage(state.historyError)), 12f, DANGER), spaced())
         } else if (state.historyLoading && state.visibleHistory.isEmpty()) {
             history.addView(label(context.getString(R.string.own_purchase_ui_history_loading), 13f, MUTED), spaced())
         } else if (state.visibleHistory.isEmpty()) {
@@ -138,6 +138,23 @@ class OwnPurchaseView(
                 history.addView(card, spaced())
             }
         }
+    }
+
+
+    private fun purchaseMessage(value: String): String = when (value) {
+        "পণ্যের তালিকা লোড করা যায়নি।" -> context.getString(R.string.own_purchase_ui_error_load_products)
+        "ক্রয় ইতিহাস লোড করা যায়নি।" -> context.getString(R.string.own_purchase_ui_error_load_history)
+        "নিজস্ব পণ্য নির্বাচন করুন।" -> context.getString(R.string.own_purchase_ui_error_select_product)
+        "পরিমাণ ও একক ক্রয়মূল্য সঠিকভাবে লিখুন।" -> context.getString(R.string.own_purchase_ui_error_quantity_cost)
+        "ক্রয়ের তথ্য সঠিক নয়।" -> context.getString(R.string.own_purchase_ui_error_purchase_invalid)
+        "ক্রয়ের তথ্য সংরক্ষিত হয়েছে। ক্রয় ইতিহাস রিফ্রেশ হচ্ছে।" -> context.getString(R.string.own_purchase_ui_success_saved_refresh)
+        "ক্রয়ের তথ্য সংরক্ষিত হয়েছে।" -> context.getString(R.string.own_purchase_ui_success_saved)
+        "অনুরোধ বাতিল হলেও সার্ভারে ক্রয়টি সংরক্ষিত হয়ে থাকতে পারে। ক্রয় ও স্টক লেজার যাচাই না করে আবার জমা দেবেন না।" ->
+            context.getString(R.string.own_purchase_ui_outcome_unknown_cancel)
+        "সার্ভার ক্রয়টি সংরক্ষণ করেছে কি না নিশ্চিত নয়। ক্রয় ও স্টক লেজার যাচাই না করে আবার জমা দেবেন না।" ->
+            context.getString(R.string.own_purchase_ui_outcome_unknown)
+        "ক্রয় সংরক্ষণ করা যায়নি।" -> context.getString(R.string.own_purchase_ui_error_save)
+        else -> value
     }
 
     private fun sharePurchaseReport() {
