@@ -88,10 +88,7 @@ data class OwnOrdersState(
         get() = OwnOrderFilter.filter(orders, query, selectedStatus)
 
     val availableStatuses: List<String>
-        get() = orders.map { it.status.trim() }
-            .filter(String::isNotBlank)
-            .distinct()
-            .sorted()
+        get() = listOf("pending", "confirmed", "processing", "packed", "dispatched", "delivered", "cancelled")
 }
 
 class OwnOrdersController(
