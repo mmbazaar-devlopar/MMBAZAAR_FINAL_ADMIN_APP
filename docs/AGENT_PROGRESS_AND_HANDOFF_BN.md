@@ -4067,3 +4067,38 @@ Build/test/compile/lint/audit/check/verification/runtime execution নিষি�
 - **Blockers / approvals:** Assignment is still self-only. Bulk operations do not change order lifecycle, inventory, stock, payment or delivery. No hidden batch execution or background apply is introduced.
 - **Next single task:** Implement secure Own OMS order attachments/evidence metadata and storage workflow with private object access, MIME/size allowlist, checksum, uploader audit, order timeline event and download authorization. Do not run build/test/check/audit/verification.
 - **Validation:** No build, compile, test, lint, audit, check, verification, CI/workflow or runtime execution was performed. Status remains CODE_WRITTEN_NOT_TESTED.
+
+
+## 131. Own OMS private evidence attachments and secure storage
+
+- **Updated at:** 2026-12-31 17:22 +06:00 (Asia/Dhaka)
+- **Status:** CODE_WRITTEN_NOT_TESTED
+- **Phase/Epic:** P0 — Own Business / Blueprint Section 8.24, order attachments and evidence.
+- **Blueprint alignment:** Private object storage, order-scoped access, MIME/size allowlist, checksum, uploader audit and secure download.
+- **Implemented in this batch:**
+  - Added private `own-order-evidence` storage bucket with 10 MB object limit and JPEG/PNG/PDF/plain-text allowlist.
+  - Added order attachment metadata and append-only attachment event tables with uploader, file name, MIME, byte size, client-computed SHA-256, status and timestamps.
+  - Storage upload policy requires order-management permission and a prepared pending attachment row for the exact Own order/object path.
+  - Storage read policy requires authenticated order-management permission and available attachment metadata; no public object access is enabled.
+  - Added prepare/complete/list/download-metadata/download-event RPCs. Completion checks that the object exists and validates stored size/MIME metadata where available.
+  - Added authenticated binary upload/download through the existing Supabase REST gateway. The transport now preserves raw response bytes for secure file downloads while retaining text response compatibility.
+  - Repository computes SHA-256 before upload and verifies downloaded size/checksum against immutable metadata before returning bytes.
+  - Android file picker accepts only the allowlisted MIME types, reads uploads with a 10 MB bound and saves authorized downloads through the document provider.
+  - Own Orders cards can list evidence, upload a new attachment and download through authenticated storage; upload adds an order operation timeline event.
+  - Registered private evidence upload, authorized download and checksum audit in the screen contract.
+- **Changed/created files:**
+  - `supabase/migrations/20261231410000_own_oms_private_order_attachments.sql`
+  - `app/src/main/java/com/mmbazaar/admin/core/auth/SupabaseAuthClient.kt`
+  - `app/src/main/java/com/mmbazaar/admin/feature/ownbusiness/orders/domain/OwnOrderContracts.kt`
+  - `app/src/main/java/com/mmbazaar/admin/feature/ownbusiness/orders/data/SupabaseOwnOrderRepository.kt`
+  - `app/src/main/java/com/mmbazaar/admin/feature/ownbusiness/orders/presentation/OwnOrdersController.kt`
+  - `app/src/main/java/com/mmbazaar/admin/feature/ownbusiness/orders/presentation/OwnOrdersView.kt`
+  - `app/src/main/java/com/mmbazaar/admin/OwnBusinessWorkspaceActivity.kt`
+  - `app/src/main/java/com/mmbazaar/admin/core/navigation/AdminScreenContractRegistry.kt`
+  - `docs/AGENT_PROGRESS_AND_HANDOFF_BN.md`
+- **Commits:** `dcb35eba613c7194916e6cbb7d3304f7fff011fc`, `738908c4d03d6abffa6d52f894a167b1fd6cf072`, `a29233e6f59b35884fcbffc73d71f2e2e7d070ff`, `3b89f3315e8439564f2e43ecc3d966bc0941956b`, `7d850035b1fb8c6d0c1013f69638442c4a746dc0`, `2d7b365b6f270964926e7e9cecb207c0b0d4b1c7`, `6352fd6f8493f670d4861338995ad20140b9d36f`, `eaf60a9bad1c3d36f169e50ba164f378d886baf6`, `281d94762ac43d2dbfa1cdccd8b78d55bdf91b17`, `830873c4af40d041baf60ab2bfb6185f5cdc218a`
+- **UI/UX status:** PARTIAL_UI_UX. Operator can upload/list/download evidence from the order card. File access is private and checksum-verified; object deletion is not exposed.
+- **Remaining work:** Add attachment event history detail and optional scanner integration; add attachment download audit to combined order export; add multi-staff assignment, saved queue views and PII-masked export. No automatic file purge or public link is created.
+- **Blockers / approvals:** MIME allowlist is JPEG, PNG, PDF and plain text, maximum 10 MB. SHA-256 is computed client-side and checked again after download against the stored value; storage server-side scanning is not configured.
+- **Next single task:** Implement PII-masked Own OMS export with role-scoped fields, explicit column selection, date/status filters and audit logging; keep customer phone/address and internal notes excluded by default and require an explicit permission path for any sensitive export. Do not run build/test/check/audit/verification.
+- **Validation:** No build, compile, test, lint, audit, check, verification, CI/workflow or runtime execution was performed. Status remains CODE_WRITTEN_NOT_TESTED.
