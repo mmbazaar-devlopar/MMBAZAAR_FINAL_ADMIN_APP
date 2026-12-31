@@ -36,7 +36,10 @@ class OwnReportsView(
         fun onLoadCleanupHistory()
         fun onLoadCleanupWorkerHealth()
         fun onLoadCleanupAlerts()
-        fun onFilterCleanupAlerts(acknowledgementFilter: String, severityFilter: String)
+        fun onFilterCleanupAlerts(
+            acknowledgementFilter: String, severityFilter: String,
+            fromDate: String?, toDate: String?, runStatusFilter: String
+        )
         fun onAcknowledgeCleanupAlert(alertId: String, reason: String)
         fun onLoadCleanupAlertTriage()
         fun onOpenCleanupRun(runId: String)
@@ -379,7 +382,8 @@ class OwnReportsView(
                 "acknowledged" to R.string.own_reports_filter_acknowledged
             ).forEach { (filter, labelId) ->
                 acknowledgementFilters.addView(button(context.getString(labelId)) {
-                    actions.onFilterCleanupAlerts(filter, state.cleanupAlertSeverityFilter)
+                    actions.onFilterCleanupAlerts(filter, state.cleanupAlertSeverityFilter,
+                        state.cleanupAlertFromDate, state.cleanupAlertToDate, state.cleanupAlertRunStatusFilter)
                 }.apply { isEnabled = filter != state.cleanupAlertAckFilter },
                     LayoutParams(0, dp(42), 1f).apply { marginEnd = dp(4) })
             }
@@ -392,11 +396,67 @@ class OwnReportsView(
                 "warning" to R.string.own_reports_filter_warning
             ).forEach { (filter, labelId) ->
                 severityFilters.addView(button(context.getString(labelId)) {
-                    actions.onFilterCleanupAlerts(state.cleanupAlertAckFilter, filter)
+                    actions.onFilterCleanupAlerts(state.cleanupAlertAckFilter, filter,
+                        state.cleanupAlertFromDate, state.cleanupAlertToDate, state.cleanupAlertRunStatusFilter)
                 }.apply { isEnabled = filter != state.cleanupAlertSeverityFilter },
                     LayoutParams(0, dp(42), 1f).apply { marginEnd = dp(4) })
             }
             body.addView(severityFilters, spaced())
+
+            val alertFromDate = state.cleanupAlertFromDate?.let { runCatching { LocalDate.parse(it) }.getOrNull() }
+            val alertToDate = state.cleanupAlertToDate?.let { runCatching { LocalDate.parse(it) }.getOrNull() }
+            val alertDateRow = LinearLayout(context).apply { orientation = HORIZONTAL }
+            alertDateRow.addView(button(
+                context.getString(R.string.own_reports_cleanup_alert_from_date, state.cleanupAlertFromDate ?: "All")
+            ) {
+                chooseDate(alertFromDate ?: LocalDate.now()) { selected ->
+                    if (alertToDate != null && selected.isAfter(alertToDate)) {
+                        Toast.makeText(context, context.getString(R.string.own_reports_cleanup_alert_invalid_dates), Toast.LENGTH_LONG).show()
+                    } else {
+                        actions.onFilterCleanupAlerts(
+                            state.cleanupAlertAckFilter, state.cleanupAlertSeverityFilter,
+                            selected.toString(), state.cleanupAlertToDate, state.cleanupAlertRunStatusFilter
+                        )
+                    }
+                }
+            }, LayoutParams(0, dp(44), 1f).apply { marginEnd = dp(4) })
+            alertDateRow.addView(button(
+                context.getString(R.string.own_reports_cleanup_alert_to_date, state.cleanupAlertToDate ?: "All")
+            ) {
+                chooseDate(alertToDate ?: LocalDate.now()) { selected ->
+                    if (alertFromDate != null && selected.isBefore(alertFromDate)) {
+                        Toast.makeText(context, context.getString(R.string.own_reports_cleanup_alert_invalid_dates), Toast.LENGTH_LONG).show()
+                    } else {
+                        actions.onFilterCleanupAlerts(
+                            state.cleanupAlertAckFilter, state.cleanupAlertSeverityFilter,
+                            state.cleanupAlertFromDate, selected.toString(), state.cleanupAlertRunStatusFilter
+                        )
+                    }
+                }
+            }, LayoutParams(0, dp(44), 1f).apply { marginStart = dp(4) })
+            body.addView(alertDateRow, spaced())
+            body.addView(button(context.getString(R.string.own_reports_cleanup_alert_clear_dates)) {
+                actions.onFilterCleanupAlerts(
+                    state.cleanupAlertAckFilter, state.cleanupAlertSeverityFilter,
+                    null, null, state.cleanupAlertRunStatusFilter
+                )
+            }, spaced(2))
+            body.addView(text(context.getString(R.string.own_reports_cleanup_alert_run_status_filter), 12f, true), spaced(2))
+            val runStatusFilters = LinearLayout(context).apply { orientation = HORIZONTAL }
+            listOf(
+                "all" to R.string.own_reports_filter_all,
+                "completed" to R.string.own_reports_filter_completed,
+                "failed" to R.string.own_reports_filter_failed
+            ).forEach { (filter, labelId) ->
+                runStatusFilters.addView(button(context.getString(labelId)) {
+                    actions.onFilterCleanupAlerts(
+                        state.cleanupAlertAckFilter, state.cleanupAlertSeverityFilter,
+                        state.cleanupAlertFromDate, state.cleanupAlertToDate, filter
+                    )
+                }.apply { isEnabled = filter != state.cleanupAlertRunStatusFilter },
+                    LayoutParams(0, dp(42), 1f).apply { marginEnd = dp(4) })
+            }
+            body.addView(runStatusFilters, spaced())
             if (state.cleanupAlertsLoading) {
                 body.addView(card(context.getString(R.string.own_reports_cleanup_alerts_loading)), spaced())
             }
