@@ -2305,4 +2305,5 @@ SLA: %5$s • Escalation L%6$d • সংস্করণ %7$d
     <string name="own_accounting_journal_related_reversal">Reversal Journal</string>
     <string name="own_accounting_journal_open_related">সম্পর্কিত Journal detail খুলুন</string>
     <string name="own_accounting_journal_event_related">সম্পর্কিত Journal খুলুন: %1$s</string>
+    <string name="own_inventory_reconciliation_status_unlinked_grn">গ্রহণ করা GRN লাইনের সঙ্গে inventory purchase ledger link অনুপস্থিত</string>
 </resources>
