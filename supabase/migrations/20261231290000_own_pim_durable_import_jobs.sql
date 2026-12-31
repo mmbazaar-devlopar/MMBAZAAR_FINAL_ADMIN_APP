@@ -122,7 +122,7 @@ create or replace function private.admin_apply_own_pim_import_job_batch(
 set search_path=pg_catalog,public,private,pg_temp
 as $$
 declare v_job public.own_product_pim_import_jobs%rowtype; v_batch jsonb;
-        v_result jsonb; v_row jsonb; v_batch_count integer; v_next integer;
+        v_result jsonb; v_row jsonb; v_batch_count integer; v_next integer; v_invalid_count integer:=0;
         v_saved integer:=0; v_failed integer:=0; v_status text;
 begin
   select * into v_job from public.own_product_pim_import_jobs where id=p_job_id for update;
@@ -140,22 +140,31 @@ begin
   end if;
   v_batch_count:=least(p_batch_size,v_job.total_rows-v_job.next_offset);
   if v_batch_count<=0 then raise exception 'No import rows remain' using errcode='22023'; end if;
-  select coalesce(jsonb_agg(value order by ordinality),'[]'::jsonb) into v_batch
-  from jsonb_array_elements(v_job.payload_rows) with ordinality x(value,ordinality)
-  where ordinality>v_job.next_offset and ordinality<=v_job.next_offset+v_batch_count;
+  select count(*) filter(where status='invalid')::integer into v_invalid_count
+  from public.own_product_pim_import_job_rows
+  where job_id=v_job.id and row_number>v_job.next_offset and row_number<=v_job.next_offset+v_batch_count;
+  select coalesce(jsonb_agg(payload.value order by payload.ordinality),'[]'::jsonb) into v_batch
+  from jsonb_array_elements(v_job.payload_rows) with ordinality payload(value,ordinality)
+  join public.own_product_pim_import_job_rows job_row
+    on job_row.job_id=v_job.id and job_row.row_number=payload.ordinality
+  where payload.ordinality>v_job.next_offset and payload.ordinality<=v_job.next_offset+v_batch_count
+    and job_row.status='valid';
 
   insert into public.own_product_pim_import_job_events(job_id,event_type,details)
     values(v_job.id,'apply_started',jsonb_build_object('mode',p_mode,'offset',v_job.next_offset,'batch_size',v_batch_count));
-  v_result:=private.admin_apply_own_pim_import(v_batch,p_mode);
-  v_saved:=(v_result->>'saved_count')::integer;
-  v_failed:=(v_result->>'failed_count')::integer;
-  for v_row in select value from jsonb_array_elements(v_result->'rows') loop
-    update public.own_product_pim_import_job_rows set
-      status=case when v_row->>'status'='saved' then 'saved' else 'failed' end,
-      errors=case when v_row->>'message' is null then '[]'::jsonb
-        else jsonb_build_array(v_row->>'message') end,updated_at=now()
-    where job_id=v_job.id and row_number=(v_row->>'row_number')::integer+v_job.next_offset;
-  end loop;
+  if jsonb_array_length(v_batch)>0 then
+    v_result:=private.admin_apply_own_pim_import(v_batch,'partial');
+    v_saved:=(v_result->>'saved_count')::integer;
+    v_failed:=(v_result->>'failed_count')::integer;
+    for v_row in select value from jsonb_array_elements(v_result->'rows') loop
+      update public.own_product_pim_import_job_rows set
+        status=case when v_row->>'status'='saved' then 'saved' else 'failed' end,
+        errors=case when v_row->>'message' is null then '[]'::jsonb
+          else jsonb_build_array(v_row->>'message') end,updated_at=now()
+      where job_id=v_job.id and product_id=v_row->>'product_id' and status='valid';
+    end loop;
+  end if;
+  v_failed:=v_failed+coalesce(v_invalid_count,0);
   v_next:=v_job.next_offset+v_batch_count;
   v_status:=case when v_next>=v_job.total_rows then 'completed' else 'applying' end;
   update public.own_product_pim_import_jobs set
