@@ -1204,18 +1204,40 @@ class OwnOrderDetailView(
             showPreviewError(context.getString(R.string.own_order_pod_evidence_preview_too_large))
             return
         }
-        val mimeType = download.mimeType.substringBefore(';').trim().lowercase(Locale.ROOT)
-        val preview = runCatching {
-            when (mimeType) {
-                "image/jpeg", "image/png", "image/webp" -> decodePreviewImage(download.bytes)
-                "application/pdf" -> renderFirstPdfPage(download.bytes)
-                else -> throw IllegalArgumentException(context.getString(R.string.own_order_pod_evidence_preview_unsupported))
+        Thread({
+            val result = runCatching {
+                val mimeType = download.mimeType.substringBefore(';').trim().lowercase(Locale.ROOT)
+                when (mimeType) {
+                    "image/jpeg", "image/png", "image/webp" -> decodePreviewImage(download.bytes)
+                    "application/pdf" -> renderFirstPdfPage(download.bytes)
+                    else -> throw IllegalArgumentException(
+                        context.getString(R.string.own_order_pod_evidence_preview_unsupported)
+                    )
+                }
             }
-        }.getOrElse {
-            showPreviewError(it.message ?: context.getString(R.string.own_order_pod_evidence_preview_failed))
-            return
-        }
+            val posted = post {
+                result.onSuccess { preview ->
+                    if (isAttachedToWindow) showPreviewDialog(download, preview)
+                    else {
+                        preview.bitmap.recycle()
+                        preview.cleanup?.invoke()
+                    }
+                }.onFailure {
+                    if (isAttachedToWindow) {
+                        showPreviewError(it.message ?: context.getString(R.string.own_order_pod_evidence_preview_failed))
+                    }
+                }
+            }
+            if (!posted) {
+                result.getOrNull()?.let {
+                    it.bitmap.recycle()
+                    it.cleanup?.invoke()
+                }
+            }
+        }, "own-pod-preview").start()
+    }
 
+    private fun showPreviewDialog(download: OwnOrderAttachmentDownload, preview: AttachmentPreview) {
         val image = ImageView(context).apply {
             setImageBitmap(preview.bitmap)
             scaleType = ImageView.ScaleType.FIT_CENTER
