@@ -197,7 +197,7 @@ class OwnOrderDetailView(
         } else {
             detail.stock.stock.forEach { stock ->
                 cardSection {
-                    line(stock.productTitle, "হাতে ${stock.onHand}")
+                    line(stock.productTitle, "${context.getString(R.string.own_order_detail_label_available)}: ${stock.onHand}")
                     line(context.getString(R.string.own_order_detail_reserved), stock.reserved.toString())
                     line(context.getString(R.string.own_order_detail_available), stock.available.toString())
                 }
@@ -240,7 +240,7 @@ class OwnOrderDetailView(
         } else {
             fulfilment.items.forEach { item ->
                 cardSection {
-                    line(item.productTitle, "Ordered ${item.expectedQuantity} • Picked ${item.pickedQuantity}")
+                    line(item.productTitle, context.getString(R.string.own_order_detail_label_ordered_picked, item.expectedQuantity, item.pickedQuantity))
                     line(context.getString(R.string.own_order_detail_label_qc), item.qcStatus)
                     if (item.qcNote.isNotBlank()) line(context.getString(R.string.own_order_detail_label_qc_note), item.qcNote)
                     addView(button(context.getString(R.string.own_order_detail_update_picked)) {
@@ -366,7 +366,7 @@ class OwnOrderDetailView(
         }
         detail.shipment.attempts.forEach { attempt ->
             cardSection {
-                line("Attempt #${attempt.attemptNumber}", attempt.outcome)
+                line(context.getString(R.string.own_order_detail_label_attempt_number, attempt.attemptNumber), attempt.outcome)
                 line(context.getString(R.string.own_order_detail_attempted_at), attempt.attemptedAt)
                 if (attempt.recipientName.isNotBlank()) line(context.getString(R.string.own_order_detail_receiver), attempt.recipientName)
                 if (attempt.receiverPhone.isNotBlank()) line(context.getString(R.string.own_order_detail_receiver_phone_label), attempt.receiverPhone)
@@ -398,12 +398,12 @@ class OwnOrderDetailView(
         recovery.receipts.forEach { receipt ->
             cardSection {
                 line(context.getString(R.string.own_order_detail_receipt), "${receipt.source} • ${receipt.createdAt}")
-                line("Reason", receipt.reason)
+                line(context.getString(R.string.own_order_detail_label_reason), receipt.reason)
                 line(context.getString(R.string.own_order_detail_lines), receipt.items.size.toString())
                 receipt.items.forEach { item ->
                     line(
                         item.productId,
-                        "Received ${item.receivedQuantity} • Accepted ${item.acceptedQuantity} • Rejected ${item.rejectedQuantity}"
+                        context.getString(R.string.own_order_detail_label_received_accepted_rejected, item.receivedQuantity, item.acceptedQuantity, item.rejectedQuantity)
                     )
                     if (item.inventoryAdjustmentId.isNotBlank()) {
                         line(context.getString(R.string.own_order_detail_inventory_adjustment), item.inventoryAdjustmentId)
@@ -446,8 +446,8 @@ class OwnOrderDetailView(
         }
         returns.returns.forEach { returnReceipt ->
             cardSection {
-                line("Return #${returnReceipt.returnId}", returnReceipt.createdAt)
-                line("Reason", returnReceipt.reason)
+                line(context.getString(R.string.own_order_detail_label_return_number, returnReceipt.returnId), returnReceipt.createdAt)
+                line(context.getString(R.string.own_order_detail_label_reason), returnReceipt.reason)
                 if (returnReceipt.evidenceReference.isNotBlank()) {
                     line(context.getString(R.string.own_order_detail_evidence_reference), returnReceipt.evidenceReference)
                 }
@@ -507,8 +507,8 @@ class OwnOrderDetailView(
                 }
                 eligibility.collections.forEach { collection ->
                     cardSection {
-                        line("Collection #${collection.collectionId}", money(collection.amountCollected))
-                        line("Method / channel / received", "${collection.method} • ${collection.paymentChannel.ifBlank { "Unclassified" }} • ${collection.receivedAt}")
+                        line(context.getString(R.string.own_order_detail_label_collection_number, collection.collectionId), money(collection.amountCollected))
+                        line(context.getString(R.string.own_order_detail_label_method_channel_received), "${collection.method} • ${collection.paymentChannel.ifBlank { "Unclassified" }} • ${collection.receivedAt}")
                         if (collection.transactionReference.isNotBlank()) {
                             line(context.getString(R.string.own_order_detail_label_transaction_reference), collection.transactionReference)
                         }
@@ -613,7 +613,7 @@ class OwnOrderDetailView(
                 .sumOf { it.returnedQuantity }
             val remaining = (item.quantity - previouslyReturned).coerceAtLeast(0)
             val quantity = EditText(context).apply {
-                hint = "${item.productTitle} • returned quantity (remaining ${remaining})"
+                hint = context.getString(R.string.own_order_detail_return_item_quantity_hint, item.productTitle, remaining)
                 inputType = android.text.InputType.TYPE_CLASS_NUMBER
                 setText("0")
                 isEnabled = remaining > 0
@@ -622,7 +622,7 @@ class OwnOrderDetailView(
             ReturnIntakeEditor(item.orderItemId, remaining, quantity)
         }
         val reason = EditText(context).apply {
-            hint = "Customer return reason (আবশ্যক)"
+            hint = context.getString(R.string.own_order_detail_return_reason_hint)
             minLines = 2
         }
         val evidence = EditText(context).apply {
@@ -673,12 +673,12 @@ class OwnOrderDetailView(
         }
         val editors = pending.map { line ->
             val accepted = EditText(context).apply {
-                hint = "${line.productTitle} • accepted qty"
+                hint = context.getString(R.string.own_order_detail_accepted_item_quantity_hint, line.productTitle)
                 inputType = android.text.InputType.TYPE_CLASS_NUMBER
                 setText("0")
             }
             val rejected = EditText(context).apply {
-                hint = "Rejected qty (returned ${line.returnedQuantity})"
+                hint = context.getString(R.string.own_order_detail_rejected_item_quantity_hint, line.returnedQuantity)
                 inputType = android.text.InputType.TYPE_CLASS_NUMBER
                 setText(line.returnedQuantity.toString())
             }
@@ -855,12 +855,12 @@ class OwnOrderDetailView(
                 }
             }
             val received = EditText(context).apply {
-                hint = "বাস্তবে ফেরত পাওয়া quantity (max ${link.outstandingQuantity})"
+                hint = context.getString(R.string.own_order_detail_stock_received_quantity_hint, link.outstandingQuantity)
                 inputType = android.text.InputType.TYPE_CLASS_NUMBER
                 setText(link.outstandingQuantity.toString())
             }
             val accepted = EditText(context).apply {
-                hint = "QC-accepted quantity (default 0)"
+                hint = context.getString(R.string.own_order_detail_qc_accepted_default_hint)
                 inputType = android.text.InputType.TYPE_CLASS_NUMBER
                 setText("0")
             }
@@ -991,7 +991,7 @@ class OwnOrderDetailView(
         listOf(outcome, recipient, phone, evidence, note, reason).forEach { panel.addView(it) }
         AlertDialog.Builder(context)
             .setTitle(context.getString(R.string.own_order_detail_delivery_attempt_title))
-            .setMessage("${context.getString(R.string.own_order_pod_evidence_dialog_message)}")
+            .setMessage(context.getString(R.string.own_order_pod_evidence_dialog_message))
             .setView(panel)
             .setNegativeButton(context.getString(R.string.common_cancel), null)
             .setPositiveButton(context.getString(R.string.own_order_detail_save_attempt)) { _, _ ->
