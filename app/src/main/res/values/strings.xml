@@ -2198,4 +2198,8 @@ Actor: %4$s</string>
     <string name="own_reports_delivery_status_active">Active</string>
     <string name="own_reports_delivery_status_expired">Expired</string>
     <string name="own_reports_delivery_status_unknown">Unknown delivery status (%1$s)</string>
+
+    <string name="own_reports_export_history_refreshing">Refreshing export history. Previously loaded audit rows remain visible until the updated snapshot arrives.</string>
+    <string name="own_reports_delivery_history_refreshing">Refreshing delivery history for this export. Previously loaded rows remain visible while they are updated.</string>
+    <string name="own_reports_cleanup_history_refreshing">Refreshing cleanup history. Previously loaded audit rows remain visible until the updated snapshot arrives.</string>
 </resources>
