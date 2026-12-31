@@ -2290,6 +2290,8 @@ Actor: %4$s</string>
 
     <string name="own_accounting_journal_source_heading">Source reference</string>
     <string name="own_accounting_journal_source_linked">Source record linked</string>
+    <string name="own_accounting_journal_source_not_provided">No source reference was supplied for this journal.</string>
+    <string name="own_accounting_journal_source_missing_record">A source reference exists, but its expected record could not be found.</string>
     <string name="own_accounting_journal_source_missing">No source record is linked to this journal. Treat it as manually entered or historical until evidence is available.</string>
     <string name="own_accounting_journal_source_unresolved">A source reference is recorded, but this screen has no supported resolver for its type.</string>
     <string name="own_accounting_journal_source_type">Source type: %1$s</string>
