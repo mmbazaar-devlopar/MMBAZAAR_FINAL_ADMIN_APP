@@ -253,7 +253,12 @@ class OwnReportsView(
                 actions.onLoadExportHistory()
             }.apply { isEnabled = !state.exportHistoryLoading }, spaced())
             if (state.exportHistoryLoading) {
-                body.addView(card(context.getString(R.string.own_reports_export_history_loading)), spaced())
+                val message = if (state.exportHistory.isEmpty()) {
+                    R.string.own_reports_export_history_loading
+                } else {
+                    R.string.own_reports_export_history_refreshing
+                }
+                body.addView(text(context.getString(message), 12f, true), spaced(2))
             }
             state.exportHistoryError?.let {
                 body.addView(card(context.getString(R.string.own_reports_export_history_load_failed, it), warning = true), spaced())
@@ -288,7 +293,12 @@ class OwnReportsView(
             if (state.selectedDeliveryExportId != null) {
                 body.addView(text(context.getString(R.string.own_reports_delivery_history_for_export, state.selectedDeliveryExportId), 15f, true), spaced())
                 if (state.deliveryHistoryLoading) {
-                    body.addView(card(context.getString(R.string.own_reports_delivery_history_loading)), spaced())
+                    val message = if (state.deliveryHistory.isEmpty()) {
+                        R.string.own_reports_delivery_history_loading
+                    } else {
+                        R.string.own_reports_delivery_history_refreshing
+                    }
+                    body.addView(text(context.getString(message), 12f, true), spaced(2))
                 }
                 state.deliveryHistoryError?.let {
                     body.addView(card(context.getString(R.string.own_reports_delivery_history_load_failed, it), warning = true), spaced())
@@ -551,7 +561,12 @@ class OwnReportsView(
                 actions.onLoadCleanupHistory()
             }.apply { isEnabled = !state.cleanupHistoryLoading }, spaced())
             if (state.cleanupHistoryLoading) {
-                body.addView(card(context.getString(R.string.own_reports_cleanup_history_loading)), spaced())
+                val message = if (state.cleanupHistory.isEmpty()) {
+                    R.string.own_reports_cleanup_history_loading
+                } else {
+                    R.string.own_reports_cleanup_history_refreshing
+                }
+                body.addView(text(context.getString(message), 12f, true), spaced(2))
             }
             state.cleanupHistoryError?.let {
                 body.addView(card(context.getString(R.string.own_reports_cleanup_history_load_failed, it), warning = true), spaced())
