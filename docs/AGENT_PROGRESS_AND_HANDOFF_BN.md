@@ -4780,3 +4780,32 @@ Build/test/compile/lint/audit/check/verification/runtime execution নিষি�
 - **Blockers / approvals:** No blocker for Own profile identity/contact fields. Locale/timezone/theme remain in the existing preference subsystem. No currency, tax, payment provider, warehouse valuation or approval policy was inferred or modified.
 - **Next single task:** Implement the next Own Business Settings category that has a policy-safe data contract, beginning with Own Product & Catalogue operational settings; keep SKU generation/uniqueness policy marked unavailable until an explicit business rule is approved.
 - **Validation:** No build, compile, test, lint, audit, check, verification, CI/workflow or runtime execution was performed.
+
+
+## 155. Own Product & Catalogue Settings category and PIM navigation integration
+
+- **Updated at:** 2026-12-31 22:47 +06:00 (Asia/Dhaka)
+- **Status:** CODE_WRITTEN_NOT_TESTED
+- **Phase/Epic:** Own Business / Settings / Product & Catalogue.
+- **Blueprint alignment:** Master Blueprint Sections 23.2 and 38.4 — product catalogue configuration, category attribute templates, media validation, SKU policy and bulk edit guardrails.
+- **Implemented in this batch:**
+  - Registered Own Product & Catalogue as an available typed Settings category.
+  - Connected the category to the existing Own PIM Product Catalogue workspace through a dedicated permission-gated route and deep-link extra.
+  - Exposed category attribute templates and media validation as available operational definitions, because the corresponding versioned PIM templates, quarantine and scanner workflows already exist.
+  - Kept SKU generation/uniqueness and bulk-edit guardrails individually marked NEEDS_POLICY. No default SKU format, uniqueness scope, conflict resolution or bulk edit approval threshold was invented.
+  - Added English/Bengali category title, description, status reason, typed definition names/descriptions and validation summaries.
+  - Own Settings route now opens the Own Product Catalogue workspace; route and activity both require Own product/order permissions.
+- **Changed files:**
+  - app/src/main/java/com/mmbazaar/admin/feature/settings/SettingsCategoryRegistry.kt
+  - app/src/main/java/com/mmbazaar/admin/feature/settings/SettingsCategoryLocalizer.kt
+  - app/src/main/java/com/mmbazaar/admin/core/navigation/AdminRouteRegistry.kt
+  - app/src/main/java/com/mmbazaar/admin/SettingsControlCenterActivity.kt
+  - app/src/main/java/com/mmbazaar/admin/OwnBusinessWorkspaceActivity.kt
+  - app/src/main/res/values/strings.xml
+  - app/src/main/res/values-bn/strings.xml
+  - docs/AGENT_PROGRESS_AND_HANDOFF_BN.md
+- **Commit SHAs:** 99baaeb4a96641323866bd9e5f034a31ce08c9eb, d19fcd28cd2ea2b8bd1d39cefd0429d22fff8a72, 85f56d6d23522c70bb54a2be1979a241d8e1294f, 7c613d612fbcc1ab06fcccaf168a82e5a556178b, 94da40b2c8fae7ad5fcc47722cabdab1db7c7d1f, 87419c282142e5573d27adcedcabfb63146e75e9, 3181f9db8b49ab6872e6c9be6378f4e8e73daddb, 29de27a6fdebf61c41a9b5acfef7e985ddf8f55c.
+- **UI/UX status:** CODE_WRITTEN_NOT_TESTED. Settings detail shows available PIM operations and separately displays policy-gated SKU/bulk-edit definitions.
+- **Blockers / approvals:** SKU generation/uniqueness and bulk edit policies require explicit business approval. Existing PIM data, validation and media backend were not modified in this batch.
+- **Next single task:** Implement an Own Business read-only Reports & Analytics workspace using isolated Own orders, inventory, customer and finance read models; clearly label loaded-period totals and do not infer profit, recognized revenue or cash balance from order totals.
+- **Validation:** No build, compile, test, lint, audit, check, verification, CI/workflow or runtime execution was performed.
