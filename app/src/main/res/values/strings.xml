@@ -1856,4 +1856,14 @@ SLA: %5$s • Escalation L%6$d • v%7$d
     <string name="own_procurement_ui_requisition_approve_reason">Approval reason</string>
     <string name="own_procurement_ui_requisition_reject_reason">Rejection reason</string>
     <string name="own_procurement_ui_quotation_award_reason">Award reason</string>
+    <string name="own_purchase_ui_error_load_products">Could not load Own products.</string>
+    <string name="own_purchase_ui_error_load_history">Could not load purchase history.</string>
+    <string name="own_purchase_ui_error_select_product">Select an Own product.</string>
+    <string name="own_purchase_ui_error_quantity_cost">Enter a valid quantity and unit purchase cost.</string>
+    <string name="own_purchase_ui_error_purchase_invalid">Purchase details are invalid.</string>
+    <string name="own_purchase_ui_success_saved_refresh">Purchase saved. Refreshing purchase history.</string>
+    <string name="own_purchase_ui_success_saved">Purchase saved.</string>
+    <string name="own_purchase_ui_outcome_unknown_cancel">The request was cancelled, but the purchase may have been saved on the server. Do not resubmit until purchase and stock ledgers are reconciled.</string>
+    <string name="own_purchase_ui_outcome_unknown">The server could not confirm whether the purchase was saved. Do not resubmit until purchase and stock ledgers are reconciled.</string>
+    <string name="own_purchase_ui_error_save">Could not save purchase.</string>
 </resources>
