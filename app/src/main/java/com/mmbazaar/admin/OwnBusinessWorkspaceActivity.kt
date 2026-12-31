@@ -37,6 +37,7 @@ import com.mmbazaar.admin.feature.ownbusiness.finance.accounting.presentation.Ow
 import com.mmbazaar.admin.feature.ownbusiness.finance.accounting.domain.*
 import com.mmbazaar.admin.feature.ownbusiness.finance.presentation.OwnStatementImportView
 import com.mmbazaar.admin.feature.ownbusiness.products.data.OwnProductImageContentReader
+import com.mmbazaar.admin.feature.ownbusiness.products.data.OwnProductMediaContentReader
 import com.mmbazaar.admin.feature.ownbusiness.products.presentation.OwnProductCatalogController
 import com.mmbazaar.admin.feature.ownbusiness.products.presentation.OwnProductCatalogView
 import com.mmbazaar.admin.feature.ownbusiness.products.presentation.OwnProductVariantController
@@ -74,6 +75,7 @@ class OwnBusinessWorkspaceActivity : ScopedPreferencesActivity() {
     private var productView: OwnProductCatalogView? = null
     private var productVariantView: OwnProductVariantView? = null
     private var productPimView: OwnProductPimView? = null
+    private var pendingPimMediaId: String? = null
     private var inventoryView: OwnInventoryView? = null
     private var purchaseView: OwnPurchaseView? = null
     private var procurementView: OwnProcurementView? = null
@@ -412,6 +414,15 @@ class OwnBusinessWorkspaceActivity : ScopedPreferencesActivity() {
                 productPimController.saveValues(values)
             override fun onSaveMedia(value: OwnProductMedia) =
                 productPimController.saveMedia(value)
+            override fun onUploadAsset(mediaId: String) {
+                pendingPimMediaId = mediaId
+                val intent = Intent(Intent.ACTION_OPEN_DOCUMENT).apply {
+                    addCategory(Intent.CATEGORY_OPENABLE)
+                    type = "*/*"
+                    putExtra(Intent.EXTRA_MIME_TYPES, arrayOf("image/jpeg", "image/png", "image/webp", "video/mp4", "application/pdf"))
+                }
+                startActivityForResult(intent, REQUEST_PRODUCT_MEDIA)
+            }
         })
         productPimView = view
         view.bindProduct(productId)
@@ -1005,6 +1016,21 @@ class OwnBusinessWorkspaceActivity : ScopedPreferencesActivity() {
                     productController.uploadImage(bytes)
                 } catch (failure: Exception) {
                     notice.text = failure.message ?: "ছবি পড়া যায়নি।"
+                }
+            }
+            REQUEST_PRODUCT_MEDIA -> {
+                val mediaId = pendingPimMediaId ?: return
+                pendingPimMediaId = null
+                scope.launch {
+                    try {
+                        val media = withContext(Dispatchers.IO) {
+                            OwnProductMediaContentReader(contentResolver).read(uri)
+                        }
+                        val productId = productPimController.state.value.productId ?: return@launch
+                        productPimController.uploadMediaAsset(mediaId, media.fileName, media.mimeType, media.bytes)
+                    } catch (failure: Exception) {
+                        notice.text = failure.message ?: "Media file পড়া যায়নি।"
+                    }
                 }
             }
             REQUEST_STATEMENT_CSV -> {
