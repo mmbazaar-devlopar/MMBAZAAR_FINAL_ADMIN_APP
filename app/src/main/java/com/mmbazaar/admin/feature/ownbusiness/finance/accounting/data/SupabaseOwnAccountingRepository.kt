@@ -58,6 +58,34 @@ class SupabaseOwnAccountingRepository(
         }
     }
 
+    override suspend fun fetchPeriodCloseReadiness(): List<OwnAccountingPeriodReadiness> {
+        val rows = JSONArray(callJson("/rest/v1/rpc/admin_get_own_accounting_period_close_readiness", JSONObject()))
+        return buildList {
+            for (i in 0 until rows.length()) {
+                val row = rows.optJSONObject(i) ?: continue
+                val id = row.optString("period_id").trim()
+                if (id.isBlank()) continue
+                add(OwnAccountingPeriodReadiness(
+                    periodId = id,
+                    periodCode = row.optString("period_code"),
+                    periodName = row.optString("period_name"),
+                    startsOn = row.optString("starts_on"),
+                    endsOn = row.optString("ends_on"),
+                    periodStatus = row.optString("period_status"),
+                    draftJournalCount = row.optInt("draft_journal_count"),
+                    submittedJournalCount = row.optInt("submitted_journal_count"),
+                    approvedJournalCount = row.optInt("approved_journal_count"),
+                    rejectedJournalCount = row.optInt("rejected_journal_count"),
+                    postedJournalCount = row.optInt("posted_journal_count"),
+                    reversedJournalCount = row.optInt("reversed_journal_count"),
+                    closeBlockerCount = row.optInt("close_blocker_count"),
+                    canLock = row.optBoolean("can_lock"),
+                    checkedAt = row.optString("checked_at")
+                ))
+            }
+        }
+    }
+
     override suspend fun fetchPeriodReopenRequests(): List<OwnPeriodReopenRequest> {
         val rows = JSONArray(callJson("/rest/v1/rpc/admin_get_own_accounting_period_reopen_requests", JSONObject()))
         return buildList {
