@@ -40,6 +40,9 @@ interface OwnProductRepository : OwnProductDirectory {
     suspend fun restorePimImportJob(jobId: String)
     suspend fun previewPimImportCompensation(jobId: String): List<OwnProductPimImportCompensationRow>
     suspend fun compensatePimImportJobRows(jobId: String, rowNumbers: List<Int>): OwnProductPimImportCompensationResult
+    suspend fun fetchOwnProductDuplicateCandidates(categoryId: String, limit: Int): List<OwnProductDuplicateCandidate>
+    suspend fun previewOwnProductMerge(sourceProductId: String, targetProductId: String): OwnProductMergePreview
+    suspend fun mergeOwnProducts(sourceProductId: String, targetProductId: String, reason: String): OwnProductMergeResult
     suspend fun fetchPimImportJobs(categoryId: String, limit: Int): List<OwnProductPimImportJob>
     suspend fun fetchPimImportJobRows(jobId: String): List<OwnProductPimImportJobRow>
     suspend fun fetchPimImportJobEvents(jobId: String): List<OwnProductPimImportJobEvent>
