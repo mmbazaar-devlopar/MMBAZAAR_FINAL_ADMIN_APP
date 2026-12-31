@@ -53,6 +53,8 @@ class OwnProductPimView(
     private val mediaOrder = field("Display order")
     private val valueInputs = linkedMapOf<String, EditText>()
     private var productId = ""
+    private var editingDefinition: OwnProductAttributeDefinition? = null
+    private var editingMedia: OwnProductMedia? = null
 
     init {
         isFillViewport = true
@@ -108,6 +110,15 @@ class OwnProductPimView(
                 "${definition.displayName} • ${definition.key} • ${definition.dataType}${if (definition.required) " • আবশ্যক" else ""}",
                 13f, AdminDesignTokens.light.textPrimary, true
             ), spaced())
+            definitions.addView(button("Definition সম্পাদনা") {
+                editingDefinition = definition
+                attributeKey.setText(definition.key)
+                attributeName.setText(definition.displayName)
+                attributeType.setText(definition.dataType)
+                allowedValues.setText(definition.allowedValues.joinToString(", "))
+                categoryId.setText(definition.categoryId.orEmpty())
+                required.setText(definition.required.toString())
+            }, spaced())
             val existing = snapshot.values.firstOrNull { it.attributeId == definition.id }?.value.orEmpty()
             val input = field(when (definition.dataType) {
                 "choice" -> "একটি নির্বাচন: ${definition.allowedValues.joinToString(", ")}"
@@ -132,6 +143,17 @@ class OwnProductPimView(
             card.addView(label(media.sourceUrl, 12f, AdminDesignTokens.light.textSecondary))
             card.addView(label("Rights: ${media.usageRights} • Ref: ${media.rightsReference ?: "N/A"} • ${if (media.active) "Active" else "Archived"}", 12f, AdminDesignTokens.light.textSecondary))
             if (media.altText.isNotBlank()) card.addView(label("Alt: ${media.altText}", 12f, AdminDesignTokens.light.textTertiary))
+            card.addView(button("Media metadata সম্পাদনা") {
+                editingMedia = media
+                mediaUrl.setText(media.sourceUrl)
+                mediaType.setText(media.mediaType)
+                mediaAlt.setText(media.altText)
+                mediaSource.setText(media.sourceName)
+                mediaRights.setText(media.usageRights)
+                rightsReference.setText(media.rightsReference.orEmpty())
+                rightsExpiry.setText(media.rightsExpiresAt.orEmpty())
+                mediaOrder.setText(media.sortOrder.toString())
+            }, spaced())
             card.addView(button(if (media.active) "Archive media" else "Restore media") {
                 actions.onSaveMedia(media.copy(active = !media.active))
             }, spaced())
@@ -146,10 +168,12 @@ class OwnProductPimView(
             val requiredValue = required.text.toString().trim().ifBlank { "false" }
             require(requiredValue == "true" || requiredValue == "false") { "Required field-এ true অথবা false দিন।" }
             actions.onSaveDefinition(OwnProductAttributeDefinition(
+                id = editingDefinition?.id.orEmpty(), version = editingDefinition?.version ?: 0,
                 categoryId = categoryId.text.toString().trim().ifBlank { null },
                 key = attributeKey.text.toString(), displayName = attributeName.text.toString(),
                 dataType = type, allowedValues = choices, required = requiredValue == "true"
             ))
+            editingDefinition = null
         } catch (failure: IllegalArgumentException) {
             status.text = failure.message ?: "Attribute তথ্য সঠিক নয়।"
             status.setTextColor(AdminDesignTokens.Status.error)
@@ -165,6 +189,8 @@ class OwnProductPimView(
         try {
             val order = mediaOrder.text.toString().trim().ifBlank { "0" }.toInt()
             actions.onSaveMedia(OwnProductMedia(
+                id = editingMedia?.id.orEmpty(), version = editingMedia?.version ?: 0,
+                active = editingMedia?.active ?: true,
                 productId = productId, mediaType = mediaType.text.toString().trim().ifBlank { "image" },
                 sourceUrl = mediaUrl.text.toString(), altText = mediaAlt.text.toString(),
                 sourceName = mediaSource.text.toString(), usageRights = mediaRights.text.toString().trim(),
@@ -172,6 +198,7 @@ class OwnProductPimView(
                 rightsExpiresAt = rightsExpiry.text.toString().trim().ifBlank { null },
                 sortOrder = order
             ))
+            editingMedia = null
         } catch (failure: IllegalArgumentException) {
             status.text = failure.message ?: "Media তথ্য সঠিক নয়।"
             status.setTextColor(AdminDesignTokens.Status.error)
