@@ -413,6 +413,8 @@ class OwnBusinessWorkspaceActivity : ScopedPreferencesActivity() {
                 procurementController.loadRfqDetail(id)
                 procurementController.loadQuotationComparison(id)
             }
+            override fun recordQuotation(input: com.mmbazaar.admin.feature.ownbusiness.purchases.domain.OwnVendorQuotationInput) =
+                procurementController.recordQuotation(input)
             override fun awardQuotation(quotationId: String, notes: String) =
                 procurementController.awardQuotation(quotationId, notes)
             override fun openPurchaseOrder(id: String) = procurementController.loadPurchaseOrderDetail(id)
