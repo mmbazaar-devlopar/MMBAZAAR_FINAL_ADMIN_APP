@@ -37,17 +37,17 @@ class OwnInventoryView(
     private val summary = TextView(context)
     private val products = LinearLayout(context).apply { orientation = LinearLayout.VERTICAL }
     private val movements = LinearLayout(context).apply { orientation = LinearLayout.VERTICAL }
-    private val loadMoreMovementsButton = button("আরও মুভমেন্ট দেখুন") { actions.onLoadMoreMovements() }
+    private val loadMoreMovementsButton = button(context.getString(R.string.own_inventory_load_more)) { actions.onLoadMoreMovements() }
 
     init {
         isFillViewport = true
         content.addView(label("MM BAZAAR  /  OWN BUSINESS", 12f, MUTED))
-        content.addView(label("ইনভেন্টরি ও স্টক", 27f, INK, true))
+        content.addView(label(context.getString(R.string.own_inventory_title), 27f, INK, true))
         content.addView(status, matchWidth())
-        content.addView(button("রিফ্রেশ") { actions.onReload() }, spaced())
+        content.addView(button(context.getString(R.string.own_common_refresh)) { actions.onReload() }, spaced())
         content.addView(summary, spaced())
         val search = EditText(context).apply {
-            hint = "পণ্যের নাম দিয়ে খুঁজুন"
+            hint = context.getString(R.string.own_inventory_search_hint)
             setSingleLine(true)
             textSize = 15f
         }
@@ -60,8 +60,8 @@ class OwnInventoryView(
         })
         content.addView(search, spaced())
         content.addView(products, spaced())
-        content.addView(label("স্টক মুভমেন্ট ইতিহাস", 20f, INK, true), spaced())
-        content.addView(button("ইতিহাস CSV শেয়ার") { shareMovementReport() }, spaced())
+        content.addView(label(context.getString(R.string.own_inventory_movement_history), 20f, INK, true), spaced())
+        content.addView(button(context.getString(R.string.own_inventory_share_csv)) { shareMovementReport() }, spaced())
         content.addView(movements, spaced())
         content.addView(loadMoreMovementsButton, spaced())
         addView(content)
@@ -72,12 +72,12 @@ class OwnInventoryView(
     fun render(state: OwnInventoryState) {
         stateSnapshot = state.snapshot
         status.text = when {
-            state.isLoading -> "ইনভেন্টরি লোড হচ্ছে…"
-            state.permissionDenied -> "এই কাজের অনুমতি নেই।"
+            state.isLoading -> context.getString(R.string.own_inventory_loading)
+            state.permissionDenied -> context.getString(R.string.own_inventory_permission_denied)
             state.error != null -> state.error
             state.success != null -> state.success
-            state.visibleProducts.isEmpty() -> "কোনো নিজস্ব পণ্য পাওয়া যায়নি।"
-            else -> "${state.visibleProducts.size}টি নিজস্ব পণ্য"
+            state.visibleProducts.isEmpty() -> context.getString(R.string.own_inventory_empty)
+            else -> context.getString(R.string.own_inventory_product_count, state.visibleProducts.size)
         }
         status.setTextColor(if (state.error != null || state.permissionDenied) DANGER else MUTED)
         val metrics = state.snapshot?.summary
@@ -97,14 +97,14 @@ class OwnInventoryView(
                 card.addView(label(product.title, 17f, INK, true))
                 card.addView(
                     label(
-                        "স্টক: ${product.stock} ইউনিট  •  একক গড় ক্রয়মূল্য: ৳ ${product.purchaseUnitCost.toPlainString()}",
+                        context.getString(R.string.own_inventory_product_stock_format, product.stock, product.purchaseUnitCost.toPlainString()),
                         14f, MUTED
                     )
                 )
                 val row = LinearLayout(context).apply { orientation = LinearLayout.HORIZONTAL }
                 val busy = state.busyProductIds.isNotEmpty() || state.adjustmentOutcomeUnknown
                 row.addView(
-                    button("স্টক সমন্বয়") { showAdjustmentDialog(product) }
+                    button(context.getString(R.string.own_inventory_adjust_stock)) { showAdjustmentDialog(product) }
                         .apply { isEnabled = !busy },
                     LinearLayout.LayoutParams(
                         android.view.ViewGroup.LayoutParams.MATCH_PARENT, dp(46)
@@ -116,9 +116,9 @@ class OwnInventoryView(
         }
         if (state.movementError != null) movements.addView(label(state.movementError, 13f, DANGER), spaced())
         if (state.isLoading || state.movementLoading) {
-            movements.addView(label("মুভমেন্ট ইতিহাস লোড হচ্ছে…", 13f, MUTED), spaced())
+            movements.addView(label(context.getString(R.string.own_inventory_history_loading), 13f, MUTED), spaced())
         } else if (state.visibleMovements.isEmpty()) {
-            movements.addView(label("এই অনুসন্ধানে কোনো ক্রয় বা স্টক সমন্বয় পাওয়া যায়নি।", 13f, MUTED), spaced())
+            movements.addView(label(context.getString(R.string.own_inventory_no_movements), 13f, MUTED), spaced())
         } else {
             state.visibleMovements.forEach { movement ->
                 val isPurchase = movement.type == "purchase"
@@ -128,25 +128,25 @@ class OwnInventoryView(
                     setPadding(dp(14), dp(12), dp(14), dp(12))
                 }
                 card.addView(label(
-                    "${if (isPurchase) "ক্রয়" else "স্টক সমন্বয়"} • ${movement.productTitle}",
+                    "${if (isPurchase) context.getString(R.string.own_inventory_purchase) else context.getString(R.string.own_inventory_adjust_stock)} • ${movement.productTitle}",
                     15f, INK, true
                 ))
                 val quantityText = if (isPurchase) "+${movement.quantity}" else movement.quantity.toString()
-                card.addView(label("পরিমাণ: $quantityText ইউনিট", 13f, if (movement.quantity < 0) DANGER else MUTED))
+                card.addView(label(context.getString(R.string.own_inventory_quantity_format, quantityText), 13f, if (movement.quantity < 0) DANGER else MUTED))
                 if (movement.stockBefore != null && movement.stockAfter != null) {
-                    card.addView(label("স্টক: ${movement.stockBefore} → ${movement.stockAfter}", 13f, MUTED))
+                    card.addView(label(context.getString(R.string.own_inventory_stock_transition, movement.stockBefore, movement.stockAfter), 13f, MUTED))
                 }
                 if (isPurchase) {
                     card.addView(label(
-                        "একক ক্রয়মূল্য: ৳ ${movement.unitCost.toPlainString()} • মোট: ৳ ${movement.totalCost?.toPlainString().orEmpty()}",
+                        context.getString(R.string.own_inventory_cost_format, movement.unitCost.toPlainString(), movement.totalCost?.toPlainString().orEmpty()),
                         13f, MUTED
                     ))
-                    if (movement.vendorName.isNotBlank()) card.addView(label("সরবরাহকারী: ${movement.vendorName}", 12f, MUTED))
-                    if (movement.invoiceRef.isNotBlank()) card.addView(label("ইনভয়েস: ${movement.invoiceRef}", 12f, MUTED))
+                    if (movement.vendorName.isNotBlank()) card.addView(label(context.getString(R.string.own_inventory_vendor, movement.vendorName), 12f, MUTED))
+                    if (movement.invoiceRef.isNotBlank()) card.addView(label(context.getString(R.string.own_inventory_invoice, movement.invoiceRef), 12f, MUTED))
                 } else {
-                    card.addView(label("সমন্বয়ের সময়কার একক গড় ক্রয়মূল্য: ৳ ${movement.unitCost.toPlainString()}", 12f, MUTED))
+                    card.addView(label(context.getString(R.string.own_inventory_adjustment_unit_cost, movement.unitCost.toPlainString()), 12f, MUTED))
                 }
-                if (movement.reason.isNotBlank()) card.addView(label("কারণ/নোট: ${movement.reason}", 12f, MUTED))
+                if (movement.reason.isNotBlank()) card.addView(label(context.getString(R.string.own_inventory_reason, movement.reason), 12f, MUTED))
                 card.addView(label(movement.createdAt, 11f, MUTED))
                 movements.addView(card, spaced())
             }
@@ -172,22 +172,22 @@ class OwnInventoryView(
         if (stateSnapshot?.movements.isNullOrEmpty()) return
         val intent = Intent(Intent.ACTION_SEND).apply {
             type = "text/csv"
-            putExtra(Intent.EXTRA_SUBJECT, "MM BAZAAR Own Inventory Movement Report")
+            putExtra(Intent.EXTRA_SUBJECT, context.getString(R.string.own_inventory_report_subject))
             putExtra(Intent.EXTRA_TEXT, rows)
         }
-        context.startActivity(Intent.createChooser(intent, "ইনভেন্টরি রিপোর্ট শেয়ার করুন"))
+        context.startActivity(Intent.createChooser(intent, context.getString(R.string.own_inventory_share_report)))
     }
 
     private fun csv(value: String): String = "\"" + value.replace("\"", "\"\"") + "\""
 
     private fun showAdjustmentDialog(product: OwnInventoryProduct) {
-        val delta = input("পরিমাণ (+ যোগ / - বিয়োগ)", InputType.TYPE_CLASS_NUMBER or InputType.TYPE_NUMBER_FLAG_SIGNED)
-        val reason = input("সমন্বয়ের কারণ")
+        val delta = input(context.getString(R.string.own_inventory_quantity_hint), InputType.TYPE_CLASS_NUMBER or InputType.TYPE_NUMBER_FLAG_SIGNED)
+        val reason = input(context.getString(R.string.own_inventory_reason_hint))
         AlertDialog.Builder(context)
-            .setTitle("${product.title} • স্টক সমন্বয়")
+            .setTitle(context.getString(R.string.own_inventory_adjustment_title, product.title))
             .setView(dialogBody(listOf(delta, reason)))
-            .setNegativeButton("বাতিল", null)
-            .setPositiveButton("সংরক্ষণ") { _, _ ->
+            .setNegativeButton(context.getString(R.string.own_common_cancel), null)
+            .setPositiveButton(context.getString(R.string.own_common_save)) { _, _ ->
                 actions.onAdjustStock(product.id, delta.text.toString(), reason.text.toString())
             }
             .show()
