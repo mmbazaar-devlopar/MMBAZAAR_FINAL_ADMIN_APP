@@ -72,7 +72,7 @@ class OwnReportsView(
         body.addView(button(context.getString(R.string.own_reports_refresh)) { requestLoad(state) }, spaced())
         if (invalidPeriod) body.addView(text(context.getString(R.string.own_reports_invalid_period), 12f, true), spaced())
 
-        state.error?.let { body.addView(card(context.getString(R.string.own_reports_error, it), warning = true), spaced()) }
+        state.error?.let { body.addView(card(context.getString(R.string.own_reports_error, reportErrorLabel(it)), warning = true), spaced()) }
         if (state.loading) {
             body.addView(card(context.getString(R.string.own_reports_loading)), spaced())
             return
@@ -118,7 +118,7 @@ class OwnReportsView(
         ), spaced())
         if (snapshot.truncatedSources.isNotEmpty()) {
             body.addView(card(
-                context.getString(R.string.own_reports_truncated, snapshot.truncatedSources.joinToString()),
+                context.getString(R.string.own_reports_truncated, snapshot.truncatedSources.map(::sourceLabel).joinToString()),
                 warning = true
             ), spaced())
         }
@@ -147,6 +147,21 @@ class OwnReportsView(
             current.monthValue - 1,
             current.dayOfMonth
         ).show()
+    }
+
+
+    private fun reportErrorLabel(value: String): String = when (value) {
+        "Own Business report could not be loaded." -> context.getString(R.string.own_reports_load_error)
+        "Report start date must not be after end date." -> context.getString(R.string.own_reports_invalid_period)
+        else -> value
+    }
+
+    private fun sourceLabel(value: String): String = when (value) {
+        "orders" -> context.getString(R.string.own_reports_source_orders)
+        "expenses" -> context.getString(R.string.own_reports_source_expenses)
+        "collections" -> context.getString(R.string.own_reports_source_collections)
+        "delivery_expenses" -> context.getString(R.string.own_reports_source_delivery)
+        else -> value
     }
 
     private fun statusLabel(value: String): String = when (value) {
