@@ -37,7 +37,8 @@ begin
               row_errors:=row_errors||jsonb_build_array('unknown or category-incompatible attribute: '||attr.key);
             else
               scalar:=case when jsonb_typeof(attr.value)='string' then attr.value#>>'{}' else attr.value::text end;
-              if (definition.data_type='number' and jsonb_typeof(attr.value)<>'number')
+              if (definition.data_type='number' and case when jsonb_typeof(attr.value)='number'
+                    then (attr.value#>>'{}')::numeric<0 else true end)
                 or (definition.data_type='boolean' and jsonb_typeof(attr.value)<>'boolean')
                 or (definition.data_type='text' and jsonb_typeof(attr.value)<>'string')
                 or (definition.data_type='choice' and not (definition.allowed_values ? scalar))
