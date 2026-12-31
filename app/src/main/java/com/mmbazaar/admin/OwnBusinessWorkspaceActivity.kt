@@ -1170,6 +1170,10 @@ class OwnBusinessWorkspaceActivity : ScopedPreferencesActivity() {
             override fun reverseJournal(id: String, date: String, reason: String) =
                 accountingController.createJournalReversal(id, date, reason)
             override fun openJournal(id: String) = accountingController.openJournal(id)
+            override fun openExpenseSource(expenseId: String) {
+                showFinance()
+                financeController.loadExpenseLifecycle(expenseId)
+            }
             override fun loadStatements(asOf: String, from: String, to: String) =
                 accountingController.loadStatements(asOf, from, to)
             override fun loadGeneralLedger(accountId: String, from: String, to: String) =
