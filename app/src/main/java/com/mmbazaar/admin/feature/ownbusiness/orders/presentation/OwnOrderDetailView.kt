@@ -130,12 +130,12 @@ class OwnOrderDetailView(
 
         section(context.getString(R.string.own_order_detail_customer_delivery))
         cardSection {
-            line("গ্রাহক", detail.customerName)
-            line("ফোন", detail.phone)
-            line("ঠিকানা", detail.address)
-            if (detail.notes.isNotBlank()) line("নোট", detail.notes)
-            line("তৈরি", detail.createdAt)
-            line("সর্বশেষ পরিবর্তন", detail.updatedAt)
+            line(context.getString(R.string.own_order_detail_customer), detail.customerName)
+            line(context.getString(R.string.own_order_detail_phone), detail.phone)
+            line(context.getString(R.string.own_order_detail_address), detail.address)
+            if (detail.notes.isNotBlank()) line(context.getString(R.string.own_order_detail_note), detail.notes)
+            line(context.getString(R.string.own_order_detail_created_at), detail.createdAt)
+            line(context.getString(R.string.own_order_detail_updated_at), detail.updatedAt)
         }
 
         section(context.getString(R.string.own_order_detail_products_snapshot))
@@ -145,8 +145,8 @@ class OwnOrderDetailView(
             detail.items.forEach { item ->
                 cardSection {
                     line(item.productTitle, "× ${item.quantity}")
-                    line("প্রতি ইউনিট", money(item.unitPrice))
-                    line("লাইন মোট", money(item.lineTotal))
+                    line(context.getString(R.string.own_order_detail_unit_price), money(item.unitPrice))
+                    line(context.getString(R.string.own_order_detail_line_total), money(item.lineTotal))
                     line("Product reference", item.productId)
                 }
             }
@@ -198,17 +198,17 @@ class OwnOrderDetailView(
             detail.stock.stock.forEach { stock ->
                 cardSection {
                     line(stock.productTitle, "হাতে ${stock.onHand}")
-                    line("সংরক্ষিত", stock.reserved.toString())
-                    line("ব্যবহারযোগ্য", stock.available.toString())
+                    line(context.getString(R.string.own_order_detail_reserved), stock.reserved.toString())
+                    line(context.getString(R.string.own_order_detail_available), stock.available.toString())
                 }
             }
         }
         detail.stock.reservations.forEach { reservation ->
             cardSection {
                 line(reservation.productTitle, "× ${reservation.quantity}")
-                line("Reservation status", reservation.status)
-                line("Expiry", reservation.expiresAt)
-                line("Created", reservation.createdAt)
+                line(context.getString(R.string.own_order_detail_reservation_status), reservation.status)
+                line(context.getString(R.string.own_order_detail_expiry), reservation.expiresAt)
+                line(context.getString(R.string.own_order_detail_created), reservation.createdAt)
             }
         }
         detail.stock.events.forEach { event ->
@@ -306,14 +306,14 @@ class OwnOrderDetailView(
             else -> {
                 cardSection {
                     line("Carrier", "${shipment.carrierName} • ${shipment.carrierType}")
-                    if (shipment.carrierContact.isNotBlank()) line("Carrier contact", shipment.carrierContact)
-                    if (shipment.trackingReference.isNotBlank()) line("Tracking reference", shipment.trackingReference)
-                    if (shipment.trackingUrl.isNotBlank()) line("Tracking URL", shipment.trackingUrl)
-                    line("Shipment status", shipment.status)
-                    line("Shipment version", shipment.version.toString())
-                    if (shipment.dispatchedAt.isNotBlank()) line("Dispatched at", shipment.dispatchedAt)
+                    if (shipment.carrierContact.isNotBlank()) line(context.getString(R.string.own_order_detail_carrier_contact_label), shipment.carrierContact)
+                    if (shipment.trackingReference.isNotBlank()) line(context.getString(R.string.own_order_detail_tracking_reference_label), shipment.trackingReference)
+                    if (shipment.trackingUrl.isNotBlank()) line(context.getString(R.string.own_order_detail_tracking_url_label), shipment.trackingUrl)
+                    line(context.getString(R.string.own_order_detail_shipment_status), shipment.status)
+                    line(context.getString(R.string.own_order_detail_shipment_version), shipment.version.toString())
+                    if (shipment.dispatchedAt.isNotBlank()) line(context.getString(R.string.own_order_detail_dispatched_at), shipment.dispatchedAt)
                     if (shipment.dispatchEvidenceReference.isNotBlank()) {
-                        line("Dispatch evidence reference", shipment.dispatchEvidenceReference)
+                        line(context.getString(R.string.own_order_detail_dispatch_evidence_reference_label), shipment.dispatchEvidenceReference)
                     }
                     if (shipment.dispatchNote.isNotBlank()) line(context.getString(R.string.own_order_detail_dispatch_note), shipment.dispatchNote)
                 }
@@ -367,14 +367,14 @@ class OwnOrderDetailView(
         detail.shipment.attempts.forEach { attempt ->
             cardSection {
                 line("Attempt #${attempt.attemptNumber}", attempt.outcome)
-                line("Attempted at", attempt.attemptedAt)
-                if (attempt.recipientName.isNotBlank()) line("Receiver", attempt.recipientName)
-                if (attempt.receiverPhone.isNotBlank()) line("Receiver phone", attempt.receiverPhone)
-                if (attempt.evidenceReference.isNotBlank()) line("Evidence reference", attempt.evidenceReference)
-                if (attempt.evidenceAttachmentId.isNotBlank()) line("Private evidence attachment", attempt.evidenceAttachmentId)
-                line("Reason", attempt.reason)
-                if (attempt.note.isNotBlank()) line("Note", attempt.note)
-                if (attempt.actorId.isNotBlank()) line("Actor", "…${attempt.actorId.takeLast(6)}")
+                line(context.getString(R.string.own_order_detail_attempted_at), attempt.attemptedAt)
+                if (attempt.recipientName.isNotBlank()) line(context.getString(R.string.own_order_detail_receiver), attempt.recipientName)
+                if (attempt.receiverPhone.isNotBlank()) line(context.getString(R.string.own_order_detail_receiver_phone_label), attempt.receiverPhone)
+                if (attempt.evidenceReference.isNotBlank()) line(context.getString(R.string.own_order_detail_evidence_reference), attempt.evidenceReference)
+                if (attempt.evidenceAttachmentId.isNotBlank()) line(context.getString(R.string.own_order_detail_private_evidence_attachment), attempt.evidenceAttachmentId)
+                line(context.getString(R.string.own_order_detail_reason), attempt.reason)
+                if (attempt.note.isNotBlank()) line(context.getString(R.string.own_order_detail_note), attempt.note)
+                if (attempt.actorId.isNotBlank()) line(context.getString(R.string.own_order_detail_actor), "…${attempt.actorId.takeLast(6)}")
             }
         }
 
@@ -390,23 +390,23 @@ class OwnOrderDetailView(
         recovery.consumptions.forEach { consumed ->
             cardSection {
                 line(consumed.productTitle, "Consumed ${consumed.consumedQuantity}")
-                line("Already recovered", consumed.recoveredQuantity.toString())
-                line("Outstanding", consumed.outstandingQuantity.toString())
-                line("Original unit cost snapshot", money(consumed.unitCostSnapshot))
+                line(context.getString(R.string.own_order_detail_already_recovered), consumed.recoveredQuantity.toString())
+                line(context.getString(R.string.own_order_detail_outstanding), consumed.outstandingQuantity.toString())
+                line(context.getString(R.string.own_order_detail_original_unit_cost), money(consumed.unitCostSnapshot))
             }
         }
         recovery.receipts.forEach { receipt ->
             cardSection {
-                line("Receipt", "${receipt.source} • ${receipt.createdAt}")
+                line(context.getString(R.string.own_order_detail_receipt), "${receipt.source} • ${receipt.createdAt}")
                 line("Reason", receipt.reason)
-                line("Lines", receipt.items.size.toString())
+                line(context.getString(R.string.own_order_detail_lines), receipt.items.size.toString())
                 receipt.items.forEach { item ->
                     line(
                         item.productId,
                         "Received ${item.receivedQuantity} • Accepted ${item.acceptedQuantity} • Rejected ${item.rejectedQuantity}"
                     )
                     if (item.inventoryAdjustmentId.isNotBlank()) {
-                        line("Inventory adjustment", item.inventoryAdjustmentId)
+                        line(context.getString(R.string.own_order_detail_inventory_adjustment), item.inventoryAdjustmentId)
                     }
                 }
             }
@@ -449,14 +449,14 @@ class OwnOrderDetailView(
                 line("Return #${returnReceipt.returnId}", returnReceipt.createdAt)
                 line("Reason", returnReceipt.reason)
                 if (returnReceipt.evidenceReference.isNotBlank()) {
-                    line("Evidence reference", returnReceipt.evidenceReference)
+                    line(context.getString(R.string.own_order_detail_evidence_reference), returnReceipt.evidenceReference)
                 }
                 returnReceipt.items.forEach { line ->
                     line(
                         line.productTitle,
                         "Returned ${line.returnedQuantity} • Accepted ${line.acceptedQuantity ?: "QC pending"} • Rejected ${line.rejectedQuantity ?: "—"}"
                     )
-                    if (line.qcReason.isNotBlank()) line("QC reason", line.qcReason)
+                    if (line.qcReason.isNotBlank()) line(context.getString(R.string.own_order_detail_qc_reason), line.qcReason)
                 }
             }
             val pendingQc = returnReceipt.items.filter { it.acceptedQuantity == null }
@@ -493,11 +493,11 @@ class OwnOrderDetailView(
                 }
                 val netCollected = collected.subtract(refunded)
                 cardSection {
-                    line("Actual collected", money(collected))
-                    line("Actual refunds", money(refunded))
-                    line("Net recorded cash retained", money(netCollected))
-                    line("Stored order payable snapshot (not a receipt)", money(detail.payableAmount))
-                    line("Outstanding due", "এখানে গণনা করা হয় না; অনুমোদিত settlement policy প্রয়োজন")
+                    line(context.getString(R.string.own_order_detail_actual_collected), money(collected))
+                    line(context.getString(R.string.own_order_detail_actual_refunds), money(refunded))
+                    line(context.getString(R.string.own_order_detail_net_collected), money(netCollected))
+                    line(context.getString(R.string.own_order_detail_payable_snapshot), money(detail.payableAmount))
+                    line(context.getString(R.string.own_order_detail_outstanding_due), context.getString(R.string.own_order_detail_outstanding_due_note))
                 }
                 if (eligibility.collections.isEmpty()) {
                     content.addView(text(
@@ -512,8 +512,8 @@ class OwnOrderDetailView(
                         if (collection.transactionReference.isNotBlank()) {
                             line("Actual transaction reference", collection.transactionReference)
                         }
-                        line("Refunded", money(collection.refundedAmount))
-                        line("Refundable balance", money(collection.refundableBalance))
+                        line(context.getString(R.string.own_order_detail_refunded), money(collection.refundedAmount))
+                        line(context.getString(R.string.own_order_detail_refundable_balance), money(collection.refundableBalance))
                     }
                     val eligibleReturns = returns.returns.filter { receipt ->
                         receipt.items.any { (it.acceptedQuantity ?: 0) > 0 } &&
