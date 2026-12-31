@@ -412,6 +412,8 @@ class OwnBusinessWorkspaceActivity : ScopedPreferencesActivity() {
                 productPimController.saveDefinition(value)
             override fun onSaveValues(values: Map<String, String>) =
                 productPimController.saveValues(values)
+            override fun onSaveTemplate(value: com.mmbazaar.admin.feature.ownbusiness.products.domain.OwnProductAttributeTemplate) =
+                productPimController.saveTemplate(value)
             override fun onSaveMedia(value: OwnProductMedia) =
                 productPimController.saveMedia(value)
             override fun onOpenAsset(assetId: String) {
@@ -437,7 +439,7 @@ class OwnBusinessWorkspaceActivity : ScopedPreferencesActivity() {
             }
         })
         productPimView = view
-        view.bindProduct(productId)
+        view.bindProduct(productId, product.categoryId)
         body.addView(view, fill())
         notice.text = "Own Business • ${product.title} • Product Information Management"
         productPimController.load(productId)
