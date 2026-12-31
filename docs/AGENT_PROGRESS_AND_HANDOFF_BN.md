@@ -2366,3 +2366,27 @@ Blueprint-এ থাকা অন্য feature-ও বাধ্যতামূ�
 - **Remaining work:** Own Product, Inventory, Purchase, Order, Order Intake/Detail, Customer ও Finance/Statement feature Views-এর নিজস্ব copy, dialogs, input hints, loading/empty/error state এবং evidence-import messages এখনো সম্পূর্ণ resource-backed নয়।
 - **Next task:** Own Business Product ও Inventory feature Views-এর UI localization এক coherent batch-এ সম্পন্ন করা; product/image, stock adjustment, ownership, audit ও permission behavior অপরিবর্তিত রাখতে হবে। এরপর Purchase, Order, Customer এবং Finance-এ এগোতে হবে।
 
+## 80. Own Product Catalogue ও Inventory/Stock UI localization
+
+- **Updated at:** 2026-12-31
+- **Status:** CODE_WRITTEN_NOT_TESTED
+- **Epic / Feature:** Own Business → Product Catalogue, Product Editor, Inventory, Stock Movement ও Adjustment UI
+- **Implemented:**
+  - Product editor-এর field hint, search/filter, category selection, loading/empty/permission state, product count, image description/status, price/category/brand metadata, edit/activate/deactivate এবং save/cancel actions locale resource-backed করা হয়েছে।
+  - Inventory screen-এর search, loading/empty/permission state, product count, stock valuation summary, per-product stock/cost, movement history, pagination, purchase/adjustment metadata, supplier/invoice/reason labels, CSV share affordance এবং stock-adjustment dialog copy locale resource-backed করা হয়েছে।
+  - English ও Bengali resources-এ 63টি নতুন Own-only UI string যোগ করা হয়েছে।
+  - Product ownership, image URL allowlist, upload request flow, stock adjustment command, movement ledger, cost snapshot, CSV field header, repository/controller calls, permission ও audit behavior অপরিবর্তিত রাখা হয়েছে।
+- **Changed files:**
+  - `app/src/main/java/com/mmbazaar/admin/feature/ownbusiness/products/presentation/OwnProductCatalogView.kt`
+  - `app/src/main/java/com/mmbazaar/admin/feature/ownbusiness/inventory/presentation/OwnInventoryView.kt`
+  - `app/src/main/res/values/strings.xml`
+  - `app/src/main/res/values-bn/strings.xml`
+  - `docs/AGENT_PROGRESS_AND_HANDOFF_BN.md`
+- **Commit SHAs:**
+  - Own Product/Inventory resources: `fc7b5fa9402cae90e8bebeeb3a1cb4e70f3df060`, `a82fda3c5f1bfda0bd0536e762b280c334228c8f`
+  - Product Catalogue UI: `6a79529b51b91475a0cb806aa22afa0b14cb6c94`
+  - Inventory/Stock UI: `6ba62abcbe382c0eef1b9a2c64f7bf5d871f8fa5`
+- **Validation:** CODE ONLY. কোনো build, compile, test, lint, static analysis, audit, verification বা runtime execution চালানো হয়নি।
+- **Remaining work:** Product ও Inventory controller থেকে আসা state notice/error copy এখনো controller-owned literal; English locale-এ এগুলোকে resource-backed করতে হবে। Own Purchase, Order, Order Intake/Detail, Customer ও Finance/Statement UI-ও বাকি।
+- **Next task:** Product ও Inventory controller state message-কে stable presentation message key/typed message contract-এ রূপান্তর করে View থেকে locale resource resolve করা; repository/domain failure semantics, mutation idempotency, stock movement, product image flow ও permission behavior অপরিবর্তিত রাখতে হবে। এরপর Own Purchase ও Order screens-এ এগোতে হবে।
+
