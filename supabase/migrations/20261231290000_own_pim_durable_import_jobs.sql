@@ -54,7 +54,7 @@ grant select on public.own_product_pim_import_jobs,public.own_product_pim_import
  public.own_product_pim_import_job_events to authenticated;
 drop policy if exists own_pim_import_jobs_read on public.own_product_pim_import_jobs;
 create policy own_pim_import_jobs_read on public.own_product_pim_import_jobs
-for select to authenticated using(private.can_manage_products());
+for select to authenticated using(created_by=auth.uid() and private.can_manage_products());
 drop policy if exists own_pim_import_job_rows_read on public.own_product_pim_import_job_rows;
 create policy own_pim_import_job_rows_read on public.own_product_pim_import_job_rows
 for select to authenticated using(exists(
