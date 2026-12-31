@@ -30,6 +30,10 @@ class OwnFinanceView(context: Context, private val actions: Actions) : ScrollVie
         fun search(value: String)
         fun searchCollections(value: String)
         fun add(title: String, amount: String)
+        fun openExpenseLifecycle(expenseId: String)
+        fun submitExpense(expenseId: String, reason: String)
+        fun reviewExpense(expenseId: String, decision: String, reason: String)
+        fun createExpenseJournal(expenseId: String, periodId: String, journalDate: String, expenseAccountId: String, offsetAccountId: String, reason: String)
         fun recordCollection(orderId: String, amount: String, method: String, paymentChannel: String, reference: String, note: String)
         fun retryCollection()
         fun recordDeliveryExpense(orderId: String, amount: String, provider: String, trackingRef: String, note: String)
@@ -60,6 +64,7 @@ class OwnFinanceView(context: Context, private val actions: Actions) : ScrollVie
     private val totals = TextView(context)
     private val financeSummary = TextView(context)
     private val rows = LinearLayout(context).apply { orientation = LinearLayout.VERTICAL }
+    private val expenseLifecyclePanel = LinearLayout(context).apply { orientation = LinearLayout.VERTICAL }
     private val collectionStatus = TextView(context)
     private val collectionTotal = TextView(context)
     private val collectionRows = LinearLayout(context).apply { orientation = LinearLayout.VERTICAL }
@@ -128,7 +133,7 @@ class OwnFinanceView(context: Context, private val actions: Actions) : ScrollVie
         })
         body.addView(search, spaced())
         body.addView(button(context.getString(R.string.own_finance_ui_expense_csv)) { shareExpenseReport() }, spaced())
-        body.addView(rows, spaced()); body.addView(loadMoreButton, spaced())
+        body.addView(rows, spaced()); body.addView(loadMoreButton, spaced()); body.addView(expenseLifecyclePanel, spaced())
         body.addView(label(context.getString(R.string.own_finance_ui_collections_title), 19f, INK, true), spaced())
         body.addView(label(context.getString(R.string.own_finance_ui_collections_note), 12f, MUTED))
         body.addView(collectionStatus, spaced()); body.addView(collectionTotal, spaced())
@@ -323,7 +328,72 @@ class OwnFinanceView(context: Context, private val actions: Actions) : ScrollVie
             card.addView(label(expense.title, 16f, INK, true))
             card.addView(label(money.format(expense.amount), 18f, AdminDesignTokens.Status.success, true))
             card.addView(label(context.getString(R.string.own_finance_ui_expense_by_date, expense.by, formatDate(expense.createdAt)), 12f, MUTED))
+            card.addView(button(context.getString(R.string.own_expense_lifecycle_open)) {
+                actions.openExpenseLifecycle(expense.id)
+            }, spaced())
             rows.addView(card, spaced())
+        }
+        state.visibleExpenses.forEach { expense ->
+            // Keep the legacy expense card intact; lifecycle is opened as a separate full-width detail panel.
+            val card = rows.getChildAt(rows.childCount - 1) as? LinearLayout
+            if (card != null && card.tag == expense.id) return@forEach
+        }
+        expenseLifecyclePanel.removeAllViews()
+        state.expenseLifecycleDetail?.let { detail ->
+            val panel = card()
+            panel.addView(label(context.getString(R.string.own_expense_lifecycle_title), 17f, INK, true))
+            panel.addView(label(
+                context.getString(R.string.own_expense_lifecycle_status, detail.status, detail.expenseDate),
+                13f, MUTED
+            ), spaced())
+            if (detail.reviewReason.isNotBlank()) {
+                panel.addView(label(context.getString(R.string.own_expense_lifecycle_review_reason, detail.reviewReason), 12f, MUTED))
+            }
+            detail.journal?.let { journal ->
+                panel.addView(label(
+                    context.getString(R.string.own_expense_lifecycle_journal, journal.journalNo, journal.status,
+                        money.format(journal.totalDebit), money.format(journal.totalCredit)),
+                    12f, MUTED
+                ), spaced())
+            }
+            detail.events.forEach { event ->
+                panel.addView(label(
+                    context.getString(R.string.own_expense_lifecycle_event, event.eventType, formatDate(event.createdAt)),
+                    12f, MUTED
+                ))
+                if (event.reason.isNotBlank()) panel.addView(label(event.reason, 11f, MUTED))
+            }
+            when (detail.status) {
+                "draft", "rejected" -> panel.addView(button(context.getString(R.string.own_expense_lifecycle_submit)) {
+                    showExpenseReasonDialog { reason -> actions.submitExpense(detail.expense.id, reason) }
+                }, spaced())
+                "submitted" -> {
+                    panel.addView(button(context.getString(R.string.own_expense_lifecycle_approve)) {
+                        showExpenseReasonDialog { reason -> actions.reviewExpense(detail.expense.id, "approved", reason) }
+                    }, spaced())
+                    panel.addView(button(context.getString(R.string.own_expense_lifecycle_reject)) {
+                        showExpenseReasonDialog { reason -> actions.reviewExpense(detail.expense.id, "rejected", reason) }
+                    }, spaced())
+                }
+                "approved" -> panel.addView(button(context.getString(R.string.own_expense_lifecycle_prepare_journal)) {
+                    showExpenseJournalDialog(detail) { period, date, debit, offset, reason ->
+                        actions.createExpenseJournal(detail.expense.id, period, date, debit, offset, reason)
+                    }
+                }, spaced())
+            }
+            expenseLifecyclePanel.addView(panel)
+        }
+        state.expenseLifecycleLoadingId?.let {
+            expenseLifecyclePanel.addView(label(context.getString(R.string.own_expense_lifecycle_loading), 12f, MUTED))
+        }
+        state.expenseLifecycleError?.let {
+            expenseLifecyclePanel.addView(label(it, 12f, DANGER), spaced())
+        }
+        state.expenseLifecycleNotice?.let {
+            expenseLifecyclePanel.addView(label(it, 12f, AdminDesignTokens.Status.success), spaced())
+        }
+        if (state.expenseJournalOutcomeUnknown) {
+            expenseLifecyclePanel.addView(label(context.getString(R.string.own_expense_lifecycle_unknown), 12f, DANGER))
         }
         if (state.visibleExpenses.isEmpty() && !state.loading) {
             rows.addView(label(if (state.expenses.isEmpty()) context.getString(R.string.own_finance_ui_no_expenses) else context.getString(R.string.own_finance_ui_no_expense_matches), 14f, MUTED))
@@ -759,6 +829,70 @@ class OwnFinanceView(context: Context, private val actions: Actions) : ScrollVie
         background = android.graphics.drawable.GradientDrawable().apply {
             setColor(Color.WHITE); cornerRadius = dp(14).toFloat(); setStroke(dp(1), AdminDesignTokens.light.border)
         }
+    }
+
+    private fun showExpenseReasonDialog(onSubmit: (String) -> Unit) {
+        val reason = EditText(context).apply {
+            hint = context.getString(R.string.own_expense_lifecycle_reason_hint)
+            minLines = 2
+            inputType = InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_FLAG_MULTI_LINE or InputType.TYPE_TEXT_FLAG_CAP_SENTENCES
+        }
+        val dialog = AlertDialog.Builder(context)
+            .setTitle(context.getString(R.string.own_expense_lifecycle_reason_title))
+            .setView(reason)
+            .setNegativeButton(context.getString(R.string.common_cancel), null)
+            .setPositiveButton(context.getString(R.string.common_save), null)
+            .create()
+        dialog.setOnShowListener {
+            dialog.getButton(AlertDialog.BUTTON_POSITIVE).setOnClickListener {
+                val value = reason.text.toString().trim()
+                if (value.length < 4) reason.error = context.getString(R.string.own_expense_lifecycle_reason_invalid)
+                else { onSubmit(value); dialog.dismiss() }
+            }
+        }
+        dialog.show()
+    }
+
+    private fun showExpenseJournalDialog(
+        detail: com.mmbazaar.admin.feature.ownbusiness.finance.domain.OwnExpenseLifecycleDetail,
+        onSubmit: (String, String, String, String, String) -> Unit
+    ) {
+        fun field(hintText: String, value: String = "") = EditText(context).apply {
+            hint = hintText
+            setSingleLine(true)
+            setText(value)
+        }
+        val period = field(context.getString(R.string.own_expense_lifecycle_period_id_hint))
+        val date = field(context.getString(R.string.own_expense_lifecycle_journal_date_hint), detail.expenseDate)
+        val debit = field(context.getString(R.string.own_expense_lifecycle_expense_account_id_hint))
+        val offset = field(context.getString(R.string.own_expense_lifecycle_offset_account_id_hint))
+        val reason = field(context.getString(R.string.own_expense_lifecycle_journal_reason_hint))
+        val fields = LinearLayout(context).apply {
+            orientation = LinearLayout.VERTICAL
+            setPadding(dp(20), dp(8), dp(20), dp(4))
+            listOf(period, date, debit, offset, reason).forEach { addView(it, spaced()) }
+        }
+        val dialog = AlertDialog.Builder(context)
+            .setTitle(context.getString(R.string.own_expense_lifecycle_prepare_journal))
+            .setMessage(context.getString(R.string.own_expense_lifecycle_journal_note))
+            .setView(fields)
+            .setNegativeButton(context.getString(R.string.common_cancel), null)
+            .setPositiveButton(context.getString(R.string.common_save), null)
+            .create()
+        dialog.setOnShowListener {
+            dialog.getButton(AlertDialog.BUTTON_POSITIVE).setOnClickListener {
+                val values = listOf(period, date, debit, offset, reason).map { it.text.toString().trim() }
+                val invalid = values.indexOfFirst(String::isBlank)
+                if (invalid >= 0) {
+                    listOf(period, date, debit, offset, reason)[invalid].error =
+                        context.getString(R.string.own_expense_lifecycle_field_required)
+                } else {
+                    onSubmit(values[0], values[1], values[2], values[3], values[4])
+                    dialog.dismiss()
+                }
+            }
+        }
+        dialog.show()
     }
 
     private fun showAddDialog() {
