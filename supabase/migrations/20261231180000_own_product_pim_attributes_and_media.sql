@@ -18,7 +18,7 @@ create table if not exists public.own_product_attribute_definitions (
   constraint own_attribute_name_length check (length(btrim(display_name)) between 1 and 80)
 );
 create unique index if not exists own_product_attribute_key_category_uq
-  on public.own_product_attribute_definitions(coalesce(category_id, 0), lower(attribute_key));
+  on public.own_product_attribute_definitions(coalesce(category_id, ''), lower(attribute_key));
 
 create table if not exists public.own_product_attribute_values (
   product_id text not null references public.products(id) on delete restrict,
