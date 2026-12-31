@@ -453,6 +453,8 @@ class OwnBusinessWorkspaceActivity : ScopedPreferencesActivity() {
                 productPimController.applyCsvImport(categoryId, mode)
             override fun onOpenCsvImportJob(categoryId: String, jobId: String) =
                 productPimController.openCsvImportJob(categoryId, jobId)
+            override fun onCorrectCsvImportRow(categoryId: String, jobId: String, rowNumber: Int, productId: String) =
+                productPimController.correctCsvImportJobRow(categoryId, jobId, rowNumber, productId)
             override fun onCancelCsvImportJob(categoryId: String, jobId: String) =
                 productPimController.cancelCsvImportJob(categoryId, jobId)
             override fun onOpenIncompleteProduct(productId: String) {
