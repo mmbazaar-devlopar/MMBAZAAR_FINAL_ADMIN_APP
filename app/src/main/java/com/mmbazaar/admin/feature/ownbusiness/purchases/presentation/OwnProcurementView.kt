@@ -224,6 +224,43 @@ class OwnProcurementView(
                     12f, MUTED
                 ))
             }
+            panel.addView(label(context.getString(R.string.own_procurement_ui_invoice_three_way_title), 14f, INK, true), spaced())
+            if (invoice.matchEvidence.isEmpty()) {
+                panel.addView(label(context.getString(R.string.own_procurement_ui_invoice_three_way_unavailable), 12f, MUTED))
+            } else {
+                invoice.matchEvidence.forEach { evidence ->
+                    val stateLabel = when (evidence.state) {
+                        "matched" -> context.getString(R.string.own_procurement_ui_invoice_three_way_matched)
+                        "invoice_exceeds_accepted" -> context.getString(R.string.own_procurement_ui_invoice_three_way_exceeds_receipt)
+                        "po_quantity_variance" -> context.getString(R.string.own_procurement_ui_invoice_three_way_po_quantity)
+                        "unit_cost_variance" -> context.getString(R.string.own_procurement_ui_invoice_three_way_unit_cost)
+                        else -> context.getString(R.string.own_procurement_ui_invoice_three_way_missing_po)
+                    }
+                    panel.addView(label(
+                        context.getString(
+                            R.string.own_procurement_ui_invoice_three_way_line,
+                            evidence.productTitle,
+                            evidence.invoiceQuantity,
+                            evidence.orderedQuantity?.toString() ?: "-",
+                            evidence.acceptedQuantity,
+                            evidence.invoiceUnitCost.toPlainString(),
+                            evidence.purchaseOrderUnitCost?.toPlainString() ?: "-"
+                        ), 12f, MUTED
+                    ), spaced())
+                    panel.addView(label(stateLabel, 12f, if (evidence.state == "matched") INK else DANGER, true))
+                    evidence.receipts.forEach { receipt ->
+                        panel.addView(label(
+                            context.getString(
+                                R.string.own_procurement_ui_invoice_three_way_receipt,
+                                receipt.goodsReceiptNumber,
+                                receipt.receivedQuantity,
+                                receipt.acceptedQuantity,
+                                receipt.inspectionStatus
+                            ), 11f, MUTED
+                        ))
+                    }
+                }
+            }
             if (invoice.status in setOf("matched", "variance", "disputed")) {
                 panel.addView(button(context.getString(R.string.own_procurement_ui_invoice_review)) { showInvoiceReviewDialog(invoice) }, spaced())
             }
