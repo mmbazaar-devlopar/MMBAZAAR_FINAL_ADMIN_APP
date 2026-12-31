@@ -62,6 +62,14 @@ data class OwnJournalLine(
     val costCenter: String
 )
 
+data class OwnJournalEvent(
+    val id: String,
+    val eventType: String,
+    val actorId: String,
+    val reason: String,
+    val occurredAt: String
+)
+
 data class OwnJournalDetail(
     val id: String,
     val number: String,
@@ -71,7 +79,8 @@ data class OwnJournalDetail(
     val status: String,
     val debit: BigDecimal,
     val credit: BigDecimal,
-    val lines: List<OwnJournalLine>
+    val lines: List<OwnJournalLine>,
+    val events: List<OwnJournalEvent> = emptyList()
 )
 
 data class OwnTrialBalanceLine(
