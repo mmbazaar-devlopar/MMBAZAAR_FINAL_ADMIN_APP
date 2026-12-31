@@ -19,7 +19,9 @@ data class OwnReportsExportDeliveryAudit(
     val contentSha256: String,
     val actorId: String,
     val createdAt: String,
-    val expiresAt: String
+    val expiresAt: String,
+    val source: String,
+    val status: String
 )
 
 data class OwnReportsCleanupAlertTriage(
