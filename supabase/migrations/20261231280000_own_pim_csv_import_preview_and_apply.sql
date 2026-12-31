@@ -40,6 +40,7 @@ begin
               if (definition.data_type='number' and case when jsonb_typeof(attr.value)='number'
                     then (attr.value#>>'{}')::numeric<0 else true end)
                 or (definition.data_type='boolean' and jsonb_typeof(attr.value)<>'boolean')
+                or (definition.data_type='text' and (jsonb_typeof(attr.value)<>'string' or length(attr.value#>>'{}')>5000))
                 or (definition.data_type='text' and jsonb_typeof(attr.value)<>'string')
                 or (definition.data_type='choice' and not (definition.allowed_values ? scalar))
                 or (definition.data_type='multi_choice' and case
