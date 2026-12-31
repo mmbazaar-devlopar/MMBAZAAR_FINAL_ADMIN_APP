@@ -6696,3 +6696,38 @@ Build/test/compile/lint/audit/check/verification/runtime execution নিষি�
 - **Known limitations:** The migration has not been applied. No build, compile, test, lint, migration execution, database query, audit, check, verification, CI/workflow or runtime operation was performed. The guards protect approved invoice facts; they do not add a new invoice correction, credit-note or reversal workflow.
 - **Validation:** No validation or runtime command was run, as required by PROJECT_GUIDE.md CODE ONLY policy.
 - **Next single task:** Improve Own supplier invoice detail provenance by inspecting the existing PO/GRN source contracts and adding a read-only per-line three-way-match evidence projection only for relationships and quantities already persisted; do not infer missing receipt links or alter invoice approval/payable amounts.
+
+
+## 223. Own Supplier Invoice three-way match evidence
+
+- **Updated at:** 2027-01-01 04:02 +06:00 (Asia/Dhaka)
+- **Status:** CODE_WRITTEN_NOT_TESTED
+- **Phase/Epic:** P1 — Own Business / Procurement / Supplier Invoice Reconciliation.
+- **Blueprint alignment:** Own-only procurement ownership; read-only, source-backed three-way match; invoice lines may be compared only through persisted PO-item links and accepted GRN-item evidence. No inferred links, invoice/payable mutation or accounting posting.
+- **Implemented in this batch:**
+  - Added a Finance/Product-authorized read-only RPC that returns invoice line evidence with linked PO ordered quantity, PO unit cost, accepted GRN quantity and individual GRN receipt evidence.
+  - Match states disclose missing/inconsistent PO links, invoice quantity exceeding accepted GRN quantity, PO quantity variance and unit-cost variance; a line is marked matched only when the persisted evidence agrees.
+  - Receipt evidence is aggregated only from GRNs linked to the same PO and in accepted/partially-accepted status. No GRN relationship is inferred from product identity.
+  - Added typed Kotlin match-line and receipt-evidence contracts and repository mapping.
+  - Supplier Invoice Detail now loads and displays three-way evidence, including PO/GRN source values and mismatch disclosures.
+  - Added English and Bengali localization.
+- **Changed files:**
+  - supabase/migrations/20270101150000_own_supplier_invoice_three_way_match_evidence.sql
+  - app/src/main/java/com/mmbazaar/admin/feature/ownbusiness/purchases/domain/OwnProcurementContracts.kt
+  - app/src/main/java/com/mmbazaar/admin/feature/ownbusiness/purchases/data/SupabaseOwnProcurementRepository.kt
+  - app/src/main/java/com/mmbazaar/admin/feature/ownbusiness/purchases/presentation/OwnProcurementView.kt
+  - app/src/main/res/values/strings.xml
+  - app/src/main/res/values-bn/strings.xml
+  - docs/AGENT_PROGRESS_AND_HANDOFF_BN.md
+- **Commit SHAs:**
+  - Read-only SQL evidence RPC: ad6a5f03ad5096fa18628340683bbd71581963e4
+  - Typed evidence contracts: b8e3d8e8ad3c0dde71cb70666213151b7c327f92
+  - Repository evidence mapping: 019df61a2b97083512c405f993ff6c8f9ecf2e3b
+  - Invoice detail contract: b181712cd084dbb713bb5cc9a57af613081d6985
+  - Invoice detail evidence loading: f3b8366a2ad7b8822d432bd90e3fac83f6c4b12a
+  - Invoice detail UI: 485e618765e5f6f695c08a331887499642ca884b
+  - English resources: 4543f813490388965136af73aab01efe6cdb12d4
+  - Bengali resources: a42691304f71863cd5aee002f5ec39a972502d46
+  - Progress handoff commit: pending.
+- **Known limitations:** Evidence is limited to persisted supplier_invoice_items.purchase_order_item_id and goods_receipt_items.purchase_order_item_id links. It does not allocate invoice-level freight/tax across lines, infer missing historical links, or compare invoice tax/freight with PO charges. The migration has not been applied. No build, compile, test, lint, migration execution, database query, audit, check, verification, CI/workflow or runtime operation was performed, as required by PROJECT_GUIDE.md.
+- **Next single task:** Inspect the invoice review/approval RPC and approved invoice-to-payable creation contract for whether the three-way evidence is re-evaluated atomically at approval time; add a server-side approval-time guard against stale or changed PO/GRN evidence without changing existing dispute semantics or payable snapshots.
