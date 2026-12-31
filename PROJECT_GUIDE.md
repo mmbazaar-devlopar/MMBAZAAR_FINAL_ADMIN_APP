@@ -251,3 +251,37 @@ MM BAZAAR-এর কোনো page, screen, form, dialog, sheet, card, table, ch
 - সংশ্লিষ্ট UI-র প্রতিটি interactive element-এর stable action ID, responsibility, state, result/error ও audit contract নেই।
 
 প্রতিটি feature batch-এ পুরো screen-এর পাশাপাশি প্রতিটি form ও control-level UI/UX refinement করতে হবে। Backend/domain কাজের অগ্রাধিকার বজায় থাকবে, কিন্তু UI-কে সাধারণ shell রেখে feature complete ঘোষণা করা যাবে না। এক batch-এ সংশ্লিষ্ট domain-এর backend, screen এবং সব interaction যতটা সম্ভব end-to-end সম্পন্ন করতে হবে। No-build/test/check policy বহাল; visual quality কাজ করা হয়েছে বলা যাবে, কিন্তু screenshot/runtime verification হয়েছে এমন দাবি করা যাবে না।
+
+## 14. Master remaining-code backlog ও duplicate-work prevention
+
+এই section এবং `docs/AGENT_PROGRESS_AND_HANDOFF_BN.md`-এর সর্বশেষ Section 87 পরবর্তী coding agent-দের execution contract। Master Blueprint অপরিবর্তিত ও সর্বোচ্চ product authority থাকবে; এই backlog Blueprint-এর বিকল্প নয়, কেবল বর্তমান implementation handoff ও কাজের queue।
+
+### 14.1 Resume source of truth
+
+1. নতুন session-এ প্রথমে এই guide, Master Blueprint এবং Progress/Handoff পড়তে হবে।
+2. এরপর Progress/Handoff-এর **সর্বশেষ Section 87 — Master Remaining Coding Backlog** থেকে next task নিতে হবে। পুরোনো handoff entry-র next-task নির্দেশ ঐতিহাসিক; Section 87-এর বর্তমান queue-ই পরবর্তী execution order।
+3. Section 87-এর কোনো item-কে source inspection ছাড়া নিশ্চিতভাবে missing বা complete বলা যাবে না। সংশ্লিষ্ট screen/controller/domain/repository এবং প্রয়োজনীয় Supabase schema/RLS/RPC/Edge Function contract-এর task-specific অংশ পড়বে।
+4. ইতোমধ্যে থাকা implementation আংশিক হলে সেটি extend করবে; নতুন duplicate screen, repository, model, RPC বা workflow তৈরি করবে না।
+5. কোনো backlog item-এর কাজ শুরু করার আগে তার status Section 87-এ IN_PROGRESS করবে; coherent code batch শেষে বাস্তব status, changed paths, commit ও পরবর্তী task লিখবে।
+6. একই feature-এর completed sub-item পুনরায় করবে না। কোনো item code-এ সম্পন্ন থাকলেও তার missing states, permission, server contract, localization বা error/recovery path বাকি থাকলে কেবল সেগুলো implement করবে।
+7. CODE ONLY restriction অপরিবর্তিত: build/compile/test/lint/audit/check/verification/runtime execution বা এসব চালায় এমন workflow সম্পূর্ণ নিষিদ্ধ, যতক্ষণ না ব্যবহারকারী স্পষ্টভাবে restriction পরিবর্তন করেন।
+
+### 14.2 Execution priority
+
+- **P0:** Core identity/session/RBAC/audit, independent business boundaries, OMS, stock ledger/reservation, payment/COD/reconciliation, finance/accounting correctness, platform security/reliability foundations।
+- **P1:** Procurement, warehouse, delivery/returns, supplier/reseller operations, CRM/support, integration, reports, settings ও operational workflows।
+- **P2:** Marketing/growth, advanced reporting, automation ও business intelligence।
+- **P3:** Digital twin, forecasting, simulation ও governed AI capabilities।
+- Blueprint-এর dependency ও end-to-end flow অগ্রাধিকারকে override করতে পারে; শুধু তালিকার ক্রম ধরে blind coding নয়।
+
+### 14.3 Non-negotiable implementation boundaries
+
+- Own Business, Supplier ও Reseller-এর dashboard, navigation, records, pricing, customers, orders, stock ownership, permissions, workflows, settings ও financial ledger আলাদা থাকবে।
+- Shared UI/infrastructure কেবল stable contract-এ; shared business data/state/ledger নয়।
+- Order, money, stock, margin, remittance, payout, refund ও reconciliation-এ immutable snapshots/ledger, idempotency, authorization, audit, reversal ও recovery path বজায় রাখতে হবে।
+- Blueprint-এ অনির্ধারিত policy-কে confirmed fact বানানো যাবে না। Agent autonomy section অনুযায়ী configurable policy/explicit assumption প্রয়োজন হলে তা নথিভুক্ত করবে; আইনগত বা external provider contract অজানা হলে সীমা স্পষ্ট রাখবে।
+- Section 36–40 ও Settings-এর Section 38 requirements অনুসারে full-page destinations, app-specific hamburger navigation, stable screen/action IDs, complete UI states, responsive behavior, localization, accessibility ও premium interaction quality বজায় থাকবে।
+- Dashboard-এর existing KPI calculation বা business meaning আলাদা অনুমতি ছাড়া পরিবর্তন করা যাবে না।
+- Section 87 backlog-এ থাকা কোনো কাজ বাস্তবে code-এ না থাকলে “done” হিসেবে tick করা যাবে না; code লেখা হলেও validation না হলে CODE_WRITTEN_NOT_TESTED লিখতে হবে।
+
+**পরবর্তী agent-এর নির্দেশ:** Section 87-এর P0 queue থেকে প্রথম অসমাপ্ত, dependency-ready task নাও; source contract পড়ে duplicate এড়িয়ে code লেখো; batch শেষে Progress/Handoff update করো। Master Blueprint সম্পাদনা করবে না, যদি ব্যবহারকারী আলাদাভাবে তা না বলেন।
