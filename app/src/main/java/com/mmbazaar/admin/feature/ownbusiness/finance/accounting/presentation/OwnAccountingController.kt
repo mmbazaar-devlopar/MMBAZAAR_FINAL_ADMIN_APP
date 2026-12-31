@@ -13,6 +13,7 @@ data class OwnAccountingState(
     val saving: Boolean = false,
     val accounts: List<OwnChartAccount> = emptyList(),
     val periods: List<OwnAccountingPeriod> = emptyList(),
+    val periodReadiness: List<OwnAccountingPeriodReadiness> = emptyList(),
     val reopenRequests: List<OwnPeriodReopenRequest> = emptyList(),
     val journals: List<OwnJournalSummary> = emptyList(),
     val journalDetail: OwnJournalDetail? = null,
@@ -38,11 +39,12 @@ class OwnAccountingController(
             try {
                 val accounts = repository.fetchAccounts()
                 val periods = repository.fetchPeriods()
+                val periodReadiness = repository.fetchPeriodCloseReadiness()
                 val reopenRequests = repository.fetchPeriodReopenRequests()
                 val journals = repository.fetchJournals()
                 mutable.value = mutable.value.copy(
                     loading = false, accounts = accounts, periods = periods,
-                    reopenRequests = reopenRequests, journals = journals, error = null
+                    periodReadiness = periodReadiness, reopenRequests = reopenRequests, journals = journals, error = null
                 )
             } catch (cancelled: CancellationException) {
                 mutable.value = mutable.value.copy(loading = false)
