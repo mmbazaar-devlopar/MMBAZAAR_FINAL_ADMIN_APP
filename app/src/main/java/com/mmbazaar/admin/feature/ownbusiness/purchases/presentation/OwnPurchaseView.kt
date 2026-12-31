@@ -23,6 +23,7 @@ class OwnPurchaseView(
 ) : ScrollView(context) {
     interface Actions {
         fun onReload()
+        fun onOpenProcurement()
         fun onSearch(query: String)
         fun onRecordPurchase(
             productId: String, quantity: String, unitCost: String,
@@ -46,6 +47,7 @@ class OwnPurchaseView(
         content.addView(label("MM BAZAAR  /  OWN BUSINESS", 12f, MUTED))
         content.addView(label("পণ্য ক্রয়", 27f, INK, true))
         content.addView(status, matchWidth())
+        content.addView(button("Procurement Control Center খুলুন") { actions.onOpenProcurement() }, spaced())
         content.addView(button("রিফ্রেশ") { actions.onReload() }, spaced())
         val search = EditText(context).apply {
             hint = "পণ্যের নাম বা ব্র্যান্ড খুঁজুন"
