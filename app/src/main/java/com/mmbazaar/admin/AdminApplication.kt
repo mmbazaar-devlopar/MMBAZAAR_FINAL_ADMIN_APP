@@ -45,6 +45,8 @@ import com.mmbazaar.admin.feature.resellerbusiness.orders.data.SupabaseResellerO
 import com.mmbazaar.admin.feature.resellerbusiness.dashboard.data.SupabaseResellerDashboardRepository
 import com.mmbazaar.admin.feature.resellerbusiness.settlement.data.SupabaseResellerSettlementRepository
 import com.mmbazaar.admin.feature.supplier.domain.SupplierOrderRepository
+import com.mmbazaar.admin.feature.supplier.data.SupabaseSupplierSupportRepository
+import com.mmbazaar.admin.feature.supplier.domain.SupplierSupportRepository
 
 data class AdminAuthRuntime(
     val sessionCoordinator: AdminSessionCoordinator
@@ -96,6 +98,9 @@ class AdminApplication : Application() {
         private set
 
     var supplierFinanceRepository: SupplierFinanceRepository? = null
+        private set
+
+    var supplierSupportRepository: SupplierSupportRepository? = null
         private set
 
     var scopedSettingsRepository: SupabaseScopedSettingsRepository? = null
@@ -175,6 +180,7 @@ class AdminApplication : Application() {
             authClient,
             requireNotNull(supplierRepository)
         )
+        supplierSupportRepository = SupabaseSupplierSupportRepository(authClient)
         scopedSettingsRepository = SupabaseScopedSettingsRepository(authClient)
         peopleDirectoryRepository = SupabasePeopleDirectoryRepository(authClient)
         val operationalAlertProvider = SupabaseOperationalAlertSnapshotProviderV1(authClient)
