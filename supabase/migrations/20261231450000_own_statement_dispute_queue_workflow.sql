@@ -213,19 +213,22 @@ create or replace function public.admin_update_own_statement_dispute_workflow(
 ) returns jsonb language sql security invoker set search_path=public,private,own_business,pg_temp
 as $$ select private.admin_update_own_statement_dispute_workflow($1,$2,$3,$4,$5,$6,$7,$8,$9) $$;
 
-revoke all on function private.admin_get_own_statement_dispute_workflow(uuid),
+revoke all on function
+ private.admin_get_own_statement_dispute_workflow(uuid),
  private.admin_get_own_statement_dispute_queue(text,text,text,text,text,integer,integer),
  private.admin_update_own_statement_dispute_workflow(uuid,uuid,boolean,text,timestamptz,boolean,boolean,bigint,text),
  public.admin_get_own_statement_dispute_workflow(uuid),
+ public.admin_get_own_statement_dispute_queue(text,text,text,text,text,integer,integer),
+ public.admin_update_own_statement_dispute_workflow(uuid,uuid,boolean,text,timestamptz,boolean,boolean,bigint,text)
+from public,anon;
+grant execute on function
+ private.admin_get_own_statement_dispute_workflow(uuid),
+ private.admin_get_own_statement_dispute_queue(text,text,text,text,text,integer,integer),
+ private.admin_update_own_statement_dispute_workflow(uuid,uuid,boolean,text,timestamptz,boolean,boolean,bigint,text),
  public.admin_get_own_statement_dispute_workflow(uuid),
  public.admin_get_own_statement_dispute_queue(text,text,text,text,text,integer,integer),
  public.admin_update_own_statement_dispute_workflow(uuid,uuid,boolean,text,timestamptz,boolean,boolean,bigint,text)
- from public,anon;
-grant execute on function private.admin_get_own_statement_dispute_queue(text,text,text,text,text,integer,integer),
- private.admin_update_own_statement_dispute_workflow(uuid,uuid,boolean,text,timestamptz,boolean,boolean,bigint,text),
- public.admin_get_own_statement_dispute_queue(text,text,text,text,text,integer,integer),
- public.admin_update_own_statement_dispute_workflow(uuid,uuid,boolean,text,timestamptz,boolean,boolean,bigint,text)
- to authenticated;
+to authenticated;
 
 comment on table own_business.collection_statement_dispute_workflow is
 'Own statement dispute assignment, priority and operator-defined SLA metadata; status remains in the immutable dispute event ledger.';
