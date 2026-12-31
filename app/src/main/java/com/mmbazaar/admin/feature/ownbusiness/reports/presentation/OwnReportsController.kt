@@ -80,6 +80,7 @@ class OwnReportsController(
     @Volatile private var cleanupHistoryRequestVersion: Long = 0L
     @Volatile private var cleanupRunRequestVersion: Long = 0L
     @Volatile private var deliveryHistoryRequestVersion: Long = 0L
+    @Volatile private var exportHistoryRequestVersion: Long = 0L
     val state: StateFlow<OwnReportsState> = mutableState.asStateFlow()
 
     fun refreshDownloadLink() {
@@ -467,31 +468,39 @@ class OwnReportsController(
     }
 
     fun loadExportHistory() {
-        if (mutableState.value.exportHistoryLoading) return
-        mutableState.value = mutableState.value.copy(
+        val previous = mutableState.value
+        if (previous.exportHistoryLoading) return
+        val cursor = previous.exportHistoryNextCursor
+        val requestVersion = exportHistoryRequestVersion
+        mutableState.value = previous.copy(
             exportHistoryLoading = true,
             exportHistoryError = null,
-            exportHistoryStale = mutableState.value.exportHistory.isNotEmpty()
+            exportHistoryStale = previous.exportHistory.isNotEmpty()
         )
         scope.launch {
             try {
-                val cursor = mutableState.value.exportHistoryNextCursor
                 val page = exportRepository.fetchHistoryPage(50, cursor)
-                val history = page.items
-                mutableState.value = mutableState.value.copy(
+                if (requestVersion != exportHistoryRequestVersion) return@launch
+                val current = mutableState.value
+                mutableState.value = current.copy(
                     exportHistoryLoading = false,
                     exportHistoryError = null,
-                    exportHistory = if (cursor == null) history else (mutableState.value.exportHistory + history).distinctBy { it.exportId },
+                    exportHistory = if (cursor == null) page.items.distinctBy { it.exportId }
+                        else (current.exportHistory + page.items).distinctBy { it.exportId },
                     exportHistoryNextCursor = page.nextCursor,
                     exportHistoryStale = false
                 )
             } catch (cancelled: CancellationException) {
-                mutableState.value = mutableState.value.copy(exportHistoryLoading = false)
+                if (requestVersion == exportHistoryRequestVersion) {
+                    mutableState.value = mutableState.value.copy(exportHistoryLoading = false)
+                }
                 throw cancelled
             } catch (failure: Exception) {
+                if (requestVersion != exportHistoryRequestVersion) return@launch
                 mutableState.value = mutableState.value.copy(
                     exportHistoryLoading = false,
-                    exportHistoryError = failure.message ?: "Own Reports export history could not be loaded."
+                    exportHistoryError = failure.message ?: "Own Reports export history could not be loaded.",
+                    exportHistoryStale = cursor == null && mutableState.value.exportHistory.isNotEmpty()
                 )
             }
         }
@@ -521,8 +530,13 @@ class OwnReportsController(
                     reason = normalizedReason
                 )
                 val beforeExport = mutableState.value
+                // Invalidate any page request based on the pre-export audit snapshot.
+                // Keep its cursor because the new immutable row is prepended, not inserted into older pages.
+                exportHistoryRequestVersion += 1
                 mutableState.value = beforeExport.copy(
                     exportAuditId = audit.exportId,
+                    exportHistoryLoading = false,
+                    exportHistoryError = null,
                     exportHistory = (listOf(audit) + beforeExport.exportHistory).distinctBy { it.exportId },
                     exportHistoryStale = false,
                     selectedDeliveryExportId = audit.exportId,
