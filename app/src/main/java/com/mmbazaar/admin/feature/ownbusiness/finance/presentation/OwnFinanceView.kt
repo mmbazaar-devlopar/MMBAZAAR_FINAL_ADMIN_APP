@@ -66,76 +66,76 @@ class OwnFinanceView(context: Context, private val actions: Actions) : ScrollVie
     private val payableStatus = TextView(context)
     private val payableRows = LinearLayout(context).apply { orientation = LinearLayout.VERTICAL }
     private val payableDetail = LinearLayout(context).apply { orientation = LinearLayout.VERTICAL }
-    private val addExpenseButton = button("＋ নতুন খরচ যোগ করুন") { showAddDialog() }
-    private val loadMoreButton = button("আরও দেখুন") { actions.loadMore() }
-    private val loadMoreCollectionsButton = button("আরও collection দেখুন") { actions.loadMoreCollections() }
-    private val addCollectionButton = button("＋ গ্রাহকের পেমেন্ট সংগ্রহ যোগ করুন") { showAddCollectionDialog() }
-    private val retryCollectionButton = button("একই অনুরোধ নিরাপদে আবার পাঠান") { actions.retryCollection() }.apply { visibility = GONE }
+    private val addExpenseButton = button(context.getString(R.string.own_finance_ui_add_expense)) { showAddDialog() }
+    private val loadMoreButton = button(context.getString(R.string.own_finance_ui_load_more)) { actions.loadMore() }
+    private val loadMoreCollectionsButton = button(context.getString(R.string.own_finance_ui_load_more_collections)) { actions.loadMoreCollections() }
+    private val addCollectionButton = button(context.getString(R.string.own_finance_ui_add_collection)) { showAddCollectionDialog() }
+    private val retryCollectionButton = button(context.getString(R.string.own_finance_ui_retry_collection)) { actions.retryCollection() }.apply { visibility = GONE }
     private val settlementStatus = TextView(context)
     private val settlementSummary = TextView(context)
     private val settlementRows = LinearLayout(context).apply { orientation = LinearLayout.VERTICAL }
-    private val addSettlementButton = button("＋ COD / Bank / Wallet settlement রেকর্ড") { showSettlementDialog() }
-    private val statementImportButton = button("Bank / Wallet Statement Import & Review") { actions.openStatementImport() }
+    private val addSettlementButton = button(context.getString(R.string.own_finance_ui_add_settlement)) { showSettlementDialog() }
+    private val statementImportButton = button(context.getString(R.string.own_finance_ui_statement_import)) { actions.openStatementImport() }
     private val cashDrawerStatus = TextView(context)
     private val cashDrawerSummary = TextView(context)
     private val cashDrawerRows = LinearLayout(context).apply { orientation = LinearLayout.VERTICAL }
-    private val openCashDrawerButton = button("＋ Cash drawer খুলুন") { showOpenCashDrawerDialog() }
-    private val closeCashDrawerButton = button("Cash drawer close করুন") { showCloseCashDrawerDialog() }
+    private val openCashDrawerButton = button(context.getString(R.string.own_finance_ui_open_drawer)) { showOpenCashDrawerDialog() }
+    private val closeCashDrawerButton = button(context.getString(R.string.own_finance_ui_close_drawer)) { showCloseCashDrawerDialog() }
     private val cashInButton = button(context.getString(R.string.own_finance_cash_in_button)) { showCashMovementDialog("cash_in") }
     private val cashOutButton = button(context.getString(R.string.own_finance_cash_out_button)) { showCashMovementDialog("cash_out") }
     private val deliveryStatus = TextView(context)
     private val deliveryTotal = TextView(context)
     private val deliveryRows = LinearLayout(context).apply { orientation = LinearLayout.VERTICAL }
-    private val addDeliveryExpenseButton = button("＋ প্রকৃত ডেলিভারি খরচ যোগ করুন") { showAddDeliveryExpenseDialog() }
-    private val loadMoreDeliveryExpensesButton = button("আরও ডেলিভারি খরচ দেখুন") { actions.loadMoreDeliveryExpenses() }
+    private val addDeliveryExpenseButton = button(context.getString(R.string.own_finance_ui_add_delivery_expense)) { showAddDeliveryExpenseDialog() }
+    private val loadMoreDeliveryExpensesButton = button(context.getString(R.string.own_finance_ui_load_more_delivery)) { actions.loadMoreDeliveryExpenses() }
 
     init {
         isFillViewport = true
-        body.addView(label("MM BAZAAR  /  OWN BUSINESS", 12f, MUTED))
-        body.addView(label("নিজস্ব ব্যবসার Finance", 25f, INK, true))
-        body.addView(label("ব্যবসার খরচ • নিজস্ব ব্যবসার গ্রাহক সংগ্রহ • Supplier ও Reseller হিসাব আলাদা", 14f, MUTED))
-        body.addView(status, spaced()); body.addView(label("Finance Summary", 18f, INK, true), spaced()); body.addView(financeSummary, spaced()); body.addView(totals, spaced())
-        body.addView(label("Own physical cash drawer / daily close", 19f, INK, true), spaced())
-        body.addView(label("শুধু cash ও COD cash অন্তর্ভুক্ত। Bank, mobile wallet ও card receipt physical cash drawer-এ যোগ হবে না।", 12f, MUTED))
+        body.addView(label(context.getString(R.string.own_finance_ui_brand), 12f, MUTED))
+        body.addView(label(context.getString(R.string.own_finance_ui_title), 25f, INK, true))
+        body.addView(label(context.getString(R.string.own_finance_ui_description), 14f, MUTED))
+        body.addView(status, spaced()); body.addView(label(context.getString(R.string.own_finance_ui_summary_title), 18f, INK, true), spaced()); body.addView(financeSummary, spaced()); body.addView(totals, spaced())
+        body.addView(label(context.getString(R.string.own_finance_ui_cash_drawer_title), 19f, INK, true), spaced())
+        body.addView(label(context.getString(R.string.own_finance_ui_cash_drawer_note), 12f, MUTED))
         body.addView(cashDrawerStatus, spaced())
         body.addView(cashDrawerSummary, spaced())
         body.addView(openCashDrawerButton, spaced())
         body.addView(closeCashDrawerButton, spaced())
         body.addView(cashInButton, spaced())
         body.addView(cashOutButton, spaced())
-        body.addView(button("Cash drawer refresh") { actions.loadCashDrawer() }, spaced())
+        body.addView(button(context.getString(R.string.own_finance_ui_cash_drawer_refresh)) { actions.loadCashDrawer() }, spaced())
         body.addView(cashDrawerRows, spaced())
-        body.addView(label("COD courier / Bank / Mobile wallet settlement", 19f, INK, true), spaced())
-        body.addView(label("শুধু আগে থেকে recorded actual collection row settle করা যাবে। Fee ও actual received amount operator-entered; কোনো fee rate বা auto-settlement নেই।", 12f, MUTED))
+        body.addView(label(context.getString(R.string.own_finance_ui_settlement_title), 19f, INK, true), spaced())
+        body.addView(label(context.getString(R.string.own_finance_ui_settlement_note), 12f, MUTED))
         body.addView(settlementStatus, spaced())
         body.addView(settlementSummary, spaced())
         body.addView(addSettlementButton, spaced())
-        body.addView(button("Settlement refresh") { actions.loadCollectionSettlements() }, spaced())
+        body.addView(button(context.getString(R.string.own_finance_ui_settlement_refresh)) { actions.loadCollectionSettlements() }, spaced())
         body.addView(settlementRows, spaced())
-        body.addView(label("Own Business Supplier Payables", 19f, INK, true), spaced())
-        body.addView(label("Approved supplier invoices-এর payable balance; এটি cash balance বা completed payment নয়।", 12f, MUTED))
+        body.addView(label(context.getString(R.string.own_finance_ui_supplier_payables_title), 19f, INK, true), spaced())
+        body.addView(label(context.getString(R.string.own_finance_ui_supplier_payables_note), 12f, MUTED))
         body.addView(payableStatus, spaced())
         body.addView(payableRows, spaced())
         body.addView(payableDetail, spaced())
         body.addView(statementImportButton, spaced())
-        body.addView(button("Accounting • COA • Journal • Financial Statements") { actions.openAccounting() }, spaced())
-        body.addView(addExpenseButton, spaced()); body.addView(button("রিফ্রেশ") { actions.reload() }, spaced())
-        val search = EditText(context).apply { hint = "লোড হওয়া খরচের মধ্যে খুঁজুন"; setSingleLine(true) }
+        body.addView(button(context.getString(R.string.own_finance_ui_accounting_open)) { actions.openAccounting() }, spaced())
+        body.addView(addExpenseButton, spaced()); body.addView(button(context.getString(R.string.own_finance_ui_refresh)) { actions.reload() }, spaced())
+        val search = EditText(context).apply { hint = context.getString(R.string.own_finance_ui_expense_search_hint); setSingleLine(true) }
         search.addTextChangedListener(object : android.text.TextWatcher {
             override fun beforeTextChanged(s: CharSequence?, start: Int, count: Int, after: Int) = Unit
             override fun onTextChanged(s: CharSequence?, start: Int, before: Int, count: Int) { actions.search(s?.toString().orEmpty()) }
             override fun afterTextChanged(s: android.text.Editable?) = Unit
         })
         body.addView(search, spaced())
-        body.addView(button("লোড হওয়া খরচ CSV শেয়ার") { shareExpenseReport() }, spaced())
+        body.addView(button(context.getString(R.string.own_finance_ui_expense_csv)) { shareExpenseReport() }, spaced())
         body.addView(rows, spaced()); body.addView(loadMoreButton, spaced())
-        body.addView(label("গ্রাহকের কাছ থেকে পেমেন্ট সংগ্রহ", 19f, INK, true), spaced())
-        body.addView(label("সব রেকর্ড পৃষ্ঠা ধরে লোড হবে • শুধু Own Business", 12f, MUTED))
+        body.addView(label(context.getString(R.string.own_finance_ui_collections_title), 19f, INK, true), spaced())
+        body.addView(label(context.getString(R.string.own_finance_ui_collections_note), 12f, MUTED))
         body.addView(collectionStatus, spaced()); body.addView(collectionTotal, spaced())
         body.addView(addCollectionButton, spaced())
         body.addView(retryCollectionButton, spaced())
         val collectionSearch = EditText(context).apply {
-            hint = "অর্ডার, মাধ্যম বা ট্রানজেকশন রেফারেন্স খুঁজুন"
+            hint = context.getString(R.string.own_finance_ui_collection_search_hint)
             setSingleLine(true)
             addTextChangedListener(object : android.text.TextWatcher {
                 override fun beforeTextChanged(s: CharSequence?, start: Int, count: Int, after: Int) = Unit
@@ -146,14 +146,14 @@ class OwnFinanceView(context: Context, private val actions: Actions) : ScrollVie
             })
         }
         body.addView(collectionSearch, spaced())
-        body.addView(button("Collection CSV শেয়ার") { shareCollectionsReport() }, spaced())
+        body.addView(button(context.getString(R.string.own_finance_ui_collections_csv)) { shareCollectionsReport() }, spaced())
         body.addView(collectionRows, spaced()); body.addView(loadMoreCollectionsButton, spaced())
-        body.addView(label("Own Business-এর প্রকৃত ডেলিভারি খরচ", 19f, INK, true), spaced())
-        body.addView(label("Courier/provider-কে বাস্তবে দেওয়া খরচ। এটি customer delivery charge থেকে আলাদা।", 12f, MUTED))
+        body.addView(label(context.getString(R.string.own_finance_ui_delivery_expenses_title), 19f, INK, true), spaced())
+        body.addView(label(context.getString(R.string.own_finance_ui_delivery_expenses_note), 12f, MUTED))
         body.addView(deliveryStatus, spaced())
         body.addView(deliveryTotal, spaced())
         body.addView(addDeliveryExpenseButton, spaced())
-        body.addView(button("লোড হওয়া delivery expense CSV শেয়ার") { shareDeliveryExpenses() }, spaced())
+        body.addView(button(context.getString(R.string.own_finance_ui_delivery_expenses_csv)) { shareDeliveryExpenses() }, spaced())
         body.addView(deliveryRows, spaced())
         body.addView(loadMoreDeliveryExpensesButton, spaced())
         addView(body)
@@ -163,18 +163,18 @@ class OwnFinanceView(context: Context, private val actions: Actions) : ScrollVie
         currentExpenses = state.expenses
         currentCollections = state.collections
         status.text = when {
-            state.loading -> "খরচ লোড হচ্ছে…"
-            state.saving -> "খরচ সংরক্ষণ হচ্ছে…"
+            state.loading -> context.getString(R.string.own_finance_ui_loading_expenses)
+            state.saving -> context.getString(R.string.own_finance_ui_saving_expenses)
             state.notice != null -> state.notice + (state.error?.let { "\n$it" } ?: "")
             state.error != null -> state.error
-            else -> "লোড করা ${state.expenses.size}টি খরচের এন্ট্রি"
+            else -> context.getString(R.string.own_finance_ui_loaded_expense_count, state.expenses.size)
         }
         status.setTextColor(if (state.error != null) DANGER else MUTED)
         val money = NumberFormat.getCurrencyInstance(Locale("bn", "BD"))
-        totals.text = "লোড হওয়া খরচ: ${money.format(state.loadedExpenseTotal)} • দেখানো: ${state.visibleExpenses.size}টি / ${money.format(state.visibleExpenseTotal)}"
+        totals.text = context.getString(R.string.own_finance_ui_expense_totals, money.format(state.loadedExpenseTotal), state.visibleExpenses.size, money.format(state.visibleExpenseTotal))
         totals.setTextColor(INK)
         val loadedDeliveryCosts = state.deliveryExpenses.fold(java.math.BigDecimal.ZERO) { total, item -> total.add(item.amount) }
-        financeSummary.text = "Customer collections (লোড হওয়া): ${money.format(state.recentCollectionTotal)}\nBusiness expenses (লোড হওয়া): ${money.format(state.loadedExpenseTotal)}\nActual delivery costs (লোড হওয়া): ${money.format(loadedDeliveryCosts)}\nCollection records: ${state.collections.size}টি • Expense records: ${state.expenses.size}টি • Delivery cost records: ${state.deliveryExpenses.size}টি\nএটি পৃথক ledger-এর সারাংশ, Profit বা Cash Balance নয়। আরও রেকর্ড লোড হলে মোট পরিবর্তিত হবে."
+        financeSummary.text = context.getString(R.string.own_finance_ui_finance_summary_format, money.format(state.recentCollectionTotal), money.format(state.loadedExpenseTotal), money.format(loadedDeliveryCosts), state.collections.size, state.expenses.size, state.deliveryExpenses.size)
         financeSummary.setTextColor(INK)
         financeSummary.setPadding(dp(14), dp(12), dp(14), dp(12))
         financeSummary.background = android.graphics.drawable.GradientDrawable().apply {
@@ -183,9 +183,9 @@ class OwnFinanceView(context: Context, private val actions: Actions) : ScrollVie
             setStroke(dp(1), AdminDesignTokens.light.border)
         }
         payableStatus.text = when {
-            state.supplierPayablesLoading -> "Supplier payable ledger লোড হচ্ছে…"
+            state.supplierPayablesLoading -> context.getString(R.string.own_finance_ui_supplier_payables_loading)
             state.supplierPayablesError != null -> state.supplierPayablesError
-            else -> "লোড করা ${state.supplierPayables.size}টি approved supplier payable"
+            else -> context.getString(R.string.own_finance_ui_supplier_payables_count, state.supplierPayables.size)
         }
         payableStatus.setTextColor(if (state.supplierPayablesError != null) DANGER else MUTED)
         payableRows.removeAllViews()
@@ -193,19 +193,19 @@ class OwnFinanceView(context: Context, private val actions: Actions) : ScrollVie
         val payableOutstanding = state.supplierPayables.fold(java.math.BigDecimal.ZERO) { total, row ->
             total.add(row.outstandingAmount)
         }
-        payableRows.addView(label("Outstanding payable (লোড হওয়া): ${money.format(payableOutstanding)}", 14f, INK, true), spaced())
+        payableRows.addView(label(context.getString(R.string.own_finance_ui_outstanding_payable, money.format(payableOutstanding)), 14f, INK, true), spaced())
         state.supplierPayables.forEach { payable ->
             val card = card()
             card.addView(label("${payable.invoiceNumber} • ${payable.vendorName}", 14f, INK, true))
             card.addView(label(
-                "Invoice ${money.format(payable.amount)} • Paid ${money.format(payable.paidAmount)} • Outstanding ${money.format(payable.outstandingAmount)}",
+                context.getString(R.string.own_finance_ui_invoice_paid_outstanding, money.format(payable.amount), money.format(payable.paidAmount), money.format(payable.outstandingAmount)),
                 12f, MUTED
             ))
             card.addView(label(
-                "Due: ${payable.dueDate ?: "Not set"} • Status: ${payable.status} • Overdue: ${payable.overdueDays} days",
+                context.getString(R.string.own_finance_ui_due_status_overdue, payable.dueDate ?: context.getString(R.string.own_finance_ui_due_not_set), payable.status, payable.overdueDays),
                 12f, if (payable.overdueDays > 0) DANGER else MUTED
             ))
-            card.addView(button("Payable detail / payment record") { actions.openSupplierPayable(payable.id) }, spaced())
+            card.addView(button(context.getString(R.string.own_finance_ui_payable_detail)) { actions.openSupplierPayable(payable.id) }, spaced())
             payableRows.addView(card, spaced())
         }
         state.supplierPayableDetail?.let { detail ->
@@ -223,28 +223,28 @@ class OwnFinanceView(context: Context, private val actions: Actions) : ScrollVie
                 card.addView(label("${event.reason} • ${event.createdAt}", 11f, MUTED))
             }
             if (detail.status in setOf("open", "partially_paid") && detail.outstandingAmount > java.math.BigDecimal.ZERO) {
-                card.addView(button("প্রকৃত supplier payment record করুন") { showSupplierPayablePaymentDialog(detail) }, spaced())
+                card.addView(button(context.getString(R.string.own_finance_ui_supplier_payment_record)) { showSupplierPayablePaymentDialog(detail) }, spaced())
             }
             if (state.supplierPayablePaymentOutcomeUnknown) {
-                card.addView(label(state.supplierPayablePaymentError ?: "Payment result unknown", 12f, DANGER))
-                card.addView(button("একই request নিরাপদে retry / reconcile করুন") { actions.retrySupplierPayablePayment() }, spaced())
+                card.addView(label(state.supplierPayablePaymentError ?: context.getString(R.string.own_finance_ui_payment_unknown), 12f, DANGER))
+                card.addView(button(context.getString(R.string.own_finance_ui_retry_supplier_payment)) { actions.retrySupplierPayablePayment() }, spaced())
             } else if (state.supplierPayablePaymentError != null) {
                 card.addView(label(state.supplierPayablePaymentError, 12f, DANGER))
             }
             payableDetail.addView(card, spaced())
         }
         if (state.supplierPayables.isEmpty() && !state.supplierPayablesLoading && state.supplierPayablesError == null) {
-            payableRows.addView(label("কোনো approved supplier payable নেই।", 12f, MUTED))
+            payableRows.addView(label(context.getString(R.string.own_finance_ui_no_supplier_payables), 12f, MUTED))
         }
 
         cashDrawerStatus.text = when {
-            state.cashDrawerLoading -> "Cash drawer status লোড হচ্ছে…"
-            state.cashDrawerSaving -> "Cash drawer operation সংরক্ষণ হচ্ছে…"
+            state.cashDrawerLoading -> context.getString(R.string.own_finance_ui_cash_drawer_loading)
+            state.cashDrawerSaving -> context.getString(R.string.own_finance_ui_cash_drawer_saving)
             state.cashMovementError != null -> state.cashMovementError
             state.cashDrawerError != null -> state.cashDrawerError
             state.cashDrawerNotice != null -> state.cashDrawerNotice
-            state.cashDrawerOverview?.activeSession != null -> "একটি Own physical cash drawer session খোলা আছে।"
-            else -> "কোনো active cash drawer নেই।"
+            state.cashDrawerOverview?.activeSession != null -> context.getString(R.string.own_finance_ui_cash_drawer_open)
+            else -> context.getString(R.string.own_finance_ui_cash_drawer_none)
         }
         cashDrawerStatus.setTextColor(if (state.cashDrawerError != null) DANGER else MUTED)
         val activeCashDrawer = state.cashDrawerOverview?.activeSession
@@ -256,11 +256,11 @@ class OwnFinanceView(context: Context, private val actions: Actions) : ScrollVie
         if (activeCashDrawer != null) {
             cashDrawerSummary.text = cashDrawerText(activeCashDrawer, money)
             cashDrawerRows.addView(label(
-                "Unclassified legacy receipts/refunds cash close-এর expected cash-এ যোগ হয় না। এগুলো আলাদা review করতে হবে।",
+                context.getString(R.string.own_finance_ui_cash_legacy_warning),
                 12f, AdminDesignTokens.Status.warning
             ), spaced())
-            cashDrawerRows.addView(button("＋ Cash-in movement") { showCashMovementDialog("cash_in") }, spaced())
-            cashDrawerRows.addView(button("− Cash-out movement") { showCashMovementDialog("cash_out") }, spaced())
+            cashDrawerRows.addView(button(context.getString(R.string.own_finance_ui_cash_in)) { showCashMovementDialog("cash_in") }, spaced())
+            cashDrawerRows.addView(button(context.getString(R.string.own_finance_ui_cash_out)) { showCashMovementDialog("cash_out") }, spaced())
             activeCashDrawer.events.forEach { event ->
                 cashDrawerRows.addView(label(
                     "${event.eventType} • ${money.format(event.amount)} • ${formatDate(event.createdAt)}" +
@@ -269,21 +269,21 @@ class OwnFinanceView(context: Context, private val actions: Actions) : ScrollVie
                 ), spaced())
             }
         } else {
-            cashDrawerSummary.text = "Physical cash reconciliation-এর জন্য আগে একটি drawer open করুন।"
+            cashDrawerSummary.text = context.getString(R.string.own_finance_ui_cash_drawer_open_prompt)
         }
         state.cashDrawerOverview?.recentSessions?.forEach { session ->
             val card = card()
-            card.addView(label("${session.drawerKey} • ${session.businessDate} • Closed", 14f, INK, true))
+            card.addView(label(context.getString(R.string.own_finance_ui_closed_session, session.drawerKey, session.businessDate), 14f, INK, true))
             card.addView(label(cashDrawerText(session, money), 12f, MUTED))
             cashDrawerRows.addView(card, spaced())
         }
 
         settlementStatus.text = when {
-            state.settlementsLoading -> "Settlement reconciliation লোড হচ্ছে…"
-            state.settlementsSaving -> "Settlement batch সংরক্ষণ হচ্ছে…"
+            state.settlementsLoading -> context.getString(R.string.own_finance_ui_settlement_loading)
+            state.settlementsSaving -> context.getString(R.string.own_finance_ui_settlement_saving)
             state.settlementsError != null -> state.settlementsError
             state.settlementsNotice != null -> state.settlementsNotice
-            else -> "Unsettled COD / bank / wallet collection: ${state.settlementOverview?.unsettledCollections?.size ?: 0}টি"
+            else -> context.getString(R.string.own_finance_ui_unsettled_collections, state.settlementOverview?.unsettledCollections?.size ?: 0)
         }
         settlementStatus.setTextColor(if (state.settlementsError != null) DANGER else MUTED)
         addSettlementButton.isEnabled = !state.settlementsLoading && !state.settlementsSaving &&
@@ -294,20 +294,20 @@ class OwnFinanceView(context: Context, private val actions: Actions) : ScrollVie
             val outstanding = overview.unsettledCollections.fold(java.math.BigDecimal.ZERO) { total, row ->
                 total.add(row.remainingAmount)
             }
-            "Unsettled allocated balance: ${money.format(outstanding)} • Recorded batches: ${overview.batches.size}টি"
-        } ?: "Settlement ledger এখনো লোড হয়নি।"
+            context.getString(R.string.own_finance_ui_unsettled_balance_batches, money.format(outstanding), overview.batches.size)
+        } ?: context.getString(R.string.own_finance_ui_settlement_not_loaded)
         settlementOverview?.unsettledCollections?.forEach { row ->
             val card = card()
-            card.addView(label("Order ${row.orderId} • ${row.paymentChannel}", 14f, INK, true))
-            card.addView(label("Collection ${money.format(row.amount)} • Settled ${money.format(row.settledAmount)} • Remaining ${money.format(row.remainingAmount)}", 12f, MUTED))
-            if (row.transactionReference.isNotBlank()) card.addView(label("Ref: ${row.transactionReference}", 11f, MUTED))
+            card.addView(label(context.getString(R.string.own_finance_ui_order_channel, row.orderId, row.paymentChannel), 14f, INK, true))
+            card.addView(label(context.getString(R.string.own_finance_ui_collection_settled_remaining, money.format(row.amount), money.format(row.settledAmount), money.format(row.remainingAmount)), 12f, MUTED))
+            if (row.transactionReference.isNotBlank()) card.addView(label(context.getString(R.string.own_finance_ui_reference, row.transactionReference), 11f, MUTED))
             settlementRows.addView(card, spaced())
         }
         settlementOverview?.batches?.forEach { batch ->
             val card = card()
             card.addView(label("${batch.settlementType} • ${batch.provider} • ${batch.batchReference}", 14f, INK, true))
             card.addView(label(
-                "Gross ${money.format(batch.grossAllocatedAmount)} • Fee ${money.format(batch.feeAmount)} • Expected net ${money.format(batch.expectedNetAmount)} • Actual ${money.format(batch.actualReceivedAmount)} • Variance ${money.format(batch.variance)}",
+                context.getString(R.string.own_finance_ui_settlement_gross_fee_net_actual_variance, money.format(batch.grossAllocatedAmount), money.format(batch.feeAmount), money.format(batch.expectedNetAmount), money.format(batch.actualReceivedAmount), money.format(batch.variance)),
                 12f, MUTED
             ))
             card.addView(label(batch.reason, 11f, MUTED))
@@ -322,66 +322,66 @@ class OwnFinanceView(context: Context, private val actions: Actions) : ScrollVie
             val card = card()
             card.addView(label(expense.title, 16f, INK, true))
             card.addView(label(money.format(expense.amount), 18f, AdminDesignTokens.Status.success, true))
-            card.addView(label("${expense.by} • ${formatDate(expense.createdAt)}", 12f, MUTED))
+            card.addView(label(context.getString(R.string.own_finance_ui_expense_by_date, expense.by, formatDate(expense.createdAt)), 12f, MUTED))
             rows.addView(card, spaced())
         }
         if (state.visibleExpenses.isEmpty() && !state.loading) {
-            rows.addView(label(if (state.expenses.isEmpty()) "এখনও কোনো খরচের এন্ট্রি নেই।" else "কোনো খরচ মেলেনি।", 14f, MUTED))
+            rows.addView(label(if (state.expenses.isEmpty()) context.getString(R.string.own_finance_ui_no_expenses) else context.getString(R.string.own_finance_ui_no_expense_matches), 14f, MUTED))
         }
         collectionStatus.text = when {
-            state.collectionsLoading -> "গ্রাহক পেমেন্টের হিসাব লোড হচ্ছে…"
-            state.collectionsSaving -> "গ্রাহকের পেমেন্ট সংগ্রহ সংরক্ষণ হচ্ছে…"
-            state.collectionOutcomeUnknown -> state.collectionsError ?: "সংগ্রহের ফলাফল নিশ্চিত নয়। Ledger রিফ্রেশ করে যাচাই করুন।"
+            state.collectionsLoading -> context.getString(R.string.own_finance_ui_collections_loading)
+            state.collectionsSaving -> context.getString(R.string.own_finance_ui_collections_saving)
+            state.collectionOutcomeUnknown -> state.collectionsError ?: context.getString(R.string.own_finance_ui_collection_unknown)
             state.collectionsError != null -> state.collectionsError
-            else -> "লোড করা ${state.collections.size}টি collection record"
+            else -> context.getString(R.string.own_finance_ui_loaded_collections, state.collections.size)
         }
         collectionStatus.setTextColor(if (state.collectionsError != null || state.collectionOutcomeUnknown) DANGER else MUTED)
         addCollectionButton.isEnabled = !state.collectionsSaving && !state.collectionsLoading && !state.collectionOutcomeUnknown
         retryCollectionButton.visibility = if (state.collectionOutcomeUnknown) VISIBLE else GONE
         retryCollectionButton.isEnabled = !state.collectionsSaving
-        collectionTotal.text = "লোড হওয়া ${state.collections.size} রেকর্ডের মোট: ${money.format(state.recentCollectionTotal)}"
+        collectionTotal.text = context.getString(R.string.own_finance_ui_collection_total, state.collections.size, money.format(state.recentCollectionTotal))
         loadMoreCollectionsButton.isEnabled = !state.collectionsLoading && state.collectionsHasMore
         loadMoreCollectionsButton.visibility = if (state.collectionsHasMore) VISIBLE else GONE
         collectionRows.removeAllViews()
         state.visibleCollections.forEach { row ->
             val card = card()
-            card.addView(label("অর্ডার: ${row.orderId}", 15f, INK, true))
+            card.addView(label(context.getString(R.string.own_finance_ui_order_label, row.orderId), 15f, INK, true))
             card.addView(label(money.format(row.amount), 18f, AdminDesignTokens.Status.success, true))
-            card.addView(label("মাধ্যম: ${row.method} • Channel: ${row.paymentChannel.ifBlank { "Unclassified" }} • ${formatDate(row.receivedAt)}", 12f, MUTED))
-            if (row.transactionRef.isNotBlank()) card.addView(label("ট্রানজেকশন: ${row.transactionRef}", 12f, MUTED))
+            card.addView(label(context.getString(R.string.own_finance_ui_method_channel_date, row.method, row.paymentChannel.ifBlank { context.getString(R.string.own_finance_ui_channel_unclassified) }, formatDate(row.receivedAt)), 12f, MUTED))
+            if (row.transactionRef.isNotBlank()) card.addView(label(context.getString(R.string.own_finance_ui_transaction_label, row.transactionRef), 12f, MUTED))
             if (row.note.isNotBlank()) card.addView(label(row.note, 12f, MUTED))
             collectionRows.addView(card, spaced())
         }
         if (state.visibleCollections.isEmpty() && !state.collectionsLoading && state.collectionsError == null) {
-            collectionRows.addView(label(if (state.collections.isEmpty()) "এখনও কোনো customer collection রেকর্ড নেই।" else "কোনো collection রেকর্ড মেলেনি।", 14f, MUTED))
+            collectionRows.addView(label(if (state.collections.isEmpty()) context.getString(R.string.own_finance_ui_no_collections) else context.getString(R.string.own_finance_ui_no_collection_matches), 14f, MUTED))
         }
 
         currentSettlementOverview = state.settlementOverview
         currentDeliveryExpenses = state.deliveryExpenses
         deliveryStatus.text = when {
-            state.deliveryExpensesLoading -> "ডেলিভারি খরচ লোড হচ্ছে…"
-            state.deliveryExpensesSaving -> "ডেলিভারি খরচ সংরক্ষণ হচ্ছে…"
-            state.deliveryExpenseOutcomeUnknown -> state.deliveryExpensesError ?: "ফলাফল নিশ্চিত নয়। রিফ্রেশ করে যাচাই করুন।"
+            state.deliveryExpensesLoading -> context.getString(R.string.own_finance_ui_delivery_loading)
+            state.deliveryExpensesSaving -> context.getString(R.string.own_finance_ui_delivery_saving)
+            state.deliveryExpenseOutcomeUnknown -> state.deliveryExpensesError ?: context.getString(R.string.own_finance_ui_delivery_unknown)
             state.deliveryExpensesError != null -> state.deliveryExpensesError
-            else -> "লোড করা ${state.deliveryExpenses.size}টি প্রকৃত delivery expense"
+            else -> context.getString(R.string.own_finance_ui_loaded_delivery_count, state.deliveryExpenses.size)
         }
         deliveryStatus.setTextColor(if (state.deliveryExpensesError != null || state.deliveryExpenseOutcomeUnknown) DANGER else MUTED)
         addDeliveryExpenseButton.isEnabled = !state.deliveryExpensesSaving && !state.deliveryExpensesLoading && !state.deliveryExpenseOutcomeUnknown
         val deliveryTotalAmount = state.deliveryExpenses.fold(java.math.BigDecimal.ZERO) { total, item -> total.add(item.amount) }
-        deliveryTotal.text = "লোড হওয়া প্রকৃত delivery cost: ${money.format(deliveryTotalAmount)}"
+        deliveryTotal.text = context.getString(R.string.own_finance_ui_delivery_total, money.format(deliveryTotalAmount))
         deliveryRows.removeAllViews()
         state.deliveryExpenses.forEach { expense ->
             val card = card()
-            card.addView(label("অর্ডার: ${expense.orderId}", 15f, INK, true))
+            card.addView(label(context.getString(R.string.own_finance_ui_order_label, expense.orderId), 15f, INK, true))
             card.addView(label(money.format(expense.amount), 18f, AdminDesignTokens.Status.error, true))
-            if (expense.provider.isNotBlank()) card.addView(label("Provider: ${expense.provider}", 12f, MUTED))
-            if (expense.trackingRef.isNotBlank()) card.addView(label("Tracking: ${expense.trackingRef}", 12f, MUTED))
+            if (expense.provider.isNotBlank()) card.addView(label(context.getString(R.string.own_finance_ui_provider_label, expense.provider), 12f, MUTED))
+            if (expense.trackingRef.isNotBlank()) card.addView(label(context.getString(R.string.own_finance_ui_tracking_label, expense.trackingRef), 12f, MUTED))
             if (expense.note.isNotBlank()) card.addView(label(expense.note, 12f, MUTED))
             card.addView(label(formatDate(expense.incurredAt), 11f, MUTED))
             deliveryRows.addView(card, spaced())
         }
         if (state.deliveryExpenses.isEmpty() && !state.deliveryExpensesLoading && state.deliveryExpensesError == null) {
-            deliveryRows.addView(label("এখনও কোনো প্রকৃত delivery expense রেকর্ড নেই।", 14f, MUTED))
+            deliveryRows.addView(label(context.getString(R.string.own_finance_ui_no_delivery_expenses), 14f, MUTED))
         }
         loadMoreDeliveryExpensesButton.visibility = if (state.deliveryExpensesHasMore) VISIBLE else GONE
         loadMoreDeliveryExpensesButton.isEnabled = state.deliveryExpensesHasMore && !state.deliveryExpensesLoading
@@ -398,11 +398,11 @@ class OwnFinanceView(context: Context, private val actions: Actions) : ScrollVie
         val type = android.widget.Spinner(context).apply {
             adapter = android.widget.ArrayAdapter(context, android.R.layout.simple_spinner_dropdown_item, channels)
         }
-        val provider = inputField("Courier / bank / wallet provider")
-        val batchReference = inputField("Provider statement / batch reference")
-        val fee = inputField("Recorded fee (৳; unknown হলে 0)", InputType.TYPE_CLASS_NUMBER or InputType.TYPE_NUMBER_FLAG_DECIMAL).apply { setText("0") }.apply { setText("0") }
-        val actual = inputField("বাস্তবে received amount (৳)", InputType.TYPE_CLASS_NUMBER or InputType.TYPE_NUMBER_FLAG_DECIMAL)
-        val reason = inputField("Settlement reason / note")
+        val provider = inputField(context.getString(R.string.own_finance_ui_settlement_provider_hint))
+        val batchReference = inputField(context.getString(R.string.own_finance_ui_batch_reference_hint))
+        val fee = inputField(context.getString(R.string.own_finance_ui_recorded_fee_hint), InputType.TYPE_CLASS_NUMBER or InputType.TYPE_NUMBER_FLAG_DECIMAL).apply { setText("0") }.apply { setText("0") }
+        val actual = inputField(context.getString(R.string.own_finance_ui_actual_received_hint), InputType.TYPE_CLASS_NUMBER or InputType.TYPE_NUMBER_FLAG_DECIMAL)
+        val reason = inputField(context.getString(R.string.own_finance_ui_settlement_reason_hint))
         val linePanel = LinearLayout(context).apply { orientation = LinearLayout.VERTICAL }
         val editors = overview.unsettledCollections.map { row ->
             val amount = inputField("Allocate from ${row.paymentChannel} • ${row.orderId} • remaining ${row.remainingAmount}", InputType.TYPE_CLASS_NUMBER or InputType.TYPE_NUMBER_FLAG_DECIMAL).apply { setText("0") }
@@ -416,16 +416,16 @@ class OwnFinanceView(context: Context, private val actions: Actions) : ScrollVie
         val fields = LinearLayout(context).apply {
             orientation = LinearLayout.VERTICAL
             setPadding(dp(20), dp(8), dp(20), dp(4))
-            listOf(label("Settlement type", 12f, MUTED), type, provider, batchReference, fee, actual, reason).forEach { addView(it, spaced()) }
+            listOf(label(context.getString(R.string.own_finance_ui_settlement_type), 12f, MUTED), type, provider, batchReference, fee, actual, reason).forEach { addView(it, spaced()) }
             addView(linePanel, spaced())
         }
         val scroll = ScrollView(context).apply { addView(fields) }
         AlertDialog.Builder(context)
-            .setTitle("Record actual settlement batch")
-            .setMessage("COD courier, bank ও mobile wallet আলাদা settlement channel। Allocations actual collection row থেকে হবে। Fee manually recorded; expected net = allocated gross − recorded fee; variance = actual received − expected net.")
+            .setTitle(context.getString(R.string.own_finance_ui_settlement_dialog_title))
+            .setMessage(context.getString(R.string.own_finance_ui_settlement_dialog_message))
             .setView(scroll)
             .setNegativeButton("বাতিল", null)
-            .setPositiveButton("Settlement সংরক্ষণ") { _, _ ->
+            .setPositiveButton(context.getString(R.string.own_finance_ui_settlement_save)) { _, _ ->
                 val settlementType = type.selectedItem?.toString().orEmpty()
                 val parsedLines = editors.map { (row, input) ->
                     row to runCatching { java.math.BigDecimal(input.text.toString().trim()) }.getOrNull()
@@ -449,7 +449,7 @@ class OwnFinanceView(context: Context, private val actions: Actions) : ScrollVie
                     reason.text.isBlank()
                 ) {
                     AlertDialog.Builder(context)
-                        .setMessage("একই channel-এর অন্তত একটি valid allocation, provider, batch reference ও reason দিন।")
+                        .setMessage(context.getString(R.string.own_finance_ui_settlement_validation))
                         .setPositiveButton("ঠিক আছে", null).show()
                 } else {
                     actions.recordCollectionSettlement(
@@ -477,56 +477,28 @@ class OwnFinanceView(context: Context, private val actions: Actions) : ScrollVie
         append("\\nUnclassified refund: ${money.format(session.unclassifiedRefundAmount)} (${session.unclassifiedRefundCount})")
     }
 
-    private fun showCashMovementDialog(eventType: String) {
-        val amount = inputField("Cash movement amount (৳)", InputType.TYPE_CLASS_NUMBER or InputType.TYPE_NUMBER_FLAG_DECIMAL)
-        val reason = inputField("Movement reason (আবশ্যক)")
-        val fields = LinearLayout(context).apply {
-            orientation = LinearLayout.VERTICAL
-            setPadding(dp(20), dp(8), dp(20), dp(4))
-            addView(amount, spaced())
-            addView(reason, spaced())
-        }
-        AlertDialog.Builder(context)
-            .setTitle(if (eventType == "cash_in") "Cash-in movement" else "Cash-out movement")
-            .setMessage("এটি customer collection/refund নয়। Drawer-এর অন্য physical cash movement আলাদা audit event হিসেবে সংরক্ষণ হবে।")
-            .setView(fields)
-            .setNegativeButton("বাতিল", null)
-            .setPositiveButton("সংরক্ষণ") { _, _ ->
-                val parsed = runCatching { java.math.BigDecimal(amount.text.toString().trim()) }.getOrNull()
-                if (parsed == null || parsed <= java.math.BigDecimal.ZERO ||
-                    parsed.scale() > 2 || reason.text.toString().isBlank()
-                ) {
-                    AlertDialog.Builder(context).setMessage("Positive amount ও movement reason লিখুন।")
-                        .setPositiveButton("ঠিক আছে", null).show()
-                } else actions.recordCashMovement(
-                    eventType, parsed.toPlainString(), reason.text.toString().trim()
-                )
-            }
-            .show()
-    }
-
     private fun showOpenCashDrawerDialog() {
-        val date = inputField("Business date (YYYY-MM-DD)").apply {
+        val date = inputField(context.getString(R.string.own_finance_ui_drawer_date_hint)).apply {
             setText(java.time.LocalDate.now().toString())
         }
-        val opening = inputField("Opening cash float (৳)", InputType.TYPE_CLASS_NUMBER or InputType.TYPE_NUMBER_FLAG_DECIMAL)
-        val note = inputField("Opening note (ঐচ্ছিক)")
+        val opening = inputField(context.getString(R.string.own_finance_ui_opening_float_hint), InputType.TYPE_CLASS_NUMBER or InputType.TYPE_NUMBER_FLAG_DECIMAL)
+        val note = inputField(context.getString(R.string.own_finance_ui_opening_note_hint))
         val fields = LinearLayout(context).apply {
             orientation = LinearLayout.VERTICAL
             setPadding(dp(20), dp(8), dp(20), dp(4))
             listOf(date, opening, note).forEach { addView(it, spaced()) }
         }
         AlertDialog.Builder(context)
-            .setTitle("Own cash drawer opening")
-            .setMessage("এক সময়ে একটি physical cash drawer session খোলা রাখা যাবে। Cash/COD cash receipt এই session-এর expected cash-এ যোগ হবে।")
+            .setTitle(context.getString(R.string.own_finance_ui_drawer_open_title))
+            .setMessage(context.getString(R.string.own_finance_ui_drawer_open_message))
             .setView(fields)
             .setNegativeButton("বাতিল", null)
-            .setPositiveButton("Drawer খুলুন") { _, _ ->
+            .setPositiveButton(context.getString(R.string.own_finance_ui_open_drawer_confirm)) { _, _ ->
                 val amount = runCatching { java.math.BigDecimal(opening.text.toString().trim()) }.getOrNull()
                 if (date.text.toString().trim().matches(Regex("\\d{4}-\\d{2}-\\d{2}")) &&
                     amount != null && amount >= java.math.BigDecimal.ZERO && amount.scale() <= 2
                 ) actions.openCashDrawer(date.text.toString().trim(), amount.toPlainString(), note.text.toString())
-                else AlertDialog.Builder(context).setMessage("Business date ও opening float সঠিকভাবে দিন।")
+                else AlertDialog.Builder(context).setMessage(context.getString(R.string.own_finance_ui_drawer_open_validation))
                     .setPositiveButton("ঠিক আছে", null).show()
             }
             .show()
@@ -567,8 +539,8 @@ class OwnFinanceView(context: Context, private val actions: Actions) : ScrollVie
     }
 
     private fun showCloseCashDrawerDialog() {
-        val counted = inputField("বাস্তবে গণনা করা cash (৳)", InputType.TYPE_CLASS_NUMBER or InputType.TYPE_NUMBER_FLAG_DECIMAL)
-        val reason = inputField("Variance থাকলে কারণ (ঐচ্ছিক, variance হলে আবশ্যক)")
+        val counted = inputField(context.getString(R.string.own_finance_ui_counted_cash_hint), InputType.TYPE_CLASS_NUMBER or InputType.TYPE_NUMBER_FLAG_DECIMAL)
+        val reason = inputField(context.getString(R.string.own_finance_ui_variance_reason_hint))
         val fields = LinearLayout(context).apply {
             orientation = LinearLayout.VERTICAL
             setPadding(dp(20), dp(8), dp(20), dp(4))
@@ -576,16 +548,16 @@ class OwnFinanceView(context: Context, private val actions: Actions) : ScrollVie
             addView(reason, spaced())
         }
         AlertDialog.Builder(context)
-            .setTitle("Own cash drawer close")
-            .setMessage("বাস্তবে drawer-এ থাকা cash গণনা করে লিখুন। Expected cash কেবল cash/COD cash receipt, cash refund, opening float ও manual movement থেকে গণনা হয়।")
+            .setTitle(context.getString(R.string.own_finance_ui_drawer_close_title))
+            .setMessage(context.getString(R.string.own_finance_ui_drawer_close_message))
             .setView(fields)
             .setNegativeButton("বাতিল", null)
-            .setPositiveButton("Close drawer") { _, _ ->
+            .setPositiveButton(context.getString(R.string.own_finance_ui_close_drawer_confirm)) { _, _ ->
                 val amount = runCatching { java.math.BigDecimal(counted.text.toString().trim()) }.getOrNull()
                 if (amount != null && amount >= java.math.BigDecimal.ZERO && amount.scale() <= 2) {
                     actions.closeCashDrawer(amount.toPlainString(), reason.text.toString())
                 } else AlertDialog.Builder(context)
-                    .setMessage("সঠিক counted cash amount দিন।")
+                    .setMessage(context.getString(R.string.own_finance_ui_counted_cash_validation))
                     .setPositiveButton("ঠিক আছে", null).show()
             }
             .show()
@@ -597,20 +569,20 @@ class OwnFinanceView(context: Context, private val actions: Actions) : ScrollVie
         val channel = android.widget.Spinner(context).apply {
             adapter = android.widget.ArrayAdapter(context, android.R.layout.simple_spinner_dropdown_item, channels)
         }
-        val reference = inputField("Bank / wallet / card transaction reference")
-        val reason = inputField("Payment note / reason")
+        val reference = inputField(context.getString(R.string.own_finance_ui_supplier_payment_reference_hint))
+        val reason = inputField(context.getString(R.string.own_finance_ui_supplier_payment_reason_hint))
         val fields = LinearLayout(context).apply {
             orientation = LinearLayout.VERTICAL
             setPadding(dp(20), dp(8), dp(20), dp(4))
-            addView(label("শুধু বাইরে বাস্তবে payment সম্পন্ন হওয়ার পর এই record দিন। এটি কোনো bank বা wallet transfer initiate করে না।", 12f, MUTED))
+            addView(label(context.getString(R.string.own_finance_ui_supplier_payment_warning), 12f, MUTED))
             addView(amount, spaced())
             addView(channel, spaced())
             addView(reference, spaced())
             addView(reason, spaced())
         }
-        AlertDialog.Builder(context).setTitle("Supplier payable payment")
+        AlertDialog.Builder(context).setTitle(context.getString(R.string.own_finance_ui_supplier_payment_title))
             .setView(fields).setNegativeButton("বাতিল", null)
-            .setPositiveButton("Payment event সংরক্ষণ") { _, _ ->
+            .setPositiveButton(context.getString(R.string.own_finance_ui_supplier_payment_save)) { _, _ ->
                 actions.recordSupplierPayablePayment(
                     payable.id, amount.text.toString(), channel.selectedItem?.toString().orEmpty(),
                     reference.text.toString(), reason.text.toString()
@@ -619,23 +591,23 @@ class OwnFinanceView(context: Context, private val actions: Actions) : ScrollVie
     }
 
     private fun showAddCollectionDialog() {
-        val orderId = inputField("Own order ID")
-        val amount = inputField("সংগ্রহের পরিমাণ (৳)", InputType.TYPE_CLASS_NUMBER or InputType.TYPE_NUMBER_FLAG_DECIMAL)
-        val method = inputField("পেমেন্টের মাধ্যম (Cash / bKash / Nagad)")
+        val orderId = inputField(context.getString(R.string.own_finance_ui_own_order_id_hint))
+        val amount = inputField(context.getString(R.string.own_finance_ui_collection_amount_hint), InputType.TYPE_CLASS_NUMBER or InputType.TYPE_NUMBER_FLAG_DECIMAL)
+        val method = inputField(context.getString(R.string.own_finance_ui_collection_method_hint))
         val channels = listOf("cash", "cod_cash", "cod_courier", "bank", "mobile_wallet", "card", "other")
         val channel = android.widget.Spinner(context).apply {
             adapter = android.widget.ArrayAdapter(context, android.R.layout.simple_spinner_dropdown_item, channels)
         }
-        val reference = inputField("Transaction reference (ঐচ্ছিক)")
-        val note = inputField("নোট (ঐচ্ছিক)")
+        val reference = inputField(context.getString(R.string.own_finance_ui_transaction_ref_optional))
+        val note = inputField(context.getString(R.string.own_finance_ui_note_optional))
         val fields = LinearLayout(context).apply {
             orientation = LinearLayout.VERTICAL
             setPadding(dp(20), dp(8), dp(20), dp(4))
-            listOf(orderId, amount, method, label("Payment channel", 12f, MUTED), channel, reference, note).forEach { addView(it, spaced()) }
-            addView(label("শুধু সম্পূর্ণ Own Business অর্ডারে প্রকৃত প্রাপ্ত অর্থ রেকর্ড হবে। এটি নিজে থেকে অর্ডার Paid/Delivered বা Revenue করবে না।", 12f, MUTED), spaced())
+            listOf(orderId, amount, method, label(context.getString(R.string.own_finance_ui_payment_channel), 12f, MUTED), channel, reference, note).forEach { addView(it, spaced()) }
+            addView(label(context.getString(R.string.own_finance_ui_collection_policy), 12f, MUTED), spaced())
         }
         val dialog = AlertDialog.Builder(context)
-            .setTitle("গ্রাহকের পেমেন্ট সংগ্রহ")
+            .setTitle(context.getString(R.string.own_finance_ui_collection_title))
             .setView(fields)
             .setNegativeButton("বাতিল", null)
             .setPositiveButton("সংরক্ষণ", null)
@@ -646,15 +618,15 @@ class OwnFinanceView(context: Context, private val actions: Actions) : ScrollVie
                 val cleanMethod = method.text.toString().trim()
                 val parsed = runCatching { java.math.BigDecimal(amount.text.toString().trim()) }.getOrNull()
                 when {
-                    cleanOrder.isBlank() -> orderId.error = "অর্ডার আইডি লিখুন।"
-                    parsed == null || parsed <= java.math.BigDecimal.ZERO || parsed.scale() > 2 -> amount.error = "শূন্যের বেশি পরিমাণ লিখুন (সর্বোচ্চ ২ দশমিক)।"
-                    cleanMethod.isBlank() -> method.error = "পেমেন্টের মাধ্যম লিখুন।"
+                    cleanOrder.isBlank() -> orderId.error = context.getString(R.string.own_finance_ui_order_id_required)
+                    parsed == null || parsed <= java.math.BigDecimal.ZERO || parsed.scale() > 2 -> amount.error = context.getString(R.string.own_finance_ui_positive_amount_validation)
+                    cleanMethod.isBlank() -> method.error = context.getString(R.string.own_finance_ui_payment_method_required)
                     else -> {
                         AlertDialog.Builder(context)
-                            .setTitle("সংগ্রহ নিশ্চিত করুন")
-                            .setMessage("Order: " + cleanOrder + "\nAmount: " + parsed.toPlainString() + "\nMethod: " + cleanMethod + "\nএটি একটি প্রকৃত পেমেন্ট সংগ্রহ রেকর্ড হিসেবে সংরক্ষণ হবে।")
+                            .setTitle(context.getString(R.string.own_finance_ui_collection_confirm_title))
+                            .setMessage(context.getString(R.string.own_finance_ui_collection_confirm_message, cleanOrder, parsed.toPlainString(), cleanMethod))
                             .setNegativeButton("ফিরে যান", null)
-                            .setPositiveButton("নিশ্চিত ও সংরক্ষণ") { _, _ ->
+                            .setPositiveButton(context.getString(R.string.own_finance_ui_confirm_save)) { _, _ ->
                                 actions.recordCollection(cleanOrder, parsed.toPlainString(), cleanMethod, channel.selectedItem?.toString().orEmpty(), reference.text.toString(), note.text.toString())
                                 dialog.dismiss()
                             }
@@ -667,30 +639,30 @@ class OwnFinanceView(context: Context, private val actions: Actions) : ScrollVie
     }
 
     private fun showAddDeliveryExpenseDialog() {
-        val orderId = inputField("Own order ID")
-        val amount = inputField("প্রকৃত ডেলিভারি খরচ (৳)", InputType.TYPE_CLASS_NUMBER or InputType.TYPE_NUMBER_FLAG_DECIMAL)
-        val provider = inputField("Courier / provider (ঐচ্ছিক)")
-        val tracking = inputField("Tracking reference (ঐচ্ছিক)")
-        val note = inputField("নোট (ঐচ্ছিক)")
+        val orderId = inputField(context.getString(R.string.own_finance_ui_own_order_id_hint))
+        val amount = inputField(context.getString(R.string.own_finance_ui_delivery_cost_hint), InputType.TYPE_CLASS_NUMBER or InputType.TYPE_NUMBER_FLAG_DECIMAL)
+        val provider = inputField(context.getString(R.string.own_finance_ui_provider_optional))
+        val tracking = inputField(context.getString(R.string.own_finance_ui_tracking_optional))
+        val note = inputField(context.getString(R.string.own_finance_ui_note_optional))
         val fields = LinearLayout(context).apply {
             orientation = LinearLayout.VERTICAL
             setPadding(dp(20), dp(8), dp(20), dp(4))
             listOf(orderId, amount, provider, tracking, note).forEach { addView(it, spaced()) }
-            addView(label("এখানে শুধু বাস্তবে courier/provider-কে দেওয়া খরচ লিখুন। Customer-এর delivery charge আলাদা এবং এখানে যোগ হবে না।", 12f, MUTED), spaced())
+            addView(label(context.getString(R.string.own_finance_ui_delivery_cost_policy), 12f, MUTED), spaced())
         }
-        val dialog = AlertDialog.Builder(context).setTitle("প্রকৃত ডেলিভারি খরচ")
+        val dialog = AlertDialog.Builder(context).setTitle(context.getString(R.string.own_finance_ui_delivery_cost_title))
             .setView(fields).setNegativeButton("বাতিল", null).setPositiveButton("সংরক্ষণ", null).create()
         dialog.setOnShowListener {
             dialog.getButton(AlertDialog.BUTTON_POSITIVE).setOnClickListener {
                 val cleanOrder = orderId.text.toString().trim()
                 val parsed = runCatching { java.math.BigDecimal(amount.text.toString().trim()) }.getOrNull()
                 when {
-                    cleanOrder.isBlank() -> orderId.error = "Own order ID লিখুন।"
-                    parsed == null || parsed <= java.math.BigDecimal.ZERO || parsed.scale() > 2 -> amount.error = "শূন্যের বেশি খরচ লিখুন (সর্বোচ্চ ২ দশমিক)।"
-                    else -> AlertDialog.Builder(context).setTitle("ডেলিভারি খরচ নিশ্চিত করুন")
-                        .setMessage("Order: " + cleanOrder + "\nActual cost: " + parsed.toPlainString() + "\nএটি customer delivery charge নয়।")
+                    cleanOrder.isBlank() -> orderId.error = context.getString(R.string.own_finance_ui_order_id_required)
+                    parsed == null || parsed <= java.math.BigDecimal.ZERO || parsed.scale() > 2 -> amount.error = context.getString(R.string.own_finance_ui_positive_amount_validation)
+                    else -> AlertDialog.Builder(context).setTitle(context.getString(R.string.own_finance_ui_delivery_cost_confirm_title))
+                        .setMessage(context.getString(R.string.own_finance_ui_delivery_cost_confirm_message, cleanOrder, parsed.toPlainString()))
                         .setNegativeButton("ফিরে যান", null)
-                        .setPositiveButton("নিশ্চিত ও সংরক্ষণ") { _, _ ->
+                        .setPositiveButton(context.getString(R.string.own_finance_ui_confirm_save)) { _, _ ->
                             actions.recordDeliveryExpense(cleanOrder, parsed.toPlainString(), provider.text.toString(), tracking.text.toString(), note.text.toString())
                             dialog.dismiss()
                         }.show()
@@ -721,7 +693,7 @@ class OwnFinanceView(context: Context, private val actions: Actions) : ScrollVie
             putExtra(Intent.EXTRA_SUBJECT, "MM BAZAAR Own Delivery Expenses")
             putExtra(Intent.EXTRA_TEXT, csv)
         }
-        context.startActivity(Intent.createChooser(intent, "Delivery expense report শেয়ার করুন"))
+        context.startActivity(Intent.createChooser(intent, context.getString(R.string.own_finance_ui_delivery_expenses_csv)))
     }
 
     private fun shareExpenseReport() {
@@ -740,7 +712,7 @@ class OwnFinanceView(context: Context, private val actions: Actions) : ScrollVie
             putExtra(Intent.EXTRA_SUBJECT, "MM BAZAAR Own Business Expense Ledger")
             putExtra(Intent.EXTRA_TEXT, csv)
         }
-        context.startActivity(Intent.createChooser(intent, "খরচের রিপোর্ট শেয়ার করুন"))
+        context.startActivity(Intent.createChooser(intent, context.getString(R.string.own_finance_ui_expense_csv)))
     }
 
     private fun csvCell(value: String): String = "\"" + value.replace("\"", "\"\"") + "\""
@@ -763,7 +735,7 @@ class OwnFinanceView(context: Context, private val actions: Actions) : ScrollVie
             putExtra(Intent.EXTRA_SUBJECT, "MM BAZAAR Own Customer Collections")
             putExtra(Intent.EXTRA_TEXT, csv)
         }
-        context.startActivity(Intent.createChooser(intent, "Collection রিপোর্ট শেয়ার করুন"))
+        context.startActivity(Intent.createChooser(intent, context.getString(R.string.own_finance_ui_collections_csv)))
     }
 
     private fun card() = LinearLayout(context).apply {
@@ -775,21 +747,21 @@ class OwnFinanceView(context: Context, private val actions: Actions) : ScrollVie
 
     private fun showAddDialog() {
         val title = EditText(context).apply {
-            hint = "খরচের বিবরণ"; setSingleLine(true)
+            hint = context.getString(R.string.own_finance_ui_expense_title_hint); setSingleLine(true)
             filters = arrayOf(android.text.InputFilter.LengthFilter(240))
             inputType = InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_FLAG_CAP_SENTENCES
         }
-        val amount = EditText(context).apply { hint = "পরিমাণ (৳)"; inputType = InputType.TYPE_CLASS_NUMBER or InputType.TYPE_NUMBER_FLAG_DECIMAL; setSingleLine(true) }
+        val amount = EditText(context).apply { hint = context.getString(R.string.own_finance_ui_expense_amount_hint); inputType = InputType.TYPE_CLASS_NUMBER or InputType.TYPE_NUMBER_FLAG_DECIMAL; setSingleLine(true) }
         val fields = LinearLayout(context).apply { orientation = LinearLayout.VERTICAL; setPadding(dp(20), dp(8), dp(20), dp(4)); addView(title, spaced()); addView(amount, spaced()) }
-        val dialog = AlertDialog.Builder(context).setTitle("নতুন ব্যবসায়িক খরচ").setView(fields).setNegativeButton("বাতিল", null).setPositiveButton("সংরক্ষণ", null).create()
+        val dialog = AlertDialog.Builder(context).setTitle(context.getString(R.string.own_finance_ui_expense_dialog_title)).setView(fields).setNegativeButton("বাতিল", null).setPositiveButton("সংরক্ষণ", null).create()
         dialog.setOnShowListener {
             dialog.getButton(AlertDialog.BUTTON_POSITIVE).setOnClickListener {
                 val cleanTitle = title.text.toString().trim()
                 val parsedAmount = runCatching { java.math.BigDecimal(amount.text.toString().trim()) }.getOrNull()
                 when {
-                    cleanTitle.isEmpty() -> title.error = "খরচের বিবরণ লিখুন।"
-                    cleanTitle.length > 240 -> title.error = "সর্বোচ্চ ২৪০ অক্ষর লিখতে পারবেন।"
-                    parsedAmount == null || parsedAmount <= java.math.BigDecimal.ZERO || parsedAmount.scale() > 2 -> amount.error = "শূন্যের বেশি পরিমাণ লিখুন (সর্বোচ্চ ২ দশমিক)।"
+                    cleanTitle.isEmpty() -> title.error = context.getString(R.string.own_finance_ui_expense_description_required)
+                    cleanTitle.length > 240 -> title.error = context.getString(R.string.own_finance_ui_expense_title_length)
+                    parsedAmount == null || parsedAmount <= java.math.BigDecimal.ZERO || parsedAmount.scale() > 2 -> amount.error = context.getString(R.string.own_finance_ui_positive_amount_validation)
                     else -> { actions.add(cleanTitle, amount.text.toString()); dialog.dismiss() }
                 }
             }
