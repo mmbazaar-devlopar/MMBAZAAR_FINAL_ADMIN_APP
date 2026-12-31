@@ -112,10 +112,10 @@ class MainActivity : FragmentActivity() {
             setPadding(dp(20), dp(18), dp(20), dp(18))
             elevation = dp(1).toFloat()
         }
-        card.addView(label("অ্যাডমিন লগইন", 23f, NAVY, true).apply {
+        card.addView(label(getString(R.string.login_title), 23f, NAVY, true).apply {
             setPadding(0, 0, 0, dp(1))
         })
-        card.addView(label("অনুমোদিত অ্যাকাউন্ট দিয়ে প্রবেশ করুন", 13f, MUTED).apply {
+        card.addView(label(getString(R.string.login_subtitle), 13f, MUTED).apply {
             setPadding(0, 0, 0, dp(3))
         })
         statusText = label("", 12f, MUTED).apply {
@@ -124,10 +124,10 @@ class MainActivity : FragmentActivity() {
             accessibilityLiveRegion = View.ACCESSIBILITY_LIVE_REGION_POLITE
         }
         card.addView(statusText)
-        card.addView(fieldLabel("ইমেইল"))
-        emailInput = input("আপনার ইমেইল ঠিকানা", InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_VARIATION_EMAIL_ADDRESS)
+        card.addView(fieldLabel(getString(R.string.login_email_label)))
+        emailInput = input(getString(R.string.login_email_hint), InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_VARIATION_EMAIL_ADDRESS)
         card.addView(emailInput, fieldParams())
-        card.addView(fieldLabel("পাসওয়ার্ড"))
+        card.addView(fieldLabel(getString(R.string.login_password_label)))
 
         val passwordRow = LinearLayout(this).apply {
             orientation = LinearLayout.HORIZONTAL
@@ -136,7 +136,7 @@ class MainActivity : FragmentActivity() {
                 setStroke(dp(1), AdminDesignTokens.light.border)
             }
         }
-        passwordInput = input("আপনার পাসওয়ার্ড", InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_VARIATION_PASSWORD).apply {
+        passwordInput = input(getString(R.string.login_password_hint), InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_VARIATION_PASSWORD).apply {
             background = null
             setPadding(dp(13), 0, dp(5), 0)
             transformationMethod = PasswordTransformationMethod.getInstance()
@@ -144,7 +144,7 @@ class MainActivity : FragmentActivity() {
         passwordRow.addView(passwordInput, LinearLayout.LayoutParams(0, -1, 1f))
         passwordEyeButton = ImageButton(this).apply {
             setImageResource(R.drawable.ic_password_eye_off)
-            contentDescription = "পাসওয়ার্ড দেখান"
+            contentDescription = getString(R.string.login_show_password)
             background = rounded(Color.TRANSPARENT, dp(10))
             scaleType = android.widget.ImageView.ScaleType.CENTER_INSIDE
             setPadding(dp(12), dp(10), dp(12), dp(10))
@@ -154,7 +154,7 @@ class MainActivity : FragmentActivity() {
         card.addView(passwordRow, fieldParams())
 
         signInButton = Button(this).apply {
-            text = "সাইন ইন"; isAllCaps = false; textSize = 15f
+            text = getString(R.string.login_sign_in); isAllCaps = false; textSize = 15f
             setTextColor(AdminDesignTokens.light.onBrand); typeface = Typeface.DEFAULT_BOLD
             minHeight = dp(AdminDesignTokens.Layout.touchTargetMinDp)
             background = rounded(AdminDesignTokens.light.brandAction, dp(12))
@@ -163,7 +163,7 @@ class MainActivity : FragmentActivity() {
         card.addView(signInButton, LinearLayout.LayoutParams(-1, dp(46)).apply { topMargin = dp(3) })
 
         biometricButton = Button(this).apply {
-            text = "ফিঙ্গারপ্রিন্ট দিয়ে প্রবেশ"; isAllCaps = false; textSize = 12f
+            text = getString(R.string.login_biometric_sign_in); isAllCaps = false; textSize = 12f
             includeFontPadding = false
             isSingleLine = true
             gravity = Gravity.CENTER
@@ -180,7 +180,7 @@ class MainActivity : FragmentActivity() {
         updateBiometricAvailability()
 
         signOutButton = Button(this).apply {
-            text = "সাইন আউট"; isAllCaps = false; visibility = View.GONE
+            text = getString(R.string.login_sign_out); isAllCaps = false; visibility = View.GONE
             setOnClickListener { submitSignOut() }
         }
         card.addView(signOutButton)
@@ -202,7 +202,7 @@ class MainActivity : FragmentActivity() {
             if (passwordVisible) R.drawable.ic_password_eye else R.drawable.ic_password_eye_off
         )
         passwordEyeButton.contentDescription =
-            if (passwordVisible) "পাসওয়ার্ড লুকান" else "পাসওয়ার্ড দেখান"
+            if (passwordVisible) getString(R.string.login_hide_password) else getString(R.string.login_show_password)
     }
 
     private fun updateBiometricAvailability() {
@@ -210,8 +210,8 @@ class MainActivity : FragmentActivity() {
         biometricButton.isEnabled = result == BiometricManager.BIOMETRIC_SUCCESS
         biometricButton.alpha = if (biometricButton.isEnabled) 1f else .55f
         if (!biometricButton.isEnabled) {
-            biometricButton.text = "ফিঙ্গারপ্রিন্ট সেটআপ করে নিন"
-            biometricButton.contentDescription = "ডিভাইসে ফিঙ্গারপ্রিন্ট সেটআপ প্রয়োজন"
+            biometricButton.text = getString(R.string.login_biometric_setup)
+            biometricButton.contentDescription = getString(R.string.login_biometric_setup_required)
         }
     }
 
@@ -219,7 +219,7 @@ class MainActivity : FragmentActivity() {
         val coordinator = sessionCoordinator ?: return
         val availability = BiometricManager.from(this).canAuthenticate(BiometricManager.Authenticators.BIOMETRIC_STRONG)
         if (availability != BiometricManager.BIOMETRIC_SUCCESS) {
-            statusText.text = "এই ডিভাইসে ফিঙ্গারপ্রিন্ট প্রস্তুত নেই। পাসওয়ার্ড দিয়ে প্রবেশ করুন।"
+            statusText.text = getString(R.string.login_biometric_unavailable)
             updateBiometricAvailability()
             return
         }
@@ -227,12 +227,12 @@ class MainActivity : FragmentActivity() {
         val prompt = BiometricPrompt(this, executor, object : BiometricPrompt.AuthenticationCallback() {
             override fun onAuthenticationSucceeded(result: BiometricPrompt.AuthenticationResult) {
                 super.onAuthenticationSucceeded(result)
-                statusText.text = "ফিঙ্গারপ্রিন্ট যাচাই হয়েছে। সেশন খোঁজা হচ্ছে…"
+                statusText.text = getString(R.string.login_biometric_verified)
                 activityScope.launch {
                     val state = coordinator.restoreSession()
                     runOnUiThread {
                         if (state == AdminSessionState.SignedOut || state == AdminSessionState.Failed) {
-                            statusText.text = "সংরক্ষিত Admin সেশন পাওয়া যায়নি। পাসওয়ার্ড দিয়ে প্রবেশ করুন।"
+                            statusText.text = getString(R.string.login_biometric_session_missing)
                             showLoginControls()
                         } else render(state)
                     }
@@ -241,19 +241,19 @@ class MainActivity : FragmentActivity() {
 
             override fun onAuthenticationError(errorCode: Int, errString: CharSequence) {
                 super.onAuthenticationError(errorCode, errString)
-                statusText.text = "ফিঙ্গারপ্রিন্ট যাচাই সম্পন্ন হয়নি। পাসওয়ার্ড দিয়ে প্রবেশ করতে পারেন।"
+                statusText.text = getString(R.string.login_biometric_not_completed)
             }
 
             override fun onAuthenticationFailed() {
                 super.onAuthenticationFailed()
-                statusText.text = "ফিঙ্গারপ্রিন্ট মেলেনি। আবার চেষ্টা করুন।"
+                statusText.text = getString(R.string.login_biometric_not_matched)
             }
         })
         val info = BiometricPrompt.PromptInfo.Builder()
-            .setTitle("MM BAZAAR Admin Unlock")
-            .setSubtitle("ফিঙ্গারপ্রিন্ট দিয়ে আপনার সংরক্ষিত Admin সেশন খুলুন")
+            .setTitle(getString(R.string.login_biometric_prompt_title))
+            .setSubtitle(getString(R.string.login_biometric_prompt_subtitle))
             .setAllowedAuthenticators(BiometricManager.Authenticators.BIOMETRIC_STRONG)
-            .setNegativeButtonText("পাসওয়ার্ড ব্যবহার করুন")
+            .setNegativeButtonText(getString(R.string.login_use_password))
             .build()
         prompt.authenticate(info)
     }
@@ -263,7 +263,7 @@ class MainActivity : FragmentActivity() {
         val email = emailInput.text?.toString()?.trim().orEmpty()
         val password = passwordInput.text?.toString().orEmpty()
         if (email.isBlank() || password.isEmpty()) {
-            statusText.text = "ইমেইল ও পাসওয়ার্ড লিখুন।"
+            statusText.text = getString(R.string.login_enter_credentials)
             return
         }
         render(AdminSessionState.Resolving)
@@ -274,7 +274,7 @@ class MainActivity : FragmentActivity() {
                 passwordVisible = false
                 passwordInput.transformationMethod = PasswordTransformationMethod.getInstance()
                 passwordEyeButton.setImageResource(R.drawable.ic_password_eye_off)
-                passwordEyeButton.contentDescription = "পাসওয়ার্ড দেখান"
+                passwordEyeButton.contentDescription = getString(R.string.login_show_password)
                 render(state)
             }
         }
@@ -290,7 +290,7 @@ class MainActivity : FragmentActivity() {
     }
 
     private fun renderConfigurationMissing() {
-        statusText.text = "নিরাপদ build configuration পাওয়া যায়নি।"
+        statusText.text = getString(R.string.login_configuration_missing)
         emailInput.visibility = View.GONE; passwordInput.visibility = View.GONE
         signInButton.visibility = View.GONE; biometricButton.visibility = View.GONE
         signOutButton.visibility = View.GONE
@@ -303,7 +303,7 @@ class MainActivity : FragmentActivity() {
                 showLoginControls()
             }
             AdminSessionState.Resolving -> {
-                statusText.text = "যাচাই করা হচ্ছে…"
+                statusText.text = getString(R.string.login_verifying)
                 setActionsEnabled(false)
             }
             is AdminSessionState.Authenticated -> {
@@ -319,7 +319,7 @@ class MainActivity : FragmentActivity() {
                         finish()
                     }
                 } else {
-                    statusText.text = "এই অ্যাকাউন্টে workspace অনুমতি নেই।"
+                    statusText.text = getString(R.string.login_workspace_access_denied)
                     emailInput.visibility = View.GONE; passwordInput.visibility = View.GONE
                     signInButton.visibility = View.GONE; biometricButton.visibility = View.GONE
                     signOutButton.visibility = View.VISIBLE
@@ -327,11 +327,11 @@ class MainActivity : FragmentActivity() {
                 }
             }
             is AdminSessionState.AccessDenied -> {
-                statusText.text = "Admin access অনুমোদিত নয়।"
+                statusText.text = getString(R.string.login_admin_access_denied)
                 showLoginControls()
             }
             AdminSessionState.Failed -> {
-                statusText.text = "প্রবেশ করা যায়নি। আবার চেষ্টা করুন।"
+                statusText.text = getString(R.string.login_failed)
                 showLoginControls()
             }
         }
