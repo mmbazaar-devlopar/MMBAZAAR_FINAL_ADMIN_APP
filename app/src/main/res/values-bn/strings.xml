@@ -2120,4 +2120,13 @@ SLA: %5$s • Escalation L%6$d • সংস্করণ %7$d
     <string name="own_reports_cleanup_alert_ack_title">Cleanup alert acknowledge করুন</string>
     <string name="own_reports_cleanup_alert_ack_reason_hint">Operational কারণ লিখুন (৩–৫০০ অক্ষর)</string>
     <string name="own_reports_cleanup_alert_ack_reason_required">Acknowledgement reason ৩–৫০০ অক্ষরের মধ্যে হতে হবে।</string>
+    <string name="own_reports_cleanup_triage_title">Cleanup alert triage summary (শুধু admin)</string>
+    <string name="own_reports_cleanup_triage_refresh">Alert triage রিফ্রেশ</string>
+    <string name="own_reports_cleanup_triage_loading">Cleanup alert triage লোড হচ্ছে…</string>
+    <string name="own_reports_cleanup_triage_counts">মোট %1$d • open %2$d • acknowledged %3$d • critical open %4$d • warning open %5$d</string>
+    <string name="own_reports_cleanup_triage_by_type">Type অনুযায়ী open alert: %1$s</string>
+    <string name="own_reports_cleanup_triage_open_latest_run">সর্বশেষ unacknowledged cleanup run খুলুন</string>
+    <string name="own_reports_cleanup_run_loading">Cleanup run detail লোড হচ্ছে…</string>
+    <string name="own_reports_cleanup_run_details">Run %1$s • %2$s • source %3$s • শুরু %4$s • শেষ %5$s • deleted %6$d • orphaned %7$d • pending %8$d • error %9$s • %10$s</string>
+    <string name="own_reports_cleanup_alert_open_run">সংশ্লিষ্ট cleanup run দেখুন</string>
 </resources>
