@@ -43,7 +43,9 @@ import java.util.concurrent.atomic.AtomicInteger
 import javax.net.ssl.HttpsURLConnection
 
 /** Supplier-owned catalogue. Prices and stock are read-only until approved server contracts exist. */
-class SupplierCatalogActivity : Activity() {
+class SupplierCatalogActivity : ScopedPreferencesActivity() {
+    override fun preferencesScopeKey(): String = "supplier"
+
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate)
     private val imageExecutor = Executors.newSingleThreadExecutor()
     private val imageRequestIds = AtomicInteger(0)
