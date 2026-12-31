@@ -95,23 +95,23 @@ class OwnOrdersView(
         adapter = android.widget.ArrayAdapter(context, android.R.layout.simple_spinner_dropdown_item,
             listOf("all", "failed", "recipient_unavailable", "address_issue", "refused", "return_to_origin"))
     }
-    private val loadMoreButton = button("আরও অর্ডার লোড করুন") { actions.loadMore() }
+    private val loadMoreButton = button(context.getString(R.string.own_orders_ui_load_more)) { actions.loadMore() }
     private var currentState = OwnOrdersState()
 
     init {
         isFillViewport = true
-        content.addView(label("MM BAZAAR  /  OWN BUSINESS", 12f, MUTED))
-        content.addView(label("নিজস্ব অর্ডারসমূহ", 26f, INK, true))
+        content.addView(label(context.getString(R.string.own_orders_ui_brand), 12f, MUTED))
+        content.addView(label(context.getString(R.string.own_orders_ui_title), 26f, INK, true))
         content.addView(label(
-            "শুধু যেসব অর্ডারের প্রতিটি পণ্য স্পষ্টভাবে Own Business-এর, সেগুলো দেখানো হয়। Mixed বা unclassified basket আপাতত বাদ।",
+            context.getString(R.string.own_orders_ui_description),
             13f, MUTED
         ))
         content.addView(status, spaced())
         content.addView(summary, spaced())
-        if (canCreateOrder) content.addView(button("＋ নতুন Own Business অর্ডার") { actions.createOrder() }, spaced())
-        content.addView(button("রিফ্রেশ") { actions.reload() }, spaced())
+        if (canCreateOrder) content.addView(button(context.getString(R.string.own_orders_ui_create)) { actions.createOrder() }, spaced())
+        content.addView(button(context.getString(R.string.own_orders_ui_refresh)) { actions.reload() }, spaced())
         val search = EditText(context).apply {
-            hint = "Order ID, customer, phone, SKU, barcode, tracking বা payment reference খুঁজুন"
+            hint = context.getString(R.string.own_orders_ui_search_hint)
             setSingleLine(true)
             addTextChangedListener(object : TextWatcher {
                 override fun beforeTextChanged(s: CharSequence?, start: Int, count: Int, after: Int) = Unit
@@ -126,59 +126,59 @@ class OwnOrdersView(
             isHorizontalScrollBarEnabled = false
             addView(filters)
         }, spaced())
-        content.addView(label("Priority", 12f, MUTED, true), spaced())
+        content.addView(label(context.getString(R.string.own_orders_ui_priority_filter), 12f, MUTED, true), spaced())
         content.addView(HorizontalScrollView(context).apply { isHorizontalScrollBarEnabled = false; addView(priorityFilters) }, spaced())
-        content.addView(label("SLA filter", 12f, MUTED, true), spaced())
+        content.addView(label(context.getString(R.string.own_orders_ui_sla_filter), 12f, MUTED, true), spaced())
         content.addView(HorizontalScrollView(context).apply { isHorizontalScrollBarEnabled = false; addView(slaFilters) }, spaced())
-        assignedToMeFilter.text = "শুধু আমার assigned orders"
+        assignedToMeFilter.text = context.getString(R.string.own_orders_ui_assigned_to_me)
         assignedToMeFilter.setOnCheckedChangeListener { _, checked ->
             if (!updatingAssignedFilter) actions.setAssignedToMeOnly(checked)
         }
         content.addView(assignedToMeFilter, spaced())
-        content.addView(label("Saved queue views", 13f, INK, true), spaced())
-        content.addView(button("বর্তমান filters save করুন") {
-            val name = EditText(context).apply { hint = "Saved view name" }
-            AlertDialog.Builder(context).setTitle("Save queue view").setView(name)
-                .setNegativeButton("Cancel", null)
-                .setPositiveButton("Save") { _, _ -> actions.saveCurrentOrderView(name.text.toString().trim()) }
+        content.addView(label(context.getString(R.string.own_orders_ui_saved_views), 13f, INK, true), spaced())
+        content.addView(button(context.getString(R.string.own_orders_ui_save_current_filters)) {
+            val name = EditText(context).apply { hint = context.getString(R.string.own_orders_ui_saved_view_name_hint) }
+            AlertDialog.Builder(context).setTitle(context.getString(R.string.own_orders_ui_save_queue_view)).setView(name)
+                 .setNegativeButton(context.getString(R.string.common_cancel), null)
+                .setPositiveButton(context.getString(R.string.common_save)) { _, _ -> actions.saveCurrentOrderView(name.text.toString().trim()) }
                 .show()
         }, spaced())
         content.addView(savedViewsContainer, spaced())
-        content.addView(label("SLA due / overdue queue", 13f, INK, true), spaced())
+        content.addView(label(context.getString(R.string.own_orders_ui_sla_queue_title), 13f, INK, true), spaced())
         content.addView(LinearLayout(context).apply {
             orientation = LinearLayout.HORIZONTAL
-            addView(button("All") { actions.loadOrderSlaQueue("all") })
-            addView(button("Due") { actions.loadOrderSlaQueue("due") })
-            addView(button("Overdue") { actions.loadOrderSlaQueue("overdue") })
-            addView(button("Resolved") { actions.loadOrderSlaQueue("resolved") })
+            addView(button(context.getString(R.string.own_orders_ui_sla_all)) { actions.loadOrderSlaQueue("all") })
+            addView(button(context.getString(R.string.own_orders_ui_sla_due)) { actions.loadOrderSlaQueue("due") })
+            addView(button(context.getString(R.string.own_orders_ui_sla_overdue)) { actions.loadOrderSlaQueue("overdue") })
+            addView(button(context.getString(R.string.own_orders_ui_sla_resolved)) { actions.loadOrderSlaQueue("resolved") })
         }, spaced())
         content.addView(slaQueueView, spaced())
-        content.addView(label("Bulk order operations • dry-run required", 13f, INK, true), spaced())
-        content.addView(button("Preview assign selected to me") {
+        content.addView(label(context.getString(R.string.own_orders_ui_bulk_header), 13f, INK, true), spaced())
+        content.addView(button(context.getString(R.string.own_orders_ui_bulk_assign_me)) {
             requestBulkOperationReason("assign_to_me", emptyMap())
         }, spaced())
-        content.addView(button("Preview priority update") {
+        content.addView(button(context.getString(R.string.own_orders_ui_bulk_priority)) {
             val priorities = arrayOf("low", "normal", "high", "urgent")
-            AlertDialog.Builder(context).setTitle("Bulk priority")
+            AlertDialog.Builder(context).setTitle(context.getString(R.string.own_orders_ui_bulk_priority_title))
                 .setItems(priorities) { _, index ->
                     requestBulkOperationReason("set_priority", mapOf("priority" to priorities[index]))
-                }.setNegativeButton("Cancel", null).show()
+                } .setNegativeButton(context.getString(R.string.common_cancel), null).show()
         }, spaced())
-        content.addView(button("Preview replace tags") {
-            val tags = EditText(context).apply { hint = "Comma separated tags" }
-            val reason = EditText(context).apply { hint = "Reason for bulk tags update" }
+        content.addView(button(context.getString(R.string.own_orders_ui_bulk_replace_tags)) {
+            val tags = EditText(context).apply { hint = context.getString(R.string.own_orders_ui_bulk_tags_hint) }
+            val reason = EditText(context).apply { hint = context.getString(R.string.own_orders_ui_bulk_tags_reason_hint) }
             val form = LinearLayout(context).apply { orientation = LinearLayout.VERTICAL; addView(tags); addView(reason) }
-            AlertDialog.Builder(context).setTitle("Bulk tags").setView(form)
-                .setNegativeButton("Cancel", null)
-                .setPositiveButton("Preview") { _, _ ->
+            AlertDialog.Builder(context).setTitle(context.getString(R.string.own_orders_ui_bulk_tags_title)).setView(form)
+                 .setNegativeButton(context.getString(R.string.common_cancel), null)
+                .setPositiveButton(context.getString(R.string.own_orders_ui_preview)) { _, _ ->
                     actions.previewBulkOperation("replace_tags", mapOf(
                         "tags" to tags.text.toString(), "reason" to reason.text.toString()
                     ))
                 }.show()
         }, spaced())
-        content.addView(button("Clear bulk selection") { actions.clearBulkSelection() }, spaced())
+        content.addView(button(context.getString(R.string.own_orders_ui_clear_selection)) { actions.clearBulkSelection() }, spaced())
         content.addView(bulkPreviewView, spaced())
-        content.addView(label("Bulk operation history", 12f, INK, true), spaced())
+        content.addView(label(context.getString(R.string.own_orders_ui_bulk_history), 12f, INK, true), spaced())
         content.addView(bulkHistoryView, spaced())
         content.addView(label(context.getString(R.string.own_orders_delivery_exception_title), 14f, INK, true), spaced())
         content.addView(deliveryExceptionSearch, spaced())
@@ -188,7 +188,7 @@ class OwnOrdersView(
         }, spaced())
         content.addView(deliveryExceptionQueueView, spaced())
         content.addView(button(context.getString(R.string.own_orders_delivery_exception_load_more)) { actions.loadMoreDeliveryExceptions() }, spaced())
-        content.addView(button("লোড হওয়া Own orders CSV শেয়ার") { shareOrders() }, spaced())
+        content.addView(button(context.getString(R.string.own_orders_ui_share_csv)) { shareOrders() }, spaced())
         content.addView(rows, spaced())
         addView(content)
     }
@@ -196,37 +196,37 @@ class OwnOrdersView(
     fun render(state: OwnOrdersState) {
         currentState = state
         status.text = when {
-            state.loading -> "নিজস্ব অর্ডার লোড হচ্ছে…"
-            state.loadingMore -> "আরও অর্ডার লোড হচ্ছে…"
-            state.permissionDenied -> "এই কাজের অনুমতি নেই।"
-            state.error != null -> "অর্ডার লোডে সমস্যা: ${state.error}"
-            else -> "লোড করা ${state.orders.size}টি সম্পূর্ণ Own Business অর্ডার"
+            state.loading -> context.getString(R.string.own_orders_ui_loading_orders)
+            state.loadingMore -> context.getString(R.string.own_orders_ui_loading_more)
+            state.permissionDenied -> context.getString(R.string.own_orders_ui_permission_denied)
+            state.error != null -> context.getString(R.string.own_orders_ui_load_error, state.error)
+            else -> context.getString(R.string.own_orders_ui_loaded_count, state.orders.size)
         }
         status.setTextColor(if (state.error != null || state.permissionDenied) DANGER else MUTED)
         summary.text = buildString {
-            append("দেখানো: ${state.visibleOrders.size}টি • মোট লোড: ${state.orders.size}টি\nঅর্ডারের total_amount নগদ সংগ্রহ বা স্বীকৃত revenue নয়।")
+            append(context.getString(R.string.own_orders_ui_summary_counts, state.visibleOrders.size, state.orders.size))\n            append("\\n")\n            append(context.getString(R.string.own_orders_ui_summary_not_revenue))
             state.stockOperationMessage?.let { append("\n✓ $it") }
-            state.stockOperationError?.let { append("\nসমস্যা: $it") }
+            state.stockOperationError?.let { append("\\n" + context.getString(R.string.own_orders_ui_summary_problem, it)) }
             state.lifecycleActionMessage?.let { append("\n✓ $it") }
-            state.lifecycleActionError?.let { append("\nLifecycle error: $it") }
-            if (state.exportLoading) append("\nExport তৈরি হচ্ছে…")
-            state.exportError?.let { append("\nExport error: $it") }
+            state.lifecycleActionError?.let { append("\\n" + context.getString(R.string.own_orders_ui_lifecycle_error, it)) }
+            if (state.exportLoading) append("\\n" + context.getString(R.string.own_orders_ui_export_loading))
+            state.exportError?.let { append("\\n" + context.getString(R.string.own_orders_ui_export_error, it)) }
         }
         summary.setTextColor(INK)
 
         filters.removeAllViews()
-        addFilter("সব", "all", state.selectedStatus)
-        state.availableStatuses.forEach { value -> addFilter(value, value, state.selectedStatus) }
+        addFilter(context.getString(R.string.own_orders_ui_all), "all", state.selectedStatus)
+        state.availableStatuses.forEach { value -> addFilter(statusLabel(value), value, state.selectedStatus) }
 
         priorityFilters.removeAllViews()
         listOf("all", "low", "normal", "high", "urgent").forEach { value ->
-            priorityFilters.addView(button(if (state.selectedPriority == value) "✓ $value" else value) {
+            priorityFilters.addView(button(if (state.selectedPriority == value) "✓ ${priorityLabel(value)}" else priorityLabel(value)) {
                 actions.filterPriority(value)
             })
         }
         slaFilters.removeAllViews()
         listOf("all", "due", "overdue", "resolved").forEach { value ->
-            slaFilters.addView(button(if (state.selectedSlaFilter == value) "✓ $value" else value) {
+            slaFilters.addView(button(if (state.selectedSlaFilter == value) "✓ ${slaLabel(value)}" else slaLabel(value)) {
                 actions.filterSla(value)
             })
         }
@@ -234,37 +234,37 @@ class OwnOrdersView(
         assignedToMeFilter.isChecked = state.assignedToMeOnly
         updatingAssignedFilter = false
         savedViewsContainer.removeAllViews()
-        if (state.savedViewsLoading) savedViewsContainer.addView(label("Saved views লোড হচ্ছে…", 11f, MUTED))
+        if (state.savedViewsLoading) savedViewsContainer.addView(label(context.getString(R.string.own_orders_ui_saved_views_loading), 11f, MUTED))
         state.savedViewsError?.let { savedViewsContainer.addView(label(it, 11f, DANGER)) }
         state.savedViews.forEach { view ->
             val item = LinearLayout(context).apply { orientation = LinearLayout.HORIZONTAL }
-            item.addView(button("${view.name} • ${view.statusFilter}/${view.priorityFilter}/${view.slaFilter}${if (view.assignedToMe) " • mine" else ""}") {
+            item.addView(button("${view.name} • ${statusLabel(view.statusFilter)}/${priorityLabel(view.priorityFilter)}/${slaLabel(view.slaFilter)}${if (view.assignedToMe) " • ${context.getString(R.string.own_orders_ui_assigned_to_me)}" else ""}") {
                 actions.applySavedOrderView(view)
             }, LinearLayout.LayoutParams(0, android.view.ViewGroup.LayoutParams.WRAP_CONTENT, 1f))
-            item.addView(button("Delete") { actions.deleteSavedOrderView(view.id) })
+            item.addView(button(context.getString(R.string.own_orders_ui_delete)) { actions.deleteSavedOrderView(view.id) })
             savedViewsContainer.addView(item, spaced())
         }
 
         bulkPreviewView.removeAllViews()
         bulkPreviewView.addView(label(
-            "Selected: ${state.selectedOrderIds.size}/100",
+            context.getString(R.string.own_orders_ui_selected_count, state.selectedOrderIds.size),
             12f, INK, true
         ))
         state.bulkOperationError?.let { bulkPreviewView.addView(label(it, 11f, DANGER)) }
-        if (state.bulkOperationLoading) bulkPreviewView.addView(label("Bulk dry-run/apply চলছে…", 11f, MUTED))
+        if (state.bulkOperationLoading) bulkPreviewView.addView(label(context.getString(R.string.own_orders_ui_bulk_loading), 11f, MUTED))
         state.bulkOperationJob?.let { job ->
             bulkPreviewView.addView(label(
-                "Bulk job ${job.id} • ${job.action} • ${job.status} • eligible ${job.eligibleRows} • blocked ${job.blockedRows} • applied ${job.appliedRows} • failed ${job.failedRows}",
+                context.getString(R.string.own_orders_ui_bulk_job_format, job.id, job.action, job.status, job.eligibleRows, job.blockedRows, job.appliedRows, job.failedRows),
                 12f, INK, true
             ))
             job.rows.forEach { row ->
                 bulkPreviewView.addView(label(
-                    "Row ${row.rowNumber} • #${row.orderId} • ${row.status} • ${row.reason} ${row.error}",
+                    context.getString(R.string.own_orders_ui_bulk_row_format, row.rowNumber, row.orderId, row.status, row.reason, row.error),
                     11f, if (row.status in setOf("blocked", "failed")) DANGER else MUTED
                 ))
             }
             if (job.status == "previewed" && job.eligibleRows > 0) {
-                bulkPreviewView.addView(button("Confirm and apply ${job.eligibleRows} eligible rows") {
+                bulkPreviewView.addView(button(context.getString(R.string.own_orders_ui_bulk_apply_format, job.eligibleRows)) {
                     actions.applyBulkOperation(job.id)
                 })
             }
@@ -296,22 +296,22 @@ class OwnOrdersView(
         }
         bulkHistoryView.removeAllViews()
         if (state.bulkOperationHistory.isEmpty()) {
-            bulkHistoryView.addView(label("কোনো bulk operation history নেই।", 11f, MUTED))
+            bulkHistoryView.addView(label(context.getString(R.string.own_orders_ui_bulk_empty_history), 11f, MUTED))
         } else {
             state.bulkOperationHistory.forEach { job ->
                 val item = LinearLayout(context).apply { orientation = LinearLayout.HORIZONTAL }
                 item.addView(button(
                     "${job.id.take(8)} • ${job.action} • ${job.status} • ${job.appliedRows}/${job.totalRows} • ${job.createdAt.replace("T", " ").take(16)}"
                 ) { actions.openBulkOperationJob(job.id) }, LinearLayout.LayoutParams(0, android.view.ViewGroup.LayoutParams.WRAP_CONTENT, 1f))
-                item.addView(button("CSV") { actions.exportBulkOperationJob(job.id) })
+                item.addView(button(context.getString(R.string.own_orders_ui_csv_export)) { actions.exportBulkOperationJob(job.id) })
                 bulkHistoryView.addView(item, spaced())
             }
         }
         slaQueueView.removeAllViews()
         if (state.slaQueueLoading) {
-            slaQueueView.addView(label("SLA queue লোড হচ্ছে…", 11f, MUTED))
+            slaQueueView.addView(label(context.getString(R.string.own_orders_ui_sla_loading), 11f, MUTED))
         } else if (state.slaQueueRows.isEmpty()) {
-            slaQueueView.addView(label("এই filter-এ SLA order নেই।", 11f, MUTED))
+            slaQueueView.addView(label(context.getString(R.string.own_orders_ui_sla_empty), 11f, MUTED))
         } else {
             state.slaQueueRows.take(30).forEach { sla ->
                 slaQueueView.addView(button(
@@ -321,14 +321,14 @@ class OwnOrdersView(
         }
         rows.removeAllViews()
         if (state.loading) {
-            rows.addView(label("অর্ডার লোড হচ্ছে…", 14f, MUTED))
+            rows.addView(label(context.getString(R.string.own_orders_ui_orders_loading), 14f, MUTED))
             return
         }
         if (state.permissionDenied || (state.error != null && state.orders.isEmpty())) return
         if (state.visibleOrders.isEmpty()) {
             rows.addView(label(
-                if (state.orders.isEmpty()) "এখনও কোনো সম্পূর্ণ Own Business অর্ডার পাওয়া যায়নি।"
-                else "এই অনুসন্ধান বা ফিল্টারে কোনো অর্ডার মেলেনি।",
+                if (state.orders.isEmpty()) context.getString(R.string.own_orders_ui_no_orders)
+                else context.getString(R.string.own_orders_ui_no_matches),
                 14f, MUTED
             ))
             return
@@ -336,7 +336,7 @@ class OwnOrdersView(
         state.visibleOrders.forEach { order -> rows.addView(orderCard(order), spaced()) }
         if (state.hasMore) {
             loadMoreButton.isEnabled = !state.loadingMore
-            loadMoreButton.text = if (state.loadingMore) "লোড হচ্ছে…" else "আরও অর্ডার লোড করুন"
+            loadMoreButton.text = if (state.loadingMore) context.getString(R.string.common_loading) else context.getString(R.string.own_orders_ui_load_more)
             rows.addView(loadMoreButton, spaced())
         }
     }
@@ -355,9 +355,9 @@ class OwnOrdersView(
         orientation = LinearLayout.VERTICAL
         background = rounded(Color.WHITE, dp(15))
         setPadding(dp(14), dp(12), dp(14), dp(12))
-        addView(label("Order #${order.id}", 16f, INK, true))
+        addView(label(context.getString(R.string.own_orders_ui_order_number, order.id), 16f, INK, true))
         val selection = CheckBox(context).apply {
-            text = "Select for bulk operation"
+            text = context.getString(R.string.own_orders_ui_select_bulk)
             isChecked = currentState.selectedOrderIds.contains(order.id)
         }
         selection.setOnCheckedChangeListener { _, checked ->
@@ -365,27 +365,27 @@ class OwnOrdersView(
         }
         addView(selection)
         addView(label(order.customerName.ifBlank { "নাম উল্লেখ নেই" }, 14f, INK))
-        addView(label("${order.phone} • ${order.status}", 12f, MUTED))
-        addView(label("${order.itemCount} ইউনিট • ${money(order.totalAmount)}", 14f, INK, true))
+        addView(label(context.getString(R.string.own_orders_ui_order_phone_status, order.phone, statusLabel(order.status)), 12f, MUTED))
+        addView(label(context.getString(R.string.own_orders_ui_order_units_total, order.itemCount, money(order.totalAmount)), 14f, INK, true))
         addView(label(order.createdAt, 11f, MUTED))
-        addView(button("বিস্তারিত ও অপারেশন খুলুন") { actions.openOrderDetail(order.id) })
+        addView(button(context.getString(R.string.own_orders_ui_open_details)) { actions.openOrderDetail(order.id) })
         val busy = currentState.stockOperationOrderId == order.id
         addView(button(if (busy) "স্টক অপারেশন চলছে…" else "স্টক সংরক্ষণ করুন") {
             actions.reserveStock(order.id)
         }.apply { isEnabled = !busy })
-        addView(button("Reservation release") {
+        addView(button(context.getString(R.string.own_orders_ui_release_reservation)) {
             requestRelease(order)
         }.apply { isEnabled = !busy })
         if (canConsumeStock) {
-            addView(button("সংরক্ষিত স্টক inventory থেকে কাটুন") {
+            addView(button(context.getString(R.string.own_orders_ui_consume_stock)) {
                 confirmConsume(order)
             }.apply { isEnabled = !busy })
         }
-        addView(button("Reservation history ও stock availability") {
+        addView(button(context.getString(R.string.own_orders_ui_reservation_history)) {
             actions.loadStockSnapshot(order.id)
         })
         if (currentState.stockSnapshotLoadingOrderId == order.id) {
-            addView(label("Reservation history লোড হচ্ছে…", 12f, MUTED))
+            addView(label(context.getString(R.string.own_orders_ui_reservation_loading), 12f, MUTED))
         }
         currentState.stockSnapshotErrors[order.id]?.let {
             addView(label("History error: $it", 12f, DANGER))
@@ -393,11 +393,11 @@ class OwnOrdersView(
         addView(button("Order lifecycle ও status history") {
             actions.loadLifecycle(order.id)
         })
-        addView(button("Assignment, priority, tags ও internal notes") {
+        addView(button(context.getString(R.string.own_orders_ui_queue_operations)) {
             actions.loadOrderOperations(order.id)
         })
         if (currentState.operationLoadingOrderId == order.id) {
-            addView(label("Order queue operations লোড হচ্ছে…", 12f, MUTED))
+            addView(label(context.getString(R.string.own_orders_ui_operations_loading), 12f, MUTED))
         }
         currentState.operationErrors[order.id]?.let { addView(label("Operations error: $it", 12f, DANGER)) }
         currentState.operationMessages[order.id]?.let { addView(label(it, 12f, INK)) }
@@ -415,23 +415,23 @@ class OwnOrdersView(
                     actionLabel = if (operations.assigneeId == null) "Assign to me" else "Unassign"
                 )
             }.apply { isEnabled = !operationBusy })
-            addView(button("Priority পরিবর্তন") {
+            addView(button(context.getString(R.string.own_orders_ui_change_priority)) {
                 val priorities = arrayOf("low", "normal", "high", "urgent")
                 AlertDialog.Builder(context)
-                    .setTitle("Order priority")
+                    .setTitle(context.getString(R.string.own_orders_ui_order_priority))
                     .setItems(priorities) { _, index ->
                         requestOperationsUpdate(
                             order, operations, operations.assigneeId, false,
                             priorities[index], operations.tags, "Priority changed"
                         )
-                    }.setNegativeButton("বাতিল", null).show()
+                    } .setNegativeButton(context.getString(R.string.common_cancel), null).show()
             }.apply { isEnabled = !operationBusy })
             val tagsInput = EditText(context).apply {
-                hint = "Tags comma দিয়ে লিখুন"
+                hint = context.getString(R.string.own_orders_ui_tags_hint)
                 setText(operations.tags.joinToString(", "))
             }
             addView(tagsInput)
-            addView(button("Queue tags সংরক্ষণ") {
+            addView(button(context.getString(R.string.own_orders_ui_save_queue_tags)) {
                 val tags = tagsInput.text.toString().split(",").map(String::trim).filter(String::isNotBlank).distinct()
                 requestOperationsUpdate(
                     order, operations, operations.assigneeId, false,
@@ -439,11 +439,11 @@ class OwnOrdersView(
                 )
             }.apply { isEnabled = !operationBusy })
             val noteInput = EditText(context).apply {
-                hint = "Internal-only order note"
+                hint = context.getString(R.string.own_orders_ui_internal_note_hint)
                 setSingleLine(false)
             }
             addView(noteInput)
-            addView(button(if (operationBusy) "Note সংরক্ষণ হচ্ছে…" else "Internal note যোগ করুন") {
+            addView(button(if (operationBusy) context.getString(R.string.own_orders_ui_saving_note) else context.getString(R.string.own_orders_ui_add_internal_note)) {
                 val note = noteInput.text.toString().trim()
                 if (note.isNotBlank()) actions.addOrderInternalNote(order.id, note)
             }.apply { isEnabled = !operationBusy })
@@ -457,39 +457,39 @@ class OwnOrdersView(
                 ))
             }
         }
-        addView(button("Order evidence / attachments") { actions.loadOrderAttachments(order.id) })
-        addView(button("＋ Evidence upload") { actions.selectOrderAttachment(order.id) })
-        if (currentState.attachmentLoadingOrderId == order.id) addView(label("Order evidence লোড/upload হচ্ছে…", 11f, MUTED))
-        currentState.attachmentErrors[order.id]?.let { addView(label("Evidence error: $it", 11f, DANGER)) }
+        addView(button(context.getString(R.string.own_orders_ui_order_evidence)) { actions.loadOrderAttachments(order.id) })
+        addView(button(context.getString(R.string.own_orders_ui_upload_evidence)) { actions.selectOrderAttachment(order.id) })
+        if (currentState.attachmentLoadingOrderId == order.id) addView(label(context.getString(R.string.own_orders_ui_evidence_loading), 11f, MUTED))
+        currentState.attachmentErrors[order.id]?.let { addView(label(context.getString(R.string.own_orders_ui_evidence_error, it), 11f, DANGER)) }
         currentState.orderAttachments[order.id].orEmpty().forEach { attachment ->
             addView(label(
                 "${attachment.fileName} • ${attachment.mimeType} • ${attachment.byteSize} bytes • ${attachment.uploadedAt}",
                 11f, INK
             ))
-            addView(button("Secure download") { actions.downloadOrderAttachment(attachment.id) })
+            addView(button(context.getString(R.string.own_orders_ui_secure_download)) { actions.downloadOrderAttachment(attachment.id) })
             currentState.attachmentDownloadErrors[attachment.id]?.let { addView(label(it, 10f, DANGER)) }
         }
-        addView(button("SLA target ও escalation") { actions.loadOrderSla(order.id) })
-        if (currentState.slaLoadingOrderId == order.id) addView(label("SLA state লোড হচ্ছে…", 12f, MUTED))
-        currentState.slaErrors[order.id]?.let { addView(label("SLA error: $it", 12f, DANGER)) }
+        addView(button(context.getString(R.string.own_orders_ui_sla_target_escalation)) { actions.loadOrderSla(order.id) })
+        if (currentState.slaLoadingOrderId == order.id) addView(label(context.getString(R.string.own_orders_ui_sla_state_loading), 12f, MUTED))
+        currentState.slaErrors[order.id]?.let { addView(label(context.getString(R.string.own_orders_ui_sla_error, it), 12f, DANGER)) }
         currentState.slaSnapshots[order.id]?.let { sla ->
             addView(label(
                 "SLA • ${sla.status} • due ${sla.dueAt.orEmpty()} • ${if (sla.isOverdue) "OVERDUE" else "not overdue"} • escalation L${sla.escalationLevel} • v${sla.version}",
                 12f, if (sla.isOverdue) DANGER else INK, true
             ))
-            addView(button("SLA target set/update") { requestSlaTarget(order, sla) })
+            addView(button(context.getString(R.string.own_orders_ui_set_sla_target)) { requestSlaTarget(order, sla) })
             if (sla.status == "open") {
-                addView(button("Manual escalation") { requestSlaEscalation(order, sla) })
-                addView(button("SLA resolve") { requestSlaResolution(order, sla, true) })
+                addView(button(context.getString(R.string.own_orders_ui_manual_escalation)) { requestSlaEscalation(order, sla) })
+                addView(button(context.getString(R.string.own_orders_ui_resolve_sla)) { requestSlaResolution(order, sla, true) })
             } else if (sla.status == "resolved") {
-                addView(button("SLA reopen") { requestSlaResolution(order, sla, false) })
+                addView(button(context.getString(R.string.own_orders_ui_reopen_sla)) { requestSlaResolution(order, sla, false) })
             }
             sla.events.take(8).forEach { event ->
                 addView(label("SLA ${event.eventType} • ${event.createdAt} • ${event.reason}", 10f, MUTED))
             }
         }
         if (currentState.lifecycleLoadingOrderId == order.id) {
-            addView(label("Order lifecycle লোড হচ্ছে…", 12f, MUTED))
+            addView(label(context.getString(R.string.own_orders_ui_lifecycle_loading), 12f, MUTED))
         }
         currentState.lifecycleErrors[order.id]?.let {
             addView(label("Lifecycle error: $it", 12f, DANGER))
@@ -524,14 +524,14 @@ class OwnOrdersView(
             }
         }
         currentState.stockSnapshots[order.id]?.let { snapshot ->
-            addView(label("Stock availability", 13f, INK, true))
+            addView(label(context.getString(R.string.own_orders_ui_stock_availability), 13f, INK, true))
             snapshot.stock.forEach { stock ->
                 addView(label(
                     "${stock.productTitle}: হাতে ${stock.onHand} • সংরক্ষিত ${stock.reserved} • ব্যবহারযোগ্য ${stock.available}",
                     12f, MUTED
                 ))
             }
-            addView(label("Reservation timeline", 13f, INK, true))
+            addView(label(context.getString(R.string.own_orders_ui_reservation_timeline), 13f, INK, true))
             snapshot.reservations.forEach { reservation ->
                 addView(label(
                     "${reservation.productTitle} × ${reservation.quantity} • ${reservation.status} • Expiry: ${reservation.expiresAt}",
@@ -550,10 +550,10 @@ class OwnOrdersView(
     }
 
     private fun requestBulkOperationReason(action: String, payload: Map<String, String>) {
-        val reason = EditText(context).apply { hint = "Bulk operation reason (3–500 characters)" }
-        AlertDialog.Builder(context).setTitle("Bulk operation dry-run").setView(reason)
-            .setNegativeButton("Cancel", null)
-            .setPositiveButton("Preview") { _, _ ->
+        val reason = EditText(context).apply { hint = context.getString(R.string.own_orders_ui_bulk_reason_hint) }
+        AlertDialog.Builder(context).setTitle(context.getString(R.string.own_orders_ui_bulk_dry_run_title)).setView(reason)
+             .setNegativeButton(context.getString(R.string.common_cancel), null)
+            .setPositiveButton(context.getString(R.string.own_orders_ui_preview)) { _, _ ->
                 actions.previewBulkOperation(action, payload + ("reason" to reason.text.toString().trim()))
             }.show()
     }
@@ -563,14 +563,14 @@ class OwnOrdersView(
         snapshot: com.mmbazaar.admin.feature.ownbusiness.orders.domain.OwnOrderSlaSnapshot
     ) {
         val due = EditText(context).apply {
-            hint = "2026-12-31T18:30:00+06:00"
+            hint = context.getString(R.string.own_orders_ui_sla_due_hint)
             setText(snapshot.dueAt.orEmpty())
         }
-        val reason = EditText(context).apply { hint = "SLA target reason" }
+        val reason = EditText(context).apply { hint = context.getString(R.string.own_orders_ui_sla_reason_hint) }
         val form = LinearLayout(context).apply { orientation = LinearLayout.VERTICAL; addView(due); addView(reason) }
-        AlertDialog.Builder(context).setTitle("Set order SLA target").setView(form)
-            .setNegativeButton("Cancel", null)
-            .setPositiveButton("Save") { _, _ ->
+        AlertDialog.Builder(context).setTitle(context.getString(R.string.own_orders_ui_set_sla_title)).setView(form)
+             .setNegativeButton(context.getString(R.string.common_cancel), null)
+            .setPositiveButton(context.getString(R.string.common_save)) { _, _ ->
                 actions.setOrderSla(order.id, due.text.toString().trim(), snapshot.version, reason.text.toString().trim())
             }.show()
     }
@@ -579,10 +579,10 @@ class OwnOrdersView(
         order: OwnOrder,
         snapshot: com.mmbazaar.admin.feature.ownbusiness.orders.domain.OwnOrderSlaSnapshot
     ) {
-        val reason = EditText(context).apply { hint = "Escalation reason" }
-        AlertDialog.Builder(context).setTitle("Manual SLA escalation").setView(reason)
-            .setNegativeButton("Cancel", null)
-            .setPositiveButton("Escalate") { _, _ ->
+        val reason = EditText(context).apply { hint = context.getString(R.string.own_orders_ui_escalation_reason_hint) }
+        AlertDialog.Builder(context).setTitle(context.getString(R.string.own_orders_ui_escalate_sla_title)).setView(reason)
+             .setNegativeButton(context.getString(R.string.common_cancel), null)
+            .setPositiveButton(context.getString(R.string.own_orders_ui_manual_escalation)) { _, _ ->
                 actions.escalateOrderSla(order.id, snapshot.version, reason.text.toString().trim())
             }.show()
     }
@@ -592,10 +592,10 @@ class OwnOrdersView(
         snapshot: com.mmbazaar.admin.feature.ownbusiness.orders.domain.OwnOrderSlaSnapshot,
         resolved: Boolean
     ) {
-        val reason = EditText(context).apply { hint = "Resolution / reopen reason" }
-        AlertDialog.Builder(context).setTitle(if (resolved) "Resolve SLA" else "Reopen SLA")
-            .setView(reason).setNegativeButton("Cancel", null)
-            .setPositiveButton("Save") { _, _ ->
+        val reason = EditText(context).apply { hint = context.getString(R.string.own_orders_ui_resolution_reason_hint) }
+        AlertDialog.Builder(context).setTitle(context.getString(if (resolved) R.string.own_orders_ui_resolve_sla_title else R.string.own_orders_ui_reopen_sla_title))
+            .setView(reason) .setNegativeButton(context.getString(R.string.common_cancel), null)
+            .setPositiveButton(context.getString(R.string.common_save)) { _, _ ->
                 actions.resolveOrderSla(order.id, resolved, snapshot.version, reason.text.toString().trim())
             }.show()
     }
@@ -609,13 +609,13 @@ class OwnOrdersView(
         tags: List<String>,
         actionLabel: String
     ) {
-        val reason = EditText(context).apply { hint = "কারণ (৩–৫০০ অক্ষর)" }
+        val reason = EditText(context).apply { hint = context.getString(R.string.own_orders_ui_reason_length_hint) }
         AlertDialog.Builder(context)
             .setTitle(actionLabel)
-            .setMessage("Order #${order.id} • Version ${snapshot.version}")
+            .setMessage(context.getString(R.string.own_orders_ui_order_version_message, order.id, snapshot.version))
             .setView(reason)
-            .setNegativeButton("বাতিল", null)
-            .setPositiveButton("সংরক্ষণ") { _, _ ->
+             .setNegativeButton(context.getString(R.string.common_cancel), null)
+            .setPositiveButton(context.getString(R.string.common_save)) { _, _ ->
                 val value = reason.text?.toString().orEmpty().trim()
                 if (value.length in 3..500) {
                     actions.updateOrderOperations(
@@ -623,7 +623,7 @@ class OwnOrdersView(
                     )
                 } else {
                     AlertDialog.Builder(context)
-                        .setMessage("কারণ ৩–৫০০ অক্ষরের মধ্যে হতে হবে।")
+                        .setMessage(context.getString(R.string.own_orders_ui_reason_length_error))
                         .setPositiveButton("ঠিক আছে", null).show()
                 }
             }.show()
@@ -631,19 +631,19 @@ class OwnOrdersView(
 
     private fun requestStatusTransition(order: OwnOrder, nextStatus: String) {
         val reason = EditText(context).apply {
-            hint = "Status পরিবর্তনের কারণ"
+            hint = context.getString(R.string.own_orders_ui_status_reason_hint)
             setSingleLine(false)
         }
         AlertDialog.Builder(context)
-            .setTitle("Order status পরিবর্তন")
-            .setMessage("অর্ডার #${order.id}: ${nextStatus}. Status transition-এর সঙ্গে stock, payment বা delivery স্বয়ংক্রিয়ভাবে পরিবর্তিত হবে না।")
+            .setTitle(context.getString(R.string.own_orders_ui_status_transition_title))
+            .setMessage(context.getString(R.string.own_orders_ui_status_transition_message, order.id, statusLabel(nextStatus)))
             .setView(reason)
-            .setNegativeButton("বাতিল", null)
-            .setPositiveButton("পরিবর্তন করুন") { _, _ ->
+             .setNegativeButton(context.getString(R.string.common_cancel), null)
+            .setPositiveButton(context.getString(R.string.own_orders_ui_confirm_action)) { _, _ ->
                 val value = reason.text?.toString().orEmpty().trim()
                 if (value.isNotBlank()) actions.transitionStatus(order.id, nextStatus, value)
                 else AlertDialog.Builder(context)
-                    .setMessage("Status পরিবর্তনের কারণ লিখতে হবে।")
+                    .setMessage(context.getString(R.string.own_orders_ui_status_reason_required))
                     .setPositiveButton("ঠিক আছে", null)
                     .show()
             }
@@ -652,19 +652,19 @@ class OwnOrdersView(
 
     private fun requestRelease(order: OwnOrder) {
         val reason = EditText(context).apply {
-            hint = "Reservation release করার কারণ"
+            hint = context.getString(R.string.own_orders_ui_release_reason_hint)
             setSingleLine(false)
         }
         AlertDialog.Builder(context)
-            .setTitle("স্টক reservation release")
-            .setMessage("অর্ডার #${order.id}-এর সক্রিয় reservation মুক্ত হবে।")
+            .setTitle(context.getString(R.string.own_orders_ui_release_title))
+            .setMessage(context.getString(R.string.own_orders_ui_release_message, order.id))
             .setView(reason)
-            .setNegativeButton("বাতিল", null)
-            .setPositiveButton("Release") { _, _ ->
+             .setNegativeButton(context.getString(R.string.common_cancel), null)
+            .setPositiveButton(context.getString(R.string.own_orders_ui_release_reservation)) { _, _ ->
                 val value = reason.text?.toString().orEmpty().trim()
                 if (value.isNotBlank()) actions.releaseStock(order.id, value)
                 else AlertDialog.Builder(context)
-                    .setMessage("Release-এর কারণ লিখতে হবে।")
+                    .setMessage(context.getString(R.string.own_orders_ui_release_reason_required))
                     .setPositiveButton("ঠিক আছে", null)
                     .show()
             }
@@ -673,12 +673,12 @@ class OwnOrdersView(
 
     private fun confirmConsume(order: OwnOrder) {
         AlertDialog.Builder(context)
-            .setTitle("Own stock deduction")
+            .setTitle(context.getString(R.string.own_orders_ui_consume_title))
             .setMessage(
-                "অর্ডার #${order.id}-এর unexpired reservation অনুযায়ী Own Business-এর on-hand stock কমবে এবং inventory adjustment ledger-এ entry হবে। এই কাজ ফেরত নেওয়া যাবে না; correction হলে আলাদা stock adjustment লাগবে।"
+                context.getString(R.string.own_orders_ui_consume_message, order.id)
             )
-            .setNegativeButton("বাতিল", null)
-            .setPositiveButton("Stock consume") { _, _ -> actions.consumeStock(order.id) }
+             .setNegativeButton(context.getString(R.string.common_cancel), null)
+            .setPositiveButton(context.getString(R.string.own_orders_ui_consume_confirm)) { _, _ -> actions.consumeStock(order.id) }
             .show()
     }
 
@@ -712,20 +712,20 @@ class OwnOrdersView(
             }
         }
         AlertDialog.Builder(context)
-            .setTitle("Own Order Details")
+            .setTitle(context.getString(R.string.own_orders_ui_details_title))
             .setMessage(text)
-            .setPositiveButton("বন্ধ", null)
+             .setPositiveButton(context.getString(R.string.common_close), null)
             .show()
     }
 
     private fun shareOrders() {
-        val from = EditText(context).apply { hint = "From ISO timestamp (optional, with offset)" }
-        val to = EditText(context).apply { hint = "To ISO timestamp (optional, with offset)" }
+        val from = EditText(context).apply { hint = context.getString(R.string.own_orders_ui_export_from_hint) }
+        val to = EditText(context).apply { hint = context.getString(R.string.own_orders_ui_export_to_hint) }
         val statusFilter = EditText(context).apply {
-            hint = "Status (all/pending/confirmed/processing...)"
+            hint = context.getString(R.string.own_orders_ui_export_status_hint)
             setText(currentState.selectedStatus)
         }
-        val reason = EditText(context).apply { hint = "Export reason (3–500 characters)" }
+        val reason = EditText(context).apply { hint = context.getString(R.string.own_orders_ui_export_reason_hint) }
         val safeColumns = listOf(
             "order_id" to true, "status" to true, "created_at" to true,
             "total_amount" to true, "item_count" to true, "payment_method" to false
@@ -738,16 +738,16 @@ class OwnOrdersView(
         val form = LinearLayout(context).apply {
             orientation = LinearLayout.VERTICAL
             addView(from); addView(to); addView(statusFilter)
-            addView(label("Default non-PII columns", 12f, INK, true))
+            addView(label(context.getString(R.string.own_orders_ui_export_default_columns), 12f, INK, true))
             safeChecks.forEach { addView(it) }
-            addView(label("Sensitive fields • explicit PII grant required", 12f, DANGER, true))
+            addView(label(context.getString(R.string.own_orders_ui_export_sensitive_columns), 12f, DANGER, true))
             piiChecks.forEach { addView(it) }
             addView(reason)
         }
-        AlertDialog.Builder(context).setTitle("Own order export • audited")
+        AlertDialog.Builder(context).setTitle(context.getString(R.string.own_orders_ui_export_title))
             .setView(ScrollView(context).apply { addView(form) })
-            .setNegativeButton("Cancel", null)
-            .setPositiveButton("Create CSV") { _, _ ->
+             .setNegativeButton(context.getString(R.string.common_cancel), null)
+            .setPositiveButton(context.getString(R.string.own_orders_ui_create_csv)) { _, _ ->
                 val columns = safeColumns.mapIndexedNotNull { index, pair ->
                     pair.first.takeIf { safeChecks[index].isChecked }
                 } + piiColumns.mapIndexedNotNull { index, column ->
