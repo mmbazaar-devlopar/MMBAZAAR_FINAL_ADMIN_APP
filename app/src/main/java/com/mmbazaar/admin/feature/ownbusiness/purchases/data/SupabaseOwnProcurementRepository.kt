@@ -379,11 +379,16 @@ class SupabaseOwnProcurementRepository(
                 ))
             }
         }
+        val reconciliation = row.optJSONObject("payment_reconciliation") ?: JSONObject()
         return OwnSupplierPayableDetail(
             payable = payable,
             createdBy = row.optString("created_by"),
             updatedAt = row.optString("updated_at"),
-            events = events
+            events = events,
+            paymentEventTotal = decimal(reconciliation, "payment_event_total"),
+            paymentEventCount = reconciliation.optInt("payment_event_count"),
+            paymentEventDelta = decimal(reconciliation, "payment_event_delta"),
+            paymentEventsReconciled = reconciliation.optBoolean("is_reconciled")
         )
     }
 
