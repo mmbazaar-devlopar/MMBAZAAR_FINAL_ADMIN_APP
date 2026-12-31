@@ -169,7 +169,9 @@ class SettingsControlCenterActivity : ScopedPreferencesActivity() {
         if (!::categoryHost.isInitialized) return
         categoryHost.removeAllViews()
         val query = if (::search.isInitialized) search.text.toString().trim() else ""
-        val items = SettingsCategoryRegistry.forScope(scope).map {\n            SettingsCategoryLocalizer.localize(this, it)\n        }.filter { category ->
+        val items = SettingsCategoryRegistry.forScope(scope).map {
+            SettingsCategoryLocalizer.localize(this, it)
+        }.filter { category ->
             query.isBlank() ||
                 category.title.contains(query, true) ||
                 category.description.contains(query, true) ||
