@@ -130,6 +130,7 @@ class OwnReportsController(
                     toDate = snapshot.toDate,
                     reason = normalizedReason
                 )
+                mutableState.value = mutableState.value.copy(exportAuditId = audit.exportId)
                 val downloadUrl = exportRepository.createSignedDownload(audit.exportId)
                 mutableState.value = mutableState.value.copy(
                     exportLoading = false,
@@ -143,7 +144,7 @@ class OwnReportsController(
             } catch (failure: Exception) {
                 mutableState.value = mutableState.value.copy(
                     exportLoading = false,
-                    exportError = failure.message ?: "Own Reports export could not be audited."
+                    exportError = failure.message ?: "Own Reports export preparation failed."
                 )
             }
         }
