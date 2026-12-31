@@ -31,7 +31,7 @@ import kotlinx.coroutines.launch
  * Parent launcher. It only routes to independently owned business applications;
  * business dashboards and module navigation live inside their own applications.
  */
-class BusinessSectorActivity : Activity() {
+class BusinessSectorActivity : ScopedPreferencesActivity() {
     private val app get() = application as AdminApplication
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate)
     private var principal: AdminPrincipal? = null
@@ -87,7 +87,7 @@ class BusinessSectorActivity : Activity() {
         val canAdminTools = AdminAccessPolicy.allows(current, AdminAction.MANAGE_STAFF) ||
             AdminAccessPolicy.allows(current, AdminAction.VIEW_ACTIVITY)
 
-        val palette = AdminDesignTokens.light
+        val palette = scopedPalette
         window.statusBarColor = palette.canvas
         window.navigationBarColor = palette.canvas
         @Suppress("DEPRECATION")
@@ -216,8 +216,8 @@ class BusinessSectorActivity : Activity() {
         isClickable = true
         isFocusable = true
         contentDescription = "$title. $subtitle"
-        background = rounded(AdminDesignTokens.light.surface, dp(18)).apply {
-            setStroke(dp(1), AdminDesignTokens.light.border)
+        background = rounded(scopedPalette.surface, dp(18)).apply {
+            setStroke(dp(1), scopedPalette.border)
         }
         setPadding(dp(18), dp(17), dp(18), dp(17))
         elevation = dp(1).toFloat()
@@ -239,7 +239,7 @@ class BusinessSectorActivity : Activity() {
             textSize = 9f
             letterSpacing = .08f
             typeface = Typeface.DEFAULT_BOLD
-            setTextColor(AdminDesignTokens.light.textTertiary)
+            setTextColor(scopedPalette.textTertiary)
             setPadding(dp(10), 0, 0, 0)
         })
         addView(identity)
@@ -247,13 +247,13 @@ class BusinessSectorActivity : Activity() {
             text = title
             textSize = 16f
             typeface = Typeface.create("sans-serif", Typeface.BOLD)
-            setTextColor(AdminDesignTokens.light.textPrimary)
+            setTextColor(scopedPalette.textPrimary)
             setPadding(0, dp(15), 0, dp(5))
         })
         addView(TextView(this@BusinessSectorActivity).apply {
             text = subtitle
             textSize = 12f
-            setTextColor(AdminDesignTokens.light.textSecondary)
+            setTextColor(scopedPalette.textSecondary)
             setLineSpacing(dp(2).toFloat(), 1f)
         })
         addView(TextView(this@BusinessSectorActivity).apply {
@@ -261,8 +261,8 @@ class BusinessSectorActivity : Activity() {
             textSize = 13f
             typeface = Typeface.DEFAULT_BOLD
             gravity = Gravity.CENTER
-            setTextColor(AdminDesignTokens.light.onBrand)
-            background = rounded(AdminDesignTokens.light.brandAction, dp(12))
+            setTextColor(scopedPalette.onBrand)
+            background = rounded(scopedPalette.brandAction, dp(12))
             minHeight = dp(AdminDesignTokens.Layout.touchTargetMinDp)
             setPadding(dp(14), 0, dp(14), 0)
             setOnClickListener { onOpen() }
@@ -326,7 +326,7 @@ class BusinessSectorActivity : Activity() {
             is AdminPrincipal.AdminAccount -> "Admin account"
             else -> current::class.java.simpleName.ifBlank { "Authenticated account" }
         }
-        val palette = AdminDesignTokens.light
+        val palette = scopedPalette
         val root = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
             setBackgroundColor(palette.canvas)
