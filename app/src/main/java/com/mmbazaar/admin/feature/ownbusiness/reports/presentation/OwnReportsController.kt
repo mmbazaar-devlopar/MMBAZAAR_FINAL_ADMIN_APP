@@ -51,6 +51,7 @@ data class OwnReportsState(
     val cleanupAlertRunStatusFilter: String = "all",
     val acknowledgingAlertId: String? = null,
     val cleanupAlertActionError: String? = null,
+    val cleanupAlertActionNotice: String? = null,
     val cleanupAlertTriageLoading: Boolean = false,
     val cleanupAlertTriageError: String? = null,
     val cleanupAlertTriage: OwnReportsCleanupAlertTriage? = null,
@@ -150,7 +151,8 @@ class OwnReportsController(
         if (mutableState.value.acknowledgingAlertId != null) return
         mutableState.value = mutableState.value.copy(
             acknowledgingAlertId = alertId,
-            cleanupAlertActionError = null
+            cleanupAlertActionError = null,
+            cleanupAlertActionNotice = null
         )
         scope.launch {
             try {
@@ -160,15 +162,31 @@ class OwnReportsController(
                     reason = normalizedReason
                 )
                 val current = mutableState.value
-                val alerts = exportRepository.fetchCleanupAlerts(
-                    50, current.cleanupAlertAckFilter, current.cleanupAlertSeverityFilter,
-                    current.cleanupAlertFromDate, current.cleanupAlertToDate, current.cleanupAlertRunStatusFilter
-                )
-                val triage = runCatching { exportRepository.fetchCleanupAlertTriage() }.getOrNull()
+                var refreshedAlerts: List<OwnReportsCleanupAlertAudit>? = null
+                var refreshFailure: String? = null
+                try {
+                    refreshedAlerts = exportRepository.fetchCleanupAlerts(
+                        50, current.cleanupAlertAckFilter, current.cleanupAlertSeverityFilter,
+                        current.cleanupAlertFromDate, current.cleanupAlertToDate, current.cleanupAlertRunStatusFilter
+                    )
+                } catch (cancelled: CancellationException) {
+                    throw cancelled
+                } catch (failure: Exception) {
+                    refreshFailure = failure.message ?: "Acknowledgement saved, but alert list refresh failed."
+                }
+                val triage = try {
+                    exportRepository.fetchCleanupAlertTriage()
+                } catch (cancelled: CancellationException) {
+                    throw cancelled
+                } catch (_: Exception) {
+                    null
+                }
                 mutableState.value = mutableState.value.copy(
                     acknowledgingAlertId = null,
                     cleanupAlertActionError = null,
-                    cleanupAlerts = alerts,
+                    cleanupAlertActionNotice = "Cleanup alert acknowledgement saved.",
+                    cleanupAlertsError = refreshFailure,
+                    cleanupAlerts = refreshedAlerts ?: current.cleanupAlerts,
                     cleanupAlertTriage = triage ?: current.cleanupAlertTriage
                 )
             } catch (cancelled: CancellationException) {
