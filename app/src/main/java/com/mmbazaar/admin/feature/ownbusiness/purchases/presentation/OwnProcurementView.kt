@@ -55,19 +55,19 @@ class OwnProcurementView(
 
     init {
         isFillViewport = true
-        content.addView(label("OWN BUSINESS  /  PROCUREMENT", 11f, MUTED, true))
-        content.addView(label("Procurement Control Center", 25f, INK, true))
-        content.addView(label("Vendor, requisition ও purchasing workflow", 13f, MUTED))
+        content.addView(label(context.getString(R.string.own_procurement_ui_brand), 11f, MUTED, true))
+        content.addView(label(context.getString(R.string.own_procurement_ui_title), 25f, INK, true))
+        content.addView(label(context.getString(R.string.own_procurement_ui_description), 13f, MUTED))
         content.addView(status, spaced())
-        content.addView(button("রিফ্রেশ") { actions.reload() }, spaced())
-        content.addView(button("নতুন Vendor যোগ করুন") { showVendorDialog() }, spaced())
-        content.addView(button("Purchase Requisition তৈরি করুন") { showRequisitionDialog() }, spaced())
-        content.addView(label("Operational overview", 19f, INK, true), spaced())
+        content.addView(button(context.getString(R.string.own_procurement_ui_refresh)) { actions.reload() }, spaced())
+        content.addView(button(context.getString(R.string.own_procurement_ui_add_vendor)) { showVendorDialog() }, spaced())
+        content.addView(button(context.getString(R.string.own_procurement_ui_create_requisition)) { showRequisitionDialog() }, spaced())
+        content.addView(label(context.getString(R.string.own_procurement_ui_overview), 19f, INK, true), spaced())
         content.addView(metrics, spaced())
-        content.addView(label("Own Business Vendors", 19f, INK, true), spaced())
+        content.addView(label(context.getString(R.string.own_procurement_ui_vendors), 19f, INK, true), spaced())
         content.addView(vendors, spaced())
         content.addView(details, spaced())
-        content.addView(button("সাধারণ Purchase Ledger-এ ফিরে যান") { actions.backToPurchases() }, spaced())
+        content.addView(button(context.getString(R.string.own_procurement_ui_back_purchases)) { actions.backToPurchases() }, spaced())
         addView(content)
     }
 
@@ -75,12 +75,12 @@ class OwnProcurementView(
         products = state.products
         stateVendors = state.vendors
         status.text = when {
-            state.loading -> "Procurement তথ্য লোড হচ্ছে…"
-            state.saving -> "পরিবর্তন সংরক্ষণ হচ্ছে…"
-            state.permissionDenied -> "এই Procurement কাজের অনুমতি নেই।"
+            state.loading -> context.getString(R.string.own_procurement_ui_loading)
+            state.saving -> context.getString(R.string.own_procurement_ui_saving)
+            state.permissionDenied -> context.getString(R.string.own_procurement_ui_permission_denied)
             state.error != null -> state.error
             state.success != null -> state.success
-            else -> "Own Business-এর procurement records আলাদা scope-এ পরিচালিত হচ্ছে।"
+            else -> context.getString(R.string.own_procurement_ui_scope_note)
         }
         status.setTextColor(if (state.error != null || state.permissionDenied) DANGER else MUTED)
         metrics.removeAllViews()
@@ -88,38 +88,38 @@ class OwnProcurementView(
         details.removeAllViews()
         val overview = state.overview
         if (overview != null) {
-            metric("Active vendors", overview.activeVendorCount.toString())
-            metric("Pending requisitions", overview.pendingRequisitionCount.toString())
-            metric("Open purchase orders", overview.openPurchaseOrderCount.toString())
-            metric("Pending inspections", overview.pendingInspectionCount.toString())
-            sectionRows(metrics, "Recent requisitions", overview.recentRequisitions, "বিস্তারিত") { actions.openRequisition(it) }
-            sectionRows(metrics, "Recent RFQs", overview.recentRfqs, "Quotation comparison") { actions.openRfq(it) }
-            sectionRows(metrics, "Recent purchase orders", overview.recentPurchaseOrders, "Receive goods") { actions.openPurchaseOrder(it) }
-            sectionRows(metrics, "Recent goods receipts", overview.recentReceipts, "Inspection") { actions.openGoodsReceipt(it) }
-            sectionRows(metrics, "Recent supplier invoices", overview.recentInvoices, "Review invoice") { actions.openInvoice(it) }
+            metric(context.getString(R.string.own_procurement_ui_metric_active_vendors), overview.activeVendorCount.toString())
+            metric(context.getString(R.string.own_procurement_ui_metric_pending_requisitions), overview.pendingRequisitionCount.toString())
+            metric(context.getString(R.string.own_procurement_ui_metric_open_pos), overview.openPurchaseOrderCount.toString())
+            metric(context.getString(R.string.own_procurement_ui_metric_pending_inspections), overview.pendingInspectionCount.toString())
+            sectionRows(metrics, context.getString(R.string.own_procurement_ui_recent_requisitions), overview.recentRequisitions, context.getString(R.string.own_procurement_ui_details)) { actions.openRequisition(it) }
+            sectionRows(metrics, context.getString(R.string.own_procurement_ui_recent_rfqs), overview.recentRfqs, context.getString(R.string.own_procurement_ui_quotation_comparison)) { actions.openRfq(it) }
+            sectionRows(metrics, context.getString(R.string.own_procurement_ui_recent_pos), overview.recentPurchaseOrders, context.getString(R.string.own_procurement_ui_receive_goods)) { actions.openPurchaseOrder(it) }
+            sectionRows(metrics, context.getString(R.string.own_procurement_ui_recent_grns), overview.recentReceipts, context.getString(R.string.own_procurement_ui_inspection)) { actions.openGoodsReceipt(it) }
+            sectionRows(metrics, context.getString(R.string.own_procurement_ui_recent_invoices), overview.recentInvoices, context.getString(R.string.own_procurement_ui_review_invoice)) { actions.openInvoice(it) }
             if (state.payablesLoading) {
-                metrics.addView(label("Supplier payable ledger লোড হচ্ছে…", 12f, MUTED), spaced())
+                metrics.addView(label(context.getString(R.string.own_procurement_ui_payable_loading), 12f, MUTED), spaced())
             } else if (state.payablesPermissionDenied) {
-                metrics.addView(label("Supplier payable ledger দেখতে Finance permission প্রয়োজন।", 12f, MUTED), spaced())
+                metrics.addView(label(context.getString(R.string.own_procurement_ui_payable_permission), 12f, MUTED), spaced())
             } else {
                 sectionStaticRows(metrics, "Approved supplier payables", state.supplierPayables.map {
-                    "${it.invoiceNumber} • ${it.vendorName} • ${it.status} • Outstanding ৳ ${it.outstandingAmount.toPlainString()} • Overdue ${it.overdueDays} days"
+                    "${it.invoiceNumber} • ${it.vendorName} • ${procurementStatusLabel(it.status)} • ${context.getString(R.string.own_procurement_ui_outstanding, it.outstandingAmount.toPlainString())} • ${context.getString(R.string.own_procurement_ui_overdue_days, it.overdueDays)}"
                 })
             }
         } else if (!state.loading) {
-            metrics.addView(label("কোনো procurement overview পাওয়া যায়নি।", 13f, MUTED))
+            metrics.addView(label(context.getString(R.string.own_procurement_ui_overview_empty), 13f, MUTED))
         }
         if (state.vendors.isEmpty()) {
-            vendors.addView(label("এখনো কোনো vendor যোগ করা হয়নি।", 13f, MUTED))
+            vendors.addView(label(context.getString(R.string.own_procurement_ui_vendors_empty), 13f, MUTED))
         } else {
             state.vendors.forEach { vendor ->
                 val card = card()
                 card.addView(label(vendor.legalName, 15f, INK, true))
-                card.addView(label(vendor.vendorCode + "  •  " + vendor.status, 11f, MUTED))
+                card.addView(label(vendor.vendorCode + "  •  " + procurementStatusLabel(vendor.status), 11f, MUTED))
                 if (vendor.contactName.isNotBlank()) card.addView(label(vendor.contactName, 12f, MUTED))
                 if (vendor.phone.isNotBlank()) card.addView(label(vendor.phone, 12f, MUTED))
                 card.addView(label(
-                    "Terms: ${vendor.paymentTermsDays} days  •  Lead time: ${vendor.leadTimeDays} days  •  MOQ: ৳ ${vendor.minimumOrderValue.toPlainString()}",
+                    context.getString(R.string.own_procurement_ui_vendor_terms, vendor.paymentTermsDays, vendor.leadTimeDays, vendor.minimumOrderValue.toPlainString()),
                     11f, MUTED
                 ))
                 vendors.addView(card, spaced())
@@ -129,120 +129,120 @@ class OwnProcurementView(
 
         state.requisitionDetail?.let { requisition ->
             val panel = card()
-            panel.addView(label("Requisition ${requisition.requisitionNumber} • ${requisition.status}", 15f, INK, true))
+            panel.addView(label(context.getString(R.string.own_procurement_ui_requisition_title, requisition.requisitionNumber, procurementStatusLabel(requisition.status)), 15f, INK, true))
             panel.addView(label(requisition.reason, 12f, MUTED))
             requisition.items.forEach { line ->
                 panel.addView(label(
-                    "${line.productTitle} • Requested ${line.requestedQuantity}" +
-                        (line.approvedQuantity?.let { " • Approved $it" } ?: ""),
+                    context.getString(R.string.own_procurement_ui_requested_line, line.productTitle, line.requestedQuantity) +
+                        (line.approvedQuantity?.let { " • " + context.getString(R.string.own_procurement_ui_approved_quantity, it) } ?: ""),
                     12f, MUTED
                 ))
             }
             if (requisition.status == "submitted") {
-                panel.addView(button("Requisition অনুমোদন") {
+                panel.addView(button(context.getString(R.string.own_procurement_ui_approve_requisition)) {
                     actions.reviewRequisition(
                         requisition.id, true,
                         requisition.items.map { OwnProcurementLineInput(it.productId, it.requestedQuantity) },
-                        "Approved from Own Procurement Control Center"
+                        context.getString(R.string.own_procurement_ui_approved_audit_reason)
                     )
                 }, spaced())
-                panel.addView(button("Requisition প্রত্যাখ্যান") {
-                    actions.reviewRequisition(requisition.id, false, emptyList(), "Rejected from Own Procurement Control Center")
+                panel.addView(button(context.getString(R.string.own_procurement_ui_reject_requisition)) {
+                    actions.reviewRequisition(requisition.id, false, emptyList(), context.getString(R.string.own_procurement_ui_rejected_audit_reason))
                 }, spaced())
             }
             if (requisition.status == "approved") {
-                panel.addView(button("RFQ তৈরি করুন") { showRfqDialog(requisition) }, spaced())
+                panel.addView(button(context.getString(R.string.own_procurement_ui_create_rfq)) { showRfqDialog(requisition) }, spaced())
             }
             details.addView(panel, spaced())
         }
         state.quotations.forEach { quotation ->
             val panel = card()
-            panel.addView(label("${quotation.vendorName} • ${quotation.quotationNumber}", 14f, INK, true))
+            panel.addView(label(context.getString(R.string.own_procurement_ui_quotation_title, quotation.vendorName, quotation.quotationNumber), 14f, INK, true))
             panel.addView(label(
-                "Total ৳ ${quotation.totalAmount.toPlainString()} • Delivery ${quotation.deliveryDays} days • ${quotation.status}",
+                context.getString(R.string.own_procurement_ui_quotation_summary, quotation.totalAmount.toPlainString(), quotation.deliveryDays, procurementStatusLabel(quotation.status)),
                 12f, MUTED
             ))
             if (quotation.status == "submitted") {
-                panel.addView(button("এই quotation থেকে PO ইস্যু করুন") {
-                    actions.awardQuotation(quotation.id, "Awarded from quotation comparison")
+                panel.addView(button(context.getString(R.string.own_procurement_ui_issue_po)) {
+                    actions.awardQuotation(quotation.id, context.getString(R.string.own_procurement_ui_awarded_audit_reason))
                 }, spaced())
             }
             details.addView(panel, spaced())
         }
         state.rfqDetail?.let { rfq ->
             val panel = card()
-            panel.addView(label("RFQ ${rfq.rfqNumber} • ${rfq.status}", 15f, INK, true))
-            panel.addView(label("Invited vendors", 13f, INK, true))
+            panel.addView(label(context.getString(R.string.own_procurement_ui_rfq_title, rfq.rfqNumber, procurementStatusLabel(rfq.status)), 15f, INK, true))
+            panel.addView(label(context.getString(R.string.own_procurement_ui_invited_vendors), 13f, INK, true))
             rfq.vendors.forEach { vendor ->
-                panel.addView(label("${vendor.legalName} • ${vendor.responseStatus}", 12f, MUTED))
+                panel.addView(label("${vendor.legalName} • ${procurementStatusLabel(vendor.responseStatus)}", 12f, MUTED))
             }
-            panel.addView(label("Approved requisition lines", 13f, INK, true))
+            panel.addView(label(context.getString(R.string.own_procurement_ui_approved_lines), 13f, INK, true))
             rfq.items.forEach { line ->
-                panel.addView(label("${line.productTitle} • Approved ${line.approvedQuantity}", 12f, MUTED))
+                panel.addView(label(context.getString(R.string.own_procurement_ui_quotation_approved_line, line.productTitle, line.approvedQuantity), 12f, MUTED))
             }
             if (rfq.status == "open") {
-                panel.addView(button("Vendor quotation record করুন") { showQuotationDialog(rfq) }, spaced())
+                panel.addView(button(context.getString(R.string.own_procurement_ui_vendor_quotation_record)) { showQuotationDialog(rfq) }, spaced())
             }
             details.addView(panel, spaced())
         }
         state.purchaseOrderDetail?.let { po ->
             val panel = card()
-            panel.addView(label("Purchase Order ${po.purchaseOrderNumber} • ${po.status}", 15f, INK, true))
-            panel.addView(label("Vendor: ${po.vendorName} • Subtotal ৳ ${po.subtotal.toPlainString()}", 12f, MUTED))
+            panel.addView(label(context.getString(R.string.own_procurement_ui_po_title, po.purchaseOrderNumber, procurementStatusLabel(po.status)), 15f, INK, true))
+            panel.addView(label(context.getString(R.string.own_procurement_ui_vendor_subtotal, po.vendorName, po.subtotal.toPlainString()), 12f, MUTED))
             po.items.forEach { line ->
                 panel.addView(label(
-                    "${line.productTitle} • Ordered ${line.orderedQuantity} • Received ${line.receivedQuantity} • Outstanding ${line.outstandingQuantity}",
+                    context.getString(R.string.own_procurement_ui_po_line, line.productTitle, line.orderedQuantity, line.receivedQuantity, line.outstandingQuantity),
                     12f, MUTED
                 ))
             }
             if (po.items.any { it.outstandingQuantity > 0 }) {
-                panel.addView(button("Goods receive / GRN তৈরি করুন") { showReceiveDialog(po) }, spaced())
+                panel.addView(button(context.getString(R.string.own_procurement_ui_goods_receive)) { showReceiveDialog(po) }, spaced())
             }
-            panel.addView(button("Supplier invoice register করুন") { showInvoiceRegisterDialog(po) }, spaced())
+            panel.addView(button(context.getString(R.string.own_procurement_ui_register_invoice)) { showInvoiceRegisterDialog(po) }, spaced())
             details.addView(panel, spaced())
         }
         state.goodsReceiptDetail?.let { grn ->
             val panel = card()
-            panel.addView(label("GRN ${grn.grnNumber} • ${grn.status}", 15f, INK, true))
+            panel.addView(label(context.getString(R.string.own_procurement_ui_grn_title, grn.grnNumber, procurementStatusLabel(grn.status)), 15f, INK, true))
             grn.items.forEach { line ->
                 panel.addView(label(
-                    "${line.productTitle} • Received ${line.receivedQuantity} • Accepted ${line.acceptedQuantity} • Rejected ${line.rejectedQuantity} • ${line.inspectionStatus}",
+                    context.getString(R.string.own_procurement_ui_grn_line, line.productTitle, line.receivedQuantity, line.acceptedQuantity, line.rejectedQuantity, procurementStatusLabel(line.inspectionStatus)),
                     12f, MUTED
                 ))
             }
             if (grn.status == "inspection_pending") {
-                panel.addView(button("Inspection সম্পন্ন করুন") { showInspectionDialog(grn) }, spaced())
+                panel.addView(button(context.getString(R.string.own_procurement_ui_complete_inspection)) { showInspectionDialog(grn) }, spaced())
             }
             details.addView(panel, spaced())
         }
         state.supplierInvoiceDetail?.let { invoice ->
             val panel = card()
-            panel.addView(label("Invoice ${invoice.invoiceNumber} • ${invoice.status}", 15f, INK, true))
-            panel.addView(label("Vendor: ${invoice.vendorName} • Total ৳ ${invoice.totalAmount.toPlainString()}", 12f, MUTED))
+            panel.addView(label(context.getString(R.string.own_procurement_ui_invoice_title, invoice.invoiceNumber, procurementStatusLabel(invoice.status)), 15f, INK, true))
+            panel.addView(label(context.getString(R.string.own_procurement_ui_invoice_total, invoice.vendorName, invoice.totalAmount.toPlainString()), 12f, MUTED))
             invoice.items.forEach { line ->
                 panel.addView(label(
-                    "${line.productTitle} • Qty ${line.quantity} • ৳ ${line.unitCost.toPlainString()}",
+                    context.getString(R.string.own_procurement_ui_invoice_line, line.productTitle, line.quantity, line.unitCost.toPlainString()),
                     12f, MUTED
                 ))
             }
             if (invoice.status in setOf("matched", "variance", "disputed")) {
-                panel.addView(button("Invoice approve / dispute") { showInvoiceReviewDialog(invoice) }, spaced())
+                panel.addView(button(context.getString(R.string.own_procurement_ui_invoice_review)) { showInvoiceReviewDialog(invoice) }, spaced())
             }
             details.addView(panel, spaced())
         }
 
     private fun showRfqDialog(requisition: OwnPurchaseRequisitionDetail) {
         if (stateVendors.isEmpty()) {
-            status.text = "RFQ তৈরির আগে Active vendor যোগ করুন।"
+            status.text = context.getString(R.string.own_procurement_ui_rfq_vendor_required)
             return
         }
         val selected = BooleanArray(stateVendors.size)
-        val names = stateVendors.map { "${it.legalName} (${it.vendorCode})" }.toTypedArray()
-        val note = input("RFQ notes (optional)")
-        AlertDialog.Builder(context).setTitle("Vendor নির্বাচন করে RFQ তৈরি")
+        val names = stateVendors.map { context.getString(R.string.own_procurement_ui_vendor_picker_name, it.legalName, it.vendorCode) }.toTypedArray()
+        val note = input(context.getString(R.string.own_procurement_ui_rfq_notes_hint))
+        AlertDialog.Builder(context).setTitle(context.getString(R.string.own_procurement_ui_vendor_select_rfq))
             .setMultiChoiceItems(names, selected) { _, which, checked -> selected[which] = checked }
             .setNegativeButton("বাতিল", null)
-            .setPositiveButton("RFQ তৈরি") { _, _ ->
+            .setPositiveButton(context.getString(R.string.own_procurement_ui_create_rfq_confirm)) { _, _ ->
                 val ids = stateVendors.filterIndexed { index, _ -> selected[index] }.map { it.id }
                 actions.createRfq(OwnProcurementRfqDraft(requisition.id, ids))
             }.show()
@@ -250,24 +250,24 @@ class OwnProcurementView(
 
     private fun showReceiveDialog(po: OwnPurchaseOrderDetail) {
         val fields = po.items.filter { it.outstandingQuantity > 0 }.map { line ->
-            line to input("${line.productTitle} • received qty", InputType.TYPE_CLASS_NUMBER)
+            line to input(context.getString(R.string.own_procurement_ui_received_qty_hint, line.productTitle), InputType.TYPE_CLASS_NUMBER)
                 .apply { setText(line.outstandingQuantity.toString()) }
         }
-        val reference = input("Supplier delivery reference")
-        val note = input("Receiving note")
+        val reference = input(context.getString(R.string.own_procurement_ui_supplier_delivery_reference))
+        val note = input(context.getString(R.string.own_procurement_ui_receiving_note))
         val form = LinearLayout(context).apply {
             orientation = LinearLayout.VERTICAL
             setPadding(dp(20), dp(8), dp(20), dp(4))
             fields.forEach { (line, field) ->
-                addView(label("${line.productTitle} • outstanding ${line.outstandingQuantity}", 12f, MUTED))
+                addView(label(context.getString(R.string.own_procurement_ui_outstanding_qty, line.productTitle, line.outstandingQuantity), 12f, MUTED))
                 addView(field, spaced())
             }
             addView(reference, spaced())
             addView(note, spaced())
         }
-        AlertDialog.Builder(context).setTitle("Goods Receipt Note")
+        AlertDialog.Builder(context).setTitle(context.getString(R.string.own_procurement_ui_grn_dialog_title))
             .setView(form).setNegativeButton("বাতিল", null)
-            .setPositiveButton("Receipt সংরক্ষণ") { _, _ ->
+            .setPositiveButton(context.getString(R.string.own_procurement_ui_receipt_save)) { _, _ ->
                 val lines = fields.mapNotNull { (line, field) ->
                     val qty = field.text.toString().toIntOrNull() ?: 0
                     if (qty > 0) OwnProcurementReceiptLineInput(line.id, qty) else null
@@ -285,23 +285,23 @@ class OwnProcurementView(
             setTextColor(INK)
             setPadding(0, dp(10), 0, dp(10))
             setOnClickListener {
-                AlertDialog.Builder(context).setTitle("Invited vendor নির্বাচন")
+                AlertDialog.Builder(context).setTitle(context.getString(R.string.own_procurement_ui_vendor_select_title))
                     .setSingleChoiceItems(rfq.vendors.map { it.legalName }.toTypedArray(), selectedVendor) { dialog, which ->
                         selectedVendor = which
                         text = rfq.vendors[which].legalName
                         dialog.dismiss()
-                    }.setNegativeButton("বন্ধ", null).show()
+                    } .setNegativeButton(context.getString(R.string.own_procurement_ui_close), null).show()
             }
         }
-        val quotationNo = input("Quotation number")
-        val deliveryDays = input("Delivery days", InputType.TYPE_CLASS_NUMBER).apply { setText("0") }
-        val paymentTerms = input("Payment terms")
-        val freight = input("Freight cost", InputType.TYPE_CLASS_NUMBER or InputType.TYPE_NUMBER_FLAG_DECIMAL).apply { setText("0") }
-        val other = input("Other charges", InputType.TYPE_CLASS_NUMBER or InputType.TYPE_NUMBER_FLAG_DECIMAL).apply { setText("0") }
+        val quotationNo = input(context.getString(R.string.own_procurement_ui_quotation_number_hint))
+        val deliveryDays = input(context.getString(R.string.own_procurement_ui_delivery_days_hint), InputType.TYPE_CLASS_NUMBER).apply { setText("0") }
+        val paymentTerms = input(context.getString(R.string.own_procurement_ui_payment_terms_hint))
+        val freight = input(context.getString(R.string.own_procurement_ui_freight_cost_hint), InputType.TYPE_CLASS_NUMBER or InputType.TYPE_NUMBER_FLAG_DECIMAL).apply { setText("0") }
+        val other = input(context.getString(R.string.own_procurement_ui_other_charges_hint), InputType.TYPE_CLASS_NUMBER or InputType.TYPE_NUMBER_FLAG_DECIMAL).apply { setText("0") }
         val lineFields = rfq.items.map { line ->
-            val quantity = input("${line.productTitle} • offered qty (max ${line.approvedQuantity})", InputType.TYPE_CLASS_NUMBER)
+            val quantity = input(context.getString(R.string.own_procurement_ui_offered_qty_hint, line.productTitle, line.approvedQuantity), InputType.TYPE_CLASS_NUMBER)
                 .apply { setText(line.approvedQuantity.toString()) }
-            val cost = input("${line.productTitle} • unit cost", InputType.TYPE_CLASS_NUMBER or InputType.TYPE_NUMBER_FLAG_DECIMAL)
+            val cost = input(context.getString(R.string.own_procurement_ui_unit_cost_hint, line.productTitle), InputType.TYPE_CLASS_NUMBER or InputType.TYPE_NUMBER_FLAG_DECIMAL)
             Triple(line, quantity, cost)
         }
         val form = LinearLayout(context).apply {
@@ -319,9 +319,9 @@ class OwnProcurementView(
                 addView(cost, spaced())
             }
         }
-        AlertDialog.Builder(context).setTitle("Record vendor quotation")
+        AlertDialog.Builder(context).setTitle(context.getString(R.string.own_procurement_ui_record_quotation_title))
             .setView(form).setNegativeButton("বাতিল", null)
-            .setPositiveButton("Quotation সংরক্ষণ") { _, _ ->
+            .setPositiveButton(context.getString(R.string.own_procurement_ui_quotation_save)) { _, _ ->
                 val lines = lineFields.mapNotNull { (line, quantity, cost) ->
                     val qty = quantity.text.toString().toIntOrNull() ?: 0
                     val unitCost = cost.text.toString().toBigDecimalOrNull()
@@ -341,13 +341,13 @@ class OwnProcurementView(
     }
 
     private fun showInvoiceRegisterDialog(po: OwnPurchaseOrderDetail) {
-        val number = input("Supplier invoice number")
-        val invoiceDate = input("Invoice date (YYYY-MM-DD)")
-        val dueDate = input("Due date (YYYY-MM-DD, optional)")
-        val freight = input("Freight cost", InputType.TYPE_CLASS_NUMBER or InputType.TYPE_NUMBER_FLAG_DECIMAL).apply { setText("0") }
-        val tax = input("Tax amount", InputType.TYPE_CLASS_NUMBER or InputType.TYPE_NUMBER_FLAG_DECIMAL).apply { setText("0") }
+        val number = input(context.getString(R.string.own_procurement_ui_invoice_number_hint))
+        val invoiceDate = input(context.getString(R.string.own_procurement_ui_invoice_date_hint))
+        val dueDate = input(context.getString(R.string.own_procurement_ui_due_date_hint))
+        val freight = input(context.getString(R.string.own_procurement_ui_freight_cost_hint), InputType.TYPE_CLASS_NUMBER or InputType.TYPE_NUMBER_FLAG_DECIMAL).apply { setText("0") }
+        val tax = input(context.getString(R.string.own_procurement_ui_tax_amount_hint), InputType.TYPE_CLASS_NUMBER or InputType.TYPE_NUMBER_FLAG_DECIMAL).apply { setText("0") }
         val quantities = po.items.map { line ->
-            line to input("${line.productTitle} • invoice qty", InputType.TYPE_CLASS_NUMBER)
+            line to input(context.getString(R.string.own_procurement_ui_invoice_qty_hint, line.productTitle), InputType.TYPE_CLASS_NUMBER)
                 .apply { setText(line.receivedQuantity.toString()) }
         }
         val form = LinearLayout(context).apply {
@@ -359,13 +359,13 @@ class OwnProcurementView(
             addView(freight, spaced())
             addView(tax, spaced())
             quantities.forEach { (line, field) ->
-                addView(label("${line.productTitle} • PO unit cost ৳ ${line.unitCost.toPlainString()}", 12f, MUTED))
+                addView(label(context.getString(R.string.own_procurement_ui_po_unit_cost, line.productTitle, line.unitCost.toPlainString()), 12f, MUTED))
                 addView(field, spaced())
             }
         }
-        AlertDialog.Builder(context).setTitle("Supplier Invoice")
+        AlertDialog.Builder(context).setTitle(context.getString(R.string.own_procurement_ui_supplier_invoice_title))
             .setView(form).setNegativeButton("বাতিল", null)
-            .setPositiveButton("Three-way match সংরক্ষণ") { _, _ ->
+            .setPositiveButton(context.getString(R.string.own_procurement_ui_three_way_match_save)) { _, _ ->
                 val lines = quantities.mapNotNull { (line, field) ->
                     val qty = field.text.toString().toIntOrNull() ?: 0
                     if (qty > 0) OwnSupplierInvoiceLineInput(
@@ -387,22 +387,22 @@ class OwnProcurementView(
 
     private fun showInspectionDialog(grn: OwnGoodsReceiptDetail) {
         val fields = grn.items.filter { it.inspectionStatus == "pending" }.map { line ->
-            line to input("${line.productTitle} • accepted qty", InputType.TYPE_CLASS_NUMBER)
+            line to input(context.getString(R.string.own_procurement_ui_accepted_qty_hint, line.productTitle), InputType.TYPE_CLASS_NUMBER)
                 .apply { setText(line.receivedQuantity.toString()) }
         }
-        val note = input("Inspection note")
+        val note = input(context.getString(R.string.own_procurement_ui_inspection_note_hint))
         val form = LinearLayout(context).apply {
             orientation = LinearLayout.VERTICAL
             setPadding(dp(20), dp(8), dp(20), dp(4))
             fields.forEach { (line, field) ->
-                addView(label("${line.productTitle} • received ${line.receivedQuantity}", 12f, MUTED))
+                addView(label(context.getString(R.string.own_procurement_ui_received_qty, line.productTitle, line.receivedQuantity), 12f, MUTED))
                 addView(field, spaced())
             }
             addView(note, spaced())
         }
-        AlertDialog.Builder(context).setTitle("Quality inspection")
+        AlertDialog.Builder(context).setTitle(context.getString(R.string.own_procurement_ui_quality_inspection_title))
             .setView(form).setNegativeButton("বাতিল", null)
-            .setPositiveButton("Inspection complete") { _, _ ->
+            .setPositiveButton(context.getString(R.string.own_procurement_ui_inspection_complete)) { _, _ ->
                 val lines = fields.map { (line, field) ->
                     val accepted = field.text.toString().toIntOrNull() ?: 0
                     OwnProcurementInspectionLineInput(
@@ -415,31 +415,31 @@ class OwnProcurementView(
     }
 
     private fun showInvoiceReviewDialog(invoice: OwnSupplierInvoiceDetail) {
-        val reason = input("Approval / dispute reason")
-        AlertDialog.Builder(context).setTitle("Invoice ${invoice.invoiceNumber}")
-            .setMessage("Current match status: ${invoice.status}. Variance approval requires a reason.")
+        val reason = input(context.getString(R.string.own_procurement_ui_invoice_review_reason))
+        AlertDialog.Builder(context).setTitle(context.getString(R.string.own_procurement_ui_invoice_review_title, invoice.invoiceNumber))
+            .setMessage(context.getString(R.string.own_procurement_ui_invoice_match_status, procurementStatusLabel(invoice.status)))
             .setView(reason)
-            .setNegativeButton("Dispute") { _, _ ->
+            .setNegativeButton(context.getString(R.string.own_procurement_ui_dispute)) { _, _ ->
                 actions.reviewInvoice(invoice.id, false, reason.text.toString())
             }
-            .setPositiveButton("Approve") { _, _ ->
+            .setPositiveButton(context.getString(R.string.own_procurement_ui_approve)) { _, _ ->
                 actions.reviewInvoice(invoice.id, true, reason.text.toString())
             }.show()
     }
 
     private fun showVendorDialog() {
-        val legal = input("Legal vendor name")
-        val display = input("Display name (optional)")
-        val contact = input("Contact person")
-        val phone = input("Phone")
-        val email = input("Email", InputType.TYPE_TEXT_VARIATION_EMAIL_ADDRESS)
-        val address = input("Address")
-        val terms = input("Payment terms (days)", InputType.TYPE_CLASS_NUMBER).apply { setText("0") }
-        val lead = input("Lead time (days)", InputType.TYPE_CLASS_NUMBER).apply { setText("0") }
-        val minimum = input("Minimum order value", InputType.TYPE_CLASS_NUMBER or InputType.TYPE_NUMBER_FLAG_DECIMAL).apply { setText("0") }
-        val note = input("Notes (optional)")
+        val legal = input(context.getString(R.string.own_procurement_ui_legal_vendor_name))
+        val display = input(context.getString(R.string.own_procurement_ui_display_name))
+        val contact = input(context.getString(R.string.own_procurement_ui_contact_person))
+        val phone = input(context.getString(R.string.own_procurement_ui_phone))
+        val email = input(context.getString(R.string.own_procurement_ui_email), InputType.TYPE_TEXT_VARIATION_EMAIL_ADDRESS)
+        val address = input(context.getString(R.string.own_procurement_ui_address))
+        val terms = input(context.getString(R.string.own_procurement_ui_payment_terms_days), InputType.TYPE_CLASS_NUMBER).apply { setText("0") }
+        val lead = input(context.getString(R.string.own_procurement_ui_lead_time_days), InputType.TYPE_CLASS_NUMBER).apply { setText("0") }
+        val minimum = input(context.getString(R.string.own_procurement_ui_minimum_order_value), InputType.TYPE_CLASS_NUMBER or InputType.TYPE_NUMBER_FLAG_DECIMAL).apply { setText("0") }
+        val note = input(context.getString(R.string.own_procurement_ui_notes_optional))
         val form = form(listOf(legal, display, contact, phone, email, address, terms, lead, minimum, note))
-        AlertDialog.Builder(context).setTitle("নতুন Own Business Vendor")
+        AlertDialog.Builder(context).setTitle(context.getString(R.string.own_procurement_ui_new_vendor_title))
             .setView(form).setNegativeButton("বাতিল", null)
             .setPositiveButton("সংরক্ষণ") { _, _ ->
                 actions.saveVendor(OwnProcurementVendorDraft(
@@ -459,39 +459,39 @@ class OwnProcurementView(
 
     private fun showRequisitionDialog() {
         if (products.isEmpty()) {
-            status.text = "Requisition তৈরির আগে Own Business-এ পণ্য যোগ করুন।"
+            status.text = context.getString(R.string.own_procurement_ui_requisition_no_products)
             return
         }
         val names = products.map { it.title }.toTypedArray()
         var selected = 0
-        val quantity = input("Requested quantity", InputType.TYPE_CLASS_NUMBER).apply { setText("1") }
-        val reason = input("Purchase reason")
-        val priority = input("Priority: low / normal / high / urgent").apply { setText("normal") }
+        val quantity = input(context.getString(R.string.own_procurement_ui_requested_qty_hint), InputType.TYPE_CLASS_NUMBER).apply { setText("1") }
+        val reason = input(context.getString(R.string.own_procurement_ui_purchase_reason_hint))
+        val priority = input(context.getString(R.string.own_procurement_ui_priority_hint)).apply { setText("normal") }
         val form = LinearLayout(context).apply {
             orientation = LinearLayout.VERTICAL
             setPadding(dp(20), dp(8), dp(20), dp(4))
-            addView(TextView(context).apply { text = "Own Business product"; textSize = 13f; setTextColor(MUTED) })
+            addView(TextView(context).apply { text = context.getString(R.string.own_procurement_ui_own_product_label); textSize = 13f; setTextColor(MUTED) })
             addView(TextView(context).apply {
                 text = names[0]
                 textSize = 15f
                 setTextColor(INK)
                 setPadding(0, dp(10), 0, dp(10))
                 setOnClickListener {
-                    AlertDialog.Builder(context).setTitle("পণ্য নির্বাচন")
+                    AlertDialog.Builder(context).setTitle(context.getString(R.string.own_procurement_ui_select_product_title))
                         .setSingleChoiceItems(names, selected) { dialog, which ->
                             selected = which
                             text = names[which]
                             dialog.dismiss()
-                        }.setNegativeButton("বন্ধ", null).show()
+                        } .setNegativeButton(context.getString(R.string.own_procurement_ui_close), null).show()
                 }
             })
             addView(quantity, spaced())
             addView(reason, spaced())
             addView(priority, spaced())
         }
-        AlertDialog.Builder(context).setTitle("Purchase Requisition")
+        AlertDialog.Builder(context).setTitle(context.getString(R.string.own_procurement_ui_requisition_dialog_title))
             .setView(form).setNegativeButton("বাতিল", null)
-            .setPositiveButton("জমা দিন") { _, _ ->
+            .setPositiveButton(context.getString(R.string.own_procurement_ui_submit)) { _, _ ->
                 val count = quantity.text.toString().toIntOrNull() ?: 0
                 actions.createRequisition(OwnProcurementRequisitionInput(
                     lines = listOf(OwnProcurementLineInput(products[selected].id, count)),
@@ -499,6 +499,25 @@ class OwnProcurementView(
                     priority = priority.text.toString().trim().lowercase()
                 ))
             }.show()
+    }
+
+
+    private fun procurementStatusLabel(value: String): String = when (value) {
+        "submitted", "pending" -> context.getString(R.string.own_procurement_ui_status_pending)
+        "approved" -> context.getString(R.string.own_procurement_ui_status_approved)
+        "rejected" -> context.getString(R.string.own_procurement_ui_status_rejected)
+        "open" -> context.getString(R.string.own_procurement_ui_status_open)
+        "closed" -> context.getString(R.string.own_procurement_ui_status_closed)
+        "partially_received" -> context.getString(R.string.own_procurement_ui_status_partial)
+        "received" -> context.getString(R.string.own_procurement_ui_status_received)
+        "inspection_pending", "pending_inspection" -> context.getString(R.string.own_procurement_ui_status_inspection_pending)
+        "accepted" -> context.getString(R.string.own_procurement_ui_status_accepted)
+        "disputed" -> context.getString(R.string.own_procurement_ui_status_disputed)
+        "matched" -> context.getString(R.string.own_procurement_ui_status_matched)
+        "unmatched" -> context.getString(R.string.own_procurement_ui_status_unmatched)
+        "paid" -> context.getString(R.string.own_procurement_ui_status_paid)
+        "partially_paid" -> context.getString(R.string.own_procurement_ui_status_partially_paid)
+        else -> value.replace('_', ' ').replaceFirstChar { it.uppercase() }
     }
 
     private fun sectionRows(
@@ -510,7 +529,7 @@ class OwnProcurementView(
     ) {
         parent.addView(label(title, 14f, INK, true), spaced())
         if (rows.isEmpty()) {
-            parent.addView(label("কোনো রেকর্ড নেই।", 12f, MUTED))
+            parent.addView(label(context.getString(R.string.own_procurement_ui_no_records), 12f, MUTED))
             return
         }
         rows.forEach { row ->
@@ -520,7 +539,7 @@ class OwnProcurementView(
                 13f, INK, true
             ))
             if (row.description.isNotBlank()) item.addView(label(row.description, 11f, MUTED))
-            if (row.amount > BigDecimal.ZERO) item.addView(label("৳ ${row.amount.toPlainString()}", 12f, MUTED))
+            if (row.amount > BigDecimal.ZERO) item.addView(label(context.getString(R.string.own_procurement_ui_amount, row.amount.toPlainString()), 12f, MUTED))
             item.addView(button(actionLabel) { onOpen(row.id) })
             parent.addView(item, spaced())
         }
@@ -529,7 +548,7 @@ class OwnProcurementView(
     private fun sectionStaticRows(parent: LinearLayout, title: String, rows: List<String>) {
         parent.addView(label(title, 14f, INK, true), spaced())
         if (rows.isEmpty()) {
-            parent.addView(label("কোনো approved payable নেই।", 12f, MUTED))
+            parent.addView(label(context.getString(R.string.own_procurement_ui_no_approved_payables), 12f, MUTED))
         } else {
             rows.forEach { parent.addView(label(it, 12f, MUTED), spaced()) }
         }
