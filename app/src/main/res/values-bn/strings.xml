@@ -1430,4 +1430,19 @@ Collection রেকর্ড: %4$d • Expense রেকর্ড: %5$d • Del
     <string name="own_finance_ui_channel_card">কার্ড</string>
     <string name="own_finance_ui_channel_other">অন্যান্য</string>
     <string name="own_finance_ui_channel_unclassified">অশ্রেণিবদ্ধ</string>
+    <string name="own_finance_ui_cash_opening_summary">শুরুর নগদ: %1$s</string>
+    <string name="own_finance_ui_cash_collections_summary">নগদ আদায়: %1$s</string>
+    <string name="own_finance_ui_cash_refunds_summary">নগদ রিফান্ড: %1$s</string>
+    <string name="own_finance_ui_cash_manual_summary">ম্যানুয়াল নগদ মুভমেন্ট: %1$s</string>
+    <string name="own_finance_ui_cash_expected_summary">প্রত্যাশিত নগদ: %1$s</string>
+    <string name="own_finance_ui_cash_counted_summary">গণনা করা নগদ: %1$s</string>
+    <string name="own_finance_ui_cash_variance_summary">পার্থক্য: %1$s</string>
+    <string name="own_finance_ui_cash_variance_reason_summary">পার্থক্যের কারণ: %1$s</string>
+    <string name="own_finance_ui_cash_unclassified_collection_summary">অশ্রেণিবদ্ধ আদায়: %1$s (%2$d)</string>
+    <string name="own_finance_ui_cash_unclassified_refund_summary">অশ্রেণিবদ্ধ রিফান্ড: %1$s (%2$d)</string>
+    <string name="own_finance_ui_settlement_allocation_hint">%1$s থেকে বরাদ্দ • অর্ডার %2$s • বাকি %3$s</string>
+    <string name="own_finance_ui_settlement_allocation_row">অর্ডার %1$s • %2$s • বাকি %3$s</string>
+    <string name="own_finance_ui_cash_record">রেকর্ড করুন</string>
+    <string name="own_finance_ui_positive_amount_error">সঠিক ধনাত্মক পরিমাণ লিখুন।</string>
+    <string name="own_finance_ui_reason_length_error">৩–৫০০ অক্ষরের মধ্যে কারণ লিখুন।</string>
 </resources>
