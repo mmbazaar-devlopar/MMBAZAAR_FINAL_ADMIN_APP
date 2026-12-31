@@ -5805,3 +5805,26 @@ Build/test/compile/lint/audit/check/verification/runtime execution নিষি�
 - **Blockers:** None recorded.
 - **Next single task:** Apply mutation-safe request generation and cursor capture to Own Reports export history, preserving the newly prepended immutable export audit row when an older in-flight page request completes.
 - **Validation:** No build, compile, test, lint, audit, check, verification, CI/workflow or runtime execution was performed.
+
+
+## 191. Export audit pagination safety during concurrent export creation
+
+- **Updated at:** 2027-01-01 (Asia/Dhaka)
+- **Status:** CODE_WRITTEN_NOT_TESTED
+- **Phase/Epic:** Own Business / Reports & Analytics / Export Audit History.
+- **Blueprint alignment:** Master Blueprint Sections 18, 19.12–19.13 and 40.5 — immutable export audit lineage, stable cursor pagination and consistent mutation snapshots.
+- **Implemented in this batch:**
+  - Export-history requests now capture their cursor and request generation before coroutine execution.
+  - Creating a new export increments the export-history generation, invalidating any older in-flight page response before it can replace or append to the current snapshot.
+  - The newly created immutable audit row remains prepended and deduplicated; the existing continuation cursor is intentionally retained because the new row is newer than the older cursor window.
+  - Superseding export creation clears the obsolete loading flag/error so the history panel can continue pagination without waiting for a discarded request.
+  - Stale success, failure and cancellation responses cannot overwrite the newer export-history state.
+  - Failed first-page loads retain visible rows and disclose staleness; continuation failures do not incorrectly mark already-loaded pages as stale.
+- **Changed files:**
+  - app/src/main/java/com/mmbazaar/admin/feature/ownbusiness/reports/presentation/OwnReportsController.kt
+  - docs/AGENT_PROGRESS_AND_HANDOFF_BN.md
+- **Commit SHAs:** 1e3cb426ae8385b05f9efc5d6725d05944ea5610 (controller); progress handoff commit pending.
+- **UI/UX status:** CODE_WRITTEN_NOT_TESTED. Existing export-history loading/error/stale controls are reused; no build, runtime, visual or automated verification was performed.
+- **Blockers:** None recorded.
+- **Next single task:** Apply request-generation and cursor-snapshot isolation to filtered cleanup-alert pagination so changing filters or acknowledging an alert cannot allow an older in-flight page to overwrite the current alert result set.
+- **Validation:** No build, compile, test, lint, audit, check, verification, CI/workflow or runtime execution was performed.
