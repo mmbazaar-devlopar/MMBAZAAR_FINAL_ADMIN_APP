@@ -14,6 +14,8 @@ import com.mmbazaar.admin.feature.ownbusiness.orders.domain.OwnOrderOperationEve
 import com.mmbazaar.admin.feature.ownbusiness.orders.domain.OwnOrderSlaSnapshot
 import com.mmbazaar.admin.feature.ownbusiness.orders.domain.OwnOrderSlaEvent
 import com.mmbazaar.admin.feature.ownbusiness.orders.domain.OwnOrderSlaQueueRow
+import com.mmbazaar.admin.feature.ownbusiness.orders.domain.OwnOrderBulkOperationJob
+import com.mmbazaar.admin.feature.ownbusiness.orders.domain.OwnOrderBulkOperationRow
 import com.mmbazaar.admin.feature.ownbusiness.orders.domain.OwnOrderStockOperationResult
 import com.mmbazaar.admin.feature.ownbusiness.orders.domain.OwnOrderStockSnapshot
 import com.mmbazaar.admin.feature.ownbusiness.orders.domain.OwnOrderStockReservation
@@ -314,6 +316,64 @@ class SupabaseOwnOrderRepository(
                         beforeStateJson = row.optJSONObject("before_state")?.toString() ?: "{}",
                         afterStateJson = row.optJSONObject("after_state")?.toString() ?: "{}",
                         createdAt = row.optString("created_at")
+                    ))
+                }
+            }
+        )
+    }
+
+    override suspend fun previewOrderBulkOperation(
+        orderIds: List<String>,
+        action: String,
+        payload: Map<String, String>
+    ): OwnOrderBulkOperationJob {
+        require(orderIds.isNotEmpty() && orderIds.size <= 100 && orderIds.distinct().size == orderIds.size)
+        require(action in setOf("assign_to_me", "set_priority", "replace_tags", "add_tags"))
+        val payloadJson = JSONObject().apply { payload.forEach { (key, value) -> put(key, value) } }
+        if (action == "replace_tags" || action == "add_tags") {
+            val tags = payload["tags"].orEmpty().split(",").map(String::trim).filter(String::isNotBlank)
+            payloadJson.put("tags", JSONArray(tags))
+        }
+        val response = gateway.executeAuthenticated(AuthenticatedSupabaseRequest(
+            method = "POST", pathAndQuery = PREVIEW_ORDER_BULK_OPERATION_RPC,
+            body = JSONObject().put("p_order_ids", JSONArray(orderIds))
+                .put("p_action", action).put("p_payload", payloadJson).toString()
+        ))
+        if (response.statusCode !in 200..299) throw SupabaseHttpException(response.statusCode)
+        val jobId = JSONObject(response.body).optString("job_id")
+        return fetchOrderBulkOperation(jobId)
+    }
+
+    override suspend fun applyOrderBulkOperation(jobId: String): OwnOrderBulkOperationJob {
+        require(jobId.isNotBlank())
+        val response = gateway.executeAuthenticated(AuthenticatedSupabaseRequest(
+            method = "POST", pathAndQuery = APPLY_ORDER_BULK_OPERATION_RPC,
+            body = JSONObject().put("p_job_id", jobId).toString()
+        ))
+        if (response.statusCode !in 200..299) throw SupabaseHttpException(response.statusCode)
+        return fetchOrderBulkOperation(jobId)
+    }
+
+    private suspend fun fetchOrderBulkOperation(jobId: String): OwnOrderBulkOperationJob {
+        val response = gateway.executeAuthenticated(AuthenticatedSupabaseRequest(
+            method = "POST", pathAndQuery = GET_ORDER_BULK_OPERATION_RPC,
+            body = JSONObject().put("p_job_id", jobId).toString()
+        ))
+        if (response.statusCode !in 200..299) throw SupabaseHttpException(response.statusCode)
+        val payload = JSONObject(response.body)
+        val rows = payload.optJSONArray("rows") ?: JSONArray()
+        return OwnOrderBulkOperationJob(
+            id = payload.optString("job_id"), action = payload.optString("action"),
+            status = payload.optString("status"), totalRows = payload.optInt("total_rows"),
+            eligibleRows = payload.optInt("eligible_rows"), appliedRows = payload.optInt("applied_rows"),
+            blockedRows = payload.optInt("blocked_rows"), failedRows = payload.optInt("failed_rows"),
+            rows = buildList {
+                for (index in 0 until rows.length()) {
+                    val row = rows.optJSONObject(index) ?: continue
+                    add(OwnOrderBulkOperationRow(
+                        rowNumber = row.optInt("row_number"), orderId = row.optString("order_id"),
+                        status = row.optString("status"), reason = row.optString("reason"),
+                        error = row.optString("error")
                     ))
                 }
             }
@@ -1659,6 +1719,9 @@ class SupabaseOwnOrderRepository(
         const val ESCALATE_ORDER_SLA_RPC = "/rest/v1/rpc/admin_escalate_own_order_sla"
         const val RESOLVE_ORDER_SLA_RPC = "/rest/v1/rpc/admin_resolve_own_order_sla"
         const val ORDER_SLA_QUEUE_RPC = "/rest/v1/rpc/admin_get_own_order_sla_queue"
+        const val PREVIEW_ORDER_BULK_OPERATION_RPC = "/rest/v1/rpc/admin_preview_own_order_bulk_operation"
+        const val APPLY_ORDER_BULK_OPERATION_RPC = "/rest/v1/rpc/admin_apply_own_order_bulk_operation"
+        const val GET_ORDER_BULK_OPERATION_RPC = "/rest/v1/rpc/admin_get_own_order_bulk_operation"
         const val PAGE_SIZE = 500
     }
 }
