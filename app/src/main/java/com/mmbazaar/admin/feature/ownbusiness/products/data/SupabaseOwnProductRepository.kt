@@ -564,7 +564,9 @@ class SupabaseOwnProductRepository(
     override suspend fun createPimImportJob(
         categoryId: String,
         fileName: String,
-        rows: List<OwnProductPimImportCandidate>
+        rows: List<OwnProductPimImportCandidate>,
+        mappingSnapshot: Map<String, String>,
+        identityResolution: List<OwnProductPimImportIdentityMatch>
     ): OwnProductPimImportJob {
         val encoded = encodePimImportRows(categoryId, rows, maxRows = 1000)
         val response = gateway.executeAuthenticated(AuthenticatedSupabaseRequest(
@@ -574,6 +576,29 @@ class SupabaseOwnProductRepository(
         ))
         requireSuccess(response.statusCode)
         val jobId = org.json.JSONObject(response.body).optString("job_id")
+        if (mappingSnapshot.isNotEmpty() && identityResolution.isNotEmpty()) {
+            val mappingJson = org.json.JSONObject().apply {
+                mappingSnapshot.forEach { (header, target) -> put(header, target) }
+            }
+            val evidenceJson = JSONArray().apply {
+                identityResolution.forEach { match ->
+                    put(org.json.JSONObject()
+                        .put("row_number", match.rowNumber)
+                        .put("status", match.status)
+                        .put("product_id", match.productId ?: org.json.JSONObject.NULL)
+                        .put("product_title", match.productTitle ?: org.json.JSONObject.NULL)
+                        .put("match_type", match.matchType ?: org.json.JSONObject.NULL)
+                        .put("candidate_product_ids", JSONArray(match.candidateProductIds)))
+                }
+            }
+            val attached = gateway.executeAuthenticated(AuthenticatedSupabaseRequest(
+                method = "POST", pathAndQuery = ATTACH_OWN_PIM_IMPORT_IDENTITY_SNAPSHOT_RPC_PATH,
+                body = org.json.JSONObject().put("p_job_id", jobId)
+                    .put("p_mapping_snapshot", mappingJson)
+                    .put("p_identity_resolution", evidenceJson).toString()
+            ))
+            requireSuccess(attached.statusCode)
+        }
         return fetchPimImportJobs(categoryId, 100).firstOrNull { it.id == jobId }
             ?: throw IllegalStateException("Created Own PIM import job could not be loaded")
     }
@@ -592,6 +617,18 @@ class SupabaseOwnProductRepository(
         requireSuccess(response.statusCode)
         return fetchPimImportJobs(categoryId, 100).firstOrNull { it.id == jobId }
             ?: throw IllegalStateException("Updated Own PIM import job could not be loaded")
+    }
+
+    override suspend fun correctPimImportJobRow(jobId: String, rowNumber: Int, productId: String) {
+        require(jobId.isNotBlank() && rowNumber > 0 && productId.isNotBlank()) {
+            "Import job, row number and product ID are required"
+        }
+        val response = gateway.executeAuthenticated(AuthenticatedSupabaseRequest(
+            method = "POST", pathAndQuery = CORRECT_OWN_PIM_IMPORT_JOB_ROW_RPC_PATH,
+            body = org.json.JSONObject().put("p_job_id", jobId)
+                .put("p_row_number", rowNumber).put("p_product_id", productId).toString()
+        ))
+        requireSuccess(response.statusCode)
     }
 
     override suspend fun cancelPimImportJob(jobId: String) {
@@ -618,7 +655,13 @@ class SupabaseOwnProductRepository(
                     rowNumber = row.optInt("row_number"),
                     productId = if (row.isNull("product_id")) null else row.optString("product_id"),
                     status = row.optString("status"),
-                    errors = buildList { for (j in 0 until errors.length()) add(errors.optString(j)) }
+                    errors = buildList { for (j in 0 until errors.length()) add(errors.optString(j)) },
+                    identityStatus = if (row.isNull("identity_status")) null else row.optString("identity_status"),
+                    identityMatchType = if (row.isNull("identity_match_type")) null else row.optString("identity_match_type"),
+                    identityCandidateProductIds = buildList {
+                        val candidates = row.optJSONArray("identity_candidate_product_ids") ?: JSONArray()
+                        for (j in 0 until candidates.length()) add(candidates.optString(j))
+                    }
                 ))
             }
         }
@@ -645,7 +688,32 @@ class SupabaseOwnProductRepository(
         savedCount = row.optInt("saved_count"), failedCount = row.optInt("failed_count"),
         lastError = if (row.isNull("last_error")) null else row.optString("last_error"),
         createdAt = row.optString("created_at"),
-        completedAt = if (row.isNull("completed_at")) null else row.optString("completed_at")
+        completedAt = if (row.isNull("completed_at")) null else row.optString("completed_at"),
+        mappingSnapshot = buildMap {
+            val mapping = row.optJSONObject("mapping_snapshot") ?: org.json.JSONObject()
+            val keys = mapping.keys()
+            while (keys.hasNext()) {
+                val key = keys.next()
+                put(key, mapping.optString(key))
+            }
+        },
+        identityMatches = buildList {
+            val evidence = row.optJSONArray("identity_resolution") ?: JSONArray()
+            for (i in 0 until evidence.length()) {
+                val item = evidence.getJSONObject(i)
+                val candidates = item.optJSONArray("candidate_product_ids") ?: JSONArray()
+                add(OwnProductPimImportIdentityMatch(
+                    rowNumber = item.optInt("row_number"),
+                    status = item.optString("status"),
+                    productId = if (item.isNull("product_id")) null else item.optString("product_id"),
+                    productTitle = if (item.isNull("product_title")) null else item.optString("product_title"),
+                    matchType = if (item.isNull("match_type")) null else item.optString("match_type"),
+                    candidateProductIds = buildList {
+                        for (j in 0 until candidates.length()) add(candidates.optString(j))
+                    }
+                ))
+            }
+        }
     )
 
     override suspend fun previewPimImport(
@@ -1025,6 +1093,8 @@ class SupabaseOwnProductRepository(
         const val BULK_FILL_OWN_PIM_ATTRIBUTE_RPC_PATH = "/rest/v1/rpc/admin_bulk_fill_own_pim_attribute"
         const val RESOLVE_OWN_PIM_IMPORT_IDENTIFIERS_RPC_PATH = "/rest/v1/rpc/admin_resolve_own_pim_import_identifiers"
         const val CREATE_OWN_PIM_IMPORT_JOB_RPC_PATH = "/rest/v1/rpc/admin_create_own_pim_import_job"
+        const val ATTACH_OWN_PIM_IMPORT_IDENTITY_SNAPSHOT_RPC_PATH = "/rest/v1/rpc/admin_attach_own_pim_import_identity_snapshot"
+        const val CORRECT_OWN_PIM_IMPORT_JOB_ROW_RPC_PATH = "/rest/v1/rpc/admin_correct_own_pim_import_job_row"
         const val APPLY_OWN_PIM_IMPORT_JOB_BATCH_RPC_PATH = "/rest/v1/rpc/admin_apply_own_pim_import_job_batch"
         const val CANCEL_OWN_PIM_IMPORT_JOB_RPC_PATH = "/rest/v1/rpc/admin_cancel_own_pim_import_job"
         const val LIST_OWN_PIM_IMPORT_JOBS_RPC_PATH = "/rest/v1/rpc/admin_list_own_pim_import_jobs"
