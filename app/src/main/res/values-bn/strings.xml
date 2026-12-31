@@ -1216,4 +1216,33 @@
     <string name="own_orders_ui_outcome_return_to_origin">প্রেরকের কাছে ফেরত</string>
     <string name="own_orders_ui_sla_overdue_status">সময়সীমা অতিক্রান্ত</string>
     <string name="own_orders_ui_sla_not_overdue_status">সময়সীমা অতিক্রান্ত নয়</string>
+    <string name="own_orders_ui_sla_queue_title">SLA সময়সীমা আসন্ন ও অতিক্রান্ত কিউ</string>
+    <string name="own_orders_ui_confirm_action">নিশ্চিত করুন</string>
+    <string name="own_orders_ui_delivery_exception_order">অর্ডার %1$s • %2$s</string>
+    <string name="own_orders_ui_delivery_exception_details">%1$s • %2$s
+চেষ্টা: %3$d • %4$s
+POD সংযুক্তি: %5$s
+%6$s</string>
+    <string name="own_orders_ui_delivery_exception_showing">%2$dটির মধ্যে %1$dটি দেখানো হচ্ছে</string>
+    <string name="own_orders_ui_no_name">নাম উল্লেখ নেই</string>
+    <string name="own_orders_ui_stock_busy">স্টক অপারেশন চলছে…</string>
+    <string name="own_orders_ui_stock_reserve">স্টক সংরক্ষণ করুন</string>
+    <string name="own_orders_ui_operations_assigned">বরাদ্দ: %1$s • অগ্রাধিকার: %2$s • ট্যাগ: %3$s • সংস্করণ %4$d</string>
+    <string name="own_orders_ui_unassigned">বরাদ্দ নয়</string>
+    <string name="own_orders_ui_assign_me">আমাকে বরাদ্দ করুন</string>
+    <string name="own_orders_ui_unassign_me">আমার কাছ থেকে বরাদ্দ বাতিল</string>
+    <string name="own_orders_ui_internal_note_event">অভ্যন্তরীণ নোট • %1$s • %2$s</string>
+    <string name="own_orders_ui_operation_event">%1$s • %2$s • %3$s</string>
+    <string name="own_orders_ui_sla_status_summary">SLA • %1$s • শেষ সময় %2$s • %3$s • escalation L%4$d • সংস্করণ %5$d</string>
+    <string name="own_orders_ui_sla_not_overdue">সময়সীমা অতিক্রান্ত নয়</string>
+    <string name="own_orders_ui_lifecycle_canonical">মূল অবস্থা: %1$s • সংস্করণ %2$d</string>
+    <string name="own_orders_ui_lifecycle_event">%1$s → %2$s • সংস্করণ %3$d • %4$s%5$s</string>
+    <string name="own_orders_ui_event_actor"> • কার্যসম্পাদনকারী …%1$s</string>
+    <string name="own_orders_ui_event_reason">
+কারণ: %1$s</string>
+    <string name="own_orders_ui_stock_availability_row">%1$s: হাতে %2$d • সংরক্ষিত %3$d • ব্যবহারযোগ্য %4$d</string>
+    <string name="own_orders_ui_reservation_row">%1$s × %2$d • %3$s • মেয়াদ: %4$s</string>
+    <string name="own_orders_ui_stock_event_row">%1$s × %2$d • %3$s%4$s</string>
+    <string name="own_orders_ui_operation_error">অপারেশন সমস্যা: %1$s</string>
+    <string name="own_orders_ui_status_start">শুরু</string>
 </resources>
