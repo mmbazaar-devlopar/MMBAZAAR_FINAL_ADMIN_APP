@@ -9,6 +9,56 @@ data class OwnCustomerContact(
     val lastOrderAt: String
 )
 
+data class OwnCustomerAddress(
+    val id: String, val label: String, val recipientName: String, val phone: String,
+    val addressLine: String, val area: String, val city: String, val postalCode: String,
+    val deliveryInstruction: String, val isDefault: Boolean
+)
+
+data class OwnCustomerConsent(
+    val channel: String, val granted: Boolean, val source: String,
+    val evidenceReference: String, val recordedAt: String
+)
+
+data class OwnCustomerProfile(
+    val customerKey: String, val displayName: String, val email: String,
+    val preferredLanguage: String, val notes: String,
+    val phoneVerificationStatus: String, val emailVerificationStatus: String,
+    val addresses: List<OwnCustomerAddress>, val consents: List<OwnCustomerConsent>
+)
+
+data class OwnSupportTicket(
+    val id: String, val ticketNumber: String, val customerKey: String,
+    val orderId: String, val category: String, val priority: String,
+    val subject: String, val description: String, val status: String,
+    val assignedTo: String?, val slaTargetAt: String?, val createdAt: String
+)
+
+data class OwnSupportTicketEvent(
+    val id: String, val eventType: String, val previousStatus: String,
+    val newStatus: String, val reason: String, val createdAt: String
+)
+
+data class OwnSupportTicketDetail(
+    val ticket: OwnSupportTicket, val events: List<OwnSupportTicketEvent>
+)
+
 interface OwnCustomerRepository {
     suspend fun fetchCustomersPage(offset: Int, limit: Int, query: String): List<OwnCustomerContact>
+    suspend fun fetchCustomerProfile(customerKey: String): OwnCustomerProfile
+    suspend fun saveCustomerProfile(customerKey: String, displayName: String, email: String, language: String, notes: String)
+    suspend fun saveCustomerAddress(customerKey: String, address: OwnCustomerAddressDraft): String
+    suspend fun archiveCustomerAddress(addressId: String, reason: String)
+    suspend fun recordCustomerConsent(requestId: String, customerKey: String, channel: String, granted: Boolean, source: String, evidenceReference: String): String
+    suspend fun fetchSupportTickets(status: String, query: String, offset: Int, limit: Int): List<OwnSupportTicket>
+    suspend fun createSupportTicket(customerKey: String, category: String, priority: String, subject: String, description: String, orderId: String, slaTargetAt: String?): String
+    suspend fun updateSupportTicket(id: String, status: String, assignedTo: String?, slaTargetAt: String?, reason: String)
+    suspend fun fetchSupportTicketDetail(id: String): OwnSupportTicketDetail
 }
+
+data class OwnCustomerAddressDraft(
+    val id: String? = null, val label: String = "", val recipientName: String,
+    val phone: String = "", val addressLine: String, val area: String = "",
+    val city: String = "", val postalCode: String = "",
+    val deliveryInstruction: String = "", val isDefault: Boolean = false
+)
