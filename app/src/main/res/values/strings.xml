@@ -2082,4 +2082,6 @@ Actor: %4$s</string>
     <string name="own_reports_export_history_reason">Reason: %1$s</string>
     <string name="own_reports_export_history_hash">SHA-256 prefix: %1$s</string>
     <string name="own_reports_server_export_note">CSV is generated and SHA-256 hashed by the server from a bounded, PII-free core ledger projection. The current stock movement inactivity proxy is shown on screen but is not included in this server export.</string>
+    <string name="own_reports_share_download_link">Share secure download link</string>
+    <string name="own_reports_signed_url_expiry">This signed download link expires in 5 minutes.</string>
 </resources>
