@@ -390,6 +390,8 @@ class OwnReportsView(
                 triage.latestUnacknowledgedRunId?.let { runId ->
                     body.addView(button(context.getString(R.string.own_reports_cleanup_triage_open_latest_run)) {
                         actions.onOpenCleanupRun(runId)
+                    }.apply {
+                        isEnabled = !state.cleanupRunLoading || state.selectedCleanupRunId != runId
                     }, spaced())
                 }
             }
@@ -569,6 +571,8 @@ class OwnReportsView(
                 alert.runId?.let { runId ->
                     body.addView(button(context.getString(R.string.own_reports_cleanup_alert_open_run)) {
                         actions.onOpenCleanupRun(runId)
+                    }.apply {
+                        isEnabled = !state.cleanupRunLoading || state.selectedCleanupRunId != runId
                     }, spaced())
                 }
             }
