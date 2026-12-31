@@ -50,6 +50,36 @@ data class OwnInventoryMovementExport(
     val truncated: Boolean
 )
 
+enum class OwnInventoryReconciliationStatus {
+    ANCHORED_MATCH,
+    STOCK_MISMATCH,
+    NO_ADJUSTMENT_ANCHOR,
+    PURCHASE_AFTER_ANCHOR
+}
+
+data class OwnInventoryReconciliationRow(
+    val productId: String,
+    val productTitle: String,
+    val currentStock: Int,
+    val adjustmentCount: Long,
+    val latestAdjustmentStockAfter: Int?,
+    val latestAdjustmentAt: String?,
+    val purchaseCount: Long,
+    val latestPurchaseAt: String?,
+    val status: OwnInventoryReconciliationStatus,
+    val openingBalanceVerified: Boolean
+)
+
+data class OwnInventoryReconciliation(
+    val productCount: Int,
+    val anchoredMatchCount: Int,
+    val stockMismatchCount: Int,
+    val noAdjustmentAnchorCount: Int,
+    val purchaseAfterAnchorCount: Int,
+    val openingBalanceUnverifiedCount: Int,
+    val products: List<OwnInventoryReconciliationRow>
+)
+
 data class OwnInventorySnapshot(
     val products: List<OwnInventoryProduct>,
     val summary: OwnInventorySummary,
@@ -67,6 +97,7 @@ object OwnInventoryProjection {
 }
 
 interface OwnInventoryRepository {
+    suspend fun fetchReconciliation(): OwnInventoryReconciliation
     suspend fun fetchSnapshot(): OwnInventorySnapshot
     suspend fun fetchMovementsPage(offset: Int, limit: Int): List<OwnInventoryMovement>
     suspend fun fetchProductVariantReferences(productId: String): List<OwnInventoryVariantReference>
