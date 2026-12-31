@@ -7,6 +7,9 @@ import com.mmbazaar.admin.feature.ownbusiness.products.domain.OwnProductMediaAss
 import com.mmbazaar.admin.feature.ownbusiness.products.domain.OwnProductMediaSignedAccess
 import com.mmbazaar.admin.feature.ownbusiness.products.domain.OwnProductPimSnapshot
 import com.mmbazaar.admin.feature.ownbusiness.products.domain.OwnProductAttributeTemplate
+import com.mmbazaar.admin.feature.ownbusiness.products.domain.OwnProductCategory
+import com.mmbazaar.admin.feature.ownbusiness.products.domain.OwnProductPimTemplateImpact
+import com.mmbazaar.admin.feature.ownbusiness.products.domain.OwnProductPimIncompleteProduct
 import com.mmbazaar.admin.feature.ownbusiness.products.domain.OwnProductPimPolicy
 import com.mmbazaar.admin.feature.ownbusiness.products.domain.OwnProductRepository
 import kotlinx.coroutines.CancellationException
@@ -26,7 +29,14 @@ data class OwnProductPimState(
     val message: String? = null,
     val uploadingMediaId: String? = null,
     val lastUpload: OwnProductMediaAssetUploadResult? = null,
-    val openingAssetId: String? = null
+    val openingAssetId: String? = null,
+    val categories: List<OwnProductCategory> = emptyList(),
+    val templateImpact: OwnProductPimTemplateImpact? = null,
+    val incompleteProducts: List<OwnProductPimIncompleteProduct> = emptyList(),
+    val loadingIncomplete: Boolean = false,
+    val incompleteError: String? = null,
+    val incompleteOffset: Int = 0,
+    val incompleteHasMore: Boolean = false
 )
 
 class OwnProductPimController(
@@ -43,9 +53,10 @@ class OwnProductPimController(
         mutableState.value = mutableState.value.copy(productId = productId, snapshot = null, loading = true, error = null, message = null, permissionDenied = false)
         scope.launch {
             try {
+                val categories = runCatching { repository.fetchCategories() }.getOrDefault(emptyList())
                 val snapshot = repository.fetchPimSnapshot(productId)
                 if (request == requestId && mutableState.value.productId == productId) {
-                    mutableState.value = mutableState.value.copy(snapshot = snapshot, loading = false)
+                    mutableState.value = mutableState.value.copy(snapshot = snapshot, categories = categories, loading = false)
                 }
             } catch (cancelled: CancellationException) {
                 if (request == requestId) mutableState.value = mutableState.value.copy(loading = false)
@@ -70,6 +81,40 @@ class OwnProductPimController(
         mutate {
             repository.saveAttributeDefinition(normalized)
             "Attribute definition সংরক্ষিত হয়েছে।"
+        }
+    }
+
+    fun previewTemplateImpact(categoryId: String, requiredAttributeIds: List<String>) {
+        scope.launch {
+            try {
+                val impact = repository.previewTemplateImpact(categoryId, requiredAttributeIds)
+                mutableState.value = mutableState.value.copy(templateImpact = impact, error = null)
+            } catch (failure: Exception) {
+                mutableState.value = mutableState.value.copy(error = failure.message ?: "Template impact preview পাওয়া যায়নি।")
+            }
+        }
+    }
+
+    fun loadIncompleteProducts(categoryId: String, search: String = "", append: Boolean = false) {
+        if (mutableState.value.loadingIncomplete) return
+        val offset = if (append) mutableState.value.incompleteOffset else 0
+        mutableState.value = mutableState.value.copy(loadingIncomplete = true, incompleteError = null)
+        scope.launch {
+            try {
+                val page = repository.fetchIncompleteProducts(categoryId, search, 30, offset)
+                mutableState.value = mutableState.value.copy(
+                    incompleteProducts = if (append) mutableState.value.incompleteProducts + page else page,
+                    loadingIncomplete = false,
+                    incompleteOffset = offset + page.size,
+                    incompleteHasMore = page.size == 30,
+                    incompleteError = null
+                )
+            } catch (failure: Exception) {
+                mutableState.value = mutableState.value.copy(
+                    loadingIncomplete = false,
+                    incompleteError = failure.message ?: "Incomplete product queue লোড করা যায়নি।"
+                )
+            }
         }
     }
 
