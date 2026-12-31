@@ -54,6 +54,7 @@ class OwnProductVariantView(
     private val length = field("Length in cm (optional)", decimal = true)
     private val width = field("Width in cm (optional)", decimal = true)
     private val height = field("Height in cm (optional)", decimal = true)
+    private lateinit var saveButton: Button
     private var editing: OwnProductVariant? = null
     private var productId: String = ""
 
@@ -72,7 +73,8 @@ class OwnProductVariantView(
             sku, barcode, option1Name, option1Value, option2Name, option2Value,
             option3Name, option3Value, unit, price, weight, length, width, height
         ).forEach { editor.addView(it, spaced()) }
-        editor.addView(button("সংরক্ষণ করুন") { save() }, spaced())
+        saveButton = button("সংরক্ষণ করুন") { save() }
+        editor.addView(saveButton, spaced())
         editor.addView(button("বাতিল") { editor.visibility = View.GONE; editing = null }, spaced())
         content.addView(editor, spaced())
         addView(content)
@@ -98,6 +100,8 @@ class OwnProductVariantView(
                 state.success == OwnProductVariantMessage.VERSION_CONFLICT
             ) AdminDesignTokens.Status.error else AdminDesignTokens.light.textSecondary
         )
+        saveButton.isEnabled = !state.isSaving
+        if (state.success == OwnProductVariantMessage.SAVE_SUCCEEDED) editor.visibility = View.GONE
         list.removeAllViews()
         state.variants.forEach { variant ->
             val card = LinearLayout(context).apply {
@@ -177,10 +181,17 @@ class OwnProductVariantView(
             .forEach { (nameField, valueField) ->
                 val name = nameField.text.toString().trim()
                 val value = valueField.text.toString().trim()
-                if (name.isNotEmpty() && value.isNotEmpty()) options[name] = value
+                require(name.isEmpty() == value.isEmpty()) { "Option name এবং value দুটোই দিতে হবে।" }
+                if (name.isNotEmpty()) {
+                    require(name !in options) { "একই option name একাধিকবার দেওয়া যাবে না।" }
+                    options[name] = value
+                }
             }
-        fun decimalOrNull(field: EditText): BigDecimal? =
-            field.text.toString().trim().takeIf(String::isNotEmpty)?.toBigDecimalOrNull()
+        fun decimalOrNull(field: EditText): BigDecimal? {
+            val raw = field.text.toString().trim()
+            if (raw.isEmpty()) return null
+            return raw.toBigDecimalOrNull() ?: throw IllegalArgumentException("সংখ্যার ঘরে সঠিক মান লিখুন।")
+        }
 
         val draft = editing
         val normalized = try {
@@ -205,7 +216,6 @@ class OwnProductVariantView(
             return
         }
         actions.onSave(normalized)
-        editor.visibility = View.GONE
     }
 
     private fun field(hintText: String, decimal: Boolean = false) = EditText(context).apply {
