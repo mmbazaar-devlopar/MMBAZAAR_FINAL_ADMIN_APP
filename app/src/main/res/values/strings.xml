@@ -2084,4 +2084,10 @@ Actor: %4$s</string>
     <string name="own_reports_server_export_note">CSV is generated and SHA-256 hashed by the server from a bounded, PII-free core ledger projection. The current stock movement inactivity proxy is shown on screen but is not included in this server export.</string>
     <string name="own_reports_share_download_link">Share secure download link</string>
     <string name="own_reports_signed_url_expiry">This signed download link expires in 5 minutes.</string>
+    <string name="own_reports_refresh_download_link">Refresh secure download link</string>
+    <string name="own_reports_delivery_history_title">Signed download delivery history (admin only)</string>
+    <string name="own_reports_delivery_history_load">Load delivery history</string>
+    <string name="own_reports_delivery_history_loading">Loading signed delivery events…</string>
+    <string name="own_reports_delivery_history_empty">No delivery events found for this export.</string>
+    <string name="own_reports_delivery_history_entry">Object: %1$s • actor …%2$s • created %3$s • expires %4$s • SHA-256 %5$s</string>
 </resources>
