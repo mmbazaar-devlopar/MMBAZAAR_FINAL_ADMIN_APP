@@ -380,6 +380,21 @@ class SupabaseOwnProcurementRepository(
             }
         }
         val reconciliation = row.optJSONObject("payment_reconciliation") ?: JSONObject()
+        val invoiceSnapshot = row.optJSONObject("invoice_snapshot_reconciliation")?.let { snapshot ->
+            OwnSupplierInvoiceSnapshotReconciliation(
+                state = snapshot.optString("state"),
+                invoiceNumber = snapshot.optString("invoice_number"),
+                vendorName = snapshot.optString("vendor_name"),
+                amount = decimal(snapshot, "amount"),
+                dueDate = snapshot.optString("due_date").takeIf(String::isNotBlank),
+                invoiceDate = snapshot.optString("invoice_date").takeIf(String::isNotBlank),
+                invoiceStatus = snapshot.optString("invoice_status"),
+                invoiceNumberMatches = snapshot.optBoolean("invoice_number_matches"),
+                vendorMatches = snapshot.optBoolean("vendor_matches"),
+                amountMatches = snapshot.optBoolean("amount_matches"),
+                dueDateMatches = snapshot.optBoolean("due_date_matches")
+            )
+        }
         return OwnSupplierPayableDetail(
             payable = payable,
             createdBy = row.optString("created_by"),
@@ -388,7 +403,8 @@ class SupabaseOwnProcurementRepository(
             paymentEventTotal = decimal(reconciliation, "payment_event_total"),
             paymentEventCount = reconciliation.optInt("payment_event_count"),
             paymentEventDelta = decimal(reconciliation, "payment_event_delta"),
-            paymentEventsReconciled = reconciliation.optBoolean("is_reconciled")
+            paymentEventsReconciled = reconciliation.optBoolean("is_reconciled"),
+            invoiceSnapshotReconciliation = invoiceSnapshot
         )
     }
 
