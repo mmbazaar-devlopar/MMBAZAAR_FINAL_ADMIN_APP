@@ -3,6 +3,8 @@ package com.mmbazaar.admin
 import android.app.Activity
 import android.app.AlertDialog
 import android.content.Intent
+import android.content.ClipData
+import android.content.ClipboardManager
 import android.net.Uri
 import android.graphics.Typeface
 import android.os.Bundle
@@ -15,6 +17,7 @@ import android.widget.EditText
 import android.widget.LinearLayout
 import android.widget.ScrollView
 import android.widget.TextView
+import android.widget.Toast
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
@@ -401,6 +404,11 @@ class SettingsControlCenterActivity : ScopedPreferencesActivity() {
                 brandChannelCard("Facebook Page", "Official Facebook presence", profile.facebookUrl)
                 brandChannelCard("YouTube", "Official video channel", profile.youtubeUrl)
                 content.addView(infoCard(
+                    "Share preview",
+                    "MM BAZAAR\\nOfficial website: ${profile.websiteUrl}\\nTikTok: ${profile.tiktokUrl}\\nFacebook: ${profile.facebookUrl}\\nYouTube: ${profile.youtubeUrl}"
+                ), spaced())
+                content.addView(button("Share all official links") { shareBrandPresence(profile) }, spaced())
+                content.addView(infoCard(
                     "Saved profile version",
                     "Version ${profile.version}\nUpdated: ${profile.updatedAt.ifBlank { "Not supplied" }}\nActor: ${profile.updatedBy ?: "Initial owner-provided profile"}"
                 ), spaced())
@@ -421,10 +429,34 @@ class SettingsControlCenterActivity : ScopedPreferencesActivity() {
             addView(label(description, 11f, palette.textSecondary), spaced())
             addView(label(url, 12f, palette.textPrimary), spaced())
             addView(button("Open $titleText") { openBrandChannel(url) }, spaced())
+            addView(button("Copy $titleText link") { copyBrandLink(titleText, url) }, spaced())
         }
         content.addView(card, spaced())
     }
 
+    private fun copyBrandLink(channel: String, value: String) {
+        val uri = runCatching { Uri.parse(value) }.getOrNull() ?: return
+        if (uri.scheme != "https" || uri.host.isNullOrBlank()) return
+        val clipboard = getSystemService(CLIPBOARD_SERVICE) as ClipboardManager
+        clipboard.setPrimaryClip(ClipData.newPlainText("MM BAZAAR " + channel, value))
+        Toast.makeText(this, channel + " link copied", Toast.LENGTH_SHORT).show()
+    }
+
+    private fun shareBrandPresence(profile: com.mmbazaar.admin.feature.settings.data.BrandPresenceProfile) {
+        val message = listOf(
+            "MM BAZAAR official channels",
+            "Website: " + profile.websiteUrl,
+            "TikTok: " + profile.tiktokUrl,
+            "Facebook: " + profile.facebookUrl,
+            "YouTube: " + profile.youtubeUrl
+        ).joinToString("\n")
+        val intent = Intent(Intent.ACTION_SEND).apply {
+            type = "text/plain"
+            putExtra(Intent.EXTRA_SUBJECT, "MM BAZAAR official channels")
+            putExtra(Intent.EXTRA_TEXT, message)
+        }
+        startActivity(Intent.createChooser(intent, "Share MM BAZAAR"))
+    }
     private fun openBrandChannel(value: String) {
         val uri = runCatching { Uri.parse(value) }.getOrNull() ?: return
         if (uri.scheme != "https" || uri.host.isNullOrBlank()) return
