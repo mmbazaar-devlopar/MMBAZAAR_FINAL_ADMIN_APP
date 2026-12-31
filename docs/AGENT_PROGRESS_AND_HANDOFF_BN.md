@@ -2772,3 +2772,27 @@ Blueprint-এ থাকা অন্য feature-ও বাধ্যতামূ�
 - **Remaining/blockers:** RFQ and quotation comparison; PO/GRN detail pagination and read RPCs; explicit invoice variance review/approval and safe payable/finance integration; vendor archive/reactivate; Android controller, state, premium screens, localized resources and app navigation wiring; procurement attachment/evidence handling. No payable was posted automatically by invoice registration.
 - **Next single task:** Continue Own Procurement end-to-end by adding RFQ/quotation and invoice variance approval/payable-safe contract, then wire the new repository into the existing Own Purchase destination with full vendor → requisition → PO → GRN/QC → invoice screens and Bengali/English UI states. Keep accepted-stock posting idempotent and preserve the current simple purchase ledger path.
 - **Validation:** No build, compile, test, lint, audit, check, verification, workflow or runtime execution was performed. Status remains CODE_WRITTEN_NOT_TESTED.
+
+
+## 89. Own Business procurement RFQ/quotation, invoice approval and app integration
+
+- **Status:** CODE_WRITTEN_NOT_TESTED
+- **Timestamp:** 2026-12-31 (Asia/Dhaka)
+- **Phase/Epic:** P1 — Own Business / Blueprint Section 6.1.
+- **কাজ:** Procurement-এর RFQ creation ও invited vendor tracking, quotation line capture, quotation comparison, selected quotation থেকে approved requisition-এর ভিত্তিতে PO award, invoice variance/matched review approval/dispute, PO detail ও GRN inspection detail read RPC যোগ হয়েছে। Android application composition root-এ procurement repository register করা হয়েছে; controller-এ RFQ, quotation, award, invoice review এবং PO/GRN detail load actions যুক্ত হয়েছে। Existing Own Purchase destination থেকে পৃথক Procurement Control Center full-page view খোলা যায়; vendor create এবং purchase requisition submit UI যুক্ত হয়েছে।
+- **Changed/created files:**
+  - supabase/migrations/20261231132000_own_procurement_rfq_quotation_invoice_review.sql
+  - app/src/main/java/com/mmbazaar/admin/feature/ownbusiness/purchases/domain/OwnProcurementContracts.kt
+  - app/src/main/java/com/mmbazaar/admin/feature/ownbusiness/purchases/data/SupabaseOwnProcurementRepository.kt
+  - app/src/main/java/com/mmbazaar/admin/feature/ownbusiness/purchases/presentation/OwnProcurementController.kt
+  - app/src/main/java/com/mmbazaar/admin/feature/ownbusiness/purchases/presentation/OwnProcurementView.kt
+  - app/src/main/java/com/mmbazaar/admin/feature/ownbusiness/purchases/presentation/OwnPurchaseView.kt
+  - app/src/main/java/com/mmbazaar/admin/AdminApplication.kt
+  - app/src/main/java/com/mmbazaar/admin/OwnBusinessWorkspaceActivity.kt
+  - docs/AGENT_PROGRESS_AND_HANDOFF_BN.md
+- **Commits:** 3d7cbfd53dcec344d835c4236c8be1cc47a83aa2; 7bff107a657ebdd553d85d9c4ab5511c9b480a0b; 5ca712a33c66eda1babde0196d42257865d042ec; 4268465485e5a3afddceea2069a746006e99a964; e90d42e5ec9415e70f989ebab99adc858a175e7f; ceeab1b2662774f5220be0c4877d8b53daf44cb3; e3e175d070e5a687b1bd15a362beecb101146ca4; 052ca38e338ef8efbd3c6c14c2ed9246bc287bca; 8d552d8138f5810964fb3184d046c4513cd9bad1.
+- **Do-not-repeat additions:** Do not recreate RFQ/quotation tables, comparison/award RPCs, invoice review RPC, procurement detail RPCs, controller, repository adapter or Control Center entry/view. Continue only missing workflow states and presentation actions.
+- **Screen/action traceability:** Existing Own Purchase screen now opens Procurement Control Center. Vendor create and requisition submit are wired to controller/repository/RPC. The overview displays vendor/requisition/PO/GRN summary. RFQ/quotation capture/comparison/award, PO receipt, GRN inspection, invoice registration/review are available as domain/repository/controller operations but their complete forms and detail action UI are not yet exposed in the view.
+- **Remaining/blockers:** Complete RFQ and quotation forms/comparison UI; requisition line detail and review UI; PO create/detail/receive UI; GRN inspection UI; supplier invoice register/match/review UI; procurement audit timeline and evidence attachments; add bilingual string resources and refined error/empty/offline/loading state mapping; safe payable posting integration with Own Finance after accounting contract is defined. Existing invoice approval records approval/dispute only and intentionally does not create payable or payment.
+- **Next single task:** Finish the Procurement Control Center presentation end-to-end: detail read models and interactive actions for RFQ/quotation, PO receiving, GRN QC, invoice matching/review; add Bengali/English resources and precise permission/error/retry states. Do not repeat backend migrations or simple purchase-ledger implementation.
+- **Validation:** No build, compile, test, lint, audit, check, verification, workflow or runtime execution was performed. Status remains CODE_WRITTEN_NOT_TESTED.
