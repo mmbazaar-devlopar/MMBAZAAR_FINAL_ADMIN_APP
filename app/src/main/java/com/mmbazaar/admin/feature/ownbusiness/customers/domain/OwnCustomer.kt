@@ -1,5 +1,7 @@
 package com.mmbazaar.admin.feature.ownbusiness.customers.domain
 
+import java.math.BigDecimal
+
 data class OwnCustomerContact(
     val customerKey: String,
     val customerName: String,
@@ -81,6 +83,7 @@ interface OwnCustomerRepository {
     suspend fun recordCustomerFeedback(customerKey: String, rating: Int, comment: String, source: String, orderId: String, productId: String): String
     suspend fun reviewCustomerFeedback(id: String, approve: Boolean, reason: String)
     suspend fun fetchCustomerFeedback(status: String = "all"): List<OwnCustomerFeedback>
+    suspend fun fetchCustomerExperienceReport(fromDate: String, toDate: String): OwnCustomerExperienceReport
     suspend fun requestCustomerMerge(sourceKey: String, targetKey: String, reason: String): String
     suspend fun reviewCustomerMerge(id: String, approve: Boolean, reason: String)
     suspend fun fetchCustomerMergeRequests(status: String = "all"): List<OwnCustomerMergeRequest>
@@ -102,6 +105,18 @@ data class OwnCustomerFeedback(
     val id: String, val customerKey: String, val orderId: String,
     val productId: String, val rating: Int, val comment: String,
     val source: String, val status: String, val createdAt: String
+)
+
+data class OwnCustomerExperienceReport(
+    val supportTicketCount: Int,
+    val openSupportTicketCount: Int,
+    val resolvedSupportTicketCount: Int,
+    val overdueSupportTicketCount: Int,
+    val supportStatusCounts: Map<String, Int>,
+    val feedbackCount: Int,
+    val approvedFeedbackCount: Int,
+    val pendingFeedbackCount: Int,
+    val averageApprovedRating: BigDecimal?
 )
 
 data class OwnCustomerMergeRequest(
