@@ -1421,4 +1421,12 @@ This is not customer delivery charge.</string>
     <string name="own_finance_ui_expense_dialog_title">New business expense</string>
     <string name="own_finance_ui_expense_description_required">Enter an expense description.</string>
     <string name="own_finance_ui_expense_title_length">Description must not exceed 240 characters.</string>
+    <string name="own_finance_ui_channel_cash">Cash</string>
+    <string name="own_finance_ui_channel_cod_cash">COD cash</string>
+    <string name="own_finance_ui_channel_cod_courier">COD courier</string>
+    <string name="own_finance_ui_channel_bank">Bank</string>
+    <string name="own_finance_ui_channel_mobile_wallet">Mobile wallet</string>
+    <string name="own_finance_ui_channel_card">Card</string>
+    <string name="own_finance_ui_channel_other">Other</string>
+    <string name="own_finance_ui_channel_unclassified">Unclassified</string>
 </resources>
