@@ -3486,3 +3486,37 @@ Build/test/compile/lint/audit/check/verification/runtime execution নিষি�
 - **Blockers / approvals:** Worker execution requires deployment environment variable `OWN_PIM_RECOMPUTE_WORKER_SECRET` and a trusted scheduler. No external scheduler was provisioned and no job was executed. Existing media scanner also separately requires `OWN_MEDIA_SCANNER_WEBHOOK_SECRET`. No production database or storage operation was performed.
 - **Next single task:** Implement Own PIM queue operations and advanced bulk import: secure scheduler integration/runbook, queue status dashboard with retry/dead-letter controls, per-row repair editor for conflicts, and CSV attribute import preview with row-level validation and atomic/partial commit policy.
 - **Validation:** No build, compile, test, lint, audit, check, verification, CI/workflow or runtime execution was performed. Status remains CODE_WRITTEN_NOT_TESTED.
+
+
+## 113. Own PIM recompute queue operations, failed-job retry ও worker runbook
+
+- **Updated at:** 2026-12-31 19:12 +06:00 (Asia/Dhaka)
+- **Status:** CODE_WRITTEN_NOT_TESTED
+- **Phase/Epic:** Own Business only — PIM / queue operations and operational recovery.
+- **Blueprint alignment:** Sections 3.5, 3.14–3.15 এবং Own-only security/operability requirements।
+- **Implemented in this batch:**
+  - Category-scoped recompute queue list RPC যুক্ত হয়েছে; product title, job reason, status, attempts, lease expiry, error, request/completion timestamps পাওয়া যায়।
+  - Failed job-এর জন্য authenticated Own product permission-checked manual retry RPC যুক্ত হয়েছে; retry attempt counter reset এবং job pending state-এ ফেরে।
+  - PIM UI-তে queue status section, refresh action, job detail/error summary এবং failed-job retry action যুক্ত হয়েছে।
+  - Android queue repository/controller mapping ও retry state flow যুক্ত হয়েছে।
+  - `OWN_PIM_WORKER_OPERATIONS_BN.md` runbook যোগ হয়েছে; worker secret, scanner secret, scheduler request, HMAC payload, scan states, retry ও signed URL safety contract নথিবদ্ধ।
+  - Route screen contract-এ queue dashboard এবং failed-job retry capability যুক্ত হয়েছে।
+- **Changed/created files:**
+  - `supabase/migrations/20261231270000_own_pim_recompute_queue_operations.sql`
+  - `app/src/main/java/com/mmbazaar/admin/feature/ownbusiness/products/domain/OwnProductPim.kt`
+  - `app/src/main/java/com/mmbazaar/admin/feature/ownbusiness/products/domain/OwnProductRepository.kt`
+  - `app/src/main/java/com/mmbazaar/admin/feature/ownbusiness/products/data/SupabaseOwnProductRepository.kt`
+  - `app/src/main/java/com/mmbazaar/admin/feature/ownbusiness/products/presentation/OwnProductPimController.kt`
+  - `app/src/main/java/com/mmbazaar/admin/feature/ownbusiness/products/presentation/OwnProductPimView.kt`
+  - `app/src/main/java/com/mmbazaar/admin/OwnBusinessWorkspaceActivity.kt`
+  - `app/src/main/java/com/mmbazaar/admin/core/navigation/AdminScreenContractRegistry.kt`
+  - `supabase/functions/own-product-pim-recompute-worker/index.ts`
+  - `supabase/config.toml`
+  - `docs/OWN_PIM_WORKER_OPERATIONS_BN.md`
+  - `docs/AGENT_PROGRESS_AND_HANDOFF_BN.md`
+- **Commits:** `931c7e1fc85acb3945088743a8ae2f2e19063232`, `f01c1576d8a978e3a43811562467de944b6039b3`, `e97d31438ca95445eaeba6f9862c66464762f593`, `2166708fb8b1412fd9a164273a055d61b3277f93`, `fa48d6e68d9916381571424476e2ba480f6f03e0`, `d381efab32b084dc2bd63b38c5fc9102922786b7`, `414e8d1e8a2862bb041caf68a2b2f7d6b63bca94`, `194ddde88f4af3a2b4d13b9572f42f45a191f114`, `7f5d40de32b536a19ecba16c040abf1b88c7263d`, `d8168ffe664aadc5a71c79fb571683181c512b81`, `2b6cb9bdb5408cac9b9c810fdebc16ecddd41cb6`, `dc389b52f089e61a9f69187d838b55200872c0fb`, `f0992d1b725e2c3060b1982bc4e043d463fafd52`, `774f02c982e8b39d4756f1783a8377834aca611e`, `96342e2596bf968884f1a3f85081361d0ee4ae95`, `c488833e72924934730c092a58e72bb9a99e43ff`, `10ff42d0055dd7965ef721a362209fddb9b8124f`, `dc70ca04d59153f94f462cc321ff0f0da87729c0`, `551760b10bcf29724b6ca59b85ed89d4be7905e7`, `58cb9afa1234c75f8e992e96fed50e40bbda7efd`, `d7548aff93bb36d40239a82c190c063dedfc1362`, `ae31ae0be4931b8afc3163f8179777742f228ac6`, `2f4ed79651ad6a03b0e2b0bf7cb5cf80085896af`, `aca5aac394d6e16995cb722171d9604e149f5ae1`, `63f5e5f6f8fe2a64186422cce0ec83c010115b46`, `2232d9aac224cb69f1103a6946b34b8faa3ba41c`.
+- **UI/UX status:** PARTIAL_UI_UX. Queue overview and failed retry are connected. Queue status filtering, worker heartbeat/last-run display, per-row repair detail and automated scheduler deployment remain incomplete.
+- **Remaining work:** Configure the trusted scheduler in deployment; add queue status filters and worker heartbeat; add per-product bulk conflict resolution; implement CSV import preview and partial/atomic apply; add queue metrics and alerting.
+- **Blockers / approvals:** Worker Edge Function is ready for authenticated scheduler invocation but no scheduler was provisioned. Required secrets must be set by deployment operator. No worker execution, scanner execution, database migration or production storage operation was performed.
+- **Next single task:** Implement Own PIM CSV import workflow: bounded file reader, column-to-attribute mapping, row-level typed validation preview, duplicate product/SKU detection, per-row conflict reporting, and explicitly selected atomic or partial apply semantics.
+- **Validation:** No build, compile, test, lint, audit, check, verification, CI/workflow or runtime execution was performed. Status remains CODE_WRITTEN_NOT_TESTED.
