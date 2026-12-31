@@ -161,7 +161,7 @@ class OwnOrdersView(
         content.addView(button(context.getString(R.string.own_orders_ui_bulk_priority)) {
             val priorities = arrayOf("low", "normal", "high", "urgent")
             AlertDialog.Builder(context).setTitle(context.getString(R.string.own_orders_ui_bulk_priority_title))
-                .setItems(priorities) { _, index ->
+                .setItems(priorities.map { priorityLabel(it) }.toTypedArray()) { _, index ->
                     requestBulkOperationReason("set_priority", mapOf("priority" to priorities[index]))
                 } .setNegativeButton(context.getString(R.string.common_cancel), null).show()
         }, spaced())
@@ -477,7 +477,7 @@ class OwnOrdersView(
         currentState.slaErrors[order.id]?.let { addView(label(context.getString(R.string.own_orders_ui_sla_error, it), 12f, DANGER)) }
         currentState.slaSnapshots[order.id]?.let { sla ->
             addView(label(
-                context.getString(R.string.own_orders_ui_sla_status_summary, sla.status, sla.dueAt.orEmpty(), context.getString(if (sla.isOverdue) R.string.own_orders_ui_sla_overdue else R.string.own_orders_ui_sla_not_overdue), sla.escalationLevel, sla.version),
+                context.getString(R.string.own_orders_ui_sla_status_summary, slaStatusLabel(sla.status), sla.dueAt.orEmpty(), context.getString(if (sla.isOverdue) R.string.own_orders_ui_sla_overdue else R.string.own_orders_ui_sla_not_overdue), sla.escalationLevel, sla.version),
                 12f, if (sla.isOverdue) DANGER else INK, true
             ))
             addView(button(context.getString(R.string.own_orders_ui_set_sla_target)) { requestSlaTarget(order, sla) })
@@ -794,6 +794,12 @@ class OwnOrdersView(
         "all" -> context.getString(R.string.own_orders_ui_sla_all)
         "due" -> context.getString(R.string.own_orders_ui_sla_due)
         "overdue" -> context.getString(R.string.own_orders_ui_sla_overdue)
+        "resolved" -> context.getString(R.string.own_orders_ui_sla_resolved)
+        else -> value
+    }
+
+    private fun slaStatusLabel(value: String): String = when (value) {
+        "open" -> context.getString(R.string.own_orders_ui_sla_open)
         "resolved" -> context.getString(R.string.own_orders_ui_sla_resolved)
         else -> value
     }
