@@ -5737,3 +5737,26 @@ Build/test/compile/lint/audit/check/verification/runtime execution নিষি�
 - **Blockers:** None recorded.
 - **Next single task:** Add equivalent mutation-safe refresh handling for cleanup history after cleanup acknowledgement/worker activity, including cursor invalidation and clear stale-state messaging without mutating immutable cleanup audit records.
 - **Validation:** No build, compile, test, lint, audit, check, verification, CI/workflow or runtime execution was performed.
+
+
+## 188. Mutation-safe cleanup audit history refresh
+
+- **Updated at:** 2027-01-01 (Asia/Dhaka)
+- **Status:** CODE_WRITTEN_NOT_TESTED
+- **Phase/Epic:** Own Business / Reports & Analytics / Export Cleanup Audit.
+- **Blueprint alignment:** Master Blueprint Sections 18, 19.12–19.13 and 40.5 — immutable cleanup audit lineage, worker-run visibility, cursor safety, retained stale snapshot disclosure.
+- **Implemented in this batch:**
+  - Added a cleanup-history request generation so an older in-flight page response cannot overwrite a newer refresh triggered by a cleanup-related mutation or worker run.
+  - Cleanup-history pagination now captures its cursor and request generation before launching the request; it no longer reads a potentially changed cursor after the coroutine starts.
+  - A successful cleanup-alert acknowledgement triggers a first-page cleanup audit refresh. Audit records are only re-read from the server; the client does not mutate or synthesize immutable cleanup audit rows.
+  - A worker-health refresh compares the last-run identity/status/completion/count fingerprint. When a new worker run is observed, the newest cleanup audit page is refreshed automatically.
+  - Mutation refresh immediately invalidates the old continuation cursor. If refresh fails, existing audit rows remain visible, the stale indicator is retained, and retry starts from the newest page rather than a pre-mutation cursor.
+  - Superseded success, failure and cancellation responses cannot clear or overwrite the active refresh state.
+- **Changed files:**
+  - app/src/main/java/com/mmbazaar/admin/feature/ownbusiness/reports/presentation/OwnReportsController.kt
+  - docs/AGENT_PROGRESS_AND_HANDOFF_BN.md
+- **Commit SHAs:** c1b4941bc4d083e3cdf9655e4732cecfc020ac98 (controller); progress handoff commit pending.
+- **UI/UX status:** CODE_WRITTEN_NOT_TESTED. Existing loading, retry and stale-state components are reused; no build, runtime, visual or automated verification was performed.
+- **Blockers:** None recorded.
+- **Next single task:** Continue Own Reports cleanup operational consistency by making selected cleanup-run detail requests identity-safe, so an older in-flight run detail response cannot replace a more recently selected run, and ensure loading/error state remains scoped to the selected run.
+- **Validation:** No build, compile, test, lint, audit, check, verification, CI/workflow or runtime execution was performed.
