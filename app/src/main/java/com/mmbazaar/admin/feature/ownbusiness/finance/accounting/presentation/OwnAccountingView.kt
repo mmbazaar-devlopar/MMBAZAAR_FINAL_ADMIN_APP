@@ -32,6 +32,7 @@ class OwnAccountingView(context: Context, private val actions: Actions) : Scroll
         fun postJournal(id: String)
         fun reverseJournal(id: String, date: String, reason: String)
         fun openJournal(id: String)
+        fun openExpenseSource(expenseId: String)
         fun loadStatements(asOf: String, from: String, to: String)
         fun loadGeneralLedger(accountId: String, from: String, to: String)
         fun back()
@@ -223,6 +224,54 @@ class OwnAccountingView(context: Context, private val actions: Actions) : Scroll
                 "Period: ${journal.periodId} • Debit ৳ ${journal.debit.toPlainString()} • Credit ৳ ${journal.credit.toPlainString()}",
                 11f, MUTED
             ), spaced())
+            val source = journal.sourceReference
+            card.addView(label(context.getString(R.string.own_accounting_journal_source_heading), 14f, INK, true), spaced())
+            val sourceStatusText = when (source.status) {
+                "linked" -> context.getString(R.string.own_accounting_journal_source_linked)
+                "unresolved" -> context.getString(R.string.own_accounting_journal_source_unresolved)
+                else -> context.getString(R.string.own_accounting_journal_source_missing)
+            }
+            card.addView(label(sourceStatusText, 11f, if (source.status == "linked") MUTED else DANGER))
+            if (source.sourceType.isNotBlank()) {
+                card.addView(label(context.getString(R.string.own_accounting_journal_source_type, source.sourceType), 11f, MUTED))
+            }
+            if (source.sourceId.isNotBlank()) {
+                card.addView(label(context.getString(R.string.own_accounting_journal_source_id, source.sourceId), 10f, MUTED))
+            }
+            if (source.label.isNotBlank()) {
+                card.addView(label(context.getString(R.string.own_accounting_journal_source_record, source.label), 12f, INK, true))
+            }
+            if (source.recordStatus.isNotBlank()) {
+                card.addView(label(context.getString(R.string.own_accounting_journal_source_record_status, source.recordStatus), 11f, MUTED))
+            }
+            source.amount?.let {
+                card.addView(label(context.getString(R.string.own_accounting_journal_source_amount, it.toPlainString()), 11f, MUTED))
+            }
+            if (source.sourceDate.isNotBlank()) {
+                card.addView(label(context.getString(R.string.own_accounting_journal_source_date, source.sourceDate), 11f, MUTED))
+            }
+            if (source.status == "linked" && source.sourceType == "own_expense" && source.recordId.isNotBlank()) {
+                card.addView(button(context.getString(R.string.own_accounting_journal_open_expense)) {
+                    actions.openExpenseSource(source.recordId)
+                }, spaced())
+            }
+            if (journal.relatedJournals.isNotEmpty()) {
+                card.addView(label(context.getString(R.string.own_accounting_journal_related_heading), 14f, INK, true), spaced())
+                journal.relatedJournals.forEach { related ->
+                    val relationLabel = if (related.relationship == "original") {
+                        context.getString(R.string.own_accounting_journal_related_original)
+                    } else {
+                        context.getString(R.string.own_accounting_journal_related_reversal)
+                    }
+                    card.addView(label(
+                        "$relationLabel • ${related.number} • ${related.date} • ${related.status.uppercase()}",
+                        11f, MUTED
+                    ))
+                    card.addView(button(context.getString(R.string.own_accounting_journal_open_related)) {
+                        actions.openJournal(related.id)
+                    }, spaced())
+                }
+            }
             journal.lines.forEach { line ->
                 card.addView(label(
                     "${line.lineNumber}. ${line.accountCode} ${line.accountName} • Dr ${line.debit.toPlainString()} • Cr ${line.credit.toPlainString()}",
@@ -266,6 +315,14 @@ class OwnAccountingView(context: Context, private val actions: Actions) : Scroll
                             context.getString(R.string.own_accounting_journal_audit_reason, event.reason),
                             11f, MUTED
                         ))
+                    }
+                    if (event.relatedJournalId.isNotBlank()) {
+                        eventCard.addView(button(context.getString(
+                            R.string.own_accounting_journal_event_related,
+                            event.relatedJournalNumber.ifBlank { event.relatedJournalId }
+                        )) {
+                            actions.openJournal(event.relatedJournalId)
+                        }, spaced())
                     }
                     card.addView(eventCard, spaced())
                 }
