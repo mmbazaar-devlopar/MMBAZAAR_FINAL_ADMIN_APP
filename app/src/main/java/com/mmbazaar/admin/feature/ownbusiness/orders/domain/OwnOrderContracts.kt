@@ -67,6 +67,24 @@ data class OwnOrderSavedView(
     val updatedAt: String
 )
 
+data class OwnOrderDeliveryException(
+    val shipmentId: String,
+    val orderId: String,
+    val carrier: String,
+    val trackingReference: String,
+    val shipmentStatus: String,
+    val latestOutcome: String,
+    val lastAttemptAt: String,
+    val evidenceAttachmentId: String?,
+    val latestNote: String,
+    val attemptCount: Int
+)
+
+data class OwnOrderDeliveryExceptionPage(
+    val totalCount: Int,
+    val rows: List<OwnOrderDeliveryException>
+)
+
 data class OwnOrderAttachment(
     val id: String,
     val orderId: String,
@@ -576,6 +594,7 @@ interface OwnOrderRepository {
     suspend fun applyOrderBulkOperation(jobId: String): OwnOrderBulkOperationJob
     suspend fun fetchOrderBulkOperation(jobId: String): OwnOrderBulkOperationJob
     suspend fun fetchOrderBulkOperationHistory(limit: Int): List<OwnOrderBulkOperationJob>
+    suspend fun fetchDeliveryExceptions(query: String, outcome: String, offset: Int, limit: Int): OwnOrderDeliveryExceptionPage
     suspend fun exportOrderBulkOperationCsv(jobId: String): String
     suspend fun fetchOrderAttachments(orderId: String): List<OwnOrderAttachment>
     suspend fun uploadOrderAttachment(orderId: String, fileName: String, mimeType: String, bytes: ByteArray): OwnOrderAttachment
