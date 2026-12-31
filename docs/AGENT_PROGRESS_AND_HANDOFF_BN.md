@@ -2737,7 +2737,7 @@ Blueprint-এ থাকা অন্য feature-ও বাধ্যতামূ�
 
 ### 87.14 Next-agent execution queue
 
-1. **প্রথম task — Own Business Purchase/Procurement:** বর্তমান Purchase screen/controller/repository এবং supplier/PO/GRN/QC/invoice backend contract পড়ো। Purchase requisition → RFQ/quotation comparison → PO lifecycle → GRN/QC → three-way invoice match-এর মধ্যে কোন অংশ source-এ আছে তা আলাদা করে, পরবর্তী অসমাপ্ত coherent slice implement করো। Existing Own inventory stock-in/ledger এবং finance payable semantics অক্ষুণ্ণ রাখো।
+1. **বর্তমান task — Own Business Purchase/Procurement continuation:** প্রথম procurement backend batch এখন আছে (Section 88); পরবর্তী agent RFQ/quotation comparison, invoice variance review/approval ও payable posting contract, vendor/PO/GRN detail read models, এবং Android screen/controller/navigation integration সম্পন্ন করবে। Existing simple purchase ledger screen/RPC duplicate করবে না।
 2. পরবর্তী task — Own Business Customer/CRM এবং Support-এর পূর্ণাঙ্গ profile/timeline/ticket/consent flow।
 3. পরবর্তী task — Own Business Finance/Accounting: existing expense, cash drawer, statement, collection ও COD workflows-এর সঙ্গে ledger/COA/journal/receivable/payable/close integration।
 4. পরবর্তী task — Own OMS remaining queue/SLA/bulk/assignment/search/filter এবং delivery/return/replacement gap পূরণ।
@@ -2751,3 +2751,24 @@ Blueprint-এ থাকা অন্য feature-ও বাধ্যতামূ�
 - **Validation:** Documentation-only code writing. কোনো build, test, compile, lint, audit, check, verification বা runtime execution চালানো হয়নি।
 - **Remaining work:** Section 87-এর backlog item-গুলো বাস্তব source/backend contract অনুযায়ী একে একে implement করা; checkbox কেবল বাস্তবে code লেখা ও handoff update-এর পর mark হবে।
 - **Next agent task:** Section 87.14-এর প্রথম task — Own Business Purchase/Procurement-এর বর্তমান implementation inspect করে missing requisition/RFQ/quotation/PO/GRN/QC/three-way invoice match code-এর পরবর্তী coherent slice লেখা। CODE ONLY, main branch only; Master Blueprint অপরিবর্তিত।
+
+
+## 88. Own Business procurement backend foundation and Android contracts
+
+- **Status:** CODE_WRITTEN_NOT_TESTED
+- **Timestamp:** 2026-12-31 (Asia/Dhaka)
+- **Phase/Epic:** P1 — Own Business / Blueprint Section 6.1 Product sourcing & procurement.
+- **কাজ:** Existing simple Own purchase ledger এবং inventory stock-in RPC অক্ষুণ্ণ রেখে পৃথক Own procurement domain foundation যোগ করা হয়েছে। Vendor directory schema, purchase requisition ও line items, review/approval, approved requisition থেকে PO issue, partial goods receipt/GRN, receipt inspection, accepted quantity থেকে Own stock ও canonical inventory purchase ledger-এ atomic stock-in, procurement audit trail এবং procurement overview RPC যোগ হয়েছে। Supplier invoice ও line model এবং PO/accepted-GRN/price ভিত্তিক initial three-way match outcome (matched/variance) যুক্ত হয়েছে। Android-এর জন্য typed procurement contracts এবং authenticated Supabase RPC repository adapter যোগ হয়েছে। Supplier Business-এর vendor/finance records বা ledger reuse করা হয়নি।
+- **Backend capabilities added:** own_business.procurement_vendors, purchase_requisitions, purchase_requisition_items, purchase_orders, purchase_order_items, goods_receipts, goods_receipt_items, supplier_invoices, supplier_invoice_items, procurement_audit; RLS enabled and direct client table access revoked. Mutations use private SECURITY DEFINER functions with permission checks and public SECURITY INVOKER RPC wrappers.
+- **Changed/created files:**
+  - supabase/migrations/20261231130000_own_business_procurement_lifecycle.sql
+  - supabase/migrations/20261231131000_own_procurement_vendor_and_invoice_matching.sql
+  - app/src/main/java/com/mmbazaar/admin/feature/ownbusiness/purchases/domain/OwnProcurementContracts.kt
+  - app/src/main/java/com/mmbazaar/admin/feature/ownbusiness/purchases/data/SupabaseOwnProcurementRepository.kt
+  - docs/AGENT_PROGRESS_AND_HANDOFF_BN.md
+- **Commits:** 2ff0d1b507b748331dea91468cacf9c720732fbb; 00374009bf88564089d6b0dd36561ff30a54872e; 905ca92e47ad52a626f0c3675fb80dd8f6fe46a5; d6bad3c216a537c0b4459bbd01d2cf8cfc5acfce.
+- **Do-not-repeat additions:** Do not recreate the above procurement tables/RPCs/contracts/repository. Extend them for missing RFQ/quotation, detailed read models, variance resolution/approval and payable posting. The pre-existing OwnPurchaseRepository and SupabaseOwnPurchaseRepository remain the simple direct purchase-ledger path; do not replace or duplicate that workflow.
+- **Screen/action traceability:** Backend RPC and typed repository contracts are present. The procurement dashboard, vendor management UI, requisition editor/review UI, PO issue/detail UI, GRN receiving/inspection UI and invoice review UI are not yet wired into the app navigation or presentation layer.
+- **Remaining/blockers:** RFQ and quotation comparison; PO/GRN detail pagination and read RPCs; explicit invoice variance review/approval and safe payable/finance integration; vendor archive/reactivate; Android controller, state, premium screens, localized resources and app navigation wiring; procurement attachment/evidence handling. No payable was posted automatically by invoice registration.
+- **Next single task:** Continue Own Procurement end-to-end by adding RFQ/quotation and invoice variance approval/payable-safe contract, then wire the new repository into the existing Own Purchase destination with full vendor → requisition → PO → GRN/QC → invoice screens and Bengali/English UI states. Keep accepted-stock posting idempotent and preserve the current simple purchase ledger path.
+- **Validation:** No build, compile, test, lint, audit, check, verification, workflow or runtime execution was performed. Status remains CODE_WRITTEN_NOT_TESTED.
