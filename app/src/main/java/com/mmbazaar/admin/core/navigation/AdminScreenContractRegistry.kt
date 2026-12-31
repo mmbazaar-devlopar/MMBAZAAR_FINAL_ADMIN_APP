@@ -144,6 +144,7 @@ internal object AdminScreenContractRegistry {
                 "before_after_attribute_snapshots", "compensation_safety_preview",
                 "guarded_partial_import_compensation", "duplicate_product_detection",
                 "dependency_aware_merge_preview", "soft_merge_audit",
+                "variant_sku_barcode_conflict_diagnostics", "merge_history_browsing",
                 "atomic_partial_import", "row_level_import_errors"),
             "OwnBusinessWorkspaceActivity", "own.products.pim.open", "own.products.pim.access"),
         contract("own.inventory.overview", "own.inventory.overview", "own.inventory",
