@@ -183,7 +183,7 @@ class OwnInventoryView(
 
     private fun csv(value: String): String = "\"" + value.replace("\"", "\"\"") + "\""
 
-    private fun inventoryMessage(message: OwnInventoryMessage): String = context.getString(when (message) {\n        OwnInventoryMessage.MOVEMENT_LOAD_FAILED -> R.string.own_inventory_movement_load_failed\n        OwnInventoryMessage.INVENTORY_LOAD_FAILED -> R.string.own_inventory_load_failed\n        OwnInventoryMessage.LOAD_MORE_MOVEMENTS_FAILED -> R.string.own_inventory_load_more_failed\n        OwnInventoryMessage.ADJUSTMENT_INPUT_REQUIRED -> R.string.own_inventory_adjustment_input_required\n        OwnInventoryMessage.ADJUSTMENT_INVALID -> R.string.own_inventory_adjustment_invalid\n        OwnInventoryMessage.ADJUSTMENT_SAVED -> R.string.own_inventory_adjustment_saved\n        OwnInventoryMessage.ADJUSTMENT_OUTCOME_UNKNOWN -> R.string.own_inventory_adjustment_outcome_unknown\n        OwnInventoryMessage.ADJUSTMENT_FAILED -> R.string.own_inventory_adjustment_failed\n    })\n\n    private fun inventoryMessage(message: OwnInventoryMessage): String = context.getString(when (message) {
+    private fun inventoryMessage(message: OwnInventoryMessage): String = context.getString(when (message) {
         OwnInventoryMessage.MOVEMENT_LOAD_FAILED -> R.string.own_inventory_movement_load_failed
         OwnInventoryMessage.INVENTORY_LOAD_FAILED -> R.string.own_inventory_load_failed
         OwnInventoryMessage.LOAD_MORE_MOVEMENTS_FAILED -> R.string.own_inventory_load_more_failed
