@@ -4392,3 +4392,26 @@ Build/test/compile/lint/audit/check/verification/runtime execution নিষি�
 - **Blockers / approvals:** No inventory stock mutation is performed by export. The product-level ledger remains authoritative; variant references remain identity-only.
 - **Next single task:** Review Own delivery/payment reconciliation backlog for a read-only improvement that does not invent provider or settlement rules; then continue Own Business localization and remaining P1 UX gaps. Do not run build/test/check/audit/verification.
 - **Validation:** No build, compile, test, lint, audit, check, verification, CI/workflow or runtime execution was performed. Status remains CODE_WRITTEN_NOT_TESTED.
+
+
+## 141. Own Finance cash drawer manual cash-in / cash-out UI
+
+- **Updated at:** 2026-12-31 17:22 +06:00 (Asia/Dhaka)
+- **Status:** CODE_WRITTEN_NOT_TESTED
+- **Phase/Epic:** P1 — Own Business / Finance / physical cash drawer.
+- **Blueprint alignment:** Manual cash-in/cash-out movement entry, daily close and physical cash separation.
+- **Implemented in this batch:**
+  - Exposed the existing permission-checked, idempotent cash movement controller action in the Own Finance UI.
+  - Added separate Cash In and Cash Out controls.
+  - Dialog validates a positive decimal amount and a 3–500 character reason before calling the controller.
+  - UI explicitly states that only physical cash drawer movements are recorded; bank/mobile/card receipts are not added to physical cash.
+  - Existing open-session, expected-cash, daily close and variance rules remain authoritative; no settlement or payment ledger mutation was added.
+- **Changed/created files:**
+  - `app/src/main/java/com/mmbazaar/admin/feature/ownbusiness/finance/presentation/OwnFinanceView.kt`
+  - `docs/AGENT_PROGRESS_AND_HANDOFF_BN.md`
+- **Commit:** `6bcfb54b5cf5285543dd9f73aea23c18274cd3f5`
+- **UI/UX status:** PARTIAL_UI_UX. Cash-in and cash-out forms are now accessible from the physical cash drawer section.
+- **Remaining work:** Drawer assignment, supervisor variance approval, cash session export and COD remittance matching. These require role/approval policy and settlement allocation rules before mutation paths are added.
+- **Blockers / approvals:** Cash movement still requires an open drawer and the existing backend idempotency/permission guard; no automatic bank/mobile/card/courier settlement is performed.
+- **Next single task:** Review the Own delivery/payment backlog for a read-only reconciliation view or provider-neutral callback contract that does not post settlement automatically. Keep external provider callbacks and COD remittance posting blocked until provider credentials and reconciliation rules are available. Do not run build/test/check/audit/verification.
+- **Validation:** No build, compile, test, lint, audit, check, verification, CI/workflow or runtime execution was performed. Status remains CODE_WRITTEN_NOT_TESTED.
