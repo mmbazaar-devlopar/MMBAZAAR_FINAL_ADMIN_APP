@@ -70,23 +70,69 @@ Deno.serve(async (req: Request) => {
     .select("id,profit_percent").eq("id", supplierId).single();
   if (supplierError || !supplier) return reply({ error: "ResellHat supplier configuration missing" }, 409);
 
+  const runId = crypto.randomUUID();
+  const { error: runInsertError } = await admin.from("supplier_integration_sync_runs").insert({
+    id: runId,
+    request_id: runId,
+    supplier_id: supplierId,
+    provider_key: "resellhat",
+    operation: "catalogue_sync",
+    status: "running"
+  });
+  if (runInsertError) return reply({ error: "Supplier sync history could not be started; catalogue was not changed" }, 500);
+
+  const finishRun = async (
+    status: "succeeded" | "failed" | "partial",
+    fetchedCount: number,
+    importedCount: number,
+    skippedCount: number,
+    errorCode = "",
+    errorMessage = ""
+  ) => {
+    const { error } = await admin.from("supplier_integration_sync_runs").update({
+      status,
+      fetched_count: Math.max(0, fetchedCount),
+      imported_count: Math.max(0, importedCount),
+      skipped_count: Math.max(0, skippedCount),
+      error_code: errorCode.slice(0, 80),
+      error_message: errorMessage.slice(0, 1000),
+      finished_at: new Date().toISOString()
+    }).eq("id", runId).eq("status", "running");
+    return !error;
+  };
+  const failRun = async (error: string, httpStatus: number, errorCode: string, fetchedCount = 0, importedCount = 0) => {
+    await finishRun(importedCount > 0 ? "partial" : "failed", fetchedCount, importedCount,
+      Math.max(0, fetchedCount - importedCount), errorCode, error);
+    return reply({ error, run_id: runId, imported: importedCount }, httpStatus);
+  };
+
   const all: any[] = [];
   for (let page = 1; page <= 25; page++) {
     const target = new URL(endpoint);
     target.searchParams.set("per_page", "200");
     target.searchParams.set("page", String(page));
-    const response = await fetch(target, {
-      headers: { Authorization: `Bearer ${apiKey}`, Accept: "application/json" },
-      redirect: "error",
-      signal: AbortSignal.timeout(30000)
-    });
-    if (!response.ok) return reply({ error: `ResellHat API HTTP ${response.status}` }, 502);
+    let response: Response;
+    try {
+      response = await fetch(target, {
+        headers: { Authorization: `Bearer ${apiKey}`, Accept: "application/json" },
+        redirect: "error",
+        signal: AbortSignal.timeout(30000)
+      });
+    } catch {
+      return await failRun("ResellHat API request failed or timed out", 502, "provider_unreachable", all.length);
+    }
+    if (!response.ok) return await failRun(`ResellHat API HTTP ${response.status}`, 502, `provider_http_${response.status}`, all.length);
     const type = response.headers.get("content-type") || "";
-    if (!type.toLowerCase().includes("application/json")) return reply({ error: "ResellHat returned non-JSON data" }, 502);
-    const rows = productRows(await response.json());
+    if (!type.toLowerCase().includes("application/json")) {
+      return await failRun("ResellHat returned non-JSON data", 502, "invalid_provider_content_type", all.length);
+    }
+    let rows: any[];
+    try { rows = productRows(await response.json()); } catch {
+      return await failRun("ResellHat returned an unreadable JSON response", 502, "invalid_provider_json", all.length);
+    }
     all.push(...rows);
     if (rows.length < 200) break;
-    if (page === 25) return reply({ error: "API pagination exceeded safe limit; no products were imported" }, 422);
+    if (page === 25) return await failRun("API pagination exceeded safe limit; no products were imported", 422, "pagination_limit_exceeded", all.length);
   }
   // ResellHat does not provide MM BAZAAR-owned inventory. Never read or write supplier stock here.
   const normalized = all.map(row => ({
@@ -101,14 +147,14 @@ Deno.serve(async (req: Request) => {
   })).filter(p => p.externalId && p.title && p.purchase > 0);
   // Some supplier pages can repeat an item; Postgres cannot upsert duplicate conflict keys in one batch.
   const valid = [...new Map(normalized.map(product => [product.externalId, product])).values()];
-  if (!valid.length) return reply({ error: "API-তে কোনো বৈধ পণ্য পাওয়া যায়নি" }, 422);
+  if (!valid.length) return await failRun("API-তে কোনো বৈধ পণ্য পাওয়া যায়নি", 422, "no_valid_products", all.length);
 
   const existing = new Map<string, boolean>();
   for (let i = 0; i < valid.length; i += 100) {
     const ids = valid.slice(i, i + 100).map(p => p.externalId);
     const { data, error } = await admin.from("products").select("supplier_product_id,is_active")
       .eq("supplier_id", supplierId).in("supplier_product_id", ids);
-    if (error) return reply({ error: error.message }, 500);
+    if (error) return await failRun("Existing supplier catalogue could not be loaded", 500, "catalogue_read_failed", all.length);
     for (const row of data || []) existing.set(String(row.supplier_product_id), row.is_active === true);
   }
   const payload = valid.map(p => ({
@@ -123,8 +169,19 @@ Deno.serve(async (req: Request) => {
     const { error } = await admin.from("products").upsert(payload.slice(i, i + 100), {
       onConflict: "supplier_id,supplier_product_id"
     });
-    if (error) return reply({ error: error.message, imported }, 500);
+    if (error) return await failRun("Supplier catalogue import stopped before all batches completed", 500, "catalogue_import_failed", all.length, imported);
     imported += Math.min(100, payload.length - i);
   }
-  return reply({ ok: true, fetched: all.length, imported, message: `${imported}টি পণ্য ResellHat থেকে সিঙ্ক হয়েছে। নতুন পণ্য নিষ্ক্রিয় থাকবে; Admin ক্যাটালগ থেকে বেছে সক্রিয় করবেন।` });
+  const skipped = Math.max(0, all.length - valid.length);
+  const historySaved = await finishRun("succeeded", all.length, imported, skipped);
+  if (!historySaved) {
+    return reply({
+      ok: true, fetched: all.length, imported, skipped, run_id: runId,
+      warning: "Catalogue sync completed but the final history status could not be saved."
+    }, 200);
+  }
+  return reply({
+    ok: true, fetched: all.length, imported, skipped, run_id: runId,
+    message: `${imported}টি পণ্য ResellHat থেকে সিঙ্ক হয়েছে। নতুন পণ্য নিষ্ক্রিয় থাকবে; Admin ক্যাটালগ থেকে বেছে সক্রিয় করবেন।`
+  });
 });
