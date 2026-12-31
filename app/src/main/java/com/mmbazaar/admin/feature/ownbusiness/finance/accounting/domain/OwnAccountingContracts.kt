@@ -118,6 +118,7 @@ interface OwnAccountingRepository {
     suspend fun archiveAccount(accountId: String, reason: String)
     suspend fun fetchPeriods(): List<OwnAccountingPeriod>
     suspend fun fetchPeriodCloseReadiness(): List<OwnAccountingPeriodReadiness>
+    suspend fun fetchPeriodAuditEvents(limit: Int = 300): List<OwnAccountingPeriodAuditEvent>
     suspend fun fetchPeriodReopenRequests(): List<OwnPeriodReopenRequest>
     suspend fun createPeriod(code: String, name: String, startsOn: String, endsOn: String): String
     suspend fun setPeriodLocked(periodId: String, locked: Boolean, reason: String)
@@ -175,4 +176,20 @@ data class OwnAccountingPeriodReadiness(
     val closeBlockerCount: Int,
     val canLock: Boolean,
     val checkedAt: String
+)
+
+/** Append-only audit event for Own Business accounting period lifecycle. */
+data class OwnAccountingPeriodAuditEvent(
+    val id: String,
+    val periodId: String,
+    val periodCode: String,
+    val periodName: String,
+    val eventType: String,
+    val actorId: String,
+    val sourceTable: String,
+    val sourceRecordId: String,
+    val previousStatus: String,
+    val newStatus: String,
+    val reason: String,
+    val occurredAt: String
 )
