@@ -199,6 +199,48 @@ data class OwnStatementDisputeEvidence(
     val linkedAt: String
 )
 
+data class OwnStatementDisputeWorkflowEvent(
+    val id: String,
+    val eventType: String,
+    val actorId: String,
+    val reason: String,
+    val beforeStateJson: String,
+    val afterStateJson: String,
+    val createdAt: String
+)
+
+data class OwnStatementDisputeWorkflowSnapshot(
+    val disputeId: String,
+    val assigneeId: String?,
+    val priority: String,
+    val slaDueAt: String?,
+    val escalationLevel: Int,
+    val version: Long,
+    val events: List<OwnStatementDisputeWorkflowEvent>
+)
+
+data class OwnStatementDisputeQueueItem(
+    val disputeId: String,
+    val importId: String,
+    val statementRowId: String,
+    val collectionId: String?,
+    val disputeType: String,
+    val subject: String,
+    val description: String,
+    val openedAt: String,
+    val status: String,
+    val assigneeId: String?,
+    val priority: String,
+    val slaDueAt: String?,
+    val escalationLevel: Int,
+    val version: Long
+)
+
+data class OwnStatementDisputeQueuePage(
+    val totalCount: Int,
+    val rows: List<OwnStatementDisputeQueueItem>
+)
+
 data class OwnStatementDispute(
     val disputeId: String,
     val importId: String,
@@ -338,6 +380,15 @@ interface OwnExpenseRepository {
     suspend fun fetchStatementEvidenceRetentionPolicy(): OwnStatementEvidenceRetentionPolicy
     suspend fun setStatementEvidenceRetentionPolicy(requestId: String, retentionDays: Int, reason: String)
     suspend fun fetchStatementDisputes(importId: String): List<OwnStatementDispute>
+    suspend fun fetchStatementDisputeQueue(
+        query: String, status: String, disputeType: String, priority: String,
+        slaFilter: String, offset: Int, limit: Int
+    ): OwnStatementDisputeQueuePage
+    suspend fun fetchStatementDisputeWorkflow(disputeId: String): OwnStatementDisputeWorkflowSnapshot
+    suspend fun updateStatementDisputeWorkflow(
+        disputeId: String, assigneeId: String?, assignToMe: Boolean, priority: String?,
+        slaDueAt: String?, setSla: Boolean, escalate: Boolean, expectedVersion: Long, reason: String
+    ): OwnStatementDisputeWorkflowSnapshot
     suspend fun createStatementDispute(requestId: String, importId: String, statementRowId: String, collectionId: String?, disputeType: String, subject: String, description: String)
     suspend fun updateStatementDispute(requestId: String, disputeId: String, expectedStatus: String, newStatus: String, reason: String)
     suspend fun attachStatementDisputeEvidence(requestId: String, disputeId: String, evidenceId: String, note: String)
