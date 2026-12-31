@@ -32,6 +32,7 @@ class OwnReportsView(
         fun onShareExportLink(url: String)
         fun onRefreshExportLink()
         fun onLoadDeliveryHistory(exportId: String)
+        fun onLoadCleanupHistory()
     }
 
     private var fromDate = LocalDate.now().withDayOfMonth(1)
@@ -269,6 +270,31 @@ class OwnReportsView(
                         )
                     ), spaced())
                 }
+            }
+            body.addView(text(context.getString(R.string.own_reports_cleanup_history_title), 15f, true), spaced())
+            body.addView(button(context.getString(R.string.own_reports_cleanup_history_load)) {
+                actions.onLoadCleanupHistory()
+            }.apply { isEnabled = !state.cleanupHistoryLoading }, spaced())
+            if (state.cleanupHistoryLoading) {
+                body.addView(card(context.getString(R.string.own_reports_cleanup_history_loading)), spaced())
+            }
+            state.cleanupHistoryError?.let {
+                body.addView(card(context.getString(R.string.own_reports_export_error, it), warning = true), spaced())
+            }
+            if (!state.cleanupHistoryLoading && state.cleanupHistory.isEmpty()) {
+                body.addView(text(context.getString(R.string.own_reports_cleanup_history_empty), 12f), spaced())
+            }
+            state.cleanupHistory.forEach { cleanup ->
+                body.addView(card(
+                    context.getString(
+                        R.string.own_reports_cleanup_history_entry,
+                        cleanup.cleanupReason,
+                        cleanup.objectPath,
+                        cleanup.cleanedAt,
+                        cleanup.latestDeliveryExpiry,
+                        cleanup.contentSha256.take(12)
+                    )
+                ), spaced())
             }
         }
     }
