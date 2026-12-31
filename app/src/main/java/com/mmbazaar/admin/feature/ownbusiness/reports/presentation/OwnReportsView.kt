@@ -14,6 +14,7 @@ import android.widget.ScrollView
 import android.widget.TextView
 import com.mmbazaar.admin.R
 import com.mmbazaar.admin.feature.ownbusiness.reports.domain.OwnReportsSnapshot
+import org.json.JSONObject
 import java.text.NumberFormat
 import java.time.LocalDate
 import java.util.Locale
@@ -333,7 +334,7 @@ class OwnReportsView(
                         triage.criticalUnacknowledged,
                         triage.warningUnacknowledged
                     ) + "\n" +
-                        context.getString(R.string.own_reports_cleanup_triage_by_type, triage.unacknowledgedByType.toString())
+                        context.getString(R.string.own_reports_cleanup_triage_by_type, cleanupAlertTypeSummary(triage.unacknowledgedByType))
                 ), spaced())
                 triage.latestUnacknowledgedRunId?.let { runId ->
                     body.addView(button(context.getString(R.string.own_reports_cleanup_triage_open_latest_run)) {
@@ -352,8 +353,8 @@ class OwnReportsView(
                     context.getString(
                         R.string.own_reports_cleanup_run_details,
                         run.runId,
-                        run.status,
-                        run.runSource,
+                        cleanupRunStatusLabel(run.status),
+                        cleanupRunSourceLabel(run.runSource),
                         run.startedAt,
                         run.completedAt,
                         run.deletedCount,
@@ -412,11 +413,11 @@ class OwnReportsView(
                 body.addView(card(
                     context.getString(
                         R.string.own_reports_cleanup_alert_entry,
-                        alert.severity,
-                        alert.alertType,
+                        cleanupAlertSeverityLabel(alert.severity),
+                        cleanupAlertTypeLabel(alert.alertType),
                         alert.runId ?: "—",
                         alert.createdAt,
-                        alert.details
+                        cleanupAlertDetailsLabel(alert.details)
                     ) + "\n" + context.getString(
                         R.string.own_reports_cleanup_alert_ack_count,
                         alert.acknowledgementCount
@@ -572,6 +573,48 @@ class OwnReportsView(
         else -> context.getString(R.string.own_reports_status_unknown, value)
     }
 
+
+
+    private fun cleanupAlertTypeSummary(counts: Map<String, Int>): String =
+        counts.entries.sortedBy { it.key }.joinToString(" • ") { (type, count) ->
+            "${cleanupAlertTypeLabel(type)}: $count"
+        }.ifBlank { context.getString(R.string.own_reports_cleanup_alerts_empty) }
+
+    private fun cleanupAlertDetailsLabel(raw: String): String {
+        if (raw.isBlank()) return context.getString(R.string.own_reports_cleanup_details_unavailable)
+        return try {
+            val details = JSONObject(raw)
+            val parts = buildList {
+                details.optString("reason").takeIf(String::isNotBlank)?.let {
+                    add(context.getString(R.string.own_reports_cleanup_details_reason, it))
+                }
+                if (details.has("pending_expired_objects")) {
+                    add(context.getString(
+                        R.string.own_reports_cleanup_details_pending,
+                        details.optInt("pending_expired_objects")
+                    ))
+                }
+                details.optString("error_code").takeIf(String::isNotBlank)?.let { code ->
+                    val message = details.optString("error_message").takeIf(String::isNotBlank)
+                    add(context.getString(
+                        R.string.own_reports_cleanup_details_error,
+                        code,
+                        message ?: context.getString(R.string.own_reports_cleanup_details_no_error_message)
+                    ))
+                }
+                details.optString("last_completed_at").takeIf(String::isNotBlank)?.let {
+                    add(context.getString(R.string.own_reports_cleanup_details_last_completed, it))
+                }
+            }
+            if (parts.isEmpty()) {
+                context.getString(R.string.own_reports_cleanup_details_unknown, raw.take(600))
+            } else {
+                parts.joinToString(" • ")
+            }
+        } catch (_: Exception) {
+            context.getString(R.string.own_reports_cleanup_details_unknown, raw.take(600))
+        }
+    }
 
     private fun cleanupHealthStatusLabel(value: String): String = when (value) {
         "healthy" -> context.getString(R.string.own_reports_cleanup_health_healthy)
