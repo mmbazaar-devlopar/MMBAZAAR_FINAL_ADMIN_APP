@@ -12,6 +12,8 @@ import android.widget.Toast
 import android.widget.LinearLayout
 import android.widget.ScrollView
 import android.widget.TextView
+import android.text.Editable
+import android.text.TextWatcher
 import com.mmbazaar.admin.R
 import com.mmbazaar.admin.feature.ownbusiness.reports.domain.OwnReportsSnapshot
 import org.json.JSONObject
@@ -481,6 +483,9 @@ class OwnReportsView(
             state.cleanupAlertActionError?.let {
                 body.addView(card(context.getString(R.string.own_reports_export_error, it), warning = true), spaced())
             }
+            state.cleanupAlertActionNotice?.let {
+                body.addView(card(context.getString(R.string.own_reports_cleanup_alert_ack_saved), warning = false), spaced())
+            }
             state.cleanupAlerts.forEach { alert ->
                 body.addView(card(
                     context.getString(
@@ -555,25 +560,56 @@ class OwnReportsView(
     }
 
     private fun showCleanupAlertAcknowledgementDialog(alertId: String) {
+        val form = LinearLayout(context).apply {
+            orientation = VERTICAL
+            setPadding(dp(18), dp(8), dp(18), 0)
+        }
+        val label = text(context.getString(R.string.own_reports_cleanup_alert_ack_reason_label), 13f, true)
         val reasonInput = EditText(context).apply {
             hint = context.getString(R.string.own_reports_cleanup_alert_ack_reason_hint)
             setSingleLine(false)
             minLines = 3
             maxLines = 5
+            gravity = Gravity.TOP or Gravity.START
+            inputType = android.text.InputType.TYPE_CLASS_TEXT or
+                android.text.InputType.TYPE_TEXT_FLAG_CAP_SENTENCES or
+                android.text.InputType.TYPE_TEXT_FLAG_MULTI_LINE
         }
-        AlertDialog.Builder(context)
+        val counter = text(context.getString(R.string.own_reports_cleanup_alert_ack_reason_counter, 0, 500), 11f)
+        form.addView(label, LayoutParams(-1, LayoutParams.WRAP_CONTENT).apply { bottomMargin = dp(6) })
+        form.addView(reasonInput, LayoutParams(-1, LayoutParams.WRAP_CONTENT))
+        form.addView(counter, LayoutParams(-1, LayoutParams.WRAP_CONTENT))
+        reasonInput.addTextChangedListener(object : TextWatcher {
+            override fun beforeTextChanged(s: CharSequence?, start: Int, count: Int, after: Int) = Unit
+            override fun onTextChanged(s: CharSequence?, start: Int, before: Int, count: Int) {
+                counter.text = context.getString(
+                    R.string.own_reports_cleanup_alert_ack_reason_counter,
+                    s?.length ?: 0,
+                    500
+                )
+                reasonInput.error = null
+            }
+            override fun afterTextChanged(s: Editable?) = Unit
+        })
+        val dialog = AlertDialog.Builder(context)
             .setTitle(context.getString(R.string.own_reports_cleanup_alert_ack_title))
-            .setView(reasonInput)
+            .setView(form)
             .setNegativeButton(context.getString(R.string.common_cancel), null)
-            .setPositiveButton(context.getString(R.string.own_reports_cleanup_alert_acknowledge)) { _, _ ->
+            .setPositiveButton(context.getString(R.string.own_reports_cleanup_alert_acknowledge), null)
+            .create()
+        dialog.setOnShowListener {
+            dialog.getButton(AlertDialog.BUTTON_POSITIVE).setOnClickListener {
                 val reason = reasonInput.text.toString().trim()
                 if (reason.length !in 3..500) {
-                    Toast.makeText(context, context.getString(R.string.own_reports_cleanup_alert_ack_reason_required), Toast.LENGTH_LONG).show()
+                    reasonInput.error = context.getString(R.string.own_reports_cleanup_alert_ack_reason_required)
+                    reasonInput.requestFocus()
                 } else {
                     actions.onAcknowledgeCleanupAlert(alertId, reason)
+                    dialog.dismiss()
                 }
             }
-            .show()
+        }
+        dialog.show()
     }
 
     private fun showExportReasonDialog() {
