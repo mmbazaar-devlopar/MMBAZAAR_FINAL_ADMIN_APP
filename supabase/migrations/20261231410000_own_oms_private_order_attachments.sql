@@ -49,7 +49,8 @@ create policy own_order_evidence_upload on storage.objects
 for insert to authenticated
 with check(
  bucket_id='own-order-evidence' and private.can_manage_orders()
- and exists(select 1 from own_business.orders o where o.id=split_part(name,'/',1))
+ and exists(select 1 from own_business.order_attachments a
+   where a.object_path=name and a.status='pending' and a.uploaded_by=auth.uid())
 );
 drop policy if exists own_order_evidence_read on storage.objects;
 create policy own_order_evidence_read on storage.objects
@@ -65,8 +66,6 @@ returns trigger language plpgsql
 set search_path=pg_catalog,public,private,own_business,pg_temp
 as $$ begin raise exception 'Own order attachment history is immutable' using errcode='55000'; end $$;
 drop trigger if exists own_order_attachments_immutable on own_business.order_attachments;
-create trigger own_order_attachments_immutable before update or delete on own_business.order_attachments
-for each row execute function private.reject_own_order_attachment_history_mutation();
 drop trigger if exists own_order_attachment_events_immutable on own_business.order_attachment_events;
 create trigger own_order_attachment_events_immutable before update or delete on own_business.order_attachment_events
 for each row execute function private.reject_own_order_attachment_history_mutation();
@@ -111,6 +110,9 @@ begin
  if not found then raise exception 'Uploaded evidence object is missing' using errcode='P0002'; end if;
  if coalesce(v_storage.metadata->>'size','')<>'' and (v_storage.metadata->>'size')::bigint<>v_attachment.byte_size then
    raise exception 'Uploaded evidence size does not match prepared metadata' using errcode='22023';
+ end if;
+ if coalesce(v_storage.metadata->>'mimetype','')<>'' and v_storage.metadata->>'mimetype'<>v_attachment.mime_type then
+   raise exception 'Uploaded evidence MIME does not match prepared metadata' using errcode='22023';
  end if;
  update own_business.order_attachments set status='available',available_at=now()
  where id=p_attachment_id;
