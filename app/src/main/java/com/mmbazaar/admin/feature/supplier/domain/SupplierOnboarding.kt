@@ -69,6 +69,21 @@ data class SupplierIntegrationConfig(
     val lastError: String
 )
 
+data class SupplierIntegrationSyncRun(
+    val id: String,
+    val supplierId: String,
+    val providerKey: String,
+    val operation: String,
+    val status: String,
+    val fetchedCount: Int,
+    val importedCount: Int,
+    val skippedCount: Int,
+    val errorCode: String,
+    val errorMessage: String,
+    val startedAt: String,
+    val finishedAt: String?
+)
+
 data class SupplierPaymentDestination(
     val id: String,
     val supplierId: String,
@@ -111,6 +126,7 @@ interface SupplierOnboardingRepository {
         supplierId: String, providerKey: String, endpointUrl: String,
         authMode: String, secretReference: String, syncEnabled: Boolean, intervalMinutes: Int
     )
+    suspend fun fetchIntegrationSyncRuns(supplierId: String): List<SupplierIntegrationSyncRun>
     suspend fun fetchPaymentDestinations(supplierId: String): List<SupplierPaymentDestination>
     suspend fun reviewPaymentDestination(id: String, decision: String, reason: String)
     suspend fun savePaymentDestination(
