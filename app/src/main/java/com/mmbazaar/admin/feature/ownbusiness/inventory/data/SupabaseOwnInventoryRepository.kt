@@ -4,6 +4,9 @@ import com.mmbazaar.admin.core.auth.AuthenticatedSupabaseRequest
 import com.mmbazaar.admin.core.auth.AuthenticatedSupabaseRestGateway
 import com.mmbazaar.admin.core.auth.SupabaseHttpException
 import com.mmbazaar.admin.feature.ownbusiness.inventory.domain.OwnInventoryProduct
+import com.mmbazaar.admin.feature.ownbusiness.inventory.domain.OwnInventoryReconciliation
+import com.mmbazaar.admin.feature.ownbusiness.inventory.domain.OwnInventoryReconciliationRow
+import com.mmbazaar.admin.feature.ownbusiness.inventory.domain.OwnInventoryReconciliationStatus
 import com.mmbazaar.admin.feature.ownbusiness.inventory.domain.OwnInventoryMovement
 import com.mmbazaar.admin.feature.ownbusiness.inventory.domain.OwnInventoryRepository
 import com.mmbazaar.admin.feature.ownbusiness.inventory.domain.OwnInventorySnapshot
@@ -57,6 +60,54 @@ class SupabaseOwnInventoryRepository(
             stockValue = decimalOrZero(payload, "stock_value")
         )
         return OwnInventorySnapshot(products = products, summary = summary, movements = emptyList())
+    }
+
+    override suspend fun fetchReconciliation(): OwnInventoryReconciliation {
+        val response = gateway.executeAuthenticated(
+            AuthenticatedSupabaseRequest(
+                method = "POST",
+                pathAndQuery = OWN_INVENTORY_RECONCILIATION_RPC_PATH,
+                body = "{}"
+            )
+        )
+        requireSuccess(response.statusCode)
+        val payload = JSONObject(response.body)
+        val rows = payload.optJSONArray("products") ?: JSONArray()
+        val products = buildList {
+            for (index in 0 until rows.length()) {
+                val row = rows.optJSONObject(index) ?: continue
+                val productId = row.optString("product_id").trim()
+                if (productId.isBlank()) continue
+                val status = when (row.optString("reconciliation_status")) {
+                    "anchored_match" -> OwnInventoryReconciliationStatus.ANCHORED_MATCH
+                    "stock_mismatch" -> OwnInventoryReconciliationStatus.STOCK_MISMATCH
+                    "purchase_after_anchor" -> OwnInventoryReconciliationStatus.PURCHASE_AFTER_ANCHOR
+                    else -> OwnInventoryReconciliationStatus.NO_ADJUSTMENT_ANCHOR
+                }
+                add(OwnInventoryReconciliationRow(
+                    productId = productId,
+                    productTitle = row.optString("product_title").trim(),
+                    currentStock = row.optInt("current_stock"),
+                    adjustmentCount = row.optLong("adjustment_count"),
+                    latestAdjustmentStockAfter = if (row.isNull("latest_adjustment_stock_after")) null
+                        else row.optInt("latest_adjustment_stock_after"),
+                    latestAdjustmentAt = row.optString("latest_adjustment_at").takeIf { it.isNotBlank() && it != "null" },
+                    purchaseCount = row.optLong("purchase_count"),
+                    latestPurchaseAt = row.optString("latest_purchase_at").takeIf { it.isNotBlank() && it != "null" },
+                    status = status,
+                    openingBalanceVerified = row.optBoolean("opening_balance_verified", false)
+                ))
+            }
+        }
+        return OwnInventoryReconciliation(
+            productCount = payload.optInt("product_count", products.size),
+            anchoredMatchCount = payload.optInt("anchored_match_count"),
+            stockMismatchCount = payload.optInt("stock_mismatch_count"),
+            noAdjustmentAnchorCount = payload.optInt("no_adjustment_anchor_count"),
+            purchaseAfterAnchorCount = payload.optInt("purchase_after_anchor_count"),
+            openingBalanceUnverifiedCount = payload.optInt("opening_balance_unverified_count", products.size),
+            products = products
+        )
     }
 
     override suspend fun fetchMovementsPage(offset: Int, limit: Int): List<OwnInventoryMovement> {
