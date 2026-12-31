@@ -148,7 +148,7 @@ class OwnOrdersController(
         scope.launch {
             try {
                 val page = repository.fetchOrdersPage(
-                    query = latest.query, status = latest.selectedStatus,
+                    query = current.query, status = current.selectedStatus,
                     offset = offset, limit = PAGE_SIZE
                 )
                 val latest = mutableState.value
