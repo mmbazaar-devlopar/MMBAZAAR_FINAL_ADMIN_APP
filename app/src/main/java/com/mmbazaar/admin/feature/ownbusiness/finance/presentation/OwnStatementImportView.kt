@@ -124,6 +124,7 @@ class OwnStatementImportView(
             13f, MUTED
         ), spaced())
         body.addView(status, spaced())
+        body.addView(retryImportButton, spaced())
         body.addView(text("Settlement channel", 14f, INK, true), spaced())
         body.addView(channel, spaced())
         body.addView(provider, spaced())
@@ -236,6 +237,7 @@ class OwnStatementImportView(
     }
 
     fun render(state: OwnFinanceState) {
+        retryImportButton.visibility = if (state.statementImportRetryAvailable) VISIBLE else GONE
         status.text = when {
             state.statementCollisionSaving -> "Collision decision সংরক্ষণ হচ্ছে…"
             state.statementCollisionError != null -> state.statementCollisionError
