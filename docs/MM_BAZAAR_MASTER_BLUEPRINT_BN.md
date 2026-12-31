@@ -4133,3 +4133,15 @@ Admin App-এ saved destination tap করলে external browser বা compati
 ## 43. Brand Presence settings-এর share preview ও copy actions
 
 Brand Presence settings page-এ current saved Parent profile থেকে generated share preview থাকবে। প্রতিটি channel card থেকে HTTPS-only URL clipboard-এ copy করা যাবে এবং একটি native Android share chooser চারটি বর্তমান official URL একসঙ্গে share করতে পারবে। Preview, copy ও share action-এর source হবে authenticated repository থেকে load করা current profile; duplicate hardcoded URLs রাখা যাবে না। Existing Parent-only `MANAGE_SETTINGS` boundary এবং server-side URL allowlist অপরিবর্তিত থাকবে।
+
+
+## 42. Parent Admin official channel quick access ও sharing
+
+Parent Admin navigation menu-তে `Official website & social channels` entry থাকবে। এটি কেবল `MANAGE_SETTINGS` permission-ধারী authenticated Parent Admin-এর জন্য দৃশ্যমান হবে। Menu থেকে current Parent-owned brand profile authenticated settings repository/RPC দিয়ে load করতে হবে; Android resource, hardcoded second source, Own/Supplier/Reseller data বা stale cache থেকে channel URL নেওয়া যাবে না।
+
+Menu action-এ চারটি channel-এর পৃথক HTTPS-only open action এবং চারটি current public URL-সহ native Android share chooser থাকবে। Profile load ব্যর্থ হলে পুরোনো বা অনুমানভিত্তিক URL দেখানো যাবে না। Parent Admin header identity area-তেও permission-aware shortcut থাকবে। এই flow public URL-এ সীমাবদ্ধ; OAuth, account ownership proof, content publishing, inbox, analytics বা provider API access তৈরি করে না।
+
+
+## 44. Parent Admin branded header shortcut
+
+Parent Admin-এর shared app header-এ brand identity area একটি optional branded shortcut হিসেবে কাজ করবে। Signed-in principal-এর `MANAGE_SETTINGS` permission থাকলেই এটি clickable/focusable হবে এবং official channel quick-access panel খুলবে। Shared header component-এর callback optional থাকবে, যাতে Own, Supplier ও Reseller header behavior অপরিবর্তিত থাকে। এই shortcut sign-in/security flow বা business navigation পরিবর্তন করবে না।

@@ -118,7 +118,7 @@
 - **Changed files:**
   - `app/src/main/java/com/mmbazaar/admin/BusinessSectorActivity.kt`
   - `docs/AGENT_PROGRESS_AND_HANDOFF_BN.md`
-- **Commit SHA:** pending
+- **Commit SHA:** `d63b22c3b540bee55ab80d7fcfa3f4174775d4bd` (implementation batch; subsequent repository method correction recorded in commits `1dacd18b87e99f998d4d411c23631c7f5bfc1370` and `797164a227c15a006e9eb00abed1e06b4655f75e`)
 - **Remaining work:** Refactor each business application's own landing Activity so its first page is its own dashboard and its hamburger drawer exposes only that app's feature routes. Continue applying the semantic design system to feature screens.
 - **Blockers / approvals:** No new business policy introduced. Existing permission mapping was preserved as currently implemented; it may need a dedicated authorization-policy task if the product owner changes the entitlement model.
 - **Next agent task:** Inspect the current Own Business dashboard/workspace entry and its existing feature destinations, then implement the Own Business dashboard-first shell with app-specific hamburger navigation and full-page route destinations. Do not run build/test/check/audit/verification.
@@ -2143,3 +2143,21 @@ Blueprint-এ থাকা অন্য feature-ও বাধ্যতামূ�
 - **Commit SHA:** `bbb1eefa431729220cbfdc19efcc9df9ec5a705e`
 - **Validation:** CODE ONLY per PROJECT_GUIDE.md. No build, compile, test, lint, static analysis, migration execution, database check, runtime check, audit or verification was run.
 - **Next task:** Continue the next unblocked Parent Admin brand-presence enhancement by adding a stable app-level branded entry point that opens the official channels panel, without changing sign-in/security flows or business-app navigation. Use the authenticated brand profile and existing Parent permission boundary.
+
+
+## 69. Parent Admin navigation official channels quick access
+
+- **Updated at:** 2026-12-31
+- **Status:** CODE_WRITTEN_NOT_TESTED
+- **Implemented:**
+  - Added an Official website & social channels entry in the Parent Admin navigation menu, visible only to authenticated principals with `MANAGE_SETTINGS`.
+  - The panel loads the current brand profile from the authenticated Supabase repository and shows Website, TikTok, Facebook Page and YouTube.
+  - Each row opens only a validated HTTPS destination; Share all links launches Android's native text share chooser.
+  - Added a permission-aware branded header shortcut: tapping the Parent Admin identity area opens the same current official channels panel only when the signed-in principal has `MANAGE_SETTINGS`.
+  - No sign-in, session, business-app routing or Own/Supplier/Reseller data flow was changed.
+- **Changed files:**
+  - app/src/main/java/com/mmbazaar/admin/ParentAdminNavigation.kt
+  - app/src/main/java/com/mmbazaar/admin/core/navigation/BusinessAppHeader.kt
+- **Commit SHA:** `6f4488b189ec9750fe6cd68f2bbfdedc67929d13` (navigation panel) and `3ba134fe575793196efb44e854e2602ea9d93662` (header callback; followed by preservation correction `f0a18c9345d8106b4bee7fcf76b39c1076c0adbb)).
+- **Validation:** CODE ONLY. No build, compile, test, lint, static analysis, migration execution, database check, runtime check, audit or verification was run.
+- **Next task:** Continue with the next unblocked Parent Admin brand-presence improvement from the blueprint; preserve current saved profile source, Parent permission boundary and business isolation. Do not claim provider OAuth/API integration.
