@@ -616,7 +616,7 @@
     <string name="own_inventory_filter_adjustments">Stock adjustments</string>
     <string name="own_inventory_filter_from_date">From date (YYYY-MM-DD)</string>
     <string name="own_inventory_filter_to_date">To date (YYYY-MM-DD)</string>
-    <string name="own_inventory_filter_scope_notice">Filters apply only to currently loaded movement rows. Load more to expand the filtered result set.</string>
+    <string name="own_inventory_filter_scope_notice">Search, type and date filters are applied server-side to both paginated history and CSV export.</string>
     <string name="own_inventory_filter_invalid">Enter valid YYYY-MM-DD dates and ensure the start date is not after the end date.</string>
     <string name="own_inventory_movement_history">Stock movement history</string>
     <string name="own_inventory_share_csv">Share history CSV</string>
