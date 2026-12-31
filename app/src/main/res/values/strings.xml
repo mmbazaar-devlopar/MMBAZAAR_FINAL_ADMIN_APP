@@ -2119,4 +2119,13 @@ Actor: %4$s</string>
     <string name="own_reports_cleanup_alert_ack_title">Acknowledge cleanup alert</string>
     <string name="own_reports_cleanup_alert_ack_reason_hint">Enter an operational reason (3–500 characters)</string>
     <string name="own_reports_cleanup_alert_ack_reason_required">Acknowledgement reason must be between 3 and 500 characters.</string>
+    <string name="own_reports_cleanup_triage_title">Cleanup alert triage summary (admin only)</string>
+    <string name="own_reports_cleanup_triage_refresh">Refresh alert triage</string>
+    <string name="own_reports_cleanup_triage_loading">Loading cleanup alert triage…</string>
+    <string name="own_reports_cleanup_triage_counts">Total %1$d • open %2$d • acknowledged %3$d • critical open %4$d • warning open %5$d</string>
+    <string name="own_reports_cleanup_triage_by_type">Open alerts by type: %1$s</string>
+    <string name="own_reports_cleanup_triage_open_latest_run">Open latest unacknowledged cleanup run</string>
+    <string name="own_reports_cleanup_run_loading">Loading cleanup run details…</string>
+    <string name="own_reports_cleanup_run_details">Run %1$s • %2$s • source %3$s • started %4$s • completed %5$s • deleted %6$d • orphaned %7$d • pending %8$d • error %9$s • %10$s</string>
+    <string name="own_reports_cleanup_alert_open_run">View associated cleanup run</string>
 </resources>
