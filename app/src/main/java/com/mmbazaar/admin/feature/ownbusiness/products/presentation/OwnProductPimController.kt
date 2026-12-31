@@ -19,6 +19,8 @@ import com.mmbazaar.admin.feature.ownbusiness.products.data.OwnProductPimCsvRead
 import com.mmbazaar.admin.feature.ownbusiness.products.domain.OwnProductPimPolicy
 import com.mmbazaar.admin.feature.ownbusiness.products.domain.OwnProductRepository
 import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -154,7 +156,7 @@ class OwnProductPimController(
         )
         scope.launch {
             try {
-                val parsed = csvReader.read(bytes)
+                val parsed = withContext(Dispatchers.IO) { csvReader.read(bytes) }
                 val definitions = repository.fetchAttributeDefinitions(categoryId)
                 val definitionKeys = definitions.map(OwnProductAttributeDefinition::key).toSet()
                 val unknownHeaders = parsed.headers.drop(1).filterNot(definitionKeys::contains)
