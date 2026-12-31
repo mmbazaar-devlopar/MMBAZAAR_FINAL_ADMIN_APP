@@ -77,6 +77,7 @@ class OwnBusinessWorkspaceActivity : ScopedPreferencesActivity() {
     private var productVariantView: OwnProductVariantView? = null
     private var productPimView: OwnProductPimView? = null
     private var pendingPimMediaId: String? = null
+    private var pendingPimCsvTemplate: String? = null
     private var inventoryView: OwnInventoryView? = null
     private var purchaseView: OwnPurchaseView? = null
     private var procurementView: OwnProcurementView? = null
@@ -436,6 +437,18 @@ class OwnBusinessWorkspaceActivity : ScopedPreferencesActivity() {
             }
             override fun onConfirmCsvImportMapping(categoryId: String, mapping: Map<String, String>) =
                 productPimController.confirmCsvImportMapping(categoryId, mapping)
+            override fun onExportCsvTemplate(categoryId: String, attributeKeys: List<String>) {
+                val headers = (listOf("product_id", "variant_id", "variant_sku", "variant_barcode") + attributeKeys)
+                    .distinct()
+                pendingPimCsvTemplate = headers.joinToString(",") + "\n" +
+                    headers.joinToString(",") { "" }
+                val intent = Intent(Intent.ACTION_CREATE_DOCUMENT).apply {
+                    addCategory(Intent.CATEGORY_OPENABLE)
+                    type = "text/csv"
+                    putExtra(Intent.EXTRA_TITLE, "own-pim-\${categoryId.take(12)}-template.csv")
+                }
+                startActivityForResult(intent, REQUEST_OWN_PIM_CSV_TEMPLATE)
+            }
             override fun onApplyCsvImport(categoryId: String, mode: String) =
                 productPimController.applyCsvImport(categoryId, mode)
             override fun onOpenCsvImportJob(categoryId: String, jobId: String) =
@@ -1083,6 +1096,22 @@ class OwnBusinessWorkspaceActivity : ScopedPreferencesActivity() {
                     }
                 }
             }
+            REQUEST_OWN_PIM_CSV_TEMPLATE -> {
+                val template = pendingPimCsvTemplate ?: return
+                pendingPimCsvTemplate = null
+                scope.launch {
+                    try {
+                        withContext(Dispatchers.IO) {
+                            contentResolver.openOutputStream(uri, "wt")?.use { output ->
+                                output.write(template.toByteArray(Charsets.UTF_8))
+                            } ?: throw IllegalStateException("CSV template file তৈরি করা যায়নি।")
+                        }
+                        notice.text = "Category CSV template সংরক্ষণ করা হয়েছে।"
+                    } catch (failure: Exception) {
+                        notice.text = failure.message ?: "CSV template সংরক্ষণ করা যায়নি।"
+                    }
+                }
+            }
             REQUEST_OWN_PIM_CSV -> scope.launch {
                 try {
                     val bytes = withContext(Dispatchers.IO) {
@@ -1160,5 +1189,6 @@ class OwnBusinessWorkspaceActivity : ScopedPreferencesActivity() {
         const val REQUEST_PRODUCT_IMAGE = 4107
         const val REQUEST_STATEMENT_CSV = 4108
         const val REQUEST_STATEMENT_EVIDENCE = 4109
+        const val REQUEST_OWN_PIM_CSV_TEMPLATE = 4110
     }
 }
