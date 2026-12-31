@@ -402,6 +402,8 @@ class OwnBusinessWorkspaceActivity : ScopedPreferencesActivity() {
             override fun onLoadCleanupHistory() = reportsController.loadCleanupHistory()
             override fun onLoadCleanupWorkerHealth() = reportsController.loadCleanupWorkerHealth()
             override fun onLoadCleanupAlerts() = reportsController.loadCleanupAlerts()
+            override fun onAcknowledgeCleanupAlert(alertId: String, reason: String) =
+                reportsController.acknowledgeCleanupAlert(alertId, reason)
         }, showAuditHistory)
         reportsView = view
         body.addView(view, fill())
