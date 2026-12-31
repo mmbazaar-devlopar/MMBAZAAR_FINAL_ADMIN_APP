@@ -9,6 +9,18 @@ data class OwnInventoryProduct(
     val purchaseUnitCost: BigDecimal
 )
 
+data class OwnInventoryVariantReference(
+    val variantId: String,
+    val productId: String,
+    val sku: String,
+    val barcode: String?,
+    val optionValues: Map<String, String>,
+    val unit: String,
+    val isActive: Boolean,
+    val version: Int,
+    val updatedAt: String
+)
+
 data class OwnInventorySummary(
     val productCount: Int,
     val stockUnits: Long,
@@ -50,5 +62,6 @@ object OwnInventoryProjection {
 interface OwnInventoryRepository {
     suspend fun fetchSnapshot(): OwnInventorySnapshot
     suspend fun fetchMovementsPage(offset: Int, limit: Int): List<OwnInventoryMovement>
+    suspend fun fetchProductVariantReferences(productId: String): List<OwnInventoryVariantReference>
     suspend fun adjustStock(productId: String, quantityDelta: Int, reason: String): String
 }
