@@ -398,7 +398,8 @@ data class OwnOrderShipment(
     val dispatchedAt: String,
     val deliveredAt: String,
     val deliveryProofReference: String,
-    val receivedBy: String
+    val receivedBy: String,
+    val deliveryProofAttachmentId: String = ""
 )
 
 data class OwnOrderShipmentEvent(
@@ -419,7 +420,8 @@ data class OwnOrderDeliveryAttempt(
     val note: String,
     val reason: String,
     val actorId: String,
-    val attemptedAt: String
+    val attemptedAt: String,
+    val evidenceAttachmentId: String = ""
 )
 
 data class OwnOrderShipmentSnapshot(
