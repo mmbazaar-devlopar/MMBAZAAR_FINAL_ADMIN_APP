@@ -363,6 +363,58 @@ class SupabaseOwnOrderRepository(
         return fetchOrderBulkOperation(jobId)
     }
 
+    override suspend fun fetchOrderBulkOperationHistory(limit: Int): List<OwnOrderBulkOperationJob> {
+        require(limit in 1..100)
+        val response = gateway.executeAuthenticated(AuthenticatedSupabaseRequest(
+            method = "POST", pathAndQuery = LIST_ORDER_BULK_OPERATION_HISTORY_RPC,
+            body = JSONObject().put("p_limit", limit).toString()
+        ))
+        if (response.statusCode !in 200..299) throw SupabaseHttpException(response.statusCode)
+        val rows = JSONArray(response.body)
+        return buildList {
+            for (index in 0 until rows.length()) {
+                val row = rows.optJSONObject(index) ?: continue
+                add(OwnOrderBulkOperationJob(
+                    id = row.optString("job_id"), action = row.optString("action"),
+                    status = row.optString("status"), totalRows = row.optInt("total_rows"),
+                    eligibleRows = row.optInt("eligible_rows"), appliedRows = row.optInt("applied_rows"),
+                    blockedRows = row.optInt("blocked_rows"), failedRows = row.optInt("failed_rows"),
+                    rows = emptyList(), createdAt = row.optString("created_at"),
+                    completedAt = if (row.isNull("completed_at")) null else row.optString("completed_at")
+                ))
+            }
+        }
+    }
+
+    override suspend fun exportOrderBulkOperationCsv(jobId: String): String {
+        require(jobId.isNotBlank())
+        val response = gateway.executeAuthenticated(AuthenticatedSupabaseRequest(
+            method = "POST", pathAndQuery = EXPORT_ORDER_BULK_OPERATION_RPC,
+            body = JSONObject().put("p_job_id", jobId).toString()
+        ))
+        if (response.statusCode !in 200..299) throw SupabaseHttpException(response.statusCode)
+        val payload = JSONObject(response.body)
+        val headers = listOf(
+            "row_number", "order_id", "status", "reason", "error", "before_state", "after_state"
+        )
+        val rows = payload.optJSONArray("rows") ?: JSONArray()
+        val lines = buildList {
+            for (index in 0 until rows.length()) {
+                val row = rows.optJSONObject(index) ?: continue
+                add(listOf(
+                    row.optInt("row_number").toString(), row.optString("order_id"),
+                    row.optString("status"), row.optString("reason"), row.optString("error"),
+                    row.optJSONObject("before_state")?.toString() ?: "{}",
+                    row.optJSONObject("after_state")?.toString() ?: "{}"
+                ).joinToString(",") { csvCell(it) })
+            }
+        }
+        return buildString {
+            appendLine(headers.joinToString(",") { csvCell(it) })
+            lines.forEach(::appendLine)
+        }
+    }
+
     override suspend fun applyOrderBulkOperation(jobId: String): OwnOrderBulkOperationJob {
         require(jobId.isNotBlank())
         val response = gateway.executeAuthenticated(AuthenticatedSupabaseRequest(
@@ -1924,6 +1976,8 @@ class SupabaseOwnOrderRepository(
         const val PREVIEW_ORDER_BULK_OPERATION_RPC = "/rest/v1/rpc/admin_preview_own_order_bulk_operation"
         const val APPLY_ORDER_BULK_OPERATION_RPC = "/rest/v1/rpc/admin_apply_own_order_bulk_operation"
         const val GET_ORDER_BULK_OPERATION_RPC = "/rest/v1/rpc/admin_get_own_order_bulk_operation"
+        const val LIST_ORDER_BULK_OPERATION_HISTORY_RPC = "/rest/v1/rpc/admin_list_own_order_bulk_operations"
+        const val EXPORT_ORDER_BULK_OPERATION_RPC = "/rest/v1/rpc/admin_export_own_order_bulk_operation"
         const val PREPARE_ORDER_ATTACHMENT_RPC = "/rest/v1/rpc/admin_prepare_own_order_attachment"
         const val COMPLETE_ORDER_ATTACHMENT_RPC = "/rest/v1/rpc/admin_complete_own_order_attachment"
         const val LIST_ORDER_ATTACHMENTS_RPC = "/rest/v1/rpc/admin_list_own_order_attachments"
