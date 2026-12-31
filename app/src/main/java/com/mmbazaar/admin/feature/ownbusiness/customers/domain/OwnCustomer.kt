@@ -84,6 +84,7 @@ interface OwnCustomerRepository {
     suspend fun reviewCustomerFeedback(id: String, approve: Boolean, reason: String)
     suspend fun fetchCustomerFeedback(status: String = "all"): List<OwnCustomerFeedback>
     suspend fun fetchCustomerExperienceReport(fromDate: String, toDate: String): OwnCustomerExperienceReport
+    suspend fun fetchCustomerReturnReport(fromDate: String, toDate: String): OwnCustomerReturnReport
     suspend fun requestCustomerMerge(sourceKey: String, targetKey: String, reason: String): String
     suspend fun reviewCustomerMerge(id: String, approve: Boolean, reason: String)
     suspend fun fetchCustomerMergeRequests(status: String = "all"): List<OwnCustomerMergeRequest>
@@ -117,6 +118,20 @@ data class OwnCustomerExperienceReport(
     val approvedFeedbackCount: Int,
     val pendingFeedbackCount: Int,
     val averageApprovedRating: BigDecimal?
+)
+
+data class OwnCustomerReturnReport(
+    val returnCount: Int,
+    val returnItemCount: Int,
+    val returnedUnits: Long,
+    val pendingQcUnitsForPeriodReturns: Long,
+    val qcItemCount: Int,
+    val acceptedQcUnits: Long,
+    val rejectedQcUnits: Long,
+    val refundCount: Int,
+    val actualRefundAmount: BigDecimal,
+    val restockReceiptCount: Int,
+    val restockedUnits: Long
 )
 
 data class OwnCustomerMergeRequest(
