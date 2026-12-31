@@ -333,21 +333,28 @@ MM BAZAAR-এর কোনো page, screen, form, dialog, sheet, card, table, ch
 - Duplicate/stale handoff নির্দেশকে historical হিসেবে চিহ্নিত করে একটিমাত্র current Next task রাখা।
 - কোনো নতুন parallel progress document বা competing backlog নয়।
 
-**Phase B — Existing implementation Blueprint retrofit**
-- নতুন unrelated feature শুরু করার আগে বিদ্যমান implementation-গুলো Blueprint requirement-এর সঙ্গে feature-by-feature মিলিয়ে প্রয়োজনীয় correction করতে হবে।
-- প্রতিটি feature-এর ক্ষেত্রে Blueprint section, business owner, feature owner, data boundary, UI destination/action inventory, permission, repository/API/RLS/RPC contract, workflow, ledger impact এবং missing state নির্দিষ্ট করতে হবে।
-- Compliant code সংরক্ষণ করতে হবে; partial হলে শুধু gap পূরণ; conflicting হলে targeted correction; absent হলে retrofit নয়, remaining implementation backlog-এ যাবে।
-- Retrofit-এর সময় unrelated refactor, broad rewrite বা working feature মুছে ফেলা নিষিদ্ধ।
-- কোনো feature-এর code correction প্রয়োজন হলে সেটি আগে করতে হবে; নতুন feature দিয়ে পুরোনো mismatch ঢেকে রাখা যাবে না।
+**Phase B — Own Business only: retrofit, then complete**
+- প্রথমে শুধু Own Business-এর বিদ্যমান code Blueprint অনুযায়ী feature-by-feature retrofit করতে হবে। Own-এর সব feature, sub-feature ও function-এর independence, data ownership, permissions, backend contract, UI/UX এবং workflow align করতে হবে।
+- Own-এর বিদ্যমান feature retrofit queue শেষ হলে Own Business-এর Blueprint-এ থাকা সব অনুপস্থিত feature/sub-feature implement করতে হবে; dependency-aware P0→P3 priority মানতে হবে।
+- Own Business-এর সব Blueprint requirement code-এ implement না হওয়া পর্যন্ত Supplier বা Reseller-এর feature implementation শুরু করা যাবে না। Cross-business work parallel করা নিষিদ্ধ।
+- Own completion gate: Own-এর সব Blueprint feature/sub-feature/function-এর বাস্তব code implementation, feature-level isolation, own-owned data/repository/ledger, permissions, backend/RLS/RPC contract, complete navigation/screen/action inventory এবং applicable loading/empty/error/offline/retry/success/recovery states থাকতে হবে। Progress file-এ traceability evidence ও changed paths থাকতে হবে। শুধু documentation status বা dashboard placeholder completion নয়।
+- Own gate পূরণ হওয়ার আগে Supplier/Reseller-এর জন্য shared abstraction বা future scaffolding তৈরি করে phase bypass করা যাবে না। প্রয়োজনীয় parent-level technical prerequisite থাকলে কেবল তা implement করা যাবে, যদি তা Own completion-এর সরাসরি dependency হয় এবং কোনো Supplier/Reseller business feature শুরু না করে।
 
-**Phase C — Remaining Blueprint feature implementation**
-- Existing-code retrofit queue শেষ হলে Blueprint-এর সব অনুপস্থিত feature/sub-feature dependency-aware P0→P3 order-এ implement করতে হবে।
+**Phase C — Supplier only: retrofit, then complete**
+- Own completion gate পূরণ হওয়ার পর Supplier-এর বিদ্যমান code Blueprint অনুযায়ী retrofit করতে হবে; তারপর Supplier-এর সব অনুপস্থিত feature/sub-feature end-to-end implement করতে হবে।
+- Supplier-এর নিজস্ব catalogue, order management, fulfilment, customer/contact snapshots, settings, permissions, dashboard, business records ও financial ledger আলাদা থাকবে।
+- Supplier-এর সব Blueprint requirement code-এ implement না হওয়া পর্যন্ত Reseller implementation শুরু করা যাবে না।
+
+**Phase D — Reseller only: retrofit, then complete**
+- Supplier completion gate পূরণ হওয়ার পর Reseller-এর বিদ্যমান code Blueprint অনুযায়ী retrofit করতে হবে; তারপর Reseller-এর সব অনুপস্থিত feature/sub-feature end-to-end implement করতে হবে।
+- Reseller-এর নিজস্ব catalogue, customer, order, stock/fulfilment, settings, permissions, dashboard, business records ও financial ledger আলাদা থাকবে।
+- Reseller-এর সব Blueprint requirement code-এ implement না হওয়া পর্যন্ত cross-app polish বা unrelated phase switching নয়; কেবল shared technical prerequisite/critical correction অনুমোদিত।
+
+**Phase E — Final integration and completion record**
+- তিনটি Business App পৃথকভাবে complete হওয়ার পরে অনুমোদিত cross-business integration, Parent Admin consolidated controls, shared technical infrastructure এবং end-to-end integration code সম্পন্ন করতে হবে।
 - Feature end-to-end বাস্তবায়ন হবে: domain/data contract, server-side authorization, repository, state, full-page UI, every control/action, loading/empty/error/offline/retry/success states, audit/recovery এবং navigation registration।
-- কোনো feature শুধু placeholder, dashboard card, static screen বা documentation entry দিয়ে complete নয়।
-
-**Phase D — Completion record**
-- Progress/Handoff-এ Blueprint traceability অনুযায়ী প্রতিটি feature-এর বাস্তব status, changed paths, commit, remaining gaps ও next task থাকবে।
-- অনুমোদিত execution restriction বহাল থাকলে build/test/lint/check/audit/verification চালানো যাবে না; তাই code লেখা শেষ হলেও status CODE_WRITTEN_NOT_TESTED থাকবে। Runtime/production readiness দাবি করা যাবে না।
+- Progress/Handoff-এ Blueprint traceability অনুযায়ী প্রতিটি Business-এর বাস্তব status, changed paths, commit, remaining gaps ও next task থাকবে।
+- অনুমোদিত execution restriction বহাল থাকলে build/test/lint/check/audit/verification চালানো যাবে না; তাই code লেখা হলেও status CODE_WRITTEN_NOT_TESTED থাকবে। Runtime/production readiness দাবি করা যাবে না।
 
 ### 15.5 প্রতিটি feature batch-এর বাধ্যতামূলক implementation contract
 
@@ -375,4 +382,4 @@ MM BAZAAR-এর কোনো page, screen, form, dialog, sheet, card, table, ch
 - অনির্দিষ্ট policy-নির্ভর operation configurable/approval-gated boundary-তে থাকবে; প্রয়োজনীয় policy না থাকলে শুধু সেই operation BLOCKED_BY_BUSINESS_RULE হবে, অন্য স্বাধীন code work চলবে।
 - Development authority কোনো production payment, payout, refund, transfer, external message বা irreversible runtime action চালানোর অনুমতি নয়।
 
-**স্থায়ী resume rule:** “কাজ চালিয়ে যাও” নির্দেশ পেলে Agent Guide → Master Blueprint → Progress/Handoff-এর সর্বশেষ Section 101/পরবর্তী governing section পড়বে; Retrofit queue-তে বাকি থাকলে প্রথম dependency-ready retrofit correction implement করবে। Retrofit queue শেষ হলে Remaining Blueprint feature queue থেকে পরবর্তী dependency-ready feature implement করবে। একই code পুনরায় লিখবে না। সব কাজ সরাসরি main branch-এ হবে।
+**স্থায়ী resume rule:** “কাজ চালিয়ে যাও” নির্দেশ পেলে Agent Guide → Master Blueprint → Progress/Handoff-এর সর্বশেষ governing section পড়বে। Phase order কখনো বদলাবে না: Own retrofit + Own full completion → Supplier retrofit + Supplier full completion → Reseller retrofit + Reseller full completion → final approved integration. Current Business-এর সব Blueprint requirement code-এ সম্পন্ন না হওয়া পর্যন্ত পরের Business-এ যাবে না। একই code পুনরায় লিখবে না। সব কাজ সরাসরি main branch-এ হবে।
