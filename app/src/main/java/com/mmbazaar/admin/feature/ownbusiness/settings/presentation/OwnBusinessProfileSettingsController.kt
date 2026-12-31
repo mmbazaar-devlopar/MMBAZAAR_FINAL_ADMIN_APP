@@ -57,13 +57,17 @@ class OwnBusinessProfileSettingsController(
         scope.launch {
             try {
                 val saved = repository.save(draft, expectedVersion, UUID.randomUUID().toString())
-                val snapshot = repository.load()
+                val refreshed = runCatching { repository.load() }.getOrNull()
                 mutableState.value = mutableState.value.copy(
                     saving = false,
-                    profile = snapshot.profile ?: saved,
-                    history = snapshot.history,
+                    profile = refreshed?.profile ?: saved,
+                    history = refreshed?.history ?: mutableState.value.history,
                     error = null,
-                    notice = "Own Business profile settings saved."
+                    notice = if (refreshed == null) {
+                        "Own Business profile settings saved; audit history refresh is pending."
+                    } else {
+                        "Own Business profile settings saved."
+                    }
                 )
             } catch (cancelled: CancellationException) {
                 mutableState.value = mutableState.value.copy(saving = false)
