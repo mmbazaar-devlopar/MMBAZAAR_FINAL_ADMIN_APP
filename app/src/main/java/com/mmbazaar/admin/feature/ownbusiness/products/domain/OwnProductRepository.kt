@@ -35,4 +35,5 @@ interface OwnProductRepository : OwnProductDirectory {
     suspend fun applyPimImportJobBatch(jobId: String, categoryId: String, mode: String, batchSize: Int): OwnProductPimImportJob
     suspend fun cancelPimImportJob(jobId: String)
     suspend fun fetchPimImportJobs(categoryId: String, limit: Int): List<OwnProductPimImportJob>
+    suspend fun fetchPimImportJobRows(jobId: String): List<OwnProductPimImportJobRow>
 }
