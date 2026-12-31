@@ -54,6 +54,8 @@ class OwnOrdersView(
         fun clearBulkSelection()
         fun previewBulkOperation(action: String, payload: Map<String, String>)
         fun applyBulkOperation(jobId: String)
+        fun openBulkOperationJob(jobId: String)
+        fun exportBulkOperationJob(jobId: String)
         fun loadOrderAttachments(orderId: String)
         fun selectOrderAttachment(orderId: String)
         fun downloadOrderAttachment(attachmentId: String)
@@ -83,6 +85,7 @@ class OwnOrdersView(
     private val rows = LinearLayout(context).apply { orientation = LinearLayout.VERTICAL }
     private val slaQueueView = LinearLayout(context).apply { orientation = LinearLayout.VERTICAL }
     private val bulkPreviewView = LinearLayout(context).apply { orientation = LinearLayout.VERTICAL }
+    private val bulkHistoryView = LinearLayout(context).apply { orientation = LinearLayout.VERTICAL }
     private val loadMoreButton = button("আরও অর্ডার লোড করুন") { actions.loadMore() }
     private var currentState = OwnOrdersState()
 
@@ -166,6 +169,8 @@ class OwnOrdersView(
         }, spaced())
         content.addView(button("Clear bulk selection") { actions.clearBulkSelection() }, spaced())
         content.addView(bulkPreviewView, spaced())
+        content.addView(label("Bulk operation history", 12f, INK, true), spaced())
+        content.addView(bulkHistoryView, spaced())
         content.addView(button("লোড হওয়া Own orders CSV শেয়ার") { shareOrders() }, spaced())
         content.addView(rows, spaced())
         addView(content)
@@ -245,6 +250,19 @@ class OwnOrdersView(
                 bulkPreviewView.addView(button("Confirm and apply ${job.eligibleRows} eligible rows") {
                     actions.applyBulkOperation(job.id)
                 })
+            }
+        }
+        bulkHistoryView.removeAllViews()
+        if (state.bulkOperationHistory.isEmpty()) {
+            bulkHistoryView.addView(label("কোনো bulk operation history নেই।", 11f, MUTED))
+        } else {
+            state.bulkOperationHistory.forEach { job ->
+                val item = LinearLayout(context).apply { orientation = LinearLayout.HORIZONTAL }
+                item.addView(button(
+                    "${job.id.take(8)} • ${job.action} • ${job.status} • ${job.appliedRows}/${job.totalRows} • ${job.createdAt.replace("T", " ").take(16)}"
+                ) { actions.openBulkOperationJob(job.id) }, LinearLayout.LayoutParams(0, android.view.ViewGroup.LayoutParams.WRAP_CONTENT, 1f))
+                item.addView(button("CSV") { actions.exportBulkOperationJob(job.id) })
+                bulkHistoryView.addView(item, spaced())
             }
         }
         slaQueueView.removeAllViews()
