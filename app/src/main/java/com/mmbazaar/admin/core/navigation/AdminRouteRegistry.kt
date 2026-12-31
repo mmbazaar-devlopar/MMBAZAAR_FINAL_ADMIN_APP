@@ -300,7 +300,7 @@ internal object AdminRouteRegistry {
 
         route("own.reports", "own.analytics", AppOwner.OWN,
             "own.reports", "own.reports.root", "route.own.reports", "reports", 110,
-            setOf(AdminAction.MANAGE_ORDERS, AdminAction.MANAGE_PRODUCTS, AdminAction.MANAGE_FINANCE),
+            setOf(AdminAction.MANAGE_ORDERS, AdminAction.MANAGE_PRODUCTS, AdminAction.MANAGE_FINANCE, AdminAction.MANAGE_USERS),
             DestinationType.FULL_PAGE_ACTIVITY, "com.mmbazaar.admin.OwnBusinessWorkspaceActivity",
             "own.reports.open", "own.reports.access"),
 
