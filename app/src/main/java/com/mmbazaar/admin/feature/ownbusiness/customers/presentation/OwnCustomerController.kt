@@ -29,7 +29,8 @@ data class OwnCustomerState(
     val responseTemplates: List<OwnSupportResponseTemplate> = emptyList(),
     val responseTemplateQueue: List<OwnSupportResponseTemplate> = emptyList(),
     val exportReady: Boolean = false,
-    val feedback: List<OwnCustomerFeedback> = emptyList()
+    val feedback: List<OwnCustomerFeedback> = emptyList(),
+    val mergeRequests: List<OwnCustomerMergeRequest> = emptyList()
 )
 
 class OwnCustomerController(
@@ -160,6 +161,27 @@ class OwnCustomerController(
         }
     }
 
+    fun loadMergeRequests() {
+        scope.launch {
+            try {
+                mutable.value = mutable.value.copy(mergeRequests = repository.fetchCustomerMergeRequests(), crmError = null)
+            } catch (failure: Exception) {
+                mutable.value = mutable.value.copy(crmError = failure.message ?: "Customer merge queue লোড হয়নি।")
+            }
+        }
+    }
+
+    fun requestCustomerMerge(sourceKey: String, targetKey: String, reason: String) =
+        mutateCrm("Customer merge request জমা হয়েছে।") {
+            repository.requestCustomerMerge(sourceKey, targetKey, reason)
+        }
+
+    fun reviewCustomerMerge(id: String, approve: Boolean, reason: String) =
+        mutateCrm("Customer merge review সম্পন্ন হয়েছে।") {
+            repository.reviewCustomerMerge(id, approve, reason)
+            id
+        }
+
     fun loadFeedback(status: String = "all") {
         scope.launch {
             try {
@@ -265,6 +287,7 @@ class OwnCustomerController(
                 loadPrivacyRequests()
                 loadResponseTemplates()
                 loadFeedback()
+                loadMergeRequests()
             } catch (cancelled: CancellationException) {
                 mutable.value = mutable.value.copy(saving = false)
                 throw cancelled
