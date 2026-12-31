@@ -928,6 +928,12 @@ class OwnBusinessWorkspaceActivity : ScopedPreferencesActivity() {
                         startActivityForResult(intent, REQUEST_OWN_ORDER_ATTACHMENT_DOWNLOAD)
                     }
                 }
+                override fun previewOrderAttachment(
+                    attachmentId: String,
+                    onPreviewed: (com.mmbazaar.admin.feature.ownbusiness.orders.domain.OwnOrderAttachmentDownload) -> Unit
+                ) {
+                    ordersController.downloadOrderAttachment(attachmentId, onPreviewed)
+                }
                 override fun reserveStock(orderId: String) = ordersController.reserveStock(orderId)
                 override fun releaseStock(orderId: String, reason: String) =
                     ordersController.releaseStock(orderId, reason)
