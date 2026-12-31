@@ -197,3 +197,20 @@ data class OwnProductPimImportApplyResult(
     val failedCount: Int,
     val rows: List<OwnProductPimImportApplyRow>
 )
+
+
+data class OwnProductPimImportJob(
+    val id: String,
+    val categoryId: String,
+    val fileName: String,
+    val status: String,
+    val totalRows: Int,
+    val validRows: Int,
+    val invalidRows: Int,
+    val nextOffset: Int,
+    val savedCount: Int,
+    val failedCount: Int,
+    val lastError: String?,
+    val createdAt: String,
+    val completedAt: String?
+)
