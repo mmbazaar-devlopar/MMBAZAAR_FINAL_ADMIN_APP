@@ -3275,3 +3275,39 @@ Build/test/compile/lint/audit/check/verification/runtime execution নিষি�
 - **Blockers / approvals:** No business-policy blocker for the metadata registry. This batch deliberately stores declared media source/rights metadata only; it does not upload binary video/document assets or claim ownership/license validity. External media rights evidence remains an operator-provided reference, not legal verification. No production database operation was performed.
 - **Next single task:** Implement Own PIM secure media ingestion and source-rights lifecycle end-to-end: private upload staging with MIME/size limits, checksum and scan-status metadata, server-issued signed access, explicit rights evidence/expiry, archive/retention workflow and corresponding UI states. Keep all tables, policies, storage paths and UI strictly Own-owned.
 - **Validation:** No build, compile, test, lint, audit, check, verification, CI/workflow or runtime execution was performed. Status remains CODE_WRITTEN_NOT_TESTED.
+
+
+## 107. Own PIM private binary media upload, scan quarantine ও archive lifecycle
+
+- **Updated at:** 2026-12-31 17:05 +06:00 (Asia/Dhaka)
+- **Status:** CODE_WRITTEN_NOT_TESTED
+- **Phase/Epic:** Own Business only — PIM / private media ingestion and rights lifecycle.
+- **Blueprint alignment:** Sections 3.4 (media library, alt text, source, usage rights, sort order, compression), 3.15 (revision/audit) এবং feature-level independence/security requirements।
+- **Implemented in this batch:**
+  - Dedicated private Supabase Storage bucket `own-product-media` যোগ হয়েছে; JPEG/PNG/WebP/MP4/PDF allowlist এবং 25 MB limit নির্ধারিত।
+  - Authenticated `own-product-media-upload` Edge Function যোগ হয়েছে। এটি user JWT যাচাই, Own product PIM permission/ownership RPC, file-name/MIME/size validation, binary signature validation এবং SHA-256 digest করে।
+  - Binary object path Own product ও unique asset ID-তে scope করা; service-role storage upload শেষে caller JWT-তে registration RPC চালানো হয়। Registration ব্যর্থ হলে uploaded object rollback করা হয়।
+  - `own_product_media_assets`-এ file name, MIME, byte size, SHA-256, storage path, uploader, timestamp ও scan status সংরক্ষিত হয়; idempotent asset registration এবং product/media ownership guard যুক্ত।
+  - সব নতুন asset `pending_scan` অবস্থায় থাকে। Scanner clean status না দেওয়া পর্যন্ত Storage read policy object access বন্ধ রাখে এবং Edge Function signed URL ইস্যু করে না।
+  - Media record archive/restore হলে সংশ্লিষ্ট private binary asset metadata-ও archive/restore হয়; storage read policy active media এবং clean scan status দুটোই দাবি করে।
+  - Android-এ bounded content reader, MIME allowlist, private upload adapter, scan-state domain model, controller action, product media card upload action এবং document picker integration যুক্ত হয়েছে।
+  - Asset status UI-তে file name, MIME, size ও scan status দেখানো হয়। কোনো media binary-কে public URL-এ রূপান্তর করা হয়নি।
+- **Changed/created files:**
+  - `supabase/migrations/20261231190000_own_product_private_media_assets.sql`
+  - `supabase/migrations/20261231200000_own_product_media_archive_lifecycle.sql`
+  - `supabase/functions/own-product-media-upload/index.ts`
+  - `app/src/main/java/com/mmbazaar/admin/feature/ownbusiness/products/domain/OwnProductMediaAsset.kt`
+  - `app/src/main/java/com/mmbazaar/admin/feature/ownbusiness/products/domain/OwnProductPim.kt`
+  - `app/src/main/java/com/mmbazaar/admin/feature/ownbusiness/products/domain/OwnProductRepository.kt`
+  - `app/src/main/java/com/mmbazaar/admin/feature/ownbusiness/products/data/OwnProductMediaContentReader.kt`
+  - `app/src/main/java/com/mmbazaar/admin/feature/ownbusiness/products/data/SupabaseOwnProductRepository.kt`
+  - `app/src/main/java/com/mmbazaar/admin/feature/ownbusiness/products/presentation/OwnProductPimController.kt`
+  - `app/src/main/java/com/mmbazaar/admin/feature/ownbusiness/products/presentation/OwnProductPimView.kt`
+  - `app/src/main/java/com/mmbazaar/admin/OwnBusinessWorkspaceActivity.kt`
+  - `docs/AGENT_PROGRESS_AND_HANDOFF_BN.md`
+- **Commits:** `5d72deaa9c0786c95b935d3d6ec66e7e0836467d`, `e29c673b0d4cdba1c779be6ba597e0f56acfe4a0`, `307ea924e298b03f0777867d0ba7a2ffd2681f04`, `7464eebc941d57f24f9e54ebdab9ac04075a10bf`, `8a82b22c04a81064d1136e61e53c63676934f151`, `b03a8a4a8ddcd84f3405b1904defe85dc11ad540`, `464b85dd113c952539fc43072e84c2c6a2e8c7b1`, `fde9dd4e52376a004ce2ca75855cda8b3d558148`, `858becd3d80eb8bd9667484dcf9e8c559e6f29b6`, `cd3d0d7a8fd629abb2de6e872c92913c6872e68a`, `78b937f7a05fe15aaaa5e199534c45dc103300d0`, `a7180fd360ba1a913d0eb74fbd182e594775bb81`, `6a1e0c10ca96492949fe5333e2aaa1f1e7d40e6f`, `dd372f9602b6be3206b98baebce6e5923a4da787`, `6862ddf41ebdf18d8dae418ea2e2ea486c1f9cca`, `ea200a9f3fc899b00d33f28482cfd6cc2a10e63b`, `17d1bd6b78b14368e977bea0302de06b2bb2095e`.
+- **UI/UX status:** PARTIAL_UI_UX. Upload selection, progress, pending-scan state and archive/restore actions are connected. Scan completion/failed/quarantine review, signed preview after clean, retry/cancel upload and retention administration are not yet implemented.
+- **Remaining work:** Connect an approved malware/content scanner that can securely transition `pending_scan` to `clean` or `quarantined`; implement authenticated signed preview/download only for clean active assets; add failed-scan/retry/quarantine review and retention expiry cleanup. No scanner integration or false clean status has been invented.
+- **Blockers / approvals:** External malware scanning provider/endpoint is not present in the repository contract. Until a scanner is integrated, uploaded files remain private and inaccessible for preview/download by design. This is a security-safe incomplete state, not a completed media-serving workflow.
+- **Next single task:** Implement the Own PIM scan-result ingestion boundary and clean-only signed media access: define a server-authenticated scanner callback/secret contract, immutable scan event history, idempotent scan transitions, quarantined/failed recovery, and user-JWT permission-checked signed URL issuance. Keep all paths and permissions Own-scoped.
+- **Validation:** No build, compile, test, lint, audit, check, verification, CI/workflow or runtime execution was performed. Status remains CODE_WRITTEN_NOT_TESTED.
