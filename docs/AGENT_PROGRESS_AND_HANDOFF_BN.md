@@ -4415,3 +4415,36 @@ Build/test/compile/lint/audit/check/verification/runtime execution নিষি�
 - **Blockers / approvals:** Cash movement still requires an open drawer and the existing backend idempotency/permission guard; no automatic bank/mobile/card/courier settlement is performed.
 - **Next single task:** Review the Own delivery/payment backlog for a read-only reconciliation view or provider-neutral callback contract that does not post settlement automatically. Keep external provider callbacks and COD remittance posting blocked until provider credentials and reconciliation rules are available. Do not run build/test/check/audit/verification.
 - **Validation:** No build, compile, test, lint, audit, check, verification, CI/workflow or runtime execution was performed. Status remains CODE_WRITTEN_NOT_TESTED.
+
+
+## 142. Own OMS delivery exception search queue
+
+- **Updated at:** 2026-12-31 17:22 +06:00 (Asia/Dhaka)
+- **Status:** CODE_WRITTEN_NOT_TESTED
+- **Phase/Epic:** P1 — Own Business / Delivery / exception handling.
+- **Blueprint alignment:** Failed delivery attempt queue, return-to-origin visibility and operator follow-up.
+- **Implemented in this batch:**
+  - Added a read-only, permission-checked server-side delivery exception queue.
+  - Queue includes latest non-delivered attempts and return-to-origin shipments; dispatched shipments without any attempt are excluded.
+  - Supports query by order ID, carrier, tracking reference, shipment status and latest attempt note.
+  - Supports outcome filters for failed, recipient unavailable, address issue, refused and return-to-origin.
+  - Adds stable pagination and total count; queue returns latest outcome, attempt number, last attempt timestamp and linked POD attachment ID.
+  - Repository/domain/controller support exception page retrieval and pagination.
+  - Own Orders UI now shows delivery exception queue with search, outcome filter, load-more and navigation to the relevant order detail.
+  - Registered delivery exception search and pagination in the Own Orders screen contract.
+  - Queue is read-only; it does not retry delivery, change order status or mutate shipment state.
+- **Changed/created files:**
+  - `supabase/migrations/20261231510000_own_delivery_exception_queue.sql`
+  - `app/src/main/java/com/mmbazaar/admin/feature/ownbusiness/orders/domain/OwnOrderContracts.kt`
+  - `app/src/main/java/com/mmbazaar/admin/feature/ownbusiness/orders/data/SupabaseOwnOrderRepository.kt`
+  - `app/src/main/java/com/mmbazaar/admin/feature/ownbusiness/orders/presentation/OwnOrdersController.kt`
+  - `app/src/main/java/com/mmbazaar/admin/feature/ownbusiness/orders/presentation/OwnOrdersView.kt`
+  - `app/src/main/java/com/mmbazaar/admin/OwnBusinessWorkspaceActivity.kt`
+  - `app/src/main/java/com/mmbazaar/admin/core/navigation/AdminScreenContractRegistry.kt`
+  - `docs/AGENT_PROGRESS_AND_HANDOFF_BN.md`
+- **Commits:** `4986c567d4602d9e5cd45372c46ceb24b2398537`, `b73e5e9a8f53920c932356a68a1aec4a9fa0d3de`, `510830472571700be11a59a3b4e57a5d9e791a0c`, `c62bd004c862b54d6908e8be8295093eb504efc8`, `d740c1cb230f953995a4815c91cff112cd1d16ee`, `25393529597b4cc4ce9b02cabff1fce6e0550b4b`, `031aecfe2db5c353021720e9813f6823cf291943`, `2f9aff9911f84a611a20eaf26f683300a24cb4d6`
+- **UI/UX status:** PARTIAL_UI_UX. Operators can locate failed delivery attempts and open the order detail for evidence review; retry/return workflows remain separate.
+- **Remaining work:** Courier callback adapter and automatic event ingestion require provider contracts/signature credentials; retry scheduling and multi-attempt assignment remain future policy work.
+- **Blockers / approvals:** No external courier callback or automatic status transition is enabled. Manual operator confirmation remains required.
+- **Next single task:** Review Own payment/settlement and localization backlogs. Implement a provider-neutral read-only reconciliation improvement where data is already available; keep callback ingestion and automatic settlement blocked until provider credentials and business rules are approved. Do not run build/test/check/audit/verification.
+- **Validation:** No build, compile, test, lint, audit, check, verification, CI/workflow or runtime execution was performed. Status remains CODE_WRITTEN_NOT_TESTED.
