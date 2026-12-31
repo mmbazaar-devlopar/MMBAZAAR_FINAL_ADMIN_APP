@@ -1343,8 +1343,8 @@ class SupabaseOwnOrderRepository(
             message = when (status) {
                 "already_reserved" -> "এই অর্ডারের সক্রিয় reservation আগে থেকেই আছে।"
                 "reserved" -> "স্টক reservation তৈরি হয়েছে।"
-                "released" -> "$affectedটি reservation release হয়েছে।"
-                "consumed" -> "$affectedটি পণ্যের reserved stock inventory থেকে কাটা হয়েছে।"
+                "released" -> "${affected}টি reservation release হয়েছে।"
+                "consumed" -> "${affected}টি পণ্যের reserved stock inventory থেকে কাটা হয়েছে।"
                 else -> "Own Business stock operation সম্পন্ন হয়েছে।"
             }
         )
