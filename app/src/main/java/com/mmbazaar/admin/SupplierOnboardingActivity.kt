@@ -57,7 +57,7 @@ class SupplierOnboardingActivity : ScopedPreferencesActivity() {
         buildScreen()
         scope.launch { controller.state.collect { onboardingView?.render(it) } }
         controller.load()
-        if (financeAllowed) controller.loadPaymentDestinations()
+        if (financeAllowed) controller.enableFinanceAccess()
     }
 
     override fun onDestroy() {
