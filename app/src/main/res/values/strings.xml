@@ -1192,4 +1192,27 @@ Attachment ID: %4$s</string>
     <string name="own_orders_ui_export_sensitive_columns">Sensitive fields • explicit PII grant required</string>
     <string name="own_orders_ui_export_title">Own order export • audited</string>
     <string name="own_orders_ui_create_csv">Create CSV</string>
+    <string name="own_orders_ui_status_pending">Pending</string>
+    <string name="own_orders_ui_status_confirmed">Confirmed</string>
+    <string name="own_orders_ui_status_processing">Processing</string>
+    <string name="own_orders_ui_status_packed">Packed</string>
+    <string name="own_orders_ui_status_dispatched">Dispatched</string>
+    <string name="own_orders_ui_status_delivered">Delivered</string>
+    <string name="own_orders_ui_status_cancelled">Cancelled</string>
+    <string name="own_orders_ui_priority_low">Low</string>
+    <string name="own_orders_ui_priority_normal">Normal</string>
+    <string name="own_orders_ui_priority_high">High</string>
+    <string name="own_orders_ui_priority_urgent">Urgent</string>
+    <string name="own_orders_ui_sla_all">All</string>
+    <string name="own_orders_ui_sla_due">Due</string>
+    <string name="own_orders_ui_sla_overdue">Overdue</string>
+    <string name="own_orders_ui_sla_resolved">Resolved</string>
+    <string name="own_orders_ui_outcome_all">All outcomes</string>
+    <string name="own_orders_ui_outcome_failed">Failed</string>
+    <string name="own_orders_ui_outcome_recipient_unavailable">Recipient unavailable</string>
+    <string name="own_orders_ui_outcome_address_issue">Address issue</string>
+    <string name="own_orders_ui_outcome_refused">Refused</string>
+    <string name="own_orders_ui_outcome_return_to_origin">Return to origin</string>
+    <string name="own_orders_ui_sla_overdue_status">OVERDUE</string>
+    <string name="own_orders_ui_sla_not_overdue_status">Not overdue</string>
 </resources>
