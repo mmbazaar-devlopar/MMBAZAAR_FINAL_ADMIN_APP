@@ -659,4 +659,31 @@
     <string name="own_inventory_variant_active">Active</string>
     <string name="own_inventory_variant_inactive">Inactive</string>
 
+
+    <string name="own_finance_cash_in_button">Cash In</string>
+    <string name="own_finance_cash_out_button">Cash Out</string>
+    <string name="own_finance_cash_in_title">Record Cash In</string>
+    <string name="own_finance_cash_out_title">Record Cash Out</string>
+    <string name="own_finance_cash_amount_hint">Amount</string>
+    <string name="own_finance_cash_reason_hint">Reason (3–500 characters)</string>
+    <string name="own_finance_cash_movement_message">Manual movement in the open physical cash drawer only. Bank/mobile/card receipts are not included.</string>
+    <string name="own_finance_statement_retry_button">Retry with the same CSV</string>
+    <string name="own_orders_delivery_exception_title">Delivery exception queue</string>
+    <string name="own_orders_delivery_exception_search_hint">Order ID, carrier, tracking reference or note</string>
+    <string name="own_orders_delivery_exception_search_button">Search delivery exceptions</string>
+    <string name="own_orders_delivery_exception_loading">Loading delivery exception queue…</string>
+    <string name="own_orders_delivery_exception_empty">No delivery exceptions found.</string>
+    <string name="own_orders_delivery_exception_item_title">Order %1$s • %2$s</string>
+    <string name="own_orders_delivery_exception_item_details">%1$s • %2$s\nAttempts: %3$d • %4$s\nPOD attachment: %5$s\n%6$s</string>
+    <string name="own_orders_delivery_exception_open">Open order detail</string>
+    <string name="own_orders_delivery_exception_load_more">Load more delivery exceptions</string>
+    <string name="own_order_pod_evidence_title">Private POD evidence attachments</string>
+    <string name="own_order_pod_evidence_loading">Loading evidence metadata…</string>
+    <string name="own_order_pod_evidence_empty">No private evidence is attached to this order. Upload order evidence before confirming delivery.</string>
+    <string name="own_order_pod_evidence_item_format">%1$s • %2$s • %3$d bytes\nAttachment ID: %4$s</string>
+    <string name="own_order_pod_evidence_select">Use as POD evidence</string>
+    <string name="own_order_pod_evidence_selected">Selected as POD evidence</string>
+    <string name="own_order_pod_evidence_input_hint">Uploaded order evidence attachment ID (required for Delivered)</string>
+    <string name="own_order_pod_evidence_dialog_message">Delivered requires a private uploaded evidence attachment belonging to this order. Select one in the evidence section. Failed attempts and return-to-origin are never treated as Delivered.</string>
+
 </resources>
