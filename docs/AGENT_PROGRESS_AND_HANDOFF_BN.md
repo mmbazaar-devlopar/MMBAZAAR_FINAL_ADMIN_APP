@@ -3070,15 +3070,19 @@ Blueprint-এ থাকা অন্য feature-ও বাধ্যতামূ�
 - প্রতিটি meaningful batch শেষে এই ফাইল update করতে হবে।
 - CODE ONLY restriction বহাল: build, test, compile, lint, audit, check, verification, workflow বা runtime execution নয়। তাই code-only কাজকে CODE_WRITTEN_NOT_TESTED status-এ রাখতে হবে।
 
-### 101.3 Current execution handoff
+### 101.3 Current execution handoff — sequential business completion
 
-- **Current phase:** Phase A governance rules established; Phase B existing-code Blueprint retrofit is the next execution phase.
-- **Next single task:** Own Business-এর Blueprint-defined feature inventory থেকে প্রথম dependency-ready existing feature বেছে তার task-specific source/schema/RLS/RPC/UI contract পড়ো; Blueprint mismatch থাকলে targeted code retrofit implement করো। কোনো mismatch না থাকলে একই feature-এর পরবর্তী incomplete sub-feature-এ যাও। এই কাজের সময় Supplier/Reseller বা unrelated Own feature refactor নয়।
-- **Do-not-repeat:** এই section-এর independence/governance rules পুনরায় লেখা বা নতুন parallel backlog তৈরি নয়। Existing compliant code অকারণে পুনর্লিখন নয়।
-- **Execution restriction:** সরাসরি main branch; no new branch/PR; no build/test/compile/lint/audit/check/verification/runtime execution।
-- **Note:** এই section governance/handoff update; এটি কোনো application feature implementation বা validation সম্পন্ন হয়েছে বলে দাবি করে না।
-
-
+- **Phase order (absolute):** Own Business → Supplier Business → Reseller Business → final approved cross-business integration.
+- **Current active Business:** OWN BUSINESS ONLY.
+- **Current phase:** Own Business existing-code Blueprint retrofit, followed by completion of every Own Business Blueprint feature/sub-feature.
+- **Next single task:** Own Business-এর Blueprint-defined feature inventory থেকে প্রথম dependency-ready existing feature বেছে তার task-specific source/schema/RLS/RPC/UI contract পড়ো; Blueprint mismatch থাকলে targeted code retrofit implement করো। কোনো mismatch না থাকলে একই Own feature-এর পরবর্তী incomplete sub-feature-এ যাও। Supplier/Reseller feature-এ কাজ শুরু করবে না।
+- **Own completion gate:** Own-এর প্রতিটি Blueprint feature/sub-feature/function code-এ বাস্তবভাবে implement; feature-level independence; Own-owned records/repositories/ledger; server-side permission/RLS/RPC; complete navigation/screen/action; applicable loading, empty, partial, validation, denied, offline, error, retry, success ও recovery states; এবং প্রতিটি requirement-এর file/contract traceability নথিভুক্ত থাকতে হবে। Code-only restriction-এর কারণে runtime/test validation হয়েছে এমন দাবি করা যাবে না।
+- **Supplier unlock condition:** Own completion gate-এর প্রতিটি item code-এ পূরণ ও Progress/Handoff-এ evidence/paths দিয়ে recorded হওয়ার পরই Supplier retrofit শুরু হবে।
+- **Supplier completion gate:** Supplier-এর নিজস্ব সব Blueprint feature/sub-feature/function এবং স্বাধীন data/permission/ledger/workflow/UI বাস্তবায়ন ও traceability record সম্পন্ন হলে Reseller phase unlock হবে।
+- **Reseller completion gate:** Reseller-এর নিজস্ব সব Blueprint feature/sub-feature/function এবং স্বাধীন data/permission/ledger/workflow/UI বাস্তবায়ন ও traceability record সম্পন্ন হলে final integration phase unlock হবে।
+- **Do-not-repeat:** Existing compliant code অকারণে rewrite নয়; completed business-এর কাজ পুনরায় নয়; current business gate পূরণের আগে পরবর্তী business-এর feature coding নয়; parallel Own/Supplier/Reseller implementation নয়.
+- **Execution restriction:** সরাসরি main branch; no new branch/PR; no build/test/compile/lint/audit/check/verification/runtime execution.
+- **Completion wording:** Gate পূরণ হয়েছে বলা যাবে কেবল code ও traceability evidence থাকলে। Test/verification না করা অবস্থায় CODE_WRITTEN_NOT_TESTED; কোনো অনুপস্থিত requirement থাকলে PARTIALLY_IMPLEMENTED বা NOT_IMPLEMENTED।
 
 ### 101.4 এই governance setup-এর GitHub পরিবর্তন
 
@@ -3090,3 +3094,43 @@ Blueprint-এ থাকা অন্য feature-ও বাধ্যতামূ�
   - Latest commit before this note: `940a1e438caf5250895753f683fa9aa1a5a323e4`
 - **Implementation scope:** এই batch-এ কেবল authoritative documentation ও agent handoff configuration পরিবর্তন হয়েছে; Android/Supabase application feature code পরিবর্তন হয়নি।
 - **Validation:** কোনো build, compile, test, lint, audit, check, verification, CI/workflow বা runtime execution করা হয়নি।
+
+
+## 102. Sequential Business Completion Policy — Own → Supplier → Reseller
+
+- **Updated:** 2026-12-31 (Asia/Dhaka)
+- **Status:** EXECUTION_ORDER_UPDATED
+- **Authority:** ব্যবহারকারীর সর্বশেষ স্পষ্ট নির্দেশ; PROJECT_GUIDE.md Section 15.4 ও স্থায়ী resume rule।
+- **Core rule:** তিনটি Business App একসাথে বা parallel implement করা হবে না। একটি Business সম্পূর্ণ code-wise Blueprint-aligned না হওয়া পর্যন্ত পরবর্তী Business-এর feature implementation শুরু হবে না।
+
+### 102.1 বাধ্যতামূলক ক্রম
+
+1. **Own Business first:** Existing Own code-এর Blueprint retrofit → Own-এর সব remaining feature/sub-feature/function end-to-end code implementation → Own completion gate record.
+2. **Supplier second:** Own gate পূরণের পর Existing Supplier code retrofit → Supplier-এর সব remaining feature/sub-feature/function end-to-end code implementation → Supplier completion gate record.
+3. **Reseller third:** Supplier gate পূরণের পর Existing Reseller code retrofit → Reseller-এর সব remaining feature/sub-feature/function end-to-end code implementation → Reseller completion gate record.
+4. **Final integration last:** তিনটি Business আলাদাভাবে complete হওয়ার পরে কেবল অনুমোদিত cross-business integration, Parent Admin consolidated capability ও shared technical integration code সম্পন্ন হবে।
+
+### 102.2 Gate bypass নিষিদ্ধ
+
+- Own incomplete থাকলে Supplier/Reseller feature coding নয়।
+- Supplier incomplete থাকলে Reseller feature coding নয়।
+- কোনো business-এর কাজকে “প্রায় শেষ”, “UI পরে হবে” বা “backend done” বলে next phase unlock করা যাবে না।
+- Feature count, dashboard cards বা documentation tick দিয়ে completion নির্ধারিত হবে না; Blueprint-এর প্রতিটি applicable requirement-এর বাস্তব code implementation ও traceability লাগবে।
+- Shared technical prerequisite কেবল current business-এর direct dependency হলে implement করা যাবে; future business-এর feature scaffolding বা parallel domain work নয়।
+- Critical defect বা security issue যদি অন্য business-কে সরাসরি প্রভাবিত করে, current phase-এর অখণ্ডতা বজায় রেখে narrowly scoped correction করা যাবে; সেটি পরবর্তী business phase শুরু করার অনুমতি নয়।
+
+### 102.3 প্রত্যেক business-এর completion evidence
+
+প্রতিটি business gate-এর আগে Progress/Handoff-এ নিচের evidence record করতে হবে:
+- Blueprint section/requirement → implementation file/contract mapping;
+- feature/sub-feature/function inventory ও status;
+- independent domain/repository/data/table/RLS/RPC/ledger ownership;
+- permissions, audit, idempotency, lifecycle ও recovery;
+- navigation, screen, form, control এবং user-visible state coverage;
+- remaining gap/blocker শূন্য কি না, এবং unresolved business-policy item আলাদাভাবে blocked কি না।
+
+Build/test/compile/lint/audit/check/verification/runtime execution নিষিদ্ধ থাকলে gate কেবল code implementation completeness বোঝাবে, verified/production-ready বোঝাবে না। Status যথাযথভাবে CODE_WRITTEN_NOT_TESTED থাকবে।
+
+### 102.4 Immediate next action
+
+পরবর্তী Agent সরাসরি Own Business-এর প্রথম dependency-ready retrofit task দিয়ে শুরু করবে। Supplier বা Reseller-এর কোনো feature task গ্রহণ করবে না, যতক্ষণ না আগের Business-এর gate পূরণ হয়েছে এবং এই ফাইলে স্পষ্টভাবে next phase unlock record করা হয়েছে।
