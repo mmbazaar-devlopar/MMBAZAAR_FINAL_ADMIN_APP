@@ -254,7 +254,7 @@ MM BAZAAR-এর কোনো page, screen, form, dialog, sheet, card, table, ch
 
 ## 14. Master remaining-code backlog ও duplicate-work prevention
 
-এই section এবং `docs/AGENT_PROGRESS_AND_HANDOFF_BN.md`-এর সর্বশেষ Section 87 পরবর্তী coding agent-দের execution contract। Master Blueprint অপরিবর্তিত ও সর্বোচ্চ product authority থাকবে; এই backlog Blueprint-এর বিকল্প নয়, কেবল বর্তমান implementation handoff ও কাজের queue।
+এই section historical backlog context দেয়; বর্তমান execution order নির্ধারিত হবে `docs/AGENT_PROGRESS_AND_HANDOFF_BN.md`-এর সর্বশেষ governing section (বর্তমানে Section 101) থেকে। Master Blueprint অপরিবর্তিত ও সর্বোচ্চ product authority থাকবে; কোনো backlog Blueprint-এর বিকল্প নয়।
 
 ### 14.1 Resume source of truth
 
