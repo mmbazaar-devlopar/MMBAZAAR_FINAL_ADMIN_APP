@@ -99,6 +99,20 @@ class OwnFinanceView(context: Context, private val actions: Actions) : ScrollVie
     private var accountingOptionsLoading: Boolean = true
     private var accountingOptionsError: String? = null
 
+    private fun accountingOptionsFingerprint(): String = buildString {
+        accountingAccounts.sortedBy { it.id }.forEach { account ->
+            append(account.id).append('|').append(account.status).append('|')
+                .append(account.type).append('|').append(account.code).append('|')
+                .append(account.name).append(';')
+        }
+        append("#")
+        accountingPeriods.sortedBy { it.id }.forEach { period ->
+            append(period.id).append('|').append(period.status).append('|')
+                .append(period.startsOn).append('|').append(period.endsOn).append('|')
+                .append(period.code).append('|').append(period.name).append(';')
+        }
+    }
+
     fun setAccountingOptions(
         accounts: List<com.mmbazaar.admin.feature.ownbusiness.finance.accounting.domain.OwnChartAccount>,
         periods: List<com.mmbazaar.admin.feature.ownbusiness.finance.accounting.domain.OwnAccountingPeriod>,
@@ -869,12 +883,15 @@ class OwnFinanceView(context: Context, private val actions: Actions) : ScrollVie
         detail: com.mmbazaar.admin.feature.ownbusiness.finance.domain.OwnExpenseLifecycleDetail,
         onSubmit: (String, String, String, String, String) -> Unit
     ) {
-        if (accountingOptionsLoading) {
-            AlertDialog.Builder(context)
-                .setMessage(context.getString(R.string.own_expense_lifecycle_accounts_loading))
+        if (accountingOptionsLoading || accountingOptionsError != null) {
+            val message = if (accountingOptionsLoading)
+                context.getString(R.string.own_expense_lifecycle_accounts_loading)
+            else accountingOptionsError ?: context.getString(R.string.own_expense_lifecycle_accounting_options_missing)
+            AlertDialog.Builder(context).setMessage(message)
                 .setPositiveButton(context.getString(R.string.common_ok), null).show()
             return
         }
+        val optionFingerprintAtOpen = accountingOptionsFingerprint()
         val openPeriods = accountingPeriods.filter { it.status.equals("open", true) }
             .sortedBy { it.startsOn }
         val activeExpenseAccounts = accountingAccounts.filter {
@@ -929,6 +946,15 @@ class OwnFinanceView(context: Context, private val actions: Actions) : ScrollVie
             .create()
         dialog.setOnShowListener {
             dialog.getButton(AlertDialog.BUTTON_POSITIVE).setOnClickListener {
+                if (accountingOptionsLoading || accountingOptionsError != null ||
+                    accountingOptionsFingerprint() != optionFingerprintAtOpen
+                ) {
+                    dialog.dismiss()
+                    AlertDialog.Builder(context)
+                        .setMessage(context.getString(R.string.own_expense_lifecycle_options_changed))
+                        .setPositiveButton(context.getString(R.string.common_ok), null).show()
+                    return@setOnClickListener
+                }
                 val selectedPeriod = openPeriods.getOrNull(period.selectedItemPosition)
                 val selectedDebit = activeExpenseAccounts.getOrNull(debit.selectedItemPosition)
                 val selectedOffset = activeOffsetAccounts.getOrNull(offset.selectedItemPosition)
