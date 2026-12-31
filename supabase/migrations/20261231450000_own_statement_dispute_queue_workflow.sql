@@ -177,6 +177,30 @@ begin
    'escalation_level',v_current.escalation_level,'version',v_current.version);
 end $$;
 
+create or replace function private.admin_get_own_statement_dispute_workflow(p_dispute_id uuid)
+returns jsonb language plpgsql stable security definer
+set search_path=pg_catalog,public,private,own_business,pg_temp
+as $
+declare v own_business.collection_statement_dispute_workflow%rowtype;v_events jsonb;
+begin
+ if not private.can_manage_finance() then raise exception 'Finance permission required' using errcode='42501'; end if;
+ if not exists(select 1 from own_business.collection_statement_disputes where id=p_dispute_id) then
+   raise exception 'Statement dispute not found' using errcode='P0002';
+ end if;
+ select * into v from own_business.collection_statement_dispute_workflow where dispute_id=p_dispute_id;
+ select coalesce(jsonb_agg(jsonb_build_object(
+   'id',e.id,'event_type',e.event_type,'actor_id',e.actor_id,'reason',e.reason,
+   'before_state',e.before_state,'after_state',e.after_state,'created_at',e.created_at
+ ) order by e.created_at desc,e.id desc),'[]'::jsonb) into v_events
+ from own_business.collection_statement_dispute_workflow_events e where e.dispute_id=p_dispute_id;
+ return jsonb_build_object('dispute_id',p_dispute_id,'assignee_id',v.assignee_id,
+   'priority',coalesce(v.priority,'normal'),'sla_due_at',v.sla_due_at,
+   'escalation_level',coalesce(v.escalation_level,0),'version',coalesce(v.version,0),'events',v_events);
+end $;
+
+create or replace function public.admin_get_own_statement_dispute_workflow(p_dispute_id uuid)
+returns jsonb language sql stable security invoker set search_path=public,private,own_business,pg_temp
+as $ select private.admin_get_own_statement_dispute_workflow($1) $;
 create or replace function public.admin_get_own_statement_dispute_queue(
  p_query text default '',p_status text default 'all',p_dispute_type text default 'all',
  p_priority text default 'all',p_sla_filter text default 'all',
@@ -189,8 +213,11 @@ create or replace function public.admin_update_own_statement_dispute_workflow(
 ) returns jsonb language sql security invoker set search_path=public,private,own_business,pg_temp
 as $$ select private.admin_update_own_statement_dispute_workflow($1,$2,$3,$4,$5,$6,$7,$8,$9) $$;
 
-revoke all on function private.admin_get_own_statement_dispute_queue(text,text,text,text,text,integer,integer),
+revoke all on function private.admin_get_own_statement_dispute_workflow(uuid),
+ private.admin_get_own_statement_dispute_queue(text,text,text,text,text,integer,integer),
  private.admin_update_own_statement_dispute_workflow(uuid,uuid,boolean,text,timestamptz,boolean,boolean,bigint,text),
+ public.admin_get_own_statement_dispute_workflow(uuid),
+ public.admin_get_own_statement_dispute_workflow(uuid),
  public.admin_get_own_statement_dispute_queue(text,text,text,text,text,integer,integer),
  public.admin_update_own_statement_dispute_workflow(uuid,uuid,boolean,text,timestamptz,boolean,boolean,bigint,text)
  from public,anon;
