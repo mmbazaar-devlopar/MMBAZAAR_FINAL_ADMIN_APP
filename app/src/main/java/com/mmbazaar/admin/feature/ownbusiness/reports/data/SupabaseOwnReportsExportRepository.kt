@@ -329,13 +329,21 @@ class SupabaseOwnReportsExportRepository(
         )
     }
 
-    override suspend fun fetchCleanupAlerts(limit: Int): List<OwnReportsCleanupAlertAudit> {
+    override suspend fun fetchCleanupAlerts(
+        limit: Int,
+        acknowledgementFilter: String,
+        severityFilter: String
+    ): List<OwnReportsCleanupAlertAudit> {
         require(limit in 1..100)
+        require(acknowledgementFilter in setOf("all", "open", "acknowledged"))
+        require(severityFilter in setOf("all", "critical", "warning"))
         val response = gateway.executeAuthenticated(
             AuthenticatedSupabaseRequest(
                 method = "POST",
                 pathAndQuery = CLEANUP_ALERTS_RPC,
-                body = JSONObject().put("p_limit", limit).toString()
+                body = JSONObject().put("p_limit", limit)
+                    .put("p_ack_filter", acknowledgementFilter)
+                    .put("p_severity_filter", severityFilter).toString()
             )
         )
         if (response.statusCode !in 200..299) {
@@ -383,7 +391,7 @@ class SupabaseOwnReportsExportRepository(
         const val DELIVERY_HISTORY_RPC = "/rest/v1/rpc/admin_list_own_reports_export_deliveries"
         const val CLEANUP_HISTORY_RPC = "/rest/v1/rpc/admin_list_own_reports_export_cleanup_events"
         const val CLEANUP_WORKER_HEALTH_RPC = "/rest/v1/rpc/admin_get_own_reports_cleanup_worker_health"
-        const val CLEANUP_ALERTS_RPC = "/rest/v1/rpc/admin_list_own_reports_cleanup_alert_events"
+        const val CLEANUP_ALERTS_RPC = "/rest/v1/rpc/admin_list_own_reports_cleanup_alert_events_filtered"
         const val CLEANUP_ALERT_TRIAGE_RPC = "/rest/v1/rpc/admin_get_own_reports_cleanup_alert_triage"
         const val CLEANUP_RUN_RPC = "/rest/v1/rpc/admin_get_own_reports_cleanup_run"
         const val ACKNOWLEDGE_CLEANUP_ALERT_RPC = "/rest/v1/rpc/admin_acknowledge_own_reports_cleanup_alert"
