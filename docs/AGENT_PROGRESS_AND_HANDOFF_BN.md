@@ -6303,3 +6303,37 @@ Build/test/compile/lint/audit/check/verification/runtime execution নিষি�
 - **UI/UX and integration limitations:** Accounting period and chart-of-account identifiers are currently entered as IDs in the journal-preparation dialog; a governed selector backed by existing Own Accounting read contracts remains a follow-up. The lifecycle detail is opened from each expense card within the full-page Finance screen. No account mapping is inferred.
 - **Validation:** No build, compile, test, lint, migration execution, database query, audit, check, verification, CI/workflow or runtime execution was performed, as required by CODE ONLY policy.
 - **Next single task:** Inspect the existing Own Accounting repository/controller contracts for open accounting periods and active chart-of-account lists, then replace manual journal UUID entry with permission-checked, source-backed period/account selectors without changing the journal creation RPC or posting lifecycle.
+
+
+## 210. Own Expense governed accounting selectors
+
+- **Updated at:** 2027-01-01 (Asia/Dhaka)
+- **Status:** CODE_WRITTEN_NOT_TESTED
+- **Phase/Epic:** P1 — Own Business / Finance / Expense Lifecycle and Accounting Source Lineage.
+- **Blueprint alignment:** Use the existing Own Accounting chart-of-accounts and accounting-period read contracts; preserve Own-only financial ownership, explicit account choice, open-period governance, balanced draft journal creation and no automatic posting.
+- **Implemented in this batch:**
+  - Reused the existing `OwnAccountingRepository.fetchAccounts()` and `fetchPeriods()` read contracts through the existing Own Accounting controller; no duplicate RPC, schema or account source of truth was introduced.
+  - Finance workspace now loads the Own accounting selector data and streams the latest account/period state into the Expense view.
+  - Replaced manual period/account UUID text entry with typed selection controls.
+  - Period selector exposes only `open` accounting periods and shows code, name and date range.
+  - Expense debit selector exposes only `active` accounts of type `expense`.
+  - Offset selector exposes only `active` accounts of type `asset` or `liability`.
+  - Journal date must parse as ISO date and fall within the selected open period; expense and offset accounts must differ; the journal reason must contain at least 10 characters.
+  - Added loading, unavailable-configuration, date-range and distinct-account feedback in English and Bengali.
+  - Existing authenticated `admin_create_own_expense_journal` RPC and its source-link, balanced two-line draft, duplicate prevention and no-auto-post behavior remain unchanged.
+- **Changed files:**
+  - `app/src/main/java/com/mmbazaar/admin/feature/ownbusiness/finance/presentation/OwnFinanceView.kt`
+  - `app/src/main/java/com/mmbazaar/admin/OwnBusinessWorkspaceActivity.kt`
+  - `app/src/main/res/values/strings.xml`
+  - `app/src/main/res/values-bn/strings.xml`
+  - `docs/AGENT_PROGRESS_AND_HANDOFF_BN.md`
+- **Commit SHAs:**
+  - `6f1ecfa24c9a37c405cc17c0845b4934426f3760` (typed selector UI and input constraints)
+  - `5f5a636c5eb6afddb11df9a91c94d964575f18a5` (English copy)
+  - `f63492b84c6d127cb0ca9b92c60c32d16fcbc009` (Bengali copy)
+  - `8231db44b78a8b40cc251173720b89b96224124c` (Activity data loading and state wiring)
+  - Progress handoff commit: pending.
+- **UI/action traceability:** Expense detail → Prepare Journal opens the governed selector dialog; period/account controls are source-backed, date and account rules are enforced before invoking the existing journal action; Cancel has no side effect; Save calls only the existing draft-creation action. Loading and missing-option states are explicit. No journal post action is exposed here.
+- **Validation:** No build, compile, test, lint, migration execution, database query, audit, check, verification, CI/workflow or runtime execution was performed, as required by CODE ONLY policy.
+- **Known limitations:** This batch consumes the existing authenticated Own Accounting list RPCs. It does not introduce account mapping or alter chart-of-account/period administration. The account/period list is refreshed when Finance is opened; manual refresh remains available through the Accounting screen.
+- **Next single task:** Inspect the expense journal preparation lifecycle for date/account selection refresh races and ensure the dialog cannot submit stale option IDs after the Accounting state changes; then continue the next Own Business P1 finance/accounting item from the Blueprint.
