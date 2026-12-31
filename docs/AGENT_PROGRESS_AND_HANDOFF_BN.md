@@ -5253,3 +5253,34 @@ Build/test/compile/lint/audit/check/verification/runtime execution নিষি�
 - **Blockers / approvals:** No blocker for append-only acknowledgement. No alert acknowledgement was performed in production.
 - **Next single task:** Add an admin-only cleanup alert triage summary with open/unacknowledged counts, severity grouping and direct navigation to the associated cleanup run; keep alert and acknowledgement records append-only.
 - **Validation:** No build, compile, test, lint, audit, check, verification, CI/workflow or runtime execution was performed.
+
+
+## 170. Own Reports cleanup alert triage and cleanup-run drill-down
+
+- **Updated at:** 2026-12-31 22:47 +06:00 (Asia/Dhaka)
+- **Status:** CODE_WRITTEN_NOT_TESTED
+- **Phase/Epic:** Own Business / Reports & Analytics / Cleanup Alert Operations.
+- **Blueprint alignment:** Master Blueprint Sections 18 and 38.5 — severity triage, acknowledgement visibility and direct operational evidence.
+- **Implemented in this batch:**
+  - Added admin_get_own_reports_cleanup_alert_triage RPC with total, acknowledged, unacknowledged, critical-open and warning-open counts plus unacknowledged counts grouped by alert type.
+  - Added latest unacknowledged alert/run reference to the triage projection.
+  - Added admin_get_own_reports_cleanup_run RPC for read-only run detail retrieval with status, source, timestamps, deleted/orphaned/pending counts and bounded error details.
+  - Added triage and cleanup-run domain models and repository RPC adapters.
+  - Added admin-only triage summary panel and severity-grouped counts.
+  - Added direct cleanup-run detail actions from the latest unacknowledged alert and each alert card.
+  - Added a read-only cleanup run detail card; no run mutation or manual worker execution control was added.
+- **Changed files:**
+  - supabase/migrations/20261231670000_own_reports_cleanup_alert_triage.sql
+  - app/src/main/java/com/mmbazaar/admin/feature/ownbusiness/reports/domain/OwnReportsExport.kt
+  - app/src/main/java/com/mmbazaar/admin/feature/ownbusiness/reports/data/SupabaseOwnReportsExportRepository.kt
+  - app/src/main/java/com/mmbazaar/admin/feature/ownbusiness/reports/presentation/OwnReportsController.kt
+  - app/src/main/java/com/mmbazaar/admin/feature/ownbusiness/reports/presentation/OwnReportsView.kt
+  - app/src/main/java/com/mmbazaar/admin/OwnBusinessWorkspaceActivity.kt
+  - app/src/main/res/values/strings.xml
+  - app/src/main/res/values-bn/strings.xml
+  - docs/AGENT_PROGRESS_AND_HANDOFF_BN.md
+- **Commit SHAs:** 442d2a3703de41a586093d0e87328a7acf98227a, 53094eca5a0f2b280c5a052852634786885a58cc, d9547762083a89b3f73161898d5545498c6f4c9b, 3fc85fcae1b8c5aef72940851654260e7f794d7b, 86cf57567eaab93db8e392b8cace701e3cd3c0f7, 820eb0b351104782fed22b05ba2165e52b78e98c, 388c0c190694082708395d658ea1c4049b654050, 800944dac770e9f5e7085b7e5df83554897677e7.
+- **UI/UX status:** CODE_WRITTEN_NOT_TESTED. Admins can see severity counts, open-alert totals and drill into the associated immutable cleanup run details.
+- **Blockers / approvals:** No blocker for triage. No alert was acknowledged or run detail queried against a live Supabase environment.
+- **Next single task:** Add an admin navigation badge for unacknowledged Own Reports cleanup alerts and a deep link into the triage panel; badge count must be server-derived and must not expose Own alerts in Supplier or Reseller workspaces.
+- **Validation:** No build, compile, test, lint, audit, check, verification, CI/workflow or runtime execution was performed.
