@@ -256,7 +256,7 @@ class OwnReportsView(
                 body.addView(card(
                     context.getString(
                         R.string.own_reports_export_history_entry,
-                        event.reportType,
+                        reportTypeLabel(event.reportType),
                         event.fromDate,
                         event.toDate,
                         event.csvRowCount,
@@ -285,6 +285,8 @@ class OwnReportsView(
                     body.addView(card(
                         context.getString(
                             R.string.own_reports_delivery_history_entry,
+                            deliverySourceLabel(delivery.source),
+                            deliveryStatusLabel(delivery.status),
                             delivery.objectPath,
                             delivery.actorId.takeLast(8),
                             delivery.createdAt,
@@ -540,7 +542,8 @@ class OwnReportsView(
                 body.addView(card(
                     context.getString(
                         R.string.own_reports_cleanup_history_entry,
-                        cleanup.cleanupReason,
+                        cleanupReasonLabel(cleanup.cleanupReason),
+                        cleanupOutcomeLabel(cleanup.outcome),
                         cleanup.objectPath,
                         cleanup.cleanedAt,
                         cleanup.latestDeliveryExpiry,
@@ -772,6 +775,33 @@ class OwnReportsView(
         "completed" -> context.getString(R.string.own_reports_cleanup_run_status_completed)
         "failed" -> context.getString(R.string.own_reports_cleanup_run_status_failed)
         else -> context.getString(R.string.own_reports_cleanup_run_status_unknown, value)
+    }
+
+    private fun reportTypeLabel(value: String): String = when (value) {
+        "own_operational_summary" -> context.getString(R.string.own_reports_export_type_operational_summary)
+        else -> context.getString(R.string.own_reports_export_type_unknown, value)
+    }
+
+    private fun cleanupReasonLabel(value: String): String = when (value) {
+        "expired_delivery" -> context.getString(R.string.own_reports_cleanup_reason_expired_delivery)
+        "orphaned_upload" -> context.getString(R.string.own_reports_cleanup_reason_orphaned_upload)
+        else -> context.getString(R.string.own_reports_cleanup_reason_unknown, value)
+    }
+
+    private fun cleanupOutcomeLabel(value: String): String = when (value) {
+        "deleted" -> context.getString(R.string.own_reports_cleanup_outcome_deleted)
+        else -> context.getString(R.string.own_reports_cleanup_outcome_unknown, value)
+    }
+
+    private fun deliverySourceLabel(value: String): String = when (value) {
+        "signed_url" -> context.getString(R.string.own_reports_delivery_source_signed_url)
+        else -> context.getString(R.string.own_reports_delivery_source_unknown, value)
+    }
+
+    private fun deliveryStatusLabel(value: String): String = when (value) {
+        "active" -> context.getString(R.string.own_reports_delivery_status_active)
+        "expired" -> context.getString(R.string.own_reports_delivery_status_expired)
+        else -> context.getString(R.string.own_reports_delivery_status_unknown, value)
     }
 
     private fun cleanupRunSourceLabel(value: String): String = when (value) {
