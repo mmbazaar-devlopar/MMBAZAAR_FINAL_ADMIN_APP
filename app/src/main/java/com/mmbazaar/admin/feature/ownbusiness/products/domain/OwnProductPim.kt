@@ -106,3 +106,20 @@ data class OwnProductPimCompleteness(
 ) {
     val percentage: Int get() = if (requiredCount == 0) 100 else (completedCount * 100 / requiredCount).coerceIn(0, 100)
 }
+
+
+data class OwnProductPimTemplateImpact(
+    val categoryId: String,
+    val activeProductCount: Int,
+    val incompleteProductCount: Int,
+    val completeProductCount: Int
+)
+
+data class OwnProductPimIncompleteProduct(
+    val productId: String,
+    val title: String,
+    val requiredCount: Int,
+    val completedCount: Int,
+    val missingAttributeIds: List<String>,
+    val completenessPercent: Int
+)
