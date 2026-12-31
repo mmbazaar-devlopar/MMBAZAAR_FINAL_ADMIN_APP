@@ -17,6 +17,7 @@ enum class OwnInventoryMessage {
     MOVEMENT_LOAD_FAILED,
     INVENTORY_LOAD_FAILED,
     LOAD_MORE_MOVEMENTS_FAILED,
+    MOVEMENT_FILTER_INVALID,
     ADJUSTMENT_INPUT_REQUIRED,
     ADJUSTMENT_INVALID,
     ADJUSTMENT_SAVED,
@@ -36,7 +37,7 @@ data class OwnInventoryState(
     val movementTypeFilter: String = "all",
     val movementFromDate: String = "",
     val movementToDate: String = "",
-    val movementFilterError: String? = null,
+    val movementFilterErrorMessage: OwnInventoryMessage? = null,
     val busyProductIds: Set<String> = emptySet(),
     val permissionDenied: Boolean = false,
     val error: String? = null,
@@ -224,7 +225,7 @@ class OwnInventoryController(
             (from.isNotEmpty() && to.isNotEmpty() && from > to)
         ) {
             mutableState.value = mutableState.value.copy(
-                movementFilterError = "Use valid YYYY-MM-DD dates and ensure the start date is not after the end date."
+                movementFilterErrorMessage = OwnInventoryMessage.MOVEMENT_FILTER_INVALID
             )
             return
         }
@@ -232,7 +233,7 @@ class OwnInventoryController(
             movementTypeFilter = type,
             movementFromDate = from,
             movementToDate = to,
-            movementFilterError = null
+            movementFilterErrorMessage = null
         )
     }
 
