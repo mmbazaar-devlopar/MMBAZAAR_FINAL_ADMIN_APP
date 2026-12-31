@@ -6,6 +6,8 @@ import com.mmbazaar.admin.feature.ownbusiness.orders.domain.OwnOrderOperationsSn
 import com.mmbazaar.admin.feature.ownbusiness.orders.domain.OwnOrderSlaSnapshot
 import com.mmbazaar.admin.feature.ownbusiness.orders.domain.OwnOrderSlaQueueRow
 import com.mmbazaar.admin.feature.ownbusiness.orders.domain.OwnOrderBulkOperationJob
+import com.mmbazaar.admin.feature.ownbusiness.orders.domain.OwnOrderAttachment
+import com.mmbazaar.admin.feature.ownbusiness.orders.domain.OwnOrderAttachmentDownload
 import com.mmbazaar.admin.feature.ownbusiness.orders.domain.OwnOrderFilter
 import com.mmbazaar.admin.feature.ownbusiness.orders.domain.OwnOrderRepository
 import com.mmbazaar.admin.feature.ownbusiness.orders.domain.OwnOrderStockOperation
@@ -56,6 +58,10 @@ data class OwnOrdersState(
     val bulkOperationJob: OwnOrderBulkOperationJob? = null,
     val bulkOperationLoading: Boolean = false,
     val bulkOperationError: String? = null,
+    val orderAttachments: Map<String, List<OwnOrderAttachment>> = emptyMap(),
+    val attachmentLoadingOrderId: String? = null,
+    val attachmentErrors: Map<String, String> = emptyMap(),
+    val attachmentDownloadErrors: Map<String, String> = emptyMap(),
     val stockOperationOrderId: String? = null,
     val stockOperationMessage: String? = null,
     val stockOperationError: String? = null,
@@ -868,6 +874,64 @@ class OwnOrdersController(
                     stockOperationOrderId = null,
                     stockOperationMessage = null,
                     stockOperationError = failure.message ?: "স্টক অপারেশন সম্পন্ন করা যায়নি।"
+                )
+            }
+        }
+    }
+
+    fun loadOrderAttachments(orderId: String) {
+        if (mutableState.value.attachmentLoadingOrderId == orderId) return
+        mutableState.value = mutableState.value.copy(attachmentLoadingOrderId = orderId)
+        scope.launch {
+            try {
+                val attachments = repository.fetchOrderAttachments(orderId)
+                mutableState.value = mutableState.value.copy(
+                    attachmentLoadingOrderId = null,
+                    orderAttachments = mutableState.value.orderAttachments + (orderId to attachments),
+                    attachmentErrors = mutableState.value.attachmentErrors - orderId
+                )
+            } catch (failure: Exception) {
+                mutableState.value = mutableState.value.copy(
+                    attachmentLoadingOrderId = null,
+                    attachmentErrors = mutableState.value.attachmentErrors + (orderId to (failure.message ?: "Order evidence লোড করা যায়নি।"))
+                )
+            }
+        }
+    }
+
+    fun uploadOrderAttachment(orderId: String, fileName: String, mimeType: String, bytes: ByteArray) {
+        if (mutableState.value.attachmentLoadingOrderId == orderId) return
+        mutableState.value = mutableState.value.copy(attachmentLoadingOrderId = orderId)
+        scope.launch {
+            try {
+                repository.uploadOrderAttachment(orderId, fileName, mimeType, bytes)
+                val attachments = repository.fetchOrderAttachments(orderId)
+                mutableState.value = mutableState.value.copy(
+                    attachmentLoadingOrderId = null,
+                    orderAttachments = mutableState.value.orderAttachments + (orderId to attachments),
+                    attachmentErrors = mutableState.value.attachmentErrors - orderId
+                )
+            } catch (failure: Exception) {
+                mutableState.value = mutableState.value.copy(
+                    attachmentLoadingOrderId = null,
+                    attachmentErrors = mutableState.value.attachmentErrors + (orderId to (failure.message ?: "Order evidence upload হয়নি।"))
+                )
+            }
+        }
+    }
+
+    fun downloadOrderAttachment(
+        attachmentId: String,
+        onDownloaded: (OwnOrderAttachmentDownload) -> Unit
+    ) {
+        scope.launch {
+            try {
+                val download = repository.downloadOrderAttachment(attachmentId)
+                onDownloaded(download)
+            } catch (failure: Exception) {
+                mutableState.value = mutableState.value.copy(
+                    attachmentDownloadErrors = mutableState.value.attachmentDownloadErrors +
+                        (attachmentId to (failure.message ?: "Order evidence download হয়নি।"))
                 )
             }
         }
