@@ -158,7 +158,7 @@ begin
     raise exception 'Own PIM import job access denied' using errcode='42501';
   end if;
   for v_row in select * from public.own_product_pim_import_job_rows
-    where job_id=p_job_id and status='saved' order by row_number
+    where job_id=p_job_id and status='saved' and compensation_status<>'not_applicable' order by row_number
   loop
     v_conflicts:='[]'::jsonb;
     for v_key in select key from jsonb_each(v_row.after_values) loop
