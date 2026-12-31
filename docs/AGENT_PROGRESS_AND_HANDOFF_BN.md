@@ -3201,3 +3201,31 @@ Build/test/compile/lint/audit/check/verification/runtime execution নিষি�
 - **Blockers / approvals:** None for metadata CRUD. Scanner capability may use Android camera integration only when existing app permission and dependency contracts are understood. No live database operation was performed.
 - **Next single task:** Add Own variant-history read RPC/repository contract and render an immutable before/after event timeline in the variant screen, with product/variant scope enforced server-side. Continue Own Business only.
 - **Validation:** No build, compile, test, lint, audit, check, verification, CI/workflow or runtime execution was performed. Status remains CODE_WRITTEN_NOT_TESTED.
+
+## 105. Own Product Variant immutable history read and timeline
+
+- **Updated at:** 2026-12-31 16:22 +06:00 (Asia/Dhaka)
+- **Status:** CODE_WRITTEN_NOT_TESTED
+- **Phase/Epic:** Own Business only — PIM / SKU and variant lifecycle history.
+- **Blueprint alignment:** Product revision/history, auditability, Own feature independence, scoped authorization and complete history UI states.
+- **Implemented in this batch:**
+  - Added a product-scoped and optionally variant-scoped server-side history read RPC. The RPC checks Own product ownership and product-management permission, returns at most 200 newest immutable history entries, and does not expose Supplier/Reseller history.
+  - Added typed Kotlin history contract and mapper for before/after snapshots, event type, version, actor reference and timestamp.
+  - Added authenticated repository history retrieval.
+  - Extended Own variant controller with separately loaded history state and stale-response request sequencing so a previous product's response cannot overwrite the current product timeline.
+  - Added a history timeline to the Own variant screen with create/update/activate/deactivate event labels, version, timestamp, SKU transition and saved option snapshot; includes loading, empty and error states.
+- **Changed/created files:**
+  - `supabase/migrations/20261231170000_own_product_variant_registry.sql`
+  - `app/src/main/java/com/mmbazaar/admin/feature/ownbusiness/products/domain/OwnProductVariant.kt`
+  - `app/src/main/java/com/mmbazaar/admin/feature/ownbusiness/products/domain/OwnProductRepository.kt`
+  - `app/src/main/java/com/mmbazaar/admin/feature/ownbusiness/products/data/OwnProductJsonMapper.kt`
+  - `app/src/main/java/com/mmbazaar/admin/feature/ownbusiness/products/data/SupabaseOwnProductRepository.kt`
+  - `app/src/main/java/com/mmbazaar/admin/feature/ownbusiness/products/presentation/OwnProductVariantController.kt`
+  - `app/src/main/java/com/mmbazaar/admin/feature/ownbusiness/products/presentation/OwnProductVariantView.kt`
+  - `docs/AGENT_PROGRESS_AND_HANDOFF_BN.md`
+- **Commits:** `a2bb6157cb5c2e542b3940d11b0a27a8eb265142`; `43abc3b591847e1a3f989ac97aa33593715ec6e5`; `46e33e26a6f89adb778df3eeb0bffcc333cae80f`; `be4e4b45531b11d788019449fe5c12bee0645b67`; `864410136112918c347bbf06da5cc0057c90e78f`; `8cd86d6a779bb02661360d6889d7d25b3a96fdb3`; `e609bc84954dda6855b7c43c6134f2e2db8ec901`; `20d4b2b8ea4c1dd09afaf9b3ae2b64a6c5908b1f`.
+- **UI/UX status:** PARTIAL_UI_UX. Variant CRUD and timeline are connected. Camera barcode scanning, richer product attributes/media gallery, expanded-layout refinement and source-rights evidence UI remain incomplete.
+- **Remaining work:** Barcode scanning and duplicate resolution UX; richer attribute definitions and media source/rights; Own inventory typed variant reference and stock movement integration; variant history pagination beyond the 200-entry server window if needed by actual usage. No inventory quantity is to be added to product variant metadata.
+- **Blockers / approvals:** None for the current SKU/variant metadata and history contract. No live database operation was performed.
+- **Next single task:** Implement Own Product Information Management attribute definitions and product media gallery/source-rights metadata as Own-owned, permission-checked backend contracts and corresponding UI, without modifying Supplier/Reseller catalogue state or adding stock/cost writes to PIM.
+- **Validation:** No build, compile, test, lint, audit, check, verification, CI/workflow or runtime execution was performed. Status remains CODE_WRITTEN_NOT_TESTED.
