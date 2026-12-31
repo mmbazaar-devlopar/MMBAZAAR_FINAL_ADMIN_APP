@@ -114,7 +114,7 @@ class OwnInventoryView(
                 products.addView(card, spaced())
             }
         }
-        if (state.movementError != null) movements.addView(label(state.movementError, 13f, DANGER), spaced())
+        if (state.movementError != null) movements.addView(label(state.movementError, 13f, DANGER), spaced())\n        else if (state.movementErrorMessage != null) movements.addView(label(inventoryMessage(state.movementErrorMessage), 13f, DANGER), spaced())
         if (state.isLoading || state.movementLoading) {
             movements.addView(label(context.getString(R.string.own_inventory_history_loading), 13f, MUTED), spaced())
         } else if (state.visibleMovements.isEmpty()) {
@@ -180,7 +180,7 @@ class OwnInventoryView(
 
     private fun csv(value: String): String = "\"" + value.replace("\"", "\"\"") + "\""
 
-    private fun showAdjustmentDialog(product: OwnInventoryProduct) {
+    private fun inventoryMessage(message: OwnInventoryMessage): String = context.getString(when (message) {\n        OwnInventoryMessage.MOVEMENT_LOAD_FAILED -> R.string.own_inventory_movement_load_failed\n        OwnInventoryMessage.INVENTORY_LOAD_FAILED -> R.string.own_inventory_load_failed\n        OwnInventoryMessage.LOAD_MORE_MOVEMENTS_FAILED -> R.string.own_inventory_load_more_failed\n        OwnInventoryMessage.ADJUSTMENT_INPUT_REQUIRED -> R.string.own_inventory_adjustment_input_required\n        OwnInventoryMessage.ADJUSTMENT_INVALID -> R.string.own_inventory_adjustment_invalid\n        OwnInventoryMessage.ADJUSTMENT_SAVED -> R.string.own_inventory_adjustment_saved\n        OwnInventoryMessage.ADJUSTMENT_OUTCOME_UNKNOWN -> R.string.own_inventory_adjustment_outcome_unknown\n        OwnInventoryMessage.ADJUSTMENT_FAILED -> R.string.own_inventory_adjustment_failed\n    })\n\n    private fun showAdjustmentDialog(product: OwnInventoryProduct) {
         val delta = input(context.getString(R.string.own_inventory_quantity_hint), InputType.TYPE_CLASS_NUMBER or InputType.TYPE_NUMBER_FLAG_SIGNED)
         val reason = input(context.getString(R.string.own_inventory_reason_hint))
         AlertDialog.Builder(context)
