@@ -380,42 +380,42 @@ class SettingsControlCenterActivity : ScopedPreferencesActivity() {
 
     private fun renderBrandPresenceControls() {
         if (scope != Scope.PARENT) {
-            content.addView(infoCard("Parent Admin only", "Brand Presence একটি Parent-level brand identity setting।"), spaced())
+            content.addView(infoCard(getString(R.string.brand_parent_only_title), getString(R.string.brand_parent_only_message)), spaced())
             return
         }
         if (brandPresenceProfile == null && !brandPresenceLoading && brandPresenceError == null) {
             loadBrandPresence()
         }
-        brandPresenceNotice?.let { content.addView(infoCard("Save status", it), spaced()) }
+        brandPresenceNotice?.let { content.addView(infoCard(getString(R.string.brand_save_status), it), spaced()) }
         when {
-            brandPresenceLoading -> content.addView(infoCard("Brand channels", "Official links লোড হচ্ছে…"), spaced())
+            brandPresenceLoading -> content.addView(infoCard(getString(R.string.brand_channels), getString(R.string.brand_loading)), spaced())
             brandPresenceError != null -> {
-                content.addView(infoCard("Brand links unavailable", brandPresenceError.orEmpty()), spaced())
-                content.addView(button("Reload official links") { loadBrandPresence() }, spaced())
+                content.addView(infoCard(getString(R.string.brand_links_unavailable), brandPresenceError.orEmpty()), spaced())
+                content.addView(button(getString(R.string.brand_reload_links)) { loadBrandPresence() }, spaced())
             }
             brandPresenceProfile != null -> {
                 val profile = requireNotNull(brandPresenceProfile)
                 content.addView(infoCard(
-                    "MM BAZAAR official digital presence",
+                    getString(R.string.brand_digital_presence),
                     getString(R.string.brand_digital_presence_description)
                 ), spaced())
-                brandChannelCard("Website", "Official storefront and web presence", profile.websiteUrl)
-                brandChannelCard("TikTok", "Official short-video channel", profile.tiktokUrl)
-                brandChannelCard("Facebook Page", "Official Facebook presence", profile.facebookUrl)
-                brandChannelCard("YouTube", "Official video channel", profile.youtubeUrl)
+                brandChannelCard(getString(R.string.brand_website), getString(R.string.brand_website_description), profile.websiteUrl)
+                brandChannelCard(getString(R.string.brand_tiktok), getString(R.string.brand_tiktok_description), profile.tiktokUrl)
+                brandChannelCard(getString(R.string.brand_facebook), getString(R.string.brand_facebook_description), profile.facebookUrl)
+                brandChannelCard(getString(R.string.brand_youtube), getString(R.string.brand_youtube_description), profile.youtubeUrl)
                 content.addView(infoCard(
-                    "Share preview",
-                    "MM BAZAAR\\nOfficial website: ${profile.websiteUrl}\\nTikTok: ${profile.tiktokUrl}\\nFacebook: ${profile.facebookUrl}\\nYouTube: ${profile.youtubeUrl}"
+                    getString(R.string.brand_share_preview),
+                    getString(R.string.brand_share_preview_format, profile.websiteUrl, profile.tiktokUrl, profile.facebookUrl, profile.youtubeUrl)
                 ), spaced())
-                content.addView(button("Share all official links") { shareBrandPresence(profile) }, spaced())
+                content.addView(button(getString(R.string.brand_share_all_links)) { shareBrandPresence(profile) }, spaced())
                 content.addView(infoCard(
-                    "Saved profile version",
-                    "Version ${profile.version}\nUpdated: ${profile.updatedAt.ifBlank { "Not supplied" }}\nActor: ${profile.updatedBy ?: "Initial owner-provided profile"}"
+                    getString(R.string.brand_saved_profile_version),
+                    getString(R.string.brand_saved_profile_format, profile.version, profile.updatedAt.ifBlank { getString(R.string.common_not_supplied) }, profile.updatedBy ?: getString(R.string.brand_initial_owner))
                 ), spaced())
-                content.addView(button(if (brandPresenceSaving) "Saving…" else "Edit official links") {
+                content.addView(button(if (brandPresenceSaving) getString(R.string.common_saving) else getString(R.string.brand_edit_links)) {
                     if (!brandPresenceSaving) showBrandPresenceEditor(profile)
                 }.apply { isEnabled = !brandPresenceSaving }, spaced())
-                content.addView(button("Refresh official links") { loadBrandPresence() }, spaced())
+                content.addView(button(getString(R.string.brand_refresh_links)) { loadBrandPresence() }, spaced())
             }
         }
     }
@@ -428,8 +428,8 @@ class SettingsControlCenterActivity : ScopedPreferencesActivity() {
             addView(title(titleText, 15f, true))
             addView(label(description, 11f, palette.textSecondary), spaced())
             addView(label(url, 12f, palette.textPrimary), spaced())
-            addView(button("Open $titleText") { openBrandChannel(url) }, spaced())
-            addView(button("Copy $titleText link") { copyBrandLink(titleText, url) }, spaced())
+            addView(button(getString(R.string.brand_open_channel, titleText)) { openBrandChannel(url) }, spaced())
+            addView(button(getString(R.string.brand_copy_channel_link, titleText)) { copyBrandLink(titleText, url) }, spaced())
         }
         content.addView(card, spaced())
     }
@@ -438,24 +438,24 @@ class SettingsControlCenterActivity : ScopedPreferencesActivity() {
         val uri = runCatching { Uri.parse(value) }.getOrNull() ?: return
         if (uri.scheme != "https" || uri.host.isNullOrBlank()) return
         val clipboard = getSystemService(CLIPBOARD_SERVICE) as ClipboardManager
-        clipboard.setPrimaryClip(ClipData.newPlainText("MM BAZAAR " + channel, value))
-        Toast.makeText(this, channel + " link copied", Toast.LENGTH_SHORT).show()
+        clipboard.setPrimaryClip(ClipData.newPlainText(getString(R.string.brand_clip_label, channel), value))
+        Toast.makeText(this, getString(R.string.brand_link_copied, channel), Toast.LENGTH_SHORT).show()
     }
 
     private fun shareBrandPresence(profile: com.mmbazaar.admin.feature.settings.data.BrandPresenceProfile) {
         val message = listOf(
-            "MM BAZAAR official channels",
-            "Website: " + profile.websiteUrl,
-            "TikTok: " + profile.tiktokUrl,
-            "Facebook: " + profile.facebookUrl,
-            "YouTube: " + profile.youtubeUrl
+            getString(R.string.brand_official_channels),
+            getString(R.string.brand_share_website, profile.websiteUrl),
+            getString(R.string.brand_share_tiktok, profile.tiktokUrl),
+            getString(R.string.brand_share_facebook, profile.facebookUrl),
+            getString(R.string.brand_share_youtube, profile.youtubeUrl)
         ).joinToString("\n")
         val intent = Intent(Intent.ACTION_SEND).apply {
             type = "text/plain"
-            putExtra(Intent.EXTRA_SUBJECT, "MM BAZAAR official channels")
+            putExtra(Intent.EXTRA_SUBJECT, getString(R.string.brand_official_channels))
             putExtra(Intent.EXTRA_TEXT, message)
         }
-        startActivity(Intent.createChooser(intent, "Share MM BAZAAR"))
+        startActivity(Intent.createChooser(intent, getString(R.string.brand_share_chooser_title)))
     }
     private fun openBrandChannel(value: String) {
         val uri = runCatching { Uri.parse(value) }.getOrNull() ?: return
@@ -463,17 +463,17 @@ class SettingsControlCenterActivity : ScopedPreferencesActivity() {
         try {
             startActivity(Intent(Intent.ACTION_VIEW, uri))
         } catch (_: Exception) {
-            brandPresenceNotice = "এই link খোলার জন্য কোনো compatible app/browser পাওয়া যায়নি।"
+            brandPresenceNotice = getString(R.string.brand_open_unavailable)
             selectedCategory?.let(::renderCategoryDetail)
         }
     }
 
     private fun showBrandPresenceEditor(current: com.mmbazaar.admin.feature.settings.data.BrandPresenceProfile) {
         val fields = listOf(
-            "Website HTTPS URL" to current.websiteUrl,
-            "TikTok profile URL" to current.tiktokUrl,
-            "Facebook Page URL" to current.facebookUrl,
-            "YouTube channel URL" to current.youtubeUrl
+            getString(R.string.brand_website_url_hint) to current.websiteUrl,
+            getString(R.string.brand_tiktok_url_hint) to current.tiktokUrl,
+            getString(R.string.brand_facebook_url_hint) to current.facebookUrl,
+            getString(R.string.brand_youtube_url_hint) to current.youtubeUrl
         )
         val inputs = fields.map { (hintText, value) ->
             EditText(this).apply {
@@ -491,11 +491,11 @@ class SettingsControlCenterActivity : ScopedPreferencesActivity() {
             inputs.forEach { addView(it, spaced()) }
         }
         AlertDialog.Builder(this)
-            .setTitle("Edit official brand links")
-            .setMessage("শুধু MM BAZAAR-এর official channel URL দিন। Save করার সময় server allowlist ও version check প্রয়োগ হবে।")
+            .setTitle(getString(R.string.brand_edit_dialog_title))
+            .setMessage(getString(R.string.brand_edit_dialog_message))
             .setView(form)
-            .setNegativeButton("Cancel", null)
-            .setPositiveButton("Save links") { _, _ ->
+            .setNegativeButton(getString(R.string.common_cancel), null)
+            .setPositiveButton(getString(R.string.brand_save_links)) { _, _ ->
                 val next = current.copy(
                     websiteUrl = inputs[0].text.toString().trim(),
                     tiktokUrl = inputs[1].text.toString().trim(),
@@ -518,7 +518,7 @@ class SettingsControlCenterActivity : ScopedPreferencesActivity() {
                     .loadBrandPresence()
                 brandPresenceError = null
             } catch (failure: Exception) {
-                brandPresenceError = failure.message ?: "Official brand links could not be loaded."
+                brandPresenceError = failure.message ?: getString(R.string.brand_load_failed)
             } finally {
                 brandPresenceLoading = false
                 selectedCategory?.takeIf { it.categoryId == "parent.brand_presence" }?.let(::renderCategoryDetail)
@@ -531,21 +531,21 @@ class SettingsControlCenterActivity : ScopedPreferencesActivity() {
         expectedVersion: Long
     ) {
         if (!AdminAccessPolicy.allows(authenticatedPrincipal(), AdminAction.MANAGE_SETTINGS)) {
-            brandPresenceNotice = "Brand link পরিবর্তনের permission নেই।"
+            brandPresenceNotice = getString(R.string.brand_permission_denied)
             selectedCategory?.let(::renderCategoryDetail)
             return
         }
         brandPresenceSaving = true
-        brandPresenceNotice = "Official links save হচ্ছে…"
+        brandPresenceNotice = getString(R.string.brand_saving_links)
         selectedCategory?.let(::renderCategoryDetail)
         activityScope.launch {
             try {
                 val repository = requireNotNull((application as AdminApplication).scopedSettingsRepository)
                 brandPresenceProfile = repository.saveBrandPresence(next, expectedVersion)
-                brandPresenceNotice = "Official brand links saved. Versioned audit event recorded."
+                brandPresenceNotice = getString(R.string.brand_save_success)
                 brandPresenceError = null
             } catch (failure: Exception) {
-                brandPresenceNotice = failure.message ?: "Brand links could not be saved."
+                brandPresenceNotice = failure.message ?: getString(R.string.brand_save_failed)
             } finally {
                 brandPresenceSaving = false
                 selectedCategory?.takeIf { it.categoryId == "parent.brand_presence" }?.let(::renderCategoryDetail)
