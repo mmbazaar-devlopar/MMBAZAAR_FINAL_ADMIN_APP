@@ -68,7 +68,7 @@ class OwnOrdersView(
         if (canCreateOrder) content.addView(button("＋ নতুন Own Business অর্ডার") { actions.createOrder() }, spaced())
         content.addView(button("রিফ্রেশ") { actions.reload() }, spaced())
         val search = EditText(context).apply {
-            hint = "অর্ডার ID, গ্রাহক, ফোন, ঠিকানা বা পণ্য খুঁজুন"
+            hint = "Order ID, customer, phone, SKU, barcode, tracking বা payment reference খুঁজুন"
             setSingleLine(true)
             addTextChangedListener(object : TextWatcher {
                 override fun beforeTextChanged(s: CharSequence?, start: Int, count: Int, after: Int) = Unit
