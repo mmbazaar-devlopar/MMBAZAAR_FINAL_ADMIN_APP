@@ -2,7 +2,7 @@ package com.mmbazaar.admin.feature.ownbusiness.customers.presentation
 
 import com.mmbazaar.admin.core.auth.SupabaseHttpException
 import com.mmbazaar.admin.feature.ownbusiness.customers.domain.OwnCustomerContact
-import com.mmbazaar.admin.feature.ownbusiness.customers.domain.OwnCustomerRepository
+import com.mmbazaar.admin.feature.ownbusiness.customers.domain.*
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Job
@@ -18,7 +18,13 @@ data class OwnCustomerState(
     val query: String = "",
     val hasMore: Boolean = true,
     val error: String? = null,
-    val permissionDenied: Boolean = false
+    val permissionDenied: Boolean = false,
+    val saving: Boolean = false,
+    val profile: OwnCustomerProfile? = null,
+    val supportTickets: List<OwnSupportTicket> = emptyList(),
+    val ticketDetail: OwnSupportTicketDetail? = null,
+    val crmError: String? = null,
+    val crmNotice: String? = null
 )
 
 class OwnCustomerController(
@@ -72,6 +78,101 @@ class OwnCustomerController(
             delay(300)
             while (mutable.value.loading) delay(50)
             load(refresh = true)
+        }
+    }
+
+    fun openProfile(customerKey: String) {
+        scope.launch {
+            try {
+                val profile = repository.fetchCustomerProfile(customerKey)
+                mutable.value = mutable.value.copy(profile = profile, crmError = null, crmNotice = null)
+                loadSupportTickets(customerKey)
+            } catch (failure: Exception) {
+                mutable.value = mutable.value.copy(crmError = failure.message ?: "Customer profile লোড হয়নি।")
+            }
+        }
+    }
+
+    fun saveProfile(customerKey: String, name: String, email: String, language: String, notes: String) =
+        mutateCrm("Customer profile সংরক্ষিত হয়েছে।") {
+            repository.saveCustomerProfile(customerKey, name, email, language, notes)
+            customerKey
+        }
+
+    fun saveAddress(customerKey: String, draft: OwnCustomerAddressDraft) =
+        mutateCrm("Customer address সংরক্ষিত হয়েছে।") {
+            require(draft.recipientName.isNotBlank() && draft.addressLine.isNotBlank())
+            repository.saveCustomerAddress(customerKey, draft)
+        }
+
+    fun archiveAddress(addressId: String, reason: String) =
+        mutateCrm("Customer address archive হয়েছে।") {
+            repository.archiveCustomerAddress(addressId, reason)
+            addressId
+        }
+
+    fun recordConsent(customerKey: String, channel: String, granted: Boolean, source: String, evidence: String) =
+        mutateCrm(if (granted) "Communication consent recorded হয়েছে।" else "Communication consent revoked হয়েছে।") {
+            require(source.isNotBlank()) { "Consent source আবশ্যক।" }
+            repository.recordCustomerConsent(
+                java.util.UUID.randomUUID().toString(), customerKey, channel, granted, source, evidence
+            )
+        }
+
+    fun loadSupportTickets(customerKey: String = "") {
+        scope.launch {
+            try {
+                mutable.value = mutable.value.copy(
+                    supportTickets = repository.fetchSupportTickets("all", customerKey, 0, 100),
+                    crmError = null
+                )
+            } catch (failure: Exception) {
+                mutable.value = mutable.value.copy(crmError = failure.message ?: "Support tickets লোড হয়নি।")
+            }
+        }
+    }
+
+    fun createSupportTicket(
+        customerKey: String, category: String, priority: String, subject: String,
+        description: String, orderId: String, slaTargetAt: String?
+    ) = mutateCrm("Support ticket তৈরি হয়েছে।") {
+        repository.createSupportTicket(customerKey, category, priority, subject, description, orderId, slaTargetAt)
+    }
+
+    fun updateSupportTicket(id: String, status: String, assignedTo: String?, slaTargetAt: String?, reason: String) =
+        mutateCrm("Support ticket update হয়েছে।") {
+            repository.updateSupportTicket(id, status, assignedTo, slaTargetAt, reason)
+            id
+        }
+
+    fun openTicket(id: String) {
+        scope.launch {
+            try {
+                mutable.value = mutable.value.copy(ticketDetail = repository.fetchSupportTicketDetail(id), crmError = null)
+            } catch (failure: Exception) {
+                mutable.value = mutable.value.copy(crmError = failure.message ?: "Ticket detail লোড হয়নি।")
+            }
+        }
+    }
+
+    private fun mutateCrm(message: String, operation: suspend () -> String) {
+        if (mutable.value.saving) return
+        mutable.value = mutable.value.copy(saving = true, crmError = null, crmNotice = null)
+        scope.launch {
+            try {
+                val result = operation()
+                val key = mutable.value.profile?.customerKey ?: result
+                mutable.value = mutable.value.copy(saving = false, crmNotice = message)
+                if (key.startsWith("user:") || key.startsWith("phone:") || key.startsWith("order:")) {
+                    openProfile(key)
+                }
+                loadSupportTickets()
+            } catch (cancelled: CancellationException) {
+                mutable.value = mutable.value.copy(saving = false)
+                throw cancelled
+            } catch (failure: Exception) {
+                mutable.value = mutable.value.copy(saving = false, crmError = failure.message ?: "CRM operation সম্পন্ন হয়নি।")
+            }
         }
     }
 
