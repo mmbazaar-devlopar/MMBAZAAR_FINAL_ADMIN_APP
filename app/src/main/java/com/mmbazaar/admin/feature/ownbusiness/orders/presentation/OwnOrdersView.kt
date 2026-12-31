@@ -109,21 +109,25 @@ class OwnOrdersView(
         content.addView(slaQueueView, spaced())
         content.addView(label("Bulk order operations • dry-run required", 13f, INK, true), spaced())
         content.addView(button("Preview assign selected to me") {
-            actions.previewBulkOperation("assign_to_me", emptyMap())
+            requestBulkOperationReason("assign_to_me", emptyMap())
         }, spaced())
         content.addView(button("Preview priority update") {
             val priorities = arrayOf("low", "normal", "high", "urgent")
             AlertDialog.Builder(context).setTitle("Bulk priority")
                 .setItems(priorities) { _, index ->
-                    actions.previewBulkOperation("set_priority", mapOf("priority" to priorities[index]))
+                    requestBulkOperationReason("set_priority", mapOf("priority" to priorities[index]))
                 }.setNegativeButton("Cancel", null).show()
         }, spaced())
         content.addView(button("Preview replace tags") {
             val tags = EditText(context).apply { hint = "Comma separated tags" }
-            AlertDialog.Builder(context).setTitle("Bulk tags").setView(tags)
+            val reason = EditText(context).apply { hint = "Reason for bulk tags update" }
+            val form = LinearLayout(context).apply { orientation = LinearLayout.VERTICAL; addView(tags); addView(reason) }
+            AlertDialog.Builder(context).setTitle("Bulk tags").setView(form)
                 .setNegativeButton("Cancel", null)
                 .setPositiveButton("Preview") { _, _ ->
-                    actions.previewBulkOperation("replace_tags", mapOf("tags" to tags.text.toString()))
+                    actions.previewBulkOperation("replace_tags", mapOf(
+                        "tags" to tags.text.toString(), "reason" to reason.text.toString()
+                    ))
                 }.show()
         }, spaced())
         content.addView(button("Clear bulk selection") { actions.clearBulkSelection() }, spaced())
@@ -408,6 +412,15 @@ class OwnOrdersView(
                 ))
             }
         }
+    }
+
+    private fun requestBulkOperationReason(action: String, payload: Map<String, String>) {
+        val reason = EditText(context).apply { hint = "Bulk operation reason (3–500 characters)" }
+        AlertDialog.Builder(context).setTitle("Bulk operation dry-run").setView(reason)
+            .setNegativeButton("Cancel", null)
+            .setPositiveButton("Preview") { _, _ ->
+                actions.previewBulkOperation(action, payload + ("reason" to reason.text.toString().trim()))
+            }.show()
     }
 
     private fun requestSlaTarget(
