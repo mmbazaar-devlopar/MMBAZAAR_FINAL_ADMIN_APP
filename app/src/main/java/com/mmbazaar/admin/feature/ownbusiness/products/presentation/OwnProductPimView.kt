@@ -45,6 +45,8 @@ class OwnProductPimView(
         fun onCancelCsvImportJob(categoryId: String, jobId: String)
         fun onArchiveCsvImportJob(categoryId: String, jobId: String, reason: String)
         fun onRestoreCsvImportJob(categoryId: String, jobId: String)
+        fun onPreviewCsvCompensation(jobId: String)
+        fun onCompensateCsvImport(categoryId: String, jobId: String)
         fun onCorrectCsvImportRow(categoryId: String, jobId: String, rowNumber: Int, productId: String)
         fun onExportCsvImportReport(fileName: String, csvContent: String)
         fun onSaveMedia(value: OwnProductMedia)
@@ -82,6 +84,7 @@ class OwnProductPimView(
     private val csvImportRows = LinearLayout(context).apply { orientation = LinearLayout.VERTICAL }
     private val csvMappingContainer = LinearLayout(context).apply { orientation = LinearLayout.VERTICAL }
     private val csvJobEventsView = LinearLayout(context).apply { orientation = LinearLayout.VERTICAL }
+    private val csvCompensationView = LinearLayout(context).apply { orientation = LinearLayout.VERTICAL }
     private val csvArchiveReasonInput = field("Archive reason (3–300 characters)")
     private val csvImportJobsView = LinearLayout(context).apply { orientation = LinearLayout.VERTICAL }
     private val templateImpactSummary = TextView(context)
@@ -165,6 +168,8 @@ class OwnProductPimView(
         content.addView(csvImportRows, spaced())
         content.addView(label("Import event timeline", 13f, AdminDesignTokens.light.textPrimary, true), spaced())
         content.addView(csvJobEventsView, spaced())
+        content.addView(label("Partial import compensation", 13f, AdminDesignTokens.light.textPrimary, true), spaced())
+        content.addView(csvCompensationView, spaced())
         content.addView(label("Import job history", 13f, AdminDesignTokens.light.textPrimary, true), spaced())
         content.addView(csvArchiveReasonInput, spaced())
         content.addView(csvImportJobsView, spaced())
@@ -415,6 +420,37 @@ class OwnProductPimView(
                 "Saved mapping • " + mapping.entries.joinToString(" • ") { "${it.key} → ${it.value}" },
                 11f, AdminDesignTokens.light.textSecondary
             ), spaced())
+        }
+        csvCompensationView.removeAllViews()
+        val selectedJob = state.csvImportJob
+        if (selectedJob != null && selectedJob.status in setOf("completed", "cancelled", "failed")) {
+            if (selectedJob.archivedAt == null) {
+                csvCompensationView.addView(button("Compensation safety preview") {
+                    actions.onPreviewCsvCompensation(selectedJob.id)
+                }, spaced())
+                if (state.csvCompensationLoading) {
+                    csvCompensationView.addView(label("Compensation safety preview চলছে…", 11f, AdminDesignTokens.light.textSecondary))
+                }
+                state.csvCompensationRows.forEach { row ->
+                    csvCompensationView.addView(label(
+                        "Row ${row.rowNumber} • ${row.productId} • ${row.status} • ${row.attributeCount} attributes • ${if (row.canCompensate) "safe" else "blocked"}${if (row.conflicts.isEmpty()) "" else " • ${row.conflicts.joinToString("; ")}"}",
+                        11f, if (row.canCompensate) AdminDesignTokens.light.textSecondary else AdminDesignTokens.Status.error
+                    ), spaced())
+                }
+                if (state.csvCompensationRows.any { it.canCompensate }) {
+                    csvCompensationView.addView(button("শুধু safe row-গুলো compensate করুন") {
+                        actions.onCompensateCsvImport(templateCategoryId.text.toString().trim(), selectedJob.id)
+                    }, spaced())
+                }
+                csvCompensationView.addView(label(
+                    "Compensation শুধু import-এর recorded after-state এখনো অপরিবর্তিত থাকলে restore করবে। পরবর্তী manual edit থাকলে row conflict হিসেবে বাদ যাবে।",
+                    11f, AdminDesignTokens.light.textSecondary
+                ), spaced())
+            } else {
+                csvCompensationView.addView(label("Archived job restore না করা পর্যন্ত compensation বন্ধ।", 11f, AdminDesignTokens.light.textSecondary))
+            }
+        } else {
+            csvCompensationView.addView(label("Completed/cancelled/failed job নির্বাচন করলে compensation safety preview পাওয়া যাবে।", 11f, AdminDesignTokens.light.textSecondary))
         }
         csvJobEventsView.removeAllViews()
         if (state.csvJobEvents.isEmpty()) {
