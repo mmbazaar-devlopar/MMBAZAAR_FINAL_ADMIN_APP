@@ -452,7 +452,7 @@ class OwnStatementImportView(
                 card.addView(button(context.getString(R.string.own_statement_ui_change_dispute_priority)) {
                     val priorities = arrayOf("low", "normal", "high", "urgent")
                     AlertDialog.Builder(context).setTitle(context.getString(R.string.own_statement_ui_dispute_priority_title))
-                        .setItems(priorities) { _, index ->
+                        .setItems(priorities.map { priorityLabel(it) }.toTypedArray()) { _, index ->
                             promptReason(context.getString(R.string.own_statement_ui_priority_reason), 3) {
                                 actions.updateDisputeWorkflow(item, false, priorities[index], null, false, false, it)
                             }
@@ -819,6 +819,66 @@ class OwnStatementImportView(
             return
         }
         actions.recordSettlement(imported.settlementChannel, imported.provider, batch, fee, actual, reason, allocations)
+    }
+
+
+    private fun settlementChannelLabel(value: String): String = when (value) {
+        "bank" -> context.getString(R.string.own_finance_ui_channel_bank)
+        "mobile_wallet" -> context.getString(R.string.own_finance_ui_channel_mobile_wallet)
+        "cod_courier" -> context.getString(R.string.own_finance_ui_channel_cod_courier)
+        else -> value
+    }
+
+    private fun evidenceTypeLabel(value: String): String = when (value) {
+        "statement_document" -> context.getString(R.string.own_statement_ui_evidence_type_statement)
+        "transaction_receipt" -> context.getString(R.string.own_statement_ui_evidence_type_receipt)
+        "collision_support" -> context.getString(R.string.own_statement_ui_evidence_type_collision)
+        else -> context.getString(R.string.own_statement_ui_evidence_type_other)
+    }
+
+    private fun disputeStatusLabel(value: String): String = when (value) {
+        "all" -> context.getString(R.string.own_statement_ui_dispute_status_all)
+        "open" -> context.getString(R.string.own_statement_ui_dispute_status_open)
+        "under_review" -> context.getString(R.string.own_statement_ui_dispute_status_under_review)
+        "resolved" -> context.getString(R.string.own_statement_ui_dispute_status_resolved)
+        "rejected" -> context.getString(R.string.own_statement_ui_dispute_status_rejected)
+        else -> value
+    }
+
+    private fun disputeTypeLabel(value: String): String = when (value) {
+        "all" -> context.getString(R.string.own_statement_ui_dispute_type_all)
+        "duplicate_reference" -> context.getString(R.string.own_statement_ui_dispute_type_duplicate_label)
+        "amount_mismatch" -> context.getString(R.string.own_statement_ui_dispute_type_amount_label)
+        "missing_collection" -> context.getString(R.string.own_statement_ui_dispute_type_missing_label)
+        "unrecognized_transaction" -> context.getString(R.string.own_statement_ui_dispute_type_unrecognized_label)
+        "fee_variance" -> context.getString(R.string.own_statement_ui_dispute_type_fee_label)
+        "chargeback" -> context.getString(R.string.own_statement_ui_dispute_type_chargeback_label)
+        else -> context.getString(R.string.own_statement_ui_dispute_type_other_label)
+    }
+
+    private fun priorityLabel(value: String): String = when (value) {
+        "all" -> context.getString(R.string.own_statement_ui_priority_all)
+        "low" -> context.getString(R.string.own_statement_ui_priority_low)
+        "normal" -> context.getString(R.string.own_statement_ui_priority_normal)
+        "high" -> context.getString(R.string.own_statement_ui_priority_high)
+        "urgent" -> context.getString(R.string.own_statement_ui_priority_urgent)
+        else -> value
+    }
+
+    private fun slaFilterLabel(value: String): String = when (value) {
+        "all" -> context.getString(R.string.own_statement_ui_sla_all)
+        "due" -> context.getString(R.string.own_statement_ui_sla_due)
+        "overdue" -> context.getString(R.string.own_statement_ui_sla_overdue)
+        "no_target" -> context.getString(R.string.own_statement_ui_sla_no_target)
+        else -> value
+    }
+
+    private fun evidenceStatusLabel(value: String): String = when (value) {
+        "submitted" -> context.getString(R.string.own_statement_ui_evidence_status_submitted)
+        "accepted" -> context.getString(R.string.own_statement_ui_evidence_status_accepted)
+        "rejected" -> context.getString(R.string.own_statement_ui_evidence_status_rejected)
+        "archived" -> context.getString(R.string.own_statement_ui_evidence_status_archived)
+        else -> value
     }
 
     private fun statusLabel(value: String): String = when (value) {
