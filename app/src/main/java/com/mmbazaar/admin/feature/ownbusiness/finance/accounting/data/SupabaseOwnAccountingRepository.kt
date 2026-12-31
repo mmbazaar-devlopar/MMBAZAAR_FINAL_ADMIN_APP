@@ -195,14 +195,45 @@ class SupabaseOwnAccountingRepository(
                     eventType = eventType,
                     actorId = if (item.isNull("actor_id")) "" else item.optString("actor_id").trim(),
                     reason = item.optString("reason").trim(),
-                    occurredAt = item.optString("created_at").trim()
+                    occurredAt = item.optString("created_at").trim(),
+                    relatedJournalId = if (item.isNull("related_journal_id")) "" else item.optString("related_journal_id").trim(),
+                    relatedJournalNumber = if (item.isNull("related_journal_no")) "" else item.optString("related_journal_no").trim()
+                ))
+            }
+        }
+        val sourceRow = row.optJSONObject("source_reference") ?: JSONObject()
+        val sourceReference = OwnJournalSourceReference(
+            status = sourceRow.optString("status", "missing"),
+            sourceType = sourceRow.optString("source_type"),
+            sourceId = sourceRow.optString("source_id"),
+            recordId = sourceRow.optString("record_id"),
+            label = sourceRow.optString("label"),
+            recordStatus = sourceRow.optString("record_status"),
+            amount = if (sourceRow.isNull("amount") || !sourceRow.has("amount")) null
+                else sourceRow.optString("amount").toBigDecimalOrNull(),
+            sourceDate = sourceRow.optString("source_date"),
+            linkedJournalId = sourceRow.optString("linked_journal_id")
+        )
+        val relatedRows = row.optJSONArray("related_journals") ?: JSONArray()
+        val relatedJournals = buildList {
+            for (i in 0 until relatedRows.length()) {
+                val item = relatedRows.optJSONObject(i) ?: continue
+                val relatedId = item.optString("id").trim()
+                if (relatedId.isBlank()) continue
+                add(OwnRelatedJournal(
+                    relationship = item.optString("relationship"),
+                    id = relatedId,
+                    number = item.optString("journal_no"),
+                    date = item.optString("journal_date"),
+                    status = item.optString("status")
                 ))
             }
         }
         return OwnJournalDetail(
             row.optString("id"), row.optString("journal_no"), row.optString("period_id"),
             row.optString("journal_date"), row.optString("description"), row.optString("status"),
-            decimal(row, "total_debit"), decimal(row, "total_credit"), lines, events
+            decimal(row, "total_debit"), decimal(row, "total_credit"), lines, events,
+            sourceReference, relatedJournals
         )
     }
 
