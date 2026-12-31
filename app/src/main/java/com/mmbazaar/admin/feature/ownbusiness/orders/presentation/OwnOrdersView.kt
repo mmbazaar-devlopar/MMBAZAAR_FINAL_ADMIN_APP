@@ -91,9 +91,10 @@ class OwnOrdersView(
     private val bulkHistoryView = LinearLayout(context).apply { orientation = LinearLayout.VERTICAL }
     private val deliveryExceptionQueueView = LinearLayout(context).apply { orientation = LinearLayout.VERTICAL }
     private val deliveryExceptionSearch = EditText(context).apply { hint = context.getString(R.string.own_orders_delivery_exception_search_hint); setSingleLine(true) }
+    private val deliveryExceptionOutcomeValues = listOf("all", "failed", "recipient_unavailable", "address_issue", "refused", "return_to_origin")
     private val deliveryExceptionOutcome = android.widget.Spinner(context).apply {
         adapter = android.widget.ArrayAdapter(context, android.R.layout.simple_spinner_dropdown_item,
-            listOf("all", "failed", "recipient_unavailable", "address_issue", "refused", "return_to_origin"))
+            deliveryExceptionOutcomeValues.map { deliveryOutcomeLabel(it) })
     }
     private val loadMoreButton = button(context.getString(R.string.own_orders_ui_load_more)) { actions.loadMore() }
     private var currentState = OwnOrdersState()
@@ -184,7 +185,7 @@ class OwnOrdersView(
         content.addView(deliveryExceptionSearch, spaced())
         content.addView(deliveryExceptionOutcome, spaced())
         content.addView(button(context.getString(R.string.own_orders_delivery_exception_search_button)) {
-            actions.loadDeliveryExceptions(deliveryExceptionSearch.text.toString(), deliveryExceptionOutcome.selectedItem.toString())
+            actions.loadDeliveryExceptions(deliveryExceptionSearch.text.toString(), deliveryExceptionOutcomeValues.getOrElse(deliveryExceptionOutcome.selectedItemPosition) { "all" })
         }, spaced())
         content.addView(deliveryExceptionQueueView, spaced())
         content.addView(button(context.getString(R.string.own_orders_delivery_exception_load_more)) { actions.loadMoreDeliveryExceptions() }, spaced())
@@ -204,13 +205,15 @@ class OwnOrdersView(
         }
         status.setTextColor(if (state.error != null || state.permissionDenied) DANGER else MUTED)
         summary.text = buildString {
-            append(context.getString(R.string.own_orders_ui_summary_counts, state.visibleOrders.size, state.orders.size))\n            append("\\n")\n            append(context.getString(R.string.own_orders_ui_summary_not_revenue))
+            append(context.getString(R.string.own_orders_ui_summary_counts, state.visibleOrders.size, state.orders.size))
+            append("\n")
+            append(context.getString(R.string.own_orders_ui_summary_not_revenue))
             state.stockOperationMessage?.let { append("\n✓ $it") }
-            state.stockOperationError?.let { append("\\n" + context.getString(R.string.own_orders_ui_summary_problem, it)) }
+            state.stockOperationError?.let { append("\n" + context.getString(R.string.own_orders_ui_summary_problem, it)) }
             state.lifecycleActionMessage?.let { append("\n✓ $it") }
-            state.lifecycleActionError?.let { append("\\n" + context.getString(R.string.own_orders_ui_lifecycle_error, it)) }
-            if (state.exportLoading) append("\\n" + context.getString(R.string.own_orders_ui_export_loading))
-            state.exportError?.let { append("\\n" + context.getString(R.string.own_orders_ui_export_error, it)) }
+            state.lifecycleActionError?.let { append("\n" + context.getString(R.string.own_orders_ui_lifecycle_error, it)) }
+            if (state.exportLoading) append("\n" + context.getString(R.string.own_orders_ui_export_loading))
+            state.exportError?.let { append("\n" + context.getString(R.string.own_orders_ui_export_error, it)) }
         }
         summary.setTextColor(INK)
 
@@ -278,11 +281,11 @@ class OwnOrdersView(
         state.deliveryExceptions.forEach { exception ->
             val item = LinearLayout(context).apply { orientation = LinearLayout.VERTICAL }
             item.addView(label(
-                "Order \${exception.orderId} • \${exception.latestOutcome.ifBlank { exception.shipmentStatus }}",
+                context.getString(R.string.own_orders_ui_delivery_exception_order, exception.orderId, deliveryOutcomeLabel(exception.latestOutcome.ifBlank { exception.shipmentStatus })),
                 12f, INK, true
             ))
             item.addView(label(
-                "\${exception.carrier} • \${exception.trackingReference}\nAttempts: \${exception.attemptCount} • \${exception.lastAttemptAt}\nPOD attachment: \${exception.evidenceAttachmentId ?: "None"}\n\${exception.latestNote}",
+                context.getString(R.string.own_orders_ui_delivery_exception_details, exception.carrier, exception.trackingReference, exception.attemptCount, exception.lastAttemptAt, exception.evidenceAttachmentId ?: context.getString(R.string.common_not_supplied), exception.latestNote),
                 10f, MUTED
             ))
             item.addView(button(context.getString(R.string.own_orders_delivery_exception_open)) { actions.openOrderDetail(exception.orderId) })
@@ -290,7 +293,7 @@ class OwnOrdersView(
         }
         if (state.deliveryExceptionHasMore) {
             deliveryExceptionQueueView.addView(label(
-                "Showing \${state.deliveryExceptions.size} of \${state.deliveryExceptionTotalCount}",
+                context.getString(R.string.own_orders_ui_delivery_exception_showing, state.deliveryExceptions.size, state.deliveryExceptionTotalCount),
                 10f, MUTED
             ))
         }
@@ -388,9 +391,9 @@ class OwnOrdersView(
             addView(label(context.getString(R.string.own_orders_ui_reservation_loading), 12f, MUTED))
         }
         currentState.stockSnapshotErrors[order.id]?.let {
-            addView(label("History error: $it", 12f, DANGER))
+            addView(label(context.getString(R.string.own_orders_ui_history_error, it), 12f, DANGER))
         }
-        addView(button("Order lifecycle ও status history") {
+        addView(button(context.getString(R.string.own_orders_ui_order_lifecycle)) {
             actions.loadLifecycle(order.id)
         })
         addView(button(context.getString(R.string.own_orders_ui_queue_operations)) {
@@ -399,20 +402,20 @@ class OwnOrdersView(
         if (currentState.operationLoadingOrderId == order.id) {
             addView(label(context.getString(R.string.own_orders_ui_operations_loading), 12f, MUTED))
         }
-        currentState.operationErrors[order.id]?.let { addView(label("Operations error: $it", 12f, DANGER)) }
+        currentState.operationErrors[order.id]?.let { addView(label(context.getString(R.string.own_orders_ui_operation_error, it), 12f, DANGER)) }
         currentState.operationMessages[order.id]?.let { addView(label(it, 12f, INK)) }
         currentState.operationSnapshots[order.id]?.let { operations ->
             addView(label(
-                "Assigned: ${operations.assigneeId?.takeLast(8) ?: "Unassigned"} • Priority: ${operations.priority} • Tags: ${operations.tags.joinToString()} • v${operations.version}",
+                context.getString(R.string.own_orders_ui_operations_assigned, operations.assigneeId?.takeLast(8) ?: context.getString(R.string.own_orders_ui_unassigned), priorityLabel(operations.priority), operations.tags.joinToString(), operations.version),
                 12f, INK, true
             ))
             val operationBusy = currentState.operationActionOrderId == order.id
-            addView(button(if (operations.assigneeId == null) "Assign to me" else "Unassign from me") {
+            addView(button(if (operations.assigneeId == null) context.getString(R.string.own_orders_ui_assign_me) else context.getString(R.string.own_orders_ui_unassign_me)) {
                 requestOperationsUpdate(
                     order, operations,
                     assigneeId = null, assignToMe = operations.assigneeId == null,
                     priority = operations.priority, tags = operations.tags,
-                    actionLabel = if (operations.assigneeId == null) "Assign to me" else "Unassign"
+                    actionLabel = if (operations.assigneeId == null) context.getString(R.string.own_orders_ui_assign_me) else context.getString(R.string.own_orders_ui_unassign_me)
                 )
             }.apply { isEnabled = !operationBusy })
             addView(button(context.getString(R.string.own_orders_ui_change_priority)) {
@@ -448,11 +451,11 @@ class OwnOrdersView(
                 if (note.isNotBlank()) actions.addOrderInternalNote(order.id, note)
             }.apply { isEnabled = !operationBusy })
             operations.notes.take(8).forEach { note ->
-                addView(label("Internal note • ${note.createdAt} • ${note.note}", 11f, MUTED))
+                addView(label(context.getString(R.string.own_orders_ui_internal_note_event, note.createdAt, note.note), 11f, MUTED))
             }
             operations.events.take(12).forEach { event ->
                 addView(label(
-                    "${event.eventType} • ${event.createdAt} • ${event.reason}",
+                    context.getString(R.string.own_orders_ui_operation_event, event.eventType, event.createdAt, event.reason),
                     10f, MUTED
                 ))
             }
@@ -463,7 +466,7 @@ class OwnOrdersView(
         currentState.attachmentErrors[order.id]?.let { addView(label(context.getString(R.string.own_orders_ui_evidence_error, it), 11f, DANGER)) }
         currentState.orderAttachments[order.id].orEmpty().forEach { attachment ->
             addView(label(
-                "${attachment.fileName} • ${attachment.mimeType} • ${attachment.byteSize} bytes • ${attachment.uploadedAt}",
+                context.getString(R.string.own_orders_ui_attachment_format, attachment.fileName, attachment.mimeType, attachment.byteSize, attachment.uploadedAt),
                 11f, INK
             ))
             addView(button(context.getString(R.string.own_orders_ui_secure_download)) { actions.downloadOrderAttachment(attachment.id) })
@@ -474,7 +477,7 @@ class OwnOrdersView(
         currentState.slaErrors[order.id]?.let { addView(label(context.getString(R.string.own_orders_ui_sla_error, it), 12f, DANGER)) }
         currentState.slaSnapshots[order.id]?.let { sla ->
             addView(label(
-                "SLA • ${sla.status} • due ${sla.dueAt.orEmpty()} • ${if (sla.isOverdue) "OVERDUE" else "not overdue"} • escalation L${sla.escalationLevel} • v${sla.version}",
+                context.getString(R.string.own_orders_ui_sla_status_summary, sla.status, sla.dueAt.orEmpty(), context.getString(if (sla.isOverdue) R.string.own_orders_ui_sla_overdue else R.string.own_orders_ui_sla_not_overdue), sla.escalationLevel, sla.version),
                 12f, if (sla.isOverdue) DANGER else INK, true
             ))
             addView(button(context.getString(R.string.own_orders_ui_set_sla_target)) { requestSlaTarget(order, sla) })
@@ -485,18 +488,18 @@ class OwnOrdersView(
                 addView(button(context.getString(R.string.own_orders_ui_reopen_sla)) { requestSlaResolution(order, sla, false) })
             }
             sla.events.take(8).forEach { event ->
-                addView(label("SLA ${event.eventType} • ${event.createdAt} • ${event.reason}", 10f, MUTED))
+                addView(label(context.getString(R.string.own_orders_ui_sla_event_format, event.eventType, event.createdAt, event.reason), 10f, MUTED))
             }
         }
         if (currentState.lifecycleLoadingOrderId == order.id) {
             addView(label(context.getString(R.string.own_orders_ui_lifecycle_loading), 12f, MUTED))
         }
         currentState.lifecycleErrors[order.id]?.let {
-            addView(label("Lifecycle error: $it", 12f, DANGER))
+            addView(label(context.getString(R.string.own_orders_ui_lifecycle_error, it), 12f, DANGER))
         }
         currentState.lifecycleSnapshots[order.id]?.let { lifecycle ->
             addView(label(
-                "Canonical status: ${lifecycle.status} • Version ${lifecycle.version}",
+                context.getString(R.string.own_orders_ui_lifecycle_canonical, statusLabel(lifecycle.status), lifecycle.version),
                 13f, INK, true
             ))
             val nextStatuses = when (lifecycle.status) {
@@ -509,16 +512,16 @@ class OwnOrdersView(
             }
             nextStatuses.forEach { next ->
                 val busy = currentState.lifecycleActionOrderId == order.id
-                addView(button("Status → ${next.replaceFirstChar { it.uppercase() }}") {
+                addView(button(context.getString(R.string.own_orders_ui_status_action, statusLabel(next))) {
                     requestStatusTransition(order, next)
                 }.apply { isEnabled = !busy })
             }
             lifecycle.events.forEach { event ->
                 val actor = event.actorId.takeLast(6).takeIf(String::isNotBlank)
-                    ?.let { " • actor …$it" }.orEmpty()
+                    ?.let { context.getString(R.string.own_orders_ui_event_actor, it) }.orEmpty()
                 addView(label(
-                    "${event.fromStatus.ifBlank { "শুরু" }} → ${event.toStatus} • v${event.version} • ${event.createdAt}$actor" +
-                        event.reason.takeIf(String::isNotBlank)?.let { "\nকারণ: $it" }.orEmpty(),
+                    context.getString(R.string.own_orders_ui_lifecycle_event, statusLabel(event.fromStatus.ifBlank { context.getString(R.string.own_orders_ui_status_start) }), statusLabel(event.toStatus), event.version, event.createdAt, actor) +
+                        event.reason.takeIf(String::isNotBlank)?.let { context.getString(R.string.own_orders_ui_event_reason, it) }.orEmpty(),
                     11f, MUTED
                 ))
             }
@@ -527,22 +530,22 @@ class OwnOrdersView(
             addView(label(context.getString(R.string.own_orders_ui_stock_availability), 13f, INK, true))
             snapshot.stock.forEach { stock ->
                 addView(label(
-                    "${stock.productTitle}: হাতে ${stock.onHand} • সংরক্ষিত ${stock.reserved} • ব্যবহারযোগ্য ${stock.available}",
+                    context.getString(R.string.own_orders_ui_stock_availability_row, stock.productTitle, stock.onHand, stock.reserved, stock.available),
                     12f, MUTED
                 ))
             }
             addView(label(context.getString(R.string.own_orders_ui_reservation_timeline), 13f, INK, true))
             snapshot.reservations.forEach { reservation ->
                 addView(label(
-                    "${reservation.productTitle} × ${reservation.quantity} • ${reservation.status} • Expiry: ${reservation.expiresAt}",
+                    context.getString(R.string.own_orders_ui_reservation_row, reservation.productTitle, reservation.quantity, reservation.status, reservation.expiresAt),
                     12f, MUTED
                 ))
             }
             snapshot.events.forEach { event ->
-                val actor = event.actorId.takeLast(6).takeIf(String::isNotBlank)?.let { " • actor …$it" }.orEmpty()
+                val actor = event.actorId.takeLast(6).takeIf(String::isNotBlank)?.let { context.getString(R.string.own_orders_ui_event_actor, it) }.orEmpty()
                 addView(label(
-                    "${event.eventType} × ${event.quantity} • ${event.createdAt}$actor" +
-                        event.reason.takeIf(String::isNotBlank)?.let { "\nকারণ: $it" }.orEmpty(),
+                    context.getString(R.string.own_orders_ui_stock_event_row, event.eventType, event.quantity, event.createdAt, actor) +
+                        event.reason.takeIf(String::isNotBlank)?.let { context.getString(R.string.own_orders_ui_event_reason, it) }.orEmpty(),
                     11f, MUTED
                 ))
             }
@@ -684,30 +687,30 @@ class OwnOrdersView(
 
     private fun showDetails(order: OwnOrder) {
         val text = buildString {
-            appendLine("অর্ডার: ${order.id}")
-            appendLine("গ্রাহক: ${order.customerName}")
-            appendLine("ফোন: ${order.phone}")
-            appendLine("ঠিকানা: ${order.address}")
-            appendLine("স্ট্যাটাস: ${order.status}")
-            appendLine("পেমেন্ট মাধ্যম: ${order.paymentMethod}")
-            appendLine("অর্ডার total_amount: ${money(order.totalAmount)}")
-            appendLine("এটি Cash Received বা Revenue নয়।")
+            appendLine(context.getString(R.string.own_orders_ui_detail_order, order.id))
+            appendLine(context.getString(R.string.own_orders_ui_detail_customer, order.customerName))
+            appendLine(context.getString(R.string.own_orders_ui_detail_phone, order.phone))
+            appendLine(context.getString(R.string.own_orders_ui_detail_address, order.address))
+            appendLine(context.getString(R.string.own_orders_ui_detail_status, statusLabel(order.status)))
+            appendLine(context.getString(R.string.own_orders_ui_detail_payment_method, order.paymentMethod))
+            appendLine(context.getString(R.string.own_orders_ui_detail_total, money(order.totalAmount)))
+            appendLine(context.getString(R.string.own_orders_ui_detail_not_cash))
             appendLine()
-            appendLine("পণ্যসমূহ")
+            appendLine(context.getString(R.string.own_orders_ui_detail_products))
             order.items.forEach { item ->
-                appendLine("• ${item.title} × ${item.quantity}" +
-                    (item.selectedSize.takeIf(String::isNotBlank)?.let { " • Size $it" } ?: "") +
-                    (item.selectedColor.takeIf(String::isNotBlank)?.let { " • Color $it" } ?: ""))
+                appendLine(context.getString(R.string.own_orders_ui_detail_item, item.title, item.quantity) +
+                    (item.selectedSize.takeIf(String::isNotBlank)?.let { " • " + context.getString(R.string.own_orders_ui_detail_size, it) } ?: "") +
+                    (item.selectedColor.takeIf(String::isNotBlank)?.let { " • " + context.getString(R.string.own_orders_ui_detail_color, it) } ?: ""))
             }
-            if (order.deliveryZone.isNotBlank()) appendLine("\nDelivery zone: ${order.deliveryZone}")
+            if (order.deliveryZone.isNotBlank()) appendLine("\n" + context.getString(R.string.own_orders_ui_detail_delivery_zone, order.deliveryZone))
             if (order.courierInfo.isNotEmpty()) {
-                appendLine("\nSaved courier information")
+                appendLine("\n" + context.getString(R.string.own_orders_ui_detail_courier_info))
                 order.courierInfo.forEach { (key, value) -> appendLine("$key: $value") }
             }
-            if (order.refundStatus.isNotBlank()) appendLine("\nRefund status: ${order.refundStatus}")
-            if (order.refundReason.isNotBlank()) appendLine("Refund reason: ${order.refundReason}")
+            if (order.refundStatus.isNotBlank()) appendLine("\n" + context.getString(R.string.own_orders_ui_detail_refund_status, order.refundStatus))
+            if (order.refundReason.isNotBlank()) appendLine(context.getString(R.string.own_orders_ui_detail_refund_reason, order.refundReason))
             if (order.statusHistory.isNotEmpty()) {
-                appendLine("\nStatus history")
+                appendLine("\n" + context.getString(R.string.own_orders_ui_detail_status_history))
                 order.statusHistory.forEach { appendLine("• ${it.status} ${it.at}") }
             }
         }
@@ -763,6 +766,46 @@ class OwnOrdersView(
                     reason.text.toString().trim()
                 )
             }.show()
+    }
+
+
+    private fun statusLabel(value: String): String = when (value) {
+        "all" -> context.getString(R.string.own_orders_ui_all)
+        "pending" -> context.getString(R.string.own_orders_ui_status_pending)
+        "confirmed" -> context.getString(R.string.own_orders_ui_status_confirmed)
+        "processing" -> context.getString(R.string.own_orders_ui_status_processing)
+        "packed" -> context.getString(R.string.own_orders_ui_status_packed)
+        "dispatched" -> context.getString(R.string.own_orders_ui_status_dispatched)
+        "delivered" -> context.getString(R.string.own_orders_ui_status_delivered)
+        "cancelled" -> context.getString(R.string.own_orders_ui_status_cancelled)
+        else -> value.replace('_', ' ').replaceFirstChar { it.uppercase() }
+    }
+
+    private fun priorityLabel(value: String): String = when (value) {
+        "all" -> context.getString(R.string.own_orders_ui_all)
+        "low" -> context.getString(R.string.own_orders_ui_priority_low)
+        "normal" -> context.getString(R.string.own_orders_ui_priority_normal)
+        "high" -> context.getString(R.string.own_orders_ui_priority_high)
+        "urgent" -> context.getString(R.string.own_orders_ui_priority_urgent)
+        else -> value
+    }
+
+    private fun slaLabel(value: String): String = when (value) {
+        "all" -> context.getString(R.string.own_orders_ui_sla_all)
+        "due" -> context.getString(R.string.own_orders_ui_sla_due)
+        "overdue" -> context.getString(R.string.own_orders_ui_sla_overdue)
+        "resolved" -> context.getString(R.string.own_orders_ui_sla_resolved)
+        else -> value
+    }
+
+    private fun deliveryOutcomeLabel(value: String): String = when (value) {
+        "all" -> context.getString(R.string.own_orders_ui_outcome_all)
+        "failed" -> context.getString(R.string.own_orders_ui_outcome_failed)
+        "recipient_unavailable" -> context.getString(R.string.own_orders_ui_outcome_recipient_unavailable)
+        "address_issue" -> context.getString(R.string.own_orders_ui_outcome_address_issue)
+        "refused" -> context.getString(R.string.own_orders_ui_outcome_refused)
+        "return_to_origin" -> context.getString(R.string.own_orders_ui_outcome_return_to_origin)
+        else -> value.replace('_', ' ')
     }
 
     private fun money(value: java.math.BigDecimal) =
