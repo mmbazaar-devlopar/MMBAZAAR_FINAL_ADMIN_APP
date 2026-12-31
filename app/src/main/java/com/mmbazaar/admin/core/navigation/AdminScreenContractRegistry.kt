@@ -141,6 +141,8 @@ internal object AdminScreenContractRegistry {
                 "mapping_evidence_history", "row_level_identity_correction",
                 "import_job_event_timeline", "row_level_result_report_export",
                 "import_job_archive_restore", "non_destructive_import_retention",
+                "before_after_attribute_snapshots", "compensation_safety_preview",
+                "guarded_partial_import_compensation",
                 "atomic_partial_import", "row_level_import_errors"),
             "OwnBusinessWorkspaceActivity", "own.products.pim.open", "own.products.pim.access"),
         contract("own.inventory.overview", "own.inventory.overview", "own.inventory",
