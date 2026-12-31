@@ -1942,4 +1942,15 @@ SLA: %5$s • Escalation L%6$d • সংস্করণ %7$d
     <string name="own_profile_support_phone">সহায়তা ফোন</string>
     <string name="own_profile_address">ব্যবসার ঠিকানা</string>
     <string name="own_profile_website">ওয়েবসাইট</string>
+    <string name="own_profile_edit_title">Own Business পরিচয় ও যোগাযোগ সম্পাদনা</string>
+    <string name="own_profile_fields_length">আইনি নাম সর্বোচ্চ ১৬০ অক্ষর এবং ঠিকানা সর্বোচ্চ ৫০০ অক্ষর হতে হবে।</string>
+    <string name="own_profile_conflict">অন্য কোথাও Own Business profile পরিবর্তিত হয়েছে। সংরক্ষণের আগে রিলোড করুন।</string>
+    <string name="own_profile_load_error">Own Business profile settings লোড করা যায়নি।</string>
+    <string name="own_profile_save_error">Own Business profile settings সংরক্ষণ করা যায়নি।</string>
+    <string name="own_profile_email_error">Support email সঠিক নয়।</string>
+    <string name="own_profile_phone_error">Support phone সঠিক নয়।</string>
+    <string name="own_profile_website_error">ওয়েবসাইটের জন্য সঠিক HTTPS URL লিখুন।</string>
+    <string name="own_profile_fields_error">Own Business profile-এর তথ্য অনুমোদিত সীমার বাইরে।</string>
+    <string name="own_profile_request_error">Own Business profile request সঠিক নয়।</string>
+    <string name="own_profile_saved_pending">প্রোফাইল সংরক্ষিত হয়েছে। Audit history refresh বাকি আছে।</string>
 </resources>
