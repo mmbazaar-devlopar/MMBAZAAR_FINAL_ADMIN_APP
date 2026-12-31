@@ -623,10 +623,17 @@ class OwnReportsController(
 
     fun load(fromDate: String, toDate: String) {
         if (mutableState.value.loading) return
+        // A new report snapshot invalidates delivery context selected for the previous report.
+        deliveryHistoryRequestVersion += 1
         mutableState.value = mutableState.value.copy(
             loading = true, error = null,
             exportLoading = false, exportError = null, exportSuccess = false, exportDownloadUrl = null, exportAuditId = null,
-            selectedDeliveryExportId = null, deliveryHistory = emptyList(), deliveryHistoryStale = false
+            deliveryHistoryLoading = false,
+            deliveryHistoryError = null,
+            deliveryHistoryNextCursor = null,
+            selectedDeliveryExportId = null,
+            deliveryHistory = emptyList(),
+            deliveryHistoryStale = false
         )
         scope.launch {
             try {
