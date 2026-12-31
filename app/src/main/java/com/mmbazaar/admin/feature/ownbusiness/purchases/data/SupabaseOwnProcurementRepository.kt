@@ -339,6 +339,54 @@ class SupabaseOwnProcurementRepository(
         }
     }
 
+    override suspend fun fetchSupplierPayableDetail(id: String): OwnSupplierPayableDetail {
+        require(id.isNotBlank()) { "Supplier payable ID is required." }
+        val row = JSONObject(callJson(PAYABLE_DETAIL_RPC, JSONObject().put("p_payable_id", id)))
+        val payableId = row.optString("id").trim()
+        require(payableId.isNotBlank()) { "Supplier payable detail is unavailable." }
+        val payable = OwnSupplierPayable(
+            id = payableId,
+            invoiceId = row.optString("invoice_id"),
+            vendorId = row.optString("vendor_id"),
+            vendorName = row.optString("vendor_name_snapshot"),
+            invoiceNumber = row.optString("invoice_number_snapshot"),
+            amount = decimal(row, "amount"),
+            paidAmount = decimal(row, "paid_amount"),
+            outstandingAmount = decimal(row, "outstanding_amount"),
+            dueDate = row.optString("due_date").takeIf(String::isNotBlank),
+            status = row.optString("status"),
+            overdueDays = 0,
+            createdAt = row.optString("created_at")
+        )
+        val eventRows = row.optJSONArray("events") ?: JSONArray()
+        val events = buildList {
+            for (index in 0 until eventRows.length()) {
+                val event = eventRows.optJSONObject(index) ?: continue
+                val eventId = event.optString("id").trim()
+                val eventType = event.optString("event_type").trim()
+                if (eventId.isBlank() || eventType.isBlank()) continue
+                add(OwnSupplierPayableEvent(
+                    id = eventId,
+                    eventType = eventType,
+                    amount = decimal(event, "amount"),
+                    reference = event.optString("reference"),
+                    reason = event.optString("reason"),
+                    actorId = event.optString("actor_id"),
+                    createdAt = event.optString("created_at"),
+                    requestId = event.optString("request_id"),
+                    paymentChannel = event.optString("payment_channel"),
+                    externalReference = event.optString("external_reference")
+                ))
+            }
+        }
+        return OwnSupplierPayableDetail(
+            payable = payable,
+            createdBy = row.optString("created_by"),
+            updatedAt = row.optString("updated_at"),
+            events = events
+        )
+    }
+
     private suspend fun callScalar(path: String, body: JSONObject): String {
         val value = callJson(path, body).trim().trim('"')
         require(value.isNotBlank() && value != "null") { "সার্ভার থেকে বৈধ রেফারেন্স পাওয়া যায়নি।" }
@@ -394,5 +442,6 @@ class SupabaseOwnProcurementRepository(
         const val INVOICE_DETAIL_RPC = "/rest/v1/rpc/admin_get_own_supplier_invoice_detail"
         const val RFQ_DETAIL_RPC = "/rest/v1/rpc/admin_get_own_purchase_rfq_detail"
         const val PAYABLES_RPC = "/rest/v1/rpc/admin_get_own_supplier_payables"
+        const val PAYABLE_DETAIL_RPC = "/rest/v1/rpc/admin_get_own_supplier_payable_detail"
     }
 }
