@@ -39,6 +39,8 @@ import com.mmbazaar.admin.feature.ownbusiness.finance.presentation.OwnStatementI
 import com.mmbazaar.admin.feature.ownbusiness.products.data.OwnProductImageContentReader
 import com.mmbazaar.admin.feature.ownbusiness.products.presentation.OwnProductCatalogController
 import com.mmbazaar.admin.feature.ownbusiness.products.presentation.OwnProductCatalogView
+import com.mmbazaar.admin.feature.ownbusiness.products.presentation.OwnProductVariantController
+import com.mmbazaar.admin.feature.ownbusiness.products.presentation.OwnProductVariantView
 import com.mmbazaar.admin.feature.ownbusiness.inventory.presentation.OwnInventoryController
 import com.mmbazaar.admin.feature.ownbusiness.inventory.presentation.OwnInventoryView
 import com.mmbazaar.admin.feature.ownbusiness.purchases.presentation.OwnPurchaseController
@@ -66,6 +68,7 @@ class OwnBusinessWorkspaceActivity : ScopedPreferencesActivity() {
     private lateinit var body: LinearLayout
     private lateinit var notice: TextView
     private var productView: OwnProductCatalogView? = null
+    private var productVariantView: OwnProductVariantView? = null
     private var inventoryView: OwnInventoryView? = null
     private var purchaseView: OwnPurchaseView? = null
     private var procurementView: OwnProcurementView? = null
@@ -92,6 +95,9 @@ class OwnBusinessWorkspaceActivity : ScopedPreferencesActivity() {
     }
     private val productController by lazy {
         OwnProductCatalogController(requireNotNull(app.ownProductRepository), scope)
+    }
+    private val productVariantController by lazy {
+        OwnProductVariantController(requireNotNull(app.ownProductRepository), scope)
     }
     private val inventoryController by lazy {
         OwnInventoryController(requireNotNull(app.ownInventoryRepository), scope)
@@ -308,6 +314,7 @@ class OwnBusinessWorkspaceActivity : ScopedPreferencesActivity() {
     private fun observeFeatureStates() {
         scope.launch { dashboardController.state.collect { dashboardView?.render(it) } }
         scope.launch { productController.state.collect { productView?.render(it) } }
+        scope.launch { productVariantController.state.collect { productVariantView?.render(it) } }
         scope.launch { inventoryController.state.collect { inventoryView?.render(it) } }
         scope.launch { purchaseController.state.collect { purchaseView?.render(it) } }
         scope.launch { procurementController.state.collect { procurementView?.render(it) } }
@@ -338,6 +345,7 @@ class OwnBusinessWorkspaceActivity : ScopedPreferencesActivity() {
             override fun onFilterCategory(categoryId: String?) = productController.filterCategory(categoryId)
             override fun onFilterActive(value: String) = productController.filterActive(value)
             override fun onCreate() = productController.createNew()
+            override fun onManageVariants(productId: String) = showProductVariants(productId)
             override fun onEdit(productId: String) {
                 productController.state.value.products.firstOrNull { it.id == productId }
                     ?.let(productController::edit)
@@ -362,6 +370,23 @@ class OwnBusinessWorkspaceActivity : ScopedPreferencesActivity() {
         body.addView(view, fill())
         notice.text = getString(R.string.own_notice_products)
         productController.load()
+    }
+
+    private fun showProductVariants(productId: String) {
+        if (!allowed(AdminAction.MANAGE_PRODUCTS) || productId.isBlank()) return
+        val product = productController.state.value.products.firstOrNull { it.id == productId } ?: return
+        body.removeAllViews()
+        val view = OwnProductVariantView(this, product.title, object : OwnProductVariantView.Actions {
+            override fun onBack() = showProducts()
+            override fun onReload() = productVariantController.load(productId)
+            override fun onSave(variant: com.mmbazaar.admin.feature.ownbusiness.products.domain.OwnProductVariant) =
+                productVariantController.save(variant)
+        })
+        productVariantView = view
+        view.bindProduct(productId)
+        body.addView(view, fill())
+        notice.text = "Own Business • ${product.title} • SKU ও ভ্যারিয়েন্ট"
+        productVariantController.load(productId)
     }
 
     private fun showInventory() {
