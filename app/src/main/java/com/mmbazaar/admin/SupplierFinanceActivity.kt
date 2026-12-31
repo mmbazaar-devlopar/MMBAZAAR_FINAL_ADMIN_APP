@@ -690,11 +690,12 @@ class SupplierFinanceActivity : ScopedPreferencesActivity() {
     private fun money(value: BigDecimal) = String.format(Locale.US, "%,.2f", value)
     private fun dp(value: Int) = (value * resources.displayMetrics.density).toInt()
 
+    private val INK get() = scopedPalette.textPrimary
+    private val MUTED get() = scopedPalette.textSecondary
+    private val BACKGROUND get() = scopedPalette.canvas
+
     private companion object {
         const val REQUEST_SUPPLIER_REMITTANCE_EVIDENCE = 5210
-        val INK = AdminDesignTokens.light.textPrimary
-        val MUTED = AdminDesignTokens.light.textSecondary
-        val BACKGROUND = AdminDesignTokens.light.canvas
         val GREEN = AdminDesignTokens.Status.success
         val ERROR = AdminDesignTokens.Status.error
     }
