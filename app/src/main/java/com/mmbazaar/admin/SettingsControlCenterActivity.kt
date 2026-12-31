@@ -237,7 +237,7 @@ class SettingsControlCenterActivity : ScopedPreferencesActivity() {
 
     private fun preferenceContracts() = listOf(
         PreferenceContract("language", "Preferred language",
-            "এই app scope-এর ভবিষ্যৎ localized UI preference.", "bn",
+            "এই app scope-এর interface locale preference; resource-based copy migration চলমান।", "bn",
             listOf("বাংলা" to "bn", "English" to "en")),
         PreferenceContract("timezone", "Display timezone",
             "এই app scope-এর date/time display preference.", "Asia/Dhaka",
