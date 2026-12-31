@@ -130,8 +130,10 @@ begin
       where d.is_active and d.is_required and (d.category_id is null or d.category_id=v_category);
   end if;
 
-  select coalesce(jsonb_agg(required.id),'[]'::jsonb),count(*)::integer
-    into v_missing,v_required_count
+  select count(*)::integer into v_required_count
+    from jsonb_array_elements_text(v_required);
+  select coalesce(jsonb_agg(required.id),'[]'::jsonb)
+    into v_missing
   from jsonb_array_elements_text(v_required) required(id)
   where not exists(
     select 1 from public.own_product_attribute_values val
