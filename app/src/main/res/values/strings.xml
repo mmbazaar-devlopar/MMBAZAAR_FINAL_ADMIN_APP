@@ -2307,4 +2307,27 @@ Actor: %4$s</string>
     <string name="own_accounting_journal_open_related">Open related journal detail</string>
     <string name="own_accounting_journal_event_related">Open related journal: %1$s</string>
     <string name="own_inventory_reconciliation_status_unlinked_grn">Accepted GRN receipt line has no linked inventory purchase ledger event</string>
+
+    <string name="own_procurement_ui_approved_payables">Approved supplier payables</string>
+    <string name="own_procurement_ui_payable_view_detail">View payable details</string>
+    <string name="own_procurement_ui_payable_detail_loading">Loading payable details…</string>
+    <string name="own_procurement_ui_payable_detail_permission">Finance permission is required to view payable history.</string>
+    <string name="own_procurement_ui_payable_detail_title">Supplier payable • %1$s</string>
+    <string name="own_procurement_ui_payable_detail_summary">%1$s • %2$s • Total ৳ %3$s • Paid ৳ %4$s • Outstanding ৳ %5$s</string>
+    <string name="own_procurement_ui_payable_detail_due">Due date: %1$s</string>
+    <string name="own_procurement_ui_payable_event_history">Immutable payable event history</string>
+    <string name="own_procurement_ui_payable_no_events">No payable events are recorded.</string>
+    <string name="own_procurement_ui_payable_event">%1$s • ৳ %2$s • %3$s</string>
+    <string name="own_procurement_ui_payable_event_channel">Payment channel: %1$s</string>
+    <string name="own_procurement_ui_payable_event_reference">Reference: %1$s</string>
+    <string name="own_procurement_ui_payable_event_external_reference">External reference: %1$s</string>
+    <string name="own_procurement_ui_payable_event_reason">Reason: %1$s</string>
+    <string name="own_procurement_ui_payable_event_actor">Actor ID: %1$s</string>
+    <string name="own_procurement_ui_payable_event_invoice_approved">Invoice approved</string>
+    <string name="own_procurement_ui_payable_event_payment_recorded">Payment recorded</string>
+    <string name="own_procurement_ui_payable_event_credit_note">Credit note</string>
+    <string name="own_procurement_ui_payable_event_reversal">Payment reversal</string>
+    <string name="own_procurement_ui_payable_event_adjustment">Payable adjustment</string>
+    <string name="own_procurement_ui_not_available">Not available</string>
+
 </resources>
