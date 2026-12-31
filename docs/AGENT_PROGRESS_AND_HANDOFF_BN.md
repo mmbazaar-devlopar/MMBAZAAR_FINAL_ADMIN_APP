@@ -3935,3 +3935,35 @@ Build/test/compile/lint/audit/check/verification/runtime execution নিষি�
 - **Blockers / approvals:** Dependent-record transfer is intentionally not supported. No product/variant/order/inventory history was reassigned or deleted.
 - **Next single task:** Review the wider Own Business and Parent Admin Blueprint backlog after the PIM import/duplicate epic, identify the next unfinished coherent epic from the latest handoff, and continue implementation without running verification. Do not run build/test/check/audit/verification.
 - **Validation:** No build, compile, test, lint, audit, check, verification, CI/workflow or runtime execution was performed. Status remains CODE_WRITTEN_NOT_TESTED.
+
+
+## 127. Own OMS server-side search, status filters ও stable pagination
+
+- **Updated at:** 2026-12-31 17:22 +06:00 (Asia/Dhaka)
+- **Status:** CODE_WRITTEN_NOT_TESTED
+- **Phase/Epic:** P0 — Own Business / Blueprint Section 8.20–8.24, order queue search and operational visibility.
+- **Blueprint alignment:** Search by order ID/customer/phone/SKU/tracking/payment reference, status filters, stable pagination and Own-only order scope.
+- **Implemented in this batch:**
+  - Added authenticated Own-only server-side order search RPC over canonical `own_business.orders`.
+  - Search supports order ID, customer name, phone, address, order-item snapshot text, variant SKU/barcode, shipment tracking reference/URL and recorded customer collection transaction reference.
+  - Added status filtering and bounded offset/limit pagination with deterministic `created_at DESC, id DESC` ordering.
+  - Added targeted indexes for status ordering, order-item lookup, shipment tracking reference and collection transaction reference.
+  - Added repository query contract and Supabase adapter; existing unfiltered legacy list method remains source-compatible.
+  - Controller now debounces text search, reloads from the server on query/status changes and requests further pages using the same filter snapshot.
+  - Removed client-only filtering that would otherwise hide server matches found through SKU, tracking or payment reference.
+  - Kept status filter choices stable across filtered pages.
+  - Updated the search hint and Own Orders screen contract with supported search fields and pagination responsibilities.
+- **Changed/created files:**
+  - `supabase/migrations/20261231370000_own_oms_server_search_and_filters.sql`
+  - `app/src/main/java/com/mmbazaar/admin/feature/ownbusiness/orders/domain/OwnOrderContracts.kt`
+  - `app/src/main/java/com/mmbazaar/admin/feature/ownbusiness/orders/data/SupabaseOwnOrderRepository.kt`
+  - `app/src/main/java/com/mmbazaar/admin/feature/ownbusiness/orders/presentation/OwnOrdersController.kt`
+  - `app/src/main/java/com/mmbazaar/admin/feature/ownbusiness/orders/presentation/OwnOrdersView.kt`
+  - `app/src/main/java/com/mmbazaar/admin/core/navigation/AdminScreenContractRegistry.kt`
+  - `docs/AGENT_PROGRESS_AND_HANDOFF_BN.md`
+- **Commits:** `2fc48ca266d7c91b0b4e6e443e7aa2a6f5fab6a2`, `7bacf12621f12c9753c145338112f97bce742259`, `222b965564c559f553f6086b2b80266309140982`, `aeb53c717d9b515cdf2a4c3d5ef7c374acc6deee`, `7747f3f0e17e60e9e1d5cc8d622d2cea8271329c`, `81d6f1c36723e6e3b398978bd92b9c25fec467ac`, `f99384083fd96fb530c170eea332f89672d0fc3c`, `dae257779cda91b342324e42a4120d2805cb1e0a`, `44656a252c0aaf5c186221f283fbd18885bdb4f4`
+- **UI/UX status:** PARTIAL_UI_UX. Existing Own order list now searches/filter/paginates through the server; assignment, priority, tags, notes, attachments and saved views remain separate queue operations.
+- **Remaining work:** Add order assignment/priority/tags and operator notes; add saved queue views and bulk dry-run operations; add PII-masked export; add SLA aging/escalation; complete partial/split fulfilment only when policy is approved.
+- **Blockers / approvals:** Search is restricted to canonical Own orders and does not include mixed/unclassified baskets. It searches recorded customer collection transaction references; no payment provider reference or unverified external data source is inferred.
+- **Next single task:** Implement Own OMS order assignment, priority, tags and internal note timeline with maker/actor audit, optimistic concurrency and role-scoped actions. Do not run build/test/check/audit/verification.
+- **Validation:** No build, compile, test, lint, audit, check, verification, CI/workflow or runtime execution was performed. Status remains CODE_WRITTEN_NOT_TESTED.
