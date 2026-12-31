@@ -5978,3 +5978,23 @@ Build/test/compile/lint/audit/check/verification/runtime execution নিষি�
 - **Blockers:** None recorded.
 - **Next single task:** Continue Own Reports export lifecycle consistency by isolating the currently selected export download-link response from changes to the selected export, including all success, failure and cancellation paths.
 - **Validation:** No build, compile, test, lint, audit, check, verification, CI/workflow or runtime execution was performed.
+
+
+## 199. Delivery export switching remains available during loading
+
+- **Updated at:** 2027-01-01 (Asia/Dhaka)
+- **Status:** CODE_WRITTEN_NOT_TESTED
+- **Phase/Epic:** Own Business / Reports & Analytics / Delivery Audit Interaction.
+- **Blueprint alignment:** Master Blueprint Sections 18, 19.12–19.13 and 40.5 — selected-export isolation, responsive action state and non-blocking full-page audit interaction.
+- **Implemented in this batch:**
+  - Delivery-history selection actions remain enabled for a different export while the currently selected export's history is loading.
+  - The currently selected export's own action remains disabled during its active request, avoiding duplicate same-page requests.
+  - This aligns the view-level control state with the controller's request-generation behavior from Batch 190, allowing a new selection to supersede an older in-flight request.
+- **Changed files:**
+  - app/src/main/java/com/mmbazaar/admin/feature/ownbusiness/reports/presentation/OwnReportsView.kt
+  - docs/AGENT_PROGRESS_AND_HANDOFF_BN.md
+- **Commit SHAs:** d9e7ea6321601053893f14f80d34fd1ea159db10 (view); progress handoff commit pending.
+- **UI/UX status:** CODE_WRITTEN_NOT_TESTED. Existing selection button styling and loading indicators are retained; no build, runtime, visual or automated verification was performed.
+- **Blockers:** None recorded.
+- **Next single task:** Review the cleanup-run detail selection controls for the same mismatch between controller supersession support and view-level loading disablement, then align the UI interaction.
+- **Validation:** No build, compile, test, lint, audit, check, verification, CI/workflow or runtime execution was performed.
