@@ -151,7 +151,7 @@ class OwnProductPimView(
             } else linkedAssets.forEach { asset ->
                 card.addView(label(
                     "${asset.fileName} • ${asset.mimeType} • ${asset.byteSize / 1024} KB • Scan: ${asset.scanStatus}",
-                    12f, if (asset.scanStatus == "clean") AdminDesignTokens.Status.success else AdminDesignTokens.Status.warning
+                    12f, if (asset.scanStatus == "clean") AdminDesignTokens.Status.success else AdminDesignTokens.light.textSecondary
                 ))
             }
             card.addView(button("Private binary file upload") { actions.onUploadAsset(media.id) }, spaced())
