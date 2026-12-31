@@ -1,6 +1,7 @@
 package com.mmbazaar.admin.feature.ownbusiness.products.data
 
 import com.mmbazaar.admin.feature.ownbusiness.products.domain.OwnProduct
+import com.mmbazaar.admin.feature.ownbusiness.products.domain.OwnProductVariant
 import org.json.JSONObject
 import java.math.BigDecimal
 
@@ -22,6 +23,50 @@ internal object OwnProductJsonMapper {
         )
     }
 
+    fun variantToDomain(row: JSONObject): OwnProductVariant {
+        val options = row.optJSONObject("option_values") ?: JSONObject()
+        val optionValues = buildMap {
+            val keys = options.keys()
+            while (keys.hasNext()) {
+                val key = keys.next()
+                put(key, options.optString(key))
+            }
+        }
+        return OwnProductVariant(
+            id = row.optString("id"),
+            productId = row.getString("product_id"),
+            sku = row.getString("sku"),
+            barcode = optionalString(row, "barcode"),
+            optionValues = optionValues,
+            unit = row.optString("unit", "piece"),
+            priceOverride = optionalDecimal(row, "price_override"),
+            weightGrams = optionalDecimal(row, "weight_grams"),
+            lengthCm = optionalDecimal(row, "length_cm"),
+            widthCm = optionalDecimal(row, "width_cm"),
+            heightCm = optionalDecimal(row, "height_cm"),
+            isActive = row.optBoolean("is_active", false),
+            version = row.optInt("version", 0)
+        )
+    }
+
+    fun toVariantSaveRpcPayload(variant: OwnProductVariant): JSONObject =
+        JSONObject()
+            .put("p_variant_id", variant.id.takeIf(String::isNotBlank) ?: JSONObject.NULL)
+            .put("p_product_id", variant.productId)
+            .put("p_sku", variant.sku)
+            .put("p_barcode", variant.barcode ?: JSONObject.NULL)
+            .put("p_option_values", JSONObject().apply {
+                variant.optionValues.forEach { (key, value) -> put(key, value) }
+            })
+            .put("p_unit", variant.unit)
+            .put("p_price_override", variant.priceOverride ?: JSONObject.NULL)
+            .put("p_weight_grams", variant.weightGrams ?: JSONObject.NULL)
+            .put("p_length_cm", variant.lengthCm ?: JSONObject.NULL)
+            .put("p_width_cm", variant.widthCm ?: JSONObject.NULL)
+            .put("p_height_cm", variant.heightCm ?: JSONObject.NULL)
+            .put("p_is_active", variant.isActive)
+            .put("p_expected_version", variant.version)
+
     fun toSaveRpcPayload(product: OwnProduct): JSONObject =
         JSONObject()
             .put("p_product_id", product.id.takeIf(String::isNotBlank) ?: JSONObject.NULL)
@@ -36,4 +81,7 @@ internal object OwnProductJsonMapper {
 
     private fun optionalString(row: JSONObject, key: String): String? =
         if (row.isNull(key)) null else row.optString(key).trim().takeIf(String::isNotEmpty)
+
+    private fun optionalDecimal(row: JSONObject, key: String): BigDecimal? =
+        if (row.isNull(key)) null else BigDecimal(row.get(key).toString())
 }
