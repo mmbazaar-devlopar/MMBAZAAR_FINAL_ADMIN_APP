@@ -332,18 +332,26 @@ class SupabaseOwnReportsExportRepository(
     override suspend fun fetchCleanupAlerts(
         limit: Int,
         acknowledgementFilter: String,
-        severityFilter: String
+        severityFilter: String,
+        fromDate: String?,
+        toDate: String?,
+        runStatusFilter: String
     ): List<OwnReportsCleanupAlertAudit> {
         require(limit in 1..100)
         require(acknowledgementFilter in setOf("all", "open", "acknowledged"))
         require(severityFilter in setOf("all", "critical", "warning"))
+        require(runStatusFilter in setOf("all", "completed", "failed"))
+        require((fromDate == null) == (toDate == null))
         val response = gateway.executeAuthenticated(
             AuthenticatedSupabaseRequest(
                 method = "POST",
                 pathAndQuery = CLEANUP_ALERTS_RPC,
                 body = JSONObject().put("p_limit", limit)
                     .put("p_ack_filter", acknowledgementFilter)
-                    .put("p_severity_filter", severityFilter).toString()
+                    .put("p_severity_filter", severityFilter)
+                    .put("p_from_date", fromDate ?: JSONObject.NULL)
+                    .put("p_to_date", toDate ?: JSONObject.NULL)
+                    .put("p_run_status", runStatusFilter).toString()
             )
         )
         if (response.statusCode !in 200..299) {
@@ -374,6 +382,7 @@ class SupabaseOwnReportsExportRepository(
                         alertType = row.optString("alert_type"),
                         severity = row.optString("severity"),
                         runId = if (row.isNull("run_id")) null else row.optString("run_id"),
+                        runStatus = if (row.isNull("run_status")) null else row.optString("run_status"),
                         details = details,
                         createdAt = row.optString("created_at"),
                         acknowledgementCount = row.optInt("acknowledgement_count"),
@@ -391,7 +400,7 @@ class SupabaseOwnReportsExportRepository(
         const val DELIVERY_HISTORY_RPC = "/rest/v1/rpc/admin_list_own_reports_export_deliveries"
         const val CLEANUP_HISTORY_RPC = "/rest/v1/rpc/admin_list_own_reports_export_cleanup_events"
         const val CLEANUP_WORKER_HEALTH_RPC = "/rest/v1/rpc/admin_get_own_reports_cleanup_worker_health"
-        const val CLEANUP_ALERTS_RPC = "/rest/v1/rpc/admin_list_own_reports_cleanup_alert_events_filtered"
+        const val CLEANUP_ALERTS_RPC = "/rest/v1/rpc/admin_list_own_reports_cleanup_alert_events_filtered_v2"
         const val CLEANUP_ALERT_TRIAGE_RPC = "/rest/v1/rpc/admin_get_own_reports_cleanup_alert_triage"
         const val CLEANUP_RUN_RPC = "/rest/v1/rpc/admin_get_own_reports_cleanup_run"
         const val ACKNOWLEDGE_CLEANUP_ALERT_RPC = "/rest/v1/rpc/admin_acknowledge_own_reports_cleanup_alert"
