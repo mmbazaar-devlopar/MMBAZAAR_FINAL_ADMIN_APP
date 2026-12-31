@@ -572,6 +572,7 @@ interface OwnOrderRepository {
     suspend fun fetchOrderSlaQueue(filter: String, offset: Int, limit: Int): List<OwnOrderSlaQueueRow>
     suspend fun previewOrderBulkOperation(orderIds: List<String>, action: String, payload: Map<String, String>): OwnOrderBulkOperationJob
     suspend fun applyOrderBulkOperation(jobId: String): OwnOrderBulkOperationJob
+    suspend fun fetchOrderBulkOperation(jobId: String): OwnOrderBulkOperationJob
     suspend fun fetchOrderBulkOperationHistory(limit: Int): List<OwnOrderBulkOperationJob>
     suspend fun exportOrderBulkOperationCsv(jobId: String): String
     suspend fun fetchOrderAttachments(orderId: String): List<OwnOrderAttachment>
