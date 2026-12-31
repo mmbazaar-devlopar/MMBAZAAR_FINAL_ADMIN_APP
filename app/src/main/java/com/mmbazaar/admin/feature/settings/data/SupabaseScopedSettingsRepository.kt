@@ -39,6 +39,16 @@ data class ScopedSettingSaveResult(
     val idempotentReplay: Boolean
 )
 
+data class BrandPresenceProfile(
+    val websiteUrl: String,
+    val tiktokUrl: String,
+    val facebookUrl: String,
+    val youtubeUrl: String,
+    val version: Long,
+    val updatedAt: String,
+    val updatedBy: String?
+)
+
 /** Settings persistence is scoped by the owning application; no operational records are stored here. */
 class SupabaseScopedSettingsRepository(
     private val gateway: AuthenticatedSupabaseRestGateway
@@ -130,18 +140,8 @@ class SupabaseScopedSettingsRepository(
     }
 
 
-data class BrandPresenceProfile(
-    val websiteUrl: String,
-    val tiktokUrl: String,
-    val facebookUrl: String,
-    val youtubeUrl: String,
-    val version: Long,
-    val updatedAt: String,
-    val updatedBy: String?
-)
-
 /** Parent-owned public brand destinations; this is link management, not provider OAuth. */
-suspend fun SupabaseScopedSettingsRepository.loadBrandPresence(): BrandPresenceProfile {
+suspend fun loadBrandPresence(): BrandPresenceProfile {
     val response = gateway.executeAuthenticated(
         AuthenticatedSupabaseRequest(
             "POST",
@@ -164,7 +164,7 @@ suspend fun SupabaseScopedSettingsRepository.loadBrandPresence(): BrandPresenceP
     )
 }
 
-suspend fun SupabaseScopedSettingsRepository.saveBrandPresence(
+suspend fun saveBrandPresence(
     profile: BrandPresenceProfile,
     expectedVersion: Long,
     requestId: String = UUID.randomUUID().toString()
