@@ -207,7 +207,8 @@ begin
           and nullif(btrim(coalesce(refund_status,'')),'') is not null
       ),'count','Order-level refund flag; not physical return count'),
       (40,'accounting_boundary','No profit, recognized revenue or cash balance is calculated.','note','Accounting definitions are not inferred'),
-      (41,'privacy_boundary','Support and feedback are server-aggregated; no customer PII or free text is exported.','note','PII-free projection')
+      (41,'privacy_boundary','Support and feedback are server-aggregated; no customer PII or free text is exported.','note','PII-free projection'),
+      (42,'export_projection_scope','Server-generated core ledger projection; stock movement inactivity proxy is excluded.','note','The on-screen activity proxy is not part of this server CSV.')
     union all
     select 100+row_number() over(order by key)::integer,
       'order_status_'||key,value,'count','Own order status aggregate'
