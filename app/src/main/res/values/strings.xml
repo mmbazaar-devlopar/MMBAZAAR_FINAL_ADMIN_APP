@@ -1022,4 +1022,20 @@
     <string name="own_order_detail_return_item_quantity_hint">%1$s • returned quantity (remaining %2$d)</string>
     <string name="own_order_detail_accepted_item_quantity_hint">%1$s • accepted quantity</string>
     <string name="own_order_detail_rejected_item_quantity_hint">Rejected quantity (returned %1$d)</string>
+    <string name="own_order_detail_quantity_multiplication">× %1$d</string>
+    <string name="own_order_detail_stock_on_hand">On hand: %1$d</string>
+    <string name="own_order_detail_consumed_quantity">Consumed %1$d</string>
+    <string name="own_order_detail_lifecycle_event_format">%1$s → %2$s • v%3$d</string>
+    <string name="own_order_detail_event_actor_suffix"> • Actor …%1$s</string>
+    <string name="own_order_detail_event_reason_suffix">
+%1$s</string>
+    <string name="own_order_detail_attachment_metadata">%1$s • %2$s • %3$d bytes
+Attachment ID: %4$s</string>
+    <string name="own_order_detail_recovery_return_to_origin">Receive returned stock and QC</string>
+    <string name="own_order_detail_recovery_customer_return">Receive customer-returned stock and QC</string>
+    <string name="own_order_detail_recovery_pre_dispatch">Receive pre-dispatch recovered stock and QC</string>
+    <string name="own_order_detail_required_marker"> • Required</string>
+    <string name="own_order_detail_release_reservation_title">Reservation release</string>
+    <string name="own_order_detail_release_reservation_hint">Reason for releasing reservation</string>
+    <string name="own_order_detail_qc_pending">QC pending</string>
 </resources>
