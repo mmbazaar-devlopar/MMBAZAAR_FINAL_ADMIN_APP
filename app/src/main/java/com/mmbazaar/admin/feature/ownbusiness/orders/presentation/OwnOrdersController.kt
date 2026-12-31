@@ -885,9 +885,11 @@ class OwnOrdersController(
         scope.launch {
             try {
                 val attachments = repository.fetchOrderAttachments(orderId)
+                val operations = repository.fetchOrderOperations(orderId)
                 mutableState.value = mutableState.value.copy(
                     attachmentLoadingOrderId = null,
                     orderAttachments = mutableState.value.orderAttachments + (orderId to attachments),
+                    operationSnapshots = mutableState.value.operationSnapshots + (orderId to operations),
                     attachmentErrors = mutableState.value.attachmentErrors - orderId
                 )
             } catch (failure: Exception) {
