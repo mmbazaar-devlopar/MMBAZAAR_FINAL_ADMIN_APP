@@ -61,7 +61,7 @@ data class SupabaseHttpRequest(
         "SupabaseHttpRequest(method=$method, pathAndQuery=$pathAndQuery, accessToken=<redacted>, body=<redacted>, binaryBytes=${bodyBytes?.size ?: 0}, headerNames=${headers.keys})"
 }
 
-data class SupabaseHttpResponse(val statusCode: Int, val body: String) {
+data class SupabaseHttpResponse(val statusCode: Int, val body: String, val bodyBytes: ByteArray? = null) {
     override fun toString(): String =
         "SupabaseHttpResponse(statusCode=$statusCode, body=<redacted>)"
 }
@@ -121,7 +121,7 @@ class UrlConnectionSupabaseTransport(
                 } else {
                     connection.errorStream
                 }
-                val responseBody = stream?.use { input ->
+                val responseBytes = stream?.use { input ->
                     val output = ByteArrayOutputStream()
                     val buffer = ByteArray(8192)
                     var total = 0
@@ -134,16 +134,20 @@ class UrlConnectionSupabaseTransport(
                         }
                         output.write(buffer, 0, count)
                     }
-                    output.toString("UTF-8")
-                }.orEmpty()
-                SupabaseHttpResponse(status, responseBody)
+                    output.toByteArray()
+                } ?: ByteArray(0)
+                SupabaseHttpResponse(
+                    status,
+                    String(responseBytes, StandardCharsets.UTF_8),
+                    responseBytes
+                )
             } finally {
                 connection.disconnect()
             }
         }
 
     private companion object {
-        const val MAX_RESPONSE_BYTES = 1_048_576
+        const val MAX_RESPONSE_BYTES = 12_582_912
     }
 }
 
