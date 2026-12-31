@@ -2553,3 +2553,201 @@ Blueprint-এ থাকা অন্য feature-ও বাধ্যতামূ�
 - **Artifact:** `mmbazaar-final-admin-debug-apk`, artifact ID `18310239790`, ZIP size 5,737,779 bytes, expiry 2027-01-14. Extracted `app-debug.apk` to `/mnt/data/MM_BAZAAR_Admin_Debug.apk` (6,502,784 bytes).
 - **Remaining work:** Debug APK build completed. Full app test/lint/functional verification remains intentionally unperformed. Remaining product roadmap features listed in prior handoffs are still incomplete.
 - **Next task:** Continue the next unfinished Own Business Purchase/Order/Customer/Finance localization and feature-completeness work from the previous roadmap handoff; do not claim whole-app verification from this APK build.
+
+## 87. Master Remaining Coding Backlog — পরবর্তী Agent-এর authoritative work queue
+
+- **Updated at:** 2026-12-31
+- **Status:** IN_PROGRESS
+- **Epic / Feature:** Project-wide implementation completion → Remaining code inventory and execution handoff
+- **Blueprint authority:** `docs/MM_BAZAAR_MASTER_BLUEPRINT_BN.md` অপরিবর্তিত থাকবে। এই section কেবল agent-দের জন্য implementation backlog; Blueprint-এর scope, business rule বা priority পরিবর্তন করে না।
+- **Guide update:** `PROJECT_GUIDE.md` Section 14-এ এই backlog অনুসরণ, source-first duplicate prevention, P0–P3 priority এবং CODE ONLY execution rule বাধ্যতামূলক করা হয়েছে।
+- **Progress interpretation:** নিচের item-গুলো current handoff-এ অসমাপ্ত/আংশিক হিসেবে চিহ্নিত candidate scope। প্রতিটি item-এর আগে agent সংশ্লিষ্ট source ও backend contract দেখে status নির্ধারণ করবে। কোনো sub-feature আগে থেকেই বাস্তবায়িত থাকলে পুনরায় লিখবে না; শুধু missing অংশ implement করবে। এই তালিকা full repository audit বা test result নয়।
+
+### 87.1 P0 — Core foundation, identity, access ও audit
+
+- [ ] **Parent Admin authentication/session completeness:** login/logout, session lifecycle, expiry/refresh, revoke-other-sessions, device/session visibility, recovery/error states; বিদ্যমান implementation extend করতে হবে।
+- [ ] **User & staff lifecycle:** invitation, activation, suspension, role assignment, offboarding, session/token revocation এবং access history।
+- [ ] **Granular RBAC:** sector × module × action × record scope; UI visibility-এর পাশাপাশি Supabase RLS/RPC/server-side enforcement; fail-closed behavior।
+- [ ] **MFA enforcement ও recovery:** বর্তমান read-only MFA readiness থেকে approved enrollment/challenge/recovery/enforcement flow; unsupported provider capability বানিয়ে নয়।
+- [ ] **Maker-checker / approval foundation:** sensitive money, stock, refund, discount, access ও destructive action-এর requester/approver separation, limits, expiry, escalation, rejection ও audit।
+- [ ] **Immutable audit event coverage:** actor, role/agent, action, target/source IDs, before/after, reason, timestamp, correlation/trace ID; sensitive data minimization।
+- [ ] **Security & fraud controls:** rate limiting, suspicious login/action flags, duplicate/abuse detection, evidence access control, secret isolation, privacy request/access logging।
+- [ ] **Parent Admin overview completion:** authorized consolidated read-only metrics, source lineage ও drill-down; কোনো business ledger/data merge নয় এবং existing dashboard formulas approval ছাড়া বদল নয়।
+- [ ] **Cross-app boundary enforcement:** Own/Supplier/Reseller route, session context, repository, data ownership ও permission isolation; authorized API/event ছাড়া cross-app access নয়।
+
+### 87.2 P0 — Independent Order Management System (Own / Supplier / Reseller পৃথক policy)
+
+- [ ] **Own OMS completion:** order queue/list, search (ID/customer/phone/tracking/payment ref), filters, sorting, pagination, saved views, assignment, priority, tags, internal/customer notes, attachments, timeline।
+- [ ] **Order create/edit safeguards:** all supported source channels, customer/address capture, duplicate prevention, idempotent create/update, reasoned edits, immutable line/price/discount/charge/tax snapshots।
+- [ ] **Lifecycle completion:** Draft/Pending/Confirmed/Processing/Packed/Shipped/Delivered এবং policy-supported Cancelled/Return Requested/Returned/Refund Pending/Refunded/Replacement; invalid transition rejection, role/sector guard, transition history।
+- [ ] **Reservation & stock integration:** availability projection, reserve/release, expiry/recovery, concurrent order safety, cancel/return/replacement linkage; stock ledger reconciliation।
+- [ ] **Fulfilment completion:** pick/pack checklist, picker/packer assignment, package/label/invoice/manifest, partial fulfilment/split shipment/backorder only where policy supports, dispatch and tracking।
+- [ ] **Delivery state completion:** shipment assignment, courier event mapping, delivery attempts, proof-of-delivery, failed reason, reattempt/RTO, COD expected/collected/settled status।
+- [ ] **Bulk operations & exception queue:** preview, affected count, per-row errors, permission check, confirmation, SLA/aging, escalation, safe retry/recovery।
+- [ ] **Supplier-owned order/procurement workflow:** Supplier app-এর নিজস্ব order intake, confirmation, processing, fulfilment, shipment, delivery, cancellation/return ও order timeline; Own order table/ledger reuse করে ownership merge নয়।
+- [ ] **Reseller-owned order workflow:** reseller attribution, customer capture, own order visibility boundary, base-price/margin snapshot, fulfilment coordination, cancel/return/reversal; অন্য reseller-এর record access নিষিদ্ধ।
+- [ ] **Order detail/action completeness:** প্রতিটি button/menu/icon action-এর stable ID, permission, confirmation, result/error/retry, audit event ও localization; dead/no-op control নয়।
+
+### 87.3 P0/P1 — Own Business procurement, inventory ও warehouse
+
+- [ ] **Purchase planning/requisition:** manual request, reorder-triggered request, required-by date, item/quantity/cost estimate, owner ও approval।
+- [ ] **RFQ & quotation:** supplier invitation, quote line comparison, lead time/MOQ/terms, negotiation history, selection reason ও approval।
+- [ ] **Purchase Order:** draft/submit/approve/send/acknowledge/revise/partial receive/close/cancel, line-level quantity/cost/charge/tax/terms, change reason ও audit।
+- [ ] **Goods Receiving (GRN):** PO-linked receiving, partial/over/under/extra/damaged quantity, discrepancy, evidence, receiving actor/time।
+- [ ] **Quality Control:** inspection checklist/sample, pass/fail/quarantine/return disposition, defect evidence, approval ও supplier claim।
+- [ ] **Three-way invoice match:** PO vs GRN vs supplier invoice; variance queue, tolerance/approval policy, debit/credit note এবং payable linkage।
+- [ ] **Supplier returns/disputes:** return request, replacement/credit, claim evidence, resolution history ও supplier scorecard।
+- [ ] **Warehouse master:** multiple warehouse/location/bin, zone, capacity/active state, address, authorized operators।
+- [ ] **Stock movement coverage:** receive, put-away, transfer, issue, pick, pack, dispatch, return, adjustment, damage, quarantine, write-off; immutable movement reference।
+- [ ] **Stock count:** cycle/full count, blind count where applicable, recount, variance investigation, approval, adjustment journal ও audit।
+- [ ] **Inventory projections:** on-hand/available/reserved/damaged/returned/in-transit/quarantine; stock ageing, low-stock, reorder/safety stock; valuation policy অনুমোদিত না হলে valuation rule উদ্ভাবন নয়।
+- [ ] **Barcode/QR & scan workflow:** SKU/variant/bin scan, quantity validation, mismatch guard, offline queue/replay যেখানে architecture সমর্থন করে।
+- [ ] **Own Product & Catalogue completion:** category tree, attributes, variants, SKU/barcode, media rights/alt text, supplier mapping, cost/price history, approval/revision, bundle/kit, duplicate handling, bulk import/export dry-run ও row-level error; ইতোমধ্যে থাকা Product Catalog implementation extend করতে হবে।
+
+### 87.4 P0/P1 — Payments, COD, returns ও financial reconciliation
+
+- [ ] **Payment records:** cash/COD/bank/MFS/approved gateway attempt, reference, status, verification, evidence, partial/full allocation ও duplicate prevention।
+- [ ] **Payment gateway adapter:** provider contract, webhook signature, idempotency, event replay protection, status mapping, timeout/unknown outcome recovery।
+- [ ] **COD lifecycle:** order-wise expected, courier-collected, courier-remitted, bank/MFS credited, short/excess/failed settlement ও discrepancy queue।
+- [ ] **Bank/MFS reconciliation:** statement import (existing Own statement import flow extend), parser/mapping, duplicate reference collision, candidate matching, explicit allocation, reversal, private evidence, dispute/chargeback, history/pagination ও process-recreation-safe retry।
+- [ ] **Refund/partial refund:** eligibility, approval, amount cap, original payment linkage, payment execution reference, failure/unknown state, reversal/compensation, customer communication।
+- [ ] **Return/RMA:** request, eligibility, receive, inspection, restock/quarantine/damaged disposition, replacement/exchange, refund linkage ও audit।
+- [ ] **Courier claims:** lost/damaged parcel, claim evidence, expected recovery, approval, resolution ও finance linkage।
+- [ ] **Own Finance completion:** expense categories/entry, payment channel, cash drawer, cash-in/out, daily close, bank/MFS/cash reconciliation, income/expense ledger, payable/receivable, statement and dispute workflows।
+- [ ] **Supplier Finance completion:** supplier delivery expense, customer collection, MM BAZAAR share/remittance, supplier payable/receivable, payment proof, allocation, dispute, reversal ও supplier-only ledger; already implemented expense/remittance/evidence parts duplicate নয়।
+- [ ] **Reseller Finance completion:** customer collection vs reseller margin payout পৃথক, payable allocation, eligible/approved/paid/reversed margin, payout batch, proof, dispute, reversal ও reseller-only ledger; already implemented payout/evidence parts duplicate নয়।
+- [ ] **Accounting core:** Chart of Accounts, journal/voucher/receipt/invoice/debit-credit note, double-entry postings where required, sector cost centres, COGS, capital/liability, tax/VAT configurable policy, trial balance, general ledger।
+- [ ] **Financial statements & close:** P&L, cash flow, balance sheet, aging, budget-vs-actual, daily/monthly close, period lock, correction journal, source-ledger drill-down; closed period destructive edit নয়।
+- [ ] **Money correctness:** exact decimal/minor units, immutable financial facts, idempotency keys, reconciliation, audit, reversal/compensating entry; floating-point money calculation নয়।
+
+### 87.5 P1 — Supplier Business independent application
+
+- [ ] **Supplier profile & verification:** legal/business/contact/address/document records, terms, category coverage, service area, status, re-verification, restricted document access।
+- [ ] **Supplier dashboard:** supplier-only sales/order/fulfilment/delivery/expense/collection/remittance/settlement/quality KPIs with lineage and drill-down।
+- [ ] **Supplier catalogue/source management:** manual/API/import source, SKU mapping, sync status/history, validation, duplicate/error queue, approved product feed।
+- [ ] **Supplier pricing rules:** base price, markup/percentage, override, effective date/version, margin preview and approval; Own pricing state shared নয়।
+- [ ] **Supplier order management:** supplier-owned order inbox, acceptance/rejection, preparation, fulfilment, dispatch, delivery, customer collection and exceptions।
+- [ ] **Supplier delivery management:** delivery charge/expense, courier/provider mapping, proof, failed delivery, claim and expense reconciliation।
+- [ ] **Supplier customer collection:** collection channel/reference/evidence, partial/full collection, allocation and reconciliation; MM BAZAAR remittance থেকে পৃথক।
+- [ ] **Supplier remittance/settlement:** eligible payable, calculation source, batch, approval, actual payment, proof, dispute, reversal, history ও statement।
+- [ ] **Supplier customer/support handling:** only authorized supplier-owned/customer-linked context, communication log, complaint and SLA; cross-sector privacy বজায়।
+- [ ] **Supplier reports/settings/staff:** supplier-specific reports, preferences, role/permission, notification, audit ও independent configuration।
+
+### 87.6 P1 — Reseller Business independent application
+
+- [ ] **Reseller onboarding:** application, unique ID, verification, agreement, active/warning/suspended/terminated lifecycle, group/territory ও contact।
+- [ ] **Reseller dashboard:** reseller-owned sales/order/customer/margin/eligible payable/payout/return KPIs; source lineage ও drill-down।
+- [ ] **Approved product feeds:** Own/Supplier approved source selection, sync/mapping, availability, price version, feed error ও access entitlement।
+- [ ] **Reseller pricing/margin engine:** base price, markup/percentage/override, product/category/tier rule only where policy allows, effective date/version, final customer price preview।
+- [ ] **Reseller order intake:** channel attribution, customer/address, source snapshot, duplicate guard, order status visibility and permitted edits।
+- [ ] **Reseller fulfilment coordination:** order confirmation, supplier/Own fulfilment reference, shipment/tracking, delivery proof, failure/return state; ownership boundary explicit।
+- [ ] **Margin ledger:** pending/eligible/approved/paid/reversed states, immutable base/final/margin snapshot, cancel/return/refund adjustment।
+- [ ] **Settlement/payout:** payout batch, manual allocation, evidence, dispute, approval, actual payout reference, statement, reversal and history।
+- [ ] **Reseller customer collection:** collection records/evidence separate from margin payout; allocation and reconciliation।
+- [ ] **Reseller risk/performance:** performance scorecard, abuse flags, training/communication, dispute and suspension controls।
+- [ ] **Reseller reports/settings/staff:** reseller-only reports, notifications, roles, access, settings and audit.
+
+### 87.7 P1 — CRM, support, communication ও documents
+
+- [ ] **Customer 360:** profile, verified contacts, address book, consent/preferences, tags/segments, lifetime value and complete order/payment/return/ticket/communication timeline।
+- [ ] **Privacy controls:** purpose/role-based access, access log, correction/export/deletion request lifecycle where applicable, consent/opt-out enforcement।
+- [ ] **Support ticket system:** inbox, category, priority, owner, status, SLA, escalation, linked order/payment/return, internal notes vs customer reply।
+- [ ] **Communication center:** approved email/SMS/push/WhatsApp adapters, templates, delivery logs, retry, consent and provider failure handling।
+- [ ] **Knowledge/document management:** document vault, file metadata, access scope, version, retention/archive, secure evidence preview/download and audit।
+- [ ] **Task/calendar/workforce:** task assignment, due date, reminders, delegation, workflow queues, staff schedule/availability where specified।
+
+### 87.8 P1/P2 — Pricing, marketing, analytics ও reports
+
+- [ ] **Pricing governance:** sector/channel/customer/reseller price lists, cost build-up, margin visibility, effective date, version/history ও approval।
+- [ ] **Promotion engine:** coupon/voucher/bundle/flash sale/free shipping, eligibility, usage cap, stacking, budget, margin impact preview ও approval।
+- [ ] **Campaign management:** calendar, channel, audience, budget, content approval, product/campaign attribution ও reseller asset distribution।
+- [ ] **Growth/retention:** repeat purchase, consent-based follow-up, referral/loyalty only with explicit rules and abuse controls।
+- [ ] **KPI dictionary:** formula/version, source lineage, freshness, sector ownership ও metric definitions।
+- [ ] **Reports:** sales/order funnel, cancellation/return/AOV/margin, product profitability, stock turnover/ageing, procurement/supplier scorecard, reseller margin/settlement, payment/COD/refund, courier SLA/RTO, customer cohort/support SLA, campaign ROI only where reliable।
+- [ ] **Report UX:** role/sector/date filters, drill-down, saved reports/views, scheduled exports, CSV/XLSX/PDF permissions and formula-injection protection।
+- [ ] **Dashboard completion:** period comparison, actionable alerts, customizable widgets/saved layout, role-specific layout; synthetic metrics নয় এবং existing formula অনুমতি ছাড়া বদল নয়।
+
+### 87.9 P1/P2 — Settings, integration hub, automation ও notifications
+
+- [ ] **Four isolated Settings scopes:** Parent Admin, Own, Supplier, Reseller; each scope-এর category inventory, typed schema, validation, search, save state, version/history, approval, rollback ও permission।
+- [ ] **Settings category completion:** business profile, catalogue, inventory, pricing, order lifecycle, fulfilment, customer, payment, finance/report, supplier/reseller rules, staff/roles, locale/timezone/currency, notification, integration, security/agent governance।
+- [ ] **Integration registry:** provider configuration, credential reference (secret value UI/log/source-এ নয়), health/status, capability, version, enable/disable, rotation ও audit।
+- [ ] **Courier integrations:** create shipment, label/manifest, tracking webhook, delivery event, COD settlement and retry/reconciliation।
+- [ ] **Payment integrations:** payment initiation/status, webhook verification, refund, settlement statement and provider-specific error mapping।
+- [ ] **Notification integrations:** email/SMS/push/WhatsApp provider adapters, templates, consent, delivery status and retry।
+- [ ] **Webhook infrastructure:** signed payload, timestamp/replay defense, idempotency, event inbox, retry/backoff, dead-letter queue, manual replay permission ও audit।
+- [ ] **Automation/workflow engine:** trigger, condition, action, schedule, approval gate, run history, failure/retry, pause/kill switch; sensitive action auto-execute নয়।
+- [ ] **Notification center:** in-app inbox, unread/read/archive, severity, actor/owner, linked record, preference, escalation and delivery channel status।
+- [ ] **Global search/command surface:** authorized cross-feature search, command palette/quick actions where device UX supports; search result must respect sector/record permission।
+
+### 87.10 P1/P2 — Platform reliability, data quality ও operations
+
+- [ ] **Supabase contracts:** required migrations, schema, indexes, RLS, RPC, Edge Functions, storage policies and versioned API/event contracts; existing database object duplicate নয়।
+- [ ] **Data quality/reconciliation:** orphan/mismatch detection, duplicate detection, source-of-truth lineage, exception queue, repair proposal and audited correction।
+- [ ] **Operational observability:** structured logs, metrics, tracing, correlation IDs, crash/error monitoring, integration health and background-job status।
+- [ ] **Performance/scalability:** pagination, query/index strategy, caching, large-list loading, image/file handling, rate limit and resource budgets।
+- [ ] **Offline/resilience:** stale/offline UI states, safe local queue where supported, retry/backoff, unknown mutation outcome handling and idempotent replay।
+- [ ] **Backup/recovery:** backup policy/configuration, restore/recovery procedure, incident response, rollback and operational runbook code/config/documentation।
+- [ ] **Data lifecycle:** retention/archive/purge/export, privacy and evidence retention, migration/backfill strategy, safe version compatibility।
+- [ ] **Feature flags/configuration:** server-governed flags, scoped rollout, kill switch and configuration history।
+
+### 87.11 P2/P3 — Business intelligence, digital twin ও governed AI
+
+- [ ] **Business Digital Twin data model:** Actual/Planned/Predicted/Simulated states পৃথক; source lineage, event/time model and confidence metadata।
+- [ ] **Forecasting:** demand, replenishment, cash/settlement/operations forecast with version/confidence; prediction কখনো actual ledger fact নয়।
+- [ ] **Simulation studio:** what-if assumptions, scenario comparison, saved scenarios; simulated outcome actual order/stock/ledger-এ post হবে না।
+- [ ] **Decision journal:** recommendation, evidence, confidence, human decision, outcome and later review।
+- [ ] **AI assistance:** ticket draft, OCR extraction, anomaly triage, natural-language reports under row-level permission; read/draft/shadow mode first।
+- [ ] **Governed agent workforce:** stable agent identity/version, owner, purpose, scope, tool allowlist, permissions, budget/rate limit, approval, audit, evaluation and kill switch।
+- [ ] **Human authority:** AI কোনো অনুমোদন ছাড়া sensitive refund/payment/stock/discount/customer-facing/destructive action execute করবে না; manual fallback থাকবে।
+
+### 87.12 Cross-cutting mandatory completion — প্রতিটি feature/screen-এ
+
+- [ ] Blueprint Section 36 অনুযায়ী dashboard-first app entry, app-specific hamburger drawer, full-page destination ও route/back/deep-link behavior।
+- [ ] প্রতিটি screen-এর stable Screen ID/Feature ID, owner app, purpose, permission, data contract, entry/exit, responsive layout ও acceptance criteria।
+- [ ] প্রতিটি button/icon/menu/card/table-row/form action-এর stable action ID, exact responsibility, permission, confirmation, success/failure/retry/recovery; কোনো dead/no-op placeholder নয়।
+- [ ] UI state matrix: initial/loading/content/empty/error/offline/stale/partial/permission denied/submitting/success।
+- [ ] Shared design tokens/components consistent; app-specific identity বজায়; কোনো arbitrary palette/layout বা bottom navigation as primary navigation নয়।
+- [ ] বাংলা ও ইংরেজি localization: screen title, label, validation, feedback, accessibility description, date/number/currency formatting।
+- [ ] Compact/medium/expanded responsive behavior, tablet/large screen, keyboard/touch, TalkBack/focus/text scaling।
+- [ ] Form validation, dirty/unsaved state, destructive confirmation, duplicate/concurrency feedback, accessible touch target।
+- [ ] Search/filter/sort/pagination/saved views, detail timeline, attachment, audit, bulk preview যেখানে feature-এ প্রযোজ্য।
+- [ ] Loading/empty/error/offline/permission/success feedback-এর typed contract ও localized copy।
+- [ ] Feature isolation: private ViewModel/repository/table/state অন্য feature direct access করবে না; typed public contract/event/use case ব্যবহার।
+- [ ] Feature documentation/traceability: blueprint section → epic → feature → screen/action → source files → implementation status।
+- [ ] কোনো placeholder বা UI-only mock-কে completed feature বলা যাবে না; backend persistence/authorization/ledger contract-ও বাস্তব implementation-এর অংশ।
+
+### 87.13 Already implemented / do-not-repeat register
+
+নিচের কাজগুলো handoff history-তে implementation হিসেবে নথিভুক্ত; নতুন agent সংশ্লিষ্ট source পুনরায় তৈরি করবে না। প্রয়োজন হলে কেবল নির্দিষ্ট missing sub-feature extend করবে:
+
+- Parent Launcher-এ Own/Supplier/Reseller পৃথক app entry এবং permission-gated navigation foundation।
+- Own, Supplier, Reseller app-এর dashboard-first shell ও পৃথক hamburger/navigation foundation-এর পূর্ববর্তী batches।
+- Shared design tokens, App Header, route registry, screen contract ও navigation authorization foundation।
+- Own OMS stock reservation, availability/timeline read model, lifecycle state machine, manual/admin order intake, canonical order detail, pick/pack/QC, shipment/dispatch, delivery proof, cancellation/recovery, return receiving/QC/refund এবং collection/cash/COD reconciliation-এর একাধিক foundation।
+- Own statement import parser/UI, candidate allocation, collision protection/resolution, retry persistence, private evidence/SHA-256, archive/retention, typed evidence, dispute/chargeback workflow-এর একাধিক foundation।
+- Supplier delivery expense, private fulfilment evidence, remittance idempotency/payment proof-এর foundation।
+- Reseller actual payout, manual payable allocation, customer collection evidence, fulfilment evidence-এর foundation।
+- Four-scope Settings persistence foundation এবং app preference runtime application।
+- Parent Brand Presence/social channel/share preview/copy/navigation quick access/localization।
+- Parent People/Activity/Global Overview, Settings, Security/Session/MFA, Settings category/registry, authentication/launcher, Own navigation/dashboard, Product/Inventory এবং controller feedback-এর বাংলা/ইংরেজি localization batches।
+- Debug APK compile blockers সংশোধন ও Debug APK artifact delivery (Actions run #780); এটি পুরো application feature-complete বা tested হওয়ার প্রমাণ নয়।
+
+**Do-not-repeat rule:** উপরোক্ত তালিকায় কোনো feature-এর foundation আছে মানেই পুরো epic complete নয়। Existing source-এর public contract ও missing state/permission/error/recovery/locale/backend behavior দেখে কেবল বাকি অংশ লিখবে। একইভাবে 87.1–87.12-এর checkbox source inspection ছাড়া tick করা যাবে না।
+
+### 87.14 Next-agent execution queue
+
+1. **প্রথম task — Own Business Purchase/Procurement:** বর্তমান Purchase screen/controller/repository এবং supplier/PO/GRN/QC/invoice backend contract পড়ো। Purchase requisition → RFQ/quotation comparison → PO lifecycle → GRN/QC → three-way invoice match-এর মধ্যে কোন অংশ source-এ আছে তা আলাদা করে, পরবর্তী অসমাপ্ত coherent slice implement করো। Existing Own inventory stock-in/ledger এবং finance payable semantics অক্ষুণ্ণ রাখো।
+2. পরবর্তী task — Own Business Customer/CRM এবং Support-এর পূর্ণাঙ্গ profile/timeline/ticket/consent flow।
+3. পরবর্তী task — Own Business Finance/Accounting: existing expense, cash drawer, statement, collection ও COD workflows-এর সঙ্গে ledger/COA/journal/receivable/payable/close integration।
+4. পরবর্তী task — Own OMS remaining queue/SLA/bulk/assignment/search/filter এবং delivery/return/replacement gap পূরণ।
+5. এরপর Supplier Business-এর missing catalogue/order/fulfilment/customer collection/remittance/settlement screens।
+6. এরপর Reseller Business-এর missing onboarding/feed/pricing/order/customer/margin/payout/settlement screens।
+7. এরপর shared cross-cutting CRM/support, integrations, notification, reporting, workflow, security/operations এবং P2/P3 intelligence।
+8. প্রতিটি batch-এর আগে dependencies যাচাই, duplicate prevention, implementation শেষে এই Progress/Handoff file-এ নতুন numbered entry এবং updated queue/status।
+
+- **Changed files in this documentation batch:** `PROJECT_GUIDE.md`; `docs/AGENT_PROGRESS_AND_HANDOFF_BN.md`।
+- **Commit SHA:** PROJECT_GUIDE update: `f709716f507c200634dac2f6e2bf9e447e7b209f`; এই Section 87-এর commit পরবর্তী update-এর SHA দিয়ে পূরণ হবে।
+- **Validation:** Documentation-only code writing. কোনো build, test, compile, lint, audit, check, verification বা runtime execution চালানো হয়নি।
+- **Remaining work:** Section 87-এর backlog item-গুলো বাস্তব source/backend contract অনুযায়ী একে একে implement করা; checkbox কেবল বাস্তবে code লেখা ও handoff update-এর পর mark হবে।
+- **Next agent task:** Section 87.14-এর প্রথম task — Own Business Purchase/Procurement-এর বর্তমান implementation inspect করে missing requisition/RFQ/quotation/PO/GRN/QC/three-way invoice match code-এর পরবর্তী coherent slice লেখা। CODE ONLY, main branch only; Master Blueprint অপরিবর্তিত।
