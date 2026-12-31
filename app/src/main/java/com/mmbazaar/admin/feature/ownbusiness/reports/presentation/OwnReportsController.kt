@@ -82,6 +82,7 @@ class OwnReportsController(
     @Volatile private var deliveryHistoryRequestVersion: Long = 0L
     @Volatile private var exportHistoryRequestVersion: Long = 0L
     @Volatile private var cleanupAlertsRequestVersion: Long = 0L
+    @Volatile private var cleanupAlertTriageRequestVersion: Long = 0L
     val state: StateFlow<OwnReportsState> = mutableState.asStateFlow()
 
     fun refreshDownloadLink() {
@@ -112,19 +113,27 @@ class OwnReportsController(
 
     fun loadCleanupAlertTriage() {
         if (mutableState.value.cleanupAlertTriageLoading) return
-        mutableState.value = mutableState.value.copy(cleanupAlertTriageLoading = true, cleanupAlertTriageError = null)
+        val requestVersion = ++cleanupAlertTriageRequestVersion
+        mutableState.value = mutableState.value.copy(
+            cleanupAlertTriageLoading = true,
+            cleanupAlertTriageError = null
+        )
         scope.launch {
             try {
-                val triage = runCatching { exportRepository.fetchCleanupAlertTriage() }.getOrNull()
+                val triage = exportRepository.fetchCleanupAlertTriage()
+                if (requestVersion != cleanupAlertTriageRequestVersion) return@launch
                 mutableState.value = mutableState.value.copy(
                     cleanupAlertTriageLoading = false,
                     cleanupAlertTriageError = null,
                     cleanupAlertTriage = triage
                 )
             } catch (cancelled: CancellationException) {
-                mutableState.value = mutableState.value.copy(cleanupAlertTriageLoading = false)
+                if (requestVersion == cleanupAlertTriageRequestVersion) {
+                    mutableState.value = mutableState.value.copy(cleanupAlertTriageLoading = false)
+                }
                 throw cancelled
             } catch (failure: Exception) {
+                if (requestVersion != cleanupAlertTriageRequestVersion) return@launch
                 mutableState.value = mutableState.value.copy(
                     cleanupAlertTriageLoading = false,
                     cleanupAlertTriageError = failure.message ?: "Own Reports cleanup alert triage could not be loaded."
@@ -211,11 +220,14 @@ class OwnReportsController(
                 } catch (failure: Exception) {
                     refreshFailure = failure.message ?: "Acknowledgement saved, but alert list refresh failed."
                 }
+                val triageRefreshVersion = ++cleanupAlertTriageRequestVersion
+                var triageRefreshFailure: String? = null
                 val triage = try {
                     exportRepository.fetchCleanupAlertTriage()
                 } catch (cancelled: CancellationException) {
                     throw cancelled
-                } catch (_: Exception) {
+                } catch (failure: Exception) {
+                    triageRefreshFailure = failure.message ?: "Acknowledgement saved, but cleanup alert summary refresh failed."
                     null
                 }
                 val latest = mutableState.value
@@ -238,7 +250,9 @@ class OwnReportsController(
                     cleanupAlertsStale = if (acknowledgementRefreshStillCurrent) {
                         refreshedAlerts == null && latest.cleanupAlerts.isNotEmpty()
                     } else latest.cleanupAlertsStale,
-                    cleanupAlertTriage = triage ?: latest.cleanupAlertTriage
+                    cleanupAlertTriageLoading = if (triageRefreshVersion == cleanupAlertTriageRequestVersion) false else latest.cleanupAlertTriageLoading,
+                    cleanupAlertTriageError = if (triageRefreshVersion == cleanupAlertTriageRequestVersion) triageRefreshFailure else latest.cleanupAlertTriageError,
+                    cleanupAlertTriage = if (triageRefreshVersion == cleanupAlertTriageRequestVersion) triage ?: latest.cleanupAlertTriage else latest.cleanupAlertTriage
                 )
                 refreshCleanupHistory()
             } catch (cancelled: CancellationException) {
