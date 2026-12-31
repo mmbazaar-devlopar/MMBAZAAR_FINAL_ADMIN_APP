@@ -6100,3 +6100,36 @@ Build/test/compile/lint/audit/check/verification/runtime execution নিষি�
 - **Blockers:** Image thumbnail and PDF first-page preview require a bounded preview path and memory-safe rendering; this batch intentionally adds only the existing authorized download flow.
 - **Next single task:** Add safe image thumbnail and PDF first-page preview for private Own Order evidence attachments, reusing authenticated download authorization and enforcing a strict byte-size limit before rendering.
 - **Validation:** No build, compile, test, lint, audit, check, verification, CI/workflow or runtime execution was performed.
+
+
+## 204. Own Order private POD image and PDF preview
+
+- **Updated at:** 2027-01-01 (Asia/Dhaka)
+- **Status:** CODE_WRITTEN_NOT_TESTED
+- **Phase/Epic:** P1 — Own Business / Orders / Proof of Delivery Evidence.
+- **Blueprint alignment:** Own Order-scoped private evidence, authorized attachment access, operator evidence review, bounded media handling and bilingual full-page detail UI.
+- **Implemented in this batch:**
+  - Added a preview action for each private order evidence attachment while preserving the existing separate download action.
+  - Preview fetch reuses the existing permission-checked downloadOrderAttachment repository/controller path; no public URL, storage path or alternate unauthenticated fetch was introduced.
+  - Added JPEG, PNG and WebP image preview with bounds-first decoding and power-of-two sampling to cap the decoded image edge.
+  - Added PDF first-page preview using Android PdfRenderer, a cache-only temporary file, bounded page rendering and cleanup on dialog dismissal.
+  - Enforced an 8 MB hard limit using attachment metadata before fetching and actual downloaded byte count before rendering.
+  - Media decoding, temporary PDF writing and first-page rendering run off the main thread; dialog presentation and bitmap disposal are returned to the UI thread.
+  - Unsupported MIME types, oversized files and rendering failures receive explicit localized feedback.
+  - Added matching English/Bengali preview labels, image/PDF titles and failure/limit messages.
+- **Changed files:**
+  - app/src/main/java/com/mmbazaar/admin/feature/ownbusiness/orders/presentation/OwnOrderDetailView.kt
+  - app/src/main/java/com/mmbazaar/admin/OwnBusinessWorkspaceActivity.kt
+  - app/src/main/res/values/strings.xml
+  - app/src/main/res/values-bn/strings.xml
+  - docs/AGENT_PROGRESS_AND_HANDOFF_BN.md
+- **Commit SHAs:**
+  - 90bf61948129b2d83a0e3f66da91a8d9f791feae (initial preview UI/render path)
+  - 1a2b5de6481b038d560e5121c1c37c474a50162f (authenticated Activity callback)
+  - a897d7e1a1f40adceb9d14999e167db77522955b (English strings)
+  - 9c317a57e41cfdb61c781eb6448c6c5fc545860b (Bengali strings)
+  - ea30b4cff69ba5d6a81800f0f4a303cd6f9ac1dc (off-main-thread rendering and cleanup)
+  - Progress handoff commit: pending.
+- **UI/UX status:** CODE_WRITTEN_NOT_TESTED. Preview and fallback/download actions are implemented; no build, compile, test, lint, audit, check, verification, CI/workflow or runtime execution was performed.
+- **Blockers:** No external business policy blocker recorded. Preview intentionally supports only JPEG, PNG, WebP and PDF up to 8 MB; other evidence remains downloadable.
+- **Next single task:** Inspect the Own Inventory product-level current-stock and purchase/adjustment ledger source contracts, then implement a read-only reconciliation projection that reports source coverage gaps without mutating stock or inferring valuation.
