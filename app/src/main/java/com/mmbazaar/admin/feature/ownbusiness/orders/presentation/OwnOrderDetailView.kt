@@ -128,7 +128,7 @@ class OwnOrderDetailView(
         state.cancellationActionMessage?.let { content.addView(text(it, 12f, SUCCESS), spaced()) }
         state.cancellationActionError?.let { content.addView(text(it, 12f, DANGER), spaced()) }
 
-        section("গ্রাহক ও ডেলিভারি")
+        section(context.getString(R.string.own_order_detail_customer_delivery))
         cardSection {
             line("গ্রাহক", detail.customerName)
             line("ফোন", detail.phone)
@@ -138,7 +138,7 @@ class OwnOrderDetailView(
             line("সর্বশেষ পরিবর্তন", detail.updatedAt)
         }
 
-        section("অর্ডারের পণ্য ও immutable price snapshot")
+        section(context.getString(R.string.own_order_detail_products_snapshot))
         if (detail.items.isEmpty()) {
             content.addView(text(context.getString(R.string.own_order_detail_no_items), 12f, WARNING), spaced())
         } else {
@@ -152,7 +152,7 @@ class OwnOrderDetailView(
             }
         }
 
-        section("অর্থের সারাংশ")
+        section(context.getString(R.string.own_order_detail_financial_summary))
         cardSection {
             line("Subtotal", money(detail.subtotal))
             line("Discount", money(detail.discount))
@@ -165,7 +165,7 @@ class OwnOrderDetailView(
         }
 
         if (detail.cancellation.cancelled) {
-            section("Cancellation recovery")
+            section(context.getString(R.string.own_order_detail_cancellation_recovery))
             cardSection {
                 line("Cancelled from", detail.cancellation.fromStatus)
                 line("Reason", detail.cancellation.reason)
@@ -178,7 +178,7 @@ class OwnOrderDetailView(
             }
         }
 
-        section("Order lifecycle")
+        section(context.getString(R.string.own_order_detail_lifecycle))
         cardSection {
             line("Canonical status", detail.lifecycle.status)
             line("Version", detail.lifecycle.version.toString())
@@ -219,7 +219,7 @@ class OwnOrderDetailView(
             ), spaced())
         }
 
-        section("Picking, packing ও quality control")
+        section(context.getString(R.string.own_order_detail_fulfilment))
         val fulfilment = detail.fulfilment
         val fulfilmentBusy = state.fulfilmentActionOrderId == orderId
         val canEditFulfilment = !fulfilmentBusy && detail.lifecycle.status == "processing"
@@ -290,7 +290,7 @@ class OwnOrderDetailView(
             }
         }
 
-        section("Shipment ও dispatch")
+        section(context.getString(R.string.own_order_detail_shipment))
         val shipment = detail.shipment.shipment
         val shipmentBusy = state.shipmentActionOrderId == orderId
         when {
@@ -378,7 +378,7 @@ class OwnOrderDetailView(
             }
         }
 
-        section("Consumed stock recovery / return receiving")
+        section(context.getString(R.string.own_order_detail_stock_recovery))
         val recovery = detail.stockRecovery
         val outstandingRecovery = recovery.consumptions.filter { it.outstandingQuantity > 0 }
         if (recovery.consumptions.isEmpty()) {
@@ -437,7 +437,7 @@ class OwnOrderDetailView(
             ), spaced())
         }
 
-        section("Customer returns ও refund")
+        section(context.getString(R.string.own_order_detail_returns_refunds))
         val returns = detail.customerReturns
         if (detail.lifecycle.status == "delivered" && shipment?.status == "delivered") {
             content.addView(button(context.getString(R.string.own_order_detail_create_return)) {
@@ -475,7 +475,7 @@ class OwnOrderDetailView(
             ), spaced())
         }
         if (canManageFinance) {
-            section("Actual collection ও refund reconciliation")
+            section(context.getString(R.string.own_order_detail_collection_reconciliation))
             content.addView(button(context.getString(R.string.own_order_detail_record_collection)) {
                 requestCustomerCollection()
             }.apply { isEnabled = state.collectionActionOrderId != orderId }, spaced())
@@ -543,7 +543,7 @@ class OwnOrderDetailView(
         state.collectionActionError?.let { content.addView(text(it, 12f, DANGER), spaced()) }
         }
 
-        section("অপারেশন")
+        section(context.getString(R.string.own_order_detail_operations))
         val busy = state.stockOperationOrderId == orderId ||
             state.lifecycleActionOrderId == orderId || state.detailLoadingOrderId == orderId ||
             fulfilmentBusy || shipmentBusy || state.cancellationActionOrderId == orderId ||
@@ -552,8 +552,8 @@ class OwnOrderDetailView(
             AlertDialog.Builder(context)
                 .setTitle(context.getString(R.string.own_order_detail_reservation_title))
                 .setMessage(context.getString(R.string.own_order_detail_reservation_message))
-                .setNegativeButton("বাতিল", null)
-                .setPositiveButton("Reservation তৈরি") { _, _ -> actions.reserveStock(orderId) }
+                .setNegativeButton(context.getString(R.string.common_cancel), null)
+                .setPositiveButton(context.getString(R.string.own_order_detail_create_reservation)) { _, _ -> actions.reserveStock(orderId) }
                 .show()
         }.apply {
             isEnabled = !busy && detail.items.isNotEmpty() &&
@@ -567,8 +567,8 @@ class OwnOrderDetailView(
                 AlertDialog.Builder(context)
                     .setTitle(context.getString(R.string.own_order_detail_confirm_deduction))
                     .setMessage(context.getString(R.string.own_order_detail_deduction_message))
-                    .setNegativeButton("বাতিল", null)
-                    .setPositiveButton("Consume") { _, _ -> actions.consumeStock(orderId) }
+                    .setNegativeButton(context.getString(R.string.common_cancel), null)
+                    .setPositiveButton(context.getString(R.string.own_order_detail_consume)) { _, _ -> actions.consumeStock(orderId) }
                     .show()
             }.apply {
                 isEnabled = !busy && detail.stock.reservations.any { it.status == "active" }
@@ -626,7 +626,7 @@ class OwnOrderDetailView(
             minLines = 2
         }
         val evidence = EditText(context).apply {
-            hint = "Return evidence reference (ঐচ্ছিক)"
+            hint = context.getString(R.string.own_order_detail_return_evidence_hint)
         }
         panel.addView(reason, spaced())
         panel.addView(evidence, spaced())
@@ -635,8 +635,8 @@ class OwnOrderDetailView(
             .setTitle("Own customer return intake")
             .setMessage(context.getString(R.string.own_order_detail_return_policy))
             .setView(scroll)
-            .setNegativeButton("বাতিল", null)
-            .setPositiveButton("Return intake সংরক্ষণ") { _, _ ->
+            .setNegativeButton(context.getString(R.string.common_cancel), null)
+            .setPositiveButton(context.getString(R.string.own_order_detail_save_return)) { _, _ ->
                 val parsedQuantities = editors.map { editor ->
                     editor to (editor.quantity.text?.toString()?.toIntOrNull())
                 }
@@ -652,7 +652,7 @@ class OwnOrderDetailView(
                 if (invalidQuantity || lines.isEmpty() || reasonText.isBlank()) {
                     AlertDialog.Builder(context)
                         .setMessage(context.getString(R.string.own_order_detail_return_validation))
-                        .setPositiveButton("ঠিক আছে", null)
+                        .setPositiveButton(context.getString(R.string.common_ok), null)
                         .show()
                 } else {
                     actions.createCustomerReturn(
@@ -702,8 +702,8 @@ class OwnOrderDetailView(
             .setTitle(context.getString(R.string.own_order_detail_return_qc_title))
             .setMessage(context.getString(R.string.own_order_detail_return_qc_policy))
             .setView(scroll)
-            .setNegativeButton("বাতিল", null)
-            .setPositiveButton("QC সংরক্ষণ") { _, _ ->
+            .setNegativeButton(context.getString(R.string.common_cancel), null)
+            .setPositiveButton(context.getString(R.string.own_order_detail_save_qc)) { _, _ ->
                 val decisions = editors.mapNotNull { editor ->
                     val accepted = editor.accepted.text?.toString()?.toIntOrNull() ?: return@mapNotNull null
                     val rejected = editor.rejected.text?.toString()?.toIntOrNull() ?: return@mapNotNull null
@@ -719,7 +719,7 @@ class OwnOrderDetailView(
                 if (decisions.size != editors.size) {
                     AlertDialog.Builder(context)
                         .setMessage(context.getString(R.string.own_order_detail_return_qc_validation))
-                        .setPositiveButton("ঠিক আছে", null)
+                        .setPositiveButton(context.getString(R.string.common_ok), null)
                         .show()
                 } else actions.recordCustomerReturnQc(returnId, decisions)
             }
@@ -736,20 +736,20 @@ class OwnOrderDetailView(
             adapter = android.widget.ArrayAdapter(context, android.R.layout.simple_spinner_dropdown_item, channels)
         }
         val amount = EditText(context).apply {
-            hint = "বাস্তবে পাওয়া amount (৳)"
+            hint = context.getString(R.string.own_order_detail_actual_amount_hint)
             inputType = android.text.InputType.TYPE_CLASS_NUMBER or
                 android.text.InputType.TYPE_NUMBER_FLAG_DECIMAL
         }
-        val method = EditText(context).apply { hint = "Payment method (cash / bank / wallet etc.)" }
-        val reference = EditText(context).apply { hint = "Actual transaction reference (ঐচ্ছিক)" }
-        val note = EditText(context).apply { hint = "Collection note (ঐচ্ছিক)" }
+        val method = EditText(context).apply { hint = context.getString(R.string.own_order_detail_payment_method_hint) }
+        val reference = EditText(context).apply { hint = context.getString(R.string.own_order_detail_transaction_reference_hint) }
+        val note = EditText(context).apply { hint = context.getString(R.string.own_order_detail_collection_note_hint) }
         listOf(text(context.getString(R.string.own_order_detail_payment_channel), 12f, MUTED), channel, amount, method, reference, note).forEach { panel.addView(it, spaced()) }
         AlertDialog.Builder(context)
             .setTitle(context.getString(R.string.own_order_detail_record_collection))
             .setMessage(context.getString(R.string.own_order_detail_collection_message))
             .setView(panel)
-            .setNegativeButton("বাতিল", null)
-            .setPositiveButton("Collection ledger-এ সংরক্ষণ") { _, _ ->
+            .setNegativeButton(context.getString(R.string.common_cancel), null)
+            .setPositiveButton(context.getString(R.string.own_order_detail_save_collection)) { _, _ ->
                 val amountText = amount.text?.toString().orEmpty().trim()
                 val methodText = method.text?.toString().orEmpty().trim()
                 val parsed = runCatching { java.math.BigDecimal(amountText) }.getOrNull()
@@ -758,7 +758,7 @@ class OwnOrderDetailView(
                 ) {
                     AlertDialog.Builder(context)
                         .setMessage(context.getString(R.string.own_order_detail_collection_validation))
-                        .setPositiveButton("ঠিক আছে", null)
+                        .setPositiveButton(context.getString(R.string.common_ok), null)
                         .show()
                 } else {
                     actions.recordCustomerCollection(
@@ -795,7 +795,7 @@ class OwnOrderDetailView(
             .setTitle(context.getString(R.string.own_order_detail_refund_record))
             .setMessage(context.getString(R.string.own_order_detail_refund_message))
             .setView(panel)
-            .setNegativeButton("বাতিল", null)
+            .setNegativeButton(context.getString(R.string.common_cancel), null)
             .setPositiveButton("Actual refund ledger-এ সংরক্ষণ") { _, _ ->
                 val value = runCatching {
                     java.math.BigDecimal(amount.text?.toString()?.trim().orEmpty())
@@ -808,7 +808,7 @@ class OwnOrderDetailView(
                 ) {
                     AlertDialog.Builder(context)
                         .setMessage(context.getString(R.string.own_order_detail_refund_validation))
-                        .setPositiveButton("ঠিক আছে", null)
+                        .setPositiveButton(context.getString(R.string.common_ok), null)
                         .show()
                 } else {
                     actions.recordCustomerRefund(
@@ -871,7 +871,7 @@ class OwnOrderDetailView(
                 )
                 setSelection(4)
             }
-            val note = EditText(context).apply { hint = "QC note (ঐচ্ছিক)" }
+            val note = EditText(context).apply { hint = context.getString(R.string.own_order_detail_qc_note_hint) }
             row.addView(text(
                 context.getString(R.string.own_order_detail_return_link_format, link.productTitle, link.outstandingQuantity, money(link.unitCostSnapshot)),
                 12f, INK, true
@@ -899,11 +899,11 @@ class OwnOrderDetailView(
         panel.addView(evidence)
         val scroll = ScrollView(context).apply { addView(panel) }
         AlertDialog.Builder(context)
-            .setTitle("Own stock receiving & QC")
+            .setTitle(context.getString(R.string.own_order_detail_stock_receiving_title))
             .setMessage("Source: $source. Evidence reference আগে থেকে authorized storage-এ থাকা file/path নির্দেশ করবে; এখানে file upload হয় না।")
             .setView(scroll)
-            .setNegativeButton("বাতিল", null)
-            .setPositiveButton("Receive & QC সংরক্ষণ") { _, _ ->
+            .setNegativeButton(context.getString(R.string.common_cancel), null)
+            .setPositiveButton(context.getString(R.string.own_order_detail_save_stock_receipt)) { _, _ ->
                 val lines = editors.mapNotNull { editor ->
                     val receivedQty = editor.received.text?.toString()?.toIntOrNull() ?: return@mapNotNull null
                     val acceptedQty = editor.accepted.text?.toString()?.toIntOrNull() ?: return@mapNotNull null
@@ -925,7 +925,7 @@ class OwnOrderDetailView(
                 ) {
                     AlertDialog.Builder(context)
                         .setMessage(context.getString(R.string.own_order_detail_stock_qc_validation))
-                        .setPositiveButton("ঠিক আছে", null)
+                        .setPositiveButton(context.getString(R.string.common_ok), null)
                         .show()
                 } else {
                     actions.receiveStockRecovery(orderId, source, reasonText, evidenceText, lines)
@@ -944,7 +944,7 @@ class OwnOrderDetailView(
 
     private fun requestCancellation() {
         val reason = EditText(context).apply {
-            hint = "Cancellation-এর কারণ (আবশ্যক)"
+            hint = context.getString(R.string.own_order_detail_cancellation_reason_hint)
             minLines = 2
             inputType = android.text.InputType.TYPE_CLASS_TEXT or
                 android.text.InputType.TYPE_TEXT_FLAG_MULTI_LINE
@@ -953,13 +953,13 @@ class OwnOrderDetailView(
             .setTitle(context.getString(R.string.own_order_detail_cancel_title))
             .setMessage(context.getString(R.string.own_order_detail_cancel_policy))
             .setView(reason)
-            .setNegativeButton("ফিরে যান", null)
-            .setPositiveButton("অর্ডার বাতিল নিশ্চিত করুন") { _, _ ->
+            .setNegativeButton(context.getString(R.string.common_back), null)
+            .setPositiveButton(context.getString(R.string.own_order_detail_confirm_cancel)) { _, _ ->
                 val value = reason.text?.toString().orEmpty().trim()
                 if (value.isNotBlank()) actions.cancelOrder(orderId, value)
                 else AlertDialog.Builder(context)
                     .setMessage(context.getString(R.string.own_order_detail_cancel_reason))
-                    .setPositiveButton("ঠিক আছে", null)
+                    .setPositiveButton(context.getString(R.string.common_ok), null)
                     .show()
             }
             .show()
@@ -993,15 +993,15 @@ class OwnOrderDetailView(
             .setTitle(context.getString(R.string.own_order_detail_delivery_attempt_title))
             .setMessage("${context.getString(R.string.own_order_pod_evidence_dialog_message)}")
             .setView(panel)
-            .setNegativeButton("বাতিল", null)
-            .setPositiveButton("Attempt সংরক্ষণ") { _, _ ->
+            .setNegativeButton(context.getString(R.string.common_cancel), null)
+            .setPositiveButton(context.getString(R.string.own_order_detail_save_attempt)) { _, _ ->
                 val reasonText = reason.text?.toString().orEmpty().trim()
                 val recipientText = recipient.text?.toString().orEmpty().trim()
                 val evidenceText = evidence.text?.toString().orEmpty().trim()
                 if (reasonText.isBlank()) {
                     AlertDialog.Builder(context)
                         .setMessage(context.getString(R.string.own_order_detail_attempt_reason))
-                        .setPositiveButton("ঠিক আছে", null)
+                        .setPositiveButton(context.getString(R.string.common_ok), null)
                         .show()
                 } else {
                     actions.recordDeliveryAttempt(
@@ -1046,11 +1046,11 @@ class OwnOrderDetailView(
             text(context.getString(R.string.own_order_detail_carrier_type), 12f, MUTED), type, name, contact, tracking, url, note
         ).forEach { panel.addView(it) }
         AlertDialog.Builder(context)
-            .setTitle(if (existing == null) "Shipment assignment" else "Shipment assignment update")
+            .setTitle(context.getString(if (existing == null) R.string.own_order_detail_assign_shipment_title else R.string.own_order_detail_update_shipment_title))
             .setMessage(context.getString(R.string.own_order_detail_dispatch_policy))
             .setView(panel)
-            .setNegativeButton("বাতিল", null)
-            .setPositiveButton("সংরক্ষণ") { _, _ ->
+            .setNegativeButton(context.getString(R.string.common_cancel), null)
+            .setPositiveButton(context.getString(R.string.common_save)) { _, _ ->
                 actions.saveShipment(
                     orderId,
                     OwnOrderShipmentDraft(
@@ -1076,16 +1076,16 @@ class OwnOrderDetailView(
             minLines = 2
         }
         val evidence = EditText(context).apply {
-            hint = "Dispatch evidence reference (ঐচ্ছিক)"
+            hint = context.getString(R.string.own_order_detail_dispatch_evidence_hint)
         }
         panel.addView(reason)
         panel.addView(evidence)
         AlertDialog.Builder(context)
-            .setTitle("Own order dispatch")
+            .setTitle(context.getString(R.string.own_order_detail_dispatch_title))
             .setMessage(context.getString(R.string.own_order_detail_dispatch_message))
             .setView(panel)
-            .setNegativeButton("বাতিল", null)
-            .setPositiveButton("Dispatch করুন") { _, _ ->
+            .setNegativeButton(context.getString(R.string.common_cancel), null)
+            .setPositiveButton(context.getString(R.string.own_order_detail_dispatch)) { _, _ ->
                 val value = reason.text?.toString().orEmpty().trim()
                 if (value.isNotBlank()) {
                     actions.dispatchShipment(
@@ -1094,7 +1094,7 @@ class OwnOrderDetailView(
                 } else {
                     AlertDialog.Builder(context)
                         .setMessage(context.getString(R.string.own_order_detail_dispatch_reason))
-                        .setPositiveButton("ঠিক আছে", null)
+                        .setPositiveButton(context.getString(R.string.common_ok), null)
                         .show()
                 }
             }
@@ -1116,7 +1116,7 @@ class OwnOrderDetailView(
             setText(currentQuantity.toString())
         }
         val reason = EditText(context).apply {
-            hint = "Pick note (ঐচ্ছিক)"
+            hint = context.getString(R.string.own_order_detail_pick_note_hint)
             minLines = 2
         }
         panel.addView(quantity)
@@ -1124,8 +1124,8 @@ class OwnOrderDetailView(
         AlertDialog.Builder(context)
             .setTitle(context.getString(R.string.own_order_detail_picked_quantity_title))
             .setView(panel)
-            .setNegativeButton("বাতিল", null)
-            .setPositiveButton("সংরক্ষণ") { _, _ ->
+            .setNegativeButton(context.getString(R.string.common_cancel), null)
+            .setPositiveButton(context.getString(R.string.common_save)) { _, _ ->
                 val value = quantity.text?.toString()?.toIntOrNull()
                 if (value != null && value >= 0) {
                     actions.updatePickedQuantity(
@@ -1135,7 +1135,7 @@ class OwnOrderDetailView(
                 } else {
                     AlertDialog.Builder(context)
                         .setMessage(context.getString(R.string.own_order_detail_picked_quantity_validation))
-                        .setPositiveButton("ঠিক আছে", null)
+                        .setPositiveButton(context.getString(R.string.common_ok), null)
                         .show()
                 }
             }
@@ -1166,13 +1166,13 @@ class OwnOrderDetailView(
         AlertDialog.Builder(context)
             .setTitle(title)
             .setView(reason)
-            .setNegativeButton("বাতিল", null)
-            .setPositiveButton("নিশ্চিত করুন") { _, _ ->
+            .setNegativeButton(context.getString(R.string.common_cancel), null)
+            .setPositiveButton(context.getString(R.string.common_confirm)) { _, _ ->
                 val value = reason.text?.toString().orEmpty().trim()
                 if (value.isNotBlank()) submit(value)
                 else AlertDialog.Builder(context)
                     .setMessage(context.getString(R.string.own_order_detail_reason_required))
-                    .setPositiveButton("ঠিক আছে", null)
+                    .setPositiveButton(context.getString(R.string.common_ok), null)
                     .show()
             }
             .show()
