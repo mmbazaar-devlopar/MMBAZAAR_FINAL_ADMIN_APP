@@ -18,6 +18,9 @@ data class OwnProcurementState(
     val overview: OwnProcurementOverview? = null,
     val vendors: List<OwnProcurementVendor> = emptyList(),
     val products: List<OwnProduct> = emptyList(),
+    val quotations: List<OwnVendorQuotationSummary> = emptyList(),
+    val purchaseOrderDetail: OwnPurchaseOrderDetail? = null,
+    val goodsReceiptDetail: OwnGoodsReceiptDetail? = null,
     val error: String? = null,
     val success: String? = null
 )
@@ -109,6 +112,66 @@ class OwnProcurementController(
         require(input.lines.isNotEmpty())
         require(input.freightCost >= java.math.BigDecimal.ZERO && input.taxAmount >= java.math.BigDecimal.ZERO)
         repository.registerSupplierInvoice(input)
+    }
+
+    fun createRfq(input: OwnProcurementRfqDraft) = mutate("RFQ তৈরি হয়েছে।") {
+        require(input.vendorIds.isNotEmpty()) { "কমপক্ষে একজন vendor নির্বাচন করুন।" }
+        repository.createRfq(input)
+    }
+
+    fun recordQuotation(input: OwnVendorQuotationInput) = mutate("Vendor quotation সংরক্ষিত হয়েছে।") {
+        require(input.lines.isNotEmpty())
+        require(input.lines.all { it.quantity > 0 && it.unitCost >= java.math.BigDecimal.ZERO })
+        repository.recordQuotation(input)
+    }
+
+    fun loadQuotationComparison(rfqId: String) {
+        if (mutableState.value.loading || mutableState.value.saving || rfqId.isBlank()) return
+        scope.launch {
+            try {
+                mutableState.value = mutableState.value.copy(
+                    quotations = repository.compareQuotations(rfqId), error = null
+                )
+            } catch (failure: Exception) {
+                mutableState.value = mutableState.value.copy(
+                    error = failure.message ?: "Quotation comparison লোড করা যায়নি।"
+                )
+            }
+        }
+    }
+
+    fun awardQuotation(quotationId: String, notes: String) = mutate("নির্বাচিত quotation থেকে Purchase Order তৈরি হয়েছে।") {
+        repository.awardQuotation(quotationId, notes)
+    }
+
+    fun reviewInvoice(invoiceId: String, approve: Boolean, reason: String) =
+        mutate(if (approve) "Invoice অনুমোদিত হয়েছে।" else "Invoice dispute-এ পাঠানো হয়েছে।") {
+            repository.reviewSupplierInvoice(invoiceId, approve, reason)
+            invoiceId
+        }
+
+    fun loadPurchaseOrderDetail(id: String) {
+        scope.launch {
+            try {
+                mutableState.value = mutableState.value.copy(
+                    purchaseOrderDetail = repository.fetchPurchaseOrderDetail(id), error = null
+                )
+            } catch (failure: Exception) {
+                mutableState.value = mutableState.value.copy(error = failure.message ?: "PO detail লোড হয়নি।")
+            }
+        }
+    }
+
+    fun loadGoodsReceiptDetail(id: String) {
+        scope.launch {
+            try {
+                mutableState.value = mutableState.value.copy(
+                    goodsReceiptDetail = repository.fetchGoodsReceiptDetail(id), error = null
+                )
+            } catch (failure: Exception) {
+                mutableState.value = mutableState.value.copy(error = failure.message ?: "GRN detail লোড হয়নি।")
+            }
+        }
     }
 
     private fun mutate(successMessage: String, operation: suspend () -> String) {
