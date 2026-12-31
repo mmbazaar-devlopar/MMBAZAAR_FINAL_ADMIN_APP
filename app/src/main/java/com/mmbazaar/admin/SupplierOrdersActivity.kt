@@ -251,6 +251,8 @@ class SupplierOrdersActivity : ScopedPreferencesActivity() {
             val tracking = listOf(row.courier, row.trackingId).filter(String::isNotBlank).joinToString(" • ")
             if (tracking.isNotBlank()) card.addView(text("Tracking: $tracking", 12f, MUTED))
             card.addView(button("বিস্তারিত") { showDetails(row) }, LinearLayout.LayoutParams(-1, dp(42)).apply { topMargin = dp(6) })
+            card.addView(button("Lifecycle status update") { showLifecycleTransitionDialog(row) }, LinearLayout.LayoutParams(-1, dp(42)).apply { topMargin = dp(5) })
+            card.addView(button("Lifecycle history") { showLifecycleHistory(row) }, LinearLayout.LayoutParams(-1, dp(42)).apply { topMargin = dp(5) })
             card.addView(button("Tracking তথ্য সম্পাদনা") { editTrackingDetails(row) }, LinearLayout.LayoutParams(-1, dp(42)).apply { topMargin = dp(5) })
             card.addView(button("Fulfilment evidence / documents") { showFulfillmentEvidence(row) }, LinearLayout.LayoutParams(-1, dp(42)).apply { topMargin = dp(5) })
             list.addView(card)
@@ -374,6 +376,135 @@ class SupplierOrdersActivity : ScopedPreferencesActivity() {
         dialog.show()
     }
 
+
+    private fun showLifecycleTransitionDialog(row: SupplierOrderQueueItem) {
+        val current = row.supplierStatus.takeIf { it != "unrecorded" }.orEmpty().ifBlank { "not_ordered" }
+        val allowed = when (current) {
+            "not_ordered" -> listOf("ordered", "cancelled")
+            "ordered" -> listOf("processing", "cancelled")
+            "processing" -> listOf("shipped", "cancelled")
+            "shipped" -> listOf("delivered", "returned")
+            "delivered" -> listOf("returned")
+            else -> emptyList()
+        }
+        if (allowed.isEmpty()) {
+            status.text = "এই Supplier order lifecycle terminal state-এ আছে; নতুন transition অনুমোদিত নয়।"
+            return
+        }
+        val nextStatus = Spinner(this).apply {
+            adapter = adapter(allowed.map(::statusLabel))
+        }
+        val supplierOrderId = EditText(this).apply {
+            hint = "Supplier order ID"
+            setSingleLine(true)
+            setText(row.supplierOrderId)
+        }
+        val courier = EditText(this).apply {
+            hint = "Courier / delivery provider"
+            setSingleLine(true)
+            setText(row.courier)
+        }
+        val tracking = EditText(this).apply {
+            hint = "Tracking ID"
+            setSingleLine(true)
+            setText(row.trackingId)
+        }
+        val reason = EditText(this).apply {
+            hint = "Transition reason (cancel/return required)"
+            minLines = 2
+            maxLines = 4
+        }
+        val form = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            setPadding(dp(18), dp(8), dp(18), dp(8))
+            addView(text(
+                "Current: ${statusLabel(current)}\nAllowed next states: ${allowed.joinToString { statusLabel(it) }}\nDelivered করতে আগে verified delivery proof এবং Returned করতে return proof upload করতে হবে।",
+                12f, MUTED
+            ))
+            addView(nextStatus, LinearLayout.LayoutParams(-1, dp(48)).apply { topMargin = dp(8) })
+            addView(supplierOrderId, spaced())
+            addView(courier, spaced())
+            addView(tracking, spaced())
+            addView(reason, spaced())
+        }
+        val dialog = AlertDialog.Builder(this)
+            .setTitle("Supplier fulfilment lifecycle")
+            .setView(ScrollView(this).apply { addView(form) })
+            .setNegativeButton("বাতিল", null)
+            .setPositiveButton("Transition সংরক্ষণ", null)
+            .create()
+        dialog.setOnShowListener {
+            dialog.getButton(AlertDialog.BUTTON_POSITIVE).setOnClickListener { saveButton ->
+                val selected = allowed.getOrNull(nextStatus.selectedItemPosition) ?: return@setOnClickListener
+                val orderIdValue = supplierOrderId.text.toString().trim()
+                val courierValue = courier.text.toString().trim()
+                val trackingValue = tracking.text.toString().trim()
+                val reasonValue = reason.text.toString().trim()
+                if (selected != "cancelled" && orderIdValue.isBlank()) {
+                    supplierOrderId.error = "Supplier order ID প্রয়োজন।"
+                    return@setOnClickListener
+                }
+                if (selected == "shipped" && (courierValue.isBlank() || trackingValue.isBlank())) {
+                    if (courierValue.isBlank()) courier.error = "Courier প্রয়োজন।"
+                    if (trackingValue.isBlank()) tracking.error = "Tracking ID প্রয়োজন।"
+                    return@setOnClickListener
+                }
+                if (selected in setOf("cancelled", "returned") && reasonValue.length < 8) {
+                    reason.error = "কমপক্ষে ৮ অক্ষরের কারণ লিখুন।"
+                    return@setOnClickListener
+                }
+                saveButton.isEnabled = false
+                scope.launch {
+                    runCatching {
+                        requireNotNull(app.supplierOrderRepository).transitionFulfillmentStatus(
+                            orderId = row.orderId,
+                            supplierId = row.supplierId,
+                            newStatus = selected,
+                            supplierOrderId = orderIdValue,
+                            courier = courierValue,
+                            trackingId = trackingValue,
+                            reason = reasonValue
+                        )
+                    }.onSuccess { event ->
+                        dialog.dismiss()
+                        status.text = "Supplier lifecycle: ${statusLabel(event.previousStatus)} → ${statusLabel(event.newStatus)} সংরক্ষিত হয়েছে।"
+                        load()
+                        showLifecycleHistory(row)
+                    }.onFailure { failure ->
+                        saveButton.isEnabled = true
+                        status.text = "Supplier lifecycle transition হয়নি: ${failure.message ?: "অজানা সমস্যা"}"
+                    }
+                }
+            }
+        }
+        dialog.show()
+    }
+
+    private fun showLifecycleHistory(row: SupplierOrderQueueItem) {
+        scope.launch {
+            runCatching {
+                requireNotNull(app.supplierOrderRepository)
+                    .fetchFulfillmentLifecycleEvents(row.orderId, row.supplierId)
+            }.onSuccess { events ->
+                val message = if (events.isEmpty()) {
+                    "এই supplier order-এর কোনো lifecycle transition event নেই।"
+                } else events.joinToString("\n\n") { event ->
+                    "${statusLabel(event.previousStatus)} → ${statusLabel(event.newStatus)}\n" +
+                        "সময়: ${event.createdAt}\n" +
+                        "Supplier order: ${event.supplierOrderId.ifBlank { "—" }}\n" +
+                        "Courier: ${event.courier.ifBlank { "—" }} • Tracking: ${event.trackingId.ifBlank { "—" }}\n" +
+                        "কারণ: ${event.reason.ifBlank { "—" }}"
+                }
+                AlertDialog.Builder(this@SupplierOrdersActivity)
+                    .setTitle("Supplier lifecycle history • ${row.orderId}")
+                    .setMessage(message)
+                    .setPositiveButton("বন্ধ", null)
+                    .show()
+            }.onFailure { failure ->
+                status.text = "Supplier lifecycle history লোড হয়নি: ${failure.message ?: "অজানা সমস্যা"}"
+            }
+        }
+    }
 
     private fun showFulfillmentEvidence(row: SupplierOrderQueueItem) {
         scope.launch {
