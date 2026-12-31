@@ -1,5 +1,6 @@
 package com.mmbazaar.admin.feature.ownbusiness.orders.presentation
 
+import com.mmbazaar.admin.R
 import com.mmbazaar.admin.core.design.AdminDesignTokens
 
 import android.app.AlertDialog
@@ -89,7 +90,7 @@ class OwnOrdersView(
     private val bulkPreviewView = LinearLayout(context).apply { orientation = LinearLayout.VERTICAL }
     private val bulkHistoryView = LinearLayout(context).apply { orientation = LinearLayout.VERTICAL }
     private val deliveryExceptionQueueView = LinearLayout(context).apply { orientation = LinearLayout.VERTICAL }
-    private val deliveryExceptionSearch = EditText(context).apply { hint = "Order ID, carrier, tracking reference বা note"; setSingleLine(true) }
+    private val deliveryExceptionSearch = EditText(context).apply { hint = context.getString(R.string.own_orders_delivery_exception_search_hint); setSingleLine(true) }
     private val deliveryExceptionOutcome = android.widget.Spinner(context).apply {
         adapter = android.widget.ArrayAdapter(context, android.R.layout.simple_spinner_dropdown_item,
             listOf("all", "failed", "recipient_unavailable", "address_issue", "refused", "return_to_origin"))
@@ -179,14 +180,14 @@ class OwnOrdersView(
         content.addView(bulkPreviewView, spaced())
         content.addView(label("Bulk operation history", 12f, INK, true), spaced())
         content.addView(bulkHistoryView, spaced())
-        content.addView(label("Delivery exception queue", 14f, INK, true), spaced())
+        content.addView(label(context.getString(R.string.own_orders_delivery_exception_title), 14f, INK, true), spaced())
         content.addView(deliveryExceptionSearch, spaced())
         content.addView(deliveryExceptionOutcome, spaced())
-        content.addView(button("Delivery exceptions খুঁজুন") {
+        content.addView(button(context.getString(R.string.own_orders_delivery_exception_search_button)) {
             actions.loadDeliveryExceptions(deliveryExceptionSearch.text.toString(), deliveryExceptionOutcome.selectedItem.toString())
         }, spaced())
         content.addView(deliveryExceptionQueueView, spaced())
-        content.addView(button("আরও delivery exceptions") { actions.loadMoreDeliveryExceptions() }, spaced())
+        content.addView(button(context.getString(R.string.own_orders_delivery_exception_load_more)) { actions.loadMoreDeliveryExceptions() }, spaced())
         content.addView(button("লোড হওয়া Own orders CSV শেয়ার") { shareOrders() }, spaced())
         content.addView(rows, spaced())
         addView(content)
@@ -269,10 +270,10 @@ class OwnOrdersView(
             }
         }
         deliveryExceptionQueueView.removeAllViews()
-        if (state.deliveryExceptionLoading) deliveryExceptionQueueView.addView(label("Delivery exception queue লোড হচ্ছে…", 11f, MUTED))
+        if (state.deliveryExceptionLoading) deliveryExceptionQueueView.addView(label(context.getString(R.string.own_orders_delivery_exception_loading), 11f, MUTED))
         state.deliveryExceptionError?.let { deliveryExceptionQueueView.addView(label(it, 11f, DANGER)) }
         if (state.deliveryExceptions.isEmpty() && !state.deliveryExceptionLoading) {
-            deliveryExceptionQueueView.addView(label("কোনো delivery exception নেই।", 11f, MUTED))
+            deliveryExceptionQueueView.addView(label(context.getString(R.string.own_orders_delivery_exception_empty), 11f, MUTED))
         }
         state.deliveryExceptions.forEach { exception ->
             val item = LinearLayout(context).apply { orientation = LinearLayout.VERTICAL }
@@ -284,7 +285,7 @@ class OwnOrdersView(
                 "\${exception.carrier} • \${exception.trackingReference}\nAttempts: \${exception.attemptCount} • \${exception.lastAttemptAt}\nPOD attachment: \${exception.evidenceAttachmentId ?: "None"}\n\${exception.latestNote}",
                 10f, MUTED
             ))
-            item.addView(button("Order detail / resolve manually") { actions.openOrderDetail(exception.orderId) })
+            item.addView(button(context.getString(R.string.own_orders_delivery_exception_open)) { actions.openOrderDetail(exception.orderId) })
             deliveryExceptionQueueView.addView(item, spaced())
         }
         if (state.deliveryExceptionHasMore) {
