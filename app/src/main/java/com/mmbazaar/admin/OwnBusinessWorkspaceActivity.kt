@@ -1026,7 +1026,6 @@ class OwnBusinessWorkspaceActivity : ScopedPreferencesActivity() {
                         val media = withContext(Dispatchers.IO) {
                             OwnProductMediaContentReader(contentResolver).read(uri)
                         }
-                        val productId = productPimController.state.value.productId ?: return@launch
                         productPimController.uploadMediaAsset(mediaId, media.fileName, media.mimeType, media.bytes)
                     } catch (failure: Exception) {
                         notice.text = failure.message ?: "Media file পড়া যায়নি।"
