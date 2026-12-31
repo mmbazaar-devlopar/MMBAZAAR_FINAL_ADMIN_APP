@@ -39,7 +39,8 @@ data class OwnProductPimSnapshot(
     val definitions: List<OwnProductAttributeDefinition>,
     val values: List<OwnProductAttributeValue>,
     val media: List<OwnProductMedia>,
-    val assets: List<OwnProductMediaAsset> = emptyList()
+    val assets: List<OwnProductMediaAsset> = emptyList(),
+    val scanEvents: List<OwnProductMediaScanEvent> = emptyList()
 )
 
 object OwnProductPimPolicy {
