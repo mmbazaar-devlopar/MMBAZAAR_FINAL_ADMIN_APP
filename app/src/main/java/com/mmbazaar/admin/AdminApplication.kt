@@ -13,6 +13,8 @@ import com.mmbazaar.admin.feature.ownbusiness.inventory.data.SupabaseOwnInventor
 import com.mmbazaar.admin.feature.ownbusiness.inventory.domain.OwnInventoryRepository
 import com.mmbazaar.admin.feature.ownbusiness.purchases.data.SupabaseOwnPurchaseRepository
 import com.mmbazaar.admin.feature.ownbusiness.purchases.domain.OwnPurchaseRepository
+import com.mmbazaar.admin.feature.ownbusiness.purchases.data.SupabaseOwnProcurementRepository
+import com.mmbazaar.admin.feature.ownbusiness.purchases.domain.OwnProcurementRepository
 import com.mmbazaar.admin.feature.ownbusiness.orders.data.SupabaseOwnOrderRepository
 import com.mmbazaar.admin.feature.ownbusiness.orders.domain.OwnOrderRepository
 import com.mmbazaar.admin.feature.ownbusiness.finance.data.SupabaseOwnExpenseRepository
@@ -60,6 +62,9 @@ class AdminApplication : Application() {
         private set
 
     var ownPurchaseRepository: OwnPurchaseRepository? = null
+        private set
+
+    var ownProcurementRepository: OwnProcurementRepository? = null
         private set
 
     var ownOrderRepository: OwnOrderRepository? = null
@@ -141,6 +146,7 @@ class AdminApplication : Application() {
         ownProductRepository = SupabaseOwnProductRepository(authClient)
         ownInventoryRepository = SupabaseOwnInventoryRepository(authClient)
         ownPurchaseRepository = SupabaseOwnPurchaseRepository(authClient)
+        ownProcurementRepository = SupabaseOwnProcurementRepository(authClient)
         ownOrderRepository = SupabaseOwnOrderRepository(authClient)
         ownCustomerRepository = SupabaseOwnCustomerRepository(authClient)
         ownExpenseRepository = SupabaseOwnExpenseRepository(authClient) {
