@@ -32,7 +32,7 @@ interface OwnProductRepository : OwnProductDirectory {
     suspend fun previewPimImport(categoryId: String, rows: List<OwnProductPimImportCandidate>): OwnProductPimImportPreview
     suspend fun applyPimImport(categoryId: String, rows: List<OwnProductPimImportCandidate>, mode: String): OwnProductPimImportApplyResult
     suspend fun createPimImportJob(categoryId: String, fileName: String, rows: List<OwnProductPimImportCandidate>): OwnProductPimImportJob
-    suspend fun applyPimImportJobBatch(jobId: String, mode: String, batchSize: Int): OwnProductPimImportJob
+    suspend fun applyPimImportJobBatch(jobId: String, categoryId: String, mode: String, batchSize: Int): OwnProductPimImportJob
     suspend fun cancelPimImportJob(jobId: String)
     suspend fun fetchPimImportJobs(categoryId: String, limit: Int): List<OwnProductPimImportJob>
 }
