@@ -327,7 +327,7 @@ class SupplierOnboardingView(
     private companion object {
         val INK = AdminDesignTokens.light.textPrimary
         val MUTED = AdminDesignTokens.light.textSecondary
-        val ACCENT = AdminDesignTokens.light.brand
+        val ACCENT = AdminDesignTokens.light.supplier
         val DANGER = AdminDesignTokens.Status.error
         val SUCCESS = AdminDesignTokens.Status.success
     }
