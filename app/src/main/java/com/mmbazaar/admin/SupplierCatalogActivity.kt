@@ -542,12 +542,13 @@ class SupplierCatalogActivity : ScopedPreferencesActivity() {
     }
     private fun dp(value: Int) = (value * resources.displayMetrics.density).toInt()
 
+    private val INK get() = scopedPalette.textPrimary
+    private val MUTED get() = scopedPalette.textSecondary
+    private val BACKGROUND get() = scopedPalette.canvas
+
     private companion object {
         const val PAGE_SIZE = 50
         const val ALL = "__all__"
-        val INK = AdminDesignTokens.light.textPrimary
-        val MUTED = AdminDesignTokens.light.textSecondary
-        val BACKGROUND = AdminDesignTokens.light.canvas
         val GREEN = AdminDesignTokens.Status.success
         val ERROR = AdminDesignTokens.Status.error
     }
