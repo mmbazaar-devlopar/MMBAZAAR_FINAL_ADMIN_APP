@@ -347,11 +347,15 @@ class OwnReportsController(
 
     fun load(fromDate: String, toDate: String) {
         if (mutableState.value.loading) return
-        mutableState.value = mutableState.value.copy(loading = true, error = null)
+        mutableState.value = mutableState.value.copy(
+            loading = true, error = null,
+            exportLoading = false, exportError = null, exportDownloadUrl = null, exportAuditId = null,
+            selectedDeliveryExportId = null, deliveryHistory = emptyList()
+        )
         scope.launch {
             try {
                 val snapshot = repository.fetchSnapshot(fromDate, toDate)
-                mutableState.value = OwnReportsState(snapshot = snapshot)
+                mutableState.value = mutableState.value.copy(loading = false, error = null, snapshot = snapshot)
             } catch (cancelled: CancellationException) {
                 mutableState.value = mutableState.value.copy(loading = false)
                 throw cancelled
