@@ -36,6 +36,8 @@ class OwnReportsView(
         fun onLoadCleanupWorkerHealth()
         fun onLoadCleanupAlerts()
         fun onAcknowledgeCleanupAlert(alertId: String, reason: String)
+        fun onLoadCleanupAlertTriage()
+        fun onOpenCleanupRun(runId: String)
     }
 
     private var fromDate = LocalDate.now().withDayOfMonth(1)
@@ -297,6 +299,58 @@ class OwnReportsView(
                     warning = health.healthStatus in setOf("failed", "stale", "never_run") || !health.scheduleActive
                 ), spaced())
             }
+            body.addView(text(context.getString(R.string.own_reports_cleanup_triage_title), 15f, true), spaced())
+            body.addView(button(context.getString(R.string.own_reports_cleanup_triage_refresh)) {
+                actions.onLoadCleanupAlertTriage()
+            }.apply { isEnabled = !state.cleanupAlertTriageLoading }, spaced())
+            if (state.cleanupAlertTriageLoading) {
+                body.addView(card(context.getString(R.string.own_reports_cleanup_triage_loading)), spaced())
+            }
+            state.cleanupAlertTriageError?.let {
+                body.addView(card(context.getString(R.string.own_reports_export_error, it), warning = true), spaced())
+            }
+            state.cleanupAlertTriage?.let { triage ->
+                body.addView(card(
+                    context.getString(
+                        R.string.own_reports_cleanup_triage_counts,
+                        triage.totalAlerts,
+                        triage.unacknowledgedAlerts,
+                        triage.acknowledgedAlerts,
+                        triage.criticalUnacknowledged,
+                        triage.warningUnacknowledged
+                    ) + "\n" +
+                        context.getString(R.string.own_reports_cleanup_triage_by_type, triage.unacknowledgedByType.toString())
+                ), spaced())
+                triage.latestUnacknowledgedRunId?.let { runId ->
+                    body.addView(button(context.getString(R.string.own_reports_cleanup_triage_open_latest_run)) {
+                        actions.onOpenCleanupRun(runId)
+                    }, spaced())
+                }
+            }
+            if (state.cleanupRunLoading) {
+                body.addView(card(context.getString(R.string.own_reports_cleanup_run_loading)), spaced())
+            }
+            state.cleanupRunError?.let {
+                body.addView(card(context.getString(R.string.own_reports_export_error, it), warning = true), spaced())
+            }
+            state.selectedCleanupRun?.let { run ->
+                body.addView(card(
+                    context.getString(
+                        R.string.own_reports_cleanup_run_details,
+                        run.runId,
+                        run.status,
+                        run.runSource,
+                        run.startedAt,
+                        run.completedAt,
+                        run.deletedCount,
+                        run.orphanedCount,
+                        run.pendingExpiredObjectCount,
+                        run.errorCode ?: "—",
+                        run.errorMessage ?: "—"
+                    ),
+                    warning = run.status == "failed"
+                ), spaced())
+            }
             body.addView(text(context.getString(R.string.own_reports_cleanup_alerts_title), 15f, true), spaced())
             body.addView(button(context.getString(R.string.own_reports_cleanup_alerts_load)) {
                 actions.onLoadCleanupAlerts()
@@ -344,6 +398,11 @@ class OwnReportsView(
                 ) { showCleanupAlertAcknowledgementDialog(alert.alertId) }.apply {
                     isEnabled = state.acknowledgingAlertId == null
                 }, spaced())
+                alert.runId?.let { runId ->
+                    body.addView(button(context.getString(R.string.own_reports_cleanup_alert_open_run)) {
+                        actions.onOpenCleanupRun(runId)
+                    }, spaced())
+                }
             }
             body.addView(text(context.getString(R.string.own_reports_cleanup_history_title), 15f, true), spaced())
             body.addView(button(context.getString(R.string.own_reports_cleanup_history_load)) {
