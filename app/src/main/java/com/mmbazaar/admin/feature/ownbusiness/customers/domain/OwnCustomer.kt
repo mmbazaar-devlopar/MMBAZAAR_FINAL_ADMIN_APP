@@ -24,7 +24,8 @@ data class OwnCustomerProfile(
     val customerKey: String, val displayName: String, val email: String,
     val preferredLanguage: String, val notes: String,
     val phoneVerificationStatus: String, val emailVerificationStatus: String,
-    val addresses: List<OwnCustomerAddress>, val consents: List<OwnCustomerConsent>
+    val addresses: List<OwnCustomerAddress>, val consents: List<OwnCustomerConsent>,
+    val orders: List<OwnCustomerOrderHistory>
 )
 
 data class OwnSupportTicket(
@@ -61,4 +62,9 @@ data class OwnCustomerAddressDraft(
     val phone: String = "", val addressLine: String, val area: String = "",
     val city: String = "", val postalCode: String = "",
     val deliveryInstruction: String = "", val isDefault: Boolean = false
+)
+
+data class OwnCustomerOrderHistory(
+    val orderId: String, val status: String, val createdAt: String,
+    val phone: String, val address: String
 )
