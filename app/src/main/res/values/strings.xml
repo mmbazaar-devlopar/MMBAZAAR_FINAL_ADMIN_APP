@@ -2079,6 +2079,9 @@ Actor: %4$s</string>
     <string name="own_reports_export_history_title">Export audit history (admin only)</string>
     <string name="own_reports_export_history_load">Load export history</string>
     <string name="own_reports_export_history_retry">Retry loading export audit history</string>
+    <string name="own_reports_export_history_stale">Showing the last loaded export audit snapshot. It may be out of date until refresh succeeds.</string>
+    <string name="own_reports_delivery_history_stale">Showing the last loaded delivery snapshot for this export. It may be out of date until refresh succeeds.</string>
+    <string name="own_reports_cleanup_history_stale">Showing the last loaded cleanup snapshot. It may be out of date until refresh succeeds.</string>
     <string name="own_reports_export_history_load_failed">Export audit history could not be loaded: %1$s. Your existing audit records have not been changed.</string>
     <string name="own_reports_delivery_history_retry">Retry loading delivery history</string>
     <string name="own_reports_delivery_history_load_failed">Delivery history could not be loaded: %1$s. Retry keeps the selected export.</string>
