@@ -32,6 +32,7 @@ data class OwnProductPimState(
     val openingAssetId: String? = null,
     val categories: List<OwnProductCategory> = emptyList(),
     val templateDefinitions: List<OwnProductAttributeDefinition> = emptyList(),
+    val categoryTemplates: List<OwnProductAttributeTemplate> = emptyList(),
     val selectedTemplateCategoryId: String? = null,
     val templateImpact: OwnProductPimTemplateImpact? = null,
     val incompleteProducts: List<OwnProductPimIncompleteProduct> = emptyList(),
@@ -59,9 +60,12 @@ class OwnProductPimController(
                 val templateDefinitions = if (!categoryId.isNullOrBlank()) {
                     runCatching { repository.fetchAttributeDefinitions(categoryId) }.getOrDefault(emptyList())
                 } else emptyList()
+                val categoryTemplates = if (!categoryId.isNullOrBlank()) {
+                    runCatching { repository.fetchAttributeTemplates(categoryId) }.getOrDefault(emptyList())
+                } else emptyList()
                 val snapshot = repository.fetchPimSnapshot(productId)
                 if (request == requestId && mutableState.value.productId == productId) {
-                    mutableState.value = mutableState.value.copy(snapshot = snapshot, categories = categories, templateDefinitions = templateDefinitions, selectedTemplateCategoryId = categoryId, loading = false)
+                    mutableState.value = mutableState.value.copy(snapshot = snapshot, categories = categories, templateDefinitions = templateDefinitions, categoryTemplates = categoryTemplates, selectedTemplateCategoryId = categoryId, loading = false)
                 }
             } catch (cancelled: CancellationException) {
                 if (request == requestId) mutableState.value = mutableState.value.copy(loading = false)
@@ -94,9 +98,11 @@ class OwnProductPimController(
         scope.launch {
             try {
                 val definitions = repository.fetchAttributeDefinitions(categoryId)
+                val templates = repository.fetchAttributeTemplates(categoryId)
                 mutableState.value = mutableState.value.copy(
                     selectedTemplateCategoryId = categoryId,
                     templateDefinitions = definitions,
+                    categoryTemplates = templates,
                     templateImpact = null,
                     incompleteProducts = emptyList(),
                     incompleteOffset = 0,
@@ -238,8 +244,10 @@ class OwnProductPimController(
             try {
                 operation()
                 val snapshot = repository.fetchPimSnapshot(productId)
+                val selectedCategory = mutableState.value.selectedTemplateCategoryId
+                val templates = if (!selectedCategory.isNullOrBlank()) repository.fetchAttributeTemplates(selectedCategory) else emptyList()
                 if (mutableState.value.productId == productId) {
-                    mutableState.value = mutableState.value.copy(snapshot = snapshot, saving = false, message = "সংরক্ষণ সম্পন্ন।")
+                    mutableState.value = mutableState.value.copy(snapshot = snapshot, categoryTemplates = templates, saving = false, message = "সংরক্ষণ সম্পন্ন।")
                 }
             } catch (cancelled: CancellationException) {
                 mutableState.value = mutableState.value.copy(saving = false)
