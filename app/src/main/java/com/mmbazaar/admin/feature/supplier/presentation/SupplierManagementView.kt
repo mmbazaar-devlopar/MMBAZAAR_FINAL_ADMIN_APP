@@ -24,6 +24,7 @@ class SupplierManagementView(
         fun search(value: String)
         fun create()
         fun edit(id: String)
+        fun onboarding(id: String)
         fun draftChanged(draft: SupplierDraft)
         fun save()
         fun cancel()
@@ -83,6 +84,7 @@ class SupplierManagementView(
                 addView(label("Delivery: ${supplier.deliveryCostMode}  •  Settlement: ${supplier.settlementMode}", 12f, MUTED))
                 addView(label(if (supplier.automationEnabled) "Automation: Enabled" else "Automation: Disabled", 12f, MUTED))
                 addView(button("প্রোফাইল সম্পাদনা") { actions.edit(supplier.id) })
+                addView(button("Onboarding / KYC / Verification") { actions.onboarding(supplier.id) })
             })
         }
     }
