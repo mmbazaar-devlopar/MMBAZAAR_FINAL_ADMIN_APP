@@ -1444,4 +1444,167 @@ This is not customer delivery charge.</string>
     <string name="own_finance_ui_cash_record">Record</string>
     <string name="own_finance_ui_positive_amount_error">Enter a valid positive amount.</string>
     <string name="own_finance_ui_reason_length_error">Enter a reason between 3 and 500 characters.</string>
+    <string name="own_statement_ui_back_finance">← Back to Finance</string>
+    <string name="own_statement_ui_brand">OWN BUSINESS / FINANCE</string>
+    <string name="own_statement_ui_title">Statement import and reconciliation</string>
+    <string name="own_statement_ui_description">CSV statement import creates immutable source data and review candidates only. No collection is automatically settled.</string>
+    <string name="own_statement_ui_channel_title">Settlement channel</string>
+    <string name="own_statement_ui_pick_csv">Choose CSV file</string>
+    <string name="own_statement_ui_import_statement">Import statement</string>
+    <string name="own_statement_ui_provider_required">Enter a provider.</string>
+    <string name="own_statement_ui_history_previous">Previous import history</string>
+    <string name="own_statement_ui_import_id_hint">Import ID</string>
+    <string name="own_statement_ui_open_import_id">Open import ID</string>
+    <string name="own_statement_ui_import_id_required">Enter an Import ID.</string>
+    <string name="own_statement_ui_history_title">Statement import history</string>
+    <string name="own_statement_ui_history_search">Search / refresh history</string>
+    <string name="own_statement_ui_load_more_imports">Load more imports</string>
+    <string name="own_statement_ui_collision_title">Duplicate reference collision group</string>
+    <string name="own_statement_ui_evidence_attachment_title">Private evidence attachment</string>
+    <string name="own_statement_ui_pick_evidence">Choose evidence file</string>
+    <string name="own_statement_ui_upload_verify_evidence">Upload evidence and verify SHA-256</string>
+    <string name="own_statement_ui_collision_open_first">Open a collision group before adding collision support evidence.</string>
+    <string name="own_statement_ui_retention_title">Evidence retention policy</string>
+    <string name="own_statement_ui_save_retention">Save retention policy</string>
+    <string name="own_statement_ui_refresh_retention">Refresh retention policy</string>
+    <string name="own_statement_ui_dispute_queue_title">Statement dispute / chargeback work queue</string>
+    <string name="own_statement_ui_search_dispute_queue">Search / refresh dispute queue</string>
+    <string name="own_statement_ui_load_more_disputes">Load more dispute cases</string>
+    <string name="own_statement_ui_selected_dispute_detail">Selected import dispute details / evidence</string>
+    <string name="own_statement_ui_no_csv_selected">No CSV file selected.</string>
+    <string name="own_statement_ui_no_evidence_selected">No evidence file selected.</string>
+    <string name="own_statement_ui_retention_not_loaded">Retention policy has not loaded yet.</string>
+    <string name="own_statement_ui_evidence_file_meta">%1$s • %2$d bytes • %3$s</string>
+    <string name="own_statement_ui_csv_file_meta">%1$s • %2$d bytes • CSV</string>
+    <string name="own_statement_ui_file_selected_notice">File selected. Confirm channel and provider before importing.</string>
+    <string name="own_statement_ui_collision_saving">Saving collision decision…</string>
+    <string name="own_statement_ui_import_loading">Loading statement import / history…</string>
+    <string name="own_statement_ui_settlement_saving">Saving settlement batch from selected allocations…</string>
+    <string name="own_statement_ui_import_summary">Import %1$s • %2$d rows</string>
+    <string name="own_statement_ui_select_normalized_csv">Select a normalized CSV first.</string>
+    <string name="own_statement_ui_import_metadata">Provider: %1$s
+Account: %2$s
+File: %3$s
+SHA-256: %4$s
+Rows: %5$d
+Candidates: %6$d • Ambiguous: %7$d • Variance: %8$d • Unmatched: %9$d • Duplicate collisions: %10$d</string>
+    <string name="own_statement_ui_row_amount_status">Row %1$d • %2$s • %3$s</string>
+    <string name="own_statement_ui_reference">Reference: %1$s</string>
+    <string name="own_statement_ui_posted">Posted: %1$s</string>
+    <string name="own_statement_ui_candidate_collection">Candidate collection: %1$s
+Remaining: %2$s</string>
+    <string name="own_statement_ui_settlement_row">Settlement: %1$s • allocated %2$s • remaining %3$s</string>
+    <string name="own_statement_ui_settlement_batch_ids">Settlement batch IDs: %1$s</string>
+    <string name="own_statement_ui_allocation_amount_hint">Allocation amount (৳)</string>
+    <string name="own_statement_ui_include_collection">Include this collection in settlement batch</string>
+    <string name="own_statement_ui_open_dispute_case">Open dispute / chargeback case</string>
+    <string name="own_statement_ui_show_duplicate_rows">Show all duplicate rows</string>
+    <string name="own_statement_ui_review_candidate_warning">Review candidates are reference matches only; collection remains unsettled until a settlement batch is saved.</string>
+    <string name="own_statement_ui_explicit_settlement_form">Explicit settlement form</string>
+    <string name="own_statement_ui_save_selected_settlement">Save settlement batch from selected rows</string>
+    <string name="own_statement_ui_dispute_type_duplicate">Duplicate reference</string>
+    <string name="own_statement_ui_dispute_type_amount">Amount mismatch</string>
+    <string name="own_statement_ui_dispute_type_missing">Missing collection</string>
+    <string name="own_statement_ui_dispute_type_unrecognized">Unrecognized transaction</string>
+    <string name="own_statement_ui_dispute_type_fee">Fee variance</string>
+    <string name="own_statement_ui_dispute_type_chargeback">Chargeback</string>
+    <string name="own_statement_ui_dispute_type_other">Other</string>
+    <string name="own_statement_ui_dispute_subject_hint">Dispute subject</string>
+    <string name="own_statement_ui_dispute_description_hint">Incident details (at least 10 characters)</string>
+    <string name="own_statement_ui_create_dispute_title">Statement dispute / chargeback</string>
+    <string name="own_statement_ui_create_case">Create case</string>
+    <string name="own_statement_ui_subject_length_error">Subject must be 4–160 characters.</string>
+    <string name="own_statement_ui_description_length_error">Description must be 10–4,000 characters.</string>
+    <string name="own_statement_ui_dispute_queue_loading">Loading dispute queue…</string>
+    <string name="own_statement_ui_dispute_queue_empty">No dispute cases match this filter.</string>
+    <string name="own_statement_ui_open_dispute_detail">Open import / case details</string>
+    <string name="own_statement_ui_export_evidence_manifest">Export evidence manifest</string>
+    <string name="own_statement_ui_assign_dispute_me">Assign to me</string>
+    <string name="own_statement_ui_change_dispute_priority">Change priority</string>
+    <string name="own_statement_ui_dispute_priority_title">Dispute priority</string>
+    <string name="own_statement_ui_set_dispute_sla">Set SLA due target</string>
+    <string name="own_statement_ui_sla_due_hint">Due date/time (ISO 8601 with offset)</string>
+    <string name="own_statement_ui_sla_reason_hint">SLA target reason</string>
+    <string name="own_statement_ui_dispute_sla_title">Dispute SLA target</string>
+    <string name="own_statement_ui_manual_escalation">Manual escalation</string>
+    <string name="own_statement_ui_workflow_loading">Loading workflow history…</string>
+    <string name="own_statement_ui_disputes_loading">Loading dispute cases…</string>
+    <string name="own_statement_ui_dispute_action_saving">Saving dispute action…</string>
+    <string name="own_statement_ui_no_import_disputes">No dispute / chargeback cases for this import.</string>
+    <string name="own_statement_ui_dispute_detail">%1$s • %2$s</string>
+    <string name="own_statement_ui_dispute_description_summary">%1$s • Row: %2$s
+Collection: %3$s
+%4$s</string>
+    <string name="own_statement_ui_select_evidence_target">Evidence attachment target selected</string>
+    <string name="own_statement_ui_attach_evidence_case">Attach evidence to this case</string>
+    <string name="own_statement_ui_selected_dispute">Selected dispute: %1$s</string>
+    <string name="own_statement_ui_dispute_event">%1$s • %2$s • %3$s</string>
+    <string name="own_statement_ui_evidence_detail">Evidence: %1$s • %2$s</string>
+    <string name="own_statement_ui_under_review">Under review</string>
+    <string name="own_statement_ui_review_note">Review note</string>
+    <string name="own_statement_ui_resolve_case">Resolve case</string>
+    <string name="own_statement_ui_resolution_note">Resolution note</string>
+    <string name="own_statement_ui_reject_case">Reject case</string>
+    <string name="own_statement_ui_rejection_reason">Rejection reason</string>
+    <string name="own_statement_ui_case_audit_warning">Case status is an audit workflow only. It does not reverse settlement batches, change collection balances or mutate payment records.</string>
+    <string name="own_statement_ui_retention_loading">Loading retention policy…</string>
+    <string name="own_statement_ui_retention_saving">Saving retention policy…</string>
+    <string name="own_statement_ui_retention_unconfigured">Retention policy is not configured. No retention duration is assumed.</string>
+    <string name="own_statement_ui_retention_minimum">Minimum retention: %1$d days • Automatic deletion: disabled</string>
+    <string name="own_statement_ui_retention_event">%1$s → %2$d days • %3$s
+%4$s</string>
+    <string name="own_statement_ui_retention_policy_warning">This policy defines minimum retention metadata only. No evidence file is automatically deleted.</string>
+    <string name="own_statement_ui_reason_minimum_hint">Reason (at least %1$d characters)</string>
+    <string name="own_statement_ui_review_reason_hint">Review reason</string>
+    <string name="own_statement_ui_reason_length_error">Reason must be %1$d–2,000 characters.</string>
+    <string name="own_statement_ui_history_loading">Loading import history…</string>
+    <string name="own_statement_ui_history_empty">No statement imports found.</string>
+    <string name="own_statement_ui_history_import_open">Open import</string>
+    <string name="own_statement_ui_history_summary">%1$s • %2$d rows • %3$d collisions
+%4$s</string>
+    <string name="own_statement_ui_history_more">More imports available.</string>
+    <string name="own_statement_ui_history_all">All imports are shown.</string>
+    <string name="own_statement_ui_collision_loading">Loading collision group…</string>
+    <string name="own_statement_ui_collision_group_summary">Group: %1$s • %2$d colliding statement rows</string>
+    <string name="own_statement_ui_collision_resolved">Resolved canonical row: %1$s</string>
+    <string name="own_statement_ui_collision_unresolved">This group is unresolved; only one valid candidate can be selected as canonical.</string>
+    <string name="own_statement_ui_collision_row_title">%1$s • Row %2$d</string>
+    <string name="own_statement_ui_collision_row_detail">Import: %1$s
+Provider: %2$s • %3$s
+Reference: %4$s
+Amount: %5$s
+Candidate: %6$s
+Status: %7$s</string>
+    <string name="own_statement_ui_open_this_import">Open this import</string>
+    <string name="own_statement_ui_resolve_canonical">Resolve this row as canonical</string>
+    <string name="own_statement_ui_decision_reason_required">Enter a decision reason.</string>
+    <string name="own_statement_ui_evidence_reference_required">Enter an evidence reference.</string>
+    <string name="own_statement_ui_collision_event">%1$s • %2$s
+Reason: %3$s
+Verified evidence ID: %4$s</string>
+    <string name="own_statement_ui_reverse_resolution">Reverse resolution</string>
+    <string name="own_statement_ui_reversal_reason_required">Enter a reversal reason.</string>
+    <string name="own_statement_ui_reversal_evidence_required">Enter a reversal evidence reference.</string>
+    <string name="own_statement_ui_evidence_list_loading">Loading evidence list…</string>
+    <string name="own_statement_ui_evidence_uploading">Uploading private evidence and verifying SHA-256…</string>
+    <string name="own_statement_ui_evidence_review_saving">Saving evidence review/archive decision…</string>
+    <string name="own_statement_ui_no_evidence">No evidence for this statement import.</string>
+    <string name="own_statement_ui_evidence_title">%1$s • %2$s</string>
+    <string name="own_statement_ui_evidence_hash_detail">%1$s • %2$d bytes
+SHA-256: %3$s
+Verified: %4$s</string>
+    <string name="own_statement_ui_evidence_review_status">Review status: %1$s%2$s</string>
+    <string name="own_statement_ui_archived_suffix"> • Archived</string>
+    <string name="own_statement_ui_open_private_evidence">Open private evidence</string>
+    <string name="own_statement_ui_accept_evidence">Accept evidence</string>
+    <string name="own_statement_ui_reject_evidence">Reject evidence</string>
+    <string name="own_statement_ui_archive_evidence">Archive evidence</string>
+    <string name="own_statement_ui_restore_evidence">Restore evidence</string>
+    <string name="own_statement_ui_attach_selected_dispute">Attach evidence to selected dispute</string>
+    <string name="own_statement_ui_evidence_link_note">Evidence link note</string>
+    <string name="own_statement_ui_use_collision_evidence">Use collision evidence ID</string>
+    <string name="own_statement_ui_select_candidate_required">Select at least one matched candidate row.</string>
+    <string name="own_statement_ui_duplicate_collection_selected">The same collection appears in multiple statement rows. Select only one row.</string>
+    <string name="own_statement_ui_allocation_positive_error">Each allocation must be positive and must not exceed the remaining balance.</string>
+    <string name="own_statement_ui_batch_reason_required">Enter a batch reference and reason.</string>
 </resources>
