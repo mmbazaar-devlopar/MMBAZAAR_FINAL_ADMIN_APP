@@ -9,6 +9,7 @@ import com.mmbazaar.admin.feature.ownbusiness.inventory.domain.OwnInventoryRepos
 import com.mmbazaar.admin.feature.ownbusiness.inventory.domain.OwnInventorySnapshot
 import com.mmbazaar.admin.feature.ownbusiness.inventory.domain.OwnInventorySummary
 import com.mmbazaar.admin.feature.ownbusiness.inventory.domain.OwnInventoryVariantReference
+import com.mmbazaar.admin.feature.ownbusiness.inventory.domain.OwnInventoryMovementExport
 import org.json.JSONArray
 import org.json.JSONObject
 import java.math.BigDecimal
@@ -126,7 +127,7 @@ class SupabaseOwnInventoryRepository(
         }
     }
 
-    override suspend fun exportMovementsCsv(query: String, reason: String): String {
+    override suspend fun exportMovementsCsv(query: String, reason: String): OwnInventoryMovementExport {
         require(query.length <= 120 && reason.trim().length in 3..500)
         val response = gateway.executeAuthenticated(AuthenticatedSupabaseRequest(
             method = "POST", pathAndQuery = OWN_INVENTORY_EXPORT_MOVEMENTS_RPC_PATH,
@@ -150,10 +151,16 @@ class SupabaseOwnInventoryRepository(
                 })
             }
         }
-        return buildString {
+        val csv = buildString {
             appendLine(headers.joinToString(",") { csvCell(it) })
             lines.forEach(::appendLine)
         }
+        return OwnInventoryMovementExport(
+            csv = csv,
+            exportedRowCount = payload.optInt("row_count", rows.length()),
+            totalRowCount = payload.optInt("total_count", rows.length()),
+            truncated = payload.optBoolean("truncated", false)
+        )
     }
 
     private fun csvCell(value: String): String =
