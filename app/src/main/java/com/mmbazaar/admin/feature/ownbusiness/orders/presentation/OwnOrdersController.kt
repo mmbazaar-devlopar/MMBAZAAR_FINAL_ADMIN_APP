@@ -2,6 +2,7 @@ package com.mmbazaar.admin.feature.ownbusiness.orders.presentation
 
 import com.mmbazaar.admin.core.auth.SupabaseHttpException
 import com.mmbazaar.admin.feature.ownbusiness.orders.domain.OwnOrder
+import com.mmbazaar.admin.feature.ownbusiness.orders.domain.OwnOrderOperationsSnapshot
 import com.mmbazaar.admin.feature.ownbusiness.orders.domain.OwnOrderFilter
 import com.mmbazaar.admin.feature.ownbusiness.orders.domain.OwnOrderRepository
 import com.mmbazaar.admin.feature.ownbusiness.orders.domain.OwnOrderStockOperation
@@ -37,6 +38,11 @@ data class OwnOrdersState(
     val query: String = "",
     val selectedStatus: String = "all",
     val permissionDenied: Boolean = false,
+    val operationLoadingOrderId: String? = null,
+    val operationActionOrderId: String? = null,
+    val operationSnapshots: Map<String, OwnOrderOperationsSnapshot> = emptyMap(),
+    val operationErrors: Map<String, String> = emptyMap(),
+    val operationMessages: Map<String, String> = emptyMap(),
     val stockOperationOrderId: String? = null,
     val stockOperationMessage: String? = null,
     val stockOperationError: String? = null,
@@ -848,6 +854,88 @@ class OwnOrdersController(
                     stockOperationOrderId = null,
                     stockOperationMessage = null,
                     stockOperationError = failure.message ?: "স্টক অপারেশন সম্পন্ন করা যায়নি।"
+                )
+            }
+        }
+    }
+
+    fun loadOrderOperations(orderId: String) {
+        if (mutableState.value.operationLoadingOrderId == orderId) return
+        mutableState.value = mutableState.value.copy(
+            operationLoadingOrderId = orderId,
+            operationErrors = mutableState.value.operationErrors - orderId
+        )
+        scope.launch {
+            try {
+                val snapshot = repository.fetchOrderOperations(orderId)
+                mutableState.value = mutableState.value.copy(
+                    operationLoadingOrderId = null,
+                    operationSnapshots = mutableState.value.operationSnapshots + (orderId to snapshot),
+                    operationErrors = mutableState.value.operationErrors - orderId
+                )
+            } catch (failure: Exception) {
+                mutableState.value = mutableState.value.copy(
+                    operationLoadingOrderId = null,
+                    operationErrors = mutableState.value.operationErrors + (orderId to (failure.message ?: "Order operations লোড করা যায়নি।"))
+                )
+            }
+        }
+    }
+
+    fun updateOrderOperations(
+        orderId: String,
+        assigneeId: String?,
+        priority: String,
+        tags: List<String>,
+        expectedVersion: Long,
+        reason: String
+    ) {
+        if (mutableState.value.operationActionOrderId == orderId) return
+        mutableState.value = mutableState.value.copy(
+            operationActionOrderId = orderId,
+            operationErrors = mutableState.value.operationErrors - orderId,
+            operationMessages = mutableState.value.operationMessages - orderId
+        )
+        scope.launch {
+            try {
+                val snapshot = repository.updateOrderOperations(
+                    orderId, assigneeId, priority, tags, expectedVersion, reason
+                )
+                mutableState.value = mutableState.value.copy(
+                    operationActionOrderId = null,
+                    operationSnapshots = mutableState.value.operationSnapshots + (orderId to snapshot),
+                    operationMessages = mutableState.value.operationMessages + (orderId to "Queue assignment/priority/tags সংরক্ষিত হয়েছে।"),
+                    operationErrors = mutableState.value.operationErrors - orderId
+                )
+            } catch (failure: Exception) {
+                mutableState.value = mutableState.value.copy(
+                    operationActionOrderId = null,
+                    operationErrors = mutableState.value.operationErrors + (orderId to (failure.message ?: "Queue operations update হয়নি।"))
+                )
+            }
+        }
+    }
+
+    fun addOrderInternalNote(orderId: String, note: String) {
+        if (mutableState.value.operationActionOrderId == orderId) return
+        mutableState.value = mutableState.value.copy(
+            operationActionOrderId = orderId,
+            operationErrors = mutableState.value.operationErrors - orderId,
+            operationMessages = mutableState.value.operationMessages - orderId
+        )
+        scope.launch {
+            try {
+                val snapshot = repository.addOrderInternalNote(orderId, note)
+                mutableState.value = mutableState.value.copy(
+                    operationActionOrderId = null,
+                    operationSnapshots = mutableState.value.operationSnapshots + (orderId to snapshot),
+                    operationMessages = mutableState.value.operationMessages + (orderId to "Internal note append-only timeline-এ যোগ হয়েছে।"),
+                    operationErrors = mutableState.value.operationErrors - orderId
+                )
+            } catch (failure: Exception) {
+                mutableState.value = mutableState.value.copy(
+                    operationActionOrderId = null,
+                    operationErrors = mutableState.value.operationErrors + (orderId to (failure.message ?: "Internal note যোগ করা যায়নি।"))
                 )
             }
         }
