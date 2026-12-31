@@ -24,6 +24,7 @@ import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.cancel
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.flow.collect
+import org.json.JSONObject
 import com.mmbazaar.admin.feature.ownbusiness.settings.domain.OwnBusinessProfileDraft
 import com.mmbazaar.admin.feature.ownbusiness.settings.presentation.OwnBusinessProfileSettingsController
 import com.mmbazaar.admin.feature.ownbusiness.settings.presentation.OwnBusinessProfileSettingsState
@@ -498,7 +499,7 @@ class SettingsControlCenterActivity : ScopedPreferencesActivity() {
             ownProfileState.history.forEach { event ->
                 content.addView(infoCard(
                     getString(R.string.own_profile_history_event, event.nextVersion, event.createdAt, event.reason, event.actorId.takeLast(8)),
-                    getString(R.string.own_profile_scope_notice)
+                    ownProfileChangedFields(event)
                 ), spaced())
             }
         }
@@ -575,6 +576,23 @@ class SettingsControlCenterActivity : ScopedPreferencesActivity() {
         )
         ownProfileDraftValues = draft
         ownProfileController?.save(draft)
+    }
+
+
+    private fun ownProfileChangedFields(event: com.mmbazaar.admin.feature.ownbusiness.settings.domain.OwnBusinessProfileChange): String {
+        val previous = runCatching { JSONObject(event.previousValue ?: "{}") }.getOrDefault(JSONObject())
+        val next = runCatching { JSONObject(event.nextValue) }.getOrDefault(JSONObject())
+        val fields = listOf(
+            "display_name" to getString(R.string.settings_definition_own_profile_identity_name),
+            "legal_name" to getString(R.string.settings_definition_own_profile_legal_name_name),
+            "support_email" to getString(R.string.settings_definition_own_profile_support_email_name),
+            "support_phone" to getString(R.string.settings_definition_own_profile_support_phone_name),
+            "business_address" to getString(R.string.settings_definition_own_profile_address_name),
+            "website_url" to getString(R.string.settings_definition_own_profile_website_name)
+        ).filter { (key, _) -> previous.optString(key) != next.optString(key) }
+            .map { it.second }
+        return if (fields.isEmpty()) getString(R.string.own_profile_no_field_changes)
+        else getString(R.string.own_profile_changed_fields, fields.joinToString())
     }
 
     private fun ownProfileMessage(value: String): String = when (value) {
