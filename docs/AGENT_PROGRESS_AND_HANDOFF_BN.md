@@ -6207,3 +6207,37 @@ Build/test/compile/lint/audit/check/verification/runtime execution নিষি�
 - **UI/UX status:** CODE_WRITTEN_NOT_TESTED. Server-filtered paging, filter-aware CSV export, explicit inclusive-date/type semantics and audit filter digest are implemented. No build, compile, test, lint, migration execution, database query, audit, check, verification, CI/workflow or runtime execution was performed.
 - **Known limitations:** CSV remains bounded to the newest 1,000 matching movements. A multi-file export or queued background export is not included.
 - **Next single task:** Inspect Own Purchase and Procurement receiving workflows for any path that changes product stock without creating the canonical inventory purchase event, then close only the proven ledger-lineage gap without changing purchase approval or stock authorization rules.
+
+
+## 207. Own GRN accepted-quantity to inventory purchase ledger provenance
+
+- **Updated at:** 2027-01-01 (Asia/Dhaka)
+- **Status:** CODE_WRITTEN_NOT_TESTED
+- **Phase/Epic:** P1 — Own Business / Procurement / Goods Receipt / Inventory Ledger Lineage.
+- **Blueprint alignment:** Accepted-only stock increment, traceable goods receipt inspection, canonical Own inventory purchase ledger and read-only reconciliation source coverage.
+- **Implemented in this batch:**
+  - Added nullable source_receipt_item_id to the canonical Own inventory purchase ledger with a restrictive FK and a unique partial index.
+  - Updated the goods-receipt inspection transaction so every newly accepted receipt line increments Own stock and writes exactly one canonical inventory purchase event carrying that receipt-item provenance link.
+  - Rejected quantities still do not affect stock and do not create purchase ledger events.
+  - The inspection flow retains its receipt-level lock, per-line lock, full accepted/rejected quantity accounting, inspection status update and procurement audit event.
+  - Extended the read-only stock reconciliation projection with accepted GRN line counts and missing source-link counts at product and aggregate level.
+  - Added a distinct reconciliation status for products with accepted GRN lines lacking a linked canonical purchase ledger event; legacy rows are not guessed or automatically backfilled.
+  - English/Bengali reconciliation UI now discloses accepted GRN line counts and missing provenance links, and highlights this coverage gap.
+- **Changed files:**
+  - supabase/migrations/20270101050000_own_grn_inventory_purchase_provenance.sql
+  - app/src/main/java/com/mmbazaar/admin/feature/ownbusiness/inventory/domain/OwnInventoryModels.kt
+  - app/src/main/java/com/mmbazaar/admin/feature/ownbusiness/inventory/data/SupabaseOwnInventoryRepository.kt
+  - app/src/main/java/com/mmbazaar/admin/feature/ownbusiness/inventory/presentation/OwnInventoryView.kt
+  - app/src/main/res/values/strings.xml
+  - app/src/main/res/values-bn/strings.xml
+  - docs/AGENT_PROGRESS_AND_HANDOFF_BN.md
+- **Commit SHAs:**
+  - e3575137e5216d80be454a691bb8778d34b6388b (GRN source linkage and reconciliation projection)
+  - b7c634ca4cf605c4412bba286cfa1e84392e337e (domain provenance fields)
+  - 1fd7c5d67e4727dcb6ba36f702c14183c91cc22d (repository mapping)
+  - b85b986676ee18f8d62d0b85974671322eeb870c and 41fefdc3a671e9c98c681fb0502a214a7cc1afe1 (reconciliation UI and warning state)
+  - 7054e3ca0afa91ef7bd0fc817f79ebcd74d4b4cd and 866a589fb251f2b956555fe3791d5873044e662f (English/Bengali resources)
+  - Progress handoff commit: pending.
+- **UI/UX status:** CODE_WRITTEN_NOT_TESTED. New receipt-item provenance and legacy coverage gap disclosure are implemented. No build, compile, test, lint, migration execution, database query, audit, check, verification, CI/workflow or runtime execution was performed.
+- **Known limitations:** Existing accepted GRN lines predate the source link and are deliberately reported as unlinked; no unsafe matching by note text, date, quantity or product was attempted. Historical reconciliation remains explicitly incomplete until a separately approved evidence-backed backfill exists.
+- **Next single task:** Continue the Own Business P1 blueprint queue by inspecting the finance expense-to-accounting posting lifecycle for a confirmed gap in immutable source linkage or duplicate-post prevention; do not change financial balances without a proven transaction contract.
