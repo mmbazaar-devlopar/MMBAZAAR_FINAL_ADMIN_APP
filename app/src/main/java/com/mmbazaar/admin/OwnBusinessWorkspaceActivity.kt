@@ -688,6 +688,14 @@ class OwnBusinessWorkspaceActivity : ScopedPreferencesActivity() {
                     startActivityForResult(intent, REQUEST_OWN_ORDER_EXPORT)
                 }
             }
+            override fun filterPriority(priority: String) = ordersController.filterPriority(priority)
+            override fun filterSla(slaFilter: String) = ordersController.filterSla(slaFilter)
+            override fun setAssignedToMeOnly(enabled: Boolean) = ordersController.setAssignedToMeOnly(enabled)
+            override fun loadSavedOrderViews() = ordersController.loadSavedOrderViews()
+            override fun saveCurrentOrderView(name: String) = ordersController.saveCurrentOrderView(name)
+            override fun deleteSavedOrderView(viewId: String) = ordersController.deleteSavedOrderView(viewId)
+            override fun applySavedOrderView(view: com.mmbazaar.admin.feature.ownbusiness.orders.domain.OwnOrderSavedView) =
+                ordersController.applySavedOrderView(view)
         }, canConsumeStock = allowed(AdminAction.MANAGE_PRODUCTS),
             canCreateOrder = allowed(AdminAction.MANAGE_PRODUCTS))
         ordersView = view
