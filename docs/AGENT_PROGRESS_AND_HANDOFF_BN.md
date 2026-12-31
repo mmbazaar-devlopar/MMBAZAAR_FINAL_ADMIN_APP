@@ -2417,3 +2417,20 @@ Blueprint-এ থাকা অন্য feature-ও বাধ্যতামূ�
 - **Remaining work:** Own Purchase, Order, Order Intake/Detail, Customer ও Finance/Statement screens-এর controller feedback এবং UI copy localization বাকি।
 - **Next task:** Own Purchase ও Order feature-এর View/controller feedback এক coherent batch-এ resource-backed করা; purchase stock-in, canonical order ownership, order transition, snapshot, payment/collection separation ও financial ledger semantics অপরিবর্তিত রাখতে হবে।
 
+## 82. Debug-only APK workflow dispatch
+
+- **Updated at:** 2026-12-31
+- **Status:** CODE_WRITTEN_NOT_TESTED
+- **Epic / Feature:** Android delivery → GitHub Actions Debug APK workflow
+- **Implemented:**
+  - Manual workflow dispatch-এ required boolean `run_checks` input যোগ করা হয়েছে; default `false`, ফলে সাধারণ manual dispatch কেবল Debug APK build job চালাবে।
+  - `unit-tests` এবং `android-lint` job-এ condition যোগ করা হয়েছে: push/pull_request event-এ আগের মতো চলবে, আর manual dispatch-এ কেবল `run_checks=true` হলে চলবে।
+  - Debug APK build job অপরিবর্তিতভাবে `:app:assembleDebug` চালায় এবং `mmbazaar-final-admin-debug-apk` artifact upload করে।
+  - কোনো source application code, build configuration বা business behavior পরিবর্তন করা হয়নি।
+- **Changed files:**
+  - `.github/workflows/build-apk.yml`
+  - `docs/AGENT_PROGRESS_AND_HANDOFF_BN.md`
+- **Commit SHA:** `5516695af073a164fd5e4472289dda6d486221e7` (workflow update)
+- **Validation:** Workflow source edit only. কোনো build, test, lint, static analysis, audit বা verification চালানো হয়নি।
+- **Remaining work:** নতুন dispatch input-এর default `false` রেখে GitHub Actions থেকে Debug APK build dispatch এবং artifact সংগ্রহ করতে হবে; build result এখনো অজানা।
+- **Next task:** `main` branch-এর `Build Android APK` workflow-এ `run_checks=false` দিয়ে manual dispatch করে শুধু Debug APK build চালানো এবং সফল হলে APK artifact link সংগ্রহ করা।
