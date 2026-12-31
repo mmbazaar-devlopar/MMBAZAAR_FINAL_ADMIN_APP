@@ -2840,3 +2840,24 @@ Blueprint-এ থাকা অন্য feature-ও বাধ্যতামূ�
 - **Remaining/blockers:** Payable event detail/history drill-down; finance payment recording only after an authorized, audited payment workflow is designed; partial payment allocation, credit/debit note and reversal; aging buckets/statement/export; integrate payable summary into the dedicated Own Finance screen rather than Procurement summary; full accounting COA/journal posting is still separate and not claimed complete.
 - **Next single task:** Continue Own Finance by adding the payable ledger and event history to the Finance destination with safe read/detail UX, then implement payment recording as an append-only, idempotent finance-authorized event with remaining-balance concurrency guard. Do not initiate an actual bank/mobile-wallet transfer.
 - **Validation:** No build, compile, test, lint, audit, check, verification, workflow or runtime execution was performed. Status remains CODE_WRITTEN_NOT_TESTED.
+
+
+## 92. Own Finance payable ledger, event history and idempotent payment recording
+- **Status:** CODE_WRITTEN_NOT_TESTED
+- **Timestamp:** 2026-12-31 (Asia/Dhaka)
+- **Phase/Epic:** P1 — Own Business Finance / supplier payable management.
+- **কাজ:** Dedicated Own Finance destination-এ supplier payable list, amount/paid/outstanding/due-date/overdue age, payable detail এবং append-only payment event history যুক্ত হয়েছে। Payment RPC Finance permission বাধ্যতামূলক করে, payable row lock করে, outstanding balance-এর বেশি payment reject করে, request_id unique idempotency ব্যবহার করে এবং payment event insert + paid amount/status update একই transaction-এ করে। Bank/mobile wallet/card channel-এর জন্য external transaction reference আবশ্যক। Android repository outcome-unknown exception ও same-request retry flow দেয়; UI স্পষ্ট করে যে এটি কেবল আগে বাস্তবে সম্পন্ন payment-এর ledger record, কোনো bank/wallet transfer initiate করে না।
+- **Changed/created files:**
+  - supabase/migrations/20261231136000_own_supplier_payable_payment_events.sql
+  - app/src/main/java/com/mmbazaar/admin/feature/ownbusiness/finance/domain/OwnExpense.kt
+  - app/src/main/java/com/mmbazaar/admin/feature/ownbusiness/finance/data/SupabaseOwnExpenseRepository.kt
+  - app/src/main/java/com/mmbazaar/admin/feature/ownbusiness/finance/presentation/OwnFinanceController.kt
+  - app/src/main/java/com/mmbazaar/admin/feature/ownbusiness/finance/presentation/OwnFinanceView.kt
+  - app/src/main/java/com/mmbazaar/admin/OwnBusinessWorkspaceActivity.kt
+  - docs/AGENT_PROGRESS_AND_HANDOFF_BN.md
+- **Commits:** 2aaf7972156d0da3dc610aa57a7c8a0d2ba290ab; 68c48a939b57de3d8559bb7a4099c12da73c6379; 7e9bd53a0746ac5c826bbd626257159652bd59ff; 7ed754b4646445e4b794d8624b6e9bc91b83d380; 92f08adf1376f901ad5b0ac95e8ae4dc2b186497; b8a0f250639ebfeec5f8e5e9ca9fdabfb74c8800; 18585197d34ec2206f78e066628bd95db54037ea; 4b42873cdc5e10348e1862460dd9d43fbeef453c; 59fd03b74d2964813b0d7140189bb27c691ac80d; 9edb53022aa0b2ff7342f410572f3b1003d3ff20; b1ae6bbf771585f852d01808b6ad6b5400360741.
+- **Do-not-repeat additions:** Do not recreate Own payable event table, append-only trigger, payment RPC, idempotent request handling, finance repository adapter, finance state/controller, or payable payment UI.
+- **Screen/action traceability:** Own Finance now reads payable ledger, opens payable detail/event history and records externally completed supplier payment with channel/reference/reason; retry reuses the same request ID after an unknown outcome. Supplier payable totals remain separate from physical cash drawer, customer collections and business expenses.
+- **Remaining/blockers:** Payable CSV/export and date/status filters; evidence attachment for payment; event-level reversal/credit note with approval; supplier payment reconciliation to bank statement; Finance COA/journal and double-entry posting; aging buckets and payable statement. Payment entry is an internal record only, not a bank transfer.
+- **Next single task:** Continue Own Business Finance by implementing chart-of-accounts and controlled journal foundation, then map approved expenses, supplier payable approval/payment events, customer collections, COD/bank settlements and cash drawer movements to auditable journal entries without double counting or inventing accounting policy.
+- **Validation:** No build, compile, test, lint, audit, check, verification, workflow or runtime execution was performed. Status remains CODE_WRITTEN_NOT_TESTED.
