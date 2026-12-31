@@ -113,19 +113,19 @@ class BusinessSectorActivity : ScopedPreferencesActivity() {
         content.addView(BusinessAppHeader.create(
             activity = this,
             appIdentity = "PARENT ADMIN",
-            pageTitle = "Business Applications",
+            pageTitle = getString(R.string.parent_launcher_title),
             accentColor = palette.brandGold
         ) { showHeaderMenu() })
 
         content.addView(TextView(this).apply {
-            text = "Business Applications"
+            text = getString(R.string.parent_launcher_title)
             textSize = 23f
             typeface = Typeface.create("sans-serif", Typeface.BOLD)
             setTextColor(palette.textPrimary)
             setPadding(0, dp(28), 0, dp(5))
         })
         content.addView(text(
-            "প্রতিটি ব্যবসার জন্য আলাদা অ্যাপ, নিজস্ব Dashboard এবং নিজস্ব কাজের পরিবেশ।",
+            getString(R.string.parent_launcher_description),
             13f,
             palette.textSecondary
         ).apply {
@@ -137,10 +137,10 @@ class BusinessSectorActivity : ScopedPreferencesActivity() {
         if (canOwn) {
             content.addView(applicationEntry(
                 number = "01",
-                title = "MM BAZAAR OWN BUSINESS",
-                subtitle = "নিজস্ব পণ্য, স্টক, অর্ডার, কাস্টমার ও আর্থিক কার্যক্রম",
+                title = getString(R.string.parent_own_app_title),
+                subtitle = getString(R.string.parent_own_app_description),
                 accent = palette.own,
-                actionLabel = "Open Own Business"
+                actionLabel = getString(R.string.parent_open_own_app)
             ) {
                 startActivity(Intent(this, OwnBusinessWorkspaceActivity::class.java))
             }, entryParams())
@@ -149,10 +149,10 @@ class BusinessSectorActivity : ScopedPreferencesActivity() {
         if (canSupplier) {
             content.addView(applicationEntry(
                 number = "02",
-                title = "MM BAZAAR SUPPLIER",
-                subtitle = "Supplier catalogue, supplier orders, collection ও settlement",
+                title = getString(R.string.parent_supplier_app_title),
+                subtitle = getString(R.string.parent_supplier_app_description),
                 accent = palette.supplier,
-                actionLabel = "Open Supplier Business"
+                actionLabel = getString(R.string.parent_open_supplier_app)
             ) {
                 startActivity(Intent(this, SupplierBusinessWorkspaceActivity::class.java))
             }, entryParams())
@@ -161,10 +161,10 @@ class BusinessSectorActivity : ScopedPreferencesActivity() {
         if (canReseller) {
             content.addView(applicationEntry(
                 number = "03",
-                title = "MM BAZAAR RESELLER",
-                subtitle = "Approved product feeds, reseller orders, margin ও settlement",
+                title = getString(R.string.parent_reseller_app_title),
+                subtitle = getString(R.string.parent_reseller_app_description),
                 accent = palette.reseller,
-                actionLabel = "Open Reseller Business"
+                actionLabel = getString(R.string.parent_open_reseller_app)
             ) {
                 startActivity(Intent(this, ResellerBusinessActivity::class.java))
             }, entryParams())
@@ -178,9 +178,9 @@ class BusinessSectorActivity : ScopedPreferencesActivity() {
                     setStroke(dp(1), palette.border)
                 }
                 setPadding(dp(18), dp(18), dp(18), dp(18))
-                addView(text("কোনো Business App access দেওয়া হয়নি", 15f, palette.textPrimary, true))
+                addView(text(getString(R.string.parent_no_business_access_title), 15f, palette.textPrimary, true))
                 addView(text(
-                    "আপনার অ্যাকাউন্টে কোনো ব্যবসায়িক অ্যাপের প্রবেশাধিকার নেই। Parent Admin menu থেকে অনুমোদিত প্রশাসনিক কাজ ব্যবহার করুন।",
+                    getString(R.string.parent_no_business_access_description),
                     12f,
                     palette.textSecondary
                 ).apply { setPadding(0, dp(7), 0, 0) })
@@ -189,13 +189,13 @@ class BusinessSectorActivity : ScopedPreferencesActivity() {
 
         if (canAdminTools) {
             content.addView(text(
-                "Parent-level administration",
+                getString(R.string.parent_administration_title),
                 12f,
                 palette.textTertiary,
                 true
             ).apply { setPadding(0, dp(12), 0, dp(4)) })
             content.addView(text(
-                "ব্যবসার নিজস্ব Dashboard ও Navigation সংশ্লিষ্ট অ্যাপের মধ্যেই থাকবে। Parent menu থেকে শুধু অনুমোদিত প্রশাসনিক গন্তব্য খুলবে।",
+                getString(R.string.parent_administration_description),
                 12f,
                 palette.textSecondary
             ).apply { setLineSpacing(dp(3).toFloat(), 1f) })
@@ -215,7 +215,7 @@ class BusinessSectorActivity : ScopedPreferencesActivity() {
         orientation = LinearLayout.VERTICAL
         isClickable = true
         isFocusable = true
-        contentDescription = "$title. $subtitle"
+        contentDescription = getString(R.string.parent_app_card_accessibility, title, subtitle)
         background = rounded(scopedPalette.surface, dp(18)).apply {
             setStroke(dp(1), scopedPalette.border)
         }
@@ -235,7 +235,7 @@ class BusinessSectorActivity : ScopedPreferencesActivity() {
             background = rounded(accent.withAlpha(24), dp(10))
         }, LinearLayout.LayoutParams(dp(38), dp(34)))
         identity.addView(TextView(this@BusinessSectorActivity).apply {
-            text = "SEPARATE BUSINESS APP"
+            text = getString(R.string.parent_separate_business_app)
             textSize = 9f
             letterSpacing = .08f
             typeface = Typeface.DEFAULT_BOLD
@@ -275,18 +275,18 @@ class BusinessSectorActivity : ScopedPreferencesActivity() {
     private fun showHeaderMenu() {
         val current = principal ?: return
         val candidates = listOf(
-            ParentMenuItem("parent.people.permissions", "People & Permissions"),
-            ParentMenuItem("parent.activity.alerts", "Activity & Alerts"),
-            ParentMenuItem("parent.global.overview", "Global Overview"),
-            ParentMenuItem("parent.settings.root", "Settings & Control Center"),
-            ParentMenuItem("parent.profile", "Profile"),
-            ParentMenuItem("parent.session.sign_out", "Sign out")
+            ParentMenuItem("parent.people.permissions", getString(R.string.parent_menu_people)),
+            ParentMenuItem("parent.activity.alerts", getString(R.string.parent_menu_activity)),
+            ParentMenuItem("parent.global.overview", getString(R.string.parent_menu_overview)),
+            ParentMenuItem("parent.settings.root", getString(R.string.parent_menu_settings)),
+            ParentMenuItem("parent.profile", getString(R.string.parent_menu_profile)),
+            ParentMenuItem("parent.session.sign_out", getString(R.string.parent_menu_sign_out))
         )
         val options = candidates.filter { item ->
             AdminRouteRegistry.canOpen(item.routeId, AdminRouteRegistry.AppOwner.PARENT, current)
         }
         android.app.AlertDialog.Builder(this)
-            .setTitle("Parent Admin")
+            .setTitle(getString(R.string.parent_admin_title))
             .setItems(options.map { it.title }.toTypedArray()) { _, which ->
                 options.getOrNull(which)?.let { openParentRoute(it.routeId) }
             }
@@ -323,8 +323,8 @@ class BusinessSectorActivity : ScopedPreferencesActivity() {
         showingProfile = true
         val current = principal ?: return
         val role = when (current) {
-            is AdminPrincipal.AdminAccount -> "Admin account"
-            else -> current::class.java.simpleName.ifBlank { "Authenticated account" }
+            is AdminPrincipal.AdminAccount -> getString(R.string.parent_profile_admin_account)
+            else -> current::class.java.simpleName.ifBlank { getString(R.string.parent_profile_authenticated_account) }
         }
         val palette = scopedPalette
         val root = LinearLayout(this).apply {
@@ -341,13 +341,13 @@ class BusinessSectorActivity : ScopedPreferencesActivity() {
             orientation = LinearLayout.VERTICAL
             setPadding(dp(20), dp(24), dp(20), dp(24))
         }
-        body.addView(text("Profile", 22f, palette.textPrimary, true))
-        body.addView(text("Signed in", 14f, palette.textSecondary).apply {
+        body.addView(text(getString(R.string.parent_menu_profile), 22f, palette.textPrimary, true))
+        body.addView(text(getString(R.string.parent_profile_signed_in), 14f, palette.textSecondary).apply {
             setPadding(0, dp(14), 0, dp(5))
         })
-        body.addView(text("Account type: $role", 14f, palette.textPrimary))
+        body.addView(text(getString(R.string.parent_profile_account_type, role), 14f, palette.textPrimary))
         body.addView(TextView(this).apply {
-            text = "Sign out"
+            text = getString(R.string.parent_menu_sign_out)
             textSize = 14f
             gravity = Gravity.CENTER
             typeface = Typeface.DEFAULT_BOLD
