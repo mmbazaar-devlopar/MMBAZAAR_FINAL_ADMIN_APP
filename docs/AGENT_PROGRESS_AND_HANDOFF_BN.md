@@ -3821,3 +3821,29 @@ Build/test/compile/lint/audit/check/verification/runtime execution নিষি�
 - **Blockers / approvals:** No automatic rollback is performed. Rows without before/after snapshots (legacy jobs) are excluded. Required-field restoration and post-import edits produce conflicts rather than forced overwrite.
 - **Next single task:** Implement a combined import audit export containing job metadata, saved mapping, row-level identity and before/after attribute snapshots, apply/cancel/compensation events, and conflicts. Ensure sensitive product data remains scoped to the authenticated Own PIM operator. Do not run build/test/check/audit/verification.
 - **Validation:** No build, compile, test, lint, audit, check, verification, CI/workflow or runtime execution was performed. Status remains CODE_WRITTEN_NOT_TESTED.
+
+
+## 123. Own PIM combined import audit export
+
+- **Updated at:** 2026-12-31 17:22 +06:00 (Asia/Dhaka)
+- **Status:** CODE_WRITTEN_NOT_TESTED
+- **Phase/Epic:** Own Business only — PIM / import audit and compensation evidence.
+- **Blueprint alignment:** Bulk import rollback plan, row-level errors, audit history and governed data export.
+- **Implemented in this batch:**
+  - Exposed per-row before/after attribute snapshots and compensation timestamp in the Android import row model.
+  - Added a full audit CSV export alongside the existing concise row-level result export.
+  - Combined export includes job metadata/status/archive details, saved header mapping, per-row identity resolution and candidates, row status/errors, before/after values, compensation state/timestamp, and immutable event timeline.
+  - Export is generated from the creator-scoped Own PIM job data already loaded by the authenticated repository; no broad cross-business export path was introduced.
+  - Registered the full audit export action in the Own PIM screen contract.
+- **Changed/created files:**
+  - `app/src/main/java/com/mmbazaar/admin/feature/ownbusiness/products/domain/OwnProductPim.kt`
+  - `app/src/main/java/com/mmbazaar/admin/feature/ownbusiness/products/data/SupabaseOwnProductRepository.kt`
+  - `app/src/main/java/com/mmbazaar/admin/feature/ownbusiness/products/presentation/OwnProductPimView.kt`
+  - `app/src/main/java/com/mmbazaar/admin/core/navigation/AdminScreenContractRegistry.kt`
+  - `docs/AGENT_PROGRESS_AND_HANDOFF_BN.md`
+- **Commits:** `5cc7255aca15894c29b859182b3246a9081934a6`, `c0954369eb1adb897f3d6b6f9ea0d5db878fab60`, `f3edb62ddd633e0b071bcd08f526eb699c10f95f`, `557211994d1d0e8b1740ac44c9aebbf80329dbc2`
+- **UI/UX status:** PARTIAL_UI_UX. Operator can download a compact row report or a combined audit report containing mapping, identity, before/after, compensation and event history.
+- **Remaining work:** Add search/filter to the category-scoped product correction picker; expose audit export through a persistent job-detail screen; implement product duplicate/merge workflow from Blueprint PIM 3.12; no retention expiry is enabled.
+- **Blockers / approvals:** Export includes PIM attribute snapshots and therefore remains creator-scoped and permission-gated. No production import or export was executed.
+- **Next single task:** Improve the unresolved-row product picker with searchable category-scoped results and clearer candidate matching, keeping server-side Own/category/active validation authoritative. Do not run build/test/check/audit/verification.
+- **Validation:** No build, compile, test, lint, audit, check, verification, CI/workflow or runtime execution was performed. Status remains CODE_WRITTEN_NOT_TESTED.
