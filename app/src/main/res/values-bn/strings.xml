@@ -819,4 +819,37 @@
     <string name="own_order_detail_refund_line">Refund %1$s • %2$s / %3$s • %4$s\nReference: %5$s</string>
     <string name="own_order_detail_status_transition">অবস্থা → %1$s</string>
 
+    <string name="common_save">সংরক্ষণ করুন</string>
+    <string name="common_confirm">নিশ্চিত করুন</string>
+    <string name="own_order_detail_customer_delivery">গ্রাহক ও ডেলিভারি</string>
+    <string name="own_order_detail_products_snapshot">অর্ডারের পণ্য ও অপরিবর্তনীয় মূল্য snapshot</string>
+    <string name="own_order_detail_financial_summary">অর্থের সারাংশ</string>
+    <string name="own_order_detail_cancellation_recovery">অর্ডার বাতিলের পুনরুদ্ধার তথ্য</string>
+    <string name="own_order_detail_lifecycle">অর্ডারের ধাপ ও ইতিহাস</string>
+    <string name="own_order_detail_fulfilment">পণ্য সংগ্রহ, প্যাকিং ও মান নিয়ন্ত্রণ</string>
+    <string name="own_order_detail_shipment">শিপমেন্ট ও dispatch</string>
+    <string name="own_order_detail_stock_recovery">ব্যবহৃত স্টক পুনরুদ্ধার ও ফেরত গ্রহণ</string>
+    <string name="own_order_detail_returns_refunds">গ্রাহকের ফেরত ও refund</string>
+    <string name="own_order_detail_collection_reconciliation">প্রকৃত আদায় ও refund reconciliation</string>
+    <string name="own_order_detail_operations">অপারেশন</string>
+    <string name="own_order_detail_create_reservation">Reservation তৈরি করুন</string>
+    <string name="own_order_detail_consume">স্টক ব্যবহার করুন</string>
+    <string name="own_order_detail_save_return">Return intake সংরক্ষণ করুন</string>
+    <string name="own_order_detail_save_qc">QC সংরক্ষণ করুন</string>
+    <string name="own_order_detail_save_collection">Collection ledger-এ সংরক্ষণ করুন</string>
+    <string name="own_order_detail_save_stock_receipt">স্টক গ্রহণ ও QC সংরক্ষণ করুন</string>
+    <string name="own_order_detail_confirm_cancel">অর্ডার বাতিল নিশ্চিত করুন</string>
+    <string name="own_order_detail_save_attempt">ডেলিভারি attempt সংরক্ষণ করুন</string>
+    <string name="own_order_detail_dispatch">Dispatch করুন</string>
+    <string name="own_order_detail_assign_shipment_title">Shipment assignment</string>
+    <string name="own_order_detail_update_shipment_title">Shipment assignment হালনাগাদ</string>
+    <string name="own_order_detail_return_evidence_hint">Return evidence reference (ঐচ্ছিক)</string>
+    <string name="own_order_detail_actual_amount_hint">বাস্তবে পাওয়া amount (৳)</string>
+    <string name="own_order_detail_payment_method_hint">Payment method (cash / bank / wallet ইত্যাদি)</string>
+    <string name="own_order_detail_transaction_reference_hint">প্রকৃত transaction reference (ঐচ্ছিক)</string>
+    <string name="own_order_detail_collection_note_hint">Collection note (ঐচ্ছিক)</string>
+    <string name="own_order_detail_qc_note_hint">QC note (ঐচ্ছিক)</string>
+    <string name="own_order_detail_cancellation_reason_hint">বাতিলের কারণ (আবশ্যক)</string>
+    <string name="own_order_detail_dispatch_evidence_hint">Dispatch evidence reference (ঐচ্ছিক)</string>
+    <string name="own_order_detail_pick_note_hint">Pick note (ঐচ্ছিক)</string>
 </resources>
