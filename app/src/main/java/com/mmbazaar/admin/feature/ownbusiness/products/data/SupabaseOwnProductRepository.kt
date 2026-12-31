@@ -20,6 +20,7 @@ import com.mmbazaar.admin.feature.ownbusiness.products.domain.OwnProductAttribut
 import com.mmbazaar.admin.feature.ownbusiness.products.domain.OwnProductPimCompleteness
 import com.mmbazaar.admin.feature.ownbusiness.products.domain.OwnProductPimTemplateImpact
 import com.mmbazaar.admin.feature.ownbusiness.products.domain.OwnProductPimIncompleteProduct
+import com.mmbazaar.admin.feature.ownbusiness.products.domain.OwnProductPimCompletenessHistoryEntry
 import com.mmbazaar.admin.feature.ownbusiness.products.domain.OwnProductMediaScanEvent
 import com.mmbazaar.admin.feature.ownbusiness.products.domain.OwnProductPimSnapshot
 import com.mmbazaar.admin.feature.ownbusiness.products.domain.OwnProductPimPolicy
@@ -302,7 +303,26 @@ class SupabaseOwnProductRepository(
                 }
             }
         } else emptyList()
-        return OwnProductPimSnapshot(definitions, values, media, assets, scanEvents, template, completeness, templates)
+        val completenessHistoryResponse = gateway.executeAuthenticated(AuthenticatedSupabaseRequest(
+            method = "POST", pathAndQuery = LIST_OWN_PIM_COMPLETENESS_HISTORY_RPC_PATH,
+            body = org.json.JSONObject().put("p_product_id", productId).toString()
+        ))
+        requireSuccess(completenessHistoryResponse.statusCode)
+        val completenessRows = JSONArray(completenessHistoryResponse.body)
+        val completenessHistory = buildList {
+            for (i in 0 until completenessRows.length()) {
+                val row = completenessRows.getJSONObject(i)
+                val missing = row.optJSONArray("missing_attribute_ids") ?: JSONArray()
+                add(OwnProductPimCompletenessHistoryEntry(
+                    id = row.optLong("id"), templateVersion = row.optInt("template_version"),
+                    requiredCount = row.optInt("required_count"), completedCount = row.optInt("completed_count"),
+                    missingAttributeIds = buildList { for (j in 0 until missing.length()) add(missing.optString(j)) },
+                    completenessPercent = row.optDouble("completeness_percent").toInt(),
+                    evaluatedAt = row.optString("evaluated_at")
+                ))
+            }
+        }
+        return OwnProductPimSnapshot(definitions, values, media, assets, scanEvents, template, completeness, templates, completenessHistory)
     }
 
     override suspend fun saveAttributeDefinition(
@@ -675,6 +695,7 @@ class SupabaseOwnProductRepository(
         const val LIST_OWN_PRODUCT_MEDIA_ASSETS_RPC_PATH = "/rest/v1/rpc/admin_list_own_product_media_assets"
         const val LIST_OWN_PRODUCT_MEDIA_SCAN_EVENTS_RPC_PATH = "/rest/v1/rpc/admin_list_own_product_media_scan_events"
         const val GET_OWN_PIM_OVERVIEW_RPC_PATH = "/rest/v1/rpc/admin_get_own_product_pim_overview"
+        const val LIST_OWN_PIM_COMPLETENESS_HISTORY_RPC_PATH = "/rest/v1/rpc/admin_list_own_product_pim_completeness_history"
         const val SAVE_OWN_PIM_TEMPLATE_RPC_PATH = "/rest/v1/rpc/admin_upsert_own_product_attribute_template_v2"
         const val LIST_OWN_PIM_ATTRIBUTE_DEFINITIONS_RPC_PATH = "/rest/v1/rpc/admin_list_own_pim_attribute_definitions"
         const val LIST_OWN_PIM_TEMPLATES_RPC_PATH = "/rest/v1/rpc/admin_list_own_pim_attribute_templates"
