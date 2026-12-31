@@ -3078,3 +3078,15 @@ Blueprint-এ থাকা অন্য feature-ও বাধ্যতামূ�
 - **Execution restriction:** সরাসরি main branch; no new branch/PR; no build/test/compile/lint/audit/check/verification/runtime execution।
 - **Note:** এই section governance/handoff update; এটি কোনো application feature implementation বা validation সম্পন্ন হয়েছে বলে দাবি করে না।
 
+
+
+### 101.4 এই governance setup-এর GitHub পরিবর্তন
+
+- `docs/MM_BAZAAR_MASTER_BLUEPRINT_BN.md`-এ Section 0-এর অধীনে Feature/Function-level Independence-এর authoritative product/architecture rule যুক্ত হয়েছে।
+  - Commit: `16d92e2f2810948d5b48fb8ee22103673a0c7e5e`
+- `PROJECT_GUIDE.md`-এ Section 15 যোগ হয়েছে: feature-level isolation, Own Business-এর অতিরিক্ত independence guarantee, shared code বনাম shared state, retrofit-first phase sequence, feature batch contract এবং policy safety।
+  - Latest commit: `e0984b4d7a8df2a42b667cf1561eba040d44f98d`
+- এই Progress/Handoff file-এ Section 101 যোগ হয়েছে এবং baseline/current phase retrofit-first governance-এর সঙ্গে সামঞ্জস্য করা হয়েছে।
+  - Latest commit before this note: `940a1e438caf5250895753f683fa9aa1a5a323e4`
+- **Implementation scope:** এই batch-এ কেবল authoritative documentation ও agent handoff configuration পরিবর্তন হয়েছে; Android/Supabase application feature code পরিবর্তন হয়নি।
+- **Validation:** কোনো build, compile, test, lint, audit, check, verification, CI/workflow বা runtime execution করা হয়নি।
