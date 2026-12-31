@@ -189,6 +189,31 @@ class SupabaseOwnCustomerRepository(
         return OwnSupportTicketDetail(mapTicket(row), events, messages, row.optString("sla_state"))
     }
 
+    override suspend fun recordCustomerFeedback(
+        customerKey: String, rating: Int, comment: String, source: String, orderId: String, productId: String
+    ): String = scalar("/rest/v1/rpc/admin_record_own_customer_feedback", JSONObject()
+        .put("p_customer_key", customerKey).put("p_rating", rating).put("p_comment", comment.trim())
+        .put("p_source", source).put("p_order_id", orderId.trim()).put("p_product_id", productId.trim()))
+
+    override suspend fun reviewCustomerFeedback(id: String, approve: Boolean, reason: String) {
+        rpc("/rest/v1/rpc/admin_review_own_customer_feedback", JSONObject()
+            .put("p_feedback_id", id).put("p_approve", approve).put("p_reason", reason.trim()))
+    }
+
+    override suspend fun fetchCustomerFeedback(status: String): List<OwnCustomerFeedback> {
+        val rows = JSONArray(rpc("/rest/v1/rpc/admin_get_own_customer_feedback", JSONObject().put("p_status", status)))
+        return buildList {
+            for (i in 0 until rows.length()) {
+                val row = rows.optJSONObject(i) ?: continue
+                add(OwnCustomerFeedback(
+                    row.optString("id"), row.optString("customer_key"), row.optString("order_id"),
+                    row.optString("product_id"), row.optInt("rating"), row.optString("comment"),
+                    row.optString("source"), row.optString("status"), row.optString("created_at")
+                ))
+            }
+        }
+    }
+
     override suspend fun escalateSupportTicket(id: String, reason: String) {
         rpc("/rest/v1/rpc/admin_escalate_own_support_ticket",
             JSONObject().put("p_ticket_id", id).put("p_reason", reason.trim()))
