@@ -1,0 +1,134 @@
+package com.mmbazaar.admin.feature.ownbusiness.purchases.presentation
+
+import com.mmbazaar.admin.core.auth.SupabaseHttpException
+import com.mmbazaar.admin.feature.ownbusiness.products.domain.OwnProduct
+import com.mmbazaar.admin.feature.ownbusiness.products.domain.OwnProductDirectory
+import com.mmbazaar.admin.feature.ownbusiness.purchases.domain.*
+import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.launch
+
+data class OwnProcurementState(
+    val loading: Boolean = false,
+    val saving: Boolean = false,
+    val permissionDenied: Boolean = false,
+    val overview: OwnProcurementOverview? = null,
+    val vendors: List<OwnProcurementVendor> = emptyList(),
+    val products: List<OwnProduct> = emptyList(),
+    val error: String? = null,
+    val success: String? = null
+)
+
+class OwnProcurementController(
+    private val repository: OwnProcurementRepository,
+    private val productDirectory: OwnProductDirectory,
+    private val scope: CoroutineScope
+) {
+    private val mutableState = MutableStateFlow(OwnProcurementState())
+    val state: StateFlow<OwnProcurementState> = mutableState.asStateFlow()
+
+    fun load() {
+        if (mutableState.value.loading || mutableState.value.saving) return
+        mutableState.value = mutableState.value.copy(loading = true, error = null, success = null)
+        scope.launch {
+            try {
+                val overview = repository.fetchOverview()
+                val vendors = repository.fetchVendors()
+                val products = productDirectory.fetchProducts()
+                mutableState.value = mutableState.value.copy(
+                    loading = false, overview = overview, vendors = vendors, products = products,
+                    permissionDenied = false, error = null
+                )
+            } catch (cancelled: CancellationException) {
+                mutableState.value = mutableState.value.copy(loading = false)
+                throw cancelled
+            } catch (failure: Exception) {
+                mutableState.value = mutableState.value.copy(
+                    loading = false,
+                    permissionDenied = failure is SupabaseHttpException && failure.statusCode in 401..403,
+                    error = failure.message ?: "Procurement তথ্য লোড করা যায়নি।"
+                )
+            }
+        }
+    }
+
+    fun saveVendor(draft: OwnProcurementVendorDraft) = mutate("সরবরাহকারীর তথ্য সংরক্ষিত হয়েছে।") {
+        require(draft.legalName.isNotBlank()) { "সরবরাহকারীর নাম লিখুন।" }
+        require(draft.paymentTermsDays in 0..365 && draft.leadTimeDays in 0..365) {
+            "Payment terms ও lead time ০ থেকে ৩৬৫ দিনের মধ্যে হতে হবে।"
+        }
+        require(draft.minimumOrderValue >= java.math.BigDecimal.ZERO) { "Minimum order value ঋণাত্মক হতে পারবে না।" }
+        repository.saveVendor(draft)
+    }
+
+    fun createRequisition(input: OwnProcurementRequisitionInput) = mutate("Purchase requisition জমা হয়েছে।") {
+        require(input.lines.isNotEmpty()) { "কমপক্ষে একটি পণ্য নির্বাচন করুন।" }
+        input.lines.forEach { line ->
+            require(state.value.products.any { it.id == line.productId }) { "শুধু Own Business-এর পণ্য requisition করা যাবে।" }
+            require(line.quantity > 0) { "ক্রয়ের পরিমাণ শূন্যের বেশি হতে হবে।" }
+        }
+        repository.createRequisition(input)
+    }
+
+    fun reviewRequisition(id: String, approved: Boolean, lines: List<OwnProcurementLineInput>, note: String) =
+        mutate(if (approved) "Requisition অনুমোদিত হয়েছে।" else "Requisition প্রত্যাখ্যান করা হয়েছে।") {
+            require(id.isNotBlank())
+            repository.reviewRequisition(id, approved, lines, note)
+            id
+        }
+
+    fun issuePurchaseOrder(input: OwnProcurementOrderInput) = mutate("Purchase Order ইস্যু হয়েছে।") {
+        require(input.lines.isNotEmpty())
+        require(input.lines.all { it.unitCost != null && it.unitCost >= java.math.BigDecimal.ZERO && it.quantity > 0 })
+        repository.issuePurchaseOrder(input)
+    }
+
+    fun receivePurchaseOrder(
+        id: String, lines: List<OwnProcurementReceiptLineInput>, deliveryReference: String, note: String
+    ) = mutate("Goods Receipt Note তৈরি হয়েছে। পণ্য এখনো inspection pending।") {
+        require(lines.isNotEmpty() && lines.all { it.receivedQuantity > 0 })
+        repository.receivePurchaseOrder(id, lines, deliveryReference, note)
+    }
+
+    fun inspectReceipt(id: String, lines: List<OwnProcurementInspectionLineInput>, note: String) =
+        mutate("Goods inspection সম্পন্ন হয়েছে। Accepted quantity Own stock-এ যোগ হয়েছে।") {
+            require(lines.isNotEmpty())
+            lines.forEach {
+                require(it.acceptedQuantity >= 0 && it.rejectedQuantity >= 0)
+                require(it.acceptedQuantity + it.rejectedQuantity > 0)
+            }
+            repository.inspectReceipt(id, lines, note)
+            id
+        }
+
+    fun registerInvoice(input: OwnSupplierInvoiceInput) = mutate("Supplier invoice সংরক্ষিত হয়েছে; match status review করুন।") {
+        require(input.invoiceNumber.isNotBlank()) { "Invoice number লিখুন।" }
+        require(input.lines.isNotEmpty())
+        require(input.freightCost >= java.math.BigDecimal.ZERO && input.taxAmount >= java.math.BigDecimal.ZERO)
+        repository.registerSupplierInvoice(input)
+    }
+
+    private fun mutate(successMessage: String, operation: suspend () -> String) {
+        if (mutableState.value.loading || mutableState.value.saving) return
+        mutableState.value = mutableState.value.copy(saving = true, error = null, success = null)
+        scope.launch {
+            try {
+                operation()
+                mutableState.value = mutableState.value.copy(saving = false, success = successMessage)
+                load()
+            } catch (cancelled: CancellationException) {
+                mutableState.value = mutableState.value.copy(saving = false)
+                throw cancelled
+            } catch (failure: Exception) {
+                mutableState.value = mutableState.value.copy(
+                    saving = false,
+                    permissionDenied = failure is SupabaseHttpException && failure.statusCode in 401..403,
+                    error = failure.message ?: "Procurement operation সম্পন্ন হয়নি।"
+                )
+            }
+        }
+    }
+}
