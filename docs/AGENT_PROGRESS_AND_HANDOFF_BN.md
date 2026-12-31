@@ -5511,3 +5511,27 @@ Build/test/compile/lint/audit/check/verification/runtime execution নিষি�
 - **Blockers:** None.
 - **Next single task:** Localize export reason dialog and the remaining Own Reports audit/cleanup diagnostic copy, including timestamp presentation, without translating or modifying immutable user-entered reason text, IDs, hashes or raw unknown enum values.
 - **Validation:** No build, compile, test, lint, audit, check, verification, CI/workflow or runtime execution was performed.
+
+## 179. Own Reports export reason form and audit timestamp presentation
+
+- **Updated at:** 2026-12-31 23:59 +06:00 (Asia/Dhaka)
+- **Status:** CODE_WRITTEN_NOT_TESTED
+- **Phase/Epic:** Own Business / Reports & Analytics / Export and Cleanup Audit UX.
+- **Blueprint alignment:** Master Blueprint Sections 18 and 19.12–19.13 — export history, delivery log, generation timestamps and source lineage; Section 36.17–36.18 — form validation and actionable UI states.
+- **Implemented in this batch:**
+  - Reworked the export-reason dialog with a visible field label, live character counter, multi-line sentence-capitalized input and inline 3–500 character validation.
+  - Kept the dialog open and preserved the entered reason when validation fails; valid user-entered reason text is passed unchanged to the existing export action and remains immutable audit content.
+  - Added a shared audit timestamp presentation helper for ISO instant, offset timestamp, local timestamp and date-only values. Recognized timestamps are rendered in the device locale/timezone; unparseable source values remain visible unchanged instead of being discarded.
+  - Applied the timestamp presentation to export audit events, delivery creation/expiry, cleanup history, cleanup worker health, cleanup alerts/acknowledgements, cleanup-run details and structured diagnostic last-completed time.
+  - Localized known cleanup diagnostic reason values through the existing reason-label mapping while preserving unknown values, error codes/messages, actor suffixes, IDs, object paths and SHA-256 evidence.
+  - Added English and Bengali export reason label/counter resources.
+- **Changed files:**
+  - `app/src/main/java/com/mmbazaar/admin/feature/ownbusiness/reports/presentation/OwnReportsView.kt`
+  - `app/src/main/res/values/strings.xml`
+  - `app/src/main/res/values-bn/strings.xml`
+  - `docs/AGENT_PROGRESS_AND_HANDOFF_BN.md`
+- **Commit SHAs:** b1587c756f755062052b95498d3c488ca05bf23a, 5226868d92e6465e5da5f591b03fb2d860b0b9c8, 75b94605d84e20cc3b726d738f9edf1049b342f3.
+- **UI/UX status:** CODE_WRITTEN_NOT_TESTED. Export reason input and timestamp presentation code are updated; visual/runtime behavior was not checked.
+- **Blockers:** None.
+- **Next single task:** Add contextual retry actions for failed export audit, delivery history and cleanup history loads, preserving the selected export ID and existing immutable history semantics.
+- **Validation:** No build, compile, test, lint, audit, check, verification, CI/workflow or runtime execution was performed.
