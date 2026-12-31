@@ -266,11 +266,11 @@ class OwnReportsView(
                     context.getString(
                         R.string.own_reports_export_history_entry,
                         reportTypeLabel(event.reportType),
-                        formatAuditDate(event.fromDate),
-                        formatAuditDate(event.toDate),
+                        formatAuditTimestamp(event.fromDate),
+                        formatAuditTimestamp(event.toDate),
                         event.csvRowCount,
                         event.actorId.takeLast(8),
-                        formatAuditTimestamp(formatAuditTimestamp(event.createdAt))
+                        formatAuditTimestamp(event.createdAt)
                     ) + "\n" +
                         context.getString(R.string.own_reports_export_history_reason, event.reason) + "\n" +
                         context.getString(R.string.own_reports_export_history_hash, event.contentSha256.take(12))
