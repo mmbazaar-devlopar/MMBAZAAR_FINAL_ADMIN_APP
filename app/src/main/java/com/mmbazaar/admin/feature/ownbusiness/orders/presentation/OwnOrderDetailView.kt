@@ -147,41 +147,41 @@ class OwnOrderDetailView(
                     line(item.productTitle, "× ${item.quantity}")
                     line(context.getString(R.string.own_order_detail_unit_price), money(item.unitPrice))
                     line(context.getString(R.string.own_order_detail_line_total), money(item.lineTotal))
-                    line("Product reference", item.productId)
+                    line(context.getString(R.string.own_order_detail_label_product_reference), item.productId)
                 }
             }
         }
 
         section(context.getString(R.string.own_order_detail_financial_summary))
         cardSection {
-            line("Subtotal", money(detail.subtotal))
-            line("Discount", money(detail.discount))
-            line("Tax", money(detail.tax))
-            line("Delivery charge", money(detail.deliveryCharge))
-            line("Payable amount", money(detail.payableAmount))
-            line("Order total snapshot", money(detail.totalAmount))
-            line("Payment method", detail.paymentMethod)
-            line("Payment collection", "এই detail view-তে collection নিশ্চিত করা হয় না")
+            line(context.getString(R.string.own_order_detail_label_subtotal), money(detail.subtotal))
+            line(context.getString(R.string.own_order_detail_label_discount), money(detail.discount))
+            line(context.getString(R.string.own_order_detail_label_tax), money(detail.tax))
+            line(context.getString(R.string.own_order_detail_label_delivery_charge), money(detail.deliveryCharge))
+            line(context.getString(R.string.own_order_detail_label_payable), money(detail.payableAmount))
+            line(context.getString(R.string.own_order_detail_label_order_total_snapshot), money(detail.totalAmount))
+            line(context.getString(R.string.own_order_detail_label_payment_method), detail.paymentMethod)
+            line(context.getString(R.string.own_order_detail_label_payment_collection), context.getString(R.string.own_order_detail_payment_not_confirmed))
         }
 
         if (detail.cancellation.cancelled) {
             section(context.getString(R.string.own_order_detail_cancellation_recovery))
             cardSection {
-                line("Cancelled from", detail.cancellation.fromStatus)
-                line("Reason", detail.cancellation.reason)
-                line("Released reservations", detail.cancellation.releasedReservationCount.toString())
-                line("Expired reservations", detail.cancellation.expiredReservationCount.toString())
-                line("Cancelled at", detail.cancellation.createdAt)
+                line(context.getString(R.string.own_order_detail_label_cancelled_from), detail.cancellation.fromStatus)
+                line(context.getString(R.string.own_order_detail_label_reason), detail.cancellation.reason)
+                line(context.getString(R.string.own_order_detail_label_released_reservations), detail.cancellation.releasedReservationCount.toString())
+                line(context.getString(R.string.own_order_detail_label_expired_reservations), detail.cancellation.expiredReservationCount.toString())
+                line(context.getString(R.string.own_order_detail_label_cancelled_at), detail.cancellation.createdAt)
                 if (detail.cancellation.actorId.isNotBlank()) {
-                    line("Actor", "…${detail.cancellation.actorId.takeLast(6)}")
+                    line(context.getString(R.string.own_order_detail_label_actor), "…${detail.cancellation.actorId.takeLast(6)}")
                 }
             }
         }
 
         section(context.getString(R.string.own_order_detail_lifecycle))
         cardSection {
-            line("Canonical status", detail.lifecycle.status)
-            line("Version", detail.lifecycle.version.toString())
+            line(context.getString(R.string.own_order_detail_label_canonical_status), detail.lifecycle.status)
+            line(context.getString(R.string.own_order_detail_label_version), detail.lifecycle.version.toString())
             detail.lifecycle.events.forEach { event ->
                 line(
                     "${event.fromStatus.ifBlank { "শুরু" }} → ${event.toStatus} • v${event.version}",
@@ -191,7 +191,7 @@ class OwnOrderDetailView(
             }
         }
 
-        section("Stock reservation ও availability")
+        section(context.getString(R.string.own_order_detail_section_stock_reservation))
         if (detail.stock.stock.isEmpty()) {
             content.addView(text(context.getString(R.string.own_order_detail_no_stock_projection), 12f, MUTED), spaced())
         } else {
@@ -223,8 +223,8 @@ class OwnOrderDetailView(
         val fulfilment = detail.fulfilment
         val fulfilmentBusy = state.fulfilmentActionOrderId == orderId
         val canEditFulfilment = !fulfilmentBusy && detail.lifecycle.status == "processing"
-        lineInline("Workflow phase", fulfilment.phase)
-        lineInline("Fulfilment version", fulfilment.version.toString())
+        lineInline(context.getString(R.string.own_order_detail_label_workflow_phase), fulfilment.phase)
+        lineInline(context.getString(R.string.own_order_detail_label_fulfilment_version), fulfilment.version.toString())
         if (fulfilment.phase == "not_started") {
             content.addView(button(context.getString(R.string.own_order_detail_start_picking)) {
                 actions.startPicking(orderId)
@@ -241,8 +241,8 @@ class OwnOrderDetailView(
             fulfilment.items.forEach { item ->
                 cardSection {
                     line(item.productTitle, "Ordered ${item.expectedQuantity} • Picked ${item.pickedQuantity}")
-                    line("QC", item.qcStatus)
-                    if (item.qcNote.isNotBlank()) line("QC note", item.qcNote)
+                    line(context.getString(R.string.own_order_detail_label_qc), item.qcStatus)
+                    if (item.qcNote.isNotBlank()) line(context.getString(R.string.own_order_detail_label_qc_note), item.qcNote)
                     addView(button(context.getString(R.string.own_order_detail_update_picked)) {
                         requestPickedQuantity(item.orderItemId, item.pickedQuantity)
                     }.apply { isEnabled = canEditFulfilment && fulfilment.phase in listOf("picking", "packing", "qc_failed") })
@@ -305,7 +305,7 @@ class OwnOrderDetailView(
             }
             else -> {
                 cardSection {
-                    line("Carrier", "${shipment.carrierName} • ${shipment.carrierType}")
+                    line(context.getString(R.string.own_order_detail_label_carrier), "${shipment.carrierName} • ${shipment.carrierType}")
                     if (shipment.carrierContact.isNotBlank()) line(context.getString(R.string.own_order_detail_carrier_contact_label), shipment.carrierContact)
                     if (shipment.trackingReference.isNotBlank()) line(context.getString(R.string.own_order_detail_tracking_reference_label), shipment.trackingReference)
                     if (shipment.trackingUrl.isNotBlank()) line(context.getString(R.string.own_order_detail_tracking_url_label), shipment.trackingUrl)
@@ -510,7 +510,7 @@ class OwnOrderDetailView(
                         line("Collection #${collection.collectionId}", money(collection.amountCollected))
                         line("Method / channel / received", "${collection.method} • ${collection.paymentChannel.ifBlank { "Unclassified" }} • ${collection.receivedAt}")
                         if (collection.transactionReference.isNotBlank()) {
-                            line("Actual transaction reference", collection.transactionReference)
+                            line(context.getString(R.string.own_order_detail_label_transaction_reference), collection.transactionReference)
                         }
                         line(context.getString(R.string.own_order_detail_refunded), money(collection.refundedAmount))
                         line(context.getString(R.string.own_order_detail_refundable_balance), money(collection.refundableBalance))
@@ -591,8 +591,8 @@ class OwnOrderDetailView(
         nextStatuses.forEach { next ->
             content.addView(button(context.getString(R.string.own_order_detail_status_transition, next.replaceFirstChar { it.uppercase() })) {
                 requestReason(
-                    "Order status পরিবর্তন",
-                    "এই transition-এর কারণ"
+                    context.getString(R.string.own_order_detail_status_transition_title),
+                    context.getString(R.string.own_order_detail_status_transition_reason)
                 ) { actions.transitionStatus(orderId, next, it) }
             }.apply { isEnabled = !busy })
         }
@@ -632,7 +632,7 @@ class OwnOrderDetailView(
         panel.addView(evidence, spaced())
         val scroll = ScrollView(context).apply { addView(panel) }
         AlertDialog.Builder(context)
-            .setTitle("Own customer return intake")
+            .setTitle(context.getString(R.string.own_order_detail_return_title))
             .setMessage(context.getString(R.string.own_order_detail_return_policy))
             .setView(scroll)
             .setNegativeButton(context.getString(R.string.common_cancel), null)
@@ -689,7 +689,7 @@ class OwnOrderDetailView(
                 )
                 setSelection(1)
             }
-            val reason = EditText(context).apply { hint = "QC reason (আবশ্যক)" }
+            val reason = EditText(context).apply { hint = context.getString(R.string.own_order_detail_qc_reason_hint) }
             panel.addView(text(
                 context.getString(R.string.own_order_detail_return_line_format, line.productTitle, line.returnedQuantity),
                 12f, INK, true
@@ -796,7 +796,7 @@ class OwnOrderDetailView(
             .setMessage(context.getString(R.string.own_order_detail_refund_message))
             .setView(panel)
             .setNegativeButton(context.getString(R.string.common_cancel), null)
-            .setPositiveButton("Actual refund ledger-এ সংরক্ষণ") { _, _ ->
+            .setPositiveButton(context.getString(R.string.own_order_detail_save_actual_refund)) { _, _ ->
                 val value = runCatching {
                     java.math.BigDecimal(amount.text?.toString()?.trim().orEmpty())
                 }.getOrNull()
@@ -885,11 +885,11 @@ class OwnOrderDetailView(
             RecoveryEditor(link.consumptionLinkId, received, accepted, condition, note)
         }
         val reason = EditText(context).apply {
-            hint = "Receiving / QC reason (আবশ্যক)"
+            hint = context.getString(R.string.own_order_detail_receiving_qc_reason_hint)
             minLines = 2
         }
         val evidence = EditText(context).apply {
-            hint = if (source in listOf("return_to_origin", "customer_return")) "Return evidence reference (আবশ্যক)" else "Evidence reference (ঐচ্ছিক)"
+            hint = context.getString(if (source in listOf("return_to_origin", "customer_return")) R.string.own_order_detail_return_evidence_required else R.string.own_order_detail_evidence_optional)
         }
         panel.addView(text(
             context.getString(R.string.own_order_detail_stock_return_note),
@@ -900,7 +900,7 @@ class OwnOrderDetailView(
         val scroll = ScrollView(context).apply { addView(panel) }
         AlertDialog.Builder(context)
             .setTitle(context.getString(R.string.own_order_detail_stock_receiving_title))
-            .setMessage("Source: $source. Evidence reference আগে থেকে authorized storage-এ থাকা file/path নির্দেশ করবে; এখানে file upload হয় না।")
+            .setMessage(context.getString(R.string.own_order_detail_stock_recovery_source_message, source))
             .setView(scroll)
             .setNegativeButton(context.getString(R.string.common_cancel), null)
             .setPositiveButton(context.getString(R.string.own_order_detail_save_stock_receipt)) { _, _ ->
@@ -1072,7 +1072,7 @@ class OwnOrderDetailView(
             setPadding(dp(8), dp(4), dp(8), dp(4))
         }
         val reason = EditText(context).apply {
-            hint = "Dispatch reason"
+            hint = context.getString(R.string.own_order_detail_dispatch_reason_hint)
             minLines = 2
         }
         val evidence = EditText(context).apply {
@@ -1111,7 +1111,7 @@ class OwnOrderDetailView(
             setPadding(dp(8), dp(4), dp(8), dp(4))
         }
         val quantity = EditText(context).apply {
-            hint = "Picked quantity"
+            hint = context.getString(R.string.own_order_detail_picked_quantity_hint)
             inputType = android.text.InputType.TYPE_CLASS_NUMBER
             setText(currentQuantity.toString())
         }
