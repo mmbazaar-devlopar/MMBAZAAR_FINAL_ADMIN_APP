@@ -4,6 +4,12 @@ create extension if not exists pgcrypto with schema extensions;
 alter table private.own_reports_export_events
   add column if not exists csv_content text;
 
+-- Disable the legacy client-hash audit RPC; all new exports must be server-generated.
+revoke all on function private.admin_create_own_reports_export_audit(uuid,text,date,date,text,text,integer)
+from public,anon,authenticated;
+revoke all on function public.admin_create_own_reports_export_audit(uuid,text,date,date,text,text,integer)
+from public,anon,authenticated;
+
 create or replace function private.own_reports_csv_cell(p_value text)
 returns text language sql immutable
 set search_path=pg_catalog,pg_temp
