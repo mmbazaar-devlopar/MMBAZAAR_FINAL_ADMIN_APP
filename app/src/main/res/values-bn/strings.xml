@@ -2066,4 +2066,13 @@ SLA: %5$s • Escalation L%6$d • সংস্করণ %7$d
     <string name="own_reports_return_restock_receipts">Return stock-recovery receipt: %1$dটি</string>
     <string name="own_reports_return_restock_units">স্টকে ফেরত যোগ হওয়া accepted return ইউনিট: %1$dটি</string>
     <string name="own_reports_returns_note">Return intake, QC, refund ও stock recovery তাদের নিজস্ব event timestamp ব্যবহার করে। Refund amount শুধু প্রকৃত customer collection-এর সঙ্গে linked recorded refund থেকে আসে; QC accepted quantity স্বয়ংক্রিয়ভাবে restocked stock ধরা হয় না।</string>
+    <string name="own_reports_export_csv">Audit-সহ CSV export</string>
+    <string name="own_reports_export_loading">CSV প্রস্তুত ও audit করা হচ্ছে…</string>
+    <string name="own_reports_export_reason_title">রিপোর্ট export-এর কারণ</string>
+    <string name="own_reports_export_reason_hint">ব্যবসায়িক কারণ লিখুন (৩–৫০০ অক্ষর)</string>
+    <string name="own_reports_export_reason_required">Export reason ৩–৫০০ অক্ষরের মধ্যে হতে হবে।</string>
+    <string name="own_reports_export_error">Export ব্যর্থ: %1$s</string>
+    <string name="own_reports_share_chooser">Audit করা Own Business report শেয়ার করুন</string>
+    <string name="own_reports_export_share_failed">Audit রেকর্ড হয়েছে, কিন্তু CSV file শেয়ার করা যায়নি: %1$s</string>
+    <string name="own_reports_export_audit_recorded">Export audit ID: %1$s</string>
 </resources>
