@@ -1045,7 +1045,11 @@ class SettingsControlCenterActivity : ScopedPreferencesActivity() {
                 startActivity(Intent(this, ResellerBusinessActivity::class.java)
                     .putExtra(ResellerBusinessActivity.EXTRA_OPEN_SCREEN, routeId))
             }
-            Scope.OWN, Scope.SUPPLIER -> return
+            Scope.OWN -> {
+                startActivity(Intent(this, OwnBusinessWorkspaceActivity::class.java)
+                    .putExtra(OwnBusinessWorkspaceActivity.EXTRA_OPEN_SCREEN, routeId))
+            }
+            Scope.SUPPLIER -> return
         }
         finish()
     }
