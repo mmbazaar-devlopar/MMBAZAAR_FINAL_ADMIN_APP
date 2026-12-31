@@ -2887,3 +2887,25 @@ Blueprint-এ থাকা অন্য feature-ও বাধ্যতামূ�
 - **Remaining/blockers:** Cash flow statement, journal attachment/source-document vault, debit/credit note, account reconciliation, audit export, fiscal-year configuration, period close checklist, reversal approval evidence, cost-centre management, full P&L/Balance Sheet drill-down, chart import/export, and resource-based bilingual/accessibility polish. Do not map or auto-post existing operational ledgers until the account mapping and accounting basis are explicitly approved; cash/accrual basis remains unconfigured.
 - **Next single task:** Own Business Customer/CRM & Support: complete customer profile/contact/address/consent/history/timeline, support ticket/SLA/escalation and privacy request workflows using existing customer records and permissions; do not repeat current customer list foundations.
 - **Validation:** No build, compile, test, lint, audit, check, verification, workflow or runtime execution was performed. Status remains CODE_WRITTEN_NOT_TESTED.
+
+
+## 94. Own Customer CRM profile, address book, consent and support ticket foundation
+- **Status:** CODE_WRITTEN_NOT_TESTED
+- **Timestamp:** 2026-12-31 (Asia/Dhaka)
+- **Phase/Epic:** P1 — Own Business / Blueprint Section 6.4 Customer service.
+- **কাজ:** Existing read-only Own customer contact projection অক্ষুণ্ণ রেখে customer_key-ভিত্তিক Own-only CRM profile, address book/default address, append-only communication consent/revocation, Own order history timeline, support ticket create/list/detail/status update, assignment/SLA target storage এবং audit event backend যুক্ত হয়েছে। Android customer screen-এ profile edit, address add/archive, explicit consent grant/revoke, support ticket create/detail/status update UI/controller/repository integration যুক্ত হয়েছে। Customer identity আগের projection-এর একই user:/phone:/order: key থেকে derive হয় এবং every CRM action fully Own-owned order history validate করে। Contact verification status unverified/pending/verified রাখা হয়েছে; কোনো OTP বা external verification ছাড়া verified mark করা হয় না। SLA target operator-provided; undocumented SLA duration auto-invent করা হয়নি।
+- **Changed/created files:**
+  - supabase/migrations/20261231142000_own_customer_crm_and_support.sql
+  - supabase/migrations/20261231143000_own_customer_identity_safe_own_order_guard.sql
+  - app/src/main/java/com/mmbazaar/admin/feature/ownbusiness/customers/domain/OwnCustomer.kt
+  - app/src/main/java/com/mmbazaar/admin/feature/ownbusiness/customers/data/SupabaseOwnCustomerRepository.kt
+  - app/src/main/java/com/mmbazaar/admin/feature/ownbusiness/customers/presentation/OwnCustomerController.kt
+  - app/src/main/java/com/mmbazaar/admin/feature/ownbusiness/customers/presentation/OwnCustomerView.kt
+  - app/src/main/java/com/mmbazaar/admin/OwnBusinessWorkspaceActivity.kt
+  - docs/AGENT_PROGRESS_AND_HANDOFF_BN.md
+- **Commits:** 45c01d365e1c20d60311dd0b48855f0ad0592d53; 48a2d042dbe3f96e3bb9c6b704add9cfd7bc8b6e; b487017cfd8c2ff8dcadccb27269ed5eaf175ba5; ef8f04a603ae566de4675630aa88459f1d71c636; 660044fb5609a57cc3d76a79b8ed29ed7dbdb08d; 5d0e7d7523ced10a9ba257e92009c018d8e6a56f; cf86b46b796ac350576d3a57412a1430faf37167; 773eebbf6fe9b52478cffe7bc2b66058736942e8.
+- **Do-not-repeat additions:** Do not recreate Own customer CRM profile/address/consent/support tables, safe customer identity helpers, customer profile/address/consent/ticket RPCs, repository/controller/view actions, or customer order timeline mapping.
+- **Screen/action traceability:** Existing Own customer list and CSV share remain. Customer card opens CRM profile; profile edits, address create/archive, consent grant/revoke, ticket creation, ticket detail and status update are wired. Ticket assignment is preserved during status update. Support events and consent events are append-only.
+- **Remaining/blockers:** Contact verification workflow requires an actual OTP/email provider and verified callback; support SLA policy/targets and escalation workflow; ticket internal/public message thread and verified response templates; customer merge with conflict/audit workflow; privacy access/export/deletion request queue under policy; return/refund case linkage; customer feedback/product review moderation; address/contact duplicate resolution; pagination/filtering/assignment UX; bilingual string resources and responsive/accessibility polish.
+- **Next single task:** Extend Own Customer CRM with privacy access/export/deletion request workflow and support ticket SLA escalation/message history/verified response templates. Deletion must remain a reviewed request and must not erase operational/financial records without an approved retention policy.
+- **Validation:** No build, compile, test, lint, audit, check, verification, workflow or runtime execution was performed. Status remains CODE_WRITTEN_NOT_TESTED.
