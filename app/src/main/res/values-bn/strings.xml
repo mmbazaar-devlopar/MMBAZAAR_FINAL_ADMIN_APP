@@ -1422,4 +1422,12 @@ Collection রেকর্ড: %4$d • Expense রেকর্ড: %5$d • Del
     <string name="own_finance_ui_expense_dialog_title">নতুন ব্যবসায়িক খরচ</string>
     <string name="own_finance_ui_expense_description_required">খরচের বিবরণ লিখুন।</string>
     <string name="own_finance_ui_expense_title_length">বিবরণ সর্বোচ্চ ২৪০ অক্ষর হতে পারবে।</string>
+    <string name="own_finance_ui_channel_cash">নগদ</string>
+    <string name="own_finance_ui_channel_cod_cash">COD নগদ</string>
+    <string name="own_finance_ui_channel_cod_courier">COD কুরিয়ার</string>
+    <string name="own_finance_ui_channel_bank">ব্যাংক</string>
+    <string name="own_finance_ui_channel_mobile_wallet">মোবাইল ওয়ালেট</string>
+    <string name="own_finance_ui_channel_card">কার্ড</string>
+    <string name="own_finance_ui_channel_other">অন্যান্য</string>
+    <string name="own_finance_ui_channel_unclassified">অশ্রেণিবদ্ধ</string>
 </resources>
