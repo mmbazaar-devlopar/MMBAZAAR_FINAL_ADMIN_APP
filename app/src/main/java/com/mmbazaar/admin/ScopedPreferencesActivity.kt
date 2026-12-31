@@ -31,6 +31,19 @@ abstract class ScopedPreferencesActivity : Activity() {
     protected val scopedPalette: AdminDesignTokens.Palette
         get() = ScopedAppPreferencesStore.palette(this, preferencesScopeKey())
 
+    /**
+     * Intent extras are assigned after Activity.attachBaseContext. Multi-scope Settings
+     * uses this hook before super.onCreate so its own locale can replace the Parent fallback.
+     */
+    protected fun applyScopedLocaleOverrideBeforeCreate(scopeKey: String) {
+        val locale = Locale.forLanguageTag(ScopedAppPreferencesStore.read(baseContext, scopeKey).language)
+        val configuration = Configuration(baseContext.resources.configuration).apply {
+            setLocale(locale)
+            setLayoutDirection(locale)
+        }
+        applyOverrideConfiguration(configuration)
+    }
+
     override fun attachBaseContext(newBase: Context) {
         super.attachBaseContext(
             ScopedAppPreferencesStore.localizedContext(newBase, preferencesScopeKey())
