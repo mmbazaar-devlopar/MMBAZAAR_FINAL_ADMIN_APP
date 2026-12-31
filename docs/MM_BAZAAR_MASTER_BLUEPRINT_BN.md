@@ -20,6 +20,21 @@ MM BAZAAR Admin App একটি Parent Admin Application। এর ভিতর
 
 এগুলো tab, role, filter বা shared workspace নয়। প্রতিটির পৃথক Dashboard, Navigation, Product, Category, Order, Customer, Inventory/Stock policy, Pricing, Payment, Finance, Reports, Settings, Roles, Permissions, Business Rules, Workflow এবং Data Ownership থাকবে। কোনো business-এর mutable operational record অন্য business-এর record হিসেবে সরাসরি ব্যবহার করা যাবে না। Cross-app sharing কেবল explicit API/event/integration contract দিয়ে হবে; destination app-এ নিজস্ব record ও source reference/correlation ID থাকবে। Shared technical infrastructure ব্যবহার করা যেতে পারে, কিন্তু shared mutable business record বা merged financial ledger নয়। Consolidated overview থাকলে তা governed, read-only, source-labelled aggregation হবে।
 
+### অপরিবর্তনীয় Feature/Function-level Independence
+
+তিনটি Business Application-এর পারস্পরিক স্বাধীনতার পাশাপাশি প্রতিটি Business Application-এর অভ্যন্তরের প্রতিটি Feature, Sub-feature, Function Group এবং Operational Capability-ও নিজস্ব bounded context ও ownership boundary-তে স্বাধীনভাবে maintainable হতে হবে। এই নিয়ম Own Business-এর জন্য বিশেষভাবে non-negotiable এবং Supplier ও Reseller-এর ক্ষেত্রেও একইভাবে প্রযোজ্য।
+
+1. Own Business-এর Product, Category, Procurement, Inventory, Order, Customer, Payment, Delivery, Accounting, Expense, Reports, Settings এবং এই Blueprint-এ নির্ধারিত প্রতিটি অন্য capability নিজস্ব domain responsibility, data ownership, state, permission, workflow, repository contract ও UI destination বজায় রাখবে।
+2. কোনো feature অন্য feature-এর private repository, ViewModel, internal state, database mutation path বা business rule সরাসরি access/modify করবে না। Feature-to-feature interaction explicit typed contract, owner-controlled use case, application-scoped orchestrator অথবা versioned domain event দিয়ে হবে।
+3. Feature প্রয়োজন অনুযায়ী অন্য feature-এর record reference করতে পারবে, কিন্তু source record-এর owner পরিবর্তন করতে পারবে না। Cross-feature write অবশ্যই owning feature-এর authorized command/use case দিয়ে হবে; source snapshot, correlation ID ও audit trail সংরক্ষণ করতে হবে।
+4. Shared UI components, design tokens, formatting, networking/storage adapters, auth/session primitives এবং domain-neutral technical utilities অনুমোদিত। Shared mutable business state, cross-feature business repository, shared operational record বা merged ledger অনুমোদিত নয়।
+5. Own, Supplier ও Reseller-এর মধ্যে কোনো feature-এর private data, repository, state বা ledger সরাসরি reuse করা যাবে না। Cross-app interaction কেবল explicit, authorized, auditable integration contract দিয়ে হবে; destination app প্রয়োজনমতো নিজস্ব record/snapshot তৈরি করবে।
+6. Feature independence মানে প্রতিটি helper function-কে আলাদা module বা database-এ ভাগ করা নয়। Bounded context, business capability, data ownership এবং change boundary অনুযায়ী modularization করতে হবে; feature-এর অভ্যন্তরীণ helper একই feature-এর মধ্যে থাকতে পারে।
+7. Dashboard/report-এর cross-feature projection প্রয়োজন হলে সেটি governed, source-labelled এবং read-only হবে; operational source record বা financial ledger merge করা যাবে না।
+8. Feature-এর public contract-এ owner, caller, allowed operation, payload/version, authorization, idempotency, result/error semantics এবং প্রয়োজনীয় audit information নির্ধারিত থাকবে।
+
+এই Feature-level rule সব architecture, UI, database, API, Supabase RLS/RPC, navigation, integration এবং future code implementation-এ বাধ্যতামূলক। PROJECT_GUIDE.md Section 15 execution discipline নির্ধারণ করবে এবং AGENT_PROGRESS_AND_HANDOFF_BN.md-এর সর্বশেষ governing section কাজের বর্তমান queue নির্ধারণ করবে।
+
 ### ব্যবসায়িক flow-এর সংক্ষিপ্ত authoritative map
 
 - **Own Business:** MM BAZAAR পণ্য সংগ্রহ/ক্রয়/যোগ করে, stock-এর মালিক হয়, নিজে বিক্রি ও fulfilment/delivery করে এবং customer payment সংগ্রহ করে। Supplier procurement থেকে Own Business stock-এ আনতে receiving/QC/ownership transition প্রয়োজন।
