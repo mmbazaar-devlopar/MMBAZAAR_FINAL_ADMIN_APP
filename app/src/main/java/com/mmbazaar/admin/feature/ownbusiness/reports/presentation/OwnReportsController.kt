@@ -154,13 +154,16 @@ class OwnReportsController(
                     requestId = UUID.randomUUID().toString(),
                     reason = normalizedReason
                 )
+                val current = mutableState.value
                 val alerts = exportRepository.fetchCleanupAlerts(
-                    50, mutableState.value.cleanupAlertAckFilter, mutableState.value.cleanupAlertSeverityFilter
+                    50, current.cleanupAlertAckFilter, current.cleanupAlertSeverityFilter
                 )
+                val triage = exportRepository.fetchCleanupAlertTriage()
                 mutableState.value = mutableState.value.copy(
                     acknowledgingAlertId = null,
                     cleanupAlertActionError = null,
-                    cleanupAlerts = alerts
+                    cleanupAlerts = alerts,
+                    cleanupAlertTriage = triage
                 )
             } catch (cancelled: CancellationException) {
                 mutableState.value = mutableState.value.copy(acknowledgingAlertId = null)
