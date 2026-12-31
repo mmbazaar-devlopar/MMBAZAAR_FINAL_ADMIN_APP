@@ -86,6 +86,8 @@ class OwnProductPimView(
     private val csvJobEventsView = LinearLayout(context).apply { orientation = LinearLayout.VERTICAL }
     private val csvCompensationView = LinearLayout(context).apply { orientation = LinearLayout.VERTICAL }
     private val csvArchiveReasonInput = field("Archive reason (3–300 characters)")
+    private val csvCorrectionSearch = field("পণ্যের নাম বা ID দিয়ে Own product খুঁজুন")
+    private var lastRenderedState: OwnProductPimState? = null
     private val csvImportJobsView = LinearLayout(context).apply { orientation = LinearLayout.VERTICAL }
     private val templateImpactSummary = TextView(context)
     private val templateName = field("Template name")
@@ -164,6 +166,7 @@ class OwnProductPimView(
             }
         }, spaced())
         content.addView(csvImportStatus, spaced())
+        content.addView(csvCorrectionSearch, spaced())
         content.addView(csvMappingContainer, spaced())
         content.addView(csvImportRows, spaced())
         content.addView(label("Import event timeline", 13f, AdminDesignTokens.light.textPrimary, true), spaced())
@@ -195,6 +198,13 @@ class OwnProductPimView(
                 selectedBulkAttributeId = boundBulkDefinitions.getOrNull(position)?.id
             }
         }
+        csvCorrectionSearch.addTextChangedListener(object : android.text.TextWatcher {
+            override fun beforeTextChanged(value: CharSequence?, start: Int, count: Int, after: Int) = Unit
+            override fun onTextChanged(value: CharSequence?, start: Int, before: Int, count: Int) {
+                lastRenderedState?.let(::render)
+            }
+            override fun afterTextChanged(value: android.text.Editable?) = Unit
+        })
         templateCategorySpinner.onItemSelectedListener = object : android.widget.AdapterView.OnItemSelectedListener {
             override fun onNothingSelected(parent: android.widget.AdapterView<*>?) = Unit
             override fun onItemSelected(parent: android.widget.AdapterView<*>?, view: View?, position: Int, id: Long) {
@@ -223,6 +233,7 @@ class OwnProductPimView(
     }
 
     fun render(state: OwnProductPimState) {
+        lastRenderedState = state
         status.text = when {
             state.loading -> "PIM তথ্য লোড হচ্ছে…"
             state.uploadingMediaId != null -> "Private media upload চলছে…"
@@ -402,7 +413,10 @@ class OwnProductPimView(
                 11f, AdminDesignTokens.Status.error
             ), spaced())
             if (state.csvImportJob?.status == "previewed" && state.csvImportJob.nextOffset == 0) {
-                val correctionProducts = state.csvCorrectionProducts
+                val query = csvCorrectionSearch.text.toString().trim()
+                val correctionProducts = state.csvCorrectionProducts.filter {
+                    query.isBlank() || it.title.contains(query, ignoreCase = true) || it.id.contains(query, ignoreCase = true)
+                }
                 val productChoices = Spinner(context)
                 productChoices.adapter = ArrayAdapter(
                     context, android.R.layout.simple_spinner_dropdown_item,
