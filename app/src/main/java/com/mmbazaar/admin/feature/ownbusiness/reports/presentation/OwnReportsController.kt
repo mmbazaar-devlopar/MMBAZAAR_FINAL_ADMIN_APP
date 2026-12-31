@@ -347,6 +347,7 @@ class OwnReportsController(
                 val cursor = if (sameExport) mutableState.value.deliveryHistoryNextCursor else null
                 val page = exportRepository.fetchDeliveryHistoryPage(exportId, 50, cursor)
                 val history = page.items
+                if (mutableState.value.selectedDeliveryExportId != exportId) return@launch
                 mutableState.value = mutableState.value.copy(
                     deliveryHistoryLoading = false,
                     deliveryHistoryError = null,
@@ -358,6 +359,7 @@ class OwnReportsController(
                 mutableState.value = mutableState.value.copy(deliveryHistoryLoading = false)
                 throw cancelled
             } catch (failure: Exception) {
+                if (mutableState.value.selectedDeliveryExportId != exportId) return@launch
                 mutableState.value = mutableState.value.copy(
                     deliveryHistoryLoading = false,
                     deliveryHistoryError = failure.message ?: "Own Reports delivery history could not be loaded."
@@ -420,15 +422,26 @@ class OwnReportsController(
                     toDate = snapshot.toDate,
                     reason = normalizedReason
                 )
-                mutableState.value = mutableState.value.copy(exportAuditId = audit.exportId)
+                val beforeExport = mutableState.value
+                mutableState.value = beforeExport.copy(
+                    exportAuditId = audit.exportId,
+                    exportHistory = (listOf(audit) + beforeExport.exportHistory).distinctBy { it.exportId },
+                    exportHistoryStale = false,
+                    selectedDeliveryExportId = audit.exportId,
+                    deliveryHistoryLoading = false,
+                    deliveryHistoryError = null,
+                    deliveryHistory = emptyList(),
+                    deliveryHistoryNextCursor = null,
+                    deliveryHistoryStale = false
+                )
+                loadDeliveryHistory(audit.exportId)
                 val downloadUrl = exportRepository.createSignedDownload(audit.exportId)
                 mutableState.value = mutableState.value.copy(
                     exportLoading = false,
                     exportError = null,
                     exportSuccess = true,
                     exportDownloadUrl = downloadUrl,
-                    exportAuditId = audit.exportId,
-                    selectedDeliveryExportId = audit.exportId
+                    exportAuditId = audit.exportId
                 )
             } catch (cancelled: CancellationException) {
                 mutableState.value = mutableState.value.copy(exportLoading = false)
