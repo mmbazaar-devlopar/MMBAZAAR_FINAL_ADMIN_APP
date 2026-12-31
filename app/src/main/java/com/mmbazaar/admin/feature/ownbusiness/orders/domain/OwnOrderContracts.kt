@@ -474,7 +474,7 @@ interface OwnOrderRepository {
     suspend fun fetchSummary(): OwnOrderSummary
     suspend fun fetchOrderOperations(orderId: String): OwnOrderOperationsSnapshot
     suspend fun updateOrderOperations(
-        orderId: String, assigneeId: String?, priority: String, tags: List<String>,
+        orderId: String, assigneeId: String?, assignToMe: Boolean, priority: String, tags: List<String>,
         expectedVersion: Long, reason: String
     ): OwnOrderOperationsSnapshot
     suspend fun addOrderInternalNote(orderId: String, note: String): OwnOrderOperationsSnapshot
