@@ -93,7 +93,8 @@ class OwnOrdersView(
             addView(filters)
         }, spaced())
         content.addView(label("SLA due / overdue queue", 13f, INK, true), spaced())
-        content.addView(row {
+        content.addView(LinearLayout(context).apply {
+            orientation = LinearLayout.HORIZONTAL
             addView(button("All") { actions.loadOrderSlaQueue("all") })
             addView(button("Due") { actions.loadOrderSlaQueue("due") })
             addView(button("Overdue") { actions.loadOrderSlaQueue("overdue") })
