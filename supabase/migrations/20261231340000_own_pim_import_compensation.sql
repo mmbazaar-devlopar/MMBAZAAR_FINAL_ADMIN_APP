@@ -183,8 +183,6 @@ begin
       'conflicts',v_conflicts,'compensated_at',v_row.compensated_at
     ));
   end loop;
-  insert into public.own_product_pim_import_job_events(job_id,event_type,details)
-  values(p_job_id,'compensation_previewed',jsonb_build_object('rows',jsonb_array_length(v_rows)));
   return jsonb_build_object('job_id',p_job_id,'rows',v_rows);
 end $$;
 
