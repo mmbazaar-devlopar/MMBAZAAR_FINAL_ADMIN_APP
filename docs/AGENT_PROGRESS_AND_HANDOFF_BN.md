@@ -2096,3 +2096,31 @@ Blueprint-এ থাকা অন্য feature-ও বাধ্যতামূ�
 - **Remaining work:** Hard-coded Bangla UI copy is not yet fully migrated to Android string resources, so selecting English does not translate every existing feature screen. Several feature-owned Views still use fixed light palette values rather than the owning Activity's scoped palette. Scope-aware date/time formatting must be adopted by the remaining business feature screens; number/currency formatting remains feature-owned and must preserve existing business calculations.
 - **Blockers / approvals:** No business or financial policy was changed. No Supabase schema, RLS, RPC, Edge Function or live data was changed in this batch. No build, test, compile, lint, audit, check, verification or runtime execution was run.
 - **Next agent task:** Migrate the remaining Parent/Own/Supplier/Reseller hard-coded presentation copy to locale-specific Android string resources and wire the existing scope-aware formatter into feature-owned date/time displays, without changing business calculations, records or financial rules. Do not run build/test/check/audit/verification.
+
+
+## 68. Parent Admin official Brand Presence ও social-channel links
+
+- **Updated at:** 2026-12-31 11:37 +06:00
+- **Status:** CODE_WRITTEN_NOT_TESTED
+- **Epic / Feature:** Parent Admin → Settings & Control Center → Brand Presence & Social Channels
+- **Owner-provided official destinations:**
+  - Website: https://mm-bazaar-online.web.app/
+  - TikTok: https://www.tiktok.com/@mmbazaar.online
+  - Facebook Page: https://www.facebook.com/mmbazaaronline
+  - YouTube: https://www.youtube.com/@mmbazaaronline
+- **Implemented in this batch:**
+  - Added a Parent-only Brand Presence settings category and an Admin UI showing four branded channel cards with direct HTTPS open actions.
+  - Added an edit flow for the four URLs. Client and server both enforce channel-specific HTTPS host/path allowlists; edits require the existing MANAGE_SETTINGS authorization.
+  - Added a dedicated Supabase brand profile record with optimistic version checking, idempotent save request handling and immutable before/after audit events. This record is Parent-owned and does not share mutable settings with Own, Supplier or Reseller.
+  - Initial profile values are seeded from the four links supplied by the owner. The website URL is normalized to HTTPS; TikTok is normalized to the canonical HTTPS profile URL because the supplied text used a mailto wrapper without an explicit URL scheme.
+  - Clearly separated public quick-access links from provider OAuth/API connectivity; no login token, publishing, inbox or analytics access is claimed.
+- **Changed files:**
+  - app/src/main/java/com/mmbazaar/admin/feature/settings/data/SupabaseScopedSettingsRepository.kt
+  - app/src/main/java/com/mmbazaar/admin/feature/settings/SettingsCategoryRegistry.kt
+  - app/src/main/java/com/mmbazaar/admin/SettingsControlCenterActivity.kt
+  - supabase/migrations/20261231120000_parent_brand_presence_links.sql
+  - docs/MM_BAZAAR_MASTER_BLUEPRINT_BN.md
+  - docs/AGENT_PROGRESS_AND_HANDOFF_BN.md
+- **Commit SHA:** pending
+- **Validation:** CODE ONLY. No build, compile, test, lint, static analysis, migration execution, database check, runtime check, audit or verification was run.
+- **Next task:** Apply the saved Parent brand presence links to the Parent Admin app's public-facing contact/share affordances where those destinations are relevant, without injecting them into Own/Supplier/Reseller business records or claiming provider API integration. Then continue the next Blueprint gap with a coherent backend/domain/UI batch.

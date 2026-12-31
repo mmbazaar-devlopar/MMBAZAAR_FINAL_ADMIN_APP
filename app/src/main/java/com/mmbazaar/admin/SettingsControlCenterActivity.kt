@@ -3,6 +3,7 @@ package com.mmbazaar.admin
 import android.app.Activity
 import android.app.AlertDialog
 import android.content.Intent
+import android.net.Uri
 import android.graphics.Typeface
 import android.os.Bundle
 import android.text.Editable
@@ -63,6 +64,11 @@ class SettingsControlCenterActivity : ScopedPreferencesActivity() {
     private var scopedSettingsLoading = false
     private var scopedSettingsError: String? = null
     private var scopedSettingsNotice: String? = null
+    private var brandPresenceProfile: com.mmbazaar.admin.feature.settings.data.BrandPresenceProfile? = null
+    private var brandPresenceLoading = false
+    private var brandPresenceSaving = false
+    private var brandPresenceError: String? = null
+    private var brandPresenceNotice: String? = null
 
     override fun preferencesScopeKey(): String =
         intent?.getStringExtra(EXTRA_SCOPE)?.trim()?.lowercase()
@@ -206,7 +212,9 @@ class SettingsControlCenterActivity : ScopedPreferencesActivity() {
         category.definitions.forEach { setting ->
             content.addView(settingCard(setting), spaced())
         }
-        if (category.categoryId == "${scope.key}.locale") {
+        if (category.categoryId == "parent.brand_presence") {
+            renderBrandPresenceControls()
+        } else if (category.categoryId == "${scope.key}.locale") {
             renderScopedPreferenceControls()
         } else if (category.categoryId == "parent.security") {
             renderSecuritySessionControls()
@@ -362,6 +370,153 @@ class SettingsControlCenterActivity : ScopedPreferencesActivity() {
                 scopedSettingsNotice = failure.message ?: "Preference save failed."
             } finally {
                 selectedCategory?.takeIf { it.categoryId == "${scope.key}.locale" }?.let(::renderCategoryDetail)
+            }
+        }
+    }
+
+
+    private fun renderBrandPresenceControls() {
+        if (scope != Scope.PARENT) {
+            content.addView(infoCard("Parent Admin only", "Brand Presence একটি Parent-level brand identity setting।"), spaced())
+            return
+        }
+        if (brandPresenceProfile == null && !brandPresenceLoading && brandPresenceError == null) {
+            loadBrandPresence()
+        }
+        brandPresenceNotice?.let { content.addView(infoCard("Save status", it), spaced()) }
+        when {
+            brandPresenceLoading -> content.addView(infoCard("Brand channels", "Official links লোড হচ্ছে…"), spaced())
+            brandPresenceError != null -> {
+                content.addView(infoCard("Brand links unavailable", brandPresenceError.orEmpty()), spaced())
+                content.addView(button("Reload official links") { loadBrandPresence() }, spaced())
+            }
+            brandPresenceProfile != null -> {
+                val profile = requireNotNull(brandPresenceProfile)
+                content.addView(infoCard(
+                    "MM BAZAAR official digital presence",
+                    "এই চারটি public destination Parent Admin-এর versioned brand profile-এ সংরক্ষিত। Open action শুধু HTTPS URL launch করে; social account-এ login বা post করার permission তৈরি করে না।"
+                ), spaced())
+                brandChannelCard("Website", "Official storefront and web presence", profile.websiteUrl)
+                brandChannelCard("TikTok", "Official short-video channel", profile.tiktokUrl)
+                brandChannelCard("Facebook Page", "Official Facebook presence", profile.facebookUrl)
+                brandChannelCard("YouTube", "Official video channel", profile.youtubeUrl)
+                content.addView(infoCard(
+                    "Saved profile version",
+                    "Version ${profile.version}\nUpdated: ${profile.updatedAt.ifBlank { "Not supplied" }}\nActor: ${profile.updatedBy ?: "Initial owner-provided profile"}"
+                ), spaced())
+                content.addView(button(if (brandPresenceSaving) "Saving…" else "Edit official links") {
+                    if (!brandPresenceSaving) showBrandPresenceEditor(profile)
+                }.apply { isEnabled = !brandPresenceSaving }, spaced())
+                content.addView(button("Refresh official links") { loadBrandPresence() }, spaced())
+            }
+        }
+    }
+
+    private fun brandChannelCard(titleText: String, description: String, url: String) {
+        val card = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            setPadding(dp(14), dp(12), dp(14), dp(12))
+            background = rounded(palette.surface, 14).apply { setStroke(dp(1), palette.border) }
+            addView(title(titleText, 15f, true))
+            addView(label(description, 11f, palette.textSecondary), spaced())
+            addView(label(url, 12f, palette.textPrimary), spaced())
+            addView(button("Open $titleText") { openBrandChannel(url) }, spaced())
+        }
+        content.addView(card, spaced())
+    }
+
+    private fun openBrandChannel(value: String) {
+        val uri = runCatching { Uri.parse(value) }.getOrNull() ?: return
+        if (uri.scheme != "https" || uri.host.isNullOrBlank()) return
+        try {
+            startActivity(Intent(Intent.ACTION_VIEW, uri))
+        } catch (_: Exception) {
+            brandPresenceNotice = "এই link খোলার জন্য কোনো compatible app/browser পাওয়া যায়নি।"
+            selectedCategory?.let(::renderCategoryDetail)
+        }
+    }
+
+    private fun showBrandPresenceEditor(current: com.mmbazaar.admin.feature.settings.data.BrandPresenceProfile) {
+        val fields = listOf(
+            "Website HTTPS URL" to current.websiteUrl,
+            "TikTok profile URL" to current.tiktokUrl,
+            "Facebook Page URL" to current.facebookUrl,
+            "YouTube channel URL" to current.youtubeUrl
+        )
+        val inputs = fields.map { (hintText, value) ->
+            EditText(this).apply {
+                hint = hintText
+                setSingleLine(true)
+                inputType = android.text.InputType.TYPE_CLASS_TEXT or
+                    android.text.InputType.TYPE_TEXT_VARIATION_URI
+                setText(value)
+                contentDescription = hintText
+            }
+        }
+        val form = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            setPadding(dp(20), dp(8), dp(20), 0)
+            inputs.forEach { addView(it, spaced()) }
+        }
+        AlertDialog.Builder(this)
+            .setTitle("Edit official brand links")
+            .setMessage("শুধু MM BAZAAR-এর official channel URL দিন। Save করার সময় server allowlist ও version check প্রয়োগ হবে।")
+            .setView(form)
+            .setNegativeButton("Cancel", null)
+            .setPositiveButton("Save links") { _, _ ->
+                val next = current.copy(
+                    websiteUrl = inputs[0].text.toString().trim(),
+                    tiktokUrl = inputs[1].text.toString().trim(),
+                    facebookUrl = inputs[2].text.toString().trim(),
+                    youtubeUrl = inputs[3].text.toString().trim()
+                )
+                saveBrandPresence(next, current.version)
+            }
+            .show()
+    }
+
+    private fun loadBrandPresence() {
+        if (brandPresenceLoading || scope != Scope.PARENT) return
+        brandPresenceLoading = true
+        brandPresenceError = null
+        selectedCategory?.takeIf { it.categoryId == "parent.brand_presence" }?.let(::renderCategoryDetail)
+        activityScope.launch {
+            try {
+                brandPresenceProfile = requireNotNull((application as AdminApplication).scopedSettingsRepository)
+                    .loadBrandPresence()
+                brandPresenceError = null
+            } catch (failure: Exception) {
+                brandPresenceError = failure.message ?: "Official brand links could not be loaded."
+            } finally {
+                brandPresenceLoading = false
+                selectedCategory?.takeIf { it.categoryId == "parent.brand_presence" }?.let(::renderCategoryDetail)
+            }
+        }
+    }
+
+    private fun saveBrandPresence(
+        next: com.mmbazaar.admin.feature.settings.data.BrandPresenceProfile,
+        expectedVersion: Long
+    ) {
+        if (!AdminAccessPolicy.allows(authenticatedPrincipal(), AdminAction.MANAGE_SETTINGS)) {
+            brandPresenceNotice = "Brand link পরিবর্তনের permission নেই।"
+            selectedCategory?.let(::renderCategoryDetail)
+            return
+        }
+        brandPresenceSaving = true
+        brandPresenceNotice = "Official links save হচ্ছে…"
+        selectedCategory?.let(::renderCategoryDetail)
+        activityScope.launch {
+            try {
+                val repository = requireNotNull((application as AdminApplication).scopedSettingsRepository)
+                brandPresenceProfile = repository.saveBrandPresence(next, expectedVersion)
+                brandPresenceNotice = "Official brand links saved. Versioned audit event recorded."
+                brandPresenceError = null
+            } catch (failure: Exception) {
+                brandPresenceNotice = failure.message ?: "Brand links could not be saved."
+            } finally {
+                brandPresenceSaving = false
+                selectedCategory?.takeIf { it.categoryId == "parent.brand_presence" }?.let(::renderCategoryDetail)
             }
         }
     }

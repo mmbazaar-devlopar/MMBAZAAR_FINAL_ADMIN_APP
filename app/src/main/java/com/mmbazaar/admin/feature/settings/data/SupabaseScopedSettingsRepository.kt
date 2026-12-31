@@ -129,6 +129,99 @@ class SupabaseScopedSettingsRepository(
         )
     }
 
+
+data class BrandPresenceProfile(
+    val websiteUrl: String,
+    val tiktokUrl: String,
+    val facebookUrl: String,
+    val youtubeUrl: String,
+    val version: Long,
+    val updatedAt: String,
+    val updatedBy: String?
+)
+
+/** Parent-owned public brand destinations; this is link management, not provider OAuth. */
+suspend fun SupabaseScopedSettingsRepository.loadBrandPresence(): BrandPresenceProfile {
+    val response = gateway.executeAuthenticated(
+        AuthenticatedSupabaseRequest(
+            "POST",
+            "/rest/v1/rpc/admin_get_brand_presence",
+            "{}"
+        )
+    )
+    if (response.statusCode !in 200..299) {
+        throw SupabaseHttpException(response.statusCode, "Brand links could not be loaded.")
+    }
+    val row = JSONObject(response.body)
+    return BrandPresenceProfile(
+        websiteUrl = row.optString("website_url"),
+        tiktokUrl = row.optString("tiktok_url"),
+        facebookUrl = row.optString("facebook_url"),
+        youtubeUrl = row.optString("youtube_url"),
+        version = row.optLong("version", 0L),
+        updatedAt = row.optString("updated_at"),
+        updatedBy = if (row.isNull("updated_by")) null else row.optString("updated_by")
+    )
+}
+
+suspend fun SupabaseScopedSettingsRepository.saveBrandPresence(
+    profile: BrandPresenceProfile,
+    expectedVersion: Long,
+    requestId: String = UUID.randomUUID().toString()
+): BrandPresenceProfile {
+    require(expectedVersion > 0L)
+    require(runCatching { UUID.fromString(requestId) }.isSuccess)
+    require(isAllowedBrandUrl("website", profile.websiteUrl))
+    require(isAllowedBrandUrl("tiktok", profile.tiktokUrl))
+    require(isAllowedBrandUrl("facebook", profile.facebookUrl))
+    require(isAllowedBrandUrl("youtube", profile.youtubeUrl))
+    val response = gateway.executeAuthenticated(
+        AuthenticatedSupabaseRequest(
+            "POST",
+            "/rest/v1/rpc/admin_upsert_brand_presence",
+            JSONObject()
+                .put("p_request_id", requestId)
+                .put("p_expected_version", expectedVersion)
+                .put("p_website_url", profile.websiteUrl)
+                .put("p_tiktok_url", profile.tiktokUrl)
+                .put("p_facebook_url", profile.facebookUrl)
+                .put("p_youtube_url", profile.youtubeUrl)
+                .toString()
+        )
+    )
+    if (response.statusCode !in 200..299) {
+        throw SupabaseHttpException(
+            response.statusCode,
+            if (response.statusCode == 409) "Brand links changed elsewhere. Reload before saving."
+            else "Brand links could not be saved."
+        )
+    }
+    val row = JSONObject(response.body)
+    return BrandPresenceProfile(
+        row.optString("website_url"), row.optString("tiktok_url"),
+        row.optString("facebook_url"), row.optString("youtube_url"),
+        row.optLong("version", 0L), row.optString("updated_at"),
+        if (row.isNull("updated_by")) null else row.optString("updated_by")
+    )
+}
+
+private fun isAllowedBrandUrl(kind: String, value: String): Boolean {
+    val uri = runCatching { java.net.URI(value.trim()) }.getOrNull() ?: return false
+    if (!uri.scheme.equals("https", true) || uri.userInfo != null || uri.port != -1) return false
+    val host = uri.host?.lowercase() ?: return false
+    val path = uri.path.orEmpty()
+    return when (kind) {
+        "website" -> host == "mm-bazaar-online.web.app" && path in setOf("", "/")
+        "tiktok" -> host in setOf("tiktok.com", "www.tiktok.com") &&
+            path.matches(Regex("/@[A-Za-z0-9._]+/?"))
+        "facebook" -> host in setOf("facebook.com", "www.facebook.com") &&
+            path.matches(Regex("/[A-Za-z0-9.]+/?"))
+        "youtube" -> host in setOf("youtube.com", "www.youtube.com") &&
+            path.matches(Regex("/@[A-Za-z0-9._-]+/?"))
+        else -> false
+    }
+}
+
     private fun allowedSettingIds(scope: String) = setOf(
         "$scope.locale.language", "$scope.locale.timezone", "$scope.locale.theme"
     )

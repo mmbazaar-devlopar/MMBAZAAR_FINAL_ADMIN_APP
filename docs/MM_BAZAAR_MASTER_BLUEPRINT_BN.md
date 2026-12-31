@@ -4114,3 +4114,17 @@ Business app-এর ভিতরে deployed AI agent-এর জন্য identi
 একটি page/feature complete হওয়ার আগে তার complete screen/action inventory, page-level composition, control-level design, form validation, all applicable states, responsive behavior, localization, accessibility, permission-aware behavior, real data/action binding এবং audit/result semantics implementation থাকতে হবে। কোনো generic/default/placeholder visual বা unfinished control থাকলে তা Partial। শুধু dashboard বা shell সুন্দর করলেই পুরো feature complete নয়। Progress handoff-এ UI/UX status আলাদা করে লিখতে হবে: PREMIUM_UI_IMPLEMENTED_NOT_VISUALLY_VERIFIED, PARTIAL_UI_UX অথবা NOT_IMPLEMENTED। Build/test/runtime/screenshot verification নিষিদ্ধ থাকলে visual verification দাবি করা যাবে না।
 
 এই মান Backend-first/end-to-end implementation priority বাতিল করে না। সংশ্লিষ্ট domain batch-এ backend ও UI একসঙ্গে সম্পন্ন করতে হবে; UI polish-এর নামে backend ফেলে রাখা যাবে না, আবার backend লেখা হয়েছে বলে সাধারণ UI-কে complete বলা যাবে না।
+
+
+## 41. Parent Admin Brand Presence & Official Public Channels
+
+MM BAZAAR-এর owner-provided public brand destinations Parent Admin-এর Brand Presence settings-এ সংরক্ষিত হবে। Canonical initial destinations:
+
+- Official website: `https://mm-bazaar-online.web.app/`
+- TikTok: `https://www.tiktok.com/@mmbazaar.online`
+- Facebook Page: `https://www.facebook.com/mmbazaaronline`
+- YouTube Channel: `https://www.youtube.com/@mmbazaaronline`
+
+এই profile Parent Admin-এর brand identity configuration। Own Business, Supplier Business ও Reseller Business-এর operational settings, catalogue, customer/order records বা ledger-এ এই data copy/merge করা যাবে না। Authorized Parent Admin `MANAGE_SETTINGS` permission দিয়ে URL update করতে পারবেন। Server-side HTTPS host/path allowlist, optimistic version check, idempotent write এবং immutable before/after audit event বাধ্যতামূলক।
+
+Admin App-এ saved destination tap করলে external browser বা compatible official app-এ public page খোলা যাবে। এটি শুধু public-link management/quick access; TikTok/Facebook/YouTube OAuth sign-in, content publishing, inbox, analytics, webhook বা account-management API integration নয়। এসব provider capability পরে যোগ করতে হলে provider-approved OAuth scopes, secure token storage, consent, revocation ও server-side secret management-এর পৃথক contract লাগবে।
