@@ -6,6 +6,7 @@ data class OwnExpense(val id: String, val title: String, val amount: BigDecimal,
 data class OwnCustomerCollection(val id: String, val orderId: String, val amount: BigDecimal, val method: String, val transactionRef: String, val receivedAt: String, val note: String, val paymentChannel: String = "")
 data class OwnDeliveryExpense(val id: String, val orderId: String, val amount: BigDecimal, val provider: String, val trackingRef: String, val note: String, val incurredAt: String)
 data class OwnExpenseCursor(val createdAt: String, val id: String)
+data class OwnSupplierPayable(val id: String, val invoiceNumber: String, val vendorName: String, val amount: BigDecimal, val paidAmount: BigDecimal, val outstandingAmount: BigDecimal, val dueDate: String?, val status: String, val overdueDays: Int, val createdAt: String)
 
 
 
@@ -294,6 +295,7 @@ data class OwnStatementImportRequest(
 
 interface OwnExpenseRepository {
     suspend fun fetchExpensesPage(after: OwnExpenseCursor?, limit: Int): List<OwnExpense>
+    suspend fun fetchSupplierPayables(status: String = "all", offset: Int = 0, limit: Int = 50): List<OwnSupplierPayable>
     suspend fun addExpense(title: String, amount: BigDecimal)
     suspend fun fetchCustomerCollections(offset: Int, limit: Int): List<OwnCustomerCollection>
     suspend fun recordCustomerCollection(requestId: String, orderId: String, amount: BigDecimal, method: String, paymentChannel: String, transactionRef: String, note: String)
