@@ -13,6 +13,7 @@ import android.widget.EditText
 import android.widget.LinearLayout
 import android.widget.ScrollView
 import android.widget.TextView
+import com.mmbazaar.admin.R
 import com.mmbazaar.admin.core.design.AdminDesignTokens
 import com.mmbazaar.admin.feature.ownbusiness.products.domain.OwnProductAttributeDefinition
 import com.mmbazaar.admin.feature.ownbusiness.products.domain.OwnProductMedia
@@ -92,7 +93,7 @@ class OwnProductPimView(
     private val csvArchiveReasonInput = field("Archive reason (3–300 characters)")
     private val csvCorrectionSearch = field("পণ্যের নাম বা ID দিয়ে Own product খুঁজুন")
     private val mergeReasonInput = field("Merge reason (3–500 characters)")
-    private val variantIdentitySearch = field("Variant SKU বা barcode দিয়ে Own product খুঁজুন")
+    private val variantIdentitySearch = field(context.getString(R.string.own_pim_variant_identity_search_hint))
     private val duplicateCandidatesView = LinearLayout(context).apply { orientation = LinearLayout.VERTICAL }
     private val mergeHistoryView = LinearLayout(context).apply { orientation = LinearLayout.VERTICAL }
     private val mergePreviewView = LinearLayout(context).apply { orientation = LinearLayout.VERTICAL }
@@ -200,7 +201,7 @@ class OwnProductPimView(
             actions.onLoadDuplicateCandidates(templateCategoryId.text.toString().trim())
         }, spaced())
         content.addView(variantIdentitySearch, spaced())
-        content.addView(button("SKU / barcode candidate search") {
+        content.addView(button(context.getString(R.string.own_pim_variant_identity_search_button)) {
             actions.onSearchVariantIdentityCandidates(
                 templateCategoryId.text.toString().trim(), variantIdentitySearch.text.toString().trim()
             )
@@ -513,14 +514,14 @@ class OwnProductPimView(
             ), spaced())
         }
         if (state.variantIdentitySearchLoading) {
-            duplicateCandidatesView.addView(label("SKU/barcode search চলছে…", 11f, AdminDesignTokens.light.textSecondary), spaced())
+            duplicateCandidatesView.addView(label(context.getString(R.string.own_pim_variant_identity_search_loading), 11f, AdminDesignTokens.light.textSecondary), spaced())
         }
         state.variantIdentitySearchError?.let {
-            duplicateCandidatesView.addView(label("Identity search error: $it", 11f, AdminDesignTokens.Status.error), spaced())
+            duplicateCandidatesView.addView(label(context.getString(R.string.own_pim_variant_identity_search_error, it), 11f, AdminDesignTokens.Status.error), spaced())
         }
         state.variantIdentityCandidates.forEach { candidate ->
             duplicateCandidatesView.addView(label(
-                "Variant identity match • ${candidate.productTitle} (${candidate.productId}) • ${candidate.matchType}: ${candidate.matchedValue} • SKU ${candidate.sku} • Barcode ${candidate.barcode.orEmpty()} • Variant ${candidate.variantId}",
+                context.getString(R.string.own_pim_variant_identity_item_format, candidate.productTitle, candidate.productId, candidate.matchType, candidate.matchedValue, candidate.sku, candidate.barcode.orEmpty(), candidate.variantId),
                 11f, AdminDesignTokens.light.textPrimary
             ), spaced())
         }
