@@ -38,6 +38,7 @@ class OwnProductPimView(
         fun onRefreshQueue(categoryId: String)
         fun onRetryQueueJob(categoryId: String, jobId: Long)
         fun onSelectCsvImport()
+        fun onConfirmCsvImportMapping(categoryId: String, mapping: Map<String, String>)
         fun onApplyCsvImport(categoryId: String, mode: String)
         fun onOpenCsvImportJob(categoryId: String, jobId: String)
         fun onCancelCsvImportJob(categoryId: String, jobId: String)
@@ -74,6 +75,7 @@ class OwnProductPimView(
     private val queueList = LinearLayout(context).apply { orientation = LinearLayout.VERTICAL }
     private val csvImportStatus = TextView(context)
     private val csvImportRows = LinearLayout(context).apply { orientation = LinearLayout.VERTICAL }
+    private val csvMappingContainer = LinearLayout(context).apply { orientation = LinearLayout.VERTICAL }
     private val csvImportJobsView = LinearLayout(context).apply { orientation = LinearLayout.VERTICAL }
     private val templateImpactSummary = TextView(context)
     private val templateName = field("Template name")
@@ -144,6 +146,7 @@ class OwnProductPimView(
         content.addView(label("CSV attribute import", 15f, AdminDesignTokens.light.textPrimary, true), spaced())
         content.addView(button("CSV file নির্বাচন ও preview") { actions.onSelectCsvImport() }, spaced())
         content.addView(csvImportStatus, spaced())
+        content.addView(csvMappingContainer, spaced())
         content.addView(csvImportRows, spaced())
         content.addView(label("Import job history", 13f, AdminDesignTokens.light.textPrimary, true), spaced())
         content.addView(csvImportJobsView, spaced())
@@ -306,6 +309,56 @@ class OwnProductPimView(
         completenessSummary.removeAllViews()
         completenessHistoryView.removeAllViews()
         csvImportRows.removeAllViews()
+        csvMappingContainer.removeAllViews()
+        if (state.csvHeaders.isNotEmpty()) {
+            csvMappingContainer.addView(label(
+                "Column mapping • প্রতিটি CSV header-এর target নির্বাচন করে নিচে preview তৈরি করুন।",
+                13f, AdminDesignTokens.light.textPrimary, true
+            ), spaced())
+            val identityTargets = listOf(
+                "skip" to "বাদ দিন",
+                "product_id" to "Own Product ID",
+                "sku" to "Variant SKU",
+                "barcode" to "Variant barcode",
+                "variant_id" to "Variant ID",
+                "variant_sku" to "Variant SKU (explicit)",
+                "variant_barcode" to "Variant barcode (explicit)"
+            )
+            val attributeTargets = state.templateDefinitions.map { definition ->
+                "attribute:${definition.key}" to "Attribute • ${definition.displayName} (${definition.key})"
+            }
+            val targetOptions = identityTargets + attributeTargets
+            val mappingSpinners = linkedMapOf<String, Pair<Spinner, List<Pair<String, String>>>>()
+            state.csvHeaders.forEach { header ->
+                csvMappingContainer.addView(label(header, 12f, AdminDesignTokens.light.textSecondary, true), spaced())
+                val spinner = Spinner(context)
+                spinner.adapter = ArrayAdapter(
+                    context, android.R.layout.simple_spinner_dropdown_item,
+                    targetOptions.map { it.second }
+                )
+                val selected = targetOptions.indexOfFirst {
+                    it.first == state.csvMappingTargets[header]
+                }.coerceAtLeast(0)
+                spinner.setSelection(selected)
+                csvMappingContainer.addView(spinner, spaced())
+                mappingSpinners[header] = spinner to targetOptions
+            }
+            csvMappingContainer.addView(button("Mapping review করে identity preview তৈরি করুন") {
+                val mapping = mappingSpinners.mapValues { (_, pair) ->
+                    pair.second.getOrNull(pair.first.selectedItemPosition)?.first ?: "skip"
+                }
+                actions.onConfirmCsvImportMapping(templateCategoryId.text.toString().trim(), mapping)
+            }, spaced())
+        }
+        if (state.csvIdentityMatches.isNotEmpty()) {
+            csvMappingContainer.addView(label("Identity resolution • matched ${state.csvIdentityMatches.count { it.status == "matched" }} • ambiguous ${state.csvIdentityMatches.count { it.status == "ambiguous" }} • conflict ${state.csvIdentityMatches.count { it.status == "conflict" }} • not found ${state.csvIdentityMatches.count { it.status == "not_found" || it.status == "missing_identifier" }}", 12f, AdminDesignTokens.light.textPrimary, true), spaced())
+            state.csvIdentityMatches.filter { it.status != "matched" }.take(100).forEach { match ->
+                csvMappingContainer.addView(label(
+                    "Row ${match.rowNumber} • ${match.status} • candidates: ${match.candidateProductIds.joinToString()}",
+                    11f, AdminDesignTokens.Status.error
+                ), spaced())
+            }
+        }
         csvImportStatus.text = when {
             state.csvImportLoading -> "CSV preview/apply চলছে… ${state.csvNextOffset}/${state.csvImportJob?.totalRows ?: state.csvPreview?.totalRows ?: 0} row completed"
             state.csvImportError != null -> state.csvImportError
@@ -313,7 +366,7 @@ class OwnProductPimView(
                 "Job ${state.csvImportJob.id.take(8)} • ${state.csvImportJob.status} • ${state.csvImportJob.nextOffset}/${state.csvImportJob.totalRows} • saved ${state.csvImportJob.savedCount} • failed ${state.csvImportJob.failedCount}"
             state.csvPreview != null ->
                 "Preview: ${state.csvPreview.validRows} valid • ${state.csvPreview.invalidRows} invalid • total ${state.csvPreview.totalRows}"
-            else -> "Header: product_id, তারপর attribute key অনুযায়ী column।"
+            else -> "যেকোনো CSV header ব্যবহার করুন; mapping wizard-এ product identifier ও category attribute নির্ধারণ করুন।"
         }
         csvImportStatus.setTextColor(
             if (state.csvImportError != null || (state.csvPreview?.invalidRows ?: 0) > 0)
