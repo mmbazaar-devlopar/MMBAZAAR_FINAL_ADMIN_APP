@@ -20,6 +20,9 @@ import com.mmbazaar.admin.feature.ownbusiness.products.domain.OwnProductPimImpor
 import com.mmbazaar.admin.feature.ownbusiness.products.domain.OwnProductPimImportJobRow
 import com.mmbazaar.admin.feature.ownbusiness.products.domain.OwnProductPimImportJobEvent
 import com.mmbazaar.admin.feature.ownbusiness.products.domain.OwnProductPimImportCompensationRow
+import com.mmbazaar.admin.feature.ownbusiness.products.domain.OwnProductDuplicateCandidate
+import com.mmbazaar.admin.feature.ownbusiness.products.domain.OwnProductMergePreview
+import com.mmbazaar.admin.feature.ownbusiness.products.domain.OwnProductMergeResult
 import com.mmbazaar.admin.feature.ownbusiness.products.domain.OwnProductPimImportIdentityMatch
 import com.mmbazaar.admin.feature.ownbusiness.products.data.OwnProductPimCsvReader
 import com.mmbazaar.admin.feature.ownbusiness.products.domain.OwnProductPimPolicy
@@ -70,6 +73,10 @@ data class OwnProductPimState(
     val csvCompensationRows: List<OwnProductPimImportCompensationRow> = emptyList(),
     val csvCompensationLoading: Boolean = false,
     val csvCorrectionProducts: List<OwnProduct> = emptyList(),
+    val duplicateCandidates: List<OwnProductDuplicateCandidate> = emptyList(),
+    val mergePreview: OwnProductMergePreview? = null,
+    val mergeResult: OwnProductMergeResult? = null,
+    val mergeLoading: Boolean = false,
     val csvHeaders: List<String> = emptyList(),
     val csvRawRows: List<Map<String, String>> = emptyList(),
     val csvFileName: String = "Own-PIM-Import.csv",
@@ -398,6 +405,62 @@ class OwnProductPimController(
                 mutableState.value = mutableState.value.copy(
                     csvImportLoading = false,
                     csvImportError = failure.message ?: "Import row correction সংরক্ষণ করা যায়নি।"
+                )
+            }
+        }
+    }
+
+    fun loadOwnProductDuplicateCandidates(categoryId: String) {
+        if (categoryId.isBlank() || mutableState.value.mergeLoading) return
+        mutableState.value = mutableState.value.copy(mergeLoading = true, mergePreview = null, mergeResult = null)
+        scope.launch {
+            try {
+                val candidates = repository.fetchOwnProductDuplicateCandidates(categoryId, 100)
+                mutableState.value = mutableState.value.copy(
+                    duplicateCandidates = candidates, mergeLoading = false,
+                    mergePreview = null, mergeResult = null
+                )
+            } catch (failure: Exception) {
+                mutableState.value = mutableState.value.copy(
+                    mergeLoading = false, error = failure.message ?: "Duplicate product list পাওয়া যায়নি।"
+                )
+            }
+        }
+    }
+
+    fun previewOwnProductMerge(sourceProductId: String, targetProductId: String) {
+        mutableState.value = mutableState.value.copy(mergeLoading = true, mergePreview = null, mergeResult = null)
+        scope.launch {
+            try {
+                val preview = repository.previewOwnProductMerge(sourceProductId, targetProductId)
+                mutableState.value = mutableState.value.copy(mergePreview = preview, mergeLoading = false)
+            } catch (failure: Exception) {
+                mutableState.value = mutableState.value.copy(
+                    mergeLoading = false, error = failure.message ?: "Product merge preview পাওয়া যায়নি।"
+                )
+            }
+        }
+    }
+
+    fun mergeOwnProducts(sourceProductId: String, targetProductId: String, reason: String) {
+        val preview = mutableState.value.mergePreview ?: return
+        if (!preview.canMerge || preview.sourceProductId != sourceProductId ||
+            preview.targetProductId != targetProductId || mutableState.value.mergeLoading) return
+        mutableState.value = mutableState.value.copy(mergeLoading = true, mergeResult = null)
+        scope.launch {
+            try {
+                val result = repository.mergeOwnProducts(sourceProductId, targetProductId, reason)
+                val candidates = repository.fetchOwnProductDuplicateCandidates(
+                    preview.categoryId.orEmpty(), 100
+                )
+                mutableState.value = mutableState.value.copy(
+                    mergeResult = result, duplicateCandidates = candidates,
+                    mergePreview = null, mergeLoading = false,
+                    message = "Duplicate source product inactive করা হয়েছে এবং merge mapping audit-এ সংরক্ষিত।"
+                )
+            } catch (failure: Exception) {
+                mutableState.value = mutableState.value.copy(
+                    mergeLoading = false, error = failure.message ?: "Own product merge সম্পন্ন হয়নি।"
                 )
             }
         }
