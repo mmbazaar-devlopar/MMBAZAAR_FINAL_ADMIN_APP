@@ -4872,3 +4872,37 @@ Build/test/compile/lint/audit/check/verification/runtime execution নিষি�
 - **Blockers / approvals:** No blocker for aggregate operational reporting. No profit, recognized revenue, customer segmentation, lifetime value or cash balance metric was inferred.
 - **Next single task:** Add Own Reports inventory ageing and fulfilment/return analytics using existing Own inventory and order read models; keep cost snapshots, customer PII and return/refund accounting clearly separated.
 - **Validation:** No build, compile, test, lint, audit, check, verification, CI/workflow or runtime execution was performed.
+
+
+## 158. Own Reports privacy hardening and fulfilment/stock activity analytics
+
+- **Updated at:** 2026-12-31 22:47 +06:00 (Asia/Dhaka)
+- **Status:** CODE_WRITTEN_NOT_TESTED
+- **Phase/Epic:** Own Business / Reports & Analytics / Privacy-safe customer experience aggregates.
+- **Blueprint alignment:** Master Blueprint Sections 18, 19 and 21 — inventory activity, order fulfilment, support SLA and feedback aggregate reporting.
+- **Implemented in this batch:**
+  - Added average order-to-delivered-event lead time using only orders with a stored delivered status event; sample count is displayed so incomplete history is visible.
+  - Added order-level refund-status counts without presenting them as a physical return count or a complete refund ledger.
+  - Added current stock-bearing product movement-inactivity proxy: average days since last recorded movement and products with no movement record in the loaded movement history. UI and methodology explicitly state that this is not batch/lot inventory age.
+  - Replaced raw support-ticket and feedback list reads in the report with a dedicated server-side aggregate RPC.
+  - Added admin_get_own_reports_customer_experience with Bangladesh-local date boundaries, a bounded date range and only aggregate support status/SLA and feedback rating/count results.
+  - The aggregate RPC does not return customer keys, names, phone numbers, addresses, ticket subjects/descriptions, feedback comments or other free-text PII.
+  - Added the customer experience report domain contract and Supabase RPC adapter; Own Reports now consumes the aggregate instead of loading raw customer records.
+  - Added customer-management permission to the Own Reports route because the support/feedback aggregate is sourced from Own customer service data.
+  - Updated report source coverage and methodology to disclose that support/feedback are server-aggregated and that return/refund and inventory-age proxies have explicit limits.
+- **Changed files:**
+  - supabase/migrations/20261231540000_own_reports_customer_experience_aggregate.sql
+  - app/src/main/java/com/mmbazaar/admin/feature/ownbusiness/customers/domain/OwnCustomer.kt
+  - app/src/main/java/com/mmbazaar/admin/feature/ownbusiness/customers/data/SupabaseOwnCustomerRepository.kt
+  - app/src/main/java/com/mmbazaar/admin/feature/ownbusiness/reports/domain/OwnReports.kt
+  - app/src/main/java/com/mmbazaar/admin/feature/ownbusiness/reports/data/CompositeOwnReportsRepository.kt
+  - app/src/main/java/com/mmbazaar/admin/feature/ownbusiness/reports/presentation/OwnReportsView.kt
+  - app/src/main/java/com/mmbazaar/admin/core/navigation/AdminRouteRegistry.kt
+  - app/src/main/res/values/strings.xml
+  - app/src/main/res/values-bn/strings.xml
+  - docs/AGENT_PROGRESS_AND_HANDOFF_BN.md
+- **Commit SHAs:** 76a35363bc65070abfc96ebde0469bd2268e5433, 7915ac0dfa8c46b4a8d5580ac4f106bb8d37ebb9, c77cd9aa6a24245e84cfd90eba5360fb5a6f1453, 80ad60325406c6fd99e6d0f7c308f31e02a776a8, 17384d15f9e9228eabe2b163b26c0fea6d94ec5a, fe4eb78959e686f45199dde4325e12eeadfb5e74, e3cdf50bb61f6f87069cb1cb33353a33db5ca2b6, 1ad59937686fe8f868cb2d17c574a576973741bf, 0562da497b3e5b46bea1844559c897bdc595e6e0, 5562963cab090bfe5682cc7f79d0757f668517e4, 7666587f025d2876d61137f535816fce37cbb7e5, 6932de40e254fd2733d0ea2e1671fc971ca622e6, aa40ddf29e06defaf41fe0282841c2048c2781d2, 5f8100fb73183a005384a60232c3b6dd2e5589e3, 0130cb8d93a29f094ba8f9275c94fc42d6c6b014, 569a0521e94f45e8175e490cb14e87a9dd6054cd, b3f8822e1b7de752b13749e8d6b75cbe88184d02, 00f2cafa1d804eb1452ef306eeb3edfb8d9a836f, 971f62ef6b876fcebf735831e67e00f55981283e.
+- **UI/UX status:** CODE_WRITTEN_NOT_TESTED. Reports display aggregate-only support/feedback measures, movement inactivity proxy and stored order refund flags with explicit methodology notes.
+- **Blockers / approvals:** No blocker for aggregate support and feedback reporting. A complete physical return report requires a dedicated return aggregate/read model; true inventory ageing requires batch/lot receipt provenance. Neither is inferred from order refund flags or product movement timestamps.
+- **Next single task:** Implement a dedicated Own physical return/refund report aggregate from the existing Own return/QC/restock tables, including returned, inspected, accepted, rejected, restocked and refunded states; do not treat order-level refundStatus as the return ledger.
+- **Validation:** No build, compile, test, lint, audit, check, verification, CI/workflow or runtime execution was performed.
