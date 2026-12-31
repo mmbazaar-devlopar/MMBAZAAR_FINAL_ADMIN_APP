@@ -2014,4 +2014,9 @@ Actor: %4$s</string>
     <string name="own_nav_analytics_section">REPORTS & ANALYTICS</string>
     <string name="own_nav_reports">Reports & Analytics</string>
     <string name="own_notice_reports">Read-only Own Business operational reports. Order value, actual collections, expenses and inventory value remain separate measures.</string>
+    <string name="own_reports_load_error">Own Business report could not be loaded.</string>
+    <string name="own_reports_source_orders">Orders</string>
+    <string name="own_reports_source_expenses">Expenses</string>
+    <string name="own_reports_source_collections">Collections</string>
+    <string name="own_reports_source_delivery">Delivery costs</string>
 </resources>
