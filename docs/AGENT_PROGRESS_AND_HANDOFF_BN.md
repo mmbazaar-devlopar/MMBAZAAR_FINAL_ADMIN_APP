@@ -2006,3 +2006,40 @@ Blueprint-এ থাকা অন্য feature-ও বাধ্যতামূ�
 - **Remaining work:** Reseller order lifecycle transitions, partial fulfilment, return/refund decision workflow, collection dispute appeal, evidence review/archive/export and delivery reconciliation remain. These require explicit business transition and accounting policy before changing state or balances.
 - **Blockers / approvals:** Evidence capture intentionally does not authorize return/refund, stock movement, failed-delivery accounting or payable adjustments. No such policy was inferred in this batch.
 - **Next agent task:** Continue Parent Admin and three business app independent Settings persistence and permission/control coverage, starting from the existing Settings registry and Supabase settings contracts. Do not run build/test/check/audit/verification.
+
+
+## 66. Parent / Own / Supplier / Reseller scoped Settings persistence foundation
+
+- **Updated at:** 2026-12-31 23:55 +06:00
+- **Status:** CODE_WRITTEN_NOT_TESTED
+- **Epic / Feature:** Parent Admin & three independent Business Apps → Settings & Control Center → Scope-owned App Preferences
+- **UI/UX status:** IMPLEMENTED — each Settings scope now exposes its own language, display timezone and appearance preference controls, saved-value/version state and immutable change history panel.
+- **Implemented in this batch:**
+  - Added private Supabase admin_scoped_settings records keyed by exact app scope and setting ID. Parent, Own, Supplier and Reseller rows cannot overwrite one another.
+  - Added immutable admin_scoped_setting_events audit history with actor, old/new values, old/new versions, request ID and timestamp.
+  - Added authenticated RPCs for scope-specific settings read and version-checked upsert. Server authorization uses the existing Parent Admin staff-management predicate; direct table access is revoked.
+  - Added strict server allowlists: language bn/en, display timezone Asia/Dhaka/UTC, appearance system/light/dark. No pricing, tax, stock, order, payment, finance, supplier commission or reseller markup settings are exposed by this generic preference store.
+  - Added per-setting optimistic version checks, request idempotency and transaction-scoped advisory locking for concurrent updates.
+  - Added typed Kotlin settings snapshot/history/save contracts and a dedicated Supabase repository.
+  - Wired the repository through the application composition root.
+  - Added independent preference categories to all four Settings scopes and added scoped preference editor/history UI with explicit MANAGE_SETTINGS permission gate.
+  - UI explicitly distinguishes saved preference values from runtime-wide locale/theme application; applying preferences across every screen remains a separate implementation task.
+- **Changed files:**
+  - supabase/migrations/20261231057000_scoped_settings_preferences_and_audit.sql
+  - app/src/main/java/com/mmbazaar/admin/feature/settings/data/SupabaseScopedSettingsRepository.kt
+  - app/src/main/java/com/mmbazaar/admin/AdminApplication.kt
+  - app/src/main/java/com/mmbazaar/admin/feature/settings/SettingsCategoryRegistry.kt
+  - app/src/main/java/com/mmbazaar/admin/SettingsControlCenterActivity.kt
+  - docs/AGENT_PROGRESS_AND_HANDOFF_BN.md
+- **Commit SHAs:**
+  - Initial scoped settings schema/RPC: 3e3951f59f27a3e3c985be918bb02f3238750960
+  - Settings repository: 582056ee1674df3dd9ee4a7b62f7d2f6c2f162de
+  - Application wiring: e3588ce1a2599575ef5c7208fba5e6599a757e40
+  - Settings registry scopes: bf37f82b1c518bff4fe2be54ee83a9170dcb02e0
+  - Settings UI controls/history: 161d827efc1e250dbc117efe81331f2473b3e1e8
+  - Concurrency/idempotency hardening: 51d50b60452c61fa79ada2fc449b4239c082fb92
+  - Settings entry load: 97470a4429ac695067b24e4f1f937dbf99b65fd4
+  - Progress handoff: pending
+- **Remaining work:** Apply persisted locale/timezone/theme preferences at app-scope presentation boundaries; build feature-owned settings contracts for Own/Supplier/Reseller profile, catalogue, inventory, pricing, routing, notification and finance only with their owning repositories and explicit business rules. Settings approval/rollback workflow is not implemented.
+- **Blockers / approvals:** The new preference store is deliberately restricted to display preferences and does not authorize changes to operational or financial policy. The backend currently relies on the existing Parent Admin staff-management authorization predicate for these settings RPCs; no staff role outside existing MANAGE_SETTINGS policy is granted access.
+- **Next agent task:** Implement runtime application of saved preferences independently in Parent, Own, Supplier and Reseller presentation shells without sharing mutable settings state. Start by inspecting each app entry activity/theme/locale boundary; preserve app-specific navigation and avoid changing business calculations. Do not run build/test/check/audit/verification.
