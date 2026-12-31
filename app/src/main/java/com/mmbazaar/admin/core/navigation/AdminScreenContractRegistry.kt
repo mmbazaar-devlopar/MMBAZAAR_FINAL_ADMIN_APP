@@ -167,6 +167,7 @@ internal object AdminScreenContractRegistry {
                 "self_assignment", "priority", "tags", "internal_note_timeline", "optimistic_operation_version",
                 "operator_defined_sla_target", "due_overdue_sla_queue", "manual_escalation_timeline",
                 "bulk_order_selection", "bulk_dry_run_preview", "bulk_row_outcomes", "explicit_bulk_apply",
+                "bulk_history_browsing", "bulk_audit_export",
                 "private_order_evidence_upload", "authorized_attachment_download", "attachment_checksum_audit",
                 "pii_masked_order_export", "explicit_pii_export_grant", "append_only_export_audit"),
             "OwnBusinessWorkspaceActivity", "own.orders.open", "own.orders.access"),
