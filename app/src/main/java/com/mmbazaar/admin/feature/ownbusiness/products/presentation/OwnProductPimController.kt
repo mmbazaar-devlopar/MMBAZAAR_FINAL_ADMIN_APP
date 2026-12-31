@@ -11,6 +11,7 @@ import com.mmbazaar.admin.feature.ownbusiness.products.domain.OwnProductCategory
 import com.mmbazaar.admin.feature.ownbusiness.products.domain.OwnProductPimTemplateImpact
 import com.mmbazaar.admin.feature.ownbusiness.products.domain.OwnProductPimIncompleteProduct
 import com.mmbazaar.admin.feature.ownbusiness.products.domain.OwnProductPimBulkResult
+import com.mmbazaar.admin.feature.ownbusiness.products.domain.OwnProductPimRecomputeJob
 import com.mmbazaar.admin.feature.ownbusiness.products.domain.OwnProductPimPolicy
 import com.mmbazaar.admin.feature.ownbusiness.products.domain.OwnProductRepository
 import kotlinx.coroutines.CancellationException
@@ -41,7 +42,10 @@ data class OwnProductPimState(
     val incompleteError: String? = null,
     val incompleteOffset: Int = 0,
     val incompleteHasMore: Boolean = false,
-    val bulkResult: OwnProductPimBulkResult? = null
+    val bulkResult: OwnProductPimBulkResult? = null,
+    val queueJobs: List<OwnProductPimRecomputeJob> = emptyList(),
+    val queueLoading: Boolean = false,
+    val queueError: String? = null
 )
 
 class OwnProductPimController(
@@ -65,9 +69,12 @@ class OwnProductPimController(
                 val categoryTemplates = if (!categoryId.isNullOrBlank()) {
                     runCatching { repository.fetchAttributeTemplates(categoryId) }.getOrDefault(emptyList())
                 } else emptyList()
+                val queueJobs = if (!categoryId.isNullOrBlank()) {
+                    runCatching { repository.fetchPimRecomputeJobs(categoryId, null, 50, 0) }.getOrDefault(emptyList())
+                } else emptyList()
                 val snapshot = repository.fetchPimSnapshot(productId)
                 if (request == requestId && mutableState.value.productId == productId) {
-                    mutableState.value = mutableState.value.copy(snapshot = snapshot, categories = categories, templateDefinitions = templateDefinitions, categoryTemplates = categoryTemplates, selectedTemplateCategoryId = categoryId, loading = false)
+                    mutableState.value = mutableState.value.copy(snapshot = snapshot, categories = categories, templateDefinitions = templateDefinitions, categoryTemplates = categoryTemplates, queueJobs = queueJobs, selectedTemplateCategoryId = categoryId, loading = false)
                 }
             } catch (cancelled: CancellationException) {
                 if (request == requestId) mutableState.value = mutableState.value.copy(loading = false)
@@ -101,10 +108,12 @@ class OwnProductPimController(
             try {
                 val definitions = repository.fetchAttributeDefinitions(categoryId)
                 val templates = repository.fetchAttributeTemplates(categoryId)
+                val queueJobs = repository.fetchPimRecomputeJobs(categoryId, null, 50, 0)
                 mutableState.value = mutableState.value.copy(
                     selectedTemplateCategoryId = categoryId,
                     templateDefinitions = definitions,
                     categoryTemplates = templates,
+                    queueJobs = queueJobs,
                     templateImpact = null,
                     incompleteProducts = emptyList(),
                     incompleteOffset = 0,
@@ -125,6 +134,33 @@ class OwnProductPimController(
                 mutableState.value = mutableState.value.copy(templateImpact = impact, error = null)
             } catch (failure: Exception) {
                 mutableState.value = mutableState.value.copy(error = failure.message ?: "Template impact preview পাওয়া যায়নি।")
+            }
+        }
+    }
+
+    fun loadQueue(categoryId: String, status: String? = null) {
+        mutableState.value = mutableState.value.copy(queueLoading = true, queueError = null)
+        scope.launch {
+            try {
+                val jobs = repository.fetchPimRecomputeJobs(categoryId, status, 50, 0)
+                mutableState.value = mutableState.value.copy(queueJobs = jobs, queueLoading = false)
+            } catch (failure: Exception) {
+                mutableState.value = mutableState.value.copy(
+                    queueLoading = false, queueError = failure.message ?: "Queue status লোড করা যায়নি।"
+                )
+            }
+        }
+    }
+
+    fun retryQueueJob(categoryId: String, jobId: Long) {
+        scope.launch {
+            try {
+                repository.retryPimRecomputeJob(jobId)
+                loadQueue(categoryId)
+            } catch (failure: Exception) {
+                mutableState.value = mutableState.value.copy(
+                    queueError = failure.message ?: "Queue job retry করা যায়নি।"
+                )
             }
         }
     }
