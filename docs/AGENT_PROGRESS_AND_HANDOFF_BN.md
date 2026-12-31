@@ -4167,3 +4167,35 @@ Build/test/compile/lint/audit/check/verification/runtime execution নিষি�
 - **Blockers / approvals:** Saved views are private to the creator. No team-shared presets or sensitive search-term persistence is enabled.
 - **Next single task:** Continue Own Business OMS backlog with order bulk job history and export, then review the wider Own Business blueprint for remaining dependency-ready epics before entering Supplier scope. Do not run build/test/check/audit/verification.
 - **Validation:** No build, compile, test, lint, audit, check, verification, CI/workflow or runtime execution was performed. Status remains CODE_WRITTEN_NOT_TESTED.
+
+
+## 134. Own OMS bulk job history ও per-row audit export
+
+- **Updated at:** 2026-12-31 17:22 +06:00 (Asia/Dhaka)
+- **Status:** CODE_WRITTEN_NOT_TESTED
+- **Phase/Epic:** P0 — Own Business / bulk operation audit and traceability.
+- **Blueprint alignment:** Durable bulk job history, explicit row outcomes, audit export and operator accountability.
+- **Implemented in this batch:**
+  - Added creator-scoped bulk operation history RPC, returning job action/status/counts and created/completed timestamps.
+  - Added a secure job-detail retrieval path for historical per-row outcomes.
+  - Added an audited bulk job outcome export RPC with immutable export event containing actor, job ID, row count and timestamp.
+  - CSV report includes row number, order ID, status, reason, error and before/after metadata snapshots; no customer PII is included.
+  - Added typed repository history listing and audit CSV generation.
+  - Controller loads the latest 50 jobs, opens historical job detail and exports selected job outcomes.
+  - Own Orders UI shows bulk job history with open-detail and CSV actions.
+  - Registered bulk history browsing and audit export in the screen contract.
+- **Changed/created files:**
+  - `supabase/migrations/20261231440000_own_oms_bulk_operation_history_export.sql`
+  - `app/src/main/java/com/mmbazaar/admin/feature/ownbusiness/orders/domain/OwnOrderContracts.kt`
+  - `app/src/main/java/com/mmbazaar/admin/feature/ownbusiness/orders/data/SupabaseOwnOrderRepository.kt`
+  - `app/src/main/java/com/mmbazaar/admin/feature/ownbusiness/orders/presentation/OwnOrdersController.kt`
+  - `app/src/main/java/com/mmbazaar/admin/feature/ownbusiness/orders/presentation/OwnOrdersView.kt`
+  - `app/src/main/java/com/mmbazaar/admin/OwnBusinessWorkspaceActivity.kt`
+  - `app/src/main/java/com/mmbazaar/admin/core/navigation/AdminScreenContractRegistry.kt`
+  - `docs/AGENT_PROGRESS_AND_HANDOFF_BN.md`
+- **Commits:** `b89f1a0326c6f2a799838c1ac319eb0d23e417ce`, `52f4585af97e9f5e0131e9e83dfe4aeff59590eb`, `ce86448955fdc80cad3d4bda851586eb388c8771`, `f81d21069456fc4647399781ce42b56a1a5ad7d7`, `fe1f8d468c7017959d81838965419f7e024c5e60`, `8c8ccb90f8ea6b7ab0d68dbf5c2ab791121ec1c4`, `be65c95c4354486316948b6f79a534399e4116b6`, `ae3aaa1b8d64f11bb9db6654a5b235c3151663cb`
+- **UI/UX status:** PARTIAL_UI_UX. Bulk job history can be opened and exported as a per-row audit CSV; exports are creator-scoped and do not include customer PII.
+- **Remaining work:** Add bulk job cancellation before apply, richer row-level error drill-down and export retention policy. Saved queue views are private to each operator; team sharing is not enabled.
+- **Blockers / approvals:** Bulk operation history and export are creator-scoped. No bulk operation job deletion or mutation is exposed.
+- **Next single task:** Review remaining Own Business blueprint sections and the latest handoff, then continue the next dependency-ready Own Business feature epic before Supplier/Reseller scope. Do not run build/test/check/audit/verification.
+- **Validation:** No build, compile, test, lint, audit, check, verification, CI/workflow or runtime execution was performed. Status remains CODE_WRITTEN_NOT_TESTED.
