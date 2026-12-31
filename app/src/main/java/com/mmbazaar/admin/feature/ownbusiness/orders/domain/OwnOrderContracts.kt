@@ -559,6 +559,10 @@ interface OwnOrderRepository {
     suspend fun fetchOrderAttachments(orderId: String): List<OwnOrderAttachment>
     suspend fun uploadOrderAttachment(orderId: String, fileName: String, mimeType: String, bytes: ByteArray): OwnOrderAttachment
     suspend fun downloadOrderAttachment(attachmentId: String): OwnOrderAttachmentDownload
+    suspend fun exportOwnOrders(
+        status: String, from: String?, to: String?, columns: List<String>,
+        includePii: Boolean, reason: String
+    ): String
 
     suspend fun createManualOrder(request: OwnManualOrderRequest): OwnManualOrderResult {
         throw UnsupportedOperationException("Own manual order intake is unavailable")
