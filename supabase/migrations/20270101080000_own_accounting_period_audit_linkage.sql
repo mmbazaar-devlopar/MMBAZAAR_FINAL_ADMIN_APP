@@ -56,7 +56,8 @@ begin
     return new;
   end if;
 
-  if old.status is distinct from new.status then
+  if old.status is distinct from new.status
+     and (new.status='locked' or (old.status='locked' and new.status='open')) then
     insert into own_business.accounting_period_events(
       period_id,event_type,actor_id,source_table,source_record_id,
       previous_status,new_status,reason
@@ -65,7 +66,7 @@ begin
       case
         when new.status='locked' then 'period_locked'
         when old.status='locked' and new.status='open' then 'period_reopened'
-        else 'period_status_changed'
+        else 'period_reopened'
       end,
       auth.uid(),'accounting_periods',new.id,
       old.status,new.status,coalesce(new.lock_reason,'')
