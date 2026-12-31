@@ -80,6 +80,7 @@ class SettingsControlCenterActivity : ScopedPreferencesActivity() {
     private var ownProfileController: OwnBusinessProfileSettingsController? = null
     private var ownProfileState = OwnBusinessProfileSettingsState()
     private var ownProfileRequested = false
+    private var ownProfileDraftValues: OwnBusinessProfileDraft? = null
 
     override fun preferencesScopeKey(): String =
         intent?.getStringExtra(EXTRA_SCOPE)?.trim()?.lowercase()
@@ -98,6 +99,7 @@ class SettingsControlCenterActivity : ScopedPreferencesActivity() {
                 activityScope.launch {
                     controller.state.collect { state ->
                         ownProfileState = state
+                        if (state.notice != null) ownProfileDraftValues = null
                         selectedCategory?.takeIf { it.categoryId == "own.profile" }?.let(::renderCategoryDetail)
                     }
                 }
@@ -423,10 +425,10 @@ class SettingsControlCenterActivity : ScopedPreferencesActivity() {
             getString(R.string.own_profile_scope_notice)
         ), spaced())
         ownProfileState.notice?.let {
-            content.addView(infoCard(getString(R.string.settings_save_result), it), spaced())
+            content.addView(infoCard(getString(R.string.settings_save_result), ownProfileMessage(it)), spaced())
         }
         ownProfileState.error?.let {
-            content.addView(infoCard(getString(R.string.settings_preferences_unavailable), it), spaced())
+            content.addView(infoCard(getString(R.string.settings_preferences_unavailable), ownProfileMessage(it)), spaced())
             content.addView(button(getString(R.string.own_profile_reload)) {
                 controller.load()
             }, spaced())
@@ -451,23 +453,24 @@ class SettingsControlCenterActivity : ScopedPreferencesActivity() {
             ), spaced())
         }
 
-        content.addView(title(getString(R.string.settings_edit_configuration), 17f, true), spaced())
-        val displayName = ownProfileInput(getString(R.string.own_profile_display_name_hint), profile?.displayName.orEmpty())
-        val legalName = ownProfileInput(getString(R.string.own_profile_legal_name_hint), profile?.legalName.orEmpty())
+        content.addView(title(getString(R.string.own_profile_edit_title), 17f, true), spaced())
+        val draft = ownProfileDraftValues
+        val displayName = ownProfileInput(getString(R.string.own_profile_display_name_hint), draft?.displayName ?: profile?.displayName.orEmpty())
+        val legalName = ownProfileInput(getString(R.string.own_profile_legal_name_hint), draft?.legalName ?: profile?.legalName.orEmpty())
         val supportEmail = ownProfileInput(
-            getString(R.string.own_profile_support_email_hint), profile?.supportEmail.orEmpty(),
+            getString(R.string.own_profile_support_email_hint), draft?.supportEmail ?: profile?.supportEmail.orEmpty(),
             inputType = android.text.InputType.TYPE_CLASS_TEXT or android.text.InputType.TYPE_TEXT_VARIATION_EMAIL_ADDRESS
         )
         val supportPhone = ownProfileInput(
-            getString(R.string.own_profile_support_phone_hint), profile?.supportPhone.orEmpty(),
+            getString(R.string.own_profile_support_phone_hint), draft?.supportPhone ?: profile?.supportPhone.orEmpty(),
             inputType = android.text.InputType.TYPE_CLASS_PHONE
         )
-        val address = ownProfileInput(getString(R.string.own_profile_address_hint), profile?.businessAddress.orEmpty(), multiline = true)
+        val address = ownProfileInput(getString(R.string.own_profile_address_hint), draft?.businessAddress ?: profile?.businessAddress.orEmpty(), multiline = true)
         val website = ownProfileInput(
-            getString(R.string.own_profile_website_hint), profile?.websiteUrl.orEmpty(),
+            getString(R.string.own_profile_website_hint), draft?.websiteUrl ?: profile?.websiteUrl.orEmpty(),
             inputType = android.text.InputType.TYPE_CLASS_TEXT or android.text.InputType.TYPE_TEXT_VARIATION_URI
         )
-        val reason = ownProfileInput(getString(R.string.own_profile_reason_hint), "", multiline = true)
+        val reason = ownProfileInput(getString(R.string.own_profile_reason_hint), draft?.reason.orEmpty(), multiline = true)
         listOf(displayName, legalName, supportEmail, supportPhone, address, website, reason).forEach {
             content.addView(it, spaced())
         }
@@ -486,7 +489,7 @@ class SettingsControlCenterActivity : ScopedPreferencesActivity() {
                 )
             }
         }.apply { isEnabled = !ownProfileState.saving }, spaced())
-        content.addView(button(getString(R.string.own_profile_refresh)) { controller.load() }, spaced())
+        content.addView(button(getString(R.string.own_profile_refresh)) { ownProfileDraftValues = null; controller.load() }, spaced())
 
         content.addView(title(getString(R.string.own_profile_history), 17f, true), spaced())
         if (ownProfileState.history.isEmpty()) {
@@ -534,8 +537,7 @@ class SettingsControlCenterActivity : ScopedPreferencesActivity() {
         reasonValue: String
     ) {
         if (!AdminAccessPolicy.allows(authenticatedPrincipal(), AdminAction.MANAGE_SETTINGS)) {
-            ownProfileState = ownProfileState.copy(error = getString(R.string.own_profile_save_denied))
-            selectedCategory?.let(::renderCategoryDetail)
+            Toast.makeText(this, getString(R.string.own_profile_save_denied), Toast.LENGTH_LONG).show()
             return
         }
         val display = displayNameValue.trim()
@@ -545,34 +547,51 @@ class SettingsControlCenterActivity : ScopedPreferencesActivity() {
         val address = addressValue.trim()
         val website = websiteValue.trim()
         val reason = reasonValue.trim()
-        if (display.length !in 2..120) {
-            ownProfileState = ownProfileState.copy(error = getString(R.string.own_profile_display_required))
-        } else if (legal.length > 160 || address.length > 500) {
-            ownProfileState = ownProfileState.copy(error = getString(R.string.settings_invalid_value))
-        } else if (email.isNotBlank() && !android.util.Patterns.EMAIL_ADDRESS.matcher(email).matches()) {
-            ownProfileState = ownProfileState.copy(error = getString(R.string.own_profile_email_invalid))
-        } else if (phone.isNotBlank() && !Regex("^[0-9+() .-]{7,24}$").matches(phone)) {
-            ownProfileState = ownProfileState.copy(error = getString(R.string.own_profile_phone_invalid))
-        } else if (website.isNotBlank() && runCatching { Uri.parse(website) }.getOrNull()?.let { it.scheme == "https" && !it.host.isNullOrBlank() } != true) {
-            ownProfileState = ownProfileState.copy(error = getString(R.string.own_profile_website_invalid))
-        } else if (reason.length !in 3..500) {
-            ownProfileState = ownProfileState.copy(error = getString(R.string.own_profile_reason_required))
-        } else {
-            ownProfileController?.save(
-                OwnBusinessProfileDraft(
-                    displayName = display,
-                    legalName = legal,
-                    supportEmail = email,
-                    supportPhone = phone,
-                    businessAddress = address,
-                    websiteUrl = website,
-                    reason = reason
-                )
-            )
+        val validationError = when {
+            display.length !in 2..120 -> getString(R.string.own_profile_display_required)
+            legal.length > 160 || address.length > 500 -> getString(R.string.own_profile_fields_length)
+            email.isNotBlank() && !android.util.Patterns.EMAIL_ADDRESS.matcher(email).matches() ->
+                getString(R.string.own_profile_email_invalid)
+            phone.isNotBlank() && !Regex("^[0-9+() .-]{7,24}$").matches(phone) ->
+                getString(R.string.own_profile_phone_invalid)
+            website.isNotBlank() && runCatching { Uri.parse(website) }
+                .getOrNull()?.let { it.scheme == "https" && !it.host.isNullOrBlank() } != true ->
+                getString(R.string.own_profile_website_invalid)
+            reason.length !in 3..500 -> getString(R.string.own_profile_reason_required)
+            else -> null
+        }
+        if (validationError != null) {
+            Toast.makeText(this, validationError, Toast.LENGTH_LONG).show()
             return
         }
-        selectedCategory?.let(::renderCategoryDetail)
+        val draft = OwnBusinessProfileDraft(
+            displayName = display,
+            legalName = legal,
+            supportEmail = email,
+            supportPhone = phone,
+            businessAddress = address,
+            websiteUrl = website,
+            reason = reason
+        )
+        ownProfileDraftValues = draft
+        ownProfileController?.save(draft)
     }
+
+    private fun ownProfileMessage(value: String): String = when (value) {
+        "Own Business profile settings saved." -> getString(R.string.own_profile_saved)
+        "Own Business profile settings saved; audit history refresh is pending." -> getString(R.string.own_profile_saved_pending)
+        "Own Business profile changed elsewhere. Reload before saving." -> getString(R.string.own_profile_conflict)
+        "Own Business profile version is stale; reload before saving" -> getString(R.string.own_profile_conflict)
+        "Own Business profile settings could not be loaded." -> getString(R.string.own_profile_load_error)
+        "Own Business profile settings could not be saved." -> getString(R.string.own_profile_save_error)
+        "Support email is invalid" -> getString(R.string.own_profile_email_error)
+        "Support phone is invalid" -> getString(R.string.own_profile_phone_error)
+        "Website must be a valid HTTPS URL" -> getString(R.string.own_profile_website_error)
+        "Own Business profile fields are outside allowed limits" -> getString(R.string.own_profile_fields_error)
+        "Own Business profile request is invalid" -> getString(R.string.own_profile_request_error)
+        else -> value
+    }
+
 
     private fun renderBrandPresenceControls() {
         if (scope != Scope.PARENT) {
