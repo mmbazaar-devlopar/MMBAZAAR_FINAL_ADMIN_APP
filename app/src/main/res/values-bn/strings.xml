@@ -2091,4 +2091,5 @@ SLA: %5$s • Escalation L%6$d • সংস্করণ %7$d
     <string name="own_reports_delivery_history_loading">Signed delivery event লোড হচ্ছে…</string>
     <string name="own_reports_delivery_history_empty">এই export-এর কোনো delivery event পাওয়া যায়নি।</string>
     <string name="own_reports_delivery_history_entry">Object: %1$s • actor …%2$s • তৈরি %3$s • মেয়াদ %4$s • SHA-256 %5$s</string>
+    <string name="own_reports_delivery_history_for_export">Export %1$s-এর delivery event</string>
 </resources>
