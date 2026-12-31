@@ -422,7 +422,7 @@ class OwnOrdersView(
                 val priorities = arrayOf("low", "normal", "high", "urgent")
                 AlertDialog.Builder(context)
                     .setTitle(context.getString(R.string.own_orders_ui_order_priority))
-                    .setItems(priorities) { _, index ->
+                    .setItems(priorities.map { priorityLabel(it) }.toTypedArray()) { _, index ->
                         requestOperationsUpdate(
                             order, operations, operations.assigneeId, false,
                             priorities[index], operations.tags, context.getString(R.string.own_orders_ui_priority_changed)
@@ -711,7 +711,7 @@ class OwnOrdersView(
             if (order.refundReason.isNotBlank()) appendLine(context.getString(R.string.own_orders_ui_detail_refund_reason, order.refundReason))
             if (order.statusHistory.isNotEmpty()) {
                 appendLine("\n" + context.getString(R.string.own_orders_ui_detail_status_history))
-                order.statusHistory.forEach { appendLine("• ${it.status} ${it.at}") }
+                order.statusHistory.forEach { appendLine("• ${statusLabel(it.status)} ${it.at}") }
             }
         }
         AlertDialog.Builder(context)
