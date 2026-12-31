@@ -39,6 +39,8 @@ class OwnProductPimView(
         fun onRetryQueueJob(categoryId: String, jobId: Long)
         fun onSelectCsvImport()
         fun onApplyCsvImport(categoryId: String, mode: String)
+        fun onOpenCsvImportJob(categoryId: String, jobId: String)
+        fun onCancelCsvImportJob(categoryId: String, jobId: String)
         fun onSaveMedia(value: OwnProductMedia)
         fun onUploadAsset(mediaId: String)
         fun onOpenAsset(assetId: String)
@@ -72,6 +74,7 @@ class OwnProductPimView(
     private val queueList = LinearLayout(context).apply { orientation = LinearLayout.VERTICAL }
     private val csvImportStatus = TextView(context)
     private val csvImportRows = LinearLayout(context).apply { orientation = LinearLayout.VERTICAL }
+    private val csvImportJobsView = LinearLayout(context).apply { orientation = LinearLayout.VERTICAL }
     private val templateImpactSummary = TextView(context)
     private val templateName = field("Template name")
     private val templateDescription = field("Template description")
@@ -142,6 +145,8 @@ class OwnProductPimView(
         content.addView(button("CSV file নির্বাচন ও preview") { actions.onSelectCsvImport() }, spaced())
         content.addView(csvImportStatus, spaced())
         content.addView(csvImportRows, spaced())
+        content.addView(label("Import job history", 13f, AdminDesignTokens.light.textPrimary, true), spaced())
+        content.addView(csvImportJobsView, spaced())
         content.addView(button("Atomic apply • সব row সফল না হলে rollback") {
             actions.onApplyCsvImport(templateCategoryId.text.toString().trim(), "atomic")
         }, spaced())
@@ -302,10 +307,10 @@ class OwnProductPimView(
         completenessHistoryView.removeAllViews()
         csvImportRows.removeAllViews()
         csvImportStatus.text = when {
-            state.csvImportLoading -> "CSV preview/apply চলছে… ${state.csvNextOffset}/${state.csvPreview?.totalRows ?: 0} row completed"
+            state.csvImportLoading -> "CSV preview/apply চলছে… ${state.csvNextOffset}/${state.csvImportJob?.totalRows ?: state.csvPreview?.totalRows ?: 0} row completed"
             state.csvImportError != null -> state.csvImportError
-            state.csvApplyResult != null ->
-                "Import ${state.csvApplyResult.mode}: saved ${state.csvApplyResult.savedCount}, failed ${state.csvApplyResult.failedCount}"
+            state.csvImportJob != null ->
+                "Job ${state.csvImportJob.id.take(8)} • ${state.csvImportJob.status} • ${state.csvImportJob.nextOffset}/${state.csvImportJob.totalRows} • saved ${state.csvImportJob.savedCount} • failed ${state.csvImportJob.failedCount}"
             state.csvPreview != null ->
                 "Preview: ${state.csvPreview.validRows} valid • ${state.csvPreview.invalidRows} invalid • total ${state.csvPreview.totalRows}"
             else -> "Header: product_id, তারপর attribute key অনুযায়ী column।"
@@ -314,17 +319,26 @@ class OwnProductPimView(
             if (state.csvImportError != null || (state.csvPreview?.invalidRows ?: 0) > 0)
                 AdminDesignTokens.Status.error else AdminDesignTokens.light.textSecondary
         )
-        state.csvPreview?.rows?.filterNot { it.valid }?.forEach { row ->
+        state.csvJobRows.filter { it.status in setOf("invalid", "failed", "conflict") }.forEach { row ->
             csvImportRows.addView(label(
-                "Row ${row.rowNumber} • ${row.productId ?: "no product_id"} • ${row.errors.joinToString("; ")}",
+                "Row ${row.rowNumber} • ${row.productId ?: "no product_id"} • ${row.status}: ${row.errors.joinToString("; ")}",
                 11f, AdminDesignTokens.Status.error
             ), spaced())
         }
-        state.csvApplyResult?.rows?.filter { it.status != "saved" }?.forEach { row ->
-            csvImportRows.addView(label(
-                "Row ${row.rowNumber} • ${row.productId ?: "no product_id"} • ${row.status}: ${row.message.orEmpty()}",
-                11f, AdminDesignTokens.Status.error
+        csvImportJobsView.removeAllViews()
+        state.csvImportJobs.take(20).forEach { job ->
+            csvImportJobsView.addView(label(
+                "${job.fileName} • ${job.status} • ${job.nextOffset}/${job.totalRows} • saved ${job.savedCount} • failed ${job.failedCount}",
+                12f, AdminDesignTokens.light.textSecondary
             ), spaced())
+            csvImportJobsView.addView(button("Import job খুলুন / resume") {
+                actions.onOpenCsvImportJob(templateCategoryId.text.toString().trim(), job.id)
+            }, spaced())
+            if (job.status in setOf("previewed", "applying")) {
+                csvImportJobsView.addView(button("Import job cancel করুন") {
+                    actions.onCancelCsvImportJob(templateCategoryId.text.toString().trim(), job.id)
+                }, spaced())
+            }
         }
         queueList.removeAllViews()
         when {
