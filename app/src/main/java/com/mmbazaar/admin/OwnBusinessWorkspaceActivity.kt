@@ -627,6 +627,20 @@ class OwnBusinessWorkspaceActivity : ScopedPreferencesActivity() {
             override fun openTicket(id: String) = customerController.openTicket(id)
             override fun updateTicket(id: String, status: String, assignedTo: String?, slaTargetAt: String?, reason: String) =
                 customerController.updateSupportTicket(id, status, assignedTo, slaTargetAt, reason)
+            override fun createPrivacyRequest(customerKey: String, type: String, reason: String) =
+                customerController.createPrivacyRequest(customerKey, type, reason)
+            override fun loadPrivacyRequests() = customerController.loadPrivacyRequests()
+            override fun reviewPrivacyRequest(id: String, decision: String, reason: String) =
+                customerController.reviewPrivacyRequest(id, decision, reason)
+            override fun exportCustomerData(requestId: String) = customerController.exportCustomerData(requestId)
+            override fun createResponseTemplate(code: String, title: String, category: String, locale: String, body: String) =
+                customerController.createResponseTemplate(code, title, category, locale, body)
+            override fun loadResponseTemplates() = customerController.loadResponseTemplates()
+            override fun reviewResponseTemplate(id: String, approve: Boolean, reason: String) =
+                customerController.reviewResponseTemplate(id, approve, reason)
+            override fun addTicketMessage(id: String, visibility: String, body: String, templateId: String?) =
+                customerController.addTicketMessage(id, visibility, body, templateId)
+            override fun escalateTicket(id: String, reason: String) = customerController.escalateTicket(id, reason)
         })
         customerView = view
         body.addView(view, fill())
