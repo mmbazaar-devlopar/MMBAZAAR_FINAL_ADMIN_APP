@@ -4,6 +4,7 @@ import com.mmbazaar.admin.core.auth.SupabaseHttpException
 import com.mmbazaar.admin.feature.ownbusiness.products.domain.OwnProductAttributeDefinition
 import com.mmbazaar.admin.feature.ownbusiness.products.domain.OwnProductMedia
 import com.mmbazaar.admin.feature.ownbusiness.products.domain.OwnProductMediaAssetUploadResult
+import com.mmbazaar.admin.feature.ownbusiness.products.domain.OwnProductMediaSignedAccess
 import com.mmbazaar.admin.feature.ownbusiness.products.domain.OwnProductPimSnapshot
 import com.mmbazaar.admin.feature.ownbusiness.products.domain.OwnProductPimPolicy
 import com.mmbazaar.admin.feature.ownbusiness.products.domain.OwnProductRepository
@@ -23,7 +24,8 @@ data class OwnProductPimState(
     val error: String? = null,
     val message: String? = null,
     val uploadingMediaId: String? = null,
-    val lastUpload: OwnProductMediaAssetUploadResult? = null
+    val lastUpload: OwnProductMediaAssetUploadResult? = null,
+    val openingAssetId: String? = null
 )
 
 class OwnProductPimController(
@@ -75,6 +77,28 @@ class OwnProductPimController(
         mutate {
             repository.saveAttributeValues(productId, values)
             "Product attributes সংরক্ষিত হয়েছে।"
+        }
+    }
+
+    fun openMediaAsset(assetId: String, onReady: (OwnProductMediaSignedAccess) -> Unit) {
+        if (mutableState.value.openingAssetId != null) return
+        val productId = mutableState.value.productId ?: return
+        mutableState.value = mutableState.value.copy(openingAssetId = assetId, error = null)
+        scope.launch {
+            try {
+                val access = repository.createProductMediaSignedAccess(assetId)
+                if (mutableState.value.productId == productId) onReady(access)
+            } catch (cancelled: CancellationException) {
+                throw cancelled
+            } catch (failure: Exception) {
+                mutableState.value = mutableState.value.copy(
+                    error = failure.message ?: "Media preview access পাওয়া যায়নি।"
+                )
+            } finally {
+                if (mutableState.value.productId == productId) {
+                    mutableState.value = mutableState.value.copy(openingAssetId = null)
+                }
+            }
         }
     }
 
