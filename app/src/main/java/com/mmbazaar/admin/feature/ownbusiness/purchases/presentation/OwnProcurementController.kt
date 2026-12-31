@@ -21,6 +21,8 @@ data class OwnProcurementState(
     val quotations: List<OwnVendorQuotationSummary> = emptyList(),
     val purchaseOrderDetail: OwnPurchaseOrderDetail? = null,
     val goodsReceiptDetail: OwnGoodsReceiptDetail? = null,
+    val requisitionDetail: OwnPurchaseRequisitionDetail? = null,
+    val supplierInvoiceDetail: OwnSupplierInvoiceDetail? = null,
     val error: String? = null,
     val success: String? = null
 )
@@ -170,6 +172,30 @@ class OwnProcurementController(
                 )
             } catch (failure: Exception) {
                 mutableState.value = mutableState.value.copy(error = failure.message ?: "GRN detail লোড হয়নি।")
+            }
+        }
+    }
+
+    fun loadRequisitionDetail(id: String) {
+        scope.launch {
+            try {
+                mutableState.value = mutableState.value.copy(
+                    requisitionDetail = repository.fetchRequisitionDetail(id), error = null
+                )
+            } catch (failure: Exception) {
+                mutableState.value = mutableState.value.copy(error = failure.message ?: "Requisition detail লোড হয়নি।")
+            }
+        }
+    }
+
+    fun loadSupplierInvoiceDetail(id: String) {
+        scope.launch {
+            try {
+                mutableState.value = mutableState.value.copy(
+                    supplierInvoiceDetail = repository.fetchSupplierInvoiceDetail(id), error = null
+                )
+            } catch (failure: Exception) {
+                mutableState.value = mutableState.value.copy(error = failure.message ?: "Invoice detail লোড হয়নি।")
             }
         }
     }
