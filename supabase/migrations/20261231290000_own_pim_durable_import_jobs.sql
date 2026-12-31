@@ -76,6 +76,7 @@ as $$
 declare v_job public.own_product_pim_import_jobs%rowtype;
         v_batch jsonb; v_preview jsonb; v_row jsonb; v_offset integer:=0;
         v_valid integer:=0; v_invalid integer:=0; v_total integer;
+        v_seen_ids text[]:='{}'; v_product_id text; v_errors jsonb; v_row_status text;
 begin
   if not private.can_manage_products() then raise exception 'Own PIM import permission denied' using errcode='42501'; end if;
   if nullif(btrim(p_category_id),'') is null or nullif(btrim(p_file_name),'') is null or
@@ -92,13 +93,20 @@ begin
     where ordinality>v_offset and ordinality<=v_offset+100;
     v_preview:=private.admin_preview_own_pim_import(v_batch);
     for v_row in select value from jsonb_array_elements(v_preview->'rows') loop
+      v_product_id:=nullif(v_row->>'product_id','');
+      v_errors:=coalesce(v_row->'errors','[]'::jsonb);
+      v_row_status:=case when (v_row->>'valid')::boolean then 'valid' else 'invalid' end;
+      if v_product_id is not null and v_product_id=any(v_seen_ids) then
+        v_errors:=v_errors||jsonb_build_array('duplicate product_id across CSV batches');
+        v_row_status:='invalid';
+      elsif v_product_id is not null then
+        v_seen_ids:=array_append(v_seen_ids,v_product_id);
+      end if;
+      if v_row_status='valid' then v_valid:=v_valid+1; else v_invalid:=v_invalid+1; end if;
       insert into public.own_product_pim_import_job_rows(job_id,row_number,product_id,status,errors)
       values(v_job.id,(v_row->>'row_number')::integer+v_offset,
-        nullif(v_row->>'product_id',''),case when (v_row->>'valid')::boolean then 'valid' else 'invalid' end,
-        coalesce(v_row->'errors','[]'::jsonb));
+        v_product_id,v_row_status,v_errors);
     end loop;
-    v_valid:=v_valid+(v_preview->>'valid_rows')::integer;
-    v_invalid:=v_invalid+(v_preview->>'invalid_rows')::integer;
     v_offset:=v_offset+100;
   end loop;
   update public.own_product_pim_import_jobs set valid_rows=v_valid,invalid_rows=v_invalid where id=v_job.id returning * into v_job;
@@ -124,7 +132,7 @@ begin
   if v_job.status in ('completed','cancelled','failed') then
     raise exception 'Import job is not resumable' using errcode='22023';
   end if;
-  if p_mode not in ('atomic','partial') or p_batch_size<1 or p_batch_size>100 then
+  if p_mode is null or p_mode not in ('atomic','partial') or p_batch_size<1 or p_batch_size>100 then
     raise exception 'Import batch mode/size invalid' using errcode='22023';
   end if;
   if p_mode='atomic' and (v_job.total_rows>100 or v_job.invalid_rows>0 or v_job.next_offset>0) then
