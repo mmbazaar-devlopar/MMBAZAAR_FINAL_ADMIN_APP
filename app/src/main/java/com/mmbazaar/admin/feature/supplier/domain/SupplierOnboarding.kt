@@ -76,7 +76,8 @@ data class SupplierPaymentDestination(
     val beneficiaryName: String,
     val maskedIdentifier: String,
     val status: String,
-    val verifiedAt: String?
+    val verifiedAt: String?,
+    val reviewReason: String = ""
 )
 
 data class SupplierOnboardingSnapshot(
@@ -111,6 +112,7 @@ interface SupplierOnboardingRepository {
         authMode: String, secretReference: String, syncEnabled: Boolean, intervalMinutes: Int
     )
     suspend fun fetchPaymentDestinations(supplierId: String): List<SupplierPaymentDestination>
+    suspend fun reviewPaymentDestination(id: String, decision: String, reason: String)
     suspend fun savePaymentDestination(
         supplierId: String, providerKey: String, beneficiaryName: String,
         maskedIdentifier: String, secretReference: String
