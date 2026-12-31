@@ -43,6 +43,13 @@ data class OwnInventoryMovement(
     val createdAt: String
 )
 
+data class OwnInventoryMovementExport(
+    val csv: String,
+    val exportedRowCount: Int,
+    val totalRowCount: Int,
+    val truncated: Boolean
+)
+
 data class OwnInventorySnapshot(
     val products: List<OwnInventoryProduct>,
     val summary: OwnInventorySummary,
@@ -63,6 +70,6 @@ interface OwnInventoryRepository {
     suspend fun fetchSnapshot(): OwnInventorySnapshot
     suspend fun fetchMovementsPage(offset: Int, limit: Int): List<OwnInventoryMovement>
     suspend fun fetchProductVariantReferences(productId: String): List<OwnInventoryVariantReference>
-    suspend fun exportMovementsCsv(query: String, reason: String): String
+    suspend fun exportMovementsCsv(query: String, reason: String): OwnInventoryMovementExport
     suspend fun adjustStock(productId: String, quantityDelta: Int, reason: String): String
 }
