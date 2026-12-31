@@ -3311,3 +3311,38 @@ Build/test/compile/lint/audit/check/verification/runtime execution নিষি�
 - **Blockers / approvals:** External malware scanning provider/endpoint is not present in the repository contract. Until a scanner is integrated, uploaded files remain private and inaccessible for preview/download by design. This is a security-safe incomplete state, not a completed media-serving workflow.
 - **Next single task:** Implement the Own PIM scan-result ingestion boundary and clean-only signed media access: define a server-authenticated scanner callback/secret contract, immutable scan event history, idempotent scan transitions, quarantined/failed recovery, and user-JWT permission-checked signed URL issuance. Keep all paths and permissions Own-scoped.
 - **Validation:** No build, compile, test, lint, audit, check, verification, CI/workflow or runtime execution was performed. Status remains CODE_WRITTEN_NOT_TESTED.
+
+
+## 108. Own PIM scan-result callback, immutable scan timeline ও clean-only signed access
+
+- **Updated at:** 2026-12-31 17:22 +06:00 (Asia/Dhaka)
+- **Status:** CODE_WRITTEN_NOT_TESTED
+- **Phase/Epic:** Own Business only — PIM / media security, quarantine and access lifecycle.
+- **Blueprint alignment:** Sections 3.4, 3.15 এবং security/audit/feature-independence requirements।
+- **Implemented in this batch:**
+  - Trusted scanner callback-এর জন্য পৃথক Edge Function যোগ হয়েছে। Callback timestamp-এর পাঁচ মিনিট freshness window, HMAC-SHA256 signature, asset ID, scanner job ID, SHA-256 এবং verdict validate করে।
+  - Scan verdict সীমাবদ্ধ: `clean`, `quarantined`, `scan_failed`; callback শুধুমাত্র configured webhook secret জানে এমন trusted scanner থেকে গ্রহণযোগ্য।
+  - Service-role-only RPC scanner result apply করে; asset digest match, job-id idempotency, immutable scan event insert এবং safe state transition enforce করে।
+  - Clean asset-কে পরবর্তী callback দিয়ে downgrade করা যায় না; quarantined asset স্বয়ংক্রিয়ভাবে clean করা যায় না। Quarantine release-এর জন্য আলাদা authorized workflow প্রয়োজন।
+  - Immutable Own media scan event history table ও product-scoped read RPC যোগ হয়েছে।
+  - Clean + active + non-archived asset-এর জন্য user-JWT permission-checked asset RPC যোগ হয়েছে; পৃথক Edge Function 60-second short-lived signed URL দেয়। Pending/quarantined/failed/archived media-এর জন্য signed URL ইস্যু হয় না।
+  - Android repository/controller signed access ও scan event history load করে; PIM screen scan timeline দেখায় এবং clean asset-এর জন্য native preview/download intent খোলে।
+  - Scanner callback এখনও কোনো নির্দিষ্ট external malware-scanning vendor-এর সঙ্গে যুক্ত নয়; external service configured না থাকলে asset pending_scan-এ private থাকে।
+- **Changed/created files:**
+  - `supabase/migrations/20261231210000_own_product_media_scan_and_signed_access.sql`
+  - `supabase/functions/own-product-media-scan-callback/index.ts`
+  - `supabase/functions/own-product-media-signed-url/index.ts`
+  - `app/src/main/java/com/mmbazaar/admin/feature/ownbusiness/products/domain/OwnProductMediaAsset.kt`
+  - `app/src/main/java/com/mmbazaar/admin/feature/ownbusiness/products/domain/OwnProductPim.kt`
+  - `app/src/main/java/com/mmbazaar/admin/feature/ownbusiness/products/domain/OwnProductRepository.kt`
+  - `app/src/main/java/com/mmbazaar/admin/feature/ownbusiness/products/data/SupabaseOwnProductRepository.kt`
+  - `app/src/main/java/com/mmbazaar/admin/feature/ownbusiness/products/presentation/OwnProductPimController.kt`
+  - `app/src/main/java/com/mmbazaar/admin/feature/ownbusiness/products/presentation/OwnProductPimView.kt`
+  - `app/src/main/java/com/mmbazaar/admin/OwnBusinessWorkspaceActivity.kt`
+  - `docs/AGENT_PROGRESS_AND_HANDOFF_BN.md`
+- **Commits:** `daf64bcb0fdf6280161be9fb37bbd7b4476d6e26`, `d65cd2c005bc1795722d6ea492402ec24a77908e`, `7cd0e97a3833476806728ee1813418023f7f91b5`, `6a490e213cb74557658ea1d9b16cf8ba8aa6378a`, `e54a70939ce06c03061b7d5045a1a25372328fb1`, `48519726bec041d61c2dae98af69c24866a74506`, `30e3998986e7c6d73806403012457da0e07e5935`, `e8da567fc997b775354e23ce1348771be9061dc2`, `4a541f1e2faafce5d0ab1eed4bfd942101861deb`, `36ff01d9a405e92e442c37b20fef310e0a5a484b`, `f16f470b13d447b100d741856562a4e96ca6021f`, `44b7345249a74e917d16505000c3a2a55993a8e1`, `1b0c7645373e5ddc27659eaf2cff5f52f2417235`, `94bb93e238549305f7049d61e9616adc9597d9c2`, `bfdf9bc986fe5bb32e9bad1dacfd14f0be1204cd`.
+- **UI/UX status:** PARTIAL_UI_UX. Scan timeline and clean-only open action are connected. External scanner setup, scan retry/quarantine review, scanner operational monitoring, signed URL renewal after expiry and retention cleanup UI remain incomplete.
+- **Remaining work:** Configure and connect a real malware scanner using `OWN_MEDIA_SCANNER_WEBHOOK_SECRET`; add scanner delivery retry/dead-letter monitoring; implement quarantine review/release with a separate authorized approval contract; add retention expiry cleanup and user-visible expired/failed state recovery. Until scanner configuration exists, no media is considered clean.
+- **Blockers / approvals:** External scanner service and its secret are deployment dependencies and are not present in this repository context. No scanner result was fabricated and no media was marked clean by application code. No production storage or database operation was performed.
+- **Next single task:** Implement Own PIM category governance and completeness: category-aware attribute template editor, required-field completeness calculation with versioned rule snapshot, product-level missing-field drill-down and category template lifecycle. Keep it independent from Supplier/Reseller catalogues.
+- **Validation:** No build, compile, test, lint, audit, check, verification, CI/workflow or runtime execution was performed. Status remains CODE_WRITTEN_NOT_TESTED.
