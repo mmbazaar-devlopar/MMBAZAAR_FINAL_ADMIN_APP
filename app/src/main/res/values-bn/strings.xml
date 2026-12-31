@@ -1899,4 +1899,47 @@ SLA: %5$s • Escalation L%6$d • সংস্করণ %7$d
     <string name="own_procurement_ui_error_invoice_detail">Invoice detail লোড হয়নি।</string>
     <string name="own_procurement_ui_error_operation">Procurement operation সম্পন্ন হয়নি।</string>
     <string name="own_procurement_ui_success_quote_awarded">Quotation নির্বাচিত হয়েছে এবং PO তৈরি হয়েছে.</string>
+    <string name="settings_definition_own_profile_legal_name_name">আইনি ব্যবসার নাম</string>
+    <string name="settings_definition_own_profile_legal_name_description">প্রদর্শিত নাম থেকে আলাদা হলে নিবন্ধিত আইনি নাম।</string>
+    <string name="settings_definition_own_profile_support_email_name">সহায়তা ইমেইল</string>
+    <string name="settings_definition_own_profile_support_email_description">কাস্টমার সহায়তার ইমেইল। এই সেটিং সংরক্ষণ করলে কোনো ইমেইল পাঠানো হয় না।</string>
+    <string name="settings_definition_own_profile_support_phone_name">সহায়তা ফোন</string>
+    <string name="settings_definition_own_profile_support_phone_description">কাস্টমার সহায়তার ফোন নম্বর।</string>
+    <string name="settings_definition_own_profile_address_name">ব্যবসার ঠিকানা</string>
+    <string name="settings_definition_own_profile_address_description">অনুমোদিত ব্যবসায়িক স্ক্রিনে প্রদর্শিত Own Business-এর ঠিকানা।</string>
+    <string name="settings_definition_own_profile_website_name">ওয়েবসাইট URL</string>
+    <string name="settings_definition_own_profile_website_description">HTTPS ওয়েবসাইট URL। এটি Parent-owned official brand channel settings পরিবর্তন করে না।</string>
+    <string name="own_profile_loading">Own Business profile লোড হচ্ছে…</string>
+    <string name="own_profile_unavailable">Own Business profile settings পাওয়া যাচ্ছে না।</string>
+    <string name="own_profile_reload">প্রোফাইল রিলোড করুন</string>
+    <string name="own_profile_current">বর্তমান Own Business profile</string>
+    <string name="own_profile_display_name_hint">প্রদর্শিত নাম (২–১২০ অক্ষর)</string>
+    <string name="own_profile_legal_name_hint">আইনি ব্যবসার নাম (ঐচ্ছিক)</string>
+    <string name="own_profile_support_email_hint">সহায়তা ইমেইল (ঐচ্ছিক)</string>
+    <string name="own_profile_support_phone_hint">সহায়তা ফোন (ঐচ্ছিক)</string>
+    <string name="own_profile_address_hint">ব্যবসার ঠিকানা (ঐচ্ছিক)</string>
+    <string name="own_profile_website_hint">HTTPS ওয়েবসাইট URL (ঐচ্ছিক)</string>
+    <string name="own_profile_reason_hint">প্রোফাইল পরিবর্তনের কারণ (৩–৫০০ অক্ষর)</string>
+    <string name="own_profile_save">Own Business profile সংরক্ষণ</string>
+    <string name="own_profile_saving">প্রোফাইল সংরক্ষণ হচ্ছে…</string>
+    <string name="own_profile_saved">Own Business profile settings সংরক্ষিত হয়েছে।</string>
+    <string name="own_profile_save_denied">Own Business profile settings পরিচালনার অনুমতি নেই।</string>
+    <string name="own_profile_display_required">২–১২০ অক্ষরের মধ্যে প্রদর্শিত নাম লিখুন।</string>
+    <string name="own_profile_email_invalid">সঠিক support email লিখুন।</string>
+    <string name="own_profile_phone_invalid">সঠিক support phone নম্বর লিখুন।</string>
+    <string name="own_profile_website_invalid">ওয়েবসাইটের জন্য সঠিক HTTPS URL লিখুন।</string>
+    <string name="own_profile_reason_required">৩–৫০০ অক্ষরের মধ্যে পরিবর্তনের কারণ লিখুন।</string>
+    <string name="own_profile_history">অপরিবর্তনীয় প্রোফাইল পরিবর্তনের ইতিহাস</string>
+    <string name="own_profile_no_history">এখনো কোনো প্রোফাইল পরিবর্তনের ইতিহাস নেই।</string>
+    <string name="own_profile_version">প্রোফাইল সংস্করণ %1$d • হালনাগাদ %2$s</string>
+    <string name="own_profile_history_event">সংস্করণ %1$d • %2$s
+কারণ: %3$s
+কার্যসম্পাদনকারী: %4$s</string>
+    <string name="own_profile_refresh">প্রোফাইল ও ইতিহাস রিফ্রেশ</string>
+    <string name="own_profile_scope_notice">Own Business profile Parent, Supplier ও Reseller profile থেকে সম্পূর্ণ আলাদা।</string>
+    <string name="own_profile_legal_name">আইনি নাম</string>
+    <string name="own_profile_support_email">সহায়তা ইমেইল</string>
+    <string name="own_profile_support_phone">সহায়তা ফোন</string>
+    <string name="own_profile_address">ব্যবসার ঠিকানা</string>
+    <string name="own_profile_website">ওয়েবসাইট</string>
 </resources>
