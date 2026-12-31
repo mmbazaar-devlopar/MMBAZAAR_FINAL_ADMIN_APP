@@ -154,7 +154,9 @@ class SupabaseOwnReportsExportRepository(
                         contentSha256 = row.optString("content_sha256"),
                         actorId = row.optString("actor_id"),
                         createdAt = row.optString("created_at"),
-                        expiresAt = row.optString("expires_at")
+                        expiresAt = row.optString("expires_at"),
+                        source = row.optString("delivery_source"),
+                        status = row.optString("delivery_status")
                     )
                 )
             }
