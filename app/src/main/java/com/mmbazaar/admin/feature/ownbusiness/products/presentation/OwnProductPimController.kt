@@ -177,7 +177,8 @@ class OwnProductPimController(
     fun previewCsvImport(categoryId: String, bytes: ByteArray, fileName: String = "Own-PIM-Import.csv") {
         mutableState.value = mutableState.value.copy(
             csvImportLoading = true, csvPreview = null, csvApplyResult = null,
-            csvImportError = null, csvIdentityMatches = emptyList()
+            csvImportJob = null, csvJobRows = emptyList(), csvImportError = null,
+            csvIdentityMatches = emptyList(), csvHeaders = emptyList(), csvRawRows = emptyList()
         )
         scope.launch {
             try {
