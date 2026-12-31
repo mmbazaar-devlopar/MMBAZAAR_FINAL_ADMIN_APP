@@ -1453,17 +1453,17 @@ class OwnBusinessWorkspaceActivity : ScopedPreferencesActivity() {
     private val INK get() = scopedPalette.textPrimary
     private val MUTED get() = scopedPalette.textSecondary
 
-    private companion object {
+    companion object {
         const val EXTRA_OPEN_SCREEN = "com.mmbazaar.admin.extra.OWN_OPEN_SCREEN"
-        const val REQUEST_PRODUCT_IMAGE = 4107
-        const val REQUEST_STATEMENT_CSV = 4108
-        const val REQUEST_STATEMENT_EVIDENCE = 4109
-        const val REQUEST_OWN_PIM_CSV_TEMPLATE = 4110
-        const val REQUEST_OWN_PIM_CSV_REPORT = 4111
-        const val REQUEST_OWN_ORDER_ATTACHMENT_UPLOAD = 4112
-        const val REQUEST_OWN_ORDER_ATTACHMENT_DOWNLOAD = 4113
-        const val REQUEST_OWN_ORDER_EXPORT = 4114
-        const val REQUEST_STATEMENT_DISPUTE_MANIFEST = 4115
-        const val REQUEST_OWN_INVENTORY_EXPORT = 4116
+        private const val REQUEST_PRODUCT_IMAGE = 4107
+        private const val REQUEST_STATEMENT_CSV = 4108
+        private const val REQUEST_STATEMENT_EVIDENCE = 4109
+        private const val REQUEST_OWN_PIM_CSV_TEMPLATE = 4110
+        private const val REQUEST_OWN_PIM_CSV_REPORT = 4111
+        private const val REQUEST_OWN_ORDER_ATTACHMENT_UPLOAD = 4112
+        private const val REQUEST_OWN_ORDER_ATTACHMENT_DOWNLOAD = 4113
+        private const val REQUEST_OWN_ORDER_EXPORT = 4114
+        private const val REQUEST_STATEMENT_DISPUTE_MANIFEST = 4115
+        private const val REQUEST_OWN_INVENTORY_EXPORT = 4116
     }
 }
