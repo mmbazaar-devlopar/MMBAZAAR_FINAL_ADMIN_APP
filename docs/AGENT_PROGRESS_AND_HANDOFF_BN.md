@@ -2955,3 +2955,22 @@ Blueprint-এ থাকা অন্য feature-ও বাধ্যতামূ�
 - **Remaining/blockers:** Contact verification requires OTP/email provider integration; SLA target policy and scheduled breach detection; response template editing/version history and outbound delivery connector; privacy deletion execution under approved retention policy; export download file rather than share payload; customer merge conflict resolution wizard instead of manual profile/address edit; customer feedback analytics/public display; return/refund request workflow and customer-facing portal; bilingual string resources and accessibility refinement.
 - **Next single task:** Continue with Supplier Business operational completeness: supplier onboarding/KYC evidence, product acquisition/catalogue mapping, RFQ/quotation/PO fulfillment, supplier delivery, remittance/settlement, finance statement and support workflows. Keep Supplier schema, permissions, ledgers and data fully independent from Own and Reseller.
 - **Validation:** No build, compile, test, lint, audit, check, verification, workflow or runtime execution was performed. Status remains CODE_WRITTEN_NOT_TESTED.
+
+## 97. Supplier catalogue integration sync history and operational visibility
+- **Status:** CODE_WRITTEN_NOT_TESTED
+- **Timestamp:** 2026-12-31 (Asia/Dhaka)
+- **Phase/Epic:** P1 — Supplier Business / catalogue source management and integration observability.
+- **কাজ:** Supplier catalogue integration-এর জন্য dedicated sync-run history table যোগ হয়েছে। প্রতিটি ResellHat catalogue sync-এর শুরুতে একটি unique run record তৈরি হয়; সফল/ব্যর্থ/partial outcome, fetched/imported/skipped count, provider error code/message, start/finish timestamp সংরক্ষিত হয়। Provider network timeout, non-JSON response, pagination limit, invalid product feed, catalogue read failure এবং partial import failure-এর জন্য explicit failed/partial history outcome লেখা হয়। Credential, raw API response ও sensitive provider payload history-তে রাখা হয় না। Table-এর direct access কেবল service role-এর জন্য; Android admin read permission-checked RPC ব্যবহার করে সর্বশেষ ২০টি run পড়ে। Supplier onboarding integration panel-এ sync history, run status, count summary এবং failure reason দেখানো হয়।
+- **Changed/created files:**
+  - supabase/migrations/20261231157000_supplier_integration_sync_history.sql
+  - supabase/functions/resellhat-sync/index.ts
+  - app/src/main/java/com/mmbazaar/admin/feature/supplier/domain/SupplierOnboarding.kt
+  - app/src/main/java/com/mmbazaar/admin/feature/supplier/data/SupabaseSupplierOnboardingRepository.kt
+  - app/src/main/java/com/mmbazaar/admin/feature/supplier/presentation/SupplierOnboardingController.kt
+  - app/src/main/java/com/mmbazaar/admin/feature/supplier/presentation/SupplierOnboardingView.kt
+  - docs/AGENT_PROGRESS_AND_HANDOFF_BN.md
+- **Commits:** 5b61c4328c0a294b134678278fdedb45c59b3a93; decf092482f8e86ab3dd4fb7228b65d0440bbb97; eb21c981f03838d739e8e057c92856b5976abfc2; 3bdd4fbe34aaad39497b0a592fe50608b00eb3d5; 863c6c6f07ba48c6d6b03d36cc2f59174fa150d0; 2cba4888b836ea82fb69b49eae328f15b0c9dc08.
+- **Do-not-repeat additions:** Do not recreate Supplier integration sync-run table, service-role-only write boundary, admin read RPC, ResellHat run outcome recording, or Android sync history read model/presentation.
+- **Remaining:** Supplier catalogue acquisition still needs staged manual/import feed, supplier SKU-to-MM BAZAAR product mapping, row-level validation/duplicate resolution, review/approval queue and approved-feed publication. Current ResellHat sync remains the only direct provider importer; new products stay inactive.
+- **Next single task:** Implement Supplier catalogue acquisition staging and explicit product mapping: source batch, immutable source-row snapshot, row-level validation/error queue, duplicate supplier SKU detection, map-to-existing vs create-new decision, maker-checker approval and safe publication to the Supplier-owned catalogue. Preserve supplier ownership and never modify Own catalogue records.
+- **Validation:** No build, compile, test, lint, audit, check, verification, workflow or runtime execution was performed. Status remains CODE_WRITTEN_NOT_TESTED.
