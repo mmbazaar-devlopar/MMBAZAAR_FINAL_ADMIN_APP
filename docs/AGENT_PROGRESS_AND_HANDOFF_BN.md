@@ -5310,3 +5310,33 @@ Build/test/compile/lint/audit/check/verification/runtime execution নিষি�
 - **Blockers / approvals:** No blocker. Badge refresh is performed when the Own workspace loads; it is not a real-time subscription.
 - **Next single task:** Add admin-only cleanup alert filters for all/open/acknowledged and critical/warning severity, keeping the badge count tied to the unacknowledged server aggregate.
 - **Validation:** No build, compile, test, lint, audit, check, verification, CI/workflow or runtime execution was performed.
+
+
+## 172. Own Reports cleanup alert filters — server-side acknowledgement and severity scope
+
+- **Updated at:** 2026-12-31 22:47 +06:00 (Asia/Dhaka)
+- **Status:** CODE_WRITTEN_NOT_TESTED
+- **Phase/Epic:** Own Business / Reports & Analytics / Cleanup Alert Triage.
+- **Blueprint alignment:** Master Blueprint Sections 18 and 38.5 — actionable alert filtering, role-gated operational views and consistent server-derived counts.
+- **Implemented in this batch:**
+  - Added admin_list_own_reports_cleanup_alert_events_filtered RPC with server-side acknowledgement filters (all/open/acknowledged) and severity filters (all/critical/warning).
+  - Filter inputs are validated on the server and list results remain bounded to 100 events.
+  - Updated export repository to pass filter scope to the filtered RPC; acknowledgement refresh preserves the current selected filters.
+  - Added filter state to OwnReportsController and filter actions to the report view/workspace.
+  - Added acknowledgement-state and severity filter controls in the admin-only cleanup alert panel.
+  - The Own Reports navigation badge continues to use the unacknowledged server aggregate, independent of the selected list filters.
+- **Changed files:**
+  - supabase/migrations/20261231680000_own_reports_cleanup_alert_filters.sql
+  - app/src/main/java/com/mmbazaar/admin/feature/ownbusiness/reports/domain/OwnReportsExport.kt
+  - app/src/main/java/com/mmbazaar/admin/feature/ownbusiness/reports/data/SupabaseOwnReportsExportRepository.kt
+  - app/src/main/java/com/mmbazaar/admin/feature/ownbusiness/reports/presentation/OwnReportsController.kt
+  - app/src/main/java/com/mmbazaar/admin/feature/ownbusiness/reports/presentation/OwnReportsView.kt
+  - app/src/main/java/com/mmbazaar/admin/OwnBusinessWorkspaceActivity.kt
+  - app/src/main/res/values/strings.xml
+  - app/src/main/res/values-bn/strings.xml
+  - docs/AGENT_PROGRESS_AND_HANDOFF_BN.md
+- **Commit SHAs:** 29dace771692d0bbc405b00be6a9a674a53f3631, 9d1cf2b0a82071f764a8e10857defe47f402b67a, 5d44c1e2c2fa639efcc919eeb9dcd2a342db03b7, 7c5d5eec0f882a534ca233338840b027847a5afc, 55e4fc9701fed35758dcc512bea8e810eeeb2f54, 87caedc5ef1e678cf77f7663d96020231af4ed66, df009d536c3be0c485b892787e36fa815a5c3c56, 009d44e337ac9c0f444db10f9eb1890c4eebd4eb, a8124a5dbf0fef73327a4bf5087299d8f83d6324.
+- **UI/UX status:** CODE_WRITTEN_NOT_TESTED. Admins can filter cleanup alerts by acknowledgement state and severity without changing the unacknowledged navigation badge count.
+- **Blockers / approvals:** No blocker for server-side filters. No filter query was executed against live Supabase.
+- **Next single task:** Add a critical-vs-warning visual treatment to the Own Reports navigation badge and expose a one-tap "open critical alerts" deep link without changing Supplier or Reseller navigation.
+- **Validation:** No build, compile, test, lint, audit, check, verification, CI/workflow or runtime execution was performed.
