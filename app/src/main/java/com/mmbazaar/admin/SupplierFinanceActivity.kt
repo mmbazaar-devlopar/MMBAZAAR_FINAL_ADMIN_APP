@@ -41,7 +41,9 @@ import java.math.BigDecimal
 import java.util.Locale
 
 /** Supplier finance uses explicit confirmed-profit, actual-remittance and allocation ledgers. */
-class SupplierFinanceActivity : Activity() {
+class SupplierFinanceActivity : ScopedPreferencesActivity() {
+    override fun preferencesScopeKey(): String = "supplier"
+
     private val app get() = application as AdminApplication
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate)
     private var snapshot: SupplierFinanceSnapshot? = null
