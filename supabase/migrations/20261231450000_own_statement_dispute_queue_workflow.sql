@@ -139,6 +139,9 @@ begin
  where dispute_id=p_dispute_id for update;
  if found then
    if v_current.version<>p_expected_version then raise exception 'Dispute workflow changed; refresh before saving' using errcode='40001'; end if;
+   if coalesce(p_escalate,false) and v_current.sla_due_at is null then
+     raise exception 'Set a dispute SLA target before escalation' using errcode='22023';
+   end if;
    v_before:=jsonb_build_object('assignee_id',v_current.assignee_id,'priority',v_current.priority,
      'sla_due_at',v_current.sla_due_at,'escalation_level',v_current.escalation_level,'version',v_current.version);
    update own_business.collection_statement_dispute_workflow set
