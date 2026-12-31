@@ -55,6 +55,7 @@ class OwnStatementImportView(
         fun loadMoreDisputeQueue()
         fun loadDisputeWorkflow(disputeId: String)
         fun updateDisputeWorkflow(item: OwnStatementDisputeQueueItem, assignToMe: Boolean, priority: String?, slaDueAt: String?, setSla: Boolean, escalate: Boolean, reason: String)
+        fun exportDisputeManifest(disputeId: String, reason: String)
         fun recordSettlement(channel: String, provider: String, batchReference: String, fee: String, actualReceived: String, reason: String, items: List<OwnSettlementAllocationRequest>)
     }
 
@@ -422,6 +423,11 @@ class OwnStatementImportView(
             card.addView(button("Import / case detail খুলুন") {
                 actions.loadImport(item.importId)
                 actions.loadDisputeWorkflow(item.disputeId)
+            })
+            card.addView(button("Evidence manifest export") {
+                promptReason("Export evidence manifest", 3) {
+                    actions.exportDisputeManifest(item.disputeId, it)
+                }
             })
             val active = item.status in setOf("open", "under_review")
             if (active) {
