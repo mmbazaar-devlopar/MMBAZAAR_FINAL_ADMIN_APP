@@ -293,7 +293,10 @@ class OwnReportsView(
                 ), spaced())
                 body.addView(button(context.getString(R.string.own_reports_delivery_history_load)) {
                     actions.onLoadDeliveryHistory(event.exportId)
-                }.apply { isEnabled = !state.deliveryHistoryLoading }, spaced())
+                }.apply {
+                    // Permit switching to another export while the previous export's page is loading.
+                    isEnabled = !state.deliveryHistoryLoading || state.selectedDeliveryExportId != event.exportId
+                }, spaced())
             }
             if (state.selectedDeliveryExportId != null) {
                 body.addView(text(context.getString(R.string.own_reports_delivery_history_for_export, state.selectedDeliveryExportId), 15f, true), spaced())
