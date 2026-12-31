@@ -57,6 +57,26 @@ data class OwnOrderOperationEvent(
     val createdAt: String
 )
 
+data class OwnOrderBulkOperationRow(
+    val rowNumber: Int,
+    val orderId: String,
+    val status: String,
+    val reason: String,
+    val error: String
+)
+
+data class OwnOrderBulkOperationJob(
+    val id: String,
+    val action: String,
+    val status: String,
+    val totalRows: Int,
+    val eligibleRows: Int,
+    val appliedRows: Int,
+    val blockedRows: Int,
+    val failedRows: Int,
+    val rows: List<OwnOrderBulkOperationRow>
+)
+
 data class OwnOrderSlaEvent(
     val id: String,
     val eventType: String,
