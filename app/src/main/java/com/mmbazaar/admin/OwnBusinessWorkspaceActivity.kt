@@ -64,6 +64,7 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.cancel
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.withContext
 
 /**
@@ -101,6 +102,7 @@ class OwnBusinessWorkspaceActivity : ScopedPreferencesActivity() {
     private var customerView: OwnCustomerView? = null
     private var reportsView: OwnReportsView? = null
     private var cleanupAlertBadgeCount: Int = 0
+    private var cleanupCriticalAlertBadgeCount: Int = 0
 
     private val app get() = application as AdminApplication
     private val dashboardController by lazy {
@@ -274,10 +276,21 @@ class OwnBusinessWorkspaceActivity : ScopedPreferencesActivity() {
             drawerSection(content, getString(R.string.own_nav_analytics_section))
             drawerItem(
                 content, getString(R.string.own_nav_reports), "own.reports",
-                badgeCount = cleanupAlertBadgeCount
+                badgeCount = cleanupAlertBadgeCount,
+                badgeColor = if (cleanupCriticalAlertBadgeCount > 0) AdminDesignTokens.Status.error else AdminDesignTokens.Status.warning
             ) {
                 drawer.dismiss()
                 showReports(focusCleanupTriage = true)
+            }
+            if (cleanupCriticalAlertBadgeCount > 0 && routeAllowed("own.reports")) {
+                drawerItem(
+                    content, getString(R.string.own_nav_critical_cleanup_alerts), "own.reports",
+                    badgeCount = cleanupCriticalAlertBadgeCount,
+                    badgeColor = AdminDesignTokens.Status.error
+                ) {
+                    drawer.dismiss()
+                    showReports(focusCleanupTriage = true, focusCriticalAlerts = true)
+                }
             }
         }
         if (routeAllowed("own.settings.root")) {
@@ -332,6 +345,7 @@ class OwnBusinessWorkspaceActivity : ScopedPreferencesActivity() {
         selected: Boolean = false,
         destructive: Boolean = false,
         badgeCount: Int = 0,
+        badgeColor: Int = AdminDesignTokens.Status.warning,
         onClick: () -> Unit
     ) {
         if (!routeAllowed(actionId)) return
@@ -377,7 +391,7 @@ class OwnBusinessWorkspaceActivity : ScopedPreferencesActivity() {
                 setPadding(dp(6), dp(2), dp(6), dp(2))
                 background = GradientDrawable().apply {
                     shape = GradientDrawable.OVAL
-                    setColor(AdminDesignTokens.Status.error)
+                    setColor(badgeColor)
                 }
             }, LinearLayout.LayoutParams(-2, dp(22)))
         }
@@ -402,6 +416,7 @@ class OwnBusinessWorkspaceActivity : ScopedPreferencesActivity() {
             reportsController.state.collect { state ->
                 reportsView?.render(state)
                 cleanupAlertBadgeCount = state.cleanupAlertTriage?.unacknowledgedAlerts ?: 0
+                cleanupCriticalAlertBadgeCount = state.cleanupAlertTriage?.criticalUnacknowledged ?: 0
             }
         }
     }
@@ -419,7 +434,7 @@ class OwnBusinessWorkspaceActivity : ScopedPreferencesActivity() {
         }
     }
 
-    private fun showReports(focusCleanupTriage: Boolean = false) {
+    private fun showReports(focusCleanupTriage: Boolean = false, focusCriticalAlerts: Boolean = false) {
         if (!routeAllowed("own.reports")) {
             notice.text = getString(R.string.own_reports_access_denied)
             return
@@ -449,6 +464,12 @@ class OwnBusinessWorkspaceActivity : ScopedPreferencesActivity() {
         notice.text = getString(R.string.own_notice_reports)
         if (focusCleanupTriage) view.focusCleanupTriage()
         view.loadInitial()
+        if (focusCriticalAlerts) {
+            scope.launch {
+                reportsController.state.first { it.snapshot != null }
+                reportsController.loadCleanupAlerts("open", "critical")
+            }
+        }
     }
 
     private fun showDashboard() {
