@@ -37,6 +37,20 @@ data class SupplierOrderQueueItem(
 }
 
 
+data class SupplierFulfillmentEvent(
+    val id: String,
+    val orderId: String,
+    val supplierId: String,
+    val previousStatus: String,
+    val newStatus: String,
+    val supplierOrderId: String,
+    val courier: String,
+    val trackingId: String,
+    val reason: String,
+    val actorId: String,
+    val createdAt: String
+)
+
 data class SupplierFulfillmentEvidence(
     val evidenceId: String,
     val orderId: String,
@@ -57,6 +71,13 @@ data class SupplierFulfillmentEvidence(
 interface SupplierOrderRepository {
     suspend fun fetchQueue(): List<SupplierOrderQueueItem>
     suspend fun fetchFulfillmentEvidence(orderId: String, supplierId: String): List<SupplierFulfillmentEvidence> = emptyList()
+    suspend fun transitionFulfillmentStatus(
+        orderId: String, supplierId: String, newStatus: String,
+        supplierOrderId: String, courier: String, trackingId: String, reason: String
+    ): SupplierFulfillmentEvent {
+        throw UnsupportedOperationException("Supplier fulfilment lifecycle transitions are not supported by this repository.")
+    }
+    suspend fun fetchFulfillmentLifecycleEvents(orderId: String, supplierId: String): List<SupplierFulfillmentEvent> = emptyList()
 
     suspend fun uploadFulfillmentEvidence(
         orderId: String,
