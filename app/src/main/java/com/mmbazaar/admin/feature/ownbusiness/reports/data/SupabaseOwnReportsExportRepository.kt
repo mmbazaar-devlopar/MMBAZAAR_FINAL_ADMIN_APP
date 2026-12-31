@@ -285,7 +285,7 @@ class SupabaseOwnReportsExportRepository(
                 val latest = row.optJSONObject("latest_acknowledgement")
                 val latestAcknowledgement = latest?.let {
                     OwnReportsCleanupAlertAcknowledgementAudit(
-                        acknowledgementId = "",
+                        acknowledgementId = it.optString("acknowledgement_id"),
                         alertId = id,
                         actorId = it.optString("actor_id"),
                         reason = it.optString("reason"),
