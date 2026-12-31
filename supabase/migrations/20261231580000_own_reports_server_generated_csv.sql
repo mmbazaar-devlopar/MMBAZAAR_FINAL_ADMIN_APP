@@ -1,4 +1,5 @@
 -- Server-generated Own Reports CSV projection. Hash and exact CSV payload are created and stored together.
+create schema if not exists extensions;
 create extension if not exists pgcrypto with schema extensions;
 alter table private.own_reports_export_events
   add column if not exists csv_content text;
@@ -235,7 +236,7 @@ begin
   into v_csv,v_row_count
   from report_rows;
 
-  v_hash:=encode(extensions.digest(convert_to(v_csv,'UTF8'),'sha256'),'hex');
+  v_hash:=encode(digest(convert_to(v_csv,'UTF8'),'sha256'),'hex');
   insert into private.own_reports_export_events(
     request_id,request_fingerprint,report_type,from_date,to_date,reason,
     content_sha256,csv_row_count,csv_content,actor_id
