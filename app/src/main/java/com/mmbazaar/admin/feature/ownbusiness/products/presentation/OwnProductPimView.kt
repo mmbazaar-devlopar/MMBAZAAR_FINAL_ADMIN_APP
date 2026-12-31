@@ -446,6 +446,8 @@ class OwnProductPimView(
                 }, spaced())
                 if (state.csvCompensationLoading) {
                     csvCompensationView.addView(label("Compensation safety preview চলছে…", 11f, AdminDesignTokens.light.textSecondary))
+                } else if (state.csvCompensationRows.isEmpty()) {
+                    csvCompensationView.addView(label("এখনো কোনো saved row-এর compensation snapshot preview করা হয়নি বা eligible snapshot নেই।", 11f, AdminDesignTokens.light.textSecondary))
                 }
                 state.csvCompensationRows.forEach { row ->
                     csvCompensationView.addView(label(
