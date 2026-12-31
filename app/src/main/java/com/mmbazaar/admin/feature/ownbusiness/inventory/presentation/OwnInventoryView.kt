@@ -75,11 +75,13 @@ class OwnInventoryView(
             state.isLoading -> context.getString(R.string.own_inventory_loading)
             state.permissionDenied -> context.getString(R.string.own_inventory_permission_denied)
             state.error != null -> state.error
+            state.errorMessage != null -> inventoryMessage(state.errorMessage)
             state.success != null -> state.success
+            state.successMessage != null -> inventoryMessage(state.successMessage)
             state.visibleProducts.isEmpty() -> context.getString(R.string.own_inventory_empty)
             else -> context.getString(R.string.own_inventory_product_count, state.visibleProducts.size)
         }
-        status.setTextColor(if (state.error != null || state.permissionDenied) DANGER else MUTED)
+        status.setTextColor(if (state.error != null || state.errorMessage != null || state.permissionDenied) DANGER else MUTED)
         val metrics = state.snapshot?.summary
         summary.text = metrics?.let {
             "পণ্য: ${it.productCount}  •  মোট স্টক: ${it.stockUnits} ইউনিট\n" +
@@ -114,7 +116,8 @@ class OwnInventoryView(
                 products.addView(card, spaced())
             }
         }
-        if (state.movementError != null) movements.addView(label(state.movementError, 13f, DANGER), spaced())\n        else if (state.movementErrorMessage != null) movements.addView(label(inventoryMessage(state.movementErrorMessage), 13f, DANGER), spaced())
+        if (state.movementError != null) movements.addView(label(state.movementError, 13f, DANGER), spaced())
+        else if (state.movementErrorMessage != null) movements.addView(label(inventoryMessage(state.movementErrorMessage), 13f, DANGER), spaced())
         if (state.isLoading || state.movementLoading) {
             movements.addView(label(context.getString(R.string.own_inventory_history_loading), 13f, MUTED), spaced())
         } else if (state.visibleMovements.isEmpty()) {
@@ -180,7 +183,18 @@ class OwnInventoryView(
 
     private fun csv(value: String): String = "\"" + value.replace("\"", "\"\"") + "\""
 
-    private fun inventoryMessage(message: OwnInventoryMessage): String = context.getString(when (message) {\n        OwnInventoryMessage.MOVEMENT_LOAD_FAILED -> R.string.own_inventory_movement_load_failed\n        OwnInventoryMessage.INVENTORY_LOAD_FAILED -> R.string.own_inventory_load_failed\n        OwnInventoryMessage.LOAD_MORE_MOVEMENTS_FAILED -> R.string.own_inventory_load_more_failed\n        OwnInventoryMessage.ADJUSTMENT_INPUT_REQUIRED -> R.string.own_inventory_adjustment_input_required\n        OwnInventoryMessage.ADJUSTMENT_INVALID -> R.string.own_inventory_adjustment_invalid\n        OwnInventoryMessage.ADJUSTMENT_SAVED -> R.string.own_inventory_adjustment_saved\n        OwnInventoryMessage.ADJUSTMENT_OUTCOME_UNKNOWN -> R.string.own_inventory_adjustment_outcome_unknown\n        OwnInventoryMessage.ADJUSTMENT_FAILED -> R.string.own_inventory_adjustment_failed\n    })\n\n    private fun showAdjustmentDialog(product: OwnInventoryProduct) {
+    private fun inventoryMessage(message: OwnInventoryMessage): String = context.getString(when (message) {\n        OwnInventoryMessage.MOVEMENT_LOAD_FAILED -> R.string.own_inventory_movement_load_failed\n        OwnInventoryMessage.INVENTORY_LOAD_FAILED -> R.string.own_inventory_load_failed\n        OwnInventoryMessage.LOAD_MORE_MOVEMENTS_FAILED -> R.string.own_inventory_load_more_failed\n        OwnInventoryMessage.ADJUSTMENT_INPUT_REQUIRED -> R.string.own_inventory_adjustment_input_required\n        OwnInventoryMessage.ADJUSTMENT_INVALID -> R.string.own_inventory_adjustment_invalid\n        OwnInventoryMessage.ADJUSTMENT_SAVED -> R.string.own_inventory_adjustment_saved\n        OwnInventoryMessage.ADJUSTMENT_OUTCOME_UNKNOWN -> R.string.own_inventory_adjustment_outcome_unknown\n        OwnInventoryMessage.ADJUSTMENT_FAILED -> R.string.own_inventory_adjustment_failed\n    })\n\n    private fun inventoryMessage(message: OwnInventoryMessage): String = context.getString(when (message) {
+        OwnInventoryMessage.MOVEMENT_LOAD_FAILED -> R.string.own_inventory_movement_load_failed
+        OwnInventoryMessage.INVENTORY_LOAD_FAILED -> R.string.own_inventory_load_failed
+        OwnInventoryMessage.LOAD_MORE_MOVEMENTS_FAILED -> R.string.own_inventory_load_more_failed
+        OwnInventoryMessage.ADJUSTMENT_INPUT_REQUIRED -> R.string.own_inventory_adjustment_input_required
+        OwnInventoryMessage.ADJUSTMENT_INVALID -> R.string.own_inventory_adjustment_invalid
+        OwnInventoryMessage.ADJUSTMENT_SAVED -> R.string.own_inventory_adjustment_saved
+        OwnInventoryMessage.ADJUSTMENT_OUTCOME_UNKNOWN -> R.string.own_inventory_adjustment_outcome_unknown
+        OwnInventoryMessage.ADJUSTMENT_FAILED -> R.string.own_inventory_adjustment_failed
+    })
+
+    private fun showAdjustmentDialog(product: OwnInventoryProduct) {
         val delta = input(context.getString(R.string.own_inventory_quantity_hint), InputType.TYPE_CLASS_NUMBER or InputType.TYPE_NUMBER_FLAG_SIGNED)
         val reason = input(context.getString(R.string.own_inventory_reason_hint))
         AlertDialog.Builder(context)
