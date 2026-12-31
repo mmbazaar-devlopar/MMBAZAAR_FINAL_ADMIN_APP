@@ -282,6 +282,41 @@ class SupabaseOwnProcurementRepository(
         )
     }
 
+    override suspend fun fetchSupplierInvoiceMatchEvidence(id: String): List<OwnSupplierInvoiceMatchLine> {
+        val row = JSONObject(callJson(INVOICE_MATCH_EVIDENCE_RPC, JSONObject().put("p_invoice_id", id)))
+        val rows = row.optJSONArray("lines") ?: JSONArray()
+        return buildList {
+            for (i in 0 until rows.length()) {
+                val item = rows.optJSONObject(i) ?: continue
+                val receiptRows = item.optJSONArray("receipts") ?: JSONArray()
+                val receipts = buildList {
+                    for (j in 0 until receiptRows.length()) {
+                        val receipt = receiptRows.optJSONObject(j) ?: continue
+                        add(OwnSupplierInvoiceReceiptEvidence(
+                            goodsReceiptId = receipt.optString("goods_receipt_id"),
+                            goodsReceiptNumber = receipt.optString("grn_no"),
+                            receivedQuantity = receipt.optInt("received_quantity"),
+                            acceptedQuantity = receipt.optInt("accepted_quantity"),
+                            inspectionStatus = receipt.optString("inspection_status")
+                        ))
+                    }
+                }
+                add(OwnSupplierInvoiceMatchLine(
+                    invoiceLineId = item.optString("invoice_line_id"),
+                    purchaseOrderItemId = item.optString("purchase_order_item_id").takeIf(String::isNotBlank),
+                    productTitle = item.optString("product_title"),
+                    invoiceQuantity = item.optInt("invoice_quantity"),
+                    orderedQuantity = if (item.isNull("po_quantity")) null else item.optInt("po_quantity"),
+                    acceptedQuantity = item.optInt("accepted_quantity"),
+                    invoiceUnitCost = decimal(item, "invoice_unit_cost"),
+                    purchaseOrderUnitCost = if (item.isNull("po_unit_cost")) null else decimal(item, "po_unit_cost"),
+                    state = item.optString("state"),
+                    receipts = receipts
+                ))
+            }
+        }
+    }
+
     override suspend fun fetchRfqDetail(id: String): OwnPurchaseRfqDetail {
         val row = JSONObject(callJson(RFQ_DETAIL_RPC, JSONObject().put("p_rfq_id", id)))
         val vendorRows = row.optJSONArray("vendors") ?: JSONArray()
@@ -461,6 +496,7 @@ class SupabaseOwnProcurementRepository(
         const val GRN_DETAIL_RPC = "/rest/v1/rpc/admin_get_own_goods_receipt_detail"
         const val REQUISITION_DETAIL_RPC = "/rest/v1/rpc/admin_get_own_purchase_requisition_detail"
         const val INVOICE_DETAIL_RPC = "/rest/v1/rpc/admin_get_own_supplier_invoice_detail"
+        const val INVOICE_MATCH_EVIDENCE_RPC = "/rest/v1/rpc/admin_get_own_supplier_invoice_match_evidence"
         const val RFQ_DETAIL_RPC = "/rest/v1/rpc/admin_get_own_purchase_rfq_detail"
         const val PAYABLES_RPC = "/rest/v1/rpc/admin_get_own_supplier_payables"
         const val PAYABLE_DETAIL_RPC = "/rest/v1/rpc/admin_get_own_supplier_payable_detail"
