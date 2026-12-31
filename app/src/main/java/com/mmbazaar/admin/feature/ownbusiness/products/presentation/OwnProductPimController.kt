@@ -66,7 +66,8 @@ data class OwnProductPimState(
     val csvHeaders: List<String> = emptyList(),
     val csvRawRows: List<Map<String, String>> = emptyList(),
     val csvFileName: String = "Own-PIM-Import.csv",
-    val csvIdentityMatches: List<OwnProductPimImportIdentityMatch> = emptyList()
+    val csvIdentityMatches: List<OwnProductPimImportIdentityMatch> = emptyList(),
+    val csvMappingTargets: Map<String, String> = emptyMap()
 )
 
 class OwnProductPimController(
