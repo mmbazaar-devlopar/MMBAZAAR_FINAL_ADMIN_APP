@@ -127,6 +127,7 @@ interface OwnAccountingRepository {
     suspend fun submitJournal(id: String)
     suspend fun reviewJournal(id: String, approve: Boolean, reason: String)
     suspend fun postJournal(id: String)
+    suspend fun createJournalReversal(id: String, reversalDate: String, reason: String): String
     suspend fun fetchTrialBalance(asOf: String): List<OwnTrialBalanceLine>
     suspend fun fetchProfitLoss(from: String, to: String): OwnProfitLoss
     suspend fun fetchBalanceSheet(asOf: String): OwnBalanceSheet
