@@ -60,6 +60,7 @@ data class OwnReportsCleanupAlertAudit(
     val alertType: String,
     val severity: String,
     val runId: String?,
+    val runStatus: String?,
     val details: String,
     val createdAt: String,
     val acknowledgementCount: Int,
