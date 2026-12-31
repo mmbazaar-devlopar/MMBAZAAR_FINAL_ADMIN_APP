@@ -164,7 +164,7 @@ class OwnReportsController(
                     50, current.cleanupAlertAckFilter, current.cleanupAlertSeverityFilter,
                     current.cleanupAlertFromDate, current.cleanupAlertToDate, current.cleanupAlertRunStatusFilter
                 )
-                val triage = exportRepository.fetchCleanupAlertTriage()
+                val triage = runCatching { exportRepository.fetchCleanupAlertTriage() }.getOrNull()
                 mutableState.value = mutableState.value.copy(
                     acknowledgingAlertId = null,
                     cleanupAlertActionError = null,
