@@ -3751,3 +3751,37 @@ Build/test/compile/lint/audit/check/verification/runtime execution নিষি�
 - **Blockers / approvals:** No retention duration or compensation accounting policy was specified by the existing product contract; do not delete or reverse historical import data without a defined safe policy. No production import was executed.
 - **Next single task:** Implement import job retention/archive lifecycle without destructive deletion: explicit archive state, owner-scoped archived history, configurable retention boundary and audit-preserving cleanup eligibility. Preserve immutable row results, event history and already committed partial batches. Do not run build/test/check/audit/verification.
 - **Validation:** No build, compile, test, lint, audit, check, verification, CI/workflow or runtime execution was performed. Status remains CODE_WRITTEN_NOT_TESTED.
+
+
+## 121. Own PIM import job non-destructive archive lifecycle
+
+- **Updated at:** 2026-12-31 17:22 +06:00 (Asia/Dhaka)
+- **Status:** CODE_WRITTEN_NOT_TESTED
+- **Phase/Epic:** Own Business only — PIM / durable import history lifecycle.
+- **Blueprint alignment:** Own PIM product lifecycle, import auditability and preservation of historical product/order snapshots.
+- **Implemented in this batch:**
+  - Added archive metadata to durable Own PIM import jobs without deleting payload rows, row outcomes, mapping evidence or event history.
+  - Added creator-scoped archive RPC; only completed, cancelled or failed jobs can be archived, and an explicit 3–300 character reason is required.
+  - Added creator-scoped restore RPC; archived jobs can be returned to active history without changing import status or row data.
+  - Archive and restore actions append immutable events to the job timeline.
+  - Added domain and repository support for archive metadata and archive/restore commands.
+  - Added controller state refresh for archived jobs and event timeline.
+  - Added archive reason input, terminal-job archive action, archived timestamp/reason display and restore action to Own PIM history.
+  - Registered non-destructive archive/retention lifecycle in the screen contract.
+  - No scheduled deletion, payload purge or automatic retention expiry was introduced; retention duration remains unconfigured.
+- **Changed/created files:**
+  - `supabase/migrations/20261231330000_own_pim_import_job_archive_lifecycle.sql`
+  - `app/src/main/java/com/mmbazaar/admin/feature/ownbusiness/products/domain/OwnProductPim.kt`
+  - `app/src/main/java/com/mmbazaar/admin/feature/ownbusiness/products/domain/OwnProductRepository.kt`
+  - `app/src/main/java/com/mmbazaar/admin/feature/ownbusiness/products/data/SupabaseOwnProductRepository.kt`
+  - `app/src/main/java/com/mmbazaar/admin/feature/ownbusiness/products/presentation/OwnProductPimController.kt`
+  - `app/src/main/java/com/mmbazaar/admin/feature/ownbusiness/products/presentation/OwnProductPimView.kt`
+  - `app/src/main/java/com/mmbazaar/admin/OwnBusinessWorkspaceActivity.kt`
+  - `app/src/main/java/com/mmbazaar/admin/core/navigation/AdminScreenContractRegistry.kt`
+  - `docs/AGENT_PROGRESS_AND_HANDOFF_BN.md`
+- **Commits:** `e43230c4373131b0a6ca7347bd0e073dea7890c8`, `f5c5129155e65e6f618411f475297f4c0dec64b1`, `86b01ce91a9c0db2913ff7bdc52cda15b4869574`, `68356513ace6df3d346c4c904b75105f46823f01`, `10e118971c9d22bcb7aa0714f6f03e06c7c48494`, `d0ffc46f11157d1716d8f207510a58f52ad67820`, `9abcdef7ea8a74837a0b2c5468e8dd58f3bb531d`, `6fd2b1be8ebef90a38b6d42b3917f37b1f7cbc3a`
+- **UI/UX status:** PARTIAL_UI_UX. Archive/restore controls and reason capture are available in import history. Archived rows remain visible in the current list with their status and can be restored.
+- **Remaining work:** Add a product search/picker for row correction; add import result export with event timeline; implement explicit, permissioned compensation for partial batches using immutable before/after attribute history; define retention duration only when supported by an approved policy.
+- **Blockers / approvals:** No automatic deletion or automatic rollback was added. No retention duration was assumed. Previously committed partial rows remain unchanged by archive/cancel.
+- **Next single task:** Implement Own PIM partial-import compensation planning and execution from immutable attribute-value history: capture exact before/after state per imported row, preview affected products/attributes and conflicts, and expose a separate permissioned compensation action that restores only values still matching the import's recorded after-state. Do not run build/test/check/audit/verification.
+- **Validation:** No build, compile, test, lint, audit, check, verification, CI/workflow or runtime execution was performed. Status remains CODE_WRITTEN_NOT_TESTED.
