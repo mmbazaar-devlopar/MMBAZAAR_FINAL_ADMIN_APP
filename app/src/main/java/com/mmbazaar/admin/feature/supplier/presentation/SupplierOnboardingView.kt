@@ -74,7 +74,7 @@ class SupplierOnboardingView(
         renderServiceAreas(snapshot)
         renderDocuments(snapshot, state.saving)
         renderAgreements(snapshot, state.saving)
-        renderIntegrations(snapshot, state.saving)
+        renderIntegrations(snapshot, state)
         if (financeAllowed) renderPaymentDestinations(state)
         renderEvents(snapshot)
     }
@@ -152,7 +152,8 @@ class SupplierOnboardingView(
         content.addView(section("Supplier agreement & terms", card))
     }
 
-    private fun renderIntegrations(snapshot: SupplierOnboardingSnapshot, saving: Boolean) {
+    private fun renderIntegrations(snapshot: SupplierOnboardingSnapshot, state: SupplierOnboardingState) {
+        val saving = state.saving
         val card = card()
         if (snapshot.integrations.isEmpty()) card.addView(message("Supplier API/catalogue integration configure করা হয়নি।", MUTED))
         snapshot.integrations.forEach { integration ->
@@ -161,6 +162,34 @@ class SupplierOnboardingView(
             card.addView(label("Last sync: ${integration.lastSyncAt ?: "Never"} • ${integration.lastError}", 11f, MUTED))
         }
         card.addView(label("API credentials এখানে দেওয়া যাবে না। শুধু external secret vault reference সংরক্ষণ হয়।", 11f, MUTED))
+        card.addView(label("সর্বশেষ catalogue sync history", 13f, INK, true), spaced())
+        state.integrationHistoryError?.let { card.addView(message("Sync history লোড হয়নি: $it", DANGER)) }
+        if (state.integrationSyncRuns.isEmpty()) {
+            card.addView(message("এখনো কোনো ResellHat catalogue sync run রেকর্ড নেই।", MUTED))
+        } else {
+            state.integrationSyncRuns.take(10).forEach { run ->
+                val statusColor = when (run.status) {
+                    "succeeded" -> SUCCESS
+                    "failed", "partial" -> DANGER
+                    else -> ACCENT
+                }
+                card.addView(label(
+                    "${run.providerKey} • ${run.status.uppercase(Locale.ROOT)} • ${run.startedAt}",
+                    12f, statusColor, true
+                ), spaced())
+                card.addView(label(
+                    "Fetched ${run.fetchedCount} • Imported ${run.importedCount} • Skipped ${run.skippedCount}" +
+                        (run.finishedAt?.let { " • Finished $it" } ?: " • Running"),
+                    11f, MUTED
+                ))
+                if (run.errorMessage.isNotBlank()) {
+                    card.addView(message(
+                        listOf(run.errorCode, run.errorMessage).filter(String::isNotBlank).joinToString(" • "),
+                        DANGER
+                    ))
+                }
+            }
+        }
         card.addView(button("Integration configuration") { showIntegrationDialog() }, spaced())
         content.addView(section("Supplier API & catalogue integration", card))
     }
