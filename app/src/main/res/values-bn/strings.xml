@@ -2274,5 +2274,19 @@ SLA: %5$s • Escalation L%6$d • সংস্করণ %7$d
     <string name="own_expense_lifecycle_accounts_must_differ">Expense Account ও Offset Account আলাদা হতে হবে।</string>
     <string name="own_expense_lifecycle_reason_required">কমপক্ষে ১০ অক্ষরের জার্নাল তৈরির কারণ লিখুন।</string>
 
+
+    <string name="own_accounting_journal_audit_heading">Journal lifecycle audit history</string>
+    <string name="own_accounting_journal_audit_empty">এই Journal-এর কোনো lifecycle event পাওয়া যায়নি।</string>
+    <string name="own_accounting_journal_audit_loading">Journal detail ও audit history লোড হচ্ছে…</string>
+    <string name="own_accounting_journal_audit_actor">কার্যসম্পাদনকারী: %1$s</string>
+    <string name="own_accounting_journal_audit_reason">কারণ: %1$s</string>
+    <string name="own_accounting_journal_event_created">Journal তৈরি</string>
+    <string name="own_accounting_journal_event_submitted">অনুমোদনের জন্য জমা</string>
+    <string name="own_accounting_journal_event_approved">Journal অনুমোদিত</string>
+    <string name="own_accounting_journal_event_rejected">Journal প্রত্যাখ্যাত</string>
+    <string name="own_accounting_journal_event_posted">Journal পোস্ট করা হয়েছে</string>
+    <string name="own_accounting_journal_event_reversed">Journal reversal সম্পন্ন</string>
+    <string name="own_accounting_journal_event_unknown">অন্যান্য Journal event: %1$s</string>
+
 </resources>
     <string name="own_inventory_reconciliation_status_unlinked_grn">গ্রহণ করা GRN লাইনের সঙ্গে inventory purchase ledger link অনুপস্থিত</string>
