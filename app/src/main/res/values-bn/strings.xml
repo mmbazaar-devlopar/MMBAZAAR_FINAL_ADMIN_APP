@@ -1445,4 +1445,167 @@ Collection রেকর্ড: %4$d • Expense রেকর্ড: %5$d • Del
     <string name="own_finance_ui_cash_record">রেকর্ড করুন</string>
     <string name="own_finance_ui_positive_amount_error">সঠিক ধনাত্মক পরিমাণ লিখুন।</string>
     <string name="own_finance_ui_reason_length_error">৩–৫০০ অক্ষরের মধ্যে কারণ লিখুন।</string>
+    <string name="own_statement_ui_back_finance">← Finance-এ ফিরে যান</string>
+    <string name="own_statement_ui_brand">নিজস্ব ব্যবসা / ফাইন্যান্স</string>
+    <string name="own_statement_ui_title">স্টেটমেন্ট ইমপোর্ট ও সমন্বয়</string>
+    <string name="own_statement_ui_description">CSV statement import শুধু অপরিবর্তনীয় source data ও review candidate তৈরি করে। কোনো collection স্বয়ংক্রিয়ভাবে settled হয় না।</string>
+    <string name="own_statement_ui_channel_title">Settlement channel</string>
+    <string name="own_statement_ui_pick_csv">CSV ফাইল নির্বাচন করুন</string>
+    <string name="own_statement_ui_import_statement">স্টেটমেন্ট ইমপোর্ট করুন</string>
+    <string name="own_statement_ui_provider_required">Provider লিখুন।</string>
+    <string name="own_statement_ui_history_previous">আগের import history</string>
+    <string name="own_statement_ui_import_id_hint">Import ID</string>
+    <string name="own_statement_ui_open_import_id">Import ID খুলুন</string>
+    <string name="own_statement_ui_import_id_required">Import ID লিখুন।</string>
+    <string name="own_statement_ui_history_title">Statement import history</string>
+    <string name="own_statement_ui_history_search">History খুঁজুন / refresh</string>
+    <string name="own_statement_ui_load_more_imports">আরও import দেখুন</string>
+    <string name="own_statement_ui_collision_title">Duplicate reference collision group</string>
+    <string name="own_statement_ui_evidence_attachment_title">Private evidence attachment</string>
+    <string name="own_statement_ui_pick_evidence">Evidence file নির্বাচন করুন</string>
+    <string name="own_statement_ui_upload_verify_evidence">Evidence upload ও SHA-256 verify করুন</string>
+    <string name="own_statement_ui_collision_open_first">Collision support evidence দেওয়ার আগে একটি collision group খুলুন।</string>
+    <string name="own_statement_ui_retention_title">Evidence retention policy</string>
+    <string name="own_statement_ui_save_retention">Retention policy সংরক্ষণ করুন</string>
+    <string name="own_statement_ui_refresh_retention">Retention policy refresh</string>
+    <string name="own_statement_ui_dispute_queue_title">Statement dispute / chargeback work queue</string>
+    <string name="own_statement_ui_search_dispute_queue">Dispute queue খুঁজুন / refresh</string>
+    <string name="own_statement_ui_load_more_disputes">আরও dispute cases</string>
+    <string name="own_statement_ui_selected_dispute_detail">Selected import-এর dispute detail / evidence</string>
+    <string name="own_statement_ui_no_csv_selected">কোনো CSV ফাইল নির্বাচন করা হয়নি।</string>
+    <string name="own_statement_ui_no_evidence_selected">কোনো evidence file নির্বাচন করা হয়নি।</string>
+    <string name="own_statement_ui_retention_not_loaded">Retention policy এখনো লোড হয়নি।</string>
+    <string name="own_statement_ui_evidence_file_meta">%1$s • %2$d বাইট • %3$s</string>
+    <string name="own_statement_ui_csv_file_meta">%1$s • %2$d বাইট • CSV</string>
+    <string name="own_statement_ui_file_selected_notice">ফাইল নির্বাচন করা হয়েছে। Import করার আগে channel ও provider নিশ্চিত করুন।</string>
+    <string name="own_statement_ui_collision_saving">Collision decision সংরক্ষণ হচ্ছে…</string>
+    <string name="own_statement_ui_import_loading">Statement import / history লোড হচ্ছে…</string>
+    <string name="own_statement_ui_settlement_saving">নির্বাচিত allocation দিয়ে settlement batch সংরক্ষণ হচ্ছে…</string>
+    <string name="own_statement_ui_import_summary">Import %1$s • %2$dটি row</string>
+    <string name="own_statement_ui_select_normalized_csv">প্রথমে normalized CSV নির্বাচন করুন।</string>
+    <string name="own_statement_ui_import_metadata">Provider: %1$s
+Account: %2$s
+ফাইল: %3$s
+SHA-256: %4$s
+সারি: %5$d
+Candidate: %6$d • Ambiguous: %7$d • Variance: %8$d • Unmatched: %9$d • Duplicate collision: %10$d</string>
+    <string name="own_statement_ui_row_amount_status">সারি %1$d • %2$s • %3$s</string>
+    <string name="own_statement_ui_reference">রেফারেন্স: %1$s</string>
+    <string name="own_statement_ui_posted">পোস্ট হয়েছে: %1$s</string>
+    <string name="own_statement_ui_candidate_collection">Candidate collection: %1$s
+বাকি: %2$s</string>
+    <string name="own_statement_ui_settlement_row">Settlement: %1$s • বরাদ্দ %2$s • বাকি %3$s</string>
+    <string name="own_statement_ui_settlement_batch_ids">Settlement batch IDs: %1$s</string>
+    <string name="own_statement_ui_allocation_amount_hint">Allocation amount (৳)</string>
+    <string name="own_statement_ui_include_collection">এই collection settlement batch-এ অন্তর্ভুক্ত করুন</string>
+    <string name="own_statement_ui_open_dispute_case">Dispute / chargeback case খুলুন</string>
+    <string name="own_statement_ui_show_duplicate_rows">সব duplicate row দেখুন</string>
+    <string name="own_statement_ui_review_candidate_warning">Review candidate শুধু reference match; settlement batch সংরক্ষণ না হওয়া পর্যন্ত collection unsettled থাকবে।</string>
+    <string name="own_statement_ui_explicit_settlement_form">Explicit settlement form</string>
+    <string name="own_statement_ui_save_selected_settlement">নির্বাচিত row দিয়ে settlement batch সংরক্ষণ করুন</string>
+    <string name="own_statement_ui_dispute_type_duplicate">Duplicate reference</string>
+    <string name="own_statement_ui_dispute_type_amount">Amount mismatch</string>
+    <string name="own_statement_ui_dispute_type_missing">Missing collection</string>
+    <string name="own_statement_ui_dispute_type_unrecognized">Unrecognized transaction</string>
+    <string name="own_statement_ui_dispute_type_fee">Fee variance</string>
+    <string name="own_statement_ui_dispute_type_chargeback">Chargeback</string>
+    <string name="own_statement_ui_dispute_type_other">অন্যান্য</string>
+    <string name="own_statement_ui_dispute_subject_hint">Dispute subject</string>
+    <string name="own_statement_ui_dispute_description_hint">ঘটনার বিস্তারিত (কমপক্ষে ১০ অক্ষর)</string>
+    <string name="own_statement_ui_create_dispute_title">Statement dispute / chargeback</string>
+    <string name="own_statement_ui_create_case">Case তৈরি করুন</string>
+    <string name="own_statement_ui_subject_length_error">Subject ৪–১৬০ অক্ষরের মধ্যে দিন।</string>
+    <string name="own_statement_ui_description_length_error">Description ১০–৪,০০০ অক্ষরের মধ্যে দিন।</string>
+    <string name="own_statement_ui_dispute_queue_loading">Dispute queue লোড হচ্ছে…</string>
+    <string name="own_statement_ui_dispute_queue_empty">এই filter-এ dispute case নেই।</string>
+    <string name="own_statement_ui_open_dispute_detail">Import / case detail খুলুন</string>
+    <string name="own_statement_ui_export_evidence_manifest">Evidence manifest export</string>
+    <string name="own_statement_ui_assign_dispute_me">আমাকে বরাদ্দ করুন</string>
+    <string name="own_statement_ui_change_dispute_priority">Priority পরিবর্তন</string>
+    <string name="own_statement_ui_dispute_priority_title">Dispute priority</string>
+    <string name="own_statement_ui_set_dispute_sla">SLA due target সেট করুন</string>
+    <string name="own_statement_ui_sla_due_hint">শেষ সময় (offset-সহ ISO 8601)</string>
+    <string name="own_statement_ui_sla_reason_hint">SLA target-এর কারণ</string>
+    <string name="own_statement_ui_dispute_sla_title">Dispute SLA target</string>
+    <string name="own_statement_ui_manual_escalation">Manual escalation</string>
+    <string name="own_statement_ui_workflow_loading">Workflow history লোড হচ্ছে…</string>
+    <string name="own_statement_ui_disputes_loading">Dispute cases লোড হচ্ছে…</string>
+    <string name="own_statement_ui_dispute_action_saving">Dispute action সংরক্ষণ হচ্ছে…</string>
+    <string name="own_statement_ui_no_import_disputes">এই import-এর কোনো dispute / chargeback case নেই।</string>
+    <string name="own_statement_ui_dispute_detail">%1$s • %2$s</string>
+    <string name="own_statement_ui_dispute_description_summary">%1$s • Row: %2$s
+Collection: %3$s
+%4$s</string>
+    <string name="own_statement_ui_select_evidence_target">Evidence attachment target selected</string>
+    <string name="own_statement_ui_attach_evidence_case">এই case-এ evidence attach করুন</string>
+    <string name="own_statement_ui_selected_dispute">Selected dispute: %1$s</string>
+    <string name="own_statement_ui_dispute_event">%1$s • %2$s • %3$s</string>
+    <string name="own_statement_ui_evidence_detail">Evidence: %1$s • %2$s</string>
+    <string name="own_statement_ui_under_review">Review চলছে</string>
+    <string name="own_statement_ui_review_note">Review note</string>
+    <string name="own_statement_ui_resolve_case">Case সমাধান করুন</string>
+    <string name="own_statement_ui_resolution_note">সমাধানের নোট</string>
+    <string name="own_statement_ui_reject_case">Case বাতিল করুন</string>
+    <string name="own_statement_ui_rejection_reason">বাতিলের কারণ</string>
+    <string name="own_statement_ui_case_audit_warning">Case status শুধু audit workflow। এটি settlement batch reverse করে না, collection balance পরিবর্তন করে না বা payment record বদলায় না।</string>
+    <string name="own_statement_ui_retention_loading">Retention policy লোড হচ্ছে…</string>
+    <string name="own_statement_ui_retention_saving">Retention policy সংরক্ষণ হচ্ছে…</string>
+    <string name="own_statement_ui_retention_unconfigured">Retention policy configured নয়। কোনো retention duration অনুমান করা হয়নি।</string>
+    <string name="own_statement_ui_retention_minimum">সর্বনিম্ন retention: %1$d দিন • স্বয়ংক্রিয় deletion: বন্ধ</string>
+    <string name="own_statement_ui_retention_event">%1$s → %2$d দিন • %3$s
+%4$s</string>
+    <string name="own_statement_ui_retention_policy_warning">এই policy শুধু minimum retention metadata নির্ধারণ করে। কোনো evidence file স্বয়ংক্রিয়ভাবে delete হবে না।</string>
+    <string name="own_statement_ui_reason_minimum_hint">কারণ (কমপক্ষে %1$d অক্ষর)</string>
+    <string name="own_statement_ui_review_reason_hint">Review reason</string>
+    <string name="own_statement_ui_reason_length_error">Reason %1$d–২,০০০ অক্ষরের মধ্যে দিন।</string>
+    <string name="own_statement_ui_history_loading">History লোড হচ্ছে…</string>
+    <string name="own_statement_ui_history_empty">কোনো statement import পাওয়া যায়নি।</string>
+    <string name="own_statement_ui_history_import_open">Import খুলুন</string>
+    <string name="own_statement_ui_history_summary">%1$s • %2$dটি row • %3$dটি collision
+%4$s</string>
+    <string name="own_statement_ui_history_more">আরও import উপলব্ধ।</string>
+    <string name="own_statement_ui_history_all">সব import দেখানো হয়েছে।</string>
+    <string name="own_statement_ui_collision_loading">Collision group লোড হচ্ছে…</string>
+    <string name="own_statement_ui_collision_group_summary">Group: %1$s • %2$dটি colliding statement row</string>
+    <string name="own_statement_ui_collision_resolved">Resolved canonical row: %1$s</string>
+    <string name="own_statement_ui_collision_unresolved">এই group unresolved; একটিমাত্র valid candidate canonical হিসেবে নির্বাচন করা যাবে।</string>
+    <string name="own_statement_ui_collision_row_title">%1$s • Row %2$d</string>
+    <string name="own_statement_ui_collision_row_detail">Import: %1$s
+Provider: %2$s • %3$s
+Reference: %4$s
+Amount: %5$s
+Candidate: %6$s
+Status: %7$s</string>
+    <string name="own_statement_ui_open_this_import">এই import খুলুন</string>
+    <string name="own_statement_ui_resolve_canonical">এই row canonical হিসেবে resolve করুন</string>
+    <string name="own_statement_ui_decision_reason_required">Decision reason লিখুন।</string>
+    <string name="own_statement_ui_evidence_reference_required">Evidence reference লিখুন।</string>
+    <string name="own_statement_ui_collision_event">%1$s • %2$s
+Reason: %3$s
+Verified evidence ID: %4$s</string>
+    <string name="own_statement_ui_reverse_resolution">Resolution reverse করুন</string>
+    <string name="own_statement_ui_reversal_reason_required">Reversal reason লিখুন।</string>
+    <string name="own_statement_ui_reversal_evidence_required">Reversal evidence reference লিখুন।</string>
+    <string name="own_statement_ui_evidence_list_loading">Evidence list লোড হচ্ছে…</string>
+    <string name="own_statement_ui_evidence_uploading">Private evidence upload ও SHA-256 verification হচ্ছে…</string>
+    <string name="own_statement_ui_evidence_review_saving">Evidence review/archive decision সংরক্ষণ হচ্ছে…</string>
+    <string name="own_statement_ui_no_evidence">এই statement import-এর কোনো evidence নেই।</string>
+    <string name="own_statement_ui_evidence_title">%1$s • %2$s</string>
+    <string name="own_statement_ui_evidence_hash_detail">%1$s • %2$d বাইট
+SHA-256: %3$s
+Verified: %4$s</string>
+    <string name="own_statement_ui_evidence_review_status">Review status: %1$s%2$s</string>
+    <string name="own_statement_ui_archived_suffix"> • Archived</string>
+    <string name="own_statement_ui_open_private_evidence">Private evidence খুলুন</string>
+    <string name="own_statement_ui_accept_evidence">Evidence accept করুন</string>
+    <string name="own_statement_ui_reject_evidence">Evidence reject করুন</string>
+    <string name="own_statement_ui_archive_evidence">Evidence archive করুন</string>
+    <string name="own_statement_ui_restore_evidence">Evidence restore করুন</string>
+    <string name="own_statement_ui_attach_selected_dispute">Selected dispute-এ evidence attach করুন</string>
+    <string name="own_statement_ui_evidence_link_note">Evidence link note</string>
+    <string name="own_statement_ui_use_collision_evidence">Collision evidence ID ব্যবহার করুন</string>
+    <string name="own_statement_ui_select_candidate_required">কমপক্ষে একটি matched candidate row নির্বাচন করুন।</string>
+    <string name="own_statement_ui_duplicate_collection_selected">একই collection একাধিক statement row-তে আছে। একটি row নির্বাচন করুন।</string>
+    <string name="own_statement_ui_allocation_positive_error">প্রতিটি allocation positive হতে হবে এবং remaining balance অতিক্রম করতে পারবে না।</string>
+    <string name="own_statement_ui_batch_reason_required">Batch reference ও reason লিখুন।</string>
 </resources>
