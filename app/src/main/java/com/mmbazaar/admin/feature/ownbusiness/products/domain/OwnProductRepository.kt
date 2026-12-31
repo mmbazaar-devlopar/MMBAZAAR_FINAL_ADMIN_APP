@@ -23,6 +23,7 @@ interface OwnProductRepository : OwnProductDirectory {
     suspend fun createProductMediaSignedAccess(assetId: String): OwnProductMediaSignedAccess
     suspend fun saveAttributeTemplate(template: OwnProductAttributeTemplate): OwnProductAttributeTemplate
     suspend fun fetchAttributeDefinitions(categoryId: String): List<OwnProductAttributeDefinition>
+    suspend fun fetchAttributeTemplates(categoryId: String): List<OwnProductAttributeTemplate>
     suspend fun previewTemplateImpact(categoryId: String, requiredAttributeIds: List<String>): OwnProductPimTemplateImpact
     suspend fun fetchIncompleteProducts(categoryId: String, search: String, limit: Int, offset: Int): List<OwnProductPimIncompleteProduct>
 }
