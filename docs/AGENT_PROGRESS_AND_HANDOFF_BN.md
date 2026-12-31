@@ -2747,7 +2747,7 @@ Blueprint-এ থাকা অন্য feature-ও বাধ্যতামূ�
 8. প্রতিটি batch-এর আগে dependencies যাচাই, duplicate prevention, implementation শেষে এই Progress/Handoff file-এ নতুন numbered entry এবং updated queue/status।
 
 - **Changed files in this documentation batch:** `PROJECT_GUIDE.md`; `docs/AGENT_PROGRESS_AND_HANDOFF_BN.md`।
-- **Commit SHA:** PROJECT_GUIDE update: `f709716f507c200634dac2f6e2bf9e447e7b209f`; এই Section 87-এর commit পরবর্তী update-এর SHA দিয়ে পূরণ হবে।
+- **Commit SHA:** PROJECT_GUIDE update: `f709716f507c200634dac2f6e2bf9e447e7b209f`; backlog/handoff update: `062caff0a423ce11e6f0427c49b1433dfd987cae`.
 - **Validation:** Documentation-only code writing. কোনো build, test, compile, lint, audit, check, verification বা runtime execution চালানো হয়নি।
 - **Remaining work:** Section 87-এর backlog item-গুলো বাস্তব source/backend contract অনুযায়ী একে একে implement করা; checkbox কেবল বাস্তবে code লেখা ও handoff update-এর পর mark হবে।
 - **Next agent task:** Section 87.14-এর প্রথম task — Own Business Purchase/Procurement-এর বর্তমান implementation inspect করে missing requisition/RFQ/quotation/PO/GRN/QC/three-way invoice match code-এর পরবর্তী coherent slice লেখা। CODE ONLY, main branch only; Master Blueprint অপরিবর্তিত।
