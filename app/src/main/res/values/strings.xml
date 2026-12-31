@@ -2081,4 +2081,5 @@ Actor: %4$s</string>
     <string name="own_reports_export_history_entry">%1$s • %2$s to %3$s • CSV rows %4$d • actor …%5$s • %6$s</string>
     <string name="own_reports_export_history_reason">Reason: %1$s</string>
     <string name="own_reports_export_history_hash">SHA-256 prefix: %1$s</string>
+    <string name="own_reports_server_export_note">CSV is generated and SHA-256 hashed by the server from a bounded, PII-free core ledger projection. The current stock movement inactivity proxy is shown on screen but is not included in this server export.</string>
 </resources>
