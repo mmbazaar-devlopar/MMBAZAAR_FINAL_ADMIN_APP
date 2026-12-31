@@ -234,6 +234,8 @@ class OwnCustomerController(
                     openProfile(key)
                 }
                 loadSupportTickets()
+                loadPrivacyRequests()
+                loadResponseTemplates()
             } catch (cancelled: CancellationException) {
                 mutable.value = mutable.value.copy(saving = false)
                 throw cancelled
