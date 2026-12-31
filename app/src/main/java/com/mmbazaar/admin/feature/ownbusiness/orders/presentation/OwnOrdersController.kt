@@ -62,6 +62,8 @@ data class OwnOrdersState(
     val attachmentLoadingOrderId: String? = null,
     val attachmentErrors: Map<String, String> = emptyMap(),
     val attachmentDownloadErrors: Map<String, String> = emptyMap(),
+    val exportLoading: Boolean = false,
+    val exportError: String? = null,
     val stockOperationOrderId: String? = null,
     val stockOperationMessage: String? = null,
     val stockOperationError: String? = null,
@@ -874,6 +876,31 @@ class OwnOrdersController(
                     stockOperationOrderId = null,
                     stockOperationMessage = null,
                     stockOperationError = failure.message ?: "স্টক অপারেশন সম্পন্ন করা যায়নি।"
+                )
+            }
+        }
+    }
+
+    fun exportOwnOrders(
+        status: String,
+        from: String?,
+        to: String?,
+        columns: List<String>,
+        includePii: Boolean,
+        reason: String,
+        onReady: (String) -> Unit
+    ) {
+        if (mutableState.value.exportLoading) return
+        mutableState.value = mutableState.value.copy(exportLoading = true, exportError = null)
+        scope.launch {
+            try {
+                val csv = repository.exportOwnOrders(status, from, to, columns, includePii, reason)
+                mutableState.value = mutableState.value.copy(exportLoading = false, exportError = null)
+                onReady(csv)
+            } catch (failure: Exception) {
+                mutableState.value = mutableState.value.copy(
+                    exportLoading = false,
+                    exportError = failure.message ?: "Own order export তৈরি করা যায়নি।"
                 )
             }
         }
