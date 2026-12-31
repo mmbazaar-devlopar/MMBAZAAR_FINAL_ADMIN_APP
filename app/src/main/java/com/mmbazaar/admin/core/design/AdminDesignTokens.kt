@@ -8,8 +8,8 @@ import android.graphics.Color
  * Screens consume semantic roles instead of inventing local colors. Business
  * identity accents remain separate from status colors and primary actions.
  */
-internal object AdminDesignTokens {
-    internal data class Palette(
+object AdminDesignTokens {
+    data class Palette(
         val canvas: Int,
         val surface: Int,
         val raised: Int,
