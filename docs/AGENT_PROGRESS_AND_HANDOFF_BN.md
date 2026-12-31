@@ -2043,3 +2043,56 @@ Blueprint-এ থাকা অন্য feature-ও বাধ্যতামূ�
 - **Remaining work:** Apply persisted locale/timezone/theme preferences at app-scope presentation boundaries; build feature-owned settings contracts for Own/Supplier/Reseller profile, catalogue, inventory, pricing, routing, notification and finance only with their owning repositories and explicit business rules. Settings approval/rollback workflow is not implemented.
 - **Blockers / approvals:** The new preference store is deliberately restricted to display preferences and does not authorize changes to operational or financial policy. The backend currently relies on the existing Parent Admin staff-management authorization predicate for these settings RPCs; no staff role outside existing MANAGE_SETTINGS policy is granted access.
 - **Next agent task:** Implement runtime application of saved preferences independently in Parent, Own, Supplier and Reseller presentation shells without sharing mutable settings state. Start by inspecting each app entry activity/theme/locale boundary; preserve app-specific navigation and avoid changing business calculations. Do not run build/test/check/audit/verification.
+
+
+## 67. Runtime application of independently persisted app preferences
+
+- **Updated at:** 2026-12-31 23:59 +06:00
+- **Status:** CODE_WRITTEN_NOT_TESTED
+- **Epic / Feature:** Parent Admin / Own Business / Supplier Business / Reseller Business → Settings & Control Center → Runtime Locale, Timezone & Appearance
+- **UI/UX status:** PARTIAL_UI_UX — scoped locale context, theme selection, shell palette and system-bar contrast are wired; full resource-based translation and all feature-view dark palette migration remain incomplete.
+- **Implemented in this batch:**
+  - Added a shared Activity presentation boundary that reads and applies one exact preference scope per Activity: `parent`, `own`, `supplier` or `reseller`.
+  - Added scope-keyed local preference cache for language, display timezone and appearance. Cache keys are independent; no mutable preference object or locale/timezone state is shared across the three business apps.
+  - Applied language through an Activity-local Android `Configuration` context and layout-direction configuration. The implementation deliberately does not mutate process-global `Locale` or `TimeZone`.
+  - Added light and dark native Activity themes. The `system` option follows the current Android night-mode configuration.
+  - Added scope-aware semantic palette selection to Parent, Own, Supplier and Reseller shells, Parent admin destination Activities and Supplier feature destination Activities. System-bar icon contrast follows the selected palette.
+  - Added remote preference refresh on Activity resume. A remote language/theme change refreshes the Activity presentation; network failure retains the last scope-local cache.
+  - Settings save updates the local scope cache and recreates the affected Settings Activity for language/theme changes. Settings launched for a business scope resolves that scope's locale before Activity creation rather than inheriting Parent locale.
+  - Added a scope-aware date/time formatter and applied the configured timezone to Settings session/history timestamps.
+  - Corrected escaped Kotlin interpolation in scoped preference IDs so the Settings editor submits the actual scope-owned setting identifiers.
+  - Repaired literal escaped line-break sequences in `AdminApplication.kt` around scoped Settings repository composition wiring.
+  - Marked Parent language/timezone/appearance settings available now that persistence and Activity-level runtime application are wired.
+  - Preserved all business repositories, dashboard calculations, financial ledgers, route ownership and authorization rules.
+- **Changed files:**
+  - `app/src/main/java/com/mmbazaar/admin/ScopedPreferencesActivity.kt` (new)
+  - `app/src/main/res/values/styles.xml` (new)
+  - `app/src/main/java/com/mmbazaar/admin/core/design/AdminDesignTokens.kt`
+  - `app/src/main/java/com/mmbazaar/admin/AdminApplication.kt`
+  - `app/src/main/java/com/mmbazaar/admin/BusinessSectorActivity.kt`
+  - `app/src/main/java/com/mmbazaar/admin/OwnBusinessWorkspaceActivity.kt`
+  - `app/src/main/java/com/mmbazaar/admin/SupplierBusinessWorkspaceActivity.kt`
+  - `app/src/main/java/com/mmbazaar/admin/ResellerBusinessActivity.kt`
+  - `app/src/main/java/com/mmbazaar/admin/SupplierManagementActivity.kt`
+  - `app/src/main/java/com/mmbazaar/admin/SupplierCatalogActivity.kt`
+  - `app/src/main/java/com/mmbazaar/admin/SupplierOrdersActivity.kt`
+  - `app/src/main/java/com/mmbazaar/admin/SupplierFinanceActivity.kt`
+  - `app/src/main/java/com/mmbazaar/admin/GlobalOverviewActivity.kt`
+  - `app/src/main/java/com/mmbazaar/admin/PeopleManagementActivity.kt`
+  - `app/src/main/java/com/mmbazaar/admin/AdminActivityActivity.kt`
+  - `app/src/main/java/com/mmbazaar/admin/SettingsControlCenterActivity.kt`
+  - `app/src/main/java/com/mmbazaar/admin/feature/settings/SettingsCategoryRegistry.kt`
+  - `docs/AGENT_PROGRESS_AND_HANDOFF_BN.md`
+- **Commit SHAs:**
+  - Scoped runtime preference Activity/store: b400ad2b2bd181a5e829141a233194eddd7dab30
+  - Native light/dark theme resources: 3e56493d3145693582d58033f2deda77d32af862
+  - Own, Supplier and Reseller Activity scope integration: 2a7e7d7c35f69f2fdf6166bdab21747f372dfbab; 7d64dd0c75a09af12efa20fa530d1d8df8d1ebec; 7046d23f680c177c1410ccff862c6f7ee0e81421
+  - Parent and Supplier feature Activity scope integration: 35c6c8905952eab9cc034aba7659ac66114e1259; 8e51dffadd0912bb370aa6e0fd3cf6b179b32481; a2bf530f246b6adc5fa0b40af81e1684e757c720; 8d4395f1426b8733643fac33ef51bf201de2ad32; f0eb5f81d0f32a3768c007fc0272c4d9bef97045; ecebef936fb548a31bab316c42a564ee8a4724a3; 02121f97315ce9011900c8101b0ab5b7edcdcaf0; 7c6a2613e0d02d8dbde602bec442dd99132ede1d
+  - Scoped palette and system-bar treatment: 0d95b12ac088a59f53aa5494226b3f2431d933f2; 9bd26a18b1b2570558d3aff6fb52f5b04211b23e; 7c9661c43bfcdb5d54600c7bfd63abfcce3961a7; abbe1f0d917184d06de42768bcb7e32e904d1f86; 3c5b9ec1d7a2c55b609479af8b95979740efe72f; 7cc70704907dd406b959c1636fd8cd6935ea44b1; aa00917fd8a569cb83b31ce5e83b9ac87eee80a8; ad1d55b5e93351793efb93e55a87ec38d5c8335c; e41afce68334ae1cb9aa4062c654c15b6de1b1ed; 9120e5fd0d70c6518bb1f3a292ed2bced69de736; af34d4f6d91278dfb7b57f2d6edf6e8bdadb1727
+  - Settings locale/timezone/save integration and scope correction: 611f64622e31a059de8c2e4fbd649e5a19861976; 5b9b2d93896db0718c403372b98d27d490ec593c; 8f91b54e4288fcd1dc11a0bcf93778ef1a76b43b; 877ee6a33674fd3abfa33618da8127f5a3281061; 6d74ad05fb740ccea1348917da6f1fa09d60dc06; 72ab10388bebd28d398b110fb5f25cdbfe50977a
+  - Resume refresh and composition-root correction: cc679e218f2dee0dc0104fe26bbd2a0c6fa3e310; 6bc7fa9e44b278aa8ea95d95f87f14397dcf4e72
+  - Parent Settings availability: b8faee4ad7e8641d7a22c377bbc05b6e17c40251
+  - Progress handoff: pending
+- **Remaining work:** Hard-coded Bangla UI copy is not yet fully migrated to Android string resources, so selecting English does not translate every existing feature screen. Several feature-owned Views still use fixed light palette values rather than the owning Activity's scoped palette. Scope-aware date/time formatting must be adopted by the remaining business feature screens; number/currency formatting remains feature-owned and must preserve existing business calculations.
+- **Blockers / approvals:** No business or financial policy was changed. No Supabase schema, RLS, RPC, Edge Function or live data was changed in this batch. No build, test, compile, lint, audit, check, verification or runtime execution was run.
+- **Next agent task:** Migrate the remaining Parent/Own/Supplier/Reseller hard-coded presentation copy to locale-specific Android string resources and wire the existing scope-aware formatter into feature-owned date/time displays, without changing business calculations, records or financial rules. Do not run build/test/check/audit/verification.
