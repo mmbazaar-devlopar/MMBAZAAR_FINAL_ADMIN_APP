@@ -32,7 +32,7 @@ class SupplierOnboardingView(
             email: String, capabilities: String, leadDays: String, workingHours: String, nextReviewAt: String
         )
         fun addServiceArea(code: String, name: String, coverage: String, leadDays: String, capabilities: String)
-        fun pickKycDocument()
+        fun pickKycDocument(documentType: String, expiryDate: String?)
         fun reviewDocument(id: String, decision: String, reason: String)
         fun openDocument(path: String)
         fun createAgreement(code: String, version: String, termsJson: String, documentReference: String, from: String, to: String)
@@ -130,7 +130,7 @@ class SupplierOnboardingView(
             if (doc.reviewReason.isNotBlank()) card.addView(label(doc.reviewReason, 11f, MUTED))
         }
         card.addView(button(if (saving) "Upload হচ্ছে…" else "＋ KYC document upload") {
-            if (!saving) actions.pickKycDocument()
+            if (!saving) showKycUploadDialog()
         }.apply { isEnabled = !saving }, spaced())
         content.addView(section("Identity & business documents", card))
     }
@@ -180,6 +180,17 @@ class SupplierOnboardingView(
         val card = card()
         snapshot.events.forEach { card.addView(label(it, 11f, MUTED)) }
         content.addView(section("Verification & onboarding audit timeline", card))
+    }
+
+    private fun showKycUploadDialog() {
+        val type = input("Document type (registration / tax / identity / address / bank proof)")
+        val expiry = input("Expiry date YYYY-MM-DD (optional)")
+        AlertDialog.Builder(context).setTitle("Upload private KYC document")
+            .setMessage("Allowed: PDF/JPEG/PNG/WebP, maximum 10 MB. Uploaded files remain private.")
+            .setView(form(listOf(type, expiry))).setNegativeButton("Cancel", null)
+            .setPositiveButton("Choose file") { _, _ ->
+                actions.pickKycDocument(type.text.toString().trim(), expiry.text.toString().trim().ifBlank { null })
+            }.show()
     }
 
     private fun showBusinessDialog(profile: SupplierBusinessProfile, saving: Boolean) {
