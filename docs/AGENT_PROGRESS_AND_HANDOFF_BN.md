@@ -6589,3 +6589,34 @@ Build/test/compile/lint/audit/check/verification/runtime execution নিষি�
 - **UI/action traceability:** Own Business → Purchases/Procurement → Approved Supplier Payables → View Payable Details → read-only payable snapshot and event history. No write action is exposed from this detail surface.
 - **Known limitations:** Detail read model exposes only events currently stored in `supplier_payable_events`; no historical event backfill or actor-directory lookup is added. The detail's overdue-day display is not recomputed from client time; list projection remains the source for overdue-day count. No build, compile, test, lint, migration execution, database query, audit, check, verification, CI/workflow or runtime operation was performed, as required by CODE ONLY policy.
 - **Next single task:** Add a server-backed, read-only payable payment-event reconciliation projection comparing the stored `paid_amount` with the sum of append-only `payment_recorded` events; disclose any mismatch without mutating payable balances, payment events or accounting journals.
+
+## 219. Own Supplier Payable payment-event reconciliation projection
+
+- **Updated at:** 2027-01-01 03:21 +06:00 (Asia/Dhaka)
+- **Status:** CODE_WRITTEN_NOT_TESTED
+- **Phase/Epic:** P1 — Own Business / Procurement / Supplier Payable Reconciliation.
+- **Blueprint alignment:** Read-only financial reconciliation; source-backed immutable payment events; no payable balance mutation, payment execution or journal posting.
+- **Implemented in this batch:**
+  - Added a new additive migration replacing the existing Finance-authorized payable detail projection with an additional `payment_reconciliation` object.
+  - The server projection calculates recorded-payment event total, event count, delta against stored `paid_amount`, and a boolean reconciliation result from the append-only `payment_recorded` events.
+  - Stabilized payable event ordering by `created_at DESC, id DESC` for deterministic history display.
+  - Added typed Kotlin mapping for the reconciliation summary and displayed a clear reconciled/mismatch state in the payable detail panel.
+  - Kept the reconciliation informational only. It does not repair, rewrite or reverse payable balances/events and does not create accounting journals.
+- **Changed files:**
+  - supabase/migrations/20270101110000_own_supplier_payable_payment_event_reconciliation.sql
+  - app/src/main/java/com/mmbazaar/admin/feature/ownbusiness/purchases/domain/OwnProcurementContracts.kt
+  - app/src/main/java/com/mmbazaar/admin/feature/ownbusiness/purchases/data/SupabaseOwnProcurementRepository.kt
+  - app/src/main/java/com/mmbazaar/admin/feature/ownbusiness/purchases/presentation/OwnProcurementView.kt
+  - app/src/main/res/values/strings.xml
+  - app/src/main/res/values-bn/strings.xml
+  - docs/AGENT_PROGRESS_AND_HANDOFF_BN.md
+- **Commit SHAs:**
+  - Read-only SQL reconciliation projection: `af498923ca8e6e4e0d4032f96000310dab274962`
+  - Domain contract: `902fa0245a6016dd98c3326287ba878334e8048d`
+  - Repository mapping: `8ed1fbab5894e19e99bfa322bfa0a53cb9941324`
+  - Reconciliation UI: `dda829ce936302e3ab4a76a1c7a3fe472039a000`
+  - English resources: `0ae88ad39e17a2e7f14c84c574f30989a1c3abf3`
+  - Bengali resources: `291f34ad919ab8bb2de9ab04ebb86be4e050c2a4`
+  - Progress handoff commit: pending.
+- **Known limitations:** This compares the current stored payable `paid_amount` with the sum of payment events currently present. It does not backfill historical events or assume credit-note/adjustment/reversal effects as payment totals. No build, compile, test, lint, migration execution, database query, audit, check, verification, CI/workflow or runtime operation was performed.
+- **Next single task:** Inspect Own supplier payable payment idempotency for complete request-payload binding; ensure a reused request ID cannot silently accept a materially different audit reason while preserving exact retries and existing transaction behavior.
