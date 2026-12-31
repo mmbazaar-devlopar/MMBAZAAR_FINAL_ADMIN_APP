@@ -462,6 +462,8 @@ class OwnBusinessWorkspaceActivity : ScopedPreferencesActivity() {
                 productPimController.correctCsvImportJobRow(categoryId, jobId, rowNumber, productId)
             override fun onLoadDuplicateCandidates(categoryId: String) =
                 productPimController.loadOwnProductDuplicateCandidates(categoryId)
+            override fun onSearchVariantIdentityCandidates(categoryId: String, query: String) =
+                productPimController.searchOwnProductVariantIdentityCandidates(categoryId, query)
             override fun onPreviewOwnProductMerge(sourceProductId: String, targetProductId: String) =
                 productPimController.previewOwnProductMerge(sourceProductId, targetProductId)
             override fun onMergeOwnProducts(sourceProductId: String, targetProductId: String, reason: String) =
