@@ -7,6 +7,7 @@ import com.mmbazaar.admin.feature.ownbusiness.reports.domain.OwnReportsExportAud
 import com.mmbazaar.admin.feature.ownbusiness.reports.domain.OwnReportsExportDeliveryAudit
 import com.mmbazaar.admin.feature.ownbusiness.reports.domain.OwnReportsExportCleanupAudit
 import com.mmbazaar.admin.feature.ownbusiness.reports.domain.OwnReportsCleanupWorkerHealth
+import com.mmbazaar.admin.feature.ownbusiness.reports.domain.OwnReportsCleanupAlertAudit
 import com.mmbazaar.admin.feature.ownbusiness.reports.domain.OwnReportsExportRepository
 import org.json.JSONObject
 import org.json.JSONArray
@@ -226,6 +227,41 @@ class SupabaseOwnReportsExportRepository(
         )
     }
 
+    override suspend fun fetchCleanupAlerts(limit: Int): List<OwnReportsCleanupAlertAudit> {
+        require(limit in 1..100)
+        val response = gateway.executeAuthenticated(
+            AuthenticatedSupabaseRequest(
+                method = "POST",
+                pathAndQuery = CLEANUP_ALERTS_RPC,
+                body = JSONObject().put("p_limit", limit).toString()
+            )
+        )
+        if (response.statusCode !in 200..299) {
+            throw SupabaseHttpException(response.statusCode, "Own Reports cleanup alerts could not be loaded.")
+        }
+        val root = JSONObject(response.body)
+        require(root.optString("scope") == "own") { "Own Reports cleanup alert scope mismatch." }
+        val rows = root.optJSONArray("alerts") ?: JSONArray()
+        return buildList {
+            for (index in 0 until rows.length()) {
+                val row = rows.optJSONObject(index) ?: continue
+                val id = row.optString("alert_id").trim()
+                if (id.isBlank()) continue
+                val details = row.optJSONObject("details")?.toString().orEmpty()
+                add(
+                    OwnReportsCleanupAlertAudit(
+                        alertId = id,
+                        alertType = row.optString("alert_type"),
+                        severity = row.optString("severity"),
+                        runId = if (row.isNull("run_id")) null else row.optString("run_id"),
+                        details = details,
+                        createdAt = row.optString("created_at")
+                    )
+                )
+            }
+        }
+    }
+
     private companion object {
         const val REPORT_TYPE = "own_operational_summary"
         const val SERVER_EXPORT_RPC = "/rest/v1/rpc/admin_generate_own_reports_csv_export"
@@ -233,6 +269,7 @@ class SupabaseOwnReportsExportRepository(
         const val DELIVERY_HISTORY_RPC = "/rest/v1/rpc/admin_list_own_reports_export_deliveries"
         const val CLEANUP_HISTORY_RPC = "/rest/v1/rpc/admin_list_own_reports_export_cleanup_events"
         const val CLEANUP_WORKER_HEALTH_RPC = "/rest/v1/rpc/admin_get_own_reports_cleanup_worker_health"
+        const val CLEANUP_ALERTS_RPC = "/rest/v1/rpc/admin_list_own_reports_cleanup_alert_events"
         const val SIGNED_DOWNLOAD_FUNCTION = "/functions/v1/own-reports-export-download"
     }
 }
