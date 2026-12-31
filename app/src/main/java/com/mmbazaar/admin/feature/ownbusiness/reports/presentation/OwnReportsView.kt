@@ -111,6 +111,9 @@ class OwnReportsView(
         metric(context.getString(R.string.own_reports_support_open, snapshot.openSupportTicketCount))
         metric(context.getString(R.string.own_reports_support_resolved, snapshot.resolvedSupportTicketCount))
         metric(context.getString(R.string.own_reports_support_overdue, snapshot.overdueSupportTicketCount))
+        snapshot.supportStatusCounts.toSortedMap().forEach { (status, count) ->
+            body.addView(text(context.getString(R.string.own_reports_status_row, status.replace('_', ' '), count), 13f), spaced(2))
+        }
 
         body.addView(text(context.getString(R.string.own_reports_feedback_title), 17f, true), spaced())
         metric(context.getString(R.string.own_reports_feedback_count, snapshot.feedbackCount))
@@ -120,6 +123,7 @@ class OwnReportsView(
             snapshot.averageApprovedRating?.let { context.getString(R.string.own_reports_feedback_average, it.toPlainString()) }
                 ?: context.getString(R.string.own_reports_feedback_no_rating), 12f
         ), spaced())
+        body.addView(text(context.getString(R.string.own_reports_privacy_note), 11f), spaced())
 
         body.addView(text(context.getString(R.string.own_reports_fulfilment_title), 17f, true), spaced())
         body.addView(text(
@@ -157,9 +161,7 @@ class OwnReportsView(
                 snapshot.loadedExpenseRows,
                 snapshot.loadedCollectionRows,
                 snapshot.loadedDeliveryExpenseRows,
-                snapshot.loadedInventoryMovementRows,
-                snapshot.loadedSupportTicketRows,
-                snapshot.loadedFeedbackRows
+                snapshot.loadedInventoryMovementRows
             ), 11f
         ), spaced())
         if (snapshot.truncatedSources.isNotEmpty()) {
