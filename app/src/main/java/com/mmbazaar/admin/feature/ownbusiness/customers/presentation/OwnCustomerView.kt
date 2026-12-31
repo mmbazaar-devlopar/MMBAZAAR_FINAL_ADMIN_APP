@@ -15,6 +15,8 @@ import android.widget.Button
 import android.widget.ArrayAdapter
 import android.widget.Spinner
 import android.widget.CheckBox
+import org.json.JSONArray
+import org.json.JSONObject
 import android.widget.EditText
 import android.widget.LinearLayout
 import android.widget.ScrollView
@@ -133,6 +135,7 @@ class OwnCustomerView(
             card.addView(label("Phone verification: ${profile.phoneVerificationStatus} • Email verification: ${profile.emailVerificationStatus}", 11f, MUTED))
             card.addView(label("Language: ${profile.preferredLanguage} • ${profile.notes}", 12f, MUTED))
             card.addView(button("Profile edit করুন") { showProfileDialog(profile) }, spaced())
+            if (state.exportReady) card.addView(button("Approved customer data JSON export share") { shareCustomerExport(profile) }, spaced())
             card.addView(button("Address যোগ করুন") { showAddressDialog(profile.customerKey) }, spaced())
             card.addView(button("Communication consent record / revoke") { showConsentDialog(profile.customerKey) }, spaced())
             card.addView(button("Support ticket তৈরি করুন") { showTicketDialog(profile.customerKey) }, spaced())
@@ -410,6 +413,38 @@ class OwnCustomerView(
             setStroke(dp(1), AdminDesignTokens.light.border)
         }
         setPadding(dp(14), dp(12), dp(14), dp(12))
+    }
+
+    private fun shareCustomerExport(profile: OwnCustomerProfile) {
+        val payload = JSONObject()
+            .put("customer_key", profile.customerKey)
+            .put("display_name", profile.displayName)
+            .put("email", profile.email)
+            .put("preferred_language", profile.preferredLanguage)
+            .put("notes", profile.notes)
+            .put("addresses", JSONArray().apply { profile.addresses.forEach { address ->
+                put(JSONObject().put("label", address.label).put("recipient_name", address.recipientName)
+                    .put("phone", address.phone).put("address", address.addressLine)
+                    .put("area", address.area).put("city", address.city).put("postal_code", address.postalCode))
+            } })
+            .put("consents", JSONArray().apply { profile.consents.forEach { consent ->
+                put(JSONObject().put("channel", consent.channel).put("granted", consent.granted)
+                    .put("source", consent.source).put("recorded_at", consent.recordedAt))
+            } })
+            .put("orders", JSONArray().apply { profile.orders.forEach { order ->
+                put(JSONObject().put("order_id", order.orderId).put("status", order.status)
+                    .put("created_at", order.createdAt).put("phone", order.phone).put("address", order.address))
+            } })
+            .put("support_tickets", JSONArray().apply { profile.tickets.forEach { ticket ->
+                put(JSONObject().put("ticket_no", ticket.ticketNumber).put("subject", ticket.subject)
+                    .put("status", ticket.status).put("created_at", ticket.createdAt))
+            } })
+        val intent = Intent(Intent.ACTION_SEND).apply {
+            type = "application/json"
+            putExtra(Intent.EXTRA_SUBJECT, "Approved Own Business Customer Data Export")
+            putExtra(Intent.EXTRA_TEXT, payload.toString(2))
+        }
+        context.startActivity(Intent.createChooser(intent, "Customer data export share করুন"))
     }
 
     private fun shareCsv() {
