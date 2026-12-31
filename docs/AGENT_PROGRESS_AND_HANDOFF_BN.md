@@ -4000,3 +4000,36 @@ Build/test/compile/lint/audit/check/verification/runtime execution নিষি�
 - **Blockers / approvals:** Multi-user assignment is intentionally restricted to self/unassign because no staff-eligibility query contract was confirmed. No customer-visible note/message path is exposed.
 - **Next single task:** Implement Own OMS SLA aging and escalation: define explicit operator-supplied SLA target per order (no invented global duration), persist due timestamp and escalation state, provide due/overdue queue projections, and append immutable escalation events with permission-checked actions. Do not run build/test/check/audit/verification.
 - **Validation:** No build, compile, test, lint, audit, check, verification, CI/workflow or runtime execution was performed. Status remains CODE_WRITTEN_NOT_TESTED.
+
+
+## 129. Own OMS operator-defined SLA ও manual escalation
+
+- **Updated at:** 2026-12-31 17:22 +06:00 (Asia/Dhaka)
+- **Status:** CODE_WRITTEN_NOT_TESTED
+- **Phase/Epic:** P0 — Own Business / Blueprint Section 8.22–8.24, SLA aging and escalation.
+- **Blueprint alignment:** Due/overdue queue, explicit SLA target, escalation levels, reasoned resolution and immutable event timeline.
+- **Implemented in this batch:**
+  - Added per-order SLA target state with operator-supplied due timestamp, open/resolved status, escalation level, optimistic version and last reason.
+  - Added append-only SLA event history for target set/reopen, manual escalation and resolution.
+  - Added RPCs for reading, setting/updating, manually escalating and resolving/reopening an SLA target with permission and version checks.
+  - Added due, upcoming and overdue queue projections with bounded pagination, assignee/priority/customer context and deterministic ordering.
+  - No global SLA duration or automatic escalation schedule was invented; an operator must explicitly set the due timestamp and click manual escalation.
+  - Added Android SLA models, repository methods and controller state/actions.
+  - Own Orders now shows a due/overdue SLA queue, per-order SLA state, target editor, manual escalation, resolve/reopen actions and SLA event history.
+  - SLA changes require operator reasons and preserve append-only audit.
+  - Registered SLA target, due/overdue queue and escalation timeline in the screen contract.
+- **Changed/created files:**
+  - `supabase/migrations/20261231390000_own_oms_sla_escalation.sql`
+  - `app/src/main/java/com/mmbazaar/admin/feature/ownbusiness/orders/domain/OwnOrderContracts.kt`
+  - `app/src/main/java/com/mmbazaar/admin/feature/ownbusiness/orders/data/SupabaseOwnOrderRepository.kt`
+  - `app/src/main/java/com/mmbazaar/admin/feature/ownbusiness/orders/presentation/OwnOrdersController.kt`
+  - `app/src/main/java/com/mmbazaar/admin/feature/ownbusiness/orders/presentation/OwnOrdersView.kt`
+  - `app/src/main/java/com/mmbazaar/admin/OwnBusinessWorkspaceActivity.kt`
+  - `app/src/main/java/com/mmbazaar/admin/core/navigation/AdminScreenContractRegistry.kt`
+  - `docs/AGENT_PROGRESS_AND_HANDOFF_BN.md`
+- **Commits:** `fad23ecdd5c18b0e5dbdf51ed33331b841aed26d`, `5d070ae56f55314c19757b641b1581089627d781`, `9fa7d772abebaa4f947082474b432b7d3a7879f1`, `a08c5d481b1890963f0bc2e7f3f76d77781312ef`, `fafaf8336e78f047de065a10262e784a45ad1bc2`, `5cb7b4eb4c359ff9053bb6d58343413b8683d68a`, `74d4d0431de4ddf63f891be2d83ea31674b9f3be`, `1fffd1a65689fb399d876665f14ff36d6ba2a867`, `c573017203c7cbea43dc8f80ea39bd70ec125f04`
+- **UI/UX status:** PARTIAL_UI_UX. Due/upcoming/overdue/resolved queue and per-order target/escalation controls are connected. The due timestamp is entered as an ISO-8601 timestamp with explicit offset to avoid device-local timezone ambiguity.
+- **Remaining work:** Add a staff directory for multi-user assignment, SLA policy presets only after approval, notification delivery/escalation recipients, attachments and bulk operations. No automatic escalation/notification is scheduled.
+- **Blockers / approvals:** SLA due dates are operator-defined. Escalation is manual and permission-gated; no default hours or automatic notification recipients are assumed.
+- **Next single task:** Implement Own OMS bulk operations with a dry-run preview and explicit per-row outcomes for assignment-to-self, priority, tags and safe lifecycle actions; keep stock consumption, payment and delivery transitions out of bulk actions unless separately approved. Do not run build/test/check/audit/verification.
+- **Validation:** No build, compile, test, lint, audit, check, verification, CI/workflow or runtime execution was performed. Status remains CODE_WRITTEN_NOT_TESTED.
