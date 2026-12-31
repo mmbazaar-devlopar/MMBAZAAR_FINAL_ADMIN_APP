@@ -23,6 +23,7 @@ data class OwnProcurementState(
     val goodsReceiptDetail: OwnGoodsReceiptDetail? = null,
     val requisitionDetail: OwnPurchaseRequisitionDetail? = null,
     val supplierInvoiceDetail: OwnSupplierInvoiceDetail? = null,
+    val rfqDetail: OwnPurchaseRfqDetail? = null,
     val error: String? = null,
     val success: String? = null
 )
@@ -121,10 +122,24 @@ class OwnProcurementController(
         repository.createRfq(input)
     }
 
-    fun recordQuotation(input: OwnVendorQuotationInput) = mutate("Vendor quotation সংরক্ষিত হয়েছে।") {
+    fun recordQuotation(input: OwnVendorQuotationInput) {
+        if (mutableState.value.loading || mutableState.value.saving) return
         require(input.lines.isNotEmpty())
         require(input.lines.all { it.quantity > 0 && it.unitCost >= java.math.BigDecimal.ZERO })
-        repository.recordQuotation(input)
+        mutableState.value = mutableState.value.copy(saving = true, error = null, success = null)
+        scope.launch {
+            try {
+                repository.recordQuotation(input)
+                mutableState.value = mutableState.value.copy(saving = false, success = "Vendor quotation সংরক্ষিত হয়েছে।")
+                loadQuotationComparison(input.rfqId)
+                load()
+            } catch (cancelled: CancellationException) {
+                mutableState.value = mutableState.value.copy(saving = false)
+                throw cancelled
+            } catch (failure: Exception) {
+                mutableState.value = mutableState.value.copy(saving = false, error = failure.message ?: "Quotation সংরক্ষণ হয়নি।")
+            }
+        }
     }
 
     fun loadQuotationComparison(rfqId: String) {
@@ -184,6 +199,16 @@ class OwnProcurementController(
                 )
             } catch (failure: Exception) {
                 mutableState.value = mutableState.value.copy(error = failure.message ?: "Requisition detail লোড হয়নি।")
+            }
+        }
+    }
+
+    fun loadRfqDetail(id: String) {
+        scope.launch {
+            try {
+                mutableState.value = mutableState.value.copy(rfqDetail = repository.fetchRfqDetail(id), error = null)
+            } catch (failure: Exception) {
+                mutableState.value = mutableState.value.copy(error = failure.message ?: "RFQ detail লোড হয়নি।")
             }
         }
     }
