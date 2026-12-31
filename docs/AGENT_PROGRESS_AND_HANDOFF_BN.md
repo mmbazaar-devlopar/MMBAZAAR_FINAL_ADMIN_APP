@@ -3785,3 +3785,39 @@ Build/test/compile/lint/audit/check/verification/runtime execution নিষি�
 - **Blockers / approvals:** No automatic deletion or automatic rollback was added. No retention duration was assumed. Previously committed partial rows remain unchanged by archive/cancel.
 - **Next single task:** Implement Own PIM partial-import compensation planning and execution from immutable attribute-value history: capture exact before/after state per imported row, preview affected products/attributes and conflicts, and expose a separate permissioned compensation action that restores only values still matching the import's recorded after-state. Do not run build/test/check/audit/verification.
 - **Validation:** No build, compile, test, lint, audit, check, verification, CI/workflow or runtime execution was performed. Status remains CODE_WRITTEN_NOT_TESTED.
+
+
+## 122. Own PIM partial-import guarded compensation
+
+- **Updated at:** 2026-12-31 17:22 +06:00 (Asia/Dhaka)
+- **Status:** CODE_WRITTEN_NOT_TESTED
+- **Phase/Epic:** Own Business only — PIM / CSV partial import rollback plan and compensation.
+- **Blueprint alignment:** PIM 3.13 bulk import dry-run, row-level errors, duplicate policy and rollback plan; immutable product attribute history.
+- **Implemented in this batch:**
+  - Added per-import-row before/after attribute snapshots, applied timestamp and compensation lifecycle state.
+  - Replaced the durable import batch apply RPC with a snapshot-aware version. It captures current attribute values before each batch write and records exact resulting values only for rows actually saved.
+  - Added a read-only compensation safety preview for saved rows with available snapshots.
+  - Compensation preview compares every current attribute value with the exact recorded import after-state and blocks rows changed after import.
+  - Compensation also blocks restoring a required attribute to a missing value, preventing a rollback from violating current required-field rules.
+  - Added an explicit, creator-scoped compensation RPC that restores only selected safe rows through the existing validated Own PIM write path. Each row is isolated; failed/conflicting rows are not overwritten.
+  - Compensation state and conflicts are retained in the import row; compensation completion/conflict events are added to the durable job timeline.
+  - Added Android compensation domain/repository/controller support and an explicit safety-preview plus “safe rows only” action in the PIM UI.
+  - Added category-scoped product picker for manual correction of unresolved import rows; server still validates active Own ownership and category.
+  - Extended row report with compensation status and timestamp.
+  - Registered compensation and product-picker actions in the screen contract.
+- **Changed/created files:**
+  - `supabase/migrations/20261231340000_own_pim_import_compensation.sql`
+  - `app/src/main/java/com/mmbazaar/admin/feature/ownbusiness/products/domain/OwnProductPim.kt`
+  - `app/src/main/java/com/mmbazaar/admin/feature/ownbusiness/products/domain/OwnProductRepository.kt`
+  - `app/src/main/java/com/mmbazaar/admin/feature/ownbusiness/products/data/SupabaseOwnProductRepository.kt`
+  - `app/src/main/java/com/mmbazaar/admin/feature/ownbusiness/products/presentation/OwnProductPimController.kt`
+  - `app/src/main/java/com/mmbazaar/admin/feature/ownbusiness/products/presentation/OwnProductPimView.kt`
+  - `app/src/main/java/com/mmbazaar/admin/OwnBusinessWorkspaceActivity.kt`
+  - `app/src/main/java/com/mmbazaar/admin/core/navigation/AdminScreenContractRegistry.kt`
+  - `docs/AGENT_PROGRESS_AND_HANDOFF_BN.md`
+- **Commits:** `8ab8ea560a171b282563bb80ec26f07f238d4bdf`, `7f13cc8db683c783bb2920dc5a5ba0c372b8d571`, `dfd9e25f57be25d215b577dd6ecfdc5f887adcda`, `46db5a82461e44309ab6c825057b6e8ba146d790`, `7549735bd44a3dac08b47948f7fc5a93fd5c6e15`, `8b50fc1f968406f9cb887189c48934d801928e5c`, `e5b29d8113772f4116fc02015f9befd95c91139a`, `0616145538be9a676994bad8233503f9d752fe3d`, `6e7de4ee52dfa37145f082d4ab1595efbc48466e`, `73c1ec14716d865ed50668dcbcb72d6f5d38fed0`, `1328846342de79e966d33b2a1074299df38a91af`, `59a5ca5db2085394d0090b1bffb56d1093e05cde`, `f384e14feda92048fe8ce574f7c09ecdfbc513e3`, `b29a24b2a23b922cce3e9bb8ed851d541aa1966b`, `9ef689951d2b66d2172692a299d1e7ef36ac5fa3`, `b32ff527c90515e656fe65638bbd2c739453abe5`
+- **UI/UX status:** PARTIAL_UI_UX. Operator can preview compensation safety and apply only rows still matching the recorded after-state. The correction UI now offers category-scoped Own products instead of relying only on free-text IDs.
+- **Remaining work:** Compensation is attribute-value scoped and does not reverse product/variant/stock/order changes. Add a combined event + row export, expose per-row before/after detail for audit review, and add product search filtering for large catalogues. Retention duration remains unset; archive is non-destructive.
+- **Blockers / approvals:** No automatic rollback is performed. Rows without before/after snapshots (legacy jobs) are excluded. Required-field restoration and post-import edits produce conflicts rather than forced overwrite.
+- **Next single task:** Implement a combined import audit export containing job metadata, saved mapping, row-level identity and before/after attribute snapshots, apply/cancel/compensation events, and conflicts. Ensure sensitive product data remains scoped to the authenticated Own PIM operator. Do not run build/test/check/audit/verification.
+- **Validation:** No build, compile, test, lint, audit, check, verification, CI/workflow or runtime execution was performed. Status remains CODE_WRITTEN_NOT_TESTED.
