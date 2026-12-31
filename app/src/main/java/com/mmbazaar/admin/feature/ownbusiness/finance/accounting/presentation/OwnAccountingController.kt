@@ -18,6 +18,8 @@ data class OwnAccountingState(
     val reopenRequests: List<OwnPeriodReopenRequest> = emptyList(),
     val journals: List<OwnJournalSummary> = emptyList(),
     val journalDetail: OwnJournalDetail? = null,
+    val journalDetailLoading: Boolean = false,
+    val journalDetailError: String? = null,
     val trialBalance: List<OwnTrialBalanceLine> = emptyList(),
     val profitLoss: OwnProfitLoss? = null,
     val balanceSheet: OwnBalanceSheet? = null,
@@ -31,6 +33,7 @@ class OwnAccountingController(
     private val scope: CoroutineScope
 ) {
     private val mutable = MutableStateFlow(OwnAccountingState())
+    private var journalDetailRequestId: Long = 0
     val state: StateFlow<OwnAccountingState> = mutable.asStateFlow()
 
     fun load() {
@@ -123,11 +126,34 @@ class OwnAccountingController(
         }
 
     fun openJournal(id: String) {
+        val requestId = ++journalDetailRequestId
+        mutable.value = mutable.value.copy(
+            journalDetail = null,
+            journalDetailLoading = true,
+            journalDetailError = null
+        )
         scope.launch {
             try {
-                mutable.value = mutable.value.copy(journalDetail = repository.fetchJournalDetail(id), error = null)
+                val detail = repository.fetchJournalDetail(id)
+                if (requestId == journalDetailRequestId) {
+                    mutable.value = mutable.value.copy(
+                        journalDetail = detail,
+                        journalDetailLoading = false,
+                        journalDetailError = null
+                    )
+                }
+            } catch (cancelled: CancellationException) {
+                if (requestId == journalDetailRequestId) {
+                    mutable.value = mutable.value.copy(journalDetailLoading = false)
+                }
+                throw cancelled
             } catch (failure: Exception) {
-                mutable.value = mutable.value.copy(error = failure.message ?: "Journal detail লোড হয়নি।")
+                if (requestId == journalDetailRequestId) {
+                    mutable.value = mutable.value.copy(
+                        journalDetailLoading = false,
+                        journalDetailError = failure.message ?: "Journal detail লোড হয়নি।"
+                    )
+                }
             }
         }
     }
