@@ -300,7 +300,7 @@ class OwnReportsView(
             }
             state.cleanupHealth?.let { health ->
                 body.addView(card(
-                    context.getString(R.string.own_reports_cleanup_worker_status, health.healthStatus) + "\n" +
+                    context.getString(R.string.own_reports_cleanup_worker_status, cleanupHealthStatusLabel(health.healthStatus)) + "\n" +
                         context.getString(R.string.own_reports_cleanup_worker_schedule, health.schedule ?: "not found", health.scheduleActive) + "\n" +
                         context.getString(R.string.own_reports_cleanup_worker_last_run, health.lastRunStatus ?: "none", health.lastRunCompletedAt ?: "—") + "\n" +
                         context.getString(R.string.own_reports_cleanup_worker_last_counts, health.lastDeletedCount, health.lastOrphanedCount, health.lastPendingExpiredObjectCount) + "\n" +
@@ -570,6 +570,39 @@ class OwnReportsView(
         "cancelled", "canceled" -> context.getString(R.string.own_reports_status_cancelled)
         "refunded" -> context.getString(R.string.own_reports_status_refunded)
         else -> context.getString(R.string.own_reports_status_unknown, value)
+    }
+
+
+    private fun cleanupHealthStatusLabel(value: String): String = when (value) {
+        "healthy" -> context.getString(R.string.own_reports_cleanup_health_healthy)
+        "stale" -> context.getString(R.string.own_reports_cleanup_health_stale)
+        "failed" -> context.getString(R.string.own_reports_cleanup_health_failed)
+        "never_run" -> context.getString(R.string.own_reports_cleanup_health_never_run)
+        else -> context.getString(R.string.own_reports_cleanup_health_unknown, value)
+    }
+
+    private fun cleanupAlertSeverityLabel(value: String): String = when (value) {
+        "critical" -> context.getString(R.string.own_reports_cleanup_severity_critical)
+        "warning" -> context.getString(R.string.own_reports_cleanup_severity_warning)
+        else -> context.getString(R.string.own_reports_cleanup_severity_unknown, value)
+    }
+
+    private fun cleanupAlertTypeLabel(value: String): String = when (value) {
+        "cleanup_failed" -> context.getString(R.string.own_reports_cleanup_alert_type_failed)
+        "cleanup_stale" -> context.getString(R.string.own_reports_cleanup_alert_type_stale)
+        else -> context.getString(R.string.own_reports_cleanup_alert_type_unknown, value)
+    }
+
+    private fun cleanupRunStatusLabel(value: String): String = when (value) {
+        "completed" -> context.getString(R.string.own_reports_cleanup_run_status_completed)
+        "failed" -> context.getString(R.string.own_reports_cleanup_run_status_failed)
+        else -> context.getString(R.string.own_reports_cleanup_run_status_unknown, value)
+    }
+
+    private fun cleanupRunSourceLabel(value: String): String = when (value) {
+        "scheduled" -> context.getString(R.string.own_reports_cleanup_run_source_scheduled)
+        "service_role" -> context.getString(R.string.own_reports_cleanup_run_source_service_role)
+        else -> context.getString(R.string.own_reports_cleanup_run_source_unknown, value)
     }
 
     private fun text(value: String, size: Float, bold: Boolean = false) = TextView(context).apply {
