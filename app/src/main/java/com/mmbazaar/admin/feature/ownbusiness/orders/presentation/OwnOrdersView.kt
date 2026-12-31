@@ -257,12 +257,12 @@ class OwnOrdersView(
         if (state.bulkOperationLoading) bulkPreviewView.addView(label(context.getString(R.string.own_orders_ui_bulk_loading), 11f, MUTED))
         state.bulkOperationJob?.let { job ->
             bulkPreviewView.addView(label(
-                context.getString(R.string.own_orders_ui_bulk_job_format, job.id, job.action, job.status, job.eligibleRows, job.blockedRows, job.appliedRows, job.failedRows),
+                context.getString(R.string.own_orders_ui_bulk_job_format, job.id, bulkActionLabel(job.action), bulkStatusLabel(job.status), job.eligibleRows, job.blockedRows, job.appliedRows, job.failedRows),
                 12f, INK, true
             ))
             job.rows.forEach { row ->
                 bulkPreviewView.addView(label(
-                    context.getString(R.string.own_orders_ui_bulk_row_format, row.rowNumber, row.orderId, row.status, row.reason, row.error),
+                    context.getString(R.string.own_orders_ui_bulk_row_format, row.rowNumber, row.orderId, bulkRowStatusLabel(row.status), row.reason, row.error),
                     11f, if (row.status in setOf("blocked", "failed")) DANGER else MUTED
                 ))
             }
@@ -304,7 +304,7 @@ class OwnOrdersView(
             state.bulkOperationHistory.forEach { job ->
                 val item = LinearLayout(context).apply { orientation = LinearLayout.HORIZONTAL }
                 item.addView(button(
-                    "${job.id.take(8)} • ${job.action} • ${job.status} • ${job.appliedRows}/${job.totalRows} • ${job.createdAt.replace("T", " ").take(16)}"
+                    context.getString(R.string.own_orders_ui_bulk_history_job_format, job.id.take(8), bulkActionLabel(job.action), bulkStatusLabel(job.status), job.appliedRows, job.totalRows, job.createdAt.replace("T", " ").take(16))
                 ) { actions.openBulkOperationJob(job.id) }, LinearLayout.LayoutParams(0, android.view.ViewGroup.LayoutParams.WRAP_CONTENT, 1f))
                 item.addView(button(context.getString(R.string.own_orders_ui_csv_export)) { actions.exportBulkOperationJob(job.id) })
                 bulkHistoryView.addView(item, spaced())
@@ -318,7 +318,7 @@ class OwnOrdersView(
         } else {
             state.slaQueueRows.take(30).forEach { sla ->
                 slaQueueView.addView(button(
-                    "#${sla.orderId} • ${sla.customerName} • ${sla.dueAt.replace("T", " ").take(16)} • ${if (sla.isOverdue) "OVERDUE" else sla.status} • L${sla.escalationLevel}"
+                    context.getString(R.string.own_orders_ui_sla_row_format, sla.orderId, sla.customerName, sla.dueAt.replace("T", " ").take(16), context.getString(if (sla.isOverdue) R.string.own_orders_ui_sla_overdue_status else R.string.own_orders_ui_sla_not_overdue_status), sla.escalationLevel)
                 ) { actions.openOrderDetail(sla.orderId) })
             }
         }
@@ -768,6 +768,30 @@ class OwnOrdersView(
             }.show()
     }
 
+
+
+    private fun bulkActionLabel(value: String): String = when (value) {
+        "assign_to_me" -> context.getString(R.string.own_orders_ui_bulk_action_assign)
+        "set_priority" -> context.getString(R.string.own_orders_ui_bulk_action_priority)
+        "replace_tags" -> context.getString(R.string.own_orders_ui_bulk_action_tags)
+        else -> value.replace('_', ' ')
+    }
+
+    private fun bulkStatusLabel(value: String): String = when (value) {
+        "previewed" -> context.getString(R.string.own_orders_ui_bulk_status_previewed)
+        "applying" -> context.getString(R.string.own_orders_ui_bulk_status_applying)
+        "completed" -> context.getString(R.string.own_orders_ui_bulk_status_completed)
+        "cancelled" -> context.getString(R.string.own_orders_ui_bulk_status_cancelled)
+        "failed" -> context.getString(R.string.own_orders_ui_bulk_status_failed)
+        else -> value
+    }
+
+    private fun bulkRowStatusLabel(value: String): String = when (value) {
+        "blocked" -> context.getString(R.string.own_orders_ui_bulk_row_blocked)
+        "failed" -> context.getString(R.string.own_orders_ui_bulk_row_failed)
+        "applied", "saved" -> context.getString(R.string.own_orders_ui_bulk_row_saved)
+        else -> value
+    }
 
     private fun statusLabel(value: String): String = when (value) {
         "all" -> context.getString(R.string.own_orders_ui_all)
