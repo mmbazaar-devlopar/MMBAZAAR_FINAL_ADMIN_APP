@@ -4298,3 +4298,35 @@ Build/test/compile/lint/audit/check/verification/runtime execution নিষি�
 - **Blockers / approvals:** Existing global SKU/barcode uniqueness remains authoritative. This search does not merge variants or rewrite stock/order references.
 - **Next single task:** Review Own Business inventory, delivery and payment backlogs for remaining dependency-ready P0/P1 items; implement only policy-approved transitions and avoid automatic stock/payment/delivery mutation. Do not enter Supplier/Reseller scope until the Own Business gate is met. Do not run build/test/check/audit/verification.
 - **Validation:** No build, compile, test, lint, audit, check, verification, CI/workflow or runtime execution was performed. Status remains CODE_WRITTEN_NOT_TESTED.
+
+
+## 138. Own OMS typed POD evidence attachment integration
+
+- **Updated at:** 2026-12-31 17:22 +06:00 (Asia/Dhaka)
+- **Status:** CODE_WRITTEN_NOT_TESTED
+- **Phase/Epic:** P0 — Own Business / Delivery / Proof of Delivery.
+- **Blueprint alignment:** Delivery attempt ledger, private evidence storage, order-scoped proof and delivered-state evidence requirement.
+- **Implemented in this batch:**
+  - Added typed `evidence_attachment_id` to delivery attempts and `delivery_proof_attachment_id` to shipment records, both referencing private Own order attachment metadata.
+  - Added a dedicated delivery-attempt RPC that validates the evidence attachment is available and belongs to the same order before linking it.
+  - Delivered outcome now requires an uploaded private order evidence attachment; free-text reference alone cannot confirm delivery.
+  - Failed/recipient-unavailable/address-issue/refused/return-to-origin attempts retain existing non-delivered semantics and may continue to use a text reference or linked attachment.
+  - Delivery attempt records remain immutable except for a one-time controlled evidence attachment linkage; all linkage is recorded in the shipment event ledger.
+  - Shipment detail RPC now returns typed shipment/attempt evidence attachment IDs.
+  - Repository sends the typed attachment reference and maps it into shipment/attempt models.
+  - Order detail loads private evidence metadata, displays attachment IDs and lets the operator select one as POD evidence before recording a delivery attempt.
+  - Registered typed POD evidence and order-scoped evidence linkage in the Own Orders screen contract.
+- **Changed/created files:**
+  - `supabase/migrations/20261231480000_own_order_delivery_typed_evidence_link.sql`
+  - `app/src/main/java/com/mmbazaar/admin/feature/ownbusiness/orders/domain/OwnOrderContracts.kt`
+  - `app/src/main/java/com/mmbazaar/admin/feature/ownbusiness/orders/data/SupabaseOwnOrderRepository.kt`
+  - `app/src/main/java/com/mmbazaar/admin/feature/ownbusiness/orders/presentation/OwnOrderDetailView.kt`
+  - `app/src/main/java/com/mmbazaar/admin/OwnBusinessWorkspaceActivity.kt`
+  - `app/src/main/java/com/mmbazaar/admin/core/navigation/AdminScreenContractRegistry.kt`
+  - `docs/AGENT_PROGRESS_AND_HANDOFF_BN.md`
+- **Commits:** `f2edcf26e60a6f3d5f6a4a63d6e9d2f0a7ed9ef0`, `fd6056971bb8327ac6a4f0728168c13c68141690`, `8fcd00719f0a231176d45f0d0d166d3dba6194b3`, `8c292a68a3f2edfc1ed8e23cef36cf2002291284`, `bf48fc77a86e62c3df3e5cb5c8c209164015e608`, `5c866e6519cc951c42f78e27bcb0724756500aed`
+- **UI/UX status:** PARTIAL_UI_UX. Operators can select a private order evidence attachment as POD; delivery completion remains blocked without a valid order-scoped attachment.
+- **Remaining work:** Add evidence thumbnail preview for image/PDF, attachment expiry/retention policy and courier-side POD capture. Multi-partial delivery and split fulfilment remain blocked until business policy is approved.
+- **Blockers / approvals:** No automated courier callback, geolocation proof or biometric receiver confirmation is added. Existing shipment and order lifecycle version checks remain authoritative.
+- **Next single task:** Review Own delivery, return, payment and inventory remaining gaps; implement the next policy-approved read-only or evidence-backed improvement. Do not invent partial/split fulfilment, payment reversal or stock movement rules. Do not run build/test/check/audit/verification.
+- **Validation:** No build, compile, test, lint, audit, check, verification, CI/workflow or runtime execution was performed. Status remains CODE_WRITTEN_NOT_TESTED.
