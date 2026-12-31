@@ -22,6 +22,17 @@ data class OwnReportsExportDeliveryAudit(
     val expiresAt: String
 )
 
+data class OwnReportsExportCleanupAudit(
+    val cleanupId: String,
+    val exportId: String,
+    val objectPath: String,
+    val contentSha256: String,
+    val latestDeliveryExpiry: String,
+    val cleanupReason: String,
+    val outcome: String,
+    val cleanedAt: String
+)
+
 interface OwnReportsExportRepository {
     suspend fun createServerExport(
         requestId: String,
@@ -34,4 +45,5 @@ interface OwnReportsExportRepository {
 
     suspend fun fetchHistory(limit: Int): List<OwnReportsExportAudit>
     suspend fun fetchDeliveryHistory(exportId: String, limit: Int): List<OwnReportsExportDeliveryAudit>
+    suspend fun fetchCleanupHistory(limit: Int): List<OwnReportsExportCleanupAudit>
 }
