@@ -144,7 +144,7 @@ begin
     where (status='pending' and available_at<=v_now)
        or (status='processing' and lease_expires_at<=v_now)
     order by requested_at,id
-    for update skip locked limit p_limit
+    limit p_limit for update skip locked
   loop
     update public.own_product_pim_recompute_jobs set
       status='processing',attempts=attempts+1,lease_token=gen_random_uuid()::text,
