@@ -370,6 +370,7 @@ class OwnOrderDetailView(
                 if (attempt.recipientName.isNotBlank()) line("Receiver", attempt.recipientName)
                 if (attempt.receiverPhone.isNotBlank()) line("Receiver phone", attempt.receiverPhone)
                 if (attempt.evidenceReference.isNotBlank()) line("Evidence reference", attempt.evidenceReference)
+                if (attempt.evidenceAttachmentId.isNotBlank()) line("Private evidence attachment", attempt.evidenceAttachmentId)
                 line("Reason", attempt.reason)
                 if (attempt.note.isNotBlank()) line("Note", attempt.note)
                 if (attempt.actorId.isNotBlank()) line("Actor", "…${attempt.actorId.takeLast(6)}")
