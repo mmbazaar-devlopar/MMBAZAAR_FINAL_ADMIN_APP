@@ -431,6 +431,7 @@ class SettingsControlCenterActivity : ScopedPreferencesActivity() {
         ownProfileState.error?.let {
             content.addView(infoCard(getString(R.string.settings_preferences_unavailable), ownProfileMessage(it)), spaced())
             content.addView(button(getString(R.string.own_profile_reload)) {
+                ownProfileDraftValues = null
                 controller.load()
             }, spaced())
         }
@@ -438,6 +439,7 @@ class SettingsControlCenterActivity : ScopedPreferencesActivity() {
             content.addView(infoCard(getString(R.string.own_profile_current), getString(R.string.own_profile_loading)), spaced())
             return
         }
+        if (ownProfileState.error != null && ownProfileState.profile == null) return
 
         val profile = ownProfileState.profile
         if (profile != null) {
@@ -607,6 +609,7 @@ class SettingsControlCenterActivity : ScopedPreferencesActivity() {
         "Website must be a valid HTTPS URL" -> getString(R.string.own_profile_website_error)
         "Own Business profile fields are outside allowed limits" -> getString(R.string.own_profile_fields_error)
         "Own Business profile request is invalid" -> getString(R.string.own_profile_request_error)
+        "Own Business settings permission required" -> getString(R.string.own_profile_save_denied)
         else -> value
     }
 
