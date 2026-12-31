@@ -83,7 +83,10 @@ class AdminApplication : Application() {
     var supplierFinanceRepository: SupplierFinanceRepository? = null
         private set
 
-    var scopedSettingsRepository: SupabaseScopedSettingsRepository? = null\n        private set\n\n    var peopleDirectoryRepository: PeopleDirectoryRepository? = null
+    var scopedSettingsRepository: SupabaseScopedSettingsRepository? = null
+        private set
+
+    var peopleDirectoryRepository: PeopleDirectoryRepository? = null
         private set
 
     var adminActivityRepository: AdminActivityRepository? = null
@@ -154,7 +157,8 @@ class AdminApplication : Application() {
             authClient,
             requireNotNull(supplierRepository)
         )
-        scopedSettingsRepository = SupabaseScopedSettingsRepository(authClient)\n        peopleDirectoryRepository = SupabasePeopleDirectoryRepository(authClient)
+        scopedSettingsRepository = SupabaseScopedSettingsRepository(authClient)
+        peopleDirectoryRepository = SupabasePeopleDirectoryRepository(authClient)
         val operationalAlertProvider = SupabaseOperationalAlertSnapshotProviderV1(authClient)
         adminActivityRepository = SupabaseAdminActivityRepository(
             authClient,
