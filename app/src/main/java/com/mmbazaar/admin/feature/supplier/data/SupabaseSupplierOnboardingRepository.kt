@@ -192,6 +192,35 @@ class SupabaseSupplierOnboardingRepository(
             .put("p_sync_interval_minutes", intervalMinutes))
     }
 
+    override suspend fun fetchIntegrationSyncRuns(supplierId: String): List<SupplierIntegrationSyncRun> {
+        require(SAFE_ID.matches(supplierId))
+        val rows = JSONArray(rpc(
+            "/rest/v1/rpc/admin_get_supplier_integration_sync_runs",
+            JSONObject().put("p_supplier_id", supplierId)
+        ))
+        return buildList {
+            for (index in 0 until rows.length()) {
+                val row = rows.optJSONObject(index) ?: continue
+                val id = row.optString("id").trim()
+                if (id.isBlank()) continue
+                add(SupplierIntegrationSyncRun(
+                    id = id,
+                    supplierId = row.optString("supplier_id"),
+                    providerKey = row.optString("provider_key"),
+                    operation = row.optString("operation"),
+                    status = row.optString("status"),
+                    fetchedCount = row.optInt("fetched_count").coerceAtLeast(0),
+                    importedCount = row.optInt("imported_count").coerceAtLeast(0),
+                    skippedCount = row.optInt("skipped_count").coerceAtLeast(0),
+                    errorCode = row.optString("error_code"),
+                    errorMessage = row.optString("error_message"),
+                    startedAt = row.optString("started_at"),
+                    finishedAt = row.optString("finished_at").takeIf(String::isNotBlank)
+                ))
+            }
+        }
+    }
+
     override suspend fun fetchPaymentDestinations(supplierId: String): List<SupplierPaymentDestination> {
         val rows = JSONArray(rpc("/rest/v1/rpc/admin_get_supplier_payment_destinations",
             JSONObject().put("p_supplier_id", supplierId)))
