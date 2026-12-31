@@ -811,4 +811,12 @@
     <string name="own_order_detail_picked_quantity_validation">সঠিক picked quantity দিন।</string>
     <string name="own_order_detail_reason_required">একটি কারণ লিখুন।</string>
 
+
+    <string name="own_order_detail_order_number">অর্ডার #%1$s</string>
+    <string name="own_order_detail_event_quantity">%1$s × %2$d • %3$s</string>
+    <string name="own_order_detail_event">%1$s • %2$s</string>
+    <string name="own_order_detail_return_receipt">Return #%1$s • এই collection থেকে actual refund রেকর্ড করুন</string>
+    <string name="own_order_detail_refund_line">Refund %1$s • %2$s / %3$s • %4$s\nReference: %5$s</string>
+    <string name="own_order_detail_status_transition">অবস্থা → %1$s</string>
+
 </resources>
