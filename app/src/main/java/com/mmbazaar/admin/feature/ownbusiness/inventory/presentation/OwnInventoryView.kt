@@ -182,7 +182,9 @@ class OwnInventoryView(
             )
         }
         reconciliationStatus.setTextColor(
-            if (state.reconciliationError != null || (state.reconciliation?.stockMismatchCount ?: 0) > 0)
+            if (state.reconciliationError != null ||
+                (state.reconciliation?.stockMismatchCount ?: 0) > 0 ||
+                (state.reconciliation?.unlinkedGrnLedgerCount ?: 0) > 0)
                 DANGER else MUTED
         )
         reconciliationRows.removeAllViews()
