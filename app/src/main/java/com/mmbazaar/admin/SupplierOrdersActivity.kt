@@ -37,7 +37,9 @@ import kotlinx.coroutines.withContext
 import java.util.Locale
 
 /** Supplier-owned queue. Tracking metadata is editable; supplier lifecycle status and customer orders are never mutated here. */
-class SupplierOrdersActivity : Activity() {
+class SupplierOrdersActivity : ScopedPreferencesActivity() {
+    override fun preferencesScopeKey(): String = "supplier"
+
     private val app get() = application as AdminApplication
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate)
     private val rows = mutableListOf<SupplierOrderQueueItem>()
