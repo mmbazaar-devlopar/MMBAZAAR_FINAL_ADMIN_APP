@@ -2096,4 +2096,15 @@ Actor: %4$s</string>
     <string name="own_reports_cleanup_history_loading">Loading immutable cleanup events…</string>
     <string name="own_reports_cleanup_history_empty">No expired or orphaned export objects have been cleaned.</string>
     <string name="own_reports_cleanup_history_entry">%1$s • %2$s • cleaned %3$s • latest delivery expiry %4$s • SHA-256 %5$s</string>
+    <string name="own_reports_cleanup_worker_title">Cleanup worker health (admin only)</string>
+    <string name="own_reports_cleanup_worker_refresh">Refresh worker health</string>
+    <string name="own_reports_cleanup_worker_loading">Loading scheduled cleanup worker health…</string>
+    <string name="own_reports_cleanup_worker_status">Health status: %1$s</string>
+    <string name="own_reports_cleanup_worker_schedule">Schedule: %1$s • active: %2$b</string>
+    <string name="own_reports_cleanup_worker_last_run">Last run: %1$s • completed: %2$s</string>
+    <string name="own_reports_cleanup_worker_last_counts">Last batch: deleted %1$d • orphaned %2$d • pending after batch %3$d</string>
+    <string name="own_reports_cleanup_worker_current_pending">Current expired/orphaned objects pending: %1$d</string>
+    <string name="own_reports_cleanup_worker_success">Last success: %1$s</string>
+    <string name="own_reports_cleanup_worker_failure">Last failure: %1$s</string>
+    <string name="own_reports_cleanup_worker_error">Last error (%1$s): %2$s</string>
 </resources>
