@@ -81,6 +81,7 @@ class OwnReportsController(
     @Volatile private var cleanupRunRequestVersion: Long = 0L
     @Volatile private var deliveryHistoryRequestVersion: Long = 0L
     @Volatile private var exportHistoryRequestVersion: Long = 0L
+    @Volatile private var cleanupAlertsRequestVersion: Long = 0L
     val state: StateFlow<OwnReportsState> = mutableState.asStateFlow()
 
     fun refreshDownloadLink() {
@@ -195,6 +196,8 @@ class OwnReportsController(
                     requestId = UUID.randomUUID().toString(),
                     reason = normalizedReason
                 )
+                // The acknowledgement changes the alert result set; discard requests based on its prior snapshot.
+                cleanupAlertsRequestVersion += 1
                 val current = mutableState.value
                 var refreshedAlerts: List<OwnReportsCleanupAlertAudit>? = null
                 var refreshFailure: String? = null
@@ -217,6 +220,7 @@ class OwnReportsController(
                 }
                 mutableState.value = mutableState.value.copy(
                     acknowledgingAlertId = null,
+                    cleanupAlertsLoading = false,
                     cleanupAlertActionError = null,
                     cleanupAlertActionNotice = "Cleanup alert acknowledgement saved.",
                     cleanupAlertsError = refreshFailure,
@@ -246,7 +250,6 @@ class OwnReportsController(
         runStatusFilter: String = mutableState.value.cleanupAlertRunStatusFilter
     ) {
         val previous = mutableState.value
-        if (previous.cleanupAlertsLoading) return
         if (acknowledgementFilter !in setOf("all", "open", "acknowledged") ||
             severityFilter !in setOf("all", "critical", "warning") ||
             runStatusFilter !in setOf("all", "completed", "failed") ||
@@ -260,9 +263,13 @@ class OwnReportsController(
             severityFilter == previous.cleanupAlertSeverityFilter &&
             fromDate == previous.cleanupAlertFromDate && toDate == previous.cleanupAlertToDate &&
             runStatusFilter == previous.cleanupAlertRunStatusFilter
+        if (previous.cleanupAlertsLoading && sameFilters) return
+
         val cursor = if (sameFilters) previous.cleanupAlertsNextCursor else null
+        val requestVersion = ++cleanupAlertsRequestVersion
         mutableState.value = previous.copy(
-            cleanupAlertsLoading = true, cleanupAlertsError = null,
+            cleanupAlertsLoading = true,
+            cleanupAlertsError = null,
             cleanupAlertAckFilter = acknowledgementFilter,
             cleanupAlertSeverityFilter = severityFilter,
             cleanupAlertFromDate = fromDate,
@@ -278,17 +285,30 @@ class OwnReportsController(
                     50, acknowledgementFilter, severityFilter, fromDate, toDate, runStatusFilter, cursor
                 )
                 val current = mutableState.value
+                if (requestVersion != cleanupAlertsRequestVersion ||
+                    current.cleanupAlertAckFilter != acknowledgementFilter ||
+                    current.cleanupAlertSeverityFilter != severityFilter ||
+                    current.cleanupAlertFromDate != fromDate ||
+                    current.cleanupAlertToDate != toDate ||
+                    current.cleanupAlertRunStatusFilter != runStatusFilter
+                ) {
+                    return@launch
+                }
                 mutableState.value = current.copy(
                     cleanupAlertsLoading = false,
                     cleanupAlertsError = null,
-                    cleanupAlerts = if (cursor == null) page.items else (current.cleanupAlerts + page.items).distinctBy { it.alertId },
+                    cleanupAlerts = if (cursor == null) page.items.distinctBy { it.alertId }
+                        else (current.cleanupAlerts + page.items).distinctBy { it.alertId },
                     cleanupAlertsNextCursor = page.nextCursor,
                     cleanupAlertsStale = false
                 )
             } catch (cancelled: CancellationException) {
-                mutableState.value = mutableState.value.copy(cleanupAlertsLoading = false)
+                if (requestVersion == cleanupAlertsRequestVersion) {
+                    mutableState.value = mutableState.value.copy(cleanupAlertsLoading = false)
+                }
                 throw cancelled
             } catch (failure: Exception) {
+                if (requestVersion != cleanupAlertsRequestVersion) return@launch
                 mutableState.value = mutableState.value.copy(
                     cleanupAlertsLoading = false,
                     cleanupAlertsError = failure.message ?: "Own Reports cleanup alerts could not be loaded.",
