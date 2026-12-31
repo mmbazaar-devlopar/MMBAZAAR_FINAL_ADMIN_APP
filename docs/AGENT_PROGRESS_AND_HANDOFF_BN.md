@@ -6018,3 +6018,31 @@ Build/test/compile/lint/audit/check/verification/runtime execution নিষি�
 - **Blockers:** None recorded.
 - **Next single task:** Move beyond the current Own Reports audit race-condition series and identify the next unfinished P0/P1 item from the Master Blueprint and latest handoff, then begin its implementation without a repository-wide audit.
 - **Validation:** No build, compile, test, lint, audit, check, verification, CI/workflow or runtime execution was performed.
+
+
+## 201. Own Inventory movement date/type filters with bounded-scope disclosure
+
+- **Updated at:** 2027-01-01 (Asia/Dhaka)
+- **Status:** CODE_WRITTEN_NOT_TESTED
+- **Phase/Epic:** P1 — Own Business / Inventory / Movement History.
+- **Blueprint alignment:** Own product-level inventory ledger, read-only movement filtering, bounded source disclosure and bilingual operational UI.
+- **Implemented in this batch:**
+  - Added movement-type filters for all, purchase and stock adjustment records.
+  - Added inclusive ISO date-range filters with validation for invalid dates and reversed ranges.
+  - Filters compose with the existing search query and operate only on movement rows already loaded into the screen; the UI explicitly discloses this scope and keeps Load More available to expand the result set.
+  - Invalid date drafts are retained in the input fields so the operator can correct them without losing the entered value.
+  - Added matching English/Bengali filter labels, scope disclosure and validation copy.
+  - Clarified that the current CSV export applies the server-side search query only; screen-only date/type filters are not silently represented as export filters.
+  - No inventory quantity, valuation, variant-stock or ledger mutation behavior changed.
+- **Changed files:**
+  - app/src/main/java/com/mmbazaar/admin/feature/ownbusiness/inventory/presentation/OwnInventoryController.kt
+  - app/src/main/java/com/mmbazaar/admin/feature/ownbusiness/inventory/presentation/OwnInventoryView.kt
+  - app/src/main/java/com/mmbazaar/admin/OwnBusinessWorkspaceActivity.kt
+  - app/src/main/res/values/strings.xml
+  - app/src/main/res/values-bn/strings.xml
+  - docs/AGENT_PROGRESS_AND_HANDOFF_BN.md
+- **Commit SHAs:** 5040dc17e01ca8661a31329065d2665f734ceb6b (controller), 7c5283f0d37f8d8771d7583a17c75c0c542090b9 (typed validation state), ae762c9244eea4789b2d3664111865a18266a176 (view), f82ad0d37c0fb7236b239d463dca984c57e4fe31 (Activity wiring), 7ee0ac5404db59eb1d107a67d609450176809235 and 426813e208630f3ac5789218e19548e9c5027f4e (localized resources), cb00c688bff2e2ee1e80c6700d8dc414a352d14a (draft retention), 3ec9b089b3cb5c6bb214f0fb07ed4e622ef9ef9a and 529d456b7e3411a17bdf792aa7429eb3cdb4201d (CSV scope copy).
+- **UI/UX status:** CODE_WRITTEN_NOT_TESTED. Filter controls and bounded-scope disclosure are implemented; no build, runtime, visual or automated verification was performed.
+- **Blockers:** Server-side date/type filters and CSV filter parity remain separate future work; current screen filters are intentionally limited to loaded movement rows.
+- **Next single task:** Correct Own Inventory movement CSV truncation disclosure and audit row-count semantics so exports over the 1,000-row server limit cannot be silently represented as complete.
+- **Validation:** No build, compile, test, lint, audit, check, verification, CI/workflow or runtime execution was performed.
