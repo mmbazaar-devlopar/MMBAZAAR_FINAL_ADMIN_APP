@@ -95,7 +95,7 @@ returns jsonb language plpgsql security definer
 set search_path=pg_catalog,public,private,pg_temp
 as $$
 declare item record; product_id_value text; result_rows jsonb:='[]'::jsonb;
-        saved_count integer:=0; failed_count integer:=0; response jsonb;
+        saved_count integer:=0; failed_count integer:=0; response jsonb; preview_row jsonb;
 begin
   if not private.can_manage_products() then raise exception 'Own PIM import permission denied' using errcode='42501'; end if;
   if p_mode not in ('atomic','partial') or jsonb_typeof(p_rows)<>'array' or
@@ -109,6 +109,15 @@ begin
   end if;
   for item in select value,ordinality from jsonb_array_elements(p_rows) with ordinality as x(value,ordinality) loop
     product_id_value:=nullif(btrim(item.value->>'product_id'),'');
+    preview_row:=response->'rows'->((item.ordinality-1)::integer);
+    if p_mode='partial' and not coalesce((preview_row->>'valid')::boolean,false) then
+      failed_count:=failed_count+1;
+      result_rows:=result_rows||jsonb_build_array(jsonb_build_object(
+        'row_number',item.ordinality,'product_id',product_id_value,'status','failed',
+        'message',coalesce(preview_row->'errors'::text,'CSV preview validation failed')
+      ));
+      continue;
+    end if;
     if p_mode='partial' then
       begin
         perform private.admin_save_own_pim_values(product_id_value,item.value->'values');
