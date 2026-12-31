@@ -246,7 +246,7 @@ class OwnCustomerView(
         AlertDialog.Builder(context).setTitle("Update ${ticket.ticketNumber}")
             .setView(form(listOf(status, reason))).setNegativeButton("Cancel", null)
             .setPositiveButton("Save status") { _, _ ->
-                actions.updateTicket(ticket.id, statuses[status.selectedItemPosition], null, ticket.slaTargetAt, reason.text.toString())
+                actions.updateTicket(ticket.id, statuses[status.selectedItemPosition], ticket.assignedTo, ticket.slaTargetAt, reason.text.toString())
             }.show()
     }
 
