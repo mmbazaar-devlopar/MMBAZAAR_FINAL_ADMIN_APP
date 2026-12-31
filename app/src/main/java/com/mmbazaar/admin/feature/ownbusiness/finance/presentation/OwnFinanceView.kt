@@ -80,6 +80,8 @@ class OwnFinanceView(context: Context, private val actions: Actions) : ScrollVie
     private val cashDrawerRows = LinearLayout(context).apply { orientation = LinearLayout.VERTICAL }
     private val openCashDrawerButton = button("＋ Cash drawer খুলুন") { showOpenCashDrawerDialog() }
     private val closeCashDrawerButton = button("Cash drawer close করুন") { showCloseCashDrawerDialog() }
+    private val cashInButton = button("＋ Cash In") { showCashMovementDialog("cash_in") }
+    private val cashOutButton = button("− Cash Out") { showCashMovementDialog("cash_out") }
     private val deliveryStatus = TextView(context)
     private val deliveryTotal = TextView(context)
     private val deliveryRows = LinearLayout(context).apply { orientation = LinearLayout.VERTICAL }
@@ -98,6 +100,8 @@ class OwnFinanceView(context: Context, private val actions: Actions) : ScrollVie
         body.addView(cashDrawerSummary, spaced())
         body.addView(openCashDrawerButton, spaced())
         body.addView(closeCashDrawerButton, spaced())
+        body.addView(cashInButton, spaced())
+        body.addView(cashOutButton, spaced())
         body.addView(button("Cash drawer refresh") { actions.loadCashDrawer() }, spaced())
         body.addView(cashDrawerRows, spaced())
         body.addView(label("COD courier / Bank / Mobile wallet settlement", 19f, INK, true), spaced())
@@ -525,6 +529,40 @@ class OwnFinanceView(context: Context, private val actions: Actions) : ScrollVie
                     .setPositiveButton("ঠিক আছে", null).show()
             }
             .show()
+    }
+
+    private fun showCashMovementDialog(eventType: String) {
+        val amount = EditText(context).apply {
+            hint = "Amount"
+            inputType = android.text.InputType.TYPE_CLASS_NUMBER or android.text.InputType.TYPE_NUMBER_FLAG_DECIMAL
+        }
+        val reason = EditText(context).apply { hint = "Reason (3–500 characters)"; minLines = 2 }
+        val form = LinearLayout(context).apply {
+            orientation = LinearLayout.VERTICAL
+            addView(amount)
+            addView(reason)
+        }
+        val dialog = AlertDialog.Builder(context)
+            .setTitle(if (eventType == "cash_in") "Cash In record করুন" else "Cash Out record করুন")
+            .setMessage("শুধু open physical cash drawer-এর manual cash movement। Bank/mobile/card receipt এখানে যোগ হবে না।")
+            .setView(form)
+            .setNegativeButton("বাতিল", null)
+            .setPositiveButton("Record", null)
+            .create()
+        dialog.setOnShowListener {
+            dialog.getButton(AlertDialog.BUTTON_POSITIVE).setOnClickListener {
+                val parsed = amount.text.toString().trim().toBigDecimalOrNull()
+                if (parsed == null || parsed <= java.math.BigDecimal.ZERO) {
+                    amount.error = "সঠিক positive amount দিন।"
+                } else if (reason.text.toString().trim().length !in 3..500) {
+                    reason.error = "৩–৫০০ অক্ষরের reason দিন।"
+                } else {
+                    actions.recordCashMovement(eventType, parsed.toPlainString(), reason.text.toString().trim())
+                    dialog.dismiss()
+                }
+            }
+        }
+        dialog.show()
     }
 
     private fun showCloseCashDrawerDialog() {
