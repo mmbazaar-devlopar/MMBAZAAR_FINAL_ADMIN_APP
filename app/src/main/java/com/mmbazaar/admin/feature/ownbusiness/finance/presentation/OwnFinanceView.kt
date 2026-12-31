@@ -40,6 +40,9 @@ class OwnFinanceView(context: Context, private val actions: Actions) : ScrollVie
         fun recordCashMovement(eventType: String, amount: String, reason: String)
         fun openStatementImport()
         fun loadCollectionSettlements()
+        fun openSupplierPayable(id: String)
+        fun recordSupplierPayablePayment(id: String, amount: String, channel: String, reference: String, reason: String)
+        fun retrySupplierPayablePayment()
         fun recordCollectionSettlement(
             settlementType: String, provider: String, batchReference: String,
             feeAmount: String, actualReceived: String, reason: String,
@@ -60,6 +63,7 @@ class OwnFinanceView(context: Context, private val actions: Actions) : ScrollVie
     private val collectionRows = LinearLayout(context).apply { orientation = LinearLayout.VERTICAL }
     private val payableStatus = TextView(context)
     private val payableRows = LinearLayout(context).apply { orientation = LinearLayout.VERTICAL }
+    private val payableDetail = LinearLayout(context).apply { orientation = LinearLayout.VERTICAL }
     private val addExpenseButton = button("＋ নতুন খরচ যোগ করুন") { showAddDialog() }
     private val loadMoreButton = button("আরও দেখুন") { actions.loadMore() }
     private val loadMoreCollectionsButton = button("আরও collection দেখুন") { actions.loadMoreCollections() }
@@ -106,6 +110,7 @@ class OwnFinanceView(context: Context, private val actions: Actions) : ScrollVie
         body.addView(label("Approved supplier invoices-এর payable balance; এটি cash balance বা completed payment নয়।", 12f, MUTED))
         body.addView(payableStatus, spaced())
         body.addView(payableRows, spaced())
+        body.addView(payableDetail, spaced())
         body.addView(statementImportButton, spaced())
         body.addView(addExpenseButton, spaced()); body.addView(button("রিফ্রেশ") { actions.reload() }, spaced())
         val search = EditText(context).apply { hint = "লোড হওয়া খরচের মধ্যে খুঁজুন"; setSingleLine(true) }
@@ -177,6 +182,7 @@ class OwnFinanceView(context: Context, private val actions: Actions) : ScrollVie
         }
         payableStatus.setTextColor(if (state.supplierPayablesError != null) DANGER else MUTED)
         payableRows.removeAllViews()
+        payableDetail.removeAllViews()
         val payableOutstanding = state.supplierPayables.fold(java.math.BigDecimal.ZERO) { total, row ->
             total.add(row.outstandingAmount)
         }
@@ -192,7 +198,33 @@ class OwnFinanceView(context: Context, private val actions: Actions) : ScrollVie
                 "Due: ${payable.dueDate ?: "Not set"} • Status: ${payable.status} • Overdue: ${payable.overdueDays} days",
                 12f, if (payable.overdueDays > 0) DANGER else MUTED
             ))
+            card.addView(button("Payable detail / payment record") { actions.openSupplierPayable(payable.id) }, spaced())
             payableRows.addView(card, spaced())
+        }
+        state.supplierPayableDetail?.let { detail ->
+            val card = card()
+            card.addView(label("${detail.invoiceNumber} • ${detail.vendorName}", 15f, INK, true))
+            card.addView(label(
+                "Amount ${money.format(detail.amount)} • Paid ${money.format(detail.paidAmount)} • Outstanding ${money.format(detail.outstandingAmount)}",
+                12f, MUTED
+            ))
+            detail.events.forEach { event ->
+                card.addView(label(
+                    "${event.eventType} • ${money.format(event.amount)} • ${event.paymentChannel} • ${event.externalReference}",
+                    12f, MUTED
+                ))
+                card.addView(label("${event.reason} • ${event.createdAt}", 11f, MUTED))
+            }
+            if (detail.status in setOf("open", "partially_paid") && detail.outstandingAmount > java.math.BigDecimal.ZERO) {
+                card.addView(button("প্রকৃত supplier payment record করুন") { showSupplierPayablePaymentDialog(detail) }, spaced())
+            }
+            if (state.supplierPayablePaymentOutcomeUnknown) {
+                card.addView(label(state.supplierPayablePaymentError ?: "Payment result unknown", 12f, DANGER))
+                card.addView(button("একই request নিরাপদে retry / reconcile করুন") { actions.retrySupplierPayablePayment() }, spaced())
+            } else if (state.supplierPayablePaymentError != null) {
+                card.addView(label(state.supplierPayablePaymentError, 12f, DANGER))
+            }
+            payableDetail.addView(card, spaced())
         }
         if (state.supplierPayables.isEmpty() && !state.supplierPayablesLoading && state.supplierPayablesError == null) {
             payableRows.addView(label("কোনো approved supplier payable নেই।", 12f, MUTED))
@@ -516,6 +548,33 @@ class OwnFinanceView(context: Context, private val actions: Actions) : ScrollVie
                     .setPositiveButton("ঠিক আছে", null).show()
             }
             .show()
+    }
+
+    private fun showSupplierPayablePaymentDialog(payable: com.mmbazaar.admin.feature.ownbusiness.finance.domain.OwnSupplierPayable) {
+        val amount = inputField("Actual paid amount (max ৳ ${payable.outstandingAmount.toPlainString()}", InputType.TYPE_CLASS_NUMBER or InputType.TYPE_NUMBER_FLAG_DECIMAL)
+        val channels = listOf("cash", "bank", "mobile_wallet", "card", "other")
+        val channel = android.widget.Spinner(context).apply {
+            adapter = android.widget.ArrayAdapter(context, android.R.layout.simple_spinner_dropdown_item, channels)
+        }
+        val reference = inputField("Bank / wallet / card transaction reference")
+        val reason = inputField("Payment note / reason")
+        val fields = LinearLayout(context).apply {
+            orientation = LinearLayout.VERTICAL
+            setPadding(dp(20), dp(8), dp(20), dp(4))
+            addView(label("শুধু বাইরে বাস্তবে payment সম্পন্ন হওয়ার পর এই record দিন। এটি কোনো bank বা wallet transfer initiate করে না।", 12f, MUTED))
+            addView(amount, spaced())
+            addView(channel, spaced())
+            addView(reference, spaced())
+            addView(reason, spaced())
+        }
+        AlertDialog.Builder(context).setTitle("Supplier payable payment")
+            .setView(fields).setNegativeButton("বাতিল", null)
+            .setPositiveButton("Payment event সংরক্ষণ") { _, _ ->
+                actions.recordSupplierPayablePayment(
+                    payable.id, amount.text.toString(), channel.selectedItem?.toString().orEmpty(),
+                    reference.text.toString(), reason.text.toString()
+                )
+            }.show()
     }
 
     private fun showAddCollectionDialog() {
