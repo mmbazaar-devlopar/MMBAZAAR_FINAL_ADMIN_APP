@@ -25,6 +25,7 @@ import java.util.Locale
 class OwnFinanceView(context: Context, private val actions: Actions) : ScrollView(context) {
     interface Actions {
         fun reload()
+        fun openAccounting()
         fun search(value: String)
         fun searchCollections(value: String)
         fun add(title: String, amount: String)
@@ -112,6 +113,7 @@ class OwnFinanceView(context: Context, private val actions: Actions) : ScrollVie
         body.addView(payableRows, spaced())
         body.addView(payableDetail, spaced())
         body.addView(statementImportButton, spaced())
+        body.addView(button("Accounting • COA • Journal • Financial Statements") { actions.openAccounting() }, spaced())
         body.addView(addExpenseButton, spaced()); body.addView(button("রিফ্রেশ") { actions.reload() }, spaced())
         val search = EditText(context).apply { hint = "লোড হওয়া খরচের মধ্যে খুঁজুন"; setSingleLine(true) }
         search.addTextChangedListener(object : android.text.TextWatcher {
