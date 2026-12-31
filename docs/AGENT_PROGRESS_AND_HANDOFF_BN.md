@@ -5159,3 +5159,33 @@ Build/test/compile/lint/audit/check/verification/runtime execution নিষি�
 - **Blockers / approvals:** No blocker for cleanup policy. Scheduled pg_cron execution and Storage deletion trigger behavior have not been run or verified.
 - **Next single task:** Add an admin-only Own Reports cleanup worker health panel with last successful cleanup time, last batch counts, failure state and pending expired-object count; preserve immutable cleanup event history.
 - **Validation:** No build, compile, test, lint, audit, check, verification, CI/workflow or runtime execution was performed.
+
+
+## 167. Own Reports cleanup worker health and scheduled-run telemetry
+
+- **Updated at:** 2026-12-31 22:47 +06:00 (Asia/Dhaka)
+- **Status:** CODE_WRITTEN_NOT_TESTED
+- **Phase/Epic:** Own Business / Reports & Analytics / Export Storage Operations.
+- **Blueprint alignment:** Master Blueprint Sections 18 and 38.5 — scheduled process observability, operational health and immutable audit evidence.
+- **Implemented in this batch:**
+  - Added immutable own_reports_export_cleanup_runs with completed/failed status, run source, start/end time, deleted/orphaned counts, pending count and bounded error metadata.
+  - Reworked the scheduled cleanup function to persist a completed run even when no objects are eligible, and persist a failed run before rethrowing worker errors.
+  - Added admin_get_own_reports_cleanup_worker_health, returning schedule active state, last run, last success/failure, last batch counts, current expired/orphaned pending count and health status (healthy/stale/failed/never_run).
+  - Added cleanup worker health domain model and repository RPC adapter.
+  - Added an admin-only Own Reports cleanup worker health panel with manual read-only refresh, schedule state, last run counts, pending objects, last success/failure and error details.
+  - No manual cleanup trigger was added; the panel observes the scheduled worker only.
+- **Changed files:**
+  - supabase/migrations/20261231630000_own_reports_cleanup_worker_health.sql
+  - app/src/main/java/com/mmbazaar/admin/feature/ownbusiness/reports/domain/OwnReportsExport.kt
+  - app/src/main/java/com/mmbazaar/admin/feature/ownbusiness/reports/data/SupabaseOwnReportsExportRepository.kt
+  - app/src/main/java/com/mmbazaar/admin/feature/ownbusiness/reports/presentation/OwnReportsController.kt
+  - app/src/main/java/com/mmbazaar/admin/feature/ownbusiness/reports/presentation/OwnReportsView.kt
+  - app/src/main/java/com/mmbazaar/admin/OwnBusinessWorkspaceActivity.kt
+  - app/src/main/res/values/strings.xml
+  - app/src/main/res/values-bn/strings.xml
+  - docs/AGENT_PROGRESS_AND_HANDOFF_BN.md
+- **Commit SHAs:** 515e61b051d7e34b3246509d4c49e0a771efa704, c8f60210964716a876dd25419ab0607c52d5c2e1, 81306806a3a859e0dc4a06178ca0960b2402ef8d, cb9f150e55139d2903331162a30abc357f21bd48, 978d54068873999123cf69feeaf7be92db8673eb, bb4f53d9204cdc1460c7fa6a37622ce07d223b29, fbfa3b350eea13df61c6cf14fbd65cd95711b77d, 0134382b1e17b7f06e48ff2accfe9ee2d30141a6.
+- **UI/UX status:** CODE_WRITTEN_NOT_TESTED. Health panel is admin-only and read-only; no manual destructive cleanup control exists.
+- **Blockers / approvals:** No blocker for health telemetry. pg_cron scheduling and run telemetry have not been executed or verified.
+- **Next single task:** Add cleanup worker alerting for failed or stale status with deduplicated immutable alert events and an admin-visible alert history; do not send customer-facing notifications.
+- **Validation:** No build, compile, test, lint, audit, check, verification, CI/workflow or runtime execution was performed.
