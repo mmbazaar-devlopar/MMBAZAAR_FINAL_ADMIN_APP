@@ -52,7 +52,9 @@ import kotlinx.coroutines.withContext
  * identity on entry and applies the feature action policy before constructing screens.
  * Supplier and Reseller workspaces are intentionally not exposed here.
  */
-class OwnBusinessWorkspaceActivity : Activity() {
+class OwnBusinessWorkspaceActivity : ScopedPreferencesActivity() {
+    override fun preferencesScopeKey(): String = "own"
+
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate)
     private lateinit var body: LinearLayout
     private lateinit var notice: TextView
@@ -131,17 +133,17 @@ class OwnBusinessWorkspaceActivity : Activity() {
     }
 
     private fun buildShell() {
-        window.statusBarColor = AdminDesignTokens.dark.canvas
-        window.navigationBarColor = AdminDesignTokens.dark.canvas
+        window.statusBarColor = scopedPalette.canvas
+        window.navigationBarColor = scopedPalette.canvas
         val root = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
-            setBackgroundColor(AdminDesignTokens.light.canvas)
+            setBackgroundColor(scopedPalette.canvas)
         }
         root.addView(BusinessAppHeader.create(
             activity = this,
             appIdentity = "OWN BUSINESS",
             pageTitle = "ব্যবসা মনিটরিং",
-            accentColor = AdminDesignTokens.light.own
+            accentColor = scopedPalette.own
         ) { showManagementMenu(root) })
         notice = text("", 13f, MUTED)
         notice.setPadding(dp(18), dp(6), dp(18), dp(6))
@@ -158,7 +160,7 @@ class OwnBusinessWorkspaceActivity : Activity() {
     }
 
     private fun showManagementMenu(anchor: android.view.View) {
-        val palette = AdminDesignTokens.light
+        val palette = scopedPalette
         val drawer = Dialog(this)
         val scroll = ScrollView(this).apply {
             isFillViewport = true
@@ -242,7 +244,7 @@ class OwnBusinessWorkspaceActivity : Activity() {
     }
 
     private fun drawerSection(parent: LinearLayout, title: String) {
-        parent.addView(text(title, 10f, AdminDesignTokens.light.textTertiary, true).apply {
+        parent.addView(text(title, 10f, scopedPalette.textTertiary, true).apply {
             letterSpacing = .08f
             setPadding(dp(2), dp(10), 0, dp(7))
         })
@@ -257,7 +259,7 @@ class OwnBusinessWorkspaceActivity : Activity() {
         onClick: () -> Unit
     ) {
         if (!routeAllowed(actionId)) return
-        val palette = AdminDesignTokens.light
+        val palette = scopedPalette
         parent.addView(TextView(this).apply {
             text = title
             textSize = 14f
@@ -856,7 +858,7 @@ class OwnBusinessWorkspaceActivity : Activity() {
         const val REQUEST_PRODUCT_IMAGE = 4107
         const val REQUEST_STATEMENT_CSV = 4108
         const val REQUEST_STATEMENT_EVIDENCE = 4109
-        val INK = AdminDesignTokens.light.textPrimary
-        val MUTED = AdminDesignTokens.light.textSecondary
+        val INK = scopedPalette.textPrimary
+        val MUTED = scopedPalette.textSecondary
     }
 }
