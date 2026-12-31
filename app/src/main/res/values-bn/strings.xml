@@ -2137,4 +2137,5 @@ SLA: %5$s • Escalation L%6$d • সংস্করণ %7$d
     <string name="own_reports_filter_acknowledged">Acknowledged</string>
     <string name="own_reports_filter_critical">Critical</string>
     <string name="own_reports_filter_warning">Warning</string>
+    <string name="own_nav_critical_cleanup_alerts">Critical cleanup alert</string>
 </resources>
