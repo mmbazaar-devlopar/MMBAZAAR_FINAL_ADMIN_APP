@@ -6,6 +6,7 @@ import com.mmbazaar.admin.core.auth.SupabaseHttpException
 import com.mmbazaar.admin.feature.ownbusiness.finance.domain.OwnCustomerCollection
 import com.mmbazaar.admin.feature.ownbusiness.finance.domain.OwnExpense
 import com.mmbazaar.admin.feature.ownbusiness.finance.domain.OwnExpenseCursor
+import com.mmbazaar.admin.feature.ownbusiness.finance.domain.OwnSupplierPayable
 import com.mmbazaar.admin.feature.ownbusiness.finance.domain.OwnExpenseRepository
 import com.mmbazaar.admin.feature.ownbusiness.finance.domain.OwnCollectionOutcomeUnknownException
 import com.mmbazaar.admin.feature.ownbusiness.finance.domain.OwnDeliveryExpense
@@ -74,6 +75,39 @@ class SupabaseOwnExpenseRepository(
                 by = row.optString("by"),
                 createdAt = row.getString("created_at")
             )
+        }
+    }
+
+    override suspend fun fetchSupplierPayables(status: String, offset: Int, limit: Int): List<OwnSupplierPayable> {
+        require(status in setOf("all", "open", "partially_paid", "paid", "void"))
+        require(offset >= 0 && limit in 1..100)
+        val response = gateway.executeAuthenticated(
+            AuthenticatedSupabaseRequest(
+                method = "POST",
+                pathAndQuery = "/rest/v1/rpc/admin_get_own_supplier_payables",
+                body = JSONObject().put("p_status", status).put("p_offset", offset).put("p_limit", limit).toString()
+            )
+        )
+        requireSuccess(response.statusCode)
+        val rows = JSONObject(response.body).optJSONArray("items") ?: JSONArray()
+        return buildList {
+            for (index in 0 until rows.length()) {
+                val row = rows.optJSONObject(index) ?: continue
+                val id = row.optString("id").trim()
+                if (id.isBlank()) continue
+                add(OwnSupplierPayable(
+                    id = id,
+                    invoiceNumber = row.optString("invoice_number_snapshot"),
+                    vendorName = row.optString("vendor_name_snapshot"),
+                    amount = decimal(row, "amount"),
+                    paidAmount = decimal(row, "paid_amount"),
+                    outstandingAmount = decimal(row, "outstanding_amount"),
+                    dueDate = row.optString("due_date").takeIf(String::isNotBlank),
+                    status = row.optString("status"),
+                    overdueDays = row.optInt("overdue_days"),
+                    createdAt = row.optString("created_at")
+                ))
+            }
         }
     }
 
