@@ -153,7 +153,6 @@ class OwnBusinessWorkspaceActivity : ScopedPreferencesActivity() {
                 LinearLayout.LayoutParams.MATCH_PARENT, 0, 1f
             )
         }
-        root.addView(header)
         root.addView(notice)
         root.addView(body)
         setContentView(root)
