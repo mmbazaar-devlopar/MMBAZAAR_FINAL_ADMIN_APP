@@ -338,6 +338,17 @@ data class OwnStatementImport(
     val rows: List<OwnStatementImportRow>
 )
 
+data class PendingOwnStatementImportRequest(
+    val requestId: String,
+    val payloadFingerprint: String
+)
+
+interface OwnStatementImportRetryStore {
+    fun loadPending(): PendingOwnStatementImportRequest?
+    fun savePending(request: PendingOwnStatementImportRequest)
+    fun clearPending()
+}
+
 data class OwnStatementImportRequest(
     val requestId: String,
     val settlementChannel: String,
