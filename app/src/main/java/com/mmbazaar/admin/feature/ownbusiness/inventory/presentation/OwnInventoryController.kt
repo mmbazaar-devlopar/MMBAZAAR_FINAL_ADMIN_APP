@@ -190,11 +190,9 @@ class OwnInventoryController(
                     permissionDenied = failure is SupabaseHttpException &&
                         (failure.statusCode == 401 || failure.statusCode == 403),
                     adjustmentOutcomeUnknown = outcomeUnknown,
-                    error = if (outcomeUnknown) {
-                        "স্টক সমন্বয় সংরক্ষিত হয়েছে কি না নিশ্চিত নয়। রিফ্রেশ করে স্টক যাচাই না করে আবার জমা দেবেন না।"
-                    } else {
-                        failure.message ?: "স্টক সমন্বয় করা যায়নি।"
-                    }
+                    error = if (outcomeUnknown) null else failure.message,
+                    errorMessage = if (outcomeUnknown) OwnInventoryMessage.ADJUSTMENT_OUTCOME_UNKNOWN
+                        else if (failure.message == null) OwnInventoryMessage.ADJUSTMENT_FAILED else null
                 )
             }
         }
