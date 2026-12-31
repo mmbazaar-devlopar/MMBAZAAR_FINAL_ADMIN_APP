@@ -109,7 +109,10 @@ interface OwnReportsExportRepository {
     suspend fun fetchDeliveryHistory(exportId: String, limit: Int): List<OwnReportsExportDeliveryAudit>
     suspend fun fetchCleanupHistory(limit: Int): List<OwnReportsExportCleanupAudit>
     suspend fun fetchCleanupWorkerHealth(): OwnReportsCleanupWorkerHealth
-    suspend fun fetchCleanupAlerts(limit: Int, acknowledgementFilter: String, severityFilter: String): List<OwnReportsCleanupAlertAudit>
+    suspend fun fetchCleanupAlerts(
+        limit: Int, acknowledgementFilter: String, severityFilter: String,
+        fromDate: String?, toDate: String?, runStatusFilter: String
+    ): List<OwnReportsCleanupAlertAudit>
     suspend fun fetchCleanupAlertTriage(): OwnReportsCleanupAlertTriage
     suspend fun fetchCleanupRun(runId: String): OwnReportsCleanupRunAudit
     suspend fun acknowledgeCleanupAlert(alertId: String, requestId: String, reason: String): OwnReportsCleanupAlertAcknowledgementAudit
