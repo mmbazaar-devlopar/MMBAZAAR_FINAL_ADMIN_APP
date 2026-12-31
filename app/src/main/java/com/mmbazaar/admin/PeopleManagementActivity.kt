@@ -36,7 +36,7 @@ import kotlinx.coroutines.launch
 import java.util.Locale
 
 /** Admin-only people directory. Identity, block and staff provisioning writes are intentionally absent. */
-class PeopleManagementActivity : Activity() {
+class PeopleManagementActivity : ScopedPreferencesActivity() {
     private val app get() = application as AdminApplication
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate)
     private val customers = mutableListOf<CustomerAccount>()
