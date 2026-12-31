@@ -435,7 +435,7 @@ class OwnStatementImportView(
             }
             card.addView(text(context.getString(R.string.own_statement_ui_dispute_detail, item.subject, disputeStatusLabel(item.status)), 14f, INK, true))
             card.addView(text(
-                "\${item.disputeType} • \${item.openedAt}\nPriority: \${item.priority} • Assignee: \${item.assigneeId?.takeLast(8) ?: "Unassigned"}\nSLA: \${item.slaDueAt ?: "Not set"} • Escalation L\${item.escalationLevel} • v\${item.version}\n\${item.description}",
+                context.getString(R.string.own_statement_ui_dispute_queue_summary, disputeTypeLabel(item.disputeType), item.openedAt, priorityLabel(item.priority), item.assigneeId?.takeLast(8) ?: context.getString(R.string.own_statement_ui_unassigned), item.slaDueAt ?: context.getString(R.string.own_statement_ui_not_set), item.escalationLevel, item.version, item.description),
                 11f, MUTED
             ))
             card.addView(button(context.getString(R.string.own_statement_ui_open_dispute_detail)) {
@@ -493,7 +493,7 @@ class OwnStatementImportView(
             state.statementDisputeWorkflowErrors[item.disputeId]?.let { card.addView(text(it, 10f, DANGER)) }
             state.statementDisputeWorkflows[item.disputeId]?.events?.forEach { event ->
                 card.addView(text(
-                    "\${event.eventType} • \${event.createdAt} • \${event.reason}",
+                    context.getString(R.string.own_statement_ui_dispute_workflow_event, event.eventType, event.createdAt, event.reason),
                     10f, MUTED
                 ))
             }
@@ -501,7 +501,7 @@ class OwnStatementImportView(
         }
         if (state.statementDisputeQueueHasMore) {
             disputeQueueRows.addView(text(
-                "Showing \${state.statementDisputeQueueRows.size} of \${state.statementDisputeQueueTotalCount} cases",
+                context.getString(R.string.own_statement_ui_dispute_queue_showing, state.statementDisputeQueueRows.size, state.statementDisputeQueueTotalCount),
                 10f, MUTED
             ), spaced())
         }
