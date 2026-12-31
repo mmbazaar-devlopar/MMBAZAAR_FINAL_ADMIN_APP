@@ -5782,3 +5782,26 @@ Build/test/compile/lint/audit/check/verification/runtime execution নিষি�
 - **Blockers:** None recorded.
 - **Next single task:** Apply the same selection-generation and stale-response isolation to Own Reports delivery history so selecting a different export during an in-flight delivery page request cannot be blocked or leave the delivery panel in a stuck loading state.
 - **Validation:** No build, compile, test, lint, audit, check, verification, CI/workflow or runtime execution was performed.
+
+
+## 190. Export-scoped delivery history request isolation
+
+- **Updated at:** 2027-01-01 (Asia/Dhaka)
+- **Status:** CODE_WRITTEN_NOT_TESTED
+- **Phase/Epic:** Own Business / Reports & Analytics / Export Delivery Audit.
+- **Blueprint alignment:** Master Blueprint Sections 18, 19.12–19.13 and 40.5 — selected-export isolation, immutable delivery audit lineage, cursor-safe pagination and explicit stale state.
+- **Implemented in this batch:**
+  - Added a delivery-history request generation and captured the selected export ID plus continuation cursor before starting each request.
+  - Selecting a different export now supersedes an in-flight request instead of being blocked by its loading flag.
+  - Responses are accepted only when both request generation and selected export ID still match the active panel.
+  - Same-export duplicate page requests remain suppressed while loading, preserving Load More behavior.
+  - Superseded success, failure and cancellation responses cannot overwrite the selected export or leave the current panel stuck in loading.
+  - A failed request retains existing delivery rows and marks them stale; a new-export selection starts with isolated empty rows and a reset cursor.
+- **Changed files:**
+  - app/src/main/java/com/mmbazaar/admin/feature/ownbusiness/reports/presentation/OwnReportsController.kt
+  - docs/AGENT_PROGRESS_AND_HANDOFF_BN.md
+- **Commit SHAs:** 56612c38cee6006818ae9d371759b0280d612fd1 (controller); progress handoff commit pending.
+- **UI/UX status:** CODE_WRITTEN_NOT_TESTED. Existing delivery loading/error/stale states are reused; no build, runtime, visual or automated verification was performed.
+- **Blockers:** None recorded.
+- **Next single task:** Apply mutation-safe request generation and cursor capture to Own Reports export history, preserving the newly prepended immutable export audit row when an older in-flight page request completes.
+- **Validation:** No build, compile, test, lint, audit, check, verification, CI/workflow or runtime execution was performed.
