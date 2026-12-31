@@ -92,6 +92,7 @@ class OwnProductPimView(
     private val csvCorrectionSearch = field("পণ্যের নাম বা ID দিয়ে Own product খুঁজুন")
     private val mergeReasonInput = field("Merge reason (3–500 characters)")
     private val duplicateCandidatesView = LinearLayout(context).apply { orientation = LinearLayout.VERTICAL }
+    private val mergeHistoryView = LinearLayout(context).apply { orientation = LinearLayout.VERTICAL }
     private val mergePreviewView = LinearLayout(context).apply { orientation = LinearLayout.VERTICAL }
     private var lastRenderedState: OwnProductPimState? = null
     private val csvImportJobsView = LinearLayout(context).apply { orientation = LinearLayout.VERTICAL }
@@ -199,6 +200,8 @@ class OwnProductPimView(
         content.addView(mergeReasonInput, spaced())
         content.addView(mergePreviewView, spaced())
         content.addView(duplicateCandidatesView, spaced())
+        content.addView(label("Own product merge history", 13f, AdminDesignTokens.light.textPrimary, true), spaced())
+        content.addView(mergeHistoryView, spaced())
         content.addView(sectionTitle("২. Product attributes"), spaced())
         content.addView(label("প্রতিটি field-এর type ও required rule অনুযায়ী মান দিন। ফাঁকা optional value মুছে যাবে।", 13f, AdminDesignTokens.light.textSecondary))
         content.addView(values, spaced())
@@ -470,6 +473,7 @@ class OwnProductPimView(
         }
         mergePreviewView.removeAllViews()
         duplicateCandidatesView.removeAllViews()
+        mergeHistoryView.removeAllViews()
         if (state.mergeLoading) {
             mergePreviewView.addView(label("Duplicate/merge operation চলছে…", 11f, AdminDesignTokens.light.textSecondary))
         }
@@ -515,6 +519,37 @@ class OwnProductPimView(
                     actions.onPreviewOwnProductMerge(candidate.sourceProductId, candidate.targetProductId)
                 }, spaced())
             }
+        }
+        state.variantIdentityDiagnostics?.let { diagnostics ->
+            duplicateCandidatesView.addView(label(
+                "Variant identity diagnostics • SKU conflicts ${diagnostics.skuConflicts.size} • Barcode conflicts ${diagnostics.barcodeConflicts.size}",
+                12f, if (diagnostics.skuConflicts.isEmpty() && diagnostics.barcodeConflicts.isEmpty())
+                    AdminDesignTokens.Status.success else AdminDesignTokens.Status.error, true
+            ), spaced())
+            diagnostics.skuConflicts.forEach { conflict ->
+                duplicateCandidatesView.addView(label(
+                    "Duplicate SKU ${conflict.identifier} • products ${conflict.productIds.joinToString()} • variants ${conflict.variantCount}",
+                    11f, AdminDesignTokens.Status.error
+                ), spaced())
+            }
+            diagnostics.barcodeConflicts.forEach { conflict ->
+                duplicateCandidatesView.addView(label(
+                    "Duplicate barcode ${conflict.identifier} • products ${conflict.productIds.joinToString()} • variants ${conflict.variantCount}",
+                    11f, AdminDesignTokens.Status.error
+                ), spaced())
+            }
+        }
+        if (state.mergeHistory.isEmpty()) {
+            mergeHistoryView.addView(label("এই category-তে কোনো recorded product merge নেই।", 11f, AdminDesignTokens.light.textSecondary))
+        } else state.mergeHistory.forEach { entry ->
+            mergeHistoryView.addView(label(
+                "#${entry.mergeId} • ${entry.sourceTitle} (${entry.sourceProductId}) → ${entry.targetTitle} (${entry.targetProductId}) • ${entry.occurredAt.replace("T", " ").take(19)}",
+                11f, AdminDesignTokens.light.textPrimary
+            ), spaced())
+            mergeHistoryView.addView(label(
+                "Reason: ${entry.reason} • Before: ${entry.beforeStateJson.take(180)} • After: ${entry.afterStateJson.take(180)}",
+                10f, AdminDesignTokens.light.textSecondary
+            ), spaced())
         }
         csvCompensationView.removeAllViews()
         val selectedJob = state.csvImportJob
