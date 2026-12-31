@@ -2092,4 +2092,9 @@ SLA: %5$s • Escalation L%6$d • সংস্করণ %7$d
     <string name="own_reports_delivery_history_empty">এই export-এর কোনো delivery event পাওয়া যায়নি।</string>
     <string name="own_reports_delivery_history_entry">Object: %1$s • actor …%2$s • তৈরি %3$s • মেয়াদ %4$s • SHA-256 %5$s</string>
     <string name="own_reports_delivery_history_for_export">Export %1$s-এর delivery event</string>
+    <string name="own_reports_cleanup_history_title">Storage cleanup history (শুধু admin)</string>
+    <string name="own_reports_cleanup_history_load">Cleanup history লোড করুন</string>
+    <string name="own_reports_cleanup_history_loading">Immutable cleanup event লোড হচ্ছে…</string>
+    <string name="own_reports_cleanup_history_empty">কোনো expired বা orphaned export object cleanup করা হয়নি।</string>
+    <string name="own_reports_cleanup_history_entry">%1$s • %2$s • cleanup %3$s • সর্বশেষ delivery expiry %4$s • SHA-256 %5$s</string>
 </resources>
