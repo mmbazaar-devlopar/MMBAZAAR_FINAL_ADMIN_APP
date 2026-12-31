@@ -135,7 +135,13 @@ class OwnInventoryView(
                     if (references.isEmpty()) card.addView(label(context.getString(R.string.own_inventory_variant_empty), 11f, MUTED), spaced())
                     references.forEach { reference ->
                         card.addView(label(
-                            "${reference.sku} • barcode ${reference.barcode ?: "নেই"} • ${reference.optionValues.entries.joinToString(" / ") { "${it.key}: ${it.value}" }} • ${if (reference.isActive) "Active" else "Inactive"} • v${reference.version}",
+                            context.getString(
+                                R.string.own_inventory_variant_item_format,
+                                reference.sku, reference.barcode ?: "—",
+                                reference.optionValues.entries.joinToString(" / ") { "${it.key}: ${it.value}" },
+                                context.getString(if (reference.isActive) R.string.own_inventory_variant_active else R.string.own_inventory_variant_inactive),
+                                reference.version
+                            ),
                             11f, INK
                         ), spaced())
                     }
