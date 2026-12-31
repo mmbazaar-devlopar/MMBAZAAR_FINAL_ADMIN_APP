@@ -49,6 +49,7 @@ import kotlinx.coroutines.cancel
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import kotlinx.coroutines.Job
+import java.util.Locale
 
 /** Reseller-only workspace; no Own or Supplier business repository is injected. */
 class ResellerBusinessActivity : ScopedPreferencesActivity() {
@@ -118,7 +119,6 @@ class ResellerBusinessActivity : ScopedPreferencesActivity() {
         ) { showDrawer() })
 
         content = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }
-        root.addView(header)
         root.addView(content, LinearLayout.LayoutParams(-1, 0, 1f))
         setContentView(root)
         showDashboard()
@@ -540,7 +540,14 @@ class ResellerBusinessActivity : ScopedPreferencesActivity() {
     @Deprecated("Legacy activity result is retained for this Activity's existing navigation model")
     override fun onActivityResult(requestCode: Int, resultCode: Int, data: Intent?) {
         super.onActivityResult(requestCode, resultCode, data)
-        if (requestCode == REQUEST_RESELLER_FULFILLMENT_EVIDENCE) {\n            val order = pendingFulfillmentEvidenceOrder\n            pendingFulfillmentEvidenceOrder = null\n            if (resultCode == RESULT_OK && order != null) data?.data?.let { readAndPresentFulfillmentEvidence(order,it) }\n            return\n        }\n        if (requestCode == REQUEST_RESELLER_COLLECTION_EVIDENCE) {
+        if (requestCode == REQUEST_RESELLER_FULFILLMENT_EVIDENCE) {
+            val order = pendingFulfillmentEvidenceOrder
+            pendingFulfillmentEvidenceOrder = null
+            if (resultCode == RESULT_OK && order != null) {
+                data?.data?.let { uri -> readAndPresentFulfillmentEvidence(order, uri) }
+            }
+            return
+        }\n        if (requestCode == REQUEST_RESELLER_COLLECTION_EVIDENCE) {
             val order = pendingCollectionEvidenceOrder
             val collection = pendingCollectionEvidence
             pendingCollectionEvidenceOrder = null
@@ -764,10 +771,11 @@ class ResellerBusinessActivity : ScopedPreferencesActivity() {
         }
     }
 
-    private companion object {
+    companion object {
         const val REQUEST_PAYOUT_EVIDENCE = 8124
         const val REQUEST_RESELLER_COLLECTION_EVIDENCE = 8125
         const val REQUEST_RESELLER_FULFILLMENT_EVIDENCE = 8126
+        const val EXTRA_OPEN_SCREEN = "extra_reseller_open_screen"
     }
 
     private fun showPolicies() {
@@ -799,5 +807,4 @@ class ResellerBusinessActivity : ScopedPreferencesActivity() {
 
     private fun dp(value: Int) = (value * resources.displayMetrics.density).toInt()
 
-    companion object { const val EXTRA_OPEN_SCREEN = "extra_reseller_open_screen" }
 }
