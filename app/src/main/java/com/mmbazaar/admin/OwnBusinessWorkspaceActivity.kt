@@ -9,6 +9,7 @@ import android.app.Dialog
 import android.content.Intent
 import android.graphics.Color
 import android.graphics.drawable.ColorDrawable
+import android.graphics.drawable.GradientDrawable
 import android.os.Bundle
 import android.view.Gravity
 import android.view.WindowManager
@@ -99,6 +100,7 @@ class OwnBusinessWorkspaceActivity : ScopedPreferencesActivity() {
     private var orderDetailView: OwnOrderDetailView? = null
     private var customerView: OwnCustomerView? = null
     private var reportsView: OwnReportsView? = null
+    private var cleanupAlertBadgeCount: Int = 0
 
     private val app get() = application as AdminApplication
     private val dashboardController by lazy {
@@ -181,9 +183,12 @@ class OwnBusinessWorkspaceActivity : ScopedPreferencesActivity() {
         }
         buildShell()
         observeFeatureStates()
+        if (AdminAccessPolicy.allows(principal, AdminAction.MANAGE_SETTINGS)) {
+            reportsController.loadCleanupAlertTriage()
+        }
         when (intent.getStringExtra(EXTRA_OPEN_SCREEN)) {
             "own.products.catalogue" -> showProducts()
-            "own.reports" -> showReports()
+            "own.reports" -> showReports(focusCleanupTriage = true)
             else -> showDashboard()
         }
     }
@@ -267,9 +272,12 @@ class OwnBusinessWorkspaceActivity : ScopedPreferencesActivity() {
         }
         if (routeAllowed("own.reports")) {
             drawerSection(content, getString(R.string.own_nav_analytics_section))
-            drawerItem(content, getString(R.string.own_nav_reports), "own.reports") {
+            drawerItem(
+                content, getString(R.string.own_nav_reports), "own.reports",
+                badgeCount = cleanupAlertBadgeCount
+            ) {
                 drawer.dismiss()
-                showReports()
+                showReports(focusCleanupTriage = true)
             }
         }
         if (routeAllowed("own.settings.root")) {
@@ -323,21 +331,13 @@ class OwnBusinessWorkspaceActivity : ScopedPreferencesActivity() {
         actionId: String,
         selected: Boolean = false,
         destructive: Boolean = false,
+        badgeCount: Int = 0,
         onClick: () -> Unit
     ) {
         if (!routeAllowed(actionId)) return
         val palette = scopedPalette
-        parent.addView(TextView(this).apply {
-            text = title
-            textSize = 14f
-            setTextColor(
-                when {
-                    destructive -> AdminDesignTokens.Status.error
-                    selected -> palette.own
-                    else -> palette.textPrimary
-                }
-            )
-            typeface = if (selected) android.graphics.Typeface.DEFAULT_BOLD else android.graphics.Typeface.DEFAULT
+        val item = LinearLayout(this).apply {
+            orientation = LinearLayout.HORIZONTAL
             gravity = Gravity.CENTER_VERTICAL
             minHeight = dp(AdminDesignTokens.Layout.touchTargetMinDp)
             setPadding(dp(12), 0, dp(10), 0)
@@ -351,7 +351,37 @@ class OwnBusinessWorkspaceActivity : ScopedPreferencesActivity() {
                 if (value.resourceId != 0) getDrawable(value.resourceId) else ColorDrawable(Color.TRANSPARENT)
             }
             setOnClickListener { onClick() }
-        }, LinearLayout.LayoutParams(-1, dp(AdminDesignTokens.Layout.touchTargetMinDp)))
+        }
+        item.addView(TextView(this).apply {
+            text = title
+            textSize = 14f
+            setTextColor(
+                when {
+                    destructive -> AdminDesignTokens.Status.error
+                    selected -> palette.own
+                    else -> palette.textPrimary
+                }
+            )
+            typeface = if (selected) android.graphics.Typeface.DEFAULT_BOLD else android.graphics.Typeface.DEFAULT
+            gravity = Gravity.CENTER_VERTICAL
+            layoutParams = LinearLayout.LayoutParams(0, -1, 1f)
+        })
+        if (badgeCount > 0) {
+            item.addView(TextView(this).apply {
+                text = if (badgeCount > 99) "99+" else badgeCount.toString()
+                textSize = 10f
+                setTextColor(Color.WHITE)
+                gravity = Gravity.CENTER
+                minWidth = dp(22)
+                minHeight = dp(22)
+                setPadding(dp(6), dp(2), dp(6), dp(2))
+                background = GradientDrawable().apply {
+                    shape = GradientDrawable.OVAL
+                    setColor(AdminDesignTokens.Status.error)
+                }
+            }, LinearLayout.LayoutParams(-2, dp(22)))
+        }
+        parent.addView(item, LinearLayout.LayoutParams(-1, dp(AdminDesignTokens.Layout.touchTargetMinDp)))
     }
 
     private fun observeFeatureStates() {
@@ -368,7 +398,12 @@ class OwnBusinessWorkspaceActivity : ScopedPreferencesActivity() {
         scope.launch { orderIntakeController.state.collect { orderIntakeView?.render(it) } }
         scope.launch { ordersController.state.collect { orderDetailView?.render(it) } }
         scope.launch { customerController.state.collect { customerView?.render(it) } }
-        scope.launch { reportsController.state.collect { reportsView?.render(it) } }
+        scope.launch {
+            reportsController.state.collect { state ->
+                reportsView?.render(state)
+                cleanupAlertBadgeCount = state.cleanupAlertTriage?.unacknowledgedAlerts ?: 0
+            }
+        }
     }
 
     private fun shareOwnReportDownloadUrl(downloadUrl: String) {
@@ -384,7 +419,7 @@ class OwnBusinessWorkspaceActivity : ScopedPreferencesActivity() {
         }
     }
 
-    private fun showReports() {
+    private fun showReports(focusCleanupTriage: Boolean = false) {
         if (!routeAllowed("own.reports")) {
             notice.text = getString(R.string.own_reports_access_denied)
             return
@@ -410,6 +445,7 @@ class OwnBusinessWorkspaceActivity : ScopedPreferencesActivity() {
         reportsView = view
         body.addView(view, fill())
         notice.text = getString(R.string.own_notice_reports)
+        if (focusCleanupTriage) view.focusCleanupTriage()
         view.loadInitial()
     }
 
