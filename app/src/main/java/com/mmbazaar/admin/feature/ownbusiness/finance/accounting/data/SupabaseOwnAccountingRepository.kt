@@ -1,0 +1,206 @@
+package com.mmbazaar.admin.feature.ownbusiness.finance.accounting.data
+
+import com.mmbazaar.admin.core.auth.AuthenticatedSupabaseRequest
+import com.mmbazaar.admin.core.auth.AuthenticatedSupabaseRestGateway
+import com.mmbazaar.admin.core.auth.SupabaseHttpException
+import com.mmbazaar.admin.feature.ownbusiness.finance.accounting.domain.*
+import org.json.JSONArray
+import org.json.JSONObject
+import java.math.BigDecimal
+
+/** Own Business accounting adapter. All ledger writes are server-side authenticated RPCs. */
+class SupabaseOwnAccountingRepository(
+    private val gateway: AuthenticatedSupabaseRestGateway
+) : OwnAccountingRepository {
+
+    override suspend fun fetchAccounts(): List<OwnChartAccount> {
+        val rows = JSONArray(callJson("/rest/v1/rpc/admin_get_own_chart_accounts", JSONObject()))
+        return buildList {
+            for (i in 0 until rows.length()) {
+                val row = rows.optJSONObject(i) ?: continue
+                val id = row.optString("id").trim()
+                if (id.isBlank()) continue
+                add(OwnChartAccount(
+                    id, row.optString("account_code"), row.optString("account_name"),
+                    row.optString("account_type"), row.optString("parent_account_id").takeIf(String::isNotBlank),
+                    row.optBoolean("is_control_account"), row.optString("status"), row.optString("description")
+                ))
+            }
+        }
+    }
+
+    override suspend fun saveAccount(account: OwnChartAccountDraft): String = scalar(
+        "/rest/v1/rpc/admin_save_own_chart_account",
+        JSONObject().put("p_account_id", account.id).put("p_account_code", account.code.trim())
+            .put("p_account_name", account.name.trim()).put("p_account_type", account.type)
+            .put("p_parent_account_id", account.parentId).put("p_is_control_account", account.controlAccount)
+            .put("p_description", account.description.trim())
+    )
+
+    override suspend fun archiveAccount(accountId: String, reason: String) {
+        callJson("/rest/v1/rpc/admin_archive_own_chart_account",
+            JSONObject().put("p_account_id", accountId).put("p_reason", reason.trim()))
+    }
+
+    override suspend fun fetchPeriods(): List<OwnAccountingPeriod> {
+        val rows = JSONArray(callJson("/rest/v1/rpc/admin_get_own_accounting_periods", JSONObject()))
+        return buildList {
+            for (i in 0 until rows.length()) {
+                val row = rows.optJSONObject(i) ?: continue
+                val id = row.optString("id").trim()
+                if (id.isBlank()) continue
+                add(OwnAccountingPeriod(
+                    id, row.optString("period_code"), row.optString("period_name"),
+                    row.optString("starts_on"), row.optString("ends_on"), row.optString("status"),
+                    row.optString("lock_reason")
+                ))
+            }
+        }
+    }
+
+    override suspend fun createPeriod(code: String, name: String, startsOn: String, endsOn: String): String =
+        scalar("/rest/v1/rpc/admin_create_own_accounting_period", JSONObject()
+            .put("p_period_code", code.trim()).put("p_period_name", name.trim())
+            .put("p_starts_on", startsOn).put("p_ends_on", endsOn))
+
+    override suspend fun setPeriodLocked(periodId: String, locked: Boolean, reason: String) {
+        callJson("/rest/v1/rpc/admin_set_own_accounting_period_lock", JSONObject()
+            .put("p_period_id", periodId).put("p_locked", locked).put("p_reason", reason.trim()))
+    }
+
+    override suspend fun requestPeriodReopen(periodId: String, reason: String): String =
+        scalar("/rest/v1/rpc/admin_request_own_accounting_period_reopen", JSONObject()
+            .put("p_period_id", periodId).put("p_reason", reason.trim()))
+
+    override suspend fun reviewPeriodReopen(requestId: String, approve: Boolean, reason: String) {
+        callJson("/rest/v1/rpc/admin_review_own_accounting_period_reopen", JSONObject()
+            .put("p_request_id", requestId).put("p_decision", if (approve) "approved" else "rejected")
+            .put("p_reason", reason.trim()))
+    }
+
+    override suspend fun fetchJournals(status: String, offset: Int, limit: Int): List<OwnJournalSummary> {
+        require(status in setOf("all", "draft", "submitted", "approved", "rejected", "posted", "reversed"))
+        require(offset >= 0 && limit in 1..100)
+        val payload = JSONObject(callJson("/rest/v1/rpc/admin_get_own_journal_entries", JSONObject()
+            .put("p_status", status).put("p_offset", offset).put("p_limit", limit)))
+        val rows = payload.optJSONArray("items") ?: JSONArray()
+        return buildList {
+            for (i in 0 until rows.length()) {
+                val row = rows.optJSONObject(i) ?: continue
+                val id = row.optString("id").trim()
+                if (id.isBlank()) continue
+                add(OwnJournalSummary(
+                    id, row.optString("journal_no"), row.optString("journal_date"),
+                    row.optString("description"), row.optString("status"),
+                    decimal(row, "total_debit"), decimal(row, "total_credit"), row.optString("created_by")
+                ))
+            }
+        }
+    }
+
+    override suspend fun fetchJournalDetail(id: String): OwnJournalDetail {
+        val row = JSONObject(callJson("/rest/v1/rpc/admin_get_own_journal_detail",
+            JSONObject().put("p_journal_entry_id", id)))
+        val rows = row.optJSONArray("lines") ?: JSONArray()
+        val lines = buildList {
+            for (i in 0 until rows.length()) {
+                val item = rows.optJSONObject(i) ?: continue
+                add(OwnJournalLine(
+                    item.optInt("line_number"), item.optString("account_id"), item.optString("account_code"),
+                    item.optString("account_name"), item.optString("description"),
+                    decimal(item, "debit"), decimal(item, "credit"), item.optString("cost_center")
+                ))
+            }
+        }
+        return OwnJournalDetail(
+            row.optString("id"), row.optString("journal_no"), row.optString("period_id"),
+            row.optString("journal_date"), row.optString("description"), row.optString("status"),
+            decimal(row, "total_debit"), decimal(row, "total_credit"), lines
+        )
+    }
+
+    override suspend fun createJournal(draft: OwnJournalDraft): String {
+        require(draft.lines.size in 2..100)
+        val lines = JSONArray().apply { draft.lines.forEach { line ->
+            put(JSONObject().put("account_id", line.accountId)
+                .put("debit", line.debit.toPlainString()).put("credit", line.credit.toPlainString())
+                .put("description", line.description.trim()).put("cost_center", line.costCenter.trim()))
+        } }
+        return scalar("/rest/v1/rpc/admin_create_own_journal_entry", JSONObject()
+            .put("p_period_id", draft.periodId).put("p_journal_date", draft.journalDate)
+            .put("p_description", draft.description.trim()).put("p_lines", lines)
+            .put("p_source_type", draft.sourceType.trim()).put("p_source_id", draft.sourceId.trim()))
+    }
+
+    override suspend fun submitJournal(id: String) {
+        callJson("/rest/v1/rpc/admin_submit_own_journal_entry", JSONObject().put("p_journal_entry_id", id))
+    }
+
+    override suspend fun reviewJournal(id: String, approve: Boolean, reason: String) {
+        callJson("/rest/v1/rpc/admin_review_own_journal_entry", JSONObject()
+            .put("p_journal_entry_id", id).put("p_decision", if (approve) "approved" else "rejected")
+            .put("p_reason", reason.trim()))
+    }
+
+    override suspend fun postJournal(id: String) {
+        callJson("/rest/v1/rpc/admin_post_own_journal_entry", JSONObject().put("p_journal_entry_id", id))
+    }
+
+    override suspend fun fetchTrialBalance(asOf: String): List<OwnTrialBalanceLine> {
+        val rows = JSONArray(callJson("/rest/v1/rpc/admin_get_own_trial_balance", JSONObject().put("p_as_of", asOf)))
+        return buildList {
+            for (i in 0 until rows.length()) {
+                val row = rows.optJSONObject(i) ?: continue
+                add(OwnTrialBalanceLine(
+                    row.optString("account_id"), row.optString("account_code"), row.optString("account_name"),
+                    row.optString("account_type"), decimal(row, "debit_total"),
+                    decimal(row, "credit_total"), decimal(row, "balance")
+                ))
+            }
+        }
+    }
+
+    override suspend fun fetchProfitLoss(from: String, to: String): OwnProfitLoss {
+        val row = JSONObject(callJson("/rest/v1/rpc/admin_get_own_profit_loss",
+            JSONObject().put("p_from", from).put("p_to", to)))
+        return OwnProfitLoss(row.optString("from_date"), row.optString("to_date"),
+            decimal(row, "revenue"), decimal(row, "expenses"))
+    }
+
+    override suspend fun fetchBalanceSheet(asOf: String): OwnBalanceSheet {
+        val row = JSONObject(callJson("/rest/v1/rpc/admin_get_own_balance_sheet", JSONObject().put("p_as_of", asOf)))
+        return OwnBalanceSheet(row.optString("as_of"), decimal(row, "assets"),
+            decimal(row, "liabilities"), decimal(row, "equity"))
+    }
+
+    override suspend fun fetchGeneralLedger(accountId: String, from: String, to: String, limit: Int): List<OwnGeneralLedgerRow> {
+        require(limit in 1..500)
+        val payload = JSONObject(callJson("/rest/v1/rpc/admin_get_own_general_ledger", JSONObject()
+            .put("p_account_id", accountId).put("p_from", from).put("p_to", to).put("p_limit", limit)))
+        val rows = payload.optJSONArray("items") ?: JSONArray()
+        return buildList {
+            for (i in 0 until rows.length()) {
+                val row = rows.optJSONObject(i) ?: continue
+                add(OwnGeneralLedgerRow(
+                    row.optString("journal_date"), row.optString("journal_no"), row.optString("journal_entry_id"),
+                    row.optString("description"), row.optInt("line_number"), row.optString("line_description"),
+                    decimal(row, "debit"), decimal(row, "credit"), decimal(row, "running_balance")
+                ))
+            }
+        }
+    }
+
+    private suspend fun scalar(path: String, body: JSONObject): String =
+        callJson(path, body).trim().trim('"').also { require(it.isNotBlank() && it != "null") }
+
+    private suspend fun callJson(path: String, body: JSONObject): String {
+        val response = gateway.executeAuthenticated(
+            AuthenticatedSupabaseRequest(method = "POST", pathAndQuery = path, body = body.toString())
+        )
+        if (response.statusCode !in 200..299) throw SupabaseHttpException(response.statusCode)
+        return response.body
+    }
+
+    private fun decimal(row: JSONObject, key: String): BigDecimal =
+        if (row.isNull(key)) BigDecimal.ZERO else BigDecimal(row.get(key).toString())
+}
