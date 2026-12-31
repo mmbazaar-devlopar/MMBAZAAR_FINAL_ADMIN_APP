@@ -566,6 +566,11 @@ class OwnReportsView(
                     }, spaced())
                 }
             }
+            if (state.cleanupAlertsNextCursor != null) {
+                body.addView(button(context.getString(R.string.own_reports_history_load_more)) {
+                    actions.onLoadCleanupAlerts()
+                }.apply { isEnabled = !state.cleanupAlertsLoading }, spaced())
+            }
             body.addView(text(context.getString(R.string.own_reports_cleanup_history_title), 15f, true), spaced())
             body.addView(button(context.getString(R.string.own_reports_cleanup_history_load)) {
                 actions.onLoadCleanupHistory()
