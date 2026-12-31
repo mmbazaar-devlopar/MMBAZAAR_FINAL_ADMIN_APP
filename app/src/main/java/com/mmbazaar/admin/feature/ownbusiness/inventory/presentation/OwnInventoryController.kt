@@ -44,6 +44,8 @@ data class OwnInventoryState(
     val variantReferencesByProduct: Map<String, List<OwnInventoryVariantReference>> = emptyMap(),
     val variantReferencesLoadingProductId: String? = null,
     val variantReferencesErrors: Map<String, String> = emptyMap(),
+    val exportLoading: Boolean = false,
+    val exportError: String? = null,
 ) {
     val visibleProducts
         get() = products.filter {
@@ -144,6 +146,30 @@ class OwnInventoryController(
                 mutableState.value = mutableState.value.copy(
                     movementLoading = false,
                     movementError = failure.message, movementErrorMessage = if (failure.message == null) OwnInventoryMessage.LOAD_MORE_MOVEMENTS_FAILED else null
+                )
+            }
+        }
+    }
+
+    fun exportMovements(reason: String, onReady: (String) -> Unit) {
+        if (mutableState.value.exportLoading) return
+        if (reason.trim().length !in 3..500) {
+            mutableState.value = mutableState.value.copy(exportError = "Export reason ৩–৫০০ অক্ষরের মধ্যে হতে হবে।")
+            return
+        }
+        mutableState.value = mutableState.value.copy(exportLoading = true, exportError = null)
+        scope.launch {
+            try {
+                val csv = repository.exportMovementsCsv(mutableState.value.query, reason.trim())
+                mutableState.value = mutableState.value.copy(exportLoading = false, exportError = null)
+                onReady(csv)
+            } catch (cancelled: CancellationException) {
+                mutableState.value = mutableState.value.copy(exportLoading = false)
+                throw cancelled
+            } catch (failure: Exception) {
+                mutableState.value = mutableState.value.copy(
+                    exportLoading = false,
+                    exportError = failure.message ?: "Inventory movement export তৈরি হয়নি।"
                 )
             }
         }
