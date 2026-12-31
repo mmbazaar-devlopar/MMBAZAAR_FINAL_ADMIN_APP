@@ -34,6 +34,7 @@ class OwnReportsView(
         fun onLoadDeliveryHistory(exportId: String)
         fun onLoadCleanupHistory()
         fun onLoadCleanupWorkerHealth()
+        fun onLoadCleanupAlerts()
     }
 
     private var fromDate = LocalDate.now().withDayOfMonth(1)
@@ -293,6 +294,32 @@ class OwnReportsView(
                         context.getString(R.string.own_reports_cleanup_worker_failure, health.lastFailureAt ?: "—") +
                         (health.lastErrorMessage?.let { "\n" + context.getString(R.string.own_reports_cleanup_worker_error, health.lastErrorCode ?: "unknown", it) } ?: ""),
                     warning = health.healthStatus in setOf("failed", "stale", "never_run") || !health.scheduleActive
+                ), spaced())
+            }
+            body.addView(text(context.getString(R.string.own_reports_cleanup_alerts_title), 15f, true), spaced())
+            body.addView(button(context.getString(R.string.own_reports_cleanup_alerts_load)) {
+                actions.onLoadCleanupAlerts()
+            }.apply { isEnabled = !state.cleanupAlertsLoading }, spaced())
+            if (state.cleanupAlertsLoading) {
+                body.addView(card(context.getString(R.string.own_reports_cleanup_alerts_loading)), spaced())
+            }
+            state.cleanupAlertsError?.let {
+                body.addView(card(context.getString(R.string.own_reports_export_error, it), warning = true), spaced())
+            }
+            if (!state.cleanupAlertsLoading && state.cleanupAlerts.isEmpty()) {
+                body.addView(text(context.getString(R.string.own_reports_cleanup_alerts_empty), 12f), spaced())
+            }
+            state.cleanupAlerts.forEach { alert ->
+                body.addView(card(
+                    context.getString(
+                        R.string.own_reports_cleanup_alert_entry,
+                        alert.severity,
+                        alert.alertType,
+                        alert.runId ?: "—",
+                        alert.createdAt,
+                        alert.details
+                    ),
+                    warning = alert.severity == "critical"
                 ), spaced())
             }
             body.addView(text(context.getString(R.string.own_reports_cleanup_history_title), 15f, true), spaced())
