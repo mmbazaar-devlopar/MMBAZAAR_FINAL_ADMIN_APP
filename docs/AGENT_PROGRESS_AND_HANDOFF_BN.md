@@ -2390,3 +2390,30 @@ Blueprint-এ থাকা অন্য feature-ও বাধ্যতামূ�
 - **Remaining work:** Product ও Inventory controller থেকে আসা state notice/error copy এখনো controller-owned literal; English locale-এ এগুলোকে resource-backed করতে হবে। Own Purchase, Order, Order Intake/Detail, Customer ও Finance/Statement UI-ও বাকি।
 - **Next task:** Product ও Inventory controller state message-কে stable presentation message key/typed message contract-এ রূপান্তর করে View থেকে locale resource resolve করা; repository/domain failure semantics, mutation idempotency, stock movement, product image flow ও permission behavior অপরিবর্তিত রাখতে হবে। এরপর Own Purchase ও Order screens-এ এগোতে হবে।
 
+## 81. Own Product ও Inventory controller feedback localization contract
+
+- **Updated at:** 2026-12-31
+- **Status:** CODE_WRITTEN_NOT_TESTED
+- **Epic / Feature:** Own Business → Product Catalogue এবং Inventory/Stock state feedback
+- **Implemented:**
+  - Product controller-এর load, image upload, numeric price validation, product normalization, save, activate/deactivate ও status-change fallback feedback-এর জন্য `OwnProductCatalogMessage` typed message contract যোগ করা হয়েছে।
+  - Inventory controller-এর inventory/movement load, pagination failure, adjustment input validation, projection validation, successful adjustment, ambiguous network outcome এবং generic adjustment failure-এর জন্য `OwnInventoryMessage` typed message contract যোগ করা হয়েছে।
+  - Controller state-এ raw server/exception detail এবং stable local message key আলাদা রাখা হয়েছে; fallback copy View-এর current locale থেকে resource resolve করে।
+  - Unknown stock-adjustment outcome-এর warning অক্ষুণ্ণ রাখা হয়েছে: refresh করে stock যাচাই না করে একই adjustment পুনরায় submit না করার নির্দেশ locale-aware করা হয়েছে।
+  - Existing mutation sequence, repository calls, permission detection, IOException ambiguity handling, idempotency assumptions, stock projection, audit/ledger write এবং product image upload behavior পরিবর্তন করা হয়নি।
+- **Changed files:**
+  - `app/src/main/java/com/mmbazaar/admin/feature/ownbusiness/products/presentation/OwnProductCatalogController.kt`
+  - `app/src/main/java/com/mmbazaar/admin/feature/ownbusiness/products/presentation/OwnProductCatalogView.kt`
+  - `app/src/main/java/com/mmbazaar/admin/feature/ownbusiness/inventory/presentation/OwnInventoryController.kt`
+  - `app/src/main/java/com/mmbazaar/admin/feature/ownbusiness/inventory/presentation/OwnInventoryView.kt`
+  - `app/src/main/res/values/strings.xml`
+  - `app/src/main/res/values-bn/strings.xml`
+  - `docs/AGENT_PROGRESS_AND_HANDOFF_BN.md`
+- **Commit SHAs:**
+  - English/Bengali feedback resources: `143ceec7b67c6f0a354b649392ee31886e43dde7`, `7446cc8d5bc60342f8233b6ff316208eb928d13d`
+  - Product typed feedback controller/view: `6f4b383c450aacc387eb198dffcefc40506726a6`, `e6560fbea9ef419baa31016265ad382a67aedf28`, `61a1ed61ebf8e7e89dc80e81ab6867a95e68b930`
+  - Inventory typed feedback controller/view: `d174bfcfa9d6b3a1386c0710c2790c166c7ab22f`, `f6e55e408536318dbdf0a170584ff98a61c3b970`, `5749862069fb7b31d7dec0b59e4a9f27dce6af82`, `6948c3f9b8d49dae499082cb4b687b041912b1ac`
+- **Validation:** CODE ONLY. কোনো build, compile, test, lint, static analysis, audit, verification বা runtime execution চালানো হয়নি।
+- **Remaining work:** Own Purchase, Order, Order Intake/Detail, Customer ও Finance/Statement screens-এর controller feedback এবং UI copy localization বাকি।
+- **Next task:** Own Purchase ও Order feature-এর View/controller feedback এক coherent batch-এ resource-backed করা; purchase stock-in, canonical order ownership, order transition, snapshot, payment/collection separation ও financial ledger semantics অপরিবর্তিত রাখতে হবে।
+
