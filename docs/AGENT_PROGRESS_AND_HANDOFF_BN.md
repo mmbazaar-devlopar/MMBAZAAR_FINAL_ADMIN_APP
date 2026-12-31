@@ -4743,3 +4743,40 @@ Build/test/compile/lint/audit/check/verification/runtime execution নিষি�
 - **Blockers / approvals:** None. No procurement, supplier payable, invoice matching, inventory receipt, QC or purchase ledger business logic was intentionally changed.
 - **Next single task:** Continue Own Business remaining implementation by inspecting the handoff's outstanding Own feature list and completing the next unimplemented high-value workflow, not repeating the localization already completed in Sections 148–153.
 - **Validation:** No build, compile, test, lint, audit, check, verification, CI/workflow or runtime execution was performed.
+
+
+## 154. Own Business Profile Settings — secure backend, versioned audit and full-page editor
+
+- **Updated at:** 2026-12-31 22:47 +06:00 (Asia/Dhaka)
+- **Status:** CODE_WRITTEN_NOT_TESTED
+- **Phase/Epic:** Own Business / Settings / Business Profile.
+- **Blueprint alignment:** Master Blueprint Sections 23.1 and 38.4 — business identity, profile/contact settings, typed settings registry, full-page detail/edit experience and immutable change history.
+- **Implemented in this batch:**
+  - Added a dedicated private Own Business profile settings table; no generic key-value store was introduced. Existing scoped language/timezone/theme preferences remain in their separate contract.
+  - Added profile fields for display name, legal business name, support email, support phone, business address and HTTPS website URL with database constraints.
+  - Added immutable profile change events, actor/reason history, optimistic version checking and request-ID idempotency.
+  - Added owner/permission-checked admin_get_own_business_profile_settings and admin_upsert_own_business_profile_settings RPCs. Direct authenticated table access is revoked; writes go through the server-side permission boundary.
+  - Added Own Business profile domain models, repository contract, Supabase repository adapter and coroutine state controller.
+  - Registered the Own profile category as available in the Settings Category Registry with typed definitions for all six fields and bilingual category/definition/validation resources.
+  - Wired the profile repository into the application composition root and added the full-page editor to the existing Own Settings Control Center.
+  - Added validation for display name, email, phone, address, HTTPS URL and mandatory change reason; the backend repeats all critical validation.
+  - Added profile version display and immutable history showing actor, reason and field-level changes.
+  - Added optimistic-conflict messaging and preserved unsaved form draft values when a save request fails. Successful profile writes remain successful even if the subsequent history refresh is unavailable.
+  - Profile scope is strictly Own Business; Parent brand presence and Supplier/Reseller profiles are not mutated.
+- **Changed files:**
+  - supabase/migrations/20261231530000_own_business_profile_settings.sql
+  - app/src/main/java/com/mmbazaar/admin/feature/ownbusiness/settings/domain/OwnBusinessProfileSettings.kt
+  - app/src/main/java/com/mmbazaar/admin/feature/ownbusiness/settings/data/SupabaseOwnBusinessProfileSettingsRepository.kt
+  - app/src/main/java/com/mmbazaar/admin/feature/ownbusiness/settings/presentation/OwnBusinessProfileSettingsController.kt
+  - app/src/main/java/com/mmbazaar/admin/AdminApplication.kt
+  - app/src/main/java/com/mmbazaar/admin/feature/settings/SettingsCategoryRegistry.kt
+  - app/src/main/java/com/mmbazaar/admin/feature/settings/SettingsCategoryLocalizer.kt
+  - app/src/main/java/com/mmbazaar/admin/SettingsControlCenterActivity.kt
+  - app/src/main/res/values/strings.xml
+  - app/src/main/res/values-bn/strings.xml
+  - docs/AGENT_PROGRESS_AND_HANDOFF_BN.md
+- **Commit SHAs:** 19d2ecc6c01579965417d1f7261cc8ebc578aff0, fe5a464a09b54c0133f1961539809c7c0ef4524d, ae2021d9db6183bfec38d2ef48f6ee30bcb37468, ff886d97b4666379ac27dcab818029c5d5a00e1c, 5be16eac7215a6ecdf32b02b163caf355fca78bb, fb8f5e727e41af6c922217c3f0e13f43eb759d46, e21ce9bef0f62400c999d054c3d930a045ab3c53, 36dec614db950892182f3c55386da16c60e5f22a, ecf027b46c68c8c98273a75c1cc9dd21e87877b8, df9759afd69e4a1acf52529a2f49e516f4eb0530, b0dbbd9133bfe0334e77b80081d1c4959761ec66, 3e3f7a398d2c40e7ff352491ad28bb76a6200476, 4053104022138608675d6e188420dc1311113dad, 1a1dc1191bc6f392672be840dbf92741fc6004ef, 0339e650a3811c44eaef501a0af47aa6e57650f9, bb9ec0597cf296afad9be0fd9c53df36577f8f16, c73e72dcc10874398d90fd7997699d020ae92dfb, 2c9a137828b5d9fb042dc9cbb3d26a96650c4099, 8260b393b1feca27a22c1ceaa29b05ea9b70bfa2, 79f9fdd8c15d7dd81ce04a772fd536df287def4a.
+- **UI/UX status:** CODE_WRITTEN_NOT_TESTED. Own profile category is available in the existing Settings Control Center; profile editing and audit history are presented within the full-page category detail.
+- **Blockers / approvals:** No blocker for Own profile identity/contact fields. Locale/timezone/theme remain in the existing preference subsystem. No currency, tax, payment provider, warehouse valuation or approval policy was inferred or modified.
+- **Next single task:** Implement the next Own Business Settings category that has a policy-safe data contract, beginning with Own Product & Catalogue operational settings; keep SKU generation/uniqueness policy marked unavailable until an explicit business rule is approved.
+- **Validation:** No build, compile, test, lint, audit, check, verification, CI/workflow or runtime execution was performed.
