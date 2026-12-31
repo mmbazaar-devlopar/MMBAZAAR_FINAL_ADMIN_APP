@@ -138,7 +138,7 @@ internal object AdminScreenContractRegistry {
                 "recompute_queue_dashboard", "failed_job_retry", "csv_import_preview",
                 "csv_column_mapping_wizard", "identity_resolution_preview", "ambiguous_identity_conflicts",
                 "category_csv_template_export", "durable_import_resume",
-                "mapping_evidence_history", "row_level_identity_correction", "category_scoped_product_picker",
+                "mapping_evidence_history", "row_level_identity_correction", "category_scoped_product_picker", "searchable_product_picker",
                 "import_job_event_timeline", "row_level_result_report_export", "full_import_audit_export",
                 "import_job_archive_restore", "non_destructive_import_retention",
                 "before_after_attribute_snapshots", "compensation_safety_preview",
