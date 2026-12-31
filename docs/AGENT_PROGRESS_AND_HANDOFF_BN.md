@@ -2796,3 +2796,26 @@ Blueprint-এ থাকা অন্য feature-ও বাধ্যতামূ�
 - **Remaining/blockers:** Complete RFQ and quotation forms/comparison UI; requisition line detail and review UI; PO create/detail/receive UI; GRN inspection UI; supplier invoice register/match/review UI; procurement audit timeline and evidence attachments; add bilingual string resources and refined error/empty/offline/loading state mapping; safe payable posting integration with Own Finance after accounting contract is defined. Existing invoice approval records approval/dispute only and intentionally does not create payable or payment.
 - **Next single task:** Finish the Procurement Control Center presentation end-to-end: detail read models and interactive actions for RFQ/quotation, PO receiving, GRN QC, invoice matching/review; add Bengali/English resources and precise permission/error/retry states. Do not repeat backend migrations or simple purchase-ledger implementation.
 - **Validation:** No build, compile, test, lint, audit, check, verification, workflow or runtime execution was performed. Status remains CODE_WRITTEN_NOT_TESTED.
+
+
+## 90. Own Procurement end-to-end operational presentation and quotation workflow
+
+- **Status:** CODE_WRITTEN_NOT_TESTED
+- **Timestamp:** 2026-12-31 (Asia/Dhaka)
+- **Phase/Epic:** P1 — Own Business / Blueprint Section 6.1.
+- **কাজ:** Procurement Control Center-এ requisition detail ও approve/reject action, approved requisition থেকে multi-vendor RFQ creation, invited vendor ও approved line read model, vendor quotation capture, quotation comparison ও award-to-PO action, PO detail এবং partial goods receiving form, GRN detail এবং accepted/rejected QC form, supplier invoice registration form এবং invoice approval/dispute action যুক্ত হয়েছে। PO detail-এ vendor identity snapshot-এর পাশাপাশি vendor ID পাঠানো হয় যাতে invoice registration সঠিক vendor/PO scope-এ থাকে। সব action authenticated repository/controller/RPC path দিয়ে যায়।
+- **Changed/created files:**
+  - supabase/migrations/20261231133000_own_procurement_detail_read_models.sql
+  - supabase/migrations/20261231134000_own_procurement_rfq_detail_read_model.sql
+  - app/src/main/java/com/mmbazaar/admin/feature/ownbusiness/purchases/domain/OwnProcurementContracts.kt
+  - app/src/main/java/com/mmbazaar/admin/feature/ownbusiness/purchases/data/SupabaseOwnProcurementRepository.kt
+  - app/src/main/java/com/mmbazaar/admin/feature/ownbusiness/purchases/presentation/OwnProcurementController.kt
+  - app/src/main/java/com/mmbazaar/admin/feature/ownbusiness/purchases/presentation/OwnProcurementView.kt
+  - app/src/main/java/com/mmbazaar/admin/OwnBusinessWorkspaceActivity.kt
+  - docs/AGENT_PROGRESS_AND_HANDOFF_BN.md
+- **Commits:** 59ae16558740481636d57a2085eb5f3d84c73e59; 609f5e5ab8b33d95716b06f2a474fd9f203d9a0c; fbbd5168fe9bd062f6ec8976a46251865cbfad710; bc33754c30a657492498341df3916de162040f79; 108e7c2b24a0c1f077c42e1e3e3546048f26ff1c; 7678b8c9bcdd06b2f0e021d916ae051825156db0; c46e310a312b451e60480c359758fb69f8a82537; 437d1c3578312d481e1570b0f29badee0f4a2787; 6a1d0509610dd7c89bf880f1c6924ebe8be70750; 03f23c18ecd2ed3c0414f43177a32e7dda39779f; 71d8012b3ec6f318399b15175c2b4c20e0761cb4; b54b514941d9791d68fbca1e2af5d00bf85d3404; 2ff67149d6e33ad6851b9ffcb7cb05e20cbe2497; dab15588e102448ae55fe85990f8fb0a59ec57cd; 5dfee7ee543e5b1dac9158b3e0cee49e5af0b39f; bb9b726a73c3e585a958b50d621ba966d898a39a; fc54fc1f5e03ca61574f5fe2de29a37820e67e00; 1ec494ba796a34add1a0678c143e7ef2123ac6e6.
+- **Do-not-repeat additions:** Do not recreate the procurement detail read models, RFQ detail model, vendor quotation capture, RFQ award, PO receipt, GRN inspection, supplier invoice registration/review forms, or vendor ID mapping.
+- **Screen/action traceability:** Vendor create; requisition create/detail/approve/reject; RFQ create/detail; quotation record/compare/award; PO detail/partial receipt; GRN detail/inspection; invoice register/detail/approve/dispute are now connected to real repository/controller actions. The original simple purchase ledger remains separately accessible and unchanged.
+- **Remaining/blockers:** Supplier payable subledger/finance integration after invoice approval; vendor archive/reactivation and richer terms history; supplier return/replacement and debit/credit note; invoice evidence upload and review trail; RFQ expiry/reminder; procurement cost allocation and landed-cost policy; bulk requisition/PO operations; bilingual resource-backed copy, responsive/tablet refinement, typed error mapping and accessibility pass. Invoice approval currently does not post payment or a full double-entry accounting journal.
+- **Next single task:** Implement the Own Business supplier payable subledger and link approved supplier invoices to an immutable, idempotent payable fact with vendor/invoice snapshots, due-date aging and finance-only access; do not execute actual payment or invent a bank transfer.
+- **Validation:** No build, compile, test, lint, audit, check, verification, workflow or runtime execution was performed. Status remains CODE_WRITTEN_NOT_TESTED.
