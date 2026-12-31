@@ -271,6 +271,30 @@ class SupabaseOwnCustomerRepository(
         )
     }
 
+    override suspend fun fetchCustomerReturnReport(
+        fromDate: String,
+        toDate: String
+    ): OwnCustomerReturnReport {
+        require(fromDate.isNotBlank() && toDate.isNotBlank())
+        val root = JSONObject(rpc(
+            "/rest/v1/rpc/admin_get_own_reports_return_refund_summary",
+            JSONObject().put("p_from_date", fromDate).put("p_to_date", toDate)
+        ))
+        return OwnCustomerReturnReport(
+            returnCount = root.optInt("return_count"),
+            returnItemCount = root.optInt("return_item_count"),
+            returnedUnits = root.optLong("returned_units"),
+            pendingQcUnitsForPeriodReturns = root.optLong("pending_qc_units_for_period_returns"),
+            qcItemCount = root.optInt("qc_item_count"),
+            acceptedQcUnits = root.optLong("accepted_qc_units"),
+            rejectedQcUnits = root.optLong("rejected_qc_units"),
+            refundCount = root.optInt("refund_count"),
+            actualRefundAmount = java.math.BigDecimal(root.optString("actual_refund_amount", "0")),
+            restockReceiptCount = root.optInt("customer_return_restock_receipt_count"),
+            restockedUnits = root.optLong("customer_return_restocked_units")
+        )
+    }
+
     override suspend fun escalateSupportTicket(id: String, reason: String) {
         rpc("/rest/v1/rpc/admin_escalate_own_support_ticket",
             JSONObject().put("p_ticket_id", id).put("p_reason", reason.trim()))
