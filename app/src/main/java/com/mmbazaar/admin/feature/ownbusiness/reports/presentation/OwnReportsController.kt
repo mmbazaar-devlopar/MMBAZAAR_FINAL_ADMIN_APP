@@ -88,8 +88,9 @@ class OwnReportsController(
     val state: StateFlow<OwnReportsState> = mutableState.asStateFlow()
 
     fun refreshDownloadLink() {
-        val exportId = mutableState.value.exportAuditId ?: return
-        if (mutableState.value.exportLoading) return
+        val currentState = mutableState.value
+        if (currentState.loading || currentState.exportLoading) return
+        val exportId = currentState.exportAuditId ?: return
         val requestVersion = ++exportPreparationRequestVersion
         mutableState.value = mutableState.value.copy(exportLoading = true, exportError = null, exportSuccess = false)
         scope.launch {
@@ -572,8 +573,9 @@ class OwnReportsController(
     }
 
     fun export(reason: String) {
-        val snapshot = mutableState.value.snapshot ?: return
-        if (mutableState.value.exportLoading) return
+        val currentState = mutableState.value
+        if (currentState.loading || currentState.exportLoading) return
+        val snapshot = currentState.snapshot ?: return
         val normalizedReason = reason.trim()
         if (normalizedReason.length !in 3..500) {
             mutableState.value = mutableState.value.copy(exportError = "Export reason must be between 3 and 500 characters.")
