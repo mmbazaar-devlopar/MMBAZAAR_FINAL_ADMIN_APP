@@ -101,9 +101,7 @@ grant select on public.own_product_variants, public.own_product_variant_history 
 drop policy if exists own_product_variants_admin_read on public.own_product_variants;
 create policy own_product_variants_admin_read on public.own_product_variants
 for select to authenticated
-using (private.can_manage_products() and exists (
-  select 1 from public.products p where p.id = product_id and p.supplier_id = 'own'
-));
+using (private.can_manage_products());
 drop policy if exists own_product_variant_history_admin_read on public.own_product_variant_history;
 create policy own_product_variant_history_admin_read on public.own_product_variant_history
 for select to authenticated
