@@ -17,6 +17,7 @@ import com.mmbazaar.admin.feature.ownbusiness.products.domain.OwnProductPimImpor
 import com.mmbazaar.admin.feature.ownbusiness.products.domain.OwnProductPimImportApplyResult
 import com.mmbazaar.admin.feature.ownbusiness.products.domain.OwnProductPimImportJob
 import com.mmbazaar.admin.feature.ownbusiness.products.domain.OwnProductPimImportJobRow
+import com.mmbazaar.admin.feature.ownbusiness.products.domain.OwnProductPimImportIdentityMatch
 import com.mmbazaar.admin.feature.ownbusiness.products.data.OwnProductPimCsvReader
 import com.mmbazaar.admin.feature.ownbusiness.products.domain.OwnProductPimPolicy
 import com.mmbazaar.admin.feature.ownbusiness.products.domain.OwnProductRepository
@@ -61,7 +62,11 @@ data class OwnProductPimState(
     val csvNextOffset: Int = 0,
     val csvImportJob: OwnProductPimImportJob? = null,
     val csvImportJobs: List<OwnProductPimImportJob> = emptyList(),
-    val csvJobRows: List<OwnProductPimImportJobRow> = emptyList()
+    val csvJobRows: List<OwnProductPimImportJobRow> = emptyList(),
+    val csvHeaders: List<String> = emptyList(),
+    val csvRawRows: List<Map<String, String>> = emptyList(),
+    val csvFileName: String = "Own-PIM-Import.csv",
+    val csvIdentityMatches: List<OwnProductPimImportIdentityMatch> = emptyList()
 )
 
 class OwnProductPimController(
@@ -170,21 +175,88 @@ class OwnProductPimController(
 
     fun previewCsvImport(categoryId: String, bytes: ByteArray, fileName: String = "Own-PIM-Import.csv") {
         mutableState.value = mutableState.value.copy(
-            csvImportLoading = true, csvPreview = null, csvApplyResult = null, csvImportError = null
+            csvImportLoading = true, csvPreview = null, csvApplyResult = null,
+            csvImportError = null, csvIdentityMatches = emptyList()
         )
         scope.launch {
             try {
                 val parsed = withContext(Dispatchers.IO) { csvReader.read(bytes) }
                 val definitions = repository.fetchAttributeDefinitions(categoryId)
                 val definitionKeys = definitions.map(OwnProductAttributeDefinition::key).toSet()
-                val unknownHeaders = parsed.headers.drop(1).filterNot(definitionKeys::contains)
-                require(unknownHeaders.isEmpty()) {
-                    "অজানা CSV attribute column: ${unknownHeaders.joinToString(", ")}"
+                val identityKeys = setOf("product_id", "sku", "barcode", "variant_id", "variant_sku", "variant_barcode")
+                val initialMapping = parsed.headers.associateWith { header ->
+                    val normalized = header.trim().lowercase().replace(' ', '_').replace('-', '_')
+                    when {
+                        normalized in identityKeys -> normalized
+                        header.trim() in definitionKeys -> "attribute:${header.trim()}"
+                        else -> "skip"
+                    }
                 }
-                val candidates = parsed.rows.map { row ->
+                mutableState.value = mutableState.value.copy(
+                    csvHeaders = parsed.headers,
+                    csvRawRows = parsed.rows,
+                    csvFileName = fileName,
+                    csvImportLoading = false,
+                    csvImportError = null,
+                    csvMappingTargets = initialMapping
+                )
+            } catch (cancelled: CancellationException) {
+                mutableState.value = mutableState.value.copy(csvImportLoading = false)
+                throw cancelled
+            } catch (failure: Exception) {
+                mutableState.value = mutableState.value.copy(
+                    csvImportLoading = false,
+                    csvImportError = failure.message ?: "CSV file পড়া যায়নি।"
+                )
+            }
+        }
+    }
+
+    fun confirmCsvImportMapping(categoryId: String, mapping: Map<String, String>) {
+        val state = mutableState.value
+        if (state.csvImportLoading || state.csvRawRows.isEmpty() || state.csvHeaders.isEmpty()) return
+        val allowedIdentityKeys = setOf("product_id", "sku", "barcode", "variant_id", "variant_sku", "variant_barcode")
+        val mappedTargets = mapping.values.filter { it != "skip" }
+        if (mappedTargets.distinct().size != mappedTargets.size) {
+            mutableState.value = state.copy(csvImportError = "একই target-এ একাধিক CSV column map করা যাবে না।")
+            return
+        }
+        val identityHeaders = mapping.filterValues { it in allowedIdentityKeys }
+        if (identityHeaders.isEmpty()) {
+            mutableState.value = state.copy(csvImportError = "Product শনাক্ত করতে product_id, SKU, barcode বা variant identifier map করুন।")
+            return
+        }
+        val attributeTargets = mapping.values.filter { it.startsWith("attribute:") }
+            .map { it.removePrefix("attribute:") }
+        if (attributeTargets.isEmpty()) {
+            mutableState.value = state.copy(csvImportError = "কমপক্ষে একটি category attribute column map করুন।")
+            return
+        }
+        val definitions = state.templateDefinitions.associateBy(OwnProductAttributeDefinition::key)
+        if (attributeTargets.any { it !in definitions }) {
+            mutableState.value = state.copy(csvImportError = "নির্বাচিত attribute এই category-তে নেই।")
+            return
+        }
+        mutableState.value = state.copy(csvImportLoading = true, csvImportError = null, csvIdentityMatches = emptyList())
+        scope.launch {
+            try {
+                val identifierRows = state.csvRawRows.map { row ->
+                    identityHeaders.mapNotNull { (header, target) ->
+                        row[header]?.trim()?.takeIf(String::isNotEmpty)?.let { target to it }
+                    }.toMap()
+                }
+                val matches = identifierRows.chunked(100).mapIndexed { chunkIndex, chunk ->
+                    repository.resolvePimImportIdentifiers(categoryId, chunk)
+                        .map { it.copy(rowNumber = it.rowNumber + chunkIndex * 100) }
+                }.flatten()
+                val candidates = state.csvRawRows.mapIndexed { index, row ->
+                    val attributes = mapping.mapNotNull { (header, target) ->
+                        if (!target.startsWith("attribute:")) null
+                        else target.removePrefix("attribute:") to row[header].orEmpty()
+                    }.toMap()
                     OwnProductPimImportCandidate(
-                        productId = row["product_id"].orEmpty(),
-                        values = parsed.headers.drop(1).associateWith { header -> row[header].orEmpty() }
+                        productId = matches.getOrNull(index)?.productId.orEmpty(),
+                        values = attributes
                     )
                 }
                 val previews = candidates.chunked(100).mapIndexed { index, batch ->
@@ -197,23 +269,23 @@ class OwnProductPimController(
                     invalidRows = previews.sumOf(OwnProductPimImportPreview::invalidRows),
                     rows = previews.flatMap(OwnProductPimImportPreview::rows)
                 )
-                val job = repository.createPimImportJob(categoryId, fileName, candidates)
+                val job = repository.createPimImportJob(categoryId, state.csvFileName, candidates)
                 val importJobs = repository.fetchPimImportJobs(categoryId, 50)
                 val jobRows = repository.fetchPimImportJobRows(job.id)
-                pendingCsvCandidates = emptyList()
                 mutableState.value = mutableState.value.copy(
                     csvPreview = preview, csvImportJob = job, csvImportJobs = importJobs,
                     csvJobRows = jobRows, csvImportLoading = false,
-                    csvImportError = null, csvNextOffset = job.nextOffset, csvApplyResult = null
+                    csvImportError = null, csvNextOffset = job.nextOffset,
+                    csvApplyResult = null, csvIdentityMatches = matches,
+                    csvRawRows = emptyList(), csvHeaders = emptyList()
                 )
             } catch (cancelled: CancellationException) {
                 mutableState.value = mutableState.value.copy(csvImportLoading = false)
                 throw cancelled
             } catch (failure: Exception) {
-                pendingCsvCandidates = emptyList()
                 mutableState.value = mutableState.value.copy(
                     csvImportLoading = false,
-                    csvImportError = failure.message ?: "CSV preview তৈরি করা যায়নি।"
+                    csvImportError = failure.message ?: "CSV mapping/identity preview তৈরি করা যায়নি।"
                 )
             }
         }
