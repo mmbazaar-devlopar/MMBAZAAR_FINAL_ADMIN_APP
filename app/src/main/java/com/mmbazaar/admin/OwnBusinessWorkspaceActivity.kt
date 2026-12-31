@@ -38,6 +38,7 @@ import com.mmbazaar.admin.feature.ownbusiness.finance.accounting.domain.*
 import com.mmbazaar.admin.feature.ownbusiness.finance.presentation.OwnStatementImportView
 import com.mmbazaar.admin.feature.ownbusiness.products.data.OwnProductImageContentReader
 import com.mmbazaar.admin.feature.ownbusiness.products.data.OwnProductMediaContentReader
+import com.mmbazaar.admin.feature.ownbusiness.products.data.OwnProductPimCsvContentReader
 import com.mmbazaar.admin.feature.ownbusiness.products.presentation.OwnProductCatalogController
 import com.mmbazaar.admin.feature.ownbusiness.products.presentation.OwnProductCatalogView
 import com.mmbazaar.admin.feature.ownbusiness.products.presentation.OwnProductVariantController
@@ -425,6 +426,16 @@ class OwnBusinessWorkspaceActivity : ScopedPreferencesActivity() {
             override fun onRefreshQueue(categoryId: String) = productPimController.loadQueue(categoryId)
             override fun onRetryQueueJob(categoryId: String, jobId: Long) =
                 productPimController.retryQueueJob(categoryId, jobId)
+            override fun onSelectCsvImport() {
+                val intent = Intent(Intent.ACTION_OPEN_DOCUMENT).apply {
+                    addCategory(Intent.CATEGORY_OPENABLE)
+                    type = "text/csv"
+                    putExtra(Intent.EXTRA_MIME_TYPES, arrayOf("text/csv", "text/plain", "application/vnd.ms-excel"))
+                }
+                startActivityForResult(intent, REQUEST_OWN_PIM_CSV)
+            }
+            override fun onApplyCsvImport(categoryId: String, mode: String) =
+                productPimController.applyCsvImport(categoryId, mode)
             override fun onOpenIncompleteProduct(productId: String) {
                 val product = productController.state.value.products.firstOrNull { it.id == productId }
                 if (product == null) {
@@ -1064,6 +1075,18 @@ class OwnBusinessWorkspaceActivity : ScopedPreferencesActivity() {
                     } catch (failure: Exception) {
                         notice.text = failure.message ?: "Media file পড়া যায়নি।"
                     }
+                }
+            }
+            REQUEST_OWN_PIM_CSV -> scope.launch {
+                try {
+                    val bytes = withContext(Dispatchers.IO) {
+                        OwnProductPimCsvContentReader(contentResolver).read(uri)
+                    }
+                    val categoryId = productPimController.state.value.selectedTemplateCategoryId
+                        ?: throw IllegalStateException("Own product category নির্বাচন করা নেই।")
+                    productPimController.previewCsvImport(categoryId, bytes)
+                } catch (failure: Exception) {
+                    notice.text = failure.message ?: "CSV file পড়া যায়নি।"
                 }
             }
             REQUEST_STATEMENT_CSV -> {
