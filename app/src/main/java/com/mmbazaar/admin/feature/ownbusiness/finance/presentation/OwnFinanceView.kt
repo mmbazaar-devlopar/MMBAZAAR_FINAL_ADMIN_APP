@@ -58,6 +58,8 @@ class OwnFinanceView(context: Context, private val actions: Actions) : ScrollVie
     private val collectionStatus = TextView(context)
     private val collectionTotal = TextView(context)
     private val collectionRows = LinearLayout(context).apply { orientation = LinearLayout.VERTICAL }
+    private val payableStatus = TextView(context)
+    private val payableRows = LinearLayout(context).apply { orientation = LinearLayout.VERTICAL }
     private val addExpenseButton = button("＋ নতুন খরচ যোগ করুন") { showAddDialog() }
     private val loadMoreButton = button("আরও দেখুন") { actions.loadMore() }
     private val loadMoreCollectionsButton = button("আরও collection দেখুন") { actions.loadMoreCollections() }
@@ -100,6 +102,10 @@ class OwnFinanceView(context: Context, private val actions: Actions) : ScrollVie
         body.addView(addSettlementButton, spaced())
         body.addView(button("Settlement refresh") { actions.loadCollectionSettlements() }, spaced())
         body.addView(settlementRows, spaced())
+        body.addView(label("Own Business Supplier Payables", 19f, INK, true), spaced())
+        body.addView(label("Approved supplier invoices-এর payable balance; এটি cash balance বা completed payment নয়।", 12f, MUTED))
+        body.addView(payableStatus, spaced())
+        body.addView(payableRows, spaced())
         body.addView(statementImportButton, spaced())
         body.addView(addExpenseButton, spaced()); body.addView(button("রিফ্রেশ") { actions.reload() }, spaced())
         val search = EditText(context).apply { hint = "লোড হওয়া খরচের মধ্যে খুঁজুন"; setSingleLine(true) }
@@ -164,6 +170,34 @@ class OwnFinanceView(context: Context, private val actions: Actions) : ScrollVie
             cornerRadius = dp(14).toFloat()
             setStroke(dp(1), AdminDesignTokens.light.border)
         }
+        payableStatus.text = when {
+            state.supplierPayablesLoading -> "Supplier payable ledger লোড হচ্ছে…"
+            state.supplierPayablesError != null -> state.supplierPayablesError
+            else -> "লোড করা ${state.supplierPayables.size}টি approved supplier payable"
+        }
+        payableStatus.setTextColor(if (state.supplierPayablesError != null) DANGER else MUTED)
+        payableRows.removeAllViews()
+        val payableOutstanding = state.supplierPayables.fold(java.math.BigDecimal.ZERO) { total, row ->
+            total.add(row.outstandingAmount)
+        }
+        payableRows.addView(label("Outstanding payable (লোড হওয়া): ${money.format(payableOutstanding)}", 14f, INK, true), spaced())
+        state.supplierPayables.forEach { payable ->
+            val card = card()
+            card.addView(label("${payable.invoiceNumber} • ${payable.vendorName}", 14f, INK, true))
+            card.addView(label(
+                "Invoice ${money.format(payable.amount)} • Paid ${money.format(payable.paidAmount)} • Outstanding ${money.format(payable.outstandingAmount)}",
+                12f, MUTED
+            ))
+            card.addView(label(
+                "Due: ${payable.dueDate ?: "Not set"} • Status: ${payable.status} • Overdue: ${payable.overdueDays} days",
+                12f, if (payable.overdueDays > 0) DANGER else MUTED
+            ))
+            payableRows.addView(card, spaced())
+        }
+        if (state.supplierPayables.isEmpty() && !state.supplierPayablesLoading && state.supplierPayablesError == null) {
+            payableRows.addView(label("কোনো approved supplier payable নেই।", 12f, MUTED))
+        }
+
         cashDrawerStatus.text = when {
             state.cashDrawerLoading -> "Cash drawer status লোড হচ্ছে…"
             state.cashDrawerSaving -> "Cash drawer operation সংরক্ষণ হচ্ছে…"
