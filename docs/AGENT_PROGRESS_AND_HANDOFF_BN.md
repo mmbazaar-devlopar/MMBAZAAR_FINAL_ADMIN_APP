@@ -4234,3 +4234,34 @@ Build/test/compile/lint/audit/check/verification/runtime execution নিষি�
 - **Blockers / approvals:** Assignment remains self-only. SLA due timestamps are operator-supplied; escalation is manual and requires a reason. Workflow actions do not change dispute case status or payment/settlement ledgers.
 - **Next single task:** Implement a dispute evidence export manifest with case events, linked evidence metadata, SHA-256 references and workflow audit; keep raw private files behind existing signed URL/download authorization and record export actor/reason. Do not run build/test/check/audit/verification.
 - **Validation:** No build, compile, test, lint, audit, check, verification, CI/workflow or runtime execution was performed. Status remains CODE_WRITTEN_NOT_TESTED.
+
+
+## 136. Own statement dispute evidence manifest export
+
+- **Updated at:** 2026-12-31 17:22 +06:00 (Asia/Dhaka)
+- **Status:** CODE_WRITTEN_NOT_TESTED
+- **Phase/Epic:** P0 — Own Business / Finance / dispute evidence governance.
+- **Blueprint alignment:** Evidence export bundle, case history, linked evidence metadata, SHA-256 references and export audit.
+- **Implemented in this batch:**
+  - Added append-only dispute evidence manifest export audit with actor, dispute ID, evidence count, reason and timestamp.
+  - Added permission-checked manifest RPC containing immutable dispute details, current status, case status events, workflow snapshot, workflow events and linked evidence metadata.
+  - Manifest includes file name, MIME, byte size, SHA-256, evidence type, verification timestamp, uploader, status, archive timestamp and link audit metadata.
+  - Raw private evidence files and storage object paths are not embedded; existing signed URL/download authorization remains the only raw-file access path.
+  - Added Android repository/controller export flow and a case-level UI action requiring an operator reason.
+  - Manifest is saved as JSON through Android document provider.
+  - Registered audited evidence manifest export in the Own Finance screen contract.
+- **Changed/created files:**
+  - `supabase/migrations/20261231460000_own_statement_dispute_evidence_manifest.sql`
+  - `app/src/main/java/com/mmbazaar/admin/feature/ownbusiness/finance/domain/OwnExpense.kt`
+  - `app/src/main/java/com/mmbazaar/admin/feature/ownbusiness/finance/data/SupabaseOwnExpenseRepository.kt`
+  - `app/src/main/java/com/mmbazaar/admin/feature/ownbusiness/finance/presentation/OwnFinanceController.kt`
+  - `app/src/main/java/com/mmbazaar/admin/feature/ownbusiness/finance/presentation/OwnStatementImportView.kt`
+  - `app/src/main/java/com/mmbazaar/admin/OwnBusinessWorkspaceActivity.kt`
+  - `app/src/main/java/com/mmbazaar/admin/core/navigation/AdminScreenContractRegistry.kt`
+  - `docs/AGENT_PROGRESS_AND_HANDOFF_BN.md`
+- **Commits:** `29330216f7f981b2eb5afc38ba08354479d7979d`, `cde56bd2946740cf5e1e2a7a5276d965c630d8da`, `fef3ddb5570eeab91f0c9345e45f5a0087f444bb`, `4616c9d30590b580fb214105cc9da8174341bc01`, `7d634959da85abe1da09ef0bfcd913017a8dd192`, `f51f044c7844ef0551644c46bc03dfbf4ee963ac`, `799dd5917180bb144177df43d11f33b9b3f57ac3`
+- **UI/UX status:** PARTIAL_UI_UX. Dispute evidence manifest can be exported as JSON with audit; raw evidence files remain private and are not silently embedded.
+- **Remaining work:** Add optional full ZIP bundle only if secure multi-object download and local encryption policy are approved; add dispute export history browsing; multi-staff assignment and notification delivery remain blocked on staff eligibility/notification policy.
+- **Blockers / approvals:** Manifest exports metadata only. No public object URL, raw file attachment or automatic distribution is created.
+- **Next single task:** Review remaining Own Business feature backlog and Master Blueprint sections for any unfinished P0/P1 work, then choose the next dependency-ready Own feature. Do not enter Supplier/Reseller scope until the Own Business gate is met. Do not run build/test/check/audit/verification.
+- **Validation:** No build, compile, test, lint, audit, check, verification, CI/workflow or runtime execution was performed. Status remains CODE_WRITTEN_NOT_TESTED.
