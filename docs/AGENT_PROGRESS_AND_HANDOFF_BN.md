@@ -6530,3 +6530,24 @@ Build/test/compile/lint/audit/check/verification/runtime execution নিষি�
   - Progress handoff commit: pending.
 - **Known limitations:** A source-less journal cannot be classified as manually entered versus historical using the current persisted contract; the UI therefore reports only that no source reference was supplied. Historical source references are not backfilled. No test/build/compile/lint/check/audit/verification or runtime/database operation was performed, as required by CODE ONLY policy.
 - **Next single task:** Continue Own Business P1 finance source lineage by inspecting existing Own purchase/GRN and order financial workflows for an explicitly established journal linkage contract; add a resolver only if a concrete source_type and owning read contract already exist. Do not create journal mappings or alter posting/ledger policy.
+
+
+## 217. Own Accounting journal source contract audit — Purchase, GRN and Order
+
+- **Updated at:** 2027-01-01 03:21 +06:00 (Asia/Dhaka)
+- **Status:** SOURCE_CONTRACT_AUDIT_COMPLETE_NO_SAFE_RESOLVER
+- **Phase/Epic:** P1 — Own Business / Finance / Journal Source Lineage and Auditability.
+- **Blueprint alignment:** Own-only feature ownership; source references must follow an established owner/read contract; no inferred historical links or cross-feature private repository access.
+- **Inspected source contracts:**
+  - `admin_create_own_journal_entry` accepts generic optional `p_source_type`/`p_source_id`; the generic manual-journal path does not establish a canonical Purchase, GRN or Order source type.
+  - The approved-expense posting workflow explicitly creates `own_expense` references. The reversal workflow explicitly uses `journal_reversal`. These are the only concrete source types established by the inspected journal creation paths.
+  - Own procurement creates Purchase Requisition, Purchase Order and GRN records through its own RPCs. Accepted GRN lines create canonical `inventory_purchases` rows with `source_receipt_item_id` provenance under the dedicated GRN inventory-provenance migration. This is an inventory-purchase lineage contract, not a journal source contract; no journal entry or journal source_type is created by those flows.
+  - Own Order lifecycle and its financial collection/refund/fulfilment projections use their own order and cash/collection/refund records. The inspected Own Order repository and migrations do not create journal entries or assign a journal source_type/source_id.
+  - Own supplier payable approval/payment events are tied to supplier invoice/payable records. They do not establish a journal reference contract.
+- **Implementation decision:** No Purchase, GRN, Order or supplier-payable journal resolver was added. Doing so would fabricate a source_type or treat inventory provenance as accounting linkage. Existing `own_expense` and `journal_reversal` resolvers remain unchanged; unsupported non-empty source metadata continues to render as unresolved.
+- **Changed files:**
+  - docs/AGENT_PROGRESS_AND_HANDOFF_BN.md
+- **Commit SHA:** pending.
+- **Validation:** No build, compile, test, lint, migration execution, database query, audit, check, verification, CI/workflow or runtime operation was performed. This batch was a source-contract inspection only.
+- **Known limitations:** The generic manual-journal RPC accepts caller-supplied source metadata without a constrained source-type registry. No new source type is inferred from Purchase, GRN, Order or payable records. Establishing future accounting linkage requires an explicit owning-feature command/read contract and approved posting semantics.
+- **Next single task:** Inspect the Own supplier-payable subledger's invoice approval, payment-event and immutable audit lifecycle for a concrete missing Finance read-model or audit disclosure; preserve its existing separation from journal posting and do not invent automatic accounting entries or payment execution.
