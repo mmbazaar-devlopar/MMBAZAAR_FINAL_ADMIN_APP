@@ -111,3 +111,26 @@ grant execute on function private.admin_register_own_product_media_asset(text,te
 
 comment on table public.own_product_media_assets is
 'Private Own PIM binary media objects. Uploads remain pending_scan and are not readable through Storage until an approved scanner marks them clean.';
+
+create or replace function private.admin_list_own_product_media_assets(p_product_id text)
+returns setof public.own_product_media_assets
+language plpgsql stable security definer
+set search_path=pg_catalog,public,private,pg_temp
+as $$
+begin
+  if not private.own_pim_product_allowed(p_product_id) then
+    raise exception 'নিজস্ব PIM media permission নেই' using errcode='42501';
+  end if;
+  return query select * from public.own_product_media_assets
+    where product_id=p_product_id and archived_at is null order by uploaded_at desc,id;
+end $$;
+
+create or replace function public.admin_list_own_product_media_assets(p_product_id text)
+returns setof public.own_product_media_assets
+language sql stable security invoker set search_path=public,private,pg_temp
+as $$ select * from private.admin_list_own_product_media_assets($1) $$;
+
+revoke all on function private.admin_list_own_product_media_assets(text),
+ public.admin_list_own_product_media_assets(text) from public,anon;
+grant execute on function private.admin_list_own_product_media_assets(text),
+ public.admin_list_own_product_media_assets(text) to authenticated;
