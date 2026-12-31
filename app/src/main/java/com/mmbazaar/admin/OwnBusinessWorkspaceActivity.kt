@@ -641,6 +641,12 @@ class OwnBusinessWorkspaceActivity : ScopedPreferencesActivity() {
             override fun addTicketMessage(id: String, visibility: String, body: String, templateId: String?) =
                 customerController.addTicketMessage(id, visibility, body, templateId)
             override fun escalateTicket(id: String, reason: String) = customerController.escalateTicket(id, reason)
+            override fun loadFeedback() = customerController.loadFeedback()
+            override fun recordFeedback(
+                customerKey: String, rating: Int, comment: String, source: String, orderId: String, productId: String
+            ) = customerController.recordFeedback(customerKey, rating, comment, source, orderId, productId)
+            override fun reviewFeedback(id: String, approve: Boolean, reason: String) =
+                customerController.reviewFeedback(id, approve, reason)
         })
         customerView = view
         body.addView(view, fill())
