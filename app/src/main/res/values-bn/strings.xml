@@ -2015,4 +2015,9 @@ SLA: %5$s • Escalation L%6$d • সংস্করণ %7$d
     <string name="own_nav_analytics_section">রিপোর্ট ও অ্যানালিটিক্স</string>
     <string name="own_nav_reports">রিপোর্ট ও অ্যানালিটিক্স</string>
     <string name="own_notice_reports">Read-only Own Business operational report। Order value, actual collection, expense ও inventory value আলাদা পরিমাপ হিসেবে দেখানো হয়।</string>
+    <string name="own_reports_load_error">Own Business report লোড করা যায়নি।</string>
+    <string name="own_reports_source_orders">Orders</string>
+    <string name="own_reports_source_expenses">খরচ</string>
+    <string name="own_reports_source_collections">আদায়</string>
+    <string name="own_reports_source_delivery">ডেলিভারি খরচ</string>
 </resources>
