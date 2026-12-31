@@ -397,6 +397,8 @@ class OwnBusinessWorkspaceActivity : ScopedPreferencesActivity() {
             override fun onExport(reason: String) = reportsController.export(reason)
             override fun onLoadExportHistory() = reportsController.loadExportHistory()
             override fun onShareExportLink(url: String) = shareOwnReportDownloadUrl(url)
+            override fun onRefreshExportLink() = reportsController.refreshDownloadLink()
+            override fun onLoadDeliveryHistory() = reportsController.loadDeliveryHistory()
         }, showAuditHistory)
         reportsView = view
         body.addView(view, fill())
