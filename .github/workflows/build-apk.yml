@@ -2,6 +2,12 @@ name: Build Android APK
 
 on:
   workflow_dispatch:
+    inputs:
+      run_checks:
+        description: 'Run unit tests and Android lint in addition to the Debug APK build'
+        required: true
+        type: boolean
+        default: false
   pull_request:
     branches:
       - main
@@ -28,6 +34,7 @@ concurrency:
 # This trades additional runner concurrency for shorter wall-clock feedback.
 jobs:
   unit-tests:
+    if: github.event_name != 'workflow_dispatch' || inputs.run_checks
     name: Unit tests
     runs-on: ubuntu-latest
     timeout-minutes: 30
@@ -55,6 +62,7 @@ jobs:
           retention-days: 14
 
   android-lint:
+    if: github.event_name != 'workflow_dispatch' || inputs.run_checks
     name: Android lint
     runs-on: ubuntu-latest
     timeout-minutes: 30
