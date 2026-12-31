@@ -240,3 +240,67 @@ comment on table public.own_product_variants is
 'Own Business-only SKU/barcode and physical/commercial variant metadata. No stock or supplier/reseller records are stored here.';
 comment on table public.own_product_variant_history is
 'Append-only before/after snapshots for Own product variant metadata changes.';
+
+create or replace function private.admin_list_own_product_variant_history(
+  p_product_id text,
+  p_variant_id text default null
+) returns table (
+  variant_id text,
+  product_id text,
+  version integer,
+  event_type text,
+  before_state jsonb,
+  after_state jsonb,
+  actor_id uuid,
+  occurred_at timestamptz
+)
+language plpgsql stable security definer
+set search_path = pg_catalog, public, private, pg_temp
+as $$
+begin
+  if not private.can_manage_products() then
+    raise exception 'অনুমতি নেই' using errcode = '42501';
+  end if;
+  if not exists (
+    select 1 from public.products p where p.id = p_product_id and p.supplier_id = 'own'
+  ) then
+    raise exception 'নিজস্ব পণ্য পাওয়া যায়নি' using errcode = 'P0002';
+  end if;
+  if p_variant_id is not null and not exists (
+    select 1 from public.own_product_variants v
+    where v.id = p_variant_id and v.product_id = p_product_id
+  ) then
+    raise exception 'নিজস্ব variant পাওয়া যায়নি' using errcode = 'P0002';
+  end if;
+  return query
+    select h.variant_id, h.product_id, h.version, h.event_type,
+           h.before_state, h.after_state, h.actor_id, h.occurred_at
+    from public.own_product_variant_history h
+    where h.product_id = p_product_id
+      and (p_variant_id is null or h.variant_id = p_variant_id)
+    order by h.occurred_at desc, h.id desc
+    limit 200;
+end;
+$$;
+
+create or replace function public.admin_list_own_product_variant_history(
+  p_product_id text,
+  p_variant_id text default null
+) returns table (
+  variant_id text,
+  product_id text,
+  version integer,
+  event_type text,
+  before_state jsonb,
+  after_state jsonb,
+  actor_id uuid,
+  occurred_at timestamptz
+)
+language sql stable security invoker
+set search_path = public, private, pg_temp
+as $$ select * from private.admin_list_own_product_variant_history($1,$2) $$;
+
+revoke all on function private.admin_list_own_product_variant_history(text,text),
+  public.admin_list_own_product_variant_history(text,text) from public, anon;
+grant execute on function private.admin_list_own_product_variant_history(text,text),
+  public.admin_list_own_product_variant_history(text,text) to authenticated;
