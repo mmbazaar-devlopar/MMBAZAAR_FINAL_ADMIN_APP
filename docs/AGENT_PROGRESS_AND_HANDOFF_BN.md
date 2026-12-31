@@ -5663,3 +5663,30 @@ Build/test/compile/lint/audit/check/verification/runtime execution নিষি�
 - **Blockers:** None recorded. The new SQL migration must be applied by the project's normal deployment process before the new RPC endpoints are available in a live Supabase environment.
 - **Next single task:** Add cursor-based pagination to filtered Own Reports cleanup alerts, preserving all active filters in the cursor request, stable created_at + alert UUID ordering, acknowledgement refresh behavior and server-side authorization.
 - **Validation:** No build, compile, test, lint, audit, check, verification, CI/workflow or runtime execution was performed.
+
+
+## 185. Filter-preserving cursor pagination for cleanup alerts
+
+- **Updated at:** 2027-01-01 (Asia/Dhaka)
+- **Status:** CODE_WRITTEN_NOT_TESTED
+- **Phase/Epic:** Own Business / Reports & Analytics / Cleanup Alert Triage.
+- **Blueprint alignment:** Master Blueprint Sections 18, 19.12–19.13 and 40.5 — bounded alert history, owner-scoped authorization, reliable acknowledgement triage and stable audit ordering.
+- **Implemented in this batch:**
+  - Added a page contract for filtered cleanup alert history using the shared timestamp/UUID cursor.
+  - Added a new authenticated Supabase RPC endpoint that retains acknowledgement, severity, Dhaka-local date-window and cleanup-run-status filters on every page.
+  - The server applies filters before cursor ordering, uses stable descending created_at + alert UUID ordering, fetches one look-ahead row and returns a cursor for the last visible alert.
+  - The repository verifies the returned filter scope before accepting the page and parses the continuation cursor.
+  - Controller distinguishes a filter change from a same-filter continuation request, clears results/cursor when filters change, appends and deduplicates subsequent pages, and resets pagination after successful acknowledgement refresh.
+  - Added a Load More control that only appears when the server supplies a next cursor. Existing acknowledgement actions and retry feedback remain available.
+- **Changed files:**
+  - app/src/main/java/com/mmbazaar/admin/feature/ownbusiness/reports/domain/OwnReportsExport.kt
+  - app/src/main/java/com/mmbazaar/admin/feature/ownbusiness/reports/data/SupabaseOwnReportsExportRepository.kt
+  - app/src/main/java/com/mmbazaar/admin/feature/ownbusiness/reports/presentation/OwnReportsController.kt
+  - app/src/main/java/com/mmbazaar/admin/feature/ownbusiness/reports/presentation/OwnReportsView.kt
+  - supabase/migrations/20270101010000_own_reports_cleanup_alert_cursor_pagination.sql
+  - docs/AGENT_PROGRESS_AND_HANDOFF_BN.md
+- **Commit SHAs:** 782b1bca02c4d25119eae48aa67998eb9b65f63e, 56daee6475d4657ba80183d7ae79a8359ff6eea1, 9b0182eacf95e46140ddc0538d910ff6b643183e, 55b10e80a92388476a5c3c086f58f51d452e2c6d, 5a78c72042244f1235746845392a242c9b99710b.
+- **UI/UX status:** CODE_WRITTEN_NOT_TESTED. Filter-preserving Load More flow is written; no build, runtime, visual or automated verification was performed.
+- **Blockers:** None recorded. The new Supabase migration must be applied before the v3 page RPC is available in a live environment.
+- **Next single task:** Improve Own Reports history consistency after creating a new export and after cleanup alert acknowledgements: refresh the first page without discarding visible history on transient failure, prevent stale continuation cursors from being reused after a data mutation, and keep each history panel's stale-state disclosure accurate.
+- **Validation:** No build, compile, test, lint, audit, check, verification, CI/workflow or runtime execution was performed.
