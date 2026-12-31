@@ -60,14 +60,13 @@ begin
   if tg_op<>'INSERT' then v_old_category_id:=old.category_id; end if;
   if tg_op<>'DELETE' then v_category_id:=new.category_id; end if;
   v_reason:=case when tg_table_name='own_product_attribute_templates' then 'template_changed' else 'attribute_rule_changed' end;
-  for v_product_id in
-    select p.id from public.products p where p.supplier_id='own' and
-      ((v_category_id is null and tg_table_name='own_product_attribute_definitions')
-       or p.category_id=v_category_id
-       or (v_old_category_id is not null and p.category_id=v_old_category_id))
-  loop
-    perform private.own_pim_enqueue_recompute(v_product_id,v_reason);
-  end loop;
+  insert into public.own_product_pim_recompute_jobs(product_id,reason)
+  select p.id,v_reason from public.products p
+  where p.supplier_id='own' and
+    ((v_category_id is null and tg_table_name='own_product_attribute_definitions')
+     or p.category_id=v_category_id
+     or (v_old_category_id is not null and p.category_id=v_old_category_id))
+  on conflict(product_id) where status in ('pending','processing') do nothing;
   if tg_op='DELETE' then return old; else return new; end if;
 end $$;
 
