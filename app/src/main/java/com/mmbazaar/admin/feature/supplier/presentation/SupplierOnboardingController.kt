@@ -24,6 +24,7 @@ class SupplierOnboardingController(
     private val repository: SupplierOnboardingRepository,
     private val scope: CoroutineScope
 ) {
+    private var financeEnabled = false
     private val mutable = MutableStateFlow(SupplierOnboardingState())
     val state: StateFlow<SupplierOnboardingState> = mutable.asStateFlow()
 
@@ -105,6 +106,8 @@ class SupplierOnboardingController(
                 interval.toInt())
         }
 
+    fun enableFinanceAccess() { financeEnabled = true; loadPaymentDestinations() }
+
     fun loadPaymentDestinations() {
         scope.launch {
             try {
@@ -141,7 +144,7 @@ class SupplierOnboardingController(
                 operation()
                 mutable.value = mutable.value.copy(saving = false, notice = message)
                 load()
-                if (mutable.value.paymentDestinations.isNotEmpty()) loadPaymentDestinations()
+                if (financeEnabled) loadPaymentDestinations()
             } catch (cancelled: CancellationException) {
                 mutable.value = mutable.value.copy(saving = false)
                 throw cancelled
