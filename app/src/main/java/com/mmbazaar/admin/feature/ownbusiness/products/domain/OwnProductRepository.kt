@@ -27,4 +27,6 @@ interface OwnProductRepository : OwnProductDirectory {
     suspend fun previewTemplateImpact(categoryId: String, requiredAttributeIds: List<String>): OwnProductPimTemplateImpact
     suspend fun fetchIncompleteProducts(categoryId: String, search: String, limit: Int, offset: Int): List<OwnProductPimIncompleteProduct>
     suspend fun bulkFillMissingAttribute(categoryId: String, attributeId: String, productIds: List<String>, value: String): OwnProductPimBulkResult
+    suspend fun fetchPimRecomputeJobs(categoryId: String, status: String?, limit: Int, offset: Int): List<OwnProductPimRecomputeJob>
+    suspend fun retryPimRecomputeJob(jobId: Long)
 }
