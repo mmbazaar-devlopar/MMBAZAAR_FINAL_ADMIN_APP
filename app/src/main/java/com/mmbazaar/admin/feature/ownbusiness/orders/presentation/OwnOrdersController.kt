@@ -885,6 +885,7 @@ class OwnOrdersController(
     fun updateOrderOperations(
         orderId: String,
         assigneeId: String?,
+        assignToMe: Boolean,
         priority: String,
         tags: List<String>,
         expectedVersion: Long,
@@ -899,7 +900,7 @@ class OwnOrdersController(
         scope.launch {
             try {
                 val snapshot = repository.updateOrderOperations(
-                    orderId, assigneeId, priority, tags, expectedVersion, reason
+                    orderId, assigneeId, assignToMe, priority, tags, expectedVersion, reason
                 )
                 mutableState.value = mutableState.value.copy(
                     operationActionOrderId = null,
