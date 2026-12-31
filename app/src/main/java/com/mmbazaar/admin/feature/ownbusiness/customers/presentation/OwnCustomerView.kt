@@ -49,6 +49,9 @@ class OwnCustomerView(
         fun reviewResponseTemplate(id: String, approve: Boolean, reason: String)
         fun addTicketMessage(id: String, visibility: String, body: String, templateId: String?)
         fun escalateTicket(id: String, reason: String)
+        fun loadFeedback()
+        fun recordFeedback(customerKey: String, rating: Int, comment: String, source: String, orderId: String, productId: String)
+        fun reviewFeedback(id: String, approve: Boolean, reason: String)
     }
 
     private val content = LinearLayout(context).apply {
@@ -89,6 +92,7 @@ class OwnCustomerView(
         content.addView(button("Privacy request queue") { actions.loadPrivacyRequests() }, spaced())
         content.addView(button("Verified response templates") { actions.loadResponseTemplates() }, spaced())
         content.addView(button("নতুন response template") { showTemplateDialog() }, spaced())
+        content.addView(button("Customer feedback / product reviews") { actions.loadFeedback() }, spaced())
         content.addView(rows, spaced())
         content.addView(crmPanel, spaced())
         content.addView(more, spaced())
@@ -140,6 +144,7 @@ class OwnCustomerView(
             card.addView(button("Communication consent record / revoke") { showConsentDialog(profile.customerKey) }, spaced())
             card.addView(button("Support ticket তৈরি করুন") { showTicketDialog(profile.customerKey) }, spaced())
             card.addView(button("Customer data access / deletion request") { showPrivacyRequestDialog(profile.customerKey) }, spaced())
+            card.addView(button("Customer feedback record করুন") { showFeedbackDialog(profile.customerKey) }, spaced())
             card.addView(label("Customer order timeline", 14f, INK, true), spaced())
             profile.orders.forEach { order ->
                 card.addView(label("${order.orderId} • ${order.status} • ${order.createdAt}", 11f, MUTED))
@@ -218,6 +223,21 @@ class OwnCustomerView(
             val card = card()
             card.addView(label("${template.code} • ${template.title} • ${template.locale}", 14f, INK, true))
             card.addView(label(template.body, 12f, MUTED))
+            crmPanel.addView(card, spaced())
+        }
+        state.feedback.forEach { feedback ->
+            val card = card()
+            card.addView(label("Rating ${feedback.rating}/5 • ${feedback.status} • ${feedback.source}", 14f, INK, true))
+            card.addView(label("${feedback.customerKey} • Order ${feedback.orderId} • Product ${feedback.productId}", 11f, MUTED))
+            card.addView(label(feedback.comment, 12f, MUTED))
+            if (feedback.status == "pending") {
+                card.addView(button("Feedback approve") {
+                    showReasonDialog("Approve feedback") { actions.reviewFeedback(feedback.id, true, it) }
+                }, spaced())
+                card.addView(button("Feedback reject") {
+                    showReasonDialog("Reject feedback") { actions.reviewFeedback(feedback.id, false, it) }
+                }, spaced())
+            }
             crmPanel.addView(card, spaced())
         }
         state.responseTemplateQueue.forEach { template ->
@@ -309,6 +329,28 @@ class OwnCustomerView(
                 actions.createSupportTicket(
                     customerKey, category.text.toString(), priorities[priority.selectedItemPosition],
                     subject.text.toString(), description.text.toString(), orderId.text.toString(), null
+                )
+            }.show()
+    }
+
+    private fun showFeedbackDialog(customerKey: String) {
+        val ratingValues = (1..5).map(Int::toString)
+        val rating = spinner(ratingValues)
+        val sourceValues = listOf("website", "android_app", "phone", "social", "imported", "other")
+        val source = spinner(sourceValues)
+        val orderId = input("Related Own order ID")
+        val productId = input("Related Own product ID (optional)")
+        val comment = input("Customer feedback / review")
+        comment.minLines = 3
+        comment.setSingleLine(false)
+        AlertDialog.Builder(context).setTitle("Record customer feedback")
+            .setView(form(listOf(rating, source, orderId, productId, comment)))
+            .setNegativeButton("Cancel", null)
+            .setPositiveButton("Submit for moderation") { _, _ ->
+                actions.recordFeedback(
+                    customerKey, ratingValues[rating.selectedItemPosition].toInt(),
+                    comment.text.toString(), sourceValues[source.selectedItemPosition],
+                    orderId.text.toString(), productId.text.toString()
                 )
             }.show()
     }
