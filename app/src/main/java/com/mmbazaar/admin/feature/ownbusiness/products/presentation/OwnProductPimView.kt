@@ -50,6 +50,7 @@ class OwnProductPimView(
         fun onCorrectCsvImportRow(categoryId: String, jobId: String, rowNumber: Int, productId: String)
         fun onExportCsvImportReport(fileName: String, csvContent: String)
         fun onLoadDuplicateCandidates(categoryId: String)
+        fun onSearchVariantIdentityCandidates(categoryId: String, query: String)
         fun onPreviewOwnProductMerge(sourceProductId: String, targetProductId: String)
         fun onMergeOwnProducts(sourceProductId: String, targetProductId: String, reason: String)
         fun onSaveMedia(value: OwnProductMedia)
@@ -91,6 +92,7 @@ class OwnProductPimView(
     private val csvArchiveReasonInput = field("Archive reason (3–300 characters)")
     private val csvCorrectionSearch = field("পণ্যের নাম বা ID দিয়ে Own product খুঁজুন")
     private val mergeReasonInput = field("Merge reason (3–500 characters)")
+    private val variantIdentitySearch = field("Variant SKU বা barcode দিয়ে Own product খুঁজুন")
     private val duplicateCandidatesView = LinearLayout(context).apply { orientation = LinearLayout.VERTICAL }
     private val mergeHistoryView = LinearLayout(context).apply { orientation = LinearLayout.VERTICAL }
     private val mergePreviewView = LinearLayout(context).apply { orientation = LinearLayout.VERTICAL }
@@ -196,6 +198,12 @@ class OwnProductPimView(
         ), spaced())
         content.addView(button("এই category-তে duplicate candidates খুঁজুন") {
             actions.onLoadDuplicateCandidates(templateCategoryId.text.toString().trim())
+        }, spaced())
+        content.addView(variantIdentitySearch, spaced())
+        content.addView(button("SKU / barcode candidate search") {
+            actions.onSearchVariantIdentityCandidates(
+                templateCategoryId.text.toString().trim(), variantIdentitySearch.text.toString().trim()
+            )
         }, spaced())
         content.addView(mergeReasonInput, spaced())
         content.addView(mergePreviewView, spaced())
@@ -502,6 +510,18 @@ class OwnProductPimView(
             mergePreviewView.addView(label(
                 "Merge recorded • ${result.sourceProductId} → ${result.targetProductId} • ${result.status}",
                 12f, AdminDesignTokens.Status.success, true
+            ), spaced())
+        }
+        if (state.variantIdentitySearchLoading) {
+            duplicateCandidatesView.addView(label("SKU/barcode search চলছে…", 11f, AdminDesignTokens.light.textSecondary), spaced())
+        }
+        state.variantIdentitySearchError?.let {
+            duplicateCandidatesView.addView(label("Identity search error: $it", 11f, AdminDesignTokens.Status.error), spaced())
+        }
+        state.variantIdentityCandidates.forEach { candidate ->
+            duplicateCandidatesView.addView(label(
+                "Variant identity match • ${candidate.productTitle} (${candidate.productId}) • ${candidate.matchType}: ${candidate.matchedValue} • SKU ${candidate.sku} • Barcode ${candidate.barcode.orEmpty()} • Variant ${candidate.variantId}",
+                11f, AdminDesignTokens.light.textPrimary
             ), spaced())
         }
         if (state.duplicateCandidates.isEmpty()) {
