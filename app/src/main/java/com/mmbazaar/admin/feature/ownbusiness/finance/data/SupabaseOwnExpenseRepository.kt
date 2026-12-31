@@ -11,6 +11,10 @@ import com.mmbazaar.admin.feature.ownbusiness.finance.domain.OwnSupplierPayableE
 import com.mmbazaar.admin.feature.ownbusiness.finance.domain.OwnSupplierPayablePaymentRequest
 import com.mmbazaar.admin.feature.ownbusiness.finance.domain.OwnSupplierPayableOutcomeUnknownException
 import com.mmbazaar.admin.feature.ownbusiness.finance.domain.OwnExpenseRepository
+import com.mmbazaar.admin.feature.ownbusiness.finance.domain.OwnExpenseLifecycleRepository
+import com.mmbazaar.admin.feature.ownbusiness.finance.domain.OwnExpenseLifecycleDetail
+import com.mmbazaar.admin.feature.ownbusiness.finance.domain.OwnExpenseLifecycleEvent
+import com.mmbazaar.admin.feature.ownbusiness.finance.domain.OwnExpenseJournalSummary
 import com.mmbazaar.admin.feature.ownbusiness.finance.domain.OwnCollectionOutcomeUnknownException
 import com.mmbazaar.admin.feature.ownbusiness.finance.domain.OwnDeliveryExpense
 import com.mmbazaar.admin.feature.ownbusiness.finance.domain.OwnCashDrawerEvent
@@ -54,7 +58,7 @@ import java.security.MessageDigest
 class SupabaseOwnExpenseRepository(
     private val gateway: AuthenticatedSupabaseRestGateway,
     private val actor: () -> String?
-) : OwnExpenseRepository {
+) : OwnExpenseRepository, OwnExpenseLifecycleRepository {
 
     override suspend fun fetchExpensesPage(after: OwnExpenseCursor?, limit: Int): List<OwnExpense> {
         require(limit in 1..100) { "Invalid expense page size" }
@@ -82,6 +86,134 @@ class SupabaseOwnExpenseRepository(
                 by = row.optString("by"),
                 createdAt = row.getString("created_at")
             )
+        }
+    }
+
+    override suspend fun fetchExpenseLifecycle(expenseId: String): OwnExpenseLifecycleDetail {
+        require(expenseId.isNotBlank())
+        val response = gateway.executeAuthenticated(
+            AuthenticatedSupabaseRequest(
+                method = "POST",
+                pathAndQuery = "/rest/v1/rpc/admin_get_own_expense_history",
+                body = JSONObject().put("p_expense_id", expenseId).toString()
+            )
+        )
+        requireSuccess(response.statusCode)
+        val row = JSONObject(response.body)
+        val eventsJson = row.optJSONArray("events") ?: JSONArray()
+        val events = buildList {
+            for (index in 0 until eventsJson.length()) {
+                val event = eventsJson.optJSONObject(index) ?: continue
+                val id = event.optString("id").trim()
+                if (id.isBlank()) continue
+                add(OwnExpenseLifecycleEvent(
+                    id = id,
+                    eventType = event.optString("event_type"),
+                    actorId = event.optString("actor_id").takeIf(String::isNotBlank),
+                    reason = event.optString("reason"),
+                    journalEntryId = event.optString("journal_entry_id").takeIf(String::isNotBlank),
+                    createdAt = event.optString("created_at")
+                ))
+            }
+        }
+        val journalJson = row.optJSONObject("journal")
+        val journal = journalJson?.let {
+            OwnExpenseJournalSummary(
+                id = it.optString("id"),
+                journalNo = it.optString("journal_no"),
+                journalDate = it.optString("journal_date"),
+                status = it.optString("status"),
+                totalDebit = decimal(it, "total_debit"),
+                totalCredit = decimal(it, "total_credit")
+            )
+        }
+        val expense = OwnExpense(
+            id = row.optString("id"),
+            title = row.optString("title"),
+            amount = decimal(row, "amount"),
+            by = row.optString("by"),
+            createdAt = row.optString("created_at")
+        )
+        return OwnExpenseLifecycleDetail(
+            expense = expense,
+            expenseDate = row.optString("expense_date"),
+            status = row.optString("status", "draft"),
+            submittedBy = row.optString("submitted_by").takeIf(String::isNotBlank),
+            submittedAt = row.optString("submitted_at").takeIf(String::isNotBlank),
+            reviewedBy = row.optString("reviewed_by").takeIf(String::isNotBlank),
+            reviewedAt = row.optString("reviewed_at").takeIf(String::isNotBlank),
+            reviewReason = row.optString("review_reason"),
+            journal = journal,
+            events = events
+        )
+    }
+
+    override suspend fun submitExpense(expenseId: String, reason: String) {
+        require(expenseId.isNotBlank() && reason.trim().length >= 4 && reason.length <= 2000)
+        val response = gateway.executeAuthenticated(
+            AuthenticatedSupabaseRequest(
+                method = "POST",
+                pathAndQuery = "/rest/v1/rpc/admin_submit_own_expense",
+                body = JSONObject().put("p_expense_id", expenseId)
+                    .put("p_reason", reason.trim()).toString()
+            )
+        )
+        requireSuccess(response.statusCode)
+    }
+
+    override suspend fun reviewExpense(expenseId: String, decision: String, reason: String) {
+        require(expenseId.isNotBlank())
+        require(decision in setOf("approved", "rejected"))
+        require(reason.trim().length >= 4 && reason.length <= 2000)
+        val response = gateway.executeAuthenticated(
+            AuthenticatedSupabaseRequest(
+                method = "POST",
+                pathAndQuery = "/rest/v1/rpc/admin_review_own_expense",
+                body = JSONObject().put("p_expense_id", expenseId)
+                    .put("p_decision", decision).put("p_reason", reason.trim()).toString()
+            )
+        )
+        requireSuccess(response.statusCode)
+    }
+
+    override suspend fun createExpenseJournal(
+        expenseId: String, periodId: String, journalDate: String,
+        expenseAccountId: String, offsetAccountId: String, reason: String
+    ): String {
+        require(expenseId.isNotBlank() && periodId.isNotBlank() && expenseAccountId.isNotBlank() &&
+            offsetAccountId.isNotBlank() && expenseAccountId != offsetAccountId)
+        require(runCatching { java.time.LocalDate.parse(journalDate) }.isSuccess)
+        require(reason.trim().length >= 10 && reason.length <= 2000)
+        try {
+            val response = gateway.executeAuthenticated(
+                AuthenticatedSupabaseRequest(
+                    method = "POST",
+                    pathAndQuery = "/rest/v1/rpc/admin_create_own_expense_journal",
+                    body = JSONObject()
+                        .put("p_expense_id", expenseId)
+                        .put("p_period_id", periodId)
+                        .put("p_journal_date", journalDate)
+                        .put("p_expense_account_id", expenseAccountId)
+                        .put("p_offset_account_id", offsetAccountId)
+                        .put("p_reason", reason.trim())
+                        .toString()
+                )
+            )
+            if (response.statusCode !in 200..299) {
+                if (response.statusCode >= 500) throw OwnExpenseJournalOutcomeUnknownException(SupabaseHttpException(response.statusCode))
+                throw SupabaseHttpException(response.statusCode)
+            }
+            return response.body.trim().trim('"').also {
+                require(it.isNotBlank() && it != "null") { "Journal ID missing from response." }
+            }
+        } catch (cancelled: kotlinx.coroutines.CancellationException) {
+            throw cancelled
+        } catch (unknown: OwnExpenseJournalOutcomeUnknownException) {
+            throw unknown
+        } catch (failure: SupabaseHttpException) {
+            throw failure
+        } catch (failure: IOException) {
+            throw OwnExpenseJournalOutcomeUnknownException(failure)
         }
     }
 
