@@ -6461,3 +6461,43 @@ Build/test/compile/lint/audit/check/verification/runtime execution নিষি�
 - **Validation:** No build, compile, test, lint, migration execution, database query, audit, check, verification, CI/workflow or runtime operation was performed, as required by PROJECT_GUIDE.md CODE ONLY policy.
 - **Known limitations:** Existing historical events are shown only to the extent already recorded in `own_business.journal_events`; this batch does not backfill events or infer missing actor/reason data. Actor is displayed as the stored actor UUID because no approved actor-directory projection is part of this journal detail contract.
 - **Next single task:** Continue Own Business P1 finance/accounting by inspecting the existing journal lifecycle event capture and source-lineage contract for any remaining read-only audit disclosure gap; preserve immutable event history, maker-checker separation, posting controls and the existing authenticated detail RPC.
+
+## 215. Own Accounting Journal Source and Reversal Lineage Disclosure
+
+- **Updated at:** 2027-01-01 03:10 +06:00 (Asia/Dhaka)
+- **Status:** CODE_WRITTEN_NOT_TESTED
+- **Phase/Epic:** P1 — Own Business / Finance / Journal Source Lineage and Auditability.
+- **Blueprint alignment:** Own-only accounting ownership; explicit source references; immutable journal lifecycle; linked reversal provenance; finance-authorized read-only disclosure; no cross-feature ledger mutation.
+- **Implemented in this batch:**
+  - Extended the existing authenticated admin_get_own_journal_detail read projection without creating a parallel journal detail RPC or changing any journal write workflow.
+  - Added a typed source_reference projection with explicit linked, missing and unresolved states. Empty source fields are disclosed as missing; unsupported non-empty source types retain their exact source type/ID and are disclosed as unresolved rather than guessed.
+  - Added a source resolver for own_expense journals that returns the linked Own expense ID, title, lifecycle status, amount, expense date and linked journal ID. The resolver only accepts a valid UUID and an existing Own expense row.
+  - Added a source resolver for journal_reversal entries using the existing reversal_of relationship and source ID; no source record is fabricated when the original journal cannot be resolved.
+  - Added a read-only related-journal projection for both directions: reversal → original and original → reversal.
+  - Enriched existing lifecycle timeline rows with related journal ID/number where the database relationship is explicit. The UI can navigate to the linked journal detail from the related-record section or the corresponding timeline event.
+  - Added an explicit navigation action from a linked Own expense journal to the existing Own Finance expense lifecycle detail. It reuses the existing Finance feature/controller rather than directly reading another feature's private repository or state.
+  - Added English and Bengali disclosure labels and repaired the existing dangling unlinked-GRN string placement so both resource files retain their closing resources element.
+  - No journal, expense, event, posting, approval, reversal, period-lock or ledger record is mutated by this read-only lineage feature.
+- **Changed files:**
+  - supabase/migrations/20270101090000_own_journal_source_lineage_read_model.sql
+  - app/src/main/java/com/mmbazaar/admin/feature/ownbusiness/finance/accounting/domain/OwnAccountingContracts.kt
+  - app/src/main/java/com/mmbazaar/admin/feature/ownbusiness/finance/accounting/data/SupabaseOwnAccountingRepository.kt
+  - app/src/main/java/com/mmbazaar/admin/feature/ownbusiness/finance/accounting/presentation/OwnAccountingView.kt
+  - app/src/main/java/com/mmbazaar/admin/OwnBusinessWorkspaceActivity.kt
+  - app/src/main/res/values/strings.xml
+  - app/src/main/res/values-bn/strings.xml
+  - docs/AGENT_PROGRESS_AND_HANDOFF_BN.md
+- **Commit SHAs:**
+  - Read-only source/reversal lineage RPC: 2f0164f2c4e2c247c91db794013ebaf48999ba97
+  - Domain contracts: fd2cf1707269c90fda1b01d8eb9c5f15d65a83dd
+  - Repository mapping: 18fec8b9fe9f84ce2ccba966d284613a39619a6c
+  - Journal source/related-record UI: febecd77c42b17e3f6ef6dc7f27845e9827da9b6
+  - Expense source navigation: 74aa2e80adcf479c198a5b276eed30f36247f901
+  - English resources: b057695581253deca2527a50c059a8437d5fce78
+  - Bengali resources: 2627092b09f8c52714848a752fd56fb143bcc0bc
+  - Progress handoff commit: pending.
+- **UI/action traceability:** Accounting Control Center → Journal Entries → Journal Detail → Source Reference / Related Journals / Lifecycle Timeline. Own expense source opens the existing Finance expense lifecycle detail. Original/reversal links open the selected journal detail through the existing journal-detail action. All source and event projections are read-only.
+- **UI/UX status:** PARTIAL_UI_UX — source and related-record disclosure, navigation actions and bilingual copy are implemented; no visual verification was performed and broader responsive/accessibility refinement remains.
+- **Known limitations:** Only the existing explicit source types own_expense and journal_reversal are resolved to native records. Other source types remain visible but unresolved until their owning Own feature exposes a supported read contract. Empty source fields are disclosed; historical source data is not backfilled or inferred. Historical journal events remain limited to events already stored in own_business.journal_events.
+- **Validation:** No build, compile, test, lint, migration execution, database query, audit, check, verification, CI/workflow or runtime operation was performed, as required by PROJECT_GUIDE.md CODE ONLY policy.
+- **Next single task:** Continue Own Business P1 accounting source lineage by identifying the concrete source_type values used by existing Own Business journal creation paths and adding read-only resolvers only for source records with an established owner contract; do not infer or backfill missing historical references and do not change journal posting or ledger mutation policy.
