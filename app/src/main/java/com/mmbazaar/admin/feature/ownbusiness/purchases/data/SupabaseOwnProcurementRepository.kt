@@ -141,6 +141,102 @@ class SupabaseOwnProcurementRepository(
             .put("p_vendor_reference", input.vendorReference.trim()).put("p_note", input.note.trim()))
     }
 
+    override suspend fun createRfq(input: OwnProcurementRfqDraft): String {
+        require(input.requisitionId.isNotBlank() && input.vendorIds.isNotEmpty())
+        val vendors = JSONArray().apply { input.vendorIds.distinct().forEach { put(it) } }
+        return callScalar(CREATE_RFQ_RPC, JSONObject()
+            .put("p_requisition_id", input.requisitionId).put("p_vendor_ids", vendors)
+            .put("p_response_due_at", input.responseDueAt).put("p_notes", input.notes.trim()))
+    }
+
+    override suspend fun recordQuotation(input: OwnVendorQuotationInput): String {
+        require(input.lines.isNotEmpty() && input.lines.size <= 100)
+        val items = JSONArray().apply { input.lines.forEach { put(JSONObject()
+            .put("requisition_item_id", it.requisitionItemId)
+            .put("quantity", it.quantity).put("unit_cost", it.unitCost)) } }
+        return callScalar(RECORD_QUOTATION_RPC, JSONObject()
+            .put("p_rfq_id", input.rfqId).put("p_vendor_id", input.vendorId)
+            .put("p_quotation_no", input.quotationNumber.trim()).put("p_items", items)
+            .put("p_valid_until", input.validUntil).put("p_delivery_days", input.deliveryDays)
+            .put("p_payment_terms", input.paymentTerms.trim()).put("p_freight_cost", input.freightCost)
+            .put("p_other_cost", input.otherCost).put("p_note", input.note.trim()))
+    }
+
+    override suspend fun compareQuotations(rfqId: String): List<OwnVendorQuotationSummary> {
+        val rows = JSONArray(callJson(COMPARE_QUOTATIONS_RPC, JSONObject().put("p_rfq_id", rfqId)))
+        return buildList {
+            for (i in 0 until rows.length()) {
+                val row = rows.optJSONObject(i) ?: continue
+                val id = row.optString("id").trim()
+                if (id.isBlank()) continue
+                add(OwnVendorQuotationSummary(
+                    id = id, quotationNumber = row.optString("quotation_no"),
+                    vendorId = row.optString("vendor_id"), vendorName = row.optString("vendor_name"),
+                    validUntil = row.optString("valid_until").takeIf(String::isNotBlank),
+                    deliveryDays = row.optInt("delivery_days"), paymentTerms = row.optString("payment_terms"),
+                    freightCost = decimal(row, "freight_cost"), otherCost = decimal(row, "other_cost"),
+                    totalAmount = decimal(row, "total_amount"), status = row.optString("status")
+                ))
+            }
+        }
+    }
+
+    override suspend fun awardQuotation(quotationId: String, notes: String): String =
+        callScalar(AWARD_QUOTATION_RPC, JSONObject()
+            .put("p_quotation_id", quotationId).put("p_notes", notes.trim()))
+
+    override suspend fun reviewSupplierInvoice(invoiceId: String, approve: Boolean, reason: String) {
+        callJson(REVIEW_INVOICE_RPC, JSONObject().put("p_invoice_id", invoiceId)
+            .put("p_decision", if (approve) "approve" else "dispute").put("p_reason", reason.trim()))
+    }
+
+    override suspend fun fetchPurchaseOrderDetail(id: String): OwnPurchaseOrderDetail {
+        val row = JSONObject(callJson(PO_DETAIL_RPC, JSONObject().put("p_purchase_order_id", id)))
+        val items = row.optJSONArray("items") ?: JSONArray()
+        val lines = buildList {
+            for (i in 0 until items.length()) {
+                val item = items.optJSONObject(i) ?: continue
+                add(OwnPurchaseOrderLine(
+                    id = item.optString("id"), productId = item.optString("product_id"),
+                    productTitle = item.optString("product_title_snapshot"),
+                    orderedQuantity = item.optInt("ordered_quantity"),
+                    receivedQuantity = item.optInt("received_quantity"),
+                    outstandingQuantity = item.optInt("outstanding_quantity"),
+                    unitCost = decimal(item, "unit_cost")
+                ))
+            }
+        }
+        return OwnPurchaseOrderDetail(
+            id = row.optString("id"), purchaseOrderNumber = row.optString("po_no"),
+            status = row.optString("status"), vendorName = row.optString("vendor_name_snapshot"),
+            subtotal = decimal(row, "subtotal"), freightCost = decimal(row, "freight_cost"),
+            handlingCost = decimal(row, "handling_cost"), otherCost = decimal(row, "other_cost"),
+            items = lines
+        )
+    }
+
+    override suspend fun fetchGoodsReceiptDetail(id: String): OwnGoodsReceiptDetail {
+        val row = JSONObject(callJson(GRN_DETAIL_RPC, JSONObject().put("p_goods_receipt_id", id)))
+        val items = row.optJSONArray("items") ?: JSONArray()
+        val lines = buildList {
+            for (i in 0 until items.length()) {
+                val item = items.optJSONObject(i) ?: continue
+                add(OwnGoodsReceiptLine(
+                    id = item.optString("id"), purchaseOrderItemId = item.optString("purchase_order_item_id"),
+                    productId = item.optString("product_id"), productTitle = item.optString("product_title"),
+                    receivedQuantity = item.optInt("received_quantity"),
+                    acceptedQuantity = item.optInt("accepted_quantity"),
+                    rejectedQuantity = item.optInt("rejected_quantity"),
+                    inspectionStatus = item.optString("inspection_status")
+                ))
+            }
+        }
+        return OwnGoodsReceiptDetail(
+            id = row.optString("id"), grnNumber = row.optString("grn_no"),
+            status = row.optString("status"), items = lines
+        )
+    }
+
     private suspend fun callScalar(path: String, body: JSONObject): String {
         val value = callJson(path, body).trim().trim('"')
         require(value.isNotBlank() && value != "null") { "সার্ভার থেকে বৈধ রেফারেন্স পাওয়া যায়নি।" }
@@ -185,5 +281,12 @@ class SupabaseOwnProcurementRepository(
         const val RECEIVE_PO_RPC = "/rest/v1/rpc/admin_receive_own_purchase_order"
         const val INSPECT_RECEIPT_RPC = "/rest/v1/rpc/admin_inspect_own_goods_receipt"
         const val REGISTER_INVOICE_RPC = "/rest/v1/rpc/admin_register_own_supplier_invoice"
+        const val CREATE_RFQ_RPC = "/rest/v1/rpc/admin_create_own_purchase_rfq"
+        const val RECORD_QUOTATION_RPC = "/rest/v1/rpc/admin_record_own_vendor_quotation"
+        const val COMPARE_QUOTATIONS_RPC = "/rest/v1/rpc/admin_compare_own_vendor_quotations"
+        const val AWARD_QUOTATION_RPC = "/rest/v1/rpc/admin_award_own_vendor_quotation"
+        const val REVIEW_INVOICE_RPC = "/rest/v1/rpc/admin_review_own_supplier_invoice"
+        const val PO_DETAIL_RPC = "/rest/v1/rpc/admin_get_own_purchase_order_detail"
+        const val GRN_DETAIL_RPC = "/rest/v1/rpc/admin_get_own_goods_receipt_detail"
     }
 }
