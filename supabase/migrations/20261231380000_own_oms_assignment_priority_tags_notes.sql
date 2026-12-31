@@ -89,19 +89,20 @@ end $$;
 
 create or replace function private.admin_update_own_order_operations(
  p_order_id text,p_assignee_id uuid,p_priority text,p_tags text[],
- p_expected_version bigint,p_reason text
+ p_expected_version bigint,p_reason text,p_assign_to_me boolean default false
 ) returns jsonb language plpgsql security definer
 set search_path=pg_catalog,public,private,own_business,pg_temp
 as $$
 declare v_existing own_business.order_operations%rowtype;
         v_before jsonb;v_after jsonb;v_tags text[];
-        v_event_type text;
+        v_event_type text;v_assignee_id uuid;
 begin
  if not private.can_manage_orders() then raise exception 'Order management permission required' using errcode='42501'; end if;
  if not exists(select 1 from own_business.orders where id=p_order_id) then
    raise exception 'Own order not found' using errcode='P0002';
  end if;
- if p_assignee_id is not null and p_assignee_id<>auth.uid() then
+ v_assignee_id:=case when coalesce(p_assign_to_me,false) then auth.uid() else p_assignee_id end;
+ if v_assignee_id is not null and v_assignee_id<>auth.uid() then
    raise exception 'Assignment is limited to the current operator until staff eligibility lookup is available' using errcode='42501';
  end if;
  if coalesce(p_priority,'') not in ('low','normal','high','urgent') then
@@ -123,7 +124,7 @@ begin
      raise exception 'Order operation record changed; refresh before saving' using errcode='40001';
    end if;
    v_before:=jsonb_build_object('assignee_id',v_existing.assignee_id,'priority',v_existing.priority,'tags',v_existing.tags,'version',v_existing.version);
-   update own_business.order_operations set assignee_id=p_assignee_id,priority=p_priority,tags=v_tags,
+   update own_business.order_operations set assignee_id=v_assignee_id,priority=p_priority,tags=v_tags,
      version=version+1,updated_by=auth.uid(),updated_at=now()
    where order_id=p_order_id returning * into v_existing;
  else
@@ -132,7 +133,7 @@ begin
    end if;
    v_before:=jsonb_build_object('assignee_id',null,'priority','normal','tags','[]'::jsonb,'version',0);
    insert into own_business.order_operations(order_id,assignee_id,priority,tags,updated_by)
-   values(p_order_id,p_assignee_id,p_priority,v_tags,auth.uid()) returning * into v_existing;
+   values(p_order_id,v_assignee_id,p_priority,v_tags,auth.uid()) returning * into v_existing;
  end if;
  v_after:=jsonb_build_object('assignee_id',v_existing.assignee_id,'priority',v_existing.priority,'tags',v_existing.tags,'version',v_existing.version);
  v_event_type:=case
@@ -171,7 +172,7 @@ create or replace function public.admin_get_own_order_operations(p_order_id text
 returns jsonb language sql stable security invoker set search_path=public,private,own_business,pg_temp
 as $$ select private.admin_get_own_order_operations($1) $$;
 create or replace function public.admin_update_own_order_operations(
- p_order_id text,p_assignee_id uuid,p_priority text,p_tags text[],p_expected_version bigint,p_reason text
+ p_order_id text,p_assignee_id uuid,p_priority text,p_tags text[],p_expected_version bigint,p_reason text,p_assign_to_me boolean default false
 ) returns jsonb language sql security invoker set search_path=public,private,own_business,pg_temp
 as $$ select private.admin_update_own_order_operations($1,$2,$3,$4,$5,$6) $$;
 create or replace function public.admin_add_own_order_internal_note(p_order_id text,p_note text)
@@ -179,10 +180,10 @@ returns jsonb language sql security invoker set search_path=public,private,own_b
 as $$ select private.admin_add_own_order_internal_note($1,$2) $$;
 
 revoke all on function private.admin_get_own_order_operations(text),
- private.admin_update_own_order_operations(text,uuid,text,text[],bigint,text),
+ private.admin_update_own_order_operations(text,uuid,text,text[],bigint,text,boolean),
  private.admin_add_own_order_internal_note(text,text),
  public.admin_get_own_order_operations(text),
- public.admin_update_own_order_operations(text,uuid,text,text[],bigint,text),
+ public.admin_update_own_order_operations(text,uuid,text,text[],bigint,text,boolean),
  public.admin_add_own_order_internal_note(text,text) from public,anon;
 grant execute on function private.admin_get_own_order_operations(text),
  private.admin_update_own_order_operations(text,uuid,text,text[],bigint,text),
