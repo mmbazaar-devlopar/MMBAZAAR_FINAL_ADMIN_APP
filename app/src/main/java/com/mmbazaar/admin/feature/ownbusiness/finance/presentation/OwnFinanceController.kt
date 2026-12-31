@@ -9,6 +9,9 @@ import com.mmbazaar.admin.feature.ownbusiness.finance.domain.OwnDeliveryExpense
 import com.mmbazaar.admin.feature.ownbusiness.finance.domain.OwnDeliveryExpenseOutcomeUnknownException
 import com.mmbazaar.admin.feature.ownbusiness.finance.domain.OwnExpense
 import com.mmbazaar.admin.feature.ownbusiness.finance.domain.OwnExpenseCursor
+import com.mmbazaar.admin.feature.ownbusiness.finance.domain.OwnExpenseLifecycleRepository
+import com.mmbazaar.admin.feature.ownbusiness.finance.domain.OwnExpenseLifecycleDetail
+import com.mmbazaar.admin.feature.ownbusiness.finance.domain.OwnExpenseJournalOutcomeUnknownException
 import com.mmbazaar.admin.feature.ownbusiness.finance.domain.OwnSupplierPayable
 import com.mmbazaar.admin.feature.ownbusiness.finance.domain.OwnExpenseRepository
 import com.mmbazaar.admin.feature.ownbusiness.finance.domain.OwnCashDrawerOverview
@@ -40,6 +43,12 @@ import java.io.IOException
 data class OwnFinanceState(
     val loading: Boolean = false, val saving: Boolean = false,
     val expenses: List<OwnExpense> = emptyList(),
+    val expenseLifecycleLoadingId: String? = null,
+    val expenseLifecycleSavingId: String? = null,
+    val expenseLifecycleDetail: OwnExpenseLifecycleDetail? = null,
+    val expenseLifecycleError: String? = null,
+    val expenseLifecycleNotice: String? = null,
+    val expenseJournalOutcomeUnknown: Boolean = false,
     val supplierPayables: List<OwnSupplierPayable> = emptyList(),
     val supplierPayablesLoading: Boolean = false,
     val supplierPayablesError: String? = null,
@@ -1363,6 +1372,131 @@ class OwnFinanceController(
 
     fun search(query: String) { mutable.value = mutable.value.copy(query = query) }
     fun searchCollections(query: String) { mutable.value = mutable.value.copy(collectionQuery = query) }
+
+    private val expenseLifecycleRepository: OwnExpenseLifecycleRepository?
+        get() = repository as? OwnExpenseLifecycleRepository
+
+    fun loadExpenseLifecycle(expenseId: String) {
+        if (expenseId.isBlank()) return
+        val lifecycle = expenseLifecycleRepository ?: run {
+            mutable.value = mutable.value.copy(expenseLifecycleError = "Expense lifecycle repository is unavailable.")
+            return
+        }
+        mutable.value = mutable.value.copy(
+            expenseLifecycleLoadingId = expenseId,
+            expenseLifecycleError = null,
+            expenseLifecycleNotice = null
+        )
+        scope.launch {
+            try {
+                val detail = lifecycle.fetchExpenseLifecycle(expenseId)
+                mutable.value = mutable.value.copy(
+                    expenseLifecycleLoadingId = null,
+                    expenseLifecycleDetail = detail,
+                    expenseLifecycleError = null,
+                    expenseJournalOutcomeUnknown = false
+                )
+            } catch (cancelled: CancellationException) {
+                mutable.value = mutable.value.copy(expenseLifecycleLoadingId = null)
+                throw cancelled
+            } catch (failure: Exception) {
+                mutable.value = mutable.value.copy(
+                    expenseLifecycleLoadingId = null,
+                    expenseLifecycleError = failure.message ?: "Expense history could not be loaded."
+                )
+            }
+        }
+    }
+
+    fun submitExpense(expenseId: String, reason: String) {
+        runExpenseLifecycleAction(expenseId) {
+            require(reason.trim().length >= 4) { "Submission reason must contain at least 4 characters." }
+            expenseLifecycleRepository?.submitExpense(expenseId, reason)
+                ?: error("Expense lifecycle repository is unavailable.")
+            "Expense submitted for independent review."
+        }
+    }
+
+    fun reviewExpense(expenseId: String, decision: String, reason: String) {
+        require(decision in setOf("approved", "rejected"))
+        runExpenseLifecycleAction(expenseId) {
+            require(reason.trim().length >= 4) { "Review reason must contain at least 4 characters." }
+            expenseLifecycleRepository?.reviewExpense(expenseId, decision, reason)
+                ?: error("Expense lifecycle repository is unavailable.")
+            if (decision == "approved") "Expense approved." else "Expense rejected with reason."
+        }
+    }
+
+    fun createExpenseJournal(
+        expenseId: String, periodId: String, journalDate: String,
+        expenseAccountId: String, offsetAccountId: String, reason: String
+    ) {
+        if (mutable.value.expenseLifecycleSavingId != null) return
+        mutable.value = mutable.value.copy(
+            expenseLifecycleSavingId = expenseId,
+            expenseLifecycleError = null,
+            expenseLifecycleNotice = null,
+            expenseJournalOutcomeUnknown = false
+        )
+        scope.launch {
+            try {
+                val journalId = expenseLifecycleRepository?.createExpenseJournal(
+                    expenseId, periodId, journalDate, expenseAccountId, offsetAccountId, reason
+                ) ?: error("Expense lifecycle repository is unavailable.")
+                mutable.value = mutable.value.copy(
+                    expenseLifecycleSavingId = null,
+                    expenseLifecycleNotice = "Draft journal created: $journalId. It has not been posted."
+                )
+                loadExpenseLifecycle(expenseId)
+                load(refresh = true)
+            } catch (cancelled: CancellationException) {
+                mutable.value = mutable.value.copy(expenseLifecycleSavingId = null)
+                throw cancelled
+            } catch (unknown: OwnExpenseJournalOutcomeUnknownException) {
+                mutable.value = mutable.value.copy(
+                    expenseLifecycleSavingId = null,
+                    expenseJournalOutcomeUnknown = true,
+                    expenseLifecycleError = "Journal result is unknown. Reload expense history before attempting another action."
+                )
+                loadExpenseLifecycle(expenseId)
+            } catch (failure: Exception) {
+                mutable.value = mutable.value.copy(
+                    expenseLifecycleSavingId = null,
+                    expenseLifecycleError = failure.message ?: "Draft journal could not be created."
+                )
+                loadExpenseLifecycle(expenseId)
+            }
+        }
+    }
+
+    private fun runExpenseLifecycleAction(expenseId: String, action: suspend () -> String) {
+        if (expenseId.isBlank() || mutable.value.expenseLifecycleSavingId != null) return
+        mutable.value = mutable.value.copy(
+            expenseLifecycleSavingId = expenseId,
+            expenseLifecycleError = null,
+            expenseLifecycleNotice = null
+        )
+        scope.launch {
+            try {
+                val notice = action()
+                mutable.value = mutable.value.copy(
+                    expenseLifecycleSavingId = null,
+                    expenseLifecycleNotice = notice
+                )
+                loadExpenseLifecycle(expenseId)
+                load(refresh = true)
+            } catch (cancelled: CancellationException) {
+                mutable.value = mutable.value.copy(expenseLifecycleSavingId = null)
+                throw cancelled
+            } catch (failure: Exception) {
+                mutable.value = mutable.value.copy(
+                    expenseLifecycleSavingId = null,
+                    expenseLifecycleError = failure.message ?: "Expense lifecycle action failed."
+                )
+                loadExpenseLifecycle(expenseId)
+            }
+        }
+    }
 
     fun addExpense(title: String, amountText: String) {
         if (mutable.value.loading || mutable.value.saving) return
