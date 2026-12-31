@@ -2009,7 +2009,7 @@ Actor: %4$s</string>
     <string name="own_reports_status_refunded">Refunded</string>
     <string name="own_reports_status_unknown">Other: %1$s</string>
     <string name="own_reports_empty">No report data found for the selected period.</string>
-    <string name="own_reports_access_denied">Reports require Own Orders, Inventory and Finance permissions.</string>
+    <string name="own_reports_access_denied">Reports require Own Orders, Inventory, Finance and customer-management permissions.</string>
     <string name="own_reports_back">Back to Own Business</string>
     <string name="own_nav_analytics_section">REPORTS & ANALYTICS</string>
     <string name="own_nav_reports">Reports & Analytics</string>
