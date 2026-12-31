@@ -55,7 +55,8 @@ data class OwnProductPimState(
     val csvPreview: OwnProductPimImportPreview? = null,
     val csvApplyResult: OwnProductPimImportApplyResult? = null,
     val csvImportError: String? = null,
-    val csvImportLoading: Boolean = false
+    val csvImportLoading: Boolean = false,
+    val csvNextOffset: Int = 0
 )
 
 class OwnProductPimController(
@@ -169,11 +170,20 @@ class OwnProductPimController(
                         values = parsed.headers.drop(1).associateWith { header -> row[header].orEmpty() }
                     )
                 }
-                val preview = repository.previewPimImport(categoryId, candidates)
+                val previews = candidates.chunked(100).mapIndexed { index, batch ->
+                    val batchPreview = repository.previewPimImport(categoryId, batch)
+                    batchPreview.copy(rows = batchPreview.rows.map { it.copy(rowNumber = it.rowNumber + index * 100) })
+                }
+                val preview = OwnProductPimImportPreview(
+                    totalRows = candidates.size,
+                    validRows = previews.sumOf(OwnProductPimImportPreview::validRows),
+                    invalidRows = previews.sumOf(OwnProductPimImportPreview::invalidRows),
+                    rows = previews.flatMap(OwnProductPimImportPreview::rows)
+                )
                 pendingCsvCandidates = candidates
                 mutableState.value = mutableState.value.copy(
                     csvPreview = preview, csvImportLoading = false,
-                    csvImportError = null
+                    csvImportError = null, csvNextOffset = 0, csvApplyResult = null
                 )
             } catch (cancelled: CancellationException) {
                 mutableState.value = mutableState.value.copy(csvImportLoading = false)
@@ -192,6 +202,12 @@ class OwnProductPimController(
         val candidates = pendingCsvCandidates
         val preview = mutableState.value.csvPreview ?: return
         if (candidates.isEmpty() || mutableState.value.csvImportLoading) return
+        if (mode == "atomic" && candidates.size > 100) {
+            mutableState.value = mutableState.value.copy(
+                csvImportError = "Atomic import এক transaction-এ সর্বোচ্চ ১০০ row। বড় ফাইল Partial mode-এ batch করে apply করুন।"
+            )
+            return
+        }
         if (mode == "atomic" && preview.invalidRows > 0) {
             mutableState.value = mutableState.value.copy(
                 csvImportError = "Atomic apply-এর আগে preview-এর সব invalid row ঠিক করুন।"
@@ -201,22 +217,44 @@ class OwnProductPimController(
         mutableState.value = mutableState.value.copy(csvImportLoading = true, csvImportError = null)
         val productId = mutableState.value.productId ?: return
         scope.launch {
+            var nextOffset = if (mode == "partial") mutableState.value.csvNextOffset else 0
+            var saved = mutableState.value.csvApplyResult?.savedCount ?: 0
+            var failed = mutableState.value.csvApplyResult?.failedCount ?: 0
+            val appliedRows = mutableListOf<com.mmbazaar.admin.feature.ownbusiness.products.domain.OwnProductPimImportApplyRow>()
+            if (mode == "partial" && nextOffset > 0) {
+                appliedRows += mutableState.value.csvApplyResult?.rows.orEmpty()
+            }
             try {
-                val result = repository.applyPimImport(categoryId, candidates, mode)
+                while (nextOffset < candidates.size) {
+                    val batch = candidates.subList(nextOffset, minOf(nextOffset + 100, candidates.size))
+                    val result = repository.applyPimImport(categoryId, batch, mode)
+                    saved += result.savedCount
+                    failed += result.failedCount
+                    appliedRows += result.rows.map { it.copy(rowNumber = it.rowNumber + nextOffset) }
+                    nextOffset += batch.size
+                    mutableState.value = mutableState.value.copy(
+                        csvNextOffset = nextOffset,
+                        csvApplyResult = com.mmbazaar.admin.feature.ownbusiness.products.domain.OwnProductPimImportApplyResult(
+                            mode, saved, failed, appliedRows.toList()
+                        )
+                    )
+                }
                 val snapshot = repository.fetchPimSnapshot(productId)
                 val queue = repository.fetchPimRecomputeJobs(categoryId, null, 50, 0)
                 mutableState.value = mutableState.value.copy(
-                    snapshot = snapshot, queueJobs = queue, csvApplyResult = result,
-                    csvImportLoading = false,
-                    csvImportError = null
+                    snapshot = snapshot, queueJobs = queue,
+                    csvApplyResult = com.mmbazaar.admin.feature.ownbusiness.products.domain.OwnProductPimImportApplyResult(
+                        mode, saved, failed, appliedRows.toList()
+                    ),
+                    csvImportLoading = false, csvImportError = null
                 )
             } catch (cancelled: CancellationException) {
-                mutableState.value = mutableState.value.copy(csvImportLoading = false)
+                mutableState.value = mutableState.value.copy(csvImportLoading = false, csvNextOffset = nextOffset)
                 throw cancelled
             } catch (failure: Exception) {
                 mutableState.value = mutableState.value.copy(
-                    csvImportLoading = false,
-                    csvImportError = failure.message ?: "CSV import apply failed."
+                    csvImportLoading = false, csvNextOffset = nextOffset,
+                    csvImportError = failure.message ?: "CSV import apply failed. Partial batches can resume."
                 )
             }
         }
