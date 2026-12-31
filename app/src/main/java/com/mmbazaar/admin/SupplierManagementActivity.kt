@@ -26,7 +26,9 @@ import kotlinx.coroutines.cancel
 import kotlinx.coroutines.launch
 
 /** Separate Supplier Business profile workspace; supplier records never enter Own Business ledgers. */
-class SupplierManagementActivity : Activity() {
+class SupplierManagementActivity : ScopedPreferencesActivity() {
+    override fun preferencesScopeKey(): String = "supplier"
+
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate)
     private val app get() = application as AdminApplication
     private lateinit var notice: TextView
