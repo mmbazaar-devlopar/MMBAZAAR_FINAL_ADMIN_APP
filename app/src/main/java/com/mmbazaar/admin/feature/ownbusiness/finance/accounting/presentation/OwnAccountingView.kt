@@ -148,6 +148,28 @@ class OwnAccountingView(context: Context, private val actions: Actions) : Scroll
             card.addView(label("Checked: ${readiness.checkedAt}", 10f, MUTED))
             periodsBox.addView(card, spaced())
         }
+        state.periodAuditEvents.groupBy { it.periodId }.forEach { (periodId, events) ->
+            val card = card()
+            val period = periods.firstOrNull { it.id == periodId }
+            card.addView(label(
+                "Period audit • ${period?.code ?: events.firstOrNull()?.periodCode.orEmpty()} / ${period?.name ?: events.firstOrNull()?.periodName.orEmpty()}",
+                13f, INK, true
+            ))
+            events.forEach { event ->
+                val transition = listOf(event.previousStatus, event.newStatus).filter { it.isNotBlank() }.joinToString(" → ")
+                card.addView(label(
+                    "${event.eventType.replace('_', ' ').uppercase()} • ${event.occurredAt} • $transition",
+                    11f, MUTED, true
+                ))
+                if (event.reason.isNotBlank()) card.addView(label("Reason: ${event.reason}", 11f, MUTED))
+                if (event.actorId.isNotBlank()) card.addView(label("Actor: ${event.actorId}", 10f, MUTED))
+            }
+            periodsBox.addView(card, spaced())
+        }
+        if (state.periodAuditEvents.isEmpty()) {
+            periodsBox.addView(label("No period lifecycle audit events recorded since audit capture was enabled. / Audit capture চালুর পর এখনো period event নেই।", 11f, MUTED), spaced())
+        }
+
         state.reopenRequests.filter { it.status == "submitted" }.forEach { request ->
             val card = card()
             card.addView(label("Reopen request • ${request.periodCode} • ${request.periodName}", 14f, INK, true))
