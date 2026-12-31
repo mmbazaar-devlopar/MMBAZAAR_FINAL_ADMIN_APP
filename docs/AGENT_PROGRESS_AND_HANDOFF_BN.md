@@ -2218,3 +2218,22 @@ Blueprint-এ থাকা অন্য feature-ও বাধ্যতামূ�
   - docs/AGENT_PROGRESS_AND_HANDOFF_BN.md
 - **Validation:** CODE ONLY. No build, compile, test, lint, static analysis, audit, verification or runtime execution was run.
 - **Next task:** Continue with the remaining Parent Admin feature-owned Activities and screens, then migrate Own/Supplier/Reseller screens in isolated, scope-aware batches. Preserve all data ownership, permission, business and financial contracts.
+
+
+## 74. পরবর্তী এজেন্টের নির্দিষ্ট resume checkpoint
+
+- **Updated at:** 2026-12-31
+- **Current branch:** `main`
+- **Current HEAD at checkpoint:** `05bfcc9c285901452ca5eef03df6fd862bf1b2fa`
+- **Status:** CODE_WRITTEN_NOT_TESTED
+- **সম্পন্ন ও সংরক্ষিত কাজ:** Section 72-এর Brand Presence/navigation localization এবং Section 73-এর People Management, Activity & Stock Alerts, Global Overview localization। সংশ্লিষ্ট default English ও Bengali Android string resources যুক্ত হয়েছে। Section 73-এর পরের একটি corrective commit-এ permission disclaimer resource reference ঠিক করা হয়েছে।
+- **অবশিষ্ট কাজ:** `SettingsControlCenterActivity.kt`-এর Brand Presence ছাড়া বাকি Settings & Control Center এবং Security/session/MFA screen-এর hard-coded presentation copy এখনো সম্পূর্ণ locale resource-এ migrate করা হয়নি। তাই Section 73-এর generic “remaining Parent Admin Activities” কথাটির আগে এই একই Activity-র বাকি অংশ শেষ করতে হবে।
+- **পরবর্তী এজেন্টের প্রথম কাজ (একটি নির্দিষ্ট ব্যাচ):**
+  1. সর্বশেষ `main` HEAD ও tree SHA নতুন করে fetch করবে; এই নথির HEAD-কে স্থায়ী base ধরে নেবে না।
+  2. `PROJECT_GUIDE.md`-এর CODE ONLY সীমা মেনে `SettingsControlCenterActivity.kt`-এর অবশিষ্ট user-visible category labels, preference descriptions/options, save/history states, session metadata, security audit, MFA status ও confirmation/error copy চিহ্নিত করবে।
+  3. `app/src/main/res/values/strings.xml` এবং `app/src/main/res/values-bn/strings.xml`-এ matching resource যোগ করে শুধু presentation strings migrate করবে। Brand Presence-এর ইতোমধ্যে resource-backed অংশ পুনরায় বদলাবে না।
+  4. Scope-specific locale/timezone/theme behavior, security API calls, session revoke semantics, permission guards, preference keys/values, server contracts, business rules ও financial logic অপরিবর্তিত রাখবে।
+  5. এরপর অবশিষ্ট Parent Admin Activities screen-by-screen coherent batch-এ migrate করবে; তারপর Own, Supplier ও Reseller আলাদা scope-এ migrate করবে। এক business model-এর resources/logic অন্যটিতে মিশাবে না।
+  6. প্রতিটি batch শেষে এই নথিতে changed files, commit SHA, CODE_WRITTEN_NOT_TESTED status এবং একটিমাত্র exact next task লিখে handoff আপডেট করবে।
+- **Validation নিষেধাজ্ঞা:** বর্তমান নির্দেশ অনুযায়ী build/compile/test/lint/static analysis/audit/runtime verification চালানো যাবে না। কোনো Supabase migration বা production mutation চালানো যাবে না।
+- **শেষ কথা:** এই checkpoint-এ `SettingsControlCenterActivity.kt`-এর Brand Presence অংশ localization করা আছে; বাকি Settings/Security অংশকে সম্পূর্ণ localized ধরে নেওয়া যাবে না।
