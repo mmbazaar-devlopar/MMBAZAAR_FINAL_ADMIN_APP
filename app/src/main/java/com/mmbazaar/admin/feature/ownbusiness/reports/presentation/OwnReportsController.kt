@@ -18,8 +18,7 @@ data class OwnReportsState(
     val error: String? = null,
     val exportLoading: Boolean = false,
     val exportError: String? = null,
-    val exportCsv: String? = null,
-    val exportFileName: String? = null,
+    val exportDownloadUrl: String? = null,
     val exportAuditId: String? = null,
     val exportHistoryLoading: Boolean = false,
     val exportHistoryError: String? = null,
@@ -68,8 +67,7 @@ class OwnReportsController(
         mutableState.value = mutableState.value.copy(
             exportLoading = true,
             exportError = null,
-            exportCsv = null,
-            exportFileName = null,
+            exportDownloadUrl = null,
             exportAuditId = null
         )
         scope.launch {
@@ -80,13 +78,11 @@ class OwnReportsController(
                     toDate = snapshot.toDate,
                     reason = normalizedReason
                 )
-                val csv = audit.csvContent
-                    ?: throw IllegalStateException("Server-generated Own Reports CSV payload is missing.")
+                val downloadUrl = exportRepository.createSignedDownload(audit.exportId)
                 mutableState.value = mutableState.value.copy(
                     exportLoading = false,
                     exportError = null,
-                    exportCsv = csv,
-                    exportFileName = "own_reports_${snapshot.fromDate}_${snapshot.toDate}.csv",
+                    exportDownloadUrl = downloadUrl,
                     exportAuditId = audit.exportId
                 )
             } catch (cancelled: CancellationException) {
