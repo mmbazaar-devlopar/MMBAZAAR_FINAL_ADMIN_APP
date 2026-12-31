@@ -594,6 +594,14 @@
     <string name="own_inventory_load_more">Load more movements</string>
     <string name="own_inventory_title">Inventory &amp; Stock</string>
     <string name="own_inventory_search_hint">Search by product name</string>
+    <string name="own_inventory_movement_filter_label">Filter movement history</string>
+    <string name="own_inventory_filter_all_types">All movement types</string>
+    <string name="own_inventory_filter_purchases">Purchases</string>
+    <string name="own_inventory_filter_adjustments">Stock adjustments</string>
+    <string name="own_inventory_filter_from_date">From date (YYYY-MM-DD)</string>
+    <string name="own_inventory_filter_to_date">To date (YYYY-MM-DD)</string>
+    <string name="own_inventory_filter_scope_notice">Filters apply only to currently loaded movement rows. Load more to expand the filtered result set.</string>
+    <string name="own_inventory_filter_invalid">Enter valid YYYY-MM-DD dates and ensure the start date is not after the end date.</string>
     <string name="own_inventory_movement_history">Stock movement history</string>
     <string name="own_inventory_share_csv">Share history CSV</string>
     <string name="own_inventory_loading">Loading inventory…</string>
