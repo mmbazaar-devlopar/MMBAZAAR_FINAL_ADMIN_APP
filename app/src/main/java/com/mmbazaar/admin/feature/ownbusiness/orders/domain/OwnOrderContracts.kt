@@ -439,6 +439,10 @@ interface OwnOrderRepository {
         return fetchOrders().drop(offset).take(limit)
     }
 
+    /** Server-filtered Own OMS queue search; implementations should preserve stable page ordering. */
+    suspend fun fetchOrdersPage(query: String, status: String, offset: Int, limit: Int): List<OwnOrder> =
+        fetchOrdersPage(offset, limit)
+
     suspend fun fetchSummary(): OwnOrderSummary
 
     suspend fun createManualOrder(request: OwnManualOrderRequest): OwnManualOrderResult {
