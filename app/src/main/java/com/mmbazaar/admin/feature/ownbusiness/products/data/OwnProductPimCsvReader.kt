@@ -20,15 +20,12 @@ class OwnProductPimCsvReader {
         require(headers.size in 2..MAX_COLUMNS) { "CSV-তে ২–১০০টি column থাকতে হবে।" }
         require(headers.all(String::isNotBlank)) { "CSV header ফাঁকা রাখা যাবে না।" }
         require(headers.distinct().size == headers.size) { "CSV header duplicate পাওয়া গেছে।" }
-        require(headers.first().equals("product_id", ignoreCase = true)) {
-            "প্রথম column-এর নাম product_id হতে হবে।"
-        }
         val rows = records.drop(1).filter { row -> row.any(String::isNotBlank) }
         require(rows.isNotEmpty()) { "CSV-তে data row নেই।" }
         require(rows.size <= MAX_ROWS) { "এক batch-এ সর্বোচ্চ ১০০টি product row import করা যাবে।" }
         return ParsedCsv(
             headers = headers.mapIndexed { index, header ->
-                if (index == 0) "product_id" else header
+                header
             },
             rows = rows.mapIndexed { index, cells ->
                 require(cells.size == headers.size) {
