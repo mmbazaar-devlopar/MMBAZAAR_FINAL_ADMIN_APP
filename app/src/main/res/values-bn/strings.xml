@@ -2331,4 +2331,6 @@ SLA: %5$s • Escalation L%6$d • সংস্করণ %7$d
     <string name="own_procurement_ui_payable_event_adjustment">Payable সমন্বয়</string>
     <string name="own_procurement_ui_not_available">তথ্য নেই</string>
 
+    <string name="own_procurement_ui_payable_created_by">তৈরি করেছেন: %1$s</string>
+    <string name="own_procurement_ui_payable_updated_at">সর্বশেষ আপডেট: %1$s</string>
 </resources>
