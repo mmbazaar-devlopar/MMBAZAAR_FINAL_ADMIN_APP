@@ -3134,3 +3134,12 @@ Build/test/compile/lint/audit/check/verification/runtime execution নিষি�
 ### 102.4 Immediate next action
 
 পরবর্তী Agent সরাসরি Own Business-এর প্রথম dependency-ready retrofit task দিয়ে শুরু করবে। Supplier বা Reseller-এর কোনো feature task গ্রহণ করবে না, যতক্ষণ না আগের Business-এর gate পূরণ হয়েছে এবং এই ফাইলে স্পষ্টভাবে next phase unlock record করা হয়েছে।
+
+
+### 102.5 GitHub policy update record
+
+- `PROJECT_GUIDE.md` Section 15.4 এবং স্থায়ী resume rule sequential Own → Supplier → Reseller completion gate অনুযায়ী update হয়েছে।
+- **PROJECT_GUIDE commit:** `de2a5e4c159746e6138c8cdcbe36e4701fe08250`
+- **Progress/Handoff current update:** এই Section 102 এবং Section 101.3 handoff update-সহ বর্তমান commit।
+- **Application code:** এই governance batch-এ কোনো Kotlin/Supabase application code পরিবর্তন করা হয়নি।
+- **Validation:** কোনো build, compile, test, lint, audit, check, verification, CI/workflow বা runtime execution করা হয়নি।
