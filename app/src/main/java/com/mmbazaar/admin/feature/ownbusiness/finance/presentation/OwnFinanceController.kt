@@ -704,7 +704,7 @@ class OwnFinanceController(
         val payloadFingerprint = java.security.MessageDigest.getInstance("SHA-256")
             .digest(listOf(parsed.sourceSha256, settlementChannel, cleanProvider, cleanAccount, cleanName, "text/csv")
                 .joinToString("|").toByteArray(Charsets.UTF_8))
-            .joinToString("") { "%02x".format(it) }
+            .joinToString("") { "%02x".format(it.toInt() and 0xff) }
         val existingPending = pendingStatementImport
         val requestId = if (existingPending?.payloadFingerprint == payloadFingerprint) {
             existingPending.requestId
