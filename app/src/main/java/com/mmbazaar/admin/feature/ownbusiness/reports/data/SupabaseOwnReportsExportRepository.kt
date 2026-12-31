@@ -13,52 +13,49 @@ class SupabaseOwnReportsExportRepository(
     private val gateway: AuthenticatedSupabaseRestGateway
 ) : OwnReportsExportRepository {
 
-    override suspend fun recordExport(
+    override suspend fun createServerExport(
         requestId: String,
-        reportType: String,
         fromDate: String,
         toDate: String,
-        reason: String,
-        contentSha256: String,
-        csvRowCount: Int
+        reason: String
     ): OwnReportsExportAudit {
         require(UUID.fromString(requestId).toString() == requestId.lowercase())
-        require(reportType == REPORT_TYPE)
         require(fromDate.isNotBlank() && toDate.isNotBlank())
         require(reason.trim().length in 3..500)
-        require(contentSha256.matches(Regex("^[0-9a-f]{64}$")))
-        require(csvRowCount in 2..100)
         val response = gateway.executeAuthenticated(
             AuthenticatedSupabaseRequest(
                 method = "POST",
-                pathAndQuery = EXPORT_AUDIT_RPC,
+                pathAndQuery = SERVER_EXPORT_RPC,
                 body = JSONObject()
                     .put("p_request_id", requestId)
-                    .put("p_report_type", reportType)
                     .put("p_from_date", fromDate)
                     .put("p_to_date", toDate)
                     .put("p_reason", reason.trim())
-                    .put("p_content_sha256", contentSha256)
-                    .put("p_csv_row_count", csvRowCount)
                     .toString()
             )
         )
         if (response.statusCode !in 200..299) {
-            throw SupabaseHttpException(response.statusCode, "Own Reports export audit could not be recorded.")
+            throw SupabaseHttpException(response.statusCode, "Own Reports server export could not be generated.")
         }
         val root = JSONObject(response.body)
         val exportId = root.optString("export_id").trim()
-        if (exportId.isBlank()) throw IllegalStateException("Own Reports export audit response is incomplete.")
+        val csv = root.optString("csv_content")
+        val hash = root.optString("content_sha256")
+        val rowCount = root.optInt("csv_row_count")
+        if (exportId.isBlank() || csv.isBlank() || !hash.matches(Regex("^[0-9a-f]{64}$")) || rowCount !in 2..100) {
+            throw IllegalStateException("Own Reports server export response is incomplete.")
+        }
         return OwnReportsExportAudit(
             exportId = exportId,
-            reportType = reportType,
+            reportType = "own_operational_summary",
             fromDate = fromDate,
             toDate = toDate,
             reason = reason.trim(),
-            contentSha256 = contentSha256,
-            csvRowCount = csvRowCount,
+            contentSha256 = hash,
+            csvRowCount = rowCount,
             actorId = "",
-            createdAt = root.optString("created_at")
+            createdAt = root.optString("created_at"),
+            csvContent = csv
         )
     }
 
@@ -101,7 +98,7 @@ class SupabaseOwnReportsExportRepository(
 
     private companion object {
         const val REPORT_TYPE = "own_operational_summary"
-        const val EXPORT_AUDIT_RPC = "/rest/v1/rpc/admin_create_own_reports_export_audit"
+        const val SERVER_EXPORT_RPC = "/rest/v1/rpc/admin_generate_own_reports_csv_export"
         const val EXPORT_HISTORY_RPC = "/rest/v1/rpc/admin_list_own_reports_export_events"
     }
 }
