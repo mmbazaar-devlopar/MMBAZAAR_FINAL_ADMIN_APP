@@ -2287,5 +2287,21 @@ Actor: %4$s</string>
     <string name="own_accounting_journal_event_reversed">Journal reversed</string>
     <string name="own_accounting_journal_event_unknown">Other journal event: %1$s</string>
 
+
+    <string name="own_accounting_journal_source_heading">Source reference</string>
+    <string name="own_accounting_journal_source_linked">Source record linked</string>
+    <string name="own_accounting_journal_source_missing">No source record is linked to this journal. Treat it as manually entered or historical until evidence is available.</string>
+    <string name="own_accounting_journal_source_unresolved">A source reference is recorded, but this screen has no supported resolver for its type.</string>
+    <string name="own_accounting_journal_source_type">Source type: %1$s</string>
+    <string name="own_accounting_journal_source_id">Source ID: %1$s</string>
+    <string name="own_accounting_journal_source_record">Source record: %1$s</string>
+    <string name="own_accounting_journal_source_record_status">Source status: %1$s</string>
+    <string name="own_accounting_journal_source_amount">Source amount: ৳ %1$s</string>
+    <string name="own_accounting_journal_source_date">Source date: %1$s</string>
+    <string name="own_accounting_journal_open_expense">Open linked expense history</string>
+    <string name="own_accounting_journal_related_heading">Related journals</string>
+    <string name="own_accounting_journal_related_original">Original journal</string>
+    <string name="own_accounting_journal_related_reversal">Reversal journal</string>
+    <string name="own_accounting_journal_open_related">Open related journal detail</string>
+    <string name="own_accounting_journal_event_related">Open related journal: %1$s</string>
 </resources>
-    <string name="own_inventory_reconciliation_status_unlinked_grn">Accepted GRN receipt line has no linked inventory purchase ledger event</string>
