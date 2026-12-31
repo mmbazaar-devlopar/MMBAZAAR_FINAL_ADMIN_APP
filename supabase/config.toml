@@ -1,0 +1,7 @@
+# Publicly callable only with application-level cryptographic authentication.
+[functions.own-product-media-scan-callback]
+verify_jwt = false
+
+# Scheduler/worker secret is validated inside the Edge Function.
+[functions.own-product-pim-recompute-worker]
+verify_jwt = false
