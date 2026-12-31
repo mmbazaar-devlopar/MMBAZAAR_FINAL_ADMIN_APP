@@ -414,6 +414,12 @@ class OwnBusinessWorkspaceActivity : ScopedPreferencesActivity() {
                 productPimController.saveValues(values)
             override fun onSaveTemplate(value: com.mmbazaar.admin.feature.ownbusiness.products.domain.OwnProductAttributeTemplate) =
                 productPimController.saveTemplate(value)
+            override fun onSelectTemplateCategory(categoryId: String) =
+                productPimController.loadTemplateCategory(categoryId)
+            override fun onPreviewTemplateImpact(categoryId: String, requiredIds: List<String>) =
+                productPimController.previewTemplateImpact(categoryId, requiredIds)
+            override fun onLoadIncompleteProducts(categoryId: String, search: String, append: Boolean) =
+                productPimController.loadIncompleteProducts(categoryId, search, append)
             override fun onSaveMedia(value: OwnProductMedia) =
                 productPimController.saveMedia(value)
             override fun onOpenAsset(assetId: String) {
