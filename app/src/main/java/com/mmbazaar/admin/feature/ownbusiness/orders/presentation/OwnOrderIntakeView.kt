@@ -13,6 +13,7 @@ import android.widget.LinearLayout
 import android.widget.ScrollView
 import android.widget.Spinner
 import android.widget.TextView
+import com.mmbazaar.admin.R
 import com.mmbazaar.admin.core.design.AdminDesignTokens
 import java.text.NumberFormat
 import java.util.Locale
@@ -44,37 +45,37 @@ class OwnOrderIntakeView(
     }
     private val status = text("", 12f, MUTED)
     private val productSpinner = Spinner(context)
-    private val quantityInput = input("Quantity", InputType.TYPE_CLASS_NUMBER)
+    private val quantityInput = input(context.getString(R.string.own_order_intake_quantity_hint), InputType.TYPE_CLASS_NUMBER)
     private val lineContainer = LinearLayout(context).apply { orientation = LinearLayout.VERTICAL }
-    private val subtotal = text("Preview subtotal: ৳0.00", 17f, INK, true)
+    private val subtotal = text(context.getString(R.string.own_order_intake_preview_subtotal, "৳0.00"), 17f, INK, true)
     private val error = text("", 13f, DANGER)
     private val result = text("", 14f, SUCCESS, true)
-    private val customerName = input("গ্রাহকের নাম", InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_FLAG_CAP_WORDS)
-    private val phone = input("ফোন নম্বর", InputType.TYPE_CLASS_PHONE)
-    private val address = input("সম্পূর্ণ ডেলিভারি ঠিকানা", InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_FLAG_MULTI_LINE)
-    private val notes = input("অর্ডার নোট (ঐচ্ছিক)", InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_FLAG_MULTI_LINE)
+    private val customerName = input(context.getString(R.string.own_order_intake_customer_name), InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_FLAG_CAP_WORDS)
+    private val phone = input(context.getString(R.string.own_order_intake_phone), InputType.TYPE_CLASS_PHONE)
+    private val address = input(context.getString(R.string.own_order_intake_address), InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_FLAG_MULTI_LINE)
+    private val notes = input(context.getString(R.string.own_order_intake_notes), InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_FLAG_MULTI_LINE)
     private val paymentSpinner = Spinner(context)
-    private val addLineButton = button("পণ্য অর্ডারে যোগ করুন") { addSelectedLine() }
-    private val submitButton = button("অর্ডার তৈরি করুন") { submit() }
+    private val addLineButton = button(context.getString(R.string.own_order_intake_add_line)) { addSelectedLine() }
+    private val submitButton = button(context.getString(R.string.own_order_intake_submit)) { submit() }
     private var currentState = OwnOrderIntakeState()
 
     init {
         isFillViewport = true
-        content.addView(text("OWN BUSINESS  /  ORDER INTAKE", 11f, BRAND, true))
-        content.addView(text("নতুন নিজস্ব অর্ডার", 26f, INK, true), spaced())
+        content.addView(text(context.getString(R.string.own_order_intake_header), 11f, BRAND, true))
+        content.addView(text(context.getString(R.string.own_order_intake_title), 26f, INK, true), spaced())
         content.addView(text(
             "শুধু সক্রিয় Own Business catalogue থেকে পণ্য নির্বাচন করা যাবে। মূল্য server-side canonical product price থেকে snapshot হবে।",
             13f, MUTED
         ), spaced())
         content.addView(status, spaced())
-        content.addView(button("ক্যাটালগ আবার লোড করুন") { actions.loadProducts() }, spaced())
-        section("১. গ্রাহকের তথ্য")
-        field("গ্রাহকের নাম", customerName)
-        field("ফোন নম্বর", phone)
-        field("ডেলিভারি ঠিকানা", address)
-        field("অর্ডার নোট", notes)
-        section("২. অর্ডারের পণ্য")
-        content.addView(text("Own catalogue product", 12f, MUTED, true), spaced())
+        content.addView(button(context.getString(R.string.own_order_intake_reload_catalogue)) { actions.loadProducts() }, spaced())
+        section(context.getString(R.string.own_order_intake_customer_section))
+        field(context.getString(R.string.own_order_intake_customer_name), customerName)
+        field(context.getString(R.string.own_order_intake_phone), phone)
+        field(context.getString(R.string.own_order_intake_address), address)
+        field(context.getString(R.string.own_order_intake_notes), notes)
+        section(context.getString(R.string.own_order_intake_products_section))
+        content.addView(text(context.getString(R.string.own_order_intake_product_label), 12f, MUTED, true), spaced())
         content.addView(productSpinner, spaced())
         content.addView(quantityInput, spaced())
         content.addView(addLineButton, spaced())
@@ -84,8 +85,8 @@ class OwnOrderIntakeView(
             "এটি preview মাত্র। Backend নিজস্ব পণ্যের বর্তমান selling price দিয়ে মোট পুনর্গণনা করবে। Discount, tax ও delivery charge এখানে শূন্য; কোনো অঘোষিত formula প্রয়োগ হয় না।",
             11f, MUTED
         ), spaced())
-        section("৩. পেমেন্ট নির্দেশনা")
-        content.addView(text("Customer payment method (record only)", 12f, MUTED, true), spaced())
+        section(context.getString(R.string.own_order_intake_payment_section))
+        content.addView(text(context.getString(R.string.own_order_intake_payment_method), 12f, MUTED, true), spaced())
         paymentSpinner.adapter = ArrayAdapter(
             context,
             android.R.layout.simple_spinner_dropdown_item,
@@ -95,7 +96,7 @@ class OwnOrderIntakeView(
         content.addView(error, spaced())
         content.addView(result, spaced())
         content.addView(submitButton, spaced())
-        content.addView(button("বাতিল করে অর্ডার তালিকায় ফিরুন") { actions.cancel() }, spaced())
+        content.addView(button(context.getString(R.string.own_order_intake_cancel)) { actions.cancel() }, spaced())
         addView(content)
         quantityInput.setText("1")
         actions.loadProducts()
@@ -123,7 +124,7 @@ class OwnOrderIntakeView(
         addLineButton.isEnabled = productSpinner.isEnabled
         lineContainer.removeAllViews()
         if (state.lines.isEmpty()) {
-            lineContainer.addView(text("এখনও কোনো পণ্য যোগ করা হয়নি।", 12f, MUTED))
+            lineContainer.addView(text(context.getString(R.string.own_order_intake_empty_lines), 12f, MUTED))
         } else {
             state.lines.forEach { line ->
                 val product = state.products.firstOrNull { it.id == line.productId }
@@ -137,7 +138,7 @@ class OwnOrderIntakeView(
                     "${product?.title ?: line.productId}\n${line.quantity} × ${product?.let { money(it.sellingPrice) } ?: "—"}",
                     13f, INK, true
                 ), LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f))
-                row.addView(button("বাদ দিন") { actions.removeLine(line.productId) }.apply {
+                row.addView(button(context.getString(R.string.own_order_intake_remove_line)) { actions.removeLine(line.productId) }.apply {
                     isEnabled = !state.submitting && state.result == null
                 })
                 lineContainer.addView(row, spaced())
