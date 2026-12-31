@@ -228,10 +228,16 @@ class OwnAccountingView(context: Context, private val actions: Actions) : Scroll
             card.addView(label(context.getString(R.string.own_accounting_journal_source_heading), 14f, INK, true), spaced())
             val sourceStatusText = when (source.status) {
                 "linked" -> context.getString(R.string.own_accounting_journal_source_linked)
+                "not_provided" -> context.getString(R.string.own_accounting_journal_source_not_provided)
+                "missing_record" -> context.getString(R.string.own_accounting_journal_source_missing_record)
                 "unresolved" -> context.getString(R.string.own_accounting_journal_source_unresolved)
-                else -> context.getString(R.string.own_accounting_journal_source_missing)
+                else -> context.getString(R.string.own_accounting_journal_source_missing_record)
             }
-            card.addView(label(sourceStatusText, 11f, if (source.status == "linked") MUTED else DANGER))
+            val sourceStatusColor = when (source.status) {
+                "linked", "not_provided" -> MUTED
+                else -> DANGER
+            }
+            card.addView(label(sourceStatusText, 11f, sourceStatusColor))
             if (source.sourceType.isNotBlank()) {
                 card.addView(label(context.getString(R.string.own_accounting_journal_source_type, source.sourceType), 11f, MUTED))
             }
