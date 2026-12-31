@@ -2137,4 +2137,21 @@ Actor: %4$s</string>
     <string name="own_reports_filter_critical">Critical</string>
     <string name="own_reports_filter_warning">Warning</string>
     <string name="own_nav_critical_cleanup_alerts">Critical cleanup alerts</string>
+    <string name="own_reports_cleanup_health_healthy">Healthy</string>
+    <string name="own_reports_cleanup_health_stale">Stale</string>
+    <string name="own_reports_cleanup_health_failed">Failed</string>
+    <string name="own_reports_cleanup_health_never_run">Never run</string>
+    <string name="own_reports_cleanup_health_unknown">Unknown health status (%1$s)</string>
+    <string name="own_reports_cleanup_severity_critical">Critical</string>
+    <string name="own_reports_cleanup_severity_warning">Warning</string>
+    <string name="own_reports_cleanup_severity_unknown">Unknown severity (%1$s)</string>
+    <string name="own_reports_cleanup_alert_type_failed">Cleanup worker failed</string>
+    <string name="own_reports_cleanup_alert_type_stale">Cleanup worker stale</string>
+    <string name="own_reports_cleanup_alert_type_unknown">Unknown alert type (%1$s)</string>
+    <string name="own_reports_cleanup_run_status_completed">Completed</string>
+    <string name="own_reports_cleanup_run_status_failed">Failed</string>
+    <string name="own_reports_cleanup_run_status_unknown">Unknown run status (%1$s)</string>
+    <string name="own_reports_cleanup_run_source_scheduled">Scheduled worker</string>
+    <string name="own_reports_cleanup_run_source_service_role">Service role</string>
+    <string name="own_reports_cleanup_run_source_unknown">Unknown run source (%1$s)</string>
 </resources>
