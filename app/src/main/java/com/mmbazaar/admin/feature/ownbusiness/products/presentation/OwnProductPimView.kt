@@ -501,6 +501,41 @@ class OwnProductPimView(
                         "own-pim-import-${job.id.take(12)}-results.csv", csv
                     )
                 }, spaced())
+                csvJobEventsView.addView(button("Full import audit export • mapping + before/after + events") {
+                    val headers = listOf(
+                        "record_type", "job_id", "job_status", "mapping_snapshot",
+                        "row_number", "product_id", "row_status", "identity_status",
+                        "identity_match_type", "identity_candidates", "before_values", "after_values",
+                        "compensation_status", "compensated_at", "event_type", "event_timestamp", "event_details"
+                    )
+                    val records = mutableListOf<List<String>>()
+                    records += listOf(
+                        "job", job.id, job.status, job.mappingSnapshot.toString(),
+                        "", "", "", "", "", "", "", "", "", "", "", "", "archive=${job.archivedAt.orEmpty()} reason=${job.archiveReason.orEmpty()}"
+                    )
+                    state.csvJobRows.forEach { row ->
+                        records += listOf(
+                            "row", job.id, job.status, job.mappingSnapshot.toString(),
+                            row.rowNumber.toString(), row.productId.orEmpty(), row.status,
+                            row.identityStatus.orEmpty(), row.identityMatchType.orEmpty(),
+                            row.identityCandidateProductIds.joinToString("|"), row.beforeValuesJson,
+                            row.afterValuesJson, row.compensationStatus, row.compensatedAt.orEmpty(),
+                            "", "", row.errors.joinToString(" | ")
+                        )
+                    }
+                    state.csvJobEvents.forEach { event ->
+                        records += listOf(
+                            "event", job.id, job.status, job.mappingSnapshot.toString(),
+                            "", "", "", "", "", "", "", "", "", "", event.eventType,
+                            event.occurredAt, event.detailsJson
+                        )
+                    }
+                    val csv = (headers.joinToString(",") { csvCell(it) } + "\n" +
+                        records.joinToString("\n") { record -> record.joinToString(",") { csvCell(it) } })
+                    actions.onExportCsvImportReport(
+                        "own-pim-import-${job.id.take(12)}-audit.csv", csv
+                    )
+                }, spaced())
             }
         }
         csvImportJobsView.removeAllViews()
