@@ -73,22 +73,22 @@ class SupplierManagementActivity : ScopedPreferencesActivity() {
     }
 
     private fun buildScreen() {
-        window.statusBarColor = AdminDesignTokens.light.canvas
-        window.navigationBarColor = AdminDesignTokens.light.canvas
+        window.statusBarColor = scopedPalette.canvas
+        window.navigationBarColor = scopedPalette.canvas
         val root = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
-            setBackgroundColor(AdminDesignTokens.light.canvas)
+            setBackgroundColor(scopedPalette.canvas)
         }
         root.addView(SupplierBusinessNavigation.header(this, "সাপ্লায়ার ব্যবস্থাপনা"))
         val header = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
             setPadding(dp(16), dp(12), dp(16), dp(8))
-            setBackgroundColor(AdminDesignTokens.light.surface)
+            setBackgroundColor(scopedPalette.surface)
         }
         overview = TextView(this).apply {
             text = "Supplier operational overview লোড হচ্ছে…"
             textSize = 12f
-            setTextColor(AdminDesignTokens.light.textSecondary)
+            setTextColor(scopedPalette.textSecondary)
             setPadding(0, dp(5), 0, dp(7))
         }
         header.addView(overview)
@@ -135,7 +135,7 @@ class SupplierManagementActivity : ScopedPreferencesActivity() {
         notice = TextView(this).apply {
             text = "Supplier profile & connection"
             textSize = 12f
-            setTextColor(AdminDesignTokens.light.textSecondary)
+            setTextColor(scopedPalette.textSecondary)
             setPadding(dp(16), dp(8), dp(16), dp(8))
         }
         body = LinearLayout(this).apply {
