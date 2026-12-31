@@ -47,6 +47,7 @@ class OwnProcurementView(
     private val status = TextView(context)
     private val metrics = LinearLayout(context).apply { orientation = LinearLayout.VERTICAL }
     private val vendors = LinearLayout(context).apply { orientation = LinearLayout.VERTICAL }
+    private val details = LinearLayout(context).apply { orientation = LinearLayout.VERTICAL }
     private var products: List<OwnProduct> = emptyList()
 
     init {
@@ -62,6 +63,7 @@ class OwnProcurementView(
         content.addView(metrics, spaced())
         content.addView(label("Own Business Vendors", 19f, INK, true), spaced())
         content.addView(vendors, spaced())
+        content.addView(details, spaced())
         content.addView(button("সাধারণ Purchase Ledger-এ ফিরে যান") { actions.backToPurchases() }, spaced())
         addView(content)
     }
@@ -79,6 +81,7 @@ class OwnProcurementView(
         status.setTextColor(if (state.error != null || state.permissionDenied) DANGER else MUTED)
         metrics.removeAllViews()
         vendors.removeAllViews()
+        details.removeAllViews()
         val overview = state.overview
         if (overview != null) {
             metric("Active vendors", overview.activeVendorCount.toString())
@@ -110,6 +113,64 @@ class OwnProcurementView(
             }
         }
     }
+
+        state.requisitionDetail?.let { requisition ->
+            val panel = card()
+            panel.addView(label("Requisition ${requisition.requisitionNumber} • ${requisition.status}", 15f, INK, true))
+            panel.addView(label(requisition.reason, 12f, MUTED))
+            requisition.items.forEach { line ->
+                panel.addView(label(
+                    "${line.productTitle} • Requested ${line.requestedQuantity}" +
+                        (line.approvedQuantity?.let { " • Approved $it" } ?: ""),
+                    12f, MUTED
+                ))
+            }
+            details.addView(panel, spaced())
+        }
+        state.quotations.forEach { quotation ->
+            val panel = card()
+            panel.addView(label("${quotation.vendorName} • ${quotation.quotationNumber}", 14f, INK, true))
+            panel.addView(label(
+                "Total ৳ ${quotation.totalAmount.toPlainString()} • Delivery ${quotation.deliveryDays} days • ${quotation.status}",
+                12f, MUTED
+            ))
+            details.addView(panel, spaced())
+        }
+        state.purchaseOrderDetail?.let { po ->
+            val panel = card()
+            panel.addView(label("Purchase Order ${po.purchaseOrderNumber} • ${po.status}", 15f, INK, true))
+            panel.addView(label("Vendor: ${po.vendorName} • Subtotal ৳ ${po.subtotal.toPlainString()}", 12f, MUTED))
+            po.items.forEach { line ->
+                panel.addView(label(
+                    "${line.productTitle} • Ordered ${line.orderedQuantity} • Received ${line.receivedQuantity} • Outstanding ${line.outstandingQuantity}",
+                    12f, MUTED
+                ))
+            }
+            details.addView(panel, spaced())
+        }
+        state.goodsReceiptDetail?.let { grn ->
+            val panel = card()
+            panel.addView(label("GRN ${grn.grnNumber} • ${grn.status}", 15f, INK, true))
+            grn.items.forEach { line ->
+                panel.addView(label(
+                    "${line.productTitle} • Received ${line.receivedQuantity} • Accepted ${line.acceptedQuantity} • Rejected ${line.rejectedQuantity} • ${line.inspectionStatus}",
+                    12f, MUTED
+                ))
+            }
+            details.addView(panel, spaced())
+        }
+        state.supplierInvoiceDetail?.let { invoice ->
+            val panel = card()
+            panel.addView(label("Invoice ${invoice.invoiceNumber} • ${invoice.status}", 15f, INK, true))
+            panel.addView(label("Vendor: ${invoice.vendorName} • Total ৳ ${invoice.totalAmount.toPlainString()}", 12f, MUTED))
+            invoice.items.forEach { line ->
+                panel.addView(label(
+                    "${line.productTitle} • Qty ${line.quantity} • ৳ ${line.unitCost.toPlainString()}",
+                    12f, MUTED
+                ))
+            }
+            details.addView(panel, spaced())
+        }
 
     private fun showVendorDialog() {
         val legal = input("Legal vendor name")
