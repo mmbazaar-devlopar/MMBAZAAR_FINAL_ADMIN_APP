@@ -39,10 +39,9 @@ class SupabaseOwnReportsExportRepository(
         }
         val root = JSONObject(response.body)
         val exportId = root.optString("export_id").trim()
-        val csv = root.optString("csv_content")
         val hash = root.optString("content_sha256")
         val rowCount = root.optInt("csv_row_count")
-        if (exportId.isBlank() || csv.isBlank() || !hash.matches(Regex("^[0-9a-f]{64}$")) || rowCount !in 2..100) {
+        if (exportId.isBlank() || !hash.matches(Regex("^[0-9a-f]{64}$")) || rowCount !in 2..100) {
             throw IllegalStateException("Own Reports server export response is incomplete.")
         }
         return OwnReportsExportAudit(
@@ -54,9 +53,28 @@ class SupabaseOwnReportsExportRepository(
             contentSha256 = hash,
             csvRowCount = rowCount,
             actorId = "",
-            createdAt = root.optString("created_at"),
-            csvContent = csv
+            createdAt = root.optString("created_at")
         )
+    }
+
+    override suspend fun createSignedDownload(exportId: String): String {
+        require(exportId.isNotBlank())
+        val response = gateway.executeAuthenticated(
+            AuthenticatedSupabaseRequest(
+                method = "POST",
+                pathAndQuery = SIGNED_DOWNLOAD_FUNCTION,
+                body = JSONObject().put("export_id", exportId).toString()
+            )
+        )
+        if (response.statusCode !in 200..299) {
+            throw SupabaseHttpException(response.statusCode, "Own Reports signed download could not be prepared.")
+        }
+        val root = JSONObject(response.body)
+        val url = root.optString("signed_url").trim()
+        if (!url.startsWith("https://")) {
+            throw IllegalStateException("Own Reports signed download URL is invalid.")
+        }
+        return url
     }
 
     override suspend fun fetchHistory(limit: Int): List<OwnReportsExportAudit> {
@@ -100,5 +118,6 @@ class SupabaseOwnReportsExportRepository(
         const val REPORT_TYPE = "own_operational_summary"
         const val SERVER_EXPORT_RPC = "/rest/v1/rpc/admin_generate_own_reports_csv_export"
         const val EXPORT_HISTORY_RPC = "/rest/v1/rpc/admin_list_own_reports_export_events"
+        const val SIGNED_DOWNLOAD_FUNCTION = "/functions/v1/own-reports-export-download"
     }
 }
