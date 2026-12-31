@@ -2019,4 +2019,24 @@ Actor: %4$s</string>
     <string name="own_reports_source_expenses">Expenses</string>
     <string name="own_reports_source_collections">Collections</string>
     <string name="own_reports_source_delivery">Delivery costs</string>
+    <string name="own_reports_inventory_movement_count">Inventory movements: %1$d</string>
+    <string name="own_reports_inventory_movement_units">Units moved (absolute): %1$d</string>
+    <string name="own_reports_movement_types">Inventory movement types</string>
+    <string name="own_reports_support_title">Customer support SLA</string>
+    <string name="own_reports_support_count">Support tickets: %1$d</string>
+    <string name="own_reports_support_open">Open tickets: %1$d</string>
+    <string name="own_reports_support_resolved">Resolved tickets: %1$d</string>
+    <string name="own_reports_support_overdue">Overdue open tickets: %1$d</string>
+    <string name="own_reports_feedback_title">Customer feedback summary</string>
+    <string name="own_reports_feedback_count">Feedback records: %1$d</string>
+    <string name="own_reports_feedback_approved">Approved feedback: %1$d</string>
+    <string name="own_reports_feedback_pending">Pending feedback: %1$d</string>
+    <string name="own_reports_feedback_average">Average approved rating: %1$s / 5</string>
+    <string name="own_reports_feedback_no_rating">No approved feedback rating in this period.</string>
+    <string name="own_reports_source_movements">Inventory movements</string>
+    <string name="own_reports_source_tickets">Support tickets</string>
+    <string name="own_reports_source_feedback">Feedback</string>
+    <string name="own_reports_status_all">All</string>
+    <string name="own_reports_status_open">Open</string>
+    <string name="own_reports_status_resolved">Resolved</string>
 </resources>
