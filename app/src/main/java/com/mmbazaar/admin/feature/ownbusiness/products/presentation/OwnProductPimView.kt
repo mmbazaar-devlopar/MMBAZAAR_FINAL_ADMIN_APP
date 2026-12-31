@@ -55,6 +55,7 @@ class OwnProductPimView(
     private val templateCategoryId = field("Template category ID").apply { visibility = View.GONE }
     private val templateCategorySpinner = Spinner(context)
     private val templateAttributeChoices = LinearLayout(context).apply { orientation = LinearLayout.VERTICAL }
+    private val templateLifecycleActions = LinearLayout(context).apply { orientation = LinearLayout.VERTICAL }
     private val incompleteSearch = field("অসম্পূর্ণ পণ্য খুঁজুন")
     private val incompleteList = LinearLayout(context).apply { orientation = LinearLayout.VERTICAL }
     private val templateName = field("Template name")
@@ -103,6 +104,7 @@ class OwnProductPimView(
         content.addView(templateRequiredIds, spaced())
         content.addView(button("Impact preview") { previewTemplateImpact() }, spaced())
         content.addView(button("Category template সংরক্ষণ") { saveTemplate() }, spaced())
+        content.addView(templateLifecycleActions, spaced())
         content.addView(label("Completeness score", 15f, AdminDesignTokens.light.textPrimary, true), spaced())
         content.addView(incompleteSearch, spaced())
         content.addView(button("অসম্পূর্ণ Own products দেখুন") { loadIncomplete(false) }, spaced())
@@ -255,8 +257,9 @@ class OwnProductPimView(
             val checkbox = templateAttributeChoices.getChildAt(index) as? CheckBox
             if (checkbox != null) checkbox.isChecked = definition.id in selectedTemplateAttributeIds
         }
+        templateLifecycleActions.removeAllViews()
         editingTemplate?.let { template ->
-            content.addView(button(if (template.active) "Template archive করুন" else "Template restore করুন") {
+            templateLifecycleActions.addView(button(if (template.active) "Template archive করুন" else "Template restore করুন") {
                 actions.onSaveTemplate(template.copy(active = !template.active))
             }, spaced())
         }
