@@ -27,8 +27,9 @@ data class OwnProductVariantHistoryEntry(
     val productId: String,
     val version: Int,
     val eventType: String,
-    val beforeState: Map<String, Any?>?,
-    val afterState: Map<String, Any?>,
+    val beforeState: Map<String, String>?,
+    val afterState: Map<String, String>,
+    val actorId: String?,
     val occurredAt: String
 )
 
