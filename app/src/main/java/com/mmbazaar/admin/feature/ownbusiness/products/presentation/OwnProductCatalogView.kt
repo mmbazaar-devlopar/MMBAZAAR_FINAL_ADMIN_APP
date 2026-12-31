@@ -40,6 +40,7 @@ class OwnProductCatalogView(
         fun onCreate()
         fun onEdit(productId: String)
         fun onManageVariants(productId: String)
+        fun onManagePim(productId: String)
         fun onSetActive(productId: String, active: Boolean)
         fun onDraftChanged(draft: OwnProductDraft)
         fun onSelectImage()
@@ -209,6 +210,7 @@ class OwnProductCatalogView(
                 )
                 card.addView(row, spaced())
                 card.addView(button("SKU ও ভ্যারিয়েন্ট পরিচালনা") { actions.onManageVariants(product.id) }, spaced())
+                card.addView(button("Attributes ও Media পরিচালনা") { actions.onManagePim(product.id) }, spaced())
                 products.addView(card, spaced())
             }
         }
