@@ -183,10 +183,26 @@ class SupabaseOwnAccountingRepository(
                 ))
             }
         }
+        val eventRows = row.optJSONArray("events") ?: JSONArray()
+        val events = buildList {
+            for (i in 0 until eventRows.length()) {
+                val item = eventRows.optJSONObject(i) ?: continue
+                val eventId = item.optString("id").trim()
+                val eventType = item.optString("event_type").trim()
+                if (eventId.isBlank() || eventType.isBlank()) continue
+                add(OwnJournalEvent(
+                    id = eventId,
+                    eventType = eventType,
+                    actorId = if (item.isNull("actor_id")) "" else item.optString("actor_id").trim(),
+                    reason = item.optString("reason").trim(),
+                    occurredAt = item.optString("created_at").trim()
+                ))
+            }
+        }
         return OwnJournalDetail(
             row.optString("id"), row.optString("journal_no"), row.optString("period_id"),
             row.optString("journal_date"), row.optString("description"), row.optString("status"),
-            decimal(row, "total_debit"), decimal(row, "total_credit"), lines
+            decimal(row, "total_debit"), decimal(row, "total_credit"), lines, events
         )
     }
 
