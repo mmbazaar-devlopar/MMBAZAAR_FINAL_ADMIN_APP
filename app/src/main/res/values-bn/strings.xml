@@ -2172,4 +2172,7 @@ SLA: %5$s • Escalation L%6$d • সংস্করণ %7$d
     <string name="own_reports_cleanup_alert_run_status_filter">সংশ্লিষ্ট cleanup run-এর অবস্থা</string>
     <string name="own_reports_filter_completed">সম্পন্ন</string>
     <string name="own_reports_filter_failed">ব্যর্থ</string>
+    <string name="own_reports_cleanup_alert_ack_reason_label">Acknowledgement-এর কারণ</string>
+    <string name="own_reports_cleanup_alert_ack_reason_counter">%1$d / %2$d অক্ষর</string>
+    <string name="own_reports_cleanup_alert_ack_saved">Cleanup alert acknowledgement সংরক্ষিত হয়েছে।</string>
 </resources>
