@@ -9,6 +9,7 @@ import com.mmbazaar.admin.feature.ownbusiness.orders.domain.OwnOrderBulkOperatio
 import com.mmbazaar.admin.feature.ownbusiness.orders.domain.OwnOrderSavedView
 import com.mmbazaar.admin.feature.ownbusiness.orders.domain.OwnOrderAttachment
 import com.mmbazaar.admin.feature.ownbusiness.orders.domain.OwnOrderAttachmentDownload
+import com.mmbazaar.admin.feature.ownbusiness.orders.domain.OwnOrderDeliveryException
 import com.mmbazaar.admin.feature.ownbusiness.orders.domain.OwnOrderFilter
 import com.mmbazaar.admin.feature.ownbusiness.orders.domain.OwnOrderRepository
 import com.mmbazaar.admin.feature.ownbusiness.orders.domain.OwnOrderStockOperation
@@ -72,6 +73,13 @@ data class OwnOrdersState(
     val attachmentDownloadErrors: Map<String, String> = emptyMap(),
     val exportLoading: Boolean = false,
     val exportError: String? = null,
+    val deliveryExceptions: List<OwnOrderDeliveryException> = emptyList(),
+    val deliveryExceptionQuery: String = "",
+    val deliveryExceptionOutcome: String = "all",
+    val deliveryExceptionLoading: Boolean = false,
+    val deliveryExceptionTotalCount: Int = 0,
+    val deliveryExceptionHasMore: Boolean = false,
+    val deliveryExceptionError: String? = null,
     val stockOperationOrderId: String? = null,
     val stockOperationMessage: String? = null,
     val stockOperationError: String? = null,
@@ -162,6 +170,7 @@ class OwnOrdersController(
                 loadOrderSlaQueue(mutableState.value.slaQueueFilter)
                 loadSavedOrderViews()
                 loadBulkOperationHistory()
+                loadDeliveryExceptions()
             } catch (cancelled: CancellationException) {
                 mutableState.value = mutableState.value.copy(loading = false)
                 throw cancelled
@@ -973,6 +982,65 @@ class OwnOrdersController(
                 mutableState.value = mutableState.value.copy(
                     attachmentDownloadErrors = mutableState.value.attachmentDownloadErrors +
                         (attachmentId to (failure.message ?: "Order evidence download হয়নি।"))
+                )
+            }
+        }
+    }
+
+    fun loadDeliveryExceptions(query: String = mutableState.value.deliveryExceptionQuery, outcome: String = mutableState.value.deliveryExceptionOutcome) {
+        if (mutableState.value.deliveryExceptionLoading) return
+        nextDeliveryExceptionOffset = 0
+        mutableState.value = mutableState.value.copy(
+            deliveryExceptionLoading = true, deliveryExceptionQuery = query,
+            deliveryExceptionOutcome = outcome, deliveryExceptions = emptyList(),
+            deliveryExceptionError = null
+        )
+        scope.launch {
+            try {
+                val page = repository.fetchDeliveryExceptions(query, outcome, 0, PAGE_SIZE)
+                nextDeliveryExceptionOffset = page.rows.size
+                mutableState.value = mutableState.value.copy(
+                    deliveryExceptionLoading = false, deliveryExceptions = page.rows,
+                    deliveryExceptionTotalCount = page.totalCount,
+                    deliveryExceptionHasMore = page.rows.size < page.totalCount
+                )
+            } catch (cancelled: CancellationException) {
+                mutableState.value = mutableState.value.copy(deliveryExceptionLoading = false)
+                throw cancelled
+            } catch (failure: Exception) {
+                mutableState.value = mutableState.value.copy(
+                    deliveryExceptionLoading = false,
+                    deliveryExceptionError = failure.message ?: "Delivery exception queue লোড হয়নি।"
+                )
+            }
+        }
+    }
+
+    fun loadMoreDeliveryExceptions() {
+        val current = mutableState.value
+        if (current.deliveryExceptionLoading || !current.deliveryExceptionHasMore) return
+        mutableState.value = current.copy(deliveryExceptionLoading = true, deliveryExceptionError = null)
+        val offset = nextDeliveryExceptionOffset
+        scope.launch {
+            try {
+                val page = repository.fetchDeliveryExceptions(
+                    current.deliveryExceptionQuery, current.deliveryExceptionOutcome, offset, PAGE_SIZE
+                )
+                val latest = mutableState.value
+                val merged = (latest.deliveryExceptions + page.rows).distinctBy { it.shipmentId }
+                nextDeliveryExceptionOffset = offset + page.rows.size
+                mutableState.value = latest.copy(
+                    deliveryExceptionLoading = false, deliveryExceptions = merged,
+                    deliveryExceptionTotalCount = page.totalCount,
+                    deliveryExceptionHasMore = merged.size < page.totalCount
+                )
+            } catch (cancelled: CancellationException) {
+                mutableState.value = mutableState.value.copy(deliveryExceptionLoading = false)
+                throw cancelled
+            } catch (failure: Exception) {
+                mutableState.value = mutableState.value.copy(
+                    deliveryExceptionLoading = false,
+                    deliveryExceptionError = failure.message ?: "আরও delivery exception লোড হয়নি।"
                 )
             }
         }
