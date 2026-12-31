@@ -187,7 +187,14 @@ class SupabaseOwnProductRepository(
                 val row = valuesJson.getJSONObject(i)
                 add(OwnProductAttributeValue(
                     attributeId = row.optString("attribute_id"),
-                    value = row.opt("value")?.toString().orEmpty(),
+                    value = when (val raw = row.opt("value")) {
+                        is String -> raw
+                        is JSONArray -> buildList {
+                            for (index in 0 until raw.length()) add(raw.optString(index))
+                        }.joinToString(", ")
+                        null, org.json.JSONObject.NULL -> ""
+                        else -> raw.toString()
+                    },
                     version = row.optInt("version")
                 ))
             }
