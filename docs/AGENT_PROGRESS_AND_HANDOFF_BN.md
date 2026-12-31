@@ -5609,3 +5609,26 @@ Build/test/compile/lint/audit/check/verification/runtime execution নিষি�
 - **Blockers:** None.
 - **Next single task:** Add explicit partial-data context to Own Reports export, delivery and cleanup history panels when a server response is capped at 50 rows, including a clear bounded-history notice and safe continuation contract without silently implying that the displayed rows are the complete audit history.
 - **Validation:** No build, compile, test, lint, audit, check, verification, CI/workflow or runtime execution was performed.
+
+
+## 183. Own Reports bounded history scope disclosure
+
+- **Updated at:** 2027-01-01 (Asia/Dhaka)
+- **Status:** CODE_WRITTEN_NOT_TESTED
+- **Phase/Epic:** Own Business / Reports & Analytics / Export, Delivery and Cleanup Audit UI.
+- **Blueprint alignment:** Master Blueprint Sections 18, 19.12–19.13 and 40.5 — complete audit lineage, bounded query disclosure and truthful partial-data presentation.
+- **Implemented in this batch:**
+  - Added a visible bounded-history notice to export audit, selected-export delivery and cleanup history panels whenever the existing 50-row response limit is reached.
+  - The notice explicitly says that more history may exist and older records are not currently pageable from these screens; it does not falsely claim that 50 rows prove additional records exist.
+  - Added matching English and Bengali resources.
+  - Preserved server-side limit, ordering, selected export context, immutable audit records and existing retry/stale snapshot behavior.
+- **Changed files:**
+  - app/src/main/java/com/mmbazaar/admin/feature/ownbusiness/reports/presentation/OwnReportsView.kt
+  - app/src/main/res/values/strings.xml
+  - app/src/main/res/values-bn/strings.xml
+  - docs/AGENT_PROGRESS_AND_HANDOFF_BN.md
+- **Commit SHAs:** pending
+- **UI/UX status:** CODE_WRITTEN_NOT_TESTED. Bounded-result disclosure is written; no build, runtime or visual verification was performed.
+- **Blockers:** Existing Supabase RPC contracts expose a limit but no cursor/offset continuation metadata. Safe pagination requires coordinated server RPC contract and migration changes; no client-only offset was invented.
+- **Next single task:** Introduce cursor-based pagination for Own Reports export, delivery and cleanup history through owner-scoped Supabase RPC contracts, preserving stable timestamp/ID ordering, RLS authorization and selected-export isolation.
+- **Validation:** No build, compile, test, lint, audit, check, verification, CI/workflow or runtime execution was performed.
