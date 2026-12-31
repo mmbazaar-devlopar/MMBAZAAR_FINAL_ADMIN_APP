@@ -64,7 +64,7 @@ class OwnOrderIntakeView(
         content.addView(text(context.getString(R.string.own_order_intake_header), 11f, BRAND, true))
         content.addView(text(context.getString(R.string.own_order_intake_title), 26f, INK, true), spaced())
         content.addView(text(
-            "শুধু সক্রিয় Own Business catalogue থেকে পণ্য নির্বাচন করা যাবে। মূল্য server-side canonical product price থেকে snapshot হবে।",
+            context.getString(R.string.own_order_intake_description),
             13f, MUTED
         ), spaced())
         content.addView(status, spaced())
@@ -82,7 +82,7 @@ class OwnOrderIntakeView(
         content.addView(lineContainer, spaced())
         content.addView(subtotal, spaced())
         content.addView(text(
-            "এটি preview মাত্র। Backend নিজস্ব পণ্যের বর্তমান selling price দিয়ে মোট পুনর্গণনা করবে। Discount, tax ও delivery charge এখানে শূন্য; কোনো অঘোষিত formula প্রয়োগ হয় না।",
+            context.getString(R.string.own_order_intake_preview_note),
             11f, MUTED
         ), spaced())
         section(context.getString(R.string.own_order_intake_payment_section))
@@ -105,10 +105,10 @@ class OwnOrderIntakeView(
     fun render(state: OwnOrderIntakeState) {
         currentState = state
         status.text = when {
-            state.productsLoading -> "Own catalogue লোড হচ্ছে…"
-            state.productError != null -> "পণ্য ক্যাটালগ লোড হয়নি। Retry করুন।"
-            state.products.isEmpty() -> "কোনো সক্রিয় Own product নেই। আগে Own Product Management-এ পণ্য সক্রিয় করুন।"
-            else -> "${state.products.size}টি সক্রিয় Own product পাওয়া গেছে।"
+            state.productsLoading -> context.getString(R.string.own_order_intake_loading)
+            state.productError != null -> context.getString(R.string.own_order_intake_load_error)
+            state.products.isEmpty() -> context.getString(R.string.own_order_intake_empty_products)
+            else -> context.getString(R.string.own_order_intake_product_count, state.products.size)
         }
         status.setTextColor(if (state.productError != null) DANGER else MUTED)
         if (state.products.isNotEmpty() && productSpinner.adapter == null) {
@@ -144,7 +144,7 @@ class OwnOrderIntakeView(
                 lineContainer.addView(row, spaced())
             }
         }
-        subtotal.text = "Preview subtotal: ${money(state.subtotalPreview)}"
+        subtotal.text = context.getString(R.string.own_order_intake_preview_subtotal, money(state.subtotalPreview))
         error.text = state.productError ?: state.error.orEmpty()
         error.visibility = if (error.text.isBlank()) View.GONE else View.VISIBLE
         result.text = state.result?.let {
@@ -157,10 +157,10 @@ class OwnOrderIntakeView(
         paymentSpinner.isEnabled = !locked
         submitButton.isEnabled = !locked && !state.productsLoading && state.products.isNotEmpty()
         submitButton.text = when {
-            state.submitting -> "অর্ডার সংরক্ষণ হচ্ছে…"
-            state.result != null -> "অর্ডার সফলভাবে তৈরি হয়েছে"
-            state.retryRequest != null -> "একই request নিরাপদে Retry করুন"
-            else -> "অর্ডার তৈরি করুন"
+            state.submitting -> context.getString(R.string.own_order_intake_saving)
+            state.result != null -> context.getString(R.string.own_order_intake_created_success)
+            state.retryRequest != null -> context.getString(R.string.own_order_intake_retry)
+            else -> context.getString(R.string.own_order_intake_submit)
         }
     }
 
