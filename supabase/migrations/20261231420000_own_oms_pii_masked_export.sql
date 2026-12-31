@@ -57,7 +57,7 @@ set search_path=pg_catalog,public,private,own_business,pg_temp
 as $$
 declare v_allowed text[]:=array['order_id','status','created_at','total_amount','item_count','payment_method','customer_name','phone','address'];
         v_pii text[]:=array['customer_name','phone','address'];
-        v_rows jsonb;v_count integer;v_export_id uuid;v_has_pii boolean;
+        v_rows jsonb;v_count integer;v_total integer;v_truncated boolean;v_export_id uuid;v_has_pii boolean;
 begin
  if not private.can_manage_orders() then raise exception 'Own order export permission denied' using errcode='42501'; end if;
  if p_limit<1 or p_limit>1000 or length(btrim(coalesce(p_reason,''))) not between 3 and 500 then
@@ -66,7 +66,7 @@ begin
  if p_from is not null and p_to is not null and p_from>p_to then
    raise exception 'Export start date must not be after end date' using errcode='22023';
  end if;
- if coalesce(array_length(p_columns,1),0)<1 or array_length(p_columns,1)>9
+ if p_columns is null or coalesce(array_length(p_columns,1),0)<1 or array_length(p_columns,1)>9
    or cardinality(p_columns)<>(select count(distinct c) from unnest(p_columns) c)
    or exists(select 1 from unnest(p_columns) c where not c=any(v_allowed)) then
    raise exception 'Export columns contain unsupported or duplicate values' using errcode='22023';
@@ -99,15 +99,17 @@ begin
      )) e(k,v) where k=any(p_columns))
      order by created_at desc,id desc
    ) filter(where rn<=p_limit),'[]'::jsonb)
- into v_count,v_rows
+ into v_total,v_rows
  from (select filtered.*,row_number() over(order by created_at desc,id desc) rn from filtered) q;
+ v_count:=least(v_total,p_limit);
+ v_truncated:=v_total>p_limit;
 
  insert into own_business.order_export_events(actor_id,columns,filters,row_count,included_pii,reason)
  values(auth.uid(),p_columns,jsonb_build_object('status',coalesce(p_status,'all'),'from',p_from,'to',p_to),
    v_count,v_has_pii,btrim(p_reason)) returning id into v_export_id;
  return jsonb_build_object(
    'export_id',v_export_id,'columns',to_jsonb(p_columns),'rows',v_rows,
-   'row_count',v_count,'truncated',v_count=p_limit
+   'row_count',v_count,'truncated',v_truncated
  );
 end $$;
 
