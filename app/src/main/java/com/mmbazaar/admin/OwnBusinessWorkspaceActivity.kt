@@ -1065,6 +1065,17 @@ class OwnBusinessWorkspaceActivity : ScopedPreferencesActivity() {
                 evidence: com.mmbazaar.admin.feature.ownbusiness.finance.domain.OwnStatementEvidence,
                 note: String
             ) = financeController.attachStatementDisputeEvidence(dispute, evidence, note)
+            override fun loadDisputeQueue(query: String, status: String, disputeType: String, priority: String, slaFilter: String) =
+                financeController.loadStatementDisputeQueue(query, status, disputeType, priority, slaFilter)
+            override fun loadMoreDisputeQueue() = financeController.loadMoreStatementDisputeQueue()
+            override fun loadDisputeWorkflow(disputeId: String) = financeController.loadStatementDisputeWorkflow(disputeId)
+            override fun updateDisputeWorkflow(
+                item: com.mmbazaar.admin.feature.ownbusiness.finance.domain.OwnStatementDisputeQueueItem,
+                assignToMe: Boolean, priority: String?, slaDueAt: String?, setSla: Boolean,
+                escalate: Boolean, reason: String
+            ) = financeController.updateStatementDisputeWorkflow(
+                item, assignToMe, priority, slaDueAt, setSla, escalate, reason
+            )
             override fun openEvidence(objectPath: String) {
                 scope.launch {
                     try {
