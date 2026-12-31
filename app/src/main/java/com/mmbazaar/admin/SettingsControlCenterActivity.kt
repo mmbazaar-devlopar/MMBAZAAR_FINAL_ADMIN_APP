@@ -40,8 +40,8 @@ import com.mmbazaar.admin.core.security.AdminAccessPolicy
 import com.mmbazaar.admin.core.security.AdminPrincipal
 
 /** Scope-isolated Settings catalogue; feature-owned pages remain owners of actual configuration. */
-class SettingsControlCenterActivity : Activity() {
-    private val palette get() = AdminDesignTokens.light
+class SettingsControlCenterActivity : ScopedPreferencesActivity() {
+    private val palette get() = scopedPalette
     private lateinit var scope: Scope
     private lateinit var content: LinearLayout
     private lateinit var search: EditText
@@ -65,6 +65,11 @@ class SettingsControlCenterActivity : Activity() {
     private var scopedSettingsLoading = false
     private var scopedSettingsError: String? = null
     private var scopedSettingsNotice: String? = null
+
+    override fun preferencesScopeKey(): String =
+        intent?.getStringExtra(EXTRA_SCOPE)?.trim()?.lowercase()
+            ?.takeIf { it in setOf("parent", "own", "supplier", "reseller") }
+            ?: PARENT_SCOPE
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -322,6 +327,8 @@ class SettingsControlCenterActivity : Activity() {
             try {
                 scopedSettingsSnapshot = requireNotNull((application as AdminApplication).scopedSettingsRepository)
                     .load(scope.key)
+                ScopedAppPreferencesStore.applyRemote(this@SettingsControlCenterActivity, scope.key,
+                    requireNotNull(scopedSettingsSnapshot))
                 scopedSettingsError = null
             } catch (failure: Exception) {
                 scopedSettingsError = failure.message ?: "Scope settings could not be loaded."
@@ -345,8 +352,12 @@ class SettingsControlCenterActivity : Activity() {
                 val repository = requireNotNull((application as AdminApplication).scopedSettingsRepository)
                 repository.save(scope.key,settingId,value,expectedVersion)
                 scopedSettingsSnapshot = repository.load(scope.key)
+                val presentationChanged = ScopedAppPreferencesStore.applyRemote(
+                    this@SettingsControlCenterActivity, scope.key, requireNotNull(scopedSettingsSnapshot)
+                )
                 scopedSettingsNotice = "Preference saved. Scope history updated."
                 scopedSettingsError = null
+                if (presentationChanged && !isFinishing && !isDestroyed) recreate()
             } catch (failure: Exception) {
                 scopedSettingsNotice = failure.message ?: "Preference save failed."
             } finally {
