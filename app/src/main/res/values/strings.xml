@@ -601,12 +601,12 @@
     <string name="own_inventory_reconciliation_loading">Loading stock reconciliation…</string>
     <string name="own_inventory_reconciliation_failed">Could not load reconciliation: %1$s</string>
     <string name="own_inventory_reconciliation_not_loaded">Reconciliation has not been loaded yet.</string>
-    <string name="own_inventory_reconciliation_summary">Products: %1$d • Anchored matches: %2$d • Stock mismatches: %3$d • No anchor: %4$d • Purchases after anchor: %5$d • Opening balance unverified: %6$d</string>
+    <string name="own_inventory_reconciliation_summary">Products: %1$d • Anchored matches: %2$d • Stock mismatches: %3$d • No anchor: %4$d • Purchases after anchor: %5$d • Missing GRN ledger links: %6$d products / %7$d lines • Opening balance unverified: %8$d</string>
     <string name="own_inventory_reconciliation_status_match">Latest adjustment stock matches current stock</string>
     <string name="own_inventory_reconciliation_status_mismatch">Latest adjustment stock differs from current stock</string>
     <string name="own_inventory_reconciliation_status_no_anchor">No stock-adjustment anchor</string>
     <string name="own_inventory_reconciliation_status_purchase_after">Purchase occurred after latest adjustment; comparison is inconclusive</string>
-    <string name="own_inventory_reconciliation_product_detail">Current stock: %1$d • Latest adjustment stock: %2$s • Adjustments: %3$d • Purchases: %4$d</string>
+    <string name="own_inventory_reconciliation_product_detail">Current stock: %1$d • Latest adjustment stock: %2$s • Adjustments: %3$d • Purchases: %4$d • Accepted GRN lines: %5$d • Missing ledger links: %6$d</string>
     <string name="own_inventory_reconciliation_opening_unverified">Opening balance is unverified; this is not proof of a complete ledger reconciliation.</string>
 
     <string name="own_inventory_search_hint">Search by product name</string>
@@ -2240,3 +2240,4 @@ Actor: %4$s</string>
 
     <string name="own_reports_cleanup_alerts_stale">The alert list may be out of date. Refresh the current filters to load the latest acknowledgement and alert state.</string>
 </resources>
+    <string name="own_inventory_reconciliation_status_unlinked_grn">Accepted GRN receipt line has no linked inventory purchase ledger event</string>
