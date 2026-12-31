@@ -223,7 +223,9 @@ data class OwnProductPimImportJob(
     val createdAt: String,
     val completedAt: String?,
     val mappingSnapshot: Map<String, String> = emptyMap(),
-    val identityMatches: List<OwnProductPimImportIdentityMatch> = emptyList()
+    val identityMatches: List<OwnProductPimImportIdentityMatch> = emptyList(),
+    val archivedAt: String? = null,
+    val archiveReason: String? = null
 )
 
 
