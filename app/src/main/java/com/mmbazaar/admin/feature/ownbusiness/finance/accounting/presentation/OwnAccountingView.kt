@@ -24,6 +24,7 @@ class OwnAccountingView(context: Context, private val actions: Actions) : Scroll
         fun createPeriod(code: String, name: String, from: String, to: String)
         fun lockPeriod(id: String, reason: String)
         fun requestPeriodReopen(id: String, reason: String)
+        fun reviewPeriodReopen(id: String, approve: Boolean, reason: String)
         fun createJournal(draft: OwnJournalDraft)
         fun submitJournal(id: String)
         fun reviewJournal(id: String, approve: Boolean, reason: String)
@@ -116,6 +117,22 @@ class OwnAccountingView(context: Context, private val actions: Actions) : Scroll
             }, spaced()) else card.addView(button("Controlled reopen request") {
                 showReasonDialog("Period reopen request", "Reason (minimum 10 characters)") {
                     actions.requestPeriodReopen(period.id, it)
+                }
+            }, spaced())
+            periodsBox.addView(card, spaced())
+        }
+        state.reopenRequests.filter { it.status == "submitted" }.forEach { request ->
+            val card = card()
+            card.addView(label("Reopen request • ${request.periodCode} • ${request.periodName}", 14f, INK, true))
+            card.addView(label(request.reason, 12f, MUTED))
+            card.addView(button("Reopen approve") {
+                showReasonDialog("Approve period reopen", "Review reason") {
+                    actions.reviewPeriodReopen(request.id, true, it)
+                }
+            }, spaced())
+            card.addView(button("Reopen reject") {
+                showReasonDialog("Reject period reopen", "Review reason") {
+                    actions.reviewPeriodReopen(request.id, false, it)
                 }
             }, spaced())
             periodsBox.addView(card, spaced())
