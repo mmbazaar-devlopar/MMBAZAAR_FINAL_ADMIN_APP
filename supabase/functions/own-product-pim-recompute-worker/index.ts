@@ -1,6 +1,13 @@
 import "jsr:@supabase/functions-js/edge-runtime.d.ts";
 import { createClient } from "npm:@supabase/supabase-js@2";
 
+function constantTimeEqual(left: string, right: string): boolean {
+  if (left.length !== right.length) return false;
+  let diff = 0;
+  for (let i = 0; i < left.length; i++) diff |= left.charCodeAt(i) ^ right.charCodeAt(i);
+  return diff === 0;
+}
+
 const reply = (body: unknown, status = 200) =>
   new Response(JSON.stringify(body), { status, headers: { "Content-Type": "application/json" } });
 
@@ -8,7 +15,7 @@ Deno.serve(async (req: Request) => {
   if (req.method !== "POST") return reply({ error: "POST required" }, 405);
   const expectedSecret = Deno.env.get("OWN_PIM_RECOMPUTE_WORKER_SECRET") || "";
   const providedSecret = req.headers.get("x-own-pim-worker-secret") || "";
-  if (!expectedSecret || !providedSecret || providedSecret !== expectedSecret) {
+  if (!expectedSecret || !providedSecret || !constantTimeEqual(providedSecret, expectedSecret)) {
     return reply({ error: "Trusted worker authentication required" }, 401);
   }
   const url = Deno.env.get("SUPABASE_URL") || "";
