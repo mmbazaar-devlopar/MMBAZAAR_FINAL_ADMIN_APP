@@ -321,7 +321,11 @@ data class OwnStatementImportRow(
     val matchStatus: String,
     val candidateCollectionId: String?,
     val candidateRemainingAmount: BigDecimal?,
-    val matchNote: String
+    val matchNote: String,
+    val settlementAllocatedAmount: BigDecimal = BigDecimal.ZERO,
+    val settlementRemainingAmount: BigDecimal? = null,
+    val settlementStatus: String = "not_applicable",
+    val settlementBatchIds: List<String> = emptyList()
 )
 
 data class OwnStatementImport(
