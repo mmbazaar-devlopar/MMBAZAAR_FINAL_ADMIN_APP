@@ -135,10 +135,10 @@ begin
   if p_mode is null or p_mode not in ('atomic','partial') or p_batch_size<1 or p_batch_size>100 then
     raise exception 'Import batch mode/size invalid' using errcode='22023';
   end if;
-  if p_mode='atomic' and (v_job.total_rows>100 or v_job.invalid_rows>0 or v_job.next_offset>0) then
+  if p_mode='atomic' and (v_job.total_rows>100 or v_job.invalid_rows>0 or v_job.next_offset>0 or p_batch_size<v_job.total_rows) then
     raise exception 'Atomic mode requires <=100 valid rows and no previous partial batch' using errcode='22023';
   end if;
-  v_batch_count:=least(p_batch_size,v_job.total_rows-v_job.next_offset);
+  v_batch_count:=case when p_mode='atomic' then v_job.total_rows else least(p_batch_size,v_job.total_rows-v_job.next_offset) end;
   if v_batch_count<=0 then raise exception 'No import rows remain' using errcode='22023'; end if;
   select count(*) filter(where status='invalid')::integer into v_invalid_count
   from public.own_product_pim_import_job_rows
