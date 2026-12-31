@@ -11,6 +11,7 @@ import android.widget.EditText
 import android.widget.LinearLayout
 import android.widget.ScrollView
 import android.widget.TextView
+import com.mmbazaar.admin.R
 import com.mmbazaar.admin.core.design.AdminDesignTokens
 import com.mmbazaar.admin.feature.ownbusiness.orders.domain.OwnOrderDetail
 import com.mmbazaar.admin.feature.ownbusiness.orders.domain.OwnCustomerReturnLineRequest
@@ -345,21 +346,21 @@ class OwnOrderDetailView(
                 12f, WARNING
             ), spaced())
         }
-        section("Private POD evidence attachments")
+        section(context.getString(R.string.own_order_pod_evidence_title))
         if (state.attachmentLoadingOrderId == orderId) {
-            content.addView(text("Evidence metadata লোড হচ্ছে…", 11f, MUTED), spaced())
+            content.addView(text(context.getString(R.string.own_order_pod_evidence_loading), 11f, MUTED), spaced())
         }
         state.attachmentErrors[orderId]?.let { content.addView(text(it, 11f, DANGER), spaced()) }
         val orderEvidence = state.orderAttachments[orderId].orEmpty()
         if (orderEvidence.isEmpty()) {
-            content.addView(text("এই order-এর private evidence attachment নেই। Delivered confirm করার আগে order evidence upload করুন।", 11f, MUTED), spaced())
+            content.addView(text(context.getString(R.string.own_order_pod_evidence_empty), 11f, MUTED), spaced())
         }
         orderEvidence.forEach { attachment ->
             content.addView(text(
                 "\${attachment.fileName} • \${attachment.mimeType} • \${attachment.byteSize} bytes\nAttachment ID: \${attachment.id}",
                 11f, MUTED
             ), spaced())
-            content.addView(button(if (selectedPodAttachmentId == attachment.id) "Selected as POD evidence" else "Use as POD evidence") {
+            content.addView(button(if (selectedPodAttachmentId == attachment.id) context.getString(R.string.own_order_pod_evidence_selected) else context.getString(R.string.own_order_pod_evidence_select)) {
                 selectedPodAttachmentId = attachment.id
             }, spaced())
         }
@@ -984,13 +985,13 @@ class OwnOrderDetailView(
         }
         val recipient = field("Receiver / recipient name (Delivered হলে আবশ্যক)")
         val phone = field("Receiver phone (ঐচ্ছিক)")
-        val evidence = field("Uploaded order evidence attachment ID (Delivered হলে আবশ্যক)").apply { setText(selectedPodAttachmentId.orEmpty()) }
+        val evidence = field(context.getString(R.string.own_order_pod_evidence_input_hint)).apply { setText(selectedPodAttachmentId.orEmpty()) }
         val note = field("Delivery note (ঐচ্ছিক)")
         val reason = field("Attempt outcome-এর কারণ")
         listOf(outcome, recipient, phone, evidence, note, reason).forEach { panel.addView(it) }
         AlertDialog.Builder(context)
             .setTitle("Delivery attempt")
-            .setMessage("Delivered বেছে নিলে receiver ও এই order-এর private uploaded evidence attachment আবশ্যক। Evidence section থেকে একটি attachment select করুন। Failed attempt এবং Return-to-origin কখনো Delivered হিসেবে গণ্য হবে না।")
+            .setMessage("${context.getString(R.string.own_order_pod_evidence_dialog_message)}")
             .setView(panel)
             .setNegativeButton("বাতিল", null)
             .setPositiveButton("Attempt সংরক্ষণ") { _, _ ->
