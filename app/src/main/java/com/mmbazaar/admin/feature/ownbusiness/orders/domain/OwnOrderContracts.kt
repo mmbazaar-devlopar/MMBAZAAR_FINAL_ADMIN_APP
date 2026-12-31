@@ -537,6 +537,8 @@ interface OwnOrderRepository {
     suspend fun escalateOrderSla(orderId: String, expectedVersion: Long, reason: String): OwnOrderSlaSnapshot
     suspend fun resolveOrderSla(orderId: String, resolved: Boolean, expectedVersion: Long, reason: String): OwnOrderSlaSnapshot
     suspend fun fetchOrderSlaQueue(filter: String, offset: Int, limit: Int): List<OwnOrderSlaQueueRow>
+    suspend fun previewOrderBulkOperation(orderIds: List<String>, action: String, payload: Map<String, String>): OwnOrderBulkOperationJob
+    suspend fun applyOrderBulkOperation(jobId: String): OwnOrderBulkOperationJob
 
     suspend fun createManualOrder(request: OwnManualOrderRequest): OwnManualOrderResult {
         throw UnsupportedOperationException("Own manual order intake is unavailable")
