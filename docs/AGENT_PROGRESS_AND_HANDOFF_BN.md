@@ -3379,3 +3379,37 @@ Build/test/compile/lint/audit/check/verification/runtime execution নিষি�
 - **Blockers / approvals:** None for the initial template and completeness model. Category selector currently uses the existing product category ID as a prefilled text value; no category hierarchy mutation or category merge policy was introduced. No production database operation was performed.
 - **Next single task:** Implement Own PIM category-aware completeness workbench: category selector backed by Own product categories, attribute multi-select with required/optional toggles, template archive/restore with active-product impact preview, and paginated Own-only incomplete-product drill-down. Preserve current template versioning and immutable history.
 - **Validation:** No build, compile, test, lint, audit, check, verification, CI/workflow or runtime execution was performed. Status remains CODE_WRITTEN_NOT_TESTED.
+
+
+## 110. Own category-aware PIM completeness workbench ও template lifecycle
+
+- **Updated at:** 2026-12-31 18:02 +06:00 (Asia/Dhaka)
+- **Status:** CODE_WRITTEN_NOT_TESTED
+- **Phase/Epic:** Own Business only — PIM / category template governance and completeness workbench.
+- **Blueprint alignment:** Sections 3.5, 3.14–3.15 এবং Own feature completeness/security requirements।
+- **Implemented in this batch:**
+  - Existing Own product category source দিয়ে PIM category selector যুক্ত হয়েছে; category বদলালে সংশ্লিষ্ট active attribute definitions এবং active/archived template list reload হয়।
+  - Required attribute IDs manual comma-separated entry থেকে checkbox multi-select-এ স্থানান্তরিত হয়েছে; নির্বাচিত attribute IDs ও template name/description edit করা যায়।
+  - Template save API এখন active/inactive lifecycle সমর্থন করে; archived template list, edit/load, archive এবং restore action যুক্ত হয়েছে।
+  - একটি category-তে অন্য active template থাকলে archived template restore blocked হয়; আগে active template archive করতে হবে।
+  - Template impact preview RPC category-র active Own product count, proposed template অনুযায়ী incomplete count এবং complete count দেয়।
+  - Own-only incomplete product queue RPC category/search/pagination support করে; UI-তে product title, completeness percentage, completed/required এবং missing attribute IDs দেখায়; 30-row pagination যুক্ত।
+  - Category-scoped attribute definition এবং template list RPC যোগ হয়েছে; template data product category ID দিয়ে resolve হয়।
+  - PIM route contract-এ category-aware template ও completeness workbench capability অন্তর্ভুক্ত।
+- **Changed/created files:**
+  - `supabase/migrations/20261231220000_own_product_attribute_templates_and_completeness.sql`
+  - `supabase/migrations/20261231230000_own_pim_template_impact_and_incomplete_queue.sql`
+  - `app/src/main/java/com/mmbazaar/admin/feature/ownbusiness/products/domain/OwnProductPim.kt`
+  - `app/src/main/java/com/mmbazaar/admin/feature/ownbusiness/products/domain/OwnProductRepository.kt`
+  - `app/src/main/java/com/mmbazaar/admin/feature/ownbusiness/products/data/SupabaseOwnProductRepository.kt`
+  - `app/src/main/java/com/mmbazaar/admin/feature/ownbusiness/products/presentation/OwnProductPimController.kt`
+  - `app/src/main/java/com/mmbazaar/admin/feature/ownbusiness/products/presentation/OwnProductPimView.kt`
+  - `app/src/main/java/com/mmbazaar/admin/OwnBusinessWorkspaceActivity.kt`
+  - `app/src/main/java/com/mmbazaar/admin/core/navigation/AdminScreenContractRegistry.kt`
+  - `docs/AGENT_PROGRESS_AND_HANDOFF_BN.md`
+- **Commits:** `37a574fd839a5dc2ffff37ed74dcf2f559c8aa10`, `530138a03b6fde0857a9254d2458d24c8540f6c7`, `71437a7d37d7454cb77c58b77ba4d67adf3f5e41`, `70f5fe6ac0a3e6c5f99a089c77c3a35d7ca41c43`, `d58bafb71286c72a0a0db2767c0d904fdee8c59c`, `18969d9a89ef4fe6ad68907066a7bdafdbd45fa6`, `b9c9b0b9c3e586812895e85913db6d3bc4ee52a6`, `195c69a94dadf98a121ea7d2526b57b05165c122`, `8b81680c2196d5ef32eddac86ecfb45656e221c7`, `e0d0102743b1d6df8f9f07a39b7d2d9078196dc2`, `6835e489d66f720bc19c739a78a774df99e90580`, `1172eaf0a8409f1aa460a9e27e33cd9ab3fa5264`, `eb0c98d5ed4f1fc2b3a90d6ff9b001d3e9a728a9`, `74bc54d2517870bddcc0a864689bd26af21ff776`, `8a5645257a2aad9496c44e555b62f0ce8e215444`, `72a7c2e7c02ba02bb550beecef4aabf4ad4a8f56`, `799463e3a05576efea5a739e0691c2e72a034881`, `186b9c999104bc9a409eb7ec45eb073427e3273b`, `49ec6cc90811df8820fdbdcd7eef825d4e83aa7b`, `34b3f3e124fff1ddd1117126c2f9b86f5508abdc`, `bd6ae69a49197d3be23efadac2d0a8f35556e34d`, `863ab4c053da966215dbdf5b1ed63bafd6ae119d`, `eab6af530ed19a881c4e44ddbeb9f0fa3c896aae`, `ef87fe0e67a6994a76b4d2b31b0dccc8ba17110d`, `e425eedb53b6f9b7eca6a852ff5097af5aa40518`, `0f9bc2f4b036c26158b9589c3b840a1ea2a775c2`, `baa7878b4371aadba147768b730903e2f8a81682`, `373c692a57688eb09fa2d8072a300f99e2c8374a`, `3806e96c5c86306ca9b46af90da7c8c4c4717763`, `612292535e0a3b205b6e69bb4a4fc3f7b78cbe17`, `a0586ed6ab4fcb6cfad4e11b387b018b55598c83`, `4c0fa55e01e2e092f6b85be75f23b0014b0abf1b`, `922f75313d2f82bd3a0365f6c8b255091efe59ed`, `b349e9ee510896bbfa8471470ad9ef165bb7051b`, `0f9bc2f4b036c26158b9589c3b840a1ea2a775c2`, `baa7878b4371aadba147768b730903e2f8a81682`, `eab6af530ed19a881c4e44ddbeb9f0fa3c896aae`, `ef87fe0e67a6994a76b4d2b31b0dccc8ba17110d`, `e425eedb53b6f9b7eca6a852ff5097af5aa40518`, `21d5ce9843e812f222edf8caae46f4be37f4e686`, `612292535e0a3b205b6e69bb4a4fc3f7b78cbe17`, `a0586ed6ab4fcb6cfad4e11b387b018b55598c83`.
+- **UI/UX status:** PARTIAL_UI_UX. Category selector, attribute multi-select, template archive/restore, impact preview and paginated incomplete list are connected. Product row direct-open/edit action, completeness snapshot timeline, richer impact diff and bulk repair remain incomplete.
+- **Remaining work:** Add direct product drill-down/edit from incomplete queue; show before/after impact diff for template edits; add optional vs required attribute rule types, template duplicate/clone, category-specific import/export; expose completeness snapshot history and scheduled recomputation when template or attribute values change.
+- **Blockers / approvals:** No blocker for this workbench. Product queue is Own-only and category-scoped. No Supplier or Reseller tables, dashboards, settings or ledgers were changed. No production database operation was performed.
+- **Next single task:** Implement Own PIM completeness automation and repair workflow: trigger snapshot recalculation on attribute/template changes, immutable completeness history timeline, direct open/edit action for incomplete products, and bulk missing-field remediation while preserving template versions.
+- **Validation:** No build, compile, test, lint, audit, check, verification, CI/workflow or runtime execution was performed. Status remains CODE_WRITTEN_NOT_TESTED.
