@@ -2472,3 +2472,42 @@ Blueprint-এ থাকা অন্য feature-ও বাধ্যতামূ�
 - **Validation:** Run #755-এ resource merge failure-এর log পড়ে source correction লেখা হয়েছে। এই correction-এর পর নতুন Debug APK build ফলাফল এখনো অজানা। কোনো unit test বা Android lint চালানো হয়নি।
 - **Remaining work:** নতুন Debug APK run-এর build result ও artifact সংগ্রহ করা।
 - **Next task:** সর্বশেষ debug-only workflow run সম্পন্ন হওয়া পর্যন্ত অপেক্ষা করা; সফল হলে APK artifact URL সরবরাহ করা, ব্যর্থ হলে নির্দিষ্ট build error source-এ সংশোধন করা।
+
+## 85. Debug APK compile failure handoff
+
+- **Updated at:** 2026-12-31
+- **Status:** IN_PROGRESS
+- **Epic / Feature:** Android delivery → Debug APK compile readiness
+- **Implemented:**
+  - Debug-only workflow dispatch/push path কার্যকর হয়েছে; run #756-এ কেবল `Build debug APK` job চলেছে এবং Unit tests ও Android lint skip হয়েছে।
+  - Bengali duplicate resource ও default English string apostrophe resource-merger blocker সংশোধনের পর build Kotlin compilation পর্যায়ে পৌঁছেছে।
+  - Run #756 compile log-এ 345টি diagnostic line পাওয়া গেছে, যেগুলো প্রধানত 20টি source file-এ API/contract drift, missing Android `R` imports, literal escaped newline syntax, unresolved feature types/methods এবং named-argument mismatch-এর cascading diagnostics।
+- **Changed files in preceding delivery batch:**
+  - `.github/workflows/build-apk.yml`
+  - `app/src/main/res/values-bn/strings.xml`
+  - `app/src/main/res/values/strings.xml`
+  - `docs/AGENT_PROGRESS_AND_HANDOFF_BN.md`
+- **Relevant commits:** `5516695af073a164fd5e4472289dda6d486221e7`, `142c3b79afb2fdb3f2cb5ee4093c9a8e3d56c9a3`, `4cc8b4bafa6db14a10fc124cb9819bd21d97cd50`, `543ef5d5913f0398cfade920ca0594047341caf7`, `149c2cf70338062951c351228885a1c35ca7ca35`, `d39016755b73e1fe7285d9dc7bdcad7866a1bc23`
+- **Build outcome:** Run #753 failed on duplicate Bengali resource; run #755 passed resource merge but failed on invalid apostrophe escaping; run #756 passed resource merge but failed at `:app:compileDebugKotlin`. কোনো APK artifact তৈরি হয়নি। Unit tests ও Android lint কোনো run-এ চালানো হয়নি।
+- **Primary compile-blocked files:**
+  - `app/src/main/java/com/mmbazaar/admin/OwnBusinessWorkspaceActivity.kt`
+  - `app/src/main/java/com/mmbazaar/admin/ParentAdminNavigation.kt`
+  - `app/src/main/java/com/mmbazaar/admin/PeopleManagementActivity.kt`
+  - `app/src/main/java/com/mmbazaar/admin/ResellerBusinessActivity.kt`
+  - `app/src/main/java/com/mmbazaar/admin/SettingsControlCenterActivity.kt`
+  - `app/src/main/java/com/mmbazaar/admin/SupplierBusinessWorkspaceActivity.kt`
+  - `app/src/main/java/com/mmbazaar/admin/feature/ownbusiness/dashboard/presentation/OwnDashboardController.kt`
+  - `app/src/main/java/com/mmbazaar/admin/feature/ownbusiness/dashboard/presentation/OwnDashboardView.kt`
+  - `app/src/main/java/com/mmbazaar/admin/feature/ownbusiness/finance/data/SupabaseOwnExpenseRepository.kt`
+  - `app/src/main/java/com/mmbazaar/admin/feature/ownbusiness/finance/presentation/OwnFinanceController.kt`
+  - `app/src/main/java/com/mmbazaar/admin/feature/ownbusiness/inventory/presentation/OwnInventoryView.kt`
+  - `app/src/main/java/com/mmbazaar/admin/feature/ownbusiness/orders/data/SupabaseOwnOrderRepository.kt`
+  - `app/src/main/java/com/mmbazaar/admin/feature/ownbusiness/orders/presentation/OwnOrderDetailView.kt`
+  - `app/src/main/java/com/mmbazaar/admin/feature/ownbusiness/products/presentation/OwnProductCatalogView.kt`
+  - `app/src/main/java/com/mmbazaar/admin/feature/resellerbusiness/orders/presentation/ResellerOrdersView.kt`
+  - `app/src/main/java/com/mmbazaar/admin/feature/resellerbusiness/settlement/data/SupabaseResellerSettlementRepository.kt`
+  - `app/src/main/java/com/mmbazaar/admin/feature/resellerbusiness/settlement/presentation/ResellerSettlementView.kt`
+  - `app/src/main/java/com/mmbazaar/admin/feature/settings/SettingsCategoryLocalizer.kt`
+  - `app/src/main/java/com/mmbazaar/admin/feature/supplier/data/SupabaseSupplierFinanceRepository.kt`
+- **Remaining work:** Kotlin compile blockers resolve না হওয়া পর্যন্ত Debug APK artifact তৈরি সম্ভব নয়। একাধিক feature contract-এর mismatch আছে; কোনো business/financial contract না বুঝে signature বা data semantics অনুমান করে বদলানো যাবে না।
+- **Next task:** Compile diagnostics-এর প্রথম root-cause batch থেকে শুরু করে missing imports, literal newline corruption ও local syntax errors ঠিক করা; এরপর Own order/finance, Parent brand-presence/settings, Reseller settlement/orders এবং Supplier finance-এর typed interface/model contract মিলিয়ে implementation ঠিক করা। শুধুমাত্র Debug APK build workflow ব্যবহার করতে হবে; unit tests ও lint skip থাকবে।
