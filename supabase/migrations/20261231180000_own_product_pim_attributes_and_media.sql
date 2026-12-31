@@ -3,7 +3,7 @@
 
 create table if not exists public.own_product_attribute_definitions (
   id text primary key default gen_random_uuid()::text,
-  category_id bigint references public.categories(id) on delete restrict,
+  category_id text,
   attribute_key text not null,
   display_name text not null,
   data_type text not null check (data_type in ('text','number','boolean','choice','multi_choice')),
@@ -112,7 +112,7 @@ begin
 end $$;
 
 create or replace function private.admin_save_own_pim_attribute(
-  p_attribute_id text, p_category_id bigint, p_attribute_key text, p_display_name text,
+  p_attribute_id text, p_category_id text, p_attribute_key text, p_display_name text,
   p_data_type text, p_allowed_values jsonb, p_is_required boolean, p_sort_order integer,
   p_expected_version integer
 ) returns jsonb language plpgsql security definer
@@ -252,7 +252,7 @@ create or replace function public.admin_list_own_pim_attributes(p_product_id tex
 returns jsonb language sql stable security invoker set search_path=public,private,pg_temp
 as $$ select private.admin_list_own_pim_attributes($1) $$;
 create or replace function public.admin_save_own_pim_attribute(
- p_attribute_id text,p_category_id bigint,p_attribute_key text,p_display_name text,p_data_type text,
+ p_attribute_id text,p_category_id text,p_attribute_key text,p_display_name text,p_data_type text,
  p_allowed_values jsonb,p_is_required boolean,p_sort_order integer,p_expected_version integer
 ) returns jsonb language sql security invoker set search_path=public,private,pg_temp
 as $$ select private.admin_save_own_pim_attribute($1,$2,$3,$4,$5,$6,$7,$8,$9) $$;
@@ -271,24 +271,24 @@ as $$ select private.admin_save_own_product_media($1,$2,$3,$4,$5,$6,$7,$8,$9,$10
 
 revoke all on function private.own_pim_product_allowed(text),
  private.admin_list_own_pim_attributes(text),
- private.admin_save_own_pim_attribute(text,bigint,text,text,text,jsonb,boolean,integer,integer),
+ private.admin_save_own_pim_attribute(text,text,text,text,text,jsonb,boolean,integer,integer),
  private.admin_save_own_pim_values(text,jsonb),
  private.admin_list_own_product_media(text),
  private.admin_save_own_product_media(text,text,text,text,text,text,text,text,date,integer,boolean,integer)
 from public,anon;
 grant execute on function private.admin_list_own_pim_attributes(text),
- private.admin_save_own_pim_attribute(text,bigint,text,text,text,jsonb,boolean,integer,integer),
+ private.admin_save_own_pim_attribute(text,text,text,text,text,jsonb,boolean,integer,integer),
  private.admin_save_own_pim_values(text,jsonb),
  private.admin_list_own_product_media(text),
  private.admin_save_own_product_media(text,text,text,text,text,text,text,text,date,integer,boolean,integer)
 to authenticated;
 revoke all on function public.admin_list_own_pim_attributes(text),
- public.admin_save_own_pim_attribute(text,bigint,text,text,text,jsonb,boolean,integer,integer),
+ public.admin_save_own_pim_attribute(text,text,text,text,text,jsonb,boolean,integer,integer),
  public.admin_save_own_pim_values(text,jsonb),public.admin_list_own_product_media(text),
  public.admin_save_own_product_media(text,text,text,text,text,text,text,text,date,integer,boolean,integer)
 from public,anon;
 grant execute on function public.admin_list_own_pim_attributes(text),
- public.admin_save_own_pim_attribute(text,bigint,text,text,text,jsonb,boolean,integer,integer),
+ public.admin_save_own_pim_attribute(text,text,text,text,text,jsonb,boolean,integer,integer),
  public.admin_save_own_pim_values(text,jsonb),public.admin_list_own_product_media(text),
  public.admin_save_own_product_media(text,text,text,text,text,text,text,text,date,integer,boolean,integer)
 to authenticated;
