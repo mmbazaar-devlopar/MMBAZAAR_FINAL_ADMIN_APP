@@ -211,7 +211,20 @@ class SupabaseOwnCustomerRepository(
                 val row = rows.optJSONObject(i) ?: continue
                 add(OwnSupportResponseTemplate(
                     row.optString("id"), row.optString("template_code"), row.optString("title"),
-                    row.optString("category"), row.optString("locale"), row.optString("body")
+                    row.optString("category"), row.optString("locale"), row.optString("body"), row.optString("status", "approved")
+                ))
+            }
+        }
+    }
+
+    override suspend fun fetchResponseTemplateQueue(): List<OwnSupportResponseTemplate> {
+        val rows = JSONArray(rpc("/rest/v1/rpc/admin_get_own_support_response_template_queue", JSONObject()))
+        return buildList {
+            for (i in 0 until rows.length()) {
+                val row = rows.optJSONObject(i) ?: continue
+                add(OwnSupportResponseTemplate(
+                    row.optString("id"), row.optString("template_code"), row.optString("title"),
+                    row.optString("category"), row.optString("locale"), row.optString("body"), row.optString("status")
                 ))
             }
         }
