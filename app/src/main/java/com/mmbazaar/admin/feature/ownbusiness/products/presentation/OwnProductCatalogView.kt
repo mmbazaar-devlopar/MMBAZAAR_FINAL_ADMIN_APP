@@ -216,7 +216,7 @@ class OwnProductCatalogView(
         }
     }
 
-    private fun productMessage(message: OwnProductCatalogMessage): String = context.getString(when (message) {\n        OwnProductCatalogMessage.LOAD_FAILED -> R.string.own_product_load_failed\n        OwnProductCatalogMessage.IMAGE_UPLOAD_FAILED -> R.string.own_product_image_upload_failed\n        OwnProductCatalogMessage.IMAGE_UPLOAD_SUCCEEDED -> R.string.own_product_image_upload_succeeded\n        OwnProductCatalogMessage.INVALID_PRICES -> R.string.own_product_invalid_prices\n        OwnProductCatalogMessage.INVALID_PRODUCT -> R.string.own_product_invalid_data\n        OwnProductCatalogMessage.SAVE_FAILED -> R.string.own_product_save_failed\n        OwnProductCatalogMessage.SAVE_SUCCEEDED -> R.string.own_product_save_succeeded\n        OwnProductCatalogMessage.PRODUCT_ACTIVATED -> R.string.own_product_activated\n        OwnProductCatalogMessage.PRODUCT_DEACTIVATED -> R.string.own_product_deactivated\n        OwnProductCatalogMessage.STATUS_CHANGE_FAILED -> R.string.own_product_status_change_failed\n    })\n\n    private fun productMessage(message: OwnProductCatalogMessage): String = context.getString(when (message) {
+    private fun productMessage(message: OwnProductCatalogMessage): String = context.getString(when (message) {
         OwnProductCatalogMessage.LOAD_FAILED -> R.string.own_product_load_failed
         OwnProductCatalogMessage.IMAGE_UPLOAD_FAILED -> R.string.own_product_image_upload_failed
         OwnProductCatalogMessage.IMAGE_UPLOAD_SUCCEEDED -> R.string.own_product_image_upload_succeeded
