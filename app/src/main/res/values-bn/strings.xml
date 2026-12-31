@@ -1857,4 +1857,14 @@ SLA: %5$s • Escalation L%6$d • সংস্করণ %7$d
     <string name="own_procurement_ui_requisition_approve_reason">অনুমোদনের কারণ</string>
     <string name="own_procurement_ui_requisition_reject_reason">প্রত্যাখ্যানের কারণ</string>
     <string name="own_procurement_ui_quotation_award_reason">Award-এর কারণ</string>
+    <string name="own_purchase_ui_error_load_products">নিজস্ব পণ্যের তালিকা লোড করা যায়নি।</string>
+    <string name="own_purchase_ui_error_load_history">ক্রয় ইতিহাস লোড করা যায়নি।</string>
+    <string name="own_purchase_ui_error_select_product">নিজস্ব পণ্য নির্বাচন করুন।</string>
+    <string name="own_purchase_ui_error_quantity_cost">পরিমাণ ও একক ক্রয়মূল্য সঠিকভাবে লিখুন।</string>
+    <string name="own_purchase_ui_error_purchase_invalid">ক্রয়ের তথ্য সঠিক নয়।</string>
+    <string name="own_purchase_ui_success_saved_refresh">ক্রয়ের তথ্য সংরক্ষিত হয়েছে। ক্রয় ইতিহাস রিফ্রেশ হচ্ছে।</string>
+    <string name="own_purchase_ui_success_saved">ক্রয়ের তথ্য সংরক্ষিত হয়েছে।</string>
+    <string name="own_purchase_ui_outcome_unknown_cancel">অনুরোধ বাতিল হলেও সার্ভারে ক্রয়টি সংরক্ষিত হয়ে থাকতে পারে। ক্রয় ও স্টক লেজার যাচাই না করে আবার জমা দেবেন না।</string>
+    <string name="own_purchase_ui_outcome_unknown">সার্ভার ক্রয়টি সংরক্ষণ করেছে কি না নিশ্চিত নয়। ক্রয় ও স্টক লেজার যাচাই না করে আবার জমা দেবেন না।</string>
+    <string name="own_purchase_ui_error_save">ক্রয় সংরক্ষণ করা যায়নি।</string>
 </resources>
