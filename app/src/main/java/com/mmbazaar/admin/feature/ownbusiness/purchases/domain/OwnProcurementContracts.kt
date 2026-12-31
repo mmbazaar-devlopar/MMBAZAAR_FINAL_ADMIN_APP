@@ -83,6 +83,13 @@ interface OwnProcurementRepository {
     suspend fun receivePurchaseOrder(id: String, lines: List<OwnProcurementReceiptLineInput>, deliveryReference: String, note: String): String
     suspend fun inspectReceipt(id: String, lines: List<OwnProcurementInspectionLineInput>, note: String)
     suspend fun registerSupplierInvoice(input: OwnSupplierInvoiceInput): String
+    suspend fun createRfq(input: OwnProcurementRfqDraft): String
+    suspend fun recordQuotation(input: OwnVendorQuotationInput): String
+    suspend fun compareQuotations(rfqId: String): List<OwnVendorQuotationSummary>
+    suspend fun awardQuotation(quotationId: String, notes: String): String
+    suspend fun reviewSupplierInvoice(invoiceId: String, approve: Boolean, reason: String)
+    suspend fun fetchPurchaseOrderDetail(id: String): OwnPurchaseOrderDetail
+    suspend fun fetchGoodsReceiptDetail(id: String): OwnGoodsReceiptDetail
 }
 
 data class OwnProcurementVendorDraft(
@@ -118,3 +125,84 @@ data class OwnSupplierInvoiceInput(
     val vendorReference: String = "",
     val note: String = ""
 )
+
+data class OwnProcurementRfqDraft(
+    val requisitionId: String,
+    val vendorIds: List<String>,
+    val responseDueAt: String? = null,
+    val notes: String = ""
+)
+
+data class OwnVendorQuotationLineInput(
+    val requisitionItemId: String,
+    val quantity: Int,
+    val unitCost: BigDecimal
+)
+
+data class OwnVendorQuotationInput(
+    val rfqId: String,
+    val vendorId: String,
+    val quotationNumber: String,
+    val lines: List<OwnVendorQuotationLineInput>,
+    val validUntil: String? = null,
+    val deliveryDays: Int = 0,
+    val paymentTerms: String = "",
+    val freightCost: BigDecimal = BigDecimal.ZERO,
+    val otherCost: BigDecimal = BigDecimal.ZERO,
+    val note: String = ""
+)
+
+data class OwnVendorQuotationSummary(
+    val id: String,
+    val quotationNumber: String,
+    val vendorId: String,
+    val vendorName: String,
+    val validUntil: String?,
+    val deliveryDays: Int,
+    val paymentTerms: String,
+    val freightCost: BigDecimal,
+    val otherCost: BigDecimal,
+    val totalAmount: BigDecimal,
+    val status: String
+)
+
+data class OwnPurchaseOrderDetail(
+    val id: String,
+    val purchaseOrderNumber: String,
+    val status: String,
+    val vendorName: String,
+    val subtotal: BigDecimal,
+    val freightCost: BigDecimal,
+    val handlingCost: BigDecimal,
+    val otherCost: BigDecimal,
+    val items: List<OwnPurchaseOrderLine>
+)
+
+data class OwnPurchaseOrderLine(
+    val id: String,
+    val productId: String,
+    val productTitle: String,
+    val orderedQuantity: Int,
+    val receivedQuantity: Int,
+    val outstandingQuantity: Int,
+    val unitCost: BigDecimal
+)
+
+data class OwnGoodsReceiptDetail(
+    val id: String,
+    val grnNumber: String,
+    val status: String,
+    val items: List<OwnGoodsReceiptLine>
+)
+
+data class OwnGoodsReceiptLine(
+    val id: String,
+    val purchaseOrderItemId: String,
+    val productId: String,
+    val productTitle: String,
+    val receivedQuantity: Int,
+    val acceptedQuantity: Int,
+    val rejectedQuantity: Int,
+    val inspectionStatus: String
+)
+
