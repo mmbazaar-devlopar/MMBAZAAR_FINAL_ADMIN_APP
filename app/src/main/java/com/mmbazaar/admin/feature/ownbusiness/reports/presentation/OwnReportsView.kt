@@ -13,6 +13,9 @@ import android.widget.LinearLayout
 import android.widget.ScrollView
 import android.widget.TextView
 import android.text.Editable
+import android.text.InputFilter
+import android.text.InputType
+import android.text.TextWatcher
 import android.text.TextWatcher
 import com.mmbazaar.admin.R
 import com.mmbazaar.admin.feature.ownbusiness.reports.domain.OwnReportsSnapshot
@@ -619,23 +622,52 @@ class OwnReportsView(
     private fun showExportReasonDialog() {
         val reasonInput = EditText(context).apply {
             hint = context.getString(R.string.own_reports_export_reason_hint)
+            inputType = InputType.TYPE_CLASS_TEXT or
+                InputType.TYPE_TEXT_FLAG_MULTI_LINE or InputType.TYPE_TEXT_FLAG_CAP_SENTENCES
+            filters = arrayOf(InputFilter.LengthFilter(500))
             setSingleLine(false)
             minLines = 3
             maxLines = 5
         }
-        AlertDialog.Builder(context)
+        val counter = text(context.getString(R.string.own_reports_export_reason_counter, 0, 500), 11f)
+        val dialogContent = LinearLayout(context).apply {
+            orientation = VERTICAL
+            setPadding(dp(20), dp(8), dp(20), 0)
+            addView(text(context.getString(R.string.own_reports_export_reason_label), 12f, true), spaced(2))
+            addView(reasonInput, LayoutParams(-1, -2))
+            addView(counter, spaced(1))
+        }
+        reasonInput.addTextChangedListener(object : TextWatcher {
+            override fun beforeTextChanged(s: CharSequence?, start: Int, count: Int, after: Int) = Unit
+            override fun onTextChanged(s: CharSequence?, start: Int, before: Int, count: Int) {
+                val length = s?.length ?: 0
+                counter.text = context.getString(R.string.own_reports_export_reason_counter, length, 500)
+                counter.setTextColor(
+                    if (length in 3..500) 0xff64748b.toInt() else 0xffb45309.toInt()
+                )
+                if (length in 3..500) reasonInput.error = null
+            }
+            override fun afterTextChanged(s: Editable?) = Unit
+        })
+        val dialog = AlertDialog.Builder(context)
             .setTitle(context.getString(R.string.own_reports_export_reason_title))
-            .setView(reasonInput)
+            .setView(dialogContent)
             .setNegativeButton(context.getString(R.string.common_cancel), null)
-            .setPositiveButton(context.getString(R.string.own_reports_export_csv)) { _, _ ->
+            .setPositiveButton(context.getString(R.string.own_reports_export_csv), null)
+            .create()
+        dialog.setOnShowListener {
+            dialog.getButton(AlertDialog.BUTTON_POSITIVE).setOnClickListener {
                 val reason = reasonInput.text.toString().trim()
                 if (reason.length !in 3..500) {
-                    Toast.makeText(context, context.getString(R.string.own_reports_export_reason_required), Toast.LENGTH_LONG).show()
+                    reasonInput.error = context.getString(R.string.own_reports_export_reason_required)
+                    reasonInput.requestFocus()
                 } else {
                     actions.onExport(reason)
+                    dialog.dismiss()
                 }
             }
-            .show()
+        }
+        dialog.show()
     }
 
     private fun requestLoad(state: OwnReportsState? = null) {
