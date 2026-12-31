@@ -39,6 +39,7 @@ class OwnProductCatalogView(
         fun onFilterActive(value: String)
         fun onCreate()
         fun onEdit(productId: String)
+        fun onManageVariants(productId: String)
         fun onSetActive(productId: String, active: Boolean)
         fun onDraftChanged(draft: OwnProductDraft)
         fun onSelectImage()
@@ -207,6 +208,7 @@ class OwnProductCatalogView(
                     LinearLayout.LayoutParams(0, dp(44), 1f).apply { marginStart = dp(6) }
                 )
                 card.addView(row, spaced())
+                card.addView(button("SKU ও ভ্যারিয়েন্ট পরিচালনা") { actions.onManageVariants(product.id) }, spaced())
                 products.addView(card, spaced())
             }
         }
