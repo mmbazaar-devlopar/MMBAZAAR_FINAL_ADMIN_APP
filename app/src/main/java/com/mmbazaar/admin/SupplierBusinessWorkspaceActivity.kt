@@ -228,6 +228,8 @@ class SupplierBusinessWorkspaceActivity : ScopedPreferencesActivity() {
         }
 
     private fun showDrawer() {
+        val principal = (app.authRuntime?.sessionCoordinator?.state as? AdminSessionState.Authenticated)?.principal
+            ?: return
         val dialog = Dialog(this)
         val scroll = ScrollView(this).apply { setBackgroundColor(palette.surface) }
         val content = LinearLayout(this).apply {
