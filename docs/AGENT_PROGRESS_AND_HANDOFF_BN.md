@@ -5189,3 +5189,34 @@ Build/test/compile/lint/audit/check/verification/runtime execution নিষি�
 - **Blockers / approvals:** No blocker for health telemetry. pg_cron scheduling and run telemetry have not been executed or verified.
 - **Next single task:** Add cleanup worker alerting for failed or stale status with deduplicated immutable alert events and an admin-visible alert history; do not send customer-facing notifications.
 - **Validation:** No build, compile, test, lint, audit, check, verification, CI/workflow or runtime execution was performed.
+
+
+## 168. Own Reports cleanup worker alerting and admin alert history
+
+- **Updated at:** 2026-12-31 22:47 +06:00 (Asia/Dhaka)
+- **Status:** CODE_WRITTEN_NOT_TESTED
+- **Phase/Epic:** Own Business / Reports & Analytics / Export Worker Operations.
+- **Blueprint alignment:** Master Blueprint Sections 18 and 38.5 — background worker observability, deduplicated alerts and admin-only audit.
+- **Implemented in this batch:**
+  - Added immutable own_reports_export_cleanup_alert_events with unique alert fingerprints, severity, alert type, run reference, details and created timestamp.
+  - Added admin_emit_own_reports_cleanup_health_alerts. It creates one deduplicated critical alert for each failed cleanup run and one warning alert for each stale/no-run incident.
+  - Added a separate pg_cron alert monitor every 15 minutes so alert detection does not depend on the cleanup worker succeeding.
+  - Added admin_list_own_reports_cleanup_alert_events RPC restricted to staff-management administrators and bounded to 100 alerts.
+  - Added OwnReportsCleanupAlertAudit model and authenticated alert history repository reader.
+  - Added admin-only alert history UI showing severity, type, run ID, time and bounded operational details.
+  - Alerts remain internal to the admin app; no customer-facing push, email or SMS notification was added.
+- **Changed files:**
+  - supabase/migrations/20261231640000_own_reports_cleanup_alerts.sql
+  - app/src/main/java/com/mmbazaar/admin/feature/ownbusiness/reports/domain/OwnReportsExport.kt
+  - app/src/main/java/com/mmbazaar/admin/feature/ownbusiness/reports/data/SupabaseOwnReportsExportRepository.kt
+  - app/src/main/java/com/mmbazaar/admin/feature/ownbusiness/reports/presentation/OwnReportsController.kt
+  - app/src/main/java/com/mmbazaar/admin/feature/ownbusiness/reports/presentation/OwnReportsView.kt
+  - app/src/main/java/com/mmbazaar/admin/OwnBusinessWorkspaceActivity.kt
+  - app/src/main/res/values/strings.xml
+  - app/src/main/res/values-bn/strings.xml
+  - docs/AGENT_PROGRESS_AND_HANDOFF_BN.md
+- **Commit SHAs:** 850e35aac16936e72a91a09c9db99564551334f6, 5cfc7df373b667de7a20507cc7d3280b1294aa70, eb6cd512353d60eab109e0e5fc12f6512c2ef98a, 8966e43f743aea656aaa3dcb5d589dcaa63231fc, e60b0e27613607094cf76e74f7b0681632fde4da, 7d2c0f4b62dd91eba8824c90e00a85710523dff9, 9c0a38f0ee44719b3c7aa17cb50e8ef0704004fa, 55513945532b137eeb6e352fb5c5b6e58ca371cf.
+- **UI/UX status:** CODE_WRITTEN_NOT_TESTED. Alert history is admin-only and read-only; no customer notification or manual alert mutation action exists.
+- **Blockers / approvals:** No blocker for internal alert events. Cron schedule execution and alert deduplication have not been run or verified.
+- **Next single task:** Add append-only admin acknowledgement events for cleanup alerts, with alert ID, acknowledging admin, reason and timestamp; do not mutate or delete the original alert event.
+- **Validation:** No build, compile, test, lint, audit, check, verification, CI/workflow or runtime execution was performed.
