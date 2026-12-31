@@ -673,6 +673,8 @@ class OwnBusinessWorkspaceActivity : ScopedPreferencesActivity() {
         val view = OwnInventoryView(this, object : OwnInventoryView.Actions {
             override fun onReload() = inventoryController.load()
             override fun onSearch(query: String) = inventoryController.search(query)
+            override fun onMovementFiltersChanged(type: String, fromDate: String, toDate: String) =
+                inventoryController.filterMovements(type, fromDate, toDate)
             override fun onAdjustStock(productId: String, delta: String, reason: String) =
                 inventoryController.adjustStock(productId, delta, reason)
             override fun onLoadMoreMovements() = inventoryController.loadMoreMovements()
