@@ -2336,4 +2336,10 @@ Actor: %4$s</string>
     <string name="own_procurement_ui_payable_reconciliation_summary">Recorded payment events: ৳ %1$s across %2$d event(s)</string>
     <string name="own_procurement_ui_payable_reconciled">Recorded payment events match the stored paid balance.</string>
     <string name="own_procurement_ui_payable_reconciliation_mismatch">Payment event mismatch. Stored paid balance minus event total: ৳ %1$s</string>
+    <string name="own_procurement_ui_invoice_snapshot_reconciliation_title">Approved payable vs source invoice</string>
+    <string name="own_procurement_ui_invoice_snapshot_reconciled">The current source invoice matches the approved payable snapshot.</string>
+    <string name="own_procurement_ui_invoice_snapshot_mismatch">Source invoice mismatch. The approved payable snapshot remains unchanged; review the differences before any correction.</string>
+    <string name="own_procurement_ui_invoice_snapshot_current_values">Current invoice: %1$s • Vendor: %2$s • Total: ৳ %3$s • Due: %4$s • Status: %5$s</string>
+    <string name="own_procurement_ui_invoice_snapshot_invoice_date">Invoice date: %1$s</string>
+    <string name="own_procurement_ui_invoice_snapshot_unavailable">The linked source invoice could not be resolved.</string>
 </resources>
