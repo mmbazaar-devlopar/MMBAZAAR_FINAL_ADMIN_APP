@@ -262,7 +262,7 @@ class OwnStatementImportView(
 
     private fun renderImport(imported: OwnStatementImport?) {
         val fingerprint = imported?.let { item ->
-            item.importId + item.rows.joinToString(separator = "|") { row -> row.rowId + ":" + row.matchStatus + ":" + row.candidateRemainingAmount }
+            item.importId + item.rows.joinToString(separator = "|") { row -> row.rowId + ":" + row.matchStatus + ":" + row.candidateRemainingAmount + ":" + row.settlementStatus + ":" + row.settlementAllocatedAmount }
         }
         if (fingerprint == renderedImportFingerprint) return
         renderedImportFingerprint = fingerprint
@@ -311,7 +311,17 @@ class OwnStatementImportView(
                 ))
             }
 
-            if (row.matchStatus == "matched_candidate" && row.candidateCollectionId != null && row.candidateRemainingAmount != null) {
+            if (row.candidateCollectionId != null) {
+                card.addView(text(
+                    "Settlement: ${row.settlementStatus} • allocated ${money.format(row.settlementAllocatedAmount)} • remaining ${row.settlementRemainingAmount?.let { money.format(it) } ?: \"—\"}",
+                    11f, MUTED
+                ))
+                if (row.settlementBatchIds.isNotEmpty()) {
+                    card.addView(text("Settlement batch IDs: ${row.settlementBatchIds.joinToString()}", 10f, MUTED))
+                }
+            }
+
+            if (row.matchStatus == "matched_candidate" && row.candidateCollectionId != null && row.candidateRemainingAmount != null && row.candidateRemainingAmount > BigDecimal.ZERO) {
                 val amountField = input("Allocation amount (৳)").apply {
                     setText(row.amount.min(row.candidateRemainingAmount).toPlainString())
                 }
