@@ -34,6 +34,7 @@ class OwnOrderDetailView(
         fun back()
         fun reload(orderId: String)
         fun loadOrderAttachments(orderId: String)
+        fun downloadOrderAttachment(attachmentId: String)
         fun reserveStock(orderId: String)
         fun releaseStock(orderId: String, reason: String)
         fun consumeStock(orderId: String)
@@ -362,6 +363,12 @@ class OwnOrderDetailView(
             ), spaced())
             content.addView(button(if (selectedPodAttachmentId == attachment.id) context.getString(R.string.own_order_pod_evidence_selected) else context.getString(R.string.own_order_pod_evidence_select)) {
                 selectedPodAttachmentId = attachment.id
+            }, spaced())
+            state.attachmentDownloadErrors[attachment.id]?.let {
+                content.addView(text(it, 11f, DANGER), spaced())
+            }
+            content.addView(button(context.getString(R.string.own_order_pod_evidence_download)) {
+                actions.downloadOrderAttachment(attachment.id)
             }, spaced())
         }
         detail.shipment.attempts.forEach { attempt ->
