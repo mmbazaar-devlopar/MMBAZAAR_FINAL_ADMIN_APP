@@ -89,14 +89,14 @@
 
     <string name="settings_control_center_title">Settings &amp; Control Center</string>
     <string name="settings_title">Settings</string>
-    <string name="settings_scope_description">Scope: %1$s. This list shows only this scope's feature-owned settings contracts. Configuration from other businesses is never mixed here.</string>
+    <string name="settings_scope_description">Scope: %1$s. This list shows only this scope\'s feature-owned settings contracts. Configuration from other businesses is never mixed here.</string>
     <string name="settings_capability_status">Capability status</string>
     <string name="settings_capability_summary">Available: %1$d • Needs policy: %2$d • Not implemented: %3$d\nUnsupported settings are not shown as active or configured.</string>
     <string name="settings_search_hint">Search settings category or feature</string>
     <string name="settings_categories">Categories</string>
     <string name="settings_recently_changed">Recently changed</string>
     <string name="settings_scope_history_title">Scope-owned settings history</string>
-    <string name="settings_scope_history_description">Immutable preference change history is stored and displayed separately in each app scope's Preferences category.</string>
+    <string name="settings_scope_history_description">Immutable preference change history is stored and displayed separately in each app scope\'s Preferences category.</string>
     <string name="settings_pending_approvals">Pending approvals</string>
     <string name="settings_no_approval_queue_title">No settings approval queue configured</string>
     <string name="settings_no_approval_queue_description">No approval action is shown because an approval workflow or dual-control policy has not been registered.</string>
@@ -122,7 +122,7 @@
     <string name="settings_theme_light">Light</string>
     <string name="settings_theme_dark">Dark</string>
     <string name="settings_independent_preferences_title">Independent scope preferences</string>
-    <string name="settings_independent_preferences_description">Each scope stores preferences in a separate server record and version history. Language and theme apply to this scope's Activity context and presentation palette; timezone is used by the scope-aware date formatter. Some feature screens still have copy awaiting resource localization. No pricing, stock, order, payment or financial policy is changed here.</string>
+    <string name="settings_independent_preferences_description">Each scope stores preferences in a separate server record and version history. Language and theme apply to this scope\'s Activity context and presentation palette; timezone is used by the scope-aware date formatter. Some feature screens still have copy awaiting resource localization. No pricing, stock, order, payment or financial policy is changed here.</string>
     <string name="settings_save_result">Save result</string>
     <string name="settings_preferences">Preferences</string>
     <string name="settings_loading_preferences">Loading scope settings…</string>
@@ -168,7 +168,7 @@
     <string name="security_mfa_status">MFA status</string>
     <string name="security_auth_factors_loading">Loading Auth factor list…</string>
     <string name="security_mfa_status_unavailable">MFA status unavailable</string>
-    <string name="security_mfa_user_status_unavailable">The current user's factor status is unavailable.</string>
+    <string name="security_mfa_user_status_unavailable">The current user\'s factor status is unavailable.</string>
     <string name="security_authenticator_assurance">Authenticator assurance</string>
     <string name="security_mfa_assurance_format">Current AAL: %1$s\nVerified factors: %2$d\nUnverified factors: %3$d</string>
     <string name="security_no_mfa_factors">No MFA factors</string>
@@ -211,7 +211,7 @@
     <string name="settings_category_parent_integrations_title">Integration Registry</string>
     <string name="settings_category_parent_integrations_description">Governance for approved providers, webhooks, secret references, connection health and retries.</string>
     <string name="settings_category_parent_brand_presence_title">Brand Presence &amp; Social Channels</string>
-    <string name="settings_category_parent_brand_presence_description">Store and open verified public destinations for MM BAZAAR's official website and social channels in one place.</string>
+    <string name="settings_category_parent_brand_presence_description">Store and open verified public destinations for MM BAZAAR\'s official website and social channels in one place.</string>
     <string name="settings_category_parent_governance_title">Data Governance &amp; Privacy</string>
     <string name="settings_category_parent_governance_description">Governance for exports, retention, consent, data-subject requests and privacy incidents.</string>
     <string name="settings_category_parent_locale_title">Language, Locale &amp; Appearance</string>
@@ -265,7 +265,7 @@
     <string name="settings_category_parent_people_status_reason">The existing People Management screen provides account and permission actions.</string>
     <string name="settings_category_parent_audit_status_reason">The existing activity feed is available; a separate settings-specific change history is not yet available.</string>
     <string name="settings_category_parent_overview_status_reason">A read-oriented global overview is available; no business policy can be edited here.</string>
-    <string name="settings_category_parent_security_status_reason">Current JWT session metadata and revocation of other sessions are available. Supabase Auth's client API does not expose a per-device session list; MFA administration remains unavailable.</string>
+    <string name="settings_category_parent_security_status_reason">Current JWT session metadata and revocation of other sessions are available. Supabase Auth\'s client API does not expose a per-device session list; MFA administration remains unavailable.</string>
     <string name="settings_category_parent_integrations_status_reason">No credential form is shown because a provider registry and secret-manager contract are not configured.</string>
     <string name="settings_category_parent_brand_presence_status_reason">Public profile URLs are validated server-side under Parent Admin permission and stored with versioned audit events. This is not provider OAuth/API authorization.</string>
     <string name="settings_category_parent_governance_status_reason">Legal retention duration, consent purpose and export approval policy have not been approved.</string>
