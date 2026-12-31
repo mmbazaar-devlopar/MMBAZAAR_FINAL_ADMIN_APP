@@ -5958,3 +5958,23 @@ Build/test/compile/lint/audit/check/verification/runtime execution নিষি�
 - **Blockers:** None recorded.
 - **Next single task:** Inspect Own Reports controller's request generations and state reset paths for any request that can be superseded without clearing its own loading state, then implement the remaining scoped correction.
 - **Validation:** No build, compile, test, lint, audit, check, verification, CI/workflow or runtime execution was performed.
+
+
+## 198. Prevent stale-snapshot export actions during report loading
+
+- **Updated at:** 2027-01-01 (Asia/Dhaka)
+- **Status:** CODE_WRITTEN_NOT_TESTED
+- **Phase/Epic:** Own Business / Reports & Analytics / Snapshot Transition and Export Actions.
+- **Blueprint alignment:** Master Blueprint Sections 18, 19.12–19.13 and 40.5 — date-range snapshot consistency, action-state correctness and prevention of stale report exports.
+- **Implemented in this batch:**
+  - Signed-download refresh now exits while a new report snapshot is loading.
+  - New export creation now exits while a report snapshot transition is active, even though the previous snapshot remains visible during loading.
+  - This prevents the user from accidentally creating or refreshing an export against the previous date range while a newer range is being requested.
+- **Changed files:**
+  - app/src/main/java/com/mmbazaar/admin/feature/ownbusiness/reports/presentation/OwnReportsController.kt
+  - docs/AGENT_PROGRESS_AND_HANDOFF_BN.md
+- **Commit SHAs:** 814b38ad3c809e58e275b8b1a8937154794caf5d (controller); progress handoff commit pending.
+- **UI/UX status:** CODE_WRITTEN_NOT_TESTED. Existing loading/action controls are reused; no build, runtime, visual or automated verification was performed.
+- **Blockers:** None recorded.
+- **Next single task:** Continue Own Reports export lifecycle consistency by isolating the currently selected export download-link response from changes to the selected export, including all success, failure and cancellation paths.
+- **Validation:** No build, compile, test, lint, audit, check, verification, CI/workflow or runtime execution was performed.
