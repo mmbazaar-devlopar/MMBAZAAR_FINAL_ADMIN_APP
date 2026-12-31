@@ -33,7 +33,7 @@ import kotlinx.coroutines.launch
 import java.util.Locale
 
 /** Admin-only read view. Push notifications and mutable audit actions are not fabricated. */
-class AdminActivityActivity : Activity() {
+class AdminActivityActivity : ScopedPreferencesActivity() {
     private val app get() = application as AdminApplication
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate)
     private val logs = mutableListOf<ActivityLogEntry>()
