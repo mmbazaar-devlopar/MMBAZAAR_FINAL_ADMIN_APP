@@ -260,5 +260,7 @@ data class OwnProductPimImportJobRow(
     val errors: List<String>,
     val identityStatus: String? = null,
     val identityMatchType: String? = null,
-    val identityCandidateProductIds: List<String> = emptyList()
+    val identityCandidateProductIds: List<String> = emptyList(),
+    val compensationStatus: String = "not_applicable",
+    val compensatedAt: String? = null
 )
