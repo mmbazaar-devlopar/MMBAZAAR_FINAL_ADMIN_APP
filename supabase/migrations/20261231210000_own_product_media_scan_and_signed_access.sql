@@ -90,7 +90,8 @@ revoke all on function private.admin_apply_own_product_media_scan_result(text,te
  public.admin_apply_own_product_media_scan_result(text,text,text,text,text,text,text),
  private.admin_get_own_product_media_asset(text),
  public.admin_get_own_product_media_asset(text) from public,anon,authenticated;
-grant execute on function private.admin_apply_own_product_media_scan_result(text,text,text,text,text,text,text)
+grant execute on function private.admin_apply_own_product_media_scan_result(text,text,text,text,text,text,text),
+ public.admin_apply_own_product_media_scan_result(text,text,text,text,text,text,text)
 to service_role;
 grant execute on function private.admin_get_own_product_media_asset(text),
  public.admin_get_own_product_media_asset(text) to authenticated;
