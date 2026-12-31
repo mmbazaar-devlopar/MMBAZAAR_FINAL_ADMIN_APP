@@ -1,0 +1,113 @@
+package com.mmbazaar.admin.feature.ownbusiness.products.presentation
+
+import com.mmbazaar.admin.core.auth.SupabaseHttpException
+import com.mmbazaar.admin.feature.ownbusiness.products.domain.OwnProductAttributeDefinition
+import com.mmbazaar.admin.feature.ownbusiness.products.domain.OwnProductMedia
+import com.mmbazaar.admin.feature.ownbusiness.products.domain.OwnProductPimSnapshot
+import com.mmbazaar.admin.feature.ownbusiness.products.domain.OwnProductPimPolicy
+import com.mmbazaar.admin.feature.ownbusiness.products.domain.OwnProductRepository
+import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.launch
+
+data class OwnProductPimState(
+    val productId: String? = null,
+    val snapshot: OwnProductPimSnapshot? = null,
+    val loading: Boolean = false,
+    val saving: Boolean = false,
+    val permissionDenied: Boolean = false,
+    val error: String? = null,
+    val message: String? = null
+)
+
+class OwnProductPimController(
+    private val repository: OwnProductRepository,
+    private val scope: CoroutineScope
+) {
+    private val mutableState = MutableStateFlow(OwnProductPimState())
+    private var requestId = 0L
+    val state: StateFlow<OwnProductPimState> = mutableState.asStateFlow()
+
+    fun load(productId: String) {
+        if (productId.isBlank()) return
+        val request = ++requestId
+        mutableState.value = mutableState.value.copy(productId = productId, loading = true, error = null, message = null)
+        scope.launch {
+            try {
+                val snapshot = repository.fetchPimSnapshot(productId)
+                if (request == requestId && mutableState.value.productId == productId) {
+                    mutableState.value = mutableState.value.copy(snapshot = snapshot, loading = false)
+                }
+            } catch (cancelled: CancellationException) {
+                if (request == requestId) mutableState.value = mutableState.value.copy(loading = false)
+                throw cancelled
+            } catch (failure: Exception) {
+                if (request == requestId) mutableState.value = mutableState.value.copy(
+                    loading = false,
+                    permissionDenied = failure is SupabaseHttpException && failure.statusCode in 401..403,
+                    error = failure.message ?: "PIM তথ্য লোড করা যায়নি।"
+                )
+            }
+        }
+    }
+
+    fun saveDefinition(definition: OwnProductAttributeDefinition) {
+        if (mutableState.value.saving) return
+        val normalized = try { OwnProductPimPolicy.normalizeDefinition(definition) }
+        catch (failure: IllegalArgumentException) {
+            mutableState.value = mutableState.value.copy(error = failure.message ?: "Attribute তথ্য সঠিক নয়।")
+            return
+        }
+        mutate {
+            repository.saveAttributeDefinition(normalized)
+            "Attribute definition সংরক্ষিত হয়েছে।"
+        }
+    }
+
+    fun saveValues(values: Map<String, String>) {
+        val productId = mutableState.value.productId ?: return
+        mutate {
+            repository.saveAttributeValues(productId, values)
+            "Product attributes সংরক্ষিত হয়েছে।"
+        }
+    }
+
+    fun saveMedia(media: OwnProductMedia) {
+        val normalized = try { OwnProductPimPolicy.normalizeMedia(media) }
+        catch (failure: IllegalArgumentException) {
+            mutableState.value = mutableState.value.copy(error = failure.message ?: "Media তথ্য সঠিক নয়।")
+            return
+        }
+        mutate {
+            repository.saveProductMedia(normalized)
+            "Media metadata ও usage-rights সংরক্ষিত হয়েছে।"
+        }
+    }
+
+    private fun mutate(operation: suspend () -> Any) {
+        if (mutableState.value.saving) return
+        val productId = mutableState.value.productId ?: return
+        mutableState.value = mutableState.value.copy(saving = true, error = null, message = null)
+        scope.launch {
+            try {
+                operation()
+                val snapshot = repository.fetchPimSnapshot(productId)
+                if (mutableState.value.productId == productId) {
+                    mutableState.value = mutableState.value.copy(snapshot = snapshot, saving = false, message = "সংরক্ষণ সম্পন্ন।")
+                }
+            } catch (cancelled: CancellationException) {
+                mutableState.value = mutableState.value.copy(saving = false)
+                throw cancelled
+            } catch (failure: Exception) {
+                mutableState.value = mutableState.value.copy(
+                    saving = false,
+                    permissionDenied = failure is SupabaseHttpException && failure.statusCode in 401..403,
+                    error = failure.message ?: "পরিবর্তন সংরক্ষণ করা যায়নি।"
+                )
+            }
+        }
+    }
+}
