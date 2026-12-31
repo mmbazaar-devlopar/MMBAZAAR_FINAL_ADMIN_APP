@@ -4630,3 +4630,28 @@ Build/test/compile/lint/audit/check/verification/runtime execution নিষি�
 - **Blockers / approvals:** None. No business/financial policy changed.
 - **Next single task:** Continue Own Order Detail localization by migrating remaining inline dialog labels, dynamic event strings and recovery/return quantity formats to English/Bengali resources. Do not enter Supplier or Reseller scope before Own P0/P1 acceptance criteria are met. Do not run build/test/check/audit/verification.
 - **Validation:** No build, compile, test, lint, audit, check, verification, CI/workflow or runtime execution was performed.
+
+
+## 150. Own Order Detail inline dialog, event and quantity-format localization
+
+- **Updated at:** 2026-12-31 22:47 +06:00 (Asia/Dhaka)
+- **Status:** CODE_WRITTEN_NOT_TESTED
+- **Phase/Epic:** P1 — Own Business / Orders / Order Detail localization.
+- **Blueprint alignment:** Own order lifecycle, stock reservation/recovery, fulfilment, shipment, customer return, collection/refund and POD detail presentation.
+- **Implemented in this batch:**
+  - Completed bilingual resource-backed section headings and primary detail-row labels for customer/delivery, immutable item snapshot, pricing summary, cancellation, lifecycle, stock reservation, fulfilment, shipment, delivery attempts, stock recovery, returns, collection and refund reconciliation.
+  - Migrated inline operational dialog titles, common actions, validation hints, reservation release, return/QC, actual collection/refund, stock receiving, cancellation, delivery attempt, shipment assignment, dispatch, picking and packing copy to English/Bengali resources.
+  - Migrated dynamic event actor/reason suffixes, attachment metadata, quantity summaries, recovery action labels and lifecycle event formatting.
+  - Corrected the attachment detail presentation to use the actual attachment metadata values through a localized format resource rather than rendering escaped interpolation text.
+  - Preserved machine-readable order/shipment status, payment channel, carrier type, QC condition and source identifiers; no domain transition, ledger calculation, stock mutation, authorization or repository behavior changed.
+- **Changed files:**
+  - `app/src/main/java/com/mmbazaar/admin/feature/ownbusiness/orders/presentation/OwnOrderDetailView.kt`
+  - `app/src/main/res/values/strings.xml`
+  - `app/src/main/res/values-bn/strings.xml`
+  - `docs/AGENT_PROGRESS_AND_HANDOFF_BN.md`
+- **Commit SHAs:** `5de4266083f5b365ed91ab7dc13fe43870228a98`, `d0e0fb77748a7488826d3b12a43a2790de67c029`, `17be1817427ef6b9b36fbba5fde000931153e799`, `81ea43b07f766d7b958a15c96b5eca972aca607c`, `38416392df6aa36cd779662a0eca65abe7ba9f3b`, `904ea6ab6c43ec3968c2ae429719d967cd02b739`, `e543b5c30e88e2f16520311d7118cec8149e3011`, `4077a1c16875f66fcbcbc3ad2ff92c15f4ec17ea`, `7cdd0af9a52bc33cf6a7be4353a842d57922fc58`.
+- **UI/UX status:** CODE_WRITTEN_NOT_TESTED. The Order Detail presentation's static and dynamic operational copy is now resource-backed for English/Bengali; machine state codes remain intact for backend compatibility.
+- **Remaining work:** Own Orders list still needs complete localization of filter labels, saved views, SLA/priority controls, bulk operation dialogs, export options, attachment controls and delivery-exception presentation. Own Finance error/notice localization and remaining Own Purchase localization are also pending.
+- **Blockers / approvals:** None. No business or financial policy changed. No build, resource merge, test or verification was performed.
+- **Next single task:** Localize the remaining Own Orders list screen end-to-end, including filters, saved views, SLA/priority, bulk actions, export and delivery-exception UI; keep all backend machine values unchanged and do not enter Supplier/Reseller scope before the Own completion gate.
+- **Validation:** No build, compile, test, lint, audit, check, verification, CI/workflow or runtime execution was performed.
