@@ -28,6 +28,7 @@ class OwnAccountingView(context: Context, private val actions: Actions) : Scroll
         fun submitJournal(id: String)
         fun reviewJournal(id: String, approve: Boolean, reason: String)
         fun postJournal(id: String)
+        fun reverseJournal(id: String, date: String, reason: String)
         fun openJournal(id: String)
         fun loadStatements(asOf: String, from: String, to: String)
         fun loadGeneralLedger(accountId: String, from: String, to: String)
@@ -134,6 +135,9 @@ class OwnAccountingView(context: Context, private val actions: Actions) : Scroll
                     card.addView(button("Reject") { showReasonDialog("Journal reject", "Review reason") { actions.reviewJournal(journal.id, false, it) } }, spaced())
                 }
                 "approved" -> card.addView(button("Post journal") { actions.postJournal(journal.id) }, spaced())
+                "posted" -> card.addView(button("Correction / reversal journal তৈরি করুন") {
+                    showReversalDialog(journal)
+                }, spaced())
             }
             journalsBox.addView(card, spaced())
         }
@@ -239,6 +243,17 @@ class OwnAccountingView(context: Context, private val actions: Actions) : Scroll
                         OwnJournalLineDraft(credit.id, BigDecimal.ZERO, value, lineNote.text.toString())
                     )
                 ))
+            }.show()
+    }
+
+    private fun showReversalDialog(journal: OwnJournalSummary) {
+        val date = input("Reversal date YYYY-MM-DD")
+        val reason = input("Reversal reason (minimum 10 characters)")
+        AlertDialog.Builder(context).setTitle("Reverse ${journal.number}")
+            .setMessage("Original posted journal delete বা edit হবে না। সমপরিমাণ debit/credit swap করে নতুন reversal draft তৈরি হবে।")
+            .setView(form(listOf(date, reason))).setNegativeButton("Cancel", null)
+            .setPositiveButton("Create reversal draft") { _, _ ->
+                actions.reverseJournal(journal.id, date.text.toString(), reason.text.toString())
             }.show()
     }
 
