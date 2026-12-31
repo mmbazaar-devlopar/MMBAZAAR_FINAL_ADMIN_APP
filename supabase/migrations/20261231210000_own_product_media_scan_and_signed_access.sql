@@ -27,7 +27,7 @@ create or replace function private.admin_apply_own_product_media_scan_result(
 ) returns jsonb language plpgsql security definer
 set search_path=pg_catalog,public,private,pg_temp
 as $$
-declare v public.own_product_media_assets%rowtype; event_id bigint;
+declare v public.own_product_media_assets%rowtype; existing public.own_product_media_scan_events%rowtype;
 begin
   if coalesce(auth.role(),'') <> 'service_role' then
     raise exception 'Trusted scanner service required' using errcode='42501';
@@ -41,14 +41,17 @@ begin
   select * into v from public.own_product_media_assets where id=p_asset_id for update;
   if not found then raise exception 'Own media asset not found' using errcode='P0002'; end if;
   if v.sha256<>lower(p_file_sha256) then raise exception 'Scanner digest mismatch' using errcode='40001'; end if;
-  select id into event_id from public.own_product_media_scan_events where scanner_job_id=p_scanner_job_id;
-  if event_id is not null then
+  select * into existing from public.own_product_media_scan_events where scanner_job_id=p_scanner_job_id;
+  if found then
+    if existing.asset_id<>v.id or existing.file_sha256<>lower(p_file_sha256) or existing.verdict<>p_verdict then
+      raise exception 'Scanner job idempotency conflict' using errcode='40001';
+    end if;
     return jsonb_build_object('asset_id',v.id,'scan_status',v.scan_status,'idempotent_replay',true);
   end if;
   if v.scan_status='clean' and p_verdict<>'clean' then
     raise exception 'Clean asset cannot be downgraded by a later callback' using errcode='40001';
   end if;
-  if v.scan_status='quarantined' and p_verdict='clean' then
+  if v.scan_status='quarantined' and p_verdict<>'quarantined' then
     raise exception 'Quarantined asset requires a separately authorized release workflow' using errcode='42501';
   end if;
   insert into public.own_product_media_scan_events(
