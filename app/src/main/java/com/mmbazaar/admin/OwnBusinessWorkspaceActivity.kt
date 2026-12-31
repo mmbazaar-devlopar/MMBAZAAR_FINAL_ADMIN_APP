@@ -56,6 +56,8 @@ import com.mmbazaar.admin.feature.ownbusiness.purchases.presentation.OwnProcurem
 import com.mmbazaar.admin.feature.ownbusiness.purchases.presentation.OwnProcurementView
 import com.mmbazaar.admin.feature.ownbusiness.purchases.domain.OwnProcurementVendorDraft
 import com.mmbazaar.admin.feature.ownbusiness.purchases.domain.OwnProcurementRequisitionInput
+import com.mmbazaar.admin.feature.ownbusiness.reports.presentation.OwnReportsController
+import com.mmbazaar.admin.feature.ownbusiness.reports.presentation.OwnReportsView
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
@@ -96,6 +98,7 @@ class OwnBusinessWorkspaceActivity : ScopedPreferencesActivity() {
     private var orderIntakeView: OwnOrderIntakeView? = null
     private var orderDetailView: OwnOrderDetailView? = null
     private var customerView: OwnCustomerView? = null
+    private var reportsView: OwnReportsView? = null
 
     private val app get() = application as AdminApplication
     private val dashboardController by lazy {
@@ -151,6 +154,9 @@ class OwnBusinessWorkspaceActivity : ScopedPreferencesActivity() {
     private val accountingController by lazy {
         OwnAccountingController(requireNotNull(app.ownAccountingRepository), scope)
     }
+    private val reportsController by lazy {
+        OwnReportsController(scope, requireNotNull(app.ownReportsRepository))
+    }
     private val financeController by lazy {
         OwnFinanceController(
             requireNotNull(app.ownExpenseRepository), scope,
@@ -175,6 +181,7 @@ class OwnBusinessWorkspaceActivity : ScopedPreferencesActivity() {
         observeFeatureStates()
         when (intent.getStringExtra(EXTRA_OPEN_SCREEN)) {
             "own.products.catalogue" -> showProducts()
+            "own.reports" -> showReports()
             else -> showDashboard()
         }
     }
@@ -255,6 +262,13 @@ class OwnBusinessWorkspaceActivity : ScopedPreferencesActivity() {
         if (routeAllowed("own.finance.overview")) {
             drawerSection(content, getString(R.string.own_nav_finance_section))
             drawerItem(content, getString(R.string.own_nav_finance), "own.finance.overview") { drawer.dismiss(); showFinance() }
+        }
+        if (routeAllowed("own.reports")) {
+            drawerSection(content, getString(R.string.own_nav_analytics_section))
+            drawerItem(content, getString(R.string.own_nav_reports), "own.reports") {
+                drawer.dismiss()
+                showReports()
+            }
         }
         if (routeAllowed("own.settings.root")) {
             drawerItem(content, getString(R.string.own_nav_settings), "own.settings.root") {
@@ -352,6 +366,23 @@ class OwnBusinessWorkspaceActivity : ScopedPreferencesActivity() {
         scope.launch { orderIntakeController.state.collect { orderIntakeView?.render(it) } }
         scope.launch { ordersController.state.collect { orderDetailView?.render(it) } }
         scope.launch { customerController.state.collect { customerView?.render(it) } }
+        scope.launch { reportsController.state.collect { reportsView?.render(it) } }
+    }
+
+    private fun showReports() {
+        if (!routeAllowed("own.reports")) {
+            notice.text = getString(R.string.own_reports_access_denied)
+            return
+        }
+        body.removeAllViews()
+        val view = OwnReportsView(this, object : OwnReportsView.Actions {
+            override fun onBack() = showDashboard()
+            override fun onLoad(fromDate: String, toDate: String) = reportsController.load(fromDate, toDate)
+        })
+        reportsView = view
+        body.addView(view, fill())
+        notice.text = getString(R.string.own_notice_reports)
+        view.loadInitial()
     }
 
     private fun showDashboard() {
