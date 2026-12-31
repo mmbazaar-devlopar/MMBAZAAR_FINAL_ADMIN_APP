@@ -128,7 +128,7 @@ class SupabaseSupplierFinanceRepository(
                 JSONObject().put("p_remittance_id", remittanceId).toString()
             )
         )
-        requireSuccess(response.statusCode)
+        requireSuccess(response.statusCode, "Remittance evidence load")
         val rows = JSONObject(response.body).optJSONArray("evidence") ?: JSONArray()
         return buildList {
             for (index in 0 until rows.length()) {
@@ -202,7 +202,7 @@ class SupabaseSupplierFinanceRepository(
                     .toString()
             )
         )
-        requireSuccess(verification.statusCode)
+        requireSuccess(verification.statusCode, "Remittance evidence verification")
         val evidence = JSONObject(verification.body).optJSONObject("evidence")
             ?: throw IllegalStateException("Supplier remittance evidence response is incomplete.")
         return mapRemittanceEvidence(evidence)
@@ -220,7 +220,7 @@ class SupabaseSupplierFinanceRepository(
                 JSONObject().put("expiresIn", 120).toString()
             )
         )
-        requireSuccess(response.statusCode)
+        requireSuccess(response.statusCode, "Remittance evidence signed URL")
         val signed = JSONObject(response.body).optString("signedURL").trim()
         require(signed.isNotBlank()) { "Supplier remittance evidence signed URL is missing." }
         return signed
