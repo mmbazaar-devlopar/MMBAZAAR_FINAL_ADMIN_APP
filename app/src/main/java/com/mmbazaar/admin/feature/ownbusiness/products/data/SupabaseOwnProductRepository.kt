@@ -14,6 +14,7 @@ import com.mmbazaar.admin.feature.ownbusiness.products.domain.OwnProductAttribut
 import com.mmbazaar.admin.feature.ownbusiness.products.domain.OwnProductAttributeValue
 import com.mmbazaar.admin.feature.ownbusiness.products.domain.OwnProductMedia
 import com.mmbazaar.admin.feature.ownbusiness.products.domain.OwnProductMediaAssetUploadResult
+import com.mmbazaar.admin.feature.ownbusiness.products.domain.OwnProductMediaAsset
 import com.mmbazaar.admin.feature.ownbusiness.products.domain.OwnProductPimSnapshot
 import com.mmbazaar.admin.feature.ownbusiness.products.domain.OwnProductPimPolicy
 import org.json.JSONArray
@@ -209,7 +210,25 @@ class SupabaseOwnProductRepository(
         val media = buildList {
             for (i in 0 until mediaRows.length()) add(mediaToDomain(mediaRows.getJSONObject(i)))
         }
-        return OwnProductPimSnapshot(definitions, values, media)
+        val assetsResponse = gateway.executeAuthenticated(AuthenticatedSupabaseRequest(
+            method = "POST", pathAndQuery = LIST_OWN_PRODUCT_MEDIA_ASSETS_RPC_PATH,
+            body = org.json.JSONObject().put("p_product_id", productId).toString()
+        ))
+        requireSuccess(assetsResponse.statusCode)
+        val assetRows = JSONArray(assetsResponse.body)
+        val assets = buildList {
+            for (i in 0 until assetRows.length()) {
+                val row = assetRows.getJSONObject(i)
+                add(OwnProductMediaAsset(
+                    id = row.optString("id"), productId = row.optString("product_id"),
+                    mediaId = row.optString("media_id"), storageObjectPath = row.optString("storage_object_path"),
+                    fileName = row.optString("file_name"), mimeType = row.optString("mime_type"),
+                    byteSize = row.optLong("byte_size"), sha256 = row.optString("sha256"),
+                    scanStatus = row.optString("scan_status"), uploadedAt = row.optString("uploaded_at")
+                ))
+            }
+        }
+        return OwnProductPimSnapshot(definitions, values, media, assets)
     }
 
     override suspend fun saveAttributeDefinition(
@@ -423,6 +442,7 @@ class SupabaseOwnProductRepository(
         const val SAVE_OWN_PIM_ATTRIBUTE_RPC_PATH = "/rest/v1/rpc/admin_save_own_pim_attribute"
         const val SAVE_OWN_PIM_VALUES_RPC_PATH = "/rest/v1/rpc/admin_save_own_pim_values"
         const val LIST_OWN_PRODUCT_MEDIA_RPC_PATH = "/rest/v1/rpc/admin_list_own_product_media"
+        const val LIST_OWN_PRODUCT_MEDIA_ASSETS_RPC_PATH = "/rest/v1/rpc/admin_list_own_product_media_assets"
         const val SAVE_OWN_PRODUCT_MEDIA_RPC_PATH = "/rest/v1/rpc/admin_save_own_product_media"
         const val OWN_PRODUCT_MEDIA_UPLOAD_FUNCTION_PATH = "/functions/v1/own-product-media-upload"
         const val MAX_MEDIA_ASSET_BYTES = 25 * 1024 * 1024
