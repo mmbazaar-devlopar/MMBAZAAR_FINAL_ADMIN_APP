@@ -79,7 +79,7 @@ class OwnProductPimCsvReader {
 
     private companion object {
         const val MAX_BYTES = 5 * 1024 * 1024
-        const val MAX_ROWS = 100
+        const val MAX_ROWS = 1000
         const val MAX_COLUMNS = 100
         const val MAX_CELL_CHARS = 10_000
     }
