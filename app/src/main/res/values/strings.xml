@@ -193,4 +193,8 @@
     <string name="settings_open_business_scope">Open %1$s Settings</string>
     <string name="settings_needs_policy">Needs policy</string>
     <string name="settings_not_implemented">Not implemented</string>
+
+    <string name="common_available">Available</string>
+    <string name="common_unavailable">Unavailable</string>
+    <string name="settings_category_scope_format">%1$s / %2$s</string>
 </resources>
