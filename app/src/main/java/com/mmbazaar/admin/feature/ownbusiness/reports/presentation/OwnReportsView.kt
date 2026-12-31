@@ -30,6 +30,8 @@ class OwnReportsView(
         fun onExport(reason: String)
         fun onLoadExportHistory()
         fun onShareExportLink(url: String)
+        fun onRefreshExportLink()
+        fun onLoadDeliveryHistory()
     }
 
     private var fromDate = LocalDate.now().withDayOfMonth(1)
@@ -201,6 +203,11 @@ class OwnReportsView(
             }, spaced())
             body.addView(text(context.getString(R.string.own_reports_signed_url_expiry), 11f), spaced())
         }
+        if (state.exportAuditId != null) {
+            body.addView(button(context.getString(R.string.own_reports_refresh_download_link)) {
+                actions.onRefreshExportLink()
+            }.apply { isEnabled = !state.exportLoading }, spaced())
+        }
         body.addView(button(
             if (state.exportLoading) context.getString(R.string.own_reports_export_loading)
             else context.getString(R.string.own_reports_export_csv)
@@ -235,6 +242,33 @@ class OwnReportsView(
                         context.getString(R.string.own_reports_export_history_reason, event.reason) + "\n" +
                         context.getString(R.string.own_reports_export_history_hash, event.contentSha256.take(12))
                 ), spaced())
+            }
+            if (state.exportAuditId != null) {
+                body.addView(text(context.getString(R.string.own_reports_delivery_history_title), 15f, true), spaced())
+                body.addView(button(context.getString(R.string.own_reports_delivery_history_load)) {
+                    actions.onLoadDeliveryHistory()
+                }.apply { isEnabled = !state.deliveryHistoryLoading }, spaced())
+                if (state.deliveryHistoryLoading) {
+                    body.addView(card(context.getString(R.string.own_reports_delivery_history_loading)), spaced())
+                }
+                state.deliveryHistoryError?.let {
+                    body.addView(card(context.getString(R.string.own_reports_export_error, it), warning = true), spaced())
+                }
+                if (!state.deliveryHistoryLoading && state.deliveryHistory.isEmpty()) {
+                    body.addView(text(context.getString(R.string.own_reports_delivery_history_empty), 12f), spaced())
+                }
+                state.deliveryHistory.forEach { delivery ->
+                    body.addView(card(
+                        context.getString(
+                            R.string.own_reports_delivery_history_entry,
+                            delivery.objectPath,
+                            delivery.actorId.takeLast(8),
+                            delivery.createdAt,
+                            delivery.expiresAt,
+                            delivery.contentSha256.take(12)
+                        )
+                    ), spaced())
+                }
             }
         }
     }
