@@ -2080,6 +2080,9 @@ SLA: %5$s • Escalation L%6$d • সংস্করণ %7$d
     <string name="own_reports_export_history_title">Export audit history (শুধু admin)</string>
     <string name="own_reports_export_history_load">Export history লোড করুন</string>
     <string name="own_reports_export_history_retry">Export audit history আবার লোড করুন</string>
+    <string name="own_reports_export_history_stale">সর্বশেষ লোড করা export audit snapshot দেখানো হচ্ছে। Refresh সফল না হওয়া পর্যন্ত তথ্য পুরোনো হতে পারে।</string>
+    <string name="own_reports_delivery_history_stale">এই export-এর সর্বশেষ লোড করা delivery snapshot দেখানো হচ্ছে। Refresh সফল না হওয়া পর্যন্ত তথ্য পুরোনো হতে পারে।</string>
+    <string name="own_reports_cleanup_history_stale">সর্বশেষ লোড করা cleanup snapshot দেখানো হচ্ছে। Refresh সফল না হওয়া পর্যন্ত তথ্য পুরোনো হতে পারে।</string>
     <string name="own_reports_export_history_load_failed">Export audit history লোড করা যায়নি: %1$s। বিদ্যমান audit record পরিবর্তন করা হয়নি।</string>
     <string name="own_reports_delivery_history_retry">Delivery history আবার লোড করুন</string>
     <string name="own_reports_delivery_history_load_failed">Delivery history লোড করা যায়নি: %1$s। Retry করলে নির্বাচিত export অপরিবর্তিত থাকবে।</string>
