@@ -1086,6 +1086,16 @@ class OwnBusinessWorkspaceActivity : ScopedPreferencesActivity() {
             override fun search(value: String) = financeController.search(value)
             override fun searchCollections(value: String) = financeController.searchCollections(value)
             override fun add(title: String, amount: String) = financeController.addExpense(title, amount)
+            override fun openExpenseLifecycle(expenseId: String) = financeController.loadExpenseLifecycle(expenseId)
+            override fun submitExpense(expenseId: String, reason: String) = financeController.submitExpense(expenseId, reason)
+            override fun reviewExpense(expenseId: String, decision: String, reason: String) =
+                financeController.reviewExpense(expenseId, decision, reason)
+            override fun createExpenseJournal(
+                expenseId: String, periodId: String, journalDate: String,
+                expenseAccountId: String, offsetAccountId: String, reason: String
+            ) = financeController.createExpenseJournal(
+                expenseId, periodId, journalDate, expenseAccountId, offsetAccountId, reason
+            )
             override fun recordCollection(orderId: String, amount: String, method: String, paymentChannel: String, reference: String, note: String) =
                 financeController.recordCustomerCollection(orderId, amount, method, paymentChannel, reference, note)
             override fun retryCollection() = financeController.retryCustomerCollection()
