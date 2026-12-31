@@ -12,4 +12,6 @@ interface OwnProductRepository : OwnProductDirectory {
     suspend fun saveProduct(product: OwnProduct): OwnProduct
     suspend fun setActive(productId: String, isActive: Boolean): OwnProduct
     suspend fun uploadProductImage(jpegBytes: ByteArray): OwnProductImageUploadResult
+    suspend fun fetchVariants(productId: String): List<OwnProductVariant>
+    suspend fun saveVariant(variant: OwnProductVariant): OwnProductVariant
 }
