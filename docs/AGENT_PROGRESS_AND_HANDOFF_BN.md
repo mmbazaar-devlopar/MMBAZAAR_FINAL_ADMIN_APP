@@ -3871,3 +3871,36 @@ Build/test/compile/lint/audit/check/verification/runtime execution নিষি�
 - **Blockers / approvals:** No cross-category or non-Own product selection is offered. Server-side validation remains authoritative.
 - **Next single task:** Implement Own product duplicate SKU/barcode detection and a preview-first merge workflow with explicit source/target selection, conflict reporting, preserved historical order-line references and immutable before/after audit. Do not run build/test/check/audit/verification.
 - **Validation:** No build, compile, test, lint, audit, check, verification, CI/workflow or runtime execution was performed. Status remains CODE_WRITTEN_NOT_TESTED.
+
+
+## 125. Own product duplicate detection ও dependency-aware soft merge
+
+- **Updated at:** 2026-12-31 17:22 +06:00 (Asia/Dhaka)
+- **Status:** CODE_WRITTEN_NOT_TESTED
+- **Phase/Epic:** Own Business only — product master duplicate governance and merge audit.
+- **Blueprint alignment:** PIM 3.12 duplicate SKU/barcode detection and merge process; PIM 3.20 historical order-line snapshot preservation.
+- **Implemented in this batch:**
+  - Added category-scoped duplicate candidate search using normalized product title, brand and category.
+  - Added a server-side merge safety preview with explicit dependency counts and blockers for stock, variants, PIM attributes, media/assets, historical order items, inventory purchase/adjustment ledgers and active import rows.
+  - Added an authenticated soft-merge operation for dependency-free duplicate source products only. Source is marked inactive; target remains unchanged; source row is not deleted and no historical order, stock or ledger references are rewritten.
+  - Added an Own-only merge registry and append-only before/after merge history with operator reason, actor and timestamp.
+  - Merge preview and execution both enforce same category, normalized title/brand match, active source/target, no previous merge mapping and zero unsupported source dependencies.
+  - Existing global unique SKU and barcode indexes in the variant registry remain the write-time duplicate collision guard; this workflow does not bypass or weaken those constraints.
+  - Added typed domain/repository APIs, controller workflow, candidate list, safety preview, blockers, explicit merge reason and merge action in the PIM UI.
+  - Registered duplicate detection and dependency-aware merge capabilities in the Own PIM screen contract.
+- **Changed/created files:**
+  - `supabase/migrations/20261231350000_own_product_duplicate_detection_and_safe_merge.sql`
+  - `app/src/main/java/com/mmbazaar/admin/feature/ownbusiness/products/domain/OwnProductPim.kt`
+  - `app/src/main/java/com/mmbazaar/admin/feature/ownbusiness/products/domain/OwnProductRepository.kt`
+  - `app/src/main/java/com/mmbazaar/admin/feature/ownbusiness/products/data/SupabaseOwnProductRepository.kt`
+  - `app/src/main/java/com/mmbazaar/admin/feature/ownbusiness/products/presentation/OwnProductPimController.kt`
+  - `app/src/main/java/com/mmbazaar/admin/feature/ownbusiness/products/presentation/OwnProductPimView.kt`
+  - `app/src/main/java/com/mmbazaar/admin/OwnBusinessWorkspaceActivity.kt`
+  - `app/src/main/java/com/mmbazaar/admin/core/navigation/AdminScreenContractRegistry.kt`
+  - `docs/AGENT_PROGRESS_AND_HANDOFF_BN.md`
+- **Commits:** `e5a7dda0889cc449a8286820fa3828c7509c1964`, `cd4415af077cac07818bf797ea7d3faf6e7fb798`, `51a2e3c752f6325b85d83d0f1f29a1fd52b06c8a`, `23a58665b3ed8a6b6ad1977c11292fb2b1dddcb5`, `8457b43e65047fdb861cbd5c1b9f377995720fc3`, `63a1e7f56b10250e5f7bdb397287ac9084897809`, `1d26f36c19fc7a89b484f306cde38423d26f6133`, `7ce0a43f80107b8772b4af961f30d833f3a58da7`
+- **UI/UX status:** PARTIAL_UI_UX. Operators can find exact title/brand/category candidates, inspect dependency blockers and perform a reasoned soft merge only when no unsupported dependent records exist.
+- **Remaining work:** Duplicate search currently uses exact normalized title/brand/category. Add candidate search by variant SKU/barcode and an explicit merge-history list. The current soft merge intentionally does not transfer dependent data; source products with dependencies require dedicated workflows. Existing SKU/barcode unique indexes prevent new collisions.
+- **Blockers / approvals:** Product merge with stock, variants, PIM values, media, order items or inventory ledger history is blocked. This preserves historical order snapshots and avoids hidden stock/cost movement. No delete or automatic data transfer is performed.
+- **Next single task:** Add variant SKU/barcode duplicate diagnostics and merge history browsing, while retaining unique-index collision prevention and keeping all dependent-record merges blocked pending a dedicated domain-specific workflow. Do not run build/test/check/audit/verification.
+- **Validation:** No build, compile, test, lint, audit, check, verification, CI/workflow or runtime execution was performed. Status remains CODE_WRITTEN_NOT_TESTED.
