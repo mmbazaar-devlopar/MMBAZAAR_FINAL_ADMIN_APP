@@ -402,15 +402,31 @@ class OwnProductPimView(
                 11f, AdminDesignTokens.Status.error
             ), spaced())
             if (state.csvImportJob?.status == "previewed" && state.csvImportJob.nextOffset == 0) {
-                val productIdInput = field("সঠিক Own product ID দিন").apply {
-                    setText(row.identityCandidateProductIds.singleOrNull().orEmpty())
+                val correctionProducts = state.csvCorrectionProducts
+                val productChoices = Spinner(context)
+                productChoices.adapter = ArrayAdapter(
+                    context, android.R.layout.simple_spinner_dropdown_item,
+                    correctionProducts.map { "${it.title} • ${it.id}" }
+                )
+                val candidateIndex = correctionProducts.indexOfFirst {
+                    it.id in row.identityCandidateProductIds
                 }
-                csvImportRows.addView(productIdInput, spaced())
+                if (candidateIndex >= 0) productChoices.setSelection(candidateIndex)
+                val productIdInput = if (correctionProducts.isEmpty()) {
+                    field("সঠিক Own product ID দিন").apply {
+                        setText(row.identityCandidateProductIds.singleOrNull().orEmpty())
+                    }
+                } else null
+                if (correctionProducts.isNotEmpty()) csvImportRows.addView(productChoices, spaced())
+                else productIdInput?.let { csvImportRows.addView(it, spaced()) }
                 csvImportRows.addView(button("এই row-এর product match সংশোধন করুন") {
                     val jobId = state.csvImportJob?.id ?: return@button
+                    val selectedProductId = if (correctionProducts.isNotEmpty()) {
+                        correctionProducts.getOrNull(productChoices.selectedItemPosition)?.id.orEmpty()
+                    } else productIdInput?.text?.toString().orEmpty()
                     actions.onCorrectCsvImportRow(
                         templateCategoryId.text.toString().trim(), jobId,
-                        row.rowNumber, productIdInput.text.toString()
+                        row.rowNumber, selectedProductId
                     )
                 }, spaced())
             }
