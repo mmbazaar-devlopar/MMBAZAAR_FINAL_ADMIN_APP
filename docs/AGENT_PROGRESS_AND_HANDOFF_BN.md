@@ -4265,3 +4265,36 @@ Build/test/compile/lint/audit/check/verification/runtime execution নিষি�
 - **Blockers / approvals:** Manifest exports metadata only. No public object URL, raw file attachment or automatic distribution is created.
 - **Next single task:** Review remaining Own Business feature backlog and Master Blueprint sections for any unfinished P0/P1 work, then choose the next dependency-ready Own feature. Do not enter Supplier/Reseller scope until the Own Business gate is met. Do not run build/test/check/audit/verification.
 - **Validation:** No build, compile, test, lint, audit, check, verification, CI/workflow or runtime execution was performed. Status remains CODE_WRITTEN_NOT_TESTED.
+
+
+## 137. Own PIM variant SKU/barcode candidate search
+
+- **Updated at:** 2026-12-31 17:22 +06:00 (Asia/Dhaka)
+- **Status:** CODE_WRITTEN_NOT_TESTED
+- **Phase/Epic:** P1 — Own Business / PIM / duplicate identity investigation.
+- **Blueprint alignment:** Variant SKU/barcode candidate search and merge-history visibility.
+- **Implemented in this batch:**
+  - Added category-scoped server-side variant identity search for active Own products by partial SKU or barcode.
+  - Search requires 2–80 characters, limits results to 100 and returns product/variant IDs, title, brand, SKU, barcode, match type and matched value.
+  - Added a read-only RPC; no uniqueness constraint is relaxed and no variant is mutated by candidate search.
+  - Added typed variant identity candidate model, repository integration and controller loading/error state.
+  - Own PIM now exposes a SKU/barcode search field and displays matching product/variant identity records alongside existing duplicate candidates and conflict diagnostics.
+  - Existing merge preview remains the only path to a merge; variant-bearing source products continue to be blocked by the safe merge dependency guard.
+  - Existing category-scoped merge history list remains visible and is refreshed with duplicate candidate loading.
+  - Registered variant SKU/barcode candidate search in the PIM screen contract.
+- **Changed/created files:**
+  - `supabase/migrations/20261231470000_own_product_variant_identity_search.sql`
+  - `app/src/main/java/com/mmbazaar/admin/feature/ownbusiness/products/domain/OwnProductPim.kt`
+  - `app/src/main/java/com/mmbazaar/admin/feature/ownbusiness/products/domain/OwnProductRepository.kt`
+  - `app/src/main/java/com/mmbazaar/admin/feature/ownbusiness/products/data/SupabaseOwnProductRepository.kt`
+  - `app/src/main/java/com/mmbazaar/admin/feature/ownbusiness/products/presentation/OwnProductPimController.kt`
+  - `app/src/main/java/com/mmbazaar/admin/feature/ownbusiness/products/presentation/OwnProductPimView.kt`
+  - `app/src/main/java/com/mmbazaar/admin/OwnBusinessWorkspaceActivity.kt`
+  - `app/src/main/java/com/mmbazaar/admin/core/navigation/AdminScreenContractRegistry.kt`
+  - `docs/AGENT_PROGRESS_AND_HANDOFF_BN.md`
+- **Commits:** `83baebeca176b4ee3f70e5f9a049c0f142581744`, `731c784d1b3e1b684f6377db23a86915dbd146a9`, `4083d77e2b65ad944fd72eaf9136289ea7d5a14f`, `373585e1dd36b31cb0138d805d788503ad91fea7`, `e8db68c4418a17c18dcc14d8409d5761afb0edb8`, `aee7483cf58643d8e1cd1af3edaadb1514ce0559`, `ad51323bfb84eecbb12b4bdec4388a1529003543`, `aa1cdf39e90a10ea80d19499730b4a5a771eebef`
+- **UI/UX status:** PARTIAL_UI_UX. Variant identity search is read-only and category-scoped; merge remains preview-first and dependency-guarded.
+- **Remaining work:** Merge-history pagination and export; candidate search can be expanded to exact identifier matching and barcode checksum validation. Variant merge remains intentionally blocked until a dedicated variant/stock/order history transfer policy is approved.
+- **Blockers / approvals:** Existing global SKU/barcode uniqueness remains authoritative. This search does not merge variants or rewrite stock/order references.
+- **Next single task:** Review Own Business inventory, delivery and payment backlogs for remaining dependency-ready P0/P1 items; implement only policy-approved transitions and avoid automatic stock/payment/delivery mutation. Do not enter Supplier/Reseller scope until the Own Business gate is met. Do not run build/test/check/audit/verification.
+- **Validation:** No build, compile, test, lint, audit, check, verification, CI/workflow or runtime execution was performed. Status remains CODE_WRITTEN_NOT_TESTED.
