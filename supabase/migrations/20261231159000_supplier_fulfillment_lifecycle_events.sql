@@ -85,14 +85,26 @@ begin
     raise exception 'Order-time supplier attribution does not authorize this supplier order' using errcode='42501';
   end if;
 
-  select lower(coalesce(f.supplier_order_status,'not_ordered')),lower(o.status)
-    into v_current,v_order_status
-  from public.orders o
-  left join public.order_supplier_fulfillment_by_supplier f
-    on f.order_id=o.id and f.supplier_id=v_supplier_id
-  where o.id=v_order_id
-  for update of o;
+  select lower(o.status) into v_order_status
+    from public.orders o where o.id=v_order_id for update;
   if not found then raise exception 'Customer order not found' using errcode='P0002'; end if;
+  select lower(f.supplier_order_status) into v_current
+    from public.order_supplier_fulfillment_by_supplier f
+    where f.order_id=v_order_id and f.supplier_id=v_supplier_id
+    for update;
+  if not found then v_current:='not_ordered'; end if;
+
+  -- Re-read the idempotency key after acquiring the order/fulfilment locks.
+  select * into v_existing_event from public.supplier_fulfillment_events where request_id=p_request_id;
+  if found then
+    if v_existing_event.order_id<>v_order_id or v_existing_event.supplier_id<>v_supplier_id
+      or v_existing_event.new_status<>v_next or v_existing_event.supplier_order_id<>v_supplier_order_id
+      or v_existing_event.courier<>v_courier or v_existing_event.tracking_id<>v_tracking
+      or v_existing_event.reason<>v_reason then
+      raise exception 'Supplier lifecycle request ID reused with different payload' using errcode='23505';
+    end if;
+    return to_jsonb(v_existing_event);
+  end if;
 
   if not (
     (v_current='not_ordered' and v_next in ('ordered','cancelled')) or
