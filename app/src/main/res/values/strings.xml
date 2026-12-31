@@ -2164,4 +2164,11 @@ Actor: %4$s</string>
     <string name="own_reports_cleanup_alerts_loading_for_filter">Loading %1$s cleanup alerts with %2$s severity…</string>
     <string name="own_reports_cleanup_alerts_filtered_empty">No %1$s cleanup alerts found with %2$s severity.</string>
     <string name="own_reports_cleanup_alerts_retry">Retry loading alerts</string>
+    <string name="own_reports_cleanup_alert_from_date">From: %1$s</string>
+    <string name="own_reports_cleanup_alert_to_date">To: %1$s</string>
+    <string name="own_reports_cleanup_alert_clear_dates">Clear alert date filter</string>
+    <string name="own_reports_cleanup_alert_invalid_dates">From date must not be after the to date.</string>
+    <string name="own_reports_cleanup_alert_run_status_filter">Associated cleanup run status</string>
+    <string name="own_reports_filter_completed">Completed</string>
+    <string name="own_reports_filter_failed">Failed</string>
 </resources>
