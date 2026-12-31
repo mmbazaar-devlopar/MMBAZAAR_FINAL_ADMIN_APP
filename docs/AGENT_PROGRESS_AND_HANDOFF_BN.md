@@ -3346,3 +3346,36 @@ Build/test/compile/lint/audit/check/verification/runtime execution নিষি�
 - **Blockers / approvals:** External scanner service and its secret are deployment dependencies and are not present in this repository context. No scanner result was fabricated and no media was marked clean by application code. No production storage or database operation was performed.
 - **Next single task:** Implement Own PIM category governance and completeness: category-aware attribute template editor, required-field completeness calculation with versioned rule snapshot, product-level missing-field drill-down and category template lifecycle. Keep it independent from Supplier/Reseller catalogues.
 - **Validation:** No build, compile, test, lint, audit, check, verification, CI/workflow or runtime execution was performed. Status remains CODE_WRITTEN_NOT_TESTED.
+
+
+## 109. Own category attribute templates ও versioned PIM completeness
+
+- **Updated at:** 2026-12-31 17:38 +06:00 (Asia/Dhaka)
+- **Status:** CODE_WRITTEN_NOT_TESTED
+- **Phase/Epic:** Own Business only — PIM / category governance and completeness.
+- **Blueprint alignment:** Sections 3.5, 4.2–4.4 এবং feature-level independence requirements।
+- **Implemented in this batch:**
+  - Own category-specific attribute template registry যোগ হয়েছে; category ID, template name/description, required attribute IDs, active state ও optimistic version সংরক্ষিত হয়।
+  - প্রতি category-তে একটিমাত্র active template constraint আছে; template item কেবল active Own attribute এবং global/category-compatible attribute থেকে নেওয়া যায়।
+  - Template create/update-এর immutable before/after history trigger এবং version conflict guard যোগ হয়েছে।
+  - Product category ও active template version অনুযায়ী completeness evaluate হয়; template না থাকলে existing category/global required attribute definitions fallback হিসেবে ব্যবহৃত হয়।
+  - Missing attribute IDs, required/completed count, percentage, template version এবং rule fingerprint-সহ immutable completeness snapshot তৈরি হয়। একই rule fingerprint অপরিবর্তিত থাকলে অপ্রয়োজনীয় duplicate snapshot তৈরি হয় না।
+  - PIM overview RPC, Kotlin template/completeness models, Supabase mapping, controller save flow ও category-template editor UI যুক্ত হয়েছে।
+  - Product-এর বর্তমান category ID template form-এ prefill হয়; dictionary-তে stable attribute IDs দেখানো হয়; UI completeness percentage ও missing field names দেখায়।
+  - PIM route contract-এ private media upload/scan/signed access এবং category template/completeness capability যুক্ত হয়েছে।
+- **Changed/created files:**
+  - `supabase/migrations/20261231220000_own_product_attribute_templates_and_completeness.sql`
+  - `app/src/main/java/com/mmbazaar/admin/feature/ownbusiness/products/domain/OwnProductPim.kt`
+  - `app/src/main/java/com/mmbazaar/admin/feature/ownbusiness/products/domain/OwnProductRepository.kt`
+  - `app/src/main/java/com/mmbazaar/admin/feature/ownbusiness/products/data/SupabaseOwnProductRepository.kt`
+  - `app/src/main/java/com/mmbazaar/admin/feature/ownbusiness/products/presentation/OwnProductPimController.kt`
+  - `app/src/main/java/com/mmbazaar/admin/feature/ownbusiness/products/presentation/OwnProductPimView.kt`
+  - `app/src/main/java/com/mmbazaar/admin/OwnBusinessWorkspaceActivity.kt`
+  - `app/src/main/java/com/mmbazaar/admin/core/navigation/AdminScreenContractRegistry.kt`
+  - `docs/AGENT_PROGRESS_AND_HANDOFF_BN.md`
+- **Commits:** `37a574fd839a5dc2ffff37ed74dcf2f559c8aa10`, `530138a03b6fde0857a9254d2458d24c8540f6c7`, `71437a7d37d7454cb77c58b77ba4d67adf3f5e41`, `70f5fe6ac0a3e6c5f99a089c77c3a35d7ca41c43`, `d58bafb71286c72a0a0db2767c0d904fdee8c59c`, `18969d9a89ef4fe6ad68907066a7bdafdbd45fa6`, `b9c9b0b9c3e586812895e85913db6d3bc4ee52a6`, `195c69a94dadf98a121ea7d2526b57b05165c122`, `8b81680c2196d5ef32eddac86ecfb45656e221c7`, `e0d0102743b1d6df8f9f07a39b7d2d9078196dc2`, `6835e489d66f720bc19c739a78a774df99e90580`, `1172eaf0a8409f1aa460a9e27e33cd9ab3fa5264`, `eb0c98d5ed4f1fc2b3a90d6ff9b001d3e9a728a9`, `74bc54d2517870bddcc0a864689bd26af21ff776`.
+- **UI/UX status:** PARTIAL_UI_UX. Template create/edit, required attribute selection by IDs, completeness summary and missing-field names are present. Category picker, attribute multi-select instead of manual IDs, template archive/deactivation, impact preview and product-level filtered drill-down remain incomplete.
+- **Remaining work:** Replace manual category/attribute ID entry with native category and attribute selectors; add template lifecycle/archive and impact preview; expose completeness history and category-level incomplete product queue; add category-specific import/export templates and attribute validation rules beyond basic type/allowed values.
+- **Blockers / approvals:** None for the initial template and completeness model. Category selector currently uses the existing product category ID as a prefilled text value; no category hierarchy mutation or category merge policy was introduced. No production database operation was performed.
+- **Next single task:** Implement Own PIM category-aware completeness workbench: category selector backed by Own product categories, attribute multi-select with required/optional toggles, template archive/restore with active-product impact preview, and paginated Own-only incomplete-product drill-down. Preserve current template versioning and immutable history.
+- **Validation:** No build, compile, test, lint, audit, check, verification, CI/workflow or runtime execution was performed. Status remains CODE_WRITTEN_NOT_TESTED.
