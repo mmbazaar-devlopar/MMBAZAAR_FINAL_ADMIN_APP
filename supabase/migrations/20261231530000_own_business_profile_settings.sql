@@ -100,7 +100,7 @@ declare
   v_event_id uuid;
   v_display text:=btrim(coalesce(p_display_name,''));
   v_legal text:=btrim(coalesce(p_legal_name,''));
-  v_email:=lower(btrim(coalesce(p_support_email,'')));
+  v_email text:=lower(btrim(coalesce(p_support_email,'')));
   v_phone text:=btrim(coalesce(p_support_phone,''));
   v_address text:=btrim(coalesce(p_business_address,''));
   v_website text:=btrim(coalesce(p_website_url,''));
