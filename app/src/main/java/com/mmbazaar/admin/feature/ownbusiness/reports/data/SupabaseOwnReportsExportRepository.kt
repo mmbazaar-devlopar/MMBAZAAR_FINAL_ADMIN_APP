@@ -4,6 +4,7 @@ import com.mmbazaar.admin.core.auth.AuthenticatedSupabaseRequest
 import com.mmbazaar.admin.core.auth.AuthenticatedSupabaseRestGateway
 import com.mmbazaar.admin.core.auth.SupabaseHttpException
 import com.mmbazaar.admin.feature.ownbusiness.reports.domain.OwnReportsExportAudit
+import com.mmbazaar.admin.feature.ownbusiness.reports.domain.OwnReportsExportDeliveryAudit
 import com.mmbazaar.admin.feature.ownbusiness.reports.domain.OwnReportsExportRepository
 import org.json.JSONObject
 import org.json.JSONArray
@@ -114,10 +115,51 @@ class SupabaseOwnReportsExportRepository(
         }
     }
 
+    override suspend fun fetchDeliveryHistory(
+        exportId: String,
+        limit: Int
+    ): List<OwnReportsExportDeliveryAudit> {
+        require(exportId.isNotBlank() && limit in 1..100)
+        val response = gateway.executeAuthenticated(
+            AuthenticatedSupabaseRequest(
+                method = "POST",
+                pathAndQuery = DELIVERY_HISTORY_RPC,
+                body = JSONObject().put("p_export_id", exportId).put("p_limit", limit).toString()
+            )
+        )
+        if (response.statusCode !in 200..299) {
+            throw SupabaseHttpException(response.statusCode, "Own Reports delivery history could not be loaded.")
+        }
+        val root = JSONObject(response.body)
+        require(root.optString("scope") == "own" && root.optString("export_id") == exportId) {
+            "Own Reports delivery history scope mismatch."
+        }
+        val rows = root.optJSONArray("deliveries") ?: JSONArray()
+        return buildList {
+            for (index in 0 until rows.length()) {
+                val row = rows.optJSONObject(index) ?: continue
+                val deliveryId = row.optString("delivery_id").trim()
+                if (deliveryId.isBlank()) continue
+                add(
+                    OwnReportsExportDeliveryAudit(
+                        deliveryId = deliveryId,
+                        exportId = row.optString("export_id"),
+                        objectPath = row.optString("object_path"),
+                        contentSha256 = row.optString("content_sha256"),
+                        actorId = row.optString("actor_id"),
+                        createdAt = row.optString("created_at"),
+                        expiresAt = row.optString("expires_at")
+                    )
+                )
+            }
+        }
+    }
+
     private companion object {
         const val REPORT_TYPE = "own_operational_summary"
         const val SERVER_EXPORT_RPC = "/rest/v1/rpc/admin_generate_own_reports_csv_export"
         const val EXPORT_HISTORY_RPC = "/rest/v1/rpc/admin_list_own_reports_export_events"
+        const val DELIVERY_HISTORY_RPC = "/rest/v1/rpc/admin_list_own_reports_export_deliveries"
         const val SIGNED_DOWNLOAD_FUNCTION = "/functions/v1/own-reports-export-download"
     }
 }
