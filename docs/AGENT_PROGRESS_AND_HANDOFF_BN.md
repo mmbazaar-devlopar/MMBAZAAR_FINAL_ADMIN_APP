@@ -6171,3 +6171,39 @@ Build/test/compile/lint/audit/check/verification/runtime execution নিষি�
 - **UI/UX status:** CODE_WRITTEN_NOT_TESTED. Read-only reconciliation panel, per-product statuses, conservative source coverage disclosure and localized refresh/error states are implemented. No build, compile, test, lint, migration execution, database query, audit, check, verification, CI/workflow or runtime execution was performed.
 - **Known limitations:** Purchase rows do not contain stock-before/stock-after snapshots and the canonical history does not establish a trusted opening balance. Accordingly, the report marks opening balance unverified for every product; a matching latest adjustment anchor is not represented as full ledger reconciliation.
 - **Next single task:** Inspect the Own Inventory movement RPC and export RPC contracts for server-side date/type filtering parity, then implement bounded server-side filters with export audit metadata that exactly describes the applied filter set.
+
+
+## 206. Own Inventory server-side movement filters and CSV audit parity
+
+- **Updated at:** 2027-01-01 (Asia/Dhaka)
+- **Status:** CODE_WRITTEN_NOT_TESTED
+- **Phase/Epic:** P1 — Own Business / Inventory / Movement History and Audited Export.
+- **Blueprint alignment:** Consistent search/type/date filtering across paginated movement history and CSV export, bounded exports, immutable export audit metadata and canonical Own-only ledger scope.
+- **Implemented in this batch:**
+  - Added overloads for the authenticated Own inventory movement and export RPCs with search, movement type, inclusive from/to dates and bounded pagination/export limits.
+  - Both RPCs query canonical own_business product, purchase and adjustment tables and enforce the existing product-management permission check.
+  - Movement history now applies filters on the server before offset/limit pagination; the client passes the current search/type/date snapshot with every page request.
+  - Search and filter changes refresh the first server-filtered page and reset its offset; request generations prevent older page/initial-load responses from overwriting newer filter results.
+  - CSV export now receives the same search/type/date filter set as the movement screen and retains the existing 1,000-row cap plus accurate total/truncated response metadata.
+  - Extended the append-only inventory export audit with movement_type, from_date, to_date and a digest of the complete filter set. The audit continues to store the actual exported row count and does not store raw search text.
+  - Updated English/Bengali UI disclosure and export dialog copy to state that server-side search/type/date filters apply to both history and CSV.
+  - No stock, purchase, adjustment or valuation mutation was added.
+- **Changed files:**
+  - supabase/migrations/20270101040000_own_inventory_server_side_filters.sql
+  - app/src/main/java/com/mmbazaar/admin/feature/ownbusiness/inventory/domain/OwnInventoryModels.kt
+  - app/src/main/java/com/mmbazaar/admin/feature/ownbusiness/inventory/data/SupabaseOwnInventoryRepository.kt
+  - app/src/main/java/com/mmbazaar/admin/feature/ownbusiness/inventory/presentation/OwnInventoryController.kt
+  - app/src/main/res/values/strings.xml
+  - app/src/main/res/values-bn/strings.xml
+  - docs/AGENT_PROGRESS_AND_HANDOFF_BN.md
+- **Commit SHAs:**
+  - c2eec4b4f8de4f0a6e076717d23472861322ecce (SQL filtered movement and export RPC overloads plus audit metadata)
+  - 54447d8b946e754dcf6bea2c8fb132bf5ab07099 (domain repository contract)
+  - 4531728f2dabfcbe2b383ddefa5d54347c635b38 (authenticated repository filter arguments)
+  - 2b84323f19b0b3566a68752102a45ab23f52a533 and 3c571dc92452f0c59374d722685264528ba43c03 (controller server filtering and request isolation)
+  - 7a29797a7013967d505016631d40f4c20f7afa6d (pagination generation isolation and controller formatting correction)
+  - c426a893074365f53c76699490d3c59785b78a2d, 12828127f311dd5ab223ce33a19a334bdbe5b508, b2ab480ae3c3b02f2309114d7a756fd874bcc839 and 1fe337a8b22184689994e95e85e7e0744adb9199 (English/Bengali filter and export disclosure copy)
+  - Progress handoff commit: pending.
+- **UI/UX status:** CODE_WRITTEN_NOT_TESTED. Server-filtered paging, filter-aware CSV export, explicit inclusive-date/type semantics and audit filter digest are implemented. No build, compile, test, lint, migration execution, database query, audit, check, verification, CI/workflow or runtime execution was performed.
+- **Known limitations:** CSV remains bounded to the newest 1,000 matching movements. A multi-file export or queued background export is not included.
+- **Next single task:** Inspect Own Purchase and Procurement receiving workflows for any path that changes product stock without creating the canonical inventory purchase event, then close only the proven ledger-lineage gap without changing purchase approval or stock authorization rules.
