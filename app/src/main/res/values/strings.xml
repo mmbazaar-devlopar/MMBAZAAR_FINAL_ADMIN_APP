@@ -2171,4 +2171,7 @@ Actor: %4$s</string>
     <string name="own_reports_cleanup_alert_run_status_filter">Associated cleanup run status</string>
     <string name="own_reports_filter_completed">Completed</string>
     <string name="own_reports_filter_failed">Failed</string>
+    <string name="own_reports_cleanup_alert_ack_reason_label">Acknowledgement reason</string>
+    <string name="own_reports_cleanup_alert_ack_reason_counter">%1$d / %2$d characters</string>
+    <string name="own_reports_cleanup_alert_ack_saved">Cleanup alert acknowledgement was saved.</string>
 </resources>
