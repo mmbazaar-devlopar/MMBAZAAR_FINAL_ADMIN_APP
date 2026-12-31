@@ -677,6 +677,8 @@ class OwnBusinessWorkspaceActivity : ScopedPreferencesActivity() {
             override fun lockPeriod(id: String, reason: String) = accountingController.lockPeriod(id, reason)
             override fun requestPeriodReopen(id: String, reason: String) =
                 accountingController.requestPeriodReopen(id, reason)
+            override fun reviewPeriodReopen(id: String, approve: Boolean, reason: String) =
+                accountingController.reviewPeriodReopen(id, approve, reason)
             override fun createJournal(draft: OwnJournalDraft) = accountingController.createJournal(draft)
             override fun submitJournal(id: String) = accountingController.submitJournal(id)
             override fun reviewJournal(id: String, approve: Boolean, reason: String) =
