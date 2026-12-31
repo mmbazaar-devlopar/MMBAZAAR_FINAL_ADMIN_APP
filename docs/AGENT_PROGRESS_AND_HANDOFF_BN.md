@@ -5284,3 +5284,29 @@ Build/test/compile/lint/audit/check/verification/runtime execution নিষি�
 - **Blockers / approvals:** No blocker for triage. No alert was acknowledged or run detail queried against a live Supabase environment.
 - **Next single task:** Add an admin navigation badge for unacknowledged Own Reports cleanup alerts and a deep link into the triage panel; badge count must be server-derived and must not expose Own alerts in Supplier or Reseller workspaces.
 - **Validation:** No build, compile, test, lint, audit, check, verification, CI/workflow or runtime execution was performed.
+
+
+## 171. Own-only navigation badge for unacknowledged cleanup alerts
+
+- **Updated at:** 2026-12-31 22:47 +06:00 (Asia/Dhaka)
+- **Status:** CODE_WRITTEN_NOT_TESTED
+- **Phase/Epic:** Own Business / Navigation / Cleanup Alert Awareness.
+- **Blueprint alignment:** Master Blueprint Sections 18 and 38.5 — role-scoped operational alert visibility and direct triage navigation.
+- **Implemented in this batch:**
+  - OwnBusinessWorkspaceActivity now loads server-derived cleanup alert triage for Settings administrators during workspace startup.
+  - Added an Own Reports drawer badge showing the current unacknowledged cleanup alert count, capped visually at 99+.
+  - Badge count is sourced from admin_get_own_reports_cleanup_alert_triage; no local guessed count or Supplier/Reseller state is used.
+  - Added an accessible navigation content description that announces the unacknowledged alert count.
+  - Selecting Own Reports from the drawer opens the report page and scrolls directly to the cleanup alert triage panel.
+  - Badge and triage navigation remain scoped to Own Business; Supplier and Reseller navigation are not changed.
+- **Changed files:**
+  - app/src/main/java/com/mmbazaar/admin/OwnBusinessWorkspaceActivity.kt
+  - app/src/main/java/com/mmbazaar/admin/feature/ownbusiness/reports/presentation/OwnReportsView.kt
+  - app/src/main/res/values/strings.xml
+  - app/src/main/res/values-bn/strings.xml
+  - docs/AGENT_PROGRESS_AND_HANDOFF_BN.md
+- **Commit SHAs:** f2e04688565e4ad89012f9a25abbef4c31cd7202, df94b0ecac50152f200a836287fd3c0445c0ba4a, 7c608b6832a4aa63e487d88a0d0ffa683caa1b98, bafd0d7ff6a9d93d5646d8454abbb4a9c7e616b0, 141e1a2a82095236fcd313d057f870af9859762d.
+- **UI/UX status:** CODE_WRITTEN_NOT_TESTED. Badge is server-derived, accessible and visible only in the Own workspace reports navigation item.
+- **Blockers / approvals:** No blocker. Badge refresh is performed when the Own workspace loads; it is not a real-time subscription.
+- **Next single task:** Add admin-only cleanup alert filters for all/open/acknowledged and critical/warning severity, keeping the badge count tied to the unacknowledged server aggregate.
+- **Validation:** No build, compile, test, lint, audit, check, verification, CI/workflow or runtime execution was performed.
