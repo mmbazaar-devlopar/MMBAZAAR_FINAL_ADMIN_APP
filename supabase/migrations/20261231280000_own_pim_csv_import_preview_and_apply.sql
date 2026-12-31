@@ -23,14 +23,33 @@ begin
         where p.id=product_id_value and p.supplier_id='own' and p.is_active;
       if not found then
         row_errors:=row_errors||jsonb_build_array('Own active product not found');
-      elsif jsonb_typeof(item.value->'values')<>'object' then
+      elsif item.value->'values' is null or jsonb_typeof(item.value->'values')<>'object' then
         row_errors:=row_errors||jsonb_build_array('values object is required');
       else
         for attr in select key,value from jsonb_each(item.value->'values') loop
-          if not exists(select 1 from public.own_product_attribute_definitions d
-            where d.id=attr.key and d.is_active and (d.category_id is null or d.category_id=product_row.category_id)) then
-            row_errors:=row_errors||jsonb_build_array('unknown or category-incompatible attribute: '||attr.key);
-          end if;
+          declare definition public.own_product_attribute_definitions%rowtype;
+                  scalar text;
+          begin
+            select * into definition from public.own_product_attribute_definitions d
+              where d.id=attr.key and d.is_active
+                and (d.category_id is null or d.category_id=product_row.category_id);
+            if not found then
+              row_errors:=row_errors||jsonb_build_array('unknown or category-incompatible attribute: '||attr.key);
+            else
+              scalar:=case when jsonb_typeof(attr.value)='string' then attr.value#>>'{}' else attr.value::text end;
+              if (definition.data_type='number' and jsonb_typeof(attr.value)<>'number')
+                or (definition.data_type='boolean' and jsonb_typeof(attr.value)<>'boolean')
+                or (definition.data_type='text' and jsonb_typeof(attr.value)<>'string')
+                or (definition.data_type='choice' and not (definition.allowed_values ? scalar))
+                or (definition.data_type='multi_choice' and case
+                  when jsonb_typeof(attr.value)<>'array' then true
+                  else exists(select 1 from jsonb_array_elements_text(attr.value) choice
+                    where not (definition.allowed_values ? choice))
+                end) then
+                row_errors:=row_errors||jsonb_build_array('invalid value for attribute: '||attr.key);
+              end if;
+            end if;
+          end;
         end loop;
       end if;
     end if;
