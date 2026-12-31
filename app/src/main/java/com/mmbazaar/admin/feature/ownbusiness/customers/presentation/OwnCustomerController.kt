@@ -27,7 +27,8 @@ data class OwnCustomerState(
     val crmNotice: String? = null,
     val privacyRequests: List<OwnCustomerPrivacyRequest> = emptyList(),
     val responseTemplates: List<OwnSupportResponseTemplate> = emptyList(),
-    val responseTemplateQueue: List<OwnSupportResponseTemplate> = emptyList()
+    val responseTemplateQueue: List<OwnSupportResponseTemplate> = emptyList(),
+    val exportReady: Boolean = false
 )
 
 class OwnCustomerController(
@@ -183,7 +184,7 @@ class OwnCustomerController(
         scope.launch {
             try {
                 val profile = repository.exportCustomerData(requestId)
-                mutable.value = mutable.value.copy(profile = profile, crmNotice = "Approved customer data export তৈরি হয়েছে।")
+                mutable.value = mutable.value.copy(profile = profile, exportReady = true, crmNotice = "Approved customer data export তৈরি হয়েছে।")
                 loadPrivacyRequests()
             } catch (failure: Exception) {
                 mutable.value = mutable.value.copy(crmError = failure.message ?: "Customer export তৈরি হয়নি।")
