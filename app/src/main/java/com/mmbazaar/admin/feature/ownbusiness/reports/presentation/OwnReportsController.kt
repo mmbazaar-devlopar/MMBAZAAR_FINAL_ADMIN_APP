@@ -5,6 +5,7 @@ import com.mmbazaar.admin.feature.ownbusiness.reports.domain.OwnReportsExportRep
 import com.mmbazaar.admin.feature.ownbusiness.reports.domain.OwnReportsExportAudit
 import com.mmbazaar.admin.feature.ownbusiness.reports.domain.OwnReportsExportDeliveryAudit
 import com.mmbazaar.admin.feature.ownbusiness.reports.domain.OwnReportsExportCleanupAudit
+import com.mmbazaar.admin.feature.ownbusiness.reports.domain.OwnReportsHistoryCursor
 import com.mmbazaar.admin.feature.ownbusiness.reports.domain.OwnReportsCleanupWorkerHealth
 import com.mmbazaar.admin.feature.ownbusiness.reports.domain.OwnReportsCleanupAlertAudit
 import com.mmbazaar.admin.feature.ownbusiness.reports.domain.OwnReportsCleanupAlertTriage
@@ -33,15 +34,18 @@ data class OwnReportsState(
     val exportHistoryError: String? = null,
     val exportHistory: List<OwnReportsExportAudit> = emptyList(),
     val exportHistoryStale: Boolean = false,
+    val exportHistoryNextCursor: OwnReportsHistoryCursor? = null,
     val deliveryHistoryLoading: Boolean = false,
     val deliveryHistoryError: String? = null,
     val deliveryHistory: List<OwnReportsExportDeliveryAudit> = emptyList(),
     val deliveryHistoryStale: Boolean = false,
+    val deliveryHistoryNextCursor: OwnReportsHistoryCursor? = null,
     val selectedDeliveryExportId: String? = null,
     val cleanupHistoryLoading: Boolean = false,
     val cleanupHistoryError: String? = null,
     val cleanupHistory: List<OwnReportsExportCleanupAudit> = emptyList(),
     val cleanupHistoryStale: Boolean = false,
+    val cleanupHistoryNextCursor: OwnReportsHistoryCursor? = null,
     val cleanupHealthLoading: Boolean = false,
     val cleanupHealthError: String? = null,
     val cleanupHealth: OwnReportsCleanupWorkerHealth? = null,
@@ -288,11 +292,14 @@ class OwnReportsController(
         )
         scope.launch {
             try {
-                val history = exportRepository.fetchCleanupHistory(50)
+                val cursor = mutableState.value.cleanupHistoryNextCursor
+                val page = exportRepository.fetchCleanupHistoryPage(50, cursor)
+                val history = page.items
                 mutableState.value = mutableState.value.copy(
                     cleanupHistoryLoading = false,
                     cleanupHistoryError = null,
-                    cleanupHistory = history,
+                    cleanupHistory = if (cursor == null) history else (mutableState.value.cleanupHistory + history).distinctBy { it.cleanupId },
+                    cleanupHistoryNextCursor = page.nextCursor,
                     cleanupHistoryStale = false
                 )
             } catch (cancelled: CancellationException) {
@@ -317,15 +324,19 @@ class OwnReportsController(
             deliveryHistoryError = null,
             selectedDeliveryExportId = exportId,
             deliveryHistory = if (sameExport) previous.deliveryHistory else emptyList(),
+            deliveryHistoryNextCursor = if (sameExport) previous.deliveryHistoryNextCursor else null,
             deliveryHistoryStale = sameExport && previous.deliveryHistory.isNotEmpty()
         )
         scope.launch {
             try {
-                val history = exportRepository.fetchDeliveryHistory(exportId, 50)
+                val cursor = if (sameExport) mutableState.value.deliveryHistoryNextCursor else null
+                val page = exportRepository.fetchDeliveryHistoryPage(exportId, 50, cursor)
+                val history = page.items
                 mutableState.value = mutableState.value.copy(
                     deliveryHistoryLoading = false,
                     deliveryHistoryError = null,
-                    deliveryHistory = history,
+                    deliveryHistory = if (cursor == null) history else (mutableState.value.deliveryHistory + history).distinctBy { it.deliveryId },
+                    deliveryHistoryNextCursor = page.nextCursor,
                     deliveryHistoryStale = false
                 )
             } catch (cancelled: CancellationException) {
@@ -349,11 +360,14 @@ class OwnReportsController(
         )
         scope.launch {
             try {
-                val history = exportRepository.fetchHistory(50)
+                val cursor = mutableState.value.exportHistoryNextCursor
+                val page = exportRepository.fetchHistoryPage(50, cursor)
+                val history = page.items
                 mutableState.value = mutableState.value.copy(
                     exportHistoryLoading = false,
                     exportHistoryError = null,
-                    exportHistory = history,
+                    exportHistory = if (cursor == null) history else (mutableState.value.exportHistory + history).distinctBy { it.exportId },
+                    exportHistoryNextCursor = page.nextCursor,
                     exportHistoryStale = false
                 )
             } catch (cancelled: CancellationException) {
