@@ -86,6 +86,33 @@ class SupabaseOwnAccountingRepository(
         }
     }
 
+    override suspend fun fetchPeriodAuditEvents(limit: Int): List<OwnAccountingPeriodAuditEvent> {
+        require(limit in 1..500)
+        val rows = JSONArray(callJson("/rest/v1/rpc/admin_get_own_accounting_period_audit", JSONObject().put("p_limit", limit)))
+        return buildList {
+            for (i in 0 until rows.length()) {
+                val row = rows.optJSONObject(i) ?: continue
+                val id = row.optString("id").trim()
+                val periodId = row.optString("period_id").trim()
+                if (id.isBlank() || periodId.isBlank()) continue
+                add(OwnAccountingPeriodAuditEvent(
+                    id = id,
+                    periodId = periodId,
+                    periodCode = row.optString("period_code"),
+                    periodName = row.optString("period_name"),
+                    eventType = row.optString("event_type"),
+                    actorId = row.optString("actor_id"),
+                    sourceTable = row.optString("source_table"),
+                    sourceRecordId = row.optString("source_record_id"),
+                    previousStatus = row.optString("previous_status"),
+                    newStatus = row.optString("new_status"),
+                    reason = row.optString("reason"),
+                    occurredAt = row.optString("occurred_at")
+                ))
+            }
+        }
+    }
+
     override suspend fun fetchPeriodReopenRequests(): List<OwnPeriodReopenRequest> {
         val rows = JSONArray(callJson("/rest/v1/rpc/admin_get_own_accounting_period_reopen_requests", JSONObject()))
         return buildList {
