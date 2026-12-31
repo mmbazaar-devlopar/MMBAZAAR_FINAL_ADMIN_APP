@@ -10,6 +10,8 @@ import android.graphics.Color
 import android.graphics.Typeface
 import android.graphics.drawable.GradientDrawable
 import android.os.Bundle
+import android.net.Uri
+import android.provider.OpenableColumns
 import android.text.Editable
 import android.text.TextWatcher
 import android.view.View
@@ -28,6 +30,9 @@ import com.mmbazaar.admin.core.security.AdminAccessPolicy
 import com.mmbazaar.admin.core.security.AdminAction
 import com.mmbazaar.admin.feature.supplier.domain.SupplierCatalogProduct
 import com.mmbazaar.admin.feature.supplier.domain.SupplierCatalogCsv
+import com.mmbazaar.admin.feature.supplier.domain.SupplierCatalogImportCsv
+import com.mmbazaar.admin.feature.supplier.domain.SupplierCatalogImportBatch
+import com.mmbazaar.admin.feature.supplier.domain.SupplierCatalogImportBatchDetail
 import com.mmbazaar.admin.feature.supplier.domain.SupplierProfile
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -110,6 +115,14 @@ class SupplierCatalogActivity : ScopedPreferencesActivity() {
         resellhatActions.addView(button("ResellHat পণ্য Sync") { syncResellhat() },
             LinearLayout.LayoutParams(0, dp(44), 1f).apply { marginStart = dp(4) })
         root.addView(resellhatActions)
+        val importActions = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL }
+        importActions.addView(button("CSV Import") { pickSupplierCatalogCsv() },
+            LinearLayout.LayoutParams(0, dp(44), 1f).apply { marginEnd = dp(4) })
+        importActions.addView(button("Import Review Queue") { showImportQueue(selectedSupplierId ?: suppliers.firstOrNull()?.id.orEmpty()) },
+            LinearLayout.LayoutParams(0, dp(44), 1f).apply { marginStart = dp(4); marginEnd = dp(4) })
+        importActions.addView(button("CSV Template") { shareImportTemplate() },
+            LinearLayout.LayoutParams(0, dp(44), 1f).apply { marginStart = dp(4) })
+        root.addView(importActions)
         search = EditText(this).apply {
             hint = "পণ্যের নাম, ব্র্যান্ড, ক্যাটাগরি বা Supplier ID"
             setSingleLine(true)
@@ -182,6 +195,247 @@ class SupplierCatalogActivity : ScopedPreferencesActivity() {
                 render()
             }
         }
+    }
+
+    private fun pickSupplierCatalogCsv() {
+        if (suppliers.isEmpty()) {
+            status.text = "CSV import-এর আগে Supplier নির্বাচন/তৈরি করুন।"
+            return
+        }
+        val intent = Intent(Intent.ACTION_OPEN_DOCUMENT).apply {
+            addCategory(Intent.CATEGORY_OPENABLE)
+            type = "*/*"
+            putExtra(Intent.EXTRA_MIME_TYPES, arrayOf("text/csv", "text/plain", "application/vnd.ms-excel"))
+        }
+        startActivityForResult(intent, REQUEST_SUPPLIER_CATALOG_IMPORT)
+    }
+
+    @Deprecated("Legacy document picker retained for minSdk compatibility")
+    override fun onActivityResult(requestCode: Int, resultCode: Int, data: Intent?) {
+        super.onActivityResult(requestCode, resultCode, data)
+        if (requestCode != REQUEST_SUPPLIER_CATALOG_IMPORT || resultCode != RESULT_OK) return
+        val uri = data?.data ?: return
+        scope.launch {
+            runCatching { withContext(Dispatchers.IO) { readSupplierCatalogCsv(uri) } }
+                .onSuccess { selected ->
+                    runCatching { SupplierCatalogImportCsv.parse(selected.second) }
+                        .onSuccess { parsed -> showImportSupplierDialog(selected.first, parsed.rows) }
+                        .onFailure { failure ->
+                            status.text = "CSV structure গ্রহণযোগ্য নয়: ${failure.message ?: "অজানা সমস্যা"}"
+                        }
+                }
+                .onFailure { failure ->
+                    status.text = "CSV file পড়া যায়নি: ${failure.message ?: "অজানা সমস্যা"}"
+                }
+        }
+    }
+
+    private fun readSupplierCatalogCsv(uri: Uri): Pair<String, String> {
+        val fileName = contentResolver.query(
+            uri, arrayOf(OpenableColumns.DISPLAY_NAME), null, null, null
+        )?.use { cursor ->
+            if (cursor.moveToFirst()) cursor.getString(0) else null
+        }?.takeIf(String::isNotBlank) ?: "supplier-catalog.csv"
+        val bytes = contentResolver.openInputStream(uri)?.use { input ->
+            val output = ByteArrayOutputStream()
+            val buffer = ByteArray(8 * 1024)
+            var total = 0
+            while (true) {
+                val count = input.read(buffer)
+                if (count < 0) break
+                total += count
+                require(total <= MAX_IMPORT_BYTES) { "CSV file সর্বোচ্চ ৫ MB হতে পারবে।" }
+                output.write(buffer, 0, count)
+            }
+            output.toByteArray()
+        } ?: error("CSV file পড়া যায়নি।")
+        val csv = bytes.toString(Charsets.UTF_8)
+        return fileName.take(240) to csv
+    }
+
+    private fun showImportSupplierDialog(
+        fileName: String,
+        rows: List<com.mmbazaar.admin.feature.supplier.domain.SupplierCatalogImportRow>
+    ) {
+        if (rows.isEmpty()) {
+            status.text = "CSV-তে কোনো product row নেই।"
+            return
+        }
+        val supplierSpinner = Spinner(this).apply {
+            adapter = adapter(suppliers.map { "${it.name} • ${it.id}" })
+            setSelection(suppliers.indexOfFirst { it.id == selectedSupplierId }.coerceAtLeast(0))
+        }
+        val preview = text(
+            "File: $fileName\nRows: ${rows.size}\n\n" +
+                rows.take(6).joinToString("\n") { "• ${it.supplierProductId.ifBlank { "(SKU missing)" }} — ${it.title.ifBlank { "(title missing)" }}" } +
+                if (rows.size > 6) "\n… এবং আরও ${rows.size - 6}টি row" else "",
+            12f, MUTED
+        )
+        val box = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            setPadding(dp(18), dp(8), dp(18), dp(8))
+            addView(text("এই CSV নির্দিষ্ট Supplier-এর staged import batch হবে। কোনো পণ্য এখনই publish হবে না।", 12f, MUTED))
+            addView(supplierSpinner, spaced())
+            addView(preview, spaced())
+        }
+        val dialog = AlertDialog.Builder(this)
+            .setTitle("Supplier catalogue CSV import")
+            .setView(box)
+            .setNegativeButton("বাতিল", null)
+            .setPositiveButton("Stage for review", null)
+            .create()
+        dialog.setOnShowListener {
+            dialog.getButton(AlertDialog.BUTTON_POSITIVE).setOnClickListener { saveButton ->
+                val supplier = suppliers.getOrNull(supplierSpinner.selectedItemPosition) ?: return@setOnClickListener
+                saveButton.isEnabled = false
+                scope.launch {
+                    runCatching {
+                        requireNotNull(app.supplierCatalogRepository)
+                            .createImportBatch(supplier.id, fileName, rows)
+                    }.onSuccess { batchId ->
+                        dialog.dismiss()
+                        status.text = "CSV import batch staged: $batchId • অন্য reviewer-এর approval প্রয়োজন।"
+                        showImportBatchDetail(batchId)
+                    }.onFailure { failure ->
+                        saveButton.isEnabled = true
+                        status.text = "CSV staging ব্যর্থ: ${failure.message ?: "অজানা সমস্যা"}"
+                    }
+                }
+            }
+        }
+        dialog.show()
+    }
+
+    private fun shareImportTemplate() {
+        val payload = SupplierCatalogImportCsv.templateCsv()
+        startActivity(Intent.createChooser(Intent(Intent.ACTION_SEND).apply {
+            type = "text/csv"
+            putExtra(Intent.EXTRA_SUBJECT, "MM BAZAAR Supplier Catalogue Import Template")
+            putExtra(Intent.EXTRA_TEXT, payload)
+        }, "Supplier CSV template শেয়ার করুন"))
+    }
+
+    private fun showImportQueue(supplierId: String) {
+        if (supplierId.isBlank()) {
+            status.text = "Import queue দেখতে Supplier নির্বাচন করুন।"
+            return
+        }
+        scope.launch {
+            runCatching { requireNotNull(app.supplierCatalogRepository).fetchImportBatches(supplierId) }
+                .onSuccess { batches ->
+                    if (batches.isEmpty()) {
+                        status.text = "এই Supplier-এর কোনো CSV import batch নেই।"
+                        return@onSuccess
+                    }
+                    val labels = batches.map { batch ->
+                        "${batch.sourceFileName.ifBlank { "Supplier CSV" }} • ${batch.status} • Ready ${batch.readyCount} • Invalid ${batch.invalidCount} • Imported ${batch.importedCount}"
+                    }
+                    AlertDialog.Builder(this@SupplierCatalogActivity)
+                        .setTitle("Supplier import review queue")
+                        .setItems(labels.toTypedArray()) { _, index ->
+                            batches.getOrNull(index)?.let { showImportBatchDetail(it.id) }
+                        }
+                        .setNegativeButton("বন্ধ", null)
+                        .show()
+                }
+                .onFailure { failure ->
+                    status.text = "Import queue লোড হয়নি: ${failure.message ?: "অজানা সমস্যা"}"
+                }
+        }
+    }
+
+    private fun showImportBatchDetail(batchId: String) {
+        scope.launch {
+            runCatching { requireNotNull(app.supplierCatalogRepository).fetchImportBatch(batchId) }
+                .onSuccess { detail -> renderImportBatchDetail(detail) }
+                .onFailure { failure ->
+                    status.text = "Import batch detail লোড হয়নি: ${failure.message ?: "অজানা সমস্যা"}"
+                }
+        }
+    }
+
+    private fun renderImportBatchDetail(detail: SupplierCatalogImportBatchDetail) {
+        val batch = detail.batch
+        val box = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            setPadding(dp(18), dp(8), dp(18), dp(8))
+        }
+        box.addView(text(
+            "Supplier: ${supplierNames[batch.supplierId] ?: batch.supplierId}\n" +
+                "Status: ${batch.status}\nRows: ${batch.rowCount} • Ready: ${batch.readyCount} • Invalid: ${batch.invalidCount} • Duplicate: ${batch.duplicateCount} • Imported: ${batch.importedCount}",
+            12f, MUTED
+        ))
+        detail.rows.take(40).forEach { row ->
+            val rowCard = LinearLayout(this).apply {
+                orientation = LinearLayout.VERTICAL
+                background = cardBackground()
+                setPadding(dp(10), dp(8), dp(10), dp(8))
+            }
+            rowCard.addView(text(
+                "Row ${row.rowNumber} • ${row.supplierProductId.ifBlank { "SKU missing" }} • ${row.status.uppercase(Locale.ROOT)}",
+                12f, if (row.status == "ready" || row.status == "imported") GREEN else ERROR, true
+            ))
+            rowCard.addView(text(row.title, 12f, INK))
+            row.validationErrors.forEach { error -> rowCard.addView(text("• $error", 11f, ERROR)) }
+            box.addView(rowCard, LinearLayout.LayoutParams(-1, ViewGroup.LayoutParams.WRAP_CONTENT).apply {
+                topMargin = dp(6)
+            })
+        }
+        if (detail.rows.size > 40) box.addView(text("প্রথম ৪০টি row দেখানো হয়েছে। মোট ${detail.rows.size}টি row.", 11f, MUTED))
+        val dialog = AlertDialog.Builder(this)
+            .setTitle("Catalogue import • ${batch.sourceFileName}")
+            .setView(ScrollView(this).apply { addView(box) })
+            .setNegativeButton("বন্ধ", null)
+            .setNeutralButton("Reject batch", null)
+            .setPositiveButton("Approve & import", null)
+            .create()
+        dialog.setOnShowListener {
+            if (batch.status != "staged") {
+                dialog.getButton(AlertDialog.BUTTON_NEUTRAL).visibility = View.GONE
+                dialog.getButton(AlertDialog.BUTTON_POSITIVE).visibility = View.GONE
+            } else {
+                dialog.getButton(AlertDialog.BUTTON_NEUTRAL).setOnClickListener {
+                    dialog.dismiss()
+                    showImportReviewReason(batch, "rejected")
+                }
+                dialog.getButton(AlertDialog.BUTTON_POSITIVE).setOnClickListener {
+                    dialog.dismiss()
+                    showImportReviewReason(batch, "approved")
+                }
+            }
+        }
+        dialog.show()
+    }
+
+    private fun showImportReviewReason(batch: SupplierCatalogImportBatch, decision: String) {
+        val reason = EditText(this).apply {
+            hint = "Review reason (minimum 8 characters)"
+            minLines = 2
+        }
+        AlertDialog.Builder(this)
+            .setTitle(if (decision == "approved") "Approve supplier catalogue import" else "Reject supplier catalogue import")
+            .setView(reason)
+            .setNegativeButton("বাতিল", null)
+            .setPositiveButton("Submit review") { _, _ ->
+                val note = reason.text.toString().trim()
+                if (note.length < 8) {
+                    status.text = "Review reason কমপক্ষে ৮ অক্ষরের হতে হবে।"
+                    return@setPositiveButton
+                }
+                scope.launch {
+                    runCatching {
+                        requireNotNull(app.supplierCatalogRepository).reviewImportBatch(batch.id, decision, note)
+                    }.onSuccess { outcome ->
+                        val imported = outcome.optInt("imported_count")
+                        status.text = "Import review ${outcome.optString("status")} • ${imported}টি product processed."
+                        load()
+                        showImportQueue(batch.supplierId)
+                    }.onFailure { failure ->
+                        status.text = "Import review ব্যর্থ: ${failure.message ?: "অজানা সমস্যা"}"
+                    }
+                }
+            }
+            .show()
     }
 
     private fun load() {
@@ -548,6 +802,8 @@ class SupplierCatalogActivity : ScopedPreferencesActivity() {
 
     private companion object {
         const val PAGE_SIZE = 50
+        const val MAX_IMPORT_BYTES = 5 * 1024 * 1024
+        const val REQUEST_SUPPLIER_CATALOG_IMPORT = 5220
         const val ALL = "__all__"
         val GREEN = AdminDesignTokens.Status.success
         val ERROR = AdminDesignTokens.Status.error
