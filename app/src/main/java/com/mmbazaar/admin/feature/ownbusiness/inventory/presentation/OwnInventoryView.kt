@@ -117,11 +117,13 @@ class OwnInventoryView(
 
     fun render(state: OwnInventoryState) {
         stateSnapshot = state.snapshot
-        if (movementFromDateInput.text.toString() != state.movementFromDate) {
-            movementFromDateInput.setText(state.movementFromDate)
-        }
-        if (movementToDateInput.text.toString() != state.movementToDate) {
-            movementToDateInput.setText(state.movementToDate)
+        if (state.movementFilterErrorMessage == null) {
+            if (movementFromDateInput.text.toString() != state.movementFromDate) {
+                movementFromDateInput.setText(state.movementFromDate)
+            }
+            if (movementToDateInput.text.toString() != state.movementToDate) {
+                movementToDateInput.setText(state.movementToDate)
+            }
         }
         val selectedTypeIndex = movementTypeValues.indexOf(state.movementTypeFilter).coerceAtLeast(0)
         if (movementTypeSpinner.selectedItemPosition != selectedTypeIndex) {
