@@ -3904,3 +3904,34 @@ Build/test/compile/lint/audit/check/verification/runtime execution নিষি�
 - **Blockers / approvals:** Product merge with stock, variants, PIM values, media, order items or inventory ledger history is blocked. This preserves historical order snapshots and avoids hidden stock/cost movement. No delete or automatic data transfer is performed.
 - **Next single task:** Add variant SKU/barcode duplicate diagnostics and merge history browsing, while retaining unique-index collision prevention and keeping all dependent-record merges blocked pending a dedicated domain-specific workflow. Do not run build/test/check/audit/verification.
 - **Validation:** No build, compile, test, lint, audit, check, verification, CI/workflow or runtime execution was performed. Status remains CODE_WRITTEN_NOT_TESTED.
+
+
+## 126. Variant SKU/barcode diagnostics ও product merge history browsing
+
+- **Updated at:** 2026-12-31 17:22 +06:00 (Asia/Dhaka)
+- **Status:** CODE_WRITTEN_NOT_TESTED
+- **Phase/Epic:** Own Business only — product duplicate governance and merge audit.
+- **Blueprint alignment:** PIM 3.12 duplicate SKU/barcode detection and merge process, audit traceability.
+- **Implemented in this batch:**
+  - Added a category-scoped read-only diagnostic RPC for duplicate active variant SKU and barcode groups.
+  - Existing unique SKU and barcode indexes remain the write-time guard; diagnostic reports any legacy/manual integrity collision if one exists.
+  - Added a category-scoped merge-history RPC returning source/target names and IDs, reason, before/after snapshots, actor and timestamp.
+  - Added typed Android diagnostics/history models and repository mapping.
+  - Controller now loads duplicate product candidates, SKU/barcode diagnostics and merge history together; refreshes all three after a merge.
+  - PIM UI displays SKU/barcode collision counts and detail rows plus recorded merge history.
+  - Registered diagnostics and merge-history browsing in the screen contract.
+- **Changed/created files:**
+  - `supabase/migrations/20261231360000_own_product_merge_history_and_variant_identity_diagnostics.sql`
+  - `app/src/main/java/com/mmbazaar/admin/feature/ownbusiness/products/domain/OwnProductPim.kt`
+  - `app/src/main/java/com/mmbazaar/admin/feature/ownbusiness/products/domain/OwnProductRepository.kt`
+  - `app/src/main/java/com/mmbazaar/admin/feature/ownbusiness/products/data/SupabaseOwnProductRepository.kt`
+  - `app/src/main/java/com/mmbazaar/admin/feature/ownbusiness/products/presentation/OwnProductPimController.kt`
+  - `app/src/main/java/com/mmbazaar/admin/feature/ownbusiness/products/presentation/OwnProductPimView.kt`
+  - `app/src/main/java/com/mmbazaar/admin/core/navigation/AdminScreenContractRegistry.kt`
+  - `docs/AGENT_PROGRESS_AND_HANDOFF_BN.md`
+- **Commits:** `c125badadbaefb3c24dd3b124fb01a994d6ce526`, `6f7c83a177cb6a9da61d0bb3b4f7487bce83fa74`, `695cc45b417a6ac405a2fe536accf54692c7cf58`, `4a50da4a690ab5778dd3d9816b3657c8d7739b71`, `1ab958e2f16b64cc49f140b9eda9017f967b2a32`, `f9ba20b6bdc5ba3286759d4456bcc21339f9b7f4`, `2e232f51589581a1733109049c9255119fa163ea`
+- **UI/UX status:** PARTIAL_UI_UX. Product duplicates, variant identity conflicts and prior soft merges are visible in the PIM governance section.
+- **Remaining work:** Add SKU/barcode-specific duplicate candidate search when uniqueness constraints are relaxed or legacy conflicts exist; current diagnostic is read-only and reports only actual collisions. The safe merge workflow still blocks all source products with dependent records.
+- **Blockers / approvals:** Dependent-record transfer is intentionally not supported. No product/variant/order/inventory history was reassigned or deleted.
+- **Next single task:** Review the wider Own Business and Parent Admin Blueprint backlog after the PIM import/duplicate epic, identify the next unfinished coherent epic from the latest handoff, and continue implementation without running verification. Do not run build/test/check/audit/verification.
+- **Validation:** No build, compile, test, lint, audit, check, verification, CI/workflow or runtime execution was performed. Status remains CODE_WRITTEN_NOT_TESTED.
