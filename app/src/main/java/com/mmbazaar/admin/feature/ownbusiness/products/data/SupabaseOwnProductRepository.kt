@@ -129,6 +129,30 @@ class SupabaseOwnProductRepository(
         return OwnProductJsonMapper.variantToDomain(org.json.JSONObject(response.body))
     }
 
+    override suspend fun fetchVariantHistory(
+        productId: String,
+        variantId: String?
+    ): List<com.mmbazaar.admin.feature.ownbusiness.products.domain.OwnProductVariantHistoryEntry> {
+        require(productId.isNotBlank()) { "Product id is required" }
+        val response = gateway.executeAuthenticated(
+            AuthenticatedSupabaseRequest(
+                method = "POST",
+                pathAndQuery = LIST_OWN_PRODUCT_VARIANT_HISTORY_RPC_PATH,
+                body = org.json.JSONObject()
+                    .put("p_product_id", productId)
+                    .put("p_variant_id", variantId ?: org.json.JSONObject.NULL)
+                    .toString()
+            )
+        )
+        requireSuccess(response.statusCode)
+        val rows = JSONArray(response.body)
+        return buildList(rows.length()) {
+            for (index in 0 until rows.length()) {
+                add(OwnProductJsonMapper.variantHistoryToDomain(rows.getJSONObject(index)))
+            }
+        }
+    }
+
     override suspend fun uploadProductImage(jpegBytes: ByteArray): OwnProductImageUploadResult {
         require(jpegBytes.isNotEmpty() && jpegBytes.size <= MAX_JPEG_BYTES) {
             "ছবির আকার ৫ MB-এর মধ্যে হতে হবে।"
@@ -210,6 +234,7 @@ class SupabaseOwnProductRepository(
         const val SET_OWN_PRODUCT_ACTIVE_RPC_PATH = "/rest/v1/rpc/admin_set_own_product_active"
         const val LIST_OWN_PRODUCT_VARIANTS_RPC_PATH = "/rest/v1/rpc/admin_list_own_product_variants"
         const val SAVE_OWN_PRODUCT_VARIANT_RPC_PATH = "/rest/v1/rpc/admin_save_own_product_variant"
+        const val LIST_OWN_PRODUCT_VARIANT_HISTORY_RPC_PATH = "/rest/v1/rpc/admin_list_own_product_variant_history"
         const val CATEGORY_PATH = "/rest/v1/categories"
         const val PAGE_SIZE = 500
         const val MAX_JPEG_BYTES = 5 * 1024 * 1024
