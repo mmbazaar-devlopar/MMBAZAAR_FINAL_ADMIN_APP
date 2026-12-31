@@ -402,7 +402,7 @@ class OwnProductPimView(
                 }, spaced())
             }
         }
-        state.csvImportJob?.mappingSnapshot?.takeIf(Map<String, String>::isNotEmpty)?.let { mapping ->
+        state.csvImportJob?.mappingSnapshot?.takeIf { it.isNotEmpty() }?.let { mapping ->
             csvImportRows.addView(label(
                 "Saved mapping • " + mapping.entries.joinToString(" • ") { "${it.key} → ${it.value}" },
                 11f, AdminDesignTokens.light.textSecondary
