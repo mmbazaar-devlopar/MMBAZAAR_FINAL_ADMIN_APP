@@ -66,7 +66,10 @@ data class ResellerSettlementDispute(
     val reviewedBy: String,
     val reviewedAt: String,
     val createdAt: String,
-    val events: List<ResellerSettlementDisputeEvent>
+    val events: List<ResellerSettlementDisputeEvent>,
+    val archivedAt: String = "",
+    val archivedBy: String = "",
+    val archiveReason: String = ""
 )
 
 data class ResellerSettlementDisputePage(
