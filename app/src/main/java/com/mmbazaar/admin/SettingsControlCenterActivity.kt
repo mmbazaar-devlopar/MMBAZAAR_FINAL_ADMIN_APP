@@ -250,7 +250,7 @@ class SettingsControlCenterActivity : ScopedPreferencesActivity() {
     private fun renderScopedPreferenceControls() {
         content.addView(infoCard(
             "Independent scope preferences",
-            "প্রতিটি scope-এর preference আলাদা server record ও version history-তে থাকে। এখানে কোনো pricing, stock, order, payment বা financial policy পরিবর্তন হয় না। Saved preference runtime-wide language/theme application-এর সমার্থক নয়; UI rollout আলাদা feature contract।"
+            "প্রতিটি scope-এর preference আলাদা server record ও version history-তে থাকে। Language ও theme এই app scope-এর Activity context এবং presentation palette-এ প্রয়োগ হয়; timezone scope-aware date formatter ব্যবহার করে। কিছু feature screen-এর hard-coded copy এখনো সম্পূর্ণ resource-localized নয়। এখানে কোনো pricing, stock, order, payment বা financial policy পরিবর্তন হয় না।"
         ), spaced())
         scopedSettingsNotice?.let { content.addView(infoCard("Save result", it), spaced()) }
         when {
@@ -264,7 +264,7 @@ class SettingsControlCenterActivity : ScopedPreferencesActivity() {
                 val snapshot = scopedSettingsSnapshot
                 val byId = snapshot?.settings.orEmpty().associateBy { it.settingId }
                 preferenceContracts().forEach { contract ->
-                    val settingId = "\${scope.key}.locale.\${contract.suffix}"
+                    val settingId = "${scope.key}.locale.${contract.suffix}"
                     val saved = byId[settingId]
                     val selected = saved?.value ?: contract.defaultValue
                     val valueLabel = contract.values.firstOrNull { it.second == selected }?.first ?: selected
@@ -275,7 +275,7 @@ class SettingsControlCenterActivity : ScopedPreferencesActivity() {
                         addView(title(contract.title,14f,true))
                         addView(label(contract.description,11f,palette.textSecondary),spaced())
                         addView(label(
-                            valueLabel + if (saved == null) " • Default, not saved" else " • Version \${saved.version}",
+                            valueLabel + if (saved == null) " • Default, not saved" else " • Version ${saved.version}",
                             13f,palette.textPrimary
                         ),spaced())
                         addView(button("Change preference") {
@@ -291,7 +291,7 @@ class SettingsControlCenterActivity : ScopedPreferencesActivity() {
                     snapshot!!.history.forEach { event ->
                         content.addView(infoCard(
                             event.settingId,
-                            "\${event.previousValue ?: "Not set"} → \${event.nextValue}\nVersion \${event.previousVersion} → \${event.nextVersion}\nActor: \${event.actorId}\n\${event.createdAt}"
+                            "${event.previousValue ?: "Not set"} → ${event.nextValue}\nVersion ${event.previousVersion} → ${event.nextVersion}\nActor: ${event.actorId}\n${event.createdAt}"
                         ),spaced())
                     }
                 }
@@ -310,7 +310,7 @@ class SettingsControlCenterActivity : ScopedPreferencesActivity() {
                 dialog.dismiss()
                 val next = contract.values[index].second
                 if (next != (current?.value ?: contract.defaultValue)) {
-                    saveScopedPreference("\${scope.key}.locale.\${contract.suffix}",next,current?.version ?: 0L)
+                    saveScopedPreference("${scope.key}.locale.${contract.suffix}",next,current?.version ?: 0L)
                 }
             }
             .setNegativeButton("Cancel",null)
@@ -321,7 +321,7 @@ class SettingsControlCenterActivity : ScopedPreferencesActivity() {
         if (scopedSettingsLoading) return
         scopedSettingsLoading = true
         scopedSettingsError = null
-        selectedCategory?.takeIf { it.categoryId == "\${scope.key}.locale" }?.let(::renderCategoryDetail)
+        selectedCategory?.takeIf { it.categoryId == "${scope.key}.locale" }?.let(::renderCategoryDetail)
         activityScope.launch {
             try {
                 scopedSettingsSnapshot = requireNotNull((application as AdminApplication).scopedSettingsRepository)
@@ -331,7 +331,7 @@ class SettingsControlCenterActivity : ScopedPreferencesActivity() {
                 scopedSettingsError = failure.message ?: "Scope settings could not be loaded."
             } finally {
                 scopedSettingsLoading = false
-                selectedCategory?.takeIf { it.categoryId == "\${scope.key}.locale" }?.let(::renderCategoryDetail)
+                selectedCategory?.takeIf { it.categoryId == "${scope.key}.locale" }?.let(::renderCategoryDetail)
             }
         }
     }
@@ -361,7 +361,7 @@ class SettingsControlCenterActivity : ScopedPreferencesActivity() {
             } catch (failure: Exception) {
                 scopedSettingsNotice = failure.message ?: "Preference save failed."
             } finally {
-                selectedCategory?.takeIf { it.categoryId == "\${scope.key}.locale" }?.let(::renderCategoryDetail)
+                selectedCategory?.takeIf { it.categoryId == "${scope.key}.locale" }?.let(::renderCategoryDetail)
             }
         }
     }
