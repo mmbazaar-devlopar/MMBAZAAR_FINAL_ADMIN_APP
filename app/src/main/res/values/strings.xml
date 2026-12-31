@@ -595,6 +595,20 @@
     <string name="own_product_image_is_attached">A product image is attached.</string>
     <string name="own_inventory_load_more">Load more movements</string>
     <string name="own_inventory_title">Inventory &amp; Stock</string>
+    <string name="own_inventory_reconciliation_title">Stock reconciliation</string>
+    <string name="own_inventory_reconciliation_disclaimer">Read-only report. Opening balance is not evidenced; no stock will be changed.</string>
+    <string name="own_inventory_reconciliation_refresh">Refresh reconciliation</string>
+    <string name="own_inventory_reconciliation_loading">Loading stock reconciliation…</string>
+    <string name="own_inventory_reconciliation_failed">Could not load reconciliation: %1$s</string>
+    <string name="own_inventory_reconciliation_not_loaded">Reconciliation has not been loaded yet.</string>
+    <string name="own_inventory_reconciliation_summary">Products: %1$d • Anchored matches: %2$d • Stock mismatches: %3$d • No anchor: %4$d • Purchases after anchor: %5$d • Opening balance unverified: %6$d</string>
+    <string name="own_inventory_reconciliation_status_match">Latest adjustment stock matches current stock</string>
+    <string name="own_inventory_reconciliation_status_mismatch">Latest adjustment stock differs from current stock</string>
+    <string name="own_inventory_reconciliation_status_no_anchor">No stock-adjustment anchor</string>
+    <string name="own_inventory_reconciliation_status_purchase_after">Purchase occurred after latest adjustment; comparison is inconclusive</string>
+    <string name="own_inventory_reconciliation_product_detail">Current stock: %1$d • Latest adjustment stock: %2$s • Adjustments: %3$d • Purchases: %4$d</string>
+    <string name="own_inventory_reconciliation_opening_unverified">Opening balance is unverified; this is not proof of a complete ledger reconciliation.</string>
+
     <string name="own_inventory_search_hint">Search by product name</string>
     <string name="own_inventory_movement_filter_label">Filter movement history</string>
     <string name="own_inventory_filter_all_types">All movement types</string>
