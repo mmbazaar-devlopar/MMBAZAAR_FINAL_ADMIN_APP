@@ -84,7 +84,7 @@ class OwnInventoryView(
             state.visibleProducts.isEmpty() -> context.getString(R.string.own_inventory_empty)
             else -> context.getString(R.string.own_inventory_product_count, state.visibleProducts.size)
         }
-        if (state.exportLoading) status.text = "Inventory movement CSV export তৈরি হচ্ছে…"
+        if (state.exportLoading) status.text = context.getString(R.string.own_inventory_export_loading)
         state.exportError?.let { status.text = it }
         status.setTextColor(if (state.error != null || state.errorMessage != null || state.permissionDenied || state.exportError != null) DANGER else MUTED)
         val metrics = state.snapshot?.summary
@@ -118,21 +118,21 @@ class OwnInventoryView(
                     )
                 )
                 card.addView(row, spaced())
-                card.addView(button("SKU / variant identity দেখুন") {
+                card.addView(button(context.getString(R.string.own_inventory_variant_identity_button)) {
                     actions.onLoadProductVariants(product.id)
                 }, spaced())
                 if (state.variantReferencesLoadingProductId == product.id) {
-                    card.addView(label("Variant references লোড হচ্ছে…", 11f, MUTED), spaced())
+                    card.addView(label(context.getString(R.string.own_inventory_variant_loading), 11f, MUTED), spaced())
                 }
                 state.variantReferencesErrors[product.id]?.let {
                     card.addView(label(it, 11f, DANGER), spaced())
                 }
                 state.variantReferencesByProduct[product.id]?.let { references ->
                     card.addView(label(
-                        "Variant identity only • stock remains product-level",
+                        context.getString(R.string.own_inventory_variant_stock_note),
                         10f, MUTED, true
                     ), spaced())
-                    if (references.isEmpty()) card.addView(label("কোনো variant identity নেই।", 11f, MUTED), spaced())
+                    if (references.isEmpty()) card.addView(label(context.getString(R.string.own_inventory_variant_empty), 11f, MUTED), spaced())
                     references.forEach { reference ->
                         card.addView(label(
                             "${reference.sku} • barcode ${reference.barcode ?: "নেই"} • ${reference.optionValues.entries.joinToString(" / ") { "${it.key}: ${it.value}" }} • ${if (reference.isActive) "Active" else "Inactive"} • v${reference.version}",
@@ -187,15 +187,15 @@ class OwnInventoryView(
 
     private fun shareMovementReport() {
         val reason = EditText(context).apply {
-            hint = "Export reason (3–500 characters)"
+            hint = context.getString(R.string.own_inventory_export_reason_hint)
             minLines = 2
         }
         AlertDialog.Builder(context)
-            .setTitle("Audited inventory movement export")
-            .setMessage("সার্ভার থেকে সর্বোচ্চ ১,০০০টি Own inventory movement export হবে। Search filter প্রয়োগ হবে।")
+            .setTitle(context.getString(R.string.own_inventory_export_title))
+            .setMessage(context.getString(R.string.own_inventory_export_message))
             .setView(reason)
             .setNegativeButton("বাতিল", null)
-            .setPositiveButton("CSV তৈরি করুন") { _, _ ->
+            .setPositiveButton(context.getString(R.string.own_inventory_export_create)) { _, _ ->
                 actions.onExportMovements(reason.text.toString().trim())
             }
             .show()
