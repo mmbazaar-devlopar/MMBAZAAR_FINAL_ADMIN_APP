@@ -46,7 +46,7 @@ begin
   if not private.can_manage_orders() or not private.can_manage_products() or not private.can_manage_finance() then
     raise exception 'Own Reports export permission required' using errcode='42501';
   end if;
-  if p_request_id is null or p_report_type<>'own_operational_summary' or
+  if p_request_id is null or p_report_type is distinct from 'own_operational_summary' or
      p_from_date is null or p_to_date is null or p_from_date>p_to_date or p_to_date-p_from_date>366 or
      length(btrim(coalesce(p_reason,''))) not between 3 and 500 or
      coalesce(p_content_sha256,'') !~ '^[0-9a-f]{64}$' or
