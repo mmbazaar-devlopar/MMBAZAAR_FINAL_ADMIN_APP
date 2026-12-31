@@ -2112,4 +2112,11 @@ Actor: %4$s</string>
     <string name="own_reports_cleanup_alerts_loading">Loading immutable cleanup alerts…</string>
     <string name="own_reports_cleanup_alerts_empty">No cleanup worker alerts recorded.</string>
     <string name="own_reports_cleanup_alert_entry">%1$s • %2$s • run %3$s • %4$s • details %5$s</string>
+    <string name="own_reports_cleanup_alert_ack_count">Acknowledgements: %1$d</string>
+    <string name="own_reports_cleanup_alert_ack_latest">Latest acknowledgement by …%1$s at %2$s • reason: %3$s</string>
+    <string name="own_reports_cleanup_alert_acknowledge">Acknowledge alert</string>
+    <string name="own_reports_cleanup_alert_ack_loading">Saving acknowledgement…</string>
+    <string name="own_reports_cleanup_alert_ack_title">Acknowledge cleanup alert</string>
+    <string name="own_reports_cleanup_alert_ack_reason_hint">Enter an operational reason (3–500 characters)</string>
+    <string name="own_reports_cleanup_alert_ack_reason_required">Acknowledgement reason must be between 3 and 500 characters.</string>
 </resources>
