@@ -2075,4 +2075,11 @@ SLA: %5$s • Escalation L%6$d • সংস্করণ %7$d
     <string name="own_reports_share_chooser">Audit করা Own Business report শেয়ার করুন</string>
     <string name="own_reports_export_share_failed">Audit রেকর্ড হয়েছে, কিন্তু CSV file শেয়ার করা যায়নি: %1$s</string>
     <string name="own_reports_export_audit_recorded">Export audit ID: %1$s</string>
+    <string name="own_reports_export_history_title">Export audit history (শুধু admin)</string>
+    <string name="own_reports_export_history_load">Export history লোড করুন</string>
+    <string name="own_reports_export_history_loading">Immutable export audit event লোড হচ্ছে…</string>
+    <string name="own_reports_export_history_empty">কোনো audited export পাওয়া যায়নি।</string>
+    <string name="own_reports_export_history_entry">%1$s • %2$s থেকে %3$s • CSV row %4$d • actor …%5$s • %6$s</string>
+    <string name="own_reports_export_history_reason">কারণ: %1$s</string>
+    <string name="own_reports_export_history_hash">SHA-256 prefix: %1$s</string>
 </resources>
