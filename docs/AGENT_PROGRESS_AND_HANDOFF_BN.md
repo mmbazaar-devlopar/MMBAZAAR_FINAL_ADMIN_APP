@@ -2861,3 +2861,29 @@ Blueprint-এ থাকা অন্য feature-ও বাধ্যতামূ�
 - **Remaining/blockers:** Payable CSV/export and date/status filters; evidence attachment for payment; event-level reversal/credit note with approval; supplier payment reconciliation to bank statement; Finance COA/journal and double-entry posting; aging buckets and payable statement. Payment entry is an internal record only, not a bank transfer.
 - **Next single task:** Continue Own Business Finance by implementing chart-of-accounts and controlled journal foundation, then map approved expenses, supplier payable approval/payment events, customer collections, COD/bank settlements and cash drawer movements to auditable journal entries without double counting or inventing accounting policy.
 - **Validation:** No build, compile, test, lint, audit, check, verification, workflow or runtime execution was performed. Status remains CODE_WRITTEN_NOT_TESTED.
+
+
+## 93. Own Business accounting foundation, journal approval/posting and reversal
+- **Status:** CODE_WRITTEN_NOT_TESTED
+- **Timestamp:** 2026-12-31 (Asia/Dhaka)
+- **Phase/Epic:** P0/P1 — Blueprint Sections 12.1 and 15.1–15.14.
+- **কাজ:** Own-only Chart of Accounts, account hierarchy/control account metadata, non-overlapping accounting periods, period lock এবং separate reopen request + different-user approval workflow যুক্ত হয়েছে। Balanced debit/credit journal draft, submit, maker-checker review, posting, immutable posted history, linked reversal draft ও reversal posting যুক্ত হয়েছে। Trial Balance, General Ledger with opening balance/running balance, P&L summary এবং Balance Sheet summary read RPC যোগ হয়েছে। Android-এ authenticated accounting repository, state controller, COA/period/journal/statement UI এবং Finance থেকে Accounting Control Center navigation যুক্ত হয়েছে। কোনো default account বা unapproved business-event-to-account mapping seed করা হয়নি; তাই existing expense/collection/payable/stock event স্বয়ংক্রিয়ভাবে journal-এ post হয় না।
+- **Changed/created files:**
+  - supabase/migrations/20261231137000_own_business_accounting_foundation.sql
+  - supabase/migrations/20261231138000_own_accounting_read_models_and_period_governance.sql
+  - supabase/migrations/20261231139000_own_journal_reversal_workflow.sql
+  - supabase/migrations/20261231140000_own_journal_reversal_reporting_semantics.sql
+  - supabase/migrations/20261231141000_own_accounting_period_reopen_read_model.sql
+  - app/src/main/java/com/mmbazaar/admin/feature/ownbusiness/finance/accounting/domain/OwnAccountingContracts.kt
+  - app/src/main/java/com/mmbazaar/admin/feature/ownbusiness/finance/accounting/data/SupabaseOwnAccountingRepository.kt
+  - app/src/main/java/com/mmbazaar/admin/feature/ownbusiness/finance/accounting/presentation/OwnAccountingController.kt
+  - app/src/main/java/com/mmbazaar/admin/feature/ownbusiness/finance/accounting/presentation/OwnAccountingView.kt
+  - app/src/main/java/com/mmbazaar/admin/feature/ownbusiness/finance/presentation/OwnFinanceView.kt
+  - app/src/main/java/com/mmbazaar/admin/OwnBusinessWorkspaceActivity.kt
+  - app/src/main/java/com/mmbazaar/admin/AdminApplication.kt
+  - docs/AGENT_PROGRESS_AND_HANDOFF_BN.md
+- **Commits:** 750aa42b08a836a5372adead6ca92bcda7186c38; a7734f469453d021ed1470fd1d6840fe6d220b2c; dc084657211ff4ca28bf22b5b5b45ef55eeb6f8f; b3cf1088675e0c2c4803378ce87a418a42222b18; 27b26864e45047c49aa2172a83a99dc173ec8a63; 8f1316375dd5e31d4c1fa948267edf1a0e4abbd7; bb6ec96d2c19b70a05c04c91bd89393d311f4854; 1337c6f799f39c8e3033fa2af1625d505f1322b8; f65729f592326fa930bc51e175993d83cc3a7c84; b9d0bb0f3bdecee27673de2af556d484689a7f86; 295e3b51205c0d5043ec64d85949c976817f5f8b; 3d9e98fa8ebd13058718f867be6c115ca1a1c1b4; bc0705b696d6d32218cc86cacbe02552df6a2133; 68e9e8975bbf81a471c77461c3f98441984900b0; 7144376954b4817f1b808c18c4b65f6c650acee4; fdebd970b11686fffa4b58c1f79e1816cacccde5; 62eff6710472241515849b71dd35182717ff97bc; b6229d8d9201708ce6ce582edcdf83223478954e; 8ff2d58bb1a79ff2bf7c672b7f9d6dd2b039547b; 0093e4b01ad1a25ebf94b2ca6acba649a6634053; f7c7e59fb2a55319e63aecfada435bbff1a3c8c7; 0a318b854c944404a871fbdc8e4247e4ffd95013.
+- **Do-not-repeat additions:** Do not recreate Own COA, accounting period, reopen request, journal draft/review/post/reversal, trial balance/general ledger/P&L/balance-sheet RPCs, repository/controller/view, or Finance navigation entry.
+- **Remaining/blockers:** Cash flow statement, journal attachment/source-document vault, debit/credit note, account reconciliation, audit export, fiscal-year configuration, period close checklist, reversal approval evidence, cost-centre management, full P&L/Balance Sheet drill-down, chart import/export, and resource-based bilingual/accessibility polish. Do not map or auto-post existing operational ledgers until the account mapping and accounting basis are explicitly approved; cash/accrual basis remains unconfigured.
+- **Next single task:** Own Business Customer/CRM & Support: complete customer profile/contact/address/consent/history/timeline, support ticket/SLA/escalation and privacy request workflows using existing customer records and permissions; do not repeat current customer list foundations.
+- **Validation:** No build, compile, test, lint, audit, check, verification, workflow or runtime execution was performed. Status remains CODE_WRITTEN_NOT_TESTED.
