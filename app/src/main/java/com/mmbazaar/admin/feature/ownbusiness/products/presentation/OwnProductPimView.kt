@@ -35,6 +35,8 @@ class OwnProductPimView(
         fun onLoadIncompleteProducts(categoryId: String, search: String, append: Boolean)
         fun onOpenIncompleteProduct(productId: String)
         fun onBulkFillMissingAttribute(categoryId: String, attributeId: String, productIds: List<String>, value: String)
+        fun onRefreshQueue(categoryId: String)
+        fun onRetryQueueJob(categoryId: String, jobId: Long)
         fun onSaveMedia(value: OwnProductMedia)
         fun onUploadAsset(mediaId: String)
         fun onOpenAsset(assetId: String)
@@ -65,6 +67,7 @@ class OwnProductPimView(
     private val bulkResultView = LinearLayout(context).apply { orientation = LinearLayout.VERTICAL }
     private val completenessSummary = LinearLayout(context).apply { orientation = LinearLayout.VERTICAL }
     private val completenessHistoryView = LinearLayout(context).apply { orientation = LinearLayout.VERTICAL }
+    private val queueList = LinearLayout(context).apply { orientation = LinearLayout.VERTICAL }
     private val templateImpactSummary = TextView(context)
     private val templateName = field("Template name")
     private val templateDescription = field("Template description")
@@ -128,6 +131,9 @@ class OwnProductPimView(
         content.addView(button("নির্বাচিত পণ্যে একই মান প্রয়োগ") { bulkFill() }, spaced())
         content.addView(bulkResultView, spaced())
         content.addView(incompleteList, spaced())
+        content.addView(label("Completeness recompute queue", 15f, AdminDesignTokens.light.textPrimary, true), spaced())
+        content.addView(button("Queue refresh") { templateCategoryId.text.toString().trim().takeIf(String::isNotBlank)?.let(actions::onRefreshQueue) }, spaced())
+        content.addView(queueList, spaced())
         content.addView(sectionTitle("২. Product attributes"), spaced())
         content.addView(label("প্রতিটি field-এর type ও required rule অনুযায়ী মান দিন। ফাঁকা optional value মুছে যাবে।", 13f, AdminDesignTokens.light.textSecondary))
         content.addView(values, spaced())
@@ -280,6 +286,21 @@ class OwnProductPimView(
         templateImpactSummary.setTextColor(AdminDesignTokens.light.textSecondary)
         completenessSummary.removeAllViews()
         completenessHistoryView.removeAllViews()
+        queueList.removeAllViews()
+        when {
+            state.queueLoading -> queueList.addView(label("Recompute queue লোড হচ্ছে…", 12f, AdminDesignTokens.light.textSecondary))
+            state.queueError != null -> queueList.addView(label(state.queueError, 12f, AdminDesignTokens.Status.error))
+            state.queueJobs.isEmpty() -> queueList.addView(label("কোনো recompute job নেই।", 12f, AdminDesignTokens.light.textSecondary))
+            else -> state.queueJobs.take(50).forEach { job ->
+                queueList.addView(label(
+                    "#${job.id} • ${job.productTitle} • ${job.status.uppercase()} • attempts ${job.attempts} • ${job.reason}${job.lastError?.let { " • $it" } ?: ""}",
+                    11f, if (job.status == "failed") AdminDesignTokens.Status.error else AdminDesignTokens.light.textSecondary
+                ), spaced())
+                if (job.status == "failed") queueList.addView(button("Failed job retry") {
+                    actions.onRetryQueueJob(job.productId.let { templateCategoryId.text.toString().trim() }, job.id)
+                }, spaced())
+            }
+        }
         incompleteList.removeAllViews()
         when {
             state.loadingIncomplete -> incompleteList.addView(label("অসম্পূর্ণ product queue লোড হচ্ছে…", 12f, AdminDesignTokens.light.textSecondary))
