@@ -608,6 +608,25 @@ class OwnBusinessWorkspaceActivity : ScopedPreferencesActivity() {
             override fun reload() = customerController.load()
             override fun search(value: String) = customerController.search(value)
             override fun loadMore() = customerController.loadMore()
+            override fun openProfile(customerKey: String) = customerController.openProfile(customerKey)
+            override fun saveProfile(customerKey: String, name: String, email: String, language: String, notes: String) =
+                customerController.saveProfile(customerKey, name, email, language, notes)
+            override fun saveAddress(
+                customerKey: String,
+                draft: com.mmbazaar.admin.feature.ownbusiness.customers.domain.OwnCustomerAddressDraft
+            ) = customerController.saveAddress(customerKey, draft)
+            override fun archiveAddress(addressId: String, reason: String) =
+                customerController.archiveAddress(addressId, reason)
+            override fun recordConsent(
+                customerKey: String, channel: String, granted: Boolean, source: String, evidence: String
+            ) = customerController.recordConsent(customerKey, channel, granted, source, evidence)
+            override fun createSupportTicket(
+                customerKey: String, category: String, priority: String, subject: String,
+                description: String, orderId: String, slaTargetAt: String?
+            ) = customerController.createSupportTicket(customerKey, category, priority, subject, description, orderId, slaTargetAt)
+            override fun openTicket(id: String) = customerController.openTicket(id)
+            override fun updateTicket(id: String, status: String, assignedTo: String?, slaTargetAt: String?, reason: String) =
+                customerController.updateSupportTicket(id, status, assignedTo, slaTargetAt, reason)
         })
         customerView = view
         body.addView(view, fill())
