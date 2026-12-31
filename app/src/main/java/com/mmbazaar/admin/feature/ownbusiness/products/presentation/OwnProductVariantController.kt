@@ -46,6 +46,7 @@ class OwnProductVariantController(
     private val scope: CoroutineScope
 ) {
     private val mutableState = MutableStateFlow(OwnProductVariantState())
+    private var historyRequestId: Long = 0L
     val state: StateFlow<OwnProductVariantState> = mutableState.asStateFlow()
 
     fun load(productId: String) {
@@ -55,7 +56,10 @@ class OwnProductVariantController(
             isLoading = true,
             error = null,
             success = null,
-            permissionDenied = false
+            permissionDenied = false,
+            history = emptyList(),
+            isLoadingHistory = false,
+            historyError = null
         )
         scope.launch {
             try {
@@ -84,12 +88,13 @@ class OwnProductVariantController(
     }
 
     fun loadHistory(productId: String, variantId: String? = null) {
-        if (productId.isBlank() || mutableState.value.isLoadingHistory) return
+        if (productId.isBlank()) return
+        val requestId = ++historyRequestId
         mutableState.value = mutableState.value.copy(isLoadingHistory = true, historyError = null)
         scope.launch {
             try {
                 val entries = repository.fetchVariantHistory(productId, variantId)
-                if (mutableState.value.productId == productId) {
+                if (requestId == historyRequestId && mutableState.value.productId == productId) {
                     mutableState.value = mutableState.value.copy(
                         history = entries,
                         isLoadingHistory = false,
@@ -97,13 +102,17 @@ class OwnProductVariantController(
                     )
                 }
             } catch (cancelled: CancellationException) {
-                mutableState.value = mutableState.value.copy(isLoadingHistory = false)
+                if (requestId == historyRequestId) {
+                    mutableState.value = mutableState.value.copy(isLoadingHistory = false)
+                }
                 throw cancelled
             } catch (failure: Exception) {
-                mutableState.value = mutableState.value.copy(
-                    isLoadingHistory = false,
-                    historyError = failure.message ?: "ভ্যারিয়েন্ট history লোড করা যায়নি।"
-                )
+                if (requestId == historyRequestId && mutableState.value.productId == productId) {
+                    mutableState.value = mutableState.value.copy(
+                        isLoadingHistory = false,
+                        historyError = failure.message ?: "ভ্যারিয়েন্ট history লোড করা যায়নি।"
+                    )
+                }
             }
         }
     }
