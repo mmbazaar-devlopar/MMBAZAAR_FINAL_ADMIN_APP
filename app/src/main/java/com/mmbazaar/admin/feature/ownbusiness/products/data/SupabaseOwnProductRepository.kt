@@ -29,6 +29,7 @@ import com.mmbazaar.admin.feature.ownbusiness.products.domain.OwnProductPimImpor
 import com.mmbazaar.admin.feature.ownbusiness.products.domain.OwnProductPimImportApplyResult
 import com.mmbazaar.admin.feature.ownbusiness.products.domain.OwnProductPimImportApplyRow
 import com.mmbazaar.admin.feature.ownbusiness.products.domain.OwnProductPimImportJob
+import com.mmbazaar.admin.feature.ownbusiness.products.domain.OwnProductPimImportJobRow
 import com.mmbazaar.admin.feature.ownbusiness.products.domain.OwnProductPimCompletenessHistoryEntry
 import com.mmbazaar.admin.feature.ownbusiness.products.domain.OwnProductMediaScanEvent
 import com.mmbazaar.admin.feature.ownbusiness.products.domain.OwnProductPimSnapshot
@@ -557,6 +558,28 @@ class SupabaseOwnProductRepository(
         requireSuccess(response.statusCode)
     }
 
+    override suspend fun fetchPimImportJobRows(jobId: String): List<OwnProductPimImportJobRow> {
+        require(jobId.isNotBlank()) { "Import job id is required" }
+        val response = gateway.executeAuthenticated(AuthenticatedSupabaseRequest(
+            method = "POST", pathAndQuery = LIST_OWN_PIM_IMPORT_JOB_ROWS_RPC_PATH,
+            body = org.json.JSONObject().put("p_job_id", jobId).toString()
+        ))
+        requireSuccess(response.statusCode)
+        val rows = JSONArray(response.body)
+        return buildList {
+            for (i in 0 until rows.length()) {
+                val row = rows.getJSONObject(i)
+                val errors = row.optJSONArray("errors") ?: JSONArray()
+                add(OwnProductPimImportJobRow(
+                    rowNumber = row.optInt("row_number"),
+                    productId = if (row.isNull("product_id")) null else row.optString("product_id"),
+                    status = row.optString("status"),
+                    errors = buildList { for (j in 0 until errors.length()) add(errors.optString(j)) }
+                ))
+            }
+        }
+    }
+
     override suspend fun fetchPimImportJobs(categoryId: String, limit: Int): List<OwnProductPimImportJob> {
         require(categoryId.isNotBlank() && limit in 1..100) { "Invalid Own PIM import history request" }
         val response = gateway.executeAuthenticated(AuthenticatedSupabaseRequest(
@@ -959,6 +982,7 @@ class SupabaseOwnProductRepository(
         const val APPLY_OWN_PIM_IMPORT_JOB_BATCH_RPC_PATH = "/rest/v1/rpc/admin_apply_own_pim_import_job_batch"
         const val CANCEL_OWN_PIM_IMPORT_JOB_RPC_PATH = "/rest/v1/rpc/admin_cancel_own_pim_import_job"
         const val LIST_OWN_PIM_IMPORT_JOBS_RPC_PATH = "/rest/v1/rpc/admin_list_own_pim_import_jobs"
+        const val LIST_OWN_PIM_IMPORT_JOB_ROWS_RPC_PATH = "/rest/v1/rpc/admin_list_own_pim_import_job_rows"
         const val PREVIEW_OWN_PIM_IMPORT_RPC_PATH = "/rest/v1/rpc/admin_preview_own_pim_import"
         const val APPLY_OWN_PIM_IMPORT_RPC_PATH = "/rest/v1/rpc/admin_apply_own_pim_import"
         const val LIST_OWN_PIM_RECOMPUTE_JOBS_RPC_PATH = "/rest/v1/rpc/admin_list_own_pim_recompute_jobs"
