@@ -32,6 +32,7 @@ class OwnProcurementView(
         fun awardQuotation(quotationId: String, notes: String)
         fun openPurchaseOrder(id: String)
         fun receivePurchaseOrder(id: String, lines: List<OwnProcurementReceiptLineInput>, reference: String, note: String)
+        fun registerInvoice(input: OwnSupplierInvoiceInput)
         fun openGoodsReceipt(id: String)
         fun inspectReceipt(id: String, lines: List<OwnProcurementInspectionLineInput>, note: String)
         fun openInvoice(id: String)
@@ -171,6 +172,7 @@ class OwnProcurementView(
             if (po.items.any { it.outstandingQuantity > 0 }) {
                 panel.addView(button("Goods receive / GRN তৈরি করুন") { showReceiveDialog(po) }, spaced())
             }
+            panel.addView(button("Supplier invoice register করুন") { showInvoiceRegisterDialog(po) }, spaced())
             details.addView(panel, spaced())
         }
         state.goodsReceiptDetail?.let { grn ->
@@ -245,6 +247,51 @@ class OwnProcurementView(
                     if (qty > 0) OwnProcurementReceiptLineInput(line.id, qty) else null
                 }
                 actions.receivePurchaseOrder(po.id, lines, reference.text.toString(), note.text.toString())
+            }.show()
+    }
+
+    private fun showInvoiceRegisterDialog(po: OwnPurchaseOrderDetail) {
+        val number = input("Supplier invoice number")
+        val invoiceDate = input("Invoice date (YYYY-MM-DD)")
+        val dueDate = input("Due date (YYYY-MM-DD, optional)")
+        val freight = input("Freight cost", InputType.TYPE_CLASS_NUMBER or InputType.TYPE_NUMBER_FLAG_DECIMAL).apply { setText("0") }
+        val tax = input("Tax amount", InputType.TYPE_CLASS_NUMBER or InputType.TYPE_NUMBER_FLAG_DECIMAL).apply { setText("0") }
+        val quantities = po.items.map { line ->
+            line to input("${line.productTitle} • invoice qty", InputType.TYPE_CLASS_NUMBER)
+                .apply { setText(line.receivedQuantity.toString()) }
+        }
+        val form = LinearLayout(context).apply {
+            orientation = LinearLayout.VERTICAL
+            setPadding(dp(20), dp(8), dp(20), dp(4))
+            addView(number, spaced())
+            addView(invoiceDate, spaced())
+            addView(dueDate, spaced())
+            addView(freight, spaced())
+            addView(tax, spaced())
+            quantities.forEach { (line, field) ->
+                addView(label("${line.productTitle} • PO unit cost ৳ ${line.unitCost.toPlainString()}", 12f, MUTED))
+                addView(field, spaced())
+            }
+        }
+        AlertDialog.Builder(context).setTitle("Supplier Invoice")
+            .setView(form).setNegativeButton("বাতিল", null)
+            .setPositiveButton("Three-way match সংরক্ষণ") { _, _ ->
+                val lines = quantities.mapNotNull { (line, field) ->
+                    val qty = field.text.toString().toIntOrNull() ?: 0
+                    if (qty > 0) OwnSupplierInvoiceLineInput(
+                        line.id, line.productId, qty, line.unitCost
+                    ) else null
+                }
+                actions.registerInvoice(OwnSupplierInvoiceInput(
+                    vendorId = po.vendorId,
+                    purchaseOrderId = po.id,
+                    invoiceNumber = number.text.toString(),
+                    invoiceDate = invoiceDate.text.toString(),
+                    dueDate = dueDate.text.toString().ifBlank { null },
+                    freightCost = freight.text.toString().toBigDecimalOrNull() ?: BigDecimal.ZERO,
+                    taxAmount = tax.text.toString().toBigDecimalOrNull() ?: BigDecimal.ZERO,
+                    lines = lines
+                ))
             }.show()
     }
 
