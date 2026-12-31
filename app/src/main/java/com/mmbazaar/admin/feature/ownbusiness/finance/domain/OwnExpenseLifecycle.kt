@@ -42,3 +42,7 @@ interface OwnExpenseLifecycleRepository {
         expenseAccountId: String, offsetAccountId: String, reason: String
     ): String
 }
+
+/** A journal request may have committed; reload the expense history before retrying. */
+class OwnExpenseJournalOutcomeUnknownException(cause: Throwable? = null) :
+    Exception("Expense journal outcome is unknown; reconcile expense history before retrying.", cause)
