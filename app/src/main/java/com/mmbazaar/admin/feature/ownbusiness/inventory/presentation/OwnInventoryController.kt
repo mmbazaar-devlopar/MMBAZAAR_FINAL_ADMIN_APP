@@ -27,7 +27,8 @@ data class OwnInventoryState(
     val isLoading: Boolean = false,
     val movementLoading: Boolean = false,
     val movementsHasMore: Boolean = true,
-    val movementError: String? = null,\n    val movementErrorMessage: OwnInventoryMessage? = null,
+    val movementError: String? = null,
+    val movementErrorMessage: OwnInventoryMessage? = null,
     val products: List<com.mmbazaar.admin.feature.ownbusiness.inventory.domain.OwnInventoryProduct> = emptyList(),
     val snapshot: OwnInventorySnapshot? = null,
     val query: String = "",
@@ -35,6 +36,8 @@ data class OwnInventoryState(
     val permissionDenied: Boolean = false,
     val error: String? = null,
     val success: String? = null,
+    val errorMessage: OwnInventoryMessage? = null,
+    val successMessage: OwnInventoryMessage? = null,
     val requiresRefresh: Boolean = false,
     val adjustmentOutcomeUnknown: Boolean = false,
 ) {
@@ -65,7 +68,7 @@ class OwnInventoryController(
         if (mutableState.value.isLoading || mutableState.value.busyProductIds.isNotEmpty()) return
         mutableState.value = mutableState.value.copy(
             isLoading = true, error = null, success = null, errorMessage = null, successMessage = null, permissionDenied = false,
-            movementError = null, movementLoading = false
+            movementError = null, movementErrorMessage = null, movementLoading = false
         )
         scope.launch {
             try {
@@ -79,7 +82,9 @@ class OwnInventoryController(
                         snapshot = snapshot.copy(movements = movements),
                         movementsHasMore = movements.size == movementPageSize,
                         movementError = null,
+                        movementErrorMessage = null,
                         error = null,
+                        errorMessage = null,
                         requiresRefresh = false,
                         adjustmentOutcomeUnknown = false
                     )
@@ -92,7 +97,8 @@ class OwnInventoryController(
                         products = snapshot.products,
                         snapshot = snapshot.copy(movements = emptyList()),
                         movementsHasMore = true,
-                        movementError = historyFailure.message,\n                        movementErrorMessage = if (historyFailure.message == null) OwnInventoryMessage.MOVEMENT_LOAD_FAILED else null,
+                        movementError = historyFailure.message,
+                        movementErrorMessage = if (historyFailure.message == null) OwnInventoryMessage.MOVEMENT_LOAD_FAILED else null,
                         error = null,
                         requiresRefresh = false,
                         adjustmentOutcomeUnknown = false
@@ -160,7 +166,7 @@ class OwnInventoryController(
             }
         mutableState.value = current.copy(
             busyProductIds = current.busyProductIds + productId,
-            error = null, success = null, permissionDenied = false
+            error = null, success = null, errorMessage = null, successMessage = null, permissionDenied = false
         )
         scope.launch {
             try {
