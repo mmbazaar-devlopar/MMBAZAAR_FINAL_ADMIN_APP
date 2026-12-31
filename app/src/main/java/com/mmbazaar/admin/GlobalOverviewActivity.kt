@@ -103,9 +103,11 @@ class GlobalOverviewActivity : ScopedPreferencesActivity() {
 
     private fun dp(value: Int) = (value * resources.displayMetrics.density).toInt()
 
+    private val INK get() = scopedPalette.textPrimary
+    private val MUTED get() = scopedPalette.textSecondary
+    private val BACKGROUND get() = scopedPalette.canvas
+
     private companion object {
-        val INK = AdminDesignTokens.light.textPrimary
-        val MUTED = AdminDesignTokens.light.textSecondary
-        val BACKGROUND = AdminDesignTokens.light.canvas
+
     }
 }
