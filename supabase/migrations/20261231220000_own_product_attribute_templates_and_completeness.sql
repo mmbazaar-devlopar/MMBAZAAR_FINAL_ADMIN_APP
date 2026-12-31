@@ -157,6 +157,7 @@ begin
       v_required_count,v_completed,v_missing,v_percent,v_fingerprint) returning * into v_snapshot;
   end if;
   return jsonb_build_object(
+    'category_id',v_category,
     'template',case when v_template.id is null then null else to_jsonb(v_template) end,
     'completeness',jsonb_build_object(
       'product_id',v_snapshot.product_id,'template_id',v_snapshot.template_id,
