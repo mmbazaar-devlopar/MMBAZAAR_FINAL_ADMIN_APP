@@ -20,6 +20,8 @@ import com.mmbazaar.admin.feature.ownbusiness.products.domain.OwnProductAttribut
 import com.mmbazaar.admin.feature.ownbusiness.products.domain.OwnProductPimCompleteness
 import com.mmbazaar.admin.feature.ownbusiness.products.domain.OwnProductPimTemplateImpact
 import com.mmbazaar.admin.feature.ownbusiness.products.domain.OwnProductPimIncompleteProduct
+import com.mmbazaar.admin.feature.ownbusiness.products.domain.OwnProductPimBulkResult
+import com.mmbazaar.admin.feature.ownbusiness.products.domain.OwnProductPimBulkRowResult
 import com.mmbazaar.admin.feature.ownbusiness.products.domain.OwnProductPimCompletenessHistoryEntry
 import com.mmbazaar.admin.feature.ownbusiness.products.domain.OwnProductMediaScanEvent
 import com.mmbazaar.admin.feature.ownbusiness.products.domain.OwnProductPimSnapshot
@@ -507,6 +509,54 @@ class SupabaseOwnProductRepository(
         )
     }
 
+    override suspend fun bulkFillMissingAttribute(
+        categoryId: String,
+        attributeId: String,
+        productIds: List<String>,
+        value: String
+    ): OwnProductPimBulkResult {
+        require(categoryId.isNotBlank() && attributeId.isNotBlank()) { "Category and attribute are required" }
+        require(productIds.isNotEmpty() && productIds.size <= 100) { "Select 1–100 Own products" }
+        val definition = fetchAttributeDefinitions(categoryId).firstOrNull { it.id == attributeId }
+            ?: throw IllegalArgumentException("Attribute is not available for this category")
+        val raw = value.trim()
+        require(raw.isNotEmpty()) { "Bulk value is required" }
+        val typedValue: Any = when (definition.dataType) {
+            "boolean" -> raw.toBooleanStrictOrNull()
+                ?: throw IllegalArgumentException("true অথবা false দিন।")
+            "number" -> raw.toBigDecimalOrNull()
+                ?: throw IllegalArgumentException("বৈধ সংখ্যা দিন।")
+            "multi_choice" -> JSONArray(raw.split(",").map(String::trim).filter(String::isNotEmpty))
+            else -> raw
+        }
+        val response = gateway.executeAuthenticated(AuthenticatedSupabaseRequest(
+            method = "POST", pathAndQuery = BULK_FILL_OWN_PIM_ATTRIBUTE_RPC_PATH,
+            body = org.json.JSONObject()
+                .put("p_category_id", categoryId)
+                .put("p_attribute_id", attributeId)
+                .put("p_product_ids", JSONArray(productIds.distinct()))
+                .put("p_value", typedValue).toString()
+        ))
+        requireSuccess(response.statusCode)
+        val payload = org.json.JSONObject(response.body)
+        val rows = payload.optJSONArray("results") ?: JSONArray()
+        return OwnProductPimBulkResult(
+            savedCount = payload.optInt("saved_count"),
+            conflictCount = payload.optInt("conflict_count"),
+            failedCount = payload.optInt("failed_count"),
+            rows = buildList {
+                for (i in 0 until rows.length()) {
+                    val row = rows.getJSONObject(i)
+                    add(OwnProductPimBulkRowResult(
+                        productId = row.optString("product_id"),
+                        status = row.optString("status"),
+                        message = if (row.isNull("message")) null else row.optString("message")
+                    ))
+                }
+            }
+        )
+    }
+
     override suspend fun fetchIncompleteProducts(
         categoryId: String,
         search: String,
@@ -701,6 +751,7 @@ class SupabaseOwnProductRepository(
         const val LIST_OWN_PIM_TEMPLATES_RPC_PATH = "/rest/v1/rpc/admin_list_own_pim_attribute_templates"
         const val PREVIEW_OWN_PIM_TEMPLATE_IMPACT_RPC_PATH = "/rest/v1/rpc/admin_preview_own_pim_template_impact"
         const val LIST_OWN_PIM_INCOMPLETE_PRODUCTS_RPC_PATH = "/rest/v1/rpc/admin_list_own_pim_incomplete_products"
+        const val BULK_FILL_OWN_PIM_ATTRIBUTE_RPC_PATH = "/rest/v1/rpc/admin_bulk_fill_own_pim_attribute"
         const val SAVE_OWN_PRODUCT_MEDIA_RPC_PATH = "/rest/v1/rpc/admin_save_own_product_media"
         const val OWN_PRODUCT_MEDIA_UPLOAD_FUNCTION_PATH = "/functions/v1/own-product-media-upload"
         const val OWN_PRODUCT_MEDIA_SIGNED_URL_FUNCTION_PATH = "/functions/v1/own-product-media-signed-url"
