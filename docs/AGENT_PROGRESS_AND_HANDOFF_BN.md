@@ -5998,3 +5998,23 @@ Build/test/compile/lint/audit/check/verification/runtime execution নিষি�
 - **Blockers:** None recorded.
 - **Next single task:** Review the cleanup-run detail selection controls for the same mismatch between controller supersession support and view-level loading disablement, then align the UI interaction.
 - **Validation:** No build, compile, test, lint, audit, check, verification, CI/workflow or runtime execution was performed.
+
+
+## 200. Cleanup-run selection controls aligned with request isolation
+
+- **Updated at:** 2027-01-01 (Asia/Dhaka)
+- **Status:** CODE_WRITTEN_NOT_TESTED
+- **Phase/Epic:** Own Business / Reports & Analytics / Cleanup Run Audit Interaction.
+- **Blueprint alignment:** Master Blueprint Sections 18, 19.12–19.13 and 40.5 — selected-run isolation, duplicate-action prevention and consistent loading affordance.
+- **Implemented in this batch:**
+  - Both cleanup-run entry points (triage latest-run and alert-linked run detail) now disable only the action for the currently selected run while its request is loading.
+  - A different run remains selectable during loading, allowing the controller's request generation to supersede the previous detail request.
+  - This prevents duplicate same-run requests while preserving responsive switching between immutable run records.
+- **Changed files:**
+  - app/src/main/java/com/mmbazaar/admin/feature/ownbusiness/reports/presentation/OwnReportsView.kt
+  - docs/AGENT_PROGRESS_AND_HANDOFF_BN.md
+- **Commit SHAs:** 29cfb962dacc7bd9eae1b11ca6a0b29b204ba04d (view); progress handoff commit pending.
+- **UI/UX status:** CODE_WRITTEN_NOT_TESTED. Existing button styling and run-detail loading feedback are reused; no build, runtime, visual or automated verification was performed.
+- **Blockers:** None recorded.
+- **Next single task:** Move beyond the current Own Reports audit race-condition series and identify the next unfinished P0/P1 item from the Master Blueprint and latest handoff, then begin its implementation without a repository-wide audit.
+- **Validation:** No build, compile, test, lint, audit, check, verification, CI/workflow or runtime execution was performed.
