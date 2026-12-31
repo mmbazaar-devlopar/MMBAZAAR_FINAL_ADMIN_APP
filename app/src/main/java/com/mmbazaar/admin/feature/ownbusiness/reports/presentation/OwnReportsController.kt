@@ -67,6 +67,7 @@ data class OwnReportsState(
     val cleanupAlertTriage: OwnReportsCleanupAlertTriage? = null,
     val cleanupRunLoading: Boolean = false,
     val cleanupRunError: String? = null,
+    val selectedCleanupRunId: String? = null,
     val selectedCleanupRun: OwnReportsCleanupRunAudit? = null
 )
 
@@ -77,6 +78,7 @@ class OwnReportsController(
 ) {
     private val mutableState = MutableStateFlow(OwnReportsState())
     @Volatile private var cleanupHistoryRequestVersion: Long = 0L
+    @Volatile private var cleanupRunRequestVersion: Long = 0L
     val state: StateFlow<OwnReportsState> = mutableState.asStateFlow()
 
     fun refreshDownloadLink() {
@@ -129,22 +131,39 @@ class OwnReportsController(
     }
 
     fun openCleanupRun(runId: String) {
-        if (runId.isBlank() || mutableState.value.cleanupRunLoading) return
+        if (runId.isBlank()) return
+        val requestVersion = ++cleanupRunRequestVersion
         mutableState.value = mutableState.value.copy(
-            cleanupRunLoading = true, cleanupRunError = null, selectedCleanupRun = null
+            cleanupRunLoading = true,
+            cleanupRunError = null,
+            selectedCleanupRunId = runId,
+            selectedCleanupRun = null
         )
         scope.launch {
             try {
                 val run = exportRepository.fetchCleanupRun(runId)
-                mutableState.value = mutableState.value.copy(
+                val current = mutableState.value
+                if (requestVersion != cleanupRunRequestVersion || current.selectedCleanupRunId != runId) {
+                    return@launch
+                }
+                mutableState.value = current.copy(
                     cleanupRunLoading = false,
                     cleanupRunError = null,
                     selectedCleanupRun = run
                 )
             } catch (cancelled: CancellationException) {
-                mutableState.value = mutableState.value.copy(cleanupRunLoading = false)
+                if (requestVersion == cleanupRunRequestVersion &&
+                    mutableState.value.selectedCleanupRunId == runId
+                ) {
+                    mutableState.value = mutableState.value.copy(cleanupRunLoading = false)
+                }
                 throw cancelled
             } catch (failure: Exception) {
+                if (requestVersion != cleanupRunRequestVersion ||
+                    mutableState.value.selectedCleanupRunId != runId
+                ) {
+                    return@launch
+                }
                 mutableState.value = mutableState.value.copy(
                     cleanupRunLoading = false,
                     cleanupRunError = failure.message ?: "Own Reports cleanup run could not be loaded."
