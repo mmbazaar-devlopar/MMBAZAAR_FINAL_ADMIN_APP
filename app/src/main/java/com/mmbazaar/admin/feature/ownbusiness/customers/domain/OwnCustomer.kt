@@ -54,7 +54,7 @@ data class OwnCustomerPrivacyRequest(
 )
 data class OwnSupportResponseTemplate(
     val id: String, val code: String, val title: String, val category: String,
-    val locale: String, val body: String
+    val locale: String, val body: String, val status: String = "approved"
 )
 
 interface OwnCustomerRepository {
@@ -73,6 +73,7 @@ interface OwnCustomerRepository {
     suspend fun createResponseTemplate(code: String, title: String, category: String, locale: String, body: String): String
     suspend fun reviewResponseTemplate(id: String, approve: Boolean, reason: String)
     suspend fun fetchApprovedResponseTemplates(locale: String = "all"): List<OwnSupportResponseTemplate>
+    suspend fun fetchResponseTemplateQueue(): List<OwnSupportResponseTemplate>
     suspend fun createPrivacyRequest(customerKey: String, type: String, reason: String): String
     suspend fun reviewPrivacyRequest(id: String, decision: String, reason: String)
     suspend fun fetchPrivacyRequests(status: String = "all"): List<OwnCustomerPrivacyRequest>
