@@ -466,8 +466,8 @@ class OwnBusinessWorkspaceActivity : ScopedPreferencesActivity() {
         view.loadInitial()
         if (focusCriticalAlerts) {
             scope.launch {
-                reportsController.state.first { it.snapshot != null }
-                reportsController.loadCleanupAlerts("open", "critical")
+                val loaded = reportsController.state.first { it.snapshot != null || it.error != null }
+                if (loaded.snapshot != null) reportsController.loadCleanupAlerts("open", "critical")
             }
         }
     }
