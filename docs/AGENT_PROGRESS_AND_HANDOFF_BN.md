@@ -5873,3 +5873,24 @@ Build/test/compile/lint/audit/check/verification/runtime execution নিষি�
 - **Blockers:** None recorded.
 - **Next single task:** Make cleanup-run detail refresh consistent with the selected run's immutable audit snapshot when cleanup worker health reports a newly completed run, without changing or fabricating audit records.
 - **Validation:** No build, compile, test, lint, audit, check, verification, CI/workflow or runtime execution was performed.
+
+
+## 194. Selected cleanup-run detail refresh after worker completion
+
+- **Updated at:** 2027-01-01 (Asia/Dhaka)
+- **Status:** CODE_WRITTEN_NOT_TESTED
+- **Phase/Epic:** Own Business / Reports & Analytics / Cleanup Worker and Run Audit.
+- **Blueprint alignment:** Master Blueprint Sections 18, 19.12–19.13 and 40.5 — worker/run audit consistency, immutable record ownership and selected-detail isolation.
+- **Implemented in this batch:**
+  - When a worker-health refresh detects a changed latest run, cleanup history is refreshed from the newest server page.
+  - The selected run detail is refreshed only when its selected run ID matches the newly reported latest worker run ID.
+  - A different previously selected run remains unchanged; the client does not synthesize completion state or mutate immutable run audit records.
+  - Existing run-detail request generation continues to reject any superseded response.
+- **Changed files:**
+  - app/src/main/java/com/mmbazaar/admin/feature/ownbusiness/reports/presentation/OwnReportsController.kt
+  - docs/AGENT_PROGRESS_AND_HANDOFF_BN.md
+- **Commit SHAs:** ca0a61aa945a1914f423ec053450b2f6d7189662 (controller); progress handoff commit pending.
+- **UI/UX status:** CODE_WRITTEN_NOT_TESTED. Existing worker, history and selected-run detail UI is reused; no build, runtime, visual or automated verification was performed.
+- **Blockers:** None recorded.
+- **Next single task:** Inspect the remaining Own Reports export/cleanup panel state transitions for stale loading flags when selection changes or a mutation supersedes an in-flight request, then implement the next isolated correction.
+- **Validation:** No build, compile, test, lint, audit, check, verification, CI/workflow or runtime execution was performed.
