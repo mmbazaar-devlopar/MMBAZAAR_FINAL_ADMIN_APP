@@ -396,6 +396,44 @@ class OwnProductPimController(
         }
     }
 
+    fun archiveCsvImportJob(categoryId: String, jobId: String, reason: String) {
+        scope.launch {
+            try {
+                repository.archivePimImportJob(jobId, reason)
+                val jobs = repository.fetchPimImportJobs(categoryId, 50)
+                val selected = jobs.firstOrNull { it.id == jobId }
+                val events = if (selected != null) repository.fetchPimImportJobEvents(jobId) else emptyList()
+                mutableState.value = mutableState.value.copy(
+                    csvImportJobs = jobs,
+                    csvImportJob = if (mutableState.value.csvImportJob?.id == jobId) selected else mutableState.value.csvImportJob,
+                    csvJobEvents = if (mutableState.value.csvImportJob?.id == jobId) events else mutableState.value.csvJobEvents,
+                    csvImportError = null
+                )
+            } catch (failure: Exception) {
+                mutableState.value = mutableState.value.copy(csvImportError = failure.message ?: "Import job archive করা যায়নি।")
+            }
+        }
+    }
+
+    fun restoreCsvImportJob(categoryId: String, jobId: String) {
+        scope.launch {
+            try {
+                repository.restorePimImportJob(jobId)
+                val jobs = repository.fetchPimImportJobs(categoryId, 50)
+                val selected = jobs.firstOrNull { it.id == jobId }
+                val events = if (selected != null) repository.fetchPimImportJobEvents(jobId) else emptyList()
+                mutableState.value = mutableState.value.copy(
+                    csvImportJobs = jobs,
+                    csvImportJob = if (mutableState.value.csvImportJob?.id == jobId) selected else mutableState.value.csvImportJob,
+                    csvJobEvents = if (mutableState.value.csvImportJob?.id == jobId) events else mutableState.value.csvJobEvents,
+                    csvImportError = null
+                )
+            } catch (failure: Exception) {
+                mutableState.value = mutableState.value.copy(csvImportError = failure.message ?: "Import job restore করা যায়নি।")
+            }
+        }
+    }
+
     fun cancelCsvImportJob(categoryId: String, jobId: String) {
         scope.launch {
             try {
