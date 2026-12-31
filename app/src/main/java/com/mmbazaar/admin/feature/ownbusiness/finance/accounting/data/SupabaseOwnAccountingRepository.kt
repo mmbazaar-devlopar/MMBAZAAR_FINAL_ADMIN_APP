@@ -142,6 +142,11 @@ class SupabaseOwnAccountingRepository(
             .put("p_reason", reason.trim()))
     }
 
+    override suspend fun createJournalReversal(id: String, reversalDate: String, reason: String): String =
+        scalar("/rest/v1/rpc/admin_create_own_journal_reversal", JSONObject()
+            .put("p_journal_entry_id", id).put("p_reversal_date", reversalDate)
+            .put("p_reason", reason.trim()))
+
     override suspend fun postJournal(id: String) {
         callJson("/rest/v1/rpc/admin_post_own_journal_entry", JSONObject().put("p_journal_entry_id", id))
     }
