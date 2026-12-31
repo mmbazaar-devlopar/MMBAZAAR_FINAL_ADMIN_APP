@@ -5690,3 +5690,28 @@ Build/test/compile/lint/audit/check/verification/runtime execution নিষি�
 - **Blockers:** None recorded. The new Supabase migration must be applied before the v3 page RPC is available in a live environment.
 - **Next single task:** Improve Own Reports history consistency after creating a new export and after cleanup alert acknowledgements: refresh the first page without discarding visible history on transient failure, prevent stale continuation cursors from being reused after a data mutation, and keep each history panel's stale-state disclosure accurate.
 - **Validation:** No build, compile, test, lint, audit, check, verification, CI/workflow or runtime execution was performed.
+
+
+## 186. Cleanup alert stale snapshot consistency after acknowledgement
+
+- **Updated at:** 2027-01-01 (Asia/Dhaka)
+- **Status:** CODE_WRITTEN_NOT_TESTED
+- **Phase/Epic:** Own Business / Reports & Analytics / Cleanup Alert Triage.
+- **Blueprint alignment:** Master Blueprint Sections 18, 19.12–19.13 and 40.5 — acknowledgement audit integrity, truthful stale-state disclosure and cursor safety after mutation.
+- **Implemented in this batch:**
+  - Added explicit stale-snapshot state for filtered cleanup alerts.
+  - A failed first-page refresh keeps the previously loaded alert rows visible and marks them as potentially out of date; a failed continuation request does not incorrectly label already loaded pages stale.
+  - Successful alert page retrieval clears the stale marker.
+  - After a cleanup alert acknowledgement succeeds, the alert list's old continuation cursor is invalidated regardless of whether the subsequent refresh succeeds. If refresh fails, retained rows are visibly marked stale and the next same-filter load starts from page one rather than continuing from a cursor based on the pre-acknowledgement result set.
+  - Added matching English and Bengali stale-state copy.
+- **Changed files:**
+  - app/src/main/java/com/mmbazaar/admin/feature/ownbusiness/reports/presentation/OwnReportsController.kt
+  - app/src/main/java/com/mmbazaar/admin/feature/ownbusiness/reports/presentation/OwnReportsView.kt
+  - app/src/main/res/values/strings.xml
+  - app/src/main/res/values-bn/strings.xml
+  - docs/AGENT_PROGRESS_AND_HANDOFF_BN.md
+- **Commit SHAs:** aef039aefe188e64d9056378ec8bee4f131ce23e, 6290f790649cde9baea4c8661cb3c6fd1626365e, c8ce07eb88130eda42c0e803c2542831b8d2c449, 4a5d172730f8b05dfa2b08d94be78499d1e82e30.
+- **UI/UX status:** CODE_WRITTEN_NOT_TESTED. Retained alert data now carries an explicit stale warning after a failed post-acknowledgement refresh; no build, runtime, visual or automated verification was performed.
+- **Blockers:** None recorded.
+- **Next single task:** Ensure newly created Own Reports exports are immediately reflected in the export audit list and selected-export delivery panel, while invalidating only the affected panel's continuation cursor and retaining an accurate stale marker if refresh fails.
+- **Validation:** No build, compile, test, lint, audit, check, verification, CI/workflow or runtime execution was performed.
