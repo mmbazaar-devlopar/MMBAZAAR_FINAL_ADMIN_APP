@@ -29,6 +29,9 @@ import com.mmbazaar.admin.feature.settings.SettingsCategoryRegistry.Availability
 import com.mmbazaar.admin.feature.settings.SettingsCategoryRegistry.Category
 import com.mmbazaar.admin.feature.settings.SettingsCategoryRegistry.Scope
 import com.mmbazaar.admin.feature.settings.SettingsCategoryRegistry.SettingDefinition
+import com.mmbazaar.admin.feature.settings.data.ScopedSettingValue
+import com.mmbazaar.admin.feature.settings.data.ScopedSettingsSnapshot
+import com.mmbazaar.admin.core.security.AdminAction
 import com.mmbazaar.admin.core.auth.AdminSessionState
 import com.mmbazaar.admin.core.auth.AdminSessionInfo
 import com.mmbazaar.admin.core.auth.AdminMfaStatus
@@ -58,6 +61,10 @@ class SettingsControlCenterActivity : Activity() {
     private var securityEventsLoaded = false
     private var securityEventsLoading = false
     private var securityEventsError: String? = null
+    private var scopedSettingsSnapshot: ScopedSettingsSnapshot? = null
+    private var scopedSettingsLoading = false
+    private var scopedSettingsError: String? = null
+    private var scopedSettingsNotice: String? = null
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -131,8 +138,8 @@ class SettingsControlCenterActivity : Activity() {
 
         content.addView(title("Recently changed", 18f, true), spaced())
         content.addView(infoCard(
-            "Settings change history unavailable",
-            "এই scope-এ typed settings persistence ও settings-change event store এখনো সক্রিয় নয়। Operational activity feed settings history-এর বিকল্প নয়।"
+            "Scope-owned settings history",
+            "প্রতিটি app scope-এর immutable preference change history সংশ্লিষ্ট Preferences category-তে আলাদাভাবে সংরক্ষিত ও দেখানো হয়।"
         ), spaced())
         content.addView(title("Pending approvals", 18f, true), spaced())
         content.addView(infoCard(
@@ -194,7 +201,9 @@ class SettingsControlCenterActivity : Activity() {
         category.definitions.forEach { setting ->
             content.addView(settingCard(setting), spaced())
         }
-        if (category.categoryId == "parent.security") {
+        if (category.categoryId == "${scope.key}.locale") {
+            renderScopedPreferenceControls()
+        } else if (category.categoryId == "parent.security") {
             renderSecuritySessionControls()
         } else if (category.availability == Availability.AVAILABLE && category.linkedRouteId != null) {
             content.addView(button("Owning feature page খুলুন") { openLinkedRoute(category.linkedRouteId) }, spaced())
@@ -211,6 +220,139 @@ class SettingsControlCenterActivity : Activity() {
         setDetailContent()
     }
 
+
+
+    private data class PreferenceContract(
+        val suffix: String,
+        val title: String,
+        val description: String,
+        val defaultValue: String,
+        val values: List<Pair<String, String>>
+    )
+
+    private fun preferenceContracts() = listOf(
+        PreferenceContract("language", "Preferred language",
+            "এই app scope-এর ভবিষ্যৎ localized UI preference.", "bn",
+            listOf("বাংলা" to "bn", "English" to "en")),
+        PreferenceContract("timezone", "Display timezone",
+            "এই app scope-এর date/time display preference.", "Asia/Dhaka",
+            listOf("Asia/Dhaka" to "Asia/Dhaka", "UTC" to "UTC")),
+        PreferenceContract("theme", "Appearance preference",
+            "এই app scope-এর preferred appearance mode.", "system",
+            listOf("System default" to "system", "Light" to "light", "Dark" to "dark"))
+    )
+
+    private fun renderScopedPreferenceControls() {
+        content.addView(infoCard(
+            "Independent scope preferences",
+            "প্রতিটি scope-এর preference আলাদা server record ও version history-তে থাকে। এখানে কোনো pricing, stock, order, payment বা financial policy পরিবর্তন হয় না। Saved preference runtime-wide language/theme application-এর সমার্থক নয়; UI rollout আলাদা feature contract।"
+        ), spaced())
+        scopedSettingsNotice?.let { content.addView(infoCard("Save result", it), spaced()) }
+        when {
+            scopedSettingsLoading -> content.addView(infoCard("Preferences", "Scope settings লোড হচ্ছে…"), spaced())
+            scopedSettingsError != null -> {
+                content.addView(infoCard("Preferences unavailable", scopedSettingsError.orEmpty()), spaced())
+                content.addView(button("Reload preferences") { loadScopedSettings() }, spaced())
+                return
+            }
+            else -> {
+                val snapshot = scopedSettingsSnapshot
+                val byId = snapshot?.settings.orEmpty().associateBy { it.settingId }
+                preferenceContracts().forEach { contract ->
+                    val settingId = "\${scope.key}.locale.\${contract.suffix}"
+                    val saved = byId[settingId]
+                    val selected = saved?.value ?: contract.defaultValue
+                    val valueLabel = contract.values.firstOrNull { it.second == selected }?.first ?: selected
+                    val card = LinearLayout(this).apply {
+                        orientation = LinearLayout.VERTICAL
+                        setPadding(dp(14),dp(12),dp(14),dp(12))
+                        background = rounded(palette.surface,13).apply { setStroke(dp(1),palette.border) }
+                        addView(title(contract.title,14f,true))
+                        addView(label(contract.description,11f,palette.textSecondary),spaced())
+                        addView(label(
+                            valueLabel + if (saved == null) " • Default, not saved" else " • Version \${saved.version}",
+                            13f,palette.textPrimary
+                        ),spaced())
+                        addView(button("Change preference") {
+                            chooseScopedPreference(contract, saved)
+                        },spaced())
+                    }
+                    content.addView(card,spaced())
+                }
+                content.addView(title("Immutable change history",18f,true),spaced())
+                if (snapshot?.history.isNullOrEmpty()) {
+                    content.addView(infoCard("No preference changes", "এই scope-এ এখনো কোনো preference change event নেই।"),spaced())
+                } else {
+                    snapshot!!.history.forEach { event ->
+                        content.addView(infoCard(
+                            event.settingId,
+                            "\${event.previousValue ?: "Not set"} → \${event.nextValue}\nVersion \${event.previousVersion} → \${event.nextVersion}\nActor: \${event.actorId}\n\${event.createdAt}"
+                        ),spaced())
+                    }
+                }
+                content.addView(button("Refresh settings & history") { loadScopedSettings() },spaced())
+            }
+        }
+    }
+
+    private fun chooseScopedPreference(contract: PreferenceContract, current: ScopedSettingValue?) {
+        val selected = contract.values.indexOfFirst {
+            it.second == (current?.value ?: contract.defaultValue)
+        }.coerceAtLeast(0)
+        AlertDialog.Builder(this)
+            .setTitle(contract.title)
+            .setSingleChoiceItems(contract.values.map { it.first }.toTypedArray(),selected) { dialog, index ->
+                dialog.dismiss()
+                val next = contract.values[index].second
+                if (next != (current?.value ?: contract.defaultValue)) {
+                    saveScopedPreference("\${scope.key}.locale.\${contract.suffix}",next,current?.version ?: 0L)
+                }
+            }
+            .setNegativeButton("Cancel",null)
+            .show()
+    }
+
+    private fun loadScopedSettings() {
+        if (scopedSettingsLoading) return
+        scopedSettingsLoading = true
+        scopedSettingsError = null
+        selectedCategory?.takeIf { it.categoryId == "\${scope.key}.locale" }?.let(::renderCategoryDetail)
+        activityScope.launch {
+            try {
+                scopedSettingsSnapshot = requireNotNull((application as AdminApplication).scopedSettingsRepository)
+                    .load(scope.key)
+                scopedSettingsError = null
+            } catch (failure: Exception) {
+                scopedSettingsError = failure.message ?: "Scope settings could not be loaded."
+            } finally {
+                scopedSettingsLoading = false
+                selectedCategory?.takeIf { it.categoryId == "\${scope.key}.locale" }?.let(::renderCategoryDetail)
+            }
+        }
+    }
+
+    private fun saveScopedPreference(settingId: String, value: String, expectedVersion: Long) {
+        if (!AdminAccessPolicy.allows(authenticatedPrincipal(), AdminAction.MANAGE_SETTINGS)) {
+            scopedSettingsNotice = "এই preference পরিবর্তনের permission নেই।"
+            selectedCategory?.let(::renderCategoryDetail)
+            return
+        }
+        scopedSettingsNotice = "Saving preference…"
+        selectedCategory?.let(::renderCategoryDetail)
+        activityScope.launch {
+            try {
+                val repository = requireNotNull((application as AdminApplication).scopedSettingsRepository)
+                repository.save(scope.key,settingId,value,expectedVersion)
+                scopedSettingsSnapshot = repository.load(scope.key)
+                scopedSettingsNotice = "Preference saved. Scope history updated."
+                scopedSettingsError = null
+            } catch (failure: Exception) {
+                scopedSettingsNotice = failure.message ?: "Preference save failed."
+            } finally {
+                selectedCategory?.takeIf { it.categoryId == "\${scope.key}.locale" }?.let(::renderCategoryDetail)
+            }
+        }
+    }
 
     private fun renderSecuritySessionControls() {
         if (!sessionInfoLoaded && !sessionInfoLoading) loadCurrentSessionInfo()
