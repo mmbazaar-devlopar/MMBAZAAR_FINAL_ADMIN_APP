@@ -27,6 +27,9 @@ data class OwnProcurementState(
     val supplierPayables: List<OwnSupplierPayable> = emptyList(),
     val payablesLoading: Boolean = false,
     val payablesPermissionDenied: Boolean = false,
+    val supplierPayableDetail: OwnSupplierPayableDetail? = null,
+    val payableDetailLoading: Boolean = false,
+    val payableDetailPermissionDenied: Boolean = false,
     val error: String? = null,
     val success: String? = null
 )
@@ -38,6 +41,7 @@ class OwnProcurementController(
 ) {
     private val mutableState = MutableStateFlow(OwnProcurementState())
     val state: StateFlow<OwnProcurementState> = mutableState.asStateFlow()
+    private var payableDetailRequestSequence = 0L
 
     fun load() {
         if (mutableState.value.loading || mutableState.value.saving) return
@@ -216,6 +220,44 @@ class OwnProcurementController(
                     error = if (denied) mutableState.value.error else
                         (failure.message ?: "Supplier payable ledger লোড হয়নি।")
                 )
+            }
+        }
+    }
+
+    fun loadSupplierPayableDetail(id: String) {
+        if (id.isBlank()) return
+        val requestSequence = ++payableDetailRequestSequence
+        mutableState.value = mutableState.value.copy(
+            supplierPayableDetail = null,
+            payableDetailLoading = true,
+            payableDetailPermissionDenied = false,
+            error = null
+        )
+        scope.launch {
+            try {
+                val detail = repository.fetchSupplierPayableDetail(id)
+                if (requestSequence == payableDetailRequestSequence) {
+                    mutableState.value = mutableState.value.copy(
+                        supplierPayableDetail = detail,
+                        payableDetailLoading = false,
+                        payableDetailPermissionDenied = false,
+                        error = null
+                    )
+                }
+            } catch (cancelled: CancellationException) {
+                if (requestSequence == payableDetailRequestSequence) {
+                    mutableState.value = mutableState.value.copy(payableDetailLoading = false)
+                }
+                throw cancelled
+            } catch (failure: Exception) {
+                if (requestSequence == payableDetailRequestSequence) {
+                    val denied = failure is SupabaseHttpException && failure.statusCode in 401..403
+                    mutableState.value = mutableState.value.copy(
+                        payableDetailLoading = false,
+                        payableDetailPermissionDenied = denied,
+                        error = if (denied) null else failure.message ?: "Supplier payable detail লোড হয়নি।"
+                    )
+                }
             }
         }
     }
