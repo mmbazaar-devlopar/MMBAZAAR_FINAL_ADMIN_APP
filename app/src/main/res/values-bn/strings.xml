@@ -2308,4 +2308,27 @@ SLA: %5$s • Escalation L%6$d • সংস্করণ %7$d
     <string name="own_accounting_journal_open_related">সম্পর্কিত Journal detail খুলুন</string>
     <string name="own_accounting_journal_event_related">সম্পর্কিত Journal খুলুন: %1$s</string>
     <string name="own_inventory_reconciliation_status_unlinked_grn">গ্রহণ করা GRN লাইনের সঙ্গে inventory purchase ledger link অনুপস্থিত</string>
+
+    <string name="own_procurement_ui_approved_payables">অনুমোদিত Supplier Payable</string>
+    <string name="own_procurement_ui_payable_view_detail">Payable বিস্তারিত দেখুন</string>
+    <string name="own_procurement_ui_payable_detail_loading">Payable বিস্তারিত লোড হচ্ছে…</string>
+    <string name="own_procurement_ui_payable_detail_permission">Payable history দেখতে Finance permission প্রয়োজন।</string>
+    <string name="own_procurement_ui_payable_detail_title">Supplier payable • %1$s</string>
+    <string name="own_procurement_ui_payable_detail_summary">%1$s • %2$s • মোট ৳ %3$s • পরিশোধ ৳ %4$s • বকেয়া ৳ %5$s</string>
+    <string name="own_procurement_ui_payable_detail_due">পরিশোধের শেষ তারিখ: %1$s</string>
+    <string name="own_procurement_ui_payable_event_history">অপরিবর্তনীয় Payable Event History</string>
+    <string name="own_procurement_ui_payable_no_events">কোনো payable event রেকর্ড করা নেই।</string>
+    <string name="own_procurement_ui_payable_event">%1$s • ৳ %2$s • %3$s</string>
+    <string name="own_procurement_ui_payable_event_channel">পেমেন্ট চ্যানেল: %1$s</string>
+    <string name="own_procurement_ui_payable_event_reference">রেফারেন্স: %1$s</string>
+    <string name="own_procurement_ui_payable_event_external_reference">External reference: %1$s</string>
+    <string name="own_procurement_ui_payable_event_reason">কারণ: %1$s</string>
+    <string name="own_procurement_ui_payable_event_actor">Actor ID: %1$s</string>
+    <string name="own_procurement_ui_payable_event_invoice_approved">ইনভয়েস অনুমোদিত</string>
+    <string name="own_procurement_ui_payable_event_payment_recorded">পেমেন্ট রেকর্ড হয়েছে</string>
+    <string name="own_procurement_ui_payable_event_credit_note">ক্রেডিট নোট</string>
+    <string name="own_procurement_ui_payable_event_reversal">পেমেন্ট রিভার্সাল</string>
+    <string name="own_procurement_ui_payable_event_adjustment">Payable সমন্বয়</string>
+    <string name="own_procurement_ui_not_available">তথ্য নেই</string>
+
 </resources>
