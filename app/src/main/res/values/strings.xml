@@ -1941,4 +1941,15 @@ Actor: %4$s</string>
     <string name="own_profile_support_phone">Support phone</string>
     <string name="own_profile_address">Business address</string>
     <string name="own_profile_website">Website</string>
+    <string name="own_profile_edit_title">Edit Own Business identity and contact</string>
+    <string name="own_profile_fields_length">Legal name must be at most 160 characters and address at most 500 characters.</string>
+    <string name="own_profile_conflict">Own Business profile changed elsewhere. Reload before saving.</string>
+    <string name="own_profile_load_error">Own Business profile settings could not be loaded.</string>
+    <string name="own_profile_save_error">Own Business profile settings could not be saved.</string>
+    <string name="own_profile_email_error">Support email is invalid.</string>
+    <string name="own_profile_phone_error">Support phone is invalid.</string>
+    <string name="own_profile_website_error">Website must be a valid HTTPS URL.</string>
+    <string name="own_profile_fields_error">Own Business profile fields are outside allowed limits.</string>
+    <string name="own_profile_request_error">Own Business profile request is invalid.</string>
+    <string name="own_profile_saved_pending">Profile saved. Audit history refresh is pending.</string>
 </resources>
