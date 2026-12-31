@@ -3143,3 +3143,32 @@ Build/test/compile/lint/audit/check/verification/runtime execution নিষি�
 - **Progress/Handoff current update:** এই Section 102 এবং Section 101.3 handoff update-সহ বর্তমান commit।
 - **Application code:** এই governance batch-এ কোনো Kotlin/Supabase application code পরিবর্তন করা হয়নি।
 - **Validation:** কোনো build, compile, test, lint, audit, check, verification, CI/workflow বা runtime execution করা হয়নি।
+
+## 103. Own Business Product Variant & SKU Registry — Backend/domain batch
+
+- **Updated at:** 2026-12-31 16:22 +06:00 (Asia/Dhaka)
+- **Status:** CODE_WRITTEN_NOT_TESTED
+- **Phase/Epic:** Own Business only — PIM / product catalogue variant identity.
+- **Blueprint alignment:** Product & Catalogue capability inventory (product SKU, barcode, variant size/colour/model, unit, weight/dimensions, product revision/history); implementation priority Own catalogue foundation. The variant aggregate is Own-owned and does not merge Supplier/Reseller catalogue state.
+- **Implemented in this batch:**
+  - Added `public.own_product_variants` as a dedicated Own Business variant registry with SKU, optional barcode, JSON option values, unit, optional price override, weight and dimensions, active state and optimistic version.
+  - Added case-insensitive unique SKU and unique nonblank barcode indexes, product ownership foreign key, and Own product association.
+  - Added append-only `public.own_product_variant_history` with before/after snapshots, actor and timestamp; database trigger records create/update/activate/deactivate events.
+  - Added permission-checked private RPCs and authenticated public wrappers for listing and version-checked saving of Own variants. Product ownership is checked against `supplier_id='own'`; no Supplier/Reseller product can be attached.
+  - Kept variant stock out of the new model and schema. Stock remains owned by Own Inventory; no purchase cost or ledger fields were added.
+  - Added Kotlin `OwnProductVariant` domain model and normalization policy, repository interface methods, JSON mapping, authenticated Supabase RPC adapter methods, and `OwnProductVariantController` state owner with loading, permission, save and optimistic conflict states.
+  - Kept RLS read policies scoped to the dedicated Own-only table and product-management permission; direct table writes are revoked. Existing canonical product and inventory contracts were not replaced.
+- **Changed/created files:**
+  - `supabase/migrations/20261231170000_own_product_variant_registry.sql`
+  - `app/src/main/java/com/mmbazaar/admin/feature/ownbusiness/products/domain/OwnProductVariant.kt`
+  - `app/src/main/java/com/mmbazaar/admin/feature/ownbusiness/products/domain/OwnProductRepository.kt`
+  - `app/src/main/java/com/mmbazaar/admin/feature/ownbusiness/products/data/OwnProductJsonMapper.kt`
+  - `app/src/main/java/com/mmbazaar/admin/feature/ownbusiness/products/data/SupabaseOwnProductRepository.kt`
+  - `app/src/main/java/com/mmbazaar/admin/feature/ownbusiness/products/presentation/OwnProductVariantController.kt`
+  - `docs/AGENT_PROGRESS_AND_HANDOFF_BN.md`
+- **Commits:** `cc146f1b8343d658565c1627f80e5a4edd27e459`; `8026cda96a6d337030e096400103f51baea27971`; `a1c55718347bb3682e096e7b7d917c982ac685b3`; `ace8bf945fe86b92a45cd45ec923e3f317c9b072`; `fb54c46a715a2c4911bcc86fb31f2bd49d22e8b7`; `8b4f9b18db55f40f36012d89cce78fce062137b5`; RLS policy correction: `8aedaf0ef727d2eeba9bc7a70240ba24eadd63d7`.
+- **UI/UX status:** PARTIAL_UI_UX. Backend/domain/repository/controller contracts are written; variant list/editor screens, navigation entry, validation presentation, loading/empty/error/conflict UI and accessible actions are not yet connected.
+- **Remaining work:** Integrate variant registry into Own Product detail/editor as a full-page feature-owned surface; implement option editor and SKU/barcode capture, per-field validation, duplicate/conflict handling, variant history timeline and complete UI states. Add explicit product media gallery/source-rights and richer attribute support in subsequent Own PIM batches. Ensure inventory quantity changes remain in the Inventory feature and consume variant identity only through a typed contract.
+- **Blockers / approvals:** None for variant metadata. No pricing, stock, purchase cost, supplier settlement or reseller policy was invented. No production database operation was performed.
+- **Next single task:** Implement the Own Product Variant Management full-page UI and route integration using `OwnProductVariantController`, including create/edit, active toggle through versioned save, SKU/barcode and option fields, dimensions, optimistic conflict recovery, history display where source-backed, and complete loading/empty/permission/error/success states. Continue Own Business only; do not start Supplier or Reseller.
+- **Validation:** No build, compile, test, lint, audit, check, verification, CI/workflow or runtime execution was performed. Status remains CODE_WRITTEN_NOT_TESTED.
