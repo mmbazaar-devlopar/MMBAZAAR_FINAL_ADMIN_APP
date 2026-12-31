@@ -35,6 +35,7 @@ class OwnReportsView(
         fun onLoadCleanupHistory()
         fun onLoadCleanupWorkerHealth()
         fun onLoadCleanupAlerts()
+        fun onFilterCleanupAlerts(acknowledgementFilter: String, severityFilter: String)
         fun onAcknowledgeCleanupAlert(alertId: String, reason: String)
         fun onLoadCleanupAlertTriage()
         fun onOpenCleanupRun(runId: String)
@@ -368,6 +369,33 @@ class OwnReportsView(
             body.addView(button(context.getString(R.string.own_reports_cleanup_alerts_load)) {
                 actions.onLoadCleanupAlerts()
             }.apply { isEnabled = !state.cleanupAlertsLoading }, spaced())
+
+            body.addView(text(context.getString(R.string.own_reports_cleanup_alert_ack_filter), 12f, true), spaced(2))
+            val acknowledgementFilters = LinearLayout(context).apply { orientation = HORIZONTAL }
+            listOf(
+                "all" to R.string.own_reports_filter_all,
+                "open" to R.string.own_reports_filter_open,
+                "acknowledged" to R.string.own_reports_filter_acknowledged
+            ).forEach { (filter, labelId) ->
+                acknowledgementFilters.addView(button(context.getString(labelId)) {
+                    actions.onFilterCleanupAlerts(filter, state.cleanupAlertSeverityFilter)
+                }.apply { isEnabled = filter != state.cleanupAlertAckFilter },
+                    LayoutParams(0, dp(42), 1f).apply { marginEnd = dp(4) })
+            }
+            body.addView(acknowledgementFilters, spaced())
+            body.addView(text(context.getString(R.string.own_reports_cleanup_alert_severity_filter), 12f, true), spaced(2))
+            val severityFilters = LinearLayout(context).apply { orientation = HORIZONTAL }
+            listOf(
+                "all" to R.string.own_reports_filter_all,
+                "critical" to R.string.own_reports_filter_critical,
+                "warning" to R.string.own_reports_filter_warning
+            ).forEach { (filter, labelId) ->
+                severityFilters.addView(button(context.getString(labelId)) {
+                    actions.onFilterCleanupAlerts(state.cleanupAlertAckFilter, filter)
+                }.apply { isEnabled = filter != state.cleanupAlertSeverityFilter },
+                    LayoutParams(0, dp(42), 1f).apply { marginEnd = dp(4) })
+            }
+            body.addView(severityFilters, spaced())
             if (state.cleanupAlertsLoading) {
                 body.addView(card(context.getString(R.string.own_reports_cleanup_alerts_loading)), spaced())
             }
