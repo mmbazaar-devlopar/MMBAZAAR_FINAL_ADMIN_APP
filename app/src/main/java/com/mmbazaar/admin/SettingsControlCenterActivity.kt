@@ -84,6 +84,7 @@ class SettingsControlCenterActivity : Activity() {
             android.view.View.SYSTEM_UI_FLAG_LIGHT_STATUS_BAR or
                 android.view.View.SYSTEM_UI_FLAG_LIGHT_NAVIGATION_BAR
         renderRoot()
+        loadScopedSettings()
     }
 
     private fun renderRoot() {
