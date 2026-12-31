@@ -302,7 +302,7 @@ class OwnProductPimView(
         completenessHistoryView.removeAllViews()
         csvImportRows.removeAllViews()
         csvImportStatus.text = when {
-            state.csvImportLoading -> "CSV preview/apply চলছে…"
+            state.csvImportLoading -> "CSV preview/apply চলছে… ${state.csvNextOffset}/${state.csvPreview?.totalRows ?: 0} row completed"
             state.csvImportError != null -> state.csvImportError
             state.csvApplyResult != null ->
                 "Import ${state.csvApplyResult.mode}: saved ${state.csvApplyResult.savedCount}, failed ${state.csvApplyResult.failedCount}"
