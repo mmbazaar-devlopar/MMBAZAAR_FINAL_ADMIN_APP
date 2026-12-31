@@ -657,4 +657,7 @@
     <string name="own_pim_variant_identity_search_error">ভ্যারিয়েন্ট পরিচয় খোঁজা যায়নি: %1$s</string>
     <string name="own_pim_variant_identity_item_format">ভ্যারিয়েন্ট মিল • %1$s (%2$s) • %3$s: %4$s • SKU %5$s • বারকোড %6$s • ভ্যারিয়েন্ট %7$s</string>
 
+    <string name="own_inventory_variant_active">সক্রিয়</string>
+    <string name="own_inventory_variant_inactive">নিষ্ক্রিয়</string>
+
 </resources>
