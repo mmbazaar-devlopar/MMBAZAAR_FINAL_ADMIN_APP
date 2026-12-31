@@ -759,6 +759,7 @@ class OwnBusinessWorkspaceActivity : ScopedPreferencesActivity() {
             actions = object : OwnOrderDetailView.Actions {
                 override fun back() = showOrders()
                 override fun reload(orderId: String) = ordersController.loadOrderDetail(orderId)
+                override fun loadOrderAttachments(orderId: String) = ordersController.loadOrderAttachments(orderId)
                 override fun reserveStock(orderId: String) = ordersController.reserveStock(orderId)
                 override fun releaseStock(orderId: String, reason: String) =
                     ordersController.releaseStock(orderId, reason)
