@@ -133,12 +133,14 @@ class OwnProductCatalogView(
             state.isUploadingImage -> context.getString(R.string.own_product_image_uploading)
             state.permissionDenied -> context.getString(R.string.own_product_permission_denied)
             state.error != null -> state.error
+            state.errorMessage != null -> productMessage(state.errorMessage)
             state.success != null -> state.success
+            state.successMessage != null -> productMessage(state.successMessage)
             state.visibleProducts.isEmpty() -> context.getString(R.string.own_product_empty)
             else -> context.getString(R.string.own_product_count, state.visibleProducts.size)
         }
         status.setTextColor(
-            if (state.error != null || state.permissionDenied) AdminDesignTokens.Status.error
+            if (state.error != null || state.errorMessage != null || state.permissionDenied) AdminDesignTokens.Status.error
             else AdminDesignTokens.light.textSecondary
         )
         products.removeAllViews()
@@ -214,7 +216,20 @@ class OwnProductCatalogView(
         }
     }
 
-    private fun productMessage(message: OwnProductCatalogMessage): String = context.getString(when (message) {\n        OwnProductCatalogMessage.LOAD_FAILED -> R.string.own_product_load_failed\n        OwnProductCatalogMessage.IMAGE_UPLOAD_FAILED -> R.string.own_product_image_upload_failed\n        OwnProductCatalogMessage.IMAGE_UPLOAD_SUCCEEDED -> R.string.own_product_image_upload_succeeded\n        OwnProductCatalogMessage.INVALID_PRICES -> R.string.own_product_invalid_prices\n        OwnProductCatalogMessage.INVALID_PRODUCT -> R.string.own_product_invalid_data\n        OwnProductCatalogMessage.SAVE_FAILED -> R.string.own_product_save_failed\n        OwnProductCatalogMessage.SAVE_SUCCEEDED -> R.string.own_product_save_succeeded\n        OwnProductCatalogMessage.PRODUCT_ACTIVATED -> R.string.own_product_activated\n        OwnProductCatalogMessage.PRODUCT_DEACTIVATED -> R.string.own_product_deactivated\n        OwnProductCatalogMessage.STATUS_CHANGE_FAILED -> R.string.own_product_status_change_failed\n    })\n\n    private fun buildEditor() {
+    private fun productMessage(message: OwnProductCatalogMessage): String = context.getString(when (message) {\n        OwnProductCatalogMessage.LOAD_FAILED -> R.string.own_product_load_failed\n        OwnProductCatalogMessage.IMAGE_UPLOAD_FAILED -> R.string.own_product_image_upload_failed\n        OwnProductCatalogMessage.IMAGE_UPLOAD_SUCCEEDED -> R.string.own_product_image_upload_succeeded\n        OwnProductCatalogMessage.INVALID_PRICES -> R.string.own_product_invalid_prices\n        OwnProductCatalogMessage.INVALID_PRODUCT -> R.string.own_product_invalid_data\n        OwnProductCatalogMessage.SAVE_FAILED -> R.string.own_product_save_failed\n        OwnProductCatalogMessage.SAVE_SUCCEEDED -> R.string.own_product_save_succeeded\n        OwnProductCatalogMessage.PRODUCT_ACTIVATED -> R.string.own_product_activated\n        OwnProductCatalogMessage.PRODUCT_DEACTIVATED -> R.string.own_product_deactivated\n        OwnProductCatalogMessage.STATUS_CHANGE_FAILED -> R.string.own_product_status_change_failed\n    })\n\n    private fun productMessage(message: OwnProductCatalogMessage): String = context.getString(when (message) {
+        OwnProductCatalogMessage.LOAD_FAILED -> R.string.own_product_load_failed
+        OwnProductCatalogMessage.IMAGE_UPLOAD_FAILED -> R.string.own_product_image_upload_failed
+        OwnProductCatalogMessage.IMAGE_UPLOAD_SUCCEEDED -> R.string.own_product_image_upload_succeeded
+        OwnProductCatalogMessage.INVALID_PRICES -> R.string.own_product_invalid_prices
+        OwnProductCatalogMessage.INVALID_PRODUCT -> R.string.own_product_invalid_data
+        OwnProductCatalogMessage.SAVE_FAILED -> R.string.own_product_save_failed
+        OwnProductCatalogMessage.SAVE_SUCCEEDED -> R.string.own_product_save_succeeded
+        OwnProductCatalogMessage.PRODUCT_ACTIVATED -> R.string.own_product_activated
+        OwnProductCatalogMessage.PRODUCT_DEACTIVATED -> R.string.own_product_deactivated
+        OwnProductCatalogMessage.STATUS_CHANGE_FAILED -> R.string.own_product_status_change_failed
+    })
+
+    private fun buildEditor() {
         editor.addView(label(context.getString(R.string.own_product_information), 19f, AdminDesignTokens.light.textPrimary, true))
         listOf(titleInput, priceInput, previousPriceInput, brandInput, descriptionInput).forEach {
             editor.addView(it, spaced())
