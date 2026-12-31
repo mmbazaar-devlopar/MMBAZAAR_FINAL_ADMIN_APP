@@ -1250,4 +1250,16 @@ POD সংযুক্তি: %5$s
     <string name="own_orders_ui_priority_changed">অগ্রাধিকার পরিবর্তিত</string>
     <string name="own_orders_ui_queue_tags_updated">কিউ ট্যাগ হালনাগাদ হয়েছে</string>
     <string name="own_orders_ui_mine_short">আমার</string>
+    <string name="own_orders_ui_bulk_history_job_format">%1$s • %2$s • %3$s • %4$d/%5$d • %6$s</string>
+    <string name="own_orders_ui_bulk_action_assign">আমাকে বরাদ্দ</string>
+    <string name="own_orders_ui_bulk_action_priority">অগ্রাধিকার নির্ধারণ</string>
+    <string name="own_orders_ui_bulk_action_tags">ট্যাগ প্রতিস্থাপন</string>
+    <string name="own_orders_ui_bulk_status_previewed">প্রিভিউ সম্পন্ন</string>
+    <string name="own_orders_ui_bulk_status_applying">প্রয়োগ হচ্ছে</string>
+    <string name="own_orders_ui_bulk_status_completed">সম্পন্ন</string>
+    <string name="own_orders_ui_bulk_status_cancelled">বাতিল</string>
+    <string name="own_orders_ui_bulk_status_failed">ব্যর্থ</string>
+    <string name="own_orders_ui_bulk_row_blocked">বাধাপ্রাপ্ত</string>
+    <string name="own_orders_ui_bulk_row_failed">ব্যর্থ</string>
+    <string name="own_orders_ui_bulk_row_saved">প্রয়োগ হয়েছে</string>
 </resources>
