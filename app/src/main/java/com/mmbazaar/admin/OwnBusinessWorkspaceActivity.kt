@@ -467,6 +467,10 @@ class OwnBusinessWorkspaceActivity : ScopedPreferencesActivity() {
             }
             override fun onArchiveCsvImportJob(categoryId: String, jobId: String, reason: String) =
                 productPimController.archiveCsvImportJob(categoryId, jobId, reason)
+            override fun onPreviewCsvCompensation(jobId: String) =
+                productPimController.previewCsvImportCompensation(jobId)
+            override fun onCompensateCsvImport(categoryId: String, jobId: String) =
+                productPimController.compensateCsvImport(categoryId, jobId)
             override fun onRestoreCsvImportJob(categoryId: String, jobId: String) =
                 productPimController.restoreCsvImportJob(categoryId, jobId)
             override fun onCancelCsvImportJob(categoryId: String, jobId: String) =
