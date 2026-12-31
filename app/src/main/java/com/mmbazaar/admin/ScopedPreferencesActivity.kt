@@ -25,6 +25,7 @@ import java.util.Locale
 abstract class ScopedPreferencesActivity : Activity() {
     private val preferenceRefreshScope =
         CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate)
+    private var appliedPreferences: ScopedAppPreferences? = null
 
     protected open fun preferencesScopeKey(): String = PARENT_SCOPE
 
@@ -36,7 +37,9 @@ abstract class ScopedPreferencesActivity : Activity() {
      * uses this hook before super.onCreate so its own locale can replace the Parent fallback.
      */
     protected fun applyScopedLocaleOverrideBeforeCreate(scopeKey: String) {
-        val locale = Locale.forLanguageTag(ScopedAppPreferencesStore.read(baseContext, scopeKey).language)
+        val preferences = ScopedAppPreferencesStore.read(baseContext, scopeKey)
+        appliedPreferences = preferences
+        val locale = Locale.forLanguageTag(preferences.language)
         val configuration = Configuration(baseContext.resources.configuration).apply {
             setLocale(locale)
             setLayoutDirection(locale)
@@ -45,16 +48,20 @@ abstract class ScopedPreferencesActivity : Activity() {
     }
 
     override fun attachBaseContext(newBase: Context) {
-        super.attachBaseContext(
-            ScopedAppPreferencesStore.localizedContext(newBase, preferencesScopeKey())
-        )
+        val scopeKey = preferencesScopeKey()
+        appliedPreferences = ScopedAppPreferencesStore.read(newBase, scopeKey)
+        super.attachBaseContext(ScopedAppPreferencesStore.localizedContext(newBase, scopeKey))
     }
 
     override fun onCreate(savedInstanceState: Bundle?) {
-        setTheme(
-            ScopedAppPreferencesStore.themeResource(this, preferencesScopeKey())
-        )
+        val scopeKey = preferencesScopeKey()
+        appliedPreferences = ScopedAppPreferencesStore.read(this, scopeKey)
+        setTheme(ScopedAppPreferencesStore.themeResource(this, scopeKey))
         super.onCreate(savedInstanceState)
+    }
+
+    override fun onResume() {
+        super.onResume()
         refreshRemotePreferences()
     }
 
@@ -64,8 +71,12 @@ abstract class ScopedPreferencesActivity : Activity() {
         preferenceRefreshScope.launch {
             try {
                 val snapshot = repository.load(scopeKey)
-                val presentationChanged =
-                    ScopedAppPreferencesStore.applyRemote(this@ScopedPreferencesActivity, scopeKey, snapshot)
+                val next = ScopedAppPreferencesStore.applyRemote(
+                    this@ScopedPreferencesActivity, scopeKey, snapshot
+                )
+                val applied = appliedPreferences
+                val presentationChanged = applied == null ||
+                    applied.language != next.language || applied.theme != next.theme
                 if (presentationChanged && !isFinishing && !isDestroyed) recreate()
             } catch (cancelled: CancellationException) {
                 throw cancelled
@@ -117,7 +128,7 @@ internal object ScopedAppPreferencesStore {
         context: Context,
         scope: String,
         snapshot: ScopedSettingsSnapshot
-    ): Boolean {
+    ): ScopedAppPreferences {
         require(scope in SCOPES && snapshot.scope == scope)
         val values = snapshot.settings.associate { it.settingId to it.value }
         val previous = read(context, scope)
@@ -132,7 +143,7 @@ internal object ScopedAppPreferencesStore {
             .putString(key(scope, KEY_TIMEZONE), next.displayTimezone)
             .putString(key(scope, KEY_THEME), next.theme)
             .apply()
-        return previous.language != next.language || previous.theme != next.theme
+        return next
     }
 
     fun localizedContext(base: Context, scope: String): Context {
