@@ -4033,3 +4033,37 @@ Build/test/compile/lint/audit/check/verification/runtime execution নিষি�
 - **Blockers / approvals:** SLA due dates are operator-defined. Escalation is manual and permission-gated; no default hours or automatic notification recipients are assumed.
 - **Next single task:** Implement Own OMS bulk operations with a dry-run preview and explicit per-row outcomes for assignment-to-self, priority, tags and safe lifecycle actions; keep stock consumption, payment and delivery transitions out of bulk actions unless separately approved. Do not run build/test/check/audit/verification.
 - **Validation:** No build, compile, test, lint, audit, check, verification, CI/workflow or runtime execution was performed. Status remains CODE_WRITTEN_NOT_TESTED.
+
+
+## 130. Own OMS bulk metadata operations with durable dry-run
+
+- **Updated at:** 2026-12-31 17:22 +06:00 (Asia/Dhaka)
+- **Status:** CODE_WRITTEN_NOT_TESTED
+- **Phase/Epic:** P0 — Own Business / Blueprint Section 8.23, safe bulk operations.
+- **Blueprint alignment:** Bulk operation dry-run, per-row validation/outcomes, explicit operator confirmation, actor/reason audit.
+- **Implemented in this batch:**
+  - Added creator-scoped durable bulk operation job and row tables with preview, eligible, blocked, applied and failed states.
+  - Added preview RPC for up to 100 unique Own order IDs and safe metadata actions: assign to current operator, set priority, replace tags and add tags.
+  - Preview captures expected operation version and before/after metadata state for each eligible row; missing orders are reported as blocked rows.
+  - Added explicit apply RPC with optimistic concurrency checks. Each row is isolated; changed rows fail without overwriting newer operator changes.
+  - Applied actions append a bulk update event to the order operation timeline and preserve job row outcomes.
+  - Operator reason is required at dry-run time and carried into the event audit.
+  - Added Android bulk operation job/row models, repository preview/apply integration and controller selection state.
+  - Order cards now support multi-select (maximum 100); UI offers dry-run for assign-to-self, priority and tag replacement, displays per-row outcomes, and requires explicit apply confirmation.
+  - Bulk actions intentionally exclude lifecycle transitions, stock reservation/consumption, payment and delivery changes.
+  - Registered selection, dry-run, row outcomes and explicit apply in the Own Orders screen contract.
+- **Changed/created files:**
+  - `supabase/migrations/20261231400000_own_oms_bulk_operation_dry_run.sql`
+  - `app/src/main/java/com/mmbazaar/admin/feature/ownbusiness/orders/domain/OwnOrderContracts.kt`
+  - `app/src/main/java/com/mmbazaar/admin/feature/ownbusiness/orders/data/SupabaseOwnOrderRepository.kt`
+  - `app/src/main/java/com/mmbazaar/admin/feature/ownbusiness/orders/presentation/OwnOrdersController.kt`
+  - `app/src/main/java/com/mmbazaar/admin/feature/ownbusiness/orders/presentation/OwnOrdersView.kt`
+  - `app/src/main/java/com/mmbazaar/admin/OwnBusinessWorkspaceActivity.kt`
+  - `app/src/main/java/com/mmbazaar/admin/core/navigation/AdminScreenContractRegistry.kt`
+  - `docs/AGENT_PROGRESS_AND_HANDOFF_BN.md`
+- **Commits:** `ae794c73db3dbe206f2870f99e05b3d233babaa5`, `50bfc44bdc5ad52aae6f23acef2b5e30d175aa02`, `7458167084883babe6e700be1cbca3005e458997`, `dbac47ca6d13069d3ea0c1c2bd53bc888d398308`, `f4d598dac9ada2b3b29b54c411fe485048fcdccf`, `de619bb1fccd98e3bf65db122813e3c63632c0e8`, `4c04e80a54e201ed2b492a5cd4792cc7d64d8f46`, `f6f1adde3b24c60afa6a88b9307587f1c022125e`, `c2c2785f26b3fdbfc4ad03afded4268daef5f191`, `08ee6b6fcf7930490b32ce577f3f027deea2194d`, `ed31aa542bd8b4138debb91a37292f53a3311476`
+- **UI/UX status:** PARTIAL_UI_UX. Multi-select, dry-run preview and explicit apply are connected for safe metadata actions; no high-impact stock/payment/delivery action is exposed.
+- **Remaining work:** Add bulk action history browsing and downloadable per-row report; add bulk cancel before apply; add authorized multi-staff assignment after staff eligibility lookup; add order attachments and PII-masked export.
+- **Blockers / approvals:** Assignment is still self-only. Bulk operations do not change order lifecycle, inventory, stock, payment or delivery. No hidden batch execution or background apply is introduced.
+- **Next single task:** Implement secure Own OMS order attachments/evidence metadata and storage workflow with private object access, MIME/size allowlist, checksum, uploader audit, order timeline event and download authorization. Do not run build/test/check/audit/verification.
+- **Validation:** No build, compile, test, lint, audit, check, verification, CI/workflow or runtime execution was performed. Status remains CODE_WRITTEN_NOT_TESTED.
