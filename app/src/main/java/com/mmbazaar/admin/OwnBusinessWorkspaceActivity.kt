@@ -58,9 +58,6 @@ import com.mmbazaar.admin.feature.ownbusiness.purchases.domain.OwnProcurementVen
 import com.mmbazaar.admin.feature.ownbusiness.purchases.domain.OwnProcurementRequisitionInput
 import com.mmbazaar.admin.feature.ownbusiness.reports.presentation.OwnReportsController
 import com.mmbazaar.admin.feature.ownbusiness.reports.presentation.OwnReportsView
-import androidx.core.content.FileProvider
-import java.io.File
-import java.io.FileOutputStream
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
@@ -376,30 +373,21 @@ class OwnBusinessWorkspaceActivity : ScopedPreferencesActivity() {
             reportsController.state.collect { state ->
                 reportsView?.render(state)
                 val exportId = state.exportAuditId
-                val csv = state.exportCsv
-                val fileName = state.exportFileName
-                if (!exportId.isNullOrBlank() && exportId != lastSharedReportExportId && csv != null && !fileName.isNullOrBlank()) {
+                val downloadUrl = state.exportDownloadUrl
+                if (!exportId.isNullOrBlank() && exportId != lastSharedReportExportId && !downloadUrl.isNullOrBlank()) {
                     lastSharedReportExportId = exportId
-                    shareOwnReportCsv(csv, fileName)
+                    shareOwnReportDownloadUrl(downloadUrl)
                 }
             }
         }
     }
 
-    private fun shareOwnReportCsv(csv: String, fileName: String) {
+    private fun shareOwnReportDownloadUrl(downloadUrl: String) {
         runCatching {
-            val reportDirectory = File(cacheDir, "own_reports").apply { mkdirs() }
-            val file = File(reportDirectory, fileName)
-            FileOutputStream(file).use { stream ->
-                stream.write(csv.toByteArray(Charsets.UTF_8))
-                stream.flush()
-            }
-            val uri = FileProvider.getUriForFile(this, "$packageName.fileprovider", file)
             val shareIntent = Intent(Intent.ACTION_SEND).apply {
-                type = "text/csv"
-                putExtra(Intent.EXTRA_STREAM, uri)
-                putExtra(Intent.EXTRA_SUBJECT, file.name)
-                addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
+                type = "text/plain"
+                putExtra(Intent.EXTRA_TEXT, downloadUrl)
+                putExtra(Intent.EXTRA_SUBJECT, getString(R.string.own_reports_share_chooser))
             }
             startActivity(Intent.createChooser(shareIntent, getString(R.string.own_reports_share_chooser)))
         }.onFailure {
