@@ -1009,4 +1009,18 @@
     <string name="own_order_detail_release_reason_hint">রিজার্ভেশন মুক্ত করার কারণ</string>
     <string name="own_order_detail_release_reason_title">রিজার্ভেশন মুক্ত করুন</string>
     <string name="own_order_detail_shipment_assignment_save">শিপমেন্ট বরাদ্দ সংরক্ষণ</string>
+    <string name="own_order_detail_label_reserved">সংরক্ষিত</string>
+    <string name="own_order_detail_label_available">ব্যবহারযোগ্য</string>
+    <string name="own_order_detail_label_already_recovered">ইতোমধ্যে পুনরুদ্ধার</string>
+    <string name="own_order_detail_label_outstanding">বাকি</string>
+    <string name="own_order_detail_label_original_unit_cost">মূল ইউনিট খরচের স্ন্যাপশট</string>
+    <string name="own_order_detail_label_receipt">রসিদ</string>
+    <string name="own_order_detail_label_received_accepted_rejected">গ্রহণ %1$d • অনুমোদিত %2$d • বাতিল %3$d</string>
+    <string name="own_order_detail_label_attempt_number">চেষ্টা #%1$d</string>
+    <string name="own_order_detail_label_return_number">রিটার্ন #%1$s</string>
+    <string name="own_order_detail_label_collection_number">আদায় #%1$s</string>
+    <string name="own_order_detail_label_method_channel_received">পদ্ধতি / চ্যানেল / গ্রহণের সময়</string>
+    <string name="own_order_detail_return_item_quantity_hint">%1$s • ফেরত পরিমাণ (বাকি %2$d)</string>
+    <string name="own_order_detail_accepted_item_quantity_hint">%1$s • অনুমোদিত পরিমাণ</string>
+    <string name="own_order_detail_rejected_item_quantity_hint">বাতিল পরিমাণ (ফেরত %1$d)</string>
 </resources>
