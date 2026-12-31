@@ -26,7 +26,8 @@ data class OwnCustomerState(
     val crmError: String? = null,
     val crmNotice: String? = null,
     val privacyRequests: List<OwnCustomerPrivacyRequest> = emptyList(),
-    val responseTemplates: List<OwnSupportResponseTemplate> = emptyList()
+    val responseTemplates: List<OwnSupportResponseTemplate> = emptyList(),
+    val responseTemplateQueue: List<OwnSupportResponseTemplate> = emptyList()
 )
 
 class OwnCustomerController(
@@ -193,7 +194,11 @@ class OwnCustomerController(
     fun loadResponseTemplates(locale: String = "all") {
         scope.launch {
             try {
-                mutable.value = mutable.value.copy(responseTemplates = repository.fetchApprovedResponseTemplates(locale), crmError = null)
+                val approved = repository.fetchApprovedResponseTemplates(locale)
+                val queue = repository.fetchResponseTemplateQueue()
+                mutable.value = mutable.value.copy(
+                    responseTemplates = approved, responseTemplateQueue = queue, crmError = null
+                )
             } catch (failure: Exception) {
                 mutable.value = mutable.value.copy(crmError = failure.message ?: "Response templates লোড হয়নি।")
             }
