@@ -42,7 +42,8 @@ data class OwnProductPimSnapshot(
     val assets: List<OwnProductMediaAsset> = emptyList(),
     val scanEvents: List<OwnProductMediaScanEvent> = emptyList(),
     val template: OwnProductAttributeTemplate? = null,
-    val completeness: OwnProductPimCompleteness? = null
+    val completeness: OwnProductPimCompleteness? = null,
+    val templates: List<OwnProductAttributeTemplate> = emptyList()
 )
 
 object OwnProductPimPolicy {
