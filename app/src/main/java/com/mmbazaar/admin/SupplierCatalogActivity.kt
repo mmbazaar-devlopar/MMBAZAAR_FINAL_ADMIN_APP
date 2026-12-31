@@ -377,6 +377,11 @@ class SupplierCatalogActivity : ScopedPreferencesActivity() {
                 12f, if (row.status == "ready" || row.status == "imported") GREEN else ERROR, true
             ))
             rowCard.addView(text(row.title, 12f, INK))
+            row.existingProductId?.let { existingId ->
+                rowCard.addView(text("SKU mapping: existing Supplier product $existingId will be updated.", 11f, MUTED))
+            } ?: if (row.status == "ready") {
+                rowCard.addView(text("SKU mapping: new Supplier product will be created inactive.", 11f, MUTED))
+            }
             row.validationErrors.forEach { error -> rowCard.addView(text("• $error", 11f, ERROR)) }
             box.addView(rowCard, LinearLayout.LayoutParams(-1, ViewGroup.LayoutParams.WRAP_CONTENT).apply {
                 topMargin = dp(6)
