@@ -19,7 +19,7 @@ import com.mmbazaar.admin.core.security.AdminAction
  * Admin navigation hub only. It intentionally does not read or aggregate business-sector data.
  * Each sector owns its data, repositories, calculations and operational dashboard.
  */
-class GlobalOverviewActivity : Activity() {
+class GlobalOverviewActivity : ScopedPreferencesActivity() {
     private val app get() = application as AdminApplication
 
     override fun onCreate(savedInstanceState: Bundle?) {
