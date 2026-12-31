@@ -229,6 +229,17 @@ data class OwnProductPimImportJob(
 )
 
 
+data class OwnProductVariantIdentityCandidate(
+    val productId: String,
+    val productTitle: String,
+    val brand: String,
+    val variantId: String,
+    val sku: String,
+    val barcode: String?,
+    val matchType: String,
+    val matchedValue: String
+)
+
 data class OwnProductVariantIdentityConflict(
     val identifier: String,
     val productIds: List<String>,
