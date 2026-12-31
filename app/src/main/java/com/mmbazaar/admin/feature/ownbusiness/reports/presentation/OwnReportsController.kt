@@ -52,6 +52,7 @@ data class OwnReportsState(
     val cleanupAlertsLoading: Boolean = false,
     val cleanupAlertsError: String? = null,
     val cleanupAlerts: List<OwnReportsCleanupAlertAudit> = emptyList(),
+    val cleanupAlertsNextCursor: OwnReportsHistoryCursor? = null,
     val cleanupAlertAckFilter: String = "all",
     val cleanupAlertSeverityFilter: String = "all",
     val cleanupAlertFromDate: String? = null,
@@ -197,6 +198,7 @@ class OwnReportsController(
                     cleanupAlertActionNotice = "Cleanup alert acknowledgement saved.",
                     cleanupAlertsError = refreshFailure,
                     cleanupAlerts = refreshedAlerts ?: current.cleanupAlerts,
+                    cleanupAlertsNextCursor = if (refreshedAlerts != null) null else current.cleanupAlertsNextCursor,
                     cleanupAlertTriage = triage ?: current.cleanupAlertTriage
                 )
             } catch (cancelled: CancellationException) {
@@ -218,7 +220,8 @@ class OwnReportsController(
         toDate: String? = mutableState.value.cleanupAlertToDate,
         runStatusFilter: String = mutableState.value.cleanupAlertRunStatusFilter
     ) {
-        if (mutableState.value.cleanupAlertsLoading) return
+        val previous = mutableState.value
+        if (previous.cleanupAlertsLoading) return
         if (acknowledgementFilter !in setOf("all", "open", "acknowledged") ||
             severityFilter !in setOf("all", "critical", "warning") ||
             runStatusFilter !in setOf("all", "completed", "failed") ||
@@ -228,25 +231,32 @@ class OwnReportsController(
             val end = runCatching { LocalDate.parse(toDate) }.getOrNull() ?: return
             if (start.isAfter(end) || ChronoUnit.DAYS.between(start, end) > 366) return
         }
-        mutableState.value = mutableState.value.copy(
+        val sameFilters = acknowledgementFilter == previous.cleanupAlertAckFilter &&
+            severityFilter == previous.cleanupAlertSeverityFilter &&
+            fromDate == previous.cleanupAlertFromDate && toDate == previous.cleanupAlertToDate &&
+            runStatusFilter == previous.cleanupAlertRunStatusFilter
+        val cursor = if (sameFilters) previous.cleanupAlertsNextCursor else null
+        mutableState.value = previous.copy(
             cleanupAlertsLoading = true, cleanupAlertsError = null,
             cleanupAlertAckFilter = acknowledgementFilter,
             cleanupAlertSeverityFilter = severityFilter,
             cleanupAlertFromDate = fromDate,
             cleanupAlertToDate = toDate,
-            cleanupAlertRunStatusFilter = runStatusFilter
+            cleanupAlertRunStatusFilter = runStatusFilter,
+            cleanupAlerts = if (sameFilters) previous.cleanupAlerts else emptyList(),
+            cleanupAlertsNextCursor = if (sameFilters) previous.cleanupAlertsNextCursor else null
         )
         scope.launch {
             try {
-                val alerts = exportRepository.fetchCleanupAlerts(
-                    50, mutableState.value.cleanupAlertAckFilter, mutableState.value.cleanupAlertSeverityFilter,
-                    mutableState.value.cleanupAlertFromDate, mutableState.value.cleanupAlertToDate,
-                    mutableState.value.cleanupAlertRunStatusFilter
+                val page = exportRepository.fetchCleanupAlertsPage(
+                    50, acknowledgementFilter, severityFilter, fromDate, toDate, runStatusFilter, cursor
                 )
-                mutableState.value = mutableState.value.copy(
+                val current = mutableState.value
+                mutableState.value = current.copy(
                     cleanupAlertsLoading = false,
                     cleanupAlertsError = null,
-                    cleanupAlerts = alerts
+                    cleanupAlerts = if (cursor == null) page.items else (current.cleanupAlerts + page.items).distinctBy { it.alertId },
+                    cleanupAlertsNextCursor = page.nextCursor
                 )
             } catch (cancelled: CancellationException) {
                 mutableState.value = mutableState.value.copy(cleanupAlertsLoading = false)
