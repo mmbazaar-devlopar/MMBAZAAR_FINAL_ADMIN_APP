@@ -1960,4 +1960,14 @@ Actor: %4$s</string>
     <string name="settings_validation_own_profile_website">Optional, valid HTTPS URL.</string>
     <string name="own_profile_changed_fields">Changed fields: %1$s</string>
     <string name="own_profile_no_field_changes">No field-level differences recorded.</string>
+    <string name="settings_definition_own_catalogue_attributes_name">Category attribute templates</string>
+    <string name="settings_definition_own_catalogue_attributes_description">Manage category-scoped attribute definitions, required attributes, allowed values and versioned templates in Own PIM.</string>
+    <string name="settings_definition_own_catalogue_media_validation_name">Product media validation</string>
+    <string name="settings_definition_own_catalogue_media_validation_description">Manage quarantined product media, scanner status and approved media lifecycle in Own PIM.</string>
+    <string name="settings_definition_own_catalogue_bulk_edit_name">Bulk edit guardrails</string>
+    <string name="settings_definition_own_catalogue_bulk_edit_description">Policy-gated. Bulk attribute edit limits, approval thresholds and conflict policy require explicit approval.</string>
+    <string name="settings_validation_own_catalogue_attributes">Category attribute templates are managed through Own PIM; template versioning and server-side validation remain enabled.</string>
+    <string name="settings_validation_own_catalogue_media">Media upload is quarantined until scanner policy records an approved state; private storage access remains signed and scoped.</string>
+    <string name="settings_validation_own_catalogue_sku">Not editable until SKU generation and uniqueness policy is explicitly approved.</string>
+    <string name="settings_validation_own_catalogue_bulk_edit">Not editable until bulk edit conflict and approval policy is explicitly approved.</string>
 </resources>
