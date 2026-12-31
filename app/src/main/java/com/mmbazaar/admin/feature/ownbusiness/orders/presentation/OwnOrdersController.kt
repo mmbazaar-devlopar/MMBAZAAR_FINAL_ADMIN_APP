@@ -20,6 +20,8 @@ import com.mmbazaar.admin.feature.ownbusiness.orders.domain.OwnCustomerRefundReq
 import com.mmbazaar.admin.feature.ownbusiness.orders.domain.OwnCustomerCollectionRecordRequest
 import com.mmbazaar.admin.feature.ownbusiness.finance.domain.OwnCollectionOutcomeUnknownException
 import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -97,6 +99,7 @@ class OwnOrdersController(
     private val scope: CoroutineScope
 ) {
     private val mutableState = MutableStateFlow(OwnOrdersState())
+    private var searchJob: Job? = null
     val state: StateFlow<OwnOrdersState> = mutableState.asStateFlow()
 
     fun load() {
@@ -112,7 +115,10 @@ class OwnOrdersController(
         )
         scope.launch {
             try {
-                val page = repository.fetchOrdersPage(offset = 0, limit = PAGE_SIZE)
+                val page = repository.fetchOrdersPage(
+                    query = mutableState.value.query, status = mutableState.value.selectedStatus,
+                    offset = 0, limit = PAGE_SIZE
+                )
                 mutableState.value = mutableState.value.copy(
                     loading = false,
                     orders = page,
@@ -141,7 +147,10 @@ class OwnOrdersController(
         mutableState.value = current.copy(loadingMore = true, error = null, permissionDenied = false)
         scope.launch {
             try {
-                val page = repository.fetchOrdersPage(offset = offset, limit = PAGE_SIZE)
+                val page = repository.fetchOrdersPage(
+                    query = latest.query, status = latest.selectedStatus,
+                    offset = offset, limit = PAGE_SIZE
+                )
                 val latest = mutableState.value
                 val merged = (latest.orders + page).distinctBy(OwnOrder::id)
                 mutableState.value = latest.copy(
@@ -849,10 +858,21 @@ class OwnOrdersController(
 
     fun search(query: String) {
         mutableState.value = mutableState.value.copy(query = query)
+        searchJob?.cancel()
+        searchJob = scope.launch {
+            delay(350)
+            while (mutableState.value.loading || mutableState.value.loadingMore) delay(50)
+            load()
+        }
     }
 
     fun filterStatus(status: String) {
         mutableState.value = mutableState.value.copy(selectedStatus = status)
+        searchJob?.cancel()
+        searchJob = scope.launch {
+            while (mutableState.value.loading || mutableState.value.loadingMore) delay(50)
+            load()
+        }
     }
 
     private companion object {
