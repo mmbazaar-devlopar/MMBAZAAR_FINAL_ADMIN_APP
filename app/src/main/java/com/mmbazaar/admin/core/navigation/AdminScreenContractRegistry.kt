@@ -169,6 +169,7 @@ internal object AdminScreenContractRegistry {
                 "bulk_order_selection", "bulk_dry_run_preview", "bulk_row_outcomes", "explicit_bulk_apply",
                 "bulk_history_browsing", "bulk_audit_export",
                 "private_order_evidence_upload", "authorized_attachment_download", "attachment_checksum_audit",
+                "typed_delivery_proof_attachment", "order_scoped_pod_evidence_link",
                 "pii_masked_order_export", "explicit_pii_export_grant", "append_only_export_audit"),
             "OwnBusinessWorkspaceActivity", "own.orders.open", "own.orders.access"),
         contract("own.customers.list", "own.customers.list", "own.customers",
