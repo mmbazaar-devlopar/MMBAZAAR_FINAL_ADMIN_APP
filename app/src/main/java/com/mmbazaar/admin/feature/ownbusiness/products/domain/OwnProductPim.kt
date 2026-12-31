@@ -229,6 +229,30 @@ data class OwnProductPimImportJob(
 )
 
 
+data class OwnProductVariantIdentityConflict(
+    val identifier: String,
+    val productIds: List<String>,
+    val variantCount: Int
+)
+
+data class OwnProductVariantIdentityDiagnostics(
+    val skuConflicts: List<OwnProductVariantIdentityConflict>,
+    val barcodeConflicts: List<OwnProductVariantIdentityConflict>
+)
+
+data class OwnProductMergeHistoryEntry(
+    val mergeId: Long,
+    val sourceProductId: String,
+    val sourceTitle: String,
+    val targetProductId: String,
+    val targetTitle: String,
+    val reason: String,
+    val beforeStateJson: String,
+    val afterStateJson: String,
+    val actorId: String?,
+    val occurredAt: String
+)
+
 data class OwnProductDuplicateCandidate(
     val sourceProductId: String,
     val sourceTitle: String,
