@@ -40,6 +40,7 @@ class SupplierOnboardingView(
         fun setLifecycleStatus(status: String, reason: String, nextReviewAt: String)
         fun saveIntegration(provider: String, endpoint: String, authMode: String, secretReference: String, enabled: Boolean, interval: String)
         fun savePaymentDestination(provider: String, beneficiary: String, masked: String, secretReference: String)
+        fun reviewPaymentDestination(id: String, decision: String, reason: String)
         fun back()
     }
 
@@ -170,6 +171,19 @@ class SupplierOnboardingView(
         state.paymentDestinations.forEach { destination ->
             card.addView(label("${destination.providerKey} • ${destination.beneficiaryName}", 13f, INK, true))
             card.addView(label("${destination.maskedIdentifier} • ${destination.status}", 11f, MUTED))
+            if (destination.status == "pending") {
+                card.addView(button("Verify destination") {
+                    showReasonDialog("Verify supplier payment destination", "Verification evidence reference") {
+                        actions.reviewPaymentDestination(destination.id, "verified", it)
+                    }
+                }, spaced())
+                card.addView(button("Reject destination") {
+                    showReasonDialog("Reject supplier payment destination") {
+                        actions.reviewPaymentDestination(destination.id, "rejected", it)
+                    }
+                }, spaced())
+            }
+            if (destination.reviewReason.isNotBlank()) card.addView(label(destination.reviewReason, 11f, MUTED))
         }
         card.addView(label("পূর্ণ bank/mobile wallet number বা credential সংরক্ষণ/দেখানো হয় না। Secret vault reference ব্যবহার করুন।", 11f, MUTED))
         card.addView(button("＋ Payment destination যোগ করুন") { showPaymentDestinationDialog() }, spaced())
