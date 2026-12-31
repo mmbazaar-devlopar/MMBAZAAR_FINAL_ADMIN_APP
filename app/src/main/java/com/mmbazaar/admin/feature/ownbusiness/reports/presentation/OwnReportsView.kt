@@ -47,6 +47,9 @@ class OwnReportsView(
         orientation = VERTICAL
         setPadding(dp(16), dp(12), dp(16), dp(24))
     }
+    private val scroll = ScrollView(context)
+    private var cleanupTriageAnchor: android.view.View? = null
+    private var focusCleanupTriageOnNextRender = false
     private val money = NumberFormat.getNumberInstance(Locale("en", "BD")).apply {
         minimumFractionDigits = 2
         maximumFractionDigits = 2
@@ -54,10 +57,18 @@ class OwnReportsView(
 
     init {
         orientation = VERTICAL
-        addView(ScrollView(context).apply { addView(body) }, LayoutParams(-1, -1))
+        scroll.addView(body)
+        addView(scroll, LayoutParams(-1, -1))
     }
 
     fun loadInitial() = requestLoad()
+
+    fun focusCleanupTriage() {
+        focusCleanupTriageOnNextRender = true
+        cleanupTriageAnchor?.let { anchor ->
+            scroll.post { scroll.smoothScrollTo(0, anchor.top) }
+        }
+    }
 
     fun render(state: OwnReportsState) {
         body.removeAllViews()
@@ -299,7 +310,9 @@ class OwnReportsView(
                     warning = health.healthStatus in setOf("failed", "stale", "never_run") || !health.scheduleActive
                 ), spaced())
             }
-            body.addView(text(context.getString(R.string.own_reports_cleanup_triage_title), 15f, true), spaced())
+            val triageAnchor = text(context.getString(R.string.own_reports_cleanup_triage_title), 15f, true)
+            cleanupTriageAnchor = triageAnchor
+            body.addView(triageAnchor, spaced())
             body.addView(button(context.getString(R.string.own_reports_cleanup_triage_refresh)) {
                 actions.onLoadCleanupAlertTriage()
             }.apply { isEnabled = !state.cleanupAlertTriageLoading }, spaced())
@@ -429,6 +442,10 @@ class OwnReportsView(
                     )
                 ), spaced())
             }
+        }
+        if (focusCleanupTriageOnNextRender) {
+            focusCleanupTriageOnNextRender = false
+            cleanupTriageAnchor?.let { anchor -> scroll.post { scroll.smoothScrollTo(0, anchor.top) } }
         }
     }
 
