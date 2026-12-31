@@ -32,6 +32,8 @@ import com.mmbazaar.admin.feature.ownbusiness.products.domain.OwnProductPimImpor
 import com.mmbazaar.admin.feature.ownbusiness.products.domain.OwnProductPimImportJob
 import com.mmbazaar.admin.feature.ownbusiness.products.domain.OwnProductPimImportJobRow
 import com.mmbazaar.admin.feature.ownbusiness.products.domain.OwnProductPimImportJobEvent
+import com.mmbazaar.admin.feature.ownbusiness.products.domain.OwnProductPimImportCompensationRow
+import com.mmbazaar.admin.feature.ownbusiness.products.domain.OwnProductPimImportCompensationResult
 import com.mmbazaar.admin.feature.ownbusiness.products.domain.OwnProductPimCompletenessHistoryEntry
 import com.mmbazaar.admin.feature.ownbusiness.products.domain.OwnProductMediaScanEvent
 import com.mmbazaar.admin.feature.ownbusiness.products.domain.OwnProductPimSnapshot
@@ -620,6 +622,68 @@ class SupabaseOwnProductRepository(
             ?: throw IllegalStateException("Updated Own PIM import job could not be loaded")
     }
 
+    override suspend fun previewPimImportCompensation(
+        jobId: String
+    ): List<OwnProductPimImportCompensationRow> {
+        require(jobId.isNotBlank()) { "Import job id is required" }
+        val response = gateway.executeAuthenticated(AuthenticatedSupabaseRequest(
+            method = "POST", pathAndQuery = PREVIEW_OWN_PIM_IMPORT_COMPENSATION_RPC_PATH,
+            body = org.json.JSONObject().put("p_job_id", jobId).toString()
+        ))
+        requireSuccess(response.statusCode)
+        val rows = org.json.JSONObject(response.body).optJSONArray("rows") ?: JSONArray()
+        return buildList {
+            for (index in 0 until rows.length()) {
+                val row = rows.getJSONObject(index)
+                val conflicts = row.optJSONArray("conflicts") ?: JSONArray()
+                add(OwnProductPimImportCompensationRow(
+                    rowNumber = row.optInt("row_number"),
+                    productId = row.optString("product_id"),
+                    status = row.optString("compensation_status"),
+                    canCompensate = row.optBoolean("can_compensate"),
+                    attributeCount = row.optInt("attribute_count"),
+                    conflicts = buildList { for (i in 0 until conflicts.length()) add(conflicts.optString(i)) },
+                    compensatedAt = if (row.isNull("compensated_at")) null else row.optString("compensated_at")
+                ))
+            }
+        }
+    }
+
+    override suspend fun compensatePimImportJobRows(
+        jobId: String,
+        rowNumbers: List<Int>
+    ): OwnProductPimImportCompensationResult {
+        require(jobId.isNotBlank() && rowNumbers.isNotEmpty() && rowNumbers.all { it > 0 }) {
+            "Select one or more eligible import rows"
+        }
+        val response = gateway.executeAuthenticated(AuthenticatedSupabaseRequest(
+            method = "POST", pathAndQuery = COMPENSATE_OWN_PIM_IMPORT_JOB_ROWS_RPC_PATH,
+            body = org.json.JSONObject().put("p_job_id", jobId)
+                .put("p_row_numbers", JSONArray(rowNumbers.distinct())).toString()
+        ))
+        requireSuccess(response.statusCode)
+        val payload = org.json.JSONObject(response.body)
+        val rows = payload.optJSONArray("rows") ?: JSONArray()
+        return OwnProductPimImportCompensationResult(
+            compensatedCount = payload.optInt("compensated_count"),
+            conflictCount = payload.optInt("conflict_count"),
+            rows = buildList {
+                for (index in 0 until rows.length()) {
+                    val row = rows.getJSONObject(index)
+                    val conflicts = row.optJSONArray("conflicts") ?: JSONArray()
+                    add(OwnProductPimImportCompensationRow(
+                        rowNumber = row.optInt("row_number"),
+                        productId = row.optString("product_id"),
+                        status = row.optString("status"),
+                        canCompensate = row.optString("status") == "compensated",
+                        attributeCount = 0,
+                        conflicts = buildList { for (i in 0 until conflicts.length()) add(conflicts.optString(i)) }
+                    ))
+                }
+            }
+        )
+    }
+
     override suspend fun archivePimImportJob(jobId: String, reason: String) {
         require(jobId.isNotBlank() && reason.trim().length in 3..300) {
             "Import job and archive reason are required"
@@ -1148,6 +1212,8 @@ class SupabaseOwnProductRepository(
         const val LIST_OWN_PIM_IMPORT_JOB_EVENTS_RPC_PATH = "/rest/v1/rpc/admin_list_own_pim_import_job_events"
         const val ARCHIVE_OWN_PIM_IMPORT_JOB_RPC_PATH = "/rest/v1/rpc/admin_archive_own_pim_import_job"
         const val RESTORE_OWN_PIM_IMPORT_JOB_RPC_PATH = "/rest/v1/rpc/admin_restore_own_pim_import_job"
+        const val PREVIEW_OWN_PIM_IMPORT_COMPENSATION_RPC_PATH = "/rest/v1/rpc/admin_preview_own_pim_import_compensation"
+        const val COMPENSATE_OWN_PIM_IMPORT_JOB_ROWS_RPC_PATH = "/rest/v1/rpc/admin_compensate_own_pim_import_job_rows"
         const val PREVIEW_OWN_PIM_IMPORT_RPC_PATH = "/rest/v1/rpc/admin_preview_own_pim_import"
         const val APPLY_OWN_PIM_IMPORT_RPC_PATH = "/rest/v1/rpc/admin_apply_own_pim_import"
         const val LIST_OWN_PIM_RECOMPUTE_JOBS_RPC_PATH = "/rest/v1/rpc/admin_list_own_pim_recompute_jobs"
