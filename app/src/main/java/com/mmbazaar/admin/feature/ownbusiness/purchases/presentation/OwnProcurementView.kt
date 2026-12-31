@@ -78,8 +78,8 @@ class OwnProcurementView(
             state.loading -> context.getString(R.string.own_procurement_ui_loading)
             state.saving -> context.getString(R.string.own_procurement_ui_saving)
             state.permissionDenied -> context.getString(R.string.own_procurement_ui_permission_denied)
-            state.error != null -> state.error
-            state.success != null -> state.success
+            state.error != null -> procurementMessage(state.error)
+            state.success != null -> procurementMessage(state.success)
             else -> context.getString(R.string.own_procurement_ui_scope_note)
         }
         status.setTextColor(if (state.error != null || state.permissionDenied) DANGER else MUTED)
@@ -501,6 +501,43 @@ class OwnProcurementView(
             }.show()
     }
 
+
+
+    private fun procurementMessage(value: String): String = when (value) {
+        "Procurement তথ্য লোড করা যায়নি।" -> context.getString(R.string.own_procurement_ui_error_loading)
+        "সরবরাহকারীর তথ্য সংরক্ষিত হয়েছে।" -> context.getString(R.string.own_procurement_ui_success_vendor)
+        "সরবরাহকারীর নাম লিখুন।" -> context.getString(R.string.own_procurement_ui_error_vendor_name)
+        "Payment terms ও lead time ০ থেকে ৩৬৫ দিনের মধ্যে হতে হবে." -> context.getString(R.string.own_procurement_ui_error_terms_range)
+        "Payment terms ও lead time ০ থেকে ৩৬৫ দিনের মধ্যে হতে হবে।" -> context.getString(R.string.own_procurement_ui_error_terms_range)
+        "Minimum order value ঋণাত্মক হতে পারবে না।" -> context.getString(R.string.own_procurement_ui_error_minimum_order)
+        "Purchase requisition জমা হয়েছে।" -> context.getString(R.string.own_procurement_ui_success_requisition)
+        "কমপক্ষে একটি পণ্য নির্বাচন করুন।" -> context.getString(R.string.own_procurement_ui_error_line_required)
+        "শুধু Own Business-এর পণ্য requisition করা যাবে।" -> context.getString(R.string.own_procurement_ui_error_own_product_only)
+        "ক্রয়ের পরিমাণ শূন্যের বেশি হতে হবে।" -> context.getString(R.string.own_procurement_ui_error_quantity)
+        "Requisition অনুমোদিত হয়েছে।" -> context.getString(R.string.own_procurement_ui_success_requisition_approved)
+        "Requisition প্রত্যাখ্যান করা হয়েছে।" -> context.getString(R.string.own_procurement_ui_success_requisition_rejected)
+        "Purchase Order ইস্যু হয়েছে।" -> context.getString(R.string.own_procurement_ui_success_po)
+        "Goods Receipt Note তৈরি হয়েছে। পণ্য এখনো inspection pending।" -> context.getString(R.string.own_procurement_ui_success_grn)
+        "Goods inspection সম্পন্ন হয়েছে। Accepted quantity Own stock-এ যোগ হয়েছে।" -> context.getString(R.string.own_procurement_ui_success_inspection)
+        "Supplier invoice সংরক্ষিত হয়েছে; match status review করুন।" -> context.getString(R.string.own_procurement_ui_success_invoice)
+        "Invoice number লিখুন।" -> context.getString(R.string.own_procurement_ui_error_invoice_number)
+        "RFQ তৈরি হয়েছে।" -> context.getString(R.string.own_procurement_ui_success_rfq)
+        "কমপক্ষে একজন vendor নির্বাচন করুন।" -> context.getString(R.string.own_procurement_ui_error_vendor_required)
+        "Vendor quotation সংরক্ষিত হয়েছে।" -> context.getString(R.string.own_procurement_ui_success_quote)
+        "Quotation সংরক্ষণ হয়নি।" -> context.getString(R.string.own_procurement_ui_error_quote)
+        "Quotation comparison লোড করা যায়নি।" -> context.getString(R.string.own_procurement_ui_error_quote_comparison)
+        "নির্বাচিত quotation থেকে Purchase Order তৈরি হয়েছে।" -> context.getString(R.string.own_procurement_ui_success_award)
+        "Invoice অনুমোদিত হয়েছে।" -> context.getString(R.string.own_procurement_ui_success_invoice_approved)
+        "Invoice dispute-এ পাঠানো হয়েছে।" -> context.getString(R.string.own_procurement_ui_success_invoice_disputed)
+        "PO detail লোড হয়নি।" -> context.getString(R.string.own_procurement_ui_error_po_detail)
+        "GRN detail লোড হয়নি।" -> context.getString(R.string.own_procurement_ui_error_grn_detail)
+        "Supplier payable ledger লোড হয়নি।" -> context.getString(R.string.own_procurement_ui_error_payable)
+        "Requisition detail লোড হয়নি।" -> context.getString(R.string.own_procurement_ui_error_requisition_detail)
+        "RFQ detail লোড হয়নি।" -> context.getString(R.string.own_procurement_ui_error_rfq_detail)
+        "Invoice detail লোড হয়নি।" -> context.getString(R.string.own_procurement_ui_error_invoice_detail)
+        "Procurement operation সম্পন্ন হয়নি।" -> context.getString(R.string.own_procurement_ui_error_operation)
+        else -> value
+    }
 
     private fun procurementStatusLabel(value: String): String = when (value) {
         "submitted", "pending" -> context.getString(R.string.own_procurement_ui_status_pending)
