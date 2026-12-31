@@ -1,6 +1,9 @@
 package com.mmbazaar.admin.feature.ownbusiness.finance.presentation
 
 import com.mmbazaar.admin.feature.ownbusiness.finance.domain.OwnCustomerCollection
+import com.mmbazaar.admin.feature.ownbusiness.finance.domain.OwnSupplierPayable
+import com.mmbazaar.admin.feature.ownbusiness.finance.domain.OwnSupplierPayablePaymentRequest
+import com.mmbazaar.admin.feature.ownbusiness.finance.domain.OwnSupplierPayableOutcomeUnknownException
 import com.mmbazaar.admin.feature.ownbusiness.finance.domain.OwnCollectionOutcomeUnknownException
 import com.mmbazaar.admin.feature.ownbusiness.finance.domain.OwnDeliveryExpense
 import com.mmbazaar.admin.feature.ownbusiness.finance.domain.OwnDeliveryExpenseOutcomeUnknownException
@@ -35,6 +38,10 @@ data class OwnFinanceState(
     val supplierPayables: List<OwnSupplierPayable> = emptyList(),
     val supplierPayablesLoading: Boolean = false,
     val supplierPayablesError: String? = null,
+    val supplierPayableDetail: OwnSupplierPayable? = null,
+    val supplierPayablePaymentSaving: Boolean = false,
+    val supplierPayablePaymentError: String? = null,
+    val supplierPayablePaymentOutcomeUnknown: Boolean = false,
     val collections: List<OwnCustomerCollection> = emptyList(),
     val collectionsLoading: Boolean = false, val collectionsSaving: Boolean = false,
     val collectionOutcomeUnknown: Boolean = false, val collectionsError: String? = null,
@@ -109,6 +116,7 @@ class OwnFinanceController(private val repository: OwnExpenseRepository, private
     private val pageSize = 50
     private data class PendingCollection(val requestId: String, val orderId: String, val amount: BigDecimal, val method: String, val paymentChannel: String, val reference: String, val note: String)
     private var pendingCollection: PendingCollection? = null
+    private var pendingSupplierPayablePayment: OwnSupplierPayablePaymentRequest? = null
 
     fun load(refresh: Boolean = true) {
         val current = mutable.value
@@ -186,6 +194,88 @@ class OwnFinanceController(private val repository: OwnExpenseRepository, private
                     supplierPayablesLoading = false,
                     supplierPayablesError = if (denied) "Supplier payable ledger দেখতে Finance permission প্রয়োজন।"
                         else failure.message ?: "Supplier payable ledger লোড হয়নি।"
+                )
+            }
+        }
+    }
+
+    fun loadSupplierPayableDetail(id: String) {
+        scope.launch {
+            try {
+                val detail = repository.fetchSupplierPayableDetail(id)
+                mutable.value = mutable.value.copy(supplierPayableDetail = detail, supplierPayablePaymentError = null)
+            } catch (cancelled: CancellationException) {
+                throw cancelled
+            } catch (failure: Exception) {
+                mutable.value = mutable.value.copy(
+                    supplierPayablePaymentError = failure.message ?: "Payable detail লোড হয়নি।"
+                )
+            }
+        }
+    }
+
+    fun recordSupplierPayablePayment(
+        payableId: String, amountText: String, channel: String, reference: String, reason: String
+    ) {
+        if (mutable.value.supplierPayablePaymentSaving || pendingSupplierPayablePayment != null) return
+        val amount = runCatching { BigDecimal(amountText.trim()) }.getOrNull()
+        if (amount == null || amount <= BigDecimal.ZERO || amount.scale() > 2) {
+            mutable.value = mutable.value.copy(supplierPayablePaymentError = "সঠিক positive payment amount লিখুন।")
+            return
+        }
+        if (channel !in setOf("cash", "bank", "mobile_wallet", "card", "other")) {
+            mutable.value = mutable.value.copy(supplierPayablePaymentError = "Payment channel নির্বাচন করুন।")
+            return
+        }
+        if (channel in setOf("bank", "mobile_wallet", "card") && reference.isBlank()) {
+            mutable.value = mutable.value.copy(supplierPayablePaymentError = "এই payment channel-এর transaction reference আবশ্যক।")
+            return
+        }
+        val request = OwnSupplierPayablePaymentRequest(
+            requestId = java.util.UUID.randomUUID().toString(), payableId = payableId,
+            amount = amount, paymentChannel = channel, externalReference = reference.trim(),
+            reason = reason.trim()
+        )
+        submitSupplierPayablePayment(request)
+    }
+
+    fun retrySupplierPayablePayment() {
+        pendingSupplierPayablePayment?.let(::submitSupplierPayablePayment)
+    }
+
+    private fun submitSupplierPayablePayment(request: OwnSupplierPayablePaymentRequest) {
+        if (mutable.value.supplierPayablePaymentSaving) return
+        mutable.value = mutable.value.copy(
+            supplierPayablePaymentSaving = true,
+            supplierPayablePaymentError = null,
+            supplierPayablePaymentOutcomeUnknown = false
+        )
+        scope.launch {
+            try {
+                repository.recordSupplierPayablePayment(request)
+                pendingSupplierPayablePayment = null
+                mutable.value = mutable.value.copy(
+                    supplierPayablePaymentSaving = false,
+                    supplierPayablePaymentError = null,
+                    supplierPayablePaymentOutcomeUnknown = false,
+                    notice = "Supplier payment event ledger-এ সংরক্ষিত হয়েছে।"
+                )
+                loadSupplierPayables(refresh = true)
+                loadSupplierPayableDetail(request.payableId)
+            } catch (cancelled: CancellationException) {
+                mutable.value = mutable.value.copy(supplierPayablePaymentSaving = false)
+                throw cancelled
+            } catch (unknown: OwnSupplierPayableOutcomeUnknownException) {
+                pendingSupplierPayablePayment = request
+                mutable.value = mutable.value.copy(
+                    supplierPayablePaymentSaving = false,
+                    supplierPayablePaymentOutcomeUnknown = true,
+                    supplierPayablePaymentError = "Payment result নিশ্চিত নয়। একই request ID দিয়ে reconciliation/retry করুন।"
+                )
+            } catch (failure: Exception) {
+                mutable.value = mutable.value.copy(
+                    supplierPayablePaymentSaving = false,
+                    supplierPayablePaymentError = failure.message ?: "Supplier payment event সংরক্ষণ হয়নি।"
                 )
             }
         }
