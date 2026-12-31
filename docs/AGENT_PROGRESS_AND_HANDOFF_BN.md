@@ -2338,3 +2338,31 @@ Blueprint-এ থাকা অন্য feature-ও বাধ্যতামূ�
 - **Remaining work:** Parent Admin-এর প্রধান authentication, launcher, People, Activity, Global Overview, Settings এবং Brand Presence screen-এর visible copy resource-backed হয়েছে। আরও minor Parent utility/dialog copy থাকতে পারে; Own, Supplier ও Reseller feature screen-গুলোর locale migration এখনো বাকি।
 - **Next task:** Own Business-এর screen-by-screen localization শুরু করা। প্রথমে Own Business dashboard ও navigation-এর visible labels, empty/loading/error states এবং dialog copy default English ও Bengali resources-এ স্থানান্তর করতে হবে; Supplier ও Reseller-এর strings বা business logic পুনর্ব্যবহার করে scope boundary ভাঙা যাবে না।
 
+## 79. Own Business Navigation ও Dashboard localization
+
+- **Updated at:** 2026-12-31
+- **Status:** CODE_WRITTEN_NOT_TESTED
+- **Epic / Feature:** MM BAZAAR OWN BUSINESS → Navigation shell, dashboard KPI, charts, ledger caveats ও alerts
+- **Implemented:**
+  - Own Business navigation drawer-এর section heading, Dashboard, Product, Inventory, Purchase, Order, Customer, Finance, Settings, app switcher ও sign-out labels locale resources-এ স্থানান্তর করা হয়েছে।
+  - Own workspace-এর screen notice/title এবং order detail accessibility text resource-backed করা হয়েছে।
+  - Own Dashboard-এর loading/error/empty/freshness state, finance/collection KPI, order value metrics, chart labels, product/stock metrics, customer analysis, expense analysis, business alert এবং accessibility/empty-state copy default English ও Bengali resources-এ স্থানান্তর করা হয়েছে।
+  - Financial caveat ও alert policy disclaimer-এর অর্থ অক্ষুণ্ণ রেখে অনুবাদ করা হয়েছে: stored order total-কে revenue বলা হয়নি, collection/expense ledger limitation গোপন করা হয়নি এবং অনুপস্থিত low-stock/budget/profit policy থেকে alert অনুমান করা হয়নি।
+  - Dashboard controller-এর generic load failure message-ও resource-backed করা হয়েছে।
+  - Own-only repository/controller, route ID, action permission, data query, KPI calculation, financial ledger, stock/order ownership এবং Supplier/Reseller isolation অপরিবর্তিত রাখা হয়েছে।
+- **Changed files:**
+  - `app/src/main/java/com/mmbazaar/admin/OwnBusinessWorkspaceActivity.kt`
+  - `app/src/main/java/com/mmbazaar/admin/feature/ownbusiness/dashboard/presentation/OwnDashboardView.kt`
+  - `app/src/main/java/com/mmbazaar/admin/feature/ownbusiness/dashboard/presentation/OwnDashboardController.kt`
+  - `app/src/main/res/values/strings.xml`
+  - `app/src/main/res/values-bn/strings.xml`
+  - `docs/AGENT_PROGRESS_AND_HANDOFF_BN.md`
+- **Commit SHAs:**
+  - Own Dashboard/navigation resources: `94ea8dac950a42880c17ef48ea114bdd093555f6`, `1425b43322fd2f6526d313b807f9d2965cbe473c`
+  - Own navigation shell: `8fb58a5de28d6b7ba0de6272ff2e1d25451a524a`
+  - Own Dashboard presentation: `12310139cfdd1de786ffcb2b473202b4d819a9e1`
+  - Own Dashboard controller copy: `ff85c96ba8ec2e718dedba92670f7277db2ca8d7`
+- **Validation:** CODE ONLY. কোনো build, compile, test, lint, static analysis, audit, verification বা runtime execution চালানো হয়নি।
+- **Remaining work:** Own Product, Inventory, Purchase, Order, Order Intake/Detail, Customer ও Finance/Statement feature Views-এর নিজস্ব copy, dialogs, input hints, loading/empty/error state এবং evidence-import messages এখনো সম্পূর্ণ resource-backed নয়।
+- **Next task:** Own Business Product ও Inventory feature Views-এর UI localization এক coherent batch-এ সম্পন্ন করা; product/image, stock adjustment, ownership, audit ও permission behavior অপরিবর্তিত রাখতে হবে। এরপর Purchase, Order, Customer এবং Finance-এ এগোতে হবে।
+
