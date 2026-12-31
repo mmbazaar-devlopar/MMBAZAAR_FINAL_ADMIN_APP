@@ -1,0 +1,309 @@
+package com.mmbazaar.admin.feature.ownbusiness.finance.accounting.presentation
+
+import android.app.AlertDialog
+import android.content.Context
+import android.graphics.Color
+import android.graphics.Typeface
+import android.text.InputType
+import android.widget.ArrayAdapter
+import android.widget.Button
+import android.widget.EditText
+import android.widget.LinearLayout
+import android.widget.ScrollView
+import android.widget.Spinner
+import android.widget.TextView
+import com.mmbazaar.admin.core.design.AdminDesignTokens
+import com.mmbazaar.admin.feature.ownbusiness.finance.accounting.domain.*
+import java.math.BigDecimal
+
+class OwnAccountingView(context: Context, private val actions: Actions) : ScrollView(context) {
+    interface Actions {
+        fun reload()
+        fun saveAccount(draft: OwnChartAccountDraft)
+        fun archiveAccount(id: String, reason: String)
+        fun createPeriod(code: String, name: String, from: String, to: String)
+        fun lockPeriod(id: String, reason: String)
+        fun requestPeriodReopen(id: String, reason: String)
+        fun createJournal(draft: OwnJournalDraft)
+        fun submitJournal(id: String)
+        fun reviewJournal(id: String, approve: Boolean, reason: String)
+        fun postJournal(id: String)
+        fun openJournal(id: String)
+        fun loadStatements(asOf: String, from: String, to: String)
+        fun loadGeneralLedger(accountId: String, from: String, to: String)
+        fun back()
+    }
+
+    private val body = LinearLayout(context).apply {
+        orientation = LinearLayout.VERTICAL
+        setPadding(dp(18), dp(20), dp(18), dp(28))
+        setBackgroundColor(AdminDesignTokens.light.canvas)
+    }
+    private val status = TextView(context)
+    private val accountsBox = LinearLayout(context).apply { orientation = LinearLayout.VERTICAL }
+    private val periodsBox = LinearLayout(context).apply { orientation = LinearLayout.VERTICAL }
+    private val journalsBox = LinearLayout(context).apply { orientation = LinearLayout.VERTICAL }
+    private val detailsBox = LinearLayout(context).apply { orientation = LinearLayout.VERTICAL }
+    private val statementsBox = LinearLayout(context).apply { orientation = LinearLayout.VERTICAL }
+    private var accounts: List<OwnChartAccount> = emptyList()
+    private var periods: List<OwnAccountingPeriod> = emptyList()
+
+    init {
+        isFillViewport = true
+        body.addView(label("OWN BUSINESS  /  FINANCE & ACCOUNTING", 11f, MUTED, true))
+        body.addView(label("Accounting Control Center", 25f, INK, true))
+        body.addView(label("COA • Accounting Period • Double-entry Journal • Financial Statements", 13f, MUTED))
+        body.addView(status, spaced())
+        body.addView(button("Refresh accounting data") { actions.reload() }, spaced())
+        body.addView(label("Chart of Accounts", 19f, INK, true), spaced())
+        body.addView(button("＋ Account তৈরি করুন") { showAccountDialog() }, spaced())
+        body.addView(accountsBox, spaced())
+        body.addView(label("Accounting Periods", 19f, INK, true), spaced())
+        body.addView(button("＋ Accounting period তৈরি করুন") { showPeriodDialog() }, spaced())
+        body.addView(periodsBox, spaced())
+        body.addView(label("Journal Entries", 19f, INK, true), spaced())
+        body.addView(button("＋ Balanced Journal তৈরি করুন") { showJournalDialog() }, spaced())
+        body.addView(journalsBox, spaced())
+        body.addView(label("Journal Detail", 19f, INK, true), spaced())
+        body.addView(detailsBox, spaced())
+        body.addView(label("Financial Statements", 19f, INK, true), spaced())
+        body.addView(button("Trial Balance / P&L / Balance Sheet load") { showStatementDateDialog() }, spaced())
+        body.addView(statementsBox, spaced())
+        body.addView(button("Finance workspace-এ ফিরে যান") { actions.back() }, spaced())
+        addView(body)
+    }
+
+    fun render(state: OwnAccountingState) {
+        accounts = state.accounts
+        periods = state.periods
+        status.text = when {
+            state.loading -> "Accounting records লোড হচ্ছে…"
+            state.saving -> "Accounting operation সংরক্ষণ হচ্ছে…"
+            state.error != null -> state.error
+            state.notice != null -> state.notice
+            else -> "No default accounts or accounting policy were assumed. Configure the approved chart first."
+        }
+        status.setTextColor(if (state.error != null) DANGER else MUTED)
+        accountsBox.removeAllViews()
+        if (accounts.isEmpty()) accountsBox.addView(label("Chart of Accounts এখনো configure করা হয়নি।", 12f, MUTED))
+        accounts.forEach { account ->
+            val card = card()
+            card.addView(label("${account.code} • ${account.name}", 14f, INK, true))
+            card.addView(label("${account.type.uppercase()} • ${account.status}" +
+                if (account.controlAccount) " • Control account" else "", 11f, MUTED))
+            if (account.description.isNotBlank()) card.addView(label(account.description, 11f, MUTED))
+            if (account.status == "active") {
+                card.addView(button("General Ledger দেখুন") {
+                    showLedgerDateDialog(account)
+                }, spaced())
+                card.addView(button("Account archive করুন") {
+                    showReasonDialog("Account archive", "Archive reason") { actions.archiveAccount(account.id, it) }
+                }, spaced())
+            }
+            accountsBox.addView(card, spaced())
+        }
+        periodsBox.removeAllViews()
+        if (periods.isEmpty()) periodsBox.addView(label("Accounting period configure করা হয়নি।", 12f, MUTED))
+        periods.forEach { period ->
+            val card = card()
+            card.addView(label("${period.code} • ${period.name}", 14f, INK, true))
+            card.addView(label("${period.startsOn} → ${period.endsOn} • ${period.status}", 12f, MUTED))
+            if (period.status == "open") card.addView(button("Period lock করুন") {
+                showReasonDialog("Accounting period lock", "Reason (minimum 10 characters)") {
+                    actions.lockPeriod(period.id, it)
+                }
+            }, spaced()) else card.addView(button("Controlled reopen request") {
+                showReasonDialog("Period reopen request", "Reason (minimum 10 characters)") {
+                    actions.requestPeriodReopen(period.id, it)
+                }
+            }, spaced())
+            periodsBox.addView(card, spaced())
+        }
+        journalsBox.removeAllViews()
+        if (state.journals.isEmpty()) journalsBox.addView(label("Journal entry নেই।", 12f, MUTED))
+        state.journals.forEach { journal ->
+            val card = card()
+            card.addView(label("${journal.number} • ${journal.status.uppercase()}", 14f, INK, true))
+            card.addView(label("${journal.date} • ${journal.description}", 12f, MUTED))
+            card.addView(label("Debit ৳ ${journal.debit.toPlainString()} • Credit ৳ ${journal.credit.toPlainString()}", 12f, MUTED))
+            card.addView(button("Journal detail") { actions.openJournal(journal.id) }, spaced())
+            when (journal.status) {
+                "draft" -> card.addView(button("Submit for approval") { actions.submitJournal(journal.id) }, spaced())
+                "submitted" -> {
+                    card.addView(button("Approve") { showReasonDialog("Journal approve", "Review reason") { actions.reviewJournal(journal.id, true, it) } }, spaced())
+                    card.addView(button("Reject") { showReasonDialog("Journal reject", "Review reason") { actions.reviewJournal(journal.id, false, it) } }, spaced())
+                }
+                "approved" -> card.addView(button("Post journal") { actions.postJournal(journal.id) }, spaced())
+            }
+            journalsBox.addView(card, spaced())
+        }
+        detailsBox.removeAllViews()
+        state.journalDetail?.let { journal ->
+            val card = card()
+            card.addView(label("${journal.number} • ${journal.status}", 15f, INK, true))
+            journal.lines.forEach { line ->
+                card.addView(label(
+                    "${line.accountCode} ${line.accountName} • Dr ${line.debit.toPlainString()} • Cr ${line.credit.toPlainString()}",
+                    12f, MUTED
+                ))
+            }
+            detailsBox.addView(card, spaced())
+        }
+        statementsBox.removeAllViews()
+        state.trialBalance.forEach { line ->
+            statementsBox.addView(label(
+                "${line.accountCode} ${line.accountName} • Dr ${line.debitTotal} • Cr ${line.creditTotal} • Balance ${line.balance}",
+                12f, MUTED
+            ), spaced())
+        }
+        state.profitLoss?.let {
+            statementsBox.addView(label("P&L ${it.fromDate} → ${it.toDate} • Revenue ${it.revenue} • Expenses ${it.expenses} • Net ${it.netResult}", 13f, INK, true), spaced())
+        }
+        state.balanceSheet?.let {
+            statementsBox.addView(label("Balance Sheet as of ${it.asOf} • Assets ${it.assets} • Liabilities ${it.liabilities} • Equity ${it.equity}", 13f, INK, true), spaced())
+        }
+        state.generalLedger.forEach {
+            statementsBox.addView(label(
+                "${it.journalDate} • ${it.journalNumber} • Dr ${it.debit} • Cr ${it.credit} • Running ${it.runningBalance}",
+                11f, MUTED
+            ), spaced())
+        }
+    }
+
+    private fun showAccountDialog() {
+        val code = input("Account code")
+        val name = input("Account name")
+        val types = listOf("asset", "liability", "equity", "revenue", "expense")
+        val type = spinner(types)
+        val parentNames = listOf("No parent") + accounts.filter { it.status == "active" }.map { "${it.code} • ${it.name}" }
+        val parent = spinner(parentNames)
+        val control = android.widget.CheckBox(context).apply { text = "Control account" }
+        val description = input("Description")
+        val form = form(listOf(code, name, label("Account type", 12f, MUTED), type, label("Parent account", 12f, MUTED), parent, control, description))
+        AlertDialog.Builder(context).setTitle("Chart of Accounts")
+            .setView(form).setNegativeButton("Cancel", null)
+            .setPositiveButton("Save account") { _, _ ->
+                val parentAccount = accounts.filter { it.status == "active" }.getOrNull(parent.selectedItemPosition - 1)
+                actions.saveAccount(OwnChartAccountDraft(
+                    code = code.text.toString(), name = name.text.toString(),
+                    type = types[type.selectedItemPosition], parentId = parentAccount?.id,
+                    controlAccount = control.isChecked, description = description.text.toString()
+                ))
+            }.show()
+    }
+
+    private fun showPeriodDialog() {
+        val code = input("Period code")
+        val name = input("Period name")
+        val from = input("Start date YYYY-MM-DD")
+        val to = input("End date YYYY-MM-DD")
+        AlertDialog.Builder(context).setTitle("Create accounting period")
+            .setView(form(listOf(code, name, from, to))).setNegativeButton("Cancel", null)
+            .setPositiveButton("Create") { _, _ ->
+                actions.createPeriod(code.text.toString(), name.text.toString(), from.text.toString(), to.text.toString())
+            }.show()
+    }
+
+    private fun showJournalDialog() {
+        if (accounts.none { it.status == "active" } || periods.none { it.status == "open" }) {
+            status.text = "Journal তৈরির আগে Active COA account ও Open accounting period configure করুন।"
+            return
+        }
+        val openPeriods = periods.filter { it.status == "open" }
+        val period = spinner(openPeriods.map { "${it.code} • ${it.startsOn}–${it.endsOn}" })
+        val date = input("Journal date YYYY-MM-DD")
+        val description = input("Journal description")
+        val activeAccounts = accounts.filter { it.status == "active" }
+        val debitAccount = spinner(activeAccounts.map { "${it.code} • ${it.name}" })
+        val creditAccount = spinner(activeAccounts.map { "${it.code} • ${it.name}" })
+        val amount = input("Balanced amount (৳)", InputType.TYPE_CLASS_NUMBER or InputType.TYPE_NUMBER_FLAG_DECIMAL)
+        val lineNote = input("Line description (optional)")
+        val form = form(listOf(
+            label("Accounting period", 12f, MUTED), period, date, description,
+            label("Debit account", 12f, MUTED), debitAccount,
+            label("Credit account", 12f, MUTED), creditAccount, amount, lineNote
+        ))
+        AlertDialog.Builder(context).setTitle("Create balanced journal")
+            .setMessage("একই amount-এর একটি debit এবং একটি credit line তৈরি হবে। Account mapping অনুমোদিত policy অনুযায়ী নির্বাচন করুন।")
+            .setView(form).setNegativeButton("Cancel", null)
+            .setPositiveButton("Create draft") { _, _ ->
+                val value = amount.text.toString().toBigDecimalOrNull() ?: BigDecimal.ZERO
+                val periodValue = openPeriods[period.selectedItemPosition]
+                val debit = activeAccounts[debitAccount.selectedItemPosition]
+                val credit = activeAccounts[creditAccount.selectedItemPosition]
+                actions.createJournal(OwnJournalDraft(
+                    periodId = periodValue.id, journalDate = date.text.toString(),
+                    description = description.text.toString(),
+                    lines = listOf(
+                        OwnJournalLineDraft(debit.id, value, BigDecimal.ZERO, lineNote.text.toString()),
+                        OwnJournalLineDraft(credit.id, BigDecimal.ZERO, value, lineNote.text.toString())
+                    )
+                ))
+            }.show()
+    }
+
+    private fun showStatementDateDialog() {
+        val asOf = input("As-of date YYYY-MM-DD")
+        val from = input("P&L start date YYYY-MM-DD")
+        val to = input("P&L end date YYYY-MM-DD")
+        AlertDialog.Builder(context).setTitle("Load financial statements")
+            .setView(form(listOf(asOf, from, to))).setNegativeButton("Cancel", null)
+            .setPositiveButton("Load") { _, _ ->
+                actions.loadStatements(asOf.text.toString(), from.text.toString(), to.text.toString())
+            }.show()
+    }
+
+    private fun showLedgerDateDialog(account: OwnChartAccount) {
+        val from = input("From date YYYY-MM-DD")
+        val to = input("To date YYYY-MM-DD")
+        AlertDialog.Builder(context).setTitle("General Ledger • ${account.code}")
+            .setView(form(listOf(from, to))).setNegativeButton("Cancel", null)
+            .setPositiveButton("Load") { _, _ ->
+                actions.loadGeneralLedger(account.id, from.text.toString(), to.text.toString())
+            }.show()
+    }
+
+    private fun showReasonDialog(title: String, hint: String, submit: (String) -> Unit) {
+        val reason = input(hint)
+        AlertDialog.Builder(context).setTitle(title).setView(reason)
+            .setNegativeButton("Cancel", null)
+            .setPositiveButton("Submit") { _, _ -> submit(reason.text.toString()) }.show()
+    }
+
+    private fun spinner(values: List<String>) = Spinner(context).apply {
+        adapter = ArrayAdapter(context, android.R.layout.simple_spinner_dropdown_item, values)
+    }
+
+    private fun input(hintText: String, type: Int = InputType.TYPE_CLASS_TEXT) =
+        EditText(context).apply { hint = hintText; inputType = type; setSingleLine(true); textSize = 14f }
+
+    private fun form(views: List<android.view.View>) = LinearLayout(context).apply {
+        orientation = LinearLayout.VERTICAL
+        setPadding(dp(20), dp(8), dp(20), dp(4))
+        views.forEach { addView(it, spaced()) }
+    }
+
+    private fun card() = LinearLayout(context).apply {
+        orientation = LinearLayout.VERTICAL
+        setPadding(dp(14), dp(12), dp(14), dp(12))
+        background = android.graphics.drawable.GradientDrawable().apply {
+            setColor(Color.WHITE); cornerRadius = dp(14).toFloat()
+            setStroke(dp(1), AdminDesignTokens.light.border)
+        }
+    }
+
+    private fun button(textValue: String, action: () -> Unit) = Button(context).apply {
+        text = textValue; isAllCaps = false; setOnClickListener { action() }
+    }
+
+    private fun label(value: String, size: Float, color: Int, bold: Boolean = false) =
+        TextView(context).apply { text = value; textSize = size; setTextColor(color); if (bold) typeface = Typeface.DEFAULT_BOLD }
+
+    private fun spaced() = LinearLayout.LayoutParams(-1, -2).apply { topMargin = dp(7) }
+    private fun dp(value: Int) = (value * resources.displayMetrics.density).toInt()
+    private companion object {
+        val INK = AdminDesignTokens.light.textPrimary
+        val MUTED = AdminDesignTokens.light.textSecondary
+        val DANGER = AdminDesignTokens.Status.error
+    }
+}
