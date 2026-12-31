@@ -2204,4 +2204,6 @@ Actor: %4$s</string>
     <string name="own_reports_cleanup_history_refreshing">Refreshing cleanup history. Previously loaded audit rows remain visible until the updated snapshot arrives.</string>
 
     <string name="own_reports_history_limit_notice">Showing the newest 50 records. More history may exist; older records are not currently pageable from this screen.</string>
+
+    <string name="own_reports_history_load_more">Load more audit history</string>
 </resources>
