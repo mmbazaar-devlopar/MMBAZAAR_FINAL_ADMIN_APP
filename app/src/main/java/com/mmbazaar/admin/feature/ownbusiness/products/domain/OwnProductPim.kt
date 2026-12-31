@@ -136,3 +136,17 @@ data class OwnProductPimCompletenessHistoryEntry(
     val completenessPercent: Int,
     val evaluatedAt: String
 )
+
+
+data class OwnProductPimBulkRowResult(
+    val productId: String,
+    val status: String,
+    val message: String?
+)
+
+data class OwnProductPimBulkResult(
+    val savedCount: Int,
+    val conflictCount: Int,
+    val failedCount: Int,
+    val rows: List<OwnProductPimBulkRowResult>
+)
