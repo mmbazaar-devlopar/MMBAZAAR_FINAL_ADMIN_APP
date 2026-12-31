@@ -280,6 +280,36 @@ class OwnProcurementView(
                 },
                 12f, if (detail.paymentEventsReconciled) INK else DANGER, true
             ), spaced())
+            detail.invoiceSnapshotReconciliation?.let { snapshot ->
+                panel.addView(label(context.getString(R.string.own_procurement_ui_invoice_snapshot_reconciliation_title), 14f, INK, true), spaced())
+                panel.addView(label(
+                    if (snapshot.state == "reconciled") {
+                        context.getString(R.string.own_procurement_ui_invoice_snapshot_reconciled)
+                    } else {
+                        context.getString(R.string.own_procurement_ui_invoice_snapshot_mismatch)
+                    },
+                    12f, if (snapshot.state == "reconciled") INK else DANGER, true
+                ), spaced())
+                panel.addView(label(
+                    context.getString(
+                        R.string.own_procurement_ui_invoice_snapshot_current_values,
+                        snapshot.invoiceNumber,
+                        snapshot.vendorName,
+                        snapshot.amount.toPlainString(),
+                        snapshot.dueDate ?: context.getString(R.string.own_procurement_ui_not_available),
+                        snapshot.invoiceStatus
+                    ), 11f, MUTED
+                ))
+                if (snapshot.invoiceDate != null) {
+                    panel.addView(label(
+                        context.getString(R.string.own_procurement_ui_invoice_snapshot_invoice_date, snapshot.invoiceDate),
+                        11f, MUTED
+                    ))
+                }
+            } ?: panel.addView(label(
+                context.getString(R.string.own_procurement_ui_invoice_snapshot_unavailable),
+                12f, DANGER, true
+            ), spaced())
             panel.addView(label(context.getString(R.string.own_procurement_ui_payable_event_history), 14f, INK, true), spaced())
             if (detail.events.isEmpty()) {
                 panel.addView(label(context.getString(R.string.own_procurement_ui_payable_no_events), 12f, MUTED))
