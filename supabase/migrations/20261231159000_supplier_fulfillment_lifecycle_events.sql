@@ -193,6 +193,13 @@ begin
 end;
 $$;
 
+-- Retire the legacy status-writing RPC; current Android clients use metadata-only tracking updates
+-- plus the guarded transition RPC above.
+revoke all on function public.admin_save_supplier_fulfillment_for_supplier(text,text,text,text,text,text,text)
+  from public,anon,authenticated;
+revoke all on function private.admin_save_supplier_fulfillment_for_supplier(text,text,text,text,text,text,text)
+  from public,anon,authenticated;
+
 revoke all on function private.admin_transition_supplier_fulfillment(uuid,text,text,text,text,text,text,text),
   private.admin_get_supplier_fulfillment_events(text,text) from public,anon;
 grant execute on function private.admin_transition_supplier_fulfillment(uuid,text,text,text,text,text,text,text),
