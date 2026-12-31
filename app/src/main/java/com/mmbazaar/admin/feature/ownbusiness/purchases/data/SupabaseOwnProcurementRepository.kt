@@ -1,0 +1,189 @@
+package com.mmbazaar.admin.feature.ownbusiness.purchases.data
+
+import com.mmbazaar.admin.core.auth.AuthenticatedSupabaseRequest
+import com.mmbazaar.admin.core.auth.AuthenticatedSupabaseRestGateway
+import com.mmbazaar.admin.core.auth.SupabaseHttpException
+import com.mmbazaar.admin.feature.ownbusiness.purchases.domain.*
+import org.json.JSONArray
+import org.json.JSONObject
+import java.math.BigDecimal
+
+/** Own Business procurement adapter. Every mutation is delegated to an authenticated,
+ * transactional RPC; no procurement table is directly writable from the Android client.
+ */
+class SupabaseOwnProcurementRepository(
+    private val gateway: AuthenticatedSupabaseRestGateway
+) : OwnProcurementRepository {
+
+    override suspend fun fetchOverview(): OwnProcurementOverview {
+        val payload = JSONObject(callJson(OVERVIEW_RPC, JSONObject()))
+        return OwnProcurementOverview(
+            activeVendorCount = payload.optInt("vendor_count"),
+            pendingRequisitionCount = payload.optInt("pending_requisitions"),
+            openPurchaseOrderCount = payload.optInt("open_purchase_orders"),
+            pendingInspectionCount = payload.optInt("pending_inspections"),
+            recentRequisitions = rows(payload.optJSONArray("recent_requisitions"), "requisition_no", "reason"),
+            recentPurchaseOrders = rows(payload.optJSONArray("recent_purchase_orders"), "po_no", "vendor_name_snapshot"),
+            recentReceipts = rows(payload.optJSONArray("recent_receipts"), "grn_no", "purchase_order_id")
+        )
+    }
+
+    override suspend fun fetchVendors(): List<OwnProcurementVendor> {
+        val rows = JSONArray(callJson(VENDORS_RPC, JSONObject()))
+        return buildList {
+            for (i in 0 until rows.length()) {
+                val row = rows.optJSONObject(i) ?: continue
+                val id = row.optString("id").trim()
+                val name = row.optString("legal_name").trim()
+                if (id.isBlank() || name.isBlank()) continue
+                add(OwnProcurementVendor(
+                    id = id,
+                    vendorCode = row.optString("vendor_code"),
+                    legalName = name,
+                    displayName = row.optString("display_name"),
+                    contactName = row.optString("contact_name"),
+                    phone = row.optString("phone"),
+                    email = row.optString("email"),
+                    address = row.optString("address"),
+                    paymentTermsDays = row.optInt("payment_terms_days"),
+                    minimumOrderValue = decimal(row, "minimum_order_value"),
+                    leadTimeDays = row.optInt("lead_time_days"),
+                    status = row.optString("status")
+                ))
+            }
+        }
+    }
+
+    override suspend fun saveVendor(vendor: OwnProcurementVendorDraft): String =
+        callScalar(SAVE_VENDOR_RPC, JSONObject()
+            .put("p_vendor_id", vendor.id)
+            .put("p_legal_name", vendor.legalName.trim())
+            .put("p_display_name", vendor.displayName.trim())
+            .put("p_contact_name", vendor.contactName.trim())
+            .put("p_phone", vendor.phone.trim())
+            .put("p_email", vendor.email.trim())
+            .put("p_address", vendor.address.trim())
+            .put("p_payment_terms_days", vendor.paymentTermsDays)
+            .put("p_minimum_order_value", vendor.minimumOrderValue)
+            .put("p_lead_time_days", vendor.leadTimeDays)
+            .put("p_notes", vendor.notes.trim()))
+
+    override suspend fun createRequisition(input: OwnProcurementRequisitionInput): String {
+        require(input.lines.isNotEmpty() && input.lines.size <= 100)
+        val items = JSONArray().apply { input.lines.forEach { put(JSONObject()
+            .put("product_id", it.productId).put("quantity", it.quantity).put("note", it.note)) } }
+        return callScalar(REQUISITION_RPC, JSONObject()
+            .put("p_items", items).put("p_reason", input.reason.trim())
+            .put("p_priority", input.priority).put("p_required_by", input.requiredBy))
+    }
+
+    override suspend fun reviewRequisition(
+        id: String, approved: Boolean, approvedLines: List<OwnProcurementLineInput>, note: String
+    ) {
+        val items = JSONArray().apply { approvedLines.forEach { put(JSONObject()
+            .put("product_id", it.productId).put("quantity", it.quantity)) } }
+        callJson(REVIEW_REQUISITION_RPC, JSONObject()
+            .put("p_requisition_id", id)
+            .put("p_decision", if (approved) "approved" else "rejected")
+            .put("p_items", items).put("p_note", note.trim()))
+    }
+
+    override suspend fun issuePurchaseOrder(input: OwnProcurementOrderInput): String {
+        require(input.lines.isNotEmpty() && input.lines.size <= 100)
+        val items = JSONArray().apply { input.lines.forEach { line ->
+            require(line.unitCost != null) { "প্রতিটি পণ্যের একক ক্রয়মূল্য দিতে হবে।" }
+            put(JSONObject().put("product_id", line.productId)
+                .put("quantity", line.quantity).put("unit_cost", line.unitCost))
+        } }
+        return callScalar(ISSUE_PO_RPC, JSONObject()
+            .put("p_requisition_id", input.requisitionId).put("p_vendor_id", input.vendorId)
+            .put("p_items", items).put("p_expected_at", input.expectedAt)
+            .put("p_freight_cost", input.freightCost).put("p_handling_cost", input.handlingCost)
+            .put("p_other_cost", input.otherCost).put("p_notes", input.notes.trim()))
+    }
+
+    override suspend fun receivePurchaseOrder(
+        id: String, lines: List<OwnProcurementReceiptLineInput>, deliveryReference: String, note: String
+    ): String {
+        require(lines.isNotEmpty())
+        val items = JSONArray().apply { lines.forEach { put(JSONObject()
+            .put("purchase_order_item_id", it.purchaseOrderItemId)
+            .put("received_quantity", it.receivedQuantity)) } }
+        return callScalar(RECEIVE_PO_RPC, JSONObject().put("p_purchase_order_id", id)
+            .put("p_items", items).put("p_supplier_delivery_ref", deliveryReference.trim())
+            .put("p_note", note.trim()))
+    }
+
+    override suspend fun inspectReceipt(
+        id: String, lines: List<OwnProcurementInspectionLineInput>, note: String
+    ) {
+        require(lines.isNotEmpty())
+        val items = JSONArray().apply { lines.forEach { put(JSONObject()
+            .put("receipt_item_id", it.receiptItemId)
+            .put("accepted_quantity", it.acceptedQuantity)
+            .put("rejected_quantity", it.rejectedQuantity)
+            .put("note", it.note.trim())) } }
+        callJson(INSPECT_RECEIPT_RPC, JSONObject()
+            .put("p_goods_receipt_id", id).put("p_items", items).put("p_note", note.trim()))
+    }
+
+    override suspend fun registerSupplierInvoice(input: OwnSupplierInvoiceInput): String {
+        require(input.lines.isNotEmpty() && input.lines.size <= 100)
+        val items = JSONArray().apply { input.lines.forEach { put(JSONObject()
+            .put("purchase_order_item_id", it.purchaseOrderItemId)
+            .put("product_id", it.productId).put("quantity", it.quantity)
+            .put("unit_cost", it.unitCost)) } }
+        return callScalar(REGISTER_INVOICE_RPC, JSONObject()
+            .put("p_vendor_id", input.vendorId).put("p_purchase_order_id", input.purchaseOrderId)
+            .put("p_invoice_no", input.invoiceNumber.trim()).put("p_invoice_date", input.invoiceDate)
+            .put("p_due_date", input.dueDate).put("p_freight_cost", input.freightCost)
+            .put("p_tax_amount", input.taxAmount).put("p_items", items)
+            .put("p_vendor_reference", input.vendorReference.trim()).put("p_note", input.note.trim()))
+    }
+
+    private suspend fun callScalar(path: String, body: JSONObject): String {
+        val value = callJson(path, body).trim().trim('"')
+        require(value.isNotBlank() && value != "null") { "সার্ভার থেকে বৈধ রেফারেন্স পাওয়া যায়নি।" }
+        return value
+    }
+
+    private suspend fun callJson(path: String, body: JSONObject): String {
+        val response = gateway.executeAuthenticated(AuthenticatedSupabaseRequest(
+            method = "POST", pathAndQuery = path, body = body.toString()
+        ))
+        if (response.statusCode !in 200..299) throw SupabaseHttpException(response.statusCode)
+        return response.body
+    }
+
+    private fun rows(array: JSONArray?, refKey: String, descriptionKey: String): List<OwnProcurementSummaryRow> {
+        if (array == null) return emptyList()
+        return buildList {
+            for (i in 0 until array.length()) {
+                val row = array.optJSONObject(i) ?: continue
+                val id = row.optString("id").trim()
+                if (id.isBlank()) continue
+                add(OwnProcurementSummaryRow(
+                    id = id, reference = row.optString(refKey),
+                    status = row.optString("status"), description = row.optString(descriptionKey),
+                    amount = decimal(row, "subtotal").let { if (it == BigDecimal.ZERO) decimal(row, "amount") else it },
+                    createdAt = row.optString("created_at").ifBlank { row.optString("issued_at") }
+                ))
+            }
+        }
+    }
+
+    private fun decimal(row: JSONObject, key: String): BigDecimal =
+        if (row.isNull(key)) BigDecimal.ZERO else BigDecimal(row.get(key).toString())
+
+    private companion object {
+        const val OVERVIEW_RPC = "/rest/v1/rpc/admin_get_own_procurement_overview"
+        const val VENDORS_RPC = "/rest/v1/rpc/admin_get_own_procurement_vendors"
+        const val SAVE_VENDOR_RPC = "/rest/v1/rpc/admin_save_own_procurement_vendor"
+        const val REQUISITION_RPC = "/rest/v1/rpc/admin_create_own_purchase_requisition"
+        const val REVIEW_REQUISITION_RPC = "/rest/v1/rpc/admin_review_own_purchase_requisition"
+        const val ISSUE_PO_RPC = "/rest/v1/rpc/admin_issue_own_purchase_order"
+        const val RECEIVE_PO_RPC = "/rest/v1/rpc/admin_receive_own_purchase_order"
+        const val INSPECT_RECEIPT_RPC = "/rest/v1/rpc/admin_inspect_own_goods_receipt"
+        const val REGISTER_INVOICE_RPC = "/rest/v1/rpc/admin_register_own_supplier_invoice"
+    }
+}
