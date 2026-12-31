@@ -26,7 +26,7 @@ data class OwnReportsState(
     val error: String? = null,
     val exportLoading: Boolean = false,
     val exportError: String? = null,
-    val exportSuccess: String? = null,
+    val exportSuccess: Boolean = false,
     val exportDownloadUrl: String? = null,
     val exportAuditId: String? = null,
     val exportHistoryLoading: Boolean = false,
@@ -72,14 +72,14 @@ class OwnReportsController(
     fun refreshDownloadLink() {
         val exportId = mutableState.value.exportAuditId ?: return
         if (mutableState.value.exportLoading) return
-        mutableState.value = mutableState.value.copy(exportLoading = true, exportError = null, exportSuccess = null)
+        mutableState.value = mutableState.value.copy(exportLoading = true, exportError = null, exportSuccess = false)
         scope.launch {
             try {
                 val url = exportRepository.createSignedDownload(exportId)
                 mutableState.value = mutableState.value.copy(
                     exportLoading = false,
                     exportError = null,
-                    exportSuccess = "A new secure download link is ready.",
+                    exportSuccess = true,
                     exportDownloadUrl = url
                 )
             } catch (cancelled: CancellationException) {
@@ -377,7 +377,7 @@ class OwnReportsController(
                 mutableState.value = mutableState.value.copy(
                     exportLoading = false,
                     exportError = null,
-                    exportSuccess = "Own Reports export is audited and the secure download link is ready.",
+                    exportSuccess = true,
                     exportDownloadUrl = downloadUrl,
                     exportAuditId = audit.exportId,
                     selectedDeliveryExportId = audit.exportId
