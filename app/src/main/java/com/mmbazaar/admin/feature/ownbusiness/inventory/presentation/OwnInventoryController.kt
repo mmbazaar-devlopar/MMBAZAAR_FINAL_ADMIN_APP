@@ -2,6 +2,7 @@ package com.mmbazaar.admin.feature.ownbusiness.inventory.presentation
 
 import com.mmbazaar.admin.core.auth.SupabaseHttpException
 import com.mmbazaar.admin.feature.ownbusiness.inventory.domain.OwnInventoryProjection
+import com.mmbazaar.admin.feature.ownbusiness.inventory.domain.OwnInventoryReconciliation
 import com.mmbazaar.admin.feature.ownbusiness.inventory.domain.OwnInventoryRepository
 import com.mmbazaar.admin.feature.ownbusiness.inventory.domain.OwnInventorySnapshot
 import com.mmbazaar.admin.feature.ownbusiness.inventory.domain.OwnInventoryVariantReference
@@ -54,6 +55,9 @@ data class OwnInventoryState(
     val exportTruncated: Boolean = false,
     val exportRowCount: Int = 0,
     val exportTotalCount: Int = 0,
+    val reconciliation: OwnInventoryReconciliation? = null,
+    val reconciliationLoading: Boolean = false,
+    val reconciliationError: String? = null,
 ) {
     val visibleProducts
         get() = products.filter {
@@ -82,6 +86,7 @@ class OwnInventoryController(
     val state: StateFlow<OwnInventoryState> = mutableState.asStateFlow()
     private val movementPageSize = 50
     private var nextMovementOffset = 0
+    private var reconciliationRequestId = 0L
 
     fun load() {
         if (mutableState.value.isLoading || mutableState.value.busyProductIds.isNotEmpty()) return
@@ -133,6 +138,38 @@ class OwnInventoryController(
                         (failure.statusCode == 401 || failure.statusCode == 403),
                     error = failure.message, errorMessage = if (failure.message == null) OwnInventoryMessage.INVENTORY_LOAD_FAILED else null
                 )
+            }
+        }
+    }
+
+    fun loadReconciliation() {
+        if (mutableState.value.reconciliationLoading) return
+        val requestId = ++reconciliationRequestId
+        mutableState.value = mutableState.value.copy(
+            reconciliationLoading = true,
+            reconciliationError = null
+        )
+        scope.launch {
+            try {
+                val result = repository.fetchReconciliation()
+                if (requestId != reconciliationRequestId) return@launch
+                mutableState.value = mutableState.value.copy(
+                    reconciliation = result,
+                    reconciliationLoading = false,
+                    reconciliationError = null
+                )
+            } catch (cancelled: CancellationException) {
+                if (requestId == reconciliationRequestId) {
+                    mutableState.value = mutableState.value.copy(reconciliationLoading = false)
+                }
+                throw cancelled
+            } catch (failure: Exception) {
+                if (requestId == reconciliationRequestId) {
+                    mutableState.value = mutableState.value.copy(
+                        reconciliationLoading = false,
+                        reconciliationError = failure.message ?: "Stock reconciliation লোড করা যায়নি।"
+                    )
+                }
             }
         }
     }
