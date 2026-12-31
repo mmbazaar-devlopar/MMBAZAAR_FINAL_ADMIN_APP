@@ -2138,4 +2138,21 @@ SLA: %5$s • Escalation L%6$d • সংস্করণ %7$d
     <string name="own_reports_filter_critical">Critical</string>
     <string name="own_reports_filter_warning">Warning</string>
     <string name="own_nav_critical_cleanup_alerts">জরুরি cleanup alert</string>
+    <string name="own_reports_cleanup_health_healthy">সচল</string>
+    <string name="own_reports_cleanup_health_stale">নির্ধারিত সময়ে আপডেট হয়নি</string>
+    <string name="own_reports_cleanup_health_failed">ব্যর্থ</string>
+    <string name="own_reports_cleanup_health_never_run">এখনও চালু হয়নি</string>
+    <string name="own_reports_cleanup_health_unknown">অজানা health status (%1$s)</string>
+    <string name="own_reports_cleanup_severity_critical">জরুরি</string>
+    <string name="own_reports_cleanup_severity_warning">সতর্কতা</string>
+    <string name="own_reports_cleanup_severity_unknown">অজানা severity (%1$s)</string>
+    <string name="own_reports_cleanup_alert_type_failed">Cleanup worker ব্যর্থ</string>
+    <string name="own_reports_cleanup_alert_type_stale">Cleanup worker দীর্ঘ সময় নিষ্ক্রিয়</string>
+    <string name="own_reports_cleanup_alert_type_unknown">অজানা alert type (%1$s)</string>
+    <string name="own_reports_cleanup_run_status_completed">সম্পন্ন</string>
+    <string name="own_reports_cleanup_run_status_failed">ব্যর্থ</string>
+    <string name="own_reports_cleanup_run_status_unknown">অজানা run status (%1$s)</string>
+    <string name="own_reports_cleanup_run_source_scheduled">নির্ধারিত worker</string>
+    <string name="own_reports_cleanup_run_source_service_role">Service role</string>
+    <string name="own_reports_cleanup_run_source_unknown">অজানা run source (%1$s)</string>
 </resources>
