@@ -8,6 +8,7 @@ import com.mmbazaar.admin.feature.ownbusiness.reports.domain.OwnReportsExportDel
 import com.mmbazaar.admin.feature.ownbusiness.reports.domain.OwnReportsExportCleanupAudit
 import com.mmbazaar.admin.feature.ownbusiness.reports.domain.OwnReportsCleanupWorkerHealth
 import com.mmbazaar.admin.feature.ownbusiness.reports.domain.OwnReportsCleanupAlertAudit
+import com.mmbazaar.admin.feature.ownbusiness.reports.domain.OwnReportsCleanupAlertAcknowledgementAudit
 import com.mmbazaar.admin.feature.ownbusiness.reports.domain.OwnReportsExportRepository
 import org.json.JSONObject
 import org.json.JSONArray
@@ -194,6 +195,39 @@ class SupabaseOwnReportsExportRepository(
         }
     }
 
+    override suspend fun acknowledgeCleanupAlert(
+        alertId: String,
+        requestId: String,
+        reason: String
+    ): OwnReportsCleanupAlertAcknowledgementAudit {
+        require(alertId.isNotBlank() && UUID.fromString(requestId).toString() == requestId.lowercase())
+        require(reason.trim().length in 3..500)
+        val response = gateway.executeAuthenticated(
+            AuthenticatedSupabaseRequest(
+                method = "POST",
+                pathAndQuery = ACKNOWLEDGE_CLEANUP_ALERT_RPC,
+                body = JSONObject()
+                    .put("p_alert_id", alertId)
+                    .put("p_request_id", requestId)
+                    .put("p_reason", reason.trim())
+                    .toString()
+            )
+        )
+        if (response.statusCode !in 200..299) {
+            throw SupabaseHttpException(response.statusCode, "Own Reports cleanup alert acknowledgement failed.")
+        }
+        val root = JSONObject(response.body)
+        val id = root.optString("acknowledgement_id").trim()
+        if (id.isBlank()) throw IllegalStateException("Cleanup alert acknowledgement response is incomplete.")
+        return OwnReportsCleanupAlertAcknowledgementAudit(
+            acknowledgementId = id,
+            alertId = alertId,
+            actorId = "",
+            reason = reason.trim(),
+            createdAt = root.optString("created_at")
+        )
+    }
+
     override suspend fun fetchCleanupWorkerHealth(): OwnReportsCleanupWorkerHealth {
         val response = gateway.executeAuthenticated(
             AuthenticatedSupabaseRequest(
@@ -248,6 +282,16 @@ class SupabaseOwnReportsExportRepository(
                 val id = row.optString("alert_id").trim()
                 if (id.isBlank()) continue
                 val details = row.optJSONObject("details")?.toString().orEmpty()
+                val latest = row.optJSONObject("latest_acknowledgement")
+                val latestAcknowledgement = latest?.let {
+                    OwnReportsCleanupAlertAcknowledgementAudit(
+                        acknowledgementId = "",
+                        alertId = id,
+                        actorId = it.optString("actor_id"),
+                        reason = it.optString("reason"),
+                        createdAt = it.optString("created_at")
+                    )
+                }
                 add(
                     OwnReportsCleanupAlertAudit(
                         alertId = id,
@@ -255,7 +299,9 @@ class SupabaseOwnReportsExportRepository(
                         severity = row.optString("severity"),
                         runId = if (row.isNull("run_id")) null else row.optString("run_id"),
                         details = details,
-                        createdAt = row.optString("created_at")
+                        createdAt = row.optString("created_at"),
+                        acknowledgementCount = row.optInt("acknowledgement_count"),
+                        latestAcknowledgement = latestAcknowledgement
                     )
                 )
             }
@@ -270,6 +316,7 @@ class SupabaseOwnReportsExportRepository(
         const val CLEANUP_HISTORY_RPC = "/rest/v1/rpc/admin_list_own_reports_export_cleanup_events"
         const val CLEANUP_WORKER_HEALTH_RPC = "/rest/v1/rpc/admin_get_own_reports_cleanup_worker_health"
         const val CLEANUP_ALERTS_RPC = "/rest/v1/rpc/admin_list_own_reports_cleanup_alert_events"
+        const val ACKNOWLEDGE_CLEANUP_ALERT_RPC = "/rest/v1/rpc/admin_acknowledge_own_reports_cleanup_alert"
         const val SIGNED_DOWNLOAD_FUNCTION = "/functions/v1/own-reports-export-download"
     }
 }
