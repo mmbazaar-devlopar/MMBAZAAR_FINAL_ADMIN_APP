@@ -6620,3 +6620,24 @@ Build/test/compile/lint/audit/check/verification/runtime execution নিষি�
   - Progress handoff commit: pending.
 - **Known limitations:** This compares the current stored payable `paid_amount` with the sum of payment events currently present. It does not backfill historical events or assume credit-note/adjustment/reversal effects as payment totals. No build, compile, test, lint, migration execution, database query, audit, check, verification, CI/workflow or runtime operation was performed.
 - **Next single task:** Inspect Own supplier payable payment idempotency for complete request-payload binding; ensure a reused request ID cannot silently accept a materially different audit reason while preserving exact retries and existing transaction behavior.
+
+## 220. Own Supplier Payable payment idempotency audit-payload binding
+
+- **Updated at:** 2027-01-01 03:21 +06:00 (Asia/Dhaka)
+- **Status:** CODE_WRITTEN_NOT_TESTED
+- **Phase/Epic:** P1 — Own Business / Procurement / Supplier Payable Payment Integrity.
+- **Blueprint alignment:** Idempotent financial mutation; immutable actor/reason evidence; authenticated Finance authorization; exact retry behavior; no duplicate payment or payable mutation.
+- **Implemented in this batch:**
+  - Added an additive migration replacing the existing Own supplier-payable payment RPC implementation while retaining its request ID uniqueness, payable row lock, transaction boundary, channel/reference validation and outstanding-balance enforcement.
+  - Idempotent retries now require the same payable ID, amount, normalized payment channel, normalized external reference, persisted reason and authenticated actor as the original event.
+  - A reused request ID with different audit reason or actor is rejected as an idempotency conflict instead of silently returning the previous event.
+  - Exact retries still return the original event ID and do not increment the payable balance a second time.
+  - No payment was executed and no payable, event or accounting journal record was mutated during development.
+- **Changed files:**
+  - supabase/migrations/20270101120000_own_supplier_payable_payment_idempotency_payload_binding.sql
+  - docs/AGENT_PROGRESS_AND_HANDOFF_BN.md
+- **Commit SHAs:**
+  - Payment RPC idempotency hardening: `292e67f3653bb2f335affff35c5414954623cf8a`
+  - Progress handoff commit: pending.
+- **Known limitations:** This migration has not been applied or executed. No build, compile, test, lint, migration execution, database query, audit, check, verification, CI/workflow or runtime operation was performed.
+- **Next single task:** Continue Own Business P1 procurement/finance audit by inspecting supplier invoice-to-payable snapshot integrity and invoice detail disclosure for a missing source-backed contract; do not add automatic journal posting, payment execution or inferred payable adjustments.
