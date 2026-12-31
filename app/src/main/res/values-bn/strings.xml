@@ -2333,4 +2333,8 @@ SLA: %5$s • Escalation L%6$d • সংস্করণ %7$d
 
     <string name="own_procurement_ui_payable_created_by">তৈরি করেছেন: %1$s</string>
     <string name="own_procurement_ui_payable_updated_at">সর্বশেষ আপডেট: %1$s</string>
+    <string name="own_procurement_ui_payable_reconciliation_title">রেকর্ডকৃত পেমেন্টের সমন্বয়</string>
+    <string name="own_procurement_ui_payable_reconciliation_summary">%2$dটি ইভেন্টে রেকর্ডকৃত পেমেন্ট: ৳ %1$s</string>
+    <string name="own_procurement_ui_payable_reconciled">রেকর্ডকৃত পেমেন্ট ইভেন্ট ও সংরক্ষিত paid balance মিলে গেছে।</string>
+    <string name="own_procurement_ui_payable_reconciliation_mismatch">পেমেন্ট ইভেন্টে অমিল। সংরক্ষিত paid balance থেকে ইভেন্ট মোট বাদ দিলে: ৳ %1$s</string>
 </resources>
