@@ -5535,3 +5535,28 @@ Build/test/compile/lint/audit/check/verification/runtime execution নিষি�
 - **Blockers:** None.
 - **Next single task:** Add contextual retry actions for failed export audit, delivery history and cleanup history loads, preserving the selected export ID and existing immutable history semantics.
 - **Validation:** No build, compile, test, lint, audit, check, verification, CI/workflow or runtime execution was performed.
+
+## 180. Own Reports audit history contextual retry and recovery states
+
+- **Updated at:** 2027-01-01 (Asia/Dhaka)
+- **Status:** CODE_WRITTEN_NOT_TESTED
+- **Phase/Epic:** Own Business / Reports & Analytics / Export, Delivery and Cleanup Audit UI.
+- **Blueprint alignment:** Master Blueprint Sections 18, 19.12–19.13 and 40.5 — immutable audit history, delivery lineage and actionable recoverable-error states.
+- **Implemented in this batch:**
+  - Added a dedicated contextual retry action to the Export Audit History load-error state.
+  - Added a dedicated retry action to the Delivery History load-error state. Retry uses the currently selected export ID from state; it does not clear or replace the selected export context.
+  - Added a dedicated retry action to the Cleanup History load-error state.
+  - Replaced generic failure cards with localized, contextual copy that distinguishes each history surface and explains that retry does not modify immutable audit records.
+  - Suppressed the empty-history message while a load error is active, preventing a failed request from being misrepresented as a genuine empty result.
+  - Retry controls remain disabled during their corresponding in-flight request and reuse existing repository/controller actions; no new RPC, mutation or audit-write path was introduced.
+  - Added English and Bengali resources.
+- **Changed files:**
+  - `app/src/main/java/com/mmbazaar/admin/feature/ownbusiness/reports/presentation/OwnReportsView.kt`
+  - `app/src/main/res/values/strings.xml`
+  - `app/src/main/res/values-bn/strings.xml`
+  - `docs/AGENT_PROGRESS_AND_HANDOFF_BN.md`
+- **Commit SHAs:** f6acf5ec94ee30bf011b9a6afe9ae70c2bebfd21, 583137bd93e23b99664e60d27a0e5b466daa9061, be8d3266c2d1da3452fbcfa1efc8cbe808389e51.
+- **UI/UX status:** PARTIAL_UI_UX. Contextual retry and error/empty-state separation are implemented for the three history panels; complete responsive, accessibility, loading skeleton and partial-data treatments remain open.
+- **Blockers:** None.
+- **Next single task:** Improve Own Reports history loading and partial-data states so previously loaded immutable rows remain clearly identified as stale while refresh is in progress or fails, without presenting stale data as current or clearing the selected delivery export context.
+- **Validation:** No build, compile, test, lint, audit, check, verification, CI/workflow or runtime execution was performed.
