@@ -49,6 +49,9 @@ class OwnProductPimView(
         fun onCompensateCsvImport(categoryId: String, jobId: String)
         fun onCorrectCsvImportRow(categoryId: String, jobId: String, rowNumber: Int, productId: String)
         fun onExportCsvImportReport(fileName: String, csvContent: String)
+        fun onLoadDuplicateCandidates(categoryId: String)
+        fun onPreviewOwnProductMerge(sourceProductId: String, targetProductId: String)
+        fun onMergeOwnProducts(sourceProductId: String, targetProductId: String, reason: String)
         fun onSaveMedia(value: OwnProductMedia)
         fun onUploadAsset(mediaId: String)
         fun onOpenAsset(assetId: String)
@@ -87,6 +90,9 @@ class OwnProductPimView(
     private val csvCompensationView = LinearLayout(context).apply { orientation = LinearLayout.VERTICAL }
     private val csvArchiveReasonInput = field("Archive reason (3–300 characters)")
     private val csvCorrectionSearch = field("পণ্যের নাম বা ID দিয়ে Own product খুঁজুন")
+    private val mergeReasonInput = field("Merge reason (3–500 characters)")
+    private val duplicateCandidatesView = LinearLayout(context).apply { orientation = LinearLayout.VERTICAL }
+    private val mergePreviewView = LinearLayout(context).apply { orientation = LinearLayout.VERTICAL }
     private var lastRenderedState: OwnProductPimState? = null
     private val csvImportJobsView = LinearLayout(context).apply { orientation = LinearLayout.VERTICAL }
     private val templateImpactSummary = TextView(context)
@@ -182,6 +188,17 @@ class OwnProductPimView(
         content.addView(button("Partial apply • valid row আলাদা সংরক্ষণ") {
             actions.onApplyCsvImport(templateCategoryId.text.toString().trim(), "partial")
         }, spaced())
+        content.addView(sectionTitle("Own product duplicate detection & safe merge"), spaced())
+        content.addView(label(
+            "Exact normalized title + brand + category match candidates. Merge is preview-first and blocked when stock, variants, PIM, media, orders or inventory history exist.",
+            12f, AdminDesignTokens.light.textSecondary
+        ), spaced())
+        content.addView(button("এই category-তে duplicate candidates খুঁজুন") {
+            actions.onLoadDuplicateCandidates(templateCategoryId.text.toString().trim())
+        }, spaced())
+        content.addView(mergeReasonInput, spaced())
+        content.addView(mergePreviewView, spaced())
+        content.addView(duplicateCandidatesView, spaced())
         content.addView(sectionTitle("২. Product attributes"), spaced())
         content.addView(label("প্রতিটি field-এর type ও required rule অনুযায়ী মান দিন। ফাঁকা optional value মুছে যাবে।", 13f, AdminDesignTokens.light.textSecondary))
         content.addView(values, spaced())
@@ -450,6 +467,54 @@ class OwnProductPimView(
                 "Saved mapping • " + mapping.entries.joinToString(" • ") { "${it.key} → ${it.value}" },
                 11f, AdminDesignTokens.light.textSecondary
             ), spaced())
+        }
+        mergePreviewView.removeAllViews()
+        duplicateCandidatesView.removeAllViews()
+        if (state.mergeLoading) {
+            mergePreviewView.addView(label("Duplicate/merge operation চলছে…", 11f, AdminDesignTokens.light.textSecondary))
+        }
+        state.mergePreview?.let { preview ->
+            mergePreviewView.addView(label(
+                "Merge preview • ${preview.sourceTitle} (${preview.sourceProductId}) → ${preview.targetTitle} (${preview.targetProductId})",
+                12f, AdminDesignTokens.light.textPrimary, true
+            ), spaced())
+            mergePreviewView.addView(label(
+                "Dependency counts: " + preview.dependencyCounts.entries.joinToString(" • ") { "${it.key} ${it.value}" },
+                11f, AdminDesignTokens.light.textSecondary
+            ), spaced())
+            preview.blockers.forEach { blocker ->
+                mergePreviewView.addView(label("Blocked: $blocker", 11f, AdminDesignTokens.Status.error), spaced())
+            }
+            if (preview.canMerge) {
+                mergePreviewView.addView(button("নির্বাচিত duplicate source-কে target-এ merge করুন") {
+                    actions.onMergeOwnProducts(
+                        preview.sourceProductId, preview.targetProductId,
+                        mergeReasonInput.text.toString()
+                    )
+                }, spaced())
+            }
+        }
+        state.mergeResult?.let { result ->
+            mergePreviewView.addView(label(
+                "Merge recorded • ${result.sourceProductId} → ${result.targetProductId} • ${result.status}",
+                12f, AdminDesignTokens.Status.success, true
+            ), spaced())
+        }
+        if (state.duplicateCandidates.isEmpty()) {
+            duplicateCandidatesView.addView(label(
+                "কোনো exact title/brand/category duplicate candidate নেই বা এখনো search করা হয়নি।",
+                11f, AdminDesignTokens.light.textSecondary
+            ))
+        } else {
+            state.duplicateCandidates.forEach { candidate ->
+                duplicateCandidatesView.addView(label(
+                    "Possible duplicate • ${candidate.sourceTitle} / ${candidate.sourceBrand} • ${candidate.sourceProductId} ↔ ${candidate.targetProductId} • ${candidate.matchType}",
+                    11f, AdminDesignTokens.light.textPrimary
+                ), spaced())
+                duplicateCandidatesView.addView(button("এই pair-এর merge safety preview") {
+                    actions.onPreviewOwnProductMerge(candidate.sourceProductId, candidate.targetProductId)
+                }, spaced())
+            }
         }
         csvCompensationView.removeAllViews()
         val selectedJob = state.csvImportJob
