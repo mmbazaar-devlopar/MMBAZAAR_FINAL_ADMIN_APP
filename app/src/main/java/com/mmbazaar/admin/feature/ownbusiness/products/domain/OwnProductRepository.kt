@@ -31,6 +31,7 @@ interface OwnProductRepository : OwnProductDirectory {
     suspend fun retryPimRecomputeJob(jobId: Long)
     suspend fun previewPimImport(categoryId: String, rows: List<OwnProductPimImportCandidate>): OwnProductPimImportPreview
     suspend fun applyPimImport(categoryId: String, rows: List<OwnProductPimImportCandidate>, mode: String): OwnProductPimImportApplyResult
+    suspend fun resolvePimImportIdentifiers(categoryId: String, rows: List<Map<String, String>>): List<OwnProductPimImportIdentityMatch>
     suspend fun createPimImportJob(categoryId: String, fileName: String, rows: List<OwnProductPimImportCandidate>): OwnProductPimImportJob
     suspend fun applyPimImportJobBatch(jobId: String, categoryId: String, mode: String, batchSize: Int): OwnProductPimImportJob
     suspend fun cancelPimImportJob(jobId: String)
