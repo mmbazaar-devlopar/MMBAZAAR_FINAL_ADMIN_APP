@@ -63,5 +63,6 @@ interface OwnInventoryRepository {
     suspend fun fetchSnapshot(): OwnInventorySnapshot
     suspend fun fetchMovementsPage(offset: Int, limit: Int): List<OwnInventoryMovement>
     suspend fun fetchProductVariantReferences(productId: String): List<OwnInventoryVariantReference>
+    suspend fun exportMovementsCsv(query: String, reason: String): String
     suspend fun adjustStock(productId: String, quantityDelta: Int, reason: String): String
 }
