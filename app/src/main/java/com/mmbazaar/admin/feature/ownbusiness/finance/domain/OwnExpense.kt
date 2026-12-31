@@ -350,3 +350,7 @@ class OwnCollectionOutcomeUnknownException(cause: Throwable? = null) :
 /** A delivery-cost write may have committed; reconcile its ledger before retrying. */
 class OwnDeliveryExpenseOutcomeUnknownException(cause: Throwable? = null) :
     Exception("Delivery expense outcome is unknown; reconcile the ledger before retrying.", cause)
+
+/** Payment recording may have committed; reconcile with the same request ID before retrying. */
+class OwnSupplierPayableOutcomeUnknownException(cause: Throwable? = null) :
+    Exception("Supplier payable payment outcome is unknown; reconcile using the original request ID before retrying.", cause)
