@@ -5,3 +5,6 @@ verify_jwt = false
 # Scheduler/worker secret is validated inside the Edge Function.
 [functions.own-product-pim-recompute-worker]
 verify_jwt = false
+
+[functions.own-reports-export-download]
+verify_jwt = true
