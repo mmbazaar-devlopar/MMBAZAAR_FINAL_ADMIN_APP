@@ -40,6 +40,34 @@ data class OwnOrder(
 
 data class OwnOrderSummary(val orderCount: Int, val storedOrderTotal: BigDecimal)
 
+data class OwnOrderInternalNote(
+    val id: String,
+    val note: String,
+    val createdBy: String,
+    val createdAt: String
+)
+
+data class OwnOrderOperationEvent(
+    val id: String,
+    val eventType: String,
+    val actorId: String,
+    val reason: String,
+    val beforeStateJson: String,
+    val afterStateJson: String,
+    val createdAt: String
+)
+
+data class OwnOrderOperationsSnapshot(
+    val orderId: String,
+    val assigneeId: String?,
+    val priority: String,
+    val tags: List<String>,
+    val version: Long,
+    val notes: List<OwnOrderInternalNote>,
+    val events: List<OwnOrderOperationEvent>
+)
+
+
 enum class OwnOrderStockOperation {
     RESERVE, RELEASE, CONSUME
 }
@@ -444,6 +472,12 @@ interface OwnOrderRepository {
         fetchOrdersPage(offset, limit)
 
     suspend fun fetchSummary(): OwnOrderSummary
+    suspend fun fetchOrderOperations(orderId: String): OwnOrderOperationsSnapshot
+    suspend fun updateOrderOperations(
+        orderId: String, assigneeId: String?, priority: String, tags: List<String>,
+        expectedVersion: Long, reason: String
+    ): OwnOrderOperationsSnapshot
+    suspend fun addOrderInternalNote(orderId: String, note: String): OwnOrderOperationsSnapshot
 
     suspend fun createManualOrder(request: OwnManualOrderRequest): OwnManualOrderResult {
         throw UnsupportedOperationException("Own manual order intake is unavailable")
