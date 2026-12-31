@@ -2,6 +2,7 @@ package com.mmbazaar.admin.feature.ownbusiness.reports.presentation
 
 import com.mmbazaar.admin.feature.ownbusiness.reports.domain.OwnReportsRepository
 import com.mmbazaar.admin.feature.ownbusiness.reports.domain.OwnReportsExportRepository
+import com.mmbazaar.admin.feature.ownbusiness.reports.domain.OwnReportsExportAudit
 import com.mmbazaar.admin.feature.ownbusiness.reports.domain.OwnReportsSnapshot
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
@@ -21,7 +22,10 @@ data class OwnReportsState(
     val exportError: String? = null,
     val exportCsv: String? = null,
     val exportFileName: String? = null,
-    val exportAuditId: String? = null
+    val exportAuditId: String? = null,
+    val exportHistoryLoading: Boolean = false,
+    val exportHistoryError: String? = null,
+    val exportHistory: List<OwnReportsExportAudit> = emptyList()
 )
 
 class OwnReportsController(
@@ -31,6 +35,29 @@ class OwnReportsController(
 ) {
     private val mutableState = MutableStateFlow(OwnReportsState())
     val state: StateFlow<OwnReportsState> = mutableState.asStateFlow()
+
+    fun loadExportHistory() {
+        if (mutableState.value.exportHistoryLoading) return
+        mutableState.value = mutableState.value.copy(exportHistoryLoading = true, exportHistoryError = null)
+        scope.launch {
+            try {
+                val history = exportRepository.fetchHistory(50)
+                mutableState.value = mutableState.value.copy(
+                    exportHistoryLoading = false,
+                    exportHistoryError = null,
+                    exportHistory = history
+                )
+            } catch (cancelled: CancellationException) {
+                mutableState.value = mutableState.value.copy(exportHistoryLoading = false)
+                throw cancelled
+            } catch (failure: Exception) {
+                mutableState.value = mutableState.value.copy(
+                    exportHistoryLoading = false,
+                    exportHistoryError = failure.message ?: "Own Reports export history could not be loaded."
+                )
+            }
+        }
+    }
 
     fun export(reason: String) {
         val snapshot = mutableState.value.snapshot ?: return
