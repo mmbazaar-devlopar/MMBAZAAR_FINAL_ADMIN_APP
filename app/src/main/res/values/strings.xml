@@ -2154,4 +2154,11 @@ Actor: %4$s</string>
     <string name="own_reports_cleanup_run_source_scheduled">Scheduled worker</string>
     <string name="own_reports_cleanup_run_source_service_role">Service role</string>
     <string name="own_reports_cleanup_run_source_unknown">Unknown run source (%1$s)</string>
+    <string name="own_reports_cleanup_details_unavailable">No diagnostic details were supplied.</string>
+    <string name="own_reports_cleanup_details_reason">Reason: %1$s</string>
+    <string name="own_reports_cleanup_details_pending">Pending expired objects: %1$d</string>
+    <string name="own_reports_cleanup_details_error">Error %1$s: %2$s</string>
+    <string name="own_reports_cleanup_details_no_error_message">No error message supplied</string>
+    <string name="own_reports_cleanup_details_last_completed">Last completed at: %1$s</string>
+    <string name="own_reports_cleanup_details_unknown">Additional diagnostic details: %1$s</string>
 </resources>
