@@ -14,6 +14,8 @@ data class SupplierOnboardingState(
     val saving: Boolean = false,
     val snapshot: SupplierOnboardingSnapshot? = null,
     val paymentDestinations: List<SupplierPaymentDestination> = emptyList(),
+    val integrationSyncRuns: List<SupplierIntegrationSyncRun> = emptyList(),
+    val integrationHistoryError: String? = null,
     val error: String? = null,
     val financeError: String? = null,
     val notice: String? = null
@@ -34,7 +36,14 @@ class SupplierOnboardingController(
         scope.launch {
             try {
                 val snapshot = repository.fetchOnboarding(supplierId)
-                mutable.value = mutable.value.copy(loading = false, snapshot = snapshot, error = null)
+                val history = runCatching { repository.fetchIntegrationSyncRuns(supplierId) }
+                mutable.value = mutable.value.copy(
+                    loading = false,
+                    snapshot = snapshot,
+                    integrationSyncRuns = history.getOrDefault(emptyList()),
+                    integrationHistoryError = history.exceptionOrNull()?.message,
+                    error = null
+                )
             } catch (cancelled: CancellationException) {
                 mutable.value = mutable.value.copy(loading = false)
                 throw cancelled
