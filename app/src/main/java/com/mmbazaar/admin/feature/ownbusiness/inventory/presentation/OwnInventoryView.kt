@@ -27,6 +27,7 @@ class OwnInventoryView(
         fun onSearch(query: String)
         fun onAdjustStock(productId: String, delta: String, reason: String)
         fun onLoadMoreMovements()
+        fun onLoadProductVariants(productId: String)
     }
 
     private val content = LinearLayout(context).apply {
@@ -114,6 +115,28 @@ class OwnInventoryView(
                     )
                 )
                 card.addView(row, spaced())
+                card.addView(button("SKU / variant identity দেখুন") {
+                    actions.onLoadProductVariants(product.id)
+                }, spaced())
+                if (state.variantReferencesLoadingProductId == product.id) {
+                    card.addView(label("Variant references লোড হচ্ছে…", 11f, MUTED), spaced())
+                }
+                state.variantReferencesErrors[product.id]?.let {
+                    card.addView(label(it, 11f, DANGER), spaced())
+                }
+                state.variantReferencesByProduct[product.id]?.let { references ->
+                    card.addView(label(
+                        "Variant identity only • stock remains product-level",
+                        10f, MUTED, true
+                    ), spaced())
+                    if (references.isEmpty()) card.addView(label("কোনো variant identity নেই।", 11f, MUTED), spaced())
+                    references.forEach { reference ->
+                        card.addView(label(
+                            "${reference.sku} • barcode ${reference.barcode ?: "নেই"} • ${reference.optionValues.entries.joinToString(" / ") { "${it.key}: ${it.value}" }} • ${if (reference.isActive) "Active" else "Inactive"} • v${reference.version}",
+                            11f, INK
+                        ), spaced())
+                    }
+                }
                 products.addView(card, spaced())
             }
         }
