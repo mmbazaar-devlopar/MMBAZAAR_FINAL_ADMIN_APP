@@ -5409,3 +5409,27 @@ Build/test/compile/lint/audit/check/verification/runtime execution নিষি�
 - **Blockers:** None.
 - **Next single task:** Localize structured cleanup alert diagnostic details (reason, pending object count, error code/message, last completion time) instead of displaying raw JSON in the alert card, while retaining a bounded raw diagnostic fallback for unknown fields.
 - **Validation:** No build, compile, test, lint, audit, check, verification, CI/workflow or runtime execution was performed.
+
+ 
+## 175. Own Reports structured cleanup alert diagnostics
+ 
+- **Updated at:** 2026-12-31 23:52 +06:00 (Asia/Dhaka)
+- **Status:** CODE_WRITTEN_NOT_TESTED
+- **Phase/Epic:** Own Business / Reports & Analytics / Cleanup Alert Triage UI.
+- **Implemented in this batch:**
+  - Replaced raw JSON in cleanup alert cards with a structured, readable diagnostic summary.
+  - Localized known diagnostic fields: reason, pending expired-object count, error code/message and last completed timestamp.
+  - Added a bounded 600-character fallback for unknown/malformed diagnostic payloads so operational evidence is not silently discarded.
+  - Localized severity/type labels and cleanup run status/source labels at their actual display call sites.
+  - Replaced raw alert-type map output in triage summary with readable localized type/count pairs.
+  - Preserved immutable server diagnostics, alert IDs, acknowledgement evidence, filter values and severity decision logic.
+- **Changed files:**
+  - `app/src/main/java/com/mmbazaar/admin/feature/ownbusiness/reports/presentation/OwnReportsView.kt`
+  - `app/src/main/res/values/strings.xml`
+  - `app/src/main/res/values-bn/strings.xml`
+  - `docs/AGENT_PROGRESS_AND_HANDOFF_BN.md`
+- **Commit SHAs:** pending
+- **UI/UX status:** PARTIAL_UI_UX. Known cleanup diagnostics and operational codes are localized; other Own Reports export/delivery/cleanup history copy and complete responsive/accessibility state treatment remain unfinished.
+- **Blockers:** None.
+- **Next single task:** Add alert-list presentation states for filter-specific empty results, loading, recoverable failure and acknowledgement-in-progress with actionable retry/refresh copy; keep acknowledgement and alert history append-only.
+- **Validation:** No build, compile, test, lint, audit, check, verification, CI/workflow or runtime execution was performed.
