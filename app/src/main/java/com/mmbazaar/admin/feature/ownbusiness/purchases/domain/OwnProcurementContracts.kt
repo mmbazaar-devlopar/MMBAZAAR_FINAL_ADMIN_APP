@@ -94,6 +94,7 @@ interface OwnProcurementRepository {
     suspend fun fetchGoodsReceiptDetail(id: String): OwnGoodsReceiptDetail
     suspend fun fetchRequisitionDetail(id: String): OwnPurchaseRequisitionDetail
     suspend fun fetchSupplierInvoiceDetail(id: String): OwnSupplierInvoiceDetail
+    suspend fun fetchSupplierInvoiceMatchEvidence(id: String): List<OwnSupplierInvoiceMatchLine>
     suspend fun fetchRfqDetail(id: String): OwnPurchaseRfqDetail
     suspend fun fetchSupplierPayables(status: String = "all", offset: Int = 0, limit: Int = 50): List<OwnSupplierPayable>
     suspend fun fetchSupplierPayableDetail(id: String): OwnSupplierPayableDetail
@@ -238,6 +239,27 @@ data class OwnSupplierInvoiceDetail(
     val status: String,
     val totalAmount: BigDecimal,
     val items: List<OwnSupplierInvoiceLine>
+)
+
+data class OwnSupplierInvoiceMatchLine(
+    val invoiceLineId: String,
+    val purchaseOrderItemId: String?,
+    val productTitle: String,
+    val invoiceQuantity: Int,
+    val orderedQuantity: Int?,
+    val acceptedQuantity: Int,
+    val invoiceUnitCost: BigDecimal,
+    val purchaseOrderUnitCost: BigDecimal?,
+    val state: String,
+    val receipts: List<OwnSupplierInvoiceReceiptEvidence>
+)
+
+data class OwnSupplierInvoiceReceiptEvidence(
+    val goodsReceiptId: String,
+    val goodsReceiptNumber: String,
+    val receivedQuantity: Int,
+    val acceptedQuantity: Int,
+    val inspectionStatus: String
 )
 
 data class OwnSupplierInvoiceLine(
