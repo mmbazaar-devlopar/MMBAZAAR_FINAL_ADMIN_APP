@@ -51,7 +51,9 @@ import kotlinx.coroutines.withContext
 import kotlinx.coroutines.Job
 
 /** Reseller-only workspace; no Own or Supplier business repository is injected. */
-class ResellerBusinessActivity : Activity() {
+class ResellerBusinessActivity : ScopedPreferencesActivity() {
+    override fun preferencesScopeKey(): String = "reseller"
+
     private val app get() = application as AdminApplication
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate)
     private val policyController by lazy { ResellerPolicyController(requireNotNull(app.resellerPolicyRepository), scope) }
@@ -97,17 +99,17 @@ class ResellerBusinessActivity : Activity() {
             finish()
             return
         }
-        window.statusBarColor = AdminDesignTokens.light.textPrimary
-        window.navigationBarColor = AdminDesignTokens.light.textPrimary
+        window.statusBarColor = scopedPalette.textPrimary
+        window.navigationBarColor = scopedPalette.textPrimary
         val root = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
-            setBackgroundColor(AdminDesignTokens.light.canvas)
+            setBackgroundColor(scopedPalette.canvas)
         }
         root.addView(BusinessAppHeader.create(
             activity = this,
             appIdentity = "RESELLER BUSINESS",
             pageTitle = "রিসেলার ব্যবসা ব্যবস্থাপনা",
-            accentColor = AdminDesignTokens.light.reseller
+            accentColor = scopedPalette.reseller
         ) { showDrawer() })
 
         content = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }
@@ -134,14 +136,14 @@ class ResellerBusinessActivity : Activity() {
         val dialog = Dialog(this)
         val scroll = ScrollView(this).apply {
             isFillViewport = true
-            setBackgroundColor(AdminDesignTokens.light.surface)
+            setBackgroundColor(scopedPalette.surface)
         }
         val body = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
             setPadding(dp(18), dp(24), dp(16), dp(24))
         }
-        body.addView(drawerLabel("MM BAZAAR", 10f, AdminDesignTokens.light.textTertiary, true))
-        body.addView(drawerLabel("RESELLER BUSINESS", 19f, AdminDesignTokens.light.reseller, true).apply {
+        body.addView(drawerLabel("MM BAZAAR", 10f, scopedPalette.textTertiary, true))
+        body.addView(drawerLabel("RESELLER BUSINESS", 19f, scopedPalette.reseller, true).apply {
             setPadding(0, dp(6), 0, dp(20))
         })
         drawerSection(body, "OVERVIEW")
@@ -190,7 +192,7 @@ class ResellerBusinessActivity : Activity() {
             }
         }
         body.addView(android.view.View(this).apply {
-            setBackgroundColor(AdminDesignTokens.light.divider)
+            setBackgroundColor(scopedPalette.divider)
         }, LinearLayout.LayoutParams(-1, dp(1)).apply {
             topMargin = dp(18)
             bottomMargin = dp(12)
@@ -217,7 +219,7 @@ class ResellerBusinessActivity : Activity() {
     }
 
     private fun drawerSection(parent: LinearLayout, title: String) {
-        parent.addView(drawerLabel(title, 10f, AdminDesignTokens.light.textTertiary, true).apply {
+        parent.addView(drawerLabel(title, 10f, scopedPalette.textTertiary, true).apply {
             letterSpacing = .08f
             setPadding(dp(2), dp(12), 0, dp(6))
         })
@@ -259,8 +261,8 @@ class ResellerBusinessActivity : Activity() {
             setPadding(dp(12), 0, dp(8), 0)
             setTextColor(when {
                 destructive -> AdminDesignTokens.Status.error
-                selected -> AdminDesignTokens.light.reseller
-                else -> AdminDesignTokens.light.textPrimary
+                selected -> scopedPalette.reseller
+                else -> scopedPalette.textPrimary
             })
             typeface = if (selected) Typeface.DEFAULT_BOLD else Typeface.DEFAULT
             tag = actionId
