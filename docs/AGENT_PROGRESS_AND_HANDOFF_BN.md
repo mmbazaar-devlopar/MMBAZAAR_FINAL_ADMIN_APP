@@ -7,11 +7,11 @@
 
 ## 1. বর্তমান baseline
 
-- **Tracking state:** BASELINE_NOT_ASSESSED
+- **Tracking state:** GOVERNANCE_ALIGNED_RETROFIT_PENDING
 - **Implementation status:** এই ফাইলে এখনো কোনো feature completion claim করা হয়নি।
 - **Repository context:** main branch-এ বিদ্যমান Kotlin Android/Supabase codebase আছে। এই progress record তৈরির সময় কোনো build, test, lint, audit বা runtime verification করা হয়নি।
 - **Business architecture:** Parent Admin App-এর ভিতরে Own Business, Supplier ও Reseller তিনটি সম্পূর্ণ স্বতন্ত্র Business Application।
-- **Current phase:** Existing codebase-এর পরবর্তী অসমাপ্ত P0/P1 implementation scope চিহ্নিত করার জন্য task-specific source context সংগ্রহ। এটি full repository audit নয়।
+- **Current phase:** Agent governance ও feature-level independence rules স্থাপিত; পরবর্তী ধাপ হলো Own Business থেকে শুরু করে বিদ্যমান implementation-এর Blueprint retrofit। এটি full repository audit নয়।
 
 ## 2. Active work item
 
