@@ -1,5 +1,8 @@
 package com.mmbazaar.admin.feature.ownbusiness.reports.domain
 
+data class OwnReportsHistoryCursor(val createdAt: String, val id: String)
+data class OwnReportsHistoryPage<T>(val items: List<T>, val nextCursor: OwnReportsHistoryCursor?)
+
 data class OwnReportsExportAudit(
     val exportId: String,
     val reportType: String,
@@ -111,6 +114,9 @@ interface OwnReportsExportRepository {
     suspend fun fetchHistory(limit: Int): List<OwnReportsExportAudit>
     suspend fun fetchDeliveryHistory(exportId: String, limit: Int): List<OwnReportsExportDeliveryAudit>
     suspend fun fetchCleanupHistory(limit: Int): List<OwnReportsExportCleanupAudit>
+    suspend fun fetchHistoryPage(limit: Int, before: OwnReportsHistoryCursor?): OwnReportsHistoryPage<OwnReportsExportAudit> = OwnReportsHistoryPage(fetchHistory(limit), null)
+    suspend fun fetchDeliveryHistoryPage(exportId: String, limit: Int, before: OwnReportsHistoryCursor?): OwnReportsHistoryPage<OwnReportsExportDeliveryAudit> = OwnReportsHistoryPage(fetchDeliveryHistory(exportId, limit), null)
+    suspend fun fetchCleanupHistoryPage(limit: Int, before: OwnReportsHistoryCursor?): OwnReportsHistoryPage<OwnReportsExportCleanupAudit> = OwnReportsHistoryPage(fetchCleanupHistory(limit), null)
     suspend fun fetchCleanupWorkerHealth(): OwnReportsCleanupWorkerHealth
     suspend fun fetchCleanupAlerts(
         limit: Int, acknowledgementFilter: String, severityFilter: String,
