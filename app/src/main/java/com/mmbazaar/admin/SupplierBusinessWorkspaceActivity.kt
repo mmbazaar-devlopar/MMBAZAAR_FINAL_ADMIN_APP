@@ -114,6 +114,12 @@ class SupplierBusinessWorkspaceActivity : ScopedPreferencesActivity() {
                 open(SupplierOrdersActivity::class.java)
             }, moduleParams())
         }
+        val principal = (app.authRuntime?.sessionCoordinator?.state as? AdminSessionState.Authenticated)?.principal
+        if (AdminAccessPolicy.allows(principal, AdminAction.MANAGE_ORDERS)) {
+            page.addView(moduleCard("Supplier Support", "Supplier-scoped support case, internal notes, SLA ও private attachments") {
+                open(SupplierSupportActivity::class.java)
+            }, moduleParams())
+        }
         if (routeAllowed("supplier.finance.overview")) {
             page.addView(moduleCard("Supplier Finance", "Supplier receivable, remittance ও settlement records") {
                 open(SupplierFinanceActivity::class.java)
