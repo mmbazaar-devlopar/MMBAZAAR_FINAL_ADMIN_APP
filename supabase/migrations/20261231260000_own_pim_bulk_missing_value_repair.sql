@@ -23,6 +23,7 @@ begin
   scalar:=case when jsonb_typeof(p_value)='string' then p_value#>>'{}' else p_value::text end;
   if (definition.data_type='number' and (jsonb_typeof(p_value)<>'number' or (p_value#>>'{}')::numeric<0))
      or (definition.data_type='boolean' and jsonb_typeof(p_value)<>'boolean')
+     or (definition.data_type='text' and (jsonb_typeof(p_value)<>'string' or length(p_value#>>'{}')>5000))
      or (definition.data_type='choice' and not (definition.allowed_values ? scalar))
      or (definition.data_type='multi_choice' and (
        case when jsonb_typeof(p_value)<>'array' then true
@@ -44,7 +45,7 @@ begin
           from public.own_product_attribute_values
           where product_id=item and attribute_id=p_attribute_id for update;
         if found and old_value<>'null'::jsonb and old_value<>'""'::jsonb and
-           not (jsonb_typeof(old_value)='array' and jsonb_array_length(old_value)=0) then
+           case when jsonb_typeof(old_value)='array' then jsonb_array_length(old_value)>0 else true end then
           outcome:='conflict'; detail:='Value is no longer missing; reload before bulk fill';
         else
           new_version:=coalesce(old_version,0)+1;
