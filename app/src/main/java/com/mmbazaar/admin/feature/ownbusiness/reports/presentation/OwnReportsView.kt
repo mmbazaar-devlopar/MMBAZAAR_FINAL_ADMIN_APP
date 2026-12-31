@@ -1,0 +1,191 @@
+package com.mmbazaar.admin.feature.ownbusiness.reports.presentation
+
+import android.app.DatePickerDialog
+import android.content.Context
+import android.graphics.Typeface
+import android.graphics.drawable.GradientDrawable
+import android.view.Gravity
+import android.widget.Button
+import android.widget.LinearLayout
+import android.widget.ScrollView
+import android.widget.TextView
+import com.mmbazaar.admin.R
+import com.mmbazaar.admin.feature.ownbusiness.reports.domain.OwnReportsSnapshot
+import java.math.BigDecimal
+import java.text.NumberFormat
+import java.time.LocalDate
+import java.util.Locale
+
+class OwnReportsView(
+    context: Context,
+    private val actions: Actions
+) : LinearLayout(context) {
+
+    interface Actions {
+        fun onBack()
+        fun onLoad(fromDate: String, toDate: String)
+    }
+
+    private var fromDate = LocalDate.now().withDayOfMonth(1)
+    private var toDate = LocalDate.now()
+    private val body = LinearLayout(context).apply {
+        orientation = VERTICAL
+        setPadding(dp(16), dp(12), dp(16), dp(24))
+    }
+    private val money = NumberFormat.getNumberInstance(Locale("en", "BD")).apply {
+        minimumFractionDigits = 2
+        maximumFractionDigits = 2
+    }
+
+    init {
+        orientation = VERTICAL
+        addView(ScrollView(context).apply { addView(body) }, LayoutParams(-1, -1))
+    }
+
+    fun loadInitial() = actions.onLoad(fromDate.toString(), toDate.toString())
+
+    fun render(state: OwnReportsState) {
+        body.removeAllViews()
+        body.addView(button(context.getString(R.string.own_reports_back)) { actions.onBack() }, spaced())
+        body.addView(text(context.getString(R.string.own_reports_title), 24f, true), spaced())
+        body.addView(text(context.getString(R.string.own_reports_description), 13f), spaced())
+
+        val dateRow = LinearLayout(context).apply {
+            orientation = HORIZONTAL
+            gravity = Gravity.CENTER_VERTICAL
+        }
+        dateRow.addView(button(context.getString(R.string.own_reports_choose_from)) {
+            chooseDate(fromDate) { selected ->
+                fromDate = selected
+                render(state)
+                actions.onLoad(fromDate.toString(), toDate.toString())
+            }
+        }, LayoutParams(0, dp(48), 1f).apply { marginEnd = dp(6) })
+        dateRow.addView(button(context.getString(R.string.own_reports_choose_to)) {
+            chooseDate(toDate) { selected ->
+                toDate = selected
+                render(state)
+                actions.onLoad(fromDate.toString(), toDate.toString())
+            }
+        }, LayoutParams(0, dp(48), 1f).apply { marginStart = dp(6) })
+        body.addView(dateRow, spaced())
+        body.addView(text(context.getString(R.string.own_reports_from, fromDate), 12f), spaced(2))
+        body.addView(text(context.getString(R.string.own_reports_to, toDate), 12f), spaced())
+        body.addView(button(context.getString(R.string.own_reports_refresh)) {
+            if (fromDate.isAfter(toDate)) {
+                body.addView(text(context.getString(R.string.own_reports_invalid_period), 12f, true), spaced())
+            } else {
+                actions.onLoad(fromDate.toString(), toDate.toString())
+            }
+        }, spaced())
+
+        state.error?.let { body.addView(card(context.getString(R.string.own_reports_error, it), warning = true), spaced()) }
+        if (state.loading) {
+            body.addView(card(context.getString(R.string.own_reports_loading)), spaced())
+            return
+        }
+        val snapshot = state.snapshot
+        if (snapshot == null) {
+            body.addView(card(context.getString(R.string.own_reports_empty)), spaced())
+            return
+        }
+
+        body.addView(text(context.getString(R.string.own_reports_period, snapshot.fromDate, snapshot.toDate), 12f, true), spaced())
+        body.addView(text(context.getString(R.string.own_reports_generated, snapshot.generatedAt), 11f), spaced())
+        metric(context.getString(R.string.own_reports_order_count, snapshot.orderCount))
+        metric(context.getString(R.string.own_reports_delivered, snapshot.deliveredOrderCount))
+        metric(context.getString(R.string.own_reports_cancelled, snapshot.cancelledOrderCount))
+        metric(context.getString(R.string.own_reports_stored_order_value, money.format(snapshot.storedOrderValue)))
+        metric(context.getString(R.string.own_reports_collection_count, snapshot.collectionCount))
+        metric(context.getString(R.string.own_reports_actual_collected, money.format(snapshot.actualCollectedAmount)))
+        metric(context.getString(R.string.own_reports_expense_count, snapshot.expenseCount))
+        metric(context.getString(R.string.own_reports_expense_total, money.format(snapshot.businessExpenseAmount)))
+        metric(context.getString(R.string.own_reports_delivery_count, snapshot.deliveryExpenseCount))
+        metric(context.getString(R.string.own_reports_delivery_total, money.format(snapshot.actualDeliveryCost)))
+        metric(context.getString(R.string.own_reports_inventory_products, snapshot.inventoryProductCount))
+        metric(context.getString(R.string.own_reports_stock_units, snapshot.stockUnits))
+        metric(context.getString(R.string.own_reports_stock_value, money.format(snapshot.stockValue)))
+
+        body.addView(text(context.getString(R.string.own_reports_status_breakdown), 17f, true), spaced())
+        if (snapshot.orderStatusCounts.isEmpty()) {
+            body.addView(text(context.getString(R.string.own_reports_empty), 12f), spaced())
+        } else {
+            snapshot.orderStatusCounts.toSortedMap().forEach { (status, count) ->
+                body.addView(text(context.getString(R.string.own_reports_status_row, statusLabel(status), count), 13f), spaced(2))
+            }
+        }
+        body.addView(text(
+            context.getString(
+                R.string.own_reports_source_counts,
+                snapshot.loadedOrderRows,
+                snapshot.loadedExpenseRows,
+                snapshot.loadedCollectionRows,
+                snapshot.loadedDeliveryExpenseRows
+            ), 11f
+        ), spaced())
+        if (snapshot.truncatedSources.isNotEmpty()) {
+            body.addView(card(
+                context.getString(R.string.own_reports_truncated, snapshot.truncatedSources.joinToString()),
+                warning = true
+            ), spaced())
+        }
+        body.addView(text(context.getString(R.string.own_reports_methodology), 17f, true), spaced())
+        body.addView(card(context.getString(R.string.own_reports_methodology_note)), spaced())
+    }
+
+    private fun metric(value: String) {
+        body.addView(card(value), spaced(4))
+    }
+
+    private fun chooseDate(current: LocalDate, onSelected: (LocalDate) -> Unit) {
+        DatePickerDialog(
+            context,
+            { _, year, month, day -> onSelected(LocalDate.of(year, month + 1, day)) },
+            current.year,
+            current.monthValue - 1,
+            current.dayOfMonth
+        ).show()
+    }
+
+    private fun statusLabel(value: String): String = when (value) {
+        "pending" -> context.getString(R.string.own_reports_status_pending)
+        "confirmed" -> context.getString(R.string.own_reports_status_confirmed)
+        "processing" -> context.getString(R.string.own_reports_status_processing)
+        "delivered" -> context.getString(R.string.own_reports_status_delivered)
+        "cancelled", "canceled" -> context.getString(R.string.own_reports_status_cancelled)
+        "refunded" -> context.getString(R.string.own_reports_status_refunded)
+        else -> context.getString(R.string.own_reports_status_unknown, value)
+    }
+
+    private fun text(value: String, size: Float, bold: Boolean = false) = TextView(context).apply {
+        text = value
+        textSize = size
+        setTextColor(0xff202938.toInt())
+        if (bold) setTypeface(typeface, Typeface.BOLD)
+        setPadding(0, dp(3), 0, dp(3))
+    }
+
+    private fun card(value: String, warning: Boolean = false) = TextView(context).apply {
+        text = value
+        textSize = 13f
+        setTextColor(if (warning) 0xff9a3412.toInt() else 0xff263244.toInt())
+        setPadding(dp(13), dp(12), dp(13), dp(12))
+        background = GradientDrawable().apply {
+            cornerRadius = dp(12).toFloat()
+            setColor(if (warning) 0xfffff7ed.toInt() else 0xfff5f7fa.toInt())
+            setStroke(dp(1), if (warning) 0xfffed7aa.toInt() else 0xffe3e8ef.toInt())
+        }
+    }
+
+    private fun button(label: String, action: () -> Unit) = Button(context).apply {
+        text = label
+        isAllCaps = false
+        setOnClickListener { action() }
+    }
+
+    private fun spaced(units: Int = 8) = LayoutParams(-1, LayoutParams.WRAP_CONTENT).apply {
+        bottomMargin = dp(units)
+    }
+
+    private fun dp(value: Int) = (value * resources.displayMetrics.density).toInt()
+}
