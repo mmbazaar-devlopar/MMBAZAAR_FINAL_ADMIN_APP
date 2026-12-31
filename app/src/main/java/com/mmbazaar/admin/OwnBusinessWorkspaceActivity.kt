@@ -643,6 +643,12 @@ class OwnBusinessWorkspaceActivity : ScopedPreferencesActivity() {
                 ordersController.escalateOrderSla(orderId, expectedVersion, reason)
             override fun resolveOrderSla(orderId: String, resolved: Boolean, expectedVersion: Long, reason: String) =
                 ordersController.resolveOrderSla(orderId, resolved, expectedVersion, reason)
+            override fun selectOrderForBulk(orderId: String, selected: Boolean) =
+                ordersController.selectOrderForBulk(orderId, selected)
+            override fun clearBulkSelection() = ordersController.clearBulkSelection()
+            override fun previewBulkOperation(action: String, payload: Map<String, String>) =
+                ordersController.previewBulkOperation(action, payload)
+            override fun applyBulkOperation(jobId: String) = ordersController.applyBulkOperation(jobId)
         }, canConsumeStock = allowed(AdminAction.MANAGE_PRODUCTS),
             canCreateOrder = allowed(AdminAction.MANAGE_PRODUCTS))
         ordersView = view
