@@ -18,6 +18,7 @@ import com.mmbazaar.admin.feature.ownbusiness.orders.domain.OwnOrderBulkOperatio
 import com.mmbazaar.admin.feature.ownbusiness.orders.domain.OwnOrderBulkOperationRow
 import com.mmbazaar.admin.feature.ownbusiness.orders.domain.OwnOrderAttachment
 import com.mmbazaar.admin.feature.ownbusiness.orders.domain.OwnOrderAttachmentDownload
+import com.mmbazaar.admin.feature.ownbusiness.orders.domain.OwnOrderSavedView
 import com.mmbazaar.admin.feature.ownbusiness.orders.domain.OwnOrderStockOperationResult
 import com.mmbazaar.admin.feature.ownbusiness.orders.domain.OwnOrderStockSnapshot
 import com.mmbazaar.admin.feature.ownbusiness.orders.domain.OwnOrderStockReservation
@@ -125,13 +126,23 @@ class SupabaseOwnOrderRepository(
         status: String,
         offset: Int,
         limit: Int
+    ): List<OwnOrder> = fetchOrdersPage(query, status, "all", false, "all", offset, limit)
+
+    override suspend fun fetchOrdersPage(
+        query: String,
+        status: String,
+        priority: String,
+        assignedToMe: Boolean,
+        slaFilter: String,
+        offset: Int,
+        limit: Int
     ): List<OwnOrder> {
         require(query.length <= 120 && status.length <= 40) { "Order search text is too long." }
         require(offset >= 0 && limit in 1..100) { "Invalid Own order page request." }
         val response = gateway.executeAuthenticated(
             AuthenticatedSupabaseRequest(
                 method = "POST",
-                pathAndQuery = SEARCH_ORDERS_RPC,
+                pathAndQuery = SEARCH_ORDERS_V2_RPC,
                 headers = mapOf(
                     "Range-Unit" to "items",
                     "Range" to "$offset-${offset + limit - 1}"
@@ -139,6 +150,9 @@ class SupabaseOwnOrderRepository(
                 body = JSONObject()
                     .put("p_query", query.trim())
                     .put("p_status", status.trim().ifBlank { "all" })
+                    .put("p_priority", priority)
+                    .put("p_assigned_to_me", assignedToMe)
+                    .put("p_sla_filter", slaFilter)
                     .put("p_offset", offset)
                     .put("p_limit", limit)
                     .toString()
@@ -383,6 +397,54 @@ class SupabaseOwnOrderRepository(
                 }
             }
         )
+    }
+
+    override suspend fun fetchOwnOrderSavedViews(): List<OwnOrderSavedView> {
+        val response = gateway.executeAuthenticated(AuthenticatedSupabaseRequest(
+            method = "POST", pathAndQuery = LIST_OWN_ORDER_SAVED_VIEWS_RPC, body = "{}"
+        ))
+        if (response.statusCode !in 200..299) throw SupabaseHttpException(response.statusCode)
+        val rows = JSONArray(response.body)
+        return buildList {
+            for (index in 0 until rows.length()) {
+                val row = rows.optJSONObject(index) ?: continue
+                add(OwnOrderSavedView(
+                    id = row.optString("id"), name = row.optString("name"),
+                    statusFilter = row.optString("status_filter", "all"),
+                    priorityFilter = row.optString("priority_filter", "all"),
+                    slaFilter = row.optString("sla_filter", "all"),
+                    assignedToMe = row.optBoolean("assigned_to_me"),
+                    updatedAt = row.optString("updated_at")
+                ))
+            }
+        }
+    }
+
+    override suspend fun saveOwnOrderSavedView(
+        name: String, status: String, priority: String, slaFilter: String, assignedToMe: Boolean
+    ): OwnOrderSavedView {
+        val response = gateway.executeAuthenticated(AuthenticatedSupabaseRequest(
+            method = "POST", pathAndQuery = SAVE_OWN_ORDER_SAVED_VIEW_RPC,
+            body = JSONObject().put("p_name", name.trim()).put("p_status_filter", status)
+                .put("p_priority_filter", priority).put("p_sla_filter", slaFilter)
+                .put("p_assigned_to_me", assignedToMe).toString()
+        ))
+        if (response.statusCode !in 200..299) throw SupabaseHttpException(response.statusCode)
+        val row = JSONObject(response.body)
+        return OwnOrderSavedView(
+            id = row.optString("id"), name = row.optString("name"),
+            statusFilter = row.optString("status_filter"), priorityFilter = row.optString("priority_filter"),
+            slaFilter = row.optString("sla_filter"), assignedToMe = row.optBoolean("assigned_to_me"),
+            updatedAt = row.optString("updated_at")
+        )
+    }
+
+    override suspend fun deleteOwnOrderSavedView(viewId: String) {
+        val response = gateway.executeAuthenticated(AuthenticatedSupabaseRequest(
+            method = "POST", pathAndQuery = DELETE_OWN_ORDER_SAVED_VIEW_RPC,
+            body = JSONObject().put("p_view_id", viewId).toString()
+        ))
+        if (response.statusCode !in 200..299) throw SupabaseHttpException(response.statusCode)
     }
 
     override suspend fun exportOwnOrders(
@@ -1868,6 +1930,10 @@ class SupabaseOwnOrderRepository(
         const val GET_ORDER_ATTACHMENT_DOWNLOAD_RPC = "/rest/v1/rpc/admin_get_own_order_attachment_download"
         const val RECORD_ORDER_ATTACHMENT_DOWNLOAD_RPC = "/rest/v1/rpc/admin_record_own_order_attachment_download"
         const val EXPORT_OWN_ORDERS_RPC = "/rest/v1/rpc/admin_export_own_orders"
+        const val SEARCH_ORDERS_V2_RPC = "/rest/v1/rpc/admin_search_own_orders_v2?select=*"
+        const val LIST_OWN_ORDER_SAVED_VIEWS_RPC = "/rest/v1/rpc/admin_list_own_order_saved_views"
+        const val SAVE_OWN_ORDER_SAVED_VIEW_RPC = "/rest/v1/rpc/admin_save_own_order_saved_view"
+        const val DELETE_OWN_ORDER_SAVED_VIEW_RPC = "/rest/v1/rpc/admin_delete_own_order_saved_view"
         const val PAGE_SIZE = 500
     }
 }
