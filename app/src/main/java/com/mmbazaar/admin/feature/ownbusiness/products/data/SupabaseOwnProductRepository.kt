@@ -282,7 +282,26 @@ class SupabaseOwnProductRepository(
                 evaluatedAt = row.optString("evaluated_at")
             )
         }
-        return OwnProductPimSnapshot(definitions, values, media, assets, scanEvents, template, completeness)
+        val templateResponse = gateway.executeAuthenticated(AuthenticatedSupabaseRequest(
+            method = "POST", pathAndQuery = LIST_OWN_PIM_TEMPLATES_RPC_PATH,
+            body = org.json.JSONObject().put("p_category_id", template?.categoryId ?: definitions.firstOrNull()?.categoryId ?: "").toString()
+        ))
+        val templates = if (templateResponse.statusCode in 200..299) {
+            val rows = JSONArray(templateResponse.body)
+            buildList {
+                for (i in 0 until rows.length()) {
+                    val row = rows.getJSONObject(i)
+                    val ids = row.optJSONArray("required_attribute_ids") ?: JSONArray()
+                    add(OwnProductAttributeTemplate(
+                        id = row.optString("id"), categoryId = row.optString("category_id"),
+                        name = row.optString("name"), description = row.optString("description"),
+                        requiredAttributeIds = buildList { for (j in 0 until ids.length()) add(ids.optString(j)) },
+                        version = row.optInt("version"), active = row.optBoolean("is_active")
+                    ))
+                }
+            }
+        } else emptyList()
+        return OwnProductPimSnapshot(definitions, values, media, assets, scanEvents, template, completeness, templates)
     }
 
     override suspend fun saveAttributeDefinition(
@@ -635,6 +654,7 @@ class SupabaseOwnProductRepository(
         const val GET_OWN_PIM_OVERVIEW_RPC_PATH = "/rest/v1/rpc/admin_get_own_product_pim_overview"
         const val SAVE_OWN_PIM_TEMPLATE_RPC_PATH = "/rest/v1/rpc/admin_upsert_own_product_attribute_template_v2"
         const val LIST_OWN_PIM_ATTRIBUTE_DEFINITIONS_RPC_PATH = "/rest/v1/rpc/admin_list_own_pim_attribute_definitions"
+        const val LIST_OWN_PIM_TEMPLATES_RPC_PATH = "/rest/v1/rpc/admin_list_own_pim_attribute_templates"
         const val PREVIEW_OWN_PIM_TEMPLATE_IMPACT_RPC_PATH = "/rest/v1/rpc/admin_preview_own_pim_template_impact"
         const val LIST_OWN_PIM_INCOMPLETE_PRODUCTS_RPC_PATH = "/rest/v1/rpc/admin_list_own_pim_incomplete_products"
         const val SAVE_OWN_PRODUCT_MEDIA_RPC_PATH = "/rest/v1/rpc/admin_save_own_product_media"
