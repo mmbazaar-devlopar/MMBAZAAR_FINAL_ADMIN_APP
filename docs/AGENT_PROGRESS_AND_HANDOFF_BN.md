@@ -4504,3 +4504,27 @@ Build/test/compile/lint/audit/check/verification/runtime execution নিষি�
 - **Blockers / approvals:** No bank/mobile provider callback or fee schedule is inferred. A candidate row is not a settlement; only immutable actual settlement allocations affect this projection.
 - **Next single task:** Continue Own Business P0/P1 work by adding statement import source-file evidence storage with private bucket, checksum, metadata and audit, while keeping CSV parser output and source rows immutable. Do not run build/test/check/audit/verification.
 - **Validation:** No build, compile, test, lint, audit, check, verification, CI/workflow or runtime execution was performed. Status remains CODE_WRITTEN_NOT_TESTED.
+
+
+## 145. Own Finance statement import retry affordance and handoff correction
+
+- **Updated at:** 2026-12-31 17:22 +06:00 (Asia/Dhaka)
+- **Status:** CODE_WRITTEN_NOT_TESTED
+- **Phase/Epic:** P1 — Own Business / Finance / import recovery UX.
+- **Blueprint alignment:** Retry-safe statement import after uncertain network outcome and process recreation.
+- **Implemented in this batch:**
+  - Added visible same-file retry control when a pending idempotent import request exists.
+  - The retry action reopens the CSV picker; operator must reselect the same file and preserve provider/account/channel metadata so the stored payload fingerprint matches.
+  - Controller exposes retry availability after process recreation and after a failed/uncertain import; clears the state only after successful/idempotent response.
+  - No raw CSV bytes or statement rows are persisted locally.
+  - **Handoff correction:** Private statement evidence storage, checksum metadata, authorized access and retention policy were already implemented in the earlier statement evidence batches (see progress sections 52–54). The next agent must not create a duplicate source-evidence bucket/table; continue from the existing evidence subsystem.
+- **Changed/created files:**
+  - `app/src/main/java/com/mmbazaar/admin/feature/ownbusiness/finance/presentation/OwnFinanceController.kt`
+  - `app/src/main/java/com/mmbazaar/admin/feature/ownbusiness/finance/presentation/OwnStatementImportView.kt`
+  - `docs/AGENT_PROGRESS_AND_HANDOFF_BN.md`
+- **Commit:** `5efc60bae5bae2f8ee754a6d27727b2bbb9e5579`
+- **UI/UX status:** PARTIAL_UI_UX. Retry is explicit and reuses durable idempotency identity without local source-file persistence.
+- **Remaining work:** Import source evidence metadata should be surfaced in the import detail/history UI; export history browsing and reversal compensation remain.
+- **Blockers / approvals:** Retry requires same source bytes and same import metadata. Changed provider/account/channel values intentionally produce a new request ID and remain subject to server-side duplicate-file protection.
+- **Next single task:** Surface the already-existing private source-evidence metadata in statement import detail/history and add an authorized download action; do not duplicate storage or retention infrastructure. Do not run build/test/check/audit/verification.
+- **Validation:** No build, compile, test, lint, audit, check, verification, CI/workflow or runtime execution was performed. Status remains CODE_WRITTEN_NOT_TESTED.
