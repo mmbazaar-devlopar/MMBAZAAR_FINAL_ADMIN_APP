@@ -4199,3 +4199,38 @@ Build/test/compile/lint/audit/check/verification/runtime execution নিষি�
 - **Blockers / approvals:** Bulk operation history and export are creator-scoped. No bulk operation job deletion or mutation is exposed.
 - **Next single task:** Review remaining Own Business blueprint sections and the latest handoff, then continue the next dependency-ready Own Business feature epic before Supplier/Reseller scope. Do not run build/test/check/audit/verification.
 - **Validation:** No build, compile, test, lint, audit, check, verification, CI/workflow or runtime execution was performed. Status remains CODE_WRITTEN_NOT_TESTED.
+
+
+## 135. Own Finance statement dispute queue, assignment ও manual escalation
+
+- **Updated at:** 2026-12-31 17:22 +06:00 (Asia/Dhaka)
+- **Status:** CODE_WRITTEN_NOT_TESTED
+- **Phase/Epic:** P0 — Own Business / Finance / Blueprint statement reconciliation and dispute governance.
+- **Blueprint alignment:** Statement dispute/chargeback queue search, filters, pagination, assignment, priority, SLA target and escalation audit.
+- **Implemented in this batch:**
+  - Added a dedicated server-side statement dispute queue with query, status, dispute type, priority and SLA filters.
+  - Queue search covers dispute subject/description/type, dispute ID, import ID, statement row ID and linked collection ID.
+  - Added bounded offset pagination and total count with stable `opened_at DESC, dispute_id DESC` ordering.
+  - Added separate workflow metadata for assignment, priority, operator-defined SLA due timestamp, escalation level and optimistic version; original dispute case records and status events remain immutable.
+  - Assignment is restricted to assign-to-self until an authorized staff eligibility lookup exists.
+  - Added permission-checked workflow update RPC for assignment, priority, SLA target and manual escalation; resolved/rejected cases cannot be changed through this workflow.
+  - Added append-only workflow events with actor, reason and before/after snapshots.
+  - Added workflow detail RPC for event timeline retrieval.
+  - Android repository/domain/controller now expose queue pages and workflow snapshots/actions.
+  - Statement Import UI now has dedicated dispute work queue filters, search, load-more, assignment, priority, SLA target and manual escalation controls, plus workflow event timeline.
+  - Registered dispute queue, filters, pagination, self-assignment, SLA and escalation responsibilities in the Own Finance screen contract.
+- **Changed/created files:**
+  - `supabase/migrations/20261231450000_own_statement_dispute_queue_workflow.sql`
+  - `app/src/main/java/com/mmbazaar/admin/feature/ownbusiness/finance/domain/OwnExpense.kt`
+  - `app/src/main/java/com/mmbazaar/admin/feature/ownbusiness/finance/data/SupabaseOwnExpenseRepository.kt`
+  - `app/src/main/java/com/mmbazaar/admin/feature/ownbusiness/finance/presentation/OwnFinanceController.kt`
+  - `app/src/main/java/com/mmbazaar/admin/feature/ownbusiness/finance/presentation/OwnStatementImportView.kt`
+  - `app/src/main/java/com/mmbazaar/admin/OwnBusinessWorkspaceActivity.kt`
+  - `app/src/main/java/com/mmbazaar/admin/core/navigation/AdminScreenContractRegistry.kt`
+  - `docs/AGENT_PROGRESS_AND_HANDOFF_BN.md`
+- **Commits:** `7a88112e8c521cdc44517bd01db26550593995f9`, `9ca650af50716297dc5e8e686aef4986019c9e4c`, `2529ebef2cf35e184d9bcbfc3541cd54519fa5e8`, `7e4270442899b75c978774fe6ba450a0aab774a4`, `2907989dd6d887a95e39c64c39465f7f9d7ca5b9`, `a08d18bf7f3c1b479a69e2c641bea124031512e3`, `4561a9eab319456e5a77a40fc6e283a1a712b46b`, `50fafc403c1a3642f609630a6fc9c19e4952a0dc`, `193735367dbb498bc867aa54b735ca9ca29bde12`, `b55b9c2c0513146397057dc629e7229ab3127dc6`
+- **UI/UX status:** PARTIAL_UI_UX. Dispute queue and workflow controls are available from Statement Import; case status remains separate from settlement/payment mutation.
+- **Remaining work:** Evidence manifest/export bundle, multi-staff assignment, notification delivery and saved dispute queue presets. No settlement reversal, collection mutation or automatic escalation is performed.
+- **Blockers / approvals:** Assignment remains self-only. SLA due timestamps are operator-supplied; escalation is manual and requires a reason. Workflow actions do not change dispute case status or payment/settlement ledgers.
+- **Next single task:** Implement a dispute evidence export manifest with case events, linked evidence metadata, SHA-256 references and workflow audit; keep raw private files behind existing signed URL/download authorization and record export actor/reason. Do not run build/test/check/audit/verification.
+- **Validation:** No build, compile, test, lint, audit, check, verification, CI/workflow or runtime execution was performed. Status remains CODE_WRITTEN_NOT_TESTED.
