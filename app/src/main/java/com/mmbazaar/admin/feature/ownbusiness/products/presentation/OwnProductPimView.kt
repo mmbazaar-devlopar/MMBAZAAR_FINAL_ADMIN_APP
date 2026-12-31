@@ -34,6 +34,7 @@ class OwnProductPimView(
         fun onPreviewTemplateImpact(categoryId: String, requiredIds: List<String>)
         fun onLoadIncompleteProducts(categoryId: String, search: String, append: Boolean)
         fun onOpenIncompleteProduct(productId: String)
+        fun onBulkFillMissingAttribute(categoryId: String, attributeId: String, productIds: List<String>, value: String)
         fun onSaveMedia(value: OwnProductMedia)
         fun onUploadAsset(mediaId: String)
         fun onOpenAsset(assetId: String)
@@ -59,6 +60,9 @@ class OwnProductPimView(
     private val templateLifecycleActions = LinearLayout(context).apply { orientation = LinearLayout.VERTICAL }
     private val incompleteSearch = field("অসম্পূর্ণ পণ্য খুঁজুন")
     private val incompleteList = LinearLayout(context).apply { orientation = LinearLayout.VERTICAL }
+    private val bulkAttributeSpinner = Spinner(context)
+    private val bulkValueInput = field("একই মান দিয়ে নির্বাচিত পণ্যগুলো পূরণ করুন")
+    private val bulkResultView = LinearLayout(context).apply { orientation = LinearLayout.VERTICAL }
     private val completenessSummary = LinearLayout(context).apply { orientation = LinearLayout.VERTICAL }
     private val completenessHistoryView = LinearLayout(context).apply { orientation = LinearLayout.VERTICAL }
     private val templateImpactSummary = TextView(context)
@@ -82,6 +86,9 @@ class OwnProductPimView(
     private val selectedTemplateAttributeIds = linkedSetOf<String>()
     private var suppressTemplateCategoryChanges = false
     private var boundCategories: List<com.mmbazaar.admin.feature.ownbusiness.products.domain.OwnProductCategory> = emptyList()
+    private var boundBulkDefinitions: List<OwnProductAttributeDefinition> = emptyList()
+    private var selectedBulkAttributeId: String? = null
+    private val selectedIncompleteProductIds = linkedSetOf<String>()
 
     init {
         isFillViewport = true
@@ -115,6 +122,11 @@ class OwnProductPimView(
         content.addView(completenessHistoryView, spaced())
         content.addView(incompleteSearch, spaced())
         content.addView(button("অসম্পূর্ণ Own products দেখুন") { loadIncomplete(false) }, spaced())
+        content.addView(label("Bulk missing-field repair", 14f, AdminDesignTokens.light.textPrimary, true), spaced())
+        content.addView(bulkAttributeSpinner, spaced())
+        content.addView(bulkValueInput, spaced())
+        content.addView(button("নির্বাচিত পণ্যে একই মান প্রয়োগ") { bulkFill() }, spaced())
+        content.addView(bulkResultView, spaced())
         content.addView(incompleteList, spaced())
         content.addView(sectionTitle("২. Product attributes"), spaced())
         content.addView(label("প্রতিটি field-এর type ও required rule অনুযায়ী মান দিন। ফাঁকা optional value মুছে যাবে।", 13f, AdminDesignTokens.light.textSecondary))
@@ -126,6 +138,12 @@ class OwnProductPimView(
         listOf(mediaUrl, mediaType, mediaAlt, mediaSource, mediaRights, rightsReference, rightsExpiry, mediaOrder).forEach { content.addView(it, spaced()) }
         content.addView(button("Media metadata যোগ করুন") { saveMedia() }, spaced())
         content.addView(mediaList, spaced())
+        bulkAttributeSpinner.onItemSelectedListener = object : android.widget.AdapterView.OnItemSelectedListener {
+            override fun onNothingSelected(parent: android.widget.AdapterView<*>?) = Unit
+            override fun onItemSelected(parent: android.widget.AdapterView<*>?, view: View?, position: Int, id: Long) {
+                selectedBulkAttributeId = boundBulkDefinitions.getOrNull(position)?.id
+            }
+        }
         templateCategorySpinner.onItemSelectedListener = object : android.widget.AdapterView.OnItemSelectedListener {
             override fun onNothingSelected(parent: android.widget.AdapterView<*>?) = Unit
             override fun onItemSelected(parent: android.widget.AdapterView<*>?, view: View?, position: Int, id: Long) {
@@ -165,6 +183,25 @@ class OwnProductPimView(
         }
         status.setTextColor(if (state.error != null || state.permissionDenied) AdminDesignTokens.Status.error else AdminDesignTokens.light.textSecondary)
         content.isEnabled = !state.saving
+        boundBulkDefinitions = state.templateDefinitions
+        bulkAttributeSpinner.adapter = ArrayAdapter(
+            context, android.R.layout.simple_spinner_dropdown_item,
+            boundBulkDefinitions.map { "${it.displayName} • ${it.dataType}" }
+        )
+        selectedBulkAttributeId = boundBulkDefinitions.firstOrNull()?.id
+        bulkResultView.removeAllViews()
+        state.bulkResult?.let { result ->
+            bulkResultView.addView(label(
+                "Bulk result • Saved ${result.savedCount} • Conflict ${result.conflictCount} • Failed ${result.failedCount}",
+                12f, AdminDesignTokens.light.textPrimary, true
+            ))
+            result.rows.filter { it.status != "saved" }.forEach { row ->
+                bulkResultView.addView(label(
+                    "${row.productId}: ${row.status} • ${row.message.orEmpty()}",
+                    11f, AdminDesignTokens.Status.error
+                ), spaced())
+            }
+        }
         boundCategories = state.categories
         suppressTemplateCategoryChanges = true
         templateCategorySpinner.adapter = ArrayAdapter(
@@ -251,6 +288,15 @@ class OwnProductPimView(
             else -> {
                 state.incompleteProducts.forEach { product ->
                     val row = LinearLayout(context).apply { orientation = LinearLayout.VERTICAL }
+                    val select = CheckBox(context).apply {
+                        text = "Bulk repair select"
+                        isChecked = product.productId in selectedIncompleteProductIds
+                        setOnCheckedChangeListener { _, checked ->
+                            if (checked) selectedIncompleteProductIds.add(product.productId)
+                            else selectedIncompleteProductIds.remove(product.productId)
+                        }
+                    }
+                    row.addView(select)
                     row.addView(label(
                         "${product.title} • ${product.completenessPercent}% • ${product.completedCount}/${product.requiredCount} • Missing: ${product.missingAttributeIds.joinToString()}",
                         12f, AdminDesignTokens.light.textPrimary
@@ -396,7 +442,20 @@ class OwnProductPimView(
         actions.onPreviewTemplateImpact(category, selectedTemplateAttributeIds.toList())
     }
 
+    private fun bulkFill() {
+        val category = templateCategoryId.text.toString().trim()
+        val attributeId = selectedBulkAttributeId
+        if (category.isBlank() || attributeId.isNullOrBlank() || selectedIncompleteProductIds.isEmpty()) {
+            status.text = "Category, attribute এবং অন্তত একটি product নির্বাচন করুন।"
+            return
+        }
+        actions.onBulkFillMissingAttribute(
+            category, attributeId, selectedIncompleteProductIds.toList(), bulkValueInput.text.toString()
+        )
+    }
+
     private fun loadIncomplete(append: Boolean) {
+        if (!append) selectedIncompleteProductIds.clear()
         val category = templateCategoryId.text.toString().trim()
         if (category.isBlank()) {
             status.text = "Category নির্বাচন করুন।"
