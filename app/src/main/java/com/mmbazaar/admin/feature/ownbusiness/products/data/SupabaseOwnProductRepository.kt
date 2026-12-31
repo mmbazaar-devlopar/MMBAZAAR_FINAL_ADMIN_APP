@@ -15,6 +15,7 @@ import com.mmbazaar.admin.feature.ownbusiness.products.domain.OwnProductAttribut
 import com.mmbazaar.admin.feature.ownbusiness.products.domain.OwnProductMedia
 import com.mmbazaar.admin.feature.ownbusiness.products.domain.OwnProductMediaAssetUploadResult
 import com.mmbazaar.admin.feature.ownbusiness.products.domain.OwnProductMediaAsset
+import com.mmbazaar.admin.feature.ownbusiness.products.domain.OwnProductMediaScanEvent
 import com.mmbazaar.admin.feature.ownbusiness.products.domain.OwnProductPimSnapshot
 import com.mmbazaar.admin.feature.ownbusiness.products.domain.OwnProductPimPolicy
 import org.json.JSONArray
@@ -228,7 +229,26 @@ class SupabaseOwnProductRepository(
                 ))
             }
         }
-        return OwnProductPimSnapshot(definitions, values, media, assets)
+        val scanResponse = gateway.executeAuthenticated(AuthenticatedSupabaseRequest(
+            method = "POST", pathAndQuery = LIST_OWN_PRODUCT_MEDIA_SCAN_EVENTS_RPC_PATH,
+            body = org.json.JSONObject().put("p_product_id", productId).toString()
+        ))
+        requireSuccess(scanResponse.statusCode)
+        val scanRows = JSONArray(scanResponse.body)
+        val scanEvents = buildList {
+            for (i in 0 until scanRows.length()) {
+                val row = scanRows.getJSONObject(i)
+                add(OwnProductMediaScanEvent(
+                    assetId = row.optString("asset_id"), productId = row.optString("product_id"),
+                    scannerJobId = row.optString("scanner_job_id"), scannerProvider = row.optString("scanner_provider"),
+                    scannerVersion = if (row.isNull("scanner_version")) null else row.optString("scanner_version"),
+                    sha256 = row.optString("file_sha256"), verdict = row.optString("verdict"),
+                    detailCode = if (row.isNull("detail_code")) null else row.optString("detail_code"),
+                    occurredAt = row.optString("occurred_at")
+                ))
+            }
+        }
+        return OwnProductPimSnapshot(definitions, values, media, assets, scanEvents)
     }
 
     override suspend fun saveAttributeDefinition(
@@ -443,6 +463,7 @@ class SupabaseOwnProductRepository(
         const val SAVE_OWN_PIM_VALUES_RPC_PATH = "/rest/v1/rpc/admin_save_own_pim_values"
         const val LIST_OWN_PRODUCT_MEDIA_RPC_PATH = "/rest/v1/rpc/admin_list_own_product_media"
         const val LIST_OWN_PRODUCT_MEDIA_ASSETS_RPC_PATH = "/rest/v1/rpc/admin_list_own_product_media_assets"
+        const val LIST_OWN_PRODUCT_MEDIA_SCAN_EVENTS_RPC_PATH = "/rest/v1/rpc/admin_list_own_product_media_scan_events"
         const val SAVE_OWN_PRODUCT_MEDIA_RPC_PATH = "/rest/v1/rpc/admin_save_own_product_media"
         const val OWN_PRODUCT_MEDIA_UPLOAD_FUNCTION_PATH = "/functions/v1/own-product-media-upload"
         const val MAX_MEDIA_ASSET_BYTES = 25 * 1024 * 1024
