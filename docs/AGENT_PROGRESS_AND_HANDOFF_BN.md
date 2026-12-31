@@ -2819,3 +2819,24 @@ Blueprint-এ থাকা অন্য feature-ও বাধ্যতামূ�
 - **Remaining/blockers:** Supplier payable subledger/finance integration after invoice approval; vendor archive/reactivation and richer terms history; supplier return/replacement and debit/credit note; invoice evidence upload and review trail; RFQ expiry/reminder; procurement cost allocation and landed-cost policy; bulk requisition/PO operations; bilingual resource-backed copy, responsive/tablet refinement, typed error mapping and accessibility pass. Invoice approval currently does not post payment or a full double-entry accounting journal.
 - **Next single task:** Implement the Own Business supplier payable subledger and link approved supplier invoices to an immutable, idempotent payable fact with vendor/invoice snapshots, due-date aging and finance-only access; do not execute actual payment or invent a bank transfer.
 - **Validation:** No build, compile, test, lint, audit, check, verification, workflow or runtime execution was performed. Status remains CODE_WRITTEN_NOT_TESTED.
+
+
+## 91. Own Business supplier payable subledger and invoice approval integration
+
+- **Status:** CODE_WRITTEN_NOT_TESTED
+- **Timestamp:** 2026-12-31 (Asia/Dhaka)
+- **Phase/Epic:** P0/P1 — Own Business Finance & Procurement.
+- **কাজ:** Approved Own supplier invoice-এর জন্য dedicated Own-only supplier payable subledger যোগ হয়েছে। Invoice approval এবং payable creation একই database transaction-এ হয়; invoice ID unique key হওয়ায় retry-তে duplicate payable হয় না। Vendor name, invoice number, amount ও due date payable row-তে snapshot করা হয়। Initial invoice-approved event append-only event table-এ লেখা হয়। Finance permission ছাড়া payable list/detail পড়া যায় না; Android procurement controller/view-তে Finance permission-guarded payable summary ও overdue-day projection দেখানো হয়। কোনো payment transfer বা paid status auto-set করা হয়নি।
+- **Changed/created files:**
+  - supabase/migrations/20261231135000_own_supplier_payable_subledger.sql
+  - app/src/main/java/com/mmbazaar/admin/feature/ownbusiness/purchases/domain/OwnProcurementContracts.kt
+  - app/src/main/java/com/mmbazaar/admin/feature/ownbusiness/purchases/data/SupabaseOwnProcurementRepository.kt
+  - app/src/main/java/com/mmbazaar/admin/feature/ownbusiness/purchases/presentation/OwnProcurementController.kt
+  - app/src/main/java/com/mmbazaar/admin/feature/ownbusiness/purchases/presentation/OwnProcurementView.kt
+  - docs/AGENT_PROGRESS_AND_HANDOFF_BN.md
+- **Commits:** 1a923375dd38260d1806e05039249fcb4655684f; 839d2f969abaac51d99e22db0d0cf7c56e0ee208; 27e22d1dfaafbbabd0a7cef5de1ac8db869786e2; b1519d486f78666a5d727d7ee612f8b40d42e86a; bfd56e4226cf898e379aed856512656478a0f7e4; 8bf380ae94faeb6bd3b62a2f01e0d3fe3b4f7813.
+- **Do-not-repeat additions:** Do not recreate Own supplier payable tables, invoice approval posting logic, idempotent invoice-to-payable link, payable list RPC or Android payable read model.
+- **Screen/action traceability:** Procurement invoice review action now posts one payable fact when approved. Procurement Control Center shows payable amount, outstanding amount, due/overdue age; read denied state is distinct for users without finance permission.
+- **Remaining/blockers:** Payable event detail/history drill-down; finance payment recording only after an authorized, audited payment workflow is designed; partial payment allocation, credit/debit note and reversal; aging buckets/statement/export; integrate payable summary into the dedicated Own Finance screen rather than Procurement summary; full accounting COA/journal posting is still separate and not claimed complete.
+- **Next single task:** Continue Own Finance by adding the payable ledger and event history to the Finance destination with safe read/detail UX, then implement payment recording as an append-only, idempotent finance-authorized event with remaining-balance concurrency guard. Do not initiate an actual bank/mobile-wallet transfer.
+- **Validation:** No build, compile, test, lint, audit, check, verification, workflow or runtime execution was performed. Status remains CODE_WRITTEN_NOT_TESTED.
