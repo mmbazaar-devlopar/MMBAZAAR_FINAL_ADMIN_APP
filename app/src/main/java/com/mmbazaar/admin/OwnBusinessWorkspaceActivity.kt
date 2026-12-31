@@ -420,6 +420,15 @@ class OwnBusinessWorkspaceActivity : ScopedPreferencesActivity() {
                 productPimController.previewTemplateImpact(categoryId, requiredIds)
             override fun onLoadIncompleteProducts(categoryId: String, search: String, append: Boolean) =
                 productPimController.loadIncompleteProducts(categoryId, search, append)
+            override fun onOpenIncompleteProduct(productId: String) {
+                val product = productController.state.value.products.firstOrNull { it.id == productId }
+                if (product == null) {
+                    notice.text = "পণ্যটি catalogue list-এ পাওয়া যায়নি। Product list refresh করুন।"
+                    return
+                }
+                showProducts()
+                productController.edit(product)
+            }
             override fun onSaveMedia(value: OwnProductMedia) =
                 productPimController.saveMedia(value)
             override fun onOpenAsset(assetId: String) {
