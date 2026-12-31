@@ -602,12 +602,12 @@
     <string name="own_inventory_reconciliation_loading">স্টক সমন্বয় তথ্য লোড হচ্ছে…</string>
     <string name="own_inventory_reconciliation_failed">সমন্বয় প্রতিবেদন লোড করা যায়নি: %1$s</string>
     <string name="own_inventory_reconciliation_not_loaded">সমন্বয় প্রতিবেদন এখনো লোড হয়নি।</string>
-    <string name="own_inventory_reconciliation_summary">পণ্য: %1$d • সমন্বয় অ্যাঙ্কর মিলে: %2$d • স্টক অমিল: %3$d • অ্যাঙ্কর নেই: %4$d • অ্যাঙ্করের পর ক্রয়: %5$d • প্রারম্ভিক ব্যালেন্স অযাচাইকৃত: %6$d</string>
+    <string name="own_inventory_reconciliation_summary">পণ্য: %1$d • অ্যাঙ্কর মিলে: %2$d • স্টক অমিল: %3$d • অ্যাঙ্কর নেই: %4$d • অ্যাঙ্করের পর ক্রয়: %5$d • GRN লেজার লিংক নেই: %6$d পণ্য / %7$d লাইন • প্রারম্ভিক ব্যালেন্স অযাচাইকৃত: %8$d</string>
     <string name="own_inventory_reconciliation_status_match">সর্বশেষ সমন্বয় স্টক বর্তমান স্টকের সঙ্গে মেলে</string>
     <string name="own_inventory_reconciliation_status_mismatch">সর্বশেষ সমন্বয় স্টক ও বর্তমান স্টকে অমিল</string>
     <string name="own_inventory_reconciliation_status_no_anchor">কোনো স্টক সমন্বয় অ্যাঙ্কর নেই</string>
     <string name="own_inventory_reconciliation_status_purchase_after">সর্বশেষ সমন্বয়ের পরে ক্রয় আছে; তুলনা অনির্ণীত</string>
-    <string name="own_inventory_reconciliation_product_detail">বর্তমান স্টক: %1$d • সর্বশেষ সমন্বয় স্টক: %2$s • সমন্বয়: %3$d • ক্রয়: %4$d</string>
+    <string name="own_inventory_reconciliation_product_detail">বর্তমান স্টক: %1$d • সর্বশেষ সমন্বয় স্টক: %2$s • সমন্বয়: %3$d • ক্রয়: %4$d • গ্রহণ করা GRN লাইন: %5$d • লেজার লিংক নেই: %6$d</string>
     <string name="own_inventory_reconciliation_opening_unverified">প্রারম্ভিক ব্যালেন্স অযাচাইকৃত; এটি সম্পূর্ণ লেজার সমন্বয়ের প্রমাণ নয়।</string>
 
     <string name="own_inventory_search_hint">পণ্যের নাম দিয়ে খুঁজুন</string>
@@ -2241,3 +2241,4 @@ SLA: %5$s • Escalation L%6$d • সংস্করণ %7$d
 
     <string name="own_reports_cleanup_alerts_stale">অ্যালার্ট তালিকাটি পুরোনো হতে পারে। সর্বশেষ acknowledgement ও alert অবস্থা পেতে বর্তমান ফিল্টার দিয়ে আবার রিফ্রেশ করুন।</string>
 </resources>
+    <string name="own_inventory_reconciliation_status_unlinked_grn">গ্রহণ করা GRN লাইনের সঙ্গে inventory purchase ledger link অনুপস্থিত</string>
