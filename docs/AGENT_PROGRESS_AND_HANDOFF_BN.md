@@ -6731,3 +6731,26 @@ Build/test/compile/lint/audit/check/verification/runtime execution নিষি�
   - Progress handoff commit: pending.
 - **Known limitations:** Evidence is limited to persisted supplier_invoice_items.purchase_order_item_id and goods_receipt_items.purchase_order_item_id links. It does not allocate invoice-level freight/tax across lines, infer missing historical links, or compare invoice tax/freight with PO charges. The migration has not been applied. No build, compile, test, lint, migration execution, database query, audit, check, verification, CI/workflow or runtime operation was performed, as required by PROJECT_GUIDE.md.
 - **Next single task:** Inspect the invoice review/approval RPC and approved invoice-to-payable creation contract for whether the three-way evidence is re-evaluated atomically at approval time; add a server-side approval-time guard against stale or changed PO/GRN evidence without changing existing dispute semantics or payable snapshots.
+
+## 224. Own Supplier Invoice approval-time reconciliation guard
+
+- **Updated at:** 2027-01-01 04:10 +06:00 (Asia/Dhaka)
+- **Status:** CODE_WRITTEN_NOT_TESTED
+- **Phase/Epic:** P1 — Own Business / Procurement / Supplier Invoice Approval Integrity.
+- **Blueprint alignment:** Own-only procurement ownership; Finance-only invoice approval; source-backed PO/GRN evidence; explicit variance override; immutable payable snapshot and existing dispute lifecycle.
+- **Implemented in this batch:**
+  - Replaced the existing Finance-authorized invoice review RPC without changing its public signature or the dispute decision contract.
+  - Before approval, the RPC locks the linked PO and its GRN headers, then re-reads persisted invoice lines, PO-item links, accepted GRN quantities and unit costs within the approval transaction.
+  - Missing or inconsistent PO links, invoice quantity differing from PO ordered quantity or accepted GRN quantity, and unit-cost variance are treated as current evidence mismatch.
+  - A previously `matched` invoice is blocked when approval-time evidence no longer matches; the error includes line-level evidence so the caller can refresh the read-only reconciliation.
+  - Existing `variance` approval remains possible only with an explicit Finance reason. The audit event records that evidence was rechecked and whether approval used matched evidence or the existing variance override.
+  - The dispute path remains unchanged. No payable, payment, stock or accounting journal record is created or modified by this guard.
+- **Changed files:**
+  - `supabase/migrations/20270101160000_own_supplier_invoice_approval_reconciliation_guard.sql`
+  - `docs/AGENT_PROGRESS_AND_HANDOFF_BN.md`
+- **Commit SHAs:**
+  - Approval-time reconciliation guard: `148ec06569993557718204322657b21dc0d5bbcc`
+  - Progress handoff commit: pending.
+- **Known limitations:** The migration has not been applied. The approval guard enforces exact equality between invoice quantity, PO ordered quantity and accepted GRN quantity, matching the existing three-way evidence projection. An explicit variance override remains available by design. No build, compile, test, lint, migration execution, database query, audit, check, verification, CI/workflow or runtime operation was performed, as required by PROJECT_GUIDE.md.
+- **UI/action traceability:** Own Business → Purchases/Procurement → Supplier Invoices → Review/Approve. The existing review action receives a stable database exception if matched evidence became stale; the invoice detail's read-only PO/GRN evidence remains the source for reconciliation.
+- **Next single task:** Inspect the existing invoice review presentation state and repository error mapping so approval-time stale-evidence errors are surfaced as an actionable refresh/reconciliation state, without weakening the server-side guard or changing the explicit variance override.
