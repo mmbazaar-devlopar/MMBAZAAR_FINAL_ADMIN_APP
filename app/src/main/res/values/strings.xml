@@ -2342,4 +2342,13 @@ Actor: %4$s</string>
     <string name="own_procurement_ui_invoice_snapshot_current_values">Current invoice: %1$s • Vendor: %2$s • Total: ৳ %3$s • Due: %4$s • Status: %5$s</string>
     <string name="own_procurement_ui_invoice_snapshot_invoice_date">Invoice date: %1$s</string>
     <string name="own_procurement_ui_invoice_snapshot_unavailable">The linked source invoice could not be resolved.</string>
+    <string name="own_procurement_ui_invoice_three_way_title">Three-way match evidence</string>
+    <string name="own_procurement_ui_invoice_three_way_unavailable">No persisted invoice-to-PO line evidence is available.</string>
+    <string name="own_procurement_ui_invoice_three_way_matched">Matched against PO and accepted GRN quantities and PO unit cost.</string>
+    <string name="own_procurement_ui_invoice_three_way_exceeds_receipt">Invoice quantity exceeds accepted GRN quantity.</string>
+    <string name="own_procurement_ui_invoice_three_way_po_quantity">Invoice quantity differs from PO ordered quantity.</string>
+    <string name="own_procurement_ui_invoice_three_way_unit_cost">Invoice unit cost differs from PO unit cost.</string>
+    <string name="own_procurement_ui_invoice_three_way_missing_po">Persisted PO line link is unavailable or inconsistent.</string>
+    <string name="own_procurement_ui_invoice_three_way_line">%1$s • Invoice qty: %2$d • PO qty: %3$s • Accepted: %4$d • Invoice cost: %5$s • PO cost: %6$s</string>
+    <string name="own_procurement_ui_invoice_three_way_receipt">GRN %1$s • Received: %2$d • Accepted: %3$d • Inspection: %4$s</string>
 </resources>
