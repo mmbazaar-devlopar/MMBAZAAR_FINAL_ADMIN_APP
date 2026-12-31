@@ -1898,4 +1898,47 @@ SLA: %5$s • Escalation L%6$d • v%7$d
     <string name="own_procurement_ui_error_invoice_detail">Could not load invoice detail.</string>
     <string name="own_procurement_ui_error_operation">Procurement operation could not be completed.</string>
     <string name="own_procurement_ui_success_quote_awarded">Quotation awarded and PO created.</string>
+    <string name="settings_definition_own_profile_legal_name_name">Legal business name</string>
+    <string name="settings_definition_own_profile_legal_name_description">Registered legal name, when different from the display name.</string>
+    <string name="settings_definition_own_profile_support_email_name">Support email</string>
+    <string name="settings_definition_own_profile_support_email_description">Customer-facing support email. No outbound email is sent by saving this setting.</string>
+    <string name="settings_definition_own_profile_support_phone_name">Support phone</string>
+    <string name="settings_definition_own_profile_support_phone_description">Customer-facing support phone number.</string>
+    <string name="settings_definition_own_profile_address_name">Business address</string>
+    <string name="settings_definition_own_profile_address_description">Own Business address displayed in authorized business surfaces.</string>
+    <string name="settings_definition_own_profile_website_name">Website URL</string>
+    <string name="settings_definition_own_profile_website_description">HTTPS website URL. This does not change Parent-owned official brand channel settings.</string>
+    <string name="own_profile_loading">Loading Own Business profile…</string>
+    <string name="own_profile_unavailable">Own Business profile settings are unavailable.</string>
+    <string name="own_profile_reload">Reload profile</string>
+    <string name="own_profile_current">Current Own Business profile</string>
+    <string name="own_profile_display_name_hint">Display name (2–120 characters)</string>
+    <string name="own_profile_legal_name_hint">Legal business name (optional)</string>
+    <string name="own_profile_support_email_hint">Support email (optional)</string>
+    <string name="own_profile_support_phone_hint">Support phone (optional)</string>
+    <string name="own_profile_address_hint">Business address (optional)</string>
+    <string name="own_profile_website_hint">HTTPS website URL (optional)</string>
+    <string name="own_profile_reason_hint">Reason for profile change (3–500 characters)</string>
+    <string name="own_profile_save">Save Own Business profile</string>
+    <string name="own_profile_saving">Saving profile…</string>
+    <string name="own_profile_saved">Own Business profile settings saved.</string>
+    <string name="own_profile_save_denied">You do not have permission to manage Own Business profile settings.</string>
+    <string name="own_profile_display_required">Enter a display name between 2 and 120 characters.</string>
+    <string name="own_profile_email_invalid">Enter a valid support email address.</string>
+    <string name="own_profile_phone_invalid">Enter a valid support phone number.</string>
+    <string name="own_profile_website_invalid">Website must be a valid HTTPS URL.</string>
+    <string name="own_profile_reason_required">Enter a reason between 3 and 500 characters.</string>
+    <string name="own_profile_history">Immutable profile change history</string>
+    <string name="own_profile_no_history">No profile changes have been recorded yet.</string>
+    <string name="own_profile_version">Profile version %1$d • Updated %2$s</string>
+    <string name="own_profile_history_event">Version %1$d • %2$s
+Reason: %3$s
+Actor: %4$s</string>
+    <string name="own_profile_refresh">Refresh profile and history</string>
+    <string name="own_profile_scope_notice">Own Business profile is isolated from Parent, Supplier and Reseller business profiles.</string>
+    <string name="own_profile_legal_name">Legal name</string>
+    <string name="own_profile_support_email">Support email</string>
+    <string name="own_profile_support_phone">Support phone</string>
+    <string name="own_profile_address">Business address</string>
+    <string name="own_profile_website">Website</string>
 </resources>
