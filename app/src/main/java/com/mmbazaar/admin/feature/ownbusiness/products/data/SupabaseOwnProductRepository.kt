@@ -747,7 +747,9 @@ class SupabaseOwnProductRepository(
                     identityCandidateProductIds = buildList {
                         val candidates = row.optJSONArray("identity_candidate_product_ids") ?: JSONArray()
                         for (j in 0 until candidates.length()) add(candidates.optString(j))
-                    }
+                    },
+                    compensationStatus = row.optString("compensation_status", "not_applicable"),
+                    compensatedAt = if (row.isNull("compensated_at")) null else row.optString("compensated_at")
                 ))
             }
         }
