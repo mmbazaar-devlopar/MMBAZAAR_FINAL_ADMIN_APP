@@ -40,6 +40,16 @@ create table if not exists public.own_product_attribute_history (
   occurred_at timestamptz not null default now()
 );
 
+create table if not exists public.own_product_attribute_definition_history (
+  id bigint generated always as identity primary key,
+  attribute_id text not null references public.own_product_attribute_definitions(id) on delete restrict,
+  before_state jsonb,
+  after_state jsonb not null,
+  version integer not null,
+  actor_id uuid not null default auth.uid(),
+  occurred_at timestamptz not null default now()
+);
+
 create table if not exists public.own_product_media (
   id text primary key default gen_random_uuid()::text,
   product_id text not null references public.products(id) on delete restrict,
@@ -63,6 +73,41 @@ create table if not exists public.own_product_media (
 create index if not exists own_product_media_product_sort_idx
   on public.own_product_media(product_id, is_active, sort_order, created_at);
 
+create table if not exists public.own_product_media_history (
+  id bigint generated always as identity primary key,
+  media_id text not null references public.own_product_media(id) on delete restrict,
+  product_id text not null references public.products(id) on delete restrict,
+  before_state jsonb,
+  after_state jsonb not null,
+  version integer not null,
+  actor_id uuid not null default auth.uid(),
+  occurred_at timestamptz not null default now()
+);
+create index if not exists own_product_media_history_media_idx
+  on public.own_product_media_history(media_id, occurred_at desc);
+
+create or replace function private.own_pim_history_trigger()
+returns trigger language plpgsql security definer
+set search_path=pg_catalog,public,private,pg_temp
+as $
+begin
+  if tg_table_name='own_product_attribute_definitions' then
+    insert into public.own_product_attribute_definition_history(attribute_id,before_state,after_state,version)
+    values(new.id,case when tg_op='INSERT' then null else to_jsonb(old) end,to_jsonb(new),new.version);
+  else
+    insert into public.own_product_media_history(media_id,product_id,before_state,after_state,version)
+    values(new.id,new.product_id,case when tg_op='INSERT' then null else to_jsonb(old) end,to_jsonb(new),new.version);
+  end if;
+  return new;
+end $;
+
+drop trigger if exists own_pim_attribute_history_write on public.own_product_attribute_definitions;
+create trigger own_pim_attribute_history_write after insert or update
+on public.own_product_attribute_definitions for each row execute function private.own_pim_history_trigger();
+drop trigger if exists own_pim_media_history_write on public.own_product_media;
+create trigger own_pim_media_history_write after insert or update
+on public.own_product_media for each row execute function private.own_pim_history_trigger();
+
 create or replace function private.own_pim_product_allowed(p_product_id text)
 returns boolean language sql stable security definer
 set search_path = pg_catalog, public, private, pg_temp
@@ -74,10 +119,14 @@ alter table public.own_product_attribute_definitions enable row level security;
 alter table public.own_product_attribute_values enable row level security;
 alter table public.own_product_attribute_history enable row level security;
 alter table public.own_product_media enable row level security;
+alter table public.own_product_attribute_definition_history enable row level security;
+alter table public.own_product_media_history enable row level security;
 revoke all on public.own_product_attribute_definitions, public.own_product_attribute_values,
-  public.own_product_attribute_history, public.own_product_media from public, anon, authenticated;
+  public.own_product_attribute_history, public.own_product_media,
+  public.own_product_attribute_definition_history, public.own_product_media_history from public, anon, authenticated;
 grant select on public.own_product_attribute_definitions, public.own_product_attribute_values,
-  public.own_product_attribute_history, public.own_product_media to authenticated;
+  public.own_product_attribute_history, public.own_product_media,
+  public.own_product_attribute_definition_history, public.own_product_media_history to authenticated;
 
 drop policy if exists own_pim_definitions_read on public.own_product_attribute_definitions;
 create policy own_pim_definitions_read on public.own_product_attribute_definitions
@@ -87,6 +136,12 @@ create policy own_pim_values_read on public.own_product_attribute_values
 for select to authenticated using (private.own_pim_product_allowed(product_id));
 drop policy if exists own_pim_history_read on public.own_product_attribute_history;
 create policy own_pim_history_read on public.own_product_attribute_history
+for select to authenticated using (private.own_pim_product_allowed(product_id));
+drop policy if exists own_pim_attribute_definition_history_read on public.own_product_attribute_definition_history;
+create policy own_pim_attribute_definition_history_read on public.own_product_attribute_definition_history
+for select to authenticated using (private.can_manage_products());
+drop policy if exists own_pim_media_history_read on public.own_product_media_history;
+create policy own_pim_media_history_read on public.own_product_media_history
 for select to authenticated using (private.own_pim_product_allowed(product_id));
 drop policy if exists own_pim_media_read on public.own_product_media;
 create policy own_pim_media_read on public.own_product_media
@@ -277,7 +332,7 @@ create or replace function public.admin_save_own_product_media(
 ) returns jsonb language sql security invoker set search_path=public,private,pg_temp
 as $$ select private.admin_save_own_product_media($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12) $$;
 
-revoke all on function private.own_pim_product_allowed(text),
+revoke all on function private.own_pim_history_trigger(), private.own_pim_product_allowed(text),
  private.admin_list_own_pim_attributes(text),
  private.admin_save_own_pim_attribute(text,text,text,text,text,jsonb,boolean,integer,integer),
  private.admin_save_own_pim_values(text,jsonb),
