@@ -10,6 +10,7 @@ import com.mmbazaar.admin.feature.ownbusiness.products.domain.OwnProductAttribut
 import com.mmbazaar.admin.feature.ownbusiness.products.domain.OwnProductCategory
 import com.mmbazaar.admin.feature.ownbusiness.products.domain.OwnProductPimTemplateImpact
 import com.mmbazaar.admin.feature.ownbusiness.products.domain.OwnProductPimIncompleteProduct
+import com.mmbazaar.admin.feature.ownbusiness.products.domain.OwnProductPimBulkResult
 import com.mmbazaar.admin.feature.ownbusiness.products.domain.OwnProductPimPolicy
 import com.mmbazaar.admin.feature.ownbusiness.products.domain.OwnProductRepository
 import kotlinx.coroutines.CancellationException
@@ -39,7 +40,8 @@ data class OwnProductPimState(
     val loadingIncomplete: Boolean = false,
     val incompleteError: String? = null,
     val incompleteOffset: Int = 0,
-    val incompleteHasMore: Boolean = false
+    val incompleteHasMore: Boolean = false,
+    val bulkResult: OwnProductPimBulkResult? = null
 )
 
 class OwnProductPimController(
@@ -123,6 +125,34 @@ class OwnProductPimController(
                 mutableState.value = mutableState.value.copy(templateImpact = impact, error = null)
             } catch (failure: Exception) {
                 mutableState.value = mutableState.value.copy(error = failure.message ?: "Template impact preview পাওয়া যায়নি।")
+            }
+        }
+    }
+
+    fun bulkFillMissingAttribute(
+        categoryId: String,
+        attributeId: String,
+        productIds: List<String>,
+        value: String
+    ) {
+        if (mutableState.value.saving) return
+        val productId = mutableState.value.productId ?: return
+        mutableState.value = mutableState.value.copy(saving = true, error = null, bulkResult = null)
+        scope.launch {
+            try {
+                val result = repository.bulkFillMissingAttribute(categoryId, attributeId, productIds, value)
+                val snapshot = repository.fetchPimSnapshot(productId)
+                mutableState.value = mutableState.value.copy(
+                    snapshot = snapshot, saving = false, bulkResult = result,
+                    message = "Bulk fill: ${result.savedCount} saved, ${result.conflictCount} conflict, ${result.failedCount} failed."
+                )
+            } catch (cancelled: CancellationException) {
+                mutableState.value = mutableState.value.copy(saving = false)
+                throw cancelled
+            } catch (failure: Exception) {
+                mutableState.value = mutableState.value.copy(
+                    saving = false, error = failure.message ?: "Bulk repair failed."
+                )
             }
         }
     }
