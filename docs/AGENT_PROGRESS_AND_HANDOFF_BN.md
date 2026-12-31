@@ -4476,3 +4476,31 @@ Build/test/compile/lint/audit/check/verification/runtime execution নিষি�
 - **Blockers / approvals:** The operator must reselect the same CSV and re-enter the same provider/account/channel metadata after process death. Only the idempotency identity is persisted.
 - **Next single task:** Review remaining Own Business P0/P1 backlog and Master Blueprint acceptance criteria. Prioritize policy-safe read-only or evidence-backed improvements; external payment/courier callbacks and automatic settlement remain blocked by provider credentials/contracts. Do not run build/test/check/audit/verification.
 - **Validation:** No build, compile, test, lint, audit, check, verification, CI/workflow or runtime execution was performed. Status remains CODE_WRITTEN_NOT_TESTED.
+
+
+## 144. Own Finance statement post-settlement allocation projection
+
+- **Updated at:** 2026-12-31 17:22 +06:00 (Asia/Dhaka)
+- **Status:** CODE_WRITTEN_NOT_TESTED
+- **Phase/Epic:** P0 — Own Business / Finance / statement reconciliation.
+- **Blueprint alignment:** Statement row review, explicit settlement allocation and post-settlement reconciliation visibility.
+- **Implemented in this batch:**
+  - Updated the finance-only statement import detail projection while preserving the existing collision-resolution/canonical-row logic.
+  - Candidate collection remaining amount is now dynamically recalculated from actual collection amount minus immutable settlement item allocations.
+  - Each candidate row now includes total settlement allocated amount, current remaining amount, settlement status (unsettled, partially settled, settled, or not applicable) and settlement batch IDs.
+  - Repository/domain mapping exposes the new settlement projection fields.
+  - Statement review UI displays settlement allocation status and batch IDs beside each candidate.
+  - Fully settled or zero-remaining candidates are no longer offered for a new allocation selection; partial balances remain selectable only up to the live remaining amount.
+  - No source statement row or settlement item is mutated by the projection; the existing explicit settlement RPC remains authoritative.
+- **Changed/created files:**
+  - `supabase/migrations/20261231520000_own_statement_post_settlement_projection.sql`
+  - `app/src/main/java/com/mmbazaar/admin/feature/ownbusiness/finance/domain/OwnExpense.kt`
+  - `app/src/main/java/com/mmbazaar/admin/feature/ownbusiness/finance/data/SupabaseOwnExpenseRepository.kt`
+  - `app/src/main/java/com/mmbazaar/admin/feature/ownbusiness/finance/presentation/OwnStatementImportView.kt`
+  - `docs/AGENT_PROGRESS_AND_HANDOFF_BN.md`
+- **Commits:** `fbbcc4df79064872fbc9529e8c2a7dbf456490aa`, `8bec9290a8fbc482d52f13f88cee89f33a415069`, `6cba213aa8bf2021458877577989ef8458887b02`, `aa7c2103270ce84c30092b924d59bb030f6092d2`
+- **UI/UX status:** PARTIAL_UI_UX. Statement review now reflects actual allocations and blocks fully settled candidates from being selected again.
+- **Remaining work:** Statement source evidence storage and raw file retention policy; explicit import retry affordance; multi-provider parser schemas; statement export history; reversal and settlement dispute compensation remain.
+- **Blockers / approvals:** No bank/mobile provider callback or fee schedule is inferred. A candidate row is not a settlement; only immutable actual settlement allocations affect this projection.
+- **Next single task:** Continue Own Business P0/P1 work by adding statement import source-file evidence storage with private bucket, checksum, metadata and audit, while keeping CSV parser output and source rows immutable. Do not run build/test/check/audit/verification.
+- **Validation:** No build, compile, test, lint, audit, check, verification, CI/workflow or runtime execution was performed. Status remains CODE_WRITTEN_NOT_TESTED.
