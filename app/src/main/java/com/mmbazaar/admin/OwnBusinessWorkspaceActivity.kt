@@ -724,6 +724,9 @@ class OwnBusinessWorkspaceActivity : ScopedPreferencesActivity() {
             override fun deleteSavedOrderView(viewId: String) = ordersController.deleteSavedOrderView(viewId)
             override fun applySavedOrderView(view: com.mmbazaar.admin.feature.ownbusiness.orders.domain.OwnOrderSavedView) =
                 ordersController.applySavedOrderView(view)
+            override fun loadDeliveryExceptions(query: String, outcome: String) =
+                ordersController.loadDeliveryExceptions(query, outcome)
+            override fun loadMoreDeliveryExceptions() = ordersController.loadMoreDeliveryExceptions()
         }, canConsumeStock = allowed(AdminAction.MANAGE_PRODUCTS),
             canCreateOrder = allowed(AdminAction.MANAGE_PRODUCTS))
         ordersView = view
