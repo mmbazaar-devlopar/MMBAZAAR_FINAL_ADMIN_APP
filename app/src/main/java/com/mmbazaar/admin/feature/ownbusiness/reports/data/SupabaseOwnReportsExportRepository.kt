@@ -5,6 +5,7 @@ import com.mmbazaar.admin.core.auth.AuthenticatedSupabaseRestGateway
 import com.mmbazaar.admin.core.auth.SupabaseHttpException
 import com.mmbazaar.admin.feature.ownbusiness.reports.domain.OwnReportsExportAudit
 import com.mmbazaar.admin.feature.ownbusiness.reports.domain.OwnReportsExportDeliveryAudit
+import com.mmbazaar.admin.feature.ownbusiness.reports.domain.OwnReportsExportCleanupAudit
 import com.mmbazaar.admin.feature.ownbusiness.reports.domain.OwnReportsExportRepository
 import org.json.JSONObject
 import org.json.JSONArray
@@ -155,11 +156,48 @@ class SupabaseOwnReportsExportRepository(
         }
     }
 
+    override suspend fun fetchCleanupHistory(limit: Int): List<OwnReportsExportCleanupAudit> {
+        require(limit in 1..100)
+        val response = gateway.executeAuthenticated(
+            AuthenticatedSupabaseRequest(
+                method = "POST",
+                pathAndQuery = CLEANUP_HISTORY_RPC,
+                body = JSONObject().put("p_limit", limit).toString()
+            )
+        )
+        if (response.statusCode !in 200..299) {
+            throw SupabaseHttpException(response.statusCode, "Own Reports cleanup history could not be loaded.")
+        }
+        val root = JSONObject(response.body)
+        require(root.optString("scope") == "own") { "Own Reports cleanup history scope mismatch." }
+        val rows = root.optJSONArray("events") ?: JSONArray()
+        return buildList {
+            for (index in 0 until rows.length()) {
+                val row = rows.optJSONObject(index) ?: continue
+                val id = row.optString("cleanup_id").trim()
+                if (id.isBlank()) continue
+                add(
+                    OwnReportsExportCleanupAudit(
+                        cleanupId = id,
+                        exportId = row.optString("export_id"),
+                        objectPath = row.optString("object_path"),
+                        contentSha256 = row.optString("content_sha256"),
+                        latestDeliveryExpiry = row.optString("latest_delivery_expiry"),
+                        cleanupReason = row.optString("cleanup_reason"),
+                        outcome = row.optString("outcome"),
+                        cleanedAt = row.optString("cleaned_at")
+                    )
+                )
+            }
+        }
+    }
+
     private companion object {
         const val REPORT_TYPE = "own_operational_summary"
         const val SERVER_EXPORT_RPC = "/rest/v1/rpc/admin_generate_own_reports_csv_export"
         const val EXPORT_HISTORY_RPC = "/rest/v1/rpc/admin_list_own_reports_export_events"
         const val DELIVERY_HISTORY_RPC = "/rest/v1/rpc/admin_list_own_reports_export_deliveries"
+        const val CLEANUP_HISTORY_RPC = "/rest/v1/rpc/admin_list_own_reports_export_cleanup_events"
         const val SIGNED_DOWNLOAD_FUNCTION = "/functions/v1/own-reports-export-download"
     }
 }
