@@ -127,6 +127,9 @@ class SupplierOnboardingActivity : ScopedPreferencesActivity() {
             override fun savePaymentDestination(provider: String, beneficiary: String, masked: String, secretReference: String) {
                 if (financeAllowed) controller.savePaymentDestination(provider, beneficiary, masked, secretReference)
             }
+            override fun reviewPaymentDestination(id: String, decision: String, reason: String) {
+                if (financeAllowed) controller.reviewPaymentDestination(id, decision, reason)
+            }
             override fun back() = finish()
         })
         body.addView(onboardingView, LinearLayout.LayoutParams(-1, -1))
