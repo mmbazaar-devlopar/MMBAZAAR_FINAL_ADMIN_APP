@@ -5004,3 +5004,35 @@ Build/test/compile/lint/audit/check/verification/runtime execution নিষি�
 - **Blockers / approvals:** No blocker for export audit history. History is limited to the latest 100 server-side records; no retention/delete policy has been introduced.
 - **Next single task:** Implement a server-backed Own Reports export projection so the backend can produce and hash the exact export payload instead of trusting a client-supplied content hash; preserve the current PII-free projection and immutable audit history.
 - **Validation:** No build, compile, test, lint, audit, check, verification, CI/workflow or runtime execution was performed.
+
+
+## 162. Own Reports server-generated CSV projection — server hash and atomic audit payload
+
+- **Updated at:** 2026-12-31 22:47 +06:00 (Asia/Dhaka)
+- **Status:** CODE_WRITTEN_NOT_TESTED
+- **Phase/Epic:** Own Business / Reports & Analytics / Server-side export generation.
+- **Blueprint alignment:** Master Blueprint Sections 18 and 38.5 — authoritative report projection, secure export, immutable audit and reproducible payload.
+- **Implemented in this batch:**
+  - Added admin_generate_own_reports_csv_export RPC. The server now builds the CSV from Own canonical orders, customer collections, expenses, delivery expenses, inventory products/purchase/adjustment ledgers and the existing privacy-safe support/feedback and return/refund aggregates.
+  - Added a server-side CSV cell function with spreadsheet formula-injection escaping.
+  - Added pgcrypto SHA-256 calculation on the exact server-generated CSV content.
+  - Added csv_content to the private export audit table; the exact server payload, content hash, row count, requester, reason and period are committed together in one transaction.
+  - Added request-ID idempotency that replays the same stored server-generated payload and rejects request-ID reuse with different request metadata.
+  - Disabled the legacy client-supplied hash audit RPC for new calls. Android no longer creates or hashes the export CSV.
+  - Updated the export repository and controller to request the server-generated payload, then share the returned CSV only after the server confirms the audit event.
+  - Added a UI note explaining that the server export is a core ledger projection and does not include the on-screen stock movement inactivity proxy.
+  - The server projection excludes customer PII and free text, does not infer profit/revenue/cash balance and keeps actual collections, expenses, delivery cost, return QC, actual refunds and accepted stock recovery separate.
+- **Changed files:**
+  - supabase/migrations/20261231580000_own_reports_server_generated_csv.sql
+  - app/src/main/java/com/mmbazaar/admin/feature/ownbusiness/reports/domain/OwnReportsExport.kt
+  - app/src/main/java/com/mmbazaar/admin/feature/ownbusiness/reports/data/SupabaseOwnReportsExportRepository.kt
+  - app/src/main/java/com/mmbazaar/admin/feature/ownbusiness/reports/presentation/OwnReportsController.kt
+  - app/src/main/java/com/mmbazaar/admin/feature/ownbusiness/reports/presentation/OwnReportsView.kt
+  - app/src/main/res/values/strings.xml
+  - app/src/main/res/values-bn/strings.xml
+  - docs/AGENT_PROGRESS_AND_HANDOFF_BN.md
+- **Commit SHAs:** 7ab98266188ad972c01788b3b5a29a09af55f39b, 292d8d4a3b0c8590e06dfec3a5ac5c64ffe0cd23, 986030c02722a5192e20612c98d3bf1eb70496e1, 58f9800a8ed9b7d52845db8004752ddddb5e2bc3, 1942364261166a95ee548a34c0c7bcd291a1737c, 1b4f26fa00a9c3feca992eb08190785ae282de3c, ffd11f78802435de8975f8a90ad90765b707072a, 25f6627b9576f8b59414f30d3d1b1bb4023c59b, 063eb424dcd6df84f546b37a33c255eb7b5d5aba, 2aed5bcb32cc9c0ade786b0c4add1deffcd7a0f1, feedb9a33868543f966074c8627844a0811b2d84.
+- **UI/UX status:** CODE_WRITTEN_NOT_TESTED. The server-generated file is shared via the scoped cache FileProvider only after the immutable audit event and SHA-256 are returned.
+- **Blockers / approvals:** No blocker for the server-generated core projection. Current movement inactivity proxy remains screen-only; export projection intentionally includes purchase and adjustment ledger aggregates instead of claiming complete movement ageing.
+- **Next single task:** Add a server-side export payload retrieval endpoint keyed by audit ID, with admin-only access, immutable hash re-check and short-lived signed download URL; preserve no-edit/no-delete audit semantics.
+- **Validation:** No build, compile, test, lint, audit, check, verification, CI/workflow or runtime execution was performed.
