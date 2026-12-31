@@ -1429,4 +1429,19 @@ This is not customer delivery charge.</string>
     <string name="own_finance_ui_channel_card">Card</string>
     <string name="own_finance_ui_channel_other">Other</string>
     <string name="own_finance_ui_channel_unclassified">Unclassified</string>
+    <string name="own_finance_ui_cash_opening_summary">Opening float: %1$s</string>
+    <string name="own_finance_ui_cash_collections_summary">Cash collections: %1$s</string>
+    <string name="own_finance_ui_cash_refunds_summary">Cash refunds: %1$s</string>
+    <string name="own_finance_ui_cash_manual_summary">Manual cash movement: %1$s</string>
+    <string name="own_finance_ui_cash_expected_summary">Expected cash: %1$s</string>
+    <string name="own_finance_ui_cash_counted_summary">Counted cash: %1$s</string>
+    <string name="own_finance_ui_cash_variance_summary">Variance: %1$s</string>
+    <string name="own_finance_ui_cash_variance_reason_summary">Variance reason: %1$s</string>
+    <string name="own_finance_ui_cash_unclassified_collection_summary">Unclassified collection: %1$s (%2$d)</string>
+    <string name="own_finance_ui_cash_unclassified_refund_summary">Unclassified refund: %1$s (%2$d)</string>
+    <string name="own_finance_ui_settlement_allocation_hint">Allocate from %1$s • Order %2$s • Remaining %3$s</string>
+    <string name="own_finance_ui_settlement_allocation_row">Order %1$s • %2$s • Remaining %3$s</string>
+    <string name="own_finance_ui_cash_record">Record</string>
+    <string name="own_finance_ui_positive_amount_error">Enter a valid positive amount.</string>
+    <string name="own_finance_ui_reason_length_error">Enter a reason between 3 and 500 characters.</string>
 </resources>
