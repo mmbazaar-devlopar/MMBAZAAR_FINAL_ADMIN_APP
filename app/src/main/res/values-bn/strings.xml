@@ -300,4 +300,8 @@
     <string name="settings_open_business_scope">%1$s Settings খুলুন</string>
     <string name="settings_needs_policy">নীতিমালা প্রয়োজন</string>
     <string name="settings_not_implemented">বাস্তবায়িত নয়</string>
+
+    <string name="common_available">সক্রিয়</string>
+    <string name="common_unavailable">পাওয়া যাচ্ছে না</string>
+    <string name="settings_category_scope_format">%1$s / %2$s</string>
 </resources>
