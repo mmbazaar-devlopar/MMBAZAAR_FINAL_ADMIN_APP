@@ -99,7 +99,6 @@ class OwnBusinessWorkspaceActivity : ScopedPreferencesActivity() {
     private var orderDetailView: OwnOrderDetailView? = null
     private var customerView: OwnCustomerView? = null
     private var reportsView: OwnReportsView? = null
-    private var lastSharedReportExportId: String? = null
 
     private val app get() = application as AdminApplication
     private val dashboardController by lazy {
@@ -369,17 +368,7 @@ class OwnBusinessWorkspaceActivity : ScopedPreferencesActivity() {
         scope.launch { orderIntakeController.state.collect { orderIntakeView?.render(it) } }
         scope.launch { ordersController.state.collect { orderDetailView?.render(it) } }
         scope.launch { customerController.state.collect { customerView?.render(it) } }
-        scope.launch {
-            reportsController.state.collect { state ->
-                reportsView?.render(state)
-                val exportId = state.exportAuditId
-                val downloadUrl = state.exportDownloadUrl
-                if (!exportId.isNullOrBlank() && exportId != lastSharedReportExportId && !downloadUrl.isNullOrBlank()) {
-                    lastSharedReportExportId = exportId
-                    shareOwnReportDownloadUrl(downloadUrl)
-                }
-            }
-        }
+        scope.launch { reportsController.state.collect { reportsView?.render(it) } }
     }
 
     private fun shareOwnReportDownloadUrl(downloadUrl: String) {
@@ -407,6 +396,7 @@ class OwnBusinessWorkspaceActivity : ScopedPreferencesActivity() {
             override fun onLoad(fromDate: String, toDate: String) = reportsController.load(fromDate, toDate)
             override fun onExport(reason: String) = reportsController.export(reason)
             override fun onLoadExportHistory() = reportsController.loadExportHistory()
+            override fun onShareExportLink(url: String) = shareOwnReportDownloadUrl(url)
         }, showAuditHistory)
         reportsView = view
         body.addView(view, fill())
