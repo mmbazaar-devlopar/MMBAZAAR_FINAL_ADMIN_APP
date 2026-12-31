@@ -94,6 +94,7 @@ interface OwnProcurementRepository {
     suspend fun fetchGoodsReceiptDetail(id: String): OwnGoodsReceiptDetail
     suspend fun fetchRequisitionDetail(id: String): OwnPurchaseRequisitionDetail
     suspend fun fetchSupplierInvoiceDetail(id: String): OwnSupplierInvoiceDetail
+    suspend fun fetchRfqDetail(id: String): OwnPurchaseRfqDetail
 }
 
 data class OwnProcurementVendorDraft(
@@ -245,4 +246,28 @@ data class OwnSupplierInvoiceLine(
     val quantity: Int,
     val unitCost: BigDecimal,
     val lineTotal: BigDecimal
+)
+
+data class OwnPurchaseRfqDetail(
+    val id: String,
+    val rfqNumber: String,
+    val requisitionId: String,
+    val status: String,
+    val vendors: List<OwnPurchaseRfqVendor>,
+    val items: List<OwnPurchaseRfqLine>
+)
+
+data class OwnPurchaseRfqVendor(
+    val id: String,
+    val vendorCode: String,
+    val legalName: String,
+    val responseStatus: String
+)
+
+data class OwnPurchaseRfqLine(
+    val requisitionItemId: String,
+    val productId: String,
+    val productTitle: String,
+    val requestedQuantity: Int,
+    val approvedQuantity: Int
 )
