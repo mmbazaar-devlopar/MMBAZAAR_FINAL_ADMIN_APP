@@ -24,6 +24,7 @@ import com.mmbazaar.admin.feature.supplier.data.SupabaseSupplierCatalogRepositor
 import com.mmbazaar.admin.feature.supplier.data.SupabaseSupplierOrderRepository
 import com.mmbazaar.admin.feature.supplier.data.SupabaseSupplierFinanceRepository
 import com.mmbazaar.admin.feature.supplier.domain.SupplierFinanceRepository
+import com.mmbazaar.admin.feature.settings.data.SupabaseScopedSettingsRepository
 import com.mmbazaar.admin.feature.people.data.SupabasePeopleDirectoryRepository
 import com.mmbazaar.admin.feature.people.domain.PeopleDirectoryRepository
 import com.mmbazaar.admin.feature.activity.data.SupabaseAdminActivityRepository
@@ -82,7 +83,7 @@ class AdminApplication : Application() {
     var supplierFinanceRepository: SupplierFinanceRepository? = null
         private set
 
-    var peopleDirectoryRepository: PeopleDirectoryRepository? = null
+    var scopedSettingsRepository: SupabaseScopedSettingsRepository? = null\n        private set\n\n    var peopleDirectoryRepository: PeopleDirectoryRepository? = null
         private set
 
     var adminActivityRepository: AdminActivityRepository? = null
@@ -153,7 +154,7 @@ class AdminApplication : Application() {
             authClient,
             requireNotNull(supplierRepository)
         )
-        peopleDirectoryRepository = SupabasePeopleDirectoryRepository(authClient)
+        scopedSettingsRepository = SupabaseScopedSettingsRepository(authClient)\n        peopleDirectoryRepository = SupabasePeopleDirectoryRepository(authClient)
         val operationalAlertProvider = SupabaseOperationalAlertSnapshotProviderV1(authClient)
         adminActivityRepository = SupabaseAdminActivityRepository(
             authClient,
