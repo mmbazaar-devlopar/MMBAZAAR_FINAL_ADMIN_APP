@@ -6547,7 +6547,45 @@ Build/test/compile/lint/audit/check/verification/runtime execution নিষি�
 - **Implementation decision:** No Purchase, GRN, Order or supplier-payable journal resolver was added. Doing so would fabricate a source_type or treat inventory provenance as accounting linkage. Existing `own_expense` and `journal_reversal` resolvers remain unchanged; unsupported non-empty source metadata continues to render as unresolved.
 - **Changed files:**
   - docs/AGENT_PROGRESS_AND_HANDOFF_BN.md
-- **Commit SHA:** pending.
+- **Commit SHA:** `e04b7ecb6ffa15468cf812786689eb80fe4057f0`.
 - **Validation:** No build, compile, test, lint, migration execution, database query, audit, check, verification, CI/workflow or runtime operation was performed. This batch was a source-contract inspection only.
 - **Known limitations:** The generic manual-journal RPC accepts caller-supplied source metadata without a constrained source-type registry. No new source type is inferred from Purchase, GRN, Order or payable records. Establishing future accounting linkage requires an explicit owning-feature command/read contract and approved posting semantics.
 - **Next single task:** Inspect the Own supplier-payable subledger's invoice approval, payment-event and immutable audit lifecycle for a concrete missing Finance read-model or audit disclosure; preserve its existing separation from journal posting and do not invent automatic accounting entries or payment execution.
+
+## 218. Own Supplier Payable detail and immutable event-history disclosure
+
+- **Updated at:** 2027-01-01 03:21 +06:00 (Asia/Dhaka)
+- **Status:** CODE_WRITTEN_NOT_TESTED
+- **Phase/Epic:** P1 — Own Business / Procurement / Supplier Payable Auditability.
+- **Blueprint alignment:** Own-only procurement/finance ownership; payable snapshot and append-only event history; authenticated Finance read contract; no automatic payment execution or journal posting.
+- **Implemented in this batch:**
+  - Reused the existing authenticated `admin_get_own_supplier_payable_detail` RPC; no duplicate SQL function or schema was introduced.
+  - Added typed `OwnSupplierPayableDetail` and `OwnSupplierPayableEvent` contracts, including actor, reason, reference, payment channel, external reference, request ID and event timestamp.
+  - Added repository detail mapping for the existing payable snapshot and its append-only event array.
+  - Added a controller detail-loading state with request sequencing so a late response for a previously selected payable cannot replace the latest selection; permission-denied and cancellation states are handled separately.
+  - Added a View Details action to each approved payable row and a full detail panel showing invoice/vendor snapshot, total/paid/outstanding amounts, due date, record actor/update metadata and immutable event history.
+  - Added localized labels for all currently supported event types: invoice approval, payment recorded, credit note, reversal and adjustment. The UI remains read-only; it does not add a payment, credit-note, adjustment or reversal action.
+  - Preserved the server-side payment RPC's idempotency, transaction and outstanding-balance checks. No payable amount/status, supplier invoice, payment, accounting journal or ledger row was changed.
+- **Changed files:**
+  - app/src/main/java/com/mmbazaar/admin/feature/ownbusiness/purchases/domain/OwnProcurementContracts.kt
+  - app/src/main/java/com/mmbazaar/admin/feature/ownbusiness/purchases/data/SupabaseOwnProcurementRepository.kt
+  - app/src/main/java/com/mmbazaar/admin/feature/ownbusiness/purchases/presentation/OwnProcurementController.kt
+  - app/src/main/java/com/mmbazaar/admin/feature/ownbusiness/purchases/presentation/OwnProcurementView.kt
+  - app/src/main/java/com/mmbazaar/admin/OwnBusinessWorkspaceActivity.kt
+  - app/src/main/res/values/strings.xml
+  - app/src/main/res/values-bn/strings.xml
+  - docs/AGENT_PROGRESS_AND_HANDOFF_BN.md
+- **Commit SHAs:**
+  - Domain detail/event contracts: `61761acb3d67aa24ad2cf2386a03381f24a7157a`
+  - Repository detail mapping: `b6bd9ecebc7ffb8c6d4316c31c3821932f24c667`
+  - Controller detail state and stale-response guard: `b66bb78fcb87aad7112b46c3895d8dd9c6f3150f`
+  - Payable detail UI: `e79561ce63bad27878ba5efd4076c487e7d45ae7`
+  - Workspace action routing: `4ce045c309933eadc101d40c646440468eed3153`
+  - Localized event labels: `1dacb25d83e88291eddb92b6c289c4f3c50798c1`
+  - Audit metadata UI: `9edbbca11292b2d22827925dc6811f581daead63`
+  - English resources: `6921e399f0ecdff8ad4dbe7e9e7300ff472156ec`
+  - Bengali resources: `abc4de11d3e81dffe911b22e4d3362b4d46a8139`
+  - Progress handoff commit: pending.
+- **UI/action traceability:** Own Business → Purchases/Procurement → Approved Supplier Payables → View Payable Details → read-only payable snapshot and event history. No write action is exposed from this detail surface.
+- **Known limitations:** Detail read model exposes only events currently stored in `supplier_payable_events`; no historical event backfill or actor-directory lookup is added. The detail's overdue-day display is not recomputed from client time; list projection remains the source for overdue-day count. No build, compile, test, lint, migration execution, database query, audit, check, verification, CI/workflow or runtime operation was performed, as required by CODE ONLY policy.
+- **Next single task:** Add a server-backed, read-only payable payment-event reconciliation projection comparing the stored `paid_amount` with the sum of append-only `payment_recorded` events; disclose any mismatch without mutating payable balances, payment events or accounting journals.
