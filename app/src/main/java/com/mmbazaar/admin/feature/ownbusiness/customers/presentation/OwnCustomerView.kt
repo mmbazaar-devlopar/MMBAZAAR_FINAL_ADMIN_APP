@@ -52,6 +52,9 @@ class OwnCustomerView(
         fun loadFeedback()
         fun recordFeedback(customerKey: String, rating: Int, comment: String, source: String, orderId: String, productId: String)
         fun reviewFeedback(id: String, approve: Boolean, reason: String)
+        fun requestCustomerMerge(sourceKey: String, targetKey: String, reason: String)
+        fun loadMergeRequests()
+        fun reviewCustomerMerge(id: String, approve: Boolean, reason: String)
     }
 
     private val content = LinearLayout(context).apply {
@@ -93,6 +96,7 @@ class OwnCustomerView(
         content.addView(button("Verified response templates") { actions.loadResponseTemplates() }, spaced())
         content.addView(button("নতুন response template") { showTemplateDialog() }, spaced())
         content.addView(button("Customer feedback / product reviews") { actions.loadFeedback() }, spaced())
+        content.addView(button("Customer identity merge queue") { actions.loadMergeRequests() }, spaced())
         content.addView(rows, spaced())
         content.addView(crmPanel, spaced())
         content.addView(more, spaced())
@@ -145,6 +149,7 @@ class OwnCustomerView(
             card.addView(button("Support ticket তৈরি করুন") { showTicketDialog(profile.customerKey) }, spaced())
             card.addView(button("Customer data access / deletion request") { showPrivacyRequestDialog(profile.customerKey) }, spaced())
             card.addView(button("Customer feedback record করুন") { showFeedbackDialog(profile.customerKey) }, spaced())
+            card.addView(button("এই customer অন্য profile-এর সঙ্গে merge request করুন") { showMergeDialog(profile.customerKey) }, spaced())
             card.addView(label("Customer order timeline", 14f, INK, true), spaced())
             profile.orders.forEach { order ->
                 card.addView(label("${order.orderId} • ${order.status} • ${order.createdAt}", 11f, MUTED))
@@ -223,6 +228,24 @@ class OwnCustomerView(
             val card = card()
             card.addView(label("${template.code} • ${template.title} • ${template.locale}", 14f, INK, true))
             card.addView(label(template.body, 12f, MUTED))
+            crmPanel.addView(card, spaced())
+        }
+        state.mergeRequests.forEach { request ->
+            val card = card()
+            card.addView(label("Merge ${request.status} • ${request.sourceKey} → ${request.targetKey}", 14f, INK, true))
+            card.addView(label(request.reason, 11f, MUTED))
+            if (request.status == "submitted") {
+                card.addView(button("Approve merge") {
+                    showReasonDialog("Approve customer merge") {
+                        actions.reviewCustomerMerge(request.id, true, it)
+                    }
+                }, spaced())
+                card.addView(button("Reject merge") {
+                    showReasonDialog("Reject customer merge") {
+                        actions.reviewCustomerMerge(request.id, false, it)
+                    }
+                }, spaced())
+            }
             crmPanel.addView(card, spaced())
         }
         state.feedback.forEach { feedback ->
@@ -330,6 +353,17 @@ class OwnCustomerView(
                     customerKey, category.text.toString(), priorities[priority.selectedItemPosition],
                     subject.text.toString(), description.text.toString(), orderId.text.toString(), null
                 )
+            }.show()
+    }
+
+    private fun showMergeDialog(sourceKey: String) {
+        val targetKey = input("Target canonical customer key (user:/phone:/order:)")
+        val reason = input("Merge reason (minimum 10 characters)")
+        AlertDialog.Builder(context).setTitle("Request customer identity merge")
+            .setMessage("Conflicting non-empty name/email বা দুইটি default address থাকলে আগে conflict manually resolve করতে হবে। Approval ছাড়া merge হবে না।")
+            .setView(form(listOf(targetKey, reason))).setNegativeButton("Cancel", null)
+            .setPositiveButton("Submit merge request") { _, _ ->
+                actions.requestCustomerMerge(sourceKey, targetKey.text.toString().trim(), reason.text.toString())
             }.show()
     }
 
