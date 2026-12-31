@@ -3,6 +3,7 @@ package com.mmbazaar.admin.feature.ownbusiness.products.presentation
 import com.mmbazaar.admin.core.auth.SupabaseHttpException
 import com.mmbazaar.admin.feature.ownbusiness.products.domain.OwnProductAttributeDefinition
 import com.mmbazaar.admin.feature.ownbusiness.products.domain.OwnProductMedia
+import com.mmbazaar.admin.feature.ownbusiness.products.domain.OwnProductMediaAssetUploadResult
 import com.mmbazaar.admin.feature.ownbusiness.products.domain.OwnProductPimSnapshot
 import com.mmbazaar.admin.feature.ownbusiness.products.domain.OwnProductPimPolicy
 import com.mmbazaar.admin.feature.ownbusiness.products.domain.OwnProductRepository
@@ -20,7 +21,9 @@ data class OwnProductPimState(
     val saving: Boolean = false,
     val permissionDenied: Boolean = false,
     val error: String? = null,
-    val message: String? = null
+    val message: String? = null,
+    val uploadingMediaId: String? = null,
+    val lastUpload: OwnProductMediaAssetUploadResult? = null
 )
 
 class OwnProductPimController(
@@ -72,6 +75,35 @@ class OwnProductPimController(
         mutate {
             repository.saveAttributeValues(productId, values)
             "Product attributes সংরক্ষিত হয়েছে।"
+        }
+    }
+
+    fun uploadMediaAsset(mediaId: String, fileName: String, mimeType: String, bytes: ByteArray) {
+        val productId = mutableState.value.productId ?: return
+        if (mutableState.value.uploadingMediaId != null) return
+        mutableState.value = mutableState.value.copy(
+            uploadingMediaId = mediaId, error = null, message = null, lastUpload = null
+        )
+        scope.launch {
+            try {
+                val result = repository.uploadProductMediaAsset(productId, mediaId, fileName, mimeType, bytes)
+                val snapshot = repository.fetchPimSnapshot(productId)
+                if (mutableState.value.productId == productId) {
+                    mutableState.value = mutableState.value.copy(
+                        snapshot = snapshot, uploadingMediaId = null, lastUpload = result,
+                        message = "ফাইল private storage-এ সংরক্ষিত। নিরাপত্তা scan সম্পন্ন না হওয়া পর্যন্ত access বন্ধ থাকবে।"
+                    )
+                }
+            } catch (cancelled: CancellationException) {
+                mutableState.value = mutableState.value.copy(uploadingMediaId = null)
+                throw cancelled
+            } catch (failure: Exception) {
+                mutableState.value = mutableState.value.copy(
+                    uploadingMediaId = null,
+                    permissionDenied = failure is SupabaseHttpException && failure.statusCode in 401..403,
+                    error = failure.message ?: "Private media upload করা যায়নি।"
+                )
+            }
         }
     }
 
