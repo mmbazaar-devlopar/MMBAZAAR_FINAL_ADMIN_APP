@@ -1193,4 +1193,27 @@
     <string name="own_orders_ui_export_sensitive_columns">সংবেদনশীল তথ্য • স্পষ্ট PII অনুমতি আবশ্যক</string>
     <string name="own_orders_ui_export_title">নিজস্ব অর্ডার এক্সপোর্ট • অডিটসহ</string>
     <string name="own_orders_ui_create_csv">CSV তৈরি করুন</string>
+    <string name="own_orders_ui_status_pending">অপেক্ষমাণ</string>
+    <string name="own_orders_ui_status_confirmed">নিশ্চিত</string>
+    <string name="own_orders_ui_status_processing">প্রক্রিয়াধীন</string>
+    <string name="own_orders_ui_status_packed">প্যাক করা</string>
+    <string name="own_orders_ui_status_dispatched">পাঠানো হয়েছে</string>
+    <string name="own_orders_ui_status_delivered">ডেলিভারি সম্পন্ন</string>
+    <string name="own_orders_ui_status_cancelled">বাতিল</string>
+    <string name="own_orders_ui_priority_low">কম</string>
+    <string name="own_orders_ui_priority_normal">স্বাভাবিক</string>
+    <string name="own_orders_ui_priority_high">উচ্চ</string>
+    <string name="own_orders_ui_priority_urgent">জরুরি</string>
+    <string name="own_orders_ui_sla_all">সব</string>
+    <string name="own_orders_ui_sla_due">সময়সীমা আসন্ন</string>
+    <string name="own_orders_ui_sla_overdue">সময়সীমা পেরিয়েছে</string>
+    <string name="own_orders_ui_sla_resolved">সমাধান হয়েছে</string>
+    <string name="own_orders_ui_outcome_all">সব ফলাফল</string>
+    <string name="own_orders_ui_outcome_failed">ব্যর্থ</string>
+    <string name="own_orders_ui_outcome_recipient_unavailable">প্রাপক অনুপস্থিত</string>
+    <string name="own_orders_ui_outcome_address_issue">ঠিকানার সমস্যা</string>
+    <string name="own_orders_ui_outcome_refused">গ্রহণে অস্বীকৃতি</string>
+    <string name="own_orders_ui_outcome_return_to_origin">প্রেরকের কাছে ফেরত</string>
+    <string name="own_orders_ui_sla_overdue_status">সময়সীমা অতিক্রান্ত</string>
+    <string name="own_orders_ui_sla_not_overdue_status">সময়সীমা অতিক্রান্ত নয়</string>
 </resources>
