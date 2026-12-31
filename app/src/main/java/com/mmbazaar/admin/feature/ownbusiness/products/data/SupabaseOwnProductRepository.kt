@@ -566,7 +566,7 @@ class SupabaseOwnProductRepository(
         fileName: String,
         rows: List<OwnProductPimImportCandidate>
     ): OwnProductPimImportJob {
-        val encoded = encodePimImportRows(categoryId, rows)
+        val encoded = encodePimImportRows(categoryId, rows, maxRows = 1000)
         val response = gateway.executeAuthenticated(AuthenticatedSupabaseRequest(
             method = "POST", pathAndQuery = CREATE_OWN_PIM_IMPORT_JOB_RPC_PATH,
             body = org.json.JSONObject().put("p_category_id", categoryId)
@@ -712,10 +712,11 @@ class SupabaseOwnProductRepository(
 
     private suspend fun encodePimImportRows(
         categoryId: String,
-        rows: List<OwnProductPimImportCandidate>
+        rows: List<OwnProductPimImportCandidate>,
+        maxRows: Int = 100
     ): JSONArray {
-        require(categoryId.isNotBlank() && rows.isNotEmpty() && rows.size <= 100) {
-            "CSV import accepts 1–100 rows for an Own category"
+        require(categoryId.isNotBlank() && rows.isNotEmpty() && rows.size <= maxRows) {
+            "CSV import accepts 1–$maxRows rows for an Own category"
         }
         val definitions = fetchAttributeDefinitions(categoryId).associateBy(OwnProductAttributeDefinition::key)
         return JSONArray().apply {
