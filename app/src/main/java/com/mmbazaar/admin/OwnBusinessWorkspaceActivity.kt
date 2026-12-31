@@ -626,6 +626,15 @@ class OwnBusinessWorkspaceActivity : ScopedPreferencesActivity() {
                 ordersController.transitionStatus(orderId, nextStatus, reason)
             override fun createOrder() = showOrderIntake()
             override fun openOrderDetail(orderId: String) = showOrderDetail(orderId)
+            override fun loadOrderOperations(orderId: String) = ordersController.loadOrderOperations(orderId)
+            override fun updateOrderOperations(
+                orderId: String, assigneeId: String?, assignToMe: Boolean, priority: String,
+                tags: List<String>, expectedVersion: Long, reason: String
+            ) = ordersController.updateOrderOperations(
+                orderId, assigneeId, assignToMe, priority, tags, expectedVersion, reason
+            )
+            override fun addOrderInternalNote(orderId: String, note: String) =
+                ordersController.addOrderInternalNote(orderId, note)
         }, canConsumeStock = allowed(AdminAction.MANAGE_PRODUCTS),
             canCreateOrder = allowed(AdminAction.MANAGE_PRODUCTS))
         ordersView = view
