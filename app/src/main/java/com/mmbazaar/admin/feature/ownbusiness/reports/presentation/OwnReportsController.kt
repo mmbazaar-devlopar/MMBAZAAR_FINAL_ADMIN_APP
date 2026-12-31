@@ -363,7 +363,15 @@ class OwnReportsController(
                     cleanupHealthError = null,
                     cleanupHealth = health
                 )
-                if (workerRunChanged) refreshCleanupHistory()
+                if (workerRunChanged) {
+                    refreshCleanupHistory()
+                    val selectedRunId = mutableState.value.selectedCleanupRunId
+                    // Only refresh the detail when the newly reported worker run is the selected run.
+                    // Other selected immutable run records remain untouched.
+                    if (selectedRunId != null && selectedRunId == health.lastRunId) {
+                        openCleanupRun(selectedRunId)
+                    }
+                }
             } catch (cancelled: CancellationException) {
                 mutableState.value = mutableState.value.copy(cleanupHealthLoading = false)
                 throw cancelled
