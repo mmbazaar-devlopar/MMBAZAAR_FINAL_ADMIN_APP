@@ -161,6 +161,13 @@ declare item record; definition public.own_product_attribute_definitions%rowtype
 begin
   if not private.own_pim_product_allowed(p_product_id) then raise exception 'নিজস্ব পণ্যের PIM access নেই' using errcode='42501'; end if;
   if jsonb_typeof(p_values) <> 'object' then raise exception 'Attribute values object হতে হবে' using errcode='22023'; end if;
+  if exists (
+    select 1 from public.own_product_attribute_definitions d
+    join public.products p on p.id=p_product_id
+    where d.is_active and d.is_required
+      and (d.category_id is null or d.category_id=p.category_id)
+      and (not (p_values ? d.id) or p_values->d.id='null'::jsonb or p_values->d.id='""'::jsonb)
+  ) then raise exception 'আবশ্যিক product attribute পূরণ করা হয়নি' using errcode='22023'; end if;
   for item in select key,value from jsonb_each(p_values) loop
     select * into definition from public.own_product_attribute_definitions
       where id=item.key and is_active;
@@ -180,10 +187,11 @@ begin
       elsif definition.data_type in ('choice','multi_choice') and definition.data_type='choice'
         and not (definition.allowed_values ? scalar) then
         raise exception 'অনুমোদিত option নির্বাচন করুন: %',definition.display_name using errcode='22023';
-      elsif definition.data_type='multi_choice' and (
-        jsonb_typeof(item.value)<>'array' or exists(select 1 from jsonb_array_elements_text(item.value) x
+      elsif definition.data_type='multi_choice' and case
+        when jsonb_typeof(item.value)<>'array' then true
+        else exists(select 1 from jsonb_array_elements_text(item.value) x
           where not (definition.allowed_values ? x))
-      ) then raise exception 'অনুমোদিত options নির্বাচন করুন: %',definition.display_name using errcode='22023';
+      end then raise exception 'অনুমোদিত options নির্বাচন করুন: %',definition.display_name using errcode='22023';
       end if;
     end if;
     select value,version into old_value,next_version from public.own_product_attribute_values
