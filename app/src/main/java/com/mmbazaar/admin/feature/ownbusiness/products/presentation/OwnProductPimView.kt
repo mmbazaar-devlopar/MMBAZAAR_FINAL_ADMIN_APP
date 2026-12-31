@@ -37,6 +37,8 @@ class OwnProductPimView(
         fun onBulkFillMissingAttribute(categoryId: String, attributeId: String, productIds: List<String>, value: String)
         fun onRefreshQueue(categoryId: String)
         fun onRetryQueueJob(categoryId: String, jobId: Long)
+        fun onSelectCsvImport()
+        fun onApplyCsvImport(categoryId: String, mode: String)
         fun onSaveMedia(value: OwnProductMedia)
         fun onUploadAsset(mediaId: String)
         fun onOpenAsset(assetId: String)
@@ -68,6 +70,8 @@ class OwnProductPimView(
     private val completenessSummary = LinearLayout(context).apply { orientation = LinearLayout.VERTICAL }
     private val completenessHistoryView = LinearLayout(context).apply { orientation = LinearLayout.VERTICAL }
     private val queueList = LinearLayout(context).apply { orientation = LinearLayout.VERTICAL }
+    private val csvImportStatus = TextView(context)
+    private val csvImportRows = LinearLayout(context).apply { orientation = LinearLayout.VERTICAL }
     private val templateImpactSummary = TextView(context)
     private val templateName = field("Template name")
     private val templateDescription = field("Template description")
@@ -134,6 +138,16 @@ class OwnProductPimView(
         content.addView(label("Completeness recompute queue", 15f, AdminDesignTokens.light.textPrimary, true), spaced())
         content.addView(button("Queue refresh") { templateCategoryId.text.toString().trim().takeIf(String::isNotBlank)?.let(actions::onRefreshQueue) }, spaced())
         content.addView(queueList, spaced())
+        content.addView(label("CSV attribute import", 15f, AdminDesignTokens.light.textPrimary, true), spaced())
+        content.addView(button("CSV file নির্বাচন ও preview") { actions.onSelectCsvImport() }, spaced())
+        content.addView(csvImportStatus, spaced())
+        content.addView(csvImportRows, spaced())
+        content.addView(button("Atomic apply • সব row সফল না হলে rollback") {
+            actions.onApplyCsvImport(templateCategoryId.text.toString().trim(), "atomic")
+        }, spaced())
+        content.addView(button("Partial apply • valid row আলাদা সংরক্ষণ") {
+            actions.onApplyCsvImport(templateCategoryId.text.toString().trim(), "partial")
+        }, spaced())
         content.addView(sectionTitle("২. Product attributes"), spaced())
         content.addView(label("প্রতিটি field-এর type ও required rule অনুযায়ী মান দিন। ফাঁকা optional value মুছে যাবে।", 13f, AdminDesignTokens.light.textSecondary))
         content.addView(values, spaced())
@@ -286,6 +300,32 @@ class OwnProductPimView(
         templateImpactSummary.setTextColor(AdminDesignTokens.light.textSecondary)
         completenessSummary.removeAllViews()
         completenessHistoryView.removeAllViews()
+        csvImportRows.removeAllViews()
+        csvImportStatus.text = when {
+            state.csvImportLoading -> "CSV preview/apply চলছে…"
+            state.csvImportError != null -> state.csvImportError
+            state.csvApplyResult != null ->
+                "Import ${state.csvApplyResult.mode}: saved ${state.csvApplyResult.savedCount}, failed ${state.csvApplyResult.failedCount}"
+            state.csvPreview != null ->
+                "Preview: ${state.csvPreview.validRows} valid • ${state.csvPreview.invalidRows} invalid • total ${state.csvPreview.totalRows}"
+            else -> "Header: product_id, তারপর attribute key অনুযায়ী column।"
+        }
+        csvImportStatus.setTextColor(
+            if (state.csvImportError != null || (state.csvPreview?.invalidRows ?: 0) > 0)
+                AdminDesignTokens.Status.error else AdminDesignTokens.light.textSecondary
+        )
+        state.csvPreview?.rows?.filterNot { it.valid }?.forEach { row ->
+            csvImportRows.addView(label(
+                "Row ${row.rowNumber} • ${row.productId ?: "no product_id"} • ${row.errors.joinToString("; ")}",
+                11f, AdminDesignTokens.Status.error
+            ), spaced())
+        }
+        state.csvApplyResult?.rows?.filter { it.status != "saved" }?.forEach { row ->
+            csvImportRows.addView(label(
+                "Row ${row.rowNumber} • ${row.productId ?: "no product_id"} • ${row.status}: ${row.message.orEmpty()}",
+                11f, AdminDesignTokens.Status.error
+            ), spaced())
+        }
         queueList.removeAllViews()
         when {
             state.queueLoading -> queueList.addView(label("Recompute queue লোড হচ্ছে…", 12f, AdminDesignTokens.light.textSecondary))
