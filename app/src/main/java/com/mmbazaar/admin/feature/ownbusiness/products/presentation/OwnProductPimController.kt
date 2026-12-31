@@ -151,6 +151,14 @@ class OwnProductPimController(
     }
 
     fun saveTemplate(template: OwnProductAttributeTemplate) {
+        if (template.active && mutableState.value.categoryTemplates.any {
+                it.active && it.id != template.id && it.categoryId == template.categoryId
+            }) {
+            mutableState.value = mutableState.value.copy(
+                error = "এই category-তে আগে active template archive করুন, তারপর archived template restore করুন।"
+            )
+            return
+        }
         if (template.categoryId.isBlank() || template.name.isBlank()) {
             mutableState.value = mutableState.value.copy(error = "Category ID ও template name আবশ্যক।")
             return
