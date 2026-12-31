@@ -2040,4 +2040,14 @@ SLA: %5$s • Escalation L%6$d • সংস্করণ %7$d
     <string name="own_reports_status_all">সব</string>
     <string name="own_reports_status_open">খোলা</string>
     <string name="own_reports_status_resolved">সমাধান হয়েছে</string>
+    <string name="own_reports_fulfilment_title">অর্ডার fulfilment</string>
+    <string name="own_reports_delivery_lead_time">গড় ডেলিভারি সময়: %1$s ঘণ্টা (n=%2$d)</string>
+    <string name="own_reports_refund_title">অর্ডার refund status</string>
+    <string name="own_reports_refund_orders">Refund status থাকা অর্ডার: %1$dটি</string>
+    <string name="own_reports_refund_status_row">%1$s: %2$dটি</string>
+    <string name="own_reports_stock_activity_title">বর্তমান স্টক মুভমেন্ট কার্যক্রম</string>
+    <string name="own_reports_stock_movement_age">সর্বশেষ রেকর্ডকৃত মুভমেন্টের পর গড় দিন: %1$s (n=%2$d)</string>
+    <string name="own_reports_stock_no_movement">স্টক থাকা পণ্য, যাদের loaded movement record নেই: %1$dটি</string>
+    <string name="own_reports_stock_activity_note">Movement inactivity শুধু activity proxy, batch/lot inventory age নয়।</string>
+    <string name="own_reports_return_data_note">Refund status অর্ডার-স্তরের flag; এই report সম্পূর্ণ physical return বা refund ledger দাবি করে না।</string>
 </resources>
