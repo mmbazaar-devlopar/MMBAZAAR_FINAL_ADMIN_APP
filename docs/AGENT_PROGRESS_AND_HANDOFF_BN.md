@@ -6674,3 +6674,25 @@ Build/test/compile/lint/audit/check/verification/runtime execution নিষি�
 - **Known limitations:** The comparison is limited to the fields actually snapshotted in `supplier_payables`; it does not infer line-level invoice snapshots, tax/freight allocation or accounting journal linkage. The current source invoice status/date are context only. No invoice/payable mutation or historical backfill was performed.
 - **Validation:** No build, compile, test, lint, migration execution, database query, audit, check, verification, CI/workflow or runtime operation was performed, as required by PROJECT_GUIDE.md CODE ONLY policy.
 - **Next single task:** Inspect all existing Own supplier-invoice mutation paths and database constraints for post-approval invoice edits/deletes; add an owner-enforced immutability guard only where a concrete mutation path exists, preserving the existing invoice dispute and payable audit semantics. Do not mutate approved payable snapshots or invent accounting postings.
+## 222. Own approved Supplier Invoice source immutability
+
+- **Updated at:** 2027-01-01 03:47 +06:00 (Asia/Dhaka)
+- **Status:** CODE_WRITTEN_NOT_TESTED
+- **Phase/Epic:** P1 — Own Business / Procurement / Supplier Invoice Integrity.
+- **Blueprint alignment:** Own-only procurement ownership; approved invoice source facts and line evidence must remain stable after the payable snapshot is created; no direct client table writes; preserve Finance-owned invoice approval and payable lifecycle.
+- **Implemented in this batch:**
+  - Inspected the concrete invoice write paths in the procurement migrations: invoice registration inserts the invoice and its lines; invoice review changes lifecycle status and approval creates the payable snapshot. No Android update/delete endpoint for supplier invoice headers or lines was found in the inspected repository contracts.
+  - Added database trigger guards for approved supplier invoice headers and invoice lines, including invoices with an existing payable snapshot.
+  - Approved invoice header fields and status are frozen; the guard blocks later edits and deletion while allowing the initial transition into approved because the prior row is not yet approved.
+  - Approved invoice lines cannot be inserted, moved between invoices, updated or deleted. The line guard checks both old and new invoice ownership on updates.
+  - Pending/unapproved invoice registration and existing review workflow remain unchanged. The guard raises a stable database error and performs no automatic repair or payable mutation.
+- **Changed files:**
+  - `supabase/migrations/20270101140000_own_approved_supplier_invoice_immutability.sql`
+  - `docs/AGENT_PROGRESS_AND_HANDOFF_BN.md`
+- **Commit SHAs:**
+  - Approved invoice immutability triggers: `3f36f07f40f8d5e66b06046182f63fcd6837c4db`
+  - Trigger boundary hardening (old/new invoice ownership and frozen status): `b67f8aff3817d075f2d879058ca2d8a0c0636e0a`
+  - Progress handoff commit: pending.
+- **Known limitations:** The migration has not been applied. No build, compile, test, lint, migration execution, database query, audit, check, verification, CI/workflow or runtime operation was performed. The guards protect approved invoice facts; they do not add a new invoice correction, credit-note or reversal workflow.
+- **Validation:** No validation or runtime command was run, as required by PROJECT_GUIDE.md CODE ONLY policy.
+- **Next single task:** Improve Own supplier invoice detail provenance by inspecting the existing PO/GRN source contracts and adding a read-only per-line three-way-match evidence projection only for relationships and quantities already persisted; do not infer missing receipt links or alter invoice approval/payable amounts.
