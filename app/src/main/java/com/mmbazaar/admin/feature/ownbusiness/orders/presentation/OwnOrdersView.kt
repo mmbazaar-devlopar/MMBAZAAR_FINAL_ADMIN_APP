@@ -157,6 +157,8 @@ class OwnOrdersView(
             state.stockOperationError?.let { append("\nসমস্যা: $it") }
             state.lifecycleActionMessage?.let { append("\n✓ $it") }
             state.lifecycleActionError?.let { append("\nLifecycle error: $it") }
+            if (state.exportLoading) append("\nExport তৈরি হচ্ছে…")
+            state.exportError?.let { append("\nExport error: $it") }
         }
         summary.setTextColor(INK)
 
@@ -620,9 +622,9 @@ class OwnOrdersView(
             orientation = LinearLayout.VERTICAL
             addView(from); addView(to); addView(statusFilter)
             addView(label("Default non-PII columns", 12f, INK, true))
-            safeChecks.forEach(::addView)
+            safeChecks.forEach { addView(it) }
             addView(label("Sensitive fields • explicit PII grant required", 12f, DANGER, true))
-            piiChecks.forEach(::addView)
+            piiChecks.forEach { addView(it) }
             addView(reason)
         }
         AlertDialog.Builder(context).setTitle("Own order export • audited")
