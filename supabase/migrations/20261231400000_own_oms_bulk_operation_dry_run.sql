@@ -62,19 +62,20 @@ declare v_job uuid;v_order_id text;v_index integer:=0;
         v_eligible integer:=0;v_blocked integer:=0;v_tags text[];v_action_reason text;
 begin
  if not private.can_manage_orders() then raise exception 'Order management permission required' using errcode='42501'; end if;
- if coalesce(array_length(p_order_ids,1),0) not between 1 and 100
+ if p_order_ids is null or coalesce(array_length(p_order_ids,1),0) not between 1 and 100
    or cardinality(p_order_ids)<>(select count(distinct x) from unnest(p_order_ids) x) then
    raise exception 'Select 1–100 unique Own orders' using errcode='22023';
  end if;
  v_action_reason:=btrim(coalesce(p_payload->>'reason',''));
  if length(v_action_reason) not between 3 and 500 then raise exception 'Bulk operation reason is required' using errcode='22023'; end if;
- if p_action not in ('assign_to_me','set_priority','replace_tags','add_tags') then
+ if p_action is null or p_action not in ('assign_to_me','set_priority','replace_tags','add_tags') then
    raise exception 'Unsupported bulk action' using errcode='22023';
  end if;
  if p_action='set_priority' and coalesce(p_payload->>'priority','') not in ('low','normal','high','urgent') then
    raise exception 'Bulk priority value is invalid' using errcode='22023';
  end if;
  if p_action in ('replace_tags','add_tags') then
+   if jsonb_typeof(p_payload->'tags')<>'array' then raise exception 'Bulk tags must be an array' using errcode='22023'; end if;
    select coalesce(array_agg(distinct lower(btrim(tag))),'{}'::text[]) into v_tags
    from jsonb_array_elements_text(coalesce(p_payload->'tags','[]'::jsonb)) tag
    where nullif(btrim(tag),'') is not null;
