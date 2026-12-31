@@ -125,6 +125,9 @@ class OwnProductPimView(
                 if (templateCategoryId.text.toString() != category.id) {
                     editingTemplate = null
                     selectedTemplateAttributeIds.clear()
+                    templateName.setText("")
+                    templateDescription.setText("")
+                    templateRequiredIds.setText("")
                     templateCategoryId.setText(category.id)
                     actions.onSelectTemplateCategory(category.id)
                 }
@@ -247,6 +250,15 @@ class OwnProductPimView(
                     button("আরও পণ্য লোড করুন") { loadIncomplete(true) }, spaced()
                 )
             }
+        }
+        state.templateDefinitions.forEachIndexed { index, definition ->
+            val checkbox = templateAttributeChoices.getChildAt(index) as? CheckBox
+            if (checkbox != null) checkbox.isChecked = definition.id in selectedTemplateAttributeIds
+        }
+        editingTemplate?.let { template ->
+            content.addView(button(if (template.active) "Template archive করুন" else "Template restore করুন") {
+                actions.onSaveTemplate(template.copy(active = !template.active))
+            }, spaced())
         }
         snapshot.completeness?.let { completeness ->
             val names = completeness.missingAttributeIds.mapNotNull { id ->
