@@ -57,6 +57,7 @@ class OwnOrdersView(
         fun loadOrderAttachments(orderId: String)
         fun selectOrderAttachment(orderId: String)
         fun downloadOrderAttachment(attachmentId: String)
+        fun exportOrders(status: String, from: String?, to: String?, columns: List<String>, includePii: Boolean, reason: String)
     }
 
     private val content = LinearLayout(context).apply {
@@ -599,24 +600,50 @@ class OwnOrdersView(
     }
 
     private fun shareOrders() {
-        val orders = currentState.visibleOrders
-        if (orders.isEmpty()) return
-        val csv = buildString {
-            appendLine("order_id,customer_name,phone,address,status,total_amount,payment_method,item_count,created_at")
-            orders.forEach { order ->
-                appendLine(listOf(
-                    order.id, order.customerName, order.phone, order.address, order.status,
-                    order.totalAmount.toPlainString(), order.paymentMethod,
-                    order.itemCount.toString(), order.createdAt
-                ).joinToString(",") { csvCell(it) })
-            }
+        val from = EditText(context).apply { hint = "From ISO timestamp (optional, with offset)" }
+        val to = EditText(context).apply { hint = "To ISO timestamp (optional, with offset)" }
+        val statusFilter = EditText(context).apply {
+            hint = "Status (all/pending/confirmed/processing...)"
+            setText(currentState.selectedStatus)
         }
-        val intent = Intent(Intent.ACTION_SEND).apply {
-            type = "text/csv"
-            putExtra(Intent.EXTRA_SUBJECT, "MM BAZAAR Own Business Orders")
-            putExtra(Intent.EXTRA_TEXT, csv)
+        val reason = EditText(context).apply { hint = "Export reason (3–500 characters)" }
+        val safeColumns = listOf(
+            "order_id" to true, "status" to true, "created_at" to true,
+            "total_amount" to true, "item_count" to true, "payment_method" to false
+        )
+        val piiColumns = listOf("customer_name", "phone", "address")
+        val safeChecks = safeColumns.map { (column, checked) ->
+            CheckBox(context).apply { text = column; isChecked = checked }
         }
-        context.startActivity(Intent.createChooser(intent, "Own order report শেয়ার করুন"))
+        val piiChecks = piiColumns.map { column -> CheckBox(context).apply { text = "$column • sensitive"; isChecked = false } }
+        val form = LinearLayout(context).apply {
+            orientation = LinearLayout.VERTICAL
+            addView(from); addView(to); addView(statusFilter)
+            addView(label("Default non-PII columns", 12f, INK, true))
+            safeChecks.forEach(::addView)
+            addView(label("Sensitive fields • explicit PII grant required", 12f, DANGER, true))
+            piiChecks.forEach(::addView)
+            addView(reason)
+        }
+        AlertDialog.Builder(context).setTitle("Own order export • audited")
+            .setView(ScrollView(context).apply { addView(form) })
+            .setNegativeButton("Cancel", null)
+            .setPositiveButton("Create CSV") { _, _ ->
+                val columns = safeColumns.mapIndexedNotNull { index, pair ->
+                    pair.first.takeIf { safeChecks[index].isChecked }
+                } + piiColumns.mapIndexedNotNull { index, column ->
+                    column.takeIf { piiChecks[index].isChecked }
+                }
+                val selected = (listOf("order_id") + columns).distinct()
+                actions.exportOrders(
+                    statusFilter.text.toString().trim().ifBlank { "all" },
+                    from.text.toString().trim().ifBlank { null },
+                    to.text.toString().trim().ifBlank { null },
+                    selected,
+                    piiChecks.any { it.isChecked },
+                    reason.text.toString().trim()
+                )
+            }.show()
     }
 
     private fun money(value: java.math.BigDecimal) =
