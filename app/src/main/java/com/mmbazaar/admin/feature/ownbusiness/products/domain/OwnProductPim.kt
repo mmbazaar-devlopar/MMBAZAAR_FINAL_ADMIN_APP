@@ -221,7 +221,9 @@ data class OwnProductPimImportJob(
     val failedCount: Int,
     val lastError: String?,
     val createdAt: String,
-    val completedAt: String?
+    val completedAt: String?,
+    val mappingSnapshot: Map<String, String> = emptyMap(),
+    val identityMatches: List<OwnProductPimImportIdentityMatch> = emptyList()
 )
 
 
@@ -229,5 +231,8 @@ data class OwnProductPimImportJobRow(
     val rowNumber: Int,
     val productId: String?,
     val status: String,
-    val errors: List<String>
+    val errors: List<String>,
+    val identityStatus: String? = null,
+    val identityMatchType: String? = null,
+    val identityCandidateProductIds: List<String> = emptyList()
 )
