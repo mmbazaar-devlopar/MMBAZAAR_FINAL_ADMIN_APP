@@ -122,6 +122,12 @@ interface OwnReportsExportRepository {
         limit: Int, acknowledgementFilter: String, severityFilter: String,
         fromDate: String?, toDate: String?, runStatusFilter: String
     ): List<OwnReportsCleanupAlertAudit>
+    suspend fun fetchCleanupAlertsPage(
+        limit: Int, acknowledgementFilter: String, severityFilter: String,
+        fromDate: String?, toDate: String?, runStatusFilter: String,
+        before: OwnReportsHistoryCursor?
+    ): OwnReportsHistoryPage<OwnReportsCleanupAlertAudit> =
+        OwnReportsHistoryPage(fetchCleanupAlerts(limit, acknowledgementFilter, severityFilter, fromDate, toDate, runStatusFilter), null)
     suspend fun fetchCleanupAlertTriage(): OwnReportsCleanupAlertTriage
     suspend fun fetchCleanupRun(runId: String): OwnReportsCleanupRunAudit
     suspend fun acknowledgeCleanupAlert(alertId: String, requestId: String, reason: String): OwnReportsCleanupAlertAcknowledgementAudit
