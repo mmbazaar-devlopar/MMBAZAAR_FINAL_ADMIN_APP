@@ -39,7 +39,7 @@
 
 <string name="common_back">ফিরে যান</string><string name="common_refresh">রিফ্রেশ</string><string name="common_export_csv">CSV এক্সপোর্ট</string>
 <string name="common_loading">লোড হচ্ছে…</string><string name="common_load_failed_format">লোড করা যায়নি: %1$s</string><string name="common_unknown_error">অজানা সমস্যা</string>
-<string name="common_loading_more">আরও তথ্য লোড হচ্ছে…</string><string name="common_load_more_failed_format">আরও তথ্য লোড করা যায়নি: %1$s</string>
+<string name="common_loading_more">আরও তথ্য লোড হচ্ছে…</string><string name="common_load_more">আরও দেখুন</string><string name="common_load_more_failed_format">আরও তথ্য লোড করা যায়নি: %1$s</string>
 <string name="common_name_missing">নাম পাওয়া যায়নি</string><string name="common_address_format">ঠিকানা: %1$s</string><string name="common_email_format">ইমেইল: %1$s</string>
 <string name="common_created_format">তৈরি: %1$s</string><string name="common_active">সক্রিয়</string><string name="common_inactive">নিষ্ক্রিয়</string>
 <string name="common_blocked">ব্লক করা</string><string name="common_allowed">অনুমোদিত</string><string name="common_denied">নিষিদ্ধ</string>
