@@ -5937,3 +5937,24 @@ Build/test/compile/lint/audit/check/verification/runtime execution নিষি�
 - **Blockers:** None recorded.
 - **Next single task:** Review export-history first-page refresh and pagination failure semantics after the recent request-generation changes, ensuring a failed refresh never discards visible immutable audit rows and does not expose an obsolete cursor as if it were current.
 - **Validation:** No build, compile, test, lint, audit, check, verification, CI/workflow or runtime execution was performed.
+
+
+## 197. First-page-only stale disclosure for export and delivery audit pagination
+
+- **Updated at:** 2027-01-01 (Asia/Dhaka)
+- **Status:** CODE_WRITTEN_NOT_TESTED
+- **Phase/Epic:** Own Business / Reports & Analytics / Export and Delivery Audit History.
+- **Blueprint alignment:** Master Blueprint Sections 18, 19.12–19.13 and 40.5 — accurate stale-state semantics, immutable audit retention and cursor pagination.
+- **Implemented in this batch:**
+  - Export and delivery history now mark retained rows stale only during a first-page refresh, not during ordinary continuation-page loading.
+  - A failed first-page refresh retains the visible rows and keeps the stale warning.
+  - A failed continuation request preserves the prior stale marker instead of incorrectly declaring the already-loaded history stale.
+  - Existing export/delivery rows and continuation cursors remain intact on a failed continuation request, allowing a safe retry of the same page.
+- **Changed files:**
+  - app/src/main/java/com/mmbazaar/admin/feature/ownbusiness/reports/presentation/OwnReportsController.kt
+  - docs/AGENT_PROGRESS_AND_HANDOFF_BN.md
+- **Commit SHAs:** ce9cb07fd490cb44ae3846189cd0136a2f70e0ff (controller); progress handoff commit pending.
+- **UI/UX status:** CODE_WRITTEN_NOT_TESTED. Existing stale disclosure and pagination controls are reused; no build, runtime, visual or automated verification was performed.
+- **Blockers:** None recorded.
+- **Next single task:** Inspect Own Reports controller's request generations and state reset paths for any request that can be superseded without clearing its own loading state, then implement the remaining scoped correction.
+- **Validation:** No build, compile, test, lint, audit, check, verification, CI/workflow or runtime execution was performed.
