@@ -57,6 +57,40 @@ data class OwnOrderOperationEvent(
     val createdAt: String
 )
 
+data class OwnOrderSlaEvent(
+    val id: String,
+    val eventType: String,
+    val actorId: String,
+    val reason: String,
+    val beforeStateJson: String,
+    val afterStateJson: String,
+    val createdAt: String
+)
+
+data class OwnOrderSlaSnapshot(
+    val orderId: String,
+    val dueAt: String?,
+    val status: String,
+    val isOverdue: Boolean,
+    val escalationLevel: Int,
+    val version: Long,
+    val reason: String,
+    val resolvedAt: String?,
+    val events: List<OwnOrderSlaEvent>
+)
+
+data class OwnOrderSlaQueueRow(
+    val orderId: String,
+    val dueAt: String,
+    val status: String,
+    val isOverdue: Boolean,
+    val escalationLevel: Int,
+    val assigneeId: String?,
+    val priority: String,
+    val customerName: String,
+    val phone: String
+)
+
 data class OwnOrderOperationsSnapshot(
     val orderId: String,
     val assigneeId: String?,
@@ -478,6 +512,11 @@ interface OwnOrderRepository {
         expectedVersion: Long, reason: String
     ): OwnOrderOperationsSnapshot
     suspend fun addOrderInternalNote(orderId: String, note: String): OwnOrderOperationsSnapshot
+    suspend fun fetchOrderSla(orderId: String): OwnOrderSlaSnapshot
+    suspend fun setOrderSla(orderId: String, dueAt: String, expectedVersion: Long, reason: String): OwnOrderSlaSnapshot
+    suspend fun escalateOrderSla(orderId: String, expectedVersion: Long, reason: String): OwnOrderSlaSnapshot
+    suspend fun resolveOrderSla(orderId: String, resolved: Boolean, expectedVersion: Long, reason: String): OwnOrderSlaSnapshot
+    suspend fun fetchOrderSlaQueue(filter: String, offset: Int, limit: Int): List<OwnOrderSlaQueueRow>
 
     suspend fun createManualOrder(request: OwnManualOrderRequest): OwnManualOrderResult {
         throw UnsupportedOperationException("Own manual order intake is unavailable")
