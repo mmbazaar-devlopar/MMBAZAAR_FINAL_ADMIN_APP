@@ -214,3 +214,11 @@ data class OwnProductPimImportJob(
     val createdAt: String,
     val completedAt: String?
 )
+
+
+data class OwnProductPimImportJobRow(
+    val rowNumber: Int,
+    val productId: String?,
+    val status: String,
+    val errors: List<String>
+)
