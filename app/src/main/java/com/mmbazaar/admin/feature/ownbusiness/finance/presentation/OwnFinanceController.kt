@@ -17,6 +17,8 @@ import com.mmbazaar.admin.feature.ownbusiness.finance.domain.OwnCollectionSettle
 import com.mmbazaar.admin.feature.ownbusiness.finance.domain.OwnSettlementAllocationRequest
 import com.mmbazaar.admin.feature.ownbusiness.finance.domain.OwnStatementImport
 import com.mmbazaar.admin.feature.ownbusiness.finance.domain.OwnStatementImportRequest
+import com.mmbazaar.admin.feature.ownbusiness.finance.domain.OwnStatementImportRetryStore
+import com.mmbazaar.admin.feature.ownbusiness.finance.domain.PendingOwnStatementImportRequest
 import com.mmbazaar.admin.feature.ownbusiness.finance.domain.OwnStatementImportSummary
 import com.mmbazaar.admin.feature.ownbusiness.finance.domain.OwnStatementCollisionGroup
 import com.mmbazaar.admin.feature.ownbusiness.finance.domain.OwnStatementEvidence
@@ -123,7 +125,12 @@ data class OwnFinanceState(
     val visibleCollections get() = collections.filter { row -> collectionQuery.isBlank() || row.orderId.contains(collectionQuery.trim(), true) || row.method.contains(collectionQuery.trim(), true) || row.transactionRef.contains(collectionQuery.trim(), true) || row.note.contains(collectionQuery.trim(), true) }
 }
 
-class OwnFinanceController(private val repository: OwnExpenseRepository, private val scope: CoroutineScope) {
+class OwnFinanceController(
+    private val repository: OwnExpenseRepository,
+    private val scope: CoroutineScope,
+    private val statementImportRetryStore: OwnStatementImportRetryStore
+) {
+    private var pendingStatementImport = statementImportRetryStore.loadPending()
     private val mutable = MutableStateFlow(OwnFinanceState())
     val state: StateFlow<OwnFinanceState> = mutable.asStateFlow()
     private var nextCursor: OwnExpenseCursor? = null
@@ -694,8 +701,21 @@ class OwnFinanceController(private val repository: OwnExpenseRepository, private
             mutable.value = current.copy(statementImportError = failure.message ?: "CSV parse করা যায়নি।")
             return
         }
+        val payloadFingerprint = java.security.MessageDigest.getInstance("SHA-256")
+            .digest(listOf(parsed.sourceSha256, settlementChannel, cleanProvider, cleanAccount, cleanName, "text/csv")
+                .joinToString("|").toByteArray(Charsets.UTF_8))
+            .joinToString("") { "%02x".format(it) }
+        val existingPending = pendingStatementImport
+        val requestId = if (existingPending?.payloadFingerprint == payloadFingerprint) {
+            existingPending.requestId
+        } else {
+            java.util.UUID.randomUUID().toString().also { id ->
+                pendingStatementImport = PendingOwnStatementImportRequest(id, payloadFingerprint)
+                statementImportRetryStore.savePending(pendingStatementImport!!)
+            }
+        }
         val request = OwnStatementImportRequest(
-            requestId = java.util.UUID.randomUUID().toString(),
+            requestId = requestId,
             settlementChannel = settlementChannel,
             provider = cleanProvider,
             accountReference = cleanAccount,
@@ -712,6 +732,8 @@ class OwnFinanceController(private val repository: OwnExpenseRepository, private
         scope.launch {
             try {
                 val imported = repository.importCollectionStatement(request)
+                statementImportRetryStore.clearPending()
+                pendingStatementImport = null
                 mutable.value = mutable.value.copy(
                     statementImportLoading = false,
                     statementImport = imported,
