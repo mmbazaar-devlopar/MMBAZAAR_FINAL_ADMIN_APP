@@ -89,6 +89,19 @@ $$;
 revoke all on function private.can_access_supplier_support_ticket(uuid,text) from public,anon,authenticated;
 grant execute on function private.can_access_supplier_support_ticket(uuid,text) to authenticated;
 
+create or replace function private.can_upload_supplier_support_ticket(p_ticket_id uuid,p_supplier_id text)
+returns boolean language sql stable security definer
+set search_path=pg_catalog,public,private,pg_temp
+as $
+  select private.can_manage_orders() and exists(
+    select 1 from public.supplier_support_tickets t
+    where t.id=p_ticket_id and t.supplier_id=p_supplier_id
+      and t.status not in ('closed','rejected')
+  )
+$;
+revoke all on function private.can_upload_supplier_support_ticket(uuid,text) from public,anon,authenticated;
+grant execute on function private.can_upload_supplier_support_ticket(uuid,text) to authenticated;
+
 create or replace function private.prevent_supplier_support_event_mutation()
 returns trigger language plpgsql
 set search_path=pg_catalog,public,private,pg_temp
@@ -109,7 +122,7 @@ create policy supplier_support_attachment_insert on storage.objects
 for insert to authenticated with check (
   bucket_id='supplier-support-private'
   and (storage.foldername(name))[1]='supplier-support'
-  and private.can_access_supplier_support_ticket(
+  and private.can_upload_supplier_support_ticket(
     ((storage.foldername(name))[3])::uuid,(storage.foldername(name))[2]
   )
 );
@@ -207,8 +220,15 @@ begin
     or length(btrim(coalesce(p_reason,'')))<4 then raise exception 'Status and review reason are required' using errcode='22023'; end if;
   select * into v_ticket from public.supplier_support_tickets where id=p_ticket_id for update;
   if not found then raise exception 'Supplier support ticket not found' using errcode='P0002'; end if;
-  if v_ticket.status in ('closed','rejected') and p_new_status<>v_ticket.status then
-    raise exception 'Closed or rejected supplier support ticket cannot be reopened through this action' using errcode='55000';
+  if not (
+    (v_ticket.status='open' and p_new_status in ('in_progress','waiting_supplier','waiting_internal','rejected')) or
+    (v_ticket.status='in_progress' and p_new_status in ('waiting_supplier','waiting_internal','resolved','rejected')) or
+    (v_ticket.status='waiting_supplier' and p_new_status in ('in_progress','waiting_internal','resolved','rejected')) or
+    (v_ticket.status='waiting_internal' and p_new_status in ('in_progress','waiting_supplier','resolved','rejected')) or
+    (v_ticket.status='resolved' and p_new_status in ('closed','in_progress')) or
+    (v_ticket.status=p_new_status and p_new_status not in ('closed','rejected'))
+  ) then
+    raise exception 'Supplier support status transition % -> % is not allowed',v_ticket.status,p_new_status using errcode='55000';
   end if;
   v_event:=case
     when v_ticket.status<>p_new_status then 'status_changed'
@@ -216,7 +236,8 @@ begin
     else 'sla_changed' end;
   update public.supplier_support_tickets set
     status=p_new_status,assigned_to=p_assigned_to,sla_target_at=p_sla_target_at,
-    resolved_at=case when p_new_status='resolved' then coalesce(resolved_at,now()) else resolved_at end,
+    resolved_at=case when p_new_status='resolved' then coalesce(resolved_at,now())
+      when p_new_status='in_progress' and v_ticket.status='resolved' then null else resolved_at end,
     updated_by=auth.uid(),updated_at=now()
   where id=p_ticket_id;
   insert into public.supplier_support_ticket_events(
@@ -269,7 +290,7 @@ set search_path=pg_catalog,public,private,pg_temp
 as $$
 declare v_id uuid:=gen_random_uuid(); v_path text:=btrim(coalesce(p_storage_object_path,''));
 begin
-  if not private.can_access_supplier_support_ticket(p_ticket_id,p_supplier_id) then raise exception 'Supplier support attachment access denied' using errcode='42501'; end if;
+  if not private.can_upload_supplier_support_ticket(p_ticket_id,p_supplier_id) then raise exception 'Supplier support attachment upload is not allowed for this case' using errcode='42501'; end if;
   if length(btrim(coalesce(p_file_name,''))) not between 1 and 240
     or p_mime_type not in ('application/pdf','image/jpeg','image/png','image/webp','text/plain')
     or p_byte_size not between 1 and 10485760
