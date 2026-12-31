@@ -23,6 +23,8 @@ import com.mmbazaar.admin.feature.ownbusiness.products.domain.OwnProductPimImpor
 import com.mmbazaar.admin.feature.ownbusiness.products.domain.OwnProductDuplicateCandidate
 import com.mmbazaar.admin.feature.ownbusiness.products.domain.OwnProductMergePreview
 import com.mmbazaar.admin.feature.ownbusiness.products.domain.OwnProductMergeResult
+import com.mmbazaar.admin.feature.ownbusiness.products.domain.OwnProductVariantIdentityDiagnostics
+import com.mmbazaar.admin.feature.ownbusiness.products.domain.OwnProductMergeHistoryEntry
 import com.mmbazaar.admin.feature.ownbusiness.products.domain.OwnProductPimImportIdentityMatch
 import com.mmbazaar.admin.feature.ownbusiness.products.data.OwnProductPimCsvReader
 import com.mmbazaar.admin.feature.ownbusiness.products.domain.OwnProductPimPolicy
@@ -77,6 +79,8 @@ data class OwnProductPimState(
     val mergePreview: OwnProductMergePreview? = null,
     val mergeResult: OwnProductMergeResult? = null,
     val mergeLoading: Boolean = false,
+    val variantIdentityDiagnostics: OwnProductVariantIdentityDiagnostics? = null,
+    val mergeHistory: List<OwnProductMergeHistoryEntry> = emptyList(),
     val csvHeaders: List<String> = emptyList(),
     val csvRawRows: List<Map<String, String>> = emptyList(),
     val csvFileName: String = "Own-PIM-Import.csv",
@@ -416,8 +420,11 @@ class OwnProductPimController(
         scope.launch {
             try {
                 val candidates = repository.fetchOwnProductDuplicateCandidates(categoryId, 100)
+                val diagnostics = repository.fetchOwnProductVariantIdentityDiagnostics(categoryId)
+                val history = repository.fetchOwnProductMergeHistory(categoryId, 50)
                 mutableState.value = mutableState.value.copy(
-                    duplicateCandidates = candidates, mergeLoading = false,
+                    duplicateCandidates = candidates, variantIdentityDiagnostics = diagnostics,
+                    mergeHistory = history, mergeLoading = false,
                     mergePreview = null, mergeResult = null
                 )
             } catch (failure: Exception) {
@@ -453,8 +460,11 @@ class OwnProductPimController(
                 val candidates = repository.fetchOwnProductDuplicateCandidates(
                     preview.categoryId.orEmpty(), 100
                 )
+                val history = repository.fetchOwnProductMergeHistory(preview.categoryId.orEmpty(), 50)
+                val diagnostics = repository.fetchOwnProductVariantIdentityDiagnostics(preview.categoryId.orEmpty())
                 mutableState.value = mutableState.value.copy(
                     mergeResult = result, duplicateCandidates = candidates,
+                    mergeHistory = history, variantIdentityDiagnostics = diagnostics,
                     mergePreview = null, mergeLoading = false,
                     message = "Duplicate source product inactive করা হয়েছে এবং merge mapping audit-এ সংরক্ষিত।"
                 )
