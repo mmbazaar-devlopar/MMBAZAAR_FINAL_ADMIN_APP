@@ -2097,4 +2097,15 @@ SLA: %5$s • Escalation L%6$d • সংস্করণ %7$d
     <string name="own_reports_cleanup_history_loading">Immutable cleanup event লোড হচ্ছে…</string>
     <string name="own_reports_cleanup_history_empty">কোনো expired বা orphaned export object cleanup করা হয়নি।</string>
     <string name="own_reports_cleanup_history_entry">%1$s • %2$s • cleanup %3$s • সর্বশেষ delivery expiry %4$s • SHA-256 %5$s</string>
+    <string name="own_reports_cleanup_worker_title">Cleanup worker health (শুধু admin)</string>
+    <string name="own_reports_cleanup_worker_refresh">Worker health রিফ্রেশ</string>
+    <string name="own_reports_cleanup_worker_loading">Scheduled cleanup worker health লোড হচ্ছে…</string>
+    <string name="own_reports_cleanup_worker_status">Health status: %1$s</string>
+    <string name="own_reports_cleanup_worker_schedule">Schedule: %1$s • active: %2$b</string>
+    <string name="own_reports_cleanup_worker_last_run">সর্বশেষ run: %1$s • শেষ: %2$s</string>
+    <string name="own_reports_cleanup_worker_last_counts">সর্বশেষ batch: deleted %1$d • orphaned %2$d • batch-এর পরে pending %3$d</string>
+    <string name="own_reports_cleanup_worker_current_pending">বর্তমানে cleanup-এর অপেক্ষায় expired/orphaned object: %1$dটি</string>
+    <string name="own_reports_cleanup_worker_success">সর্বশেষ সফল: %1$s</string>
+    <string name="own_reports_cleanup_worker_failure">সর্বশেষ ব্যর্থতা: %1$s</string>
+    <string name="own_reports_cleanup_worker_error">সর্বশেষ error (%1$s): %2$s</string>
 </resources>
