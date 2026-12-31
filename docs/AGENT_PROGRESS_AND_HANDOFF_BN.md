@@ -4361,3 +4361,34 @@ Build/test/compile/lint/audit/check/verification/runtime execution নিষি�
 - **Blockers / approvals:** No stock-by-variant behavior, per-variant quantity, or variant-level cost is introduced. Existing product-level stock remains the only authoritative quantity.
 - **Next single task:** Review the remaining Own inventory/delivery/payment backlog and implement a policy-safe read-only or reconciliation improvement. Keep COD, bank/mobile settlement and payment-provider callbacks separate until provider contracts and reconciliation policy are approved. Do not run build/test/check/audit/verification.
 - **Validation:** No build, compile, test, lint, audit, check, verification, CI/workflow or runtime execution was performed. Status remains CODE_WRITTEN_NOT_TESTED.
+
+
+## 140. Own Inventory audited movement history CSV export
+
+- **Updated at:** 2026-12-31 17:22 +06:00 (Asia/Dhaka)
+- **Status:** CODE_WRITTEN_NOT_TESTED
+- **Phase/Epic:** P1 — Own Business / Inventory / movement history and reporting.
+- **Blueprint alignment:** Inventory movement pagination/export and auditable operational reporting.
+- **Implemented in this batch:**
+  - Added a permission-checked server-side export RPC for Own inventory purchase and adjustment movements.
+  - Export supports the current product/vendor/invoice/reason/product-ID search query and caps the result at 1,000 rows.
+  - Added append-only export audit with actor, row count, reason and a digest of the search query; raw search text is not persisted in the audit table.
+  - CSV includes movement identity, product, movement type, quantity, unit/total cost, stock before/after, vendor, invoice reference, reason and timestamp.
+  - Repository builds CSV from server-filtered rows; controller enforces export reason and loading/error state.
+  - Own Inventory UI now creates an audited CSV export through Android document provider instead of sharing only the currently loaded local page.
+  - Registered audited movement export in the Own Inventory screen contract.
+- **Changed/created files:**
+  - `supabase/migrations/20261231500000_own_inventory_movement_export_audit.sql`
+  - `app/src/main/java/com/mmbazaar/admin/feature/ownbusiness/inventory/domain/OwnInventoryModels.kt`
+  - `app/src/main/java/com/mmbazaar/admin/feature/ownbusiness/inventory/data/SupabaseOwnInventoryRepository.kt`
+  - `app/src/main/java/com/mmbazaar/admin/feature/ownbusiness/inventory/presentation/OwnInventoryController.kt`
+  - `app/src/main/java/com/mmbazaar/admin/feature/ownbusiness/inventory/presentation/OwnInventoryView.kt`
+  - `app/src/main/java/com/mmbazaar/admin/OwnBusinessWorkspaceActivity.kt`
+  - `app/src/main/java/com/mmbazaar/admin/core/navigation/AdminScreenContractRegistry.kt`
+  - `docs/AGENT_PROGRESS_AND_HANDOFF_BN.md`
+- **Commits:** `b0b5967ddaf025010855426abf5b1779ef7c2adb`, `ef911998b6d62dc30358d88c609a95e0e095ad8d`, `cc61a57d04e8f4fa011ed421bc40ab62ad0895bd`, `d66c3f25992f21ce35e8d3c1fc0c8ce811277107`, `f78e6bfb9d2752eef949e98e50ac3b8a3f59f36c`, `d48e25edc9482a0379873b6282cc0814df848e1b`, `1e3399c50c7b00cfd401a076df591f1155233360`
+- **UI/UX status:** PARTIAL_UI_UX. Inventory movement export is server-side and reason-audited; CSV is saved locally rather than placed in a share-intent payload.
+- **Remaining work:** Export truncation/next-page bundling beyond 1,000 rows, inventory movement filters by date/type and product-level stock reconciliation dashboard. Variant stock quantities remain intentionally absent.
+- **Blockers / approvals:** No inventory stock mutation is performed by export. The product-level ledger remains authoritative; variant references remain identity-only.
+- **Next single task:** Review Own delivery/payment reconciliation backlog for a read-only improvement that does not invent provider or settlement rules; then continue Own Business localization and remaining P1 UX gaps. Do not run build/test/check/audit/verification.
+- **Validation:** No build, compile, test, lint, audit, check, verification, CI/workflow or runtime execution was performed. Status remains CODE_WRITTEN_NOT_TESTED.
