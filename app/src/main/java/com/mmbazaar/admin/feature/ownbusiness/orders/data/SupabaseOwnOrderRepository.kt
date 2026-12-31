@@ -1364,7 +1364,7 @@ class SupabaseOwnOrderRepository(
         val response = gateway.executeAuthenticated(
             AuthenticatedSupabaseRequest(
                 method = "POST",
-                pathAndQuery = "/rest/v1/rpc/admin_record_own_delivery_attempt",
+                pathAndQuery = "/rest/v1/rpc/admin_record_own_delivery_attempt_with_attachment",
                 body = JSONObject()
                     .put("p_order_id", orderId)
                     .put("p_expected_lifecycle_version", expectedLifecycleVersion)
@@ -1373,6 +1373,7 @@ class SupabaseOwnOrderRepository(
                     .put("p_recipient_name", recipientName.trim())
                     .put("p_receiver_phone", receiverPhone.trim())
                     .put("p_evidence_reference", evidenceReference.trim())
+                    .put("p_attachment_id", runCatching { java.util.UUID.fromString(evidenceReference.trim().removePrefix("attachment:")).toString() }.getOrNull() ?: JSONObject.NULL)
                     .put("p_note", note.trim())
                     .put("p_reason", reason.trim())
                     .toString()
@@ -1431,7 +1432,8 @@ class SupabaseOwnOrderRepository(
                 dispatchedAt = it.optString("dispatched_at").trim(),
                 deliveredAt = it.optString("delivered_at").trim(),
                 deliveryProofReference = it.optString("delivery_proof_reference").trim(),
-                receivedBy = it.optString("received_by").trim()
+                receivedBy = it.optString("received_by").trim(),
+                deliveryProofAttachmentId = it.optString("delivery_proof_attachment_id").takeIf { value -> value.isNotBlank() && value != "null" }.orEmpty()
             )
         }
         val eventsJson = payload.optJSONArray("events") ?: JSONArray()
@@ -1468,7 +1470,8 @@ class SupabaseOwnOrderRepository(
                         note = attempt.optString("note").trim(),
                         reason = attempt.optString("reason").trim(),
                         actorId = attempt.optString("actor_id").trim(),
-                        attemptedAt = attempt.optString("attempted_at").trim()
+                        attemptedAt = attempt.optString("attempted_at").trim(),
+                        evidenceAttachmentId = attempt.optString("evidence_attachment_id").takeIf { value -> value.isNotBlank() && value != "null" }.orEmpty()
                     )
                 )
             }
