@@ -54,6 +54,9 @@ class OwnOrdersView(
         fun clearBulkSelection()
         fun previewBulkOperation(action: String, payload: Map<String, String>)
         fun applyBulkOperation(jobId: String)
+        fun loadOrderAttachments(orderId: String)
+        fun selectOrderAttachment(orderId: String)
+        fun downloadOrderAttachment(attachmentId: String)
     }
 
     private val content = LinearLayout(context).apply {
@@ -333,6 +336,18 @@ class OwnOrdersView(
                     10f, MUTED
                 ))
             }
+        }
+        addView(button("Order evidence / attachments") { actions.loadOrderAttachments(order.id) })
+        addView(button("＋ Evidence upload") { actions.selectOrderAttachment(order.id) })
+        if (currentState.attachmentLoadingOrderId == order.id) addView(label("Order evidence লোড/upload হচ্ছে…", 11f, MUTED))
+        currentState.attachmentErrors[order.id]?.let { addView(label("Evidence error: $it", 11f, DANGER)) }
+        currentState.orderAttachments[order.id].orEmpty().forEach { attachment ->
+            addView(label(
+                "${attachment.fileName} • ${attachment.mimeType} • ${attachment.byteSize} bytes • ${attachment.uploadedAt}",
+                11f, INK
+            ))
+            addView(button("Secure download") { actions.downloadOrderAttachment(attachment.id) })
+            currentState.attachmentDownloadErrors[attachment.id]?.let { addView(label(it, 10f, DANGER)) }
         }
         addView(button("SLA target ও escalation") { actions.loadOrderSla(order.id) })
         if (currentState.slaLoadingOrderId == order.id) addView(label("SLA state লোড হচ্ছে…", 12f, MUTED))
