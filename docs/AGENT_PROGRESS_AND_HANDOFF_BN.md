@@ -5036,3 +5036,39 @@ Build/test/compile/lint/audit/check/verification/runtime execution নিষি�
 - **Blockers / approvals:** No blocker for the server-generated core projection. Current movement inactivity proxy remains screen-only; export projection intentionally includes purchase and adjustment ledger aggregates instead of claiming complete movement ageing.
 - **Next single task:** Add a server-side export payload retrieval endpoint keyed by audit ID, with admin-only access, immutable hash re-check and short-lived signed download URL; preserve no-edit/no-delete audit semantics.
 - **Validation:** No build, compile, test, lint, audit, check, verification, CI/workflow or runtime execution was performed.
+
+
+## 163. Own Reports export payload verification and five-minute signed download delivery
+
+- **Updated at:** 2026-12-31 22:47 +06:00 (Asia/Dhaka)
+- **Status:** CODE_WRITTEN_NOT_TESTED
+- **Phase/Epic:** Own Business / Reports & Analytics / Secure Export Delivery.
+- **Blueprint alignment:** Master Blueprint Sections 18 and 38.5 — private export payload, integrity verification, access-scoped download and immutable delivery trace.
+- **Implemented in this batch:**
+  - Added a private Own Reports export storage bucket with CSV-only MIME and a 1 MB size limit.
+  - Added owner/admin-scoped storage object insert/select policies. No authenticated update/delete policy is provided.
+  - Added admin_get_own_reports_export_payload, keyed by immutable export audit ID, returning only the stored PII-free CSV and metadata after server-side SHA-256 re-check.
+  - Added immutable own_reports_export_deliveries records for export ID, object path, verified hash, actor, request ID and five-minute expiry.
+  - Added admin_record_own_reports_export_delivery RPC. It verifies the audit hash, exact export object path and existence of the uploaded storage object before recording delivery.
+  - Added own-reports-export-download Edge Function with JWT verification. It retrieves the payload through the user-JWT RPC, verifies SHA-256, uploads the exact bytes to private storage, reads the object back and verifies its hash again, records the delivery event, then issues a 300-second signed URL using the service role.
+  - Android now requests the signed URL through the Edge Function and exposes an explicit Share secure download link action; local CSV generation and FileProvider sharing were removed.
+  - Added no-store response headers and CORS handling to the Edge Function.
+- **Changed files:**
+  - supabase/migrations/20261231590000_own_reports_signed_downloads.sql
+  - supabase/functions/own-reports-export-download/index.ts
+  - supabase/config.toml
+  - app/src/main/java/com/mmbazaar/admin/feature/ownbusiness/reports/domain/OwnReportsExport.kt
+  - app/src/main/java/com/mmbazaar/admin/feature/ownbusiness/reports/data/SupabaseOwnReportsExportRepository.kt
+  - app/src/main/java/com/mmbazaar/admin/feature/ownbusiness/reports/presentation/OwnReportsController.kt
+  - app/src/main/java/com/mmbazaar/admin/feature/ownbusiness/reports/presentation/OwnReportsView.kt
+  - app/src/main/java/com/mmbazaar/admin/OwnBusinessWorkspaceActivity.kt
+  - app/src/main/AndroidManifest.xml
+  - app/src/main/res/xml/file_paths.xml (removed; no longer needed)
+  - app/src/main/res/values/strings.xml
+  - app/src/main/res/values-bn/strings.xml
+  - docs/AGENT_PROGRESS_AND_HANDOFF_BN.md
+- **Commit SHAs:** 04b4e81a81458f57d0e9b683567df95c8e8a72ec, 89b20500c0916e97cf74b6b68bf208287b6ffd7b, cbffe86ae778928f3812efdf2ff4262fee83b853, 5dcb72bac0da34ccb1b3468883f17ec544ebed4f, d383174dba6596b225fd6a7f715918313c021c58, 1d99dd45b821d2f6f10496ebb3c89bf52bef5c05, 4b2b5d5295671bf876bc6dace76cc01329427d87, 54a3c25ac341dfeba96045a8ff03ac390a616b12, 28bee2c4ef39d7c3dd3f2c46dd9b2abd14517e1a, 82e49320440973de443d3977d6fefe6d1aed0b68, 50ee35cbbd3a170be7aee16638f040f5cf524e42, c197ddbfa7d219706d341697a42af51fcf45fa06, 2d672610c9d050d6baaaddfaa3b320f944e5e980.
+- **UI/UX status:** CODE_WRITTEN_NOT_TESTED. The report screen shares a short-lived signed URL only after payload and storage-byte hash verification. The signed URL expires after five minutes.
+- **Blockers / approvals:** No blocker for secure signed download. Edge Function requires SUPABASE_URL, SUPABASE_ANON_KEY and SUPABASE_SERVICE_ROLE_KEY in the Supabase environment; no deployment or runtime validation was performed.
+- **Next single task:** Add admin-only Own Reports delivery history with export ID, delivery actor, object path, verified hash, created time and expiry; add a refresh-link action that reuses the existing export audit ID without generating a second report event.
+- **Validation:** No build, compile, test, lint, audit, check, verification, CI/workflow or runtime execution was performed.
