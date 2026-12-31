@@ -6337,3 +6337,31 @@ Build/test/compile/lint/audit/check/verification/runtime execution নিষি�
 - **Validation:** No build, compile, test, lint, migration execution, database query, audit, check, verification, CI/workflow or runtime execution was performed, as required by CODE ONLY policy.
 - **Known limitations:** This batch consumes the existing authenticated Own Accounting list RPCs. It does not introduce account mapping or alter chart-of-account/period administration. The account/period list is refreshed when Finance is opened; manual refresh remains available through the Accounting screen.
 - **Next single task:** Inspect the expense journal preparation lifecycle for date/account selection refresh races and ensure the dialog cannot submit stale option IDs after the Accounting state changes; then continue the next Own Business P1 finance/accounting item from the Blueprint.
+
+
+## 211. Own Expense journal selector stale-option protection
+
+- **Updated at:** 2027-01-01 (Asia/Dhaka)
+- **Status:** CODE_WRITTEN_NOT_TESTED
+- **Phase/Epic:** P1 — Own Business / Finance / Expense Lifecycle and Accounting Source Lineage.
+- **Blueprint alignment:** Governed Own chart-of-account and accounting-period selection, stale-data disclosure before financial mutation, immutable expense-to-journal source linkage and no automatic journal posting.
+- **Implemented in this batch:**
+  - Added a deterministic fingerprint over the currently loaded Own chart accounts and accounting periods, including IDs, status/type and display/date attributes.
+  - The expense journal dialog captures the option fingerprint when opened and refuses submission if the accounting options are loading, unavailable or have changed before Save.
+  - A stale dialog is dismissed and the user receives localized guidance to reopen it and review the current options; no journal RPC is called from that stale selection.
+  - The dialog now also refuses to open when the latest accounting-option load has an error, rather than silently using retained stale lists.
+  - Existing server-side journal validation, balanced draft creation, source uniqueness, and the Accounting workflow's posting controls remain unchanged.
+- **Changed files:**
+  - app/src/main/java/com/mmbazaar/admin/feature/ownbusiness/finance/presentation/OwnFinanceView.kt
+  - app/src/main/res/values/strings.xml
+  - app/src/main/res/values-bn/strings.xml
+  - docs/AGENT_PROGRESS_AND_HANDOFF_BN.md
+- **Commit SHAs:**
+  - 4f3ef5a5b40befe0cd573b88659f974a15d7afda (selector freshness guard)
+  - 311c57110ddf855fbcf2a0b0d3707117a5e1a730 (English stale-option message)
+  - 09c415618f541119ea724c6e7b033b0e09c81fce (Bengali stale-option message)
+  - Progress handoff commit: pending.
+- **UI/action traceability:** Expense lifecycle → Approved → Prepare Draft Journal → governed period/account selectors → Save. Save invokes the existing action only while the current option set is available and matches the dialog snapshot. Cancel remains side-effect free. Loading/error/stale states have explicit feedback.
+- **Validation:** No build, compile, test, lint, migration execution, database query, audit, check, verification, CI/workflow or runtime execution was performed, as required by CODE ONLY policy.
+- **Known limitations:** Freshness is scoped to the latest accounting state emitted to the Finance view; the existing server-side RPC remains authoritative and must continue enforcing period/account status at mutation time.
+- **Next single task:** Inspect the Own Accounting period lock/reopen RPC and journal read contracts for existing period-close blocker coverage; then implement a read-only, source-backed period-close readiness summary for unposted or pending journals without changing lock/reopen authorization or posting rules.
