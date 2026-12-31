@@ -22,7 +22,7 @@ begin
      coalesce(la.attempt_number,0) attempt_count
    from own_business.order_shipments s
    left join latest_attempt la on la.shipment_id=s.id
-   where (coalesce(la.outcome,'')<>'delivered' or s.status='return_to_origin')
+   where ((la.outcome is not null and la.outcome<>'delivered') or s.status='return_to_origin')
      and (p_outcome='all' or coalesce(la.outcome,s.status)=p_outcome)
      and (
        v_query='' or strpos(lower(coalesce(s.order_id,'')),v_query)>0
