@@ -171,3 +171,26 @@ revoke all on function private.admin_list_own_pim_attribute_definitions(text),
  public.admin_list_own_pim_attribute_definitions(text) from public,anon;
 grant execute on function private.admin_list_own_pim_attribute_definitions(text),
  public.admin_list_own_pim_attribute_definitions(text) to authenticated;
+
+create or replace function private.admin_list_own_pim_attribute_templates(p_category_id text)
+returns setof public.own_product_attribute_templates
+language plpgsql stable security definer
+set search_path=pg_catalog,public,private,pg_temp
+as $$
+begin
+  if not private.can_manage_products() or not exists(
+    select 1 from public.products p where p.supplier_id='own' and p.category_id=p_category_id
+  ) then raise exception 'Own category template permission denied' using errcode='42501'; end if;
+  return query select * from public.own_product_attribute_templates
+    where category_id=p_category_id order by is_active desc,updated_at desc,id;
+end $$;
+
+create or replace function public.admin_list_own_pim_attribute_templates(p_category_id text)
+returns setof public.own_product_attribute_templates
+language sql stable security invoker set search_path=public,private,pg_temp
+as $$ select * from private.admin_list_own_pim_attribute_templates($1) $$;
+
+revoke all on function private.admin_list_own_pim_attribute_templates(text),
+ public.admin_list_own_pim_attribute_templates(text) from public,anon;
+grant execute on function private.admin_list_own_pim_attribute_templates(text),
+ public.admin_list_own_pim_attribute_templates(text) to authenticated;
