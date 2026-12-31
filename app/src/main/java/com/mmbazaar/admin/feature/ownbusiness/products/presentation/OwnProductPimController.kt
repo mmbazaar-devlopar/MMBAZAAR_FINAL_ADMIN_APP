@@ -401,9 +401,12 @@ class OwnProductPimController(
             try {
                 repository.cancelPimImportJob(jobId)
                 val jobs = repository.fetchPimImportJobs(categoryId, 50)
+                val job = jobs.firstOrNull { it.id == jobId }
+                val rows = repository.fetchPimImportJobRows(jobId)
+                val events = repository.fetchPimImportJobEvents(jobId)
                 mutableState.value = mutableState.value.copy(
-                    csvImportJobs = jobs,
-                    csvImportJob = jobs.firstOrNull { it.id == jobId },
+                    csvImportJobs = jobs, csvImportJob = job,
+                    csvJobRows = rows, csvJobEvents = events,
                     csvImportError = null
                 )
             } catch (failure: Exception) {
