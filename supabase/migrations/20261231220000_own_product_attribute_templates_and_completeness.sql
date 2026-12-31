@@ -139,7 +139,7 @@ begin
     select 1 from public.own_product_attribute_values val
     where val.product_id=p_product_id and val.attribute_id=required.id
       and val.value<>'null'::jsonb and val.value<>'""'::jsonb
-      and not (jsonb_typeof(val.value)='array' and jsonb_array_length(val.value)=0)
+      and case when jsonb_typeof(val.value)='array' then jsonb_array_length(val.value)>0 else true end
   );
   v_completed:=greatest(v_required_count-jsonb_array_length(v_missing),0);
   v_percent:=case when v_required_count=0 then 100 else round(v_completed*100.0/v_required_count,2) end;
