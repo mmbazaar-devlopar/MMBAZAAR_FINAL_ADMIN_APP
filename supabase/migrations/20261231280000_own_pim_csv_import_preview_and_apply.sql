@@ -41,7 +41,6 @@ begin
                     then (attr.value#>>'{}')::numeric<0 else true end)
                 or (definition.data_type='boolean' and jsonb_typeof(attr.value)<>'boolean')
                 or (definition.data_type='text' and (jsonb_typeof(attr.value)<>'string' or length(attr.value#>>'{}')>5000))
-                or (definition.data_type='text' and jsonb_typeof(attr.value)<>'string')
                 or (definition.data_type='choice' and not (definition.allowed_values ? scalar))
                 or (definition.data_type='multi_choice' and case
                   when jsonb_typeof(attr.value)<>'array' then true
@@ -53,6 +52,44 @@ begin
             end if;
           end;
         end loop;
+        if exists(select 1 from public.own_product_attribute_templates t
+            where t.category_id=product_row.category_id and t.is_active) then
+          for attr in
+            select jsonb_array_elements_text(t.required_attribute_ids) as id
+            from public.own_product_attribute_templates t
+            where t.category_id=product_row.category_id and t.is_active
+          loop
+            if not exists(select 1 from public.own_product_attribute_values val
+                where val.product_id=product_id_value and val.attribute_id=attr.id
+                  and val.value<>'null'::jsonb and val.value<>'""'::jsonb
+                  and case when jsonb_typeof(val.value)='array' then jsonb_array_length(val.value)>0 else true end)
+              and not (
+                item.value->'values' ? attr.id and
+                item.value->'values'->attr.id<>'null'::jsonb and
+                item.value->'values'->attr.id<>'""'::jsonb
+              ) then
+              row_errors:=row_errors||jsonb_build_array('required template attribute missing: '||attr.id);
+            end if;
+          end loop;
+        else
+          for attr in
+            select d.id from public.own_product_attribute_definitions d
+            where d.is_active and d.is_required
+              and (d.category_id is null or d.category_id=product_row.category_id)
+          loop
+            if not exists(select 1 from public.own_product_attribute_values val
+                where val.product_id=product_id_value and val.attribute_id=attr.id
+                  and val.value<>'null'::jsonb and val.value<>'""'::jsonb
+                  and case when jsonb_typeof(val.value)='array' then jsonb_array_length(val.value)>0 else true end)
+              and not (
+                item.value->'values' ? attr.id and
+                item.value->'values'->attr.id<>'null'::jsonb and
+                item.value->'values'->attr.id<>'""'::jsonb
+              ) then
+              row_errors:=row_errors||jsonb_build_array('required attribute missing: '||attr.id);
+            end if;
+          end loop;
+        end if;
       end if;
     end if;
     result_rows:=result_rows||jsonb_build_array(jsonb_build_object(
