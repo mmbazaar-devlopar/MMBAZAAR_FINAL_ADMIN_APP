@@ -153,7 +153,7 @@ begin
   insert into public.own_product_pim_import_job_events(job_id,event_type,details)
     values(v_job.id,'apply_started',jsonb_build_object('mode',p_mode,'offset',v_job.next_offset,'batch_size',v_batch_count));
   if jsonb_array_length(v_batch)>0 then
-    v_result:=private.admin_apply_own_pim_import(v_batch,'partial');
+    v_result:=private.admin_apply_own_pim_import(v_batch,p_mode);
     v_saved:=(v_result->>'saved_count')::integer;
     v_failed:=(v_result->>'failed_count')::integer;
     for v_row in select value from jsonb_array_elements(v_result->'rows') loop
