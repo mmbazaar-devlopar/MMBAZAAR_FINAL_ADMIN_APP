@@ -656,4 +656,7 @@
     <string name="own_pim_variant_identity_search_error">Variant identity search failed: %1$s</string>
     <string name="own_pim_variant_identity_item_format">Variant match • %1$s (%2$s) • %3$s: %4$s • SKU %5$s • Barcode %6$s • Variant %7$s</string>
 
+    <string name="own_inventory_variant_active">Active</string>
+    <string name="own_inventory_variant_inactive">Inactive</string>
+
 </resources>
