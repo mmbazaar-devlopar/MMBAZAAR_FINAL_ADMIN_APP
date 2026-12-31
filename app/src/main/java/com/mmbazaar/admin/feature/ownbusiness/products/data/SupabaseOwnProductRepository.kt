@@ -15,6 +15,7 @@ import com.mmbazaar.admin.feature.ownbusiness.products.domain.OwnProductAttribut
 import com.mmbazaar.admin.feature.ownbusiness.products.domain.OwnProductMedia
 import com.mmbazaar.admin.feature.ownbusiness.products.domain.OwnProductMediaAssetUploadResult
 import com.mmbazaar.admin.feature.ownbusiness.products.domain.OwnProductMediaAsset
+import com.mmbazaar.admin.feature.ownbusiness.products.domain.OwnProductMediaSignedAccess
 import com.mmbazaar.admin.feature.ownbusiness.products.domain.OwnProductMediaScanEvent
 import com.mmbazaar.admin.feature.ownbusiness.products.domain.OwnProductPimSnapshot
 import com.mmbazaar.admin.feature.ownbusiness.products.domain.OwnProductPimPolicy
@@ -366,6 +367,32 @@ class SupabaseOwnProductRepository(
         )
     }
 
+    override suspend fun createProductMediaSignedAccess(assetId: String): OwnProductMediaSignedAccess {
+        require(assetId.isNotBlank()) { "Asset id is required" }
+        val response = gateway.executeAuthenticated(AuthenticatedSupabaseRequest(
+            method = "POST", pathAndQuery = OWN_PRODUCT_MEDIA_SIGNED_URL_FUNCTION_PATH,
+            body = org.json.JSONObject().put("asset_id", assetId).toString()
+        ))
+        if (response.statusCode !in 200..299) {
+            val message = runCatching { org.json.JSONObject(response.body).optString("error") }
+                .getOrNull().orEmpty().take(200)
+            throw SupabaseHttpException(response.statusCode, message.ifBlank { "Media access denied" })
+        }
+        val payload = org.json.JSONObject(response.body)
+        val url = payload.optString("signed_url")
+        val uri = runCatching { URI(url) }.getOrNull()
+        require(uri != null && uri.scheme.equals("https", true) && !uri.host.isNullOrBlank()) {
+            "Signed media URL is invalid"
+        }
+        return OwnProductMediaSignedAccess(
+            assetId = payload.optString("asset_id"),
+            signedUrl = url,
+            expiresInSeconds = payload.optInt("expires_in_seconds", 60),
+            mimeType = payload.optString("mime_type"),
+            fileName = payload.optString("file_name")
+        )
+    }
+
     private fun mediaToDomain(row: org.json.JSONObject) = OwnProductMedia(
         id = row.optString("id"), productId = row.optString("product_id"),
         mediaType = row.optString("media_type"), sourceUrl = row.optString("source_url"),
@@ -466,6 +493,7 @@ class SupabaseOwnProductRepository(
         const val LIST_OWN_PRODUCT_MEDIA_SCAN_EVENTS_RPC_PATH = "/rest/v1/rpc/admin_list_own_product_media_scan_events"
         const val SAVE_OWN_PRODUCT_MEDIA_RPC_PATH = "/rest/v1/rpc/admin_save_own_product_media"
         const val OWN_PRODUCT_MEDIA_UPLOAD_FUNCTION_PATH = "/functions/v1/own-product-media-upload"
+        const val OWN_PRODUCT_MEDIA_SIGNED_URL_FUNCTION_PATH = "/functions/v1/own-product-media-signed-url"
         const val MAX_MEDIA_ASSET_BYTES = 25 * 1024 * 1024
         val ALLOWED_MEDIA_MIME_TYPES = setOf("image/jpeg", "image/png", "image/webp", "video/mp4", "application/pdf")
         const val CATEGORY_PATH = "/rest/v1/categories"
