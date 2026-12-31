@@ -4448,3 +4448,31 @@ Build/test/compile/lint/audit/check/verification/runtime execution নিষি�
 - **Blockers / approvals:** No external courier callback or automatic status transition is enabled. Manual operator confirmation remains required.
 - **Next single task:** Review Own payment/settlement and localization backlogs. Implement a provider-neutral read-only reconciliation improvement where data is already available; keep callback ingestion and automatic settlement blocked until provider credentials and business rules are approved. Do not run build/test/check/audit/verification.
 - **Validation:** No build, compile, test, lint, audit, check, verification, CI/workflow or runtime execution was performed. Status remains CODE_WRITTEN_NOT_TESTED.
+
+
+## 143. Own Finance statement import idempotency survives process death
+
+- **Updated at:** 2026-12-31 17:22 +06:00 (Asia/Dhaka)
+- **Status:** CODE_WRITTEN_NOT_TESTED
+- **Phase/Epic:** P1 — Own Business / Finance / statement import retry safety.
+- **Blueprint alignment:** Retry-safe statement import request ID and payload fingerprint persistence.
+- **Implemented in this batch:**
+  - Added a small domain retry-store contract for pending statement import request ID and payload fingerprint.
+  - Added an Android SharedPreferences adapter that persists only the request ID and SHA-256 payload fingerprint; it never stores raw statement rows, account metadata, filenames or PII.
+  - Controller computes a stable payload fingerprint from source SHA-256, settlement channel, provider, account reference, filename and MIME type.
+  - Identical retry payloads reuse the persisted request ID across process recreation; changed payload metadata generates a new request ID.
+  - Pending request identity is stored before the network call and cleared only after a successful/idempotent import response; failures preserve it for safe retry.
+  - The same source file with changed provider/account/channel metadata does not reuse an old request ID.
+  - Activity injects the app-private retry store into Own Finance controller.
+- **Changed/created files:**
+  - `app/src/main/java/com/mmbazaar/admin/feature/ownbusiness/finance/domain/OwnExpense.kt`
+  - `app/src/main/java/com/mmbazaar/admin/feature/ownbusiness/finance/data/SharedPreferencesOwnStatementImportRetryStore.kt`
+  - `app/src/main/java/com/mmbazaar/admin/feature/ownbusiness/finance/presentation/OwnFinanceController.kt`
+  - `app/src/main/java/com/mmbazaar/admin/OwnBusinessWorkspaceActivity.kt`
+  - `docs/AGENT_PROGRESS_AND_HANDOFF_BN.md`
+- **Commits:** `8a506fb7b7eabc1e454ce8bffeb6b17b39306b04`, `6aa39d1c4169cdc5dc4f625e03d6bfb06b5f4627`, `6bed64361ea43f9c6f0b13cafbf524d979e61ee3`, `09f2e696bbf10556b8f550c55d07c55fdb6b1b44`, `82be09d76b83445e9f25cbca775cf370e467af37`
+- **UI/UX status:** PARTIAL_UI_UX. Retry uses the same file and metadata after process recreation; no raw statement data is persisted locally.
+- **Remaining work:** Retry affordance could surface the stored pending request state more clearly; process-death restoration of partially selected settlement allocations is not implemented.
+- **Blockers / approvals:** The operator must reselect the same CSV and re-enter the same provider/account/channel metadata after process death. Only the idempotency identity is persisted.
+- **Next single task:** Review remaining Own Business P0/P1 backlog and Master Blueprint acceptance criteria. Prioritize policy-safe read-only or evidence-backed improvements; external payment/courier callbacks and automatic settlement remain blocked by provider credentials/contracts. Do not run build/test/check/audit/verification.
+- **Validation:** No build, compile, test, lint, audit, check, verification, CI/workflow or runtime execution was performed. Status remains CODE_WRITTEN_NOT_TESTED.
