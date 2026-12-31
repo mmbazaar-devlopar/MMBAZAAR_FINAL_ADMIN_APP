@@ -24,6 +24,7 @@ import com.mmbazaar.admin.feature.ownbusiness.products.domain.OwnProductDuplicat
 import com.mmbazaar.admin.feature.ownbusiness.products.domain.OwnProductMergePreview
 import com.mmbazaar.admin.feature.ownbusiness.products.domain.OwnProductMergeResult
 import com.mmbazaar.admin.feature.ownbusiness.products.domain.OwnProductVariantIdentityDiagnostics
+import com.mmbazaar.admin.feature.ownbusiness.products.domain.OwnProductVariantIdentityCandidate
 import com.mmbazaar.admin.feature.ownbusiness.products.domain.OwnProductMergeHistoryEntry
 import com.mmbazaar.admin.feature.ownbusiness.products.domain.OwnProductPimImportIdentityMatch
 import com.mmbazaar.admin.feature.ownbusiness.products.data.OwnProductPimCsvReader
@@ -80,6 +81,10 @@ data class OwnProductPimState(
     val mergeResult: OwnProductMergeResult? = null,
     val mergeLoading: Boolean = false,
     val variantIdentityDiagnostics: OwnProductVariantIdentityDiagnostics? = null,
+    val variantIdentityCandidates: List<OwnProductVariantIdentityCandidate> = emptyList(),
+    val variantIdentitySearchQuery: String = "",
+    val variantIdentitySearchLoading: Boolean = false,
+    val variantIdentitySearchError: String? = null,
     val mergeHistory: List<OwnProductMergeHistoryEntry> = emptyList(),
     val csvHeaders: List<String> = emptyList(),
     val csvRawRows: List<Map<String, String>> = emptyList(),
@@ -430,6 +435,35 @@ class OwnProductPimController(
             } catch (failure: Exception) {
                 mutableState.value = mutableState.value.copy(
                     mergeLoading = false, error = failure.message ?: "Duplicate product list পাওয়া যায়নি।"
+                )
+            }
+        }
+    }
+
+    fun searchOwnProductVariantIdentityCandidates(categoryId: String, query: String) {
+        val normalized = query.trim()
+        if (categoryId.isBlank() || normalized.length !in 2..80 || mutableState.value.variantIdentitySearchLoading) {
+            mutableState.value = mutableState.value.copy(
+                variantIdentitySearchError = "SKU/barcode search-এর জন্য ২–৮০ অক্ষর দিন।"
+            )
+            return
+        }
+        mutableState.value = mutableState.value.copy(
+            variantIdentitySearchLoading = true, variantIdentitySearchQuery = normalized,
+            variantIdentitySearchError = null, variantIdentityCandidates = emptyList()
+        )
+        scope.launch {
+            try {
+                val candidates = repository.searchOwnProductVariantIdentityCandidates(categoryId, normalized, 100)
+                mutableState.value = mutableState.value.copy(
+                    variantIdentitySearchLoading = false,
+                    variantIdentityCandidates = candidates,
+                    variantIdentitySearchError = null
+                )
+            } catch (failure: Exception) {
+                mutableState.value = mutableState.value.copy(
+                    variantIdentitySearchLoading = false,
+                    variantIdentitySearchError = failure.message ?: "SKU/barcode candidate search হয়নি।"
                 )
             }
         }
