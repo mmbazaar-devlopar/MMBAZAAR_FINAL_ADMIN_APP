@@ -35,6 +35,10 @@ import com.mmbazaar.admin.feature.ownbusiness.finance.domain.OwnStatementEvidenc
 import com.mmbazaar.admin.feature.ownbusiness.finance.domain.OwnStatementEvidenceRetentionPolicy
 import com.mmbazaar.admin.feature.ownbusiness.finance.domain.OwnStatementEvidenceRetentionEvent
 import com.mmbazaar.admin.feature.ownbusiness.finance.domain.OwnStatementDispute
+import com.mmbazaar.admin.feature.ownbusiness.finance.domain.OwnStatementDisputeQueueItem
+import com.mmbazaar.admin.feature.ownbusiness.finance.domain.OwnStatementDisputeQueuePage
+import com.mmbazaar.admin.feature.ownbusiness.finance.domain.OwnStatementDisputeWorkflowSnapshot
+import com.mmbazaar.admin.feature.ownbusiness.finance.domain.OwnStatementDisputeWorkflowEvent
 import com.mmbazaar.admin.feature.ownbusiness.finance.domain.OwnStatementDisputeEvent
 import com.mmbazaar.admin.feature.ownbusiness.finance.domain.OwnStatementDisputeEvidence
 import org.json.JSONArray
@@ -1214,6 +1218,103 @@ class SupabaseOwnExpenseRepository(
                 )
             }
         }
+    }
+
+    override suspend fun fetchStatementDisputeQueue(
+        query: String,
+        status: String,
+        disputeType: String,
+        priority: String,
+        slaFilter: String,
+        offset: Int,
+        limit: Int
+    ): OwnStatementDisputeQueuePage {
+        require(query.length <= 120 && offset >= 0 && limit in 1..100)
+        val response = gateway.executeAuthenticated(AuthenticatedSupabaseRequest(
+            "POST", "/rest/v1/rpc/admin_get_own_statement_dispute_queue",
+            JSONObject().put("p_query", query.trim()).put("p_status", status)
+                .put("p_dispute_type", disputeType).put("p_priority", priority)
+                .put("p_sla_filter", slaFilter).put("p_offset", offset).put("p_limit", limit).toString()
+        ))
+        requireSuccess(response.statusCode)
+        val root = JSONObject(response.body)
+        val rows = root.optJSONArray("rows") ?: JSONArray()
+        return OwnStatementDisputeQueuePage(
+            totalCount = root.optInt("total_count"),
+            rows = buildList {
+                for (index in 0 until rows.length()) {
+                    val row = rows.optJSONObject(index) ?: continue
+                    add(OwnStatementDisputeQueueItem(
+                        disputeId = row.optString("dispute_id"), importId = row.optString("import_id"),
+                        statementRowId = row.optString("statement_row_id"),
+                        collectionId = row.optString("collection_id").takeIf { it.isNotBlank() && it != "null" },
+                        disputeType = row.optString("dispute_type"), subject = row.optString("subject"),
+                        description = row.optString("description"), openedAt = row.optString("opened_at"),
+                        status = row.optString("status"), assigneeId = row.optString("assignee_id").takeIf { it.isNotBlank() && it != "null" },
+                        priority = row.optString("priority", "normal"),
+                        slaDueAt = row.optString("sla_due_at").takeIf { it.isNotBlank() && it != "null" },
+                        escalationLevel = row.optInt("escalation_level"), version = row.optLong("version")
+                    ))
+                }
+            }
+        )
+    }
+
+    override suspend fun fetchStatementDisputeWorkflow(disputeId: String): OwnStatementDisputeWorkflowSnapshot {
+        require(disputeId.isNotBlank())
+        val response = gateway.executeAuthenticated(AuthenticatedSupabaseRequest(
+            "POST", "/rest/v1/rpc/admin_get_own_statement_dispute_workflow",
+            JSONObject().put("p_dispute_id", disputeId).toString()
+        ))
+        requireSuccess(response.statusCode)
+        val root = JSONObject(response.body)
+        val eventRows = root.optJSONArray("events") ?: JSONArray()
+        return OwnStatementDisputeWorkflowSnapshot(
+            disputeId = disputeId,
+            assigneeId = root.optString("assignee_id").takeIf { it.isNotBlank() && it != "null" },
+            priority = root.optString("priority", "normal"),
+            slaDueAt = root.optString("sla_due_at").takeIf { it.isNotBlank() && it != "null" },
+            escalationLevel = root.optInt("escalation_level"),
+            version = root.optLong("version"),
+            events = buildList {
+                for (index in 0 until eventRows.length()) {
+                    val row = eventRows.optJSONObject(index) ?: continue
+                    add(OwnStatementDisputeWorkflowEvent(
+                        id = row.optString("id"), eventType = row.optString("event_type"),
+                        actorId = row.optString("actor_id"), reason = row.optString("reason"),
+                        beforeStateJson = row.optJSONObject("before_state")?.toString() ?: "{}",
+                        afterStateJson = row.optJSONObject("after_state")?.toString() ?: "{}",
+                        createdAt = row.optString("created_at")
+                    ))
+                }
+            }
+        )
+    }
+
+    override suspend fun updateStatementDisputeWorkflow(
+        disputeId: String,
+        assigneeId: String?,
+        assignToMe: Boolean,
+        priority: String?,
+        slaDueAt: String?,
+        setSla: Boolean,
+        escalate: Boolean,
+        expectedVersion: Long,
+        reason: String
+    ): OwnStatementDisputeWorkflowSnapshot {
+        require(disputeId.isNotBlank() && expectedVersion >= 0 && reason.trim().length in 3..500)
+        val response = gateway.executeAuthenticated(AuthenticatedSupabaseRequest(
+            "POST", "/rest/v1/rpc/admin_update_own_statement_dispute_workflow",
+            JSONObject().put("p_dispute_id", disputeId)
+                .put("p_assignee_id", assigneeId ?: JSONObject.NULL)
+                .put("p_assign_to_me", assignToMe)
+                .put("p_priority", priority ?: JSONObject.NULL)
+                .put("p_sla_due_at", slaDueAt ?: JSONObject.NULL)
+                .put("p_set_sla", setSla).put("p_escalate", escalate)
+                .put("p_expected_version", expectedVersion).put("p_reason", reason.trim()).toString()
+        ))
+        requireSuccess(response.statusCode)
+        return fetchStatementDisputeWorkflow(disputeId)
     }
 
     override suspend fun createStatementDispute(
