@@ -5,6 +5,7 @@ import com.mmbazaar.admin.feature.ownbusiness.orders.domain.OwnOrder
 import com.mmbazaar.admin.feature.ownbusiness.orders.domain.OwnOrderOperationsSnapshot
 import com.mmbazaar.admin.feature.ownbusiness.orders.domain.OwnOrderSlaSnapshot
 import com.mmbazaar.admin.feature.ownbusiness.orders.domain.OwnOrderSlaQueueRow
+import com.mmbazaar.admin.feature.ownbusiness.orders.domain.OwnOrderBulkOperationJob
 import com.mmbazaar.admin.feature.ownbusiness.orders.domain.OwnOrderFilter
 import com.mmbazaar.admin.feature.ownbusiness.orders.domain.OwnOrderRepository
 import com.mmbazaar.admin.feature.ownbusiness.orders.domain.OwnOrderStockOperation
@@ -51,6 +52,10 @@ data class OwnOrdersState(
     val slaLoadingOrderId: String? = null,
     val slaQueueLoading: Boolean = false,
     val slaErrors: Map<String, String> = emptyMap(),
+    val selectedOrderIds: Set<String> = emptySet(),
+    val bulkOperationJob: OwnOrderBulkOperationJob? = null,
+    val bulkOperationLoading: Boolean = false,
+    val bulkOperationError: String? = null,
     val stockOperationOrderId: String? = null,
     val stockOperationMessage: String? = null,
     val stockOperationError: String? = null,
@@ -863,6 +868,66 @@ class OwnOrdersController(
                     stockOperationOrderId = null,
                     stockOperationMessage = null,
                     stockOperationError = failure.message ?: "স্টক অপারেশন সম্পন্ন করা যায়নি।"
+                )
+            }
+        }
+    }
+
+    fun selectOrderForBulk(orderId: String, selected: Boolean) {
+        val current = mutableState.value.selectedOrderIds
+        if (selected && current.size >= 100 && orderId !in current) {
+            mutableState.value = mutableState.value.copy(bulkOperationError = "একটি bulk dry-run-এ সর্বোচ্চ ১০০টি order নির্বাচন করা যাবে।")
+            return
+        }
+        mutableState.value = mutableState.value.copy(
+            selectedOrderIds = if (selected) current + orderId else current - orderId,
+            bulkOperationJob = null, bulkOperationError = null
+        )
+    }
+
+    fun clearBulkSelection() {
+        mutableState.value = mutableState.value.copy(
+            selectedOrderIds = emptySet(), bulkOperationJob = null, bulkOperationError = null
+        )
+    }
+
+    fun previewBulkOperation(action: String, payload: Map<String, String>) {
+        val selected = mutableState.value.selectedOrderIds.toList()
+        if (selected.isEmpty() || mutableState.value.bulkOperationLoading) {
+            mutableState.value = mutableState.value.copy(bulkOperationError = "আগে এক বা একাধিক Own order নির্বাচন করুন।")
+            return
+        }
+        mutableState.value = mutableState.value.copy(bulkOperationLoading = true, bulkOperationError = null)
+        scope.launch {
+            try {
+                val job = repository.previewOrderBulkOperation(selected, action, payload)
+                mutableState.value = mutableState.value.copy(
+                    bulkOperationJob = job, bulkOperationLoading = false, bulkOperationError = null
+                )
+            } catch (failure: Exception) {
+                mutableState.value = mutableState.value.copy(
+                    bulkOperationLoading = false,
+                    bulkOperationError = failure.message ?: "Bulk dry-run তৈরি করা যায়নি।"
+                )
+            }
+        }
+    }
+
+    fun applyBulkOperation(jobId: String) {
+        if (mutableState.value.bulkOperationLoading) return
+        mutableState.value = mutableState.value.copy(bulkOperationLoading = true, bulkOperationError = null)
+        scope.launch {
+            try {
+                val job = repository.applyOrderBulkOperation(jobId)
+                mutableState.value = mutableState.value.copy(
+                    bulkOperationJob = job, bulkOperationLoading = false,
+                    bulkOperationError = null, selectedOrderIds = emptySet()
+                )
+                load()
+            } catch (failure: Exception) {
+                mutableState.value = mutableState.value.copy(
+                    bulkOperationLoading = false,
+                    bulkOperationError = failure.message ?: "Bulk operation apply হয়নি।"
                 )
             }
         }
