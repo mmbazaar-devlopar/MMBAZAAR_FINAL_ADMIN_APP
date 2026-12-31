@@ -86,7 +86,7 @@ begin
     return jsonb_build_object(
       'export_id',v_existing.id,'created_at',v_existing.created_at,
       'content_sha256',v_existing.content_sha256,'csv_row_count',v_existing.csv_row_count,
-      'csv_content',v_existing.csv_content,'idempotent_replay',true
+      'idempotent_replay',true
     );
   end if;
 
@@ -255,7 +255,7 @@ begin
   return jsonb_build_object(
     'export_id',v_export_id,'created_at',v_created_at,
     'content_sha256',v_hash,'csv_row_count',v_row_count,
-    'csv_content',v_csv,'idempotent_replay',false
+    'idempotent_replay',false
   );
 end $$;
 
