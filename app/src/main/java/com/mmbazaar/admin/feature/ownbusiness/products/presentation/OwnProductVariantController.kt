@@ -116,10 +116,14 @@ class OwnProductVariantController(
                     isSaving = false,
                     permissionDenied = http?.statusCode == 401 || http?.statusCode == 403,
                     error = failure.message,
-                    success = when (http?.statusCode) {
-                        401, 403 -> OwnProductVariantMessage.PERMISSION_DENIED
-                        409 -> OwnProductVariantMessage.VERSION_CONFLICT
-                        else -> if (failure.message == null) OwnProductVariantMessage.SAVE_FAILED else null
+                    success = when {
+                        http?.statusCode == 401 || http?.statusCode == 403 ->
+                            OwnProductVariantMessage.PERMISSION_DENIED
+                        http?.statusCode == 409 ||
+                            (http?.statusCode == 400 && failure.message.orEmpty().contains("Variant পরিবর্তিত হয়েছে")) ->
+                            OwnProductVariantMessage.VERSION_CONFLICT
+                        failure.message == null -> OwnProductVariantMessage.SAVE_FAILED
+                        else -> null
                     }
                 )
             }
