@@ -71,13 +71,13 @@ Deno.serve(async (req: Request) => {
   if (supplierError || !supplier) return reply({ error: "ResellHat supplier configuration missing" }, 409);
 
   const runId = crypto.randomUUID();
-  const { error: runInsertError } = await admin.from("supplier_integration_sync_runs").insert({
+  const { error: runInsertError } = await admin.from("resellhat_sync_runs").insert({
     id: runId,
     request_id: runId,
     supplier_id: supplierId,
-    provider_key: "resellhat",
     operation: "catalogue_sync",
-    status: "running"
+    status: "running",
+    triggered_by: "admin"
   });
   if (runInsertError) return reply({ error: "Supplier sync history could not be started; catalogue was not changed" }, 500);
 
@@ -131,6 +131,7 @@ Deno.serve(async (req: Request) => {
       return await failRun("ResellHat returned an unreadable JSON response", 502, "invalid_provider_json", all.length);
     }
     all.push(...rows);
+    pagesFetched += 1;
     if (rows.length < 200) break;
     if (page === 25) return await failRun("API pagination exceeded safe limit; no products were imported", 422, "pagination_limit_exceeded", all.length);
   }
@@ -147,6 +148,7 @@ Deno.serve(async (req: Request) => {
   })).filter(p => p.externalId && p.title && p.purchase > 0);
   // Some supplier pages can repeat an item; Postgres cannot upsert duplicate conflict keys in one batch.
   const valid = [...new Map(normalized.map(product => [product.externalId, product])).values()];
+  duplicateCount = Math.max(0, normalized.length - valid.length);
   if (!valid.length) return await failRun("API-তে কোনো বৈধ পণ্য পাওয়া যায়নি", 422, "no_valid_products", all.length);
 
   const existing = new Map<string, boolean>();
@@ -166,11 +168,16 @@ Deno.serve(async (req: Request) => {
   }));
   let imported = 0;
   for (let i = 0; i < payload.length; i += 100) {
-    const { error } = await admin.from("products").upsert(payload.slice(i, i + 100), {
+    const batch = payload.slice(i, i + 100);
+    const { error } = await admin.from("products").upsert(batch, {
       onConflict: "supplier_id,supplier_product_id"
     });
     if (error) return await failRun("Supplier catalogue import stopped before all batches completed", 500, "catalogue_import_failed", all.length, imported);
-    imported += Math.min(100, payload.length - i);
+    batch.forEach(product => {
+      if (existing.has(String(product.supplier_product_id))) updatedCount += 1;
+      else addedCount += 1;
+    });
+    imported += batch.length;
   }
   const skipped = Math.max(0, all.length - valid.length);
   const historySaved = await finishRun("succeeded", all.length, imported, skipped);
