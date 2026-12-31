@@ -121,6 +121,27 @@ class OwnReportsView(
                 ?: context.getString(R.string.own_reports_feedback_no_rating), 12f
         ), spaced())
 
+        body.addView(text(context.getString(R.string.own_reports_fulfilment_title), 17f, true), spaced())
+        body.addView(text(
+            snapshot.averageDeliveryLeadTimeHours?.let {
+                context.getString(R.string.own_reports_delivery_lead_time, it.toPlainString(), snapshot.deliveryLeadTimeSampleCount)
+            } ?: context.getString(R.string.own_reports_no_delivery_sample), 12f
+        ), spaced())
+        body.addView(text(context.getString(R.string.own_reports_refund_title), 17f, true), spaced())
+        metric(context.getString(R.string.own_reports_refund_orders, snapshot.ordersWithRefundStatus))
+        snapshot.refundStatusCounts.toSortedMap().forEach { (status, count) ->
+            body.addView(text(context.getString(R.string.own_reports_refund_status_row, status.replace('_', ' '), count), 13f), spaced(2))
+        }
+
+        body.addView(text(context.getString(R.string.own_reports_stock_activity_title), 17f, true), spaced())
+        body.addView(text(
+            snapshot.averageDaysSinceLastMovement?.let {
+                context.getString(R.string.own_reports_stock_movement_age, it.toPlainString(), snapshot.stockActivitySampleCount)
+            } ?: context.getString(R.string.own_reports_stock_no_activity_sample), 12f
+        ), spaced())
+        metric(context.getString(R.string.own_reports_stock_no_movement, snapshot.stockBearingProductsWithoutMovement))
+        body.addView(text(context.getString(R.string.own_reports_stock_activity_note), 11f), spaced())
+
         body.addView(text(context.getString(R.string.own_reports_status_breakdown), 17f, true), spaced())
         if (snapshot.orderStatusCounts.isEmpty()) {
             body.addView(text(context.getString(R.string.own_reports_empty), 12f), spaced())
