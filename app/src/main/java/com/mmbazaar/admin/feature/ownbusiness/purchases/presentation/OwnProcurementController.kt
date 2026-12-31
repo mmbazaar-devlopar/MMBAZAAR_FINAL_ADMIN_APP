@@ -24,6 +24,9 @@ data class OwnProcurementState(
     val requisitionDetail: OwnPurchaseRequisitionDetail? = null,
     val supplierInvoiceDetail: OwnSupplierInvoiceDetail? = null,
     val rfqDetail: OwnPurchaseRfqDetail? = null,
+    val supplierPayables: List<OwnSupplierPayable> = emptyList(),
+    val payablesLoading: Boolean = false,
+    val payablesPermissionDenied: Boolean = false,
     val error: String? = null,
     val success: String? = null
 )
@@ -48,6 +51,7 @@ class OwnProcurementController(
                     loading = false, overview = overview, vendors = vendors, products = products,
                     permissionDenied = false, error = null
                 )
+                loadSupplierPayables()
             } catch (cancelled: CancellationException) {
                 mutableState.value = mutableState.value.copy(loading = false)
                 throw cancelled
@@ -187,6 +191,31 @@ class OwnProcurementController(
                 )
             } catch (failure: Exception) {
                 mutableState.value = mutableState.value.copy(error = failure.message ?: "GRN detail লোড হয়নি।")
+            }
+        }
+    }
+
+    fun loadSupplierPayables(status: String = "all") {
+        if (mutableState.value.payablesLoading) return
+        mutableState.value = mutableState.value.copy(payablesLoading = true)
+        scope.launch {
+            try {
+                val rows = repository.fetchSupplierPayables(status)
+                mutableState.value = mutableState.value.copy(
+                    payablesLoading = false, supplierPayables = rows,
+                    payablesPermissionDenied = false
+                )
+            } catch (cancelled: CancellationException) {
+                mutableState.value = mutableState.value.copy(payablesLoading = false)
+                throw cancelled
+            } catch (failure: Exception) {
+                val denied = failure is SupabaseHttpException && failure.statusCode in 401..403
+                mutableState.value = mutableState.value.copy(
+                    payablesLoading = false,
+                    payablesPermissionDenied = denied,
+                    error = if (denied) mutableState.value.error else
+                        (failure.message ?: "Supplier payable ledger লোড হয়নি।")
+                )
             }
         }
     }
