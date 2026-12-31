@@ -1023,4 +1023,20 @@
     <string name="own_order_detail_return_item_quantity_hint">%1$s • ফেরত পরিমাণ (বাকি %2$d)</string>
     <string name="own_order_detail_accepted_item_quantity_hint">%1$s • অনুমোদিত পরিমাণ</string>
     <string name="own_order_detail_rejected_item_quantity_hint">বাতিল পরিমাণ (ফেরত %1$d)</string>
+    <string name="own_order_detail_quantity_multiplication">× %1$d</string>
+    <string name="own_order_detail_stock_on_hand">হাতে: %1$d</string>
+    <string name="own_order_detail_consumed_quantity">ব্যবহৃত %1$d</string>
+    <string name="own_order_detail_lifecycle_event_format">%1$s → %2$s • সংস্করণ %3$d</string>
+    <string name="own_order_detail_event_actor_suffix"> • কার্যসম্পাদনকারী …%1$s</string>
+    <string name="own_order_detail_event_reason_suffix">
+%1$s</string>
+    <string name="own_order_detail_attachment_metadata">%1$s • %2$s • %3$d বাইট
+সংযুক্তির আইডি: %4$s</string>
+    <string name="own_order_detail_recovery_return_to_origin">ফেরত আসা স্টক গ্রহণ ও মান যাচাই করুন</string>
+    <string name="own_order_detail_recovery_customer_return">কাস্টমারের ফেরত স্টক গ্রহণ ও মান যাচাই করুন</string>
+    <string name="own_order_detail_recovery_pre_dispatch">ডিসপ্যাচের আগের পুনরুদ্ধার করা স্টক গ্রহণ ও মান যাচাই করুন</string>
+    <string name="own_order_detail_required_marker"> • আবশ্যক</string>
+    <string name="own_order_detail_release_reservation_title">রিজার্ভেশন মুক্ত করুন</string>
+    <string name="own_order_detail_release_reservation_hint">রিজার্ভেশন মুক্ত করার কারণ</string>
+    <string name="own_order_detail_qc_pending">মান যাচাই বাকি</string>
 </resources>
