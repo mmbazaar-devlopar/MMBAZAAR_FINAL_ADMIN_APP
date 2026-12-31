@@ -4,6 +4,7 @@ import com.mmbazaar.admin.core.auth.SupabaseHttpException
 import com.mmbazaar.admin.feature.ownbusiness.inventory.domain.OwnInventoryProjection
 import com.mmbazaar.admin.feature.ownbusiness.inventory.domain.OwnInventoryRepository
 import com.mmbazaar.admin.feature.ownbusiness.inventory.domain.OwnInventorySnapshot
+import com.mmbazaar.admin.feature.ownbusiness.inventory.domain.OwnInventoryVariantReference
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -40,6 +41,9 @@ data class OwnInventoryState(
     val successMessage: OwnInventoryMessage? = null,
     val requiresRefresh: Boolean = false,
     val adjustmentOutcomeUnknown: Boolean = false,
+    val variantReferencesByProduct: Map<String, List<OwnInventoryVariantReference>> = emptyMap(),
+    val variantReferencesLoadingProductId: String? = null,
+    val variantReferencesErrors: Map<String, String> = emptyMap(),
 ) {
     val visibleProducts
         get() = products.filter {
@@ -140,6 +144,33 @@ class OwnInventoryController(
                 mutableState.value = mutableState.value.copy(
                     movementLoading = false,
                     movementError = failure.message, movementErrorMessage = if (failure.message == null) OwnInventoryMessage.LOAD_MORE_MOVEMENTS_FAILED else null
+                )
+            }
+        }
+    }
+
+    fun loadProductVariantReferences(productId: String) {
+        if (productId.isBlank() || mutableState.value.variantReferencesLoadingProductId == productId) return
+        mutableState.value = mutableState.value.copy(
+            variantReferencesLoadingProductId = productId,
+            variantReferencesErrors = mutableState.value.variantReferencesErrors - productId
+        )
+        scope.launch {
+            try {
+                val references = repository.fetchProductVariantReferences(productId)
+                mutableState.value = mutableState.value.copy(
+                    variantReferencesLoadingProductId = null,
+                    variantReferencesByProduct = mutableState.value.variantReferencesByProduct + (productId to references),
+                    variantReferencesErrors = mutableState.value.variantReferencesErrors - productId
+                )
+            } catch (cancelled: CancellationException) {
+                mutableState.value = mutableState.value.copy(variantReferencesLoadingProductId = null)
+                throw cancelled
+            } catch (failure: Exception) {
+                mutableState.value = mutableState.value.copy(
+                    variantReferencesLoadingProductId = null,
+                    variantReferencesErrors = mutableState.value.variantReferencesErrors +
+                        (productId to (failure.message ?: "Variant reference লোড করা যায়নি।"))
                 )
             }
         }
