@@ -2049,4 +2049,6 @@ Actor: %4$s</string>
     <string name="own_reports_stock_no_movement">Stock-bearing products with no loaded movement record: %1$d</string>
     <string name="own_reports_stock_activity_note">Movement inactivity is only an activity proxy, not batch/lot inventory age.</string>
     <string name="own_reports_return_data_note">Refund status is an order-level flag; this report does not claim a complete physical return or refund ledger.</string>
+    <string name="own_reports_no_delivery_sample">No stored delivered-event samples for this period.</string>
+    <string name="own_reports_stock_no_activity_sample">No stock movement age samples are available.</string>
 </resources>
