@@ -25,7 +25,7 @@ data class OwnCustomerProfile(
     val preferredLanguage: String, val notes: String,
     val phoneVerificationStatus: String, val emailVerificationStatus: String,
     val addresses: List<OwnCustomerAddress>, val consents: List<OwnCustomerConsent>,
-    val orders: List<OwnCustomerOrderHistory>
+    val orders: List<OwnCustomerOrderHistory>, val tickets: List<OwnSupportTicket> = emptyList()
 )
 
 data class OwnSupportTicket(
