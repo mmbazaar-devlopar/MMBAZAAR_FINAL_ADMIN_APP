@@ -65,7 +65,10 @@ class OwnReportsController(
     fun loadDeliveryHistory(exportId: String) {
         if (exportId.isBlank()) return
         if (mutableState.value.deliveryHistoryLoading) return
-        mutableState.value = mutableState.value.copy(deliveryHistoryLoading = true, deliveryHistoryError = null)
+        mutableState.value = mutableState.value.copy(
+            deliveryHistoryLoading = true, deliveryHistoryError = null,
+            selectedDeliveryExportId = exportId, deliveryHistory = emptyList()
+        )
         scope.launch {
             try {
                 val history = exportRepository.fetchDeliveryHistory(exportId, 50)
