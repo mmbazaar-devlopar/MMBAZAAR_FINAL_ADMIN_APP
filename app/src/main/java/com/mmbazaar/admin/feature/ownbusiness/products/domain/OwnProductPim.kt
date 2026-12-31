@@ -163,3 +163,37 @@ data class OwnProductPimRecomputeJob(
     val requestedAt: String,
     val completedAt: String?
 )
+
+
+data class OwnProductPimImportCandidate(
+    val productId: String,
+    val values: Map<String, String>
+)
+
+data class OwnProductPimImportPreviewRow(
+    val rowNumber: Int,
+    val productId: String?,
+    val valid: Boolean,
+    val errors: List<String>
+)
+
+data class OwnProductPimImportPreview(
+    val totalRows: Int,
+    val validRows: Int,
+    val invalidRows: Int,
+    val rows: List<OwnProductPimImportPreviewRow>
+)
+
+data class OwnProductPimImportApplyRow(
+    val rowNumber: Int,
+    val productId: String?,
+    val status: String,
+    val message: String?
+)
+
+data class OwnProductPimImportApplyResult(
+    val mode: String,
+    val savedCount: Int,
+    val failedCount: Int,
+    val rows: List<OwnProductPimImportApplyRow>
+)
