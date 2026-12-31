@@ -8,6 +8,7 @@ import com.mmbazaar.admin.feature.ownbusiness.inventory.domain.OwnInventoryMovem
 import com.mmbazaar.admin.feature.ownbusiness.inventory.domain.OwnInventoryRepository
 import com.mmbazaar.admin.feature.ownbusiness.inventory.domain.OwnInventorySnapshot
 import com.mmbazaar.admin.feature.ownbusiness.inventory.domain.OwnInventorySummary
+import com.mmbazaar.admin.feature.ownbusiness.inventory.domain.OwnInventoryVariantReference
 import org.json.JSONArray
 import org.json.JSONObject
 import java.math.BigDecimal
@@ -95,6 +96,36 @@ class SupabaseOwnInventoryRepository(
         }
     }
 
+    override suspend fun fetchProductVariantReferences(productId: String): List<OwnInventoryVariantReference> {
+        require(productId.isNotBlank())
+        val response = gateway.executeAuthenticated(AuthenticatedSupabaseRequest(
+            method = "POST", pathAndQuery = OWN_INVENTORY_PRODUCT_VARIANTS_RPC_PATH,
+            body = JSONObject().put("p_product_id", productId).toString()
+        ))
+        requireSuccess(response.statusCode)
+        val rows = JSONObject(response.body).optJSONArray("variants") ?: JSONArray()
+        return buildList {
+            for (index in 0 until rows.length()) {
+                val row = rows.optJSONObject(index) ?: continue
+                val optionValues = row.optJSONObject("option_values") ?: JSONObject()
+                val options = buildMap {
+                    val keys = optionValues.keys()
+                    while (keys.hasNext()) {
+                        val key = keys.next()
+                        put(key, optionValues.optString(key))
+                    }
+                }
+                add(OwnInventoryVariantReference(
+                    variantId = row.optString("variant_id"), productId = row.optString("product_id"),
+                    sku = row.optString("sku"), barcode = row.optString("barcode").takeIf { it.isNotBlank() && it != "null" },
+                    optionValues = options, unit = row.optString("unit"),
+                    isActive = row.optBoolean("is_active"), version = row.optInt("version"),
+                    updatedAt = row.optString("updated_at")
+                ))
+            }
+        }
+    }
+
     override suspend fun adjustStock(productId: String, quantityDelta: Int, reason: String): String {
         require(productId.isNotBlank()) { "পণ্য নির্বাচন করুন।" }
         require(quantityDelta != 0) { "স্টক পরিবর্তনের পরিমাণ শূন্য হতে পারবে না।" }
@@ -126,6 +157,7 @@ class SupabaseOwnInventoryRepository(
     private companion object {
         const val OWN_INVENTORY_SNAPSHOT_RPC_PATH = "/rest/v1/rpc/admin_get_own_inventory_snapshot"
         const val OWN_INVENTORY_MOVEMENTS_RPC_PATH = "/rest/v1/rpc/admin_get_own_inventory_movements"
+        const val OWN_INVENTORY_PRODUCT_VARIANTS_RPC_PATH = "/rest/v1/rpc/admin_get_own_inventory_product_variant_refs"
         const val PAGE_SIZE = 500
         const val ADJUST_STOCK_RPC = "/rest/v1/rpc/admin_adjust_own_product_stock"
     }
