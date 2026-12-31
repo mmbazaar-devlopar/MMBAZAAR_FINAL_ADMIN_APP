@@ -70,6 +70,7 @@ class SettingsControlCenterActivity : ScopedPreferencesActivity() {
             ?: "parent"
 
     override fun onCreate(savedInstanceState: Bundle?) {
+        applyScopedLocaleOverrideBeforeCreate(preferencesScopeKey())
         super.onCreate(savedInstanceState)
         scope = Scope.parse(intent.getStringExtra(EXTRA_SCOPE))
         val principal = authenticatedPrincipal()
