@@ -72,6 +72,7 @@ data class OwnFinanceState(
     val statementImport: OwnStatementImport? = null,
     val statementImportError: String? = null,
     val statementImportNotice: String? = null,
+    val statementImportRetryAvailable: Boolean = false,
     val statementHistoryLoading: Boolean = false,
     val statementHistoryQuery: String = "",
     val statementHistory: List<OwnStatementImportSummary> = emptyList(),
@@ -131,6 +132,9 @@ class OwnFinanceController(
     private val statementImportRetryStore: OwnStatementImportRetryStore
 ) {
     private var pendingStatementImport = statementImportRetryStore.loadPending()
+    init {
+        mutable.value = mutable.value.copy(statementImportRetryAvailable = pendingStatementImport != null)
+    }
     private val mutable = MutableStateFlow(OwnFinanceState())
     val state: StateFlow<OwnFinanceState> = mutable.asStateFlow()
     private var nextCursor: OwnExpenseCursor? = null
@@ -726,6 +730,7 @@ class OwnFinanceController(
         )
         mutable.value = current.copy(
             statementImportLoading = true,
+            statementImportRetryAvailable = true,
             statementImportError = null,
             statementImportNotice = null
         )
@@ -736,6 +741,7 @@ class OwnFinanceController(
                 pendingStatementImport = null
                 mutable.value = mutable.value.copy(
                     statementImportLoading = false,
+                    statementImportRetryAvailable = false,
                     statementImport = imported,
                     statementImportError = null,
                     statementImportNotice = "Statement-এর ${imported.importedRowCount}টি row immutable source হিসেবে সংরক্ষিত হয়েছে। Matching candidate কোনো settlement সম্পন্ন করেনি。"
@@ -749,6 +755,8 @@ class OwnFinanceController(
             } catch (failure: Exception) {
                 mutable.value = mutable.value.copy(
                     statementImportLoading = false,
+                    statementImportRetryAvailable = true,
+                    statementImportNotice = "একই CSV এবং একই provider/account/channel metadata দিয়ে আবার চেষ্টা করলে আগের idempotency request ID ব্যবহার হবে।",
                     statementImportError = failure.message ?: "Statement import সম্পন্ন হয়নি।"
                 )
             }
