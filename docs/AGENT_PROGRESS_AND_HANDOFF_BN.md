@@ -5482,3 +5482,32 @@ Build/test/compile/lint/audit/check/verification/runtime execution নিষি�
 - **Blockers:** None.
 - **Next single task:** Localize Own Reports cleanup history and export delivery history reason/source/status labels while retaining immutable audit IDs, hashes and timestamps.
 - **Validation:** No build, compile, test, lint, audit, check, verification, CI/workflow or runtime execution was performed.
+
+
+## 178. Own Reports cleanup and export delivery history localization
+
+- **Updated at:** 2026-12-31 23:52 +06:00 (Asia/Dhaka)
+- **Status:** CODE_WRITTEN_NOT_TESTED
+- **Phase/Epic:** Own Business / Reports & Analytics / Cleanup and Export Audit UI.
+- **Blueprint alignment:** Master Blueprint Sections 18 and 38.5 — readable operational audit history with immutable evidence.
+- **Implemented in this batch:**
+  - Added server-derived delivery_source and delivery_status fields to the admin delivery-history projection. Status is computed from the delivery event's expiry timestamp; source is explicitly signed_url.
+  - Extended OwnReportsExportDeliveryAudit and its repository mapping with source/status.
+  - Localized the Own operational summary report type instead of displaying own_operational_summary.
+  - Localized cleanup reason values expired_delivery/orphaned_upload and cleanup outcome deleted with safe unknown-value fallbacks.
+  - Localized delivery source signed_url and delivery status active/expired with safe unknown-value fallbacks.
+  - Updated cleanup and delivery history cards to display localized reason/source/status labels while retaining object path, actor suffix, export/cleanup timestamps, expiry timestamps and SHA-256 prefixes unchanged.
+  - Preserved user-entered export reason as original audit text while keeping its field label localized.
+- **Changed files:**
+  - supabase/migrations/20261231700000_own_reports_delivery_status_projection.sql
+  - app/src/main/java/com/mmbazaar/admin/feature/ownbusiness/reports/domain/OwnReportsExport.kt
+  - app/src/main/java/com/mmbazaar/admin/feature/ownbusiness/reports/data/SupabaseOwnReportsExportRepository.kt
+  - app/src/main/java/com/mmbazaar/admin/feature/ownbusiness/reports/presentation/OwnReportsView.kt
+  - app/src/main/res/values/strings.xml
+  - app/src/main/res/values-bn/strings.xml
+  - docs/AGENT_PROGRESS_AND_HANDOFF_BN.md
+- **Commit SHAs:** 79625af3c9634770a44943f718c97e74546393d0, ad397fe38be7454c6e46cc22a74388c8bc23e1fe, 4902b4cd3b7e9d514270695c83d637b3195bfe82, 6a19fbc1696678ce7723d5e21b139f59fc128cae, 5b6ece6701a1bc87f34c566efc62b10aecca7c6e, c95a4c8d2672d32e447044f8427bfd55a5cc1dc3.
+- **UI/UX status:** PARTIAL_UI_UX. Cleanup reason, outcome, report type, delivery source and expiry status labels are localized; immutable evidence values remain unchanged.
+- **Blockers:** None.
+- **Next single task:** Localize export reason dialog and the remaining Own Reports audit/cleanup diagnostic copy, including timestamp presentation, without translating or modifying immutable user-entered reason text, IDs, hashes or raw unknown enum values.
+- **Validation:** No build, compile, test, lint, audit, check, verification, CI/workflow or runtime execution was performed.
