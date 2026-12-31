@@ -45,6 +45,27 @@ class OwnOrderDetailView(
             evidenceReference: String, note: String, reason: String
         )
         fun cancelOrder(orderId: String, reason: String)
+        fun receiveStockRecovery(
+            orderId: String, source: String, reason: String, evidenceReference: String,
+            items: List<com.mmbazaar.admin.feature.ownbusiness.orders.domain.OwnOrderStockRecoveryLineRequest>
+        )
+        fun createCustomerReturn(
+            orderId: String, reason: String, evidenceReference: String,
+            items: List<com.mmbazaar.admin.feature.ownbusiness.orders.domain.OwnCustomerReturnLineRequest>
+        )
+        fun recordCustomerReturnQc(
+            returnId: String,
+            items: List<com.mmbazaar.admin.feature.ownbusiness.orders.domain.OwnCustomerReturnQcLineRequest>
+        )
+        fun loadRefundEligibility(orderId: String)
+        fun recordCustomerRefund(
+            orderId: String, returnId: String, collectionId: String, amount: java.math.BigDecimal,
+            paymentChannel: String, method: String, transactionReference: String, reason: String
+        )
+        fun recordCustomerCollection(
+            orderId: String, amount: String, paymentChannel: String, method: String,
+            transactionReference: String, note: String
+        )
     }
 
     private val content = LinearLayout(context).apply {
@@ -683,6 +704,10 @@ class OwnOrderDetailView(
         val panel = LinearLayout(context).apply {
             orientation = LinearLayout.VERTICAL
             setPadding(dp(8), dp(4), dp(8), dp(4))
+        }
+        val channels = listOf("cash", "cod_cash", "cod_courier", "bank", "mobile_wallet", "card", "other")
+        val channel = android.widget.Spinner(context).apply {
+            adapter = android.widget.ArrayAdapter(context, android.R.layout.simple_spinner_dropdown_item, channels)
         }
         val amount = EditText(context).apply {
             hint = "বাস্তবে পাওয়া amount (৳)"
