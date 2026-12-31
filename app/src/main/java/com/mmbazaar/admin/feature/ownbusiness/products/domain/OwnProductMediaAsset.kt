@@ -36,3 +36,11 @@ data class OwnProductMediaScanEvent(
     val detailCode: String?,
     val occurredAt: String
 )
+
+data class OwnProductMediaSignedAccess(
+    val assetId: String,
+    val signedUrl: String,
+    val expiresInSeconds: Int,
+    val mimeType: String,
+    val fileName: String
+)
