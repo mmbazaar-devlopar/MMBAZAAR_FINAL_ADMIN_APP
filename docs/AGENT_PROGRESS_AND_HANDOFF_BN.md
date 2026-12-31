@@ -4809,3 +4809,37 @@ Build/test/compile/lint/audit/check/verification/runtime execution নিষি�
 - **Blockers / approvals:** SKU generation/uniqueness and bulk edit policies require explicit business approval. Existing PIM data, validation and media backend were not modified in this batch.
 - **Next single task:** Implement an Own Business read-only Reports & Analytics workspace using isolated Own orders, inventory, customer and finance read models; clearly label loaded-period totals and do not infer profit, recognized revenue or cash balance from order totals.
 - **Validation:** No build, compile, test, lint, audit, check, verification, CI/workflow or runtime execution was performed.
+
+
+## 156. Own Business Reports & Analytics — bounded read-only operational reporting
+
+- **Updated at:** 2026-12-31 22:47 +06:00 (Asia/Dhaka)
+- **Status:** CODE_WRITTEN_NOT_TESTED
+- **Phase/Epic:** Own Business / Reports & Analytics.
+- **Blueprint alignment:** Master Blueprint Sections 18, 19 and 38.5 — report period filters, operational KPI, source freshness, report methodology and role-gated read-only reporting.
+- **Implemented in this batch:**
+  - Added an Own Reports domain snapshot and repository contract, with a composite read model built only from existing Own Orders, Own Inventory and Own Finance repositories.
+  - Added bounded pagination for Own orders, business expenses, customer collections and actual delivery expenses; each source is capped at 5,000 rows and reports identify capped sources as partial.
+  - Added date-range filtering using each source record's own timestamp: order created time, expense created time, collection received time and delivery expense incurred time.
+  - Added order count, delivered/cancelled counts, stored order value, actual customer collections, business expenses, actual delivery costs and current inventory product/stock snapshot metrics.
+  - Added order status breakdown, loaded source row counts, report generation timestamp and truncation warnings.
+  - Added explicit methodology boundaries: stored order value is not recognized revenue; actual collections and expense ledgers remain separate; inventory value is a current snapshot; no profit or cash balance is inferred.
+  - Added Own Reports controller and a native date-filtered read-only reporting screen.
+  - Registered a permission-gated Own Reports route requiring Own Orders, Inventory and Finance permissions, and integrated it into the Own Business navigation drawer.
+  - No customer PII is included in report projections. No report export or accounting journal mutation is performed.
+- **Changed files:**
+  - app/src/main/java/com/mmbazaar/admin/feature/ownbusiness/reports/domain/OwnReports.kt
+  - app/src/main/java/com/mmbazaar/admin/feature/ownbusiness/reports/data/CompositeOwnReportsRepository.kt
+  - app/src/main/java/com/mmbazaar/admin/feature/ownbusiness/reports/presentation/OwnReportsController.kt
+  - app/src/main/java/com/mmbazaar/admin/feature/ownbusiness/reports/presentation/OwnReportsView.kt
+  - app/src/main/java/com/mmbazaar/admin/AdminApplication.kt
+  - app/src/main/java/com/mmbazaar/admin/core/navigation/AdminRouteRegistry.kt
+  - app/src/main/java/com/mmbazaar/admin/OwnBusinessWorkspaceActivity.kt
+  - app/src/main/res/values/strings.xml
+  - app/src/main/res/values-bn/strings.xml
+  - docs/AGENT_PROGRESS_AND_HANDOFF_BN.md
+- **Commit SHAs:** 1e0f844decc25fb85351a56150b3e1e1e457e42b, d35fa42781c31d818fcb079daf8fe53bacc8e93a, f12f05d5d9efb0188918a46f63169f46630b9cd7, db1413f15a0d4b792fa37e9512ee5c3771d5415e, 657ebc9ed8db1a7690f4ed61c3bcf890346003f8, 1d546b5636cfff895cf76557bf72a302104235bd, 2c2e6ea1f272803a6b1fafa4843eabc6a9cd2ca6, e54478370ea3488b8d8a0b158605103a596dc911, c002b4cd0256390968e003df8d2fea6fde536fd2, 2fec227d1c5871839bcf36ab434abdeb051137d7, f395751c6a0b2a37f7530bb3b6b5c5bd0bd5e419, bcb6dab7debb0153c100e3f894c0deaa0115256e, 452c8762419f5d2a53cda394ba25ae6a7881eb2f, cc8846af0098d2ab836384f845fc8686fec054f2, d26fd8d432bbad48807d17b98a7a5f71cd7c4576, 28c86a1f2be2223df65592e5eb5388c6e0ff8612.
+- **UI/UX status:** CODE_WRITTEN_NOT_TESTED. Reports are read-only, period-filtered, and display source coverage/freshness boundaries. Reports intentionally do not present an inferred profit figure.
+- **Blockers / approvals:** No blocker for read-only operational reporting. Accounting revenue recognition, profit calculation and cash-balance reporting remain outside this report until the relevant accounting definitions and reconciliation rules are approved.
+- **Next single task:** Expand Own Reports with inventory movement and customer support SLA/feedback read models, keeping source permissions separate, excluding customer PII and preserving the same bounded-pagination/partial-source disclosure.
+- **Validation:** No build, compile, test, lint, audit, check, verification, CI/workflow or runtime execution was performed.
