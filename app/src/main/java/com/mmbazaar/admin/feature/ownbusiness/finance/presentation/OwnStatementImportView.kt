@@ -213,9 +213,11 @@ class OwnStatementImportView(
         body.addView(disputeQueueSla, spaced())
         body.addView(button(context.getString(R.string.own_statement_ui_search_dispute_queue)) {
             actions.loadDisputeQueue(
-                disputeQueueSearch.text.toString(), disputeQueueStatus.selectedItem.toString(),
-                disputeQueueType.selectedItem.toString(), disputeQueuePriority.selectedItem.toString(),
-                disputeQueueSla.selectedItem.toString()
+                disputeQueueSearch.text.toString(),
+                disputeQueueStatusValues.getOrElse(disputeQueueStatus.selectedItemPosition) { "all" },
+                disputeQueueTypeValues.getOrElse(disputeQueueType.selectedItemPosition) { "all" },
+                disputeQueuePriorityValues.getOrElse(disputeQueuePriority.selectedItemPosition) { "all" },
+                disputeQueueSlaValues.getOrElse(disputeQueueSla.selectedItemPosition) { "all" }
             )
         }, spaced())
         body.addView(disputeQueueRows, spaced())
