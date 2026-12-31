@@ -437,6 +437,8 @@ class OwnBusinessWorkspaceActivity : ScopedPreferencesActivity() {
             override fun onLoadCleanupHistory() = reportsController.loadCleanupHistory()
             override fun onLoadCleanupWorkerHealth() = reportsController.loadCleanupWorkerHealth()
             override fun onLoadCleanupAlerts() = reportsController.loadCleanupAlerts()
+            override fun onFilterCleanupAlerts(acknowledgementFilter: String, severityFilter: String) =
+                reportsController.loadCleanupAlerts(acknowledgementFilter, severityFilter)
             override fun onAcknowledgeCleanupAlert(alertId: String, reason: String) =
                 reportsController.acknowledgeCleanupAlert(alertId, reason)
             override fun onLoadCleanupAlertTriage() = reportsController.loadCleanupAlertTriage()
