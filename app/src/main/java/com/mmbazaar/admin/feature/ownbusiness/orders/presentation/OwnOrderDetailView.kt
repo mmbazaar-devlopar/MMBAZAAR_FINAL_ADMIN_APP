@@ -2,11 +2,16 @@ package com.mmbazaar.admin.feature.ownbusiness.orders.presentation
 
 import android.app.AlertDialog
 import android.content.Context
+import android.graphics.Bitmap
+import android.graphics.BitmapFactory
 import android.graphics.Typeface
+import android.graphics.pdf.PdfRenderer
+import android.os.ParcelFileDescriptor
 import android.graphics.drawable.GradientDrawable
 import android.view.View
 import android.view.ViewGroup
 import android.widget.Button
+import android.widget.ImageView
 import android.widget.EditText
 import android.widget.LinearLayout
 import android.widget.ScrollView
@@ -14,6 +19,7 @@ import android.widget.TextView
 import com.mmbazaar.admin.R
 import com.mmbazaar.admin.core.design.AdminDesignTokens
 import com.mmbazaar.admin.feature.ownbusiness.orders.domain.OwnOrderDetail
+import com.mmbazaar.admin.feature.ownbusiness.orders.domain.OwnOrderAttachmentDownload
 import com.mmbazaar.admin.feature.ownbusiness.orders.domain.OwnCustomerReturnLineRequest
 import com.mmbazaar.admin.feature.ownbusiness.orders.domain.OwnCustomerReturnQcLineRequest
 import com.mmbazaar.admin.feature.ownbusiness.orders.domain.OwnOrderStockRecoveryLineRequest
@@ -35,6 +41,7 @@ class OwnOrderDetailView(
         fun reload(orderId: String)
         fun loadOrderAttachments(orderId: String)
         fun downloadOrderAttachment(attachmentId: String)
+        fun previewOrderAttachment(attachmentId: String, onPreviewed: (OwnOrderAttachmentDownload) -> Unit)
         fun reserveStock(orderId: String)
         fun releaseStock(orderId: String, reason: String)
         fun consumeStock(orderId: String)
@@ -367,6 +374,13 @@ class OwnOrderDetailView(
             state.attachmentDownloadErrors[attachment.id]?.let {
                 content.addView(text(it, 11f, DANGER), spaced())
             }
+            content.addView(button(context.getString(R.string.own_order_pod_evidence_preview)) {
+                if (attachment.byteSize > MAX_PREVIEW_BYTES) {
+                    showPreviewError(context.getString(R.string.own_order_pod_evidence_preview_too_large))
+                } else {
+                    actions.previewOrderAttachment(attachment.id, ::showAttachmentPreview)
+                }
+            }, spaced())
             content.addView(button(context.getString(R.string.own_order_pod_evidence_download)) {
                 actions.downloadOrderAttachment(attachment.id)
             }, spaced())
@@ -1185,6 +1199,120 @@ class OwnOrderDetailView(
             .show()
     }
 
+    private fun showAttachmentPreview(download: OwnOrderAttachmentDownload) {
+        if (download.bytes.isEmpty() || download.bytes.size > MAX_PREVIEW_BYTES) {
+            showPreviewError(context.getString(R.string.own_order_pod_evidence_preview_too_large))
+            return
+        }
+        val mimeType = download.mimeType.substringBefore(';').trim().lowercase(Locale.ROOT)
+        val preview = runCatching {
+            when (mimeType) {
+                "image/jpeg", "image/png", "image/webp" -> decodePreviewImage(download.bytes)
+                "application/pdf" -> renderFirstPdfPage(download.bytes)
+                else -> throw IllegalArgumentException(context.getString(R.string.own_order_pod_evidence_preview_unsupported))
+            }
+        }.getOrElse {
+            showPreviewError(it.message ?: context.getString(R.string.own_order_pod_evidence_preview_failed))
+            return
+        }
+
+        val image = ImageView(context).apply {
+            setImageBitmap(preview.bitmap)
+            scaleType = ImageView.ScaleType.FIT_CENTER
+            adjustViewBounds = true
+            maxHeight = dp(560)
+            contentDescription = download.fileName
+            setPadding(dp(8), dp(8), dp(8), dp(8))
+        }
+        val container = ScrollView(context).apply {
+            addView(image, ViewGroup.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT,
+                ViewGroup.LayoutParams.WRAP_CONTENT
+            ))
+            setBackgroundColor(AdminDesignTokens.light.surface)
+        }
+        val dialog = AlertDialog.Builder(context)
+            .setTitle(
+                if (preview.isPdf) context.getString(R.string.own_order_pod_evidence_pdf_preview_title, download.fileName)
+                else context.getString(R.string.own_order_pod_evidence_image_preview_title, download.fileName)
+            )
+            .setView(container)
+            .setPositiveButton(context.getString(R.string.common_close), null)
+            .create()
+        dialog.setOnDismissListener {
+            preview.bitmap.recycle()
+            preview.cleanup?.invoke()
+        }
+        dialog.show()
+        dialog.window?.setLayout(
+            (resources.displayMetrics.widthPixels * 0.94f).toInt(),
+            (resources.displayMetrics.heightPixels * 0.78f).toInt()
+        )
+    }
+
+    private fun decodePreviewImage(bytes: ByteArray): AttachmentPreview {
+        val bounds = BitmapFactory.Options().apply { inJustDecodeBounds = true }
+        BitmapFactory.decodeByteArray(bytes, 0, bytes.size, bounds)
+        require(bounds.outWidth > 0 && bounds.outHeight > 0) {
+            context.getString(R.string.own_order_pod_evidence_preview_failed)
+        }
+        var sampleSize = 1
+        while (bounds.outWidth / sampleSize > MAX_PREVIEW_EDGE ||
+            bounds.outHeight / sampleSize > MAX_PREVIEW_EDGE
+        ) {
+            sampleSize *= 2
+        }
+        val bitmap = BitmapFactory.decodeByteArray(
+            bytes, 0, bytes.size,
+            BitmapFactory.Options().apply { inSampleSize = sampleSize; inPreferredConfig = Bitmap.Config.RGB_565 }
+        ) ?: throw IllegalArgumentException(context.getString(R.string.own_order_pod_evidence_preview_failed))
+        return AttachmentPreview(bitmap = bitmap, isPdf = false)
+    }
+
+    private fun renderFirstPdfPage(bytes: ByteArray): AttachmentPreview {
+        val file = java.io.File.createTempFile("own-pod-preview-", ".pdf", context.cacheDir)
+        try {
+            file.outputStream().use { it.write(bytes) }
+            val descriptor = ParcelFileDescriptor.open(file, ParcelFileDescriptor.MODE_READ_ONLY)
+            descriptor.use { parcelFile ->
+                PdfRenderer(parcelFile).use { renderer ->
+                    require(renderer.pageCount > 0) {
+                        context.getString(R.string.own_order_pod_evidence_preview_failed)
+                    }
+                    renderer.openPage(0).use { page ->
+                        val availableWidth = (resources.displayMetrics.widthPixels * 0.86f)
+                            .toInt().coerceIn(320, MAX_PREVIEW_EDGE)
+                        val scale = minOf(
+                            availableWidth.toFloat() / page.width,
+                            MAX_PREVIEW_EDGE.toFloat() / page.height
+                        )
+                        val width = (page.width * scale).toInt().coerceAtLeast(1)
+                        val height = (page.height * scale).toInt().coerceAtLeast(1)
+                        val bitmap = Bitmap.createBitmap(width, height, Bitmap.Config.ARGB_8888)
+                        page.render(bitmap, null, null, PdfRenderer.Page.RENDER_MODE_FOR_DISPLAY)
+                        return AttachmentPreview(bitmap = bitmap, isPdf = true, cleanup = { file.delete() })
+                    }
+                }
+            }
+        } catch (failure: Exception) {
+            file.delete()
+            throw failure
+        }
+    }
+
+    private fun showPreviewError(message: String) {
+        AlertDialog.Builder(context)
+            .setMessage(message)
+            .setPositiveButton(context.getString(R.string.common_ok), null)
+            .show()
+    }
+
+    private data class AttachmentPreview(
+        val bitmap: Bitmap,
+        val isPdf: Boolean,
+        val cleanup: (() -> Unit)? = null
+    )
+
     private fun section(title: String) {
         content.addView(text(title, 16f, INK, true), spaced())
     }
@@ -1241,5 +1369,7 @@ class OwnOrderDetailView(
         val DANGER = AdminDesignTokens.Status.error
         val SUCCESS = AdminDesignTokens.Status.success
         val WARNING = AdminDesignTokens.Status.warning
+        const val MAX_PREVIEW_BYTES = 8 * 1024 * 1024
+        const val MAX_PREVIEW_EDGE = 1600
     }
 }
