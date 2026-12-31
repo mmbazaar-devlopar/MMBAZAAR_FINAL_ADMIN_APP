@@ -2161,4 +2161,7 @@ Actor: %4$s</string>
     <string name="own_reports_cleanup_details_no_error_message">No error message supplied</string>
     <string name="own_reports_cleanup_details_last_completed">Last completed at: %1$s</string>
     <string name="own_reports_cleanup_details_unknown">Additional diagnostic details: %1$s</string>
+    <string name="own_reports_cleanup_alerts_loading_for_filter">Loading %1$s cleanup alerts with %2$s severity…</string>
+    <string name="own_reports_cleanup_alerts_filtered_empty">No %1$s cleanup alerts found with %2$s severity.</string>
+    <string name="own_reports_cleanup_alerts_retry">Retry loading alerts</string>
 </resources>
