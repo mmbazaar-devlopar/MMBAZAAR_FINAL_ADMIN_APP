@@ -399,7 +399,7 @@ class OwnReportsController(
         if (mutableState.value.loading) return
         mutableState.value = mutableState.value.copy(
             loading = true, error = null,
-            exportLoading = false, exportError = null, exportDownloadUrl = null, exportAuditId = null,
+            exportLoading = false, exportError = null, exportSuccess = null, exportDownloadUrl = null, exportAuditId = null,
             selectedDeliveryExportId = null, deliveryHistory = emptyList()
         )
         scope.launch {
