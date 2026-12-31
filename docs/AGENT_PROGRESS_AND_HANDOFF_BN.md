@@ -2237,3 +2237,30 @@ Blueprint-এ থাকা অন্য feature-ও বাধ্যতামূ�
   6. প্রতিটি batch শেষে এই নথিতে changed files, commit SHA, CODE_WRITTEN_NOT_TESTED status এবং একটিমাত্র exact next task লিখে handoff আপডেট করবে।
 - **Validation নিষেধাজ্ঞা:** বর্তমান নির্দেশ অনুযায়ী build/compile/test/lint/static analysis/audit/runtime verification চালানো যাবে না। কোনো Supabase migration বা production mutation চালানো যাবে না।
 - **শেষ কথা:** এই checkpoint-এ `SettingsControlCenterActivity.kt`-এর Brand Presence অংশ localization করা আছে; বাকি Settings/Security অংশকে সম্পূর্ণ localized ধরে নেওয়া যাবে না।
+
+## 75. Settings Control Center ও Security/Session/MFA বাংলা-ইংরেজি localization
+
+- **Updated at:** 2026-12-31
+- **Status:** CODE_WRITTEN_NOT_TESTED
+- **Epic / Feature:** Parent Admin ও business-scope Settings → Control Center, Preferences, Security, Session, Audit এবং MFA presentation
+- **Implemented:**
+  - Settings Control Center-এর static heading, scope/capability summary, category navigation affordance, empty state, approval notice ও change-lifecycle copy Android string resource-এ স্থানান্তর করা হয়েছে।
+  - Scope preference-এর language, timezone, appearance title/description, option labels, save/loading/error state, version suffix এবং immutable history event presentation default English ও Bengali resource-এ স্থানান্তর করা হয়েছে।
+  - Security section-এর session metadata, other-session revoke confirmation/status, provider session behavior, device inventory limitation, security audit event presentation এবং MFA factor/readiness copy resource-backed করা হয়েছে।
+  - Availability state label এবং setting scope metadata-ও locale-specific resources থেকে আসে।
+  - Bengali resource file-এ আগের partial write থেকে তৈরি duplicate resource entry সরিয়ে একক Bengali definition রাখা হয়েছে।
+  - Session revoke behavior, current-session preservation, Supabase Auth calls, MFA read-only boundary, MANAGE_SETTINGS permission, setting keys/versioning, scope-specific locale/theme/timezone behavior এবং Own/Supplier/Reseller isolation অপরিবর্তিত রাখা হয়েছে।
+- **Changed files:**
+  - `app/src/main/java/com/mmbazaar/admin/SettingsControlCenterActivity.kt`
+  - `app/src/main/res/values/strings.xml`
+  - `app/src/main/res/values-bn/strings.xml`
+  - `docs/AGENT_PROGRESS_AND_HANDOFF_BN.md`
+- **Commit SHAs:**
+  - English settings/security resources: `80b178a9209a4df4e67ddc277dd5207d076b7a32`
+  - Bengali settings/security resource correction: `48b72f35c25af051fd05f3f90caa62b8cf358925`
+  - Scope metadata and availability resources: `e64bf8ed0afba8d17c8a948c947c96ee92327865`, `90e1affe23a70eae1813e285faa261fe6e133901`
+  - Settings Control Center localization: `bb444ac1c9539cb545dc464565fbd7d872a51c37`, `7dd36837793d9f61256a60d4d896a9c1b94e315d`
+- **Validation:** CODE ONLY. কোনো build, compile, test, lint, static analysis, audit, verification, runtime execution বা Supabase migration execution চালানো হয়নি।
+- **Remaining localization gap:** `SettingsCategoryRegistry.kt` থেকে আসা category title/description, setting display name/description, status reason ও validation summary এখনো registry-owned literal; এই batch-এ সেগুলো পরিবর্তন করা হয়নি।
+- **Next task:** `SettingsCategoryRegistry.kt`-এর Parent/Own/Supplier/Reseller scope-owned category ও typed setting metadata-কে default English এবং Bengali resources-এ স্থানান্তর করা; registry-এর category ID, setting ID, owner, availability, permission, route ও validation semantics অপরিবর্তিত রাখতে হবে। এরপর অবশিষ্ট Parent Admin screen localization চালিয়ে যেতে হবে।
+
