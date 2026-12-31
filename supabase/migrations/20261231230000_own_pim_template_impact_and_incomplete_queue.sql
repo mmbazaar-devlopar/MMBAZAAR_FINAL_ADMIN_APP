@@ -153,7 +153,7 @@ set search_path=pg_catalog,public,private,pg_temp
 as $$
 begin
   if not private.can_manage_products() or not exists(
-    select 1 from public.products p where p.supplier_id='own' and p.category_id=p_category_id
+    select 1 from public.categories c where c.id=p_category_id and c.is_active
   ) then
     raise exception 'Own category attribute permission denied' using errcode='42501';
   end if;
@@ -179,7 +179,7 @@ set search_path=pg_catalog,public,private,pg_temp
 as $$
 begin
   if not private.can_manage_products() or not exists(
-    select 1 from public.products p where p.supplier_id='own' and p.category_id=p_category_id
+    select 1 from public.categories c where c.id=p_category_id and c.is_active
   ) then raise exception 'Own category template permission denied' using errcode='42501'; end if;
   return query select * from public.own_product_attribute_templates
     where category_id=p_category_id order by is_active desc,updated_at desc,id;
