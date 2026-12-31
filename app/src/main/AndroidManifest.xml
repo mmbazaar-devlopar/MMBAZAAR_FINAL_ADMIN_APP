@@ -71,6 +71,11 @@
             android:windowSoftInputMode="adjustResize" />
 
         <activity
+            android:name=".SupplierOnboardingActivity"
+            android:exported="false"
+            android:windowSoftInputMode="adjustResize" />
+
+        <activity
             android:name=".SupplierManagementActivity"
             android:exported="false"
             android:windowSoftInputMode="adjustResize" />
