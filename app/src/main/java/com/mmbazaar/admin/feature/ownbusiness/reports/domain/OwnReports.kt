@@ -23,6 +23,7 @@ data class OwnReportsSnapshot(
     val inventoryMovementUnits: Long,
     val inventoryMovementTypeCounts: Map<String, Int>,
     val supportTicketCount: Int,
+    val supportStatusCounts: Map<String, Int>,
     val openSupportTicketCount: Int,
     val resolvedSupportTicketCount: Int,
     val overdueSupportTicketCount: Int,
@@ -43,8 +44,6 @@ data class OwnReportsSnapshot(
     val loadedCollectionRows: Int,
     val loadedDeliveryExpenseRows: Int,
     val loadedInventoryMovementRows: Int,
-    val loadedSupportTicketRows: Int,
-    val loadedFeedbackRows: Int,
     val truncatedSources: Set<String>
 )
 
