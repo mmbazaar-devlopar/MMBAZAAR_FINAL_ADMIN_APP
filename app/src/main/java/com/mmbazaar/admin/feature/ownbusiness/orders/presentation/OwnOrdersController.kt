@@ -6,6 +6,7 @@ import com.mmbazaar.admin.feature.ownbusiness.orders.domain.OwnOrderOperationsSn
 import com.mmbazaar.admin.feature.ownbusiness.orders.domain.OwnOrderSlaSnapshot
 import com.mmbazaar.admin.feature.ownbusiness.orders.domain.OwnOrderSlaQueueRow
 import com.mmbazaar.admin.feature.ownbusiness.orders.domain.OwnOrderBulkOperationJob
+import com.mmbazaar.admin.feature.ownbusiness.orders.domain.OwnOrderSavedView
 import com.mmbazaar.admin.feature.ownbusiness.orders.domain.OwnOrderAttachment
 import com.mmbazaar.admin.feature.ownbusiness.orders.domain.OwnOrderAttachmentDownload
 import com.mmbazaar.admin.feature.ownbusiness.orders.domain.OwnOrderFilter
@@ -42,6 +43,12 @@ data class OwnOrdersState(
     val hasMore: Boolean = true,
     val query: String = "",
     val selectedStatus: String = "all",
+    val selectedPriority: String = "all",
+    val selectedSlaFilter: String = "all",
+    val assignedToMeOnly: Boolean = false,
+    val savedViews: List<OwnOrderSavedView> = emptyList(),
+    val savedViewsLoading: Boolean = false,
+    val savedViewsError: String? = null,
     val permissionDenied: Boolean = false,
     val operationLoadingOrderId: String? = null,
     val operationActionOrderId: String? = null,
@@ -141,7 +148,8 @@ class OwnOrdersController(
             try {
                 val page = repository.fetchOrdersPage(
                     query = mutableState.value.query, status = mutableState.value.selectedStatus,
-                    offset = 0, limit = PAGE_SIZE
+                    priority = mutableState.value.selectedPriority, assignedToMe = mutableState.value.assignedToMeOnly,
+                    slaFilter = mutableState.value.selectedSlaFilter, offset = 0, limit = PAGE_SIZE
                 )
                 mutableState.value = mutableState.value.copy(
                     loading = false,
@@ -151,6 +159,7 @@ class OwnOrdersController(
                     permissionDenied = false
                 )
                 loadOrderSlaQueue(mutableState.value.slaQueueFilter)
+                loadSavedOrderViews()
             } catch (cancelled: CancellationException) {
                 mutableState.value = mutableState.value.copy(loading = false)
                 throw cancelled
@@ -174,7 +183,8 @@ class OwnOrdersController(
             try {
                 val page = repository.fetchOrdersPage(
                     query = current.query, status = current.selectedStatus,
-                    offset = offset, limit = PAGE_SIZE
+                    priority = current.selectedPriority, assignedToMe = current.assignedToMeOnly,
+                    slaFilter = current.selectedSlaFilter, offset = offset, limit = PAGE_SIZE
                 )
                 val latest = mutableState.value
                 val merged = (latest.orders + page).distinctBy(OwnOrder::id)
@@ -1203,6 +1213,93 @@ class OwnOrdersController(
                 )
             }
         }
+    }
+
+    fun filterPriority(priority: String) {
+        mutableState.value = mutableState.value.copy(selectedPriority = priority)
+        scheduleFilteredReload()
+    }
+
+    fun filterSla(slaFilter: String) {
+        mutableState.value = mutableState.value.copy(selectedSlaFilter = slaFilter)
+        scheduleFilteredReload()
+    }
+
+    fun setAssignedToMeOnly(enabled: Boolean) {
+        mutableState.value = mutableState.value.copy(assignedToMeOnly = enabled)
+        scheduleFilteredReload()
+    }
+
+    private fun scheduleFilteredReload() {
+        searchJob?.cancel()
+        searchJob = scope.launch {
+            while (mutableState.value.loading || mutableState.value.loadingMore) delay(50)
+            load()
+        }
+    }
+
+    fun loadSavedOrderViews() {
+        if (mutableState.value.savedViewsLoading) return
+        mutableState.value = mutableState.value.copy(savedViewsLoading = true, savedViewsError = null)
+        scope.launch {
+            try {
+                val views = repository.fetchOwnOrderSavedViews()
+                mutableState.value = mutableState.value.copy(savedViews = views, savedViewsLoading = false)
+            } catch (failure: Exception) {
+                mutableState.value = mutableState.value.copy(
+                    savedViewsLoading = false,
+                    savedViewsError = failure.message ?: "Saved queue views লোড করা যায়নি।"
+                )
+            }
+        }
+    }
+
+    fun saveCurrentOrderView(name: String) {
+        if (mutableState.value.savedViewsLoading) return
+        val current = mutableState.value
+        mutableState.value = current.copy(savedViewsLoading = true, savedViewsError = null)
+        scope.launch {
+            try {
+                repository.saveOwnOrderSavedView(
+                    name, current.selectedStatus, current.selectedPriority,
+                    current.selectedSlaFilter, current.assignedToMeOnly
+                )
+                val views = repository.fetchOwnOrderSavedViews()
+                mutableState.value = mutableState.value.copy(savedViews = views, savedViewsLoading = false)
+            } catch (failure: Exception) {
+                mutableState.value = mutableState.value.copy(
+                    savedViewsLoading = false,
+                    savedViewsError = failure.message ?: "Saved queue view সংরক্ষণ করা যায়নি।"
+                )
+            }
+        }
+    }
+
+    fun deleteSavedOrderView(viewId: String) {
+        if (mutableState.value.savedViewsLoading) return
+        mutableState.value = mutableState.value.copy(savedViewsLoading = true, savedViewsError = null)
+        scope.launch {
+            try {
+                repository.deleteOwnOrderSavedView(viewId)
+                val views = repository.fetchOwnOrderSavedViews()
+                mutableState.value = mutableState.value.copy(savedViews = views, savedViewsLoading = false)
+            } catch (failure: Exception) {
+                mutableState.value = mutableState.value.copy(
+                    savedViewsLoading = false,
+                    savedViewsError = failure.message ?: "Saved queue view মুছে ফেলা যায়নি।"
+                )
+            }
+        }
+    }
+
+    fun applySavedOrderView(view: OwnOrderSavedView) {
+        mutableState.value = mutableState.value.copy(
+            selectedStatus = view.statusFilter,
+            selectedPriority = view.priorityFilter,
+            selectedSlaFilter = view.slaFilter,
+            assignedToMeOnly = view.assignedToMe
+        )
+        scheduleFilteredReload()
     }
 
     fun search(query: String) {
