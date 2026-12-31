@@ -456,6 +456,12 @@ class OwnBusinessWorkspaceActivity : ScopedPreferencesActivity() {
                 productPimController.openCsvImportJob(categoryId, jobId)
             override fun onCorrectCsvImportRow(categoryId: String, jobId: String, rowNumber: Int, productId: String) =
                 productPimController.correctCsvImportJobRow(categoryId, jobId, rowNumber, productId)
+            override fun onLoadDuplicateCandidates(categoryId: String) =
+                productPimController.loadOwnProductDuplicateCandidates(categoryId)
+            override fun onPreviewOwnProductMerge(sourceProductId: String, targetProductId: String) =
+                productPimController.previewOwnProductMerge(sourceProductId, targetProductId)
+            override fun onMergeOwnProducts(sourceProductId: String, targetProductId: String, reason: String) =
+                productPimController.mergeOwnProducts(sourceProductId, targetProductId, reason)
             override fun onExportCsvImportReport(fileName: String, csvContent: String) {
                 pendingPimCsvReport = csvContent
                 val intent = Intent(Intent.ACTION_CREATE_DOCUMENT).apply {
