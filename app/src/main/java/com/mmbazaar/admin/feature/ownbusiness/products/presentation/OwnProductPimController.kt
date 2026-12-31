@@ -34,7 +34,7 @@ class OwnProductPimController(
     fun load(productId: String) {
         if (productId.isBlank()) return
         val request = ++requestId
-        mutableState.value = mutableState.value.copy(productId = productId, loading = true, error = null, message = null)
+        mutableState.value = mutableState.value.copy(productId = productId, snapshot = null, loading = true, error = null, message = null, permissionDenied = false)
         scope.launch {
             try {
                 val snapshot = repository.fetchPimSnapshot(productId)
