@@ -64,7 +64,7 @@ class OwnDashboardController(
             } catch (failure: Exception) {
                 mutable.value = mutable.value.copy(
                     loading = false,
-                    error = failure.message ?: context.getString(R.string.own_dashboard_controller_load_failed)
+                    error = failure.message ?: "Own Business dashboard data could not be loaded."
                 )
             }
         }
