@@ -63,6 +63,7 @@ data class OwnOrdersState(
     val slaErrors: Map<String, String> = emptyMap(),
     val selectedOrderIds: Set<String> = emptySet(),
     val bulkOperationJob: OwnOrderBulkOperationJob? = null,
+    val bulkOperationHistory: List<OwnOrderBulkOperationJob> = emptyList(),
     val bulkOperationLoading: Boolean = false,
     val bulkOperationError: String? = null,
     val orderAttachments: Map<String, List<OwnOrderAttachment>> = emptyMap(),
@@ -160,6 +161,7 @@ class OwnOrdersController(
                 )
                 loadOrderSlaQueue(mutableState.value.slaQueueFilter)
                 loadSavedOrderViews()
+                loadBulkOperationHistory()
             } catch (cancelled: CancellationException) {
                 mutableState.value = mutableState.value.copy(loading = false)
                 throw cancelled
@@ -976,6 +978,54 @@ class OwnOrdersController(
         }
     }
 
+    fun loadBulkOperationHistory() {
+        scope.launch {
+            try {
+                val history = repository.fetchOrderBulkOperationHistory(50)
+                mutableState.value = mutableState.value.copy(bulkOperationHistory = history)
+            } catch (failure: Exception) {
+                mutableState.value = mutableState.value.copy(
+                    bulkOperationError = failure.message ?: "Bulk operation history পাওয়া যায়নি।"
+                )
+            }
+        }
+    }
+
+    fun openBulkOperationJob(jobId: String) {
+        if (mutableState.value.bulkOperationLoading) return
+        mutableState.value = mutableState.value.copy(bulkOperationLoading = true, bulkOperationError = null)
+        scope.launch {
+            try {
+                val job = repository.fetchOrderBulkOperation(jobId)
+                mutableState.value = mutableState.value.copy(
+                    bulkOperationJob = job, bulkOperationLoading = false
+                )
+            } catch (failure: Exception) {
+                mutableState.value = mutableState.value.copy(
+                    bulkOperationLoading = false,
+                    bulkOperationError = failure.message ?: "Bulk job detail পাওয়া যায়নি।"
+                )
+            }
+        }
+    }
+
+    fun exportBulkOperationJob(jobId: String, onReady: (String) -> Unit) {
+        if (mutableState.value.bulkOperationLoading) return
+        mutableState.value = mutableState.value.copy(bulkOperationLoading = true, bulkOperationError = null)
+        scope.launch {
+            try {
+                val csv = repository.exportOrderBulkOperationCsv(jobId)
+                mutableState.value = mutableState.value.copy(bulkOperationLoading = false)
+                onReady(csv)
+            } catch (failure: Exception) {
+                mutableState.value = mutableState.value.copy(
+                    bulkOperationLoading = false,
+                    bulkOperationError = failure.message ?: "Bulk audit export তৈরি হয়নি।"
+                )
+            }
+        }
+    }
+
     fun selectOrderForBulk(orderId: String, selected: Boolean) {
         val current = mutableState.value.selectedOrderIds
         if (selected && current.size >= 100 && orderId !in current) {
@@ -1026,6 +1076,7 @@ class OwnOrdersController(
                     bulkOperationJob = job, bulkOperationLoading = false,
                     bulkOperationError = null, selectedOrderIds = emptySet()
                 )
+                loadBulkOperationHistory()
                 load()
             } catch (failure: Exception) {
                 mutableState.value = mutableState.value.copy(
