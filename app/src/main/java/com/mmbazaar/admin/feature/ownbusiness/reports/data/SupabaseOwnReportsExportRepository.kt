@@ -340,13 +340,16 @@ class SupabaseOwnReportsExportRepository(
     }
 
     override suspend fun fetchCleanupAlerts(
-        limit: Int,
-        acknowledgementFilter: String,
-        severityFilter: String,
-        fromDate: String?,
-        toDate: String?,
-        runStatusFilter: String
-    ): List<OwnReportsCleanupAlertAudit> {
+        limit: Int, acknowledgementFilter: String, severityFilter: String,
+        fromDate: String?, toDate: String?, runStatusFilter: String
+    ): List<OwnReportsCleanupAlertAudit> =
+        fetchCleanupAlertsPage(limit, acknowledgementFilter, severityFilter, fromDate, toDate, runStatusFilter, null).items
+
+    override suspend fun fetchCleanupAlertsPage(
+        limit: Int, acknowledgementFilter: String, severityFilter: String,
+        fromDate: String?, toDate: String?, runStatusFilter: String,
+        before: OwnReportsHistoryCursor?
+    ): OwnReportsHistoryPage<OwnReportsCleanupAlertAudit> {
         require(limit in 1..100)
         require(acknowledgementFilter in setOf("all", "open", "acknowledged"))
         require(severityFilter in setOf("all", "critical", "warning"))
@@ -355,13 +358,15 @@ class SupabaseOwnReportsExportRepository(
         val response = gateway.executeAuthenticated(
             AuthenticatedSupabaseRequest(
                 method = "POST",
-                pathAndQuery = CLEANUP_ALERTS_RPC,
+                pathAndQuery = CLEANUP_ALERTS_PAGE_RPC,
                 body = JSONObject().put("p_limit", limit)
                     .put("p_ack_filter", acknowledgementFilter)
                     .put("p_severity_filter", severityFilter)
                     .put("p_from_date", fromDate ?: JSONObject.NULL)
                     .put("p_to_date", toDate ?: JSONObject.NULL)
-                    .put("p_run_status", runStatusFilter).toString()
+                    .put("p_run_status", runStatusFilter)
+                    .put("p_before_created_at", before?.createdAt ?: JSONObject.NULL)
+                    .put("p_before_id", before?.id ?: JSONObject.NULL).toString()
             )
         )
         if (response.statusCode !in 200..299) {
@@ -369,8 +374,13 @@ class SupabaseOwnReportsExportRepository(
         }
         val root = JSONObject(response.body)
         require(root.optString("scope") == "own") { "Own Reports cleanup alert scope mismatch." }
+        require(root.optString("ack_filter") == acknowledgementFilter &&
+            root.optString("severity_filter") == severityFilter &&
+            root.optString("run_status_filter") == runStatusFilter) {
+            "Own Reports cleanup alert filter scope mismatch."
+        }
         val rows = root.optJSONArray("alerts") ?: JSONArray()
-        return buildList {
+        val items = buildList {
             for (index in 0 until rows.length()) {
                 val row = rows.optJSONObject(index) ?: continue
                 val id = row.optString("alert_id").trim()
@@ -401,6 +411,10 @@ class SupabaseOwnReportsExportRepository(
                 )
             }
         }
+        val nextCursor = root.optJSONObject("next_cursor")?.let {
+            OwnReportsHistoryCursor(it.optString("created_at"), it.optString("id"))
+        }
+        return OwnReportsHistoryPage(items, nextCursor)
     }
 
     private companion object {
@@ -410,7 +424,7 @@ class SupabaseOwnReportsExportRepository(
         const val DELIVERY_HISTORY_PAGE_RPC = "/rest/v1/rpc/admin_list_own_reports_export_deliveries_page"
         const val CLEANUP_HISTORY_PAGE_RPC = "/rest/v1/rpc/admin_list_own_reports_export_cleanup_events_page"
         const val CLEANUP_WORKER_HEALTH_RPC = "/rest/v1/rpc/admin_get_own_reports_cleanup_worker_health"
-        const val CLEANUP_ALERTS_RPC = "/rest/v1/rpc/admin_list_own_reports_cleanup_alert_events_filtered_v2"
+        const val CLEANUP_ALERTS_PAGE_RPC = "/rest/v1/rpc/admin_list_own_reports_cleanup_alert_events_filtered_v3_page"
         const val CLEANUP_ALERT_TRIAGE_RPC = "/rest/v1/rpc/admin_get_own_reports_cleanup_alert_triage"
         const val CLEANUP_RUN_RPC = "/rest/v1/rpc/admin_get_own_reports_cleanup_run"
         const val ACKNOWLEDGE_CLEANUP_ALERT_RPC = "/rest/v1/rpc/admin_acknowledge_own_reports_cleanup_alert"
