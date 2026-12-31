@@ -144,7 +144,7 @@ class OwnOrderDetailView(
         } else {
             detail.items.forEach { item ->
                 cardSection {
-                    line(item.productTitle, "× ${item.quantity}")
+                    line(item.productTitle, context.getString(R.string.own_order_detail_quantity_multiplication, item.quantity))
                     line(context.getString(R.string.own_order_detail_unit_price), money(item.unitPrice))
                     line(context.getString(R.string.own_order_detail_line_total), money(item.lineTotal))
                     line(context.getString(R.string.own_order_detail_label_product_reference), item.productId)
@@ -184,9 +184,9 @@ class OwnOrderDetailView(
             line(context.getString(R.string.own_order_detail_label_version), detail.lifecycle.version.toString())
             detail.lifecycle.events.forEach { event ->
                 line(
-                    "${event.fromStatus.ifBlank { "শুরু" }} → ${event.toStatus} • v${event.version}",
+                    context.getString(R.string.own_order_detail_lifecycle_event_format, event.fromStatus.ifBlank { context.getString(R.string.own_order_detail_lifecycle_start) }, event.toStatus, event.version),
                     "${event.createdAt}\n${event.reason}" +
-                        event.actorId.takeLast(6).takeIf(String::isNotBlank)?.let { "\nActor …$it" }.orEmpty()
+                        event.actorId.takeLast(6).takeIf(String::isNotBlank)?.let { "\n${context.getString(R.string.own_order_detail_label_actor)} …$it" }.orEmpty()
                 )
             }
         }
@@ -197,7 +197,7 @@ class OwnOrderDetailView(
         } else {
             detail.stock.stock.forEach { stock ->
                 cardSection {
-                    line(stock.productTitle, "${context.getString(R.string.own_order_detail_label_available)}: ${stock.onHand}")
+                    line(stock.productTitle, context.getString(R.string.own_order_detail_stock_on_hand, stock.onHand))
                     line(context.getString(R.string.own_order_detail_reserved), stock.reserved.toString())
                     line(context.getString(R.string.own_order_detail_available), stock.available.toString())
                 }
@@ -205,7 +205,7 @@ class OwnOrderDetailView(
         }
         detail.stock.reservations.forEach { reservation ->
             cardSection {
-                line(reservation.productTitle, "× ${reservation.quantity}")
+                line(reservation.productTitle, context.getString(R.string.own_order_detail_quantity_multiplication, reservation.quantity))
                 line(context.getString(R.string.own_order_detail_reservation_status), reservation.status)
                 line(context.getString(R.string.own_order_detail_expiry), reservation.expiresAt)
                 line(context.getString(R.string.own_order_detail_created), reservation.createdAt)
@@ -214,7 +214,7 @@ class OwnOrderDetailView(
         detail.stock.events.forEach { event ->
             content.addView(text(
                 context.getString(R.string.own_order_detail_event_quantity, event.eventType, event.quantity, event.createdAt) +
-                    event.reason.takeIf(String::isNotBlank)?.let { "\nকারণ: $it" }.orEmpty(),
+                    event.reason.takeIf(String::isNotBlank)?.let { context.getString(R.string.own_order_detail_event_reason_suffix, it) }.orEmpty(),
                 11f, MUTED
             ), spaced())
         }
@@ -251,7 +251,7 @@ class OwnOrderDetailView(
             content.addView(text(context.getString(R.string.own_order_detail_pack_checklist), 14f, INK, true), spaced())
             fulfilment.checks.forEach { check ->
                 val checkbox = android.widget.CheckBox(context).apply {
-                    text = check.label + if (check.required) " • বাধ্যতামূলক" else ""
+                    text = check.label + if (check.required) context.getString(R.string.own_order_detail_required_marker) else ""
                     isChecked = check.checked
                     isEnabled = !fulfilmentBusy && fulfilment.phase in listOf("picking", "packing", "qc_failed")
                     minHeight = dp(48)
@@ -330,8 +330,8 @@ class OwnOrderDetailView(
         detail.shipment.events.forEach { event ->
             content.addView(text(
                 context.getString(R.string.own_order_detail_event, event.eventType, event.createdAt) +
-                    event.actorId.takeLast(6).takeIf(String::isNotBlank)?.let { " • actor …$it" }.orEmpty() +
-                    event.reason.takeIf(String::isNotBlank)?.let { "\\n${it}" }.orEmpty(),
+                    event.actorId.takeLast(6).takeIf(String::isNotBlank)?.let { context.getString(R.string.own_order_detail_event_actor_suffix, it) }.orEmpty() +
+                    event.reason.takeIf(String::isNotBlank)?.let { context.getString(R.string.own_order_detail_event_reason_suffix, it) }.orEmpty(),
                 11f, MUTED
             ), spaced())
         }
@@ -389,7 +389,7 @@ class OwnOrderDetailView(
         }
         recovery.consumptions.forEach { consumed ->
             cardSection {
-                line(consumed.productTitle, "Consumed ${consumed.consumedQuantity}")
+                line(consumed.productTitle, context.getString(R.string.own_order_detail_consumed_quantity, consumed.consumedQuantity))
                 line(context.getString(R.string.own_order_detail_already_recovered), consumed.recoveredQuantity.toString())
                 line(context.getString(R.string.own_order_detail_outstanding), consumed.outstandingQuantity.toString())
                 line(context.getString(R.string.own_order_detail_original_unit_cost), money(consumed.unitCostSnapshot))
@@ -454,7 +454,7 @@ class OwnOrderDetailView(
                 returnReceipt.items.forEach { line ->
                     line(
                         line.productTitle,
-                        "Returned ${line.returnedQuantity} • Accepted ${line.acceptedQuantity ?: "QC pending"} • Rejected ${line.rejectedQuantity ?: "—"}"
+                        context.getString(R.string.own_order_detail_return_line_summary, line.returnedQuantity, line.acceptedQuantity?.toString() ?: context.getString(R.string.own_order_detail_qc_pending), line.rejectedQuantity?.toString() ?: "—")
                     )
                     if (line.qcReason.isNotBlank()) line(context.getString(R.string.own_order_detail_qc_reason), line.qcReason)
                 }
@@ -469,8 +469,8 @@ class OwnOrderDetailView(
         returns.events.forEach { event ->
             content.addView(text(
                 context.getString(R.string.own_order_detail_event, event.eventType, event.createdAt) +
-                    event.actorId.takeLast(6).takeIf(String::isNotBlank)?.let { " • actor …$it" }.orEmpty() +
-                    event.reason.takeIf(String::isNotBlank)?.let { "\\n${it}" }.orEmpty(),
+                    event.actorId.takeLast(6).takeIf(String::isNotBlank)?.let { context.getString(R.string.own_order_detail_event_actor_suffix, it) }.orEmpty() +
+                    event.reason.takeIf(String::isNotBlank)?.let { context.getString(R.string.own_order_detail_event_reason_suffix, it) }.orEmpty(),
                 11f, MUTED
             ), spaced())
         }
@@ -560,7 +560,7 @@ class OwnOrderDetailView(
                 detail.lifecycle.status in listOf("pending", "confirmed", "processing", "packed")
         })
         content.addView(button(context.getString(R.string.own_order_detail_release_reservation)) {
-            requestReason("Reservation release", "Release-এর কারণ") { actions.releaseStock(orderId, it) }
+            requestReason(context.getString(R.string.own_order_detail_release_reservation_title), context.getString(R.string.own_order_detail_release_reservation_hint)) { actions.releaseStock(orderId, it) }
         }.apply { isEnabled = !busy && detail.stock.reservations.any { it.status == "active" } })
         if (canManageProducts) {
             content.addView(button(context.getString(R.string.own_order_detail_consume_reservation)) {
@@ -1144,8 +1144,8 @@ class OwnOrderDetailView(
 
     private fun requestQc(passed: Boolean) {
         requestReason(
-            if (passed) "Quality control pass" else "Quality control fail",
-            if (passed) "QC পর্যবেক্ষণ / note" else "QC failure-এর কারণ"
+            context.getString(if (passed) R.string.own_order_detail_qc_pass_title else R.string.own_order_detail_qc_fail_title),
+            context.getString(if (passed) R.string.own_order_detail_qc_observation_hint else R.string.own_order_detail_qc_failure_reason_hint)
         ) { actions.recordQc(orderId, passed, it) }
     }
 
