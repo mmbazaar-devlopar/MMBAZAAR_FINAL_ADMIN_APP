@@ -189,6 +189,30 @@ class SupabaseOwnCustomerRepository(
         return OwnSupportTicketDetail(mapTicket(row), events, messages, row.optString("sla_state"))
     }
 
+    override suspend fun requestCustomerMerge(sourceKey: String, targetKey: String, reason: String): String =
+        scalar("/rest/v1/rpc/admin_request_own_customer_merge", JSONObject()
+            .put("p_source_customer_key", sourceKey).put("p_target_customer_key", targetKey)
+            .put("p_reason", reason.trim()))
+
+    override suspend fun reviewCustomerMerge(id: String, approve: Boolean, reason: String) {
+        rpc("/rest/v1/rpc/admin_review_own_customer_merge", JSONObject()
+            .put("p_request_id", id).put("p_approve", approve).put("p_reason", reason.trim()))
+    }
+
+    override suspend fun fetchCustomerMergeRequests(status: String): List<OwnCustomerMergeRequest> {
+        val rows = JSONArray(rpc("/rest/v1/rpc/admin_get_own_customer_merge_requests", JSONObject().put("p_status", status)))
+        return buildList {
+            for (i in 0 until rows.length()) {
+                val row = rows.optJSONObject(i) ?: continue
+                add(OwnCustomerMergeRequest(
+                    row.optString("id"), row.optString("source_customer_key"),
+                    row.optString("target_customer_key"), row.optString("status"),
+                    row.optString("reason"), row.optString("requested_by"), row.optString("created_at")
+                ))
+            }
+        }
+    }
+
     override suspend fun recordCustomerFeedback(
         customerKey: String, rating: Int, comment: String, source: String, orderId: String, productId: String
     ): String = scalar("/rest/v1/rpc/admin_record_own_customer_feedback", JSONObject()
