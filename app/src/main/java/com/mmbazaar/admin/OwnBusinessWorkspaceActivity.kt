@@ -465,6 +465,10 @@ class OwnBusinessWorkspaceActivity : ScopedPreferencesActivity() {
                 }
                 startActivityForResult(intent, REQUEST_OWN_PIM_CSV_REPORT)
             }
+            override fun onArchiveCsvImportJob(categoryId: String, jobId: String, reason: String) =
+                productPimController.archiveCsvImportJob(categoryId, jobId, reason)
+            override fun onRestoreCsvImportJob(categoryId: String, jobId: String) =
+                productPimController.restoreCsvImportJob(categoryId, jobId)
             override fun onCancelCsvImportJob(categoryId: String, jobId: String) =
                 productPimController.cancelCsvImportJob(categoryId, jobId)
             override fun onOpenIncompleteProduct(productId: String) {
