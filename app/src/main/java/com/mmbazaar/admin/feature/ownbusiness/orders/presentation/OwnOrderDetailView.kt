@@ -83,9 +83,9 @@ class OwnOrderDetailView(
 
     init {
         isFillViewport = true
-        content.addView(button("‹  অর্ডার তালিকায় ফিরুন") { actions.back() }, spaced())
-        content.addView(text("OWN BUSINESS  /  ORDER DETAIL", 11f, BRAND, true), spaced())
-        content.addView(text("অর্ডারের বিস্তারিত", 25f, INK, true), spaced())
+        content.addView(button(context.getString(R.string.own_order_detail_back)) { actions.back() }, spaced())
+        content.addView(text(context.getString(R.string.own_order_detail_header), 11f, BRAND, true), spaced())
+        content.addView(text(context.getString(R.string.own_order_detail_title), 25f, INK, true), spaced())
         addView(content)
         actions.reload(orderId)
         actions.loadOrderAttachments(orderId)
@@ -95,7 +95,7 @@ class OwnOrderDetailView(
         currentState = state
         content.removeViews(3, (content.childCount - 3).coerceAtLeast(0))
         if (state.detailLoadingOrderId == orderId && state.orderDetails[orderId] == null) {
-            content.addView(text("Canonical order detail লোড হচ্ছে…", 14f, MUTED), spaced())
+            content.addView(text(context.getString(R.string.own_order_detail_loading), 14f, MUTED), spaced())
             return
         }
         val detail = state.orderDetails[orderId]
@@ -104,7 +104,7 @@ class OwnOrderDetailView(
                 state.orderDetailErrors[orderId] ?: "অর্ডারের তথ্য এখনো পাওয়া যায়নি।",
                 14f, DANGER
             ), spaced())
-            content.addView(button("আবার চেষ্টা করুন") { actions.reload(orderId) }, spaced())
+            content.addView(button(context.getString(R.string.own_order_detail_retry)) { actions.reload(orderId) }, spaced())
             return
         }
 
@@ -114,7 +114,7 @@ class OwnOrderDetailView(
             13f, BRAND, true
         ), spaced())
         if (state.detailLoadingOrderId == orderId) {
-            content.addView(text("তথ্য refresh হচ্ছে…", 11f, MUTED), spaced())
+            content.addView(text(context.getString(R.string.own_order_detail_refreshing), 11f, MUTED), spaced())
         }
         state.orderDetailErrors[orderId]?.let { content.addView(text(it, 12f, DANGER), spaced()) }
         state.stockOperationMessage?.let { content.addView(text(it, 12f, SUCCESS), spaced()) }
@@ -140,7 +140,7 @@ class OwnOrderDetailView(
 
         section("অর্ডারের পণ্য ও immutable price snapshot")
         if (detail.items.isEmpty()) {
-            content.addView(text("এই অর্ডারে normalized item snapshot নেই।", 12f, WARNING), spaced())
+            content.addView(text(context.getString(R.string.own_order_detail_no_items), 12f, WARNING), spaced())
         } else {
             detail.items.forEach { item ->
                 cardSection {
@@ -193,7 +193,7 @@ class OwnOrderDetailView(
 
         section("Stock reservation ও availability")
         if (detail.stock.stock.isEmpty()) {
-            content.addView(text("এই অর্ডারের জন্য stock projection নেই।", 12f, MUTED), spaced())
+            content.addView(text(context.getString(R.string.own_order_detail_no_stock_projection), 12f, MUTED), spaced())
         } else {
             detail.stock.stock.forEach { stock ->
                 cardSection {
@@ -226,14 +226,14 @@ class OwnOrderDetailView(
         lineInline("Workflow phase", fulfilment.phase)
         lineInline("Fulfilment version", fulfilment.version.toString())
         if (fulfilment.phase == "not_started") {
-            content.addView(button("Picking workflow শুরু করুন") {
+            content.addView(button(context.getString(R.string.own_order_detail_start_picking)) {
                 actions.startPicking(orderId)
             }.apply {
                 isEnabled = canEditFulfilment
             }, spaced())
             if (detail.lifecycle.status != "processing") {
                 content.addView(text(
-                    "Picking শুরু করতে order status Processing হতে হবে।",
+                    context.getString(R.string.own_order_detail_picking_precondition),
                     11f, MUTED
                 ), spaced())
             }
@@ -243,12 +243,12 @@ class OwnOrderDetailView(
                     line(item.productTitle, "Ordered ${item.expectedQuantity} • Picked ${item.pickedQuantity}")
                     line("QC", item.qcStatus)
                     if (item.qcNote.isNotBlank()) line("QC note", item.qcNote)
-                    addView(button("Picked quantity আপডেট") {
+                    addView(button(context.getString(R.string.own_order_detail_update_picked)) {
                         requestPickedQuantity(item.orderItemId, item.pickedQuantity)
                     }.apply { isEnabled = canEditFulfilment && fulfilment.phase in listOf("picking", "packing", "qc_failed") })
                 }
             }
-            content.addView(text("Pack checklist", 14f, INK, true), spaced())
+            content.addView(text(context.getString(R.string.own_order_detail_pack_checklist), 14f, INK, true), spaced())
             fulfilment.checks.forEach { check ->
                 val checkbox = android.widget.CheckBox(context).apply {
                     text = check.label + if (check.required) " • বাধ্যতামূলক" else ""
@@ -263,19 +263,19 @@ class OwnOrderDetailView(
                 if (check.note.isNotBlank()) content.addView(text(check.note, 11f, MUTED), spaced())
             }
             if (fulfilment.phase in listOf("picking", "packing", "qc_failed")) {
-                content.addView(button("QC Pass") {
+                content.addView(button(context.getString(R.string.own_order_detail_qc_pass)) {
                     requestQc(true)
                 }.apply { isEnabled = canEditFulfilment })
-                content.addView(button("QC Fail") {
+                content.addView(button(context.getString(R.string.own_order_detail_qc_fail)) {
                     requestQc(false)
                 }.apply { isEnabled = !fulfilmentBusy })
             }
             if (fulfilment.phase == "qc_passed") {
                 content.addView(text(
-                    "সব item pick এবং required pack check সম্পন্ন। এখনই stock বা payment পরিবর্তন হবে না।",
+                    context.getString(R.string.own_order_detail_picked_complete),
                     12f, SUCCESS
                 ), spaced())
-                content.addView(button("Packing complete করে Packed status দিন") {
+                content.addView(button(context.getString(R.string.own_order_detail_packing_complete)) {
                     requestPackingCompletion()
                 }.apply {
                     isEnabled = !fulfilmentBusy && detail.lifecycle.status == "processing"
@@ -296,10 +296,10 @@ class OwnOrderDetailView(
         when {
             shipment == null -> {
                 content.addView(text(
-                    "Shipment এখনো তৈরি হয়নি। Packed status-এর পরে manual carrier বা courier record যোগ করা যাবে।",
+                    context.getString(R.string.own_order_detail_shipment_missing),
                     12f, MUTED
                 ), spaced())
-                content.addView(button("Carrier / shipment assign করুন") {
+                content.addView(button(context.getString(R.string.own_order_detail_assign_carrier)) {
                     requestShipmentDraft(detail)
                 }.apply { isEnabled = !shipmentBusy && detail.lifecycle.status == "packed" }, spaced())
             }
@@ -315,13 +315,13 @@ class OwnOrderDetailView(
                     if (shipment.dispatchEvidenceReference.isNotBlank()) {
                         line("Dispatch evidence reference", shipment.dispatchEvidenceReference)
                     }
-                    if (shipment.dispatchNote.isNotBlank()) line("Dispatch note", shipment.dispatchNote)
+                    if (shipment.dispatchNote.isNotBlank()) line(context.getString(R.string.own_order_detail_dispatch_note), shipment.dispatchNote)
                 }
                 if (shipment.status == "prepared") {
-                    content.addView(button("Shipment assignment সম্পাদনা") {
+                    content.addView(button(context.getString(R.string.own_order_detail_edit_shipment)) {
                         requestShipmentDraft(detail)
                     }.apply { isEnabled = !shipmentBusy && detail.lifecycle.status == "packed" }, spaced())
-                    content.addView(button("Dispatch নিশ্চিত করুন") {
+                    content.addView(button(context.getString(R.string.own_order_detail_confirm_dispatch)) {
                         requestDispatch()
                     }.apply { isEnabled = !shipmentBusy && detail.lifecycle.status == "packed" }, spaced())
                 }
@@ -336,13 +336,13 @@ class OwnOrderDetailView(
             ), spaced())
         }
         if (shipment?.status == "dispatched") {
-            content.addView(button("Delivery attempt / POD রেকর্ড করুন") {
+            content.addView(button(context.getString(R.string.own_order_detail_delivery_attempt)) {
                 requestDeliveryAttempt()
             }.apply { isEnabled = !shipmentBusy }, spaced())
         }
         if (shipment?.status == "returned_to_origin") {
             content.addView(text(
-                "Shipment Return-to-origin হিসেবে চিহ্নিত। এটি Delivered নয় এবং order lifecycle Dispatched-এই রয়েছে।",
+                context.getString(R.string.own_order_detail_return_to_origin),
                 12f, WARNING
             ), spaced())
         }
@@ -383,7 +383,7 @@ class OwnOrderDetailView(
         val outstandingRecovery = recovery.consumptions.filter { it.outstandingQuantity > 0 }
         if (recovery.consumptions.isEmpty()) {
             content.addView(text(
-                "এই অর্ডারের কোনো traceable consumed-stock adjustment পাওয়া যায়নি।",
+                context.getString(R.string.own_order_detail_no_consumed_stock),
                 12f, MUTED
             ), spaced())
         }
@@ -432,7 +432,7 @@ class OwnOrderDetailView(
             }.apply { isEnabled = state.recoveryActionOrderId != orderId }, spaced())
         } else if (outstandingRecovery.isNotEmpty()) {
             content.addView(text(
-                "বর্তমান shipment/order state-এ এই stock recovery path অনুমোদিত নয়।",
+                context.getString(R.string.own_order_detail_stock_recovery_blocked),
                 11f, MUTED
             ), spaced())
         }
@@ -440,7 +440,7 @@ class OwnOrderDetailView(
         section("Customer returns ও refund")
         val returns = detail.customerReturns
         if (detail.lifecycle.status == "delivered" && shipment?.status == "delivered") {
-            content.addView(button("Customer return intake তৈরি করুন") {
+            content.addView(button(context.getString(R.string.own_order_detail_create_return)) {
                 requestCustomerReturn(detail)
             }.apply { isEnabled = state.returnActionOrderId != orderId }, spaced())
         }
@@ -461,7 +461,7 @@ class OwnOrderDetailView(
             }
             val pendingQc = returnReceipt.items.filter { it.acceptedQuantity == null }
             if (pendingQc.isNotEmpty()) {
-                content.addView(button("Return line QC রেকর্ড করুন") {
+                content.addView(button(context.getString(R.string.own_order_detail_record_return_qc)) {
                     requestReturnQc(returnReceipt.returnId, pendingQc)
                 }.apply { isEnabled = state.returnActionOrderId != orderId }, spaced())
             }
@@ -476,12 +476,12 @@ class OwnOrderDetailView(
         }
         if (canManageFinance) {
             section("Actual collection ও refund reconciliation")
-            content.addView(button("বাস্তবে পাওয়া customer payment রেকর্ড করুন") {
+            content.addView(button(context.getString(R.string.own_order_detail_record_collection)) {
                 requestCustomerCollection()
             }.apply { isEnabled = state.collectionActionOrderId != orderId }, spaced())
             val eligibility = state.refundEligibility[orderId]
             if (eligibility == null) {
-                content.addView(button("Finance ledger থেকে actual collection/refund লোড করুন") {
+                content.addView(button(context.getString(R.string.own_order_detail_load_finance)) {
                     actions.loadRefundEligibility(orderId)
                 }.apply { isEnabled = state.refundEligibilityLoadingOrderId != orderId }, spaced())
             } else {
@@ -501,7 +501,7 @@ class OwnOrderDetailView(
                 }
                 if (eligibility.collections.isEmpty()) {
                     content.addView(text(
-                        "এই Own order-এর জন্য কোনো actual customer collection ledger row নেই। Order total থেকে payment অনুমান করা হয় না।",
+                        context.getString(R.string.own_order_detail_no_collection),
                         12f, MUTED
                     ), spaced())
                 }
@@ -548,9 +548,9 @@ class OwnOrderDetailView(
             state.lifecycleActionOrderId == orderId || state.detailLoadingOrderId == orderId ||
             fulfilmentBusy || shipmentBusy || state.cancellationActionOrderId == orderId ||
             state.recoveryActionOrderId == orderId
-        content.addView(button("Stock reservation তৈরি করুন") {
+        content.addView(button(context.getString(R.string.own_order_detail_stock_reservation)) {
             AlertDialog.Builder(context)
-                .setTitle("Own stock reservation")
+                .setTitle(context.getString(R.string.own_order_detail_reservation_title))
                 .setMessage("অর্ডারের Own product quantity-এর জন্য ৩০ মিনিটের stock reservation তৈরি হবে। On-hand stock এখনই কমবে না।")
                 .setNegativeButton("বাতিল", null)
                 .setPositiveButton("Reservation তৈরি") { _, _ -> actions.reserveStock(orderId) }
@@ -576,7 +576,7 @@ class OwnOrderDetailView(
         }
 
         if (detail.lifecycle.status in listOf("pending", "confirmed", "processing", "packed")) {
-            content.addView(button("অর্ডার বাতিল করুন") {
+            content.addView(button(context.getString(R.string.own_order_detail_cancel_order)) {
                 requestCancellation()
             }.apply { isEnabled = !busy }, spaced())
         }
@@ -699,7 +699,7 @@ class OwnOrderDetailView(
         }
         val scroll = ScrollView(context).apply { addView(panel) }
         AlertDialog.Builder(context)
-            .setTitle("Customer return QC")
+            .setTitle(context.getString(R.string.own_order_detail_return_qc_title))
             .setMessage("Accepted + rejected quantity অবশ্যই returned quantity-এর সমান হতে হবে। Accepted quantity-এর condition Good হতে হবে।")
             .setView(scroll)
             .setNegativeButton("বাতিল", null)
@@ -743,7 +743,7 @@ class OwnOrderDetailView(
         val method = EditText(context).apply { hint = "Payment method (cash / bank / wallet etc.)" }
         val reference = EditText(context).apply { hint = "Actual transaction reference (ঐচ্ছিক)" }
         val note = EditText(context).apply { hint = "Collection note (ঐচ্ছিক)" }
-        listOf(text("Payment channel", 12f, MUTED), channel, amount, method, reference, note).forEach { panel.addView(it, spaced()) }
+        listOf(text(context.getString(R.string.own_order_detail_payment_channel), 12f, MUTED), channel, amount, method, reference, note).forEach { panel.addView(it, spaced()) }
         AlertDialog.Builder(context)
             .setTitle("Record actual customer collection")
             .setMessage("শুধু বাস্তবে গ্রহণ করা payment রেকর্ড করুন। Order payable/total থেকে amount auto-fill বা payment received অনুমান করা হয় না।")
@@ -780,17 +780,17 @@ class OwnOrderDetailView(
             setPadding(dp(8), dp(4), dp(8), dp(4))
         }
         fun field(hintText: String) = EditText(context).apply { hint = hintText }
-        val amount = field("Actual refunded amount (৳)")
+        val amount = field(context.getString(R.string.own_order_detail_refund_amount))
         amount.inputType = android.text.InputType.TYPE_CLASS_NUMBER or
             android.text.InputType.TYPE_NUMBER_FLAG_DECIMAL
         val channels = listOf("cash", "cod_cash", "cod_courier", "bank", "mobile_wallet", "card", "other")
         val channel = android.widget.Spinner(context).apply {
             adapter = android.widget.ArrayAdapter(context, android.R.layout.simple_spinner_dropdown_item, channels)
         }
-        val method = field("Actual refund method")
-        val reference = field("Actual provider / cash refund transaction reference")
-        val reason = field("Refund reason")
-        listOf(text("Refund channel", 12f, MUTED), channel, amount, method, reference, reason).forEach { panel.addView(it, spaced()) }
+        val method = field(context.getString(R.string.own_order_detail_refund_method))
+        val reference = field(context.getString(R.string.own_order_detail_refund_reference))
+        val reason = field(context.getString(R.string.own_order_detail_refund_reason))
+        listOf(text(context.getString(R.string.own_order_detail_refund_channel), 12f, MUTED), channel, amount, method, reference, reason).forEach { panel.addView(it, spaced()) }
         AlertDialog.Builder(context)
             .setTitle("Record actual refund")
             .setMessage("এই action কোনো payment পাঠায় না। বাস্তবে ফেরত দেওয়া amount, method ও transaction reference রেকর্ড করুন। Refund amount শুধু selected actual collection-এর refundable balance থেকে সীমাবদ্ধ।")
@@ -878,7 +878,7 @@ class OwnOrderDetailView(
             ))
             row.addView(received)
             row.addView(accepted)
-            row.addView(text("Condition", 11f, MUTED))
+            row.addView(text(context.getString(R.string.own_order_detail_condition), 11f, MUTED))
             row.addView(condition)
             row.addView(note)
             panel.addView(row, spaced())
@@ -950,7 +950,7 @@ class OwnOrderDetailView(
                 android.text.InputType.TYPE_TEXT_FLAG_MULTI_LINE
         }
         AlertDialog.Builder(context)
-            .setTitle("Own order cancellation")
+            .setTitle(context.getString(R.string.own_order_detail_cancel_title))
             .setMessage("শুধু pre-dispatch order বাতিল হবে। Active stock reservation একই transaction-এ release/expire হবে। Dispatched shipment এই action দিয়ে বাতিল করা যাবে না।")
             .setView(reason)
             .setNegativeButton("ফিরে যান", null)
@@ -983,14 +983,14 @@ class OwnOrderDetailView(
             hint = hintText
             minHeight = dp(48)
         }
-        val recipient = field("Receiver / recipient name (Delivered হলে আবশ্যক)")
-        val phone = field("Receiver phone (ঐচ্ছিক)")
+        val recipient = field(context.getString(R.string.own_order_detail_receiver_name))
+        val phone = field(context.getString(R.string.own_order_detail_receiver_phone))
         val evidence = field(context.getString(R.string.own_order_pod_evidence_input_hint)).apply { setText(selectedPodAttachmentId.orEmpty()) }
-        val note = field("Delivery note (ঐচ্ছিক)")
-        val reason = field("Attempt outcome-এর কারণ")
+        val note = field(context.getString(R.string.own_order_detail_delivery_note))
+        val reason = field(context.getString(R.string.own_order_detail_attempt_reason))
         listOf(outcome, recipient, phone, evidence, note, reason).forEach { panel.addView(it) }
         AlertDialog.Builder(context)
-            .setTitle("Delivery attempt")
+            .setTitle(context.getString(R.string.own_order_detail_delivery_attempt_title))
             .setMessage("${context.getString(R.string.own_order_pod_evidence_dialog_message)}")
             .setView(panel)
             .setNegativeButton("বাতিল", null)
@@ -1037,13 +1037,13 @@ class OwnOrderDetailView(
             setText(value)
             minHeight = dp(48)
         }
-        val name = field("Carrier / delivery service name", existing?.carrierName.orEmpty())
-        val contact = field("Carrier contact (ঐচ্ছিক)", existing?.carrierContact.orEmpty())
-        val tracking = field("Tracking reference (ঐচ্ছিক)", existing?.trackingReference.orEmpty())
-        val url = field("Tracking URL (HTTP/HTTPS, ঐচ্ছিক)", existing?.trackingUrl.orEmpty())
-        val note = field("Dispatch note", existing?.dispatchNote.orEmpty())
+        val name = field(context.getString(R.string.own_order_detail_carrier_name), existing?.carrierName.orEmpty())
+        val contact = field(context.getString(R.string.own_order_detail_carrier_contact), existing?.carrierContact.orEmpty())
+        val tracking = field(context.getString(R.string.own_order_detail_tracking_reference), existing?.trackingReference.orEmpty())
+        val url = field(context.getString(R.string.own_order_detail_tracking_url), existing?.trackingUrl.orEmpty())
+        val note = field(context.getString(R.string.own_order_detail_dispatch_note), existing?.dispatchNote.orEmpty())
         listOf(
-            text("Carrier type", 12f, MUTED), type, name, contact, tracking, url, note
+            text(context.getString(R.string.own_order_detail_carrier_type), 12f, MUTED), type, name, contact, tracking, url, note
         ).forEach { panel.addView(it) }
         AlertDialog.Builder(context)
             .setTitle(if (existing == null) "Shipment assignment" else "Shipment assignment update")
