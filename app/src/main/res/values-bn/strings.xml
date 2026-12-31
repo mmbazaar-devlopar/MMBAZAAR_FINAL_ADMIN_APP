@@ -2090,13 +2090,13 @@ SLA: %5$s • Escalation L%6$d • সংস্করণ %7$d
     <string name="own_reports_delivery_history_load">Delivery history লোড করুন</string>
     <string name="own_reports_delivery_history_loading">Signed delivery event লোড হচ্ছে…</string>
     <string name="own_reports_delivery_history_empty">এই export-এর কোনো delivery event পাওয়া যায়নি।</string>
-    <string name="own_reports_delivery_history_entry">Object: %1$s • actor …%2$s • তৈরি %3$s • মেয়াদ %4$s • SHA-256 %5$s</string>
+    <string name="own_reports_delivery_history_entry">উৎস: %1$s • অবস্থা: %2$s • object: %3$s • actor …%4$s • তৈরি %5$s • মেয়াদ %6$s • SHA-256 %7$s</string>
     <string name="own_reports_delivery_history_for_export">Export %1$s-এর delivery event</string>
     <string name="own_reports_cleanup_history_title">Storage cleanup history (শুধু admin)</string>
     <string name="own_reports_cleanup_history_load">Cleanup history লোড করুন</string>
     <string name="own_reports_cleanup_history_loading">Immutable cleanup event লোড হচ্ছে…</string>
     <string name="own_reports_cleanup_history_empty">কোনো expired বা orphaned export object cleanup করা হয়নি।</string>
-    <string name="own_reports_cleanup_history_entry">%1$s • %2$s • cleanup %3$s • সর্বশেষ delivery expiry %4$s • SHA-256 %5$s</string>
+    <string name="own_reports_cleanup_history_entry">%1$s • %2$s • object: %3$s • cleanup %4$s • সর্বশেষ delivery expiry %5$s • SHA-256 %6$s</string>
     <string name="own_reports_cleanup_worker_title">Cleanup worker health (শুধু admin)</string>
     <string name="own_reports_cleanup_worker_refresh">Worker health রিফ্রেশ</string>
     <string name="own_reports_cleanup_worker_loading">Scheduled cleanup worker health লোড হচ্ছে…</string>
@@ -2175,4 +2175,17 @@ SLA: %5$s • Escalation L%6$d • সংস্করণ %7$d
     <string name="own_reports_cleanup_alert_ack_reason_label">Acknowledgement-এর কারণ</string>
     <string name="own_reports_cleanup_alert_ack_reason_counter">%1$d / %2$d অক্ষর</string>
     <string name="own_reports_cleanup_alert_ack_saved">Cleanup alert acknowledgement সংরক্ষিত হয়েছে।</string>
+
+    <string name="own_reports_export_type_operational_summary">নিজস্ব ব্যবসার কার্যক্রমের সারাংশ</string>
+    <string name="own_reports_export_type_unknown">অজানা export ধরন (%1$s)</string>
+    <string name="own_reports_cleanup_reason_expired_delivery">মেয়াদোত্তীর্ণ signed delivery</string>
+    <string name="own_reports_cleanup_reason_orphaned_upload">অসম্পূর্ণ/পরিত্যক্ত upload</string>
+    <string name="own_reports_cleanup_reason_unknown">অজানা cleanup কারণ (%1$s)</string>
+    <string name="own_reports_cleanup_outcome_deleted">storage object মুছে ফেলা হয়েছে</string>
+    <string name="own_reports_cleanup_outcome_unknown">অজানা cleanup ফলাফল (%1$s)</string>
+    <string name="own_reports_delivery_source_signed_url">স্বল্পমেয়াদি signed URL</string>
+    <string name="own_reports_delivery_source_unknown">অজানা delivery উৎস (%1$s)</string>
+    <string name="own_reports_delivery_status_active">সক্রিয়</string>
+    <string name="own_reports_delivery_status_expired">মেয়াদ শেষ</string>
+    <string name="own_reports_delivery_status_unknown">অজানা delivery অবস্থা (%1$s)</string>
 </resources>
