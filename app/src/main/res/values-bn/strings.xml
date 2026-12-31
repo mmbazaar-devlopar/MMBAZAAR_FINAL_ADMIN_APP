@@ -1790,6 +1790,8 @@ SLA: %5$s • Escalation L%6$d • সংস্করণ %7$d
     <string name="own_procurement_ui_invoice_title">Invoice %1$s • %2$s</string>
     <string name="own_procurement_ui_invoice_total">Vendor: %1$s • Total ৳ %2$s</string>
     <string name="own_procurement_ui_invoice_review">Invoice approve / dispute</string>
+    <string name="own_procurement_ui_invoice_stale_evidence_warning">সর্বশেষ match-এর পর PO/GRN evidence পরিবর্তিত হয়েছে। Approval-এর আগে refresh করে reconciliation যাচাই করুন; evidence হালনাগাদ না হওয়া পর্যন্ত matched approval বন্ধ থাকবে।</string>
+    <string name="own_procurement_ui_invoice_refresh_reconciliation">Invoice ও reconciliation refresh করুন</string>
     <string name="own_procurement_ui_rfq_vendor_required">RFQ তৈরির আগে Active vendor যোগ করুন।</string>
     <string name="own_procurement_ui_vendor_select_rfq">Vendor নির্বাচন করে RFQ তৈরি</string>
     <string name="own_procurement_ui_rfq_notes_hint">RFQ notes (ঐচ্ছিক)</string>
