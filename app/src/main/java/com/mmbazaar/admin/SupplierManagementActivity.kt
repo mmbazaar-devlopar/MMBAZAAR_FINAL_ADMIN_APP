@@ -152,6 +152,10 @@ class SupplierManagementActivity : ScopedPreferencesActivity() {
             override fun edit(id: String) {
                 controller.state.value.suppliers.firstOrNull { it.id == id }?.let(controller::edit)
             }
+            override fun onboarding(id: String) {
+                startActivity(Intent(this@SupplierManagementActivity, SupplierOnboardingActivity::class.java)
+                    .putExtra(SupplierOnboardingActivity.EXTRA_SUPPLIER_ID, id))
+            }
             override fun draftChanged(draft: com.mmbazaar.admin.feature.supplier.domain.SupplierDraft) =
                 controller.updateDraft(draft)
             override fun save() = controller.save()
