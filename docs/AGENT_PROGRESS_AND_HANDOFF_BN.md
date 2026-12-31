@@ -3967,3 +3967,36 @@ Build/test/compile/lint/audit/check/verification/runtime execution নিষি�
 - **Blockers / approvals:** Search is restricted to canonical Own orders and does not include mixed/unclassified baskets. It searches recorded customer collection transaction references; no payment provider reference or unverified external data source is inferred.
 - **Next single task:** Implement Own OMS order assignment, priority, tags and internal note timeline with maker/actor audit, optimistic concurrency and role-scoped actions. Do not run build/test/check/audit/verification.
 - **Validation:** No build, compile, test, lint, audit, check, verification, CI/workflow or runtime execution was performed. Status remains CODE_WRITTEN_NOT_TESTED.
+
+
+## 128. Own OMS assignment, priority, tags ও internal note timeline
+
+- **Updated at:** 2026-12-31 17:22 +06:00 (Asia/Dhaka)
+- **Status:** CODE_WRITTEN_NOT_TESTED
+- **Phase/Epic:** P0 — Own Business / Blueprint Section 8.21–8.22, queue operations and internal collaboration.
+- **Blueprint alignment:** Assignment, priority, tags, internal notes, timeline, actor/reason audit and optimistic concurrency.
+- **Implemented in this batch:**
+  - Added Own-only order operation state for assignee, priority, tags and optimistic version.
+  - Added append-only internal note records and append-only operation event history; internal notes are not added to customer-facing order projections.
+  - Added read RPC for operation state, notes and event history.
+  - Added version-checked update RPC for assignment, priority and tags with mandatory reason and normalized/bounded tags.
+  - Assignment currently supports assign-to-self and unassign only; assigning to another staff member is fail-closed until an authorized staff eligibility lookup contract is available.
+  - Added append-only internal note RPC with order scope and note length limits.
+  - Added Android domain/repository/controller integration and per-order loading/error/success state.
+  - Own Orders cards now load operation state, assign/unassign self, change priority, edit queue tags and append internal notes; note/event timeline is shown in the card.
+  - Registered assignment, priority, tags, internal notes and optimistic version actions in the Own Orders screen contract.
+- **Changed/created files:**
+  - `supabase/migrations/20261231380000_own_oms_assignment_priority_tags_notes.sql`
+  - `app/src/main/java/com/mmbazaar/admin/feature/ownbusiness/orders/domain/OwnOrderContracts.kt`
+  - `app/src/main/java/com/mmbazaar/admin/feature/ownbusiness/orders/data/SupabaseOwnOrderRepository.kt`
+  - `app/src/main/java/com/mmbazaar/admin/feature/ownbusiness/orders/presentation/OwnOrdersController.kt`
+  - `app/src/main/java/com/mmbazaar/admin/feature/ownbusiness/orders/presentation/OwnOrdersView.kt`
+  - `app/src/main/java/com/mmbazaar/admin/OwnBusinessWorkspaceActivity.kt`
+  - `app/src/main/java/com/mmbazaar/admin/core/navigation/AdminScreenContractRegistry.kt`
+  - `docs/AGENT_PROGRESS_AND_HANDOFF_BN.md`
+- **Commits:** `d3bf29be9089e470a13db8f10553d77f4b1e79af`, `124b2dd7aa115e801946b7402cd0c69237410a1b`, `bc57ebe3240a9b6efaa0a87215d816843ff78429`, `32b77bb8f3d4f9d7e1809baef88e2e11eacf8787`, `f110439b78a1037e9f7f3403e21952c689ce2a2d`, `c2be83c45e64453a3acefba55701f046316c9415`, `1cab7575244476cb8e6a59a3f5909631f8e7edaa`, `91e3e5ca4372ea8c38e97ef99d4722f7c9b5bdf5`, `780902c6c9ac3b8983ed7a088bccd83e5da78b2c`, `94ee1a775fae0b63228a2fe420f74a0088ae8f9d`, `964c662f1ba9dd5dc50057cfa0f118ef7f2e035a`
+- **UI/UX status:** PARTIAL_UI_UX. Assignment to self, unassignment, priority, tags and immutable internal notes are connected. Multi-staff assignment and attachment handling remain separate.
+- **Remaining work:** Authorized staff directory/eligibility lookup for multi-user assignment; order attachments and secure evidence; bulk assignment/confirmation/print dry-run; SLA aging/escalation; saved views; PII-masked export.
+- **Blockers / approvals:** Multi-user assignment is intentionally restricted to self/unassign because no staff-eligibility query contract was confirmed. No customer-visible note/message path is exposed.
+- **Next single task:** Implement Own OMS SLA aging and escalation: define explicit operator-supplied SLA target per order (no invented global duration), persist due timestamp and escalation state, provide due/overdue queue projections, and append immutable escalation events with permission-checked actions. Do not run build/test/check/audit/verification.
+- **Validation:** No build, compile, test, lint, audit, check, verification, CI/workflow or runtime execution was performed. Status remains CODE_WRITTEN_NOT_TESTED.
