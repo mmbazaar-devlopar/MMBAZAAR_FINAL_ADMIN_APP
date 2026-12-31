@@ -137,6 +137,7 @@ class OwnOrdersController(
                     error = null,
                     permissionDenied = false
                 )
+                loadOrderSlaQueue(mutableState.value.slaQueueFilter)
             } catch (cancelled: CancellationException) {
                 mutableState.value = mutableState.value.copy(loading = false)
                 throw cancelled
