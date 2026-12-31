@@ -247,6 +247,7 @@ class SupabaseOwnOrderRepository(
     override suspend fun updateOrderOperations(
         orderId: String,
         assigneeId: String?,
+        assignToMe: Boolean,
         priority: String,
         tags: List<String>,
         expectedVersion: Long,
@@ -258,6 +259,7 @@ class SupabaseOwnOrderRepository(
         val body = JSONObject()
             .put("p_order_id", orderId)
             .put("p_assignee_id", assigneeId ?: JSONObject.NULL)
+            .put("p_assign_to_me", assignToMe)
             .put("p_priority", priority)
             .put("p_tags", JSONArray(tags))
             .put("p_expected_version", expectedVersion)
