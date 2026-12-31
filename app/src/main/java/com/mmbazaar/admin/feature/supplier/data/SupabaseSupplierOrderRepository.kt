@@ -54,6 +54,84 @@ class SupabaseSupplierOrderRepository(
     }
 
 
+    override suspend fun transitionFulfillmentStatus(
+        orderId: String,
+        supplierId: String,
+        newStatus: String,
+        supplierOrderId: String,
+        courier: String,
+        trackingId: String,
+        reason: String
+    ): SupplierFulfillmentEvent {
+        require(SAFE_ORDER_ID.matches(orderId) && SAFE_ORDER_ID.matches(supplierId))
+        require(newStatus in setOf("ordered", "processing", "shipped", "delivered", "cancelled", "returned"))
+        require(supplierOrderId.length <= 200 && courier.length <= 100 && trackingId.length <= 200 && reason.length <= 2000)
+        val cleanOrderId = orderId.trim()
+        val cleanSupplierId = supplierId.trim()
+        val cleanSupplierOrderId = supplierOrderId.trim()
+        val cleanCourier = courier.trim()
+        val cleanTracking = trackingId.trim()
+        val cleanReason = reason.trim()
+        val requestMaterial = listOf(
+            cleanOrderId, cleanSupplierId, newStatus, cleanSupplierOrderId,
+            cleanCourier, cleanTracking, cleanReason
+        ).joinToString("|")
+        val requestId = java.util.UUID.nameUUIDFromBytes(requestMaterial.toByteArray(StandardCharsets.UTF_8)).toString()
+        val response = gateway.executeAuthenticated(
+            AuthenticatedSupabaseRequest(
+                method = "POST",
+                pathAndQuery = "/rest/v1/rpc/admin_transition_supplier_fulfillment",
+                body = JSONObject()
+                    .put("p_request_id", requestId)
+                    .put("p_order_id", cleanOrderId)
+                    .put("p_supplier_id", cleanSupplierId)
+                    .put("p_new_status", newStatus)
+                    .put("p_supplier_order_id", cleanSupplierOrderId)
+                    .put("p_courier", cleanCourier)
+                    .put("p_tracking_id", cleanTracking)
+                    .put("p_reason", cleanReason)
+                    .toString()
+            )
+        )
+        requireSuccess(response.statusCode, "Supplier order lifecycle")
+        return JSONObject(response.body).toFulfillmentEvent()
+    }
+
+    override suspend fun fetchFulfillmentLifecycleEvents(
+        orderId: String,
+        supplierId: String
+    ): List<SupplierFulfillmentEvent> {
+        require(SAFE_ORDER_ID.matches(orderId) && SAFE_ORDER_ID.matches(supplierId))
+        val response = gateway.executeAuthenticated(
+            AuthenticatedSupabaseRequest(
+                method = "POST",
+                pathAndQuery = "/rest/v1/rpc/admin_get_supplier_fulfillment_events",
+                body = JSONObject().put("p_order_id", orderId).put("p_supplier_id", supplierId).toString()
+            )
+        )
+        requireSuccess(response.statusCode, "Supplier lifecycle history")
+        val rows = JSONArray(response.body)
+        return buildList {
+            for (index in 0 until rows.length()) {
+                rows.optJSONObject(index)?.let { add(it.toFulfillmentEvent()) }
+            }
+        }
+    }
+
+    private fun JSONObject.toFulfillmentEvent() = SupplierFulfillmentEvent(
+        id = optString("id"),
+        orderId = optString("order_id"),
+        supplierId = optString("supplier_id"),
+        previousStatus = optString("previous_status"),
+        newStatus = optString("new_status"),
+        supplierOrderId = optString("supplier_order_id"),
+        courier = optString("courier"),
+        trackingId = optString("tracking_id"),
+        reason = optString("reason"),
+        actorId = optString("actor_id"),
+        createdAt = optString("created_at")
+    )
+
     override suspend fun fetchFulfillmentEvidence(
         orderId: String,
         supplierId: String
