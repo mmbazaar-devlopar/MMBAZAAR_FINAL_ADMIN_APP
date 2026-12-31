@@ -53,6 +53,7 @@ data class OwnReportsState(
     val cleanupAlertsError: String? = null,
     val cleanupAlerts: List<OwnReportsCleanupAlertAudit> = emptyList(),
     val cleanupAlertsNextCursor: OwnReportsHistoryCursor? = null,
+    val cleanupAlertsStale: Boolean = false,
     val cleanupAlertAckFilter: String = "all",
     val cleanupAlertSeverityFilter: String = "all",
     val cleanupAlertFromDate: String? = null,
@@ -198,7 +199,8 @@ class OwnReportsController(
                     cleanupAlertActionNotice = "Cleanup alert acknowledgement saved.",
                     cleanupAlertsError = refreshFailure,
                     cleanupAlerts = refreshedAlerts ?: current.cleanupAlerts,
-                    cleanupAlertsNextCursor = if (refreshedAlerts != null) null else current.cleanupAlertsNextCursor,
+                    cleanupAlertsNextCursor = null,
+                    cleanupAlertsStale = refreshedAlerts == null && current.cleanupAlerts.isNotEmpty(),
                     cleanupAlertTriage = triage ?: current.cleanupAlertTriage
                 )
             } catch (cancelled: CancellationException) {
@@ -244,6 +246,7 @@ class OwnReportsController(
             cleanupAlertToDate = toDate,
             cleanupAlertRunStatusFilter = runStatusFilter,
             cleanupAlerts = if (sameFilters) previous.cleanupAlerts else emptyList(),
+            cleanupAlertsStale = if (sameFilters) previous.cleanupAlertsStale else false,
             cleanupAlertsNextCursor = if (sameFilters) previous.cleanupAlertsNextCursor else null
         )
         scope.launch {
@@ -256,7 +259,8 @@ class OwnReportsController(
                     cleanupAlertsLoading = false,
                     cleanupAlertsError = null,
                     cleanupAlerts = if (cursor == null) page.items else (current.cleanupAlerts + page.items).distinctBy { it.alertId },
-                    cleanupAlertsNextCursor = page.nextCursor
+                    cleanupAlertsNextCursor = page.nextCursor,
+                    cleanupAlertsStale = false
                 )
             } catch (cancelled: CancellationException) {
                 mutableState.value = mutableState.value.copy(cleanupAlertsLoading = false)
@@ -264,7 +268,8 @@ class OwnReportsController(
             } catch (failure: Exception) {
                 mutableState.value = mutableState.value.copy(
                     cleanupAlertsLoading = false,
-                    cleanupAlertsError = failure.message ?: "Own Reports cleanup alerts could not be loaded."
+                    cleanupAlertsError = failure.message ?: "Own Reports cleanup alerts could not be loaded.",
+                    cleanupAlertsStale = cursor == null && mutableState.value.cleanupAlerts.isNotEmpty()
                 )
             }
         }
