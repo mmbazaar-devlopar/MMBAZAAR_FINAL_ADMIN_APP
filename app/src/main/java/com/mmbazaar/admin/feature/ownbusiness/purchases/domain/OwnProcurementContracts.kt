@@ -290,6 +290,20 @@ data class OwnSupplierPayable(
 )
 
 
+data class OwnSupplierInvoiceSnapshotReconciliation(
+    val state: String,
+    val invoiceNumber: String,
+    val vendorName: String,
+    val amount: BigDecimal,
+    val dueDate: String?,
+    val invoiceDate: String?,
+    val invoiceStatus: String,
+    val invoiceNumberMatches: Boolean,
+    val vendorMatches: Boolean,
+    val amountMatches: Boolean,
+    val dueDateMatches: Boolean
+)
+
 data class OwnSupplierPayableDetail(
     val payable: OwnSupplierPayable,
     val createdBy: String,
@@ -298,7 +312,8 @@ data class OwnSupplierPayableDetail(
     val paymentEventTotal: BigDecimal,
     val paymentEventCount: Int,
     val paymentEventDelta: BigDecimal,
-    val paymentEventsReconciled: Boolean
+    val paymentEventsReconciled: Boolean,
+    val invoiceSnapshotReconciliation: OwnSupplierInvoiceSnapshotReconciliation?
 )
 
 data class OwnSupplierPayableEvent(
