@@ -3008,3 +3008,25 @@ Blueprint-এ থাকা অন্য feature-ও বাধ্যতামূ�
 - **Remaining:** Supplier-originated order intake independent of the customer storefront order projection; supplier support/customer communication tickets; failed-delivery/re-attempt/RTO and supplier claim workflow; customer collection capture and settlement/dispute/reversal; Supplier dashboard KPI lineage and supplier scorecard.
 - **Next single task:** Implement Supplier-owned support case workflow with scoped case intake, customer/order linkage only when supplier attribution authorizes it, private messages/attachments, assignment/priority/status/SLA timestamps, immutable case timeline, and Supplier-only access boundaries.
 - **Validation:** No build, compile, test, lint, audit, check, verification, workflow or runtime execution was performed. Status remains CODE_WRITTEN_NOT_TESTED.
+
+## 100. Supplier support case inbox, internal timeline and private attachments
+- **Status:** CODE_WRITTEN_NOT_TESTED
+- **Timestamp:** 2026-12-31 (Asia/Dhaka)
+- **Phase/Epic:** P1 — Supplier Business / support operations and exception management.
+- **কাজ:** Supplier-scoped support ticket/case tables, immutable timeline events, immutable internal messages এবং private attachment metadata যোগ হয়েছে। Case intake-এ Supplier, category, priority, subject, description, optional SLA target এবং optional customer order link থাকে। Order link দিলে backend order-time supplier attribution যাচাই করে; অন্য Supplier-এর order attach করা যায় না। Ticket queue pagination/search/status filter, status/assignment/SLA update, allowed lifecycle transitions, escalation priority, internal notes এবং SLA overdue projection যুক্ত হয়েছে। Closed/rejected ticket-এ note বা attachment upload বন্ধ; ticket ও attachment read access Supplier scope এবং MANAGE_ORDERS permission-এ সীমাবদ্ধ। Attachment private Storage bucket-এ থাকে; authenticated Storage policy ticket/Supplier path check করে, registration RPC object metadata size/MIME যাচাই করে এবং short-lived signed URL দিয়ে preview হয়। Customer-visible message send এই feature-এ ইচ্ছাকৃতভাবে নেই; UI স্পষ্টভাবে internal-only support note হিসেবে দেখায়, তাই approved communication provider/template ছাড়া customer-কে message পাঠানো হয় না। Supplier workspace module, shared Supplier navigation, route registry, manifest ও repository composition root-এ feature যুক্ত হয়েছে।
+- **Changed/created files:**
+  - supabase/migrations/20261231160000_supplier_support_cases_and_attachments.sql
+  - app/src/main/java/com/mmbazaar/admin/feature/supplier/domain/SupplierSupport.kt
+  - app/src/main/java/com/mmbazaar/admin/feature/supplier/data/SupabaseSupplierSupportRepository.kt
+  - app/src/main/java/com/mmbazaar/admin/SupplierSupportActivity.kt
+  - app/src/main/java/com/mmbazaar/admin/AdminApplication.kt
+  - app/src/main/java/com/mmbazaar/admin/SupplierBusinessWorkspaceActivity.kt
+  - app/src/main/java/com/mmbazaar/admin/SupplierBusinessNavigation.kt
+  - app/src/main/java/com/mmbazaar/admin/core/navigation/AdminRouteRegistry.kt
+  - app/src/main/AndroidManifest.xml
+  - docs/AGENT_PROGRESS_AND_HANDOFF_BN.md
+- **Commits:** 73b89bd507b2529c041b2451217f6fb8815aac29; 9dde4cb8594bb115a9e2a7b36d198574a1c87f8b; c6144ec4c995c4b38811117a8320ddfcbc2a528a; a45cdde98d28111e33a400f23e72055b0bdd22da; ee1401570cbffa324cdc47e913527ca16ea3e78c; bc235f25485e6122bea7d0ddf27b95060a34e443; 2fdca4b40592574a5f3b8f20dbd6086e26b989ae; f9839ae243c1990b5c47382e78073c8552d04b9e; 193cd9acd04365bcfc594dbfc05a0d738b1510e8; f1756fbed1fe6e9684cfc31dcf54ccc9e11e4a7c; 6d966179486861800c7e864d2ffe1d71a5e4b727.
+- **Do-not-repeat additions:** Do not recreate Supplier support ticket/event/message/attachment tables, private bucket/policies, supplier-attribution order-link guard, queue/detail/update/note/escalation/attachment RPCs, Supplier support repository, Activity, route registry entry or workspace navigation.
+- **Remaining:** Customer-visible communication requires approved Supplier-specific response templates and an approved outbound messaging adapter; attachment checksum verification/virus scanning and retention lifecycle are not implemented. Supplier-originated order intake remains separate from the current supplier-attributed customer order projection. Supplier collection capture, settlement batch/dispute/reversal and supplier KPI/scorecard remain open.
+- **Next single task:** Implement Supplier-originated order intake as a separate Supplier-owned order aggregate, with explicit customer/contact snapshots, Supplier catalogue SKU line snapshots, idempotent create, guarded acceptance/rejection, preparation, shipment, delivery/return/cancellation lifecycle and immutable transition history. Do not insert into or mutate Own customer order records or reuse Own financial ledgers.
+- **Validation:** No build, compile, test, lint, audit, check, verification, workflow or runtime execution was performed. Status remains CODE_WRITTEN_NOT_TESTED.
