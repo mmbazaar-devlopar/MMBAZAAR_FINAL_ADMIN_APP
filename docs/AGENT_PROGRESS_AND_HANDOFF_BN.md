@@ -4606,3 +4606,27 @@ Build/test/compile/lint/audit/check/verification/runtime execution নিষি�
 - **Blockers / approvals:** None. No business or financial policy changed.
 - **Next single task:** Continue Own Business localization by converting remaining Own Order Detail inline labels, lifecycle/stock/shipment/return/collection row labels and dynamic dialog copy to English/Bengali resources. Do not enter Supplier or Reseller scope before Own P0/P1 acceptance criteria are met. Do not run build/test/check/audit/verification.
 - **Validation:** No build, compile, test, lint, audit, check, verification, CI/workflow or runtime execution was performed.
+
+ 
+## 149. Own Order Detail operational row-label localization
+ 
+- **Updated at:** 2026-12-31 22:47 +06:00 (Asia/Dhaka)
+- **Status:** CODE_WRITTEN_NOT_TESTED
+- **Phase/Epic:** P1 — Own Business / Orders / Order Detail localization.
+- **Implemented in this batch:**
+  - Migrated customer/contact/address/timestamps and item price labels to Android resources.
+  - Migrated stock reservation, availability, shipment, dispatch evidence, delivery attempt, return receiving and inventory adjustment row labels.
+  - Migrated collection/refund reconciliation labels, including the explicit non-calculation note for outstanding due; no settlement formula was introduced.
+  - Added matching English and Bengali resource entries.
+  - Preserved machine codes, data mapping, ledger calculations and server-side action boundaries.
+- **Changed files:**
+  - `app/src/main/java/com/mmbazaar/admin/feature/ownbusiness/orders/presentation/OwnOrderDetailView.kt`
+  - `app/src/main/res/values/strings.xml`
+  - `app/src/main/res/values-bn/strings.xml`
+  - `docs/AGENT_PROGRESS_AND_HANDOFF_BN.md`
+- **Commit SHA:** pending
+- **UI/UX status:** PARTIAL_UI_UX. Primary sections, actions and many detail row labels are resource-backed; inline dialogs, dynamic status/event labels and remaining hardcoded copy are still pending.
+- **Remaining work:** Finish remaining Own Order Detail dialog field labels/validation and Own Orders list localization, then Finance and Purchase localization.
+- **Blockers / approvals:** None. No business/financial policy changed.
+- **Next single task:** Continue Own Order Detail localization by migrating remaining inline dialog labels, dynamic event strings and recovery/return quantity formats to English/Bengali resources. Do not enter Supplier or Reseller scope before Own P0/P1 acceptance criteria are met. Do not run build/test/check/audit/verification.
+- **Validation:** No build, compile, test, lint, audit, check, verification, CI/workflow or runtime execution was performed.
