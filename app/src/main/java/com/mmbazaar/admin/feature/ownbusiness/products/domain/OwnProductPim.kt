@@ -1,0 +1,81 @@
+package com.mmbazaar.admin.feature.ownbusiness.products.domain
+
+/** Own Business-only PIM attribute dictionary entry. */
+data class OwnProductAttributeDefinition(
+    val id: String = "",
+    val categoryId: String? = null,
+    val key: String,
+    val displayName: String,
+    val dataType: String,
+    val allowedValues: List<String> = emptyList(),
+    val required: Boolean = false,
+    val active: Boolean = true,
+    val sortOrder: Int = 0,
+    val version: Int = 0
+)
+
+data class OwnProductAttributeValue(
+    val attributeId: String,
+    val value: String,
+    val version: Int
+)
+
+data class OwnProductMedia(
+    val id: String = "",
+    val productId: String,
+    val mediaType: String = "image",
+    val sourceUrl: String,
+    val altText: String = "",
+    val sourceName: String,
+    val usageRights: String,
+    val rightsReference: String? = null,
+    val rightsExpiresAt: String? = null,
+    val sortOrder: Int = 0,
+    val active: Boolean = true,
+    val version: Int = 0
+)
+
+data class OwnProductPimSnapshot(
+    val definitions: List<OwnProductAttributeDefinition>,
+    val values: List<OwnProductAttributeValue>,
+    val media: List<OwnProductMedia>
+)
+
+object OwnProductPimPolicy {
+    private val keyPattern = Regex("[a-z][a-z0-9_]{1,47}")
+    private val rights = setOf("owned", "licensed", "permission_granted", "public_domain", "unknown")
+    private val types = setOf("text", "number", "boolean", "choice", "multi_choice")
+
+    fun normalizeDefinition(value: OwnProductAttributeDefinition): OwnProductAttributeDefinition {
+        val key = value.key.trim().lowercase()
+        val name = value.displayName.trim()
+        require(keyPattern.matches(key)) { "Attribute key 2–48 অক্ষরের lowercase identifier হতে হবে।" }
+        require(name.isNotEmpty() && name.length <= 80) { "Attribute name ১–৮০ অক্ষরের হতে হবে।" }
+        require(value.dataType in types) { "Attribute type সঠিক নয়।" }
+        val choices = value.allowedValues.map(String::trim).filter(String::isNotEmpty).distinct()
+        require(choices.size <= 100) { "সর্বোচ্চ ১০০টি option দেওয়া যাবে।" }
+        if (value.dataType == "choice" || value.dataType == "multi_choice") {
+            require(choices.isNotEmpty()) { "Choice attribute-এর allowed values আবশ্যক।" }
+        }
+        return value.copy(key = key, displayName = name, allowedValues = choices)
+    }
+
+    fun normalizeMedia(value: OwnProductMedia): OwnProductMedia {
+        val url = value.sourceUrl.trim()
+        val uri = runCatching { java.net.URI(url) }.getOrNull()
+        require(uri != null && uri.scheme.equals("https", true) && !uri.host.isNullOrBlank()) {
+            "Media source অবশ্যই বৈধ HTTPS URL হতে হবে।"
+        }
+        require(value.mediaType in setOf("image", "video", "document")) { "Media type সঠিক নয়।" }
+        require(value.usageRights in rights) { "Usage rights নির্বাচন করুন।" }
+        require(value.sourceName.trim().isNotEmpty() && value.sourceName.trim().length <= 120) {
+            "Media source/creator-এর নাম আবশ্যক।"
+        }
+        require(value.altText.length <= 300) { "Alt text ৩০০ অক্ষরের মধ্যে হতে হবে।" }
+        if (value.usageRights in setOf("licensed", "permission_granted", "public_domain")) {
+            require(!value.rightsReference.isNullOrBlank()) { "License বা permission reference আবশ্যক।" }
+        }
+        require(value.sortOrder >= 0 && value.version >= 0) { "Media order/version সঠিক নয়।" }
+        return value.copy(sourceUrl = url, sourceName = value.sourceName.trim())
+    }
+}
