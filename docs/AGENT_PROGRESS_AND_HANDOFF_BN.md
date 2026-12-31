@@ -5072,3 +5072,34 @@ Build/test/compile/lint/audit/check/verification/runtime execution নিষি�
 - **Blockers / approvals:** No blocker for secure signed download. Edge Function requires SUPABASE_URL, SUPABASE_ANON_KEY and SUPABASE_SERVICE_ROLE_KEY in the Supabase environment; no deployment or runtime validation was performed.
 - **Next single task:** Add admin-only Own Reports delivery history with export ID, delivery actor, object path, verified hash, created time and expiry; add a refresh-link action that reuses the existing export audit ID without generating a second report event.
 - **Validation:** No build, compile, test, lint, audit, check, verification, CI/workflow or runtime execution was performed.
+
+
+## 164. Own Reports signed delivery history and same-export link refresh
+
+- **Updated at:** 2026-12-31 22:47 +06:00 (Asia/Dhaka)
+- **Status:** CODE_WRITTEN_NOT_TESTED
+- **Phase/Epic:** Own Business / Reports & Analytics / Secure Export Delivery Governance.
+- **Blueprint alignment:** Master Blueprint Sections 18 and 38.5 — delivery traceability, signed URL expiry, admin-only audit and immutable evidence.
+- **Implemented in this batch:**
+  - Added admin_list_own_reports_export_deliveries RPC, restricted to staff-management administrators and bounded to 100 events.
+  - Delivery history returns export ID, delivery ID, object path, verified SHA-256, actor, creation timestamp and signed-link expiry.
+  - Added OwnReportsExportDeliveryAudit model and authenticated repository adapter.
+  - Added admin-only delivery history drill-down from each export event in the Own Reports audit history.
+  - Added refreshDownloadLink action. It reuses the existing immutable export audit ID and requests a new verified five-minute signed URL without generating a second report/export audit event.
+  - Each refresh passes through the Edge Function payload hash check, storage byte read-back verification and a new immutable delivery event.
+  - Added explicit UI labels for refresh, delivery history, actor, object path, hash prefix and expiry.
+- **Changed files:**
+  - supabase/migrations/20261231600000_own_reports_delivery_history.sql
+  - app/src/main/java/com/mmbazaar/admin/feature/ownbusiness/reports/domain/OwnReportsExport.kt
+  - app/src/main/java/com/mmbazaar/admin/feature/ownbusiness/reports/data/SupabaseOwnReportsExportRepository.kt
+  - app/src/main/java/com/mmbazaar/admin/feature/ownbusiness/reports/presentation/OwnReportsController.kt
+  - app/src/main/java/com/mmbazaar/admin/feature/ownbusiness/reports/presentation/OwnReportsView.kt
+  - app/src/main/java/com/mmbazaar/admin/OwnBusinessWorkspaceActivity.kt
+  - app/src/main/res/values/strings.xml
+  - app/src/main/res/values-bn/strings.xml
+  - docs/AGENT_PROGRESS_AND_HANDOFF_BN.md
+- **Commit SHAs:** 9f1683f6e497c8fee1177d75111bc09a3883d512, eac0a25b2ecfb97b463ad34916703fe5586a7d81, 42da1cfc87b0fb53d7df1d57188fde87f771f828, bdde10c0899fce148de5dd5186cbe19b58bf6113, 3bb4c0fbbc42a437f5a854cd8fcb4ce37bb261d7, 1559d8536e0cd7d1126f670679ab6124f791f011, b482ec9a855807ae02752f2b0b06e077c258e6a8, 2adbe46222f7370936cbfd05d09af5d2656a27ec, 7dc475a64ce5c8dabbf4a693e7f13902dae9c2ff, 06b89bdd87699f538ec03df3aabad3d8b73cb886, 6ab5d9c4321ca40105edf81a124778532cdb0a3d, 1039bf54de643365b65674bf91edb9d86c98e47b, 0b09bfd2717318081e681df4910ad86669668c27, dde9443038f2582eaa317a6777e7bd804a72d870, 3036e6716b254485dac95ec3969a02ffa1175d69.
+- **UI/UX status:** CODE_WRITTEN_NOT_TESTED. Admins can inspect export and delivery events; the export creator can refresh the signed link without creating a duplicate export event.
+- **Blockers / approvals:** No blocker for delivery history. Storage object cleanup after signed URL expiry is not yet automated; immutable audit/delivery records must remain available if object cleanup is introduced.
+- **Next single task:** Implement scheduled cleanup of expired Own Reports storage objects while retaining immutable export and delivery audit events; cleanup must never delete audit records and must not remove an object while a newer delivery window remains active.
+- **Validation:** No build, compile, test, lint, audit, check, verification, CI/workflow or runtime execution was performed.
