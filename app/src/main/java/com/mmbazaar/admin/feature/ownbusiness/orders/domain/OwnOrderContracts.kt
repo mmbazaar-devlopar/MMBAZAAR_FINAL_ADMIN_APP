@@ -57,6 +57,16 @@ data class OwnOrderOperationEvent(
     val createdAt: String
 )
 
+data class OwnOrderSavedView(
+    val id: String,
+    val name: String,
+    val statusFilter: String,
+    val priorityFilter: String,
+    val slaFilter: String,
+    val assignedToMe: Boolean,
+    val updatedAt: String
+)
+
 data class OwnOrderAttachment(
     val id: String,
     val orderId: String,
@@ -541,6 +551,10 @@ interface OwnOrderRepository {
     /** Server-filtered Own OMS queue search; implementations should preserve stable page ordering. */
     suspend fun fetchOrdersPage(query: String, status: String, offset: Int, limit: Int): List<OwnOrder> =
         fetchOrdersPage(offset, limit)
+    suspend fun fetchOrdersPage(
+        query: String, status: String, priority: String, assignedToMe: Boolean,
+        slaFilter: String, offset: Int, limit: Int
+    ): List<OwnOrder> = fetchOrdersPage(query, status, offset, limit)
 
     suspend fun fetchSummary(): OwnOrderSummary
     suspend fun fetchOrderOperations(orderId: String): OwnOrderOperationsSnapshot
@@ -559,6 +573,11 @@ interface OwnOrderRepository {
     suspend fun fetchOrderAttachments(orderId: String): List<OwnOrderAttachment>
     suspend fun uploadOrderAttachment(orderId: String, fileName: String, mimeType: String, bytes: ByteArray): OwnOrderAttachment
     suspend fun downloadOrderAttachment(attachmentId: String): OwnOrderAttachmentDownload
+    suspend fun fetchOwnOrderSavedViews(): List<OwnOrderSavedView>
+    suspend fun saveOwnOrderSavedView(
+        name: String, status: String, priority: String, slaFilter: String, assignedToMe: Boolean
+    ): OwnOrderSavedView
+    suspend fun deleteOwnOrderSavedView(viewId: String)
     suspend fun exportOwnOrders(
         status: String, from: String?, to: String?, columns: List<String>,
         includePii: Boolean, reason: String
