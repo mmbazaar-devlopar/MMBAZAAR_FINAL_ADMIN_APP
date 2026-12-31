@@ -407,7 +407,7 @@ class OwnReportsView(
             val alertToDate = state.cleanupAlertToDate?.let { runCatching { LocalDate.parse(it) }.getOrNull() }
             val alertDateRow = LinearLayout(context).apply { orientation = HORIZONTAL }
             alertDateRow.addView(button(
-                context.getString(R.string.own_reports_cleanup_alert_from_date, state.cleanupAlertFromDate ?: "All")
+                context.getString(R.string.own_reports_cleanup_alert_from_date, state.cleanupAlertFromDate ?: context.getString(R.string.own_reports_filter_all))
             ) {
                 chooseDate(alertFromDate ?: LocalDate.now()) { selected ->
                     if (alertToDate != null && selected.isAfter(alertToDate)) {
@@ -421,7 +421,7 @@ class OwnReportsView(
                 }
             }, LayoutParams(0, dp(44), 1f).apply { marginEnd = dp(4) })
             alertDateRow.addView(button(
-                context.getString(R.string.own_reports_cleanup_alert_to_date, state.cleanupAlertToDate ?: "All")
+                context.getString(R.string.own_reports_cleanup_alert_to_date, state.cleanupAlertToDate ?: context.getString(R.string.own_reports_filter_all))
             ) {
                 chooseDate(alertToDate ?: LocalDate.now()) { selected ->
                     if (alertFromDate != null && selected.isBefore(alertFromDate)) {
