@@ -40,17 +40,17 @@ class OwnPurchaseView(
     private val status = TextView(context)
     private val products = LinearLayout(context).apply { orientation = LinearLayout.VERTICAL }
     private val history = LinearLayout(context).apply { orientation = LinearLayout.VERTICAL }
-    private val loadMoreHistoryButton = button("আরও ক্রয় ইতিহাস দেখুন") { actions.onLoadMoreHistory() }
+    private val loadMoreHistoryButton = button(context.getString(R.string.own_purchase_ui_load_more_history)) { actions.onLoadMoreHistory() }
 
     init {
         isFillViewport = true
-        content.addView(label("MM BAZAAR  /  OWN BUSINESS", 12f, MUTED))
-        content.addView(label("পণ্য ক্রয়", 27f, INK, true))
+        content.addView(label(context.getString(R.string.own_purchase_ui_brand), 12f, MUTED))
+        content.addView(label(context.getString(R.string.own_purchase_ui_title), 27f, INK, true))
         content.addView(status, matchWidth())
-        content.addView(button("Procurement Control Center খুলুন") { actions.onOpenProcurement() }, spaced())
-        content.addView(button("রিফ্রেশ") { actions.onReload() }, spaced())
+        content.addView(button(context.getString(R.string.own_purchase_ui_open_procurement)) { actions.onOpenProcurement() }, spaced())
+        content.addView(button(context.getString(R.string.own_purchase_ui_refresh)) { actions.onReload() }, spaced())
         val search = EditText(context).apply {
-            hint = "পণ্যের নাম বা ব্র্যান্ড খুঁজুন"
+            hint = context.getString(R.string.own_purchase_ui_search_hint)
             setSingleLine(true)
             textSize = 15f
             addTextChangedListener(object : TextWatcher {
@@ -63,8 +63,8 @@ class OwnPurchaseView(
         }
         content.addView(search, spaced())
         content.addView(products, spaced())
-        content.addView(label("সাম্প্রতিক ক্রয় ইতিহাস", 20f, INK, true), spaced())
-        content.addView(button("ক্রয় ইতিহাস CSV শেয়ার") { sharePurchaseReport() }, spaced())
+        content.addView(label(context.getString(R.string.own_purchase_ui_recent_history), 20f, INK, true), spaced())
+        content.addView(button(context.getString(R.string.own_purchase_ui_share_csv)) { sharePurchaseReport() }, spaced())
         content.addView(history, spaced())
         content.addView(loadMoreHistoryButton, spaced())
         addView(content)
@@ -75,14 +75,14 @@ class OwnPurchaseView(
         loadMoreHistoryButton.visibility = if (state.historyHasMore) android.view.View.VISIBLE else android.view.View.GONE
         loadMoreHistoryButton.isEnabled = state.historyHasMore && !state.historyLoading && !state.isLoading && !state.isSaving
         status.text = when {
-            state.isLoading -> "নিজস্ব পণ্যের তালিকা লোড হচ্ছে…"
-            state.isSaving -> "ক্রয়ের তথ্য সংরক্ষণ হচ্ছে…"
-            state.purchaseOutcomeUnknown -> state.error ?: "ক্রয়ের ফলাফল নিশ্চিত নয়। পুনরায় জমা দেবেন না।"
-            state.permissionDenied -> "এই কাজের অনুমতি নেই।"
+            state.isLoading -> context.getString(R.string.own_purchase_ui_loading_products)
+            state.isSaving -> context.getString(R.string.own_purchase_ui_saving_purchase)
+            state.purchaseOutcomeUnknown -> state.error ?: context.getString(R.string.own_purchase_ui_purchase_unknown)
+            state.permissionDenied -> context.getString(R.string.own_purchase_ui_permission_denied)
             state.error != null -> state.error
             state.success != null -> state.success
-            state.visibleProducts.isEmpty() -> "কোনো নিজস্ব পণ্য পাওয়া যায়নি।"
-            else -> "${state.visibleProducts.size}টি পণ্য • ক্রয় যোগ করতে নির্বাচন করুন"
+            state.visibleProducts.isEmpty() -> context.getString(R.string.own_purchase_ui_no_products)
+            else -> context.getString(R.string.own_purchase_ui_select_to_purchase, state.visibleProducts.size)
         }
         status.setTextColor(if (state.error != null || state.permissionDenied) DANGER else MUTED)
         products.removeAllViews()
@@ -96,13 +96,13 @@ class OwnPurchaseView(
                 }
                 card.addView(label(product.title, 17f, INK, true))
                 card.addView(
-                    label("বিক্রয় মূল্য: ৳ ${product.sellingPrice.toPlainString()}", 13f, MUTED)
+                    label(context.getString(R.string.own_purchase_ui_selling_price, product.sellingPrice.toPlainString()), 13f, MUTED)
                 )
                 card.addView(
                     button(when {
-                            state.isSaving -> "সংরক্ষণ হচ্ছে…"
-                            state.purchaseOutcomeUnknown -> "যাচাই প্রয়োজন"
-                            else -> "ক্রয় যোগ করুন"
+                            state.isSaving -> context.getString(R.string.own_purchase_ui_saving)
+                            state.purchaseOutcomeUnknown -> context.getString(R.string.own_purchase_ui_reconcile_required)
+                            else -> context.getString(R.string.own_purchase_ui_add_purchase)
                         }) {
                         if (!state.isSaving && !state.purchaseOutcomeUnknown) showPurchaseDialog(product.id, product.title)
                     }.apply { isEnabled = !state.isSaving && !state.purchaseOutcomeUnknown },
@@ -113,13 +113,13 @@ class OwnPurchaseView(
         }
 
         if (state.historyError != null) {
-            history.addView(label("ইতিহাস লোড হয়নি: ${state.historyError}", 12f, DANGER), spaced())
+            history.addView(label(context.getString(R.string.own_purchase_ui_history_error, state.historyError), 12f, DANGER), spaced())
         } else if (state.historyLoading && state.visibleHistory.isEmpty()) {
-            history.addView(label("ক্রয় ইতিহাস লোড হচ্ছে…", 13f, MUTED), spaced())
+            history.addView(label(context.getString(R.string.own_purchase_ui_history_loading), 13f, MUTED), spaced())
         } else if (state.visibleHistory.isEmpty()) {
-            history.addView(label("কোনো ক্রয় রেকর্ড পাওয়া যায়নি।", 13f, MUTED), spaced())
+            history.addView(label(context.getString(R.string.own_purchase_ui_history_empty), 13f, MUTED), spaced())
         } else {
-            history.addView(label("লোড করা ${state.purchaseHistory.size}টি ক্রয় রেকর্ড", 12f, MUTED), spaced())
+            history.addView(label(context.getString(R.string.own_purchase_ui_history_count, state.purchaseHistory.size), 12f, MUTED), spaced())
             state.visibleHistory.forEach { purchase ->
                 val card = LinearLayout(context).apply {
                     orientation = LinearLayout.VERTICAL
@@ -128,12 +128,12 @@ class OwnPurchaseView(
                 }
                 card.addView(label(purchase.productTitle, 15f, INK, true))
                 card.addView(label(
-                    "${purchase.quantity} ইউনিট × ৳ ${purchase.unitCost.toPlainString()} = ৳ ${purchase.totalCost.toPlainString()}",
+                    context.getString(R.string.own_purchase_ui_purchase_line, purchase.quantity, purchase.unitCost.toPlainString(), purchase.totalCost.toPlainString()),
                     13f, MUTED
                 ))
-                if (purchase.vendorName.isNotBlank()) card.addView(label("সরবরাহকারী: ${purchase.vendorName}", 12f, MUTED))
-                if (purchase.invoiceRef.isNotBlank()) card.addView(label("ইনভয়েস: ${purchase.invoiceRef}", 12f, MUTED))
-                if (purchase.note.isNotBlank()) card.addView(label("নোট: ${purchase.note}", 12f, MUTED))
+                if (purchase.vendorName.isNotBlank()) card.addView(label(context.getString(R.string.own_purchase_ui_vendor, purchase.vendorName), 12f, MUTED))
+                if (purchase.invoiceRef.isNotBlank()) card.addView(label(context.getString(R.string.own_purchase_ui_invoice, purchase.invoiceRef), 12f, MUTED))
+                if (purchase.note.isNotBlank()) card.addView(label(context.getString(R.string.own_purchase_ui_note, purchase.note), 12f, MUTED))
                 card.addView(label(purchase.createdAt, 11f, MUTED))
                 history.addView(card, spaced())
             }
@@ -159,7 +159,7 @@ class OwnPurchaseView(
             putExtra(Intent.EXTRA_SUBJECT, "MM BAZAAR Own Purchase Ledger")
             putExtra(Intent.EXTRA_TEXT, csv)
         }
-        context.startActivity(Intent.createChooser(intent, "ক্রয় রিপোর্ট শেয়ার করুন"))
+        context.startActivity(Intent.createChooser(intent, context.getString(R.string.own_purchase_ui_report_share)))
     }
 
     private var stateHistory = emptyList<com.mmbazaar.admin.feature.ownbusiness.purchases.domain.OwnPurchaseRecord>()
@@ -167,14 +167,14 @@ class OwnPurchaseView(
     private fun csvCell(value: String): String = "\"" + value.replace("\"", "\"\"") + "\""
 
     private fun showPurchaseDialog(productId: String, productTitle: String) {
-        val quantity = input("ক্রয়ের পরিমাণ", InputType.TYPE_CLASS_NUMBER)
+        val quantity = input(context.getString(R.string.own_purchase_ui_quantity_hint), InputType.TYPE_CLASS_NUMBER)
         val unitCost = input(
-            "একক ক্রয়মূল্য",
+            context.getString(R.string.own_purchase_ui_unit_cost_hint),
             InputType.TYPE_CLASS_NUMBER or InputType.TYPE_NUMBER_FLAG_DECIMAL
         )
-        val vendor = input("সরবরাহকারীর নাম")
-        val invoice = input("ইনভয়েস নম্বর (ঐচ্ছিক)")
-        val note = input("নোট (ঐচ্ছিক)")
+        val vendor = input(context.getString(R.string.own_purchase_ui_vendor_hint))
+        val invoice = input(context.getString(R.string.own_purchase_ui_invoice_hint))
+        val note = input(context.getString(R.string.own_purchase_ui_note_hint))
         val body = LinearLayout(context).apply {
             orientation = LinearLayout.VERTICAL
             setPadding(dp(20), dp(8), dp(20), dp(4))
@@ -183,10 +183,10 @@ class OwnPurchaseView(
             }
         }
         AlertDialog.Builder(context)
-            .setTitle("$productTitle • ক্রয় যোগ")
+            .setTitle(context.getString(R.string.own_purchase_ui_purchase_dialog_title, productTitle))
             .setView(body)
-            .setNegativeButton("বাতিল", null)
-            .setPositiveButton("সংরক্ষণ") { _, _ ->
+             .setNegativeButton(context.getString(R.string.own_purchase_ui_cancel), null)
+            .setPositiveButton(context.getString(R.string.own_purchase_ui_save)) { _, _ ->
                 actions.onRecordPurchase(
                     productId,
                     quantity.text.toString(),
