@@ -97,6 +97,19 @@ class OwnProcurementView(
             sectionRows(metrics, "Recent purchase orders", overview.recentPurchaseOrders, "Receive goods") { actions.openPurchaseOrder(it) }
             sectionRows(metrics, "Recent goods receipts", overview.recentReceipts, "Inspection") { actions.openGoodsReceipt(it) }
             sectionRows(metrics, "Recent supplier invoices", overview.recentInvoices, "Review invoice") { actions.openInvoice(it) }
+            if (state.payablesLoading) {
+                metrics.addView(label("Supplier payable ledger লোড হচ্ছে…", 12f, MUTED), spaced())
+            } else if (state.payablesPermissionDenied) {
+                metrics.addView(label("Supplier payable ledger দেখতে Finance permission প্রয়োজন।", 12f, MUTED), spaced())
+            } else {
+                sectionRows(metrics, "Approved supplier payables", state.supplierPayables.map {
+                    OwnProcurementSummaryRow(
+                        id = it.id, reference = it.invoiceNumber, status = it.status,
+                        description = "${it.vendorName} • Outstanding ৳ ${it.outstandingAmount.toPlainString()} • Overdue ${it.overdueDays} days",
+                        amount = it.amount, createdAt = it.createdAt
+                    )
+                }, "Payable detail") { }
+            }
         } else if (!state.loading) {
             metrics.addView(label("কোনো procurement overview পাওয়া যায়নি।", 13f, MUTED))
         }
