@@ -8,6 +8,7 @@ import android.provider.OpenableColumns
 import android.widget.LinearLayout
 import android.widget.TextView
 import android.widget.Toast
+import java.io.ByteArrayOutputStream
 import com.mmbazaar.admin.core.auth.AdminSessionState
 import com.mmbazaar.admin.core.security.AdminAccessPolicy
 import com.mmbazaar.admin.core.security.AdminAction
@@ -148,8 +149,19 @@ class SupplierOnboardingActivity : ScopedPreferencesActivity() {
                 val mime = contentResolver.getType(uri)?.lowercase().orEmpty()
                 val name = queryDisplayName(uri)
                 val bytes = withContext(Dispatchers.IO) {
-                    contentResolver.openInputStream(uri)?.use { it.readBytes() }
-                        ?: throw IllegalStateException("Selected KYC file could not be opened.")
+                    contentResolver.openInputStream(uri)?.use { stream ->
+                        val output = ByteArrayOutputStream()
+                        val buffer = ByteArray(8192)
+                        var total = 0
+                        while (true) {
+                            val count = stream.read(buffer)
+                            if (count < 0) break
+                            total += count
+                            require(total <= MAX_KYC_BYTES) { "KYC document exceeds the 10 MB limit." }
+                            output.write(buffer, 0, count)
+                        }
+                        output.toByteArray()
+                    } ?: throw IllegalStateException("Selected KYC file could not be opened.")
                 }
                 require(bytes.isNotEmpty() && bytes.size <= MAX_KYC_BYTES) {
                     "KYC document must be between 1 byte and 10 MB."
