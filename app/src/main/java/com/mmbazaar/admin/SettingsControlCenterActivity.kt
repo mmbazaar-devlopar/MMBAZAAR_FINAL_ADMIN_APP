@@ -208,7 +208,7 @@ class SettingsControlCenterActivity : ScopedPreferencesActivity() {
         content.removeAllViews()
         content.addView(button(getString(R.string.settings_back_to_categories)) { renderRoot() }, spaced())
         content.addView(title(category.title, 24f, true), spaced())
-        content.addView(label("${scope.label} / ${category.owningFeature}", 12f, palette.textSecondary), spaced())
+        content.addView(label(getString(R.string.settings_category_scope_format, scope.label, category.owningFeature), 12f, palette.textSecondary), spaced())
         content.addView(infoCard(statusLabel(category.availability), category.statusReason), spaced())
         content.addView(title(getString(R.string.settings_typed_contracts), 18f, true), spaced())
 
