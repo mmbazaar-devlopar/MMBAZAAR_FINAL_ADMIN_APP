@@ -313,6 +313,32 @@ class SupabaseOwnProcurementRepository(
         )
     }
 
+    override suspend fun fetchSupplierPayables(status: String, offset: Int, limit: Int): List<OwnSupplierPayable> {
+        require(status in setOf("all", "open", "partially_paid", "paid", "void"))
+        require(offset >= 0 && limit in 1..100)
+        val payload = JSONObject(callJson(PAYABLES_RPC, JSONObject()
+            .put("p_status", status).put("p_offset", offset).put("p_limit", limit)))
+        val rows = payload.optJSONArray("items") ?: JSONArray()
+        return buildList {
+            for (i in 0 until rows.length()) {
+                val row = rows.optJSONObject(i) ?: continue
+                val id = row.optString("id").trim()
+                if (id.isBlank()) continue
+                add(OwnSupplierPayable(
+                    id = id, invoiceId = row.optString("invoice_id"),
+                    vendorId = row.optString("vendor_id"),
+                    vendorName = row.optString("vendor_name_snapshot"),
+                    invoiceNumber = row.optString("invoice_number_snapshot"),
+                    amount = decimal(row, "amount"), paidAmount = decimal(row, "paid_amount"),
+                    outstandingAmount = decimal(row, "outstanding_amount"),
+                    dueDate = row.optString("due_date").takeIf(String::isNotBlank),
+                    status = row.optString("status"), overdueDays = row.optInt("overdue_days"),
+                    createdAt = row.optString("created_at")
+                ))
+            }
+        }
+    }
+
     private suspend fun callScalar(path: String, body: JSONObject): String {
         val value = callJson(path, body).trim().trim('"')
         require(value.isNotBlank() && value != "null") { "সার্ভার থেকে বৈধ রেফারেন্স পাওয়া যায়নি।" }
@@ -367,5 +393,6 @@ class SupabaseOwnProcurementRepository(
         const val REQUISITION_DETAIL_RPC = "/rest/v1/rpc/admin_get_own_purchase_requisition_detail"
         const val INVOICE_DETAIL_RPC = "/rest/v1/rpc/admin_get_own_supplier_invoice_detail"
         const val RFQ_DETAIL_RPC = "/rest/v1/rpc/admin_get_own_purchase_rfq_detail"
+        const val PAYABLES_RPC = "/rest/v1/rpc/admin_get_own_supplier_payables"
     }
 }
