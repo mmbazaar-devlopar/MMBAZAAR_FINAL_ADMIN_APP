@@ -22,6 +22,7 @@ import com.mmbazaar.admin.feature.ownbusiness.products.domain.OwnProductPimTempl
 import com.mmbazaar.admin.feature.ownbusiness.products.domain.OwnProductPimIncompleteProduct
 import com.mmbazaar.admin.feature.ownbusiness.products.domain.OwnProductPimBulkResult
 import com.mmbazaar.admin.feature.ownbusiness.products.domain.OwnProductPimBulkRowResult
+import com.mmbazaar.admin.feature.ownbusiness.products.domain.OwnProductPimRecomputeJob
 import com.mmbazaar.admin.feature.ownbusiness.products.domain.OwnProductPimCompletenessHistoryEntry
 import com.mmbazaar.admin.feature.ownbusiness.products.domain.OwnProductMediaScanEvent
 import com.mmbazaar.admin.feature.ownbusiness.products.domain.OwnProductPimSnapshot
@@ -509,6 +510,45 @@ class SupabaseOwnProductRepository(
         )
     }
 
+    override suspend fun fetchPimRecomputeJobs(
+        categoryId: String,
+        status: String?,
+        limit: Int,
+        offset: Int
+    ): List<OwnProductPimRecomputeJob> {
+        require(categoryId.isNotBlank() && limit in 1..100 && offset >= 0) { "Invalid queue request" }
+        val response = gateway.executeAuthenticated(AuthenticatedSupabaseRequest(
+            method = "POST", pathAndQuery = LIST_OWN_PIM_RECOMPUTE_JOBS_RPC_PATH,
+            body = org.json.JSONObject().put("p_category_id", categoryId)
+                .put("p_status", status ?: org.json.JSONObject.NULL)
+                .put("p_limit", limit).put("p_offset", offset).toString()
+        ))
+        requireSuccess(response.statusCode)
+        val rows = JSONArray(response.body)
+        return buildList {
+            for (i in 0 until rows.length()) {
+                val row = rows.getJSONObject(i)
+                add(OwnProductPimRecomputeJob(
+                    id = row.optLong("job_id"), productId = row.optString("product_id"),
+                    productTitle = row.optString("product_title"), reason = row.optString("reason"),
+                    status = row.optString("status"), attempts = row.optInt("attempts"),
+                    lastError = if (row.isNull("last_error")) null else row.optString("last_error"),
+                    requestedAt = row.optString("requested_at"),
+                    completedAt = if (row.isNull("completed_at")) null else row.optString("completed_at")
+                ))
+            }
+        }
+    }
+
+    override suspend fun retryPimRecomputeJob(jobId: Long) {
+        require(jobId > 0) { "Queue job id is invalid" }
+        val response = gateway.executeAuthenticated(AuthenticatedSupabaseRequest(
+            method = "POST", pathAndQuery = RETRY_OWN_PIM_RECOMPUTE_JOB_RPC_PATH,
+            body = org.json.JSONObject().put("p_job_id", jobId).toString()
+        ))
+        requireSuccess(response.statusCode)
+    }
+
     override suspend fun bulkFillMissingAttribute(
         categoryId: String,
         attributeId: String,
@@ -752,6 +792,8 @@ class SupabaseOwnProductRepository(
         const val PREVIEW_OWN_PIM_TEMPLATE_IMPACT_RPC_PATH = "/rest/v1/rpc/admin_preview_own_pim_template_impact"
         const val LIST_OWN_PIM_INCOMPLETE_PRODUCTS_RPC_PATH = "/rest/v1/rpc/admin_list_own_pim_incomplete_products"
         const val BULK_FILL_OWN_PIM_ATTRIBUTE_RPC_PATH = "/rest/v1/rpc/admin_bulk_fill_own_pim_attribute"
+        const val LIST_OWN_PIM_RECOMPUTE_JOBS_RPC_PATH = "/rest/v1/rpc/admin_list_own_pim_recompute_jobs"
+        const val RETRY_OWN_PIM_RECOMPUTE_JOB_RPC_PATH = "/rest/v1/rpc/admin_retry_own_pim_recompute_job"
         const val SAVE_OWN_PRODUCT_MEDIA_RPC_PATH = "/rest/v1/rpc/admin_save_own_product_media"
         const val OWN_PRODUCT_MEDIA_UPLOAD_FUNCTION_PATH = "/functions/v1/own-product-media-upload"
         const val OWN_PRODUCT_MEDIA_SIGNED_URL_FUNCTION_PATH = "/functions/v1/own-product-media-signed-url"
