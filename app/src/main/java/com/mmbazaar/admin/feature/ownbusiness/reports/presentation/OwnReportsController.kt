@@ -4,6 +4,7 @@ import com.mmbazaar.admin.feature.ownbusiness.reports.domain.OwnReportsRepositor
 import com.mmbazaar.admin.feature.ownbusiness.reports.domain.OwnReportsExportRepository
 import com.mmbazaar.admin.feature.ownbusiness.reports.domain.OwnReportsExportAudit
 import com.mmbazaar.admin.feature.ownbusiness.reports.domain.OwnReportsExportDeliveryAudit
+import com.mmbazaar.admin.feature.ownbusiness.reports.domain.OwnReportsExportCleanupAudit
 import com.mmbazaar.admin.feature.ownbusiness.reports.domain.OwnReportsSnapshot
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
@@ -27,7 +28,10 @@ data class OwnReportsState(
     val deliveryHistoryLoading: Boolean = false,
     val deliveryHistoryError: String? = null,
     val deliveryHistory: List<OwnReportsExportDeliveryAudit> = emptyList(),
-    val selectedDeliveryExportId: String? = null
+    val selectedDeliveryExportId: String? = null,
+    val cleanupHistoryLoading: Boolean = false,
+    val cleanupHistoryError: String? = null,
+    val cleanupHistory: List<OwnReportsExportCleanupAudit> = emptyList()
 )
 
 class OwnReportsController(
@@ -57,6 +61,29 @@ class OwnReportsController(
                 mutableState.value = mutableState.value.copy(
                     exportLoading = false,
                     exportError = failure.message ?: "Signed download link could not be refreshed."
+                )
+            }
+        }
+    }
+
+    fun loadCleanupHistory() {
+        if (mutableState.value.cleanupHistoryLoading) return
+        mutableState.value = mutableState.value.copy(cleanupHistoryLoading = true, cleanupHistoryError = null)
+        scope.launch {
+            try {
+                val history = exportRepository.fetchCleanupHistory(50)
+                mutableState.value = mutableState.value.copy(
+                    cleanupHistoryLoading = false,
+                    cleanupHistoryError = null,
+                    cleanupHistory = history
+                )
+            } catch (cancelled: CancellationException) {
+                mutableState.value = mutableState.value.copy(cleanupHistoryLoading = false)
+                throw cancelled
+            } catch (failure: Exception) {
+                mutableState.value = mutableState.value.copy(
+                    cleanupHistoryLoading = false,
+                    cleanupHistoryError = failure.message ?: "Own Reports cleanup history could not be loaded."
                 )
             }
         }
