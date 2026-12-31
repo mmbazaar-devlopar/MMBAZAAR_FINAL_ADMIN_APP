@@ -6267,3 +6267,39 @@ Build/test/compile/lint/audit/check/verification/runtime execution নিষি�
 - **Known limitations:** Legacy expenses are classified as draft for safe manual review; no inferred accounting treatment is applied. Journal preparation creates a draft only; the existing accounting journal approval/posting workflow remains the only route to ledger posting. The app UI/repository contract integration is pending.
 - **Next single task:** Integrate the new Own expense lifecycle RPCs into Kotlin domain/repository/controller and the bilingual expense UI, including explicit expense status, review reason, account/period selection for journal preparation and append-only history; preserve existing pagination and do not auto-post journals.
 
+## 209. Own Expense lifecycle Kotlin integration and bilingual review UI
+
+- **Updated at:** 2027-01-01 (Asia/Dhaka)
+- **Status:** CODE_WRITTEN_NOT_TESTED
+- **Phase/Epic:** P1 — Own Business / Finance / Expense Lifecycle and Accounting Source Lineage.
+- **Blueprint alignment:** Own-only expense approval workflow, maker-checker separation, immutable lifecycle history, source-linked balanced draft journal, duplicate prevention and no automatic posting.
+- **Implemented in this batch:**
+  - Added typed Kotlin lifecycle contracts for expense history events, linked journal summary and lifecycle detail.
+  - Extended the existing Own Finance Supabase repository adapter with authenticated calls to the four lifecycle RPCs: history, submit, review and draft journal creation.
+  - Added explicit validation for expense IDs, decision values, journal date, account/period identifiers and reason lengths.
+  - Added uncertain journal-write outcome handling. An ambiguous network result triggers history reconciliation and is not blindly retried.
+  - Added controller state and actions for lifecycle detail, submit, maker-checker approve/reject and journal preparation; successful state transitions refresh the expense page and lifecycle history.
+  - Added bilingual expense lifecycle detail UI with status, reviewer reason, append-only event history, linked journal summary, submit/review actions and draft journal preparation.
+  - Kept journal posting outside this flow. The UI explicitly states that journal creation produces a draft only; posting remains in the Accounting workflow.
+  - Existing expense creation, cursor pagination, CSV export, collections, supplier payables and other finance flows were retained.
+- **Changed files:**
+  - app/src/main/java/com/mmbazaar/admin/feature/ownbusiness/finance/domain/OwnExpenseLifecycle.kt (new)
+  - app/src/main/java/com/mmbazaar/admin/feature/ownbusiness/finance/data/SupabaseOwnExpenseRepository.kt
+  - app/src/main/java/com/mmbazaar/admin/feature/ownbusiness/finance/presentation/OwnFinanceController.kt
+  - app/src/main/java/com/mmbazaar/admin/feature/ownbusiness/finance/presentation/OwnFinanceView.kt
+  - app/src/main/java/com/mmbazaar/admin/OwnBusinessWorkspaceActivity.kt
+  - app/src/main/res/values/strings.xml
+  - app/src/main/res/values-bn/strings.xml
+  - docs/AGENT_PROGRESS_AND_HANDOFF_BN.md
+- **Commit SHAs:**
+  - 17cab60df9a09e56dce58d25209ff90d60cb5c0e (lifecycle domain contracts)
+  - 563bfd8ea49f0ad6c8eeba5fb08b5565821cf3ea (Supabase lifecycle repository integration)
+  - ef36376e9b9ab6972e36f854f05b267c3a5e2fdc (uncertain journal outcome contract)
+  - fab9b4c8f1a1c94edd435fe16a08369136f5d8b4 (controller lifecycle state/actions)
+  - bebb3428d66ca67cefaf05ffafbbdf11db20bd7a and 85c967d89ac6f522bfd41d9c9845871916f220b4 (bilingual lifecycle UI and rendering correction)
+  - c2aeb68c2553b40f1956676f7b8ff28fbe20e4e2 (Activity wiring)
+  - a5e6a42f5d760e79121c325153a6a6563a62f295 and 12daa92fd992cc1b238d0bdd79950b12adc2bd31 (English/Bengali resources)
+  - Progress handoff commit: pending.
+- **UI/UX and integration limitations:** Accounting period and chart-of-account identifiers are currently entered as IDs in the journal-preparation dialog; a governed selector backed by existing Own Accounting read contracts remains a follow-up. The lifecycle detail is opened from each expense card within the full-page Finance screen. No account mapping is inferred.
+- **Validation:** No build, compile, test, lint, migration execution, database query, audit, check, verification, CI/workflow or runtime execution was performed, as required by CODE ONLY policy.
+- **Next single task:** Inspect the existing Own Accounting repository/controller contracts for open accounting periods and active chart-of-account lists, then replace manual journal UUID entry with permission-checked, source-backed period/account selectors without changing the journal creation RPC or posting lifecycle.
