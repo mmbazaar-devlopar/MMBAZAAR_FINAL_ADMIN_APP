@@ -1,4 +1,39 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="app_name">MM BAZAAR Admin</string>
+    <string name="common_ok">OK</string><string name="common_close">Close</string><string name="common_cancel">Cancel</string>
+    <string name="common_saving">Saving…</string><string name="common_not_supplied">Not supplied</string>
+    <string name="parent_admin_title">PARENT ADMIN</string>
+    <string name="parent_nav_people_permissions">People &amp; Permissions</string><string name="parent_nav_activity_alerts">Activity &amp; Alerts</string>
+    <string name="parent_nav_global_overview">Global Overview</string><string name="parent_nav_profile">Profile</string>
+    <string name="parent_nav_official_channels">Official website &amp; social channels</string><string name="parent_nav_sign_out">Sign out</string>
+    <string name="brand_parent_only_title">Parent Admin only</string><string name="brand_parent_only_message">Brand Presence is a Parent-level brand identity setting.</string>
+    <string name="brand_save_status">Save status</string><string name="brand_channels">Brand channels</string><string name="brand_loading">Loading official links…</string>
+    <string name="brand_links_unavailable">Brand links unavailable</string><string name="brand_reload_links">Reload official links</string>
+    <string name="brand_digital_presence">MM BAZAAR official digital presence</string>
+    <string name="brand_digital_presence_description">These four public destinations are stored in the versioned Parent Admin brand profile. Open actions launch HTTPS URLs only and do not grant permission to sign in to or publish on social accounts.</string>
+    <string name="brand_website">Website</string><string name="brand_website_description">Official storefront and web presence</string>
+    <string name="brand_tiktok">TikTok</string><string name="brand_tiktok_description">Official short-video channel</string>
+    <string name="brand_facebook">Facebook Page</string><string name="brand_facebook_description">Official Facebook presence</string>
+    <string name="brand_youtube">YouTube</string><string name="brand_youtube_description">Official video channel</string>
+    <string name="brand_share_preview">Share preview</string>
+    <string name="brand_share_preview_format">MM BAZAAR\nOfficial website: %1$s\nTikTok: %2$s\nFacebook: %3$s\nYouTube: %4$s</string>
+    <string name="brand_share_all_links">Share all official links</string><string name="brand_saved_profile_version">Saved profile version</string>
+    <string name="brand_saved_profile_format">Version %1$d\nUpdated: %2$s\nActor: %3$s</string><string name="brand_initial_owner">Initial owner-provided profile</string>
+    <string name="brand_edit_links">Edit official links</string><string name="brand_refresh_links">Refresh official links</string>
+    <string name="brand_open_channel">Open %1$s</string><string name="brand_copy_channel_link">Copy %1$s link</string>
+    <string name="brand_clip_label">MM BAZAAR %1$s</string><string name="brand_link_copied">%1$s link copied</string>
+    <string name="brand_official_channels">MM BAZAAR official channels</string>
+    <string name="brand_share_website">Website: %1$s</string><string name="brand_share_tiktok">TikTok: %1$s</string>
+    <string name="brand_share_facebook">Facebook: %1$s</string><string name="brand_share_youtube">YouTube: %1$s</string>
+    <string name="brand_share_chooser_title">Share MM BAZAAR</string><string name="brand_open_unavailable">No compatible app or browser is available to open this link.</string>
+    <string name="brand_website_url_hint">Website HTTPS URL</string><string name="brand_tiktok_url_hint">TikTok profile URL</string>
+    <string name="brand_facebook_url_hint">Facebook Page URL</string><string name="brand_youtube_url_hint">YouTube channel URL</string>
+    <string name="brand_edit_dialog_title">Edit official brand links</string>
+    <string name="brand_edit_dialog_message">Enter only MM BAZAAR official channel URLs. The server allowlist and version check are applied when saving.</string>
+    <string name="brand_save_links">Save links</string><string name="brand_load_failed">Official brand links could not be loaded.</string>
+    <string name="brand_permission_denied">You do not have permission to change brand links.</string><string name="brand_saving_links">Saving official links…</string>
+    <string name="brand_save_success">Official brand links saved. Versioned audit event recorded.</string><string name="brand_save_failed">Brand links could not be saved.</string>
+    <string name="brand_nav_unavailable">Official channels unavailable</string><string name="brand_nav_load_failed">Saved brand links could not be loaded.</string>
+    <string name="brand_nav_share_all">Share all links</string>
 </resources>

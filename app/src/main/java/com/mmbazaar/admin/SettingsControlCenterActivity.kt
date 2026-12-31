@@ -397,7 +397,7 @@ class SettingsControlCenterActivity : ScopedPreferencesActivity() {
                 val profile = requireNotNull(brandPresenceProfile)
                 content.addView(infoCard(
                     "MM BAZAAR official digital presence",
-                    "এই চারটি public destination Parent Admin-এর versioned brand profile-এ সংরক্ষিত। Open action শুধু HTTPS URL launch করে; social account-এ login বা post করার permission তৈরি করে না।"
+                    getString(R.string.brand_digital_presence_description)
                 ), spaced())
                 brandChannelCard("Website", "Official storefront and web presence", profile.websiteUrl)
                 brandChannelCard("TikTok", "Official short-video channel", profile.tiktokUrl)

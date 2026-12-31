@@ -2177,3 +2177,23 @@ Blueprint-এ থাকা অন্য feature-ও বাধ্যতামূ�
   - Documentation checkpoint: `8b583a0b64c0e0e0feed0c7612dd9f6bc98ace34`
 - **Validation:** CODE ONLY. No build, compile, test, lint, static analysis, migration execution, database check, runtime check, audit or verification was run.
 - **Exact next task:** Follow Section 67. Start with Parent Admin brand-presence and navigation copy: add default English `values/strings.xml` entries and Bengali `values-bn/strings.xml` entries, migrate touched Parent brand-presence/settings/navigation labels to resources, then proceed through other Parent feature Activities. Preserve scope-specific language behavior and avoid changing authentication, permission, route, business or financial logic.
+
+
+## 72. Parent Admin Brand Presence ও navigation-এর বাংলা/ইংরেজি resource localization
+
+- **Updated at:** 2026-12-31
+- **Status:** CODE_WRITTEN_NOT_TESTED
+- **Epic / Feature:** Parent Admin → Settings & Control Center → Brand Presence; Parent Admin navigation → official channel quick access
+- **Implemented:**
+  - Added default English Android string resources and Bengali values-bn translations for Parent Admin navigation labels and the touched Brand Presence settings, share, copy, open, edit, save, loading, error and dialog copy.
+  - Migrated the Brand Presence controls in SettingsControlCenterActivity and official-channel navigation panel/menu labels in ParentAdminNavigation to resource-backed copy.
+  - Kept channel URL values sourced from the current Parent-owned repository profile; resource files contain labels/copy only, not duplicate destination URLs.
+  - Preserved MANAGE_SETTINGS authorization, HTTPS checks, repository calls, versioning, audit, route behavior and Own/Supplier/Reseller isolation.
+- **Changed files:**
+  - app/src/main/res/values/strings.xml
+  - app/src/main/res/values-bn/strings.xml (new)
+  - app/src/main/java/com/mmbazaar/admin/SettingsControlCenterActivity.kt
+  - app/src/main/java/com/mmbazaar/admin/ParentAdminNavigation.kt
+  - docs/AGENT_PROGRESS_AND_HANDOFF_BN.md
+- **Validation:** CODE ONLY. No build, compile, test, lint, static analysis, audit, verification or runtime execution was run.
+- **Next task:** Continue Parent Admin localization from the remaining Parent-owned feature Activities. Keep feature/domain/business/financial logic unchanged, and migrate each touched screen's visible copy to default English plus Bengali resources before proceeding to Own/Supplier/Reseller.

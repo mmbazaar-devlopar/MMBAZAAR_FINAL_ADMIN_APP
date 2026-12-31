@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">MM BAZAAR অ্যাডমিন</string>
+    <string name="common_ok">ঠিক আছে</string><string name="common_close">বন্ধ করুন</string><string name="common_cancel">বাতিল</string>
+    <string name="common_saving">সংরক্ষণ হচ্ছে…</string><string name="common_not_supplied">দেওয়া হয়নি</string>
+    <string name="parent_admin_title">প্যারেন্ট অ্যাডমিন</string>
+    <string name="parent_nav_people_permissions">ব্যবহারকারী ও অনুমতি</string><string name="parent_nav_activity_alerts">কার্যক্রম ও সতর্কতা</string>
+    <string name="parent_nav_global_overview">সামগ্রিক পর্যালোচনা</string><string name="parent_nav_profile">প্রোফাইল</string>
+    <string name="parent_nav_official_channels">অফিশিয়াল ওয়েবসাইট ও সামাজিক মাধ্যম</string><string name="parent_nav_sign_out">সাইন আউট</string>
+    <string name="brand_parent_only_title">শুধু প্যারেন্ট অ্যাডমিন</string><string name="brand_parent_only_message">Brand Presence হলো প্যারেন্ট-স্তরের ব্র্যান্ড পরিচয় সেটিং।</string>
+    <string name="brand_save_status">সংরক্ষণের অবস্থা</string><string name="brand_channels">ব্র্যান্ড চ্যানেল</string><string name="brand_loading">অফিশিয়াল লিংক লোড হচ্ছে…</string>
+    <string name="brand_links_unavailable">ব্র্যান্ড লিংক পাওয়া যাচ্ছে না</string><string name="brand_reload_links">অফিশিয়াল লিংক আবার লোড করুন</string>
+    <string name="brand_digital_presence">MM BAZAAR-এর অফিশিয়াল ডিজিটাল উপস্থিতি</string>
+    <string name="brand_digital_presence_description">এই চারটি পাবলিক গন্তব্য প্যারেন্ট অ্যাডমিনের versioned brand profile-এ সংরক্ষিত। Open action শুধু HTTPS URL চালু করে; সামাজিক অ্যাকাউন্টে সাইন ইন বা পোস্ট করার অনুমতি দেয় না।</string>
+    <string name="brand_website">ওয়েবসাইট</string><string name="brand_website_description">অফিশিয়াল অনলাইন স্টোর ও ওয়েব উপস্থিতি</string>
+    <string name="brand_tiktok">টিকটক</string><string name="brand_tiktok_description">অফিশিয়াল শর্ট-ভিডিও চ্যানেল</string>
+    <string name="brand_facebook">ফেসবুক পেজ</string><string name="brand_facebook_description">অফিশিয়াল ফেসবুক উপস্থিতি</string>
+    <string name="brand_youtube">ইউটিউব</string><string name="brand_youtube_description">অফিশিয়াল ভিডিও চ্যানেল</string>
+    <string name="brand_share_preview">শেয়ার প্রিভিউ</string>
+    <string name="brand_share_preview_format">MM BAZAAR\nঅফিশিয়াল ওয়েবসাইট: %1$s\nটিকটক: %2$s\nফেসবুক: %3$s\nইউটিউব: %4$s</string>
+    <string name="brand_share_all_links">সব অফিশিয়াল লিংক শেয়ার করুন</string><string name="brand_saved_profile_version">সংরক্ষিত প্রোফাইল সংস্করণ</string>
+    <string name="brand_saved_profile_format">সংস্করণ %1$d\nআপডেট: %2$s\nসম্পাদনাকারী: %3$s</string><string name="brand_initial_owner">মালিকের দেওয়া প্রাথমিক প্রোফাইল</string>
+    <string name="brand_edit_links">অফিশিয়াল লিংক সম্পাদনা</string><string name="brand_refresh_links">অফিশিয়াল লিংক রিফ্রেশ</string>
+    <string name="brand_open_channel">%1$s খুলুন</string><string name="brand_copy_channel_link">%1$s লিংক কপি করুন</string>
+    <string name="brand_clip_label">MM BAZAAR %1$s</string><string name="brand_link_copied">%1$s লিংক কপি হয়েছে</string>
+    <string name="brand_official_channels">MM BAZAAR-এর অফিশিয়াল চ্যানেল</string>
+    <string name="brand_share_website">ওয়েবসাইট: %1$s</string><string name="brand_share_tiktok">টিকটক: %1$s</string>
+    <string name="brand_share_facebook">ফেসবুক: %1$s</string><string name="brand_share_youtube">ইউটিউব: %1$s</string>
+    <string name="brand_share_chooser_title">MM BAZAAR শেয়ার করুন</string><string name="brand_open_unavailable">এই লিংক খোলার জন্য উপযুক্ত অ্যাপ বা ব্রাউজার পাওয়া যায়নি।</string>
+    <string name="brand_website_url_hint">ওয়েবসাইটের HTTPS URL</string><string name="brand_tiktok_url_hint">টিকটক প্রোফাইল URL</string>
+    <string name="brand_facebook_url_hint">ফেসবুক পেজ URL</string><string name="brand_youtube_url_hint">ইউটিউব চ্যানেল URL</string>
+    <string name="brand_edit_dialog_title">অফিশিয়াল ব্র্যান্ড লিংক সম্পাদনা</string>
+    <string name="brand_edit_dialog_message">শুধু MM BAZAAR-এর অফিশিয়াল চ্যানেলের URL দিন। সংরক্ষণের সময় সার্ভারের allowlist ও version check প্রয়োগ হবে।</string>
+    <string name="brand_save_links">লিংক সংরক্ষণ করুন</string><string name="brand_load_failed">অফিশিয়াল ব্র্যান্ড লিংক লোড করা যায়নি।</string>
+    <string name="brand_permission_denied">ব্র্যান্ড লিংক পরিবর্তনের অনুমতি নেই।</string><string name="brand_saving_links">অফিশিয়াল লিংক সংরক্ষণ হচ্ছে…</string>
+    <string name="brand_save_success">অফিশিয়াল ব্র্যান্ড লিংক সংরক্ষিত হয়েছে। Versioned audit event রেকর্ড করা হয়েছে।</string><string name="brand_save_failed">ব্র্যান্ড লিংক সংরক্ষণ করা যায়নি।</string>
+    <string name="brand_nav_unavailable">অফিশিয়াল চ্যানেল পাওয়া যাচ্ছে না</string><string name="brand_nav_load_failed">সংরক্ষিত ব্র্যান্ড লিংক লোড করা যায়নি।</string>
+    <string name="brand_nav_share_all">সব লিংক শেয়ার করুন</string>
+</resources>

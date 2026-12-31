@@ -46,23 +46,23 @@ internal object ParentAdminNavigation {
             activity.runOnUiThread {
                 if (activity.isFinishing || activity.isDestroyed) { scope.cancel(); return@runOnUiThread }
                 if (profile == null) {
-                    AlertDialog.Builder(activity).setTitle("Official channels unavailable")
-                        .setMessage("Saved brand links could not be loaded.").setPositiveButton("OK", null).show()
+                    AlertDialog.Builder(activity).setTitle(activity.getString(R.string.brand_nav_unavailable))
+                        .setMessage(activity.getString(R.string.brand_nav_load_failed)).setPositiveButton(activity.getString(R.string.common_ok), null).show()
                     scope.cancel(); return@runOnUiThread
                 }
-                val channels = listOf("Website" to profile.websiteUrl, "TikTok" to profile.tiktokUrl,
-                    "Facebook Page" to profile.facebookUrl, "YouTube" to profile.youtubeUrl)
-                AlertDialog.Builder(activity).setTitle("MM BAZAAR official channels")
+                val channels = listOf(activity.getString(R.string.brand_website) to profile.websiteUrl, activity.getString(R.string.brand_tiktok) to profile.tiktokUrl,
+                    activity.getString(R.string.brand_facebook) to profile.facebookUrl, activity.getString(R.string.brand_youtube) to profile.youtubeUrl)
+                AlertDialog.Builder(activity).setTitle(activity.getString(R.string.brand_official_channels))
                     .setItems(channels.map { it.first + " • " + it.second }.toTypedArray()) { _, index ->
                         val uri = Uri.parse(channels[index].second)
                         if (uri.scheme == "https" && !uri.host.isNullOrBlank())
                             runCatching { activity.startActivity(Intent(Intent.ACTION_VIEW, uri)) }
                     }
-                    .setNeutralButton("Share all links") { _, _ ->
+                    .setNeutralButton(activity.getString(R.string.brand_nav_share_all)) { _, _ ->
                         val text = channels.joinToString("\n") { it.first + ": " + it.second }
                         val share = Intent(Intent.ACTION_SEND).apply { type = "text/plain"; putExtra(Intent.EXTRA_TEXT, text) }
-                        activity.startActivity(Intent.createChooser(share, "Share MM BAZAAR"))
-                    }.setNegativeButton("Close", null).show()
+                        activity.startActivity(Intent.createChooser(share, activity.getString(R.string.brand_share_chooser_title)))
+                    }.setNegativeButton(activity.getString(R.string.common_close), null).show()
                 scope.cancel()
             }
         }
@@ -73,12 +73,12 @@ internal object ParentAdminNavigation {
         val principal = (app.authRuntime?.sessionCoordinator?.state as?
             AdminSessionState.Authenticated)?.principal ?: return
         val items = listOf(
-            Item("parent.people.permissions", "People & Permissions"),
-            Item("parent.activity.alerts", "Activity & Alerts"),
-            Item("parent.global.overview", "Global Overview"),
-            Item("parent.profile", "Profile"),
-            Item("parent.brand_presence.quick_links", "Official website & social channels"),
-            Item("parent.session.sign_out", "Sign out")
+            Item("parent.people.permissions", activity.getString(R.string.parent_nav_people_permissions)),
+            Item("parent.activity.alerts", activity.getString(R.string.parent_nav_activity_alerts)),
+            Item("parent.global.overview", activity.getString(R.string.parent_nav_global_overview)),
+            Item("parent.profile", activity.getString(R.string.parent_nav_profile)),
+            Item("parent.brand_presence.quick_links", activity.getString(R.string.parent_nav_official_channels)),
+            Item("parent.session.sign_out", activity.getString(R.string.parent_nav_sign_out))
         ).filter { item ->
             if (item.routeId == "parent.brand_presence.quick_links") {
                 AdminAccessPolicy.allows(principal, AdminAction.MANAGE_SETTINGS)
@@ -89,7 +89,7 @@ internal object ParentAdminNavigation {
             }
         }
         AlertDialog.Builder(activity)
-            .setTitle("PARENT ADMIN")
+            .setTitle(activity.getString(R.string.parent_admin_title))
             .setItems(items.map { it.title }.toTypedArray()) { _, index ->
                 val item = items.getOrNull(index) ?: return@setItems
                 if (item.routeId == "parent.brand_presence.quick_links") {
