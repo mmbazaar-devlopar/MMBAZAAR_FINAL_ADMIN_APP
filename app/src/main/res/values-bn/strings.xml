@@ -1666,4 +1666,5 @@ SLA: %5$s • Escalation L%6$d • সংস্করণ %7$d
     <string name="own_statement_ui_evidence_status_accepted">গৃহীত</string>
     <string name="own_statement_ui_evidence_status_rejected">বাতিল</string>
     <string name="own_statement_ui_evidence_status_archived">আর্কাইভ করা</string>
+    <string name="own_statement_ui_dispute_workflow_event">%1$s • %2$s • %3$s</string>
 </resources>
