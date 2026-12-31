@@ -640,4 +640,21 @@
     <string name="own_inventory_adjustment_saved">স্টক সমন্বয় সংরক্ষিত হয়েছে। রিফ্রেশ করলে আপডেটেড স্টক দেখা যাবে।</string>
     <string name="own_inventory_adjustment_outcome_unknown">স্টক সমন্বয় সংরক্ষিত হয়েছে কি না নিশ্চিত নয়। রিফ্রেশ করে স্টক যাচাই না করে আবার জমা দেবেন না।</string>
     <string name="own_inventory_adjustment_failed">স্টক সমন্বয় করা যায়নি।</string>
+
+    <string name="own_inventory_variant_identity_button">SKU / ভ্যারিয়েন্ট পরিচয় দেখুন</string>
+    <string name="own_inventory_variant_loading">ভ্যারিয়েন্ট রেফারেন্স লোড হচ্ছে…</string>
+    <string name="own_inventory_variant_stock_note">শুধু ভ্যারিয়েন্ট পরিচয় • স্টক এখনো পণ্য-ভিত্তিক</string>
+    <string name="own_inventory_variant_empty">কোনো ভ্যারিয়েন্ট পরিচয় পাওয়া যায়নি।</string>
+    <string name="own_inventory_variant_item_format">%1$s • বারকোড %2$s • %3$s • %4$s • v%5$d</string>
+    <string name="own_inventory_export_loading">ইনভেন্টরি মুভমেন্ট CSV তৈরি হচ্ছে…</string>
+    <string name="own_inventory_export_title">অডিটসহ ইনভেন্টরি মুভমেন্ট এক্সপোর্ট</string>
+    <string name="own_inventory_export_message">বর্তমান সার্চ ফিল্টার অনুযায়ী সার্ভার থেকে সর্বোচ্চ ১,০০০টি নিজস্ব ইনভেন্টরি মুভমেন্ট এক্সপোর্ট হবে।</string>
+    <string name="own_inventory_export_reason_hint">এক্সপোর্টের কারণ (৩–৫০০ অক্ষর)</string>
+    <string name="own_inventory_export_create">CSV তৈরি করুন</string>
+    <string name="own_pim_variant_identity_search_hint">ভ্যারিয়েন্ট SKU বা বারকোড দিয়ে নিজস্ব পণ্য খুঁজুন</string>
+    <string name="own_pim_variant_identity_search_button">SKU / বারকোড প্রার্থী খুঁজুন</string>
+    <string name="own_pim_variant_identity_search_loading">SKU/বারকোড প্রার্থী খোঁজা হচ্ছে…</string>
+    <string name="own_pim_variant_identity_search_error">ভ্যারিয়েন্ট পরিচয় খোঁজা যায়নি: %1$s</string>
+    <string name="own_pim_variant_identity_item_format">ভ্যারিয়েন্ট মিল • %1$s (%2$s) • %3$s: %4$s • SKU %5$s • বারকোড %6$s • ভ্যারিয়েন্ট %7$s</string>
+
 </resources>
