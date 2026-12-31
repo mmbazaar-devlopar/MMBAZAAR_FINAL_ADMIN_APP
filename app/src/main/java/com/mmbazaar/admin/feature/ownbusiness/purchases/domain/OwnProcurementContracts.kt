@@ -174,6 +174,7 @@ data class OwnPurchaseOrderDetail(
     val id: String,
     val purchaseOrderNumber: String,
     val status: String,
+    val vendorId: String,
     val vendorName: String,
     val subtotal: BigDecimal,
     val freightCost: BigDecimal,
