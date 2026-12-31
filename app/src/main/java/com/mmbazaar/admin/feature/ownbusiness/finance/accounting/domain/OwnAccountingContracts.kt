@@ -117,6 +117,7 @@ interface OwnAccountingRepository {
     suspend fun saveAccount(account: OwnChartAccountDraft): String
     suspend fun archiveAccount(accountId: String, reason: String)
     suspend fun fetchPeriods(): List<OwnAccountingPeriod>
+    suspend fun fetchPeriodCloseReadiness(): List<OwnAccountingPeriodReadiness>
     suspend fun fetchPeriodReopenRequests(): List<OwnPeriodReopenRequest>
     suspend fun createPeriod(code: String, name: String, startsOn: String, endsOn: String): String
     suspend fun setPeriodLocked(periodId: String, locked: Boolean, reason: String)
@@ -154,4 +155,24 @@ data class OwnPeriodReopenRequest(
     val reason: String,
     val requestedBy: String,
     val createdAt: String
+)
+
+
+/** Read-only projection; draft journals are disclosed but do not currently block period lock. */
+data class OwnAccountingPeriodReadiness(
+    val periodId: String,
+    val periodCode: String,
+    val periodName: String,
+    val startsOn: String,
+    val endsOn: String,
+    val periodStatus: String,
+    val draftJournalCount: Int,
+    val submittedJournalCount: Int,
+    val approvedJournalCount: Int,
+    val rejectedJournalCount: Int,
+    val postedJournalCount: Int,
+    val reversedJournalCount: Int,
+    val closeBlockerCount: Int,
+    val canLock: Boolean,
+    val checkedAt: String
 )
