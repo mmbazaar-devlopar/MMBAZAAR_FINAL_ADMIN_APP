@@ -11,3 +11,16 @@ data class OwnProductMediaAssetUploadResult(
     val sha256: String,
     val scanStatus: String
 )
+
+data class OwnProductMediaAsset(
+    val id: String,
+    val productId: String,
+    val mediaId: String,
+    val storageObjectPath: String,
+    val fileName: String,
+    val mimeType: String,
+    val byteSize: Long,
+    val sha256: String,
+    val scanStatus: String,
+    val uploadedAt: String
+)
