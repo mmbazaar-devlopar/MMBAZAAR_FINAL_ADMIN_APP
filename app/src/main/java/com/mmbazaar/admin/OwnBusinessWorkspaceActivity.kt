@@ -917,6 +917,17 @@ class OwnBusinessWorkspaceActivity : ScopedPreferencesActivity() {
                 override fun back() = showOrders()
                 override fun reload(orderId: String) = ordersController.loadOrderDetail(orderId)
                 override fun loadOrderAttachments(orderId: String) = ordersController.loadOrderAttachments(orderId)
+                override fun downloadOrderAttachment(attachmentId: String) {
+                    ordersController.downloadOrderAttachment(attachmentId) { download ->
+                        pendingOrderAttachmentDownload = download
+                        val intent = Intent(Intent.ACTION_CREATE_DOCUMENT).apply {
+                            addCategory(Intent.CATEGORY_OPENABLE)
+                            type = download.mimeType
+                            putExtra(Intent.EXTRA_TITLE, download.fileName)
+                        }
+                        startActivityForResult(intent, REQUEST_OWN_ORDER_ATTACHMENT_DOWNLOAD)
+                    }
+                }
                 override fun reserveStock(orderId: String) = ordersController.reserveStock(orderId)
                 override fun releaseStock(orderId: String, reason: String) =
                     ordersController.releaseStock(orderId, reason)
