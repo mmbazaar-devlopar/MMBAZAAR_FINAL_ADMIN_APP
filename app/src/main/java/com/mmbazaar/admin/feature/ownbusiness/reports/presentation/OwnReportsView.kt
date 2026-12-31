@@ -33,6 +33,7 @@ class OwnReportsView(
         fun onRefreshExportLink()
         fun onLoadDeliveryHistory(exportId: String)
         fun onLoadCleanupHistory()
+        fun onLoadCleanupWorkerHealth()
     }
 
     private var fromDate = LocalDate.now().withDayOfMonth(1)
@@ -270,6 +271,29 @@ class OwnReportsView(
                         )
                     ), spaced())
                 }
+            }
+            body.addView(text(context.getString(R.string.own_reports_cleanup_worker_title), 15f, true), spaced())
+            body.addView(button(context.getString(R.string.own_reports_cleanup_worker_refresh)) {
+                actions.onLoadCleanupWorkerHealth()
+            }.apply { isEnabled = !state.cleanupHealthLoading }, spaced())
+            if (state.cleanupHealthLoading) {
+                body.addView(card(context.getString(R.string.own_reports_cleanup_worker_loading)), spaced())
+            }
+            state.cleanupHealthError?.let {
+                body.addView(card(context.getString(R.string.own_reports_export_error, it), warning = true), spaced())
+            }
+            state.cleanupHealth?.let { health ->
+                body.addView(card(
+                    context.getString(R.string.own_reports_cleanup_worker_status, health.healthStatus) + "\n" +
+                        context.getString(R.string.own_reports_cleanup_worker_schedule, health.schedule ?: "not found", health.scheduleActive) + "\n" +
+                        context.getString(R.string.own_reports_cleanup_worker_last_run, health.lastRunStatus ?: "none", health.lastRunCompletedAt ?: "—") + "\n" +
+                        context.getString(R.string.own_reports_cleanup_worker_last_counts, health.lastDeletedCount, health.lastOrphanedCount, health.lastPendingExpiredObjectCount) + "\n" +
+                        context.getString(R.string.own_reports_cleanup_worker_current_pending, health.currentPendingExpiredObjectCount) + "\n" +
+                        context.getString(R.string.own_reports_cleanup_worker_success, health.lastSuccessAt ?: "—") + "\n" +
+                        context.getString(R.string.own_reports_cleanup_worker_failure, health.lastFailureAt ?: "—") +
+                        (health.lastErrorMessage?.let { "\n" + context.getString(R.string.own_reports_cleanup_worker_error, health.lastErrorCode ?: "unknown", it) } ?: ""),
+                    warning = health.healthStatus in setOf("failed", "stale", "never_run") || !health.scheduleActive
+                ), spaced())
             }
             body.addView(text(context.getString(R.string.own_reports_cleanup_history_title), 15f, true), spaced())
             body.addView(button(context.getString(R.string.own_reports_cleanup_history_load)) {
