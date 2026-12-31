@@ -44,9 +44,11 @@ class SupabaseOwnCustomerRepository(
         }
     }
 
-    override suspend fun fetchCustomerProfile(customerKey: String): OwnCustomerProfile {
-        val row = JSONObject(rpc("/rest/v1/rpc/admin_get_own_customer_profile",
-            JSONObject().put("p_customer_key", customerKey)))
+    override suspend fun fetchCustomerProfile(customerKey: String): OwnCustomerProfile =
+        mapProfile(JSONObject(rpc("/rest/v1/rpc/admin_get_own_customer_profile",
+            JSONObject().put("p_customer_key", customerKey))))
+
+    private fun mapProfile(row: JSONObject): OwnCustomerProfile {
         val addressRows = row.optJSONArray("addresses") ?: JSONArray()
         val addresses = buildList {
             for (i in 0 until addressRows.length()) {
@@ -81,7 +83,7 @@ class SupabaseOwnCustomerRepository(
             }
         }
         return OwnCustomerProfile(
-            customerKey, row.optString("display_name"), row.optString("email"),
+            row.optString("customer_key"), row.optString("display_name"), row.optString("email"),
             row.optString("preferred_language", "bn"), row.optString("notes"),
             row.optString("phone_verification_status", "unverified"),
             row.optString("email_verification_status", "unverified"), addresses, consents, orders
@@ -166,8 +168,81 @@ class SupabaseOwnCustomerRepository(
                 ))
             }
         }
-        return OwnSupportTicketDetail(mapTicket(row), events)
+        val messageRows = row.optJSONArray("messages") ?: JSONArray()
+        val messages = buildList {
+            for (i in 0 until messageRows.length()) {
+                val message = messageRows.optJSONObject(i) ?: continue
+                add(OwnSupportTicketMessage(
+                    message.optString("id"), message.optString("visibility"),
+                    message.optString("body"), message.optString("delivery_status"),
+                    message.optString("created_at")
+                ))
+            }
+        }
+        return OwnSupportTicketDetail(mapTicket(row), events, messages, row.optString("sla_state"))
     }
+
+    override suspend fun escalateSupportTicket(id: String, reason: String) {
+        rpc("/rest/v1/rpc/admin_escalate_own_support_ticket",
+            JSONObject().put("p_ticket_id", id).put("p_reason", reason.trim()))
+    }
+
+    override suspend fun addSupportTicketMessage(
+        id: String, visibility: String, body: String, templateId: String?
+    ): String = scalar("/rest/v1/rpc/admin_add_own_support_ticket_message", JSONObject()
+        .put("p_ticket_id", id).put("p_visibility", visibility)
+        .put("p_body", body.trim()).put("p_template_id", templateId))
+
+    override suspend fun createResponseTemplate(
+        code: String, title: String, category: String, locale: String, body: String
+    ): String = scalar("/rest/v1/rpc/admin_create_own_support_response_template", JSONObject()
+        .put("p_template_code", code.trim()).put("p_title", title.trim())
+        .put("p_category", category.trim()).put("p_locale", locale).put("p_body", body.trim()))
+
+    override suspend fun reviewResponseTemplate(id: String, approve: Boolean, reason: String) {
+        rpc("/rest/v1/rpc/admin_review_own_support_response_template", JSONObject()
+            .put("p_template_id", id).put("p_approve", approve).put("p_reason", reason.trim()))
+    }
+
+    override suspend fun fetchApprovedResponseTemplates(locale: String): List<OwnSupportResponseTemplate> {
+        val rows = JSONArray(rpc("/rest/v1/rpc/admin_get_own_support_response_templates", JSONObject().put("p_locale", locale)))
+        return buildList {
+            for (i in 0 until rows.length()) {
+                val row = rows.optJSONObject(i) ?: continue
+                add(OwnSupportResponseTemplate(
+                    row.optString("id"), row.optString("template_code"), row.optString("title"),
+                    row.optString("category"), row.optString("locale"), row.optString("body")
+                ))
+            }
+        }
+    }
+
+    override suspend fun createPrivacyRequest(customerKey: String, type: String, reason: String): String =
+        scalar("/rest/v1/rpc/admin_create_own_customer_privacy_request", JSONObject()
+            .put("p_customer_key", customerKey).put("p_request_type", type).put("p_reason", reason.trim()))
+
+    override suspend fun reviewPrivacyRequest(id: String, decision: String, reason: String) {
+        rpc("/rest/v1/rpc/admin_review_own_customer_privacy_request", JSONObject()
+            .put("p_request_id", id).put("p_decision", decision).put("p_reason", reason.trim()))
+    }
+
+    override suspend fun fetchPrivacyRequests(status: String): List<OwnCustomerPrivacyRequest> {
+        val rows = JSONArray(rpc("/rest/v1/rpc/admin_get_own_customer_privacy_requests", JSONObject().put("p_status", status)))
+        return buildList {
+            for (i in 0 until rows.length()) {
+                val row = rows.optJSONObject(i) ?: continue
+                add(OwnCustomerPrivacyRequest(
+                    row.optString("id"), row.optString("request_no"), row.optString("customer_key"),
+                    row.optString("request_type"), row.optString("status"),
+                    row.optString("reason"), row.optString("created_at")
+                ))
+            }
+        }
+    }
+
+    override suspend fun exportCustomerData(requestId: String): OwnCustomerProfile =
+        mapProfile(JSONObject(rpc("/rest/v1/rpc/admin_export_own_customer_data",
+            JSONObject().put("p_request_id", requestId))))
 
     private fun mapTicket(row: JSONObject) = OwnSupportTicket(
         id = row.optString("id"), ticketNumber = row.optString("ticket_no"),
