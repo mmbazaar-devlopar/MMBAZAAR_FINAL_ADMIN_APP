@@ -445,6 +445,28 @@ class SupabaseOwnProductRepository(
         }
     }
 
+    override suspend fun fetchAttributeTemplates(categoryId: String): List<OwnProductAttributeTemplate> {
+        require(categoryId.isNotBlank()) { "Category id is required" }
+        val response = gateway.executeAuthenticated(AuthenticatedSupabaseRequest(
+            method = "POST", pathAndQuery = LIST_OWN_PIM_TEMPLATES_RPC_PATH,
+            body = org.json.JSONObject().put("p_category_id", categoryId).toString()
+        ))
+        requireSuccess(response.statusCode)
+        val rows = JSONArray(response.body)
+        return buildList {
+            for (i in 0 until rows.length()) {
+                val row = rows.getJSONObject(i)
+                val ids = row.optJSONArray("required_attribute_ids") ?: JSONArray()
+                add(OwnProductAttributeTemplate(
+                    id = row.optString("id"), categoryId = row.optString("category_id"),
+                    name = row.optString("name"), description = row.optString("description"),
+                    requiredAttributeIds = buildList { for (j in 0 until ids.length()) add(ids.optString(j)) },
+                    version = row.optInt("version"), active = row.optBoolean("is_active")
+                ))
+            }
+        }
+    }
+
     override suspend fun previewTemplateImpact(
         categoryId: String,
         requiredAttributeIds: List<String>
