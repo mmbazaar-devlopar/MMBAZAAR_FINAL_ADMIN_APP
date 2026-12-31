@@ -121,6 +121,33 @@ class OwnAccountingView(context: Context, private val actions: Actions) : Scroll
             }, spaced())
             periodsBox.addView(card, spaced())
         }
+        periodsBox.addView(label("Period Close Readiness • Journal blocker summary", 15f, INK, true), spaced())
+        if (state.periodReadiness.isEmpty()) {
+            periodsBox.addView(label("Close readiness unavailable. Refresh accounting data. / Period close readiness পাওয়া যায়নি।", 11f, MUTED), spaced())
+        }
+        state.periodReadiness.forEach { readiness ->
+            val card = card()
+            val blockers = readiness.closeBlockerCount
+            card.addView(label(
+                "${readiness.periodCode} • ${readiness.periodName} • ${readiness.periodStatus.uppercase()}",
+                13f, INK, true
+            ))
+            card.addView(label(
+                "Lock blockers: $blockers (Submitted ${readiness.submittedJournalCount}, Approved ${readiness.approvedJournalCount})",
+                12f, if (blockers > 0) DANGER else MUTED
+            ))
+            card.addView(label(
+                "Draft: ${readiness.draftJournalCount} • Rejected: ${readiness.rejectedJournalCount} • Posted: ${readiness.postedJournalCount} • Reversed: ${readiness.reversedJournalCount}",
+                11f, MUTED
+            ))
+            card.addView(label(
+                if (readiness.canLock) "Read model: no pending-review blocker. Server lock RPC remains authoritative."
+                else "Resolve submitted/approved journals before lock. Drafts are disclosed but are not current server lock blockers.",
+                11f, MUTED
+            ))
+            card.addView(label("Checked: ${readiness.checkedAt}", 10f, MUTED))
+            periodsBox.addView(card, spaced())
+        }
         state.reopenRequests.filter { it.status == "submitted" }.forEach { request ->
             val card = card()
             card.addView(label("Reopen request • ${request.periodCode} • ${request.periodName}", 14f, INK, true))
