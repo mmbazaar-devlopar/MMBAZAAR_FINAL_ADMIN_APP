@@ -13,6 +13,7 @@ import android.widget.TextView
 import com.mmbazaar.admin.core.design.AdminDesignTokens
 import com.mmbazaar.admin.feature.ownbusiness.products.domain.OwnProductAttributeDefinition
 import com.mmbazaar.admin.feature.ownbusiness.products.domain.OwnProductMedia
+import com.mmbazaar.admin.feature.ownbusiness.products.domain.OwnProductAttributeTemplate
 
 /** Own-only PIM surface: attribute dictionary, product values and media rights metadata. */
 class OwnProductPimView(
@@ -25,6 +26,7 @@ class OwnProductPimView(
         fun onReload()
         fun onSaveDefinition(value: OwnProductAttributeDefinition)
         fun onSaveValues(values: Map<String, String>)
+        fun onSaveTemplate(value: OwnProductAttributeTemplate)
         fun onSaveMedia(value: OwnProductMedia)
         fun onUploadAsset(mediaId: String)
         fun onOpenAsset(assetId: String)
@@ -44,6 +46,10 @@ class OwnProductPimView(
     private val attributeType = field("Type: text / number / boolean / choice / multi_choice")
     private val allowedValues = field("Allowed values, comma separated (choice types)")
     private val categoryId = field("Category ID (blank = all Own categories)")
+    private val templateCategoryId = field("Template category ID")
+    private val templateName = field("Template name")
+    private val templateDescription = field("Template description")
+    private val templateRequiredIds = field("Required attribute IDs, comma separated")
     private val required = field("Required? true / false")
     private val mediaUrl = field("HTTPS media URL")
     private val mediaType = field("Media type: image / video / document")
@@ -57,6 +63,7 @@ class OwnProductPimView(
     private var productId = ""
     private var editingDefinition: OwnProductAttributeDefinition? = null
     private var editingMedia: OwnProductMedia? = null
+    private var editingTemplate: OwnProductAttributeTemplate? = null
 
     init {
         isFillViewport = true
@@ -73,6 +80,11 @@ class OwnProductPimView(
         content.addView(button("নতুন attribute definition সংরক্ষণ") { saveDefinition() }, spaced())
         content.addView(definitions, spaced())
 
+        content.addView(sectionTitle("Category template & completeness"), spaced())
+        content.addView(label("Category-specific required attribute template. Attribute IDs are shown in the dictionary above.", 13f, AdminDesignTokens.light.textSecondary))
+        listOf(templateCategoryId, templateName, templateDescription, templateRequiredIds).forEach { content.addView(it, spaced()) }
+        content.addView(button("Category template সংরক্ষণ") { saveTemplate() }, spaced())
+        content.addView(label("Completeness score", 15f, AdminDesignTokens.light.textPrimary, true), spaced())
         content.addView(sectionTitle("২. Product attributes"), spaced())
         content.addView(label("প্রতিটি field-এর type ও required rule অনুযায়ী মান দিন। ফাঁকা optional value মুছে যাবে।", 13f, AdminDesignTokens.light.textSecondary))
         content.addView(values, spaced())
@@ -133,6 +145,23 @@ class OwnProductPimView(
             values.addView(input, spaced())
         }
         if (snapshot.definitions.isEmpty()) values.addView(label("Attribute তৈরি হওয়ার পর এখানে product-specific value field দেখা যাবে।", 13f, AdminDesignTokens.light.textSecondary))
+        snapshot.template?.let { template ->
+            editingTemplate = template
+            templateCategoryId.setText(template.categoryId)
+            templateName.setText(template.name)
+            templateDescription.setText(template.description)
+            templateRequiredIds.setText(template.requiredAttributeIds.joinToString(","))
+        }
+        snapshot.completeness?.let { completeness ->
+            val names = completeness.missingAttributeIds.mapNotNull { id ->
+                snapshot.definitions.firstOrNull { it.id == id }?.displayName
+            }
+            content.addView(label(
+                "${completeness.percentage}% • পূরণ ${completeness.completedCount}/${completeness.requiredCount} • Template version ${completeness.templateVersion}",
+                14f, if (completeness.percentage == 100) AdminDesignTokens.Status.success else AdminDesignTokens.light.textPrimary, true
+            ), spaced())
+            if (names.isNotEmpty()) content.addView(label("যে তথ্যগুলো বাকি: ${names.joinToString(", ")}", 12f, AdminDesignTokens.Status.error), spaced())
+        }
 
         content.addView(sectionTitle("Media security scan history"), spaced())
         if (snapshot.scanEvents.isEmpty()) {
@@ -203,6 +232,23 @@ class OwnProductPimView(
             editingDefinition = null
         } catch (failure: IllegalArgumentException) {
             status.text = failure.message ?: "Attribute তথ্য সঠিক নয়।"
+            status.setTextColor(AdminDesignTokens.Status.error)
+        }
+    }
+
+    private fun saveTemplate() {
+        try {
+            val ids = templateRequiredIds.text.toString().split(",").map(String::trim).filter(String::isNotEmpty)
+            actions.onSaveTemplate(OwnProductAttributeTemplate(
+                id = editingTemplate?.id.orEmpty(),
+                categoryId = templateCategoryId.text.toString().trim(),
+                name = templateName.text.toString().trim(),
+                description = templateDescription.text.toString().trim(),
+                requiredAttributeIds = ids,
+                version = editingTemplate?.version ?: 0
+            ))
+        } catch (failure: IllegalArgumentException) {
+            status.text = failure.message ?: "Template তথ্য সঠিক নয়।"
             status.setTextColor(AdminDesignTokens.Status.error)
         }
     }
