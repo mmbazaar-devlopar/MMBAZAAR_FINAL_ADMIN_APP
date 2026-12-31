@@ -49,8 +49,50 @@ begin
   if p_request_id is null or p_report_type is distinct from 'own_operational_summary' or
      p_from_date is null or p_to_date is null or p_from_date>p_to_date or p_to_date-p_from_date>366 or
      length(btrim(coalesce(p_reason,''))) not between 3 and 500 or
-     coalesce(p_content_sha256,'') !~ '^[0-9a-f]{64}$' or
-     p_csv_row_count not between 2 and 100 then
+     coalesce(p_content_sha256,'') !~ '^[0-9a-f]{64}
+    raise exception 'Own Reports export request is invalid' using errcode='22023';
+  end if;
+  v_fingerprint:=md5(concat_ws('|',p_report_type,p_from_date::text,p_to_date::text,
+    btrim(p_reason),p_content_sha256,p_csv_row_count::text,auth.uid()::text));
+  perform pg_advisory_xact_lock(hashtextextended(p_request_id::text,0));
+  select * into v_existing from private.own_reports_export_events where request_id=p_request_id;
+  if found then
+    if v_existing.request_fingerprint<>v_fingerprint then
+      raise exception 'Own Reports export request ID reused' using errcode='23505';
+    end if;
+    return jsonb_build_object('export_id',v_existing.id,'created_at',v_existing.created_at,'idempotent_replay',true);
+  end if;
+  insert into private.own_reports_export_events(
+    request_id,request_fingerprint,report_type,from_date,to_date,reason,
+    content_sha256,csv_row_count,actor_id
+  ) values(
+    p_request_id,v_fingerprint,p_report_type,p_from_date,p_to_date,btrim(p_reason),
+    p_content_sha256,p_csv_row_count,auth.uid()
+  ) returning id into v_event_id;
+  return jsonb_build_object('export_id',v_event_id,'created_at',now(),'idempotent_replay',false);
+end $$;
+
+revoke all on function private.admin_create_own_reports_export_audit(uuid,text,date,date,text,text,integer)
+from public,anon,authenticated;
+grant execute on function private.admin_create_own_reports_export_audit(uuid,text,date,date,text,text,integer)
+to authenticated;
+
+create or replace function public.admin_create_own_reports_export_audit(
+  p_request_id uuid,p_report_type text,p_from_date date,p_to_date date,
+  p_reason text,p_content_sha256 text,p_csv_row_count integer
+) returns jsonb language sql security invoker
+set search_path=pg_catalog,public,private,pg_temp
+as $$ select private.admin_create_own_reports_export_audit($1,$2,$3,$4,$5,$6,$7) $$;
+
+revoke all on function public.admin_create_own_reports_export_audit(uuid,text,date,date,text,text,integer)
+from public,anon;
+grant execute on function public.admin_create_own_reports_export_audit(uuid,text,date,date,text,text,integer)
+to authenticated;
+
+comment on table private.own_reports_export_events is
+'Immutable audit of Own Business aggregate CSV exports, including reason, period, content hash, row count and actor.';
+ or
+     p_csv_row_count is null or p_csv_row_count not between 2 and 100 then
     raise exception 'Own Reports export request is invalid' using errcode='22023';
   end if;
   v_fingerprint:=md5(concat_ws('|',p_report_type,p_from_date::text,p_to_date::text,
