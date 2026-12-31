@@ -91,7 +91,7 @@ class OwnReportsController(
         mutableState.value = mutableState.value.copy(cleanupAlertTriageLoading = true, cleanupAlertTriageError = null)
         scope.launch {
             try {
-                val triage = exportRepository.fetchCleanupAlertTriage()
+                val triage = runCatching { exportRepository.fetchCleanupAlertTriage() }.getOrNull()
                 mutableState.value = mutableState.value.copy(
                     cleanupAlertTriageLoading = false,
                     cleanupAlertTriageError = null,
@@ -163,7 +163,7 @@ class OwnReportsController(
                     acknowledgingAlertId = null,
                     cleanupAlertActionError = null,
                     cleanupAlerts = alerts,
-                    cleanupAlertTriage = triage
+                    cleanupAlertTriage = triage ?: current.cleanupAlertTriage
                 )
             } catch (cancelled: CancellationException) {
                 mutableState.value = mutableState.value.copy(acknowledgingAlertId = null)
