@@ -50,6 +50,7 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import kotlinx.coroutines.Job
 import java.util.Locale
+import java.util.Locale
 
 /** Reseller-only workspace; no Own or Supplier business repository is injected. */
 class ResellerBusinessActivity : ScopedPreferencesActivity() {
