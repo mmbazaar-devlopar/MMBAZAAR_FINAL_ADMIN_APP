@@ -40,6 +40,7 @@ class OwnInventoryView(
         setBackgroundColor(AdminDesignTokens.light.canvas)
     }
     private val status = TextView(context)
+    private val exportNotice = TextView(context)
     private val summary = TextView(context)
     private val products = LinearLayout(context).apply { orientation = LinearLayout.VERTICAL }
     private val movements = LinearLayout(context).apply { orientation = LinearLayout.VERTICAL }
@@ -64,6 +65,7 @@ class OwnInventoryView(
         content.addView(label("MM BAZAAR  /  OWN BUSINESS", 12f, MUTED))
         content.addView(label(context.getString(R.string.own_inventory_title), 27f, INK, true))
         content.addView(status, matchWidth())
+        content.addView(exportNotice, spaced())
         content.addView(button(context.getString(R.string.own_common_refresh)) { actions.onReload() }, spaced())
         content.addView(summary, spaced())
         val search = EditText(context).apply {
@@ -144,6 +146,13 @@ class OwnInventoryView(
         }
         if (state.exportLoading) status.text = context.getString(R.string.own_inventory_export_loading)
         state.exportError?.let { status.text = it }
+        exportNotice.text = if (state.exportTruncated) {
+            context.getString(R.string.own_inventory_export_truncated, state.exportRowCount, state.exportTotalCount)
+        } else {
+            context.getString(R.string.own_inventory_export_complete, state.exportRowCount)
+        }
+        exportNotice.setTextColor(if (state.exportTruncated) AdminDesignTokens.Status.warning else AdminDesignTokens.Status.success)
+        exportNotice.visibility = if (state.exportRowCount > 0) View.VISIBLE else View.GONE
         status.setTextColor(if (state.error != null || state.errorMessage != null || state.permissionDenied || state.exportError != null) DANGER else MUTED)
         val metrics = state.snapshot?.summary
         summary.text = metrics?.let {
