@@ -1039,4 +1039,6 @@
     <string name="own_order_detail_release_reservation_title">রিজার্ভেশন মুক্ত করুন</string>
     <string name="own_order_detail_release_reservation_hint">রিজার্ভেশন মুক্ত করার কারণ</string>
     <string name="own_order_detail_qc_pending">মান যাচাই বাকি</string>
+    <string name="own_order_detail_lifecycle_start">শুরু</string>
+    <string name="own_order_detail_return_line_summary">ফেরত %1$d • অনুমোদিত %2$s • বাতিল %3$s</string>
 </resources>
