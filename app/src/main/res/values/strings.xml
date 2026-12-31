@@ -686,4 +686,37 @@
     <string name="own_order_pod_evidence_input_hint">Uploaded order evidence attachment ID (required for Delivered)</string>
     <string name="own_order_pod_evidence_dialog_message">Delivered requires a private uploaded evidence attachment belonging to this order. Select one in the evidence section. Failed attempts and return-to-origin are never treated as Delivered.</string>
 
+
+    <string name="own_order_intake_header">OWN BUSINESS / ORDER INTAKE</string>
+    <string name="own_order_intake_title">New Own Business order</string>
+    <string name="own_order_intake_description">Select products only from the active Own Business catalogue. Prices are snapshotted from canonical server-side product prices.</string>
+    <string name="own_order_intake_reload_catalogue">Reload catalogue</string>
+    <string name="own_order_intake_customer_section">1. Customer information</string>
+    <string name="own_order_intake_customer_name">Customer name</string>
+    <string name="own_order_intake_phone">Phone number</string>
+    <string name="own_order_intake_address">Full delivery address</string>
+    <string name="own_order_intake_notes">Order note (optional)</string>
+    <string name="own_order_intake_products_section">2. Order products</string>
+    <string name="own_order_intake_product_label">Own catalogue product</string>
+    <string name="own_order_intake_quantity_hint">Quantity</string>
+    <string name="own_order_intake_add_line">Add product to order</string>
+    <string name="own_order_intake_preview_subtotal">Preview subtotal: %1$s</string>
+    <string name="own_order_intake_preview_note">Preview only. The backend recalculates totals using the current Own product selling price. Discount, tax and delivery charge are zero here; no undisclosed formula is applied.</string>
+    <string name="own_order_intake_payment_section">3. Payment instruction</string>
+    <string name="own_order_intake_payment_method">Customer payment method (record only)</string>
+    <string name="own_order_intake_submit">Create order</string>
+    <string name="own_order_intake_cancel">Cancel and return to order list</string>
+    <string name="own_order_intake_loading">Loading Own catalogue…</string>
+    <string name="own_order_intake_load_error">Product catalogue could not be loaded. Retry.</string>
+    <string name="own_order_intake_empty_products">No active Own products. Activate a product in Own Product Management first.</string>
+    <string name="own_order_intake_product_count">%1$d active Own products found.</string>
+    <string name="own_order_intake_empty_lines">No products have been added yet.</string>
+    <string name="own_order_intake_line_format">%1$s\n%2$d × %3$s</string>
+    <string name="own_order_intake_remove_line">Remove</string>
+    <string name="own_order_intake_order_created">Order created: #%1$s\nStatus: %2$s • %3$d product lines\nServer subtotal/total: %4$s</string>
+    <string name="own_order_intake_idempotent_replay">\nThis is a safe recovery of the previous successful request.</string>
+    <string name="own_order_intake_saving">Saving order…</string>
+    <string name="own_order_intake_created_success">Order created successfully</string>
+    <string name="own_order_intake_retry">Retry the same request safely</string>
+
 </resources>
