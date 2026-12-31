@@ -6241,3 +6241,29 @@ Build/test/compile/lint/audit/check/verification/runtime execution নিষি�
 - **UI/UX status:** CODE_WRITTEN_NOT_TESTED. New receipt-item provenance and legacy coverage gap disclosure are implemented. No build, compile, test, lint, migration execution, database query, audit, check, verification, CI/workflow or runtime execution was performed.
 - **Known limitations:** Existing accepted GRN lines predate the source link and are deliberately reported as unlinked; no unsafe matching by note text, date, quantity or product was attempted. Historical reconciliation remains explicitly incomplete until a separately approved evidence-backed backfill exists.
 - **Next single task:** Continue the Own Business P1 blueprint queue by inspecting the finance expense-to-accounting posting lifecycle for a confirmed gap in immutable source linkage or duplicate-post prevention; do not change financial balances without a proven transaction contract.
+
+## 208. Own Expense approval and accounting journal linkage
+
+- **Updated at:** 2027-01-01 (Asia/Dhaka)
+- **Status:** CODE_WRITTEN_NOT_TESTED
+- **Phase/Epic:** P1 — Own Business / Finance / Expense Lifecycle and Accounting Source Lineage.
+- **Blueprint alignment:** Own-only expense ownership, approval-aware accounting, immutable source linkage, balanced double-entry journal, duplicate prevention, append-only audit and reversal traceability.
+- **Implemented in this batch:**
+  - Extended the isolated Own expense record with expense date, controlled lifecycle status, reviewer/submission metadata and a unique journal reference. Existing rows are retained as draft and receive their original created date; no historical expense is automatically posted or mapped.
+  - Added append-only expense lifecycle events and immutable-history enforcement.
+  - Added submit and maker-checker review RPCs; the original recorder/submitter cannot approve or reject the same expense.
+  - Added an approved-expense-to-journal draft RPC requiring an open accounting period, an active expense debit account and an active asset/liability offset account. It creates a balanced two-line journal in the same transaction and links it to the source expense.
+  - Enforced one journal per expense through row locking, source uniqueness and a unique expense journal link. No retry can create a second journal for the same expense.
+  - Added read-only expense history including lifecycle events and linked journal summary.
+  - Added journal-status synchronization so posting/reversing the linked accounting journal updates the expense lifecycle and appends the corresponding event.
+  - No automatic account mapping, cash movement, payment execution, expense amount mutation, historical backfill or automatic journal posting was introduced.
+- **Changed files:**
+  - supabase/migrations/20270101060000_own_expense_accounting_posting_lifecycle.sql
+  - docs/AGENT_PROGRESS_AND_HANDOFF_BN.md
+- **Commit SHAs:**
+  - cab53c39944dfca743b72bc0b6aec6d008e9188f (expense lifecycle, review controls and journal linkage)
+  - Progress handoff commit: pending.
+- **UI/UX status:** CODE_WRITTEN_NOT_TESTED. Backend lifecycle contracts are added; the existing Android expense screen still uses the legacy create/list contract and does not yet expose submit, review, journal preparation or history actions. No build, compile, test, lint, migration execution, database query, audit, check, verification, CI/workflow or runtime execution was performed.
+- **Known limitations:** Legacy expenses are classified as draft for safe manual review; no inferred accounting treatment is applied. Journal preparation creates a draft only; the existing accounting journal approval/posting workflow remains the only route to ledger posting. The app UI/repository contract integration is pending.
+- **Next single task:** Integrate the new Own expense lifecycle RPCs into Kotlin domain/repository/controller and the bilingual expense UI, including explicit expense status, review reason, account/period selection for journal preparation and append-only history; preserve existing pagination and do not auto-post journals.
+
