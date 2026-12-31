@@ -13,7 +13,8 @@ internal object SettingsCategoryLocalizer {
         val resourcePrefix = "settings_category_${category.categoryId.replace('.', '_')}"
         return category.copy(
             title = localized(context, "${resourcePrefix}_title", category.title),
-            description = localized(context, "${resourcePrefix}_description", category.description),\n            statusReason = localized(context, "${resourcePrefix}_status_reason", category.statusReason),
+            description = localized(context, "${resourcePrefix}_description", category.description),
+            statusReason = localized(context, "${resourcePrefix}_status_reason", category.statusReason),
             definitions = category.definitions.map { definition ->
                 val definitionPrefix = "settings_definition_${definition.settingId.replace(".", "_")}"
                 definition.copy(
