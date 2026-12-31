@@ -173,7 +173,10 @@ class OwnBusinessWorkspaceActivity : ScopedPreferencesActivity() {
         }
         buildShell()
         observeFeatureStates()
-        showDashboard()
+        when (intent.getStringExtra(EXTRA_OPEN_SCREEN)) {
+            "own.products.catalogue" -> showProducts()
+            else -> showDashboard()
+        }
     }
 
     override fun onDestroy() {
@@ -1451,6 +1454,7 @@ class OwnBusinessWorkspaceActivity : ScopedPreferencesActivity() {
     private val MUTED get() = scopedPalette.textSecondary
 
     private companion object {
+        const val EXTRA_OPEN_SCREEN = "com.mmbazaar.admin.extra.OWN_OPEN_SCREEN"
         const val REQUEST_PRODUCT_IMAGE = 4107
         const val REQUEST_STATEMENT_CSV = 4108
         const val REQUEST_STATEMENT_EVIDENCE = 4109
