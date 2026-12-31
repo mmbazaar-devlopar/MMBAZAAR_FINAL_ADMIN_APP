@@ -5828,3 +5828,26 @@ Build/test/compile/lint/audit/check/verification/runtime execution নিষি�
 - **Blockers:** None recorded.
 - **Next single task:** Apply request-generation and cursor-snapshot isolation to filtered cleanup-alert pagination so changing filters or acknowledging an alert cannot allow an older in-flight page to overwrite the current alert result set.
 - **Validation:** No build, compile, test, lint, audit, check, verification, CI/workflow or runtime execution was performed.
+
+
+## 192. Filter-scoped cleanup alert pagination and acknowledgement refresh
+
+- **Updated at:** 2027-01-01 (Asia/Dhaka)
+- **Status:** CODE_WRITTEN_NOT_TESTED
+- **Phase/Epic:** Own Business / Reports & Analytics / Cleanup Alert Triage.
+- **Blueprint alignment:** Master Blueprint Sections 18, 19.12–19.13 and 40.5 — filter isolation, immutable alert/acknowledgement audit, cursor invalidation and truthful asynchronous state.
+- **Implemented in this batch:**
+  - Added a cleanup-alert request generation and captured the continuation cursor before starting each page request.
+  - A user can change alert filters while an older filter request is in flight; the newer request supersedes it, and responses are additionally checked against the active filter tuple.
+  - Duplicate requests for the same filter/page remain suppressed while loading.
+  - Successful acknowledgement invalidates all pre-acknowledgement alert requests before refreshing the first page.
+  - The acknowledgement refresh only updates alert rows/cursor/loading state if its captured filter tuple and request generation are still current. A newer filter request cannot be overwritten by the acknowledgement's delayed response.
+  - Failed first-page refresh retains rows with stale disclosure; failed continuation refresh does not incorrectly mark prior pages stale.
+- **Changed files:**
+  - app/src/main/java/com/mmbazaar/admin/feature/ownbusiness/reports/presentation/OwnReportsController.kt
+  - docs/AGENT_PROGRESS_AND_HANDOFF_BN.md
+- **Commit SHAs:** eefd54c34c69625c950101a3b2418a776208c39d (controller); progress handoff commit pending.
+- **UI/UX status:** CODE_WRITTEN_NOT_TESTED. Existing filter, pagination, loading, error and stale-state controls are reused; no build, runtime, visual or automated verification was performed.
+- **Blockers:** None recorded.
+- **Next single task:** Review and isolate the cleanup alert triage summary refresh so an older triage response cannot replace newer summary data after a filter change or acknowledgement.
+- **Validation:** No build, compile, test, lint, audit, check, verification, CI/workflow or runtime execution was performed.
