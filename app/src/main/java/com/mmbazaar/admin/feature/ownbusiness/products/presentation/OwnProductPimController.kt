@@ -18,6 +18,7 @@ import com.mmbazaar.admin.feature.ownbusiness.products.domain.OwnProductPimImpor
 import com.mmbazaar.admin.feature.ownbusiness.products.domain.OwnProductPimImportJob
 import com.mmbazaar.admin.feature.ownbusiness.products.domain.OwnProductPimImportJobRow
 import com.mmbazaar.admin.feature.ownbusiness.products.domain.OwnProductPimImportJobEvent
+import com.mmbazaar.admin.feature.ownbusiness.products.domain.OwnProductPimImportCompensationRow
 import com.mmbazaar.admin.feature.ownbusiness.products.domain.OwnProductPimImportIdentityMatch
 import com.mmbazaar.admin.feature.ownbusiness.products.data.OwnProductPimCsvReader
 import com.mmbazaar.admin.feature.ownbusiness.products.domain.OwnProductPimPolicy
@@ -65,6 +66,8 @@ data class OwnProductPimState(
     val csvImportJobs: List<OwnProductPimImportJob> = emptyList(),
     val csvJobRows: List<OwnProductPimImportJobRow> = emptyList(),
     val csvJobEvents: List<OwnProductPimImportJobEvent> = emptyList(),
+    val csvCompensationRows: List<OwnProductPimImportCompensationRow> = emptyList(),
+    val csvCompensationLoading: Boolean = false,
     val csvHeaders: List<String> = emptyList(),
     val csvRawRows: List<Map<String, String>> = emptyList(),
     val csvFileName: String = "Own-PIM-Import.csv",
@@ -391,6 +394,53 @@ class OwnProductPimController(
                 mutableState.value = mutableState.value.copy(
                     csvImportLoading = false,
                     csvImportError = failure.message ?: "Import row correction সংরক্ষণ করা যায়নি।"
+                )
+            }
+        }
+    }
+
+    fun previewCsvImportCompensation(jobId: String) {
+        mutableState.value = mutableState.value.copy(csvCompensationLoading = true, csvImportError = null)
+        scope.launch {
+            try {
+                val rows = repository.previewPimImportCompensation(jobId)
+                mutableState.value = mutableState.value.copy(
+                    csvCompensationRows = rows, csvCompensationLoading = false, csvImportError = null
+                )
+            } catch (failure: Exception) {
+                mutableState.value = mutableState.value.copy(
+                    csvCompensationLoading = false,
+                    csvImportError = failure.message ?: "Compensation preview তৈরি করা যায়নি।"
+                )
+            }
+        }
+    }
+
+    fun compensateCsvImport(categoryId: String, jobId: String) {
+        val eligible = mutableState.value.csvCompensationRows.filter(OwnProductPimImportCompensationRow::canCompensate)
+            .map(OwnProductPimImportCompensationRow::rowNumber)
+        if (eligible.isEmpty() || mutableState.value.csvCompensationLoading) return
+        mutableState.value = mutableState.value.copy(csvCompensationLoading = true, csvImportError = null)
+        scope.launch {
+            try {
+                val result = repository.compensatePimImportJobRows(jobId, eligible)
+                val jobs = repository.fetchPimImportJobs(categoryId, 50)
+                val job = jobs.firstOrNull { it.id == jobId }
+                val rows = repository.fetchPimImportJobRows(jobId)
+                val events = repository.fetchPimImportJobEvents(jobId)
+                val compensationRows = repository.previewPimImportCompensation(jobId)
+                mutableState.value = mutableState.value.copy(
+                    csvImportJobs = jobs, csvImportJob = job, csvJobRows = rows,
+                    csvJobEvents = events, csvCompensationRows = compensationRows,
+                    csvCompensationLoading = false,
+                    csvImportError = if (result.conflictCount > 0)
+                        "${result.compensatedCount} row compensated • ${result.conflictCount} conflict; conflict rows were not overwritten."
+                    else null
+                )
+            } catch (failure: Exception) {
+                mutableState.value = mutableState.value.copy(
+                    csvCompensationLoading = false,
+                    csvImportError = failure.message ?: "Import compensation সম্পন্ন করা যায়নি।"
                 )
             }
         }
