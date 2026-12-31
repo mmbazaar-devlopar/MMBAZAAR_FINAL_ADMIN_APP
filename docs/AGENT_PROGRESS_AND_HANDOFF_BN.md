@@ -2140,9 +2140,9 @@ Blueprint-এ থাকা অন্য feature-ও বাধ্যতামূ�
   - app/src/main/java/com/mmbazaar/admin/SettingsControlCenterActivity.kt
   - docs/MM_BAZAAR_MASTER_BLUEPRINT_BN.md
   - docs/AGENT_PROGRESS_AND_HANDOFF_BN.md
-- **Commit SHA:** `bbb1eefa431729220cbfdc19efcc9df9ec5a705e`
+- **Commit SHA:** `f0a18c9345d8106b4bee7fcf76b39c1076c0adbb` (final retained share-preview/copy implementation; earlier implementation commit `d1a84f21273fff6801b04427b10a42915a5d8182` was superseded by a tree-preservation correction)
 - **Validation:** CODE ONLY per PROJECT_GUIDE.md. No build, compile, test, lint, static analysis, migration execution, database check, runtime check, audit or verification was run.
-- **Next task:** Continue the next unblocked Parent Admin brand-presence enhancement by adding a stable app-level branded entry point that opens the official channels panel, without changing sign-in/security flows or business-app navigation. Use the authenticated brand profile and existing Parent permission boundary.
+- **Next task:** Resume the earliest incomplete unblocked localization task from Section 67: migrate Parent Admin feature-owned hard-coded UI copy to locale-specific Android string resources first, then continue Own/Supplier/Reseller in coherent batches. Keep all business calculations and records unchanged; do not run build/test/check/audit/verification.
 
 
 ## 69. Parent Admin navigation official channels quick access
@@ -2161,3 +2161,19 @@ Blueprint-এ থাকা অন্য feature-ও বাধ্যতামূ�
 - **Commit SHA:** `6f4488b189ec9750fe6cd68f2bbfdedc67929d13` (navigation panel) and `3ba134fe575793196efb44e854e2602ea9d93662` (header callback; followed by preservation correction `f0a18c9345d8106b4bee7fcf76b39c1076c0adbb)).
 - **Validation:** CODE ONLY. No build, compile, test, lint, static analysis, migration execution, database check, runtime check, audit or verification was run.
 - **Next task:** Continue with the next unblocked Parent Admin brand-presence improvement from the blueprint; preserve current saved profile source, Parent permission boundary and business isolation. Do not claim provider OAuth/API integration.
+
+
+## 71. Parent Admin brand presence navigation and share affordances — consolidated handoff
+
+- **Status:** CODE_WRITTEN_NOT_TESTED
+- **Current implementation state:**
+  - Parent Admin navigation has a `MANAGE_SETTINGS`-gated Official website & social channels entry. It loads the saved Parent profile, opens HTTPS destinations and shares all links using the Android share chooser.
+  - Parent Admin shared header identity area has an optional permission-aware click callback to open the same channel panel. Shared-header behavior for Own/Supplier/Reseller remains unchanged because the callback is optional and only Parent supplies it.
+  - Brand Presence settings has a share preview generated from the current loaded profile, per-channel HTTPS-only copy actions, and a native share chooser.
+- **Relevant commits:**
+  - Navigation quick access: `6f4488b189ec9750fe6cd68f2bbfdedc67929d13`
+  - Permission-aware branded header callback: `3ba134fe575793196efb44e854e2602ea9d93662`
+  - Settings share preview/copy retained on current tree: `f0a18c9345d8106b4bee7fcf76b39c1076c0adbb`
+  - Documentation checkpoint: `8b583a0b64c0e0e0feed0c7612dd9f6bc98ace34`
+- **Validation:** CODE ONLY. No build, compile, test, lint, static analysis, migration execution, database check, runtime check, audit or verification was run.
+- **Exact next task:** Follow Section 67. Start with Parent Admin brand-presence and navigation copy: add default English `values/strings.xml` entries and Bengali `values-bn/strings.xml` entries, migrate touched Parent brand-presence/settings/navigation labels to resources, then proceed through other Parent feature Activities. Preserve scope-specific language behavior and avoid changing authentication, permission, route, business or financial logic.
