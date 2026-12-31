@@ -413,11 +413,13 @@ class OwnBusinessWorkspaceActivity : ScopedPreferencesActivity() {
             return
         }
         body.removeAllViews()
+        val showAuditHistory = AdminAccessPolicy.allows(authenticatedPrincipal(), AdminAction.MANAGE_SETTINGS)
         val view = OwnReportsView(this, object : OwnReportsView.Actions {
             override fun onBack() = showDashboard()
             override fun onLoad(fromDate: String, toDate: String) = reportsController.load(fromDate, toDate)
             override fun onExport(reason: String) = reportsController.export(reason)
-        })
+            override fun onLoadExportHistory() = reportsController.loadExportHistory()
+        }, showAuditHistory)
         reportsView = view
         body.addView(view, fill())
         notice.text = getString(R.string.own_notice_reports)
