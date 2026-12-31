@@ -12,6 +12,16 @@ data class OwnReportsExportAudit(
     val createdAt: String
 )
 
+data class OwnReportsExportDeliveryAudit(
+    val deliveryId: String,
+    val exportId: String,
+    val objectPath: String,
+    val contentSha256: String,
+    val actorId: String,
+    val createdAt: String,
+    val expiresAt: String
+)
+
 interface OwnReportsExportRepository {
     suspend fun createServerExport(
         requestId: String,
@@ -23,4 +33,5 @@ interface OwnReportsExportRepository {
     suspend fun createSignedDownload(exportId: String): String
 
     suspend fun fetchHistory(limit: Int): List<OwnReportsExportAudit>
+    suspend fun fetchDeliveryHistory(exportId: String, limit: Int): List<OwnReportsExportDeliveryAudit>
 }
