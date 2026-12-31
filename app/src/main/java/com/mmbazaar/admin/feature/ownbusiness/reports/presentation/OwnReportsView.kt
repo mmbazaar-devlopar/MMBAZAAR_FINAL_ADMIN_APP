@@ -29,6 +29,7 @@ class OwnReportsView(
         fun onLoad(fromDate: String, toDate: String)
         fun onExport(reason: String)
         fun onLoadExportHistory()
+        fun onShareExportLink(url: String)
     }
 
     private var fromDate = LocalDate.now().withDayOfMonth(1)
@@ -194,6 +195,12 @@ class OwnReportsView(
         body.addView(card(context.getString(R.string.own_reports_methodology_note)), spaced())
         state.exportError?.let { body.addView(card(context.getString(R.string.own_reports_export_error, it), warning = true), spaced()) }
         state.exportAuditId?.let { body.addView(card(context.getString(R.string.own_reports_export_audit_recorded, it)), spaced()) }
+        state.exportDownloadUrl?.let { url ->
+            body.addView(button(context.getString(R.string.own_reports_share_download_link)) {
+                actions.onShareExportLink(url)
+            }, spaced())
+            body.addView(text(context.getString(R.string.own_reports_signed_url_expiry), 11f), spaced())
+        }
         body.addView(button(
             if (state.exportLoading) context.getString(R.string.own_reports_export_loading)
             else context.getString(R.string.own_reports_export_csv)
