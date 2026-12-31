@@ -238,6 +238,39 @@ class SupabaseOwnCustomerRepository(
         }
     }
 
+    override suspend fun fetchCustomerExperienceReport(
+        fromDate: String,
+        toDate: String
+    ): OwnCustomerExperienceReport {
+        require(fromDate.isNotBlank() && toDate.isNotBlank())
+        val root = JSONObject(rpc(
+            "/rest/v1/rpc/admin_get_own_reports_customer_experience",
+            JSONObject().put("p_from_date", fromDate).put("p_to_date", toDate)
+        ))
+        val statusObject = root.optJSONObject("support_status_counts") ?: JSONObject()
+        val statusCounts = buildMap {
+            val keys = statusObject.keys()
+            while (keys.hasNext()) {
+                val key = keys.next()
+                put(key, statusObject.optInt(key))
+            }
+        }
+        val averageRating = if (root.isNull("average_approved_rating")) null else
+            java.math.BigDecimal.valueOf(root.optDouble("average_approved_rating"))
+                .setScale(2, java.math.RoundingMode.HALF_UP)
+        return OwnCustomerExperienceReport(
+            supportTicketCount = root.optInt("support_ticket_count"),
+            openSupportTicketCount = root.optInt("open_support_ticket_count"),
+            resolvedSupportTicketCount = root.optInt("resolved_support_ticket_count"),
+            overdueSupportTicketCount = root.optInt("overdue_support_ticket_count"),
+            supportStatusCounts = statusCounts,
+            feedbackCount = root.optInt("feedback_count"),
+            approvedFeedbackCount = root.optInt("approved_feedback_count"),
+            pendingFeedbackCount = root.optInt("pending_feedback_count"),
+            averageApprovedRating = averageRating
+        )
+    }
+
     override suspend fun escalateSupportTicket(id: String, reason: String) {
         rpc("/rest/v1/rpc/admin_escalate_own_support_ticket",
             JSONObject().put("p_ticket_id", id).put("p_reason", reason.trim()))
