@@ -434,6 +434,8 @@ class OwnBusinessWorkspaceActivity : ScopedPreferencesActivity() {
                 }
                 startActivityForResult(intent, REQUEST_OWN_PIM_CSV)
             }
+            override fun onConfirmCsvImportMapping(categoryId: String, mapping: Map<String, String>) =
+                productPimController.confirmCsvImportMapping(categoryId, mapping)
             override fun onApplyCsvImport(categoryId: String, mode: String) =
                 productPimController.applyCsvImport(categoryId, mode)
             override fun onOpenCsvImportJob(categoryId: String, jobId: String) =
@@ -1088,7 +1090,7 @@ class OwnBusinessWorkspaceActivity : ScopedPreferencesActivity() {
                     }
                     val categoryId = productPimController.state.value.selectedTemplateCategoryId
                         ?: throw IllegalStateException("Own product category নির্বাচন করা নেই।")
-                    productPimController.previewCsvImport(categoryId, bytes)
+                    productPimController.previewCsvImport(categoryId, bytes, uri.lastPathSegment ?: "Own-PIM-Import.csv")
                 } catch (failure: Exception) {
                     notice.text = failure.message ?: "CSV file পড়া যায়নি।"
                 }
