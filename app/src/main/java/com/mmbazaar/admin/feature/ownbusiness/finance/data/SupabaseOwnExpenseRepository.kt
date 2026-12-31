@@ -7,6 +7,9 @@ import com.mmbazaar.admin.feature.ownbusiness.finance.domain.OwnCustomerCollecti
 import com.mmbazaar.admin.feature.ownbusiness.finance.domain.OwnExpense
 import com.mmbazaar.admin.feature.ownbusiness.finance.domain.OwnExpenseCursor
 import com.mmbazaar.admin.feature.ownbusiness.finance.domain.OwnSupplierPayable
+import com.mmbazaar.admin.feature.ownbusiness.finance.domain.OwnSupplierPayableEvent
+import com.mmbazaar.admin.feature.ownbusiness.finance.domain.OwnSupplierPayablePaymentRequest
+import com.mmbazaar.admin.feature.ownbusiness.finance.domain.OwnSupplierPayableOutcomeUnknownException
 import com.mmbazaar.admin.feature.ownbusiness.finance.domain.OwnExpenseRepository
 import com.mmbazaar.admin.feature.ownbusiness.finance.domain.OwnCollectionOutcomeUnknownException
 import com.mmbazaar.admin.feature.ownbusiness.finance.domain.OwnDeliveryExpense
@@ -108,6 +111,80 @@ class SupabaseOwnExpenseRepository(
                     createdAt = row.optString("created_at")
                 ))
             }
+        }
+    }
+
+    override suspend fun fetchSupplierPayableDetail(id: String): OwnSupplierPayable {
+        require(id.isNotBlank())
+        val response = gateway.executeAuthenticated(
+            AuthenticatedSupabaseRequest(
+                method = "POST",
+                pathAndQuery = "/rest/v1/rpc/admin_get_own_supplier_payable_detail",
+                body = JSONObject().put("p_payable_id", id).toString()
+            )
+        )
+        requireSuccess(response.statusCode)
+        val row = JSONObject(response.body)
+        val eventsJson = row.optJSONArray("events") ?: JSONArray()
+        val events = buildList {
+            for (index in 0 until eventsJson.length()) {
+                val event = eventsJson.optJSONObject(index) ?: continue
+                val eventId = event.optString("id").trim()
+                if (eventId.isBlank()) continue
+                add(OwnSupplierPayableEvent(
+                    id = eventId, eventType = event.optString("event_type"),
+                    amount = decimal(event, "amount"), paymentChannel = event.optString("payment_channel"),
+                    externalReference = event.optString("external_reference"),
+                    reason = event.optString("reason"), actorId = event.optString("actor_id"),
+                    createdAt = event.optString("created_at")
+                ))
+            }
+        }
+        return OwnSupplierPayable(
+            id = row.optString("id"), invoiceNumber = row.optString("invoice_number_snapshot"),
+            vendorName = row.optString("vendor_name_snapshot"), amount = decimal(row, "amount"),
+            paidAmount = decimal(row, "paid_amount"), outstandingAmount = decimal(row, "outstanding_amount"),
+            dueDate = row.optString("due_date").takeIf(String::isNotBlank), status = row.optString("status"),
+            overdueDays = 0, createdAt = row.optString("created_at"), events = events
+        )
+    }
+
+    override suspend fun recordSupplierPayablePayment(request: OwnSupplierPayablePaymentRequest): String {
+        require(runCatching { java.util.UUID.fromString(request.requestId) }.isSuccess)
+        require(request.payableId.isNotBlank())
+        require(request.amount > BigDecimal.ZERO && request.amount.scale() <= 2)
+        require(request.paymentChannel in setOf("cash", "bank", "mobile_wallet", "card", "other"))
+        require(request.externalReference.length <= 200 && request.reason.length <= 2000)
+        try {
+            val response = gateway.executeAuthenticated(
+                AuthenticatedSupabaseRequest(
+                    method = "POST",
+                    pathAndQuery = "/rest/v1/rpc/admin_record_own_supplier_payable_payment",
+                    body = JSONObject()
+                        .put("p_request_id", request.requestId)
+                        .put("p_payable_id", request.payableId)
+                        .put("p_amount", request.amount.toPlainString())
+                        .put("p_payment_channel", request.paymentChannel)
+                        .put("p_external_reference", request.externalReference.trim())
+                        .put("p_reason", request.reason.trim())
+                        .toString()
+                )
+            )
+            if (response.statusCode !in 200..299) {
+                if (response.statusCode >= 500) throw OwnSupplierPayableOutcomeUnknownException(SupabaseHttpException(response.statusCode))
+                throw SupabaseHttpException(response.statusCode)
+            }
+            return response.body.trim().trim('"').also {
+                require(it.isNotBlank() && it != "null") { "Payment event receipt ID missing." }
+            }
+        } catch (cancelled: kotlinx.coroutines.CancellationException) {
+            throw cancelled
+        } catch (unknown: OwnSupplierPayableOutcomeUnknownException) {
+            throw unknown
+        } catch (failure: SupabaseHttpException) {
+            throw failure
+        } catch (failure: IOException) {
+            throw OwnSupplierPayableOutcomeUnknownException(failure)
         }
     }
 
