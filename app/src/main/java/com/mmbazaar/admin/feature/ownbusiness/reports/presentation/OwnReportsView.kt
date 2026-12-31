@@ -191,6 +191,7 @@ class OwnReportsView(
         body.addView(text(context.getString(R.string.own_reports_methodology), 17f, true), spaced())
         body.addView(card(context.getString(R.string.own_reports_methodology_note)), spaced())
         state.exportError?.let { body.addView(card(context.getString(R.string.own_reports_export_error, it), warning = true), spaced()) }
+        state.exportAuditId?.let { body.addView(card(context.getString(R.string.own_reports_export_audit_recorded, it)), spaced()) }
         body.addView(button(
             if (state.exportLoading) context.getString(R.string.own_reports_export_loading)
             else context.getString(R.string.own_reports_export_csv)
