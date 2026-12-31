@@ -114,7 +114,7 @@ begin
       failed_count:=failed_count+1;
       result_rows:=result_rows||jsonb_build_array(jsonb_build_object(
         'row_number',item.ordinality,'product_id',product_id_value,'status','failed',
-        'message',coalesce(preview_row->'errors'::text,'CSV preview validation failed')
+        'message',coalesce((preview_row->'errors')::text,'CSV preview validation failed')
       ));
       continue;
     end if;
