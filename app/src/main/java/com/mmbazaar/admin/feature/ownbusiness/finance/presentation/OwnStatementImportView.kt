@@ -20,6 +20,7 @@ import com.mmbazaar.admin.feature.ownbusiness.finance.domain.OwnStatementCollisi
 import com.mmbazaar.admin.feature.ownbusiness.finance.domain.OwnStatementEvidence
 import com.mmbazaar.admin.feature.ownbusiness.finance.domain.OwnStatementEvidenceRetentionPolicy
 import com.mmbazaar.admin.feature.ownbusiness.finance.domain.OwnStatementDispute
+import com.mmbazaar.admin.feature.ownbusiness.finance.domain.OwnStatementDisputeQueueItem
 import com.mmbazaar.admin.feature.ownbusiness.finance.domain.OwnSettlementAllocationRequest
 import java.text.NumberFormat
 import java.util.Locale
@@ -50,6 +51,10 @@ class OwnStatementImportView(
         fun createDispute(importId: String, statementRowId: String, collectionId: String?, disputeType: String, subject: String, description: String)
         fun updateDispute(dispute: OwnStatementDispute, newStatus: String, reason: String)
         fun attachDisputeEvidence(dispute: OwnStatementDispute, evidence: OwnStatementEvidence, note: String)
+        fun loadDisputeQueue(query: String, status: String, disputeType: String, priority: String, slaFilter: String)
+        fun loadMoreDisputeQueue()
+        fun loadDisputeWorkflow(disputeId: String)
+        fun updateDisputeWorkflow(item: OwnStatementDisputeQueueItem, assignToMe: Boolean, priority: String?, slaDueAt: String?, setSla: Boolean, escalate: Boolean, reason: String)
         fun recordSettlement(channel: String, provider: String, batchReference: String, fee: String, actualReceived: String, reason: String, items: List<OwnSettlementAllocationRequest>)
     }
 
@@ -88,6 +93,12 @@ class OwnStatementImportView(
     private val retentionStatus = text("Retention policy এখনো load হয়নি।", 12f, MUTED)
     private val retentionEvents = LinearLayout(context).apply { orientation = LinearLayout.VERTICAL }
     private val disputeRows = LinearLayout(context).apply { orientation = LinearLayout.VERTICAL }
+    private val disputeQueueRows = LinearLayout(context).apply { orientation = LinearLayout.VERTICAL }
+    private val disputeQueueSearch = input("Subject, description, dispute ID, import ID বা row ID")
+    private val disputeQueueStatus = Spinner(context).apply { adapter = ArrayAdapter(context, android.R.layout.simple_spinner_dropdown_item, listOf("all", "open", "under_review", "resolved", "rejected")) }
+    private val disputeQueueType = Spinner(context).apply { adapter = ArrayAdapter(context, android.R.layout.simple_spinner_dropdown_item, listOf("all", "duplicate_reference", "amount_mismatch", "missing_collection", "unrecognized_transaction", "fee_variance", "chargeback", "other")) }
+    private val disputeQueuePriority = Spinner(context).apply { adapter = ArrayAdapter(context, android.R.layout.simple_spinner_dropdown_item, listOf("all", "low", "normal", "high", "urgent")) }
+    private val disputeQueueSla = Spinner(context).apply { adapter = ArrayAdapter(context, android.R.layout.simple_spinner_dropdown_item, listOf("all", "due", "overdue", "no_target")) }
     private var latestDisputes: List<OwnStatementDispute> = emptyList()
     private var selectedDisputeId: String? = null
     private var selectedEvidenceBytes: ByteArray? = null
@@ -188,9 +199,25 @@ class OwnStatementImportView(
         }, spaced())
         body.addView(button("Retention policy refresh") { actions.loadRetentionPolicy() }, spaced())
         body.addView(retentionEvents, spaced())
-        body.addView(text("Statement disputes / chargeback cases", 18f, INK, true), spaced())
+        body.addView(text("Statement dispute / chargeback work queue", 18f, INK, true), spaced())
+        body.addView(disputeQueueSearch, spaced())
+        body.addView(disputeQueueStatus, spaced())
+        body.addView(disputeQueueType, spaced())
+        body.addView(disputeQueuePriority, spaced())
+        body.addView(disputeQueueSla, spaced())
+        body.addView(button("Dispute queue খুঁজুন / refresh") {
+            actions.loadDisputeQueue(
+                disputeQueueSearch.text.toString(), disputeQueueStatus.selectedItem.toString(),
+                disputeQueueType.selectedItem.toString(), disputeQueuePriority.selectedItem.toString(),
+                disputeQueueSla.selectedItem.toString()
+            )
+        }, spaced())
+        body.addView(disputeQueueRows, spaced())
+        body.addView(button("আরও dispute cases") { actions.loadMoreDisputeQueue() }, spaced())
+        body.addView(text("Selected import-এর dispute detail / evidence", 18f, INK, true), spaced())
         body.addView(disputeRows, spaced())
         addView(body)
+        actions.loadDisputeQueue("", "all", "all", "all", "all")
     }
 
     fun setSelectedEvidenceFile(bytes: ByteArray, fileName: String, mimeType: String) {
@@ -225,6 +252,7 @@ class OwnStatementImportView(
         renderHistory(state.statementHistory, state.statementHistoryLoading, state.statementHistoryError, state.statementHistoryHasMore)
         renderCollisionGroup(state.statementCollisionGroup, state.statementCollisionLoading, state.statementCollisionError)
         renderDisputes(state.statementDisputes, state.statementDisputesLoading, state.statementDisputesSaving, state.statementDisputesError)
+        renderDisputeQueue(state)
         renderEvidence(state.statementEvidence, state.statementEvidenceLoading, state.statementEvidenceUploading, state.statementEvidenceSaving, state.statementEvidenceError)
         renderRetentionPolicy(state.statementEvidenceRetentionPolicy, state.statementEvidenceRetentionLoading, state.statementEvidenceRetentionSaving, state.statementEvidenceRetentionError)
     }
@@ -367,6 +395,92 @@ class OwnStatementImportView(
             }
         }
         dialog.show()
+    }
+
+    private fun renderDisputeQueue(state: OwnFinanceState) {
+        disputeQueueRows.removeAllViews()
+        if (state.statementDisputeQueueLoading) disputeQueueRows.addView(text("Dispute queue লোড হচ্ছে…", 12f, MUTED), spaced())
+        state.statementDisputeQueueError?.let { disputeQueueRows.addView(text(it, 12f, DANGER), spaced()) }
+        if (state.statementDisputeQueueRows.isEmpty() && !state.statementDisputeQueueLoading) {
+            disputeQueueRows.addView(text("এই filter-এ dispute case নেই।", 11f, MUTED), spaced())
+        }
+        state.statementDisputeQueueRows.forEach { item ->
+            val card = LinearLayout(context).apply {
+                orientation = LinearLayout.VERTICAL
+                setPadding(dp(12), dp(10), dp(12), dp(10))
+                background = android.graphics.drawable.GradientDrawable().apply {
+                    setColor(Color.WHITE)
+                    cornerRadius = dp(12).toFloat()
+                    setStroke(dp(1), AdminDesignTokens.light.border)
+                }
+            }
+            card.addView(text("\${item.subject} • \${item.status}", 14f, INK, true))
+            card.addView(text(
+                "\${item.disputeType} • \${item.openedAt}\nPriority: \${item.priority} • Assignee: \${item.assigneeId?.takeLast(8) ?: "Unassigned"}\nSLA: \${item.slaDueAt ?: "Not set"} • Escalation L\${item.escalationLevel} • v\${item.version}\n\${item.description}",
+                11f, MUTED
+            ))
+            card.addView(button("Import / case detail খুলুন") {
+                actions.loadImport(item.importId)
+                actions.loadDisputeWorkflow(item.disputeId)
+            })
+            val active = item.status in setOf("open", "under_review")
+            if (active) {
+                card.addView(button("Assign to me") {
+                    promptReason("Assign dispute to me", 3) {
+                        actions.updateDisputeWorkflow(item, true, null, null, false, false, it)
+                    }
+                })
+                card.addView(button("Priority পরিবর্তন") {
+                    val priorities = arrayOf("low", "normal", "high", "urgent")
+                    AlertDialog.Builder(context).setTitle("Dispute priority")
+                        .setItems(priorities) { _, index ->
+                            promptReason("Priority reason", 3) {
+                                actions.updateDisputeWorkflow(item, false, priorities[index], null, false, false, it)
+                            }
+                        }.setNegativeButton("বাতিল", null).show()
+                })
+                card.addView(button("SLA due target সেট করুন") {
+                    val due = EditText(context).apply { hint = "2026-12-31T18:30:00+06:00" }
+                    val reason = EditText(context).apply { hint = "SLA target reason" }
+                    val form = LinearLayout(context).apply { orientation = LinearLayout.VERTICAL; addView(due); addView(reason) }
+                    val dialog = AlertDialog.Builder(context).setTitle("Dispute SLA target").setView(form)
+                        .setNegativeButton("বাতিল", null).setPositiveButton("Save", null).create()
+                    dialog.setOnShowListener {
+                        dialog.getButton(AlertDialog.BUTTON_POSITIVE).setOnClickListener {
+                            if (due.text.toString().isBlank() || reason.text.toString().trim().length !in 3..500) {
+                                reason.error = "Due timestamp ও ৩–৫০০ অক্ষরের reason দিন।"
+                            } else {
+                                actions.updateDisputeWorkflow(item, false, null, due.text.toString().trim(), true, false, reason.text.toString().trim())
+                                dialog.dismiss()
+                            }
+                        }
+                    }
+                    dialog.show()
+                })
+                card.addView(button("Manual escalation") {
+                    promptReason("Escalate dispute", 3) {
+                        actions.updateDisputeWorkflow(item, false, null, null, false, true, it)
+                    }
+                })
+            }
+            if (state.statementDisputeWorkflowLoadingId == item.disputeId) {
+                card.addView(text("Workflow history লোড হচ্ছে…", 10f, MUTED))
+            }
+            state.statementDisputeWorkflowErrors[item.disputeId]?.let { card.addView(text(it, 10f, DANGER)) }
+            state.statementDisputeWorkflows[item.disputeId]?.events?.forEach { event ->
+                card.addView(text(
+                    "\${event.eventType} • \${event.createdAt} • \${event.reason}",
+                    10f, MUTED
+                ))
+            }
+            disputeQueueRows.addView(card, spaced())
+        }
+        if (state.statementDisputeQueueHasMore) {
+            disputeQueueRows.addView(text(
+                "Showing \${state.statementDisputeQueueRows.size} of \${state.statementDisputeQueueTotalCount} cases",
+                10f, MUTED
+            ), spaced())
+        }
     }
 
     private fun renderDisputes(
