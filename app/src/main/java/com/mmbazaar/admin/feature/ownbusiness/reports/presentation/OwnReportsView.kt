@@ -11,7 +11,6 @@ import android.widget.ScrollView
 import android.widget.TextView
 import com.mmbazaar.admin.R
 import com.mmbazaar.admin.feature.ownbusiness.reports.domain.OwnReportsSnapshot
-import java.math.BigDecimal
 import java.text.NumberFormat
 import java.time.LocalDate
 import java.util.Locale
@@ -28,6 +27,7 @@ class OwnReportsView(
 
     private var fromDate = LocalDate.now().withDayOfMonth(1)
     private var toDate = LocalDate.now()
+    private var invalidPeriod = false
     private val body = LinearLayout(context).apply {
         orientation = VERTICAL
         setPadding(dp(16), dp(12), dp(16), dp(24))
@@ -42,7 +42,7 @@ class OwnReportsView(
         addView(ScrollView(context).apply { addView(body) }, LayoutParams(-1, -1))
     }
 
-    fun loadInitial() = actions.onLoad(fromDate.toString(), toDate.toString())
+    fun loadInitial() = requestLoad()
 
     fun render(state: OwnReportsState) {
         body.removeAllViews()
@@ -57,27 +57,20 @@ class OwnReportsView(
         dateRow.addView(button(context.getString(R.string.own_reports_choose_from)) {
             chooseDate(fromDate) { selected ->
                 fromDate = selected
-                render(state)
-                actions.onLoad(fromDate.toString(), toDate.toString())
+                requestLoad(state)
             }
         }, LayoutParams(0, dp(48), 1f).apply { marginEnd = dp(6) })
         dateRow.addView(button(context.getString(R.string.own_reports_choose_to)) {
             chooseDate(toDate) { selected ->
                 toDate = selected
-                render(state)
-                actions.onLoad(fromDate.toString(), toDate.toString())
+                requestLoad(state)
             }
         }, LayoutParams(0, dp(48), 1f).apply { marginStart = dp(6) })
         body.addView(dateRow, spaced())
         body.addView(text(context.getString(R.string.own_reports_from, fromDate), 12f), spaced(2))
         body.addView(text(context.getString(R.string.own_reports_to, toDate), 12f), spaced())
-        body.addView(button(context.getString(R.string.own_reports_refresh)) {
-            if (fromDate.isAfter(toDate)) {
-                body.addView(text(context.getString(R.string.own_reports_invalid_period), 12f, true), spaced())
-            } else {
-                actions.onLoad(fromDate.toString(), toDate.toString())
-            }
-        }, spaced())
+        body.addView(button(context.getString(R.string.own_reports_refresh)) { requestLoad(state) }, spaced())
+        if (invalidPeriod) body.addView(text(context.getString(R.string.own_reports_invalid_period), 12f, true), spaced())
 
         state.error?.let { body.addView(card(context.getString(R.string.own_reports_error, it), warning = true), spaced()) }
         if (state.loading) {
@@ -135,6 +128,15 @@ class OwnReportsView(
 
     private fun metric(value: String) {
         body.addView(card(value), spaced(4))
+    }
+
+    private fun requestLoad(state: OwnReportsState? = null) {
+        invalidPeriod = fromDate.isAfter(toDate)
+        if (invalidPeriod) {
+            state?.let(::render)
+            return
+        }
+        actions.onLoad(fromDate.toString(), toDate.toString())
     }
 
     private fun chooseDate(current: LocalDate, onSelected: (LocalDate) -> Unit) {
