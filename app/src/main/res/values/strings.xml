@@ -2332,4 +2332,8 @@ Actor: %4$s</string>
 
     <string name="own_procurement_ui_payable_created_by">Created by: %1$s</string>
     <string name="own_procurement_ui_payable_updated_at">Last updated: %1$s</string>
+    <string name="own_procurement_ui_payable_reconciliation_title">Recorded payment reconciliation</string>
+    <string name="own_procurement_ui_payable_reconciliation_summary">Recorded payment events: ৳ %1$s across %2$d event(s)</string>
+    <string name="own_procurement_ui_payable_reconciled">Recorded payment events match the stored paid balance.</string>
+    <string name="own_procurement_ui_payable_reconciliation_mismatch">Payment event mismatch. Stored paid balance minus event total: ৳ %1$s</string>
 </resources>
