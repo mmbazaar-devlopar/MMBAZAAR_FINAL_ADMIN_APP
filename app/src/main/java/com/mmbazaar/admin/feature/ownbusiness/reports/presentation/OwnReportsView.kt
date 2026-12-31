@@ -137,6 +137,20 @@ class OwnReportsView(
             body.addView(text(context.getString(R.string.own_reports_refund_status_row, status.replace('_', ' '), count), 13f), spaced(2))
         }
 
+        body.addView(text(context.getString(R.string.own_reports_returns_title), 17f, true), spaced())
+        metric(context.getString(R.string.own_reports_return_count, snapshot.returnCount))
+        metric(context.getString(R.string.own_reports_return_items, snapshot.returnItemCount))
+        metric(context.getString(R.string.own_reports_returned_units, snapshot.returnedUnits))
+        metric(context.getString(R.string.own_reports_pending_qc_units, snapshot.pendingQcUnitsForPeriodReturns))
+        metric(context.getString(R.string.own_reports_qc_items, snapshot.qcItemCount))
+        metric(context.getString(R.string.own_reports_accepted_qc_units, snapshot.acceptedQcUnits))
+        metric(context.getString(R.string.own_reports_rejected_qc_units, snapshot.rejectedQcUnits))
+        metric(context.getString(R.string.own_reports_actual_refund_count, snapshot.refundCount))
+        metric(context.getString(R.string.own_reports_actual_refund_amount, money.format(snapshot.actualRefundAmount)))
+        metric(context.getString(R.string.own_reports_return_restock_receipts, snapshot.customerReturnRestockReceiptCount))
+        metric(context.getString(R.string.own_reports_return_restock_units, snapshot.customerReturnRestockedUnits))
+        body.addView(text(context.getString(R.string.own_reports_returns_note), 11f), spaced())
+
         body.addView(text(context.getString(R.string.own_reports_stock_activity_title), 17f, true), spaced())
         body.addView(text(
             snapshot.averageDaysSinceLastMovement?.let {
