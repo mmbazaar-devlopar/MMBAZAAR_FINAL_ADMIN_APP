@@ -2082,4 +2082,5 @@ SLA: %5$s • Escalation L%6$d • সংস্করণ %7$d
     <string name="own_reports_export_history_entry">%1$s • %2$s থেকে %3$s • CSV row %4$d • actor …%5$s • %6$s</string>
     <string name="own_reports_export_history_reason">কারণ: %1$s</string>
     <string name="own_reports_export_history_hash">SHA-256 prefix: %1$s</string>
+    <string name="own_reports_server_export_note">CSV server-এ bounded, PII-free core ledger projection থেকে তৈরি ও SHA-256 hash করা হয়। Current stock movement inactivity proxy screen-এ দেখানো হলেও server export-এ নেই।</string>
 </resources>
