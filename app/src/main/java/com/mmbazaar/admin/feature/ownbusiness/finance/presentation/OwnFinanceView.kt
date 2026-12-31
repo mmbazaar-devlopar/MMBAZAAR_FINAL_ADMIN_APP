@@ -496,14 +496,14 @@ class OwnFinanceView(context: Context, private val actions: Actions) : ScrollVie
             .setTitle(context.getString(R.string.own_finance_ui_drawer_open_title))
             .setMessage(context.getString(R.string.own_finance_ui_drawer_open_message))
             .setView(fields)
-            .setNegativeButton("বাতিল", null)
+            .setNegativeButton(context.getString(R.string.common_cancel), null)
             .setPositiveButton(context.getString(R.string.own_finance_ui_open_drawer_confirm)) { _, _ ->
                 val amount = runCatching { java.math.BigDecimal(opening.text.toString().trim()) }.getOrNull()
                 if (date.text.toString().trim().matches(Regex("\\d{4}-\\d{2}-\\d{2}")) &&
                     amount != null && amount >= java.math.BigDecimal.ZERO && amount.scale() <= 2
                 ) actions.openCashDrawer(date.text.toString().trim(), amount.toPlainString(), note.text.toString())
                 else AlertDialog.Builder(context).setMessage(context.getString(R.string.own_finance_ui_drawer_open_validation))
-                    .setPositiveButton("ঠিক আছে", null).show()
+                    .setPositiveButton(context.getString(R.string.common_ok), null).show()
             }
             .show()
     }
@@ -523,7 +523,7 @@ class OwnFinanceView(context: Context, private val actions: Actions) : ScrollVie
             .setTitle(context.getString(if (eventType == "cash_in") R.string.own_finance_cash_in_title else R.string.own_finance_cash_out_title))
             .setMessage(context.getString(R.string.own_finance_cash_movement_message))
             .setView(form)
-            .setNegativeButton("বাতিল", null)
+            .setNegativeButton(context.getString(R.string.common_cancel), null)
             .setPositiveButton(context.getString(R.string.own_finance_ui_cash_record), null)
             .create()
         dialog.setOnShowListener {
@@ -555,14 +555,14 @@ class OwnFinanceView(context: Context, private val actions: Actions) : ScrollVie
             .setTitle(context.getString(R.string.own_finance_ui_drawer_close_title))
             .setMessage(context.getString(R.string.own_finance_ui_drawer_close_message))
             .setView(fields)
-            .setNegativeButton("বাতিল", null)
+            .setNegativeButton(context.getString(R.string.common_cancel), null)
             .setPositiveButton(context.getString(R.string.own_finance_ui_close_drawer_confirm)) { _, _ ->
                 val amount = runCatching { java.math.BigDecimal(counted.text.toString().trim()) }.getOrNull()
                 if (amount != null && amount >= java.math.BigDecimal.ZERO && amount.scale() <= 2) {
                     actions.closeCashDrawer(amount.toPlainString(), reason.text.toString())
                 } else AlertDialog.Builder(context)
                     .setMessage(context.getString(R.string.own_finance_ui_counted_cash_validation))
-                    .setPositiveButton("ঠিক আছে", null).show()
+                    .setPositiveButton(context.getString(R.string.common_ok), null).show()
             }
             .show()
     }
@@ -571,7 +571,7 @@ class OwnFinanceView(context: Context, private val actions: Actions) : ScrollVie
         val amount = inputField(context.getString(R.string.own_finance_ui_supplier_paid_amount_hint, payable.outstandingAmount.toPlainString()), InputType.TYPE_CLASS_NUMBER or InputType.TYPE_NUMBER_FLAG_DECIMAL)
         val channels = listOf("cash", "bank", "mobile_wallet", "card", "other")
         val channel = android.widget.Spinner(context).apply {
-            adapter = android.widget.ArrayAdapter(context, android.R.layout.simple_spinner_dropdown_item, channels)
+            adapter = android.widget.ArrayAdapter(context, android.R.layout.simple_spinner_dropdown_item, channels.map { paymentChannelLabel(it) })
         }
         val reference = inputField(context.getString(R.string.own_finance_ui_supplier_payment_reference_hint))
         val reason = inputField(context.getString(R.string.own_finance_ui_supplier_payment_reason_hint))
@@ -585,10 +585,10 @@ class OwnFinanceView(context: Context, private val actions: Actions) : ScrollVie
             addView(reason, spaced())
         }
         AlertDialog.Builder(context).setTitle(context.getString(R.string.own_finance_ui_supplier_payment_title))
-            .setView(fields).setNegativeButton("বাতিল", null)
+            .setView(fields).setNegativeButton(context.getString(R.string.common_cancel), null)
             .setPositiveButton(context.getString(R.string.own_finance_ui_supplier_payment_save)) { _, _ ->
                 actions.recordSupplierPayablePayment(
-                    payable.id, amount.text.toString(), channel.selectedItem?.toString().orEmpty(),
+                    payable.id, amount.text.toString(), channels.getOrElse(channel.selectedItemPosition) { channels.first() },
                     reference.text.toString(), reason.text.toString()
                 )
             }.show()
@@ -600,7 +600,7 @@ class OwnFinanceView(context: Context, private val actions: Actions) : ScrollVie
         val method = inputField(context.getString(R.string.own_finance_ui_collection_method_hint))
         val channels = listOf("cash", "cod_cash", "cod_courier", "bank", "mobile_wallet", "card", "other")
         val channel = android.widget.Spinner(context).apply {
-            adapter = android.widget.ArrayAdapter(context, android.R.layout.simple_spinner_dropdown_item, channels)
+            adapter = android.widget.ArrayAdapter(context, android.R.layout.simple_spinner_dropdown_item, channels.map { paymentChannelLabel(it) })
         }
         val reference = inputField(context.getString(R.string.own_finance_ui_transaction_ref_optional))
         val note = inputField(context.getString(R.string.own_finance_ui_note_optional))
@@ -613,7 +613,7 @@ class OwnFinanceView(context: Context, private val actions: Actions) : ScrollVie
         val dialog = AlertDialog.Builder(context)
             .setTitle(context.getString(R.string.own_finance_ui_collection_title))
             .setView(fields)
-            .setNegativeButton("বাতিল", null)
+            .setNegativeButton(context.getString(R.string.common_cancel), null)
             .setPositiveButton(context.getString(R.string.common_save), null)
             .create()
         dialog.setOnShowListener {
@@ -629,7 +629,7 @@ class OwnFinanceView(context: Context, private val actions: Actions) : ScrollVie
                         AlertDialog.Builder(context)
                             .setTitle(context.getString(R.string.own_finance_ui_collection_confirm_title))
                             .setMessage(context.getString(R.string.own_finance_ui_collection_confirm_message, cleanOrder, parsed.toPlainString(), cleanMethod))
-                            .setNegativeButton("ফিরে যান", null)
+                            .setNegativeButton(context.getString(R.string.own_finance_ui_back_action), null)
                             .setPositiveButton(context.getString(R.string.own_finance_ui_confirm_save)) { _, _ ->
                                 actions.recordCollection(cleanOrder, parsed.toPlainString(), cleanMethod, channels.getOrElse(channel.selectedItemPosition) { channels.first() }, reference.text.toString(), note.text.toString())
                                 dialog.dismiss()
@@ -655,7 +655,7 @@ class OwnFinanceView(context: Context, private val actions: Actions) : ScrollVie
             addView(label(context.getString(R.string.own_finance_ui_delivery_cost_policy), 12f, MUTED), spaced())
         }
         val dialog = AlertDialog.Builder(context).setTitle(context.getString(R.string.own_finance_ui_delivery_cost_title))
-            .setView(fields).setNegativeButton("বাতিল", null).setPositiveButton("সংরক্ষণ", null).create()
+            .setView(fields).setNegativeButton(context.getString(R.string.common_cancel), null).setPositiveButton(context.getString(R.string.common_save), null).create()
         dialog.setOnShowListener {
             dialog.getButton(AlertDialog.BUTTON_POSITIVE).setOnClickListener {
                 val cleanOrder = orderId.text.toString().trim()
@@ -665,7 +665,7 @@ class OwnFinanceView(context: Context, private val actions: Actions) : ScrollVie
                     parsed == null || parsed <= java.math.BigDecimal.ZERO || parsed.scale() > 2 -> amount.error = context.getString(R.string.own_finance_ui_positive_amount_validation)
                     else -> AlertDialog.Builder(context).setTitle(context.getString(R.string.own_finance_ui_delivery_cost_confirm_title))
                         .setMessage(context.getString(R.string.own_finance_ui_delivery_cost_confirm_message, cleanOrder, parsed.toPlainString()))
-                        .setNegativeButton("ফিরে যান", null)
+                        .setNegativeButton(context.getString(R.string.own_finance_ui_back_action), null)
                         .setPositiveButton(context.getString(R.string.own_finance_ui_confirm_save)) { _, _ ->
                             actions.recordDeliveryExpense(cleanOrder, parsed.toPlainString(), provider.text.toString(), tracking.text.toString(), note.text.toString())
                             dialog.dismiss()
@@ -769,7 +769,7 @@ class OwnFinanceView(context: Context, private val actions: Actions) : ScrollVie
         }
         val amount = EditText(context).apply { hint = context.getString(R.string.own_finance_ui_expense_amount_hint); inputType = InputType.TYPE_CLASS_NUMBER or InputType.TYPE_NUMBER_FLAG_DECIMAL; setSingleLine(true) }
         val fields = LinearLayout(context).apply { orientation = LinearLayout.VERTICAL; setPadding(dp(20), dp(8), dp(20), dp(4)); addView(title, spaced()); addView(amount, spaced()) }
-        val dialog = AlertDialog.Builder(context).setTitle(context.getString(R.string.own_finance_ui_expense_dialog_title)).setView(fields).setNegativeButton("বাতিল", null).setPositiveButton("সংরক্ষণ", null).create()
+        val dialog = AlertDialog.Builder(context).setTitle(context.getString(R.string.own_finance_ui_expense_dialog_title)).setView(fields).setNegativeButton(context.getString(R.string.common_cancel), null).setPositiveButton(context.getString(R.string.common_save), null).create()
         dialog.setOnShowListener {
             dialog.getButton(AlertDialog.BUTTON_POSITIVE).setOnClickListener {
                 val cleanTitle = title.text.toString().trim()
