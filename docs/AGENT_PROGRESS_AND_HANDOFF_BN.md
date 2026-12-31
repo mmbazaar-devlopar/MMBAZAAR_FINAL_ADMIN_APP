@@ -5368,3 +5368,44 @@ Build/test/compile/lint/audit/check/verification/runtime execution নিষি�
 - **Blockers / approvals:** No blocker. Badge refresh is on workspace resume and acknowledgement, not a real-time subscription.
 - **Next single task:** Add a bounded in-app alert search/filter by date and run status, and preserve the current critical/open filter when returning from cleanup run details.
 - **Validation:** No build, compile, test, lint, audit, check, verification, CI/workflow or runtime execution was performed.
+
+ 
+## 173. Own Reports critical alert navigation and severity badge
+ 
+- **Updated at:** 2026-12-31 23:52 +06:00 (Asia/Dhaka)
+- **Status:** CODE_WRITTEN_NOT_TESTED
+- **Phase/Epic:** Own Business / Navigation / Cleanup Alert Awareness.
+- **Implemented on current main branch:**
+  - Own Reports navigation badge uses server-derived unacknowledged alert count and changes to the critical semantic color when critical alerts are open.
+  - Added a separate critical-alert navigation entry with critical count and direct navigation to Own Reports.
+  - Critical entry opens the report screen, focuses cleanup triage and requests the server-side open + critical alert filter.
+  - Alert acknowledgement refreshes the triage aggregate while retaining the last known badge aggregate if the optional refresh fails.
+  - This records the current main-branch implementation discovered during resume; no duplicate implementation was added.
+- **Changed files already present on main:** OwnBusinessWorkspaceActivity.kt, OwnReportsController.kt, values/strings.xml, values-bn/strings.xml.
+- **UI/UX status:** CODE_WRITTEN_NOT_TESTED. Critical badge and deep-link behavior are implemented in source; no visual/runtime verification performed.
+- **Blockers:** None.
+- **Next task:** Localize Own Reports cleanup worker health status, alert severity/type, and cleanup run status/source labels using the authoritative English/Bengali resources.
+- **Validation:** No build, compile, test, lint, audit, check, verification, CI/workflow or runtime execution was performed.
+
+ 
+## 174. Own Reports cleanup operational state localization
+ 
+- **Updated at:** 2026-12-31 23:52 +06:00 (Asia/Dhaka)
+- **Status:** CODE_WRITTEN_NOT_TESTED
+- **Phase/Epic:** Own Business / Reports & Analytics / Cleanup Alert Triage UI.
+- **Implemented in this batch:**
+  - Replaced raw cleanup worker health codes with localized healthy, stale, failed, never-run and unknown labels.
+  - Replaced raw cleanup alert severity and alert-type codes with localized critical/warning and failed/stale labels.
+  - Replaced raw cleanup run status and source codes with localized completed/failed and scheduled/service-role labels.
+  - Added English and Bengali string resources with safe unknown-code fallbacks, preserving the raw unknown value for operational diagnosis.
+  - Preserved server-owned enum values, filtering behavior, alert severity logic, immutable event records and Own-only navigation scope.
+- **Changed files:**
+  - `app/src/main/java/com/mmbazaar/admin/feature/ownbusiness/reports/presentation/OwnReportsView.kt`
+  - `app/src/main/res/values/strings.xml`
+  - `app/src/main/res/values-bn/strings.xml`
+  - `docs/AGENT_PROGRESS_AND_HANDOFF_BN.md`
+- **Commit SHAs:** pending
+- **UI/UX status:** PARTIAL_UI_UX. Cleanup operational codes are localized; JSON diagnostic details and remaining Own Reports screen copy still require localization and broader UI state coverage.
+- **Blockers:** None.
+- **Next single task:** Localize structured cleanup alert diagnostic details (reason, pending object count, error code/message, last completion time) instead of displaying raw JSON in the alert card, while retaining a bounded raw diagnostic fallback for unknown fields.
+- **Validation:** No build, compile, test, lint, audit, check, verification, CI/workflow or runtime execution was performed.
