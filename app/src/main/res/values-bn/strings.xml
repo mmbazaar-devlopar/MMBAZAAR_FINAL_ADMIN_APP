@@ -690,6 +690,12 @@
     <string name="own_orders_delivery_exception_load_more">আরও ডেলিভারি ব্যতিক্রম দেখুন</string>
     <string name="own_order_pod_evidence_title">ব্যক্তিগত POD প্রমাণ সংযুক্তি</string>
     <string name="own_order_pod_evidence_download">ব্যক্তিগত সংযুক্তি ডাউনলোড</string>
+    <string name="own_order_pod_evidence_preview">সংযুক্তি প্রিভিউ</string>
+    <string name="own_order_pod_evidence_image_preview_title">ছবির প্রিভিউ: %1$s</string>
+    <string name="own_order_pod_evidence_pdf_preview_title">PDF-এর প্রথম পৃষ্ঠা: %1$s</string>
+    <string name="own_order_pod_evidence_preview_too_large">৮ MB-এর বেশি ব্যক্তিগত সংযুক্তির প্রিভিউ দেখানো যাবে না। দেখতে ফাইলটি ডাউনলোড করুন।</string>
+    <string name="own_order_pod_evidence_preview_unsupported">শুধু JPEG, PNG, WebP ও PDF সংযুক্তির প্রিভিউ সমর্থিত।</string>
+    <string name="own_order_pod_evidence_preview_failed">এই সংযুক্তির প্রিভিউ তৈরি করা যায়নি।</string>
     <string name="own_order_pod_evidence_loading">প্রমাণের তথ্য লোড হচ্ছে…</string>
     <string name="own_order_pod_evidence_empty">এই অর্ডারে কোনো ব্যক্তিগত প্রমাণ সংযুক্ত নেই। ডেলিভারি নিশ্চিত করার আগে অর্ডারের প্রমাণ আপলোড করুন।</string>
     <string name="own_order_pod_evidence_item_format">%1$s • %2$s • %3$d bytes\nসংযুক্তি ID: %4$s</string>
