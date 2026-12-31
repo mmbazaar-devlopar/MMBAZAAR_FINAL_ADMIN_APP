@@ -2108,4 +2108,9 @@ SLA: %5$s • Escalation L%6$d • সংস্করণ %7$d
     <string name="own_reports_cleanup_worker_success">সর্বশেষ সফল: %1$s</string>
     <string name="own_reports_cleanup_worker_failure">সর্বশেষ ব্যর্থতা: %1$s</string>
     <string name="own_reports_cleanup_worker_error">সর্বশেষ error (%1$s): %2$s</string>
+    <string name="own_reports_cleanup_alerts_title">Cleanup worker alert (শুধু admin)</string>
+    <string name="own_reports_cleanup_alerts_load">Cleanup alert লোড করুন</string>
+    <string name="own_reports_cleanup_alerts_loading">Immutable cleanup alert লোড হচ্ছে…</string>
+    <string name="own_reports_cleanup_alerts_empty">কোনো cleanup worker alert রেকর্ড হয়নি।</string>
+    <string name="own_reports_cleanup_alert_entry">%1$s • %2$s • run %3$s • %4$s • details %5$s</string>
 </resources>
