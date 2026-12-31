@@ -1008,4 +1008,18 @@
     <string name="own_order_detail_release_reason_hint">Reservation release reason</string>
     <string name="own_order_detail_release_reason_title">Release reservation</string>
     <string name="own_order_detail_shipment_assignment_save">Save shipment assignment</string>
+    <string name="own_order_detail_label_reserved">Reserved</string>
+    <string name="own_order_detail_label_available">Available</string>
+    <string name="own_order_detail_label_already_recovered">Already recovered</string>
+    <string name="own_order_detail_label_outstanding">Outstanding</string>
+    <string name="own_order_detail_label_original_unit_cost">Original unit cost snapshot</string>
+    <string name="own_order_detail_label_receipt">Receipt</string>
+    <string name="own_order_detail_label_received_accepted_rejected">Received %1$d • Accepted %2$d • Rejected %3$d</string>
+    <string name="own_order_detail_label_attempt_number">Attempt #%1$d</string>
+    <string name="own_order_detail_label_return_number">Return #%1$s</string>
+    <string name="own_order_detail_label_collection_number">Collection #%1$s</string>
+    <string name="own_order_detail_label_method_channel_received">Method / channel / received</string>
+    <string name="own_order_detail_return_item_quantity_hint">%1$s • returned quantity (remaining %2$d)</string>
+    <string name="own_order_detail_accepted_item_quantity_hint">%1$s • accepted quantity</string>
+    <string name="own_order_detail_rejected_item_quantity_hint">Rejected quantity (returned %1$d)</string>
 </resources>
