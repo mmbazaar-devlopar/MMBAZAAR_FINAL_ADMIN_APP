@@ -3448,3 +3448,41 @@ Build/test/compile/lint/audit/check/verification/runtime execution নিষি�
 - **Blockers / approvals:** None for current code contracts. Completeness triggers currently refresh affected Own products synchronously; very large category template updates may increase transaction duration. A queued/background recompute strategy is recommended before very large catalogues. No production database operation was performed.
 - **Next single task:** Implement Own PIM bulk remediation and scalable completeness recomputation: create an idempotent background recompute queue, worker claim/lease/retry flow, bulk attribute value save with per-product conflict reporting, and category-level completeness summary. Keep all queues and records Own-scoped.
 - **Validation:** No build, compile, test, lint, audit, check, verification, CI/workflow or runtime execution was performed. Status remains CODE_WRITTEN_NOT_TESTED.
+
+
+## 112. Own PIM asynchronous completeness queue ও bulk missing-value remediation
+
+- **Updated at:** 2026-12-31 18:48 +06:00 (Asia/Dhaka)
+- **Status:** CODE_WRITTEN_NOT_TESTED
+- **Phase/Epic:** Own Business only — PIM / scalable completeness operations and bulk repair.
+- **Blueprint alignment:** Sections 3.5, 3.14–3.15 এবং Own product data governance/security requirements।
+- **Implemented in this batch:**
+  - Own-only completeness recompute job table যোগ হয়েছে; pending/processing job-এ প্রতি product-এ একটিমাত্র open job partial unique index দিয়ে নিশ্চিত।
+  - Product create/category/status, attribute value এবং category template/attribute rule change-এ recompute queue enqueue হয়; category-wide enqueue set-based insert ব্যবহার করে।
+  - Service-role-only worker RPC row lock + SKIP LOCKED, bounded batch size, processing lease, attempt count, exponential retry, completed/failed state এবং last error সংরক্ষণ করে।
+  - Recompute worker Edge Function যোগ হয়েছে; dedicated worker secret যাচাই করে সীমাবদ্ধ batch size-এ RPC চালায়। Supabase function config-এ এই endpoint-এর default JWT gate বন্ধ করে app-level secret authentication রাখা হয়েছে।
+  - Completeness overview RPC service-role worker-এর জন্য Own product scope বজায় রেখে চালানো যায়; authenticated app access-এ আগের Own product permission check বহাল।
+  - Bulk missing-value fill RPC সর্বোচ্চ ১০০টি Own active product-এ একই attribute value প্রয়োগ করে; existing non-empty value overwrite না করে per-product saved/conflict/failed result দেয়।
+  - Bulk value update আগের attribute history বজায় রাখে এবং completeness queue-তে recompute enqueue করে।
+  - Android repository, controller ও PIM UI-তে incomplete product multi-select, attribute selector, shared value entry, bulk apply এবং per-product conflict/failure result display যুক্ত হয়েছে।
+  - Bulk save শেষে completeness snapshot ও incomplete product queue refresh হয়।
+  - Route screen contract-এ asynchronous recompute ও bulk repair capabilities যুক্ত হয়েছে।
+- **Changed/created files:**
+  - `supabase/migrations/20261231250000_own_pim_completeness_recompute_queue.sql`
+  - `supabase/migrations/20261231260000_own_pim_bulk_missing_value_repair.sql`
+  - `supabase/functions/own-product-pim-recompute-worker/index.ts`
+  - `supabase/config.toml`
+  - `app/src/main/java/com/mmbazaar/admin/feature/ownbusiness/products/domain/OwnProductPim.kt`
+  - `app/src/main/java/com/mmbazaar/admin/feature/ownbusiness/products/domain/OwnProductRepository.kt`
+  - `app/src/main/java/com/mmbazaar/admin/feature/ownbusiness/products/data/SupabaseOwnProductRepository.kt`
+  - `app/src/main/java/com/mmbazaar/admin/feature/ownbusiness/products/presentation/OwnProductPimController.kt`
+  - `app/src/main/java/com/mmbazaar/admin/feature/ownbusiness/products/presentation/OwnProductPimView.kt`
+  - `app/src/main/java/com/mmbazaar/admin/OwnBusinessWorkspaceActivity.kt`
+  - `app/src/main/java/com/mmbazaar/admin/core/navigation/AdminScreenContractRegistry.kt`
+  - `docs/AGENT_PROGRESS_AND_HANDOFF_BN.md`
+- **Commits:** `2b6cb9bdb5408cac9b9c810fdebc16ecddd41cb6`, `dc389b52f089e61a9f69187d838b55200872c0fb`, `f0992d1b725e2c3060b1982bc4e043d463fafd52`, `774f02c982e8b39d4756f1783a8377834aca611e`, `96342e2596bf968884f1a3f85081361d0ee4ae95`, `c488833e72924934730c092a58e72bb9a99e43ff`, `10ff42d0055dd7965ef721a362209fddb9b8124f`, `dc70ca04d59153f94f462cc321ff0f0da87729c0`, `551760b10bcf29724b6ca59b85ed89d4be7905e7`, `58cb9afa1234c75f8e992e96fed50e40bbda7efd`, `d7548aff93bb36d40239a82c190c063dedfc1362`, `ae31ae0be4931b8afc3163f8179777742f228ac6`, `2f4ed79651ad6a03b0e2b0bf7cb5cf80085896af`, `aca5aac394d6e16995cb722171d9604e149f5ae1`, `63f5e5f6f8fe2a64186422cce0ec83c010115b46`, `2232d9aac224cb69f1103a6946b34b8faa3ba41c`.
+- **UI/UX status:** PARTIAL_UI_UX. Bulk missing-value apply, selection and per-product conflict summary are connected. The worker endpoint is not scheduled by a deployment cron in this repository; scheduler secret/configuration and worker monitoring remain deployment tasks. Bulk value editor currently uses a shared text field with definition-aware type conversion.
+- **Remaining work:** Configure a trusted scheduler to invoke the recompute worker with `OWN_PIM_RECOMPUTE_WORKER_SECRET`; add queue dashboard/lease monitoring and dead-letter retry controls; add per-row correction for failed bulk results; support different values per product and bulk import mapping; optimize template-wide enqueue for very large categories and add background progress reporting.
+- **Blockers / approvals:** Worker execution requires deployment environment variable `OWN_PIM_RECOMPUTE_WORKER_SECRET` and a trusted scheduler. No external scheduler was provisioned and no job was executed. Existing media scanner also separately requires `OWN_MEDIA_SCANNER_WEBHOOK_SECRET`. No production database or storage operation was performed.
+- **Next single task:** Implement Own PIM queue operations and advanced bulk import: secure scheduler integration/runbook, queue status dashboard with retry/dead-letter controls, per-row repair editor for conflicts, and CSV attribute import preview with row-level validation and atomic/partial commit policy.
+- **Validation:** No build, compile, test, lint, audit, check, verification, CI/workflow or runtime execution was performed. Status remains CODE_WRITTEN_NOT_TESTED.
