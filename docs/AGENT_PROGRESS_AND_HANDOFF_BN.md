@@ -4682,3 +4682,34 @@ Build/test/compile/lint/audit/check/verification/runtime execution নিষি�
 - **Blockers / approvals:** None. No order, inventory, SLA, finance, PII or export business policy was changed.
 - **Next single task:** Localize Own Finance error, validation and notice messages end-to-end, including statement import, settlement, cash movement, expense and reconciliation dialogs; preserve all ledger and idempotency behavior.
 - **Validation:** No build, compile, test, lint, audit, check, verification, CI/workflow or runtime execution was performed.
+
+
+## 152. Own Finance এবং Bank/Wallet Statement Import bilingual operational localization
+
+- **Updated at:** 2026-12-31 22:47 +06:00 (Asia/Dhaka)
+- **Status:** CODE_WRITTEN_NOT_TESTED
+- **Phase/Epic:** P1 — Own Business / Finance / Collections / Settlement / Cash Drawer / Statement Import & Reconciliation.
+- **Blueprint alignment:** Own-only finance ledger separation, actual customer collection, supplier payable, cash drawer, COD/bank/wallet settlement, delivery expense, immutable statement import, collision review, evidence retention and dispute/chargeback workflow.
+- **Implemented in this batch:**
+  - Added English/Bengali resources across Own Finance dashboard, expense ledger, customer collections, supplier payables, actual delivery expenses, cash drawer and settlement reconciliation.
+  - Localized Finance summary, loading/saving/unknown-outcome notices, empty states, collection and settlement summaries, supplier payable details, cash drawer reconciliation labels and all primary operation buttons.
+  - Localized cash-in/cash-out, drawer open/close, supplier payable payment, actual customer collection, delivery expense and business expense dialog fields, confirmation copy and validation messages.
+  - Localized settlement allocation labels and payment channel selector labels. Spinner selections map back to original machine channel identifiers before repository calls.
+  - Reworked cash drawer summary formatting to use resource-backed labels and actual values; removed the duplicate legacy cash-movement dialog implementation while retaining the resource-backed dialog and its existing action flow.
+  - Added bilingual resources for statement import, provider/account selection, CSV metadata, import row review, allocation candidates, settlement batch review and import history.
+  - Localized statement duplicate-reference collision review/reversal, evidence upload/SHA-256, evidence acceptance/rejection/archive/restore, retention policy and statement dispute/chargeback queue and detail dialogs.
+  - Localized dispute status/type/priority/SLA filters and evidence types while preserving the original machine values in queue requests and workflow actions.
+  - Localized import/dispute/retention/evidence status notices, reason validation, settlement allocation validation and workflow history.
+  - Corrected escaped dynamic interpolation in statement dispute queue metadata so the displayed subject, status, SLA, assignment and workflow values render as actual data.
+- **Changed files:**
+  - `app/src/main/java/com/mmbazaar/admin/feature/ownbusiness/finance/presentation/OwnFinanceView.kt`
+  - `app/src/main/java/com/mmbazaar/admin/feature/ownbusiness/finance/presentation/OwnStatementImportView.kt`
+  - `app/src/main/res/values/strings.xml`
+  - `app/src/main/res/values-bn/strings.xml`
+  - `docs/AGENT_PROGRESS_AND_HANDOFF_BN.md`
+- **Commit SHAs:** `9167e89ecca6ad4dccca09c2a57e916760b34eec`, `02898fbc0ed3bfdc722c55a0f09b449f0ac9fd69`, `2cfbe45cb6a5803422b1bebcacc28bd8e6316726`, `6a067ee6c7c003936b178c39ca42b9f63685ad55`, `feff422c34a649c0025667da96f41cc7870fdc1c`, `f1223d63dad39aed5aa35b5fe8435092dfe06fd0`, `686a1ecf0f1f0f34d66dc0a129919a692cbc0d1b`, `8e21de60792b51ec82e43ed2bf1516b3bbd600cf`, `b879464c11061cb4eda7929c5b767a2e495785c3`, `11367e1b6bebd9d312c1117c7e33fca3e06e677a`, `3cd3c331c4442d8075facb902b3e1e7d1736f4a9`, `b1cde71ca57e220a24cb03d31f0da522c0ad67b4`, `d6e74fda03edf0ca308407bd1b7f447423aa704c`, `e707f04fc9cd39ad2d2e26ce89c6036b876469bd`, `ff762a386df168bac84dc02934325ba0f06509e0`, `9c6e8bbd74eaa9ecb669d4ccb88b275ea67fc34e`, `2af5e511daad1683ef327252be9ea82bf821b92a`, `0a5d71a92a1a472772c22899d9636fd2f43c441b`, `c16dedc9c996afb763e5633bd1ce0e36b4ca7ac2`, `065db8e6e18dc1523cdfe14cf96788ba618bbf0f`.
+- **UI/UX status:** CODE_WRITTEN_NOT_TESTED. Own Finance and Statement Import operational copy is resource-backed for English/Bengali; payment channel, dispute type/status, priority, SLA and evidence type selectors retain stable machine values for backend calls.
+- **Remaining work:** Own Purchase and remaining Own feature localization/Blueprint gaps remain. Continue Own-only scope until its completion gate. Finance/statement resources and Android code have not been built or compiled.
+- **Blockers / approvals:** None. No finance policy, settlement calculation, cash drawer arithmetic, ledger write, statement matching, dispute transition, evidence retention or PII rule was changed.
+- **Next single task:** Implement the remaining Own Purchase bilingual localization batch, covering purchase order list/detail, supplier invoice and payable status, goods receiving, QC, purchase return, payment allocation, validation/error/notice dialogs and all operational controls; preserve the Own-only ledger boundary.
+- **Validation:** No build, compile, test, lint, audit, check, verification, CI/workflow or runtime execution was performed.
