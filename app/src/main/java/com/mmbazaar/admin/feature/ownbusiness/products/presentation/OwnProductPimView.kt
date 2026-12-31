@@ -297,7 +297,7 @@ class OwnProductPimView(
                     11f, if (job.status == "failed") AdminDesignTokens.Status.error else AdminDesignTokens.light.textSecondary
                 ), spaced())
                 if (job.status == "failed") queueList.addView(button("Failed job retry") {
-                    actions.onRetryQueueJob(job.productId.let { templateCategoryId.text.toString().trim() }, job.id)
+                    actions.onRetryQueueJob(templateCategoryId.text.toString().trim(), job.id)
                 }, spaced())
             }
         }
