@@ -38,6 +38,7 @@ class OwnProcurementView(
         fun inspectReceipt(id: String, lines: List<OwnProcurementInspectionLineInput>, note: String)
         fun openInvoice(id: String)
         fun reviewInvoice(id: String, approve: Boolean, reason: String)
+        fun openPayable(id: String)
         fun backToPurchases()
     }
 
@@ -102,9 +103,7 @@ class OwnProcurementView(
             } else if (state.payablesPermissionDenied) {
                 metrics.addView(label(context.getString(R.string.own_procurement_ui_payable_permission), 12f, MUTED), spaced())
             } else {
-                sectionStaticRows(metrics, "Approved supplier payables", state.supplierPayables.map {
-                    "${it.invoiceNumber} • ${it.vendorName} • ${procurementStatusLabel(it.status)} • ${context.getString(R.string.own_procurement_ui_outstanding, it.outstandingAmount.toPlainString())} • ${context.getString(R.string.own_procurement_ui_overdue_days, it.overdueDays)}"
-                })
+                sectionPayables(metrics, state.supplierPayables)
             }
         } else if (!state.loading) {
             metrics.addView(label(context.getString(R.string.own_procurement_ui_overview_empty), 13f, MUTED))
@@ -227,6 +226,62 @@ class OwnProcurementView(
             }
             if (invoice.status in setOf("matched", "variance", "disputed")) {
                 panel.addView(button(context.getString(R.string.own_procurement_ui_invoice_review)) { showInvoiceReviewDialog(invoice) }, spaced())
+            }
+            details.addView(panel, spaced())
+        }
+        if (state.payableDetailLoading) {
+            details.addView(label(context.getString(R.string.own_procurement_ui_payable_detail_loading), 12f, MUTED), spaced())
+        } else if (state.payableDetailPermissionDenied) {
+            details.addView(label(context.getString(R.string.own_procurement_ui_payable_detail_permission), 12f, DANGER), spaced())
+        }
+        state.supplierPayableDetail?.let { detail ->
+            val payable = detail.payable
+            val panel = card()
+            panel.addView(label(
+                context.getString(R.string.own_procurement_ui_payable_detail_title, payable.invoiceNumber),
+                15f, INK, true
+            ))
+            panel.addView(label(context.getString(
+                R.string.own_procurement_ui_payable_detail_summary,
+                payable.vendorName,
+                payable.status,
+                payable.amount.toPlainString(),
+                payable.paidAmount.toPlainString(),
+                payable.outstandingAmount.toPlainString()
+            ), 12f, MUTED))
+            panel.addView(label(
+                context.getString(R.string.own_procurement_ui_payable_detail_due, payable.dueDate ?: context.getString(R.string.own_procurement_ui_not_available)),
+                12f, MUTED
+            ))
+            panel.addView(label(context.getString(R.string.own_procurement_ui_payable_event_history), 14f, INK, true), spaced())
+            if (detail.events.isEmpty()) {
+                panel.addView(label(context.getString(R.string.own_procurement_ui_payable_no_events), 12f, MUTED))
+            } else {
+                detail.events.forEach { event ->
+                    panel.addView(label(
+                        context.getString(
+                            R.string.own_procurement_ui_payable_event,
+                            payableEventLabel(event.eventType),
+                            event.amount.toPlainString(),
+                            event.createdAt
+                        ), 12f, INK, true
+                    ), spaced())
+                    if (event.paymentChannel.isNotBlank()) panel.addView(label(
+                        context.getString(R.string.own_procurement_ui_payable_event_channel, event.paymentChannel), 11f, MUTED
+                    ))
+                    if (event.reference.isNotBlank()) panel.addView(label(
+                        context.getString(R.string.own_procurement_ui_payable_event_reference, event.reference), 11f, MUTED
+                    ))
+                    if (event.externalReference.isNotBlank()) panel.addView(label(
+                        context.getString(R.string.own_procurement_ui_payable_event_external_reference, event.externalReference), 11f, MUTED
+                    ))
+                    if (event.reason.isNotBlank()) panel.addView(label(
+                        context.getString(R.string.own_procurement_ui_payable_event_reason, event.reason), 11f, MUTED
+                    ))
+                    if (event.actorId.isNotBlank()) panel.addView(label(
+                        context.getString(R.string.own_procurement_ui_payable_event_actor, event.actorId), 10f, MUTED
+                    ))
+                }
             }
             details.addView(panel, spaced())
         }
@@ -578,6 +633,29 @@ class OwnProcurementView(
             if (row.description.isNotBlank()) item.addView(label(row.description, 11f, MUTED))
             if (row.amount > BigDecimal.ZERO) item.addView(label(context.getString(R.string.own_procurement_ui_amount, row.amount.toPlainString()), 12f, MUTED))
             item.addView(button(actionLabel) { onOpen(row.id) })
+            parent.addView(item, spaced())
+        }
+    }
+
+    private fun sectionPayables(parent: LinearLayout, rows: List<OwnSupplierPayable>) {
+        parent.addView(label(context.getString(R.string.own_procurement_ui_approved_payables), 14f, INK, true), spaced())
+        if (rows.isEmpty()) {
+            parent.addView(label(context.getString(R.string.own_procurement_ui_no_approved_payables), 12f, MUTED))
+            return
+        }
+        rows.forEach { payable ->
+            val item = card()
+            item.addView(label(
+                "${payable.invoiceNumber} • ${payable.vendorName}",
+                13f, INK, true
+            ))
+            item.addView(label(
+                "${procurementStatusLabel(payable.status)} • ${context.getString(R.string.own_procurement_ui_outstanding, payable.outstandingAmount.toPlainString())} • ${context.getString(R.string.own_procurement_ui_overdue_days, payable.overdueDays)}",
+                11f, MUTED
+            ))
+            item.addView(button(context.getString(R.string.own_procurement_ui_payable_view_detail)) {
+                actions.openPayable(payable.id)
+            }, spaced())
             parent.addView(item, spaced())
         }
     }
