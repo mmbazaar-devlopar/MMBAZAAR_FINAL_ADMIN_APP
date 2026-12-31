@@ -2020,4 +2020,24 @@ SLA: %5$s • Escalation L%6$d • সংস্করণ %7$d
     <string name="own_reports_source_expenses">খরচ</string>
     <string name="own_reports_source_collections">আদায়</string>
     <string name="own_reports_source_delivery">ডেলিভারি খরচ</string>
+    <string name="own_reports_inventory_movement_count">ইনভেন্টরি মুভমেন্ট: %1$dটি</string>
+    <string name="own_reports_inventory_movement_units">মুভ হওয়া ইউনিট (absolute): %1$d</string>
+    <string name="own_reports_movement_types">ইনভেন্টরি মুভমেন্টের ধরন</string>
+    <string name="own_reports_support_title">কাস্টমার সাপোর্ট SLA</string>
+    <string name="own_reports_support_count">সাপোর্ট টিকিট: %1$dটি</string>
+    <string name="own_reports_support_open">খোলা টিকিট: %1$dটি</string>
+    <string name="own_reports_support_resolved">সমাধান হওয়া টিকিট: %1$dটি</string>
+    <string name="own_reports_support_overdue">সময় পেরোনো খোলা টিকিট: %1$dটি</string>
+    <string name="own_reports_feedback_title">কাস্টমার ফিডব্যাক সারাংশ</string>
+    <string name="own_reports_feedback_count">ফিডব্যাক রেকর্ড: %1$dটি</string>
+    <string name="own_reports_feedback_approved">অনুমোদিত ফিডব্যাক: %1$dটি</string>
+    <string name="own_reports_feedback_pending">অপেক্ষমাণ ফিডব্যাক: %1$dটি</string>
+    <string name="own_reports_feedback_average">অনুমোদিত ফিডব্যাকের গড় রেটিং: %1$s / 5</string>
+    <string name="own_reports_feedback_no_rating">এই সময়ে অনুমোদিত rating নেই।</string>
+    <string name="own_reports_source_movements">ইনভেন্টরি মুভমেন্ট</string>
+    <string name="own_reports_source_tickets">সাপোর্ট টিকিট</string>
+    <string name="own_reports_source_feedback">ফিডব্যাক</string>
+    <string name="own_reports_status_all">সব</string>
+    <string name="own_reports_status_open">খোলা</string>
+    <string name="own_reports_status_resolved">সমাধান হয়েছে</string>
 </resources>
