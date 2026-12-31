@@ -2121,6 +2121,6 @@ Blueprint-এ থাকা অন্য feature-ও বাধ্যতামূ�
   - supabase/migrations/20261231120000_parent_brand_presence_links.sql
   - docs/MM_BAZAAR_MASTER_BLUEPRINT_BN.md
   - docs/AGENT_PROGRESS_AND_HANDOFF_BN.md
-- **Commit SHA:** `797164a227c15a006e9eb00abed1e06b4655f75e` (final implementation commit; preceding coherent batch `d63b22c3b540bee55ab80d7fcfa3f4174775d4bd`, repository API correction commits `1dacd18b87e99f998d4d411c23631c7f5bfc1370` and `797164a227c15a006e9eb00abed1e06b4655f75e`)
+- **Commit SHA:** pending
 - **Validation:** CODE ONLY. No build, compile, test, lint, static analysis, migration execution, database check, runtime check, audit or verification was run.
 - **Next task:** Apply the saved Parent brand presence links to the Parent Admin app's public-facing contact/share affordances where those destinations are relevant, without injecting them into Own/Supplier/Reseller business records or claiming provider API integration. Then continue the next Blueprint gap with a coherent backend/domain/UI batch.
