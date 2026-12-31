@@ -79,6 +79,8 @@ class OwnBusinessWorkspaceActivity : ScopedPreferencesActivity() {
     private var pendingPimMediaId: String? = null
     private var pendingPimCsvTemplate: String? = null
     private var pendingPimCsvReport: String? = null
+    private var pendingOrderAttachmentOrderId: String? = null
+    private var pendingOrderAttachmentDownload: OwnOrderAttachmentDownload? = null
     private var inventoryView: OwnInventoryView? = null
     private var purchaseView: OwnPurchaseView? = null
     private var procurementView: OwnProcurementView? = null
@@ -649,6 +651,28 @@ class OwnBusinessWorkspaceActivity : ScopedPreferencesActivity() {
             override fun previewBulkOperation(action: String, payload: Map<String, String>) =
                 ordersController.previewBulkOperation(action, payload)
             override fun applyBulkOperation(jobId: String) = ordersController.applyBulkOperation(jobId)
+            override fun loadOrderAttachments(orderId: String) = ordersController.loadOrderAttachments(orderId)
+            override fun selectOrderAttachment(orderId: String) {
+                pendingOrderAttachmentOrderId = orderId
+                val intent = Intent(Intent.ACTION_OPEN_DOCUMENT).apply {
+                    addCategory(Intent.CATEGORY_OPENABLE)
+                    type = "*/*"
+                    putExtra(Intent.EXTRA_MIME_TYPES, arrayOf("image/jpeg", "image/png", "application/pdf", "text/plain"))
+                    addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
+                }
+                startActivityForResult(intent, REQUEST_OWN_ORDER_ATTACHMENT_UPLOAD)
+            }
+            override fun downloadOrderAttachment(attachmentId: String) {
+                ordersController.downloadOrderAttachment(attachmentId) { download ->
+                    pendingOrderAttachmentDownload = download
+                    val intent = Intent(Intent.ACTION_CREATE_DOCUMENT).apply {
+                        addCategory(Intent.CATEGORY_OPENABLE)
+                        type = download.mimeType
+                        putExtra(Intent.EXTRA_TITLE, download.fileName)
+                    }
+                    startActivityForResult(intent, REQUEST_OWN_ORDER_ATTACHMENT_DOWNLOAD)
+                }
+            }
         }, canConsumeStock = allowed(AdminAction.MANAGE_PRODUCTS),
             canCreateOrder = allowed(AdminAction.MANAGE_PRODUCTS))
         ordersView = view
@@ -1145,6 +1169,51 @@ class OwnBusinessWorkspaceActivity : ScopedPreferencesActivity() {
                     }
                 }
             }
+            REQUEST_OWN_ORDER_ATTACHMENT_UPLOAD -> {
+                val orderId = pendingOrderAttachmentOrderId ?: return
+                pendingOrderAttachmentOrderId = null
+                scope.launch {
+                    try {
+                        val mimeType = contentResolver.getType(uri).orEmpty()
+                        val fileName = uri.lastPathSegment?.substringAfterLast('/')?.substringAfter(':')
+                            ?.takeIf { it.isNotBlank() } ?: "order-evidence"
+                        val bytes = withContext(Dispatchers.IO) {
+                            contentResolver.openInputStream(uri)?.use { input ->
+                                val output = java.io.ByteArrayOutputStream()
+                                val buffer = ByteArray(8192)
+                                var total = 0
+                                while (true) {
+                                    val count = input.read(buffer)
+                                    if (count < 0) break
+                                    total += count
+                                    require(total <= 10 * 1024 * 1024) { "Evidence file must be 10 MB or smaller." }
+                                    output.write(buffer, 0, count)
+                                }
+                                output.toByteArray()
+                            } ?: throw IllegalStateException("Evidence file পড়া যায়নি।")
+                        }
+                        ordersController.uploadOrderAttachment(orderId, fileName, mimeType, bytes)
+                    } catch (failure: Exception) {
+                        notice.text = failure.message ?: "Order evidence upload শুরু করা যায়নি।"
+                    }
+                }
+            }
+            REQUEST_OWN_ORDER_ATTACHMENT_DOWNLOAD -> {
+                val download = pendingOrderAttachmentDownload ?: return
+                pendingOrderAttachmentDownload = null
+                scope.launch {
+                    try {
+                        withContext(Dispatchers.IO) {
+                            contentResolver.openOutputStream(uri, "wt")?.use { output ->
+                                output.write(download.bytes)
+                            } ?: throw IllegalStateException("Evidence download file তৈরি করা যায়নি।")
+                        }
+                        notice.text = "Order evidence নিরাপদভাবে সংরক্ষণ করা হয়েছে।"
+                    } catch (failure: Exception) {
+                        notice.text = failure.message ?: "Evidence file সংরক্ষণ করা যায়নি।"
+                    }
+                }
+            }
             REQUEST_OWN_PIM_CSV_REPORT -> {
                 val report = pendingPimCsvReport ?: return
                 pendingPimCsvReport = null
@@ -1256,5 +1325,7 @@ class OwnBusinessWorkspaceActivity : ScopedPreferencesActivity() {
         const val REQUEST_STATEMENT_EVIDENCE = 4109
         const val REQUEST_OWN_PIM_CSV_TEMPLATE = 4110
         const val REQUEST_OWN_PIM_CSV_REPORT = 4111
+        const val REQUEST_OWN_ORDER_ATTACHMENT_UPLOAD = 4112
+        const val REQUEST_OWN_ORDER_ATTACHMENT_DOWNLOAD = 4113
     }
 }
