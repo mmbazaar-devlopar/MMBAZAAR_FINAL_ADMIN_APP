@@ -258,7 +258,26 @@ class OwnProductPimView(
             if (checkbox != null) checkbox.isChecked = definition.id in selectedTemplateAttributeIds
         }
         templateLifecycleActions.removeAllViews()
-        editingTemplate?.let { template ->
+        if (state.categoryTemplates.isEmpty()) {
+            templateLifecycleActions.addView(label("এই category-তে কোনো saved template নেই।", 12f, AdminDesignTokens.light.textSecondary))
+        } else state.categoryTemplates.forEach { template ->
+            templateLifecycleActions.addView(label(
+                "${template.name} • v${template.version} • ${if (template.active) "Active" else "Archived"}",
+                13f, AdminDesignTokens.light.textPrimary, true
+            ), spaced())
+            templateLifecycleActions.addView(button("Template edit/load") {
+                editingTemplate = template
+                templateCategoryId.setText(template.categoryId)
+                templateName.setText(template.name)
+                templateDescription.setText(template.description)
+                selectedTemplateAttributeIds.clear()
+                selectedTemplateAttributeIds.addAll(template.requiredAttributeIds)
+                templateRequiredIds.setText(template.requiredAttributeIds.joinToString(","))
+                state.templateDefinitions.forEachIndexed { index, definition ->
+                    (templateAttributeChoices.getChildAt(index) as? CheckBox)?.isChecked =
+                        definition.id in selectedTemplateAttributeIds
+                }
+            }, spaced())
             templateLifecycleActions.addView(button(if (template.active) "Template archive করুন" else "Template restore করুন") {
                 actions.onSaveTemplate(template.copy(active = !template.active))
             }, spaced())
