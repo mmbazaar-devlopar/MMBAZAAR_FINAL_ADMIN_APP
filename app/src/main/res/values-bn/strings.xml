@@ -2155,4 +2155,11 @@ SLA: %5$s • Escalation L%6$d • সংস্করণ %7$d
     <string name="own_reports_cleanup_run_source_scheduled">নির্ধারিত worker</string>
     <string name="own_reports_cleanup_run_source_service_role">Service role</string>
     <string name="own_reports_cleanup_run_source_unknown">অজানা run source (%1$s)</string>
+    <string name="own_reports_cleanup_details_unavailable">কোনো diagnostic details দেওয়া হয়নি।</string>
+    <string name="own_reports_cleanup_details_reason">কারণ: %1$s</string>
+    <string name="own_reports_cleanup_details_pending">মেয়াদোত্তীর্ণ pending object: %1$dটি</string>
+    <string name="own_reports_cleanup_details_error">Error %1$s: %2$s</string>
+    <string name="own_reports_cleanup_details_no_error_message">কোনো error message দেওয়া হয়নি</string>
+    <string name="own_reports_cleanup_details_last_completed">সর্বশেষ সম্পন্ন: %1$s</string>
+    <string name="own_reports_cleanup_details_unknown">অতিরিক্ত diagnostic details: %1$s</string>
 </resources>
