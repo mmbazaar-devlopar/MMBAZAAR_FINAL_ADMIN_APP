@@ -2091,4 +2091,9 @@ Actor: %4$s</string>
     <string name="own_reports_delivery_history_empty">No delivery events found for this export.</string>
     <string name="own_reports_delivery_history_entry">Object: %1$s • actor …%2$s • created %3$s • expires %4$s • SHA-256 %5$s</string>
     <string name="own_reports_delivery_history_for_export">Delivery events for export %1$s</string>
+    <string name="own_reports_cleanup_history_title">Storage cleanup history (admin only)</string>
+    <string name="own_reports_cleanup_history_load">Load cleanup history</string>
+    <string name="own_reports_cleanup_history_loading">Loading immutable cleanup events…</string>
+    <string name="own_reports_cleanup_history_empty">No expired or orphaned export objects have been cleaned.</string>
+    <string name="own_reports_cleanup_history_entry">%1$s • %2$s • cleaned %3$s • latest delivery expiry %4$s • SHA-256 %5$s</string>
 </resources>
