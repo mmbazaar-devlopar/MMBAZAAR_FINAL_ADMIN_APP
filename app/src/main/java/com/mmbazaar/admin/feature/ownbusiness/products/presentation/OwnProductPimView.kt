@@ -59,6 +59,9 @@ class OwnProductPimView(
     private val templateLifecycleActions = LinearLayout(context).apply { orientation = LinearLayout.VERTICAL }
     private val incompleteSearch = field("অসম্পূর্ণ পণ্য খুঁজুন")
     private val incompleteList = LinearLayout(context).apply { orientation = LinearLayout.VERTICAL }
+    private val completenessSummary = LinearLayout(context).apply { orientation = LinearLayout.VERTICAL }
+    private val completenessHistoryView = LinearLayout(context).apply { orientation = LinearLayout.VERTICAL }
+    private val templateImpactSummary = TextView(context)
     private val templateName = field("Template name")
     private val templateDescription = field("Template description")
     private val templateRequiredIds = field("Required attribute IDs, comma separated")
@@ -107,6 +110,9 @@ class OwnProductPimView(
         content.addView(button("Category template সংরক্ষণ") { saveTemplate() }, spaced())
         content.addView(templateLifecycleActions, spaced())
         content.addView(label("Completeness score", 15f, AdminDesignTokens.light.textPrimary, true), spaced())
+        content.addView(templateImpactSummary, spaced())
+        content.addView(completenessSummary, spaced())
+        content.addView(completenessHistoryView, spaced())
         content.addView(incompleteSearch, spaced())
         content.addView(button("অসম্পূর্ণ Own products দেখুন") { loadIncomplete(false) }, spaced())
         content.addView(incompleteList, spaced())
@@ -231,12 +237,12 @@ class OwnProductPimView(
                 templateRequiredIds.setText(template.requiredAttributeIds.joinToString(","))
             }
         }
-        state.templateImpact?.let { impact ->
-            content.addView(label(
-                "Impact preview • Active products ${impact.activeProductCount} • Incomplete after template ${impact.incompleteProductCount} • Complete ${impact.completeProductCount}",
-                12f, AdminDesignTokens.light.textSecondary
-            ), spaced())
-        }
+        templateImpactSummary.text = state.templateImpact?.let { impact ->
+            "Impact preview • Active products ${impact.activeProductCount} • Incomplete after template ${impact.incompleteProductCount} • Complete ${impact.completeProductCount}"
+        }.orEmpty()
+        templateImpactSummary.setTextColor(AdminDesignTokens.light.textSecondary)
+        completenessSummary.removeAllViews()
+        completenessHistoryView.removeAllViews()
         incompleteList.removeAllViews()
         when {
             state.loadingIncomplete -> incompleteList.addView(label("অসম্পূর্ণ product queue লোড হচ্ছে…", 12f, AdminDesignTokens.light.textSecondary))
@@ -292,11 +298,20 @@ class OwnProductPimView(
             val names = completeness.missingAttributeIds.mapNotNull { id ->
                 snapshot.definitions.firstOrNull { it.id == id }?.displayName
             }
-            content.addView(label(
+            completenessSummary.addView(label(
                 "${completeness.percentage}% • পূরণ ${completeness.completedCount}/${completeness.requiredCount} • Template version ${completeness.templateVersion}",
                 14f, if (completeness.percentage == 100) AdminDesignTokens.Status.success else AdminDesignTokens.light.textPrimary, true
             ), spaced())
-            if (names.isNotEmpty()) content.addView(label("যে তথ্যগুলো বাকি: ${names.joinToString(", ")}", 12f, AdminDesignTokens.Status.error), spaced())
+            if (names.isNotEmpty()) completenessSummary.addView(label("যে তথ্যগুলো বাকি: ${names.joinToString(", ")}", 12f, AdminDesignTokens.Status.error), spaced())
+        }
+        if (snapshot.completenessHistory.isNotEmpty()) {
+            completenessHistoryView.addView(label("Completeness history", 14f, AdminDesignTokens.light.textPrimary, true))
+            snapshot.completenessHistory.take(20).forEach { entry ->
+                completenessHistoryView.addView(label(
+                    "${entry.completenessPercent}% • ${entry.completedCount}/${entry.requiredCount} • Template v${entry.templateVersion} • ${entry.evaluatedAt.replace("T", " ").take(19)}",
+                    11f, AdminDesignTokens.light.textSecondary
+                ), spaced())
+            }
         }
 
         content.addView(sectionTitle("Media security scan history"), spaced())
