@@ -38,6 +38,15 @@ class OwnCustomerView(
         fun createSupportTicket(customerKey: String, category: String, priority: String, subject: String, description: String, orderId: String, slaTargetAt: String?)
         fun openTicket(id: String)
         fun updateTicket(id: String, status: String, assignedTo: String?, slaTargetAt: String?, reason: String)
+        fun createPrivacyRequest(customerKey: String, type: String, reason: String)
+        fun loadPrivacyRequests()
+        fun reviewPrivacyRequest(id: String, decision: String, reason: String)
+        fun exportCustomerData(requestId: String)
+        fun createResponseTemplate(code: String, title: String, category: String, locale: String, body: String)
+        fun loadResponseTemplates()
+        fun reviewResponseTemplate(id: String, approve: Boolean, reason: String)
+        fun addTicketMessage(id: String, visibility: String, body: String, templateId: String?)
+        fun escalateTicket(id: String, reason: String)
     }
 
     private val content = LinearLayout(context).apply {
@@ -49,6 +58,7 @@ class OwnCustomerView(
     private val rows = LinearLayout(context).apply { orientation = LinearLayout.VERTICAL }
     private val crmPanel = LinearLayout(context).apply { orientation = LinearLayout.VERTICAL }
     private var currentCustomers: List<OwnCustomerContact> = emptyList()
+    private var stateTemplates: List<OwnSupportResponseTemplate> = emptyList()
     private val more = button("আরও গ্রাহক দেখুন") { actions.loadMore() }
 
     init {
@@ -74,6 +84,9 @@ class OwnCustomerView(
         }
         content.addView(search, spaced())
         content.addView(button("লোড হওয়া গ্রাহক CSV শেয়ার") { shareCsv() }, spaced())
+        content.addView(button("Privacy request queue") { actions.loadPrivacyRequests() }, spaced())
+        content.addView(button("Verified response templates") { actions.loadResponseTemplates() }, spaced())
+        content.addView(button("নতুন response template") { showTemplateDialog() }, spaced())
         content.addView(rows, spaced())
         content.addView(crmPanel, spaced())
         content.addView(more, spaced())
@@ -82,6 +95,7 @@ class OwnCustomerView(
 
     fun render(state: OwnCustomerState) {
         currentCustomers = state.customers
+        stateTemplates = state.responseTemplates
         status.text = when {
             state.loading -> "গ্রাহকের তথ্য লোড হচ্ছে…"
             state.permissionDenied -> "এই কাজের অনুমতি নেই।"
@@ -122,6 +136,7 @@ class OwnCustomerView(
             card.addView(button("Address যোগ করুন") { showAddressDialog(profile.customerKey) }, spaced())
             card.addView(button("Communication consent record / revoke") { showConsentDialog(profile.customerKey) }, spaced())
             card.addView(button("Support ticket তৈরি করুন") { showTicketDialog(profile.customerKey) }, spaced())
+            card.addView(button("Customer data access / deletion request") { showPrivacyRequestDialog(profile.customerKey) }, spaced())
             card.addView(label("Customer order timeline", 14f, INK, true), spaced())
             profile.orders.forEach { order ->
                 card.addView(label("${order.orderId} • ${order.status} • ${order.createdAt}", 11f, MUTED))
@@ -162,6 +177,41 @@ class OwnCustomerView(
                 card.addView(label("${event.eventType} • ${event.previousStatus} → ${event.newStatus} • ${event.reason}", 11f, MUTED))
             }
             card.addView(button("Ticket status update করুন") { showTicketUpdateDialog(detail.ticket) }, spaced())
+            card.addView(button("Internal note যোগ করুন") { showTicketMessageDialog(detail.ticket.id, "internal") }, spaced())
+            card.addView(button("Approved template response record করুন") { showTemplateResponseDialog(detail.ticket.id) }, spaced())
+            card.addView(button("Ticket escalate করুন") {
+                showReasonDialog("Escalate support ticket") { actions.escalateTicket(detail.ticket.id, it) }
+            }, spaced())
+            crmPanel.addView(card, spaced())
+        }
+        state.privacyRequests.forEach { request ->
+            val card = card()
+            card.addView(label("${request.requestNumber} • ${request.requestType} • ${request.status}", 14f, INK, true))
+            card.addView(label("${request.customerKey} • ${request.reason}", 11f, MUTED))
+            if (request.status in setOf("submitted", "in_review")) {
+                card.addView(button("Approve request") {
+                    showReasonDialog("Approve privacy request") {
+                        actions.reviewPrivacyRequest(request.id, "approve", it)
+                    }
+                }, spaced())
+                card.addView(button("Reject request") {
+                    showReasonDialog("Reject privacy request") {
+                        actions.reviewPrivacyRequest(request.id, "reject", it)
+                    }
+                }, spaced())
+            }
+            if (request.requestType == "access_export" && request.status == "approved") {
+                card.addView(button("Approved customer data export") { actions.exportCustomerData(request.id) }, spaced())
+            }
+            if (request.requestType == "deletion" && request.status == "approved_pending_policy") {
+                card.addView(label("Policy review required. No customer data has been deleted.", 12f, MUTED))
+            }
+            crmPanel.addView(card, spaced())
+        }
+        state.responseTemplates.forEach { template ->
+            val card = card()
+            card.addView(label("${template.code} • ${template.title} • ${template.locale}", 14f, INK, true))
+            card.addView(label(template.body, 12f, MUTED))
             crmPanel.addView(card, spaced())
         }
         more.isEnabled = state.hasMore && !state.loading && !state.permissionDenied
@@ -237,6 +287,68 @@ class OwnCustomerView(
                     subject.text.toString(), description.text.toString(), orderId.text.toString(), null
                 )
             }.show()
+    }
+
+    private fun showPrivacyRequestDialog(customerKey: String) {
+        val types = listOf("access_export", "deletion")
+        val type = spinner(types)
+        val reason = input("Customer request / reason")
+        AlertDialog.Builder(context).setTitle("Customer privacy request")
+            .setMessage("Deletion request approval শুধুমাত্র policy review queue-তে যাবে; data automatically delete হবে না।")
+            .setView(form(listOf(type, reason))).setNegativeButton("Cancel", null)
+            .setPositiveButton("Submit") { _, _ ->
+                actions.createPrivacyRequest(customerKey, types[type.selectedItemPosition], reason.text.toString())
+            }.show()
+    }
+
+    private fun showTemplateDialog() {
+        val code = input("Unique template code")
+        val title = input("Template title")
+        val category = input("Category")
+        val locales = listOf("bn", "en")
+        val locale = spinner(locales)
+        val body = input("Verified response text")
+        body.minLines = 3
+        body.setSingleLine(false)
+        AlertDialog.Builder(context).setTitle("Create response template")
+            .setView(form(listOf(code, title, category, locale, body))).setNegativeButton("Cancel", null)
+            .setPositiveButton("Submit for review") { _, _ ->
+                actions.createResponseTemplate(
+                    code.text.toString(), title.text.toString(), category.text.toString(),
+                    locales[locale.selectedItemPosition], body.text.toString()
+                )
+            }.show()
+    }
+
+    private fun showTicketMessageDialog(ticketId: String, visibility: String) {
+        val body = input("Internal note")
+        body.minLines = 3
+        body.setSingleLine(false)
+        AlertDialog.Builder(context).setTitle("Internal support note")
+            .setView(body).setNegativeButton("Cancel", null)
+            .setPositiveButton("Save note") { _, _ ->
+                actions.addTicketMessage(ticketId, visibility, body.text.toString(), null)
+            }.show()
+    }
+
+    private fun showTemplateResponseDialog(ticketId: String) {
+        val templates = stateTemplates
+        if (templates.isEmpty()) {
+            actions.loadResponseTemplates()
+            return
+        }
+        var selected = 0
+        AlertDialog.Builder(context).setTitle("Approved customer response")
+            .setSingleChoiceItems(templates.map { "${it.code} • ${it.title}" }.toTypedArray(), selected) { dialog, which ->
+                selected = which
+                dialog.dismiss()
+                val template = templates[selected]
+                AlertDialog.Builder(context).setTitle(template.title).setMessage(template.body)
+                    .setNegativeButton("Cancel", null)
+                    .setPositiveButton("Record response") { _, _ ->
+                        actions.addTicketMessage(ticketId, "customer", template.body, template.id)
+                    }.show()
+            }.setNegativeButton("Cancel", null).show()
     }
 
     private fun showTicketUpdateDialog(ticket: OwnSupportTicket) {
