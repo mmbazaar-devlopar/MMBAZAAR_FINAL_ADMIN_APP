@@ -438,9 +438,7 @@ class OwnProductPimView(
                             row.errors.joinToString(" | ")
                         ).joinToString(",") { csvCell(it) }
                     }
-                    val csv = (headers.joinToString(",") { csvCell(it) } + "
-" + lines.joinToString("
-"))
+                    val csv = (headers.joinToString(",") { csvCell(it) } + "\n" + lines.joinToString("\n"))
                     actions.onExportCsvImportReport(
                         "own-pim-import-${job.id.take(12)}-results.csv", csv
                     )
