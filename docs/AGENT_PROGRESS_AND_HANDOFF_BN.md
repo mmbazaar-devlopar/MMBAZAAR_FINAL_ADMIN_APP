@@ -6075,3 +6075,28 @@ Build/test/compile/lint/audit/check/verification/runtime execution নিষি�
 - **Blockers:** Exports remain bounded to 1,000 rows. Multi-page CSV bundling and server-side date/type export filters remain future work.
 - **Next single task:** Add an explicit product-level stock reconciliation read model that compares current product stock with the available purchase/adjustment ledger projection, clearly marks missing/incomplete source coverage, and performs no stock mutation or valuation inference.
 - **Validation:** No build, compile, test, lint, audit, check, verification, CI/workflow or runtime execution was performed.
+
+
+## 203. Own Order Detail private POD evidence download action
+
+- **Updated at:** 2027-01-01 (Asia/Dhaka)
+- **Status:** CODE_WRITTEN_NOT_TESTED
+- **Phase/Epic:** P1 — Own Business / Orders / Proof of Delivery Evidence.
+- **Blueprint alignment:** Order-scoped private evidence, authorized attachment access, delivery-attempt evidence lineage and operator recovery.
+- **Implemented in this batch:**
+  - Added a download action beside each private order evidence attachment in the full-page Order Detail POD section.
+  - Reused the existing permission-checked repository/controller download path and Android document-creation flow; no public URL or storage path is exposed.
+  - Attachment-specific download failures are displayed beside the affected evidence record.
+  - Added matching English/Bengali action labels.
+  - Existing attachment selection for POD linkage and immutable delivery-attempt evidence references remain unchanged.
+- **Changed files:**
+  - app/src/main/java/com/mmbazaar/admin/feature/ownbusiness/orders/presentation/OwnOrderDetailView.kt
+  - app/src/main/java/com/mmbazaar/admin/OwnBusinessWorkspaceActivity.kt
+  - app/src/main/res/values/strings.xml
+  - app/src/main/res/values-bn/strings.xml
+  - docs/AGENT_PROGRESS_AND_HANDOFF_BN.md
+- **Commit SHAs:** ff63deb23cec2433f9c108fa6f0824d0f462c7ea (view), d10db6f148641b755d4294296c58a912e35c7d09 (Activity), aa27dc5a232d8b03746ee8313e125b5c2a68d0d1 and c6ec06b47bc30536ea28269cfe9dd348e480df1e (English/Bengali resources).
+- **UI/UX status:** CODE_WRITTEN_NOT_TESTED. Detail-level private attachment download and inline error feedback are implemented; thumbnail/PDF preview remains outstanding. No build, runtime, visual or automated verification was performed.
+- **Blockers:** Image thumbnail and PDF first-page preview require a bounded preview path and memory-safe rendering; this batch intentionally adds only the existing authorized download flow.
+- **Next single task:** Add safe image thumbnail and PDF first-page preview for private Own Order evidence attachments, reusing authenticated download authorization and enforcing a strict byte-size limit before rendering.
+- **Validation:** No build, compile, test, lint, audit, check, verification, CI/workflow or runtime execution was performed.
