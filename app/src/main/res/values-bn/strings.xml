@@ -2130,4 +2130,11 @@ SLA: %5$s • Escalation L%6$d • সংস্করণ %7$d
     <string name="own_reports_cleanup_run_details">Run %1$s • %2$s • source %3$s • শুরু %4$s • শেষ %5$s • deleted %6$d • orphaned %7$d • pending %8$d • error %9$s • %10$s</string>
     <string name="own_reports_cleanup_alert_open_run">সংশ্লিষ্ট cleanup run দেখুন</string>
     <string name="own_nav_reports_alert_badge">%1$s, %2$dটি unacknowledged cleanup alert</string>
+    <string name="own_reports_cleanup_alert_ack_filter">Acknowledgement অবস্থা</string>
+    <string name="own_reports_cleanup_alert_severity_filter">Severity</string>
+    <string name="own_reports_filter_all">সব</string>
+    <string name="own_reports_filter_open">Open</string>
+    <string name="own_reports_filter_acknowledged">Acknowledged</string>
+    <string name="own_reports_filter_critical">Critical</string>
+    <string name="own_reports_filter_warning">Warning</string>
 </resources>
