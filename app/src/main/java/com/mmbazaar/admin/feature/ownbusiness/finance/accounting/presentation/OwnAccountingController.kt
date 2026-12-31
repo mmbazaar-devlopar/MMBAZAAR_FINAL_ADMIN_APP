@@ -109,6 +109,12 @@ class OwnAccountingController(
         id
     }
 
+    fun createJournalReversal(id: String, reversalDate: String, reason: String) =
+        mutate("Reversal journal draft তৈরি হয়েছে; review ও posting প্রয়োজন।") {
+            require(reversalDate.matches(Regex("\\d{4}-\\d{2}-\\d{2}")) && reason.trim().length >= 10)
+            repository.createJournalReversal(id, reversalDate, reason)
+        }
+
     fun openJournal(id: String) {
         scope.launch {
             try {
