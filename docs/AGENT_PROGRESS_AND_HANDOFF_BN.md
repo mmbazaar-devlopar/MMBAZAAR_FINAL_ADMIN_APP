@@ -3593,3 +3593,36 @@ Build/test/compile/lint/audit/check/verification/runtime execution নিষি�
 - **Blockers / approvals:** No blocker for product-ID based import. Large-file partial mode is in-session resumable, not durable across app restart. Atomic mode is deliberately capped at 100 rows. No CSV import was executed against production data.
 - **Next single task:** Implement Own PIM import mapping and durable import jobs: SKU/variant resolution, user-reviewed attribute column mapping, server-persisted job/checkpoint state, resumable partial apply across app restarts, cancellation and import history.
 - **Validation:** No build, compile, test, lint, audit, check, verification, CI/workflow or runtime execution was performed. Status remains CODE_WRITTEN_NOT_TESTED.
+
+
+## 116. Own PIM durable CSV import jobs, process-resume, history ও cancellation
+
+- **Updated at:** 2026-12-31 20:24 +06:00 (Asia/Dhaka)
+- **Status:** CODE_WRITTEN_NOT_TESTED
+- **Phase/Epic:** Own Business only — PIM / durable bulk import operations.
+- **Blueprint alignment:** Master Blueprint Sections 3.13–3.14, 4.4 এবং Own-only data governance/security।
+- **Implemented in this batch:**
+  - Durable Own CSV import job ও row-result tables যোগ হয়েছে; normalized row payload, category, file label, preview counts, current offset, saved/failed counters, status ও timestamps server-side থাকে।
+  - Import job creation RPC সর্বোচ্চ ১,০০০ row নেয়; ১০০-row preview chunk করে, original row numbering বজায় রাখে এবং cross-chunk duplicate product ID শনাক্ত করে।
+  - Job preview result per-row valid/invalid state ও error array হিসেবে persist হয়; payload ও job rows কেবল job creator-এর authenticated read policy-তে পাওয়া যায়।
+  - Durable apply RPC ১০০-row batch-এ server-side checkpoint advance করে; invalid preview rows partial apply-তে skip হয় এবং failed হিসেবে count হয়।
+  - Atomic job apply এক transaction ও এক batch-এ সর্বোচ্চ ১০০ valid row; partial job apply একাধিক persisted batch-এ চলে।
+  - App process বন্ধ/পুনরায় খোলার পর category import history থেকে previewed/applying job load করে server-side next offset থেকে resume করা যায়।
+  - Job cancel RPC ও UI action যোগ হয়েছে; ইতোমধ্যে commit হওয়া partial batch অপরিবর্তিত থাকে, পরবর্তী batch বন্ধ হয়।
+  - Import job row result read RPC, import history list, open/resume/cancel UI এবং repository/controller integration যুক্ত হয়েছে।
+  - Durable job API-তে job creator check, Own PIM permission, row ownership এবং server-side apply policy রাখা হয়েছে।
+- **Changed/created files:**
+  - `supabase/migrations/20261231290000_own_pim_durable_import_jobs.sql`
+  - `app/src/main/java/com/mmbazaar/admin/feature/ownbusiness/products/domain/OwnProductPim.kt`
+  - `app/src/main/java/com/mmbazaar/admin/feature/ownbusiness/products/domain/OwnProductRepository.kt`
+  - `app/src/main/java/com/mmbazaar/admin/feature/ownbusiness/products/data/SupabaseOwnProductRepository.kt`
+  - `app/src/main/java/com/mmbazaar/admin/feature/ownbusiness/products/presentation/OwnProductPimController.kt`
+  - `app/src/main/java/com/mmbazaar/admin/feature/ownbusiness/products/presentation/OwnProductPimView.kt`
+  - `app/src/main/java/com/mmbazaar/admin/OwnBusinessWorkspaceActivity.kt`
+  - `docs/AGENT_PROGRESS_AND_HANDOFF_BN.md`
+- **Commits:** `142ac4a320991cf5527462ca13515b5df4ad3ead`, `8a806b7637b4d6032c51dd33c317b3f44e5f020d`, `4664f49446fcac7cbe05657b61aa7f51c53ca87a`, `7188325172a694b80f2d7c2968ed31dbf137b130`, `742335dda16d7efef7374b848360bce38ee1fcb9`, `b2ffb9c0b4716af4ae57f26d31c67f905d0d56ab`, `13b27ffe278a0a4681017ac49f5e9a437413abaf`, `c09206301e96b4fc955b2ef736e81eb18c7c8232`, `5d13dc549c031e720e6348365a13c92f7835f2c2`, `45bd206669075993902613dba7ee9dac67271f53`, `227ed2ede7fb5bf6b6a4b865842434ad0d2c742e`, `2c9a49f0c9fe6846aace68618a830967d16b6f93`, `334d3393ed55ea4f6364a07f62b3ec04d6cc413f`, `3658005597b4638e96eff005f0916845acbec6d4`, `d0949defbf50dc94b2292e496f45c80c44084b44`, `2f9f7c2009db7cd9b00cccc1e5eeeba0c3276e3f`, `1c1e803983611681af793c214f6da679a8898dc6`, `9c5d64f92f923dbb39746fa2a32ac325256287de`.
+- **UI/UX status:** PARTIAL_UI_UX. Durable job creation, preview, history, open/resume, cancellation and progress display are connected. User-reviewed custom column mapping, SKU/variant resolution, import result export and explicit compensation workflow remain incomplete.
+- **Remaining work:** Add mapping wizard for arbitrary CSV headers to Own attribute keys; support SKU/barcode/variant lookup with duplicate/conflict review; add durable import job event timeline and downloadable row report; define compensation/undo for already committed partial batches; add import retention policy.
+- **Blockers / approvals:** No blocker for product-ID based durable import. Cancellation stops future batches only and does not reverse previously committed partial batches. Atomic mode is capped at 100 rows. No import job was created or applied in production.
+- **Next single task:** Implement Own PIM CSV mapping and identity resolution: SKU/barcode/variant-to-product mapping, user-reviewed column mapping, preview of duplicate/ambiguous product matches, downloadable category import template and explicit conflict policy.
+- **Validation:** No build, compile, test, lint, audit, check, verification, CI/workflow or runtime execution was performed. Status remains CODE_WRITTEN_NOT_TESTED.
