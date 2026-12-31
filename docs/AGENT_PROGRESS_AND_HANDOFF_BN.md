@@ -3719,3 +3719,35 @@ Build/test/compile/lint/audit/check/verification/runtime execution নিষি�
 - **Blockers / approvals:** No automatic rollback or financial/business policy was invented. Corrected rows are server-previewed before they become eligible for apply. No production import or database operation was performed.
 - **Next single task:** Implement Own PIM import job event timeline and downloadable row-level result report, including durable mapping, identity corrections, per-batch apply counts and cancellation history. Keep partial batch commits immutable and expose compensation as a separate explicit workflow rather than an automatic rollback. Do not run build/test/check/audit/verification.
 - **Validation:** No build, compile, test, lint, audit, check, verification, CI/workflow or runtime execution was performed. Status remains CODE_WRITTEN_NOT_TESTED.
+
+
+## 120. Own PIM import event timeline ও downloadable row result report
+
+- **Updated at:** 2026-12-31 17:22 +06:00 (Asia/Dhaka)
+- **Status:** CODE_WRITTEN_NOT_TESTED
+- **Phase/Epic:** Own Business only — PIM / durable CSV import observability and operator reporting.
+- **Blueprint alignment:** Import audit trail, immutable job history, row-level outcomes and Own-only data ownership.
+- **Implemented in this batch:**
+  - Added a creator-scoped read-only RPC for the immutable Own PIM import job event timeline.
+  - Added typed import event domain model and repository retrieval, preserving event type, JSON details, actor and timestamp.
+  - Controller loads event history with active jobs and refreshes it after job open, apply and cancellation.
+  - PIM UI displays chronological event history including mapping review, apply batch, row correction, cancellation and completion events.
+  - Added a downloadable CSV result report with row number, product ID, apply status, identity status, match type, candidate IDs and row errors.
+  - Connected Android document creation/storage flow for the report and registered timeline/report capabilities in the screen contract.
+  - Existing creator-scoped RLS and job-owner RPC checks remain the access boundary.
+- **Changed/created files:**
+  - `supabase/migrations/20261231320000_own_pim_import_job_event_timeline.sql`
+  - `app/src/main/java/com/mmbazaar/admin/feature/ownbusiness/products/domain/OwnProductPim.kt`
+  - `app/src/main/java/com/mmbazaar/admin/feature/ownbusiness/products/domain/OwnProductRepository.kt`
+  - `app/src/main/java/com/mmbazaar/admin/feature/ownbusiness/products/data/SupabaseOwnProductRepository.kt`
+  - `app/src/main/java/com/mmbazaar/admin/feature/ownbusiness/products/presentation/OwnProductPimController.kt`
+  - `app/src/main/java/com/mmbazaar/admin/feature/ownbusiness/products/presentation/OwnProductPimView.kt`
+  - `app/src/main/java/com/mmbazaar/admin/OwnBusinessWorkspaceActivity.kt`
+  - `app/src/main/java/com/mmbazaar/admin/core/navigation/AdminScreenContractRegistry.kt`
+  - `docs/AGENT_PROGRESS_AND_HANDOFF_BN.md`
+- **Commits:** `9926498346f138046570d3b93aeb5fe45a869e4c`, `87eb0623e3087f238e5693da3a7413db56df2bb1`, `cbfe969725a6d1f37a2c28c1b9b49f86fc386751`, `875cf5577d44d0158dd3bd2ccae27ee3d4a2e009`, `3c00dc4cee53cd030388c3db0bcea89090f358ab`, `b0e845040122e0d713eea282822c21916dd984d2`, `34451dc87cd286a9afbbf592668c3d9341b90f58`, `199e60e01b3b50128eef2ebc6485213a94573c67`, `cc0c9ee59e1701ec4889f52561cdb806bce67d4c`, `a098e9640243ceb88681eea64314efb7b9ae2174`
+- **UI/UX status:** PARTIAL_UI_UX. Event timeline and downloadable row report are connected. The report is row-level; event details remain in the on-screen timeline and are not yet included as a second report section.
+- **Remaining work:** Add a combined event + row export, import retention/archive policy, durable job cleanup with audit-preserving retention, product search/picker for manual correction, and explicit compensation workflow for already committed partial batches. No automatic reversal of committed rows is allowed.
+- **Blockers / approvals:** No retention duration or compensation accounting policy was specified by the existing product contract; do not delete or reverse historical import data without a defined safe policy. No production import was executed.
+- **Next single task:** Implement import job retention/archive lifecycle without destructive deletion: explicit archive state, owner-scoped archived history, configurable retention boundary and audit-preserving cleanup eligibility. Preserve immutable row results, event history and already committed partial batches. Do not run build/test/check/audit/verification.
+- **Validation:** No build, compile, test, lint, audit, check, verification, CI/workflow or runtime execution was performed. Status remains CODE_WRITTEN_NOT_TESTED.
