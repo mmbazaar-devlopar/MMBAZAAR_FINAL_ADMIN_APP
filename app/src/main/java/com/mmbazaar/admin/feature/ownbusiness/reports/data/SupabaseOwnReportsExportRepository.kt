@@ -47,7 +47,7 @@ class SupabaseOwnReportsExportRepository(
         }
         return OwnReportsExportAudit(
             exportId = exportId,
-            reportType = "own_operational_summary",
+            reportType = REPORT_TYPE,
             fromDate = fromDate,
             toDate = toDate,
             reason = reason.trim(),
