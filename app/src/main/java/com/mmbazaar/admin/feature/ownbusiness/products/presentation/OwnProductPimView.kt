@@ -43,6 +43,8 @@ class OwnProductPimView(
         fun onApplyCsvImport(categoryId: String, mode: String)
         fun onOpenCsvImportJob(categoryId: String, jobId: String)
         fun onCancelCsvImportJob(categoryId: String, jobId: String)
+        fun onArchiveCsvImportJob(categoryId: String, jobId: String, reason: String)
+        fun onRestoreCsvImportJob(categoryId: String, jobId: String)
         fun onCorrectCsvImportRow(categoryId: String, jobId: String, rowNumber: Int, productId: String)
         fun onExportCsvImportReport(fileName: String, csvContent: String)
         fun onSaveMedia(value: OwnProductMedia)
@@ -80,6 +82,7 @@ class OwnProductPimView(
     private val csvImportRows = LinearLayout(context).apply { orientation = LinearLayout.VERTICAL }
     private val csvMappingContainer = LinearLayout(context).apply { orientation = LinearLayout.VERTICAL }
     private val csvJobEventsView = LinearLayout(context).apply { orientation = LinearLayout.VERTICAL }
+    private val csvArchiveReasonInput = field("Archive reason (3–300 characters)")
     private val csvImportJobsView = LinearLayout(context).apply { orientation = LinearLayout.VERTICAL }
     private val templateImpactSummary = TextView(context)
     private val templateName = field("Template name")
@@ -163,6 +166,7 @@ class OwnProductPimView(
         content.addView(label("Import event timeline", 13f, AdminDesignTokens.light.textPrimary, true), spaced())
         content.addView(csvJobEventsView, spaced())
         content.addView(label("Import job history", 13f, AdminDesignTokens.light.textPrimary, true), spaced())
+        content.addView(csvArchiveReasonInput, spaced())
         content.addView(csvImportJobsView, spaced())
         content.addView(button("Atomic apply • সব row সফল না হলে rollback") {
             actions.onApplyCsvImport(templateCategoryId.text.toString().trim(), "atomic")
@@ -457,6 +461,22 @@ class OwnProductPimView(
             if (job.status in setOf("previewed", "applying")) {
                 csvImportJobsView.addView(button("Import job cancel করুন") {
                     actions.onCancelCsvImportJob(templateCategoryId.text.toString().trim(), job.id)
+                }, spaced())
+            }
+            if (job.archivedAt != null) {
+                csvImportJobsView.addView(label(
+                    "Archived • ${job.archivedAt.replace("T", " ").take(19)} • ${job.archiveReason.orEmpty()}",
+                    11f, AdminDesignTokens.light.textSecondary
+                ), spaced())
+                csvImportJobsView.addView(button("Import job restore করুন") {
+                    actions.onRestoreCsvImportJob(templateCategoryId.text.toString().trim(), job.id)
+                }, spaced())
+            } else if (job.status in setOf("completed", "cancelled", "failed")) {
+                csvImportJobsView.addView(button("Import job archive করুন") {
+                    actions.onArchiveCsvImportJob(
+                        templateCategoryId.text.toString().trim(), job.id,
+                        csvArchiveReasonInput.text.toString()
+                    )
                 }, spaced())
             }
         }
