@@ -632,6 +632,11 @@ class OwnBusinessWorkspaceActivity : ScopedPreferencesActivity() {
                 financeController.recordCashMovement(eventType, amount, reason)
             override fun openStatementImport() = showStatementImport()
             override fun loadCollectionSettlements() = financeController.loadCollectionSettlements()
+            override fun openSupplierPayable(id: String) = financeController.loadSupplierPayableDetail(id)
+            override fun recordSupplierPayablePayment(
+                id: String, amount: String, channel: String, reference: String, reason: String
+            ) = financeController.recordSupplierPayablePayment(id, amount, channel, reference, reason)
+            override fun retrySupplierPayablePayment() = financeController.retrySupplierPayablePayment()
             override fun recordCollectionSettlement(
                 settlementType: String,
                 provider: String,
