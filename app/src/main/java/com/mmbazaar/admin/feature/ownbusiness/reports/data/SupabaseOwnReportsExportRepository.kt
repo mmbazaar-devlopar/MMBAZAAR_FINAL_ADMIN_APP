@@ -12,6 +12,8 @@ import com.mmbazaar.admin.feature.ownbusiness.reports.domain.OwnReportsCleanupAl
 import com.mmbazaar.admin.feature.ownbusiness.reports.domain.OwnReportsCleanupAlertTriage
 import com.mmbazaar.admin.feature.ownbusiness.reports.domain.OwnReportsCleanupRunAudit
 import com.mmbazaar.admin.feature.ownbusiness.reports.domain.OwnReportsExportRepository
+import com.mmbazaar.admin.feature.ownbusiness.reports.domain.OwnReportsHistoryCursor
+import com.mmbazaar.admin.feature.ownbusiness.reports.domain.OwnReportsHistoryPage
 import org.json.JSONObject
 import org.json.JSONArray
 import java.util.UUID
@@ -84,13 +86,15 @@ class SupabaseOwnReportsExportRepository(
         return url
     }
 
-    override suspend fun fetchHistory(limit: Int): List<OwnReportsExportAudit> {
+    override suspend fun fetchHistory(limit: Int): List<OwnReportsExportAudit> = fetchHistoryPage(limit, null).items
+
+    override suspend fun fetchHistoryPage(limit: Int, before: OwnReportsHistoryCursor?): OwnReportsHistoryPage<OwnReportsExportAudit> {
         require(limit in 1..100)
         val response = gateway.executeAuthenticated(
             AuthenticatedSupabaseRequest(
                 method = "POST",
-                pathAndQuery = EXPORT_HISTORY_RPC,
-                body = JSONObject().put("p_limit", limit).toString()
+                pathAndQuery = EXPORT_HISTORY_PAGE_RPC,
+                body = JSONObject().put("p_limit", limit).put("p_before_created_at", before?.createdAt ?: JSONObject.NULL).put("p_before_id", before?.id ?: JSONObject.NULL).toString()
             )
         )
         if (response.statusCode !in 200..299) {
@@ -99,7 +103,7 @@ class SupabaseOwnReportsExportRepository(
         val root = JSONObject(response.body)
         require(root.optString("scope") == "own") { "Own Reports export history scope mismatch." }
         val events = root.optJSONArray("events") ?: JSONArray()
-        return buildList {
+        val items = buildList {
             for (index in 0 until events.length()) {
                 val row = events.optJSONObject(index) ?: continue
                 val id = row.optString("export_id").trim()
@@ -119,18 +123,18 @@ class SupabaseOwnReportsExportRepository(
                 )
             }
         }
+        return OwnReportsHistoryPage(items, root.optJSONObject("next_cursor")?.let { OwnReportsHistoryCursor(it.optString("created_at"), it.optString("id")) })
     }
 
-    override suspend fun fetchDeliveryHistory(
-        exportId: String,
-        limit: Int
-    ): List<OwnReportsExportDeliveryAudit> {
+    override suspend fun fetchDeliveryHistory(exportId: String, limit: Int): List<OwnReportsExportDeliveryAudit> = fetchDeliveryHistoryPage(exportId, limit, null).items
+
+    override suspend fun fetchDeliveryHistoryPage(exportId: String, limit: Int, before: OwnReportsHistoryCursor?): OwnReportsHistoryPage<OwnReportsExportDeliveryAudit> {
         require(exportId.isNotBlank() && limit in 1..100)
         val response = gateway.executeAuthenticated(
             AuthenticatedSupabaseRequest(
                 method = "POST",
-                pathAndQuery = DELIVERY_HISTORY_RPC,
-                body = JSONObject().put("p_export_id", exportId).put("p_limit", limit).toString()
+                pathAndQuery = DELIVERY_HISTORY_PAGE_RPC,
+                body = JSONObject().put("p_export_id", exportId).put("p_limit", limit).put("p_before_created_at", before?.createdAt ?: JSONObject.NULL).put("p_before_id", before?.id ?: JSONObject.NULL).toString()
             )
         )
         if (response.statusCode !in 200..299) {
@@ -141,7 +145,7 @@ class SupabaseOwnReportsExportRepository(
             "Own Reports delivery history scope mismatch."
         }
         val rows = root.optJSONArray("deliveries") ?: JSONArray()
-        return buildList {
+        val items = buildList {
             for (index in 0 until rows.length()) {
                 val row = rows.optJSONObject(index) ?: continue
                 val deliveryId = row.optString("delivery_id").trim()
@@ -161,15 +165,18 @@ class SupabaseOwnReportsExportRepository(
                 )
             }
         }
+        return OwnReportsHistoryPage(items, root.optJSONObject("next_cursor")?.let { OwnReportsHistoryCursor(it.optString("created_at"), it.optString("id")) })
     }
 
-    override suspend fun fetchCleanupHistory(limit: Int): List<OwnReportsExportCleanupAudit> {
+    override suspend fun fetchCleanupHistory(limit: Int): List<OwnReportsExportCleanupAudit> = fetchCleanupHistoryPage(limit, null).items
+
+    override suspend fun fetchCleanupHistoryPage(limit: Int, before: OwnReportsHistoryCursor?): OwnReportsHistoryPage<OwnReportsExportCleanupAudit> {
         require(limit in 1..100)
         val response = gateway.executeAuthenticated(
             AuthenticatedSupabaseRequest(
                 method = "POST",
-                pathAndQuery = CLEANUP_HISTORY_RPC,
-                body = JSONObject().put("p_limit", limit).toString()
+                pathAndQuery = CLEANUP_HISTORY_PAGE_RPC,
+                body = JSONObject().put("p_limit", limit).put("p_before_created_at", before?.createdAt ?: JSONObject.NULL).put("p_before_id", before?.id ?: JSONObject.NULL).toString()
             )
         )
         if (response.statusCode !in 200..299) {
@@ -178,7 +185,7 @@ class SupabaseOwnReportsExportRepository(
         val root = JSONObject(response.body)
         require(root.optString("scope") == "own") { "Own Reports cleanup history scope mismatch." }
         val rows = root.optJSONArray("events") ?: JSONArray()
-        return buildList {
+        val items = buildList {
             for (index in 0 until rows.length()) {
                 val row = rows.optJSONObject(index) ?: continue
                 val id = row.optString("cleanup_id").trim()
@@ -197,6 +204,7 @@ class SupabaseOwnReportsExportRepository(
                 )
             }
         }
+        return OwnReportsHistoryPage(items, root.optJSONObject("next_cursor")?.let { OwnReportsHistoryCursor(it.optString("created_at"), it.optString("id")) })
     }
 
     override suspend fun acknowledgeCleanupAlert(
@@ -398,9 +406,9 @@ class SupabaseOwnReportsExportRepository(
     private companion object {
         const val REPORT_TYPE = "own_operational_summary"
         const val SERVER_EXPORT_RPC = "/rest/v1/rpc/admin_generate_own_reports_csv_export"
-        const val EXPORT_HISTORY_RPC = "/rest/v1/rpc/admin_list_own_reports_export_events"
-        const val DELIVERY_HISTORY_RPC = "/rest/v1/rpc/admin_list_own_reports_export_deliveries"
-        const val CLEANUP_HISTORY_RPC = "/rest/v1/rpc/admin_list_own_reports_export_cleanup_events"
+        const val EXPORT_HISTORY_PAGE_RPC = "/rest/v1/rpc/admin_list_own_reports_export_events_page"
+        const val DELIVERY_HISTORY_PAGE_RPC = "/rest/v1/rpc/admin_list_own_reports_export_deliveries_page"
+        const val CLEANUP_HISTORY_PAGE_RPC = "/rest/v1/rpc/admin_list_own_reports_export_cleanup_events_page"
         const val CLEANUP_WORKER_HEALTH_RPC = "/rest/v1/rpc/admin_get_own_reports_cleanup_worker_health"
         const val CLEANUP_ALERTS_RPC = "/rest/v1/rpc/admin_list_own_reports_cleanup_alert_events_filtered_v2"
         const val CLEANUP_ALERT_TRIAGE_RPC = "/rest/v1/rpc/admin_get_own_reports_cleanup_alert_triage"
