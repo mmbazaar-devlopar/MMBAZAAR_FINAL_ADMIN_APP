@@ -69,12 +69,10 @@ class OwnStatementImportView(
     private val fileLabel = text(context.getString(R.string.own_statement_ui_no_csv_selected), 13f, MUTED)
     private val provider = input(context.getString(R.string.own_statement_ui_provider_hint))
     private val account = input(context.getString(R.string.own_statement_ui_account_hint))
+    private val channelValues = listOf("bank", "mobile_wallet", "cod_courier")
     private val channel = Spinner(context).apply {
-        adapter = ArrayAdapter(
-            context,
-            android.R.layout.simple_spinner_dropdown_item,
-            listOf("Bank", "Mobile wallet", "COD courier")
-        )
+        adapter = ArrayAdapter(context, android.R.layout.simple_spinner_dropdown_item,
+            channelValues.map { settlementChannelLabel(it) })
     }
     private val importId = input(context.getString(R.string.own_statement_ui_import_id_hint))
     private val rows = LinearLayout(context).apply { orientation = LinearLayout.VERTICAL }
@@ -85,9 +83,10 @@ class OwnStatementImportView(
     private val collisionEvidence = input(context.getString(R.string.own_statement_ui_collision_evidence_hint))
     private val evidenceFileLabel = text(context.getString(R.string.own_statement_ui_no_evidence_selected), 12f, MUTED)
     private val evidenceDescription = input(context.getString(R.string.own_statement_ui_evidence_description_hint))
+    private val evidenceTypeValues = listOf("statement_document", "transaction_receipt", "collision_support", "other")
     private val evidenceType = Spinner(context).apply {
         adapter = ArrayAdapter(context, android.R.layout.simple_spinner_dropdown_item,
-            listOf("Statement document", "Transaction receipt", "Collision support", "Other"))
+            evidenceTypeValues.map { evidenceTypeLabel(it) })
     }
     private val evidenceRows = LinearLayout(context).apply { orientation = LinearLayout.VERTICAL }
     private val retentionDays = input(context.getString(R.string.own_statement_ui_retention_days_hint))
@@ -97,10 +96,14 @@ class OwnStatementImportView(
     private val disputeRows = LinearLayout(context).apply { orientation = LinearLayout.VERTICAL }
     private val disputeQueueRows = LinearLayout(context).apply { orientation = LinearLayout.VERTICAL }
     private val disputeQueueSearch = input(context.getString(R.string.own_statement_ui_dispute_search_hint))
-    private val disputeQueueStatus = Spinner(context).apply { adapter = ArrayAdapter(context, android.R.layout.simple_spinner_dropdown_item, listOf("all", "open", "under_review", "resolved", "rejected")) }
-    private val disputeQueueType = Spinner(context).apply { adapter = ArrayAdapter(context, android.R.layout.simple_spinner_dropdown_item, listOf("all", "duplicate_reference", "amount_mismatch", "missing_collection", "unrecognized_transaction", "fee_variance", "chargeback", "other")) }
-    private val disputeQueuePriority = Spinner(context).apply { adapter = ArrayAdapter(context, android.R.layout.simple_spinner_dropdown_item, listOf("all", "low", "normal", "high", "urgent")) }
-    private val disputeQueueSla = Spinner(context).apply { adapter = ArrayAdapter(context, android.R.layout.simple_spinner_dropdown_item, listOf("all", "due", "overdue", "no_target")) }
+    private val disputeQueueStatusValues = listOf("all", "open", "under_review", "resolved", "rejected")
+    private val disputeQueueTypeValues = listOf("all", "duplicate_reference", "amount_mismatch", "missing_collection", "unrecognized_transaction", "fee_variance", "chargeback", "other")
+    private val disputeQueuePriorityValues = listOf("all", "low", "normal", "high", "urgent")
+    private val disputeQueueSlaValues = listOf("all", "due", "overdue", "no_target")
+    private val disputeQueueStatus = Spinner(context).apply { adapter = ArrayAdapter(context, android.R.layout.simple_spinner_dropdown_item, disputeQueueStatusValues.map { disputeStatusLabel(it) }) }
+    private val disputeQueueType = Spinner(context).apply { adapter = ArrayAdapter(context, android.R.layout.simple_spinner_dropdown_item, disputeQueueTypeValues.map { disputeTypeLabel(it) }) }
+    private val disputeQueuePriority = Spinner(context).apply { adapter = ArrayAdapter(context, android.R.layout.simple_spinner_dropdown_item, disputeQueuePriorityValues.map { priorityLabel(it) }) }
+    private val disputeQueueSla = Spinner(context).apply { adapter = ArrayAdapter(context, android.R.layout.simple_spinner_dropdown_item, disputeQueueSlaValues.map { slaFilterLabel(it) }) }
     private var latestDisputes: List<OwnStatementDispute> = emptyList()
     private var selectedDisputeId: String? = null
     private var selectedEvidenceBytes: ByteArray? = null
@@ -428,7 +431,7 @@ class OwnStatementImportView(
                     setStroke(dp(1), AdminDesignTokens.light.border)
                 }
             }
-            card.addView(text("\${item.subject} • \${item.status}", 14f, INK, true))
+            card.addView(text(context.getString(R.string.own_statement_ui_dispute_detail, item.subject, disputeStatusLabel(item.status)), 14f, INK, true))
             card.addView(text(
                 "\${item.disputeType} • \${item.openedAt}\nPriority: \${item.priority} • Assignee: \${item.assigneeId?.takeLast(8) ?: "Unassigned"}\nSLA: \${item.slaDueAt ?: "Not set"} • Escalation L\${item.escalationLevel} • v\${item.version}\n\${item.description}",
                 11f, MUTED
