@@ -20,6 +20,7 @@ import java.math.BigDecimal
 import java.time.LocalDate
 import java.time.OffsetDateTime
 import java.time.Duration
+import java.time.temporal.ChronoUnit
 import java.math.RoundingMode
 
 class CompositeOwnReportsRepository(
