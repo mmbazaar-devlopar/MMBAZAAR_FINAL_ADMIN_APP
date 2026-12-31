@@ -2107,4 +2107,9 @@ Actor: %4$s</string>
     <string name="own_reports_cleanup_worker_success">Last success: %1$s</string>
     <string name="own_reports_cleanup_worker_failure">Last failure: %1$s</string>
     <string name="own_reports_cleanup_worker_error">Last error (%1$s): %2$s</string>
+    <string name="own_reports_cleanup_alerts_title">Cleanup worker alerts (admin only)</string>
+    <string name="own_reports_cleanup_alerts_load">Load cleanup alerts</string>
+    <string name="own_reports_cleanup_alerts_loading">Loading immutable cleanup alerts…</string>
+    <string name="own_reports_cleanup_alerts_empty">No cleanup worker alerts recorded.</string>
+    <string name="own_reports_cleanup_alert_entry">%1$s • %2$s • run %3$s • %4$s • details %5$s</string>
 </resources>
