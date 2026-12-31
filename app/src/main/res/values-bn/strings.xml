@@ -2263,5 +2263,15 @@ SLA: %5$s • Escalation L%6$d • সংস্করণ %7$d
     <string name="own_reports_history_load_more">আরও হিস্ট্রি দেখুন</string>
 
     <string name="own_reports_cleanup_alerts_stale">অ্যালার্ট তালিকাটি পুরোনো হতে পারে। সর্বশেষ acknowledgement ও alert অবস্থা পেতে বর্তমান ফিল্টার দিয়ে আবার রিফ্রেশ করুন।</string>
+
+    <string name="own_expense_lifecycle_accounts_loading">Own Accounting Period ও Chart of Accounts লোড হচ্ছে…</string>
+    <string name="own_expense_lifecycle_accounting_options_missing">জার্নাল তৈরির আগে একটি Open Accounting Period, একটি Active Expense Account এবং একটি Active Asset অথবা Liability Account কনফিগার করুন।</string>
+    <string name="own_expense_lifecycle_period_selector">Open Accounting Period নির্বাচন</string>
+    <string name="own_expense_lifecycle_expense_account_selector">Expense Debit Account নির্বাচন</string>
+    <string name="own_expense_lifecycle_offset_account_selector">Asset/Liability Offset Account নির্বাচন</string>
+    <string name="own_expense_lifecycle_date_outside_period">Journal date নির্বাচিত Open Accounting Period-এর মধ্যে হতে হবে।</string>
+    <string name="own_expense_lifecycle_accounts_must_differ">Expense Account ও Offset Account আলাদা হতে হবে।</string>
+    <string name="own_expense_lifecycle_reason_required">কমপক্ষে ১০ অক্ষরের জার্নাল তৈরির কারণ লিখুন।</string>
+
 </resources>
     <string name="own_inventory_reconciliation_status_unlinked_grn">গ্রহণ করা GRN লাইনের সঙ্গে inventory purchase ledger link অনুপস্থিত</string>
