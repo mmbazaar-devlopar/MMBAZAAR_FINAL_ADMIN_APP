@@ -6754,3 +6754,32 @@ Build/test/compile/lint/audit/check/verification/runtime execution নিষি�
 - **Known limitations:** The migration has not been applied. The approval guard enforces exact equality between invoice quantity, PO ordered quantity and accepted GRN quantity, matching the existing three-way evidence projection. An explicit variance override remains available by design. No build, compile, test, lint, migration execution, database query, audit, check, verification, CI/workflow or runtime operation was performed, as required by PROJECT_GUIDE.md.
 - **UI/action traceability:** Own Business → Purchases/Procurement → Supplier Invoices → Review/Approve. The existing review action receives a stable database exception if matched evidence became stale; the invoice detail's read-only PO/GRN evidence remains the source for reconciliation.
 - **Next single task:** Inspect the existing invoice review presentation state and repository error mapping so approval-time stale-evidence errors are surfaced as an actionable refresh/reconciliation state, without weakening the server-side guard or changing the explicit variance override.
+
+## 225. Own Supplier Invoice stale approval evidence recovery state
+
+- **Updated at:** 2027-01-01 05:57 +06:00 (Asia/Dhaka)
+- **Status:** CODE_WRITTEN_NOT_TESTED
+- **Phase/Epic:** Phase B — Own Business only / Procurement / Supplier Invoice Approval Recovery.
+- **Blueprint alignment:** Own-only procurement ownership; approval-time PO/GRN evidence guard remains server-authoritative; explicit Finance variance override and dispute semantics unchanged; UI provides an actionable refresh path without weakening approval controls.
+- **Implemented in this batch:**
+  - Replaced the generic invoice-review mutation handling with a dedicated controller path that identifies stale/mismatched approval evidence responses.
+  - On stale evidence, preserves the invoice detail and exposes a dedicated reconciliation-required state instead of only showing a generic operation error.
+  - Added a clear inline warning and a refresh action on the invoice detail. The action reuses the existing invoice-open route to reload the source-backed three-way match evidence.
+  - Successful invoice detail refresh clears the stale-reconciliation warning. Successful review refreshes the invoice detail and procurement overview.
+  - Added English and Bengali localized warning/action labels.
+  - Kept the approval-time SQL guard unchanged; no dispute, variance override, payable snapshot, PO, GRN, stock, payment or ledger behavior was changed.
+- **Changed files:**
+  - `app/src/main/java/com/mmbazaar/admin/feature/ownbusiness/purchases/presentation/OwnProcurementController.kt`
+  - `app/src/main/java/com/mmbazaar/admin/feature/ownbusiness/purchases/presentation/OwnProcurementView.kt`
+  - `app/src/main/res/values/strings.xml`
+  - `app/src/main/res/values-bn/strings.xml`
+  - `docs/AGENT_PROGRESS_AND_HANDOFF_BN.md`
+- **Commit SHAs:**
+  - Controller stale-evidence recovery state: `a1c2d0501d5d509250c2f5ab70afd74b58f718a7`
+  - Invoice detail refresh action: `fbc53a4cfb8a3b3d40d27a492532426194ce0ccd`
+  - English resources: `9ca554a65cf538c03d78bca56f1ce73701af93bd`
+  - Bengali resources: `250e0739df822439c68e3ce5ffd5465ce25ad6e0`
+  - Progress handoff commit: pending.
+- **Known limitations:** Stale evidence detection currently keys off the server error text containing “stale” or “mismatched”; the existing SQL exception remains the source of truth. Refresh re-reads the invoice detail and persisted PO/GRN evidence but does not automatically classify or approve a variance. No migration or runtime action was performed.
+- **Validation:** No build, compile, test, lint, migration execution, database query, audit, check, verification, CI/workflow or runtime operation was performed, as required by PROJECT_GUIDE.md CODE ONLY policy.
+- **Next single task:** Inspect the existing supplier invoice matching/status transition RPC and detail projection to confirm that a refreshed stale invoice can enter the established Finance variance-review path without bypassing the explicit reason-bearing override; add only the missing typed/UI transition if a concrete gap exists.
