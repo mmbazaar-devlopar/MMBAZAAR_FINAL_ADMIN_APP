@@ -6503,3 +6503,30 @@ Build/test/compile/lint/audit/check/verification/runtime execution নিষি�
 - **Next single task:** Continue Own Business P1 accounting source lineage by identifying the concrete source_type values used by existing Own Business journal creation paths and adding read-only resolvers only for source records with an established owner contract; do not infer or backfill missing historical references and do not change journal posting or ledger mutation policy.
 
 - **Batch 215 resource follow-up:** The pre-existing unlinked-GRN disclosure string was preserved and moved back inside the resources root after adding the new journal lineage labels. Final resource commits: English `8b22aa772ba03996a474738de34ddbe8887f9762`; Bengali `8f4d414379fd62905f94bfc9123659cfcc06eb42`.
+
+## 216. Own Accounting journal source-reference state clarity
+
+- **Updated at:** 2027-01-01 03:21 +06:00 (Asia/Dhaka)
+- **Status:** CODE_WRITTEN_NOT_TESTED
+- **Phase/Epic:** P1 — Own Business / Finance / Journal Source Lineage and Auditability.
+- **Blueprint alignment:** Own-only finance ownership; source references are disclosed without inventing historical links; immutable journal and ledger lifecycle remain unchanged.
+- **Implemented in this batch:**
+  - Reviewed the established Own journal creation paths: generic manual journal drafts carry no source reference; approved expense journals use `own_expense`; reversal journals use `journal_reversal`.
+  - Kept the two supported native resolvers unchanged. No purchase/GRN/order source resolver was invented because the inspected Own flows do not establish a journal source contract for those records.
+  - Split the previous ambiguous empty-source/missing-record state: `not_provided` now means both source fields are empty; `missing_record` means a supported source type/ID exists but its expected source row cannot be resolved.
+  - Updated the journal detail UI to render the no-reference state neutrally and dangling supported references as an explicit warning; unsupported non-empty types remain unresolved.
+  - Added English and Bengali labels. No journal source metadata, journal, event, approval, posting, reversal or ledger row is mutated.
+- **Changed files:**
+  - supabase/migrations/20270101100000_own_journal_source_reference_state_clarity.sql
+  - app/src/main/java/com/mmbazaar/admin/feature/ownbusiness/finance/accounting/presentation/OwnAccountingView.kt
+  - app/src/main/res/values/strings.xml
+  - app/src/main/res/values-bn/strings.xml
+  - docs/AGENT_PROGRESS_AND_HANDOFF_BN.md
+- **Commit SHAs:**
+  - Migration: 64081e329bebcf395441261459f588eae8db5b38
+  - UI: 271921b86856d1f0b6b9a1f491b885d7182c104c
+  - English resources: 4254d7f8682f080879c6d0aebdc4e772eea64cff
+  - Bengali resources: 7b8d365f0e8afc915f7e9387c7f04f2f932db01a
+  - Progress handoff commit: pending.
+- **Known limitations:** A source-less journal cannot be classified as manually entered versus historical using the current persisted contract; the UI therefore reports only that no source reference was supplied. Historical source references are not backfilled. No test/build/compile/lint/check/audit/verification or runtime/database operation was performed, as required by CODE ONLY policy.
+- **Next single task:** Continue Own Business P1 finance source lineage by inspecting existing Own purchase/GRN and order financial workflows for an explicitly established journal linkage contract; add a resolver only if a concrete source_type and owning read contract already exist. Do not create journal mappings or alter posting/ledger policy.
