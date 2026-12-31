@@ -282,11 +282,12 @@ class SupabaseOwnProductRepository(
                 evaluatedAt = row.optString("evaluated_at")
             )
         }
-        val templateResponse = gateway.executeAuthenticated(AuthenticatedSupabaseRequest(
+        val templateCategoryId = overview.optString("category_id").takeIf(String::isNotBlank)
+        val templateResponse = if (templateCategoryId != null) gateway.executeAuthenticated(AuthenticatedSupabaseRequest(
             method = "POST", pathAndQuery = LIST_OWN_PIM_TEMPLATES_RPC_PATH,
-            body = org.json.JSONObject().put("p_category_id", template?.categoryId ?: definitions.firstOrNull()?.categoryId ?: "").toString()
-        ))
-        val templates = if (templateResponse.statusCode in 200..299) {
+            body = org.json.JSONObject().put("p_category_id", templateCategoryId).toString()
+        )) else null
+        val templates = if (templateResponse != null && templateResponse.statusCode in 200..299) {
             val rows = JSONArray(templateResponse.body)
             buildList {
                 for (i in 0 until rows.length()) {
