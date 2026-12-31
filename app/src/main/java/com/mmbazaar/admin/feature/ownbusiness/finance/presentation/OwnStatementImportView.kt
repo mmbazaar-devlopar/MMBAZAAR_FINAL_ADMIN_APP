@@ -66,9 +66,9 @@ class OwnStatementImportView(
         setBackgroundColor(AdminDesignTokens.light.canvas)
     }
     private val status = text("", 13f, MUTED)
-    private val fileLabel = text("কোনো CSV ফাইল নির্বাচন করা হয়নি।", 13f, MUTED)
-    private val provider = input("Bank / Wallet / Courier provider")
-    private val account = input("Account / merchant reference (ঐচ্ছিক)")
+    private val fileLabel = text(context.getString(R.string.own_statement_ui_no_csv_selected), 13f, MUTED)
+    private val provider = input(context.getString(R.string.own_statement_ui_provider_hint))
+    private val account = input(context.getString(R.string.own_statement_ui_account_hint))
     private val channel = Spinner(context).apply {
         adapter = ArrayAdapter(
             context,
@@ -76,27 +76,27 @@ class OwnStatementImportView(
             listOf("Bank", "Mobile wallet", "COD courier")
         )
     }
-    private val importId = input("Existing import ID দিয়ে history খুলুন")
+    private val importId = input(context.getString(R.string.own_statement_ui_import_id_hint))
     private val rows = LinearLayout(context).apply { orientation = LinearLayout.VERTICAL }
-    private val historySearch = input("Provider, file, account বা SHA-256 দিয়ে খুঁজুন")
+    private val historySearch = input(context.getString(R.string.own_statement_ui_history_search_hint))
     private val historyRows = LinearLayout(context).apply { orientation = LinearLayout.VERTICAL }
     private val collisionRows = LinearLayout(context).apply { orientation = LinearLayout.VERTICAL }
-    private val collisionReason = input("Collision decision / reversal reason")
-    private val collisionEvidence = input("Evidence ID (upload a private file and select it below)")
-    private val evidenceFileLabel = text("কোনো evidence file নির্বাচন করা হয়নি।", 12f, MUTED)
-    private val evidenceDescription = input("Evidence description (ঐচ্ছিক)")
+    private val collisionReason = input(context.getString(R.string.own_statement_ui_collision_reason_hint))
+    private val collisionEvidence = input(context.getString(R.string.own_statement_ui_collision_evidence_hint))
+    private val evidenceFileLabel = text(context.getString(R.string.own_statement_ui_no_evidence_selected), 12f, MUTED)
+    private val evidenceDescription = input(context.getString(R.string.own_statement_ui_evidence_description_hint))
     private val evidenceType = Spinner(context).apply {
         adapter = ArrayAdapter(context, android.R.layout.simple_spinner_dropdown_item,
             listOf("Statement document", "Transaction receipt", "Collision support", "Other"))
     }
     private val evidenceRows = LinearLayout(context).apply { orientation = LinearLayout.VERTICAL }
-    private val retentionDays = input("Minimum evidence retention days (১–৩৬,৫০০)")
-    private val retentionReason = input("Retention policy change reason")
-    private val retentionStatus = text("Retention policy এখনো load হয়নি।", 12f, MUTED)
+    private val retentionDays = input(context.getString(R.string.own_statement_ui_retention_days_hint))
+    private val retentionReason = input(context.getString(R.string.own_statement_ui_retention_reason_hint))
+    private val retentionStatus = text(context.getString(R.string.own_statement_ui_retention_not_loaded), 12f, MUTED)
     private val retentionEvents = LinearLayout(context).apply { orientation = LinearLayout.VERTICAL }
     private val disputeRows = LinearLayout(context).apply { orientation = LinearLayout.VERTICAL }
     private val disputeQueueRows = LinearLayout(context).apply { orientation = LinearLayout.VERTICAL }
-    private val disputeQueueSearch = input("Subject, description, dispute ID, import ID বা row ID")
+    private val disputeQueueSearch = input(context.getString(R.string.own_statement_ui_dispute_search_hint))
     private val disputeQueueStatus = Spinner(context).apply { adapter = ArrayAdapter(context, android.R.layout.simple_spinner_dropdown_item, listOf("all", "open", "under_review", "resolved", "rejected")) }
     private val disputeQueueType = Spinner(context).apply { adapter = ArrayAdapter(context, android.R.layout.simple_spinner_dropdown_item, listOf("all", "duplicate_reference", "amount_mismatch", "missing_collection", "unrecognized_transaction", "fee_variance", "chargeback", "other")) }
     private val disputeQueuePriority = Spinner(context).apply { adapter = ArrayAdapter(context, android.R.layout.simple_spinner_dropdown_item, listOf("all", "low", "normal", "high", "urgent")) }
@@ -107,36 +107,36 @@ class OwnStatementImportView(
     private var selectedEvidenceFileName: String = ""
     private var selectedEvidenceMimeType: String = ""
     private var latestCollisionGroup: OwnStatementCollisionGroup? = null
-    private val batchReference = input("Settlement batch reference")
-    private val feeAmount = input("Recorded fee amount (৳)").apply { setText("0") }
-    private val actualReceived = input("Actual received amount (৳)")
-    private val settlementReason = input("Settlement / variance reason")
+    private val batchReference = input(context.getString(R.string.own_statement_ui_batch_reference_hint))
+    private val feeAmount = input(context.getString(R.string.own_statement_ui_recorded_fee_hint)).apply { setText("0") }
+    private val actualReceived = input(context.getString(R.string.own_statement_ui_actual_received_hint))
+    private val settlementReason = input(context.getString(R.string.own_statement_ui_settlement_reason_hint))
     private val selectedAllocations = linkedMapOf<String, Pair<String, EditText>>()
     private var selectedBytes: ByteArray? = null
     private var selectedFileName: String = ""
 
     init {
         isFillViewport = true
-        body.addView(button("← Finance-এ ফিরে যান") { actions.back() }, spaced())
-        body.addView(text("OWN BUSINESS / FINANCE", 11f, MUTED, true), spaced())
-        body.addView(text("Statement Import & Reconciliation", 24f, INK, true), spaced())
+        body.addView(button(context.getString(R.string.own_statement_ui_back_finance)) { actions.back() }, spaced())
+        body.addView(text(context.getString(R.string.own_statement_ui_brand), 11f, MUTED, true), spaced())
+        body.addView(text(context.getString(R.string.own_statement_ui_title), 24f, INK, true), spaced())
         body.addView(text(
-            "CSV statement import কেবল immutable source ও review candidate তৈরি করে। কোনো collection স্বয়ংক্রিয়ভাবে settled হয় না।",
+            context.getString(R.string.own_statement_ui_description),
             13f, MUTED
         ), spaced())
         body.addView(status, spaced())
         body.addView(retryImportButton, spaced())
-        body.addView(text("Settlement channel", 14f, INK, true), spaced())
+        body.addView(text(context.getString(R.string.own_statement_ui_channel_title), 14f, INK, true), spaced())
         body.addView(channel, spaced())
         body.addView(provider, spaced())
         body.addView(account, spaced())
-        body.addView(button("CSV ফাইল নির্বাচন করুন") { actions.pickFile() }, spaced())
+        body.addView(button(context.getString(R.string.own_statement_ui_pick_csv)) { actions.pickFile() }, spaced())
         body.addView(fileLabel, spaced())
-        body.addView(button("Statement import করুন") {
+        body.addView(button(context.getString(R.string.own_statement_ui_import_statement)) {
             val bytes = selectedBytes ?: return@button
             val providerValue = provider.text.toString().trim()
             if (providerValue.isBlank()) {
-                provider.error = "Provider লিখুন।"
+                provider.error = context.getString(R.string.own_statement_ui_provider_required)
                 return@button
             }
             actions.importFile(
@@ -151,28 +151,28 @@ class OwnStatementImportView(
                 account.text.toString().trim()
             )
         }, spaced())
-        body.addView(text("আগের import history", 18f, INK, true), spaced())
+        body.addView(text(context.getString(R.string.own_statement_ui_history_previous), 18f, INK, true), spaced())
         body.addView(importId, spaced())
-        body.addView(button("Import ID খুলুন") {
+        body.addView(button(context.getString(R.string.own_statement_ui_open_import_id)) {
             val id = importId.text.toString().trim()
-            if (id.isBlank()) importId.error = "Import ID লিখুন।" else actions.loadImport(id)
+            if (id.isBlank()) importId.error = context.getString(R.string.own_statement_ui_import_id_required) else actions.loadImport(id)
         }, spaced())
         body.addView(rows, spaced())
-        body.addView(text("Statement import history", 18f, INK, true), spaced())
+        body.addView(text(context.getString(R.string.own_statement_ui_history_title), 18f, INK, true), spaced())
         body.addView(historySearch, spaced())
-        body.addView(button("History খুঁজুন / refresh") { actions.loadHistory(historySearch.text.toString()) }, spaced())
+        body.addView(button(context.getString(R.string.own_statement_ui_history_search)) { actions.loadHistory(historySearch.text.toString()) }, spaced())
         body.addView(historyRows, spaced())
-        body.addView(button("আরও import দেখুন") { actions.loadMoreHistory() }, spaced())
-        body.addView(text("Duplicate reference collision group", 18f, INK, true), spaced())
+        body.addView(button(context.getString(R.string.own_statement_ui_load_more_imports)) { actions.loadMoreHistory() }, spaced())
+        body.addView(text(context.getString(R.string.own_statement_ui_collision_title), 18f, INK, true), spaced())
         body.addView(collisionReason, spaced())
         body.addView(collisionEvidence, spaced())
         body.addView(collisionRows, spaced())
-        body.addView(text("Private evidence attachment", 18f, INK, true), spaced())
+        body.addView(text(context.getString(R.string.own_statement_ui_evidence_attachment_title), 18f, INK, true), spaced())
         body.addView(evidenceType, spaced())
         body.addView(evidenceDescription, spaced())
-        body.addView(button("Evidence file নির্বাচন করুন") { actions.pickEvidence() }, spaced())
+        body.addView(button(context.getString(R.string.own_statement_ui_pick_evidence)) { actions.pickEvidence() }, spaced())
         body.addView(evidenceFileLabel, spaced())
-        body.addView(button("Evidence upload ও SHA-256 verify করুন") {
+        body.addView(button(context.getString(R.string.own_statement_ui_upload_verify_evidence)) {
             val imported = latestImport ?: return@button
             val bytes = selectedEvidenceBytes ?: return@button
             val type = when (evidenceType.selectedItemPosition) {
@@ -182,7 +182,7 @@ class OwnStatementImportView(
                 else -> "statement_document"
             }
             if (type == "collision_support" && latestCollisionGroup == null) {
-                status.text = "Collision support evidence দিতে আগে একটি collision group খুলুন।"
+                status.text = context.getString(R.string.own_statement_ui_collision_open_first)
                 status.setTextColor(DANGER)
                 return@button
             }
@@ -193,22 +193,22 @@ class OwnStatementImportView(
             )
         }, spaced())
         body.addView(evidenceRows, spaced())
-        body.addView(text("Evidence retention policy", 18f, INK, true), spaced())
+        body.addView(text(context.getString(R.string.own_statement_ui_retention_title), 18f, INK, true), spaced())
         body.addView(retentionStatus, spaced())
         body.addView(retentionDays, spaced())
         body.addView(retentionReason, spaced())
-        body.addView(button("Retention policy সংরক্ষণ করুন") {
+        body.addView(button(context.getString(R.string.own_statement_ui_save_retention)) {
             actions.setRetentionPolicy(retentionDays.text.toString(), retentionReason.text.toString())
         }, spaced())
-        body.addView(button("Retention policy refresh") { actions.loadRetentionPolicy() }, spaced())
+        body.addView(button(context.getString(R.string.own_statement_ui_refresh_retention)) { actions.loadRetentionPolicy() }, spaced())
         body.addView(retentionEvents, spaced())
-        body.addView(text("Statement dispute / chargeback work queue", 18f, INK, true), spaced())
+        body.addView(text(context.getString(R.string.own_statement_ui_dispute_queue_title), 18f, INK, true), spaced())
         body.addView(disputeQueueSearch, spaced())
         body.addView(disputeQueueStatus, spaced())
         body.addView(disputeQueueType, spaced())
         body.addView(disputeQueuePriority, spaced())
         body.addView(disputeQueueSla, spaced())
-        body.addView(button("Dispute queue খুঁজুন / refresh") {
+        body.addView(button(context.getString(R.string.own_statement_ui_search_dispute_queue)) {
             actions.loadDisputeQueue(
                 disputeQueueSearch.text.toString(), disputeQueueStatus.selectedItem.toString(),
                 disputeQueueType.selectedItem.toString(), disputeQueuePriority.selectedItem.toString(),
@@ -216,8 +216,8 @@ class OwnStatementImportView(
             )
         }, spaced())
         body.addView(disputeQueueRows, spaced())
-        body.addView(button("আরও dispute cases") { actions.loadMoreDisputeQueue() }, spaced())
-        body.addView(text("Selected import-এর dispute detail / evidence", 18f, INK, true), spaced())
+        body.addView(button(context.getString(R.string.own_statement_ui_load_more_disputes)) { actions.loadMoreDisputeQueue() }, spaced())
+        body.addView(text(context.getString(R.string.own_statement_ui_selected_dispute_detail), 18f, INK, true), spaced())
         body.addView(disputeRows, spaced())
         addView(body)
         actions.loadDisputeQueue("", "all", "all", "all", "all")
@@ -227,29 +227,29 @@ class OwnStatementImportView(
         selectedEvidenceBytes = bytes
         selectedEvidenceFileName = fileName
         selectedEvidenceMimeType = mimeType
-        evidenceFileLabel.text = "$fileName • ${bytes.size} bytes • $mimeType"
+        evidenceFileLabel.text = context.getString(R.string.own_statement_ui_evidence_file_meta, fileName, bytes.size, mimeType)
     }
 
     fun setSelectedFile(bytes: ByteArray, fileName: String) {
         selectedBytes = bytes
         selectedFileName = fileName
-        fileLabel.text = "$fileName • ${bytes.size} bytes • CSV"
-        status.text = "ফাইল নির্বাচন করা হয়েছে। Import করার আগে channel ও provider নিশ্চিত করুন।"
+        fileLabel.text = context.getString(R.string.own_statement_ui_csv_file_meta, fileName, bytes.size)
+        status.text = context.getString(R.string.own_statement_ui_file_selected_notice)
     }
 
     fun render(state: OwnFinanceState) {
         retryImportButton.visibility = if (state.statementImportRetryAvailable) VISIBLE else GONE
         status.text = when {
-            state.statementCollisionSaving -> "Collision decision সংরক্ষণ হচ্ছে…"
+            state.statementCollisionSaving -> context.getString(R.string.own_statement_ui_collision_saving)
             state.statementCollisionError != null -> state.statementCollisionError
-            state.statementImportLoading -> "Statement import / history লোড হচ্ছে…"
-            state.settlementsSaving -> "Selected allocation দিয়ে settlement batch সংরক্ষণ হচ্ছে…"
+            state.statementImportLoading -> context.getString(R.string.own_statement_ui_import_loading)
+            state.settlementsSaving -> context.getString(R.string.own_statement_ui_settlement_saving)
             state.settlementsError != null -> state.settlementsError
             state.settlementsNotice != null -> state.settlementsNotice
             state.statementImportError != null -> state.statementImportError
             state.statementImportNotice != null -> state.statementImportNotice
-            state.statementImport != null -> "Import ${state.statementImport.importId} • ${state.statementImport.importedRowCount}টি row"
-            else -> "প্রথমে normalized CSV নির্বাচন করুন।"
+            state.statementImport != null -> context.getString(R.string.own_statement_ui_import_summary, state.statementImport.importId, state.statementImport.importedRowCount)
+            else -> context.getString(R.string.own_statement_ui_select_normalized_csv)
         }
         status.setTextColor(if (state.statementImportError != null) DANGER else MUTED)
         renderImport(state.statementImport)
@@ -278,7 +278,7 @@ class OwnStatementImportView(
         val unmatched = imported.rows.count { it.matchStatus == "unmatched" }
         val collisions = imported.rows.count { it.matchStatus == "duplicate_reference_collision" }
         rows.addView(text(
-            "Provider: ${imported.provider}\nAccount: ${imported.accountReference.ifBlank { "—" }}\nFile: ${imported.sourceFileName}\nSHA-256: ${imported.sourceSha256}\nRows: ${imported.importedRowCount}\nCandidates: $matched • Ambiguous: $ambiguous • Variance: $variance • Unmatched: $unmatched • Duplicate collisions: $collisions",
+            context.getString(R.string.own_statement_ui_import_metadata, imported.provider, imported.accountReference.ifBlank { "—" }, imported.sourceFileName, imported.sourceSha256, imported.importedRowCount, matched, ambiguous, variance, unmatched, collisions),
             12f, INK
         ).apply {
             setPadding(dp(14), dp(12), dp(14), dp(12))
@@ -301,35 +301,35 @@ class OwnStatementImportView(
                 }
             }
             card.addView(text(
-                "Row ${row.rowNumber} • ${money.format(row.amount)} • ${statusLabel(row.matchStatus)}",
+                context.getString(R.string.own_statement_ui_row_amount_status, row.rowNumber, money.format(row.amount), statusLabel(row.matchStatus)),
                 14f, INK, true
             ))
-            card.addView(text("Reference: ${row.externalReference}", 12f, MUTED))
-            if (row.postedAt.isNotBlank()) card.addView(text("Posted: ${row.postedAt}", 11f, MUTED))
+            card.addView(text(context.getString(R.string.own_statement_ui_reference, row.externalReference), 12f, MUTED))
+            if (row.postedAt.isNotBlank()) card.addView(text(context.getString(R.string.own_statement_ui_posted, row.postedAt), 11f, MUTED))
             if (row.description.isNotBlank()) card.addView(text(row.description, 11f, MUTED))
             if (row.candidateCollectionId != null) {
                 card.addView(text(
-                    "Candidate collection: ${row.candidateCollectionId}\nRemaining: ${row.candidateRemainingAmount?.let { money.format(it) } ?: "—"}",
+                    context.getString(R.string.own_statement_ui_candidate_collection, row.candidateCollectionId, row.candidateRemainingAmount?.let { money.format(it) } ?: "—"),
                     11f, AdminDesignTokens.Status.warning
                 ))
             }
 
             if (row.candidateCollectionId != null) {
                 card.addView(text(
-                    "Settlement: ${row.settlementStatus} • allocated ${money.format(row.settlementAllocatedAmount)} • remaining ${row.settlementRemainingAmount?.let { money.format(it) } ?: \"—\"}",
+                    context.getString(R.string.own_statement_ui_settlement_row, row.settlementStatus, money.format(row.settlementAllocatedAmount), row.settlementRemainingAmount?.let { money.format(it) } ?: "—"),
                     11f, MUTED
                 ))
                 if (row.settlementBatchIds.isNotEmpty()) {
-                    card.addView(text("Settlement batch IDs: ${row.settlementBatchIds.joinToString()}", 10f, MUTED))
+                    card.addView(text(context.getString(R.string.own_statement_ui_settlement_batch_ids, row.settlementBatchIds.joinToString()), 10f, MUTED))
                 }
             }
 
             if (row.matchStatus == "matched_candidate" && row.candidateCollectionId != null && row.candidateRemainingAmount != null && row.candidateRemainingAmount > BigDecimal.ZERO) {
-                val amountField = input("Allocation amount (৳)").apply {
+                val amountField = input(context.getString(R.string.own_statement_ui_allocation_amount_hint)).apply {
                     setText(row.amount.min(row.candidateRemainingAmount).toPlainString())
                 }
                 val check = CheckBox(context).apply {
-                    text = "এই collection settlement batch-এ অন্তর্ভুক্ত করুন"
+                    text = context.getString(R.string.own_statement_ui_include_collection)
                     setOnCheckedChangeListener { _, checked ->
                         if (checked) selectedAllocations[row.rowId] = row.candidateCollectionId to amountField
                         else selectedAllocations.remove(row.rowId)
@@ -338,20 +338,20 @@ class OwnStatementImportView(
                 card.addView(check)
                 card.addView(amountField)
             }
-            card.addView(button("Dispute / chargeback case খুলুন") { showCreateDisputeDialog(row) })
+            card.addView(button(context.getString(R.string.own_statement_ui_open_dispute_case)) { showCreateDisputeDialog(row) })
             if (row.matchStatus == "duplicate_reference_collision") {
-                card.addView(button("সব duplicate row দেখুন") { actions.loadCollisionGroup(row.rowId) })
+                card.addView(button(context.getString(R.string.own_statement_ui_show_duplicate_rows)) { actions.loadCollisionGroup(row.rowId) })
             }
             if (row.matchNote.isNotBlank()) card.addView(text(row.matchNote, 11f, MUTED))
             rows.addView(card, spaced())
         }
-        rows.addView(text("Review candidates কেবল reference match; settlement batch সংরক্ষণ না হওয়া পর্যন্ত collection unsettled থাকবে।", 12f, AdminDesignTokens.Status.warning), spaced())
-        rows.addView(text("Explicit settlement form", 18f, INK, true), spaced())
+        rows.addView(text(context.getString(R.string.own_statement_ui_review_candidate_warning), 12f, AdminDesignTokens.Status.warning), spaced())
+        rows.addView(text(context.getString(R.string.own_statement_ui_explicit_settlement_form), 18f, INK, true), spaced())
         rows.addView(batchReference, spaced())
         rows.addView(feeAmount, spaced())
         rows.addView(actualReceived, spaced())
         rows.addView(settlementReason, spaced())
-        rows.addView(button("Selected rows দিয়ে settlement batch সংরক্ষণ") { submitSelectedSettlement() }, spaced())
+        rows.addView(button(context.getString(R.string.own_statement_ui_save_selected_settlement)) { submitSelectedSettlement() }, spaced())
     }
 
 
@@ -364,9 +364,9 @@ class OwnStatementImportView(
                 "Unrecognized transaction", "Fee variance", "Chargeback", "Other"
             ))
         }
-        val subject = input("Dispute subject")
+        val subject = input(context.getString(R.string.own_statement_ui_dispute_subject_hint))
         val description = EditText(context).apply {
-            hint = "ঘটনার বিস্তারিত (কমপক্ষে ১০ অক্ষর)"
+            hint = context.getString(R.string.own_statement_ui_dispute_description_hint)
             minLines = 3
             textSize = 14f
         }
@@ -378,17 +378,17 @@ class OwnStatementImportView(
             addView(description, spaced())
         }
         val dialog = AlertDialog.Builder(context)
-            .setTitle("Statement dispute / chargeback")
+            .setTitle(context.getString(R.string.own_statement_ui_create_dispute_title))
             .setView(fields)
-            .setNegativeButton("বাতিল", null)
-            .setPositiveButton("Case তৈরি করুন", null)
+            .setNegativeButton(context.getString(R.string.common_cancel), null)
+            .setPositiveButton(context.getString(R.string.own_statement_ui_create_case), null)
             .create()
         dialog.setOnShowListener {
             dialog.getButton(AlertDialog.BUTTON_POSITIVE).setOnClickListener {
                 val cleanSubject = subject.text.toString().trim()
                 val cleanDescription = description.text.toString().trim()
-                if (cleanSubject.length !in 4..160) subject.error = "Subject ৪–১৬০ অক্ষর দিন।"
-                else if (cleanDescription.length !in 10..4000) description.error = "Description ১০–৪,০০০ অক্ষর দিন।"
+                if (cleanSubject.length !in 4..160) subject.error = context.getString(R.string.own_statement_ui_subject_length_error)
+                else if (cleanDescription.length !in 10..4000) description.error = context.getString(R.string.own_statement_ui_description_length_error)
                 else {
                     val typeValue = when (type.selectedItemPosition) {
                         0 -> "duplicate_reference"
@@ -413,10 +413,10 @@ class OwnStatementImportView(
 
     private fun renderDisputeQueue(state: OwnFinanceState) {
         disputeQueueRows.removeAllViews()
-        if (state.statementDisputeQueueLoading) disputeQueueRows.addView(text("Dispute queue লোড হচ্ছে…", 12f, MUTED), spaced())
+        if (state.statementDisputeQueueLoading) disputeQueueRows.addView(text(context.getString(R.string.own_statement_ui_dispute_queue_loading), 12f, MUTED), spaced())
         state.statementDisputeQueueError?.let { disputeQueueRows.addView(text(it, 12f, DANGER), spaced()) }
         if (state.statementDisputeQueueRows.isEmpty() && !state.statementDisputeQueueLoading) {
-            disputeQueueRows.addView(text("এই filter-এ dispute case নেই।", 11f, MUTED), spaced())
+            disputeQueueRows.addView(text(context.getString(R.string.own_statement_ui_dispute_queue_empty), 11f, MUTED), spaced())
         }
         state.statementDisputeQueueRows.forEach { item ->
             val card = LinearLayout(context).apply {
@@ -433,41 +433,41 @@ class OwnStatementImportView(
                 "\${item.disputeType} • \${item.openedAt}\nPriority: \${item.priority} • Assignee: \${item.assigneeId?.takeLast(8) ?: "Unassigned"}\nSLA: \${item.slaDueAt ?: "Not set"} • Escalation L\${item.escalationLevel} • v\${item.version}\n\${item.description}",
                 11f, MUTED
             ))
-            card.addView(button("Import / case detail খুলুন") {
+            card.addView(button(context.getString(R.string.own_statement_ui_open_dispute_detail)) {
                 actions.loadImport(item.importId)
                 actions.loadDisputeWorkflow(item.disputeId)
             })
-            card.addView(button("Evidence manifest export") {
-                promptReason("Export evidence manifest", 3) {
+            card.addView(button(context.getString(R.string.own_statement_ui_export_evidence_manifest)) {
+                promptReason(context.getString(R.string.own_statement_ui_export_evidence_manifest), 3) {
                     actions.exportDisputeManifest(item.disputeId, it)
                 }
             })
             val active = item.status in setOf("open", "under_review")
             if (active) {
-                card.addView(button("Assign to me") {
-                    promptReason("Assign dispute to me", 3) {
+                card.addView(button(context.getString(R.string.own_statement_ui_assign_dispute_me)) {
+                    promptReason(context.getString(R.string.own_statement_ui_assign_dispute_me), 3) {
                         actions.updateDisputeWorkflow(item, true, null, null, false, false, it)
                     }
                 })
-                card.addView(button("Priority পরিবর্তন") {
+                card.addView(button(context.getString(R.string.own_statement_ui_change_dispute_priority)) {
                     val priorities = arrayOf("low", "normal", "high", "urgent")
-                    AlertDialog.Builder(context).setTitle("Dispute priority")
+                    AlertDialog.Builder(context).setTitle(context.getString(R.string.own_statement_ui_dispute_priority_title))
                         .setItems(priorities) { _, index ->
-                            promptReason("Priority reason", 3) {
+                            promptReason(context.getString(R.string.own_statement_ui_priority_reason), 3) {
                                 actions.updateDisputeWorkflow(item, false, priorities[index], null, false, false, it)
                             }
-                        }.setNegativeButton("বাতিল", null).show()
+                        }.setNegativeButton(context.getString(R.string.common_cancel), null).show()
                 })
-                card.addView(button("SLA due target সেট করুন") {
-                    val due = EditText(context).apply { hint = "2026-12-31T18:30:00+06:00" }
-                    val reason = EditText(context).apply { hint = "SLA target reason" }
+                card.addView(button(context.getString(R.string.own_statement_ui_set_dispute_sla)) {
+                    val due = EditText(context).apply { hint = context.getString(R.string.own_statement_ui_sla_due_hint) }
+                    val reason = EditText(context).apply { hint = context.getString(R.string.own_statement_ui_sla_reason_hint) }
                     val form = LinearLayout(context).apply { orientation = LinearLayout.VERTICAL; addView(due); addView(reason) }
-                    val dialog = AlertDialog.Builder(context).setTitle("Dispute SLA target").setView(form)
-                        .setNegativeButton("বাতিল", null).setPositiveButton("Save", null).create()
+                    val dialog = AlertDialog.Builder(context).setTitle(context.getString(R.string.own_statement_ui_dispute_sla_title)).setView(form)
+                        .setNegativeButton(context.getString(R.string.common_cancel), null).setPositiveButton(context.getString(R.string.common_save), null).create()
                     dialog.setOnShowListener {
                         dialog.getButton(AlertDialog.BUTTON_POSITIVE).setOnClickListener {
                             if (due.text.toString().isBlank() || reason.text.toString().trim().length !in 3..500) {
-                                reason.error = "Due timestamp ও ৩–৫০০ অক্ষরের reason দিন।"
+                                reason.error = context.getString(R.string.own_statement_ui_sla_reason_error)
                             } else {
                                 actions.updateDisputeWorkflow(item, false, null, due.text.toString().trim(), true, false, reason.text.toString().trim())
                                 dialog.dismiss()
@@ -476,14 +476,14 @@ class OwnStatementImportView(
                     }
                     dialog.show()
                 })
-                card.addView(button("Manual escalation") {
-                    promptReason("Escalate dispute", 3) {
+                card.addView(button(context.getString(R.string.own_statement_ui_manual_escalation)) {
+                    promptReason(context.getString(R.string.own_statement_ui_escalate_dispute), 3) {
                         actions.updateDisputeWorkflow(item, false, null, null, false, true, it)
                     }
                 })
             }
             if (state.statementDisputeWorkflowLoadingId == item.disputeId) {
-                card.addView(text("Workflow history লোড হচ্ছে…", 10f, MUTED))
+                card.addView(text(context.getString(R.string.own_statement_ui_workflow_loading), 10f, MUTED))
             }
             state.statementDisputeWorkflowErrors[item.disputeId]?.let { card.addView(text(it, 10f, DANGER)) }
             state.statementDisputeWorkflows[item.disputeId]?.events?.forEach { event ->
@@ -510,11 +510,11 @@ class OwnStatementImportView(
     ) {
         disputeRows.removeAllViews()
         latestDisputes = disputes
-        if (loading) disputeRows.addView(text("Dispute cases লোড হচ্ছে…", 12f, MUTED), spaced())
-        if (saving) disputeRows.addView(text("Dispute action সংরক্ষণ হচ্ছে…", 12f, MUTED), spaced())
+        if (loading) disputeRows.addView(text(context.getString(R.string.own_statement_ui_disputes_loading), 12f, MUTED), spaced())
+        if (saving) disputeRows.addView(text(context.getString(R.string.own_statement_ui_dispute_action_saving), 12f, MUTED), spaced())
         if (error != null) disputeRows.addView(text(error, 12f, DANGER), spaced())
         if (disputes.isEmpty() && !loading && error == null) {
-            disputeRows.addView(text("এই import-এর কোনো dispute / chargeback case নেই।", 12f, MUTED), spaced())
+            disputeRows.addView(text(context.getString(R.string.own_statement_ui_no_import_disputes), 12f, MUTED), spaced())
         }
         disputes.forEach { dispute ->
             val card = LinearLayout(context).apply {
@@ -526,34 +526,34 @@ class OwnStatementImportView(
                     setStroke(dp(1), AdminDesignTokens.light.border)
                 }
             }
-            card.addView(text("${dispute.subject} • ${dispute.status}", 14f, INK, true))
+            card.addView(text(context.getString(R.string.own_statement_ui_dispute_detail, dispute.subject, disputeStatusLabel(dispute.status)), 14f, INK, true))
             card.addView(text(
-                "${dispute.disputeType} • Row: ${dispute.statementRowId}\nCollection: ${dispute.collectionId ?: "—"}\n${dispute.description}",
+                context.getString(R.string.own_statement_ui_dispute_description_summary, disputeTypeLabel(dispute.disputeType), dispute.statementRowId, dispute.collectionId ?: "—", dispute.description),
                 11f, MUTED
             ))
-            card.addView(button(if (selectedDisputeId == dispute.disputeId) "Evidence attachment target selected" else "এই case-এ evidence attach করুন") {
+            card.addView(button(if (selectedDisputeId == dispute.disputeId) context.getString(R.string.own_statement_ui_select_evidence_target) else context.getString(R.string.own_statement_ui_attach_evidence_case)) {
                 selectedDisputeId = dispute.disputeId
-                status.text = "Selected dispute: ${dispute.subject}"
+                status.text = context.getString(R.string.own_statement_ui_selected_dispute, dispute.subject)
                 renderEvidence(currentEvidence, false, false, false, null)
             })
             dispute.events.forEach { event ->
-                card.addView(text("${event.eventType} • ${event.createdAt} • ${event.note}", 10f, MUTED))
+                card.addView(text(context.getString(R.string.own_statement_ui_dispute_event, event.eventType, event.createdAt, event.note), 10f, MUTED))
             }
             dispute.evidence.forEach { evidence ->
-                card.addView(text("Evidence: ${evidence.fileName} • ${evidence.evidenceId}", 10f, MUTED))
+                card.addView(text(context.getString(R.string.own_statement_ui_evidence_detail, evidence.fileName, evidence.evidenceId), 10f, MUTED))
             }
             if (dispute.status == "open") {
-                card.addView(button("Under review") { promptReason("Review note", 4) { actions.updateDispute(dispute, "under_review", it) } })
-                card.addView(button("Resolve case") { promptReason("Resolution note", 4) { actions.updateDispute(dispute, "resolved", it) } })
-                card.addView(button("Reject case") { promptReason("Rejection reason", 4) { actions.updateDispute(dispute, "rejected", it) } })
+                card.addView(button(context.getString(R.string.own_statement_ui_under_review)) { promptReason(context.getString(R.string.own_statement_ui_review_note), 4) { actions.updateDispute(dispute, "under_review", it) } })
+                card.addView(button(context.getString(R.string.own_statement_ui_resolve_case)) { promptReason(context.getString(R.string.own_statement_ui_resolution_note), 4) { actions.updateDispute(dispute, "resolved", it) } })
+                card.addView(button(context.getString(R.string.own_statement_ui_reject_case)) { promptReason(context.getString(R.string.own_statement_ui_rejection_reason), 4) { actions.updateDispute(dispute, "rejected", it) } })
             } else if (dispute.status == "under_review") {
-                card.addView(button("Resolve case") { promptReason("Resolution note", 4) { actions.updateDispute(dispute, "resolved", it) } })
-                card.addView(button("Reject case") { promptReason("Rejection reason", 4) { actions.updateDispute(dispute, "rejected", it) } })
+                card.addView(button(context.getString(R.string.own_statement_ui_resolve_case)) { promptReason(context.getString(R.string.own_statement_ui_resolution_note), 4) { actions.updateDispute(dispute, "resolved", it) } })
+                card.addView(button(context.getString(R.string.own_statement_ui_reject_case)) { promptReason(context.getString(R.string.own_statement_ui_rejection_reason), 4) { actions.updateDispute(dispute, "rejected", it) } })
             }
             disputeRows.addView(card, spaced())
         }
         disputeRows.addView(text(
-            "Case status is an audit workflow only. It does not reverse settlement batches, change collection balances or mutate payment records.",
+            context.getString(R.string.own_statement_ui_case_audit_warning),
             11f, AdminDesignTokens.Status.warning
         ), spaced())
     }
@@ -566,11 +566,11 @@ class OwnStatementImportView(
     ) {
         retentionEvents.removeAllViews()
         retentionStatus.text = when {
-            loading -> "Retention policy লোড হচ্ছে…"
-            saving -> "Retention policy সংরক্ষণ হচ্ছে…"
+            loading -> context.getString(R.string.own_statement_ui_retention_loading)
+            saving -> context.getString(R.string.own_statement_ui_retention_saving)
             error != null -> error
-            policy == null || !policy.configured -> "Retention policy configured নয়। কোনো retention duration অনুমান করা হয়নি।"
-            else -> "Minimum retention: ${policy.retentionDays} days • Automatic deletion: disabled"
+            policy == null || !policy.configured -> context.getString(R.string.own_statement_ui_retention_unconfigured)
+            else -> context.getString(R.string.own_statement_ui_retention_minimum, policy.retentionDays ?: 0)
         }
         retentionStatus.setTextColor(if (error != null) DANGER else MUTED)
         if (policy == null) return
@@ -579,13 +579,13 @@ class OwnStatementImportView(
         }
         policy.events.forEach { event ->
             retentionEvents.addView(text(
-                "${event.previousRetentionDays ?: "Unconfigured"} → ${event.newRetentionDays} days • ${event.createdAt}\n${event.reason}",
+                context.getString(R.string.own_statement_ui_retention_event, event.previousRetentionDays?.toString() ?: context.getString(R.string.own_statement_ui_not_configured), event.newRetentionDays, event.createdAt, event.reason),
                 11f, MUTED
             ), spaced())
         }
         if (!policy.automaticDeletionEnabled) {
             retentionEvents.addView(text(
-                "এই policy শুধু minimum retention metadata নির্ধারণ করে। কোনো evidence file স্বয়ংক্রিয়ভাবে delete হবে না।",
+                context.getString(R.string.own_statement_ui_retention_policy_warning),
                 11f, AdminDesignTokens.Status.warning
             ), spaced())
         }
@@ -593,20 +593,20 @@ class OwnStatementImportView(
 
     private fun promptReason(title: String, minimumLength: Int, submit: (String) -> Unit) {
         val field = EditText(context).apply {
-            hint = if (minimumLength >= 10) "কমপক্ষে ১০ অক্ষরের reason" else "Review reason"
+            hint = context.getString(if (minimumLength >= 10) R.string.own_statement_ui_reason_minimum_hint else R.string.own_statement_ui_review_reason_hint, minimumLength)
             minLines = 2
         }
         val dialog = AlertDialog.Builder(context)
             .setTitle(title)
             .setView(field)
-            .setNegativeButton("বাতিল", null)
-            .setPositiveButton("নিশ্চিত", null)
+            .setNegativeButton(context.getString(R.string.common_cancel), null)
+            .setPositiveButton(context.getString(R.string.common_confirm), null)
             .create()
         dialog.setOnShowListener {
             dialog.getButton(AlertDialog.BUTTON_POSITIVE).setOnClickListener {
                 val reason = field.text.toString().trim()
                 if (reason.length < minimumLength || reason.length > 2000) {
-                    field.error = "Reason ${minimumLength}–২০০০ অক্ষরের মধ্যে দিন।"
+                    field.error = context.getString(R.string.own_statement_ui_reason_length_error, minimumLength)
                 } else {
                     submit(reason)
                     dialog.dismiss()
@@ -623,10 +623,10 @@ class OwnStatementImportView(
         hasMore: Boolean
     ) {
         historyRows.removeAllViews()
-        if (loading) historyRows.addView(text("History লোড হচ্ছে…", 12f, MUTED), spaced())
+        if (loading) historyRows.addView(text(context.getString(R.string.own_statement_ui_history_loading), 12f, MUTED), spaced())
         if (error != null) historyRows.addView(text(error, 12f, DANGER), spaced())
         if (imports.isEmpty() && !loading && error == null) {
-            historyRows.addView(text("কোনো statement import পাওয়া যায়নি।", 12f, MUTED), spaced())
+            historyRows.addView(text(context.getString(R.string.own_statement_ui_history_empty), 12f, MUTED), spaced())
         }
         imports.forEach { item ->
             val card = LinearLayout(context).apply {
@@ -638,15 +638,15 @@ class OwnStatementImportView(
                     setStroke(dp(1), AdminDesignTokens.light.border)
                 }
             }
-            card.addView(text("${item.sourceFileName} • ${item.provider}", 14f, INK, true))
+            card.addView(text(context.getString(R.string.own_statement_ui_history_import_title, item.sourceFileName, item.provider), 14f, INK, true))
             card.addView(text(
-                "${item.settlementChannel} • ${item.importedRowCount} rows • ${item.collisionRowCount} collisions\n${item.importedAt}",
+                context.getString(R.string.own_statement_ui_history_summary, settlementChannelLabel(item.settlementChannel), item.importedRowCount, item.collisionRowCount, item.importedAt),
                 11f, MUTED
             ))
-            card.addView(button("Import খুলুন") { actions.loadImport(item.importId) })
+            card.addView(button(context.getString(R.string.own_statement_ui_history_import_open)) { actions.loadImport(item.importId) })
             historyRows.addView(card, spaced())
         }
-        historyRows.addView(text(if (hasMore) "আরও import উপলব্ধ।" else "সব import দেখানো হয়েছে।", 11f, MUTED), spaced())
+        historyRows.addView(text(if (hasMore) context.getString(R.string.own_statement_ui_history_more) else context.getString(R.string.own_statement_ui_history_all), 11f, MUTED), spaced())
     }
 
     private fun renderCollisionGroup(
@@ -656,15 +656,15 @@ class OwnStatementImportView(
     ) {
         collisionRows.removeAllViews()
         latestCollisionGroup = group
-        if (loading) collisionRows.addView(text("Collision group লোড হচ্ছে…", 12f, MUTED), spaced())
+        if (loading) collisionRows.addView(text(context.getString(R.string.own_statement_ui_collision_loading), 12f, MUTED), spaced())
         if (error != null) collisionRows.addView(text(error, 12f, DANGER), spaced())
         if (group == null) return
         collisionRows.addView(text(
-            "Group: ${group.groupFingerprint} • ${group.rows.size}টি colliding statement row",
+            context.getString(R.string.own_statement_ui_collision_group_summary, group.groupFingerprint, group.rows.size),
             11f, AdminDesignTokens.Status.warning
         ), spaced())
         collisionRows.addView(text(
-            if (group.isResolved) "Resolved canonical row: ${group.canonicalStatementRowId ?: "—"}" else "এই group unresolved; একটিমাত্র valid candidate canonical হিসেবে নির্বাচন করা যাবে।",
+            if (group.isResolved) context.getString(R.string.own_statement_ui_collision_resolved, group.canonicalStatementRowId ?: "—") else context.getString(R.string.own_statement_ui_collision_unresolved),
             12f, if (group.isResolved) AdminDesignTokens.Status.success else AdminDesignTokens.Status.warning
         ), spaced())
         group.rows.forEach { row ->
@@ -677,18 +677,18 @@ class OwnStatementImportView(
                     setStroke(dp(1), AdminDesignTokens.light.border)
                 }
             }
-            card.addView(text("${row.sourceFileName} • Row ${row.rowNumber}", 13f, INK, true))
+            card.addView(text(context.getString(R.string.own_statement_ui_collision_row_title, row.sourceFileName, row.rowNumber), 13f, INK, true))
             card.addView(text(
-                "Import: ${row.importId}\nProvider: ${row.provider} • ${row.settlementChannel}\nReference: ${row.externalReference}\nAmount: ${row.statementAmount}\nCandidate: ${row.candidateCollectionId ?: "—"}\nStatus: ${row.matchStatus}",
+                context.getString(R.string.own_statement_ui_collision_row_detail, row.importId, row.provider, settlementChannelLabel(row.settlementChannel), row.externalReference, row.statementAmount, row.candidateCollectionId ?: "—", statusLabel(row.matchStatus)),
                 11f, MUTED
             ))
-            card.addView(button("এই import খুলুন") { actions.loadImport(row.importId) })
+            card.addView(button(context.getString(R.string.own_statement_ui_open_this_import)) { actions.loadImport(row.importId) })
             if (!group.isResolved && row.matchStatus == "matched_candidate" && row.candidateCollectionId != null) {
-                card.addView(button("এই row canonical হিসেবে resolve করুন") {
+                card.addView(button(context.getString(R.string.own_statement_ui_resolve_canonical)) {
                     val reason = collisionReason.text.toString().trim()
                     val evidence = collisionEvidence.text.toString().trim()
-                    if (reason.isBlank()) collisionReason.error = "Decision reason লিখুন।"
-                    else if (evidence.isBlank()) collisionEvidence.error = "Evidence reference লিখুন।"
+                    if (reason.isBlank()) collisionReason.error = context.getString(R.string.own_statement_ui_decision_reason_required)
+                    else if (evidence.isBlank()) collisionEvidence.error = context.getString(R.string.own_statement_ui_evidence_reference_required)
                     else actions.resolveCollision(row.rowId, reason, evidence)
                 })
             }
@@ -696,17 +696,17 @@ class OwnStatementImportView(
         }
         group.resolutionEvents.forEach { event ->
             collisionRows.addView(text(
-                "${event.eventType} • ${event.createdAt}\nReason: ${event.reason}\nVerified evidence ID: ${event.evidenceId ?: event.evidenceReference}",
+                context.getString(R.string.own_statement_ui_collision_event, event.eventType, event.createdAt, event.reason, event.evidenceId ?: event.evidenceReference),
                 11f, MUTED
             ), spaced())
         }
         if (group.isResolved) {
-            collisionRows.addView(button("Resolution reverse করুন") {
+            collisionRows.addView(button(context.getString(R.string.own_statement_ui_reverse_resolution)) {
                 val rowId = group.canonicalStatementRowId ?: group.rows.firstOrNull()?.rowId ?: return@button
                 val reason = collisionReason.text.toString().trim()
                 val evidence = collisionEvidence.text.toString().trim()
-                if (reason.isBlank()) collisionReason.error = "Reversal reason লিখুন।"
-                else if (evidence.isBlank()) collisionEvidence.error = "Reversal evidence reference লিখুন।"
+                if (reason.isBlank()) collisionReason.error = context.getString(R.string.own_statement_ui_reversal_reason_required)
+                else if (evidence.isBlank()) collisionEvidence.error = context.getString(R.string.own_statement_ui_reversal_evidence_required)
                 else actions.reverseCollisionResolution(rowId, reason, evidence)
             }, spaced())
         }
@@ -724,14 +724,14 @@ class OwnStatementImportView(
     ) {
         currentEvidence = evidence
         evidenceRows.removeAllViews()
-        if (loading) evidenceRows.addView(text("Evidence list লোড হচ্ছে…", 12f, MUTED), spaced())
-        if (uploading) evidenceRows.addView(text("Private evidence upload ও SHA-256 verification হচ্ছে…", 12f, MUTED), spaced())
-        if (saving) evidenceRows.addView(text("Evidence review/archive decision সংরক্ষণ হচ্ছে…", 12f, MUTED), spaced())
+        if (loading) evidenceRows.addView(text(context.getString(R.string.own_statement_ui_evidence_list_loading), 12f, MUTED), spaced())
+        if (uploading) evidenceRows.addView(text(context.getString(R.string.own_statement_ui_evidence_uploading), 12f, MUTED), spaced())
+        if (saving) evidenceRows.addView(text(context.getString(R.string.own_statement_ui_evidence_review_saving), 12f, MUTED), spaced())
         if (error != null) evidenceRows.addView(text(error, 12f, DANGER), spaced())
         val importId = latestImport?.importId ?: return
         val scoped = evidence.filter { it.importId == importId }
         if (scoped.isEmpty() && !loading && error == null) {
-            evidenceRows.addView(text("এই statement import-এর কোনো evidence নেই।", 12f, MUTED), spaced())
+            evidenceRows.addView(text(context.getString(R.string.own_statement_ui_no_evidence), 12f, MUTED), spaced())
         }
         scoped.forEach { item ->
             val card = LinearLayout(context).apply {
@@ -743,38 +743,38 @@ class OwnStatementImportView(
                     setStroke(dp(1), AdminDesignTokens.light.border)
                 }
             }
-            card.addView(text("${item.fileName} • ${item.evidenceType}", 13f, INK, true))
+            card.addView(text(context.getString(R.string.own_statement_ui_evidence_title, item.fileName, evidenceTypeLabel(item.evidenceType)), 13f, INK, true))
             card.addView(text(
-                "${item.mimeType} • ${item.byteSize} bytes\nSHA-256: ${item.sha256}\nVerified: ${item.sha256VerifiedAt}",
+                context.getString(R.string.own_statement_ui_evidence_hash_detail, item.mimeType, item.byteSize, item.sha256, item.sha256VerifiedAt),
                 11f, MUTED
             ))
             if (item.description.isNotBlank()) card.addView(text(item.description, 11f, MUTED))
-            card.addView(text("Review status: ${item.status}${if (item.archivedAt.isNotBlank()) " • Archived" else ""}", 11f, MUTED))
-            card.addView(button("Private evidence খুলুন") { actions.openEvidence(item.storageObjectPath) })
-            item.events.forEach { event -> card.addView(text("${event.eventType} • ${event.createdAt} • ${event.note}", 10f, MUTED)) }
+            card.addView(text(context.getString(R.string.own_statement_ui_evidence_review_status, evidenceStatusLabel(item.status), if (item.archivedAt.isNotBlank()) context.getString(R.string.own_statement_ui_archived_suffix) else ""), 11f, MUTED))
+            card.addView(button(context.getString(R.string.own_statement_ui_open_private_evidence)) { actions.openEvidence(item.storageObjectPath) })
+            item.events.forEach { event -> card.addView(text(context.getString(R.string.own_statement_ui_dispute_event, event.eventType, event.createdAt, event.note), 10f, MUTED)) }
             when (item.status) {
                 "submitted" -> {
-                    card.addView(button("Evidence accept করুন") { promptReason("Evidence accept", 4) { actions.reviewEvidence(item, "accepted", it) } })
-                    card.addView(button("Evidence reject করুন") { promptReason("Evidence reject", 4) { actions.reviewEvidence(item, "rejected", it) } })
+                    card.addView(button(context.getString(R.string.own_statement_ui_accept_evidence)) { promptReason(context.getString(R.string.own_statement_ui_accept_evidence), 4) { actions.reviewEvidence(item, "accepted", it) } })
+                    card.addView(button(context.getString(R.string.own_statement_ui_reject_evidence)) { promptReason(context.getString(R.string.own_statement_ui_reject_evidence), 4) { actions.reviewEvidence(item, "rejected", it) } })
                 }
-                "accepted", "rejected" -> card.addView(button("Evidence archive করুন") {
-                    promptReason("Evidence archive", 10) { actions.archiveEvidence(item, it) }
+                "accepted", "rejected" -> card.addView(button(context.getString(R.string.own_statement_ui_archive_evidence)) {
+                    promptReason(context.getString(R.string.own_statement_ui_archive_evidence), 10) { actions.archiveEvidence(item, it) }
                 })
-                "archived" -> card.addView(button("Evidence restore করুন") {
-                    promptReason("Evidence restore", 10) { actions.restoreEvidence(item, it) }
+                "archived" -> card.addView(button(context.getString(R.string.own_statement_ui_restore_evidence)) {
+                    promptReason(context.getString(R.string.own_statement_ui_restore_evidence), 10) { actions.restoreEvidence(item, it) }
                 })
             }
             selectedDisputeId?.let { disputeId ->
                 latestDisputes.firstOrNull { it.disputeId == disputeId }?.let { dispute ->
                     if (dispute.importId == item.importId && item.archivedAt.isBlank()) {
-                        card.addView(button("Selected dispute-এ evidence attach করুন") {
-                            promptReason("Evidence link note", 0) { actions.attachDisputeEvidence(dispute, item, it) }
+                        card.addView(button(context.getString(R.string.own_statement_ui_attach_selected_dispute)) {
+                            promptReason(context.getString(R.string.own_statement_ui_evidence_link_note), 0) { actions.attachDisputeEvidence(dispute, item, it) }
                         })
                     }
                 }
             }
             if (item.evidenceType == "collision_support" && item.collisionGroupFingerprint != null && item.status == "accepted") {
-                card.addView(button("Collision evidence ID ব্যবহার করুন") {
+                card.addView(button(context.getString(R.string.own_statement_ui_use_collision_evidence)) {
                     collisionEvidence.setText(item.evidenceId)
                 })
             }
@@ -788,12 +788,12 @@ class OwnStatementImportView(
         val imported = latestImport ?: return
         val selected = selectedAllocations.values.toList()
         if (selected.isEmpty()) {
-            status.text = "কমপক্ষে একটি matched candidate row নির্বাচন করুন।"
+            status.text = context.getString(R.string.own_statement_ui_select_candidate_required)
             status.setTextColor(DANGER)
             return
         }
         if (selected.map { it.first }.distinct().size != selected.size) {
-            status.text = "একই collection একাধিক statement row-তে আছে। একটি row নির্বাচন করুন।"
+            status.text = context.getString(R.string.own_statement_ui_duplicate_collection_selected)
             status.setTextColor(DANGER)
             return
         }
@@ -803,7 +803,7 @@ class OwnStatementImportView(
             val amount = runCatching { java.math.BigDecimal(amountField.text.toString().trim()) }.getOrNull()
             val remaining = row?.candidateRemainingAmount
             if (amount == null || amount <= java.math.BigDecimal.ZERO || remaining == null || amount > remaining || amount.scale() > 2) {
-                status.text = "প্রতিটি allocation positive হতে হবে এবং remaining balance অতিক্রম করতে পারবে না।"
+                status.text = context.getString(R.string.own_statement_ui_allocation_positive_error)
                 status.setTextColor(DANGER)
                 return
             }
@@ -814,7 +814,7 @@ class OwnStatementImportView(
         val actual = actualReceived.text.toString().trim()
         val reason = settlementReason.text.toString().trim()
         if (batch.isBlank() || reason.isBlank()) {
-            status.text = "Batch reference ও reason লিখুন।"
+            status.text = context.getString(R.string.own_statement_ui_batch_reason_required)
             status.setTextColor(DANGER)
             return
         }
@@ -822,11 +822,11 @@ class OwnStatementImportView(
     }
 
     private fun statusLabel(value: String): String = when (value) {
-        "matched_candidate" -> "Review candidate"
-        "ambiguous" -> "Ambiguous"
-        "amount_variance" -> "Amount variance"
-        "duplicate_reference_collision" -> "Duplicate reference collision"
-        else -> "Unmatched"
+        "matched_candidate" -> context.getString(R.string.own_statement_ui_status_matched)
+        "ambiguous" -> context.getString(R.string.own_statement_ui_status_ambiguous)
+        "amount_variance" -> context.getString(R.string.own_statement_ui_status_variance)
+        "duplicate_reference_collision" -> context.getString(R.string.own_statement_ui_status_collision)
+        else -> context.getString(R.string.own_statement_ui_status_unmatched)
     }
 
     private fun input(hintText: String) = EditText(context).apply {
