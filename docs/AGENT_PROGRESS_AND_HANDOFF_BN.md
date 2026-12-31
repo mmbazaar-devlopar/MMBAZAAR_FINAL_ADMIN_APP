@@ -5220,3 +5220,36 @@ Build/test/compile/lint/audit/check/verification/runtime execution নিষি�
 - **Blockers / approvals:** No blocker for internal alert events. Cron schedule execution and alert deduplication have not been run or verified.
 - **Next single task:** Add append-only admin acknowledgement events for cleanup alerts, with alert ID, acknowledging admin, reason and timestamp; do not mutate or delete the original alert event.
 - **Validation:** No build, compile, test, lint, audit, check, verification, CI/workflow or runtime execution was performed.
+
+
+## 169. Own Reports cleanup alert acknowledgement — append-only admin evidence
+
+- **Updated at:** 2026-12-31 22:47 +06:00 (Asia/Dhaka)
+- **Status:** CODE_WRITTEN_NOT_TESTED
+- **Phase/Epic:** Own Business / Reports & Analytics / Cleanup Alert Governance.
+- **Blueprint alignment:** Master Blueprint Sections 18 and 38.5 — administrator accountability, immutable alert handling and operational traceability.
+- **Implemented in this batch:**
+  - Added private own_reports_export_cleanup_alert_ack_events with alert ID, request ID, request fingerprint, acknowledging admin, mandatory reason and timestamp.
+  - Added immutable update/delete protection and unique per-alert/per-admin acknowledgement constraint.
+  - Added admin_acknowledge_own_reports_cleanup_alert RPC with staff-management permission, mandatory 3–500 character reason, request idempotency and duplicate acknowledgement handling.
+  - Extended the admin cleanup alert history projection with acknowledgement count and latest acknowledgement event details, without mutating the original alert event.
+  - Added acknowledgement domain model and Supabase repository method.
+  - Added controller action that appends an acknowledgement and refreshes the alert history.
+  - Added admin-only UI acknowledgement dialog, reason validation, acknowledgement count and latest acknowledgement details.
+  - No customer-facing notification, alert deletion or alert mutation was introduced.
+- **Changed files:**
+  - supabase/migrations/20261231650000_own_reports_cleanup_alert_acknowledgements.sql
+  - supabase/migrations/20261231660000_own_reports_cleanup_ack_history_ids.sql
+  - app/src/main/java/com/mmbazaar/admin/feature/ownbusiness/reports/domain/OwnReportsExport.kt
+  - app/src/main/java/com/mmbazaar/admin/feature/ownbusiness/reports/data/SupabaseOwnReportsExportRepository.kt
+  - app/src/main/java/com/mmbazaar/admin/feature/ownbusiness/reports/presentation/OwnReportsController.kt
+  - app/src/main/java/com/mmbazaar/admin/feature/ownbusiness/reports/presentation/OwnReportsView.kt
+  - app/src/main/java/com/mmbazaar/admin/OwnBusinessWorkspaceActivity.kt
+  - app/src/main/res/values/strings.xml
+  - app/src/main/res/values-bn/strings.xml
+  - docs/AGENT_PROGRESS_AND_HANDOFF_BN.md
+- **Commit SHAs:** d362937d9a1205ee147296af36cfddd0c1141526, c00d9f0b4a80498b3a42bb88d691022bc592c16b, bca8ff4e29df1e4b65c04bac9b1420969509a94f, 3f34eb926ab2b1c0357e3d6391526930531bb67d, d73e08d3d811d2c028269dd1fc7ad5f3abc1d878, 06f5174c4c4aa1bcf0e9f400cfb396c9aebbf386, 00b9ad1b39f6970c278ecc6d4cfda09f4d2e1336, 042d26ca83056bd6ca6db8dcac05646762b24d73, 57e48de15bbc949ee508b54091eba79ca48d51c8, 46ab55265b605af535c5e0712cb48f5c144e372c.
+- **UI/UX status:** CODE_WRITTEN_NOT_TESTED. Acknowledgement requires a reason and creates an immutable event; the original alert remains unchanged.
+- **Blockers / approvals:** No blocker for append-only acknowledgement. No alert acknowledgement was performed in production.
+- **Next single task:** Add an admin-only cleanup alert triage summary with open/unacknowledged counts, severity grouping and direct navigation to the associated cleanup run; keep alert and acknowledgement records append-only.
+- **Validation:** No build, compile, test, lint, audit, check, verification, CI/workflow or runtime execution was performed.
