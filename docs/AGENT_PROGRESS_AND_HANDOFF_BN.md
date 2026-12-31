@@ -4582,3 +4582,27 @@ Build/test/compile/lint/audit/check/verification/runtime execution নিষি�
 - **Blockers / approvals:** No build/resource merge/verification was performed.
 - **Next single task:** Localize Own Order Detail lifecycle, picking/packing, shipment/POD, return, collection/refund and stock reservation dialogs with matching English/Bengali resources. Do not run build/test/check/audit/verification.
 - **Validation:** No build, compile, test, lint, audit, check, verification, CI/workflow or runtime execution was performed. Status remains CODE_WRITTEN_NOT_TESTED.
+
+ 
+## 148. Own Order Detail lifecycle and operational UI localization
+ 
+- **Updated at:** 2026-12-31 22:47 +06:00 (Asia/Dhaka)
+- **Status:** CODE_WRITTEN_NOT_TESTED
+- **Phase/Epic:** P1 — Own Business / Orders / Order Detail localization.
+- **Blueprint alignment:** Own order lifecycle, fulfilment, shipment, stock recovery, returns, refund and collection detail with bilingual resource-backed UI copy.
+- **Implemented in this batch:**
+  - Replaced hardcoded section headings across customer/delivery, immutable item snapshot, finance summary, cancellation recovery, lifecycle, fulfilment, shipment, stock recovery, returns/refunds, reconciliation and operations with Android string resources.
+  - Migrated common dialog actions (cancel, back, save, confirm, OK) and reservation/consumption/return/QC/collection/stock receipt/cancellation/delivery attempt/dispatch actions to resource-backed copy.
+  - Migrated shipment assignment titles and key operational form hints to matching English/Bengali resources.
+  - Preserved machine-readable status, payment-channel and QC condition values, lifecycle transitions, repository calls, financial behavior and server authorization boundaries.
+- **Changed files:**
+  - `app/src/main/java/com/mmbazaar/admin/feature/ownbusiness/orders/presentation/OwnOrderDetailView.kt`
+  - `app/src/main/res/values/strings.xml`
+  - `app/src/main/res/values-bn/strings.xml`
+  - `docs/AGENT_PROGRESS_AND_HANDOFF_BN.md`
+- **Commit SHA:** pending
+- **UI/UX status:** PARTIAL_UI_UX. Core detail sections and primary operational dialog copy are resource-backed; remaining inline field labels, validation messages and dynamic event text still need localization.
+- **Remaining work:** Finish Own Orders list/detail localization, then complete Own Finance error/notice and Purchase screen localization. Existing English/Bengali resource files remain the canonical presentation source.
+- **Blockers / approvals:** None. No business or financial policy changed.
+- **Next single task:** Continue Own Business localization by converting remaining Own Order Detail inline labels, lifecycle/stock/shipment/return/collection row labels and dynamic dialog copy to English/Bengali resources. Do not enter Supplier or Reseller scope before Own P0/P1 acceptance criteria are met. Do not run build/test/check/audit/verification.
+- **Validation:** No build, compile, test, lint, audit, check, verification, CI/workflow or runtime execution was performed.
