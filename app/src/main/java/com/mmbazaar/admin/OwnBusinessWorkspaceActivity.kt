@@ -442,7 +442,7 @@ class OwnBusinessWorkspaceActivity : ScopedPreferencesActivity() {
         view.bindProduct(productId, product.categoryId)
         body.addView(view, fill())
         notice.text = "Own Business • ${product.title} • Product Information Management"
-        productPimController.load(productId)
+        productPimController.load(productId, product.categoryId)
     }
 
     private fun showInventory() {
