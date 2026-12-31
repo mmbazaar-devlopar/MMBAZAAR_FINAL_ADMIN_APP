@@ -61,7 +61,9 @@ data class OwnProcurementOverview(
     val pendingInspectionCount: Int,
     val recentRequisitions: List<OwnProcurementSummaryRow>,
     val recentPurchaseOrders: List<OwnProcurementSummaryRow>,
-    val recentReceipts: List<OwnProcurementSummaryRow>
+    val recentReceipts: List<OwnProcurementSummaryRow>,
+    val recentRfqs: List<OwnProcurementSummaryRow> = emptyList(),
+    val recentInvoices: List<OwnProcurementSummaryRow> = emptyList()
 )
 
 data class OwnProcurementSummaryRow(
@@ -90,6 +92,8 @@ interface OwnProcurementRepository {
     suspend fun reviewSupplierInvoice(invoiceId: String, approve: Boolean, reason: String)
     suspend fun fetchPurchaseOrderDetail(id: String): OwnPurchaseOrderDetail
     suspend fun fetchGoodsReceiptDetail(id: String): OwnGoodsReceiptDetail
+    suspend fun fetchRequisitionDetail(id: String): OwnPurchaseRequisitionDetail
+    suspend fun fetchSupplierInvoiceDetail(id: String): OwnSupplierInvoiceDetail
 }
 
 data class OwnProcurementVendorDraft(
@@ -206,3 +210,38 @@ data class OwnGoodsReceiptLine(
     val inspectionStatus: String
 )
 
+
+data class OwnPurchaseRequisitionDetail(
+    val id: String,
+    val requisitionNumber: String,
+    val status: String,
+    val reason: String,
+    val items: List<OwnPurchaseRequisitionLine>
+)
+
+data class OwnPurchaseRequisitionLine(
+    val id: String,
+    val productId: String,
+    val productTitle: String,
+    val requestedQuantity: Int,
+    val approvedQuantity: Int?
+)
+
+data class OwnSupplierInvoiceDetail(
+    val id: String,
+    val invoiceNumber: String,
+    val vendorName: String,
+    val status: String,
+    val totalAmount: BigDecimal,
+    val items: List<OwnSupplierInvoiceLine>
+)
+
+data class OwnSupplierInvoiceLine(
+    val id: String,
+    val productId: String,
+    val productTitle: String,
+    val purchaseOrderItemId: String?,
+    val quantity: Int,
+    val unitCost: BigDecimal,
+    val lineTotal: BigDecimal
+)
