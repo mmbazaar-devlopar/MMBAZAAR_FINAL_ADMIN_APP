@@ -1339,6 +1339,7 @@ POD সংযুক্তি: %5$s
     <string name="own_expense_lifecycle_journal_reason_hint">জার্নাল তৈরির কারণ (কমপক্ষে ১০ অক্ষর)</string>
     <string name="own_expense_lifecycle_journal_note">শুধু balanced draft journal তৈরি হবে। Own chart of accounts থেকে খোলা period ও সক্রিয় account নির্বাচন করুন। কোনো জার্নাল স্বয়ংক্রিয়ভাবে পোস্ট হবে না।</string>
     <string name="own_expense_lifecycle_field_required">এই ঘরটি পূরণ করুন।</string>
+    <string name="own_expense_lifecycle_options_changed">এই ডায়ালগ খোলা থাকা অবস্থায় Accounting Period বা Account পরিবর্তিত হয়েছে। বর্তমান অপশন দেখে আবার ডায়ালগ খুলুন।</string>
     <string name="own_finance_ui_add_expense">＋ নতুন ব্যবসায়িক খরচ যোগ করুন</string>
     <string name="own_finance_ui_load_more">আরও দেখুন</string>
     <string name="own_finance_ui_load_more_collections">আরও collection দেখুন</string>
