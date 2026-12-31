@@ -20,13 +20,15 @@ import java.util.Locale
 
 class OwnReportsView(
     context: Context,
-    private val actions: Actions
+    private val actions: Actions,
+    private val showAuditHistory: Boolean = false
 ) : LinearLayout(context) {
 
     interface Actions {
         fun onBack()
         fun onLoad(fromDate: String, toDate: String)
         fun onExport(reason: String)
+        fun onLoadExportHistory()
     }
 
     private var fromDate = LocalDate.now().withDayOfMonth(1)
@@ -196,6 +198,37 @@ class OwnReportsView(
             if (state.exportLoading) context.getString(R.string.own_reports_export_loading)
             else context.getString(R.string.own_reports_export_csv)
         ) { showExportReasonDialog() }.apply { isEnabled = !state.exportLoading }, spaced())
+
+        if (showAuditHistory) {
+            body.addView(text(context.getString(R.string.own_reports_export_history_title), 17f, true), spaced())
+            body.addView(button(context.getString(R.string.own_reports_export_history_load)) {
+                actions.onLoadExportHistory()
+            }.apply { isEnabled = !state.exportHistoryLoading }, spaced())
+            if (state.exportHistoryLoading) {
+                body.addView(card(context.getString(R.string.own_reports_export_history_loading)), spaced())
+            }
+            state.exportHistoryError?.let {
+                body.addView(card(context.getString(R.string.own_reports_export_error, it), warning = true), spaced())
+            }
+            if (!state.exportHistoryLoading && state.exportHistory.isEmpty()) {
+                body.addView(text(context.getString(R.string.own_reports_export_history_empty), 12f), spaced())
+            }
+            state.exportHistory.forEach { event ->
+                body.addView(card(
+                    context.getString(
+                        R.string.own_reports_export_history_entry,
+                        event.reportType,
+                        event.fromDate,
+                        event.toDate,
+                        event.csvRowCount,
+                        event.actorId.takeLast(8),
+                        event.createdAt
+                    ) + "\n" +
+                        context.getString(R.string.own_reports_export_history_reason, event.reason) + "\n" +
+                        context.getString(R.string.own_reports_export_history_hash, event.contentSha256.take(12))
+                ), spaced())
+            }
+        }
     }
 
     private fun metric(value: String) {
