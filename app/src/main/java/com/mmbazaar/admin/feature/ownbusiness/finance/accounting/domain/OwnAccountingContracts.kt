@@ -117,6 +117,7 @@ interface OwnAccountingRepository {
     suspend fun saveAccount(account: OwnChartAccountDraft): String
     suspend fun archiveAccount(accountId: String, reason: String)
     suspend fun fetchPeriods(): List<OwnAccountingPeriod>
+    suspend fun fetchPeriodReopenRequests(): List<OwnPeriodReopenRequest>
     suspend fun createPeriod(code: String, name: String, startsOn: String, endsOn: String): String
     suspend fun setPeriodLocked(periodId: String, locked: Boolean, reason: String)
     suspend fun requestPeriodReopen(periodId: String, reason: String): String
@@ -142,4 +143,15 @@ data class OwnChartAccountDraft(
     val parentId: String? = null,
     val controlAccount: Boolean = false,
     val description: String = ""
+)
+
+data class OwnPeriodReopenRequest(
+    val id: String,
+    val periodId: String,
+    val periodCode: String,
+    val periodName: String,
+    val status: String,
+    val reason: String,
+    val requestedBy: String,
+    val createdAt: String
 )
