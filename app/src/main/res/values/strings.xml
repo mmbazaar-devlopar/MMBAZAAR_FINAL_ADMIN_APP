@@ -260,4 +260,36 @@
     <string name="settings_category_reseller_settlement_description">Reseller settlement and payout evidence workflow entry.</string>
     <string name="settings_category_reseller_notifications_title">Notifications &amp; Roles</string>
     <string name="settings_category_reseller_notifications_description">Reseller notification templates, channels and role scope.</string>
+
+    <string name="settings_category_parent_account_status_reason">Only the existing read-only profile summary is available; profile editing is not configured.</string>
+    <string name="settings_category_parent_people_status_reason">The existing People Management screen provides account and permission actions.</string>
+    <string name="settings_category_parent_audit_status_reason">The existing activity feed is available; a separate settings-specific change history is not yet available.</string>
+    <string name="settings_category_parent_overview_status_reason">A read-oriented global overview is available; no business policy can be edited here.</string>
+    <string name="settings_category_parent_security_status_reason">Current JWT session metadata and revocation of other sessions are available. Supabase Auth's client API does not expose a per-device session list; MFA administration remains unavailable.</string>
+    <string name="settings_category_parent_integrations_status_reason">No credential form is shown because a provider registry and secret-manager contract are not configured.</string>
+    <string name="settings_category_parent_brand_presence_status_reason">Public profile URLs are validated server-side under Parent Admin permission and stored with versioned audit events. This is not provider OAuth/API authorization.</string>
+    <string name="settings_category_parent_governance_status_reason">Legal retention duration, consent purpose and export approval policy have not been approved.</string>
+    <string name="settings_category_parent_locale_status_reason">Parent preference records are versioned and applied at Parent Activity presentation boundaries; hard-coded feature copy still requires full resource localization.</string>
+    <string name="settings_category_parent_operations_status_reason">Operational health, backup/restore and maintenance backend contracts are not available.</string>
+    <string name="settings_category_parent_ai_status_reason">Agent registry and delegated-action policy contracts are not available.</string>
+    <string name="settings_category_own_locale_status_reason">Own preference records are stored in a versioned store separate from Parent, Supplier and Reseller scopes.</string>
+    <string name="settings_category_supplier_locale_status_reason">Supplier preference records are stored in a versioned store separate from Parent, Own and Reseller scopes.</string>
+    <string name="settings_category_reseller_locale_status_reason">Reseller preference records are stored in a versioned store separate from Parent, Own and Supplier scopes.</string>
+    <string name="settings_category_own_profile_status_reason">The Own Business settings-owned profile schema has not been registered yet.</string>
+    <string name="settings_category_own_catalogue_status_reason">Operational product management is available, but a separate settings-owned catalogue configuration contract is not registered.</string>
+    <string name="settings_category_own_inventory_status_reason">Stock adjustment and valuation policies require explicit business approval.</string>
+    <string name="settings_category_own_pricing_status_reason">Tax, discount, margin and rounding rules cannot be inferred from existing data.</string>
+    <string name="settings_category_own_payments_status_reason">Provider credentials, fee rules and settlement recognition require approved provider and policy contracts.</string>
+    <string name="settings_category_own_workflow_status_reason">Order transition and approval policies must be explicitly approved before configuration.</string>
+    <string name="settings_category_supplier_profile_status_reason">Supplier profile management exists, but the Supplier Business settings scope is not implemented.</string>
+    <string name="settings_category_supplier_sources_status_reason">No supplier-owned integration registry or secret contract is exposed in this scope.</string>
+    <string name="settings_category_supplier_pricing_status_reason">Supplier markup, percentage and override formulas require approved commercial policy.</string>
+    <string name="settings_category_supplier_routing_status_reason">Order routing and delivery-charge allocation rules require an approved operating policy.</string>
+    <string name="settings_category_supplier_finance_status_reason">Settlement recognition, remittance timing and fee policy must be approved before configuration.</string>
+    <string name="settings_category_reseller_profile_status_reason">The existing profile workflow is available; profile policy settings remain owned by the feature.</string>
+    <string name="settings_category_reseller_feeds_status_reason">The existing approved-feed catalogue page is available; source integration settings remain limited.</string>
+    <string name="settings_category_reseller_pricing_status_reason">The existing Reseller policy settings page owns this workflow; no Parent, Own or Supplier pricing policy is shared here.</string>
+    <string name="settings_category_reseller_orders_status_reason">The existing Reseller order workflow is available; a lifecycle policy editor is not implemented.</string>
+    <string name="settings_category_reseller_settlement_status_reason">The existing settlement page is operational; payout policy configuration remains separate and unavailable.</string>
+    <string name="settings_category_reseller_notifications_status_reason">Notification provider and role policy contracts are not registered in the Reseller scope.</string>
 </resources>
