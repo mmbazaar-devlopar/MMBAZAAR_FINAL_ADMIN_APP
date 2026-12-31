@@ -2052,4 +2052,17 @@ Actor: %4$s</string>
     <string name="own_reports_no_delivery_sample">No stored delivered-event samples for this period.</string>
     <string name="own_reports_stock_no_activity_sample">No stock movement age samples are available.</string>
     <string name="own_reports_privacy_note">Support SLA and feedback are aggregated on the server. Raw customer identifiers, ticket descriptions and feedback comments are not loaded into this report.</string>
+    <string name="own_reports_returns_title">Physical returns, QC and actual refunds</string>
+    <string name="own_reports_return_count">Return receipts: %1$d</string>
+    <string name="own_reports_return_items">Returned line items: %1$d</string>
+    <string name="own_reports_returned_units">Units returned: %1$d</string>
+    <string name="own_reports_pending_qc_units">Pending QC units for period returns: %1$d</string>
+    <string name="own_reports_qc_items">QC-reviewed return lines: %1$d</string>
+    <string name="own_reports_accepted_qc_units">QC accepted units: %1$d</string>
+    <string name="own_reports_rejected_qc_units">QC rejected units: %1$d</string>
+    <string name="own_reports_actual_refund_count">Actual refund records: %1$d</string>
+    <string name="own_reports_actual_refund_amount">Actual refunds recorded: ৳ %1$s</string>
+    <string name="own_reports_return_restock_receipts">Return stock-recovery receipts: %1$d</string>
+    <string name="own_reports_return_restock_units">Accepted return units restocked: %1$d</string>
+    <string name="own_reports_returns_note">Return intake, QC, refunds and stock recovery use their own event timestamps. Refund amount comes only from recorded refunds linked to actual customer collections; accepted QC is not automatically treated as restocked stock.</string>
 </resources>
