@@ -2290,3 +2290,26 @@ Blueprint-এ থাকা অন্য feature-ও বাধ্যতামূ�
 - **Remaining localization gap:** Registry-এর setting definition display name, description, validation summary এবং category status reason এখনো সম্পূর্ণ resource-backed নয়। Parent/Own/Supplier/Reseller-এর বাকি feature Activities-এ hard-coded UI copy-ও পর্যায়ক্রমে migrate করতে হবে।
 - **Next task:** `SettingsCategoryRegistry.kt`-এর 31টি category-এর status reason এবং typed setting definition-এর display name/description/validation summary default English ও Bengali resource-এ স্থানান্তর করা। Stable IDs, permission, availability, route, validation contract ও business scope অপরিবর্তিত রাখতে হবে।
 
+## 77. Settings Registry-এর status reason ও typed definition localization
+
+- **Updated at:** 2026-12-31
+- **Status:** CODE_WRITTEN_NOT_TESTED
+- **Epic / Feature:** Parent / Own / Supplier / Reseller Settings → Category status এবং typed setting definition presentation
+- **Implemented:**
+  - 31টি category-এর status reason-এর জন্য default English ও Bengali resource যোগ করা হয়েছে।
+  - 48টি typed setting definition-এর display name ও description-এর জন্য scope/setting-ID-ভিত্তিক পৃথক English ও Bengali resource যোগ করা হয়েছে।
+  - Generic unregistered validation state এবং language, timezone, appearance ও official-channel URL-এর existing allowed-value validation summary locale-specific resource-এ স্থানান্তর করা হয়েছে।
+  - Presentation localizer category এবং nested definition-কে copy করে localized text সরবরাহ করে; original registry record, stable ID, owner, scope, permission, availability, route, value type, sensitivity ও validation semantics অপরিবর্তিত থাকে।
+  - Resource না থাকলে existing registry text fallback হিসেবে থাকে; কোনো category বা setting contract বাদ পড়ে না।
+- **Changed files:**
+  - `app/src/main/java/com/mmbazaar/admin/feature/settings/SettingsCategoryLocalizer.kt`
+  - `app/src/main/res/values/strings.xml`
+  - `app/src/main/res/values-bn/strings.xml`
+  - `docs/AGENT_PROGRESS_AND_HANDOFF_BN.md`
+- **Commit SHAs:**
+  - Category status-reason resources/localizer: `13294e795bdfb0c803c7e6de1f7eb709e0d88265`, `939b46d83984bbffbde2777e76a6ea994614b0f8`, `7c8203bb22246b1a1bd0453fd0bb6a4283abb897`
+  - Typed definition resources/localizer: `ebd98f69cc681e5d4c7079bf40cd78a21e398d46`, `1b165ed00488dc070faceb5e8a72db9615d31ea6`, `db6e55e88ba549167b34407b239d0e3bf28447c3`
+- **Validation:** CODE ONLY. কোনো build, compile, test, lint, static analysis, audit, verification বা runtime execution চালানো হয়নি।
+- **Remaining work:** Settings registry-এর UI copy localization gap এই batch-এ resource-backed করা হয়েছে। Parent Admin-এর অন্যান্য feature-owned Activity, dialog, navigation ও empty/error state-এর hard-coded copy এখনো screen-by-screen migrate করতে হবে; এরপর Own, Supplier ও Reseller screen-গুলো তাদের নিজস্ব scope বজায় রেখে migrate করতে হবে।
+- **Next task:** Parent Admin-এর অবশিষ্ট feature Activities থেকে পরবর্তী coherent localization batch শুরু করা; প্রথমে Parent navigation এবং remaining Parent-owned operational screens-এর visible copy-কে default English ও Bengali resources-এ স্থানান্তর করতে হবে। Existing permission, data source, route ও business behavior অপরিবর্তিত রাখতে হবে।
+
