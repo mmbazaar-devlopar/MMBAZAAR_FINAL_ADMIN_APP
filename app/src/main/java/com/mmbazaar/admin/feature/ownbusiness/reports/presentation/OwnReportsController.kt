@@ -3,6 +3,7 @@ package com.mmbazaar.admin.feature.ownbusiness.reports.presentation
 import com.mmbazaar.admin.feature.ownbusiness.reports.domain.OwnReportsRepository
 import com.mmbazaar.admin.feature.ownbusiness.reports.domain.OwnReportsExportRepository
 import com.mmbazaar.admin.feature.ownbusiness.reports.domain.OwnReportsExportAudit
+import com.mmbazaar.admin.feature.ownbusiness.reports.domain.OwnReportsExportDeliveryAudit
 import com.mmbazaar.admin.feature.ownbusiness.reports.domain.OwnReportsSnapshot
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
@@ -22,7 +23,10 @@ data class OwnReportsState(
     val exportAuditId: String? = null,
     val exportHistoryLoading: Boolean = false,
     val exportHistoryError: String? = null,
-    val exportHistory: List<OwnReportsExportAudit> = emptyList()
+    val exportHistory: List<OwnReportsExportAudit> = emptyList(),
+    val deliveryHistoryLoading: Boolean = false,
+    val deliveryHistoryError: String? = null,
+    val deliveryHistory: List<OwnReportsExportDeliveryAudit> = emptyList()
 )
 
 class OwnReportsController(
@@ -32,6 +36,54 @@ class OwnReportsController(
 ) {
     private val mutableState = MutableStateFlow(OwnReportsState())
     val state: StateFlow<OwnReportsState> = mutableState.asStateFlow()
+
+    fun refreshDownloadLink() {
+        val exportId = mutableState.value.exportAuditId ?: return
+        if (mutableState.value.exportLoading) return
+        mutableState.value = mutableState.value.copy(exportLoading = true, exportError = null)
+        scope.launch {
+            try {
+                val url = exportRepository.createSignedDownload(exportId)
+                mutableState.value = mutableState.value.copy(
+                    exportLoading = false,
+                    exportError = null,
+                    exportDownloadUrl = url
+                )
+            } catch (cancelled: CancellationException) {
+                mutableState.value = mutableState.value.copy(exportLoading = false)
+                throw cancelled
+            } catch (failure: Exception) {
+                mutableState.value = mutableState.value.copy(
+                    exportLoading = false,
+                    exportError = failure.message ?: "Signed download link could not be refreshed."
+                )
+            }
+        }
+    }
+
+    fun loadDeliveryHistory() {
+        val exportId = mutableState.value.exportAuditId ?: return
+        if (mutableState.value.deliveryHistoryLoading) return
+        mutableState.value = mutableState.value.copy(deliveryHistoryLoading = true, deliveryHistoryError = null)
+        scope.launch {
+            try {
+                val history = exportRepository.fetchDeliveryHistory(exportId, 50)
+                mutableState.value = mutableState.value.copy(
+                    deliveryHistoryLoading = false,
+                    deliveryHistoryError = null,
+                    deliveryHistory = history
+                )
+            } catch (cancelled: CancellationException) {
+                mutableState.value = mutableState.value.copy(deliveryHistoryLoading = false)
+                throw cancelled
+            } catch (failure: Exception) {
+                mutableState.value = mutableState.value.copy(
+                    deliveryHistoryLoading = false,
+                    deliveryHistoryError = failure.message ?: "Own Reports delivery history could not be loaded."
+                )
+            }
+        }
+    }
 
     fun loadExportHistory() {
         if (mutableState.value.exportHistoryLoading) return
