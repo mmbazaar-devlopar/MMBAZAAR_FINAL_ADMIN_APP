@@ -4713,3 +4713,33 @@ Build/test/compile/lint/audit/check/verification/runtime execution নিষি�
 - **Blockers / approvals:** None. No finance policy, settlement calculation, cash drawer arithmetic, ledger write, statement matching, dispute transition, evidence retention or PII rule was changed.
 - **Next single task:** Implement the remaining Own Purchase bilingual localization batch, covering purchase order list/detail, supplier invoice and payable status, goods receiving, QC, purchase return, payment allocation, validation/error/notice dialogs and all operational controls; preserve the Own-only ledger boundary.
 - **Validation:** No build, compile, test, lint, audit, check, verification, CI/workflow or runtime execution was performed.
+
+
+## 153. Own Purchase Ledger এবং Procurement Control Center bilingual implementation
+
+- **Updated at:** 2026-12-31 22:47 +06:00 (Asia/Dhaka)
+- **Status:** CODE_WRITTEN_NOT_TESTED
+- **Phase/Epic:** P1 — Own Business / Purchase / Procurement / Supplier Invoice / Goods Receiving / Inspection.
+- **Blueprint alignment:** Own-only procurement workflow, vendor registry, purchase requisition, RFQ/quotation, purchase order, GRN, quality inspection, supplier invoice three-way match and payable visibility.
+- **Implemented in this batch:**
+  - Added English/Bengali resource-backed copy for the Own Purchase Ledger, product purchase entry, search, history, CSV share, loading, empty and outcome-unknown states.
+  - Localized purchase quantity/unit cost/vendor/invoice/note input hints and purchase dialog title/actions.
+  - Added bilingual Procurement Control Center overview, vendor list, requisition, RFQ, quotation, PO, GRN, inspection, supplier invoice and payable summary labels.
+  - Localized vendor registration, requisition creation, RFQ vendor selection, goods receipt, quotation, invoice registration, inspection and invoice review dialogs and their field hints/actions.
+  - Added localized display mapping for procurement statuses while preserving original status values for business conditions and repository actions.
+  - Added Own Purchase and Procurement controller fallback/validation/success message localization at the presentation boundary; unknown backend error messages remain visible without being fabricated or rewritten.
+  - Kept Own Purchase, Own Procurement and Own Finance scope boundaries unchanged.
+- **Changed files:**
+  - `app/src/main/java/com/mmbazaar/admin/feature/ownbusiness/purchases/presentation/OwnPurchaseView.kt`
+  - `app/src/main/java/com/mmbazaar/admin/feature/ownbusiness/purchases/presentation/OwnProcurementView.kt`
+  - `app/src/main/java/com/mmbazaar/admin/feature/ownbusiness/purchases/presentation/OwnPurchaseController.kt`
+  - `app/src/main/java/com/mmbazaar/admin/feature/ownbusiness/purchases/presentation/OwnProcurementController.kt`
+  - `app/src/main/res/values/strings.xml`
+  - `app/src/main/res/values-bn/strings.xml`
+  - `docs/AGENT_PROGRESS_AND_HANDOFF_BN.md`
+- **Commit SHAs:** `b4cd062b43c137a10ff03dce8504118108b0765d`, `d2193c71594bfff12efbd76b47447a26642f6d16`, `cd469d136e46679eb3ba38d0ecf5dc8ae68d4a1a`, `cd46dd2efa59d4f8c0b293d2d2756d2e2024ca11`, `1cc00d80f7976ea1e91bb60453a03afdcd463e38`, `0ae32006605fcf27bd8cb6e963eca1d903e00dc1`, `99af314c57755feb9dee9b5cdebd819b0e35c07e`, `09917a1462f91d7f91e20053308f86eb6d735e86`, `2fa8175495ec799c1a554e809cbe8738101e687a`, `e679200247ac5a5ed6a4f9fa148f11568d4c7e6a`, `b7e62941ada4dc270d9c18dd553bb8a79b95faee`, `76f5b1fa00acbdcad9d7c3b8bdecbe107e2a34f3`, `cedb37994d417c30634c05f681a9590f06d67385`, `cf673aa2ab66c36bb60869063a3bc97d1374d3f5`.
+- **UI/UX status:** CODE_WRITTEN_NOT_TESTED. Own Purchase and Procurement Control Center copy uses English/Bengali resources, with status codes preserved for backend workflow.
+- **Remaining work:** Continue Own-only Blueprint completion and remaining screens. Supplier/Reseller work must remain blocked until Own Business completion gate.
+- **Blockers / approvals:** None. No procurement, supplier payable, invoice matching, inventory receipt, QC or purchase ledger business logic was intentionally changed.
+- **Next single task:** Continue Own Business remaining implementation by inspecting the handoff's outstanding Own feature list and completing the next unimplemented high-value workflow, not repeating the localization already completed in Sections 148–153.
+- **Validation:** No build, compile, test, lint, audit, check, verification, CI/workflow or runtime execution was performed.
