@@ -39,7 +39,9 @@ data class OwnReportsState(
     val cleanupHealth: OwnReportsCleanupWorkerHealth? = null,
     val cleanupAlertsLoading: Boolean = false,
     val cleanupAlertsError: String? = null,
-    val cleanupAlerts: List<OwnReportsCleanupAlertAudit> = emptyList()
+    val cleanupAlerts: List<OwnReportsCleanupAlertAudit> = emptyList(),
+    val acknowledgingAlertId: String? = null,
+    val cleanupAlertActionError: String? = null
 )
 
 class OwnReportsController(
@@ -69,6 +71,44 @@ class OwnReportsController(
                 mutableState.value = mutableState.value.copy(
                     exportLoading = false,
                     exportError = failure.message ?: "Signed download link could not be refreshed."
+                )
+            }
+        }
+    }
+
+    fun acknowledgeCleanupAlert(alertId: String, reason: String) {
+        val normalizedReason = reason.trim()
+        if (alertId.isBlank() || normalizedReason.length !in 3..500) {
+            mutableState.value = mutableState.value.copy(
+                cleanupAlertActionError = "Acknowledgement reason must be between 3 and 500 characters."
+            )
+            return
+        }
+        if (mutableState.value.acknowledgingAlertId != null) return
+        mutableState.value = mutableState.value.copy(
+            acknowledgingAlertId = alertId,
+            cleanupAlertActionError = null
+        )
+        scope.launch {
+            try {
+                exportRepository.acknowledgeCleanupAlert(
+                    alertId = alertId,
+                    requestId = UUID.randomUUID().toString(),
+                    reason = normalizedReason
+                )
+                val alerts = exportRepository.fetchCleanupAlerts(50)
+                mutableState.value = mutableState.value.copy(
+                    acknowledgingAlertId = null,
+                    cleanupAlertActionError = null,
+                    cleanupAlerts = alerts
+                )
+            } catch (cancelled: CancellationException) {
+                mutableState.value = mutableState.value.copy(acknowledgingAlertId = null)
+                throw cancelled
+            } catch (failure: Exception) {
+                mutableState.value = mutableState.value.copy(
+                    acknowledgingAlertId = null,
+                    cleanupAlertActionError = failure.message ?: "Cleanup alert acknowledgement failed."
                 )
             }
         }
