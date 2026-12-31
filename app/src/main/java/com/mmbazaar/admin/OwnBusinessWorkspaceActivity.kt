@@ -420,6 +420,8 @@ class OwnBusinessWorkspaceActivity : ScopedPreferencesActivity() {
                 productPimController.previewTemplateImpact(categoryId, requiredIds)
             override fun onLoadIncompleteProducts(categoryId: String, search: String, append: Boolean) =
                 productPimController.loadIncompleteProducts(categoryId, search, append)
+            override fun onBulkFillMissingAttribute(categoryId: String, attributeId: String, productIds: List<String>, value: String) =
+                productPimController.bulkFillMissingAttribute(categoryId, attributeId, productIds, value)
             override fun onOpenIncompleteProduct(productId: String) {
                 val product = productController.state.value.products.firstOrNull { it.id == productId }
                 if (product == null) {
