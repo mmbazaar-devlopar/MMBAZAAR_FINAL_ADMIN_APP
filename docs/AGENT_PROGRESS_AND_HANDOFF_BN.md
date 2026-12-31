@@ -4974,3 +4974,33 @@ Build/test/compile/lint/audit/check/verification/runtime execution নিষি�
 - **Blockers / approvals:** No blocker for aggregate-only export. Server records the supplied file hash and metadata but does not independently recompute the CSV. A future server-rendered export can replace client generation if required.
 - **Next single task:** Add an Own Reports export audit history screen with actor, reason, period, report type, hash prefix and timestamp; keep access admin-only and provide no edit/delete operation.
 - **Validation:** No build, compile, test, lint, audit, check, verification, CI/workflow or runtime execution was performed.
+
+
+## 161. Own Reports export audit history — admin-only immutable event viewer
+
+- **Updated at:** 2026-12-31 22:47 +06:00 (Asia/Dhaka)
+- **Status:** CODE_WRITTEN_NOT_TESTED
+- **Phase/Epic:** Own Business / Reports & Analytics / Export Audit Governance.
+- **Blueprint alignment:** Master Blueprint Sections 18 and 38.5 — audit traceability, admin-only history, actor/reason metadata and read-only evidence.
+- **Implemented in this batch:**
+  - Added admin_list_own_reports_export_events RPC, restricted by private.can_manage_staff() and a bounded 1–100 event limit.
+  - Export audit history returns only export ID, report type, date range, reason, SHA-256, CSV row count, actor ID and created timestamp.
+  - Added Own Reports export audit history domain fields and repository reader.
+  - Added a read-only history section in Own Reports, visible only when the authenticated principal has Settings administration permission.
+  - Added event cards with report type, date range, row count, actor suffix, timestamp, reason and hash prefix.
+  - No edit/delete action exists; the underlying export event table remains immutable and inaccessible for direct authenticated table reads.
+- **Changed files:**
+  - supabase/migrations/20261231570000_own_reports_export_audit_history.sql
+  - app/src/main/java/com/mmbazaar/admin/feature/ownbusiness/reports/domain/OwnReportsExport.kt
+  - app/src/main/java/com/mmbazaar/admin/feature/ownbusiness/reports/data/SupabaseOwnReportsExportRepository.kt
+  - app/src/main/java/com/mmbazaar/admin/feature/ownbusiness/reports/presentation/OwnReportsController.kt
+  - app/src/main/java/com/mmbazaar/admin/feature/ownbusiness/reports/presentation/OwnReportsView.kt
+  - app/src/main/java/com/mmbazaar/admin/OwnBusinessWorkspaceActivity.kt
+  - app/src/main/res/values/strings.xml
+  - app/src/main/res/values-bn/strings.xml
+  - docs/AGENT_PROGRESS_AND_HANDOFF_BN.md
+- **Commit SHAs:** 8560709d637c6b746d31b758518df4e224968581, 6d42c783297a2e01738b2fb27a1e566e3a40878f, b60e01e625291edc1b95e8faa2da1237bef37316, 3f802ad97b38dac949f5c50234a35bef19fed9f9, b0873aaf3a723cc91eb057970621bf33bb847b76, b4a12cc24fe497eabc8d13fdc633b21e2e46ff29, 94bea1e425d9d80c4b47abaf82e61bd32f2be5fd, 64ce8492468f32fedb74e1593f55136556d7aca1.
+- **UI/UX status:** CODE_WRITTEN_NOT_TESTED. Audit history is read-only, admin-gated and shows the reason and content hash prefix for traceability.
+- **Blockers / approvals:** No blocker for export audit history. History is limited to the latest 100 server-side records; no retention/delete policy has been introduced.
+- **Next single task:** Implement a server-backed Own Reports export projection so the backend can produce and hash the exact export payload instead of trusting a client-supplied content hash; preserve the current PII-free projection and immutable audit history.
+- **Validation:** No build, compile, test, lint, audit, check, verification, CI/workflow or runtime execution was performed.
