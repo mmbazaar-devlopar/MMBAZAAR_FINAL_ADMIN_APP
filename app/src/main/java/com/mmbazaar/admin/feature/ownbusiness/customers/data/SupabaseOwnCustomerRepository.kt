@@ -82,11 +82,18 @@ class SupabaseOwnCustomerRepository(
                 ))
             }
         }
+        val ticketRows = row.optJSONArray("tickets") ?: JSONArray()
+        val tickets = buildList {
+            for (i in 0 until ticketRows.length()) {
+                val item = ticketRows.optJSONObject(i) ?: continue
+                add(mapTicket(item))
+            }
+        }
         return OwnCustomerProfile(
             row.optString("customer_key"), row.optString("display_name"), row.optString("email"),
             row.optString("preferred_language", "bn"), row.optString("notes"),
             row.optString("phone_verification_status", "unverified"),
-            row.optString("email_verification_status", "unverified"), addresses, consents, orders
+            row.optString("email_verification_status", "unverified"), addresses, consents, orders, tickets
         )
     }
 
