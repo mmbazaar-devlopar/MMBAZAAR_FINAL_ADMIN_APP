@@ -414,6 +414,18 @@ class OwnBusinessWorkspaceActivity : ScopedPreferencesActivity() {
                 productPimController.saveValues(values)
             override fun onSaveMedia(value: OwnProductMedia) =
                 productPimController.saveMedia(value)
+            override fun onOpenAsset(assetId: String) {
+                productPimController.openMediaAsset(assetId) { access ->
+                    try {
+                        startActivity(Intent(Intent.ACTION_VIEW).apply {
+                            setDataAndType(android.net.Uri.parse(access.signedUrl), access.mimeType)
+                            addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
+                        })
+                    } catch (_: android.content.ActivityNotFoundException) {
+                        notice.text = "এই media type খোলার উপযুক্ত অ্যাপ পাওয়া যায়নি।"
+                    }
+                }
+            }
             override fun onUploadAsset(mediaId: String) {
                 pendingPimMediaId = mediaId
                 val intent = Intent(Intent.ACTION_OPEN_DOCUMENT).apply {
