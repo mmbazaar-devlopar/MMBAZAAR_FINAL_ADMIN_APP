@@ -10,10 +10,12 @@ import android.graphics.Color
 import android.graphics.Typeface
 import android.text.InputType
 import android.view.View
+import android.widget.ArrayAdapter
 import android.widget.Button
 import android.widget.EditText
 import android.widget.LinearLayout
 import android.widget.ScrollView
+import android.widget.Spinner
 import android.widget.TextView
 import com.mmbazaar.admin.feature.ownbusiness.inventory.domain.OwnInventoryProduct
 
@@ -25,6 +27,7 @@ class OwnInventoryView(
     interface Actions {
         fun onReload()
         fun onSearch(query: String)
+        fun onMovementFiltersChanged(type: String, fromDate: String, toDate: String)
         fun onAdjustStock(productId: String, delta: String, reason: String)
         fun onLoadMoreMovements()
         fun onLoadProductVariants(productId: String)
@@ -41,6 +44,20 @@ class OwnInventoryView(
     private val products = LinearLayout(context).apply { orientation = LinearLayout.VERTICAL }
     private val movements = LinearLayout(context).apply { orientation = LinearLayout.VERTICAL }
     private val loadMoreMovementsButton = button(context.getString(R.string.own_inventory_load_more)) { actions.onLoadMoreMovements() }
+
+    private val movementTypeSpinner = Spinner(context)
+    private val movementFromDateInput = EditText(context).apply {
+        hint = context.getString(R.string.own_inventory_filter_from_date)
+        inputType = InputType.TYPE_CLASS_DATETIME
+        setSingleLine(true)
+    }
+    private val movementToDateInput = EditText(context).apply {
+        hint = context.getString(R.string.own_inventory_filter_to_date)
+        inputType = InputType.TYPE_CLASS_DATETIME
+        setSingleLine(true)
+    }
+    private val movementFilterStatus = TextView(context)
+    private val movementTypeValues = listOf("all", "purchase", "adjustment")
 
     init {
         isFillViewport = true
@@ -64,6 +81,32 @@ class OwnInventoryView(
         content.addView(search, spaced())
         content.addView(products, spaced())
         content.addView(label(context.getString(R.string.own_inventory_movement_history), 20f, INK, true), spaced())
+        content.addView(label(context.getString(R.string.own_inventory_movement_filter_label), 13f, MUTED, true), spaced())
+        val typeLabels = listOf(
+            context.getString(R.string.own_inventory_filter_all_types),
+            context.getString(R.string.own_inventory_filter_purchases),
+            context.getString(R.string.own_inventory_filter_adjustments)
+        )
+        movementTypeSpinner.adapter = ArrayAdapter(
+            context, android.R.layout.simple_spinner_item, typeLabels
+        ).also { it.setDropDownViewResource(android.R.layout.simple_spinner_dropdown_item) }
+        movementTypeSpinner.onItemSelectedListener = object : android.widget.AdapterView.OnItemSelectedListener {
+            override fun onNothingSelected(parent: android.widget.AdapterView<*>?) = Unit
+            override fun onItemSelected(parent: android.widget.AdapterView<*>?, view: View?, position: Int, id: Long) {
+                dispatchMovementFilters()
+            }
+        }
+        content.addView(movementTypeSpinner, spaced())
+        movementFromDateInput.setOnFocusChangeListener { _, hasFocus ->
+            if (!hasFocus) dispatchMovementFilters()
+        }
+        movementToDateInput.setOnFocusChangeListener { _, hasFocus ->
+            if (!hasFocus) dispatchMovementFilters()
+        }
+        content.addView(movementFromDateInput, spaced())
+        content.addView(movementToDateInput, spaced())
+        content.addView(movementFilterStatus, spaced())
+        content.addView(label(context.getString(R.string.own_inventory_filter_scope_notice), 11f, MUTED), spaced())
         content.addView(button(context.getString(R.string.own_inventory_share_csv)) { shareMovementReport() }, spaced())
         content.addView(movements, spaced())
         content.addView(loadMoreMovementsButton, spaced())
@@ -74,6 +117,19 @@ class OwnInventoryView(
 
     fun render(state: OwnInventoryState) {
         stateSnapshot = state.snapshot
+        if (movementFromDateInput.text.toString() != state.movementFromDate) {
+            movementFromDateInput.setText(state.movementFromDate)
+        }
+        if (movementToDateInput.text.toString() != state.movementToDate) {
+            movementToDateInput.setText(state.movementToDate)
+        }
+        val selectedTypeIndex = movementTypeValues.indexOf(state.movementTypeFilter).coerceAtLeast(0)
+        if (movementTypeSpinner.selectedItemPosition != selectedTypeIndex) {
+            movementTypeSpinner.setSelection(selectedTypeIndex)
+        }
+        movementFilterStatus.text = state.movementFilterErrorMessage?.let(::inventoryMessage).orEmpty()
+        movementFilterStatus.setTextColor(DANGER)
+        movementFilterStatus.visibility = if (state.movementFilterErrorMessage == null) View.GONE else View.VISIBLE
         status.text = when {
             state.isLoading -> context.getString(R.string.own_inventory_loading)
             state.permissionDenied -> context.getString(R.string.own_inventory_permission_denied)
@@ -191,6 +247,15 @@ class OwnInventoryView(
         loadMoreMovementsButton.isEnabled = state.movementsHasMore && !state.isLoading && !state.movementLoading
     }
 
+    private fun dispatchMovementFilters() {
+        val position = movementTypeSpinner.selectedItemPosition.coerceIn(0, movementTypeValues.lastIndex)
+        actions.onMovementFiltersChanged(
+            movementTypeValues[position],
+            movementFromDateInput.text.toString(),
+            movementToDateInput.text.toString()
+        )
+    }
+
     private fun shareMovementReport() {
         val reason = EditText(context).apply {
             hint = context.getString(R.string.own_inventory_export_reason_hint)
@@ -213,6 +278,7 @@ class OwnInventoryView(
         OwnInventoryMessage.MOVEMENT_LOAD_FAILED -> R.string.own_inventory_movement_load_failed
         OwnInventoryMessage.INVENTORY_LOAD_FAILED -> R.string.own_inventory_load_failed
         OwnInventoryMessage.LOAD_MORE_MOVEMENTS_FAILED -> R.string.own_inventory_load_more_failed
+        OwnInventoryMessage.MOVEMENT_FILTER_INVALID -> R.string.own_inventory_filter_invalid
         OwnInventoryMessage.ADJUSTMENT_INPUT_REQUIRED -> R.string.own_inventory_adjustment_input_required
         OwnInventoryMessage.ADJUSTMENT_INVALID -> R.string.own_inventory_adjustment_invalid
         OwnInventoryMessage.ADJUSTMENT_SAVED -> R.string.own_inventory_adjustment_saved
