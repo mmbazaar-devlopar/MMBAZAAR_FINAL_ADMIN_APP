@@ -18,6 +18,8 @@ import com.mmbazaar.admin.feature.ownbusiness.products.domain.OwnProductMediaAss
 import com.mmbazaar.admin.feature.ownbusiness.products.domain.OwnProductMediaSignedAccess
 import com.mmbazaar.admin.feature.ownbusiness.products.domain.OwnProductAttributeTemplate
 import com.mmbazaar.admin.feature.ownbusiness.products.domain.OwnProductPimCompleteness
+import com.mmbazaar.admin.feature.ownbusiness.products.domain.OwnProductPimTemplateImpact
+import com.mmbazaar.admin.feature.ownbusiness.products.domain.OwnProductPimIncompleteProduct
 import com.mmbazaar.admin.feature.ownbusiness.products.domain.OwnProductMediaScanEvent
 import com.mmbazaar.admin.feature.ownbusiness.products.domain.OwnProductPimSnapshot
 import com.mmbazaar.admin.feature.ownbusiness.products.domain.OwnProductPimPolicy
@@ -398,6 +400,58 @@ class SupabaseOwnProductRepository(
         )
     }
 
+    override suspend fun previewTemplateImpact(
+        categoryId: String,
+        requiredAttributeIds: List<String>
+    ): OwnProductPimTemplateImpact {
+        require(categoryId.isNotBlank()) { "Category id is required" }
+        val response = gateway.executeAuthenticated(AuthenticatedSupabaseRequest(
+            method = "POST", pathAndQuery = PREVIEW_OWN_PIM_TEMPLATE_IMPACT_RPC_PATH,
+            body = org.json.JSONObject().put("p_category_id", categoryId)
+                .put("p_required_attribute_ids", JSONArray(requiredAttributeIds)).toString()
+        ))
+        requireSuccess(response.statusCode)
+        val row = org.json.JSONObject(response.body)
+        return OwnProductPimTemplateImpact(
+            categoryId = row.optString("category_id"),
+            activeProductCount = row.optInt("active_product_count"),
+            incompleteProductCount = row.optInt("incomplete_product_count"),
+            completeProductCount = row.optInt("complete_product_count")
+        )
+    }
+
+    override suspend fun fetchIncompleteProducts(
+        categoryId: String,
+        search: String,
+        limit: Int,
+        offset: Int
+    ): List<OwnProductPimIncompleteProduct> {
+        require(categoryId.isNotBlank() && limit in 1..100 && offset >= 0) {
+            "Invalid Own PIM incomplete queue request"
+        }
+        val response = gateway.executeAuthenticated(AuthenticatedSupabaseRequest(
+            method = "POST", pathAndQuery = LIST_OWN_PIM_INCOMPLETE_PRODUCTS_RPC_PATH,
+            body = org.json.JSONObject()
+                .put("p_category_id", categoryId)
+                .put("p_search", search.trim().ifBlank { org.json.JSONObject.NULL })
+                .put("p_limit", limit).put("p_offset", offset).toString()
+        ))
+        requireSuccess(response.statusCode)
+        val rows = JSONArray(response.body)
+        return buildList {
+            for (i in 0 until rows.length()) {
+                val row = rows.getJSONObject(i)
+                val missing = row.optJSONArray("missing_attribute_ids") ?: JSONArray()
+                add(OwnProductPimIncompleteProduct(
+                    productId = row.optString("product_id"), title = row.optString("product_title"),
+                    requiredCount = row.optInt("required_count"), completedCount = row.optInt("completed_count"),
+                    missingAttributeIds = buildList { for (j in 0 until missing.length()) add(missing.optString(j)) },
+                    completenessPercent = row.optDouble("completeness_percent").toInt()
+                ))
+            }
+        }
+    }
+
     override suspend fun saveAttributeTemplate(
         template: OwnProductAttributeTemplate
     ): OwnProductAttributeTemplate {
@@ -413,6 +467,7 @@ class SupabaseOwnProductRepository(
             .put("p_name", template.name.trim())
             .put("p_description", template.description.trim())
             .put("p_required_attribute_ids", JSONArray(template.requiredAttributeIds))
+            .put("p_is_active", template.active)
             .put("p_expected_version", template.version)
         val response = gateway.executeAuthenticated(AuthenticatedSupabaseRequest(
             method = "POST", pathAndQuery = SAVE_OWN_PIM_TEMPLATE_RPC_PATH, body = payload.toString()
@@ -553,7 +608,9 @@ class SupabaseOwnProductRepository(
         const val LIST_OWN_PRODUCT_MEDIA_ASSETS_RPC_PATH = "/rest/v1/rpc/admin_list_own_product_media_assets"
         const val LIST_OWN_PRODUCT_MEDIA_SCAN_EVENTS_RPC_PATH = "/rest/v1/rpc/admin_list_own_product_media_scan_events"
         const val GET_OWN_PIM_OVERVIEW_RPC_PATH = "/rest/v1/rpc/admin_get_own_product_pim_overview"
-        const val SAVE_OWN_PIM_TEMPLATE_RPC_PATH = "/rest/v1/rpc/admin_save_own_product_attribute_template"
+        const val SAVE_OWN_PIM_TEMPLATE_RPC_PATH = "/rest/v1/rpc/admin_upsert_own_product_attribute_template_v2"
+        const val PREVIEW_OWN_PIM_TEMPLATE_IMPACT_RPC_PATH = "/rest/v1/rpc/admin_preview_own_pim_template_impact"
+        const val LIST_OWN_PIM_INCOMPLETE_PRODUCTS_RPC_PATH = "/rest/v1/rpc/admin_list_own_pim_incomplete_products"
         const val SAVE_OWN_PRODUCT_MEDIA_RPC_PATH = "/rest/v1/rpc/admin_save_own_product_media"
         const val OWN_PRODUCT_MEDIA_UPLOAD_FUNCTION_PATH = "/functions/v1/own-product-media-upload"
         const val OWN_PRODUCT_MEDIA_SIGNED_URL_FUNCTION_PATH = "/functions/v1/own-product-media-signed-url"
