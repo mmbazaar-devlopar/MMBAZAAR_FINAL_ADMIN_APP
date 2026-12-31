@@ -234,16 +234,20 @@ class SupabaseOwnProductRepository(
         values: Map<String, String>
     ): OwnProductPimSnapshot {
         require(productId.isNotBlank()) { "Product id is required" }
+        val definitions = fetchPimSnapshot(productId).definitions.associateBy(OwnProductAttributeDefinition::id)
         val json = org.json.JSONObject()
         values.forEach { (key, raw) ->
+            val definition = definitions[key] ?: throw IllegalArgumentException("Unknown attribute")
             val value = raw.trim()
             json.put(key, when {
                 value.isEmpty() -> org.json.JSONObject.NULL
-                value == "true" || value == "false" -> org.json.JSONArray(listOf(value)).let {
-                    if (value == "true") true else false
-                }
-                value.startsWith("[") -> JSONArray(value)
-                value.matches(Regex("-?[0-9]+(\\.[0-9]+)?")) -> value.toBigDecimal()
+                definition.dataType == "boolean" -> value.toBooleanStrictOrNull()
+                    ?: throw IllegalArgumentException("${definition.displayName}: true অথবা false দিন।")
+                definition.dataType == "number" -> value.toBigDecimalOrNull()
+                    ?: throw IllegalArgumentException("${definition.displayName}: বৈধ সংখ্যা দিন।")
+                definition.dataType == "multi_choice" -> org.json.JSONArray(
+                    value.split(",").map(String::trim).filter(String::isNotEmpty)
+                )
                 else -> value
             })
         }
