@@ -1,0 +1,168 @@
+package com.mmbazaar.admin.feature.ownbusiness.finance.accounting.presentation
+
+import com.mmbazaar.admin.feature.ownbusiness.finance.accounting.domain.*
+import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.launch
+
+data class OwnAccountingState(
+    val loading: Boolean = false,
+    val saving: Boolean = false,
+    val accounts: List<OwnChartAccount> = emptyList(),
+    val periods: List<OwnAccountingPeriod> = emptyList(),
+    val journals: List<OwnJournalSummary> = emptyList(),
+    val journalDetail: OwnJournalDetail? = null,
+    val trialBalance: List<OwnTrialBalanceLine> = emptyList(),
+    val profitLoss: OwnProfitLoss? = null,
+    val balanceSheet: OwnBalanceSheet? = null,
+    val generalLedger: List<OwnGeneralLedgerRow> = emptyList(),
+    val error: String? = null,
+    val notice: String? = null
+)
+
+class OwnAccountingController(
+    private val repository: OwnAccountingRepository,
+    private val scope: CoroutineScope
+) {
+    private val mutable = MutableStateFlow(OwnAccountingState())
+    val state: StateFlow<OwnAccountingState> = mutable.asStateFlow()
+
+    fun load() {
+        if (mutable.value.loading || mutable.value.saving) return
+        mutable.value = mutable.value.copy(loading = true, error = null, notice = null)
+        scope.launch {
+            try {
+                val accounts = repository.fetchAccounts()
+                val periods = repository.fetchPeriods()
+                val journals = repository.fetchJournals()
+                mutable.value = mutable.value.copy(
+                    loading = false, accounts = accounts, periods = periods,
+                    journals = journals, error = null
+                )
+            } catch (cancelled: CancellationException) {
+                mutable.value = mutable.value.copy(loading = false)
+                throw cancelled
+            } catch (failure: Exception) {
+                mutable.value = mutable.value.copy(loading = false, error = failure.message ?: "Accounting data লোড হয়নি।")
+            }
+        }
+    }
+
+    fun saveAccount(draft: OwnChartAccountDraft) = mutate("Chart of Accounts সংরক্ষিত হয়েছে।") {
+        require(draft.code.isNotBlank() && draft.name.isNotBlank())
+        require(draft.type in setOf("asset", "liability", "equity", "revenue", "expense"))
+        repository.saveAccount(draft)
+    }
+
+    fun archiveAccount(id: String, reason: String) = mutate("Account archive হয়েছে।") {
+        repository.archiveAccount(id, reason)
+        id
+    }
+
+    fun createPeriod(code: String, name: String, from: String, to: String) = mutate("Accounting period তৈরি হয়েছে।") {
+        require(code.isNotBlank() && name.isNotBlank() && from.matches(Regex("\\d{4}-\\d{2}-\\d{2}")) &&
+            to.matches(Regex("\\d{4}-\\d{2}-\\d{2}")) && to >= from)
+        repository.createPeriod(code, name, from, to)
+    }
+
+    fun lockPeriod(id: String, reason: String) = mutate("Accounting period lock হয়েছে।") {
+        repository.setPeriodLocked(id, true, reason)
+        id
+    }
+
+    fun requestPeriodReopen(id: String, reason: String) = mutate("Period reopen request জমা হয়েছে।") {
+        repository.requestPeriodReopen(id, reason)
+    }
+
+    fun reviewPeriodReopen(id: String, approve: Boolean, reason: String) = mutate("Period reopen request review হয়েছে।") {
+        repository.reviewPeriodReopen(id, approve, reason)
+        id
+    }
+
+    fun createJournal(draft: OwnJournalDraft) = mutate("Balanced journal draft তৈরি হয়েছে।") {
+        require(draft.lines.size >= 2)
+        val debit = draft.lines.fold(java.math.BigDecimal.ZERO) { total, line -> total + line.debit }
+        val credit = draft.lines.fold(java.math.BigDecimal.ZERO) { total, line -> total + line.credit }
+        require(debit > java.math.BigDecimal.ZERO && debit == credit) { "Journal debit ও credit সমান হতে হবে।" }
+        require(draft.lines.all { (it.debit > java.math.BigDecimal.ZERO && it.credit == java.math.BigDecimal.ZERO) ||
+            (it.credit > java.math.BigDecimal.ZERO && it.debit == java.math.BigDecimal.ZERO) }) {
+            "প্রতিটি journal line-এ debit অথবা credit-এর একটি মাত্র positive value থাকতে হবে।"
+        }
+        repository.createJournal(draft)
+    }
+
+    fun submitJournal(id: String) = mutate("Journal approval queue-তে পাঠানো হয়েছে।") {
+        repository.submitJournal(id)
+        id
+    }
+
+    fun reviewJournal(id: String, approve: Boolean, reason: String) = mutate("Journal review সম্পন্ন হয়েছে।") {
+        repository.reviewJournal(id, approve, reason)
+        id
+    }
+
+    fun postJournal(id: String) = mutate("Approved journal post হয়েছে।") {
+        repository.postJournal(id)
+        id
+    }
+
+    fun openJournal(id: String) {
+        scope.launch {
+            try {
+                mutable.value = mutable.value.copy(journalDetail = repository.fetchJournalDetail(id), error = null)
+            } catch (failure: Exception) {
+                mutable.value = mutable.value.copy(error = failure.message ?: "Journal detail লোড হয়নি।")
+            }
+        }
+    }
+
+    fun loadStatements(asOf: String, from: String, to: String) {
+        if (mutable.value.loading || mutable.value.saving) return
+        mutable.value = mutable.value.copy(loading = true, error = null)
+        scope.launch {
+            try {
+                val trial = repository.fetchTrialBalance(asOf)
+                val pnl = repository.fetchProfitLoss(from, to)
+                val balance = repository.fetchBalanceSheet(asOf)
+                mutable.value = mutable.value.copy(
+                    loading = false, trialBalance = trial, profitLoss = pnl, balanceSheet = balance
+                )
+            } catch (cancelled: CancellationException) {
+                mutable.value = mutable.value.copy(loading = false)
+                throw cancelled
+            } catch (failure: Exception) {
+                mutable.value = mutable.value.copy(loading = false, error = failure.message ?: "Financial statements লোড হয়নি।")
+            }
+        }
+    }
+
+    fun loadGeneralLedger(accountId: String, from: String, to: String) {
+        scope.launch {
+            try {
+                mutable.value = mutable.value.copy(generalLedger = repository.fetchGeneralLedger(accountId, from, to))
+            } catch (failure: Exception) {
+                mutable.value = mutable.value.copy(error = failure.message ?: "General ledger লোড হয়নি।")
+            }
+        }
+    }
+
+    private fun mutate(message: String, operation: suspend () -> String) {
+        if (mutable.value.loading || mutable.value.saving) return
+        mutable.value = mutable.value.copy(saving = true, error = null, notice = null)
+        scope.launch {
+            try {
+                operation()
+                mutable.value = mutable.value.copy(saving = false, notice = message)
+                load()
+            } catch (cancelled: CancellationException) {
+                mutable.value = mutable.value.copy(saving = false)
+                throw cancelled
+            } catch (failure: Exception) {
+                mutable.value = mutable.value.copy(saving = false, error = failure.message ?: "Accounting operation সম্পন্ন হয়নি।")
+            }
+        }
+    }
+}
