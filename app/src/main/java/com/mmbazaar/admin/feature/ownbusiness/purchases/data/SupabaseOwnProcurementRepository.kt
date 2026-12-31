@@ -278,7 +278,8 @@ class SupabaseOwnProcurementRepository(
         return OwnSupplierInvoiceDetail(
             id = row.optString("id"), invoiceNumber = row.optString("invoice_no"),
             vendorName = row.optString("vendor_name"), status = row.optString("status"),
-            totalAmount = decimal(row, "total_amount"), items = lines
+            totalAmount = decimal(row, "total_amount"), items = lines,
+            matchEvidence = fetchSupplierInvoiceMatchEvidence(id)
         )
     }
 
