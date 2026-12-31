@@ -13,6 +13,7 @@ import com.mmbazaar.admin.feature.ownbusiness.products.domain.OwnProductImageUpl
 import com.mmbazaar.admin.feature.ownbusiness.products.domain.OwnProductAttributeDefinition
 import com.mmbazaar.admin.feature.ownbusiness.products.domain.OwnProductAttributeValue
 import com.mmbazaar.admin.feature.ownbusiness.products.domain.OwnProductMedia
+import com.mmbazaar.admin.feature.ownbusiness.products.domain.OwnProductMediaAssetUploadResult
 import com.mmbazaar.admin.feature.ownbusiness.products.domain.OwnProductPimSnapshot
 import com.mmbazaar.admin.feature.ownbusiness.products.domain.OwnProductPimPolicy
 import org.json.JSONArray
@@ -284,6 +285,48 @@ class SupabaseOwnProductRepository(
         return mediaToDomain(org.json.JSONObject(response.body))
     }
 
+    override suspend fun uploadProductMediaAsset(
+        productId: String,
+        mediaId: String,
+        fileName: String,
+        mimeType: String,
+        bytes: ByteArray
+    ): OwnProductMediaAssetUploadResult {
+        require(productId.isNotBlank() && mediaId.isNotBlank()) { "Product and media ids are required" }
+        require(bytes.isNotEmpty() && bytes.size <= MAX_MEDIA_ASSET_BYTES) { "Media file must be 1 byte to 25 MB" }
+        require(mimeType in ALLOWED_MEDIA_MIME_TYPES) { "Unsupported media MIME type" }
+        val payload = org.json.JSONObject()
+            .put("product_id", productId)
+            .put("media_id", mediaId)
+            .put("file_name", fileName.take(240))
+            .put("mime_type", mimeType)
+            .put("file_base64", imageEncoder.encode(bytes))
+        val response = gateway.executeAuthenticated(AuthenticatedSupabaseRequest(
+            method = "POST", pathAndQuery = OWN_PRODUCT_MEDIA_UPLOAD_FUNCTION_PATH, body = payload.toString()
+        ))
+        if (response.statusCode !in 200..299) {
+            val message = runCatching { org.json.JSONObject(response.body).optString("error") }
+                .getOrNull().orEmpty().take(200)
+            throw SupabaseHttpException(
+                response.statusCode,
+                message.ifBlank { "Private media upload failed (HTTP ${response.statusCode})" }
+            )
+        }
+        val asset = org.json.JSONObject(response.body).optJSONObject("asset")
+            ?: throw IllegalStateException("Media upload response did not include asset metadata")
+        return OwnProductMediaAssetUploadResult(
+            assetId = asset.optString("id"),
+            productId = asset.optString("product_id"),
+            mediaId = asset.optString("media_id"),
+            storageObjectPath = asset.optString("storage_object_path"),
+            fileName = asset.optString("file_name"),
+            mimeType = asset.optString("mime_type"),
+            byteSize = asset.optLong("byte_size"),
+            sha256 = asset.optString("sha256"),
+            scanStatus = asset.optString("scan_status", "pending_scan")
+        )
+    }
+
     private fun mediaToDomain(row: org.json.JSONObject) = OwnProductMedia(
         id = row.optString("id"), productId = row.optString("product_id"),
         mediaType = row.optString("media_type"), sourceUrl = row.optString("source_url"),
@@ -381,6 +424,9 @@ class SupabaseOwnProductRepository(
         const val SAVE_OWN_PIM_VALUES_RPC_PATH = "/rest/v1/rpc/admin_save_own_pim_values"
         const val LIST_OWN_PRODUCT_MEDIA_RPC_PATH = "/rest/v1/rpc/admin_list_own_product_media"
         const val SAVE_OWN_PRODUCT_MEDIA_RPC_PATH = "/rest/v1/rpc/admin_save_own_product_media"
+        const val OWN_PRODUCT_MEDIA_UPLOAD_FUNCTION_PATH = "/functions/v1/own-product-media-upload"
+        const val MAX_MEDIA_ASSET_BYTES = 25 * 1024 * 1024
+        val ALLOWED_MEDIA_MIME_TYPES = setOf("image/jpeg", "image/png", "image/webp", "video/mp4", "application/pdf")
         const val CATEGORY_PATH = "/rest/v1/categories"
         const val PAGE_SIZE = 500
         const val MAX_JPEG_BYTES = 5 * 1024 * 1024
