@@ -5340,3 +5340,31 @@ Build/test/compile/lint/audit/check/verification/runtime execution নিষি�
 - **Blockers / approvals:** No blocker for server-side filters. No filter query was executed against live Supabase.
 - **Next single task:** Add a critical-vs-warning visual treatment to the Own Reports navigation badge and expose a one-tap "open critical alerts" deep link without changing Supplier or Reseller navigation.
 - **Validation:** No build, compile, test, lint, audit, check, verification, CI/workflow or runtime execution was performed.
+
+
+## 173. Critical-vs-warning Own alert badge and one-tap critical triage navigation
+
+- **Updated at:** 2026-12-31 22:47 +06:00 (Asia/Dhaka)
+- **Status:** CODE_WRITTEN_NOT_TESTED
+- **Phase/Epic:** Own Business / Navigation / Cleanup Alert Triage.
+- **Blueprint alignment:** Master Blueprint Sections 18 and 38.5 — severity-aware alert visibility and direct operational triage.
+- **Implemented in this batch:**
+  - Added a distinct critical cleanup alert drawer item with its own server-derived critical-unacknowledged count.
+  - The standard Own Reports badge uses warning color when only warning alerts are open and error color when at least one critical alert is unacknowledged.
+  - Added one-tap Critical cleanup alerts navigation that opens Own Reports, scrolls to the triage panel and requests the server-filtered open+critical alert list.
+  - Added server-derived badge refresh when the Own workspace resumes.
+  - Preserved cleanup triage state across report-period reloads so the badge and critical deep link are not cleared by report snapshot refresh.
+  - Acknowledging an alert refreshes the triage aggregate, keeping the navigation badge current.
+  - Added accessible badge description and Bengali critical-alert navigation label.
+- **Changed files:**
+  - app/src/main/java/com/mmbazaar/admin/OwnBusinessWorkspaceActivity.kt
+  - app/src/main/java/com/mmbazaar/admin/feature/ownbusiness/reports/presentation/OwnReportsView.kt
+  - app/src/main/java/com/mmbazaar/admin/feature/ownbusiness/reports/presentation/OwnReportsController.kt
+  - app/src/main/res/values/strings.xml
+  - app/src/main/res/values-bn/strings.xml
+  - docs/AGENT_PROGRESS_AND_HANDOFF_BN.md
+- **Commit SHAs:** a2727808619d0d3bd664980f1e1205c91fa7faf6, ef3c3919f0ae5f1835ef9cb04197250ce456df1f, 1ec4edd407f4233c1fba62f494ac68abf766c983, 8cd0929d76f4a80e51401fefadb7ddc37168d8af, f2e04688565e4ad89012f9a25abbef4c31cd7202, df94b0ecac50152f200a836287fd3c0445c0ba4a, 7c608b6832a4aa63e487d88a0d0ffa683caa1b98, bafd0d7ff6a9d93d5646d8454abbb4a9c7e616b0, 141e1a2a82095236fcd313d057f870af9859762d, c51e4a140309027b4709fc5b099a5b2c18afe19f, ca58181d42b43dc758379b17174fa1645f78a764, 8111d02472d389b6c0b6194d49897dd8fc89462f, c51aaa7851019d9131e42e7f38b45ba05ce31e1b, 71800c811d64407edb630f06958a0f43040a3a9e.
+- **UI/UX status:** CODE_WRITTEN_NOT_TESTED. Critical alerts have a distinct red badge and direct filtered entry point; warning-only state uses amber.
+- **Blockers / approvals:** No blocker. Badge refresh is on workspace resume and acknowledgement, not a real-time subscription.
+- **Next single task:** Add a bounded in-app alert search/filter by date and run status, and preserve the current critical/open filter when returning from cleanup run details.
+- **Validation:** No build, compile, test, lint, audit, check, verification, CI/workflow or runtime execution was performed.
