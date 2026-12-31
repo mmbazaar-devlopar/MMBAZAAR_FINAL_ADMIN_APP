@@ -110,13 +110,20 @@ class SupabaseOwnInventoryRepository(
         )
     }
 
-    override suspend fun fetchMovementsPage(offset: Int, limit: Int): List<OwnInventoryMovement> {
+    override suspend fun fetchMovementsPage(offset: Int, limit: Int, query: String, type: String, fromDate: String, toDate: String): List<OwnInventoryMovement> {
         require(offset >= 0 && limit in 1..100) { "Invalid inventory movement page request" }
         val response = gateway.executeAuthenticated(
             AuthenticatedSupabaseRequest(
                 method = "POST",
-                pathAndQuery = OWN_INVENTORY_MOVEMENTS_RPC_PATH,
-                body = JSONObject().put("p_offset", offset).put("p_limit", limit).toString()
+                pathAndQuery = OWN_INVENTORY_MOVEMENTS_FILTERED_RPC_PATH,
+                body = JSONObject()
+                    .put("p_offset", offset)
+                    .put("p_limit", limit)
+                    .put("p_query", query.trim())
+                    .put("p_movement_type", type)
+                    .put("p_from_date", fromDate.takeIf { it.isNotBlank() }?.let { it } ?: JSONObject.NULL)
+                    .put("p_to_date", toDate.takeIf { it.isNotBlank() }?.let { it } ?: JSONObject.NULL)
+                    .toString()
             )
         )
         requireSuccess(response.statusCode)
@@ -178,12 +185,16 @@ class SupabaseOwnInventoryRepository(
         }
     }
 
-    override suspend fun exportMovementsCsv(query: String, reason: String): OwnInventoryMovementExport {
+    override suspend fun exportMovementsCsv(query: String, type: String, fromDate: String, toDate: String, reason: String): OwnInventoryMovementExport {
         require(query.length <= 120 && reason.trim().length in 3..500)
         val response = gateway.executeAuthenticated(AuthenticatedSupabaseRequest(
-            method = "POST", pathAndQuery = OWN_INVENTORY_EXPORT_MOVEMENTS_RPC_PATH,
+            method = "POST", pathAndQuery = OWN_INVENTORY_EXPORT_FILTERED_RPC_PATH,
             body = JSONObject().put("p_query", query.trim())
-                .put("p_limit", 1000).put("p_reason", reason.trim()).toString()
+                .put("p_limit", 1000).put("p_reason", reason.trim())
+                .put("p_movement_type", type)
+                .put("p_from_date", fromDate.takeIf { it.isNotBlank() }?.let { it } ?: JSONObject.NULL)
+                .put("p_to_date", toDate.takeIf { it.isNotBlank() }?.let { it } ?: JSONObject.NULL)
+                .toString()
         ))
         requireSuccess(response.statusCode)
         val payload = JSONObject(response.body)
