@@ -89,6 +89,7 @@ class OwnInventoryController(
     private var reconciliationRequestId = 0L
 
     fun load() {
+        loadReconciliation()
         if (mutableState.value.isLoading || mutableState.value.busyProductIds.isNotEmpty()) return
         mutableState.value = mutableState.value.copy(
             isLoading = true, error = null, success = null, errorMessage = null, successMessage = null, permissionDenied = false,
