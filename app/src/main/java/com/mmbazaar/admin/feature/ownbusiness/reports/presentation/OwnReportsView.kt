@@ -458,13 +458,25 @@ class OwnReportsView(
             }
             body.addView(runStatusFilters, spaced())
             if (state.cleanupAlertsLoading) {
-                body.addView(card(context.getString(R.string.own_reports_cleanup_alerts_loading)), spaced())
+                body.addView(card(
+                    context.getString(
+                        R.string.own_reports_cleanup_alerts_loading_for_filter,
+                        cleanupAcknowledgementFilterLabel(state.cleanupAlertAckFilter),
+                        cleanupSeverityFilterLabel(state.cleanupAlertSeverityFilter)
+                    )
+                ), spaced())
             }
             state.cleanupAlertsError?.let {
                 body.addView(card(context.getString(R.string.own_reports_export_error, it), warning = true), spaced())
+                body.addView(button(context.getString(R.string.own_reports_cleanup_alerts_retry)) {
+                    actions.onLoadCleanupAlerts()
+                }.apply { isEnabled = !state.cleanupAlertsLoading }, spaced())
             }
             if (!state.cleanupAlertsLoading && state.cleanupAlerts.isEmpty()) {
-                body.addView(text(context.getString(R.string.own_reports_cleanup_alerts_empty), 12f), spaced())
+                body.addView(text(
+                    cleanupAlertEmptyLabel(state.cleanupAlertAckFilter, state.cleanupAlertSeverityFilter),
+                    12f
+                ), spaced())
             }
             state.cleanupAlertActionError?.let {
                 body.addView(card(context.getString(R.string.own_reports_export_error, it), warning = true), spaced())
@@ -634,6 +646,30 @@ class OwnReportsView(
     }
 
 
+
+
+    private fun cleanupAcknowledgementFilterLabel(value: String): String = when (value) {
+        "open" -> context.getString(R.string.own_reports_filter_open)
+        "acknowledged" -> context.getString(R.string.own_reports_filter_acknowledged)
+        else -> context.getString(R.string.own_reports_filter_all)
+    }
+
+    private fun cleanupSeverityFilterLabel(value: String): String = when (value) {
+        "critical" -> context.getString(R.string.own_reports_filter_critical)
+        "warning" -> context.getString(R.string.own_reports_filter_warning)
+        else -> context.getString(R.string.own_reports_filter_all)
+    }
+
+    private fun cleanupAlertEmptyLabel(acknowledgement: String, severity: String): String =
+        if (acknowledgement == "all" && severity == "all") {
+            context.getString(R.string.own_reports_cleanup_alerts_empty)
+        } else {
+            context.getString(
+                R.string.own_reports_cleanup_alerts_filtered_empty,
+                cleanupAcknowledgementFilterLabel(acknowledgement),
+                cleanupSeverityFilterLabel(severity)
+            )
+        }
 
     private fun cleanupAlertTypeSummary(counts: Map<String, Int>): String =
         counts.entries.sortedBy { it.key }.joinToString(" • ") { (type, count) ->
