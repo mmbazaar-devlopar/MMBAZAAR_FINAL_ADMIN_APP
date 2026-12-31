@@ -210,7 +210,8 @@ class SupabaseOwnProcurementRepository(
         }
         return OwnPurchaseOrderDetail(
             id = row.optString("id"), purchaseOrderNumber = row.optString("po_no"),
-            status = row.optString("status"), vendorName = row.optString("vendor_name_snapshot"),
+            status = row.optString("status"), vendorId = row.optString("vendor_id"),
+            vendorName = row.optString("vendor_name_snapshot"),
             subtotal = decimal(row, "subtotal"), freightCost = decimal(row, "freight_cost"),
             handlingCost = decimal(row, "handling_cost"), otherCost = decimal(row, "other_cost"),
             items = lines
