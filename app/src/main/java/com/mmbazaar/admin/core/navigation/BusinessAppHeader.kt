@@ -19,6 +19,7 @@ internal object BusinessAppHeader {
         appIdentity: String,
         pageTitle: String,
         accentColor: Int,
+        onBrandClick: (() -> Unit)? = null,
         onMenuClick: () -> Unit
     ): View {
         val palette = AdminDesignTokens.light
@@ -32,6 +33,12 @@ internal object BusinessAppHeader {
             val titles = LinearLayout(activity).apply {
                 orientation = LinearLayout.VERTICAL
                 gravity = Gravity.CENTER_VERTICAL
+                if (onBrandClick != null) {
+                    isClickable = true
+                    isFocusable = true
+                    contentDescription = "Open MM BAZAAR official channels"
+                    setOnClickListener { onBrandClick.invoke() }
+                }
             }
             titles.addView(TextView(activity).apply {
                 text = "MM BAZAAR  /  $appIdentity"

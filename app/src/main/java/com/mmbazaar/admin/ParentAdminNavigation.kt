@@ -21,13 +21,22 @@ import kotlinx.coroutines.launch
 internal object ParentAdminNavigation {
     private data class Item(val routeId: String, val title: String)
 
-    fun header(activity: Activity, title: String): View =
-        BusinessAppHeader.create(
+    fun header(activity: Activity, title: String): View {
+        val principal = ((activity.application as AdminApplication).authRuntime
+            ?.sessionCoordinator?.state as? AdminSessionState.Authenticated)?.principal
+        val brandAction = if (principal != null &&
+            AdminAccessPolicy.allows(principal, AdminAction.MANAGE_SETTINGS)
+        ) {
+            { showOfficialChannels(activity) }
+        } else null
+        return BusinessAppHeader.create(
             activity = activity,
             appIdentity = "PARENT ADMIN",
             pageTitle = title,
-            accentColor = AdminDesignTokens.light.brandGold
+            accentColor = AdminDesignTokens.light.brandGold,
+            onBrandClick = brandAction
         ) { showMenu(activity) }
+    }
 
     private fun showOfficialChannels(activity: Activity) {
         val repository = (activity.application as AdminApplication).scopedSettingsRepository ?: return
