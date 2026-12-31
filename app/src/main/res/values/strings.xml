@@ -2330,4 +2330,6 @@ Actor: %4$s</string>
     <string name="own_procurement_ui_payable_event_adjustment">Payable adjustment</string>
     <string name="own_procurement_ui_not_available">Not available</string>
 
+    <string name="own_procurement_ui_payable_created_by">Created by: %1$s</string>
+    <string name="own_procurement_ui_payable_updated_at">Last updated: %1$s</string>
 </resources>
