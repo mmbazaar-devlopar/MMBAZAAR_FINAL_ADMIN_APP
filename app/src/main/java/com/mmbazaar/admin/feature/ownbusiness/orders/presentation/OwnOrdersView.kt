@@ -44,6 +44,11 @@ class OwnOrdersView(
         fun loadOrderOperations(orderId: String)
         fun updateOrderOperations(orderId: String, assigneeId: String?, assignToMe: Boolean, priority: String, tags: List<String>, expectedVersion: Long, reason: String)
         fun addOrderInternalNote(orderId: String, note: String)
+        fun loadOrderSlaQueue(filter: String)
+        fun loadOrderSla(orderId: String)
+        fun setOrderSla(orderId: String, dueAt: String, expectedVersion: Long, reason: String)
+        fun escalateOrderSla(orderId: String, expectedVersion: Long, reason: String)
+        fun resolveOrderSla(orderId: String, resolved: Boolean, expectedVersion: Long, reason: String)
     }
 
     private val content = LinearLayout(context).apply {
@@ -55,6 +60,7 @@ class OwnOrdersView(
     private val summary = TextView(context)
     private val filters = LinearLayout(context).apply { orientation = LinearLayout.HORIZONTAL }
     private val rows = LinearLayout(context).apply { orientation = LinearLayout.VERTICAL }
+    private val slaQueueView = LinearLayout(context).apply { orientation = LinearLayout.VERTICAL }
     private val loadMoreButton = button("আরও অর্ডার লোড করুন") { actions.loadMore() }
     private var currentState = OwnOrdersState()
 
@@ -86,6 +92,14 @@ class OwnOrdersView(
             isHorizontalScrollBarEnabled = false
             addView(filters)
         }, spaced())
+        content.addView(label("SLA due / overdue queue", 13f, INK, true), spaced())
+        content.addView(row {
+            addView(button("All") { actions.loadOrderSlaQueue("all") })
+            addView(button("Due") { actions.loadOrderSlaQueue("due") })
+            addView(button("Overdue") { actions.loadOrderSlaQueue("overdue") })
+            addView(button("Resolved") { actions.loadOrderSlaQueue("resolved") })
+        }, spaced())
+        content.addView(slaQueueView, spaced())
         content.addView(button("লোড হওয়া Own orders CSV শেয়ার") { shareOrders() }, spaced())
         content.addView(rows, spaced())
         addView(content)
@@ -114,6 +128,18 @@ class OwnOrdersView(
         addFilter("সব", "all", state.selectedStatus)
         state.availableStatuses.forEach { value -> addFilter(value, value, state.selectedStatus) }
 
+        slaQueueView.removeAllViews()
+        if (state.slaQueueLoading) {
+            slaQueueView.addView(label("SLA queue লোড হচ্ছে…", 11f, MUTED))
+        } else if (state.slaQueueRows.isEmpty()) {
+            slaQueueView.addView(label("এই filter-এ SLA order নেই।", 11f, MUTED))
+        } else {
+            state.slaQueueRows.take(30).forEach { sla ->
+                slaQueueView.addView(button(
+                    "#${sla.orderId} • ${sla.customerName} • ${sla.dueAt.replace("T", " ").take(16)} • ${if (sla.isOverdue) "OVERDUE" else sla.status} • L${sla.escalationLevel}"
+                ) { actions.openOrderDetail(sla.orderId) })
+            }
+        }
         rows.removeAllViews()
         if (state.loading) {
             rows.addView(label("অর্ডার লোড হচ্ছে…", 14f, MUTED))
@@ -244,6 +270,25 @@ class OwnOrdersView(
                 ))
             }
         }
+        addView(button("SLA target ও escalation") { actions.loadOrderSla(order.id) })
+        if (currentState.slaLoadingOrderId == order.id) addView(label("SLA state লোড হচ্ছে…", 12f, MUTED))
+        currentState.slaErrors[order.id]?.let { addView(label("SLA error: $it", 12f, DANGER)) }
+        currentState.slaSnapshots[order.id]?.let { sla ->
+            addView(label(
+                "SLA • ${sla.status} • due ${sla.dueAt.orEmpty()} • ${if (sla.isOverdue) "OVERDUE" else "not overdue"} • escalation L${sla.escalationLevel} • v${sla.version}",
+                12f, if (sla.isOverdue) DANGER else INK, true
+            ))
+            addView(button("SLA target set/update") { requestSlaTarget(order, sla) })
+            if (sla.status == "open") {
+                addView(button("Manual escalation") { requestSlaEscalation(order, sla) })
+                addView(button("SLA resolve") { requestSlaResolution(order, sla, true) })
+            } else if (sla.status == "resolved") {
+                addView(button("SLA reopen") { requestSlaResolution(order, sla, false) })
+            }
+            sla.events.take(8).forEach { event ->
+                addView(label("SLA ${event.eventType} • ${event.createdAt} • ${event.reason}", 10f, MUTED))
+            }
+        }
         if (currentState.lifecycleLoadingOrderId == order.id) {
             addView(label("Order lifecycle লোড হচ্ছে…", 12f, MUTED))
         }
@@ -303,6 +348,48 @@ class OwnOrdersView(
                 ))
             }
         }
+    }
+
+    private fun requestSlaTarget(
+        order: OwnOrder,
+        snapshot: com.mmbazaar.admin.feature.ownbusiness.orders.domain.OwnOrderSlaSnapshot
+    ) {
+        val due = EditText(context).apply {
+            hint = "2026-12-31T18:30:00+06:00"
+            setText(snapshot.dueAt.orEmpty())
+        }
+        val reason = EditText(context).apply { hint = "SLA target reason" }
+        val form = LinearLayout(context).apply { orientation = LinearLayout.VERTICAL; addView(due); addView(reason) }
+        AlertDialog.Builder(context).setTitle("Set order SLA target").setView(form)
+            .setNegativeButton("Cancel", null)
+            .setPositiveButton("Save") { _, _ ->
+                actions.setOrderSla(order.id, due.text.toString().trim(), snapshot.version, reason.text.toString().trim())
+            }.show()
+    }
+
+    private fun requestSlaEscalation(
+        order: OwnOrder,
+        snapshot: com.mmbazaar.admin.feature.ownbusiness.orders.domain.OwnOrderSlaSnapshot
+    ) {
+        val reason = EditText(context).apply { hint = "Escalation reason" }
+        AlertDialog.Builder(context).setTitle("Manual SLA escalation").setView(reason)
+            .setNegativeButton("Cancel", null)
+            .setPositiveButton("Escalate") { _, _ ->
+                actions.escalateOrderSla(order.id, snapshot.version, reason.text.toString().trim())
+            }.show()
+    }
+
+    private fun requestSlaResolution(
+        order: OwnOrder,
+        snapshot: com.mmbazaar.admin.feature.ownbusiness.orders.domain.OwnOrderSlaSnapshot,
+        resolved: Boolean
+    ) {
+        val reason = EditText(context).apply { hint = "Resolution / reopen reason" }
+        AlertDialog.Builder(context).setTitle(if (resolved) "Resolve SLA" else "Reopen SLA")
+            .setView(reason).setNegativeButton("Cancel", null)
+            .setPositiveButton("Save") { _, _ ->
+                actions.resolveOrderSla(order.id, resolved, snapshot.version, reason.text.toString().trim())
+            }.show()
     }
 
     private fun requestOperationsUpdate(
