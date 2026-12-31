@@ -4655,3 +4655,30 @@ Build/test/compile/lint/audit/check/verification/runtime execution নিষি�
 - **Blockers / approvals:** None. No business or financial policy changed. No build, resource merge, test or verification was performed.
 - **Next single task:** Localize the remaining Own Orders list screen end-to-end, including filters, saved views, SLA/priority, bulk actions, export and delivery-exception UI; keep all backend machine values unchanged and do not enter Supplier/Reseller scope before the Own completion gate.
 - **Validation:** No build, compile, test, lint, audit, check, verification, CI/workflow or runtime execution was performed.
+
+
+## 151. Own Orders list filter, bulk operations, SLA, export and queue localization
+
+- **Updated at:** 2026-12-31 22:47 +06:00 (Asia/Dhaka)
+- **Status:** CODE_WRITTEN_NOT_TESTED
+- **Phase/Epic:** P1 — Own Business / Orders / Own Orders list localization.
+- **Blueprint alignment:** Own order queue, saved views, assignment/priority, SLA, bulk operations, order lifecycle, stock snapshot, evidence, delivery exception and audited export presentation.
+- **Implemented in this batch:**
+  - Added matching English/Bengali resources for Own Orders list headings, search, filters, saved queue views, SLA controls, bulk operation actions/history, order cards, evidence controls, order lifecycle, stock timeline and audited CSV export.
+  - Added localized display-label mapping for canonical order statuses, priorities, SLA filters/statuses and delivery exception outcomes. Backend action payloads continue to receive the original machine values.
+  - Delivery exception outcome spinner now displays localized labels while preserving its underlying outcome code when requesting the queue.
+  - Localized bulk preview/history status/action labels, row summaries, SLA queue summaries, order lifecycle events and stock reservation timeline presentation.
+  - Localized status transition, reservation release, stock deduction, SLA target/escalation/resolution, internal order operation and export dialogs.
+  - Kept explicit PII export checkbox opt-in and existing server-side permission/authorization behavior unchanged.
+  - Corrected escaped interpolation in delivery exception details by switching to localized format resources with actual attachment/attempt values.
+- **Changed files:**
+  - `app/src/main/java/com/mmbazaar/admin/feature/ownbusiness/orders/presentation/OwnOrdersView.kt`
+  - `app/src/main/res/values/strings.xml`
+  - `app/src/main/res/values-bn/strings.xml`
+  - `docs/AGENT_PROGRESS_AND_HANDOFF_BN.md`
+- **Commit SHAs:** `1dc05f375b09769c1a8d0ffc5284e64459cdd3a5`, `0a2a01df624ed4ebc19e6fd3c86e9a340d3751c3`, `6861d3f8e216e7ea53ef313f2c1e4d386169dc72`, `6c73f7a15556e09c9aaf8ab475b3aa5998e4ee8b`, `d38bca60a2e9bc6c8bc1b1cd4c2f9f072c6ad60b`, `f00fd2b3b60592fb9ca46817af4a88c42b05822d`, `b8a263a6b2bef05c376a408805af73cf0947a0d8`, `daa91dc5af40eac44d9af87344250a6cc1732d54`, `6c9bd98110edd6afddb82d30cf0a3ce006b45882`, `86c0486c7d9f730f1f0df0b5ffebe90ec3f0f7b1`, `0fd71dfde8425af7616cf322f47d573045368ccf`, `e254a031742cd536310d71f91be2dbf91f9f8166`, `04090f9c98babaadb036f1ad79b0f7f508349371`, `c11dbe93b64c085bd0cd8316ac1db09cf270250d`, `a73b315a906b362c46cc07d275210a92d1c99402`, `299f97aeacaeb174c93a660543fef8dec0a47bb3`, `1743d048995d2191d8de2b0bf8a9a55c57727439`, `239693aa703b17a87b59aa2f6925f65075b21d7c`.
+- **UI/UX status:** CODE_WRITTEN_NOT_TESTED. Core Own Orders queue and operational controls now use English/Bengali resources. Backend machine values and CSV column identifiers remain stable.
+- **Remaining work:** Complete Own Finance validation/error/notice localization and Own Purchase screen localization. Continue reviewing remaining Own feature UI states and Blueprint retrofit gaps before considering the Own completion gate. Do not enter Supplier or Reseller scope.
+- **Blockers / approvals:** None. No order, inventory, SLA, finance, PII or export business policy was changed.
+- **Next single task:** Localize Own Finance error, validation and notice messages end-to-end, including statement import, settlement, cash movement, expense and reconciliation dialogs; preserve all ledger and idempotency behavior.
+- **Validation:** No build, compile, test, lint, audit, check, verification, CI/workflow or runtime execution was performed.
