@@ -6,6 +6,7 @@ import com.mmbazaar.admin.feature.ownbusiness.finance.domain.OwnDeliveryExpense
 import com.mmbazaar.admin.feature.ownbusiness.finance.domain.OwnDeliveryExpenseOutcomeUnknownException
 import com.mmbazaar.admin.feature.ownbusiness.finance.domain.OwnExpense
 import com.mmbazaar.admin.feature.ownbusiness.finance.domain.OwnExpenseCursor
+import com.mmbazaar.admin.feature.ownbusiness.finance.domain.OwnSupplierPayable
 import com.mmbazaar.admin.feature.ownbusiness.finance.domain.OwnExpenseRepository
 import com.mmbazaar.admin.feature.ownbusiness.finance.domain.OwnCashDrawerOverview
 import com.mmbazaar.admin.feature.ownbusiness.finance.domain.OwnCollectionSettlementOverview
@@ -31,6 +32,9 @@ import java.io.IOException
 data class OwnFinanceState(
     val loading: Boolean = false, val saving: Boolean = false,
     val expenses: List<OwnExpense> = emptyList(),
+    val supplierPayables: List<OwnSupplierPayable> = emptyList(),
+    val supplierPayablesLoading: Boolean = false,
+    val supplierPayablesError: String? = null,
     val collections: List<OwnCustomerCollection> = emptyList(),
     val collectionsLoading: Boolean = false, val collectionsSaving: Boolean = false,
     val collectionOutcomeUnknown: Boolean = false, val collectionsError: String? = null,
@@ -117,6 +121,7 @@ class OwnFinanceController(private val repository: OwnExpenseRepository, private
             loadDeliveryExpenses(refresh = true)
             loadCashDrawer()
             loadCollectionSettlements()
+            loadSupplierPayables(refresh = true)
         }
         scope.launch {
             try {
@@ -155,6 +160,36 @@ class OwnFinanceController(private val repository: OwnExpenseRepository, private
     }
 
     fun loadMoreCollections() { loadCustomerCollections(refresh = false) }
+
+    private fun loadSupplierPayables(refresh: Boolean) {
+        if (mutable.value.supplierPayablesLoading) return
+        mutable.value = mutable.value.copy(
+            supplierPayablesLoading = true,
+            supplierPayablesError = null,
+            supplierPayables = if (refresh) emptyList() else mutable.value.supplierPayables
+        )
+        scope.launch {
+            try {
+                val rows = repository.fetchSupplierPayables(offset = 0, limit = pageSize)
+                mutable.value = mutable.value.copy(
+                    supplierPayables = rows,
+                    supplierPayablesLoading = false,
+                    supplierPayablesError = null
+                )
+            } catch (cancelled: CancellationException) {
+                mutable.value = mutable.value.copy(supplierPayablesLoading = false)
+                throw cancelled
+            } catch (failure: Exception) {
+                val denied = failure is com.mmbazaar.admin.core.auth.SupabaseHttpException &&
+                    failure.statusCode in 401..403
+                mutable.value = mutable.value.copy(
+                    supplierPayablesLoading = false,
+                    supplierPayablesError = if (denied) "Supplier payable ledger দেখতে Finance permission প্রয়োজন।"
+                        else failure.message ?: "Supplier payable ledger লোড হয়নি।"
+                )
+            }
+        }
+    }
 
     private fun loadDeliveryExpenses(refresh: Boolean) {
         val current = mutable.value
