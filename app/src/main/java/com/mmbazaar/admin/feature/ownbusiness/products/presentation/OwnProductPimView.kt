@@ -26,6 +26,7 @@ class OwnProductPimView(
         fun onSaveDefinition(value: OwnProductAttributeDefinition)
         fun onSaveValues(values: Map<String, String>)
         fun onSaveMedia(value: OwnProductMedia)
+        fun onUploadAsset(mediaId: String)
     }
 
     private val content = LinearLayout(context).apply {
@@ -89,6 +90,7 @@ class OwnProductPimView(
     fun render(state: OwnProductPimState) {
         status.text = when {
             state.loading -> "PIM তথ্য লোড হচ্ছে…"
+            state.uploadingMediaId != null -> "Private media upload চলছে…"
             state.permissionDenied -> "এই Own PIM পরিচালনার অনুমতি নেই।"
             state.error != null -> state.error
             state.message != null -> state.message
@@ -143,6 +145,16 @@ class OwnProductPimView(
             card.addView(label(media.sourceUrl, 12f, AdminDesignTokens.light.textSecondary))
             card.addView(label("Rights: ${media.usageRights} • Ref: ${media.rightsReference ?: "N/A"} • ${if (media.active) "Active" else "Archived"}", 12f, AdminDesignTokens.light.textSecondary))
             if (media.altText.isNotBlank()) card.addView(label("Alt: ${media.altText}", 12f, AdminDesignTokens.light.textTertiary))
+            val linkedAssets = snapshot.assets.filter { it.mediaId == media.id }
+            if (linkedAssets.isEmpty()) {
+                card.addView(label("Binary asset সংযুক্ত নয়।", 12f, AdminDesignTokens.light.textTertiary))
+            } else linkedAssets.forEach { asset ->
+                card.addView(label(
+                    "${asset.fileName} • ${asset.mimeType} • ${asset.byteSize / 1024} KB • Scan: ${asset.scanStatus}",
+                    12f, if (asset.scanStatus == "clean") AdminDesignTokens.Status.success else AdminDesignTokens.Status.warning
+                ))
+            }
+            card.addView(button("Private binary file upload") { actions.onUploadAsset(media.id) }, spaced())
             card.addView(button("Media metadata সম্পাদনা") {
                 editingMedia = media
                 mediaUrl.setText(media.sourceUrl)
