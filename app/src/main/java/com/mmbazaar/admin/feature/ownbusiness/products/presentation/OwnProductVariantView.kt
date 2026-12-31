@@ -218,25 +218,25 @@ class OwnProductVariantView(
     }
 
     private fun save() {
-        val options = linkedMapOf<String, String>()
-        listOf(option1Name to option1Value, option2Name to option2Value, option3Name to option3Value)
-            .forEach { (nameField, valueField) ->
-                val name = nameField.text.toString().trim()
-                val value = valueField.text.toString().trim()
-                require(name.isEmpty() == value.isEmpty()) { "Option name এবং value দুটোই দিতে হবে।" }
-                if (name.isNotEmpty()) {
-                    require(name !in options) { "একই option name একাধিকবার দেওয়া যাবে না।" }
-                    options[name] = value
-                }
-            }
-        fun decimalOrNull(field: EditText): BigDecimal? {
-            val raw = field.text.toString().trim()
-            if (raw.isEmpty()) return null
-            return raw.toBigDecimalOrNull() ?: throw IllegalArgumentException("সংখ্যার ঘরে সঠিক মান লিখুন।")
-        }
-
-        val draft = editing
         val normalized = try {
+            val options = linkedMapOf<String, String>()
+            listOf(option1Name to option1Value, option2Name to option2Value, option3Name to option3Value)
+                .forEach { (nameField, valueField) ->
+                    val name = nameField.text.toString().trim()
+                    val value = valueField.text.toString().trim()
+                    require(name.isEmpty() == value.isEmpty()) { "Option name এবং value দুটোই দিতে হবে।" }
+                    if (name.isNotEmpty()) {
+                        require(name !in options) { "একই option name একাধিকবার দেওয়া যাবে না।" }
+                        options[name] = value
+                    }
+                }
+            fun decimalOrNull(field: EditText): BigDecimal? {
+                val raw = field.text.toString().trim()
+                if (raw.isEmpty()) return null
+                return raw.toBigDecimalOrNull()
+                    ?: throw IllegalArgumentException("সংখ্যার ঘরে সঠিক মান লিখুন।")
+            }
+            val draft = editing
             OwnProductVariant(
                 id = draft?.id.orEmpty(),
                 productId = productId,
