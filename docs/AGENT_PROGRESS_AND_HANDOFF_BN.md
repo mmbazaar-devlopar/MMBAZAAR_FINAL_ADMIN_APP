@@ -5560,3 +5560,28 @@ Build/test/compile/lint/audit/check/verification/runtime execution নিষি�
 - **Blockers:** None.
 - **Next single task:** Improve Own Reports history loading and partial-data states so previously loaded immutable rows remain clearly identified as stale while refresh is in progress or fails, without presenting stale data as current or clearing the selected delivery export context.
 - **Validation:** No build, compile, test, lint, audit, check, verification, CI/workflow or runtime execution was performed.
+
+## 181. Own Reports audit history stale snapshot visibility
+
+- **Updated at:** 2027-01-01 (Asia/Dhaka)
+- **Status:** CODE_WRITTEN_NOT_TESTED
+- **Phase/Epic:** Own Business / Reports & Analytics / Export, Delivery and Cleanup Audit UI.
+- **Blueprint alignment:** Master Blueprint Sections 18, 19.12–19.13 and 40.5 — audit lineage and explicit stale/partial/recoverable data states.
+- **Implemented in this batch:**
+  - Added independent stale-snapshot state to export audit, delivery and cleanup history.
+  - Existing export and cleanup history rows remain visible during refresh and after a recoverable refresh failure, but are explicitly labelled as the last loaded snapshot and potentially out of date.
+  - Delivery history retains previously loaded rows only when retrying/reloading the same selected export ID. Switching to another export clears the previous export's delivery rows and stale marker to prevent cross-export context leakage.
+  - Successful history retrieval replaces the snapshot and clears its stale marker.
+  - Main report-period reload clears delivery selection, delivery rows and stale marker as before, preventing stale history from surviving a changed report context.
+  - Added English and Bengali stale-snapshot notices; no audit event, delivery or cleanup record is mutated.
+- **Changed files:**
+  - `app/src/main/java/com/mmbazaar/admin/feature/ownbusiness/reports/presentation/OwnReportsController.kt`
+  - `app/src/main/java/com/mmbazaar/admin/feature/ownbusiness/reports/presentation/OwnReportsView.kt`
+  - `app/src/main/res/values/strings.xml`
+  - `app/src/main/res/values-bn/strings.xml`
+  - `docs/AGENT_PROGRESS_AND_HANDOFF_BN.md`
+- **Commit SHAs:** eb45f6754b1b7c026b88dfc19f66d552862b9040, abe782a92acc8588a14d9f3a14c9da42d36afcdd, 325e087d32761eef8a17616a27d9159f6089b2c2, 59683b01c80b8f6720fa94489baddd8c84aef020.
+- **UI/UX status:** PARTIAL_UI_UX. Explicit stale-state labelling and cross-export isolation are implemented for the three history surfaces; remaining responsive/accessibility and richer loading/partial-state composition remain unfinished.
+- **Blockers:** None.
+- **Next single task:** Improve Own Reports history panel loading feedback with non-blocking inline progress and retained-row context, and expose explicit initial-load versus refresh semantics without obscuring already loaded audit evidence.
+- **Validation:** No build, compile, test, lint, audit, check, verification, CI/workflow or runtime execution was performed.
