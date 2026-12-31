@@ -38,6 +38,7 @@ class OwnProductPimView(
         fun onRefreshQueue(categoryId: String)
         fun onRetryQueueJob(categoryId: String, jobId: Long)
         fun onSelectCsvImport()
+        fun onExportCsvTemplate(categoryId: String, attributeKeys: List<String>)
         fun onConfirmCsvImportMapping(categoryId: String, mapping: Map<String, String>)
         fun onApplyCsvImport(categoryId: String, mode: String)
         fun onOpenCsvImportJob(categoryId: String, jobId: String)
@@ -145,6 +146,14 @@ class OwnProductPimView(
         content.addView(queueList, spaced())
         content.addView(label("CSV attribute import", 15f, AdminDesignTokens.light.textPrimary, true), spaced())
         content.addView(button("CSV file নির্বাচন ও preview") { actions.onSelectCsvImport() }, spaced())
+        content.addView(button("এই category-এর CSV template export") {
+            val selectedCategory = templateCategoryId.text.toString().trim()
+            if (selectedCategory.isBlank()) {
+                csvImportStatus.text = "আগে একটি Own product category নির্বাচন করুন।"
+            } else {
+                actions.onExportCsvTemplate(selectedCategory, boundBulkDefinitions.map(OwnProductAttributeDefinition::key))
+            }
+        }, spaced())
         content.addView(csvImportStatus, spaced())
         content.addView(csvMappingContainer, spaced())
         content.addView(csvImportRows, spaced())
