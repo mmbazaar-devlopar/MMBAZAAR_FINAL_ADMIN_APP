@@ -1952,4 +1952,12 @@ Actor: %4$s</string>
     <string name="own_profile_fields_error">Own Business profile fields are outside allowed limits.</string>
     <string name="own_profile_request_error">Own Business profile request is invalid.</string>
     <string name="own_profile_saved_pending">Profile saved. Audit history refresh is pending.</string>
+    <string name="settings_validation_own_profile_display_name">Required, 2–120 characters.</string>
+    <string name="settings_validation_own_profile_legal_name">Optional, up to 160 characters.</string>
+    <string name="settings_validation_own_profile_support_email">Optional, valid email address.</string>
+    <string name="settings_validation_own_profile_support_phone">Optional, 7–24 characters using phone punctuation.</string>
+    <string name="settings_validation_own_profile_address">Optional, up to 500 characters.</string>
+    <string name="settings_validation_own_profile_website">Optional, valid HTTPS URL.</string>
+    <string name="own_profile_changed_fields">Changed fields: %1$s</string>
+    <string name="own_profile_no_field_changes">No field-level differences recorded.</string>
 </resources>
