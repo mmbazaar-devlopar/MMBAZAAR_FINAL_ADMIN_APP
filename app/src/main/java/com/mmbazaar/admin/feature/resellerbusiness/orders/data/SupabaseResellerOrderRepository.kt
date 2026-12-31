@@ -7,6 +7,7 @@ import com.mmbazaar.admin.feature.resellerbusiness.orders.domain.ResellerOrder
 import com.mmbazaar.admin.feature.resellerbusiness.orders.domain.ResellerOrderItem
 import com.mmbazaar.admin.feature.resellerbusiness.orders.domain.ResellerCustomerCollection
 import com.mmbazaar.admin.feature.resellerbusiness.orders.domain.ResellerCustomerCollectionEvidence
+import com.mmbazaar.admin.feature.resellerbusiness.orders.domain.ResellerOrderFulfillmentEvidence
 import org.json.JSONArray
 import org.json.JSONObject
 import java.math.BigDecimal
