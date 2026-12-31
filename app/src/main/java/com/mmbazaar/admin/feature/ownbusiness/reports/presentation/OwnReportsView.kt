@@ -1,11 +1,14 @@
 package com.mmbazaar.admin.feature.ownbusiness.reports.presentation
 
+import android.app.AlertDialog
 import android.app.DatePickerDialog
 import android.content.Context
 import android.graphics.Typeface
 import android.graphics.drawable.GradientDrawable
 import android.view.Gravity
 import android.widget.Button
+import android.widget.EditText
+import android.widget.Toast
 import android.widget.LinearLayout
 import android.widget.ScrollView
 import android.widget.TextView
@@ -23,6 +26,7 @@ class OwnReportsView(
     interface Actions {
         fun onBack()
         fun onLoad(fromDate: String, toDate: String)
+        fun onExport(reason: String)
     }
 
     private var fromDate = LocalDate.now().withDayOfMonth(1)
@@ -186,10 +190,37 @@ class OwnReportsView(
         }
         body.addView(text(context.getString(R.string.own_reports_methodology), 17f, true), spaced())
         body.addView(card(context.getString(R.string.own_reports_methodology_note)), spaced())
+        state.exportError?.let { body.addView(card(context.getString(R.string.own_reports_export_error, it), warning = true), spaced()) }
+        body.addView(button(
+            if (state.exportLoading) context.getString(R.string.own_reports_export_loading)
+            else context.getString(R.string.own_reports_export_csv)
+        ) { showExportReasonDialog() }.apply { isEnabled = !state.exportLoading }, spaced())
     }
 
     private fun metric(value: String) {
         body.addView(card(value), spaced(4))
+    }
+
+    private fun showExportReasonDialog() {
+        val reasonInput = EditText(context).apply {
+            hint = context.getString(R.string.own_reports_export_reason_hint)
+            setSingleLine(false)
+            minLines = 3
+            maxLines = 5
+        }
+        AlertDialog.Builder(context)
+            .setTitle(context.getString(R.string.own_reports_export_reason_title))
+            .setView(reasonInput)
+            .setNegativeButton(context.getString(R.string.common_cancel), null)
+            .setPositiveButton(context.getString(R.string.own_reports_export_csv)) { _, _ ->
+                val reason = reasonInput.text.toString().trim()
+                if (reason.length !in 3..500) {
+                    Toast.makeText(context, context.getString(R.string.own_reports_export_reason_required), Toast.LENGTH_LONG).show()
+                } else {
+                    actions.onExport(reason)
+                }
+            }
+            .show()
     }
 
     private fun requestLoad(state: OwnReportsState? = null) {
