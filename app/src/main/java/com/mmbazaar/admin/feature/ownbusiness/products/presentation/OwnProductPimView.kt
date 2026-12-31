@@ -128,7 +128,7 @@ class OwnProductPimView(
             definitions.addView(label("এখনো কোনো attribute definition নেই। উপরের ফর্ম দিয়ে তৈরি করুন।", 13f, AdminDesignTokens.light.textSecondary))
         } else snapshot.definitions.forEach { definition ->
             definitions.addView(label(
-                "${definition.displayName} • ${definition.key} • ${definition.dataType}${if (definition.required) " • আবশ্যক" else ""}",
+                "${definition.displayName} • ${definition.key} • ${definition.dataType} • ID: ${definition.id}${if (definition.required) " • আবশ্যক" else ""}",
                 13f, AdminDesignTokens.light.textPrimary, true
             ), spaced())
             definitions.addView(button("Definition সম্পাদনা") {
