@@ -12,6 +12,7 @@ import android.widget.ScrollView
 import android.widget.TextView
 import com.mmbazaar.admin.core.design.AdminDesignTokens
 import com.mmbazaar.admin.feature.ownbusiness.products.domain.OwnProductVariant
+import com.mmbazaar.admin.feature.ownbusiness.products.domain.OwnProductVariantHistoryEntry
 import java.math.BigDecimal
 
 /** Full-page Own-only SKU and variant editor. Inventory quantities are intentionally absent. */
@@ -34,6 +35,7 @@ class OwnProductVariantView(
     }
     private val status = TextView(context)
     private val list = LinearLayout(context).apply { orientation = LinearLayout.VERTICAL }
+    private val historyList = LinearLayout(context).apply { orientation = LinearLayout.VERTICAL }
     private val editor = LinearLayout(context).apply {
         orientation = LinearLayout.VERTICAL
         setPadding(dp(16), dp(16), dp(16), dp(16))
@@ -68,6 +70,8 @@ class OwnProductVariantView(
         content.addView(button("রিফ্রেশ") { if (productId.isNotBlank()) actions.onReload() }, spaced())
         content.addView(button("নতুন ভ্যারিয়েন্ট যোগ করুন") { beginCreate() }, spaced())
         content.addView(list, spaced())
+        content.addView(label("পরিবর্তনের ইতিহাস", 19f, AdminDesignTokens.light.textPrimary, true), spaced())
+        content.addView(historyList, spaced())
         editor.addView(label("ভ্যারিয়েন্ট তথ্য", 18f, AdminDesignTokens.light.textPrimary, true))
         listOf(
             sku, barcode, option1Name, option1Value, option2Name, option2Value,
@@ -142,6 +146,44 @@ class OwnProductVariantView(
         if (state.isLoading) {
             list.addView(label("তথ্য আনার অনুরোধ চলছে।", 13f, AdminDesignTokens.light.textSecondary))
         }
+        historyList.removeAllViews()
+        when {
+            state.isLoadingHistory ->
+                historyList.addView(label("পরিবর্তনের ইতিহাস লোড হচ্ছে…", 13f, AdminDesignTokens.light.textSecondary))
+            state.historyError != null ->
+                historyList.addView(label(state.historyError, 13f, AdminDesignTokens.Status.error))
+            state.history.isEmpty() ->
+                historyList.addView(label("এখনো কোনো পরিবর্তনের ইতিহাস নেই।", 13f, AdminDesignTokens.light.textSecondary))
+            else -> state.history.take(30).forEach { entry ->
+                historyList.addView(historyCard(entry), spaced())
+            }
+        }
+    }
+
+    private fun historyCard(entry: OwnProductVariantHistoryEntry): View {
+        val card = LinearLayout(context).apply {
+            orientation = LinearLayout.VERTICAL
+            setPadding(dp(12), dp(10), dp(12), dp(10))
+            background = cardBackground()
+        }
+        val eventLabel = when (entry.eventType) {
+            "created" -> "তৈরি"
+            "activated" -> "সক্রিয় করা হয়েছে"
+            "deactivated" -> "নিষ্ক্রিয় করা হয়েছে"
+            else -> "তথ্য পরিবর্তন"
+        }
+        card.addView(label("$eventLabel • Version ${entry.version}", 14f, AdminDesignTokens.light.textPrimary, true))
+        card.addView(label(entry.occurredAt.replace("T", " ").take(19), 12f, AdminDesignTokens.light.textTertiary))
+        val oldSku = entry.beforeState?.get("sku")
+        val newSku = entry.afterState["sku"]
+        if (oldSku != null || newSku != null) {
+            card.addView(label("SKU: ${oldSku ?: "নতুন"} → ${newSku ?: "অজানা"}", 12f, AdminDesignTokens.light.textSecondary))
+        }
+        val options = entry.afterState["option_values"]
+        if (!options.isNullOrBlank() && options != "{}") {
+            card.addView(label("Options: $options", 12f, AdminDesignTokens.light.textSecondary))
+        }
+        return card
     }
 
     private fun beginCreate() {
