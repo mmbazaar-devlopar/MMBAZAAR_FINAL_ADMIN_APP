@@ -64,7 +64,7 @@ class OwnDashboardController(
             } catch (failure: Exception) {
                 mutable.value = mutable.value.copy(
                     loading = false,
-                    error = failure.message ?: "নিজস্ব ব্যবসার পূর্ণ মনিটরিং তথ্য লোড করা যায়নি।"
+                    error = failure.message ?: context.getString(R.string.own_dashboard_controller_load_failed)
                 )
             }
         }
