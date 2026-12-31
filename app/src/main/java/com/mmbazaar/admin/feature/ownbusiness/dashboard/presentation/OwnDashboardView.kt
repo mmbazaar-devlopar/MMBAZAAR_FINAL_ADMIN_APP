@@ -37,86 +37,86 @@ class OwnDashboardView(context: android.content.Context) : ScrollView(context) {
         addView(content)
         content.addView(hero())
         content.addView(status, verticalParams(12))
-        content.addView(sectionTitle("আর্থিক অবস্থা", "প্রকৃত collection ও আলাদা expense ledger"), verticalParams(8))
+        content.addView(sectionTitle(context.getString(R.string.own_dashboard_financial_status), context.getString(R.string.own_dashboard_financial_subtitle)), verticalParams(8))
         content.addView(metrics, verticalParams(14))
     }
 
     fun render(state: OwnDashboardState) {
         status.text = when {
-            state.loading -> "নিজস্ব ব্যবসার সব ledger ও monitoring data লোড হচ্ছে…"
-            state.error != null -> "ড্যাশবোর্ড লোড করা যায়নি: ${state.error}"
-            state.snapshot == null -> "ডেটা পাওয়া যায়নি। রিফ্রেশ করুন।"
-            else -> "সর্বশেষ সম্পূর্ণ পৃষ্ঠা-ভিত্তিক Own Business ডেটা"
+            state.loading -> context.getString(R.string.own_dashboard_loading)
+            state.error != null -> context.getString(R.string.own_dashboard_load_failed, state.error)
+            state.snapshot == null -> context.getString(R.string.own_dashboard_no_data)
+            else -> context.getString(R.string.own_dashboard_freshness)
         }
         status.setTextColor(if (state.error != null) DANGER else MUTED)
         val snapshot = state.snapshot ?: return
         metrics.removeAllViews()
 
         metrics.addView(metricGrid(listOf(
-            Triple("প্রকৃত গ্রাহক সংগ্রহ", money(snapshot.collectedAmount), TEAL),
-            Triple("অপারেটিং খরচ", money(snapshot.operatingExpense), ORANGE),
-            Triple("প্রকৃত ডেলিভারি খরচ", money(snapshot.deliveryExpense), RED),
-            Triple("পণ্য ক্রয় ব্যয়", money(snapshot.purchaseSpend), PURPLE),
-            Triple("মোট রেকর্ডকৃত ব্যয়", money(snapshot.totalRecordedSpend), BLUE),
-            Triple("সংগ্রহ রেকর্ড", snapshot.collectionCount.toString(), TEAL),
-            Triple("Revenue", "হিসাব নেই", MUTED),
-            Triple("Gross Profit", "হিসাব নেই", MUTED),
-            Triple("Net Profit / Loss", "হিসাব নেই", MUTED),
-            Triple("Profit Margin", "হিসাব নেই", MUTED),
-            Triple("গ্রাহকের বকেয়া", "হিসাব নেই", MUTED),
-            Triple("Cash Balance / Flow", "হিসাব নেই", MUTED)
+            Triple(context.getString(R.string.own_dashboard_collected), money(snapshot.collectedAmount), TEAL),
+            Triple(context.getString(R.string.own_dashboard_operating_expense), money(snapshot.operatingExpense), ORANGE),
+            Triple(context.getString(R.string.own_dashboard_delivery_expense), money(snapshot.deliveryExpense), RED),
+            Triple(context.getString(R.string.own_dashboard_purchase_spend), money(snapshot.purchaseSpend), PURPLE),
+            Triple(context.getString(R.string.own_dashboard_total_recorded_spend), money(snapshot.totalRecordedSpend), BLUE),
+            Triple(context.getString(R.string.own_dashboard_collection_records), snapshot.collectionCount.toString(), TEAL),
+            Triple(context.getString(R.string.own_dashboard_revenue), context.getString(R.string.own_dashboard_not_calculated), MUTED),
+            Triple(context.getString(R.string.own_dashboard_gross_profit), context.getString(R.string.own_dashboard_not_calculated), MUTED),
+            Triple(context.getString(R.string.own_dashboard_net_profit_loss), context.getString(R.string.own_dashboard_not_calculated), MUTED),
+            Triple(context.getString(R.string.own_dashboard_profit_margin), context.getString(R.string.own_dashboard_not_calculated), MUTED),
+            Triple(context.getString(R.string.own_dashboard_customer_due), context.getString(R.string.own_dashboard_not_calculated), MUTED),
+            Triple(context.getString(R.string.own_dashboard_cash_balance_flow), context.getString(R.string.own_dashboard_not_calculated), MUTED)
         )), verticalParams(8))
         metrics.addView(infoCard(
-            "লাভ-ক্ষতি, Revenue, Cash Balance ও বকেয়া",
-            "এগুলো এখন নির্ভরযোগ্যভাবে গণনা করা যাচ্ছে না। অর্ডারের সংরক্ষিত total প্রকৃত Revenue নয়; collection, purchase ও expense ledger-এ payment/recognition-এর সব তথ্য নেই। মোট রেকর্ডকৃত ব্যয় আলাদা ledger-এর যোগফল, একই ব্যয় একাধিক ledger-এ থাকলে duplicate হতে পারে। তাই ভুল লাভ বা নগদ ব্যালেন্স দেখানো হচ্ছে না।"
+            context.getString(R.string.own_dashboard_finance_caution_title),
+            context.getString(R.string.own_dashboard_finance_caution_description)
         ), verticalParams(14))
 
-        metrics.addView(sectionTitle("বিক্রয় ও অর্ডার", "অর্ডারের সংরক্ষিত মূল্যকে বিক্রয়-আয় হিসেবে ধরা হয়নি"), verticalParams(8))
+        metrics.addView(sectionTitle(context.getString(R.string.own_dashboard_sales_orders), context.getString(R.string.own_dashboard_order_value_disclaimer)), verticalParams(8))
         metrics.addView(metricGrid(listOf(
-            Triple("মোট Own অর্ডার", snapshot.orderCount.toString(), BLUE),
-            Triple("সংরক্ষিত অর্ডার মূল্য", money(snapshot.storedOrderTotal), PURPLE),
-            Triple("গড় সংরক্ষিত অর্ডার মূল্য", money(divide(snapshot.storedOrderTotal, snapshot.orderCount)), TEAL),
-            Triple("শেষ ৭ দিনের অর্ডার মূল্য", money(snapshot.current7DayOrderValue), BLUE),
-            Triple("আগের ৭ দিনের অর্ডার মূল্য", money(snapshot.previous7DayOrderValue), MUTED)
+            Triple(context.getString(R.string.own_dashboard_total_orders), snapshot.orderCount.toString(), BLUE),
+            Triple(context.getString(R.string.own_dashboard_stored_order_value), money(snapshot.storedOrderTotal), PURPLE),
+            Triple(context.getString(R.string.own_dashboard_average_stored_order_value), money(divide(snapshot.storedOrderTotal, snapshot.orderCount)), TEAL),
+            Triple(context.getString(R.string.own_dashboard_current_7day_order_value), money(snapshot.current7DayOrderValue), BLUE),
+            Triple(context.getString(R.string.own_dashboard_previous_7day_order_value), money(snapshot.previous7DayOrderValue), MUTED)
         )), verticalParams(12))
-        metrics.addView(infoCard("৭ দিনের অর্ডার-মূল্য পরিবর্তন",
+        metrics.addView(infoCard(context.getString(R.string.own_dashboard_7day_change),
             changeText(snapshot.current7DayOrderValue, snapshot.previous7DayOrderValue)), verticalParams(10))
-        metrics.addView(barChartCard("দৈনিক অর্ডার মূল্য • শেষ ৭ দিন", snapshot.dailyOrderValue, BLUE), verticalParams(10))
-        metrics.addView(barChartCard("মাসভিত্তিক অর্ডার মূল্য • শেষ ৬ মাস", snapshot.monthlyOrderValue, TEAL), verticalParams(10))
-        metrics.addView(barChartCard("গ্রাহক সংগ্রহ বনাম রেকর্ডকৃত ব্যয়ের ledger তুলনা",
-            listOf(OwnDashboardTrend("সংগ্রহ", snapshot.collectedAmount),
-                OwnDashboardTrend("ব্যয়", snapshot.totalRecordedSpend)), PURPLE), verticalParams(10))
+        metrics.addView(barChartCard(context.getString(R.string.own_dashboard_daily_order_value), snapshot.dailyOrderValue, BLUE), verticalParams(10))
+        metrics.addView(barChartCard(context.getString(R.string.own_dashboard_monthly_order_value), snapshot.monthlyOrderValue, TEAL), verticalParams(10))
+        metrics.addView(barChartCard(context.getString(R.string.own_dashboard_collection_expense_comparison),
+            listOf(OwnDashboardTrend(context.getString(R.string.own_dashboard_collection), snapshot.collectedAmount),
+                OwnDashboardTrend(context.getString(R.string.own_dashboard_expense), snapshot.totalRecordedSpend)), PURPLE), verticalParams(10))
         metrics.addView(statusCard(snapshot), verticalParams(14))
 
-        metrics.addView(sectionTitle("পণ্য ও স্টক", "নিজস্ব ক্যাটালগ ও ইনভেন্টরি"), verticalParams(8))
+        metrics.addView(sectionTitle(context.getString(R.string.own_dashboard_products_stock), context.getString(R.string.own_dashboard_catalogue_inventory)), verticalParams(8))
         metrics.addView(metricGrid(listOf(
-            Triple("মোট পণ্য", snapshot.totalProductCount.toString(), BLUE),
-            Triple("সক্রিয় পণ্য", snapshot.activeProductCount.toString(), TEAL),
-            Triple("নিষ্ক্রিয় পণ্য", snapshot.inactiveProductCount.toString(), MUTED),
-            Triple("স্টক ইউনিট", snapshot.stockUnits.toString(), PURPLE),
-            Triple("স্টকের ক্রয়মূল্য", money(snapshot.stockValue), BLUE),
-            Triple("স্টক শূন্য", snapshot.outOfStockProductCount.toString(), RED)
+            Triple(context.getString(R.string.own_dashboard_total_products), snapshot.totalProductCount.toString(), BLUE),
+            Triple(context.getString(R.string.own_dashboard_active_products), snapshot.activeProductCount.toString(), TEAL),
+            Triple(context.getString(R.string.own_dashboard_inactive_products), snapshot.inactiveProductCount.toString(), MUTED),
+            Triple(context.getString(R.string.own_dashboard_stock_units), snapshot.stockUnits.toString(), PURPLE),
+            Triple(context.getString(R.string.own_dashboard_stock_value), money(snapshot.stockValue), BLUE),
+            Triple(context.getString(R.string.own_dashboard_out_of_stock), snapshot.outOfStockProductCount.toString(), RED)
         )), verticalParams(10))
-        metrics.addView(rankCard("শীর্ষ বিক্রীত পণ্য • অর্ডার আইটেমের পরিমাণ", snapshot.topProducts.map {
-            "${it.title}  •  ${it.units} ইউনিট  •  ${it.orderCount} অর্ডার"
-        }, "অর্ডার আইটেমে পণ্যের নাম ও পরিমাণ না থাকলে সেটি এই তালিকায় ধরা যাবে না।"), verticalParams(14))
+        metrics.addView(rankCard(context.getString(R.string.own_dashboard_top_products), snapshot.topProducts.map {
+            context.getString(R.string.own_dashboard_top_product_format, it.title, it.units, it.orderCount)
+        }, context.getString(R.string.own_dashboard_top_products_note)), verticalParams(14))
 
-        metrics.addView(sectionTitle("গ্রাহক বিশ্লেষণ", "শুধু Own Business অর্ডার ইতিহাস"), verticalParams(8))
+        metrics.addView(sectionTitle(context.getString(R.string.own_dashboard_customer_analysis), context.getString(R.string.own_dashboard_customer_scope)), verticalParams(8))
         metrics.addView(metricGrid(listOf(
-            Triple("মোট গ্রাহক", snapshot.customerCount.toString(), BLUE),
-            Triple("নতুন গ্রাহক • ৩০ দিন", snapshot.newCustomerCount30d.toString(), TEAL),
-            Triple("পুনরায় অর্ডারকারী", snapshot.repeatCustomerCount.toString(), PURPLE)
+            Triple(context.getString(R.string.own_dashboard_total_customers), snapshot.customerCount.toString(), BLUE),
+            Triple(context.getString(R.string.own_dashboard_new_customers_30d), snapshot.newCustomerCount30d.toString(), TEAL),
+            Triple(context.getString(R.string.own_dashboard_repeat_customers), snapshot.repeatCustomerCount.toString(), PURPLE)
         )), verticalParams(10))
         val topCustomer = snapshot.topCustomer?.let {
-            "${it.name} • ${it.orderCount}টি অর্ডার • সংরক্ষিত অর্ডার মূল্য ${money(it.storedOrderValue)}"
-        } ?: "এখনও গ্রাহক অর্ডার ডেটা নেই।"
-        metrics.addView(infoCard("সর্বোচ্চ অর্ডার-মূল্যের গ্রাহক", topCustomer +
-            "\nএটি paid amount বা customer lifetime spend নয়; সংরক্ষিত অর্ডার total-এর যোগফল।\nRegular customer-এর সংজ্ঞা ও customer-wise outstanding ledger নেই, তাই ওই হিসাব দেখানো হয়নি।"), verticalParams(14))
+            context.getString(R.string.own_dashboard_top_customer_format, it.name, it.orderCount, money(it.storedOrderValue))
+        } ?: context.getString(R.string.own_dashboard_no_customer_orders)
+        metrics.addView(infoCard(context.getString(R.string.own_dashboard_top_customer), topCustomer +
+            context.getString(R.string.own_dashboard_top_customer_disclaimer)), verticalParams(14))
 
-        metrics.addView(sectionTitle("অপারেটিং খরচের বিশ্লেষণ", "Finance ledger-এ থাকা খরচের বিবরণ অনুযায়ী"), verticalParams(8))
+        metrics.addView(sectionTitle(context.getString(R.string.own_dashboard_expense_analysis), context.getString(R.string.own_dashboard_expense_analysis_subtitle)), verticalParams(8))
         metrics.addView(expenseCard(snapshot.expenseBreakdown), verticalParams(14))
 
-        metrics.addView(sectionTitle("ব্যবসার সতর্কতা", "উপলভ্য ডেটা থেকে শনাক্ত হওয়া সংকেত"), verticalParams(8))
+        metrics.addView(sectionTitle(context.getString(R.string.own_dashboard_business_alerts), context.getString(R.string.own_dashboard_alerts_subtitle)), verticalParams(8))
         metrics.addView(alertCard(snapshot), verticalParams(14))
     }
 
@@ -128,12 +128,12 @@ class OwnDashboardView(context: android.content.Context) : ScrollView(context) {
             setStroke(dp(1), BORDER)
         }
         setPadding(dp(18), dp(18), dp(18), dp(18))
-        addView(label("MM BAZAAR  /  OWN BUSINESS", 10f, TEAL, true))
-        addView(label("ব্যবসা মনিটরিং ড্যাশবোর্ড", 22f, INK, true).apply {
+        addView(label(context.getString(R.string.own_dashboard_brand_title), 10f, TEAL, true))
+        addView(label(context.getString(R.string.own_dashboard_hero_title), 22f, INK, true).apply {
             setPadding(0, dp(7), 0, dp(3))
         })
         addView(label(
-            "আর্থিক হিসাব • বিক্রয় • পণ্য • গ্রাহক • বিশ্লেষণ • সতর্কতা",
+            context.getString(R.string.own_dashboard_hero_subtitle),
             11f,
             MUTED
         ))
@@ -185,20 +185,20 @@ class OwnDashboardView(context: android.content.Context) : ScrollView(context) {
 
     private fun rankCard(title: String, rows: List<String>, note: String) = card().apply {
         addView(label(title, 13f, INK, true))
-        if (rows.isEmpty()) addView(label("এখনও পর্যাপ্ত ডেটা নেই।", 11f, MUTED).apply { setPadding(0, dp(8), 0, 0) })
+        if (rows.isEmpty()) addView(label(context.getString(R.string.own_dashboard_insufficient_data), 11f, MUTED).apply { setPadding(0, dp(8), 0, 0) })
         rows.forEachIndexed { index, value ->
-            addView(label("${index + 1}. $value", 11f, MUTED).apply { setPadding(0, dp(8), 0, 0) })
+            addView(label(context.getString(R.string.own_dashboard_ranked_item_format, index + 1, value), 11f, MUTED).apply { setPadding(0, dp(8), 0, 0) })
             addView(MetricMiniChart(context, PURPLE, (rows.size - index).toFloat() / rows.size.coerceAtLeast(1), 1),
                 LinearLayout.LayoutParams(LayoutParams.MATCH_PARENT, dp(13)).apply { topMargin = dp(3) })
         }
-        addView(label(note + "\\nপণ্যের profit ranking ও unsold-stock aging-এর জন্য order-time product ID/cost snapshot এবং stock-age data নেই।", 10f, MUTED).apply { setPadding(0, dp(8), 0, 0) })
+        addView(label(note + context.getString(R.string.own_dashboard_product_ranking_note), 10f, MUTED).apply { setPadding(0, dp(8), 0, 0) })
     }
 
     private fun statusCard(snapshot: OwnDashboardSnapshot) = card().apply {
-        addView(label("অর্ডার স্ট্যাটাস অনুযায়ী", 13f, INK, true))
+        addView(label(context.getString(R.string.own_dashboard_order_status_breakdown), 13f, INK, true))
         val total = snapshot.orderStatusCounts.values.sum().coerceAtLeast(1)
         snapshot.orderStatusCounts.entries.sortedByDescending { it.value }.forEach { (status, count) ->
-            addView(label("$status  •  ${count}টি  (${count * 100 / total}%)", 11f, MUTED).apply {
+            addView(label(context.getString(R.string.own_dashboard_order_status_format, status, count, count * 100 / total), 11f, MUTED).apply {
                 setPadding(0, dp(8), 0, dp(1))
             })
             addView(progressBar(count.toFloat() / total, BLUE), LinearLayout.LayoutParams(LayoutParams.MATCH_PARENT, dp(6)).apply {
@@ -208,8 +208,8 @@ class OwnDashboardView(context: android.content.Context) : ScrollView(context) {
     }
 
     private fun expenseCard(rows: List<OwnDashboardExpenseRank>) = card().apply {
-        addView(label("শীর্ষ ৫ খরচের বিবরণ", 13f, INK, true))
-        if (rows.isEmpty()) addView(label("কোনো অপারেটিং খরচের রেকর্ড নেই।", 11f, MUTED).apply { setPadding(0, dp(8), 0, 0) })
+        addView(label(context.getString(R.string.own_dashboard_top_expenses), 13f, INK, true))
+        if (rows.isEmpty()) addView(label(context.getString(R.string.own_dashboard_no_expenses), 11f, MUTED).apply { setPadding(0, dp(8), 0, 0) })
         rows.forEach { row ->
             addView(LinearLayout(context).apply {
                 orientation = LinearLayout.HORIZONTAL
@@ -221,24 +221,24 @@ class OwnDashboardView(context: android.content.Context) : ScrollView(context) {
             addView(MetricMiniChart(context, ORANGE, (row.amount.toFloat() / maxExpense).coerceIn(0.03f, 1f), 1),
                 LinearLayout.LayoutParams(LayoutParams.MATCH_PARENT, dp(12)).apply { bottomMargin = dp(5) })
         }
-        addView(label("বর্তমান expense schema-তে আলাদা category field নেই, তাই category বানিয়ে দেখানো হয়নি।", 10f, MUTED).apply {
+        addView(label(context.getString(R.string.own_dashboard_expense_category_note), 10f, MUTED).apply {
             setPadding(0, dp(8), 0, 0)
         })
     }
 
     private fun alertCard(snapshot: OwnDashboardSnapshot) = card().apply {
         val alerts = mutableListOf<Pair<String, Int>>()
-        if (snapshot.outOfStockProductCount > 0) alerts += "${snapshot.outOfStockProductCount}টি পণ্যের স্টক শূন্য।" to RED
-        if (snapshot.salesDeclining) alerts += "শেষ ৭ দিনের অর্ডার মূল্য আগের ৭ দিনের চেয়ে কম।" to ORANGE
-        if (snapshot.recordedSpendRising) alerts += "শেষ ৭ দিনে রেকর্ডকৃত ব্যয় আগের ৭ দিনের চেয়ে বেশি।" to ORANGE
-        if (alerts.isEmpty()) alerts += "বর্তমান উপলভ্য ডেটায় কোনো স্বয়ংক্রিয় সতর্কতা ট্রিগার হয়নি।" to TEAL
+        if (snapshot.outOfStockProductCount > 0) alerts += context.getString(R.string.own_dashboard_alert_out_of_stock, snapshot.outOfStockProductCount) to RED
+        if (snapshot.salesDeclining) alerts += context.getString(R.string.own_dashboard_alert_sales_declining) to ORANGE
+        if (snapshot.recordedSpendRising) alerts += context.getString(R.string.own_dashboard_alert_expense_rising) to ORANGE
+        if (alerts.isEmpty()) alerts += context.getString(R.string.own_dashboard_no_alerts) to TEAL
         alerts.forEachIndexed { index, (message, tint) ->
-            addView(label("•  $message", 11f, tint, true).apply { setPadding(0, dp(5), 0, dp(5)) })
+            addView(label(context.getString(R.string.own_dashboard_alert_message, message), 11f, tint, true).apply { setPadding(0, dp(5), 0, dp(5)) })
             addView(MetricMiniChart(context, tint, if (snapshot.outOfStockProductCount > 0 && index == 0) 1f else null, 3),
                 LinearLayout.LayoutParams(LayoutParams.MATCH_PARENT, dp(16)).apply { bottomMargin = dp(4) })
         }
         addView(label(
-            "বাজেট সীমা, পণ্যের নির্ধারিত low-stock threshold, delivery due date, credit terms ও reconciled profit data নেই; তাই overspending, overdue, loss বা low-margin alert অনুমান করে দেখানো হয়নি।",
+            context.getString(R.string.own_dashboard_alerts_policy_note),
             10f, MUTED
         ).apply { setPadding(0, dp(8), 0, 0) })
     }
@@ -349,7 +349,7 @@ class OwnDashboardView(context: android.content.Context) : ScrollView(context) {
     }
 
     private fun parseMetric(value: String): Double? {
-        if (value.contains("হিসাব নেই") || value.isBlank()) return null
+        if (value.contains(context.getString(R.string.own_dashboard_not_calculated)) || value.isBlank()) return null
         val normalized = value.map { ch ->
             if (ch in '০'..'৯') ('0'.code + ch.code - '০'.code).toChar() else ch
         }.joinToString("")
@@ -391,11 +391,11 @@ class OwnDashboardView(context: android.content.Context) : ScrollView(context) {
     ).apply { bottomMargin = dp(bottom) }
 
     private fun changeText(current: BigDecimal, previous: BigDecimal): String {
-        if (previous <= BigDecimal.ZERO) return "আগের ৭ দিনের অর্ডার মূল্য শূন্য বা অনুপস্থিত; শতাংশ পরিবর্তন হিসাব করা যায়নি।"
+        if (previous <= BigDecimal.ZERO) return context.getString(R.string.own_dashboard_change_unavailable)
         val percent = current.subtract(previous).multiply(BigDecimal("100"))
             .divide(previous, 1, RoundingMode.HALF_UP)
-        val direction = if (percent > BigDecimal.ZERO) "বৃদ্ধি" else if (percent < BigDecimal.ZERO) "হ্রাস" else "পরিবর্তন নেই"
-        return "$direction: ${percent.abs()}% (অর্ডারের সংরক্ষিত মূল্য; Revenue নয়)।"
+        val direction = if (percent > BigDecimal.ZERO) context.getString(R.string.own_dashboard_increase) else if (percent < BigDecimal.ZERO) context.getString(R.string.own_dashboard_decrease) else context.getString(R.string.own_dashboard_no_change)
+        return context.getString(R.string.own_dashboard_change_format, direction, percent.abs())
     }
 
     private fun divide(value: BigDecimal, count: Int): BigDecimal =
