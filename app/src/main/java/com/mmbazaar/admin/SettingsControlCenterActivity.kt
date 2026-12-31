@@ -20,8 +20,6 @@ import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.cancel
 import kotlinx.coroutines.launch
 import java.time.Instant
-import java.time.ZoneId
-import java.time.format.DateTimeFormatter
 import com.mmbazaar.admin.core.design.AdminDesignTokens
 import com.mmbazaar.admin.core.navigation.AdminRouteRegistry
 import com.mmbazaar.admin.feature.settings.SettingsCategoryRegistry
@@ -69,7 +67,7 @@ class SettingsControlCenterActivity : ScopedPreferencesActivity() {
     override fun preferencesScopeKey(): String =
         intent?.getStringExtra(EXTRA_SCOPE)?.trim()?.lowercase()
             ?.takeIf { it in setOf("parent", "own", "supplier", "reseller") }
-            ?: PARENT_SCOPE
+            ?: "parent"
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -563,8 +561,9 @@ class SettingsControlCenterActivity : ScopedPreferencesActivity() {
     }
 
     private fun formatEpoch(value: Long): String = if (value <= 0L) "Unavailable" else runCatching {
-        DateTimeFormatter.ofPattern("dd MMM yyyy, hh:mm a", java.util.Locale("bn", "BD"))
-            .format(Instant.ofEpochSecond(value).atZone(ZoneId.systemDefault()))
+        ScopedAppPreferencesStore.formatInstant(
+            this, scope.key, Instant.ofEpochSecond(value), "dd MMM yyyy, hh:mm a"
+        )
     }.getOrDefault(value.toString())
 
     private fun setDetailContent() {
