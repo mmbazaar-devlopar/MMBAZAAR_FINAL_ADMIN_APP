@@ -172,9 +172,12 @@ class OwnCustomerView(
             val card = card()
             card.addView(label("${detail.ticket.ticketNumber} • ${detail.ticket.subject}", 15f, INK, true))
             card.addView(label(detail.ticket.description, 12f, MUTED))
-            card.addView(label("Status: ${detail.ticket.status} • Priority: ${detail.ticket.priority}", 12f, MUTED))
+            card.addView(label("Status: ${detail.ticket.status} • Priority: ${detail.ticket.priority} • SLA: ${detail.slaState}", 12f, if (detail.slaState == "overdue") DANGER else MUTED))
             detail.events.forEach { event ->
                 card.addView(label("${event.eventType} • ${event.previousStatus} → ${event.newStatus} • ${event.reason}", 11f, MUTED))
+            }
+            detail.messages.forEach { message ->
+                card.addView(label("${message.visibility} • ${message.deliveryStatus} • ${message.body}", 11f, MUTED))
             }
             card.addView(button("Ticket status update করুন") { showTicketUpdateDialog(detail.ticket) }, spaced())
             card.addView(button("Internal note যোগ করুন") { showTicketMessageDialog(detail.ticket.id, "internal") }, spaced())
