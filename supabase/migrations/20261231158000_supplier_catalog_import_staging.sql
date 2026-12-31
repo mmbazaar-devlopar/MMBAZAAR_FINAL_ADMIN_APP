@@ -84,6 +84,7 @@ declare
   v_row jsonb;
   v_row_number integer:=0;
   v_sku text;
+  v_existing_product_id text;
   v_title text;
   v_brand text;
   v_category text;
@@ -106,7 +107,8 @@ begin
     raise exception 'Supplier catalogue import permission required' using errcode='42501';
   end if;
   if p_request_id is null or nullif(btrim(p_supplier_id),'') is null
-    or jsonb_typeof(p_rows)<>'array' or jsonb_array_length(p_rows) not between 1 and 500
+    or p_rows is null or jsonb_typeof(p_rows) is distinct from 'array'
+    or coalesce(jsonb_array_length(p_rows),0) not between 1 and 500
     or length(coalesce(p_source_file_name,''))>240 then
     raise exception 'Invalid supplier catalogue import batch' using errcode='22023';
   end if;
@@ -177,7 +179,8 @@ begin
         from jsonb_array_elements_text(coalesce(v_row->'colors','[]'::jsonb)) where length(value)<=80;
     end if;
     v_status:=case when jsonb_array_length(v_errors)>0 then 'invalid' else 'ready' end;
-    select p.id into v_existing.id from public.products p
+    v_existing_product_id:=null;
+    select p.id into v_existing_product_id from public.products p
       where p.supplier_id=p_supplier_id and p.supplier_product_id=v_sku limit 1;
     insert into public.supplier_catalog_import_rows(
       batch_id,row_number,supplier_product_id,title,brand,category,purchase_price,selling_price,
@@ -185,10 +188,9 @@ begin
     ) values (
       v_batch_id,v_row_number,v_sku,v_title,v_brand,v_category,v_purchase,v_selling,v_stock,
       v_image,v_description,v_sizes,v_colors,
-      case when v_status='ready' then v_existing.id else null end,
+      case when v_status='ready' then v_existing_product_id else null end,
       v_status,v_errors,v_row
     );
-    v_existing.id:=null;
   end loop;
 
   update public.supplier_catalog_import_rows r set
