@@ -17,6 +17,8 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
 import java.util.UUID
+import java.time.LocalDate
+import java.time.temporal.ChronoUnit
 
 data class OwnReportsState(
     val loading: Boolean = false,
@@ -44,6 +46,9 @@ data class OwnReportsState(
     val cleanupAlerts: List<OwnReportsCleanupAlertAudit> = emptyList(),
     val cleanupAlertAckFilter: String = "all",
     val cleanupAlertSeverityFilter: String = "all",
+    val cleanupAlertFromDate: String? = null,
+    val cleanupAlertToDate: String? = null,
+    val cleanupAlertRunStatusFilter: String = "all",
     val acknowledgingAlertId: String? = null,
     val cleanupAlertActionError: String? = null,
     val cleanupAlertTriageLoading: Boolean = false,
@@ -156,7 +161,8 @@ class OwnReportsController(
                 )
                 val current = mutableState.value
                 val alerts = exportRepository.fetchCleanupAlerts(
-                    50, current.cleanupAlertAckFilter, current.cleanupAlertSeverityFilter
+                    50, current.cleanupAlertAckFilter, current.cleanupAlertSeverityFilter,
+                    current.cleanupAlertFromDate, current.cleanupAlertToDate, current.cleanupAlertRunStatusFilter
                 )
                 val triage = exportRepository.fetchCleanupAlertTriage()
                 mutableState.value = mutableState.value.copy(
@@ -177,20 +183,37 @@ class OwnReportsController(
         }
     }
 
-    fun loadCleanupAlerts(acknowledgementFilter: String = mutableState.value.cleanupAlertAckFilter,
-                          severityFilter: String = mutableState.value.cleanupAlertSeverityFilter) {
+    fun loadCleanupAlerts(
+        acknowledgementFilter: String = mutableState.value.cleanupAlertAckFilter,
+        severityFilter: String = mutableState.value.cleanupAlertSeverityFilter,
+        fromDate: String? = mutableState.value.cleanupAlertFromDate,
+        toDate: String? = mutableState.value.cleanupAlertToDate,
+        runStatusFilter: String = mutableState.value.cleanupAlertRunStatusFilter
+    ) {
         if (mutableState.value.cleanupAlertsLoading) return
         if (acknowledgementFilter !in setOf("all", "open", "acknowledged") ||
-            severityFilter !in setOf("all", "critical", "warning")) return
+            severityFilter !in setOf("all", "critical", "warning") ||
+            runStatusFilter !in setOf("all", "completed", "failed") ||
+            (fromDate == null) != (toDate == null)) return
+        if (fromDate != null && toDate != null) {
+            val start = runCatching { LocalDate.parse(fromDate) }.getOrNull() ?: return
+            val end = runCatching { LocalDate.parse(toDate) }.getOrNull() ?: return
+            if (start.isAfter(end) || ChronoUnit.DAYS.between(start, end) > 366) return
+        }
         mutableState.value = mutableState.value.copy(
             cleanupAlertsLoading = true, cleanupAlertsError = null,
             cleanupAlertAckFilter = acknowledgementFilter,
-            cleanupAlertSeverityFilter = severityFilter
+            cleanupAlertSeverityFilter = severityFilter,
+            cleanupAlertFromDate = fromDate,
+            cleanupAlertToDate = toDate,
+            cleanupAlertRunStatusFilter = runStatusFilter
         )
         scope.launch {
             try {
                 val alerts = exportRepository.fetchCleanupAlerts(
-                    50, mutableState.value.cleanupAlertAckFilter, mutableState.value.cleanupAlertSeverityFilter
+                    50, mutableState.value.cleanupAlertAckFilter, mutableState.value.cleanupAlertSeverityFilter,
+                    mutableState.value.cleanupAlertFromDate, mutableState.value.cleanupAlertToDate,
+                    mutableState.value.cleanupAlertRunStatusFilter
                 )
                 mutableState.value = mutableState.value.copy(
                     cleanupAlertsLoading = false,
