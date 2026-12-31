@@ -51,6 +51,9 @@ data class OwnInventoryState(
     val variantReferencesErrors: Map<String, String> = emptyMap(),
     val exportLoading: Boolean = false,
     val exportError: String? = null,
+    val exportTruncated: Boolean = false,
+    val exportRowCount: Int = 0,
+    val exportTotalCount: Int = 0,
 ) {
     val visibleProducts
         get() = products.filter {
@@ -162,24 +165,41 @@ class OwnInventoryController(
     }
 
     fun exportMovements(reason: String, onReady: (String) -> Unit) {
-        if (mutableState.value.exportLoading) return
+        val current = mutableState.value
+        if (current.exportLoading) return
         if (reason.trim().length !in 3..500) {
-            mutableState.value = mutableState.value.copy(exportError = "Export reason ৩–৫০০ অক্ষরের মধ্যে হতে হবে।")
+            mutableState.value = current.copy(exportError = "Export reason ৩–৫০০ অক্ষরের মধ্যে হতে হবে।")
             return
         }
-        mutableState.value = mutableState.value.copy(exportLoading = true, exportError = null)
+        val querySnapshot = current.query
+        mutableState.value = current.copy(
+            exportLoading = true,
+            exportError = null,
+            exportTruncated = false,
+            exportRowCount = 0,
+            exportTotalCount = 0
+        )
         scope.launch {
             try {
-                val csv = repository.exportMovementsCsv(mutableState.value.query, reason.trim())
-                mutableState.value = mutableState.value.copy(exportLoading = false, exportError = null)
-                onReady(csv)
+                val result = repository.exportMovementsCsv(querySnapshot, reason.trim())
+                mutableState.value = mutableState.value.copy(
+                    exportLoading = false,
+                    exportError = null,
+                    exportTruncated = result.truncated,
+                    exportRowCount = result.exportedRowCount,
+                    exportTotalCount = result.totalRowCount
+                )
+                onReady(result.csv)
             } catch (cancelled: CancellationException) {
                 mutableState.value = mutableState.value.copy(exportLoading = false)
                 throw cancelled
             } catch (failure: Exception) {
                 mutableState.value = mutableState.value.copy(
                     exportLoading = false,
-                    exportError = failure.message ?: "Inventory movement export তৈরি হয়নি।"
+                    exportError = failure.message ?: "Inventory movement export তৈরি হয়নি।",
+                    exportTruncated = false,
+                    exportRowCount = 0,
+                    exportTotalCount = 0
                 )
             }
         }
