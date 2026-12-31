@@ -36,4 +36,54 @@
     <string name="brand_save_success">Official brand links saved. Versioned audit event recorded.</string><string name="brand_save_failed">Brand links could not be saved.</string>
     <string name="brand_nav_unavailable">Official channels unavailable</string><string name="brand_nav_load_failed">Saved brand links could not be loaded.</string>
     <string name="brand_nav_share_all">Share all links</string>
+
+<string name="common_back">Back</string><string name="common_refresh">Refresh</string><string name="common_export_csv">Export CSV</string>
+<string name="common_loading">Loading…</string><string name="common_load_failed_format">Could not load: %1$s</string><string name="common_unknown_error">Unknown error</string>
+<string name="common_loading_more">Loading more…</string><string name="common_load_more_failed_format">Could not load more: %1$s</string>
+<string name="common_name_missing">Name unavailable</string><string name="common_address_format">Address: %1$s</string><string name="common_email_format">Email: %1$s</string>
+<string name="common_created_format">Created: %1$s</string><string name="common_active">Active</string><string name="common_inactive">Inactive</string>
+<string name="common_blocked">Blocked</string><string name="common_allowed">Allowed</string><string name="common_denied">Denied</string>
+<string name="common_no_records">No records found.</string><string name="common_no_export_rows">There is no data to export.</string>
+<string name="common_unknown">Unknown</string><string name="common_unnamed_product">Unnamed product</string>
+<string name="people_page_title">Customers, Staff &amp; Permissions</string>
+<string name="people_page_description">This screen shows identities and current role status. Staff provisioning, activation and customer block/unblock actions are currently disabled.</string>
+<string name="people_mode_customers">Customers</string><string name="people_mode_guest_orders">Guest orders</string><string name="people_mode_staff">Staff</string><string name="people_mode_permissions">Role permissions</string>
+<string name="people_search_hint">Search by name, email, phone or role</string><string name="people_loading_contacts">Loading directory records…</string>
+<string name="people_load_error_help">Check Admin permission and users/staff RLS access, then refresh.</string>
+<string name="people_customer_count_format">Customers loaded: %1$d • Matching search: %2$d</string>
+<string name="people_contact_format">Phone: %1$s • Email: %2$s</string><string name="people_customer_status_format">Loyalty points: %1$d • %2$s</string>
+<string name="people_customer_loaded_format">Customer directory • %1$d records loaded</string>
+<string name="people_guest_count_format">Guest order contacts loaded: %1$d • Matching search: %2$d</string>
+<string name="people_guest_customer">Guest customer</string><string name="people_guest_order_format">Order #%1$s • Phone: %2$s</string>
+<string name="people_order_date_format">Order date: %1$s</string><string name="people_guest_loaded_format">Guest order contacts • %1$d records loaded</string>
+<string name="people_staff_count_format">Staff loaded: %1$d • Matching search: %2$d</string><string name="people_role_status_format">Role: %1$s • %2$s</string>
+<string name="people_staff_loaded_format">Staff directory • %1$d records loaded</string><string name="people_permission_projection">Client role/action policy projection • Backend RLS/RPC remains authoritative</string>
+<string name="permission_manage_products">Manage products</string><string name="permission_manage_orders">Manage orders</string><string name="permission_manage_finance">Manage finance</string>
+<string name="permission_manage_customers">Manage customers</string><string name="permission_manage_staff">Manage staff</string><string name="permission_manage_settings">Manage settings</string>
+<string name="permission_view_activity">View activity log</string><string name="permission_supplier_accounting">Supplier accounting</string><string name="permission_reseller_sector">Reseller sector</string>
+<string name="role_admin">Admin</string><string name="role_manager">Manager</string><string name="role_order_manager">Order Manager</string><string name="role_product_manager">Product Manager</string>
+<string name="people_permission_status_format">%1$s: %2$s</string>
+<string name="people_permission_disclaimer">This list shows the app's fail-closed UI policy. Live Supabase RLS and guarded RPC remain the final authorization authority; permissions cannot be changed here.</string>
+<string name="people_share_csv">Share directory CSV</string>
+<string name="activity_page_title">Activity &amp; Stock Alerts</string>
+<string name="activity_page_description">Activity logs are read-only. Stock alerts show only zero or negative stock; no low-stock threshold or push notification is assumed.</string>
+<string name="activity_mode_log">Activity log</string><string name="activity_mode_out_of_stock">Out of stock</string>
+<string name="activity_search_hint">Search action, actor, sector or product name</string><string name="activity_load_more">Load more activity</string>
+<string name="activity_loading_log">Loading activity log…</string><string name="activity_loading_stock">Loading stock alerts…</string>
+<string name="activity_load_error_help">Check Admin permission and read-only RLS access, then refresh.</string><string name="activity_loading_more">Loading more activity…</string>
+<string name="activity_load_more_failed_format">Could not load more activity: %1$s</string>
+<string name="activity_log_count_format">Activity loaded: %1$d • Matching search: %2$d</string><string name="activity_generic">Activity</string>
+<string name="activity_actor_sector_format">By: %1$s • Sector: %2$s</string><string name="activity_loaded_format">Activity log • %1$d records loaded</string>
+<string name="activity_stock_count_format">Out-of-stock products: %1$d • Matching search: %2$d</string>
+<string name="activity_sector_supplier_format">Sector: %1$s%2$s</string><string name="activity_stock_product_format">Stock: %1$d • Product ID: %2$s</string>
+<string name="activity_stock_rule">Only stock ≤ 0 is shown; no low-stock threshold is applied.</string>
+<string name="activity_csv_subject">MM BAZAAR Activity and Stock Alerts</string><string name="activity_share_csv">Share CSV report</string>
+<string name="global_overview_title">Independent Business Applications</string>
+<string name="global_overview_description">Own Business, Supplier Business and Reseller Business are fully separate applications. This Admin hub does not read, combine or transfer business data between sectors.</string>
+<string name="global_overview_instruction">Open each business model in its own application.</string>
+<string name="business_own">Own Business</string><string name="business_supplier">Supplier Business</string><string name="business_reseller">Reseller Business</string>
+<string name="global_own_description">Own products, inventory, orders and accounts</string>
+<string name="global_supplier_description">Suppliers, catalogue, supplier orders and finance</string>
+<string name="global_reseller_description">Reseller policies, catalogue, profile and orders</string>
+<string name="global_open_workspace">Open application</string>
 </resources>

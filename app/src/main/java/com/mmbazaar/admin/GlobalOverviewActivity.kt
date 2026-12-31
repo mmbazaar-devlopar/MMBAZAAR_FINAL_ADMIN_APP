@@ -37,36 +37,35 @@ class GlobalOverviewActivity : ScopedPreferencesActivity() {
             setPadding(dp(20), dp(8), dp(20), dp(18))
             setBackgroundColor(BACKGROUND)
         }
-        root.addView(ParentAdminNavigation.header(this, "Independent Business Workspaces"))
+        root.addView(ParentAdminNavigation.header(this, getString(R.string.global_overview_title)))
         root.addView(label(
-            "Own Business, Supplier Business এবং Reseller Business সম্পূর্ণ আলাদা workspace। " +
-                "এই Admin hub কোনো sector-এর business data পড়ে না, একত্র করে না বা এক sector থেকে অন্য sector-এ প্রবেশ করে না।",
+            getString(R.string.global_overview_description),
             14f, MUTED
         ))
-        root.addView(label("প্রতিটি মডেলের তথ্য তার নিজস্ব workspace-এ দেখুন।", 13f, INK, true))
+        root.addView(label(getString(R.string.global_overview_instruction), 13f, INK, true))
         if (AdminRouteRegistry.canOpen(
                 "parent.app.own.dashboard", AdminRouteRegistry.AppOwner.OWN, principal
             )) {
-            addDestination(root, "Own Business", "নিজস্ব পণ্য, স্টক, অর্ডার ও হিসাব") {
+            addDestination(root, getString(R.string.business_own), getString(R.string.global_own_description)) {
                 startActivity(Intent(this, OwnBusinessWorkspaceActivity::class.java))
             }
         }
         if (AdminRouteRegistry.canOpen(
                 "parent.app.supplier.dashboard", AdminRouteRegistry.AppOwner.SUPPLIER, principal
             )) {
-            addDestination(root, "Supplier Business", "সাপ্লায়ার, catalogue, supplier order ও finance") {
+            addDestination(root, getString(R.string.business_supplier), getString(R.string.global_supplier_description)) {
                 startActivity(Intent(this, SupplierBusinessWorkspaceActivity::class.java))
             }
         }
         if (AdminRouteRegistry.canOpen(
                 "parent.app.reseller.dashboard", AdminRouteRegistry.AppOwner.RESELLER, principal
             )) {
-            addDestination(root, "Reseller Business", "Reseller policy, catalogue, profile ও order") {
+            addDestination(root, getString(R.string.business_reseller), getString(R.string.global_reseller_description)) {
                 startActivity(Intent(this, ResellerBusinessActivity::class.java))
             }
         }
         root.addView(Button(this).apply {
-            text = "ফিরে যান"
+            text = getString(R.string.common_back)
             isAllCaps = false
             setOnClickListener { finish() }
         }, spaced())
@@ -81,7 +80,7 @@ class GlobalOverviewActivity : ScopedPreferencesActivity() {
             addView(label(title, 18f, INK, true))
             addView(label(detail, 12f, MUTED))
             addView(Button(this@GlobalOverviewActivity).apply {
-                text = "Workspace খুলুন"
+                text = getString(R.string.global_open_workspace)
                 isAllCaps = false
                 setOnClickListener { action() }
             })

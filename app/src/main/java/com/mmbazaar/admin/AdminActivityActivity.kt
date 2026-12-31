@@ -74,18 +74,18 @@ class AdminActivityActivity : ScopedPreferencesActivity() {
             setPadding(dp(16), dp(8), dp(16), dp(8))
             setBackgroundColor(BACKGROUND)
         }
-        root.addView(ParentAdminNavigation.header(this, "Activity & Stock Alerts"))
+        root.addView(ParentAdminNavigation.header(this, getString(R.string.activity_page_title)))
         root.addView(text(
-            "Activity log শুধু read-only। Stock alert কেবল শূন্য/ঋণাত্মক স্টক দেখায়; low-stock threshold বা push notification অনুমান করা হয়নি।",
+            getString(R.string.activity_page_description),
             12f, MUTED
         ))
         val actions = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL }
-        actions.addView(button("ফিরে যান") { finish() }, LinearLayout.LayoutParams(0, dp(44), 1f))
-        actions.addView(button("রিফ্রেশ") { load() }, LinearLayout.LayoutParams(0, dp(44), 1f))
-        actions.addView(button("CSV এক্সপোর্ট") { exportCsv() }, LinearLayout.LayoutParams(0, dp(44), 1f))
+        actions.addView(button(getString(R.string.common_back)) { finish() }, LinearLayout.LayoutParams(0, dp(44), 1f))
+        actions.addView(button(getString(R.string.common_refresh)) { load() }, LinearLayout.LayoutParams(0, dp(44), 1f))
+        actions.addView(button(getString(R.string.common_export_csv)) { exportCsv() }, LinearLayout.LayoutParams(0, dp(44), 1f))
         root.addView(actions)
         modeSpinner = Spinner(this).apply {
-            adapter = adapter(listOf("Activity Log", "Out of Stock"))
+            adapter = adapter(listOf(getString(R.string.activity_mode_log), getString(R.string.activity_mode_out_of_stock)))
             onItemSelectedListener = object : AdapterView.OnItemSelectedListener {
                 override fun onNothingSelected(parent: AdapterView<*>?) = Unit
                 override fun onItemSelected(parent: AdapterView<*>?, view: View?, position: Int, id: Long) {
@@ -102,7 +102,7 @@ class AdminActivityActivity : ScopedPreferencesActivity() {
         }
         root.addView(modeSpinner, LinearLayout.LayoutParams(-1, dp(48)))
         search = EditText(this).apply {
-            hint = "Action, actor, sector বা পণ্যের নাম খুঁজুন"
+            hint = getString(R.string.activity_search_hint)
             setSingleLine(true)
             addTextChangedListener(object : TextWatcher {
                 override fun beforeTextChanged(s: CharSequence?, start: Int, count: Int, after: Int) = Unit
@@ -114,13 +114,13 @@ class AdminActivityActivity : ScopedPreferencesActivity() {
             })
         }
         root.addView(search, LinearLayout.LayoutParams(-1, dp(48)))
-        status = text("লোড হচ্ছে…", 13f, MUTED)
+        status = text(getString(R.string.common_loading), 13f, MUTED)
         root.addView(status)
         val scroll = ScrollView(this)
         list = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }
         scroll.addView(list)
         root.addView(scroll, LinearLayout.LayoutParams(-1, 0, 1f))
-        loadMoreButton = button("আরও Activity লোড করুন") { loadNextPage() }
+        loadMoreButton = button(getString(R.string.activity_load_more)) { loadNextPage() }
         root.addView(loadMoreButton, LinearLayout.LayoutParams(-1, dp(46)))
         setContentView(root)
     }
@@ -128,7 +128,7 @@ class AdminActivityActivity : ScopedPreferencesActivity() {
     private fun load() {
         if (loading) return
         loading = true
-        status.text = if (mode == "activity") "Activity log লোড হচ্ছে…" else "Stock alert লোড হচ্ছে…"
+        status.text = getString(if (mode == "activity") R.string.activity_loading_log else R.string.activity_loading_stock)
         scope.launch {
             runCatching {
                 if (mode == "activity") {
@@ -141,9 +141,9 @@ class AdminActivityActivity : ScopedPreferencesActivity() {
                     render()
                 }
             }.onFailure {
-                status.text = "তথ্য লোড করা যায়নি: ${it.message ?: "অজানা সমস্যা"}"
+                status.text = getString(R.string.common_load_failed_format, it.message ?: getString(R.string.common_unknown_error))
                 list.removeAllViews()
-                list.addView(text("Admin permission এবং read-only RLS access যাচাই করে রিফ্রেশ করুন।", 14f, ERROR))
+                list.addView(text(getString(R.string.activity_load_error_help), 14f, ERROR))
             }
             loading = false
         }
@@ -160,10 +160,10 @@ class AdminActivityActivity : ScopedPreferencesActivity() {
     private fun loadNextPage() {
         if (loading || !hasMore || mode != "activity") return
         loading = true
-        status.text = "আরও Activity লোড হচ্ছে…"
+        status.text = getString(R.string.activity_loading_more)
         scope.launch {
             runCatching { loadLogPage() }
-                .onFailure { status.text = "আরও Activity লোড হয়নি: ${it.message ?: "অজানা সমস্যা"}" }
+                .onFailure { status.text = getString(R.string.activity_load_more_failed_format, it.message ?: getString(R.string.common_unknown_error)) }
             loading = false
         }
     }
@@ -176,33 +176,33 @@ class AdminActivityActivity : ScopedPreferencesActivity() {
                 query.isBlank() || listOf(it.action, it.actor, it.sector, it.timestamp)
                     .any { value -> value.contains(query.trim(), true) }
             }
-            list.addView(text("লোড করা Activity: ${logs.size}  •  অনুসন্ধানে: ${visible.size}", 12f, MUTED))
+            list.addView(text(getString(R.string.activity_log_count_format, logs.size, visible.size), 12f, MUTED))
             visible.forEach { row ->
                 val card = card()
-                card.addView(text(row.action.ifBlank { "Activity" }, 15f, INK, true))
-                card.addView(text("By: ${row.actor.ifBlank { "—" }}  •  Sector: ${row.sector.ifBlank { "—" }}", 12f, MUTED))
+                card.addView(text(row.action.ifBlank { getString(R.string.activity_generic) }, 15f, INK, true))
+                card.addView(text(getString(R.string.activity_actor_sector_format, row.actor.ifBlank { "—" }, row.sector.ifBlank { "—" }), 12f, MUTED))
                 card.addView(text(row.timestamp, 11f, MUTED))
                 list.addView(card, spaced())
             }
-            status.text = "Activity log • ${logs.size}টি রেকর্ড লোড হয়েছে"
+            status.text = getString(R.string.activity_loaded_format, logs.size)
             loadMoreButton.visibility = if (hasMore) View.VISIBLE else View.GONE
         } else {
             val visible = alerts.filter {
                 query.isBlank() || listOf(it.title, it.sector, it.supplierName, it.productId)
                     .any { value -> value.contains(query.trim(), true) }
             }
-            list.addView(text("মোট Out-of-stock পণ্য: ${alerts.size}  •  অনুসন্ধানে: ${visible.size}", 12f, MUTED))
+            list.addView(text(getString(R.string.activity_stock_count_format, alerts.size, visible.size), 12f, MUTED))
             visible.forEach { alert ->
                 val card = card()
-                card.addView(text(alert.title.ifBlank { "নামহীন পণ্য" }, 15f, INK, true))
-                card.addView(text("Sector: ${alert.sector}${if (alert.supplierName.isNotBlank()) " • ${alert.supplierName}" else ""}", 12f, MUTED))
-                card.addView(text("Stock: ${alert.stock}  •  Product ID: ${alert.productId}", 12f, ERROR))
+                card.addView(text(alert.title.ifBlank { getString(R.string.common_unnamed_product) }, 15f, INK, true))
+                card.addView(text(getString(R.string.activity_sector_supplier_format, alert.sector, alert.supplierName.takeIf { it.isNotBlank() }?.let { " • $it" } ?: ""), 12f, MUTED))
+                card.addView(text(getString(R.string.activity_stock_product_format, alert.stock, alert.productId), 12f, ERROR))
                 list.addView(card, spaced())
             }
-            status.text = "শুধু stock ≤ 0 দেখানো হচ্ছে; low-stock threshold ব্যবহার করা হয়নি।"
+            status.text = getString(R.string.activity_stock_rule)
             loadMoreButton.visibility = View.GONE
         }
-        if (list.childCount == 1) list.addView(text("কোনো তথ্য পাওয়া যায়নি।", 14f, MUTED), spaced())
+        if (list.childCount == 1) list.addView(text(getString(R.string.common_no_records), 14f, MUTED), spaced())
     }
 
     private fun exportCsv() {
@@ -227,13 +227,13 @@ class AdminActivityActivity : ScopedPreferencesActivity() {
         }
         startActivity(Intent.createChooser(Intent(Intent.ACTION_SEND).apply {
             type = "text/csv"
-            putExtra(Intent.EXTRA_SUBJECT, "MM BAZAAR Activity and Stock Alerts")
+            putExtra(Intent.EXTRA_SUBJECT, getString(R.string.activity_csv_subject))
             putExtra(Intent.EXTRA_TEXT, "\uFEFF$payload")
-        }, "CSV রিপোর্ট শেয়ার করুন"))
+        }, getString(R.string.activity_share_csv)))
     }
 
     private fun noRows() {
-        status.text = "এক্সপোর্ট করার মতো তথ্য নেই।"
+        status.text = getString(R.string.common_no_export_rows)
     }
     private fun csv(value: Any?): String = "\"${value?.toString().orEmpty().replace("\"", "\"\"")}\""
     private fun adapter(items: List<String>) = ArrayAdapter(this, android.R.layout.simple_spinner_dropdown_item, items)

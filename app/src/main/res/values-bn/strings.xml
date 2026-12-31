@@ -36,4 +36,54 @@
     <string name="brand_save_success">অফিশিয়াল ব্র্যান্ড লিংক সংরক্ষিত হয়েছে। Versioned audit event রেকর্ড করা হয়েছে।</string><string name="brand_save_failed">ব্র্যান্ড লিংক সংরক্ষণ করা যায়নি।</string>
     <string name="brand_nav_unavailable">অফিশিয়াল চ্যানেল পাওয়া যাচ্ছে না</string><string name="brand_nav_load_failed">সংরক্ষিত ব্র্যান্ড লিংক লোড করা যায়নি।</string>
     <string name="brand_nav_share_all">সব লিংক শেয়ার করুন</string>
+
+<string name="common_back">ফিরে যান</string><string name="common_refresh">রিফ্রেশ</string><string name="common_export_csv">CSV এক্সপোর্ট</string>
+<string name="common_loading">লোড হচ্ছে…</string><string name="common_load_failed_format">লোড করা যায়নি: %1$s</string><string name="common_unknown_error">অজানা সমস্যা</string>
+<string name="common_loading_more">আরও তথ্য লোড হচ্ছে…</string><string name="common_load_more_failed_format">আরও তথ্য লোড করা যায়নি: %1$s</string>
+<string name="common_name_missing">নাম পাওয়া যায়নি</string><string name="common_address_format">ঠিকানা: %1$s</string><string name="common_email_format">ইমেইল: %1$s</string>
+<string name="common_created_format">তৈরি: %1$s</string><string name="common_active">সক্রিয়</string><string name="common_inactive">নিষ্ক্রিয়</string>
+<string name="common_blocked">ব্লক করা</string><string name="common_allowed">অনুমোদিত</string><string name="common_denied">নিষিদ্ধ</string>
+<string name="common_no_records">কোনো তথ্য পাওয়া যায়নি।</string><string name="common_no_export_rows">এক্সপোর্ট করার মতো তথ্য নেই।</string>
+<string name="common_unknown">অজানা</string><string name="common_unnamed_product">নামহীন পণ্য</string>
+<string name="people_page_title">কাস্টমার, স্টাফ ও অনুমতি</string>
+<string name="people_page_description">এই স্ক্রিনে পরিচিতি ও বর্তমান role status দেখা যাবে। Staff provisioning, activation এবং customer block/unblock আপাতত বন্ধ রাখা হয়েছে।</string>
+<string name="people_mode_customers">কাস্টমার</string><string name="people_mode_guest_orders">গেস্ট অর্ডার</string><string name="people_mode_staff">স্টাফ</string><string name="people_mode_permissions">রোল পারমিশন</string>
+<string name="people_search_hint">নাম, ইমেইল, ফোন বা role দিয়ে খুঁজুন</string><string name="people_loading_contacts">পরিচিতির তথ্য লোড হচ্ছে…</string>
+<string name="people_load_error_help">Admin permission এবং users/staff RLS access যাচাই করে আবার রিফ্রেশ করুন।</string>
+<string name="people_customer_count_format">লোড করা কাস্টমার: %1$d • এই অনুসন্ধানে: %2$d</string>
+<string name="people_contact_format">ফোন: %1$s • ইমেইল: %2$s</string><string name="people_customer_status_format">Loyalty points: %1$d • %2$s</string>
+<string name="people_customer_loaded_format">কাস্টমার directory • %1$dটি রেকর্ড লোড হয়েছে</string>
+<string name="people_guest_count_format">লোড করা Guest order contact: %1$d • এই অনুসন্ধানে: %2$d</string>
+<string name="people_guest_customer">গেস্ট কাস্টমার</string><string name="people_guest_order_format">অর্ডার #%1$s • ফোন: %2$s</string>
+<string name="people_order_date_format">অর্ডারের তারিখ: %1$s</string><string name="people_guest_loaded_format">Guest order contacts • %1$dটি রেকর্ড লোড হয়েছে</string>
+<string name="people_staff_count_format">লোড করা স্টাফ: %1$d • এই অনুসন্ধানে: %2$d</string><string name="people_role_status_format">Role: %1$s • %2$s</string>
+<string name="people_staff_loaded_format">Staff directory • %1$dটি রেকর্ড লোড হয়েছে</string><string name="people_permission_projection">Client role/action policy projection • Backend RLS/RPC-ই authoritative</string>
+<string name="permission_manage_products">পণ্য ব্যবস্থাপনা</string><string name="permission_manage_orders">অর্ডার ব্যবস্থাপনা</string><string name="permission_manage_finance">অর্থ ব্যবস্থাপনা</string>
+<string name="permission_manage_customers">কাস্টমার ব্যবস্থাপনা</string><string name="permission_manage_staff">স্টাফ ব্যবস্থাপনা</string><string name="permission_manage_settings">সেটিংস ব্যবস্থাপনা</string>
+<string name="permission_view_activity">Activity log দেখা</string><string name="permission_supplier_accounting">Supplier accounting</string><string name="permission_reseller_sector">Reseller sector</string>
+<string name="role_admin">অ্যাডমিন</string><string name="role_manager">ম্যানেজার</string><string name="role_order_manager">অর্ডার ম্যানেজার</string><string name="role_product_manager">পণ্য ম্যানেজার</string>
+<string name="people_permission_status_format">%1$s: %2$s</string>
+<string name="people_permission_disclaimer">এই তালিকা অ্যাপের fail-closed UI policy দেখায়। Live Supabase RLS ও guarded RPC-ই চূড়ান্ত authorization; এখানে কোনো permission পরিবর্তন করা যায় না।</string>
+<string name="people_share_csv">Directory CSV শেয়ার করুন</string>
+<string name="activity_page_title">Activity ও Stock Alerts</string>
+<string name="activity_page_description">Activity log শুধু read-only। Stock alert কেবল শূন্য/ঋণাত্মক স্টক দেখায়; low-stock threshold বা push notification অনুমান করা হয়নি।</string>
+<string name="activity_mode_log">Activity Log</string><string name="activity_mode_out_of_stock">স্টক শেষ</string>
+<string name="activity_search_hint">Action, actor, sector বা পণ্যের নাম খুঁজুন</string><string name="activity_load_more">আরও Activity লোড করুন</string>
+<string name="activity_loading_log">Activity log লোড হচ্ছে…</string><string name="activity_loading_stock">Stock alert লোড হচ্ছে…</string>
+<string name="activity_load_error_help">Admin permission এবং read-only RLS access যাচাই করে রিফ্রেশ করুন।</string><string name="activity_loading_more">আরও Activity লোড হচ্ছে…</string>
+<string name="activity_load_more_failed_format">আরও Activity লোড করা যায়নি: %1$s</string>
+<string name="activity_log_count_format">লোড করা Activity: %1$d • অনুসন্ধানে: %2$d</string><string name="activity_generic">Activity</string>
+<string name="activity_actor_sector_format">সম্পাদনাকারী: %1$s • Sector: %2$s</string><string name="activity_loaded_format">Activity log • %1$dটি রেকর্ড লোড হয়েছে</string>
+<string name="activity_stock_count_format">মোট Out-of-stock পণ্য: %1$d • অনুসন্ধানে: %2$d</string>
+<string name="activity_sector_supplier_format">Sector: %1$s%2$s</string><string name="activity_stock_product_format">স্টক: %1$d • Product ID: %2$s</string>
+<string name="activity_stock_rule">শুধু stock ≤ 0 দেখানো হচ্ছে; low-stock threshold ব্যবহার করা হয়নি।</string>
+<string name="activity_csv_subject">MM BAZAAR Activity and Stock Alerts</string><string name="activity_share_csv">CSV রিপোর্ট শেয়ার করুন</string>
+<string name="global_overview_title">স্বতন্ত্র Business Application</string>
+<string name="global_overview_description">Own Business, Supplier Business এবং Reseller Business সম্পূর্ণ আলাদা application। এই Admin hub কোনো sector-এর business data পড়ে না, একত্র করে না বা এক sector থেকে অন্য sector-এ স্থানান্তর করে না।</string>
+<string name="global_overview_instruction">প্রতিটি business model তার নিজস্ব application-এ খুলুন।</string>
+<string name="business_own">Own Business</string><string name="business_supplier">Supplier Business</string><string name="business_reseller">Reseller Business</string>
+<string name="global_own_description">নিজস্ব পণ্য, স্টক, অর্ডার ও হিসাব</string>
+<string name="global_supplier_description">সাপ্লায়ার, catalogue, supplier order ও finance</string>
+<string name="global_reseller_description">Reseller policy, catalogue, profile ও order</string>
+<string name="global_open_workspace">Application খুলুন</string>
 </resources>

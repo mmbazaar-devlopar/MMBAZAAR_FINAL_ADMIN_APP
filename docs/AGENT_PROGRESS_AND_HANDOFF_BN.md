@@ -2197,3 +2197,24 @@ Blueprint-এ থাকা অন্য feature-ও বাধ্যতামূ�
   - docs/AGENT_PROGRESS_AND_HANDOFF_BN.md
 - **Validation:** CODE ONLY. No build, compile, test, lint, static analysis, audit, verification or runtime execution was run.
 - **Next task:** Continue Parent Admin localization from the remaining Parent-owned feature Activities. Keep feature/domain/business/financial logic unchanged, and migrate each touched screen's visible copy to default English plus Bengali resources before proceeding to Own/Supplier/Reseller.
+
+
+## 73. Parent Admin People, Activity ও Global Overview screen localization
+
+- **Updated at:** 2026-12-31
+- **Status:** CODE_WRITTEN_NOT_TESTED
+- **Epic / Feature:** Parent Admin → People & Permissions; Activity & Stock Alerts; Global Overview
+- **Implemented:**
+  - Migrated visible UI copy for customer/guest/staff directory, role-permission projection, activity log, out-of-stock alerts and business-app navigation hub to Android resources.
+  - Added matching default English and Bengali resource values, including loading/error/empty states, dynamic record counts, role labels, action labels, search hints, buttons and share chooser copy.
+  - Kept CSV field headers and business record values as stable export data; no record shape or business calculation was changed.
+  - Preserved read-only data access, MANAGE_STAFF / VIEW_ACTIVITY guards, server-side RLS/RPC authority, pagination and independent Own/Supplier/Reseller navigation.
+- **Changed files:**
+  - app/src/main/java/com/mmbazaar/admin/PeopleManagementActivity.kt
+  - app/src/main/java/com/mmbazaar/admin/AdminActivityActivity.kt
+  - app/src/main/java/com/mmbazaar/admin/GlobalOverviewActivity.kt
+  - app/src/main/res/values/strings.xml
+  - app/src/main/res/values-bn/strings.xml
+  - docs/AGENT_PROGRESS_AND_HANDOFF_BN.md
+- **Validation:** CODE ONLY. No build, compile, test, lint, static analysis, audit, verification or runtime execution was run.
+- **Next task:** Continue with the remaining Parent Admin feature-owned Activities and screens, then migrate Own/Supplier/Reseller screens in isolated, scope-aware batches. Preserve all data ownership, permission, business and financial contracts.

@@ -80,18 +80,18 @@ class PeopleManagementActivity : ScopedPreferencesActivity() {
             setPadding(dp(16), dp(8), dp(16), dp(8))
             setBackgroundColor(BACKGROUND)
         }
-        root.addView(ParentAdminNavigation.header(this, "কাস্টমার, স্টাফ ও পারমিশন"))
+        root.addView(ParentAdminNavigation.header(this, getString(R.string.people_page_title)))
         root.addView(text(
-            "এই স্ক্রিনে পরিচিতি ও বর্তমান role status দেখা যাবে। Staff provisioning, activation এবং customer block/unblock আপাতত বন্ধ রাখা হয়েছে।",
+            getString(R.string.people_page_description),
             12f, MUTED
         ))
         val actions = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL }
-        actions.addView(button("ফিরে যান") { finish() }, LinearLayout.LayoutParams(0, dp(44), 1f))
-        actions.addView(button("রিফ্রেশ") { load() }, LinearLayout.LayoutParams(0, dp(44), 1f))
-        actions.addView(button("CSV এক্সপোর্ট") { exportCsv() }, LinearLayout.LayoutParams(0, dp(44), 1f))
+        actions.addView(button(getString(R.string.common_back)) { finish() }, LinearLayout.LayoutParams(0, dp(44), 1f))
+        actions.addView(button(getString(R.string.common_refresh)) { load() }, LinearLayout.LayoutParams(0, dp(44), 1f))
+        actions.addView(button(getString(R.string.common_export_csv)) { exportCsv() }, LinearLayout.LayoutParams(0, dp(44), 1f))
         root.addView(actions)
         modeSpinner = Spinner(this).apply {
-            adapter = adapter(listOf("কাস্টমার", "গেস্ট অর্ডার", "স্টাফ", "রোল পারমিশন"))
+            adapter = adapter(listOf(getString(R.string.people_mode_customers), getString(R.string.people_mode_guest_orders), getString(R.string.people_mode_staff), getString(R.string.people_mode_permissions)))
             onItemSelectedListener = object : AdapterView.OnItemSelectedListener {
                 override fun onNothingSelected(parent: AdapterView<*>?) = Unit
                 override fun onItemSelected(parent: AdapterView<*>?, view: View?, position: Int, id: Long) {
@@ -108,7 +108,7 @@ class PeopleManagementActivity : ScopedPreferencesActivity() {
         }
         root.addView(modeSpinner, LinearLayout.LayoutParams(-1, dp(48)))
         search = EditText(this).apply {
-            hint = "নাম, ইমেইল, ফোন বা role দিয়ে খুঁজুন"
+            hint = getString(R.string.people_search_hint)
             setSingleLine(true)
             addTextChangedListener(object : TextWatcher {
                 override fun beforeTextChanged(s: CharSequence?, start: Int, count: Int, after: Int) = Unit
@@ -120,13 +120,13 @@ class PeopleManagementActivity : ScopedPreferencesActivity() {
             })
         }
         root.addView(search, LinearLayout.LayoutParams(-1, dp(48)))
-        status = text("লোড হচ্ছে…", 13f, MUTED)
+        status = text(getString(R.string.common_loading), 13f, MUTED)
         root.addView(status)
         val scroll = ScrollView(this)
         list = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }
         scroll.addView(list)
         root.addView(scroll, LinearLayout.LayoutParams(-1, 0, 1f))
-        loadMoreButton = button("আরও লোড করুন") { loadNextPage() }
+        loadMoreButton = button(getString(R.string.common_load_more)) { loadNextPage() }
         root.addView(loadMoreButton, LinearLayout.LayoutParams(-1, dp(46)))
         setContentView(root)
     }
@@ -138,7 +138,7 @@ class PeopleManagementActivity : ScopedPreferencesActivity() {
             return
         }
         loading = true
-        status.text = "পরিচিতির তথ্য লোড হচ্ছে…"
+        status.text = getString(R.string.people_loading_contacts)
         scope.launch {
             runCatching {
                 if (!staffIdsLoaded) {
@@ -147,9 +147,9 @@ class PeopleManagementActivity : ScopedPreferencesActivity() {
                 }
                 loadPage(reset = true)
             }.onFailure {
-                status.text = "লোড করা যায়নি: ${it.message ?: "অজানা সমস্যা"}"
+                status.text = getString(R.string.common_load_failed_format, it.message ?: getString(R.string.common_unknown_error))
                 list.removeAllViews()
-                list.addView(text("Admin permission এবং users/staff RLS access যাচাই করে আবার রিফ্রেশ করুন।", 14f, ERROR))
+                list.addView(text(getString(R.string.people_load_error_help), 14f, ERROR))
             }
             loading = false
         }
@@ -190,10 +190,10 @@ class PeopleManagementActivity : ScopedPreferencesActivity() {
     private fun loadNextPage() {
         if (loading || !hasMore || mode == "permissions") return
         loading = true
-        status.text = "আরও তথ্য লোড হচ্ছে…"
+        status.text = getString(R.string.common_loading_more)
         scope.launch {
             runCatching { loadPage(reset = false) }
-                .onFailure { status.text = "আরও তথ্য লোড হয়নি: ${it.message ?: "অজানা সমস্যা"}" }
+                .onFailure { status.text = getString(R.string.common_load_more_failed_format, it.message ?: getString(R.string.common_unknown_error)) }
             loading = false
         }
     }
@@ -206,83 +206,83 @@ class PeopleManagementActivity : ScopedPreferencesActivity() {
                 query.isBlank() || listOf(it.name, it.email, it.phone, it.address)
                     .any { value -> value.contains(query.trim(), true) }
             }
-            list.addView(text("লোড করা কাস্টমার: ${customers.size}  •  এই অনুসন্ধানে: ${visible.size}", 12f, MUTED))
+            list.addView(text(getString(R.string.people_customer_count_format, customers.size, visible.size), 12f, MUTED))
             visible.forEach { customer ->
                 val card = card()
-                card.addView(text(customer.name.ifBlank { "নাম নেই" }, 16f, INK, true))
-                card.addView(text("Phone: ${customer.phone.ifBlank { "—" }}  •  Email: ${customer.email.ifBlank { "—" }}", 12f, MUTED))
-                if (customer.address.isNotBlank()) card.addView(text("Address: ${customer.address}", 12f, MUTED))
-                card.addView(text("Loyalty points: ${customer.loyaltyPoints}  •  ${if (customer.blocked) "Blocked" else "Active"}", 12f, if (customer.blocked) ERROR else GREEN))
-                card.addView(text("Created: ${customer.createdAt}", 11f, MUTED))
+                card.addView(text(customer.name.ifBlank { getString(R.string.common_name_missing) }, 16f, INK, true))
+                card.addView(text(getString(R.string.people_contact_format, customer.phone.ifBlank { "—" }, customer.email.ifBlank { "—" }), 12f, MUTED))
+                if (customer.address.isNotBlank()) card.addView(text(getString(R.string.common_address_format, customer.address), 12f, MUTED))
+                card.addView(text(getString(R.string.people_customer_status_format, customer.loyaltyPoints, getString(if (customer.blocked) R.string.common_blocked else R.string.common_active)), 12f, if (customer.blocked) ERROR else GREEN))
+                card.addView(text(getString(R.string.common_created_format, customer.createdAt), 11f, MUTED))
                 list.addView(card, spaced())
             }
-            status.text = "কাস্টমার directory • ${customers.size}টি রেকর্ড লোড হয়েছে"
+            status.text = getString(R.string.people_customer_loaded_format, customers.size)
         } else if (mode == "guest_orders") {
             val visible = guestOrders.filter {
                 query.isBlank() || listOf(it.orderId, it.name, it.phone, it.address)
                     .any { value -> value.contains(query.trim(), true) }
             }
-            list.addView(text("লোড করা Guest order contact: ${guestOrders.size}  •  এই অনুসন্ধানে: ${visible.size}", 12f, MUTED))
+            list.addView(text(getString(R.string.people_guest_count_format, guestOrders.size, visible.size), 12f, MUTED))
             visible.forEach { guest ->
                 val card = card()
-                card.addView(text(guest.name.ifBlank { "Guest customer" }, 16f, INK, true))
-                card.addView(text("Order #${guest.orderId}  •  Phone: ${guest.phone}", 12f, MUTED))
-                if (guest.address.isNotBlank()) card.addView(text("Address: ${guest.address}", 12f, MUTED))
-                card.addView(text("Order date: ${guest.createdAt}", 11f, MUTED))
+                card.addView(text(guest.name.ifBlank { getString(R.string.people_guest_customer) }, 16f, INK, true))
+                card.addView(text(getString(R.string.people_guest_order_format, guest.orderId, guest.phone), 12f, MUTED))
+                if (guest.address.isNotBlank()) card.addView(text(getString(R.string.common_address_format, guest.address), 12f, MUTED))
+                card.addView(text(getString(R.string.people_order_date_format, guest.createdAt), 11f, MUTED))
                 list.addView(card, spaced())
             }
-            status.text = "Guest order contacts • ${guestOrders.size}টি রেকর্ড লোড হয়েছে"
+            status.text = getString(R.string.people_guest_loaded_format, guestOrders.size)
         } else {
             val visible = staff.filter {
                 query.isBlank() || listOf(it.name, it.email, it.role)
                     .any { value -> value.contains(query.trim(), true) }
             }
-            list.addView(text("লোড করা স্টাফ: ${staff.size}  •  এই অনুসন্ধানে: ${visible.size}", 12f, MUTED))
+            list.addView(text(getString(R.string.people_staff_count_format, staff.size, visible.size), 12f, MUTED))
             visible.forEach { member ->
                 val card = card()
                 card.addView(text(member.name.ifBlank { "নাম নেই" }, 16f, INK, true))
-                card.addView(text("Email: ${member.email}", 12f, MUTED))
-                card.addView(text("Role: ${roleLabel(member.role)}  •  ${if (member.active) "Active" else "Inactive"}", 12f, if (member.active) GREEN else ERROR))
-                card.addView(text("Created: ${member.createdAt}", 11f, MUTED))
+                card.addView(text(getString(R.string.common_email_format, member.email), 12f, MUTED))
+                card.addView(text(getString(R.string.people_role_status_format, roleLabel(member.role), getString(if (member.active) R.string.common_active else R.string.common_inactive)), 12f, if (member.active) GREEN else ERROR))
+                card.addView(text(getString(R.string.common_created_format, member.createdAt), 11f, MUTED))
                 list.addView(card, spaced())
             }
-            status.text = "Staff directory • ${staff.size}টি রেকর্ড লোড হয়েছে"
+            status.text = getString(R.string.people_staff_loaded_format, staff.size)
         }
         loadMoreButton.visibility = if (hasMore) View.VISIBLE else View.GONE
-        if (list.childCount == 1) list.addView(text("কোনো তথ্য পাওয়া যায়নি।", 14f, MUTED), spaced())
+        if (list.childCount == 1) list.addView(text(getString(R.string.common_no_records), 14f, MUTED), spaced())
     }
 
     private fun renderPermissions() {
         list.removeAllViews()
-        status.text = "Client role/action policy projection • Backend RLS/RPC remains authoritative"
+        status.text = getString(R.string.people_permission_projection)
         val actions = listOf(
-            AdminAction.MANAGE_PRODUCTS to "পণ্য ব্যবস্থাপনা",
-            AdminAction.MANAGE_ORDERS to "অর্ডার ব্যবস্থাপনা",
-            AdminAction.MANAGE_FINANCE to "Finance",
-            AdminAction.MANAGE_USERS to "কাস্টমার ব্যবস্থাপনা",
-            AdminAction.MANAGE_STAFF to "স্টাফ ব্যবস্থাপনা",
-            AdminAction.MANAGE_SETTINGS to "সেটিংস",
-            AdminAction.VIEW_ACTIVITY to "Activity log",
-            AdminAction.MANAGE_SUPPLIER_ACCOUNTING to "Supplier accounting",
-            AdminAction.ACCESS_RESELLER to "Reseller sector"
+            AdminAction.MANAGE_PRODUCTS to getString(R.string.permission_manage_products),
+            AdminAction.MANAGE_ORDERS to getString(R.string.permission_manage_orders),
+            AdminAction.MANAGE_FINANCE to getString(R.string.permission_manage_finance),
+            AdminAction.MANAGE_USERS to getString(R.string.permission_manage_customers),
+            AdminAction.MANAGE_STAFF to getString(R.string.permission_manage_staff),
+            AdminAction.MANAGE_SETTINGS to getString(R.string.permission_manage_settings),
+            AdminAction.VIEW_ACTIVITY to getString(R.string.permission_view_activity),
+            AdminAction.MANAGE_SUPPLIER_ACCOUNTING to getString(R.string.permission_supplier_accounting),
+            AdminAction.ACCESS_RESELLER to getString(R.string.permission_reseller_sector)
         )
         val roles = listOf(
-            "Admin" to AdminPrincipal.AdminAccount("permission-preview", false),
-            "Manager" to AdminPrincipal.StaffAccount("permission-preview", AdminRole.MANAGER, true),
-            "Order Manager" to AdminPrincipal.StaffAccount("permission-preview", AdminRole.ORDER_MANAGER, true),
-            "Product Manager" to AdminPrincipal.StaffAccount("permission-preview", AdminRole.PRODUCT_MANAGER, true)
+            getString(R.string.role_admin) to AdminPrincipal.AdminAccount("permission-preview", false),
+            getString(R.string.role_manager) to AdminPrincipal.StaffAccount("permission-preview", AdminRole.MANAGER, true),
+            getString(R.string.role_order_manager) to AdminPrincipal.StaffAccount("permission-preview", AdminRole.ORDER_MANAGER, true),
+            getString(R.string.role_product_manager) to AdminPrincipal.StaffAccount("permission-preview", AdminRole.PRODUCT_MANAGER, true)
         )
         roles.forEach { (label, principal) ->
             val card = card()
             card.addView(text(label, 16f, INK, true))
             actions.forEach { (action, actionLabel) ->
                 val allowed = AdminAccessPolicy.allows(principal, action)
-                card.addView(text("$actionLabel: ${if (allowed) "অনুমোদিত" else "নিষিদ্ধ"}", 12f, if (allowed) GREEN else MUTED))
+                card.addView(text(getString(R.string.people_permission_status_format, actionLabel, getString(if (allowed) R.string.common_allowed else R.string.common_denied)), 12f, if (allowed) GREEN else MUTED))
             }
             list.addView(card, spaced())
         }
         list.addView(text(
-            "এই তালিকা অ্যাপের fail-closed UI policy দেখায়। Live Supabase RLS ও guarded RPC-ই চূড়ান্ত authorization; কোনো permission এখানে পরিবর্তন করা যায় না।",
+            getString(R.string.people_permission_disclaimer),
             12f, MUTED
         ), spaced())
         loadMoreButton.visibility = View.GONE
@@ -329,21 +329,21 @@ class PeopleManagementActivity : ScopedPreferencesActivity() {
             type = "text/csv"
             putExtra(Intent.EXTRA_SUBJECT, "MM BAZAAR People Directory")
             putExtra(Intent.EXTRA_TEXT, "\uFEFF$payload")
-        }, "Directory CSV শেয়ার করুন"))
+        }, getString(R.string.people_share_csv)))
     }
 
     private fun noExportRows() {
-        status.text = "এক্সপোর্ট করার মতো তথ্য নেই।"
+        status.text = getString(R.string.common_no_export_rows)
     }
 
     private fun csv(value: Any?): String = "\"${value?.toString().orEmpty().replace("\"", "\"\"")}\""
 
     private fun roleLabel(role: String) = when (role) {
-        "manager" -> "Manager"
-        "order_manager" -> "Order Manager"
-        "product_manager" -> "Product Manager"
-        "admin" -> "Admin"
-        else -> role.ifBlank { "Unknown" }
+        "manager" -> getString(R.string.role_manager)
+        "order_manager" -> getString(R.string.role_order_manager)
+        "product_manager" -> getString(R.string.role_product_manager)
+        "admin" -> getString(R.string.role_admin)
+        else -> role.ifBlank { getString(R.string.common_unknown) }
     }
 
     private fun adapter(items: List<String>) = ArrayAdapter(this, android.R.layout.simple_spinner_dropdown_item, items)
