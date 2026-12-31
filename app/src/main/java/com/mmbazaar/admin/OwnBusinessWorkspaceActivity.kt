@@ -409,7 +409,10 @@ class OwnBusinessWorkspaceActivity : ScopedPreferencesActivity() {
                 lines: List<com.mmbazaar.admin.feature.ownbusiness.purchases.domain.OwnProcurementLineInput>,
                 note: String
             ) = procurementController.reviewRequisition(id, approved, lines, note)
-            override fun openRfq(id: String) = procurementController.loadQuotationComparison(id)
+            override fun openRfq(id: String) {
+                procurementController.loadRfqDetail(id)
+                procurementController.loadQuotationComparison(id)
+            }
             override fun awardQuotation(quotationId: String, notes: String) =
                 procurementController.awardQuotation(quotationId, notes)
             override fun openPurchaseOrder(id: String) = procurementController.loadPurchaseOrderDetail(id)
