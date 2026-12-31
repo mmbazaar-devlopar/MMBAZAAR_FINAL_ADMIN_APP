@@ -3237,3 +3237,41 @@ Build/test/compile/lint/audit/check/verification/runtime execution নিষি�
 - **File:** `app/src/main/java/com/mmbazaar/admin/feature/ownbusiness/products/presentation/OwnProductVariantView.kt`
 - **Commit:** `8a05717b447680e1bdb193ed87098958008006ee`
 - **Validation:** No build, test, lint, compile, audit, check or verification was run.
+
+
+## 106. Own Business PIM attribute dictionary, product specifications ও media rights metadata
+
+- **Updated at:** 2026-12-31 16:52 +06:00 (Asia/Dhaka)
+- **Status:** CODE_WRITTEN_NOT_TESTED
+- **Phase/Epic:** Own Business only — PIM / attribute governance and product media metadata.
+- **Blueprint alignment:** Sections 3.1–3.6, 3.14–3.15, 4.1–4.3 এবং feature-level independence requirements।
+- **Implemented in this batch:**
+  - Own-only attribute definition registry যোগ হয়েছে: stable key, display name, category scope, text/number/boolean/choice/multi-choice type, allowed values, required flag, active flag, sort order ও optimistic version।
+  - Own product attribute values আলাদা product/attribute aggregate-এ সংরক্ষিত হয়; type-specific server validation, category applicability ও required-attribute enforcement আছে।
+  - Attribute value পরিবর্তনে immutable before/after history record তৈরি হয়।
+  - Own product media metadata registry যোগ হয়েছে: image/video/document reference, HTTPS source URL, alt text, source/creator, usage-rights classification, rights reference, expiry, sort order, active state ও optimistic version।
+  - Attribute definition এবং media metadata update-এর immutable before/after history table/trigger যোগ হয়েছে।
+  - Product/attribute/media read ও write-এর জন্য Own product ownership এবং MANAGE_PRODUCTS permission-checked RPC boundary যোগ হয়েছে; direct table write grant দেওয়া হয়নি।
+  - Kotlin Own PIM domain contract, normalization policy, Supabase adapter, controller এবং full-page PIM screen যোগ হয়েছে।
+  - Product card থেকে PIM entry, Own workspace integration, route registry ও screen contract যুক্ত হয়েছে।
+  - PIM UI-তে attribute create/edit, product-specific attribute values save, media metadata create/edit/archive/restore এবং loading/empty/permission/error/success states যুক্ত হয়েছে।
+  - PIM value serialization attribute definition-এর type অনুযায়ী number, boolean, multi-choice বা text JSON তৈরি করে; পুরোনো product response নতুন product load-এর সময় দেখানো হয় না।
+  - Variant registry, inventory quantity, purchase cost, Supplier catalogue, Reseller catalogue ও কোনো financial ledger এই batch-এ পরিবর্তন করা হয়নি।
+- **Changed/created files:**
+  - `supabase/migrations/20261231180000_own_product_pim_attributes_and_media.sql`
+  - `app/src/main/java/com/mmbazaar/admin/feature/ownbusiness/products/domain/OwnProductPim.kt`
+  - `app/src/main/java/com/mmbazaar/admin/feature/ownbusiness/products/domain/OwnProductRepository.kt`
+  - `app/src/main/java/com/mmbazaar/admin/feature/ownbusiness/products/data/SupabaseOwnProductRepository.kt`
+  - `app/src/main/java/com/mmbazaar/admin/feature/ownbusiness/products/presentation/OwnProductPimController.kt`
+  - `app/src/main/java/com/mmbazaar/admin/feature/ownbusiness/products/presentation/OwnProductPimView.kt`
+  - `app/src/main/java/com/mmbazaar/admin/feature/ownbusiness/products/presentation/OwnProductCatalogView.kt`
+  - `app/src/main/java/com/mmbazaar/admin/OwnBusinessWorkspaceActivity.kt`
+  - `app/src/main/java/com/mmbazaar/admin/core/navigation/AdminRouteRegistry.kt`
+  - `app/src/main/java/com/mmbazaar/admin/core/navigation/AdminScreenContractRegistry.kt`
+  - `docs/AGENT_PROGRESS_AND_HANDOFF_BN.md`
+- **Commits:** `2e8872ab02609ddcf0c110457fe192efc11ebcea`, `448799676592e4c0d73aebe28393c160807ac2aa`, `2c2a68a129526eb1ba8b6c35babe702fc5f20333`, `837242975cf16c2068cc9c6584aa960cebe3b65f`, `7227ea744a94a0784725640ee7e2fec8331f0ffd`, `7ea87c8570bc408d81d2b59471064efcf5d17e1f`, `e1b9cd23f9ed066de02425409e852fd75f0a9f9d`, `329de4000e15043fb0e96382bc7f4403e18145c9`, `bfedf8e1466a33ed089f053923905e1e91d1dd0a`, `043b3b69e46e506de103c098762083dcda3a93b7`, `e6a867b71f1343f35884f93f4eda2b310b1ab7b6`, `a6b41888b161caa1b44b9c5e2585723e9ccde85b`, `c5f01d6d54ab1a709fb8cb8ce1abf8b605b656e9`, `2a3128a9f43a66a228b366b074fadb825359cfed`, `04a773e398350c5f281f3fd5567c6dc8fca78fb9`, `2762cabdc078e90b67f8320c4e3a77de671714e8`, `7b15e5ad290b4011b3457f85923c21698a7d1e95`.
+- **UI/UX status:** PARTIAL_UI_UX. Core PIM screen/actions and principal states are connected. Category selector/search, definition deactivate/archive, dedicated immutable history timelines, multi-choice chip/picker UX, responsive expanded layout refinement, distinct conflict recovery and actual binary upload/capture are not implemented in this batch.
+- **Remaining work:** Complete PIM category assignment UX and definition lifecycle; add attribute/media history read RPCs and immutable timelines; implement secure binary media ingestion (private/public storage decision, MIME/size limits, rights and retention controls) rather than treating external URL metadata as an upload; add category completeness scoring/templates and import/export templates. Product taxonomy tags/collections, duplicate SKU/barcode resolution, bulk operations, product approval/scheduling, bundles and compatibility remain in the Own PIM backlog.
+- **Blockers / approvals:** No business-policy blocker for the metadata registry. This batch deliberately stores declared media source/rights metadata only; it does not upload binary video/document assets or claim ownership/license validity. External media rights evidence remains an operator-provided reference, not legal verification. No production database operation was performed.
+- **Next single task:** Implement Own PIM secure media ingestion and source-rights lifecycle end-to-end: private upload staging with MIME/size limits, checksum and scan-status metadata, server-issued signed access, explicit rights evidence/expiry, archive/retention workflow and corresponding UI states. Keep all tables, policies, storage paths and UI strictly Own-owned.
+- **Validation:** No build, compile, test, lint, audit, check, verification, CI/workflow or runtime execution was performed. Status remains CODE_WRITTEN_NOT_TESTED.
