@@ -2313,3 +2313,28 @@ Blueprint-এ থাকা অন্য feature-ও বাধ্যতামূ�
 - **Remaining work:** Settings registry-এর UI copy localization gap এই batch-এ resource-backed করা হয়েছে। Parent Admin-এর অন্যান্য feature-owned Activity, dialog, navigation ও empty/error state-এর hard-coded copy এখনো screen-by-screen migrate করতে হবে; এরপর Own, Supplier ও Reseller screen-গুলো তাদের নিজস্ব scope বজায় রেখে migrate করতে হবে।
 - **Next task:** Parent Admin-এর অবশিষ্ট feature Activities থেকে পরবর্তী coherent localization batch শুরু করা; প্রথমে Parent navigation এবং remaining Parent-owned operational screens-এর visible copy-কে default English ও Bengali resources-এ স্থানান্তর করতে হবে। Existing permission, data source, route ও business behavior অপরিবর্তিত রাখতে হবে।
 
+## 78. Parent Admin Authentication ও Business Launcher localization
+
+- **Updated at:** 2026-12-31
+- **Status:** CODE_WRITTEN_NOT_TESTED
+- **Epic / Feature:** Parent Admin → Sign-in/Biometric Unlock, Business App Launcher, Parent Header Menu ও Profile
+- **Implemented:**
+  - Admin sign-in screen-এর heading, email/password labels ও hints, show/hide password accessibility labels, sign-in/sign-out action এবং input/status/error state default English ও Bengali resources-এ স্থানান্তর করা হয়েছে।
+  - Biometric sign-in button, device capability state, success/failure/session-restore messaging এবং Android BiometricPrompt title/subtitle/negative action locale-aware করা হয়েছে।
+  - Parent Business Application launcher-এর title, description, Own/Supplier/Reseller app card title/description/open action, no-access state ও Parent-level administration guidance locale resource-backed করা হয়েছে।
+  - Parent header menu, profile labels, account-type description এবং business card accessibility description locale resource-backed করা হয়েছে।
+  - Authentication coordinator, biometric authenticator strength, session restore/sign-in/sign-out flow, route authorization, app entitlement calculation, three-app navigation এবং business isolation অপরিবর্তিত রাখা হয়েছে।
+- **Changed files:**
+  - `app/src/main/java/com/mmbazaar/admin/MainActivity.kt`
+  - `app/src/main/java/com/mmbazaar/admin/BusinessSectorActivity.kt`
+  - `app/src/main/res/values/strings.xml`
+  - `app/src/main/res/values-bn/strings.xml`
+  - `docs/AGENT_PROGRESS_AND_HANDOFF_BN.md`
+- **Commit SHAs:**
+  - Parent login/launcher resources: `f23cf46f258c974bbb260919f60f2b92dfad59b0`, `ec5e64e663f4d2f4f47a921343ef3a57893eda0c`
+  - Authentication UI: `a4a8fdec0dfec37d5c4b904396bad208517c1444`
+  - Business launcher/profile UI: `5e5d1dc5c18c94badb502e069ffce7f9777ca4a5`
+- **Validation:** CODE ONLY. কোনো build, compile, test, lint, static analysis, audit, verification বা runtime execution চালানো হয়নি।
+- **Remaining work:** Parent Admin-এর প্রধান authentication, launcher, People, Activity, Global Overview, Settings এবং Brand Presence screen-এর visible copy resource-backed হয়েছে। আরও minor Parent utility/dialog copy থাকতে পারে; Own, Supplier ও Reseller feature screen-গুলোর locale migration এখনো বাকি।
+- **Next task:** Own Business-এর screen-by-screen localization শুরু করা। প্রথমে Own Business dashboard ও navigation-এর visible labels, empty/loading/error states এবং dialog copy default English ও Bengali resources-এ স্থানান্তর করতে হবে; Supplier ও Reseller-এর strings বা business logic পুনর্ব্যবহার করে scope boundary ভাঙা যাবে না।
+
