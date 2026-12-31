@@ -6,6 +6,10 @@ import com.mmbazaar.admin.feature.ownbusiness.finance.domain.OwnExpenseCursor
 import com.mmbazaar.admin.feature.ownbusiness.finance.domain.OwnExpenseRepository
 import com.mmbazaar.admin.feature.ownbusiness.finance.domain.OwnDeliveryExpense
 import com.mmbazaar.admin.feature.ownbusiness.inventory.domain.OwnInventoryRepository
+import com.mmbazaar.admin.feature.ownbusiness.inventory.domain.OwnInventoryMovement
+import com.mmbazaar.admin.feature.ownbusiness.customers.domain.OwnCustomerFeedback
+import com.mmbazaar.admin.feature.ownbusiness.customers.domain.OwnCustomerRepository
+import com.mmbazaar.admin.feature.ownbusiness.customers.domain.OwnSupportTicket
 import com.mmbazaar.admin.feature.ownbusiness.orders.domain.OwnOrder
 import com.mmbazaar.admin.feature.ownbusiness.orders.domain.OwnOrderRepository
 import com.mmbazaar.admin.feature.ownbusiness.reports.domain.OwnReportsRepository
@@ -19,7 +23,8 @@ import java.time.OffsetDateTime
 class CompositeOwnReportsRepository(
     private val orders: OwnOrderRepository,
     private val inventory: OwnInventoryRepository,
-    private val finance: OwnExpenseRepository
+    private val finance: OwnExpenseRepository,
+    private val customers: OwnCustomerRepository
 ) : OwnReportsRepository {
 
     override suspend fun fetchSnapshot(fromDate: String, toDate: String): OwnReportsSnapshot {
@@ -34,12 +39,18 @@ class CompositeOwnReportsRepository(
             val expenseRequest = async { fetchExpenses() }
             val collectionRequest = async { fetchCollections() }
             val deliveryRequest = async { fetchDeliveryExpenses() }
-            Quintuple(
+            val movementRequest = async { fetchInventoryMovements() }
+            val ticketRequest = async { fetchSupportTickets() }
+            val feedbackRequest = async { fetchFeedback() }
+            Octuple(
                 orders = orderRequest.await(),
                 inventory = inventoryRequest.await(),
                 expenses = expenseRequest.await(),
                 collections = collectionRequest.await(),
-                delivery = deliveryRequest.await()
+                delivery = deliveryRequest.await(),
+                movements = movementRequest.await(),
+                tickets = ticketRequest.await(),
+                feedback = feedbackRequest.await()
             )
         }
         val orderRows = loaded.orders
@@ -47,17 +58,38 @@ class CompositeOwnReportsRepository(
         val expenseRows = loaded.expenses
         val collectionRows = loaded.collections
         val deliveryRows = loaded.delivery
+        val movementRows = loaded.movements
+        val ticketRows = loaded.tickets
+        val feedbackRows = loaded.feedback
 
         val periodOrders = orderRows.rows.filter { inPeriod(it.createdAt, from, to) }
         val periodExpenses = expenseRows.rows.filter { inPeriod(it.createdAt, from, to) }
         val periodCollections = collectionRows.rows.filter { inPeriod(it.receivedAt, from, to) }
         val periodDelivery = deliveryRows.rows.filter { inPeriod(it.incurredAt, from, to) }
+        val periodMovements = movementRows.rows.filter { inPeriod(it.createdAt, from, to) }
+        val periodTickets = ticketRows.rows.filter { inPeriod(it.createdAt, from, to) }
+        val periodFeedback = feedbackRows.rows.filter { inPeriod(it.createdAt, from, to) }
         val statusCounts = periodOrders.groupingBy { it.status.trim().lowercase() }.eachCount()
+        val movementTypeCounts = periodMovements.groupingBy { it.type.trim().lowercase() }.eachCount()
+        val now = OffsetDateTime.now()
+        val openTickets = periodTickets.filter { it.status.lowercase() !in setOf("resolved", "closed", "rejected") }
+        val resolvedTickets = periodTickets.count { it.status.lowercase() in setOf("resolved", "closed") }
+        val overdueTickets = openTickets.count { ticket ->
+            ticket.slaTargetAt?.let { due -> runCatching { OffsetDateTime.parse(due).isBefore(now) }.getOrDefault(false) } == true
+        }
+        val approvedFeedback = periodFeedback.filter { it.status.equals("approved", true) }
+        val pendingFeedback = periodFeedback.count { it.status.equals("pending", true) || it.status.equals("submitted", true) }
+        val averageRating = approvedFeedback.takeIf { it.isNotEmpty() }?.let { rows ->
+            BigDecimal.valueOf(rows.map { it.rating }.average()).setScale(2, java.math.RoundingMode.HALF_UP)
+        }
         val truncated = buildSet {
             if (orderRows.truncated) add("orders")
             if (expenseRows.truncated) add("expenses")
             if (collectionRows.truncated) add("collections")
             if (deliveryRows.truncated) add("delivery_expenses")
+            if (movementRows.truncated) add("inventory_movements")
+            if (ticketRows.truncated) add("support_tickets")
+            if (feedbackRows.truncated) add("feedback")
         }
 
         return OwnReportsSnapshot(
@@ -77,11 +109,25 @@ class CompositeOwnReportsRepository(
             inventoryProductCount = inventorySnapshot.summary.productCount,
             stockUnits = inventorySnapshot.summary.stockUnits,
             stockValue = inventorySnapshot.summary.stockValue,
+            inventoryMovementCount = periodMovements.size,
+            inventoryMovementUnits = periodMovements.sumOf { kotlin.math.abs(it.quantity).toLong() },
+            inventoryMovementTypeCounts = movementTypeCounts,
+            supportTicketCount = periodTickets.size,
+            openSupportTicketCount = openTickets.size,
+            resolvedSupportTicketCount = resolvedTickets,
+            overdueSupportTicketCount = overdueTickets,
+            feedbackCount = periodFeedback.size,
+            approvedFeedbackCount = approvedFeedback.size,
+            pendingFeedbackCount = pendingFeedback,
+            averageApprovedRating = averageRating,
             orderStatusCounts = statusCounts,
             loadedOrderRows = orderRows.rows.size,
             loadedExpenseRows = expenseRows.rows.size,
             loadedCollectionRows = collectionRows.rows.size,
             loadedDeliveryExpenseRows = deliveryRows.rows.size,
+            loadedInventoryMovementRows = movementRows.rows.size,
+            loadedSupportTicketRows = ticketRows.rows.size,
+            loadedFeedbackRows = feedbackRows.rows.size,
             truncatedSources = truncated
         )
     }
@@ -108,6 +154,17 @@ class CompositeOwnReportsRepository(
             cursor = OwnExpenseCursor(last.createdAt, last.id)
             if (page.size < PAGE_SIZE) break
         }
+        return Loaded(rows.take(MAX_ROWS), rows.size >= MAX_ROWS)
+    }
+
+    private suspend fun fetchInventoryMovements(): Loaded<OwnInventoryMovement> =
+        fetchOffsetPages { offset -> inventory.fetchMovementsPage(offset, PAGE_SIZE) }
+
+    private suspend fun fetchSupportTickets(): Loaded<OwnSupportTicket> =
+        fetchOffsetPages { offset -> customers.fetchSupportTickets("all", "", offset, PAGE_SIZE) }
+
+    private suspend fun fetchFeedback(): Loaded<OwnCustomerFeedback> {
+        val rows = customers.fetchCustomerFeedback("all")
         return Loaded(rows.take(MAX_ROWS), rows.size >= MAX_ROWS)
     }
 
@@ -138,12 +195,15 @@ class CompositeOwnReportsRepository(
     }
 
     private data class Loaded<T>(val rows: List<T>, val truncated: Boolean)
-    private data class Quintuple(
+    private data class Octuple(
         val orders: Loaded<OwnOrder>,
         val inventory: com.mmbazaar.admin.feature.ownbusiness.inventory.domain.OwnInventorySnapshot,
         val expenses: Loaded<OwnExpense>,
         val collections: Loaded<OwnCustomerCollection>,
-        val delivery: Loaded<OwnDeliveryExpense>
+        val delivery: Loaded<OwnDeliveryExpense>,
+        val movements: Loaded<OwnInventoryMovement>,
+        val tickets: Loaded<OwnSupportTicket>,
+        val feedback: Loaded<OwnCustomerFeedback>
     )
 
     private companion object {
