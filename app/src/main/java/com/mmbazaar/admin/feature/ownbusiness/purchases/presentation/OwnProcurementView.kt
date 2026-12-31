@@ -213,11 +213,10 @@ class OwnProcurementView(
         val note = input("RFQ notes (optional)")
         AlertDialog.Builder(context).setTitle("Vendor নির্বাচন করে RFQ তৈরি")
             .setMultiChoiceItems(names, selected) { _, which, checked -> selected[which] = checked }
-            .setView(note)
             .setNegativeButton("বাতিল", null)
             .setPositiveButton("RFQ তৈরি") { _, _ ->
                 val ids = stateVendors.filterIndexed { index, _ -> selected[index] }.map { it.id }
-                actions.createRfq(OwnProcurementRfqDraft(requisition.id, ids, notes = note.text.toString()))
+                actions.createRfq(OwnProcurementRfqDraft(requisition.id, ids))
             }.show()
     }
 
