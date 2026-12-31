@@ -73,12 +73,12 @@ class CompositeOwnReportsRepository(
         val movementTypeCounts = periodMovements.groupingBy { it.type.trim().lowercase() }.eachCount()
         val now = OffsetDateTime.now()
         val openTickets = periodTickets.filter { it.status.lowercase() !in setOf("resolved", "closed", "rejected") }
-        val resolvedTickets = periodTickets.count { it.status.lowercase() in setOf("resolved", "closed") }
+        val resolvedTickets = periodTickets.count { it.status.lowercase() in setOf("resolved", "closed", "rejected") }
         val overdueTickets = openTickets.count { ticket ->
             ticket.slaTargetAt?.let { due -> runCatching { OffsetDateTime.parse(due).isBefore(now) }.getOrDefault(false) } == true
         }
         val approvedFeedback = periodFeedback.filter { it.status.equals("approved", true) }
-        val pendingFeedback = periodFeedback.count { it.status.equals("pending", true) || it.status.equals("submitted", true) }
+        val pendingFeedback = periodFeedback.count { it.status.equals("pending", true) || it.status.equals("submitted", true) || it.status.equals("pending_review", true) }
         val averageRating = approvedFeedback.takeIf { it.isNotEmpty() }?.let { rows ->
             BigDecimal.valueOf(rows.map { it.rating }.average()).setScale(2, java.math.RoundingMode.HALF_UP)
         }
