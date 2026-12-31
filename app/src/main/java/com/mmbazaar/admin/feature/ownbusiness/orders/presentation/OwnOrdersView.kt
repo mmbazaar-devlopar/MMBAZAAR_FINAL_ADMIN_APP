@@ -58,6 +58,13 @@ class OwnOrdersView(
         fun selectOrderAttachment(orderId: String)
         fun downloadOrderAttachment(attachmentId: String)
         fun exportOrders(status: String, from: String?, to: String?, columns: List<String>, includePii: Boolean, reason: String)
+        fun filterPriority(priority: String)
+        fun filterSla(slaFilter: String)
+        fun setAssignedToMeOnly(enabled: Boolean)
+        fun loadSavedOrderViews()
+        fun saveCurrentOrderView(name: String)
+        fun deleteSavedOrderView(viewId: String)
+        fun applySavedOrderView(view: com.mmbazaar.admin.feature.ownbusiness.orders.domain.OwnOrderSavedView)
     }
 
     private val content = LinearLayout(context).apply {
@@ -68,6 +75,9 @@ class OwnOrdersView(
     private val status = TextView(context)
     private val summary = TextView(context)
     private val filters = LinearLayout(context).apply { orientation = LinearLayout.HORIZONTAL }
+    private val priorityFilters = LinearLayout(context).apply { orientation = LinearLayout.HORIZONTAL }
+    private val slaFilters = LinearLayout(context).apply { orientation = LinearLayout.HORIZONTAL }
+    private val savedViewsContainer = LinearLayout(context).apply { orientation = LinearLayout.VERTICAL }
     private val rows = LinearLayout(context).apply { orientation = LinearLayout.VERTICAL }
     private val slaQueueView = LinearLayout(context).apply { orientation = LinearLayout.VERTICAL }
     private val bulkPreviewView = LinearLayout(context).apply { orientation = LinearLayout.VERTICAL }
@@ -102,6 +112,22 @@ class OwnOrdersView(
             isHorizontalScrollBarEnabled = false
             addView(filters)
         }, spaced())
+        content.addView(label("Priority", 12f, MUTED, true), spaced())
+        content.addView(HorizontalScrollView(context).apply { isHorizontalScrollBarEnabled = false; addView(priorityFilters) }, spaced())
+        content.addView(label("SLA filter", 12f, MUTED, true), spaced())
+        content.addView(HorizontalScrollView(context).apply { isHorizontalScrollBarEnabled = false; addView(slaFilters) }, spaced())
+        val assignedToMe = CheckBox(context).apply { text = "শুধু আমার assigned orders" }
+        assignedToMe.setOnCheckedChangeListener { _, checked -> actions.setAssignedToMeOnly(checked) }
+        content.addView(assignedToMe, spaced())
+        content.addView(label("Saved queue views", 13f, INK, true), spaced())
+        content.addView(button("বর্তমান filters save করুন") {
+            val name = EditText(context).apply { hint = "Saved view name" }
+            AlertDialog.Builder(context).setTitle("Save queue view").setView(name)
+                .setNegativeButton("Cancel", null)
+                .setPositiveButton("Save") { _, _ -> actions.saveCurrentOrderView(name.text.toString().trim()) }
+                .show()
+        }, spaced())
+        content.addView(savedViewsContainer, spaced())
         content.addView(label("SLA due / overdue queue", 13f, INK, true), spaced())
         content.addView(LinearLayout(context).apply {
             orientation = LinearLayout.HORIZONTAL
@@ -165,6 +191,30 @@ class OwnOrdersView(
         filters.removeAllViews()
         addFilter("সব", "all", state.selectedStatus)
         state.availableStatuses.forEach { value -> addFilter(value, value, state.selectedStatus) }
+
+        priorityFilters.removeAllViews()
+        listOf("all", "low", "normal", "high", "urgent").forEach { value ->
+            priorityFilters.addView(button(if (state.selectedPriority == value) "✓ $value" else value) {
+                actions.filterPriority(value)
+            })
+        }
+        slaFilters.removeAllViews()
+        listOf("all", "due", "overdue", "resolved").forEach { value ->
+            slaFilters.addView(button(if (state.selectedSlaFilter == value) "✓ $value" else value) {
+                actions.filterSla(value)
+            })
+        }
+        savedViewsContainer.removeAllViews()
+        if (state.savedViewsLoading) savedViewsContainer.addView(label("Saved views লোড হচ্ছে…", 11f, MUTED))
+        state.savedViewsError?.let { savedViewsContainer.addView(label(it, 11f, DANGER)) }
+        state.savedViews.forEach { view ->
+            val item = LinearLayout(context).apply { orientation = LinearLayout.HORIZONTAL }
+            item.addView(button("${view.name} • ${view.statusFilter}/${view.priorityFilter}/${view.slaFilter}${if (view.assignedToMe) " • mine" else ""}") {
+                actions.applySavedOrderView(view)
+            }, LinearLayout.LayoutParams(0, android.view.ViewGroup.LayoutParams.WRAP_CONTENT, 1f))
+            item.addView(button("Delete") { actions.deleteSavedOrderView(view.id) })
+            savedViewsContainer.addView(item, spaced())
+        }
 
         bulkPreviewView.removeAllViews()
         bulkPreviewView.addView(label(
