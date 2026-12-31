@@ -294,7 +294,11 @@ data class OwnSupplierPayableDetail(
     val payable: OwnSupplierPayable,
     val createdBy: String,
     val updatedAt: String,
-    val events: List<OwnSupplierPayableEvent>
+    val events: List<OwnSupplierPayableEvent>,
+    val paymentEventTotal: BigDecimal,
+    val paymentEventCount: Int,
+    val paymentEventDelta: BigDecimal,
+    val paymentEventsReconciled: Boolean
 )
 
 data class OwnSupplierPayableEvent(
