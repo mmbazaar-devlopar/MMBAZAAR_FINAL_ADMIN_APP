@@ -2078,6 +2078,12 @@ Actor: %4$s</string>
     <string name="own_reports_export_audit_recorded">Export audit ID: %1$s</string>
     <string name="own_reports_export_history_title">Export audit history (admin only)</string>
     <string name="own_reports_export_history_load">Load export history</string>
+    <string name="own_reports_export_history_retry">Retry loading export audit history</string>
+    <string name="own_reports_export_history_load_failed">Export audit history could not be loaded: %1$s. Your existing audit records have not been changed.</string>
+    <string name="own_reports_delivery_history_retry">Retry loading delivery history</string>
+    <string name="own_reports_delivery_history_load_failed">Delivery history could not be loaded: %1$s. Retry keeps the selected export.</string>
+    <string name="own_reports_cleanup_history_retry">Retry loading cleanup history</string>
+    <string name="own_reports_cleanup_history_load_failed">Cleanup history could not be loaded: %1$s. Existing immutable cleanup records have not been changed.</string>
     <string name="own_reports_export_history_loading">Loading immutable export audit events…</string>
     <string name="own_reports_export_history_empty">No audited exports found.</string>
     <string name="own_reports_export_history_entry">%1$s • %2$s to %3$s • CSV rows %4$d • actor …%5$s • %6$s</string>
