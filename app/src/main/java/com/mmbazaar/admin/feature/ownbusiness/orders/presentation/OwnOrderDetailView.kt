@@ -32,6 +32,7 @@ class OwnOrderDetailView(
     interface Actions {
         fun back()
         fun reload(orderId: String)
+        fun loadOrderAttachments(orderId: String)
         fun reserveStock(orderId: String)
         fun releaseStock(orderId: String, reason: String)
         fun consumeStock(orderId: String)
@@ -77,6 +78,7 @@ class OwnOrderDetailView(
         setBackgroundColor(AdminDesignTokens.light.canvas)
     }
     private var currentState = OwnOrdersState()
+    private var selectedPodAttachmentId: String? = null
 
     init {
         isFillViewport = true
@@ -85,6 +87,7 @@ class OwnOrderDetailView(
         content.addView(text("অর্ডারের বিস্তারিত", 25f, INK, true), spaced())
         addView(content)
         actions.reload(orderId)
+        actions.loadOrderAttachments(orderId)
     }
 
     fun render(state: OwnOrdersState) {
@@ -341,6 +344,24 @@ class OwnOrderDetailView(
                 "Shipment Return-to-origin হিসেবে চিহ্নিত। এটি Delivered নয় এবং order lifecycle Dispatched-এই রয়েছে।",
                 12f, WARNING
             ), spaced())
+        }
+        section("Private POD evidence attachments")
+        if (state.attachmentLoadingOrderId == orderId) {
+            content.addView(text("Evidence metadata লোড হচ্ছে…", 11f, MUTED), spaced())
+        }
+        state.attachmentErrors[orderId]?.let { content.addView(text(it, 11f, DANGER), spaced()) }
+        val orderEvidence = state.orderAttachments[orderId].orEmpty()
+        if (orderEvidence.isEmpty()) {
+            content.addView(text("এই order-এর private evidence attachment নেই। Delivered confirm করার আগে order evidence upload করুন।", 11f, MUTED), spaced())
+        }
+        orderEvidence.forEach { attachment ->
+            content.addView(text(
+                "\${attachment.fileName} • \${attachment.mimeType} • \${attachment.byteSize} bytes\nAttachment ID: \${attachment.id}",
+                11f, MUTED
+            ), spaced())
+            content.addView(button(if (selectedPodAttachmentId == attachment.id) "Selected as POD evidence" else "Use as POD evidence") {
+                selectedPodAttachmentId = attachment.id
+            }, spaced())
         }
         detail.shipment.attempts.forEach { attempt ->
             cardSection {
@@ -962,13 +983,13 @@ class OwnOrderDetailView(
         }
         val recipient = field("Receiver / recipient name (Delivered হলে আবশ্যক)")
         val phone = field("Receiver phone (ঐচ্ছিক)")
-        val evidence = field("POD evidence storage reference (Delivered হলে আবশ্যক)")
+        val evidence = field("Uploaded order evidence attachment ID (Delivered হলে আবশ্যক)").apply { setText(selectedPodAttachmentId.orEmpty()) }
         val note = field("Delivery note (ঐচ্ছিক)")
         val reason = field("Attempt outcome-এর কারণ")
         listOf(outcome, recipient, phone, evidence, note, reason).forEach { panel.addView(it) }
         AlertDialog.Builder(context)
             .setTitle("Delivery attempt")
-            .setMessage("Delivered বেছে নিলে receiver ও evidence reference আবশ্যক। Failed attempt এবং Return-to-origin কখনো Delivered হিসেবে গণ্য হবে না। এখানে evidence file upload হয় না; আগে থেকে থাকা authorized storage reference দিন।")
+            .setMessage("Delivered বেছে নিলে receiver ও এই order-এর private uploaded evidence attachment আবশ্যক। Evidence section থেকে একটি attachment select করুন। Failed attempt এবং Return-to-origin কখনো Delivered হিসেবে গণ্য হবে না।")
             .setView(panel)
             .setNegativeButton("বাতিল", null)
             .setPositiveButton("Attempt সংরক্ষণ") { _, _ ->
