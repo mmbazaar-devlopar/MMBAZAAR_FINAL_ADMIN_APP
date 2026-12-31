@@ -6,6 +6,7 @@ import com.mmbazaar.admin.feature.ownbusiness.products.domain.OwnProductMedia
 import com.mmbazaar.admin.feature.ownbusiness.products.domain.OwnProductMediaAssetUploadResult
 import com.mmbazaar.admin.feature.ownbusiness.products.domain.OwnProductMediaSignedAccess
 import com.mmbazaar.admin.feature.ownbusiness.products.domain.OwnProductPimSnapshot
+import com.mmbazaar.admin.feature.ownbusiness.products.domain.OwnProductAttributeTemplate
 import com.mmbazaar.admin.feature.ownbusiness.products.domain.OwnProductPimPolicy
 import com.mmbazaar.admin.feature.ownbusiness.products.domain.OwnProductRepository
 import kotlinx.coroutines.CancellationException
@@ -69,6 +70,21 @@ class OwnProductPimController(
         mutate {
             repository.saveAttributeDefinition(normalized)
             "Attribute definition সংরক্ষিত হয়েছে।"
+        }
+    }
+
+    fun saveTemplate(template: OwnProductAttributeTemplate) {
+        if (template.categoryId.isBlank() || template.name.isBlank()) {
+            mutableState.value = mutableState.value.copy(error = "Category ID ও template name আবশ্যক।")
+            return
+        }
+        if (template.requiredAttributeIds.distinct().size != template.requiredAttributeIds.size) {
+            mutableState.value = mutableState.value.copy(error = "একই attribute একাধিকবার নির্বাচন করা যাবে না।")
+            return
+        }
+        mutate {
+            repository.saveAttributeTemplate(template)
+            "Category template সংরক্ষিত হয়েছে।"
         }
     }
 
