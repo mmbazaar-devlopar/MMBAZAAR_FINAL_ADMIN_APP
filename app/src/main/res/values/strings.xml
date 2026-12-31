@@ -639,4 +639,21 @@
     <string name="own_inventory_adjustment_saved">Stock adjustment was saved. Refresh to view the updated stock.</string>
     <string name="own_inventory_adjustment_outcome_unknown">The stock adjustment outcome is unknown. Refresh and check stock before submitting again.</string>
     <string name="own_inventory_adjustment_failed">Stock adjustment could not be completed.</string>
+
+    <string name="own_inventory_variant_identity_button">View SKU / variant identity</string>
+    <string name="own_inventory_variant_loading">Loading variant references…</string>
+    <string name="own_inventory_variant_stock_note">Variant identity only • stock remains product-level</string>
+    <string name="own_inventory_variant_empty">No variant identities found.</string>
+    <string name="own_inventory_variant_item_format">%1$s • barcode %2$s • %3$s • %4$s • v%5$d</string>
+    <string name="own_inventory_export_loading">Preparing inventory movement CSV…</string>
+    <string name="own_inventory_export_title">Audited inventory movement export</string>
+    <string name="own_inventory_export_message">Up to 1,000 Own inventory movements will be exported from the server using the current search filter.</string>
+    <string name="own_inventory_export_reason_hint">Export reason (3–500 characters)</string>
+    <string name="own_inventory_export_create">Create CSV</string>
+    <string name="own_pim_variant_identity_search_hint">Search Own products by variant SKU or barcode</string>
+    <string name="own_pim_variant_identity_search_button">Search SKU / barcode candidates</string>
+    <string name="own_pim_variant_identity_search_loading">Searching SKU/barcode candidates…</string>
+    <string name="own_pim_variant_identity_search_error">Variant identity search failed: %1$s</string>
+    <string name="own_pim_variant_identity_item_format">Variant match • %1$s (%2$s) • %3$s: %4$s • SKU %5$s • Barcode %6$s • Variant %7$s</string>
+
 </resources>
