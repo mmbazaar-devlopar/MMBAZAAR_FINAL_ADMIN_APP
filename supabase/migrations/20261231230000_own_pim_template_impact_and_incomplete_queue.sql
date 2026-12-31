@@ -145,3 +145,29 @@ grant execute on function private.admin_upsert_own_product_attribute_template_v2
  private.admin_preview_own_pim_template_impact(text,jsonb),public.admin_preview_own_pim_template_impact(text,jsonb),
  private.admin_list_own_pim_incomplete_products(text,text,integer,integer),
  public.admin_list_own_pim_incomplete_products(text,text,integer,integer) to authenticated;
+
+create or replace function private.admin_list_own_pim_attribute_definitions(p_category_id text)
+returns setof public.own_product_attribute_definitions
+language plpgsql stable security definer
+set search_path=pg_catalog,public,private,pg_temp
+as $$
+begin
+  if not private.can_manage_products() or not exists(
+    select 1 from public.products p where p.supplier_id='own' and p.category_id=p_category_id
+  ) then
+    raise exception 'Own category attribute permission denied' using errcode='42501';
+  end if;
+  return query select * from public.own_product_attribute_definitions d
+    where d.is_active and (d.category_id is null or d.category_id=p_category_id)
+    order by d.sort_order,d.display_name;
+end $$;
+
+create or replace function public.admin_list_own_pim_attribute_definitions(p_category_id text)
+returns setof public.own_product_attribute_definitions
+language sql stable security invoker set search_path=public,private,pg_temp
+as $$ select * from private.admin_list_own_pim_attribute_definitions($1) $$;
+
+revoke all on function private.admin_list_own_pim_attribute_definitions(text),
+ public.admin_list_own_pim_attribute_definitions(text) from public,anon;
+grant execute on function private.admin_list_own_pim_attribute_definitions(text),
+ public.admin_list_own_pim_attribute_definitions(text) to authenticated;
