@@ -688,6 +688,7 @@
     <string name="own_orders_delivery_exception_open">Open order detail</string>
     <string name="own_orders_delivery_exception_load_more">Load more delivery exceptions</string>
     <string name="own_order_pod_evidence_title">Private POD evidence attachments</string>
+    <string name="own_order_pod_evidence_download">Download private attachment</string>
     <string name="own_order_pod_evidence_loading">Loading evidence metadata…</string>
     <string name="own_order_pod_evidence_empty">No private evidence is attached to this order. Upload order evidence before confirming delivery.</string>
     <string name="own_order_pod_evidence_item_format">%1$s • %2$s • %3$d bytes\nAttachment ID: %4$s</string>
