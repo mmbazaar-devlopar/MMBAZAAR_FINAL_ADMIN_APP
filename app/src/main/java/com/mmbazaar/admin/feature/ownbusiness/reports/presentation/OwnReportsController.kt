@@ -42,6 +42,8 @@ data class OwnReportsState(
     val cleanupAlertsLoading: Boolean = false,
     val cleanupAlertsError: String? = null,
     val cleanupAlerts: List<OwnReportsCleanupAlertAudit> = emptyList(),
+    val cleanupAlertAckFilter: String = "all",
+    val cleanupAlertSeverityFilter: String = "all",
     val acknowledgingAlertId: String? = null,
     val cleanupAlertActionError: String? = null,
     val cleanupAlertTriageLoading: Boolean = false,
@@ -152,7 +154,9 @@ class OwnReportsController(
                     requestId = UUID.randomUUID().toString(),
                     reason = normalizedReason
                 )
-                val alerts = exportRepository.fetchCleanupAlerts(50)
+                val alerts = exportRepository.fetchCleanupAlerts(
+                    50, mutableState.value.cleanupAlertAckFilter, mutableState.value.cleanupAlertSeverityFilter
+                )
                 mutableState.value = mutableState.value.copy(
                     acknowledgingAlertId = null,
                     cleanupAlertActionError = null,
@@ -170,12 +174,21 @@ class OwnReportsController(
         }
     }
 
-    fun loadCleanupAlerts() {
+    fun loadCleanupAlerts(acknowledgementFilter: String = mutableState.value.cleanupAlertAckFilter,
+                          severityFilter: String = mutableState.value.cleanupAlertSeverityFilter) {
         if (mutableState.value.cleanupAlertsLoading) return
-        mutableState.value = mutableState.value.copy(cleanupAlertsLoading = true, cleanupAlertsError = null)
+        if (acknowledgementFilter !in setOf("all", "open", "acknowledged") ||
+            severityFilter !in setOf("all", "critical", "warning")) return
+        mutableState.value = mutableState.value.copy(
+            cleanupAlertsLoading = true, cleanupAlertsError = null,
+            cleanupAlertAckFilter = acknowledgementFilter,
+            cleanupAlertSeverityFilter = severityFilter
+        )
         scope.launch {
             try {
-                val alerts = exportRepository.fetchCleanupAlerts(50)
+                val alerts = exportRepository.fetchCleanupAlerts(
+                    50, mutableState.value.cleanupAlertAckFilter, mutableState.value.cleanupAlertSeverityFilter
+                )
                 mutableState.value = mutableState.value.copy(
                     cleanupAlertsLoading = false,
                     cleanupAlertsError = null,
