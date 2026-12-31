@@ -4136,3 +4136,34 @@ Build/test/compile/lint/audit/check/verification/runtime execution নিষি�
 - **Blockers / approvals:** No PII grant is created by this implementation. A trusted database administrator must explicitly insert or revoke the per-user grant; customer name/phone/address export fails closed without it.
 - **Next single task:** Review remaining Own Business OMS backlog after export and evidence, then implement the next dependency-ready gap: saved queue views and operator-defined filter presets, preserving user scope and avoiding storage of sensitive search terms. Do not run build/test/check/audit/verification.
 - **Validation:** No build, compile, test, lint, audit, check, verification, CI/workflow or runtime execution was performed. Status remains CODE_WRITTEN_NOT_TESTED.
+
+
+## 133. Own OMS user-scoped saved queue views
+
+- **Updated at:** 2026-12-31 17:22 +06:00 (Asia/Dhaka)
+- **Status:** CODE_WRITTEN_NOT_TESTED
+- **Phase/Epic:** P0 — Own Business / Blueprint Section 8.20–8.24, queue presets and operator workflow.
+- **Blueprint alignment:** Saved views, server-side filters, user-scoped preferences and privacy-safe preset persistence.
+- **Implemented in this batch:**
+  - Added user-scoped saved queue view records with name, status, priority, SLA filter and assigned-to-me filter.
+  - Saved view persistence intentionally excludes free-text search terms and customer PII.
+  - Added authenticated list/save/delete RPCs; rows are scoped to the current operator and Own order permission.
+  - Added expanded server-side order search/filter RPC supporting status, priority, assigned-to-me and due/upcoming/overdue/resolved SLA filters alongside ID/customer/phone/SKU/barcode/tracking/payment-reference search.
+  - Added repository overload for expanded server-side filter pagination and typed saved-view model.
+  - Controller now supports priority/SLA/assignment filters, saved-view loading, create/update, delete and apply.
+  - Own Orders UI exposes priority and SLA filters, assigned-to-me toggle, save-current-view and per-user saved view apply/delete.
+  - Registered saved views and advanced queue filters in the screen contract.
+- **Changed/created files:**
+  - `supabase/migrations/20261231430000_own_oms_saved_queue_views.sql`
+  - `app/src/main/java/com/mmbazaar/admin/feature/ownbusiness/orders/domain/OwnOrderContracts.kt`
+  - `app/src/main/java/com/mmbazaar/admin/feature/ownbusiness/orders/data/SupabaseOwnOrderRepository.kt`
+  - `app/src/main/java/com/mmbazaar/admin/feature/ownbusiness/orders/presentation/OwnOrdersController.kt`
+  - `app/src/main/java/com/mmbazaar/admin/feature/ownbusiness/orders/presentation/OwnOrdersView.kt`
+  - `app/src/main/java/com/mmbazaar/admin/OwnBusinessWorkspaceActivity.kt`
+  - `docs/AGENT_PROGRESS_AND_HANDOFF_BN.md`
+- **Commits:** `582611e356befc0d193857ad95643df89f066d77`, `60b96ef6aa57a4a7abd7c9e1e7b3207cb77a78ab`, `7d9485014dda3a305140727cefdb9c0da93e1a6e`, `3d90e2fd71771b4133fbbdef83ea6584ad6344a8`, `a1d3118efc6a6aee759e0aa33f5ee34f641613fc`, `92ceca263581c1c9adf5865f9d8c8426a3992376`, `35613bd3e81fc6fa7d6dc9359ea8a0a9a6d09c70`
+- **UI/UX status:** PARTIAL_UI_UX. Operators can save and apply status/priority/SLA/assignment presets; free-text search is not persisted to avoid accidentally storing customer identifiers.
+- **Remaining work:** Add saved-view usage history and shareable team views only if policy approves; add priority/tag chips to compact order cards; add export search query support; add attachment and bulk audit export history.
+- **Blockers / approvals:** Saved views are private to the creator. No team-shared presets or sensitive search-term persistence is enabled.
+- **Next single task:** Continue Own Business OMS backlog with order bulk job history and export, then review the wider Own Business blueprint for remaining dependency-ready epics before entering Supplier scope. Do not run build/test/check/audit/verification.
+- **Validation:** No build, compile, test, lint, audit, check, verification, CI/workflow or runtime execution was performed. Status remains CODE_WRITTEN_NOT_TESTED.
