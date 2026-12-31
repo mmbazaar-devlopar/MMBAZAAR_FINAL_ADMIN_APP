@@ -78,6 +78,9 @@ interface OwnCustomerRepository {
     suspend fun reviewPrivacyRequest(id: String, decision: String, reason: String)
     suspend fun fetchPrivacyRequests(status: String = "all"): List<OwnCustomerPrivacyRequest>
     suspend fun exportCustomerData(requestId: String): OwnCustomerProfile
+    suspend fun recordCustomerFeedback(customerKey: String, rating: Int, comment: String, source: String, orderId: String, productId: String): String
+    suspend fun reviewCustomerFeedback(id: String, approve: Boolean, reason: String)
+    suspend fun fetchCustomerFeedback(status: String = "all"): List<OwnCustomerFeedback>
 }
 
 data class OwnCustomerAddressDraft(
@@ -90,4 +93,10 @@ data class OwnCustomerAddressDraft(
 data class OwnCustomerOrderHistory(
     val orderId: String, val status: String, val createdAt: String,
     val phone: String, val address: String
+)
+
+data class OwnCustomerFeedback(
+    val id: String, val customerKey: String, val orderId: String,
+    val productId: String, val rating: Int, val comment: String,
+    val source: String, val status: String, val createdAt: String
 )
