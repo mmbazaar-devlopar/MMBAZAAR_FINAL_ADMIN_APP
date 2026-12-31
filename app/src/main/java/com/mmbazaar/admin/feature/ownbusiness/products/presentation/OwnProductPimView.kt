@@ -44,6 +44,7 @@ class OwnProductPimView(
         fun onOpenCsvImportJob(categoryId: String, jobId: String)
         fun onCancelCsvImportJob(categoryId: String, jobId: String)
         fun onCorrectCsvImportRow(categoryId: String, jobId: String, rowNumber: Int, productId: String)
+        fun onExportCsvImportReport(fileName: String, csvContent: String)
         fun onSaveMedia(value: OwnProductMedia)
         fun onUploadAsset(mediaId: String)
         fun onOpenAsset(assetId: String)
@@ -78,6 +79,7 @@ class OwnProductPimView(
     private val csvImportStatus = TextView(context)
     private val csvImportRows = LinearLayout(context).apply { orientation = LinearLayout.VERTICAL }
     private val csvMappingContainer = LinearLayout(context).apply { orientation = LinearLayout.VERTICAL }
+    private val csvJobEventsView = LinearLayout(context).apply { orientation = LinearLayout.VERTICAL }
     private val csvImportJobsView = LinearLayout(context).apply { orientation = LinearLayout.VERTICAL }
     private val templateImpactSummary = TextView(context)
     private val templateName = field("Template name")
@@ -158,6 +160,8 @@ class OwnProductPimView(
         content.addView(csvImportStatus, spaced())
         content.addView(csvMappingContainer, spaced())
         content.addView(csvImportRows, spaced())
+        content.addView(label("Import event timeline", 13f, AdminDesignTokens.light.textPrimary, true), spaced())
+        content.addView(csvJobEventsView, spaced())
         content.addView(label("Import job history", 13f, AdminDesignTokens.light.textPrimary, true), spaced())
         content.addView(csvImportJobsView, spaced())
         content.addView(button("Atomic apply • সব row সফল না হলে rollback") {
@@ -407,6 +411,41 @@ class OwnProductPimView(
                 "Saved mapping • " + mapping.entries.joinToString(" • ") { "${it.key} → ${it.value}" },
                 11f, AdminDesignTokens.light.textSecondary
             ), spaced())
+        }
+        csvJobEventsView.removeAllViews()
+        if (state.csvJobEvents.isEmpty()) {
+            csvJobEventsView.addView(label("এই job-এর event timeline এখনো লোড হয়নি।", 11f, AdminDesignTokens.light.textSecondary))
+        } else {
+            state.csvJobEvents.take(200).forEach { event ->
+                csvJobEventsView.addView(label(
+                    "${event.eventType} • ${event.occurredAt.replace("T", " ").take(19)} • ${event.detailsJson.take(240)}",
+                    11f, AdminDesignTokens.light.textSecondary
+                ), spaced())
+            }
+        }
+        state.csvImportJob?.let { job ->
+            if (state.csvJobRows.isNotEmpty()) {
+                csvJobEventsView.addView(button("Row-level import report export") {
+                    val headers = listOf(
+                        "row_number", "product_id", "status", "identity_status",
+                        "identity_match_type", "candidate_product_ids", "errors"
+                    )
+                    val lines = state.csvJobRows.map { row ->
+                        listOf(
+                            row.rowNumber.toString(), row.productId.orEmpty(), row.status,
+                            row.identityStatus.orEmpty(), row.identityMatchType.orEmpty(),
+                            row.identityCandidateProductIds.joinToString("|"),
+                            row.errors.joinToString(" | ")
+                        ).joinToString(",") { csvCell(it) }
+                    }
+                    val csv = (headers.joinToString(",") { csvCell(it) } + "
+" + lines.joinToString("
+"))
+                    actions.onExportCsvImportReport(
+                        "own-pim-import-${job.id.take(12)}-results.csv", csv
+                    )
+                }, spaced())
+            }
         }
         csvImportJobsView.removeAllViews()
         state.csvImportJobs.take(20).forEach { job ->
@@ -665,6 +704,9 @@ class OwnProductPimView(
             status.setTextColor(AdminDesignTokens.Status.error)
         }
     }
+
+    private fun csvCell(value: String): String =
+        """ + value.replace(""", """") + """
 
     private fun field(hintText: String) = EditText(context).apply {
         hint = hintText
