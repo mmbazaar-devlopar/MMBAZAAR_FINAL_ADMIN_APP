@@ -106,7 +106,7 @@ class SettingsControlCenterActivity : ScopedPreferencesActivity() {
             orientation = LinearLayout.VERTICAL
             setBackgroundColor(palette.canvas)
         }
-        root.addView(header("Settings & Control Center", scope.label) { finish() })
+        root.addView(header(getString(R.string.settings_control_center_title), scope.label) { finish() })
         val scroll = ScrollView(this).apply { isFillViewport = true }
         content = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
@@ -115,9 +115,9 @@ class SettingsControlCenterActivity : ScopedPreferencesActivity() {
         scroll.addView(content)
         root.addView(scroll, LinearLayout.LayoutParams(-1, 0, 1f))
 
-        content.addView(title("Settings", 25f, true))
+        content.addView(title(getString(R.string.settings_title), 25f, true))
         content.addView(label(
-            "Scope: ${scope.label}. এই তালিকায় শুধু এই scope-এর feature-owned settings contract দেখানো হয়। অন্য business-এর configuration এখানে মেশানো হয় না।",
+            getString(R.string.settings_scope_description, scope.label),
             13f, palette.textSecondary
         ), spaced())
 
@@ -128,12 +128,12 @@ class SettingsControlCenterActivity : ScopedPreferencesActivity() {
         val policy = categories.count { it.availability == Availability.NEEDS_POLICY }
         val pending = categories.count { it.availability == Availability.NOT_IMPLEMENTED }
         content.addView(infoCard(
-            "Capability status",
-            "Available: $available • Needs policy: $policy • Not implemented: $pending\nকোনো unsupported setting active বা configured হিসেবে দেখানো হচ্ছে না।"
+            getString(R.string.settings_capability_status),
+            getString(R.string.settings_capability_summary, available, policy, pending)
         ), spaced())
 
         search = EditText(this).apply {
-            hint = "Settings category বা feature খুঁজুন"
+            hint = getString(R.string.settings_search_hint)
             setSingleLine(true)
             addTextChangedListener(object : TextWatcher {
                 override fun beforeTextChanged(s: CharSequence?, start: Int, count: Int, after: Int) = Unit
@@ -144,21 +144,21 @@ class SettingsControlCenterActivity : ScopedPreferencesActivity() {
             })
         }
         content.addView(search, spaced())
-        content.addView(title("Categories", 18f, true), spaced())
+        content.addView(title(getString(R.string.settings_categories), 18f, true), spaced())
         val categoryContainer = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }
         content.addView(categoryContainer, spaced())
         categoryHost = categoryContainer
         renderCategories()
 
-        content.addView(title("Recently changed", 18f, true), spaced())
+        content.addView(title(getString(R.string.settings_recently_changed), 18f, true), spaced())
         content.addView(infoCard(
-            "Scope-owned settings history",
-            "প্রতিটি app scope-এর immutable preference change history সংশ্লিষ্ট Preferences category-তে আলাদাভাবে সংরক্ষিত ও দেখানো হয়।"
+            getString(R.string.settings_scope_history_title),
+            getString(R.string.settings_scope_history_description)
         ), spaced())
-        content.addView(title("Pending approvals", 18f, true), spaced())
+        content.addView(title(getString(R.string.settings_pending_approvals), 18f, true), spaced())
         content.addView(infoCard(
-            "No settings approval queue configured",
-            "Approval workflow বা dual-control policy অনুমোদিত/নিবন্ধিত না থাকায় কোনো fake approval action দেখানো হচ্ছে না।"
+            getString(R.string.settings_no_approval_queue_title),
+            getString(R.string.settings_no_approval_queue_description)
         ), spaced())
         setContentView(root)
     }
@@ -181,7 +181,7 @@ class SettingsControlCenterActivity : ScopedPreferencesActivity() {
                 }
         }
         if (items.isEmpty()) {
-            categoryHost.addView(infoCard("কোনো category পাওয়া যায়নি", "Search query পরিবর্তন করুন।"), spaced())
+            categoryHost.addView(infoCard(getString(R.string.settings_no_category), getString(R.string.settings_change_search)), spaced())
             return
         }
         items.forEach { category ->
@@ -196,7 +196,7 @@ class SettingsControlCenterActivity : ScopedPreferencesActivity() {
             card.addView(title(category.title, 15f, true))
             card.addView(label(category.description, 12f, palette.textSecondary), spaced())
             card.addView(label(
-                "${category.owningFeature} • ${statusLabel(category.availability)} • ${category.definitions.size} setting contract",
+                getString(R.string.settings_category_meta, category.owningFeature, statusLabel(category.availability), category.definitions.size),
                 11f, statusColor(category.availability)
             ), spaced())
             categoryHost.addView(card, spaced())
@@ -206,11 +206,11 @@ class SettingsControlCenterActivity : ScopedPreferencesActivity() {
     private fun renderCategoryDetail(category: Category) {
         selectedCategory = category
         content.removeAllViews()
-        content.addView(button("← Settings categories") { renderRoot() }, spaced())
+        content.addView(button(getString(R.string.settings_back_to_categories)) { renderRoot() }, spaced())
         content.addView(title(category.title, 24f, true), spaced())
         content.addView(label("${scope.label} / ${category.owningFeature}", 12f, palette.textSecondary), spaced())
         content.addView(infoCard(statusLabel(category.availability), category.statusReason), spaced())
-        content.addView(title("Typed setting contracts", 18f, true), spaced())
+        content.addView(title(getString(R.string.settings_typed_contracts), 18f, true), spaced())
 
         category.definitions.forEach { setting ->
             content.addView(settingCard(setting), spaced())
@@ -222,16 +222,16 @@ class SettingsControlCenterActivity : ScopedPreferencesActivity() {
         } else if (category.categoryId == "parent.security") {
             renderSecuritySessionControls()
         } else if (category.availability == Availability.AVAILABLE && category.linkedRouteId != null) {
-            content.addView(button("Owning feature page খুলুন") { openLinkedRoute(category.linkedRouteId) }, spaced())
+            content.addView(button(getString(R.string.settings_open_owning_feature)) { openLinkedRoute(category.linkedRouteId) }, spaced())
         } else {
             content.addView(infoCard(
-                "No editable controls exposed",
-                "Feature-owned schema, validation, permission and save contract সক্রিয় না হওয়া পর্যন্ত এখানে কোনো toggle, input বা no-op Save action দেখানো হবে না।"
+                getString(R.string.settings_no_editable_controls_title),
+                getString(R.string.settings_no_editable_controls_description)
             ), spaced())
         }
         content.addView(infoCard(
-            "Change lifecycle",
-            "Save/approval/history/rollback action কেবল তখনই যোগ হবে যখন সংশ্লিষ্ট feature তার typed setting contract, server authorization ও audit behavior প্রকাশ করবে।"
+            getString(R.string.settings_change_lifecycle_title),
+            getString(R.string.settings_change_lifecycle_description)
         ), spaced())
         setDetailContent()
     }
@@ -247,28 +247,28 @@ class SettingsControlCenterActivity : ScopedPreferencesActivity() {
     )
 
     private fun preferenceContracts() = listOf(
-        PreferenceContract("language", "Preferred language",
-            "এই app scope-এর interface locale preference; resource-based copy migration চলমান।", "bn",
-            listOf("বাংলা" to "bn", "English" to "en")),
-        PreferenceContract("timezone", "Display timezone",
-            "এই app scope-এর date/time display preference.", "Asia/Dhaka",
+        PreferenceContract("language", getString(R.string.settings_language_title),
+            getString(R.string.settings_language_description), "bn",
+            listOf(getString(R.string.settings_language_bengali) to "bn", getString(R.string.settings_language_english) to "en")),
+        PreferenceContract("timezone", getString(R.string.settings_timezone_title),
+            getString(R.string.settings_timezone_description), "Asia/Dhaka",
             listOf("Asia/Dhaka" to "Asia/Dhaka", "UTC" to "UTC")),
-        PreferenceContract("theme", "Appearance preference",
-            "এই app scope-এর preferred appearance mode.", "system",
-            listOf("System default" to "system", "Light" to "light", "Dark" to "dark"))
+        PreferenceContract("theme", getString(R.string.settings_theme_title),
+            getString(R.string.settings_theme_description), "system",
+            listOf(getString(R.string.settings_theme_system) to "system", getString(R.string.settings_theme_light) to "light", getString(R.string.settings_theme_dark) to "dark"))
     )
 
     private fun renderScopedPreferenceControls() {
         content.addView(infoCard(
-            "Independent scope preferences",
-            "প্রতিটি scope-এর preference আলাদা server record ও version history-তে থাকে। Language ও theme এই app scope-এর Activity context এবং presentation palette-এ প্রয়োগ হয়; timezone scope-aware date formatter ব্যবহার করে। কিছু feature screen-এর hard-coded copy এখনো সম্পূর্ণ resource-localized নয়। এখানে কোনো pricing, stock, order, payment বা financial policy পরিবর্তন হয় না।"
+            getString(R.string.settings_independent_preferences_title),
+            getString(R.string.settings_independent_preferences_description)
         ), spaced())
-        scopedSettingsNotice?.let { content.addView(infoCard("Save result", it), spaced()) }
+        scopedSettingsNotice?.let { content.addView(infoCard(getString(R.string.settings_save_result), it), spaced()) }
         when {
-            scopedSettingsLoading -> content.addView(infoCard("Preferences", "Scope settings লোড হচ্ছে…"), spaced())
+            scopedSettingsLoading -> content.addView(infoCard(getString(R.string.settings_preferences), getString(R.string.settings_loading_preferences)), spaced())
             scopedSettingsError != null -> {
-                content.addView(infoCard("Preferences unavailable", scopedSettingsError.orEmpty()), spaced())
-                content.addView(button("Reload preferences") { loadScopedSettings() }, spaced())
+                content.addView(infoCard(getString(R.string.settings_preferences_unavailable), scopedSettingsError.orEmpty()), spaced())
+                content.addView(button(getString(R.string.settings_reload_preferences)) { loadScopedSettings() }, spaced())
                 return
             }
             else -> {
@@ -286,27 +286,27 @@ class SettingsControlCenterActivity : ScopedPreferencesActivity() {
                         addView(title(contract.title,14f,true))
                         addView(label(contract.description,11f,palette.textSecondary),spaced())
                         addView(label(
-                            valueLabel + if (saved == null) " • Default, not saved" else " • Version ${saved.version}",
+                            valueLabel + if (saved == null) getString(R.string.settings_default_not_saved) else getString(R.string.settings_version_suffix, saved.version),
                             13f,palette.textPrimary
                         ),spaced())
-                        addView(button("Change preference") {
+                        addView(button(getString(R.string.settings_change_preference)) {
                             chooseScopedPreference(contract, saved)
                         },spaced())
                     }
                     content.addView(card,spaced())
                 }
-                content.addView(title("Immutable change history",18f,true),spaced())
+                content.addView(title(getString(R.string.settings_immutable_history),18f,true),spaced())
                 if (snapshot?.history.isNullOrEmpty()) {
-                    content.addView(infoCard("No preference changes", "এই scope-এ এখনো কোনো preference change event নেই।"),spaced())
+                    content.addView(infoCard(getString(R.string.settings_no_preference_changes), getString(R.string.settings_no_preference_changes_description)),spaced())
                 } else {
                     snapshot!!.history.forEach { event ->
                         content.addView(infoCard(
                             event.settingId,
-                            "${event.previousValue ?: "Not set"} → ${event.nextValue}\nVersion ${event.previousVersion} → ${event.nextVersion}\nActor: ${event.actorId}\n${event.createdAt}"
+                            getString(R.string.settings_history_event_format, event.previousValue ?: getString(R.string.common_not_supplied), event.nextValue, event.previousVersion, event.nextVersion, event.actorId, event.createdAt)
                         ),spaced())
                     }
                 }
-                content.addView(button("Refresh settings & history") { loadScopedSettings() },spaced())
+                content.addView(button(getString(R.string.settings_refresh_history)) { loadScopedSettings() },spaced())
             }
         }
     }
@@ -324,7 +324,7 @@ class SettingsControlCenterActivity : ScopedPreferencesActivity() {
                     saveScopedPreference("${scope.key}.locale.${contract.suffix}",next,current?.version ?: 0L)
                 }
             }
-            .setNegativeButton("Cancel",null)
+            .setNegativeButton(getString(R.string.common_cancel),null)
             .show()
     }
 
@@ -339,7 +339,7 @@ class SettingsControlCenterActivity : ScopedPreferencesActivity() {
                     .load(scope.key)
                 scopedSettingsError = null
             } catch (failure: Exception) {
-                scopedSettingsError = failure.message ?: "Scope settings could not be loaded."
+                scopedSettingsError = failure.message ?: getString(R.string.settings_load_failed)
             } finally {
                 scopedSettingsLoading = false
                 selectedCategory?.takeIf { it.categoryId == "${scope.key}.locale" }?.let(::renderCategoryDetail)
@@ -349,11 +349,11 @@ class SettingsControlCenterActivity : ScopedPreferencesActivity() {
 
     private fun saveScopedPreference(settingId: String, value: String, expectedVersion: Long) {
         if (!AdminAccessPolicy.allows(authenticatedPrincipal(), AdminAction.MANAGE_SETTINGS)) {
-            scopedSettingsNotice = "এই preference পরিবর্তনের permission নেই।"
+            scopedSettingsNotice = getString(R.string.settings_permission_denied)
             selectedCategory?.let(::renderCategoryDetail)
             return
         }
-        scopedSettingsNotice = "Saving preference…"
+        scopedSettingsNotice = getString(R.string.settings_saving_preference)
         selectedCategory?.let(::renderCategoryDetail)
         activityScope.launch {
             try {
@@ -366,11 +366,11 @@ class SettingsControlCenterActivity : ScopedPreferencesActivity() {
                 )
                 val presentationChanged = previousPreferences.language != nextPreferences.language ||
                     previousPreferences.theme != nextPreferences.theme
-                scopedSettingsNotice = "Preference saved. Scope history updated."
+                scopedSettingsNotice = getString(R.string.settings_preference_saved)
                 scopedSettingsError = null
                 if (presentationChanged && !isFinishing && !isDestroyed) recreate()
             } catch (failure: Exception) {
-                scopedSettingsNotice = failure.message ?: "Preference save failed."
+                scopedSettingsNotice = failure.message ?: getString(R.string.settings_preference_save_failed)
             } finally {
                 selectedCategory?.takeIf { it.categoryId == "${scope.key}.locale" }?.let(::renderCategoryDetail)
             }
@@ -558,11 +558,11 @@ class SettingsControlCenterActivity : ScopedPreferencesActivity() {
         if (!mfaStatusLoaded && !mfaStatusLoading) loadCurrentMfaStatus()
         if (!securityEventsLoaded && !securityEventsLoading) loadSecurityEvents()
         when {
-            sessionInfoLoading -> content.addView(infoCard("Current session", "Session claims লোড হচ্ছে…"), spaced())
-            sessionInfoError != null -> content.addView(infoCard("Current session unavailable", sessionInfoError.orEmpty()), spaced())
+            sessionInfoLoading -> content.addView(infoCard(getString(R.string.security_current_session), getString(R.string.security_session_claims_loading)), spaced())
+            sessionInfoError != null -> content.addView(infoCard(getString(R.string.security_current_session_unavailable), sessionInfoError.orEmpty()), spaced())
             sessionInfo == null -> content.addView(infoCard(
-                "Current session unavailable",
-                "বর্তমান authenticated session-এর safe metadata পড়া যায়নি। Token বা refresh credential UI-তে প্রকাশ করা হয় না।"
+                getString(R.string.security_current_session_unavailable),
+                getString(R.string.security_session_metadata_unavailable)
             ), spaced())
             else -> {
                 val info = requireNotNull(sessionInfo)
@@ -570,56 +570,56 @@ class SettingsControlCenterActivity : ScopedPreferencesActivity() {
                     info.sessionId.take(8) + "…" + info.sessionId.takeLast(4)
                 } else info.sessionId
                 content.addView(infoCard(
-                    "Current authenticated session",
-                    "Session ID: $shortId\nIssued: ${formatEpoch(info.issuedAtEpochSeconds)}\nJWT expires: ${formatEpoch(info.expiresAtEpochSeconds)}\nAssurance level: ${info.assuranceLevel.ifBlank { "Not supplied" }}\nAuthentication methods: ${info.authenticationMethods.joinToString().ifBlank { "Not supplied" }}"
+                    getString(R.string.security_authenticated_session),
+                    getString(R.string.security_session_metadata_format, shortId, formatEpoch(info.issuedAtEpochSeconds), formatEpoch(info.expiresAtEpochSeconds), info.assuranceLevel.ifBlank { getString(R.string.common_not_supplied) }, info.authenticationMethods.joinToString().ifBlank { getString(R.string.common_not_supplied) })
                 ), spaced())
             }
         }
         if (sessionActionNotice != null) {
-            content.addView(infoCard("Security action", sessionActionNotice.orEmpty()), spaced())
+            content.addView(infoCard(getString(R.string.security_action), sessionActionNotice.orEmpty()), spaced())
         }
         renderMfaStatusControls()
         renderSecurityEvents()
-        content.addView(button("Session metadata refresh") {
+        content.addView(button(getString(R.string.security_refresh_session_metadata)) {
             sessionInfoLoaded = false
             sessionInfoError = null
             loadCurrentSessionInfo()
             selectedCategory?.let(::renderCategoryDetail)
         }, spaced())
         content.addView(button(
-            if (sessionActionLoading) "Other sessions revoke হচ্ছে…" else "অন্য সব session/device sign out করুন"
+            if (sessionActionLoading) getString(R.string.security_revoking_sessions) else getString(R.string.security_sign_out_other_sessions)
         ) {
             if (!sessionActionLoading) confirmRevokeOtherSessions()
         }.apply { isEnabled = !sessionActionLoading }, spaced())
         content.addView(infoCard(
-            "Provider session behavior",
-            "এই action Supabase Auth-এর scope=others ব্যবহার করে। অন্য session-এর refresh token revoke হবে; বর্তমান device-এর session থাকবে। আগে issue হওয়া access JWT তার expiry পর্যন্ত statelessভাবে valid থাকতে পারে।"
+            getString(R.string.security_provider_session_behavior_title),
+            getString(R.string.security_provider_session_behavior_description)
         ), spaced())
         content.addView(infoCard(
-            "Device inventory limitation",
-            "Supabase Auth-এর supported client API সব active device/session-এর per-device list দেয় না। তাই কোনো অনুমানভিত্তিক device row, IP, location বা revoke-per-device action দেখানো হচ্ছে না।"
+            getString(R.string.security_device_inventory_title),
+            getString(R.string.security_device_inventory_description)
         ), spaced())
     }
 
 
 
     private fun renderSecurityEvents() {
-        content.addView(title("Security audit events", 18f, true), spaced())
+        content.addView(title(getString(R.string.security_audit_events), 18f, true), spaced())
         when {
-            securityEventsLoading -> content.addView(infoCard("Security audit", "Security events লোড হচ্ছে…"), spaced())
-            securityEventsError != null -> content.addView(infoCard("Security audit unavailable", securityEventsError.orEmpty()), spaced())
-            securityEvents.isEmpty() -> content.addView(infoCard("No security events", "এই Parent Admin security ledger-এ এখনো কোনো event নেই।"), spaced())
+            securityEventsLoading -> content.addView(infoCard(getString(R.string.security_audit), getString(R.string.security_events_loading)), spaced())
+            securityEventsError != null -> content.addView(infoCard(getString(R.string.security_audit_unavailable), securityEventsError.orEmpty()), spaced())
+            securityEvents.isEmpty() -> content.addView(infoCard(getString(R.string.security_no_events), getString(R.string.security_no_events_description)), spaced())
             else -> securityEvents.forEach { event ->
                 val masked = if (event.sessionId.length > 16) {
                     event.sessionId.take(8) + "…" + event.sessionId.takeLast(4)
                 } else event.sessionId
                 content.addView(infoCard(
                     event.eventType.replace('_', ' ').uppercase(),
-                    "${event.createdAt}\nSession: $masked\nActor: ${event.actorId}\n${event.detail}"
+                    getString(R.string.security_event_format, event.createdAt, masked, event.actorId, event.detail)
                 ), spaced())
             }
         }
-        content.addView(button("Security audit refresh") {
+        content.addView(button(getString(R.string.security_refresh_audit)) {
             securityEventsLoaded = false
             securityEventsError = null
             loadSecurityEvents()
@@ -635,7 +635,7 @@ class SettingsControlCenterActivity : ScopedPreferencesActivity() {
                     ?.sessionCoordinator?.recentSecurityEvents(50).orEmpty()
                 securityEventsError = null
             } catch (failure: Exception) {
-                securityEventsError = failure.message ?: "Security audit history লোড করা যায়নি।"
+                securityEventsError = failure.message ?: getString(R.string.security_audit_load_failed)
             } finally {
                 securityEventsLoading = false
                 securityEventsLoaded = true
@@ -645,38 +645,38 @@ class SettingsControlCenterActivity : ScopedPreferencesActivity() {
     }
 
     private fun renderMfaStatusControls() {
-        content.addView(title("MFA factor status", 18f, true), spaced())
+        content.addView(title(getString(R.string.security_mfa_factor_status), 18f, true), spaced())
         when {
-            mfaStatusLoading -> content.addView(infoCard("MFA status", "Auth factor list লোড হচ্ছে…"), spaced())
-            mfaStatusError != null -> content.addView(infoCard("MFA status unavailable", mfaStatusError.orEmpty()), spaced())
-            mfaStatus == null -> content.addView(infoCard("MFA status unavailable", "Current user's factor status পাওয়া যায়নি।"), spaced())
+            mfaStatusLoading -> content.addView(infoCard(getString(R.string.security_mfa_status), getString(R.string.security_auth_factors_loading)), spaced())
+            mfaStatusError != null -> content.addView(infoCard(getString(R.string.security_mfa_status_unavailable), mfaStatusError.orEmpty()), spaced())
+            mfaStatus == null -> content.addView(infoCard(getString(R.string.security_mfa_status_unavailable), getString(R.string.security_mfa_user_status_unavailable)), spaced())
             else -> {
                 val status = requireNotNull(mfaStatus)
                 content.addView(infoCard(
-                    "Authenticator assurance",
-                    "Current AAL: ${status.currentAssuranceLevel.ifBlank { "Unknown" }}\nVerified factors: ${status.verifiedFactors.size}\nUnverified factors: ${status.unverifiedFactors.size}"
+                    getString(R.string.security_authenticator_assurance),
+                    getString(R.string.security_mfa_assurance_format, status.currentAssuranceLevel.ifBlank { getString(R.string.common_unknown) }, status.verifiedFactors.size, status.unverifiedFactors.size)
                 ), spaced())
                 if (status.factors.isEmpty()) {
-                    content.addView(infoCard("No MFA factors", "এই account-এর জন্য Supabase Auth কোনো MFA factor ফেরত দেয়নি।"), spaced())
+                    content.addView(infoCard(getString(R.string.security_no_mfa_factors), getString(R.string.security_no_mfa_factors_description)), spaced())
                 } else {
                     status.factors.forEach { factor ->
                         content.addView(infoCard(
                             "${factor.factorType.uppercase()} • ${factor.status}",
-                            "${factor.friendlyName.ifBlank { "Unnamed factor" }}\nCreated: ${factor.createdAt.ifBlank { "Not supplied" }}\nFactor ID: ${factor.factorId.take(8)}…"
+                            getString(R.string.security_mfa_factor_format, factor.friendlyName.ifBlank { getString(R.string.security_unnamed_factor) }, factor.createdAt.ifBlank { getString(R.string.common_not_supplied) }, factor.factorId.take(8))
                         ), spaced())
                     }
                 }
             }
         }
-        content.addView(button("MFA factor status refresh") {
+        content.addView(button(getString(R.string.security_refresh_mfa_status)) {
             mfaStatusLoaded = false
             mfaStatusError = null
             loadCurrentMfaStatus()
             selectedCategory?.let(::renderCategoryDetail)
         }, spaced())
         content.addView(infoCard(
-            "MFA enforcement readiness",
-            "এই screen factor status read-only দেখায়। বর্তমান sign-in flow এখনো AAL1 থেকে TOTP challenge/verify gate-এ pause করে না। Recovery-factor/lockout policy অনুমোদিত না হওয়া পর্যন্ত enrollment, unenroll বা mandatory MFA control সক্রিয় করা হয়নি।"
+            getString(R.string.security_mfa_readiness_title),
+            getString(R.string.security_mfa_readiness_description)
         ), spaced())
     }
 
@@ -688,7 +688,7 @@ class SettingsControlCenterActivity : ScopedPreferencesActivity() {
                     ?.sessionCoordinator?.currentMfaStatus()
                 mfaStatusError = null
             } catch (failure: Exception) {
-                mfaStatusError = failure.message ?: "MFA factor status লোড করা যায়নি।"
+                mfaStatusError = failure.message ?: getString(R.string.security_mfa_load_failed)
             } finally {
                 mfaStatusLoading = false
                 mfaStatusLoaded = true
@@ -707,7 +707,7 @@ class SettingsControlCenterActivity : ScopedPreferencesActivity() {
                 loadSecurityEvents()
                 sessionInfoError = null
             } catch (failure: Exception) {
-                sessionInfoError = failure.message ?: "Session metadata লোড করা যায়নি।"
+                sessionInfoError = failure.message ?: getString(R.string.security_session_metadata_load_failed)
             } finally {
                 sessionInfoLoading = false
                 sessionInfoLoaded = true
@@ -718,10 +718,10 @@ class SettingsControlCenterActivity : ScopedPreferencesActivity() {
 
     private fun confirmRevokeOtherSessions() {
         AlertDialog.Builder(this)
-            .setTitle("অন্য সব session revoke করবেন?")
-            .setMessage("অন্য device/browser-এর Supabase Auth refresh session revoke হবে। এই device-এর বর্তমান session অক্ষত থাকবে। পুরোনো access token expiry পর্যন্ত valid থাকতে পারে।")
-            .setNegativeButton("বাতিল", null)
-            .setPositiveButton("Revoke other sessions") { _, _ -> revokeOtherSessions() }
+            .setTitle(getString(R.string.security_revoke_sessions_title))
+            .setMessage(getString(R.string.security_revoke_sessions_message))
+            .setNegativeButton(getString(R.string.common_cancel), null)
+            .setPositiveButton(getString(R.string.security_revoke_other_sessions)) { _, _ -> revokeOtherSessions() }
             .show()
     }
 
@@ -734,14 +734,14 @@ class SettingsControlCenterActivity : ScopedPreferencesActivity() {
                 val revoked = (application as AdminApplication).authRuntime
                     ?.sessionCoordinator?.signOutOtherSessions() == true
                 sessionActionNotice = if (revoked) {
-                    "Supabase Auth অন্য সব session revoke করেছে। এই device signed in আছে।"
+                    getString(R.string.security_sessions_revoked)
                 } else {
-                    "অন্য session revoke করা যায়নি; current authenticated session পাওয়া যায়নি।"
+                    getString(R.string.security_sessions_not_revoked)
                 }
                 sessionInfo = (application as AdminApplication).authRuntime
                     ?.sessionCoordinator?.currentSessionInfo()
             } catch (failure: Exception) {
-                sessionActionNotice = failure.message ?: "Other-session revocation ব্যর্থ হয়েছে।"
+                sessionActionNotice = failure.message ?: getString(R.string.security_revoke_sessions_failed)
             } finally {
                 sessionActionLoading = false
                 selectedCategory?.takeIf { it.categoryId == "parent.security" }?.let(::renderCategoryDetail)
@@ -749,7 +749,7 @@ class SettingsControlCenterActivity : ScopedPreferencesActivity() {
         }
     }
 
-    private fun formatEpoch(value: Long): String = if (value <= 0L) "Unavailable" else runCatching {
+    private fun formatEpoch(value: Long): String = if (value <= 0L) getString(R.string.common_unavailable) else runCatching {
         ScopedAppPreferencesStore.formatInstant(
             this, scope.key, Instant.ofEpochSecond(value), "dd MMM yyyy, hh:mm a"
         )
@@ -762,7 +762,7 @@ class SettingsControlCenterActivity : ScopedPreferencesActivity() {
         val root = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
             setBackgroundColor(palette.canvas)
-            addView(header("Setting detail", scope.label) { renderRoot() })
+            addView(header(getString(R.string.settings_detail_title), scope.label) { renderRoot() })
             addView(scroll, LinearLayout.LayoutParams(-1, 0, 1f))
         }
         scroll.addView(detail)
@@ -777,19 +777,19 @@ class SettingsControlCenterActivity : ScopedPreferencesActivity() {
         addView(label(setting.settingId, 10f, palette.textTertiary), spaced())
         addView(label(setting.description, 12f, palette.textSecondary), spaced())
         addView(label(
-            "Type: ${setting.valueType} • Sensitivity: ${setting.sensitivity} • ${statusLabel(setting.availability)}",
+            getString(R.string.settings_definition_metadata, setting.valueType, setting.sensitivity, statusLabel(setting.availability)),
             10f, statusColor(setting.availability)
         ), spaced())
-        addView(label("Owner: ${setting.owningFeature}", 10f, palette.textSecondary), spaced())
+        addView(label(getString(R.string.settings_owner_format, setting.owningFeature), 10f, palette.textSecondary), spaced())
         addView(label(setting.validationSummary, 10f, palette.textTertiary), spaced())
     }
 
     private fun addBusinessScopeShortcuts() {
-        content.addView(title("Business settings scopes", 18f, true), spaced())
+        content.addView(title(getString(R.string.settings_business_scopes), 18f, true), spaced())
         listOf(Scope.OWN, Scope.SUPPLIER, Scope.RESELLER).forEach { target ->
             val routeId = settingsRoute(target)
             if (AdminRouteRegistry.canOpen(routeId, target.owner, authenticatedPrincipal())) {
-                content.addView(button("${target.label} Settings খুলুন") {
+                content.addView(button(getString(R.string.settings_open_business_scope, target.label)) {
                     startActivity(Intent(this, SettingsControlCenterActivity::class.java)
                         .putExtra(EXTRA_SCOPE, target.key))
                 }, spaced())
@@ -867,10 +867,10 @@ class SettingsControlCenterActivity : ScopedPreferencesActivity() {
         }
 
     private fun statusLabel(value: Availability) = when (value) {
-        Availability.AVAILABLE -> "Available"
-        Availability.NEEDS_POLICY -> "Needs policy"
-        Availability.NOT_IMPLEMENTED -> "Not implemented"
-        Availability.UNAVAILABLE -> "Unavailable"
+        Availability.AVAILABLE -> getString(R.string.common_available)
+        Availability.NEEDS_POLICY -> getString(R.string.settings_needs_policy)
+        Availability.NOT_IMPLEMENTED -> getString(R.string.settings_not_implemented)
+        Availability.UNAVAILABLE -> getString(R.string.common_unavailable)
     }
 
     private fun statusColor(value: Availability) = when (value) {
