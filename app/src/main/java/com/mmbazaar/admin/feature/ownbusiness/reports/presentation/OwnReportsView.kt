@@ -511,6 +511,9 @@ class OwnReportsView(
                     )
                 ), spaced())
             }
+            if (state.cleanupAlertsStale) {
+                body.addView(card(context.getString(R.string.own_reports_cleanup_alerts_stale), warning = true), spaced())
+            }
             state.cleanupAlertsError?.let {
                 body.addView(card(context.getString(R.string.own_reports_export_error, it), warning = true), spaced())
                 body.addView(button(context.getString(R.string.own_reports_cleanup_alerts_retry)) {
