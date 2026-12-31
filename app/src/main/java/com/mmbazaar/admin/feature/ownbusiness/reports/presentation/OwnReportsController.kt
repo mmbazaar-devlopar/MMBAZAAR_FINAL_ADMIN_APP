@@ -88,7 +88,7 @@ class OwnReportsController(
             } catch (failure: Exception) {
                 mutableState.value = mutableState.value.copy(
                     exportLoading = false,
-                    exportSuccess = null,
+                    exportSuccess = false,
                     exportError = failure.message ?: "Signed download link could not be refreshed."
                 )
             }
@@ -360,7 +360,7 @@ class OwnReportsController(
         mutableState.value = mutableState.value.copy(
             exportLoading = true,
             exportError = null,
-            exportSuccess = null,
+            exportSuccess = false,
             exportDownloadUrl = null,
             exportAuditId = null
         )
@@ -388,7 +388,7 @@ class OwnReportsController(
             } catch (failure: Exception) {
                 mutableState.value = mutableState.value.copy(
                     exportLoading = false,
-                    exportSuccess = null,
+                    exportSuccess = false,
                     exportError = failure.message ?: "Own Reports export preparation failed."
                 )
             }
@@ -399,7 +399,7 @@ class OwnReportsController(
         if (mutableState.value.loading) return
         mutableState.value = mutableState.value.copy(
             loading = true, error = null,
-            exportLoading = false, exportError = null, exportSuccess = null, exportDownloadUrl = null, exportAuditId = null,
+            exportLoading = false, exportError = null, exportSuccess = false, exportDownloadUrl = null, exportAuditId = null,
             selectedDeliveryExportId = null, deliveryHistory = emptyList()
         )
         scope.launch {
