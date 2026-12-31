@@ -2304,4 +2304,5 @@ Actor: %4$s</string>
     <string name="own_accounting_journal_related_reversal">Reversal journal</string>
     <string name="own_accounting_journal_open_related">Open related journal detail</string>
     <string name="own_accounting_journal_event_related">Open related journal: %1$s</string>
+    <string name="own_inventory_reconciliation_status_unlinked_grn">Accepted GRN receipt line has no linked inventory purchase ledger event</string>
 </resources>
