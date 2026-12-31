@@ -620,6 +620,27 @@ class SupabaseOwnProductRepository(
             ?: throw IllegalStateException("Updated Own PIM import job could not be loaded")
     }
 
+    override suspend fun archivePimImportJob(jobId: String, reason: String) {
+        require(jobId.isNotBlank() && reason.trim().length in 3..300) {
+            "Import job and archive reason are required"
+        }
+        val response = gateway.executeAuthenticated(AuthenticatedSupabaseRequest(
+            method = "POST", pathAndQuery = ARCHIVE_OWN_PIM_IMPORT_JOB_RPC_PATH,
+            body = org.json.JSONObject().put("p_job_id", jobId)
+                .put("p_reason", reason.trim()).toString()
+        ))
+        requireSuccess(response.statusCode)
+    }
+
+    override suspend fun restorePimImportJob(jobId: String) {
+        require(jobId.isNotBlank()) { "Import job id is required" }
+        val response = gateway.executeAuthenticated(AuthenticatedSupabaseRequest(
+            method = "POST", pathAndQuery = RESTORE_OWN_PIM_IMPORT_JOB_RPC_PATH,
+            body = org.json.JSONObject().put("p_job_id", jobId).toString()
+        ))
+        requireSuccess(response.statusCode)
+    }
+
     override suspend fun correctPimImportJobRow(jobId: String, rowNumber: Int, productId: String) {
         require(jobId.isNotBlank() && rowNumber > 0 && productId.isNotBlank()) {
             "Import job, row number and product ID are required"
@@ -712,6 +733,8 @@ class SupabaseOwnProductRepository(
         lastError = if (row.isNull("last_error")) null else row.optString("last_error"),
         createdAt = row.optString("created_at"),
         completedAt = if (row.isNull("completed_at")) null else row.optString("completed_at"),
+        archivedAt = if (row.isNull("archived_at")) null else row.optString("archived_at"),
+        archiveReason = if (row.isNull("archive_reason")) null else row.optString("archive_reason"),
         mappingSnapshot = buildMap {
             val mapping = row.optJSONObject("mapping_snapshot") ?: org.json.JSONObject()
             val keys = mapping.keys()
@@ -1123,6 +1146,8 @@ class SupabaseOwnProductRepository(
         const val LIST_OWN_PIM_IMPORT_JOBS_RPC_PATH = "/rest/v1/rpc/admin_list_own_pim_import_jobs"
         const val LIST_OWN_PIM_IMPORT_JOB_ROWS_RPC_PATH = "/rest/v1/rpc/admin_list_own_pim_import_job_rows"
         const val LIST_OWN_PIM_IMPORT_JOB_EVENTS_RPC_PATH = "/rest/v1/rpc/admin_list_own_pim_import_job_events"
+        const val ARCHIVE_OWN_PIM_IMPORT_JOB_RPC_PATH = "/rest/v1/rpc/admin_archive_own_pim_import_job"
+        const val RESTORE_OWN_PIM_IMPORT_JOB_RPC_PATH = "/rest/v1/rpc/admin_restore_own_pim_import_job"
         const val PREVIEW_OWN_PIM_IMPORT_RPC_PATH = "/rest/v1/rpc/admin_preview_own_pim_import"
         const val APPLY_OWN_PIM_IMPORT_RPC_PATH = "/rest/v1/rpc/admin_apply_own_pim_import"
         const val LIST_OWN_PIM_RECOMPUTE_JOBS_RPC_PATH = "/rest/v1/rpc/admin_list_own_pim_recompute_jobs"
