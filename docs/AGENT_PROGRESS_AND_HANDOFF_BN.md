@@ -5894,3 +5894,23 @@ Build/test/compile/lint/audit/check/verification/runtime execution নিষি�
 - **Blockers:** None recorded.
 - **Next single task:** Inspect the remaining Own Reports export/cleanup panel state transitions for stale loading flags when selection changes or a mutation supersedes an in-flight request, then implement the next isolated correction.
 - **Validation:** No build, compile, test, lint, audit, check, verification, CI/workflow or runtime execution was performed.
+
+
+## 195. Delivery panel reset when report snapshot changes
+
+- **Updated at:** 2027-01-01 (Asia/Dhaka)
+- **Status:** CODE_WRITTEN_NOT_TESTED
+- **Phase/Epic:** Own Business / Reports & Analytics / Report Snapshot and Delivery Audit Context.
+- **Blueprint alignment:** Master Blueprint Sections 18, 19.12–19.13 and 40.5 — selected-export isolation, stale request rejection and accurate panel state.
+- **Implemented in this batch:**
+  - A new report date-range snapshot now increments the delivery-history request generation before clearing the previously selected export context.
+  - The reset explicitly clears delivery loading, error, continuation cursor, selected export ID, rows and stale marker.
+  - Any older in-flight delivery response is rejected by its obsolete generation and cannot leave the newly loaded report snapshot with a stuck loading state or stale export detail.
+- **Changed files:**
+  - app/src/main/java/com/mmbazaar/admin/feature/ownbusiness/reports/presentation/OwnReportsController.kt
+  - docs/AGENT_PROGRESS_AND_HANDOFF_BN.md
+- **Commit SHAs:** c67d474d4b5709d3dcccb5cdc7b1dc56d152b322 (controller); progress handoff commit pending.
+- **UI/UX status:** CODE_WRITTEN_NOT_TESTED. Existing report and delivery panel states are reused; no build, runtime, visual or automated verification was performed.
+- **Blockers:** None recorded.
+- **Next single task:** Review report snapshot loading and export preparation for late asynchronous responses that can write into a newer date-range selection, then isolate the active report snapshot from superseded requests.
+- **Validation:** No build, compile, test, lint, audit, check, verification, CI/workflow or runtime execution was performed.
