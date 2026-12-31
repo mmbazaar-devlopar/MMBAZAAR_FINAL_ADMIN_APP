@@ -253,6 +253,14 @@ class OwnProcurementView(
                 context.getString(R.string.own_procurement_ui_payable_detail_due, payable.dueDate ?: context.getString(R.string.own_procurement_ui_not_available)),
                 12f, MUTED
             ))
+            panel.addView(label(
+                context.getString(R.string.own_procurement_ui_payable_created_by, detail.createdBy),
+                11f, MUTED
+            ))
+            panel.addView(label(
+                context.getString(R.string.own_procurement_ui_payable_updated_at, detail.updatedAt),
+                11f, MUTED
+            ))
             panel.addView(label(context.getString(R.string.own_procurement_ui_payable_event_history), 14f, INK, true), spaced())
             if (detail.events.isEmpty()) {
                 panel.addView(label(context.getString(R.string.own_procurement_ui_payable_no_events), 12f, MUTED))
