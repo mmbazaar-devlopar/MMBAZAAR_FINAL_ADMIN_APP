@@ -24,6 +24,19 @@ data class OwnProductDraft(
     val isActive: Boolean = true
 )
 
+enum class OwnProductCatalogMessage {
+    LOAD_FAILED,
+    IMAGE_UPLOAD_FAILED,
+    IMAGE_UPLOAD_SUCCEEDED,
+    INVALID_PRICES,
+    INVALID_PRODUCT,
+    SAVE_FAILED,
+    SAVE_SUCCEEDED,
+    PRODUCT_ACTIVATED,
+    PRODUCT_DEACTIVATED,
+    STATUS_CHANGE_FAILED
+}
+
 data class OwnProductCatalogState(
     val isLoading: Boolean = false,
     val isSaving: Boolean = false,
@@ -71,14 +84,14 @@ class OwnProductCatalogController(
     fun load() {
         if (mutableState.value.isLoading) return
         mutableState.value = mutableState.value.copy(
-            isLoading = true, error = null, success = null, permissionDenied = false
+            isLoading = true, error = null, success = null, errorMessage = null, successMessage = null, permissionDenied = false
         )
         scope.launch {
             try {
                 val categories = repository.fetchCategories()
                 val products = repository.fetchProducts()
                 mutableState.value = mutableState.value.copy(
-                    isLoading = false, categories = categories, products = products, error = null
+                    isLoading = false, categories = categories, products = products, error = null, errorMessage = null
                 )
             } catch (cancelled: CancellationException) {
                 mutableState.value = mutableState.value.copy(isLoading = false)
@@ -88,7 +101,7 @@ class OwnProductCatalogController(
                     isLoading = false,
                     permissionDenied = failure is SupabaseHttpException &&
                         (failure.statusCode == 401 || failure.statusCode == 403),
-                    error = failure.message ?: "পণ্য লোড করা যায়নি।"
+                    error = failure.message, errorMessage = if (failure.message == null) OwnProductCatalogMessage.LOAD_FAILED else null
                 )
             }
         }
@@ -111,7 +124,7 @@ class OwnProductCatalogController(
     fun createNew() {
         if (mutableState.value.isUploadingImage) return
         mutableState.value = mutableState.value.copy(
-            draft = OwnProductDraft(), error = null, success = null
+            draft = OwnProductDraft(), error = null, success = null, errorMessage = null, successMessage = null
         )
     }
 
@@ -135,18 +148,18 @@ class OwnProductCatalogController(
     }
 
     fun updateDraft(draft: OwnProductDraft) {
-        mutableState.value = mutableState.value.copy(draft = draft, error = null)
+        mutableState.value = mutableState.value.copy(draft = draft, error = null, errorMessage = null)
     }
 
     fun cancelEdit() {
         if (mutableState.value.isUploadingImage) return
-        mutableState.value = mutableState.value.copy(draft = null, error = null)
+        mutableState.value = mutableState.value.copy(draft = null, error = null, errorMessage = null)
     }
 
     fun uploadImage(jpegBytes: ByteArray) {
         if (mutableState.value.isUploadingImage || mutableState.value.draft == null) return
         mutableState.value = mutableState.value.copy(
-            isUploadingImage = true, error = null, success = null, permissionDenied = false
+            isUploadingImage = true, error = null, success = null, errorMessage = null, successMessage = null, permissionDenied = false
         )
         scope.launch {
             try {
@@ -155,7 +168,7 @@ class OwnProductCatalogController(
                 mutableState.value = mutableState.value.copy(
                     isUploadingImage = false,
                     draft = currentDraft?.copy(imageUrl = uploaded.webpUrl),
-                    success = "পণ্যের ছবি আপলোড হয়েছে।"
+                    success = null, successMessage = OwnProductCatalogMessage.IMAGE_UPLOAD_SUCCEEDED
                 )
             } catch (cancelled: CancellationException) {
                 mutableState.value = mutableState.value.copy(isUploadingImage = false)
@@ -165,7 +178,7 @@ class OwnProductCatalogController(
                     isUploadingImage = false,
                     permissionDenied = failure is SupabaseHttpException &&
                         (failure.statusCode == 401 || failure.statusCode == 403),
-                    error = failure.message ?: "পণ্যের ছবি আপলোড করা যায়নি।"
+                    error = failure.message, errorMessage = if (failure.message == null) OwnProductCatalogMessage.IMAGE_UPLOAD_FAILED else null
                 )
             }
         }
@@ -179,7 +192,7 @@ class OwnProductCatalogController(
             ?.toBigDecimalOrNull()
         if (price == null || (draft.previousPrice.isNotBlank() && previous == null)) {
             mutableState.value = mutableState.value.copy(
-                error = "বিক্রয় মূল্য ও পূর্বের মূল্য সঠিক সংখ্যা হতে হবে।"
+                error = null, errorMessage = OwnProductCatalogMessage.INVALID_PRICES
             )
             return
         }
@@ -197,7 +210,7 @@ class OwnProductCatalogController(
             return
         }
         mutableState.value = mutableState.value.copy(
-            isSaving = true, error = null, success = null
+            isSaving = true, error = null, success = null, errorMessage = null, successMessage = null
         )
         scope.launch {
             try {
@@ -207,7 +220,7 @@ class OwnProductCatalogController(
                 if (index >= 0) current[index] = saved else current.add(0, saved)
                 mutableState.value = mutableState.value.copy(
                     isSaving = false, products = current, draft = null,
-                    success = "পণ্যের তথ্য সংরক্ষণ হয়েছে।"
+                    success = null, successMessage = OwnProductCatalogMessage.SAVE_SUCCEEDED
                 )
             } catch (cancelled: CancellationException) {
                 mutableState.value = mutableState.value.copy(isSaving = false)
@@ -217,7 +230,7 @@ class OwnProductCatalogController(
                     isSaving = false,
                     permissionDenied = failure is SupabaseHttpException &&
                         (failure.statusCode == 401 || failure.statusCode == 403),
-                    error = failure.message ?: "পণ্য সংরক্ষণ করা যায়নি।"
+                    error = failure.message, errorMessage = if (failure.message == null) OwnProductCatalogMessage.SAVE_FAILED else null
                 )
             }
         }
@@ -237,7 +250,7 @@ class OwnProductCatalogController(
                         if (it.id == updated.id) updated else it
                     },
                     busyProductIds = mutableState.value.busyProductIds - product.id,
-                    success = if (active) "পণ্য সক্রিয় হয়েছে।" else "পণ্য নিষ্ক্রিয় হয়েছে।"
+                    success = null, successMessage = if (active) OwnProductCatalogMessage.PRODUCT_ACTIVATED else OwnProductCatalogMessage.PRODUCT_DEACTIVATED
                 )
             } catch (cancelled: CancellationException) {
                 mutableState.value = mutableState.value.copy(
@@ -249,7 +262,7 @@ class OwnProductCatalogController(
                     busyProductIds = mutableState.value.busyProductIds - product.id,
                     permissionDenied = failure is SupabaseHttpException &&
                         (failure.statusCode == 401 || failure.statusCode == 403),
-                    error = failure.message ?: "পণ্যের অবস্থা পরিবর্তন করা যায়নি।"
+                    error = failure.message, errorMessage = if (failure.message == null) OwnProductCatalogMessage.STATUS_CHANGE_FAILED else null
                 )
             }
         }
