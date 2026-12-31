@@ -2511,3 +2511,45 @@ Blueprint-এ থাকা অন্য feature-ও বাধ্যতামূ�
   - `app/src/main/java/com/mmbazaar/admin/feature/supplier/data/SupabaseSupplierFinanceRepository.kt`
 - **Remaining work:** Kotlin compile blockers resolve না হওয়া পর্যন্ত Debug APK artifact তৈরি সম্ভব নয়। একাধিক feature contract-এর mismatch আছে; কোনো business/financial contract না বুঝে signature বা data semantics অনুমান করে বদলানো যাবে না।
 - **Next task:** Compile diagnostics-এর প্রথম root-cause batch থেকে শুরু করে missing imports, literal newline corruption ও local syntax errors ঠিক করা; এরপর Own order/finance, Parent brand-presence/settings, Reseller settlement/orders এবং Supplier finance-এর typed interface/model contract মিলিয়ে implementation ঠিক করা। শুধুমাত্র Debug APK build workflow ব্যবহার করতে হবে; unit tests ও lint skip থাকবে।
+
+## 86. Debug APK compile blockers resolved and APK artifact delivered
+
+- **Updated at:** 2026-12-31
+- **Status:** CODE_WRITTEN_NOT_TESTED
+- **Epic / Feature:** Android delivery → Debug APK build; compile blocker remediation
+- **Implemented:**
+  - Own Business shell-এর duplicate/missing header reference সরানো হয়েছে; Own Order Detail Actions interface-এ বিদ্যমান controller capability-গুলোর typed method contract যোগ এবং return/QC/stock-recovery model imports সম্পূর্ণ করা হয়েছে।
+  - Own customer collection repository contract-এ payment channel parameter যোগ করে controller ও Supabase adapter-এর signature এক করা হয়েছে; UI-তে collection channel selector সংযুক্ত হয়েছে।
+  - Own stock-operation Bengali interpolation-এর invalid identifier parsing সংশোধন; dashboard controller থেকে Android Context/resource dependency সরানো এবং resource-using Own dashboard/product/inventory views-এ app R imports যোগ করা হয়েছে।
+  - Parent brand presence profile-কে top-level model এবং scoped settings repository-র member API করা হয়েছে; Settings category localization adapter-এর malformed newline syntax এবং Activity import/rendering সংশোধন করা হয়েছে।
+  - Reseller shell-এর duplicate header, duplicate companion declaration, Locale import এবং malformed activity-result callback syntax সংশোধন করা হয়েছে; order evidence action-এর malformed newline syntax ঠিক করা হয়েছে।
+  - Reseller settlement dispute archive projection-এ model fields যোগ এবং review-queue loading state-এর সঠিক state source ব্যবহার করা হয়েছে।
+  - Supplier drawer-এ authenticated principal resolve করা এবং Supplier finance response errors-এ operation context দেওয়া হয়েছে।
+  - People Management-এর missing common load-more string English ও Bengali resource-এ যোগ করা হয়েছে।
+  - সব সংশোধন সরাসরি `main` branch-এ করা হয়েছে। Build workflow-এ Debug-only dispatch behavior বজায় ছিল।
+- **Changed files:**
+  - `app/src/main/java/com/mmbazaar/admin/OwnBusinessWorkspaceActivity.kt`
+  - `app/src/main/java/com/mmbazaar/admin/ResellerBusinessActivity.kt`
+  - `app/src/main/java/com/mmbazaar/admin/SettingsControlCenterActivity.kt`
+  - `app/src/main/java/com/mmbazaar/admin/SupplierBusinessWorkspaceActivity.kt`
+  - `app/src/main/java/com/mmbazaar/admin/feature/settings/data/SupabaseScopedSettingsRepository.kt`
+  - `app/src/main/java/com/mmbazaar/admin/feature/settings/SettingsCategoryLocalizer.kt`
+  - `app/src/main/java/com/mmbazaar/admin/feature/ownbusiness/dashboard/presentation/OwnDashboardController.kt`
+  - `app/src/main/java/com/mmbazaar/admin/feature/ownbusiness/dashboard/presentation/OwnDashboardView.kt`
+  - `app/src/main/java/com/mmbazaar/admin/feature/ownbusiness/products/presentation/OwnProductCatalogView.kt`
+  - `app/src/main/java/com/mmbazaar/admin/feature/ownbusiness/inventory/presentation/OwnInventoryView.kt`
+  - `app/src/main/java/com/mmbazaar/admin/feature/ownbusiness/finance/domain/OwnExpense.kt`
+  - `app/src/main/java/com/mmbazaar/admin/feature/ownbusiness/orders/data/SupabaseOwnOrderRepository.kt`
+  - `app/src/main/java/com/mmbazaar/admin/feature/ownbusiness/orders/presentation/OwnOrderDetailView.kt`
+  - `app/src/main/java/com/mmbazaar/admin/feature/resellerbusiness/orders/presentation/ResellerOrdersView.kt`
+  - `app/src/main/java/com/mmbazaar/admin/feature/resellerbusiness/settlement/domain/ResellerSettlement.kt`
+  - `app/src/main/java/com/mmbazaar/admin/feature/resellerbusiness/settlement/presentation/ResellerSettlementView.kt`
+  - `app/src/main/java/com/mmbazaar/admin/feature/supplier/data/SupabaseSupplierFinanceRepository.kt`
+  - `app/src/main/res/values/strings.xml`
+  - `app/src/main/res/values-bn/strings.xml`
+  - `docs/AGENT_PROGRESS_AND_HANDOFF_BN.md`
+- **Build result:** GitHub Actions run #780 (`52920301199`) completed with conclusion `success`. `Build APK` and `Upload APK artifact` both succeeded. Unit Tests and Android Lint were explicitly skipped. No test, lint, audit or separate verification job was run.
+- **Build source commit:** `b2ca5b511dc2c7fbf2f0ed075aee2a8b72e4b5d6`
+- **Artifact:** `mmbazaar-final-admin-debug-apk`, artifact ID `18310239790`, ZIP size 5,737,779 bytes, expiry 2027-01-14. Extracted `app-debug.apk` to `/mnt/data/MM_BAZAAR_Admin_Debug.apk` (6,502,784 bytes).
+- **Remaining work:** Debug APK build completed. Full app test/lint/functional verification remains intentionally unperformed. Remaining product roadmap features listed in prior handoffs are still incomplete.
+- **Next task:** Continue the next unfinished Own Business Purchase/Order/Customer/Finance localization and feature-completeness work from the previous roadmap handoff; do not claim whole-app verification from this APK build.
