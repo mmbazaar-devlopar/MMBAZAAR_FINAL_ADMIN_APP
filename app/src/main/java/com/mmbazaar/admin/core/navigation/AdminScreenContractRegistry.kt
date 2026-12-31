@@ -136,6 +136,8 @@ internal object AdminScreenContractRegistry {
                 "template_impact_preview", "template_archive_restore", "paginated_incomplete_product_queue",
                 "bulk_missing_value_repair", "per_product_conflict_reporting", "async_completeness_recompute",
                 "recompute_queue_dashboard", "failed_job_retry", "csv_import_preview",
+                "csv_column_mapping_wizard", "identity_resolution_preview", "ambiguous_identity_conflicts",
+                "category_csv_template_export", "durable_import_resume",
                 "atomic_partial_import", "row_level_import_errors"),
             "OwnBusinessWorkspaceActivity", "own.products.pim.open", "own.products.pim.access"),
         contract("own.inventory.overview", "own.inventory.overview", "own.inventory",
