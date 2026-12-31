@@ -6365,3 +6365,34 @@ Build/test/compile/lint/audit/check/verification/runtime execution নিষি�
 - **Validation:** No build, compile, test, lint, migration execution, database query, audit, check, verification, CI/workflow or runtime execution was performed, as required by CODE ONLY policy.
 - **Known limitations:** Freshness is scoped to the latest accounting state emitted to the Finance view; the existing server-side RPC remains authoritative and must continue enforcing period/account status at mutation time.
 - **Next single task:** Inspect the Own Accounting period lock/reopen RPC and journal read contracts for existing period-close blocker coverage; then implement a read-only, source-backed period-close readiness summary for unposted or pending journals without changing lock/reopen authorization or posting rules.
+
+## 212. Own Accounting period-close readiness and journal blocker disclosure
+
+- **Updated at:** 2027-01-01 (Asia/Dhaka)
+- **Status:** CODE_WRITTEN_NOT_TESTED
+- **Phase/Epic:** P1 — Own Business / Finance / Accounting Period Governance.
+- **Blueprint alignment:** Own-only accounting ownership; read-only source-backed close readiness; pending journal review disclosure; preserve server-side lock/reopen authorization and immutable journal lifecycle.
+- **Implemented in this batch:**
+  - Added an authenticated, read-only period-close readiness RPC scoped to Own Business finance permissions.
+  - The projection returns per-period counts for draft, submitted, approved, rejected, posted and reversed journals, plus the exact close-blocker count and a lock-eligibility indicator.
+  - The blocker definition mirrors the existing server lock RPC: submitted and approved journals block period locking. Draft journals are separately disclosed but are not misrepresented as current server-side blockers.
+  - Added typed Kotlin readiness contracts, authenticated repository mapping and controller loading state.
+  - Added per-period readiness cards to the Accounting Control Center, including blocker counts, status breakdown and read-model timestamp.
+  - No period lock/reopen rule, journal approval/posting behavior, financial balance, or journal mutation path was changed.
+- **Changed files:**
+  - supabase/migrations/20270101070000_own_accounting_period_close_readiness.sql
+  - app/src/main/java/com/mmbazaar/admin/feature/ownbusiness/finance/accounting/domain/OwnAccountingContracts.kt
+  - app/src/main/java/com/mmbazaar/admin/feature/ownbusiness/finance/accounting/data/SupabaseOwnAccountingRepository.kt
+  - app/src/main/java/com/mmbazaar/admin/feature/ownbusiness/finance/accounting/presentation/OwnAccountingController.kt
+  - app/src/main/java/com/mmbazaar/admin/feature/ownbusiness/finance/accounting/presentation/OwnAccountingView.kt
+  - docs/AGENT_PROGRESS_AND_HANDOFF_BN.md
+- **Commit SHAs:**
+  - b59e535910614cd55d6a7994b61fd844fee8e8b0 (read-only readiness RPC and permissions)
+  - e11e5beeee871d091629cece1f12e40e78975baa (domain contract)
+  - 84d0160bad6a35b0b2a462c1b8c8aa83f84a2b80 (repository mapping)
+  - 2109ed6a872dbf5bdaf722548e24625ebe196074 (controller state/loading)
+  - ffa3b94e3cbb73226a523e9c0a1dfdd14b9472c7 (readiness UI)
+  - Progress handoff commit: pending.
+- **Validation:** No build, compile, test, lint, migration execution, database query, audit, check, verification, CI/workflow or runtime execution was performed, as required by CODE ONLY policy.
+- **Known limitations:** The readiness projection is informational and read-only. The existing server-side period-lock RPC remains authoritative and independently rechecks pending journal statuses at mutation time. The UI does not imply that a read-model snapshot guarantees a later lock will succeed.
+- **Next single task:** Continue Own Business P1 accounting governance by inspecting the journal review/posting and period lock lifecycle for a missing immutable close/reopen audit linkage; implement only a source-backed audit/read-model gap without weakening maker-checker, lock authorization or journal posting controls.
