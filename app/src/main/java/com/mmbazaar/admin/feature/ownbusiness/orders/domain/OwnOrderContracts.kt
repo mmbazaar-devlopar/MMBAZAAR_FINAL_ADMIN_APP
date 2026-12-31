@@ -57,6 +57,23 @@ data class OwnOrderOperationEvent(
     val createdAt: String
 )
 
+data class OwnOrderAttachment(
+    val id: String,
+    val orderId: String,
+    val fileName: String,
+    val mimeType: String,
+    val byteSize: Long,
+    val sha256: String,
+    val uploadedBy: String,
+    val uploadedAt: String
+)
+
+data class OwnOrderAttachmentDownload(
+    val fileName: String,
+    val mimeType: String,
+    val bytes: ByteArray
+)
+
 data class OwnOrderBulkOperationRow(
     val rowNumber: Int,
     val orderId: String,
@@ -539,6 +556,9 @@ interface OwnOrderRepository {
     suspend fun fetchOrderSlaQueue(filter: String, offset: Int, limit: Int): List<OwnOrderSlaQueueRow>
     suspend fun previewOrderBulkOperation(orderIds: List<String>, action: String, payload: Map<String, String>): OwnOrderBulkOperationJob
     suspend fun applyOrderBulkOperation(jobId: String): OwnOrderBulkOperationJob
+    suspend fun fetchOrderAttachments(orderId: String): List<OwnOrderAttachment>
+    suspend fun uploadOrderAttachment(orderId: String, fileName: String, mimeType: String, bytes: ByteArray): OwnOrderAttachment
+    suspend fun downloadOrderAttachment(attachmentId: String): OwnOrderAttachmentDownload
 
     suspend fun createManualOrder(request: OwnManualOrderRequest): OwnManualOrderResult {
         throw UnsupportedOperationException("Own manual order intake is unavailable")
