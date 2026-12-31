@@ -5715,3 +5715,25 @@ Build/test/compile/lint/audit/check/verification/runtime execution নিষি�
 - **Blockers:** None recorded.
 - **Next single task:** Ensure newly created Own Reports exports are immediately reflected in the export audit list and selected-export delivery panel, while invalidating only the affected panel's continuation cursor and retaining an accurate stale marker if refresh fails.
 - **Validation:** No build, compile, test, lint, audit, check, verification, CI/workflow or runtime execution was performed.
+
+
+## 187. New export audit and delivery panel synchronization
+
+- **Updated at:** 2027-01-01 (Asia/Dhaka)
+- **Status:** CODE_WRITTEN_NOT_TESTED
+- **Phase/Epic:** Own Business / Reports & Analytics / Export and Delivery Audit UI.
+- **Blueprint alignment:** Master Blueprint Sections 18, 19.12–19.13 and 40.5 — export event lineage, delivery audit linkage and strict selected-export isolation.
+- **Implemented in this batch:**
+  - As soon as the server confirms export creation, the new immutable export audit record is inserted at the top of the currently displayed export history, deduplicated by export ID. This update happens before signed-link creation, so an export remains visible even if download-link preparation fails.
+  - The selected delivery panel is switched to the newly created export, and its previous export rows, cursor and stale marker are cleared.
+  - The new export's delivery history is requested immediately after export creation rather than waiting for a separate manual selection.
+  - Delivery history responses and failures are ignored when their captured export ID no longer matches the currently selected export. An older in-flight request therefore cannot overwrite a newer export's delivery context.
+  - Existing export-history continuation cursor is retained when a new newest audit row is prepended; delivery cursor is always invalidated when the selected export changes.
+- **Changed files:**
+  - app/src/main/java/com/mmbazaar/admin/feature/ownbusiness/reports/presentation/OwnReportsController.kt
+  - docs/AGENT_PROGRESS_AND_HANDOFF_BN.md
+- **Commit SHAs:** 9461079b4ed69870b3bac4af44178f20e9b5bc2d, pending.
+- **UI/UX status:** CODE_WRITTEN_NOT_TESTED. New-export audit visibility and delivery selection synchronization are written; no build, runtime, visual or automated verification was performed.
+- **Blockers:** None recorded.
+- **Next single task:** Add equivalent mutation-safe refresh handling for cleanup history after cleanup acknowledgement/worker activity, including cursor invalidation and clear stale-state messaging without mutating immutable cleanup audit records.
+- **Validation:** No build, compile, test, lint, audit, check, verification, CI/workflow or runtime execution was performed.
