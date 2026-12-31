@@ -6,14 +6,16 @@ import com.mmbazaar.admin.core.auth.SupabaseHttpException
 import com.mmbazaar.admin.feature.ownbusiness.products.domain.OwnProduct
 import com.mmbazaar.admin.feature.ownbusiness.products.domain.OwnProductCategory
 import com.mmbazaar.admin.feature.ownbusiness.products.domain.OwnProductPolicy
-import com.mmbazaar.admin.feature.ownbusiness.products.domain.OwnProductImageUploadResult
 import com.mmbazaar.admin.feature.ownbusiness.products.domain.OwnProductRepository
+import com.mmbazaar.admin.feature.ownbusiness.products.domain.OwnProductVariant
+import com.mmbazaar.admin.feature.ownbusiness.products.domain.OwnProductVariantPolicy
+import com.mmbazaar.admin.feature.ownbusiness.products.domain.OwnProductImageUploadResult
 import org.json.JSONArray
 import java.net.URI
 
 /**
  * Canonical Own catalogue adapter. Reads and writes use narrow role-checked RPCs;
- * the shared Auth gateway owns session tokens/refresh. Inventory/cost fields are excluded.
+ * inventory/cost fields are excluded.
  */
 class SupabaseOwnProductRepository(
     private val gateway: AuthenticatedSupabaseRestGateway,
@@ -96,6 +98,37 @@ class SupabaseOwnProductRepository(
         return OwnProductJsonMapper.toDomain(org.json.JSONObject(response.body))
     }
 
+    override suspend fun fetchVariants(productId: String): List<OwnProductVariant> {
+        require(productId.isNotBlank()) { "Product id is required" }
+        val response = gateway.executeAuthenticated(
+            AuthenticatedSupabaseRequest(
+                method = "POST",
+                pathAndQuery = LIST_OWN_PRODUCT_VARIANTS_RPC_PATH,
+                body = org.json.JSONObject().put("p_product_id", productId).toString()
+            )
+        )
+        requireSuccess(response.statusCode)
+        val rows = JSONArray(response.body)
+        return buildList(rows.length()) {
+            for (index in 0 until rows.length()) {
+                add(OwnProductJsonMapper.variantToDomain(rows.getJSONObject(index)))
+            }
+        }
+    }
+
+    override suspend fun saveVariant(variant: OwnProductVariant): OwnProductVariant {
+        val normalized = OwnProductVariantPolicy.normalize(variant)
+        val response = gateway.executeAuthenticated(
+            AuthenticatedSupabaseRequest(
+                method = "POST",
+                pathAndQuery = SAVE_OWN_PRODUCT_VARIANT_RPC_PATH,
+                body = OwnProductJsonMapper.toVariantSaveRpcPayload(normalized).toString()
+            )
+        )
+        requireSuccess(response.statusCode)
+        return OwnProductJsonMapper.variantToDomain(org.json.JSONObject(response.body))
+    }
+
     override suspend fun uploadProductImage(jpegBytes: ByteArray): OwnProductImageUploadResult {
         require(jpegBytes.isNotEmpty() && jpegBytes.size <= MAX_JPEG_BYTES) {
             "ছবির আকার ৫ MB-এর মধ্যে হতে হবে।"
@@ -175,6 +208,8 @@ class SupabaseOwnProductRepository(
         const val OWN_PRODUCTS_RPC_PATH = "/rest/v1/rpc/admin_get_own_products"
         const val SAVE_OWN_PRODUCT_RPC_PATH = "/rest/v1/rpc/admin_save_own_product"
         const val SET_OWN_PRODUCT_ACTIVE_RPC_PATH = "/rest/v1/rpc/admin_set_own_product_active"
+        const val LIST_OWN_PRODUCT_VARIANTS_RPC_PATH = "/rest/v1/rpc/admin_list_own_product_variants"
+        const val SAVE_OWN_PRODUCT_VARIANT_RPC_PATH = "/rest/v1/rpc/admin_save_own_product_variant"
         const val CATEGORY_PATH = "/rest/v1/categories"
         const val PAGE_SIZE = 500
         const val MAX_JPEG_BYTES = 5 * 1024 * 1024
