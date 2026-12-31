@@ -217,6 +217,24 @@ class OwnCustomerView(
             card.addView(label(template.body, 12f, MUTED))
             crmPanel.addView(card, spaced())
         }
+        state.responseTemplateQueue.forEach { template ->
+            val card = card()
+            card.addView(label("${template.code} • ${template.title} • ${template.locale} • ${template.status}", 14f, INK, true))
+            card.addView(label(template.body, 12f, MUTED))
+            if (template.status == "draft") {
+                card.addView(button("Template approve") {
+                    showReasonDialog("Approve response template") {
+                        actions.reviewResponseTemplate(template.id, true, it)
+                    }
+                }, spaced())
+                card.addView(button("Template reject") {
+                    showReasonDialog("Reject response template") {
+                        actions.reviewResponseTemplate(template.id, false, it)
+                    }
+                }, spaced())
+            }
+            crmPanel.addView(card, spaced())
+        }
         more.isEnabled = state.hasMore && !state.loading && !state.permissionDenied
         more.visibility = if (state.hasMore) VISIBLE else GONE
     }
