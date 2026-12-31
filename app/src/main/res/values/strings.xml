@@ -620,4 +620,23 @@
     <string name="own_inventory_quantity_hint">Quantity (+ add / - subtract)</string>
     <string name="own_inventory_reason_hint">Adjustment reason</string>
     <string name="own_inventory_adjustment_title">%1$s • Stock adjustment</string>
+
+    <string name="own_product_load_failed">Products could not be loaded.</string>
+    <string name="own_product_image_upload_failed">Product image could not be uploaded.</string>
+    <string name="own_product_image_upload_succeeded">Product image uploaded.</string>
+    <string name="own_product_invalid_prices">Selling price and previous price must be valid numbers.</string>
+    <string name="own_product_invalid_data">Product information is invalid.</string>
+    <string name="own_product_save_failed">Product could not be saved.</string>
+    <string name="own_product_save_succeeded">Product information saved.</string>
+    <string name="own_product_activated">Product activated.</string>
+    <string name="own_product_deactivated">Product deactivated.</string>
+    <string name="own_product_status_change_failed">Product status could not be changed.</string>
+    <string name="own_inventory_movement_load_failed">Inventory movement history could not be loaded.</string>
+    <string name="own_inventory_load_failed">Inventory could not be loaded.</string>
+    <string name="own_inventory_load_more_failed">More inventory movements could not be loaded.</string>
+    <string name="own_inventory_adjustment_input_required">Enter a stock quantity change and a reason.</string>
+    <string name="own_inventory_adjustment_invalid">The stock adjustment is invalid.</string>
+    <string name="own_inventory_adjustment_saved">Stock adjustment was saved. Refresh to view the updated stock.</string>
+    <string name="own_inventory_adjustment_outcome_unknown">The stock adjustment outcome is unknown. Refresh and check stock before submitting again.</string>
+    <string name="own_inventory_adjustment_failed">Stock adjustment could not be completed.</string>
 </resources>
