@@ -27,6 +27,7 @@ class OwnProductPimView(
         fun onSaveValues(values: Map<String, String>)
         fun onSaveMedia(value: OwnProductMedia)
         fun onUploadAsset(mediaId: String)
+        fun onOpenAsset(assetId: String)
     }
 
     private val content = LinearLayout(context).apply {
@@ -133,6 +134,15 @@ class OwnProductPimView(
         }
         if (snapshot.definitions.isEmpty()) values.addView(label("Attribute তৈরি হওয়ার পর এখানে product-specific value field দেখা যাবে।", 13f, AdminDesignTokens.light.textSecondary))
 
+        content.addView(sectionTitle("Media security scan history"), spaced())
+        if (snapshot.scanEvents.isEmpty()) {
+            content.addView(label("এখনো কোনো scanner event নেই।", 12f, AdminDesignTokens.light.textTertiary), spaced())
+        } else snapshot.scanEvents.take(40).forEach { event ->
+            content.addView(label(
+                "${event.verdict.uppercase()} • ${event.scannerProvider} • ${event.occurredAt.replace("T", " ").take(19)}${event.detailCode?.let { " • $it" } ?: ""}",
+                12f, if (event.verdict == "clean") AdminDesignTokens.Status.success else AdminDesignTokens.light.textSecondary
+            ), spaced())
+        }
         if (snapshot.media.isEmpty()) {
             mediaList.addView(label("কোনো media metadata নেই। HTTPS source ও usage rights দিয়ে শুরু করুন।", 13f, AdminDesignTokens.light.textSecondary))
         } else snapshot.media.forEach { media ->
@@ -153,6 +163,11 @@ class OwnProductPimView(
                     "${asset.fileName} • ${asset.mimeType} • ${asset.byteSize / 1024} KB • Scan: ${asset.scanStatus}",
                     12f, if (asset.scanStatus == "clean") AdminDesignTokens.Status.success else AdminDesignTokens.light.textSecondary
                 ))
+                if (asset.scanStatus == "clean" && media.active) {
+                    card.addView(button("নিরাপদ preview / download") { actions.onOpenAsset(asset.id) }, spaced())
+                } else {
+                    card.addView(label("Scan clean না হওয়া পর্যন্ত file access বন্ধ।", 11f, AdminDesignTokens.light.textTertiary))
+                }
             }
             card.addView(button("Private binary file upload") { actions.onUploadAsset(media.id) }, spaced())
             card.addView(button("Media metadata সম্পাদনা") {
