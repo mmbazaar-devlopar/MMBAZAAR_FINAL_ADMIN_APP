@@ -65,7 +65,7 @@ using (
 
 create or replace function private.admin_get_own_reports_export_payload(p_export_id uuid)
 returns jsonb language plpgsql stable security definer
-set search_path=pg_catalog,public,private,pg_temp
+set search_path=pg_catalog,public,private,extensions,pg_temp
 as $$
 declare v private.own_reports_export_events%rowtype;
 begin
