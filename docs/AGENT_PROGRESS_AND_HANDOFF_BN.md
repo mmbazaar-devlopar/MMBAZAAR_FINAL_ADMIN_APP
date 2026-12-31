@@ -3652,3 +3652,36 @@ Build/test/compile/lint/audit/check/verification/runtime execution নিষি�
 - **Blockers / approvals:** None. No product, variant, stock, order or finance record was changed. No Supabase migration was executed.
 - **Next single task:** Implement the Own PIM CSV mapping wizard end-to-end: parse arbitrary unique headers, map each header to one supported Own identity field or category attribute, preview identity resolution and row-level conflicts, then create/resume the existing durable import job only from reviewed mappings. Add category-specific template export. Do not run build/test/check/audit/verification.
 - **Validation:** No build, compile, test, lint, audit, check, verification, CI/workflow or runtime execution was performed. Status remains CODE_WRITTEN_NOT_TESTED.
+
+
+## 118. Own PIM CSV mapping wizard, identity preview ও category template export
+
+- **Updated at:** 2026-12-31 17:22 +06:00 (Asia/Dhaka)
+- **Status:** CODE_WRITTEN_NOT_TESTED
+- **Phase/Epic:** Own Business only — PIM / durable CSV import mapping and identity resolution.
+- **Blueprint alignment:** Own product attribute governance, variant SKU/barcode registry, category-specific PIM and durable import workflow.
+- **Implemented in this batch:**
+  - CSV reader now accepts arbitrary unique headers rather than requiring the first column to be `product_id`; existing byte, cell, row and column bounds remain.
+  - Added a user-reviewed mapping surface for each CSV column. Columns can be skipped, mapped to Own product ID, variant ID, SKU/barcode identifiers, or an existing category attribute.
+  - Added safe initial mapping suggestions for canonical identifier headers and exact category attribute keys; user confirmation remains required before preview/job creation.
+  - Controller now stages parsed rows, headers and mapping choices, then resolves product identity in bounded 100-row requests through the Own-only resolver.
+  - Multiple supplied identifiers are resolved together; ambiguous, conflicting and unmatched rows remain visible in the identity preview and are not silently assigned to a product.
+  - Attribute columns are converted through the existing category definition/type contract and passed to the existing durable import preview/job workflow.
+  - Fixed durable job payload encoding so job creation can carry the existing 1,000-row limit while direct preview/apply calls remain bounded to 100 rows.
+  - Added category-specific CSV template export with product ID, variant ID, variant SKU, variant barcode and current category attribute keys.
+  - Registered mapping, identity preview, conflict review and template export capabilities in the Own PIM screen contract.
+  - Preserved the existing durable checkpoint, atomic/partial apply and cancel/resume workflow.
+- **Changed/created files:**
+  - `app/src/main/java/com/mmbazaar/admin/feature/ownbusiness/products/data/OwnProductPimCsvReader.kt`
+  - `app/src/main/java/com/mmbazaar/admin/feature/ownbusiness/products/data/SupabaseOwnProductRepository.kt`
+  - `app/src/main/java/com/mmbazaar/admin/feature/ownbusiness/products/presentation/OwnProductPimController.kt`
+  - `app/src/main/java/com/mmbazaar/admin/feature/ownbusiness/products/presentation/OwnProductPimView.kt`
+  - `app/src/main/java/com/mmbazaar/admin/OwnBusinessWorkspaceActivity.kt`
+  - `app/src/main/java/com/mmbazaar/admin/core/navigation/AdminScreenContractRegistry.kt`
+  - `docs/AGENT_PROGRESS_AND_HANDOFF_BN.md`
+- **Commits:** `7c94d6bad77981d3a97e39d993713ef67c54fcf9`, `db80201466e2ba83a22fc959e31794b3d33d48ed`, `88298e5eed1653a28e4b12c6d0047aec7f75d3da`, `7e221b174566b23e5061b8cccfbd901ee10aafcc`, `3d268aa8324d3a3c924b6dceb1f1505859d33832`, `dbc1c1199d806bb89b1ccc5cb132da3455f47764`, `63f5fbaef0c97ac84ce696ce65485f3161a9e2f8`, `49cdc6d3a0eceb35cd79db86f1166bec34922fc2`, `edcd63f57115087681a34e75c685bb37ff01d1be`, `1b3d92e45f50a2245909fe8fb46f1a3d8f4dcb50`, `0915deca4ac8edef49f60ca1905c3c0b4372266b`
+- **UI/UX status:** PARTIAL_UI_UX. Mapping controls, identity status summary, row-level non-match details and template export entry/action are connected. Durable job history currently retains product resolution outcome through job row validation status, but the original identifier candidates and detailed identity match evidence are not persisted as a dedicated immutable mapping snapshot.
+- **Remaining work:** Add durable import mapping snapshot and identity evidence to job history; provide row-level correction for ambiguous/conflicting/not-found rows before apply; export import result/error report; add explicit compensation workflow for already committed partial batches and import retention policy. SKU/variant match resolution does not change variant or product records.
+- **Blockers / approvals:** None for current implementation. No production import, database migration, storage write or worker execution was performed. Existing import job remains Own-only and creator-scoped.
+- **Next single task:** Implement durable CSV mapping snapshot and identity-evidence history, including row-level correction/re-resolution for ambiguous, conflicting and unmatched rows before the durable import job can be applied. Keep already committed partial batches immutable and do not invent automatic rollback. Do not run build/test/check/audit/verification.
+- **Validation:** No build, compile, test, lint, audit, check, verification, CI/workflow or runtime execution was performed. Status remains CODE_WRITTEN_NOT_TESTED.
