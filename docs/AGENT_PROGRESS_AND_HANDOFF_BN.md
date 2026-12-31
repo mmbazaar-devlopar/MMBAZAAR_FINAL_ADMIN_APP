@@ -2124,3 +2124,22 @@ Blueprint-এ থাকা অন্য feature-ও বাধ্যতামূ�
 - **Commit SHA:** pending
 - **Validation:** CODE ONLY. No build, compile, test, lint, static analysis, migration execution, database check, runtime check, audit or verification was run.
 - **Next task:** Apply the saved Parent brand presence links to the Parent Admin app's public-facing contact/share affordances where those destinations are relevant, without injecting them into Own/Supplier/Reseller business records or claiming provider API integration. Then continue the next Blueprint gap with a coherent backend/domain/UI batch.
+
+
+## 70. Brand Presence settings share preview ও per-channel copy actions
+
+- **Updated at:** 2026-12-31
+- **Status:** CODE_WRITTEN_NOT_TESTED
+- **Implemented:**
+  - Added a share-ready preview assembled from the currently loaded Parent brand profile, not from hardcoded values.
+  - Added a per-channel Copy link action for Website, TikTok, Facebook Page and YouTube using Android ClipboardManager.
+  - Added a native Android share chooser with all four current official destinations and a clear MM BAZAAR subject.
+  - Copy actions reject non-HTTPS or hostless values before placing content on the clipboard.
+  - Existing MANAGE_SETTINGS visibility boundary, server-side URL allowlist, versioned source of truth and Parent-only ownership remain unchanged.
+- **Changed files:**
+  - app/src/main/java/com/mmbazaar/admin/SettingsControlCenterActivity.kt
+  - docs/MM_BAZAAR_MASTER_BLUEPRINT_BN.md
+  - docs/AGENT_PROGRESS_AND_HANDOFF_BN.md
+- **Commit SHA:** `bbb1eefa431729220cbfdc19efcc9df9ec5a705e`
+- **Validation:** CODE ONLY per PROJECT_GUIDE.md. No build, compile, test, lint, static analysis, migration execution, database check, runtime check, audit or verification was run.
+- **Next task:** Continue the next unblocked Parent Admin brand-presence enhancement by adding a stable app-level branded entry point that opens the official channels panel, without changing sign-in/security flows or business-app navigation. Use the authenticated brand profile and existing Parent permission boundary.

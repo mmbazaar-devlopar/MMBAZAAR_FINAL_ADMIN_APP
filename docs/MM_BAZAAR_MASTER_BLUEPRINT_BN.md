@@ -4128,3 +4128,8 @@ MM BAZAAR-এর owner-provided public brand destinations Parent Admin-এর Br
 এই profile Parent Admin-এর brand identity configuration। Own Business, Supplier Business ও Reseller Business-এর operational settings, catalogue, customer/order records বা ledger-এ এই data copy/merge করা যাবে না। Authorized Parent Admin `MANAGE_SETTINGS` permission দিয়ে URL update করতে পারবেন। Server-side HTTPS host/path allowlist, optimistic version check, idempotent write এবং immutable before/after audit event বাধ্যতামূলক।
 
 Admin App-এ saved destination tap করলে external browser বা compatible official app-এ public page খোলা যাবে। এটি শুধু public-link management/quick access; TikTok/Facebook/YouTube OAuth sign-in, content publishing, inbox, analytics, webhook বা account-management API integration নয়। এসব provider capability পরে যোগ করতে হলে provider-approved OAuth scopes, secure token storage, consent, revocation ও server-side secret management-এর পৃথক contract লাগবে।
+
+
+## 43. Brand Presence settings-এর share preview ও copy actions
+
+Brand Presence settings page-এ current saved Parent profile থেকে generated share preview থাকবে। প্রতিটি channel card থেকে HTTPS-only URL clipboard-এ copy করা যাবে এবং একটি native Android share chooser চারটি বর্তমান official URL একসঙ্গে share করতে পারবে। Preview, copy ও share action-এর source হবে authenticated repository থেকে load করা current profile; duplicate hardcoded URLs রাখা যাবে না। Existing Parent-only `MANAGE_SETTINGS` boundary এবং server-side URL allowlist অপরিবর্তিত থাকবে।
