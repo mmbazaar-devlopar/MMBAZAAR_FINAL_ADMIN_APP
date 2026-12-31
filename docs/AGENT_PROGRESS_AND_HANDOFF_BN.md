@@ -5433,3 +5433,27 @@ Build/test/compile/lint/audit/check/verification/runtime execution নিষি�
 - **Blockers:** None.
 - **Next single task:** Add alert-list presentation states for filter-specific empty results, loading, recoverable failure and acknowledgement-in-progress with actionable retry/refresh copy; keep acknowledgement and alert history append-only.
 - **Validation:** No build, compile, test, lint, audit, check, verification, CI/workflow or runtime execution was performed.
+
+ 
+## 176. Own Reports cleanup alert list state handling
+ 
+- **Updated at:** 2026-12-31 23:52 +06:00 (Asia/Dhaka)
+- **Status:** CODE_WRITTEN_NOT_TESTED
+- **Phase/Epic:** Own Business / Reports & Analytics / Cleanup Alert Triage UI.
+- **Implemented in this batch:**
+  - Added filter-aware loading copy that identifies the active acknowledgement and severity scope.
+  - Added filter-specific empty-state copy rather than showing a generic empty message for every filter combination.
+  - Added an explicit retry action when alert retrieval fails; retry reuses the current controller filter state and existing server-side filtered RPC.
+  - Kept acknowledgement-in-progress feedback and duplicate-action disabling on alert acknowledgement controls.
+  - Added matching English and Bengali resources.
+  - Preserved server-derived alert data, append-only acknowledgement events and immutable alert history.
+- **Changed files:**
+  - `app/src/main/java/com/mmbazaar/admin/feature/ownbusiness/reports/presentation/OwnReportsView.kt`
+  - `app/src/main/res/values/strings.xml`
+  - `app/src/main/res/values-bn/strings.xml`
+  - `docs/AGENT_PROGRESS_AND_HANDOFF_BN.md`
+- **Commit SHAs:** pending
+- **UI/UX status:** PARTIAL_UI_UX. Cleanup alert list loading, filtered empty, retry and acknowledgement progress states are implemented; broader Own Reports state and responsive/accessibility work remains.
+- **Blockers:** None.
+- **Next single task:** Improve cleanup alert acknowledgement interaction with inline field label, character counter, retained dialog input on validation failure and explicit success/failure feedback; keep append-only server acknowledgement semantics and idempotency.
+- **Validation:** No build, compile, test, lint, audit, check, verification, CI/workflow or runtime execution was performed.
