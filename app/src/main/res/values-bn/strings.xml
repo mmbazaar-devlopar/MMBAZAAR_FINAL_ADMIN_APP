@@ -660,4 +660,31 @@
     <string name="own_inventory_variant_active">সক্রিয়</string>
     <string name="own_inventory_variant_inactive">নিষ্ক্রিয়</string>
 
+
+    <string name="own_finance_cash_in_button">ক্যাশ ইন</string>
+    <string name="own_finance_cash_out_button">ক্যাশ আউট</string>
+    <string name="own_finance_cash_in_title">ক্যাশ ইন রেকর্ড করুন</string>
+    <string name="own_finance_cash_out_title">ক্যাশ আউট রেকর্ড করুন</string>
+    <string name="own_finance_cash_amount_hint">পরিমাণ</string>
+    <string name="own_finance_cash_reason_hint">কারণ (৩–৫০০ অক্ষর)</string>
+    <string name="own_finance_cash_movement_message">শুধু খোলা ফিজিক্যাল ক্যাশ ড্রয়ারের ম্যানুয়াল মুভমেন্ট। ব্যাংক/মোবাইল/কার্ডের রসিদ এখানে যোগ হবে না।</string>
+    <string name="own_finance_statement_retry_button">একই CSV দিয়ে আবার চেষ্টা করুন</string>
+    <string name="own_orders_delivery_exception_title">ডেলিভারি ব্যতিক্রম কিউ</string>
+    <string name="own_orders_delivery_exception_search_hint">অর্ডার ID, ক্যারিয়ার, ট্র্যাকিং রেফারেন্স বা নোট</string>
+    <string name="own_orders_delivery_exception_search_button">ডেলিভারি ব্যতিক্রম খুঁজুন</string>
+    <string name="own_orders_delivery_exception_loading">ডেলিভারি ব্যতিক্রম কিউ লোড হচ্ছে…</string>
+    <string name="own_orders_delivery_exception_empty">কোনো ডেলিভারি ব্যতিক্রম পাওয়া যায়নি।</string>
+    <string name="own_orders_delivery_exception_item_title">অর্ডার %1$s • %2$s</string>
+    <string name="own_orders_delivery_exception_item_details">%1$s • %2$s\nচেষ্টা: %3$d • %4$s\nPOD সংযুক্তি: %5$s\n%6$s</string>
+    <string name="own_orders_delivery_exception_open">অর্ডার বিস্তারিত খুলুন</string>
+    <string name="own_orders_delivery_exception_load_more">আরও ডেলিভারি ব্যতিক্রম দেখুন</string>
+    <string name="own_order_pod_evidence_title">ব্যক্তিগত POD প্রমাণ সংযুক্তি</string>
+    <string name="own_order_pod_evidence_loading">প্রমাণের তথ্য লোড হচ্ছে…</string>
+    <string name="own_order_pod_evidence_empty">এই অর্ডারে কোনো ব্যক্তিগত প্রমাণ সংযুক্ত নেই। ডেলিভারি নিশ্চিত করার আগে অর্ডারের প্রমাণ আপলোড করুন।</string>
+    <string name="own_order_pod_evidence_item_format">%1$s • %2$s • %3$d bytes\nসংযুক্তি ID: %4$s</string>
+    <string name="own_order_pod_evidence_select">POD প্রমাণ হিসেবে ব্যবহার করুন</string>
+    <string name="own_order_pod_evidence_selected">POD প্রমাণ হিসেবে নির্বাচিত</string>
+    <string name="own_order_pod_evidence_input_hint">আপলোড করা অর্ডার প্রমাণের সংযুক্তি ID (Delivered-এর জন্য আবশ্যক)</string>
+    <string name="own_order_pod_evidence_dialog_message">Delivered নিশ্চিত করতে এই অর্ডারের ব্যক্তিগত আপলোড করা প্রমাণ সংযুক্তি আবশ্যক। Evidence section থেকে একটি সংযুক্তি নির্বাচন করুন। Failed attempt ও return-to-origin কখনো Delivered হিসেবে গণ্য হবে না।</string>
+
 </resources>
