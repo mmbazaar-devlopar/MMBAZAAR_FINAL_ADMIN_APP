@@ -101,7 +101,9 @@ data class OwnOrderBulkOperationJob(
     val appliedRows: Int,
     val blockedRows: Int,
     val failedRows: Int,
-    val rows: List<OwnOrderBulkOperationRow>
+    val rows: List<OwnOrderBulkOperationRow>,
+    val createdAt: String = "",
+    val completedAt: String? = null
 )
 
 data class OwnOrderSlaEvent(
@@ -570,6 +572,8 @@ interface OwnOrderRepository {
     suspend fun fetchOrderSlaQueue(filter: String, offset: Int, limit: Int): List<OwnOrderSlaQueueRow>
     suspend fun previewOrderBulkOperation(orderIds: List<String>, action: String, payload: Map<String, String>): OwnOrderBulkOperationJob
     suspend fun applyOrderBulkOperation(jobId: String): OwnOrderBulkOperationJob
+    suspend fun fetchOrderBulkOperationHistory(limit: Int): List<OwnOrderBulkOperationJob>
+    suspend fun exportOrderBulkOperationCsv(jobId: String): String
     suspend fun fetchOrderAttachments(orderId: String): List<OwnOrderAttachment>
     suspend fun uploadOrderAttachment(orderId: String, fileName: String, mimeType: String, bytes: ByteArray): OwnOrderAttachment
     suspend fun downloadOrderAttachment(attachmentId: String): OwnOrderAttachmentDownload
