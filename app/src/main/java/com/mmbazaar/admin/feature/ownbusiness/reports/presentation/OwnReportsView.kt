@@ -98,6 +98,28 @@ class OwnReportsView(
         metric(context.getString(R.string.own_reports_inventory_products, snapshot.inventoryProductCount))
         metric(context.getString(R.string.own_reports_stock_units, snapshot.stockUnits))
         metric(context.getString(R.string.own_reports_stock_value, money.format(snapshot.stockValue)))
+        metric(context.getString(R.string.own_reports_inventory_movement_count, snapshot.inventoryMovementCount))
+        metric(context.getString(R.string.own_reports_inventory_movement_units, snapshot.inventoryMovementUnits))
+
+        body.addView(text(context.getString(R.string.own_reports_movement_types), 17f, true), spaced())
+        snapshot.inventoryMovementTypeCounts.toSortedMap().forEach { (type, count) ->
+            body.addView(text(context.getString(R.string.own_reports_status_row, type.replace('_', ' '), count), 13f), spaced(2))
+        }
+
+        body.addView(text(context.getString(R.string.own_reports_support_title), 17f, true), spaced())
+        metric(context.getString(R.string.own_reports_support_count, snapshot.supportTicketCount))
+        metric(context.getString(R.string.own_reports_support_open, snapshot.openSupportTicketCount))
+        metric(context.getString(R.string.own_reports_support_resolved, snapshot.resolvedSupportTicketCount))
+        metric(context.getString(R.string.own_reports_support_overdue, snapshot.overdueSupportTicketCount))
+
+        body.addView(text(context.getString(R.string.own_reports_feedback_title), 17f, true), spaced())
+        metric(context.getString(R.string.own_reports_feedback_count, snapshot.feedbackCount))
+        metric(context.getString(R.string.own_reports_feedback_approved, snapshot.approvedFeedbackCount))
+        metric(context.getString(R.string.own_reports_feedback_pending, snapshot.pendingFeedbackCount))
+        body.addView(text(
+            snapshot.averageApprovedRating?.let { context.getString(R.string.own_reports_feedback_average, it.toPlainString()) }
+                ?: context.getString(R.string.own_reports_feedback_no_rating), 12f
+        ), spaced())
 
         body.addView(text(context.getString(R.string.own_reports_status_breakdown), 17f, true), spaced())
         if (snapshot.orderStatusCounts.isEmpty()) {
@@ -113,7 +135,10 @@ class OwnReportsView(
                 snapshot.loadedOrderRows,
                 snapshot.loadedExpenseRows,
                 snapshot.loadedCollectionRows,
-                snapshot.loadedDeliveryExpenseRows
+                snapshot.loadedDeliveryExpenseRows,
+                snapshot.loadedInventoryMovementRows,
+                snapshot.loadedSupportTicketRows,
+                snapshot.loadedFeedbackRows
             ), 11f
         ), spaced())
         if (snapshot.truncatedSources.isNotEmpty()) {
@@ -161,6 +186,9 @@ class OwnReportsView(
         "expenses" -> context.getString(R.string.own_reports_source_expenses)
         "collections" -> context.getString(R.string.own_reports_source_collections)
         "delivery_expenses" -> context.getString(R.string.own_reports_source_delivery)
+        "inventory_movements" -> context.getString(R.string.own_reports_source_movements)
+        "support_tickets" -> context.getString(R.string.own_reports_source_tickets)
+        "feedback" -> context.getString(R.string.own_reports_source_feedback)
         else -> value
     }
 
