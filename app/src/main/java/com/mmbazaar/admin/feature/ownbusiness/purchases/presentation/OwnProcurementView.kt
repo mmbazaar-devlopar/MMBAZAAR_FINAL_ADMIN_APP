@@ -13,9 +13,7 @@ import android.widget.ScrollView
 import android.widget.TextView
 import com.mmbazaar.admin.core.design.AdminDesignTokens
 import com.mmbazaar.admin.feature.ownbusiness.products.domain.OwnProduct
-import com.mmbazaar.admin.feature.ownbusiness.purchases.domain.OwnProcurementVendorDraft
-import com.mmbazaar.admin.feature.ownbusiness.purchases.domain.OwnProcurementLineInput
-import com.mmbazaar.admin.feature.ownbusiness.purchases.domain.OwnProcurementRequisitionInput
+import com.mmbazaar.admin.feature.ownbusiness.purchases.domain.*
 import java.math.BigDecimal
 
 /** Own-only procurement workspace. All writes are routed through the authenticated procurement controller. */
@@ -27,6 +25,17 @@ class OwnProcurementView(
         fun reload()
         fun saveVendor(draft: OwnProcurementVendorDraft)
         fun createRequisition(input: OwnProcurementRequisitionInput)
+        fun openRequisition(id: String)
+        fun createRfq(input: OwnProcurementRfqDraft)
+        fun reviewRequisition(id: String, approved: Boolean, lines: List<OwnProcurementLineInput>, note: String)
+        fun openRfq(id: String)
+        fun awardQuotation(quotationId: String, notes: String)
+        fun openPurchaseOrder(id: String)
+        fun receivePurchaseOrder(id: String, lines: List<OwnProcurementReceiptLineInput>, reference: String, note: String)
+        fun openGoodsReceipt(id: String)
+        fun inspectReceipt(id: String, lines: List<OwnProcurementInspectionLineInput>, note: String)
+        fun openInvoice(id: String)
+        fun reviewInvoice(id: String, approve: Boolean, reason: String)
         fun backToPurchases()
     }
 
@@ -76,15 +85,11 @@ class OwnProcurementView(
             metric("Pending requisitions", overview.pendingRequisitionCount.toString())
             metric("Open purchase orders", overview.openPurchaseOrderCount.toString())
             metric("Pending inspections", overview.pendingInspectionCount.toString())
-            sectionRows(metrics, "Recent requisitions", overview.recentRequisitions.map {
-                "${it.reference} • ${it.status.uppercase()} • ${it.description}"
-            })
-            sectionRows(metrics, "Recent purchase orders", overview.recentPurchaseOrders.map {
-                "${it.reference} • ${it.status.uppercase()} • ${it.description} • ৳ ${it.amount.toPlainString()}"
-            })
-            sectionRows(metrics, "Recent goods receipts", overview.recentReceipts.map {
-                "${it.reference} • ${it.status.uppercase()} • PO ${it.description}"
-            })
+            sectionRows(metrics, "Recent requisitions", overview.recentRequisitions, "বিস্তারিত") { actions.openRequisition(it) }
+            sectionRows(metrics, "Recent RFQs", overview.recentRfqs, "Quotation comparison") { actions.openRfq(it) }
+            sectionRows(metrics, "Recent purchase orders", overview.recentPurchaseOrders, "Receive goods") { actions.openPurchaseOrder(it) }
+            sectionRows(metrics, "Recent goods receipts", overview.recentReceipts, "Inspection") { actions.openGoodsReceipt(it) }
+            sectionRows(metrics, "Recent supplier invoices", overview.recentInvoices, "Review invoice") { actions.openInvoice(it) }
         } else if (!state.loading) {
             metrics.addView(label("কোনো procurement overview পাওয়া যায়নি।", 13f, MUTED))
         }
@@ -180,10 +185,29 @@ class OwnProcurementView(
             }.show()
     }
 
-    private fun sectionRows(parent: LinearLayout, title: String, rows: List<String>) {
+    private fun sectionRows(
+        parent: LinearLayout,
+        title: String,
+        rows: List<OwnProcurementSummaryRow>,
+        actionLabel: String,
+        onOpen: (String) -> Unit
+    ) {
         parent.addView(label(title, 14f, INK, true), spaced())
-        if (rows.isEmpty()) parent.addView(label("কোনো রেকর্ড নেই।", 12f, MUTED))
-        else rows.forEach { parent.addView(label(it, 12f, MUTED), spaced()) }
+        if (rows.isEmpty()) {
+            parent.addView(label("কোনো রেকর্ড নেই।", 12f, MUTED))
+            return
+        }
+        rows.forEach { row ->
+            val item = card()
+            item.addView(label(
+                "${row.reference} • ${row.status.uppercase()}",
+                13f, INK, true
+            ))
+            if (row.description.isNotBlank()) item.addView(label(row.description, 11f, MUTED))
+            if (row.amount > BigDecimal.ZERO) item.addView(label("৳ ${row.amount.toPlainString()}", 12f, MUTED))
+            item.addView(button(actionLabel) { onOpen(row.id) })
+            parent.addView(item, spaced())
+        }
     }
 
     private fun metric(title: String, value: String) {
