@@ -218,8 +218,8 @@ class OwnProductPimController(
         val productId = mutableState.value.productId ?: return
         scope.launch {
             var nextOffset = if (mode == "partial") mutableState.value.csvNextOffset else 0
-            var saved = mutableState.value.csvApplyResult?.savedCount ?: 0
-            var failed = mutableState.value.csvApplyResult?.failedCount ?: 0
+            var saved = if (mode == "partial") mutableState.value.csvApplyResult?.savedCount ?: 0 else 0
+            var failed = if (mode == "partial") mutableState.value.csvApplyResult?.failedCount ?: 0 else 0
             val appliedRows = mutableListOf<com.mmbazaar.admin.feature.ownbusiness.products.domain.OwnProductPimImportApplyRow>()
             if (mode == "partial" && nextOffset > 0) {
                 appliedRows += mutableState.value.csvApplyResult?.rows.orEmpty()
