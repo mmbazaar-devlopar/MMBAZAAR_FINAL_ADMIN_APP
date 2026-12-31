@@ -2203,4 +2203,6 @@ SLA: %5$s • Escalation L%6$d • সংস্করণ %7$d
     <string name="own_reports_export_history_refreshing">এক্সপোর্ট হিস্ট্রি রিফ্রেশ হচ্ছে। নতুন snapshot না আসা পর্যন্ত আগের audit তথ্য দেখা যাবে।</string>
     <string name="own_reports_delivery_history_refreshing">এই এক্সপোর্টের ডেলিভারি হিস্ট্রি রিফ্রেশ হচ্ছে। আপডেট চলাকালে আগের তথ্য দেখা যাবে।</string>
     <string name="own_reports_cleanup_history_refreshing">ক্লিনআপ হিস্ট্রি রিফ্রেশ হচ্ছে। নতুন snapshot না আসা পর্যন্ত আগের audit তথ্য দেখা যাবে।</string>
+
+    <string name="own_reports_history_limit_notice">সর্বশেষ ৫০টি রেকর্ড দেখানো হচ্ছে। আরও পুরোনো হিস্ট্রি থাকতে পারে; এই স্ক্রিনে এখনো পেজ ধরে সেগুলো দেখার ব্যবস্থা নেই।</string>
 </resources>
