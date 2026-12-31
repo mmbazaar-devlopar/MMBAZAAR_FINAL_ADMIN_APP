@@ -5760,3 +5760,25 @@ Build/test/compile/lint/audit/check/verification/runtime execution নিষি�
 - **Blockers:** None recorded.
 - **Next single task:** Continue Own Reports cleanup operational consistency by making selected cleanup-run detail requests identity-safe, so an older in-flight run detail response cannot replace a more recently selected run, and ensure loading/error state remains scoped to the selected run.
 - **Validation:** No build, compile, test, lint, audit, check, verification, CI/workflow or runtime execution was performed.
+
+
+## 189. Selected cleanup-run detail request isolation
+
+- **Updated at:** 2027-01-01 (Asia/Dhaka)
+- **Status:** CODE_WRITTEN_NOT_TESTED
+- **Phase/Epic:** Own Business / Reports & Analytics / Cleanup Run Audit Detail.
+- **Blueprint alignment:** Master Blueprint Sections 18, 19.12–19.13 and 40.5 — immutable run detail, explicit selection context, truthful asynchronous loading/error states.
+- **Implemented in this batch:**
+  - Added an explicit selected cleanup-run ID to presentation state.
+  - Replaced the global loading guard with a monotonically increasing request generation, allowing the user to select a different run while an earlier detail request is still in flight.
+  - A response is applied only when both its request generation and selected run ID still match the active selection.
+  - Superseded success, failure and cancellation responses cannot replace the selected run or clear the newer request's loading state.
+  - Selecting a new run clears the previous detail and error while presenting loading state for the newly selected run.
+- **Changed files:**
+  - app/src/main/java/com/mmbazaar/admin/feature/ownbusiness/reports/presentation/OwnReportsController.kt
+  - docs/AGENT_PROGRESS_AND_HANDOFF_BN.md
+- **Commit SHAs:** b35b8454a242e5da7ad8d6edf09c02b740abebac (controller); progress handoff commit pending.
+- **UI/UX status:** CODE_WRITTEN_NOT_TESTED. Existing cleanup-run loading/error/detail components are reused; no build, runtime, visual or automated verification was performed.
+- **Blockers:** None recorded.
+- **Next single task:** Apply the same selection-generation and stale-response isolation to Own Reports delivery history so selecting a different export during an in-flight delivery page request cannot be blocked or leave the delivery panel in a stuck loading state.
+- **Validation:** No build, compile, test, lint, audit, check, verification, CI/workflow or runtime execution was performed.
