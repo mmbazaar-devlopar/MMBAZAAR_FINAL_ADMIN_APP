@@ -367,13 +367,13 @@ class OwnOrdersView(
             actions.selectOrderForBulk(order.id, checked)
         }
         addView(selection)
-        addView(label(order.customerName.ifBlank { "নাম উল্লেখ নেই" }, 14f, INK))
+        addView(label(order.customerName.ifBlank { context.getString(R.string.own_orders_ui_no_name) }, 14f, INK))
         addView(label(context.getString(R.string.own_orders_ui_order_phone_status, order.phone, statusLabel(order.status)), 12f, MUTED))
         addView(label(context.getString(R.string.own_orders_ui_order_units_total, order.itemCount, money(order.totalAmount)), 14f, INK, true))
         addView(label(order.createdAt, 11f, MUTED))
         addView(button(context.getString(R.string.own_orders_ui_open_details)) { actions.openOrderDetail(order.id) })
         val busy = currentState.stockOperationOrderId == order.id
-        addView(button(if (busy) "স্টক অপারেশন চলছে…" else "স্টক সংরক্ষণ করুন") {
+        addView(button(if (busy) context.getString(R.string.own_orders_ui_stock_busy) else context.getString(R.string.own_orders_ui_stock_reserve)) {
             actions.reserveStock(order.id)
         }.apply { isEnabled = !busy })
         addView(button(context.getString(R.string.own_orders_ui_release_reservation)) {
@@ -425,7 +425,7 @@ class OwnOrdersView(
                     .setItems(priorities) { _, index ->
                         requestOperationsUpdate(
                             order, operations, operations.assigneeId, false,
-                            priorities[index], operations.tags, "Priority changed"
+                            priorities[index], operations.tags, context.getString(R.string.own_orders_ui_priority_changed)
                         )
                     } .setNegativeButton(context.getString(R.string.common_cancel), null).show()
             }.apply { isEnabled = !operationBusy })
@@ -438,7 +438,7 @@ class OwnOrdersView(
                 val tags = tagsInput.text.toString().split(",").map(String::trim).filter(String::isNotBlank).distinct()
                 requestOperationsUpdate(
                     order, operations, operations.assigneeId, false,
-                    operations.priority, tags, "Queue tags updated"
+                    operations.priority, tags, context.getString(R.string.own_orders_ui_queue_tags_updated)
                 )
             }.apply { isEnabled = !operationBusy })
             val noteInput = EditText(context).apply {
@@ -627,7 +627,7 @@ class OwnOrdersView(
                 } else {
                     AlertDialog.Builder(context)
                         .setMessage(context.getString(R.string.own_orders_ui_reason_length_error))
-                        .setPositiveButton("ঠিক আছে", null).show()
+                         .setPositiveButton(context.getString(R.string.common_ok), null).show()
                 }
             }.show()
     }
@@ -647,7 +647,7 @@ class OwnOrdersView(
                 if (value.isNotBlank()) actions.transitionStatus(order.id, nextStatus, value)
                 else AlertDialog.Builder(context)
                     .setMessage(context.getString(R.string.own_orders_ui_status_reason_required))
-                    .setPositiveButton("ঠিক আছে", null)
+                     .setPositiveButton(context.getString(R.string.common_ok), null)
                     .show()
             }
             .show()
@@ -668,7 +668,7 @@ class OwnOrdersView(
                 if (value.isNotBlank()) actions.releaseStock(order.id, value)
                 else AlertDialog.Builder(context)
                     .setMessage(context.getString(R.string.own_orders_ui_release_reason_required))
-                    .setPositiveButton("ঠিক আছে", null)
+                     .setPositiveButton(context.getString(R.string.common_ok), null)
                     .show()
             }
             .show()
