@@ -126,6 +126,39 @@ class SupabaseOwnInventoryRepository(
         }
     }
 
+    override suspend fun exportMovementsCsv(query: String, reason: String): String {
+        require(query.length <= 120 && reason.trim().length in 3..500)
+        val response = gateway.executeAuthenticated(AuthenticatedSupabaseRequest(
+            method = "POST", pathAndQuery = OWN_INVENTORY_EXPORT_MOVEMENTS_RPC_PATH,
+            body = JSONObject().put("p_query", query.trim())
+                .put("p_limit", 1000).put("p_reason", reason.trim()).toString()
+        ))
+        requireSuccess(response.statusCode)
+        val payload = JSONObject(response.body)
+        val rows = payload.optJSONArray("rows") ?: JSONArray()
+        val headers = listOf(
+            "id", "product_id", "product_title", "movement_type", "quantity",
+            "unit_cost", "total_cost", "stock_before", "stock_after",
+            "vendor_name", "invoice_ref", "reason", "created_at"
+        )
+        val lines = buildList {
+            for (index in 0 until rows.length()) {
+                val row = rows.optJSONObject(index) ?: continue
+                add(headers.joinToString(",") { key ->
+                    val value = if (row.isNull(key)) "" else row.opt(key)?.toString().orEmpty()
+                    csvCell(value)
+                })
+            }
+        }
+        return buildString {
+            appendLine(headers.joinToString(",") { csvCell(it) })
+            lines.forEach(::appendLine)
+        }
+    }
+
+    private fun csvCell(value: String): String =
+        "\"" + value.replace("\"", "\"\"").replace("\r", " ").replace("\n", " ") + "\""
+
     override suspend fun adjustStock(productId: String, quantityDelta: Int, reason: String): String {
         require(productId.isNotBlank()) { "পণ্য নির্বাচন করুন।" }
         require(quantityDelta != 0) { "স্টক পরিবর্তনের পরিমাণ শূন্য হতে পারবে না।" }
@@ -158,6 +191,7 @@ class SupabaseOwnInventoryRepository(
         const val OWN_INVENTORY_SNAPSHOT_RPC_PATH = "/rest/v1/rpc/admin_get_own_inventory_snapshot"
         const val OWN_INVENTORY_MOVEMENTS_RPC_PATH = "/rest/v1/rpc/admin_get_own_inventory_movements"
         const val OWN_INVENTORY_PRODUCT_VARIANTS_RPC_PATH = "/rest/v1/rpc/admin_get_own_inventory_product_variant_refs"
+        const val OWN_INVENTORY_EXPORT_MOVEMENTS_RPC_PATH = "/rest/v1/rpc/admin_export_own_inventory_movements"
         const val PAGE_SIZE = 500
         const val ADJUST_STOCK_RPC = "/rest/v1/rpc/admin_adjust_own_product_stock"
     }
