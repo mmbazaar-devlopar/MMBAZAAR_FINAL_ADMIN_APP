@@ -40,6 +40,10 @@ import com.mmbazaar.admin.feature.ownbusiness.inventory.presentation.OwnInventor
 import com.mmbazaar.admin.feature.ownbusiness.inventory.presentation.OwnInventoryView
 import com.mmbazaar.admin.feature.ownbusiness.purchases.presentation.OwnPurchaseController
 import com.mmbazaar.admin.feature.ownbusiness.purchases.presentation.OwnPurchaseView
+import com.mmbazaar.admin.feature.ownbusiness.purchases.presentation.OwnProcurementController
+import com.mmbazaar.admin.feature.ownbusiness.purchases.presentation.OwnProcurementView
+import com.mmbazaar.admin.feature.ownbusiness.purchases.domain.OwnProcurementVendorDraft
+import com.mmbazaar.admin.feature.ownbusiness.purchases.domain.OwnProcurementRequisitionInput
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
@@ -61,6 +65,7 @@ class OwnBusinessWorkspaceActivity : ScopedPreferencesActivity() {
     private var productView: OwnProductCatalogView? = null
     private var inventoryView: OwnInventoryView? = null
     private var purchaseView: OwnPurchaseView? = null
+    private var procurementView: OwnProcurementView? = null
     private var financeView: OwnFinanceView? = null
     private var statementImportView: OwnStatementImportView? = null
     private var dashboardView: OwnDashboardView? = null
@@ -91,6 +96,13 @@ class OwnBusinessWorkspaceActivity : ScopedPreferencesActivity() {
         OwnPurchaseController(
             requireNotNull(app.ownProductRepository),
             requireNotNull(app.ownPurchaseRepository),
+            scope
+        )
+    }
+    private val procurementController by lazy {
+        OwnProcurementController(
+            requireNotNull(app.ownProcurementRepository),
+            requireNotNull(app.ownProductRepository),
             scope
         )
     }
@@ -291,6 +303,7 @@ class OwnBusinessWorkspaceActivity : ScopedPreferencesActivity() {
         scope.launch { productController.state.collect { productView?.render(it) } }
         scope.launch { inventoryController.state.collect { inventoryView?.render(it) } }
         scope.launch { purchaseController.state.collect { purchaseView?.render(it) } }
+        scope.launch { procurementController.state.collect { procurementView?.render(it) } }
         scope.launch { financeController.state.collect { financeView?.render(it); statementImportView?.render(it) } }
         scope.launch { ordersController.state.collect { ordersView?.render(it) } }
         scope.launch { orderIntakeController.state.collect { orderIntakeView?.render(it) } }
@@ -364,6 +377,7 @@ class OwnBusinessWorkspaceActivity : ScopedPreferencesActivity() {
         body.removeAllViews()
         val view = OwnPurchaseView(this, object : OwnPurchaseView.Actions {
             override fun onReload() = purchaseController.load()
+            override fun onOpenProcurement() = showProcurement()
             override fun onSearch(query: String) = purchaseController.search(query)
             override fun onRecordPurchase(
                 productId: String, quantity: String, unitCost: String,
@@ -377,6 +391,22 @@ class OwnBusinessWorkspaceActivity : ScopedPreferencesActivity() {
         body.addView(view, fill())
         notice.text = getString(R.string.own_notice_purchases)
         purchaseController.load()
+    }
+
+    private fun showProcurement() {
+        if (!allowed(AdminAction.MANAGE_PRODUCTS)) return
+        body.removeAllViews()
+        val view = OwnProcurementView(this, object : OwnProcurementView.Actions {
+            override fun reload() = procurementController.load()
+            override fun saveVendor(draft: OwnProcurementVendorDraft) = procurementController.saveVendor(draft)
+            override fun createRequisition(input: OwnProcurementRequisitionInput) =
+                procurementController.createRequisition(input)
+            override fun backToPurchases() = showPurchases()
+        })
+        procurementView = view
+        body.addView(view, fill())
+        notice.text = "Own Business procurement • vendors, requisitions and receiving"
+        procurementController.load()
     }
 
     private fun showOrders() {
