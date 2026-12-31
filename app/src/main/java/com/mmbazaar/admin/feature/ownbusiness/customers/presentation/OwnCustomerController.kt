@@ -24,7 +24,9 @@ data class OwnCustomerState(
     val supportTickets: List<OwnSupportTicket> = emptyList(),
     val ticketDetail: OwnSupportTicketDetail? = null,
     val crmError: String? = null,
-    val crmNotice: String? = null
+    val crmNotice: String? = null,
+    val privacyRequests: List<OwnCustomerPrivacyRequest> = emptyList(),
+    val responseTemplates: List<OwnSupportResponseTemplate> = emptyList()
 )
 
 class OwnCustomerController(
@@ -154,6 +156,71 @@ class OwnCustomerController(
             }
         }
     }
+
+    fun loadPrivacyRequests() {
+        scope.launch {
+            try {
+                mutable.value = mutable.value.copy(privacyRequests = repository.fetchPrivacyRequests(), crmError = null)
+            } catch (failure: Exception) {
+                mutable.value = mutable.value.copy(crmError = failure.message ?: "Privacy request queue লোড হয়নি।")
+            }
+        }
+    }
+
+    fun createPrivacyRequest(customerKey: String, type: String, reason: String) =
+        mutateCrm("Privacy request জমা হয়েছে।") {
+            repository.createPrivacyRequest(customerKey, type, reason)
+        }
+
+    fun reviewPrivacyRequest(id: String, decision: String, reason: String) =
+        mutateCrm("Privacy request review হয়েছে।") {
+            repository.reviewPrivacyRequest(id, decision, reason)
+            id
+        }
+
+    fun exportCustomerData(requestId: String) {
+        scope.launch {
+            try {
+                val profile = repository.exportCustomerData(requestId)
+                mutable.value = mutable.value.copy(profile = profile, crmNotice = "Approved customer data export তৈরি হয়েছে।")
+                loadPrivacyRequests()
+            } catch (failure: Exception) {
+                mutable.value = mutable.value.copy(crmError = failure.message ?: "Customer export তৈরি হয়নি।")
+            }
+        }
+    }
+
+    fun loadResponseTemplates(locale: String = "all") {
+        scope.launch {
+            try {
+                mutable.value = mutable.value.copy(responseTemplates = repository.fetchApprovedResponseTemplates(locale), crmError = null)
+            } catch (failure: Exception) {
+                mutable.value = mutable.value.copy(crmError = failure.message ?: "Response templates লোড হয়নি।")
+            }
+        }
+    }
+
+    fun createResponseTemplate(code: String, title: String, category: String, locale: String, body: String) =
+        mutateCrm("Response template review queue-তে জমা হয়েছে।") {
+            repository.createResponseTemplate(code, title, category, locale, body)
+        }
+
+    fun reviewResponseTemplate(id: String, approve: Boolean, reason: String) =
+        mutateCrm("Response template review সম্পন্ন হয়েছে।") {
+            repository.reviewResponseTemplate(id, approve, reason)
+            id
+        }
+
+    fun addTicketMessage(id: String, visibility: String, body: String, templateId: String?) =
+        mutateCrm("Ticket message ledger-এ সংরক্ষিত হয়েছে; outbound message পাঠানো হয়নি।") {
+            repository.addSupportTicketMessage(id, visibility, body, templateId)
+        }
+
+    fun escalateTicket(id: String, reason: String) =
+        mutateCrm("Support ticket priority escalate হয়েছে।") {
+            repository.escalateSupportTicket(id, reason)
+            id
+        }
 
     private fun mutateCrm(message: String, operation: suspend () -> String) {
         if (mutable.value.saving) return
