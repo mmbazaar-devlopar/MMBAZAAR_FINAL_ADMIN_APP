@@ -35,6 +35,7 @@ class OwnReportsView(
         fun onLoadCleanupHistory()
         fun onLoadCleanupWorkerHealth()
         fun onLoadCleanupAlerts()
+        fun onAcknowledgeCleanupAlert(alertId: String, reason: String)
     }
 
     private var fromDate = LocalDate.now().withDayOfMonth(1)
@@ -309,6 +310,9 @@ class OwnReportsView(
             if (!state.cleanupAlertsLoading && state.cleanupAlerts.isEmpty()) {
                 body.addView(text(context.getString(R.string.own_reports_cleanup_alerts_empty), 12f), spaced())
             }
+            state.cleanupAlertActionError?.let {
+                body.addView(card(context.getString(R.string.own_reports_export_error, it), warning = true), spaced())
+            }
             state.cleanupAlerts.forEach { alert ->
                 body.addView(card(
                     context.getString(
@@ -318,9 +322,28 @@ class OwnReportsView(
                         alert.runId ?: "—",
                         alert.createdAt,
                         alert.details
-                    ),
+                    ) + "\n" + context.getString(
+                        R.string.own_reports_cleanup_alert_ack_count,
+                        alert.acknowledgementCount
+                    ) + (alert.latestAcknowledgement?.let {
+                        "\n" + context.getString(
+                            R.string.own_reports_cleanup_alert_ack_latest,
+                            it.actorId.takeLast(8),
+                            it.createdAt,
+                            it.reason
+                        )
+                    } ?: ""),
                     warning = alert.severity == "critical"
                 ), spaced())
+                body.addView(button(
+                    if (state.acknowledgingAlertId == alert.alertId) {
+                        context.getString(R.string.own_reports_cleanup_alert_ack_loading)
+                    } else {
+                        context.getString(R.string.own_reports_cleanup_alert_acknowledge)
+                    }
+                ) { showCleanupAlertAcknowledgementDialog(alert.alertId) }.apply {
+                    isEnabled = state.acknowledgingAlertId == null
+                }, spaced())
             }
             body.addView(text(context.getString(R.string.own_reports_cleanup_history_title), 15f, true), spaced())
             body.addView(button(context.getString(R.string.own_reports_cleanup_history_load)) {
@@ -352,6 +375,28 @@ class OwnReportsView(
 
     private fun metric(value: String) {
         body.addView(card(value), spaced(4))
+    }
+
+    private fun showCleanupAlertAcknowledgementDialog(alertId: String) {
+        val reasonInput = EditText(context).apply {
+            hint = context.getString(R.string.own_reports_cleanup_alert_ack_reason_hint)
+            setSingleLine(false)
+            minLines = 3
+            maxLines = 5
+        }
+        AlertDialog.Builder(context)
+            .setTitle(context.getString(R.string.own_reports_cleanup_alert_ack_title))
+            .setView(reasonInput)
+            .setNegativeButton(context.getString(R.string.common_cancel), null)
+            .setPositiveButton(context.getString(R.string.own_reports_cleanup_alert_acknowledge)) { _, _ ->
+                val reason = reasonInput.text.toString().trim()
+                if (reason.length !in 3..500) {
+                    Toast.makeText(context, context.getString(R.string.own_reports_cleanup_alert_ack_reason_required), Toast.LENGTH_LONG).show()
+                } else {
+                    actions.onAcknowledgeCleanupAlert(alertId, reason)
+                }
+            }
+            .show()
     }
 
     private fun showExportReasonDialog() {
