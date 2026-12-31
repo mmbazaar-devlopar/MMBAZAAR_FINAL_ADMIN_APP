@@ -3,6 +3,8 @@ package com.mmbazaar.admin.feature.ownbusiness.orders.presentation
 import com.mmbazaar.admin.core.auth.SupabaseHttpException
 import com.mmbazaar.admin.feature.ownbusiness.orders.domain.OwnOrder
 import com.mmbazaar.admin.feature.ownbusiness.orders.domain.OwnOrderOperationsSnapshot
+import com.mmbazaar.admin.feature.ownbusiness.orders.domain.OwnOrderSlaSnapshot
+import com.mmbazaar.admin.feature.ownbusiness.orders.domain.OwnOrderSlaQueueRow
 import com.mmbazaar.admin.feature.ownbusiness.orders.domain.OwnOrderFilter
 import com.mmbazaar.admin.feature.ownbusiness.orders.domain.OwnOrderRepository
 import com.mmbazaar.admin.feature.ownbusiness.orders.domain.OwnOrderStockOperation
@@ -43,6 +45,12 @@ data class OwnOrdersState(
     val operationSnapshots: Map<String, OwnOrderOperationsSnapshot> = emptyMap(),
     val operationErrors: Map<String, String> = emptyMap(),
     val operationMessages: Map<String, String> = emptyMap(),
+    val slaSnapshots: Map<String, OwnOrderSlaSnapshot> = emptyMap(),
+    val slaQueueRows: List<OwnOrderSlaQueueRow> = emptyList(),
+    val slaQueueFilter: String = "overdue",
+    val slaLoadingOrderId: String? = null,
+    val slaQueueLoading: Boolean = false,
+    val slaErrors: Map<String, String> = emptyMap(),
     val stockOperationOrderId: String? = null,
     val stockOperationMessage: String? = null,
     val stockOperationError: String? = null,
@@ -854,6 +862,102 @@ class OwnOrdersController(
                     stockOperationOrderId = null,
                     stockOperationMessage = null,
                     stockOperationError = failure.message ?: "স্টক অপারেশন সম্পন্ন করা যায়নি।"
+                )
+            }
+        }
+    }
+
+    fun loadOrderSlaQueue(filter: String = "overdue") {
+        if (mutableState.value.slaQueueLoading) return
+        mutableState.value = mutableState.value.copy(slaQueueLoading = true, slaQueueFilter = filter)
+        scope.launch {
+            try {
+                val rows = repository.fetchOrderSlaQueue(filter, 0, 100)
+                mutableState.value = mutableState.value.copy(slaQueueRows = rows, slaQueueLoading = false)
+            } catch (failure: Exception) {
+                mutableState.value = mutableState.value.copy(slaQueueLoading = false)
+            }
+        }
+    }
+
+    fun loadOrderSla(orderId: String) {
+        if (mutableState.value.slaLoadingOrderId == orderId) return
+        mutableState.value = mutableState.value.copy(slaLoadingOrderId = orderId)
+        scope.launch {
+            try {
+                val snapshot = repository.fetchOrderSla(orderId)
+                mutableState.value = mutableState.value.copy(
+                    slaLoadingOrderId = null,
+                    slaSnapshots = mutableState.value.slaSnapshots + (orderId to snapshot),
+                    slaErrors = mutableState.value.slaErrors - orderId
+                )
+            } catch (failure: Exception) {
+                mutableState.value = mutableState.value.copy(
+                    slaLoadingOrderId = null,
+                    slaErrors = mutableState.value.slaErrors + (orderId to (failure.message ?: "SLA state লোড করা যায়নি।"))
+                )
+            }
+        }
+    }
+
+    fun setOrderSla(orderId: String, dueAt: String, expectedVersion: Long, reason: String) {
+        if (mutableState.value.slaLoadingOrderId == orderId) return
+        mutableState.value = mutableState.value.copy(slaLoadingOrderId = orderId)
+        scope.launch {
+            try {
+                val snapshot = repository.setOrderSla(orderId, dueAt, expectedVersion, reason)
+                mutableState.value = mutableState.value.copy(
+                    slaLoadingOrderId = null,
+                    slaSnapshots = mutableState.value.slaSnapshots + (orderId to snapshot),
+                    slaErrors = mutableState.value.slaErrors - orderId
+                )
+                loadOrderSlaQueue(mutableState.value.slaQueueFilter)
+            } catch (failure: Exception) {
+                mutableState.value = mutableState.value.copy(
+                    slaLoadingOrderId = null,
+                    slaErrors = mutableState.value.slaErrors + (orderId to (failure.message ?: "SLA target save হয়নি।"))
+                )
+            }
+        }
+    }
+
+    fun escalateOrderSla(orderId: String, expectedVersion: Long, reason: String) {
+        if (mutableState.value.slaLoadingOrderId == orderId) return
+        mutableState.value = mutableState.value.copy(slaLoadingOrderId = orderId)
+        scope.launch {
+            try {
+                val snapshot = repository.escalateOrderSla(orderId, expectedVersion, reason)
+                mutableState.value = mutableState.value.copy(
+                    slaLoadingOrderId = null,
+                    slaSnapshots = mutableState.value.slaSnapshots + (orderId to snapshot),
+                    slaErrors = mutableState.value.slaErrors - orderId
+                )
+                loadOrderSlaQueue(mutableState.value.slaQueueFilter)
+            } catch (failure: Exception) {
+                mutableState.value = mutableState.value.copy(
+                    slaLoadingOrderId = null,
+                    slaErrors = mutableState.value.slaErrors + (orderId to (failure.message ?: "SLA escalation হয়নি।"))
+                )
+            }
+        }
+    }
+
+    fun resolveOrderSla(orderId: String, resolved: Boolean, expectedVersion: Long, reason: String) {
+        if (mutableState.value.slaLoadingOrderId == orderId) return
+        mutableState.value = mutableState.value.copy(slaLoadingOrderId = orderId)
+        scope.launch {
+            try {
+                val snapshot = repository.resolveOrderSla(orderId, resolved, expectedVersion, reason)
+                mutableState.value = mutableState.value.copy(
+                    slaLoadingOrderId = null,
+                    slaSnapshots = mutableState.value.slaSnapshots + (orderId to snapshot),
+                    slaErrors = mutableState.value.slaErrors - orderId
+                )
+                loadOrderSlaQueue(mutableState.value.slaQueueFilter)
+            } catch (failure: Exception) {
+                mutableState.value = mutableState.value.copy(
+                    slaLoadingOrderId = null,
+                    slaErrors = mutableState.value.slaErrors + (orderId to (failure.message ?: "SLA state update হয়নি।"))
                 )
             }
         }
