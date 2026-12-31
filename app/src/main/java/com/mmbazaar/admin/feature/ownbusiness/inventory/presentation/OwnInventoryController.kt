@@ -12,11 +12,22 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
 import java.io.IOException
 
+enum class OwnInventoryMessage {
+    MOVEMENT_LOAD_FAILED,
+    INVENTORY_LOAD_FAILED,
+    LOAD_MORE_MOVEMENTS_FAILED,
+    ADJUSTMENT_INPUT_REQUIRED,
+    ADJUSTMENT_INVALID,
+    ADJUSTMENT_SAVED,
+    ADJUSTMENT_OUTCOME_UNKNOWN,
+    ADJUSTMENT_FAILED
+}
+
 data class OwnInventoryState(
     val isLoading: Boolean = false,
     val movementLoading: Boolean = false,
     val movementsHasMore: Boolean = true,
-    val movementError: String? = null,
+    val movementError: String? = null,\n    val movementErrorMessage: OwnInventoryMessage? = null,
     val products: List<com.mmbazaar.admin.feature.ownbusiness.inventory.domain.OwnInventoryProduct> = emptyList(),
     val snapshot: OwnInventorySnapshot? = null,
     val query: String = "",
@@ -53,7 +64,7 @@ class OwnInventoryController(
     fun load() {
         if (mutableState.value.isLoading || mutableState.value.busyProductIds.isNotEmpty()) return
         mutableState.value = mutableState.value.copy(
-            isLoading = true, error = null, success = null, permissionDenied = false,
+            isLoading = true, error = null, success = null, errorMessage = null, successMessage = null, permissionDenied = false,
             movementError = null, movementLoading = false
         )
         scope.launch {
@@ -81,7 +92,7 @@ class OwnInventoryController(
                         products = snapshot.products,
                         snapshot = snapshot.copy(movements = emptyList()),
                         movementsHasMore = true,
-                        movementError = historyFailure.message ?: "ইনভেন্টরি মুভমেন্ট লোড করা যায়নি।",
+                        movementError = historyFailure.message,\n                        movementErrorMessage = if (historyFailure.message == null) OwnInventoryMessage.MOVEMENT_LOAD_FAILED else null,
                         error = null,
                         requiresRefresh = false,
                         adjustmentOutcomeUnknown = false
@@ -95,7 +106,7 @@ class OwnInventoryController(
                     isLoading = false,
                     permissionDenied = failure is SupabaseHttpException &&
                         (failure.statusCode == 401 || failure.statusCode == 403),
-                    error = failure.message ?: "ইনভেন্টরি লোড করা যায়নি।"
+                    error = failure.message, errorMessage = if (failure.message == null) OwnInventoryMessage.INVENTORY_LOAD_FAILED else null
                 )
             }
         }
@@ -104,7 +115,7 @@ class OwnInventoryController(
     fun loadMoreMovements() {
         val current = mutableState.value
         if (current.isLoading || current.movementLoading || !current.movementsHasMore) return
-        mutableState.value = current.copy(movementLoading = true, movementError = null)
+        mutableState.value = current.copy(movementLoading = true, movementError = null, movementErrorMessage = null)
         scope.launch {
             try {
                 val page = repository.fetchMovementsPage(nextMovementOffset, movementPageSize)
@@ -122,7 +133,7 @@ class OwnInventoryController(
             } catch (failure: Exception) {
                 mutableState.value = mutableState.value.copy(
                     movementLoading = false,
-                    movementError = failure.message ?: "আরও ইনভেন্টরি মুভমেন্ট লোড করা যায়নি।"
+                    movementError = failure.message, movementErrorMessage = if (failure.message == null) OwnInventoryMessage.LOAD_MORE_MOVEMENTS_FAILED else null
                 )
             }
         }
@@ -139,12 +150,12 @@ class OwnInventoryController(
         if (current.adjustmentOutcomeUnknown) return
         val delta = deltaText.trim().toIntOrNull()
         if (delta == null || delta == 0 || reason.isBlank()) {
-            mutableState.value = current.copy(error = "স্টক পরিবর্তনের সংখ্যা ও কারণ লিখুন।")
+            mutableState.value = current.copy(error = null, errorMessage = OwnInventoryMessage.ADJUSTMENT_INPUT_REQUIRED)
             return
         }
         runCatching { OwnInventoryProjection.afterAdjustment(product, delta) }
             .onFailure {
-                mutableState.value = current.copy(error = it.message ?: "স্টক পরিবর্তন বৈধ নয়।")
+                mutableState.value = current.copy(error = it.message, errorMessage = if (it.message == null) OwnInventoryMessage.ADJUSTMENT_INVALID else null)
                 return
             }
         mutableState.value = current.copy(
@@ -157,7 +168,7 @@ class OwnInventoryController(
                 val latest = mutableState.value
                 mutableState.value = latest.copy(
                     busyProductIds = latest.busyProductIds - productId,
-                    success = "স্টক সমন্বয় সংরক্ষিত হয়েছে। রিফ্রেশ করলে আপডেটেড স্টক দেখা যাবে।",
+                    success = null, successMessage = OwnInventoryMessage.ADJUSTMENT_SAVED,
                     requiresRefresh = true
                 )
             } catch (cancelled: CancellationException) {
