@@ -2079,6 +2079,12 @@ SLA: %5$s • Escalation L%6$d • সংস্করণ %7$d
     <string name="own_reports_export_audit_recorded">Export audit ID: %1$s</string>
     <string name="own_reports_export_history_title">Export audit history (শুধু admin)</string>
     <string name="own_reports_export_history_load">Export history লোড করুন</string>
+    <string name="own_reports_export_history_retry">Export audit history আবার লোড করুন</string>
+    <string name="own_reports_export_history_load_failed">Export audit history লোড করা যায়নি: %1$s। বিদ্যমান audit record পরিবর্তন করা হয়নি।</string>
+    <string name="own_reports_delivery_history_retry">Delivery history আবার লোড করুন</string>
+    <string name="own_reports_delivery_history_load_failed">Delivery history লোড করা যায়নি: %1$s। Retry করলে নির্বাচিত export অপরিবর্তিত থাকবে।</string>
+    <string name="own_reports_cleanup_history_retry">Cleanup history আবার লোড করুন</string>
+    <string name="own_reports_cleanup_history_load_failed">Cleanup history লোড করা যায়নি: %1$s। বিদ্যমান immutable cleanup record পরিবর্তন করা হয়নি।</string>
     <string name="own_reports_export_history_loading">Immutable export audit event লোড হচ্ছে…</string>
     <string name="own_reports_export_history_empty">কোনো audited export পাওয়া যায়নি।</string>
     <string name="own_reports_export_history_entry">%1$s • %2$s থেকে %3$s • CSV row %4$d • actor …%5$s • %6$s</string>
