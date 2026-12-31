@@ -3030,3 +3030,51 @@ Blueprint-এ থাকা অন্য feature-ও বাধ্যতামূ�
 - **Remaining:** Customer-visible communication requires approved Supplier-specific response templates and an approved outbound messaging adapter; attachment checksum verification/virus scanning and retention lifecycle are not implemented. Supplier-originated order intake remains separate from the current supplier-attributed customer order projection. Supplier collection capture, settlement batch/dispute/reversal and supplier KPI/scorecard remain open.
 - **Next single task:** Implement Supplier-originated order intake as a separate Supplier-owned order aggregate, with explicit customer/contact snapshots, Supplier catalogue SKU line snapshots, idempotent create, guarded acceptance/rejection, preparation, shipment, delivery/return/cancellation lifecycle and immutable transition history. Do not insert into or mutate Own customer order records or reuse Own financial ledgers.
 - **Validation:** No build, compile, test, lint, audit, check, verification, workflow or runtime execution was performed. Status remains CODE_WRITTEN_NOT_TESTED.
+
+
+## 101. স্থায়ী Agent Governance — Feature Independence, Blueprint Retrofit First এবং Full-Code Completion
+
+- **Updated:** 2026-12-31 (Asia/Dhaka)
+- **Status:** GOVERNANCE_RULES_ESTABLISHED
+- **Authority:** ব্যবহারকারীর সর্বশেষ নির্দেশ; PROJECT_GUIDE.md Section 15; Master Blueprint Section 0 এবং সংশ্লিষ্ট business/feature/UI/UX specification।
+- **কেন এই update:** শুধু Own/Supplier/Reseller-কে পরস্পর থেকে আলাদা রাখাই যথেষ্ট নয়। প্রতিটি Business App-এর ভিতরের প্রতিটি feature/sub-feature/function-ও নিজস্ব responsibility, state, permission, data ownership এবং public contract boundary-তে স্বাধীনভাবে maintainable হতে হবে। Own Business-এর ক্ষেত্রে এই নিয়ম বিশেষভাবে স্পষ্টভাবে বাধ্যতামূলক করা হয়েছে; একই standard Supplier ও Reseller-এর ক্ষেত্রেও প্রযোজ্য।
+
+### 101.1 Non-negotiable independence rules
+
+1. Own Business, Supplier এবং Reseller সম্পূর্ণ আলাদা Business Application; কোনো shared mutable business record, operational repository বা financial ledger নয়।
+2. Own Business-এর প্রতিটি feature—Product, Category, Procurement, Inventory, Order, Customer, Payment, Delivery, Accounting, Expense, Reports, Settings এবং Blueprint-এ নির্ধারিত অন্য capability—নিজস্ব bounded context ও owner থাকবে।
+3. কোনো feature অন্য feature-এর private repository/ViewModel/state/table mutation বা business rule সরাসরি access করবে না। Same-app feature communication explicit typed contract, owner use case, scoped orchestrator বা versioned event দিয়ে হবে।
+4. Shared code কেবল domain-neutral technical primitive/design system/infrastructure; shared mutable business state বা policy নয়।
+5. Cross-business communication কেবল Blueprint-approved authorized integration contract দিয়ে; destination Business-এ নিজস্ব record/snapshot/reference ও correlation/audit trail থাকবে।
+6. Feature independence মানে প্রতিটি ছোট helper function-এর জন্য আলাদা module নয়; bounded context ও data ownership অনুযায়ী modularization।
+7. Financial, stock, order, payout, refund, tax, delivery charge বা margin policy Blueprint-এ না থাকলে Agent উদ্ভাবন করবে না। Policy-dependent operation সীমিতভাবে block/configure/approval-gate করবে; স্বাধীন implementation চলবে।
+
+### 101.2 Agent execution order — until all Blueprint code is written
+
+**Phase A — Documentation/governance alignment**
+- PROJECT_GUIDE, Master Blueprint ও এই Progress/Handoff-এর current references/authority এক করা।
+- Stale next-task reference এবং duplicate/conflicting progress numbering থাকলে historical marker দিয়ে পরিষ্কার করা; একটিমাত্র current next task রাখা।
+
+**Phase B — Existing code retrofit (new unrelated feature নয়)**
+- আগে থেকে থাকা Own/Supplier/Reseller feature-গুলো Blueprint অনুযায়ী feature-by-feature align করতে হবে।
+- Compliant code preserve; partial code targeted extend; conflicting code targeted correct; missing code remaining backlog-এ।
+- প্রতিটি retrofit task-এ Blueprint reference, Business owner, feature owner, data boundary, permissions, backend contract, screen/action inventory ও missing states record করতে হবে।
+- broad rewrite, unrelated refactor, already-compliant feature পুনর্লিখন নিষিদ্ধ।
+
+**Phase C — Remaining Blueprint implementation**
+- Existing-code retrofit queue শেষ হলে Blueprint-এর সব অনুপস্থিত feature/sub-feature dependency-aware P0→P3 priority-তে implement করতে হবে।
+- Backend/domain/data/authorization + full UI/action/state + navigation + audit/recovery যতটা সম্ভব coherent end-to-end batch-এ করতে হবে।
+- Dashboard shortcut বা placeholder-কে পূর্ণ feature বলা যাবে না।
+
+**Phase D — Handoff/completion record**
+- প্রতিটি meaningful batch শেষে এই ফাইল update করতে হবে।
+- CODE ONLY restriction বহাল: build, test, compile, lint, audit, check, verification, workflow বা runtime execution নয়। তাই code-only কাজকে CODE_WRITTEN_NOT_TESTED status-এ রাখতে হবে।
+
+### 101.3 Current execution handoff
+
+- **Current phase:** Phase A governance rules established; Phase B existing-code Blueprint retrofit is the next execution phase.
+- **Next single task:** Own Business-এর Blueprint-defined feature inventory থেকে প্রথম dependency-ready existing feature বেছে তার task-specific source/schema/RLS/RPC/UI contract পড়ো; Blueprint mismatch থাকলে targeted code retrofit implement করো। কোনো mismatch না থাকলে একই feature-এর পরবর্তী incomplete sub-feature-এ যাও। এই কাজের সময় Supplier/Reseller বা unrelated Own feature refactor নয়।
+- **Do-not-repeat:** এই section-এর independence/governance rules পুনরায় লেখা বা নতুন parallel backlog তৈরি নয়। Existing compliant code অকারণে পুনর্লিখন নয়।
+- **Execution restriction:** সরাসরি main branch; no new branch/PR; no build/test/compile/lint/audit/check/verification/runtime execution।
+- **Note:** এই section governance/handoff update; এটি কোনো application feature implementation বা validation সম্পন্ন হয়েছে বলে দাবি করে না।
+
