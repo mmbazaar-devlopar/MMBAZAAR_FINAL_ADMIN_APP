@@ -3520,3 +3520,39 @@ Build/test/compile/lint/audit/check/verification/runtime execution নিষি�
 - **Blockers / approvals:** Worker Edge Function is ready for authenticated scheduler invocation but no scheduler was provisioned. Required secrets must be set by deployment operator. No worker execution, scanner execution, database migration or production storage operation was performed.
 - **Next single task:** Implement Own PIM CSV import workflow: bounded file reader, column-to-attribute mapping, row-level typed validation preview, duplicate product/SKU detection, per-row conflict reporting, and explicitly selected atomic or partial apply semantics.
 - **Validation:** No build, compile, test, lint, audit, check, verification, CI/workflow or runtime execution was performed. Status remains CODE_WRITTEN_NOT_TESTED.
+
+
+## 114. Own PIM CSV import preview, typed validation ও atomic/partial apply
+
+- **Updated at:** 2026-12-31 19:35 +06:00 (Asia/Dhaka)
+- **Status:** CODE_WRITTEN_NOT_TESTED
+- **Phase/Epic:** Own Business only — PIM / bulk attribute import.
+- **Blueprint alignment:** Sections 3.5, 3.14–3.15 এবং Own product data governance requirements।
+- **Implemented in this batch:**
+  - 5 MB bounded UTF-8 CSV content reader ও parser যোগ হয়েছে; quoted comma, escaped quote, multiline cell, BOM, duplicate header, column mismatch এবং 100-row batch limit handle করে।
+  - CSV-এর প্রথম column অবশ্যই `product_id`; পরবর্তী column header existing Own attribute key-এর সঙ্গে match করে।
+  - Android adapter attribute definition অনুযায়ী text/number/boolean/multi-choice value typed JSON-এ রূপান্তর করে; invalid raw cell preview-তে server validation-এর জন্য পাঠানো হয়।
+  - Server preview RPC Own active product existence, duplicate product ID, category-compatible attribute ID এবং typed value/allowed option validation করে; row number ও error list ফেরত দেয়।
+  - Atomic apply mode-এ preview invalid row থাকলে apply reject হয়; valid preview-এর পরও কোনো row save failure হলে পুরো transaction rollback হয়।
+  - Partial apply mode প্রতিটি product row আলাদা subtransaction-এ চালায়; সফল row সংরক্ষণ হয়, failed row rollback হয়ে per-row error ফেরত দেয়।
+  - CSV import apply existing Own PIM value save/history flow ব্যবহার করে; completeness recompute queue-তে job enqueue হয়।
+  - PIM screen-এ CSV file picker, preview summary, invalid row detail এবং Atomic/Partial apply action যুক্ত হয়েছে।
+  - Route contract-এ CSV import preview, atomic/partial import ও row-level error capability যুক্ত হয়েছে।
+- **Changed/created files:**
+  - `supabase/migrations/20261231280000_own_pim_csv_import_preview_and_apply.sql`
+  - `app/src/main/java/com/mmbazaar/admin/feature/ownbusiness/products/data/OwnProductPimCsvReader.kt`
+  - `app/src/main/java/com/mmbazaar/admin/feature/ownbusiness/products/data/OwnProductPimCsvContentReader.kt`
+  - `app/src/main/java/com/mmbazaar/admin/feature/ownbusiness/products/data/SupabaseOwnProductRepository.kt`
+  - `app/src/main/java/com/mmbazaar/admin/feature/ownbusiness/products/domain/OwnProductPim.kt`
+  - `app/src/main/java/com/mmbazaar/admin/feature/ownbusiness/products/domain/OwnProductRepository.kt`
+  - `app/src/main/java/com/mmbazaar/admin/feature/ownbusiness/products/presentation/OwnProductPimController.kt`
+  - `app/src/main/java/com/mmbazaar/admin/feature/ownbusiness/products/presentation/OwnProductPimView.kt`
+  - `app/src/main/java/com/mmbazaar/admin/OwnBusinessWorkspaceActivity.kt`
+  - `app/src/main/java/com/mmbazaar/admin/core/navigation/AdminScreenContractRegistry.kt`
+  - `docs/AGENT_PROGRESS_AND_HANDOFF_BN.md`
+- **Commits:** `c488833e72924934730c092a58e72bb9a99e43ff`, `10ff42d0055dd7965ef721a362209fddb9b8124f`, `dc70ca04d59153f94f462cc321ff0f0da87729c0`, `551760b10bcf29724b6ca59b85ed89d4be7905e7`, `58cb9afa1234c75f8e992e96fed50e40bbda7efd`, `d7548aff93bb36d40239a82c190c063dedfc1362`, `ae31ae0be4931b8afc3163f8179777742f228ac6`, `2f4ed79651ad6a03b0e2b0bf7cb5cf80085896af`, `aca5aac394d6e16995cb722171d9604e149f5ae1`, `63f5e5f6f8fe2a64186422cce0ec83c010115b46`, `2232d9aac224cb69f1103a6946b34b8faa3ba41c`, `3424aaa548dce28208c60f29abd1680767eed3b7`, `127094e08f558690b816393ed971aad7843a22b9`, `11bfbf667b7b91428279fbefc8f7fec8fc504bca`, `3051f90a80dddc427a0995d71f4b8f371ed6788b`.
+- **UI/UX status:** PARTIAL_UI_UX. CSV file selection, preview, invalid row display and atomic/partial apply actions are connected. SKU-based product resolution, column mapping wizard, downloadable template, dry-run diff, per-row correction UI and progress for large multi-batch files remain incomplete.
+- **Remaining work:** Add SKU/variant identifier resolution; provide CSV template export and column mapping wizard; support files over 100 rows via sequential bounded batches with resumable checkpoints; add row correction and per-field conflict resolution; add import job history and undo/compensation policy.
+- **Blockers / approvals:** No blocker for product-ID based import. CSV currently requires Own product ID in first column and matches attribute keys exactly. Atomic mode is a single database transaction limited to 100 rows; partial mode reports per-row failures. No production import was executed.
+- **Next single task:** Implement Own PIM CSV mapping and resumable large-file import: SKU/variant-to-product resolution, user-reviewed column mapping, 100-row checkpoint batches, import job history, duplicate detection across batches and explicit rollback/compensation policy.
+- **Validation:** No build, compile, test, lint, audit, check, verification, CI/workflow or runtime execution was performed. Status remains CODE_WRITTEN_NOT_TESTED.
