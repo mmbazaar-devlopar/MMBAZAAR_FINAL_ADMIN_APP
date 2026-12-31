@@ -34,7 +34,7 @@ concurrency:
 # This trades additional runner concurrency for shorter wall-clock feedback.
 jobs:
   unit-tests:
-    if: github.event_name != 'workflow_dispatch' || inputs.run_checks
+    if: github.event_name == 'pull_request' || (github.event_name == 'push' && !contains(github.event.head_commit.message, '[debug-only]')) || (github.event_name == 'workflow_dispatch' && inputs.run_checks)
     name: Unit tests
     runs-on: ubuntu-latest
     timeout-minutes: 30
@@ -62,7 +62,7 @@ jobs:
           retention-days: 14
 
   android-lint:
-    if: github.event_name != 'workflow_dispatch' || inputs.run_checks
+    if: github.event_name == 'pull_request' || (github.event_name == 'push' && !contains(github.event.head_commit.message, '[debug-only]')) || (github.event_name == 'workflow_dispatch' && inputs.run_checks)
     name: Android lint
     runs-on: ubuntu-latest
     timeout-minutes: 30
@@ -92,6 +92,7 @@ jobs:
 
   build:
     name: Build debug APK
+    if: github.event_name != 'push' || !contains(github.event.head_commit.message, '[skip-apk]')
     runs-on: ubuntu-latest
     timeout-minutes: 30
     steps:
