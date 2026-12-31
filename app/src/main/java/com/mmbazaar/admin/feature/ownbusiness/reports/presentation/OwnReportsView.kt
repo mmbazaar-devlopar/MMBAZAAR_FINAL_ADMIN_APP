@@ -220,6 +220,7 @@ class OwnReportsView(
         body.addView(text(context.getString(R.string.own_reports_methodology), 17f, true), spaced())
         body.addView(card(context.getString(R.string.own_reports_methodology_note)), spaced())
         state.exportError?.let { body.addView(card(context.getString(R.string.own_reports_export_error, it), warning = true), spaced()) }
+        if (state.exportSuccess) body.addView(card(context.getString(R.string.own_reports_export_success)), spaced())
         state.exportAuditId?.let { body.addView(card(context.getString(R.string.own_reports_export_audit_recorded, it)), spaced()) }
         state.exportDownloadUrl?.let { url ->
             body.addView(button(context.getString(R.string.own_reports_share_download_link)) {
