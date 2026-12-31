@@ -1998,7 +1998,7 @@ SLA: %5$s • Escalation L%6$d • সংস্করণ %7$d
     <string name="own_reports_status_row">%1$s: %2$dটি</string>
     <string name="own_reports_period">রিপোর্টের সময়: %1$s – %2$s</string>
     <string name="own_reports_generated">তৈরির সময়: %1$s</string>
-    <string name="own_reports_source_counts">লোড হওয়া row — Orders %1$d • Expenses %2$d • Collections %3$d • Delivery costs %4$d</string>
+    <string name="own_reports_source_counts">লোড হওয়া row — Orders %1$d • Expenses %2$d • Collections %3$d • Delivery %4$d • Movements %5$d</string>
     <string name="own_reports_truncated">কিছু source ৫,০০০-row safety cap-এ পৌঁছেছে: %1$s। ওই source-এর মোট আংশিক; report period ছোট করুন।</string>
     <string name="own_reports_methodology">হিসাবের পদ্ধতি ও সীমা</string>
     <string name="own_reports_methodology_note">Order value হলো সংরক্ষিত customer order snapshot, recognized revenue নয়। Collection হলো প্রকৃত payment record। Business expense ও actual delivery cost পৃথক ledger। Inventory stock value বর্তমান snapshot। Support SLA ও feedback শুধু aggregate operational count, এতে customer PII নেই। Delivery lead time শুধু stored delivered event থাকা order-এর জন্য হিসাব করা হয়। Refund status অর্ডার-স্তরের flag, সম্পূর্ণ physical return ledger নয়। Movement inactivity পণ্যের activity proxy, batch/lot inventory age নয়। এই report profit, cash balance বা accounting revenue হিসাব করে না।</string>
@@ -2052,4 +2052,5 @@ SLA: %5$s • Escalation L%6$d • সংস্করণ %7$d
     <string name="own_reports_return_data_note">Refund status অর্ডার-স্তরের flag; এই report সম্পূর্ণ physical return বা refund ledger দাবি করে না।</string>
     <string name="own_reports_no_delivery_sample">এই সময়ে stored delivered-event sample নেই।</string>
     <string name="own_reports_stock_no_activity_sample">স্টক মুভমেন্টের age sample পাওয়া যায়নি।</string>
+    <string name="own_reports_privacy_note">Support SLA ও feedback server-এ aggregate করা হয়। Raw customer identifier, ticket description ও feedback comment এই report-এ লোড হয় না।</string>
 </resources>
