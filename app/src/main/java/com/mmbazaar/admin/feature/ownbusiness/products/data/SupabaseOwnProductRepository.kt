@@ -16,6 +16,8 @@ import com.mmbazaar.admin.feature.ownbusiness.products.domain.OwnProductMedia
 import com.mmbazaar.admin.feature.ownbusiness.products.domain.OwnProductMediaAssetUploadResult
 import com.mmbazaar.admin.feature.ownbusiness.products.domain.OwnProductMediaAsset
 import com.mmbazaar.admin.feature.ownbusiness.products.domain.OwnProductMediaSignedAccess
+import com.mmbazaar.admin.feature.ownbusiness.products.domain.OwnProductAttributeTemplate
+import com.mmbazaar.admin.feature.ownbusiness.products.domain.OwnProductPimCompleteness
 import com.mmbazaar.admin.feature.ownbusiness.products.domain.OwnProductMediaScanEvent
 import com.mmbazaar.admin.feature.ownbusiness.products.domain.OwnProductPimSnapshot
 import com.mmbazaar.admin.feature.ownbusiness.products.domain.OwnProductPimPolicy
@@ -249,7 +251,36 @@ class SupabaseOwnProductRepository(
                 ))
             }
         }
-        return OwnProductPimSnapshot(definitions, values, media, assets, scanEvents)
+        val overviewResponse = gateway.executeAuthenticated(AuthenticatedSupabaseRequest(
+            method = "POST", pathAndQuery = GET_OWN_PIM_OVERVIEW_RPC_PATH,
+            body = org.json.JSONObject().put("p_product_id", productId).toString()
+        ))
+        requireSuccess(overviewResponse.statusCode)
+        val overview = org.json.JSONObject(overviewResponse.body)
+        val templateJson = overview.optJSONObject("template")
+        val template = templateJson?.let { row ->
+            val requiredIds = row.optJSONArray("required_attribute_ids") ?: JSONArray()
+            OwnProductAttributeTemplate(
+                id = row.optString("id"), categoryId = row.optString("category_id"),
+                name = row.optString("name"), description = row.optString("description"),
+                requiredAttributeIds = buildList { for (i in 0 until requiredIds.length()) add(requiredIds.optString(i)) },
+                version = row.optInt("version"), active = row.optBoolean("is_active")
+            )
+        }
+        val completenessJson = overview.optJSONObject("completeness")
+        val completeness = completenessJson?.let { row ->
+            val missing = row.optJSONArray("missing_attribute_ids") ?: JSONArray()
+            OwnProductPimCompleteness(
+                productId = row.optString("product_id"),
+                templateId = if (row.isNull("template_id")) null else row.optString("template_id"),
+                templateVersion = row.optInt("template_version"),
+                requiredCount = row.optInt("required_count"),
+                completedCount = row.optInt("completed_count"),
+                missingAttributeIds = buildList { for (i in 0 until missing.length()) add(missing.optString(i)) },
+                evaluatedAt = row.optString("evaluated_at")
+            )
+        }
+        return OwnProductPimSnapshot(definitions, values, media, assets, scanEvents, template, completeness)
     }
 
     override suspend fun saveAttributeDefinition(
@@ -364,6 +395,36 @@ class SupabaseOwnProductRepository(
             byteSize = asset.optLong("byte_size"),
             sha256 = asset.optString("sha256"),
             scanStatus = asset.optString("scan_status", "pending_scan")
+        )
+    }
+
+    override suspend fun saveAttributeTemplate(
+        template: OwnProductAttributeTemplate
+    ): OwnProductAttributeTemplate {
+        require(template.categoryId.isNotBlank() && template.name.isNotBlank()) {
+            "Category and template name are required"
+        }
+        require(template.requiredAttributeIds.distinct().size == template.requiredAttributeIds.size) {
+            "Duplicate attribute ids are not allowed"
+        }
+        val payload = org.json.JSONObject()
+            .put("p_template_id", template.id.takeIf(String::isNotBlank) ?: org.json.JSONObject.NULL)
+            .put("p_category_id", template.categoryId)
+            .put("p_name", template.name.trim())
+            .put("p_description", template.description.trim())
+            .put("p_required_attribute_ids", JSONArray(template.requiredAttributeIds))
+            .put("p_expected_version", template.version)
+        val response = gateway.executeAuthenticated(AuthenticatedSupabaseRequest(
+            method = "POST", pathAndQuery = SAVE_OWN_PIM_TEMPLATE_RPC_PATH, body = payload.toString()
+        ))
+        requireSuccess(response.statusCode)
+        val row = org.json.JSONObject(response.body)
+        val requiredIds = row.optJSONArray("required_attribute_ids") ?: JSONArray()
+        return template.copy(
+            id = row.optString("id"), categoryId = row.optString("category_id"),
+            name = row.optString("name"), description = row.optString("description"),
+            requiredAttributeIds = buildList { for (i in 0 until requiredIds.length()) add(requiredIds.optString(i)) },
+            version = row.optInt("version"), active = row.optBoolean("is_active")
         )
     }
 
@@ -491,6 +552,8 @@ class SupabaseOwnProductRepository(
         const val LIST_OWN_PRODUCT_MEDIA_RPC_PATH = "/rest/v1/rpc/admin_list_own_product_media"
         const val LIST_OWN_PRODUCT_MEDIA_ASSETS_RPC_PATH = "/rest/v1/rpc/admin_list_own_product_media_assets"
         const val LIST_OWN_PRODUCT_MEDIA_SCAN_EVENTS_RPC_PATH = "/rest/v1/rpc/admin_list_own_product_media_scan_events"
+        const val GET_OWN_PIM_OVERVIEW_RPC_PATH = "/rest/v1/rpc/admin_get_own_product_pim_overview"
+        const val SAVE_OWN_PIM_TEMPLATE_RPC_PATH = "/rest/v1/rpc/admin_save_own_product_attribute_template"
         const val SAVE_OWN_PRODUCT_MEDIA_RPC_PATH = "/rest/v1/rpc/admin_save_own_product_media"
         const val OWN_PRODUCT_MEDIA_UPLOAD_FUNCTION_PATH = "/functions/v1/own-product-media-upload"
         const val OWN_PRODUCT_MEDIA_SIGNED_URL_FUNCTION_PATH = "/functions/v1/own-product-media-signed-url"
