@@ -195,6 +195,14 @@ class OwnBusinessWorkspaceActivity : ScopedPreferencesActivity() {
         }
     }
 
+    override fun onResume() {
+        super.onResume()
+        val principal = authenticatedPrincipal()
+        if (principal != null && AdminAccessPolicy.allows(principal, AdminAction.MANAGE_SETTINGS)) {
+            reportsController.loadCleanupAlertTriage()
+        }
+    }
+
     override fun onDestroy() {
         scope.cancel()
         super.onDestroy()
