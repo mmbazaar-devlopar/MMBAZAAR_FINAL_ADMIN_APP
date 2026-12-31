@@ -2050,4 +2050,6 @@ SLA: %5$s • Escalation L%6$d • সংস্করণ %7$d
     <string name="own_reports_stock_no_movement">স্টক থাকা পণ্য, যাদের loaded movement record নেই: %1$dটি</string>
     <string name="own_reports_stock_activity_note">Movement inactivity শুধু activity proxy, batch/lot inventory age নয়।</string>
     <string name="own_reports_return_data_note">Refund status অর্ডার-স্তরের flag; এই report সম্পূর্ণ physical return বা refund ledger দাবি করে না।</string>
+    <string name="own_reports_no_delivery_sample">এই সময়ে stored delivered-event sample নেই।</string>
+    <string name="own_reports_stock_no_activity_sample">স্টক মুভমেন্টের age sample পাওয়া যায়নি।</string>
 </resources>
