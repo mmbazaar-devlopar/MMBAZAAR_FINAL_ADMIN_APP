@@ -31,6 +31,12 @@ internal object SettingsCategoryLocalizer {
             fallback.startsWith("Allowed values: bn, en") -> "settings_validation_language_values"
             fallback.startsWith("Allowed values: Asia/Dhaka, UTC") -> "settings_validation_timezone_values"
             fallback.startsWith("Allowed values: system, light, dark") -> "settings_validation_theme_values"
+            fallback.startsWith("Required, 2–120 characters") -> "settings_validation_own_profile_display_name"
+            fallback.startsWith("Optional, up to 160 characters") -> "settings_validation_own_profile_legal_name"
+            fallback.startsWith("Optional, valid email address") -> "settings_validation_own_profile_support_email"
+            fallback.startsWith("Optional, 7–24 characters") -> "settings_validation_own_profile_support_phone"
+            fallback.startsWith("Optional, up to 500 characters") -> "settings_validation_own_profile_address"
+            fallback.startsWith("Optional, valid HTTPS URL") -> "settings_validation_own_profile_website"
             fallback.startsWith("Only the configured MM BAZAAR website") -> "settings_validation_official_channel_urls"
             else -> "settings_validation_unregistered"
         }
