@@ -236,7 +236,9 @@ data class OwnProductPimImportCompensationRow(
     val canCompensate: Boolean,
     val attributeCount: Int,
     val conflicts: List<String>,
-    val compensatedAt: String? = null
+    val compensatedAt: String? = null,
+    val beforeValuesJson: String = "{}",
+    val afterValuesJson: String = "{}"
 )
 
 data class OwnProductPimImportCompensationResult(
