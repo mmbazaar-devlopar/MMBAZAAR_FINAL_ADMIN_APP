@@ -50,7 +50,9 @@ data class OwnProductCatalogState(
     val draft: OwnProductDraft? = null,
     val busyProductIds: Set<String> = emptySet(),
     val error: String? = null,
-    val success: String? = null
+    val success: String? = null,
+    val errorMessage: OwnProductCatalogMessage? = null,
+    val successMessage: OwnProductCatalogMessage? = null
 ) {
     val visibleProducts: List<OwnProduct>
         get() {
@@ -143,7 +145,9 @@ class OwnProductCatalogController(
                 isActive = product.isActive
             ),
             error = null,
-            success = null
+            success = null,
+            errorMessage = null,
+            successMessage = null
         )
     }
 
@@ -206,7 +210,7 @@ class OwnProductCatalogController(
                 )
             )
         } catch (failure: IllegalArgumentException) {
-            mutableState.value = mutableState.value.copy(error = failure.message)
+            mutableState.value = mutableState.value.copy(error = failure.message, errorMessage = if (failure.message == null) OwnProductCatalogMessage.INVALID_PRODUCT else null)
             return
         }
         mutableState.value = mutableState.value.copy(
@@ -240,7 +244,7 @@ class OwnProductCatalogController(
         if (product.id in mutableState.value.busyProductIds) return
         mutableState.value = mutableState.value.copy(
             busyProductIds = mutableState.value.busyProductIds + product.id,
-            error = null, success = null
+            error = null, success = null, errorMessage = null, successMessage = null
         )
         scope.launch {
             try {
