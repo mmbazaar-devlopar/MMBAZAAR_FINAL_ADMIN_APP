@@ -39,7 +39,7 @@
 
 <string name="common_back">Back</string><string name="common_refresh">Refresh</string><string name="common_export_csv">Export CSV</string>
 <string name="common_loading">Loading…</string><string name="common_load_failed_format">Could not load: %1$s</string><string name="common_unknown_error">Unknown error</string>
-<string name="common_loading_more">Loading more…</string><string name="common_load_more_failed_format">Could not load more: %1$s</string>
+<string name="common_loading_more">Loading more…</string><string name="common_load_more">Load more</string><string name="common_load_more_failed_format">Could not load more: %1$s</string>
 <string name="common_name_missing">Name unavailable</string><string name="common_address_format">Address: %1$s</string><string name="common_email_format">Email: %1$s</string>
 <string name="common_created_format">Created: %1$s</string><string name="common_active">Active</string><string name="common_inactive">Inactive</string>
 <string name="common_blocked">Blocked</string><string name="common_allowed">Allowed</string><string name="common_denied">Denied</string>
