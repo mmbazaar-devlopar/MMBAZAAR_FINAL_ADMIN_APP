@@ -810,4 +810,12 @@
     <string name="own_order_detail_picked_quantity_validation">Enter a valid picked quantity.</string>
     <string name="own_order_detail_reason_required">A reason is required.</string>
 
+
+    <string name="own_order_detail_order_number">Order #%1$s</string>
+    <string name="own_order_detail_event_quantity">%1$s × %2$d • %3$s</string>
+    <string name="own_order_detail_event">%1$s • %2$s</string>
+    <string name="own_order_detail_return_receipt">Return #%1$s • Record actual refund from this collection</string>
+    <string name="own_order_detail_refund_line">Refund %1$s • %2$s / %3$s • %4$s\nReference: %5$s</string>
+    <string name="own_order_detail_status_transition">Status → %1$s</string>
+
 </resources>
