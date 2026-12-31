@@ -12,6 +12,10 @@ import com.mmbazaar.admin.feature.ownbusiness.products.domain.OwnProductPimTempl
 import com.mmbazaar.admin.feature.ownbusiness.products.domain.OwnProductPimIncompleteProduct
 import com.mmbazaar.admin.feature.ownbusiness.products.domain.OwnProductPimBulkResult
 import com.mmbazaar.admin.feature.ownbusiness.products.domain.OwnProductPimRecomputeJob
+import com.mmbazaar.admin.feature.ownbusiness.products.domain.OwnProductPimImportCandidate
+import com.mmbazaar.admin.feature.ownbusiness.products.domain.OwnProductPimImportPreview
+import com.mmbazaar.admin.feature.ownbusiness.products.domain.OwnProductPimImportApplyResult
+import com.mmbazaar.admin.feature.ownbusiness.products.data.OwnProductPimCsvReader
 import com.mmbazaar.admin.feature.ownbusiness.products.domain.OwnProductPimPolicy
 import com.mmbazaar.admin.feature.ownbusiness.products.domain.OwnProductRepository
 import kotlinx.coroutines.CancellationException
@@ -45,7 +49,11 @@ data class OwnProductPimState(
     val bulkResult: OwnProductPimBulkResult? = null,
     val queueJobs: List<OwnProductPimRecomputeJob> = emptyList(),
     val queueLoading: Boolean = false,
-    val queueError: String? = null
+    val queueError: String? = null,
+    val csvPreview: OwnProductPimImportPreview? = null,
+    val csvApplyResult: OwnProductPimImportApplyResult? = null,
+    val csvImportError: String? = null,
+    val csvImportLoading: Boolean = false
 )
 
 class OwnProductPimController(
@@ -54,6 +62,8 @@ class OwnProductPimController(
 ) {
     private val mutableState = MutableStateFlow(OwnProductPimState())
     private var requestId = 0L
+    private var pendingCsvCandidates: List<OwnProductPimImportCandidate> = emptyList()
+    private val csvReader = OwnProductPimCsvReader()
     val state: StateFlow<OwnProductPimState> = mutableState.asStateFlow()
 
     fun load(productId: String, categoryId: String? = null) {
@@ -134,6 +144,78 @@ class OwnProductPimController(
                 mutableState.value = mutableState.value.copy(templateImpact = impact, error = null)
             } catch (failure: Exception) {
                 mutableState.value = mutableState.value.copy(error = failure.message ?: "Template impact preview পাওয়া যায়নি।")
+            }
+        }
+    }
+
+    fun previewCsvImport(categoryId: String, bytes: ByteArray) {
+        mutableState.value = mutableState.value.copy(
+            csvImportLoading = true, csvPreview = null, csvApplyResult = null, csvImportError = null
+        )
+        scope.launch {
+            try {
+                val parsed = csvReader.read(bytes)
+                val definitions = repository.fetchAttributeDefinitions(categoryId)
+                val definitionKeys = definitions.map(OwnProductAttributeDefinition::key).toSet()
+                val unknownHeaders = parsed.headers.drop(1).filterNot(definitionKeys::contains)
+                require(unknownHeaders.isEmpty()) {
+                    "অজানা CSV attribute column: ${unknownHeaders.joinToString(", ")}"
+                }
+                val candidates = parsed.rows.map { row ->
+                    OwnProductPimImportCandidate(
+                        productId = row["product_id"].orEmpty(),
+                        values = parsed.headers.drop(1).associateWith { header -> row[header].orEmpty() }
+                    )
+                }
+                val preview = repository.previewPimImport(categoryId, candidates)
+                pendingCsvCandidates = candidates
+                mutableState.value = mutableState.value.copy(
+                    csvPreview = preview, csvImportLoading = false,
+                    csvImportError = null
+                )
+            } catch (cancelled: CancellationException) {
+                mutableState.value = mutableState.value.copy(csvImportLoading = false)
+                throw cancelled
+            } catch (failure: Exception) {
+                pendingCsvCandidates = emptyList()
+                mutableState.value = mutableState.value.copy(
+                    csvImportLoading = false,
+                    csvImportError = failure.message ?: "CSV preview তৈরি করা যায়নি।"
+                )
+            }
+        }
+    }
+
+    fun applyCsvImport(categoryId: String, mode: String) {
+        val candidates = pendingCsvCandidates
+        val preview = mutableState.value.csvPreview ?: return
+        if (candidates.isEmpty() || mutableState.value.csvImportLoading) return
+        if (mode == "atomic" && preview.invalidRows > 0) {
+            mutableState.value = mutableState.value.copy(
+                csvImportError = "Atomic apply-এর আগে preview-এর সব invalid row ঠিক করুন।"
+            )
+            return
+        }
+        mutableState.value = mutableState.value.copy(csvImportLoading = true, csvImportError = null)
+        val productId = mutableState.value.productId ?: return
+        scope.launch {
+            try {
+                val result = repository.applyPimImport(categoryId, candidates, mode)
+                val snapshot = repository.fetchPimSnapshot(productId)
+                val queue = repository.fetchPimRecomputeJobs(categoryId, null, 50, 0)
+                mutableState.value = mutableState.value.copy(
+                    snapshot = snapshot, queueJobs = queue, csvApplyResult = result,
+                    csvImportLoading = false,
+                    csvImportError = null
+                )
+            } catch (cancelled: CancellationException) {
+                mutableState.value = mutableState.value.copy(csvImportLoading = false)
+                throw cancelled
+            } catch (failure: Exception) {
+                mutableState.value = mutableState.value.copy(
+                    csvImportLoading = false,
+                    csvImportError = failure.message ?: "CSV import apply failed."
+                )
             }
         }
     }
