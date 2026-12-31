@@ -78,6 +78,8 @@ class OwnOrdersView(
     private val priorityFilters = LinearLayout(context).apply { orientation = LinearLayout.HORIZONTAL }
     private val slaFilters = LinearLayout(context).apply { orientation = LinearLayout.HORIZONTAL }
     private val savedViewsContainer = LinearLayout(context).apply { orientation = LinearLayout.VERTICAL }
+    private val assignedToMeFilter = CheckBox(context)
+    private var updatingAssignedFilter = false
     private val rows = LinearLayout(context).apply { orientation = LinearLayout.VERTICAL }
     private val slaQueueView = LinearLayout(context).apply { orientation = LinearLayout.VERTICAL }
     private val bulkPreviewView = LinearLayout(context).apply { orientation = LinearLayout.VERTICAL }
@@ -116,9 +118,11 @@ class OwnOrdersView(
         content.addView(HorizontalScrollView(context).apply { isHorizontalScrollBarEnabled = false; addView(priorityFilters) }, spaced())
         content.addView(label("SLA filter", 12f, MUTED, true), spaced())
         content.addView(HorizontalScrollView(context).apply { isHorizontalScrollBarEnabled = false; addView(slaFilters) }, spaced())
-        val assignedToMe = CheckBox(context).apply { text = "শুধু আমার assigned orders" }
-        assignedToMe.setOnCheckedChangeListener { _, checked -> actions.setAssignedToMeOnly(checked) }
-        content.addView(assignedToMe, spaced())
+        assignedToMeFilter.text = "শুধু আমার assigned orders"
+        assignedToMeFilter.setOnCheckedChangeListener { _, checked ->
+            if (!updatingAssignedFilter) actions.setAssignedToMeOnly(checked)
+        }
+        content.addView(assignedToMeFilter, spaced())
         content.addView(label("Saved queue views", 13f, INK, true), spaced())
         content.addView(button("বর্তমান filters save করুন") {
             val name = EditText(context).apply { hint = "Saved view name" }
@@ -204,6 +208,9 @@ class OwnOrdersView(
                 actions.filterSla(value)
             })
         }
+        updatingAssignedFilter = true
+        assignedToMeFilter.isChecked = state.assignedToMeOnly
+        updatingAssignedFilter = false
         savedViewsContainer.removeAllViews()
         if (state.savedViewsLoading) savedViewsContainer.addView(label("Saved views লোড হচ্ছে…", 11f, MUTED))
         state.savedViewsError?.let { savedViewsContainer.addView(label(it, 11f, DANGER)) }
