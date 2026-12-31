@@ -2337,4 +2337,10 @@ SLA: %5$s • Escalation L%6$d • সংস্করণ %7$d
     <string name="own_procurement_ui_payable_reconciliation_summary">%2$dটি ইভেন্টে রেকর্ডকৃত পেমেন্ট: ৳ %1$s</string>
     <string name="own_procurement_ui_payable_reconciled">রেকর্ডকৃত পেমেন্ট ইভেন্ট ও সংরক্ষিত paid balance মিলে গেছে।</string>
     <string name="own_procurement_ui_payable_reconciliation_mismatch">পেমেন্ট ইভেন্টে অমিল। সংরক্ষিত paid balance থেকে ইভেন্ট মোট বাদ দিলে: ৳ %1$s</string>
+    <string name="own_procurement_ui_invoice_snapshot_reconciliation_title">অনুমোদিত Payable বনাম মূল Invoice</string>
+    <string name="own_procurement_ui_invoice_snapshot_reconciled">বর্তমান মূল Invoice অনুমোদিত Payable snapshot-এর সঙ্গে মিলে গেছে।</string>
+    <string name="own_procurement_ui_invoice_snapshot_mismatch">মূল Invoice-এ অমিল পাওয়া গেছে। অনুমোদিত Payable snapshot অপরিবর্তিত আছে; কোনো সংশোধনের আগে পার্থক্য পর্যালোচনা করুন।</string>
+    <string name="own_procurement_ui_invoice_snapshot_current_values">বর্তমান Invoice: %1$s • Vendor: %2$s • মোট: ৳ %3$s • শেষ তারিখ: %4$s • অবস্থা: %5$s</string>
+    <string name="own_procurement_ui_invoice_snapshot_invoice_date">Invoice-এর তারিখ: %1$s</string>
+    <string name="own_procurement_ui_invoice_snapshot_unavailable">সংযুক্ত মূল Invoice রেকর্ডটি পাওয়া যায়নি।</string>
 </resources>
