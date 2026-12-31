@@ -150,3 +150,16 @@ data class OwnProductPimBulkResult(
     val failedCount: Int,
     val rows: List<OwnProductPimBulkRowResult>
 )
+
+
+data class OwnProductPimRecomputeJob(
+    val id: Long,
+    val productId: String,
+    val productTitle: String,
+    val reason: String,
+    val status: String,
+    val attempts: Int,
+    val lastError: String?,
+    val requestedAt: String,
+    val completedAt: String?
+)
