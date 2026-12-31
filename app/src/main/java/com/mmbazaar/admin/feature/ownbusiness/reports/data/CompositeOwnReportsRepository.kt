@@ -28,32 +28,25 @@ class CompositeOwnReportsRepository(
         require(!from.isAfter(to)) { "Report start date must not be after end date." }
 
         val orderSummary = orders.fetchSummary()
-        val (orderRows, inventorySnapshot, expenseRows, collectionRows, deliveryRows) = coroutineScope {
+        val loaded = coroutineScope {
             val orderRequest = async { fetchOrders(orderSummary.orderCount) }
             val inventoryRequest = async { inventory.fetchSnapshot() }
             val expenseRequest = async { fetchExpenses() }
             val collectionRequest = async { fetchCollections() }
             val deliveryRequest = async { fetchDeliveryExpenses() }
-            listOf(
-                orderRequest.await(),
-                inventoryRequest.await(),
-                expenseRequest.await(),
-                collectionRequest.await(),
-                deliveryRequest.await()
-            ).let { values ->
-                @Suppress("UNCHECKED_CAST")
-                val orders = values[0] as Loaded<OwnOrder>
-                @Suppress("UNCHECKED_CAST")
-                val inventory = values[1] as com.mmbazaar.admin.feature.ownbusiness.inventory.domain.OwnInventorySnapshot
-                @Suppress("UNCHECKED_CAST")
-                val expenses = values[2] as Loaded<OwnExpense>
-                @Suppress("UNCHECKED_CAST")
-                val collections = values[3] as Loaded<OwnCustomerCollection>
-                @Suppress("UNCHECKED_CAST")
-                val delivery = values[4] as Loaded<OwnDeliveryExpense>
-                Quintuple(orders, inventory, expenses, collections, delivery)
-            }
+            Quintuple(
+                orders = orderRequest.await(),
+                inventory = inventoryRequest.await(),
+                expenses = expenseRequest.await(),
+                collections = collectionRequest.await(),
+                delivery = deliveryRequest.await()
+            )
         }
+        val orderRows = loaded.orders
+        val inventorySnapshot = loaded.inventory
+        val expenseRows = loaded.expenses
+        val collectionRows = loaded.collections
+        val deliveryRows = loaded.delivery
 
         val periodOrders = orderRows.rows.filter { inPeriod(it.createdAt, from, to) }
         val periodExpenses = expenseRows.rows.filter { inPeriod(it.createdAt, from, to) }
@@ -101,7 +94,7 @@ class CompositeOwnReportsRepository(
             rows += page
             if (page.size < PAGE_SIZE) break
         }
-        return Loaded(rows, rows.size < totalCount && rows.size >= MAX_ROWS)
+        return Loaded(rows, rows.size < totalCount)
     }
 
     private suspend fun fetchExpenses(): Loaded<OwnExpense> {
