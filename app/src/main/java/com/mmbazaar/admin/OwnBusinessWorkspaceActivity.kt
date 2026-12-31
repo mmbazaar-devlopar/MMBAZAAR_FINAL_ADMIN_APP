@@ -652,6 +652,18 @@ class OwnBusinessWorkspaceActivity : ScopedPreferencesActivity() {
             override fun previewBulkOperation(action: String, payload: Map<String, String>) =
                 ordersController.previewBulkOperation(action, payload)
             override fun applyBulkOperation(jobId: String) = ordersController.applyBulkOperation(jobId)
+            override fun openBulkOperationJob(jobId: String) = ordersController.openBulkOperationJob(jobId)
+            override fun exportBulkOperationJob(jobId: String) {
+                ordersController.exportBulkOperationJob(jobId) { csv ->
+                    pendingOwnOrderExportCsv = csv
+                    val intent = Intent(Intent.ACTION_CREATE_DOCUMENT).apply {
+                        addCategory(Intent.CATEGORY_OPENABLE)
+                        type = "text/csv"
+                        putExtra(Intent.EXTRA_TITLE, "own-oms-bulk-${jobId.take(12)}-audit.csv")
+                    }
+                    startActivityForResult(intent, REQUEST_OWN_ORDER_EXPORT)
+                }
+            }
             override fun loadOrderAttachments(orderId: String) = ordersController.loadOrderAttachments(orderId)
             override fun selectOrderAttachment(orderId: String) {
                 pendingOrderAttachmentOrderId = orderId
