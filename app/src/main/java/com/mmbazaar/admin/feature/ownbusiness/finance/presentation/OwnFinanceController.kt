@@ -784,6 +784,19 @@ class OwnFinanceController(private val repository: OwnExpenseRepository, private
     }
 
 
+    fun exportStatementDisputeManifest(disputeId: String, reason: String, onReady: (String) -> Unit) {
+        scope.launch {
+            try {
+                val manifest = repository.exportStatementDisputeManifest(disputeId, reason)
+                onReady(manifest)
+            } catch (failure: Exception) {
+                mutable.value = mutable.value.copy(
+                    statementDisputeQueueError = failure.message ?: "Dispute evidence manifest export হয়নি।"
+                )
+            }
+        }
+    }
+
     fun loadStatementDisputeQueue(
         query: String = mutable.value.statementDisputeQueueQuery,
         status: String = mutable.value.statementDisputeQueueStatus,
