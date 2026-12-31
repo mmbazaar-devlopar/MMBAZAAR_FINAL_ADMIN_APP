@@ -4559,3 +4559,26 @@ Build/test/compile/lint/audit/check/verification/runtime execution নিষি�
 - **Blockers / approvals:** No build/resource merge/lint/verification was performed. Resource additions are code-written only.
 - **Next single task:** Continue Own Business localization through the remaining Purchase/Order screens, then migrate Finance error/notice messages; do not enter Supplier/Reseller scope until the Own P0/P1 acceptance gate is met. Do not run build/test/check/audit/verification.
 - **Validation:** No build, compile, test, lint, audit, check, verification, CI/workflow or runtime execution was performed. Status remains CODE_WRITTEN_NOT_TESTED.
+
+
+## 147. Own Order Intake screen localization
+
+- **Updated at:** 2026-12-31 17:22 +06:00 (Asia/Dhaka)
+- **Status:** CODE_WRITTEN_NOT_TESTED
+- **Phase/Epic:** P1 — Own Business / Orders / localization.
+- **Blueprint alignment:** Resource-backed bilingual Own order intake and explicit server-side price snapshot messaging.
+- **Implemented in this batch:**
+  - Added English and Bengali resources for the Own Order Intake header, description, customer fields, product selection, payment instruction, preview subtotal, submit/cancel and state messages.
+  - Updated the intake view to use resource-backed labels, hints, loading/error/empty copy and line/result formats.
+  - Preserved machine payment method values and server-side canonical price calculation; only presentation copy changed.
+- **Changed/created files:**
+  - `app/src/main/res/values/strings.xml`
+  - `app/src/main/res/values-bn/strings.xml`
+  - `app/src/main/java/com/mmbazaar/admin/feature/ownbusiness/orders/presentation/OwnOrderIntakeView.kt`
+  - `docs/AGENT_PROGRESS_AND_HANDOFF_BN.md`
+- **Commits:** `53f91aec71662e64dbf9452519514a43f5e3f818`, `d1e0c91f92ae6adbaab4dc5374372dab61c62d9e`, `471a64dbbb72e82f13ec58c5ca2f359e898c4705`, `1759fa907672f318c35e5095007c31be2d807c55`, `346d3381d6a00d7cedc49e86437cced5b958bf87`
+- **UI/UX status:** PARTIAL_UI_UX. Order intake copy is now resource-backed in English/Bengali; payment method codes remain unchanged for backend compatibility.
+- **Remaining work:** Own Orders list and Order Detail still contain legacy hardcoded copy; finish those screens and then complete Finance error/notice localization.
+- **Blockers / approvals:** No build/resource merge/verification was performed.
+- **Next single task:** Localize Own Order Detail lifecycle, picking/packing, shipment/POD, return, collection/refund and stock reservation dialogs with matching English/Bengali resources. Do not run build/test/check/audit/verification.
+- **Validation:** No build, compile, test, lint, audit, check, verification, CI/workflow or runtime execution was performed. Status remains CODE_WRITTEN_NOT_TESTED.
