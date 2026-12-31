@@ -22,6 +22,9 @@ import com.mmbazaar.admin.feature.ownbusiness.finance.domain.OwnStatementCollisi
 import com.mmbazaar.admin.feature.ownbusiness.finance.domain.OwnStatementEvidence
 import com.mmbazaar.admin.feature.ownbusiness.finance.domain.OwnStatementEvidenceRetentionPolicy
 import com.mmbazaar.admin.feature.ownbusiness.finance.domain.OwnStatementDispute
+import com.mmbazaar.admin.feature.ownbusiness.finance.domain.OwnStatementDisputeQueueItem
+import com.mmbazaar.admin.feature.ownbusiness.finance.domain.OwnStatementDisputeQueuePage
+import com.mmbazaar.admin.feature.ownbusiness.finance.domain.OwnStatementDisputeWorkflowSnapshot
 import com.mmbazaar.admin.feature.ownbusiness.finance.data.OwnStatementCsvParser
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
@@ -92,6 +95,20 @@ data class OwnFinanceState(
     val statementDisputes: List<OwnStatementDispute> = emptyList(),
     val statementDisputesImportId: String = "",
     val statementDisputesError: String? = null,
+    val statementDisputeQueueLoading: Boolean = false,
+    val statementDisputeQueueQuery: String = "",
+    val statementDisputeQueueStatus: String = "all",
+    val statementDisputeQueueType: String = "all",
+    val statementDisputeQueuePriority: String = "all",
+    val statementDisputeQueueSlaFilter: String = "all",
+    val statementDisputeQueueRows: List<OwnStatementDisputeQueueItem> = emptyList(),
+    val statementDisputeQueueTotalCount: Int = 0,
+    val statementDisputeQueueHasMore: Boolean = false,
+    val statementDisputeQueueError: String? = null,
+    val statementDisputeWorkflowLoadingId: String? = null,
+    val statementDisputeWorkflowSavingId: String? = null,
+    val statementDisputeWorkflows: Map<String, OwnStatementDisputeWorkflowSnapshot> = emptyMap(),
+    val statementDisputeWorkflowErrors: Map<String, String> = emptyMap(),
     val cashMovementSaving: Boolean = false,
     val cashMovementError: String? = null,
     val cashMovementRetryRequestId: String? = null,
@@ -113,6 +130,7 @@ class OwnFinanceController(private val repository: OwnExpenseRepository, private
     private var nextCollectionOffset = 0
     private var nextDeliveryExpenseOffset = 0
     private var nextStatementHistoryOffset = 0
+    private var nextStatementDisputeQueueOffset = 0
     private val pageSize = 50
     private data class PendingCollection(val requestId: String, val orderId: String, val amount: BigDecimal, val method: String, val paymentChannel: String, val reference: String, val note: String)
     private var pendingCollection: PendingCollection? = null
@@ -765,6 +783,145 @@ class OwnFinanceController(private val repository: OwnExpenseRepository, private
         }
     }
 
+
+    fun loadStatementDisputeQueue(
+        query: String = mutable.value.statementDisputeQueueQuery,
+        status: String = mutable.value.statementDisputeQueueStatus,
+        disputeType: String = mutable.value.statementDisputeQueueType,
+        priority: String = mutable.value.statementDisputeQueuePriority,
+        slaFilter: String = mutable.value.statementDisputeQueueSlaFilter
+    ) {
+        if (mutable.value.statementDisputeQueueLoading) return
+        nextStatementDisputeQueueOffset = 0
+        mutable.value = mutable.value.copy(
+            statementDisputeQueueLoading = true,
+            statementDisputeQueueQuery = query,
+            statementDisputeQueueStatus = status,
+            statementDisputeQueueType = disputeType,
+            statementDisputeQueuePriority = priority,
+            statementDisputeQueueSlaFilter = slaFilter,
+            statementDisputeQueueRows = emptyList(),
+            statementDisputeQueueError = null
+        )
+        scope.launch {
+            try {
+                val page = repository.fetchStatementDisputeQueue(
+                    query, status, disputeType, priority, slaFilter, 0, pageSize
+                )
+                nextStatementDisputeQueueOffset = page.rows.size
+                mutable.value = mutable.value.copy(
+                    statementDisputeQueueLoading = false,
+                    statementDisputeQueueRows = page.rows,
+                    statementDisputeQueueTotalCount = page.totalCount,
+                    statementDisputeQueueHasMore = page.rows.size < page.totalCount,
+                    statementDisputeQueueError = null
+                )
+            } catch (cancelled: CancellationException) {
+                mutable.value = mutable.value.copy(statementDisputeQueueLoading = false)
+                throw cancelled
+            } catch (failure: Exception) {
+                mutable.value = mutable.value.copy(
+                    statementDisputeQueueLoading = false,
+                    statementDisputeQueueError = failure.message ?: "Statement dispute queue লোড করা যায়নি।"
+                )
+            }
+        }
+    }
+
+    fun loadMoreStatementDisputeQueue() {
+        val current = mutable.value
+        if (current.statementDisputeQueueLoading || !current.statementDisputeQueueHasMore) return
+        mutable.value = current.copy(statementDisputeQueueLoading = true, statementDisputeQueueError = null)
+        val offset = nextStatementDisputeQueueOffset
+        scope.launch {
+            try {
+                val page = repository.fetchStatementDisputeQueue(
+                    current.statementDisputeQueueQuery, current.statementDisputeQueueStatus,
+                    current.statementDisputeQueueType, current.statementDisputeQueuePriority,
+                    current.statementDisputeQueueSlaFilter, offset, pageSize
+                )
+                val latest = mutable.value
+                val merged = (latest.statementDisputeQueueRows + page.rows).distinctBy { it.disputeId }
+                nextStatementDisputeQueueOffset = offset + page.rows.size
+                mutable.value = latest.copy(
+                    statementDisputeQueueLoading = false,
+                    statementDisputeQueueRows = merged,
+                    statementDisputeQueueTotalCount = page.totalCount,
+                    statementDisputeQueueHasMore = merged.size < page.totalCount,
+                    statementDisputeQueueError = null
+                )
+            } catch (cancelled: CancellationException) {
+                mutable.value = mutable.value.copy(statementDisputeQueueLoading = false)
+                throw cancelled
+            } catch (failure: Exception) {
+                mutable.value = mutable.value.copy(
+                    statementDisputeQueueLoading = false,
+                    statementDisputeQueueError = failure.message ?: "আরও dispute case লোড করা যায়নি।"
+                )
+            }
+        }
+    }
+
+    fun loadStatementDisputeWorkflow(disputeId: String) {
+        if (mutable.value.statementDisputeWorkflowLoadingId == disputeId) return
+        mutable.value = mutable.value.copy(statementDisputeWorkflowLoadingId = disputeId)
+        scope.launch {
+            try {
+                val workflow = repository.fetchStatementDisputeWorkflow(disputeId)
+                mutable.value = mutable.value.copy(
+                    statementDisputeWorkflowLoadingId = null,
+                    statementDisputeWorkflows = mutable.value.statementDisputeWorkflows + (disputeId to workflow),
+                    statementDisputeWorkflowErrors = mutable.value.statementDisputeWorkflowErrors - disputeId
+                )
+            } catch (failure: Exception) {
+                mutable.value = mutable.value.copy(
+                    statementDisputeWorkflowLoadingId = null,
+                    statementDisputeWorkflowErrors = mutable.value.statementDisputeWorkflowErrors +
+                        (disputeId to (failure.message ?: "Dispute workflow লোড করা যায়নি।"))
+                )
+            }
+        }
+    }
+
+    fun updateStatementDisputeWorkflow(
+        item: OwnStatementDisputeQueueItem,
+        assignToMe: Boolean,
+        priority: String?,
+        slaDueAt: String?,
+        setSla: Boolean,
+        escalate: Boolean,
+        reason: String
+    ) {
+        if (mutable.value.statementDisputeWorkflowSavingId == item.disputeId) return
+        mutable.value = mutable.value.copy(
+            statementDisputeWorkflowSavingId = item.disputeId,
+            statementDisputeWorkflowErrors = mutable.value.statementDisputeWorkflowErrors - item.disputeId
+        )
+        scope.launch {
+            try {
+                val workflow = repository.updateStatementDisputeWorkflow(
+                    disputeId = item.disputeId, assigneeId = null, assignToMe = assignToMe,
+                    priority = priority, slaDueAt = slaDueAt, setSla = setSla,
+                    escalate = escalate, expectedVersion = item.version, reason = reason
+                )
+                mutable.value = mutable.value.copy(
+                    statementDisputeWorkflowSavingId = null,
+                    statementDisputeWorkflows = mutable.value.statementDisputeWorkflows + (item.disputeId to workflow),
+                    statementDisputeWorkflowErrors = mutable.value.statementDisputeWorkflowErrors - item.disputeId
+                )
+                loadStatementDisputeQueue()
+            } catch (cancelled: CancellationException) {
+                mutable.value = mutable.value.copy(statementDisputeWorkflowSavingId = null)
+                throw cancelled
+            } catch (failure: Exception) {
+                mutable.value = mutable.value.copy(
+                    statementDisputeWorkflowSavingId = null,
+                    statementDisputeWorkflowErrors = mutable.value.statementDisputeWorkflowErrors +
+                        (item.disputeId to (failure.message ?: "Dispute workflow update হয়নি।"))
+                )
+            }
+        }
+    }
 
     fun loadStatementDisputes(importId: String) {
         if (importId.isBlank() || mutable.value.statementDisputesLoading) return
