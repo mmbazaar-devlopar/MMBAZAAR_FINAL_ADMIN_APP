@@ -91,7 +91,7 @@ class BusinessSectorActivity : ScopedPreferencesActivity() {
         window.statusBarColor = palette.canvas
         window.navigationBarColor = palette.canvas
         @Suppress("DEPRECATION")
-        window.decorView.systemUiVisibility =
+        window.decorView.systemUiVisibility = if (palette == AdminDesignTokens.dark) 0 else
             View.SYSTEM_UI_FLAG_LIGHT_STATUS_BAR or View.SYSTEM_UI_FLAG_LIGHT_NAVIGATION_BAR
 
         val root = LinearLayout(this).apply {
