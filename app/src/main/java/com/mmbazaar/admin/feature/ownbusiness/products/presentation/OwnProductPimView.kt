@@ -33,6 +33,7 @@ class OwnProductPimView(
         fun onSelectTemplateCategory(categoryId: String)
         fun onPreviewTemplateImpact(categoryId: String, requiredIds: List<String>)
         fun onLoadIncompleteProducts(categoryId: String, search: String, append: Boolean)
+        fun onOpenIncompleteProduct(productId: String)
         fun onSaveMedia(value: OwnProductMedia)
         fun onUploadAsset(mediaId: String)
         fun onOpenAsset(assetId: String)
@@ -243,10 +244,15 @@ class OwnProductPimView(
             state.incompleteProducts.isEmpty() -> incompleteList.addView(label("এই category-তে অসম্পূর্ণ product নেই বা এখনো তালিকা লোড হয়নি।", 12f, AdminDesignTokens.light.textSecondary))
             else -> {
                 state.incompleteProducts.forEach { product ->
-                    incompleteList.addView(label(
+                    val row = LinearLayout(context).apply { orientation = LinearLayout.VERTICAL }
+                    row.addView(label(
                         "${product.title} • ${product.completenessPercent}% • ${product.completedCount}/${product.requiredCount} • Missing: ${product.missingAttributeIds.joinToString()}",
                         12f, AdminDesignTokens.light.textPrimary
-                    ), spaced())
+                    ))
+                    row.addView(button("পণ্য খুলুন ও তথ্য পূরণ করুন") {
+                        actions.onOpenIncompleteProduct(product.productId)
+                    }, spaced())
+                    incompleteList.addView(row, spaced())
                 }
                 if (state.incompleteHasMore) incompleteList.addView(
                     button("আরও পণ্য লোড করুন") { loadIncomplete(true) }, spaced()
