@@ -2085,4 +2085,10 @@ SLA: %5$s • Escalation L%6$d • সংস্করণ %7$d
     <string name="own_reports_server_export_note">CSV server-এ bounded, PII-free core ledger projection থেকে তৈরি ও SHA-256 hash করা হয়। Current stock movement inactivity proxy screen-এ দেখানো হলেও server export-এ নেই।</string>
     <string name="own_reports_share_download_link">Secure download link শেয়ার করুন</string>
     <string name="own_reports_signed_url_expiry">এই signed download link ৫ মিনিট পর মেয়াদোত্তীর্ণ হবে।</string>
+    <string name="own_reports_refresh_download_link">Secure download link refresh করুন</string>
+    <string name="own_reports_delivery_history_title">Signed download delivery history (শুধু admin)</string>
+    <string name="own_reports_delivery_history_load">Delivery history লোড করুন</string>
+    <string name="own_reports_delivery_history_loading">Signed delivery event লোড হচ্ছে…</string>
+    <string name="own_reports_delivery_history_empty">এই export-এর কোনো delivery event পাওয়া যায়নি।</string>
+    <string name="own_reports_delivery_history_entry">Object: %1$s • actor …%2$s • তৈরি %3$s • মেয়াদ %4$s • SHA-256 %5$s</string>
 </resources>
