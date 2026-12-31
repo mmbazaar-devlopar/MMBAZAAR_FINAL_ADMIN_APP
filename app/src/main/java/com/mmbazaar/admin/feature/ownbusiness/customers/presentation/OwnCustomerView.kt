@@ -2,6 +2,7 @@ package com.mmbazaar.admin.feature.ownbusiness.customers.presentation
 
 import com.mmbazaar.admin.core.design.AdminDesignTokens
 
+import android.app.AlertDialog
 import android.content.Context
 import android.content.Intent
 import android.graphics.Color
@@ -9,12 +10,16 @@ import android.graphics.Typeface
 import android.graphics.drawable.GradientDrawable
 import android.text.Editable
 import android.text.TextWatcher
+import android.text.InputType
 import android.widget.Button
+import android.widget.ArrayAdapter
+import android.widget.Spinner
+import android.widget.CheckBox
 import android.widget.EditText
 import android.widget.LinearLayout
 import android.widget.ScrollView
 import android.widget.TextView
-import com.mmbazaar.admin.feature.ownbusiness.customers.domain.OwnCustomerContact
+import com.mmbazaar.admin.feature.ownbusiness.customers.domain.*
 
 /** Read-only Own customer contacts derived only from confirmed Own orders. */
 class OwnCustomerView(
@@ -25,6 +30,14 @@ class OwnCustomerView(
         fun reload()
         fun search(value: String)
         fun loadMore()
+        fun openProfile(customerKey: String)
+        fun saveProfile(customerKey: String, name: String, email: String, language: String, notes: String)
+        fun saveAddress(customerKey: String, draft: OwnCustomerAddressDraft)
+        fun archiveAddress(addressId: String, reason: String)
+        fun recordConsent(customerKey: String, channel: String, granted: Boolean, source: String, evidence: String)
+        fun createSupportTicket(customerKey: String, category: String, priority: String, subject: String, description: String, orderId: String, slaTargetAt: String?)
+        fun openTicket(id: String)
+        fun updateTicket(id: String, status: String, assignedTo: String?, slaTargetAt: String?, reason: String)
     }
 
     private val content = LinearLayout(context).apply {
@@ -34,6 +47,7 @@ class OwnCustomerView(
     }
     private val status = TextView(context)
     private val rows = LinearLayout(context).apply { orientation = LinearLayout.VERTICAL }
+    private val crmPanel = LinearLayout(context).apply { orientation = LinearLayout.VERTICAL }
     private var currentCustomers: List<OwnCustomerContact> = emptyList()
     private val more = button("আরও গ্রাহক দেখুন") { actions.loadMore() }
 
@@ -61,6 +75,7 @@ class OwnCustomerView(
         content.addView(search, spaced())
         content.addView(button("লোড হওয়া গ্রাহক CSV শেয়ার") { shareCsv() }, spaced())
         content.addView(rows, spaced())
+        content.addView(crmPanel, spaced())
         content.addView(more, spaced())
         addView(content)
     }
@@ -76,6 +91,7 @@ class OwnCustomerView(
         }
         status.setTextColor(if (state.error != null || state.permissionDenied) DANGER else MUTED)
         rows.removeAllViews()
+        crmPanel.removeAllViews()
         state.customers.forEach { customer ->
             val card = LinearLayout(context).apply {
                 orientation = LinearLayout.VERTICAL
@@ -91,10 +107,176 @@ class OwnCustomerView(
             if (customer.address.isNotBlank()) card.addView(label(customer.address, 13f, MUTED))
             card.addView(label("Own orders: ${customer.orderCount}", 12f, INK))
             card.addView(label("সর্বশেষ অর্ডার: ${customer.lastOrderAt}", 11f, MUTED))
+            card.addView(button("CRM profile / timeline খুলুন") { actions.openProfile(customer.customerKey) }, spaced())
             rows.addView(card, spaced())
+        }
+        state.crmError?.let { crmPanel.addView(label("CRM error: $it", 12f, DANGER), spaced()) }
+        state.crmNotice?.let { crmPanel.addView(label(it, 12f, MUTED), spaced()) }
+        state.profile?.let { profile ->
+            val card = card()
+            card.addView(label(profile.displayName.ifBlank { "Customer profile" }, 18f, INK, true))
+            card.addView(label(profile.email, 12f, MUTED))
+            card.addView(label("Phone verification: ${profile.phoneVerificationStatus} • Email verification: ${profile.emailVerificationStatus}", 11f, MUTED))
+            card.addView(label("Language: ${profile.preferredLanguage} • ${profile.notes}", 12f, MUTED))
+            card.addView(button("Profile edit করুন") { showProfileDialog(profile) }, spaced())
+            card.addView(button("Address যোগ করুন") { showAddressDialog(profile.customerKey) }, spaced())
+            card.addView(button("Communication consent record / revoke") { showConsentDialog(profile.customerKey) }, spaced())
+            card.addView(button("Support ticket তৈরি করুন") { showTicketDialog(profile.customerKey) }, spaced())
+            card.addView(label("Customer order timeline", 14f, INK, true), spaced())
+            profile.orders.forEach { order ->
+                card.addView(label("${order.orderId} • ${order.status} • ${order.createdAt}", 11f, MUTED))
+            }
+            card.addView(label("Saved addresses", 14f, INK, true), spaced())
+            profile.addresses.forEach { address ->
+                card.addView(label(
+                    "${address.label} • ${address.recipientName} • ${address.phone}\n${address.addressLine}, ${address.area}, ${address.city} ${address.postalCode}" +
+                        if (address.isDefault) " • Default" else "",
+                    12f, MUTED
+                ))
+                card.addView(button("Address archive করুন") {
+                    showReasonDialog("Archive customer address") { actions.archiveAddress(address.id, it) }
+                }, spaced())
+            }
+            card.addView(label("Communication consent history (latest per channel)", 14f, INK, true), spaced())
+            profile.consents.forEach { consent ->
+                card.addView(label(
+                    "${consent.channel}: ${if (consent.granted) "Granted" else "Revoked"} • ${consent.source} • ${consent.recordedAt}",
+                    11f, MUTED
+                ))
+            }
+            crmPanel.addView(card, spaced())
+        }
+        state.supportTickets.forEach { ticket ->
+            val card = card()
+            card.addView(label("${ticket.ticketNumber} • ${ticket.subject}", 14f, INK, true))
+            card.addView(label("${ticket.priority.uppercase()} • ${ticket.status} • SLA: ${ticket.slaTargetAt ?: "Not configured"}", 11f, MUTED))
+            card.addView(button("Ticket detail / update") { actions.openTicket(ticket.id) }, spaced())
+            crmPanel.addView(card, spaced())
+        }
+        state.ticketDetail?.let { detail ->
+            val card = card()
+            card.addView(label("${detail.ticket.ticketNumber} • ${detail.ticket.subject}", 15f, INK, true))
+            card.addView(label(detail.ticket.description, 12f, MUTED))
+            card.addView(label("Status: ${detail.ticket.status} • Priority: ${detail.ticket.priority}", 12f, MUTED))
+            detail.events.forEach { event ->
+                card.addView(label("${event.eventType} • ${event.previousStatus} → ${event.newStatus} • ${event.reason}", 11f, MUTED))
+            }
+            card.addView(button("Ticket status update করুন") { showTicketUpdateDialog(detail.ticket) }, spaced())
+            crmPanel.addView(card, spaced())
         }
         more.isEnabled = state.hasMore && !state.loading && !state.permissionDenied
         more.visibility = if (state.hasMore) VISIBLE else GONE
+    }
+
+    private fun showProfileDialog(profile: OwnCustomerProfile) {
+        val name = input("Customer display name").apply { setText(profile.displayName) }
+        val email = input("Email", InputType.TYPE_TEXT_VARIATION_EMAIL_ADDRESS).apply { setText(profile.email) }
+        val language = spinner(listOf("bn", "en")).apply { setSelection(if (profile.preferredLanguage == "en") 1 else 0) }
+        val notes = input("Internal CRM notes").apply { setText(profile.notes) }
+        AlertDialog.Builder(context).setTitle("Customer CRM profile")
+            .setView(form(listOf(name, email, language, notes))).setNegativeButton("Cancel", null)
+            .setPositiveButton("Save") { _, _ ->
+                actions.saveProfile(profile.customerKey, name.text.toString(), email.text.toString(),
+                    language.selectedItem.toString(), notes.text.toString())
+            }.show()
+    }
+
+    private fun showAddressDialog(customerKey: String) {
+        val labelField = input("Address label (Home / Office)")
+        val recipient = input("Recipient name")
+        val phone = input("Contact phone")
+        val address = input("Address line")
+        val area = input("Area / Thana")
+        val city = input("City")
+        val postal = input("Postal code")
+        val instruction = input("Delivery instruction")
+        val default = CheckBox(context).apply { text = "Set as default address" }
+        AlertDialog.Builder(context).setTitle("Customer address")
+            .setView(form(listOf(labelField, recipient, phone, address, area, city, postal, instruction, default)))
+            .setNegativeButton("Cancel", null)
+            .setPositiveButton("Save address") { _, _ ->
+                actions.saveAddress(customerKey, OwnCustomerAddressDraft(
+                    label = labelField.text.toString(), recipientName = recipient.text.toString(),
+                    phone = phone.text.toString(), addressLine = address.text.toString(),
+                    area = area.text.toString(), city = city.text.toString(),
+                    postalCode = postal.text.toString(), deliveryInstruction = instruction.text.toString(),
+                    isDefault = default.isChecked
+                ))
+            }.show()
+    }
+
+    private fun showConsentDialog(customerKey: String) {
+        val channels = listOf("email", "sms", "whatsapp", "push", "phone")
+        val channel = spinner(channels)
+        val source = input("Explicit consent source")
+        val evidence = input("Evidence reference (optional)")
+        val fields = form(listOf(channel, source, evidence))
+        AlertDialog.Builder(context).setTitle("Communication consent")
+            .setView(fields).setNegativeButton("Cancel", null)
+            .setNeutralButton("Revoke consent") { _, _ ->
+                actions.recordConsent(customerKey, channels[channel.selectedItemPosition], false, source.text.toString(), evidence.text.toString())
+            }
+            .setPositiveButton("Grant consent") { _, _ ->
+                actions.recordConsent(customerKey, channels[channel.selectedItemPosition], true, source.text.toString(), evidence.text.toString())
+            }.show()
+    }
+
+    private fun showTicketDialog(customerKey: String) {
+        val category = input("Category")
+        val priorities = listOf("low", "normal", "high", "urgent")
+        val priority = spinner(priorities)
+        val subject = input("Ticket subject")
+        val description = input("Issue description")
+        val orderId = input("Related Own order ID (optional)")
+        AlertDialog.Builder(context).setTitle("Create support ticket")
+            .setView(form(listOf(category, priority, subject, description, orderId)))
+            .setNegativeButton("Cancel", null)
+            .setPositiveButton("Create ticket") { _, _ ->
+                actions.createSupportTicket(
+                    customerKey, category.text.toString(), priorities[priority.selectedItemPosition],
+                    subject.text.toString(), description.text.toString(), orderId.text.toString(), null
+                )
+            }.show()
+    }
+
+    private fun showTicketUpdateDialog(ticket: OwnSupportTicket) {
+        val statuses = listOf("open", "in_progress", "waiting_customer", "resolved", "closed", "rejected")
+        val status = spinner(statuses).apply { setSelection(statuses.indexOf(ticket.status).coerceAtLeast(0)) }
+        val reason = input("Update reason")
+        AlertDialog.Builder(context).setTitle("Update ${ticket.ticketNumber}")
+            .setView(form(listOf(status, reason))).setNegativeButton("Cancel", null)
+            .setPositiveButton("Save status") { _, _ ->
+                actions.updateTicket(ticket.id, statuses[status.selectedItemPosition], null, ticket.slaTargetAt, reason.text.toString())
+            }.show()
+    }
+
+    private fun showReasonDialog(title: String, submit: (String) -> Unit) {
+        val reason = input("Reason")
+        AlertDialog.Builder(context).setTitle(title).setView(reason)
+            .setNegativeButton("Cancel", null)
+            .setPositiveButton("Submit") { _, _ -> submit(reason.text.toString()) }.show()
+    }
+
+    private fun input(hintText: String, type: Int = InputType.TYPE_CLASS_TEXT) =
+        EditText(context).apply { hint = hintText; inputType = type; setSingleLine(true) }
+
+    private fun spinner(values: List<String>) = Spinner(context).apply {
+        adapter = ArrayAdapter(context, android.R.layout.simple_spinner_dropdown_item, values)
+    }
+
+    private fun form(views: List<android.view.View>) = LinearLayout(context).apply {
+        orientation = LinearLayout.VERTICAL
+        setPadding(dp(20), dp(8), dp(20), dp(4))
+        views.forEach { addView(it, spaced()) }
+    }
+
+    private fun card() = LinearLayout(context).apply {
+        orientation = LinearLayout.VERTICAL
+        background = GradientDrawable().apply {
+            setColor(Color.WHITE); cornerRadius = dp(15).toFloat()
+            setStroke(dp(1), AdminDesignTokens.light.border)
+        }
+        setPadding(dp(14), dp(12), dp(14), dp(12))
     }
 
     private fun shareCsv() {
