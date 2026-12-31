@@ -5103,3 +5103,27 @@ Build/test/compile/lint/audit/check/verification/runtime execution নিষি�
 - **Blockers / approvals:** No blocker for delivery history. Storage object cleanup after signed URL expiry is not yet automated; immutable audit/delivery records must remain available if object cleanup is introduced.
 - **Next single task:** Implement scheduled cleanup of expired Own Reports storage objects while retaining immutable export and delivery audit events; cleanup must never delete audit records and must not remove an object while a newer delivery window remains active.
 - **Validation:** No build, compile, test, lint, audit, check, verification, CI/workflow or runtime execution was performed.
+
+
+## 165. Scheduled cleanup of expired Own Reports storage objects
+
+- **Updated at:** 2026-12-31 22:47 +06:00 (Asia/Dhaka)
+- **Status:** CODE_WRITTEN_NOT_TESTED
+- **Phase/Epic:** Own Business / Reports & Analytics / Export Retention and Storage Hygiene.
+- **Blueprint alignment:** Master Blueprint Sections 18 and 38.5 — secure temporary export delivery, storage lifecycle and immutable audit retention.
+- **Implemented in this batch:**
+  - Added immutable own_reports_export_cleanup_events table for cleanup evidence; it does not modify or delete export audit or delivery audit records.
+  - Added admin_cleanup_expired_own_reports_export_objects with trusted-worker-only execution and a bounded batch size.
+  - Cleanup selects only private storage objects whose latest delivery expiry is in the past and for which no newer delivery window remains active.
+  - The cleanup deletes only the storage object from own-report-exports; export event, CSV hash, reason, actor and delivery event rows remain immutable and retained.
+  - Each deleted object produces an immutable cleanup event with export ID, object path, content hash and latest delivery expiry.
+  - Added pg_cron schedule to run cleanup every 15 minutes in batches of up to 100 objects.
+  - Expired export links can still be refreshed: the Edge Function can re-upload the immutable server-stored CSV payload, verify its bytes and issue a new five-minute signed URL.
+- **Changed files:**
+  - supabase/migrations/20261231610000_own_reports_export_cleanup_schedule.sql
+  - docs/AGENT_PROGRESS_AND_HANDOFF_BN.md
+- **Commit SHAs:** e4ea183b048253b5abb33b4f5da180daea8787c6.
+- **UI/UX status:** BACKEND_CODE_WRITTEN_NOT_TESTED. Cleanup runs in scheduled backend batches; no end-user cleanup controls are exposed.
+- **Blockers / approvals:** Supabase pg_cron and Storage delete-trigger behavior are assumed from the project's Supabase environment. No schedule execution or object deletion was run or verified.
+- **Next single task:** Add an admin-only Own Reports storage cleanup history panel and include orphaned uploads with no delivery event in the cleanup candidate policy after a safe age threshold; never delete an object with an active signed delivery window.
+- **Validation:** No build, compile, test, lint, audit, check, verification, CI/workflow or runtime execution was performed.
