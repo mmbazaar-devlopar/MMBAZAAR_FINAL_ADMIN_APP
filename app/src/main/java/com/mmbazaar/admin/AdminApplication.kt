@@ -23,6 +23,8 @@ import com.mmbazaar.admin.feature.ownbusiness.finance.accounting.data.SupabaseOw
 import com.mmbazaar.admin.feature.ownbusiness.finance.accounting.domain.OwnAccountingRepository
 import com.mmbazaar.admin.feature.ownbusiness.customers.data.SupabaseOwnCustomerRepository
 import com.mmbazaar.admin.feature.supplier.data.SupabaseSupplierRepository
+import com.mmbazaar.admin.feature.supplier.data.SupabaseSupplierOnboardingRepository
+import com.mmbazaar.admin.feature.supplier.domain.SupplierOnboardingRepository
 import com.mmbazaar.admin.feature.supplier.domain.SupplierRepository
 import com.mmbazaar.admin.feature.supplier.data.SupabaseSupplierCatalogRepository
 import com.mmbazaar.admin.feature.supplier.data.SupabaseSupplierOrderRepository
@@ -82,6 +84,9 @@ class AdminApplication : Application() {
         private set
 
     var supplierRepository: SupplierRepository? = null
+        private set
+
+    var supplierOnboardingRepository: SupplierOnboardingRepository? = null
         private set
 
     var supplierCatalogRepository: SupabaseSupplierCatalogRepository? = null
@@ -160,6 +165,7 @@ class AdminApplication : Application() {
                 ?.principal?.userId
         }
         supplierRepository = SupabaseSupplierRepository(authClient)
+        supplierOnboardingRepository = SupabaseSupplierOnboardingRepository(authClient)
         supplierCatalogRepository = SupabaseSupplierCatalogRepository(authClient)
         supplierOrderRepository = SupabaseSupplierOrderRepository(
             authClient,
