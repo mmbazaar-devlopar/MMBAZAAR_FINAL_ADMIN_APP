@@ -31,6 +31,7 @@ import com.mmbazaar.admin.feature.ownbusiness.orders.presentation.OwnOrderDetail
 import com.mmbazaar.admin.feature.ownbusiness.customers.presentation.OwnCustomerController
 import com.mmbazaar.admin.feature.ownbusiness.customers.presentation.OwnCustomerView
 import com.mmbazaar.admin.feature.ownbusiness.finance.presentation.OwnFinanceController
+import com.mmbazaar.admin.feature.ownbusiness.finance.data.SharedPreferencesOwnStatementImportRetryStore
 import com.mmbazaar.admin.feature.ownbusiness.finance.presentation.OwnFinanceView
 import com.mmbazaar.admin.feature.ownbusiness.finance.accounting.presentation.OwnAccountingController
 import com.mmbazaar.admin.feature.ownbusiness.finance.accounting.presentation.OwnAccountingView
@@ -151,7 +152,12 @@ class OwnBusinessWorkspaceActivity : ScopedPreferencesActivity() {
         OwnAccountingController(requireNotNull(app.ownAccountingRepository), scope)
     }
     private val financeController by lazy {
-        OwnFinanceController(requireNotNull(app.ownExpenseRepository), scope)
+        OwnFinanceController(
+            requireNotNull(app.ownExpenseRepository), scope,
+            SharedPreferencesOwnStatementImportRetryStore(
+                getSharedPreferences("own_statement_import_retry", MODE_PRIVATE)
+            )
+        )
     }
 
     override fun onCreate(savedInstanceState: Bundle?) {
