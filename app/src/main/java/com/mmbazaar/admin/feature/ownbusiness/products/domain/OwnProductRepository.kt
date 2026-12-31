@@ -29,4 +29,6 @@ interface OwnProductRepository : OwnProductDirectory {
     suspend fun bulkFillMissingAttribute(categoryId: String, attributeId: String, productIds: List<String>, value: String): OwnProductPimBulkResult
     suspend fun fetchPimRecomputeJobs(categoryId: String, status: String?, limit: Int, offset: Int): List<OwnProductPimRecomputeJob>
     suspend fun retryPimRecomputeJob(jobId: Long)
+    suspend fun previewPimImport(categoryId: String, rows: List<OwnProductPimImportCandidate>): OwnProductPimImportPreview
+    suspend fun applyPimImport(categoryId: String, rows: List<OwnProductPimImportCandidate>, mode: String): OwnProductPimImportApplyResult
 }
