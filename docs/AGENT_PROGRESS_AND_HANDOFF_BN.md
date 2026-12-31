@@ -3172,3 +3172,32 @@ Build/test/compile/lint/audit/check/verification/runtime execution নিষি�
 - **Blockers / approvals:** None for variant metadata. No pricing, stock, purchase cost, supplier settlement or reseller policy was invented. No production database operation was performed.
 - **Next single task:** Implement the Own Product Variant Management full-page UI and route integration using `OwnProductVariantController`, including create/edit, active toggle through versioned save, SKU/barcode and option fields, dimensions, optimistic conflict recovery, history display where source-backed, and complete loading/empty/permission/error/success states. Continue Own Business only; do not start Supplier or Reseller.
 - **Validation:** No build, compile, test, lint, audit, check, verification, CI/workflow or runtime execution was performed. Status remains CODE_WRITTEN_NOT_TESTED.
+
+## 104. Own Business Variant Management UI and route integration
+
+- **Updated at:** 2026-12-31 16:22 +06:00 (Asia/Dhaka)
+- **Status:** CODE_WRITTEN_NOT_TESTED
+- **Phase/Epic:** Own Business only — PIM / SKU and product variant management.
+- **Blueprint alignment:** Product & Catalogue variant, SKU/barcode, unit, weight/dimensions and history requirements; full-page navigation and feature-level independence.
+- **Implemented in this batch:**
+  - Added `OwnProductVariantView` as a dedicated full-page Own screen with variant list, create/edit form, SKU/barcode, up to three key/value option pairs, unit, optional price override, weight and dimensions.
+  - Added per-field input parsing and paired option-name/value validation, duplicate option-key rejection, 48dp action sizing and explicit empty/loading/permission/error/success/conflict messaging.
+  - Kept variant activation as a versioned metadata save; no stock quantity controls were introduced into Product Catalogue.
+  - Added a SKU/variant management action to each Own product card.
+  - Integrated variant screen/controller into `OwnBusinessWorkspaceActivity`; returning from the screen restores Own product catalogue.
+  - Registered `own.products.variants` in the route registry and added its full-page screen contract.
+  - Improved optimistic conflict recognition for the PostgREST error response used by the SQL serialization guard.
+- **Changed/created files:**
+  - `app/src/main/java/com/mmbazaar/admin/feature/ownbusiness/products/presentation/OwnProductVariantView.kt`
+  - `app/src/main/java/com/mmbazaar/admin/feature/ownbusiness/products/presentation/OwnProductCatalogView.kt`
+  - `app/src/main/java/com/mmbazaar/admin/feature/ownbusiness/products/presentation/OwnProductVariantController.kt`
+  - `app/src/main/java/com/mmbazaar/admin/OwnBusinessWorkspaceActivity.kt`
+  - `app/src/main/java/com/mmbazaar/admin/core/navigation/AdminRouteRegistry.kt`
+  - `app/src/main/java/com/mmbazaar/admin/core/navigation/AdminScreenContractRegistry.kt`
+  - `docs/AGENT_PROGRESS_AND_HANDOFF_BN.md`
+- **Commits:** `8826368b5b3cab53c8c367bdfb906d840ca4c5f5`; `3f726e98603bdd34d8de0792947d3492dc654c71`; `5ac60952b6284c05cc81862bc78269a243a0a322`; `ce8de4e9fb34c3240180195ec5c232df1d1ee08f`; `509d971173c3a71dd45d63237d8559e657ccc05f`; `342f7bc7a13f179dbc6cfca5a33670932d266109`; `c7dee1666b36aea117dcb4ee815ee276371e6a1e`; `0a199950b72f0ea1352af7b706a5ebb2f486f8be`.
+- **UI/UX status:** PARTIAL_UI_UX. The primary variant list/editor route is connected. Variant history timeline, barcode scanner integration, product-detail deep-link restore, responsive expanded layout refinement, and richer server-backed field error mapping remain open.
+- **Remaining work:** Add authenticated variant-history read RPC and timeline UI; implement barcode scanner capture without weakening manual entry; add full gallery/media source-rights and richer attribute support to Own PIM; define a typed Own Inventory-to-variant reference contract before stock-by-variant behavior. Do not add stock or purchase cost to variant metadata.
+- **Blockers / approvals:** None for metadata CRUD. Scanner capability may use Android camera integration only when existing app permission and dependency contracts are understood. No live database operation was performed.
+- **Next single task:** Add Own variant-history read RPC/repository contract and render an immutable before/after event timeline in the variant screen, with product/variant scope enforced server-side. Continue Own Business only.
+- **Validation:** No build, compile, test, lint, audit, check, verification, CI/workflow or runtime execution was performed. Status remains CODE_WRITTEN_NOT_TESTED.
