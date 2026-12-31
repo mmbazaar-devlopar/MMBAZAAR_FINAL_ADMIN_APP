@@ -163,7 +163,7 @@ internal object AdminScreenContractRegistry {
             AdminRouteRegistry.AppOwner.OWN, "নিজস্ব ব্যবসার customer order ব্যবস্থাপনা",
             "Own Business-এর order queue দেখা ও বিদ্যমান order workflow ব্যবহার",
             setOf("own_drawer"), "Own dashboard বা পূর্ববর্তী Own screen-এ ফেরা",
-            HeaderMode.BUSINESS_SHELL_HEADER, listOf("order_filters", "order_list", "order_actions"),
+            HeaderMode.BUSINESS_SHELL_HEADER, listOf("order_search_by_id_customer_phone_sku_barcode_tracking_payment_ref", "server_status_filters", "stable_server_pagination", "order_list", "order_actions"),
             "OwnBusinessWorkspaceActivity", "own.orders.open", "own.orders.access"),
         contract("own.customers.list", "own.customers.list", "own.customers",
             AdminRouteRegistry.AppOwner.OWN, "নিজস্ব ব্যবসার customer record ব্যবস্থাপনা",
