@@ -1,0 +1,240 @@
+package com.mmbazaar.admin.feature.ownbusiness.purchases.presentation
+
+import android.app.AlertDialog
+import android.content.Context
+import android.graphics.Color
+import android.graphics.Typeface
+import android.text.InputType
+import android.view.View
+import android.widget.Button
+import android.widget.EditText
+import android.widget.LinearLayout
+import android.widget.ScrollView
+import android.widget.TextView
+import com.mmbazaar.admin.core.design.AdminDesignTokens
+import com.mmbazaar.admin.feature.ownbusiness.products.domain.OwnProduct
+import com.mmbazaar.admin.feature.ownbusiness.purchases.domain.OwnProcurementVendorDraft
+import com.mmbazaar.admin.feature.ownbusiness.purchases.domain.OwnProcurementLineInput
+import com.mmbazaar.admin.feature.ownbusiness.purchases.domain.OwnProcurementRequisitionInput
+import java.math.BigDecimal
+
+/** Own-only procurement workspace. All writes are routed through the authenticated procurement controller. */
+class OwnProcurementView(
+    context: Context,
+    private val actions: Actions
+) : ScrollView(context) {
+    interface Actions {
+        fun reload()
+        fun saveVendor(draft: OwnProcurementVendorDraft)
+        fun createRequisition(input: OwnProcurementRequisitionInput)
+        fun backToPurchases()
+    }
+
+    private val content = LinearLayout(context).apply {
+        orientation = LinearLayout.VERTICAL
+        setPadding(dp(18), dp(20), dp(18), dp(28))
+        setBackgroundColor(AdminDesignTokens.light.canvas)
+    }
+    private val status = TextView(context)
+    private val metrics = LinearLayout(context).apply { orientation = LinearLayout.VERTICAL }
+    private val vendors = LinearLayout(context).apply { orientation = LinearLayout.VERTICAL }
+    private var products: List<OwnProduct> = emptyList()
+
+    init {
+        isFillViewport = true
+        content.addView(label("OWN BUSINESS  /  PROCUREMENT", 11f, MUTED, true))
+        content.addView(label("Procurement Control Center", 25f, INK, true))
+        content.addView(label("Vendor, requisition ও purchasing workflow", 13f, MUTED))
+        content.addView(status, spaced())
+        content.addView(button("রিফ্রেশ") { actions.reload() }, spaced())
+        content.addView(button("নতুন Vendor যোগ করুন") { showVendorDialog() }, spaced())
+        content.addView(button("Purchase Requisition তৈরি করুন") { showRequisitionDialog() }, spaced())
+        content.addView(label("Operational overview", 19f, INK, true), spaced())
+        content.addView(metrics, spaced())
+        content.addView(label("Own Business Vendors", 19f, INK, true), spaced())
+        content.addView(vendors, spaced())
+        content.addView(button("সাধারণ Purchase Ledger-এ ফিরে যান") { actions.backToPurchases() }, spaced())
+        addView(content)
+    }
+
+    fun render(state: OwnProcurementState) {
+        products = state.products
+        status.text = when {
+            state.loading -> "Procurement তথ্য লোড হচ্ছে…"
+            state.saving -> "পরিবর্তন সংরক্ষণ হচ্ছে…"
+            state.permissionDenied -> "এই Procurement কাজের অনুমতি নেই।"
+            state.error != null -> state.error
+            state.success != null -> state.success
+            else -> "Own Business-এর procurement records আলাদা scope-এ পরিচালিত হচ্ছে।"
+        }
+        status.setTextColor(if (state.error != null || state.permissionDenied) DANGER else MUTED)
+        metrics.removeAllViews()
+        vendors.removeAllViews()
+        val overview = state.overview
+        if (overview != null) {
+            metric("Active vendors", overview.activeVendorCount.toString())
+            metric("Pending requisitions", overview.pendingRequisitionCount.toString())
+            metric("Open purchase orders", overview.openPurchaseOrderCount.toString())
+            metric("Pending inspections", overview.pendingInspectionCount.toString())
+            sectionRows(metrics, "Recent requisitions", overview.recentRequisitions.map {
+                "${it.reference} • ${it.status.uppercase()} • ${it.description}"
+            })
+            sectionRows(metrics, "Recent purchase orders", overview.recentPurchaseOrders.map {
+                "${it.reference} • ${it.status.uppercase()} • ${it.description} • ৳ ${it.amount.toPlainString()}"
+            })
+            sectionRows(metrics, "Recent goods receipts", overview.recentReceipts.map {
+                "${it.reference} • ${it.status.uppercase()} • PO ${it.description}"
+            })
+        } else if (!state.loading) {
+            metrics.addView(label("কোনো procurement overview পাওয়া যায়নি।", 13f, MUTED))
+        }
+        if (state.vendors.isEmpty()) {
+            vendors.addView(label("এখনো কোনো vendor যোগ করা হয়নি।", 13f, MUTED))
+        } else {
+            state.vendors.forEach { vendor ->
+                val card = card()
+                card.addView(label(vendor.legalName, 15f, INK, true))
+                card.addView(label(vendor.vendorCode + "  •  " + vendor.status, 11f, MUTED))
+                if (vendor.contactName.isNotBlank()) card.addView(label(vendor.contactName, 12f, MUTED))
+                if (vendor.phone.isNotBlank()) card.addView(label(vendor.phone, 12f, MUTED))
+                card.addView(label(
+                    "Terms: ${vendor.paymentTermsDays} days  •  Lead time: ${vendor.leadTimeDays} days  •  MOQ: ৳ ${vendor.minimumOrderValue.toPlainString()}",
+                    11f, MUTED
+                ))
+                vendors.addView(card, spaced())
+            }
+        }
+    }
+
+    private fun showVendorDialog() {
+        val legal = input("Legal vendor name")
+        val display = input("Display name (optional)")
+        val contact = input("Contact person")
+        val phone = input("Phone")
+        val email = input("Email", InputType.TYPE_TEXT_VARIATION_EMAIL_ADDRESS)
+        val address = input("Address")
+        val terms = input("Payment terms (days)", InputType.TYPE_CLASS_NUMBER).apply { setText("0") }
+        val lead = input("Lead time (days)", InputType.TYPE_CLASS_NUMBER).apply { setText("0") }
+        val minimum = input("Minimum order value", InputType.TYPE_CLASS_NUMBER or InputType.TYPE_NUMBER_FLAG_DECIMAL).apply { setText("0") }
+        val note = input("Notes (optional)")
+        val form = form(listOf(legal, display, contact, phone, email, address, terms, lead, minimum, note))
+        AlertDialog.Builder(context).setTitle("নতুন Own Business Vendor")
+            .setView(form).setNegativeButton("বাতিল", null)
+            .setPositiveButton("সংরক্ষণ") { _, _ ->
+                actions.saveVendor(OwnProcurementVendorDraft(
+                    legalName = legal.text.toString(),
+                    displayName = display.text.toString(),
+                    contactName = contact.text.toString(),
+                    phone = phone.text.toString(),
+                    email = email.text.toString(),
+                    address = address.text.toString(),
+                    paymentTermsDays = terms.text.toString().toIntOrNull() ?: -1,
+                    leadTimeDays = lead.text.toString().toIntOrNull() ?: -1,
+                    minimumOrderValue = minimum.text.toString().toBigDecimalOrNull() ?: BigDecimal("-1"),
+                    notes = note.text.toString()
+                ))
+            }.show()
+    }
+
+    private fun showRequisitionDialog() {
+        if (products.isEmpty()) {
+            status.text = "Requisition তৈরির আগে Own Business-এ পণ্য যোগ করুন।"
+            return
+        }
+        val names = products.map { it.title }.toTypedArray()
+        var selected = 0
+        val quantity = input("Requested quantity", InputType.TYPE_CLASS_NUMBER).apply { setText("1") }
+        val reason = input("Purchase reason")
+        val priority = input("Priority: low / normal / high / urgent").apply { setText("normal") }
+        val form = LinearLayout(context).apply {
+            orientation = LinearLayout.VERTICAL
+            setPadding(dp(20), dp(8), dp(20), dp(4))
+            addView(TextView(context).apply { text = "Own Business product"; textSize = 13f; setTextColor(MUTED) })
+            addView(TextView(context).apply {
+                text = names[0]
+                textSize = 15f
+                setTextColor(INK)
+                setPadding(0, dp(10), 0, dp(10))
+                setOnClickListener {
+                    AlertDialog.Builder(context).setTitle("পণ্য নির্বাচন")
+                        .setSingleChoiceItems(names, selected) { dialog, which ->
+                            selected = which
+                            text = names[which]
+                            dialog.dismiss()
+                        }.setNegativeButton("বন্ধ", null).show()
+                }
+            })
+            addView(quantity, spaced())
+            addView(reason, spaced())
+            addView(priority, spaced())
+        }
+        AlertDialog.Builder(context).setTitle("Purchase Requisition")
+            .setView(form).setNegativeButton("বাতিল", null)
+            .setPositiveButton("জমা দিন") { _, _ ->
+                val count = quantity.text.toString().toIntOrNull() ?: 0
+                actions.createRequisition(OwnProcurementRequisitionInput(
+                    lines = listOf(OwnProcurementLineInput(products[selected].id, count)),
+                    reason = reason.text.toString(),
+                    priority = priority.text.toString().trim().lowercase()
+                ))
+            }.show()
+    }
+
+    private fun sectionRows(parent: LinearLayout, title: String, rows: List<String>) {
+        parent.addView(label(title, 14f, INK, true), spaced())
+        if (rows.isEmpty()) parent.addView(label("কোনো রেকর্ড নেই।", 12f, MUTED))
+        else rows.forEach { parent.addView(label(it, 12f, MUTED), spaced()) }
+    }
+
+    private fun metric(title: String, value: String) {
+        val item = card()
+        item.orientation = LinearLayout.HORIZONTAL
+        item.gravity = android.view.Gravity.CENTER_VERTICAL
+        item.addView(label(title, 13f, MUTED), LinearLayout.LayoutParams(0, -2, 1f))
+        item.addView(label(value, 19f, INK, true))
+        metrics.addView(item, spaced())
+    }
+
+    private fun card() = LinearLayout(context).apply {
+        orientation = LinearLayout.VERTICAL
+        background = android.graphics.drawable.GradientDrawable().apply {
+            setColor(Color.WHITE)
+            cornerRadius = dp(16).toFloat()
+            setStroke(dp(1), AdminDesignTokens.light.border)
+        }
+        setPadding(dp(14), dp(12), dp(14), dp(12))
+    }
+
+    private fun form(fields: List<EditText>) = LinearLayout(context).apply {
+        orientation = LinearLayout.VERTICAL
+        setPadding(dp(20), dp(8), dp(20), dp(4))
+        fields.forEach { addView(it, spaced()) }
+    }
+
+    private fun input(hintText: String, type: Int = InputType.TYPE_CLASS_TEXT) =
+        EditText(context).apply { hint = hintText; inputType = type; textSize = 14f; setSingleLine(true) }
+
+    private fun button(value: String, click: () -> Unit) = Button(context).apply {
+        text = value
+        isAllCaps = false
+        minHeight = dp(AdminDesignTokens.Layout.touchTargetMinDp)
+        setOnClickListener { click() }
+    }
+
+    private fun label(value: String, size: Float, color: Int, bold: Boolean = false) =
+        TextView(context).apply {
+            text = value
+            textSize = size
+            setTextColor(color)
+            if (bold) typeface = Typeface.DEFAULT_BOLD
+            setPadding(0, dp(4), 0, dp(4))
+        }
+
+    private fun spaced() = LinearLayout.LayoutParams(-1, -2).apply { topMargin = dp(7) }
+    private fun dp(value: Int) = (value * resources.displayMetrics.density).toInt()
+    private companion object {
+        val INK = AdminDesignTokens.light.textPrimary
+        val MUTED = AdminDesignTokens.light.textSecondary
+        val DANGER = AdminDesignTokens.Status.error
+    }
+}
