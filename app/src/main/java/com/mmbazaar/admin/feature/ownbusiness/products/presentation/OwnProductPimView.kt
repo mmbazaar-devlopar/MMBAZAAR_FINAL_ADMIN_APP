@@ -98,7 +98,13 @@ class OwnProductPimView(
         addView(content)
     }
 
-    fun bindProduct(id: String) { productId = id }
+    fun bindProduct(id: String, productCategoryId: String? = null) {
+        productId = id
+        if (productCategoryId != null && templateCategoryId.text.isNullOrBlank()) {
+            templateCategoryId.setText(productCategoryId)
+            categoryId.setText(productCategoryId)
+        }
+    }
 
     fun render(state: OwnProductPimState) {
         status.text = when {
