@@ -195,7 +195,7 @@ class ResellerSettlementView(
                 isEnabled = !state.reviewQueueLoading
                 setOnClickListener { showReviewQueueFilterDialog(policy.reviewStatusFilter,policy.reviewSearch) }
             })
-            if (policy.reviewQueueLoading) body.addView(label("Review queue আপডেট হচ্ছে…"))
+            if (state.reviewQueueLoading) body.addView(label("Review queue আপডেট হচ্ছে…"))
             if (policy.reviewQueue.isEmpty()) {
                 body.addView(label("বর্তমানে review threshold অতিক্রম করা কোনো active evidence নেই।"))
             } else {
