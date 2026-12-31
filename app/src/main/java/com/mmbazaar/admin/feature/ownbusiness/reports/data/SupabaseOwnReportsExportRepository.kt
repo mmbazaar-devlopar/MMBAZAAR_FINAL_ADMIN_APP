@@ -9,6 +9,8 @@ import com.mmbazaar.admin.feature.ownbusiness.reports.domain.OwnReportsExportCle
 import com.mmbazaar.admin.feature.ownbusiness.reports.domain.OwnReportsCleanupWorkerHealth
 import com.mmbazaar.admin.feature.ownbusiness.reports.domain.OwnReportsCleanupAlertAudit
 import com.mmbazaar.admin.feature.ownbusiness.reports.domain.OwnReportsCleanupAlertAcknowledgementAudit
+import com.mmbazaar.admin.feature.ownbusiness.reports.domain.OwnReportsCleanupAlertTriage
+import com.mmbazaar.admin.feature.ownbusiness.reports.domain.OwnReportsCleanupRunAudit
 import com.mmbazaar.admin.feature.ownbusiness.reports.domain.OwnReportsExportRepository
 import org.json.JSONObject
 import org.json.JSONArray
@@ -261,6 +263,72 @@ class SupabaseOwnReportsExportRepository(
         )
     }
 
+    override suspend fun fetchCleanupAlertTriage(): OwnReportsCleanupAlertTriage {
+        val response = gateway.executeAuthenticated(
+            AuthenticatedSupabaseRequest(
+                method = "POST",
+                pathAndQuery = CLEANUP_ALERT_TRIAGE_RPC,
+                body = JSONObject().toString()
+            )
+        )
+        if (response.statusCode !in 200..299) {
+            throw SupabaseHttpException(response.statusCode, "Own Reports cleanup alert triage could not be loaded.")
+        }
+        val root = JSONObject(response.body)
+        require(root.optString("scope") == "own") { "Own Reports alert triage scope mismatch." }
+        val byType = root.optJSONObject("unacknowledged_by_type") ?: JSONObject()
+        val counts = buildMap {
+            val keys = byType.keys()
+            while (keys.hasNext()) {
+                val key = keys.next()
+                put(key, byType.optInt(key))
+            }
+        }
+        val latest = root.optJSONObject("latest_unacknowledged_alert")
+        return OwnReportsCleanupAlertTriage(
+            totalAlerts = root.optInt("total_alerts"),
+            unacknowledgedAlerts = root.optInt("unacknowledged_alerts"),
+            acknowledgedAlerts = root.optInt("acknowledged_alerts"),
+            criticalUnacknowledged = root.optInt("critical_unacknowledged"),
+            warningUnacknowledged = root.optInt("warning_unacknowledged"),
+            unacknowledgedByType = counts,
+            latestUnacknowledgedAlertId = latest?.optString("alert_id")?.takeIf { it.isNotBlank() },
+            latestUnacknowledgedRunId = latest?.optString("run_id")?.takeIf { it.isNotBlank() && it != "null" }
+        )
+    }
+
+    override suspend fun fetchCleanupRun(runId: String): OwnReportsCleanupRunAudit {
+        require(runId.isNotBlank())
+        val response = gateway.executeAuthenticated(
+            AuthenticatedSupabaseRequest(
+                method = "POST",
+                pathAndQuery = CLEANUP_RUN_RPC,
+                body = JSONObject().put("p_run_id", runId).toString()
+            )
+        )
+        if (response.statusCode !in 200..299) {
+            throw SupabaseHttpException(response.statusCode, "Own Reports cleanup run details could not be loaded.")
+        }
+        val root = JSONObject(response.body)
+        require(root.optString("scope") == "own" && root.optString("run_id") == runId) {
+            "Own Reports cleanup run scope mismatch."
+        }
+        fun nullable(name: String): String? = if (root.isNull(name)) null else root.optString(name)
+        return OwnReportsCleanupRunAudit(
+            runId = root.optString("run_id"),
+            status = root.optString("status"),
+            runSource = root.optString("run_source"),
+            startedAt = root.optString("started_at"),
+            completedAt = root.optString("completed_at"),
+            deletedCount = root.optInt("deleted_count"),
+            orphanedCount = root.optInt("orphaned_count"),
+            pendingExpiredObjectCount = root.optInt("pending_expired_object_count"),
+            errorCode = nullable("error_code"),
+            errorMessage = nullable("error_message"),
+            actorId = nullable("actor_id")
+        )
+    }
+
     override suspend fun fetchCleanupAlerts(limit: Int): List<OwnReportsCleanupAlertAudit> {
         require(limit in 1..100)
         val response = gateway.executeAuthenticated(
@@ -316,6 +384,8 @@ class SupabaseOwnReportsExportRepository(
         const val CLEANUP_HISTORY_RPC = "/rest/v1/rpc/admin_list_own_reports_export_cleanup_events"
         const val CLEANUP_WORKER_HEALTH_RPC = "/rest/v1/rpc/admin_get_own_reports_cleanup_worker_health"
         const val CLEANUP_ALERTS_RPC = "/rest/v1/rpc/admin_list_own_reports_cleanup_alert_events"
+        const val CLEANUP_ALERT_TRIAGE_RPC = "/rest/v1/rpc/admin_get_own_reports_cleanup_alert_triage"
+        const val CLEANUP_RUN_RPC = "/rest/v1/rpc/admin_get_own_reports_cleanup_run"
         const val ACKNOWLEDGE_CLEANUP_ALERT_RPC = "/rest/v1/rpc/admin_acknowledge_own_reports_cleanup_alert"
         const val SIGNED_DOWNLOAD_FUNCTION = "/functions/v1/own-reports-export-download"
     }
