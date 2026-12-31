@@ -425,7 +425,7 @@ class SupabaseOwnOrderRepository(
         return fetchOrderBulkOperation(jobId)
     }
 
-    private suspend fun fetchOrderBulkOperation(jobId: String): OwnOrderBulkOperationJob {
+    override suspend fun fetchOrderBulkOperation(jobId: String): OwnOrderBulkOperationJob {
         val response = gateway.executeAuthenticated(AuthenticatedSupabaseRequest(
             method = "POST", pathAndQuery = GET_ORDER_BULK_OPERATION_RPC,
             body = JSONObject().put("p_job_id", jobId).toString()
