@@ -371,6 +371,7 @@ class OwnProductPimView(
         csvImportStatus.text = when {
             state.csvImportLoading -> "CSV preview/apply চলছে… ${state.csvNextOffset}/${state.csvImportJob?.totalRows ?: state.csvPreview?.totalRows ?: 0} row completed"
             state.csvImportError != null -> state.csvImportError
+            state.csvHeaders.isNotEmpty() -> "Mapping ready • ${state.csvHeaders.size} columns • ${state.csvRawRows.size} rows • target review required"
             state.csvImportJob != null ->
                 "Job ${state.csvImportJob.id.take(8)} • ${state.csvImportJob.status} • ${state.csvImportJob.nextOffset}/${state.csvImportJob.totalRows} • saved ${state.csvImportJob.savedCount} • failed ${state.csvImportJob.failedCount}"
             state.csvPreview != null ->
