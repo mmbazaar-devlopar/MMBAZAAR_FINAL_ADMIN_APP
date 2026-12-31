@@ -178,10 +178,10 @@ class SupplierOnboardingActivity : ScopedPreferencesActivity() {
 
     private fun dp(value: Int) = (value * resources.displayMetrics.density).toInt()
 
-    private companion object {
+    companion object {
         const val EXTRA_SUPPLIER_ID = "extra_supplier_id"
-        const val REQUEST_KYC_DOCUMENT = 7401
-        const val MAX_KYC_BYTES = 10 * 1024 * 1024
-        val ALLOWED_KYC_MIME = setOf("application/pdf", "image/jpeg", "image/png", "image/webp")
+        private const val REQUEST_KYC_DOCUMENT = 7401
+        private const val MAX_KYC_BYTES = 10 * 1024 * 1024
+        private val ALLOWED_KYC_MIME = setOf("application/pdf", "image/jpeg", "image/png", "image/webp")
     }
 }
