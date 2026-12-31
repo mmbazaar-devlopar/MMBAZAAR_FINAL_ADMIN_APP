@@ -3229,3 +3229,11 @@ Build/test/compile/lint/audit/check/verification/runtime execution নিষি�
 - **Blockers / approvals:** None for the current SKU/variant metadata and history contract. No live database operation was performed.
 - **Next single task:** Implement Own Product Information Management attribute definitions and product media gallery/source-rights metadata as Own-owned, permission-checked backend contracts and corresponding UI, without modifying Supplier/Reseller catalogue state or adding stock/cost writes to PIM.
 - **Validation:** No build, compile, test, lint, audit, check, verification, CI/workflow or runtime execution was performed. Status remains CODE_WRITTEN_NOT_TESTED.
+
+### 105.1 Variant editor validation recovery correction
+
+- **Status:** CODE_WRITTEN_NOT_TESTED
+- **Change:** Moved option-pair, duplicate-key and decimal parsing validation into the editor's handled validation boundary so malformed user input is rendered as an inline error instead of escaping the UI callback. Save remains available after a recoverable failure.
+- **File:** `app/src/main/java/com/mmbazaar/admin/feature/ownbusiness/products/presentation/OwnProductVariantView.kt`
+- **Commit:** `8a05717b447680e1bdb193ed87098958008006ee`
+- **Validation:** No build, test, lint, compile, audit, check or verification was run.
