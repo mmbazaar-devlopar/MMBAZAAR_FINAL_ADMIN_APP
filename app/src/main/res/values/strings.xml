@@ -2089,13 +2089,13 @@ Actor: %4$s</string>
     <string name="own_reports_delivery_history_load">Load delivery history</string>
     <string name="own_reports_delivery_history_loading">Loading signed delivery events…</string>
     <string name="own_reports_delivery_history_empty">No delivery events found for this export.</string>
-    <string name="own_reports_delivery_history_entry">Object: %1$s • actor …%2$s • created %3$s • expires %4$s • SHA-256 %5$s</string>
+    <string name="own_reports_delivery_history_entry">Source: %1$s • status: %2$s • object: %3$s • actor …%4$s • created %5$s • expires %6$s • SHA-256 %7$s</string>
     <string name="own_reports_delivery_history_for_export">Delivery events for export %1$s</string>
     <string name="own_reports_cleanup_history_title">Storage cleanup history (admin only)</string>
     <string name="own_reports_cleanup_history_load">Load cleanup history</string>
     <string name="own_reports_cleanup_history_loading">Loading immutable cleanup events…</string>
     <string name="own_reports_cleanup_history_empty">No expired or orphaned export objects have been cleaned.</string>
-    <string name="own_reports_cleanup_history_entry">%1$s • %2$s • cleaned %3$s • latest delivery expiry %4$s • SHA-256 %5$s</string>
+    <string name="own_reports_cleanup_history_entry">%1$s • %2$s • object: %3$s • cleaned %4$s • latest delivery expiry %5$s • SHA-256 %6$s</string>
     <string name="own_reports_cleanup_worker_title">Cleanup worker health (admin only)</string>
     <string name="own_reports_cleanup_worker_refresh">Refresh worker health</string>
     <string name="own_reports_cleanup_worker_loading">Loading scheduled cleanup worker health…</string>
@@ -2174,4 +2174,17 @@ Actor: %4$s</string>
     <string name="own_reports_cleanup_alert_ack_reason_label">Acknowledgement reason</string>
     <string name="own_reports_cleanup_alert_ack_reason_counter">%1$d / %2$d characters</string>
     <string name="own_reports_cleanup_alert_ack_saved">Cleanup alert acknowledgement was saved.</string>
+ 
+    <string name="own_reports_export_type_operational_summary">Own operational summary</string>
+    <string name="own_reports_export_type_unknown">Unknown export type (%1$s)</string>
+    <string name="own_reports_cleanup_reason_expired_delivery">Expired signed delivery</string>
+    <string name="own_reports_cleanup_reason_orphaned_upload">Orphaned upload</string>
+    <string name="own_reports_cleanup_reason_unknown">Unknown cleanup reason (%1$s)</string>
+    <string name="own_reports_cleanup_outcome_deleted">Storage object deleted</string>
+    <string name="own_reports_cleanup_outcome_unknown">Unknown cleanup outcome (%1$s)</string>
+    <string name="own_reports_delivery_source_signed_url">Short-lived signed URL</string>
+    <string name="own_reports_delivery_source_unknown">Unknown delivery source (%1$s)</string>
+    <string name="own_reports_delivery_status_active">Active</string>
+    <string name="own_reports_delivery_status_expired">Expired</string>
+    <string name="own_reports_delivery_status_unknown">Unknown delivery status (%1$s)</string>
 </resources>
