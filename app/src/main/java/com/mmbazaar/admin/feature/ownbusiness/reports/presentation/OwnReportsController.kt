@@ -5,6 +5,7 @@ import com.mmbazaar.admin.feature.ownbusiness.reports.domain.OwnReportsExportRep
 import com.mmbazaar.admin.feature.ownbusiness.reports.domain.OwnReportsExportAudit
 import com.mmbazaar.admin.feature.ownbusiness.reports.domain.OwnReportsExportDeliveryAudit
 import com.mmbazaar.admin.feature.ownbusiness.reports.domain.OwnReportsExportCleanupAudit
+import com.mmbazaar.admin.feature.ownbusiness.reports.domain.OwnReportsCleanupWorkerHealth
 import com.mmbazaar.admin.feature.ownbusiness.reports.domain.OwnReportsSnapshot
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
@@ -31,7 +32,10 @@ data class OwnReportsState(
     val selectedDeliveryExportId: String? = null,
     val cleanupHistoryLoading: Boolean = false,
     val cleanupHistoryError: String? = null,
-    val cleanupHistory: List<OwnReportsExportCleanupAudit> = emptyList()
+    val cleanupHistory: List<OwnReportsExportCleanupAudit> = emptyList(),
+    val cleanupHealthLoading: Boolean = false,
+    val cleanupHealthError: String? = null,
+    val cleanupHealth: OwnReportsCleanupWorkerHealth? = null
 )
 
 class OwnReportsController(
@@ -61,6 +65,29 @@ class OwnReportsController(
                 mutableState.value = mutableState.value.copy(
                     exportLoading = false,
                     exportError = failure.message ?: "Signed download link could not be refreshed."
+                )
+            }
+        }
+    }
+
+    fun loadCleanupWorkerHealth() {
+        if (mutableState.value.cleanupHealthLoading) return
+        mutableState.value = mutableState.value.copy(cleanupHealthLoading = true, cleanupHealthError = null)
+        scope.launch {
+            try {
+                val health = exportRepository.fetchCleanupWorkerHealth()
+                mutableState.value = mutableState.value.copy(
+                    cleanupHealthLoading = false,
+                    cleanupHealthError = null,
+                    cleanupHealth = health
+                )
+            } catch (cancelled: CancellationException) {
+                mutableState.value = mutableState.value.copy(cleanupHealthLoading = false)
+                throw cancelled
+            } catch (failure: Exception) {
+                mutableState.value = mutableState.value.copy(
+                    cleanupHealthLoading = false,
+                    cleanupHealthError = failure.message ?: "Own Reports cleanup worker health could not be loaded."
                 )
             }
         }
