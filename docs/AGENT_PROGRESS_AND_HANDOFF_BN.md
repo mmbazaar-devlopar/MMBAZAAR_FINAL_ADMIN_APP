@@ -4528,3 +4528,34 @@ Build/test/compile/lint/audit/check/verification/runtime execution নিষি�
 - **Blockers / approvals:** Retry requires same source bytes and same import metadata. Changed provider/account/channel values intentionally produce a new request ID and remain subject to server-side duplicate-file protection.
 - **Next single task:** Surface the already-existing private source-evidence metadata in statement import detail/history and add an authorized download action; do not duplicate storage or retention infrastructure. Do not run build/test/check/audit/verification.
 - **Validation:** No build, compile, test, lint, audit, check, verification, CI/workflow or runtime execution was performed. Status remains CODE_WRITTEN_NOT_TESTED.
+
+
+## 146. Own Business নতুন UI copy-এর resource-backed English/Bengali localization
+
+- **Updated at:** 2026-12-31 17:22 +06:00 (Asia/Dhaka)
+- **Status:** CODE_WRITTEN_NOT_TESTED
+- **Phase/Epic:** P1 — Own Business / Localization / UI consistency.
+- **Blueprint alignment:** Resource-backed English/Bengali strings for Own Product, Inventory, Finance, Orders and POD evidence flows.
+- **Implemented in this batch:**
+  - Added matching English and Bengali resource keys for newly introduced variant identity search, inventory variant references and audited export controls.
+  - Added matching English/Bengali resource keys for cash-in/cash-out, statement import retry, delivery exception queue and POD evidence selection.
+  - Updated Own Inventory and Own PIM to render new labels/status/error text through Android resources.
+  - Updated Own Finance cash movement controls and statement retry affordance to use localized resources.
+  - Updated Own Orders delivery exception queue and Own Order Detail POD evidence labels/details to use localized resources.
+  - No business logic, backend permission or ledger behavior changed in this localization batch.
+- **Changed/created files:**
+  - `app/src/main/res/values/strings.xml`
+  - `app/src/main/res/values-bn/strings.xml`
+  - `app/src/main/java/com/mmbazaar/admin/feature/ownbusiness/inventory/presentation/OwnInventoryView.kt`
+  - `app/src/main/java/com/mmbazaar/admin/feature/ownbusiness/products/presentation/OwnProductPimView.kt`
+  - `app/src/main/java/com/mmbazaar/admin/feature/ownbusiness/finance/presentation/OwnFinanceView.kt`
+  - `app/src/main/java/com/mmbazaar/admin/feature/ownbusiness/finance/presentation/OwnStatementImportView.kt`
+  - `app/src/main/java/com/mmbazaar/admin/feature/ownbusiness/orders/presentation/OwnOrdersView.kt`
+  - `app/src/main/java/com/mmbazaar/admin/feature/ownbusiness/orders/presentation/OwnOrderDetailView.kt`
+  - `docs/AGENT_PROGRESS_AND_HANDOFF_BN.md`
+- **Commits:** `ecd75c02e7a7cf178570818b0b710bac4fc08c18`, `62a113aa90ee246b14f6af6f51e5fc17733384a8`, `a0334e88df34eaabbec4223ff7ac61d03db25d2b`, `57d7671cbceb54ece0a1ccb968fac01c7986ca8f`, `8ea9a55aac75ea2ccfe248abfe4d2b6e5b5e8fef`, `f1a50e58c07df8dd27e747acb0c3eb75cea151e5`, `ee1c32763063a7d9ebd86fe47415a601b342ed0a`, `da2d7fcee42108fa06fc4b152665f8a13618c4c0`, `3201a92c0b959c19c53f5255d78d4b8249c5cc2a`, `ebf1e57e9783d8214796acb0b3b0317ae7a72cf7`, `d1ddaedefac822c1aa8ff506cbcf176cc9ae848a`, `7808a787a9b0a674eaafc482e83a9efaa4a5eaae`, `71746da9732aaf50fde7e150e4feab667c1f48c7`, `60dabb42ddff696c3d2413049a2d073cc406d152`
+- **UI/UX status:** PARTIAL_UI_UX. Newly introduced Own Business controls use matching resource-backed English/Bengali copy; legacy Purchase/Order/Finance screens still contain untranslated strings.
+- **Remaining work:** Complete full Own Purchase/Order/Finance localization, migrate validation/error messages to typed resource IDs, and verify plural/format placeholders only when the user authorizes verification.
+- **Blockers / approvals:** No build/resource merge/lint/verification was performed. Resource additions are code-written only.
+- **Next single task:** Continue Own Business localization through the remaining Purchase/Order screens, then migrate Finance error/notice messages; do not enter Supplier/Reseller scope until the Own P0/P1 acceptance gate is met. Do not run build/test/check/audit/verification.
+- **Validation:** No build, compile, test, lint, audit, check, verification, CI/workflow or runtime execution was performed. Status remains CODE_WRITTEN_NOT_TESTED.
