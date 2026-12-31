@@ -5457,3 +5457,28 @@ Build/test/compile/lint/audit/check/verification/runtime execution নিষি�
 - **Blockers:** None.
 - **Next single task:** Improve cleanup alert acknowledgement interaction with inline field label, character counter, retained dialog input on validation failure and explicit success/failure feedback; keep append-only server acknowledgement semantics and idempotency.
 - **Validation:** No build, compile, test, lint, audit, check, verification, CI/workflow or runtime execution was performed.
+
+ 
+## 177. Own Reports cleanup alert acknowledgement interaction
+ 
+- **Updated at:** 2026-12-31 23:52 +06:00 (Asia/Dhaka)
+- **Status:** CODE_WRITTEN_NOT_TESTED
+- **Phase/Epic:** Own Business / Reports & Analytics / Cleanup Alert Governance UI.
+- **Implemented in this batch:**
+  - Added an explicit inline field label and live 0–500 character counter to the acknowledgement reason form.
+  - Added multi-line sentence-capitalized text input and field-level validation without dismissing the dialog on invalid input, preserving the entered reason.
+  - Added explicit acknowledgement success feedback in the Own Reports alert panel.
+  - Separated acknowledgement RPC success from follow-up alert-list/triage refresh. A successful immutable acknowledgement is now reported as saved even if a subsequent refresh fails; refresh failure is surfaced independently.
+  - Preserved mandatory 3–500 character validation, request UUID idempotency, append-only server acknowledgement and duplicate-submit guard.
+  - Added English and Bengali resources.
+- **Changed files:**
+  - `app/src/main/java/com/mmbazaar/admin/feature/ownbusiness/reports/presentation/OwnReportsController.kt`
+  - `app/src/main/java/com/mmbazaar/admin/feature/ownbusiness/reports/presentation/OwnReportsView.kt`
+  - `app/src/main/res/values/strings.xml`
+  - `app/src/main/res/values-bn/strings.xml`
+  - `docs/AGENT_PROGRESS_AND_HANDOFF_BN.md`
+- **Commit SHAs:** pending
+- **UI/UX status:** PARTIAL_UI_UX. Acknowledgement form validation, character count and action result feedback are implemented; remaining Own Reports panels still require complete responsive/accessibility and localization treatment.
+- **Blockers:** None.
+- **Next single task:** Localize Own Reports cleanup history and export delivery history reason/source/status labels while retaining immutable audit IDs, hashes and timestamps.
+- **Validation:** No build, compile, test, lint, audit, check, verification, CI/workflow or runtime execution was performed.
