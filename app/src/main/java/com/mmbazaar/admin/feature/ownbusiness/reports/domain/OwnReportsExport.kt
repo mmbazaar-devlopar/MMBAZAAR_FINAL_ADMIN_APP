@@ -9,8 +9,7 @@ data class OwnReportsExportAudit(
     val contentSha256: String,
     val csvRowCount: Int,
     val actorId: String,
-    val createdAt: String,
-    val csvContent: String? = null
+    val createdAt: String
 )
 
 interface OwnReportsExportRepository {
@@ -20,6 +19,8 @@ interface OwnReportsExportRepository {
         toDate: String,
         reason: String
     ): OwnReportsExportAudit
+
+    suspend fun createSignedDownload(exportId: String): String
 
     suspend fun fetchHistory(limit: Int): List<OwnReportsExportAudit>
 }
