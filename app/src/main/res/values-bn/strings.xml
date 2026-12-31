@@ -1961,4 +1961,14 @@ SLA: %5$s • Escalation L%6$d • সংস্করণ %7$d
     <string name="settings_validation_own_profile_website">ঐচ্ছিক, সঠিক HTTPS URL।</string>
     <string name="own_profile_changed_fields">পরিবর্তিত ক্ষেত্র: %1$s</string>
     <string name="own_profile_no_field_changes">কোনো field-level পরিবর্তন নথিভুক্ত নেই।</string>
+    <string name="settings_definition_own_catalogue_attributes_name">Category attribute template</string>
+    <string name="settings_definition_own_catalogue_attributes_description">Own PIM-এ category অনুযায়ী attribute definition, required attribute, allowed value ও versioned template পরিচালনা করুন।</string>
+    <string name="settings_definition_own_catalogue_media_validation_name">Product media validation</string>
+    <string name="settings_definition_own_catalogue_media_validation_description">Own PIM-এ quarantined product media, scanner status ও approved media lifecycle পরিচালনা করুন।</string>
+    <string name="settings_definition_own_catalogue_bulk_edit_name">Bulk edit guardrail</string>
+    <string name="settings_definition_own_catalogue_bulk_edit_description">Policy-gated। Bulk attribute edit limit, approval threshold ও conflict policy-র জন্য স্পষ্ট অনুমোদন প্রয়োজন।</string>
+    <string name="settings_validation_own_catalogue_attributes">Category attribute template Own PIM থেকে পরিচালিত হয়; template versioning ও server-side validation চালু থাকে।</string>
+    <string name="settings_validation_own_catalogue_media">Scanner policy approved state না দেওয়া পর্যন্ত media quarantine-এ থাকবে; private storage access signed ও scoped থাকবে।</string>
+    <string name="settings_validation_own_catalogue_sku">SKU generation ও uniqueness policy স্পষ্টভাবে অনুমোদিত না হওয়া পর্যন্ত সম্পাদনাযোগ্য নয়।</string>
+    <string name="settings_validation_own_catalogue_bulk_edit">Bulk edit conflict ও approval policy স্পষ্টভাবে অনুমোদিত না হওয়া পর্যন্ত সম্পাদনাযোগ্য নয়।</string>
 </resources>
