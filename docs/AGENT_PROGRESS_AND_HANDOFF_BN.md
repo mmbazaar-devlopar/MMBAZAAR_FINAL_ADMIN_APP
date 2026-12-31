@@ -4906,3 +4906,36 @@ Build/test/compile/lint/audit/check/verification/runtime execution নিষি�
 - **Blockers / approvals:** No blocker for aggregate support and feedback reporting. A complete physical return report requires a dedicated return aggregate/read model; true inventory ageing requires batch/lot receipt provenance. Neither is inferred from order refund flags or product movement timestamps.
 - **Next single task:** Implement a dedicated Own physical return/refund report aggregate from the existing Own return/QC/restock tables, including returned, inspected, accepted, rejected, restocked and refunded states; do not treat order-level refundStatus as the return ledger.
 - **Validation:** No build, compile, test, lint, audit, check, verification, CI/workflow or runtime execution was performed.
+
+
+## 159. Own physical return, QC, actual refund and stock-restock reporting
+
+- **Updated at:** 2026-12-31 22:47 +06:00 (Asia/Dhaka)
+- **Status:** CODE_WRITTEN_NOT_TESTED
+- **Phase/Epic:** Own Business / Reports & Analytics / Returns, Refunds and Inventory Recovery.
+- **Blueprint alignment:** Master Blueprint Sections 18 and 21 — return intake, return QC, actual refund, accepted inventory recovery and report traceability.
+- **Implemented in this batch:**
+  - Added a server-side Own return/refund aggregate RPC using the existing Own customer return, return item, return QC, actual refund and stock recovery tables.
+  - Added return receipt count, return item count, returned units and pending QC units for return records created in the selected period.
+  - Added QC-reviewed item count and accepted/rejected quantities by QC event timestamp.
+  - Added actual refund record count and amount by refund processed timestamp. Refund amount is sourced only from the immutable actual refund ledger linked to customer collection records.
+  - Added customer-return stock recovery receipt count and accepted restocked units by stock recovery receipt timestamp. QC-accepted quantity is not assumed to be restocked until a recovery receipt/item exists.
+  - Added Own customer return report domain contract and authenticated RPC adapter, then integrated the aggregate into Own Reports.
+  - The return/refund aggregate returns only counts and amounts; customer identity, reason, evidence reference, order details and free text are not returned.
+  - Backend enforces both Own order-management and finance permissions, a maximum 367-day date range and Asia/Dhaka local date boundaries.
+  - Updated report UI and methodology to distinguish return intake, QC, actual refund and restock event timelines.
+- **Changed files:**
+  - supabase/migrations/20261231550000_own_reports_return_refund_aggregate.sql
+  - app/src/main/java/com/mmbazaar/admin/feature/ownbusiness/customers/domain/OwnCustomer.kt
+  - app/src/main/java/com/mmbazaar/admin/feature/ownbusiness/customers/data/SupabaseOwnCustomerRepository.kt
+  - app/src/main/java/com/mmbazaar/admin/feature/ownbusiness/reports/domain/OwnReports.kt
+  - app/src/main/java/com/mmbazaar/admin/feature/ownbusiness/reports/data/CompositeOwnReportsRepository.kt
+  - app/src/main/java/com/mmbazaar/admin/feature/ownbusiness/reports/presentation/OwnReportsView.kt
+  - app/src/main/res/values/strings.xml
+  - app/src/main/res/values-bn/strings.xml
+  - docs/AGENT_PROGRESS_AND_HANDOFF_BN.md
+- **Commit SHAs:** c8dde258bf448996357da4d23e5043f07c35297d, b5f8cffb99504cc607e4f63d20dd5468eab53fb1, b42c2c97e87f4f6fa979ff7a0805b53e96bbfcc4, 4d5234fffcfedacf9fd5081442409298104d4fd1, 523b6fbeaeff91d0af6b012c81a48cbca5dbcbec, eefd3e4fcd46bee1e5cf87b9987c14d7a01af6ab, fd6ddf57715ff00d32d121fa1038157c5a212b58, 21a030c63c2e6c5f52543f2163ada80cfeb9bbe2, 2bc6319369ca67df3996d45309480f0e78ac2e5e, 516828f7f9769546cbb3c904f5a5ee72bc2617a8.
+- **UI/UX status:** CODE_WRITTEN_NOT_TESTED. Physical return, QC, actual refund and restock measures are separate and each is tied to its event ledger.
+- **Blockers / approvals:** No blocker for aggregate reporting. The report does not calculate refundable balance, recognize refund expense, or infer inventory value adjustment from QC acceptance alone.
+- **Next single task:** Implement audited Own Reports CSV export with explicit date range, report type, requester/reason, immutable export event and bounded server-side data projection; keep customer PII excluded and preserve the report's accounting caveats in the exported file.
+- **Validation:** No build, compile, test, lint, audit, check, verification, CI/workflow or runtime execution was performed.
