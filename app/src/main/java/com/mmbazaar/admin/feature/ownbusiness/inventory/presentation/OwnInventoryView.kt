@@ -18,6 +18,7 @@ import android.widget.ScrollView
 import android.widget.Spinner
 import android.widget.TextView
 import com.mmbazaar.admin.feature.ownbusiness.inventory.domain.OwnInventoryProduct
+import com.mmbazaar.admin.feature.ownbusiness.inventory.domain.OwnInventoryReconciliationStatus
 
 /** Own Inventory UI. It exposes only current stock and stock-adjustment actions. */
 class OwnInventoryView(
@@ -32,6 +33,7 @@ class OwnInventoryView(
         fun onLoadMoreMovements()
         fun onLoadProductVariants(productId: String)
         fun onExportMovements(reason: String)
+        fun onLoadReconciliation()
     }
 
     private val content = LinearLayout(context).apply {
@@ -42,6 +44,8 @@ class OwnInventoryView(
     private val status = TextView(context)
     private val exportNotice = TextView(context)
     private val summary = TextView(context)
+    private val reconciliationStatus = TextView(context)
+    private val reconciliationRows = LinearLayout(context).apply { orientation = LinearLayout.VERTICAL }
     private val products = LinearLayout(context).apply { orientation = LinearLayout.VERTICAL }
     private val movements = LinearLayout(context).apply { orientation = LinearLayout.VERTICAL }
     private val loadMoreMovementsButton = button(context.getString(R.string.own_inventory_load_more)) { actions.onLoadMoreMovements() }
@@ -68,6 +72,13 @@ class OwnInventoryView(
         content.addView(exportNotice, spaced())
         content.addView(button(context.getString(R.string.own_common_refresh)) { actions.onReload() }, spaced())
         content.addView(summary, spaced())
+        content.addView(label(context.getString(R.string.own_inventory_reconciliation_title), 20f, INK, true), spaced())
+        content.addView(label(context.getString(R.string.own_inventory_reconciliation_disclaimer), 12f, MUTED), spaced())
+        content.addView(reconciliationStatus, spaced())
+        content.addView(button(context.getString(R.string.own_inventory_reconciliation_refresh)) {
+            actions.onLoadReconciliation()
+        }, spaced())
+        content.addView(reconciliationRows, spaced())
         val search = EditText(context).apply {
             hint = context.getString(R.string.own_inventory_search_hint)
             setSingleLine(true)
@@ -154,6 +165,50 @@ class OwnInventoryView(
         exportNotice.setTextColor(if (state.exportTruncated) AdminDesignTokens.Status.warning else AdminDesignTokens.Status.success)
         exportNotice.visibility = if (state.exportRowCount > 0) View.VISIBLE else View.GONE
         status.setTextColor(if (state.error != null || state.errorMessage != null || state.permissionDenied || state.exportError != null) DANGER else MUTED)
+        reconciliationStatus.text = when {
+            state.reconciliationLoading -> context.getString(R.string.own_inventory_reconciliation_loading)
+            state.reconciliationError != null -> context.getString(R.string.own_inventory_reconciliation_failed, state.reconciliationError)
+            state.reconciliation == null -> context.getString(R.string.own_inventory_reconciliation_not_loaded)
+            else -> context.getString(
+                R.string.own_inventory_reconciliation_summary,
+                state.reconciliation.productCount,
+                state.reconciliation.anchoredMatchCount,
+                state.reconciliation.stockMismatchCount,
+                state.reconciliation.noAdjustmentAnchorCount,
+                state.reconciliation.purchaseAfterAnchorCount,
+                state.reconciliation.openingBalanceUnverifiedCount
+            )
+        }
+        reconciliationStatus.setTextColor(
+            if (state.reconciliationError != null || (state.reconciliation?.stockMismatchCount ?: 0) > 0)
+                DANGER else MUTED
+        )
+        reconciliationRows.removeAllViews()
+        state.reconciliation?.products?.forEach { row ->
+            val statusText = context.getString(when (row.status) {
+                OwnInventoryReconciliationStatus.ANCHORED_MATCH -> R.string.own_inventory_reconciliation_status_match
+                OwnInventoryReconciliationStatus.STOCK_MISMATCH -> R.string.own_inventory_reconciliation_status_mismatch
+                OwnInventoryReconciliationStatus.NO_ADJUSTMENT_ANCHOR -> R.string.own_inventory_reconciliation_status_no_anchor
+                OwnInventoryReconciliationStatus.PURCHASE_AFTER_ANCHOR -> R.string.own_inventory_reconciliation_status_purchase_after
+            })
+            val card = LinearLayout(context).apply {
+                orientation = LinearLayout.VERTICAL
+                background = cardBackground()
+                setPadding(dp(12), dp(10), dp(12), dp(10))
+            }
+            card.addView(label(row.productTitle, 14f, INK, true))
+            card.addView(label(context.getString(
+                R.string.own_inventory_reconciliation_product_detail,
+                row.currentStock,
+                row.latestAdjustmentStockAfter?.toString() ?: "—",
+                row.adjustmentCount,
+                row.purchaseCount
+            ), 12f, MUTED))
+            card.addView(label(statusText, 12f,
+                if (row.status == OwnInventoryReconciliationStatus.STOCK_MISMATCH) DANGER else MUTED, true))
+            card.addView(label(context.getString(R.string.own_inventory_reconciliation_opening_unverified), 11f, MUTED))
+            reconciliationRows.addView(card, spaced())
+        }
         val metrics = state.snapshot?.summary
         summary.text = metrics?.let {
             "পণ্য: ${it.productCount}  •  মোট স্টক: ${it.stockUnits} ইউনিট\n" +
