@@ -6641,3 +6641,36 @@ Build/test/compile/lint/audit/check/verification/runtime execution নিষি�
   - Progress handoff commit: pending.
 - **Known limitations:** This migration has not been applied or executed. No build, compile, test, lint, migration execution, database query, audit, check, verification, CI/workflow or runtime operation was performed.
 - **Next single task:** Continue Own Business P1 procurement/finance audit by inspecting supplier invoice-to-payable snapshot integrity and invoice detail disclosure for a missing source-backed contract; do not add automatic journal posting, payment execution or inferred payable adjustments.
+## 221. Own Supplier Payable source-invoice snapshot reconciliation
+
+- **Updated at:** 2027-01-01 03:47 +06:00 (Asia/Dhaka)
+- **Status:** CODE_WRITTEN_NOT_TESTED
+- **Phase/Epic:** P1 — Own Business / Procurement / Supplier Payable Snapshot Integrity.
+- **Blueprint alignment:** Own-only procurement and finance ownership; invoice approval creates a payable snapshot; immutable payable facts and append-only payment events; Finance-authorized read-only reconciliation; no inferred accounting posting or payment execution.
+- **Implemented in this batch:**
+  - Extended the existing Finance-authorized `admin_get_own_supplier_payable_detail` read model with a source-invoice snapshot reconciliation projection.
+  - Compared the live linked supplier invoice against the approved payable snapshot for vendor identity/name, invoice number, total amount and due date. Invoice date and current invoice status are disclosed as context, not treated as payable snapshot fields.
+  - The projection reports `reconciled` or `mismatch`; a missing source invoice remains an explicit unavailable state in the client. It does not repair, rewrite, void or re-post any invoice, payable, payment event or ledger record.
+  - Added a typed Kotlin reconciliation contract and repository mapping.
+  - Added a read-only section to the payable detail UI showing the current source invoice values and a clear mismatch warning while preserving the approved payable snapshot as the authoritative obligation.
+  - Added English and Bengali labels.
+- **Changed files:**
+  - `supabase/migrations/20270101130000_own_supplier_payable_invoice_snapshot_reconciliation.sql`
+  - `app/src/main/java/com/mmbazaar/admin/feature/ownbusiness/purchases/domain/OwnProcurementContracts.kt`
+  - `app/src/main/java/com/mmbazaar/admin/feature/ownbusiness/purchases/data/SupabaseOwnProcurementRepository.kt`
+  - `app/src/main/java/com/mmbazaar/admin/feature/ownbusiness/purchases/presentation/OwnProcurementView.kt`
+  - `app/src/main/res/values/strings.xml`
+  - `app/src/main/res/values-bn/strings.xml`
+  - `docs/AGENT_PROGRESS_AND_HANDOFF_BN.md`
+- **Commit SHAs:**
+  - Read-only invoice/payable snapshot reconciliation RPC: `0383a24cbecc7098592e440b5af40cc583ac4fc3`
+  - Typed reconciliation contract: `f67318e182e6b82b35e62e28c079334c7c13bd1a`
+  - Repository mapping: `0f8691057f7ffd1d5e49ec1c1a77d943f42be135`
+  - Payable detail UI: `4af9808bf8024b9944dec684be0f77620f62dd7e`
+  - English resources: `2e7aa8e4da27b2188914033d8af27f3ab0c4f074`
+  - Bengali resources: `631371ff83d10f31d6683b375b7fc933a3189dcb`
+  - Progress handoff commit: pending.
+- **UI/action traceability:** Own Business → Purchases/Procurement → Supplier Payables → View Payable Details → Approved Payable vs Source Invoice. The new projection is read-only and Finance-authorized.
+- **Known limitations:** The comparison is limited to the fields actually snapshotted in `supplier_payables`; it does not infer line-level invoice snapshots, tax/freight allocation or accounting journal linkage. The current source invoice status/date are context only. No invoice/payable mutation or historical backfill was performed.
+- **Validation:** No build, compile, test, lint, migration execution, database query, audit, check, verification, CI/workflow or runtime operation was performed, as required by PROJECT_GUIDE.md CODE ONLY policy.
+- **Next single task:** Inspect all existing Own supplier-invoice mutation paths and database constraints for post-approval invoice edits/deletes; add an owner-enforced immutability guard only where a concrete mutation path exists, preserving the existing invoice dispute and payable audit semantics. Do not mutate approved payable snapshots or invent accounting postings.
