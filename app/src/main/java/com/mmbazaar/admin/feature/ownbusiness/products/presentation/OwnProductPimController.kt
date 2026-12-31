@@ -142,8 +142,11 @@ class OwnProductPimController(
             try {
                 val result = repository.bulkFillMissingAttribute(categoryId, attributeId, productIds, value)
                 val snapshot = repository.fetchPimSnapshot(productId)
+                val refreshedQueue = repository.fetchIncompleteProducts(categoryId, "", 30, 0)
                 mutableState.value = mutableState.value.copy(
-                    snapshot = snapshot, saving = false, bulkResult = result,
+                    snapshot = snapshot, incompleteProducts = refreshedQueue,
+                    incompleteOffset = refreshedQueue.size, incompleteHasMore = refreshedQueue.size == 30,
+                    loadingIncomplete = false, saving = false, bulkResult = result,
                     message = "Bulk fill: ${result.savedCount} saved, ${result.conflictCount} conflict, ${result.failedCount} failed."
                 )
             } catch (cancelled: CancellationException) {
