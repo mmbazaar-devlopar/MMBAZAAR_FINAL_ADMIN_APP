@@ -2291,6 +2291,8 @@ SLA: %5$s • Escalation L%6$d • সংস্করণ %7$d
 
     <string name="own_accounting_journal_source_heading">Source Reference</string>
     <string name="own_accounting_journal_source_linked">Source record সংযুক্ত আছে</string>
+    <string name="own_accounting_journal_source_not_provided">এই Journal তৈরির সময় কোনো Source reference দেওয়া হয়নি।</string>
+    <string name="own_accounting_journal_source_missing_record">Source reference দেওয়া আছে, কিন্তু সংশ্লিষ্ট record পাওয়া যায়নি।</string>
     <string name="own_accounting_journal_source_missing">এই Journal-এর সঙ্গে কোনো Source record যুক্ত নেই। প্রমাণ না পাওয়া পর্যন্ত এটিকে manually entered বা historical হিসেবে বিবেচনা করুন।</string>
     <string name="own_accounting_journal_source_unresolved">Source reference সংরক্ষিত আছে, তবে এই screen-এর জন্য এর type-এর কোনো supported resolver নেই।</string>
     <string name="own_accounting_journal_source_type">Source type: %1$s</string>
