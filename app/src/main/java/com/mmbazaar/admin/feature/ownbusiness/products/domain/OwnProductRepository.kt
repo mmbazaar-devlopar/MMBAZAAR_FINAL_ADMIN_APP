@@ -32,9 +32,10 @@ interface OwnProductRepository : OwnProductDirectory {
     suspend fun previewPimImport(categoryId: String, rows: List<OwnProductPimImportCandidate>): OwnProductPimImportPreview
     suspend fun applyPimImport(categoryId: String, rows: List<OwnProductPimImportCandidate>, mode: String): OwnProductPimImportApplyResult
     suspend fun resolvePimImportIdentifiers(categoryId: String, rows: List<Map<String, String>>): List<OwnProductPimImportIdentityMatch>
-    suspend fun createPimImportJob(categoryId: String, fileName: String, rows: List<OwnProductPimImportCandidate>): OwnProductPimImportJob
+    suspend fun createPimImportJob(categoryId: String, fileName: String, rows: List<OwnProductPimImportCandidate>, mappingSnapshot: Map<String, String> = emptyMap(), identityResolution: List<OwnProductPimImportIdentityMatch> = emptyList()): OwnProductPimImportJob
     suspend fun applyPimImportJobBatch(jobId: String, categoryId: String, mode: String, batchSize: Int): OwnProductPimImportJob
     suspend fun cancelPimImportJob(jobId: String)
+    suspend fun correctPimImportJobRow(jobId: String, rowNumber: Int, productId: String)
     suspend fun fetchPimImportJobs(categoryId: String, limit: Int): List<OwnProductPimImportJob>
     suspend fun fetchPimImportJobRows(jobId: String): List<OwnProductPimImportJobRow>
 }
