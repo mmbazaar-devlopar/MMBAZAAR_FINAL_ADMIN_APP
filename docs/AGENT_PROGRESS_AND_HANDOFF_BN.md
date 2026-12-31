@@ -5127,3 +5127,35 @@ Build/test/compile/lint/audit/check/verification/runtime execution নিষি�
 - **Blockers / approvals:** Supabase pg_cron and Storage delete-trigger behavior are assumed from the project's Supabase environment. No schedule execution or object deletion was run or verified.
 - **Next single task:** Add an admin-only Own Reports storage cleanup history panel and include orphaned uploads with no delivery event in the cleanup candidate policy after a safe age threshold; never delete an object with an active signed delivery window.
 - **Validation:** No build, compile, test, lint, audit, check, verification, CI/workflow or runtime execution was performed.
+
+
+## 166. Own Reports cleanup history and orphaned upload cleanup
+
+- **Updated at:** 2026-12-31 22:47 +06:00 (Asia/Dhaka)
+- **Status:** CODE_WRITTEN_NOT_TESTED
+- **Phase/Epic:** Own Business / Reports & Analytics / Export Storage Lifecycle.
+- **Blueprint alignment:** Master Blueprint Sections 18 and 38.5 — secure temporary storage, orphan cleanup, immutable audit and administrator observability.
+- **Implemented in this batch:**
+  - Extended scheduled cleanup candidate selection to include orphaned report objects that have no delivery event and are at least 15 minutes old.
+  - Expired-delivery objects are eligible only when every delivery window for the export/object is expired; a newer active delivery window blocks cleanup.
+  - Cleanup still deletes only storage objects. Export audit, delivery audit and cleanup audit rows remain immutable.
+  - Added cleanup_reason to cleanup audit events, distinguishing expired_delivery from orphaned_upload.
+  - Added admin_list_own_reports_export_cleanup_events RPC, restricted to staff-management administrators and bounded to 100 records.
+  - Added OwnReportsExportCleanupAudit model and authenticated cleanup-history repository reader.
+  - Added an admin-only storage cleanup history panel showing reason, object path, cleanup time, latest delivery expiry and hash prefix.
+  - Added controller/workspace actions for loading cleanup history; no manual delete or mutation control is exposed.
+- **Changed files:**
+  - supabase/migrations/20261231620000_own_reports_cleanup_orphans_and_history.sql
+  - app/src/main/java/com/mmbazaar/admin/feature/ownbusiness/reports/domain/OwnReportsExport.kt
+  - app/src/main/java/com/mmbazaar/admin/feature/ownbusiness/reports/data/SupabaseOwnReportsExportRepository.kt
+  - app/src/main/java/com/mmbazaar/admin/feature/ownbusiness/reports/presentation/OwnReportsController.kt
+  - app/src/main/java/com/mmbazaar/admin/feature/ownbusiness/reports/presentation/OwnReportsView.kt
+  - app/src/main/java/com/mmbazaar/admin/OwnBusinessWorkspaceActivity.kt
+  - app/src/main/res/values/strings.xml
+  - app/src/main/res/values-bn/strings.xml
+  - docs/AGENT_PROGRESS_AND_HANDOFF_BN.md
+- **Commit SHAs:** 519636cb470318ea1b0f0c9f079e76f225ce005d, 4ef69f021a26646069abb48d38a963fb8bb6eecd, 85de58ab8e75b2682b8875692d7b827c2dee96d9, 3098d418fda1946dd700eee0e72db40715f11bbc, 778ca95b43838b783946d5433ef1ba342ca1c045, 56739a9e7fa441e2bd764856c7c040ffc07ac07b, 7cb86cd09f0f75127b55a9a8b7dc4a46dc917f64, b03b64730a7c5e2fb70fe943e9c5fb6a8548e412.
+- **UI/UX status:** CODE_WRITTEN_NOT_TESTED. Cleanup history is admin-only and read-only. No manual storage deletion control is exposed.
+- **Blockers / approvals:** No blocker for cleanup policy. Scheduled pg_cron execution and Storage deletion trigger behavior have not been run or verified.
+- **Next single task:** Add an admin-only Own Reports cleanup worker health panel with last successful cleanup time, last batch counts, failure state and pending expired-object count; preserve immutable cleanup event history.
+- **Validation:** No build, compile, test, lint, audit, check, verification, CI/workflow or runtime execution was performed.
