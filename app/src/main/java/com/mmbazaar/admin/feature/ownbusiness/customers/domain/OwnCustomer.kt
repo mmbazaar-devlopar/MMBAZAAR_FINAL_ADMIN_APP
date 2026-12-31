@@ -81,6 +81,9 @@ interface OwnCustomerRepository {
     suspend fun recordCustomerFeedback(customerKey: String, rating: Int, comment: String, source: String, orderId: String, productId: String): String
     suspend fun reviewCustomerFeedback(id: String, approve: Boolean, reason: String)
     suspend fun fetchCustomerFeedback(status: String = "all"): List<OwnCustomerFeedback>
+    suspend fun requestCustomerMerge(sourceKey: String, targetKey: String, reason: String): String
+    suspend fun reviewCustomerMerge(id: String, approve: Boolean, reason: String)
+    suspend fun fetchCustomerMergeRequests(status: String = "all"): List<OwnCustomerMergeRequest>
 }
 
 data class OwnCustomerAddressDraft(
@@ -99,4 +102,9 @@ data class OwnCustomerFeedback(
     val id: String, val customerKey: String, val orderId: String,
     val productId: String, val rating: Int, val comment: String,
     val source: String, val status: String, val createdAt: String
+)
+
+data class OwnCustomerMergeRequest(
+    val id: String, val sourceKey: String, val targetKey: String,
+    val status: String, val reason: String, val requestedBy: String, val createdAt: String
 )
