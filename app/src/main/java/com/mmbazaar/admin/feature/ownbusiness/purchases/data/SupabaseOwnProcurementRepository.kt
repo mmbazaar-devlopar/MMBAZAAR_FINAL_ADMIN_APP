@@ -282,6 +282,37 @@ class SupabaseOwnProcurementRepository(
         )
     }
 
+    override suspend fun fetchRfqDetail(id: String): OwnPurchaseRfqDetail {
+        val row = JSONObject(callJson(RFQ_DETAIL_RPC, JSONObject().put("p_rfq_id", id)))
+        val vendorRows = row.optJSONArray("vendors") ?: JSONArray()
+        val vendors = buildList {
+            for (i in 0 until vendorRows.length()) {
+                val vendor = vendorRows.optJSONObject(i) ?: continue
+                add(OwnPurchaseRfqVendor(
+                    id = vendor.optString("id"), vendorCode = vendor.optString("vendor_code"),
+                    legalName = vendor.optString("legal_name"), responseStatus = vendor.optString("response_status")
+                ))
+            }
+        }
+        val itemRows = row.optJSONArray("items") ?: JSONArray()
+        val items = buildList {
+            for (i in 0 until itemRows.length()) {
+                val item = itemRows.optJSONObject(i) ?: continue
+                add(OwnPurchaseRfqLine(
+                    requisitionItemId = item.optString("id"), productId = item.optString("product_id"),
+                    productTitle = item.optString("product_title"),
+                    requestedQuantity = item.optInt("requested_quantity"),
+                    approvedQuantity = item.optInt("approved_quantity")
+                ))
+            }
+        }
+        return OwnPurchaseRfqDetail(
+            id = row.optString("id"), rfqNumber = row.optString("rfq_no"),
+            requisitionId = row.optString("requisition_id"), status = row.optString("status"),
+            vendors = vendors, items = items
+        )
+    }
+
     private suspend fun callScalar(path: String, body: JSONObject): String {
         val value = callJson(path, body).trim().trim('"')
         require(value.isNotBlank() && value != "null") { "সার্ভার থেকে বৈধ রেফারেন্স পাওয়া যায়নি।" }
@@ -335,5 +366,6 @@ class SupabaseOwnProcurementRepository(
         const val GRN_DETAIL_RPC = "/rest/v1/rpc/admin_get_own_goods_receipt_detail"
         const val REQUISITION_DETAIL_RPC = "/rest/v1/rpc/admin_get_own_purchase_requisition_detail"
         const val INVOICE_DETAIL_RPC = "/rest/v1/rpc/admin_get_own_supplier_invoice_detail"
+        const val RFQ_DETAIL_RPC = "/rest/v1/rpc/admin_get_own_purchase_rfq_detail"
     }
 }
