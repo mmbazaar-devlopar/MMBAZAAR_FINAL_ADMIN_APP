@@ -2065,4 +2065,13 @@ Actor: %4$s</string>
     <string name="own_reports_return_restock_receipts">Return stock-recovery receipts: %1$d</string>
     <string name="own_reports_return_restock_units">Accepted return units restocked: %1$d</string>
     <string name="own_reports_returns_note">Return intake, QC, refunds and stock recovery use their own event timestamps. Refund amount comes only from recorded refunds linked to actual customer collections; accepted QC is not automatically treated as restocked stock.</string>
+    <string name="own_reports_export_csv">Export audited CSV</string>
+    <string name="own_reports_export_loading">Preparing and auditing CSV…</string>
+    <string name="own_reports_export_reason_title">Reason for report export</string>
+    <string name="own_reports_export_reason_hint">Enter a business reason (3–500 characters)</string>
+    <string name="own_reports_export_reason_required">Export reason must be between 3 and 500 characters.</string>
+    <string name="own_reports_export_error">Export failed: %1$s</string>
+    <string name="own_reports_share_chooser">Share audited Own Business report</string>
+    <string name="own_reports_export_share_failed">Audit recorded, but CSV file could not be shared: %1$s</string>
+    <string name="own_reports_export_audit_recorded">Export audit ID: %1$s</string>
 </resources>
