@@ -37,6 +37,10 @@ internal object SettingsCategoryLocalizer {
             fallback.startsWith("Optional, 7–24 characters") -> "settings_validation_own_profile_support_phone"
             fallback.startsWith("Optional, up to 500 characters") -> "settings_validation_own_profile_address"
             fallback.startsWith("Optional, valid HTTPS URL") -> "settings_validation_own_profile_website"
+            fallback.startsWith("Category attribute templates are managed through Own PIM") -> "settings_validation_own_catalogue_attributes"
+            fallback.startsWith("Media upload is quarantined until scanner policy") -> "settings_validation_own_catalogue_media"
+            fallback.startsWith("Not editable until SKU generation") -> "settings_validation_own_catalogue_sku"
+            fallback.startsWith("Not editable until bulk edit") -> "settings_validation_own_catalogue_bulk_edit"
             fallback.startsWith("Only the configured MM BAZAAR website") -> "settings_validation_official_channel_urls"
             else -> "settings_validation_unregistered"
         }
