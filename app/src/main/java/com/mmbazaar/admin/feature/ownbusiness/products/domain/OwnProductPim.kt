@@ -229,6 +229,33 @@ data class OwnProductPimImportJob(
 )
 
 
+data class OwnProductDuplicateCandidate(
+    val sourceProductId: String,
+    val sourceTitle: String,
+    val sourceBrand: String,
+    val targetProductId: String,
+    val targetTitle: String,
+    val targetBrand: String,
+    val matchType: String
+)
+
+data class OwnProductMergePreview(
+    val sourceProductId: String,
+    val sourceTitle: String,
+    val targetProductId: String,
+    val targetTitle: String,
+    val categoryId: String?,
+    val dependencyCounts: Map<String, Int>,
+    val blockers: List<String>,
+    val canMerge: Boolean
+)
+
+data class OwnProductMergeResult(
+    val sourceProductId: String,
+    val targetProductId: String,
+    val status: String
+)
+
 data class OwnProductPimImportCompensationRow(
     val rowNumber: Int,
     val productId: String,
