@@ -21,7 +21,13 @@ import com.mmbazaar.admin.R
 import com.mmbazaar.admin.feature.ownbusiness.reports.domain.OwnReportsSnapshot
 import org.json.JSONObject
 import java.text.NumberFormat
+import java.time.Instant
 import java.time.LocalDate
+import java.time.LocalDateTime
+import java.time.OffsetDateTime
+import java.time.ZoneId
+import java.time.format.DateTimeFormatter
+import java.time.format.DateTimeParseException
 import java.util.Locale
 
 class OwnReportsView(
@@ -265,7 +271,7 @@ class OwnReportsView(
                         event.toDate,
                         event.csvRowCount,
                         event.actorId.takeLast(8),
-                        event.createdAt
+                        formatAuditTimestamp(event.createdAt)
                     ) + "\n" +
                         context.getString(R.string.own_reports_export_history_reason, event.reason) + "\n" +
                         context.getString(R.string.own_reports_export_history_hash, event.contentSha256.take(12))
@@ -293,8 +299,8 @@ class OwnReportsView(
                             deliveryStatusLabel(delivery.status),
                             delivery.objectPath,
                             delivery.actorId.takeLast(8),
-                            delivery.createdAt,
-                            delivery.expiresAt,
+                            formatAuditTimestamp(delivery.createdAt),
+                            formatAuditTimestamp(delivery.expiresAt),
                             delivery.contentSha256.take(12)
                         )
                     ), spaced())
@@ -314,11 +320,11 @@ class OwnReportsView(
                 body.addView(card(
                     context.getString(R.string.own_reports_cleanup_worker_status, cleanupHealthStatusLabel(health.healthStatus)) + "\n" +
                         context.getString(R.string.own_reports_cleanup_worker_schedule, health.schedule ?: "not found", health.scheduleActive) + "\n" +
-                        context.getString(R.string.own_reports_cleanup_worker_last_run, health.lastRunStatus ?: "none", health.lastRunCompletedAt ?: "—") + "\n" +
+                        context.getString(R.string.own_reports_cleanup_worker_last_run, health.lastRunStatus?.let(::cleanupRunStatusLabel) ?: context.getString(R.string.own_reports_cleanup_run_status_unknown, "none"), health.lastRunCompletedAt?.let(::formatAuditTimestamp) ?: "—") + "\n" +
                         context.getString(R.string.own_reports_cleanup_worker_last_counts, health.lastDeletedCount, health.lastOrphanedCount, health.lastPendingExpiredObjectCount) + "\n" +
                         context.getString(R.string.own_reports_cleanup_worker_current_pending, health.currentPendingExpiredObjectCount) + "\n" +
-                        context.getString(R.string.own_reports_cleanup_worker_success, health.lastSuccessAt ?: "—") + "\n" +
-                        context.getString(R.string.own_reports_cleanup_worker_failure, health.lastFailureAt ?: "—") +
+                        context.getString(R.string.own_reports_cleanup_worker_success, health.lastSuccessAt?.let(::formatAuditTimestamp) ?: "—") + "\n" +
+                        context.getString(R.string.own_reports_cleanup_worker_failure, health.lastFailureAt?.let(::formatAuditTimestamp) ?: "—") +
                         (health.lastErrorMessage?.let { "\n" + context.getString(R.string.own_reports_cleanup_worker_error, health.lastErrorCode ?: "unknown", it) } ?: ""),
                     warning = health.healthStatus in setOf("failed", "stale", "never_run") || !health.scheduleActive
                 ), spaced())
@@ -366,8 +372,8 @@ class OwnReportsView(
                         run.runId,
                         cleanupRunStatusLabel(run.status),
                         cleanupRunSourceLabel(run.runSource),
-                        run.startedAt,
-                        run.completedAt,
+                        formatAuditTimestamp(run.startedAt),
+                        formatAuditTimestamp(run.completedAt),
                         run.deletedCount,
                         run.orphanedCount,
                         run.pendingExpiredObjectCount,
@@ -499,7 +505,7 @@ class OwnReportsView(
                         cleanupAlertSeverityLabel(alert.severity),
                         cleanupAlertTypeLabel(alert.alertType),
                         alert.runId ?: "—",
-                        alert.createdAt,
+                        formatAuditTimestamp(alert.createdAt),
                         cleanupAlertDetailsLabel(alert.details)
                     ) + "\n" + context.getString(
                         R.string.own_reports_cleanup_alert_ack_count,
@@ -508,7 +514,7 @@ class OwnReportsView(
                         "\n" + context.getString(
                             R.string.own_reports_cleanup_alert_ack_latest,
                             it.actorId.takeLast(8),
-                            it.createdAt,
+                            formatAuditTimestamp(it.createdAt),
                             it.reason
                         )
                     } ?: ""),
@@ -549,8 +555,8 @@ class OwnReportsView(
                         cleanupReasonLabel(cleanup.cleanupReason),
                         cleanupOutcomeLabel(cleanup.outcome),
                         cleanup.objectPath,
-                        cleanup.cleanedAt,
-                        cleanup.latestDeliveryExpiry,
+                        formatAuditTimestamp(cleanup.cleanedAt),
+                        formatAuditTimestamp(cleanup.latestDeliveryExpiry),
                         cleanup.contentSha256.take(12)
                     )
                 ), spaced())
@@ -748,13 +754,43 @@ class OwnReportsView(
             "${cleanupAlertTypeLabel(type)}: $count"
         }.ifBlank { context.getString(R.string.own_reports_cleanup_alerts_empty) }
 
+    private fun formatAuditTimestamp(raw: String): String {
+        if (raw.isBlank()) return raw
+        val locale = Locale.getDefault()
+        val displayFormatter = DateTimeFormatter.ofPattern("dd MMM yyyy, HH:mm", locale)
+            .withZone(ZoneId.systemDefault())
+        val instant = try {
+            Instant.parse(raw)
+        } catch (_: DateTimeParseException) {
+            try {
+                OffsetDateTime.parse(raw).toInstant()
+            } catch (_: DateTimeParseException) {
+                try {
+                    LocalDateTime.parse(raw).atZone(ZoneId.systemDefault()).toInstant()
+                } catch (_: DateTimeParseException) {
+                    null
+                }
+            }
+        }
+        if (instant != null) return displayFormatter.format(instant)
+        return try {
+            LocalDate.parse(raw).format(DateTimeFormatter.ofPattern("dd MMM yyyy", locale))
+        } catch (_: DateTimeParseException) {
+            raw
+        }
+    }
+
     private fun cleanupAlertDetailsLabel(raw: String): String {
         if (raw.isBlank()) return context.getString(R.string.own_reports_cleanup_details_unavailable)
         return try {
             val details = JSONObject(raw)
             val parts = buildList {
                 details.optString("reason").takeIf(String::isNotBlank)?.let {
-                    add(context.getString(R.string.own_reports_cleanup_details_reason, it))
+                    val reasonLabel = when (it) {
+                        "expired_delivery", "orphaned_upload" -> cleanupReasonLabel(it)
+                        else -> it
+                    }
+                    add(context.getString(R.string.own_reports_cleanup_details_reason, reasonLabel))
                 }
                 if (details.has("pending_expired_objects")) {
                     add(context.getString(
@@ -771,7 +807,7 @@ class OwnReportsView(
                     ))
                 }
                 details.optString("last_completed_at").takeIf(String::isNotBlank)?.let {
-                    add(context.getString(R.string.own_reports_cleanup_details_last_completed, it))
+                    add(context.getString(R.string.own_reports_cleanup_details_last_completed, formatAuditTimestamp(it)))
                 }
             }
             if (parts.isEmpty()) {
