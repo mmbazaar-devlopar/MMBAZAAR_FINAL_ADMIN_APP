@@ -1247,4 +1247,7 @@ POD সংযুক্তি: %5$s
     <string name="own_orders_ui_status_start">শুরু</string>
     <string name="own_orders_ui_detail_item">• %1$s × %2$d</string>
     <string name="own_orders_ui_sla_open">খোলা</string>
+    <string name="own_orders_ui_priority_changed">অগ্রাধিকার পরিবর্তিত</string>
+    <string name="own_orders_ui_queue_tags_updated">কিউ ট্যাগ হালনাগাদ হয়েছে</string>
+    <string name="own_orders_ui_mine_short">আমার</string>
 </resources>
