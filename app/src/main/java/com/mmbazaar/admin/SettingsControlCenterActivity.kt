@@ -84,7 +84,7 @@ class SettingsControlCenterActivity : ScopedPreferencesActivity() {
         window.statusBarColor = palette.canvas
         window.navigationBarColor = palette.canvas
         @Suppress("DEPRECATION")
-        window.decorView.systemUiVisibility =
+        window.decorView.systemUiVisibility = if (palette == AdminDesignTokens.dark) 0 else
             android.view.View.SYSTEM_UI_FLAG_LIGHT_STATUS_BAR or
                 android.view.View.SYSTEM_UI_FLAG_LIGHT_NAVIGATION_BAR
         renderRoot()
