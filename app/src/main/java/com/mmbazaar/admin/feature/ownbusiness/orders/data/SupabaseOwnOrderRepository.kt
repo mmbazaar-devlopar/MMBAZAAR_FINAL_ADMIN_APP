@@ -107,6 +107,44 @@ class SupabaseOwnOrderRepository(
         return orders
     }
 
+    override suspend fun fetchOrdersPage(
+        query: String,
+        status: String,
+        offset: Int,
+        limit: Int
+    ): List<OwnOrder> {
+        require(query.length <= 120 && status.length <= 40) { "Order search text is too long." }
+        require(offset >= 0 && limit in 1..100) { "Invalid Own order page request." }
+        val response = gateway.executeAuthenticated(
+            AuthenticatedSupabaseRequest(
+                method = "POST",
+                pathAndQuery = SEARCH_ORDERS_RPC,
+                headers = mapOf(
+                    "Range-Unit" to "items",
+                    "Range" to "$offset-${offset + limit - 1}"
+                ),
+                body = JSONObject()
+                    .put("p_query", query.trim())
+                    .put("p_status", status.trim().ifBlank { "all" })
+                    .put("p_offset", offset)
+                    .put("p_limit", limit)
+                    .toString()
+            )
+        )
+        if (response.statusCode !in 200..299) throw SupabaseHttpException(response.statusCode)
+        val rows = JSONArray(response.body)
+        val orders = ArrayList<OwnOrder>(rows.length())
+        val seenOrderIds = mutableSetOf<String>()
+        for (index in 0 until rows.length()) {
+            val row = rows.getJSONObject(index)
+            val id = row.optString("id").trim()
+            require(id.isNotEmpty()) { "Order response contains a row without an order ID." }
+            require(seenOrderIds.add(id)) { "Order response contains a duplicate order ID." }
+            orders += mapOrder(row, id)
+        }
+        return orders
+    }
+
     private fun mapOrder(row: JSONObject, id: String) = OwnOrder(
         id = id,
         customerName = row.optString("customer_name").trim(),
@@ -1420,6 +1458,7 @@ class SupabaseOwnOrderRepository(
 
     private companion object {
         const val ORDERS_RPC = "/rest/v1/rpc/admin_get_own_orders?select=*"
+        const val SEARCH_ORDERS_RPC = "/rest/v1/rpc/admin_search_own_orders?select=*"
         const val PAGE_SIZE = 500
     }
 }
