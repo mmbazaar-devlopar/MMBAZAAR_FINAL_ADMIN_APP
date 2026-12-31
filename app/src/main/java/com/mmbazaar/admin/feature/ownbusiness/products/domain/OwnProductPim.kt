@@ -81,3 +81,26 @@ object OwnProductPimPolicy {
         return value.copy(sourceUrl = url, sourceName = value.sourceName.trim())
     }
 }
+
+
+data class OwnProductAttributeTemplate(
+    val id: String = "",
+    val categoryId: String,
+    val name: String,
+    val description: String = "",
+    val requiredAttributeIds: List<String> = emptyList(),
+    val version: Int = 0,
+    val active: Boolean = true
+)
+
+data class OwnProductPimCompleteness(
+    val productId: String,
+    val templateId: String?,
+    val templateVersion: Int,
+    val requiredCount: Int,
+    val completedCount: Int,
+    val missingAttributeIds: List<String>,
+    val evaluatedAt: String
+) {
+    val percentage: Int get() = if (requiredCount == 0) 100 else (completedCount * 100 / requiredCount).coerceIn(0, 100)
+}
