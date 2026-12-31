@@ -3685,3 +3685,37 @@ Build/test/compile/lint/audit/check/verification/runtime execution নিষি�
 - **Blockers / approvals:** None for current implementation. No production import, database migration, storage write or worker execution was performed. Existing import job remains Own-only and creator-scoped.
 - **Next single task:** Implement durable CSV mapping snapshot and identity-evidence history, including row-level correction/re-resolution for ambiguous, conflicting and unmatched rows before the durable import job can be applied. Keep already committed partial batches immutable and do not invent automatic rollback. Do not run build/test/check/audit/verification.
 - **Validation:** No build, compile, test, lint, audit, check, verification, CI/workflow or runtime execution was performed. Status remains CODE_WRITTEN_NOT_TESTED.
+
+
+## 119. Own PIM durable mapping evidence ও pre-apply row correction
+
+- **Updated at:** 2026-12-31 17:22 +06:00 (Asia/Dhaka)
+- **Status:** CODE_WRITTEN_NOT_TESTED
+- **Phase/Epic:** Own Business only — PIM / durable CSV import governance and correction.
+- **Blueprint alignment:** Own-only product identity, creator-scoped import ownership, immutable import history and controlled data correction.
+- **Implemented in this batch:**
+  - Added durable import-job columns for the reviewed header mapping and complete per-row identity-resolution evidence.
+  - Added identity status, match type and candidate Own product IDs to durable import row records.
+  - Added an authenticated, creator-scoped RPC to attach mapping/evidence snapshots before any apply checkpoint advances; the RPC updates row identity status and job valid/invalid counts.
+  - Added an authenticated pre-apply row correction RPC. It requires an active Own product in the same category, updates the persisted row payload, re-runs server-side attribute preview and records a row-corrected event.
+  - Added typed job-level mapping/evidence and row-level identity fields to the Android domain model.
+  - Repository now attaches the reviewed mapping/evidence snapshot during durable job creation and exposes row correction.
+  - Controller reloads persisted evidence and supports correction of ambiguous, conflicting or unmatched rows before apply.
+  - PIM UI shows saved mapping, identity status/candidate information and a manual Own product ID correction field for unresolved rows while the job is still untouched.
+  - Registered durable mapping evidence and row correction in the screen contract.
+- **Changed/created files:**
+  - `supabase/migrations/20261231310000_own_pim_import_mapping_evidence_and_row_correction.sql`
+  - `app/src/main/java/com/mmbazaar/admin/feature/ownbusiness/products/domain/OwnProductPim.kt`
+  - `app/src/main/java/com/mmbazaar/admin/feature/ownbusiness/products/domain/OwnProductRepository.kt`
+  - `app/src/main/java/com/mmbazaar/admin/feature/ownbusiness/products/data/SupabaseOwnProductRepository.kt`
+  - `app/src/main/java/com/mmbazaar/admin/feature/ownbusiness/products/presentation/OwnProductPimController.kt`
+  - `app/src/main/java/com/mmbazaar/admin/feature/ownbusiness/products/presentation/OwnProductPimView.kt`
+  - `app/src/main/java/com/mmbazaar/admin/OwnBusinessWorkspaceActivity.kt`
+  - `app/src/main/java/com/mmbazaar/admin/core/navigation/AdminScreenContractRegistry.kt`
+  - `docs/AGENT_PROGRESS_AND_HANDOFF_BN.md`
+- **Commits:** `abb830a469fc5190e1e06d2f5036b9cfd4979e46`, `c5524b78aa6a7a03094ef00a876e1167e2ae9c91`, `2071c9f115a17e5688127a7e3b9d013f131a648e`, `b6a99ef5c73f138425dc718fe09a8031d4184f59`, `b4018e0d205bb230eb2553dbab7ccb6c4c2b9943`, `8d366a82e54d3530becde7227964bd8d577a9c74`, `45195b1e674afc75f82700ba4135deeef381ffe0`, `ed7b9bc92722e62d7d31f4a9c68f76b014bc3b3c`, `0d2ae9e52535291281bc094b17c76b28104024e7`
+- **UI/UX status:** PARTIAL_UI_UX. Mapping/evidence is visible and unresolved rows have a pre-apply manual correction path. A dedicated product search/picker is not yet provided; correction currently accepts a product ID and the server validates Own/category/active ownership. Identity evidence is stored as a job snapshot; correction updates row-level evidence and event history.
+- **Remaining work:** Add a product search/picker to row correction; expose import job event timeline; export row-level success/error report; define explicit compensation for already committed partial batches and retention/archive policy. Correction is blocked after apply begins to preserve committed batch immutability.
+- **Blockers / approvals:** No automatic rollback or financial/business policy was invented. Corrected rows are server-previewed before they become eligible for apply. No production import or database operation was performed.
+- **Next single task:** Implement Own PIM import job event timeline and downloadable row-level result report, including durable mapping, identity corrections, per-batch apply counts and cancellation history. Keep partial batch commits immutable and expose compensation as a separate explicit workflow rather than an automatic rollback. Do not run build/test/check/audit/verification.
+- **Validation:** No build, compile, test, lint, audit, check, verification, CI/workflow or runtime execution was performed. Status remains CODE_WRITTEN_NOT_TESTED.
