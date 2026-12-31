@@ -4102,3 +4102,37 @@ Build/test/compile/lint/audit/check/verification/runtime execution নিষি�
 - **Blockers / approvals:** MIME allowlist is JPEG, PNG, PDF and plain text, maximum 10 MB. SHA-256 is computed client-side and checked again after download against the stored value; storage server-side scanning is not configured.
 - **Next single task:** Implement PII-masked Own OMS export with role-scoped fields, explicit column selection, date/status filters and audit logging; keep customer phone/address and internal notes excluded by default and require an explicit permission path for any sensitive export. Do not run build/test/check/audit/verification.
 - **Validation:** No build, compile, test, lint, audit, check, verification, CI/workflow or runtime execution was performed. Status remains CODE_WRITTEN_NOT_TESTED.
+
+
+## 132. Own OMS PII-masked export and explicit sensitive-data grant
+
+- **Updated at:** 2026-12-31 17:22 +06:00 (Asia/Dhaka)
+- **Status:** CODE_WRITTEN_NOT_TESTED
+- **Phase/Epic:** P0 — Own Business / Blueprint Section 8.24, governed order export.
+- **Blueprint alignment:** Explicit column selection, date/status filters, PII masking, export reason and audit trail.
+- **Implemented in this batch:**
+  - Replaced client-side export of the currently loaded order page (which included customer phone/address) with a server-authorized export RPC.
+  - Added explicit column selection and optional ISO-8601 from/to timestamps plus status filter.
+  - Default export fields are non-PII: order ID, status, created time, total amount and item count; payment method is optional.
+  - Customer name, phone and address are marked sensitive and require an explicit operator-level PII export grant stored in a private, non-API-accessible grant table.
+  - Added append-only export audit with actor, selected columns, filters, PII inclusion, row count, reason and timestamp.
+  - Export is limited to 1,000 rows and reports truncation; server enforces order-management permission, column allowlist and PII grant before returning data.
+  - Internal notes and attachment contents are never included in this export.
+  - Added repository/controller CSV generation from server-filtered rows and a UI dialog for column/date/status/reason selection.
+  - CSV is saved through Android document provider instead of placing customer data in a share-intent text payload.
+  - Registered PII masking, explicit grant and append-only export audit in the screen contract.
+- **Changed/created files:**
+  - `supabase/migrations/20261231420000_own_oms_pii_masked_export.sql`
+  - `app/src/main/java/com/mmbazaar/admin/feature/ownbusiness/orders/domain/OwnOrderContracts.kt`
+  - `app/src/main/java/com/mmbazaar/admin/feature/ownbusiness/orders/data/SupabaseOwnOrderRepository.kt`
+  - `app/src/main/java/com/mmbazaar/admin/feature/ownbusiness/orders/presentation/OwnOrdersController.kt`
+  - `app/src/main/java/com/mmbazaar/admin/feature/ownbusiness/orders/presentation/OwnOrdersView.kt`
+  - `app/src/main/java/com/mmbazaar/admin/OwnBusinessWorkspaceActivity.kt`
+  - `app/src/main/java/com/mmbazaar/admin/core/navigation/AdminScreenContractRegistry.kt`
+  - `docs/AGENT_PROGRESS_AND_HANDOFF_BN.md`
+- **Commits:** `49bdb9ca8c2773c8c470a0a2f994a5335156d74e`, `d41031eb835110a0a65840f8e7328f6052cc35e8`, `5c14dca7851470bbc1eb9ec60f33a5e0871ddbd4`, `add6019897bae9ab2debd78da223ef761a89dd99`, `1313fce4991b2245fb3aa29c6142b1a204b35b28`, `a48365edcb509a6838222082e1edddca4951af90`, `5f2fab8336e72acaaf3f58601b3f8f0b5d80632e`, `1ff9336e553e3c912af9ed126042d070cbab9aba`, `b5277ca556f0a284913c121d14e3be3b1884c218`
+- **UI/UX status:** PARTIAL_UI_UX. Export requires explicit field selection and reason; sensitive fields remain unavailable unless the user has an explicit database-level PII grant.
+- **Remaining work:** Add export audit history browsing and secure grant-management workflow for authorized privacy administrators; add search query filter to export; consider encrypted local temporary file handling for large exports.
+- **Blockers / approvals:** No PII grant is created by this implementation. A trusted database administrator must explicitly insert or revoke the per-user grant; customer name/phone/address export fails closed without it.
+- **Next single task:** Review remaining Own Business OMS backlog after export and evidence, then implement the next dependency-ready gap: saved queue views and operator-defined filter presets, preserving user scope and avoiding storage of sensitive search terms. Do not run build/test/check/audit/verification.
+- **Validation:** No build, compile, test, lint, audit, check, verification, CI/workflow or runtime execution was performed. Status remains CODE_WRITTEN_NOT_TESTED.
