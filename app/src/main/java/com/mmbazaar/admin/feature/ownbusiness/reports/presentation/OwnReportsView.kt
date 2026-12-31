@@ -31,7 +31,7 @@ class OwnReportsView(
         fun onLoadExportHistory()
         fun onShareExportLink(url: String)
         fun onRefreshExportLink()
-        fun onLoadDeliveryHistory()
+        fun onLoadDeliveryHistory(exportId: String)
     }
 
     private var fromDate = LocalDate.now().withDayOfMonth(1)
@@ -242,12 +242,12 @@ class OwnReportsView(
                         context.getString(R.string.own_reports_export_history_reason, event.reason) + "\n" +
                         context.getString(R.string.own_reports_export_history_hash, event.contentSha256.take(12))
                 ), spaced())
-            }
-            if (state.exportAuditId != null) {
-                body.addView(text(context.getString(R.string.own_reports_delivery_history_title), 15f, true), spaced())
                 body.addView(button(context.getString(R.string.own_reports_delivery_history_load)) {
-                    actions.onLoadDeliveryHistory()
+                    actions.onLoadDeliveryHistory(event.exportId)
                 }.apply { isEnabled = !state.deliveryHistoryLoading }, spaced())
+            }
+            if (state.selectedDeliveryExportId != null) {
+                body.addView(text(context.getString(R.string.own_reports_delivery_history_for_export, state.selectedDeliveryExportId), 15f, true), spaced())
                 if (state.deliveryHistoryLoading) {
                     body.addView(card(context.getString(R.string.own_reports_delivery_history_loading)), spaced())
                 }
