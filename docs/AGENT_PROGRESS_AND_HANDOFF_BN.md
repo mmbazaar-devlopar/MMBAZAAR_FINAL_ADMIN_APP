@@ -4843,3 +4843,32 @@ Build/test/compile/lint/audit/check/verification/runtime execution নিষি�
 - **Blockers / approvals:** No blocker for read-only operational reporting. Accounting revenue recognition, profit calculation and cash-balance reporting remain outside this report until the relevant accounting definitions and reconciliation rules are approved.
 - **Next single task:** Expand Own Reports with inventory movement and customer support SLA/feedback read models, keeping source permissions separate, excluding customer PII and preserving the same bounded-pagination/partial-source disclosure.
 - **Validation:** No build, compile, test, lint, audit, check, verification, CI/workflow or runtime execution was performed.
+
+
+## 157. Own Reports extension — inventory movement, customer support SLA and feedback aggregates
+
+- **Updated at:** 2026-12-31 22:47 +06:00 (Asia/Dhaka)
+- **Status:** CODE_WRITTEN_NOT_TESTED
+- **Phase/Epic:** Own Business / Reports & Analytics / Inventory and Customer Experience.
+- **Blueprint alignment:** Master Blueprint Sections 18, 19 and 21 — inventory movement reporting, support SLA and feedback trend reporting.
+- **Implemented in this batch:**
+  - Extended the Own Reports snapshot with bounded Own inventory movement records and movement type counts.
+  - Added absolute moved-unit count without inferring stock valuation or accounting impact from movement labels.
+  - Added bounded Own support ticket read models with total/open/resolved/overdue aggregates based on the ticket's stored SLA target and status.
+  - Added Own customer feedback aggregate counts for total, approved and pending/pending-review records, plus average rating from approved feedback only.
+  - Customer names, phone numbers, addresses, ticket descriptions and feedback comments are not copied into the report snapshot or shown in the Reports UI.
+  - Added 5,000-row source caps and explicit partial-source warnings for inventory movements, support tickets and feedback, consistent with the first Reports batch.
+  - Updated source row coverage and report methodology copy to explain privacy and accounting boundaries.
+- **Changed files:**
+  - app/src/main/java/com/mmbazaar/admin/feature/ownbusiness/reports/domain/OwnReports.kt
+  - app/src/main/java/com/mmbazaar/admin/feature/ownbusiness/reports/data/CompositeOwnReportsRepository.kt
+  - app/src/main/java/com/mmbazaar/admin/AdminApplication.kt
+  - app/src/main/java/com/mmbazaar/admin/feature/ownbusiness/reports/presentation/OwnReportsView.kt
+  - app/src/main/res/values/strings.xml
+  - app/src/main/res/values-bn/strings.xml
+  - docs/AGENT_PROGRESS_AND_HANDOFF_BN.md
+- **Commit SHAs:** 281fdc5bff015031ad12b6b033d9887a7cdfe648, 602660d39002151ebf7a784bb506181a03a0915c, 6a9154e9fd49ba055ae7b5a720ee5a14a752703c, e4bd61cb4d77e70ada1c1cbad05141017e5793f1, 91a6ae8fc39bbb60319fc083c954d12d448fc4f9, 6dcfec19c99f289c5164e18475935d9693c13635, be9b31c3292b3fa1c6ca7e4e0c24955f17eefd5b, 7d624e44eb29ef4bc94a60e682fcd7e10c2fe6df, 8f5408f6a747c483b47db0894437eae855606f91.
+- **UI/UX status:** CODE_WRITTEN_NOT_TESTED. Reports now includes aggregate inventory movement, support SLA and feedback measures without customer PII.
+- **Blockers / approvals:** No blocker for aggregate operational reporting. No profit, recognized revenue, customer segmentation, lifetime value or cash balance metric was inferred.
+- **Next single task:** Add Own Reports inventory ageing and fulfilment/return analytics using existing Own inventory and order read models; keep cost snapshots, customer PII and return/refund accounting clearly separated.
+- **Validation:** No build, compile, test, lint, audit, check, verification, CI/workflow or runtime execution was performed.
