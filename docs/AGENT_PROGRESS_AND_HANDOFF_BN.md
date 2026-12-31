@@ -2932,3 +2932,26 @@ Blueprint-এ থাকা অন্য feature-ও বাধ্যতামূ�
 - **Remaining/blockers:** Customer identity merge with conflict resolution and alias consolidation; external OTP/email verification; response template editing/versioning and outbound notification integration; support SLA target policy, timer/queue automation and escalation rules; privacy deletion execution after retention/legal policy approval; export file delivery/audit retention; customer feedback analytics/public review publication; return/refund request integration; resource-based bilingual copy/accessibility polish.
 - **Next single task:** Implement audited Own customer identity merge with explicit conflict detection/resolution and alias-aware customer projection, profile/address/consent/ticket/order timeline continuity. Never merge or delete records silently; preserve original order and consent audit history.
 - **Validation:** No build, compile, test, lint, audit, check, verification, workflow or runtime execution was performed. Status remains CODE_WRITTEN_NOT_TESTED.
+
+
+## 96. Audited Own customer identity merge and alias-aware customer history
+- **Status:** CODE_WRITTEN_NOT_TESTED
+- **Timestamp:** 2026-12-31 (Asia/Dhaka)
+- **Phase/Epic:** P1 — Own Business / Blueprint Section 6.4 Customer identity deduplication and merge.
+- **কাজ:** Customer identity merge request ও maker-checker approval queue, source→canonical alias table, cycle-bounded canonical resolver, conflict detection (different non-empty display name/email এবং duplicate default address), merge reason/audit trail এবং alias-aware customer projection যুক্ত হয়েছে। Approval-এর সময় source profile তথ্য target profile-এ non-destructive merge, address/ticket/feedback/privacy request canonical customer-এ move, consent event history source key-এ immutable অবস্থায় রাখা এবং historical Own orders source identity থেকে canonical identity-তে timeline projection করা হয়। Customer list এখন merged identities canonical key-এ group করে। CRM profile/address/consent/ticket/privacy/feedback writes canonical key resolve করে। Merge-এর আগে conflicting fields/default address manually resolve করতে হয়; original orders, consent events বা audit records delete করা হয় না।
+- **Changed/created files:**
+  - supabase/migrations/20261231148000_own_customer_identity_merge.sql
+  - supabase/migrations/20261231149000_own_customer_merge_projection_fix.sql
+  - supabase/migrations/20261231150000_own_customer_merge_review_queue.sql
+  - app/src/main/java/com/mmbazaar/admin/feature/ownbusiness/customers/domain/OwnCustomer.kt
+  - app/src/main/java/com/mmbazaar/admin/feature/ownbusiness/customers/data/SupabaseOwnCustomerRepository.kt
+  - app/src/main/java/com/mmbazaar/admin/feature/ownbusiness/customers/presentation/OwnCustomerController.kt
+  - app/src/main/java/com/mmbazaar/admin/feature/ownbusiness/customers/presentation/OwnCustomerView.kt
+  - app/src/main/java/com/mmbazaar/admin/OwnBusinessWorkspaceActivity.kt
+  - docs/AGENT_PROGRESS_AND_HANDOFF_BN.md
+- **Commits:** 88a81c91ce2c7d8eb5332e71affa351acc3ee6d4; 166aa29a1bd5fe5e4a61862984aa0d5092e08f54; 59905102fe4021e3c48318cf45ad6ddd5c462c5a; ec797516deaca7b08566dde003a8c0c0661d606f; 61dd18a0db9970157c37ac0924729172c80a87f3; 02def1383363ac3343a997c76be36dcf7bbe16c9; f74f3a4f2c7034d2c311459e14e85ce658d74db4; 8298cd0fbcee9c1d3b4c8639fa84acc7d2074453.
+- **Do-not-repeat additions:** Do not recreate Own customer merge request/approval, identity alias resolver, conflict guard, canonical customer list/profile projection, or Android merge queue/action.
+- **Screen/action traceability:** Customer CRM supports merge request from customer profile, merge request queue, approve/reject review. A merge only occurs after a different reviewer approves and server-side conflict checks pass. Historical order and consent timelines remain available via canonical profile.
+- **Remaining/blockers:** Contact verification requires OTP/email provider integration; SLA target policy and scheduled breach detection; response template editing/version history and outbound delivery connector; privacy deletion execution under approved retention policy; export download file rather than share payload; customer merge conflict resolution wizard instead of manual profile/address edit; customer feedback analytics/public display; return/refund request workflow and customer-facing portal; bilingual string resources and accessibility refinement.
+- **Next single task:** Continue with Supplier Business operational completeness: supplier onboarding/KYC evidence, product acquisition/catalogue mapping, RFQ/quotation/PO fulfillment, supplier delivery, remittance/settlement, finance statement and support workflows. Keep Supplier schema, permissions, ledgers and data fully independent from Own and Reseller.
+- **Validation:** No build, compile, test, lint, audit, check, verification, workflow or runtime execution was performed. Status remains CODE_WRITTEN_NOT_TESTED.
