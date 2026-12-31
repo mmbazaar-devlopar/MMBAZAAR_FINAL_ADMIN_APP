@@ -28,6 +28,7 @@ import com.mmbazaar.admin.feature.ownbusiness.products.domain.OwnProductPimImpor
 import com.mmbazaar.admin.feature.ownbusiness.products.domain.OwnProductPimImportPreviewRow
 import com.mmbazaar.admin.feature.ownbusiness.products.domain.OwnProductPimImportApplyResult
 import com.mmbazaar.admin.feature.ownbusiness.products.domain.OwnProductPimImportApplyRow
+import com.mmbazaar.admin.feature.ownbusiness.products.domain.OwnProductPimImportJob
 import com.mmbazaar.admin.feature.ownbusiness.products.domain.OwnProductPimCompletenessHistoryEntry
 import com.mmbazaar.admin.feature.ownbusiness.products.domain.OwnProductMediaScanEvent
 import com.mmbazaar.admin.feature.ownbusiness.products.domain.OwnProductPimSnapshot
@@ -515,6 +516,82 @@ class SupabaseOwnProductRepository(
         )
     }
 
+    override suspend fun createPimImportJob(
+        categoryId: String,
+        fileName: String,
+        rows: List<OwnProductPimImportCandidate>
+    ): OwnProductPimImportJob {
+        val encoded = encodePimImportRows(categoryId, rows)
+        val response = gateway.executeAuthenticated(AuthenticatedSupabaseRequest(
+            method = "POST", pathAndQuery = CREATE_OWN_PIM_IMPORT_JOB_RPC_PATH,
+            body = org.json.JSONObject().put("p_category_id", categoryId)
+                .put("p_file_name", fileName.take(240)).put("p_rows", encoded).toString()
+        ))
+        requireSuccess(response.statusCode)
+        val jobId = org.json.JSONObject(response.body).optString("job_id")
+        return fetchPimImportJobs(categoryId, 100).firstOrNull { it.id == jobId }
+            ?: throw IllegalStateException("Created Own PIM import job could not be loaded")
+    }
+
+    override suspend fun applyPimImportJobBatch(
+        jobId: String,
+        mode: String,
+        batchSize: Int
+    ): OwnProductPimImportJob {
+        val response = gateway.executeAuthenticated(AuthenticatedSupabaseRequest(
+            method = "POST", pathAndQuery = APPLY_OWN_PIM_IMPORT_JOB_BATCH_RPC_PATH,
+            body = org.json.JSONObject().put("p_job_id", jobId)
+                .put("p_mode", mode).put("p_batch_size", batchSize).toString()
+        ))
+        requireSuccess(response.statusCode)
+        val payload = org.json.JSONObject(response.body)
+        val categoryId = fetchPimImportJobsForId(jobId).first
+        return fetchPimImportJobs(categoryId, 100).firstOrNull { it.id == jobId }
+            ?: throw IllegalStateException("Updated Own PIM import job could not be loaded")
+    }
+
+    override suspend fun cancelPimImportJob(jobId: String) {
+        val response = gateway.executeAuthenticated(AuthenticatedSupabaseRequest(
+            method = "POST", pathAndQuery = CANCEL_OWN_PIM_IMPORT_JOB_RPC_PATH,
+            body = org.json.JSONObject().put("p_job_id", jobId).toString()
+        ))
+        requireSuccess(response.statusCode)
+    }
+
+    override suspend fun fetchPimImportJobs(categoryId: String, limit: Int): List<OwnProductPimImportJob> {
+        require(categoryId.isNotBlank() && limit in 1..100) { "Invalid Own PIM import history request" }
+        val response = gateway.executeAuthenticated(AuthenticatedSupabaseRequest(
+            method = "POST", pathAndQuery = LIST_OWN_PIM_IMPORT_JOBS_RPC_PATH,
+            body = org.json.JSONObject().put("p_category_id", categoryId).put("p_limit", limit).toString()
+        ))
+        requireSuccess(response.statusCode)
+        val rows = JSONArray(response.body)
+        return buildList {
+            for (i in 0 until rows.length()) add(importJobFromJson(rows.getJSONObject(i)))
+        }
+    }
+
+    private suspend fun fetchPimImportJobsForId(jobId: String): Pair<String, List<OwnProductPimImportJob>> {
+        val response = gateway.executeAuthenticated(AuthenticatedSupabaseRequest(
+            method = "GET", pathAndQuery = "/rest/v1/own_product_pim_import_jobs?select=*&id=eq.${Uri.encode(jobId)}"
+        ))
+        requireSuccess(response.statusCode)
+        val rows = JSONArray(response.body)
+        val jobs = buildList { for (i in 0 until rows.length()) add(importJobFromJson(rows.getJSONObject(i))) }
+        return (jobs.firstOrNull()?.categoryId ?: throw IllegalStateException("Import job not found")) to jobs
+    }
+
+    private fun importJobFromJson(row: org.json.JSONObject) = OwnProductPimImportJob(
+        id = row.optString("id"), categoryId = row.optString("category_id"),
+        fileName = row.optString("file_name"), status = row.optString("status"),
+        totalRows = row.optInt("total_rows"), validRows = row.optInt("valid_rows"),
+        invalidRows = row.optInt("invalid_rows"), nextOffset = row.optInt("next_offset"),
+        savedCount = row.optInt("saved_count"), failedCount = row.optInt("failed_count"),
+        lastError = if (row.isNull("last_error")) null else row.optString("last_error"),
+        createdAt = row.optString("created_at"),
+        completedAt = if (row.isNull("completed_at")) null else row.optString("completed_at")
+    )
+
     override suspend fun previewPimImport(
         categoryId: String,
         rows: List<OwnProductPimImportCandidate>
@@ -889,6 +966,10 @@ class SupabaseOwnProductRepository(
         const val PREVIEW_OWN_PIM_TEMPLATE_IMPACT_RPC_PATH = "/rest/v1/rpc/admin_preview_own_pim_template_impact"
         const val LIST_OWN_PIM_INCOMPLETE_PRODUCTS_RPC_PATH = "/rest/v1/rpc/admin_list_own_pim_incomplete_products"
         const val BULK_FILL_OWN_PIM_ATTRIBUTE_RPC_PATH = "/rest/v1/rpc/admin_bulk_fill_own_pim_attribute"
+        const val CREATE_OWN_PIM_IMPORT_JOB_RPC_PATH = "/rest/v1/rpc/admin_create_own_pim_import_job"
+        const val APPLY_OWN_PIM_IMPORT_JOB_BATCH_RPC_PATH = "/rest/v1/rpc/admin_apply_own_pim_import_job_batch"
+        const val CANCEL_OWN_PIM_IMPORT_JOB_RPC_PATH = "/rest/v1/rpc/admin_cancel_own_pim_import_job"
+        const val LIST_OWN_PIM_IMPORT_JOBS_RPC_PATH = "/rest/v1/rpc/admin_list_own_pim_import_jobs"
         const val PREVIEW_OWN_PIM_IMPORT_RPC_PATH = "/rest/v1/rpc/admin_preview_own_pim_import"
         const val APPLY_OWN_PIM_IMPORT_RPC_PATH = "/rest/v1/rpc/admin_apply_own_pim_import"
         const val LIST_OWN_PIM_RECOMPUTE_JOBS_RPC_PATH = "/rest/v1/rpc/admin_list_own_pim_recompute_jobs"
