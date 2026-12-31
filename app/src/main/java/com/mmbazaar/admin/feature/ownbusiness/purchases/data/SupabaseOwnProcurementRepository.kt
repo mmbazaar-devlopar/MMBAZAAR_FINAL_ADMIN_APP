@@ -24,7 +24,9 @@ class SupabaseOwnProcurementRepository(
             pendingInspectionCount = payload.optInt("pending_inspections"),
             recentRequisitions = rows(payload.optJSONArray("recent_requisitions"), "requisition_no", "reason"),
             recentPurchaseOrders = rows(payload.optJSONArray("recent_purchase_orders"), "po_no", "vendor_name_snapshot"),
-            recentReceipts = rows(payload.optJSONArray("recent_receipts"), "grn_no", "purchase_order_id")
+            recentReceipts = rows(payload.optJSONArray("recent_receipts"), "grn_no", "purchase_order_id"),
+            recentRfqs = rows(payload.optJSONArray("recent_rfqs"), "rfq_no", "requisition_id"),
+            recentInvoices = rows(payload.optJSONArray("recent_invoices"), "invoice_no", "vendor_name")
         )
     }
 
@@ -237,6 +239,48 @@ class SupabaseOwnProcurementRepository(
         )
     }
 
+    override suspend fun fetchRequisitionDetail(id: String): OwnPurchaseRequisitionDetail {
+        val row = JSONObject(callJson(REQUISITION_DETAIL_RPC, JSONObject().put("p_requisition_id", id)))
+        val items = row.optJSONArray("items") ?: JSONArray()
+        val lines = buildList {
+            for (i in 0 until items.length()) {
+                val item = items.optJSONObject(i) ?: continue
+                add(OwnPurchaseRequisitionLine(
+                    id = item.optString("id"), productId = item.optString("product_id"),
+                    productTitle = item.optString("product_title"),
+                    requestedQuantity = item.optInt("requested_quantity"),
+                    approvedQuantity = if (item.isNull("approved_quantity")) null else item.optInt("approved_quantity")
+                ))
+            }
+        }
+        return OwnPurchaseRequisitionDetail(
+            id = row.optString("id"), requisitionNumber = row.optString("requisition_no"),
+            status = row.optString("status"), reason = row.optString("reason"), items = lines
+        )
+    }
+
+    override suspend fun fetchSupplierInvoiceDetail(id: String): OwnSupplierInvoiceDetail {
+        val row = JSONObject(callJson(INVOICE_DETAIL_RPC, JSONObject().put("p_invoice_id", id)))
+        val items = row.optJSONArray("items") ?: JSONArray()
+        val lines = buildList {
+            for (i in 0 until items.length()) {
+                val item = items.optJSONObject(i) ?: continue
+                add(OwnSupplierInvoiceLine(
+                    id = item.optString("id"), productId = item.optString("product_id"),
+                    productTitle = item.optString("product_title"),
+                    purchaseOrderItemId = item.optString("purchase_order_item_id").takeIf(String::isNotBlank),
+                    quantity = item.optInt("invoiced_quantity"),
+                    unitCost = decimal(item, "unit_cost"), lineTotal = decimal(item, "line_total")
+                ))
+            }
+        }
+        return OwnSupplierInvoiceDetail(
+            id = row.optString("id"), invoiceNumber = row.optString("invoice_no"),
+            vendorName = row.optString("vendor_name"), status = row.optString("status"),
+            totalAmount = decimal(row, "total_amount"), items = lines
+        )
+    }
+
     private suspend fun callScalar(path: String, body: JSONObject): String {
         val value = callJson(path, body).trim().trim('"')
         require(value.isNotBlank() && value != "null") { "সার্ভার থেকে বৈধ রেফারেন্স পাওয়া যায়নি।" }
@@ -261,7 +305,7 @@ class SupabaseOwnProcurementRepository(
                 add(OwnProcurementSummaryRow(
                     id = id, reference = row.optString(refKey),
                     status = row.optString("status"), description = row.optString(descriptionKey),
-                    amount = decimal(row, "subtotal").let { if (it == BigDecimal.ZERO) decimal(row, "amount") else it },
+                    amount = decimal(row, "subtotal").let { if (it == BigDecimal.ZERO) decimal(row, "total_amount").let { total -> if (total == BigDecimal.ZERO) decimal(row, "amount") else total } else it },
                     createdAt = row.optString("created_at").ifBlank { row.optString("issued_at") }
                 ))
             }
@@ -288,5 +332,7 @@ class SupabaseOwnProcurementRepository(
         const val REVIEW_INVOICE_RPC = "/rest/v1/rpc/admin_review_own_supplier_invoice"
         const val PO_DETAIL_RPC = "/rest/v1/rpc/admin_get_own_purchase_order_detail"
         const val GRN_DETAIL_RPC = "/rest/v1/rpc/admin_get_own_goods_receipt_detail"
+        const val REQUISITION_DETAIL_RPC = "/rest/v1/rpc/admin_get_own_purchase_requisition_detail"
+        const val INVOICE_DETAIL_RPC = "/rest/v1/rpc/admin_get_own_supplier_invoice_detail"
     }
 }
