@@ -28,7 +28,8 @@ data class OwnCustomerState(
     val privacyRequests: List<OwnCustomerPrivacyRequest> = emptyList(),
     val responseTemplates: List<OwnSupportResponseTemplate> = emptyList(),
     val responseTemplateQueue: List<OwnSupportResponseTemplate> = emptyList(),
-    val exportReady: Boolean = false
+    val exportReady: Boolean = false,
+    val feedback: List<OwnCustomerFeedback> = emptyList()
 )
 
 class OwnCustomerController(
@@ -159,6 +160,27 @@ class OwnCustomerController(
         }
     }
 
+    fun loadFeedback(status: String = "all") {
+        scope.launch {
+            try {
+                mutable.value = mutable.value.copy(feedback = repository.fetchCustomerFeedback(status), crmError = null)
+            } catch (failure: Exception) {
+                mutable.value = mutable.value.copy(crmError = failure.message ?: "Customer feedback লোড হয়নি।")
+            }
+        }
+    }
+
+    fun recordFeedback(customerKey: String, rating: Int, comment: String, source: String, orderId: String, productId: String) =
+        mutateCrm("Customer feedback moderation queue-তে জমা হয়েছে।") {
+            repository.recordCustomerFeedback(customerKey, rating, comment, source, orderId, productId)
+        }
+
+    fun reviewFeedback(id: String, approve: Boolean, reason: String) =
+        mutateCrm("Customer feedback review সম্পন্ন হয়েছে।") {
+            repository.reviewCustomerFeedback(id, approve, reason)
+            id
+        }
+
     fun loadPrivacyRequests() {
         scope.launch {
             try {
@@ -242,6 +264,7 @@ class OwnCustomerController(
                 loadSupportTickets()
                 loadPrivacyRequests()
                 loadResponseTemplates()
+                loadFeedback()
             } catch (cancelled: CancellationException) {
                 mutable.value = mutable.value.copy(saving = false)
                 throw cancelled
