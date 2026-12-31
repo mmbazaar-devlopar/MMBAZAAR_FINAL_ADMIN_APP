@@ -221,7 +221,16 @@ begin
     join public.products p on p.id=p_product_id
     where d.is_active and d.is_required
       and (d.category_id is null or d.category_id=p.category_id)
-      and (not (p_values ? d.id) or p_values->d.id='null'::jsonb or p_values->d.id='""'::jsonb)
+      and (
+        (not (p_values ? d.id) and not exists(
+          select 1 from public.own_product_attribute_values existing
+          where existing.product_id=p_product_id and existing.attribute_id=d.id
+            and existing.value<>'null'::jsonb and existing.value<>'""'::jsonb
+            and case when jsonb_typeof(existing.value)='array' then jsonb_array_length(existing.value)>0 else true end
+        ))
+        or p_values->d.id='null'::jsonb or p_values->d.id='""'::jsonb
+        or case when jsonb_typeof(p_values->d.id)='array' then jsonb_array_length(p_values->d.id)=0 else false end
+      )
   ) then raise exception 'আবশ্যিক product attribute পূরণ করা হয়নি' using errcode='22023'; end if;
   for item in select key,value from jsonb_each(p_values) loop
     select * into definition from public.own_product_attribute_definitions
