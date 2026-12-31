@@ -8,6 +8,9 @@ import com.mmbazaar.admin.feature.ownbusiness.orders.domain.OwnOrderRepository
 import com.mmbazaar.admin.feature.ownbusiness.orders.domain.OwnOrderItem
 import com.mmbazaar.admin.feature.ownbusiness.orders.domain.OwnOrderStatusEvent
 import com.mmbazaar.admin.feature.ownbusiness.orders.domain.OwnOrderSummary
+import com.mmbazaar.admin.feature.ownbusiness.orders.domain.OwnOrderOperationsSnapshot
+import com.mmbazaar.admin.feature.ownbusiness.orders.domain.OwnOrderInternalNote
+import com.mmbazaar.admin.feature.ownbusiness.orders.domain.OwnOrderOperationEvent
 import com.mmbazaar.admin.feature.ownbusiness.orders.domain.OwnOrderStockOperationResult
 import com.mmbazaar.admin.feature.ownbusiness.orders.domain.OwnOrderStockSnapshot
 import com.mmbazaar.admin.feature.ownbusiness.orders.domain.OwnOrderStockReservation
@@ -225,6 +228,90 @@ class SupabaseOwnOrderRepository(
             subtotal = subtotal,
             totalAmount = total,
             idempotentReplay = payload.optBoolean("idempotent_replay", false)
+        )
+    }
+
+    override suspend fun fetchOrderOperations(orderId: String): OwnOrderOperationsSnapshot {
+        require(orderId.isNotBlank()) { "Order ID is required." }
+        val response = gateway.executeAuthenticated(
+            AuthenticatedSupabaseRequest(
+                method = "POST",
+                pathAndQuery = ORDER_OPERATIONS_RPC,
+                body = JSONObject().put("p_order_id", orderId).toString()
+            )
+        )
+        if (response.statusCode !in 200..299) throw SupabaseHttpException(response.statusCode)
+        return mapOrderOperations(JSONObject(response.body), orderId)
+    }
+
+    override suspend fun updateOrderOperations(
+        orderId: String,
+        assigneeId: String?,
+        priority: String,
+        tags: List<String>,
+        expectedVersion: Long,
+        reason: String
+    ): OwnOrderOperationsSnapshot {
+        require(orderId.isNotBlank() && priority in setOf("low", "normal", "high", "urgent"))
+        require(tags.size <= 12 && tags.all { it.trim().length in 1..32 })
+        require(expectedVersion >= 0 && reason.trim().length in 3..500)
+        val body = JSONObject()
+            .put("p_order_id", orderId)
+            .put("p_assignee_id", assigneeId ?: JSONObject.NULL)
+            .put("p_priority", priority)
+            .put("p_tags", JSONArray(tags))
+            .put("p_expected_version", expectedVersion)
+            .put("p_reason", reason.trim())
+        val response = gateway.executeAuthenticated(
+            AuthenticatedSupabaseRequest(method = "POST", pathAndQuery = UPDATE_ORDER_OPERATIONS_RPC, body = body.toString())
+        )
+        if (response.statusCode !in 200..299) throw SupabaseHttpException(response.statusCode)
+        return fetchOrderOperations(orderId)
+    }
+
+    override suspend fun addOrderInternalNote(orderId: String, note: String): OwnOrderOperationsSnapshot {
+        require(orderId.isNotBlank() && note.trim().length in 1..2000)
+        val response = gateway.executeAuthenticated(
+            AuthenticatedSupabaseRequest(
+                method = "POST", pathAndQuery = ADD_ORDER_INTERNAL_NOTE_RPC,
+                body = JSONObject().put("p_order_id", orderId).put("p_note", note.trim()).toString()
+            )
+        )
+        if (response.statusCode !in 200..299) throw SupabaseHttpException(response.statusCode)
+        return fetchOrderOperations(orderId)
+    }
+
+    private fun mapOrderOperations(payload: JSONObject, orderId: String): OwnOrderOperationsSnapshot {
+        val tags = payload.optJSONArray("tags") ?: JSONArray()
+        val notes = payload.optJSONArray("notes") ?: JSONArray()
+        val events = payload.optJSONArray("events") ?: JSONArray()
+        return OwnOrderOperationsSnapshot(
+            orderId = orderId,
+            assigneeId = if (payload.isNull("assignee_id")) null else payload.optString("assignee_id"),
+            priority = payload.optString("priority", "normal"),
+            tags = buildList { for (index in 0 until tags.length()) add(tags.optString(index)) },
+            version = payload.optLong("version"),
+            notes = buildList {
+                for (index in 0 until notes.length()) {
+                    val row = notes.optJSONObject(index) ?: continue
+                    add(OwnOrderInternalNote(
+                        id = row.optString("id"), note = row.optString("note"),
+                        createdBy = row.optString("created_by"), createdAt = row.optString("created_at")
+                    ))
+                }
+            },
+            events = buildList {
+                for (index in 0 until events.length()) {
+                    val row = events.optJSONObject(index) ?: continue
+                    add(OwnOrderOperationEvent(
+                        id = row.optString("id"), eventType = row.optString("event_type"),
+                        actorId = row.optString("actor_id"), reason = row.optString("reason"),
+                        beforeStateJson = row.optJSONObject("before_state")?.toString() ?: "{}",
+                        afterStateJson = row.optJSONObject("after_state")?.toString() ?: "{}",
+                        createdAt = row.optString("created_at")
+                    ))
+                }
+            }
         )
     }
 
@@ -1459,6 +1546,9 @@ class SupabaseOwnOrderRepository(
     private companion object {
         const val ORDERS_RPC = "/rest/v1/rpc/admin_get_own_orders?select=*"
         const val SEARCH_ORDERS_RPC = "/rest/v1/rpc/admin_search_own_orders?select=*"
+        const val ORDER_OPERATIONS_RPC = "/rest/v1/rpc/admin_get_own_order_operations"
+        const val UPDATE_ORDER_OPERATIONS_RPC = "/rest/v1/rpc/admin_update_own_order_operations"
+        const val ADD_ORDER_INTERNAL_NOTE_RPC = "/rest/v1/rpc/admin_add_own_order_internal_note"
         const val PAGE_SIZE = 500
     }
 }
