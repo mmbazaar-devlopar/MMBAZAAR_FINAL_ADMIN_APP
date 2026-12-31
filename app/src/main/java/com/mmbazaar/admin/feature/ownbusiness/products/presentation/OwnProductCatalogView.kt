@@ -60,11 +60,11 @@ class OwnProductCatalogView(
         setPadding(dp(16), dp(16), dp(16), dp(16))
         visibility = View.GONE
     }
-    private val titleInput = field("পণ্যের নাম")
-    private val priceInput = field("বিক্রয় মূল্য", decimal = true)
-    private val previousPriceInput = field("পূর্বের মূল্য (ঐচ্ছিক)", decimal = true)
-    private val brandInput = field("ব্র্যান্ড (ঐচ্ছিক)")
-    private val descriptionInput = field("বিবরণ (ঐচ্ছিক)", multiline = true)
+    private val titleInput = field(context.getString(R.string.own_product_name_hint))
+    private val priceInput = field(context.getString(R.string.own_product_selling_price_hint), decimal = true)
+    private val previousPriceInput = field(context.getString(R.string.own_product_previous_price_hint), decimal = true)
+    private val brandInput = field(context.getString(R.string.own_product_brand_hint))
+    private val descriptionInput = field(context.getString(R.string.own_product_description_hint), multiline = true)
     private val categorySpinner = Spinner(context)
     private val categoryFilterSpinner = Spinner(context)
     private val activeFilterSpinner = Spinner(context)
@@ -82,10 +82,10 @@ class OwnProductCatalogView(
     init {
         isFillViewport = true
         content.addView(label("MM BAZAAR  /  OWN BUSINESS", 12f, AdminDesignTokens.light.textSecondary))
-        content.addView(label("পণ্য ব্যবস্থাপনা", 27f, AdminDesignTokens.light.textPrimary, true))
+        content.addView(label(context.getString(R.string.own_product_management_title), 27f, AdminDesignTokens.light.textPrimary, true))
         content.addView(status, matchWidth())
-        content.addView(button("রিফ্রেশ") { actions.onReload() }, spaced())
-        val search = field("নাম বা ব্র্যান্ড দিয়ে খুঁজুন")
+        content.addView(button(context.getString(R.string.own_common_refresh)) { actions.onReload() }, spaced())
+        val search = field(context.getString(R.string.own_product_search_hint))
         search.addTextChangedListener(object : TextWatcher {
             override fun beforeTextChanged(s: CharSequence?, start: Int, count: Int, after: Int) = Unit
             override fun onTextChanged(s: CharSequence?, start: Int, before: Int, count: Int) {
@@ -112,7 +112,7 @@ class OwnProductCatalogView(
         }
         activeFilterSpinner.adapter = ArrayAdapter(
             context, android.R.layout.simple_spinner_dropdown_item,
-            listOf("সব অবস্থা", "সক্রিয়", "নিষ্ক্রিয়")
+            listOf(context.getString(R.string.own_product_all_statuses), context.getString(R.string.own_common_active), context.getString(R.string.own_common_inactive))
         )
         activeFilterSpinner.onItemSelectedListener = object : android.widget.AdapterView.OnItemSelectedListener {
             override fun onNothingSelected(parent: android.widget.AdapterView<*>?) = Unit
@@ -120,7 +120,7 @@ class OwnProductCatalogView(
                 if (!suppressFilterChanges) actions.onFilterActive(listOf("all", "active", "inactive").getOrElse(position) { "all" })
             }
         }
-        content.addView(button("নতুন পণ্য যোগ করুন") { actions.onCreate() }, spaced())
+        content.addView(button(context.getString(R.string.own_product_add_new)) { actions.onCreate() }, spaced())
         content.addView(products, spaced())
         buildEditor()
         content.addView(editor, spaced())
@@ -129,13 +129,13 @@ class OwnProductCatalogView(
 
     fun render(state: OwnProductCatalogState) {
         status.text = when {
-            state.isLoading -> "পণ্য ও বিভাগ লোড হচ্ছে…"
-            state.isUploadingImage -> "পণ্যের ছবি আপলোড হচ্ছে…"
-            state.permissionDenied -> "এই কাজের অনুমতি নেই। Admin/Staff permission যাচাই করুন।"
+            state.isLoading -> context.getString(R.string.own_product_loading)
+            state.isUploadingImage -> context.getString(R.string.own_product_image_uploading)
+            state.permissionDenied -> context.getString(R.string.own_product_permission_denied)
             state.error != null -> state.error
             state.success != null -> state.success
-            state.visibleProducts.isEmpty() -> "কোনো পণ্য পাওয়া যায়নি।"
-            else -> "${state.visibleProducts.size}টি পণ্য"
+            state.visibleProducts.isEmpty() -> context.getString(R.string.own_product_empty)
+            else -> context.getString(R.string.own_product_count, state.visibleProducts.size)
         }
         status.setTextColor(
             if (state.error != null || state.permissionDenied) AdminDesignTokens.Status.error
@@ -146,7 +146,7 @@ class OwnProductCatalogView(
         suppressFilterChanges = true
         categoryFilterSpinner.adapter = ArrayAdapter(
             context, android.R.layout.simple_spinner_dropdown_item,
-            listOf("সব বিভাগ") + state.categories.map { it.name }
+            listOf(context.getString(R.string.own_product_all_categories)) + state.categories.map { it.name }
         )
         categoryFilterSpinner.setSelection(
             state.categories.indexOfFirst { it.id == state.categoryFilterId }.let { if (it < 0) 0 else it + 1 }
@@ -162,7 +162,7 @@ class OwnProductCatalogView(
                 }
                 card.addView(label(product.title, 17f, AdminDesignTokens.light.textPrimary, true))
                 product.imageUrl?.takeIf { it.isNotBlank() }?.let { url ->
-                    val preview = imageView("পণ্যের ছবি: ${product.title}")
+                    val preview = imageView(context.getString(R.string.own_product_image_description, product.title))
                     card.addView(preview, LinearLayout.LayoutParams(
                         android.view.ViewGroup.LayoutParams.MATCH_PARENT, dp(156)
                     ).apply { topMargin = dp(6) })
@@ -171,34 +171,34 @@ class OwnProductCatalogView(
                 card.addView(
                     label(
                         "৳ ${product.sellingPrice.toPlainString()}  •  " +
-                            if (product.isActive) "সক্রিয়" else "নিষ্ক্রিয়",
+                            if (product.isActive) context.getString(R.string.own_common_active) else context.getString(R.string.own_common_inactive),
                         14f,
                         if (product.isActive) AdminDesignTokens.Status.success else AdminDesignTokens.Status.error
                     )
                 )
                 product.previousPrice?.let { previous ->
-                    card.addView(label("পূর্বের মূল্য: ৳ ${previous.toPlainString()}", 12f, AdminDesignTokens.light.textTertiary))
+                    card.addView(label(context.getString(R.string.own_product_previous_price, previous.toPlainString()), 12f, AdminDesignTokens.light.textTertiary))
                 }
                 val categoryName = currentCategories.firstOrNull { it.id == product.categoryId }?.name
                 if (!categoryName.isNullOrBlank()) {
-                    card.addView(label("বিভাগ: $categoryName", 12f, AdminDesignTokens.light.textSecondary))
+                    card.addView(label(context.getString(R.string.own_product_category, categoryName), 12f, AdminDesignTokens.light.textSecondary))
                 }
                 if (product.brand.isNotBlank()) {
-                    card.addView(label("ব্র্যান্ড: ${product.brand}", 13f, AdminDesignTokens.light.textTertiary))
+                    card.addView(label(context.getString(R.string.own_product_brand, product.brand), 13f, AdminDesignTokens.light.textTertiary))
                 }
                 if (product.description.isNotBlank()) {
                     card.addView(label(product.description, 12f, AdminDesignTokens.light.textSecondary))
                 }
                 if (!product.imageUrl.isNullOrBlank()) {
-                    card.addView(label("পণ্যের ছবি সংযুক্ত", 12f, AdminDesignTokens.Status.success))
+                    card.addView(label(context.getString(R.string.own_product_image_attached), 12f, AdminDesignTokens.Status.success))
                 }
                 val row = LinearLayout(context).apply { orientation = LinearLayout.HORIZONTAL }
                 row.addView(
-                    button("সম্পাদনা") { actions.onEdit(product.id) },
+                    button(context.getString(R.string.own_common_edit)) { actions.onEdit(product.id) },
                     LinearLayout.LayoutParams(0, dp(44), 1f).apply { marginEnd = dp(6) }
                 )
                 row.addView(
-                    button(if (product.isActive) "নিষ্ক্রিয় করুন" else "সক্রিয় করুন") {
+                    button(if (product.isActive) context.getString(R.string.own_product_deactivate) else context.getString(R.string.own_product_activate)) {
                         actions.onSetActive(product.id, !product.isActive)
                     },
                     LinearLayout.LayoutParams(0, dp(44), 1f).apply { marginStart = dp(6) }
@@ -215,11 +215,11 @@ class OwnProductCatalogView(
     }
 
     private fun buildEditor() {
-        editor.addView(label("পণ্যের তথ্য", 19f, AdminDesignTokens.light.textPrimary, true))
+        editor.addView(label(context.getString(R.string.own_product_information), 19f, AdminDesignTokens.light.textPrimary, true))
         listOf(titleInput, priceInput, previousPriceInput, brandInput, descriptionInput).forEach {
             editor.addView(it, spaced())
         }
-        imageButton = button("পণ্যের ছবি নির্বাচন করুন") { actions.onSelectImage() }
+        imageButton = button(context.getString(R.string.own_product_select_image)) { actions.onSelectImage() }
         editorImagePreview.scaleType = ImageView.ScaleType.CENTER_CROP
         editorImagePreview.background = cardBackground()
         editor.addView(editorImagePreview, LinearLayout.LayoutParams(
@@ -230,9 +230,9 @@ class OwnProductCatalogView(
         imageStatus.setTextColor(AdminDesignTokens.light.textSecondary)
         editor.addView(imageStatus, spaced())
         editor.addView(categorySpinner, spaced())
-        saveButton = button("সংরক্ষণ") { actions.onSave() }
+        saveButton = button(context.getString(R.string.own_common_save)) { actions.onSave() }
         editor.addView(saveButton, spaced())
-        editor.addView(button("বাতিল") { actions.onCancel() }, spaced())
+        editor.addView(button(context.getString(R.string.own_common_cancel)) { actions.onCancel() }, spaced())
         val watcher = object : TextWatcher {
             override fun beforeTextChanged(s: CharSequence?, start: Int, count: Int, after: Int) = Unit
             override fun onTextChanged(s: CharSequence?, start: Int, before: Int, count: Int) {
@@ -287,7 +287,7 @@ class OwnProductCatalogView(
         previousPriceInput.setText(draft.previousPrice)
         brandInput.setText(draft.brand)
         descriptionInput.setText(draft.description)
-        val names = listOf("বিভাগ নির্বাচন করুন") + state.categories.map { it.name }
+        val names = listOf(context.getString(R.string.own_product_select_category)) + state.categories.map { it.name }
         categorySpinner.adapter = ArrayAdapter(
             context, android.R.layout.simple_spinner_dropdown_item, names
         )
@@ -295,10 +295,10 @@ class OwnProductCatalogView(
         categorySpinner.setSelection(if (selected >= 0) selected + 1 else 0)
         imageStatus.text = if (draft.imageUrl.isNullOrBlank()) {
             editorImagePreview.setImageDrawable(null)
-            "এখনো কোনো ছবি যুক্ত করা হয়নি।"
+            context.getString(R.string.own_product_no_image)
         } else {
             loadImage(draft.imageUrl, editorImagePreview)
-            "পণ্যের ছবি সংযুক্ত আছে।"
+            context.getString(R.string.own_product_image_is_attached)
         }
         imageButton.isEnabled = !state.isUploadingImage
         saveButton.isEnabled = !state.isSaving && !state.isUploadingImage
