@@ -28,10 +28,12 @@ import kotlinx.coroutines.cancel
 import kotlinx.coroutines.launch
 
 /** Supplier-owned application shell. It reads only Supplier repositories and keeps each module as a full-page destination. */
-class SupplierBusinessWorkspaceActivity : Activity() {
+class SupplierBusinessWorkspaceActivity : ScopedPreferencesActivity() {
+    override fun preferencesScopeKey(): String = "supplier"
+
     private val app get() = application as AdminApplication
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate)
-    private val palette get() = AdminDesignTokens.light
+    private val palette get() = scopedPalette
     private lateinit var summary: LinearLayout
     private lateinit var status: TextView
 
