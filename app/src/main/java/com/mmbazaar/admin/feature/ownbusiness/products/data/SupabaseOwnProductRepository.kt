@@ -594,10 +594,8 @@ class SupabaseOwnProductRepository(
                     val value = raw.trim()
                     if (value.isNotEmpty()) {
                         val typed: Any = when (definition.dataType) {
-                            "boolean" -> value.toBooleanStrictOrNull()
-                                ?: throw IllegalArgumentException("${definition.displayName}: true অথবা false দিন।")
-                            "number" -> value.toBigDecimalOrNull()
-                                ?: throw IllegalArgumentException("${definition.displayName}: বৈধ সংখ্যা দিন।")
+                            "boolean" -> value.toBooleanStrictOrNull() ?: value
+                            "number" -> value.toBigDecimalOrNull() ?: value
                             "multi_choice" -> JSONArray(value.split(",").map(String::trim).filter(String::isNotEmpty))
                             else -> value
                         }
