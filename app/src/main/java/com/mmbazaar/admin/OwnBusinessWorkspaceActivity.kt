@@ -41,6 +41,10 @@ import com.mmbazaar.admin.feature.ownbusiness.products.presentation.OwnProductCa
 import com.mmbazaar.admin.feature.ownbusiness.products.presentation.OwnProductCatalogView
 import com.mmbazaar.admin.feature.ownbusiness.products.presentation.OwnProductVariantController
 import com.mmbazaar.admin.feature.ownbusiness.products.presentation.OwnProductVariantView
+import com.mmbazaar.admin.feature.ownbusiness.products.presentation.OwnProductPimController
+import com.mmbazaar.admin.feature.ownbusiness.products.presentation.OwnProductPimView
+import com.mmbazaar.admin.feature.ownbusiness.products.domain.OwnProductAttributeDefinition
+import com.mmbazaar.admin.feature.ownbusiness.products.domain.OwnProductMedia
 import com.mmbazaar.admin.feature.ownbusiness.inventory.presentation.OwnInventoryController
 import com.mmbazaar.admin.feature.ownbusiness.inventory.presentation.OwnInventoryView
 import com.mmbazaar.admin.feature.ownbusiness.purchases.presentation.OwnPurchaseController
@@ -69,6 +73,7 @@ class OwnBusinessWorkspaceActivity : ScopedPreferencesActivity() {
     private lateinit var notice: TextView
     private var productView: OwnProductCatalogView? = null
     private var productVariantView: OwnProductVariantView? = null
+    private var productPimView: OwnProductPimView? = null
     private var inventoryView: OwnInventoryView? = null
     private var purchaseView: OwnPurchaseView? = null
     private var procurementView: OwnProcurementView? = null
@@ -98,6 +103,9 @@ class OwnBusinessWorkspaceActivity : ScopedPreferencesActivity() {
     }
     private val productVariantController by lazy {
         OwnProductVariantController(requireNotNull(app.ownProductRepository), scope)
+    }
+    private val productPimController by lazy {
+        OwnProductPimController(requireNotNull(app.ownProductRepository), scope)
     }
     private val inventoryController by lazy {
         OwnInventoryController(requireNotNull(app.ownInventoryRepository), scope)
@@ -315,6 +323,7 @@ class OwnBusinessWorkspaceActivity : ScopedPreferencesActivity() {
         scope.launch { dashboardController.state.collect { dashboardView?.render(it) } }
         scope.launch { productController.state.collect { productView?.render(it) } }
         scope.launch { productVariantController.state.collect { productVariantView?.render(it) } }
+        scope.launch { productPimController.state.collect { productPimView?.render(it) } }
         scope.launch { inventoryController.state.collect { inventoryView?.render(it) } }
         scope.launch { purchaseController.state.collect { purchaseView?.render(it) } }
         scope.launch { procurementController.state.collect { procurementView?.render(it) } }
@@ -346,6 +355,7 @@ class OwnBusinessWorkspaceActivity : ScopedPreferencesActivity() {
             override fun onFilterActive(value: String) = productController.filterActive(value)
             override fun onCreate() = productController.createNew()
             override fun onManageVariants(productId: String) = showProductVariants(productId)
+            override fun onManagePim(productId: String) = showProductPim(productId)
             override fun onEdit(productId: String) {
                 productController.state.value.products.firstOrNull { it.id == productId }
                     ?.let(productController::edit)
@@ -387,6 +397,27 @@ class OwnBusinessWorkspaceActivity : ScopedPreferencesActivity() {
         body.addView(view, fill())
         notice.text = "Own Business • ${product.title} • SKU ও ভ্যারিয়েন্ট"
         productVariantController.load(productId)
+    }
+
+    private fun showProductPim(productId: String) {
+        if (!allowed(AdminAction.MANAGE_PRODUCTS) || productId.isBlank()) return
+        val product = productController.state.value.products.firstOrNull { it.id == productId } ?: return
+        body.removeAllViews()
+        val view = OwnProductPimView(this, product.title, object : OwnProductPimView.Actions {
+            override fun onBack() = showProducts()
+            override fun onReload() = productPimController.load(productId)
+            override fun onSaveDefinition(value: OwnProductAttributeDefinition) =
+                productPimController.saveDefinition(value)
+            override fun onSaveValues(values: Map<String, String>) =
+                productPimController.saveValues(values)
+            override fun onSaveMedia(value: OwnProductMedia) =
+                productPimController.saveMedia(value)
+        })
+        productPimView = view
+        view.bindProduct(productId)
+        body.addView(view, fill())
+        notice.text = "Own Business • ${product.title} • Product Information Management"
+        productPimController.load(productId)
     }
 
     private fun showInventory() {
