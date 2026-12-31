@@ -1,4 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
+    <string name="own_inventory_export_complete">CSV includes %1$d movement rows.</string>
+    <string name="own_inventory_export_truncated">Only %1$d of %2$d matching movements were exported. Narrow the search to include a different subset.</string>
 <resources>
     <string name="app_name">MM BAZAAR Admin</string>
     <string name="common_ok">OK</string><string name="common_close">Close</string><string name="common_cancel">Cancel</string>
@@ -655,7 +657,7 @@
     <string name="own_inventory_variant_item_format">%1$s • barcode %2$s • %3$s • %4$s • v%5$d</string>
     <string name="own_inventory_export_loading">Preparing inventory movement CSV…</string>
     <string name="own_inventory_export_title">Audited inventory movement export</string>
-    <string name="own_inventory_export_message">Up to 1,000 Own inventory movements will be exported from the server using the current search filter only. Date/type filters apply to loaded screen rows and are not included in this CSV.</string>
+    <string name="own_inventory_export_message">    <string name="own_inventory_export_message">The server exports up to 1,000 Own inventory movements using the current search filter only. If more records match, the newest 1,000 are included and the screen reports the actual total. Date/type filters apply only to loaded screen rows and are not included in this CSV.</string></string>
     <string name="own_inventory_export_reason_hint">Export reason (3–500 characters)</string>
     <string name="own_inventory_export_create">Create CSV</string>
     <string name="own_pim_variant_identity_search_hint">Search Own products by variant SKU or barcode</string>
