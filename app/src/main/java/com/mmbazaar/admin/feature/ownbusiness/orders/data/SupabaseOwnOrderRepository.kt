@@ -385,6 +385,49 @@ class SupabaseOwnOrderRepository(
         )
     }
 
+    override suspend fun exportOwnOrders(
+        status: String,
+        from: String?,
+        to: String?,
+        columns: List<String>,
+        includePii: Boolean,
+        reason: String
+    ): String {
+        require(status.length <= 40 && columns.isNotEmpty() && columns.distinct().size == columns.size)
+        require(reason.trim().length in 3..500)
+        val response = gateway.executeAuthenticated(AuthenticatedSupabaseRequest(
+            method = "POST", pathAndQuery = EXPORT_OWN_ORDERS_RPC,
+            body = JSONObject()
+                .put("p_status", status.ifBlank { "all" })
+                .put("p_from", from?.takeIf(String::isNotBlank) ?: JSONObject.NULL)
+                .put("p_to", to?.takeIf(String::isNotBlank) ?: JSONObject.NULL)
+                .put("p_columns", JSONArray(columns))
+                .put("p_include_pii", includePii)
+                .put("p_reason", reason.trim())
+                .put("p_limit", 1000)
+                .toString()
+        ))
+        if (response.statusCode !in 200..299) throw SupabaseHttpException(response.statusCode)
+        val payload = JSONObject(response.body)
+        val rows = payload.optJSONArray("rows") ?: JSONArray()
+        val header = columns.joinToString(",") { csvCell(it) }
+        val lines = buildList {
+            for (index in 0 until rows.length()) {
+                val row = rows.optJSONObject(index) ?: continue
+                add(columns.joinToString(",") { column ->
+                    csvCell(if (row.isNull(column)) "" else row.opt(column)?.toString().orEmpty())
+                })
+            }
+        }
+        return buildString {
+            appendLine(header)
+            lines.forEach(::appendLine)
+        }
+    }
+
+    private fun csvCell(value: String): String =
+        "\"" + value.replace("\"", "\"\"").replace("\r", " ").replace("\n", " ") + "\""
+
     override suspend fun fetchOrderAttachments(orderId: String): List<OwnOrderAttachment> {
         require(orderId.isNotBlank())
         val response = gateway.executeAuthenticated(AuthenticatedSupabaseRequest(
@@ -1824,6 +1867,7 @@ class SupabaseOwnOrderRepository(
         const val LIST_ORDER_ATTACHMENTS_RPC = "/rest/v1/rpc/admin_list_own_order_attachments"
         const val GET_ORDER_ATTACHMENT_DOWNLOAD_RPC = "/rest/v1/rpc/admin_get_own_order_attachment_download"
         const val RECORD_ORDER_ATTACHMENT_DOWNLOAD_RPC = "/rest/v1/rpc/admin_record_own_order_attachment_download"
+        const val EXPORT_OWN_ORDERS_RPC = "/rest/v1/rpc/admin_export_own_orders"
         const val PAGE_SIZE = 500
     }
 }
