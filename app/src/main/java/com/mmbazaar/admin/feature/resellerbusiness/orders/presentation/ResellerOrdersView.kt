@@ -279,7 +279,12 @@ class ResellerOrdersView(context: Context, private val actions: Actions) : Scrol
                 textSize = 12f
                 setTextColor(AdminDesignTokens.light.textPrimary)
             })
-            addView(Button(context).apply {\n                text = "Shipment / Delivery evidence"\n                isAllCaps = false\n                setOnClickListener { showFulfillmentEvidenceDialog(order) }\n            })\n            if (order.collections.isNotEmpty()) {
+            addView(Button(context).apply {
+                text = "Shipment / Delivery evidence"
+                isAllCaps = false
+                setOnClickListener { showFulfillmentEvidenceDialog(order) }
+            })
+            if (order.collections.isNotEmpty()) {
                 addView(TextView(context).apply {
                     text = "Customer collection proof"
                     textSize = 15f
