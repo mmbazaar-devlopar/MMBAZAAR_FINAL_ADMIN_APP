@@ -15,4 +15,8 @@ interface OwnProductRepository : OwnProductDirectory {
     suspend fun fetchVariants(productId: String): List<OwnProductVariant>
     suspend fun saveVariant(variant: OwnProductVariant): OwnProductVariant
     suspend fun fetchVariantHistory(productId: String, variantId: String? = null): List<OwnProductVariantHistoryEntry>
+    suspend fun fetchPimSnapshot(productId: String): OwnProductPimSnapshot
+    suspend fun saveAttributeDefinition(definition: OwnProductAttributeDefinition): OwnProductAttributeDefinition
+    suspend fun saveAttributeValues(productId: String, values: Map<String, String>): OwnProductPimSnapshot
+    suspend fun saveProductMedia(media: OwnProductMedia): OwnProductMedia
 }
