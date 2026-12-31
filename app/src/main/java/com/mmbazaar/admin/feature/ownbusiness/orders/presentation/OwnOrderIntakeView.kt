@@ -135,7 +135,11 @@ class OwnOrderIntakeView(
                     setPadding(dp(12), dp(8), dp(8), dp(8))
                 }
                 row.addView(text(
-                    "${product?.title ?: line.productId}\n${line.quantity} × ${product?.let { money(it.sellingPrice) } ?: "—"}",
+                    context.getString(
+                        R.string.own_order_intake_line_format,
+                        product?.title ?: line.productId, line.quantity,
+                        product?.let { money(it.sellingPrice) } ?: "—"
+                    ),
                     13f, INK, true
                 ), LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f))
                 row.addView(button(context.getString(R.string.own_order_intake_remove_line)) { actions.removeLine(line.productId) }.apply {
@@ -148,8 +152,10 @@ class OwnOrderIntakeView(
         error.text = state.productError ?: state.error.orEmpty()
         error.visibility = if (error.text.isBlank()) View.GONE else View.VISIBLE
         result.text = state.result?.let {
-            "অর্ডার তৈরি হয়েছে: #${it.orderId}\nStatus: ${it.status} • ${it.itemCount}টি পণ্য লাইন\nServer subtotal/total: ${money(it.totalAmount)}" +
-                if (it.idempotentReplay) "\nএটি আগের সফল request-এর নিরাপদ পুনরুদ্ধার।" else ""
+            context.getString(
+                R.string.own_order_intake_order_created,
+                it.orderId, it.status, it.itemCount, money(it.totalAmount)
+            ) + if (it.idempotentReplay) context.getString(R.string.own_order_intake_idempotent_replay) else ""
         }.orEmpty()
         result.visibility = if (result.text.isBlank()) View.GONE else View.VISIBLE
         val locked = state.submitting || state.result != null
