@@ -59,17 +59,17 @@ class OwnReportsView(
                 fromDate = selected
                 requestLoad(state)
             }
-        }, LayoutParams(0, dp(48), 1f).apply { marginEnd = dp(6) })
+        }.apply { isEnabled = !state.loading }, LayoutParams(0, dp(48), 1f).apply { marginEnd = dp(6) })
         dateRow.addView(button(context.getString(R.string.own_reports_choose_to)) {
             chooseDate(toDate) { selected ->
                 toDate = selected
                 requestLoad(state)
             }
-        }, LayoutParams(0, dp(48), 1f).apply { marginStart = dp(6) })
+        }.apply { isEnabled = !state.loading }, LayoutParams(0, dp(48), 1f).apply { marginStart = dp(6) })
         body.addView(dateRow, spaced())
         body.addView(text(context.getString(R.string.own_reports_from, fromDate), 12f), spaced(2))
         body.addView(text(context.getString(R.string.own_reports_to, toDate), 12f), spaced())
-        body.addView(button(context.getString(R.string.own_reports_refresh)) { requestLoad(state) }, spaced())
+        body.addView(button(context.getString(R.string.own_reports_refresh)) { requestLoad(state) }.apply { isEnabled = !state.loading }, spaced())
         if (invalidPeriod) body.addView(text(context.getString(R.string.own_reports_invalid_period), 12f, true), spaced())
 
         state.error?.let { body.addView(card(context.getString(R.string.own_reports_error, reportErrorLabel(it)), warning = true), spaced()) }
