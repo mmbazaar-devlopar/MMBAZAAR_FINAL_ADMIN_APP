@@ -79,6 +79,7 @@ class OwnReportsController(
     private val mutableState = MutableStateFlow(OwnReportsState())
     @Volatile private var cleanupHistoryRequestVersion: Long = 0L
     @Volatile private var cleanupRunRequestVersion: Long = 0L
+    @Volatile private var deliveryHistoryRequestVersion: Long = 0L
     val state: StateFlow<OwnReportsState> = mutableState.asStateFlow()
 
     fun refreshDownloadLink() {
@@ -412,9 +413,12 @@ class OwnReportsController(
 
     fun loadDeliveryHistory(exportId: String) {
         if (exportId.isBlank()) return
-        if (mutableState.value.deliveryHistoryLoading) return
         val previous = mutableState.value
         val sameExport = previous.selectedDeliveryExportId == exportId
+        if (sameExport && previous.deliveryHistoryLoading) return
+
+        val requestVersion = ++deliveryHistoryRequestVersion
+        val cursor = if (sameExport) previous.deliveryHistoryNextCursor else null
         mutableState.value = previous.copy(
             deliveryHistoryLoading = true,
             deliveryHistoryError = null,
@@ -425,25 +429,38 @@ class OwnReportsController(
         )
         scope.launch {
             try {
-                val cursor = if (sameExport) mutableState.value.deliveryHistoryNextCursor else null
                 val page = exportRepository.fetchDeliveryHistoryPage(exportId, 50, cursor)
-                val history = page.items
-                if (mutableState.value.selectedDeliveryExportId != exportId) return@launch
-                mutableState.value = mutableState.value.copy(
+                val current = mutableState.value
+                if (requestVersion != deliveryHistoryRequestVersion ||
+                    current.selectedDeliveryExportId != exportId
+                ) {
+                    return@launch
+                }
+                mutableState.value = current.copy(
                     deliveryHistoryLoading = false,
                     deliveryHistoryError = null,
-                    deliveryHistory = if (cursor == null) history else (mutableState.value.deliveryHistory + history).distinctBy { it.deliveryId },
+                    deliveryHistory = if (cursor == null) page.items.distinctBy { it.deliveryId }
+                        else (current.deliveryHistory + page.items).distinctBy { it.deliveryId },
                     deliveryHistoryNextCursor = page.nextCursor,
                     deliveryHistoryStale = false
                 )
             } catch (cancelled: CancellationException) {
-                mutableState.value = mutableState.value.copy(deliveryHistoryLoading = false)
+                if (requestVersion == deliveryHistoryRequestVersion &&
+                    mutableState.value.selectedDeliveryExportId == exportId
+                ) {
+                    mutableState.value = mutableState.value.copy(deliveryHistoryLoading = false)
+                }
                 throw cancelled
             } catch (failure: Exception) {
-                if (mutableState.value.selectedDeliveryExportId != exportId) return@launch
+                if (requestVersion != deliveryHistoryRequestVersion ||
+                    mutableState.value.selectedDeliveryExportId != exportId
+                ) {
+                    return@launch
+                }
                 mutableState.value = mutableState.value.copy(
                     deliveryHistoryLoading = false,
-                    deliveryHistoryError = failure.message ?: "Own Reports delivery history could not be loaded."
+                    deliveryHistoryError = failure.message ?: "Own Reports delivery history could not be loaded.",
+                    deliveryHistoryStale = mutableState.value.deliveryHistory.isNotEmpty()
                 )
             }
         }
