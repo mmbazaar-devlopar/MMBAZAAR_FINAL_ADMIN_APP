@@ -139,6 +139,7 @@ internal object AdminScreenContractRegistry {
                 "csv_column_mapping_wizard", "identity_resolution_preview", "ambiguous_identity_conflicts",
                 "category_csv_template_export", "durable_import_resume",
                 "mapping_evidence_history", "row_level_identity_correction",
+                "import_job_event_timeline", "row_level_result_report_export",
                 "atomic_partial_import", "row_level_import_errors"),
             "OwnBusinessWorkspaceActivity", "own.products.pim.open", "own.products.pim.access"),
         contract("own.inventory.overview", "own.inventory.overview", "own.inventory",
