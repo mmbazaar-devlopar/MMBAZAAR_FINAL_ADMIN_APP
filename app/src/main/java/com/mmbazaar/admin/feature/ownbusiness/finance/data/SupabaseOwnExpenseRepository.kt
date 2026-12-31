@@ -1317,6 +1317,16 @@ class SupabaseOwnExpenseRepository(
         return fetchStatementDisputeWorkflow(disputeId)
     }
 
+    override suspend fun exportStatementDisputeManifest(disputeId: String, reason: String): String {
+        require(disputeId.isNotBlank() && reason.trim().length in 3..500)
+        val response = gateway.executeAuthenticated(AuthenticatedSupabaseRequest(
+            "POST", "/rest/v1/rpc/admin_export_own_statement_dispute_manifest",
+            JSONObject().put("p_dispute_id", disputeId).put("p_reason", reason.trim()).toString()
+        ))
+        requireSuccess(response.statusCode)
+        return JSONObject(response.body).toString(2)
+    }
+
     override suspend fun createStatementDispute(
         requestId: String,
         importId: String,
