@@ -28,6 +28,7 @@ class OwnInventoryView(
         fun onAdjustStock(productId: String, delta: String, reason: String)
         fun onLoadMoreMovements()
         fun onLoadProductVariants(productId: String)
+        fun onExportMovements(reason: String)
     }
 
     private val content = LinearLayout(context).apply {
@@ -83,7 +84,9 @@ class OwnInventoryView(
             state.visibleProducts.isEmpty() -> context.getString(R.string.own_inventory_empty)
             else -> context.getString(R.string.own_inventory_product_count, state.visibleProducts.size)
         }
-        status.setTextColor(if (state.error != null || state.errorMessage != null || state.permissionDenied) DANGER else MUTED)
+        if (state.exportLoading) status.text = "Inventory movement CSV export তৈরি হচ্ছে…"
+        state.exportError?.let { status.text = it }
+        status.setTextColor(if (state.error != null || state.errorMessage != null || state.permissionDenied || state.exportError != null) DANGER else MUTED)
         val metrics = state.snapshot?.summary
         summary.text = metrics?.let {
             "পণ্য: ${it.productCount}  •  মোট স্টক: ${it.stockUnits} ইউনিট\n" +
@@ -183,26 +186,19 @@ class OwnInventoryView(
     }
 
     private fun shareMovementReport() {
-        val rows = buildString {
-            appendLine("movement_id,product_id,product_title,type,quantity,stock_before,stock_after,unit_cost,total_cost,vendor,invoice,reason,created_at")
-            val movements = stateSnapshot?.movements.orEmpty()
-            movements.forEach { movement ->
-                appendLine(listOf(
-                    movement.id, movement.productId, movement.productTitle, movement.type,
-                    movement.quantity.toString(), movement.stockBefore?.toString().orEmpty(),
-                    movement.stockAfter?.toString().orEmpty(), movement.unitCost.toPlainString(),
-                    movement.totalCost?.toPlainString().orEmpty(), movement.vendorName,
-                    movement.invoiceRef, movement.reason, movement.createdAt
-                ).joinToString(",") { csv(it) })
+        val reason = EditText(context).apply {
+            hint = "Export reason (3–500 characters)"
+            minLines = 2
+        }
+        AlertDialog.Builder(context)
+            .setTitle("Audited inventory movement export")
+            .setMessage("সার্ভার থেকে সর্বোচ্চ ১,০০০টি Own inventory movement export হবে। Search filter প্রয়োগ হবে।")
+            .setView(reason)
+            .setNegativeButton("বাতিল", null)
+            .setPositiveButton("CSV তৈরি করুন") { _, _ ->
+                actions.onExportMovements(reason.text.toString().trim())
             }
-        }
-        if (stateSnapshot?.movements.isNullOrEmpty()) return
-        val intent = Intent(Intent.ACTION_SEND).apply {
-            type = "text/csv"
-            putExtra(Intent.EXTRA_SUBJECT, context.getString(R.string.own_inventory_report_subject))
-            putExtra(Intent.EXTRA_TEXT, rows)
-        }
-        context.startActivity(Intent.createChooser(intent, context.getString(R.string.own_inventory_share_report)))
+            .show()
     }
 
     private fun csv(value: String): String = "\"" + value.replace("\"", "\"\"") + "\""
