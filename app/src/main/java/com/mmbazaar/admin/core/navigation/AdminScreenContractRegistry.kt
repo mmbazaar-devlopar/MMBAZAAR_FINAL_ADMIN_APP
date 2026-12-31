@@ -181,7 +181,9 @@ internal object AdminScreenContractRegistry {
             AdminRouteRegistry.AppOwner.OWN, "নিজস্ব ব্যবসার finance ও ledger workspace",
             "Own Business-এর অনুমোদিত financial record ও ledger দেখা",
             setOf("own_drawer"), "Own dashboard বা পূর্ববর্তী Own screen-এ ফেরা",
-            HeaderMode.BUSINESS_SHELL_HEADER, listOf("financial_summary", "ledger_views", "finance_actions"),
+            HeaderMode.BUSINESS_SHELL_HEADER, listOf("financial_summary", "ledger_views", "finance_actions",
+                "statement_dispute_server_queue", "dispute_status_type_priority_filters", "dispute_queue_pagination",
+                "self_assignment", "operator_defined_dispute_sla", "manual_dispute_escalation", "append_only_workflow_events"),
             "OwnBusinessWorkspaceActivity", "own.finance.open", "own.finance.access"),
 
         contract("supplier.profiles.list", "supplier.profiles.list", "supplier.profiles",
