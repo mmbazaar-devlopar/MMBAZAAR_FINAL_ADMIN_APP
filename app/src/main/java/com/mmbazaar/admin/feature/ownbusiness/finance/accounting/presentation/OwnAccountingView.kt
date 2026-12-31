@@ -12,6 +12,7 @@ import android.widget.LinearLayout
 import android.widget.ScrollView
 import android.widget.Spinner
 import android.widget.TextView
+import com.mmbazaar.admin.R
 import com.mmbazaar.admin.core.design.AdminDesignTokens
 import com.mmbazaar.admin.feature.ownbusiness.finance.accounting.domain.*
 import java.math.BigDecimal
@@ -208,14 +209,66 @@ class OwnAccountingView(context: Context, private val actions: Actions) : Scroll
             journalsBox.addView(card, spaced())
         }
         detailsBox.removeAllViews()
+        if (state.journalDetailLoading) {
+            detailsBox.addView(label(context.getString(R.string.own_accounting_journal_audit_loading), 12f, MUTED), spaced())
+        }
+        state.journalDetailError?.let { detailError ->
+            detailsBox.addView(label(detailError, 12f, DANGER), spaced())
+        }
         state.journalDetail?.let { journal ->
             val card = card()
-            card.addView(label("${journal.number} • ${journal.status}", 15f, INK, true))
+            card.addView(label("${journal.number} • ${journal.status.uppercase()}", 15f, INK, true))
+            card.addView(label("${journal.date} • ${journal.description}", 12f, MUTED))
+            card.addView(label(
+                "Period: ${journal.periodId} • Debit ৳ ${journal.debit.toPlainString()} • Credit ৳ ${journal.credit.toPlainString()}",
+                11f, MUTED
+            ), spaced())
             journal.lines.forEach { line ->
                 card.addView(label(
-                    "${line.accountCode} ${line.accountName} • Dr ${line.debit.toPlainString()} • Cr ${line.credit.toPlainString()}",
+                    "${line.lineNumber}. ${line.accountCode} ${line.accountName} • Dr ${line.debit.toPlainString()} • Cr ${line.credit.toPlainString()}",
                     12f, MUTED
                 ))
+                if (line.description.isNotBlank()) {
+                    card.addView(label(line.description, 11f, MUTED))
+                }
+            }
+            card.addView(label(context.getString(R.string.own_accounting_journal_audit_heading), 14f, INK, true), spaced())
+            if (journal.events.isEmpty()) {
+                card.addView(label(context.getString(R.string.own_accounting_journal_audit_empty), 11f, MUTED))
+            } else {
+                journal.events.forEach { event ->
+                    val eventLabel = when (event.eventType.lowercase()) {
+                        "created" -> context.getString(R.string.own_accounting_journal_event_created)
+                        "submitted" -> context.getString(R.string.own_accounting_journal_event_submitted)
+                        "approved" -> context.getString(R.string.own_accounting_journal_event_approved)
+                        "rejected" -> context.getString(R.string.own_accounting_journal_event_rejected)
+                        "posted" -> context.getString(R.string.own_accounting_journal_event_posted)
+                        "reversed" -> context.getString(R.string.own_accounting_journal_event_reversed)
+                        else -> context.getString(R.string.own_accounting_journal_event_unknown, event.eventType)
+                    }
+                    val eventCard = LinearLayout(context).apply {
+                        orientation = LinearLayout.VERTICAL
+                        setPadding(dp(12), dp(9), dp(12), dp(9))
+                        setBackgroundColor(Color.WHITE)
+                    }
+                    eventCard.addView(label(eventLabel, 12f, INK, true))
+                    if (event.occurredAt.isNotBlank()) {
+                        eventCard.addView(label(event.occurredAt, 10f, MUTED))
+                    }
+                    if (event.actorId.isNotBlank()) {
+                        eventCard.addView(label(
+                            context.getString(R.string.own_accounting_journal_audit_actor, event.actorId),
+                            10f, MUTED
+                        ))
+                    }
+                    if (event.reason.isNotBlank()) {
+                        eventCard.addView(label(
+                            context.getString(R.string.own_accounting_journal_audit_reason, event.reason),
+                            11f, MUTED
+                        ))
+                    }
+                    card.addView(eventCard, spaced())
+                }
             }
             detailsBox.addView(card, spaced())
         }
