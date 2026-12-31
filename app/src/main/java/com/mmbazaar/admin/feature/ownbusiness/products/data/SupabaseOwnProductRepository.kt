@@ -34,6 +34,9 @@ import com.mmbazaar.admin.feature.ownbusiness.products.domain.OwnProductPimImpor
 import com.mmbazaar.admin.feature.ownbusiness.products.domain.OwnProductPimImportJobEvent
 import com.mmbazaar.admin.feature.ownbusiness.products.domain.OwnProductPimImportCompensationRow
 import com.mmbazaar.admin.feature.ownbusiness.products.domain.OwnProductPimImportCompensationResult
+import com.mmbazaar.admin.feature.ownbusiness.products.domain.OwnProductDuplicateCandidate
+import com.mmbazaar.admin.feature.ownbusiness.products.domain.OwnProductMergePreview
+import com.mmbazaar.admin.feature.ownbusiness.products.domain.OwnProductMergeResult
 import com.mmbazaar.admin.feature.ownbusiness.products.domain.OwnProductPimCompletenessHistoryEntry
 import com.mmbazaar.admin.feature.ownbusiness.products.domain.OwnProductMediaScanEvent
 import com.mmbazaar.admin.feature.ownbusiness.products.domain.OwnProductPimSnapshot
@@ -620,6 +623,87 @@ class SupabaseOwnProductRepository(
         requireSuccess(response.statusCode)
         return fetchPimImportJobs(categoryId, 100).firstOrNull { it.id == jobId }
             ?: throw IllegalStateException("Updated Own PIM import job could not be loaded")
+    }
+
+    override suspend fun fetchOwnProductDuplicateCandidates(
+        categoryId: String,
+        limit: Int
+    ): List<OwnProductDuplicateCandidate> {
+        require(categoryId.isNotBlank() && limit in 1..100) { "Invalid duplicate search request" }
+        val response = gateway.executeAuthenticated(AuthenticatedSupabaseRequest(
+            method = "POST", pathAndQuery = LIST_OWN_PRODUCT_DUPLICATE_CANDIDATES_RPC_PATH,
+            body = org.json.JSONObject().put("p_category_id", categoryId).put("p_limit", limit).toString()
+        ))
+        requireSuccess(response.statusCode)
+        val rows = JSONArray(response.body)
+        return buildList {
+            for (index in 0 until rows.length()) {
+                val row = rows.getJSONObject(index)
+                add(OwnProductDuplicateCandidate(
+                    sourceProductId = row.optString("source_product_id"),
+                    sourceTitle = row.optString("source_title"),
+                    sourceBrand = row.optString("source_brand"),
+                    targetProductId = row.optString("target_product_id"),
+                    targetTitle = row.optString("target_title"),
+                    targetBrand = row.optString("target_brand"),
+                    matchType = row.optString("match_type")
+                ))
+            }
+        }
+    }
+
+    override suspend fun previewOwnProductMerge(
+        sourceProductId: String,
+        targetProductId: String
+    ): OwnProductMergePreview {
+        require(sourceProductId.isNotBlank() && targetProductId.isNotBlank()) { "Source and target products are required" }
+        val response = gateway.executeAuthenticated(AuthenticatedSupabaseRequest(
+            method = "POST", pathAndQuery = PREVIEW_OWN_PRODUCT_MERGE_RPC_PATH,
+            body = org.json.JSONObject().put("p_source_product_id", sourceProductId)
+                .put("p_target_product_id", targetProductId).toString()
+        ))
+        requireSuccess(response.statusCode)
+        val row = org.json.JSONObject(response.body)
+        val counts = row.optJSONObject("dependency_counts") ?: org.json.JSONObject()
+        val blockers = row.optJSONArray("blockers") ?: JSONArray()
+        return OwnProductMergePreview(
+            sourceProductId = row.optString("source_product_id"),
+            sourceTitle = row.optString("source_title"),
+            targetProductId = row.optString("target_product_id"),
+            targetTitle = row.optString("target_title"),
+            categoryId = if (row.isNull("category_id")) null else row.optString("category_id"),
+            dependencyCounts = buildMap {
+                val keys = counts.keys()
+                while (keys.hasNext()) {
+                    val key = keys.next()
+                    put(key, counts.optInt(key))
+                }
+            },
+            blockers = buildList { for (index in 0 until blockers.length()) add(blockers.optString(index)) },
+            canMerge = row.optBoolean("can_merge")
+        )
+    }
+
+    override suspend fun mergeOwnProducts(
+        sourceProductId: String,
+        targetProductId: String,
+        reason: String
+    ): OwnProductMergeResult {
+        require(sourceProductId.isNotBlank() && targetProductId.isNotBlank() && reason.trim().length in 3..500) {
+            "Source, target and a merge reason are required"
+        }
+        val response = gateway.executeAuthenticated(AuthenticatedSupabaseRequest(
+            method = "POST", pathAndQuery = MERGE_OWN_PRODUCTS_RPC_PATH,
+            body = org.json.JSONObject().put("p_source_product_id", sourceProductId)
+                .put("p_target_product_id", targetProductId).put("p_reason", reason.trim()).toString()
+        ))
+        requireSuccess(response.statusCode)
+        val row = org.json.JSONObject(response.body)
+        return OwnProductMergeResult(
+            sourceProductId = row.optString("source_product_id"),
+            targetProductId = row.optString("target_product_id"),
+            status = row.optString("status")
+        )
     }
 
     override suspend fun previewPimImportCompensation(
@@ -1218,6 +1302,9 @@ class SupabaseOwnProductRepository(
         const val RESTORE_OWN_PIM_IMPORT_JOB_RPC_PATH = "/rest/v1/rpc/admin_restore_own_pim_import_job"
         const val PREVIEW_OWN_PIM_IMPORT_COMPENSATION_RPC_PATH = "/rest/v1/rpc/admin_preview_own_pim_import_compensation"
         const val COMPENSATE_OWN_PIM_IMPORT_JOB_ROWS_RPC_PATH = "/rest/v1/rpc/admin_compensate_own_pim_import_job_rows"
+        const val LIST_OWN_PRODUCT_DUPLICATE_CANDIDATES_RPC_PATH = "/rest/v1/rpc/admin_list_own_product_duplicate_candidates"
+        const val PREVIEW_OWN_PRODUCT_MERGE_RPC_PATH = "/rest/v1/rpc/admin_preview_own_product_merge"
+        const val MERGE_OWN_PRODUCTS_RPC_PATH = "/rest/v1/rpc/admin_merge_own_products"
         const val PREVIEW_OWN_PIM_IMPORT_RPC_PATH = "/rest/v1/rpc/admin_preview_own_pim_import"
         const val APPLY_OWN_PIM_IMPORT_RPC_PATH = "/rest/v1/rpc/admin_apply_own_pim_import"
         const val LIST_OWN_PIM_RECOMPUTE_JOBS_RPC_PATH = "/rest/v1/rpc/admin_list_own_pim_recompute_jobs"
