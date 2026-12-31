@@ -35,6 +35,7 @@ internal object SupplierBusinessNavigation {
             Item("supplier.profiles.list", "সাপ্লায়ার ব্যবস্থাপনা"),
             Item("supplier.catalogue.list", "সাপ্লায়ার ক্যাটালগ"),
             Item("supplier.orders.queue", "সাপ্লায়ার অর্ডার"),
+            Item("supplier.support.queue", "Supplier Support"),
             Item("supplier.finance.overview", "Supplier Finance"),
             Item("supplier.navigation.app_switcher", "Business App Switcher"),
             Item("supplier.session.sign_out", "Sign out")
@@ -57,6 +58,7 @@ internal object SupplierBusinessNavigation {
                             "supplier.profiles.list" -> SupplierManagementActivity::class.java
                             "supplier.catalogue.list" -> SupplierCatalogActivity::class.java
                             "supplier.orders.queue" -> SupplierOrdersActivity::class.java
+                            "supplier.support.queue" -> SupplierSupportActivity::class.java
                             "supplier.finance.overview" -> SupplierFinanceActivity::class.java
                             else -> return@setItems
                         }
