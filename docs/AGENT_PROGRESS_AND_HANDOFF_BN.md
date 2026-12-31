@@ -5632,3 +5632,34 @@ Build/test/compile/lint/audit/check/verification/runtime execution নিষি�
 - **Blockers:** Existing Supabase RPC contracts expose a limit but no cursor/offset continuation metadata. Safe pagination requires coordinated server RPC contract and migration changes; no client-only offset was invented.
 - **Next single task:** Introduce cursor-based pagination for Own Reports export, delivery and cleanup history through owner-scoped Supabase RPC contracts, preserving stable timestamp/ID ordering, RLS authorization and selected-export isolation.
 - **Validation:** No build, compile, test, lint, audit, check, verification, CI/workflow or runtime execution was performed.
+
+
+## 184. Own Reports cursor-based audit history pagination
+
+- **Updated at:** 2027-01-01 (Asia/Dhaka)
+- **Status:** CODE_WRITTEN_NOT_TESTED
+- **Phase/Epic:** Own Business / Reports & Analytics / Export, Delivery and Cleanup Audit UI.
+- **Blueprint alignment:** Master Blueprint Sections 18, 19.12–19.13 and 40.5 — complete owner-scoped audit lineage, stable ordering, bounded reads and truthful continuation.
+- **Implemented in this batch:**
+  - Added typed `OwnReportsHistoryCursor` and generic `OwnReportsHistoryPage<T>` contracts. Existing repository list methods remain available for compatibility; page methods have safe defaults and the Supabase implementation overrides them.
+  - Added three authenticated Supabase RPC page endpoints for export events, selected-export delivery events and cleanup events.
+  - Each server endpoint enforces staff-management authorization, validates the limit and requires cursor timestamp/UUID fields together.
+  - Pagination uses stable descending timestamp + UUID tuple ordering and fetches one extra row to determine whether another page exists. The returned cursor is the last visible row, not the look-ahead row.
+  - Delivery page queries are constrained to the requested export ID before applying the cursor, preventing cross-export leakage.
+  - Android repository parses the server cursor; controller appends pages and deduplicates by immutable event ID; existing selected-export isolation is retained.
+  - Added Load More controls that appear only when the server returns a continuation cursor, replacing the previous ambiguous 50-row warning.
+  - Added English and Bengali button labels.
+- **Changed files:**
+  - app/src/main/java/com/mmbazaar/admin/feature/ownbusiness/reports/domain/OwnReportsExport.kt
+  - app/src/main/java/com/mmbazaar/admin/feature/ownbusiness/reports/data/SupabaseOwnReportsExportRepository.kt
+  - app/src/main/java/com/mmbazaar/admin/feature/ownbusiness/reports/presentation/OwnReportsController.kt
+  - app/src/main/java/com/mmbazaar/admin/feature/ownbusiness/reports/presentation/OwnReportsView.kt
+  - app/src/main/res/values/strings.xml
+  - app/src/main/res/values-bn/strings.xml
+  - supabase/migrations/20270101000000_own_reports_audit_history_cursor_pagination.sql
+  - docs/AGENT_PROGRESS_AND_HANDOFF_BN.md
+- **Commit SHAs:** 2bc717da076f30bd8c12fc7f81d472eb7a5257ff, 65d7331e5214fee560ba92ee0ec818bb99e3902f, e37543b3aa8e0929ad1a22f9625464767a021d83, 99bc6f1633136fee0fe0cf7b83b8f50c618cba6d, 7126f413262a171abebc69dd497e51cf3739ec7f, 8c7724887500665ad414ac0ba6d4f7321c970c2f, 060ac1bd39787a60f75735cc2edff8cb77c316e1.
+- **UI/UX status:** CODE_WRITTEN_NOT_TESTED. Load More controls and cursor-backed append behavior are written; no build, runtime, visual or automated verification was performed.
+- **Blockers:** None recorded. The new SQL migration must be applied by the project's normal deployment process before the new RPC endpoints are available in a live Supabase environment.
+- **Next single task:** Add cursor-based pagination to filtered Own Reports cleanup alerts, preserving all active filters in the cursor request, stable created_at + alert UUID ordering, acknowledgement refresh behavior and server-side authorization.
+- **Validation:** No build, compile, test, lint, audit, check, verification, CI/workflow or runtime execution was performed.
