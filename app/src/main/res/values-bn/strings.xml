@@ -672,7 +672,7 @@
     <string name="own_inventory_variant_item_format">%1$s • বারকোড %2$s • %3$s • %4$s • v%5$d</string>
     <string name="own_inventory_export_loading">ইনভেন্টরি মুভমেন্ট CSV তৈরি হচ্ছে…</string>
     <string name="own_inventory_export_title">অডিটসহ ইনভেন্টরি মুভমেন্ট এক্সপোর্ট</string>
-    <string name="own_inventory_export_message">    <string name="own_inventory_export_message">সার্ভার বর্তমান সার্চ ফিল্টার অনুযায়ী সর্বোচ্চ ১,০০০টি নিজস্ব ইনভেন্টরি মুভমেন্ট এক্সপোর্ট করবে। বেশি রেকর্ড মিললে সর্বশেষ ১,০০০টি CSV-তে থাকবে এবং স্ক্রিনে প্রকৃত মোট সংখ্যা দেখাবে। তারিখ/ধরনের ফিল্টার শুধু লোড করা স্ক্রিনের সারিতে প্রযোজ্য, CSV-তে নয়।</string></string>
+    <string name="own_inventory_export_message">বর্তমান সার্চ, ধরন ও তারিখ ফিল্টার অনুযায়ী সর্বোচ্চ ১,০০০টি নিজস্ব ইনভেন্টরি মুভমেন্ট এক্সপোর্ট হবে। বেশি রেকর্ড মিললে সর্বশেষ ১,০০০টি CSV-তে থাকবে এবং প্রকৃত মোট সংখ্যা দেখানো হবে।</string>
     <string name="own_inventory_export_reason_hint">এক্সপোর্টের কারণ (৩–৫০০ অক্ষর)</string>
     <string name="own_inventory_export_create">CSV তৈরি করুন</string>
     <string name="own_pim_variant_identity_search_hint">ভ্যারিয়েন্ট SKU বা বারকোড দিয়ে নিজস্ব পণ্য খুঁজুন</string>
