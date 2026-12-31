@@ -67,7 +67,29 @@ data class OwnJournalEvent(
     val eventType: String,
     val actorId: String,
     val reason: String,
-    val occurredAt: String
+    val occurredAt: String,
+    val relatedJournalId: String = "",
+    val relatedJournalNumber: String = ""
+)
+
+data class OwnJournalSourceReference(
+    val status: String,
+    val sourceType: String,
+    val sourceId: String,
+    val recordId: String = "",
+    val label: String = "",
+    val recordStatus: String = "",
+    val amount: BigDecimal? = null,
+    val sourceDate: String = "",
+    val linkedJournalId: String = ""
+)
+
+data class OwnRelatedJournal(
+    val relationship: String,
+    val id: String,
+    val number: String,
+    val date: String,
+    val status: String
 )
 
 data class OwnJournalDetail(
@@ -80,7 +102,9 @@ data class OwnJournalDetail(
     val debit: BigDecimal,
     val credit: BigDecimal,
     val lines: List<OwnJournalLine>,
-    val events: List<OwnJournalEvent> = emptyList()
+    val events: List<OwnJournalEvent> = emptyList(),
+    val sourceReference: OwnJournalSourceReference = OwnJournalSourceReference("missing", "", ""),
+    val relatedJournals: List<OwnRelatedJournal> = emptyList()
 )
 
 data class OwnTrialBalanceLine(
