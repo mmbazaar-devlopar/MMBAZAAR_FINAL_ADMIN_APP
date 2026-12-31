@@ -40,8 +40,21 @@ data class OwnSupportTicketEvent(
     val newStatus: String, val reason: String, val createdAt: String
 )
 
+data class OwnSupportTicketMessage(
+    val id: String, val visibility: String, val body: String,
+    val deliveryStatus: String, val createdAt: String
+)
 data class OwnSupportTicketDetail(
-    val ticket: OwnSupportTicket, val events: List<OwnSupportTicketEvent>
+    val ticket: OwnSupportTicket, val events: List<OwnSupportTicketEvent>,
+    val messages: List<OwnSupportTicketMessage> = emptyList(), val slaState: String = "not_configured"
+)
+data class OwnCustomerPrivacyRequest(
+    val id: String, val requestNumber: String, val customerKey: String,
+    val requestType: String, val status: String, val reason: String, val createdAt: String
+)
+data class OwnSupportResponseTemplate(
+    val id: String, val code: String, val title: String, val category: String,
+    val locale: String, val body: String
 )
 
 interface OwnCustomerRepository {
@@ -55,6 +68,15 @@ interface OwnCustomerRepository {
     suspend fun createSupportTicket(customerKey: String, category: String, priority: String, subject: String, description: String, orderId: String, slaTargetAt: String?): String
     suspend fun updateSupportTicket(id: String, status: String, assignedTo: String?, slaTargetAt: String?, reason: String)
     suspend fun fetchSupportTicketDetail(id: String): OwnSupportTicketDetail
+    suspend fun escalateSupportTicket(id: String, reason: String)
+    suspend fun addSupportTicketMessage(id: String, visibility: String, body: String, templateId: String?): String
+    suspend fun createResponseTemplate(code: String, title: String, category: String, locale: String, body: String): String
+    suspend fun reviewResponseTemplate(id: String, approve: Boolean, reason: String)
+    suspend fun fetchApprovedResponseTemplates(locale: String = "all"): List<OwnSupportResponseTemplate>
+    suspend fun createPrivacyRequest(customerKey: String, type: String, reason: String): String
+    suspend fun reviewPrivacyRequest(id: String, decision: String, reason: String)
+    suspend fun fetchPrivacyRequests(status: String = "all"): List<OwnCustomerPrivacyRequest>
+    suspend fun exportCustomerData(requestId: String): OwnCustomerProfile
 }
 
 data class OwnCustomerAddressDraft(
