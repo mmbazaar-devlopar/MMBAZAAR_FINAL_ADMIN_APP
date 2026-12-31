@@ -78,6 +78,7 @@ class OwnBusinessWorkspaceActivity : ScopedPreferencesActivity() {
     private var productPimView: OwnProductPimView? = null
     private var pendingPimMediaId: String? = null
     private var pendingPimCsvTemplate: String? = null
+    private var pendingPimCsvReport: String? = null
     private var inventoryView: OwnInventoryView? = null
     private var purchaseView: OwnPurchaseView? = null
     private var procurementView: OwnProcurementView? = null
@@ -455,6 +456,15 @@ class OwnBusinessWorkspaceActivity : ScopedPreferencesActivity() {
                 productPimController.openCsvImportJob(categoryId, jobId)
             override fun onCorrectCsvImportRow(categoryId: String, jobId: String, rowNumber: Int, productId: String) =
                 productPimController.correctCsvImportJobRow(categoryId, jobId, rowNumber, productId)
+            override fun onExportCsvImportReport(fileName: String, csvContent: String) {
+                pendingPimCsvReport = csvContent
+                val intent = Intent(Intent.ACTION_CREATE_DOCUMENT).apply {
+                    addCategory(Intent.CATEGORY_OPENABLE)
+                    type = "text/csv"
+                    putExtra(Intent.EXTRA_TITLE, fileName)
+                }
+                startActivityForResult(intent, REQUEST_OWN_PIM_CSV_REPORT)
+            }
             override fun onCancelCsvImportJob(categoryId: String, jobId: String) =
                 productPimController.cancelCsvImportJob(categoryId, jobId)
             override fun onOpenIncompleteProduct(productId: String) {
@@ -1098,6 +1108,22 @@ class OwnBusinessWorkspaceActivity : ScopedPreferencesActivity() {
                     }
                 }
             }
+            REQUEST_OWN_PIM_CSV_REPORT -> {
+                val report = pendingPimCsvReport ?: return
+                pendingPimCsvReport = null
+                scope.launch {
+                    try {
+                        withContext(Dispatchers.IO) {
+                            contentResolver.openOutputStream(uri, "wt")?.use { output ->
+                                output.write(report.toByteArray(Charsets.UTF_8))
+                            } ?: throw IllegalStateException("Import report file তৈরি করা যায়নি।")
+                        }
+                        notice.text = "Import row report সংরক্ষণ করা হয়েছে।"
+                    } catch (failure: Exception) {
+                        notice.text = failure.message ?: "Import report সংরক্ষণ করা যায়নি।"
+                    }
+                }
+            }
             REQUEST_OWN_PIM_CSV_TEMPLATE -> {
                 val template = pendingPimCsvTemplate ?: return
                 pendingPimCsvTemplate = null
@@ -1192,5 +1218,6 @@ class OwnBusinessWorkspaceActivity : ScopedPreferencesActivity() {
         const val REQUEST_STATEMENT_CSV = 4108
         const val REQUEST_STATEMENT_EVIDENCE = 4109
         const val REQUEST_OWN_PIM_CSV_TEMPLATE = 4110
+        const val REQUEST_OWN_PIM_CSV_REPORT = 4111
     }
 }
