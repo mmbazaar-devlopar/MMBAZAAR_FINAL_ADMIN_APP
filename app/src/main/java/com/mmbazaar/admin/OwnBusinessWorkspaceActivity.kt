@@ -58,6 +58,9 @@ import com.mmbazaar.admin.feature.ownbusiness.purchases.domain.OwnProcurementVen
 import com.mmbazaar.admin.feature.ownbusiness.purchases.domain.OwnProcurementRequisitionInput
 import com.mmbazaar.admin.feature.ownbusiness.reports.presentation.OwnReportsController
 import com.mmbazaar.admin.feature.ownbusiness.reports.presentation.OwnReportsView
+import androidx.core.content.FileProvider
+import java.io.File
+import java.io.FileOutputStream
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
@@ -99,6 +102,7 @@ class OwnBusinessWorkspaceActivity : ScopedPreferencesActivity() {
     private var orderDetailView: OwnOrderDetailView? = null
     private var customerView: OwnCustomerView? = null
     private var reportsView: OwnReportsView? = null
+    private var lastSharedReportExportId: String? = null
 
     private val app get() = application as AdminApplication
     private val dashboardController by lazy {
@@ -155,7 +159,9 @@ class OwnBusinessWorkspaceActivity : ScopedPreferencesActivity() {
         OwnAccountingController(requireNotNull(app.ownAccountingRepository), scope)
     }
     private val reportsController by lazy {
-        OwnReportsController(scope, requireNotNull(app.ownReportsRepository))
+        OwnReportsController(
+            scope, requireNotNull(app.ownReportsRepository), requireNotNull(app.ownReportsExportRepository)
+        )
     }
     private val financeController by lazy {
         OwnFinanceController(
@@ -366,7 +372,39 @@ class OwnBusinessWorkspaceActivity : ScopedPreferencesActivity() {
         scope.launch { orderIntakeController.state.collect { orderIntakeView?.render(it) } }
         scope.launch { ordersController.state.collect { orderDetailView?.render(it) } }
         scope.launch { customerController.state.collect { customerView?.render(it) } }
-        scope.launch { reportsController.state.collect { reportsView?.render(it) } }
+        scope.launch {
+            reportsController.state.collect { state ->
+                reportsView?.render(state)
+                val exportId = state.exportAuditId
+                val csv = state.exportCsv
+                val fileName = state.exportFileName
+                if (!exportId.isNullOrBlank() && exportId != lastSharedReportExportId && csv != null && !fileName.isNullOrBlank()) {
+                    lastSharedReportExportId = exportId
+                    shareOwnReportCsv(csv, fileName)
+                }
+            }
+        }
+    }
+
+    private fun shareOwnReportCsv(csv: String, fileName: String) {
+        runCatching {
+            val reportDirectory = File(cacheDir, "own_reports").apply { mkdirs() }
+            val file = File(reportDirectory, fileName)
+            FileOutputStream(file).use { stream ->
+                stream.write(csv.toByteArray(Charsets.UTF_8))
+                stream.flush()
+            }
+            val uri = FileProvider.getUriForFile(this, "$packageName.fileprovider", file)
+            val shareIntent = Intent(Intent.ACTION_SEND).apply {
+                type = "text/csv"
+                putExtra(Intent.EXTRA_STREAM, uri)
+                putExtra(Intent.EXTRA_SUBJECT, file.name)
+                addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
+            }
+            startActivity(Intent.createChooser(shareIntent, getString(R.string.own_reports_share_chooser)))
+        }.onFailure {
+            notice.text = getString(R.string.own_reports_export_share_failed, it.message.orEmpty())
+        }
     }
 
     private fun showReports() {
@@ -378,6 +416,7 @@ class OwnBusinessWorkspaceActivity : ScopedPreferencesActivity() {
         val view = OwnReportsView(this, object : OwnReportsView.Actions {
             override fun onBack() = showDashboard()
             override fun onLoad(fromDate: String, toDate: String) = reportsController.load(fromDate, toDate)
+            override fun onExport(reason: String) = reportsController.export(reason)
         })
         reportsView = view
         body.addView(view, fill())
