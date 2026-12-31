@@ -238,7 +238,8 @@ data class OwnSupplierInvoiceDetail(
     val vendorName: String,
     val status: String,
     val totalAmount: BigDecimal,
-    val items: List<OwnSupplierInvoiceLine>
+    val items: List<OwnSupplierInvoiceLine>,
+    val matchEvidence: List<OwnSupplierInvoiceMatchLine> = emptyList()
 )
 
 data class OwnSupplierInvoiceMatchLine(
