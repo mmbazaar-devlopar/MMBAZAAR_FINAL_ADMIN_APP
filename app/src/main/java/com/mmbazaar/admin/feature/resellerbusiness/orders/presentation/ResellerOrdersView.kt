@@ -18,6 +18,7 @@ import com.mmbazaar.admin.feature.resellerbusiness.orders.domain.ResellerOrder
 import com.mmbazaar.admin.feature.resellerbusiness.orders.domain.ResellerOrdersState
 import com.mmbazaar.admin.feature.resellerbusiness.orders.domain.ResellerCustomerCollection
 import com.mmbazaar.admin.feature.resellerbusiness.orders.domain.ResellerCustomerCollectionEvidence
+import com.mmbazaar.admin.feature.resellerbusiness.orders.domain.ResellerOrderFulfillmentEvidence
 import java.text.NumberFormat
 import java.util.Locale
 
@@ -45,6 +46,16 @@ class ResellerOrdersView(context: Context, private val actions: Actions) : Scrol
             onComplete: (Result<Unit>) -> Unit
         )
         fun openCollectionEvidence(objectPath: String)
+        fun loadFulfillmentEvidence(
+            order: ResellerOrder,
+            onComplete: (Result<List<ResellerOrderFulfillmentEvidence>>) -> Unit
+        )
+        fun pickFulfillmentEvidenceFile(order: ResellerOrder)
+        fun uploadFulfillmentEvidence(
+            order: ResellerOrder, fileName: String, mimeType: String, bytes: ByteArray,
+            evidenceType: String, note: String, onComplete: (Result<Unit>) -> Unit
+        )
+        fun openFulfillmentEvidence(objectPath: String)
         fun exportAll(onComplete: (Result<List<ResellerOrder>>) -> Unit)
     }
 
@@ -268,7 +279,7 @@ class ResellerOrdersView(context: Context, private val actions: Actions) : Scrol
                 textSize = 12f
                 setTextColor(AdminDesignTokens.light.textPrimary)
             })
-            if (order.collections.isNotEmpty()) {
+            addView(Button(context).apply {\n                text = "Shipment / Delivery evidence"\n                isAllCaps = false\n                setOnClickListener { showFulfillmentEvidenceDialog(order) }\n            })\n            if (order.collections.isNotEmpty()) {
                 addView(TextView(context).apply {
                     text = "Customer collection proof"
                     textSize = 15f
@@ -291,6 +302,109 @@ class ResellerOrdersView(context: Context, private val actions: Actions) : Scrol
             .setNegativeButton("কালেকশন রেকর্ড") { _, _ -> showCollectionDialog(order) }
             .setPositiveButton("বন্ধ", null)
             .show()
+    }
+
+
+    private fun showFulfillmentEvidenceDialog(order: ResellerOrder) {
+        actions.loadFulfillmentEvidence(order) { result ->
+            result.onSuccess { evidence -> renderFulfillmentEvidenceDialog(order, evidence) }
+                .onFailure { failure ->
+                    AlertDialog.Builder(context).setTitle("Reseller fulfilment evidence")
+                        .setMessage(failure.message ?: "Evidence list লোড করা যায়নি।")
+                        .setNegativeButton("বন্ধ", null)
+                        .setPositiveButton("ফাইল যোগ করুন") { _, _ -> actions.pickFulfillmentEvidenceFile(order) }
+                        .show()
+                }
+        }
+    }
+
+    private fun renderFulfillmentEvidenceDialog(
+        order: ResellerOrder, evidence: List<ResellerOrderFulfillmentEvidence>
+    ) {
+        val panel = LinearLayout(context).apply {
+            orientation = LinearLayout.VERTICAL
+            setPadding(dp(16), dp(8), dp(16), dp(8))
+            addView(TextView(context).apply {
+                text = "Order: ${order.id}\\nEvidence is immutable proof only. Upload does not change order status, delivery completion, stock or reseller payable."
+                textSize = 12f
+                setTextColor(AdminDesignTokens.light.textSecondary)
+            })
+        }
+        if (evidence.isEmpty()) panel.addView(TextView(context).apply {
+            text = "এই অর্ডারের কোনো fulfilment evidence নেই।"
+            setTextColor(AdminDesignTokens.light.textSecondary)
+        })
+        evidence.forEach { item ->
+            val card = LinearLayout(context).apply {
+                orientation = LinearLayout.VERTICAL
+                setPadding(dp(10), dp(8), dp(10), dp(8))
+                background = android.graphics.drawable.GradientDrawable().apply {
+                    setColor(Color.WHITE); cornerRadius = dp(10).toFloat()
+                    setStroke(dp(1), AdminDesignTokens.light.border)
+                }
+            }
+            card.addView(TextView(context).apply {
+                text = "${item.fileName} · ${item.evidenceType}"
+                textSize = 13f; setTextColor(AdminDesignTokens.light.textPrimary)
+            })
+            card.addView(TextView(context).apply {
+                text = "${item.mimeType} · ${item.byteSize} bytes\\nSHA-256: ${item.sha256}\\nVerified: ${item.verifiedAt}" +
+                    item.note.takeIf(String::isNotBlank)?.let { "\\n$it" }.orEmpty()
+                textSize = 10f; setTextColor(AdminDesignTokens.light.textSecondary)
+            })
+            card.addView(Button(context).apply {
+                text = "Private evidence খুলুন"; isAllCaps = false
+                setOnClickListener { actions.openFulfillmentEvidence(item.storageObjectPath) }
+            })
+            panel.addView(card, LinearLayout.LayoutParams(-1, -2).apply { bottomMargin = dp(8) })
+        }
+        AlertDialog.Builder(context).setTitle("Reseller shipment / delivery proof")
+            .setView(ScrollView(context).apply { addView(panel) })
+            .setNegativeButton("বন্ধ", null)
+            .setPositiveButton("＋ Evidence যোগ করুন") { _, _ -> actions.pickFulfillmentEvidenceFile(order) }
+            .show()
+    }
+
+    fun showFulfillmentEvidenceUploadDialog(
+        order: ResellerOrder, fileName: String, mimeType: String, bytes: ByteArray
+    ) {
+        val labels = listOf("Packing proof","Dispatch proof","Courier receipt","Delivery proof",
+            "Failed delivery proof","Return proof","Other")
+        val types = listOf("packing_proof","dispatch_proof","courier_receipt","delivery_proof",
+            "failed_delivery_proof","return_proof","other")
+        val type = Spinner(context).apply {
+            adapter = ArrayAdapter(context, android.R.layout.simple_spinner_item, labels).also {
+                it.setDropDownViewResource(android.R.layout.simple_spinner_dropdown_item)
+            }
+        }
+        val note = EditText(context).apply { hint = "Evidence note (optional)"; minLines = 2 }
+        val panel = LinearLayout(context).apply {
+            orientation = LinearLayout.VERTICAL; setPadding(dp(18),dp(8),dp(18),dp(8))
+            addView(TextView(context).apply {
+                text = "$fileName · $mimeType · ${bytes.size} bytes"
+                textSize = 12f; setTextColor(AdminDesignTokens.light.textSecondary)
+            })
+            addView(type); addView(note)
+        }
+        val dialog = AlertDialog.Builder(context).setTitle("Fulfilment evidence upload")
+            .setView(panel).setNegativeButton("বাতিল",null)
+            .setPositiveButton("Upload & verify",null).create()
+        dialog.setOnShowListener {
+            val submit = dialog.getButton(AlertDialog.BUTTON_POSITIVE)
+            submit.setOnClickListener {
+                val clean = note.text.toString().trim()
+                if (clean.length > 2000) { note.error = "সর্বোচ্চ ২,০০০ অক্ষর।"; return@setOnClickListener }
+                submit.isEnabled = false
+                actions.uploadFulfillmentEvidence(order,fileName,mimeType,bytes,types[type.selectedItemPosition],clean) { result ->
+                    result.onSuccess { dialog.dismiss(); showFulfillmentEvidenceDialog(order) }
+                        .onFailure { failure ->
+                            submit.isEnabled = true
+                            status.text = "Fulfilment evidence upload ব্যর্থ: ${failure.message ?: "অজানা সমস্যা"}"
+                        }
+                }
+            }
+        }
+        dialog.show()
     }
 
     private fun showCollectionReviewDialog(order: ResellerOrder) {
