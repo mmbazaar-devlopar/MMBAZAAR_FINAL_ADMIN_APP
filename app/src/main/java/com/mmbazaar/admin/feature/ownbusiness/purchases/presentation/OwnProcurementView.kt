@@ -261,6 +261,15 @@ class OwnProcurementView(
                     }
                 }
             }
+            if (state.invoiceApprovalNeedsReconciliation) {
+                panel.addView(label(
+                    context.getString(R.string.own_procurement_ui_invoice_stale_evidence_warning),
+                    12f, DANGER, true
+                ), spaced())
+                panel.addView(button(context.getString(R.string.own_procurement_ui_invoice_refresh_reconciliation)) {
+                    actions.openInvoice(invoice.id)
+                }, spaced())
+            }
             if (invoice.status in setOf("matched", "variance", "disputed")) {
                 panel.addView(button(context.getString(R.string.own_procurement_ui_invoice_review)) { showInvoiceReviewDialog(invoice) }, spaced())
             }
