@@ -32,13 +32,16 @@ data class OwnReportsState(
     val exportHistoryLoading: Boolean = false,
     val exportHistoryError: String? = null,
     val exportHistory: List<OwnReportsExportAudit> = emptyList(),
+    val exportHistoryStale: Boolean = false,
     val deliveryHistoryLoading: Boolean = false,
     val deliveryHistoryError: String? = null,
     val deliveryHistory: List<OwnReportsExportDeliveryAudit> = emptyList(),
+    val deliveryHistoryStale: Boolean = false,
     val selectedDeliveryExportId: String? = null,
     val cleanupHistoryLoading: Boolean = false,
     val cleanupHistoryError: String? = null,
     val cleanupHistory: List<OwnReportsExportCleanupAudit> = emptyList(),
+    val cleanupHistoryStale: Boolean = false,
     val cleanupHealthLoading: Boolean = false,
     val cleanupHealthError: String? = null,
     val cleanupHealth: OwnReportsCleanupWorkerHealth? = null,
@@ -278,14 +281,19 @@ class OwnReportsController(
 
     fun loadCleanupHistory() {
         if (mutableState.value.cleanupHistoryLoading) return
-        mutableState.value = mutableState.value.copy(cleanupHistoryLoading = true, cleanupHistoryError = null)
+        mutableState.value = mutableState.value.copy(
+            cleanupHistoryLoading = true,
+            cleanupHistoryError = null,
+            cleanupHistoryStale = mutableState.value.cleanupHistory.isNotEmpty()
+        )
         scope.launch {
             try {
                 val history = exportRepository.fetchCleanupHistory(50)
                 mutableState.value = mutableState.value.copy(
                     cleanupHistoryLoading = false,
                     cleanupHistoryError = null,
-                    cleanupHistory = history
+                    cleanupHistory = history,
+                    cleanupHistoryStale = false
                 )
             } catch (cancelled: CancellationException) {
                 mutableState.value = mutableState.value.copy(cleanupHistoryLoading = false)
@@ -302,9 +310,14 @@ class OwnReportsController(
     fun loadDeliveryHistory(exportId: String) {
         if (exportId.isBlank()) return
         if (mutableState.value.deliveryHistoryLoading) return
-        mutableState.value = mutableState.value.copy(
-            deliveryHistoryLoading = true, deliveryHistoryError = null,
-            selectedDeliveryExportId = exportId, deliveryHistory = emptyList()
+        val previous = mutableState.value
+        val sameExport = previous.selectedDeliveryExportId == exportId
+        mutableState.value = previous.copy(
+            deliveryHistoryLoading = true,
+            deliveryHistoryError = null,
+            selectedDeliveryExportId = exportId,
+            deliveryHistory = if (sameExport) previous.deliveryHistory else emptyList(),
+            deliveryHistoryStale = sameExport && previous.deliveryHistory.isNotEmpty()
         )
         scope.launch {
             try {
@@ -312,7 +325,8 @@ class OwnReportsController(
                 mutableState.value = mutableState.value.copy(
                     deliveryHistoryLoading = false,
                     deliveryHistoryError = null,
-                    deliveryHistory = history
+                    deliveryHistory = history,
+                    deliveryHistoryStale = false
                 )
             } catch (cancelled: CancellationException) {
                 mutableState.value = mutableState.value.copy(deliveryHistoryLoading = false)
@@ -328,14 +342,19 @@ class OwnReportsController(
 
     fun loadExportHistory() {
         if (mutableState.value.exportHistoryLoading) return
-        mutableState.value = mutableState.value.copy(exportHistoryLoading = true, exportHistoryError = null)
+        mutableState.value = mutableState.value.copy(
+            exportHistoryLoading = true,
+            exportHistoryError = null,
+            exportHistoryStale = mutableState.value.exportHistory.isNotEmpty()
+        )
         scope.launch {
             try {
                 val history = exportRepository.fetchHistory(50)
                 mutableState.value = mutableState.value.copy(
                     exportHistoryLoading = false,
                     exportHistoryError = null,
-                    exportHistory = history
+                    exportHistory = history,
+                    exportHistoryStale = false
                 )
             } catch (cancelled: CancellationException) {
                 mutableState.value = mutableState.value.copy(exportHistoryLoading = false)
@@ -400,7 +419,7 @@ class OwnReportsController(
         mutableState.value = mutableState.value.copy(
             loading = true, error = null,
             exportLoading = false, exportError = null, exportSuccess = false, exportDownloadUrl = null, exportAuditId = null,
-            selectedDeliveryExportId = null, deliveryHistory = emptyList()
+            selectedDeliveryExportId = null, deliveryHistory = emptyList(), deliveryHistoryStale = false
         )
         scope.launch {
             try {
