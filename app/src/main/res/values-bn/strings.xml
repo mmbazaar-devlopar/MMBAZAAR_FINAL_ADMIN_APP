@@ -727,4 +727,23 @@
     <string name="own_inventory_quantity_hint">পরিমাণ (+ যোগ / - বিয়োগ)</string>
     <string name="own_inventory_reason_hint">সমন্বয়ের কারণ</string>
     <string name="own_inventory_adjustment_title">%1$s • স্টক সমন্বয়</string>
+
+    <string name="own_product_load_failed">পণ্য লোড করা যায়নি।</string>
+    <string name="own_product_image_upload_failed">পণ্যের ছবি আপলোড করা যায়নি।</string>
+    <string name="own_product_image_upload_succeeded">পণ্যের ছবি আপলোড হয়েছে।</string>
+    <string name="own_product_invalid_prices">বিক্রয় মূল্য ও পূর্বের মূল্য সঠিক সংখ্যা হতে হবে।</string>
+    <string name="own_product_invalid_data">পণ্যের তথ্য সঠিক নয়।</string>
+    <string name="own_product_save_failed">পণ্য সংরক্ষণ করা যায়নি।</string>
+    <string name="own_product_save_succeeded">পণ্যের তথ্য সংরক্ষণ হয়েছে।</string>
+    <string name="own_product_activated">পণ্য সক্রিয় হয়েছে।</string>
+    <string name="own_product_deactivated">পণ্য নিষ্ক্রিয় হয়েছে।</string>
+    <string name="own_product_status_change_failed">পণ্যের অবস্থা পরিবর্তন করা যায়নি।</string>
+    <string name="own_inventory_movement_load_failed">ইনভেন্টরি মুভমেন্ট লোড করা যায়নি।</string>
+    <string name="own_inventory_load_failed">ইনভেন্টরি লোড করা যায়নি।</string>
+    <string name="own_inventory_load_more_failed">আরও ইনভেন্টরি মুভমেন্ট লোড করা যায়নি।</string>
+    <string name="own_inventory_adjustment_input_required">স্টক পরিবর্তনের সংখ্যা ও কারণ লিখুন।</string>
+    <string name="own_inventory_adjustment_invalid">স্টক পরিবর্তন বৈধ নয়।</string>
+    <string name="own_inventory_adjustment_saved">স্টক সমন্বয় সংরক্ষিত হয়েছে। রিফ্রেশ করলে আপডেটেড স্টক দেখা যাবে।</string>
+    <string name="own_inventory_adjustment_outcome_unknown">স্টক সমন্বয় সংরক্ষিত হয়েছে কি না নিশ্চিত নয়। রিফ্রেশ করে স্টক যাচাই না করে আবার জমা দেবেন না।</string>
+    <string name="own_inventory_adjustment_failed">স্টক সমন্বয় করা যায়নি।</string>
 </resources>
