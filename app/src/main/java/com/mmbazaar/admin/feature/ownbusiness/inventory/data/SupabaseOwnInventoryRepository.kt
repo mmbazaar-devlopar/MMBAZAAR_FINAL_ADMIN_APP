@@ -82,6 +82,7 @@ class SupabaseOwnInventoryRepository(
                     "anchored_match" -> OwnInventoryReconciliationStatus.ANCHORED_MATCH
                     "stock_mismatch" -> OwnInventoryReconciliationStatus.STOCK_MISMATCH
                     "purchase_after_anchor" -> OwnInventoryReconciliationStatus.PURCHASE_AFTER_ANCHOR
+                    "unlinked_grn_ledger" -> OwnInventoryReconciliationStatus.UNLINKED_GRN_LEDGER
                     else -> OwnInventoryReconciliationStatus.NO_ADJUSTMENT_ANCHOR
                 }
                 add(OwnInventoryReconciliationRow(
@@ -94,6 +95,8 @@ class SupabaseOwnInventoryRepository(
                     latestAdjustmentAt = row.optString("latest_adjustment_at").takeIf { it.isNotBlank() && it != "null" },
                     purchaseCount = row.optLong("purchase_count"),
                     latestPurchaseAt = row.optString("latest_purchase_at").takeIf { it.isNotBlank() && it != "null" },
+                    acceptedReceiptLineCount = row.optLong("accepted_receipt_line_count"),
+                    unlinkedAcceptedReceiptLineCount = row.optLong("unlinked_accepted_receipt_line_count"),
                     status = status,
                     openingBalanceVerified = row.optBoolean("opening_balance_verified", false)
                 ))
@@ -105,6 +108,8 @@ class SupabaseOwnInventoryRepository(
             stockMismatchCount = payload.optInt("stock_mismatch_count"),
             noAdjustmentAnchorCount = payload.optInt("no_adjustment_anchor_count"),
             purchaseAfterAnchorCount = payload.optInt("purchase_after_anchor_count"),
+            unlinkedGrnLedgerCount = payload.optInt("unlinked_grn_ledger_count"),
+            unlinkedAcceptedReceiptLineCount = payload.optInt("unlinked_accepted_receipt_line_count"),
             openingBalanceUnverifiedCount = payload.optInt("opening_balance_unverified_count", products.size),
             products = products
         )
