@@ -643,7 +643,9 @@ class SupabaseOwnProductRepository(
                     canCompensate = row.optBoolean("can_compensate"),
                     attributeCount = row.optInt("attribute_count"),
                     conflicts = buildList { for (i in 0 until conflicts.length()) add(conflicts.optString(i)) },
-                    compensatedAt = if (row.isNull("compensated_at")) null else row.optString("compensated_at")
+                    compensatedAt = if (row.isNull("compensated_at")) null else row.optString("compensated_at"),
+                    beforeValuesJson = row.optJSONObject("before_values")?.toString() ?: "{}",
+                    afterValuesJson = row.optJSONObject("after_values")?.toString() ?: "{}"
                 ))
             }
         }
