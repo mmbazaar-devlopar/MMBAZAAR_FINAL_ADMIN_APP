@@ -81,6 +81,7 @@ class OwnBusinessWorkspaceActivity : ScopedPreferencesActivity() {
     private var pendingPimCsvReport: String? = null
     private var pendingOrderAttachmentOrderId: String? = null
     private var pendingOrderAttachmentDownload: OwnOrderAttachmentDownload? = null
+    private var pendingOwnOrderExportCsv: String? = null
     private var inventoryView: OwnInventoryView? = null
     private var purchaseView: OwnPurchaseView? = null
     private var procurementView: OwnProcurementView? = null
@@ -673,6 +674,20 @@ class OwnBusinessWorkspaceActivity : ScopedPreferencesActivity() {
                     startActivityForResult(intent, REQUEST_OWN_ORDER_ATTACHMENT_DOWNLOAD)
                 }
             }
+            override fun exportOrders(
+                status: String, from: String?, to: String?, columns: List<String>,
+                includePii: Boolean, reason: String
+            ) {
+                ordersController.exportOwnOrders(status, from, to, columns, includePii, reason) { csv ->
+                    pendingOwnOrderExportCsv = csv
+                    val intent = Intent(Intent.ACTION_CREATE_DOCUMENT).apply {
+                        addCategory(Intent.CATEGORY_OPENABLE)
+                        type = "text/csv"
+                        putExtra(Intent.EXTRA_TITLE, "own-orders-report.csv")
+                    }
+                    startActivityForResult(intent, REQUEST_OWN_ORDER_EXPORT)
+                }
+            }
         }, canConsumeStock = allowed(AdminAction.MANAGE_PRODUCTS),
             canCreateOrder = allowed(AdminAction.MANAGE_PRODUCTS))
         ordersView = view
@@ -1214,6 +1229,22 @@ class OwnBusinessWorkspaceActivity : ScopedPreferencesActivity() {
                     }
                 }
             }
+            REQUEST_OWN_ORDER_EXPORT -> {
+                val csv = pendingOwnOrderExportCsv ?: return
+                pendingOwnOrderExportCsv = null
+                scope.launch {
+                    try {
+                        withContext(Dispatchers.IO) {
+                            contentResolver.openOutputStream(uri, "wt")?.use { output ->
+                                output.write(csv.toByteArray(Charsets.UTF_8))
+                            } ?: throw IllegalStateException("Order CSV file তৈরি করা যায়নি।")
+                        }
+                        notice.text = "PII policy-checked Own order CSV export সংরক্ষিত হয়েছে।"
+                    } catch (failure: Exception) {
+                        notice.text = failure.message ?: "Order CSV সংরক্ষণ করা যায়নি।"
+                    }
+                }
+            }
             REQUEST_OWN_PIM_CSV_REPORT -> {
                 val report = pendingPimCsvReport ?: return
                 pendingPimCsvReport = null
@@ -1327,5 +1358,6 @@ class OwnBusinessWorkspaceActivity : ScopedPreferencesActivity() {
         const val REQUEST_OWN_PIM_CSV_REPORT = 4111
         const val REQUEST_OWN_ORDER_ATTACHMENT_UPLOAD = 4112
         const val REQUEST_OWN_ORDER_ATTACHMENT_DOWNLOAD = 4113
+        const val REQUEST_OWN_ORDER_EXPORT = 4114
     }
 }
