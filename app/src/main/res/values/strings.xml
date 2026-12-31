@@ -2069,6 +2069,8 @@ Actor: %4$s</string>
     <string name="own_reports_export_loading">Preparing and auditing CSV…</string>
     <string name="own_reports_export_reason_title">Reason for report export</string>
     <string name="own_reports_export_reason_hint">Enter a business reason (3–500 characters)</string>
+    <string name="own_reports_export_reason_label">Business reason</string>
+    <string name="own_reports_export_reason_counter">%1$d / %2$d characters</string>
     <string name="own_reports_export_reason_required">Export reason must be between 3 and 500 characters.</string>
     <string name="own_reports_export_error">Export failed: %1$s</string>
     <string name="own_reports_share_chooser">Share audited Own Business report</string>
