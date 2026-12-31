@@ -19,6 +19,8 @@ import kotlinx.coroutines.coroutineScope
 import java.math.BigDecimal
 import java.time.LocalDate
 import java.time.OffsetDateTime
+import java.time.Duration
+import java.math.RoundingMode
 
 class CompositeOwnReportsRepository(
     private val orders: OwnOrderRepository,
@@ -82,6 +84,32 @@ class CompositeOwnReportsRepository(
         val averageRating = approvedFeedback.takeIf { it.isNotEmpty() }?.let { rows ->
             BigDecimal.valueOf(rows.map { it.rating }.average()).setScale(2, java.math.RoundingMode.HALF_UP)
         }
+
+        val deliveryLeadHours = periodOrders.mapNotNull { order ->
+            val createdAt = parseTimestamp(order.createdAt) ?: return@mapNotNull null
+            val deliveredAt = order.statusHistory
+                .filter { it.status.equals("delivered", true) }
+                .mapNotNull { parseTimestamp(it.at) }
+                .maxOrNull() ?: return@mapNotNull null
+            val minutes = Duration.between(createdAt, deliveredAt).toMinutes()
+            minutes.takeIf { it >= 0 }?.let { it / 60.0 }
+        }
+        val averageDeliveryHours = deliveryLeadHours.takeIf { it.isNotEmpty() }?.let {
+            BigDecimal.valueOf(it.average()).setScale(2, RoundingMode.HALF_UP)
+        }
+        val refundStatusCounts = periodOrders.filter { it.refundStatus.isNotBlank() }
+            .groupingBy { it.refundStatus.trim().lowercase() }.eachCount()
+        val stockBearingProducts = inventorySnapshot.products.filter { it.stock > 0 }
+        val latestMovementByProduct = movementRows.rows.groupBy { it.productId }.mapValues { (_, rows) ->
+            rows.mapNotNull { parseTimestamp(it.createdAt)?.toLocalDate() }.maxOrNull()
+        }
+        val today = LocalDate.now()
+        val stockMovementAges = stockBearingProducts.mapNotNull { product ->
+            latestMovementByProduct[product.id]?.let { ChronoUnit.DAYS.between(it, today).coerceAtLeast(0) }
+        }
+        val averageStockMovementAge = stockMovementAges.takeIf { it.isNotEmpty() }?.let {
+            BigDecimal.valueOf(it.average()).setScale(1, RoundingMode.HALF_UP)
+        }
         val truncated = buildSet {
             if (orderRows.truncated) add("orders")
             if (expenseRows.truncated) add("expenses")
@@ -120,6 +148,13 @@ class CompositeOwnReportsRepository(
             approvedFeedbackCount = approvedFeedback.size,
             pendingFeedbackCount = pendingFeedback,
             averageApprovedRating = averageRating,
+            averageDeliveryLeadTimeHours = averageDeliveryHours,
+            deliveryLeadTimeSampleCount = deliveryLeadHours.size,
+            ordersWithRefundStatus = periodOrders.count { it.refundStatus.isNotBlank() },
+            refundStatusCounts = refundStatusCounts,
+            averageDaysSinceLastMovement = averageStockMovementAge,
+            stockActivitySampleCount = stockMovementAges.size,
+            stockBearingProductsWithoutMovement = (stockBearingProducts.size - stockMovementAges.size).coerceAtLeast(0),
             orderStatusCounts = statusCounts,
             loadedOrderRows = orderRows.rows.size,
             loadedExpenseRows = expenseRows.rows.size,
@@ -186,6 +221,10 @@ class CompositeOwnReportsRepository(
         }
         return Loaded(rows.take(MAX_ROWS), rows.size >= MAX_ROWS)
     }
+
+
+    private fun parseTimestamp(value: String): OffsetDateTime? =
+        runCatching { OffsetDateTime.parse(value) }.getOrNull()
 
     private fun inPeriod(timestamp: String, from: LocalDate, to: LocalDate): Boolean {
         val date = runCatching { OffsetDateTime.parse(timestamp).toLocalDate() }
