@@ -34,9 +34,11 @@ begin
    'eligible_rows',j.eligible_rows,'applied_rows',j.applied_rows,'blocked_rows',j.blocked_rows,
    'failed_rows',j.failed_rows,'created_at',j.created_at,'completed_at',j.completed_at
  ) order by j.created_at desc),'[]'::jsonb) into v_rows
- from own_business.order_bulk_operation_jobs j
- where j.created_by=auth.uid()
- order by j.created_at desc limit p_limit;
+ from (
+   select * from own_business.order_bulk_operation_jobs
+   where created_by=auth.uid()
+   order by created_at desc limit p_limit
+ ) j;
  return v_rows;
 end $$;
 
