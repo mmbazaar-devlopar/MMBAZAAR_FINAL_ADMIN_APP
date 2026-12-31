@@ -49,6 +49,7 @@ class OwnProcurementView(
     private val vendors = LinearLayout(context).apply { orientation = LinearLayout.VERTICAL }
     private val details = LinearLayout(context).apply { orientation = LinearLayout.VERTICAL }
     private var products: List<OwnProduct> = emptyList()
+    private var stateVendors: List<OwnProcurementVendor> = emptyList()
 
     init {
         isFillViewport = true
@@ -70,6 +71,7 @@ class OwnProcurementView(
 
     fun render(state: OwnProcurementState) {
         products = state.products
+        stateVendors = state.vendors
         status.text = when {
             state.loading -> "Procurement তথ্য লোড হচ্ছে…"
             state.saving -> "পরিবর্তন সংরক্ষণ হচ্ছে…"
@@ -125,6 +127,21 @@ class OwnProcurementView(
                     12f, MUTED
                 ))
             }
+            if (requisition.status == "submitted") {
+                panel.addView(button("Requisition অনুমোদন") {
+                    actions.reviewRequisition(
+                        requisition.id, true,
+                        requisition.items.map { OwnProcurementLineInput(it.productId, it.requestedQuantity) },
+                        "Approved from Own Procurement Control Center"
+                    )
+                }, spaced())
+                panel.addView(button("Requisition প্রত্যাখ্যান") {
+                    actions.reviewRequisition(requisition.id, false, emptyList(), "Rejected from Own Procurement Control Center")
+                }, spaced())
+            }
+            if (requisition.status == "approved") {
+                panel.addView(button("RFQ তৈরি করুন") { showRfqDialog(requisition) }, spaced())
+            }
             details.addView(panel, spaced())
         }
         state.quotations.forEach { quotation ->
@@ -134,6 +151,11 @@ class OwnProcurementView(
                 "Total ৳ ${quotation.totalAmount.toPlainString()} • Delivery ${quotation.deliveryDays} days • ${quotation.status}",
                 12f, MUTED
             ))
+            if (quotation.status == "submitted") {
+                panel.addView(button("এই quotation থেকে PO ইস্যু করুন") {
+                    actions.awardQuotation(quotation.id, "Awarded from quotation comparison")
+                }, spaced())
+            }
             details.addView(panel, spaced())
         }
         state.purchaseOrderDetail?.let { po ->
@@ -146,6 +168,9 @@ class OwnProcurementView(
                     12f, MUTED
                 ))
             }
+            if (po.items.any { it.outstandingQuantity > 0 }) {
+                panel.addView(button("Goods receive / GRN তৈরি করুন") { showReceiveDialog(po) }, spaced())
+            }
             details.addView(panel, spaced())
         }
         state.goodsReceiptDetail?.let { grn ->
@@ -156,6 +181,9 @@ class OwnProcurementView(
                     "${line.productTitle} • Received ${line.receivedQuantity} • Accepted ${line.acceptedQuantity} • Rejected ${line.rejectedQuantity} • ${line.inspectionStatus}",
                     12f, MUTED
                 ))
+            }
+            if (grn.status == "inspection_pending") {
+                panel.addView(button("Inspection সম্পন্ন করুন") { showInspectionDialog(grn) }, spaced())
             }
             details.addView(panel, spaced())
         }
@@ -169,8 +197,99 @@ class OwnProcurementView(
                     12f, MUTED
                 ))
             }
+            if (invoice.status in setOf("matched", "variance", "disputed")) {
+                panel.addView(button("Invoice approve / dispute") { showInvoiceReviewDialog(invoice) }, spaced())
+            }
             details.addView(panel, spaced())
         }
+
+    private fun showRfqDialog(requisition: OwnPurchaseRequisitionDetail) {
+        if (stateVendors.isEmpty()) {
+            status.text = "RFQ তৈরির আগে Active vendor যোগ করুন।"
+            return
+        }
+        val selected = BooleanArray(stateVendors.size)
+        val names = stateVendors.map { "${it.legalName} (${it.vendorCode})" }.toTypedArray()
+        val note = input("RFQ notes (optional)")
+        AlertDialog.Builder(context).setTitle("Vendor নির্বাচন করে RFQ তৈরি")
+            .setMultiChoiceItems(names, selected) { _, which, checked -> selected[which] = checked }
+            .setView(note)
+            .setNegativeButton("বাতিল", null)
+            .setPositiveButton("RFQ তৈরি") { _, _ ->
+                val ids = stateVendors.filterIndexed { index, _ -> selected[index] }.map { it.id }
+                actions.createRfq(OwnProcurementRfqDraft(requisition.id, ids, notes = note.text.toString()))
+            }.show()
+    }
+
+    private fun showReceiveDialog(po: OwnPurchaseOrderDetail) {
+        val fields = po.items.filter { it.outstandingQuantity > 0 }.map { line ->
+            line to input("${line.productTitle} • received qty", InputType.TYPE_CLASS_NUMBER)
+                .apply { setText(line.outstandingQuantity.toString()) }
+        }
+        val reference = input("Supplier delivery reference")
+        val note = input("Receiving note")
+        val form = LinearLayout(context).apply {
+            orientation = LinearLayout.VERTICAL
+            setPadding(dp(20), dp(8), dp(20), dp(4))
+            fields.forEach { (line, field) ->
+                addView(label("${line.productTitle} • outstanding ${line.outstandingQuantity}", 12f, MUTED))
+                addView(field, spaced())
+            }
+            addView(reference, spaced())
+            addView(note, spaced())
+        }
+        AlertDialog.Builder(context).setTitle("Goods Receipt Note")
+            .setView(form).setNegativeButton("বাতিল", null)
+            .setPositiveButton("Receipt সংরক্ষণ") { _, _ ->
+                val lines = fields.mapNotNull { (line, field) ->
+                    val qty = field.text.toString().toIntOrNull() ?: 0
+                    if (qty > 0) OwnProcurementReceiptLineInput(line.id, qty) else null
+                }
+                actions.receivePurchaseOrder(po.id, lines, reference.text.toString(), note.text.toString())
+            }.show()
+    }
+
+    private fun showInspectionDialog(grn: OwnGoodsReceiptDetail) {
+        val fields = grn.items.filter { it.inspectionStatus == "pending" }.map { line ->
+            line to input("${line.productTitle} • accepted qty", InputType.TYPE_CLASS_NUMBER)
+                .apply { setText(line.receivedQuantity.toString()) }
+        }
+        val note = input("Inspection note")
+        val form = LinearLayout(context).apply {
+            orientation = LinearLayout.VERTICAL
+            setPadding(dp(20), dp(8), dp(20), dp(4))
+            fields.forEach { (line, field) ->
+                addView(label("${line.productTitle} • received ${line.receivedQuantity}", 12f, MUTED))
+                addView(field, spaced())
+            }
+            addView(note, spaced())
+        }
+        AlertDialog.Builder(context).setTitle("Quality inspection")
+            .setView(form).setNegativeButton("বাতিল", null)
+            .setPositiveButton("Inspection complete") { _, _ ->
+                val lines = fields.map { (line, field) ->
+                    val accepted = field.text.toString().toIntOrNull() ?: 0
+                    OwnProcurementInspectionLineInput(
+                        line.id, accepted, (line.receivedQuantity - accepted).coerceAtLeast(0),
+                        note.text.toString()
+                    )
+                }
+                actions.inspectReceipt(grn.id, lines, note.text.toString())
+            }.show()
+    }
+
+    private fun showInvoiceReviewDialog(invoice: OwnSupplierInvoiceDetail) {
+        val reason = input("Approval / dispute reason")
+        AlertDialog.Builder(context).setTitle("Invoice ${invoice.invoiceNumber}")
+            .setMessage("Current match status: ${invoice.status}. Variance approval requires a reason.")
+            .setView(reason)
+            .setNegativeButton("Dispute") { _, _ ->
+                actions.reviewInvoice(invoice.id, false, reason.text.toString())
+            }
+            .setPositiveButton("Approve") { _, _ ->
+                actions.reviewInvoice(invoice.id, true, reason.text.toString())
+            }.show()
+    }
 
     private fun showVendorDialog() {
         val legal = input("Legal vendor name")
