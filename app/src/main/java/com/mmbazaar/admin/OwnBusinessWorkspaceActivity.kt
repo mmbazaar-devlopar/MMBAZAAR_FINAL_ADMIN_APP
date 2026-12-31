@@ -401,6 +401,33 @@ class OwnBusinessWorkspaceActivity : ScopedPreferencesActivity() {
             override fun saveVendor(draft: OwnProcurementVendorDraft) = procurementController.saveVendor(draft)
             override fun createRequisition(input: OwnProcurementRequisitionInput) =
                 procurementController.createRequisition(input)
+            override fun openRequisition(id: String) = procurementController.loadRequisitionDetail(id)
+            override fun createRfq(input: com.mmbazaar.admin.feature.ownbusiness.purchases.domain.OwnProcurementRfqDraft) =
+                procurementController.createRfq(input)
+            override fun reviewRequisition(
+                id: String, approved: Boolean,
+                lines: List<com.mmbazaar.admin.feature.ownbusiness.purchases.domain.OwnProcurementLineInput>,
+                note: String
+            ) = procurementController.reviewRequisition(id, approved, lines, note)
+            override fun openRfq(id: String) = procurementController.loadQuotationComparison(id)
+            override fun awardQuotation(quotationId: String, notes: String) =
+                procurementController.awardQuotation(quotationId, notes)
+            override fun openPurchaseOrder(id: String) = procurementController.loadPurchaseOrderDetail(id)
+            override fun receivePurchaseOrder(
+                id: String,
+                lines: List<com.mmbazaar.admin.feature.ownbusiness.purchases.domain.OwnProcurementReceiptLineInput>,
+                reference: String,
+                note: String
+            ) = procurementController.receivePurchaseOrder(id, lines, reference, note)
+            override fun openGoodsReceipt(id: String) = procurementController.loadGoodsReceiptDetail(id)
+            override fun inspectReceipt(
+                id: String,
+                lines: List<com.mmbazaar.admin.feature.ownbusiness.purchases.domain.OwnProcurementInspectionLineInput>,
+                note: String
+            ) = procurementController.inspectReceipt(id, lines, note)
+            override fun openInvoice(id: String) = procurementController.loadSupplierInvoiceDetail(id)
+            override fun reviewInvoice(id: String, approve: Boolean, reason: String) =
+                procurementController.reviewInvoice(id, approve, reason)
             override fun backToPurchases() = showPurchases()
         })
         procurementView = view
