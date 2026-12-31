@@ -33,6 +33,10 @@ data class OwnInventoryState(
     val products: List<com.mmbazaar.admin.feature.ownbusiness.inventory.domain.OwnInventoryProduct> = emptyList(),
     val snapshot: OwnInventorySnapshot? = null,
     val query: String = "",
+    val movementTypeFilter: String = "all",
+    val movementFromDate: String = "",
+    val movementToDate: String = "",
+    val movementFilterError: String? = null,
     val busyProductIds: Set<String> = emptySet(),
     val permissionDenied: Boolean = false,
     val error: String? = null,
@@ -53,11 +57,16 @@ data class OwnInventoryState(
         }
     val visibleMovements
         get() = snapshot?.movements.orEmpty().filter { movement ->
-            query.isBlank() ||
+            val matchesQuery = query.isBlank() ||
                 movement.productTitle.contains(query.trim(), ignoreCase = true) ||
                 movement.vendorName.contains(query.trim(), ignoreCase = true) ||
                 movement.invoiceRef.contains(query.trim(), ignoreCase = true) ||
                 movement.reason.contains(query.trim(), ignoreCase = true)
+            val movementDate = movement.createdAt.take(10)
+            matchesQuery &&
+                (movementTypeFilter == "all" || movement.type == movementTypeFilter) &&
+                (movementFromDate.isBlank() || movementDate >= movementFromDate) &&
+                (movementToDate.isBlank() || movementDate <= movementToDate)
         }
 }
 
@@ -204,6 +213,27 @@ class OwnInventoryController(
 
     fun search(query: String) {
         mutableState.value = mutableState.value.copy(query = query)
+    }
+
+    fun filterMovements(type: String, fromDate: String, toDate: String) {
+        if (type !in setOf("all", "purchase", "adjustment")) return
+        val from = fromDate.trim()
+        val to = toDate.trim()
+        if (from.isNotEmpty() && runCatching { java.time.LocalDate.parse(from) }.isFailure ||
+            to.isNotEmpty() && runCatching { java.time.LocalDate.parse(to) }.isFailure ||
+            (from.isNotEmpty() && to.isNotEmpty() && from > to)
+        ) {
+            mutableState.value = mutableState.value.copy(
+                movementFilterError = "Use valid YYYY-MM-DD dates and ensure the start date is not after the end date."
+            )
+            return
+        }
+        mutableState.value = mutableState.value.copy(
+            movementTypeFilter = type,
+            movementFromDate = from,
+            movementToDate = to,
+            movementFilterError = null
+        )
     }
 
     fun adjustStock(productId: String, deltaText: String, reason: String) {
