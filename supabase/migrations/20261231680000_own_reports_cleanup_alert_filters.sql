@@ -10,8 +10,8 @@ begin
     raise exception 'Own Reports cleanup alert history requires staff-management permission' using errcode='42501';
   end if;
   if p_limit is null or p_limit<1 or p_limit>100 or
-     p_ack_filter not in ('all','open','acknowledged') or
-     p_severity_filter not in ('all','critical','warning') then
+     p_ack_filter is null or p_ack_filter not in ('all','open','acknowledged') or
+     p_severity_filter is null or p_severity_filter not in ('all','critical','warning') then
     raise exception 'Own Reports cleanup alert filters are invalid' using errcode='22023';
   end if;
   select coalesce(jsonb_agg(jsonb_build_object(
