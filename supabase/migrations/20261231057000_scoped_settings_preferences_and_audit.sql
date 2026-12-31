@@ -66,29 +66,31 @@ create or replace function private.admin_upsert_scoped_setting(
  p_request_id uuid,p_scope_key text,p_setting_id text,p_value text,p_expected_version bigint
 ) returns jsonb language plpgsql security definer
 set search_path=pg_catalog,public,private,pg_temp
-as $$ declare v_current private.admin_scoped_settings%rowtype;
+as $ declare v_current private.admin_scoped_settings%rowtype;
+ v_existing_event private.admin_scoped_setting_events%rowtype;
  v_next_version bigint; v_fingerprint text; v_event_id uuid;
 begin
  if not private.can_manage_staff() then raise exception 'Settings permission required' using errcode='42501'; end if;
- if p_request_id is null or p_scope_key not in ('parent','own','supplier','reseller')
+ if p_request_id is null or p_scope_key is null or p_scope_key not in ('parent','own','supplier','reseller')
+  or p_setting_id is null or p_expected_version is null or p_expected_version<0
   or p_setting_id not in (
    p_scope_key||'.locale.language',p_scope_key||'.locale.timezone',p_scope_key||'.locale.theme')
-  or p_expected_version is null or p_expected_version<0 then
+  then
   raise exception 'Settings request is invalid' using errcode='22023'; end if;
- if not (
+ if p_value is null or not (
   (p_setting_id=p_scope_key||'.locale.language' and p_value in ('bn','en'))
   or (p_setting_id=p_scope_key||'.locale.timezone' and p_value in ('Asia/Dhaka','UTC'))
   or (p_setting_id=p_scope_key||'.locale.theme' and p_value in ('system','light','dark'))
  ) then raise exception 'Preference value is not allowed' using errcode='22023'; end if;
  v_fingerprint:=md5(concat_ws('|',p_scope_key,p_setting_id,p_value,p_expected_version::text,auth.uid()::text));
- if exists(select 1 from private.admin_scoped_setting_events e where e.request_id=p_request_id) then
-  if not exists(select 1 from private.admin_scoped_setting_events e
-   where e.request_id=p_request_id and e.request_fingerprint=v_fingerprint) then
+ perform pg_advisory_xact_lock(hashtextextended(p_scope_key||':'||p_setting_id,0));
+ select * into v_existing_event from private.admin_scoped_setting_events where request_id=p_request_id;
+ if found then
+  if v_existing_event.request_fingerprint<>v_fingerprint then
    raise exception 'Settings request ID reused' using errcode='23505'; end if;
-  select * into v_current from private.admin_scoped_settings
-   where scope_key=p_scope_key and setting_id=p_setting_id;
-  return jsonb_build_object('setting_id',p_setting_id,'value',v_current.setting_value,
-   'version',v_current.version,'idempotent_replay',true);
+  return jsonb_build_object('setting_id',v_existing_event.setting_id,
+   'value',v_existing_event.next_value,'version',v_existing_event.next_version,
+   'idempotent_replay',true);
  end if;
  select * into v_current from private.admin_scoped_settings
   where scope_key=p_scope_key and setting_id=p_setting_id for update;
