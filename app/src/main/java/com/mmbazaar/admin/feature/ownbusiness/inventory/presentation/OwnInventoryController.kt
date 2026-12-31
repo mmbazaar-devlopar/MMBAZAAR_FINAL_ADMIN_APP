@@ -92,6 +92,7 @@ class OwnInventoryController(
     fun load() {
         loadReconciliation()
         if (mutableState.value.isLoading || mutableState.value.busyProductIds.isNotEmpty()) return
+        val movementLoadId = ++movementRequestId
         mutableState.value = mutableState.value.copy(
             isLoading = true, error = null, success = null, errorMessage = null, successMessage = null, permissionDenied = false,
             movementError = null, movementErrorMessage = null, movementLoading = false
@@ -101,15 +102,22 @@ class OwnInventoryController(
                 val snapshot = repository.fetchSnapshot()
                 try {
                     val filters = mutableState.value
-                    val movements = repository.fetchMovementsPage(0, movementPageSize, filters.query, filters.movementTypeFilter, filters.movementFromDate, filters.movementToDate)
-                    nextMovementOffset = movements.size
-                    mutableState.value = mutableState.value.copy(
+                    val movements = repository.fetchMovementsPage(
+                        0, movementPageSize, filters.query, filters.movementTypeFilter,
+                        filters.movementFromDate, filters.movementToDate
+                    )
+                    val latestState = mutableState.value
+                    if (movementLoadId == movementRequestId) nextMovementOffset = movements.size
+                    mutableState.value = latestState.copy(
                         isLoading = false,
                         products = snapshot.products,
-                        snapshot = snapshot.copy(movements = movements),
-                        movementsHasMore = movements.size == movementPageSize,
-                        movementError = null,
-                        movementErrorMessage = null,
+                        snapshot = snapshot.copy(movements = if (movementLoadId == movementRequestId)
+                            movements else latestState.snapshot?.movements.orEmpty()),
+                        movementsHasMore = if (movementLoadId == movementRequestId)
+                            movements.size == movementPageSize else latestState.movementsHasMore,
+                        movementLoading = if (movementLoadId == movementRequestId) false else latestState.movementLoading,
+                        movementError = if (movementLoadId == movementRequestId) null else latestState.movementError,
+                        movementErrorMessage = if (movementLoadId == movementRequestId) null else latestState.movementErrorMessage,
                         error = null,
                         errorMessage = null,
                         requiresRefresh = false,
@@ -118,14 +126,18 @@ class OwnInventoryController(
                 } catch (historyFailure: CancellationException) {
                     throw historyFailure
                 } catch (historyFailure: Exception) {
-                    nextMovementOffset = 0
-                    mutableState.value = mutableState.value.copy(
+                    val latestState = mutableState.value
+                    if (movementLoadId == movementRequestId) nextMovementOffset = 0
+                    mutableState.value = latestState.copy(
                         isLoading = false,
                         products = snapshot.products,
-                        snapshot = snapshot.copy(movements = emptyList()),
-                        movementsHasMore = true,
-                        movementError = historyFailure.message,
-                        movementErrorMessage = if (historyFailure.message == null) OwnInventoryMessage.MOVEMENT_LOAD_FAILED else null,
+                        snapshot = snapshot.copy(movements = if (movementLoadId == movementRequestId)
+                            emptyList() else latestState.snapshot?.movements.orEmpty()),
+                        movementsHasMore = if (movementLoadId == movementRequestId) true else latestState.movementsHasMore,
+                        movementLoading = if (movementLoadId == movementRequestId) false else latestState.movementLoading,
+                        movementError = if (movementLoadId == movementRequestId) historyFailure.message else latestState.movementError,
+                        movementErrorMessage = if (movementLoadId == movementRequestId && historyFailure.message == null)
+                            OwnInventoryMessage.MOVEMENT_LOAD_FAILED else latestState.movementErrorMessage,
                         error = null,
                         requiresRefresh = false,
                         adjustmentOutcomeUnknown = false
