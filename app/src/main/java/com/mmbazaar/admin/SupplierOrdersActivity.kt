@@ -817,6 +817,10 @@ class SupplierOrdersActivity : ScopedPreferencesActivity() {
         isAllCaps = false
         setOnClickListener { action() }
     }
+
+    private fun spaced() = LinearLayout.LayoutParams(
+        ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT
+    ).apply { topMargin = dp(8) }
     private fun cardBackground() = GradientDrawable().apply {
         setColor(Color.WHITE)
         cornerRadius = dp(14).toFloat()
