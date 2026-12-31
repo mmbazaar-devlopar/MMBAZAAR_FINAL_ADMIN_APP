@@ -2000,7 +2000,7 @@ Actor: %4$s</string>
     <string name="own_reports_source_counts">Loaded rows — Orders %1$d • Expenses %2$d • Collections %3$d • Delivery costs %4$d</string>
     <string name="own_reports_truncated">Some sources reached the 5,000-row safety cap: %1$s. Totals for those sources are partial; narrow the report period.</string>
     <string name="own_reports_methodology">Methodology and accounting boundary</string>
-    <string name="own_reports_methodology_note">Order value is the stored customer order snapshot, not recognized revenue. Collections are actual payment records. Business expenses and actual delivery costs are separate ledgers. Inventory stock value is a current snapshot. Support SLA and feedback are aggregate operational counts only and include no customer PII. This report does not calculate profit, cash balance or accounting revenue.</string>
+    <string name="own_reports_methodology_note">Order value is the stored customer order snapshot, not recognized revenue. Collections are actual payment records. Business expenses and actual delivery costs are separate ledgers. Inventory stock value is a current snapshot. Support SLA and feedback are aggregate operational counts only and include no customer PII. Delivery lead time is calculated only for orders with a stored delivered event. Refund status is an order-level flag, not a complete physical return ledger. Movement inactivity is a product activity proxy, not batch/lot inventory age. This report does not calculate profit, cash balance or accounting revenue.</string>
     <string name="own_reports_status_pending">Pending</string>
     <string name="own_reports_status_confirmed">Confirmed</string>
     <string name="own_reports_status_processing">Processing</string>
