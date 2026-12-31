@@ -2113,4 +2113,11 @@ SLA: %5$s • Escalation L%6$d • সংস্করণ %7$d
     <string name="own_reports_cleanup_alerts_loading">Immutable cleanup alert লোড হচ্ছে…</string>
     <string name="own_reports_cleanup_alerts_empty">কোনো cleanup worker alert রেকর্ড হয়নি।</string>
     <string name="own_reports_cleanup_alert_entry">%1$s • %2$s • run %3$s • %4$s • details %5$s</string>
+    <string name="own_reports_cleanup_alert_ack_count">Acknowledgement: %1$dটি</string>
+    <string name="own_reports_cleanup_alert_ack_latest">সর্বশেষ acknowledgement …%1$s • %2$s • কারণ: %3$s</string>
+    <string name="own_reports_cleanup_alert_acknowledge">Alert acknowledge করুন</string>
+    <string name="own_reports_cleanup_alert_ack_loading">Acknowledgement সংরক্ষণ হচ্ছে…</string>
+    <string name="own_reports_cleanup_alert_ack_title">Cleanup alert acknowledge করুন</string>
+    <string name="own_reports_cleanup_alert_ack_reason_hint">Operational কারণ লিখুন (৩–৫০০ অক্ষর)</string>
+    <string name="own_reports_cleanup_alert_ack_reason_required">Acknowledgement reason ৩–৫০০ অক্ষরের মধ্যে হতে হবে।</string>
 </resources>
