@@ -1,0 +1,144 @@
+package com.mmbazaar.admin.feature.ownbusiness.finance.accounting.domain
+
+import java.math.BigDecimal
+
+data class OwnChartAccount(
+    val id: String,
+    val code: String,
+    val name: String,
+    val type: String,
+    val parentId: String?,
+    val controlAccount: Boolean,
+    val status: String,
+    val description: String
+)
+
+data class OwnAccountingPeriod(
+    val id: String,
+    val code: String,
+    val name: String,
+    val startsOn: String,
+    val endsOn: String,
+    val status: String,
+    val lockReason: String
+)
+
+data class OwnJournalLineDraft(
+    val accountId: String,
+    val debit: BigDecimal,
+    val credit: BigDecimal,
+    val description: String = "",
+    val costCenter: String = ""
+)
+
+data class OwnJournalDraft(
+    val periodId: String,
+    val journalDate: String,
+    val description: String,
+    val lines: List<OwnJournalLineDraft>,
+    val sourceType: String = "",
+    val sourceId: String = ""
+)
+
+data class OwnJournalSummary(
+    val id: String,
+    val number: String,
+    val date: String,
+    val description: String,
+    val status: String,
+    val debit: BigDecimal,
+    val credit: BigDecimal,
+    val createdBy: String
+)
+
+data class OwnJournalLine(
+    val lineNumber: Int,
+    val accountId: String,
+    val accountCode: String,
+    val accountName: String,
+    val description: String,
+    val debit: BigDecimal,
+    val credit: BigDecimal,
+    val costCenter: String
+)
+
+data class OwnJournalDetail(
+    val id: String,
+    val number: String,
+    val periodId: String,
+    val date: String,
+    val description: String,
+    val status: String,
+    val debit: BigDecimal,
+    val credit: BigDecimal,
+    val lines: List<OwnJournalLine>
+)
+
+data class OwnTrialBalanceLine(
+    val accountId: String,
+    val accountCode: String,
+    val accountName: String,
+    val accountType: String,
+    val debitTotal: BigDecimal,
+    val creditTotal: BigDecimal,
+    val balance: BigDecimal
+)
+
+data class OwnProfitLoss(
+    val fromDate: String,
+    val toDate: String,
+    val revenue: BigDecimal,
+    val expenses: BigDecimal
+) {
+    val netResult: BigDecimal get() = revenue.subtract(expenses)
+}
+
+data class OwnBalanceSheet(
+    val asOf: String,
+    val assets: BigDecimal,
+    val liabilities: BigDecimal,
+    val equity: BigDecimal
+)
+
+data class OwnGeneralLedgerRow(
+    val journalDate: String,
+    val journalNumber: String,
+    val journalEntryId: String,
+    val description: String,
+    val lineNumber: Int,
+    val lineDescription: String,
+    val debit: BigDecimal,
+    val credit: BigDecimal,
+    val runningBalance: BigDecimal
+)
+
+interface OwnAccountingRepository {
+    suspend fun fetchAccounts(): List<OwnChartAccount>
+    suspend fun saveAccount(account: OwnChartAccountDraft): String
+    suspend fun archiveAccount(accountId: String, reason: String)
+    suspend fun fetchPeriods(): List<OwnAccountingPeriod>
+    suspend fun createPeriod(code: String, name: String, startsOn: String, endsOn: String): String
+    suspend fun setPeriodLocked(periodId: String, locked: Boolean, reason: String)
+    suspend fun requestPeriodReopen(periodId: String, reason: String): String
+    suspend fun reviewPeriodReopen(requestId: String, approve: Boolean, reason: String)
+    suspend fun fetchJournals(status: String = "all", offset: Int = 0, limit: Int = 50): List<OwnJournalSummary>
+    suspend fun fetchJournalDetail(id: String): OwnJournalDetail
+    suspend fun createJournal(draft: OwnJournalDraft): String
+    suspend fun submitJournal(id: String)
+    suspend fun reviewJournal(id: String, approve: Boolean, reason: String)
+    suspend fun postJournal(id: String)
+    suspend fun fetchTrialBalance(asOf: String): List<OwnTrialBalanceLine>
+    suspend fun fetchProfitLoss(from: String, to: String): OwnProfitLoss
+    suspend fun fetchBalanceSheet(asOf: String): OwnBalanceSheet
+    suspend fun fetchGeneralLedger(accountId: String, from: String, to: String, limit: Int = 100): List<OwnGeneralLedgerRow>
+}
+
+data class OwnChartAccountDraft(
+    val id: String? = null,
+    val code: String,
+    val name: String,
+    val type: String,
+    val parentId: String? = null,
+    val controlAccount: Boolean = false,
+    val description: String = ""
+)
