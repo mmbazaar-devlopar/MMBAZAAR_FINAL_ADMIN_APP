@@ -50,6 +50,7 @@ for select to authenticated using (
   exists (
     select 1 from public.own_product_media_assets a
     where a.storage_object_path=name and a.scan_status='clean' and a.archived_at is null
+      and exists (select 1 from public.own_product_media m where m.id=a.media_id and m.is_active)
   )
 );
 
@@ -65,7 +66,10 @@ begin
     raise exception 'নিজস্ব PIM media permission নেই' using errcode='42501';
   end if;
   if not exists(select 1 from public.own_product_media m
-      where m.id=p_media_id and m.product_id=p_product_id and m.is_active) then
+      where m.id=p_media_id and m.product_id=p_product_id and m.is_active
+        and ((m.media_type='image' and p_mime_type like 'image/%')
+          or (m.media_type='video' and p_mime_type='video/mp4')
+          or (m.media_type='document' and p_mime_type='application/pdf'))) then
     raise exception 'নিজস্ব active media record পাওয়া যায়নি' using errcode='P0002';
   end if;
   if p_asset_id !~ '^[0-9a-f-]{36}$' or
