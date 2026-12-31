@@ -2343,4 +2343,13 @@ SLA: %5$s • Escalation L%6$d • সংস্করণ %7$d
     <string name="own_procurement_ui_invoice_snapshot_current_values">বর্তমান Invoice: %1$s • Vendor: %2$s • মোট: ৳ %3$s • শেষ তারিখ: %4$s • অবস্থা: %5$s</string>
     <string name="own_procurement_ui_invoice_snapshot_invoice_date">Invoice-এর তারিখ: %1$s</string>
     <string name="own_procurement_ui_invoice_snapshot_unavailable">সংযুক্ত মূল Invoice রেকর্ডটি পাওয়া যায়নি।</string>
+    <string name="own_procurement_ui_invoice_three_way_title">তিন-স্তরীয় মিলের প্রমাণ</string>
+    <string name="own_procurement_ui_invoice_three_way_unavailable">সংরক্ষিত Invoice-to-PO line evidence পাওয়া যায়নি।</string>
+    <string name="own_procurement_ui_invoice_three_way_matched">PO ও Accepted GRN quantity এবং PO unit cost-এর সঙ্গে মিলেছে।</string>
+    <string name="own_procurement_ui_invoice_three_way_exceeds_receipt">Invoice quantity, accepted GRN quantity-এর চেয়ে বেশি।</string>
+    <string name="own_procurement_ui_invoice_three_way_po_quantity">Invoice quantity এবং PO ordered quantity-তে অমিল।</string>
+    <string name="own_procurement_ui_invoice_three_way_unit_cost">Invoice unit cost এবং PO unit cost-এ অমিল।</string>
+    <string name="own_procurement_ui_invoice_three_way_missing_po">সংরক্ষিত PO line link পাওয়া যায়নি বা অসামঞ্জস্যপূর্ণ।</string>
+    <string name="own_procurement_ui_invoice_three_way_line">%1$s • Invoice qty: %2$d • PO qty: %3$s • Accepted: %4$d • Invoice cost: %5$s • PO cost: %6$s</string>
+    <string name="own_procurement_ui_invoice_three_way_receipt">GRN %1$s • Received: %2$d • Accepted: %3$d • Inspection: %4$s</string>
 </resources>
