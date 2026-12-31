@@ -19,4 +19,5 @@ interface OwnProductRepository : OwnProductDirectory {
     suspend fun saveAttributeDefinition(definition: OwnProductAttributeDefinition): OwnProductAttributeDefinition
     suspend fun saveAttributeValues(productId: String, values: Map<String, String>): OwnProductPimSnapshot
     suspend fun saveProductMedia(media: OwnProductMedia): OwnProductMedia
+    suspend fun uploadProductMediaAsset(productId: String, mediaId: String, fileName: String, mimeType: String, bytes: ByteArray): OwnProductMediaAssetUploadResult
 }
