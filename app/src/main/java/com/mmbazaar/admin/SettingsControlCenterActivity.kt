@@ -27,6 +27,7 @@ import java.time.Instant
 import com.mmbazaar.admin.core.design.AdminDesignTokens
 import com.mmbazaar.admin.core.navigation.AdminRouteRegistry
 import com.mmbazaar.admin.feature.settings.SettingsCategoryRegistry
+import com.mmbazaar.admin.feature.settings.SettingsCategoryLocalizer
 import com.mmbazaar.admin.feature.settings.SettingsCategoryRegistry.Availability
 import com.mmbazaar.admin.feature.settings.SettingsCategoryRegistry.Category
 import com.mmbazaar.admin.feature.settings.SettingsCategoryRegistry.Scope
