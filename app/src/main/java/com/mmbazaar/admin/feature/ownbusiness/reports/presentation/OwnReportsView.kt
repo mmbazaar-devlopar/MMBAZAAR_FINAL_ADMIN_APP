@@ -198,6 +198,7 @@ class OwnReportsView(
             if (state.exportLoading) context.getString(R.string.own_reports_export_loading)
             else context.getString(R.string.own_reports_export_csv)
         ) { showExportReasonDialog() }.apply { isEnabled = !state.exportLoading }, spaced())
+        body.addView(text(context.getString(R.string.own_reports_server_export_note), 11f), spaced())
 
         if (showAuditHistory) {
             body.addView(text(context.getString(R.string.own_reports_export_history_title), 17f, true), spaced())
