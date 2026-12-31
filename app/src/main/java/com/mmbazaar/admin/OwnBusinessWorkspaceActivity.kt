@@ -82,6 +82,7 @@ class OwnBusinessWorkspaceActivity : ScopedPreferencesActivity() {
     private var pendingOrderAttachmentOrderId: String? = null
     private var pendingOrderAttachmentDownload: OwnOrderAttachmentDownload? = null
     private var pendingOwnOrderExportCsv: String? = null
+    private var pendingStatementDisputeManifest: String? = null
     private var inventoryView: OwnInventoryView? = null
     private var purchaseView: OwnPurchaseView? = null
     private var procurementView: OwnProcurementView? = null
@@ -1076,6 +1077,17 @@ class OwnBusinessWorkspaceActivity : ScopedPreferencesActivity() {
             ) = financeController.updateStatementDisputeWorkflow(
                 item, assignToMe, priority, slaDueAt, setSla, escalate, reason
             )
+            override fun exportDisputeManifest(disputeId: String, reason: String) {
+                financeController.exportStatementDisputeManifest(disputeId, reason) { manifest ->
+                    pendingStatementDisputeManifest = manifest
+                    val intent = Intent(Intent.ACTION_CREATE_DOCUMENT).apply {
+                        addCategory(Intent.CATEGORY_OPENABLE)
+                        type = "application/json"
+                        putExtra(Intent.EXTRA_TITLE, "statement-dispute-${disputeId.take(12)}-evidence-manifest.json")
+                    }
+                    startActivityForResult(intent, REQUEST_STATEMENT_DISPUTE_MANIFEST)
+                }
+            }
             override fun openEvidence(objectPath: String) {
                 scope.launch {
                     try {
@@ -1260,6 +1272,22 @@ class OwnBusinessWorkspaceActivity : ScopedPreferencesActivity() {
                     }
                 }
             }
+            REQUEST_STATEMENT_DISPUTE_MANIFEST -> {
+                val manifest = pendingStatementDisputeManifest ?: return
+                pendingStatementDisputeManifest = null
+                scope.launch {
+                    try {
+                        withContext(Dispatchers.IO) {
+                            contentResolver.openOutputStream(uri, "wt")?.use { output ->
+                                output.write(manifest.toByteArray(Charsets.UTF_8))
+                            } ?: throw IllegalStateException("Dispute manifest file তৈরি করা যায়নি।")
+                        }
+                        notice.text = "Dispute evidence manifest export সংরক্ষিত হয়েছে। Raw evidence file অন্তর্ভুক্ত নয়।"
+                    } catch (failure: Exception) {
+                        notice.text = failure.message ?: "Dispute manifest সংরক্ষণ করা যায়নি।"
+                    }
+                }
+            }
             REQUEST_OWN_ORDER_EXPORT -> {
                 val csv = pendingOwnOrderExportCsv ?: return
                 pendingOwnOrderExportCsv = null
@@ -1390,5 +1418,6 @@ class OwnBusinessWorkspaceActivity : ScopedPreferencesActivity() {
         const val REQUEST_OWN_ORDER_ATTACHMENT_UPLOAD = 4112
         const val REQUEST_OWN_ORDER_ATTACHMENT_DOWNLOAD = 4113
         const val REQUEST_OWN_ORDER_EXPORT = 4114
+        const val REQUEST_STATEMENT_DISPUTE_MANIFEST = 4115
     }
 }
