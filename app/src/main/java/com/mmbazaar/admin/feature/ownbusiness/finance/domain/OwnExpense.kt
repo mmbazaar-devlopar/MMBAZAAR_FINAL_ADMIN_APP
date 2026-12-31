@@ -389,6 +389,7 @@ interface OwnExpenseRepository {
         disputeId: String, assigneeId: String?, assignToMe: Boolean, priority: String?,
         slaDueAt: String?, setSla: Boolean, escalate: Boolean, expectedVersion: Long, reason: String
     ): OwnStatementDisputeWorkflowSnapshot
+    suspend fun exportStatementDisputeManifest(disputeId: String, reason: String): String
     suspend fun createStatementDispute(requestId: String, importId: String, statementRowId: String, collectionId: String?, disputeType: String, subject: String, description: String)
     suspend fun updateStatementDispute(requestId: String, disputeId: String, expectedStatus: String, newStatus: String, reason: String)
     suspend fun attachStatementDisputeEvidence(requestId: String, disputeId: String, evidenceId: String, note: String)
