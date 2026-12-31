@@ -326,8 +326,6 @@ class SettingsControlCenterActivity : ScopedPreferencesActivity() {
             try {
                 scopedSettingsSnapshot = requireNotNull((application as AdminApplication).scopedSettingsRepository)
                     .load(scope.key)
-                ScopedAppPreferencesStore.applyRemote(this@SettingsControlCenterActivity, scope.key,
-                    requireNotNull(scopedSettingsSnapshot))
                 scopedSettingsError = null
             } catch (failure: Exception) {
                 scopedSettingsError = failure.message ?: "Scope settings could not be loaded."
@@ -349,11 +347,14 @@ class SettingsControlCenterActivity : ScopedPreferencesActivity() {
         activityScope.launch {
             try {
                 val repository = requireNotNull((application as AdminApplication).scopedSettingsRepository)
+                val previousPreferences = ScopedAppPreferencesStore.read(this@SettingsControlCenterActivity, scope.key)
                 repository.save(scope.key,settingId,value,expectedVersion)
                 scopedSettingsSnapshot = repository.load(scope.key)
-                val presentationChanged = ScopedAppPreferencesStore.applyRemote(
+                val nextPreferences = ScopedAppPreferencesStore.applyRemote(
                     this@SettingsControlCenterActivity, scope.key, requireNotNull(scopedSettingsSnapshot)
                 )
+                val presentationChanged = previousPreferences.language != nextPreferences.language ||
+                    previousPreferences.theme != nextPreferences.theme
                 scopedSettingsNotice = "Preference saved. Scope history updated."
                 scopedSettingsError = null
                 if (presentationChanged && !isFinishing && !isDestroyed) recreate()
