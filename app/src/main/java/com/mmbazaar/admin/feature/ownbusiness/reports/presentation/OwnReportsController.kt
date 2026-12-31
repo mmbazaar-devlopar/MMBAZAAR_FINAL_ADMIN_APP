@@ -26,6 +26,7 @@ data class OwnReportsState(
     val error: String? = null,
     val exportLoading: Boolean = false,
     val exportError: String? = null,
+    val exportSuccess: String? = null,
     val exportDownloadUrl: String? = null,
     val exportAuditId: String? = null,
     val exportHistoryLoading: Boolean = false,
@@ -71,13 +72,14 @@ class OwnReportsController(
     fun refreshDownloadLink() {
         val exportId = mutableState.value.exportAuditId ?: return
         if (mutableState.value.exportLoading) return
-        mutableState.value = mutableState.value.copy(exportLoading = true, exportError = null)
+        mutableState.value = mutableState.value.copy(exportLoading = true, exportError = null, exportSuccess = null)
         scope.launch {
             try {
                 val url = exportRepository.createSignedDownload(exportId)
                 mutableState.value = mutableState.value.copy(
                     exportLoading = false,
                     exportError = null,
+                    exportSuccess = "A new secure download link is ready.",
                     exportDownloadUrl = url
                 )
             } catch (cancelled: CancellationException) {
@@ -86,6 +88,7 @@ class OwnReportsController(
             } catch (failure: Exception) {
                 mutableState.value = mutableState.value.copy(
                     exportLoading = false,
+                    exportSuccess = null,
                     exportError = failure.message ?: "Signed download link could not be refreshed."
                 )
             }
@@ -357,6 +360,7 @@ class OwnReportsController(
         mutableState.value = mutableState.value.copy(
             exportLoading = true,
             exportError = null,
+            exportSuccess = null,
             exportDownloadUrl = null,
             exportAuditId = null
         )
@@ -373,6 +377,7 @@ class OwnReportsController(
                 mutableState.value = mutableState.value.copy(
                     exportLoading = false,
                     exportError = null,
+                    exportSuccess = "Own Reports export is audited and the secure download link is ready.",
                     exportDownloadUrl = downloadUrl,
                     exportAuditId = audit.exportId,
                     selectedDeliveryExportId = audit.exportId
@@ -383,6 +388,7 @@ class OwnReportsController(
             } catch (failure: Exception) {
                 mutableState.value = mutableState.value.copy(
                     exportLoading = false,
+                    exportSuccess = null,
                     exportError = failure.message ?: "Own Reports export preparation failed."
                 )
             }
