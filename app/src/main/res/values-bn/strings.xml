@@ -1953,4 +1953,12 @@ SLA: %5$s • Escalation L%6$d • সংস্করণ %7$d
     <string name="own_profile_fields_error">Own Business profile-এর তথ্য অনুমোদিত সীমার বাইরে।</string>
     <string name="own_profile_request_error">Own Business profile request সঠিক নয়।</string>
     <string name="own_profile_saved_pending">প্রোফাইল সংরক্ষিত হয়েছে। Audit history refresh বাকি আছে।</string>
+    <string name="settings_validation_own_profile_display_name">আবশ্যক, ২–১২০ অক্ষর।</string>
+    <string name="settings_validation_own_profile_legal_name">ঐচ্ছিক, সর্বোচ্চ ১৬০ অক্ষর।</string>
+    <string name="settings_validation_own_profile_support_email">ঐচ্ছিক, সঠিক ইমেইল ঠিকানা।</string>
+    <string name="settings_validation_own_profile_support_phone">ঐচ্ছিক, ফোনের চিহ্নসহ ৭–২৪ অক্ষর।</string>
+    <string name="settings_validation_own_profile_address">ঐচ্ছিক, সর্বোচ্চ ৫০০ অক্ষর।</string>
+    <string name="settings_validation_own_profile_website">ঐচ্ছিক, সঠিক HTTPS URL।</string>
+    <string name="own_profile_changed_fields">পরিবর্তিত ক্ষেত্র: %1$s</string>
+    <string name="own_profile_no_field_changes">কোনো field-level পরিবর্তন নথিভুক্ত নেই।</string>
 </resources>
