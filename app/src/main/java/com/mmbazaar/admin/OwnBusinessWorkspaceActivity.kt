@@ -422,6 +422,9 @@ class OwnBusinessWorkspaceActivity : ScopedPreferencesActivity() {
                 productPimController.loadIncompleteProducts(categoryId, search, append)
             override fun onBulkFillMissingAttribute(categoryId: String, attributeId: String, productIds: List<String>, value: String) =
                 productPimController.bulkFillMissingAttribute(categoryId, attributeId, productIds, value)
+            override fun onRefreshQueue(categoryId: String) = productPimController.loadQueue(categoryId)
+            override fun onRetryQueueJob(categoryId: String, jobId: Long) =
+                productPimController.retryQueueJob(categoryId, jobId)
             override fun onOpenIncompleteProduct(productId: String) {
                 val product = productController.state.value.products.firstOrNull { it.id == productId }
                 if (product == null) {
