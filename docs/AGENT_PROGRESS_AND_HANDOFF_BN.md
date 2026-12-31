@@ -2264,3 +2264,29 @@ Blueprint-এ থাকা অন্য feature-ও বাধ্যতামূ�
 - **Remaining localization gap:** `SettingsCategoryRegistry.kt` থেকে আসা category title/description, setting display name/description, status reason ও validation summary এখনো registry-owned literal; এই batch-এ সেগুলো পরিবর্তন করা হয়নি।
 - **Next task:** `SettingsCategoryRegistry.kt`-এর Parent/Own/Supplier/Reseller scope-owned category ও typed setting metadata-কে default English এবং Bengali resources-এ স্থানান্তর করা; registry-এর category ID, setting ID, owner, availability, permission, route ও validation semantics অপরিবর্তিত রাখতে হবে। এরপর অবশিষ্ট Parent Admin screen localization চালিয়ে যেতে হবে।
 
+## 76. তিন Business Scope-এর Settings Category catalogue localization
+
+- **Updated at:** 2026-12-31
+- **Status:** CODE_WRITTEN_NOT_TESTED
+- **Epic / Feature:** Parent / Own / Supplier / Reseller Settings → Category catalogue presentation
+- **Implemented:**
+  - 31টি scope-owned settings category-এর title ও description-এর জন্য default English এবং Bengali resource যোগ করা হয়েছে।
+  - নতুন presentation-only `SettingsCategoryLocalizer` stable category ID থেকে resource name resolve করে localized title/description তৈরি করে; resource অনুপস্থিত থাকলে registry-এর original text fallback থাকে।
+  - Settings Control Center category list এবং category detail উভয় স্থানে localized category copy ব্যবহার করে।
+  - Category ID, scope owner, route ID, availability, permission, typed setting definitions, setting ID, server contract এবং business/financial behavior অপরিবর্তিত রাখা হয়েছে।
+  - Parent, Own, Supplier ও Reseller-এর category text আলাদা stable ID namespace-এ রাখা হয়েছে; কোনো business catalogue অন্য business-এর data হিসেবে ব্যবহৃত হয় না।
+- **Changed files:**
+  - `app/src/main/java/com/mmbazaar/admin/feature/settings/SettingsCategoryLocalizer.kt` (new)
+  - `app/src/main/java/com/mmbazaar/admin/SettingsControlCenterActivity.kt`
+  - `app/src/main/res/values/strings.xml`
+  - `app/src/main/res/values-bn/strings.xml`
+  - `docs/AGENT_PROGRESS_AND_HANDOFF_BN.md`
+- **Commit SHAs:**
+  - English category resources: `3435dcf747bcbc786d9844f6858cc4252ddd0148`
+  - Bengali category resources: `fa6fe731b21e56bc6792e567cb931008e95520a8`
+  - Category localizer: `a42bf730bf40276b87437c7f828dbccd25751418`
+  - Settings Control Center integration: `2f1d2a2d80a198ed82f2fb149071ed7c7e32fda6`
+- **Validation:** CODE ONLY. কোনো build, compile, test, lint, static analysis, audit, verification বা runtime execution চালানো হয়নি।
+- **Remaining localization gap:** Registry-এর setting definition display name, description, validation summary এবং category status reason এখনো সম্পূর্ণ resource-backed নয়। Parent/Own/Supplier/Reseller-এর বাকি feature Activities-এ hard-coded UI copy-ও পর্যায়ক্রমে migrate করতে হবে।
+- **Next task:** `SettingsCategoryRegistry.kt`-এর 31টি category-এর status reason এবং typed setting definition-এর display name/description/validation summary default English ও Bengali resource-এ স্থানান্তর করা। Stable IDs, permission, availability, route, validation contract ও business scope অপরিবর্তিত রাখতে হবে।
+
