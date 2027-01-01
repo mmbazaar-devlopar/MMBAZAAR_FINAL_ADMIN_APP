@@ -198,7 +198,7 @@ class OwnOrderDetailView(
         val detail = state.orderDetails[orderId]
         if (detail == null) {
             content.addView(text(
-                state.orderDetailErrors[orderId] ?: "অর্ডারের তথ্য এখনো পাওয়া যায়নি।",
+                state.orderDetailErrors[orderId] ?: context.getString(R.string.own_order_detail_not_found),
                 14f, DANGER
             ), spaced())
             content.addView(button(context.getString(R.string.own_order_detail_retry)) { actions.reload(orderId) }, spaced())
@@ -207,7 +207,7 @@ class OwnOrderDetailView(
 
         content.addView(text(context.getString(R.string.own_order_detail_order_number, detail.orderId), 22f, INK, true), spaced())
         content.addView(text(
-            context.getString(R.string.own_order_detail_status_source, detail.status, detail.orderSource.ifBlank { detail.source }),
+            context.getString(R.string.own_order_detail_status_source, localizedOrderStatus(detail.status), detail.orderSource.ifBlank { detail.source }),
             13f, BRAND, true
         ), spaced())
         if (state.detailLoadingOrderId == orderId) {
@@ -290,7 +290,7 @@ class OwnOrderDetailView(
         if (detail.cancellation.cancelled) {
             section(context.getString(R.string.own_order_detail_cancellation_recovery))
             cardSection {
-                line(context.getString(R.string.own_order_detail_label_cancelled_from), detail.cancellation.fromStatus)
+                line(context.getString(R.string.own_order_detail_label_cancelled_from), localizedOrderStatus(detail.cancellation.fromStatus))
                 line(context.getString(R.string.own_order_detail_label_reason), detail.cancellation.reason)
                 line(context.getString(R.string.own_order_detail_label_released_reservations), detail.cancellation.releasedReservationCount.toString())
                 line(context.getString(R.string.own_order_detail_label_expired_reservations), detail.cancellation.expiredReservationCount.toString())
@@ -303,11 +303,11 @@ class OwnOrderDetailView(
 
         section(context.getString(R.string.own_order_detail_lifecycle))
         cardSection {
-            line(context.getString(R.string.own_order_detail_label_canonical_status), detail.lifecycle.status)
+            line(context.getString(R.string.own_order_detail_label_canonical_status), localizedOrderStatus(detail.lifecycle.status))
             line(context.getString(R.string.own_order_detail_label_version), detail.lifecycle.version.toString())
             detail.lifecycle.events.forEach { event ->
                 line(
-                    context.getString(R.string.own_order_detail_lifecycle_event_format, event.fromStatus.ifBlank { context.getString(R.string.own_order_detail_lifecycle_start) }, event.toStatus, event.version),
+                    context.getString(R.string.own_order_detail_lifecycle_event_format, event.fromStatus.ifBlank { context.getString(R.string.own_order_detail_lifecycle_start) }.let(::localizedOrderStatus), localizedOrderStatus(event.toStatus), event.version),
                     "${event.createdAt}\n${event.reason}" +
                         event.actorId.takeLast(6).takeIf(String::isNotBlank)?.let { "\n${context.getString(R.string.own_order_detail_label_actor)} …$it" }.orEmpty()
                 )
@@ -329,14 +329,14 @@ class OwnOrderDetailView(
         detail.stock.reservations.forEach { reservation ->
             cardSection {
                 line(reservation.productTitle, context.getString(R.string.own_order_detail_quantity_multiplication, reservation.quantity))
-                line(context.getString(R.string.own_order_detail_reservation_status), reservation.status)
+                line(context.getString(R.string.own_order_detail_reservation_status), localizedReservationStatus(reservation.status))
                 line(context.getString(R.string.own_order_detail_expiry), reservation.expiresAt)
                 line(context.getString(R.string.own_order_detail_created), reservation.createdAt)
             }
         }
         detail.stock.events.forEach { event ->
             content.addView(text(
-                context.getString(R.string.own_order_detail_event_quantity, event.eventType, event.quantity, event.createdAt) +
+                context.getString(R.string.own_order_detail_event_quantity, localizedOrderEvent(event.eventType), event.quantity, event.createdAt) +
                     event.reason.takeIf(String::isNotBlank)?.let { context.getString(R.string.own_order_detail_event_reason_suffix, it) }.orEmpty(),
                 11f, MUTED
             ), spaced())
@@ -346,7 +346,7 @@ class OwnOrderDetailView(
         val fulfilment = detail.fulfilment
         val fulfilmentBusy = state.fulfilmentActionOrderId == orderId
         val canEditFulfilment = !fulfilmentBusy && detail.lifecycle.status == "processing"
-        lineInline(context.getString(R.string.own_order_detail_label_workflow_phase), fulfilment.phase)
+        lineInline(context.getString(R.string.own_order_detail_label_workflow_phase), localizedFulfilmentPhase(fulfilment.phase))
         lineInline(context.getString(R.string.own_order_detail_label_fulfilment_version), fulfilment.version.toString())
         if (fulfilment.phase == "not_started") {
             content.addView(button(context.getString(R.string.own_order_detail_start_picking)) {
@@ -364,7 +364,7 @@ class OwnOrderDetailView(
             fulfilment.items.forEach { item ->
                 cardSection {
                     line(item.productTitle, context.getString(R.string.own_order_detail_label_ordered_picked, item.expectedQuantity, item.pickedQuantity))
-                    line(context.getString(R.string.own_order_detail_label_qc), item.qcStatus)
+                    line(context.getString(R.string.own_order_detail_label_qc), localizedQcStatus(item.qcStatus))
                     if (item.qcNote.isNotBlank()) line(context.getString(R.string.own_order_detail_label_qc_note), item.qcNote)
                     addView(button(context.getString(R.string.own_order_detail_update_picked)) {
                         requestPickedQuantity(item.orderItemId, item.pickedQuantity)
@@ -406,7 +406,7 @@ class OwnOrderDetailView(
             }
             fulfilment.events.forEach { event ->
                 content.addView(text(
-                    context.getString(R.string.own_order_detail_event, event.eventType, event.createdAt) +
+                    context.getString(R.string.own_order_detail_event, localizedOrderEvent(event.eventType), event.createdAt) +
                         event.reason.takeIf(String::isNotBlank)?.let { "\n${it}" }.orEmpty(),
                     11f, MUTED
                 ), spaced())
@@ -428,11 +428,11 @@ class OwnOrderDetailView(
             }
             else -> {
                 cardSection {
-                    line(context.getString(R.string.own_order_detail_label_carrier), "${shipment.carrierName} • ${shipment.carrierType}")
+                    line(context.getString(R.string.own_order_detail_label_carrier), "${shipment.carrierName} • ${localizedCarrierType(shipment.carrierType)}")
                     if (shipment.carrierContact.isNotBlank()) line(context.getString(R.string.own_order_detail_carrier_contact_label), shipment.carrierContact)
                     if (shipment.trackingReference.isNotBlank()) line(context.getString(R.string.own_order_detail_tracking_reference_label), shipment.trackingReference)
                     if (shipment.trackingUrl.isNotBlank()) line(context.getString(R.string.own_order_detail_tracking_url_label), shipment.trackingUrl)
-                    line(context.getString(R.string.own_order_detail_shipment_status), shipment.status)
+                    line(context.getString(R.string.own_order_detail_shipment_status), localizedShipmentStatus(shipment.status))
                     line(context.getString(R.string.own_order_detail_shipment_version), shipment.version.toString())
                     if (shipment.dispatchedAt.isNotBlank()) line(context.getString(R.string.own_order_detail_dispatched_at), shipment.dispatchedAt)
                     if (shipment.dispatchEvidenceReference.isNotBlank()) {
