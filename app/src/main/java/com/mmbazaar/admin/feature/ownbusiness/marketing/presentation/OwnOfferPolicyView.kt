@@ -115,17 +115,17 @@ class OwnOfferPolicyView(context: Context, private val actions: Actions) : Linea
         state.couponPreview?.let { preview ->
             previewResult.text = buildString {
                 append(if (preview.eligible) "Quote eligible (preview only)" else "Quote blocked")
-                append("\\nCode: ").append(preview.code).append(" • ").append(preview.channel)
-                if (preview.policyName.isNotBlank()) append("\\nPolicy: ").append(preview.policyName)
-                append("\\nItems: ").append(preview.itemCount)
-                append("\\nSubtotal: ").append(preview.subtotal.toPlainString())
-                append("\\nEstimated discount: ").append(preview.discountAmount.toPlainString())
-                append("\\nPayable before delivery: ").append(preview.payableBeforeDelivery.toPlainString())
-                append("\\nUsage caps: ").append(preview.usageCapStatus)
-                append("\\nBudget: ").append(preview.budgetConsumptionStatus)
-                append("\\nMargin: unavailable without verified cost snapshot")
-                preview.blockedReasons.forEach { append("\\n• ").append(it) }
-                if (preview.marginNote.isNotBlank()) append("\\n").append(preview.marginNote)
+                append("\nCode: ").append(preview.code).append(" • ").append(preview.channel)
+                if (preview.policyName.isNotBlank()) append("\nPolicy: ").append(preview.policyName)
+                append("\nItems: ").append(preview.itemCount)
+                append("\nSubtotal: ").append(preview.subtotal.toPlainString())
+                append("\nEstimated discount: ").append(preview.discountAmount.toPlainString())
+                append("\nPayable before delivery: ").append(preview.payableBeforeDelivery.toPlainString())
+                append("\nUsage caps: ").append(preview.usageCapStatus)
+                append("\nBudget: ").append(preview.budgetConsumptionStatus)
+                append("\nMargin: unavailable without verified cost snapshot")
+                preview.blockedReasons.forEach { append("\n• ").append(it) }
+                if (preview.marginNote.isNotBlank()) append("\n").append(preview.marginNote)
             }
         } ?: run { previewResult.text = if (state.previewLoading) "Calculating quote…" else "" }
         list.removeAllViews()
