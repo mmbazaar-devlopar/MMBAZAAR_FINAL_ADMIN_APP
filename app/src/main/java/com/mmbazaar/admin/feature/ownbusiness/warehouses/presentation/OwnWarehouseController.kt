@@ -67,8 +67,7 @@ class OwnWarehouseController(
         scope.launch {
             try {
                 repository.save(warehouseId, expectedVersion, draft, UUID.randomUUID().toString())
-                mutableState.value = mutableState.value.copy(saving = false, notice = "Warehouse saved.")
-                load()
+                refreshAfterMutation("Warehouse saved.")
             } catch (cancelled: CancellationException) {
                 mutableState.value = mutableState.value.copy(saving = false)
                 throw cancelled
@@ -99,8 +98,7 @@ class OwnWarehouseController(
                     reason = reason,
                     requestId = UUID.randomUUID().toString()
                 )
-                mutableState.value = mutableState.value.copy(saving = false, notice = "Warehouse status updated.")
-                load()
+                refreshAfterMutation("Warehouse status updated.")
             } catch (cancelled: CancellationException) {
                 mutableState.value = mutableState.value.copy(saving = false)
                 throw cancelled
@@ -112,4 +110,29 @@ class OwnWarehouseController(
             }
         }
     }
+    private suspend fun refreshAfterMutation(successMessage: String) {
+        try {
+            val snapshot = repository.load()
+            mutableState.value = mutableState.value.copy(
+                loading = false,
+                saving = false,
+                warehouses = snapshot.warehouses,
+                totalCount = snapshot.totalCount,
+                truncated = snapshot.truncated,
+                error = null,
+                notice = successMessage
+            )
+        } catch (cancelled: CancellationException) {
+            mutableState.value = mutableState.value.copy(loading = false, saving = false)
+            throw cancelled
+        } catch (failure: Exception) {
+            mutableState.value = mutableState.value.copy(
+                loading = false,
+                saving = false,
+                error = failure.message ?: "Warehouse was saved but the directory refresh failed.",
+                notice = successMessage
+            )
+        }
+    }
+
 }
