@@ -291,6 +291,20 @@ class OwnProcurementView(
                     ), 12f, MUTED
                 ), spaced())
             }
+            val receivedQuantitySummary = po.receivedQuantityReconciliationSummary
+            panel.addView(label(
+                context.getString(
+                    R.string.own_procurement_ui_po_received_quantity_summary,
+                    receivedQuantitySummary.itemCount,
+                    receivedQuantitySummary.discrepantItemCount,
+                    receivedQuantitySummary.storedReceivedQuantityTotal,
+                    receivedQuantitySummary.sourceReceiptQuantityTotal,
+                    receivedQuantitySummary.absoluteDeltaTotal
+                ),
+                12f,
+                if (receivedQuantitySummary.discrepantItemCount > 0) DANGER else INK,
+                receivedQuantitySummary.discrepantItemCount > 0
+            ), spaced())
             po.items.forEach { line ->
                 panel.addView(label(
                     context.getString(R.string.own_procurement_ui_po_line, line.productTitle, line.orderedQuantity, line.receivedQuantity, line.outstandingQuantity),
