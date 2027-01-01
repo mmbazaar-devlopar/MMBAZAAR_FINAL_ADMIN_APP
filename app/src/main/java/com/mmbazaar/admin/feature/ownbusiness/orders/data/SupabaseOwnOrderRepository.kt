@@ -836,6 +836,21 @@ class SupabaseOwnOrderRepository(
         )
         if (destinationResponse.statusCode !in 200..299) throw SupabaseHttpException(destinationResponse.statusCode)
         val destination = JSONObject(destinationResponse.body)
+        val destinationEventsJson = destination.optJSONArray("events") ?: JSONArray()
+        val destinationEvents = buildList {
+            for (index in 0 until destinationEventsJson.length()) {
+                val event = destinationEventsJson.optJSONObject(index) ?: continue
+                add(
+                    com.mmbazaar.admin.feature.ownbusiness.orders.domain.OwnOrderDestinationEvent(
+                        previousSnapshot = event.optJSONObject("previous_snapshot")?.toString().orEmpty(),
+                        nextSnapshot = event.optJSONObject("next_snapshot")?.toString().orEmpty(),
+                        reason = event.optString("reason"),
+                        actorId = event.optString("actor_id"),
+                        createdAt = event.optString("created_at")
+                    )
+                )
+            }
+        }
         val lifecycleJson = payload.optJSONObject("lifecycle") ?: JSONObject()
         val stockJson = payload.optJSONObject("stock") ?: JSONObject()
         return OwnOrderDetail(
@@ -847,6 +862,7 @@ class SupabaseOwnOrderRepository(
             deliveryArea = destination.optString("delivery_area").trim(),
             deliveryPostalCode = destination.optString("delivery_postal_code").trim(),
             deliveryDestinationVersion = destination.optLong("delivery_destination_version", 1L),
+            destinationEvents = destinationEvents,
             notes = payload.optString("notes").trim(),
             status = payload.optString("status").trim(),
             paymentMethod = payload.optString("payment_method").trim(),
