@@ -85,7 +85,7 @@ interface OwnProcurementRepository {
     suspend fun reviewRequisition(id: String, approved: Boolean, approvedLines: List<OwnProcurementLineInput>, note: String)
     suspend fun issuePurchaseOrder(input: OwnProcurementOrderInput): String
     suspend fun receivePurchaseOrder(id: String, lines: List<OwnProcurementReceiptLineInput>, deliveryReference: String, note: String): String
-    suspend fun inspectReceipt(id: String, lines: List<OwnProcurementInspectionLineInput>, note: String)
+    suspend fun inspectReceipt(id: String, lines: List<OwnProcurementInspectionLineInput>, binId: String?, note: String)
     suspend fun registerSupplierInvoice(input: OwnSupplierInvoiceInput): String
     suspend fun createRfq(input: OwnProcurementRfqDraft): String
     suspend fun recordQuotation(input: OwnVendorQuotationInput): String
@@ -321,6 +321,7 @@ data class OwnPurchaseOrderReceiptAuditEvent(
 
 data class OwnGoodsReceiptDetail(
     val id: String,
+    val purchaseOrderId: String,
     val grnNumber: String,
     val status: String,
     val items: List<OwnGoodsReceiptLine>,
