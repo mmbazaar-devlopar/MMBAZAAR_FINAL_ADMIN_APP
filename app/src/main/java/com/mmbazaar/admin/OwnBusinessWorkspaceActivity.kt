@@ -1140,6 +1140,10 @@ class OwnBusinessWorkspaceActivity : ScopedPreferencesActivity() {
             actions = object : OwnOrderDetailView.Actions {
                 override fun back() = showOrders()
                 override fun reload(orderId: String) = ordersController.loadOrderDetail(orderId)
+                override fun recordOrderAttributionTouch(
+                    orderId: String,
+                    draft: com.mmbazaar.admin.feature.ownbusiness.orders.domain.OwnOrderAttributionTouchDraft
+                ) = ordersController.recordOrderAttributionTouch(orderId, draft)
                 override fun loadOrderAttachments(orderId: String) = ordersController.loadOrderAttachments(orderId)
                 override fun downloadOrderAttachment(attachmentId: String) {
                     ordersController.downloadOrderAttachment(attachmentId) { download ->
