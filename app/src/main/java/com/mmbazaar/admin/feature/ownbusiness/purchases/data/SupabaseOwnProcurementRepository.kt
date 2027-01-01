@@ -256,6 +256,15 @@ class SupabaseOwnProcurementRepository(
                 )
         }
         val receiptHistory = mapReceiptHistory(row.optJSONArray("receipt_history"))
+        val receivedQuantitySummaryJson = row.optJSONObject("received_quantity_reconciliation_summary") ?: JSONObject()
+        val receivedQuantitySummary = OwnPurchaseOrderReceivedQuantityReconciliationSummary(
+            itemCount = receivedQuantitySummaryJson.optInt("item_count"),
+            discrepantItemCount = receivedQuantitySummaryJson.optInt("discrepant_item_count"),
+            storedReceivedQuantityTotal = receivedQuantitySummaryJson.optInt("stored_received_quantity_total"),
+            sourceReceiptQuantityTotal = receivedQuantitySummaryJson.optInt("source_receipt_quantity_total"),
+            netDeltaTotal = receivedQuantitySummaryJson.optInt("net_delta_total"),
+            absoluteDeltaTotal = receivedQuantitySummaryJson.optInt("absolute_delta_total")
+        )
         val provenanceJson = row.optJSONObject("inventory_provenance_summary") ?: JSONObject()
         val provenanceSummary = OwnPurchaseOrderInventoryProvenanceSummary(
             receiptLineCount = provenanceJson.optInt("receipt_line_count"),
@@ -276,7 +285,8 @@ class SupabaseOwnProcurementRepository(
             items = lines, sourceRfqReference = sourceRfq,
             sourceRequisitionReference = sourceRequisition,
             receiptHistory = receiptHistory,
-            inventoryProvenanceSummary = provenanceSummary
+            inventoryProvenanceSummary = provenanceSummary,
+            receivedQuantityReconciliationSummary = receivedQuantitySummary
         )
     }
 
