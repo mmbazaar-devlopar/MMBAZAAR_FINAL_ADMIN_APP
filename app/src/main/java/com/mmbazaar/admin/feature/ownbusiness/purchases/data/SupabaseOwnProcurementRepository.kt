@@ -451,27 +451,6 @@ class SupabaseOwnProcurementRepository(
             overdueDays = 0,
             createdAt = row.optString("created_at")
         )
-        val eventRows = row.optJSONArray("events") ?: JSONArray()
-        val events = buildList {
-            for (index in 0 until eventRows.length()) {
-                val event = eventRows.optJSONObject(index) ?: continue
-                val eventId = event.optString("id").trim()
-                val eventType = event.optString("event_type").trim()
-                if (eventId.isBlank() || eventType.isBlank()) continue
-                add(OwnSupplierPayableEvent(
-                    id = eventId,
-                    eventType = eventType,
-                    amount = decimal(event, "amount"),
-                    reference = event.optString("reference"),
-                    reason = event.optString("reason"),
-                    actorId = event.optString("actor_id"),
-                    createdAt = event.optString("created_at"),
-                    requestId = event.optString("request_id"),
-                    paymentChannel = event.optString("payment_channel"),
-                    externalReference = event.optString("external_reference")
-                ))
-            }
-        }
         val reconciliation = row.optJSONObject("payment_reconciliation") ?: JSONObject()
         val invoiceSnapshot = row.optJSONObject("invoice_snapshot_reconciliation")?.let { snapshot ->
             OwnSupplierInvoiceSnapshotReconciliation(
@@ -492,7 +471,6 @@ class SupabaseOwnProcurementRepository(
             payable = payable,
             createdBy = row.optString("created_by"),
             updatedAt = row.optString("updated_at"),
-            events = events,
             paymentEventTotal = decimal(reconciliation, "payment_event_total"),
             paymentEventCount = reconciliation.optInt("payment_event_count"),
             paymentEventDelta = decimal(reconciliation, "payment_event_delta"),
