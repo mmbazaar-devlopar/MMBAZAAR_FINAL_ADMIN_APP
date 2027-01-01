@@ -2705,4 +2705,5 @@ SLA: %5$s • Escalation L%6$d • সংস্করণ %7$d
     <string name="own_courier_cancel">বাতিল</string>
     <string name="own_courier_save">সংরক্ষণ</string>
     <string name="own_courier_confirm">নিশ্চিত করুন</string>
+    <string name="route.own.couriers">কুরিয়ার ডিরেক্টরি</string>
 </resources>
