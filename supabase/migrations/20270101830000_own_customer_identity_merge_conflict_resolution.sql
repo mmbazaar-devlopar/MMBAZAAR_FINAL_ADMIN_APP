@@ -109,7 +109,7 @@ begin
 end $$;
 
 create or replace function private.admin_review_own_customer_merge_v2(
- p_request_id uuid,p_approve boolean,p_reason text,p_resolution jsonb
+ p_request_id uuid,p_expected_version bigint,p_approve boolean,p_reason text,p_resolution jsonb
 ) returns jsonb language plpgsql security definer
 set search_path=pg_catalog,public,private,own_business,pg_temp
 as $$
@@ -133,6 +133,9 @@ begin
  select * into v_request from own_business.customer_identity_merge_requests
  where id=p_request_id and status='submitted' for update;
  if not found then raise exception 'Customer merge request is not pending' using errcode='55000'; end if;
+ if p_expected_version is null or p_expected_version<>v_request.version then
+   raise exception 'Customer merge request version is stale; refresh the merge queue' using errcode='40001';
+ end if;
  if v_request.requested_by=auth.uid() then raise exception 'Requester cannot approve their own customer merge' using errcode='42501'; end if;
 
  if p_approve then
@@ -247,18 +250,18 @@ revoke all on function private.admin_review_own_customer_merge(uuid,boolean,text
  from public,anon,authenticated;
 revoke all on function public.admin_review_own_customer_merge(uuid,boolean,text)
  from public,anon,authenticated;
-revoke all on function private.admin_review_own_customer_merge_v2(uuid,boolean,text,jsonb)
+revoke all on function private.admin_review_own_customer_merge_v2(uuid,bigint,boolean,text,jsonb)
  from public,anon,authenticated;
-grant execute on function private.admin_review_own_customer_merge_v2(uuid,boolean,text,jsonb)
+grant execute on function private.admin_review_own_customer_merge_v2(uuid,bigint,boolean,text,jsonb)
  to authenticated;
 create or replace function public.admin_review_own_customer_merge_v2(
- p_request_id uuid,p_approve boolean,p_reason text,p_resolution jsonb
+ p_request_id uuid,p_expected_version bigint,p_approve boolean,p_reason text,p_resolution jsonb
 ) returns jsonb language sql security invoker
 set search_path=pg_catalog,public,private,own_business,pg_temp
-as $$ select private.admin_review_own_customer_merge_v2($1,$2,$3,$4) $$;
-revoke all on function public.admin_review_own_customer_merge_v2(uuid,boolean,text,jsonb)
+as $ select private.admin_review_own_customer_merge_v2($1,$2,$3,$4,$5) $;
+revoke all on function public.admin_review_own_customer_merge_v2(uuid,bigint,boolean,text,jsonb)
  from public,anon;
-grant execute on function public.admin_review_own_customer_merge_v2(uuid,boolean,text,jsonb)
+grant execute on function public.admin_review_own_customer_merge_v2(uuid,bigint,boolean,text,jsonb)
  to authenticated;
 
 comment on table own_business.customer_identity_merge_events is
