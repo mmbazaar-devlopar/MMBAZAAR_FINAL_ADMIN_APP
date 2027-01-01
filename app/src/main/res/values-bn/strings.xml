@@ -2819,5 +2819,5 @@ SLA: %5$s • Escalation L%6$d • সংস্করণ %7$d
     <string name="own_order_detail_package_width_hint">প্রস্থ মিলিমিটারে (ঐচ্ছিক)</string>
     <string name="own_order_detail_package_height_hint">উচ্চতা মিলিমিটারে (ঐচ্ছিক)</string>
     <string name="own_order_detail_package_reason_hint">প্যাকেজ যোগ করার কারণ</string>
-    <string name="own_order_detail_package_validation">প্যাকেজ লেবেল, ঐচ্ছিক ধনাত্মক মাপ এবং ৩–২,০০০ অক্ষরের কারণ দিন।</string>
+    <string name="own_order_detail_package_validation">প্যাকেজ লেবেল, ট্র্যাকিং রেফারেন্স, ঐচ্ছিক ধনাত্মক মাপ এবং ৩–২,০০০ অক্ষরের কারণ দিন।</string>
 </resources>
