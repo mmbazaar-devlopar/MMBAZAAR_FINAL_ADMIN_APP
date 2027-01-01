@@ -2782,4 +2782,31 @@ SLA: %5$s • Escalation L%6$d • সংস্করণ %7$d
     <string name="own_order_detail_customer_consent_reference">গ্রাহকের নিশ্চিতকরণ রেফারেন্স (আবশ্যক)</string>
     <string name="own_order_detail_customer_consent_reference_required">কুরিয়ার shipment প্রস্তুতি সংরক্ষণের আগে গ্রাহকের নিশ্চিতকরণ রেফারেন্স দিন।</string>
     <string name="own_order_detail_customer_delivery_quote_preview">গ্রাহকের জন্য প্রকাশিত কোট: %1$s + %2$s = %3$s %4$s</string>
+
+    <string name="route.own.courier_manifests">কুরিয়ার ম্যানিফেস্ট</string>
+    <string name="own_courier_manifest_title">কুরিয়ার পিকআপ ম্যানিফেস্ট</string>
+    <string name="own_courier_manifest_intro">একই কুরিয়ারের প্রস্তুত ও গ্রাহক-সম্মত শিপমেন্ট একত্র করুন এবং প্রকৃত পিকআপ নিশ্চিতকরণ রেকর্ড করুন। ম্যানিফেস্ট তৈরি করলে শিপমেন্ট dispatch হয় না।</string>
+    <string name="own_courier_manifest_refresh">শিপমেন্ট ও ম্যানিফেস্ট রিফ্রেশ</string>
+    <string name="own_courier_manifest_select_courier">কুরিয়ার পার্টনার</string>
+    <string name="own_courier_manifest_candidates">পিকআপের জন্য প্রস্তুত শিপমেন্ট</string>
+    <string name="own_courier_manifest_create">পিকআপ ম্যানিফেস্ট তৈরি</string>
+    <string name="own_courier_manifest_history">ম্যানিফেস্ট ইতিহাস</string>
+    <string name="own_courier_manifest_loading">কুরিয়ার ম্যানিফেস্ট লোড হচ্ছে…</string>
+    <string name="own_courier_manifest_saving">ম্যানিফেস্ট অপারেশন সংরক্ষণ হচ্ছে…</string>
+    <string name="own_courier_manifest_error">ম্যানিফেস্ট ত্রুটি: %1$s</string>
+    <string name="own_courier_manifest_candidate_count">পিকআপের জন্য প্রস্তুত শিপমেন্ট: %1$dটি</string>
+    <string name="own_courier_manifest_no_candidates">এই কুরিয়ারের জন্য প্রস্তুত ও সম্মত কোনো শিপমেন্ট নেই।</string>
+    <string name="own_courier_manifest_empty">কোনো কুরিয়ার ম্যানিফেস্ট তৈরি হয়নি।</string>
+    <string name="own_courier_manifest_route">রুট / পিকআপ ব্যাচ কোড</string>
+    <string name="own_courier_manifest_pickup_time_hint">নির্ধারিত পিকআপ সময় (timezone-সহ ISO-8601)</string>
+    <string name="own_courier_manifest_notes">ম্যানিফেস্ট নোট (ঐচ্ছিক)</string>
+    <string name="own_courier_manifest_reason">কারণ / অপারেশনাল বিবরণ (আবশ্যক)</string>
+    <string name="own_courier_manifest_route_status">রুট %1$s • পিকআপ %2$s • অবস্থা %3$s</string>
+    <string name="own_courier_manifest_item_count">ম্যানিফেস্ট শিপমেন্ট: %1$dটি</string>
+    <string name="own_courier_manifest_confirm_pickup">কুরিয়ার পিকআপ নিশ্চিত করুন</string>
+    <string name="own_courier_manifest_pickup_reference">পিকআপ হস্তান্তর / কুরিয়ার রসিদ রেফারেন্স</string>
+    <string name="own_courier_manifest_pickup_confirmed">পিকআপ নিশ্চিত • %1$s • %2$s</string>
+    <string name="own_courier_manifest_confirm">পিকআপ নিশ্চিত করুন</string>
+    <string name="own_courier_manifest_cancel">বাতিল</string>
+    <string name="own_courier_manifest_validation">রুট, timezone-সহ পিকআপ সময়, আবশ্যক কারণ এবং সঠিক পিকআপ রেফারেন্স দিন।</string>
 </resources>
