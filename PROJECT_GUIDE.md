@@ -410,3 +410,18 @@ MM BAZAAR-এর কোনো page, screen, form, dialog, sheet, card, table, ch
 5. কোনো test/build/check চালানো হয়নি—এটি report-এ স্পষ্ট থাকবে; CODE_WRITTEN_NOT_TESTED-কে verified বা complete বলা যাবে না।
 
 **স্থায়ী নিয়ম:** Source GitHub-এ, report chat-এ সংক্ষিপ্ত; main branch only; CODE ONLY; সর্বশেষ handoff অনুসরণ; ব্যবহারকারীর ফোনে বড় code output চাপিয়ে দেওয়া নয়।
+
+
+### 16.4 High-throughput execution mode
+ব্যবহারকারীর নির্দেশ: implementation throughput সর্বোচ্চ করতে হবে; লক্ষ্য ১০০× দ্রুত অগ্রগতি, তবে বাস্তব সময়/ক্ষমতার বাইরে কোনো নির্দিষ্ট speed multiplier guarantee করা যাবে না।
+
+1. **One-pass context:** শুরুতে Guide, সর্বশেষ handoff, সংশ্লিষ্ট Blueprint অংশ এবং প্রয়োজনীয় source/contract একবারে সংগ্রহ করবে। একই session-এ অপরিবর্তিত file বারবার fetch/read করবে না; stale SHA, conflict বা নতুন dependency দেখা দিলেই শুধু পুনরায় পড়বে।
+2. **Batch by vertical slice:** Domain → data/repository → server contract/security → controller/state → complete UI/navigation একই feature slice-এ এগোবে। ছোট ছোট cosmetic commit বা এক-দুই লাইনের আলাদা batch নয়।
+3. **Parallelize safely:** স্বাধীন file/source read এবং পরস্পর-স্বাধীন কাজ parallel করবে। একই file-এর একাধিক write কখনো parallel নয়; dependency-যুক্ত পরিবর্তন সঠিক ক্রমে করবে।
+4. **Minimize tool overhead:** অপ্রাসঙ্গিক repository search, duplicate source retrieval, repeated progress rewrites এবং অপ্রয়োজনীয় commentary বাদ দেবে। এক coherent batch-এর code changes শেষ করে একবারেই progress/handoff update করবে।
+5. **Keep scope disciplined:** পরবর্তী single handoff task-এ অগ্রাধিকার থাকবে; একই সময়ে unrelated feature শুরু নয়। তবে একই vertical slice-এর প্রয়োজনীয় dependency একসঙ্গে সম্পন্ন করবে।
+6. **No speed theatre:** দ্রুততার জন্য security, authorization, audit, data integrity, blueprint traceability বা required UI states বাদ দেওয়া যাবে না। অনুমানভিত্তিক code বা অসম্পূর্ণ placeholder-কে completion বলা যাবে না।
+7. **Short final report:** প্রতিটি কাজের শেষে chat-এ সর্বোচ্চ ৩টি সংক্ষিপ্ত bullet: (ক) status ও সম্পন্ন কাজ, (খ) commit/reference, (গ) blocker/পরবর্তী একক task। বিস্তারিত changed paths, technical notes ও handoff শুধু Progress/Handoff file-এ থাকবে। ব্যবহারকারী আলাদা করে না চাইলে লম্বা implementation narration নয়।
+8. **No progress spam:** ব্যবহারকারীর সিদ্ধান্ত প্রয়োজন না হলে batch চলাকালে interim status message নয়। Batch শেষ হলে একবারে concise report দেবে।
+
+**স্থায়ী high-throughput rule:** অপ্রয়োজনীয় পড়া/লেখা/বার্তা কমাও, স্বাধীন কাজ parallel করো, coherent feature একসঙ্গে শেষ করো; quality ও নিষিদ্ধ build/test/check restriction অপরিবর্তিত রাখো।
