@@ -61,6 +61,9 @@ import com.mmbazaar.admin.feature.ownbusiness.orders.domain.OwnCustomerReturnLog
 import com.mmbazaar.admin.feature.ownbusiness.orders.domain.OwnOrderRefundEligibilitySnapshot
 import com.mmbazaar.admin.feature.ownbusiness.orders.domain.OwnRefundCollectionEligibility
 import com.mmbazaar.admin.feature.ownbusiness.orders.domain.OwnCustomerRefundRecord
+import com.mmbazaar.admin.feature.ownbusiness.orders.domain.OwnCustomerRefundApproval
+import com.mmbazaar.admin.feature.ownbusiness.orders.domain.OwnCustomerRefundApprovalEvent
+import com.mmbazaar.admin.feature.ownbusiness.orders.domain.OwnCustomerRefundApprovalRequest
 import com.mmbazaar.admin.feature.ownbusiness.orders.domain.OwnCustomerRefundRequest
 import com.mmbazaar.admin.feature.ownbusiness.orders.domain.OwnCustomerCollectionRecordRequest
 import com.mmbazaar.admin.feature.ownbusiness.finance.domain.OwnCollectionOutcomeUnknownException
@@ -1155,7 +1158,71 @@ class SupabaseOwnOrderRepository(
             )
         )
         if (response.statusCode !in 200..299) throw SupabaseHttpException(response.statusCode)
-        return mapRefundEligibility(JSONObject(response.body), orderId)
+        val snapshot = mapRefundEligibility(JSONObject(response.body), orderId)
+        val approvalResponse = gateway.executeAuthenticated(
+            AuthenticatedSupabaseRequest(
+                method = "POST",
+                pathAndQuery = "/rest/v1/rpc/admin_list_own_customer_refund_approvals",
+                body = JSONObject().put("p_order_id", orderId).toString()
+            )
+        )
+        if (approvalResponse.statusCode !in 200..299) throw SupabaseHttpException(approvalResponse.statusCode)
+        return snapshot.copy(approvals = mapRefundApprovals(JSONObject(approvalResponse.body)))
+    }
+
+    override suspend fun requestOwnCustomerRefundApproval(
+        orderId: String,
+        request: OwnCustomerRefundApprovalRequest
+    ): OwnOrderRefundEligibilitySnapshot {
+        require(orderId.isNotBlank() && request.requestId.isNotBlank())
+        require(request.amount > BigDecimal.ZERO && request.amount.scale() <= 2)
+        require(request.method.isNotBlank() && request.reason.isNotBlank())
+        require(request.paymentChannel in setOf("cash", "cod_cash", "cod_courier", "bank", "mobile_wallet", "card", "other"))
+        val response = gateway.executeAuthenticated(
+            AuthenticatedSupabaseRequest(
+                method = "POST",
+                pathAndQuery = "/rest/v1/rpc/admin_request_own_customer_refund_approval",
+                body = JSONObject()
+                    .put("p_request_id", request.requestId)
+                    .put("p_order_id", orderId)
+                    .put("p_return_id", request.returnId)
+                    .put("p_collection_id", request.collectionId)
+                    .put("p_amount", request.amount.toPlainString())
+                    .put("p_method", request.method.trim())
+                    .put("p_payment_channel", request.paymentChannel)
+                    .put("p_reason", request.reason.trim())
+                    .toString()
+            )
+        )
+        if (response.statusCode !in 200..299) throw SupabaseHttpException(response.statusCode)
+        return fetchOwnOrderRefundEligibility(orderId)
+    }
+
+    override suspend fun decideOwnCustomerRefundApproval(
+        orderId: String,
+        approvalRequestId: String,
+        expectedVersion: Long,
+        decision: String,
+        reason: String
+    ): OwnOrderRefundEligibilitySnapshot {
+        require(orderId.isNotBlank() && approvalRequestId.isNotBlank() && expectedVersion > 0)
+        require(decision in setOf("approved", "rejected") && reason.trim().length in 3..2000)
+        val response = gateway.executeAuthenticated(
+            AuthenticatedSupabaseRequest(
+                method = "POST",
+                pathAndQuery = "/rest/v1/rpc/admin_decide_own_customer_refund_approval",
+                body = JSONObject()
+                    .put("p_action_request_id", UUID.randomUUID().toString())
+                    .put("p_order_id", orderId)
+                    .put("p_approval_request_id", approvalRequestId)
+                    .put("p_expected_version", expectedVersion)
+                    .put("p_decision", decision)
+                    .put("p_reason", reason.trim())
+                    .toString()
+            )
+        )
+        if (response.statusCode !in 200..299) throw SupabaseHttpException(response.statusCode)
+        return fetchOwnOrderRefundEligibility(orderId)
     }
 
     override suspend fun recordOwnCustomerRefund(
@@ -1170,8 +1237,9 @@ class SupabaseOwnOrderRepository(
         val response = gateway.executeAuthenticated(
             AuthenticatedSupabaseRequest(
                 method = "POST",
-                pathAndQuery = "/rest/v1/rpc/admin_record_own_customer_refund_v2",
+                pathAndQuery = "/rest/v1/rpc/admin_record_own_customer_refund_v3",
                 body = JSONObject()
+                    .put("p_approval_request_id", request.approvalRequestId)
                     .put("p_request_id", request.requestId)
                     .put("p_order_id", orderId)
                     .put("p_return_id", request.returnId)
@@ -1185,7 +1253,52 @@ class SupabaseOwnOrderRepository(
             )
         )
         if (response.statusCode !in 200..299) throw SupabaseHttpException(response.statusCode)
-        return mapRefundEligibility(JSONObject(response.body), orderId)
+        return fetchOwnOrderRefundEligibility(orderId)
+    }
+
+    private fun mapRefundApprovals(payload: JSONObject): List<OwnCustomerRefundApproval> {
+        val rows = payload.optJSONArray("approvals") ?: JSONArray()
+        return buildList {
+            for (index in 0 until rows.length()) {
+                val row = rows.optJSONObject(index) ?: continue
+                val id = row.optString("approval_request_id").trim()
+                if (id.isBlank()) continue
+                val eventRows = row.optJSONArray("events") ?: JSONArray()
+                val events = buildList {
+                    for (eventIndex in 0 until eventRows.length()) {
+                        val event = eventRows.optJSONObject(eventIndex) ?: continue
+                        val eventId = event.optString("event_id").trim()
+                        if (eventId.isBlank()) continue
+                        add(OwnCustomerRefundApprovalEvent(
+                            eventId = eventId,
+                            eventType = event.optString("event_type"),
+                            actorId = event.optString("actor_id"),
+                            reason = event.optString("reason"),
+                            createdAt = event.optString("created_at")
+                        ))
+                    }
+                }
+                add(OwnCustomerRefundApproval(
+                    approvalRequestId = id,
+                    requestId = row.optString("request_id"),
+                    returnId = row.optString("return_id"),
+                    collectionId = row.optString("collection_id"),
+                    amount = decimalOrZero(row, "amount"),
+                    method = row.optString("method"),
+                    paymentChannel = row.optString("payment_channel"),
+                    reason = row.optString("reason"),
+                    requestedBy = row.optString("requested_by"),
+                    status = row.optString("status"),
+                    approvedBy = row.optString("approved_by").takeIf { it != "null" }.orEmpty(),
+                    decisionReason = row.optString("decision_reason"),
+                    decidedAt = row.optString("decided_at").takeIf { it != "null" }.orEmpty(),
+                    executedRefundId = row.optString("executed_refund_id").takeIf { it != "null" }.orEmpty(),
+                    version = row.optLong("version"),
+                    createdAt = row.optString("created_at"),
+                    events = events
+                ))
+            }
+        }
     }
 
     private fun mapCustomerReturnLogistics(payload: JSONObject): List<OwnCustomerReturnLogisticsRequest> {
