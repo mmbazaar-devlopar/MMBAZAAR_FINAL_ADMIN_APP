@@ -77,6 +77,8 @@ data class OwnMarketingCreativeAsset(
     val version: Long,
     val createdBy: String,
     val updatedBy: String,
+    val submittedBy: String,
+    val submittedAt: String,
     val approvedBy: String,
     val createdAt: String,
     val updatedAt: String,
