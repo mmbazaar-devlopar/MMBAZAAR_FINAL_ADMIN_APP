@@ -197,7 +197,8 @@ data class OwnPurchaseOrderDetail(
     val inventoryProvenanceSummary: OwnPurchaseOrderInventoryProvenanceSummary =
         OwnPurchaseOrderInventoryProvenanceSummary(),
     val receivedQuantityReconciliationSummary: OwnPurchaseOrderReceivedQuantityReconciliationSummary =
-        OwnPurchaseOrderReceivedQuantityReconciliationSummary()
+        OwnPurchaseOrderReceivedQuantityReconciliationSummary(),
+    val expectedAt: String? = null
 )
 
 data class OwnPurchaseOrderReceivedQuantityReconciliationSummary(
