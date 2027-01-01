@@ -257,6 +257,16 @@ class OwnProcurementView(
             val panel = card()
             panel.addView(label(context.getString(R.string.own_procurement_ui_po_title, po.purchaseOrderNumber, procurementStatusLabel(po.status)), 15f, INK, true))
             panel.addView(label(context.getString(R.string.own_procurement_ui_vendor_subtotal, po.vendorName, po.subtotal.toPlainString()), 12f, MUTED))
+            po.sourceRequisitionReference?.let { source ->
+                panel.addView(label(
+                    context.getString(
+                        R.string.own_procurement_ui_po_source_requisition,
+                        source.requisitionNumber,
+                        procurementStatusLabel(source.status),
+                        source.createdAt.ifBlank { context.getString(R.string.own_procurement_ui_status_unknown) }
+                    ), 12f, MUTED
+                ), spaced())
+            }
             po.sourceRfqReference?.let { source ->
                 panel.addView(label(
                     context.getString(
