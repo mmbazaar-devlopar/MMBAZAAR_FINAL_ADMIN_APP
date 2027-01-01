@@ -275,7 +275,23 @@ data class OwnGoodsReceiptLine(
     val receivedQuantity: Int,
     val acceptedQuantity: Int,
     val rejectedQuantity: Int,
-    val inspectionStatus: String
+    val inspectionStatus: String,
+    val inspectionNote: String = "",
+    val inspectedBy: String = "",
+    val inspectedAt: String = "",
+    val inventoryPosting: OwnGoodsReceiptInventoryPosting? = null
+)
+
+data class OwnGoodsReceiptInventoryPosting(
+    val ledgerEntryId: String,
+    val quantity: Int,
+    val unitCost: BigDecimal,
+    val totalCost: BigDecimal?,
+    val vendorName: String,
+    val invoiceReference: String,
+    val note: String,
+    val createdBy: String,
+    val createdAt: String
 )
 
 
