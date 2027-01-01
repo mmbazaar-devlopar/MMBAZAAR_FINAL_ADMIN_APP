@@ -436,6 +436,9 @@ class OwnOrderDetailView(
                         item.productId,
                         context.getString(R.string.own_order_detail_label_received_accepted_rejected, item.receivedQuantity, item.acceptedQuantity, item.rejectedQuantity)
                     )
+                    if (item.binId.isNotBlank()) {
+                        line(context.getString(R.string.own_order_detail_recovery_bin_label), item.binId)
+                    }
                     if (item.inventoryAdjustmentId.isNotBlank()) {
                         line(context.getString(R.string.own_order_detail_inventory_adjustment), item.inventoryAdjustmentId)
                     }
