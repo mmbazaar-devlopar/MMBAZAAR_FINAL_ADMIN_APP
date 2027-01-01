@@ -282,13 +282,30 @@ class SupabaseOwnProcurementRepository(
         val lines = buildList {
             for (i in 0 until items.length()) {
                 val item = items.optJSONObject(i) ?: continue
+                val posting = if (item.isNull("inventory_posting")) null else item.optJSONObject("inventory_posting")
                 add(OwnGoodsReceiptLine(
                     id = item.optString("id"), purchaseOrderItemId = item.optString("purchase_order_item_id"),
                     productId = item.optString("product_id"), productTitle = item.optString("product_title"),
                     receivedQuantity = item.optInt("received_quantity"),
                     acceptedQuantity = item.optInt("accepted_quantity"),
                     rejectedQuantity = item.optInt("rejected_quantity"),
-                    inspectionStatus = item.optString("inspection_status")
+                    inspectionStatus = item.optString("inspection_status"),
+                    inspectionNote = item.optString("inspection_note"),
+                    inspectedBy = item.optString("inspected_by"),
+                    inspectedAt = item.optString("inspected_at"),
+                    inventoryPosting = posting?.let { evidence ->
+                        OwnGoodsReceiptInventoryPosting(
+                            ledgerEntryId = evidence.optString("id"),
+                            quantity = evidence.optInt("quantity"),
+                            unitCost = decimalOrZero(evidence, "unit_cost"),
+                            totalCost = if (evidence.isNull("total_cost")) null else decimalOrZero(evidence, "total_cost"),
+                            vendorName = evidence.optString("vendor_name"),
+                            invoiceReference = evidence.optString("invoice_ref"),
+                            note = evidence.optString("note"),
+                            createdBy = evidence.optString("created_by"),
+                            createdAt = evidence.optString("created_at")
+                        )
+                    }
                 ))
             }
         }
