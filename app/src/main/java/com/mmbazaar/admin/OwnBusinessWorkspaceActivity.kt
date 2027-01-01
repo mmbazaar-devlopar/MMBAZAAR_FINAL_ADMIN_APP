@@ -1039,10 +1039,14 @@ class OwnBusinessWorkspaceActivity : ScopedPreferencesActivity() {
                 customerName: String,
                 phone: String,
                 address: String,
+                deliveryDistrict: String,
+                deliveryArea: String,
+                deliveryPostalCode: String,
                 notes: String,
                 paymentMethod: String
             ) = orderIntakeController.submit(
-                customerName, phone, address, notes, paymentMethod
+                customerName, phone, address, deliveryDistrict, deliveryArea, deliveryPostalCode,
+                notes, paymentMethod
             )
             override fun cancel() {
                 orderIntakeController.clearResult()
