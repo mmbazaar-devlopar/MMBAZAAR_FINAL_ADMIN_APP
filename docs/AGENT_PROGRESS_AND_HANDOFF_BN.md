@@ -7332,3 +7332,17 @@ Build/test/compile/lint/audit/check/verification/runtime execution নিষি�
 - **Commit SHAs:** migration `a2d8dc8338a46ecf2137d2ebd443be84d9d44522`; progress/handoff commit recorded by this update.
 - **Known limitations:** Migration is written but not applied. No build, compile, test, lint, audit, check, verification, migration execution, database query, CI/workflow, or runtime operation was performed, as required by `PROJECT_GUIDE.md` CODE ONLY policy. Status remains `CODE_WRITTEN_NOT_TESTED`.
 - **Next single task:** Continue Own Business procurement traceability by inspecting the persisted GRN/PO audit and receipt contracts, then add a bounded, read-only PO-to-GRN receipt history in PO detail using only explicit `goods_receipts.purchase_order_id` references and persisted receipt/inspection audit evidence. Preserve immutable PO snapshots and existing receipt/inspection mutations.
+
+
+## 245. Own Procurement APK compilation blocker correction
+
+- **Updated at:** 2027-01-01 10:00 +06:00 (Asia/Dhaka)
+- **Status:** CODE_WRITTEN_NOT_TESTED pending user-authorized Debug APK build.
+- **Scope:** Narrow compile-blocker correction only; no procurement business rule, data contract, repository, Supabase migration, permission, or workflow behavior changed.
+- **Root cause from source inspection:** `OwnProcurementView.render(state)` was missing its closing brace immediately before the class-level `showRfqDialog` declaration. Consequently, subsequent view methods were parsed in the wrong lexical scope and the payable-event properties/state references surfaced as unresolved Kotlin references. The payable event domain contract itself already declares the referenced fields; changing the model would have been an incorrect workaround.
+- **Implemented:** Restored the missing closing brace after the payable-detail rendering block, returning `showRfqDialog` and following helpers to class scope.
+- **Changed files:** `app/src/main/java/com/mmbazaar/admin/feature/ownbusiness/purchases/presentation/OwnProcurementView.kt`.
+- **Commit SHA:** `9037aea04fc88acd6f726a4c148b68f28258c5be`.
+- **Build authorization:** User explicitly requested an APK build, overriding the no-build restriction only for the Debug APK assembly. Commit message contains `[debug-only]` so the push workflow skips Unit Tests and Android Lint; the Debug APK build jobs remain enabled. No test/lint/audit/verification command is authorized or claimed.
+- **Remaining:** Inspect the resulting GitHub Actions Debug APK build and confirm the APK artifact exists. If compilation exposes another error, fix from its actual source contract and repeat only the authorized APK build.
+- **Next single task:** Verify the Debug APK build run triggered by commit `9037aea04fc88acd6f726a4c148b68f28258c5be`, including build conclusion and uploaded APK artifact.
