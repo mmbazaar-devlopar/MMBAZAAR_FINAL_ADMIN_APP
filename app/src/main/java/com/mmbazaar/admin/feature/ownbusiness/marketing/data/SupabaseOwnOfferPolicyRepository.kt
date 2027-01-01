@@ -9,6 +9,7 @@ import com.mmbazaar.admin.feature.ownbusiness.marketing.domain.OwnOfferPolicyEve
 import com.mmbazaar.admin.feature.ownbusiness.marketing.domain.OwnOfferPolicyPage
 import com.mmbazaar.admin.feature.ownbusiness.marketing.domain.OwnCouponPreview
 import com.mmbazaar.admin.feature.ownbusiness.marketing.domain.OwnCouponPreviewLine
+import com.mmbazaar.admin.feature.ownbusiness.marketing.domain.OwnReferralAttributionDraft
 import com.mmbazaar.admin.feature.ownbusiness.marketing.domain.OwnOfferPolicyRepository
 import org.json.JSONArray
 import org.json.JSONObject
@@ -95,6 +96,32 @@ class SupabaseOwnOfferPolicyRepository(
             marginStatus = result.optString("margin_status"),
             marginNote = result.optString("margin_note")
         )
+    }
+
+    override suspend fun recordReferralAttribution(draft: OwnReferralAttributionDraft): JSONObject {
+        require(runCatching { UUID.fromString(draft.requestId) }.isSuccess)
+        require(runCatching { UUID.fromString(draft.policyId) }.isSuccess)
+        require(draft.referrerCustomerKey.trim().isNotEmpty() && draft.refereeCustomerKey.trim().isNotEmpty())
+        require(draft.referrerCustomerKey != draft.refereeCustomerKey)
+        require(draft.qualifyingOrderId.trim().isNotEmpty())
+        require(draft.evidenceReference.trim().length in 1..500)
+        require(draft.reason.trim().length in 4..500)
+        return JSONObject(rpc("/rest/v1/rpc/admin_record_own_referral_attribution",
+            JSONObject().put("p_request_id", draft.requestId)
+                .put("p_policy_id", draft.policyId)
+                .put("p_referrer_customer_key", draft.referrerCustomerKey.trim())
+                .put("p_referee_customer_key", draft.refereeCustomerKey.trim())
+                .put("p_qualifying_order_id", draft.qualifyingOrderId.trim())
+                .put("p_evidence_reference", draft.evidenceReference.trim())
+                .put("p_reason", draft.reason.trim())))
+    }
+
+    override suspend fun previewReferralLoyalty(policyId: String, customerKey: String): JSONObject {
+        require(runCatching { UUID.fromString(policyId) }.isSuccess)
+        require(customerKey.trim().isNotEmpty() && customerKey.length <= 200)
+        return JSONObject(rpc("/rest/v1/rpc/admin_preview_own_referral_loyalty",
+            JSONObject().put("p_policy_id", policyId)
+                .put("p_customer_key", customerKey.trim())))
     }
 
     private fun map(row: JSONObject): OwnOfferPolicy {
