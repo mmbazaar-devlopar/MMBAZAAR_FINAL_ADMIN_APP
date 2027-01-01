@@ -39,9 +39,10 @@ create table if not exists own_business.courier_service_coverage (
   created_by uuid not null references auth.users(id) on delete restrict,
   updated_by uuid not null references auth.users(id) on delete restrict,
   created_at timestamptz not null default now(),
-  updated_at timestamptz not null default now(),
-  unique(courier_id,lower(district),lower(area),postal_code)
+  updated_at timestamptz not null default now()
 );
+create unique index if not exists own_courier_coverage_identity_uidx
+  on own_business.courier_service_coverage(courier_id,lower(district),lower(area),postal_code);
 create index if not exists own_courier_coverage_lookup_idx
   on own_business.courier_service_coverage(courier_id,status,lower(district),lower(area));
 alter table own_business.courier_service_coverage enable row level security;
