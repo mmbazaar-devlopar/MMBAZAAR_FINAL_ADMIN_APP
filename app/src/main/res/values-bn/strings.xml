@@ -2440,4 +2440,5 @@ SLA: %5$s • Escalation L%6$d • সংস্করণ %7$d
     <string name="own_procurement_ui_grn_inventory_invoice">Ledger Invoice Reference: %1$s</string>
     <string name="own_procurement_ui_grn_inventory_created">Ledger তৈরি: %1$s • Actor: %2$s</string>
     <string name="own_procurement_ui_grn_inspection_note">Inspection নোট: %1$s</string>
+    <string name="own_procurement_ui_po_receipt_missing_inventory_posting">Accepted quantity-এর সঙ্গে কোনো linked inventory ledger entry নেই। Reconciliation প্রয়োজন।</string>
 </resources>
