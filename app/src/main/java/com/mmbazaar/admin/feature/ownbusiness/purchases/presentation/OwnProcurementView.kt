@@ -198,6 +198,29 @@ class OwnProcurementView(
         state.rfqDetail?.let { rfq ->
             val panel = card()
             panel.addView(label(context.getString(R.string.own_procurement_ui_rfq_title, rfq.rfqNumber, procurementStatusLabel(rfq.status)), 15f, INK, true))
+            rfq.quotationAwardSummary?.let { award ->
+                panel.addView(label(context.getString(R.string.own_procurement_ui_award_summary_title), 13f, INK, true), spaced())
+                panel.addView(label(
+                    context.getString(
+                        R.string.own_procurement_ui_award_summary_po,
+                        award.purchaseOrderNumber,
+                        award.vendorNameSnapshot
+                    ), 12f, MUTED
+                ))
+                panel.addView(label(
+                    context.getString(
+                        R.string.own_procurement_ui_award_summary_actor,
+                        award.actorId.ifBlank { context.getString(R.string.own_procurement_ui_status_unknown) },
+                        award.awardedAt.ifBlank { context.getString(R.string.own_procurement_ui_status_unknown) }
+                    ), 12f, MUTED
+                ))
+                panel.addView(label(
+                    context.getString(
+                        R.string.own_procurement_ui_award_summary_vendor_status,
+                        award.vendorStatusAtAward.ifBlank { context.getString(R.string.own_procurement_ui_status_unknown) }
+                    ), 12f, MUTED
+                ))
+            }
             panel.addView(label(context.getString(R.string.own_procurement_ui_invited_vendors), 13f, INK, true))
             rfq.vendors.forEach { vendor ->
                 panel.addView(label("${vendor.legalName} • ${procurementStatusLabel(vendor.responseStatus)}", 12f, MUTED))
