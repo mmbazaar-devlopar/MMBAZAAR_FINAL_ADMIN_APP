@@ -2639,4 +2639,5 @@ SLA: %5$s • Escalation L%6$d • সংস্করণ %7$d
     <string name="own_order_detail_bin_consume_notice">প্রতিটি পণ্যের সম্পূর্ণ reserved quantity নির্দিষ্ট সক্রিয় Bin থেকে release করতে হবে। এই কাজ aggregate stock ও bin ledger একই transaction-এ আপডেট করে।</string>
     <string name="own_order_detail_bin_product_quantity">%1$s • reserved quantity: %2$d</string>
     <string name="own_order_detail_bin_select">Source Bin নির্বাচন করুন</string>
+    <string name="own_order_detail_dispatch_requires_bin_consumption">Dispatch-এর আগে প্রতিটি reserved পণ্যের bin-aware stock consumption সম্পন্ন করুন। Bin history ছাড়া পুরোনো stock consumption হলে manual reconciliation প্রয়োজন।</string>
 </resources>
