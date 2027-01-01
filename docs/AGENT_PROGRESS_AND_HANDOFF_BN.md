@@ -8532,3 +8532,48 @@ Build/test/compile/lint/audit/check/verification/runtime execution নিষি�
 - **Known limitations:** Report is all-time and does not yet offer a selectable reporting window. It reports coverage shipment counts and recorded SLA outcomes, not external market benchmarks or inferred carrier serviceability. Delivery success and SLA rates are null when the relevant sample is zero.
 - **Blockers / approvals:** None for the read-only scorecard. No build, compile, test, lint, audit, check, verification, migration execution, database query, CI/workflow, APK build or runtime operation was performed.
 - **Next single task:** Implement destination-aware courier serviceability for Own order shipment preparation: normalize the order's recorded delivery district/area/postal information, filter active coverage records to explicit matches, and show the saved fee/surcharge/COD/SLA promise before selection. Never fall back to an unconfigured courier or infer remote-area surcharges.
+
+
+## 278. Structured order destination and exact courier serviceability
+
+- **Updated at:** 2027-01-01 (Asia/Dhaka)
+- **Status:** CODE_WRITTEN_NOT_TESTED
+- **Phase/Epic:** Phase B — Own Business only / Delivery & Courier / Destination-aware courier selection.
+- **Blueprint alignment:** Implements Master Blueprint §13.26–§13.27. Courier matching uses explicit structured destination data; free-form address text is never parsed to guess district/area/postal code.
+- **Implemented:**
+  - Added structured Own order destination columns for district, area and postal code, with district required for new manual order intake and optional area/postal refinements.
+  - Added a v2 manual order intake RPC with its own actor-scoped idempotency registry and destination-aware request fingerprint. The legacy manual intake RPC remains unchanged; the v2 wrapper uses an isolated inner idempotency key to prevent cross-version key collisions.
+  - Added a read-only order destination RPC and typed detail mapping for structured destination fields.
+  - Added Bengali/English manual order intake fields for district, area and postal code.
+  - Shipment preparation now filters active courier and coverage options by exact district and every configured area/postal refinement.
+  - Coverage options display delivery fee, remote surcharge, COD fixed/percentage fee and SLA before selection.
+  - Added a database trigger that independently rejects courier shipment preparation unless the selected active coverage exactly matches the order's structured destination. Manual carrier handling remains available for legacy orders without structured destination.
+  - Documented that legacy orders require an explicit destination amendment before courier selection; no parsing or inferred destination fallback is allowed.
+- **Changed files:**
+  - `supabase/migrations/20270101630000_own_order_delivery_destination_and_serviceability.sql`
+  - `app/src/main/java/com/mmbazaar/admin/feature/ownbusiness/orders/domain/OwnOrderContracts.kt`
+  - `app/src/main/java/com/mmbazaar/admin/feature/ownbusiness/orders/presentation/OwnOrderIntakeController.kt`
+  - `app/src/main/java/com/mmbazaar/admin/feature/ownbusiness/orders/presentation/OwnOrderIntakeView.kt`
+  - `app/src/main/java/com/mmbazaar/admin/OwnBusinessWorkspaceActivity.kt`
+  - `app/src/main/java/com/mmbazaar/admin/feature/ownbusiness/orders/data/SupabaseOwnOrderRepository.kt`
+  - `app/src/main/java/com/mmbazaar/admin/feature/ownbusiness/orders/presentation/OwnOrderDetailView.kt`
+  - `app/src/main/res/values/strings.xml`
+  - `app/src/main/res/values-bn/strings.xml`
+  - `docs/MM_BAZAAR_MASTER_BLUEPRINT_BN.md`
+  - `docs/AGENT_PROGRESS_AND_HANDOFF_BN.md`
+- **Commit SHAs:**
+  - Structured destination, v2 intake and shipment coverage guard: `52ca2d56a852455162db96ad9f943870e8c29d55` (final migration revision)
+  - Domain contracts: `312cf83e4e249c708f3810f6225c26c8d73b2b2c`
+  - Intake controller: `aab15c028f06460cb6b331b1cba736e701a6d104`
+  - Intake UI: `19ee9a95e1778ce32f085c9dd7804dea95ed2e42`
+  - Workspace intake wiring: `801e357ad03ecee6d15c091947f2831316e60114`
+  - Supabase destination persistence/read mapping: `16d3e3e3ca9be4e00b602c55006884d712082c77` (followed by validation update `5a1ae45919ac59fdf54c0f519c41fd197302543d`)
+  - Order detail exact coverage filtering: `0dcc0abb20598891221240979d70e9448432a0f1`
+  - Coverage term preview: `ff32b407ab1aebc7dbf8475ed3315396f6058786`
+  - English resources: `7f07a7cb7b002d293ecd8a5931a6a0a052d76321`
+  - Bengali resources: `fb49ae67a6e1a38b50003d7b7012a38aaf329cab`
+  - Master Blueprint: `1d594461e6096a710d7ec3abdab976fb39e19aab`
+  - Progress/handoff: recorded by this update.
+- **Known limitations:** Existing orders created before structured destination fields remain without district/area/postal values and can continue with manual carrier handling. An explicit audited destination-amendment workflow is still required before those legacy orders can use courier coverage matching.
+- **Blockers / approvals:** None for new-order destination capture and serviceability guard. No build, compile, test, lint, audit, check, verification, migration execution, database query, CI/workflow, APK build or runtime operation was performed.
+- **Next single task:** Add an authorized, versioned and append-only audited delivery-destination amendment workflow for legacy Own orders. It must capture district/area/postal corrections without rewriting the original free-form address or item/price snapshots, and enable courier selection only after the new structured destination is saved.
