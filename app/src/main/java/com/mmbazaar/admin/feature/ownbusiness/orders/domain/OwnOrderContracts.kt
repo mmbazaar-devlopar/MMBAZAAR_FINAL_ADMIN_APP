@@ -498,7 +498,10 @@ data class OwnOrderShipmentTrackingEvent(
     val eventLocation: String,
     val description: String,
     val occurredAt: String,
-    val recordedAt: String
+    val recordedAt: String,
+    val packageId: String = "",
+    val packageNumber: Int? = null,
+    val packageLabel: String = ""
 )
 
 data class OwnOrderDeliveryAttempt(
