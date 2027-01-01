@@ -17,9 +17,14 @@ alter table own_business.order_shipment_package_reattempts
  drop constraint if exists order_shipment_package_reattempts_check;
 alter table own_business.order_shipment_package_reattempts
  add constraint own_package_reattempt_lifecycle_evidence_check check(
-   (status='prepared' and pickup_confirmed_at is null and dispatched_at is null and delivered_at is null and returned_at is null)
+   (status='prepared' and pickup_confirmed_at is null and pickup_confirmation_reference is null
+       and pickup_confirmed_by is null and dispatched_at is null and dispatch_reference is null
+       and dispatched_by is null and delivered_at is null and delivery_proof_reference is null
+       and received_by is null and returned_at is null)
    or (status='pickup_confirmed' and pickup_confirmed_at is not null and nullif(btrim(pickup_confirmation_reference),'') is not null
-       and pickup_confirmed_by is not null and dispatched_at is null and delivered_at is null and returned_at is null)
+       and pickup_confirmed_by is not null and dispatched_at is null and dispatch_reference is null
+       and dispatched_by is null and delivered_at is null and delivery_proof_reference is null
+       and received_by is null and returned_at is null)
    or (status='dispatched' and pickup_confirmed_at is not null and dispatched_at is not null
        and nullif(btrim(dispatch_reference),'') is not null and dispatched_by is not null
        and delivered_at is null and returned_at is null)
@@ -188,7 +193,7 @@ begin
  select * into v_reattempt
  from own_business.order_shipment_package_reattempts r
  where r.courier_id=v_courier.id and r.tracking_reference=v_tracking
-   and r.status in ('pickup_confirmed','dispatched','delivered','returned_to_origin')
+   and r.status in ('prepared','pickup_confirmed','dispatched','delivered','returned_to_origin')
  order by r.created_at desc,r.id desc limit 1;
  if found then
    v_reattempt_id:=v_reattempt.id;
