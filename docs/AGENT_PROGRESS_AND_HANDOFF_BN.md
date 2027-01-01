@@ -10339,3 +10339,28 @@ Build/test/compile/lint/audit/check/verification/runtime execution নিষি�
 - **Blockers / approvals:** None. No stock movement, allocation, adjustment, reservation, valuation or warehouse/bin policy was changed.
 - **Next agent task:** Localize Own Warehouse and Warehouse Location screens into default English and Bengali resources. Preserve warehouse/location ownership, active-state constraints, hierarchy, stock attribution, and all permission/route contracts. Do not run build/test/check/audit/verification.
 - **Validation:** CODE ONLY. No build, compile, test, lint, static analysis, audit, verification, migration execution or runtime operation was run.
+
+
+## 83. Own Warehouse and Warehouse Location localization completion
+
+- **Updated at:** 2027-01-02 06:15 +06:00
+- **Status:** CODE_WRITTEN_NOT_TESTED
+- **Epic / Feature:** E05 Own Inventory → Warehouse & Location Hierarchy
+- **Implemented:**
+  - Migrated the final hard-coded Own Warehouse brand header to default English and Bengali resources.
+  - Warehouse Location screen already uses resource-backed headings, location-type labels, parent selection, form validation, status, history, and actions; no duplicate copy changes were needed there.
+  - Preserved warehouse and location hierarchy, active/archive transitions, parent-type constraints, bin stock route, and server-owned warehouse/location state.
+- **Changed files:**
+  - app/src/main/java/com/mmbazaar/admin/feature/ownbusiness/warehouses/presentation/OwnWarehouseView.kt
+  - app/src/main/res/values/strings.xml
+  - app/src/main/res/values-bn/strings.xml
+  - docs/AGENT_PROGRESS_AND_HANDOFF_BN.md
+- **Commit SHAs:**
+  - Warehouse UI: b123e5a5da44319f53437598a9def507306f9944
+  - English resource: c8d59d4bc39d59f12ea0c4d27d88f1b587cb7d2a
+  - Bengali resource: 5c366ee13cac630077c03f7978c98e20491db091
+  - Progress handoff: pending
+- **Remaining work:** Own Product Catalogue, Product Variant, PIM, media, procurement/purchase, orders, customers, delivery, marketing and reports screens still need localization.
+- **Blockers / approvals:** None. No warehouse hierarchy, bin placement, stock ownership or archival policy changed.
+- **Next agent task:** Localize Own Product Catalogue and Product Variant screens. Migrate remaining hard-coded UI copy and known product lifecycle/status labels into default English and Bengali resources. Preserve SKU/product identity, attribute/variant constraints, product status transitions, media ownership and all permission contracts. Do not run build/test/check/audit/verification.
+- **Validation:** CODE ONLY. No build, compile, test, lint, static analysis, audit, verification, migration execution or runtime operation was run.
