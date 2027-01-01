@@ -32,6 +32,9 @@ class OwnOrderIntakeView(
             customerName: String,
             phone: String,
             address: String,
+            deliveryDistrict: String,
+            deliveryArea: String,
+            deliveryPostalCode: String,
             notes: String,
             paymentMethod: String
         )
@@ -53,6 +56,9 @@ class OwnOrderIntakeView(
     private val customerName = input(context.getString(R.string.own_order_intake_customer_name), InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_FLAG_CAP_WORDS)
     private val phone = input(context.getString(R.string.own_order_intake_phone), InputType.TYPE_CLASS_PHONE)
     private val address = input(context.getString(R.string.own_order_intake_address), InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_FLAG_MULTI_LINE)
+    private val deliveryDistrict = input(context.getString(R.string.own_order_intake_delivery_district), InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_FLAG_CAP_WORDS)
+    private val deliveryArea = input(context.getString(R.string.own_order_intake_delivery_area), InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_FLAG_CAP_WORDS)
+    private val deliveryPostalCode = input(context.getString(R.string.own_order_intake_delivery_postal_code), InputType.TYPE_CLASS_TEXT)
     private val notes = input(context.getString(R.string.own_order_intake_notes), InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_FLAG_MULTI_LINE)
     private val paymentSpinner = Spinner(context)
     private val addLineButton = button(context.getString(R.string.own_order_intake_add_line)) { addSelectedLine() }
@@ -73,6 +79,9 @@ class OwnOrderIntakeView(
         field(context.getString(R.string.own_order_intake_customer_name), customerName)
         field(context.getString(R.string.own_order_intake_phone), phone)
         field(context.getString(R.string.own_order_intake_address), address)
+        field(context.getString(R.string.own_order_intake_delivery_district), deliveryDistrict)
+        field(context.getString(R.string.own_order_intake_delivery_area), deliveryArea)
+        field(context.getString(R.string.own_order_intake_delivery_postal_code), deliveryPostalCode)
         field(context.getString(R.string.own_order_intake_notes), notes)
         section(context.getString(R.string.own_order_intake_products_section))
         content.addView(text(context.getString(R.string.own_order_intake_product_label), 12f, MUTED, true), spaced())
@@ -159,7 +168,7 @@ class OwnOrderIntakeView(
         }.orEmpty()
         result.visibility = if (result.text.isBlank()) View.GONE else View.VISIBLE
         val locked = state.submitting || state.result != null
-        listOf(customerName, phone, address, notes).forEach { it.isEnabled = !locked }
+        listOf(customerName, phone, address, deliveryDistrict, deliveryArea, deliveryPostalCode, notes).forEach { it.isEnabled = !locked }
         paymentSpinner.isEnabled = !locked
         submitButton.isEnabled = !locked && !state.productsLoading && state.products.isNotEmpty()
         submitButton.text = when {
@@ -182,6 +191,9 @@ class OwnOrderIntakeView(
             customerName.text?.toString().orEmpty(),
             phone.text?.toString().orEmpty(),
             address.text?.toString().orEmpty(),
+            deliveryDistrict.text?.toString().orEmpty(),
+            deliveryArea.text?.toString().orEmpty(),
+            deliveryPostalCode.text?.toString().orEmpty(),
             notes.text?.toString().orEmpty(),
             paymentSpinner.selectedItem?.toString().orEmpty()
         )
