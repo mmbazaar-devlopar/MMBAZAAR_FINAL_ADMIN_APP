@@ -776,6 +776,7 @@ class OwnBusinessWorkspaceActivity : ScopedPreferencesActivity() {
             override fun openPayable(id: String) = procurementController.loadSupplierPayableDetail(id)
             override fun recordPayablePayment(input: com.mmbazaar.admin.feature.ownbusiness.purchases.domain.OwnSupplierPayablePaymentInput) =
                 procurementController.recordSupplierPayablePayment(input)
+            override fun loadMorePayableEvents() = procurementController.loadMoreSupplierPayableEvents()
             override fun backToPurchases() = showPurchases()
         })
         procurementView = view
