@@ -1,0 +1,183 @@
+package com.mmbazaar.admin.feature.ownbusiness.marketing.presentation
+
+import android.app.AlertDialog
+import android.content.Context
+import android.graphics.Color
+import android.view.View
+import android.widget.ArrayAdapter
+import android.widget.Button
+import android.widget.EditText
+import android.widget.LinearLayout
+import android.widget.Spinner
+import android.widget.TextView
+import org.json.JSONObject
+
+class OwnOfferPolicyView(context: Context, private val actions: Actions) : LinearLayout(context) {
+    interface Actions {
+        fun reload()
+        fun filter(kind: String)
+        fun search(query: String)
+        fun open(id: String)
+        fun save(id: String?, version: Long?, kind: String, name: String, code: String?, policy: JSONObject, reason: String)
+        fun transition(action: String, reason: String)
+        fun clearSelection()
+    }
+
+    private val list = LinearLayout(context).apply { orientation = VERTICAL }
+    private val detail = LinearLayout(context).apply { orientation = VERTICAL }
+    private val status = TextView(context)
+    private val error = TextView(context).apply { setTextColor(Color.rgb(180, 45, 45)) }
+    private val notice = TextView(context).apply { setTextColor(Color.rgb(40, 120, 80)) }
+    private val kindFilter = Spinner(context).apply {
+        adapter = ArrayAdapter(context, android.R.layout.simple_spinner_dropdown_item,
+            listOf("all", "coupon", "referral", "loyalty"))
+    }
+    private val search = EditText(context).apply { hint = "Search policy name or code"; singleLine = true }
+
+    init {
+        orientation = VERTICAL
+        setPadding(0, dp(18), 0, dp(12))
+        addView(TextView(context).apply {
+            text = "Coupon, Referral & Loyalty Policies"
+            textSize = 18f
+            setTextColor(Color.rgb(32, 38, 45))
+            setPadding(0, dp(8), 0, dp(8))
+        })
+        addView(TextView(context).apply {
+            text = "Own Business only. Approved rules remain configuration records; this module does not issue coupons, apply discounts or post rewards."
+            textSize = 12f
+            setTextColor(Color.DKGRAY)
+        })
+        addView(kindFilter, params())
+        addView(search, params())
+        addView(button("Refresh policies") { actions.reload() }, params())
+        addView(button("Create policy") { showEditor(null) }, params())
+        addView(status, params())
+        addView(error, params())
+        addView(notice, params())
+        addView(list, params())
+        addView(detail, params())
+        kindFilter.onItemSelectedListener = object : android.widget.AdapterView.OnItemSelectedListener {
+            override fun onNothingSelected(parent: android.widget.AdapterView<*>?) = Unit
+            override fun onItemSelected(parent: android.widget.AdapterView<*>?, view: View?, position: Int, id: Long) {
+                actions.filter(kindFilter.selectedItem?.toString() ?: "all")
+            }
+        }
+        search.addTextChangedListener(object : android.text.TextWatcher {
+            override fun beforeTextChanged(s: CharSequence?, start: Int, count: Int, after: Int) = Unit
+            override fun onTextChanged(s: CharSequence?, start: Int, before: Int, count: Int) {
+                actions.search(s?.toString().orEmpty())
+            }
+            override fun afterTextChanged(s: android.text.Editable?) = Unit
+        })
+    }
+
+    fun render(state: OwnOfferPolicyState) {
+        status.text = if (state.loading) "Loading…" else "Showing ${state.policies.size} of ${state.totalCount} policies"
+        error.text = state.error.orEmpty()
+        notice.text = state.notice.orEmpty()
+        list.removeAllViews()
+        state.policies.forEach { policy ->
+            val card = LinearLayout(context).apply {
+                orientation = VERTICAL
+                setPadding(dp(12), dp(10), dp(12), dp(10))
+                setBackgroundColor(Color.rgb(246, 247, 248))
+            }
+            card.addView(label(policy.name, 15f, true), params())
+            card.addView(label(policy.kind.uppercase() + " • " + policy.status.uppercase() +
+                " • v" + policy.version + if (policy.code.isNotBlank()) " • " + policy.code else "", 11f), params())
+            card.addView(button("Open policy") { actions.open(policy.id) }, params())
+            list.addView(card, params())
+        }
+        detail.removeAllViews()
+        state.selected?.let { policy ->
+            val card = LinearLayout(context).apply {
+                orientation = VERTICAL
+                setPadding(dp(12), dp(12), dp(12), dp(12))
+                setBackgroundColor(Color.rgb(249, 249, 247))
+            }
+            card.addView(label(policy.name, 17f, true), params())
+            card.addView(label("${policy.kind.uppercase()} • ${policy.status.uppercase()} • version ${policy.version}", 12f), params())
+            if (policy.code.isNotBlank()) card.addView(label("Code: ${policy.code}", 12f), params())
+            card.addView(label("Policy configuration", 12f, true), params())
+            card.addView(label(policy.policy.toString(2), 11f), params())
+            card.addView(label("Created by: ${policy.createdBy} • Updated by: ${policy.updatedBy}", 10f), params())
+            if (policy.approvedBy.isNotBlank()) card.addView(label("Approved by: ${policy.approvedBy}", 10f), params())
+            if (policy.events.isNotEmpty()) {
+                card.addView(label("Immutable history", 13f, true), params())
+                policy.events.forEach { event ->
+                    card.addView(label("${event.eventType}: ${event.fromStatus} → ${event.toStatus} • ${event.reason}", 10f), params())
+                }
+            }
+            if (!state.saving) {
+                if (policy.status == "draft" || policy.status == "rejected") {
+                    card.addView(button("Edit draft") { showEditor(policy) }, params())
+                    card.addView(button("Submit for approval") { askReason("submit") }, params())
+                }
+                if (policy.status == "in_review" && state.canApprove) {
+                    card.addView(button("Approve policy") { askReason("approve") }, params())
+                    card.addView(button("Reject policy") { askReason("reject") }, params())
+                }
+                if (policy.status in setOf("draft", "rejected", "approved")) {
+                    card.addView(button("Archive policy") { askReason("archive") }, params())
+                }
+            }
+            card.addView(button("Close detail") { actions.clearSelection() }, params())
+            detail.addView(card, params())
+        }
+    }
+
+    private fun showEditor(existing: com.mmbazaar.admin.feature.ownbusiness.marketing.domain.OwnOfferPolicy?) {
+        val panel = LinearLayout(context).apply { orientation = VERTICAL; setPadding(dp(8), dp(4), dp(8), dp(4)) }
+        fun field(hintText: String, value: String = "", multiline: Boolean = false) = EditText(context).apply {
+            hint = hintText
+            setText(value)
+            if (multiline) { minLines = 8; gravity = android.view.Gravity.TOP } else singleLine = true
+        }
+        val kind = Spinner(context).apply {
+            adapter = ArrayAdapter(context, android.R.layout.simple_spinner_dropdown_item, listOf("coupon", "referral", "loyalty"))
+            if (existing != null) setSelection(listOf("coupon", "referral", "loyalty").indexOf(existing.kind).coerceAtLeast(0))
+        }
+        val name = field("Policy name", existing?.name.orEmpty())
+        val code = field("Coupon code (coupon only)", existing?.code.orEmpty())
+        val template = when (existing?.kind ?: "coupon") {
+            "referral" -> """{"max_referrals_per_referrer":10,"referrer_reward_amount":0,"referee_reward_amount":0,"block_self_referral":true,"require_verified_contacts":true,"qualifying_order_required":true}"""
+            "loyalty" -> """{"earn_basis":"net_merchandise_amount","points_per_currency_unit":1,"max_redemption_percent":20,"minimum_redemption_points":100,"points_expiry_days":365}"""
+            else -> """{"discount_type":"percentage","discount_value":10,"max_discount_amount":100,"budget_amount":10000,"max_uses_per_customer":1,"max_uses_total":100,"stacking_policy":"none","allowed_channels":["website"],"eligible_customer_group":"all","minimum_order_amount":0}"""
+        }
+        val policy = field("Policy JSON (bounded caps and anti-abuse rules)", existing?.policy?.toString(2) ?: template, true)
+        listOf(name, code, policy).forEach { panel.addView(it, params()) }
+        AlertDialog.Builder(context).setTitle(if (existing == null) "New promotion policy" else "Edit policy draft")
+            .setView(panel).setNegativeButton("Cancel", null)
+            .setPositiveButton("Save draft") { _, _ ->
+                val parsed = runCatching { JSONObject(policy.text.toString()) }.getOrNull()
+                if (name.text.toString().trim().length !in 3..120 || parsed == null) {
+                    android.widget.Toast.makeText(context, "Enter a policy name and valid JSON object.", android.widget.Toast.LENGTH_LONG).show()
+                    return@setPositiveButton
+                }
+                val kindValue = kind.selectedItem.toString()
+                val reasonInput = field("Reason for creating/updating this policy")
+                AlertDialog.Builder(context).setTitle("Change reason").setView(reasonInput)
+                    .setNegativeButton("Cancel", null)
+                    .setPositiveButton("Save") { _, _ ->
+                        actions.save(existing?.id, existing?.version, kindValue, name.text.toString(),
+                            code.text.toString().takeIf { kindValue == "coupon" }, parsed, reasonInput.text.toString())
+                    }.show()
+            }.show()
+    }
+
+    private fun askReason(action: String) {
+        val input = EditText(context).apply { hint = "Reason for $action"; minLines = 2 }
+        AlertDialog.Builder(context).setTitle(action.replaceFirstChar { it.uppercase() })
+            .setView(input).setNegativeButton("Cancel", null)
+            .setPositiveButton("Continue") { _, _ -> actions.transition(action, input.text.toString()) }.show()
+    }
+
+    private fun label(value: String, size: Float, bold: Boolean = false) = TextView(context).apply {
+        text = value; textSize = size; setTextColor(Color.rgb(45, 50, 55))
+        if (bold) setTypeface(typeface, android.graphics.Typeface.BOLD)
+    }
+    private fun button(title: String, action: () -> Unit) = Button(context).apply { text = title; setOnClickListener { action() } }
+    private fun params() = LayoutParams(LayoutParams.MATCH_PARENT, LayoutParams.WRAP_CONTENT).apply { bottomMargin = dp(7) }
+    private fun dp(value: Int) = (value * resources.displayMetrics.density).toInt()
+}
