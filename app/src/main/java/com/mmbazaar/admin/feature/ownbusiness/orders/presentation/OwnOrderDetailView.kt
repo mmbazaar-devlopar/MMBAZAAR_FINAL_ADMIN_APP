@@ -484,7 +484,7 @@ class OwnOrderDetailView(
                                 }.apply { isEnabled = !shipmentBusy }, spaced())
                             }
                             if (reattempt.status in setOf("pickup_confirmed", "dispatched")) {
-                                content.addView(button(context.getString(R.string.own_order_detail_package_rto_reattempt_tracking)) {
+                                content.addView(button(context.getString(R.string.own_order_detail_package_rto_reattempt_tracking_update)) {
                                     requestPackageRtoReattemptTrackingEvent(reattempt)
                                 }.apply { isEnabled = !shipmentBusy }, spaced())
                             }
@@ -1539,7 +1539,7 @@ class OwnOrderDetailView(
             minLines = 2
         }
         listOf(eventType, location, description).forEach { panel.addView(it) }
-        AlertDialog.Builder(context).setTitle(R.string.own_order_detail_package_rto_reattempt_tracking)
+        AlertDialog.Builder(context).setTitle(R.string.own_order_detail_package_rto_reattempt_tracking_update)
             .setView(panel).setNegativeButton(R.string.common_cancel, null)
             .setPositiveButton(R.string.common_save) { _, _ ->
                 val descriptionValue = description.text.toString().trim()
