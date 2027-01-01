@@ -359,6 +359,21 @@ class SupabaseOwnProcurementRepository(
                 ))
             }
         }
+        val awardSummaryJson = row.optJSONObject("quotation_award_summary")
+        val awardSummary = awardSummaryJson?.let { summary ->
+            val quotationId = summary.optString("quotation_id").trim()
+            val purchaseOrderId = summary.optString("purchase_order_id").trim()
+            if (quotationId.isBlank() || purchaseOrderId.isBlank()) null else OwnQuotationAwardSummary(
+                quotationId = quotationId,
+                purchaseOrderId = purchaseOrderId,
+                purchaseOrderNumber = summary.optString("purchase_order_no"),
+                vendorId = summary.optString("vendor_id"),
+                vendorNameSnapshot = summary.optString("vendor_name_snapshot"),
+                vendorStatusAtAward = summary.optString("vendor_status_at_award"),
+                actorId = summary.optString("actor_id"),
+                awardedAt = summary.optString("awarded_at")
+            )
+        }
         val itemRows = row.optJSONArray("items") ?: JSONArray()
         val items = buildList {
             for (i in 0 until itemRows.length()) {
@@ -374,7 +389,8 @@ class SupabaseOwnProcurementRepository(
         return OwnPurchaseRfqDetail(
             id = row.optString("id"), rfqNumber = row.optString("rfq_no"),
             requisitionId = row.optString("requisition_id"), status = row.optString("status"),
-            vendors = vendors, items = items, quotationAwardContexts = awardContexts
+            vendors = vendors, items = items, quotationAwardContexts = awardContexts,
+            quotationAwardSummary = awardSummary
         )
     }
 
