@@ -1447,6 +1447,45 @@ class SupabaseOwnOrderRepository(
                 val packageId = row.optString("package_id").trim()
                 val reattemptId = row.optString("reattempt_id").trim()
                 if (packageId.isBlank() || reattemptId.isBlank()) continue
+                val attemptRows = row.optJSONArray("attempts") ?: JSONArray()
+                val attempts = buildList {
+                    for (attemptIndex in 0 until attemptRows.length()) {
+                        val attempt = attemptRows.optJSONObject(attemptIndex) ?: continue
+                        val attemptId = attempt.optString("attempt_id").trim()
+                        if (attemptId.isBlank()) continue
+                        add(com.mmbazaar.admin.feature.ownbusiness.orders.domain.OwnPackageRtoReattemptAttempt(
+                            attemptId = attemptId,
+                            attemptNumber = attempt.optInt("attempt_number"),
+                            outcome = attempt.optString("outcome"),
+                            recipientName = attempt.optString("recipient_name"),
+                            receiverPhone = attempt.optString("receiver_phone"),
+                            evidenceReference = attempt.optString("evidence_reference"),
+                            note = attempt.optString("note"),
+                            reason = attempt.optString("reason"),
+                            attemptedAt = attempt.optString("attempted_at")
+                        ))
+                    }
+                }
+                val trackingEventRows = row.optJSONArray("tracking_events") ?: JSONArray()
+                val trackingEvents = buildList {
+                    for (eventIndex in 0 until trackingEventRows.length()) {
+                        val event = trackingEventRows.optJSONObject(eventIndex) ?: continue
+                        val eventId = event.optString("event_id").trim()
+                        if (eventId.isBlank()) continue
+                        add(com.mmbazaar.admin.feature.ownbusiness.orders.domain.OwnOrderShipmentTrackingEvent(
+                            eventId = eventId,
+                            source = event.optString("source"),
+                            providerEventId = event.optString("provider_event_id"),
+                            eventType = event.optString("event_type"),
+                            eventLocation = event.optString("event_location"),
+                            description = event.optString("description"),
+                            occurredAt = event.optString("occurred_at"),
+                            recordedAt = event.optString("recorded_at"),
+                            packageId = row.optString("package_id"),
+                            packageReattemptId = reattemptId
+                        ))
+                    }
+                }
                 val item = com.mmbazaar.admin.feature.ownbusiness.orders.domain.OwnPackageRtoReattempt(
                     reattemptId = reattemptId,
                     manifestId = row.optString("manifest_id"),
@@ -1458,7 +1497,15 @@ class SupabaseOwnOrderRepository(
                     reason = row.optString("reason"),
                     createdAt = row.optString("created_at"),
                     pickupConfirmedAt = row.optString("pickup_confirmed_at").takeIf { it != "null" }.orEmpty(),
-                    pickupConfirmationReference = row.optString("pickup_confirmation_reference").takeIf { it != "null" }.orEmpty()
+                    pickupConfirmationReference = row.optString("pickup_confirmation_reference").takeIf { it != "null" }.orEmpty(),
+                    dispatchedAt = row.optString("dispatched_at").takeIf { it != "null" }.orEmpty(),
+                    dispatchReference = row.optString("dispatch_reference").takeIf { it != "null" }.orEmpty(),
+                    deliveredAt = row.optString("delivered_at").takeIf { it != "null" }.orEmpty(),
+                    deliveryProofReference = row.optString("delivery_proof_reference").takeIf { it != "null" }.orEmpty(),
+                    receivedBy = row.optString("received_by").takeIf { it != "null" }.orEmpty(),
+                    returnedAt = row.optString("returned_at").takeIf { it != "null" }.orEmpty(),
+                    attempts = attempts,
+                    trackingEvents = trackingEvents
                 )
                 put(packageId, get(packageId).orEmpty() + item)
             }
@@ -1555,7 +1602,8 @@ class SupabaseOwnOrderRepository(
                         recordedAt = row.optString("recorded_at"),
                         packageId = row.optString("package_id").takeIf { it != "null" }.orEmpty(),
                         packageNumber = row.optInt("package_number").takeIf { !row.isNull("package_number") },
-                        packageLabel = row.optString("package_label").takeIf { it != "null" }.orEmpty()
+                        packageLabel = row.optString("package_label").takeIf { it != "null" }.orEmpty(),
+                        packageReattemptId = row.optString("package_reattempt_id").takeIf { it != "null" }.orEmpty()
                     )
                 )
             }
@@ -1659,6 +1707,106 @@ class SupabaseOwnOrderRepository(
         )
         if (response.statusCode !in 200..299) throw SupabaseHttpException(response.statusCode)
         return JSONObject(response.body).optString("reattempt_id")
+    }
+
+    override suspend fun recordOwnPackageRtoReattemptTrackingEvent(
+        orderId: String,
+        reattemptId: String,
+        expectedVersion: Long,
+        eventType: String,
+        eventLocation: String,
+        description: String,
+        occurredAt: String
+    ): OwnOrderShipmentSnapshot {
+        require(orderId.isNotBlank() && reattemptId.isNotBlank() && expectedVersion > 0L)
+        require(eventType in setOf(
+            "label_created", "pickup_scheduled", "picked_up", "in_transit", "out_for_delivery",
+            "delivery_failed", "delivery_exception", "delivered", "returned_to_origin", "other"
+        ))
+        require(eventLocation.length <= 180 && description.trim().length in 1..2000 && occurredAt.isNotBlank())
+        val response = gateway.executeAuthenticated(
+            AuthenticatedSupabaseRequest(
+                method = "POST",
+                pathAndQuery = "/rest/v1/rpc/admin_record_own_package_reattempt_tracking_event",
+                body = JSONObject()
+                    .put("p_request_id", java.util.UUID.randomUUID().toString())
+                    .put("p_order_id", orderId)
+                    .put("p_reattempt_id", reattemptId)
+                    .put("p_expected_version", expectedVersion)
+                    .put("p_event_type", eventType)
+                    .put("p_event_location", eventLocation.trim())
+                    .put("p_description", description.trim())
+                    .put("p_occurred_at", occurredAt.trim())
+                    .toString()
+            )
+        )
+        if (response.statusCode !in 200..299) throw SupabaseHttpException(response.statusCode)
+        return fetchOrderShipment(orderId)
+    }
+
+    override suspend fun dispatchOwnPackageRtoReattempt(
+        orderId: String,
+        reattemptId: String,
+        expectedVersion: Long,
+        dispatchReference: String,
+        reason: String
+    ): OwnOrderShipmentSnapshot {
+        require(orderId.isNotBlank() && reattemptId.isNotBlank() && expectedVersion > 0L)
+        require(dispatchReference.trim().length in 1..200 && reason.trim().length in 3..2000)
+        val response = gateway.executeAuthenticated(
+            AuthenticatedSupabaseRequest(
+                method = "POST",
+                pathAndQuery = "/rest/v1/rpc/admin_dispatch_own_package_rto_reattempt",
+                body = JSONObject()
+                    .put("p_request_id", java.util.UUID.randomUUID().toString())
+                    .put("p_order_id", orderId)
+                    .put("p_reattempt_id", reattemptId)
+                    .put("p_expected_version", expectedVersion)
+                    .put("p_dispatch_reference", dispatchReference.trim())
+                    .put("p_reason", reason.trim())
+                    .toString()
+            )
+        )
+        if (response.statusCode !in 200..299) throw SupabaseHttpException(response.statusCode)
+        return fetchOrderShipment(orderId)
+    }
+
+    override suspend fun recordOwnPackageRtoReattemptAttempt(
+        orderId: String,
+        reattemptId: String,
+        expectedVersion: Long,
+        outcome: String,
+        recipientName: String,
+        receiverPhone: String,
+        evidenceReference: String,
+        note: String,
+        reason: String
+    ): OwnOrderShipmentSnapshot {
+        require(orderId.isNotBlank() && reattemptId.isNotBlank() && expectedVersion > 0L)
+        require(outcome in setOf("delivered", "failed", "recipient_unavailable", "address_issue", "refused", "return_to_origin"))
+        require(recipientName.length <= 160 && receiverPhone.length <= 80 && evidenceReference.length <= 500)
+        require(note.length <= 2000 && reason.trim().length in 1..2000)
+        require(outcome != "delivered" || recipientName.isNotBlank() && evidenceReference.isNotBlank())
+        val response = gateway.executeAuthenticated(
+            AuthenticatedSupabaseRequest(
+                method = "POST",
+                pathAndQuery = "/rest/v1/rpc/admin_record_own_package_rto_reattempt_attempt",
+                body = JSONObject()
+                    .put("p_request_id", java.util.UUID.randomUUID().toString())
+                    .put("p_order_id", orderId)
+                    .put("p_reattempt_id", reattemptId)
+                    .put("p_expected_version", expectedVersion)
+                    .put("p_outcome", outcome)
+                    .put("p_recipient_name", recipientName.trim())
+                    .put("p_receiver_phone", receiverPhone.trim())
+                    .put("p_evidence_reference", evidenceReference.trim())
+                    .put("p_note", note.trim())
+                    .put("p_reason", reason.trim())
+                    .toString()
+            )
+        )
+        if (response.statusCode !in 200..299) throw SupabaseHttpException(response.statusCode)
+        return fetchOrderShipment(orderId)
     }
 
     override suspend fun setOwnOrderPackageContents(
