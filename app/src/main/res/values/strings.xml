@@ -2704,4 +2704,5 @@ Actor: %4$s</string>
     <string name="own_courier_cancel">Cancel</string>
     <string name="own_courier_save">Save</string>
     <string name="own_courier_confirm">Confirm</string>
+    <string name="route.own.couriers">Courier directory</string>
 </resources>
