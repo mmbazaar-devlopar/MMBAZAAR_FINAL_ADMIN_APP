@@ -8825,3 +8825,48 @@ Build/test/compile/lint/audit/check/verification/runtime execution নিষি�
 - **Known limitations:** Package-level tracking is evidence-only. Package-specific delivery attempts, proof-of-delivery, partial delivered/RTO aggregation and order-level lifecycle reconciliation are not implemented in this batch.
 - **Blockers / approvals:** None for package tracking evidence. No build, compile, test, lint, audit, check, verification, migration execution, database query, CI/workflow, APK build or runtime operation was performed.
 - **Next single task:** Implement package-level delivery attempts and proof-of-delivery with optimistic package versions. Aggregate the order to Delivered only when all packages are delivered; keep partial package outcomes explicit and prevent duplicate stock consumption or duplicate revenue/collection posting.
+
+
+## 284. Package-level delivery attempts and partial reconciliation
+
+- **Updated at:** 2027-01-01 (Asia/Dhaka)
+- **Status:** CODE_WRITTEN_NOT_TESTED
+- **Phase/Epic:** Phase B — Own Business only / Delivery & Courier / Package proof and partial delivery.
+- **Blueprint alignment:** Implements Master Blueprint §13.39–§13.40. Package delivery proof is captured independently; order-level Delivered is reached only when every package has proof.
+- **Implemented:**
+  - Added immutable package delivery attempt records with per-package attempt number, outcome, recipient, receiver phone, evidence reference, note, reason, actor and timestamp.
+  - Added request UUID idempotency and optimistic checks for order lifecycle, shipment and package versions.
+  - Delivered outcomes require recipient and proof reference; failed, unavailable, address issue, refused and return-to-origin outcomes retain their own attempt record.
+  - Added package aggregation: all packages delivered transitions shipment/order to Delivered; one or more delivered with outstanding/returned packages transitions to Partially Delivered; all packages returned transitions to Returned to Origin.
+  - Added partial and returned-to-origin states to the canonical lifecycle transition contract and shipment status constraint.
+  - Prevented manual lifecycle UI transitions from bypassing package delivery proof.
+  - Added package attempt history to package read model, per-package attempt dialog and progress summary in order detail.
+  - Package-level attempts do not consume stock or post revenue/collections. Existing order-level stock consumption remains a single shipment/order operation.
+- **Changed files:**
+  - `supabase/migrations/20270101690000_own_package_delivery_attempts_and_partial_reconciliation.sql`
+  - `app/src/main/java/com/mmbazaar/admin/feature/ownbusiness/orders/domain/OwnOrderContracts.kt`
+  - `app/src/main/java/com/mmbazaar/admin/feature/ownbusiness/orders/data/SupabaseOwnOrderRepository.kt`
+  - `app/src/main/java/com/mmbazaar/admin/feature/ownbusiness/orders/presentation/OwnOrdersController.kt`
+  - `app/src/main/java/com/mmbazaar/admin/feature/ownbusiness/orders/presentation/OwnOrderDetailView.kt`
+  - `app/src/main/java/com/mmbazaar/admin/feature/ownbusiness/orders/presentation/OwnOrdersView.kt`
+  - `app/src/main/java/com/mmbazaar/admin/OwnBusinessWorkspaceActivity.kt`
+  - `app/src/main/res/values/strings.xml`
+  - `app/src/main/res/values-bn/strings.xml`
+  - `docs/MM_BAZAAR_MASTER_BLUEPRINT_BN.md`
+  - `docs/AGENT_PROGRESS_AND_HANDOFF_BN.md`
+- **Commit SHAs:**
+  - Package delivery attempt schema/RPC/lifecycle aggregate: `19c975e10b576805be99b07fd82a58c34b4dfa8d` (final migration revision)
+  - Package attempt UI: `66e16328438384323b524c544f5735bd0f4bb765`
+  - Workspace package attempt wiring: `81643651279c116b5f8e028da44b205991aa8166`
+  - Package status UI gating: `f8f96ced9e5a9a491afe035dc4cc259a3f244e89`
+  - Order-level delivery bypass prevention and partial/RTO status labels: `c779ea7856b0fa20da16e611da69dd9ad290b951`
+  - Order package progress summary: `2b8371ab3ed9d46a08dbee3d2d0bb61574684edc`
+  - English package attempt resources: `330a5b0dd1e0d1d936d6c931924cc408d09ae7fb`
+  - Bengali package attempt resources: `36635f34014ecf226ff996537bc0610db614d851`
+  - English status/progress resources: `01823f130e691241cf3e07fd4d6898cdf1268138` and `c95129bda9c4c2a8def5de18dee37f2c1b9e80d3`
+  - Bengali status/progress resources: `36361a5f1addaa55717fbb9646c2fb43e4d34058` and `5efceca67cdc13859e394932a05da3292ead12d0`
+  - Master Blueprint: `253da7856daed32413018a084614abbe4acf0b85`
+  - Progress/handoff: recorded by this update.
+- **Known limitations:** Mixed terminal outcomes (some packages delivered, others returned) remain explicitly Partially Delivered with package-level delivered/RTO counts; a separate partial-return/refund reconciliation workflow is still required. Package RTO reattempt/reopen is not provided; the package attempt history remains immutable.
+- **Blockers / approvals:** None for package proof capture and aggregate status. No build, compile, test, lint, audit, check, verification, migration execution, database query, CI/workflow, APK build or runtime operation was performed.
+- **Next single task:** Implement package RTO reattempt and partial-return/refund reconciliation so returned packages can enter the existing Own customer return/QC/refund workflow without re-opening delivered packages or duplicating order/payment/stock ledgers.
