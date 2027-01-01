@@ -8,3 +8,7 @@ verify_jwt = false
 
 [functions.own-reports-export-download]
 verify_jwt = true
+
+# Courier webhook requests are authenticated by a per-courier HMAC secret in the Edge Function.
+[functions.own-courier-tracking-webhook]
+verify_jwt = false
