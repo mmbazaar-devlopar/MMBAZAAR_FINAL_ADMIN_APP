@@ -2836,4 +2836,5 @@ Actor: %4$s</string>
 
     <string name="own_orders_ui_status_partially_delivered">Partially delivered</string>
     <string name="own_orders_ui_status_returned_to_origin">Returned to origin</string>
+    <string name="own_order_detail_package_progress">Packages: %1$d delivered • %2$d returned • %3$d in progress • %4$d total</string>
 </resources>
