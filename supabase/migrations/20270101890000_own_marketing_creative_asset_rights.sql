@@ -23,6 +23,9 @@ create table if not exists own_business.marketing_creative_assets (
  created_at timestamptz not null default now(),
  updated_at timestamptz not null default now(),
  approved_at timestamptz,
+ submitted_by uuid references auth.users(id) on delete restrict,
+ submitted_at timestamptz,
+ check((status='in_review' and submitted_by is not null and submitted_at is not null) or status<>'in_review'),
  check((asset_type='copy' and media_asset_id is null and length(btrim(content_text)) between 20 and 8000)
    or (asset_type in ('image','video','document') and media_asset_id is not null and content_text='')),
  check(usage_rights in ('owned','unknown') or nullif(btrim(coalesce(rights_reference,'')),'') is not null)
@@ -194,7 +197,8 @@ begin
      media_asset_id=p_media_asset_id,source_name=v_source_name,source_url=v_source_url,
      usage_rights=v_usage_rights,rights_reference=v_rights_reference,
      rights_expires_at=v_rights_expires_at,permitted_channels=v_channels,alt_text=v_alt_text,
-     status='draft',version=v_version,updated_by=auth.uid(),updated_at=now()
+     status='draft',version=v_version,submitted_by=null,submitted_at=null,
+     updated_by=auth.uid(),updated_at=now()
    where id=p_creative_id;
  end if;
  select * into v_row from own_business.marketing_creative_assets where id=v_id;
@@ -234,7 +238,8 @@ begin
    v_next:='in_review';v_event:='submitted';
   when 'approve' then
    if v_campaign.status in ('completed','cancelled') then raise exception 'Campaign is no longer active for creative approval' using errcode='23514'; end if;
-   if not private.can_manage_products() or v_row.status<>'in_review' or v_row.updated_by=auth.uid() then
+   if not private.can_manage_products() or v_row.status<>'in_review'
+     or v_row.updated_by=auth.uid() or v_row.created_by=auth.uid() or v_row.submitted_by=auth.uid() then
      raise exception 'Independent product/media reviewer is required' using errcode='42501';
    end if;
    if v_row.usage_rights='unknown' or (v_row.rights_expires_at is not null and v_row.rights_expires_at<current_date) then
@@ -262,7 +267,8 @@ begin
    end if;
    v_next:='approved';v_event:='approved';
   when 'reject' then
-   if not private.can_manage_products() or v_row.status<>'in_review' or v_row.updated_by=auth.uid() then
+   if not private.can_manage_products() or v_row.status<>'in_review'
+     or v_row.updated_by=auth.uid() or v_row.created_by=auth.uid() or v_row.submitted_by=auth.uid() then
      raise exception 'Independent product/media reviewer is required' using errcode='42501';
    end if;
    v_next:='rejected';v_event:='rejected';
@@ -276,8 +282,10 @@ begin
  end case;
  update own_business.marketing_creative_assets set status=v_next,version=version+1,
    updated_by=auth.uid(),updated_at=now(),
-   approved_by=case when v_action='approve' then auth.uid() else approved_by end,
-   approved_at=case when v_action='approve' then now() else approved_at end
+   submitted_by=case when v_action='submit' then auth.uid() when v_action='restore' then null else submitted_by end,
+   submitted_at=case when v_action='submit' then now() when v_action='restore' then null else submitted_at end,
+   approved_by=case when v_action='approve' then auth.uid() when v_action='restore' then null else approved_by end,
+   approved_at=case when v_action='approve' then now() when v_action='restore' then null else approved_at end
  where id=p_creative_id;
  select to_jsonb(a) into v_after from own_business.marketing_creative_assets a where a.id=p_creative_id;
  insert into own_business.marketing_creative_events(
@@ -309,7 +317,8 @@ begin
      'source_url',a.source_url,'usage_rights',a.usage_rights,'rights_reference',a.rights_reference,
      'rights_expires_at',a.rights_expires_at,'permitted_channels',to_jsonb(a.permitted_channels),
      'alt_text',a.alt_text,'status',a.status,'version',a.version,'created_by',a.created_by,
-     'updated_by',a.updated_by,'approved_by',a.approved_by,'created_at',a.created_at,
+     'updated_by',a.updated_by,'approved_by',a.approved_by,'submitted_by',a.submitted_by,
+     'submitted_at',a.submitted_at,'created_at',a.created_at,
      'updated_at',a.updated_at,'approved_at',a.approved_at,
      'media_file_name',ma.file_name,'media_mime_type',ma.mime_type,'media_byte_size',ma.byte_size,
      'media_sha256',ma.sha256,'media_scan_status',ma.scan_status,'media_product_id',ma.product_id,
