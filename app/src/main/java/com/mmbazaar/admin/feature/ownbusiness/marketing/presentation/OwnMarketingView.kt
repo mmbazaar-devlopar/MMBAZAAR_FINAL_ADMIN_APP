@@ -105,6 +105,12 @@ class OwnMarketingView(
         }
     }
 
+    fun attachOfferPolicySection(view: View) {
+        content.addView(view, LinearLayout.LayoutParams(
+            LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT
+        ).apply { topMargin = dp(18) })
+    }
+
     fun render(state: OwnMarketingState) {
         statusText.text = if (state.loading) "Loading campaign calendar…" else
             "Showing " + state.campaigns.size + " of " + state.totalCount + " campaigns"
