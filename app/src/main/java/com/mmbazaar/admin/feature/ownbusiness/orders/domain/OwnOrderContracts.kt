@@ -528,7 +528,11 @@ data class OwnPackageRtoReattempt(
     val receivedBy: String = "",
     val returnedAt: String = "",
     val attempts: List<OwnPackageRtoReattemptAttempt> = emptyList(),
-    val trackingEvents: List<OwnOrderShipmentTrackingEvent> = emptyList()
+    val trackingEvents: List<OwnOrderShipmentTrackingEvent> = emptyList(),
+    val attemptHistoryTruncated: Boolean = false,
+    val trackingHistoryTruncated: Boolean = false,
+    val attemptTotalCount: Int = attempts.size,
+    val trackingEventTotalCount: Int = trackingEvents.size
 )
 
 data class OwnOrderShipmentPackage(
@@ -634,7 +638,9 @@ data class OwnOrderShipmentSnapshot(
     val attempts: List<OwnOrderDeliveryAttempt>,
     val trackingEvents: List<OwnOrderShipmentTrackingEvent> = emptyList(),
     val courierClaims: List<OwnCourierClaim> = emptyList(),
-    val packages: List<OwnOrderShipmentPackage> = emptyList()
+    val packages: List<OwnOrderShipmentPackage> = emptyList(),
+    val reattemptHistoryTruncated: Boolean = false,
+    val reattemptHistoryTotalCount: Int = 0
 )
 
 data class OwnOrderShipmentDraft(
