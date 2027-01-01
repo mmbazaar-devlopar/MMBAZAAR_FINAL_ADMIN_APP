@@ -86,5 +86,7 @@ class OwnPurchaseOutcomeUnknownException(cause: Throwable? = null) :
 interface OwnPurchaseRepository {
     suspend fun recordPurchase(request: OwnPurchaseRequest): String
     suspend fun fetchHistory(offset: Int = 0, limit: Int = 100): List<OwnPurchaseRecord>
-    suspend fun fetchCostEvidence(productIds: List<String>): List<OwnProductCostEvidence>
+    suspend fun fetchCostEvidence(productIds: List<String>): List<OwnProductCostEvidence> {
+        throw UnsupportedOperationException("Own product cost evidence is unavailable")
+    }
 }
