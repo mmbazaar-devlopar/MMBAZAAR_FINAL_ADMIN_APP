@@ -6939,3 +6939,29 @@ Build/test/compile/lint/audit/check/verification/runtime execution নিষি�
   - Handoff update: recorded by this commit.
 - **Known limitations:** Code is not built or exercised. No build, compile, test, lint, migration execution, database query, audit, check, verification, CI/workflow or runtime operation was performed, as required by PROJECT_GUIDE.md CODE ONLY policy.
 - **Next single task:** Inspect the payable detail RPC's event ordering and pagination contract; if it truncates the immutable payment history, add a bounded, deterministic cursor-based history read without weakening the existing reconciliation summary.
+
+
+## 231. Own Supplier Payable event history cursor pagination
+
+- **Updated at:** 2027-01-01 06:20 +06:00 (Asia/Dhaka)
+- **Status:** CODE_WRITTEN_NOT_TESTED
+- **Phase/Epic:** Phase B — Own Business / Procurement / Supplier Payable Audit Traceability.
+- **Implemented in this batch:**
+  - Added a Finance-authorized read-only Supabase RPC for payable event history using deterministic keyset pagination on `(created_at DESC, id DESC)`.
+  - Added bounded page size validation (1–100; Android requests 30), paired cursor validation, missing-payable handling and a `limit + 1` has-more check.
+  - Added typed Kotlin event-page contract and repository mapping for actor, reason, channel, request UUID and external reference.
+  - Added controller-owned cursor state, duplicate-event suppression and stale payable request protection; loading older events appends rather than replacing the current page.
+  - Added a localized Load Older Events action and loading state in the payable detail.
+  - Existing immutable event table, payment-event reconciliation aggregate and payable snapshot/payment semantics remain unchanged.
+- **Changed files:**
+  - `supabase/migrations/20270101200000_own_supplier_payable_event_cursor_pagination.sql`
+  - `app/src/main/java/com/mmbazaar/admin/feature/ownbusiness/purchases/domain/OwnProcurementContracts.kt`
+  - `app/src/main/java/com/mmbazaar/admin/feature/ownbusiness/purchases/data/SupabaseOwnProcurementRepository.kt`
+  - `app/src/main/java/com/mmbazaar/admin/feature/ownbusiness/purchases/presentation/OwnProcurementController.kt`
+  - `app/src/main/java/com/mmbazaar/admin/feature/ownbusiness/purchases/presentation/OwnProcurementView.kt`
+  - `app/src/main/java/com/mmbazaar/admin/OwnBusinessWorkspaceActivity.kt`
+  - `app/src/main/res/values/strings.xml`
+  - `app/src/main/res/values-bn/strings.xml`
+  - `docs/AGENT_PROGRESS_AND_HANDOFF_BN.md`
+- **Known limitations:** The migration has not been applied. The pre-existing payable detail RPC still returns its legacy event array; the screen now uses the dedicated bounded page RPC for history display, but that legacy payload remains an avoidable server response cost to remove in a later compatible detail-projection change. No build, compile, test, lint, migration execution, database query, audit, check, verification, CI/workflow or runtime operation was performed, as required by PROJECT_GUIDE.md CODE ONLY policy.
+- **Next single task:** Update the payable detail projection to omit the unbounded legacy `events` array while retaining full-history reconciliation aggregates, after confirming no other Android caller depends on that JSON field. Preserve the existing public RPC signature and all source snapshot/reconciliation fields.
