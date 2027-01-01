@@ -846,6 +846,7 @@ class SupabaseOwnOrderRepository(
             deliveryDistrict = destination.optString("delivery_district").trim(),
             deliveryArea = destination.optString("delivery_area").trim(),
             deliveryPostalCode = destination.optString("delivery_postal_code").trim(),
+            deliveryDestinationVersion = destination.optLong("delivery_destination_version", 1L),
             notes = payload.optString("notes").trim(),
             status = payload.optString("status").trim(),
             paymentMethod = payload.optString("payment_method").trim(),
@@ -1458,6 +1459,36 @@ class SupabaseOwnOrderRepository(
         )
         if (response.statusCode !in 200..299) throw SupabaseHttpException(response.statusCode)
         return fetchOrderShipment(orderId)
+    }
+
+    override suspend fun updateOwnOrderDeliveryDestination(
+        orderId: String,
+        expectedVersion: Long,
+        district: String,
+        area: String,
+        postalCode: String,
+        reason: String
+    ): OwnOrderDetail {
+        require(orderId.isNotBlank() && expectedVersion > 0L)
+        require(district.trim().length in 2..100 && area.trim().length <= 120 &&
+            postalCode.trim().length <= 20 && reason.trim().length in 3..1000)
+        val response = gateway.executeAuthenticated(
+            AuthenticatedSupabaseRequest(
+                method = "POST",
+                pathAndQuery = "/rest/v1/rpc/admin_update_own_order_delivery_destination",
+                body = JSONObject()
+                    .put("p_request_id", java.util.UUID.randomUUID().toString())
+                    .put("p_order_id", orderId)
+                    .put("p_expected_destination_version", expectedVersion)
+                    .put("p_delivery_district", district.trim())
+                    .put("p_delivery_area", area.trim())
+                    .put("p_delivery_postal_code", postalCode.trim())
+                    .put("p_reason", reason.trim())
+                    .toString()
+            )
+        )
+        if (response.statusCode !in 200..299) throw SupabaseHttpException(response.statusCode)
+        return fetchOrderDetail(orderId)
     }
 
     override suspend fun createOwnCourierClaim(
