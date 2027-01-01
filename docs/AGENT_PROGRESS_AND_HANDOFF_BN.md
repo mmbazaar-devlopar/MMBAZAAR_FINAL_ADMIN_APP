@@ -7133,3 +7133,38 @@ Build/test/compile/lint/audit/check/verification/runtime execution নিষি�
 - **UI/action traceability:** Own Business → Procurement → RFQ detail → Compare Quotations → Award Quotation. Existing Android action and typed RPC contract are unchanged; each non-winning submitted quotation now receives a server-side audit explanation.
 - **Known limitations:** Migration is written but not applied. No build, compile, test, lint, audit, check, verification, migration execution, database query, CI/workflow or runtime operation was performed, as required by PROJECT_GUIDE.md CODE ONLY policy. Status remains CODE_WRITTEN_NOT_TESTED. UI currently continues to present the existing rejected status; reason detail is retained in procurement audit history rather than changing the public quotation status contract.
 - **Next single task:** Inspect Own Procurement RFQ detail and quotation-history read contracts for audit visibility, then expose the new per-quotation award rejection reason and vendor lifecycle snapshot through a bounded, permission-checked history/read contract without changing immutable quotation terms or the Android award RPC signature.
+
+
+## 238. Own Procurement quotation award rejection context read model
+
+- **Updated at:** 2027-01-01 09:25 +06:00 (Asia/Dhaka)
+- **Status:** CODE_WRITTEN_NOT_TESTED
+- **Phase/Epic:** Phase B — Own Business only / Procurement / RFQ Detail Audit Visibility.
+- **Blueprint alignment:** Own Business procurement ownership; permission-checked read models; immutable quotation terms and audit events; bounded feature-owned data contracts.
+- **Source-backed gap:** Batch 237 persisted one immutable `rejected_after_award` audit event per competing submitted quotation, but RFQ detail returned only invited vendors and requisition lines. The rejection reason and vendor lifecycle snapshot were not visible in the Android RFQ detail screen.
+- **Implemented in this batch:**
+  - Extended the existing permission-checked RFQ detail RPC with a bounded `quotation_award_context` projection sourced only from `own_business.procurement_audit`.
+  - Scoped the projection to the selected RFQ and the exact `rejected_after_award` quotation audit action; capped returned rows at the RFQ invitation maximum (30).
+  - Preserved the public RFQ detail RPC signature and existing vendor/item JSON fields.
+  - Added typed `OwnQuotationAwardContext` domain mapping and displayed vendor lifecycle status at award plus the explicit rejection reason in RFQ detail.
+  - Added English and Bengali labels for ineligible-vendor versus commercially-not-selected outcomes.
+  - Kept quotation commercial snapshots, vendor identity, audit events and existing award RPC unchanged.
+- **Changed files:**
+  - `supabase/migrations/20270101270000_own_procurement_rfq_award_context_read_model.sql`
+  - `app/src/main/java/com/mmbazaar/admin/feature/ownbusiness/purchases/domain/OwnProcurementContracts.kt`
+  - `app/src/main/java/com/mmbazaar/admin/feature/ownbusiness/purchases/data/SupabaseOwnProcurementRepository.kt`
+  - `app/src/main/java/com/mmbazaar/admin/feature/ownbusiness/purchases/presentation/OwnProcurementView.kt`
+  - `app/src/main/res/values/strings.xml`
+  - `app/src/main/res/values-bn/strings.xml`
+  - `docs/AGENT_PROGRESS_AND_HANDOFF_BN.md`
+- **Commit SHAs:**
+  - SQL migration: `544dac9396a5f3509256035bbfb92117ecef6e7d`
+  - Domain contract: `7b639f52d98b5f8e6714359306fe80e00a389085`
+  - Repository mapping: `a601a796ad288e01c4ce91f2a7a5660e1accea93`
+  - RFQ detail UI: `83666983961912dc8f56a45fa17ddf7bc9831433`
+  - English strings: `54cbd5335281c10301f63287567cf7250564de9c`
+  - Bengali strings: `46c936f051defda945be9635de3019e5876256ed`
+  - Progress/handoff: recorded by this documentation commit.
+- **UI/action traceability:** Own Business → Procurement → Recent RFQs → RFQ detail. Each rejected competitor quotation now exposes the recorded vendor status and reason from the immutable audit projection. Existing RFQ create/record/award actions retain their current permissions and RPC contracts.
+- **Known limitations:** Migration is written but not applied. No build, compile, test, lint, audit, check, verification, migration execution, database query, CI/workflow or runtime operation was performed, as required by `PROJECT_GUIDE.md` CODE ONLY policy. Status remains `CODE_WRITTEN_NOT_TESTED`.
+- **Next single task:** Inspect the RFQ comparison projection and award history contract for whether the selected quotation's purchase-order linkage and award actor/time are exposed consistently alongside competitor rejection context; add a bounded, permission-checked award summary without altering immutable quotation terms or PO snapshots.
