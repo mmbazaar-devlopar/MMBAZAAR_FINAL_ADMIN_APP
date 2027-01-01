@@ -1102,7 +1102,8 @@ class OwnOrderDetailView(
                 .show()
             return
         }
-        val productGroups = detail.items.groupBy { it.productId }.toList()
+        val productGroups = detail.stock.reservations.filter { it.status == "active" }
+            .groupBy { it.productId }.toList()
         if (productGroups.isEmpty()) return
         val selectedBins = mutableMapOf<String, String>()
         val panel = LinearLayout(context).apply {
@@ -1111,7 +1112,7 @@ class OwnOrderDetailView(
         }
         panel.addView(text(context.getString(R.string.own_order_detail_bin_consume_notice), 12f, MUTED))
         productGroups.forEach { (productId, lines) ->
-            val productTitle = lines.first().productTitle
+            val productTitle = detail.items.firstOrNull { it.productId == productId }?.productTitle ?: productId
             val quantity = lines.sumOf { it.quantity }
             panel.addView(text(
                 context.getString(R.string.own_order_detail_bin_product_quantity, productTitle, quantity),
