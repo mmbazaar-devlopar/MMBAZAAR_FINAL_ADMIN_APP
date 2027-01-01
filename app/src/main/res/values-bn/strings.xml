@@ -2355,4 +2355,15 @@ SLA: %5$s • Escalation L%6$d • সংস্করণ %7$d
     <string name="own_procurement_ui_invoice_three_way_line">%1$s • Invoice qty: %2$d • PO qty: %3$s • Accepted: %4$d • Invoice cost: %5$s • PO cost: %6$s</string>
     <string name="own_procurement_ui_invoice_three_way_receipt">GRN %1$s • Received: %2$d • Accepted: %3$d • Inspection: %4$s</string>
     <string name="own_procurement_ui_invoice_record_variance">Variance রেকর্ড করুন</string>
+
+    <string name="own_procurement_ui_payable_record_payment">সম্পন্ন পেমেন্ট রেকর্ড করুন</string>
+    <string name="own_procurement_ui_payable_fully_paid">এই payable-এর কোনো বকেয়া নেই।</string>
+    <string name="own_procurement_ui_payable_payment_title">আগে সম্পন্ন হওয়া supplier payment রেকর্ড</string>
+    <string name="own_procurement_ui_payable_payment_notice">বকেয়া: %1$s। এটি আগে সম্পন্ন হওয়া পেমেন্টের রেকর্ড; এখান থেকে টাকা স্থানান্তর হবে না।</string>
+    <string name="own_procurement_ui_payable_payment_amount">পেমেন্টের পরিমাণ</string>
+    <string name="own_procurement_ui_payable_payment_channel">মাধ্যম: cash, bank, mobile_wallet, card, other</string>
+    <string name="own_procurement_ui_payable_payment_external_reference">বাহ্যিক transaction reference (bank, mobile wallet ও card-এর জন্য বাধ্যতামূলক)</string>
+    <string name="own_procurement_ui_payable_payment_reason">Finance-এর কারণ</string>
+    <string name="own_procurement_ui_payable_payment_record">পেমেন্ট রেকর্ড করুন</string>
+
 </resources>
