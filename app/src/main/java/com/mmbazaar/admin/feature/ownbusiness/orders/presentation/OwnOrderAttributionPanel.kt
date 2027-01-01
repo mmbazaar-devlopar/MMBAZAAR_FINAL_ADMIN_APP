@@ -194,7 +194,7 @@ class OwnOrderAttributionPanel(
         setStroke(dp(1), AdminDesignTokens.light.border)
     }
 
-    private fun spaced() = LayoutParams(-1, -2).apply { bottomMargin = dp(8) }
+    private fun spaced() = LinearLayout.LayoutParams(-1, -2).apply { bottomMargin = dp(8) }
     private fun dp(value: Int) = (value * resources.displayMetrics.density).toInt()
 
     private companion object {
