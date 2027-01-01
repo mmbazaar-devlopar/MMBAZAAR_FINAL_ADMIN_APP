@@ -733,7 +733,10 @@ class SupabaseOwnExpenseRepository(
                         reason = row.optString("reason").trim(),
                         actorId = row.optString("actor_id").trim(),
                         createdAt = row.optString("created_at").trim(),
-                        items = items
+                        items = items,
+                        expectedFeeAmount = row.optString("expected_fee_amount").takeIf { it.isNotBlank() && it != "null" }?.let(::BigDecimal),
+                        feeVariance = row.optString("fee_variance").takeIf { it.isNotBlank() && it != "null" }?.let(::BigDecimal),
+                        courierId = row.optString("courier_id").takeIf { it.isNotBlank() && it != "null" }.orEmpty()
                     )
                 )
             }
