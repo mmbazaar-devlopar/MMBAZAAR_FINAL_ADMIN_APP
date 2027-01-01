@@ -44,7 +44,15 @@ data class OwnSupportTicketEvent(
 
 data class OwnSupportTicketMessage(
     val id: String, val visibility: String, val body: String,
-    val deliveryStatus: String, val createdAt: String
+    val deliveryStatus: String, val createdAt: String,
+    val channel: String = "", val outboxId: String = "", val attempts: Int = 0,
+    val lastErrorCode: String = "", val nextAttemptAt: String = ""
+)
+data class OwnSupportNotificationQueueItem(
+    val outboxId: String, val ticketId: String, val messageId: String,
+    val channel: String, val status: String, val attempts: Int, val maxAttempts: Int,
+    val nextAttemptAt: String, val providerReference: String, val lastErrorCode: String,
+    val createdAt: String, val ticketNumber: String, val customerKey: String
 )
 data class OwnSupportTicketCallAttempt(
     val id: String, val outcome: String, val contactChannel: String,
@@ -81,6 +89,11 @@ interface OwnCustomerRepository {
     suspend fun recordSupportTicketCallAttempt(
         ticketId: String, outcome: String, durationSeconds: Int, followUpAt: String?, note: String
     )
+    suspend fun addSupportTicketMessage(
+        ticketId: String, visibility: String, body: String, templateId: String?, channel: String
+    ): String
+    suspend fun fetchSupportNotificationQueue(status: String = "all"): List<OwnSupportNotificationQueueItem>
+    suspend fun retrySupportNotification(outboxId: String, reason: String)
     suspend fun escalateSupportTicket(id: String, reason: String)
     suspend fun addSupportTicketMessage(id: String, visibility: String, body: String, templateId: String?): String
     suspend fun createResponseTemplate(code: String, title: String, category: String, locale: String, body: String): String
