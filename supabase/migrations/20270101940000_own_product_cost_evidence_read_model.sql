@@ -10,8 +10,8 @@ begin
    raise exception 'Own product cost evidence permission required' using errcode='42501';
  end if;
  if p_product_ids is null or cardinality(p_product_ids) not between 1 and 100
-   or cardinality(p_product_ids)<>(select count(distinct x) from unnest(p_product_ids) x)
-   or exists(select 1 from unnest(p_product_ids) x where nullif(btrim(x),'') is null) then
+   or cardinality(p_product_ids)<>(select count(distinct ids.product_id) from unnest(p_product_ids) as ids(product_id))
+   or exists(select 1 from unnest(p_product_ids) as ids(product_id) where nullif(btrim(ids.product_id),'') is null) then
    raise exception 'One to one hundred unique Own product IDs are required' using errcode='22023';
  end if;
 
