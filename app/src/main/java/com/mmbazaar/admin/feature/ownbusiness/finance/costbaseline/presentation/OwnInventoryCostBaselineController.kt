@@ -122,11 +122,14 @@ class OwnInventoryCostBaselineController(
         repository.submit(id, reason.trim())
     }
 
-    fun review(id: String, decision: String, reason: String) = mutate(
-        if (decision == "approved") "Cost baseline independent approval সম্পন্ন হয়েছে।" else "Cost baseline reject করা হয়েছে।"
+    fun review(id: String, decision: String, confirmedQuantity: String, confirmedTotalValue: String, reason: String) = mutate(
+        if (decision == "approved") "Cost baseline quantity/value reconciliation ও independent approval সম্পন্ন হয়েছে।" else "Cost baseline reject করা হয়েছে।"
     ) {
         require(reason.trim().length >= 10)
-        repository.review(id, decision, reason.trim())
+        val quantity = confirmedQuantity.trim().toLong()
+        val value = amount(confirmedTotalValue)
+        require(quantity > 0)
+        repository.review(id, decision, quantity, value, reason.trim())
     }
 
     private fun mutate(success: String, action: suspend () -> Unit) {
