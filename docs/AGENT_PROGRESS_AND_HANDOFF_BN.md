@@ -9873,7 +9873,7 @@ Build/test/compile/lint/audit/check/verification/runtime execution নিষি�
   - Added an attribution panel to Own order detail, manual capture form, evidence/reason fields, immutable touch history and bilingual labels. Marketing campaign detail exposes a selectable campaign ID for manual linking.
 - **Attribution boundary:** This is a manual, evidence-backed observation ledger, not automated checkout attribution. The admin app does not own the customer checkout writer, so no public/anonymous attribution endpoint or assumed checkout token was introduced. Automatic UTM capture at checkout and conversion/ROI reporting remain external integration work.
 - **Changed files:**
-  - supabase/migrations/20270101900000_own_order_manual_campaign_attribution_touches.sql
+  - supabase/migrations/20270101910000_own_order_manual_campaign_attribution_touches.sql
   - app/src/main/java/com/mmbazaar/admin/feature/ownbusiness/orders/domain/OwnOrderContracts.kt
   - app/src/main/java/com/mmbazaar/admin/feature/ownbusiness/orders/data/SupabaseOwnOrderRepository.kt
   - app/src/main/java/com/mmbazaar/admin/feature/ownbusiness/orders/presentation/OwnOrdersController.kt
