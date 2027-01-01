@@ -18,6 +18,7 @@ import android.widget.ScrollView
 import android.widget.Spinner
 import android.widget.TextView
 import com.mmbazaar.admin.feature.ownbusiness.inventory.domain.OwnInventoryProduct
+import com.mmbazaar.admin.feature.ownbusiness.inventory.domain.OwnActiveBinOption
 import com.mmbazaar.admin.feature.ownbusiness.inventory.domain.OwnInventoryReconciliationStatus
 
 /** Own Inventory UI. It exposes only current stock and stock-adjustment actions. */
@@ -29,7 +30,7 @@ class OwnInventoryView(
         fun onReload()
         fun onSearch(query: String)
         fun onMovementFiltersChanged(type: String, fromDate: String, toDate: String)
-        fun onAdjustStock(productId: String, delta: String, reason: String)
+        fun onAdjustStock(productId: String, binId: String, delta: String, reason: String)
         fun onLoadMoreMovements()
         fun onLoadProductVariants(productId: String)
         fun onExportMovements(reason: String)
@@ -152,6 +153,9 @@ class OwnInventoryView(
             state.errorMessage != null -> inventoryMessage(state.errorMessage)
             state.success != null -> state.success
             state.successMessage != null -> inventoryMessage(state.successMessage)
+            state.activeBinsLoading -> context.getString(R.string.own_inventory_bins_loading)
+            state.activeBinsError != null -> context.getString(R.string.own_inventory_bins_error, state.activeBinsError)
+            state.activeBins.isEmpty() -> context.getString(R.string.own_inventory_bins_required)
             state.visibleProducts.isEmpty() -> context.getString(R.string.own_inventory_empty)
             else -> context.getString(R.string.own_inventory_product_count, state.visibleProducts.size)
         }
@@ -241,8 +245,8 @@ class OwnInventoryView(
                 val row = LinearLayout(context).apply { orientation = LinearLayout.HORIZONTAL }
                 val busy = state.busyProductIds.isNotEmpty() || state.adjustmentOutcomeUnknown
                 row.addView(
-                    button(context.getString(R.string.own_inventory_adjust_stock)) { showAdjustmentDialog(product) }
-                        .apply { isEnabled = !busy },
+                    button(context.getString(R.string.own_inventory_adjust_stock)) { showAdjustmentDialog(product, state.activeBins) }
+                        .apply { isEnabled = !busy && !state.activeBinsLoading && state.activeBins.isNotEmpty() },
                     LinearLayout.LayoutParams(
                         android.view.ViewGroup.LayoutParams.MATCH_PARENT, dp(46)
                     )
@@ -360,17 +364,69 @@ class OwnInventoryView(
         OwnInventoryMessage.ADJUSTMENT_FAILED -> R.string.own_inventory_adjustment_failed
     })
 
-    private fun showAdjustmentDialog(product: OwnInventoryProduct) {
-        val delta = input(context.getString(R.string.own_inventory_quantity_hint), InputType.TYPE_CLASS_NUMBER or InputType.TYPE_NUMBER_FLAG_SIGNED)
+    private fun showAdjustmentDialog(product: OwnInventoryProduct, activeBins: List<OwnActiveBinOption>) {
+        if (activeBins.isEmpty()) {
+            status.text = context.getString(R.string.own_inventory_bins_required)
+            return
+        }
+        val delta = input(context.getString(R.string.own_inventory_quantity_hint),
+            InputType.TYPE_CLASS_NUMBER or InputType.TYPE_NUMBER_FLAG_SIGNED)
         val reason = input(context.getString(R.string.own_inventory_reason_hint))
-        AlertDialog.Builder(context)
-            .setTitle(context.getString(R.string.own_inventory_adjustment_title, product.title))
-            .setView(dialogBody(listOf(delta, reason)))
-            .setNegativeButton(context.getString(R.string.own_common_cancel), null)
-            .setPositiveButton(context.getString(R.string.own_common_save)) { _, _ ->
-                actions.onAdjustStock(product.id, delta.text.toString(), reason.text.toString())
+        var selectedBinId: String? = null
+        val binPicker = TextView(context).apply {
+            text = context.getString(R.string.own_inventory_adjustment_bin_select)
+            textSize = 14f
+            setTextColor(AdminDesignTokens.light.textPrimary)
+            setPadding(dp(12), dp(13), dp(12), dp(13))
+            setBackground(cardBackground())
+            setOnClickListener {
+                AlertDialog.Builder(context)
+                    .setTitle(R.string.own_inventory_adjustment_bin_title)
+                    .setSingleChoiceItems(activeBins.map { it.displayName }.toTypedArray(), -1) { dialog, which ->
+                        selectedBinId = activeBins[which].id
+                        text = activeBins[which].displayName
+                        dialog.dismiss()
+                    }
+                    .setNegativeButton(R.string.own_common_cancel, null)
+                    .show()
             }
-            .show()
+        }
+        val form = LinearLayout(context).apply {
+            orientation = LinearLayout.VERTICAL
+            setPadding(dp(20), dp(8), dp(20), dp(4))
+            addView(label(context.getString(R.string.own_inventory_adjustment_bin_notice), 12f, MUTED))
+            addView(binPicker, spaced())
+            addView(delta, spaced())
+            addView(reason, spaced())
+        }
+        val dialog = AlertDialog.Builder(context)
+            .setTitle(context.getString(R.string.own_inventory_adjustment_title, product.title))
+            .setView(form)
+            .setNegativeButton(context.getString(R.string.own_common_cancel), null)
+            .setPositiveButton(context.getString(R.string.own_common_save), null)
+            .create()
+        dialog.setOnShowListener {
+            dialog.getButton(AlertDialog.BUTTON_POSITIVE).setOnClickListener {
+                val binId = selectedBinId
+                if (binId == null) {
+                    binPicker.error = context.getString(R.string.own_inventory_adjustment_bin_required)
+                    return@setOnClickListener
+                }
+                val amount = delta.text.toString().trim().toIntOrNull()
+                if (amount == null || amount == 0) {
+                    delta.error = context.getString(R.string.own_inventory_adjustment_invalid)
+                    return@setOnClickListener
+                }
+                if (reason.text.toString().trim().length !in 3..500) {
+                    reason.error = context.getString(R.string.own_inventory_adjustment_reason_invalid)
+                    return@setOnClickListener
+                }
+                actions.onAdjustStock(product.id, binId, delta.text.toString(), reason.text.toString())
+                dialog.dismiss()
+            }
+        }
+        dialog.show()
+        dialog.window?.setLayout((resources.displayMetrics.widthPixels * 0.92f).toInt(), -2)
     }
 
     private fun input(hintText: String, type: Int = InputType.TYPE_CLASS_TEXT) =
