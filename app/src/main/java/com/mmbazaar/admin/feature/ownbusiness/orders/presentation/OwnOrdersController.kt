@@ -29,6 +29,8 @@ import com.mmbazaar.admin.feature.ownbusiness.orders.domain.OwnCustomerReturnQcL
 import com.mmbazaar.admin.feature.ownbusiness.orders.domain.OwnCustomerReturnLogisticsRequest
 import com.mmbazaar.admin.feature.ownbusiness.orders.domain.OwnOrderRefundEligibilitySnapshot
 import com.mmbazaar.admin.feature.ownbusiness.orders.domain.OwnCustomerRefundRequest
+import com.mmbazaar.admin.feature.ownbusiness.orders.domain.OwnCustomerRefundApproval
+import com.mmbazaar.admin.feature.ownbusiness.orders.domain.OwnCustomerRefundApprovalRequest
 import com.mmbazaar.admin.feature.ownbusiness.orders.domain.OwnCustomerCollectionRecordRequest
 import com.mmbazaar.admin.feature.ownbusiness.finance.domain.OwnCollectionOutcomeUnknownException
 import kotlinx.coroutines.CancellationException
@@ -127,6 +129,8 @@ data class OwnOrdersState(
     val refundActionMessage: String? = null,
     val refundActionError: String? = null,
     val refundRetryRequest: OwnCustomerRefundRequest? = null,
+    val refundApprovalRetryRequest: OwnCustomerRefundApprovalRequest? = null,
+    val refundApprovalRetryOrderId: String? = null,
     val collectionActionOrderId: String? = null,
     val collectionActionMessage: String? = null,
     val collectionActionError: String? = null,
@@ -604,8 +608,105 @@ class OwnOrdersController(
         }
     }
 
+    fun requestCustomerRefundApproval(
+        orderId: String,
+        returnId: String,
+        collectionId: String,
+        amount: java.math.BigDecimal,
+        paymentChannel: String,
+        method: String,
+        reason: String
+    ) {
+        val current = mutableState.value
+        if (current.refundActionOrderId != null || amount <= java.math.BigDecimal.ZERO ||
+            method.trim().isBlank() || reason.trim().isBlank()) return
+        val previous = current.refundApprovalRetryRequest
+        val matches = previous != null && current.refundApprovalRetryOrderId == orderId &&
+            previous.returnId == returnId && previous.collectionId == collectionId &&
+            previous.amount == amount && previous.paymentChannel == paymentChannel &&
+            previous.method == method.trim() && previous.reason == reason.trim()
+        val request = if (matches) requireNotNull(previous) else OwnCustomerRefundApprovalRequest(
+            requestId = UUID.randomUUID().toString(),
+            returnId = returnId,
+            collectionId = collectionId,
+            amount = amount,
+            method = method.trim(),
+            paymentChannel = paymentChannel,
+            reason = reason.trim()
+        )
+        mutableState.value = current.copy(
+            refundActionOrderId = orderId,
+            refundActionMessage = null,
+            refundActionError = null,
+            refundApprovalRetryRequest = request,
+            refundApprovalRetryOrderId = orderId
+        )
+        scope.launch {
+            try {
+                val eligibility = repository.requestOwnCustomerRefundApproval(orderId, request)
+                val latest = mutableState.value
+                mutableState.value = latest.copy(
+                    refundActionOrderId = null,
+                    refundActionMessage = "Refund approval request submitted. An independent finance approver must decide it.",
+                    refundActionError = null,
+                    refundApprovalRetryRequest = null,
+                    refundApprovalRetryOrderId = null,
+                    refundEligibility = latest.refundEligibility + (orderId to eligibility)
+                )
+            } catch (cancelled: CancellationException) {
+                mutableState.value = mutableState.value.copy(refundActionOrderId = null)
+                throw cancelled
+            } catch (failure: Exception) {
+                mutableState.value = mutableState.value.copy(
+                    refundActionOrderId = null,
+                    refundActionMessage = null,
+                    refundActionError = failure.message ?: "Refund approval request could not be saved."
+                )
+            }
+        }
+    }
+
+    fun decideCustomerRefundApproval(
+        orderId: String,
+        approval: OwnCustomerRefundApproval,
+        decision: String,
+        reason: String
+    ) {
+        val current = mutableState.value
+        if (current.refundActionOrderId != null || approval.status != "pending") return
+        mutableState.value = current.copy(
+            refundActionOrderId = orderId,
+            refundActionMessage = null,
+            refundActionError = null
+        )
+        scope.launch {
+            try {
+                val eligibility = repository.decideOwnCustomerRefundApproval(
+                    orderId, approval.approvalRequestId, approval.version, decision, reason
+                )
+                val latest = mutableState.value
+                mutableState.value = latest.copy(
+                    refundActionOrderId = null,
+                    refundActionMessage = "Refund approval decision saved.",
+                    refundActionError = null,
+                    refundEligibility = latest.refundEligibility + (orderId to eligibility)
+                )
+            } catch (cancelled: CancellationException) {
+                mutableState.value = mutableState.value.copy(refundActionOrderId = null)
+                throw cancelled
+            } catch (failure: Exception) {
+                mutableState.value = mutableState.value.copy(
+                    refundActionOrderId = null,
+                    refundActionMessage = null,
+                    refundActionError = failure.message ?: "Refund approval decision could not be saved."
+                )
+            }
+        }
+    }
+
     fun recordCustomerRefund(
         orderId: String,
+        approvalRequestId: String,
         returnId: String,
         collectionId: String,
         amount: java.math.BigDecimal,
@@ -618,6 +719,7 @@ class OwnOrdersController(
         if (current.refundActionOrderId != null) return
         val previous = current.refundRetryRequest
         val matches = previous != null &&
+            previous.approvalRequestId == approvalRequestId &&
             previous.returnId == returnId &&
             previous.collectionId == collectionId &&
             previous.amount == amount &&
@@ -627,6 +729,7 @@ class OwnOrdersController(
             previous.reason == reason.trim()
         val request = if (matches) requireNotNull(previous) else OwnCustomerRefundRequest(
             requestId = UUID.randomUUID().toString(),
+            approvalRequestId = approvalRequestId,
             returnId = returnId,
             collectionId = collectionId,
             amount = amount,
