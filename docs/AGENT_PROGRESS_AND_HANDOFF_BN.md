@@ -7724,3 +7724,24 @@ Build/test/compile/lint/audit/check/verification/runtime execution নিষি�
 - **Known limitations:** This code assumes the existing PO detail RPC returns the persisted `expected_at` field via `to_jsonb(po)`, as the current SQL read model does. No build, compile, test, lint, audit, check, verification, database query, CI/workflow, migration execution, APK build or runtime operation was performed under `PROJECT_GUIDE.md` CODE ONLY policy. Status remains `CODE_WRITTEN_NOT_TESTED`; no runtime or production-readiness claim is made.
 - **Next single task:** Inspect the existing Own Purchase Order lifecycle and audit schema for source-backed PO revision history. Add a read-only, permission-checked, paginated PO change timeline only if the existing audit records provide stable event identity, actor, timestamp, action and reason. Do not invent cancellation eligibility or revision policy; record those as business-rule blockers if absent.
 
+## 258. Own Business PO revision/audit timeline source review
+
+- **Updated at:** 2027-01-01 13:06 +06:00 (Asia/Dhaka)
+- **Status:** BLOCKED_BY_BUSINESS_RULE
+- **Phase/Epic:** Phase B — Own Business only / Procurement audit integrity.
+- **Blueprint alignment:** Procurement PO lifecycle and traceability; timeline must use persisted event identity, actor, timestamp, action and reason. No synthetic history or inferred revision/cancellation policy.
+- **Source review:**
+  - `own_business.procurement_audit` has a stable bigint identity, `actor_id`, `created_at`, `action` and JSONB `details`; its entity index supports scoped lookup.
+  - The only PO-specific audit write found in the current migration history is the initial `purchase_order / issued` event. It stores PO number, subtotal and vendor ID, but no explicit reason/note field in the audit payload.
+  - `purchase_orders.notes` is an optional PO memo, not a guaranteed reason for a lifecycle change; using it as a reason would misrepresent missing audit evidence.
+  - Current PO schema and exposed mutation contract contain issuance and receiving, but no PO revision or cancellation command with a persisted reasoned audit event. GRN receipt and inspection events are separate entities and must not be presented as PO revisions.
+  - Existing PO detail and receipt-history read models already enforce `private.can_manage_products()` and receipt history has keyset pagination. There is no PO change-event stream to paginate.
+- **Decision:** No PO revision/change timeline was added. A timeline based only on issuance, or one that invents reasons/revision/cancellation events from mutable/current PO fields, would violate the handoff acceptance condition. No schema, RPC, Kotlin source, business record or lifecycle state was changed.
+- **Business-rule blockers requiring owner approval before revision workflow implementation:**
+  - Whether PO revisions are permitted after issuance, partial receipt, full receipt, invoice matching or payable creation.
+  - Which header and line fields may be revised; whether quantity/cost/charges changes require approval and supplier acknowledgement.
+  - Whether cancellation is allowed, under which lifecycle conditions, and how outstanding receipt/invoice references are handled.
+  - Required reason, approver, actor permission and immutable before/after snapshot semantics for each revision/cancellation event.
+- **Changed files:** `docs/AGENT_PROGRESS_AND_HANDOFF_BN.md` only.
+- **Validation:** Documentation/source review only. No build, compile, test, lint, audit, check, verification, database query, migration execution, CI/workflow, APK build or runtime operation was performed. No live database was queried; schema evidence is from repository migrations and source.
+- **Next single task:** Continue Phase B with the next unimplemented Blueprint PO contract item: inspect and implement an Own-owned delivery-address snapshot on PO issuance and detail, only if no existing address snapshot contract is found. Keep it independent from Supplier/Reseller data and do not change revision, cancellation, receiving or financial policy.
