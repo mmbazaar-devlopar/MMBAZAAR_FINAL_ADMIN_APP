@@ -131,7 +131,9 @@ begin
    actual_received_amount,variance,reason,actor_id,courier_id
  ) values(
    p_request_id,v_fingerprint,p_settlement_type,v_provider,v_reference,
-   v_gross,p_fee_amount,v_expected_fee,v_fee_variance,v_expected,
+   v_gross,p_fee_amount,
+   case when p_settlement_type='cod_courier' then v_expected_fee else null end,
+   case when p_settlement_type='cod_courier' then v_fee_variance else null end,v_expected,
    p_actual_received_amount,v_variance,v_reason,auth.uid(),v_courier_id
  ) returning id into v_settlement_id;
 
@@ -168,7 +170,8 @@ begin
  ) values(
    v_settlement_id,'settlement_recorded',auth.uid(),v_reason,
    jsonb_build_object('gross_allocated_amount',v_gross,'actual_fee_amount',p_fee_amount,
-     'expected_fee_amount',v_expected_fee,'fee_variance',v_fee_variance,
+     'expected_fee_amount',case when p_settlement_type='cod_courier' then v_expected_fee else null end,
+     'fee_variance',case when p_settlement_type='cod_courier' then v_fee_variance else null end,
      'expected_net_amount',v_expected,'actual_received_amount',p_actual_received_amount,
      'remittance_variance',v_variance,'line_count',jsonb_array_length(p_items),
      'courier_id',v_courier_id)
