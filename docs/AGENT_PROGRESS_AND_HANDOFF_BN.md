@@ -7745,3 +7745,25 @@ Build/test/compile/lint/audit/check/verification/runtime execution নিষি�
 - **Changed files:** `docs/AGENT_PROGRESS_AND_HANDOFF_BN.md` only.
 - **Validation:** Documentation/source review only. No build, compile, test, lint, audit, check, verification, database query, migration execution, CI/workflow, APK build or runtime operation was performed. No live database was queried; schema evidence is from repository migrations and source.
 - **Next single task:** Continue Phase B with the next unimplemented Blueprint PO contract item: inspect and implement an Own-owned delivery-address snapshot on PO issuance and detail, only if no existing address snapshot contract is found. Keep it independent from Supplier/Reseller data and do not change revision, cancellation, receiving or financial policy.
+
+
+## 259. Own Business PO delivery-address snapshot source review
+
+- **Updated at:** 2027-01-01 13:06 +06:00 (Asia/Dhaka)
+- **Status:** BLOCKED_BY_MISSING_SOURCE_CONTRACT
+- **Phase/Epic:** Phase B — Own Business only / Procurement, Purchase Order issuance and detail.
+- **Blueprint alignment:** A PO must retain the Own Business delivery destination applicable at issuance; the snapshot must be sourced from an authoritative Own-owned address record and remain stable after later address changes. Supplier and Reseller address data must not be substituted.
+- **Source review:**
+  - OwnProcurementOrderInput currently contains requisition/vendor/lines, expected date, freight/handling/other costs and notes; it has no delivery-address field.
+  - issuePurchaseOrder sends only the existing p_requisition_id, p_vendor_id, p_items, p_expected_at, cost fields and p_notes to the existing issuance RPC. No address is supplied by the Android client.
+  - OwnPurchaseOrderDetail has no delivery-address snapshot contract. The current authenticated detail read model in 20270101420000_own_procurement_po_received_quantity_summary.sql starts from to_jsonb(po) and adds procurement references, reconciliation and receipt history; no explicit Own delivery-address snapshot is added by this read model.
+  - OwnProcurementVendor.address is a vendor address and is not an acceptable substitute for the Own Business receiving/delivery destination.
+  - The exact authoritative Own Business warehouse/business delivery-address source and its lifecycle/selection rule could not be established from the source files reviewed in this batch. Adding an input, SQL column or fallback without that source would invent a business contract and risk snapshotting the wrong location.
+- **Decision:** No Kotlin, SQL, RPC, UI, schema or business-record change was made. Delivery-address snapshot implementation is blocked until the authoritative Own Business destination source and selection rule are identified from the Master Blueprint and existing Own Business settings/schema. Do not use vendor address, user-entered free text, or an assumed first/default warehouse as a substitute.
+- **Reviewed files:**
+  - app/src/main/java/com/mmbazaar/admin/feature/ownbusiness/purchases/domain/OwnProcurementContracts.kt
+  - app/src/main/java/com/mmbazaar/admin/feature/ownbusiness/purchases/data/SupabaseOwnProcurementRepository.kt
+  - app/src/main/java/com/mmbazaar/admin/feature/ownbusiness/purchases/presentation/OwnProcurementView.kt
+  - supabase/migrations/20270101420000_own_procurement_po_received_quantity_summary.sql
+- **Validation:** Static source review only. No build, compile, test, lint, audit, check, verification, database query, migration execution, CI/workflow, APK build or runtime operation was performed. Status remains CODE_WRITTEN_NOT_TESTED for the project overall; this batch is blocked and contains documentation only.
+- **Next single task:** Trace the authoritative Own Business warehouse/delivery address from the Master Blueprint and existing settings/schema; only then implement the immutable PO issuance snapshot and expose it in PO detail. Keep the work isolated from Supplier/Reseller data and do not change PO revision, cancellation, receiving or financial policy.
