@@ -5,6 +5,8 @@ import com.mmbazaar.admin.feature.ownbusiness.marketing.domain.OwnOfferPolicyDra
 import com.mmbazaar.admin.feature.ownbusiness.marketing.domain.OwnCouponPreview
 import com.mmbazaar.admin.feature.ownbusiness.marketing.domain.OwnCouponPreviewLine
 import com.mmbazaar.admin.feature.ownbusiness.marketing.domain.OwnOfferPolicyRepository
+import com.mmbazaar.admin.feature.ownbusiness.marketing.domain.OwnReferralAttributionDraft
+import org.json.JSONObject
 import com.mmbazaar.admin.integration.ownbusiness.cost.OwnCouponMarginEstimator
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
@@ -26,7 +28,10 @@ data class OwnOfferPolicyState(
     val error: String? = null,
     val notice: String? = null,
     val previewLoading: Boolean = false,
-    val couponPreview: OwnCouponPreview? = null
+    val couponPreview: OwnCouponPreview? = null,
+    val qualificationLoading: Boolean = false,
+    val qualificationPreview: JSONObject? = null,
+    val referralSaving: Boolean = false
 )
 
 class OwnOfferPolicyController(
@@ -39,6 +44,7 @@ class OwnOfferPolicyController(
     val state: StateFlow<OwnOfferPolicyState> = mutable.asStateFlow()
     private var offset = 0
     private var generation = 0L
+    private var qualificationGeneration = 0L
 
     fun load(refresh: Boolean = true) {
         val current = mutable.value
@@ -151,6 +157,40 @@ class OwnOfferPolicyController(
         }
     }
 
+    fun previewReferralLoyalty(policyId: String, customerKey: String) {
+        if (mutable.value.qualificationLoading) return
+        val request = ++qualificationGeneration
+        mutable.value = mutable.value.copy(qualificationLoading = true, qualificationPreview = null, error = null, notice = null)
+        scope.launch {
+            try {
+                val result = repository.previewReferralLoyalty(policyId, customerKey)
+                if (request == qualificationGeneration) mutable.value = mutable.value.copy(qualificationLoading = false, qualificationPreview = result)
+            } catch (cancelled: CancellationException) {
+                if (request == qualificationGeneration) mutable.value = mutable.value.copy(qualificationLoading = false)
+                throw cancelled
+            } catch (failure: Exception) {
+                if (request == qualificationGeneration) mutable.value = mutable.value.copy(qualificationLoading = false, error = failure.message ?: "Referral/loyalty preview could not be generated.")
+            }
+        }
+    }
+
+    fun recordReferralAttribution(draft: OwnReferralAttributionDraft) {
+        if (mutable.value.referralSaving) return
+        mutable.value = mutable.value.copy(referralSaving = true, error = null, notice = null)
+        scope.launch {
+            try {
+                val result = repository.recordReferralAttribution(draft)
+                mutable.value = mutable.value.copy(referralSaving = false, notice = "Own referral attribution recorded as immutable evidence (" + result.optString("id") + "). No reward was issued.")
+                load()
+                previewReferralLoyalty(draft.policyId, draft.refereeCustomerKey)
+            } catch (cancelled: CancellationException) {
+                mutable.value = mutable.value.copy(referralSaving = false)
+                throw cancelled
+            } catch (failure: Exception) {
+                mutable.value = mutable.value.copy(referralSaving = false, error = failure.message ?: "Referral attribution could not be recorded.")
+            }
+        }
+    }
     fun clearSelection() {
         mutable.value = mutable.value.copy(selected = null, error = null, notice = null)
     }
