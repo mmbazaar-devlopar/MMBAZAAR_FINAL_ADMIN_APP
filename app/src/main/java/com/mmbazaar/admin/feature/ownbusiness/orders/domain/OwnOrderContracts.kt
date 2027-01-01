@@ -924,6 +924,11 @@ interface OwnOrderRepository {
         status: String, from: String?, to: String?, columns: List<String>,
         includePii: Boolean, reason: String
     ): String
+    suspend fun exportOwnRefundApprovalAudit(
+        orderId: String, from: String?, to: String?, reason: String
+    ): String {
+        throw UnsupportedOperationException("Own refund approval audit export is unavailable")
+    }
 
     suspend fun createManualOrder(request: OwnManualOrderRequest): OwnManualOrderResult {
         throw UnsupportedOperationException("Own manual order intake is unavailable")
