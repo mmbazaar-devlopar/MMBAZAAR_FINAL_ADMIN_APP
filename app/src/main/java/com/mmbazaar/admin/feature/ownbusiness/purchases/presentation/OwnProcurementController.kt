@@ -76,6 +76,20 @@ class OwnProcurementController(
         }
     }
 
+    fun transitionVendor(id: String, targetStatus: String, reason: String) =
+        mutate(if (targetStatus == "archived") "Vendor archive করা হয়েছে।" else "Vendor পুনরায় সক্রিয় করা হয়েছে।") {
+            require(id.isNotBlank()) { "Vendor নির্বাচন করুন।" }
+            require(targetStatus in setOf("active", "archived")) { "Vendor status সঠিক নয়।" }
+            require(reason.isNotBlank() && reason.length <= 1000) { "কারণ লিখুন (সর্বোচ্চ ১০০০ অক্ষর)।" }
+            val vendor = state.value.vendors.firstOrNull { it.id == id }
+                ?: throw IllegalArgumentException("Vendor তালিকা refresh করে আবার চেষ্টা করুন।")
+            require(vendor.status != targetStatus) { "Vendor ইতিমধ্যে এই status-এ আছে।" }
+            require(targetStatus != "active" || vendor.status == "archived") {
+                "শুধু archived vendor পুনরায় সক্রিয় করা যাবে।"
+            }
+            repository.transitionVendor(id, targetStatus, reason)
+        }
+
     fun saveVendor(draft: OwnProcurementVendorDraft) = mutate("সরবরাহকারীর তথ্য সংরক্ষিত হয়েছে।") {
         require(draft.legalName.isNotBlank()) { "সরবরাহকারীর নাম লিখুন।" }
         require(draft.paymentTermsDays in 0..365 && draft.leadTimeDays in 0..365) {
