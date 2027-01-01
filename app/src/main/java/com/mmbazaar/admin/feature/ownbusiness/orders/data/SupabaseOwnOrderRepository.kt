@@ -55,6 +55,9 @@ import com.mmbazaar.admin.feature.ownbusiness.orders.domain.OwnCustomerReturnLin
 import com.mmbazaar.admin.feature.ownbusiness.orders.domain.OwnCustomerReturnEvent
 import com.mmbazaar.admin.feature.ownbusiness.orders.domain.OwnCustomerReturnLineRequest
 import com.mmbazaar.admin.feature.ownbusiness.orders.domain.OwnCustomerReturnQcLineRequest
+import com.mmbazaar.admin.feature.ownbusiness.orders.domain.OwnCustomerReturnLogisticsLine
+import com.mmbazaar.admin.feature.ownbusiness.orders.domain.OwnCustomerReturnLogisticsEvent
+import com.mmbazaar.admin.feature.ownbusiness.orders.domain.OwnCustomerReturnLogisticsRequest
 import com.mmbazaar.admin.feature.ownbusiness.orders.domain.OwnOrderRefundEligibilitySnapshot
 import com.mmbazaar.admin.feature.ownbusiness.orders.domain.OwnRefundCollectionEligibility
 import com.mmbazaar.admin.feature.ownbusiness.orders.domain.OwnCustomerRefundRecord
