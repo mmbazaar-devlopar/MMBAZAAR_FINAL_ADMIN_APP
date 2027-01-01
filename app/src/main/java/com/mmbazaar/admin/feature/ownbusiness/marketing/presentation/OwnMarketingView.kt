@@ -167,6 +167,9 @@ class OwnMarketingView(
             "Approval: " + if (campaign.approvedBy.isBlank()) "pending" else "approved by " + campaign.approvedBy,
             11f, MUTED
         ), spaced())
+        if (campaign.submittedBy.isNotBlank()) card.addView(text(
+            "Submitted by: " + campaign.submittedBy + " • " + campaign.submittedAt, 11f, MUTED
+        ), spaced())
         card.addView(text("Creative assets & usage rights", 15f, INK, true), spaced())
         card.addView(text(
             "Only clean, active Own Product PIM media assets can be attached. This feature does not upload files.",
@@ -188,6 +191,9 @@ class OwnMarketingView(
             assetCard.addView(text(
                 "Rights: " + creative.usageRights + " • Source: " + creative.sourceName,
                 11f, MUTED
+            ), spaced())
+            if (creative.submittedBy.isNotBlank()) assetCard.addView(text(
+                "Rights submitted by: " + creative.submittedBy + " • " + creative.submittedAt, 10f, MUTED
             ), spaced())
             if (creative.rightsReference.isNotBlank()) assetCard.addView(text(
                 "Rights evidence: " + creative.rightsReference, 11f, MUTED
