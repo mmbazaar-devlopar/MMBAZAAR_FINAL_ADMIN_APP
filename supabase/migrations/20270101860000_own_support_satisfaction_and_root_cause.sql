@@ -404,11 +404,17 @@ begin
          and ce.channel=o.channel
        order by ce.created_at desc,ce.id desc limit 1
      ),false)=false
-   returning o.id
+   returning o.id,o.survey_id
  )
  insert into own_business.support_notification_events(outbox_id,event_type,reason,payload)
  select id,'dead_letter','Current customer consent is missing; delivery was blocked.',
    jsonb_build_object('error_code','consent_revoked') from revoked;
+ update own_business.support_ticket_satisfaction_surveys s
+ set status='failed',version=version+1
+ where s.status='queued' and s.id in (
+   select o.survey_id from own_business.support_notification_outbox o
+   where o.status='dead_letter' and o.last_error_code='consent_revoked' and o.survey_id is not null
+ );
  with due as (
    select o.id from own_business.support_notification_outbox o
    where (
