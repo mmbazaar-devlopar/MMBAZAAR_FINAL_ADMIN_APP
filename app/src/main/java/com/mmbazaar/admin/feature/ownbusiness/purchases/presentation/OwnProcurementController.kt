@@ -31,6 +31,11 @@ data class OwnProcurementState(
     val supplierPayableDetail: OwnSupplierPayableDetail? = null,
     val payableDetailLoading: Boolean = false,
     val payableDetailPermissionDenied: Boolean = false,
+    val payableEvents: List<OwnSupplierPayableEvent> = emptyList(),
+    val payableEventsLoading: Boolean = false,
+    val payableEventsHasMore: Boolean = false,
+    val payableEventsNextCreatedAt: String? = null,
+    val payableEventsNextId: String? = null,
     val error: String? = null,
     val success: String? = null
 )
@@ -43,6 +48,7 @@ class OwnProcurementController(
     private val mutableState = MutableStateFlow(OwnProcurementState())
     val state: StateFlow<OwnProcurementState> = mutableState.asStateFlow()
     private var payableDetailRequestSequence = 0L
+    private var payableEventsRequestSequence = 0L
 
     fun load() {
         if (mutableState.value.loading || mutableState.value.saving) return
@@ -312,6 +318,8 @@ class OwnProcurementController(
             supplierPayableDetail = null,
             payableDetailLoading = true,
             payableDetailPermissionDenied = false,
+            payableEvents = emptyList(), payableEventsLoading = false, payableEventsHasMore = false,
+            payableEventsNextCreatedAt = null, payableEventsNextId = null,
             error = null
         )
         scope.launch {
@@ -324,6 +332,7 @@ class OwnProcurementController(
                         payableDetailPermissionDenied = false,
                         error = null
                     )
+                    loadSupplierPayableEvents(id, reset = true)
                 }
             } catch (cancelled: CancellationException) {
                 if (requestSequence == payableDetailRequestSequence) {
@@ -337,6 +346,57 @@ class OwnProcurementController(
                         payableDetailLoading = false,
                         payableDetailPermissionDenied = denied,
                         error = if (denied) null else failure.message ?: "Supplier payable detail লোড হয়নি।"
+                    )
+                }
+            }
+        }
+    }
+
+    fun loadMoreSupplierPayableEvents() {
+        val current = mutableState.value
+        val detail = current.supplierPayableDetail ?: return
+        if (current.payableEventsLoading || !current.payableEventsHasMore) return
+        loadSupplierPayableEvents(detail.payable.id, reset = false)
+    }
+
+    private fun loadSupplierPayableEvents(payableId: String, reset: Boolean) {
+        val current = mutableState.value
+        if (current.payableEventsLoading) return
+        val sequence = ++payableEventsRequestSequence
+        val beforeCreatedAt = if (reset) null else current.payableEventsNextCreatedAt
+        val beforeId = if (reset) null else current.payableEventsNextId
+        mutableState.value = current.copy(
+            payableEventsLoading = true,
+            payableEvents = if (reset) emptyList() else current.payableEvents,
+            payableEventsHasMore = if (reset) false else current.payableEventsHasMore,
+            payableEventsNextCreatedAt = if (reset) null else current.payableEventsNextCreatedAt,
+            payableEventsNextId = if (reset) null else current.payableEventsNextId
+        )
+        scope.launch {
+            try {
+                val page = repository.fetchSupplierPayableEventPage(payableId, beforeCreatedAt, beforeId)
+                if (sequence == payableEventsRequestSequence &&
+                    mutableState.value.supplierPayableDetail?.payable?.id == payableId) {
+                    val prior = if (reset) emptyList() else mutableState.value.payableEvents
+                    val merged = (prior + page.events).distinctBy { it.id }
+                    mutableState.value = mutableState.value.copy(
+                        payableEvents = merged,
+                        payableEventsLoading = false,
+                        payableEventsHasMore = page.hasMore,
+                        payableEventsNextCreatedAt = page.nextCreatedAt,
+                        payableEventsNextId = page.nextId
+                    )
+                }
+            } catch (cancelled: CancellationException) {
+                if (sequence == payableEventsRequestSequence) {
+                    mutableState.value = mutableState.value.copy(payableEventsLoading = false)
+                }
+                throw cancelled
+            } catch (failure: Exception) {
+                if (sequence == payableEventsRequestSequence) {
+                    mutableState.value = mutableState.value.copy(
+                        payableEventsLoading = false,
+                        error = failure.message ?: "Payable event history লোড হয়নি।"
                     )
                 }
             }
