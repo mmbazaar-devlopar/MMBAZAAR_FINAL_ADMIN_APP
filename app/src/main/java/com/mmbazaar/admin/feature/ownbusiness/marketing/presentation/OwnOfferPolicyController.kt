@@ -7,6 +7,8 @@ import com.mmbazaar.admin.feature.ownbusiness.marketing.domain.OwnCouponPreviewL
 import com.mmbazaar.admin.feature.ownbusiness.marketing.domain.OwnOfferPolicyRepository
 import com.mmbazaar.admin.feature.ownbusiness.marketing.domain.OwnReferralAttributionDraft
 import com.mmbazaar.admin.feature.ownbusiness.marketing.domain.OwnCustomerContactVerificationDraft
+import com.mmbazaar.admin.feature.ownbusiness.marketing.domain.OwnRepeatPurchaseReminderDraft
+import com.mmbazaar.admin.feature.ownbusiness.marketing.domain.OwnRepeatPurchaseReminderPolicy
 import org.json.JSONObject
 import com.mmbazaar.admin.integration.ownbusiness.cost.OwnCouponMarginEstimator
 import kotlinx.coroutines.CancellationException
@@ -33,7 +35,13 @@ data class OwnOfferPolicyState(
     val qualificationLoading: Boolean = false,
     val qualificationPreview: JSONObject? = null,
     val referralSaving: Boolean = false,
-    val verificationSaving: Boolean = false
+    val verificationSaving: Boolean = false,
+    val retentionLoading: Boolean = false,
+    val retentionSaving: Boolean = false,
+    val retentionPolicies: List<OwnRepeatPurchaseReminderPolicy> = emptyList(),
+    val selectedRetentionPolicy: OwnRepeatPurchaseReminderPolicy? = null,
+    val retentionPreviewLoading: Boolean = false,
+    val retentionPreview: JSONObject? = null
 )
 
 class OwnOfferPolicyController(
@@ -47,6 +55,8 @@ class OwnOfferPolicyController(
     private var offset = 0
     private var generation = 0L
     private var qualificationGeneration = 0L
+    private var retentionGeneration = 0L
+    private var retentionPreviewGeneration = 0L
 
     fun load(refresh: Boolean = true) {
         val current = mutable.value
@@ -208,6 +218,86 @@ class OwnOfferPolicyController(
                 throw cancelled
             } catch (failure: Exception) {
                 mutable.value = mutable.value.copy(referralSaving = false, error = failure.message ?: "Referral attribution could not be recorded.")
+            }
+        }
+    }
+    fun loadRepeatPurchasePolicies() {
+        if (mutable.value.retentionLoading) return
+        val request = ++retentionGeneration
+        mutable.value = mutable.value.copy(retentionLoading = true, error = null)
+        scope.launch {
+            try {
+                val page = repository.listRepeatPurchaseReminderPolicies("all", 0, 50)
+                if (request == retentionGeneration) {
+                    val selectedId = mutable.value.selectedRetentionPolicy?.id
+                    mutable.value = mutable.value.copy(retentionLoading = false, retentionPolicies = page.items,
+                        selectedRetentionPolicy = page.items.firstOrNull { it.id == selectedId } ?: mutable.value.selectedRetentionPolicy)
+                }
+            } catch (cancelled: CancellationException) {
+                if (request == retentionGeneration) mutable.value = mutable.value.copy(retentionLoading = false)
+                throw cancelled
+            } catch (failure: Exception) {
+                if (request == retentionGeneration) mutable.value = mutable.value.copy(retentionLoading = false,
+                    error = failure.message ?: "Repeat-purchase reminder policies could not be loaded.")
+            }
+        }
+    }
+
+    fun selectRepeatPurchasePolicy(policyId: String) {
+        val policy = mutable.value.retentionPolicies.firstOrNull { it.id == policyId } ?: return
+        retentionPreviewGeneration++
+        mutable.value = mutable.value.copy(selectedRetentionPolicy = policy, retentionPreview = null, retentionPreviewLoading = false)
+    }
+
+    fun saveRepeatPurchasePolicy(policyId: String?, expectedVersion: Long?, draft: OwnRepeatPurchaseReminderDraft) {
+        if (mutable.value.retentionSaving) return
+        mutable.value = mutable.value.copy(retentionSaving = true, error = null, notice = null)
+        scope.launch {
+            try {
+                val result = repository.saveRepeatPurchaseReminderPolicy(policyId, expectedVersion, draft)
+                mutable.value = mutable.value.copy(retentionSaving = false, notice = "Repeat-purchase reminder policy saved as draft (" + result.optString("id") + ").")
+                loadRepeatPurchasePolicies()
+            } catch (cancelled: CancellationException) {
+                mutable.value = mutable.value.copy(retentionSaving = false)
+                throw cancelled
+            } catch (failure: Exception) {
+                mutable.value = mutable.value.copy(retentionSaving = false, error = failure.message ?: "Reminder policy could not be saved.")
+            }
+        }
+    }
+
+    fun transitionRepeatPurchasePolicy(action: String, reason: String) {
+        val policy = mutable.value.selectedRetentionPolicy ?: return
+        if (mutable.value.retentionSaving || (action == "approve" || action == "reject") && !mutable.value.canApprove) return
+        mutable.value = mutable.value.copy(retentionSaving = true, error = null, notice = null)
+        scope.launch {
+            try {
+                val result = repository.transitionRepeatPurchaseReminderPolicy(policy.id, policy.version, action, reason)
+                mutable.value = mutable.value.copy(retentionSaving = false, notice = "Reminder policy status: " + result.optString("status"))
+                loadRepeatPurchasePolicies()
+            } catch (cancelled: CancellationException) {
+                mutable.value = mutable.value.copy(retentionSaving = false)
+                throw cancelled
+            } catch (failure: Exception) {
+                mutable.value = mutable.value.copy(retentionSaving = false, error = failure.message ?: "Reminder policy workflow action failed.")
+            }
+        }
+    }
+
+    fun previewRepeatPurchaseReminder(policyId: String, customerKey: String, channel: String) {
+        if (mutable.value.retentionPreviewLoading) return
+        val request = ++retentionPreviewGeneration
+        mutable.value = mutable.value.copy(retentionPreviewLoading = true, retentionPreview = null, error = null, notice = null)
+        scope.launch {
+            try {
+                val result = repository.previewRepeatPurchaseReminder(policyId, customerKey, channel)
+                if (request == retentionPreviewGeneration) mutable.value = mutable.value.copy(retentionPreviewLoading = false, retentionPreview = result)
+            } catch (cancelled: CancellationException) {
+                if (request == retentionPreviewGeneration) mutable.value = mutable.value.copy(retentionPreviewLoading = false)
+                throw cancelled
+            } catch (failure: Exception) {
+                if (request == retentionPreviewGeneration) mutable.value = mutable.value.copy(retentionPreviewLoading = false,
+                    error = failure.message ?: "Repeat-purchase reminder eligibility preview could not be generated.")
             }
         }
     }
