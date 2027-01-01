@@ -95,6 +95,7 @@ interface OwnProcurementRepository {
     suspend fun fetchPurchaseOrderDetail(id: String): OwnPurchaseOrderDetail
     suspend fun fetchGoodsReceiptDetail(id: String): OwnGoodsReceiptDetail
     suspend fun fetchRequisitionDetail(id: String): OwnPurchaseRequisitionDetail
+    suspend fun fetchRequisitionTimelinePage(requisitionId: String, beforeOccurredAt: String? = null, beforeEventId: String? = null, limit: Int = 30): OwnRequisitionTimelinePage
     suspend fun fetchSupplierInvoiceDetail(id: String): OwnSupplierInvoiceDetail
     suspend fun fetchSupplierInvoiceMatchEvidence(id: String): List<OwnSupplierInvoiceMatchLine>
     suspend fun fetchRfqDetail(id: String): OwnPurchaseRfqDetail
@@ -244,6 +245,13 @@ data class OwnPurchaseRequisitionDetail(
     val reason: String,
     val items: List<OwnPurchaseRequisitionLine>,
     val decisionTimeline: List<OwnRequisitionTimelineEvent> = emptyList()
+)
+
+data class OwnRequisitionTimelinePage(
+    val events: List<OwnRequisitionTimelineEvent>,
+    val hasMore: Boolean,
+    val nextOccurredAt: String?,
+    val nextEventId: String?
 )
 
 data class OwnRequisitionTimelineEvent(
