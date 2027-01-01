@@ -229,16 +229,18 @@ begin
  select count(*)::integer into v_total
  from own_business.knowledge_articles a
  left join own_business.knowledge_article_versions pv on pv.article_id=a.id and pv.version_no=a.published_version
- where (p_article_type='all' or a.article_type=p_article_type)
-   and (p_audience='all' or a.audience=p_audience)
-   and (p_locale='all' or a.locale=p_locale)
+ where (p_article_type='all' or (case when p_status='published' and pv.id is not null then pv.article_type else a.article_type end)=p_article_type)
+   and (p_audience='all' or (case when p_status='published' and pv.id is not null then pv.audience else a.audience end)=p_audience)
+   and (p_locale='all' or (case when p_status='published' and pv.id is not null then pv.locale else a.locale end)=p_locale)
    and (
      (p_status='published' and a.published_version is not null and a.status<>'archived')
      or (p_status='all')
      or (p_status not in ('all','published') and a.status=p_status)
    )
-   and (v_query='' or concat_ws(' ',a.title,a.summary,a.category,a.body_markdown,array_to_string(a.tags,' ')) ilike '%'||v_query||'%'
-     or (pv.id is not null and concat_ws(' ',pv.title,pv.summary,pv.category,pv.body_markdown,array_to_string(pv.tags,' ')) ilike '%'||v_query||'%'));
+   and (v_query='' or (p_status='published' and pv.id is not null and
+       concat_ws(' ',pv.title,pv.summary,pv.category,pv.body_markdown,array_to_string(pv.tags,' ')) ilike '%'||v_query||'%')
+     or (p_status<>'published' and (concat_ws(' ',a.title,a.summary,a.category,a.body_markdown,array_to_string(a.tags,' ')) ilike '%'||v_query||'%'
+       or (pv.id is not null and concat_ws(' ',pv.title,pv.summary,pv.category,pv.body_markdown,array_to_string(pv.tags,' ')) ilike '%'||v_query||'%'))));
  select coalesce(jsonb_agg(jsonb_build_object(
    'id',q.id,'article_type',q.display_article_type,'audience',q.display_audience,'locale',q.display_locale,
    'category',q.display_category,'title',q.display_title,'summary',q.display_summary,'body_excerpt',left(q.display_body_markdown,360),
