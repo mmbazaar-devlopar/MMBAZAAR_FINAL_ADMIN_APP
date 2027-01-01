@@ -458,6 +458,17 @@ data class OwnOrderShipmentEvent(
     val createdAt: String
 )
 
+data class OwnOrderShipmentTrackingEvent(
+    val eventId: String,
+    val source: String,
+    val providerEventId: String,
+    val eventType: String,
+    val eventLocation: String,
+    val description: String,
+    val occurredAt: String,
+    val recordedAt: String
+)
+
 data class OwnOrderDeliveryAttempt(
     val attemptId: String,
     val attemptNumber: Int,
@@ -476,7 +487,8 @@ data class OwnOrderShipmentSnapshot(
     val orderId: String,
     val shipment: OwnOrderShipment?,
     val events: List<OwnOrderShipmentEvent>,
-    val attempts: List<OwnOrderDeliveryAttempt>
+    val attempts: List<OwnOrderDeliveryAttempt>,
+    val trackingEvents: List<OwnOrderShipmentTrackingEvent> = emptyList()
 )
 
 data class OwnOrderShipmentDraft(
