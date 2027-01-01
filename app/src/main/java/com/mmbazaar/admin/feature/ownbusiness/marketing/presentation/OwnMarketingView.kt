@@ -217,8 +217,11 @@ class OwnMarketingView(
                 "Rights are unknown or expired. Approval is blocked.",
                 11f, DANGER, true
             ), spaced())
-            if (creative.mediaAssetId.isNotBlank() && creative.mediaScanStatus != "clean") assetCard.addView(text(
-                "PIM media scan is no longer clean. Approval is blocked.", 11f, DANGER, true
+            if (creative.mediaAssetId.isNotBlank() &&
+                (creative.mediaScanStatus != "clean" || !creative.mediaActive || !creative.mediaRightsCurrent)
+            ) assetCard.addView(text(
+                "PIM media is inactive, unclean or its rights metadata changed. Refresh the asset reference before approval.",
+                11f, DANGER, true
             ), spaced())
             creative.events.forEach { event ->
                 assetCard.addView(text(
