@@ -372,7 +372,25 @@ data class OwnOrderStockRecoveryReceipt(
 data class OwnOrderStockRecoverySnapshot(
     val orderId: String,
     val consumptions: List<OwnOrderStockConsumptionLink>,
-    val receipts: List<OwnOrderStockRecoveryReceipt>
+    val receipts: List<OwnOrderStockRecoveryReceipt>,
+    val binMovements: List<OwnOrderBinStockMovement> = emptyList()
+)
+
+data class OwnOrderBinStockMovement(
+    val eventId: String,
+    val eventType: String,
+    val productId: String,
+    val quantity: Int,
+    val fromBinId: String,
+    val fromBinName: String,
+    val fromBinCode: String,
+    val fromWarehouseName: String,
+    val toBinId: String,
+    val toBinName: String,
+    val toBinCode: String,
+    val toWarehouseName: String,
+    val reason: String,
+    val createdAt: String
 )
 
 data class OwnOrderBinAssignment(
