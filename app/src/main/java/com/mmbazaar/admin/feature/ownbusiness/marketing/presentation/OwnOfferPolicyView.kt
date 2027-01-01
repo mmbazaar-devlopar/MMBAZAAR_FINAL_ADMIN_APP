@@ -11,6 +11,8 @@ import android.widget.LinearLayout
 import android.widget.Spinner
 import android.widget.TextView
 import org.json.JSONObject
+import org.json.JSONArray
+import com.mmbazaar.admin.feature.ownbusiness.marketing.domain.OwnCouponPreviewLine
 
 class OwnOfferPolicyView(context: Context, private val actions: Actions) : LinearLayout(context) {
     interface Actions {
@@ -20,6 +22,7 @@ class OwnOfferPolicyView(context: Context, private val actions: Actions) : Linea
         fun open(id: String)
         fun save(id: String?, version: Long?, kind: String, name: String, code: String?, policy: JSONObject, reason: String)
         fun transition(action: String, reason: String)
+        fun previewCoupon(code: String, channel: String, items: List<OwnCouponPreviewLine>)
         fun clearSelection()
     }
 
@@ -33,6 +36,17 @@ class OwnOfferPolicyView(context: Context, private val actions: Actions) : Linea
             listOf("all", "coupon", "referral", "loyalty"))
     }
     private val search = EditText(context).apply { hint = "Search policy name or code"; singleLine = true }
+    private val previewCode = EditText(context).apply { hint = "Approved coupon code"; singleLine = true }
+    private val previewItems = EditText(context).apply {
+        hint = """Cart JSON: [{"product_id":"OWN_PRODUCT_ID","quantity":1}]"""
+        minLines = 3
+        gravity = android.view.Gravity.TOP
+    }
+    private val previewChannel = Spinner(context).apply {
+        adapter = ArrayAdapter(context, android.R.layout.simple_spinner_dropdown_item,
+            listOf("website", "app", "social", "messaging", "offline"))
+    }
+    private val previewResult = TextView(context).apply { setTextColor(Color.rgb(45, 50, 55)); textSize = 12f }
 
     init {
         orientation = VERTICAL
@@ -57,6 +71,28 @@ class OwnOfferPolicyView(context: Context, private val actions: Actions) : Linea
         addView(notice, params())
         addView(list, params())
         addView(detail, params())
+        addView(label("Read-only coupon quote preview", 16f, true), params())
+        addView(label("Uses current active Own product prices. Does not apply a discount or consume a usage/budget cap.", 11f), params())
+        addView(previewCode, params())
+        addView(previewChannel, params())
+        addView(previewItems, params())
+        addView(button("Calculate quote preview") {
+            val lines = runCatching {
+                val rows = JSONArray(previewItems.text.toString())
+                buildList {
+                    for (i in 0 until rows.length()) {
+                        val row = rows.getJSONObject(i)
+                        add(OwnCouponPreviewLine(row.getString("product_id"), row.getInt("quantity")))
+                    }
+                }
+            }.getOrNull()
+            if (lines.isNullOrEmpty()) {
+                android.widget.Toast.makeText(context, "Enter a valid cart JSON array.", android.widget.Toast.LENGTH_LONG).show()
+            } else {
+                actions.previewCoupon(previewCode.text.toString(), previewChannel.selectedItem.toString(), lines)
+            }
+        }, params())
+        addView(previewResult, params())
         kindFilter.onItemSelectedListener = object : android.widget.AdapterView.OnItemSelectedListener {
             override fun onNothingSelected(parent: android.widget.AdapterView<*>?) = Unit
             override fun onItemSelected(parent: android.widget.AdapterView<*>?, view: View?, position: Int, id: Long) {
@@ -76,6 +112,22 @@ class OwnOfferPolicyView(context: Context, private val actions: Actions) : Linea
         status.text = if (state.loading) "Loading…" else "Showing ${state.policies.size} of ${state.totalCount} policies"
         error.text = state.error.orEmpty()
         notice.text = state.notice.orEmpty()
+        state.couponPreview?.let { preview ->
+            previewResult.text = buildString {
+                append(if (preview.eligible) "Quote eligible (preview only)" else "Quote blocked")
+                append("\\nCode: ").append(preview.code).append(" • ").append(preview.channel)
+                if (preview.policyName.isNotBlank()) append("\\nPolicy: ").append(preview.policyName)
+                append("\\nItems: ").append(preview.itemCount)
+                append("\\nSubtotal: ").append(preview.subtotal.toPlainString())
+                append("\\nEstimated discount: ").append(preview.discountAmount.toPlainString())
+                append("\\nPayable before delivery: ").append(preview.payableBeforeDelivery.toPlainString())
+                append("\\nUsage caps: ").append(preview.usageCapStatus)
+                append("\\nBudget: ").append(preview.budgetConsumptionStatus)
+                append("\\nMargin: unavailable without verified cost snapshot")
+                preview.blockedReasons.forEach { append("\\n• ").append(it) }
+                if (preview.marginNote.isNotBlank()) append("\\n").append(preview.marginNote)
+            }
+        } ?: run { previewResult.text = if (state.previewLoading) "Calculating quote…" else "" }
         list.removeAllViews()
         state.policies.forEach { policy ->
             val card = LinearLayout(context).apply {
