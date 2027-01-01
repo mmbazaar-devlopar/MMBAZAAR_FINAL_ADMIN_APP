@@ -8266,3 +8266,52 @@ Build/test/compile/lint/audit/check/verification/runtime execution নিষি�
 - **Remaining work:** Stock-related audit/read surfaces outside the selected-Bin history may still need a consolidated cross-Bin ledger view. Existing aggregate inventory movement history remains its own product stock adjustment/purchase projection.
 - **Blockers / approvals:** None. No business or financial policy was inferred. No build, compile, test, lint, audit, check, verification, migration execution, database query, CI/workflow, APK build or runtime operation was performed.
 - **Next single task:** Start the Own Business Delivery/Courier capability with the courier directory and service-coverage configuration (Blueprint §13.1). Keep courier records Own-only, expose a full-page permission-gated destination, and model rates/COD/SLA as explicitly configured values rather than inferred defaults; preserve the existing order shipment, return and finance contracts.
+
+
+## 272. Own Business courier directory and service coverage
+
+- **Updated at:** 2027-01-01 (Asia/Dhaka)
+- **Status:** CODE_WRITTEN_NOT_TESTED
+- **Phase/Epic:** Phase B — Own Business only / Delivery & Courier / Courier directory and service coverage.
+- **Blueprint alignment:** Implemented Blueprint §13.1 and the added §13.11–§13.13 rules for isolated Own courier ownership, explicitly configured district coverage, fees, COD terms, SLA, lifecycle and immutable audit evidence.
+- **Implemented:**
+  - Added Own-only `own_business.couriers` provider directory with unique normalized code, contact channels, operational notes, optimistic version, active/archive lifecycle and created/updated actor metadata.
+  - Added Own-only `own_business.courier_service_coverage` with district plus optional area/postal refinement, explicit delivery fee, remote-area surcharge, COD fixed and percentage fee, currency, minimum/maximum SLA and lifecycle.
+  - Added append-only `private.own_courier_events` with request UUID idempotency, payload fingerprint, before/after snapshots, reason and actor for courier and coverage changes.
+  - Added permission-checked server RPCs for listing, creating/updating courier profiles, creating/updating coverage, and archiving/reactivating both record types. All mutations use optimistic versions and request replay protection.
+  - Added typed Kotlin domain contracts, Supabase repository mapping, coroutine state controller and a full-page Android Views screen for courier and nested coverage management.
+  - Added bilingual English/Bengali resources, Own Business drawer entry, route registration, MANAGE_ORDERS gating, screen contract and Application dependency wiring.
+  - Recorded courier policy in the Master Blueprint: no inferred courier charge or delivery promise; archived profiles/coverage are unavailable for new shipment selection.
+- **Changed files:**
+  - `supabase/migrations/20270101570000_own_courier_directory_and_service_coverage.sql`
+  - `app/src/main/java/com/mmbazaar/admin/feature/ownbusiness/delivery/domain/OwnCourier.kt`
+  - `app/src/main/java/com/mmbazaar/admin/feature/ownbusiness/delivery/data/SupabaseOwnCourierRepository.kt`
+  - `app/src/main/java/com/mmbazaar/admin/feature/ownbusiness/delivery/presentation/OwnCourierController.kt`
+  - `app/src/main/java/com/mmbazaar/admin/feature/ownbusiness/delivery/presentation/OwnCourierView.kt`
+  - `app/src/main/java/com/mmbazaar/admin/AdminApplication.kt`
+  - `app/src/main/java/com/mmbazaar/admin/OwnBusinessWorkspaceActivity.kt`
+  - `app/src/main/java/com/mmbazaar/admin/core/navigation/AdminRouteRegistry.kt`
+  - `app/src/main/java/com/mmbazaar/admin/core/navigation/AdminScreenContractRegistry.kt`
+  - `app/src/main/res/values/strings.xml`
+  - `app/src/main/res/values-bn/strings.xml`
+  - `docs/MM_BAZAAR_MASTER_BLUEPRINT_BN.md`
+  - `docs/AGENT_PROGRESS_AND_HANDOFF_BN.md`
+- **Commit SHAs:**
+  - Courier schema and RPCs: `ddcfacd71b88d4917a4da19137cb3ddb85e4af49` (final migration revision)
+  - Courier domain: `9e9a3f362ed94e009bd8923c8c9e6bdece79c504`
+  - Supabase repository: `e2a3493f3802e5f53d4f0796ca29f2a8b6c1aefd`
+  - Controller: `0fb1b45a97b58665c76267ca1ab6fb61ad2bfbf7`
+  - Android courier screen: `c2b13808efbe3816e69bb46c5fd7ffa8c38e642c`
+  - Application DI: `f0455dee54734a81fb6914fcc0c027f071b19825`
+  - Workspace integration: `5f10c3c603e2918573db692da4eb7f3f725cb1ad`
+  - Route registration: `4f688aca09d8dfc7fdce5c61c3a609bf0e39ea43`
+  - Screen contract: `b9944c1010f26b92c35ff1592a4f1e26b121936e`
+  - English resources: `baba9515bfea779571ef5a21ae5647de3c7c9d54`
+  - Bengali resources: `fea15dd6acbfa70b6963f5726336057d21087fe7`
+  - Master Blueprint: `f99c5bb1a7ad124598bc6c053b2a0be16d8d37e2`
+  - Progress/handoff: recorded by this update.
+- **UI/action traceability:** Own Business drawer → Courier Directory → create/edit/archive/reactivate courier → nested service coverage → explicit rate/COD/SLA configuration. Server-side RPC authorization remains the final enforcement boundary.
+- **Policy and assumptions:** District is required; area and postal code are optional refinements. Rates and SLA are required operator-entered values, not defaults. COD fee is represented as fixed plus percentage; no fee calculation is performed at this stage. Currency is an explicit ISO-style three-letter code, initially shown as BDT in the form but stored with each coverage record. No live courier API, webhook, manifest or tracking integration was claimed.
+- **Remaining work:** Courier profile and coverage are configurable but are not yet consumed by the order shipment workflow. The next slice must bind an explicitly selected active courier/coverage to shipment preparation, snapshot its rate/COD/SLA terms on the shipment, and preserve historical snapshots if the courier directory later changes.
+- **Blockers / approvals:** None for the directory/configuration slice. Live courier integrations and provider contract credentials are not included. No build, compile, test, lint, audit, check, verification, migration execution, database query, CI/workflow, APK build or runtime operation was performed.
+- **Next single task:** Extend Own order shipment preparation to select an active courier and matching active service coverage, persist an immutable courier/coverage/rate/COD/SLA snapshot on the shipment, and prevent dispatch preparation when no matching configured coverage exists. Read the existing shipment schema/RPC first; preserve the established stock-consumption-before-dispatch invariant and do not infer rates.
