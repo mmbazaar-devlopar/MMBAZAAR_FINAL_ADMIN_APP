@@ -120,7 +120,7 @@ class OwnKnowledgeBaseView(
                     article.locale.uppercase() + " • " + article.status.uppercase(),
                 11f, MUTED
             ), spaced())
-            card.addView(text(article.category + " • v" + article.version, 12f, MUTED), spaced())
+            card.addView(text(article.category + " • content v" + article.contentVersion, 12f, MUTED), spaced())
             if (article.summary.isNotBlank()) card.addView(text(article.summary, 13f, INK), spaced())
             if (article.tags.isNotEmpty()) card.addView(text(article.tags.joinToString(" • "), 11f, MUTED), spaced())
             card.addView(button("Open article") { actions.open(article.id) }, spaced())
@@ -136,7 +136,7 @@ class OwnKnowledgeBaseView(
         card.addView(text(article.title, 19f, INK, true), spaced())
         card.addView(text(
             article.articleType.uppercase() + " • " + article.audience + " • " +
-                article.locale.uppercase() + " • " + article.status.uppercase() + " • v" + article.version,
+                article.locale.uppercase() + " • " + article.status.uppercase() + " • content v" + article.contentVersion,
             11f, MUTED
         ), spaced())
         card.addView(text(article.category, 12f, MUTED), spaced())
