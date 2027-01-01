@@ -2398,4 +2398,6 @@ Actor: %4$s</string>
     <string name="own_procurement_ui_requisition_event_rejected">Rejected</string>
     <string name="own_procurement_ui_requisition_event_rfq_created">RFQ created</string>
     <string name="own_procurement_ui_requisition_event_po_issued">Purchase order issued</string>
+    <string name="own_procurement_ui_requisition_timeline_loading">Loading older timeline events…</string>
+    <string name="own_procurement_ui_requisition_timeline_load_more">Load older events</string>
 </resources>
