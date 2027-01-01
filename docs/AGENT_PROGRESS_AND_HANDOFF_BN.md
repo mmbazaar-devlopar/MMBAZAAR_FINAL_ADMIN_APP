@@ -7795,3 +7795,61 @@ Build/test/compile/lint/audit/check/verification/runtime execution নিষি�
   - `app/src/main/java/com/mmbazaar/admin/feature/ownbusiness/purchases/data/SupabaseOwnProcurementRepository.kt`
 - **Validation:** Static source/document review only. No build, compile, test, lint, audit, check, verification, database query, migration execution, CI/workflow, APK build or runtime operation was performed, as required by `PROJECT_GUIDE.md` CODE ONLY policy.
 - **Next single task:** Implement the Own-owned Warehouse Directory (warehouse identity, address, active/archived lifecycle and append-only audit) as the authoritative destination source. Do not add a default warehouse or reuse Own profile/vendor address. After that, integrate explicit active-warehouse selection and immutable address snapshot into PO issuance/detail.
+
+
+## 261. Own Business Warehouse Directory foundation
+
+- **Updated at:** 2027-01-01 13:29 +06:00 (Asia/Dhaka)
+- **Status:** CODE_WRITTEN_NOT_TESTED
+- **Phase/Epic:** Phase B — Own Business only / Warehouse & Inventory / Blueprint Section 7.1 and E05.
+- **Blueprint alignment:** Own-owned warehouse/location directory; explicit address source; multiple named warehouses; audited lifecycle; business isolation. This batch creates the authoritative destination source required by PO delivery-address snapshot work. No Supplier/Reseller address or record is reused.
+- **Implemented:**
+  - Added `own_business.warehouses` with unique code, name, structured address, country code, optional receiving contact, active/archived status, optimistic version and actor/timestamp metadata.
+  - Added an append-only private warehouse event ledger with immutable before/after snapshots, request UUID idempotency, reason, actor and timestamp.
+  - Added authenticated, server-authorized list, create/update and archive/reactivate RPCs using the existing Own product-management permission predicate. Archived warehouses remain visible for historical context and reactivation; archived records cannot be edited until reactivated.
+  - Added a bounded, permission-checked warehouse audit-history RPC (latest 100 events) and typed Android mapping for event identity, event type, before/after snapshots, reason, actor and timestamp.
+  - Added Own-owned domain/repository/controller contracts, optimistic-version handling, stale-load protection, mutation refresh recovery and explicit loading/error/success states.
+  - Added a full-page bilingual Warehouse Directory with create/edit, archive/reactivate confirmations and per-warehouse immutable change history.
+  - Registered the Own-only route and screen contract, injected the feature-owned repository in the application composition root, and wired it into the Own hamburger drawer/workspace.
+  - Explicitly created no default warehouse. Every downstream PO must select an active warehouse; creating the first record does not silently assign it.
+- **Changed files:**
+  - `supabase/migrations/20270101440000_own_warehouse_directory.sql`
+  - `supabase/migrations/20270101450000_own_warehouse_audit_history_read_model.sql`
+  - `app/src/main/java/com/mmbazaar/admin/feature/ownbusiness/warehouses/domain/OwnWarehouse.kt`
+  - `app/src/main/java/com/mmbazaar/admin/feature/ownbusiness/warehouses/data/SupabaseOwnWarehouseRepository.kt`
+  - `app/src/main/java/com/mmbazaar/admin/feature/ownbusiness/warehouses/presentation/OwnWarehouseController.kt`
+  - `app/src/main/java/com/mmbazaar/admin/feature/ownbusiness/warehouses/presentation/OwnWarehouseView.kt`
+  - `app/src/main/java/com/mmbazaar/admin/AdminApplication.kt`
+  - `app/src/main/java/com/mmbazaar/admin/OwnBusinessWorkspaceActivity.kt`
+  - `app/src/main/java/com/mmbazaar/admin/core/navigation/AdminRouteRegistry.kt`
+  - `app/src/main/java/com/mmbazaar/admin/core/navigation/AdminScreenContractRegistry.kt`
+  - `app/src/main/res/values/strings.xml`
+  - `app/src/main/res/values-bn/strings.xml`
+  - `docs/AGENT_PROGRESS_AND_HANDOFF_BN.md`
+- **Commit SHAs:**
+  - Warehouse schema and lifecycle RPCs: `29f2af57d13a2cae1964195f456879b404fd4874`
+  - Domain contract: `286ce8a198f2e5d52ca6d65163d9a431c25d7bc9`
+  - Repository: `32578804498627f719e461d1abc2e58cda557d3c`
+  - Controller: `55e2d0f034c55001638115e2d0582403abdab64c`
+  - Directory UI: `dbde717be044490c90b78f94a7e33888e6b00a4c`
+  - English resources: `5b25b954fa49719353b590d9757ba96320e52925`
+  - Bengali resources: `b96b0128d7b9791cb301ae8815a254e3aeb71b87`
+  - Application DI: `82feae44853d53d99ee518183b6bc820c4b7c480`
+  - Own workspace route wiring: `05c75827bb09b15c14effd70ff83b5f5440f8d02`
+  - Route registry: `c2409a2eb3cac832be1b9316b3f61844c2d7dc02`
+  - Screen contract: `44457c668a55ffedb1c69bb80d7801763749bf85`
+  - Warehouse history read RPC: `a54f21ac8f0dc21e6facc33835c354a1dffa9f13`
+  - Audit domain contract: `e41bb4aa16ed8dec814e73f2dcbcc50f0bc6353f`
+  - Audit repository mapping: `d49d0381d5706bdd8dc79524cd9ed36c29df87e7`
+  - Audit controller state: `d32dfb7abc5c56d433e8cdf46a0d903566270267`
+  - Audit history UI: `059d4179e91097fb96cb86db8b11421c848f0b96`
+  - History dialog retry correction: `6288e20f2279fd2f73b8acd9c1fa53bcada9cd08`
+  - Activity history action wiring: `20130b55acc11ff6db8d51d554a94419a40f6aad`
+  - History English resources: `32903459254d802ab24a1d709ae9a5943d515937`
+  - History Bengali resources: `80041b4ad977f7313235c2c08239efa20f9c017c`
+  - History loading state: `7c2b2967d6ea2f3ee4576b7e917773bc2103cd44`
+  - Mutation feedback refresh correction: `cfed0d3e7e3b35aa714ac06ba711800a317d583a`
+  - Progress/handoff: recorded by this update.
+- **UI/action traceability:** Own Business → hamburger drawer → Warehouse Directory → Create/Edit Warehouse; Archive/Reactivate with reason; Change History read-only. Server-side `can_manage_products()` authorization remains authoritative.
+- **Known limitations:** This batch establishes warehouse master records and address provenance only. PO issuance does not yet select a warehouse or snapshot its address; that integration is the next task. Zones, aisles, shelves and bins are not yet implemented. The list is capped at 500 and discloses truncation; history is capped at 100 events per warehouse. No build, compile, test, lint, audit, check, verification, migration execution, database query, CI/workflow, APK build or runtime operation was performed under CODE ONLY policy.
+- **Next single task:** Extend Own Purchase Order issuance to require an explicit active warehouse selection, lock/revalidate that warehouse in the issuance transaction, and persist an immutable structured delivery-address snapshot on the PO; expose the snapshot in PO detail without changing historical PO rows or Supplier/Reseller flows.
