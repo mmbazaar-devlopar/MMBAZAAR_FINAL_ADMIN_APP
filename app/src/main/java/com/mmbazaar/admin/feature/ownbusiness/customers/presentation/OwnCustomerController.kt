@@ -161,6 +161,36 @@ class OwnCustomerController(
         }
     }
 
+    fun recordSupportTicketCallAttempt(
+        ticketId: String,
+        outcome: String,
+        durationSeconds: Int,
+        followUpAt: String?,
+        note: String
+    ) {
+        if (mutable.value.crmMutationLoading || ticketId.isBlank()) return
+        mutable.value = mutable.value.copy(crmMutationLoading = true, crmError = null)
+        scope.launch {
+            try {
+                repository.recordSupportTicketCallAttempt(ticketId, outcome, durationSeconds, followUpAt, note)
+                val detail = repository.fetchSupportTicketDetail(ticketId)
+                mutable.value = mutable.value.copy(
+                    crmMutationLoading = false,
+                    ticketDetail = detail,
+                    crmError = null
+                )
+            } catch (cancelled: CancellationException) {
+                mutable.value = mutable.value.copy(crmMutationLoading = false)
+                throw cancelled
+            } catch (failure: Exception) {
+                mutable.value = mutable.value.copy(
+                    crmMutationLoading = false,
+                    crmError = failure.message ?: "Support call attempt could not be recorded."
+                )
+            }
+        }
+    }
+
     fun loadMergeRequests() {
         scope.launch {
             try {
