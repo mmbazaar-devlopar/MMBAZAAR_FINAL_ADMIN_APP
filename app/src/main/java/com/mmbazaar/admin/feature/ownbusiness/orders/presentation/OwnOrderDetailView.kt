@@ -1039,7 +1039,23 @@ class OwnOrderDetailView(
                         11f, MUTED
                     ), spaced())
                 }
+                if (eligibility.approvalsTruncated) {
+                    content.addView(text(
+                        context.getString(
+                            R.string.own_order_detail_refund_approval_history_truncated,
+                            eligibility.approvalsTotalCount
+                        ), 11f, MUTED
+                    ), spaced())
+                }
                 eligibility.approvals.forEach { approval ->
+                    if (approval.eventHistoryTruncated) {
+                        content.addView(text(
+                            context.getString(
+                                R.string.own_order_detail_refund_approval_events_truncated,
+                                approval.eventTotalCount
+                            ), 10f, MUTED
+                        ), spaced())
+                    }
                     cardSection {
                         line(
                             context.getString(R.string.own_order_detail_refund_approval),
