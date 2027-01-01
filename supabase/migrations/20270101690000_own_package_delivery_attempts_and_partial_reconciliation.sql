@@ -311,7 +311,7 @@ declare
  v_existing own_business.order_shipment_package_attempts%rowtype;
 begin
  if not private.can_manage_orders() then raise exception 'Order management permission required' using errcode='42501'; end if;
- if nullif(btrim(coalesce(p_order_id,'')),'') is null or p_package_id is null or
+ if p_request_id is null or nullif(btrim(coalesce(p_order_id,'')),'') is null or p_package_id is null or
    p_expected_lifecycle_version is null or p_expected_shipment_version is null or
    p_expected_package_version is null or p_expected_lifecycle_version<1 or
    p_expected_shipment_version<1 or p_expected_package_version<1 or
@@ -323,7 +323,8 @@ begin
  if v_outcome='delivered' and (v_recipient='' or v_evidence='') then
    raise exception 'Delivered package requires recipient and proof reference' using errcode='22023';
  end if;
- v_fingerprint:=md5(concat_ws('|',p_order_id,p_package_id::text,p_expected_package_version::text,
+ v_fingerprint:=md5(concat_ws('|',p_order_id,p_expected_lifecycle_version::text,
+   p_expected_shipment_version::text,p_package_id::text,p_expected_package_version::text,
    v_outcome,v_recipient,coalesce(p_receiver_phone,''),v_evidence,coalesce(p_note,''),v_reason,auth.uid()::text));
  perform pg_advisory_xact_lock(hashtextextended('own:package_delivery_attempt:'||p_request_id::text,0));
  select * into v_existing from own_business.order_shipment_package_attempts where request_id=p_request_id;
