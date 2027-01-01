@@ -2491,4 +2491,19 @@ Actor: %4$s</string>
     <string name="own_warehouse_archive_message">This warehouse will remain in history but will no longer be eligible for new destination selections.</string>
     <string name="own_warehouse_reactivate_title">Reactivate warehouse?</string>
     <string name="own_warehouse_reactivate_message">This warehouse will become eligible for future explicit destination selections.</string>
+    <string name="own_warehouse_history">Change history</string>
+    <string name="own_warehouse_history_title">Warehouse history • %1$s</string>
+    <string name="own_warehouse_history_loading">Loading warehouse history…</string>
+    <string name="own_warehouse_history_error">Could not load history: %1$s</string>
+    <string name="own_warehouse_history_empty">No recorded changes are available.</string>
+    <string name="own_warehouse_history_retry">Retry</string>
+    <string name="own_warehouse_event_created">Warehouse created</string>
+    <string name="own_warehouse_event_updated">Warehouse details updated</string>
+    <string name="own_warehouse_event_archived">Warehouse archived</string>
+    <string name="own_warehouse_event_reactivated">Warehouse reactivated</string>
+    <string name="own_warehouse_history_actor">Actor: %1$s</string>
+    <string name="own_warehouse_history_time">Time: %1$s</string>
+    <string name="own_warehouse_history_before">Before: %1$s</string>
+    <string name="own_warehouse_history_after">After: %1$s</string>
+    <string name="own_warehouse_history_reason">Reason: %1$s</string>
 </resources>
