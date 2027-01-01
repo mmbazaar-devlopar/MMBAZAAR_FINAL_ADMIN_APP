@@ -382,6 +382,39 @@ class SupabaseOwnProcurementRepository(
         }
     }
 
+    override suspend fun fetchSupplierPayableEventPage(
+        payableId: String, beforeCreatedAt: String?, beforeId: String?, limit: Int
+    ): OwnSupplierPayableEventPage {
+        require(payableId.isNotBlank() && limit in 1..100)
+        require((beforeCreatedAt == null) == (beforeId == null))
+        val payload = JSONObject(callJson(PAYABLE_EVENTS_PAGE_RPC, JSONObject()
+            .put("p_payable_id", payableId)
+            .put("p_before_created_at", beforeCreatedAt ?: JSONObject.NULL)
+            .put("p_before_id", beforeId ?: JSONObject.NULL)
+            .put("p_limit", limit)))
+        val rows = payload.optJSONArray("items") ?: JSONArray()
+        val events = buildList {
+            for (index in 0 until rows.length()) {
+                val event = rows.optJSONObject(index) ?: continue
+                val id = event.optString("id").trim()
+                val type = event.optString("event_type").trim()
+                if (id.isBlank() || type.isBlank()) continue
+                add(OwnSupplierPayableEvent(
+                    id = id, eventType = type, amount = decimal(event, "amount"),
+                    reference = event.optString("reference"), reason = event.optString("reason"),
+                    actorId = event.optString("actor_id"), createdAt = event.optString("created_at"),
+                    requestId = event.optString("request_id"), paymentChannel = event.optString("payment_channel"),
+                    externalReference = event.optString("external_reference")
+                ))
+            }
+        }
+        return OwnSupplierPayableEventPage(
+            events = events, hasMore = payload.optBoolean("has_more"),
+            nextCreatedAt = payload.optString("next_created_at").takeIf(String::isNotBlank),
+            nextId = payload.optString("next_id").takeIf(String::isNotBlank)
+        )
+    }
+
     override suspend fun recordSupplierPayablePayment(input: OwnSupplierPayablePaymentInput): String {
         require(input.requestId.isNotBlank() && input.payableId.isNotBlank())
         require(input.amount > BigDecimal.ZERO && input.amount.scale() <= 2)
@@ -525,6 +558,7 @@ class SupabaseOwnProcurementRepository(
         const val RFQ_DETAIL_RPC = "/rest/v1/rpc/admin_get_own_purchase_rfq_detail"
         const val PAYABLES_RPC = "/rest/v1/rpc/admin_get_own_supplier_payables"
         const val PAYABLE_DETAIL_RPC = "/rest/v1/rpc/admin_get_own_supplier_payable_detail"
+        const val PAYABLE_EVENTS_PAGE_RPC = "/rest/v1/rpc/admin_get_own_supplier_payable_event_page"
         const val RECORD_PAYABLE_PAYMENT_RPC = "/rest/v1/rpc/admin_record_own_supplier_payable_payment"
     }
 }
