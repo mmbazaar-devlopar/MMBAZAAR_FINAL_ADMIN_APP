@@ -8315,3 +8315,45 @@ Build/test/compile/lint/audit/check/verification/runtime execution নিষি�
 - **Remaining work:** Courier profile and coverage are configurable but are not yet consumed by the order shipment workflow. The next slice must bind an explicitly selected active courier/coverage to shipment preparation, snapshot its rate/COD/SLA terms on the shipment, and preserve historical snapshots if the courier directory later changes.
 - **Blockers / approvals:** None for the directory/configuration slice. Live courier integrations and provider contract credentials are not included. No build, compile, test, lint, audit, check, verification, migration execution, database query, CI/workflow, APK build or runtime operation was performed.
 - **Next single task:** Extend Own order shipment preparation to select an active courier and matching active service coverage, persist an immutable courier/coverage/rate/COD/SLA snapshot on the shipment, and prevent dispatch preparation when no matching configured coverage exists. Read the existing shipment schema/RPC first; preserve the established stock-consumption-before-dispatch invariant and do not infer rates.
+
+
+## 273. Own order courier selection and immutable shipment terms
+
+- **Updated at:** 2027-01-01 (Asia/Dhaka)
+- **Status:** CODE_WRITTEN_NOT_TESTED
+- **Phase/Epic:** Phase B — Own Business only / Delivery & Courier / Shipment preparation integration.
+- **Blueprint alignment:** Implements Master Blueprint §13.14–§13.16. Existing manual-carrier shipment preparation remains available; courier shipments now require an explicitly selected active Own courier and its active coverage.
+- **Implemented:**
+  - Added courier and coverage references plus immutable-at-dispatch courier/coverage JSON snapshots to Own order shipments.
+  - Added a server-side guard requiring courier references and snapshots for courier-type shipments, while forbidding courier directory references on manual shipments.
+  - Added a dedicated shipment-preparation RPC that locks/loads active courier and matching active coverage, snapshots the provider and all configured delivery/COD/SLA terms, and preserves existing packed-order and optimistic-version checks.
+  - Extended shipment read model to return courier references and snapshots while retaining delivery-attempt history and returned-to-origin timestamp.
+  - Updated Kotlin shipment contracts and Supabase mapper to carry courier IDs and snapshot payloads.
+  - Added active courier and coverage selection to the shipment preparation dialog; courier name/contact are populated from the selected directory record.
+  - Shipment detail now renders the saved coverage rate, remote surcharge, COD fee and SLA snapshot. Directory edits after preparation do not rewrite the stored shipment snapshot; after dispatch the database guard prevents snapshot changes.
+  - Preserved the existing dispatch stock-consumption and Bin-ledger invariant; no dispatch operation or runtime action was executed.
+- **Changed files:**
+  - `supabase/migrations/20270101580000_own_shipment_courier_coverage_snapshot.sql`
+  - `app/src/main/java/com/mmbazaar/admin/feature/ownbusiness/orders/domain/OwnOrderContracts.kt`
+  - `app/src/main/java/com/mmbazaar/admin/feature/ownbusiness/orders/data/SupabaseOwnOrderRepository.kt`
+  - `app/src/main/java/com/mmbazaar/admin/feature/ownbusiness/orders/presentation/OwnOrderDetailView.kt`
+  - `app/src/main/java/com/mmbazaar/admin/OwnBusinessWorkspaceActivity.kt`
+  - `app/src/main/res/values/strings.xml`
+  - `app/src/main/res/values-bn/strings.xml`
+  - `app/src/main/java/com/mmbazaar/admin/core/navigation/AdminScreenContractRegistry.kt`
+  - `docs/MM_BAZAAR_MASTER_BLUEPRINT_BN.md`
+  - `docs/AGENT_PROGRESS_AND_HANDOFF_BN.md`
+- **Commit SHAs:**
+  - Shipment schema, guards and RPCs: `b2611f867bbf2152a7fade9fff5ca5de9d6ca3a9`
+  - Shipment domain contracts: `8f382b07ea4ae35965f2df6efffd4917b1b167a2`
+  - Shipment Supabase mapping: `2bf0ef2894eb9beb49714493efd5c82b1ff36ba2`
+  - Shipment preparation/detail UI: `0a04ec4233121491117376995f51835b9b1d4476`
+  - Workspace courier options: `2c9f673d1430d06f4072420e09eb427ca116ba3e`
+  - English shipment labels: `e099698571310130f64a0a29a9a753f259de88d2`
+  - Bengali shipment labels: `5b37e49188452fae1b8271ef3faf9c067987e9d8`
+  - Screen contract: `369ad4a327059f00b0522f58fbc178b9a6353c61`
+  - Master Blueprint: `f598259884aab5304e7b15e2fedcd81e5c799059`
+  - Progress/handoff: recorded by this update.
+- **Known limitations:** This batch captures configured courier and coverage terms at shipment preparation but does not yet implement provider API/webhook ingestion, manifests, multi-package shipments, pickup events or courier remittance reconciliation. Coverage is selected explicitly by an authorized operator; automatic destination matching and live carrier serviceability checks are not claimed.
+- **Blockers / approvals:** No provider credentials or webhook signing secrets were supplied; external carrier API integration remains outside this code slice. No build, compile, test, lint, audit, check, verification, migration execution, database query, CI/workflow, APK build or runtime operation was performed.
+- **Next single task:** Implement the Own shipment tracking event ledger and operator event timeline with deduplication, append-only evidence and explicit failed-delivery/RTO outcomes; design a separate verified webhook ingestion boundary that does not accept unsigned public events or require exposing provider secrets in the Android client.
