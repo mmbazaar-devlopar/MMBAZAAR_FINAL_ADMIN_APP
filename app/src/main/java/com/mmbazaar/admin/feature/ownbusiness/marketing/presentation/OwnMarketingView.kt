@@ -208,7 +208,11 @@ class OwnMarketingView(
     private fun buildTrackingUrl(campaign: OwnMarketingCampaign): String {
         if (campaign.landingPageUrl.isBlank()) return ""
         return runCatching {
-            val builder = Uri.parse(campaign.landingPageUrl).buildUpon()
+            val parsed = Uri.parse(campaign.landingPageUrl)
+            val builder = parsed.buildUpon().clearQuery()
+            parsed.queryParameterNames.filterNot { it.startsWith("utm_", ignoreCase = true) }.forEach { key ->
+                parsed.getQueryParameters(key).forEach { value -> builder.appendQueryParameter(key, value) }
+            }
             listOf(
                 "utm_source" to campaign.utmSource,
                 "utm_medium" to campaign.utmMedium,
