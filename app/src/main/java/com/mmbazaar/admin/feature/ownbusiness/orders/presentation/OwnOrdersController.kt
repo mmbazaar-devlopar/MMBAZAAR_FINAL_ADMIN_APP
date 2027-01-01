@@ -890,7 +890,8 @@ class OwnOrdersController(
     fun consumeStock(orderId: String, assignments: List<OwnOrderBinAssignment>) {
         val current = mutableState.value
         val detail = current.orderDetails[orderId] ?: return
-        val expected = detail.items.groupBy { it.productId }.mapValues { (_, rows) -> rows.sumOf { it.quantity } }
+        val expected = detail.stock.reservations.filter { it.status == "active" }
+            .groupBy { it.productId }.mapValues { (_, rows) -> rows.sumOf { it.quantity } }
         val supplied = assignments.groupBy { it.productId }.mapValues { (_, rows) -> rows.sumOf { it.quantity } }
         if (assignments.isEmpty() || assignments.any {
                 it.productId.isBlank() || it.quantity <= 0 || current.activeBins.none { bin -> bin.id == it.binId }
