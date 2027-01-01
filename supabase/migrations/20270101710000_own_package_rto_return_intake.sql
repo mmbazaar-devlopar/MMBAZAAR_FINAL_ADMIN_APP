@@ -58,13 +58,13 @@ begin
 
   perform 1 from own_business.orders o
   join own_business.order_lifecycle l on l.order_id = o.id
-  where o.id = p_order_id and l.current_status in ('delivered','partially_delivered')
+  where o.id = p_order_id and l.current_status in ('delivered','partially_delivered','returned_to_origin')
   for update of o, l;
   if not found or not exists (
     select 1 from own_business.order_shipments s
-    where s.order_id = p_order_id and s.status in ('delivered','partially_delivered')
+    where s.order_id = p_order_id and s.status in ('delivered','partially_delivered','returned_to_origin')
       and (s.status = 'delivered' and s.delivery_proof_reference <> '' or
-        s.status = 'partially_delivered' and exists(
+        s.status in ('partially_delivered','returned_to_origin') and exists(
           select 1 from own_business.order_shipment_packages p
           where p.shipment_id=s.id and p.status='returned_to_origin'
         ))
@@ -110,7 +110,7 @@ begin
     where ri.order_item_id = v_item.order_item_id;
     if exists(
       select 1 from own_business.order_lifecycle l
-      where l.order_id=p_order_id and l.current_status='partially_delivered'
+      where l.order_id=p_order_id and l.current_status in ('partially_delivered','returned_to_origin')
     ) and v_item.returned_quantity > (
       coalesce((
         select sum(pi.quantity_snapshot)
@@ -509,8 +509,8 @@ begin
  perform pg_advisory_xact_lock(hashtextextended('own:package_rto_return:'||p_package_id::text,0));
  select * into v_existing from own_business.order_shipment_package_returns where package_id=p_package_id;
  if found then
-   if v_existing.request_id<>p_request_id then
-     raise exception 'RTO package already has a return record' using errcode='23505';
+   if v_existing.request_id<>p_request_id or v_existing.reason<>v_reason or v_existing.evidence_reference<>v_evidence then
+     raise exception 'RTO package already has a return record or request details changed' using errcode='23505';
    end if;
    return jsonb_build_object('return_id',v_existing.return_id,'idempotent_replay',true);
  end if;
