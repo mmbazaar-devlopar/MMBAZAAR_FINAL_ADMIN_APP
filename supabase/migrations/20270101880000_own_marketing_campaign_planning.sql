@@ -49,6 +49,8 @@ create table if not exists own_business.marketing_campaign_events (
  to_status text not null,
  version bigint not null,
  reason text not null,
+ before_state jsonb not null default '{}'::jsonb check(jsonb_typeof(before_state)='object'),
+ after_state jsonb not null default '{}'::jsonb check(jsonb_typeof(after_state)='object'),
  payload jsonb not null default '{}'::jsonb check(jsonb_typeof(payload)='object'),
  created_at timestamptz not null default now()
 );
@@ -88,6 +90,8 @@ declare
  v_existing own_business.marketing_campaign_requests%rowtype;
  v_previous_status text;
  v_version bigint;
+ v_before jsonb:='{}'::jsonb;
+ v_after jsonb;
 begin
  if not private.can_manage_orders() then raise exception 'Own marketing campaign permission required' using errcode='42501'; end if;
  if p_request_id is null or (p_campaign_id is not null and p_expected_version is null)
@@ -147,6 +151,7 @@ begin
      raise exception 'Campaign is stale or locked after submission' using errcode='40001';
    end if;
    v_previous_status:=v_row.status;
+   v_before:=to_jsonb(v_row);
    v_version:=v_row.version+1;
    update own_business.marketing_campaigns set
      name=btrim(p_name),objective=btrim(p_objective),description=coalesce(p_description,''),
@@ -158,10 +163,12 @@ begin
      updated_by=auth.uid(),updated_at=now()
    where id=p_campaign_id;
  end if;
+ select * into v_row from own_business.marketing_campaigns where id=v_id;
+ v_after:=to_jsonb(v_row);
  insert into own_business.marketing_campaign_events(
-   campaign_id,event_type,actor_id,from_status,to_status,version,reason,payload
+   campaign_id,event_type,actor_id,from_status,to_status,version,reason,before_state,after_state,payload
  ) values(v_id,case when p_campaign_id is null then 'created' else 'updated' end,auth.uid(),
-   v_previous_status,'draft',v_version,btrim(p_reason),
+   v_previous_status,'draft',v_version,btrim(p_reason),v_before,v_after,
    jsonb_build_object('channels',v_channels,'budget_amount',p_budget_amount,'budget_currency',p_budget_currency));
  insert into own_business.marketing_campaign_requests(request_id,request_fingerprint,campaign_id)
  values(p_request_id,v_fingerprint,v_id);
@@ -174,7 +181,7 @@ create or replace function private.admin_transition_own_marketing_campaign(
 set search_path=pg_catalog,public,private,own_business,pg_temp
 as $$
 declare v_row own_business.marketing_campaigns%rowtype;v_action text:=lower(btrim(coalesce(p_action,'')));
- v_next text;v_event text;
+ v_next text;v_event text;v_before jsonb;v_after jsonb;
 begin
  if not private.can_manage_orders() then raise exception 'Own marketing campaign permission required' using errcode='42501'; end if;
  if p_campaign_id is null or p_expected_version is null
@@ -183,6 +190,7 @@ begin
  end if;
  select * into v_row from own_business.marketing_campaigns where id=p_campaign_id for update;
  if not found or v_row.version<>p_expected_version then raise exception 'Campaign version is stale' using errcode='40001'; end if;
+ v_before:=to_jsonb(v_row);
  case v_action
   when 'submit' then
    if v_row.status not in ('draft','rejected') then raise exception 'Only draft or rejected campaigns can be submitted' using errcode='23514'; end if;
@@ -214,9 +222,10 @@ begin
    updated_at=now(),approved_by=case when v_action='approve' then auth.uid() else approved_by end,
    approved_at=case when v_action='approve' then now() else approved_at end
  where id=p_campaign_id;
+ select to_jsonb(c) into v_after from own_business.marketing_campaigns c where c.id=p_campaign_id;
  insert into own_business.marketing_campaign_events(
-   campaign_id,event_type,actor_id,from_status,to_status,version,reason
- ) values(p_campaign_id,v_event,auth.uid(),v_row.status,v_next,v_row.version+1,btrim(p_reason));
+   campaign_id,event_type,actor_id,from_status,to_status,version,reason,before_state,after_state
+ ) values(p_campaign_id,v_event,auth.uid(),v_row.status,v_next,v_row.version+1,btrim(p_reason),v_before,v_after);
  return jsonb_build_object('id',p_campaign_id,'status',v_next,'version',v_row.version+1);
 end $$;
 
@@ -268,7 +277,8 @@ begin
  select to_jsonb(c)||jsonb_build_object(
    'events',coalesce((select jsonb_agg(jsonb_build_object(
      'event_type',e.event_type,'from_status',e.from_status,'to_status',e.to_status,
-     'version',e.version,'reason',e.reason,'actor_id',e.actor_id,'created_at',e.created_at)
+     'version',e.version,'reason',e.reason,'actor_id',e.actor_id,'created_at',e.created_at,
+     'before_state',e.before_state,'after_state',e.after_state)
      order by e.created_at desc,e.id desc)
      from (select e.* from own_business.marketing_campaign_events e where e.campaign_id=c.id
        order by e.created_at desc,e.id desc limit 30) e),'[]'::jsonb),
