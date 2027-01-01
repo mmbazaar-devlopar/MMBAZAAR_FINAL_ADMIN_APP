@@ -8734,3 +8734,51 @@ Build/test/compile/lint/audit/check/verification/runtime execution নিষি�
 - **Known limitations:** This batch establishes the server-side package foundation only. The current Android order detail still consumes the legacy single-shipment projection; package creation/management UI and typed client mapping are not yet connected. Courier manifest membership still references the parent shipment, not individual packages. Order-level delivered/partial-delivered/RTO reconciliation is intentionally not inferred from package events yet.
 - **Blockers / approvals:** No new commercial pricing, payment, refund, courier fee or stock policy was introduced. No build, compile, test, lint, audit, check, verification, migration execution, database query, CI/workflow, APK build or runtime operation was performed.
 - **Next single task:** Implement Kotlin package domain contracts, Supabase repository mapping/actions, controller state and Own Order Detail package UI for package creation, item quantity allocation, dispatch, delivery proof, failed attempts and package-level return. Keep the legacy shipment flow intact; do not run build/test/check/audit/verification.
+
+
+## 282. Own order multi-package shipment registration
+
+- **Updated at:** 2027-01-01 (Asia/Dhaka)
+- **Status:** CODE_WRITTEN_NOT_TESTED
+- **Phase/Epic:** Phase B — Own Business only / Delivery & Courier / Multi-package shipment foundation.
+- **Blueprint alignment:** Implements Master Blueprint §13.36–§13.37. Packages remain children of one canonical order-level shipment, so order revenue, payment collection and stock consumption are not duplicated.
+- **Implemented:**
+  - Added package-level shipment records with package number, label, unique per-shipment tracking reference, optional weight/dimensions, status, proof and version.
+  - Backfilled existing order shipments as Package 1 without creating additional orders, stock movements or payment records.
+  - Added an idempotent, reason-bearing RPC to append up to 19 additional packages (20 total) only while the courier shipment is prepared and customer-consented.
+  - Added read-only package listing and immutable package registration events.
+  - Order-level dispatch/delivered/RTO status is mirrored to package status for the existing single-package workflow.
+  - Courier manifest membership now snapshots the package list and manifest history exposes package counts.
+  - Added typed Kotlin package models, Supabase mapping, controller action and order-detail UI for adding and viewing package tracking references and dimensions.
+  - Package registration increments the shipment version so manifest creation and subsequent actions retain optimistic concurrency.
+- **Changed files:**
+  - `supabase/migrations/20270101670000_own_order_shipment_packages.sql`
+  - `app/src/main/java/com/mmbazaar/admin/feature/ownbusiness/orders/domain/OwnOrderContracts.kt`
+  - `app/src/main/java/com/mmbazaar/admin/feature/ownbusiness/orders/data/SupabaseOwnOrderRepository.kt`
+  - `app/src/main/java/com/mmbazaar/admin/feature/ownbusiness/orders/presentation/OwnOrdersController.kt`
+  - `app/src/main/java/com/mmbazaar/admin/feature/ownbusiness/orders/presentation/OwnOrderDetailView.kt`
+  - `app/src/main/java/com/mmbazaar/admin/OwnBusinessWorkspaceActivity.kt`
+  - `app/src/main/java/com/mmbazaar/admin/feature/ownbusiness/delivery/domain/OwnCourierManifest.kt`
+  - `app/src/main/java/com/mmbazaar/admin/feature/ownbusiness/delivery/data/SupabaseOwnCourierManifestRepository.kt`
+  - `app/src/main/java/com/mmbazaar/admin/feature/ownbusiness/delivery/presentation/OwnCourierManifestView.kt`
+  - `app/src/main/res/values/strings.xml`
+  - `app/src/main/res/values-bn/strings.xml`
+  - `docs/MM_BAZAAR_MASTER_BLUEPRINT_BN.md`
+  - `docs/AGENT_PROGRESS_AND_HANDOFF_BN.md`
+- **Commit SHAs:**
+  - Package schema/RPC and manifest package snapshot: `d9f2a876bbe5ce2be6e827f5f5318cefb8b03662` (final migration revision)
+  - Package domain contract: `945d0a88d7a193da333d88df3c85bec7822a60c0`
+  - Package repository mapping and add RPC: `b0314db99eb88179b9416cb6fd15866be63b204b`
+  - Package controller: `6e214e38df1cae037a3f0dcc413a67db4b210e5f`
+  - Package order-detail UI: `b669e18ed97a480b9eea77017317aded874b2813`
+  - Workspace package action wiring: `0b52ccdd4cc656584d9962bfe24a369236f0e833`
+  - Manifest package model: `877014eb583e3858ae87a9ceb2f2cd76aa935cf1`
+  - Manifest package mapping: `d4bcce7166304e6c1bfc0d84a37eea1c3587b86e`
+  - Manifest package-count UI: `a176a3e7f47413dd96a9a7ac98768f3b38066994`
+  - English resources: `644b72b6fd753a50692591680950c137ca102d9f`, `7773eb0b1afc37b2e18a4aac4407b748aed3e130`, `f7ef459f4d96d1a72c2446536c383cca4058f425`
+  - Bengali resources: `e452da18584c09d5321cbaa68ea9dbde59ed021a`, `55a67064374da38d41c054368fbcce324765a02d`, `dce387a46cb553f946b499a1bac08099d6558ea7`
+  - Master Blueprint: `ef21ea3c7ba62ee7469f35c44f5726b046681b71`
+  - Progress/handoff: recorded by this update.
+- **Known limitations:** Package metadata registration is complete, but package-specific delivery attempts, proof-of-delivery, partial delivery/RTO aggregation and package-level tracking webhook association remain the next implementation slice. Existing order-level delivery attempt workflow remains authoritative until that slice is completed.
+- **Blockers / approvals:** None for package identity and manifest snapshot registration. No build, compile, test, lint, audit, check, verification, migration execution, database query, CI/workflow, APK build or runtime operation was performed.
+- **Next single task:** Implement package-level tracking event association, delivery attempts and proof-of-delivery, then derive partial-delivery/return status at the shipment/order level without repeating stock consumption, revenue recognition or customer collection.
