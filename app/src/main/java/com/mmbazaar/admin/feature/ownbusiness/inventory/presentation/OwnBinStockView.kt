@@ -87,10 +87,10 @@ class OwnBinStockView(
             directory != null && directory.warehouseStatus == "active" && directory.binStatus == "active"
         content.getChildAt(7)?.isEnabled = !state.loading && !state.saving
         rows.removeAllViews()
-        directory?.products?.filter { it.binQuantity > 0 || it.allocationOverage > 0 }?.forEach {
+        directory?.products?.filter { it.binQuantity > 0 }?.forEach {
             rows.addView(productCard(it, state), spaced())
         }
-        if (directory != null && directory.products.none { it.binQuantity > 0 || it.allocationOverage > 0 }) {
+        if (directory != null && directory.products.none { it.binQuantity > 0 }) {
             rows.addView(label(context.getString(R.string.own_bin_stock_empty), 13f, MUTED), spaced())
         }
         renderHistoryDialog(state)
