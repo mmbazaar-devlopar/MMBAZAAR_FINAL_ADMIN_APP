@@ -153,6 +153,7 @@ class OwnOrdersController(
     private val mutableState = MutableStateFlow(OwnOrdersState())
     private var searchJob: Job? = null
     private var detailRequestSequence: Long = 0L
+    private var refundEligibilityRequestSequence: Long = 0L
     private var nextDeliveryExceptionOffset = 0
     val state: StateFlow<OwnOrdersState> = mutableState.asStateFlow()
 
@@ -508,7 +509,8 @@ class OwnOrdersController(
     }
 
     fun loadRefundEligibility(orderId: String) {
-        if (mutableState.value.refundEligibilityLoadingOrderId != null) return
+        if (orderId.isBlank()) return
+        val requestSequence = ++refundEligibilityRequestSequence
         mutableState.value = mutableState.value.copy(
             refundEligibilityLoadingOrderId = orderId,
             refundEligibilityErrors = mutableState.value.refundEligibilityErrors - orderId
@@ -516,15 +518,19 @@ class OwnOrdersController(
         scope.launch {
             try {
                 val eligibility = repository.fetchOwnOrderRefundEligibility(orderId)
+                if (requestSequence != refundEligibilityRequestSequence) return@launch
                 val current = mutableState.value
                 mutableState.value = current.copy(
                     refundEligibilityLoadingOrderId = null,
                     refundEligibility = current.refundEligibility + (orderId to eligibility)
                 )
             } catch (cancelled: CancellationException) {
-                mutableState.value = mutableState.value.copy(refundEligibilityLoadingOrderId = null)
+                if (requestSequence == refundEligibilityRequestSequence) {
+                    mutableState.value = mutableState.value.copy(refundEligibilityLoadingOrderId = null)
+                }
                 throw cancelled
             } catch (failure: Exception) {
+                if (requestSequence != refundEligibilityRequestSequence) return@launch
                 val current = mutableState.value
                 mutableState.value = current.copy(
                     refundEligibilityLoadingOrderId = null,
