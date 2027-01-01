@@ -283,7 +283,17 @@ data class OwnPurchaseRfqDetail(
     val requisitionId: String,
     val status: String,
     val vendors: List<OwnPurchaseRfqVendor>,
-    val items: List<OwnPurchaseRfqLine>
+    val items: List<OwnPurchaseRfqLine>,
+    val quotationAwardContexts: List<OwnQuotationAwardContext> = emptyList()
+)
+
+data class OwnQuotationAwardContext(
+    val quotationId: String,
+    val vendorId: String,
+    val vendorStatusAtAward: String,
+    val rejectionReason: String,
+    val awardedQuotationId: String,
+    val createdAt: String
 )
 
 data class OwnPurchaseRfqVendor(
