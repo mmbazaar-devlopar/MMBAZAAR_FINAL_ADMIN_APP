@@ -2366,4 +2366,6 @@ Actor: %4$s</string>
     <string name="own_procurement_ui_payable_payment_record">Record payment</string>
 
     <string name="own_procurement_ui_payable_event_request_id">Request ID: %1$s</string>
+    <string name="own_procurement_ui_payable_events_loading">Loading older payment events…</string>
+    <string name="own_procurement_ui_payable_events_load_more">Load older events</string>
 </resources>
