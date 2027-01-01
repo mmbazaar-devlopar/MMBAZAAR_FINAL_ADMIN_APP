@@ -9282,3 +9282,43 @@ Build/test/compile/lint/audit/check/verification/runtime execution নিষি�
   - Progress/handoff: this commit.
 - **Known limitations / deployment notes:** The current UI shows bounded recent history but does not yet provide cursor-based older-page navigation. Return transport tracking is operator-entered; courier-provider webhook ingestion and booking are not included. The migration is written but not applied. No build, compile, test, lint, audit, check, verification, migration execution, database query, CI/workflow, APK build or runtime operation was performed. Status remains CODE_WRITTEN_NOT_TESTED.
 - **Next single task:** Implement the Own customer refund approval matrix and actual execution evidence workflow per Master Blueprint §14.8. Separate request, approval/rejection and actual already-executed refund recording; require an independent authorized approver and immutable approval history, and never initiate a payment or infer a refund amount from order totals.
+
+
+## 295. Own customer refund maker-checker approval and execution gate
+
+- **Updated at:** 2027-01-02 (Asia/Dhaka)
+- **Status:** CODE_WRITTEN_NOT_TESTED
+- **Phase/Epic:** Phase B — Own Business only / Returns & QC / Finance refund approval.
+- **Blueprint alignment:** Master Blueprint §14.19–§14.20. Every new refund has a distinct approval request, independent finance decision and actual executed-refund record.
+- **Implemented:**
+  - Added refund approval request and append-only approval event tables with request fingerprint, order/return/collection, amount, method, payment channel, reason, requester, approver, decision reason, status and optimistic version.
+  - Every new refund request requires finance permission and completed return QC. The requester cannot approve/reject their own request; the approver cannot execute that same refund.
+  - Pending and approved requests reserve the actual collection balance, preventing multiple concurrent approvals from collectively exceeding the unrefunded collection amount.
+  - Added request, independent approve/reject, approval list and actual execution RPCs. Actual execution must match the approved return, collection, amount, method, payment channel and reason, and records the real external transaction reference.
+  - Added an approval link to the immutable actual refund ledger. Legacy direct refund-record RPCs are revoked so the new maker-checker gate cannot be bypassed through the old v1/v2 endpoints.
+  - Updated repository/domain/controller adapters and Order Detail UI: refund form now requests approval without pretending to transfer funds; pending requests can be approved/rejected; approved requests expose a separate already-executed refund recording step.
+  - Added English and Bengali copy that explicitly states approval does not initiate a money transfer.
+- **Changed files:**
+  - supabase/migrations/20270101780000_own_customer_refund_maker_checker_approval.sql
+  - app/src/main/java/com/mmbazaar/admin/feature/ownbusiness/orders/domain/OwnOrderContracts.kt
+  - app/src/main/java/com/mmbazaar/admin/feature/ownbusiness/orders/data/SupabaseOwnOrderRepository.kt
+  - app/src/main/java/com/mmbazaar/admin/feature/ownbusiness/orders/presentation/OwnOrdersController.kt
+  - app/src/main/java/com/mmbazaar/admin/feature/ownbusiness/orders/presentation/OwnOrderDetailView.kt
+  - app/src/main/java/com/mmbazaar/admin/OwnBusinessWorkspaceActivity.kt
+  - app/src/main/res/values/strings.xml
+  - app/src/main/res/values-bn/strings.xml
+  - docs/MM_BAZAAR_MASTER_BLUEPRINT_BN.md
+  - docs/AGENT_PROGRESS_AND_HANDOFF_BN.md
+- **Commit SHAs:**
+  - Refund approval schema/RPC: f94edba49d93df97639ed435c6277995f5747363
+  - Refund domain: bcce81a79314c37ead874df05b341bd1fc0a43b4
+  - Refund repository: 4cac2104dffdf37bda45fae6bb401dae3d891f7f
+  - Refund controller: 59c477488c9ad4a8f347712ea9f025f326182635
+  - Refund UI actions and Activity wiring: d15f78e64d260517acd1601ac3d12c2152676bb0, 657baf6822b176fb7fb83d0feef327522742410f
+  - Refund approval UI: 560195feb5d7107f8c263739d4d1c834bfae4ee2
+  - English resources: 1a8b52103ac270a24235d2e4e42d5816acd0ff5e
+  - Bengali resources: 7d4088d15a53dff0ccde6cc169a7bef04b0f90b9
+  - Master Blueprint: pending documentation commit.
+  - Progress/handoff: this commit.
+- **Known limitations / deployment notes:** This batch uses an independent finance approver for every new refund, rather than an amount-tier threshold matrix. Refund amount is still explicitly entered by finance and must be justified by the approved reason; no automatic price/discount/delivery/fee allocation engine is added here. Existing historical refunds remain as legacy rows without an approval link. No external payment transfer is initiated. The migration is written but not applied. No build, compile, test, lint, audit, check, verification, migration execution, database query, CI/workflow, APK build or runtime operation was performed. Status remains CODE_WRITTEN_NOT_TESTED.
+- **Next single task:** Add a bounded Own refund approval read model with event-history truncation metadata, stable pagination and request-generation isolation for finance eligibility refreshes; keep approval and actual refund ledgers immutable.
