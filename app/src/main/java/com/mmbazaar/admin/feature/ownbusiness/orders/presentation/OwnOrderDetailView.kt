@@ -404,8 +404,8 @@ class OwnOrderDetailView(
                     }
                     if (shipment.dispatchNote.isNotBlank()) line(context.getString(R.string.own_order_detail_dispatch_note), shipment.dispatchNote)
                     if (detail.shipment.packages.size > 1) {
-                        val deliveredCount = detail.shipment.packages.count { it.status == "delivered" }
-                        val returnedCount = detail.shipment.packages.count { it.status == "returned_to_origin" }
+                        val deliveredCount = detail.shipment.packages.count { it.effectiveStatus == "delivered" }
+                        val returnedCount = detail.shipment.packages.count { it.effectiveStatus == "returned_to_origin" }
                         content.addView(text(
                             context.getString(R.string.own_order_detail_package_progress,
                                 deliveredCount, returnedCount,
@@ -430,7 +430,7 @@ class OwnOrderDetailView(
                         line(
                             context.getString(R.string.own_order_detail_package_line,
                                 packageItem.packageNumber, packageItem.packageLabel,
-                                packageItem.trackingReference.ifBlank { "—" }, packageItem.status),
+                                packageItem.effectiveTrackingReference.ifBlank { "—" }, packageItem.effectiveStatus),
                             listOfNotNull(
                                 packageItem.weightGrams?.let { it.toString() + " g" },
                                 packageItem.lengthMm?.let {
@@ -439,12 +439,12 @@ class OwnOrderDetailView(
                                 }
                             ).joinToString(" • ")
                         )
-                        if (shipment.status in setOf("dispatched", "partially_delivered")) {
+                        if (packageItem.reattempts.isEmpty() && shipment.status in setOf("dispatched", "partially_delivered")) {
                             content.addView(button(context.getString(R.string.own_order_detail_package_tracking_update)) {
                                 requestPackageTrackingEvent(packageItem)
                             }.apply { isEnabled = !shipmentBusy }, spaced())
                         }
-                        if (packageItem.status == "returned_to_origin") {
+                        if (packageItem.effectiveStatus == "returned_to_origin") {
                             if (packageItem.rtoReturnId.isNotBlank()) {
                                 content.addView(text(
                                     context.getString(R.string.own_order_detail_package_rto_return_created, packageItem.rtoReturnId),
@@ -531,7 +531,7 @@ class OwnOrderDetailView(
                                 11f, MUTED
                             ), spaced())
                         }
-                        if (detail.shipment.packages.size > 1 && packageItem.status == "dispatched" &&
+                        if (detail.shipment.packages.size > 1 && packageItem.reattempts.isEmpty() && packageItem.effectiveStatus == "dispatched" &&
                             shipment.status in setOf("dispatched", "partially_delivered")) {
                             content.addView(button(context.getString(R.string.own_order_detail_package_delivery_attempt)) {
                                 requestPackageDeliveryAttempt(packageItem)
