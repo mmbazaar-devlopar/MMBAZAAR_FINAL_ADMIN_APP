@@ -821,7 +821,12 @@ class OwnProductPimView(
             }
             card.addView(label("${media.mediaType.uppercase()} • ${media.sourceName}", 14f, AdminDesignTokens.light.textPrimary, true))
             card.addView(label(media.sourceUrl, 12f, AdminDesignTokens.light.textSecondary))
-            card.addView(label("Rights: ${media.usageRights} • Ref: ${media.rightsReference ?: "N/A"} • ${if (media.active) "Active" else "Archived"}", 12f, AdminDesignTokens.light.textSecondary))
+            card.addView(label(
+                "Rights: ${media.usageRights} • Ref: ${media.rightsReference ?: "N/A"}" +
+                    (media.rightsExpiresAt?.let { " • Expires: $it" } ?: "") +
+                    " • ${if (media.active) "Active" else "Archived"}",
+                12f, AdminDesignTokens.light.textSecondary
+            ))
             val rightsStatusColor = when (media.rightsReviewStatus) {
                 "approved" -> AdminDesignTokens.Status.success
                 "rejected" -> AdminDesignTokens.Status.error
@@ -829,6 +834,8 @@ class OwnProductPimView(
             }
             card.addView(label(
                 "Creative / rights approval: ${media.rightsReviewStatus.uppercase()} • review v${media.rightsReviewVersion}" +
+                    (media.rightsSubmittedBy?.let { " • submitted by $it" } ?: "") +
+                    (media.rightsReviewedBy?.let { " • reviewer $it" } ?: "") +
                     (media.rightsReviewedAt?.let { " • ${it.replace("T", " ").take(19)}" } ?: ""),
                 12f, rightsStatusColor, true
             ), spaced())
