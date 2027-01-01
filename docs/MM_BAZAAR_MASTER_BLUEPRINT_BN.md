@@ -2111,6 +2111,9 @@ Agent কোনো planning-only phase তৈরি করবে না। এ�
 13.19 Courier COD remittance batches must allocate only to actual `cod_courier` customer collections linked to delivered Own courier shipments with proof of delivery. A batch cannot mix courier providers.
 13.20 Expected COD fee is calculated from each shipment's immutable coverage snapshot: the configured fixed COD fee once per shipment plus the configured percentage on each allocated collection amount. Record actual provider fee, contractual expected fee, fee variance, expected net remittance and actual-received remittance variance separately.
 13.21 Settlement records and allocations remain append-only. Corrections use separately authorized reversal/correction records; settlement evidence must retain shipment, courier and coverage snapshot references.
+13.22 Lost/damaged courier parcel claims must reference an Own courier shipment and at least one available private order evidence attachment. Claim submission, review, approval/rejection and recovery are separate reason-bearing, versioned transitions with append-only before/after events.
+13.23 Approval/rejection and recovered-amount recording require finance permission. Approved amount cannot exceed the requested amount; confirmed recovery cannot exceed the approved outstanding balance. Recovery records mean funds actually received by Own Business, not a payout instruction or automatic accounting posting.
+
 
 
 
