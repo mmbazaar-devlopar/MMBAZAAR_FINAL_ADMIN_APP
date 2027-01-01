@@ -292,9 +292,25 @@ class SupabaseOwnProcurementRepository(
                 ))
             }
         }
+        val timelineRows = row.optJSONArray("decision_timeline") ?: JSONArray()
+        val timeline = buildList {
+            for (i in 0 until timelineRows.length()) {
+                val event = timelineRows.optJSONObject(i) ?: continue
+                add(OwnRequisitionTimelineEvent(
+                    eventId = event.optString("event_id"),
+                    eventType = event.optString("event_type"),
+                    actorId = event.optString("actor_id"),
+                    occurredAt = event.optString("occurred_at"),
+                    note = event.optString("note"),
+                    referenceId = event.optString("reference_id").takeIf(String::isNotBlank),
+                    referenceNumber = event.optString("reference_number")
+                ))
+            }
+        }
         return OwnPurchaseRequisitionDetail(
             id = row.optString("id"), requisitionNumber = row.optString("requisition_no"),
-            status = row.optString("status"), reason = row.optString("reason"), items = lines
+            status = row.optString("status"), reason = row.optString("reason"),
+            items = lines, decisionTimeline = timeline
         )
     }
 
