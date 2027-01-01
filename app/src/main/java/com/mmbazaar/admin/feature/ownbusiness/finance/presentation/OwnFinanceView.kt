@@ -16,6 +16,7 @@ import android.widget.LinearLayout
 import android.widget.ScrollView
 import android.widget.TextView
 import com.mmbazaar.admin.feature.ownbusiness.finance.domain.OwnCustomerCollection
+import com.mmbazaar.admin.feature.ownbusiness.finance.domain.OwnLegacyPaymentChannelRecord
 import java.text.NumberFormat
 import java.time.Instant
 import java.time.ZoneId
@@ -45,6 +46,10 @@ class OwnFinanceView(context: Context, private val actions: Actions) : ScrollVie
         fun closeCashDrawer(countedCash: String, varianceReason: String)
         fun decideCashDrawerClose(decision: String, reason: String)
         fun recordCashMovement(eventType: String, amount: String, reason: String)
+        fun loadLegacyPaymentChannelQueue()
+        fun classifyLegacyPaymentChannel(
+            record: OwnLegacyPaymentChannelRecord, paymentChannel: String, reason: String, reverse: Boolean
+        )
         fun openStatementImport()
         fun loadCollectionSettlements()
         fun openSupplierPayable(id: String)
@@ -85,6 +90,7 @@ class OwnFinanceView(context: Context, private val actions: Actions) : ScrollVie
     private val cashDrawerStatus = TextView(context)
     private val cashDrawerSummary = TextView(context)
     private val cashDrawerRows = LinearLayout(context).apply { orientation = LinearLayout.VERTICAL }
+    private val legacyPaymentChannelRows = LinearLayout(context).apply { orientation = LinearLayout.VERTICAL }
     private val openCashDrawerButton = button(context.getString(R.string.own_finance_ui_open_drawer)) { showOpenCashDrawerDialog() }
     private val closeCashDrawerButton = button(context.getString(R.string.own_finance_ui_close_drawer)) { showCloseCashDrawerDialog() }
     private val cashInButton = button(context.getString(R.string.own_finance_cash_in_button)) { showCashMovementDialog("cash_in") }
@@ -142,6 +148,12 @@ class OwnFinanceView(context: Context, private val actions: Actions) : ScrollVie
         body.addView(cashOutButton, spaced())
         body.addView(button(context.getString(R.string.own_finance_ui_cash_drawer_refresh)) { actions.loadCashDrawer() }, spaced())
         body.addView(cashDrawerRows, spaced())
+        body.addView(label(context.getString(R.string.own_finance_ui_legacy_channel_title), 19f, INK, true), spaced())
+        body.addView(label(context.getString(R.string.own_finance_ui_legacy_channel_note), 12f, MUTED))
+        body.addView(button(context.getString(R.string.own_finance_ui_legacy_channel_refresh)) {
+            actions.loadLegacyPaymentChannelQueue()
+        }, spaced())
+        body.addView(legacyPaymentChannelRows, spaced())
         body.addView(label(context.getString(R.string.own_finance_ui_settlement_title), 19f, INK, true), spaced())
         body.addView(label(context.getString(R.string.own_finance_ui_settlement_note), 12f, MUTED))
         body.addView(settlementStatus, spaced())
@@ -332,6 +344,49 @@ class OwnFinanceView(context: Context, private val actions: Actions) : ScrollVie
             card.addView(label(context.getString(R.string.own_finance_ui_closed_session, session.drawerKey, session.businessDate), 14f, INK, true))
             card.addView(label(cashDrawerText(session, money), 12f, MUTED))
             cashDrawerRows.addView(card, spaced())
+        }
+
+        legacyPaymentChannelRows.removeAllViews()
+        if (state.legacyPaymentChannelLoading) {
+            legacyPaymentChannelRows.addView(label(context.getString(R.string.own_finance_ui_legacy_channel_loading), 12f, MUTED))
+        } else if (state.legacyPaymentChannelError != null) {
+            legacyPaymentChannelRows.addView(label(state.legacyPaymentChannelError, 12f, DANGER))
+        } else if (state.legacyPaymentChannelRecords.isEmpty()) {
+            legacyPaymentChannelRows.addView(label(context.getString(R.string.own_finance_ui_legacy_channel_empty), 12f, MUTED))
+        }
+        state.legacyPaymentChannelRecords.forEach { record ->
+            val card = card()
+            card.addView(label(
+                context.getString(
+                    R.string.own_finance_ui_legacy_channel_record,
+                    record.recordType.uppercase(), record.orderId, money.format(record.amount)
+                ), 13f, INK, true
+            ))
+            card.addView(label(
+                context.getString(
+                    R.string.own_finance_ui_legacy_channel_status,
+                    record.effectiveChannel.ifBlank { context.getString(R.string.own_finance_ui_legacy_channel_unclassified) },
+                    record.reference, formatDate(record.recordedAt)
+                ), 11f, MUTED
+            ))
+            if (!record.canChange) {
+                card.addView(label(
+                    context.getString(R.string.own_finance_ui_legacy_channel_locked),
+                    11f, AdminDesignTokens.Status.warning
+                ))
+            } else {
+                val actionLabel = if (record.effectiveChannel.isBlank()) {
+                    context.getString(R.string.own_finance_ui_legacy_channel_classify)
+                } else context.getString(R.string.own_finance_ui_legacy_channel_reverse)
+                card.addView(button(actionLabel) { showLegacyPaymentChannelDialog(record) })
+            }
+            record.events.forEach { event ->
+                card.addView(label(
+                    event.eventType + " • " + event.paymentChannel + " • " + formatDate(event.createdAt) +
+                        "\n" + event.reason, 10f, MUTED
+                ))
+            }
+            legacyPaymentChannelRows.addView(card, spaced())
         }
 
         settlementStatus.text = when {
@@ -663,6 +718,40 @@ class OwnFinanceView(context: Context, private val actions: Actions) : ScrollVie
             }
         }
         dialog.show()
+    }
+
+    private fun showLegacyPaymentChannelDialog(record: OwnLegacyPaymentChannelRecord) {
+        val reverse = record.effectiveChannel.isNotBlank()
+        val channels = listOf("cash", "cod_cash", "cod_courier", "bank", "mobile_wallet", "card", "other")
+        val channel = android.widget.Spinner(context).apply {
+            adapter = android.widget.ArrayAdapter(context, android.R.layout.simple_spinner_dropdown_item, channels)
+        }
+        val reason = inputField(context.getString(R.string.own_finance_ui_legacy_channel_reason))
+        val panel = LinearLayout(context).apply {
+            orientation = LinearLayout.VERTICAL
+            if (!reverse) addView(channel, spaced())
+            addView(reason, spaced())
+        }
+        AlertDialog.Builder(context)
+            .setTitle(
+                if (reverse) context.getString(R.string.own_finance_ui_legacy_channel_reverse)
+                else context.getString(R.string.own_finance_ui_legacy_channel_classify)
+            )
+            .setMessage(context.getString(R.string.own_finance_ui_legacy_channel_policy))
+            .setView(panel)
+            .setNegativeButton(context.getString(R.string.common_cancel), null)
+            .setPositiveButton(context.getString(R.string.common_save)) { _, _ ->
+                val value = reason.text.toString().trim()
+                if (value.length !in 3..1000) {
+                    AlertDialog.Builder(context)
+                        .setMessage(context.getString(R.string.own_finance_ui_legacy_channel_reason_required))
+                        .setPositiveButton(context.getString(R.string.common_ok), null).show()
+                } else {
+                    actions.classifyLegacyPaymentChannel(
+                        record, channel.selectedItem?.toString().orEmpty(), value, reverse
+                    )
+                }
+            }.show()
     }
 
     private fun showCashVarianceDecisionDialog(decision: String) {
