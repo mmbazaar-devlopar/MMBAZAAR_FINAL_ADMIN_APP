@@ -948,7 +948,20 @@ class SupabaseOwnOrderRepository(
             )
         )
         if (response.statusCode !in 200..299) throw SupabaseHttpException(response.statusCode)
-        return mapCustomerReturnSnapshot(JSONObject(response.body), orderId)
+        val snapshot = mapCustomerReturnSnapshot(JSONObject(response.body), orderId)
+        val evidenceResponse = gateway.executeAuthenticated(
+            AuthenticatedSupabaseRequest(
+                method = "POST",
+                pathAndQuery = "/rest/v1/rpc/admin_list_own_customer_return_evidence",
+                body = JSONObject().put("p_order_id", orderId).toString()
+            )
+        )
+        if (evidenceResponse.statusCode !in 200..299) throw SupabaseHttpException(evidenceResponse.statusCode)
+        val evidenceRows = JSONObject(evidenceResponse.body).optJSONArray("evidence") ?: JSONArray()
+        val evidenceByReturn = mapCustomerReturnEvidence(orderId, evidenceRows)
+        return snapshot.copy(returns = snapshot.returns.map { receipt ->
+            receipt.copy(evidenceAttachments = evidenceByReturn[receipt.returnId].orEmpty())
+        })
     }
 
     override suspend fun createOwnCustomerReturn(
@@ -956,11 +969,13 @@ class SupabaseOwnOrderRepository(
         requestId: String,
         reason: String,
         evidenceReference: String,
-        items: List<OwnCustomerReturnLineRequest>
+        items: List<OwnCustomerReturnLineRequest>,
+        evidenceAttachmentIds: List<String>
     ): OwnCustomerReturnSnapshot {
         require(orderId.isNotBlank() && requestId.isNotBlank())
         require(reason.isNotBlank() && reason.length <= 2000)
         require(evidenceReference.length <= 500 && items.isNotEmpty() && items.size <= 100)
+        require(evidenceAttachmentIds.size <= 10 && evidenceAttachmentIds.distinct().size == evidenceAttachmentIds.size)
         val payload = JSONArray().apply {
             items.forEach { line ->
                 put(
@@ -984,7 +999,25 @@ class SupabaseOwnOrderRepository(
             )
         )
         if (response.statusCode !in 200..299) throw SupabaseHttpException(response.statusCode)
-        return mapCustomerReturnSnapshot(JSONObject(response.body), orderId)
+        if (evidenceAttachmentIds.isNotEmpty()) {
+            val attachmentPayload = JSONArray().apply {
+                evidenceAttachmentIds.forEach { put(it) }
+            }
+            val linkResponse = gateway.executeAuthenticated(
+                AuthenticatedSupabaseRequest(
+                    method = "POST",
+                    pathAndQuery = "/rest/v1/rpc/admin_link_own_customer_return_evidence",
+                    body = JSONObject()
+                        .put("p_order_id", orderId)
+                        .put("p_request_id", requestId)
+                        .put("p_attachment_ids", attachmentPayload)
+                        .put("p_reason", "Private evidence linked during customer return intake")
+                        .toString()
+                )
+            )
+            if (linkResponse.statusCode !in 200..299) throw SupabaseHttpException(linkResponse.statusCode)
+        }
+        return fetchOwnOrderReturns(orderId)
     }
 
     override suspend fun recordOwnCustomerReturnQc(
@@ -1017,7 +1050,7 @@ class SupabaseOwnOrderRepository(
         if (response.statusCode !in 200..299) throw SupabaseHttpException(response.statusCode)
         val payloadObject = JSONObject(response.body)
         val orderId = payloadObject.optString("order_id").trim()
-        return mapCustomerReturnSnapshot(payloadObject, orderId)
+        return fetchOwnOrderReturns(orderId)
     }
 
     override suspend fun fetchOwnOrderRefundEligibility(
@@ -1063,6 +1096,29 @@ class SupabaseOwnOrderRepository(
         )
         if (response.statusCode !in 200..299) throw SupabaseHttpException(response.statusCode)
         return mapRefundEligibility(JSONObject(response.body), orderId)
+    }
+
+    private fun mapCustomerReturnEvidence(
+        orderId: String,
+        rows: JSONArray
+    ): Map<String, List<OwnOrderAttachment>> = buildMap {
+        for (index in 0 until rows.length()) {
+            val row = rows.optJSONObject(index) ?: continue
+            val returnId = row.optString("return_id").trim()
+            val attachmentId = row.optString("attachment_id").trim()
+            if (returnId.isBlank() || attachmentId.isBlank()) continue
+            val attachment = OwnOrderAttachment(
+                id = attachmentId,
+                orderId = orderId,
+                fileName = row.optString("file_name"),
+                mimeType = row.optString("mime_type"),
+                byteSize = row.optLong("byte_size"),
+                sha256 = row.optString("sha256"),
+                uploadedBy = row.optString("uploaded_by"),
+                uploadedAt = row.optString("uploaded_at")
+            )
+            put(returnId, get(returnId).orEmpty() + attachment)
+        }
     }
 
     private fun mapCustomerReturnSnapshot(
