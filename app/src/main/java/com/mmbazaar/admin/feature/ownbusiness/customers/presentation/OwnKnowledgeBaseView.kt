@@ -69,7 +69,7 @@ class OwnKnowledgeBaseView(
         filters.addView(filterLabel("Language", localeFilter))
         filters.addView(filterLabel("Status", statusFilter))
         content.addView(filters, spaced())
-        content.addView(button("Search / refresh") { actions.search(searchInput.text.toString()) }, spaced())
+        content.addView(button("Refresh") { actions.reload() }, spaced())
         content.addView(button("Create FAQ / SOP draft") { showEditor(null) }, spaced())
         content.addView(statusText, spaced())
         content.addView(errorText, spaced())
