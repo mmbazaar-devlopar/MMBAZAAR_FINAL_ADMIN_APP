@@ -56,6 +56,7 @@ class OwnWarehouseView(
         status.text = when {
             state.loading -> context.getString(R.string.own_warehouse_loading)
             state.saving -> context.getString(R.string.own_warehouse_saving)
+            state.historyLoading -> context.getString(R.string.own_warehouse_history_loading)
             state.error != null -> context.getString(R.string.own_warehouse_error, state.error)
             state.notice != null -> state.notice
             state.warehouses.isEmpty() -> context.getString(R.string.own_warehouse_empty)
