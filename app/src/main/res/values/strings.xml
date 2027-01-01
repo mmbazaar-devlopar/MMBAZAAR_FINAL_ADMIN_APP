@@ -817,6 +817,13 @@
     <string name="own_order_detail_refund_allocation_reason">Breakdown / exception justification (required)</string>
     <string name="own_order_detail_refund_allocation_validation">Each QC-accepted line needs a valid item amount, discount deduction and reason. Delivery and fee components cannot be negative. The manually calculated total must be positive and use at most two decimal places.</string>
     <string name="own_order_detail_refund_item_allocation_line">Accepted quantity %1$d · item net amount</string>
+    <string name="own_order_detail_export_refund_audit">Export refund approval audit CSV</string>
+    <string name="own_order_detail_refund_export_from">From timestamp (optional, ISO-8601)</string>
+    <string name="own_order_detail_refund_export_to">To timestamp (optional, ISO-8601)</string>
+    <string name="own_order_detail_refund_export_reason">Export purpose (required)</string>
+    <string name="own_order_detail_refund_export_privacy">Finance-only export, maximum 1,000 rows. Customer names, phone numbers, addresses, raw staff IDs and free-text reasons are excluded. Reason hashes and pseudonymous actor references are included for audit integrity.</string>
+    <string name="own_order_detail_refund_export_reason_required">Enter an export purpose of 3–500 characters.</string>
+    <string name="own_order_detail_refund_export_ready">The refund approval audit CSV is ready to save.</string>
     <string name="own_order_detail_request_refund_approval">Request refund approval · %1$s</string>
     <string name="own_order_detail_request_refund_approval_title">Request refund approval</string>
     <string name="own_order_detail_refund_approval_message">This submits an approval request only. It does not transfer money. A different finance operator must approve or reject it.</string>
