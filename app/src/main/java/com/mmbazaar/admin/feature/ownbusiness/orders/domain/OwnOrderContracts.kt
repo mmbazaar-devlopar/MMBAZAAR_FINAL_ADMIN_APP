@@ -261,7 +261,8 @@ data class OwnCustomerReturnReceipt(
     val evidenceReference: String,
     val createdBy: String,
     val createdAt: String,
-    val items: List<OwnCustomerReturnLine>
+    val items: List<OwnCustomerReturnLine>,
+    val evidenceAttachments: List<OwnOrderAttachment> = emptyList()
 )
 
 data class OwnCustomerReturnEvent(
@@ -1017,7 +1018,8 @@ interface OwnOrderRepository {
 
     suspend fun createOwnCustomerReturn(
         orderId: String, requestId: String, reason: String,
-        evidenceReference: String, items: List<OwnCustomerReturnLineRequest>
+        evidenceReference: String, items: List<OwnCustomerReturnLineRequest>,
+        evidenceAttachmentIds: List<String> = emptyList()
     ): OwnCustomerReturnSnapshot {
         throw UnsupportedOperationException("Own customer return intake is unavailable")
     }
