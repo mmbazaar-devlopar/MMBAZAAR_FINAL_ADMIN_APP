@@ -601,10 +601,24 @@ class OwnCustomerView(
                 selected = which
                 dialog.dismiss()
                 val template = templates[selected]
-                AlertDialog.Builder(context).setTitle(template.title).setMessage(template.body)
-                    .setNegativeButton("Cancel", null)
-                    .setPositiveButton("Record response") { _, _ ->
-                        actions.addTicketMessage(ticketId, "customer", template.body, template.id)
+                val channels = listOf("email", "sms", "whatsapp", "push")
+                val channel = android.widget.Spinner(context).apply {
+                    adapter = android.widget.ArrayAdapter(context, android.R.layout.simple_spinner_dropdown_item, channels)
+                }
+                val panel = LinearLayout(context).apply {
+                    orientation = LinearLayout.VERTICAL
+                    addView(label(context.getString(R.string.own_customer_notification_channel), 12f, MUTED), spaced())
+                    addView(channel, spaced())
+                }
+                AlertDialog.Builder(context).setTitle(template.title).setMessage(
+                    template.body + "\n\n" + context.getString(R.string.own_customer_notification_consent_policy)
+                ).setView(panel)
+                    .setNegativeButton(context.getString(R.string.common_cancel), null)
+                    .setPositiveButton(context.getString(R.string.own_customer_notification_enqueue)) { _, _ ->
+                        actions.addTicketMessage(
+                            ticketId, "customer", template.body, template.id,
+                            channel.selectedItem?.toString().orEmpty()
+                        )
                     }.show()
             }.setNegativeButton("Cancel", null).show()
     }
