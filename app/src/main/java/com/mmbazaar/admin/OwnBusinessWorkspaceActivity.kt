@@ -1259,6 +1259,25 @@ class OwnBusinessWorkspaceActivity : ScopedPreferencesActivity() {
                 ) = ordersController.createCustomerReturn(
                     orderId, reason, evidenceReference, items, evidenceAttachmentIds
                 )
+                override fun createCustomerReturnLogistics(
+                    orderId: String,
+                    method: String,
+                    reason: String,
+                    items: List<com.mmbazaar.admin.feature.ownbusiness.orders.domain.OwnCustomerReturnLineRequest>
+                ) = ordersController.createCustomerReturnLogistics(orderId, method, reason, items)
+                override fun transitionCustomerReturnLogistics(
+                    orderId: String,
+                    request: com.mmbazaar.admin.feature.ownbusiness.orders.domain.OwnCustomerReturnLogisticsRequest,
+                    targetStatus: String,
+                    carrierName: String,
+                    trackingReference: String,
+                    pickupScheduledAt: String,
+                    warehouseReceiptReference: String,
+                    reason: String
+                ) = ordersController.transitionCustomerReturnLogistics(
+                    orderId, request, targetStatus, carrierName, trackingReference,
+                    pickupScheduledAt, warehouseReceiptReference, reason
+                )
                 override fun recordCustomerReturnQc(
                     returnId: String,
                     items: List<com.mmbazaar.admin.feature.ownbusiness.orders.domain.OwnCustomerReturnQcLineRequest>
