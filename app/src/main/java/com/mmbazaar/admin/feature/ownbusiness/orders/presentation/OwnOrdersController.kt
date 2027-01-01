@@ -759,6 +759,57 @@ class OwnOrdersController(
         }
     }
 
+    fun recordPackageRtoReattemptTrackingEvent(
+        orderId: String,
+        reattemptId: String,
+        expectedVersion: Long,
+        eventType: String,
+        eventLocation: String,
+        description: String,
+        occurredAt: String
+    ) {
+        val reattempt = mutableState.value.orderDetails[orderId]?.shipment?.packages
+            ?.asSequence()?.flatMap { it.reattempts.asSequence() }?.firstOrNull { it.reattemptId == reattemptId }
+            ?: return
+        if (reattempt.status !in setOf("pickup_confirmed", "dispatched")) return
+        runShipmentAction(orderId) {
+            repository.recordOwnPackageRtoReattemptTrackingEvent(
+                orderId, reattemptId, expectedVersion, eventType, eventLocation, description, occurredAt
+            )
+        }
+    }
+
+    fun dispatchPackageRtoReattempt(
+        orderId: String, reattemptId: String, expectedVersion: Long,
+        dispatchReference: String, reason: String
+    ) {
+        val reattempt = mutableState.value.orderDetails[orderId]?.shipment?.packages
+            ?.asSequence()?.flatMap { it.reattempts.asSequence() }?.firstOrNull { it.reattemptId == reattemptId }
+            ?: return
+        if (reattempt.status != "pickup_confirmed") return
+        runShipmentAction(orderId) {
+            repository.dispatchOwnPackageRtoReattempt(
+                orderId, reattemptId, expectedVersion, dispatchReference, reason
+            )
+        }
+    }
+
+    fun recordPackageRtoReattemptAttempt(
+        orderId: String, reattemptId: String, expectedVersion: Long, outcome: String,
+        recipientName: String, receiverPhone: String, evidenceReference: String, note: String, reason: String
+    ) {
+        val reattempt = mutableState.value.orderDetails[orderId]?.shipment?.packages
+            ?.asSequence()?.flatMap { it.reattempts.asSequence() }?.firstOrNull { it.reattemptId == reattemptId }
+            ?: return
+        if (reattempt.status != "dispatched") return
+        runShipmentAction(orderId) {
+            repository.recordOwnPackageRtoReattemptAttempt(
+                orderId, reattemptId, expectedVersion, outcome, recipientName,
+                receiverPhone, evidenceReference, note, reason
+            )
+        }
+    }
+
     fun setShipmentPackageContents(
         orderId: String,
         packageId: String,
