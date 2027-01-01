@@ -45,6 +45,7 @@ class OwnOrderDetailView(
     interface Actions {
         fun back()
         fun reload(orderId: String)
+        fun recordOrderAttributionTouch(orderId: String, draft: com.mmbazaar.admin.feature.ownbusiness.orders.domain.OwnOrderAttributionTouchDraft)
         fun loadOrderAttachments(orderId: String)
         fun downloadOrderAttachment(attachmentId: String)
         fun previewOrderAttachment(attachmentId: String, onPreviewed: (OwnOrderAttachmentDownload) -> Unit)
@@ -223,6 +224,13 @@ class OwnOrderDetailView(
         state.shipmentActionError?.let { content.addView(text(it, 12f, DANGER), spaced()) }
         state.cancellationActionMessage?.let { content.addView(text(it, 12f, SUCCESS), spaced()) }
         state.cancellationActionError?.let { content.addView(text(it, 12f, DANGER), spaced()) }
+
+        content.addView(
+            OwnOrderAttributionPanel(context, orderId, detail, state) { draft ->
+                actions.recordOrderAttributionTouch(orderId, draft)
+            },
+            spaced()
+        )
 
         section(context.getString(R.string.own_order_detail_customer_delivery))
         cardSection {
