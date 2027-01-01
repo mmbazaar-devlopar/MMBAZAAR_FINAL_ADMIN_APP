@@ -488,22 +488,22 @@ class OwnProductPimView(
         duplicateCandidatesView.removeAllViews()
         mergeHistoryView.removeAllViews()
         if (state.mergeLoading) {
-            mergePreviewView.addView(label("Duplicate/merge operation চলছে…", 11f, AdminDesignTokens.light.textSecondary))
+            mergePreviewView.addView(label(context.getString(R.string.own_pim_merge_loading), 11f, AdminDesignTokens.light.textSecondary))
         }
         state.mergePreview?.let { preview ->
             mergePreviewView.addView(label(
-                "Merge preview • ${preview.sourceTitle} (${preview.sourceProductId}) → ${preview.targetTitle} (${preview.targetProductId})",
+                context.getString(R.string.own_pim_merge_preview, preview.sourceTitle, preview.sourceProductId, preview.targetTitle, preview.targetProductId),
                 12f, AdminDesignTokens.light.textPrimary, true
             ), spaced())
             mergePreviewView.addView(label(
-                "Dependency counts: " + preview.dependencyCounts.entries.joinToString(" • ") { "${it.key} ${it.value}" },
+                context.getString(R.string.own_pim_dependency_counts, preview.dependencyCounts.entries.joinToString(" • ") { "${it.key} ${it.value}" }),
                 11f, AdminDesignTokens.light.textSecondary
             ), spaced())
             preview.blockers.forEach { blocker ->
-                mergePreviewView.addView(label("Blocked: $blocker", 11f, AdminDesignTokens.Status.error), spaced())
+                mergePreviewView.addView(label(context.getString(R.string.own_pim_merge_blocked, blocker), 11f, AdminDesignTokens.Status.error), spaced())
             }
             if (preview.canMerge) {
-                mergePreviewView.addView(button("নির্বাচিত duplicate source-কে target-এ merge করুন") {
+                mergePreviewView.addView(button(context.getString(R.string.own_pim_merge_selected)) {
                     actions.onMergeOwnProducts(
                         preview.sourceProductId, preview.targetProductId,
                         mergeReasonInput.text.toString()
@@ -513,7 +513,7 @@ class OwnProductPimView(
         }
         state.mergeResult?.let { result ->
             mergePreviewView.addView(label(
-                "Merge recorded • ${result.sourceProductId} → ${result.targetProductId} • ${result.status}",
+                context.getString(R.string.own_pim_merge_result, result.sourceProductId, result.targetProductId, localizedPimState(result.status)),
                 12f, AdminDesignTokens.Status.success, true
             ), spaced())
         }
@@ -531,48 +531,48 @@ class OwnProductPimView(
         }
         if (state.duplicateCandidates.isEmpty()) {
             duplicateCandidatesView.addView(label(
-                "কোনো exact title/brand/category duplicate candidate নেই বা এখনো search করা হয়নি।",
+                context.getString(R.string.own_pim_no_duplicate_candidates),
                 11f, AdminDesignTokens.light.textSecondary
             ))
         } else {
             state.duplicateCandidates.forEach { candidate ->
                 duplicateCandidatesView.addView(label(
-                    "Possible duplicate • ${candidate.sourceTitle} / ${candidate.sourceBrand} • ${candidate.sourceProductId} ↔ ${candidate.targetProductId} • ${candidate.matchType}",
+                    context.getString(R.string.own_pim_duplicate_candidate, candidate.sourceTitle, candidate.sourceBrand, candidate.sourceProductId, candidate.targetProductId, candidate.matchType),
                     11f, AdminDesignTokens.light.textPrimary
                 ), spaced())
-                duplicateCandidatesView.addView(button("এই pair-এর merge safety preview") {
+                duplicateCandidatesView.addView(button(context.getString(R.string.own_pim_preview_merge_safety)) {
                     actions.onPreviewOwnProductMerge(candidate.sourceProductId, candidate.targetProductId)
                 }, spaced())
             }
         }
         state.variantIdentityDiagnostics?.let { diagnostics ->
             duplicateCandidatesView.addView(label(
-                "Variant identity diagnostics • SKU conflicts ${diagnostics.skuConflicts.size} • Barcode conflicts ${diagnostics.barcodeConflicts.size}",
+                context.getString(R.string.own_pim_variant_diagnostics, diagnostics.skuConflicts.size, diagnostics.barcodeConflicts.size),
                 12f, if (diagnostics.skuConflicts.isEmpty() && diagnostics.barcodeConflicts.isEmpty())
                     AdminDesignTokens.Status.success else AdminDesignTokens.Status.error, true
             ), spaced())
             diagnostics.skuConflicts.forEach { conflict ->
                 duplicateCandidatesView.addView(label(
-                    "Duplicate SKU ${conflict.identifier} • products ${conflict.productIds.joinToString()} • variants ${conflict.variantCount}",
+                    context.getString(R.string.own_pim_duplicate_sku, conflict.identifier, conflict.productIds.joinToString(), conflict.variantCount),
                     11f, AdminDesignTokens.Status.error
                 ), spaced())
             }
             diagnostics.barcodeConflicts.forEach { conflict ->
                 duplicateCandidatesView.addView(label(
-                    "Duplicate barcode ${conflict.identifier} • products ${conflict.productIds.joinToString()} • variants ${conflict.variantCount}",
+                    context.getString(R.string.own_pim_duplicate_barcode, conflict.identifier, conflict.productIds.joinToString(), conflict.variantCount),
                     11f, AdminDesignTokens.Status.error
                 ), spaced())
             }
         }
         if (state.mergeHistory.isEmpty()) {
-            mergeHistoryView.addView(label("এই category-তে কোনো recorded product merge নেই।", 11f, AdminDesignTokens.light.textSecondary))
+            mergeHistoryView.addView(label(context.getString(R.string.own_pim_no_merge_history), 11f, AdminDesignTokens.light.textSecondary))
         } else state.mergeHistory.forEach { entry ->
             mergeHistoryView.addView(label(
-                "#${entry.mergeId} • ${entry.sourceTitle} (${entry.sourceProductId}) → ${entry.targetTitle} (${entry.targetProductId}) • ${entry.occurredAt.replace("T", " ").take(19)}",
+                context.getString(R.string.own_pim_merge_history_item, entry.mergeId, entry.sourceTitle, entry.sourceProductId, entry.targetTitle, entry.targetProductId, entry.occurredAt.replace("T", " ").take(19)),
                 11f, AdminDesignTokens.light.textPrimary
             ), spaced())
             mergeHistoryView.addView(label(
-                "Reason: ${entry.reason} • Before: ${entry.beforeStateJson.take(180)} • After: ${entry.afterStateJson.take(180)}",
+                context.getString(R.string.own_pim_merge_history_detail, entry.reason, entry.beforeStateJson.take(180), entry.afterStateJson.take(180)),
                 10f, AdminDesignTokens.light.textSecondary
             ), spaced())
         }
@@ -580,38 +580,38 @@ class OwnProductPimView(
         val selectedJob = state.csvImportJob
         if (selectedJob != null && selectedJob.status in setOf("completed", "cancelled", "failed")) {
             if (selectedJob.archivedAt == null) {
-                csvCompensationView.addView(button("Compensation safety preview") {
+                csvCompensationView.addView(button(context.getString(R.string.own_pim_compensation_preview)) {
                     actions.onPreviewCsvCompensation(selectedJob.id)
                 }, spaced())
                 if (state.csvCompensationLoading) {
-                    csvCompensationView.addView(label("Compensation safety preview চলছে…", 11f, AdminDesignTokens.light.textSecondary))
+                    csvCompensationView.addView(label(context.getString(R.string.own_pim_compensation_loading), 11f, AdminDesignTokens.light.textSecondary))
                 } else if (state.csvCompensationRows.isEmpty()) {
-                    csvCompensationView.addView(label("এখনো কোনো saved row-এর compensation snapshot preview করা হয়নি বা eligible snapshot নেই।", 11f, AdminDesignTokens.light.textSecondary))
+                    csvCompensationView.addView(label(context.getString(R.string.own_pim_compensation_empty), 11f, AdminDesignTokens.light.textSecondary))
                 }
                 state.csvCompensationRows.forEach { row ->
                     csvCompensationView.addView(label(
-                        "Row ${row.rowNumber} • ${row.productId} • ${row.status} • ${row.attributeCount} attributes • ${if (row.canCompensate) "safe" else "blocked"}${if (row.conflicts.isEmpty()) "" else " • ${row.conflicts.joinToString("; ")}"}",
+                        context.getString(R.string.own_pim_compensation_row, row.rowNumber, row.productId, localizedPimState(row.status), row.attributeCount, localizedPimState(if (row.canCompensate) "safe" else "blocked"), if (row.conflicts.isEmpty()) "" else row.conflicts.joinToString("; ")),
                         11f, if (row.canCompensate) AdminDesignTokens.light.textSecondary else AdminDesignTokens.Status.error
                     ), spaced())
                 }
                 if (state.csvCompensationRows.any { it.canCompensate }) {
-                    csvCompensationView.addView(button("শুধু safe row-গুলো compensate করুন") {
+                    csvCompensationView.addView(button(context.getString(R.string.own_pim_compensate_safe_rows)) {
                         actions.onCompensateCsvImport(templateCategoryId.text.toString().trim(), selectedJob.id)
                     }, spaced())
                 }
                 csvCompensationView.addView(label(
-                    "Compensation শুধু import-এর recorded after-state এখনো অপরিবর্তিত থাকলে restore করবে। পরবর্তী manual edit থাকলে row conflict হিসেবে বাদ যাবে।",
+                    context.getString(R.string.own_pim_compensation_policy),
                     11f, AdminDesignTokens.light.textSecondary
                 ), spaced())
             } else {
-                csvCompensationView.addView(label("Archived job restore না করা পর্যন্ত compensation বন্ধ।", 11f, AdminDesignTokens.light.textSecondary))
+                csvCompensationView.addView(label(context.getString(R.string.own_pim_compensation_archived), 11f, AdminDesignTokens.light.textSecondary))
             }
         } else {
-            csvCompensationView.addView(label("Completed/cancelled/failed job নির্বাচন করলে compensation safety preview পাওয়া যাবে।", 11f, AdminDesignTokens.light.textSecondary))
+            csvCompensationView.addView(label(context.getString(R.string.own_pim_compensation_available_when), 11f, AdminDesignTokens.light.textSecondary))
         }
         csvJobEventsView.removeAllViews()
         if (state.csvJobEvents.isEmpty()) {
-            csvJobEventsView.addView(label("এই job-এর event timeline এখনো লোড হয়নি।", 11f, AdminDesignTokens.light.textSecondary))
+            csvJobEventsView.addView(label(context.getString(R.string.own_pim_job_events_empty), 11f, AdminDesignTokens.light.textSecondary))
         } else {
             state.csvJobEvents.take(200).forEach { event ->
                 csvJobEventsView.addView(label(
@@ -622,7 +622,7 @@ class OwnProductPimView(
         }
         state.csvImportJob?.let { job ->
             if (state.csvJobRows.isNotEmpty()) {
-                csvJobEventsView.addView(button("Row-level import report export") {
+                csvJobEventsView.addView(button(context.getString(R.string.own_pim_export_row_report)) {
                     val headers = listOf(
                         "row_number", "product_id", "status", "identity_status",
                         "identity_match_type", "candidate_product_ids", "compensation_status", "compensated_at", "errors"
@@ -640,7 +640,7 @@ class OwnProductPimView(
                         "own-pim-import-${job.id.take(12)}-results.csv", csv
                     )
                 }, spaced())
-                csvJobEventsView.addView(button("Full import audit export • mapping + before/after + events") {
+                csvJobEventsView.addView(button(context.getString(R.string.own_pim_export_full_audit)) {
                     val headers = listOf(
                         "record_type", "job_id", "job_status", "mapping_snapshot",
                         "row_number", "product_id", "row_status", "identity_status",
