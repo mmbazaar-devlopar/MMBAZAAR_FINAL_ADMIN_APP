@@ -9086,3 +9086,36 @@ Build/test/compile/lint/audit/check/verification/runtime execution নিষি�
 - **Known limitation:** The reattempt lifecycle is separate from the original package and shipment lifecycle. A delivered reattempt is not yet included in the canonical order/shipment delivered-package aggregate, and a returned reattempt is not yet reflected in the canonical shipment/order aggregate. This batch intentionally does not mutate the original package row or order lifecycle and does not add any stock, payment, refund or collection ledger entries.
 - **Validation and operations:** No build, compile, test, lint, audit, check, verification, migration execution, database query, CI/workflow, APK build or runtime operation was performed. The migration is written but not applied. Status remains `CODE_WRITTEN_NOT_TESTED`.
 - **Next single task:** Reconcile reattempt terminal outcomes into the canonical Own order/shipment/package aggregate and lifecycle. The effective package outcome must use the latest reattempt status when present, preserve the original package and manifest snapshots, and keep stock/payment/refund ledgers unchanged. A returned reattempt must be eligible for the existing one-time RTO/QC intake; a delivered reattempt must count as delivered rather than as the original package's stale RTO state.
+
+
+## 290. Own package RTO reattempt terminal reconciliation
+
+- **Updated at:** 2027-01-02 (Asia/Dhaka)
+- **Status:** CODE_WRITTEN_NOT_TESTED
+- **Phase/Epic:** Phase B — Own Business only / Delivery & Courier / Package-level RTO reattempt reconciliation.
+- **Blueprint alignment:** Master Blueprint §13.40 and newly clarified §13.43–§13.44. The latest reattempt outcome supersedes the original package's historical RTO state for effective shipment/order aggregation, while original package and manifest snapshots remain immutable.
+- **Implemented:**
+  - Added an additive migration replacing the existing package-reattempt delivery-attempt RPC while preserving its public signature, authenticated permission boundary, request UUID idempotency, expected reattempt version, immutable attempt/event writes and reason/proof requirements.
+  - The reattempt attempt transaction now locks the Own order lifecycle and shipment before the reattempt row, then recalculates all package outcomes using each package's latest reattempt status when present and the original package status otherwise.
+  - Terminal outcomes now reconcile the canonical shipment header and Own order lifecycle: all effective packages delivered → Delivered; all returned → Returned to Origin; at least one delivered with remaining open/returned packages → Partially Delivered. The existing lifecycle transition RPC remains the authority for order status changes.
+  - Shipment event history records reattempt ID, attempt ID, effective aggregate counts and the aggregate source. No stock, inventory, payment, refund, collection, revenue or accounting mutation is introduced.
+  - Extended the existing authenticated package read model with effective status, effective tracking reference, effective delivery proof/recipient/timestamps and latest reattempt ID, while preserving original package status and all frozen contents.
+  - Added Kotlin effective-outcome fields and repository mapping. Order Detail package progress, package status and RTO eligibility now use the effective outcome; original package-level delivery and tracking actions are hidden when reattempt history exists so they cannot target the stale original package version.
+  - Preserved the existing one-time package RTO return link. A returned reattempt becomes eligible for the existing return/QC intake; active and delivered reattempts remain blocked by the existing server trigger and unique package return linkage.
+  - Updated Master Blueprint §13.43–§13.44 with the effective-outcome and no-duplicate-ledger rules.
+- **Changed files:**
+  - `supabase/migrations/20270101740000_own_package_reattempt_terminal_reconciliation.sql`
+  - `app/src/main/java/com/mmbazaar/admin/feature/ownbusiness/orders/domain/OwnOrderContracts.kt`
+  - `app/src/main/java/com/mmbazaar/admin/feature/ownbusiness/orders/data/SupabaseOwnOrderRepository.kt`
+  - `app/src/main/java/com/mmbazaar/admin/feature/ownbusiness/orders/presentation/OwnOrderDetailView.kt`
+  - `docs/MM_BAZAAR_MASTER_BLUEPRINT_BN.md`
+  - `docs/AGENT_PROGRESS_AND_HANDOFF_BN.md`
+- **Commit SHAs:**
+  - SQL reconciliation migration: `6d1f6860ae1c432c1bbd953b7acc975227afa47b`
+  - Domain effective outcome: `c609c1e879573e77829d5fd1beab94a2a2e60365`
+  - Repository mapping: `ff0df7d742c9f028153d24b9e51143f90db40143`
+  - Order Detail effective outcome: `06db4f5e7ef84854a86f8ee0b96b148d7663de36`
+  - Master Blueprint: pending documentation commit.
+  - Progress/handoff: this commit.
+- **Known limitations / deployment notes:** The migration is written but not applied. The canonical lifecycle transition RPC remains authoritative; if the deployed transition policy does not permit a reattempt-driven transition from Returned to Origin to Delivered/Partially Delivered, that policy must be amended through its own source-backed transition migration before rollout. No build, compile, test, lint, audit, check, verification, migration execution, database query, CI/workflow, APK build or runtime operation was performed, as required by PROJECT_GUIDE.md CODE ONLY policy. Status remains CODE_WRITTEN_NOT_TESTED.
+- **Next single task:** Continue Own Business P1 delivery and operations backlog by inspecting courier reattempt/manifest event audit read models for bounded history and selected-order request isolation; then move to the next unfinished Own Business module only after its source contracts and remaining acceptance criteria are established.
