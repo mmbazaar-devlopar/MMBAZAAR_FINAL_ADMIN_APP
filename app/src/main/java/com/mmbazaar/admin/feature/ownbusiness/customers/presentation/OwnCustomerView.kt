@@ -40,6 +40,9 @@ class OwnCustomerView(
         fun createSupportTicket(customerKey: String, category: String, priority: String, subject: String, description: String, orderId: String, slaTargetAt: String?)
         fun openTicket(id: String)
         fun updateTicket(id: String, status: String, assignedTo: String?, slaTargetAt: String?, reason: String)
+        fun recordSupportTicketCallAttempt(
+            ticketId: String, outcome: String, durationSeconds: Int, followUpAt: String?, note: String
+        )
         fun createPrivacyRequest(customerKey: String, type: String, reason: String)
         fun loadPrivacyRequests()
         fun reviewPrivacyRequest(id: String, decision: String, reason: String)
@@ -192,6 +195,28 @@ class OwnCustomerView(
             detail.messages.forEach { message ->
                 card.addView(label("${message.visibility} • ${message.deliveryStatus} • ${message.body}", 11f, MUTED))
             }
+            card.addView(label(context.getString(
+                R.string.own_customer_call_attempt_history,
+                detail.callAttemptsTotalCount
+            ), 12f, INK, true), spaced())
+            if (detail.callAttemptsTruncated) {
+                card.addView(label(
+                    context.getString(R.string.own_customer_call_attempt_history_truncated),
+                    10f, MUTED
+                ))
+            }
+            detail.callAttempts.forEach { attempt ->
+                card.addView(label(
+                    "${attempt.outcome.uppercase()} • ${attempt.durationSeconds}s • ${attempt.attemptedAt}" +
+                        attempt.followUpAt.takeIf(String::isNotBlank)?.let {
+                            "\n" + context.getString(R.string.own_customer_call_attempt_follow_up, it)
+                        }.orEmpty() + "\n" + attempt.note,
+                    11f, MUTED
+                ))
+            }
+            card.addView(button(context.getString(R.string.own_customer_call_attempt_add)) {
+                showCallAttemptDialog(detail.ticket.id)
+            }, spaced())
             card.addView(button("Ticket status update করুন") { showTicketUpdateDialog(detail.ticket) }, spaced())
             card.addView(button("Internal note যোগ করুন") { showTicketMessageDialog(detail.ticket.id, "internal") }, spaced())
             card.addView(button("Approved template response record করুন") { showTemplateResponseDialog(detail.ticket.id) }, spaced())
@@ -524,6 +549,49 @@ class OwnCustomerView(
                         actions.addTicketMessage(ticketId, "customer", template.body, template.id)
                     }.show()
             }.setNegativeButton("Cancel", null).show()
+    }
+
+    private fun showCallAttemptDialog(ticketId: String) {
+        val outcomes = listOf(
+            "connected", "no_answer", "busy", "voicemail",
+            "wrong_number", "callback_requested", "customer_declined", "not_applicable"
+        )
+        val outcome = android.widget.Spinner(context).apply {
+            adapter = android.widget.ArrayAdapter(context, android.R.layout.simple_spinner_dropdown_item, outcomes)
+        }
+        val duration = input(context.getString(R.string.own_customer_call_attempt_duration))
+        duration.inputType = android.text.InputType.TYPE_CLASS_NUMBER
+        val followUp = input(context.getString(R.string.own_customer_call_attempt_follow_up_input))
+        val note = input(context.getString(R.string.own_customer_call_attempt_note))
+        note.minLines = 2
+        val panel = LinearLayout(context).apply {
+            orientation = LinearLayout.VERTICAL
+            addView(outcome, spaced())
+            addView(duration, spaced())
+            addView(followUp, spaced())
+            addView(note, spaced())
+        }
+        AlertDialog.Builder(context)
+            .setTitle(context.getString(R.string.own_customer_call_attempt_add))
+            .setMessage(context.getString(R.string.own_customer_call_attempt_policy))
+            .setView(panel)
+            .setNegativeButton(context.getString(R.string.common_cancel), null)
+            .setPositiveButton(context.getString(R.string.own_customer_call_attempt_save)) { _, _ ->
+                val durationSeconds = duration.text.toString().trim().ifBlank { "0" }.toIntOrNull()
+                val followUpText = followUp.text.toString().trim().ifBlank { null }
+                val noteText = note.text.toString().trim()
+                val selectedOutcome = outcome.selectedItem?.toString().orEmpty()
+                if (durationSeconds == null || durationSeconds !in 0..3600 ||
+                    (selectedOutcome == "callback_requested" && followUpText == null) ||
+                    noteText.length !in 4..2000
+                ) {
+                    AlertDialog.Builder(context)
+                        .setMessage(context.getString(R.string.own_customer_call_attempt_validation))
+                        .setPositiveButton(context.getString(R.string.common_ok), null).show()
+                } else actions.recordSupportTicketCallAttempt(
+                    ticketId, selectedOutcome, durationSeconds, followUpText, noteText
+                )
+            }.show()
     }
 
     private fun showTicketUpdateDialog(ticket: OwnSupportTicket) {
