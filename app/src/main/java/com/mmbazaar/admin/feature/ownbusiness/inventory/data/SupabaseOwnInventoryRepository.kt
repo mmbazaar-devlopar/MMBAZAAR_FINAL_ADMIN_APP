@@ -26,7 +26,7 @@ import java.util.UUID
  */
 class SupabaseOwnInventoryRepository(
     private val gateway: AuthenticatedSupabaseRestGateway
-) : OwnInventoryRepository {
+) : OwnInventoryRepository, OwnActiveBinDirectory {
 
     override suspend fun fetchSnapshot(): OwnInventorySnapshot {
         val response = gateway.executeAuthenticated(
@@ -81,6 +81,7 @@ class SupabaseOwnInventoryRepository(
                 if (id.isNotBlank()) add(
                     OwnActiveBinOption(
                         id = id,
+                        warehouseId = row.optString("warehouse_id"),
                         warehouseName = row.optString("warehouse_name"),
                         warehouseCode = row.optString("warehouse_code"),
                         locationCode = row.optString("location_code"),
