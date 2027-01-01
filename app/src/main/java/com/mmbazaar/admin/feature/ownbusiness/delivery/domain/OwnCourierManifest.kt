@@ -23,7 +23,8 @@ data class OwnCourierManifestItem(
     val trackingReference: String,
     val shipmentVersion: Long,
     val destinationSnapshot: String,
-    val customerDisclosureSnapshot: String
+    val customerDisclosureSnapshot: String,
+    val packagesSnapshot: String = "[]"
 )
 
 data class OwnCourierManifest(
