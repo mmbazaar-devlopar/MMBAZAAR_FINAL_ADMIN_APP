@@ -178,8 +178,14 @@ class SupabaseOwnCourierManifestRepository(
     ) {
         require(manifestId.isNotBlank() && expectedVersion > 0L)
         require(reference.trim().length in 1..200 && reason.trim().length in 3..2000)
+        val isPackageReattemptManifest = loadManifests()
+            .firstOrNull { it.id == manifestId }?.packageReattempts?.isNotEmpty() == true
         execute(
-            "/rest/v1/rpc/admin_confirm_own_courier_manifest_pickup",
+            if (isPackageReattemptManifest) {
+                "/rest/v1/rpc/admin_confirm_own_package_rto_reattempt_manifest_pickup"
+            } else {
+                "/rest/v1/rpc/admin_confirm_own_courier_manifest_pickup"
+            },
             JSONObject()
                 .put("p_request_id", UUID.randomUUID().toString())
                 .put("p_manifest_id", manifestId)
