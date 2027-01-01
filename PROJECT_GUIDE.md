@@ -383,3 +383,30 @@ MM BAZAAR-এর কোনো page, screen, form, dialog, sheet, card, table, ch
 - Development authority কোনো production payment, payout, refund, transfer, external message বা irreversible runtime action চালানোর অনুমতি নয়।
 
 **স্থায়ী resume rule:** “কাজ চালিয়ে যাও” নির্দেশ পেলে Agent Guide → Master Blueprint → Progress/Handoff-এর সর্বশেষ governing section পড়বে। Phase order কখনো বদলাবে না: Own retrofit + Own full completion → Supplier retrofit + Supplier full completion → Reseller retrofit + Reseller full completion → final approved integration. Current Business-এর সব Blueprint requirement code-এ সম্পন্ন না হওয়া পর্যন্ত পরের Business-এ যাবে না। একই code পুনরায় লিখবে না। সব কাজ সরাসরি main branch-এ হবে।
+
+## 16. Mobile-friendly, GitHub-first implementation and communication workflow
+
+এই section ব্যবহারকারীর সীমিত-ক্ষমতার Android ফোনে ChatGPT/GitHub ব্যবহার সহজ রাখার জন্য বাধ্যতামূলক। এটি CODE ONLY, main-only, product blueprint বা security rules পরিবর্তন করে না।
+
+### 16.1 GitHub-first source editing
+1. অনুমোদিত GitHub connector/tool দিয়ে repository source সরাসরি main branch-এ পড়া ও পরিবর্তন করা হবে; ব্যবহারকারীকে বড় source file chat থেকে copy-paste করতে বলা হবে না।
+2. কোনো পরিবর্তনের আগে সর্বশেষ main state থেকে কেবল সংশ্লিষ্ট feature-এর প্রয়োজনীয় file ও contract পড়তে হবে। সম্পূর্ণ repository dump, অপ্রাসঙ্গিক file retrieval এবং একই source বারবার পড়া এড়াতে হবে।
+3. বিদ্যমান file update করার আগে তার বর্তমান content ও blob SHA নিতে হবে। Update-এ সেই SHA ব্যবহার করতে হবে; stale SHA বা concurrent update হলে আগে সর্বশেষ file পুনরায় পড়ে conflict সমাধান করতে হবে।
+4. এক feature-এর coherent implementation batch সম্পন্ন হলে প্রয়োজনীয় source এবং progress/handoff update commit করা যাবে। একই path-এর একাধিক write parallel করা যাবে না।
+5. GitHub tool দিয়ে সরাসরি source edit সম্ভব না হলে, শুধু সেই সীমাবদ্ধতা সংক্ষেপে জানাতে হবে; বড় code block দিয়ে ব্যবহারকারীর browser-কে বিকল্প editor বানানো যাবে না।
+
+### 16.2 Small-screen response policy
+1. ব্যবহারকারী স্পষ্টভাবে code বা full diff না চাইলে chat-এ সম্পূর্ণ source file, বিশাল patch, generated project dump বা অপ্রয়োজনীয় log দেখানো যাবে না।
+2. প্রতিটি batch-এর chat report সংক্ষিপ্ত হবে: status, কী পরিবর্তন হয়েছে, commit/link, কী বাকি এবং একক next task।
+3. File list কেবল changed file-এ সীমিত থাকবে; প্রয়োজন না হলে প্রতিটি line বা implementation detail chat-এ পুনরাবৃত্তি নয়।
+4. বড় feature-কে domain ও dependency অনুযায়ী coherent sub-batch-এ ভাগ করতে হবে; তবে কৃত্রিমভাবে অল্প কয়েক লাইন করে থেমে থাকা যাবে না।
+5. ব্যবহারকারীকে GitHub editor-এ দীর্ঘ code paste করতে বলা যাবে না, যদি connector দিয়ে repository update করা সম্ভব হয়।
+
+### 16.3 User interaction protocol
+1. ব্যবহারকারী feature/bug/পরবর্তী কাজের নাম বা উদ্দেশ্য জানালে Guide → Master Blueprint-এর সংশ্লিষ্ট অংশ → সর্বশেষ Progress/Handoff → প্রয়োজনীয় source contract এই ক্রমে পড়তে হবে।
+2. ব্যবহারকারী “কাজ চালিয়ে যাও” বললে সর্বশেষ handoff-এর একক Next task দিয়ে resume করতে হবে; একই কাজ পুনরায় করা যাবে না।
+3. কাজের মাঝখানে অপ্রয়োজনীয় confirmation বা setup questionnaire নয়। কেবল বাস্তব business/legal dependency বা অস্পষ্ট destructive action থাকলে একটিমাত্র প্রয়োজনীয় clarification চাইতে হবে।
+4. কাজ শেষে Progress/Handoff-এ বাস্তব status, changed paths, commit SHA, সীমাবদ্ধতা এবং পরবর্তী একক task লিখতে হবে।
+5. কোনো test/build/check চালানো হয়নি—এটি report-এ স্পষ্ট থাকবে; CODE_WRITTEN_NOT_TESTED-কে verified বা complete বলা যাবে না।
+
+**স্থায়ী নিয়ম:** Source GitHub-এ, report chat-এ সংক্ষিপ্ত; main branch only; CODE ONLY; সর্বশেষ handoff অনুসরণ; ব্যবহারকারীর ফোনে বড় code output চাপিয়ে দেওয়া নয়।
