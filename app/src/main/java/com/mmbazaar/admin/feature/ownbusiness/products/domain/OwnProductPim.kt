@@ -32,7 +32,14 @@ data class OwnProductMedia(
     val rightsExpiresAt: String? = null,
     val sortOrder: Int = 0,
     val active: Boolean = true,
-    val version: Int = 0
+    val version: Int = 0,
+    val rightsReviewStatus: String = "draft",
+    val rightsReviewVersion: Int = 1,
+    val rightsSubmittedBy: String? = null,
+    val rightsSubmittedAt: String? = null,
+    val rightsReviewedBy: String? = null,
+    val rightsReviewedAt: String? = null,
+    val rightsReviewReason: String = ""
 )
 
 data class OwnProductPimSnapshot(
