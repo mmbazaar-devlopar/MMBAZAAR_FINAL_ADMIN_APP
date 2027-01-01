@@ -2774,4 +2774,10 @@ Actor: %4$s</string>
 
     <string name="own_order_detail_structured_destination">Structured courier destination</string>
     <string name="own_order_detail_destination_audit">Destination amendment • %1$s</string>
+
+    <string name="own_order_detail_customer_delivery_quote">Disclosed delivery fee + remote surcharge = quoted courier total</string>
+    <string name="own_order_detail_customer_consent">Customer consent</string>
+    <string name="own_order_detail_customer_consent_channel">Customer disclosure channel</string>
+    <string name="own_order_detail_customer_consent_reference">Customer confirmation reference (required)</string>
+    <string name="own_order_detail_customer_consent_reference_required">Record a customer confirmation reference before saving courier shipment preparation.</string>
 </resources>
