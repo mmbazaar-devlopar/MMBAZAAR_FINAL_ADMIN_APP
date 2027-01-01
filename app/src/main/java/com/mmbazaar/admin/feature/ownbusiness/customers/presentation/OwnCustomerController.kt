@@ -134,6 +134,7 @@ class OwnCustomerController(
                     supportTickets = repository.fetchSupportTickets("all", customerKey, 0, 100),
                     crmError = null
                 )
+                loadSupportNotificationQueue()
             } catch (failure: Exception) {
                 mutable.value = mutable.value.copy(crmError = failure.message ?: "Support tickets লোড হয়নি।")
             }
