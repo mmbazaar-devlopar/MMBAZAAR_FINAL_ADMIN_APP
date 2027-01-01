@@ -2711,4 +2711,9 @@ SLA: %5$s • Escalation L%6$d • সংস্করণ %7$d
     <string name="own_order_detail_select_courier_coverage">কনফিগার করা সার্ভিস কভারেজ ও শর্ত নির্বাচন করুন</string>
     <string name="own_order_detail_courier_coverage_required">কুরিয়ার shipment প্রস্তুত করতে সক্রিয় কুরিয়ার এবং তার সক্রিয় কনফিগার করা কভারেজ আবশ্যক।</string>
     <string name="own_order_detail_courier_snapshot">কুরিয়ার শর্তের সংরক্ষিত snapshot</string>
+
+    <string name="own_order_detail_tracking_timeline">কুরিয়ার ট্র্যাকিং টাইমলাইন</string>
+    <string name="own_order_detail_tracking_event">%1$s • %2$s • উৎস: %3$s</string>
+    <string name="own_order_detail_tracking_location">\nঅবস্থান: %1$s</string>
+    <string name="own_order_detail_tracking_description">\n%1$s</string>
 </resources>
