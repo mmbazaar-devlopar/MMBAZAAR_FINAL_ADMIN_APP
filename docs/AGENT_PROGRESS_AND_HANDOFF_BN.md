@@ -10492,3 +10492,29 @@ Build/test/compile/lint/audit/check/verification/runtime execution নিষি�
 - **Blockers / approvals:** None. No CSV mapping identifier, product identity rule, import state transition or row correction contract was changed.
 - **Next agent task:** Localize Own PIM compensation safety preview, row-level/full audit export controls, duplicate candidate and merge preview/result panels, variant identity diagnostics and merge history. Preserve compensation eligibility, before/after snapshots, dependency blockers and merge safety rules. Do not run build/test/check/audit/verification.
 - **Validation:** CODE ONLY. No build, compile, test, lint, static analysis, audit, verification, migration execution or runtime operation was run.
+
+
+## 89. Own PIM compensation safety, duplicate merge and audit localization
+
+- **Updated at:** 2027-01-02 08:55 +06:00
+- **Status:** CODE_WRITTEN_NOT_TESTED
+- **Epic / Feature:** E03 Own Product & Catalogue → PIM Import Compensation / Safe Merge
+- **Implemented:**
+  - Localized compensation safety preview, loading/empty/archived guidance, row eligibility summaries, safe-row action and after-state conflict policy explanation.
+  - Localized import job event empty state and row-level/full-audit export actions.
+  - Localized duplicate/merge loading, preview, dependency counts, blockers, merge action/result, duplicate candidate rows, variant SKU/barcode conflict diagnostics and merge history summaries.
+  - Preserved import after-state checks, compensation eligibility, archive/restore gates, product dependency blockers, merge direction, identity diagnostics and audit/export payloads.
+- **Changed files:**
+  - app/src/main/java/com/mmbazaar/admin/feature/ownbusiness/products/presentation/OwnProductPimView.kt
+  - app/src/main/res/values/strings.xml
+  - app/src/main/res/values-bn/strings.xml
+  - docs/AGENT_PROGRESS_AND_HANDOFF_BN.md
+- **Commit SHAs:**
+  - PIM UI: 638fff16e480a0497e3b147e3a245f4f35193bcf
+  - English resources: e92df663eb8813c29379ae120aa4ed5dd5e28722
+  - Bengali resources: 22ed310564e76bbf395e11e1a9c055c1cbcde536
+  - Progress handoff: pending
+- **Remaining work:** PIM still contains some dynamic export metadata and event payload values that are intentionally retained as machine/audit data. Other Own Business procurement, orders, customers, delivery, marketing and reports screens remain.
+- **Blockers / approvals:** None. No merge eligibility rule, dependency blocker, compensation guard or import audit contract changed.
+- **Next agent task:** Continue Own Business Procurement/Purchase localization, starting with purchase orders and receiving screens. Preserve supplier/Own ownership boundaries, purchase receipt inventory movements, invoice/settlement linkage, approval permissions and immutable source references. Do not run build/test/check/audit/verification.
+- **Validation:** CODE ONLY. No build, compile, test, lint, static analysis, audit, verification, migration execution or runtime operation was run.
