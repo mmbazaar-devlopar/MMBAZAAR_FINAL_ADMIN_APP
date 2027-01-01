@@ -113,7 +113,7 @@ begin
    or length(btrim(coalesce(p_body_markdown,''))) not between 20 and 20000
    or length(btrim(coalesce(p_change_reason,''))) not between 4 and 500
    or cardinality(v_tags)>20
-   or exists(select 1 from unnest(v_tags) t where length(btrim(t)) not between 1 and 40) then
+   or exists(select 1 from unnest(v_tags) as tag(value) where length(btrim(tag.value)) not between 1 and 40) then
    raise exception 'Knowledge article fields are invalid' using errcode='22023';
  end if;
  v_fingerprint:=md5(jsonb_build_object('article_id',p_article_id,'expected_version',p_expected_version,
