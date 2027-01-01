@@ -80,6 +80,8 @@ data class OwnMarketingCreativeAsset(
     val submittedBy: String,
     val submittedAt: String,
     val approvedBy: String,
+    val submittedBy: String,
+    val submittedAt: String,
     val createdAt: String,
     val updatedAt: String,
     val approvedAt: String,
