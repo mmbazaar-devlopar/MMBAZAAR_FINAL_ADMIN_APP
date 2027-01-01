@@ -53,6 +53,7 @@ class OwnProcurementController(
     val state: StateFlow<OwnProcurementState> = mutableState.asStateFlow()
     private var payableDetailRequestSequence = 0L
     private var payableEventsRequestSequence = 0L
+    private var purchaseOrderDetailRequestSequence = 0L
     private var requisitionDetailRequestSequence = 0L
     private var requisitionTimelineRequestSequence = 0L
 
@@ -234,13 +235,20 @@ class OwnProcurementController(
     }
 
     fun loadPurchaseOrderDetail(id: String) {
+        if (id.isBlank()) return
+        val request = ++purchaseOrderDetailRequestSequence
         scope.launch {
             try {
-                mutableState.value = mutableState.value.copy(
-                    purchaseOrderDetail = repository.fetchPurchaseOrderDetail(id), error = null
-                )
+                val detail = repository.fetchPurchaseOrderDetail(id)
+                if (request == purchaseOrderDetailRequestSequence) {
+                    mutableState.value = mutableState.value.copy(purchaseOrderDetail = detail, error = null)
+                }
+            } catch (cancelled: CancellationException) {
+                throw cancelled
             } catch (failure: Exception) {
-                mutableState.value = mutableState.value.copy(error = failure.message ?: "PO detail লোড হয়নি।")
+                if (request == purchaseOrderDetailRequestSequence) {
+                    mutableState.value = mutableState.value.copy(error = failure.message ?: "PO detail লোড হয়নি।")
+                }
             }
         }
     }
