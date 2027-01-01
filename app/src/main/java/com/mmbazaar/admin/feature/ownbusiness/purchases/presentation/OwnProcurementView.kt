@@ -528,14 +528,34 @@ class OwnProcurementView(
                     provenance.quantityMismatchLineCount,
                     provenance.zeroAcceptedLineCount,
                     provenance.acceptedQuantityTotal,
-                    provenance.postedQuantityTotal
-                ), 12f, if (provenance.missingPostingLineCount > 0 || provenance.quantityMismatchLineCount > 0) DANGER else INK, true
+                    provenance.postedQuantityTotal,
+                    provenance.missingBinAllocationLineCount,
+                    provenance.binAllocationQuantityMismatchLineCount,
+                    provenance.binAllocationQuantityTotal
+                ), 12f, if (provenance.missingPostingLineCount > 0 || provenance.quantityMismatchLineCount > 0 ||
+                    provenance.missingBinAllocationLineCount > 0 || provenance.binAllocationQuantityMismatchLineCount > 0) DANGER else INK, true
             ), spaced())
             grn.items.forEach { line ->
                 panel.addView(label(
                     context.getString(R.string.own_procurement_ui_grn_line, line.productTitle, line.receivedQuantity, line.acceptedQuantity, line.rejectedQuantity, procurementStatusLabel(line.inspectionStatus)),
                     12f, MUTED
                 ), spaced())
+                if (line.destinationBinId.isNotBlank()) {
+                    panel.addView(label(
+                        context.getString(
+                            R.string.own_procurement_ui_grn_destination_bin,
+                            line.destinationBinName.ifBlank { line.destinationBinId },
+                            line.destinationBinCode.ifBlank { "—" },
+                            line.destinationWarehouseName.ifBlank { "—" },
+                            line.destinationWarehouseCode.ifBlank { "—" }
+                        ), 11f, INK, true
+                    ), spaced())
+                } else if (line.acceptedQuantity > 0) {
+                    panel.addView(label(
+                        context.getString(R.string.own_procurement_ui_grn_bin_missing),
+                        11f, DANGER, true
+                    ), spaced())
+                }
                 line.inventoryPosting?.let { posting ->
                     panel.addView(label(
                         context.getString(
