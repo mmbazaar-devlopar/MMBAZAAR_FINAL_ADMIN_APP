@@ -106,6 +106,7 @@ class OwnWarehouseLocationView(
             pendingHistoryDialogLocationId = location.id
             actions.onLoadHistory(location.id)
         }, spaced())
+        if (state.directory?.warehouseStatus != "active") return card
         if (location.status == "active") {
             card.addView(button(context.getString(R.string.own_warehouse_location_edit)) {
                 showEditor(location)
@@ -147,6 +148,7 @@ class OwnWarehouseLocationView(
         fun eligibleParents(type: String) = directory.locations.filter {
             it.status == "active" && it.locationType == parentTypeFor(type)
         }
+        parentPicker.isEnabled = existing == null
         fun refreshParentText() {
             parentPicker.text = if (selectedType == "zone") {
                 context.getString(R.string.own_warehouse_location_no_parent)
