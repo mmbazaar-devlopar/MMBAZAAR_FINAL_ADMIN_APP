@@ -2820,4 +2820,7 @@ Actor: %4$s</string>
     <string name="own_order_detail_package_reason_hint">Reason for adding package(s)</string>
     <string name="own_order_detail_package_validation">Enter a package label, tracking reference, positive optional dimensions and a 3–2,000 character reason.</string>
     <string name="own_courier_manifest_package_count">%1$d packages</string>
+
+    <string name="own_order_detail_tracking_package_prefix">Package %1$d • %2$s</string>
+    <string name="own_order_detail_package_tracking_update">Record package tracking update</string>
 </resources>
