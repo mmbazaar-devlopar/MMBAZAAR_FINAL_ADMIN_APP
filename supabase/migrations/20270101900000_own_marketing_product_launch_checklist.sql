@@ -114,8 +114,8 @@ begin
   if v_link.version<>p_expected_version then
     raise exception 'Launch checklist changed; reload before refreshing' using errcode='40001';
   end if;
-  select * into v_campaign from own_business.marketing_campaigns where id=v_link.campaign_id;
-  select * into v_product from public.products where id=v_link.product_id;
+  select * into v_campaign from own_business.marketing_campaigns where id=v_link.campaign_id for share;
+  select * into v_product from public.products where id=v_link.product_id for share;
   if v_campaign.id is null or v_product.id is null then
     raise exception 'Campaign or Own product is unavailable' using errcode='P0002';
   end if;
