@@ -2197,6 +2197,8 @@ Agent কোনো planning-only phase তৈরি করবে না। এ�
 15.14 No silent deletion/edit of posted transactions; use reversal/correction entries.
 15.15 Own physical cash drawer close with zero variance may close directly. Any non-zero counted-versus-expected variance requires a reason and independent Finance approval; the drawer closer cannot approve or reject their own variance.
 15.16 While non-zero cash variance approval is pending, physical cash collection, cash refund and manual cash-in/cash-out writes are paused for that drawer. Approval closes the drawer; rejection preserves the audit decision and reopens it for recount/resubmission. Legacy closed sessions remain explicitly marked as legacy and are not represented as retrospectively approved.
+15.17 Legacy Own collection/refund rows with a null original payment channel may receive an append-only, reason-bearing effective-channel classification. Original posted ledger rows, amounts, timestamps and transaction references are never rewritten.
+15.18 Reclassification requires an explicit reversal event before a new channel assignment and is prohibited for settled records, records in a closed cash-drawer window, or while a cash close variance is pending. Cash drawer and collection settlement projections use the latest effective channel while settlement ledgers remain independent.
 
 ## 16. HR, team & workforce operations
 16.1 Employee profile, employment status and emergency contact access controls.  
