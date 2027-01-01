@@ -91,6 +91,13 @@ begin
      raise exception 'Manual carrier shipment cannot store courier disclosure data' using errcode='22023';
    end if;
  end if;
+ -- Clear a previous prepared quote before replacing its courier/coverage snapshot.
+ -- The new quote and consent are written atomically below in this transaction.
+ update own_business.order_shipments set
+   quoted_delivery_fee=null,quoted_remote_area_surcharge=null,quoted_delivery_total=null,
+   customer_consent_channel=null,customer_consent_reference=null,
+   customer_consented_at=null,customer_consented_by=null
+ where order_id=p_order_id and status='prepared';
  v_result:=private.admin_save_own_order_shipment_with_courier(
    p_order_id,p_expected_lifecycle_version,p_expected_shipment_version,p_carrier_type,
    p_courier_id,p_coverage_id,p_carrier_name,p_carrier_contact,p_tracking_reference,
