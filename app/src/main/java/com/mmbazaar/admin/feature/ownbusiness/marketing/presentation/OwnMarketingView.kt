@@ -472,6 +472,7 @@ class OwnMarketingView(
             val isCopy = assetType.text.toString().trim().lowercase() == "copy"
             contentText.isEnabled = isCopy
             mediaAssetId.isEnabled = !isCopy
+            if (isCopy) mediaAssetId.setText("") else contentText.setText("")
             sourceName.isEnabled = isCopy
             usageRights.isEnabled = isCopy
             rightsReference.isEnabled = isCopy
