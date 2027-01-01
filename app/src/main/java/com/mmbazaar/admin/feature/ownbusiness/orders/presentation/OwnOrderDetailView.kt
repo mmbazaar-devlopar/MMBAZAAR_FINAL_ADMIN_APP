@@ -452,7 +452,7 @@ class OwnOrderDetailView(
                                 ), spaced())
                             } else {
                                 val activeReattempt = packageItem.reattempts.firstOrNull {
-                                    it.status in setOf("prepared", "pickup_confirmed")
+                                    it.status in setOf("prepared", "pickup_confirmed", "dispatched", "delivered")
                                 }
                                 if (activeReattempt == null) {
                                     content.addView(button(context.getString(R.string.own_order_detail_package_rto_return)) {
