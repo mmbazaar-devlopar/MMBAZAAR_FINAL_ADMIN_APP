@@ -6,6 +6,7 @@ import com.mmbazaar.admin.feature.ownbusiness.marketing.domain.OwnCouponPreview
 import com.mmbazaar.admin.feature.ownbusiness.marketing.domain.OwnCouponPreviewLine
 import com.mmbazaar.admin.feature.ownbusiness.marketing.domain.OwnOfferPolicyRepository
 import com.mmbazaar.admin.feature.ownbusiness.marketing.domain.OwnReferralAttributionDraft
+import com.mmbazaar.admin.feature.ownbusiness.marketing.domain.OwnCustomerContactVerificationDraft
 import org.json.JSONObject
 import com.mmbazaar.admin.integration.ownbusiness.cost.OwnCouponMarginEstimator
 import kotlinx.coroutines.CancellationException
@@ -31,7 +32,8 @@ data class OwnOfferPolicyState(
     val couponPreview: OwnCouponPreview? = null,
     val qualificationLoading: Boolean = false,
     val qualificationPreview: JSONObject? = null,
-    val referralSaving: Boolean = false
+    val referralSaving: Boolean = false,
+    val verificationSaving: Boolean = false
 )
 
 class OwnOfferPolicyController(
@@ -174,6 +176,28 @@ class OwnOfferPolicyController(
         }
     }
 
+    fun recordCustomerContactVerification(draft: OwnCustomerContactVerificationDraft) {
+        if (mutable.value.verificationSaving) return
+        mutable.value = mutable.value.copy(verificationSaving = true, error = null, notice = null)
+        scope.launch {
+            try {
+                val result = repository.recordCustomerContactVerification(draft)
+                mutable.value = mutable.value.copy(
+                    verificationSaving = false,
+                    notice = "Own customer contact verification evidence recorded (" + result.optString("id") + "). This is a manual evidence attestation, not an OTP check."
+                )
+                if (mutable.value.qualificationPreview != null) {
+                    val preview = mutable.value.qualificationPreview
+                    if (preview?.optString("kind") == "referral") previewReferralLoyalty(preview.optString("policy_id"), preview.optString("customer_key"))
+                }
+            } catch (cancelled: CancellationException) {
+                mutable.value = mutable.value.copy(verificationSaving = false)
+                throw cancelled
+            } catch (failure: Exception) {
+                mutable.value = mutable.value.copy(verificationSaving = false, error = failure.message ?: "Contact verification evidence could not be recorded.")
+            }
+        }
+    }
     fun recordReferralAttribution(draft: OwnReferralAttributionDraft) {
         if (mutable.value.referralSaving) return
         mutable.value = mutable.value.copy(referralSaving = true, error = null, notice = null)
