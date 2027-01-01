@@ -43,6 +43,7 @@ class OwnFinanceView(context: Context, private val actions: Actions) : ScrollVie
         fun loadCashDrawer()
         fun openCashDrawer(businessDate: String, openingFloat: String, note: String)
         fun closeCashDrawer(countedCash: String, varianceReason: String)
+        fun decideCashDrawerClose(decision: String, reason: String)
         fun recordCashMovement(eventType: String, amount: String, reason: String)
         fun openStatementImport()
         fun loadCollectionSettlements()
@@ -279,13 +280,15 @@ class OwnFinanceView(context: Context, private val actions: Actions) : ScrollVie
             state.cashMovementError != null -> state.cashMovementError
             state.cashDrawerError != null -> state.cashDrawerError
             state.cashDrawerNotice != null -> state.cashDrawerNotice
+            state.cashDrawerOverview?.activeSession?.closeStatus == "pending" ->
+                context.getString(R.string.own_finance_ui_cash_variance_pending)
             state.cashDrawerOverview?.activeSession != null -> context.getString(R.string.own_finance_ui_cash_drawer_open)
             else -> context.getString(R.string.own_finance_ui_cash_drawer_none)
         }
         cashDrawerStatus.setTextColor(if (state.cashDrawerError != null) DANGER else MUTED)
         val activeCashDrawer = state.cashDrawerOverview?.activeSession
         openCashDrawerButton.visibility = if (activeCashDrawer == null) VISIBLE else GONE
-        closeCashDrawerButton.visibility = if (activeCashDrawer != null) VISIBLE else GONE
+        closeCashDrawerButton.visibility = if (activeCashDrawer != null && activeCashDrawer.closeStatus != "pending") VISIBLE else GONE
         openCashDrawerButton.isEnabled = !state.cashDrawerLoading && !state.cashDrawerSaving
         closeCashDrawerButton.isEnabled = !state.cashDrawerLoading && !state.cashDrawerSaving
         cashDrawerRows.removeAllViews()
@@ -295,8 +298,25 @@ class OwnFinanceView(context: Context, private val actions: Actions) : ScrollVie
                 context.getString(R.string.own_finance_ui_cash_legacy_warning),
                 12f, AdminDesignTokens.Status.warning
             ), spaced())
-            cashDrawerRows.addView(button(context.getString(R.string.own_finance_ui_cash_in)) { showCashMovementDialog("cash_in") }, spaced())
-            cashDrawerRows.addView(button(context.getString(R.string.own_finance_ui_cash_out)) { showCashMovementDialog("cash_out") }, spaced())
+            if (activeCashDrawer.closeStatus == "pending") {
+                cashDrawerRows.addView(label(
+                    context.getString(
+                        R.string.own_finance_ui_cash_variance_pending_detail,
+                        money.format(activeCashDrawer.expectedCash),
+                        money.format(activeCashDrawer.countedCash ?: java.math.BigDecimal.ZERO),
+                        money.format(activeCashDrawer.variance ?: java.math.BigDecimal.ZERO)
+                    ), 12f, AdminDesignTokens.Status.warning
+                ), spaced())
+                cashDrawerRows.addView(button(context.getString(R.string.own_finance_ui_cash_variance_approve)) {
+                    showCashVarianceDecisionDialog("approved")
+                }, spaced())
+                cashDrawerRows.addView(button(context.getString(R.string.own_finance_ui_cash_variance_reject)) {
+                    showCashVarianceDecisionDialog("rejected")
+                }, spaced())
+            } else {
+                cashDrawerRows.addView(button(context.getString(R.string.own_finance_ui_cash_in)) { showCashMovementDialog("cash_in") }, spaced())
+                cashDrawerRows.addView(button(context.getString(R.string.own_finance_ui_cash_out)) { showCashMovementDialog("cash_out") }, spaced())
+            }
             activeCashDrawer.events.forEach { event ->
                 cashDrawerRows.addView(label(
                     "${event.eventType} • ${money.format(event.amount)} • ${formatDate(event.createdAt)}" +
@@ -643,6 +663,26 @@ class OwnFinanceView(context: Context, private val actions: Actions) : ScrollVie
             }
         }
         dialog.show()
+    }
+
+    private fun showCashVarianceDecisionDialog(decision: String) {
+        val reason = inputField(context.getString(R.string.own_finance_ui_cash_variance_decision_reason))
+        AlertDialog.Builder(context)
+            .setTitle(
+                if (decision == "approved") context.getString(R.string.own_finance_ui_cash_variance_approve)
+                else context.getString(R.string.own_finance_ui_cash_variance_reject)
+            )
+            .setMessage(context.getString(R.string.own_finance_ui_cash_variance_independent_approval))
+            .setView(reason)
+            .setNegativeButton(context.getString(R.string.common_cancel), null)
+            .setPositiveButton(context.getString(R.string.common_save)) { _, _ ->
+                val value = reason.text.toString().trim()
+                if (value.length !in 3..1000) {
+                    AlertDialog.Builder(context)
+                        .setMessage(context.getString(R.string.own_finance_ui_cash_variance_reason_required))
+                        .setPositiveButton(context.getString(R.string.common_ok), null).show()
+                } else actions.decideCashDrawerClose(decision, value)
+            }.show()
     }
 
     private fun showCloseCashDrawerDialog() {
