@@ -7,10 +7,13 @@ import com.mmbazaar.admin.feature.ownbusiness.marketing.domain.OwnOfferPolicy
 import com.mmbazaar.admin.feature.ownbusiness.marketing.domain.OwnOfferPolicyDraft
 import com.mmbazaar.admin.feature.ownbusiness.marketing.domain.OwnOfferPolicyEvent
 import com.mmbazaar.admin.feature.ownbusiness.marketing.domain.OwnOfferPolicyPage
+import com.mmbazaar.admin.feature.ownbusiness.marketing.domain.OwnCouponPreview
+import com.mmbazaar.admin.feature.ownbusiness.marketing.domain.OwnCouponPreviewLine
 import com.mmbazaar.admin.feature.ownbusiness.marketing.domain.OwnOfferPolicyRepository
 import org.json.JSONArray
 import org.json.JSONObject
 import java.util.UUID
+import java.math.BigDecimal
 
 class SupabaseOwnOfferPolicyRepository(
     private val gateway: AuthenticatedSupabaseRestGateway
@@ -58,6 +61,40 @@ class SupabaseOwnOfferPolicyRepository(
             JSONObject().put("p_policy_id", policyId).put("p_expected_version", expectedVersion)
                 .put("p_action", action).put("p_reason", reason.trim()))
         return get(policyId)
+    }
+
+    override suspend fun previewCoupon(
+        code: String, channel: String, items: List<OwnCouponPreviewLine>
+    ): OwnCouponPreview {
+        require(code.trim().length in 3..40 && channel in setOf("website", "app", "social", "messaging", "offline"))
+        require(items.isNotEmpty() && items.size <= 100 &&
+            items.all { it.productId.isNotBlank() && it.quantity in 1..9999 } &&
+            items.map { it.productId }.distinct().size == items.size)
+        val payloadItems = JSONArray().apply {
+            items.forEach { put(JSONObject().put("product_id", it.productId).put("quantity", it.quantity)) }
+        }
+        val result = JSONObject(rpc("/rest/v1/rpc/admin_preview_own_coupon_policy",
+            JSONObject().put("p_code", code.trim().uppercase())
+                .put("p_channel", channel).put("p_items", payloadItems)))
+        val reasons = result.optJSONArray("blocked_reasons") ?: JSONArray()
+        return OwnCouponPreview(
+            eligible = result.optBoolean("eligible"),
+            policyName = result.optString("policy_name"),
+            code = result.optString("code", code.trim().uppercase()),
+            channel = result.optString("channel", channel),
+            itemCount = result.optInt("item_count", items.size),
+            subtotal = BigDecimal(result.opt("subtotal")?.toString() ?: "0"),
+            discountType = result.optString("discount_type"),
+            discountAmount = BigDecimal(result.opt("discount_amount")?.toString() ?: "0"),
+            payableBeforeDelivery = BigDecimal(result.opt("payable_before_delivery")?.toString() ?: "0"),
+            blockedReasons = buildList {
+                for (i in 0 until reasons.length()) reasons.optString(i).takeIf(String::isNotBlank)?.let(::add)
+            },
+            usageCapStatus = result.optString("usage_cap_status"),
+            budgetConsumptionStatus = result.optString("budget_consumption_status"),
+            marginStatus = result.optString("margin_status"),
+            marginNote = result.optString("margin_note")
+        )
     }
 
     private fun map(row: JSONObject): OwnOfferPolicy {
