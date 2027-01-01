@@ -172,9 +172,11 @@ class OwnMarketingView(
             "Only clean, active Own Product PIM media assets can be attached. This feature does not upload files.",
             11f, MUTED
         ), spaced())
-        card.addView(button("Add creative copy / media reference", !saving) {
-            showCreativeEditor(campaign, null)
-        }, spaced())
+        if (campaign.status !in setOf("completed", "cancelled")) {
+            card.addView(button("Add creative copy / media reference", !saving) {
+                showCreativeEditor(campaign, null)
+            }, spaced())
+        }
         campaign.creativeAssets.forEach { creative ->
             val assetCard = this.card()
             assetCard.addView(text(creative.title, 14f, INK, true), spaced())
