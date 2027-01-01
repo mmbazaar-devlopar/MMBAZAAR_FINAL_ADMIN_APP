@@ -1429,7 +1429,7 @@ This summarizes separate ledgers; it is not profit or cash balance. Totals chang
     <string name="own_finance_ui_opening_float_hint">Opening cash float (৳)</string>
     <string name="own_finance_ui_opening_note_hint">Opening note (optional)</string>
     <string name="own_finance_ui_drawer_open_title">Own cash drawer opening</string>
-    <string name="own_finance_ui_drawer_open_message">Only one physical cash drawer session can be open at a time. Cash/COD cash receipts are included in this session&apos;s expected cash.</string>
+    <string name="own_finance_ui_drawer_open_message">Only one physical cash drawer session can be open at a time. Cash/COD cash receipts are included in this session\'s expected cash.</string>
     <string name="own_finance_ui_open_drawer_confirm">Open drawer</string>
     <string name="own_finance_ui_drawer_open_validation">Enter a valid business date and opening float.</string>
     <string name="own_finance_ui_counted_cash_hint">Actual counted cash (৳)</string>
