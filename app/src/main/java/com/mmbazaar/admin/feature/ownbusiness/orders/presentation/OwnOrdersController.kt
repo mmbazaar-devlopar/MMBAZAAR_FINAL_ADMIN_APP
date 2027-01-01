@@ -375,6 +375,102 @@ class OwnOrdersController(
         }
     }
 
+    fun createCustomerReturnLogistics(
+        orderId: String,
+        method: String,
+        reason: String,
+        items: List<OwnCustomerReturnLineRequest>
+    ) {
+        if (orderId.isBlank() || method !in setOf("pickup", "dropoff") ||
+            reason.trim().length !in 3..2000 || items.isEmpty() ||
+            mutableState.value.returnActionOrderId != null) return
+        val fingerprint = listOf(
+            "return-logistics", orderId, method, reason.trim(),
+            items.sortedBy { it.orderItemId }.joinToString("|") {
+                "${it.orderItemId}:${it.returnedQuantity}"
+            }
+        ).joinToString("::")
+        val current = mutableState.value
+        val requestId = if (current.returnRetryFingerprint == fingerprint) {
+            current.returnRetryRequestId ?: UUID.randomUUID().toString()
+        } else UUID.randomUUID().toString()
+        mutableState.value = current.copy(
+            returnActionOrderId = orderId,
+            returnActionMessage = null,
+            returnActionError = null,
+            returnRetryFingerprint = fingerprint,
+            returnRetryRequestId = requestId
+        )
+        scope.launch {
+            try {
+                repository.createOwnCustomerReturnLogisticsRequest(orderId, requestId, method, reason, items)
+                val detail = repository.fetchOrderDetail(orderId)
+                val latest = mutableState.value
+                mutableState.value = latest.copy(
+                    returnActionOrderId = null,
+                    returnActionMessage = "Customer return pickup/drop-off request saved.",
+                    returnActionError = null,
+                    returnRetryFingerprint = null,
+                    returnRetryRequestId = null,
+                    orderDetails = latest.orderDetails + (orderId to detail)
+                )
+            } catch (cancelled: CancellationException) {
+                mutableState.value = mutableState.value.copy(returnActionOrderId = null)
+                throw cancelled
+            } catch (failure: Exception) {
+                mutableState.value = mutableState.value.copy(
+                    returnActionOrderId = null,
+                    returnActionMessage = null,
+                    returnActionError = failure.message ?: "Return pickup/drop-off request could not be saved."
+                )
+            }
+        }
+    }
+
+    fun transitionCustomerReturnLogistics(
+        orderId: String,
+        request: OwnCustomerReturnLogisticsRequest,
+        targetStatus: String,
+        carrierName: String = "",
+        trackingReference: String = "",
+        pickupScheduledAt: String = "",
+        warehouseReceiptReference: String = "",
+        reason: String
+    ) {
+        if (orderId.isBlank() || request.logisticsRequestId.isBlank() ||
+            mutableState.value.returnActionOrderId != null || reason.trim().length !in 3..2000) return
+        mutableState.value = mutableState.value.copy(
+            returnActionOrderId = orderId,
+            returnActionMessage = null,
+            returnActionError = null
+        )
+        scope.launch {
+            try {
+                repository.transitionOwnCustomerReturnLogistics(
+                    orderId, request.logisticsRequestId, request.version, targetStatus,
+                    carrierName, trackingReference, pickupScheduledAt, warehouseReceiptReference, reason
+                )
+                val detail = repository.fetchOrderDetail(orderId)
+                val latest = mutableState.value
+                mutableState.value = latest.copy(
+                    returnActionOrderId = null,
+                    returnActionMessage = "Customer return logistics updated.",
+                    returnActionError = null,
+                    orderDetails = latest.orderDetails + (orderId to detail)
+                )
+            } catch (cancelled: CancellationException) {
+                mutableState.value = mutableState.value.copy(returnActionOrderId = null)
+                throw cancelled
+            } catch (failure: Exception) {
+                mutableState.value = mutableState.value.copy(
+                    returnActionOrderId = null,
+                    returnActionMessage = null,
+                    returnActionError = failure.message ?: "Return logistics could not be updated."
+                )
+            }
+        }
+    }
+
     fun recordCustomerReturnQc(returnId: String, items: List<OwnCustomerReturnQcLineRequest>) {
         val current = mutableState.value
         val orderId = current.orderDetails.values
