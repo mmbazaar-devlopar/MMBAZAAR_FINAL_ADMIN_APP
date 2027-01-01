@@ -137,7 +137,7 @@ data class OwnOrdersState(
         get() = OwnOrderFilter.filter(orders, query, selectedStatus)
 
     val availableStatuses: List<String>
-        get() = listOf("pending", "confirmed", "processing", "packed", "dispatched", "delivered", "cancelled")
+        get() = listOf("pending", "confirmed", "processing", "packed", "dispatched", "partially_delivered", "delivered", "returned_to_origin", "cancelled")
 }
 
 class OwnOrdersController(
