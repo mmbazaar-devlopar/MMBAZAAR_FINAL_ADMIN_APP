@@ -7602,3 +7602,37 @@ Build/test/compile/lint/audit/check/verification/runtime execution নিষি�
 - **UI/action traceability:** Own Business → Procurement → Purchase Order detail → PO item reconciliation and receipt-line provenance. Read-only; no new mutation action.
 - **Known limitations:** Migration is written but not applied. No build, compile, test, lint, audit, check, verification, migration execution, database query, CI/workflow, or runtime operation was performed under `PROJECT_GUIDE.md` CODE ONLY policy. Status remains `CODE_WRITTEN_NOT_TESTED`.
 - **Next single task:** Continue Own Business procurement integrity by reviewing the purchase-order item received-quantity semantics against GRN receipt totals, then add a read-only PO item discrepancy indicator for any mismatch between the stored PO received quantity and source-linked receipt quantities. Do not infer or mutate ledger data.
+
+
+## 254. Own PO item stored received-quantity versus source GRN reconciliation
+
+- **Updated at:** 2027-01-01 12:49 +06:00 (Asia/Dhaka)
+- **Status:** CODE_WRITTEN_NOT_TESTED
+- **Phase/Epic:** Phase B — Own Business only / Procurement integrity and read-only reconciliation.
+- **Blueprint alignment:** Own Business procurement data ownership; explicit PO-item → GRN receipt-line linkage; read-only reporting; bilingual UI; no inferred inventory relationship.
+- **Source-backed quantity semantics:** The existing `admin_receive_own_purchase_order` mutation increments `purchase_order_items.received_quantity` when physical goods are received and creates `goods_receipt_items.received_quantity` in the same transaction, before inspection. Inspection later divides that physical receipt quantity into accepted and rejected quantities without changing the PO received counter. Therefore this reconciliation compares the stored PO received quantity against the sum of source-linked GRN `received_quantity`, not accepted quantity and not ledger-posted quantity.
+- **Implemented:**
+  - Added migration `20270101410000_own_procurement_po_received_quantity_reconciliation.sql`, replacing only the authenticated PO detail read model while preserving its signature, permission check, security-definer boundary, grants, source references, receipt history, and existing inventory provenance summary.
+  - Each PO item now returns `receipt_quantity_total`, `received_quantity_delta`, and `received_quantity_matches`; the total is scoped through GRN rows belonging to the same PO and receipt lines explicitly referencing that PO item.
+  - Added typed Kotlin fields and defensive JSON mapping with a safe default for older/null payloads.
+  - Added bilingual PO detail display showing stored PO received quantity, source GRN physical receipt total, and signed difference; discrepancies are highlighted.
+  - No PO, GRN, inspection, product stock, inventory purchase, ledger, invoice, payable, or accounting record is created, repaired, backfilled, or mutated.
+- **Changed files:**
+  - `supabase/migrations/20270101410000_own_procurement_po_received_quantity_reconciliation.sql`
+  - `app/src/main/java/com/mmbazaar/admin/feature/ownbusiness/purchases/domain/OwnProcurementContracts.kt`
+  - `app/src/main/java/com/mmbazaar/admin/feature/ownbusiness/purchases/data/SupabaseOwnProcurementRepository.kt`
+  - `app/src/main/java/com/mmbazaar/admin/feature/ownbusiness/purchases/presentation/OwnProcurementView.kt`
+  - `app/src/main/res/values/strings.xml`
+  - `app/src/main/res/values-bn/strings.xml`
+  - `docs/AGENT_PROGRESS_AND_HANDOFF_BN.md`
+- **Commit SHAs:**
+  - SQL migration: `26acbba438952164163d2c0790ee8c0b0da24db6`
+  - Domain contract: `3aed618ed6490bc8c6fc80cbe8fe290e581823ba`
+  - Repository mapping: `87f5047c10b6e6d6831b3e991dbc59bbb613d00d`
+  - PO item UI: `d9d33e8759b1870791e5eac9df439af0b54a9563`
+  - English resources: `dddeb5a1f846664de78a493e70c4174c8e4497f1`
+  - Bengali resources: `c244e2f5b5f91920b027cf140d57813995290f35`
+  - Progress/handoff: recorded by this documentation update.
+- **UI/action traceability:** Own Business → Procurement → Purchase Order detail → PO item receiving reconciliation. Read-only; no new mutation action.
+- **Known limitations:** Migration is written but not applied. No build, compile, test, lint, audit, check, verification, migration execution, database query, CI/workflow, APK build, or runtime operation was performed, as required by `PROJECT_GUIDE.md` CODE ONLY policy. Status remains `CODE_WRITTEN_NOT_TESTED`; no runtime or production-readiness claim is made.
+- **Next single task:** Add a PO-header-level read-only roll-up of the per-item received-quantity discrepancies so the PO summary can expose whether any item differs from its source-linked GRN receipt total, without changing PO status or operational records.
