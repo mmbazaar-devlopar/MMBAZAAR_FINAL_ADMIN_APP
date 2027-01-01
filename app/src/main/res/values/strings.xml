@@ -2386,4 +2386,16 @@ Actor: %4$s</string>
     <string name="own_procurement_ui_payable_event_request_id">Request ID: %1$s</string>
     <string name="own_procurement_ui_payable_events_loading">Loading older payment events…</string>
     <string name="own_procurement_ui_payable_events_load_more">Load older events</string>
+
+    <string name="own_procurement_ui_requisition_timeline_title">Requisition decision timeline</string>
+    <string name="own_procurement_ui_requisition_timeline_empty">No persisted decision or conversion events are available.</string>
+    <string name="own_procurement_ui_requisition_timeline_event">%1$s • %2$s</string>
+    <string name="own_procurement_ui_requisition_timeline_reference">Reference: %1$s</string>
+    <string name="own_procurement_ui_requisition_timeline_actor">Actor ID: %1$s</string>
+    <string name="own_procurement_ui_requisition_timeline_note">Note: %1$s</string>
+    <string name="own_procurement_ui_requisition_event_submitted">Submitted</string>
+    <string name="own_procurement_ui_requisition_event_approved">Approved</string>
+    <string name="own_procurement_ui_requisition_event_rejected">Rejected</string>
+    <string name="own_procurement_ui_requisition_event_rfq_created">RFQ created</string>
+    <string name="own_procurement_ui_requisition_event_po_issued">Purchase order issued</string>
 </resources>
