@@ -353,16 +353,15 @@ class OwnOrdersController(
                 repository.createOwnCustomerReturn(
                     orderId, requestId, reason, evidenceReference, items, evidenceAttachmentIds
                 )
-                val detail = repository.fetchOrderDetail(orderId)
                 val latest = mutableState.value
                 mutableState.value = latest.copy(
                     returnActionOrderId = null,
                     returnActionMessage = "Customer return intake সংরক্ষিত হয়েছে; QC pending।",
                     returnActionError = null,
                     returnRetryFingerprint = null,
-                    returnRetryRequestId = null,
-                    orderDetails = latest.orderDetails + (orderId to detail)
+                    returnRetryRequestId = null
                 )
+                loadOrderDetail(orderId)
             } catch (cancelled: CancellationException) {
                 mutableState.value = mutableState.value.copy(returnActionOrderId = null)
                 throw cancelled
@@ -405,16 +404,15 @@ class OwnOrdersController(
         scope.launch {
             try {
                 repository.createOwnCustomerReturnLogisticsRequest(orderId, requestId, method, reason, items)
-                val detail = repository.fetchOrderDetail(orderId)
                 val latest = mutableState.value
                 mutableState.value = latest.copy(
                     returnActionOrderId = null,
                     returnActionMessage = "Customer return pickup/drop-off request saved.",
                     returnActionError = null,
                     returnRetryFingerprint = null,
-                    returnRetryRequestId = null,
-                    orderDetails = latest.orderDetails + (orderId to detail)
+                    returnRetryRequestId = null
                 )
+                loadOrderDetail(orderId)
             } catch (cancelled: CancellationException) {
                 mutableState.value = mutableState.value.copy(returnActionOrderId = null)
                 throw cancelled
@@ -451,14 +449,13 @@ class OwnOrdersController(
                     orderId, request.logisticsRequestId, request.version, targetStatus,
                     carrierName, trackingReference, pickupScheduledAt, warehouseReceiptReference, reason
                 )
-                val detail = repository.fetchOrderDetail(orderId)
                 val latest = mutableState.value
                 mutableState.value = latest.copy(
                     returnActionOrderId = null,
                     returnActionMessage = "Customer return logistics updated.",
-                    returnActionError = null,
-                    orderDetails = latest.orderDetails + (orderId to detail)
+                    returnActionError = null
                 )
+                loadOrderDetail(orderId)
             } catch (cancelled: CancellationException) {
                 mutableState.value = mutableState.value.copy(returnActionOrderId = null)
                 throw cancelled
@@ -486,14 +483,13 @@ class OwnOrdersController(
         scope.launch {
             try {
                 repository.recordOwnCustomerReturnQc(returnId, items)
-                val detail = repository.fetchOrderDetail(orderId)
                 val latest = mutableState.value
                 mutableState.value = latest.copy(
                     returnActionOrderId = null,
                     returnActionMessage = "Return QC decision সংরক্ষিত হয়েছে।",
-                    returnActionError = null,
-                    orderDetails = latest.orderDetails + (orderId to detail)
+                    returnActionError = null
                 )
+                loadOrderDetail(orderId)
             } catch (cancelled: CancellationException) {
                 mutableState.value = mutableState.value.copy(returnActionOrderId = null)
                 throw cancelled
