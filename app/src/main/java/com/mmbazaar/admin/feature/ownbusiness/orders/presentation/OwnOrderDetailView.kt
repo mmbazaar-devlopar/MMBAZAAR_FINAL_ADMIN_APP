@@ -142,9 +142,19 @@ class OwnOrderDetailView(
             items: List<com.mmbazaar.admin.feature.ownbusiness.orders.domain.OwnCustomerReturnQcLineRequest>
         )
         fun loadRefundEligibility(orderId: String)
-        fun recordCustomerRefund(
+        fun requestCustomerRefundApproval(
             orderId: String, returnId: String, collectionId: String, amount: java.math.BigDecimal,
-            paymentChannel: String, method: String, transactionReference: String, reason: String
+            paymentChannel: String, method: String, reason: String
+        )
+        fun decideCustomerRefundApproval(
+            orderId: String,
+            approval: com.mmbazaar.admin.feature.ownbusiness.orders.domain.OwnCustomerRefundApproval,
+            decision: String, reason: String
+        )
+        fun recordCustomerRefund(
+            orderId: String, approvalRequestId: String, returnId: String, collectionId: String,
+            amount: java.math.BigDecimal, paymentChannel: String, method: String,
+            transactionReference: String, reason: String
         )
         fun recordCustomerCollection(
             orderId: String, amount: String, paymentChannel: String, method: String,
