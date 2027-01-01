@@ -10183,3 +10183,29 @@ Build/test/compile/lint/audit/check/verification/runtime execution নিষি�
   - Referral attribution is manual and evidence-backed; no automatic checkout referral token, referral code distribution, attribution window, first/last-touch winner, campaign ROI or customer-facing reward execution is assumed.
   - No build, compile, test, lint, audit, check, verification, migration execution, database query, CI/workflow, APK build or runtime operation was performed. Status remains CODE_WRITTEN_NOT_TESTED.
 - **Next single task:** Implement a read-only Own repeat-purchase reminder eligibility preview under Blueprint §18.6 using delivered Own order history, explicit approved reminder thresholds/frequency caps and latest channel consent. Show ineligible reasons and bounded message-history counts; do not enqueue/send messages, bypass opt-out, or invent a default interval or contact frequency.
+
+
+## 77. Settings typed-definition validation localization
+
+- **Updated at:** 2027-01-02 04:10 +06:00
+- **Status:** CODE_WRITTEN_NOT_TESTED
+- **Epic / Feature:** Parent / Own / Supplier / Reseller Settings → typed setting metadata localization
+- **Implemented:**
+  - Completed stable-ID resource lookup for every typed setting definition's validation summary; display names, descriptions and category status reasons continue using their existing stable-ID localized resources.
+  - Replaced the small hard-coded validation-prefix switch with a definition-ID-based lookup. This keeps localization independent from English copy wording and preserves registry fallback when a translation is unavailable.
+  - Added default English and Bengali resources for all 56 typed setting definitions, including unavailable/policy-gated definitions and feature-owned validation fallbacks.
+  - Kept category IDs, setting IDs, scope ownership, route IDs, availability, permissions, validation contracts, preference keys and business behavior unchanged.
+- **Changed files:**
+  - `app/src/main/java/com/mmbazaar/admin/feature/settings/SettingsCategoryLocalizer.kt`
+  - `app/src/main/res/values/strings.xml`
+  - `app/src/main/res/values-bn/strings.xml`
+  - `docs/AGENT_PROGRESS_AND_HANDOFF_BN.md`
+- **Commit SHAs:**
+  - Localizer: 7b77c111208f25af33d66b8a03761b759d0335bb
+  - English resources: 342a97378351b32d38e973873e8616b0c9543b32
+  - Bengali resources: 118d1fd8173e1664f0c09d5af6fd69847f4d9678
+  - Progress handoff: pending
+- **Remaining work:** Other Parent Admin feature-owned screen copy and Own/Supplier/Reseller screen localization remain. This batch localizes typed settings metadata only; it does not claim every app screen is localized.
+- **Blockers / approvals:** None. No setting contract, permission, availability or server behavior was changed.
+- **Next agent task:** Continue the next incomplete Parent Admin feature-owned Activity localization batch. Select the next highest-priority Parent screen from the Master Blueprint, migrate its remaining hard-coded user-visible copy into default English and Bengali resources, and preserve all route, permission, data and business contracts. Do not run build/test/check/audit/verification.
+- **Validation:** CODE ONLY. No build, compile, test, lint, static analysis, audit, verification, migration execution or runtime operation was run.
