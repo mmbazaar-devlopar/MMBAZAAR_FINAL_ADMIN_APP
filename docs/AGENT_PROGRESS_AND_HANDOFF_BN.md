@@ -9775,6 +9775,38 @@ Build/test/compile/lint/audit/check/verification/runtime execution নিষি�
   - Budget is a proposed value only. No business currency/rounding policy or approval threshold was invented.
   - No build, compile, test, lint, audit, check, verification, migration execution, database query, CI/workflow, APK build or runtime operation was performed. Status remains `CODE_WRITTEN_NOT_TESTED`.
 
+## Batch 305 — Creative asset approval & usage-rights governance
+
+- **Blueprint scope:** §18.4 content/creative asset approval and rights record; reuses the Own Product PIM media library and private binary asset/scanner lifecycle.
+- **Completed:**
+  - Extended `own_product_media` with a rights/creative review state, independent review version, submitter/reviewer identity, timestamps and decision reason.
+  - Added the `draft → submitted → approved/rejected` rights approval workflow. Submission requires active media, a declared rights basis, required license/permission/public-domain reference and non-expired rights.
+  - Approval/rejection is server-gated by `can_manage_finance()`; the creator and submitter cannot review their own asset.
+  - Approval is blocked while any attached private binary asset is not scanner-clean.
+  - Any material media metadata edit, binary asset insertion/replacement or asset archive resets approval to draft and invalidates the prior review version. Scanner status-only updates do not erase a pending submission.
+  - Reused `own_product_media_history` for before/after review-state audit evidence, including a system actor fallback for trusted service-role media callbacks.
+  - Added repository, controller, domain, PIM view and Own workspace action wiring. The view now shows review state/version, submitter/reviewer, decision note and rights expiry; reviewer actions are shown only to users with the finance-review permission.
+  - Extended the `own.products.pim` screen contract with creative asset approval, rights evidence, expiry checks and approval invalidation.
+- **Changed files:**
+  - `supabase/migrations/20270101890000_own_product_media_rights_approval.sql` (new)
+  - `app/src/main/java/com/mmbazaar/admin/feature/ownbusiness/products/domain/OwnProductPim.kt`
+  - `app/src/main/java/com/mmbazaar/admin/feature/ownbusiness/products/domain/OwnProductRepository.kt`
+  - `app/src/main/java/com/mmbazaar/admin/feature/ownbusiness/products/data/SupabaseOwnProductRepository.kt`
+  - `app/src/main/java/com/mmbazaar/admin/feature/ownbusiness/products/presentation/OwnProductPimController.kt`
+  - `app/src/main/java/com/mmbazaar/admin/feature/ownbusiness/products/presentation/OwnProductPimView.kt`
+  - `app/src/main/java/com/mmbazaar/admin/OwnBusinessWorkspaceActivity.kt`
+  - `app/src/main/java/com/mmbazaar/admin/core/navigation/AdminScreenContractRegistry.kt`
+- **Commit SHAs:**
+  - Migration and hardening: `d36260fc4e23f1b6fdcb123e32bd351546bdb035`, `9d1a8361ebdcc7da58cfa59007ae717174affe3c`, `31c7610885a8266fb400c29b19959df7fdeeca8f`
+  - Android domain/data/controller/view wiring: `d84c322a0ac8a237b989228f43eb1cde04994171`, `fbd5114883670edc2a08cde760decd033f1116f9`, `d51f5a66800c8366e88faef39acdce9d333842a4`, `3a27bbfef9fdf0c8da6a81aa048e2efe9e23b05f`, `c5b8e45185961fa9532e36721166f3f5ed093f16`, `6ea7eba3de840fa731a0b2770892b0971991539d`, `5d3e3a50887eceea22d46adddbfd3de5802e692b`
+  - Screen contract: `675314de5b0b14790f6656e2a0b15f12695babb6`
+- **Known limitations / deployment notes:**
+  - The migration is written but not applied. Rights review RPCs remain unavailable in a deployed database until the migration is applied.
+  - Legacy media rows receive the default draft review state; their historical creator may be unknown. New submissions still record a submitter and cannot be approved by that submitter.
+  - Review is available from each product's PIM media card; a global cross-product rights-review queue is not part of this slice.
+  - Campaign-to-creative-asset linking and campaign publishing are not implemented. No external publication, reseller distribution, or rights policy beyond the supplied PIM declaration fields was invented.
+  - No build, compile, test, lint, audit, check, verification, migration execution, database query, CI/workflow, APK build or runtime operation was performed. Status remains `CODE_WRITTEN_NOT_TESTED`.
+
 ## Next handoff
 
-- **Next single task:** Inspect Master Blueprint §§18.4–§18.5 and existing product PIM/media contracts. Implement the next source-backed P1 slice for campaign creative/content asset approval and usage-rights evidence, reusing the existing private media asset lifecycle where appropriate. Do not invent public campaign publishing, coupon/discount policy or external provider integration.
+- **Next single task:** Implement Master Blueprint §18.5 Product Launch Checklist and campaign landing-page references. Reuse Own PIM completeness, approved product status and the existing marketing campaign model. Require explicit checklist evidence and version-aware completion; do not add automatic publishing, external campaign activation or unapproved launch policy.
