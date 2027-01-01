@@ -2781,4 +2781,31 @@ Actor: %4$s</string>
     <string name="own_order_detail_customer_consent_reference">Customer confirmation reference (required)</string>
     <string name="own_order_detail_customer_consent_reference_required">Record a customer confirmation reference before saving courier shipment preparation.</string>
     <string name="own_order_detail_customer_delivery_quote_preview">Customer disclosure quote: %1$s + %2$s = %3$s %4$s</string>
+
+    <string name="route.own.courier_manifests">Courier manifests</string>
+    <string name="own_courier_manifest_title">Courier pickup manifests</string>
+    <string name="own_courier_manifest_intro">Group prepared, consented shipments for one courier and record actual pickup confirmation. Creating a manifest does not dispatch shipments.</string>
+    <string name="own_courier_manifest_refresh">Refresh shipments and manifests</string>
+    <string name="own_courier_manifest_select_courier">Courier partner</string>
+    <string name="own_courier_manifest_candidates">Prepared shipments available for pickup</string>
+    <string name="own_courier_manifest_create">Create pickup manifest</string>
+    <string name="own_courier_manifest_history">Manifest history</string>
+    <string name="own_courier_manifest_loading">Loading courier manifests…</string>
+    <string name="own_courier_manifest_saving">Saving manifest operation…</string>
+    <string name="own_courier_manifest_error">Manifest error: %1$s</string>
+    <string name="own_courier_manifest_candidate_count">Available prepared shipments: %1$d</string>
+    <string name="own_courier_manifest_no_candidates">No prepared, consented courier shipments are available for this courier.</string>
+    <string name="own_courier_manifest_empty">No courier manifests created.</string>
+    <string name="own_courier_manifest_route">Route / pickup batch code</string>
+    <string name="own_courier_manifest_pickup_time_hint">Scheduled pickup timestamp (ISO-8601 with timezone)</string>
+    <string name="own_courier_manifest_notes">Manifest notes (optional)</string>
+    <string name="own_courier_manifest_reason">Reason / operational context (required)</string>
+    <string name="own_courier_manifest_route_status">Route %1$s • Pickup %2$s • Status %3$s</string>
+    <string name="own_courier_manifest_item_count">Manifest shipments: %1$d</string>
+    <string name="own_courier_manifest_confirm_pickup">Confirm courier pickup</string>
+    <string name="own_courier_manifest_pickup_reference">Pickup handover / courier receipt reference</string>
+    <string name="own_courier_manifest_pickup_confirmed">Pickup confirmed • %1$s • %2$s</string>
+    <string name="own_courier_manifest_confirm">Confirm pickup</string>
+    <string name="own_courier_manifest_cancel">Cancel</string>
+    <string name="own_courier_manifest_validation">Enter a route, timezone-aware pickup timestamp, required reason and valid pickup reference.</string>
 </resources>
