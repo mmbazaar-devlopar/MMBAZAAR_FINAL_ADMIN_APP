@@ -89,7 +89,9 @@ class SupabaseOwnMarketingRepository(
                     version = event.optLong("version"),
                     reason = event.optString("reason"),
                     actorId = event.optString("actor_id"),
-                    createdAt = event.optString("created_at")
+                    createdAt = event.optString("created_at"),
+                    beforeStateJson = event.optJSONObject("before_state")?.toString() ?: "{}",
+                    afterStateJson = event.optJSONObject("after_state")?.toString() ?: "{}"
                 ))
             }
         }
