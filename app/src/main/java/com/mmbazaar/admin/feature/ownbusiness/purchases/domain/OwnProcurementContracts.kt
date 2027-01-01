@@ -90,6 +90,7 @@ interface OwnProcurementRepository {
     suspend fun compareQuotations(rfqId: String): List<OwnVendorQuotationSummary>
     suspend fun awardQuotation(quotationId: String, notes: String): String
     suspend fun reviewSupplierInvoice(invoiceId: String, approve: Boolean, reason: String)
+    suspend fun recordSupplierInvoiceVariance(invoiceId: String, reason: String)
     suspend fun fetchPurchaseOrderDetail(id: String): OwnPurchaseOrderDetail
     suspend fun fetchGoodsReceiptDetail(id: String): OwnGoodsReceiptDetail
     suspend fun fetchRequisitionDetail(id: String): OwnPurchaseRequisitionDetail
