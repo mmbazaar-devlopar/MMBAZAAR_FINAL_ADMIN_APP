@@ -103,9 +103,10 @@ object OwnInventoryProjection {
 
 interface OwnInventoryRepository {
     suspend fun fetchReconciliation(): OwnInventoryReconciliation
+    suspend fun fetchActiveBins(): List<OwnActiveBinOption>
     suspend fun fetchSnapshot(): OwnInventorySnapshot
     suspend fun fetchMovementsPage(offset: Int, limit: Int, query: String, type: String, fromDate: String, toDate: String): List<OwnInventoryMovement>
     suspend fun fetchProductVariantReferences(productId: String): List<OwnInventoryVariantReference>
     suspend fun exportMovementsCsv(query: String, type: String, fromDate: String, toDate: String, reason: String): OwnInventoryMovementExport
-    suspend fun adjustStock(productId: String, quantityDelta: Int, reason: String): String
+    suspend fun adjustStock(productId: String, binId: String, quantityDelta: Int, reason: String, requestId: String): String
 }
