@@ -2627,4 +2627,11 @@ Actor: %4$s</string>
     <string name="own_inventory_adjustment_bin_notice">A bin is required. Positive adjustments allocate new stock to that bin; negative adjustments remove stock from that bin.</string>
     <string name="own_inventory_adjustment_bin_required">Select an active bin before saving the adjustment.</string>
     <string name="own_inventory_adjustment_reason_invalid">Enter a reason of 3–500 characters.</string>
+    <string name="own_procurement_ui_grn_destination_snapshot">PO destination: %1$s • %2$s</string>
+    <string name="own_procurement_ui_grn_destination_no_snapshot">This historical PO has no recorded delivery warehouse snapshot. Accepted stock cannot be posted; full rejection remains available.</string>
+    <string name="own_procurement_ui_grn_destination_notice">Accepted GRN quantities must be assigned to an active Bin inside the warehouse captured on the source Purchase Order. Rejected-only inspection does not require a Bin.</string>
+    <string name="own_procurement_ui_grn_destination_select">Select receiving Bin (required when accepting stock)</string>
+    <string name="own_procurement_ui_grn_destination_title">Select PO destination Bin</string>
+    <string name="own_procurement_ui_grn_destination_no_active_bins">No active Bin exists in the Purchase Order destination warehouse. Create/reactivate a Bin before accepting stock.</string>
+    <string name="own_procurement_ui_grn_destination_required">Select an active Bin inside the Purchase Order destination warehouse.</string>
 </resources>
