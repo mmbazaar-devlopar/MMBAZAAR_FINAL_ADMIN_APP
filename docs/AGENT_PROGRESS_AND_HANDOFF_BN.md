@@ -9901,3 +9901,45 @@ Build/test/compile/lint/audit/check/verification/runtime execution নিষি�
   - No build, compile, test, lint, audit, check, verification, migration execution, database query, CI/workflow, APK build or runtime operation was performed. Status remains CODE_WRITTEN_NOT_TESTED.
 - **Next single task:** Implement the Own Business product-launch readiness checklist under Blueprint §18.5, linking only existing Own products, approved creative assets and campaign landing-page metadata. The checklist must not publish products, change prices/stock, or imply an external launch unless the existing product/catalog workflow confirms it.
 
+
+
+## 308. Own Business Marketing — Product launch readiness checklist (Blueprint §18.5 / P2)
+
+- **Updated at:** 2027-01-02 (Asia/Dhaka)
+- **Status:** CODE_WRITTEN_NOT_TESTED
+- **Phase/Epic:** Own Business only / Marketing, Growth & Retention.
+- **Blueprint alignment:** §18.5 Product launch checklist and campaign landing-page references.
+- **Implemented:**
+  - Added campaign-to-Own-product launch links with a unique campaign/product pair, optimistic versioning, reasoned refresh and immutable before/after launch-checklist events.
+  - Added a computed readiness snapshot with six explicit checks: Own product active; latest active PIM template completeness at 100%; at least one active product media item with current declared rights and clean private binary; an independently approved campaign creative for the same product with current PIM source/rights/file identity and SHA-256 snapshot; campaign approved/scheduled/completed; and HTTPS landing page with UTM source/medium/campaign.
+  - Readiness is calculated as ready/blocked and records the check evidence, campaign version, PIM template/version, completeness percentage, landing-page URL and UTM values.
+  - Product launch checklist reads and writes require both Own order/marketing and Own product permissions. Linked products are rechecked against Own product access.
+  - Added Own product selection from the existing Own Product Directory, campaign-detail launch checklist cards, per-check evidence, checked-by/time and refresh action. The PIM screen exposes a selectable Own product ID; campaign detail exposes a selectable campaign ID.
+  - The checklist is an internal readiness snapshot only. It does not publish or activate a product/campaign and does not write price, stock or inventory.
+- **Changed files:**
+  - supabase/migrations/20270101900000_own_marketing_product_launch_checklist.sql
+  - app/src/main/java/com/mmbazaar/admin/feature/ownbusiness/marketing/domain/OwnMarketingContracts.kt
+  - app/src/main/java/com/mmbazaar/admin/feature/ownbusiness/marketing/data/SupabaseOwnMarketingRepository.kt
+  - app/src/main/java/com/mmbazaar/admin/feature/ownbusiness/marketing/presentation/OwnMarketingController.kt
+  - app/src/main/java/com/mmbazaar/admin/feature/ownbusiness/marketing/presentation/OwnMarketingView.kt
+  - app/src/main/java/com/mmbazaar/admin/OwnBusinessWorkspaceActivity.kt
+  - app/src/main/java/com/mmbazaar/admin/feature/ownbusiness/products/presentation/OwnProductPimView.kt
+  - docs/AGENT_PROGRESS_AND_HANDOFF_BN.md
+- **Commit SHAs:**
+  - Product launch readiness schema, computed checks, product/campaign permissions and current creative media snapshot checks: 9ee7ec25186740e7d6e438bdd0eca2215165d35c, 7f6ca44c5d43c984603325386b3bb640352e1af7, be64ce5067e945978bc60252c4430b7787e5ec7b, 9f765f6dd3a6ca6745d8edfbb2305de410f82642, c61f3b843ff666f1ceecc697b753fe0d06e53ac7
+  - Launch product contracts and repository: edf05c365668b947aa5ee2d6fe56a58303bdf9c6, 830450a691ee670c09c594af8dce92c173d7a383
+  - Launch product controller: d686fd0527d0538e728ef5cf567ff3664c756c16, 70c1d480dfe68bd25f54cde954541cc547651028
+  - Campaign launch UI and status formatting: be869d6d4178540fea0e27cf3542dcf8faecd063, d8ce43d585a96a18860d0517b068306815b8e6e5, 1ae01ef28e67c272c1c669d6c259ba238e11f948, 8e4f862f548b1abfb3bd045d3e1f31b633f162bc
+  - Activity product directory and launch actions: 294824b0a8a5feaa482e6f9cbd389bdb7221a3e6, bf144f04915fa3563ef4ab7fa61cd78aa64bbc56
+  - Selectable Own product ID: 5ea53674586fac1aedae9ee64d6ec873b7f2ef3f
+  - Attribution migration unique-version rename: 5332fec27978aefe23a9bdba59e3b9d4c089f3a3; duplicate-prefix file removal: 41afb5df5ccbb87fdb9f9805a4515aefec118fe7; handoff path update: 5f53449f413f3b47b1ba2b53c8d905d472144e39.
+  - Progress/handoff: this commit.
+- **Known limitations / deployment notes:**
+  - The launch checklist migration is written but not applied. The UI requires migrations 20270101890000, 20270101900000 and 20270101910000 in order.
+  - Product selection uses the existing Own Product Directory list; a searchable product picker is not included.
+  - The six checks are a computed internal readiness snapshot, not a publish gate. No external catalogue publication, campaign delivery, price mutation, stock reservation, inventory adjustment or launch activation was added.
+  - The checklist does not validate price or stock availability; no such launch policy was specified in the source blueprint.
+  - Automatic checkout UTM capture remains outside the admin app. Order attribution remains manual and evidence-backed; no first/last-touch model or ROI is calculated.
+  - No build, compile, test, lint, audit, check, verification, migration execution, database query, CI/workflow, APK build or runtime operation was performed. Status remains CODE_WRITTEN_NOT_TESTED.
+- **Next single task:** Review Blueprint §18.3 coupon/referral/loyalty rules against existing pricing, discount and order contracts. Implement only configurable, auditable rules with explicit caps, eligibility and anti-abuse constraints; do not activate or hard-code a live discount/referral/loyalty policy without written business approval.
+
