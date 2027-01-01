@@ -57,11 +57,6 @@ begin
    p_occurred_at>now()+interval '5 minutes' then
    raise exception 'Shipment tracking event details are invalid' using errcode='22023';
  end if;
- select * into v_shipment from own_business.order_shipments where order_id=p_order_id for update;
- if not found then raise exception 'Own order shipment not found' using errcode='P0002'; end if;
- if v_shipment.version<>p_expected_shipment_version then
-   raise exception 'Shipment changed; reload before recording tracking' using errcode='40001';
- end if;
  v_fingerprint:=md5(concat_ws('|',p_order_id,p_expected_shipment_version::text,v_type,v_location,
    v_description,p_occurred_at::text,auth.uid()::text));
  perform pg_advisory_xact_lock(hashtextextended('own:shipment_tracking_request:'||p_request_id::text,0));
@@ -71,6 +66,11 @@ begin
      raise exception 'Tracking request ID reused with different payload' using errcode='23505';
    end if;
    return jsonb_build_object('event_id',v_existing.id,'idempotent_replay',true);
+ end if;
+ select * into v_shipment from own_business.order_shipments where order_id=p_order_id for update;
+ if not found then raise exception 'Own order shipment not found' using errcode='P0002'; end if;
+ if v_shipment.version<>p_expected_shipment_version then
+   raise exception 'Shipment changed; reload before recording tracking' using errcode='40001';
  end if;
  insert into own_business.order_shipment_tracking_events(
    request_id,request_fingerprint,order_id,shipment_id,courier_id,source,event_type,
