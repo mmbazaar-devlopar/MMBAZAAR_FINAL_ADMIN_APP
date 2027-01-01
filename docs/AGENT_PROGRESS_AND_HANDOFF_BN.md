@@ -9245,3 +9245,40 @@ Build/test/compile/lint/audit/check/verification/runtime execution নিষি�
   - Progress/handoff: this commit.
 - **Known limitations / deployment notes:** The first logistics transport version records operator-controlled state transitions and tracking reference, but does not yet ingest provider webhooks or create an external courier booking. Return requests are limited to delivered Own orders with POD; package RTO remains on its separate frozen-package workflow. The migration is written but not applied. No build, compile, test, lint, audit, check, verification, migration execution, database query, CI/workflow, APK build or runtime operation was performed. Status remains CODE_WRITTEN_NOT_TESTED.
 - **Next single task:** Continue Own Business return operations by adding a bounded, order-scoped return logistics event/history read model with explicit truncation metadata and request-generation isolation for overlapping return-detail refreshes; preserve immutable events and do not change QC, stock or refund ledgers.
+
+
+## 294. Own customer return logistics bounded history and refresh isolation
+
+- **Updated at:** 2027-01-02 (Asia/Dhaka)
+- **Status:** CODE_WRITTEN_NOT_TESTED
+- **Phase/Epic:** Phase B — Own Business only / Returns & QC / Return transport audit.
+- **Blueprint alignment:** Master Blueprint §14.17–§14.18. Bounded return transport histories disclose truncation and immutable events remain retained. Return-related refreshes use the shared detail request generation.
+- **Implemented:**
+  - Replaced the return logistics read RPC with a deterministic bounded window of the newest 100 requests per selected Own order and newest 30 events per request.
+  - Added total request counts, per-request event counts and explicit has-more / event-history-truncated metadata.
+  - Extended Kotlin logistics request and return snapshot contracts with truncation/count fields and repository mapping.
+  - Added Bengali and English UI notices when older return transport requests or events are outside the current read window.
+  - Routed customer return intake, return QC, pickup/drop-off request creation and return logistics transitions through the shared request-generation-aware Own order-detail loader instead of applying independent unguarded detail fetches. Superseded responses cannot overwrite the latest requested order detail.
+  - Immutable return transport events and item snapshots remain unchanged; no QC, stock, collection, refund or accounting ledger mutation was added.
+- **Changed files:**
+  - supabase/migrations/20270101770000_own_customer_return_pickup_dropoff_lifecycle.sql
+  - app/src/main/java/com/mmbazaar/admin/feature/ownbusiness/orders/domain/OwnOrderContracts.kt
+  - app/src/main/java/com/mmbazaar/admin/feature/ownbusiness/orders/data/SupabaseOwnOrderRepository.kt
+  - app/src/main/java/com/mmbazaar/admin/feature/ownbusiness/orders/presentation/OwnOrdersController.kt
+  - app/src/main/java/com/mmbazaar/admin/feature/ownbusiness/orders/presentation/OwnOrderDetailView.kt
+  - app/src/main/res/values/strings.xml
+  - app/src/main/res/values-bn/strings.xml
+  - docs/MM_BAZAAR_MASTER_BLUEPRINT_BN.md
+  - docs/AGENT_PROGRESS_AND_HANDOFF_BN.md
+- **Commit SHAs:**
+  - Bounded logistics SQL read model: bec289c05b2e337b98356d97215471afb0455b12
+  - Domain: 687948c037f92a3d8220296283a34854a50e0413
+  - Repository: 8f1393ce95809526759c33d3fe0fc56cd56c1d89
+  - UI history notices: 71374befb4f2028cc22f9a626542fea2f2f0022d
+  - English resources: bf9f09cfa473171b19478c90bc0c2a81229023e1
+  - Bengali resources: f7a25284203c0a30b9111ac433f4c98e9d59ffc9
+  - Controller refresh isolation: 6bfaa9606529543d58a2440400d4486a45ff7c51
+  - Master Blueprint: pending documentation commit.
+  - Progress/handoff: this commit.
+- **Known limitations / deployment notes:** The current UI shows bounded recent history but does not yet provide cursor-based older-page navigation. Return transport tracking is operator-entered; courier-provider webhook ingestion and booking are not included. The migration is written but not applied. No build, compile, test, lint, audit, check, verification, migration execution, database query, CI/workflow, APK build or runtime operation was performed. Status remains CODE_WRITTEN_NOT_TESTED.
+- **Next single task:** Implement the Own customer refund approval matrix and actual execution evidence workflow per Master Blueprint §14.8. Separate request, approval/rejection and actual already-executed refund recording; require an independent authorized approver and immutable approval history, and never initiate a payment or infer a refund amount from order totals.
