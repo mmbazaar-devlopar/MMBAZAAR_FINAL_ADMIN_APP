@@ -3258,4 +3258,10 @@ Reason: %4$s</string>
     <string name="own_bin_stock_history_from">From: %1$s</string>
     <string name="own_bin_stock_history_to">To: %1$s</string>
     <string name="own_warehouse_brand">MM BAZAAR / OWN BUSINESS</string>
+    <string name="own_product_catalog_brand">MM BAZAAR / OWN BUSINESS</string>
+    <string name="own_product_catalog_manage_variants">Manage SKU &amp; variants</string>
+    <string name="own_product_catalog_manage_pim">Manage attributes &amp; media</string>
+    <string name="own_product_catalog_image_failed">Image request failed</string>
+    <string name="own_product_catalog_image_too_large">Image exceeds the supported size limit</string>
+    <string name="own_product_catalog_invalid_image">The selected image is invalid</string>
 </resources>
