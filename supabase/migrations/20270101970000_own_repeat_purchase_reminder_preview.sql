@@ -83,12 +83,16 @@ begin
     or p_minimum_days_after_delivery not between 1 and 3650
     or p_frequency_window_days not between 1 and 90
     or p_max_customer_messages_per_window not between 1 and 20
-    or jsonb_typeof(p_allowed_channels)<>'array'
-    or jsonb_array_length(p_allowed_channels) not between 1 and 4
-    or exists(select 1 from jsonb_array_elements_text(p_allowed_channels) c
-      where c not in ('email','sms','whatsapp','push'))
-    or (select count(*) from jsonb_array_elements_text(p_allowed_channels))
-       <> (select count(distinct c) from jsonb_array_elements_text(p_allowed_channels) c)
+    or coalesce(jsonb_typeof(p_allowed_channels)<>'array',true)
+    or case when jsonb_typeof(p_allowed_channels)='array'
+      then jsonb_array_length(p_allowed_channels) not between 1 and 4 else true end
+    or case when jsonb_typeof(p_allowed_channels)='array'
+      then exists(select 1 from jsonb_array_elements_text(p_allowed_channels) c
+        where c not in ('email','sms','whatsapp','push')) else true end
+    or case when jsonb_typeof(p_allowed_channels)='array'
+      then (select count(*) from jsonb_array_elements_text(p_allowed_channels))
+        <> (select count(distinct c) from jsonb_array_elements_text(p_allowed_channels) c)
+      else true end
     or length(btrim(coalesce(p_reason,''))) not between 4 and 500 then
     raise exception 'Repeat-purchase reminder policy fields are invalid' using errcode='22023';
   end if;
@@ -247,7 +251,7 @@ declare
 begin
   if not private.can_manage_orders() then raise exception 'Own repeat-purchase preview permission required' using errcode='42501'; end if;
   if p_policy_id is null or nullif(btrim(coalesce(p_customer_key,'')),'') is null
-    or p_channel not in ('email','sms','whatsapp','push') then
+    or p_channel is null or p_channel not in ('email','sms','whatsapp','push') then
     raise exception 'Reminder policy, customer identity and channel are required' using errcode='22023';
   end if;
   select * into v_policy from own_business.repeat_purchase_reminder_policies
@@ -290,7 +294,7 @@ begin
 
   if v_reason<>'eligible' then null;
   elsif v_days_since_delivery<v_policy.minimum_days_after_delivery then v_reason:='minimum_days_not_elapsed';
-  elsif not found or not v_consent.granted then v_reason:='channel_consent_missing_or_revoked';
+  elsif v_consent.id is null or not v_consent.granted then v_reason:='channel_consent_missing_or_revoked';
   elsif v_message_count>=v_policy.max_customer_messages_per_window then v_reason:='customer_message_frequency_cap_reached';
   else v_eligible:=true;
   end if;
