@@ -2772,4 +2772,7 @@ SLA: %5$s • Escalation L%6$d • সংস্করণ %7$d
     <string name="own_order_detail_destination_reason_hint">গন্তব্য সংশোধনের কারণ (আবশ্যক)</string>
     <string name="own_order_detail_destination_amendment_policy">এতে শুধু structured delivery destination আপডেট হবে। মূল free-form ঠিকানা এবং অর্ডারের পণ্য/মূল্যের snapshot পরিবর্তন হবে না। কুরিয়ার assignment বা dispatch হলে গন্তব্য লক হয়ে যাবে।</string>
     <string name="own_order_detail_destination_validation">সঠিক জেলা, ঐচ্ছিক এলাকা/পোস্টাল কোড এবং ৩–১,০০০ অক্ষরের কারণ লিখুন।</string>
+
+    <string name="own_order_detail_structured_destination">কুরিয়ারের জন্য নির্ধারিত গন্তব্য</string>
+    <string name="own_order_detail_destination_audit">গন্তব্য সংশোধন • %1$s</string>
 </resources>
