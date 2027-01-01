@@ -194,9 +194,12 @@ class SupabaseOwnCustomerRepository(
             .put("p_source_customer_key", sourceKey).put("p_target_customer_key", targetKey)
             .put("p_reason", reason.trim()))
 
-    override suspend fun reviewCustomerMerge(id: String, approve: Boolean, reason: String) {
-        rpc("/rest/v1/rpc/admin_review_own_customer_merge", JSONObject()
-            .put("p_request_id", id).put("p_approve", approve).put("p_reason", reason.trim()))
+    override suspend fun reviewCustomerMerge(
+        id: String, approve: Boolean, reason: String, resolutionJson: String
+    ) {
+        rpc("/rest/v1/rpc/admin_review_own_customer_merge_v2", JSONObject()
+            .put("p_request_id", id).put("p_approve", approve).put("p_reason", reason.trim())
+            .put("p_resolution", JSONObject(resolutionJson)))
     }
 
     override suspend fun fetchCustomerMergeRequests(status: String): List<OwnCustomerMergeRequest> {
@@ -207,7 +210,13 @@ class SupabaseOwnCustomerRepository(
                 add(OwnCustomerMergeRequest(
                     row.optString("id"), row.optString("source_customer_key"),
                     row.optString("target_customer_key"), row.optString("status"),
-                    row.optString("reason"), row.optString("requested_by"), row.optString("created_at")
+                    row.optString("reason"), row.optString("requested_by"), row.optString("created_at"),
+                    row.optJSONObject("conflict_snapshot")?.toString() ?: "{}",
+                    row.optJSONObject("resolution")?.toString() ?: "{}",
+                    row.optLong("version", 1),
+                    row.optString("reviewed_by").takeIf { it != "null" }.orEmpty(),
+                    row.optString("review_reason"),
+                    row.optString("merged_at").takeIf { it != "null" }.orEmpty()
                 ))
             }
         }
