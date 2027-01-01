@@ -24,6 +24,7 @@ import com.mmbazaar.admin.feature.ownbusiness.marketing.domain.OwnMarketingCampa
 import com.mmbazaar.admin.feature.ownbusiness.marketing.domain.OwnMarketingCampaignDraft
 import com.mmbazaar.admin.feature.ownbusiness.marketing.domain.OwnMarketingCreativeAsset
 import com.mmbazaar.admin.feature.ownbusiness.marketing.domain.OwnMarketingCreativeAssetDraft
+import com.mmbazaar.admin.feature.ownbusiness.products.domain.OwnProduct
 import java.math.BigDecimal
 import java.text.ParsePosition
 import java.text.SimpleDateFormat
@@ -43,6 +44,9 @@ class OwnMarketingView(
         fun transition(action: String, reason: String)
         fun saveCreative(campaignId: String, creativeId: String?, expectedVersion: Long?, draft: OwnMarketingCreativeAssetDraft)
         fun transitionCreative(campaignId: String, creativeId: String, expectedVersion: Long, action: String, reason: String)
+        fun loadLaunchProductOptions()
+        fun linkProduct(campaignId: String, productId: String, reason: String)
+        fun refreshLaunchChecklist(campaignId: String, launchProductId: String, expectedVersion: Long, reason: String)
         fun clearSelection()
     }
 
@@ -125,11 +129,14 @@ class OwnMarketingView(
             rows.addView(card, spaced())
         }
         detail.removeAllViews()
-        state.selected?.let { renderDetail(it, state.saving, state.canApproveCampaign, state.canApproveCreative) }
+        state.selected?.let { renderDetail(it, state) }
         if (state.loading) detail.addView(text("Loading campaign detail…", 12f, MUTED))
     }
 
-    private fun renderDetail(campaign: OwnMarketingCampaign, saving: Boolean, canApproveCampaign: Boolean, canApproveCreative: Boolean) {
+    private fun renderDetail(campaign: OwnMarketingCampaign, state: OwnMarketingState) {
+        val saving = state.saving
+        val canApproveCampaign = state.canApproveCampaign
+        val canApproveCreative = state.canApproveCreative
         val card = card()
         card.addView(text(campaign.name, 19f, INK, true), spaced())
         card.addView(text("Campaign ID: " + campaign.id, 10f, MUTED).apply {
@@ -293,6 +300,59 @@ class OwnMarketingView(
             }
             card.addView(assetCard, spaced())
         }
+        card.addView(text("Product launch readiness", 15f, INK, true), spaced())
+        card.addView(text(
+            "Computed readiness only. This does not publish a product or change price, stock or inventory.",
+            11f, MUTED
+        ), spaced())
+        if (canApproveCreative && campaign.status !in setOf("completed", "cancelled")) {
+            val linkLabel = when {
+                state.loadingLaunchProductOptions -> "Loading Own products…"
+                state.launchProductOptionsLoaded -> "Link Own product to campaign"
+                else -> "Load Own product list"
+            }
+            card.addView(button(linkLabel, !saving && !state.loadingLaunchProductOptions) {
+                if (!state.launchProductOptionsLoaded) {
+                    actions.loadLaunchProductOptions()
+                } else if (state.launchProductOptions.isEmpty()) {
+                    Toast.makeText(context, "No Own products are available to link.", Toast.LENGTH_LONG).show()
+                } else {
+                    showLaunchProductDialog(campaign, state.launchProductOptions)
+                }
+            }, spaced())
+        }
+        if (campaign.launchProducts.isEmpty()) {
+            card.addView(text("No Own products are linked to this campaign yet.", 11f, MUTED), spaced())
+        }
+        campaign.launchProducts.forEach { launchProduct ->
+            val launchCard = this.card()
+            launchCard.addView(text(launchProduct.productTitle, 14f, INK, true), spaced())
+            launchCard.addView(text(
+                "Product ID: " + launchProduct.productId + " • " +
+                    launchProduct.status.uppercase() + " • v" + launchProduct.version,
+                10f, MUTED
+            ), spaced())
+            launchCard.addView(text(
+                "Product active: " + if (launchProduct.productActive) "yes" else "no" +
+                    " • Checked by: " + launchProduct.checkedBy + " • " + launchProduct.checkedAt,
+                10f, MUTED
+            ), spaced())
+            launchProduct.checks.forEach { check ->
+                launchCard.addView(text(
+                    (if (check.passed) "✓ " else "✕ ") + check.label,
+                    11f, if (check.passed) SUCCESS else DANGER, true
+                ), spaced())
+                launchCard.addView(text(check.evidence, 10f, MUTED), spaced())
+            }
+            launchCard.addView(button("Refresh launch readiness snapshot", !saving) {
+                showReason("Refresh product launch checklist") {
+                    actions.refreshLaunchChecklist(
+                        campaign.id, launchProduct.id, launchProduct.version, it
+                    )
+                }
+            }, spaced())
+            card.addView(launchCard, spaced())
+        }
         if (campaign.eventHistoryTruncated) card.addView(text(
             "Showing latest " + campaign.events.size + " of " + campaign.eventTotalCount + " audit events.",
             11f, MUTED
@@ -441,6 +501,37 @@ class OwnMarketingView(
                             )
                         )
                     }.show()
+            }.show()
+    }
+
+    private fun showLaunchProductDialog(campaign: OwnMarketingCampaign, products: List<OwnProduct>) {
+        if (products.isEmpty()) return
+        val panel = LinearLayout(context).apply {
+            orientation = LinearLayout.VERTICAL
+            setPadding(dp(14), dp(8), dp(14), dp(8))
+        }
+        val picker = Spinner(context).apply {
+            adapter = ArrayAdapter(
+                context, android.R.layout.simple_spinner_dropdown_item,
+                products.map { it.title + " • " + it.id }
+            )
+        }
+        val reason = EditText(context).apply {
+            hint = "Reason for linking this product"
+            setTextColor(INK)
+            setHintTextColor(MUTED)
+            background = fieldBackground()
+            setPadding(dp(10), dp(9), dp(10), dp(9))
+        }
+        panel.addView(text("Own catalogue product", 12f, INK, true), spaced())
+        panel.addView(picker, spaced())
+        panel.addView(reason, spaced())
+        AlertDialog.Builder(context).setTitle("Link product for launch readiness")
+            .setView(panel).setNegativeButton("Cancel", null)
+            .setPositiveButton("Link and evaluate") { _, _ ->
+                products.getOrNull(picker.selectedItemPosition)?.let { product ->
+                    actions.linkProduct(campaign.id, product.id, reason.text.toString())
+                }
             }.show()
     }
 
