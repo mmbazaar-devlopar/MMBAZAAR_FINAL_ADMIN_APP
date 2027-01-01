@@ -1220,6 +1220,25 @@ class OwnBusinessWorkspaceActivity : ScopedPreferencesActivity() {
                     orderId, packageId, expectedPackageVersion, trackingReference,
                     routeCode, pickupScheduledAt, notes, reason
                 )
+                override fun recordPackageRtoReattemptTrackingEvent(
+                    orderId: String, reattemptId: String, expectedVersion: Long,
+                    eventType: String, location: String, description: String, occurredAt: String
+                ) = ordersController.recordPackageRtoReattemptTrackingEvent(
+                    orderId, reattemptId, expectedVersion, eventType, location, description, occurredAt
+                )
+                override fun dispatchPackageRtoReattempt(
+                    orderId: String, reattemptId: String, expectedVersion: Long,
+                    dispatchReference: String, reason: String
+                ) = ordersController.dispatchPackageRtoReattempt(
+                    orderId, reattemptId, expectedVersion, dispatchReference, reason
+                )
+                override fun recordPackageRtoReattemptAttempt(
+                    orderId: String, reattemptId: String, expectedVersion: Long, outcome: String,
+                    recipientName: String, receiverPhone: String, evidenceReference: String, note: String, reason: String
+                ) = ordersController.recordPackageRtoReattemptAttempt(
+                    orderId, reattemptId, expectedVersion, outcome,
+                    recipientName, receiverPhone, evidenceReference, note, reason
+                )
                 override fun cancelOrder(orderId: String, reason: String) =
                     ordersController.cancelOrder(orderId, reason)
                 override fun receiveStockRecovery(
