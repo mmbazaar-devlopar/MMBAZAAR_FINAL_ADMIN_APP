@@ -50,7 +50,9 @@ class OwnCustomerView(
         fun createResponseTemplate(code: String, title: String, category: String, locale: String, body: String)
         fun loadResponseTemplates()
         fun reviewResponseTemplate(id: String, approve: Boolean, reason: String)
-        fun addTicketMessage(id: String, visibility: String, body: String, templateId: String?)
+        fun addTicketMessage(id: String, visibility: String, body: String, templateId: String?, channel: String)
+        fun retrySupportNotification(outboxId: String, reason: String)
+        fun loadSupportNotificationQueue()
         fun escalateTicket(id: String, reason: String)
         fun loadFeedback()
         fun recordFeedback(customerKey: String, rating: Int, comment: String, source: String, orderId: String, productId: String)
@@ -177,6 +179,36 @@ class OwnCustomerView(
             }
             crmPanel.addView(card, spaced())
         }
+        if (state.supportNotificationQueueLoading || state.supportNotificationQueue.isNotEmpty()) {
+            crmPanel.addView(label(context.getString(R.string.own_customer_notification_queue_title), 15f, INK, true), spaced())
+            if (state.supportNotificationQueueLoading) {
+                crmPanel.addView(label(context.getString(R.string.own_customer_notification_queue_loading), 11f, MUTED))
+            }
+            state.supportNotificationQueue.forEach { item ->
+                val card = card()
+                card.addView(label(
+                    "${item.ticketNumber} • ${item.channel.uppercase()} • ${item.status.uppercase()}",
+                    12f, INK, true
+                ))
+                card.addView(label(
+                    context.getString(
+                        R.string.own_customer_notification_queue_status,
+                        item.attempts, item.maxAttempts, item.nextAttemptAt, item.lastErrorCode
+                    ), 11f, MUTED
+                ))
+                if (item.status == "failed" && item.attempts < item.maxAttempts) {
+                    card.addView(button(context.getString(R.string.own_customer_notification_retry)) {
+                        showReasonDialog(context.getString(R.string.own_customer_notification_retry)) {
+                            actions.retrySupportNotification(item.outboxId, it)
+                        }
+                    }, spaced())
+                }
+                if (item.status == "dead_letter") {
+                    card.addView(label(context.getString(R.string.own_customer_notification_dead_letter), 11f, DANGER))
+                }
+                crmPanel.addView(card, spaced())
+            }
+        }
         state.supportTickets.forEach { ticket ->
             val card = card()
             card.addView(label("${ticket.ticketNumber} • ${ticket.subject}", 14f, INK, true))
@@ -216,6 +248,9 @@ class OwnCustomerView(
             }
             card.addView(button(context.getString(R.string.own_customer_call_attempt_add)) {
                 showCallAttemptDialog(detail.ticket.id)
+            }, spaced())
+            card.addView(button(context.getString(R.string.own_customer_notification_refresh)) {
+                actions.loadSupportNotificationQueue()
             }, spaced())
             card.addView(button("Ticket status update করুন") { showTicketUpdateDialog(detail.ticket) }, spaced())
             card.addView(button("Internal note যোগ করুন") { showTicketMessageDialog(detail.ticket.id, "internal") }, spaced())
@@ -521,13 +556,36 @@ class OwnCustomerView(
     }
 
     private fun showTicketMessageDialog(ticketId: String, visibility: String) {
-        val body = input("Internal note")
-        body.minLines = 3
-        body.setSingleLine(false)
-        AlertDialog.Builder(context).setTitle("Internal support note")
-            .setView(body).setNegativeButton("Cancel", null)
-            .setPositiveButton("Save note") { _, _ ->
-                actions.addTicketMessage(ticketId, visibility, body.text.toString(), null)
+        val body = input("Message body")
+        val channelOptions = listOf("email", "sms", "whatsapp", "push")
+        val channel = android.widget.Spinner(context).apply {
+            adapter = android.widget.ArrayAdapter(context, android.R.layout.simple_spinner_dropdown_item, channelOptions)
+        }
+        val panel = LinearLayout(context).apply {
+            orientation = LinearLayout.VERTICAL
+            addView(body, spaced())
+            if (visibility == "customer") {
+                addView(label(context.getString(R.string.own_customer_notification_channel), 12f, MUTED), spaced())
+                addView(channel, spaced())
+            }
+        }
+        AlertDialog.Builder(context).setTitle(if (visibility == "customer") "Customer-visible message" else "Internal note")
+            .setMessage(
+                if (visibility == "customer") context.getString(R.string.own_customer_notification_consent_policy)
+                else "Internal note only. No outbound notification is queued."
+            )
+            .setView(panel).setNegativeButton("Cancel", null)
+            .setPositiveButton("Save") { _, _ ->
+                val text = body.text.toString().trim()
+                if (text.isBlank()) {
+                    AlertDialog.Builder(context).setMessage("Message body is required.")
+                        .setPositiveButton("OK", null).show()
+                } else {
+                    actions.addTicketMessage(
+                        ticketId, visibility, text, null,
+                        if (visibility == "customer") channel.selectedItem?.toString().orEmpty() else ""
+                    )
+                }
             }.show()
     }
 
