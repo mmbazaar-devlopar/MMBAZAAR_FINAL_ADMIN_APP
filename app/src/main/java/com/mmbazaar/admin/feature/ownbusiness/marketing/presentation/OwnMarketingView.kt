@@ -664,6 +664,7 @@ class OwnMarketingView(
         const val INK = 0xFF17212B.toInt()
         const val MUTED = 0xFF697582.toInt()
         const val DANGER = 0xFFB42318.toInt()
+        const val SUCCESS = 0xFF067647.toInt()
         const val BRAND = 0xFF8B6A22.toInt()
     }
 }
