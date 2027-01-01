@@ -7230,3 +7230,28 @@ Build/test/compile/lint/audit/check/verification/runtime execution নিষি�
 - **Commit SHAs:** migration `f20ee8ace7c3bde6afb2bbdf13df612d9071ad12`; domain `53be15c0fee8b85d311cf4fc71629399b0146d02`; repository `31ca1e131c91ce8d86080cb6d598e39dc1f6567a`; UI `4a41142d3b17f790629bbd8e9589662b902970f9`; English strings `76cba7cf98255ea0c7bbf83575d946245b36d2a1`; Bengali strings `c371f4b6eea0f6f48a6ec97900317e45715e4b31`.
 - **Known limitations:** Migration is written but not applied. No build, compile, test, lint, audit, check, verification, migration execution, database query, CI/workflow, or runtime operation was performed, as required by PROJECT_GUIDE.md CODE ONLY policy. Status remains CODE_WRITTEN_NOT_TESTED.
 - **Next single task:** Inspect Own PO's upstream requisition relationship and the existing requisition read contract; add a bounded, read-only source requisition reference to PO detail where the existing schema proves the relationship, without changing PO snapshots or procurement workflow state.
+
+
+## 241. Own Procurement PO source requisition traceability
+
+- **Updated at:** 2027-01-01 09:32 +06:00 (Asia/Dhaka)
+- **Status:** CODE_WRITTEN_NOT_TESTED
+- **Phase/Epic:** Phase B — Own Business only / Procurement / Purchase Order Traceability.
+- **Blueprint alignment:** Requisition-to-PO source attribution, bounded feature-owned read models, immutable PO snapshots, permission-checked references.
+- **Source-backed relationship:** `own_business.purchase_orders.requisition_id` is a nullable foreign key to `own_business.purchase_requisitions.id`; the optional reference is emitted only through this explicit relationship. No item-name, product, vendor, or timestamp inference is used.
+- **Implemented in this batch:**
+  - Extended the existing PO detail RPC with a nullable, single-row `source_requisition_reference` containing requisition ID, requisition number, current status, and creation timestamp.
+  - Preserved the existing RPC signature, product-management permission gate, authenticated grants, PO JSON payload, line snapshots, and previously added source RFQ provenance.
+  - Added a typed optional domain contract and defensive repository mapping.
+  - Displayed the source requisition reference in PO detail with English and Bengali labels.
+  - Kept the reference read-only; no PO snapshot, requisition state, payable state, or procurement mutation RPC was changed.
+- **Changed files:**
+  - `supabase/migrations/20270101300000_own_procurement_po_source_requisition_reference.sql`
+  - `app/src/main/java/com/mmbazaar/admin/feature/ownbusiness/purchases/domain/OwnProcurementContracts.kt`
+  - `app/src/main/java/com/mmbazaar/admin/feature/ownbusiness/purchases/data/SupabaseOwnProcurementRepository.kt`
+  - `app/src/main/java/com/mmbazaar/admin/feature/ownbusiness/purchases/presentation/OwnProcurementView.kt`
+  - `app/src/main/res/values/strings.xml`
+  - `app/src/main/res/values-bn/strings.xml`
+  - `docs/AGENT_PROGRESS_AND_HANDOFF_BN.md`
+- **Known limitations:** Migration is written but not applied. No build, compile, test, lint, audit, check, verification, migration execution, database query, CI/workflow, or runtime operation was performed, as required by PROJECT_GUIDE.md CODE ONLY policy. Status remains `CODE_WRITTEN_NOT_TESTED`.
+- **Next single task:** Inspect the requisition detail's existing lifecycle/audit history and implement a bounded, read-only requisition decision timeline (submitted/approved/rejected/conversion evidence) only from persisted source evidence, without inventing missing historical events or changing requisition workflow state.
