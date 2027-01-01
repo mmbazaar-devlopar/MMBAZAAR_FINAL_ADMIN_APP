@@ -8707,3 +8707,30 @@ Build/test/compile/lint/audit/check/verification/runtime execution নিষি�
 - **Known limitations:** Manifest membership is immutable and the current workflow does not include manifest cancellation/reassignment. Create manifests only after the shipment selection and route are final. Provider-specific manifest export formats and live pickup webhook integration remain separate.
 - **Blockers / approvals:** None for internal manifest and pickup evidence. No build, compile, test, lint, audit, check, verification, migration execution, database query, CI/workflow, APK build or runtime operation was performed.
 - **Next single task:** Implement multi-package and partial shipment support for Own orders, preserving one order across multiple shipment records, per-package courier/coverage/manifest snapshots, partial delivery attempts and order-level delivered/return reconciliation. Do not duplicate order revenue or consume stock more than once.
+
+
+## 282. Own multi-package and partial-shipment backend foundation
+
+- **Updated at:** 2027-01-01 (Asia/Dhaka)
+- **Status:** CODE_WRITTEN_NOT_TESTED
+- **Phase/Epic:** Phase B — Own Business only / Delivery & Courier / Multi-package and partial shipment.
+- **Blueprint alignment:** Master Blueprint §8.11 and §13.4. An order-level shipment remains the parent commercial/lifecycle record; independent package records preserve per-package tracking, item allocation, courier/coverage and customer-disclosure snapshots.
+- **Implemented:**
+  - Added package records under the existing single order-level shipment parent, with stable package number/code, tracking fields, independent lifecycle status and optimistic version.
+  - Added immutable per-package order-line allocation snapshots containing order item, product, quantity and unit-price/line-total snapshots.
+  - Package creation validates the order lifecycle version, requires the packed order and prepared parent shipment, checks every allocated line against the canonical order detail snapshot, and prevents cumulative package allocation from exceeding ordered quantity.
+  - Each package stores its own copy of the saved courier, coverage and customer-consent snapshots. Existing order-level price/payment totals and stock-consumption records are not modified.
+  - Added package create/dispatch/deliver/return event history with request UUID idempotency, before/after state snapshots and mandatory reason.
+  - Added package-level delivery attempts. A delivered attempt requires proof reference; failed attempts remain attached to the package and do not mark the order delivered.
+  - Added package read projection with item allocations, tracking, events, attempt history and package-level delivered/returned/open counts.
+  - Package transitions do not automatically change order lifecycle or consume/release stock; order-level reconciliation and courier-manifest package linkage remain separate follow-up work.
+- **Changed files:**
+  - `supabase/migrations/20270101670000_own_order_multi_package_partial_shipment.sql`
+  - `docs/AGENT_PROGRESS_AND_HANDOFF_BN.md`
+- **Commit SHAs:**
+  - Package schema, allocation validation, lifecycle and projection: `3910097af38c4da48592e56915c572944b505836`
+  - Package delivery-attempt lifecycle: `cd4f37f384b9644b835761bf8ac18aa5f677dc9e`
+  - Progress/handoff: recorded by this update.
+- **Known limitations:** This batch establishes the server-side package foundation only. The current Android order detail still consumes the legacy single-shipment projection; package creation/management UI and typed client mapping are not yet connected. Courier manifest membership still references the parent shipment, not individual packages. Order-level delivered/partial-delivered/RTO reconciliation is intentionally not inferred from package events yet.
+- **Blockers / approvals:** No new commercial pricing, payment, refund, courier fee or stock policy was introduced. No build, compile, test, lint, audit, check, verification, migration execution, database query, CI/workflow, APK build or runtime operation was performed.
+- **Next single task:** Implement Kotlin package domain contracts, Supabase repository mapping/actions, controller state and Own Order Detail package UI for package creation, item quantity allocation, dispatch, delivery proof, failed attempts and package-level return. Keep the legacy shipment flow intact; do not run build/test/check/audit/verification.
