@@ -138,12 +138,30 @@ class OwnCourierManifestView(
                     manifest.routeCode, manifest.pickupScheduledAt, manifest.status),
                 12f, MUTED
             ), spaced())
-            card.addView(label(context.getString(R.string.own_courier_manifest_item_count, manifest.items.size), 12f, MUTED), spaced())
+            card.addView(label(
+                context.getString(
+                    R.string.own_courier_manifest_item_count,
+                    manifest.items.size + manifest.packageReattempts.size
+                ), 12f, MUTED
+            ), spaced())
             manifest.items.forEach { item ->
                 val packageCount = runCatching { org.json.JSONArray(item.packagesSnapshot).length() }.getOrDefault(0)
                 card.addView(label(
                     item.orderId + " • " + item.trackingReference + " • " + item.destinationSnapshot +
                         " • " + context.getString(R.string.own_courier_manifest_package_count, packageCount),
+                    11f, MUTED
+                ), spaced())
+            }
+            manifest.packageReattempts.forEach { reattempt ->
+                val packageCount = runCatching {
+                    org.json.JSONArray(reattempt.packageContentsSnapshot).length()
+                }.getOrDefault(0)
+                card.addView(label(
+                    context.getString(
+                        R.string.own_courier_manifest_reattempt_item,
+                        reattempt.orderId, reattempt.packageNumber, reattempt.reattemptNumber,
+                        reattempt.trackingReference, reattempt.status, packageCount
+                    ) + " • " + reattempt.destinationSnapshot,
                     11f, MUTED
                 ), spaced())
             }
