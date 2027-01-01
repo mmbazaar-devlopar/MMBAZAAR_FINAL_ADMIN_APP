@@ -3470,4 +3470,5 @@ SLA: %5$s • Escalation L%6$d • সংস্করণ %7$d
     <string name="own_pim_no_merge_history">এই category-তে কোনো product merge রেকর্ড করা হয়নি।</string>
     <string name="own_pim_merge_history_item">#%1$s • %2$s (%3$s) → %4$s (%5$s) • %6$s</string>
     <string name="own_pim_merge_history_detail">কারণ: %1$s • Before: %2$s • After: %3$s</string>
+    <string name="own_purchase_ui_report_subject">MM BAZAAR নিজস্ব ক্রয় লেজার</string>
 </resources>
