@@ -13,6 +13,8 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
 import java.io.IOException
+import java.util.UUID
+import com.mmbazaar.admin.feature.ownbusiness.inventory.domain.OwnActiveBinOption
 
 enum class OwnInventoryMessage {
     MOVEMENT_LOAD_FAILED,
@@ -33,6 +35,9 @@ data class OwnInventoryState(
     val movementError: String? = null,
     val movementErrorMessage: OwnInventoryMessage? = null,
     val products: List<com.mmbazaar.admin.feature.ownbusiness.inventory.domain.OwnInventoryProduct> = emptyList(),
+    val activeBins: List<OwnActiveBinOption> = emptyList(),
+    val activeBinsLoading: Boolean = false,
+    val activeBinsError: String? = null,
     val snapshot: OwnInventorySnapshot? = null,
     val query: String = "",
     val movementTypeFilter: String = "all",
@@ -94,12 +99,20 @@ class OwnInventoryController(
         if (mutableState.value.isLoading || mutableState.value.busyProductIds.isNotEmpty()) return
         val movementLoadId = ++movementRequestId
         mutableState.value = mutableState.value.copy(
-            isLoading = true, error = null, success = null, errorMessage = null, successMessage = null, permissionDenied = false,
+            isLoading = true, activeBins = emptyList(), activeBinsLoading = true, activeBinsError = null,
+            error = null, success = null, errorMessage = null, successMessage = null, permissionDenied = false,
             movementError = null, movementErrorMessage = null, movementLoading = false
         )
         scope.launch {
             try {
                 val snapshot = repository.fetchSnapshot()
+                val activeBinsResult = try {
+                    Result.success(repository.fetchActiveBins())
+                } catch (cancelled: CancellationException) {
+                    throw cancelled
+                } catch (failure: Exception) {
+                    Result.failure(failure)
+                }
                 try {
                     val filters = mutableState.value
                     val movements = repository.fetchMovementsPage(
@@ -111,6 +124,9 @@ class OwnInventoryController(
                     mutableState.value = latestState.copy(
                         isLoading = false,
                         products = snapshot.products,
+                        activeBins = activeBinsResult.getOrDefault(emptyList()),
+                        activeBinsLoading = false,
+                        activeBinsError = activeBinsResult.exceptionOrNull()?.message,
                         snapshot = snapshot.copy(movements = if (movementLoadId == movementRequestId)
                             movements else latestState.snapshot?.movements.orEmpty()),
                         movementsHasMore = if (movementLoadId == movementRequestId)
@@ -131,6 +147,9 @@ class OwnInventoryController(
                     mutableState.value = latestState.copy(
                         isLoading = false,
                         products = snapshot.products,
+                        activeBins = activeBinsResult.getOrDefault(emptyList()),
+                        activeBinsLoading = false,
+                        activeBinsError = activeBinsResult.exceptionOrNull()?.message,
                         snapshot = snapshot.copy(movements = if (movementLoadId == movementRequestId)
                             emptyList() else latestState.snapshot?.movements.orEmpty()),
                         movementsHasMore = if (movementLoadId == movementRequestId) true else latestState.movementsHasMore,
@@ -149,6 +168,8 @@ class OwnInventoryController(
             } catch (failure: Exception) {
                 mutableState.value = mutableState.value.copy(
                     isLoading = false,
+                    activeBins = emptyList(), activeBinsLoading = false,
+                    activeBinsError = failure.message ?: "Active bins could not be loaded.",
                     permissionDenied = failure is SupabaseHttpException &&
                         (failure.statusCode == 401 || failure.statusCode == 403),
                     error = failure.message, errorMessage = if (failure.message == null) OwnInventoryMessage.INVENTORY_LOAD_FAILED else null
@@ -371,13 +392,17 @@ class OwnInventoryController(
         refreshMovements()
     }
 
-    fun adjustStock(productId: String, deltaText: String, reason: String) {
+    fun adjustStock(productId: String, binId: String, deltaText: String, reason: String) {
         val current = mutableState.value
         val product = current.products.firstOrNull { it.id == productId } ?: return
         if (current.busyProductIds.isNotEmpty() || current.isLoading) return
         if (current.adjustmentOutcomeUnknown) return
+        if (current.activeBins.none { it.id == binId }) {
+            mutableState.value = current.copy(error = null, errorMessage = OwnInventoryMessage.ADJUSTMENT_INPUT_REQUIRED)
+            return
+        }
         val delta = deltaText.trim().toIntOrNull()
-        if (delta == null || delta == 0 || reason.isBlank()) {
+        if (delta == null || delta == 0 || reason.trim().length !in 3..500) {
             mutableState.value = current.copy(error = null, errorMessage = OwnInventoryMessage.ADJUSTMENT_INPUT_REQUIRED)
             return
         }
@@ -392,7 +417,7 @@ class OwnInventoryController(
         )
         scope.launch {
             try {
-                repository.adjustStock(productId, delta, reason.trim())
+                repository.adjustStock(productId, binId, delta, reason.trim(), UUID.randomUUID().toString())
                 val latest = mutableState.value
                 mutableState.value = latest.copy(
                     busyProductIds = latest.busyProductIds - productId,
