@@ -6,6 +6,7 @@ data class OwnInventoryCostBaselineDraft(
     val requestId: String,
     val productId: String,
     val quantitySnapshot: Long,
+    val quantitySnapshotAt: String,
     val valuationDate: String,
     val directAcquisitionTotal: BigDecimal,
     val freightTotal: BigDecimal,
