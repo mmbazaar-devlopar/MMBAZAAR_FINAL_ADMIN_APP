@@ -1291,9 +1291,15 @@ class OwnBusinessWorkspaceActivity : ScopedPreferencesActivity() {
                     amount: java.math.BigDecimal,
                     paymentChannel: String,
                     method: String,
-                    reason: String
+                    reason: String,
+                    itemAllocations: List<com.mmbazaar.admin.feature.ownbusiness.orders.domain.OwnCustomerRefundApprovalItemAllocation>,
+                    deliveryRefundAmount: java.math.BigDecimal,
+                    feeRefundAmount: java.math.BigDecimal,
+                    otherAdjustmentAmount: java.math.BigDecimal,
+                    allocationReason: String
                 ) = ordersController.requestCustomerRefundApproval(
-                    orderId, returnId, collectionId, amount, paymentChannel, method, reason
+                    orderId, returnId, collectionId, amount, paymentChannel, method, reason,
+                    itemAllocations, deliveryRefundAmount, feeRefundAmount, otherAdjustmentAmount, allocationReason
                 )
                 override fun decideCustomerRefundApproval(
                     orderId: String,
