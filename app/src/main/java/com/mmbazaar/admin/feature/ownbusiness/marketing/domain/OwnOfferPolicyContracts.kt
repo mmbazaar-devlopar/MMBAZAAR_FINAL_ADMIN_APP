@@ -1,0 +1,53 @@
+package com.mmbazaar.admin.feature.ownbusiness.marketing.domain
+
+import org.json.JSONObject
+
+data class OwnOfferPolicyDraft(
+    val kind: String,
+    val name: String,
+    val code: String?,
+    val policy: JSONObject,
+    val reason: String
+)
+
+data class OwnOfferPolicyEvent(
+    val eventType: String,
+    val fromStatus: String,
+    val toStatus: String,
+    val version: Long,
+    val reason: String,
+    val actorId: String,
+    val createdAt: String
+)
+
+data class OwnOfferPolicy(
+    val id: String,
+    val kind: String,
+    val name: String,
+    val code: String,
+    val policy: JSONObject,
+    val status: String,
+    val version: Long,
+    val createdBy: String,
+    val updatedBy: String,
+    val submittedBy: String,
+    val approvedBy: String,
+    val createdAt: String,
+    val updatedAt: String,
+    val submittedAt: String,
+    val approvedAt: String,
+    val events: List<OwnOfferPolicyEvent> = emptyList()
+)
+
+data class OwnOfferPolicyPage(
+    val items: List<OwnOfferPolicy>,
+    val totalCount: Int,
+    val hasMore: Boolean
+)
+
+interface OwnOfferPolicyRepository {
+    suspend fun search(kind: String, query: String, offset: Int, limit: Int): OwnOfferPolicyPage
+    suspend fun get(policyId: String): OwnOfferPolicy
+    suspend fun save(policyId: String?, expectedVersion: Long?, draft: OwnOfferPolicyDraft): OwnOfferPolicy
+    suspend fun transition(policyId: String, expectedVersion: Long, action: String, reason: String): OwnOfferPolicy
+}
