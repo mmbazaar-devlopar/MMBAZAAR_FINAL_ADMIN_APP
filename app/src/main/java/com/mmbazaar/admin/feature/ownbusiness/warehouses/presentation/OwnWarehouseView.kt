@@ -234,15 +234,17 @@ class OwnWarehouseView(
                 }
             }
         }
-        AlertDialog.Builder(context)
+        val builder = AlertDialog.Builder(context)
             .setTitle(title)
             .setMessage(message)
             .setPositiveButton(R.string.own_warehouse_cancel, null)
-            .setNeutralButton(if (state.historyError != null) R.string.own_warehouse_history_retry else 0) { _, _ ->
-                actions.onLoadHistory(requestedId)
+        if (state.historyError != null) {
+            builder.setNeutralButton(R.string.own_warehouse_history_retry) { _, _ ->
                 pendingHistoryDialogWarehouseId = requestedId
+                actions.onLoadHistory(requestedId)
             }
-            .show()
+        }
+        builder.show()
     }
 
     private fun snapshotSummary(json: String): String? = runCatching {
