@@ -538,12 +538,12 @@ class OwnOrderDetailView(
             }.apply { isEnabled = !shipmentBusy }, spaced())
         }
         if (shipment != null && shipment.carrierType == "courier" &&
-            shipment.status in setOf("dispatched", "delivered", "returned_to_origin")) {
+            shipment.status in setOf("dispatched", "partially_delivered", "delivered", "returned_to_origin")) {
             content.addView(button(context.getString(R.string.own_order_detail_claim_create)) {
                 requestCourierClaim(detail, state)
             }.apply { isEnabled = !shipmentBusy }, spaced())
         }
-        if (shipment?.status == "dispatched") {
+        if (shipment?.status == "dispatched" && detail.shipment.packages.size <= 1) {
             content.addView(button(context.getString(R.string.own_order_detail_delivery_attempt)) {
                 requestDeliveryAttempt()
             }.apply { isEnabled = !shipmentBusy }, spaced())
