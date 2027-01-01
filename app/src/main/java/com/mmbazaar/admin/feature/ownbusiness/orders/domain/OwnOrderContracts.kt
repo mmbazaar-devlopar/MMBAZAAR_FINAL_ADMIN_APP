@@ -884,7 +884,8 @@ data class OwnOrderDetail(
     val customerReturns: OwnCustomerReturnSnapshot,
     val attributionTouches: List<OwnOrderAttributionTouch> = emptyList(),
     val attributionTouchCount: Int = attributionTouches.size,
-    val attributionHistoryTruncated: Boolean = false
+    val attributionHistoryTruncated: Boolean = false,
+    val attributionEligible: Boolean = false
 )
 
 data class OwnOrderIntakeLine(
