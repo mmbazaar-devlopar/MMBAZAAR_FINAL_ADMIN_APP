@@ -20,6 +20,15 @@ alter table own_business.order_shipments
    'prepared','dispatched','partially_delivered','delivered','returned_to_origin'
  ));
 
+alter table own_business.order_shipment_events
+ drop constraint if exists order_shipment_events_event_type_check;
+alter table own_business.order_shipment_events
+ add constraint order_shipment_events_event_type_check check(event_type in (
+   'shipment_prepared','shipment_updated','shipment_dispatched','delivery_attempt_failed',
+   'delivery_confirmed','return_to_origin','package_delivery_confirmed',
+   'package_return_to_origin','package_delivery_attempt'
+ ));
+
 create table if not exists own_business.order_shipment_package_attempts (
  id uuid primary key default gen_random_uuid(),
  request_id uuid not null unique,
@@ -284,7 +293,7 @@ $$;
 
 
 create or replace function private.admin_record_own_package_delivery_attempt(
- p_order_id text,p_expected_lifecycle_version bigint,p_expected_shipment_version bigint,
+ p_request_id uuid,p_order_id text,p_expected_lifecycle_version bigint,p_expected_shipment_version bigint,
  p_package_id uuid,p_expected_package_version bigint,p_outcome text,p_recipient_name text,
  p_receiver_phone text,p_evidence_reference text,p_note text,p_reason text
 ) returns jsonb language plpgsql security definer
@@ -298,7 +307,8 @@ declare
  v_recipient text:=btrim(coalesce(p_recipient_name,'')); v_evidence text:=btrim(coalesce(p_evidence_reference,''));
  v_reason text:=btrim(coalesce(p_reason,'')); v_transition jsonb;
  v_total integer; v_delivered integer; v_returned integer;
- v_next_header_status text; v_proof_set_reference text;
+ v_next_header_status text; v_proof_set_reference text; v_fingerprint text;
+ v_existing own_business.order_shipment_package_attempts%rowtype;
 begin
  if not private.can_manage_orders() then raise exception 'Order management permission required' using errcode='42501'; end if;
  if nullif(btrim(coalesce(p_order_id,'')),'') is null or p_package_id is null or
@@ -312,6 +322,16 @@ begin
  end if;
  if v_outcome='delivered' and (v_recipient='' or v_evidence='') then
    raise exception 'Delivered package requires recipient and proof reference' using errcode='22023';
+ end if;
+ v_fingerprint:=md5(concat_ws('|',p_order_id,p_package_id::text,p_expected_package_version::text,
+   v_outcome,v_recipient,coalesce(p_receiver_phone,''),v_evidence,coalesce(p_note,''),v_reason,auth.uid()::text));
+ perform pg_advisory_xact_lock(hashtextextended('own:package_delivery_attempt:'||p_request_id::text,0));
+ select * into v_existing from own_business.order_shipment_package_attempts where request_id=p_request_id;
+ if found then
+   if v_existing.request_fingerprint<>v_fingerprint then
+     raise exception 'Package delivery attempt request ID reused with different details' using errcode='23505';
+   end if;
+   return jsonb_build_object('attempt_id',v_existing.id,'package_id',v_existing.package_id,'idempotent_replay',true);
  end if;
 
  select * into v_lifecycle from own_business.order_lifecycle
@@ -337,8 +357,7 @@ begin
    request_id,request_fingerprint,order_id,shipment_id,package_id,attempt_number,outcome,
    recipient_name,receiver_phone,evidence_reference,note,reason,attempted_by
  ) values(
-   gen_random_uuid(),md5(concat_ws('|',p_order_id,p_package_id::text,p_expected_package_version::text,
-     v_outcome,v_recipient,coalesce(p_receiver_phone,''),v_evidence,coalesce(p_note,''),v_reason,auth.uid()::text)),
+   p_request_id,v_fingerprint,
    p_order_id,v_shipment.id,p_package_id,v_attempt_number,v_outcome,v_recipient,
    btrim(coalesce(p_receiver_phone,'')),v_evidence,btrim(coalesce(p_note,'')),v_reason,auth.uid()
  ) returning id into v_attempt_id;
@@ -355,6 +374,7 @@ begin
      updated_by=auth.uid(),updated_at=now() where id=p_package_id;
  end if;
 
+ v_next_header_status:=v_shipment.status;
  select count(*)::integer,
    count(*) filter(where status='delivered')::integer,
    count(*) filter(where status='returned_to_origin')::integer
@@ -448,23 +468,23 @@ begin
 end $$;
 
 revoke all on function private.admin_record_own_package_delivery_attempt(
- text,bigint,bigint,uuid,bigint,text,text,text,text,text,text
+ uuid,text,bigint,bigint,uuid,bigint,text,text,text,text,text,text
 ) from public,anon,authenticated;
 grant execute on function private.admin_record_own_package_delivery_attempt(
  text,bigint,bigint,uuid,bigint,text,text,text,text,text,text
 ) to authenticated;
 
 create or replace function public.admin_record_own_package_delivery_attempt(
- p_order_id text,p_expected_lifecycle_version bigint,p_expected_shipment_version bigint,
+ p_request_id uuid,p_order_id text,p_expected_lifecycle_version bigint,p_expected_shipment_version bigint,
  p_package_id uuid,p_expected_package_version bigint,p_outcome text,p_recipient_name text,
  p_receiver_phone text,p_evidence_reference text,p_note text,p_reason text
 ) returns jsonb language sql security invoker
 set search_path=pg_catalog,public,private,own_business,pg_temp
-as $$ select private.admin_record_own_package_delivery_attempt(
- $1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11
-) $$;
+as $ select private.admin_record_own_package_delivery_attempt(
+ $1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12
+) $;
 revoke all on function public.admin_record_own_package_delivery_attempt(
- text,bigint,bigint,uuid,bigint,text,text,text,text,text,text
+ uuid,text,bigint,bigint,uuid,bigint,text,text,text,text,text,text
 ) from public,anon;
 grant execute on function public.admin_record_own_package_delivery_attempt(
  text,bigint,bigint,uuid,bigint,text,text,text,text,text,text
