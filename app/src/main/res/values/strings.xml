@@ -2639,4 +2639,8 @@ Actor: %4$s</string>
     <string name="own_order_detail_bin_product_quantity">%1$s • reserved quantity: %2$d</string>
     <string name="own_order_detail_bin_select">Select source Bin</string>
     <string name="own_order_detail_dispatch_requires_bin_consumption">Complete bin-aware stock consumption for every reserved product before dispatch. Legacy stock consumption without bin history needs manual reconciliation.</string>
+    <string name="own_order_detail_recovery_bin_select">Select destination Bin for accepted stock</string>
+    <string name="own_order_detail_recovery_bin_no_active">No active Bin is available. Accepted stock cannot be received until a Bin is active.</string>
+    <string name="own_order_detail_recovery_bin_notice">Only QC-accepted quantity is added to aggregate stock. Every accepted unit must be assigned to an active Bin; rejected quantity is not allocated.</string>
+    <string name="own_order_detail_recovery_bin_required">Select an active destination Bin for every line with accepted quantity.</string>
 </resources>
