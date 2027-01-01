@@ -144,6 +144,15 @@ class OwnCourierManifestView(
                     manifest.items.size + manifest.packageReattempts.size
                 ), 12f, MUTED
             ), spaced())
+            if (manifest.historyTruncated) {
+                card.addView(label(
+                    context.getString(
+                        R.string.own_courier_manifest_history_truncated,
+                        manifest.packageReattempts.size,
+                        manifest.packageReattemptTotalCount
+                    ), 11f, MUTED
+                ), spaced())
+            }
             manifest.items.forEach { item ->
                 val packageCount = runCatching { org.json.JSONArray(item.packagesSnapshot).length() }.getOrDefault(0)
                 card.addView(label(
