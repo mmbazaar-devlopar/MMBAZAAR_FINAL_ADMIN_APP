@@ -309,9 +309,21 @@ class SupabaseOwnProcurementRepository(
                 ))
             }
         }
+        val summaryJson = row.optJSONObject("inventory_provenance_summary") ?: JSONObject()
+        val summary = OwnGoodsReceiptInventoryProvenanceSummary(
+            lineCount = summaryJson.optInt("line_count"),
+            acceptedLineCount = summaryJson.optInt("accepted_line_count"),
+            postedLineCount = summaryJson.optInt("posted_line_count"),
+            missingPostingLineCount = summaryJson.optInt("missing_posting_line_count"),
+            quantityMismatchLineCount = summaryJson.optInt("quantity_mismatch_line_count"),
+            zeroAcceptedLineCount = summaryJson.optInt("zero_accepted_line_count"),
+            acceptedQuantityTotal = summaryJson.optInt("accepted_quantity_total"),
+            postedQuantityTotal = summaryJson.optInt("posted_quantity_total")
+        )
         return OwnGoodsReceiptDetail(
             id = row.optString("id"), grnNumber = row.optString("grn_no"),
-            status = row.optString("status"), items = lines
+            status = row.optString("status"), items = lines,
+            inventoryProvenanceSummary = summary
         )
     }
 
