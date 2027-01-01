@@ -374,6 +374,12 @@ data class OwnOrderStockRecoverySnapshot(
     val receipts: List<OwnOrderStockRecoveryReceipt>
 )
 
+data class OwnOrderBinAssignment(
+    val productId: String,
+    val binId: String,
+    val quantity: Int
+)
+
 data class OwnOrderStockRecoveryLineRequest(
     val consumptionLinkId: String,
     val receivedQuantity: Int,
@@ -757,7 +763,7 @@ interface OwnOrderRepository {
         throw UnsupportedOperationException("Own order stock release is unavailable")
     }
 
-    suspend fun consumeOrderStock(orderId: String): OwnOrderStockOperationResult {
+    suspend fun consumeOrderStock(orderId: String, assignments: List<OwnOrderBinAssignment>): OwnOrderStockOperationResult {
         throw UnsupportedOperationException("Own order stock consumption is unavailable")
     }
 }
