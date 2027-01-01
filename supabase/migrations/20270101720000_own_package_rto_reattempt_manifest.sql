@@ -474,3 +474,29 @@ set search_path=pg_catalog,public,private,own_business,pg_temp
 as $$ select private.admin_list_own_package_rto_reattempt_manifests() $$;
 revoke all on function public.admin_list_own_package_rto_reattempt_manifests() from public,anon;
 grant execute on function public.admin_list_own_package_rto_reattempt_manifests() to authenticated;
+
+create or replace function private.guard_own_package_reattempt_tracking_reference()
+returns trigger language plpgsql
+set search_path=pg_catalog,public,private,own_business,pg_temp
+as $$
+begin
+ perform pg_advisory_xact_lock(hashtextextended(
+   'own:package_reattempt_tracking:'||new.courier_id::text||':'||new.tracking_reference,0
+ ));
+ if exists(
+   select 1 from own_business.order_shipment_packages p
+   join own_business.order_shipments s on s.id=p.shipment_id
+   where s.courier_id=new.courier_id and p.tracking_reference=new.tracking_reference
+ ) or exists(
+   select 1 from own_business.order_shipments s
+   where s.courier_id=new.courier_id and s.tracking_reference=new.tracking_reference
+ ) then
+   raise exception 'Reattempt tracking reference is already assigned to this courier' using errcode='23505';
+ end if;
+ return new;
+end $$;
+revoke all on function private.guard_own_package_reattempt_tracking_reference() from public,anon,authenticated;
+drop trigger if exists own_package_reattempt_tracking_guard on own_business.order_shipment_package_reattempts;
+create trigger own_package_reattempt_tracking_guard before insert
+on own_business.order_shipment_package_reattempts for each row
+execute function private.guard_own_package_reattempt_tracking_reference();
