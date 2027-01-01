@@ -30,7 +30,9 @@ data class OwnCustomerState(
     val responseTemplateQueue: List<OwnSupportResponseTemplate> = emptyList(),
     val exportReady: Boolean = false,
     val feedback: List<OwnCustomerFeedback> = emptyList(),
-    val mergeRequests: List<OwnCustomerMergeRequest> = emptyList()
+    val mergeRequests: List<OwnCustomerMergeRequest> = emptyList(),
+    val supportNotificationQueue: List<OwnSupportNotificationQueueItem> = emptyList(),
+    val supportNotificationQueueLoading: Boolean = false
 )
 
 class OwnCustomerController(
@@ -292,9 +294,41 @@ class OwnCustomerController(
             id
         }
 
-    fun addTicketMessage(id: String, visibility: String, body: String, templateId: String?) =
-        mutateCrm("Ticket message ledger-এ সংরক্ষিত হয়েছে; outbound message পাঠানো হয়নি।") {
-            repository.addSupportTicketMessage(id, visibility, body, templateId)
+    fun addTicketMessage(
+        id: String, visibility: String, body: String, templateId: String?, channel: String
+    ) = mutateCrm(
+        if (visibility == "customer") "Customer message consent-gated outbox-এ queue হয়েছে; provider worker delivery পরিচালনা করবে।"
+        else "Internal ticket note সংরক্ষিত হয়েছে।"
+    ) {
+        repository.addSupportTicketMessage(id, visibility, body, templateId, channel)
+    }
+
+    fun loadSupportNotificationQueue(status: String = "all") {
+        if (mutable.value.supportNotificationQueueLoading) return
+        mutable.value = mutable.value.copy(supportNotificationQueueLoading = true)
+        scope.launch {
+            try {
+                val queue = repository.fetchSupportNotificationQueue(status)
+                mutable.value = mutable.value.copy(
+                    supportNotificationQueueLoading = false,
+                    supportNotificationQueue = queue
+                )
+            } catch (cancelled: CancellationException) {
+                mutable.value = mutable.value.copy(supportNotificationQueueLoading = false)
+                throw cancelled
+            } catch (failure: Exception) {
+                mutable.value = mutable.value.copy(
+                    supportNotificationQueueLoading = false,
+                    crmError = failure.message ?: "Support notification queue could not be loaded."
+                )
+            }
+        }
+    }
+
+    fun retrySupportNotification(outboxId: String, reason: String) =
+        mutateCrm("Notification retry queue-তে ফেরত পাঠানো হয়েছে।") {
+            repository.retrySupportNotification(outboxId, reason)
+            outboxId
         }
 
     fun escalateTicket(id: String, reason: String) =
@@ -315,6 +349,7 @@ class OwnCustomerController(
                     openProfile(key)
                 }
                 loadSupportTickets()
+                loadSupportNotificationQueue()
                 loadPrivacyRequests()
                 loadResponseTemplates()
                 loadFeedback()
