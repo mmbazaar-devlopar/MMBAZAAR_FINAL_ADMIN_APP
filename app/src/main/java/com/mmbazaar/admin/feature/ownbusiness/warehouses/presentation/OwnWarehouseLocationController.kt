@@ -38,12 +38,17 @@ class OwnWarehouseLocationController(
     fun load(warehouseId: String) {
         if (mutableState.value.loading || mutableState.value.saving) return
         val generation = ++loadGeneration
+        ++historyGeneration
         mutableState.value = mutableState.value.copy(
             warehouseId = warehouseId,
             loading = true,
             error = null,
             notice = null,
-            directory = null
+            directory = null,
+            historyLoading = false,
+            historyLocationId = null,
+            history = emptyList(),
+            historyError = null
         )
         scope.launch {
             try {
