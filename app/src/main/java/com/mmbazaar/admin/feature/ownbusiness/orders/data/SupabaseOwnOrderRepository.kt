@@ -1167,7 +1167,13 @@ class SupabaseOwnOrderRepository(
             )
         )
         if (approvalResponse.statusCode !in 200..299) throw SupabaseHttpException(approvalResponse.statusCode)
-        return snapshot.copy(approvals = mapRefundApprovals(JSONObject(approvalResponse.body)))
+        val approvalPayload = JSONObject(approvalResponse.body)
+        val approvals = mapRefundApprovals(approvalPayload)
+        return snapshot.copy(
+            approvals = approvals,
+            approvalsTruncated = approvalPayload.optBoolean("has_more", false),
+            approvalsTotalCount = approvalPayload.optInt("total_count", approvals.size)
+        )
     }
 
     override suspend fun requestOwnCustomerRefundApproval(
@@ -1295,7 +1301,9 @@ class SupabaseOwnOrderRepository(
                     executedRefundId = row.optString("executed_refund_id").takeIf { it != "null" }.orEmpty(),
                     version = row.optLong("version"),
                     createdAt = row.optString("created_at"),
-                    events = events
+                    events = events,
+                    eventHistoryTruncated = row.optBoolean("event_history_truncated", false),
+                    eventTotalCount = row.optInt("event_total_count", events.size)
                 ))
             }
         }
