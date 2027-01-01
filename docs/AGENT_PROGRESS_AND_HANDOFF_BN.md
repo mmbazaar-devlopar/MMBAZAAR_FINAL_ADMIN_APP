@@ -8870,3 +8870,20 @@ Build/test/compile/lint/audit/check/verification/runtime execution নিষি�
 - **Known limitations:** Mixed terminal outcomes (some packages delivered, others returned) remain explicitly Partially Delivered with package-level delivered/RTO counts; a separate partial-return/refund reconciliation workflow is still required. Package RTO reattempt/reopen is not provided; the package attempt history remains immutable.
 - **Blockers / approvals:** None for package proof capture and aggregate status. No build, compile, test, lint, audit, check, verification, migration execution, database query, CI/workflow, APK build or runtime operation was performed.
 - **Next single task:** Implement package RTO reattempt and partial-return/refund reconciliation so returned packages can enter the existing Own customer return/QC/refund workflow without re-opening delivered packages or duplicating order/payment/stock ledgers.
+
+
+## 284. Package delivery implementation contract audit and migration collision
+
+- **Updated at:** 2027-01-01 (Asia/Dhaka)
+- **Status:** BLOCKED_BY_MIGRATION_CONTRACT_CONFLICT
+- **Phase/Epic:** Phase B — Own Business only / Delivery & Courier / Multi-package delivery.
+- **Blueprint alignment:** Master Blueprint §13.36–§13.39. Package delivery attempts must preserve package identity, proof, reason, optimistic concurrency and one-time order stock/revenue identity.
+- **Inspected existing implementation:**
+  - Android already has package attempt domain model, repository method, controller action and Own Order Detail dialog.
+  - Repository currently calls `admin_record_own_package_delivery_attempt` with lifecycle/shipment/package versions, but the available advanced SQL function is named `admin_record_own_shipment_package_attempt` and accepts only package version. The UI's `recipient_unavailable` and `return_to_origin` outcomes also do not match the SQL attempt outcome constraint.
+  - Android package listing currently calls `admin_list_own_order_shipment_packages`; the advanced package migration exposes `admin_get_own_order_shipment_packages`. The two projections also use different package field names and attempt IDs.
+  - Two tracked migration files share the same migration version prefix `20270101670000`: `own_order_multi_package_partial_shipment.sql` and `own_order_shipment_packages.sql`. They define incompatible `own_business.order_shipment_packages` schemas (`parent_shipment_id/package_code` versus `shipment_id/package_label`) and incompatible package RPC contracts. Applying both as separate migrations is not a safe deterministic path.
+  - The package tracking migration `20270101680000_own_package_tracking_events.sql` and current Android mapping follow the simpler `shipment_id/package_label` schema, while the advanced package attempt implementation follows the other schema.
+- **Changes in this batch:** No runtime or feature code changed. This entry records the verified contract conflict so a follow-up does not paper over it with a client-only RPC rename or silently weaken the required version checks.
+- **Safety boundary:** No migration was executed; no database query, build, compile, test, lint, audit, check, verification, CI/workflow, APK build or runtime operation was performed.
+- **Next single task:** Consolidate the duplicate package migration version into one canonical Own shipment package schema and one versioned RPC contract. Preserve package identity, package attempt history, item allocations where supported, package tracking association and manifest snapshots. Then align repository mapping and RPC parameters to that canonical contract, retaining order lifecycle, parent shipment and package optimistic-version checks. Do not implement order-level Delivered/RTO reconciliation until the canonical schema and allowed order lifecycle transitions are explicit.
