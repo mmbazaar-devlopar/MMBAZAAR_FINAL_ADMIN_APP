@@ -7507,3 +7507,37 @@ Build/test/compile/lint/audit/check/verification/runtime execution নিষি�
   - Progress/handoff: e1c0941a0e82da587cb709a3f4f6dec907e0a2d5
 - **Known limitations:** Migration is written but not applied. No build, compile, test, lint, audit, check, verification, migration execution, database query, CI/workflow, or runtime operation was performed under CODE ONLY policy. Status remains CODE_WRITTEN_NOT_TESTED.
 - **Next single task:** Continue the next Own Business procurement/inventory backlog item from the Master Blueprint and latest main-branch source. Preserve explicit ledger provenance and do not auto-repair historical rows.
+
+
+## 251. Own Purchase Order inventory provenance reconciliation summary
+
+- **Updated at:** 2027-01-01 12:22 +06:00 (Asia/Dhaka)
+- **Status:** CODE_WRITTEN_NOT_TESTED
+- **Phase/Epic:** Phase B — Own Business only / Procurement ↔ Inventory read-only reconciliation.
+- **Blueprint alignment:** Own Business procurement/inventory ownership; explicit source references; bounded read-only operational reporting; bilingual PO detail.
+- **Source-backed relationship:** The PO summary is scoped by `goods_receipts.purchase_order_id = purchase_orders.id`; each GRN line is tied to its PO item through `goods_receipt_items.purchase_order_item_id`; inventory posting evidence is joined only by `inventory_purchases.source_receipt_item_id = goods_receipt_items.id`. No status, product, timestamp, vendor, or quantity-based inferred ledger link is used.
+- **Implemented:**
+  - Extended the existing authenticated PO detail read model with a PO-wide inventory provenance summary across all linked GRNs, independent of the first-page 100-row receipt-history display cap.
+  - Added receipt-line, accepted-line, posted-line, missing-posting, quantity-mismatch, zero-accepted, accepted-quantity, and posted-quantity totals.
+  - Preserved the PO detail RPC name/signature, product-management permission gate, authenticated grants, immutable PO item snapshots, source RFQ/requisition references, bounded receipt history, and receipt/inspection mutation paths.
+  - Added a typed domain summary contract, defensive JSON mapping with zero-safe defaults, and bilingual PO detail UI. Missing posting and quantity mismatch counts are highlighted as reconciliation warnings.
+  - No stock ledger row is created, repaired, backfilled, or mutated.
+- **Changed files:**
+  - `supabase/migrations/20270101380000_own_procurement_po_inventory_provenance_summary.sql`
+  - `app/src/main/java/com/mmbazaar/admin/feature/ownbusiness/purchases/domain/OwnProcurementContracts.kt`
+  - `app/src/main/java/com/mmbazaar/admin/feature/ownbusiness/purchases/data/SupabaseOwnProcurementRepository.kt`
+  - `app/src/main/java/com/mmbazaar/admin/feature/ownbusiness/purchases/presentation/OwnProcurementView.kt`
+  - `app/src/main/res/values/strings.xml`
+  - `app/src/main/res/values-bn/strings.xml`
+  - `docs/AGENT_PROGRESS_AND_HANDOFF_BN.md`
+- **Commit SHAs:**
+  - SQL migration: `8cbf7ca013adc3e8753fd229578f61f6b106cca4`
+  - Domain contract: `6da29530df48ca942e408d828eb53969e7f12161`
+  - Repository mapping: `b3fcf08da7ab28f85c1b6a53ca50c6fdf5ffea68`
+  - PO detail UI: `57ccc581a5589f723f640ec1821bd90d9cd72ed4`
+  - English resources: `be661455fed9b7eb85ee0ca5f78c4e2155b99f99`
+  - Bengali resources: `e63400744d3d2c6e5f597001da410e0779c64d36`
+  - Progress/handoff: recorded by this documentation update.
+- **UI/action traceability:** Own Business → Procurement → Purchase Order detail → Inventory Posting Reconciliation. Read-only summary; no new mutation action.
+- **Known limitations:** Migration is written but not applied. No build, compile, test, lint, audit, check, verification, migration execution, database query, CI/workflow, or runtime operation was performed, as required by `PROJECT_GUIDE.md` CODE ONLY policy. Status remains `CODE_WRITTEN_NOT_TESTED`.
+- **Next single task:** Inspect PO detail and GRN detail reconciliation semantics for accepted quantity that has no explicit inventory posting, then add a bounded read-only cross-reference from each PO receipt line to its exact ledger entry where present, without exposing or mutating unrelated inventory records.
