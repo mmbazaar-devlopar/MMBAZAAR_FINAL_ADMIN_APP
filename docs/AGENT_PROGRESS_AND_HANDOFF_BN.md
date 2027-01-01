@@ -8577,3 +8577,45 @@ Build/test/compile/lint/audit/check/verification/runtime execution নিষি�
 - **Known limitations:** Existing orders created before structured destination fields remain without district/area/postal values and can continue with manual carrier handling. An explicit audited destination-amendment workflow is still required before those legacy orders can use courier coverage matching.
 - **Blockers / approvals:** None for new-order destination capture and serviceability guard. No build, compile, test, lint, audit, check, verification, migration execution, database query, CI/workflow, APK build or runtime operation was performed.
 - **Next single task:** Add an authorized, versioned and append-only audited delivery-destination amendment workflow for legacy Own orders. It must capture district/area/postal corrections without rewriting the original free-form address or item/price snapshots, and enable courier selection only after the new structured destination is saved.
+
+
+## 279. Audited destination amendments for legacy Own orders
+
+- **Updated at:** 2027-01-01 (Asia/Dhaka)
+- **Status:** CODE_WRITTEN_NOT_TESTED
+- **Phase/Epic:** Phase B — Own Business only / Delivery & Courier / Legacy order destination correction.
+- **Blueprint alignment:** Implements Master Blueprint §13.28–§13.29. Structured destination changes are separate from the original free-form address and order item/price snapshots.
+- **Implemented:**
+  - Added an optimistic `delivery_destination_version` to Own orders and an append-only private before/after destination event ledger.
+  - Added an authorized destination amendment RPC with mandatory reason, district/area/postal validation, request UUID idempotency and stale-version rejection.
+  - Destination amendments are blocked after courier assignment or dispatch. Manual carrier handling remains separate.
+  - Extended the destination read RPC to include version and audit events.
+  - Added Kotlin destination amendment contract, Supabase repository call, controller state refresh and order-detail dialog.
+  - Order detail displays the structured destination and previous-to-next amendment history with reason and timestamp.
+  - Preserved original free-form address, order item/price snapshots and order lifecycle state.
+- **Changed files:**
+  - `supabase/migrations/20270101640000_own_order_destination_amendment_audit.sql`
+  - `app/src/main/java/com/mmbazaar/admin/feature/ownbusiness/orders/domain/OwnOrderContracts.kt`
+  - `app/src/main/java/com/mmbazaar/admin/feature/ownbusiness/orders/data/SupabaseOwnOrderRepository.kt`
+  - `app/src/main/java/com/mmbazaar/admin/feature/ownbusiness/orders/presentation/OwnOrdersController.kt`
+  - `app/src/main/java/com/mmbazaar/admin/feature/ownbusiness/orders/presentation/OwnOrderDetailView.kt`
+  - `app/src/main/java/com/mmbazaar/admin/OwnBusinessWorkspaceActivity.kt`
+  - `app/src/main/res/values/strings.xml`
+  - `app/src/main/res/values-bn/strings.xml`
+  - `docs/MM_BAZAAR_MASTER_BLUEPRINT_BN.md`
+  - `docs/AGENT_PROGRESS_AND_HANDOFF_BN.md`
+- **Commit SHAs:**
+  - Destination amendment schema/RPC/audit ledger: `322759f4e6abee45675154377a0531fe65a6c923`
+  - Domain contract and event model: `ec0c302380fd7d98f603a3296e8d800b637dedc9` and `62109b8a8f4728064c562832af02a0505b90171e`
+  - Destination repository: `153ca522daa0e18e306a26498fa207c1511b075d`
+  - Destination audit mapping: `bfa95244d9ddc6a93b049aaf3400c5013d244e7b`
+  - Destination controller: `5487827bba64d53944645af9e2f625448d68201c`
+  - Order detail amendment UI: `c67a277b1ab4e9f96db1aebca5c6cef80b0e37d7`
+  - Workspace action wiring: `cc35526b1f4ed4e33b53f61d7f7c14150fcd9805`
+  - English resources: `580d696faf247ed4c96d59cd89e2264c326b095e` and `480b8c97d1f7416f3e8bdb0d1c7e87e2c396ef9c`
+  - Bengali resources: `2fba9bc3c7cc632ef17789703f1805c11c35a2fd` and `a74c6bd869086bd665c0313fd669e5a17667dc49`
+  - Master Blueprint: `b7533ee74a472adef797eb6f8cbae512b02e3a7f`
+  - Progress/handoff: recorded by this update.
+- **Known limitations:** The amendment flow does not rewrite or infer a full address and does not support corrections after courier assignment/dispatch. Those cases require a dedicated shipment correction or cancellation workflow.
+- **Blockers / approvals:** None for pre-assignment destination correction. No build, compile, test, lint, audit, check, verification, migration execution, database query, CI/workflow, APK build or runtime operation was performed.
+- **Next single task:** Implement the courier delivery-fee/customer disclosure workflow so selected coverage delivery fee and remote surcharge are explicitly quoted and approved before dispatch, while preserving existing order totals, payment collection and settlement ledgers. Do not silently overwrite paid amounts or infer remote-area charges.
