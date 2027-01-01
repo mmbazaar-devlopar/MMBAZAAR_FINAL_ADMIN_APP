@@ -3073,4 +3073,63 @@ Actor: %4$s</string>
     <string name="settings_definition_reseller_orders_intake_validation">Feature-owned validation contract is not registered yet.</string>
     <string name="settings_definition_reseller_settlement_payout_validation">Feature-owned validation contract is not registered yet.</string>
     <string name="settings_definition_reseller_notifications_templates_validation">Feature-owned validation contract is not registered yet.</string>
+    <string name="common_continue">Continue</string>
+    <string name="own_cost_baseline_retry">Retry the same save request</string>
+    <string name="own_cost_baseline_brand">OWN BUSINESS • FINANCE</string>
+    <string name="own_cost_baseline_title">Inventory cost baseline</string>
+    <string name="own_cost_baseline_description">Opening stock valuation with separate acquisition, freight, duty and handling evidence. Approval does not change stock or post a journal.</string>
+    <string name="own_cost_baseline_back">Back to Finance</string>
+    <string name="own_cost_baseline_create">Create opening cost baseline</string>
+    <string name="own_cost_baseline_refresh">Refresh</string>
+    <string name="own_cost_baseline_loading">Loading baseline history…</string>
+    <string name="own_cost_baseline_error">Error: %1$s</string>
+    <string name="own_cost_baseline_empty">No cost baseline records yet.</string>
+    <string name="own_cost_baseline_status_format">Status: %1$s • Qty: %2$s • Date: %3$s • Snapshot: %4$s</string>
+    <string name="own_cost_baseline_values_format">Direct acquisition: %1$s
+Freight: %2$s
+Duty: %3$s
+Handling: %4$s
+Total value: %5$s
+Unit cost: %6$s</string>
+    <string name="own_cost_baseline_source_format">Source: %1$s / %2$s
+Evidence: %3$s
+Reason: %4$s</string>
+    <string name="own_cost_baseline_reconciled_format">Reconciled quantity: %1$s • Reconciled value: %2$s</string>
+    <string name="own_cost_baseline_review_format">Review: %1$s</string>
+    <string name="own_cost_baseline_event_format">%1$s • %2$s
+%3$s</string>
+    <string name="own_cost_baseline_submit">Submit for independent approval</string>
+    <string name="own_cost_baseline_submission_reason">Submission reason</string>
+    <string name="own_cost_baseline_approve">Approve with quantity/value reconciliation</string>
+    <string name="own_cost_baseline_reject">Reject</string>
+    <string name="own_cost_baseline_product_id">Own product ID</string>
+    <string name="own_cost_baseline_opening_quantity">Opening quantity (must match current stock)</string>
+    <string name="own_cost_baseline_valuation_date">Valuation date (YYYY-MM-DD)</string>
+    <string name="own_cost_baseline_direct_total">Direct acquisition total</string>
+    <string name="own_cost_baseline_freight_total">Freight total</string>
+    <string name="own_cost_baseline_duty_total">Duty total</string>
+    <string name="own_cost_baseline_handling_total">Handling total</string>
+    <string name="own_cost_baseline_source_type">Source type: physical_count / purchase_invoice / opening_statement / other</string>
+    <string name="own_cost_baseline_source_reference">Source reference</string>
+    <string name="own_cost_baseline_evidence_reference">Evidence document reference</string>
+    <string name="own_cost_baseline_reason">Reason (minimum 10 characters)</string>
+    <string name="own_cost_baseline_create_title">Create Own inventory cost baseline</string>
+    <string name="own_cost_baseline_save_draft">Save draft</string>
+    <string name="own_cost_baseline_review_quantity">Physically reconciled quantity</string>
+    <string name="own_cost_baseline_review_total">Independently reconciled total value</string>
+    <string name="own_cost_baseline_review_reason">Review reason (minimum 10 characters)</string>
+    <string name="own_cost_baseline_review_approve_title">Independent quantity/value reconciliation</string>
+    <string name="own_cost_baseline_review_reject_title">Reject cost baseline</string>
+    <string name="own_cost_baseline_status_draft">Draft</string>
+    <string name="own_cost_baseline_status_submitted">Submitted</string>
+    <string name="own_cost_baseline_status_approved">Approved</string>
+    <string name="own_cost_baseline_status_rejected">Rejected</string>
+    <string name="own_cost_baseline_source_physical_count">Physical count</string>
+    <string name="own_cost_baseline_source_purchase_invoice">Purchase invoice</string>
+    <string name="own_cost_baseline_source_opening_statement">Opening statement</string>
+    <string name="own_cost_baseline_source_other">Other</string>
+    <string name="own_cost_baseline_event_created">Created</string>
+    <string name="own_cost_baseline_event_submitted">Submitted</string>
+    <string name="own_cost_baseline_event_approved">Approved</string>
+    <string name="own_cost_baseline_event_rejected">Rejected</string>
 </resources>
