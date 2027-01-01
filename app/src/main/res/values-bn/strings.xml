@@ -1435,6 +1435,13 @@ Collection রেকর্ড: %4$d • Expense রেকর্ড: %5$d • Del
     <string name="own_finance_ui_no_supplier_payables">কোনো অনুমোদিত supplier payable নেই।</string>
     <string name="own_finance_ui_cash_drawer_loading">ক্যাশ ড্রয়ারের অবস্থা লোড হচ্ছে…</string>
     <string name="own_finance_ui_cash_drawer_saving">ক্যাশ ড্রয়ার অপারেশন সংরক্ষণ হচ্ছে…</string>
+    <string name="own_finance_ui_cash_variance_pending">নন-জিরো cash variance স্বাধীন Finance অনুমোদনের অপেক্ষায়।</string>
+    <string name="own_finance_ui_cash_variance_pending_detail">প্রত্যাশিত: %1$s · গণনা: %2$s · পার্থক্য: %3$s। স্বাধীন সিদ্ধান্ত না হওয়া পর্যন্ত cash collection ও movement বন্ধ থাকবে।</string>
+    <string name="own_finance_ui_cash_variance_approve">Cash variance অনুমোদন করে drawer বন্ধ করুন</string>
+    <string name="own_finance_ui_cash_variance_reject">পার্থক্য প্রত্যাখ্যান করে drawer পুনরায় খুলুন</string>
+    <string name="own_finance_ui_cash_variance_decision_reason">স্বাধীন সিদ্ধান্তের কারণ</string>
+    <string name="own_finance_ui_cash_variance_independent_approval">Drawer বন্ধকারী ব্যক্তি নিজের variance অনুমোদন বা প্রত্যাখ্যান করতে পারবেন না। অন্য Finance অপারেটর লাগবে।</string>
+    <string name="own_finance_ui_cash_variance_reason_required">সিদ্ধান্তের কারণ ৩–১,০০০ অক্ষরের হতে হবে।</string>
     <string name="own_finance_ui_cash_drawer_open">নিজস্ব physical cash drawer session খোলা আছে।</string>
     <string name="own_finance_ui_cash_drawer_none">কোনো সক্রিয় cash drawer নেই।</string>
     <string name="own_finance_ui_cash_legacy_warning">অশ্রেণিবদ্ধ পুরোনো receipt/refund closing-এর expected cash-এ যোগ হয় না; আলাদা review প্রয়োজন।</string>
