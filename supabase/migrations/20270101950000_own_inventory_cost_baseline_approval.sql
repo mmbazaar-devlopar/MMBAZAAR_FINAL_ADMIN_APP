@@ -228,6 +228,7 @@ begin
       'unit_cost',b.unit_cost,'source_type',b.source_type,'source_reference',b.source_reference,
       'evidence_reference',b.evidence_reference,'reason',b.reason,'status',b.status,
       'created_by',b.created_by,'submitted_by',b.submitted_by,'reviewed_by',b.reviewed_by,
+      'reviewed_quantity',b.reviewed_quantity,'reviewed_total_value',b.reviewed_total_value,
       'review_reason',b.review_reason,'submitted_at',b.submitted_at,'reviewed_at',b.reviewed_at,
       'created_at',b.created_at,
       'events',coalesce((select jsonb_agg(jsonb_build_object(
