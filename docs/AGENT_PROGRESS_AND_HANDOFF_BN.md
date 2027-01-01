@@ -8201,3 +8201,38 @@ Build/test/compile/lint/audit/check/verification/runtime execution নিষি�
 - **UI/action traceability:** Own Procurement → PO → GRN → QC inspection → explicit PO-matched Bin is the stock-in path. Own Product Duplicate Merge preview surfaces Bin ledger history as a blocker.
 - **Known limitations:** No automated Bin allocation transfer is supported during product merge; the safe workflow blocks merge rather than guessing how to transfer location stock. No build, compile, test, lint, audit, check, verification, migration execution, database query, CI/workflow, APK build or runtime operation was performed under CODE ONLY policy.
 - **Next single task:** Extend the Own Inventory reconciliation read model and UI to report aggregate-stock versus total Bin allocation overage across all products, not only inside a selected Bin page.
+
+
+## 270. Aggregate-to-bin inventory reconciliation
+
+- **Updated at:** 2027-01-01 13:29 +06:00 (Asia/Dhaka)
+- **Status:** CODE_WRITTEN_NOT_TESTED
+- **Phase/Epic:** Phase B — Own Business only / Inventory / Reconciliation and audit visibility.
+- **Blueprint alignment:** The canonical read-only inventory reconciliation now compares each Own product's aggregate stock with the total quantity allocated across all active and historical Bins, surfacing over-allocation as an explicit discrepancy.
+- **Implemented:**
+  - Extended `admin_get_own_inventory_reconciliation` with per-product total Bin allocation and overage quantities, plus aggregate counts for affected products and overage units.
+  - Reconciliation uses the same append-only Bin ledger helper as Bin stock pages and write RPCs; it does not infer allocation from product location or mutate stock.
+  - Added typed fields to the Own Inventory reconciliation domain model and Supabase mapper.
+  - Inventory UI now shows total Bin allocation, aggregate stock and over-allocation per product, plus a summary count/quantity. Over-allocation is surfaced as a warning state.
+  - Added the new reconciliation capability to the Own Inventory screen contract.
+- **Changed files:**
+  - `supabase/migrations/20270101550000_own_inventory_bin_allocation_reconciliation.sql`
+  - `app/src/main/java/com/mmbazaar/admin/feature/ownbusiness/inventory/domain/OwnInventoryModels.kt`
+  - `app/src/main/java/com/mmbazaar/admin/feature/ownbusiness/inventory/data/SupabaseOwnInventoryRepository.kt`
+  - `app/src/main/java/com/mmbazaar/admin/feature/ownbusiness/inventory/presentation/OwnInventoryView.kt`
+  - `app/src/main/java/com/mmbazaar/admin/core/navigation/AdminScreenContractRegistry.kt`
+  - `app/src/main/res/values/strings.xml`
+  - `app/src/main/res/values-bn/strings.xml`
+  - `docs/AGENT_PROGRESS_AND_HANDOFF_BN.md`
+- **Commit SHAs:**
+  - Inventory reconciliation RPC: `17e8bd50bf931baa6c6f9316afc557eb5455b3a9`
+  - Inventory reconciliation domain model: `17ee0c94c96fa50599d40f38854cddcc6facc95e`
+  - Supabase reconciliation mapper: `54f1002096870023d54ad40e5668a41e9934cd64`
+  - Inventory reconciliation UI: `50880378d6aeb245ca22f2ce5b75d00fb10496ab`
+  - English resources: `00e6eed950dde21194f9dab22737c8b876dcb33b`
+  - Bengali resources: `21ebe5c1354b5128119707ae582f1e0389056836`
+  - Inventory screen contract: `369d51d346f51c1aa437c1aa3f8c2f5765fcb0a5`
+  - Progress/handoff: recorded by this update.
+- **UI/action traceability:** Own Inventory → Reconciliation → per-product aggregate stock versus Bin allocation → overage count and units. This is read-only and links the warning to the product row.
+- **Known limitations:** The reconciliation warning specifically measures over-allocation (Bin allocation greater than aggregate stock); unallocated aggregate stock is visible as the difference but is not treated as an error. No build, compile, test, lint, audit, check, verification, migration execution, database query, CI/workflow, APK build or runtime operation was performed under CODE ONLY policy.
+- **Next single task:** Continue the Own Business Blueprint by reviewing the remaining stock write/read surfaces and then move to the next unfinished Own module only after stock provenance is closed.
