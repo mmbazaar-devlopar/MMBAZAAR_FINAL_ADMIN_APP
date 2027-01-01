@@ -2366,4 +2366,5 @@ SLA: %5$s • Escalation L%6$d • সংস্করণ %7$d
     <string name="own_procurement_ui_payable_payment_reason">Finance-এর কারণ</string>
     <string name="own_procurement_ui_payable_payment_record">পেমেন্ট রেকর্ড করুন</string>
 
+    <string name="own_procurement_ui_payable_event_request_id">Request ID: %1$s</string>
 </resources>
