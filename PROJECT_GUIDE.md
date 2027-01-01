@@ -412,6 +412,21 @@ MM BAZAAR-এর কোনো page, screen, form, dialog, sheet, card, table, ch
 **স্থায়ী নিয়ম:** Source GitHub-এ, report chat-এ সংক্ষিপ্ত; main branch only; CODE ONLY; সর্বশেষ handoff অনুসরণ; ব্যবহারকারীর ফোনে বড় code output চাপিয়ে দেওয়া নয়।
 
 
+
+
+### 16.5 ১০× coding throughput acceleration
+ব্যবহারকারীর সর্বশেষ নির্দেশ: পূর্বের coding throughput-এর তুলনায় এখন থেকে ১০× দ্রুত code delivery-কে execution target করতে হবে। এটি measurable effort/throughput লক্ষ্য, নির্দিষ্ট wall-clock multiplier-এর guarantee নয়। 16.4-এর high-throughput rules বহাল থাকবে; এই section সেগুলোকে আরও আক্রমণাত্মকভাবে প্রয়োগ করবে।
+
+1. **Implementation-first:** প্রয়োজনীয় context সংগ্রহের পর planning prose নয়, সরাসরি code change শুরু করবে। কেবল architecture/security decision সত্যিই implementation বদলালে সংক্ষিপ্তভাবে নথিভুক্ত করবে।
+2. **Large patch, fewer round-trips:** একই feature slice-এর related domain, repository, RPC/migration, controller, UI ও resources পরিবর্তন একসঙ্গে প্রস্তুত করবে; প্রতিটি ক্ষুদ্র পরিবর্তনের জন্য আলাদা fetch/write/commit করবে না।
+3. **Parallel source acquisition:** প্রয়োজনীয় independent source ও contract এক tool round-এ parallel fetch করবে। নির্ভরশীল source না দেখে অনুমানভিত্তিক implementation করবে না।
+4. **Write-once discipline:** প্রতিটি path-এর জন্য সর্বশেষ SHA-তে একটি পূর্ণাঙ্গ update; একই path-এ sequential follow-up write কেবল বাস্তব dependency বা conflict হলে। Independent paths-এর writes parallel করা যাবে।
+5. **Reuse before invention:** বিদ্যমান repository, permission, UI, state, localization ও audit pattern পুনর্ব্যবহার করবে; নতুন abstraction বা duplicate workflow কেবল প্রমাণিত প্রয়োজনেই।
+6. **No micro-batching:** একটি feature-এর backend contract থেকে usable UI পর্যন্ত সম্ভব সর্বোচ্চ coherent scope এক batch-এ শেষ করবে। কেবল tool limit, dependency বা business blocker থাকলে slice ভাগ করবে।
+7. **Fast handoff:** batch শেষে progress/handoff একবার update; changed paths ও commit SHA সেখানে রাখবে। Chat report সর্বোচ্চ ৩টি bullet।
+8. **Hard quality floor:** ১০× লক্ষ্য কোনোভাবেই security, authorization, auditability, data integrity, Blueprint traceability, error/loading/empty states বা CODE ONLY নিষেধাজ্ঞা কমাবে না। Build/test/check/verification চালানো সম্পূর্ণ নিষিদ্ধই থাকবে।
+
+**Execution directive:** আগের তুলনায় কম tool round-trip, কম context পুনঃপাঠ, বড় coherent code patch এবং parallel independent operations ব্যবহার করে বাস্তব coding throughput ১০×-এর দিকে optimize করো; গতি দেখানোর জন্য অসম্পূর্ণ/অনিরাপদ code জমা দেবে না।
 ### 16.4 High-throughput execution mode
 ব্যবহারকারীর নির্দেশ: implementation throughput সর্বোচ্চ করতে হবে; লক্ষ্য ১০০× দ্রুত অগ্রগতি, তবে বাস্তব সময়/ক্ষমতার বাইরে কোনো নির্দিষ্ট speed multiplier guarantee করা যাবে না।
 
