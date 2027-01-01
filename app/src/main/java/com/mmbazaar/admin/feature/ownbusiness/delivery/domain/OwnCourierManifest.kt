@@ -27,6 +27,19 @@ data class OwnCourierManifestItem(
     val packagesSnapshot: String = "[]"
 )
 
+data class OwnCourierManifestPackageReattempt(
+    val reattemptId: String,
+    val packageId: String,
+    val shipmentId: String,
+    val orderId: String,
+    val packageNumber: Int,
+    val reattemptNumber: Int,
+    val trackingReference: String,
+    val status: String,
+    val packageContentsSnapshot: String,
+    val destinationSnapshot: String
+)
+
 data class OwnCourierManifest(
     val id: String,
     val code: String,
@@ -40,7 +53,8 @@ data class OwnCourierManifest(
     val version: Long,
     val pickupConfirmedAt: String,
     val pickupConfirmationReference: String,
-    val items: List<OwnCourierManifestItem>
+    val items: List<OwnCourierManifestItem>,
+    val packageReattempts: List<OwnCourierManifestPackageReattempt> = emptyList()
 )
 
 interface OwnCourierManifestRepository {
