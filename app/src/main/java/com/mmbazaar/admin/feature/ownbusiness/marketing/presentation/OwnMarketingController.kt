@@ -241,7 +241,7 @@ class OwnMarketingController(
             } catch (failure: Exception) {
                 mutable.value = mutable.value.copy(
                     loadingLaunchProductOptions = false,
-                    launchProductOptionsLoaded = true,
+                    launchProductOptionsLoaded = false,
                     error = failure.message ?: "Own products could not be loaded."
                 )
             }
