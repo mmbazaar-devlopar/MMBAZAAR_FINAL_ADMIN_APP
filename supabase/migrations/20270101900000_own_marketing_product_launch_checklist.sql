@@ -166,7 +166,7 @@ begin
       and ca.permitted_channels <@ v_campaign.channels
   ) into v_creative_ready;
 
-  v_campaign_approved:=v_campaign.status in ('approved','scheduled');
+  v_campaign_approved:=v_campaign.status in ('approved','scheduled','completed');
   v_landing_ready:=v_campaign.landing_page_url ~* '^https://[^[:space:]]+$'
     and nullif(btrim(v_campaign.utm_source),'') is not null
     and nullif(btrim(v_campaign.utm_medium),'') is not null
