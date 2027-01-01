@@ -45,6 +45,7 @@ class SupabaseOwnInventoryCostBaselineRepository(
                     productId = row.optString("product_id"),
                     productTitle = row.optString("product_title"),
                     quantitySnapshot = row.optLong("quantity_snapshot"),
+                    quantitySnapshotAt = row.optString("quantity_snapshot_at"),
                     valuationDate = row.optString("valuation_date"),
                     directAcquisitionTotal = decimal(row, "direct_acquisition_total"),
                     freightTotal = decimal(row, "freight_total"),
