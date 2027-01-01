@@ -2851,4 +2851,15 @@ Actor: %4$s</string>
     <string name="own_order_detail_package_rto_reason">RTO return reason (required)</string>
     <string name="own_order_detail_package_rto_policy">A return/QC case will be created only for this returned package's frozen item quantities. Stock disposition and any refund remain in the existing controlled QC/refund workflow.</string>
     <string name="own_order_detail_package_rto_validation">Enter a courier RTO receiving reference and a 3–2,000 character reason.</string>
+    <string name="own_order_detail_package_rto_reattempt">Prepare courier reattempt</string>
+    <string name="own_order_detail_package_rto_reattempt_tracking">New courier tracking reference (required)</string>
+    <string name="own_order_detail_package_rto_reattempt_route">New pickup route / batch code (required)</string>
+    <string name="own_order_detail_package_rto_reattempt_pickup_time">Scheduled pickup timestamp (ISO-8601 with timezone)</string>
+    <string name="own_order_detail_package_rto_reattempt_notes">Pickup notes (optional)</string>
+    <string name="own_order_detail_package_rto_reattempt_reason">Reattempt reason (required)</string>
+    <string name="own_order_detail_package_rto_reattempt_policy">Creates a new immutable courier reattempt and a separate pickup manifest using the original courier, saved coverage, customer-consent and package-content snapshots. The original package and manifest history remain unchanged. This does not dispatch the parcel or change order, stock, payment or refund records. RTO return/QC intake and reattempt are mutually exclusive for this package.</string>
+    <string name="own_order_detail_package_rto_reattempt_validation">Enter a new tracking reference, route, timezone-aware pickup timestamp and a 3–2,000 character reason.</string>
+    <string name="own_order_detail_package_rto_reattempt_status">Reattempt %1$d • Tracking %2$s • %3$s • Manifest %4$s</string>
+    <string name="own_order_detail_package_rto_reattempt_pickup">Pickup %1$s • %2$s</string>
+    <string name="own_courier_manifest_reattempt_item">Order %1$s • Package %2$d • Reattempt %3$d • Tracking %4$s • %5$s • %6$d item lines</string>
 </resources>
