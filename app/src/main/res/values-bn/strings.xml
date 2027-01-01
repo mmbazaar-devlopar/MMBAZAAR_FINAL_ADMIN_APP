@@ -2644,4 +2644,5 @@ SLA: %5$s • Escalation L%6$d • সংস্করণ %7$d
     <string name="own_order_detail_recovery_bin_no_active">কোনো সক্রিয় Bin নেই। Bin সক্রিয় না হওয়া পর্যন্ত accepted stock গ্রহণ করা যাবে না।</string>
     <string name="own_order_detail_recovery_bin_notice">শুধু QC-accepted quantity aggregate stock-এ যোগ হয়। প্রতিটি accepted unit সক্রিয় Bin-এ allocate করতে হবে; rejected quantity allocate হবে না।</string>
     <string name="own_order_detail_recovery_bin_required">Accepted quantity আছে এমন প্রতিটি লাইনের জন্য সক্রিয় destination Bin নির্বাচন করুন।</string>
+    <string name="own_order_detail_recovery_bin_label">Destination Bin</string>
 </resources>
