@@ -10466,3 +10466,29 @@ Build/test/compile/lint/audit/check/verification/runtime execution নিষি�
 - **Blockers / approvals:** None. No PIM attribute schema, completeness calculation, bulk edit policy or server-side validation was changed.
 - **Next agent task:** Localize Own PIM CSV import mapping, identity resolution, import job/row errors and job history. Keep CSV field names and machine mapping identifiers unchanged. Do not run build/test/check/audit/verification.
 - **Validation:** CODE ONLY. No build, compile, test, lint, static analysis, audit, verification, migration execution or runtime operation was run.
+
+
+## 88. Own PIM CSV mapping, identity resolution and import job localization
+
+- **Updated at:** 2027-01-02 08:25 +06:00
+- **Status:** CODE_WRITTEN_NOT_TESTED
+- **Epic / Feature:** E03 Own Product & Catalogue → PIM CSV Import
+- **Implemented:**
+  - Localized CSV header mapping instructions and all identity/attribute target labels without changing machine mapping keys.
+  - Localized identity resolution counts/rows, CSV progress, mapping-ready state, preview counts, job summaries, row errors, correction controls and import job open/cancel/archive/restore actions.
+  - Added known import/identity states for English and Bengali with unknown values retained as fallback.
+  - Preserved product ID correction, identity candidate selection, import job offsets, saved/failed counters and atomic/partial execution modes.
+- **Changed files:**
+  - app/src/main/java/com/mmbazaar/admin/feature/ownbusiness/products/presentation/OwnProductPimView.kt
+  - app/src/main/res/values/strings.xml
+  - app/src/main/res/values-bn/strings.xml
+  - docs/AGENT_PROGRESS_AND_HANDOFF_BN.md
+- **Commit SHAs:**
+  - PIM UI: 05d6a3a418cdbc5fc2a41f353adfb0fdec3e917a
+  - English resources: c160ca18ace3ecde2e3ff37ef90a9b6c71cfcc00
+  - Bengali resources: d8416497c5042e0c475515d53d46863b3bb23864
+  - Progress handoff: pending
+- **Remaining work:** PIM compensation safety, import event timeline/export labels, duplicate/merge preview, variant identity diagnostics and merge audit history still contain hard-coded copy.
+- **Blockers / approvals:** None. No CSV mapping identifier, product identity rule, import state transition or row correction contract was changed.
+- **Next agent task:** Localize Own PIM compensation safety preview, row-level/full audit export controls, duplicate candidate and merge preview/result panels, variant identity diagnostics and merge history. Preserve compensation eligibility, before/after snapshots, dependency blockers and merge safety rules. Do not run build/test/check/audit/verification.
+- **Validation:** CODE ONLY. No build, compile, test, lint, static analysis, audit, verification, migration execution or runtime operation was run.
