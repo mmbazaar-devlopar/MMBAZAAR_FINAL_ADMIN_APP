@@ -10416,3 +10416,28 @@ Build/test/compile/lint/audit/check/verification/runtime execution নিষি�
 - **Blockers / approvals:** None. No SKU uniqueness policy, option model, price override rule or inventory linkage was changed.
 - **Next agent task:** Localize the Own Product PIM screen in coherent sub-batches: first the main dictionary/template/completeness/media workspace and its form labels; then CSV import/identity/compensation and duplicate-merge/audit panels. Preserve category attribute ownership, import atomic/partial modes, before/after snapshots, merge safety blockers and media rights controls. Do not run build/test/check/audit/verification.
 - **Validation:** CODE ONLY. No build, compile, test, lint, static analysis, audit, verification, migration execution or runtime operation was run.
+
+
+## 86. Own Product PIM dictionary, category template and media workspace localization
+
+- **Updated at:** 2027-01-02 07:35 +06:00
+- **Status:** CODE_WRITTEN_NOT_TESTED
+- **Epic / Feature:** E03 Own Product & Catalogue → Product Information Management
+- **Implemented:**
+  - Migrated PIM attribute dictionary, category template, completeness, bulk repair, recompute queue, CSV import entry, duplicate merge entry, product attribute and media/rights workspace headings and descriptions to resources.
+  - Added English/Bengali translations for all main-screen PIM field hints, buttons, loading/uploading/permission/empty states and category selection guidance.
+  - Preserved attribute type codes, required flags, category IDs, atomic/partial import mode values, merge preconditions, media rights values and all PIM action callbacks.
+- **Changed files:**
+  - app/src/main/java/com/mmbazaar/admin/feature/ownbusiness/products/presentation/OwnProductPimView.kt
+  - app/src/main/res/values/strings.xml
+  - app/src/main/res/values-bn/strings.xml
+  - docs/AGENT_PROGRESS_AND_HANDOFF_BN.md
+- **Commit SHAs:**
+  - PIM UI: f40170f3806526db4e74f182ec8256a0caab21fe
+  - English resources: 6b988746eb7c49be4e0122efaa56e5e28279f9d4
+  - Bengali resources: 77e18d05199d34f250a41a45223f2f99403be633
+  - Progress handoff: pending
+- **Remaining work:** PIM render panels, CSV mapping/identity resolution, import job/compensation, duplicate candidate/merge preview and audit details still contain hard-coded copy. Other Own Business modules remain.
+- **Blockers / approvals:** None. No PIM schema, import mode, media rights or merge safety policy was changed.
+- **Next agent task:** Localize the remaining Own PIM render panels, including dictionary/definition cards, completeness/impact summaries, CSV column mapping and identity resolution, job state/row errors, compensation safety, duplicate/merge preview and audit history. Keep CSV machine identifiers, import state codes, compensation semantics and merge safety blockers unchanged. Do not run build/test/check/audit/verification.
+- **Validation:** CODE ONLY. No build, compile, test, lint, static analysis, audit, verification, migration execution or runtime operation was run.
