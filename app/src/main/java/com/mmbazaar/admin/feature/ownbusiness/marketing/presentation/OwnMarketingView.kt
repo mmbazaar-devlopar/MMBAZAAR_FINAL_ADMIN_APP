@@ -176,7 +176,7 @@ class OwnMarketingView(
             showCreativeEditor(campaign, null)
         }, spaced())
         campaign.creativeAssets.forEach { creative ->
-            val assetCard = card()
+            val assetCard = this.card()
             assetCard.addView(text(creative.title, 14f, INK, true), spaced())
             assetCard.addView(text(
                 creative.assetType.uppercase() + " • " + creative.status.uppercase() +
@@ -214,6 +214,9 @@ class OwnMarketingView(
             if (!creative.rightsValid) assetCard.addView(text(
                 "Rights are unknown or expired. Approval is blocked.",
                 11f, DANGER, true
+            ), spaced())
+            if (creative.mediaAssetId.isNotBlank() && creative.mediaScanStatus != "clean") assetCard.addView(text(
+                "PIM media scan is no longer clean. Approval is blocked.", 11f, DANGER, true
             ), spaced())
             creative.events.forEach { event ->
                 assetCard.addView(text(
