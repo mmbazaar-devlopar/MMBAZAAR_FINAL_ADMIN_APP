@@ -7497,6 +7497,13 @@ Build/test/compile/lint/audit/check/verification/runtime execution নিষি�
 - **Implemented:** Preserved the existing RPC name/signature, product-management permission gate, authenticated grants, per-line inventory provenance projection, and receipt/inspection mutation behavior.
 - **Implemented:** Added a typed summary contract, defensive JSON mapping with zero-safe defaults, and bilingual summary UI. Missing-link and quantity-mismatch counts are emphasized as reconciliation warnings.
 - **Changed files:** supabase/migrations/20270101370000_own_grn_inventory_provenance_summary.sql; OwnProcurementContracts.kt; SupabaseOwnProcurementRepository.kt; OwnProcurementView.kt; values/strings.xml; values-bn/strings.xml; this handoff.
-- **Commit SHAs:** to be recorded after source commits.
+- **Commit SHAs:**
+  - Domain summary contract: d5f2b90f1df1366317e5547eb030c695cc2fa4c4
+  - Repository JSON mapping: 1f22b7963a79f01445fa85a47b885c7dc33aff2b
+  - GRN detail summary UI: f90f7f69d6ec4d2d50e8e7a602afaf0536d15539
+  - English resources: ca5dc038f97eb239c457536da84d88b4711a6f3b
+  - Bengali resources: b7e1b6960b404e855d7d7e73ff97edc8c75f6faf
+  - SQL migration: f70d23627c3aebfea7beeaa86563b55231970e9e
+  - Progress/handoff: e1c0941a0e82da587cb709a3f4f6dec907e0a2d5
 - **Known limitations:** Migration is written but not applied. No build, compile, test, lint, audit, check, verification, migration execution, database query, CI/workflow, or runtime operation was performed under CODE ONLY policy. Status remains CODE_WRITTEN_NOT_TESTED.
 - **Next single task:** Continue the next Own Business procurement/inventory backlog item from the Master Blueprint and latest main-branch source. Preserve explicit ledger provenance and do not auto-repair historical rows.
