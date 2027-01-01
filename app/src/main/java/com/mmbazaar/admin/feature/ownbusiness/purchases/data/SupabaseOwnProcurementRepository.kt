@@ -343,6 +343,22 @@ class SupabaseOwnProcurementRepository(
                 ))
             }
         }
+        val awardContextRows = row.optJSONArray("quotation_award_context") ?: JSONArray()
+        val awardContexts = buildList {
+            for (i in 0 until awardContextRows.length()) {
+                val context = awardContextRows.optJSONObject(i) ?: continue
+                val quotationId = context.optString("quotation_id").trim()
+                if (quotationId.isBlank()) continue
+                add(OwnQuotationAwardContext(
+                    quotationId = quotationId,
+                    vendorId = context.optString("vendor_id"),
+                    vendorStatusAtAward = context.optString("vendor_status_at_award"),
+                    rejectionReason = context.optString("rejection_reason"),
+                    awardedQuotationId = context.optString("awarded_quotation_id"),
+                    createdAt = context.optString("created_at")
+                ))
+            }
+        }
         val itemRows = row.optJSONArray("items") ?: JSONArray()
         val items = buildList {
             for (i in 0 until itemRows.length()) {
@@ -358,7 +374,7 @@ class SupabaseOwnProcurementRepository(
         return OwnPurchaseRfqDetail(
             id = row.optString("id"), rfqNumber = row.optString("rfq_no"),
             requisitionId = row.optString("requisition_id"), status = row.optString("status"),
-            vendors = vendors, items = items
+            vendors = vendors, items = items, quotationAwardContexts = awardContexts
         )
     }
 
