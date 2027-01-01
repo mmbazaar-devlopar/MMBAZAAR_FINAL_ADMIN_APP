@@ -960,12 +960,22 @@ class SupabaseOwnOrderRepository(
         val evidencePayload = JSONObject(evidenceResponse.body)
         val evidenceRows = evidencePayload.optJSONArray("evidence") ?: JSONArray()
         val evidenceByReturn = mapCustomerReturnEvidence(orderId, evidenceRows)
+        val logisticsResponse = gateway.executeAuthenticated(
+            AuthenticatedSupabaseRequest(
+                method = "POST",
+                pathAndQuery = "/rest/v1/rpc/admin_get_own_customer_return_logistics",
+                body = JSONObject().put("p_order_id", orderId).toString()
+            )
+        )
+        if (logisticsResponse.statusCode !in 200..299) throw SupabaseHttpException(logisticsResponse.statusCode)
+        val logisticsRequests = mapCustomerReturnLogistics(JSONObject(logisticsResponse.body))
         return snapshot.copy(
             returns = snapshot.returns.map { receipt ->
                 receipt.copy(evidenceAttachments = evidenceByReturn[receipt.returnId].orEmpty())
             },
             evidenceHistoryTruncated = evidencePayload.optBoolean("has_more", false),
-            evidenceHistoryTotalCount = evidencePayload.optInt("total_count", evidenceRows.length())
+            evidenceHistoryTotalCount = evidencePayload.optInt("total_count", evidenceRows.length()),
+            logisticsRequests = logisticsRequests
         )
     }
 
@@ -1022,6 +1032,75 @@ class SupabaseOwnOrderRepository(
             )
             if (linkResponse.statusCode !in 200..299) throw SupabaseHttpException(linkResponse.statusCode)
         }
+        return fetchOwnOrderReturns(orderId)
+    }
+
+    override suspend fun createOwnCustomerReturnLogisticsRequest(
+        orderId: String,
+        requestId: String,
+        method: String,
+        reason: String,
+        items: List<OwnCustomerReturnLineRequest>
+    ): OwnCustomerReturnSnapshot {
+        require(orderId.isNotBlank() && requestId.isNotBlank())
+        require(method in setOf("pickup", "dropoff"))
+        require(reason.trim().length in 3..2000 && items.isNotEmpty() && items.size <= 100)
+        require(items.map { it.orderItemId }.distinct().size == items.size)
+        val itemPayload = JSONArray().apply {
+            items.forEach { line ->
+                put(JSONObject().put("order_item_id", line.orderItemId).put("quantity", line.returnedQuantity))
+            }
+        }
+        val response = gateway.executeAuthenticated(
+            AuthenticatedSupabaseRequest(
+                method = "POST",
+                pathAndQuery = "/rest/v1/rpc/admin_create_own_customer_return_logistics_request",
+                body = JSONObject()
+                    .put("p_order_id", orderId)
+                    .put("p_request_id", requestId)
+                    .put("p_method", method)
+                    .put("p_reason", reason.trim())
+                    .put("p_items", itemPayload)
+                    .toString()
+            )
+        )
+        if (response.statusCode !in 200..299) throw SupabaseHttpException(response.statusCode)
+        return fetchOwnOrderReturns(orderId)
+    }
+
+    override suspend fun transitionOwnCustomerReturnLogistics(
+        orderId: String,
+        logisticsRequestId: String,
+        expectedVersion: Long,
+        targetStatus: String,
+        carrierName: String,
+        trackingReference: String,
+        pickupScheduledAt: String,
+        warehouseReceiptReference: String,
+        reason: String
+    ): OwnCustomerReturnSnapshot {
+        require(orderId.isNotBlank() && logisticsRequestId.isNotBlank() && expectedVersion > 0)
+        require(targetStatus in setOf("pickup_scheduled", "in_transit", "exception", "received", "cancelled"))
+        require(reason.trim().length in 3..2000)
+        val response = gateway.executeAuthenticated(
+            AuthenticatedSupabaseRequest(
+                method = "POST",
+                pathAndQuery = "/rest/v1/rpc/admin_transition_own_customer_return_logistics",
+                body = JSONObject()
+                    .put("p_action_request_id", UUID.randomUUID().toString())
+                    .put("p_order_id", orderId)
+                    .put("p_logistics_request_id", logisticsRequestId)
+                    .put("p_expected_version", expectedVersion)
+                    .put("p_target_status", targetStatus)
+                    .put("p_carrier_name", carrierName.trim())
+                    .put("p_tracking_reference", trackingReference.trim())
+                    .put("p_pickup_scheduled_at", pickupScheduledAt.takeIf(String::isNotBlank) ?: JSONObject.NULL)
+                    .put("p_warehouse_receipt_reference", warehouseReceiptReference.trim())
+                    .put("p_reason", reason.trim())
+                    .toString()
+            )
+        )
+        if (response.statusCode !in 200..299) throw SupabaseHttpException(response.statusCode)
         return fetchOwnOrderReturns(orderId)
     }
 
@@ -1101,6 +1180,62 @@ class SupabaseOwnOrderRepository(
         )
         if (response.statusCode !in 200..299) throw SupabaseHttpException(response.statusCode)
         return mapRefundEligibility(JSONObject(response.body), orderId)
+    }
+
+    private fun mapCustomerReturnLogistics(payload: JSONObject): List<OwnCustomerReturnLogisticsRequest> {
+        val rows = payload.optJSONArray("requests") ?: JSONArray()
+        return buildList {
+            for (index in 0 until rows.length()) {
+                val row = rows.optJSONObject(index) ?: continue
+                val id = row.optString("logistics_request_id").trim()
+                if (id.isBlank()) continue
+                val itemRows = row.optJSONArray("items") ?: JSONArray()
+                val items = buildList {
+                    for (itemIndex in 0 until itemRows.length()) {
+                        val item = itemRows.optJSONObject(itemIndex) ?: continue
+                        val orderItemId = item.optString("order_item_id").trim()
+                        if (orderItemId.isBlank()) continue
+                        add(OwnCustomerReturnLogisticsLine(
+                            orderItemId = orderItemId,
+                            productId = item.optString("product_id"),
+                            productTitle = item.optString("product_title"),
+                            quantity = item.optInt("quantity")
+                        ))
+                    }
+                }
+                val eventRows = row.optJSONArray("events") ?: JSONArray()
+                val events = buildList {
+                    for (eventIndex in 0 until eventRows.length()) {
+                        val event = eventRows.optJSONObject(eventIndex) ?: continue
+                        val eventId = event.optString("event_id").trim()
+                        if (eventId.isBlank()) continue
+                        add(OwnCustomerReturnLogisticsEvent(
+                            eventId = eventId,
+                            eventType = event.optString("event_type"),
+                            actorId = event.optString("actor_id"),
+                            reason = event.optString("reason"),
+                            payload = event.optJSONObject("payload")?.toString().orEmpty(),
+                            createdAt = event.optString("created_at")
+                        ))
+                    }
+                }
+                add(OwnCustomerReturnLogisticsRequest(
+                    logisticsRequestId = id,
+                    method = row.optString("method"),
+                    status = row.optString("status"),
+                    reason = row.optString("reason"),
+                    carrierName = row.optString("carrier_name"),
+                    trackingReference = row.optString("tracking_reference"),
+                    pickupScheduledAt = row.optString("pickup_scheduled_at").takeIf { it != "null" }.orEmpty(),
+                    warehouseReceiptReference = row.optString("warehouse_receipt_reference"),
+                    linkedReturnId = row.optString("linked_return_id").takeIf { it != "null" }.orEmpty(),
+                    version = row.optLong("version"),
+                    createdAt = row.optString("created_at"),
+                    items = items,
+                    events = events
+                ))
+            }
+        }
     }
 
     private fun mapCustomerReturnEvidence(
