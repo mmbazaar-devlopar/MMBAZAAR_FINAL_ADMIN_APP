@@ -123,7 +123,7 @@ class SupabaseOwnProcurementRepository(
     }
 
     override suspend fun inspectReceipt(
-        id: String, lines: List<OwnProcurementInspectionLineInput>, note: String
+        id: String, lines: List<OwnProcurementInspectionLineInput>, binId: String?, note: String
     ) {
         require(lines.isNotEmpty())
         val items = JSONArray().apply { lines.forEach { put(JSONObject()
@@ -132,7 +132,8 @@ class SupabaseOwnProcurementRepository(
             .put("rejected_quantity", it.rejectedQuantity)
             .put("note", it.note.trim())) } }
         callJson(INSPECT_RECEIPT_RPC, JSONObject()
-            .put("p_goods_receipt_id", id).put("p_items", items).put("p_note", note.trim()))
+            .put("p_goods_receipt_id", id).put("p_items", items)
+            .put("p_bin_id", binId ?: JSONObject.NULL).put("p_note", note.trim()))
     }
 
     override suspend fun registerSupplierInvoice(input: OwnSupplierInvoiceInput): String {
@@ -379,7 +380,8 @@ class SupabaseOwnProcurementRepository(
             postedQuantityTotal = summaryJson.optInt("posted_quantity_total")
         )
         return OwnGoodsReceiptDetail(
-            id = row.optString("id"), grnNumber = row.optString("grn_no"),
+            id = row.optString("id"), purchaseOrderId = row.optString("purchase_order_id"),
+            grnNumber = row.optString("grn_no"),
             status = row.optString("status"), items = lines,
             inventoryProvenanceSummary = summary
         )
