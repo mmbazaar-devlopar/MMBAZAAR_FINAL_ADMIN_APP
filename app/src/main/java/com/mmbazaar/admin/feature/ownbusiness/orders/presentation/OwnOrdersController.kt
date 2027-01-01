@@ -692,6 +692,56 @@ class OwnOrdersController(
         }
     }
 
+    fun createCourierClaim(
+        orderId: String,
+        claimType: String,
+        requestedAmount: java.math.BigDecimal,
+        currencyCode: String,
+        reason: String,
+        evidenceAttachmentIds: List<String>
+    ) {
+        val detail = mutableState.value.orderDetails[orderId] ?: return
+        val shipment = detail.shipment.shipment ?: return
+        runShipmentAction(orderId) {
+            repository.createOwnCourierClaim(
+                orderId, shipment.shipmentId, claimType, requestedAmount,
+                currencyCode, reason, evidenceAttachmentIds
+            )
+        }
+    }
+
+    fun transitionCourierClaim(
+        orderId: String,
+        claimId: String,
+        targetStatus: String,
+        approvedAmount: java.math.BigDecimal?,
+        decisionNote: String
+    ) {
+        val claim = mutableState.value.orderDetails[orderId]?.shipment?.courierClaims
+            ?.firstOrNull { it.id == claimId } ?: return
+        runShipmentAction(orderId) {
+            repository.transitionOwnCourierClaim(
+                orderId, claimId, claim.version, targetStatus, approvedAmount, decisionNote
+            )
+        }
+    }
+
+    fun recordCourierClaimRecovery(
+        orderId: String,
+        claimId: String,
+        recoveredAmount: java.math.BigDecimal,
+        reference: String,
+        reason: String
+    ) {
+        val claim = mutableState.value.orderDetails[orderId]?.shipment?.courierClaims
+            ?.firstOrNull { it.id == claimId } ?: return
+        runShipmentAction(orderId) {
+            repository.recordOwnCourierClaimRecovery(
+                orderId, claimId, claim.version, recoveredAmount, reference, reason
+            )
+        }
+    }
+
     private fun runShipmentAction(
         orderId: String,
         action: suspend () -> OwnOrderShipmentSnapshot
