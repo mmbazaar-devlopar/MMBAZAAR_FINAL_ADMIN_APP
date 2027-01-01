@@ -2852,4 +2852,15 @@ SLA: %5$s • Escalation L%6$d • সংস্করণ %7$d
     <string name="own_order_detail_package_rto_reason">RTO রিটার্নের কারণ (আবশ্যক)</string>
     <string name="own_order_detail_package_rto_policy">শুধু এই ফেরত আসা প্যাকেজের frozen item quantity নিয়ে return/QC case তৈরি হবে। Stock disposition এবং refund বিদ্যমান নিয়ন্ত্রিত QC/refund workflow-তেই হবে।</string>
     <string name="own_order_detail_package_rto_validation">কুরিয়ার RTO গ্রহণ রেফারেন্স এবং ৩–২,০০০ অক্ষরের কারণ দিন।</string>
+    <string name="own_order_detail_package_rto_reattempt">কুরিয়ার পুনরায় পাঠানোর প্রস্তুতি</string>
+    <string name="own_order_detail_package_rto_reattempt_tracking">নতুন কুরিয়ার ট্র্যাকিং রেফারেন্স (আবশ্যক)</string>
+    <string name="own_order_detail_package_rto_reattempt_route">নতুন পিকআপ রুট / ব্যাচ কোড (আবশ্যক)</string>
+    <string name="own_order_detail_package_rto_reattempt_pickup_time">নির্ধারিত পিকআপ সময় (timezone-সহ ISO-8601)</string>
+    <string name="own_order_detail_package_rto_reattempt_notes">পিকআপ নোট (ঐচ্ছিক)</string>
+    <string name="own_order_detail_package_rto_reattempt_reason">পুনরায় পাঠানোর কারণ (আবশ্যক)</string>
+    <string name="own_order_detail_package_rto_reattempt_policy">মূল কুরিয়ার, সংরক্ষিত coverage, গ্রাহকের সম্মতি এবং প্যাকেজের item snapshot ব্যবহার করে নতুন অপরিবর্তনীয় courier reattempt ও পৃথক pickup manifest তৈরি হবে। আগের প্যাকেজ ও manifest ইতিহাস অপরিবর্তিত থাকবে। এতে parcel dispatch বা order, stock, payment কিংবা refund record পরিবর্তন হবে না। এই প্যাকেজের RTO return/QC intake এবং reattempt একসঙ্গে করা যাবে না।</string>
+    <string name="own_order_detail_package_rto_reattempt_validation">নতুন tracking reference, route, timezone-সহ pickup timestamp এবং ৩–২,০০০ অক্ষরের কারণ দিন।</string>
+    <string name="own_order_detail_package_rto_reattempt_status">Reattempt %1$d • Tracking %2$s • %3$s • Manifest %4$s</string>
+    <string name="own_order_detail_package_rto_reattempt_pickup">পিকআপ %1$s • %2$s</string>
+    <string name="own_courier_manifest_reattempt_item">অর্ডার %1$s • প্যাকেজ %2$d • Reattempt %3$d • Tracking %4$s • %5$s • %6$dটি item line</string>
 </resources>
