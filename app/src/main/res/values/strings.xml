@@ -2425,4 +2425,15 @@ Actor: %4$s</string>
     <string name="own_order_detail_label_ordered_picked">Ordered %1$d • Picked %2$d</string>
     <string name="own_procurement_ui_po_receipt_history_load_more">Load older goods receipts</string>
     <string name="own_procurement_ui_po_receipt_history_loading_more">Loading older goods receipts…</string>
+
+    <string name="own_procurement_ui_grn_detail_loading">Loading goods receipt detail and inventory evidence…</string>
+    <string name="own_procurement_ui_grn_inventory_provenance_title">Inventory ledger provenance</string>
+    <string name="own_procurement_ui_grn_inventory_posted">Ledger entry %1$s • posted quantity %2$d • unit cost ৳ %3$s • total ৳ %4$s</string>
+    <string name="own_procurement_ui_grn_inventory_missing">Accepted quantity exists, but no linked inventory ledger entry was found. Reconciliation is required.</string>
+    <string name="own_procurement_ui_grn_inventory_no_accepted_quantity">No accepted quantity; no inventory posting is expected.</string>
+    <string name="own_procurement_ui_grn_inventory_quantity_mismatch">Ledger quantity differs from the accepted GRN quantity. Review reconciliation evidence.</string>
+    <string name="own_procurement_ui_grn_inventory_vendor">Ledger vendor snapshot: %1$s</string>
+    <string name="own_procurement_ui_grn_inventory_invoice">Ledger invoice reference: %1$s</string>
+    <string name="own_procurement_ui_grn_inventory_created">Ledger created: %1$s • Actor: %2$s</string>
+    <string name="own_procurement_ui_grn_inspection_note">Inspection note: %1$s</string>
 </resources>
