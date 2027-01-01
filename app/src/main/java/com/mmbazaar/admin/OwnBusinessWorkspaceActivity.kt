@@ -238,6 +238,7 @@ class OwnBusinessWorkspaceActivity : ScopedPreferencesActivity() {
             "own.delivery.couriers" -> showCouriers()
             "own.delivery.manifests" -> showCourierManifests()
             "own.reports" -> showReports(focusCleanupTriage = true)
+            "own.knowledge_base" -> showKnowledgeBase()
             else -> showDashboard()
         }
     }
