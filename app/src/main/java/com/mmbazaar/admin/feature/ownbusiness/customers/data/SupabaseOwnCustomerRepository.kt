@@ -195,10 +195,12 @@ class SupabaseOwnCustomerRepository(
             .put("p_reason", reason.trim()))
 
     override suspend fun reviewCustomerMerge(
-        id: String, approve: Boolean, reason: String, resolutionJson: String
+        id: String, expectedVersion: Long, approve: Boolean, reason: String, resolutionJson: String
     ) {
+        require(expectedVersion > 0)
         rpc("/rest/v1/rpc/admin_review_own_customer_merge_v2", JSONObject()
-            .put("p_request_id", id).put("p_approve", approve).put("p_reason", reason.trim())
+            .put("p_request_id", id).put("p_expected_version", expectedVersion)
+            .put("p_approve", approve).put("p_reason", reason.trim())
             .put("p_resolution", JSONObject(resolutionJson)))
     }
 
