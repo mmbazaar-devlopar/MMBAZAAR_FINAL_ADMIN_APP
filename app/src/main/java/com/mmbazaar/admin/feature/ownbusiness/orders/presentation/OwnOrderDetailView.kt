@@ -364,6 +364,15 @@ class OwnOrderDetailView(
                         line(context.getString(R.string.own_order_detail_dispatch_evidence_reference_label), shipment.dispatchEvidenceReference)
                     }
                     if (shipment.dispatchNote.isNotBlank()) line(context.getString(R.string.own_order_detail_dispatch_note), shipment.dispatchNote)
+                    if (shipment.carrierType == "courier" && shipment.quotedDeliveryTotal != null) {
+                        line(context.getString(R.string.own_order_detail_customer_delivery_quote),
+                            (shipment.quotedDeliveryFee ?: java.math.BigDecimal.ZERO).toPlainString() + " + " +
+                                (shipment.quotedRemoteAreaSurcharge ?: java.math.BigDecimal.ZERO).toPlainString() +
+                                " = " + shipment.quotedDeliveryTotal.toPlainString())
+                        line(context.getString(R.string.own_order_detail_customer_consent),
+                            shipment.customerConsentChannel + " • " + shipment.customerConsentReference +
+                                " • " + shipment.customerConsentedAt)
+                    }
                     if (shipment.carrierType == "courier" && shipment.courierCoverageSnapshot.isNotBlank()) {
                         val coverageSnapshot = runCatching { org.json.JSONObject(shipment.courierCoverageSnapshot) }.getOrNull()
                         if (coverageSnapshot != null) {
@@ -1500,10 +1509,25 @@ class OwnOrderDetailView(
         val tracking = field(context.getString(R.string.own_order_detail_tracking_reference), existing?.trackingReference.orEmpty())
         val url = field(context.getString(R.string.own_order_detail_tracking_url), existing?.trackingUrl.orEmpty())
         val note = field(context.getString(R.string.own_order_detail_dispatch_note), existing?.dispatchNote.orEmpty())
+        val consentChannel = android.widget.Spinner(context).apply {
+            adapter = android.widget.ArrayAdapter(
+                context, android.R.layout.simple_spinner_dropdown_item,
+                listOf("phone", "sms", "whatsapp", "in_person", "other")
+            )
+            val existingIndex = listOf("phone", "sms", "whatsapp", "in_person", "other")
+                .indexOf(existing?.customerConsentChannel)
+            if (existingIndex >= 0) setSelection(existingIndex)
+        }
+        val consentChannelLabel = text(context.getString(R.string.own_order_detail_customer_consent_channel), 12f, MUTED)
+        val consentReference = field(
+            context.getString(R.string.own_order_detail_customer_consent_reference),
+            existing?.customerConsentReference.orEmpty()
+        )
         panel.addView(text(context.getString(R.string.own_order_detail_courier_destination,
             destinationDistrict.ifBlank { "—" }, destinationArea.ifBlank { "—" }, destinationPostalCode.ifBlank { "—" }), 11f, MUTED))
         listOf(text(context.getString(R.string.own_order_detail_carrier_type), 12f, MUTED), type,
-            courierLabel, courierSpinner, coverageLabel, coverageSpinner, name, contact, tracking, url, note
+            courierLabel, courierSpinner, coverageLabel, coverageSpinner, name, contact, tracking, url, note,
+            consentChannelLabel, consentChannel, consentReference
         ).forEach { panel.addView(it) }
         fun renderCarrierSelection() {
             val isCourier = type.selectedItem?.toString() == "courier"
@@ -1511,6 +1535,9 @@ class OwnOrderDetailView(
             courierSpinner.visibility = if (isCourier) View.VISIBLE else View.GONE
             coverageLabel.visibility = if (isCourier) View.VISIBLE else View.GONE
             coverageSpinner.visibility = if (isCourier) View.VISIBLE else View.GONE
+            consentChannelLabel.visibility = if (isCourier) View.VISIBLE else View.GONE
+            consentChannel.visibility = if (isCourier) View.VISIBLE else View.GONE
+            consentReference.visibility = if (isCourier) View.VISIBLE else View.GONE
             if (isCourier) {
                 val selected = activeCouriers.getOrNull(courierSpinner.selectedItemPosition)
                 if (selected != null) {
@@ -1561,6 +1588,10 @@ class OwnOrderDetailView(
                         .setPositiveButton(R.string.common_ok, null).show()
                     return@setPositiveButton
                 }
+                if (isCourier && consentReference.text?.toString().orEmpty().trim().isBlank()) {
+                    consentReference.error = context.getString(R.string.own_order_detail_customer_consent_reference_required)
+                    return@setPositiveButton
+                }
                 actions.saveShipment(
                     orderId,
                     OwnOrderShipmentDraft(
@@ -1571,7 +1602,9 @@ class OwnOrderDetailView(
                         trackingUrl = url.text?.toString().orEmpty(),
                         dispatchNote = note.text?.toString().orEmpty(),
                         courierId = if (isCourier) courier?.id else null,
-                        courierCoverageId = if (isCourier) coverage?.id else null
+                        courierCoverageId = if (isCourier) coverage?.id else null,
+                        customerConsentChannel = if (isCourier) consentChannel.selectedItem?.toString().orEmpty() else "",
+                        customerConsentReference = if (isCourier) consentReference.text?.toString().orEmpty() else ""
                     )
                 )
             }
