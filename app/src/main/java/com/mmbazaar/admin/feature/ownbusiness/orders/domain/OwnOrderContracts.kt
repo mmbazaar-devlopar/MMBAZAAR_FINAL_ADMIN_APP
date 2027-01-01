@@ -814,6 +814,13 @@ interface OwnOrderRepository {
         throw UnsupportedOperationException("Own delivery attempt recording is unavailable")
     }
 
+    suspend fun recordOwnPackageTrackingEvent(
+        orderId: String, packageId: String, expectedPackageVersion: Long, eventType: String,
+        eventLocation: String, description: String, occurredAt: String
+    ): OwnOrderShipmentSnapshot {
+        throw UnsupportedOperationException("Own package tracking event recording is unavailable")
+    }
+
     suspend fun addOwnShipmentPackages(
         orderId: String, expectedShipmentVersion: Long, packages: List<OwnOrderShipmentPackageDraft>, reason: String
     ): OwnOrderShipmentSnapshot {
