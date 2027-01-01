@@ -129,7 +129,7 @@ class OwnOfferPolicyView(context: Context, private val actions: Actions) : Linea
 
     fun render(state: OwnOfferPolicyState) {
         selectedPolicy = state.selected
-        qualificationResult.text = state.qualificationPreview?.toString(2)
+        qualificationResult.text = state.qualificationPreview?.let(::formatQualificationPreview)
             ?: if (state.qualificationLoading) "Calculating qualification preview…" else ""
         status.text = if (state.loading) "Loading…" else "Showing ${state.policies.size} of ${state.totalCount} policies"
         error.text = state.error.orEmpty()
@@ -266,6 +266,53 @@ class OwnOfferPolicyView(context: Context, private val actions: Actions) : Linea
             }.show()
     }
 
+    private fun formatQualificationPreview(result: JSONObject): String = buildString {
+        val kind = result.optString("kind")
+        append(if (kind == "referral") "Referral qualification" else "Loyalty qualification")
+        append("\nPolicy: ").append(result.optString("policy_name"))
+        append(" • version ").append(result.optLong("policy_version"))
+        append("\nCustomer: ").append(result.optString("customer_key"))
+        if (kind == "referral") {
+            append("\nStatus: ").append(result.optString("status"))
+            val attribution = result.optJSONObject("attribution")
+            if (attribution == null) {
+                append("\nNo explicit referral attribution has been recorded.")
+            } else {
+                append("\nReferrer: ").append(attribution.optString("referrer_customer_key"))
+                append("\nReferee: ").append(attribution.optString("referee_customer_key"))
+                append("\nQualifying order: ").append(attribution.optString("qualifying_order_id"))
+                append("\nEvidence: ").append(attribution.optString("evidence_reference"))
+                val order = result.optJSONObject("qualifying_order")
+                if (order != null) {
+                    append("\nOrder qualification: ").append(order.optString("status"))
+                    append(" • ").append(order.optString("reason"))
+                }
+            }
+            append("\nPotential referrer reward: ").append(result.optString("referrer_reward_amount", "0"))
+            append("\nPotential referee reward: ").append(result.optString("referee_reward_amount", "0"))
+            append("\nExecution: ").append(result.optString("execution_status"))
+        } else {
+            append("\nEarn basis: ").append(result.optString("earn_basis"))
+            append("\nPoints per currency unit: ").append(result.optString("points_per_currency_unit"))
+            append(" • per-order cap: ").append(result.optInt("max_points_per_order"))
+            append("\nEligible orders: ").append(result.optInt("eligible_order_count"))
+            append(" • excluded: ").append(result.optInt("excluded_order_count"))
+            append("\nEstimated points: ").append(result.optLong("estimated_points"))
+            append("\nRedemption: ").append(result.optString("redemption_status"))
+            append("\nExecution: ").append(result.optString("execution_status"))
+            val orders = result.optJSONArray("orders") ?: JSONArray()
+            for (index in 0 until orders.length()) {
+                val order = orders.optJSONObject(index) ?: continue
+                append("\n\nOrder ").append(order.optString("order_id"))
+                append(" • ").append(if (order.optBoolean("eligible")) "eligible" else "excluded")
+                append("\nBasis: ").append(order.optString("basis_amount"))
+                append(" • Points: ").append(order.optLong("estimated_points"))
+                if (!order.optBoolean("eligible")) append("\nReason: ").append(order.optString("reason"))
+            }
+            if (result.optBoolean("history_truncated")) append("\nOlder order history is not included in this preview.")
+        }
+        append("\n\nPreview only. No reward, points, payout or journal was created.")
+    }
     private fun showReferralAttributionDialog(policyId: String) {
         val panel = LinearLayout(context).apply { orientation = VERTICAL; setPadding(dp(12), dp(6), dp(12), dp(6)) }
         fun field(hintText: String) = EditText(context).apply { hint = hintText; singleLine = true }
