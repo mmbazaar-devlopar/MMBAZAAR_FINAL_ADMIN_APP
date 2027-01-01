@@ -2354,4 +2354,5 @@ SLA: %5$s • Escalation L%6$d • সংস্করণ %7$d
     <string name="own_procurement_ui_invoice_three_way_missing_po">সংরক্ষিত PO line link পাওয়া যায়নি বা অসামঞ্জস্যপূর্ণ।</string>
     <string name="own_procurement_ui_invoice_three_way_line">%1$s • Invoice qty: %2$d • PO qty: %3$s • Accepted: %4$d • Invoice cost: %5$s • PO cost: %6$s</string>
     <string name="own_procurement_ui_invoice_three_way_receipt">GRN %1$s • Received: %2$d • Accepted: %3$d • Inspection: %4$s</string>
+    <string name="own_procurement_ui_invoice_record_variance">Variance রেকর্ড করুন</string>
 </resources>
