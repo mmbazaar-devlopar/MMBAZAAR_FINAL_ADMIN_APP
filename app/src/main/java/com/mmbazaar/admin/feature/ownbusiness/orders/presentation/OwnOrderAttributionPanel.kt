@@ -5,7 +5,6 @@ import android.content.Context
 import android.graphics.Color
 import android.graphics.Typeface
 import android.graphics.drawable.GradientDrawable
-import android.view.View
 import android.widget.ArrayAdapter
 import android.widget.Button
 import android.widget.EditText
@@ -141,7 +140,7 @@ class OwnOrderAttributionPanel(
         AlertDialog.Builder(context)
             .setTitle(context.getString(R.string.own_order_detail_attribution_add))
             .setView(ScrollView(context).apply { addView(panel) })
-            .setNegativeButton(context.getString(R.string.cancel), null)
+            .setNegativeButton(context.getString(android.R.string.cancel), null)
             .setPositiveButton(context.getString(R.string.own_order_detail_attribution_save)) { _, _ ->
                 onRecord(
                     OwnOrderAttributionTouchDraft(
