@@ -70,7 +70,7 @@ execute function private.prevent_own_customer_event_mutation();
 create or replace function private.own_customer_contact_hash(p_customer_key text,p_channel text)
 returns text language plpgsql stable security definer
 set search_path=pg_catalog,public,private,own_business,pg_temp
-as $
+as $$
 declare v_value text;
 begin
   if p_channel='email' then
@@ -95,14 +95,14 @@ begin
   if nullif(v_value,'') is null then return null; end if;
   return md5(v_value);
 end;
-$;
+$$;
 revoke all on function private.own_customer_contact_hash(text,text) from public,anon,authenticated;
 
 create or replace function private.admin_record_own_customer_contact_verification(
   p_request_id uuid,p_customer_key text,p_channel text,p_action text,p_evidence_reference text,p_reason text
 ) returns jsonb language plpgsql security definer
 set search_path=pg_catalog,public,private,own_business,pg_temp
-as $
+as $$
 declare
   v_hash text;
   v_id uuid:=gen_random_uuid();
@@ -143,7 +143,7 @@ begin
   return jsonb_build_object('id',v_id,'customer_key',p_customer_key,
     'channel',p_channel,'action',p_action,'status','recorded');
 end;
-$;
+$$;
 
 create table if not exists own_business.customer_referral_attributions (
   id uuid primary key default gen_random_uuid(),
@@ -345,14 +345,15 @@ begin
     raise exception 'Qualifying order must belong to the referee Own customer identity' using errcode='23514';
   end if;
   select count(*)::integer into v_item_count from own_business.order_items oi where oi.order_id=v_order.id;
-  if coalesce(jsonb_typeof(v_order.items)<>'array',true) or coalesce(jsonb_array_length(v_order.items),0)=0
-    or v_item_count<>coalesce(jsonb_array_length(v_order.items),0)
+  if case when jsonb_typeof(v_order.items)='array'
+      then jsonb_array_length(v_order.items)=0 or v_item_count<>jsonb_array_length(v_order.items)
+      else true end
     or exists(
       select 1 from own_business.order_items oi
       left join own_business.products p on p.id=oi.product_id
       where oi.order_id=v_order.id
-        and (oi.source_owner<>'own' or oi.quantity_snapshot is null or oi.quantity_snapshot<=0
-          or p.id is null or p.supplier_id<>'own' or p.supplier_product_id is not null)
+        and (oi.source_owner is distinct from 'own' or oi.quantity_snapshot is null or oi.quantity_snapshot<=0
+          or p.id is null or p.supplier_id is distinct from 'own' or p.supplier_product_id is not null)
     ) then
     raise exception 'Referral qualifying order must contain only complete Own Business items' using errcode='23514';
   end if;
@@ -461,8 +462,8 @@ begin
         select 1 from own_business.order_items oi
         left join own_business.products p on p.id=oi.product_id
         where oi.order_id=o.id
-          and (oi.source_owner<>'own' or oi.quantity_snapshot is null or oi.quantity_snapshot<=0
-            or p.id is null or p.supplier_id<>'own' or p.supplier_product_id is not null)
+          and (oi.source_owner is distinct from 'own' or oi.quantity_snapshot is null or oi.quantity_snapshot<=0
+            or p.id is null or p.supplier_id is distinct from 'own' or p.supplier_product_id is not null)
       )
   ), valued as (
     select id,created_at,qualification,
@@ -517,7 +518,7 @@ create or replace function public.admin_record_own_customer_contact_verification
   p_request_id uuid,p_customer_key text,p_channel text,p_action text,p_evidence_reference text,p_reason text
 ) returns jsonb language sql security invoker
 set search_path=pg_catalog,public,private,own_business,pg_temp
-as $ select private.admin_record_own_customer_contact_verification($1,$2,$3,$4,$5,$6) $;
+as $$ select private.admin_record_own_customer_contact_verification($1,$2,$3,$4,$5,$6) $;
 
 create or replace function public.admin_record_own_referral_attribution(
   p_request_id uuid,p_policy_id uuid,p_referrer_customer_key text,p_referee_customer_key text,
