@@ -10,6 +10,7 @@ import com.mmbazaar.admin.feature.ownbusiness.marketing.domain.OwnOfferPolicyPag
 import com.mmbazaar.admin.feature.ownbusiness.marketing.domain.OwnCouponPreview
 import com.mmbazaar.admin.feature.ownbusiness.marketing.domain.OwnCouponPreviewLine
 import com.mmbazaar.admin.feature.ownbusiness.marketing.domain.OwnReferralAttributionDraft
+import com.mmbazaar.admin.feature.ownbusiness.marketing.domain.OwnCustomerContactVerificationDraft
 import com.mmbazaar.admin.feature.ownbusiness.marketing.domain.OwnOfferPolicyRepository
 import org.json.JSONArray
 import org.json.JSONObject
@@ -96,6 +97,21 @@ class SupabaseOwnOfferPolicyRepository(
             marginStatus = result.optString("margin_status"),
             marginNote = result.optString("margin_note")
         )
+    }
+
+    override suspend fun recordCustomerContactVerification(draft: OwnCustomerContactVerificationDraft): JSONObject {
+        require(runCatching { UUID.fromString(draft.requestId) }.isSuccess)
+        require(draft.customerKey.trim().isNotEmpty() && draft.customerKey.length <= 200)
+        require(draft.channel in setOf("phone", "email") && draft.action in setOf("verified", "revoked"))
+        require(draft.evidenceReference.trim().length in 1..500)
+        require(draft.reason.trim().length in 4..500)
+        return JSONObject(rpc("/rest/v1/rpc/admin_record_own_customer_contact_verification",
+            JSONObject().put("p_request_id", draft.requestId)
+                .put("p_customer_key", draft.customerKey.trim())
+                .put("p_channel", draft.channel)
+                .put("p_action", draft.action)
+                .put("p_evidence_reference", draft.evidenceReference.trim())
+                .put("p_reason", draft.reason.trim())))
     }
 
     override suspend fun recordReferralAttribution(draft: OwnReferralAttributionDraft): JSONObject {
