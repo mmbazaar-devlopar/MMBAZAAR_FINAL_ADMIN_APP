@@ -86,7 +86,9 @@ interface OwnCustomerRepository {
     suspend fun fetchCustomerExperienceReport(fromDate: String, toDate: String): OwnCustomerExperienceReport
     suspend fun fetchCustomerReturnReport(fromDate: String, toDate: String): OwnCustomerReturnReport
     suspend fun requestCustomerMerge(sourceKey: String, targetKey: String, reason: String): String
-    suspend fun reviewCustomerMerge(id: String, approve: Boolean, reason: String)
+    suspend fun reviewCustomerMerge(
+        id: String, approve: Boolean, reason: String, resolutionJson: String = "{}"
+    )
     suspend fun fetchCustomerMergeRequests(status: String = "all"): List<OwnCustomerMergeRequest>
 }
 
@@ -136,5 +138,7 @@ data class OwnCustomerReturnReport(
 
 data class OwnCustomerMergeRequest(
     val id: String, val sourceKey: String, val targetKey: String,
-    val status: String, val reason: String, val requestedBy: String, val createdAt: String
+    val status: String, val reason: String, val requestedBy: String, val createdAt: String,
+    val conflictSnapshot: String = "{}", val resolution: String = "{}", val version: Long = 1,
+    val reviewedBy: String = "", val reviewReason: String = "", val mergedAt: String = ""
 )
