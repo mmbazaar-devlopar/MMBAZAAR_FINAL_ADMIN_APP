@@ -73,7 +73,11 @@ class OwnProcurementController(
 
     fun load() {
         if (mutableState.value.loading || mutableState.value.saving) return
-        mutableState.value = mutableState.value.copy(loading = true, warehouseDestinationsLoading = true, error = null, success = null)
+        mutableState.value = mutableState.value.copy(
+            loading = true, warehouseDestinationsLoading = true,
+            warehouseDestinations = emptyList(), warehouseDestinationsError = null,
+            error = null, success = null
+        )
         scope.launch {
             try {
                 val overview = repository.fetchOverview()
@@ -100,7 +104,9 @@ class OwnProcurementController(
             } catch (failure: Exception) {
                 mutableState.value = mutableState.value.copy(
                     loading = false,
+                    warehouseDestinations = emptyList(),
                     warehouseDestinationsLoading = false,
+                    warehouseDestinationsError = failure.message ?: "Warehouse destinations could not be loaded.",
                     permissionDenied = failure is SupabaseHttpException && failure.statusCode in 401..403,
                     error = failure.message ?: "Procurement তথ্য লোড করা যায়নি।"
                 )
