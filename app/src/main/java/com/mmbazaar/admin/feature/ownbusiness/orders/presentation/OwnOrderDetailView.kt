@@ -659,7 +659,7 @@ class OwnOrderDetailView(
         }
         detail.shipment.courierClaims.forEach { claim ->
             cardSection {
-                line(claim.claimCode + " • " + claim.claimType.replace('_', ' '), claim.status)
+                line(claim.claimCode + " • " + localizedClaimType(claim.claimType), localizedClaimStatus(claim.status))
                 line(context.getString(R.string.own_order_detail_claim_requested),
                     claim.requestedAmount.toPlainString() + " " + claim.currencyCode)
                 claim.approvedAmount?.let {
@@ -672,7 +672,7 @@ class OwnOrderDetailView(
                     line(context.getString(R.string.own_order_detail_claim_evidence), evidence.fileName)
                 }
                 claim.events.forEach { event ->
-                    line(event.eventType.replace('_', ' ') + " • " + event.createdAt, event.reason)
+                    line(localizedClaimEvent(event.eventType) + " • " + event.createdAt, event.reason)
                 }
             }
             when (claim.status) {
@@ -817,9 +817,11 @@ class OwnOrderDetailView(
         }
         if (outstandingRecovery.isNotEmpty() && recoverySource != null) {
             content.addView(button(
-                if (recoverySource == "return_to_origin") "Returned stock receive ও QC করুন"
-                else if (recoverySource == "customer_return") "Customer returned stock receive ও QC করুন"
-                else "Pre-dispatch stock recovery receive ও QC করুন"
+                context.getString(when (recoverySource) {
+                    "return_to_origin" -> R.string.own_order_detail_recovery_source_rto
+                    "customer_return" -> R.string.own_order_detail_recovery_source_customer_return
+                    else -> R.string.own_order_detail_recovery_source_predispatch
+                })
             ) {
                 requestStockRecovery(outstandingRecovery, recoverySource, state.activeBins)
             }.apply { isEnabled = state.recoveryActionOrderId != orderId }, spaced())
@@ -854,7 +856,7 @@ class OwnOrderDetailView(
             cardSection {
                 line(
                     context.getString(R.string.own_order_detail_return_logistics_request),
-                    logistics.method.uppercase() + " • " + logistics.status
+                    localizedReturnMethod(logistics.method) + " • " + localizedReturnLogisticsStatus(logistics.status)
                 )
                 line(context.getString(R.string.own_order_detail_reason), logistics.reason)
                 if (logistics.carrierName.isNotBlank()) line(context.getString(R.string.own_order_detail_return_logistics_carrier), logistics.carrierName)
@@ -874,7 +876,7 @@ class OwnOrderDetailView(
                     )
                 }
                 logistics.events.forEach { event ->
-                    line(event.eventType + " • " + event.createdAt, event.reason)
+                    line(localizedReturnEvent(event.eventType) + " • " + event.createdAt, event.reason)
                 }
             }
             when (logistics.status) {
@@ -1064,7 +1066,7 @@ class OwnOrderDetailView(
                     cardSection {
                         line(
                             context.getString(R.string.own_order_detail_refund_approval),
-                            approval.status.uppercase() + " • " + money(approval.amount)
+                            localizedRefundApprovalStatus(approval.status) + " • " + money(approval.amount)
                         )
                         line(context.getString(R.string.own_order_detail_refund_approval_method), approval.method + " • " + approval.paymentChannel)
                         line(context.getString(R.string.own_order_detail_refund_approval_reason), approval.reason)
@@ -1808,7 +1810,7 @@ class OwnOrderDetailView(
         val scroll = ScrollView(context).apply { addView(panel) }
         val dialog = AlertDialog.Builder(context)
             .setTitle(context.getString(R.string.own_order_detail_stock_receiving_title))
-            .setMessage(context.getString(R.string.own_order_detail_stock_recovery_source_message, source))
+            .setMessage(context.getString(R.string.own_order_detail_stock_recovery_source_message, localizedRecoverySource(source)))
             .setView(scroll)
             .setNegativeButton(context.getString(R.string.common_cancel), null)
             .setPositiveButton(context.getString(R.string.own_order_detail_save_stock_receipt), null)
