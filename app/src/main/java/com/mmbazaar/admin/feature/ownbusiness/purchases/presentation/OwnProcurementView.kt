@@ -296,6 +296,28 @@ class OwnProcurementView(
                     context.getString(R.string.own_procurement_ui_po_line, line.productTitle, line.orderedQuantity, line.receivedQuantity, line.outstandingQuantity),
                     12f, MUTED
                 ))
+                panel.addView(label(
+                    context.getString(
+                        R.string.own_procurement_ui_po_item_reconciliation,
+                        line.acceptedQuantityTotal,
+                        line.postedQuantityTotal,
+                        line.rejectedQuantityTotal,
+                        line.receiptLineCount
+                    ),
+                    11f,
+                    if (line.missingPostingLineCount > 0 || line.quantityMismatchLineCount > 0) DANGER else MUTED,
+                    line.missingPostingLineCount > 0 || line.quantityMismatchLineCount > 0
+                ))
+                if (line.missingPostingLineCount > 0 || line.quantityMismatchLineCount > 0) {
+                    panel.addView(label(
+                        context.getString(
+                            R.string.own_procurement_ui_po_item_reconciliation_warning,
+                            line.missingPostingLineCount,
+                            line.quantityMismatchLineCount
+                        ),
+                        10f, DANGER, true
+                    ))
+                }
             }
             panel.addView(label(context.getString(R.string.own_procurement_ui_po_inventory_provenance_title), 14f, INK, true), spaced())
             val provenance = po.inventoryProvenanceSummary
