@@ -9017,3 +9017,43 @@ Build/test/compile/lint/audit/check/verification/runtime execution নিষি�
 - **Known limitations:** Reattempts currently stop at pickup-confirmed. Reattempt-specific dispatch, tracking webhook association, delivery proof/attempts and order-level partial-delivery/RTO reconciliation remain for subsequent batches. The original package remains marked returned-to-origin in this batch; the new reattempt is a separate transport record. No stock re-consumption, return restock, refund, order lifecycle transition or shipment status change is performed here.
 - **Validation and operations:** No build, compile, test, lint, audit, check, verification, migration execution, database query, CI/workflow, APK build or runtime operation was performed. The migration is written but not applied. Status remains `CODE_WRITTEN_NOT_TESTED`.
 - **Next single task:** Extend the courier tracking-event and package delivery-attempt read/write contracts to the exact reattempt ID and its new tracking reference, then add reattempt dispatch/proof events without changing original package or manifest snapshots and without duplicating stock consumption or customer collection.
+
+
+## 288. Own package RTO reattempt dispatch, tracking and delivery proof
+
+- **Updated at:** 2027-01-01 (Asia/Dhaka)
+- **Status:** CODE_WRITTEN_NOT_TESTED
+- **Phase/Epic:** Phase B — Own Business only / Delivery & Courier / Package reattempt lifecycle.
+- **Implemented:**
+  - Extended the separate reattempt record through the controlled lifecycle: `prepared → pickup_confirmed → dispatched → delivered` or `returned_to_origin`. Failed/recipient-unavailable/address/refusal attempts append immutable attempt rows while retaining the dispatched state and advancing the reattempt version.
+  - Added dispatch confirmation with a required courier handover/reference and reason. Dispatch is permitted only after the dedicated reattempt manifest has confirmed pickup.
+  - Added immutable reattempt delivery-attempt records, including recipient, phone, proof reference, note, reason, actor and attempt number. A delivered outcome requires recipient and proof evidence.
+  - Added manual reattempt tracking events and linked the existing signed courier webhook ingestion to the new tracking reference. The webhook now resolves a tracking reference against the reattempt record and stores `package_reattempt_id` on the tracking event; it does not rewrite the original package tracking reference.
+  - Expanded the reattempt read model to return dispatch/delivery evidence, attempts and tracking history. Added Kotlin mapping, controller methods, order-detail actions and English/Bengali strings.
+  - Preserved the original package row, original manifest snapshot, order lifecycle, inventory, payment, refund and collection ledgers. Reattempt delivery is recorded as its own transport outcome and is not yet reflected in order-level aggregate status.
+  - Prevented RTO return/QC intake while a reattempt is prepared, pickup-confirmed, dispatched or delivered. A returned-to-origin reattempt can proceed to the existing package RTO return intake path.
+- **Changed files:**
+  - `supabase/migrations/20270101730000_own_package_rto_reattempt_delivery_tracking.sql`
+  - `app/src/main/java/com/mmbazaar/admin/feature/ownbusiness/orders/domain/OwnOrderContracts.kt`
+  - `app/src/main/java/com/mmbazaar/admin/feature/ownbusiness/orders/data/SupabaseOwnOrderRepository.kt`
+  - `app/src/main/java/com/mmbazaar/admin/feature/ownbusiness/orders/presentation/OwnOrdersController.kt`
+  - `app/src/main/java/com/mmbazaar/admin/feature/ownbusiness/orders/presentation/OwnOrderDetailView.kt`
+  - `app/src/main/java/com/mmbazaar/admin/OwnBusinessWorkspaceActivity.kt`
+  - `app/src/main/res/values/strings.xml`
+  - `app/src/main/res/values-bn/strings.xml`
+  - `docs/AGENT_PROGRESS_AND_HANDOFF_BN.md`
+- **Commit SHAs:**
+  - Reattempt dispatch, tracking and delivery migration: `920218d815c55f934ef56a1030b4b51a8c4fdb91`
+  - Early webhook tracking and lifecycle evidence constraint refinement: `8cc8ce60eaac0297b7779c7b8e92a2f1fe97a692`
+  - Order contracts: `5b72d7b25c8e473913eac9b32e0ed1a96361f3af`
+  - Order repository: `a87dc20a86ca2468c09769758a423e60dee21263`
+  - Order controller: `6793f2cd1e152c47e8d5dd19143b23224108873d`, `766b17fd2dc532c34e8ad4d3a035e08bcd7611c2`
+  - Order detail UI: `03b927deef3d83a550def5872989b9e192c87fcd`, `b2d8d5d5ed50a293370a933974ff038732bb3351`, `83c95c96346f8bd6ced9cc908bb8ed9634f610cd`
+  - Workspace action wiring: `1b43903266400a88fdbaddf5d97ba1f87eea68c9`
+  - English resources: `9fb27e83b208a2852934af37a1d0185c5eda79d0`, `c552777fc630328f801452985d12e071e61642ca`
+  - Bengali resources: `7ac69a6e47977562eb8400fa4324879ec595f560`, `63593bb428fecb8add0f7155bf4a8285ed972c72`
+  - Progress/handoff: recorded by this update.
+- **UI/action traceability:** Own Order Detail → active reattempt → Confirm Dispatch → record tracking updates / Record Delivery Outcome → immutable attempt history and proof. Courier webhooks using the new tracking reference are attached to the matching reattempt ID.
+- **Known limitations:** Order-level delivered/partially-delivered/returned aggregation has not yet been reconciled against terminal reattempt outcomes. Original `order_shipment_packages.status` remains `returned_to_origin`; the reattempt record is authoritative for the subsequent transport outcome. No duplicate stock consumption, restock, refund or customer collection is performed.
+- **Validation and operations:** No build, compile, test, lint, audit, check, verification, migration execution, database query, CI/workflow, APK build or runtime operation was performed. The migration is written but not applied. Status remains `CODE_WRITTEN_NOT_TESTED`.
+- **Next single task:** Reconcile terminal reattempt outcomes into the Own order/shipment package aggregate read model and lifecycle without mutating original package/manifest snapshots or duplicating inventory, payment, refund or collection ledgers. Ensure a returned reattempt can enter the existing package RTO return/QC intake exactly once, while a delivered reattempt is counted as delivered rather than still returned.
