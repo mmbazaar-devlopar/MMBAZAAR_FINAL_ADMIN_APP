@@ -2399,4 +2399,6 @@ SLA: %5$s • Escalation L%6$d • সংস্করণ %7$d
     <string name="own_procurement_ui_requisition_event_rejected">প্রত্যাখ্যাত</string>
     <string name="own_procurement_ui_requisition_event_rfq_created">RFQ তৈরি</string>
     <string name="own_procurement_ui_requisition_event_po_issued">Purchase Order ইস্যু</string>
+    <string name="own_procurement_ui_requisition_timeline_loading">পুরোনো টাইমলাইন ইভেন্ট লোড হচ্ছে…</string>
+    <string name="own_procurement_ui_requisition_timeline_load_more">আরও পুরোনো ইভেন্ট দেখুন</string>
 </resources>
