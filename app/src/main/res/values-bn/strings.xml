@@ -3471,4 +3471,14 @@ SLA: %5$s • Escalation L%6$d • সংস্করণ %7$d
     <string name="own_pim_merge_history_item">#%1$s • %2$s (%3$s) → %4$s (%5$s) • %6$s</string>
     <string name="own_pim_merge_history_detail">কারণ: %1$s • Before: %2$s • After: %3$s</string>
     <string name="own_purchase_ui_report_subject">MM BAZAAR নিজস্ব ক্রয় লেজার</string>
+    <string name="own_orders_ui_export_sensitive_column">%1$s • সংবেদনশীল</string>
+    <string name="own_orders_ui_export_column_order_id">Order ID</string>
+    <string name="own_orders_ui_export_column_status">অবস্থা</string>
+    <string name="own_orders_ui_export_column_created_at">তৈরির সময়</string>
+    <string name="own_orders_ui_export_column_total">মোট পরিমাণ</string>
+    <string name="own_orders_ui_export_column_item_count">পণ্যের সংখ্যা</string>
+    <string name="own_orders_ui_export_column_payment_method">পেমেন্ট পদ্ধতি</string>
+    <string name="own_orders_ui_export_column_customer_name">গ্রাহকের নাম</string>
+    <string name="own_orders_ui_export_column_phone">ফোন নম্বর</string>
+    <string name="own_orders_ui_export_column_address">ডেলিভারি ঠিকানা</string>
 </resources>
