@@ -10209,3 +10209,29 @@ Build/test/compile/lint/audit/check/verification/runtime execution নিষি�
 - **Blockers / approvals:** None. No setting contract, permission, availability or server behavior was changed.
 - **Next agent task:** Continue the next incomplete Parent Admin feature-owned Activity localization batch. Select the next highest-priority Parent screen from the Master Blueprint, migrate its remaining hard-coded user-visible copy into default English and Bengali resources, and preserve all route, permission, data and business contracts. Do not run build/test/check/audit/verification.
 - **Validation:** CODE ONLY. No build, compile, test, lint, static analysis, audit, verification, migration execution or runtime operation was run.
+
+
+## 78. Own Business inventory cost baseline বাংলা/ইংরেজি localization
+
+- **Updated at:** 2027-01-02 04:35 +06:00
+- **Status:** CODE_WRITTEN_NOT_TESTED
+- **Epic / Feature:** E05 Own Inventory + E07 Own Finance → Opening Inventory Cost Baseline
+- **Implemented:**
+  - Migrated the full cost-baseline screen's headings, explanatory copy, loading/error/empty states, status/value/source summaries, action labels and all create/review dialog labels to Android string resources.
+  - Added default English and Bengali resources, including localized baseline lifecycle labels, source-type labels and event labels.
+  - Kept input defaults, numeric parsing, source type enum values, approval decision values, request retry behavior, evidence references and all inventory/finance contracts unchanged.
+  - Replaced locale-dependent hint-text checks for numeric input with stable field-index checks so Bengali translation cannot alter input behavior.
+- **Changed files:**
+  - `app/src/main/java/com/mmbazaar/admin/feature/ownbusiness/finance/costbaseline/presentation/OwnInventoryCostBaselineView.kt`
+  - `app/src/main/res/values/strings.xml`
+  - `app/src/main/res/values-bn/strings.xml`
+  - `docs/AGENT_PROGRESS_AND_HANDOFF_BN.md`
+- **Commit SHAs:**
+  - Cost baseline UI: 33dc9fa2183693daf7cad90c4cd58a29c594d02c
+  - English resources: 3537791cf6fcd6d20e253752969d254782cab3e6
+  - Bengali resources: a49b8605ba2e89ffe678915c8acf545bd9b9ef78
+  - Progress handoff: pending
+- **Remaining work:** Own Business accounting, finance, procurement, inventory, product, order, customer, delivery, marketing and reports screens still require feature-owned UI localization. This batch covers only the opening inventory cost baseline screen.
+- **Blockers / approvals:** None. No cost valuation formula, inventory mutation, approval authority or accounting posting behavior was changed.
+- **Next agent task:** Localize the Own Business Accounting Control Center screen (chart of accounts, accounting periods, journals, period close readiness, audit history, general ledger and financial statement dialogs) into default English and Bengali resources. Preserve journal balance, period locking, approval, posting, reversal, read-only projections and finance permission contracts. Do not run build/test/check/audit/verification.
+- **Validation:** CODE ONLY. No build, compile, test, lint, static analysis, audit, verification, migration execution or runtime operation was run.
