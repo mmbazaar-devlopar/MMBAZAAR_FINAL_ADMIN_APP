@@ -2086,8 +2086,8 @@ Actor: %4$s</string>
     <string name="own_reports_empty">No report data found for the selected period.</string>
     <string name="own_reports_access_denied">Reports require Own Orders, Inventory, Finance and customer-management permissions.</string>
     <string name="own_reports_back">Back to Own Business</string>
-    <string name="own_nav_analytics_section">REPORTS & ANALYTICS</string>
-    <string name="own_nav_reports">Reports & Analytics</string>
+    <string name="own_nav_analytics_section">REPORTS &amp; ANALYTICS</string>
+    <string name="own_nav_reports">Reports &amp; Analytics</string>
     <string name="own_notice_reports">Read-only Own Business operational reports. Order value, actual collections, expenses and inventory value remain separate measures.</string>
     <string name="own_reports_load_error">Own Business report could not be loaded.</string>
     <string name="own_reports_source_orders">Orders</string>
