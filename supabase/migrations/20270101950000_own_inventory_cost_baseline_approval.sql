@@ -5,6 +5,7 @@ create table if not exists own_business.inventory_cost_baselines (
   request_id uuid not null,
   product_id text not null references own_business.products(id) on delete restrict,
   quantity_snapshot bigint not null check (quantity_snapshot > 0),
+  quantity_snapshot_at timestamptz not null default now(),
   valuation_date date not null,
   direct_acquisition_total numeric(18,2) not null check (direct_acquisition_total >= 0),
   freight_total numeric(18,2) not null default 0 check (freight_total >= 0),
@@ -179,8 +180,12 @@ begin
   if p_decision='approved' then
     select coalesce(stock,0)::bigint into v_stock
       from own_business.products where id=v_row.product_id for update;
-    if not found or v_stock<>v_row.quantity_snapshot then
-      raise exception 'Own stock changed after submission; reject and create a fresh quantity baseline' using errcode='40001';
+    if not found or v_stock<>v_row.quantity_snapshot
+     or exists(select 1 from own_business.inventory_purchases ip
+       where ip.product_id=v_row.product_id and ip.created_at>v_row.quantity_snapshot_at)
+     or exists(select 1 from own_business.inventory_adjustments ia
+       where ia.product_id=v_row.product_id and ia.created_at>v_row.quantity_snapshot_at) then
+      raise exception 'Own stock or cost movement changed after the captured snapshot; reject and create a fresh baseline' using errcode='40001';
     end if;
     with superseded as (
       update own_business.inventory_cost_baselines set status='superseded',updated_at=now()
@@ -222,7 +227,7 @@ begin
   from (
     select b.created_at,jsonb_build_object(
       'id',b.id,'request_id',b.request_id,'product_id',b.product_id,'product_title',p.title,
-      'quantity_snapshot',b.quantity_snapshot,'valuation_date',b.valuation_date,
+      'quantity_snapshot',b.quantity_snapshot,'quantity_snapshot_at',b.quantity_snapshot_at,'valuation_date',b.valuation_date,
       'direct_acquisition_total',b.direct_acquisition_total,'freight_total',b.freight_total,
       'duty_total',b.duty_total,'handling_total',b.handling_total,'total_value',b.total_value,
       'unit_cost',b.unit_cost,'source_type',b.source_type,'source_reference',b.source_reference,
@@ -352,9 +357,9 @@ begin
     select (baseline.id is not null
       and baseline.quantity_snapshot=coalesce(p.stock,0)::bigint
       and not exists(select 1 from own_business.inventory_purchases ip
-        where ip.product_id=p.id and ip.created_at>baseline.reviewed_at)
+        where ip.product_id=p.id and ip.created_at>baseline.quantity_snapshot_at)
       and not exists(select 1 from own_business.inventory_adjustments ia
-        where ia.product_id=p.id and ia.created_at>baseline.reviewed_at)
+        where ia.product_id=p.id and ia.created_at>baseline.quantity_snapshot_at)
     ) as is_current
   ) eligible on true
   where p.id=any(p_product_ids);
