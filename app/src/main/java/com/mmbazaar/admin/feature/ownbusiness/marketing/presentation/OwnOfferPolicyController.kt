@@ -186,10 +186,6 @@ class OwnOfferPolicyController(
                     verificationSaving = false,
                     notice = "Own customer contact verification evidence recorded (" + result.optString("id") + "). This is a manual evidence attestation, not an OTP check."
                 )
-                if (mutable.value.qualificationPreview != null) {
-                    val preview = mutable.value.qualificationPreview
-                    if (preview?.optString("kind") == "referral") previewReferralLoyalty(preview.optString("policy_id"), preview.optString("customer_key"))
-                }
             } catch (cancelled: CancellationException) {
                 mutable.value = mutable.value.copy(verificationSaving = false)
                 throw cancelled
