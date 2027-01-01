@@ -314,6 +314,40 @@ class SupabaseOwnProcurementRepository(
         )
     }
 
+    override suspend fun fetchRequisitionTimelinePage(
+        requisitionId: String, beforeOccurredAt: String?, beforeEventId: String?, limit: Int
+    ): OwnRequisitionTimelinePage {
+        require(requisitionId.isNotBlank() && limit in 1..100)
+        require((beforeOccurredAt == null) == (beforeEventId == null))
+        val payload = JSONObject(callJson(REQUISITION_TIMELINE_PAGE_RPC, JSONObject()
+            .put("p_requisition_id", requisitionId)
+            .put("p_before_occurred_at", beforeOccurredAt ?: JSONObject.NULL)
+            .put("p_before_event_id", beforeEventId ?: JSONObject.NULL)
+            .put("p_limit", limit)))
+        val rows = payload.optJSONArray("items") ?: JSONArray()
+        val events = buildList {
+            for (index in 0 until rows.length()) {
+                val event = rows.optJSONObject(index) ?: continue
+                val eventId = event.optString("event_id").trim()
+                val type = event.optString("event_type").trim()
+                if (eventId.isBlank() || type.isBlank()) continue
+                add(OwnRequisitionTimelineEvent(
+                    eventId = eventId, eventType = type,
+                    actorId = event.optString("actor_id"),
+                    occurredAt = event.optString("occurred_at"),
+                    note = event.optString("note"),
+                    referenceId = event.optString("reference_id").takeIf(String::isNotBlank),
+                    referenceNumber = event.optString("reference_number")
+                ))
+            }
+        }.sortedWith(compareBy<OwnRequisitionTimelineEvent> { it.occurredAt }.thenBy { it.eventId })
+        return OwnRequisitionTimelinePage(
+            events = events, hasMore = payload.optBoolean("has_more"),
+            nextOccurredAt = payload.optString("next_occurred_at").takeIf(String::isNotBlank),
+            nextEventId = payload.optString("next_event_id").takeIf(String::isNotBlank)
+        )
+    }
+
     override suspend fun fetchSupplierInvoiceDetail(id: String): OwnSupplierInvoiceDetail {
         val row = JSONObject(callJson(INVOICE_DETAIL_RPC, JSONObject().put("p_invoice_id", id)))
         val items = row.optJSONArray("items") ?: JSONArray()
@@ -611,6 +645,7 @@ class SupabaseOwnProcurementRepository(
         const val PO_DETAIL_RPC = "/rest/v1/rpc/admin_get_own_purchase_order_detail"
         const val GRN_DETAIL_RPC = "/rest/v1/rpc/admin_get_own_goods_receipt_detail"
         const val REQUISITION_DETAIL_RPC = "/rest/v1/rpc/admin_get_own_purchase_requisition_detail"
+        const val REQUISITION_TIMELINE_PAGE_RPC = "/rest/v1/rpc/admin_get_own_purchase_requisition_timeline_page"
         const val INVOICE_DETAIL_RPC = "/rest/v1/rpc/admin_get_own_supplier_invoice_detail"
         const val INVOICE_MATCH_EVIDENCE_RPC = "/rest/v1/rpc/admin_get_own_supplier_invoice_match_evidence"
         const val RFQ_DETAIL_RPC = "/rest/v1/rpc/admin_get_own_purchase_rfq_detail"
