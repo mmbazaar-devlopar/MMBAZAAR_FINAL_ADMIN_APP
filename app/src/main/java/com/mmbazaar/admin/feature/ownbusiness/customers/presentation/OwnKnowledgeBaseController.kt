@@ -41,7 +41,7 @@ class OwnKnowledgeBaseController(
 
     fun load(refresh: Boolean = true) {
         val current = mutable.value
-        if (current.loading || (!refresh && !current.hasMore)) return
+        if (!refresh && (current.loading || !current.hasMore)) return
         val request = ++generation
         val offset = if (refresh) 0 else nextOffset
         mutable.value = current.copy(
