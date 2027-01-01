@@ -721,6 +721,13 @@ interface OwnOrderRepository {
         throw UnsupportedOperationException("Own delivery attempt recording is unavailable")
     }
 
+    suspend fun recordOwnShipmentTrackingEvent(
+        orderId: String, expectedShipmentVersion: Long, eventType: String,
+        eventLocation: String, description: String
+    ): OwnOrderShipmentSnapshot {
+        throw UnsupportedOperationException("Own shipment tracking event recording is unavailable")
+    }
+
     suspend fun fetchOrderCancellation(orderId: String): OwnOrderCancellationSnapshot {
         throw UnsupportedOperationException("Own order cancellation history is unavailable")
     }
