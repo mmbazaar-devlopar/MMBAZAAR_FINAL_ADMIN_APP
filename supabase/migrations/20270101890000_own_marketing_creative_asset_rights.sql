@@ -251,7 +251,10 @@ begin
      if not found or not private.own_pim_product_allowed(v_media.product_id) then
        raise exception 'PIM media record is no longer active or accessible' using errcode='42501';
      end if;
-     if v_pim_media.usage_rights<>v_row.usage_rights
+     if v_pim_media.media_type<>v_row.asset_type
+       or v_pim_media.source_name<>v_row.source_name
+       or coalesce(v_pim_media.source_url,'')<>coalesce(v_row.source_url,'')
+       or v_pim_media.usage_rights<>v_row.usage_rights
        or coalesce(v_pim_media.rights_reference,'')<>coalesce(v_row.rights_reference,'')
        or v_pim_media.rights_expires_at is distinct from v_row.rights_expires_at then
        raise exception 'PIM rights metadata changed; refresh the creative rights snapshot' using errcode='40001';
@@ -312,12 +315,14 @@ begin
      'media_sha256',ma.sha256,'media_scan_status',ma.scan_status,'media_product_id',ma.product_id,
      'media_active',pm.is_active,
      'media_rights_current',(a.media_asset_id is null or (ma.scan_status='clean' and ma.archived_at is null
-       and pm.is_active and pm.usage_rights=a.usage_rights
+       and pm.is_active and pm.media_type=a.asset_type and pm.source_name=a.source_name
+       and coalesce(pm.source_url,'')=coalesce(a.source_url,'') and pm.usage_rights=a.usage_rights
        and coalesce(pm.rights_reference,'')=coalesce(a.rights_reference,'')
        and pm.rights_expires_at is not distinct from a.rights_expires_at)),
      'rights_valid',(a.usage_rights<>'unknown' and (a.rights_expires_at is null or a.rights_expires_at>=current_date)
        and (a.media_asset_id is null or (ma.scan_status='clean' and ma.archived_at is null
-         and pm.is_active and pm.usage_rights=a.usage_rights
+         and pm.is_active and pm.media_type=a.asset_type and pm.source_name=a.source_name
+         and coalesce(pm.source_url,'')=coalesce(a.source_url,'') and pm.usage_rights=a.usage_rights
          and coalesce(pm.rights_reference,'')=coalesce(a.rights_reference,'')
          and pm.rights_expires_at is not distinct from a.rights_expires_at))),
      'events',coalesce((select jsonb_agg(jsonb_build_object(
