@@ -51,8 +51,11 @@ begin
  if v_item.accepted_quantity>0 then
    select * into v_assignment from own_business.order_stock_recovery_bin_assignments
    where recovery_item_id=v_item.id;
-   if not found or v_assignment.quantity<>v_item.accepted_quantity
-      or v_assignment.product_id<>v_item.product_id then
+   if not found or v_assignment.receipt_id<>v_item.receipt_id
+      or v_assignment.consumption_link_id<>v_item.consumption_link_id
+      or v_assignment.quantity<>v_item.accepted_quantity
+      or v_assignment.product_id<>v_item.product_id
+      or v_assignment.inventory_adjustment_id is distinct from v_item.inventory_adjustment_id then
      raise exception 'Every accepted recovery quantity requires a matching immutable Bin assignment'
        using errcode='23514';
    end if;
