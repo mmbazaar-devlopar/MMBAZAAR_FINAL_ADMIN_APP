@@ -140,12 +140,24 @@ class OwnOfferPolicyView(context: Context, private val actions: Actions) : Linea
         }
         val name = field("Policy name", existing?.name.orEmpty())
         val code = field("Coupon code (coupon only)", existing?.code.orEmpty())
-        val template = when (existing?.kind ?: "coupon") {
+        fun templateFor(selectedKind: String) = when (selectedKind) {
             "referral" -> """{"max_referrals_per_referrer":10,"referrer_reward_amount":0,"referee_reward_amount":0,"block_self_referral":true,"require_verified_contacts":true,"qualifying_order_required":true}"""
             "loyalty" -> """{"earn_basis":"net_merchandise_amount","points_per_currency_unit":1,"max_redemption_percent":20,"minimum_redemption_points":100,"points_expiry_days":365}"""
             else -> """{"discount_type":"percentage","discount_value":10,"max_discount_amount":100,"budget_amount":10000,"max_uses_per_customer":1,"max_uses_total":100,"stacking_policy":"none","allowed_channels":["website"],"eligible_customer_group":"all","minimum_order_amount":0}"""
         }
-        val policy = field("Policy JSON (bounded caps and anti-abuse rules)", existing?.policy?.toString(2) ?: template, true)
+        val policy = field("Policy JSON (bounded caps and anti-abuse rules)",
+            existing?.policy?.toString(2) ?: templateFor(kind.selectedItem.toString()), true)
+        var lastKind = kind.selectedItem.toString()
+        kind.onItemSelectedListener = object : android.widget.AdapterView.OnItemSelectedListener {
+            override fun onNothingSelected(parent: android.widget.AdapterView<*>?) = Unit
+            override fun onItemSelected(parent: android.widget.AdapterView<*>?, selectedView: View?, position: Int, id: Long) {
+                val selectedKind = kind.selectedItem.toString()
+                if (selectedKind != lastKind) {
+                    policy.setText(templateFor(selectedKind))
+                    lastKind = selectedKind
+                }
+            }
+        }
         listOf(name, code, policy).forEach { panel.addView(it, params()) }
         AlertDialog.Builder(context).setTitle(if (existing == null) "New promotion policy" else "Edit policy draft")
             .setView(panel).setNegativeButton("Cancel", null)
