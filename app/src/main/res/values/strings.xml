@@ -2444,4 +2444,5 @@ Actor: %4$s</string>
     <string name="own_procurement_ui_po_item_reconciliation">Accepted: %1$d • Ledger posted: %2$d • Rejected: %3$d • GRN lines: %4$d</string>
     <string name="own_procurement_ui_po_item_reconciliation_warning">Reconciliation warning: %1$d accepted line(s) missing a ledger link; %2$d line(s) have a posted-quantity mismatch.</string>
     <string name="own_procurement_ui_po_item_received_quantity_check">PO received: %1$d • GRN received total: %2$d • Difference: %3$d</string>
+    <string name="own_procurement_ui_po_received_quantity_summary">PO items: %1$d • Items with discrepancy: %2$d • PO received total: %3$d • GRN received total: %4$d • Total absolute difference: %5$d</string>
 </resources>
