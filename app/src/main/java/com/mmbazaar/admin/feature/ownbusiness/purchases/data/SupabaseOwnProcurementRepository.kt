@@ -382,6 +382,23 @@ class SupabaseOwnProcurementRepository(
         }
     }
 
+    override suspend fun recordSupplierPayablePayment(input: OwnSupplierPayablePaymentInput): String {
+        require(input.requestId.isNotBlank() && input.payableId.isNotBlank())
+        require(input.amount > BigDecimal.ZERO && input.amount.scale() <= 2)
+        require(input.expectedPaidAmount >= BigDecimal.ZERO)
+        require(input.expectedUpdatedAt.isNotBlank() && input.reason.isNotBlank())
+        require(input.paymentChannel in setOf("cash", "bank", "mobile_wallet", "card", "other"))
+        return callScalar(RECORD_PAYABLE_PAYMENT_RPC, JSONObject()
+            .put("p_request_id", input.requestId)
+            .put("p_payable_id", input.payableId)
+            .put("p_amount", input.amount)
+            .put("p_payment_channel", input.paymentChannel)
+            .put("p_expected_paid_amount", input.expectedPaidAmount)
+            .put("p_expected_updated_at", input.expectedUpdatedAt)
+            .put("p_external_reference", input.externalReference.trim())
+            .put("p_reason", input.reason.trim()))
+    }
+
     override suspend fun fetchSupplierPayableDetail(id: String): OwnSupplierPayableDetail {
         require(id.isNotBlank()) { "Supplier payable ID is required." }
         val row = JSONObject(callJson(PAYABLE_DETAIL_RPC, JSONObject().put("p_payable_id", id)))
@@ -508,5 +525,6 @@ class SupabaseOwnProcurementRepository(
         const val RFQ_DETAIL_RPC = "/rest/v1/rpc/admin_get_own_purchase_rfq_detail"
         const val PAYABLES_RPC = "/rest/v1/rpc/admin_get_own_supplier_payables"
         const val PAYABLE_DETAIL_RPC = "/rest/v1/rpc/admin_get_own_supplier_payable_detail"
+        const val RECORD_PAYABLE_PAYMENT_RPC = "/rest/v1/rpc/admin_record_own_supplier_payable_payment"
     }
 }
