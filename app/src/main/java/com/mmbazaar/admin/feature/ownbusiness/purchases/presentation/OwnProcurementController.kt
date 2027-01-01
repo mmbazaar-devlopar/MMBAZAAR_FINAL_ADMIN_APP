@@ -79,7 +79,13 @@ class OwnProcurementController(
                 val overview = repository.fetchOverview()
                 val vendors = repository.fetchVendors()
                 val products = productDirectory.fetchProducts()
-                val destinationResult = runCatching { warehouseDestinationDirectory.fetchActiveDestinations() }
+                val destinationResult = try {
+                    Result.success(warehouseDestinationDirectory.fetchActiveDestinations())
+                } catch (cancelled: CancellationException) {
+                    throw cancelled
+                } catch (failure: Exception) {
+                    Result.failure(failure)
+                }
                 mutableState.value = mutableState.value.copy(
                     loading = false, overview = overview, vendors = vendors, products = products,
                     warehouseDestinations = destinationResult.getOrDefault(emptyList()),
