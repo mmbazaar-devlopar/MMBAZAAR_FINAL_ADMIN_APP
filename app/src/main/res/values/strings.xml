@@ -2760,4 +2760,10 @@ Actor: %4$s</string>
     <string name="own_courier_performance_claims">Courier claims: %1$d</string>
     <string name="own_courier_performance_finance">COD batches: %1$d • fee variance: %2$s • remittance variance: %3$s • approved claims: %4$s • recovered: %5$s</string>
     <string name="own_courier_performance_coverage">Coverage: %1$s %2$s • %3$d shipments • %4$s</string>
+
+    <string name="own_order_intake_delivery_district">Delivery district / city</string>
+    <string name="own_order_intake_delivery_area">Delivery area / locality (optional)</string>
+    <string name="own_order_intake_delivery_postal_code">Delivery postal code (optional)</string>
+    <string name="own_order_detail_courier_destination">Destination: %1$s • %2$s • %3$s</string>
+    <string name="own_order_detail_courier_destination_required">This order has no structured delivery district. Courier serviceability cannot be inferred from the free-form address. Update the order destination before choosing a courier.</string>
 </resources>
