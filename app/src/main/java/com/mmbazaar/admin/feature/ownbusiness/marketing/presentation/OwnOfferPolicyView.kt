@@ -15,6 +15,8 @@ import org.json.JSONArray
 import com.mmbazaar.admin.feature.ownbusiness.marketing.domain.OwnCouponPreviewLine
 import com.mmbazaar.admin.feature.ownbusiness.marketing.domain.OwnReferralAttributionDraft
 import com.mmbazaar.admin.feature.ownbusiness.marketing.domain.OwnCustomerContactVerificationDraft
+import com.mmbazaar.admin.feature.ownbusiness.marketing.domain.OwnRepeatPurchaseReminderDraft
+import com.mmbazaar.admin.feature.ownbusiness.marketing.domain.OwnRepeatPurchaseReminderPolicy
 import java.util.UUID
 
 class OwnOfferPolicyView(context: Context, private val actions: Actions) : LinearLayout(context) {
@@ -29,6 +31,11 @@ class OwnOfferPolicyView(context: Context, private val actions: Actions) : Linea
         fun previewReferralLoyalty(policyId: String, customerKey: String)
         fun recordCustomerContactVerification(draft: OwnCustomerContactVerificationDraft)
         fun recordReferralAttribution(draft: OwnReferralAttributionDraft)
+        fun reloadRepeatPurchasePolicies()
+        fun selectRepeatPurchasePolicy(policyId: String)
+        fun saveRepeatPurchasePolicy(policyId: String?, expectedVersion: Long?, draft: OwnRepeatPurchaseReminderDraft)
+        fun transitionRepeatPurchasePolicy(action: String, reason: String)
+        fun previewRepeatPurchaseReminder(policyId: String, customerKey: String, channel: String)
         fun clearSelection()
     }
 
@@ -56,6 +63,14 @@ class OwnOfferPolicyView(context: Context, private val actions: Actions) : Linea
     private val qualificationCustomerKey = EditText(context).apply { hint = "Own customer key (user:…, phone:…, order:…)"; singleLine = true }
     private val qualificationResult = TextView(context).apply { setTextColor(Color.rgb(45, 50, 55)); textSize = 12f }
     private var selectedPolicy: com.mmbazaar.admin.feature.ownbusiness.marketing.domain.OwnOfferPolicy? = null
+    private val retentionList = LinearLayout(context).apply { orientation = VERTICAL }
+    private val retentionDetail = LinearLayout(context).apply { orientation = VERTICAL }
+    private val retentionCustomerKey = EditText(context).apply { hint = "Own customer key (user:…, phone:…, order:…)"; singleLine = true }
+    private val retentionChannel = Spinner(context).apply {
+        adapter = ArrayAdapter(context, android.R.layout.simple_spinner_dropdown_item, listOf("email", "sms", "whatsapp", "push"))
+    }
+    private val retentionPreviewResult = TextView(context).apply { setTextColor(Color.rgb(45, 50, 55)); textSize = 12f }
+    private var selectedRetentionPolicy: OwnRepeatPurchaseReminderPolicy? = null
 
     init {
         orientation = VERTICAL
@@ -114,12 +129,30 @@ class OwnOfferPolicyView(context: Context, private val actions: Actions) : Linea
             } else actions.previewReferralLoyalty(policy.id, qualificationCustomerKey.text.toString())
         }, params())
         addView(qualificationResult, params())
+        addView(label("Repeat-purchase reminder eligibility (read-only)", 16f, true), params())
+        addView(label("Requires an approved reminder policy, a delivered and fully reconciled latest Own order, current channel consent and the configured customer-message frequency cap. No message is queued or sent.", 11f), params())
+        addView(button("Refresh reminder policies") { actions.reloadRepeatPurchasePolicies() }, params())
+        addView(button("Create reminder policy") { showRepeatPolicyEditor(null) }, params())
+        addView(retentionList, params())
+        addView(retentionDetail, params())
+        addView(retentionCustomerKey, params())
+        addView(retentionChannel, params())
+        addView(button("Preview reminder eligibility") {
+            val policy = selectedRetentionPolicy
+            if (policy == null || policy.status != "approved") {
+                android.widget.Toast.makeText(context, "Open an approved repeat-purchase reminder policy first.", android.widget.Toast.LENGTH_LONG).show()
+            } else if (retentionCustomerKey.text.toString().trim().isBlank()) {
+                android.widget.Toast.makeText(context, "Enter an Own customer key.", android.widget.Toast.LENGTH_LONG).show()
+            } else actions.previewRepeatPurchaseReminder(policy.id, retentionCustomerKey.text.toString(), retentionChannel.selectedItem.toString())
+        }, params())
+        addView(retentionPreviewResult, params())
         kindFilter.onItemSelectedListener = object : android.widget.AdapterView.OnItemSelectedListener {
             override fun onNothingSelected(parent: android.widget.AdapterView<*>?) = Unit
             override fun onItemSelected(parent: android.widget.AdapterView<*>?, view: View?, position: Int, id: Long) {
                 actions.filter(kindFilter.selectedItem?.toString() ?: "all")
             }
         }
+        actions.reloadRepeatPurchasePolicies()
         search.addTextChangedListener(object : android.text.TextWatcher {
             override fun beforeTextChanged(s: CharSequence?, start: Int, count: Int, after: Int) = Unit
             override fun onTextChanged(s: CharSequence?, start: Int, before: Int, count: Int) {
@@ -131,6 +164,39 @@ class OwnOfferPolicyView(context: Context, private val actions: Actions) : Linea
 
     fun render(state: OwnOfferPolicyState) {
         selectedPolicy = state.selected
+        selectedRetentionPolicy = state.selectedRetentionPolicy
+        retentionPreviewResult.text = state.retentionPreview?.let(::formatRetentionPreview)
+            ?: if (state.retentionPreviewLoading) "Calculating reminder eligibility…" else ""
+        retentionList.removeAllViews()
+        state.retentionPolicies.forEach { policy ->
+            val card = LinearLayout(context).apply { orientation = VERTICAL; setPadding(dp(10), dp(8), dp(10), dp(8)); setBackgroundColor(Color.rgb(246, 247, 248)) }
+            card.addView(label(policy.name, 14f, true), params())
+            card.addView(label("${policy.status.uppercase()} • v${policy.version} • ${policy.minimumDaysAfterDelivery} days • ${policy.maxCustomerMessagesPerWindow}/${policy.frequencyWindowDays} days", 10f), params())
+            card.addView(button("Open reminder policy") { actions.selectRepeatPurchasePolicy(policy.id) }, params())
+            retentionList.addView(card, params())
+        }
+        retentionDetail.removeAllViews()
+        state.selectedRetentionPolicy?.let { policy ->
+            val card = LinearLayout(context).apply { orientation = VERTICAL; setPadding(dp(12), dp(10), dp(12), dp(10)); setBackgroundColor(Color.rgb(249, 249, 247)) }
+            card.addView(label(policy.name, 15f, true), params())
+            card.addView(label("${policy.status.uppercase()} • version ${policy.version}", 11f), params())
+            card.addView(label("Minimum days after delivery: ${policy.minimumDaysAfterDelivery} • Message cap: ${policy.maxCustomerMessagesPerWindow} per ${policy.frequencyWindowDays} days • Channels: ${policy.allowedChannels.joinToString()}", 11f), params())
+            policy.events.forEach { event -> card.addView(label("${event.eventType}: ${event.fromStatus} → ${event.toStatus} • ${event.reason}", 10f), params()) }
+            if (!state.retentionSaving) {
+                if (policy.status in setOf("draft", "rejected")) {
+                    card.addView(button("Edit reminder policy") { showRepeatPolicyEditor(policy) }, params())
+                    card.addView(button("Submit reminder policy") { askRetentionReason("submit") }, params())
+                }
+                if (policy.status == "in_review" && state.canApprove) {
+                    card.addView(button("Approve reminder policy") { askRetentionReason("approve") }, params())
+                    card.addView(button("Reject reminder policy") { askRetentionReason("reject") }, params())
+                }
+                if (policy.status in setOf("draft", "rejected", "approved")) {
+                    card.addView(button("Archive reminder policy") { askRetentionReason("archive") }, params())
+                }
+            }
+            retentionDetail.addView(card, params())
+        }
         qualificationResult.text = state.qualificationPreview?.let(::formatQualificationPreview)
             ?: if (state.qualificationLoading) "Calculating qualification preview…" else ""
         status.text = if (state.loading) "Loading…" else "Showing ${state.policies.size} of ${state.totalCount} policies"
@@ -271,6 +337,69 @@ class OwnOfferPolicyView(context: Context, private val actions: Actions) : Linea
             }.show()
     }
 
+    private fun showRepeatPolicyEditor(existing: OwnRepeatPurchaseReminderPolicy?) {
+        val panel = LinearLayout(context).apply { orientation = VERTICAL; setPadding(dp(12), dp(6), dp(12), dp(6)) }
+        fun textField(hintText: String, value: String = "", numeric: Boolean = false) = EditText(context).apply {
+            hint = hintText; setText(value); singleLine = true
+            if (numeric) inputType = android.text.InputType.TYPE_CLASS_NUMBER
+        }
+        val name = textField("Policy name", existing?.name.orEmpty())
+        val minimumDays = textField("Minimum days after delivery", (existing?.minimumDaysAfterDelivery ?: 30).toString(), true)
+        val windowDays = textField("Frequency window days", (existing?.frequencyWindowDays ?: 30).toString(), true)
+        val messageCap = textField("Maximum customer messages in window", (existing?.maxCustomerMessagesPerWindow ?: 2).toString(), true)
+        val channels = listOf("email", "sms", "whatsapp", "push")
+        val checks = channels.map { channel -> android.widget.CheckBox(context).apply {
+            text = channel; isChecked = existing?.allowedChannels?.contains(channel) ?: (channel == "email" || channel == "sms")
+        } }
+        val reason = EditText(context).apply { hint = "Reason (minimum 4 characters)"; minLines = 2; gravity = android.view.Gravity.TOP }
+        listOf(name, minimumDays, windowDays, messageCap).forEach { panel.addView(it, params()) }
+        panel.addView(label("Allowed consent channels", 12f, true), params())
+        checks.forEach { panel.addView(it, params()) }
+        panel.addView(reason, params())
+        AlertDialog.Builder(context).setTitle(if (existing == null) "New repeat-purchase reminder policy" else "Edit reminder policy draft")
+            .setMessage("This policy configures eligibility only. It does not schedule, enqueue or send reminders.")
+            .setView(panel).setNegativeButton("Cancel", null)
+            .setPositiveButton("Save draft") { _, _ ->
+                val min = minimumDays.text.toString().toIntOrNull()
+                val window = windowDays.text.toString().toIntOrNull()
+                val cap = messageCap.text.toString().toIntOrNull()
+                val selectedChannels = checks.filter { it.isChecked }.map { it.text.toString() }
+                if (name.text.toString().trim().length !in 3..120 || min !in 1..3650 || window !in 1..90 || cap !in 1..20 || selectedChannels.isEmpty() || reason.text.toString().trim().length !in 4..500) {
+                    android.widget.Toast.makeText(context, "Enter valid bounded values, at least one channel and a reason.", android.widget.Toast.LENGTH_LONG).show()
+                    return@setPositiveButton
+                }
+                actions.saveRepeatPurchasePolicy(existing?.id, existing?.version, OwnRepeatPurchaseReminderDraft(
+                    name = name.text.toString(), minimumDaysAfterDelivery = min!!, frequencyWindowDays = window!!,
+                    maxCustomerMessagesPerWindow = cap!!, allowedChannels = selectedChannels, reason = reason.text.toString()
+                ))
+            }.show()
+    }
+
+    private fun askRetentionReason(action: String) {
+        val reason = EditText(context).apply { hint = "Reason (minimum 4 characters)"; minLines = 2; gravity = android.view.Gravity.TOP }
+        AlertDialog.Builder(context).setTitle("${action.replaceFirstChar { it.uppercase() }} reminder policy")
+            .setView(reason).setNegativeButton("Cancel", null)
+            .setPositiveButton("Continue") { _, _ -> actions.transitionRepeatPurchasePolicy(action, reason.text.toString()) }.show()
+    }
+
+    private fun formatRetentionPreview(result: JSONObject): String = buildString {
+        append(if (result.optBoolean("eligible")) "Eligible for reminder (preview only)" else "Reminder blocked")
+        append("\nReason: ").append(result.optString("reason"))
+        append("\nCustomer: ").append(result.optString("customer_key"))
+        append(" • Channel: ").append(result.optString("channel"))
+        append("\nLatest Own order: ").append(result.optString("last_order_id"))
+        append(" • Status: ").append(result.optString("last_order_status"))
+        append("\nDelivered at: ").append(result.optString("delivered_at"))
+        append(" • Days since delivery: ").append(result.optString("days_since_delivery"))
+        append("\nCustomer messages in window: ").append(result.optInt("customer_messages_in_window"))
+        append(" / ").append(result.optInt("max_customer_messages_per_window"))
+        append(" • Window days: ").append(result.optInt("frequency_window_days"))
+        val consent = result.optJSONObject("latest_channel_consent")
+        append("\nLatest channel consent: ").append(if (consent == null) "missing" else if (consent.optBoolean("granted")) "granted" else "revoked")
+        append("\nExecution: ").append(result.optString("execution_status"))
+        append("\n\nFrequency count includes all customer-visible support notifications in this channel, not only repeat-purchase reminders.")
+        append("\nPreview only. No message was queued or sent.")
+    }
     private fun formatQualificationPreview(result: JSONObject): String = buildString {
         val kind = result.optString("kind")
         append(if (kind == "referral") "Referral qualification" else "Loyalty qualification")
