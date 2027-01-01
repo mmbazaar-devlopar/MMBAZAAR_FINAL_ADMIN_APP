@@ -98,6 +98,57 @@ end;
 $$;
 revoke all on function private.own_customer_contact_hash(text,text) from public,anon,authenticated;
 
+create or replace function private.own_referral_contacts_verified(p_referrer_key text,p_referee_key text)
+returns boolean language plpgsql stable security definer
+set search_path=pg_catalog,public,private,own_business,pg_temp
+as $
+declare v_referrer_ok boolean; v_referee_ok boolean; v_shared boolean;
+begin
+  if not exists(select 1 from own_business.customer_profiles where customer_key=p_referrer_key)
+    or not exists(select 1 from own_business.customer_profiles where customer_key=p_referee_key) then
+    return false;
+  end if;
+  select exists(
+    select 1 from own_business.customer_contact_verification_events e
+    where e.customer_key=p_referrer_key
+      and e.contact_hash=private.own_customer_contact_hash(p_referrer_key,e.channel)
+      and e.action='verified'
+      and not exists(select 1 from own_business.customer_contact_verification_events newer
+        where newer.customer_key=e.customer_key and newer.channel=e.channel
+          and newer.contact_hash=e.contact_hash
+          and (newer.created_at,newer.id)>(e.created_at,e.id))
+  ) into v_referrer_ok;
+  select exists(
+    select 1 from own_business.customer_contact_verification_events e
+    where e.customer_key=p_referee_key
+      and e.contact_hash=private.own_customer_contact_hash(p_referee_key,e.channel)
+      and e.action='verified'
+      and not exists(select 1 from own_business.customer_contact_verification_events newer
+        where newer.customer_key=e.customer_key and newer.channel=e.channel
+          and newer.contact_hash=e.contact_hash
+          and (newer.created_at,newer.id)>(e.created_at,e.id))
+  ) into v_referee_ok;
+  if not v_referrer_ok or not v_referee_ok then return false; end if;
+  select exists(
+    select 1 from own_business.customer_contact_verification_events r
+    join own_business.customer_contact_verification_events e
+      on e.channel=r.channel and e.contact_hash=r.contact_hash
+    where r.customer_key=p_referrer_key and e.customer_key=p_referee_key
+      and r.action='verified' and e.action='verified'
+      and r.contact_hash=private.own_customer_contact_hash(p_referrer_key,r.channel)
+      and e.contact_hash=private.own_customer_contact_hash(p_referee_key,e.channel)
+      and not exists(select 1 from own_business.customer_contact_verification_events rn
+        where rn.customer_key=r.customer_key and rn.channel=r.channel and rn.contact_hash=r.contact_hash
+          and (rn.created_at,rn.id)>(r.created_at,r.id))
+      and not exists(select 1 from own_business.customer_contact_verification_events en
+        where en.customer_key=e.customer_key and en.channel=e.channel and en.contact_hash=e.contact_hash
+          and (en.created_at,en.id)>(e.created_at,e.id))
+  ) into v_shared;
+  return not v_shared;
+end;
+$;
+revoke all on function private.own_referral_contacts_verified(text,text) from public,anon,authenticated;
+
 create or replace function private.admin_record_own_customer_contact_verification(
   p_request_id uuid,p_customer_key text,p_channel text,p_action text,p_evidence_reference text,p_reason text
 ) returns jsonb language plpgsql security definer
@@ -429,12 +480,17 @@ begin
       'qualifying_order',case when a.id is null then null else private.own_reward_order_qualification(a.qualifying_order_id) end,
       'referrer_reward_amount',case when a.id is null then 0
         when coalesce((private.own_reward_order_qualification(a.qualifying_order_id)->>'eligible')::boolean,false)
+          and private.own_referral_contacts_verified(a.referrer_customer_key,a.referee_customer_key)
           then coalesce((v_policy.policy->>'referrer_reward_amount')::numeric,0) else 0 end,
       'referee_reward_amount',case when a.id is null then 0
         when coalesce((private.own_reward_order_qualification(a.qualifying_order_id)->>'eligible')::boolean,false)
+          and private.own_referral_contacts_verified(a.referrer_customer_key,a.referee_customer_key)
           then coalesce((v_policy.policy->>'referee_reward_amount')::numeric,0) else 0 end,
+      'contact_verification_current',case when a.id is null then false
+        else private.own_referral_contacts_verified(a.referrer_customer_key,a.referee_customer_key) end,
       'status',case when a.id is null then 'no_referral_attribution'
         when coalesce((private.own_reward_order_qualification(a.qualifying_order_id)->>'eligible')::boolean,false)
+          and private.own_referral_contacts_verified(a.referrer_customer_key,a.referee_customer_key)
           then 'qualified_preview_only' else 'pending_or_ineligible' end,
       'execution_status','not_issued_preview_only'
     ) into v_result
