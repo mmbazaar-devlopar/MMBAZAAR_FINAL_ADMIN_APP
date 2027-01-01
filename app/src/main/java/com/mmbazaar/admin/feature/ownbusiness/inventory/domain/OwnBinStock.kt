@@ -46,6 +46,8 @@ data class OwnBinStockEvent(
     val productTitle: String,
     val fromBinId: String?,
     val toBinId: String?,
+    val fromBinLabel: String? = null,
+    val toBinLabel: String? = null,
     val quantity: Int,
     val aggregateStockSnapshot: Int,
     val allocatedTotalBefore: Int,
