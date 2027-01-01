@@ -568,11 +568,37 @@ class SupabaseOwnExpenseRepository(
         val response = gateway.executeAuthenticated(
             AuthenticatedSupabaseRequest(
                 method = "POST",
-                pathAndQuery = "/rest/v1/rpc/admin_close_own_cash_drawer",
+                pathAndQuery = "/rest/v1/rpc/admin_close_own_cash_drawer_v2",
                 body = JSONObject()
+                    .put("p_request_id", java.util.UUID.randomUUID().toString())
                     .put("p_session_id", sessionId)
                     .put("p_counted_cash", countedCash.toPlainString())
                     .put("p_variance_reason", varianceReason.trim())
+                    .toString()
+            )
+        )
+        requireSuccess(response.statusCode)
+        return mapCashDrawerSnapshot(JSONObject(response.body))
+    }
+
+    override suspend fun decideCashDrawerClose(
+        sessionId: String,
+        expectedVersion: Long,
+        decision: String,
+        reason: String
+    ): OwnCashDrawerSnapshot {
+        require(sessionId.isNotBlank() && expectedVersion > 0)
+        require(decision in setOf("approved", "rejected") && reason.trim().length in 3..1000)
+        val response = gateway.executeAuthenticated(
+            AuthenticatedSupabaseRequest(
+                method = "POST",
+                pathAndQuery = "/rest/v1/rpc/admin_decide_own_cash_drawer_close",
+                body = JSONObject()
+                    .put("p_action_request_id", java.util.UUID.randomUUID().toString())
+                    .put("p_session_id", sessionId)
+                    .put("p_expected_version", expectedVersion)
+                    .put("p_decision", decision)
+                    .put("p_reason", reason.trim())
                     .toString()
             )
         )
@@ -604,6 +630,13 @@ class SupabaseOwnExpenseRepository(
             drawerKey = row.optString("drawer_key").trim(),
             businessDate = row.optString("business_date").trim(),
             status = row.optString("status").trim(),
+            closeStatus = row.optString("close_status", "not_requested").trim(),
+            closeRequestId = row.optString("close_request_id").takeIf { it != "null" }.orEmpty(),
+            closeRequestedBy = row.optString("close_requested_by").takeIf { it != "null" }.orEmpty(),
+            closeRequestedAt = row.optString("close_requested_at").takeIf { it != "null" }.orEmpty(),
+            closeApprovedBy = row.optString("close_approved_by").takeIf { it != "null" }.orEmpty(),
+            closeDecisionReason = row.optString("close_decision_reason").trim(),
+            version = row.optLong("version", 1),
             openingFloat = decimal(row, "opening_float"),
             cashCollections = decimal(row, "cash_collections"),
             cashRefunds = decimal(row, "cash_refunds"),
