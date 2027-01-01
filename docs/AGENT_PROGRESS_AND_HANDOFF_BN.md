@@ -7282,3 +7282,33 @@ Build/test/compile/lint/audit/check/verification/runtime execution নিষি�
 - **Known limitations:** Migration is written but not applied. No build, compile, test, lint, audit, check, verification, migration execution, database query, CI/workflow, or runtime operation was performed, as required by `PROJECT_GUIDE.md` CODE ONLY policy. Status remains `CODE_WRITTEN_NOT_TESTED`.
 - **Next single task:** Add cursor pagination to the requisition decision timeline so older audit-backed RFQ/PO conversion events remain accessible beyond the bounded first page; preserve deterministic timestamp/ID ordering and reject stale page responses when the selected requisition changes.
 
+
+
+## 243. Own Procurement requisition timeline cursor pagination
+
+- **Updated at:** 2027-01-01 09:37 +06:00 (Asia/Dhaka)
+- **Status:** CODE_WRITTEN_NOT_TESTED
+- **Phase/Epic:** Phase B — Own Business only / Procurement / Requisition Decision Traceability.
+- **Blueprint alignment:** Own Procurement feature ownership; immutable append-only audit evidence; permission-checked bounded read models; deterministic keyset pagination; stale-response protection.
+- **Source-backed gap:** Batch 242 returned only the newest 100 timeline events. Older persisted submission/decision/RFQ/PO evidence was inaccessible, and requisition detail loading had no request-sequence guard when the selected requisition changed.
+- **Implemented in this batch:**
+  - Added a dedicated authenticated timeline-page RPC using the occurred_at/event_id keyset cursor, a caller limit constrained to 1–100, and an extra-row probe for has_more.
+  - The page query reads only persisted requisition audit events, RFQ-created audit events linked by the explicit requisition ID, and PO-issued audit events linked through purchase_orders.requisition_id.
+  - Added typed page contract and repository cursor serialization/mapping; event pages are merged by stable event ID and displayed in chronological order.
+  - Added controller request-sequence and selected-requisition guards so stale detail/page responses cannot overwrite a newly selected requisition; failed page requests retain existing events and cursor for retry.
+  - Added a Load Older Events action with English and Bengali labels.
+  - Preserved existing requisition detail RPC, workflow mutation RPCs, audit records, and all Supplier/Reseller boundaries.
+- **Changed files:**
+  - supabase/migrations/20270101320000_own_procurement_requisition_timeline_cursor_pagination.sql
+  - app/src/main/java/com/mmbazaar/admin/feature/ownbusiness/purchases/domain/OwnProcurementContracts.kt
+  - app/src/main/java/com/mmbazaar/admin/feature/ownbusiness/purchases/data/SupabaseOwnProcurementRepository.kt
+  - app/src/main/java/com/mmbazaar/admin/feature/ownbusiness/purchases/presentation/OwnProcurementController.kt
+  - app/src/main/java/com/mmbazaar/admin/feature/ownbusiness/purchases/presentation/OwnProcurementView.kt
+  - app/src/main/java/com/mmbazaar/admin/OwnBusinessWorkspaceActivity.kt
+  - app/src/main/res/values/strings.xml
+  - app/src/main/res/values-bn/strings.xml
+  - docs/AGENT_PROGRESS_AND_HANDOFF_BN.md
+- **Commit SHAs:** domain 4094e90fdb12a71e0dbb53f9547ea089d7570058; repository 0bce371e2a08570814f0a7aac178b66b53704b4b; controller 4c329bd39d8d02431f743c93407d2c062b6fbaa8; view 0c78b716e4d4016a8784a69a858f5256b761e34c; workspace wiring 0041c7bf72d2dae04543d4cb8cfe47435855bd60; English strings 2306c5f53bd9aa779eba3255a6ac992da847de9a; Bengali strings 18076d74c250f64b6bd93623e774a7dc9f93ff40; SQL migration f6fbff135d0475d9849850d024f95fb5764da98e; progress/handoff recorded by this documentation commit.
+- **UI/action traceability:** Own Business → Procurement → Requisition detail → Decision Timeline → Load Older Events. The action loads the next cursor page and appends unique events without mutating procurement state.
+- **Known limitations:** Migration is written but not applied. No build, compile, test, lint, audit, check, verification, migration execution, database query, CI/workflow, or runtime operation was performed, as required by PROJECT_GUIDE.md CODE ONLY policy. Status remains CODE_WRITTEN_NOT_TESTED.
+- **Next single task:** Inspect the Own Procurement audit schema and existing indexes used by requisition/RFQ/PO timeline page filtering; add only missing bounded-query indexes if source schema proves they are absent, without altering audit retention or event semantics.
