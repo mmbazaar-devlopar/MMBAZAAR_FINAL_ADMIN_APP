@@ -176,11 +176,12 @@ class OwnCustomerController(
             repository.requestCustomerMerge(sourceKey, targetKey, reason)
         }
 
-    fun reviewCustomerMerge(id: String, approve: Boolean, reason: String) =
-        mutateCrm("Customer merge review সম্পন্ন হয়েছে।") {
-            repository.reviewCustomerMerge(id, approve, reason)
-            id
-        }
+    fun reviewCustomerMerge(
+        id: String, approve: Boolean, reason: String, resolutionJson: String = "{}"
+    ) = mutateCrm("Customer merge review সম্পন্ন হয়েছে।") {
+        repository.reviewCustomerMerge(id, approve, reason, resolutionJson)
+        id
+    }
 
     fun loadFeedback(status: String = "all") {
         scope.launch {
