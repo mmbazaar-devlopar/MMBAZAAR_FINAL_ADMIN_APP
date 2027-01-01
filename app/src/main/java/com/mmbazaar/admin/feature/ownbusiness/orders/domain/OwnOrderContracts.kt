@@ -303,7 +303,9 @@ data class OwnCustomerReturnLogisticsRequest(
     val version: Long,
     val createdAt: String,
     val items: List<OwnCustomerReturnLogisticsLine>,
-    val events: List<OwnCustomerReturnLogisticsEvent>
+    val events: List<OwnCustomerReturnLogisticsEvent>,
+    val eventHistoryTruncated: Boolean = false,
+    val eventTotalCount: Int = events.size
 )
 
 data class OwnCustomerReturnSnapshot(
@@ -312,7 +314,9 @@ data class OwnCustomerReturnSnapshot(
     val events: List<OwnCustomerReturnEvent>,
     val evidenceHistoryTruncated: Boolean = false,
     val evidenceHistoryTotalCount: Int = 0,
-    val logisticsRequests: List<OwnCustomerReturnLogisticsRequest> = emptyList()
+    val logisticsRequests: List<OwnCustomerReturnLogisticsRequest> = emptyList(),
+    val logisticsHistoryTruncated: Boolean = false,
+    val logisticsHistoryTotalCount: Int = logisticsRequests.size
 )
 
 data class OwnCustomerReturnLineRequest(
