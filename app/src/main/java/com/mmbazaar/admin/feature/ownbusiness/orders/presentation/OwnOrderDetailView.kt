@@ -377,6 +377,17 @@ class OwnOrderDetailView(
                         line(context.getString(R.string.own_order_detail_dispatch_evidence_reference_label), shipment.dispatchEvidenceReference)
                     }
                     if (shipment.dispatchNote.isNotBlank()) line(context.getString(R.string.own_order_detail_dispatch_note), shipment.dispatchNote)
+                    if (detail.shipment.packages.size > 1) {
+                        val deliveredCount = detail.shipment.packages.count { it.status == "delivered" }
+                        val returnedCount = detail.shipment.packages.count { it.status == "returned_to_origin" }
+                        content.addView(text(
+                            context.getString(R.string.own_order_detail_package_progress,
+                                deliveredCount, returnedCount,
+                                detail.shipment.packages.size - deliveredCount - returnedCount,
+                                detail.shipment.packages.size),
+                            12f, INK, true
+                        ), spaced())
+                    }
                     detail.shipment.packages.forEach { packageItem ->
                         line(
                             context.getString(R.string.own_order_detail_package_line,
