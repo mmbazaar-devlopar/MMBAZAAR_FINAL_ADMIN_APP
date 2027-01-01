@@ -63,6 +63,18 @@ class OwnOrderDetailView(
             evidenceReference: String, note: String, reason: String
         )
         fun recordTrackingEvent(orderId: String, eventType: String, location: String, description: String)
+        fun createCourierClaim(
+            orderId: String, claimType: String, requestedAmount: java.math.BigDecimal,
+            currencyCode: String, reason: String, evidenceAttachmentIds: List<String>
+        )
+        fun transitionCourierClaim(
+            orderId: String, claimId: String, targetStatus: String,
+            approvedAmount: java.math.BigDecimal?, decisionNote: String
+        )
+        fun recordCourierClaimRecovery(
+            orderId: String, claimId: String, amount: java.math.BigDecimal,
+            reference: String, reason: String
+        )
         fun cancelOrder(orderId: String, reason: String)
         fun receiveStockRecovery(
             orderId: String, source: String, reason: String, evidenceReference: String,
@@ -392,6 +404,49 @@ class OwnOrderDetailView(
                     11f, MUTED
                 ), spaced())
             }
+        }
+        detail.shipment.courierClaims.forEach { claim ->
+            cardSection {
+                line(claim.claimCode + " • " + claim.claimType.replace('_', ' '), claim.status)
+                line(context.getString(R.string.own_order_detail_claim_requested),
+                    claim.requestedAmount.toPlainString() + " " + claim.currencyCode)
+                claim.approvedAmount?.let {
+                    line(context.getString(R.string.own_order_detail_claim_approved), it.toPlainString() + " " + claim.currencyCode)
+                }
+                line(context.getString(R.string.own_order_detail_claim_recovered),
+                    claim.recoveredAmount.toPlainString() + " " + claim.currencyCode)
+                line(context.getString(R.string.own_order_detail_claim_reason), claim.reason)
+                claim.evidence.forEach { evidence ->
+                    line(context.getString(R.string.own_order_detail_claim_evidence), evidence.fileName)
+                }
+                claim.events.forEach { event ->
+                    line(event.eventType.replace('_', ' ') + " • " + event.createdAt, event.reason)
+                }
+            }
+            when (claim.status) {
+                "submitted" -> content.addView(button(context.getString(R.string.own_order_detail_claim_review)) {
+                    requestCourierClaimDecision(claim, "under_review")
+                }.apply { isEnabled = !shipmentBusy }, spaced())
+                "under_review" -> if (canManageFinance) {
+                    content.addView(button(context.getString(R.string.own_order_detail_claim_approve)) {
+                        requestCourierClaimDecision(claim, "approved")
+                    }.apply { isEnabled = !shipmentBusy }, spaced())
+                    content.addView(button(context.getString(R.string.own_order_detail_claim_reject)) {
+                        requestCourierClaimDecision(claim, "rejected")
+                    }.apply { isEnabled = !shipmentBusy }, spaced())
+                }
+                "approved", "partially_recovered" -> if (canManageFinance) {
+                    content.addView(button(context.getString(R.string.own_order_detail_claim_record_recovery)) {
+                        requestCourierClaimRecovery(claim)
+                    }.apply { isEnabled = !shipmentBusy }, spaced())
+                }
+            }
+        }
+        if (shipment != null && shipment.carrierType == "courier" &&
+            shipment.status in setOf("dispatched", "delivered", "returned_to_origin")) {
+            content.addView(button(context.getString(R.string.own_order_detail_claim_create)) {
+                requestCourierClaim(detail, state)
+            }.apply { isEnabled = !shipmentBusy }, spaced())
         }
         if (shipment?.status == "dispatched") {
             content.addView(button(context.getString(R.string.own_order_detail_delivery_attempt)) {
@@ -1138,6 +1193,141 @@ class OwnOrderDetailView(
                 }
             }
             .show()
+    }
+
+    private fun requestCourierClaim(detail: OwnOrderDetail, state: OwnOrdersState) {
+        val shipment = detail.shipment.shipment ?: return
+        val attachments = state.orderAttachments[orderId].orEmpty()
+        if (attachments.isEmpty()) {
+            AlertDialog.Builder(context)
+                .setMessage(R.string.own_order_detail_claim_evidence_required)
+                .setPositiveButton(R.string.common_ok, null).show()
+            return
+        }
+        val coverage = runCatching { org.json.JSONObject(shipment.courierCoverageSnapshot) }.getOrNull()
+        val currency = coverage?.optString("currency_code").orEmpty()
+        if (currency.isBlank()) {
+            AlertDialog.Builder(context).setMessage(R.string.own_order_detail_claim_currency_missing)
+                .setPositiveButton(R.string.common_ok, null).show()
+            return
+        }
+        val panel = LinearLayout(context).apply {
+            orientation = LinearLayout.VERTICAL
+            setPadding(dp(8), dp(4), dp(8), dp(4))
+        }
+        val type = android.widget.Spinner(context).apply {
+            adapter = android.widget.ArrayAdapter(
+                context, android.R.layout.simple_spinner_dropdown_item,
+                listOf("lost_parcel", "damaged_parcel")
+            )
+        }
+        val amount = EditText(context).apply {
+            hint = context.getString(R.string.own_order_detail_claim_amount_hint)
+            inputType = android.text.InputType.TYPE_CLASS_NUMBER or android.text.InputType.TYPE_NUMBER_FLAG_DECIMAL
+        }
+        val reason = EditText(context).apply {
+            hint = context.getString(R.string.own_order_detail_claim_reason_hint)
+            minLines = 2
+            inputType = android.text.InputType.TYPE_CLASS_TEXT or android.text.InputType.TYPE_TEXT_FLAG_MULTI_LINE
+        }
+        val evidenceChecks = attachments.map { attachment ->
+            android.widget.CheckBox(context).apply {
+                text = attachment.fileName + " • " + attachment.mimeType
+                tag = attachment.id
+            }
+        }
+        listOf(
+            text(context.getString(R.string.own_order_detail_claim_type), 12f, MUTED),
+            type, amount, reason,
+            text(context.getString(R.string.own_order_detail_claim_evidence), 12f, MUTED)
+        ).forEach { panel.addView(it) }
+        evidenceChecks.forEach { panel.addView(it) }
+        AlertDialog.Builder(context)
+            .setTitle(R.string.own_order_detail_claim_create)
+            .setView(ScrollView(context).apply { addView(panel) })
+            .setNegativeButton(R.string.common_cancel, null)
+            .setPositiveButton(R.string.common_save) { _, _ ->
+                val parsedAmount = runCatching { java.math.BigDecimal(amount.text.toString().trim()) }.getOrNull()
+                val selectedEvidence = evidenceChecks.filter { it.isChecked }.mapNotNull { it.tag as? String }
+                if (parsedAmount == null || parsedAmount <= java.math.BigDecimal.ZERO ||
+                    reason.text.toString().trim().length !in 3..2000 || selectedEvidence.isEmpty()) {
+                    AlertDialog.Builder(context).setMessage(R.string.own_order_detail_claim_validation)
+                        .setPositiveButton(R.string.common_ok, null).show()
+                } else {
+                    actions.createCourierClaim(
+                        orderId, type.selectedItem?.toString().orEmpty(), parsedAmount,
+                        currency, reason.text.toString(), selectedEvidence
+                    )
+                }
+            }.show()
+    }
+
+    private fun requestCourierClaimDecision(
+        claim: com.mmbazaar.admin.feature.ownbusiness.orders.domain.OwnCourierClaim,
+        targetStatus: String
+    ) {
+        val panel = LinearLayout(context).apply {
+            orientation = LinearLayout.VERTICAL
+            setPadding(dp(16), dp(8), dp(16), dp(4))
+        }
+        val amount = EditText(context).apply {
+            hint = context.getString(R.string.own_order_detail_claim_approved_amount_hint)
+            inputType = android.text.InputType.TYPE_CLASS_NUMBER or android.text.InputType.TYPE_NUMBER_FLAG_DECIMAL
+            visibility = if (targetStatus == "approved") View.VISIBLE else View.GONE
+        }
+        val note = EditText(context).apply {
+            hint = context.getString(R.string.own_order_detail_claim_decision_note_hint)
+            minLines = 2
+            inputType = android.text.InputType.TYPE_CLASS_TEXT or android.text.InputType.TYPE_TEXT_FLAG_MULTI_LINE
+        }
+        panel.addView(amount)
+        panel.addView(note)
+        AlertDialog.Builder(context).setTitle(
+            if (targetStatus == "under_review") R.string.own_order_detail_claim_review
+            else if (targetStatus == "approved") R.string.own_order_detail_claim_approve
+            else R.string.own_order_detail_claim_reject
+        ).setView(panel).setNegativeButton(R.string.common_cancel, null)
+            .setPositiveButton(R.string.common_save) { _, _ ->
+                val approved = if (targetStatus == "approved") {
+                    runCatching { java.math.BigDecimal(amount.text.toString().trim()) }.getOrNull()
+                } else null
+                val decision = note.text.toString().trim()
+                if (decision.length !in 3..2000 ||
+                    (targetStatus == "approved" && (approved == null || approved <= java.math.BigDecimal.ZERO ||
+                        approved > claim.requestedAmount))) {
+                    AlertDialog.Builder(context).setMessage(R.string.own_order_detail_claim_decision_validation)
+                        .setPositiveButton(R.string.common_ok, null).show()
+                } else actions.transitionCourierClaim(orderId, claim.id, targetStatus, approved, decision)
+            }.show()
+    }
+
+    private fun requestCourierClaimRecovery(claim: com.mmbazaar.admin.feature.ownbusiness.orders.domain.OwnCourierClaim) {
+        val panel = LinearLayout(context).apply {
+            orientation = LinearLayout.VERTICAL
+            setPadding(dp(16), dp(8), dp(16), dp(4))
+        }
+        fun input(hint: Int, type: Int = android.text.InputType.TYPE_CLASS_TEXT) =
+            EditText(context).apply { this.hint = context.getString(hint); inputType = type }
+        val amount = input(R.string.own_order_detail_claim_recovery_amount_hint,
+            android.text.InputType.TYPE_CLASS_NUMBER or android.text.InputType.TYPE_NUMBER_FLAG_DECIMAL)
+        val reference = input(R.string.own_order_detail_claim_recovery_reference_hint)
+        val reason = input(R.string.own_order_detail_claim_recovery_reason_hint,
+            android.text.InputType.TYPE_CLASS_TEXT or android.text.InputType.TYPE_TEXT_FLAG_MULTI_LINE)
+        reason.minLines = 2
+        listOf(amount, reference, reason).forEach { panel.addView(it) }
+        AlertDialog.Builder(context).setTitle(R.string.own_order_detail_claim_record_recovery)
+            .setView(panel).setNegativeButton(R.string.common_cancel, null)
+            .setPositiveButton(R.string.common_save) { _, _ ->
+                val parsed = runCatching { java.math.BigDecimal(amount.text.toString().trim()) }.getOrNull()
+                if (parsed == null || parsed <= java.math.BigDecimal.ZERO ||
+                    reference.text.toString().trim().isBlank() || reason.text.toString().trim().length !in 3..2000 ||
+                    claim.approvedAmount == null || parsed > claim.approvedAmount.subtract(claim.recoveredAmount)) {
+                    AlertDialog.Builder(context).setMessage(R.string.own_order_detail_claim_recovery_validation)
+                        .setPositiveButton(R.string.common_ok, null).show()
+                } else actions.recordCourierClaimRecovery(
+                    orderId, claim.id, parsed, reference.text.toString(), reason.text.toString()
+                )
+            }.show()
     }
 
     private fun requestTrackingEvent() {
