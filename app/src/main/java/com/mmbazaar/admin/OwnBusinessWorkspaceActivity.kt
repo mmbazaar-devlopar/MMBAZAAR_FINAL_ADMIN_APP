@@ -1125,6 +1125,22 @@ class OwnBusinessWorkspaceActivity : ScopedPreferencesActivity() {
                 override fun recordTrackingEvent(
                     orderId: String, eventType: String, location: String, description: String
                 ) = ordersController.recordShipmentTrackingEvent(orderId, eventType, location, description)
+                override fun createCourierClaim(
+                    orderId: String, claimType: String, requestedAmount: java.math.BigDecimal,
+                    currencyCode: String, reason: String, evidenceAttachmentIds: List<String>
+                ) = ordersController.createCourierClaim(
+                    orderId, claimType, requestedAmount, currencyCode, reason, evidenceAttachmentIds
+                )
+                override fun transitionCourierClaim(
+                    orderId: String, claimId: String, targetStatus: String,
+                    approvedAmount: java.math.BigDecimal?, decisionNote: String
+                ) = ordersController.transitionCourierClaim(
+                    orderId, claimId, targetStatus, approvedAmount, decisionNote
+                )
+                override fun recordCourierClaimRecovery(
+                    orderId: String, claimId: String, amount: java.math.BigDecimal,
+                    reference: String, reason: String
+                ) = ordersController.recordCourierClaimRecovery(orderId, claimId, amount, reference, reason)
                 override fun cancelOrder(orderId: String, reason: String) =
                     ordersController.cancelOrder(orderId, reason)
                 override fun receiveStockRecovery(
