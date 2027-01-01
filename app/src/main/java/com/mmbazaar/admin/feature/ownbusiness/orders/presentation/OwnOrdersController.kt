@@ -718,6 +718,24 @@ class OwnOrdersController(
         }
     }
 
+    fun recordPackageTrackingEvent(
+        orderId: String,
+        packageId: String,
+        expectedPackageVersion: Long,
+        eventType: String,
+        eventLocation: String,
+        description: String,
+        occurredAt: String
+    ) {
+        val shipment = mutableState.value.orderDetails[orderId]?.shipment?.shipment ?: return
+        if (shipment.status != "dispatched") return
+        runShipmentAction(orderId) {
+            repository.recordOwnPackageTrackingEvent(
+                orderId, packageId, expectedPackageVersion, eventType, eventLocation, description, occurredAt
+            )
+        }
+    }
+
     fun addShipmentPackages(
         orderId: String,
         packages: List<com.mmbazaar.admin.feature.ownbusiness.orders.domain.OwnOrderShipmentPackageDraft>,
