@@ -6819,3 +6819,33 @@ Build/test/compile/lint/audit/check/verification/runtime execution নিষি�
   - Additive SQL migration: `28e92befb5ac9ed284324c3a614b7e5b250467da`
 - **Known limitations:** The migration has not been applied. No build, compile, test, lint, migration execution, database query, audit, check, verification, CI/workflow or runtime operation was performed, as required by PROJECT_GUIDE.md CODE ONLY policy.
 - **Next single task:** Inspect the approved invoice payable-creation transaction and its immutable invoice/payable linkage for a missing idempotency or duplicate-prevention guarantee. Add only a concrete, source-backed gap; do not post journals or mutate existing payable snapshots.
+
+
+## 227. Own Supplier Invoice approval → immutable payable snapshot integrity
+
+- **Updated at:** 2027-01-01 (Asia/Dhaka)
+- **Status:** CODE_WRITTEN_NOT_TESTED
+- **Phase/Epic:** Phase B — Own Business / Procurement / Supplier Invoice → Supplier Payable.
+- **Blueprint alignment:** Own-only supplier payable ownership; Finance-authorized invoice approval; immutable approved obligation snapshot; unique invoice linkage; atomic audit/event creation; no automatic payment or journal posting.
+- **Inspected source-backed gap:**
+  - The canonical payable table already enforces one payable per invoice with a unique invoice_id FK and ON DELETE RESTRICT.
+  - The original approval RPC created the payable and its invoice_approved event in the same transaction, but the later approval-time PO/GRN revalidation replacement no longer contained that payable-creation step.
+  - The original duplicate-conflict path compared only vendor ID and amount, not the full invoice snapshot (vendor-name snapshot, invoice number and due date).
+  - The payable table had no row-level guard protecting its approved invoice snapshot columns from later update/delete.
+- **Implemented in this batch:**
+  - Restored payable creation inside the current Finance approval RPC, preserving the latest approval-time PO/GRN row locks, quantity/unit-cost evidence checks, explicit variance transition, dispute path and reason-bearing variance override.
+  - Approval now creates the payable snapshot and its initial append-only invoice_approved event atomically with the invoice status transition.
+  - Existing invoice_id uniqueness remains the duplicate-prevention boundary. On conflict, the RPC locks the existing payable and compares vendor ID, vendor-name snapshot, invoice number, amount and due date; any mismatch aborts the transaction.
+  - Added a payable snapshot trigger that rejects delete and changes to invoice/vendor identity, vendor-name snapshot, invoice number, amount, due date, creator and creation timestamp.
+  - The trigger still permits the existing payment workflow to increase paid_amount and update status/timestamp, but rejects a decrease in paid amount because no approved reversal workflow exists.
+  - Audit metadata now records the payable ID and whether the snapshot was newly created or an existing snapshot was reconciled.
+  - No payment execution, payable amount adjustment, stock movement, accounting journal or ledger posting was added.
+- **Changed files:**
+  - supabase/migrations/20270101180000_own_supplier_invoice_payable_snapshot_integrity.sql
+  - docs/AGENT_PROGRESS_AND_HANDOFF_BN.md
+- **Commit SHA:**
+  - Payable snapshot integrity + approval transaction restoration: e2c0460a39e3c21d987a77ed72f6e57b46369804
+  - Progress handoff commit: recorded by this update.
+- **UI/action traceability:** Own Business → Procurement → Supplier Invoices → Finance Review/Approve. The existing approval action remains the only payable-creation entry point; no new client mutation endpoint or button was added.
+- **Known limitations:** Migration has not been applied. The existing unique invoice link is preserved; existing payable rows are not rewritten or backfilled. No build, compile, test, lint, migration execution, database query, audit, check, verification, CI/workflow or runtime operation was performed, as required by PROJECT_GUIDE.md CODE ONLY policy.
+- **Next single task:** Inspect the Supplier Payable detail and Finance payment-entry flow for source-backed stale-snapshot or concurrency gaps between the payable balance and immutable payment events. Preserve append-only events and do not introduce payment reversal, credit-note or journal-posting behavior without an explicit existing contract.
