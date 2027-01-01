@@ -311,6 +311,36 @@ class OwnProcurementController(
         }
     }
 
+    fun recordInvoiceVariance(invoiceId: String, reason: String) {
+        if (mutableState.value.loading || mutableState.value.saving) return
+        if (reason.isBlank()) {
+            mutableState.value = mutableState.value.copy(error = "Variance রেকর্ড করতে Finance reason দিতে হবে।")
+            return
+        }
+        mutableState.value = mutableState.value.copy(saving = true, error = null, success = null)
+        scope.launch {
+            try {
+                repository.recordSupplierInvoiceVariance(invoiceId, reason)
+                mutableState.value = mutableState.value.copy(
+                    saving = false,
+                    invoiceApprovalNeedsReconciliation = false,
+                    success = "Invoice variance reason-সহ review queue-তে পাঠানো হয়েছে।"
+                )
+                load()
+                loadSupplierInvoiceDetail(invoiceId)
+            } catch (cancelled: CancellationException) {
+                mutableState.value = mutableState.value.copy(saving = false)
+                throw cancelled
+            } catch (failure: Exception) {
+                mutableState.value = mutableState.value.copy(
+                    saving = false,
+                    permissionDenied = failure is SupabaseHttpException && failure.statusCode in 401..403,
+                    error = failure.message ?: "Invoice variance রেকর্ড করা যায়নি।"
+                )
+            }
+        }
+    }
+
     fun loadSupplierInvoiceDetail(id: String) {
         scope.launch {
             try {
