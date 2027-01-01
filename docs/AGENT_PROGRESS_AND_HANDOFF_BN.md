@@ -9322,3 +9322,39 @@ Build/test/compile/lint/audit/check/verification/runtime execution নিষি�
   - Progress/handoff: this commit.
 - **Known limitations / deployment notes:** This batch uses an independent finance approver for every new refund, rather than an amount-tier threshold matrix. Refund amount is still explicitly entered by finance and must be justified by the approved reason; no automatic price/discount/delivery/fee allocation engine is added here. Existing historical refunds remain as legacy rows without an approval link. No external payment transfer is initiated. The migration is written but not applied. No build, compile, test, lint, audit, check, verification, migration execution, database query, CI/workflow, APK build or runtime operation was performed. Status remains CODE_WRITTEN_NOT_TESTED.
 - **Next single task:** Add a bounded Own refund approval read model with event-history truncation metadata, stable pagination and request-generation isolation for finance eligibility refreshes; keep approval and actual refund ledgers immutable.
+
+
+## 296. Own refund approval bounded history and finance refresh isolation
+
+- **Updated at:** 2027-01-02 (Asia/Dhaka)
+- **Status:** CODE_WRITTEN_NOT_TESTED
+- **Phase/Epic:** Phase B — Own Business only / Returns & QC / Finance refund approval audit.
+- **Blueprint alignment:** Master Blueprint §14.21–§14.22. Bounded approval history discloses truncation; finance eligibility refreshes use a monotonic request generation.
+- **Implemented:**
+  - Bounded refund approval history to the newest 100 requests per selected Own order and 30 immutable events per approval.
+  - Added total approval count, per-approval event count and explicit has-more / event-history-truncated metadata.
+  - Extended refund approval domain and repository mapping with bounded-history metadata; Order Detail displays localized warnings when older requests or events are outside the current window.
+  - Added a refund eligibility request generation. Overlapping finance eligibility loads are allowed, but only the latest request may update loading, error or approval/collection/refund state.
+  - Preserved immutable approval, decision and execution event ledgers and the independent-approver gate.
+- **Changed files:**
+  - supabase/migrations/20270101780000_own_customer_refund_maker_checker_approval.sql
+  - app/src/main/java/com/mmbazaar/admin/feature/ownbusiness/orders/domain/OwnOrderContracts.kt
+  - app/src/main/java/com/mmbazaar/admin/feature/ownbusiness/orders/data/SupabaseOwnOrderRepository.kt
+  - app/src/main/java/com/mmbazaar/admin/feature/ownbusiness/orders/presentation/OwnOrdersController.kt
+  - app/src/main/java/com/mmbazaar/admin/feature/ownbusiness/orders/presentation/OwnOrderDetailView.kt
+  - app/src/main/res/values/strings.xml
+  - app/src/main/res/values-bn/strings.xml
+  - docs/MM_BAZAAR_MASTER_BLUEPRINT_BN.md
+  - docs/AGENT_PROGRESS_AND_HANDOFF_BN.md
+- **Commit SHAs:**
+  - Bounded approval SQL: ff16dc39a79af52b1e3923f894f1733d242e3d6f
+  - Domain: c71a75803764f6b33a2806408c85e9ac99814f42
+  - Repository: c05320f4a6ada80124589be4bb45a3fcd3803c42
+  - Controller request isolation: d9b2e29b09826a7373e57e50a0ee7660e0f89f0f
+  - Order Detail notices: c0ec87ed3a45a8d958888e3dbfb626c4b3d53b22
+  - English resources: 6d26b9b761d5889eb14a22c480f5ef42f3d000f2
+  - Bengali resources: 9ca72492892ce679cadf74bfd52d1520f44572b3
+  - Master Blueprint: pending documentation commit.
+  - Progress/handoff: this commit.
+- **Known limitations / deployment notes:** The approval UI is bounded to the newest 100 requests and 30 events per request; cursor-based older-page navigation is not yet exposed. The migration is written but not applied. No build, compile, test, lint, audit, check, verification, migration execution, database query, CI/workflow, APK build or runtime operation was performed. Status remains CODE_WRITTEN_NOT_TESTED.
+- **Next single task:** Implement Own return refund amount calculation and allocation breakdown per Master Blueprint §14.7 using accepted QC quantities and immutable order-item price/discount snapshots; expose item, discount, delivery and fee components with a finance-reviewed reason. Do not infer from aggregate order total, auto-execute a refund, or change the payment ledger.
