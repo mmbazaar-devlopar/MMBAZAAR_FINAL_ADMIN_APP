@@ -6,6 +6,8 @@ import com.mmbazaar.admin.core.auth.SupabaseHttpException
 import com.mmbazaar.admin.feature.ownbusiness.warehouses.domain.OwnWarehouse
 import com.mmbazaar.admin.feature.ownbusiness.warehouses.domain.OwnWarehouseDraft
 import com.mmbazaar.admin.feature.ownbusiness.warehouses.domain.OwnWarehouseEvent
+import com.mmbazaar.admin.feature.ownbusiness.warehouses.domain.OwnWarehouseDestinationDirectory
+import com.mmbazaar.admin.feature.ownbusiness.warehouses.domain.OwnWarehouseDestinationOption
 import com.mmbazaar.admin.feature.ownbusiness.warehouses.domain.OwnWarehouseRepository
 import com.mmbazaar.admin.feature.ownbusiness.warehouses.domain.OwnWarehouseSnapshot
 import org.json.JSONArray
@@ -14,7 +16,7 @@ import java.util.UUID
 
 class SupabaseOwnWarehouseRepository(
     private val gateway: AuthenticatedSupabaseRestGateway
-) : OwnWarehouseRepository {
+) : OwnWarehouseRepository, OwnWarehouseDestinationDirectory {
 
     override suspend fun load(): OwnWarehouseSnapshot {
         val response = gateway.executeAuthenticated(
@@ -41,6 +43,23 @@ class SupabaseOwnWarehouseRepository(
             truncated = root.optBoolean("truncated", false)
         )
     }
+
+    override suspend fun fetchActiveDestinations(): List<OwnWarehouseDestinationOption> =
+        load().warehouses.filter { it.status == "active" }.map { warehouse ->
+            OwnWarehouseDestinationOption(
+                id = warehouse.id,
+                warehouseCode = warehouse.warehouseCode,
+                name = warehouse.name,
+                addressLine1 = warehouse.addressLine1,
+                addressLine2 = warehouse.addressLine2,
+                area = warehouse.area,
+                city = warehouse.city,
+                district = warehouse.district,
+                postalCode = warehouse.postalCode,
+                countryCode = warehouse.countryCode,
+                version = warehouse.version
+            )
+        }
 
     override suspend fun loadHistory(warehouseId: String, limit: Int): List<OwnWarehouseEvent> {
         require(UUID.fromString(warehouseId).toString() == warehouseId.lowercase())
