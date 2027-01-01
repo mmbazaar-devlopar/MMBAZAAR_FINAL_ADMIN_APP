@@ -286,7 +286,8 @@ class SupabaseOwnProcurementRepository(
             sourceRequisitionReference = sourceRequisition,
             receiptHistory = receiptHistory,
             inventoryProvenanceSummary = provenanceSummary,
-            receivedQuantityReconciliationSummary = receivedQuantitySummary
+            receivedQuantityReconciliationSummary = receivedQuantitySummary,
+            expectedAt = row.optString("expected_at").trim().takeIf(String::isNotBlank)
         )
     }
 
