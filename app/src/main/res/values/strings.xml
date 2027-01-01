@@ -2823,4 +2823,14 @@ Actor: %4$s</string>
 
     <string name="own_order_detail_tracking_package_prefix">Package %1$d • %2$s</string>
     <string name="own_order_detail_package_tracking_update">Record package tracking update</string>
+
+    <string name="own_order_detail_package_delivery_attempt">Record package delivery attempt</string>
+    <string name="own_order_detail_package_attempt">Attempt %1$d • %2$s • %3$s</string>
+    <string name="own_order_detail_package_attempt_evidence">Proof: %1$s</string>
+    <string name="own_order_detail_package_attempt_recipient">Recipient name (required for delivered)</string>
+    <string name="own_order_detail_package_attempt_phone">Recipient phone (optional)</string>
+    <string name="own_order_detail_package_attempt_evidence_hint">Delivery proof reference (required for delivered)</string>
+    <string name="own_order_detail_package_attempt_note">Attempt note (optional)</string>
+    <string name="own_order_detail_package_attempt_reason">Reason / context (required)</string>
+    <string name="own_order_detail_package_attempt_validation">Delivered requires a recipient and proof reference. Every attempt requires a reason.</string>
 </resources>
