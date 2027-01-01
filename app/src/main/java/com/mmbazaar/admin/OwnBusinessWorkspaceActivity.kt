@@ -52,6 +52,9 @@ import com.mmbazaar.admin.feature.ownbusiness.products.domain.OwnProductAttribut
 import com.mmbazaar.admin.feature.ownbusiness.products.domain.OwnProductMedia
 import com.mmbazaar.admin.feature.ownbusiness.inventory.presentation.OwnInventoryController
 import com.mmbazaar.admin.feature.ownbusiness.inventory.presentation.OwnInventoryView
+import com.mmbazaar.admin.feature.ownbusiness.warehouses.presentation.OwnWarehouseController
+import com.mmbazaar.admin.feature.ownbusiness.warehouses.presentation.OwnWarehouseView
+import com.mmbazaar.admin.feature.ownbusiness.warehouses.domain.OwnWarehouseDraft
 import com.mmbazaar.admin.feature.ownbusiness.purchases.presentation.OwnPurchaseController
 import com.mmbazaar.admin.feature.ownbusiness.purchases.presentation.OwnPurchaseView
 import com.mmbazaar.admin.feature.ownbusiness.purchases.presentation.OwnProcurementController
@@ -91,6 +94,7 @@ class OwnBusinessWorkspaceActivity : ScopedPreferencesActivity() {
     private var pendingStatementDisputeManifest: String? = null
     private var pendingOwnInventoryExportCsv: String? = null
     private var inventoryView: OwnInventoryView? = null
+    private var warehouseView: OwnWarehouseView? = null
     private var purchaseView: OwnPurchaseView? = null
     private var procurementView: OwnProcurementView? = null
     private var financeView: OwnFinanceView? = null
@@ -128,6 +132,9 @@ class OwnBusinessWorkspaceActivity : ScopedPreferencesActivity() {
     }
     private val inventoryController by lazy {
         OwnInventoryController(requireNotNull(app.ownInventoryRepository), scope)
+    }
+    private val warehouseController by lazy {
+        OwnWarehouseController(requireNotNull(app.ownWarehouseRepository), scope)
     }
     private val purchaseController by lazy {
         OwnPurchaseController(
@@ -191,6 +198,7 @@ class OwnBusinessWorkspaceActivity : ScopedPreferencesActivity() {
         }
         when (intent.getStringExtra(EXTRA_OPEN_SCREEN)) {
             "own.products.catalogue" -> showProducts()
+            "own.inventory.warehouses" -> showWarehouses()
             "own.reports" -> showReports(focusCleanupTriage = true)
             else -> showDashboard()
         }
@@ -267,6 +275,9 @@ class OwnBusinessWorkspaceActivity : ScopedPreferencesActivity() {
         }
         if (routeAllowed("own.inventory.overview")) {
             drawerItem(content, getString(R.string.own_nav_inventory), "own.inventory.overview") { drawer.dismiss(); showInventory() }
+        }
+        if (routeAllowed("own.inventory.warehouses")) {
+            drawerItem(content, getString(R.string.own_warehouse_title), "own.inventory.warehouses") { drawer.dismiss(); showWarehouses() }
         }
         if (routeAllowed("own.purchases.list")) {
             drawerItem(content, getString(R.string.own_nav_purchases), "own.purchases.list") { drawer.dismiss(); showPurchases() }
@@ -416,6 +427,7 @@ class OwnBusinessWorkspaceActivity : ScopedPreferencesActivity() {
         scope.launch { productVariantController.state.collect { productVariantView?.render(it) } }
         scope.launch { productPimController.state.collect { productPimView?.render(it) } }
         scope.launch { inventoryController.state.collect { inventoryView?.render(it) } }
+        scope.launch { warehouseController.state.collect { warehouseView?.render(it) } }
         scope.launch { purchaseController.state.collect { purchaseView?.render(it) } }
         scope.launch { procurementController.state.collect { procurementView?.render(it) } }
         scope.launch { financeController.state.collect { financeView?.render(it); statementImportView?.render(it) } }
@@ -710,6 +722,22 @@ class OwnBusinessWorkspaceActivity : ScopedPreferencesActivity() {
         body.addView(view, fill())
         notice.text = getString(R.string.own_notice_inventory)
         inventoryController.load()
+    }
+
+    private fun showWarehouses() {
+        if (!allowed(AdminAction.MANAGE_PRODUCTS)) return
+        body.removeAllViews()
+        val view = OwnWarehouseView(this, object : OwnWarehouseView.Actions {
+            override fun onReload() = warehouseController.load()
+            override fun onSave(warehouseId: String?, draft: OwnWarehouseDraft) =
+                warehouseController.save(warehouseId, draft)
+            override fun onTransition(warehouseId: String, targetStatus: String, reason: String) =
+                warehouseController.transitionStatus(warehouseId, targetStatus, reason)
+        })
+        warehouseView = view
+        body.addView(view, fill())
+        notice.text = getString(R.string.own_warehouse_title)
+        warehouseController.load()
     }
 
     private fun showPurchases() {
