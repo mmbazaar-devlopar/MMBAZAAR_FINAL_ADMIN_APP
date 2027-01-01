@@ -273,6 +273,46 @@ class OwnOrdersController(
         }
     }
 
+    fun updateOrderDeliveryDestination(
+        orderId: String,
+        district: String,
+        area: String,
+        postalCode: String,
+        reason: String
+    ) {
+        val current = mutableState.value.orderDetails[orderId] ?: return
+        if (mutableState.value.detailLoadingOrderId != null) return
+        mutableState.value = mutableState.value.copy(
+            detailLoadingOrderId = orderId,
+            orderDetailErrors = mutableState.value.orderDetailErrors - orderId
+        )
+        scope.launch {
+            try {
+                val updated = repository.updateOwnOrderDeliveryDestination(
+                    orderId, current.deliveryDestinationVersion, district, area, postalCode, reason
+                )
+                val latest = mutableState.value
+                mutableState.value = latest.copy(
+                    detailLoadingOrderId = null,
+                    orderDetails = latest.orderDetails + (orderId to updated),
+                    orderDetailErrors = latest.orderDetailErrors - orderId,
+                    lifecycleSnapshots = latest.lifecycleSnapshots + (orderId to updated.lifecycle),
+                    stockSnapshots = latest.stockSnapshots + (orderId to updated.stock)
+                )
+            } catch (cancelled: CancellationException) {
+                mutableState.value = mutableState.value.copy(detailLoadingOrderId = null)
+                throw cancelled
+            } catch (failure: Exception) {
+                val latest = mutableState.value
+                mutableState.value = latest.copy(
+                    detailLoadingOrderId = null,
+                    orderDetailErrors = latest.orderDetailErrors +
+                        (orderId to (failure.message ?: "ডেলিভারি গন্তব্য আপডেট করা যায়নি।"))
+                )
+            }
+        }
+    }
+
     fun createCustomerReturn(
         orderId: String,
         reason: String,
