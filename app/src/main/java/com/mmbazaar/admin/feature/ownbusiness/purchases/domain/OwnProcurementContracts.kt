@@ -79,6 +79,7 @@ interface OwnProcurementRepository {
     suspend fun fetchOverview(): OwnProcurementOverview
     suspend fun fetchVendors(): List<OwnProcurementVendor>
     suspend fun saveVendor(vendor: OwnProcurementVendorDraft): String
+    suspend fun transitionVendor(id: String, targetStatus: String, reason: String): String
     suspend fun createRequisition(input: OwnProcurementRequisitionInput): String
     suspend fun reviewRequisition(id: String, approved: Boolean, approvedLines: List<OwnProcurementLineInput>, note: String)
     suspend fun issuePurchaseOrder(input: OwnProcurementOrderInput): String
