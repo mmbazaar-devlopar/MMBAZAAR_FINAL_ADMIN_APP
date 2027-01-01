@@ -5,6 +5,7 @@ import com.mmbazaar.admin.feature.ownbusiness.marketing.domain.OwnCouponPreview
 import com.mmbazaar.admin.feature.ownbusiness.marketing.domain.OwnCouponPreviewLine
 import java.math.BigDecimal
 import java.math.RoundingMode
+import kotlinx.coroutines.CancellationException
 
 class OwnCouponMarginEstimator(
     private val costEvidenceProvider: OwnProductCostEvidenceProvider
@@ -19,7 +20,13 @@ class OwnCouponMarginEstimator(
                 marginNote = "Coupon quote is blocked; product margin was not calculated."
             )
         }
-        val evidence = costEvidenceProvider.fetchCostEvidence(cart.map { it.productId })
+        val evidence = try {
+            costEvidenceProvider.fetchCostEvidence(cart.map { it.productId })
+        } catch (cancelled: CancellationException) {
+            throw cancelled
+        } catch (failure: Exception) {
+            return unavailable(preview, emptyList(), "Cost evidence could not be loaded; quote is unchanged and margin remains unavailable.")
+        }
         val byId = evidence.associateBy { it.productId }
         if (byId.size != cart.size || cart.any { it.productId !in byId }) {
             return unavailable(preview, emptyList(), "Cost evidence is incomplete for one or more Own products.")
