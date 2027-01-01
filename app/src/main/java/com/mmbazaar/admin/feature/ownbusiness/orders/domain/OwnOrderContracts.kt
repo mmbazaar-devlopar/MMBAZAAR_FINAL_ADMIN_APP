@@ -381,7 +381,9 @@ data class OwnCustomerRefundApproval(
     val executedRefundId: String,
     val version: Long,
     val createdAt: String,
-    val events: List<OwnCustomerRefundApprovalEvent>
+    val events: List<OwnCustomerRefundApprovalEvent>,
+    val eventHistoryTruncated: Boolean = false,
+    val eventTotalCount: Int = events.size
 )
 
 data class OwnCustomerRefundApprovalRequest(
@@ -398,7 +400,9 @@ data class OwnOrderRefundEligibilitySnapshot(
     val orderId: String,
     val collections: List<OwnRefundCollectionEligibility>,
     val refunds: List<OwnCustomerRefundRecord>,
-    val approvals: List<OwnCustomerRefundApproval> = emptyList()
+    val approvals: List<OwnCustomerRefundApproval> = emptyList(),
+    val approvalsTruncated: Boolean = false,
+    val approvalsTotalCount: Int = approvals.size
 )
 
 data class OwnCustomerRefundRequest(
