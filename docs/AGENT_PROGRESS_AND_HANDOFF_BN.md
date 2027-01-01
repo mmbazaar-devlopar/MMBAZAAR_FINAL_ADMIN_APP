@@ -9744,3 +9744,37 @@ Build/test/compile/lint/audit/check/verification/runtime execution নিষি�
   - No build, compile, test, lint, audit, check, verification, migration execution, database query, CI/workflow, APK build or runtime operation was performed. Status remains CODE_WRITTEN_NOT_TESTED.
 - **Next single task:** Implement Own Business content/creative asset approval and rights metadata under Master Blueprint §18.4, reusing the governed document/media access patterns where applicable. Do not introduce file upload until the existing secure storage, type/size validation, malware-scan and signed-access contracts are understood. Keep coupon/referral/loyalty rules and external campaign publishing out of scope until approved policy and provider contracts exist.
 
+## Batch 304 — Own Business Marketing campaign planning & UTM attribution
+
+- **Blueprint scope:** §18.1 campaign planning calendar, owner, budget proposal and approval; §18.2 channel/source/UTM attribution metadata.
+- **Completed:**
+  - Added `20270101880000_own_marketing_campaign_planning_approval.sql` against the existing `OwnMarketingContracts`, `SupabaseOwnMarketingRepository`, `OwnMarketingController` and `OwnMarketingView` contracts. Existing Android campaign UI and Own workspace navigation were reused rather than introducing a parallel feature implementation.
+  - Added Own campaign persistence for objective, description, channels, audience, owner, planned budget, campaign dates, landing-page reference and UTM source/medium/campaign/term/content.
+  - Added server-side draft save, paginated campaign search, detail history and version-guarded transitions: draft/rejected → in_review → approved/rejected → scheduled → completed/cancelled.
+  - Added request-ID idempotency, optimistic version checks and append-only campaign events with bounded detail history.
+  - Added independent maker-checker review. Approval/rejection requires the finance authorization predicate and rejects both the original creator and the submitter as reviewer.
+  - Added a screen contract for `own.marketing.campaigns`, so the existing route is represented in the screen-contract registry used by authorized navigation.
+  - Kept budget as a non-binding proposal only. No spending, coupon, discount, loyalty, external ad publication or ROI calculation was introduced.
+  - Removed the duplicate interim campaign Kotlin files created while reconciling the existing feature contracts; the original marketing domain/repository/controller/view remain the single source of truth.
+- **Changed files:**
+  - `supabase/migrations/20270101880000_own_marketing_campaign_planning_approval.sql` (new)
+  - `app/src/main/java/com/mmbazaar/admin/core/navigation/AdminScreenContractRegistry.kt`
+  - Removed duplicate interim files:
+    - `feature/ownbusiness/marketing/domain/OwnMarketingCampaign.kt`
+    - `feature/ownbusiness/marketing/data/SupabaseOwnMarketingCampaignRepository.kt`
+    - `feature/ownbusiness/marketing/presentation/OwnMarketingCampaignController.kt`
+    - `feature/ownbusiness/marketing/presentation/OwnMarketingCampaignView.kt`
+- **Commit SHAs:**
+  - Migration and refinements: `166041944101c10f567916462d6bdda74e59c8da`, `0dc48ecd81c21ab6c5a1480c9dd831290350e8a0`, `1140755a76ec7679669b120040ea2fe29ca030c2`
+  - Screen contract: `c07d5fda17c00391ffbe12a6745e783beeb8eb4f`
+  - Duplicate interim cleanup: `1181e0c881b02538be2e39fcfde7076c5971dac0`, `6c552e42492ed39c9c955611eb15400b4e7d2c81`, `9a3361739e6a8759b43fb8211fc0d2d15a33abf9`, `83ebba7a2291b4311871025ac42cf56b819511e7`
+- **Known limitations / deployment notes:**
+  - Migration is written but not applied. Existing campaign UI/RPC calls remain unavailable in a deployed database until the migration is applied through the approved deployment workflow.
+  - Campaign owner is assigned to the creating authenticated user; reassignment is not part of this slice.
+  - UTM values and a tracking URL are planned metadata. No analytics provider, click/conversion ingestion or attribution report was added.
+  - Budget currency and amount are stored as a proposed value only. No business currency/rounding policy or approval threshold was invented.
+  - No build, compile, test, lint, audit, check, verification, migration execution, database query, CI/workflow, APK build or runtime operation was performed. Status remains `CODE_WRITTEN_NOT_TESTED`.
+
+## Next handoff
+
+- **Next single task:** Inspect Master Blueprint §§18.4–§18.5 and existing product PIM/media contracts. Implement the next source-backed P1 slice for campaign creative/content asset approval and usage-rights evidence, reusing the existing private media asset lifecycle where appropriate. Do not invent public campaign publishing, coupon/discount policy or external provider integration.
