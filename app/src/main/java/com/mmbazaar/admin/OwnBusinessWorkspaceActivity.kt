@@ -166,7 +166,7 @@ class OwnBusinessWorkspaceActivity : ScopedPreferencesActivity() {
         )
     }
     private val ordersController by lazy {
-        OwnOrdersController(requireNotNull(app.ownOrderRepository), scope)
+        OwnOrdersController(requireNotNull(app.ownOrderRepository), requireNotNull(app.ownActiveBinDirectory), scope)
     }
     private val orderIntakeController by lazy {
         OwnOrderIntakeController(
@@ -894,7 +894,8 @@ class OwnBusinessWorkspaceActivity : ScopedPreferencesActivity() {
             override fun reserveStock(orderId: String) = ordersController.reserveStock(orderId)
             override fun releaseStock(orderId: String, reason: String) =
                 ordersController.releaseStock(orderId, reason)
-            override fun consumeStock(orderId: String) = ordersController.consumeStock(orderId)
+            override fun consumeStock(orderId: String, assignments: List<com.mmbazaar.admin.feature.ownbusiness.orders.domain.OwnOrderBinAssignment>) =
+                ordersController.consumeStock(orderId, assignments)
             override fun loadStockSnapshot(orderId: String) = ordersController.loadStockSnapshot(orderId)
             override fun loadLifecycle(orderId: String) = ordersController.loadLifecycle(orderId)
             override fun transitionStatus(orderId: String, nextStatus: String, reason: String) =
