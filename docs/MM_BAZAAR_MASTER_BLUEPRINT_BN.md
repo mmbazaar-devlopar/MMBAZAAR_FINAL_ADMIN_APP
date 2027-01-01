@@ -2128,6 +2128,9 @@ Agent কোনো planning-only phase তৈরি করবে না। এ�
 13.36 One Own order shipment may contain up to 20 uniquely identified packages, each with its own package number, label, tracking reference and optional physical dimensions. Existing shipments are backfilled as one package without duplicating order or stock records.
 13.37 Manifest membership snapshots must include all package identities. Package registration is allowed only while the courier shipment is prepared and before manifest membership; package-level delivery/return attempts must preserve one-time order stock consumption and order-level revenue/collection identity.
 13.38 Verified courier webhooks and operator tracking events must resolve the exact package tracking reference and retain package identity in the event ledger. Package tracking events are informational evidence and cannot independently mark a package delivered or returned.
+13.39 Package delivery attempts require package, shipment and order lifecycle versions. Delivered packages require recipient and proof reference; failed attempts and RTO retain reason-bearing immutable attempt records.
+13.40 Order-level delivery status is derived from package outcomes: Delivered only when every package has delivery proof; Partially Delivered when at least one package is delivered and others remain in progress/returned; Returned to Origin only when all packages are returned. Mixed package outcomes must remain explicit and must not create duplicate order revenue, payment collection or stock consumption.
+
 
 
 
