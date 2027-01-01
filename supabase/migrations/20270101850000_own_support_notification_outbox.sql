@@ -123,7 +123,8 @@ begin
      raise exception 'Customer-visible responses must use an approved verified template' using errcode='42501';
    end if;
    select * into v_consent from own_business.customer_consent_events
-   where customer_key=v_ticket.customer_key and channel=v_channel
+   where private.resolve_own_customer_key(customer_key)=private.resolve_own_customer_key(v_ticket.customer_key)
+     and channel=v_channel
    order by created_at desc,id desc limit 1;
    if not found or not v_consent.granted then
      raise exception 'Latest customer consent does not permit this notification channel' using errcode='42501';
@@ -213,7 +214,7 @@ begin
  if p_limit not between 1 and 100 then raise exception 'Invalid notification worker batch size' using errcode='22023'; end if;
  with due as (
    select o.id from own_business.support_notification_outbox o
-   where o.status='queued' and o.next_attempt_at<=now() and o.attempts<o.max_attempts
+   where o.status in ('queued','failed') and o.next_attempt_at<=now() and o.attempts<o.max_attempts
    order by o.next_attempt_at,o.created_at,o.id
    for update skip locked limit p_limit
  ), claimed as (
@@ -244,7 +245,8 @@ declare v_row own_business.support_notification_outbox%rowtype;v_status text;v_n
 begin
  if auth.role()<>'service_role' then raise exception 'Notification worker service role required' using errcode='42501'; end if;
  if p_outbox_id is null or length(btrim(coalesce(p_reason,'')))<4
-   or length(coalesce(p_provider_reference,''))>300 or length(coalesce(p_error_code,''))>120 then
+   or length(coalesce(p_provider_reference,''))>300 or length(coalesce(p_error_code,''))>120
+   or (p_success and length(btrim(coalesce(p_provider_reference,'')))=0) then
    raise exception 'Notification provider result is invalid' using errcode='22023';
  end if;
  select * into v_row from own_business.support_notification_outbox where id=p_outbox_id for update;
@@ -319,7 +321,10 @@ grant execute on function private.admin_add_own_support_ticket_message_v2(uuid,u
  private.admin_list_own_support_notification_queue(text,integer),
  private.admin_retry_own_support_notification(uuid,text)
  to authenticated;
--- Service-role functions are intentionally not granted to authenticated users.
+-- Service-role worker boundary is explicit; authenticated app users cannot claim or record provider outcomes.
+grant execute on function private.admin_claim_own_support_notification_batch(integer),
+ private.admin_record_own_support_notification_result(uuid,boolean,text,text,text)
+ to service_role;
 create or replace function public.admin_add_own_support_ticket_message_v2(
  p_request_id uuid,p_ticket_id uuid,p_visibility text,p_body text,p_template_id uuid,p_channel text
 ) returns uuid language sql security invoker
