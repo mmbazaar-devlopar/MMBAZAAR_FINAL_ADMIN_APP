@@ -2620,4 +2620,12 @@ SLA: %5$s • Escalation L%6$d • সংস্করণ %7$d
     <string name="own_bin_stock_event_allocation">Stock allocate</string>
     <string name="own_bin_stock_event_release">Allocation release</string>
     <string name="own_bin_stock_event_transfer">Stock transfer</string>
+    <string name="own_inventory_bins_loading">সক্রিয় Bin লোড হচ্ছে…</string>
+    <string name="own_inventory_bins_error">সক্রিয় Bin তালিকা পাওয়া যাচ্ছে না: %1$s। Manual stock adjustment বন্ধ আছে।</string>
+    <string name="own_inventory_bins_required">Stock adjustment-এর আগে সক্রিয় warehouse, Zone, Aisle, Shelf ও Bin তৈরি করুন।</string>
+    <string name="own_inventory_adjustment_bin_select">এই adjustment-এর Bin নির্বাচন করুন</string>
+    <string name="own_inventory_adjustment_bin_title">সক্রিয় stock Bin নির্বাচন</string>
+    <string name="own_inventory_adjustment_bin_notice">Bin নির্বাচন আবশ্যক। Positive adjustment নতুন stock ওই Bin-এ allocate করবে; negative adjustment ওই Bin থেকে stock কমাবে।</string>
+    <string name="own_inventory_adjustment_bin_required">Adjustment সংরক্ষণের আগে সক্রিয় Bin নির্বাচন করুন।</string>
+    <string name="own_inventory_adjustment_reason_invalid">৩–৫০০ অক্ষরের কারণ লিখুন।</string>
 </resources>
