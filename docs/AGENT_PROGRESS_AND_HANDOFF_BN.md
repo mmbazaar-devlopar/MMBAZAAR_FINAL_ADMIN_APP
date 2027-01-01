@@ -10260,3 +10260,29 @@ Build/test/compile/lint/audit/check/verification/runtime execution নিষি�
 - **Blockers / approvals:** None. No accounting or financial business rule was changed.
 - **Next agent task:** Complete the remaining Accounting Control Center dynamic summary, period close readiness, audit and confirmation copy; then proceed to the main Own Finance workspace. Do not run build/test/check/audit/verification.
 - **Validation:** CODE ONLY. No build, compile, test, lint, static analysis, audit, verification, migration execution or runtime operation was run.
+
+
+## 80. Own Accounting dynamic summaries, period readiness and audit localization
+
+- **Updated at:** 2027-01-02 05:25 +06:00
+- **Status:** CODE_WRITTEN_NOT_TESTED
+- **Epic / Feature:** E07 Own Finance → Accounting Control Center
+- **Implemented:**
+  - Migrated period close readiness, lock blockers/counts, audit headings, actor/reason labels, reopen request summaries and confirmation copy to English/Bengali resources.
+  - Localized known account type, account/period/journal status and period lifecycle event codes while preserving unknown server values as fallback.
+  - Migrated Trial Balance, P&L, Balance Sheet, General Ledger and journal line summary templates to resource-backed format strings.
+  - Preserved read-model/server lock authority, journal balances, period state transitions, immutable audit history, reversal behavior and source references.
+- **Changed files:**
+  - app/src/main/java/com/mmbazaar/admin/feature/ownbusiness/finance/accounting/presentation/OwnAccountingView.kt
+  - app/src/main/res/values/strings.xml
+  - app/src/main/res/values-bn/strings.xml
+  - docs/AGENT_PROGRESS_AND_HANDOFF_BN.md
+- **Commit SHAs:**
+  - Accounting UI: 4eaed4710ee882e2632263d4e316bb86a94ccb0f
+  - English resources: fd3740b50a3f15b7a53c467b42b751a922b2ad2f
+  - Bengali resources: ac6048eed6e28ee39be07825ab461edfd8768f6c
+  - Progress handoff: pending
+- **Remaining work:** Main Own Finance workspace and the remaining Own Business feature screens still need localization.
+- **Blockers / approvals:** None. No accounting rule, journal posting behavior, financial calculation or authorization contract was changed.
+- **Next agent task:** Localize the main Own Finance workspace (OwnFinanceView.kt), including expenses, collections/refunds, cash drawer, settlement batches, statement import/review entry points and all visible action/dialog copy. Preserve immutable ledgers, payment-channel separation, settlement matching and finance permission contracts. Do not run build/test/check/audit/verification.
+- **Validation:** CODE ONLY. No build, compile, test, lint, static analysis, audit, verification, migration execution or runtime operation was run.
