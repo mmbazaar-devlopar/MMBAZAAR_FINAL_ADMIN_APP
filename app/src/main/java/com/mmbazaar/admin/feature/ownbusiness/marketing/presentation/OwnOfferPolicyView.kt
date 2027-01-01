@@ -123,7 +123,18 @@ class OwnOfferPolicyView(context: Context, private val actions: Actions) : Linea
                 append("\nPayable before delivery: ").append(preview.payableBeforeDelivery.toPlainString())
                 append("\nUsage caps: ").append(preview.usageCapStatus)
                 append("\nBudget: ").append(preview.budgetConsumptionStatus)
-                append("\nMargin: unavailable without verified cost snapshot")
+                append("\nMargin status: ").append(preview.marginStatus)
+                preview.estimatedCostTotal?.let { append("\nEstimated verified product cost: ").append(it.toPlainString()) }
+                preview.estimatedMarginAfterDiscount?.let { append("\nEstimated product margin after discount: ").append(it.toPlainString()) }
+                preview.marginLines.forEach { line ->
+                    append("\n\n").append(line.productTitle).append(" × ").append(line.quantity)
+                    append("\nLine subtotal: ").append(line.lineSubtotal.toPlainString())
+                    append(" • Discount allocation: ").append(line.allocatedDiscount.toPlainString())
+                    append("\nCost status: ").append(line.status)
+                    line.verifiedUnitCost?.let { append(" • Unit cost: ").append(it.toPlainString()) }
+                    line.estimatedCost?.let { append("\nEstimated cost: ").append(it.toPlainString()) }
+                    line.estimatedMargin?.let { append(" • Estimated margin: ").append(it.toPlainString()) }
+                }
                 preview.blockedReasons.forEach { append("\n• ").append(it) }
                 if (preview.marginNote.isNotBlank()) append("\n").append(preview.marginNote)
             }
