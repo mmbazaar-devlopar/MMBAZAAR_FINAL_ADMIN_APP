@@ -22,6 +22,7 @@ class OwnWarehouseView(
 
     interface Actions {
         fun onReload()
+        fun onManageLocations(warehouseId: String)
         fun onLoadHistory(warehouseId: String)
         fun onSave(warehouseId: String?, draft: OwnWarehouseDraft)
         fun onTransition(warehouseId: String, targetStatus: String, reason: String)
@@ -98,6 +99,9 @@ class OwnWarehouseView(
             11f, MUTED
         ), spaced())
         if (state.loading || state.saving) return card
+        card.addView(button(context.getString(R.string.own_warehouse_locations)) {
+            actions.onManageLocations(warehouse.id)
+        }, spaced())
         card.addView(button(context.getString(R.string.own_warehouse_history)) {
             pendingHistoryDialogWarehouseId = warehouse.id
             actions.onLoadHistory(warehouse.id)
