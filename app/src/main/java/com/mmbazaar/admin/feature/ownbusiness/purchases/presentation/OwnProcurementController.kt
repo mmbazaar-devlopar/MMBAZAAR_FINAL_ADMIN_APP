@@ -4,6 +4,8 @@ import com.mmbazaar.admin.core.auth.SupabaseHttpException
 import com.mmbazaar.admin.feature.ownbusiness.products.domain.OwnProduct
 import com.mmbazaar.admin.feature.ownbusiness.products.domain.OwnProductDirectory
 import com.mmbazaar.admin.feature.ownbusiness.purchases.domain.*
+import com.mmbazaar.admin.feature.ownbusiness.warehouses.domain.OwnWarehouseDestinationDirectory
+import com.mmbazaar.admin.feature.ownbusiness.warehouses.domain.OwnWarehouseDestinationOption
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -18,6 +20,9 @@ data class OwnProcurementState(
     val overview: OwnProcurementOverview? = null,
     val vendors: List<OwnProcurementVendor> = emptyList(),
     val products: List<OwnProduct> = emptyList(),
+    val warehouseDestinations: List<OwnWarehouseDestinationOption> = emptyList(),
+    val warehouseDestinationsLoading: Boolean = false,
+    val warehouseDestinationsError: String? = null,
     val quotations: List<OwnVendorQuotationSummary> = emptyList(),
     val purchaseOrderDetail: OwnPurchaseOrderDetail? = null,
     val purchaseOrderReceiptHistoryLoading: Boolean = false,
@@ -52,6 +57,7 @@ data class OwnProcurementState(
 class OwnProcurementController(
     private val repository: OwnProcurementRepository,
     private val productDirectory: OwnProductDirectory,
+    private val warehouseDestinationDirectory: OwnWarehouseDestinationDirectory,
     private val scope: CoroutineScope
 ) {
     private var goodsReceiptDetailRequestSequence = 0L
@@ -67,14 +73,18 @@ class OwnProcurementController(
 
     fun load() {
         if (mutableState.value.loading || mutableState.value.saving) return
-        mutableState.value = mutableState.value.copy(loading = true, error = null, success = null)
+        mutableState.value = mutableState.value.copy(loading = true, warehouseDestinationsLoading = true, error = null, success = null)
         scope.launch {
             try {
                 val overview = repository.fetchOverview()
                 val vendors = repository.fetchVendors()
                 val products = productDirectory.fetchProducts()
+                val destinationResult = runCatching { warehouseDestinationDirectory.fetchActiveDestinations() }
                 mutableState.value = mutableState.value.copy(
                     loading = false, overview = overview, vendors = vendors, products = products,
+                    warehouseDestinations = destinationResult.getOrDefault(emptyList()),
+                    warehouseDestinationsLoading = false,
+                    warehouseDestinationsError = destinationResult.exceptionOrNull()?.message,
                     permissionDenied = false, error = null
                 )
                 loadSupplierPayables()
@@ -84,6 +94,7 @@ class OwnProcurementController(
             } catch (failure: Exception) {
                 mutableState.value = mutableState.value.copy(
                     loading = false,
+                    warehouseDestinationsLoading = false,
                     permissionDenied = failure is SupabaseHttpException && failure.statusCode in 401..403,
                     error = failure.message ?: "Procurement তথ্য লোড করা যায়নি।"
                 )
@@ -206,9 +217,14 @@ class OwnProcurementController(
         }
     }
 
-    fun awardQuotation(quotationId: String, notes: String) = mutate("নির্বাচিত quotation থেকে Purchase Order তৈরি হয়েছে।") {
-        repository.awardQuotation(quotationId, notes)
-    }
+    fun awardQuotation(quotationId: String, warehouseId: String, notes: String) =
+        mutate("নির্বাচিত quotation থেকে Purchase Order তৈরি হয়েছে।") {
+            require(quotationId.isNotBlank()) { "Quotation নির্বাচন করুন।" }
+            require(state.value.warehouseDestinations.any { it.id == warehouseId }) {
+                "সক্রিয় Own warehouse নির্বাচন করুন এবং তালিকা refresh করুন।"
+            }
+            repository.awardQuotation(quotationId, warehouseId, notes)
+        }
 
     fun reviewInvoice(invoiceId: String, approve: Boolean, reason: String) {
         if (mutableState.value.loading || mutableState.value.saving) return
