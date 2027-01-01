@@ -26,6 +26,8 @@ import com.mmbazaar.admin.feature.ownbusiness.orders.domain.OwnOrderStockRecover
 import com.mmbazaar.admin.feature.ownbusiness.orders.domain.OwnOrderBinAssignment
 import com.mmbazaar.admin.feature.ownbusiness.inventory.domain.OwnActiveBinOption
 import com.mmbazaar.admin.feature.ownbusiness.orders.domain.OwnOrderShipmentDraft
+import com.mmbazaar.admin.feature.ownbusiness.delivery.domain.OwnCourier
+import com.mmbazaar.admin.feature.ownbusiness.delivery.domain.OwnCourierCoverage
 import java.text.NumberFormat
 import java.util.Locale
 
@@ -35,7 +37,8 @@ class OwnOrderDetailView(
     private val orderId: String,
     private val actions: Actions,
     private val canManageProducts: Boolean,
-    private val canManageFinance: Boolean
+    private val canManageFinance: Boolean,
+    private val courierDirectory: () -> List<OwnCourier> = { emptyList() }
 ) : ScrollView(context) {
 
     interface Actions {
@@ -326,6 +329,21 @@ class OwnOrderDetailView(
                         line(context.getString(R.string.own_order_detail_dispatch_evidence_reference_label), shipment.dispatchEvidenceReference)
                     }
                     if (shipment.dispatchNote.isNotBlank()) line(context.getString(R.string.own_order_detail_dispatch_note), shipment.dispatchNote)
+                    if (shipment.carrierType == "courier" && shipment.courierCoverageSnapshot.isNotBlank()) {
+                        val coverageSnapshot = runCatching { org.json.JSONObject(shipment.courierCoverageSnapshot) }.getOrNull()
+                        if (coverageSnapshot != null) {
+                            line(context.getString(R.string.own_order_detail_courier_snapshot),
+                                coverageSnapshot.optString("district") + " • " +
+                                    coverageSnapshot.optString("area") + " • " +
+                                    coverageSnapshot.optString("delivery_fee") + " " +
+                                    coverageSnapshot.optString("currency_code") + " + remote " +
+                                    coverageSnapshot.optString("remote_area_surcharge") + " • COD " +
+                                    coverageSnapshot.optString("cod_fixed_fee") + " + " +
+                                    coverageSnapshot.optString("cod_percentage") + "% • SLA " +
+                                    coverageSnapshot.optInt("minimum_sla_days") + "–" +
+                                    coverageSnapshot.optInt("maximum_sla_days") + " days")
+                        }
+                    }
                 }
                 if (shipment.status == "prepared") {
                     val binStockConsumed = detail.stock.reservations.isNotEmpty() &&
@@ -1102,46 +1120,122 @@ class OwnOrderDetailView(
 
     private fun requestShipmentDraft(detail: OwnOrderDetail) {
         val existing = detail.shipment.shipment
+        val activeCouriers = courierDirectory().filter { it.status == "active" }
         val panel = LinearLayout(context).apply {
             orientation = LinearLayout.VERTICAL
             setPadding(dp(8), dp(4), dp(8), dp(4))
         }
         val type = android.widget.Spinner(context).apply {
             adapter = android.widget.ArrayAdapter(
-                context,
-                android.R.layout.simple_spinner_dropdown_item,
-                listOf("manual", "courier")
+                context, android.R.layout.simple_spinner_dropdown_item, listOf("manual", "courier")
             )
             setSelection(if (existing?.carrierType == "courier") 1 else 0)
         }
+        val courierSpinner = android.widget.Spinner(context)
+        courierSpinner.adapter = android.widget.ArrayAdapter(
+            context, android.R.layout.simple_spinner_dropdown_item,
+            activeCouriers.map { it.name + " • " + it.code }
+        )
+        val coverageSpinner = android.widget.Spinner(context)
+        fun availableCoverage(): List<OwnCourierCoverage> =
+            activeCouriers.getOrNull(courierSpinner.selectedItemPosition)?.coverage?.filter { it.status == "active" }.orEmpty()
+        fun updateCoverageSelection(preferredId: String = "") {
+            val options = availableCoverage()
+            coverageSpinner.adapter = android.widget.ArrayAdapter(
+                context, android.R.layout.simple_spinner_dropdown_item,
+                options.map { it.locationLabel + " • " + it.deliveryFee.toPlainString() + " " + it.currencyCode }
+            )
+            val selected = options.indexOfFirst { it.id == preferredId }
+            if (selected >= 0) coverageSpinner.setSelection(selected)
+        }
+        val existingCourierIndex = activeCouriers.indexOfFirst { it.id == existing?.courierId }
+        if (existingCourierIndex >= 0) courierSpinner.setSelection(existingCourierIndex)
+        updateCoverageSelection(existing?.courierCoverageId.orEmpty())
+        val courierLabel = text(context.getString(R.string.own_order_detail_select_courier), 12f, MUTED)
+        val coverageLabel = text(context.getString(R.string.own_order_detail_select_courier_coverage), 12f, MUTED)
         fun field(hintText: String, value: String = "") = EditText(context).apply {
             hint = hintText
             setText(value)
             minHeight = dp(48)
         }
-        val name = field(context.getString(R.string.own_order_detail_carrier_name), existing?.carrierName.orEmpty())
-        val contact = field(context.getString(R.string.own_order_detail_carrier_contact), existing?.carrierContact.orEmpty())
+        val selectedCourier = activeCouriers.getOrNull(courierSpinner.selectedItemPosition)
+        val name = field(context.getString(R.string.own_order_detail_carrier_name),
+            if (existing?.carrierType == "courier") selectedCourier?.name.orEmpty() else existing?.carrierName.orEmpty())
+        val contact = field(context.getString(R.string.own_order_detail_carrier_contact),
+            if (existing?.carrierType == "courier") selectedCourier?.contactPhone.orEmpty() else existing?.carrierContact.orEmpty())
         val tracking = field(context.getString(R.string.own_order_detail_tracking_reference), existing?.trackingReference.orEmpty())
         val url = field(context.getString(R.string.own_order_detail_tracking_url), existing?.trackingUrl.orEmpty())
         val note = field(context.getString(R.string.own_order_detail_dispatch_note), existing?.dispatchNote.orEmpty())
-        listOf(
-            text(context.getString(R.string.own_order_detail_carrier_type), 12f, MUTED), type, name, contact, tracking, url, note
+        listOf(text(context.getString(R.string.own_order_detail_carrier_type), 12f, MUTED), type,
+            courierLabel, courierSpinner, coverageLabel, coverageSpinner, name, contact, tracking, url, note
         ).forEach { panel.addView(it) }
+        fun renderCarrierSelection() {
+            val isCourier = type.selectedItem?.toString() == "courier"
+            courierLabel.visibility = if (isCourier) View.VISIBLE else View.GONE
+            courierSpinner.visibility = if (isCourier) View.VISIBLE else View.GONE
+            coverageLabel.visibility = if (isCourier) View.VISIBLE else View.GONE
+            coverageSpinner.visibility = if (isCourier) View.VISIBLE else View.GONE
+            if (isCourier) {
+                val selected = activeCouriers.getOrNull(courierSpinner.selectedItemPosition)
+                if (selected != null) {
+                    name.setText(selected.name)
+                    contact.setText(selected.contactPhone)
+                    name.isEnabled = false
+                } else {
+                    name.setText("")
+                    contact.setText("")
+                    name.isEnabled = false
+                }
+            } else {
+                name.isEnabled = true
+                if (existing?.carrierType == "courier") {
+                    name.setText("")
+                    contact.setText("")
+                }
+            }
+        }
+        courierSpinner.onItemSelectedListener = object : android.widget.AdapterView.OnItemSelectedListener {
+            override fun onNothingSelected(parent: android.widget.AdapterView<*>?) {
+                updateCoverageSelection()
+                renderCarrierSelection()
+            }
+            override fun onItemSelected(parent: android.widget.AdapterView<*>?, view: View?, position: Int, id: Long) {
+                updateCoverageSelection()
+                renderCarrierSelection()
+            }
+        }
+        type.onItemSelectedListener = object : android.widget.AdapterView.OnItemSelectedListener {
+            override fun onNothingSelected(parent: android.widget.AdapterView<*>?) = renderCarrierSelection()
+            override fun onItemSelected(parent: android.widget.AdapterView<*>?, view: View?, position: Int, id: Long) =
+                renderCarrierSelection()
+        }
+        renderCarrierSelection()
         AlertDialog.Builder(context)
             .setTitle(context.getString(if (existing == null) R.string.own_order_detail_assign_shipment_title else R.string.own_order_detail_update_shipment_title))
             .setMessage(context.getString(R.string.own_order_detail_dispatch_policy))
             .setView(panel)
             .setNegativeButton(context.getString(R.string.common_cancel), null)
             .setPositiveButton(context.getString(R.string.common_save)) { _, _ ->
+                val isCourier = type.selectedItem?.toString() == "courier"
+                val courier = activeCouriers.getOrNull(courierSpinner.selectedItemPosition)
+                val coverage = availableCoverage().getOrNull(coverageSpinner.selectedItemPosition)
+                if (isCourier && (courier == null || coverage == null)) {
+                    AlertDialog.Builder(context)
+                        .setMessage(R.string.own_order_detail_courier_coverage_required)
+                        .setPositiveButton(R.string.common_ok, null).show()
+                    return@setPositiveButton
+                }
                 actions.saveShipment(
                     orderId,
                     OwnOrderShipmentDraft(
-                        carrierType = type.selectedItem?.toString().orEmpty(),
-                        carrierName = name.text?.toString().orEmpty(),
-                        carrierContact = contact.text?.toString().orEmpty(),
+                        carrierType = if (isCourier) "courier" else "manual",
+                        carrierName = if (isCourier) courier?.name.orEmpty() else name.text?.toString().orEmpty(),
+                        carrierContact = if (isCourier) courier?.contactPhone.orEmpty() else contact.text?.toString().orEmpty(),
                         trackingReference = tracking.text?.toString().orEmpty(),
                         trackingUrl = url.text?.toString().orEmpty(),
-                        dispatchNote = note.text?.toString().orEmpty()
+                        dispatchNote = note.text?.toString().orEmpty(),
+                        courierId = if (isCourier) courier?.id else null,
+                        courierCoverageId = if (isCourier) coverage?.id else null
                     )
                 )
             }
