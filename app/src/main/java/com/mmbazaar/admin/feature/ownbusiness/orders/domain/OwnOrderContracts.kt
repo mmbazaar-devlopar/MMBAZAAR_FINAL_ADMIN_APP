@@ -464,6 +464,23 @@ data class OwnOrderShipmentEvent(
     val createdAt: String
 )
 
+data class OwnOrderShipmentPackage(
+    val packageId: String,
+    val packageNumber: Int,
+    val packageLabel: String,
+    val trackingReference: String,
+    val weightGrams: Int?,
+    val lengthMm: Int?,
+    val widthMm: Int?,
+    val heightMm: Int?,
+    val status: String,
+    val version: Long,
+    val deliveredAt: String,
+    val deliveryProofReference: String,
+    val receivedBy: String,
+    val returnedAt: String
+)
+
 data class OwnOrderShipmentTrackingEvent(
     val eventId: String,
     val source: String,
@@ -533,7 +550,8 @@ data class OwnOrderShipmentSnapshot(
     val events: List<OwnOrderShipmentEvent>,
     val attempts: List<OwnOrderDeliveryAttempt>,
     val trackingEvents: List<OwnOrderShipmentTrackingEvent> = emptyList(),
-    val courierClaims: List<OwnCourierClaim> = emptyList()
+    val courierClaims: List<OwnCourierClaim> = emptyList(),
+    val packages: List<OwnOrderShipmentPackage> = emptyList()
 )
 
 data class OwnOrderShipmentDraft(
@@ -782,6 +800,12 @@ interface OwnOrderRepository {
         evidenceReference: String, note: String, reason: String
     ): OwnOrderShipmentSnapshot {
         throw UnsupportedOperationException("Own delivery attempt recording is unavailable")
+    }
+
+    suspend fun addOwnShipmentPackages(
+        orderId: String, expectedShipmentVersion: Long, packages: List<Map<String, String>>, reason: String
+    ): OwnOrderShipmentSnapshot {
+        throw UnsupportedOperationException("Own shipment package registration is unavailable")
     }
 
     suspend fun recordOwnShipmentTrackingEvent(
