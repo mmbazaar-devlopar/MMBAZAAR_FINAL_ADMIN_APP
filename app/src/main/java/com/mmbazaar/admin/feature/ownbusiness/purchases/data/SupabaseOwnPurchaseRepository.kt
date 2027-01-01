@@ -8,6 +8,7 @@ import com.mmbazaar.admin.feature.ownbusiness.purchases.domain.OwnPurchasePolicy
 import com.mmbazaar.admin.feature.ownbusiness.purchases.domain.OwnPurchaseRepository
 import com.mmbazaar.admin.feature.ownbusiness.purchases.domain.OwnPurchaseRequest
 import com.mmbazaar.admin.feature.ownbusiness.purchases.domain.OwnPurchaseRecord
+import com.mmbazaar.admin.feature.ownbusiness.purchases.domain.OwnProductCostEvidence
 import org.json.JSONArray
 import org.json.JSONObject
 import java.io.IOException
@@ -92,6 +93,49 @@ class SupabaseOwnPurchaseRepository(
                         createdAt = row.optString("created_at")
                     )
                 )
+            }
+        }
+    }
+
+    override suspend fun fetchCostEvidence(productIds: List<String>): List<OwnProductCostEvidence> {
+        require(productIds.isNotEmpty() && productIds.size <= 100 &&
+            productIds.all(String::isNotBlank) && productIds.distinct().size == productIds.size)
+        val response = gateway.executeAuthenticated(
+            AuthenticatedSupabaseRequest(
+                method = "POST",
+                pathAndQuery = "/rest/v1/rpc/admin_get_own_product_cost_evidence",
+                body = JSONObject().put("p_product_ids", JSONArray(productIds)).toString()
+            )
+        )
+        if (response.statusCode !in 200..299) throw SupabaseHttpException(response.statusCode)
+        val rows = JSONObject(response.body).optJSONArray("items") ?: JSONArray()
+        return buildList {
+            for (index in 0 until rows.length()) {
+                val row = rows.optJSONObject(index) ?: continue
+                fun decimalOrNull(key: String): java.math.BigDecimal? =
+                    if (!row.has(key) || row.isNull(key)) null
+                    else runCatching { java.math.BigDecimal(row.get(key).toString()) }.getOrNull()
+                add(OwnProductCostEvidence(
+                    productId = row.optString("product_id"),
+                    productTitle = row.optString("product_title"),
+                    isActive = row.optBoolean("is_active"),
+                    currentStock = row.optInt("current_stock"),
+                    sellingPrice = decimalOrNull("selling_price") ?: java.math.BigDecimal.ZERO,
+                    legacyPurchasePriceReference = decimalOrNull("legacy_purchase_price_reference") ?: java.math.BigDecimal.ZERO,
+                    purchaseCount = row.optInt("purchase_count"),
+                    purchasedQuantity = row.optLong("purchased_quantity"),
+                    purchaseCostTotal = decimalOrNull("purchase_cost_total") ?: java.math.BigDecimal.ZERO,
+                    ledgerWeightedPurchaseUnitCost = decimalOrNull("ledger_weighted_purchase_unit_cost"),
+                    grnLinkedPurchaseCount = row.optInt("grn_linked_purchase_count"),
+                    unlinkedPurchaseCount = row.optInt("unlinked_purchase_count"),
+                    adjustmentCount = row.optInt("adjustment_count"),
+                    latestAdjustmentAt = row.optString("latest_adjustment_at"),
+                    openingBalanceVerified = row.optBoolean("opening_balance_verified"),
+                    costStatus = row.optString("cost_status"),
+                    landedCostStatus = row.optString("landed_cost_status"),
+                    verifiedUnitCost = decimalOrNull("verified_unit_cost"),
+                    marginEligible = row.optBoolean("margin_eligible")
+                ))
             }
         }
     }
