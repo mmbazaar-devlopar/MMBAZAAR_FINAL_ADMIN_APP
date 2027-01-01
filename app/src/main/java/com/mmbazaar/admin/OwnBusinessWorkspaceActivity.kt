@@ -208,7 +208,8 @@ class OwnBusinessWorkspaceActivity : ScopedPreferencesActivity() {
         OwnMarketingController(
             requireNotNull(app.ownMarketingRepository), scope,
             AdminAccessPolicy.allows(authenticatedPrincipal(), AdminAction.MANAGE_FINANCE),
-            AdminAccessPolicy.allows(authenticatedPrincipal(), AdminAction.MANAGE_PRODUCTS)
+            AdminAccessPolicy.allows(authenticatedPrincipal(), AdminAction.MANAGE_PRODUCTS),
+            requireNotNull((application as AdminApplication).ownProductRepository)
         )
     }
     private val accountingController by lazy {
