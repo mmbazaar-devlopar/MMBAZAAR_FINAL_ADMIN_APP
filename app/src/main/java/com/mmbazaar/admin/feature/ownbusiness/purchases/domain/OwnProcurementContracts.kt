@@ -34,6 +34,7 @@ data class OwnProcurementRequisitionInput(
 data class OwnProcurementOrderInput(
     val requisitionId: String,
     val vendorId: String,
+    val warehouseId: String,
     val lines: List<OwnProcurementLineInput>,
     val expectedAt: String? = null,
     val freightCost: BigDecimal = BigDecimal.ZERO,
@@ -89,7 +90,7 @@ interface OwnProcurementRepository {
     suspend fun createRfq(input: OwnProcurementRfqDraft): String
     suspend fun recordQuotation(input: OwnVendorQuotationInput): String
     suspend fun compareQuotations(rfqId: String): List<OwnVendorQuotationSummary>
-    suspend fun awardQuotation(quotationId: String, notes: String): String
+    suspend fun awardQuotation(quotationId: String, warehouseId: String, notes: String): String
     suspend fun reviewSupplierInvoice(invoiceId: String, approve: Boolean, reason: String)
     suspend fun recordSupplierInvoiceVariance(invoiceId: String, reason: String)
     suspend fun fetchPurchaseOrderDetail(id: String): OwnPurchaseOrderDetail
@@ -180,6 +181,28 @@ data class OwnVendorQuotationSummary(
     val status: String
 )
 
+data class OwnPurchaseOrderDeliveryAddressSnapshot(
+    val warehouseId: String,
+    val warehouseCode: String,
+    val warehouseName: String,
+    val addressLine1: String,
+    val addressLine2: String,
+    val area: String,
+    val city: String,
+    val district: String,
+    val postalCode: String,
+    val countryCode: String,
+    val receivingContactName: String,
+    val receivingContactPhone: String,
+    val warehouseVersion: Long,
+    val capturedAt: String
+) {
+    val formattedAddress: String
+        get() = listOf(addressLine1, addressLine2, area, city, district, postalCode, countryCode)
+            .filter(String::isNotBlank)
+            .joinToString(", ")
+}
+
 data class OwnPurchaseOrderDetail(
     val id: String,
     val purchaseOrderNumber: String,
@@ -198,7 +221,8 @@ data class OwnPurchaseOrderDetail(
         OwnPurchaseOrderInventoryProvenanceSummary(),
     val receivedQuantityReconciliationSummary: OwnPurchaseOrderReceivedQuantityReconciliationSummary =
         OwnPurchaseOrderReceivedQuantityReconciliationSummary(),
-    val expectedAt: String? = null
+    val expectedAt: String? = null,
+    val deliveryAddressSnapshot: OwnPurchaseOrderDeliveryAddressSnapshot? = null
 )
 
 data class OwnPurchaseOrderReceivedQuantityReconciliationSummary(
