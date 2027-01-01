@@ -787,8 +787,8 @@ class OwnBusinessWorkspaceActivity : ScopedPreferencesActivity() {
             }
             override fun recordQuotation(input: com.mmbazaar.admin.feature.ownbusiness.purchases.domain.OwnVendorQuotationInput) =
                 procurementController.recordQuotation(input)
-            override fun awardQuotation(quotationId: String, notes: String) =
-                procurementController.awardQuotation(quotationId, notes)
+            override fun awardQuotation(quotationId: String, warehouseId: String, notes: String) =
+                procurementController.awardQuotation(quotationId, warehouseId, notes)
             override fun openPurchaseOrder(id: String) = procurementController.loadPurchaseOrderDetail(id)
             override fun receivePurchaseOrder(
                 id: String,
