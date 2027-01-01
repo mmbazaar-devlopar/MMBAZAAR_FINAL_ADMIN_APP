@@ -2767,4 +2767,9 @@ SLA: %5$s • Escalation L%6$d • সংস্করণ %7$d
     <string name="own_order_intake_delivery_postal_code">ডেলিভারি পোস্টাল কোড (ঐচ্ছিক)</string>
     <string name="own_order_detail_courier_destination">গন্তব্য: %1$s • %2$s • %3$s</string>
     <string name="own_order_detail_courier_destination_required">এই অর্ডারে structured delivery district নেই। সাধারণ ঠিকানা থেকে কুরিয়ার সার্ভিসযোগ্যতা অনুমান করা যাবে না। কুরিয়ার বাছাইয়ের আগে অর্ডারের গন্তব্য আপডেট করুন।</string>
+
+    <string name="own_order_detail_amend_destination">ডেলিভারি গন্তব্য সংশোধন</string>
+    <string name="own_order_detail_destination_reason_hint">গন্তব্য সংশোধনের কারণ (আবশ্যক)</string>
+    <string name="own_order_detail_destination_amendment_policy">এতে শুধু structured delivery destination আপডেট হবে। মূল free-form ঠিকানা এবং অর্ডারের পণ্য/মূল্যের snapshot পরিবর্তন হবে না। কুরিয়ার assignment বা dispatch হলে গন্তব্য লক হয়ে যাবে।</string>
+    <string name="own_order_detail_destination_validation">সঠিক জেলা, ঐচ্ছিক এলাকা/পোস্টাল কোড এবং ৩–১,০০০ অক্ষরের কারণ লিখুন।</string>
 </resources>
