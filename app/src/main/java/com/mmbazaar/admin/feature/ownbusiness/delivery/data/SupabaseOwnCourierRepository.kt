@@ -7,6 +7,9 @@ import com.mmbazaar.admin.feature.ownbusiness.delivery.domain.OwnCourier
 import com.mmbazaar.admin.feature.ownbusiness.delivery.domain.OwnCourierCoverage
 import com.mmbazaar.admin.feature.ownbusiness.delivery.domain.OwnCourierCoverageDraft
 import com.mmbazaar.admin.feature.ownbusiness.delivery.domain.OwnCourierDraft
+import com.mmbazaar.admin.feature.ownbusiness.delivery.domain.OwnCourierPerformance
+import com.mmbazaar.admin.feature.ownbusiness.delivery.domain.OwnCourierPerformanceSnapshot
+import com.mmbazaar.admin.feature.ownbusiness.delivery.domain.OwnCourierCoveragePerformance
 import com.mmbazaar.admin.feature.ownbusiness.delivery.domain.OwnCourierRepository
 import org.json.JSONArray
 import org.json.JSONObject
@@ -39,6 +42,81 @@ class SupabaseOwnCourierRepository(
                 add(courier.toCourier(coverage))
             }
         }
+    }
+
+    override suspend fun loadPerformance(): OwnCourierPerformanceSnapshot {
+        val response = gateway.executeAuthenticated(
+            AuthenticatedSupabaseRequest(
+                method = "POST",
+                pathAndQuery = PERFORMANCE_RPC,
+                body = "{}"
+            )
+        )
+        requireSuccess(response.statusCode)
+        val payload = JSONObject(response.body)
+        val rows = payload.optJSONArray("couriers") ?: JSONArray()
+        val couriers = buildList {
+            for (index in 0 until rows.length()) {
+                val row = rows.optJSONObject(index) ?: continue
+                val courier = row.optJSONObject("courier") ?: continue
+                val id = courier.optString("id").trim()
+                if (id.isBlank()) continue
+                val coverageRows = row.optJSONArray("coverage") ?: JSONArray()
+                val coverage = buildList {
+                    for (coverageIndex in 0 until coverageRows.length()) {
+                        val item = coverageRows.optJSONObject(coverageIndex) ?: continue
+                        val coverageId = item.optString("coverage_id").trim()
+                        if (coverageId.isBlank()) continue
+                        add(
+                            OwnCourierCoveragePerformance(
+                                coverageId = coverageId,
+                                district = item.optString("district"),
+                                area = item.optString("area"),
+                                postalCode = item.optString("postal_code"),
+                                status = item.optString("status"),
+                                shipmentCount = item.optInt("shipment_count").coerceAtLeast(0)
+                            )
+                        )
+                    }
+                }
+                add(
+                    OwnCourierPerformance(
+                        courierId = id,
+                        courierCode = courier.optString("courier_code"),
+                        courierName = courier.optString("name"),
+                        status = courier.optString("status"),
+                        shipmentCount = row.optInt("shipment_count").coerceAtLeast(0),
+                        dispatchedCount = row.optInt("dispatched_count").coerceAtLeast(0),
+                        deliveredCount = row.optInt("delivered_count").coerceAtLeast(0),
+                        returnToOriginCount = row.optInt("return_to_origin_count").coerceAtLeast(0),
+                        terminalCount = row.optInt("terminal_count").coerceAtLeast(0),
+                        deliverySuccessRate = optionalDecimal(row, "delivery_success_rate"),
+                        averageDeliveryHours = optionalDecimal(row, "average_delivery_hours"),
+                        totalAttemptCount = row.optInt("total_attempt_count").coerceAtLeast(0),
+                        failedAttemptCount = row.optInt("failed_attempt_count").coerceAtLeast(0),
+                        trackingEventCount = row.optInt("tracking_event_count").coerceAtLeast(0),
+                        slaEvaluableCount = row.optInt("sla_evaluable_count").coerceAtLeast(0),
+                        slaOnTimeCount = row.optInt("sla_on_time_count").coerceAtLeast(0),
+                        slaOnTimeRate = optionalDecimal(row, "sla_on_time_rate"),
+                        missingSlaSnapshotCount = row.optInt("missing_sla_snapshot_count").coerceAtLeast(0),
+                        missingDeliveryTimestampCount = row.optInt("missing_delivery_timestamp_count").coerceAtLeast(0),
+                        claimCount = row.optInt("claim_count").coerceAtLeast(0),
+                        approvedClaimAmount = optionalDecimal(row, "approved_claim_amount"),
+                        recoveredClaimAmount = optionalDecimal(row, "recovered_claim_amount"),
+                        codSettlementCount = row.optInt("cod_settlement_count").takeIf { !row.isNull("cod_settlement_count") },
+                        codFeeVariance = optionalDecimal(row, "cod_fee_variance"),
+                        codRemittanceVariance = optionalDecimal(row, "cod_remittance_variance"),
+                        coverage = coverage
+                    )
+                )
+            }
+        }
+        return OwnCourierPerformanceSnapshot(
+            generatedAt = payload.optString("generated_at"),
+            period = payload.optString("period", "all_time"),
+            financeMetricsAvailable = payload.optBoolean("finance_metrics_available"),
+            couriers = couriers
+        )
     }
 
     override suspend fun saveCourier(
@@ -192,6 +270,9 @@ class SupabaseOwnCourierRepository(
         updatedAt = optString("updated_at")
     )
 
+    private fun optionalDecimal(row: JSONObject, key: String): BigDecimal? =
+        row.optString(key).takeIf { it.isNotBlank() && it != "null" }?.let { BigDecimal(it) }
+
     private fun JSONObject.decimal(key: String): BigDecimal =
         BigDecimal(optString(key).ifBlank { "0" })
 
@@ -209,5 +290,6 @@ class SupabaseOwnCourierRepository(
         const val TRANSITION_COURIER_RPC = "/rest/v1/rpc/admin_transition_own_courier"
         const val SAVE_COVERAGE_RPC = "/rest/v1/rpc/admin_save_own_courier_coverage"
         const val TRANSITION_COVERAGE_RPC = "/rest/v1/rpc/admin_transition_own_courier_coverage"
+        const val PERFORMANCE_RPC = "/rest/v1/rpc/admin_get_own_courier_performance"
     }
 }
