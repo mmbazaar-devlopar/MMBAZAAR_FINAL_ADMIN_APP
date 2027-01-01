@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
+<resources>
     <string name="own_inventory_export_complete">CSV includes %1$d movement rows.</string>
     <string name="own_inventory_export_truncated">Only %1$d of %2$d matching movements were exported. Narrow the search to include a different subset.</string>
-<resources>
     <string name="app_name">MM BAZAAR Admin</string>
     <string name="common_ok">OK</string><string name="common_close">Close</string><string name="common_cancel">Cancel</string>
     <string name="common_saving">Saving…</string><string name="common_not_supplied">Not supplied</string>
