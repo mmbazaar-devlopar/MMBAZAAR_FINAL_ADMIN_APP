@@ -308,6 +308,17 @@ class OwnProcurementView(
                     if (line.missingPostingLineCount > 0 || line.quantityMismatchLineCount > 0) DANGER else MUTED,
                     line.missingPostingLineCount > 0 || line.quantityMismatchLineCount > 0
                 ))
+                panel.addView(label(
+                    context.getString(
+                        R.string.own_procurement_ui_po_item_received_quantity_check,
+                        line.receivedQuantity,
+                        line.sourceReceiptQuantityTotal,
+                        line.receivedQuantityDelta
+                    ),
+                    11f,
+                    if (line.receivedQuantityMatches) MUTED else DANGER,
+                    !line.receivedQuantityMatches
+                ))
                 if (line.missingPostingLineCount > 0 || line.quantityMismatchLineCount > 0) {
                     panel.addView(label(
                         context.getString(
