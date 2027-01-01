@@ -836,6 +836,7 @@ data class OwnOrderAttributionTouch(
 )
 
 data class OwnOrderAttributionTouchDraft(
+    val requestId: String,
     val campaignId: String?,
     val channel: String,
     val source: String,
