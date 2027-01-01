@@ -38,6 +38,7 @@ class OwnProcurementView(
         fun inspectReceipt(id: String, lines: List<OwnProcurementInspectionLineInput>, note: String)
         fun openInvoice(id: String)
         fun reviewInvoice(id: String, approve: Boolean, reason: String)
+        fun recordInvoiceVariance(id: String, reason: String)
         fun openPayable(id: String)
         fun backToPurchases()
     }
@@ -574,7 +575,9 @@ class OwnProcurementView(
 
     private fun showInvoiceReviewDialog(invoice: OwnSupplierInvoiceDetail) {
         val reason = input(context.getString(R.string.own_procurement_ui_invoice_review_reason))
-        AlertDialog.Builder(context).setTitle(context.getString(R.string.own_procurement_ui_invoice_review_title, invoice.invoiceNumber))
+        val hasCurrentMismatch = invoice.matchEvidence.any { it.state != "matched" }
+        val dialog = AlertDialog.Builder(context)
+            .setTitle(context.getString(R.string.own_procurement_ui_invoice_review_title, invoice.invoiceNumber))
             .setMessage(context.getString(R.string.own_procurement_ui_invoice_match_status, procurementStatusLabel(invoice.status)))
             .setView(reason)
             .setNegativeButton(context.getString(R.string.own_procurement_ui_dispute)) { _, _ ->
@@ -582,7 +585,13 @@ class OwnProcurementView(
             }
             .setPositiveButton(context.getString(R.string.own_procurement_ui_approve)) { _, _ ->
                 actions.reviewInvoice(invoice.id, true, reason.text.toString())
-            }.show()
+            }
+        if (invoice.status == "matched" && hasCurrentMismatch) {
+            dialog.setNeutralButton(context.getString(R.string.own_procurement_ui_invoice_record_variance)) { _, _ ->
+                actions.recordInvoiceVariance(invoice.id, reason.text.toString())
+            }
+        }
+        dialog.show()
     }
 
     private fun showVendorDialog() {
