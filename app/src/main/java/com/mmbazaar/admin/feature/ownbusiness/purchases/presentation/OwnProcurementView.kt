@@ -139,21 +139,6 @@ class OwnProcurementView(
                 vendors.addView(card, spaced())
             }
         }
-    }
-
-    private fun showVendorLifecycleDialog(vendor: OwnProcurementVendor, targetStatus: String) {
-        val reason = input(context.getString(R.string.own_procurement_ui_vendor_lifecycle_reason))
-        val title = if (targetStatus == "archived") {
-            context.getString(R.string.own_procurement_ui_vendor_archive_title)
-        } else context.getString(R.string.own_procurement_ui_vendor_reactivate_title)
-        AlertDialog.Builder(context).setTitle(title).setMessage(
-            context.getString(R.string.own_procurement_ui_vendor_lifecycle_warning, vendor.legalName)
-        ).setView(form(listOf(reason)))
-            .setNegativeButton(context.getString(R.string.own_procurement_ui_cancel), null)
-            .setPositiveButton(context.getString(R.string.own_procurement_ui_save)) { _, _ ->
-                actions.transitionVendor(vendor.id, targetStatus, reason.text.toString().trim())
-            }.show()
-    }
 
         state.requisitionDetail?.let { requisition ->
             val panel = card()
@@ -527,6 +512,20 @@ class OwnProcurementView(
             details.addView(panel, spaced())
         }
 
+    }
+
+    private fun showVendorLifecycleDialog(vendor: OwnProcurementVendor, targetStatus: String) {
+        val reason = input(context.getString(R.string.own_procurement_ui_vendor_lifecycle_reason))
+        val title = if (targetStatus == "archived") {
+            context.getString(R.string.own_procurement_ui_vendor_archive_title)
+        } else context.getString(R.string.own_procurement_ui_vendor_reactivate_title)
+        AlertDialog.Builder(context).setTitle(title).setMessage(
+            context.getString(R.string.own_procurement_ui_vendor_lifecycle_warning, vendor.legalName)
+        ).setView(form(listOf(reason)))
+            .setNegativeButton(context.getString(R.string.own_procurement_ui_cancel), null)
+            .setPositiveButton(context.getString(R.string.own_procurement_ui_save)) { _, _ ->
+                actions.transitionVendor(vendor.id, targetStatus, reason.text.toString().trim())
+            }.show()
     }
 
     private fun showRfqDialog(requisition: OwnPurchaseRequisitionDetail) {
