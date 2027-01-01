@@ -100,6 +100,11 @@ class OwnOrderDetailView(
             orderId: String, packageId: String, expectedPackageVersion: Long,
             reason: String, evidenceReference: String
         )
+        fun createPackageRtoReattempt(
+            orderId: String, packageId: String, expectedPackageVersion: Long,
+            trackingReference: String, routeCode: String, pickupScheduledAt: String,
+            notes: String, reason: String
+        )
         fun cancelOrder(orderId: String, reason: String)
         fun receiveStockRecovery(
             orderId: String, source: String, reason: String, evidenceReference: String,
@@ -428,16 +433,39 @@ class OwnOrderDetailView(
                             }.apply { isEnabled = !shipmentBusy }, spaced())
                         }
                         if (packageItem.status == "returned_to_origin") {
-                            if (packageItem.rtoReturnId.isBlank()) {
-                                content.addView(button(context.getString(R.string.own_order_detail_package_rto_return)) {
-                                    requestPackageRtoReturn(packageItem)
-                                }.apply { isEnabled = !shipmentBusy }, spaced())
-                            } else {
+                            if (packageItem.rtoReturnId.isNotBlank()) {
                                 content.addView(text(
                                     context.getString(R.string.own_order_detail_package_rto_return_created, packageItem.rtoReturnId),
                                     11f, SUCCESS
                                 ), spaced())
+                            } else {
+                                val activeReattempt = packageItem.reattempts.firstOrNull {
+                                    it.status in setOf("prepared", "pickup_confirmed")
+                                }
+                                if (activeReattempt == null) {
+                                    content.addView(button(context.getString(R.string.own_order_detail_package_rto_return)) {
+                                        requestPackageRtoReturn(packageItem)
+                                    }.apply { isEnabled = !shipmentBusy }, spaced())
+                                    content.addView(button(context.getString(R.string.own_order_detail_package_rto_reattempt)) {
+                                        requestPackageRtoReattempt(packageItem)
+                                    }.apply { isEnabled = !shipmentBusy }, spaced())
+                                }
                             }
+                        }
+                        packageItem.reattempts.forEach { reattempt ->
+                            content.addView(text(
+                                context.getString(
+                                    R.string.own_order_detail_package_rto_reattempt_status,
+                                    reattempt.reattemptNumber, reattempt.trackingReference,
+                                    reattempt.status, reattempt.manifestCode
+                                ) + if (reattempt.pickupConfirmedAt.isNotBlank()) {
+                                    "\n" + context.getString(
+                                        R.string.own_order_detail_package_rto_reattempt_pickup,
+                                        reattempt.pickupConfirmationReference, reattempt.pickupConfirmedAt
+                                    )
+                                } else "",
+                                11f, if (reattempt.status == "pickup_confirmed") SUCCESS else MUTED
+                            ), spaced())
                         }
                         packageItem.attempts.forEach { attempt ->
                             content.addView(text(
@@ -1362,6 +1390,46 @@ class OwnOrderDetailView(
                         .setPositiveButton(R.string.common_ok, null).show()
                 } else actions.createPackageRtoReturn(
                     orderId, packageItem.packageId, packageItem.version, reasonValue, evidenceValue
+                )
+            }.show()
+    }
+
+    private fun requestPackageRtoReattempt(
+        packageItem: com.mmbazaar.admin.feature.ownbusiness.orders.domain.OwnOrderShipmentPackage
+    ) {
+        val panel = LinearLayout(context).apply {
+            orientation = LinearLayout.VERTICAL
+            setPadding(dp(16), dp(8), dp(16), dp(4))
+        }
+        val tracking = EditText(context).apply { hint = context.getString(R.string.own_order_detail_package_rto_reattempt_tracking) }
+        val route = EditText(context).apply { hint = context.getString(R.string.own_order_detail_package_rto_reattempt_route) }
+        val pickup = EditText(context).apply { hint = context.getString(R.string.own_order_detail_package_rto_reattempt_pickup_time) }
+        val notes = EditText(context).apply {
+            hint = context.getString(R.string.own_order_detail_package_rto_reattempt_notes)
+            minLines = 2
+        }
+        val reason = EditText(context).apply {
+            hint = context.getString(R.string.own_order_detail_package_rto_reattempt_reason)
+            minLines = 2
+        }
+        listOf(tracking, route, pickup, notes, reason).forEach { panel.addView(it, spaced()) }
+        AlertDialog.Builder(context)
+            .setTitle(context.getString(R.string.own_order_detail_package_rto_reattempt) + " • " + packageItem.packageLabel)
+            .setMessage(R.string.own_order_detail_package_rto_reattempt_policy)
+            .setView(ScrollView(context).apply { addView(panel) })
+            .setNegativeButton(R.string.common_cancel, null)
+            .setPositiveButton(R.string.common_save) { _, _ ->
+                val trackingValue = tracking.text.toString().trim()
+                val routeValue = route.text.toString().trim()
+                val pickupValue = pickup.text.toString().trim()
+                val reasonValue = reason.text.toString().trim()
+                if (trackingValue.isBlank() || routeValue.isBlank() || pickupValue.isBlank() ||
+                    reasonValue.length !in 3..2000) {
+                    AlertDialog.Builder(context).setMessage(R.string.own_order_detail_package_rto_reattempt_validation)
+                        .setPositiveButton(R.string.common_ok, null).show()
+                } else actions.createPackageRtoReattempt(
+                    orderId, packageItem.packageId, packageItem.version,
+                    trackingValue, routeValue, pickupValue, notes.text.toString(), reasonValue
                 )
             }.show()
     }
