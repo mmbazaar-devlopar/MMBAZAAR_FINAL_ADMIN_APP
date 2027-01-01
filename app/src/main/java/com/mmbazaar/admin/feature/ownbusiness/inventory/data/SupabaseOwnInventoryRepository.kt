@@ -129,6 +129,8 @@ class SupabaseOwnInventoryRepository(
                     latestPurchaseAt = row.optString("latest_purchase_at").takeIf { it.isNotBlank() && it != "null" },
                     acceptedReceiptLineCount = row.optLong("accepted_receipt_line_count"),
                     unlinkedAcceptedReceiptLineCount = row.optLong("unlinked_accepted_receipt_line_count"),
+                    allocatedBinQuantity = row.optInt("allocated_bin_quantity"),
+                    binAllocationOverage = row.optInt("bin_allocation_overage"),
                     status = status,
                     openingBalanceVerified = row.optBoolean("opening_balance_verified", false)
                 ))
@@ -143,6 +145,8 @@ class SupabaseOwnInventoryRepository(
             unlinkedGrnLedgerCount = payload.optInt("unlinked_grn_ledger_count"),
             unlinkedAcceptedReceiptLineCount = payload.optInt("unlinked_accepted_receipt_line_count"),
             openingBalanceUnverifiedCount = payload.optInt("opening_balance_unverified_count", products.size),
+            binAllocationOverageCount = payload.optInt("bin_allocation_overage_count"),
+            binAllocationOverageUnits = payload.optInt("bin_allocation_overage_units"),
             products = products
         )
     }
