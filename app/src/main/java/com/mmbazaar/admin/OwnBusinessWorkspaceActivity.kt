@@ -729,6 +729,7 @@ class OwnBusinessWorkspaceActivity : ScopedPreferencesActivity() {
         body.removeAllViews()
         val view = OwnWarehouseView(this, object : OwnWarehouseView.Actions {
             override fun onReload() = warehouseController.load()
+            override fun onLoadHistory(warehouseId: String) = warehouseController.loadHistory(warehouseId)
             override fun onSave(warehouseId: String?, draft: OwnWarehouseDraft) =
                 warehouseController.save(warehouseId, draft)
             override fun onTransition(warehouseId: String, targetStatus: String, reason: String) =
