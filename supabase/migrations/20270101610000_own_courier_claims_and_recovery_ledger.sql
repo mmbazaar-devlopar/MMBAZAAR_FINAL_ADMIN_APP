@@ -43,6 +43,11 @@ create index if not exists own_courier_claim_attachments_claim_idx
 alter table own_business.courier_claim_attachments enable row level security;
 revoke all on own_business.courier_claim_attachments from public,anon,authenticated;
 
+drop trigger if exists own_courier_claim_attachments_immutable on own_business.courier_claim_attachments;
+create trigger own_courier_claim_attachments_immutable before update or delete
+on own_business.courier_claim_attachments for each row
+execute function private.prevent_own_courier_claim_event_mutation();
+
 create table if not exists private.own_courier_claim_events (
  id uuid primary key default gen_random_uuid(),
  request_id uuid not null unique,
@@ -111,6 +116,9 @@ begin
    and courier_id is not null and status in ('dispatched','delivered','returned_to_origin')
  for share;
  if not found then raise exception 'Claim requires a courier shipment linked to this Own order' using errcode='23514'; end if;
+ if v_currency<>upper(coalesce(v_shipment.courier_coverage_snapshot->>'currency_code','')) then
+   raise exception 'Claim currency must match the saved courier shipment coverage currency' using errcode='23514';
+ end if;
  if exists(select 1 from unnest(p_evidence_attachment_ids) x
    left join own_business.order_attachments a on a.id=x and a.order_id=p_order_id and a.status='available'
    where a.id is null) then
