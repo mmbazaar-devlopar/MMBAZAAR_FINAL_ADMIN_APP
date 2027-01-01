@@ -8658,3 +8658,52 @@ Build/test/compile/lint/audit/check/verification/runtime execution নিষি�
 - **Policy boundary:** The disclosure total is a quote only. Whether courier fees become a customer receivable or alter the order payable requires an approved pricing/payment policy and a separate ledger workflow.
 - **Blockers / approvals:** None for quote capture and dispatch gating. No build, compile, test, lint, audit, check, verification, migration execution, database query, CI/workflow, APK build or runtime operation was performed.
 - **Next single task:** Implement courier manifest and pickup batch operations for prepared Own courier shipments, with immutable manifest membership snapshots, provider/route/date metadata, reason-bearing create/close events and dispatch linkage. Do not mark a shipment picked up or dispatched solely because it was added to a manifest.
+
+
+## 281. Own courier manifest and pickup batch workflow
+
+- **Updated at:** 2027-01-01 (Asia/Dhaka)
+- **Status:** CODE_WRITTEN_NOT_TESTED
+- **Phase/Epic:** Phase B — Own Business only / Delivery & Courier / Courier manifest and pickup batch.
+- **Blueprint alignment:** Implements Master Blueprint §13.33–§13.35. Manifest creation and pickup confirmation are separate from shipment dispatch and do not change order/shipment status.
+- **Implemented:**
+  - Added Own courier manifest records with courier snapshot, route code, scheduled pickup time, notes, version and pickup confirmation metadata.
+  - Added immutable manifest membership rows containing shipment version, tracking reference, courier snapshot, coverage snapshot, structured destination snapshot and customer fee-disclosure snapshot.
+  - Added reason-bearing append-only manifest creation and pickup confirmation events with request idempotency.
+  - Added candidate RPC that lists only prepared, consented, unmanifested shipments for active Own couriers.
+  - Added manifest creation RPC that enforces one courier per batch and validates every selected shipment is prepared, consented and assigned to that courier.
+  - Added separate pickup confirmation with mandatory courier handover/receipt reference and reason.
+  - Added a database dispatch guard requiring a courier shipment to belong to a pickup-confirmed manifest before it can be dispatched.
+  - Added typed Kotlin manifest models, Supabase repository, controller, full-page manifest/pickup UI, Own Business route, drawer navigation, screen contract and bilingual resources.
+  - Creating a manifest or confirming pickup does not itself mark shipment status as picked up or dispatched; dispatch remains a separate action.
+- **Changed files:**
+  - `supabase/migrations/20270101660000_own_courier_manifest_and_pickup_batch.sql`
+  - `app/src/main/java/com/mmbazaar/admin/feature/ownbusiness/delivery/domain/OwnCourierManifest.kt`
+  - `app/src/main/java/com/mmbazaar/admin/feature/ownbusiness/delivery/data/SupabaseOwnCourierManifestRepository.kt`
+  - `app/src/main/java/com/mmbazaar/admin/feature/ownbusiness/delivery/presentation/OwnCourierManifestController.kt`
+  - `app/src/main/java/com/mmbazaar/admin/feature/ownbusiness/delivery/presentation/OwnCourierManifestView.kt`
+  - `app/src/main/java/com/mmbazaar/admin/AdminApplication.kt`
+  - `app/src/main/java/com/mmbazaar/admin/OwnBusinessWorkspaceActivity.kt`
+  - `app/src/main/java/com/mmbazaar/admin/core/navigation/AdminRouteRegistry.kt`
+  - `app/src/main/java/com/mmbazaar/admin/core/navigation/AdminScreenContractRegistry.kt`
+  - `app/src/main/res/values/strings.xml`
+  - `app/src/main/res/values-bn/strings.xml`
+  - `docs/MM_BAZAAR_MASTER_BLUEPRINT_BN.md`
+  - `docs/AGENT_PROGRESS_AND_HANDOFF_BN.md`
+- **Commit SHAs:**
+  - Manifest schema, RPCs and dispatch guard: `033738e00e0f77f5df52f70b07e3b1f513ccf6b0` (final migration revision)
+  - Manifest domain contracts: `8fe8e852cccca6064bac2f95ad913e314b1f57a3`
+  - Manifest repository: `524ca44d12959277db1f487b590d0456dd040d5e`
+  - Manifest controller: `a758b2215bd0d42c02f71444a46d0dbf46721a08`
+  - Manifest UI: `411fad50795fe836e29f99afe0a06fd293850bd0`
+  - Application DI: `f6213edecc947f41884ebc862ad3bab5bfe87441`
+  - Workspace route integration: `6b59e689c6bb295d11573ef2c74fe62b99f1d28e`
+  - Route registration: `97dca00edcd524e840fdc48ec0e5839fe670f521`
+  - Screen contract: `aadcaabf9c4b3784772abfa0d705a9d0f306ec17`
+  - English resources: `15f7f3ff69f6e20109b720a3cb21b1c00f1e1ca5`
+  - Bengali resources: `d1cf51153451d066cc419fecdbc17f3bf146ba14`
+  - Master Blueprint: `b3bc25b98503bc7e33927b3998ecd055569b4324`
+  - Progress/handoff: recorded by this update.
+- **Known limitations:** Manifest membership is immutable and the current workflow does not include manifest cancellation/reassignment. Create manifests only after the shipment selection and route are final. Provider-specific manifest export formats and live pickup webhook integration remain separate.
+- **Blockers / approvals:** None for internal manifest and pickup evidence. No build, compile, test, lint, audit, check, verification, migration execution, database query, CI/workflow, APK build or runtime operation was performed.
+- **Next single task:** Implement multi-package and partial shipment support for Own orders, preserving one order across multiple shipment records, per-package courier/coverage/manifest snapshots, partial delivery attempts and order-level delivered/return reconciliation. Do not duplicate order revenue or consume stock more than once.
