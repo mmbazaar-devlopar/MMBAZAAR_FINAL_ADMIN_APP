@@ -1206,6 +1206,12 @@ class OwnBusinessWorkspaceActivity : ScopedPreferencesActivity() {
                     items: List<com.mmbazaar.admin.feature.ownbusiness.orders.domain.OwnOrderShipmentPackageContentDraft>,
                     reason: String
                 ) = ordersController.setShipmentPackageContents(orderId, packageId, items, reason)
+                override fun createPackageRtoReturn(
+                    orderId: String, packageId: String, expectedPackageVersion: Long,
+                    reason: String, evidenceReference: String
+                ) = ordersController.createPackageRtoReturn(
+                    orderId, packageId, expectedPackageVersion, reason, evidenceReference
+                )
                 override fun cancelOrder(orderId: String, reason: String) =
                     ordersController.cancelOrder(orderId, reason)
                 override fun receiveStockRecovery(
