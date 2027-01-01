@@ -735,6 +735,8 @@ class OwnBusinessWorkspaceActivity : ScopedPreferencesActivity() {
         val view = OwnProcurementView(this, object : OwnProcurementView.Actions {
             override fun reload() = procurementController.load()
             override fun saveVendor(draft: OwnProcurementVendorDraft) = procurementController.saveVendor(draft)
+            override fun transitionVendor(id: String, targetStatus: String, reason: String) =
+                procurementController.transitionVendor(id, targetStatus, reason)
             override fun createRequisition(input: OwnProcurementRequisitionInput) =
                 procurementController.createRequisition(input)
             override fun openRequisition(id: String) = procurementController.loadRequisitionDetail(id)
