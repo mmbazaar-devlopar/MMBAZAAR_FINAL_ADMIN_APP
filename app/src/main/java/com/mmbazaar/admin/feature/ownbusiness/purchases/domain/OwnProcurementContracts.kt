@@ -231,7 +231,13 @@ data class OwnPurchaseOrderLine(
     val orderedQuantity: Int,
     val receivedQuantity: Int,
     val outstandingQuantity: Int,
-    val unitCost: BigDecimal
+    val unitCost: BigDecimal,
+    val acceptedQuantityTotal: Int = 0,
+    val rejectedQuantityTotal: Int = 0,
+    val postedQuantityTotal: Int = 0,
+    val receiptLineCount: Int = 0,
+    val missingPostingLineCount: Int = 0,
+    val quantityMismatchLineCount: Int = 0
 )
 
 data class OwnPurchaseOrderReceiptHistory(
