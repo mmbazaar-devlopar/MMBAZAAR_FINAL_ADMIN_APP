@@ -1788,6 +1788,7 @@ SLA: %5$s • Escalation L%6$d • v%7$d
     <string name="own_procurement_ui_vendor_quotation_record">Record vendor quotation</string>
     <string name="own_procurement_ui_po_title">Purchase Order %1$s • %2$s</string>
     <string name="own_procurement_ui_vendor_subtotal">Vendor: %1$s • Subtotal ৳ %2$s</string>
+    <string name="own_procurement_ui_po_source_rfq">Source RFQ: %1$s • Quotation: %2$s • Awarded: %3$s</string>
     <string name="own_procurement_ui_goods_receive">Create goods receipt / GRN</string>
     <string name="own_procurement_ui_register_invoice">Register supplier invoice</string>
     <string name="own_procurement_ui_grn_title">GRN %1$s • %2$s</string>
