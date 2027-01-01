@@ -8969,3 +8969,17 @@ Build/test/compile/lint/audit/check/verification/runtime execution নিষি�
 - **Known limitations:** Package RTO reattempt/re-dispatch with a new courier pickup manifest is not implemented. RTO receipt is handled through existing return/QC workflows; the original package remains returned_to_origin and cannot be reopened.
 - **Blockers / approvals:** None for RTO return intake and QC linkage. No build, compile, test, lint, audit, check, verification, migration execution, database query, CI/workflow, APK build or runtime operation was performed.
 - **Next single task:** Implement package RTO reattempt with a new tracking reference, immutable reattempt record and separate pickup-confirmed manifest membership, while keeping delivered packages and original manifest snapshots immutable.
+
+
+## 286. Duplicate package migration version removed from executable migration path
+
+- **Updated at:** 2027-01-01 (Asia/Dhaka)
+- **Status:** SOURCE_SEQUENCE_CLEANED_NOT_DEPLOYED
+- **Phase/Epic:** Phase B — Own Business only / Delivery & Courier / Multi-package migration lineage.
+- **Correction to Batch 284 audit:** The existing migrations `20270101690000` and `20270101700000` already implement the Android-facing delivery-attempt RPC, package attempt history, partial-delivery aggregation, package item allocation and enriched package listing. Android's call matches `admin_record_own_package_delivery_attempt`; the earlier reported RPC-name mismatch was caused by comparing Android against the incompatible duplicate migration.
+- **Canonical chain:** `20270101670000_own_order_shipment_packages.sql` uses `shipment_id/package_label`; `20270101680000` adds tracking; `20270101690000` adds delivery attempts and aggregate status; `20270101700000` adds package contents allocation and manifest snapshots; `20270101710000` adds package RTO return intake and existing return/QC linkage.
+- **Changed:** Removed the incompatible duplicate-version file `20270101670000_own_order_multi_package_partial_shipment.sql` from `supabase/migrations` and preserved its complete source at `docs/legacy-migrations/20270101670000_own_order_multi_package_partial_shipment.sql.reference`. Added a README marking it as a non-executable historical reference.
+- **Deployment caution:** Source migration ordering is now unambiguous, but the remote database's applied migration history is unknown. Before deployment, compare the remote recorded version `20270101670000` and actual `order_shipment_packages` columns. If the incompatible schema was already applied, do not apply the archived SQL; prepare a forward-repair migration against the verified remote schema. No remote database state was queried or changed.
+- **Current implementation status:** Package contents allocation and package RTO return intake are already wired through SQL and Android domain/repository/controller/detail UI. Existing return/QC/refund/stock workflows remain the only authorized financial/inventory posting paths. The current documented gap is package RTO reattempt/re-dispatch with a new tracking reference and separate manifest membership.
+- **Safety boundary:** No migration was executed; no database query, build, compile, test, lint, audit, check, verification, CI/workflow, APK build or runtime operation was performed.
+- **Next single task:** Implement package RTO reattempt with a new tracking reference, immutable reattempt record and separate pickup-confirmed manifest membership, while keeping delivered packages and original manifest snapshots immutable.
