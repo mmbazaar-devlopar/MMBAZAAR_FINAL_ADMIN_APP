@@ -112,16 +112,11 @@ begin
  insert into own_business.customer_return_evidence_attachments(
    batch_id,order_id,return_id,attachment_id
  )
- select v_batch.id,p_order_id,v_return.id,id from unnest(v_ids) id order by id;
+ select v_batch.id,p_order_id,v_return.id,u.attachment_id
+ from unnest(v_ids) as u(attachment_id)
+ order by u.attachment_id;
 
- insert into own_business.customer_return_events(
-   order_id,return_id,event_type,actor_id,reason,payload
- ) values(
-   p_order_id,v_return.id,'return_received',auth.uid(),
-   'Private return evidence linked: '||btrim(p_reason),
-   jsonb_build_object('evidence_batch_id',v_batch.id,'attachment_ids',to_jsonb(v_ids),
-     'evidence_attachment_count',cardinality(v_ids))
- );
+ -- The immutable evidence batch and link rows are the dedicated audit record.
 
  return jsonb_build_object('return_id',v_return.id,'batch_id',v_batch.id,
    'linked_count',cardinality(v_ids),'idempotent_replay',false);
