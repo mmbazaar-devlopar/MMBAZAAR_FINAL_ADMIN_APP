@@ -2834,4 +2834,7 @@ SLA: %5$s • Escalation L%6$d • সংস্করণ %7$d
     <string name="own_order_detail_package_attempt_note">চেষ্টার নোট (ঐচ্ছিক)</string>
     <string name="own_order_detail_package_attempt_reason">কারণ / বিবরণ (আবশ্যক)</string>
     <string name="own_order_detail_package_attempt_validation">Delivered-এর জন্য গ্রহীতার নাম ও প্রমাণ রেফারেন্স আবশ্যক। প্রতিটি চেষ্টার কারণ দিতে হবে।</string>
+
+    <string name="own_orders_ui_status_partially_delivered">আংশিক ডেলিভারি</string>
+    <string name="own_orders_ui_status_returned_to_origin">প্রেরকের কাছে ফেরত</string>
 </resources>
