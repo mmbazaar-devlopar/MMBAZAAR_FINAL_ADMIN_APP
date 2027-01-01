@@ -23,6 +23,8 @@ import com.mmbazaar.admin.feature.ownbusiness.orders.domain.OwnOrderAttachmentDo
 import com.mmbazaar.admin.feature.ownbusiness.orders.domain.OwnCustomerReturnLineRequest
 import com.mmbazaar.admin.feature.ownbusiness.orders.domain.OwnCustomerReturnQcLineRequest
 import com.mmbazaar.admin.feature.ownbusiness.orders.domain.OwnOrderStockRecoveryLineRequest
+import com.mmbazaar.admin.feature.ownbusiness.orders.domain.OwnOrderBinAssignment
+import com.mmbazaar.admin.feature.ownbusiness.inventory.domain.OwnActiveBinOption
 import com.mmbazaar.admin.feature.ownbusiness.orders.domain.OwnOrderShipmentDraft
 import java.text.NumberFormat
 import java.util.Locale
@@ -44,7 +46,7 @@ class OwnOrderDetailView(
         fun previewOrderAttachment(attachmentId: String, onPreviewed: (OwnOrderAttachmentDownload) -> Unit)
         fun reserveStock(orderId: String)
         fun releaseStock(orderId: String, reason: String)
-        fun consumeStock(orderId: String)
+        fun consumeStock(orderId: String, assignments: List<OwnOrderBinAssignment>)
         fun transitionStatus(orderId: String, nextStatus: String, reason: String)
         fun startPicking(orderId: String)
         fun updatePickedQuantity(orderId: String, orderItemId: String, quantity: Int, reason: String)
@@ -585,15 +587,17 @@ class OwnOrderDetailView(
         }.apply { isEnabled = !busy && detail.stock.reservations.any { it.status == "active" } })
         if (canManageProducts) {
             content.addView(button(context.getString(R.string.own_order_detail_consume_reservation)) {
-                AlertDialog.Builder(context)
-                    .setTitle(context.getString(R.string.own_order_detail_confirm_deduction))
-                    .setMessage(context.getString(R.string.own_order_detail_deduction_message))
-                    .setNegativeButton(context.getString(R.string.common_cancel), null)
-                    .setPositiveButton(context.getString(R.string.own_order_detail_consume)) { _, _ -> actions.consumeStock(orderId) }
-                    .show()
+                showConsumeStockDialog(detail, state.activeBins)
             }.apply {
-                isEnabled = !busy && detail.stock.reservations.any { it.status == "active" }
+                isEnabled = !busy && !state.activeBinsLoading && state.activeBins.isNotEmpty() &&
+                    detail.stock.reservations.any { it.status == "active" }
             })
+            if (state.activeBins.isEmpty() && detail.stock.reservations.any { it.status == "active" }) {
+                content.addView(text(
+                    state.activeBinsError ?: context.getString(R.string.own_order_detail_bin_required),
+                    12f, DANGER
+                ), spaced())
+            }
         }
 
         if (detail.lifecycle.status in listOf("pending", "confirmed", "processing", "packed")) {
@@ -1085,6 +1089,87 @@ class OwnOrderDetailView(
                 )
             }
             .show()
+    }
+
+    private fun showConsumeStockDialog(
+        detail: OwnOrderDetail,
+        activeBins: List<OwnActiveBinOption>
+    ) {
+        if (activeBins.isEmpty()) {
+            AlertDialog.Builder(context)
+                .setMessage(R.string.own_order_detail_bin_required)
+                .setPositiveButton(R.string.common_ok, null)
+                .show()
+            return
+        }
+        val productGroups = detail.items.groupBy { it.productId }.toList()
+        if (productGroups.isEmpty()) return
+        val selectedBins = mutableMapOf<String, String>()
+        val panel = LinearLayout(context).apply {
+            orientation = LinearLayout.VERTICAL
+            setPadding(dp(20), dp(8), dp(20), dp(4))
+        }
+        panel.addView(text(context.getString(R.string.own_order_detail_bin_consume_notice), 12f, MUTED))
+        productGroups.forEach { (productId, lines) ->
+            val productTitle = lines.first().productTitle
+            val quantity = lines.sumOf { it.quantity }
+            panel.addView(text(
+                context.getString(R.string.own_order_detail_bin_product_quantity, productTitle, quantity),
+                13f, INK, true
+            ), spaced())
+            val picker = TextView(context).apply {
+                text = context.getString(R.string.own_order_detail_bin_select)
+                textSize = 14f
+                setTextColor(INK)
+                setPadding(dp(10), dp(13), dp(10), dp(13))
+                setBackground(android.graphics.drawable.GradientDrawable().apply {
+                    setColor(Color.WHITE)
+                    cornerRadius = dp(10).toFloat()
+                    setStroke(dp(1), AdminDesignTokens.light.border)
+                })
+                setOnClickListener {
+                    AlertDialog.Builder(context)
+                        .setTitle(R.string.own_order_detail_bin_select)
+                        .setSingleChoiceItems(activeBins.map { it.displayName }.toTypedArray(), -1) { dialog, which ->
+                            selectedBins[productId] = activeBins[which].id
+                            text = activeBins[which].displayName
+                            dialog.dismiss()
+                        }
+                        .setNegativeButton(R.string.common_cancel, null)
+                        .show()
+                }
+            }
+            panel.addView(picker, spaced())
+        }
+        val dialog = AlertDialog.Builder(context)
+            .setTitle(R.string.own_order_detail_confirm_deduction)
+            .setMessage(R.string.own_order_detail_deduction_message)
+            .setView(ScrollView(context).apply { addView(panel) })
+            .setNegativeButton(R.string.common_cancel, null)
+            .setPositiveButton(R.string.own_order_detail_consume, null)
+            .create()
+        dialog.setOnShowListener {
+            dialog.getButton(AlertDialog.BUTTON_POSITIVE).setOnClickListener {
+                if (selectedBins.size != productGroups.size) {
+                    AlertDialog.Builder(context)
+                        .setMessage(R.string.own_order_detail_bin_required)
+                        .setPositiveButton(R.string.common_ok, null)
+                        .show()
+                    return@setOnClickListener
+                }
+                val assignments = productGroups.map { (productId, lines) ->
+                    OwnOrderBinAssignment(
+                        productId = productId,
+                        binId = requireNotNull(selectedBins[productId]),
+                        quantity = lines.sumOf { it.quantity }
+                    )
+                }
+                actions.consumeStock(orderId, assignments)
+                dialog.dismiss()
+            }
+        }
+        dialog.show()
+        dialog.window?.setLayout((resources.displayMetrics.widthPixels * 0.92f).toInt(), -2)
     }
 
     private fun requestDispatch() {
