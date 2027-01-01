@@ -805,6 +805,8 @@
     <string name="own_order_detail_collection_title">বাস্তব customer collection রেকর্ড করুন</string>
     <string name="own_order_detail_collection_message">শুধু বাস্তবে পাওয়া payment রেকর্ড করুন। Order payable/total থেকে amount auto-fill হবে না এবং payment received অনুমান করা হবে না।</string>
     <string name="own_order_detail_collection_validation">Positive actual amount (সর্বোচ্চ ২ decimal) ও payment method আবশ্যক।</string>
+    <string name="own_order_detail_refund_approval_history_truncated">এই অর্ডারের মোট %1$dটি refund approval request-এর মধ্যে সর্বশেষ ১০০টি দেখানো হচ্ছে।</string>
+    <string name="own_order_detail_refund_approval_events_truncated">শুধু সাম্প্রতিক approval event দেখানো হচ্ছে। এই request-এর মোট %1$dটি event নথিভুক্ত আছে।</string>
     <string name="own_order_detail_request_refund_approval">রিফান্ড অনুমোদন চান · %1$s</string>
     <string name="own_order_detail_request_refund_approval_title">রিফান্ড অনুমোদনের অনুরোধ</string>
     <string name="own_order_detail_refund_approval_message">এটি শুধু অনুমোদনের অনুরোধ জমা দেবে, টাকা পাঠাবে না। অন্য একজন Finance অপারেটরকে অনুমোদন বা প্রত্যাখ্যান করতে হবে।</string>
