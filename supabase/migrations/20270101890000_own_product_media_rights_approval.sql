@@ -44,6 +44,29 @@ create trigger own_product_media_rights_review_reset
   before update on public.own_product_media
   for each row execute function private.reset_own_product_media_rights_review();
 
+create or replace function private.invalidate_own_product_media_rights_after_asset_change()
+returns trigger language plpgsql security definer
+set search_path=pg_catalog,public,private,pg_temp
+as $
+begin
+  if tg_op='INSERT' or row(old.sha256,old.scan_status,old.archived_at)
+      is distinct from row(new.sha256,new.scan_status,new.archived_at) then
+    update public.own_product_media set
+      rights_review_status='draft',
+      rights_review_version=rights_review_version+1,
+      rights_submitted_by=null,rights_submitted_at=null,
+      rights_reviewed_by=null,rights_reviewed_at=null,rights_review_reason='',
+      updated_by=auth.uid(),updated_at=now()
+    where id=new.media_id;
+  end if;
+  return new;
+end $;
+
+drop trigger if exists own_product_media_asset_rights_invalidate on public.own_product_media_assets;
+create trigger own_product_media_asset_rights_invalidate
+  after insert or update on public.own_product_media_assets
+  for each row execute function private.invalidate_own_product_media_rights_after_asset_change();
+
 create or replace function private.admin_transition_own_product_media_rights(
   p_media_id text,p_expected_version integer,p_action text,p_reason text
 ) returns jsonb language plpgsql security definer
@@ -84,6 +107,9 @@ begin
       v_next:='submitted';
 
     when 'approve' then
+      if not private.can_manage_finance() then
+        raise exception 'Finance-authorized media rights reviewer required' using errcode='42501';
+      end if;
       if v_media.rights_review_status<>'submitted' then
         raise exception 'Only submitted creative assets can be approved' using errcode='23514';
       end if;
@@ -104,6 +130,9 @@ begin
       v_next:='approved';
 
     when 'reject' then
+      if not private.can_manage_finance() then
+        raise exception 'Finance-authorized media rights reviewer required' using errcode='42501';
+      end if;
       if v_media.rights_review_status<>'submitted' then
         raise exception 'Only submitted creative assets can be rejected' using errcode='23514';
       end if;
@@ -139,6 +168,7 @@ set search_path=pg_catalog,public,private,pg_temp
 as $$ select private.admin_transition_own_product_media_rights($1,$2,$3,$4) $$;
 
 revoke all on function private.reset_own_product_media_rights_review(),
+  private.invalidate_own_product_media_rights_after_asset_change(),
   private.admin_transition_own_product_media_rights(text,integer,text,text),
   public.admin_transition_own_product_media_rights(text,integer,text,text)
 from public,anon;
