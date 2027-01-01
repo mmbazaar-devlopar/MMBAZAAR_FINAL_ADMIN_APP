@@ -385,7 +385,8 @@ data class OwnOrderStockRecoveryLineRequest(
     val receivedQuantity: Int,
     val acceptedQuantity: Int,
     val condition: String,
-    val note: String
+    val note: String,
+    val binId: String? = null
 )
 
 data class OwnOrderStockRecoveryRequest(
