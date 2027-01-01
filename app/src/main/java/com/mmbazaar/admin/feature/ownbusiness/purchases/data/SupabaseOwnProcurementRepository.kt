@@ -352,6 +352,11 @@ class SupabaseOwnProcurementRepository(
                     inspectionNote = item.optString("inspection_note"),
                     inspectedBy = item.optString("inspected_by"),
                     inspectedAt = item.optString("inspected_at"),
+                    destinationBinId = item.optString("destination_bin_id").takeIf { it.isNotBlank() && it != "null" }.orEmpty(),
+                    destinationBinName = item.optString("destination_bin_name"),
+                    destinationBinCode = item.optString("destination_bin_code"),
+                    destinationWarehouseName = item.optString("destination_warehouse_name"),
+                    destinationWarehouseCode = item.optString("destination_warehouse_code"),
                     inventoryPosting = posting?.let { evidence ->
                         OwnGoodsReceiptInventoryPosting(
                             ledgerEntryId = evidence.optString("id"),
@@ -377,7 +382,10 @@ class SupabaseOwnProcurementRepository(
             quantityMismatchLineCount = summaryJson.optInt("quantity_mismatch_line_count"),
             zeroAcceptedLineCount = summaryJson.optInt("zero_accepted_line_count"),
             acceptedQuantityTotal = summaryJson.optInt("accepted_quantity_total"),
-            postedQuantityTotal = summaryJson.optInt("posted_quantity_total")
+            postedQuantityTotal = summaryJson.optInt("posted_quantity_total"),
+            missingBinAllocationLineCount = summaryJson.optInt("missing_bin_allocation_line_count"),
+            binAllocationQuantityMismatchLineCount = summaryJson.optInt("bin_allocation_quantity_mismatch_line_count"),
+            binAllocationQuantityTotal = summaryJson.optInt("bin_allocation_quantity_total")
         )
         return OwnGoodsReceiptDetail(
             id = row.optString("id"), purchaseOrderId = row.optString("purchase_order_id"),
