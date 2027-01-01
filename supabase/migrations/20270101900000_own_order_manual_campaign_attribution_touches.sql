@@ -130,13 +130,14 @@ begin
  if not private.can_manage_orders() then raise exception 'Order management permission required' using errcode='42501'; end if;
  if nullif(btrim(coalesce(p_order_id,'')),'') is null then raise exception 'Order ID is required' using errcode='22023'; end if;
  select o.* into v_order from own_business.orders o where o.id=p_order_id;
- if not found or jsonb_typeof(v_order.items)<>'array' or jsonb_array_length(v_order.items)=0 then
-   raise exception 'Canonical Own order not found' using errcode='P0002';
+ if not found then raise exception 'Own order not found' using errcode='P0002'; end if;
+ if jsonb_typeof(v_order.items)<>'array' or jsonb_array_length(v_order.items)=0 then
+   return jsonb_build_object('items','[]'::jsonb,'total_count',0,'history_truncated',false,'eligible',false);
  end if;
  select count(*)::integer into v_item_count from own_business.order_items oi where oi.order_id=v_order.id;
  if v_item_count<>jsonb_array_length(v_order.items)
    or exists(select 1 from own_business.order_items oi where oi.order_id=v_order.id and oi.source_owner<>'own') then
-   raise exception 'Mixed, incomplete or unclassified orders cannot receive Own attribution' using errcode='23514';
+   return jsonb_build_object('items','[]'::jsonb,'total_count',0,'history_truncated',false,'eligible',false);
  end if;
  select jsonb_build_object(
    'items',coalesce((select jsonb_agg(jsonb_build_object(
@@ -149,7 +150,8 @@ begin
      from (select a.* from own_business.order_attribution_touches a
        where a.order_id=v_order.id order by a.captured_at desc,a.id desc limit 50) a),'[]'::jsonb),
    'total_count',(select count(*)::integer from own_business.order_attribution_touches a where a.order_id=v_order.id),
-   'history_truncated',(select count(*)>50 from own_business.order_attribution_touches a where a.order_id=v_order.id)
+   'history_truncated',(select count(*)>50 from own_business.order_attribution_touches a where a.order_id=v_order.id),
+   'eligible',true
  ) into v_result;
  return v_result;
 end $$;
