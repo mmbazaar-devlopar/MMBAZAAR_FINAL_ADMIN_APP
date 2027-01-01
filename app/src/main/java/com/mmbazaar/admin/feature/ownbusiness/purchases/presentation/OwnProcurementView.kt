@@ -393,6 +393,9 @@ class OwnProcurementView(
                     if (event.actorId.isNotBlank()) panel.addView(label(
                         context.getString(R.string.own_procurement_ui_payable_event_actor, event.actorId), 10f, MUTED
                     ))
+                    if (event.requestId.isNotBlank()) panel.addView(label(
+                        context.getString(R.string.own_procurement_ui_payable_event_request_id, event.requestId), 10f, MUTED
+                    ))
                 }
             }
             details.addView(panel, spaced())
