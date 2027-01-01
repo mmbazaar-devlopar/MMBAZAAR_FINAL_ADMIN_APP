@@ -7346,3 +7346,38 @@ Build/test/compile/lint/audit/check/verification/runtime execution নিষি�
 - **Build authorization:** User explicitly requested an APK build, overriding the no-build restriction only for the Debug APK assembly. Commit message contains `[debug-only]` so the push workflow skips Unit Tests and Android Lint; the Debug APK build jobs remain enabled. No test/lint/audit/verification command is authorized or claimed.
 - **Remaining:** Inspect the resulting GitHub Actions Debug APK build and confirm the APK artifact exists. If compilation exposes another error, fix from its actual source contract and repeat only the authorized APK build.
 - **Next single task:** Verify the Debug APK build run triggered by commit `9037aea04fc88acd6f726a4c148b68f28258c5be`, including build conclusion and uploaded APK artifact.
+
+
+## 246. APK build blocker cleanup and successful Debug APK assembly
+
+- **Updated at:** 2027-01-01 10:25 +06:00 (Asia/Dhaka)
+- **Status:** APK_BUILD_SUCCESS / Unit tests and Android Lint not run.
+- **Authorization:** The user explicitly requested the Debug APK build. Only the Debug APK assembly was run; commit messages used `[debug-only]`, so the push workflow skipped Unit Tests and Android Lint. No test, lint, audit, migration, or runtime verification is claimed.
+- **Initial diagnosis correction:** The first procurement-only patch did not fully correct the malformed method structure. The actual issue was a misplaced `showVendorLifecycleDialog` declaration inside the `render` method body, an early render closure, and subsequent render code left at class scope. The helper was moved to class scope and the full render body was closed at its true end.
+- **Additional compiler blockers fixed from the CI diagnostics:**
+  - Own workspace: imported the existing order-attachment download contract, added the authenticated-principal accessor and missing request codes, and corrected the Android minimum-height property.
+  - Supplier catalogue: added the missing spacing layout helper and rewrote the nullable SKU-mapping conditional so it is a valid statement.
+  - Finance: removed a duplicate payable import, initialized the StateFlow before using it in `init`, imported the existing journal-outcome exception, added the missing `BigDecimal` import, and removed an unimplemented retry button reference. Re-selecting the same CSV continues to reuse the persisted idempotency request ID.
+  - Inventory: added the exact reconciliation and filtered-read/export RPC path constants, pointing to the existing server RPCs.
+  - Orders: added the delivery-exception pagination offset state.
+  - Product PIM: loaded active import events through the existing repository contract and corrected CSV quoting. The import-row projection does not expose before/after snapshots, so the export leaves those two fields blank rather than fabricating data.
+  - Product variants: imported the existing Own variant normalization policy.
+  - Resources: added missing English and Bengali procurement, dispute escalation, and ordered/picked strings.
+- **Changed files:**
+  - `app/src/main/java/com/mmbazaar/admin/OwnBusinessWorkspaceActivity.kt`
+  - `app/src/main/java/com/mmbazaar/admin/SupplierCatalogActivity.kt`
+  - `app/src/main/java/com/mmbazaar/admin/feature/ownbusiness/finance/presentation/OwnFinanceController.kt`
+  - `app/src/main/java/com/mmbazaar/admin/feature/ownbusiness/finance/presentation/OwnStatementImportView.kt`
+  - `app/src/main/java/com/mmbazaar/admin/feature/ownbusiness/finance/data/SupabaseOwnExpenseRepository.kt`
+  - `app/src/main/java/com/mmbazaar/admin/feature/ownbusiness/inventory/data/SupabaseOwnInventoryRepository.kt`
+  - `app/src/main/java/com/mmbazaar/admin/feature/ownbusiness/orders/presentation/OwnOrdersController.kt`
+  - `app/src/main/java/com/mmbazaar/admin/feature/ownbusiness/products/presentation/OwnProductPimController.kt`
+  - `app/src/main/java/com/mmbazaar/admin/feature/ownbusiness/products/presentation/OwnProductPimView.kt`
+  - `app/src/main/java/com/mmbazaar/admin/feature/ownbusiness/products/presentation/OwnProductVariantView.kt`
+  - `app/src/main/res/values/strings.xml`
+  - `app/src/main/res/values-bn/strings.xml`
+  - `docs/AGENT_PROGRESS_AND_HANDOFF_BN.md`
+- **Commit SHAs:** procurement method-scope correction `89e804f17f9443db22daa37d8e6181c669ce735d`; workspace/finance corrections `20709cbafaf26f02c5273d51aa4430918463121b`; Own feature corrections `27b5cbcffaec9c5265f248c2fb40c7601bf488a0`; localized resources and final build source `819c423f56accad9697542d8afa51bdc88b965f1`.
+- **APK build evidence:** GitHub Actions Build Android APK run #2000 (`53087907952`) completed successfully. Debug APK artifact `mmbazaar-final-admin-debug-apk` was uploaded, size 6,831,520 bytes, artifact ID `18380278859`, SHA-256 `345e4819627c95b20c3a28a8eb9015005810ee4a320a59a92f3e3ae950e8e1f4`. Separate Build Debug APK run #17 also completed assembly and uploaded `mmbazaar-admin-debug-apk` (6,831,511 bytes).
+- **Remaining limitations:** Unit Tests and Android Lint were skipped by design; no runtime installation/smoke test was performed. APK build success proves Gradle debug assembly and artifact upload only, not full feature correctness or production readiness.
+- **Next single task:** Continue the governing Own Business backlog from Section 244's procurement traceability next task; do not repeat completed code or claim tests/lint as passed.
