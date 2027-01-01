@@ -124,7 +124,8 @@ class OwnOrderDetailView(
         )
         fun createCustomerReturn(
             orderId: String, reason: String, evidenceReference: String,
-            items: List<com.mmbazaar.admin.feature.ownbusiness.orders.domain.OwnCustomerReturnLineRequest>
+            items: List<com.mmbazaar.admin.feature.ownbusiness.orders.domain.OwnCustomerReturnLineRequest>,
+            evidenceAttachmentIds: List<String>
         )
         fun recordCustomerReturnQc(
             returnId: String,
@@ -817,6 +818,19 @@ class OwnOrderDetailView(
                 if (returnReceipt.evidenceReference.isNotBlank()) {
                     line(context.getString(R.string.own_order_detail_evidence_reference), returnReceipt.evidenceReference)
                 }
+                returnReceipt.evidenceAttachments.forEach { attachment ->
+                    line(
+                        context.getString(R.string.own_order_detail_return_evidence_attachment),
+                        attachment.fileName + " • " + attachment.mimeType + " • " + attachment.byteSize + " bytes"
+                    )
+                    content.addView(button(context.getString(R.string.own_order_pod_evidence_preview)) {
+                        if (attachment.byteSize > MAX_PREVIEW_BYTES) {
+                            showPreviewError(context.getString(R.string.own_order_pod_evidence_preview_too_large))
+                        } else {
+                            actions.previewOrderAttachment(attachment.id, ::showAttachmentPreview)
+                        }
+                    }, spaced())
+                }
                 returnReceipt.items.forEach { line ->
                     line(
                         line.productTitle,
@@ -998,6 +1012,22 @@ class OwnOrderDetailView(
         }
         panel.addView(reason, spaced())
         panel.addView(evidence, spaced())
+        val selectedEvidenceIds = linkedSetOf<String>()
+        val availableEvidence = currentState.orderAttachments[orderId].orEmpty()
+        panel.addView(text(context.getString(R.string.own_order_detail_return_private_evidence), 12f, INK, true), spaced())
+        if (availableEvidence.isEmpty()) {
+            panel.addView(text(context.getString(R.string.own_order_detail_return_no_private_evidence), 11f, MUTED), spaced())
+        } else {
+            availableEvidence.forEach { attachment ->
+                val check = CheckBox(context).apply {
+                    text = attachment.fileName + " • " + attachment.mimeType + " • " + attachment.byteSize + " bytes"
+                    setOnCheckedChangeListener { _, checked ->
+                        if (checked) selectedEvidenceIds.add(attachment.id) else selectedEvidenceIds.remove(attachment.id)
+                    }
+                }
+                panel.addView(check, spaced())
+            }
+        }
         val scroll = ScrollView(context).apply { addView(panel) }
         AlertDialog.Builder(context)
             .setTitle(context.getString(R.string.own_order_detail_return_title))
@@ -1024,7 +1054,8 @@ class OwnOrderDetailView(
                         .show()
                 } else {
                     actions.createCustomerReturn(
-                        orderId, reasonText, evidence.text?.toString().orEmpty().trim(), lines
+                        orderId, reasonText, evidence.text?.toString().orEmpty().trim(),
+                        lines, selectedEvidenceIds.toList()
                     )
                 }
             }
