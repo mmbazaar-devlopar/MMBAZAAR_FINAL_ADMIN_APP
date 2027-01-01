@@ -7636,3 +7636,35 @@ Build/test/compile/lint/audit/check/verification/runtime execution নিষি�
 - **UI/action traceability:** Own Business → Procurement → Purchase Order detail → PO item receiving reconciliation. Read-only; no new mutation action.
 - **Known limitations:** Migration is written but not applied. No build, compile, test, lint, audit, check, verification, migration execution, database query, CI/workflow, APK build, or runtime operation was performed, as required by `PROJECT_GUIDE.md` CODE ONLY policy. Status remains `CODE_WRITTEN_NOT_TESTED`; no runtime or production-readiness claim is made.
 - **Next single task:** Add a PO-header-level read-only roll-up of the per-item received-quantity discrepancies so the PO summary can expose whether any item differs from its source-linked GRN receipt total, without changing PO status or operational records.
+
+
+## 255. Own PO-header received-quantity discrepancy roll-up
+
+- **Updated at:** 2027-01-01 12:49 +06:00 (Asia/Dhaka)
+- **Status:** CODE_WRITTEN_NOT_TESTED
+- **Phase/Epic:** Phase B — Own Business only / Procurement integrity and read-only reconciliation.
+- **Blueprint alignment:** Own-only procurement read model; PO item ownership; explicit PO-item → GRN receipt-line relationship; read-only discrepancy reporting; bilingual UI.
+- **Implemented:**
+  - Added migration `20270101420000_own_procurement_po_received_quantity_summary.sql`, extending only the existing authenticated PO detail read model.
+  - Added a PO-header summary containing item count, discrepant item count, stored PO received total, source-linked GRN physical received total, signed net delta, and total absolute delta.
+  - The aggregate uses a per-item lateral aggregate scoped to GRNs belonging to the selected PO and receipt lines referencing the exact PO item. Absolute delta is included so opposite item discrepancies cannot cancel out and hide the total discrepancy magnitude.
+  - Added a typed summary contract, defensive repository mapping, and bilingual PO detail display. Any discrepant item highlights the header summary.
+  - Preserved the existing PO status, PO/GRN/inspection mutation logic, accepted/rejected quantities, inventory provenance and ledger behavior. No operational data is changed.
+- **Changed files:**
+  - `supabase/migrations/20270101420000_own_procurement_po_received_quantity_summary.sql`
+  - `app/src/main/java/com/mmbazaar/admin/feature/ownbusiness/purchases/domain/OwnProcurementContracts.kt`
+  - `app/src/main/java/com/mmbazaar/admin/feature/ownbusiness/purchases/data/SupabaseOwnProcurementRepository.kt`
+  - `app/src/main/java/com/mmbazaar/admin/feature/ownbusiness/purchases/presentation/OwnProcurementView.kt`
+  - `app/src/main/res/values/strings.xml`
+  - `app/src/main/res/values-bn/strings.xml`
+  - `docs/AGENT_PROGRESS_AND_HANDOFF_BN.md`
+- **Commit SHAs:**
+  - SQL migration: `3fb8c0ba8601e20481bd7400ce8c8a777c969484`
+  - Domain contract: `aab7460a2b71fa1e92de346a86562ca1247e33f8`
+  - Repository mapping: `cd15e366f61cea93ca9d2c997d5193ad9fe60032`
+  - PO header UI: `111856acf87ec52595dc5c5c920c6a2853977af0`
+  - English resources: `0d73603071caa8ce034c9882436ba6cc218ea82b`
+  - Bengali resources: `42eb0f9c84e4b8b76d9ee7dfd2ceb7f62d309306`
+  - Progress/handoff: recorded by this documentation update.
+- **Known limitations:** Both migrations in Batches 254–255 are written but not applied. No build, compile, test, lint, audit, check, verification, migration execution, database query, CI/workflow, APK build, or runtime operation was performed under `PROJECT_GUIDE.md` CODE ONLY policy. Status remains `CODE_WRITTEN_NOT_TESTED`.
+- **Next single task:** Inspect the Own PO detail RPC's aggregate query plans and existing indexes for the new source-linked GRN quantity roll-ups; add only demonstrably missing, non-duplicate indexes after confirming current index definitions from repository migrations.
