@@ -2715,4 +2715,9 @@ Actor: %4$s</string>
     <string name="own_order_detail_tracking_event">%1$s • %2$s • source: %3$s</string>
     <string name="own_order_detail_tracking_location">\nLocation: %1$s</string>
     <string name="own_order_detail_tracking_description">\n%1$s</string>
+
+    <string name="own_order_detail_record_tracking_event">Record tracking event</string>
+    <string name="own_order_detail_tracking_location_hint">Current location (optional)</string>
+    <string name="own_order_detail_tracking_description_hint">Tracking update details</string>
+    <string name="own_order_detail_tracking_description_required">Enter tracking update details.</string>
 </resources>
