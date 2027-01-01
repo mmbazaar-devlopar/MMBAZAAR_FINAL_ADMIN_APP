@@ -84,7 +84,7 @@ class OwnProductCatalogView(
 
     init {
         isFillViewport = true
-        content.addView(label("MM BAZAAR  /  OWN BUSINESS", 12f, AdminDesignTokens.light.textSecondary))
+        content.addView(label(context.getString(R.string.own_product_catalog_brand), 12f, AdminDesignTokens.light.textSecondary))
         content.addView(label(context.getString(R.string.own_product_management_title), 27f, AdminDesignTokens.light.textPrimary, true))
         content.addView(status, matchWidth())
         content.addView(button(context.getString(R.string.own_common_refresh)) { actions.onReload() }, spaced())
@@ -209,8 +209,8 @@ class OwnProductCatalogView(
                     LinearLayout.LayoutParams(0, dp(44), 1f).apply { marginStart = dp(6) }
                 )
                 card.addView(row, spaced())
-                card.addView(button("SKU ও ভ্যারিয়েন্ট পরিচালনা") { actions.onManageVariants(product.id) }, spaced())
-                card.addView(button("Attributes ও Media পরিচালনা") { actions.onManagePim(product.id) }, spaced())
+                card.addView(button(context.getString(R.string.own_product_catalog_manage_variants)) { actions.onManageVariants(product.id) }, spaced())
+                card.addView(button(context.getString(R.string.own_product_catalog_manage_pim)) { actions.onManagePim(product.id) }, spaced())
                 products.addView(card, spaced())
             }
         }
@@ -359,7 +359,7 @@ class OwnProductCatalogView(
                 connection.readTimeout = 8_000
                 connection.instanceFollowRedirects = false
                 try {
-                    require(connection.responseCode in 200..299) { "Image request failed" }
+                    require(connection.responseCode in 200..299) { context.getString(R.string.own_product_catalog_image_failed) }
                     val bytes = ByteArrayOutputStream().use { output ->
                         connection.inputStream.use { input ->
                             val buffer = ByteArray(8 * 1024)
@@ -368,7 +368,7 @@ class OwnProductCatalogView(
                                 val count = input.read(buffer)
                                 if (count < 0) break
                                 total += count
-                                require(total <= 8 * 1024 * 1024) { "Image too large" }
+                                require(total <= 8 * 1024 * 1024) { context.getString(R.string.own_product_catalog_image_too_large) }
                                 output.write(buffer, 0, count)
                             }
                         }
@@ -376,7 +376,7 @@ class OwnProductCatalogView(
                     }
                     val bounds = BitmapFactory.Options().apply { inJustDecodeBounds = true }
                     BitmapFactory.decodeByteArray(bytes, 0, bytes.size, bounds)
-                    require(bounds.outWidth > 0 && bounds.outHeight > 0) { "Invalid image" }
+                    require(bounds.outWidth > 0 && bounds.outHeight > 0) { context.getString(R.string.own_product_catalog_invalid_image) }
                     var sample = 1
                     while (bounds.outWidth / sample > 1000 || bounds.outHeight / sample > 1000) sample *= 2
                     BitmapFactory.decodeByteArray(
