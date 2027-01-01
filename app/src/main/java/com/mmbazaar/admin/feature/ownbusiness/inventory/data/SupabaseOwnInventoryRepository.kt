@@ -4,6 +4,7 @@ import com.mmbazaar.admin.core.auth.AuthenticatedSupabaseRequest
 import com.mmbazaar.admin.core.auth.AuthenticatedSupabaseRestGateway
 import com.mmbazaar.admin.core.auth.SupabaseHttpException
 import com.mmbazaar.admin.feature.ownbusiness.inventory.domain.OwnInventoryProduct
+import com.mmbazaar.admin.feature.ownbusiness.inventory.domain.OwnActiveBinOption
 import com.mmbazaar.admin.feature.ownbusiness.inventory.domain.OwnInventoryReconciliation
 import com.mmbazaar.admin.feature.ownbusiness.inventory.domain.OwnInventoryReconciliationRow
 import com.mmbazaar.admin.feature.ownbusiness.inventory.domain.OwnInventoryReconciliationStatus
@@ -16,6 +17,7 @@ import com.mmbazaar.admin.feature.ownbusiness.inventory.domain.OwnInventoryMovem
 import org.json.JSONArray
 import org.json.JSONObject
 import java.math.BigDecimal
+import java.util.UUID
 
 /**
  * Inventory reads the guarded admin_get_own_products projection and uses the
@@ -60,6 +62,34 @@ class SupabaseOwnInventoryRepository(
             stockValue = decimalOrZero(payload, "stock_value")
         )
         return OwnInventorySnapshot(products = products, summary = summary, movements = emptyList())
+    }
+
+    override suspend fun fetchActiveBins(): List<OwnActiveBinOption> {
+        val response = gateway.executeAuthenticated(
+            AuthenticatedSupabaseRequest(
+                method = "POST",
+                pathAndQuery = ACTIVE_BINS_RPC,
+                body = "{}"
+            )
+        )
+        requireSuccess(response.statusCode)
+        val rows = JSONObject(response.body).optJSONArray("bins") ?: JSONArray()
+        return buildList {
+            for (index in 0 until rows.length()) {
+                val row = rows.optJSONObject(index) ?: continue
+                val id = row.optString("id").trim()
+                if (id.isNotBlank()) add(
+                    OwnActiveBinOption(
+                        id = id,
+                        warehouseName = row.optString("warehouse_name"),
+                        warehouseCode = row.optString("warehouse_code"),
+                        locationCode = row.optString("location_code"),
+                        name = row.optString("name"),
+                        locationPath = row.optString("location_path")
+                    )
+                )
+            }
+        }
     }
 
     override suspend fun fetchReconciliation(): OwnInventoryReconciliation {
@@ -233,18 +263,26 @@ class SupabaseOwnInventoryRepository(
     private fun csvCell(value: String): String =
         "\"" + value.replace("\"", "\"\"").replace("\r", " ").replace("\n", " ") + "\""
 
-    override suspend fun adjustStock(productId: String, quantityDelta: Int, reason: String): String {
+    override suspend fun adjustStock(
+        productId: String,
+        binId: String,
+        quantityDelta: Int,
+        reason: String,
+        requestId: String
+    ): String {
         require(productId.isNotBlank()) { "পণ্য নির্বাচন করুন।" }
+        require(UUID.fromString(binId).toString() == binId.lowercase())
+        require(UUID.fromString(requestId).toString() == requestId.lowercase())
         require(quantityDelta != 0) { "স্টক পরিবর্তনের পরিমাণ শূন্য হতে পারবে না।" }
-        require(reason.isNotBlank() && reason.length <= 2000) {
-            "স্টক পরিবর্তনের কারণ লিখুন (সর্বোচ্চ ২০০০ অক্ষর)।"
-        }
+        require(reason.trim().length in 3..500) { "স্টক পরিবর্তনের কারণ ৩–৫০০ অক্ষরের হতে হবে।" }
         val response = gateway.executeAuthenticated(
             AuthenticatedSupabaseRequest(
                 method = "POST",
                 pathAndQuery = ADJUST_STOCK_RPC,
                 body = JSONObject()
+                    .put("p_request_id", requestId)
                     .put("p_product_id", productId)
+                    .put("p_bin_id", binId)
                     .put("p_quantity_delta", quantityDelta)
                     .put("p_reason", reason.trim())
                     .toString()
@@ -270,6 +308,7 @@ class SupabaseOwnInventoryRepository(
         const val OWN_INVENTORY_MOVEMENTS_FILTERED_RPC_PATH = OWN_INVENTORY_MOVEMENTS_RPC_PATH
         const val OWN_INVENTORY_EXPORT_FILTERED_RPC_PATH = OWN_INVENTORY_EXPORT_MOVEMENTS_RPC_PATH
         const val PAGE_SIZE = 500
-        const val ADJUST_STOCK_RPC = "/rest/v1/rpc/admin_adjust_own_product_stock"
+        const val ACTIVE_BINS_RPC = "/rest/v1/rpc/admin_list_own_active_bins"
+        const val ADJUST_STOCK_RPC = "/rest/v1/rpc/admin_adjust_own_product_stock_with_bin"
     }
 }
