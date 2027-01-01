@@ -1763,6 +1763,12 @@ SLA: %5$s • Escalation L%6$d • সংস্করণ %7$d
     <string name="own_procurement_ui_description">Vendor, requisition ও purchasing workflow</string>
     <string name="own_procurement_ui_refresh">রিফ্রেশ</string>
     <string name="own_procurement_ui_add_vendor">নতুন Vendor যোগ করুন</string>
+    <string name="own_procurement_ui_vendor_archive">Vendor archive করুন</string>
+    <string name="own_procurement_ui_vendor_reactivate">Vendor পুনরায় সক্রিয় করুন</string>
+    <string name="own_procurement_ui_vendor_archive_title">Vendor archive</string>
+    <string name="own_procurement_ui_vendor_reactivate_title">Vendor পুনরায় সক্রিয়</string>
+    <string name="own_procurement_ui_vendor_lifecycle_reason">কারণ (আবশ্যক)</string>
+    <string name="own_procurement_ui_vendor_lifecycle_warning">%1$s-এর পুরোনো Purchase Order, Invoice ও Payable reference অক্ষত থাকবে। Archive করলে নতুন Purchase Order ইস্যু করা যাবে না; পুনরায় সক্রিয় করলে Vendor আবার ব্যবহারযোগ্য হবে।</string>
     <string name="own_procurement_ui_create_requisition">Purchase Requisition তৈরি করুন</string>
     <string name="own_procurement_ui_overview">অপারেশনাল সারাংশ</string>
     <string name="own_procurement_ui_vendors">নিজস্ব ব্যবসার Vendors</string>
