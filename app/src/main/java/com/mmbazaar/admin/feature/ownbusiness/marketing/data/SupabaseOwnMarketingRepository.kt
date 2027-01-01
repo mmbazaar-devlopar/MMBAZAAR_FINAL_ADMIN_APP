@@ -202,6 +202,8 @@ class SupabaseOwnMarketingRepository(
             version = row.optLong("version", 1), ownerId = row.optString("owner_id"),
             createdBy = row.optString("created_by"), updatedBy = row.optString("updated_by"),
             approvedBy = row.optString("approved_by").takeIf { it.isNotBlank() && it != "null" }.orEmpty(),
+            submittedBy = row.optString("submitted_by").takeIf { it.isNotBlank() && it != "null" }.orEmpty(),
+            submittedAt = row.optString("submitted_at").takeIf { it.isNotBlank() && it != "null" }.orEmpty(),
             createdAt = row.optString("created_at"), updatedAt = row.optString("updated_at"),
             approvedAt = row.optString("approved_at"), events = events,
             eventTotalCount = row.optInt("event_total_count", events.size),
