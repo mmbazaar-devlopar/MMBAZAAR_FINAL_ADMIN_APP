@@ -15,6 +15,7 @@ import android.widget.TextView
 import com.mmbazaar.admin.core.design.AdminDesignTokens
 import com.mmbazaar.admin.feature.ownbusiness.products.domain.OwnProduct
 import com.mmbazaar.admin.feature.ownbusiness.purchases.domain.*
+import com.mmbazaar.admin.feature.ownbusiness.warehouses.domain.OwnWarehouseDestinationOption
 import java.math.BigDecimal
 
 /** Own-only procurement workspace. All writes are routed through the authenticated procurement controller. */
@@ -32,7 +33,7 @@ class OwnProcurementView(
         fun reviewRequisition(id: String, approved: Boolean, lines: List<OwnProcurementLineInput>, note: String)
         fun openRfq(id: String)
         fun recordQuotation(input: OwnVendorQuotationInput)
-        fun awardQuotation(quotationId: String, notes: String)
+        fun awardQuotation(quotationId: String, warehouseId: String, notes: String)
         fun openPurchaseOrder(id: String)
         fun receivePurchaseOrder(id: String, lines: List<OwnProcurementReceiptLineInput>, reference: String, note: String)
         fun registerInvoice(input: OwnSupplierInvoiceInput)
@@ -87,6 +88,9 @@ class OwnProcurementView(
             state.permissionDenied -> context.getString(R.string.own_procurement_ui_permission_denied)
             state.error != null -> procurementMessage(state.error)
             state.success != null -> procurementMessage(state.success)
+            state.warehouseDestinationsLoading -> context.getString(R.string.own_procurement_ui_warehouse_loading)
+            state.warehouseDestinationsError != null -> context.getString(R.string.own_procurement_ui_warehouse_error, state.warehouseDestinationsError)
+            state.warehouseDestinations.isEmpty() -> context.getString(R.string.own_procurement_ui_warehouse_required)
             else -> context.getString(R.string.own_procurement_ui_scope_note)
         }
         status.setTextColor(if (state.error != null || state.permissionDenied) DANGER else MUTED)
@@ -204,7 +208,7 @@ class OwnProcurementView(
             ))
             if (quotation.status == "submitted") {
                 panel.addView(button(context.getString(R.string.own_procurement_ui_issue_po)) {
-                    actions.awardQuotation(quotation.id, context.getString(R.string.own_procurement_ui_awarded_audit_reason))
+                    showAwardDialog(quotation, state.warehouseDestinations, state.warehouseDestinationsLoading)
                 }, spaced())
             }
             details.addView(panel, spaced())
@@ -271,6 +275,27 @@ class OwnProcurementView(
             val panel = card()
             panel.addView(label(context.getString(R.string.own_procurement_ui_po_title, po.purchaseOrderNumber, procurementStatusLabel(po.status)), 15f, INK, true))
             panel.addView(label(context.getString(R.string.own_procurement_ui_vendor_subtotal, po.vendorName, po.subtotal.toPlainString()), 12f, MUTED))
+            po.deliveryAddressSnapshot?.let { destination ->
+                panel.addView(label(context.getString(R.string.own_procurement_ui_po_delivery_title), 14f, INK, true), spaced())
+                panel.addView(label(
+                    context.getString(R.string.own_procurement_ui_po_delivery_warehouse, destination.warehouseName, destination.warehouseCode),
+                    12f, INK, true
+                ), spaced())
+                panel.addView(label(destination.formattedAddress, 12f, MUTED), spaced())
+                if (destination.receivingContactName.isNotBlank() || destination.receivingContactPhone.isNotBlank()) {
+                    panel.addView(label(
+                        context.getString(R.string.own_procurement_ui_po_delivery_contact,
+                            destination.receivingContactName.ifBlank { "—" },
+                            destination.receivingContactPhone.ifBlank { "—" }),
+                        11f, MUTED
+                    ), spaced())
+                }
+                panel.addView(label(
+                    context.getString(R.string.own_procurement_ui_po_delivery_captured,
+                        destination.capturedAt, destination.warehouseVersion),
+                    11f, MUTED
+                ), spaced())
+            } ?: panel.addView(label(context.getString(R.string.own_procurement_ui_po_delivery_legacy), 12f, MUTED), spaced())
             po.expectedAt?.let { expectedAt ->
                 panel.addView(label(
                     context.getString(R.string.own_procurement_ui_po_expected_at, expectedAt),
@@ -756,6 +781,73 @@ class OwnProcurementView(
             .setPositiveButton(context.getString(R.string.own_procurement_ui_save)) { _, _ ->
                 actions.transitionVendor(vendor.id, targetStatus, reason.text.toString().trim())
             }.show()
+    }
+
+
+    private fun showAwardDialog(
+        quotation: OwnVendorQuotationSummary,
+        destinations: List<OwnWarehouseDestinationOption>,
+        loading: Boolean
+    ) {
+        if (loading || destinations.isEmpty()) {
+            status.text = context.getString(R.string.own_procurement_ui_warehouse_required)
+            return
+        }
+        var selectedWarehouseId: String? = null
+        val picker = TextView(context).apply {
+            text = context.getString(R.string.own_procurement_ui_warehouse_select)
+            textSize = 14f
+            setTextColor(INK)
+            setPadding(dp(10), dp(14), dp(10), dp(14))
+            setBackground(cardBackground())
+            setOnClickListener {
+                AlertDialog.Builder(context)
+                    .setTitle(context.getString(R.string.own_procurement_ui_warehouse_select))
+                    .setSingleChoiceItems(destinations.map {
+                        it.name + " • " + it.warehouseCode + "\\n" + it.formattedAddress
+                    }.toTypedArray(), -1) { dialog, which ->
+                        val selected = destinations[which]
+                        selectedWarehouseId = selected.id
+                        text = selected.name + " • " + selected.warehouseCode + "\\n" + selected.formattedAddress
+                        dialog.dismiss()
+                    }
+                    .setNegativeButton(context.getString(R.string.own_procurement_ui_cancel), null)
+                    .show()
+            }
+        }
+        val notes = input(context.getString(R.string.own_procurement_ui_award_notes_hint))
+        val form = LinearLayout(context).apply {
+            orientation = LinearLayout.VERTICAL
+            setPadding(dp(20), dp(8), dp(20), dp(4))
+            addView(label(context.getString(R.string.own_procurement_ui_warehouse_no_default_notice), 12f, MUTED))
+            addView(picker, spaced())
+            addView(notes, spaced())
+        }
+        val dialog = AlertDialog.Builder(context)
+            .setTitle(context.getString(R.string.own_procurement_ui_award_destination_title, quotation.quotationNumber))
+            .setView(form)
+            .setNegativeButton(context.getString(R.string.own_procurement_ui_cancel), null)
+            .setPositiveButton(context.getString(R.string.own_procurement_ui_issue_po), null)
+            .create()
+        dialog.setOnShowListener {
+            dialog.getButton(AlertDialog.BUTTON_POSITIVE).setOnClickListener {
+                val warehouseId = selectedWarehouseId
+                if (warehouseId == null) {
+                    status.text = context.getString(R.string.own_procurement_ui_warehouse_select_required)
+                    return@setOnClickListener
+                }
+                actions.awardQuotation(
+                    quotation.id,
+                    warehouseId,
+                    notes.text.toString().trim().ifBlank {
+                        context.getString(R.string.own_procurement_ui_awarded_audit_reason)
+                    }
+                )
+                dialog.dismiss()
+            }
+        }
+        dialog.show()
+        dialog.window?.setLayout((resources.displayMetrics.widthPixels * 0.92f).toInt(), -2)
     }
 
     private fun showRfqDialog(requisition: OwnPurchaseRequisitionDetail) {
