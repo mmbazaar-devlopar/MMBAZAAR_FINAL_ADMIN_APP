@@ -48,6 +48,18 @@ data class OwnOfferPolicyPage(
 
 data class OwnCouponPreviewLine(val productId: String, val quantity: Int)
 
+data class OwnCouponMarginLine(
+    val productId: String,
+    val productTitle: String,
+    val quantity: Int,
+    val lineSubtotal: BigDecimal,
+    val allocatedDiscount: BigDecimal,
+    val verifiedUnitCost: BigDecimal?,
+    val estimatedCost: BigDecimal?,
+    val estimatedMargin: BigDecimal?,
+    val status: String
+)
+
 data class OwnCouponPreview(
     val eligible: Boolean,
     val policyName: String,
@@ -62,7 +74,10 @@ data class OwnCouponPreview(
     val usageCapStatus: String,
     val budgetConsumptionStatus: String,
     val marginStatus: String,
-    val marginNote: String
+    val marginNote: String,
+    val marginLines: List<OwnCouponMarginLine> = emptyList(),
+    val estimatedCostTotal: BigDecimal? = null,
+    val estimatedMarginAfterDiscount: BigDecimal? = null
 )
 
 interface OwnOfferPolicyRepository {
