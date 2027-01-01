@@ -91,6 +91,29 @@ data class OwnCashDrawerEvent(
     val createdAt: String
 )
 
+data class OwnLegacyPaymentChannelEvent(
+    val eventId: String,
+    val eventType: String,
+    val paymentChannel: String,
+    val reason: String,
+    val actorId: String,
+    val createdAt: String
+)
+
+data class OwnLegacyPaymentChannelRecord(
+    val recordType: String,
+    val recordId: String,
+    val orderId: String,
+    val amount: BigDecimal,
+    val reference: String,
+    val recordedAt: String,
+    val effectiveChannel: String,
+    val settled: Boolean,
+    val drawerClosed: Boolean,
+    val canChange: Boolean,
+    val events: List<OwnLegacyPaymentChannelEvent>
+)
+
 data class OwnCashDrawerSnapshot(
     val sessionId: String,
     val drawerKey: String,
@@ -392,6 +415,14 @@ interface OwnExpenseRepository {
         sessionId: String, expectedVersion: Long, decision: String, reason: String
     ): OwnCashDrawerSnapshot {
         throw UnsupportedOperationException("Cash variance approval is unavailable")
+    }
+    suspend fun fetchLegacyPaymentChannelQueue(): List<OwnLegacyPaymentChannelRecord> {
+        throw UnsupportedOperationException("Legacy payment-channel classification is unavailable")
+    }
+    suspend fun classifyLegacyPaymentChannel(
+        recordType: String, recordId: String, paymentChannel: String, reason: String, reverse: Boolean
+    ): List<OwnLegacyPaymentChannelRecord> {
+        throw UnsupportedOperationException("Legacy payment-channel classification is unavailable")
     }
     suspend fun fetchCollectionSettlements(): OwnCollectionSettlementOverview
     suspend fun recordCollectionSettlement(request: OwnCollectionSettlementRequest): OwnCollectionSettlementOverview
