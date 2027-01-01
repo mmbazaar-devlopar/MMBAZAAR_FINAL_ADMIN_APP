@@ -8236,3 +8236,33 @@ Build/test/compile/lint/audit/check/verification/runtime execution নিষি�
 - **UI/action traceability:** Own Inventory → Reconciliation → per-product aggregate stock versus Bin allocation → overage count and units. This is read-only and links the warning to the product row.
 - **Known limitations:** The reconciliation warning specifically measures over-allocation (Bin allocation greater than aggregate stock); unallocated aggregate stock is visible as the difference but is not treated as an error. No build, compile, test, lint, audit, check, verification, migration execution, database query, CI/workflow, APK build or runtime operation was performed under CODE ONLY policy.
 - **Next single task:** Continue the Own Business Blueprint by reviewing the remaining stock write/read surfaces and then move to the next unfinished Own module only after stock provenance is closed.
+
+
+## 271. Own Bin stock history location context
+
+- **Updated at:** 2027-01-01 17:47 +06:00 (Asia/Dhaka)
+- **Status:** CODE_WRITTEN_NOT_TESTED
+- **Phase/Epic:** Phase B — Own Business only / Inventory / Bin ledger read model and audit visibility.
+- **Blueprint alignment:** Extends the append-only Own Bin ledger read path without changing aggregate product stock, event ownership, or the existing per-Bin history permission boundary.
+- **Implemented:**
+  - Enriched the existing per-Bin history RPC with source and destination warehouse/Bin labels for allocation, release and transfer events.
+  - Kept event selection scoped to the requested Bin and preserved the existing newest-first bounded history response.
+  - Added nullable typed source/destination labels to the Own Bin event model and mapped the new RPC fields in the repository.
+  - Updated the history detail presentation to show the source and destination location context alongside event type, product, quantity, timestamp and reason.
+  - No stock mutation, allocation arithmetic, idempotency behavior, or business policy was changed.
+- **Changed files:**
+  - `supabase/migrations/20270101560000_own_bin_stock_history_location_context.sql`
+  - `app/src/main/java/com/mmbazaar/admin/feature/ownbusiness/inventory/domain/OwnBinStock.kt`
+  - `app/src/main/java/com/mmbazaar/admin/feature/ownbusiness/inventory/data/SupabaseOwnBinStockRepository.kt`
+  - `app/src/main/java/com/mmbazaar/admin/feature/ownbusiness/inventory/presentation/OwnBinStockView.kt`
+  - `docs/AGENT_PROGRESS_AND_HANDOFF_BN.md`
+- **Commit SHAs:**
+  - Migration: `4d77512b491c73efe5d816e19efbb763f76a3356`
+  - Domain model: `4c8d63fd51a73a79a7dd6580a6dc37341a002e1a`
+  - Repository mapping: `7296ecf4f68d33b7f5288f7a8d2c97c48967a70f`
+  - History UI: `e9112e557ea9e4ecbf60f12699c5df38d627ca06`
+  - Progress/handoff: recorded by this update.
+- **UI/action traceability:** Own Warehouse Directory → selected Bin → Bin Stock Allocation → Movement History → event now displays source/destination warehouse and Bin labels when applicable.
+- **Remaining work:** Stock-related audit/read surfaces outside the selected-Bin history may still need a consolidated cross-Bin ledger view. Existing aggregate inventory movement history remains its own product stock adjustment/purchase projection.
+- **Blockers / approvals:** None. No business or financial policy was inferred. No build, compile, test, lint, audit, check, verification, migration execution, database query, CI/workflow, APK build or runtime operation was performed.
+- **Next single task:** Continue Phase B Own Business with the next unfinished P0/P1 operational capability after the Bin stock provenance slice; preserve the established Own-only boundary and use the Master Blueprint's Delivery/Returns and payment/order priorities.
