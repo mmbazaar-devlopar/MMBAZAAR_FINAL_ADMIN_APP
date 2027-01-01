@@ -132,6 +132,9 @@ class OwnMarketingView(
     private fun renderDetail(campaign: OwnMarketingCampaign, saving: Boolean, canApproveCampaign: Boolean, canApproveCreative: Boolean) {
         val card = card()
         card.addView(text(campaign.name, 19f, INK, true), spaced())
+        card.addView(text("Campaign ID: " + campaign.id, 10f, MUTED).apply {
+            setTextIsSelectable(true)
+        }, spaced())
         card.addView(text(
             campaign.status.uppercase() + " • v" + campaign.version + " • " +
                 campaign.startDate + " → " + campaign.endDate,
