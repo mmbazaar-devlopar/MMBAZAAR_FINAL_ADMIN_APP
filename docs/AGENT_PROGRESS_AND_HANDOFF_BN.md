@@ -7541,3 +7541,30 @@ Build/test/compile/lint/audit/check/verification/runtime execution নিষি�
 - **UI/action traceability:** Own Business → Procurement → Purchase Order detail → Inventory Posting Reconciliation. Read-only summary; no new mutation action.
 - **Known limitations:** Migration is written but not applied. No build, compile, test, lint, audit, check, verification, migration execution, database query, CI/workflow, or runtime operation was performed, as required by `PROJECT_GUIDE.md` CODE ONLY policy. Status remains `CODE_WRITTEN_NOT_TESTED`.
 - **Next single task:** Inspect PO detail and GRN detail reconciliation semantics for accepted quantity that has no explicit inventory posting, then add a bounded read-only cross-reference from each PO receipt line to its exact ledger entry where present, without exposing or mutating unrelated inventory records.
+
+
+## 252. Own PO receipt-line exact inventory ledger cross-reference
+
+- **Updated at:** 2027-01-01
+- **Status:** CODE_WRITTEN_NOT_TESTED
+- **Phase/Epic:** Phase B — Own Business only / Procurement ↔ Inventory explicit provenance.
+- **Blueprint alignment:** Own-only business isolation; source-backed immutable ledger references; bounded read-only PO/GRN detail; bilingual UI.
+- **Source-backed relationship:** Each receipt line links to a canonical Own inventory purchase only through `inventory_purchases.source_receipt_item_id = goods_receipt_items.id`. The PO boundary is additionally constrained by `goods_receipts.purchase_order_id = purchase_orders.id` and the line's explicit PO-item relationship. No quantity, product-name, timestamp, status, vendor or invoice inference is used.
+- **Implemented:**
+  - Extended the existing PO detail read model and keyset receipt-history page RPC to include the exact nullable inventory ledger projection on every receipt line.
+  - Projection includes ledger entry ID, posted quantity, unit cost/total cost, vendor/invoice snapshots, note, actor and creation timestamp.
+  - Reused the typed Own inventory-posting evidence model and defensive JSON mapping.
+  - PO receipt-line UI now displays the exact ledger entry and highlights accepted-quantity mismatches. Accepted quantity without a ledger link is an explicit warning; zero accepted quantity is labelled as no posting expected.
+  - Both the first 100 GRNs and older paginated GRNs use the same provenance contract.
+  - No inventory, GRN, inspection, PO, invoice, payable or accounting record is created, repaired, backfilled or mutated.
+- **Changed files:**
+  - `supabase/migrations/20270101390000_own_procurement_po_receipt_line_inventory_provenance.sql`
+  - `app/src/main/java/com/mmbazaar/admin/feature/ownbusiness/purchases/domain/OwnProcurementContracts.kt`
+  - `app/src/main/java/com/mmbazaar/admin/feature/ownbusiness/purchases/data/SupabaseOwnProcurementRepository.kt`
+  - `app/src/main/java/com/mmbazaar/admin/feature/ownbusiness/purchases/presentation/OwnProcurementView.kt`
+  - `app/src/main/res/values/strings.xml`
+  - `app/src/main/res/values-bn/strings.xml`
+  - `docs/AGENT_PROGRESS_AND_HANDOFF_BN.md`
+- **Commit SHAs:** migration `f7f9bc6e278253829bacdd5deb42f24afb085e4e`; domain `5daddb878b7ef5cd479b83628b201d5a98b7f561`; repository `2fd98eba50c42c1bd54508fad52ed7dd01025932`; UI `d48ac7caa8b6fb04d220f50b6f9f5f4d90de9fa5`; resource commits recorded in the commit history.
+- **Known limitations:** Migration is written but not applied. No build, compile, test, lint, audit, check, verification, migration execution, database query, CI/workflow or runtime operation was performed, as required by PROJECT_GUIDE.md CODE ONLY policy. Status remains `CODE_WRITTEN_NOT_TESTED`.
+- **Next single task:** Continue Own Business Procurement ↔ Inventory reconciliation by adding a read-only per-PO-item roll-up of accepted GRN quantity versus ordered quantity and explicit ledger-posted quantity, while keeping receipt-line provenance as the sole ledger linkage and not treating unreceived or rejected quantity as stock.
