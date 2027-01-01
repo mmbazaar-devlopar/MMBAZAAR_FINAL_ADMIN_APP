@@ -264,7 +264,20 @@ data class OwnGoodsReceiptDetail(
     val id: String,
     val grnNumber: String,
     val status: String,
-    val items: List<OwnGoodsReceiptLine>
+    val items: List<OwnGoodsReceiptLine>,
+    val inventoryProvenanceSummary: OwnGoodsReceiptInventoryProvenanceSummary =
+        OwnGoodsReceiptInventoryProvenanceSummary()
+)
+
+data class OwnGoodsReceiptInventoryProvenanceSummary(
+    val lineCount: Int = 0,
+    val acceptedLineCount: Int = 0,
+    val postedLineCount: Int = 0,
+    val missingPostingLineCount: Int = 0,
+    val quantityMismatchLineCount: Int = 0,
+    val zeroAcceptedLineCount: Int = 0,
+    val acceptedQuantityTotal: Int = 0,
+    val postedQuantityTotal: Int = 0
 )
 
 data class OwnGoodsReceiptLine(
