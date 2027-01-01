@@ -147,6 +147,7 @@ class OwnBusinessWorkspaceActivity : ScopedPreferencesActivity() {
         OwnProcurementController(
             requireNotNull(app.ownProcurementRepository),
             requireNotNull(app.ownProductRepository),
+            requireNotNull(app.ownWarehouseDestinationDirectory),
             scope
         )
     }
