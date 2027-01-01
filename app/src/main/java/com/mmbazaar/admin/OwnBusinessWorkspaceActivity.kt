@@ -1400,8 +1400,8 @@ class OwnBusinessWorkspaceActivity : ScopedPreferencesActivity() {
                 customerController.requestCustomerMerge(sourceKey, targetKey, reason)
             override fun loadMergeRequests() = customerController.loadMergeRequests()
             override fun reviewCustomerMerge(
-                id: String, approve: Boolean, reason: String, resolutionJson: String
-            ) = customerController.reviewCustomerMerge(id, approve, reason, resolutionJson)
+                id: String, expectedVersion: Long, approve: Boolean, reason: String, resolutionJson: String
+            ) = customerController.reviewCustomerMerge(id, expectedVersion, approve, reason, resolutionJson)
         })
         customerView = view
         body.addView(view, fill())
