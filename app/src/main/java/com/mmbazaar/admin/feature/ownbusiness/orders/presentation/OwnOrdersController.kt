@@ -718,6 +718,18 @@ class OwnOrdersController(
         }
     }
 
+    fun addShipmentPackages(
+        orderId: String,
+        packages: List<com.mmbazaar.admin.feature.ownbusiness.orders.domain.OwnOrderShipmentPackageDraft>,
+        reason: String
+    ) {
+        val shipment = mutableState.value.orderDetails[orderId]?.shipment?.shipment ?: return
+        if (shipment.status != "prepared" || shipment.carrierType != "courier") return
+        runShipmentAction(orderId) {
+            repository.addOwnShipmentPackages(orderId, shipment.version, packages, reason)
+        }
+    }
+
     fun recordShipmentTrackingEvent(
         orderId: String,
         eventType: String,
