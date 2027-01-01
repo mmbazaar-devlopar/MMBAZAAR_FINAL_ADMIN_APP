@@ -108,7 +108,7 @@ begin
    v_length:=nullif(v_item->>'length_mm','')::integer;
    v_width:=nullif(v_item->>'width_mm','')::integer;
    v_height:=nullif(v_item->>'height_mm','')::integer;
-   if length(v_label) not between 1 and 120 or length(v_tracking)>160 or
+   if length(v_label) not between 1 and 120 or length(v_tracking) not between 1 and 160 or
      (v_weight is not null and v_weight<=0) or (v_length is not null and v_length<=0) or
      (v_width is not null and v_width<=0) or (v_height is not null and v_height<=0) then
      raise exception 'Package label, tracking reference or dimensions are invalid' using errcode='22023';
