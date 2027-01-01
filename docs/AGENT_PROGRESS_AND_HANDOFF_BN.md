@@ -7158,7 +7158,7 @@ Build/test/compile/lint/audit/check/verification/runtime execution নিষি�
   - `app/src/main/res/values-bn/strings.xml`
   - `docs/AGENT_PROGRESS_AND_HANDOFF_BN.md`
 - **Commit SHAs:**
-  - SQL migration: `544dac9396a5f3509256035bbfb92117ecef6e7d`
+  - SQL migration: `544dac9396a5f3509256035bbfb92117ecef6e7d` (strict pre-aggregation row cap correction: `a1044fd270718a249d48641440b8840e7b6b9f1a`)
   - Domain contract: `7b639f52d98b5f8e6714359306fe80e00a389085`
   - Repository mapping: `a601a796ad288e01c4ce91f2a7a5660e1accea93`
   - RFQ detail UI: `83666983961912dc8f56a45fa17ddf7bc9831433`
