@@ -297,6 +297,72 @@ class OwnProcurementView(
                     12f, MUTED
                 ))
             }
+            panel.addView(label(context.getString(R.string.own_procurement_ui_po_receipt_history_title), 14f, INK, true), spaced())
+            if (po.receiptHistory.isEmpty()) {
+                panel.addView(label(context.getString(R.string.own_procurement_ui_po_receipt_history_empty), 12f, MUTED))
+            } else {
+                po.receiptHistory.forEach { receipt ->
+                    val receiptCard = card()
+                    receiptCard.addView(label(
+                        context.getString(R.string.own_procurement_ui_po_receipt_history_grn, receipt.grnNumber, procurementStatusLabel(receipt.status)),
+                        13f, INK, true
+                    ))
+                    if (receipt.supplierDeliveryReference.isNotBlank()) {
+                        receiptCard.addView(label(context.getString(
+                            R.string.own_procurement_ui_po_receipt_delivery_ref, receipt.supplierDeliveryReference
+                        ), 11f, MUTED))
+                    }
+                    receiptCard.addView(label(context.getString(
+                        R.string.own_procurement_ui_po_receipt_received_at, receipt.receivedAt, receipt.receivedBy
+                    ), 10f, MUTED))
+                    if (receipt.note.isNotBlank()) {
+                        receiptCard.addView(label(context.getString(
+                            R.string.own_procurement_ui_po_receipt_note, receipt.note
+                        ), 11f, MUTED))
+                    }
+                    receipt.items.forEach { receiptLine ->
+                        receiptCard.addView(label(context.getString(
+                            R.string.own_procurement_ui_po_receipt_line,
+                            receiptLine.productTitle,
+                            receiptLine.receivedQuantity,
+                            receiptLine.acceptedQuantity,
+                            receiptLine.rejectedQuantity,
+                            procurementStatusLabel(receiptLine.inspectionStatus)
+                        ), 11f, MUTED))
+                        if (receiptLine.inspectionNote.isNotBlank()) {
+                            receiptCard.addView(label(context.getString(
+                                R.string.own_procurement_ui_po_receipt_inspection_note, receiptLine.inspectionNote
+                            ), 10f, MUTED))
+                        }
+                        if (receiptLine.inspectedAt.isNotBlank()) {
+                            receiptCard.addView(label(context.getString(
+                                R.string.own_procurement_ui_po_receipt_inspected_at,
+                                receiptLine.inspectedAt, receiptLine.inspectedBy.ifBlank {
+                                    context.getString(R.string.own_procurement_ui_status_unknown)
+                                }
+                            ), 10f, MUTED))
+                        }
+                    }
+                    receipt.auditEvents.forEach { event ->
+                        val auditLabel = when (event.action) {
+                            "received_pending_inspection" -> context.getString(R.string.own_procurement_ui_po_receipt_audit_received)
+                            "inspection_completed" -> context.getString(R.string.own_procurement_ui_po_receipt_audit_inspected)
+                            else -> event.action
+                        }
+                        receiptCard.addView(label(context.getString(
+                            R.string.own_procurement_ui_po_receipt_audit_event,
+                            auditLabel, event.occurredAt,
+                            event.actorId.ifBlank { context.getString(R.string.own_procurement_ui_status_unknown) }
+                        ), 10f, MUTED))
+                        if (event.note.isNotBlank()) {
+                            receiptCard.addView(label(context.getString(
+                                R.string.own_procurement_ui_po_receipt_audit_note, event.note
+                            ), 10f, MUTED))
+                        }
+                    }
+                    panel.addView(receiptCard, spaced())
+                }
+            }
             if (po.items.any { it.outstandingQuantity > 0 }) {
                 panel.addView(button(context.getString(R.string.own_procurement_ui_goods_receive)) { showReceiveDialog(po) }, spaced())
             }
