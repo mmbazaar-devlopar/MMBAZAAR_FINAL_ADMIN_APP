@@ -12,6 +12,7 @@ data class OwnBinStockProductBalance(
 
 data class OwnActiveBinOption(
     val id: String,
+    val warehouseId: String,
     val warehouseName: String,
     val warehouseCode: String,
     val locationCode: String,
@@ -53,6 +54,10 @@ data class OwnBinStockEvent(
     val actorId: String,
     val createdAt: String
 )
+
+interface OwnActiveBinDirectory {
+    suspend fun fetchActiveBins(): List<OwnActiveBinOption>
+}
 
 interface OwnBinStockRepository {
     suspend fun load(binId: String): OwnBinStockDirectory
