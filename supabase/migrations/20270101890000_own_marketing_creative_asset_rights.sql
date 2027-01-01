@@ -227,14 +227,13 @@ begin
  if not found or v_row.version<>p_expected_version then raise exception 'Creative asset version is stale' using errcode='40001'; end if;
  v_before:=to_jsonb(v_row);
  select * into v_campaign from own_business.marketing_campaigns where id=v_row.campaign_id for share;
- if not found or v_campaign.status in ('completed','cancelled') then
-   raise exception 'Campaign is no longer active for creative approval' using errcode='23514';
- end if;
  case v_action
   when 'submit' then
    if v_row.status not in ('draft','rejected') then raise exception 'Only draft or rejected creative can be submitted' using errcode='23514'; end if;
+   if v_campaign.status in ('completed','cancelled') then raise exception 'Campaign is no longer active for creative submission' using errcode='23514'; end if;
    v_next:='in_review';v_event:='submitted';
   when 'approve' then
+   if v_campaign.status in ('completed','cancelled') then raise exception 'Campaign is no longer active for creative approval' using errcode='23514'; end if;
    if not private.can_manage_products() or v_row.status<>'in_review' or v_row.updated_by=auth.uid() then
      raise exception 'Independent product/media reviewer is required' using errcode='42501';
    end if;
