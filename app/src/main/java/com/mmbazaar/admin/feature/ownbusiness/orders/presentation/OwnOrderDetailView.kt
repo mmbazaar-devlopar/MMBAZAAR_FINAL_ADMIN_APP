@@ -328,12 +328,20 @@ class OwnOrderDetailView(
                     if (shipment.dispatchNote.isNotBlank()) line(context.getString(R.string.own_order_detail_dispatch_note), shipment.dispatchNote)
                 }
                 if (shipment.status == "prepared") {
+                    val binStockConsumed = detail.stock.reservations.isNotEmpty() &&
+                        detail.stock.reservations.all { it.status == "consumed" }
+                    if (!binStockConsumed) {
+                        content.addView(text(
+                            context.getString(R.string.own_order_detail_dispatch_requires_bin_consumption),
+                            12f, DANGER
+                        ), spaced())
+                    }
                     content.addView(button(context.getString(R.string.own_order_detail_edit_shipment)) {
                         requestShipmentDraft(detail)
                     }.apply { isEnabled = !shipmentBusy && detail.lifecycle.status == "packed" }, spaced())
                     content.addView(button(context.getString(R.string.own_order_detail_confirm_dispatch)) {
                         requestDispatch()
-                    }.apply { isEnabled = !shipmentBusy && detail.lifecycle.status == "packed" }, spaced())
+                    }.apply { isEnabled = !shipmentBusy && detail.lifecycle.status == "packed" && binStockConsumed }, spaced())
                 }
             }
         }
