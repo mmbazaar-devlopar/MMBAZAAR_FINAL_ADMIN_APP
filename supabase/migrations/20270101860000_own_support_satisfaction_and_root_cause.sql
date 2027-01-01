@@ -377,6 +377,117 @@ begin
  return jsonb_build_object('items',v_rows,'total_count',v_total,'has_more',v_total>p_limit,'page_limit',p_limit);
 end $$;
 
+create or replace function private.admin_claim_own_support_notification_batch(p_limit integer default 20)
+returns jsonb language plpgsql security definer
+set search_path=pg_catalog,public,private,own_business,pg_temp
+as $
+declare v_rows jsonb;
+begin
+ if auth.role()<>'service_role' then raise exception 'Notification worker service role required' using errcode='42501'; end if;
+ if p_limit not between 1 and 100 then raise exception 'Invalid notification worker batch size' using errcode='22023'; end if;
+ with expired as (
+   update own_business.support_notification_outbox o
+   set status='dead_letter',last_error_code='worker_lease_expired',updated_at=now()
+   where o.status='sending' and o.lease_expires_at<=now() and o.attempts>=o.max_attempts
+   returning o.id
+ )
+ insert into own_business.support_notification_events(outbox_id,event_type,reason,payload)
+ select id,'dead_letter','Worker lease expired after maximum delivery attempts.',
+   jsonb_build_object('error_code','worker_lease_expired') from expired;
+ with revoked as (
+   update own_business.support_notification_outbox o
+   set status='dead_letter',last_error_code='consent_revoked',updated_at=now()
+   where o.status in ('queued','failed')
+     and coalesce((
+       select ce.granted from own_business.customer_consent_events ce
+       where private.resolve_own_customer_key(ce.customer_key)=private.resolve_own_customer_key(o.customer_key)
+         and ce.channel=o.channel
+       order by ce.created_at desc,ce.id desc limit 1
+     ),false)=false
+   returning o.id
+ )
+ insert into own_business.support_notification_events(outbox_id,event_type,reason,payload)
+ select id,'dead_letter','Current customer consent is missing; delivery was blocked.',
+   jsonb_build_object('error_code','consent_revoked') from revoked;
+ with due as (
+   select o.id from own_business.support_notification_outbox o
+   where (
+     (o.status in ('queued','failed') and o.next_attempt_at<=now())
+     or (o.status='sending' and o.lease_expires_at<=now())
+   ) and o.attempts<o.max_attempts
+   order by o.next_attempt_at,o.created_at,o.id
+   for update skip locked limit p_limit
+ ), claimed as (
+   update own_business.support_notification_outbox o set
+     status='sending',attempts=o.attempts+1,lease_expires_at=now()+interval '10 minutes',updated_at=now()
+   from due where o.id=due.id
+   returning o.*
+ )
+ select coalesce(jsonb_agg(jsonb_build_object(
+   'outbox_id',c.id,'ticket_id',c.ticket_id,'message_id',c.message_id,
+   'customer_key',c.customer_key,'channel',c.channel,'survey_id',c.survey_id,'attempt',c.attempts,
+   'message_body',m.body,'template_id',m.template_id,'consent_event_id',c.consent_event_id
+ ) order by c.created_at,c.id),'[]'::jsonb) into v_rows
+ from claimed c join own_business.support_ticket_messages m on m.id=c.message_id;
+ insert into own_business.support_notification_events(outbox_id,event_type,reason,payload)
+ select (row->>'outbox_id')::uuid,'claimed','Notification claimed by service worker',
+   jsonb_build_object('attempt',row->>'attempt','channel',row->>'channel')
+ from jsonb_array_elements(v_rows) row;
+ return jsonb_build_object('items',v_rows,'count',jsonb_array_length(v_rows));
+end $;
+
+create or replace function private.admin_record_own_support_notification_result(
+ p_outbox_id uuid,p_success boolean,p_provider_reference text,p_error_code text,p_reason text
+) returns jsonb language plpgsql security definer
+set search_path=pg_catalog,public,private,own_business,pg_temp
+as $
+declare v_row own_business.support_notification_outbox%rowtype;v_status text;v_next timestamptz;
+begin
+ if auth.role()<>'service_role' then raise exception 'Notification worker service role required' using errcode='42501'; end if;
+ if p_outbox_id is null or length(btrim(coalesce(p_reason,'')))<4
+   or length(coalesce(p_provider_reference,''))>300 or length(coalesce(p_error_code,''))>120
+   or (p_success and length(btrim(coalesce(p_provider_reference,'')))=0) then
+   raise exception 'Notification provider result is invalid' using errcode='22023';
+ end if;
+ select * into v_row from own_business.support_notification_outbox where id=p_outbox_id for update;
+ if not found or v_row.status<>'sending' then raise exception 'Notification is not in sending state' using errcode='40001'; end if;
+ if p_success then
+   v_status:='sent';v_next:=v_row.next_attempt_at;
+ else
+   v_status:=case when v_row.attempts>=v_row.max_attempts then 'dead_letter' else 'failed' end;
+   v_next:=now()+case v_row.attempts when 1 then interval '5 minutes'
+     when 2 then interval '15 minutes' when 3 then interval '1 hour' else interval '4 hours' end;
+ end if;
+ update own_business.support_notification_outbox set status=v_status,
+   provider_reference=case when p_success then btrim(p_provider_reference) else provider_reference end,
+   last_error_code=case when p_success then '' else btrim(p_error_code) end,
+   next_attempt_at=v_next,lease_expires_at=null,updated_at=now() where id=p_outbox_id;
+ insert into own_business.support_notification_events(outbox_id,event_type,reason,payload)
+ values(p_outbox_id,
+   case when p_success then 'sent' when v_status='dead_letter' then 'dead_letter' else 'failed' end,
+   left(p_reason,1000),jsonb_build_object('provider_reference',case when p_success then btrim(p_provider_reference) else '' end,
+     'error_code',case when p_success then '' else btrim(p_error_code) end,
+     'attempts',v_row.attempts,'status',v_status));
+ if v_row.survey_id is not null then
+   if p_success then
+     update own_business.support_ticket_satisfaction_surveys
+     set status='sent',sent_at=now(),version=version+1 where id=v_row.survey_id and status='queued';
+     insert into own_business.support_ticket_satisfaction_survey_events(
+       survey_id,event_type,reason,payload
+     ) values(v_row.survey_id,'invitation_sent',left(p_reason,1000),
+       jsonb_build_object('provider_reference',btrim(p_provider_reference),'channel',v_row.channel));
+   elsif v_status='dead_letter' then
+     update own_business.support_ticket_satisfaction_surveys
+     set status='failed',version=version+1 where id=v_row.survey_id and status='queued';
+     insert into own_business.support_ticket_satisfaction_survey_events(
+       survey_id,event_type,reason,payload
+     ) values(v_row.survey_id,'invitation_failed',left(p_reason,1000),
+       jsonb_build_object('error_code',btrim(p_error_code),'attempts',v_row.attempts));
+   end if;
+ end if;
+ return jsonb_build_object('outbox_id',p_outbox_id,'status',v_status,'attempts',v_row.attempts);
+end $;
+
 -- Ticket detail projection includes satisfaction and complaint root causes.
 create or replace function private.admin_get_own_support_ticket_detail(p_ticket_id uuid)
 returns jsonb language plpgsql stable security definer
