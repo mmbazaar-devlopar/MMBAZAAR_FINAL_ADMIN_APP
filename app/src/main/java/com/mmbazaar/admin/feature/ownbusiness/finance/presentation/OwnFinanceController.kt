@@ -606,7 +606,7 @@ class OwnFinanceController(
     fun recordCashMovement(eventType: String, amountText: String, reason: String) {
         val current = mutable.value
         val session = current.cashDrawerOverview?.activeSession ?: return
-        if (current.cashMovementSaving || session.status != "open") return
+        if (current.cashMovementSaving || session.status != "open" || session.closeStatus == "pending") return
         val amount = runCatching { BigDecimal(amountText.trim()) }.getOrNull()
         val cleanReason = reason.trim()
         if (eventType !in setOf("cash_in", "cash_out") ||
@@ -655,7 +655,7 @@ class OwnFinanceController(
     fun closeCashDrawer(countedCashText: String, varianceReason: String) {
         val current = mutable.value
         val session = current.cashDrawerOverview?.activeSession ?: return
-        if (current.cashDrawerSaving || session.status != "open") return
+        if (current.cashDrawerSaving || session.status != "open" || session.closeStatus == "pending") return
         val counted = runCatching { BigDecimal(countedCashText.trim()) }.getOrNull()
         if (counted == null || counted < BigDecimal.ZERO || counted.scale() > 2) {
             mutable.value = current.copy(cashDrawerError = "সঠিক counted cash amount লিখুন।")
@@ -664,12 +664,16 @@ class OwnFinanceController(
         mutable.value = current.copy(cashDrawerSaving = true, cashDrawerError = null, cashDrawerNotice = null)
         scope.launch {
             try {
-                repository.closeCashDrawer(session.sessionId, counted, varianceReason)
+                val closeResult = repository.closeCashDrawer(session.sessionId, counted, varianceReason)
                 val overview = repository.fetchCashDrawerOverview()
                 mutable.value = mutable.value.copy(
                     cashDrawerSaving = false,
                     cashDrawerOverview = overview,
-                    cashDrawerNotice = "Cash drawer close সম্পন্ন হয়েছে। Variance ও unclassified amount সংরক্ষিত হয়েছে।",
+                    cashDrawerNotice = if (closeResult.closeStatus == "pending") {
+                        "Non-zero cash variance independent finance approval-এর অপেক্ষায়। Cash collection ও movement সাময়িকভাবে বন্ধ।"
+                    } else {
+                        "Cash drawer zero-variance close সম্পন্ন হয়েছে।"
+                    },
                     cashDrawerError = null
                 )
             } catch (cancelled: CancellationException) {
@@ -686,6 +690,46 @@ class OwnFinanceController(
         }
     }
 
+
+    fun decideCashDrawerClose(
+        decision: String,
+        reason: String
+    ) {
+        val current = mutable.value
+        val session = current.cashDrawerOverview?.activeSession ?: return
+        if (current.cashDrawerSaving || session.status != "open" || session.closeStatus != "pending") return
+        if (decision !in setOf("approved", "rejected") || reason.trim().length !in 3..1000) {
+            mutable.value = current.copy(cashDrawerError = "Variance decision reason 3–1000 characters হতে হবে।")
+            return
+        }
+        mutable.value = current.copy(cashDrawerSaving = true, cashDrawerError = null, cashDrawerNotice = null)
+        scope.launch {
+            try {
+                repository.decideCashDrawerClose(session.sessionId, session.version, decision, reason.trim())
+                val overview = repository.fetchCashDrawerOverview()
+                mutable.value = mutable.value.copy(
+                    cashDrawerSaving = false,
+                    cashDrawerOverview = overview,
+                    cashDrawerNotice = if (decision == "approved") {
+                        "Cash variance independently approved; drawer closed."
+                    } else {
+                        "Cash variance rejected. Drawer reopened for recount and resubmission."
+                    },
+                    cashDrawerError = null
+                )
+            } catch (cancelled: CancellationException) {
+                mutable.value = mutable.value.copy(cashDrawerSaving = false)
+                throw cancelled
+            } catch (failure: Exception) {
+                val overview = runCatching { repository.fetchCashDrawerOverview() }.getOrNull()
+                mutable.value = mutable.value.copy(
+                    cashDrawerSaving = false,
+                    cashDrawerOverview = overview ?: mutable.value.cashDrawerOverview,
+                    cashDrawerError = failure.message ?: "Cash variance decision could not be saved."
+                )
+            }
+        }
+    }
 
     fun importStatementCsv(
         bytes: ByteArray,
