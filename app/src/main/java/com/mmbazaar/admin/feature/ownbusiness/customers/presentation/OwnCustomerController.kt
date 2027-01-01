@@ -164,6 +164,54 @@ class OwnCustomerController(
         }
     }
 
+    fun createSupportTicketSatisfactionSurvey(ticketId: String, templateId: String, channel: String) {
+        mutateTicketDetail(ticketId, "Consent-checked satisfaction survey invitation queued.") {
+            repository.createSupportTicketSatisfactionSurvey(ticketId, templateId, channel)
+        }
+    }
+
+    fun createSupportTicketRootCause(
+        ticketId: String, surveyId: String?, code: String, severity: String,
+        description: String, owner: String?, dueAt: String?
+    ) {
+        mutateTicketDetail(ticketId, "Complaint root cause created and assigned.") {
+            repository.createSupportTicketRootCause(ticketId, surveyId, code, severity, description, owner, dueAt)
+        }
+    }
+
+    fun updateSupportTicketRootCause(
+        ticketId: String, rootCauseId: String, expectedVersion: Long, status: String,
+        owner: String?, dueAt: String?, resolutionNote: String
+    ) {
+        mutateTicketDetail(ticketId, "Complaint root cause updated.") {
+            repository.updateSupportTicketRootCause(rootCauseId, expectedVersion, status, owner, dueAt, resolutionNote)
+        }
+    }
+
+    private fun mutateTicketDetail(ticketId: String, successMessage: String, action: suspend () -> Unit) {
+        if (mutable.value.crmMutationLoading || ticketId.isBlank()) return
+        mutable.value = mutable.value.copy(crmMutationLoading = true, crmError = null)
+        scope.launch {
+            try {
+                action()
+                val detail = repository.fetchSupportTicketDetail(ticketId)
+                val queue = repository.fetchSupportNotificationQueue()
+                mutable.value = mutable.value.copy(
+                    crmMutationLoading = false, ticketDetail = detail,
+                    supportNotificationQueue = queue, crmNotice = successMessage, crmError = null
+                )
+            } catch (cancelled: CancellationException) {
+                mutable.value = mutable.value.copy(crmMutationLoading = false)
+                throw cancelled
+            } catch (failure: Exception) {
+                mutable.value = mutable.value.copy(
+                    crmMutationLoading = false,
+                    crmError = failure.message ?: "Support ticket operation could not be saved."
+                )
+            }
+        }
+    }
+
     fun recordSupportTicketCallAttempt(
         ticketId: String,
         outcome: String,
