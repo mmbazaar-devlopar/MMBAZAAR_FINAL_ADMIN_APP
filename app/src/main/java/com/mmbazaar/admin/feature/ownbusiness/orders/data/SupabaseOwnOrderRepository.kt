@@ -1528,6 +1528,41 @@ class SupabaseOwnOrderRepository(
         return fetchOrderShipment(orderId)
     }
 
+    override suspend fun recordOwnPackageTrackingEvent(
+        orderId: String,
+        packageId: String,
+        expectedPackageVersion: Long,
+        eventType: String,
+        eventLocation: String,
+        description: String,
+        occurredAt: String
+    ): OwnOrderShipmentSnapshot {
+        require(orderId.isNotBlank() && packageId.isNotBlank() && expectedPackageVersion > 0L)
+        require(eventType in setOf(
+            "label_created", "pickup_scheduled", "picked_up", "in_transit", "out_for_delivery",
+            "delivery_failed", "delivery_exception", "delivered", "returned_to_origin", "other"
+        ))
+        require(eventLocation.trim().length <= 180 && description.trim().length in 1..2000 && occurredAt.isNotBlank())
+        val response = gateway.executeAuthenticated(
+            AuthenticatedSupabaseRequest(
+                method = "POST",
+                pathAndQuery = "/rest/v1/rpc/admin_record_own_package_tracking_event",
+                body = JSONObject()
+                    .put("p_request_id", java.util.UUID.randomUUID().toString())
+                    .put("p_order_id", orderId)
+                    .put("p_package_id", packageId)
+                    .put("p_expected_package_version", expectedPackageVersion)
+                    .put("p_event_type", eventType)
+                    .put("p_event_location", eventLocation.trim())
+                    .put("p_description", description.trim())
+                    .put("p_occurred_at", occurredAt)
+                    .toString()
+            )
+        )
+        if (response.statusCode !in 200..299) throw SupabaseHttpException(response.statusCode)
+        return fetchOrderShipment(orderId)
+    }
+
     override suspend fun addOwnShipmentPackages(
         orderId: String,
         expectedShipmentVersion: Long,
