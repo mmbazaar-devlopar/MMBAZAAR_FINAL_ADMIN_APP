@@ -173,6 +173,17 @@ class OwnMarketingView(
                     " • " + event.createdAt + " • " + event.reason,
                 11f, MUTED
             ), spaced())
+            card.addView(button("View immutable before/after snapshot") {
+                val snapshot = TextView(context).apply {
+                    text = "BEFORE\n" + event.beforeStateJson + "\n\nAFTER\n" + event.afterStateJson
+                    textSize = 11f
+                    setTextColor(INK)
+                    setPadding(dp(12), dp(12), dp(12), dp(12))
+                }
+                AlertDialog.Builder(context).setTitle("Campaign audit snapshot")
+                    .setView(ScrollView(context).apply { addView(snapshot) })
+                    .setPositiveButton("Close", null).show()
+            }, spaced())
         }
         if (campaign.status == "draft" || campaign.status == "rejected") {
             card.addView(button("Edit campaign draft", !saving) { showEditor(campaign) }, spaced())
