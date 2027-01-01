@@ -9520,7 +9520,7 @@ Build/test/compile/lint/audit/check/verification/runtime execution নিষি�
   - Master Blueprint: pending documentation commit.
   - Progress/handoff: this commit.
 - **Known limitations / deployment notes:** The legacy channel queue is limited to the newest 200 records and does not yet expose cursor-based older-page retrieval. Free-text event reasons remain finance-only in the app and are not exposed in PII-safe export. The migration is written but not applied. No build, compile, test, lint, audit, check, verification, migration execution, database query, CI/workflow, APK build or runtime operation was performed. Status remains CODE_WRITTEN_NOT_TESTED.
-- **Next single task:** Implement the Own customer notification outbox and delivery state machine under Master Blueprint §17.6–§17.7, enforcing current channel consent, idempotent enqueue, bounded retry, provider result recording and dead-letter visibility without sending messages from the admin UI.
+- **Next single task:** Implement the Own customer satisfaction survey and complaint root-cause workflow under Master Blueprint §17.8, linked to resolved tickets/orders, with consent-safe survey dispatch, immutable response records and role-scoped root-cause actions.
 
 
 ## 301. Own customer identity merge conflict resolution and canonical continuity
@@ -9603,3 +9603,49 @@ Build/test/compile/lint/audit/check/verification/runtime execution নিষি�
   - Progress/handoff: this commit.
 - **Known limitations / deployment notes:** Call attempts are log-only; no telephony integration or automatic call initiation is implemented. Follow-up timestamps are entered as ISO-8601 by the operator. The migration is written but not applied. No build, compile, test, lint, audit, check, verification, migration execution, database query, CI/workflow, APK build or runtime operation was performed. Status remains CODE_WRITTEN_NOT_TESTED.
 - **Next single task:** Implement the Own customer notification outbox and delivery state machine under Master Blueprint §17.6–§17.7, enforcing current channel consent, idempotent enqueue, bounded retry, provider result recording and dead-letter visibility without sending messages from the admin UI.
+
+
+## 303. Own consent-gated customer notification outbox and delivery state machine
+
+- **Updated at:** 2027-01-02 (Asia/Dhaka)
+- **Status:** CODE_WRITTEN_NOT_TESTED
+- **Phase/Epic:** Phase B — Own Business only / Customer Service / Notification delivery.
+- **Blueprint alignment:** Master Blueprint §17.13–§17.14. Approved customer messages require current channel consent; delivery is handled by a bounded service-role worker outbox.
+- **Implemented:**
+  - Added idempotent support-ticket message request mapping and consent-gated customer message enqueue. Customer-visible messages require an approved template and latest granted email/SMS/WhatsApp/push consent; internal notes never enter the outbox.
+  - Added a notification outbox with queued/sending/sent/failed/dead-letter states, five-attempt cap, retry timestamps, provider reference/error code and worker lease expiry.
+  - Added append-only notification events for queue, claim, delivery result, retry and dead-letter transitions.
+  - Added service-role-only worker claim and provider-result RPCs. The admin app cannot claim/send notifications or record provider outcomes.
+  - Worker claim rechecks the latest consent through canonical customer aliases and dead-letters queued notifications if consent is absent/revoked.
+  - Failed attempts use bounded backoff; eligible failed notifications may be manually requeued. Expired worker leases can be reclaimed; attempts exhausted by lease expiry are dead-lettered.
+  - Updated ticket detail projection to show effective outbox delivery status, channel, attempt count, error and next retry without mutating immutable message rows.
+  - Added finance/CRM queue list, retry action, customer-message channel selection and queue status cards in the Own Customer UI.
+  - Added Bengali and English privacy/consent messaging.
+- **Changed files:**
+  - supabase/migrations/20270101850000_own_support_notification_outbox.sql
+  - app/src/main/java/com/mmbazaar/admin/feature/ownbusiness/customers/domain/OwnCustomer.kt
+  - app/src/main/java/com/mmbazaar/admin/feature/ownbusiness/customers/data/SupabaseOwnCustomerRepository.kt
+  - app/src/main/java/com/mmbazaar/admin/feature/ownbusiness/customers/presentation/OwnCustomerController.kt
+  - app/src/main/java/com/mmbazaar/admin/feature/ownbusiness/customers/presentation/OwnCustomerView.kt
+  - app/src/main/java/com/mmbazaar/admin/OwnBusinessWorkspaceActivity.kt
+  - app/src/main/res/values/strings.xml
+  - app/src/main/res/values-bn/strings.xml
+  - docs/MM_BAZAAR_MASTER_BLUEPRINT_BN.md
+  - docs/AGENT_PROGRESS_AND_HANDOFF_BN.md
+- **Commit SHAs:**
+  - Outbox schema/RPC: d097da994193e33b18588f51cb1b509fada38c8f
+  - Consent/retry refinement: cd53d7e48442077ba0fe2f48e00c3725de5c457f
+  - Consent revocation gate: a791158dea5f41326dde6aedbb6c5c14257289ef
+  - Worker lease recovery: 1261b4064221de8d6d9763134a91420fc09aa1f3
+  - Service-role worker wrappers: 5659b4332026a3df10bdc912dba8939b952f1751
+  - Domain: cab2b39034b64d0ef2bd07812245d9a07ebb5e13
+  - Repository: 4a3a3d24e43c80ad635f7e23400958cd01a657ad
+  - Controller: 0fb906fc0deafde02725bcd285e3bbf94df20ccb, b7d7b26fcbdaf8177ea602a541ca61b1b91b449c
+  - UI: 328a8a275ad832fefdbbff9d02fd4708d7777516, b67623bc8b0311e54d2c0674e40e679bde8ac089
+  - Activity wiring: 4490c6106a630f6b0bd9992e453a5b8f3fc7b960
+  - English resources: 75ca62346e4e7a9f431d478a887557c4a606dc24
+  - Bengali resources: 55b33564bb47797b4bc16016ff607cbe5981056e
+  - Master Blueprint: pending documentation commit.
+  - Progress/handoff: this commit.
+- **Known limitations / deployment notes:** No external email/SMS/WhatsApp/push provider adapter or actual delivery worker deployment is included; service-role RPC contracts and outbox state machine are in place. Customer-visible message queueing is consent-gated and no send occurs in the admin app. The migration is written but not applied. No build, compile, test, lint, audit, check, verification, migration execution, database query, CI/workflow, APK build or runtime operation was performed. Status remains CODE_WRITTEN_NOT_TESTED.
+- **Next single task:** Implement the Own customer satisfaction survey and complaint root-cause workflow under Master Blueprint §17.8, linked to resolved tickets/orders, with consent-safe survey dispatch, immutable response records and role-scoped root-cause actions.
