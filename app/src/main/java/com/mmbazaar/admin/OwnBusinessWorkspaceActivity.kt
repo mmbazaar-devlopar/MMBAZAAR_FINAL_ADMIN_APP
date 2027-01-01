@@ -1392,8 +1392,12 @@ class OwnBusinessWorkspaceActivity : ScopedPreferencesActivity() {
             override fun loadResponseTemplates() = customerController.loadResponseTemplates()
             override fun reviewResponseTemplate(id: String, approve: Boolean, reason: String) =
                 customerController.reviewResponseTemplate(id, approve, reason)
-            override fun addTicketMessage(id: String, visibility: String, body: String, templateId: String?) =
-                customerController.addTicketMessage(id, visibility, body, templateId)
+            override fun addTicketMessage(
+                id: String, visibility: String, body: String, templateId: String?, channel: String
+            ) = customerController.addTicketMessage(id, visibility, body, templateId, channel)
+            override fun retrySupportNotification(outboxId: String, reason: String) =
+                customerController.retrySupportNotification(outboxId, reason)
+            override fun loadSupportNotificationQueue() = customerController.loadSupportNotificationQueue()
             override fun escalateTicket(id: String, reason: String) = customerController.escalateTicket(id, reason)
             override fun loadFeedback() = customerController.loadFeedback()
             override fun recordFeedback(
