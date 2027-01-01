@@ -5,6 +5,7 @@ import com.mmbazaar.admin.core.auth.AuthenticatedSupabaseRestGateway
 import com.mmbazaar.admin.core.auth.SupabaseHttpException
 import com.mmbazaar.admin.feature.ownbusiness.inventory.domain.OwnInventoryProduct
 import com.mmbazaar.admin.feature.ownbusiness.inventory.domain.OwnActiveBinOption
+import com.mmbazaar.admin.feature.ownbusiness.inventory.domain.OwnActiveBinDirectory
 import com.mmbazaar.admin.feature.ownbusiness.inventory.domain.OwnInventoryReconciliation
 import com.mmbazaar.admin.feature.ownbusiness.inventory.domain.OwnInventoryReconciliationRow
 import com.mmbazaar.admin.feature.ownbusiness.inventory.domain.OwnInventoryReconciliationStatus
