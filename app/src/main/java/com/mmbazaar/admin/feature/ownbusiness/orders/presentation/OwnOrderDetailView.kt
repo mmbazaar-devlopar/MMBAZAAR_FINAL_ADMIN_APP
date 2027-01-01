@@ -414,6 +414,14 @@ class OwnOrderDetailView(
                             12f, INK, true
                         ), spaced())
                     }
+                    if (detail.shipment.reattemptHistoryTruncated) {
+                        content.addView(text(
+                            context.getString(
+                                R.string.own_order_detail_reattempt_history_truncated,
+                                detail.shipment.reattemptHistoryTotalCount
+                            ), 11f, MUTED
+                        ), spaced())
+                    }
                     detail.shipment.packages.forEach { packageItem ->
                         packageItem.items.forEach { item ->
                             content.addView(text(
@@ -499,6 +507,15 @@ class OwnOrderDetailView(
                                         R.string.own_order_detail_package_rto_reattempt_delivered,
                                         reattempt.receivedBy, reattempt.deliveryProofReference
                                     ), 11f, SUCCESS
+                                ), spaced())
+                            }
+                            if (reattempt.attemptHistoryTruncated || reattempt.trackingHistoryTruncated) {
+                                content.addView(text(
+                                    context.getString(
+                                        R.string.own_order_detail_reattempt_item_history_truncated,
+                                        reattempt.attemptTotalCount,
+                                        reattempt.trackingEventTotalCount
+                                    ), 10f, MUTED
                                 ), spaced())
                             }
                             reattempt.trackingEvents.forEach { event ->
