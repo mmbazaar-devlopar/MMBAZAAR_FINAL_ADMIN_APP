@@ -310,7 +310,16 @@ begin
      'updated_at',a.updated_at,'approved_at',a.approved_at,
      'media_file_name',ma.file_name,'media_mime_type',ma.mime_type,'media_byte_size',ma.byte_size,
      'media_sha256',ma.sha256,'media_scan_status',ma.scan_status,'media_product_id',ma.product_id,
-     'rights_valid',(a.usage_rights<>'unknown' and (a.rights_expires_at is null or a.rights_expires_at>=current_date)),
+     'media_active',pm.is_active,
+     'media_rights_current',(a.media_asset_id is null or (ma.scan_status='clean' and ma.archived_at is null
+       and pm.is_active and pm.usage_rights=a.usage_rights
+       and coalesce(pm.rights_reference,'')=coalesce(a.rights_reference,'')
+       and pm.rights_expires_at is not distinct from a.rights_expires_at)),
+     'rights_valid',(a.usage_rights<>'unknown' and (a.rights_expires_at is null or a.rights_expires_at>=current_date)
+       and (a.media_asset_id is null or (ma.scan_status='clean' and ma.archived_at is null
+         and pm.is_active and pm.usage_rights=a.usage_rights
+         and coalesce(pm.rights_reference,'')=coalesce(a.rights_reference,'')
+         and pm.rights_expires_at is not distinct from a.rights_expires_at))),
      'events',coalesce((select jsonb_agg(jsonb_build_object(
        'event_type',e.event_type,'from_status',e.from_status,'to_status',e.to_status,
        'version',e.version,'reason',e.reason,'actor_id',e.actor_id,'created_at',e.created_at,
@@ -320,7 +329,12 @@ begin
          order by e.created_at desc,e.id desc limit 20) e),'[]'::jsonb),
      'event_total_count',(select count(*)::integer from own_business.marketing_creative_events e where e.creative_id=a.id),
      'event_history_truncated',(select count(*)>20 from own_business.marketing_creative_events e where e.creative_id=a.id)
-   ) order by a.created_at desc,a.id),'[]'::jsonb)
+   ) order by a.created_at desc,a.id)
+   from own_business.marketing_creative_assets a
+   left join public.own_product_media_assets ma on ma.id=a.media_asset_id
+   left join public.own_product_media pm on pm.id=ma.media_id and pm.product_id=ma.product_id
+   where a.campaign_id=c.id
+ ),'[]'::jsonb)
  ) into v_result
  from own_business.marketing_campaigns c
  where c.id=p_campaign_id;
