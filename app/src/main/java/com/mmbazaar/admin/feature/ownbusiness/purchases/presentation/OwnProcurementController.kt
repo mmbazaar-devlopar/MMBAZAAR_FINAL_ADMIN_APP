@@ -148,6 +148,11 @@ class OwnProcurementController(
 
     fun createRfq(input: OwnProcurementRfqDraft) = mutate("RFQ তৈরি হয়েছে।") {
         require(input.vendorIds.isNotEmpty()) { "কমপক্ষে একজন vendor নির্বাচন করুন।" }
+        require(input.vendorIds.size == input.vendorIds.distinct().size) { "একই vendor একাধিকবার নির্বাচন করা যাবে না।" }
+        val currentVendors = mutableState.value.vendors.associateBy { it.id }
+        require(input.vendorIds.all { id -> currentVendors[id]?.status == "active" }) {
+            "শুধু Active vendor দিয়ে নতুন RFQ তৈরি করা যাবে। Vendor তালিকা refresh করুন।"
+        }
         repository.createRfq(input)
     }
 
