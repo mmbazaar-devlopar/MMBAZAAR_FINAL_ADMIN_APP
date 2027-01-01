@@ -266,6 +266,9 @@ class SupabaseOwnInventoryRepository(
         const val OWN_INVENTORY_MOVEMENTS_RPC_PATH = "/rest/v1/rpc/admin_get_own_inventory_movements"
         const val OWN_INVENTORY_PRODUCT_VARIANTS_RPC_PATH = "/rest/v1/rpc/admin_get_own_inventory_product_variant_refs"
         const val OWN_INVENTORY_EXPORT_MOVEMENTS_RPC_PATH = "/rest/v1/rpc/admin_export_own_inventory_movements"
+        const val OWN_INVENTORY_RECONCILIATION_RPC_PATH = "/rest/v1/rpc/admin_get_own_inventory_reconciliation"
+        const val OWN_INVENTORY_MOVEMENTS_FILTERED_RPC_PATH = OWN_INVENTORY_MOVEMENTS_RPC_PATH
+        const val OWN_INVENTORY_EXPORT_FILTERED_RPC_PATH = OWN_INVENTORY_EXPORT_MOVEMENTS_RPC_PATH
         const val PAGE_SIZE = 500
         const val ADJUST_STOCK_RPC = "/rest/v1/rpc/admin_adjust_own_product_stock"
     }

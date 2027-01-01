@@ -169,6 +169,7 @@ class OwnProductPimController(
                 val importJobs = repository.fetchPimImportJobs(categoryId, 50)
                 val activeImportJob = importJobs.firstOrNull { it.status in setOf("previewed", "applying") }
                 val activeImportRows = activeImportJob?.let { repository.fetchPimImportJobRows(it.id) }.orEmpty()
+                val activeImportEvents = activeImportJob?.let { repository.fetchPimImportJobEvents(it.id) }.orEmpty()
                 mutableState.value = mutableState.value.copy(
                     selectedTemplateCategoryId = categoryId,
                     templateDefinitions = definitions,

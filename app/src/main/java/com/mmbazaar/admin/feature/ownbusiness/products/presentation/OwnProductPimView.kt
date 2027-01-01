@@ -653,8 +653,8 @@ class OwnProductPimView(
                             "row", job.id, job.status, job.mappingSnapshot.toString(),
                             row.rowNumber.toString(), row.productId.orEmpty(), row.status,
                             row.identityStatus.orEmpty(), row.identityMatchType.orEmpty(),
-                            row.identityCandidateProductIds.joinToString("|"), row.beforeValuesJson,
-                            row.afterValuesJson, row.compensationStatus, row.compensatedAt.orEmpty(),
+                            row.identityCandidateProductIds.joinToString("|"), "",
+                            "", row.compensationStatus, row.compensatedAt.orEmpty(),
                             "", "", row.errors.joinToString(" | ")
                         )
                     }
@@ -948,7 +948,7 @@ class OwnProductPimView(
     }
 
     private fun csvCell(value: String): String =
-        """ + value.replace(""", """") + """
+        "\"" + value.replace("\"", "\"\"") + "\""
 
     private fun field(hintText: String) = EditText(context).apply {
         hint = hintText

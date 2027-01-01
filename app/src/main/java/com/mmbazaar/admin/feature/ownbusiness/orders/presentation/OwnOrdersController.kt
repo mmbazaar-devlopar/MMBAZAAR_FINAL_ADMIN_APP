@@ -140,6 +140,7 @@ class OwnOrdersController(
 ) {
     private val mutableState = MutableStateFlow(OwnOrdersState())
     private var searchJob: Job? = null
+    private var nextDeliveryExceptionOffset = 0
     val state: StateFlow<OwnOrdersState> = mutableState.asStateFlow()
 
     fun load() {

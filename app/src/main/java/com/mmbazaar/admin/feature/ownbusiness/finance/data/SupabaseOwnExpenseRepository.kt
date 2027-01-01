@@ -13,6 +13,7 @@ import com.mmbazaar.admin.feature.ownbusiness.finance.domain.OwnSupplierPayableO
 import com.mmbazaar.admin.feature.ownbusiness.finance.domain.OwnExpenseRepository
 import com.mmbazaar.admin.feature.ownbusiness.finance.domain.OwnExpenseLifecycleRepository
 import com.mmbazaar.admin.feature.ownbusiness.finance.domain.OwnExpenseLifecycleDetail
+import com.mmbazaar.admin.feature.ownbusiness.finance.domain.OwnExpenseJournalOutcomeUnknownException
 import com.mmbazaar.admin.feature.ownbusiness.finance.domain.OwnExpenseLifecycleEvent
 import com.mmbazaar.admin.feature.ownbusiness.finance.domain.OwnExpenseJournalSummary
 import com.mmbazaar.admin.feature.ownbusiness.finance.domain.OwnCollectionOutcomeUnknownException
