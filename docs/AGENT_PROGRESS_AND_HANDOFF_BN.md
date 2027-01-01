@@ -6915,3 +6915,27 @@ Build/test/compile/lint/audit/check/verification/runtime execution নিষি�
   - Handoff update: recorded by this commit.
 - **Known limitations:** The payment-entry UI and controller command are written but not built or exercised. No build, compile, test, lint, migration execution, database query, audit, check, verification, CI/workflow or runtime operation was performed, as required by PROJECT_GUIDE.md CODE ONLY policy. Payment-event reconciliation remains the UI gate; the RPC remains the final authorization and concurrency boundary.
 - **Next single task:** Inspect the payable detail projection and existing payment-event history for whether each event's request UUID and actor/reason evidence are fully visible to Finance, then expose only missing audit metadata without changing append-only payment semantics.
+
+
+## 230. Own Supplier Payable payment event request-ID visibility
+
+- **Updated at:** 2027-01-01 06:11 +06:00 (Asia/Dhaka)
+- **Status:** CODE_WRITTEN_NOT_TESTED
+- **Phase/Epic:** Phase B — Own Business / Procurement / Supplier Payable Audit Traceability.
+- **Inspected source:** The payable-detail RPC projection already returns each event's `request_id`, `actor_id`, `reason`, channel and external reference; the repository mapper already populated all of these fields. The detail UI displayed actor/reason/channel/reference but omitted the idempotency request UUID.
+- **Implemented in this batch:**
+  - Added the event request UUID to the existing payable event history card, making a payment record traceable to its idempotent submission key.
+  - Preserved existing actor, reason, channel, internal reference and external transaction reference display.
+  - Added localized resource labels. No schema, RPC, repository contract or payment mutation behavior changed.
+- **Changed files:**
+  - `app/src/main/java/com/mmbazaar/admin/feature/ownbusiness/purchases/presentation/OwnProcurementView.kt`
+  - `app/src/main/res/values/strings.xml`
+  - `app/src/main/res/values-bn/strings.xml`
+  - `docs/AGENT_PROGRESS_AND_HANDOFF_BN.md`
+- **Commit SHAs:**
+  - Event request-ID visibility: `168c42040026dc1f1b74e24dd6e880c310b5572e`
+  - English resource: `ef4eccdf564cc8045a3baa79493566971dddc5d8`
+  - Bengali resource: `d0f877e1afd689b2978679fbd6fed0b347de1706`
+  - Handoff update: recorded by this commit.
+- **Known limitations:** Code is not built or exercised. No build, compile, test, lint, migration execution, database query, audit, check, verification, CI/workflow or runtime operation was performed, as required by PROJECT_GUIDE.md CODE ONLY policy.
+- **Next single task:** Inspect the payable detail RPC's event ordering and pagination contract; if it truncates the immutable payment history, add a bounded, deterministic cursor-based history read without weakening the existing reconciliation summary.
