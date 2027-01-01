@@ -1284,8 +1284,26 @@ class OwnBusinessWorkspaceActivity : ScopedPreferencesActivity() {
                 ) = ordersController.recordCustomerReturnQc(returnId, items)
                 override fun loadRefundEligibility(orderId: String) =
                     ordersController.loadRefundEligibility(orderId)
+                override fun requestCustomerRefundApproval(
+                    orderId: String,
+                    returnId: String,
+                    collectionId: String,
+                    amount: java.math.BigDecimal,
+                    paymentChannel: String,
+                    method: String,
+                    reason: String
+                ) = ordersController.requestCustomerRefundApproval(
+                    orderId, returnId, collectionId, amount, paymentChannel, method, reason
+                )
+                override fun decideCustomerRefundApproval(
+                    orderId: String,
+                    approval: com.mmbazaar.admin.feature.ownbusiness.orders.domain.OwnCustomerRefundApproval,
+                    decision: String,
+                    reason: String
+                ) = ordersController.decideCustomerRefundApproval(orderId, approval, decision, reason)
                 override fun recordCustomerRefund(
                     orderId: String,
+                    approvalRequestId: String,
                     returnId: String,
                     collectionId: String,
                     amount: java.math.BigDecimal,
@@ -1294,7 +1312,8 @@ class OwnBusinessWorkspaceActivity : ScopedPreferencesActivity() {
                     transactionReference: String,
                     reason: String
                 ) = ordersController.recordCustomerRefund(
-                    orderId, returnId, collectionId, amount, paymentChannel, method, transactionReference, reason
+                    orderId, approvalRequestId, returnId, collectionId, amount,
+                    paymentChannel, method, transactionReference, reason
                 )
                 override fun recordCustomerCollection(
                     orderId: String, amount: String, paymentChannel: String, method: String,
