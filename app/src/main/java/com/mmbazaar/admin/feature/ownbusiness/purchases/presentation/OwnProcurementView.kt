@@ -41,6 +41,7 @@ class OwnProcurementView(
         fun recordInvoiceVariance(id: String, reason: String)
         fun openPayable(id: String)
         fun recordPayablePayment(input: OwnSupplierPayablePaymentInput)
+        fun loadMorePayableEvents()
         fun backToPurchases()
     }
 
@@ -366,10 +367,12 @@ class OwnProcurementView(
                 12f, DANGER, true
             ), spaced())
             panel.addView(label(context.getString(R.string.own_procurement_ui_payable_event_history), 14f, INK, true), spaced())
-            if (detail.events.isEmpty()) {
+            if (state.payableEventsLoading && state.payableEvents.isEmpty()) {
+                panel.addView(label(context.getString(R.string.own_procurement_ui_payable_events_loading), 12f, MUTED))
+            } else if (state.payableEvents.isEmpty()) {
                 panel.addView(label(context.getString(R.string.own_procurement_ui_payable_no_events), 12f, MUTED))
             } else {
-                detail.events.forEach { event ->
+                state.payableEvents.forEach { event ->
                     panel.addView(label(
                         context.getString(
                             R.string.own_procurement_ui_payable_event,
@@ -397,6 +400,14 @@ class OwnProcurementView(
                         context.getString(R.string.own_procurement_ui_payable_event_request_id, event.requestId), 10f, MUTED
                     ))
                 }
+            }
+            if (state.payableEventsHasMore) {
+                panel.addView(button(context.getString(R.string.own_procurement_ui_payable_events_load_more)) {
+                    actions.loadMorePayableEvents()
+                }, spaced())
+            }
+            if (state.payableEventsLoading && state.payableEvents.isNotEmpty()) {
+                panel.addView(label(context.getString(R.string.own_procurement_ui_payable_events_loading), 11f, MUTED), spaced())
             }
             details.addView(panel, spaced())
         }
