@@ -2365,4 +2365,5 @@ Actor: %4$s</string>
     <string name="own_procurement_ui_payable_payment_reason">Finance reason</string>
     <string name="own_procurement_ui_payable_payment_record">Record payment</string>
 
+    <string name="own_procurement_ui_payable_event_request_id">Request ID: %1$s</string>
 </resources>
