@@ -23,6 +23,7 @@ create table if not exists own_business.support_notification_outbox (
  attempts integer not null default 0 check(attempts between 0 and 5),
  max_attempts integer not null default 5 check(max_attempts=5),
  next_attempt_at timestamptz not null default now(),
+ lease_expires_at timestamptz,
  provider_reference text not null default '',
  last_error_code text not null default '',
  created_at timestamptz not null default now(),
@@ -196,7 +197,7 @@ begin
    raise exception 'Only retryable failed notifications can be manually retried' using errcode='55000';
  end if;
  update own_business.support_notification_outbox set status='queued',next_attempt_at=now(),
-   last_error_code='',updated_at=now() where id=p_outbox_id;
+   lease_expires_at=null,last_error_code='',updated_at=now() where id=p_outbox_id;
  insert into own_business.support_notification_events(outbox_id,event_type,actor_id,reason,payload)
  values(p_outbox_id,'manual_retry',auth.uid(),left(p_reason,1000),
    jsonb_build_object('attempts',v_row.attempts,'previous_status',v_row.status));
@@ -212,6 +213,15 @@ declare v_rows jsonb;
 begin
  if auth.role()<>'service_role' then raise exception 'Notification worker service role required' using errcode='42501'; end if;
  if p_limit not between 1 and 100 then raise exception 'Invalid notification worker batch size' using errcode='22023'; end if;
+ with expired as (
+   update own_business.support_notification_outbox o
+   set status='dead_letter',last_error_code='worker_lease_expired',updated_at=now()
+   where o.status='sending' and o.lease_expires_at<=now() and o.attempts>=o.max_attempts
+   returning o.id
+ )
+ insert into own_business.support_notification_events(outbox_id,event_type,reason,payload)
+ select id,'dead_letter','Worker lease expired after maximum delivery attempts.',
+   jsonb_build_object('error_code','worker_lease_expired') from expired;
  with revoked as (
    update own_business.support_notification_outbox o
    set status='dead_letter',last_error_code='consent_revoked',updated_at=now()
@@ -229,12 +239,15 @@ begin
    jsonb_build_object('error_code','consent_revoked') from revoked;
  with due as (
    select o.id from own_business.support_notification_outbox o
-   where o.status in ('queued','failed') and o.next_attempt_at<=now() and o.attempts<o.max_attempts
+   where (
+     (o.status in ('queued','failed') and o.next_attempt_at<=now())
+     or (o.status='sending' and o.lease_expires_at<=now())
+   ) and o.attempts<o.max_attempts
    order by o.next_attempt_at,o.created_at,o.id
    for update skip locked limit p_limit
  ), claimed as (
    update own_business.support_notification_outbox o set
-     status='sending',attempts=o.attempts+1,updated_at=now()
+     status='sending',attempts=o.attempts+1,lease_expires_at=now()+interval '10 minutes',updated_at=now()
    from due where o.id=due.id
    returning o.*
  )
@@ -276,7 +289,7 @@ begin
  update own_business.support_notification_outbox set status=v_status,
    provider_reference=case when p_success then btrim(p_provider_reference) else provider_reference end,
    last_error_code=case when p_success then '' else btrim(p_error_code) end,
-   next_attempt_at=v_next,updated_at=now() where id=p_outbox_id;
+   next_attempt_at=v_next,lease_expires_at=null,updated_at=now() where id=p_outbox_id;
  insert into own_business.support_notification_events(outbox_id,event_type,reason,payload)
  values(p_outbox_id,
    case when p_success then 'sent' when v_status='dead_letter' then 'dead_letter' else 'failed' end,
