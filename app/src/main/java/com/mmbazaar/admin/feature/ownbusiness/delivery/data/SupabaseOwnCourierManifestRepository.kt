@@ -48,7 +48,7 @@ class SupabaseOwnCourierManifestRepository(
     override suspend fun loadManifests(): List<OwnCourierManifest> {
         val payload = execute("/rest/v1/rpc/admin_list_own_courier_manifests", JSONObject())
         val rows = payload.optJSONArray("manifests") ?: JSONArray()
-        return buildList {
+        val standardManifests = buildList {
             for (index in 0 until rows.length()) {
                 val row = rows.optJSONObject(index) ?: continue
                 val id = row.optString("manifest_id").trim()
@@ -92,6 +92,57 @@ class SupabaseOwnCourierManifestRepository(
                 )
             }
         }
+        val reattemptPayload = execute("/rest/v1/rpc/admin_list_own_package_rto_reattempt_manifests", JSONObject())
+        val reattemptRows = reattemptPayload.optJSONArray("manifests") ?: JSONArray()
+        val reattemptManifests = buildList {
+            for (index in 0 until reattemptRows.length()) {
+                val row = reattemptRows.optJSONObject(index) ?: continue
+                val id = row.optString("manifest_id").trim()
+                if (id.isBlank()) continue
+                val courier = row.optJSONObject("courier_snapshot") ?: JSONObject()
+                val packageRows = row.optJSONArray("package_reattempts") ?: JSONArray()
+                val packageReattempts = buildList {
+                    for (packageIndex in 0 until packageRows.length()) {
+                        val item = packageRows.optJSONObject(packageIndex) ?: continue
+                        val reattemptId = item.optString("reattempt_id").trim()
+                        if (reattemptId.isBlank()) continue
+                        add(
+                            OwnCourierManifestPackageReattempt(
+                                reattemptId = reattemptId,
+                                packageId = item.optString("package_id"),
+                                shipmentId = item.optString("shipment_id"),
+                                orderId = item.optString("order_id"),
+                                packageNumber = item.optInt("package_number"),
+                                reattemptNumber = item.optInt("reattempt_number"),
+                                trackingReference = item.optString("tracking_reference"),
+                                status = item.optString("status"),
+                                packageContentsSnapshot = item.optJSONArray("package_contents_snapshot")?.toString().orEmpty(),
+                                destinationSnapshot = item.optJSONObject("destination_snapshot")?.toString().orEmpty()
+                            )
+                        )
+                    }
+                }
+                add(
+                    OwnCourierManifest(
+                        id = id,
+                        code = row.optString("manifest_code"),
+                        courierId = row.optString("courier_id"),
+                        courierName = courier.optString("name"),
+                        courierCode = courier.optString("courier_code"),
+                        routeCode = row.optString("route_code"),
+                        pickupScheduledAt = row.optString("pickup_scheduled_at"),
+                        status = row.optString("status"),
+                        notes = row.optString("notes"),
+                        version = row.optLong("version"),
+                        pickupConfirmedAt = row.optString("pickup_confirmed_at").takeIf { it != "null" }.orEmpty(),
+                        pickupConfirmationReference = row.optString("pickup_confirmation_reference").takeIf { it != "null" }.orEmpty(),
+                        items = emptyList(),
+                        packageReattempts = packageReattempts
+                    )
+                )
+            }
+        }
+        return standardManifests + reattemptManifests
     }
 
     override suspend fun createManifest(
