@@ -46,9 +46,17 @@ data class OwnSupportTicketMessage(
     val id: String, val visibility: String, val body: String,
     val deliveryStatus: String, val createdAt: String
 )
+data class OwnSupportTicketCallAttempt(
+    val id: String, val outcome: String, val contactChannel: String,
+    val durationSeconds: Int, val followUpAt: String, val note: String,
+    val actorId: String, val attemptedAt: String
+)
 data class OwnSupportTicketDetail(
     val ticket: OwnSupportTicket, val events: List<OwnSupportTicketEvent>,
-    val messages: List<OwnSupportTicketMessage> = emptyList(), val slaState: String = "not_configured"
+    val messages: List<OwnSupportTicketMessage> = emptyList(), val slaState: String = "not_configured",
+    val callAttempts: List<OwnSupportTicketCallAttempt> = emptyList(),
+    val callAttemptsTotalCount: Int = callAttempts.size,
+    val callAttemptsTruncated: Boolean = false
 )
 data class OwnCustomerPrivacyRequest(
     val id: String, val requestNumber: String, val customerKey: String,
@@ -70,6 +78,9 @@ interface OwnCustomerRepository {
     suspend fun createSupportTicket(customerKey: String, category: String, priority: String, subject: String, description: String, orderId: String, slaTargetAt: String?): String
     suspend fun updateSupportTicket(id: String, status: String, assignedTo: String?, slaTargetAt: String?, reason: String)
     suspend fun fetchSupportTicketDetail(id: String): OwnSupportTicketDetail
+    suspend fun recordSupportTicketCallAttempt(
+        ticketId: String, outcome: String, durationSeconds: Int, followUpAt: String?, note: String
+    )
     suspend fun escalateSupportTicket(id: String, reason: String)
     suspend fun addSupportTicketMessage(id: String, visibility: String, body: String, templateId: String?): String
     suspend fun createResponseTemplate(code: String, title: String, category: String, locale: String, body: String): String
