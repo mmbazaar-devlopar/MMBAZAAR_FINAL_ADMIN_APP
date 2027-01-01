@@ -8782,3 +8782,46 @@ Build/test/compile/lint/audit/check/verification/runtime execution নিষি�
 - **Known limitations:** Package metadata registration is complete, but package-specific delivery attempts, proof-of-delivery, partial delivery/RTO aggregation and package-level tracking webhook association remain the next implementation slice. Existing order-level delivery attempt workflow remains authoritative until that slice is completed.
 - **Blockers / approvals:** None for package identity and manifest snapshot registration. No build, compile, test, lint, audit, check, verification, migration execution, database query, CI/workflow, APK build or runtime operation was performed.
 - **Next single task:** Implement package-level tracking event association, delivery attempts and proof-of-delivery, then derive partial-delivery/return status at the shipment/order level without repeating stock consumption, revenue recognition or customer collection.
+
+
+## 283. Package-associated courier tracking events
+
+- **Updated at:** 2027-01-01 (Asia/Dhaka)
+- **Status:** CODE_WRITTEN_NOT_TESTED
+- **Phase/Epic:** Phase B — Own Business only / Delivery & Courier / Multi-package tracking evidence.
+- **Blueprint alignment:** Implements Master Blueprint §13.38. Package tracking events retain the exact package identity and remain informational evidence; they do not independently mark a package delivered or returned.
+- **Implemented:**
+  - Added nullable package identity to the append-only shipment tracking event ledger.
+  - Added a service-role-only verified webhook RPC that resolves courier code plus exact package tracking reference and stores package ID with the provider event.
+  - Updated the HMAC-verifying courier Edge Function to call the package-aware ingestion RPC. Existing signature, timestamp, size and provider-event deduplication boundaries remain.
+  - Added an operator package-tracking RPC with package optimistic-version checks and idempotent request UUID.
+  - Added read-only package-associated tracking event listing with package number and label.
+  - Added Kotlin package identity fields to tracking events, package-aware repository mapping, controller action and per-package tracking event UI.
+  - Tracking events do not mutate package or order status; delivery proof remains a separate controlled operation.
+- **Changed files:**
+  - `supabase/migrations/20270101680000_own_package_tracking_events.sql`
+  - `supabase/functions/own-courier-tracking-webhook/index.ts`
+  - `app/src/main/java/com/mmbazaar/admin/feature/ownbusiness/orders/domain/OwnOrderContracts.kt`
+  - `app/src/main/java/com/mmbazaar/admin/feature/ownbusiness/orders/data/SupabaseOwnOrderRepository.kt`
+  - `app/src/main/java/com/mmbazaar/admin/feature/ownbusiness/orders/presentation/OwnOrdersController.kt`
+  - `app/src/main/java/com/mmbazaar/admin/feature/ownbusiness/orders/presentation/OwnOrderDetailView.kt`
+  - `app/src/main/java/com/mmbazaar/admin/OwnBusinessWorkspaceActivity.kt`
+  - `app/src/main/res/values/strings.xml`
+  - `app/src/main/res/values-bn/strings.xml`
+  - `docs/MM_BAZAAR_MASTER_BLUEPRINT_BN.md`
+  - `docs/AGENT_PROGRESS_AND_HANDOFF_BN.md`
+- **Commit SHAs:**
+  - Package tracking schema/RPCs: `04f24a1170ae2629c4019e232b15b7a173ba7ad4`
+  - Verified webhook routing: `32a6f7921a3b555d70e03ec35fe58bb4ca818ad2`
+  - Tracking event model: `32a2da1159143ca421a8b2e0c2fc4dd94b314c71`
+  - Package tracking repository: `06d0a325abefb380d6e4cb699d995a8bccfdd2c6` and `a18092d0cf1cefe57928844cf9d8a6240e23d5c8`
+  - Package tracking controller: `d2734fab5cb822563fb1291946d0fb48cc41a11f`
+  - Per-package tracking UI: `f7722be3b0ae64dca9760675a1b7db522bc257e8`
+  - Workspace action wiring: `17805494bb00404f935b85e785233d39e34e6457`
+  - English resources: `730d498c8b0c04e8b75ea6d562a8ce034df4c4da`
+  - Bengali resources: `1ed154a428c8e42e5982db27e03305237c8658ca`
+  - Master Blueprint: `855abde05b8b520f45cd94ea48bd02ff9b05bb1c`
+  - Progress/handoff: recorded by this update.
+- **Known limitations:** Package-level tracking is evidence-only. Package-specific delivery attempts, proof-of-delivery, partial delivered/RTO aggregation and order-level lifecycle reconciliation are not implemented in this batch.
+- **Blockers / approvals:** None for package tracking evidence. No build, compile, test, lint, audit, check, verification, migration execution, database query, CI/workflow, APK build or runtime operation was performed.
+- **Next single task:** Implement package-level delivery attempts and proof-of-delivery with optimistic package versions. Aggregate the order to Delivered only when all packages are delivered; keep partial package outcomes explicit and prevent duplicate stock consumption or duplicate revenue/collection posting.
