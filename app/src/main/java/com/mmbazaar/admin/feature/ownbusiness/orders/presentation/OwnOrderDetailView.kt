@@ -1084,7 +1084,12 @@ class OwnOrderDetailView(
                 .flatMap { it.items }
                 .filter { it.orderItemId == item.orderItemId }
                 .sumOf { it.returnedQuantity }
-            val remaining = (item.quantity - previouslyReturned).coerceAtLeast(0)
+            val reservedForLogistics = detail.customerReturns.logisticsRequests
+                .filter { it.status !in setOf("received", "cancelled") }
+                .flatMap { it.items }
+                .filter { it.orderItemId == item.orderItemId }
+                .sumOf { it.quantity }
+            val remaining = (item.quantity - previouslyReturned - reservedForLogistics).coerceAtLeast(0)
             val quantity = EditText(context).apply {
                 hint = context.getString(R.string.own_order_detail_return_item_quantity_hint, item.productTitle, remaining)
                 inputType = android.text.InputType.TYPE_CLASS_NUMBER
