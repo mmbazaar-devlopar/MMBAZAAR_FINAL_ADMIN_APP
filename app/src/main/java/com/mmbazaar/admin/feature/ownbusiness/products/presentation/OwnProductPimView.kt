@@ -1,5 +1,6 @@
 package com.mmbazaar.admin.feature.ownbusiness.products.presentation
 
+import android.app.AlertDialog
 import android.content.Context
 import android.graphics.Color
 import android.graphics.Typeface
@@ -23,7 +24,8 @@ import com.mmbazaar.admin.feature.ownbusiness.products.domain.OwnProductAttribut
 class OwnProductPimView(
     context: Context,
     private val productTitle: String,
-    private val actions: Actions
+    private val actions: Actions,
+    private val canReviewRights: Boolean = false
 ) : ScrollView(context) {
     interface Actions {
         fun onBack()
@@ -55,6 +57,7 @@ class OwnProductPimView(
         fun onPreviewOwnProductMerge(sourceProductId: String, targetProductId: String)
         fun onMergeOwnProducts(sourceProductId: String, targetProductId: String, reason: String)
         fun onSaveMedia(value: OwnProductMedia)
+        fun onReviewMediaRights(mediaId: String, expectedVersion: Int, action: String, reason: String)
         fun onUploadAsset(mediaId: String)
         fun onOpenAsset(assetId: String)
     }
@@ -819,6 +822,31 @@ class OwnProductPimView(
             card.addView(label("${media.mediaType.uppercase()} • ${media.sourceName}", 14f, AdminDesignTokens.light.textPrimary, true))
             card.addView(label(media.sourceUrl, 12f, AdminDesignTokens.light.textSecondary))
             card.addView(label("Rights: ${media.usageRights} • Ref: ${media.rightsReference ?: "N/A"} • ${if (media.active) "Active" else "Archived"}", 12f, AdminDesignTokens.light.textSecondary))
+            val rightsStatusColor = when (media.rightsReviewStatus) {
+                "approved" -> AdminDesignTokens.Status.success
+                "rejected" -> AdminDesignTokens.Status.error
+                else -> AdminDesignTokens.light.textSecondary
+            }
+            card.addView(label(
+                "Creative / rights approval: ${media.rightsReviewStatus.uppercase()} • review v${media.rightsReviewVersion}" +
+                    (media.rightsReviewedAt?.let { " • ${it.replace("T", " ").take(19)}" } ?: ""),
+                12f, rightsStatusColor, true
+            ), spaced())
+            if (media.rightsReviewReason.isNotBlank()) {
+                card.addView(label("Review note: ${media.rightsReviewReason}", 12f, AdminDesignTokens.light.textSecondary), spaced())
+            }
+            if (media.rightsReviewStatus in setOf("draft", "rejected")) {
+                card.addView(button("Creative asset ও rights review-এ জমা দিন") {
+                    askRightsReviewReason("Review submission reason", media, "submit")
+                }, spaced())
+            } else if (media.rightsReviewStatus == "submitted" && canReviewRights) {
+                card.addView(button("Approve creative asset & rights") {
+                    askRightsReviewReason("Approval reason", media, "approve")
+                }, spaced())
+                card.addView(button("Reject creative asset & rights") {
+                    askRightsReviewReason("Rejection reason", media, "reject")
+                }, spaced())
+            }
             if (media.altText.isNotBlank()) card.addView(label("Alt: ${media.altText}", 12f, AdminDesignTokens.light.textTertiary))
             val linkedAssets = snapshot.assets.filter { it.mediaId == media.id }
             if (linkedAssets.isEmpty()) {
@@ -948,6 +976,24 @@ class OwnProductPimView(
             status.text = failure.message ?: "Media তথ্য সঠিক নয়।"
             status.setTextColor(AdminDesignTokens.Status.error)
         }
+    }
+
+    private fun askRightsReviewReason(title: String, media: OwnProductMedia, action: String) {
+        val reasonInput = field("Reason (4–500 characters)").apply { minLines = 2 }
+        AlertDialog.Builder(context)
+            .setTitle(title)
+            .setView(reasonInput)
+            .setPositiveButton("Continue") { _, _ ->
+                val reason = reasonInput.text.toString().trim()
+                if (reason.length !in 4..500) {
+                    status.text = "Review reason ৪–৫০০ অক্ষরের মধ্যে হতে হবে।"
+                    status.setTextColor(AdminDesignTokens.Status.error)
+                } else {
+                    actions.onReviewMediaRights(media.id, media.rightsReviewVersion, action, reason)
+                }
+            }
+            .setNegativeButton("Cancel", null)
+            .show()
     }
 
     private fun csvCell(value: String): String =
