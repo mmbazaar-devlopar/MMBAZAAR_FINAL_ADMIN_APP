@@ -816,6 +816,40 @@ data class OwnOrderDestinationEvent(
     val createdAt: String
 )
 
+data class OwnOrderAttributionTouch(
+    val id: String,
+    val campaignId: String,
+    val channel: String,
+    val source: String,
+    val medium: String,
+    val utmSource: String,
+    val utmMedium: String,
+    val utmCampaign: String,
+    val utmTerm: String,
+    val utmContent: String,
+    val landingPageUrl: String,
+    val evidenceReference: String,
+    val attributionMethod: String,
+    val reason: String,
+    val capturedBy: String,
+    val capturedAt: String
+)
+
+data class OwnOrderAttributionTouchDraft(
+    val campaignId: String?,
+    val channel: String,
+    val source: String,
+    val medium: String,
+    val utmSource: String,
+    val utmMedium: String,
+    val utmCampaign: String,
+    val utmTerm: String,
+    val utmContent: String,
+    val landingPageUrl: String,
+    val evidenceReference: String,
+    val reason: String
+)
+
 data class OwnOrderDetail(
     val orderId: String,
     val customerName: String,
@@ -846,7 +880,10 @@ data class OwnOrderDetail(
     val shipment: OwnOrderShipmentSnapshot,
     val cancellation: OwnOrderCancellationSnapshot,
     val stockRecovery: OwnOrderStockRecoverySnapshot,
-    val customerReturns: OwnCustomerReturnSnapshot
+    val customerReturns: OwnCustomerReturnSnapshot,
+    val attributionTouches: List<OwnOrderAttributionTouch> = emptyList(),
+    val attributionTouchCount: Int = attributionTouches.size,
+    val attributionHistoryTruncated: Boolean = false
 )
 
 data class OwnOrderIntakeLine(
@@ -932,6 +969,12 @@ interface OwnOrderRepository {
 
     suspend fun createManualOrder(request: OwnManualOrderRequest): OwnManualOrderResult {
         throw UnsupportedOperationException("Own manual order intake is unavailable")
+    }
+
+    suspend fun recordOwnOrderAttributionTouch(
+        orderId: String, draft: OwnOrderAttributionTouchDraft
+    ): String {
+        throw UnsupportedOperationException("Own order attribution capture is unavailable")
     }
 
     suspend fun fetchOrderDetail(orderId: String): OwnOrderDetail {
