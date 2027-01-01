@@ -75,6 +75,9 @@ class OwnOrderDetailView(
             orderId: String, claimId: String, amount: java.math.BigDecimal,
             reference: String, reason: String
         )
+        fun updateDeliveryDestination(
+            orderId: String, district: String, area: String, postalCode: String, reason: String
+        )
         fun cancelOrder(orderId: String, reason: String)
         fun receiveStockRecovery(
             orderId: String, source: String, reason: String, evidenceReference: String,
@@ -441,6 +444,13 @@ class OwnOrderDetailView(
                     }.apply { isEnabled = !shipmentBusy }, spaced())
                 }
             }
+        }
+        val destinationLocked = shipment?.courierId?.isNotBlank() == true ||
+            shipment?.status in setOf("dispatched", "delivered", "returned_to_origin")
+        if (!destinationLocked) {
+            content.addView(button(context.getString(R.string.own_order_detail_amend_destination)) {
+                requestDestinationAmendment(detail)
+            }.apply { isEnabled = state.detailLoadingOrderId != orderId }, spaced())
         }
         if (shipment != null && shipment.carrierType == "courier" &&
             shipment.status in setOf("dispatched", "delivered", "returned_to_origin")) {
@@ -1193,6 +1203,40 @@ class OwnOrderDetailView(
                 }
             }
             .show()
+    }
+
+    private fun requestDestinationAmendment(detail: OwnOrderDetail) {
+        val panel = LinearLayout(context).apply {
+            orientation = LinearLayout.VERTICAL
+            setPadding(dp(16), dp(8), dp(16), dp(4))
+        }
+        fun field(hint: Int, value: String) = EditText(context).apply {
+            this.hint = context.getString(hint)
+            setText(value)
+        }
+        val district = field(R.string.own_order_intake_delivery_district, detail.deliveryDistrict)
+        val area = field(R.string.own_order_intake_delivery_area, detail.deliveryArea)
+        val postal = field(R.string.own_order_intake_delivery_postal_code, detail.deliveryPostalCode)
+        val reason = field(R.string.own_order_detail_destination_reason_hint, "")
+        reason.minLines = 2
+        reason.inputType = android.text.InputType.TYPE_CLASS_TEXT or android.text.InputType.TYPE_TEXT_FLAG_MULTI_LINE
+        listOf(district, area, postal, reason).forEach { panel.addView(it) }
+        AlertDialog.Builder(context).setTitle(R.string.own_order_detail_amend_destination)
+            .setMessage(R.string.own_order_detail_destination_amendment_policy)
+            .setView(panel).setNegativeButton(R.string.common_cancel, null)
+            .setPositiveButton(R.string.common_save) { _, _ ->
+                val districtValue = district.text.toString().trim()
+                val areaValue = area.text.toString().trim()
+                val postalValue = postal.text.toString().trim()
+                val reasonValue = reason.text.toString().trim()
+                if (districtValue.length !in 2..100 || areaValue.length > 120 ||
+                    postalValue.length > 20 || reasonValue.length !in 3..1000) {
+                    AlertDialog.Builder(context).setMessage(R.string.own_order_detail_destination_validation)
+                        .setPositiveButton(R.string.common_ok, null).show()
+                } else actions.updateDeliveryDestination(
+                    orderId, districtValue, areaValue, postalValue, reasonValue
+                )
+            }.show()
     }
 
     private fun requestCourierClaim(detail: OwnOrderDetail, state: OwnOrdersState) {
