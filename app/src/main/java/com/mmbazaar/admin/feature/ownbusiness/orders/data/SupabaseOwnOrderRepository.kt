@@ -1440,7 +1440,10 @@ class SupabaseOwnOrderRepository(
             )
         )
         if (reattemptResponse.statusCode !in 200..299) throw SupabaseHttpException(reattemptResponse.statusCode)
-        val reattemptRows = JSONObject(reattemptResponse.body).optJSONArray("reattempts") ?: JSONArray()
+        val reattemptPayload = JSONObject(reattemptResponse.body)
+        val reattemptRows = reattemptPayload.optJSONArray("reattempts") ?: JSONArray()
+        val reattemptHistoryTotalCount = reattemptPayload.optInt("total_count", reattemptRows.length())
+        val reattemptHistoryTruncated = reattemptPayload.optBoolean("has_more", false)
         val reattemptsByPackage = buildMap<String, List<com.mmbazaar.admin.feature.ownbusiness.orders.domain.OwnPackageRtoReattempt>> {
             for (index in 0 until reattemptRows.length()) {
                 val row = reattemptRows.optJSONObject(index) ?: continue
@@ -1505,7 +1508,11 @@ class SupabaseOwnOrderRepository(
                     receivedBy = row.optString("received_by").takeIf { it != "null" }.orEmpty(),
                     returnedAt = row.optString("returned_at").takeIf { it != "null" }.orEmpty(),
                     attempts = attempts,
-                    trackingEvents = trackingEvents
+                    trackingEvents = trackingEvents,
+                    attemptHistoryTruncated = row.optBoolean("attempt_history_truncated", false),
+                    trackingHistoryTruncated = row.optBoolean("tracking_history_truncated", false),
+                    attemptTotalCount = row.optInt("attempt_total_count", attempts.size),
+                    trackingEventTotalCount = row.optInt("tracking_event_total_count", trackingEvents.size)
                 )
                 put(packageId, get(packageId).orEmpty() + item)
             }
@@ -1624,7 +1631,13 @@ class SupabaseOwnOrderRepository(
                 )
             }
         }
-        return snapshot.copy(shipment = shipment, packages = packages, trackingEvents = packageTrackingEvents)
+        return snapshot.copy(
+            shipment = shipment,
+            packages = packages,
+            trackingEvents = packageTrackingEvents,
+            reattemptHistoryTruncated = reattemptHistoryTruncated,
+            reattemptHistoryTotalCount = reattemptHistoryTotalCount
+        )
     }
 
     override suspend fun saveOrderShipment(
