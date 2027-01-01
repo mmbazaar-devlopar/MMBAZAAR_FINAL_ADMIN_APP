@@ -2353,4 +2353,5 @@ Actor: %4$s</string>
     <string name="own_procurement_ui_invoice_three_way_missing_po">Persisted PO line link is unavailable or inconsistent.</string>
     <string name="own_procurement_ui_invoice_three_way_line">%1$s • Invoice qty: %2$d • PO qty: %3$s • Accepted: %4$d • Invoice cost: %5$s • PO cost: %6$s</string>
     <string name="own_procurement_ui_invoice_three_way_receipt">GRN %1$s • Received: %2$d • Accepted: %3$d • Inspection: %4$s</string>
+    <string name="own_procurement_ui_invoice_record_variance">Record variance</string>
 </resources>
