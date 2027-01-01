@@ -346,6 +346,13 @@ class OwnFinanceView(context: Context, private val actions: Actions) : ScrollVie
                 context.getString(R.string.own_finance_ui_settlement_gross_fee_net_actual_variance, money.format(batch.grossAllocatedAmount), money.format(batch.feeAmount), money.format(batch.expectedNetAmount), money.format(batch.actualReceivedAmount), money.format(batch.variance)),
                 12f, MUTED
             ))
+            batch.expectedFeeAmount?.let { expectedFee ->
+                card.addView(label(
+                    context.getString(R.string.own_finance_ui_cod_expected_fee_variance,
+                        money.format(expectedFee), money.format(batch.feeVariance ?: java.math.BigDecimal.ZERO)),
+                    12f, if ((batch.feeVariance ?: java.math.BigDecimal.ZERO).compareTo(java.math.BigDecimal.ZERO) == 0) MUTED else WARNING
+                ), spaced())
+            }
             card.addView(label(batch.reason, 11f, MUTED))
             settlementRows.addView(card, spaced())
         }
