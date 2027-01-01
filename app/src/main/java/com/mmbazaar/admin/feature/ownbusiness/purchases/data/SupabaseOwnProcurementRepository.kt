@@ -245,55 +245,7 @@ class SupabaseOwnProcurementRepository(
                     createdAt = source.optString("created_at")
                 )
         }
-        val receiptRows = row.optJSONArray("receipt_history") ?: JSONArray()
-        val receiptHistory = buildList {
-            for (i in 0 until receiptRows.length()) {
-                val receipt = receiptRows.optJSONObject(i) ?: continue
-                val receiptId = receipt.optString("id").trim()
-                if (receiptId.isBlank()) continue
-                val receiptItems = receipt.optJSONArray("items") ?: JSONArray()
-                val receiptLines = buildList {
-                    for (j in 0 until receiptItems.length()) {
-                        val item = receiptItems.optJSONObject(j) ?: continue
-                        add(OwnPurchaseOrderReceiptLine(
-                            id = item.optString("id"),
-                            purchaseOrderItemId = item.optString("purchase_order_item_id"),
-                            productTitle = item.optString("product_title_snapshot"),
-                            receivedQuantity = item.optInt("received_quantity"),
-                            acceptedQuantity = item.optInt("accepted_quantity"),
-                            rejectedQuantity = item.optInt("rejected_quantity"),
-                            inspectionStatus = item.optString("inspection_status"),
-                            inspectionNote = item.optString("inspection_note"),
-                            inspectedBy = item.optString("inspected_by"),
-                            inspectedAt = item.optString("inspected_at")
-                        ))
-                    }
-                }
-                val auditRows = receipt.optJSONArray("audit_events") ?: JSONArray()
-                val auditEvents = buildList {
-                    for (j in 0 until auditRows.length()) {
-                        val event = auditRows.optJSONObject(j) ?: continue
-                        add(OwnPurchaseOrderReceiptAuditEvent(
-                            action = event.optString("action"),
-                            actorId = event.optString("actor_id"),
-                            occurredAt = event.optString("occurred_at"),
-                            note = event.optString("note")
-                        ))
-                    }
-                }
-                add(OwnPurchaseOrderReceiptHistory(
-                    id = receiptId,
-                    grnNumber = receipt.optString("grn_no"),
-                    status = receipt.optString("status"),
-                    supplierDeliveryReference = receipt.optString("supplier_delivery_ref"),
-                    receivedBy = receipt.optString("received_by"),
-                    receivedAt = receipt.optString("received_at"),
-                    note = receipt.optString("note"),
-                    items = receiptLines,
-                    auditEvents = auditEvents
-                ))
-            }
-        }
+        val receiptHistory = mapReceiptHistory(row.optJSONArray("receipt_history"))
         return OwnPurchaseOrderDetail(
             id = row.optString("id"), purchaseOrderNumber = row.optString("po_no"),
             status = row.optString("status"), vendorId = row.optString("vendor_id"),
@@ -303,6 +255,24 @@ class SupabaseOwnProcurementRepository(
             items = lines, sourceRfqReference = sourceRfq,
             sourceRequisitionReference = sourceRequisition,
             receiptHistory = receiptHistory
+        )
+    }
+
+    override suspend fun fetchPurchaseOrderReceiptHistoryPage(
+        purchaseOrderId: String, beforeReceivedAt: String, beforeReceiptId: String, limit: Int
+    ): OwnPurchaseOrderReceiptHistoryPage {
+        require(purchaseOrderId.isNotBlank() && beforeReceivedAt.isNotBlank() && beforeReceiptId.isNotBlank())
+        val safeLimit = limit.coerceIn(1, 100)
+        val row = JSONObject(callJson(PO_RECEIPT_HISTORY_PAGE_RPC, JSONObject()
+            .put("p_purchase_order_id", purchaseOrderId)
+            .put("p_before_received_at", beforeReceivedAt)
+            .put("p_before_receipt_id", beforeReceiptId)
+            .put("p_limit", safeLimit)))
+        return OwnPurchaseOrderReceiptHistoryPage(
+            receipts = mapReceiptHistory(row.optJSONArray("receipts")),
+            hasMore = row.optBoolean("has_more"),
+            nextReceivedAt = row.optString("next_received_at").takeIf(String::isNotBlank),
+            nextReceiptId = row.optString("next_receipt_id").takeIf(String::isNotBlank)
         )
     }
 
@@ -642,6 +612,58 @@ class SupabaseOwnProcurementRepository(
         )
     }
 
+    private fun mapReceiptHistory(rows: JSONArray?): List<OwnPurchaseOrderReceiptHistory> {
+        if (rows == null) return emptyList()
+        return buildList {
+            for (i in 0 until rows.length()) {
+                val receipt = rows.optJSONObject(i) ?: continue
+                val receiptId = receipt.optString("id").trim()
+                if (receiptId.isBlank()) continue
+                val receiptItems = receipt.optJSONArray("items") ?: JSONArray()
+                val receiptLines = buildList {
+                    for (j in 0 until receiptItems.length()) {
+                        val item = receiptItems.optJSONObject(j) ?: continue
+                        add(OwnPurchaseOrderReceiptLine(
+                            id = item.optString("id"),
+                            purchaseOrderItemId = item.optString("purchase_order_item_id"),
+                            productTitle = item.optString("product_title_snapshot"),
+                            receivedQuantity = item.optInt("received_quantity"),
+                            acceptedQuantity = item.optInt("accepted_quantity"),
+                            rejectedQuantity = item.optInt("rejected_quantity"),
+                            inspectionStatus = item.optString("inspection_status"),
+                            inspectionNote = item.optString("inspection_note"),
+                            inspectedBy = item.optString("inspected_by"),
+                            inspectedAt = item.optString("inspected_at")
+                        ))
+                    }
+                }
+                val auditRows = receipt.optJSONArray("audit_events") ?: JSONArray()
+                val auditEvents = buildList {
+                    for (j in 0 until auditRows.length()) {
+                        val event = auditRows.optJSONObject(j) ?: continue
+                        add(OwnPurchaseOrderReceiptAuditEvent(
+                            action = event.optString("action"),
+                            actorId = event.optString("actor_id"),
+                            occurredAt = event.optString("occurred_at"),
+                            note = event.optString("note")
+                        ))
+                    }
+                }
+                add(OwnPurchaseOrderReceiptHistory(
+                    id = receiptId,
+                    grnNumber = receipt.optString("grn_no"),
+                    status = receipt.optString("status"),
+                    supplierDeliveryReference = receipt.optString("supplier_delivery_ref"),
+                    receivedBy = receipt.optString("received_by"),
+                    receivedAt = receipt.optString("received_at"),
+                    note = receipt.optString("note"),
+                    items = receiptLines,
+                    auditEvents = auditEvents
+                ))
+            }
+        }
+    }
+
     private suspend fun callScalar(path: String, body: JSONObject): String {
         val value = callJson(path, body).trim().trim('"')
         require(value.isNotBlank() && value != "null") { "সার্ভার থেকে বৈধ রেফারেন্স পাওয়া যায়নি।" }
@@ -693,6 +715,7 @@ class SupabaseOwnProcurementRepository(
         const val AWARD_QUOTATION_RPC = "/rest/v1/rpc/admin_award_own_vendor_quotation"
         const val REVIEW_INVOICE_RPC = "/rest/v1/rpc/admin_review_own_supplier_invoice"
         const val PO_DETAIL_RPC = "/rest/v1/rpc/admin_get_own_purchase_order_detail"
+        const val PO_RECEIPT_HISTORY_PAGE_RPC = "/rest/v1/rpc/admin_get_own_purchase_order_receipt_history_page"
         const val GRN_DETAIL_RPC = "/rest/v1/rpc/admin_get_own_goods_receipt_detail"
         const val REQUISITION_DETAIL_RPC = "/rest/v1/rpc/admin_get_own_purchase_requisition_detail"
         const val REQUISITION_TIMELINE_PAGE_RPC = "/rest/v1/rpc/admin_get_own_purchase_requisition_timeline_page"
