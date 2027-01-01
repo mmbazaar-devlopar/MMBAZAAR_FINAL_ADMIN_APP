@@ -207,6 +207,9 @@ class OwnOfferPolicyView(context: Context, private val actions: Actions) : Linea
                     card.addView(button("Archive policy") { askReason("archive") }, params())
                 }
             }
+            if (policy.kind == "referral" && policy.status == "approved" && !state.referralSaving) {
+                card.addView(button("Record evidenced referral attribution") { showReferralAttributionDialog(policy.id) }, params())
+            }
             card.addView(button("Close detail") { actions.clearSelection() }, params())
             detail.addView(card, params())
         }
