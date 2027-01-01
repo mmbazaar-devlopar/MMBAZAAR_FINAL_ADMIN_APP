@@ -7312,3 +7312,23 @@ Build/test/compile/lint/audit/check/verification/runtime execution নিষি�
 - **UI/action traceability:** Own Business → Procurement → Requisition detail → Decision Timeline → Load Older Events. The action loads the next cursor page and appends unique events without mutating procurement state.
 - **Known limitations:** Migration is written but not applied. No build, compile, test, lint, audit, check, verification, migration execution, database query, CI/workflow, or runtime operation was performed, as required by PROJECT_GUIDE.md CODE ONLY policy. Status remains CODE_WRITTEN_NOT_TESTED.
 - **Next single task:** Inspect the Own Procurement audit schema and existing indexes used by requisition/RFQ/PO timeline page filtering; add only missing bounded-query indexes if source schema proves they are absent, without altering audit retention or event semantics.
+
+## 244. Own Procurement requisition timeline audit lookup index
+
+- **Updated at:** 2027-01-01 09:37 +06:00 (Asia/Dhaka)
+- **Status:** CODE_WRITTEN_NOT_TESTED
+- **Phase/Epic:** Phase B — Own Business only / Procurement / Audit-backed Timeline Performance.
+- **Blueprint alignment:** Feature-owned read models, append-only audit evidence, bounded keyset pagination, Own Business data isolation.
+- **Schema-backed index review:** The procurement lifecycle migration already defines `own_procurement_audit_entity_idx` on `(entity_type, entity_id, created_at DESC)`. That index covers the requisition entity lookup and PO audit join lookup. The RFQ timeline branch instead filters by `details->>'requisition_id'` while joining the RFQ using the audit `entity_id`; no matching expression index existed.
+- **Implemented in this batch:**
+  - Added one partial expression B-tree index for RFQ-created audit events keyed by persisted requisition reference, audit timestamp, and the exact textual RFQ event ID ordering used by the timeline cursor.
+  - Included only `entity_id` and `actor_id` as non-key columns for the RFQ join/projection path.
+  - Kept the index partial to `entity_type='rfq' AND action='created'`, avoiding indexing unrelated procurement audit events.
+  - Did not add redundant requisition or PO indexes because their entity lookup paths already have the existing composite audit index.
+  - Did not change audit retention, audit writes, timeline semantics, RPC contracts, or Supplier/Reseller data.
+- **Changed files:**
+  - `supabase/migrations/20270101330000_own_procurement_rfq_timeline_lookup_index.sql`
+  - `docs/AGENT_PROGRESS_AND_HANDOFF_BN.md`
+- **Commit SHAs:** migration `a2d8dc8338a46ecf2137d2ebd443be84d9d44522`; progress/handoff commit recorded by this update.
+- **Known limitations:** Migration is written but not applied. No build, compile, test, lint, audit, check, verification, migration execution, database query, CI/workflow, or runtime operation was performed, as required by `PROJECT_GUIDE.md` CODE ONLY policy. Status remains `CODE_WRITTEN_NOT_TESTED`.
+- **Next single task:** Continue Own Business procurement traceability by inspecting the persisted GRN/PO audit and receipt contracts, then add a bounded, read-only PO-to-GRN receipt history in PO detail using only explicit `goods_receipts.purchase_order_id` references and persisted receipt/inspection audit evidence. Preserve immutable PO snapshots and existing receipt/inspection mutations.
