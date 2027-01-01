@@ -211,13 +211,20 @@ class SupabaseOwnProcurementRepository(
         val lines = buildList {
             for (i in 0 until items.length()) {
                 val item = items.optJSONObject(i) ?: continue
+                val reconciliation = item.optJSONObject("receipt_reconciliation") ?: JSONObject()
                 add(OwnPurchaseOrderLine(
                     id = item.optString("id"), productId = item.optString("product_id"),
                     productTitle = item.optString("product_title_snapshot"),
                     orderedQuantity = item.optInt("ordered_quantity"),
                     receivedQuantity = item.optInt("received_quantity"),
                     outstandingQuantity = item.optInt("outstanding_quantity"),
-                    unitCost = decimal(item, "unit_cost")
+                    unitCost = decimal(item, "unit_cost"),
+                    acceptedQuantityTotal = reconciliation.optInt("accepted_quantity_total"),
+                    rejectedQuantityTotal = reconciliation.optInt("rejected_quantity_total"),
+                    postedQuantityTotal = reconciliation.optInt("posted_quantity_total"),
+                    receiptLineCount = reconciliation.optInt("receipt_line_count"),
+                    missingPostingLineCount = reconciliation.optInt("missing_posting_line_count"),
+                    quantityMismatchLineCount = reconciliation.optInt("quantity_mismatch_line_count")
                 ))
             }
         }
