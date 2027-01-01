@@ -364,3 +364,87 @@ comment on table own_business.order_shipment_packages is
 'Physical package records for an Own order. Package status and delivery proof are independent; package operations never consume stock or rewrite order financial snapshots.';
 comment on table own_business.order_shipment_package_items is
 'Immutable order-line quantity allocation and price snapshot for an Own shipment package. Aggregate allocations cannot exceed ordered quantity.';
+
+
+alter table own_business.order_shipment_package_attempts
+ add column if not exists request_fingerprint text
+ check(request_fingerprint is null or request_fingerprint ~ '^[0-9a-f]{32}$');
+
+create or replace function private.admin_record_own_shipment_package_attempt(
+ p_request_id uuid,p_package_id uuid,p_expected_version bigint,p_outcome text,
+ p_recipient_name text,p_receiver_phone text,p_evidence_reference text,p_note text,p_reason text
+) returns jsonb language plpgsql security definer
+set search_path=pg_catalog,public,private,own_business,pg_temp
+as $$
+declare v_package own_business.order_shipment_packages%rowtype; v_number integer;
+ v_outcome text:=lower(btrim(coalesce(p_outcome,'')));
+ v_reason text:=btrim(coalesce(p_reason,'')); v_evidence text:=btrim(coalesce(p_evidence_reference,''));
+ v_fingerprint text; v_existing own_business.order_shipment_package_attempts%rowtype;
+ v_previous jsonb; v_next jsonb;
+begin
+ if not private.can_manage_orders() then raise exception 'Order management permission required' using errcode='42501'; end if;
+ if p_request_id is null or p_package_id is null or p_expected_version is null or p_expected_version<1 or
+   v_outcome not in ('delivered','failed','customer_unavailable','address_issue','refused','courier_issue','other') or
+   length(coalesce(p_recipient_name,''))>120 or length(coalesce(p_receiver_phone,''))>40 or
+   length(v_evidence)>500 or length(coalesce(p_note,''))>2000 or length(v_reason) not between 3 and 2000 then
+   raise exception 'Package delivery attempt details are invalid' using errcode='22023';
+ end if;
+ if v_outcome='delivered' and v_evidence='' then
+   raise exception 'Delivery proof reference is required for a delivered package' using errcode='22023';
+ end if;
+ v_fingerprint:=md5(concat_ws('|',p_package_id::text,p_expected_version::text,v_outcome,
+   coalesce(p_recipient_name,''),coalesce(p_receiver_phone,''),v_evidence,coalesce(p_note,''),v_reason,auth.uid()::text));
+ perform pg_advisory_xact_lock(hashtextextended('own:shipment_package_request:'||p_request_id::text,0));
+ select * into v_existing from own_business.order_shipment_package_attempts where request_id=p_request_id;
+ if found then
+   if v_existing.request_fingerprint<>v_fingerprint then raise exception 'Package attempt request ID reused with different details' using errcode='23505'; end if;
+   return jsonb_build_object('package_id',v_existing.package_id,'attempt_number',v_existing.attempt_number,'idempotent_replay',true);
+ end if;
+ select * into v_package from own_business.order_shipment_packages where id=p_package_id for update;
+ if not found then raise exception 'Shipment package not found' using errcode='P0002'; end if;
+ if v_package.version<>p_expected_version or v_package.status<>'dispatched' then
+   raise exception 'Package is not in the current dispatched state' using errcode='40001';
+ end if;
+ select coalesce(max(attempt_number),0)+1 into v_number
+ from own_business.order_shipment_package_attempts where package_id=p_package_id;
+ insert into own_business.order_shipment_package_attempts(
+   package_id,order_id,attempt_number,outcome,recipient_name,receiver_phone,
+   evidence_reference,note,reason,actor_id,request_id,request_fingerprint
+ ) values(p_package_id,v_package.order_id,v_number,v_outcome,btrim(coalesce(p_recipient_name,'')),
+   btrim(coalesce(p_receiver_phone,'')),v_evidence,btrim(coalesce(p_note,'')),v_reason,auth.uid(),
+   p_request_id,v_fingerprint);
+ v_previous:=jsonb_build_object('status',v_package.status,'version',v_package.version);
+ if v_outcome='delivered' then
+   update own_business.order_shipment_packages set status='delivered',version=version+1,
+     delivered_by=auth.uid(),delivered_at=now(),delivery_proof_reference=v_evidence,
+     received_by=btrim(coalesce(p_recipient_name,'')),updated_by=auth.uid(),updated_at=now()
+   where id=p_package_id returning * into v_package;
+ else
+   update own_business.order_shipment_packages set version=version+1,updated_by=auth.uid(),updated_at=now()
+   where id=p_package_id returning * into v_package;
+ end if;
+ v_next:=jsonb_build_object('status',v_package.status,'version',v_package.version,
+   'attempt_number',v_number,'outcome',v_outcome,'delivered_at',v_package.delivered_at);
+ insert into own_business.order_shipment_package_events(
+   package_id,order_id,event_type,previous_snapshot,next_snapshot,reason,evidence_reference,
+   actor_id,request_id,request_fingerprint
+ ) values(p_package_id,v_package.order_id,'delivery_attempt',v_previous,v_next,v_reason,v_evidence,
+   auth.uid(),p_request_id,v_fingerprint);
+ return jsonb_build_object('package_id',p_package_id,'attempt_number',v_number,
+   'status',v_package.status,'version',v_package.version,'idempotent_replay',false);
+end $$;
+
+revoke all on function private.admin_record_own_shipment_package_attempt(uuid,uuid,bigint,text,text,text,text,text,text)
+ from public,anon,authenticated;
+grant execute on function private.admin_record_own_shipment_package_attempt(uuid,uuid,bigint,text,text,text,text,text,text)
+ to authenticated;
+create or replace function public.admin_record_own_shipment_package_attempt(
+ p_request_id uuid,p_package_id uuid,p_expected_version bigint,p_outcome text,
+ p_recipient_name text,p_receiver_phone text,p_evidence_reference text,p_note text,p_reason text
+) returns jsonb language sql security invoker
+set search_path=pg_catalog,public,private,own_business,pg_temp
+as $$ select private.admin_record_own_shipment_package_attempt($1,$2,$3,$4,$5,$6,$7,$8,$9) $$;
+revoke all on function public.admin_record_own_shipment_package_attempt(uuid,uuid,bigint,text,text,text,text,text,text)
+ from public,anon;
+grant execute on function public.admin_record_own_shipment_package_attempt(uuid,uuid,bigint,text,text,text,text,text,text)
+ to authenticated;
