@@ -363,6 +363,13 @@ class OwnProcurementView(
                     panel.addView(receiptCard, spaced())
                 }
             }
+            if (state.purchaseOrderReceiptHistoryLoading) {
+                panel.addView(label(context.getString(R.string.own_procurement_ui_po_receipt_history_loading_more), 11f, MUTED), spaced())
+            } else if (state.purchaseOrderReceiptHistoryHasMore) {
+                panel.addView(button(context.getString(R.string.own_procurement_ui_po_receipt_history_load_more)) {
+                    controller.loadMorePurchaseOrderReceiptHistory()
+                }, spaced())
+            }
             if (po.items.any { it.outstandingQuantity > 0 }) {
                 panel.addView(button(context.getString(R.string.own_procurement_ui_goods_receive)) { showReceiveDialog(po) }, spaced())
             }
