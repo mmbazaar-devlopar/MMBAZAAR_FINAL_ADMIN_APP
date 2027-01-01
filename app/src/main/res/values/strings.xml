@@ -824,6 +824,16 @@
     <string name="own_order_detail_refund_export_privacy">Finance-only export, maximum 1,000 rows. Customer names, phone numbers, addresses, raw staff IDs and free-text reasons are excluded. Reason hashes and pseudonymous actor references are included for audit integrity.</string>
     <string name="own_order_detail_refund_export_reason_required">Enter an export purpose of 3–500 characters.</string>
     <string name="own_order_detail_refund_export_ready">The refund approval audit CSV is ready to save.</string>
+    <string name="own_customer_call_attempt_history">Phone call attempts recorded: %1$d</string>
+    <string name="own_customer_call_attempt_history_truncated">Showing the newest 50 attempts. Older immutable call records remain stored.</string>
+    <string name="own_customer_call_attempt_add">Log phone call attempt</string>
+    <string name="own_customer_call_attempt_duration">Call duration in seconds (0–3600)</string>
+    <string name="own_customer_call_attempt_follow_up_input">Follow-up timestamp in ISO-8601 (required for callback requested)</string>
+    <string name="own_customer_call_attempt_follow_up">Follow-up: %1$s</string>
+    <string name="own_customer_call_attempt_note">Call outcome note (4–2,000 characters)</string>
+    <string name="own_customer_call_attempt_policy">Records an immutable phone contact attempt. Use a future ISO-8601 follow-up time when the outcome is callback_requested. No customer message is sent by this action.</string>
+    <string name="own_customer_call_attempt_save">Save call attempt</string>
+    <string name="own_customer_call_attempt_validation">Select a valid outcome, enter a duration from 0 to 3,600 seconds, provide a future follow-up timestamp for callback requests, and enter a note of 4–2,000 characters.</string>
     <string name="own_customer_merge_conflicts">Detected conflicts: %1$s</string>
     <string name="own_customer_merge_keep_email_from">Keep email from</string>
     <string name="own_customer_merge_keep_display_name_from">Keep display name from</string>
