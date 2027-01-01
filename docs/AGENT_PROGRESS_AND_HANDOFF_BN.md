@@ -10546,3 +10546,29 @@ Build/test/compile/lint/audit/check/verification/runtime execution নিষি�
 - **Blockers / approvals:** None. No purchase order, GRN, supplier invoice, three-way match, payable, stock receipt or payment posting rule changed.
 - **Next agent task:** Continue Own Order lifecycle localization. Inspect order list/detail, status transitions, item fulfilment, cancellations/refunds and customer-facing delivery/collection actions. Migrate remaining hard-coded UI copy and status labels into English/Bengali resources while preserving order ownership, inventory reservation, fulfillment evidence, payment/refund ledger and permission contracts. Do not run build/test/check/audit/verification.
 - **Validation:** CODE ONLY. No build, compile, test, lint, static analysis, audit, verification, migration execution or runtime operation was run.
+
+
+## 91. Own Orders list and sensitive export column localization
+
+- **Updated at:** 2027-01-02 09:45 +06:00
+- **Status:** CODE_WRITTEN_NOT_TESTED
+- **Epic / Feature:** E08 Own Orders → Order Queue / Export
+- **Implemented:**
+  - Localized the default and sensitive order export column labels for English and Bengali without changing exported CSV column identifiers.
+  - Kept PII columns visibly marked as sensitive while retaining their opt-in, unchecked default.
+  - Existing order list filters, priorities, SLA, saved views, bulk operation, delivery exception and intake screen copy are resource-backed.
+  - Preserved PII export reason requirement, explicit opt-in, selected column payload, order filters and export callbacks.
+- **Changed files:**
+  - app/src/main/java/com/mmbazaar/admin/feature/ownbusiness/orders/presentation/OwnOrdersView.kt
+  - app/src/main/res/values/strings.xml
+  - app/src/main/res/values-bn/strings.xml
+  - docs/AGENT_PROGRESS_AND_HANDOFF_BN.md
+- **Commit SHAs:**
+  - Orders UI: 7c07e9ab7ea6254b07ed513385826c487696272d
+  - English resources: ac813250a7e5182ffc879f19933a64628d6481bc
+  - Bengali resources: 1791ad0ae8d65a82ccf73acdb4d060bccb2a8248
+  - Progress handoff: pending
+- **Remaining work:** Own Order Detail remains the largest unfinished Own order presentation area, including fulfilment, shipment, courier claims, returns, refunds, reservation/stock actions, attachments and audit history.
+- **Blockers / approvals:** None. No PII policy, order state transition, refund, fulfilment or shipment contract changed.
+- **Next agent task:** Continue Own Order Detail localization in feature-owned sub-batches, starting with order header/lifecycle and fulfilment/shipment summaries. Then migrate courier/return/refund/stock recovery dialogs and attachment/audit copy. Preserve all lifecycle transition guards, stock reservation/consumption, shipment package evidence, refund approvals and finance permission contracts. Do not run build/test/check/audit/verification.
+- **Validation:** CODE ONLY. No build, compile, test, lint, static analysis, audit, verification, migration execution or runtime operation was run.
