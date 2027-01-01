@@ -2824,4 +2824,14 @@ SLA: %5$s • Escalation L%6$d • সংস্করণ %7$d
 
     <string name="own_order_detail_tracking_package_prefix">প্যাকেজ %1$d • %2$s</string>
     <string name="own_order_detail_package_tracking_update">প্যাকেজ ট্র্যাকিং আপডেট রেকর্ড</string>
+
+    <string name="own_order_detail_package_delivery_attempt">প্যাকেজ ডেলিভারি চেষ্টা রেকর্ড</string>
+    <string name="own_order_detail_package_attempt">চেষ্টা %1$d • %2$s • %3$s</string>
+    <string name="own_order_detail_package_attempt_evidence">প্রমাণ: %1$s</string>
+    <string name="own_order_detail_package_attempt_recipient">গ্রহীতার নাম (delivered হলে আবশ্যক)</string>
+    <string name="own_order_detail_package_attempt_phone">গ্রহীতার ফোন (ঐচ্ছিক)</string>
+    <string name="own_order_detail_package_attempt_evidence_hint">ডেলিভারি প্রমাণ রেফারেন্স (delivered হলে আবশ্যক)</string>
+    <string name="own_order_detail_package_attempt_note">চেষ্টার নোট (ঐচ্ছিক)</string>
+    <string name="own_order_detail_package_attempt_reason">কারণ / বিবরণ (আবশ্যক)</string>
+    <string name="own_order_detail_package_attempt_validation">Delivered-এর জন্য গ্রহীতার নাম ও প্রমাণ রেফারেন্স আবশ্যক। প্রতিটি চেষ্টার কারণ দিতে হবে।</string>
 </resources>
