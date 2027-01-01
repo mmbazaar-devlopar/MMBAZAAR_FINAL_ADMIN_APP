@@ -749,7 +749,7 @@ class OwnOrdersController(
         val detail = mutableState.value.orderDetails[orderId] ?: return
         val packageItem = detail.shipment.packages.firstOrNull { it.packageId == packageId } ?: return
         if (packageItem.status != "returned_to_origin" || packageItem.rtoReturnId.isNotBlank() ||
-            packageItem.reattempts.any { it.status in setOf("prepared", "pickup_confirmed") }) return
+            packageItem.reattempts.any { it.status in setOf("prepared", "pickup_confirmed", "dispatched", "delivered") }) return
         runShipmentAction(orderId) {
             repository.createOwnPackageRtoReattempt(
                 orderId, packageId, expectedPackageVersion, trackingReference,
