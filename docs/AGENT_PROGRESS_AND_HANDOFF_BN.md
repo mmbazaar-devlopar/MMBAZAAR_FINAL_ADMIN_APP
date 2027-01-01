@@ -7485,3 +7485,18 @@ Build/test/compile/lint/audit/check/verification/runtime execution নিষি�
 - **UI/action traceability:** Own Business → Procurement → GRN detail → Inventory Ledger Provenance. Read-only evidence panel; no mutation action added.
 - **Known limitations:** Migration is written but not applied. No build, compile, test, lint, audit, check, verification, migration execution, database query, CI/workflow, or runtime operation was performed, as required by `PROJECT_GUIDE.md` CODE ONLY policy. Status remains `CODE_WRITTEN_NOT_TESTED`. This projection reports the purchase-ledger row, not historical stock-before/stock-after balances, because the canonical purchase ledger contract does not persist those balance snapshots.
 - **Next single task:** Add a bounded, read-only GRN-level inventory provenance summary with reconciliation counts for accepted lines that have no unique ledger link or whose linked quantity differs from the accepted quantity. Keep this as a report only; do not auto-repair or mutate ledger records.
+
+## 250. Own GRN-level inventory provenance reconciliation summary
+
+- **Updated at:** 2027-01-01 12:18 +06:00 (Asia/Dhaka)
+- **Status:** CODE_WRITTEN_NOT_TESTED
+- **Phase/Epic:** Phase B — Own Business only / Procurement ↔ Inventory read-only reconciliation.
+- **Blueprint alignment:** Own Business data isolation; canonical inventory purchase ledger provenance; bounded read-only operational reporting; bilingual UI.
+- **Source-backed relationship:** Summary counts are derived from goods_receipt_items and the canonical inventory_purchases.source_receipt_item_id reference. No status-, product-, timestamp-, vendor-, or quantity-based inferred linkage is used.
+- **Implemented:** Extended the existing authenticated GRN detail RPC response with total lines, accepted lines, linked ledger lines, accepted lines missing a ledger link, linked lines with quantity mismatch, zero-accepted lines, accepted quantity total, and posted quantity total.
+- **Implemented:** Preserved the existing RPC name/signature, product-management permission gate, authenticated grants, per-line inventory provenance projection, and receipt/inspection mutation behavior.
+- **Implemented:** Added a typed summary contract, defensive JSON mapping with zero-safe defaults, and bilingual summary UI. Missing-link and quantity-mismatch counts are emphasized as reconciliation warnings.
+- **Changed files:** supabase/migrations/20270101370000_own_grn_inventory_provenance_summary.sql; OwnProcurementContracts.kt; SupabaseOwnProcurementRepository.kt; OwnProcurementView.kt; values/strings.xml; values-bn/strings.xml; this handoff.
+- **Commit SHAs:** to be recorded after source commits.
+- **Known limitations:** Migration is written but not applied. No build, compile, test, lint, audit, check, verification, migration execution, database query, CI/workflow, or runtime operation was performed under CODE ONLY policy. Status remains CODE_WRITTEN_NOT_TESTED.
+- **Next single task:** Continue the next Own Business procurement/inventory backlog item from the Master Blueprint and latest main-branch source. Preserve explicit ledger provenance and do not auto-repair historical rows.
