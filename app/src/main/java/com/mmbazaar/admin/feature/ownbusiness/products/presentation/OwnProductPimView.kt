@@ -284,12 +284,12 @@ class OwnProductPimView(
         bulkResultView.removeAllViews()
         state.bulkResult?.let { result ->
             bulkResultView.addView(label(
-                "Bulk result • Saved ${result.savedCount} • Conflict ${result.conflictCount} • Failed ${result.failedCount}",
+                context.getString(R.string.own_pim_bulk_result, result.savedCount, result.conflictCount, result.failedCount),
                 12f, AdminDesignTokens.light.textPrimary, true
             ))
             result.rows.filter { it.status != "saved" }.forEach { row ->
                 bulkResultView.addView(label(
-                    "${row.productId}: ${row.status} • ${row.message.orEmpty()}",
+                    context.getString(R.string.own_pim_bulk_row_error, row.productId, row.status, row.message.orEmpty()),
                     11f, AdminDesignTokens.Status.error
                 ), spaced())
             }
@@ -308,7 +308,7 @@ class OwnProductPimView(
         mediaList.removeAllViews()
         valueInputs.clear()
         val snapshot = state.snapshot ?: return
-        definitions.addView(label("Own Product ID: " + state.productId.orEmpty(), 10f, AdminDesignTokens.light.textTertiary).apply {
+        definitions.addView(label(context.getString(R.string.own_pim_product_id_label, state.productId.orEmpty()), 10f, AdminDesignTokens.light.textTertiary).apply {
             setTextIsSelectable(true)
         }, spaced())
 
@@ -317,7 +317,7 @@ class OwnProductPimView(
         selectedTemplateAttributeIds.retainAll(templateDefinitionIds)
         state.templateDefinitions.forEach { definition ->
             val checkbox = CheckBox(context).apply {
-                text = "${definition.displayName} • ${definition.key}"
+                text = context.getString(R.string.own_pim_template_attribute_option, definition.displayName, definition.key)
                 minHeight = dp(48)
                 isChecked = definition.id in selectedTemplateAttributeIds
                 setOnCheckedChangeListener { _, checked ->
@@ -329,16 +329,16 @@ class OwnProductPimView(
             templateAttributeChoices.addView(checkbox, spaced())
         }
         if (state.templateDefinitions.isEmpty()) {
-            templateAttributeChoices.addView(label("এই category-তে active attribute definition নেই। আগে dictionary-তে attribute তৈরি করুন।", 12f, AdminDesignTokens.light.textSecondary))
+            templateAttributeChoices.addView(label(context.getString(R.string.own_pim_no_template_attributes), 12f, AdminDesignTokens.light.textSecondary))
         }
         if (snapshot.definitions.isEmpty()) {
-            definitions.addView(label("এখনো কোনো attribute definition নেই। উপরের ফর্ম দিয়ে তৈরি করুন।", 13f, AdminDesignTokens.light.textSecondary))
+            definitions.addView(label(context.getString(R.string.own_pim_no_definitions), 13f, AdminDesignTokens.light.textSecondary))
         } else snapshot.definitions.forEach { definition ->
             definitions.addView(label(
-                "${definition.displayName} • ${definition.key} • ${definition.dataType} • ID: ${definition.id}${if (definition.required) " • আবশ্যক" else ""}",
+                context.getString(R.string.own_pim_definition_summary, definition.displayName, definition.key, definition.dataType, definition.id, if (definition.required) context.getString(R.string.own_pim_required_suffix) else ""),
                 13f, AdminDesignTokens.light.textPrimary, true
             ), spaced())
-            definitions.addView(button("Definition সম্পাদনা") {
+            definitions.addView(button(context.getString(R.string.own_pim_edit_definition)) {
                 editingDefinition = definition
                 attributeKey.setText(definition.key)
                 attributeName.setText(definition.displayName)
@@ -349,15 +349,15 @@ class OwnProductPimView(
             }, spaced())
             val existing = snapshot.values.firstOrNull { it.attributeId == definition.id }?.value.orEmpty()
             val input = field(when (definition.dataType) {
-                "choice" -> "একটি নির্বাচন: ${definition.allowedValues.joinToString(", ")}"
-                "multi_choice" -> "একাধিক নির্বাচন comma separated: ${definition.allowedValues.joinToString(", ")}"
-                "boolean" -> "true / false"
+                "choice" -> context.getString(R.string.own_pim_choice_hint, definition.allowedValues.joinToString(", "))
+                "multi_choice" -> context.getString(R.string.own_pim_multi_choice_hint, definition.allowedValues.joinToString(", "))
+                "boolean" -> context.getString(R.string.own_pim_boolean_hint)
                 else -> definition.dataType
             }).apply { setText(existing) }
             valueInputs[definition.id] = input
             values.addView(input, spaced())
         }
-        if (snapshot.definitions.isEmpty()) values.addView(label("Attribute তৈরি হওয়ার পর এখানে product-specific value field দেখা যাবে।", 13f, AdminDesignTokens.light.textSecondary))
+        if (snapshot.definitions.isEmpty()) values.addView(label(context.getString(R.string.own_pim_no_product_values), 13f, AdminDesignTokens.light.textSecondary))
         snapshot.template?.let { template ->
             if (template.categoryId == state.selectedTemplateCategoryId) {
                 editingTemplate = template
@@ -370,7 +370,7 @@ class OwnProductPimView(
             }
         }
         templateImpactSummary.text = state.templateImpact?.let { impact ->
-            "Impact preview • Active products ${impact.activeProductCount} • Incomplete after template ${impact.incompleteProductCount} • Complete ${impact.completeProductCount}"
+            context.getString(R.string.own_pim_impact_summary, impact.activeProductCount, impact.incompleteProductCount, impact.completeProductCount)
         }.orEmpty()
         templateImpactSummary.setTextColor(AdminDesignTokens.light.textSecondary)
         completenessSummary.removeAllViews()
