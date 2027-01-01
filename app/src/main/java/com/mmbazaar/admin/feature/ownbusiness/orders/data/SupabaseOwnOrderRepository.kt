@@ -1423,7 +1423,41 @@ class SupabaseOwnOrderRepository(
             customerConsentReference = disclosure.optString("customer_consent_reference").takeIf { it != "null" }.orEmpty(),
             customerConsentedAt = disclosure.optString("customer_consented_at").takeIf { it != "null" }.orEmpty()
         )
-        return snapshot.copy(shipment = shipment)
+        val packageResponse = gateway.executeAuthenticated(
+            AuthenticatedSupabaseRequest(
+                method = "POST",
+                pathAndQuery = "/rest/v1/rpc/admin_list_own_order_shipment_packages",
+                body = JSONObject().put("p_order_id", orderId).toString()
+            )
+        )
+        if (packageResponse.statusCode !in 200..299) throw SupabaseHttpException(packageResponse.statusCode)
+        val packageRows = JSONObject(packageResponse.body).optJSONArray("packages") ?: JSONArray()
+        val packages = buildList {
+            for (index in 0 until packageRows.length()) {
+                val row = packageRows.optJSONObject(index) ?: continue
+                val id = row.optString("package_id").trim()
+                if (id.isBlank()) continue
+                add(
+                    com.mmbazaar.admin.feature.ownbusiness.orders.domain.OwnOrderShipmentPackage(
+                        packageId = id,
+                        packageNumber = row.optInt("package_number"),
+                        packageLabel = row.optString("package_label"),
+                        trackingReference = row.optString("tracking_reference"),
+                        weightGrams = row.optInt("weight_grams").takeIf { !row.isNull("weight_grams") },
+                        lengthMm = row.optInt("length_mm").takeIf { !row.isNull("length_mm") },
+                        widthMm = row.optInt("width_mm").takeIf { !row.isNull("width_mm") },
+                        heightMm = row.optInt("height_mm").takeIf { !row.isNull("height_mm") },
+                        status = row.optString("status"),
+                        version = row.optLong("version"),
+                        deliveredAt = row.optString("delivered_at").takeIf { it != "null" }.orEmpty(),
+                        deliveryProofReference = row.optString("delivery_proof_reference"),
+                        receivedBy = row.optString("received_by"),
+                        returnedAt = row.optString("returned_at").takeIf { it != "null" }.orEmpty()
+                    )
+                )
+            }
+        }
+        return snapshot.copy(shipment = shipment, packages = packages)
     }
 
     override suspend fun saveOrderShipment(
@@ -1456,6 +1490,47 @@ class SupabaseOwnOrderRepository(
                     .put("p_dispatch_note", draft.dispatchNote.trim())
                     .put("p_customer_consent_channel", draft.customerConsentChannel)
                     .put("p_customer_consent_reference", draft.customerConsentReference.trim())
+                    .toString()
+            )
+        )
+        if (response.statusCode !in 200..299) throw SupabaseHttpException(response.statusCode)
+        return fetchOrderShipment(orderId)
+    }
+
+    override suspend fun addOwnShipmentPackages(
+        orderId: String,
+        expectedShipmentVersion: Long,
+        packages: List<com.mmbazaar.admin.feature.ownbusiness.orders.domain.OwnOrderShipmentPackageDraft>,
+        reason: String
+    ): OwnOrderShipmentSnapshot {
+        require(orderId.isNotBlank() && expectedShipmentVersion > 0L)
+        require(packages.isNotEmpty() && packages.size <= 19 && reason.trim().length in 3..2000)
+        require(packages.all {
+            it.packageLabel.trim().length in 1..120 && it.trackingReference.trim().length <= 160 &&
+                listOfNotNull(it.weightGrams,it.lengthMm,it.widthMm,it.heightMm).all { value -> value > 0 }
+        })
+        val rows = JSONArray()
+        packages.forEach { item ->
+            rows.put(
+                JSONObject()
+                    .put("package_label", item.packageLabel.trim())
+                    .put("tracking_reference", item.trackingReference.trim())
+                    .put("weight_grams", item.weightGrams ?: JSONObject.NULL)
+                    .put("length_mm", item.lengthMm ?: JSONObject.NULL)
+                    .put("width_mm", item.widthMm ?: JSONObject.NULL)
+                    .put("height_mm", item.heightMm ?: JSONObject.NULL)
+            )
+        }
+        val response = gateway.executeAuthenticated(
+            AuthenticatedSupabaseRequest(
+                method = "POST",
+                pathAndQuery = "/rest/v1/rpc/admin_add_own_order_shipment_packages",
+                body = JSONObject()
+                    .put("p_request_id", java.util.UUID.randomUUID().toString())
+                    .put("p_order_id", orderId)
+                    .put("p_expected_shipment_version", expectedShipmentVersion)
+                    .put("p_packages", rows)
+                    .put("p_reason", reason.trim())
                     .toString()
             )
         )
