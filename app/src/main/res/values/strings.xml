@@ -1434,6 +1434,13 @@ This summarizes separate ledgers; it is not profit or cash balance. Totals chang
     <string name="own_finance_ui_no_supplier_payables">No approved supplier payables.</string>
     <string name="own_finance_ui_cash_drawer_loading">Loading cash drawer status…</string>
     <string name="own_finance_ui_cash_drawer_saving">Saving cash drawer operation…</string>
+    <string name="own_finance_ui_cash_variance_pending">Non-zero cash variance is pending independent finance approval.</string>
+    <string name="own_finance_ui_cash_variance_pending_detail">Expected: %1$s · Counted: %2$s · Variance: %3$s. Cash collections and movements are paused until an independent decision.</string>
+    <string name="own_finance_ui_cash_variance_approve">Approve cash variance and close drawer</string>
+    <string name="own_finance_ui_cash_variance_reject">Reject variance and reopen drawer</string>
+    <string name="own_finance_ui_cash_variance_decision_reason">Independent decision reason</string>
+    <string name="own_finance_ui_cash_variance_independent_approval">The drawer closer cannot approve or reject their own variance. A different finance operator is required.</string>
+    <string name="own_finance_ui_cash_variance_reason_required">A decision reason of 3–1,000 characters is required.</string>
     <string name="own_finance_ui_cash_drawer_open">An Own physical cash drawer session is open.</string>
     <string name="own_finance_ui_cash_drawer_none">No active cash drawer.</string>
     <string name="own_finance_ui_cash_legacy_warning">Unclassified legacy receipts/refunds are excluded from expected cash at close and require separate review.</string>
