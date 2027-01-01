@@ -2167,6 +2167,8 @@ Agent কোনো planning-only phase তৈরি করবে না। এ�
 14.12 Commission, stock, tax and accounting adjustment must reconcile.
 14.13 Customer return cases may link up to 10 already uploaded private Own order evidence attachments. Each attachment must be available, checksum-registered and owned by the same canonical Own order; a return cannot link evidence from another order or business application.
 14.14 Return-evidence links and link batches are append-only, actor/reason/time attributable and request-idempotent. Original private attachment bytes remain in the existing private storage bucket; preview/download uses the existing authenticated attachment flow and records download audit. Evidence linkage must not mutate QC, inventory, collection or refund ledgers.
+14.15 Own customer return pickup/drop-off is a separate return-transport lifecycle, not an outbound courier shipment or package RTO reattempt. A delivered Own order with POD may open a pickup or customer drop-off request with immutable order-item quantity snapshots and request idempotency.
+14.16 Return transport states are reason-bearing and versioned: pickup requested → pickup scheduled → in transit → warehouse received (or exception/cancelled); customer drop-off waits for warehouse receipt. Receipt confirmation requires a warehouse receipt reference and delegates to the existing immutable customer return/QC intake. Active return transport reservations and direct return intake must share an order-item quantity cap so concurrent workflows cannot over-return. No stock recovery, refund, collection or accounting posting occurs until the existing controlled ledgers are invoked.
 
 ## 15. Finance, accounting & treasury
 15.1 Chart of Accounts and accounting period.  
