@@ -183,12 +183,17 @@ class OwnInventoryView(
                 state.reconciliation.unlinkedGrnLedgerCount,
                 state.reconciliation.unlinkedAcceptedReceiptLineCount,
                 state.reconciliation.openingBalanceUnverifiedCount
+            ) + "\n" + context.getString(
+                R.string.own_inventory_reconciliation_bin_summary,
+                state.reconciliation.binAllocationOverageCount,
+                state.reconciliation.binAllocationOverageUnits
             )
         }
         reconciliationStatus.setTextColor(
             if (state.reconciliationError != null ||
                 (state.reconciliation?.stockMismatchCount ?: 0) > 0 ||
-                (state.reconciliation?.unlinkedGrnLedgerCount ?: 0) > 0)
+                (state.reconciliation?.unlinkedGrnLedgerCount ?: 0) > 0 ||
+                (state.reconciliation?.binAllocationOverageCount ?: 0) > 0)
                 DANGER else MUTED
         )
         reconciliationRows.removeAllViews()
@@ -215,6 +220,12 @@ class OwnInventoryView(
                 row.acceptedReceiptLineCount,
                 row.unlinkedAcceptedReceiptLineCount
             ), 12f, MUTED))
+            if (row.allocatedBinQuantity > 0 || row.binAllocationOverage > 0) {
+                card.addView(label(context.getString(
+                    R.string.own_inventory_reconciliation_bin_detail,
+                    row.allocatedBinQuantity, row.currentStock, row.binAllocationOverage
+                ), 12f, if (row.binAllocationOverage > 0) DANGER else MUTED, row.binAllocationOverage > 0))
+            }
             card.addView(label(statusText, 12f,
                 if (row.status == OwnInventoryReconciliationStatus.STOCK_MISMATCH ||
                     row.status == OwnInventoryReconciliationStatus.UNLINKED_GRN_LEDGER) DANGER else MUTED, true))
