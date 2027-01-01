@@ -9520,7 +9520,7 @@ Build/test/compile/lint/audit/check/verification/runtime execution নিষি�
   - Master Blueprint: pending documentation commit.
   - Progress/handoff: this commit.
 - **Known limitations / deployment notes:** The legacy channel queue is limited to the newest 200 records and does not yet expose cursor-based older-page retrieval. Free-text event reasons remain finance-only in the app and are not exposed in PII-safe export. The migration is written but not applied. No build, compile, test, lint, audit, check, verification, migration execution, database query, CI/workflow, APK build or runtime operation was performed. Status remains CODE_WRITTEN_NOT_TESTED.
-- **Next single task:** Implement the remaining Own customer-service call attempt log for support tickets under Master Blueprint §17.5, with immutable outcomes, follow-up scheduling, bounded history and role-scoped access.
+- **Next single task:** Implement the Own customer notification outbox and delivery state machine under Master Blueprint §17.6–§17.7, enforcing current channel consent, idempotent enqueue, bounded retry, provider result recording and dead-letter visibility without sending messages from the admin UI.
 
 
 ## 301. Own customer identity merge conflict resolution and canonical continuity
@@ -9563,3 +9563,43 @@ Build/test/compile/lint/audit/check/verification/runtime execution নিষি�
   - Progress/handoff: this commit.
 - **Known limitations / deployment notes:** Conflict choices currently cover email, display name and active default address. Consent events remain immutable and are projected through existing canonical aliases; phone verification is deliberately not upgraded during merge. The migration is written but not applied. No build, compile, test, lint, audit, check, verification, migration execution, database query, CI/workflow, APK build or runtime operation was performed. Status remains CODE_WRITTEN_NOT_TESTED.
 - **Next single task:** Implement the remaining Own customer-service call attempt log for support tickets under Master Blueprint §17.5, with immutable outcomes, follow-up scheduling, bounded history and role-scoped access.
+
+
+## 302. Own support-ticket immutable phone call attempt log
+
+- **Updated at:** 2027-01-02 (Asia/Dhaka)
+- **Status:** CODE_WRITTEN_NOT_TESTED
+- **Phase/Epic:** Phase B — Own Business only / Customer Service / Support ticket call attempts.
+- **Blueprint alignment:** Master Blueprint §17.12. Phone contact attempts have controlled outcome codes, immutable history, follow-up scheduling and bounded detail retrieval.
+- **Implemented:**
+  - Added an immutable support-ticket phone call attempt ledger with request UUID/fingerprint, ticket, outcome, duration, follow-up timestamp, note, actor and attempted timestamp.
+  - Added controlled outcomes: connected, no answer, busy, voicemail, wrong number, callback requested, customer declined and not applicable.
+  - Callback-requested attempts require a future follow-up timestamp; duration is bounded to 0–3,600 seconds and note length to 4–2,000 characters.
+  - Added request-idempotent, order-management-authorized call-attempt RPC; closed/rejected tickets cannot receive new attempts.
+  - Extended ticket detail projection with the newest 50 call attempts, total count and truncation flag while preserving existing ticket events, messages and SLA state.
+  - Updated domain, repository, controller, ticket detail UI and Activity wiring. The UI explicitly states that logging an attempt does not send a customer message.
+  - Added Bengali and English labels and validation copy.
+- **Changed files:**
+  - supabase/migrations/20270101840000_own_support_ticket_call_attempt_log.sql
+  - app/src/main/java/com/mmbazaar/admin/feature/ownbusiness/customers/domain/OwnCustomer.kt
+  - app/src/main/java/com/mmbazaar/admin/feature/ownbusiness/customers/data/SupabaseOwnCustomerRepository.kt
+  - app/src/main/java/com/mmbazaar/admin/feature/ownbusiness/customers/presentation/OwnCustomerController.kt
+  - app/src/main/java/com/mmbazaar/admin/feature/ownbusiness/customers/presentation/OwnCustomerView.kt
+  - app/src/main/java/com/mmbazaar/admin/OwnBusinessWorkspaceActivity.kt
+  - app/src/main/res/values/strings.xml
+  - app/src/main/res/values-bn/strings.xml
+  - docs/MM_BAZAAR_MASTER_BLUEPRINT_BN.md
+  - docs/AGENT_PROGRESS_AND_HANDOFF_BN.md
+- **Commit SHAs:**
+  - Call attempt SQL: 1b34012de9bb77d278409837a314459d80d7d8cb
+  - Domain: 5ec5f7bb52028610fc4ec520e539c4440adcf844
+  - Repository: 3a9ae61f98bea75361c3fbe5cf79be96c559b6e4
+  - Controller: c4d7ae4502a174da513c6fb2cbc45bdd6c17e33d
+  - UI: 0a59d60b804b2099d22b61e387bd8313f655dff2
+  - Activity wiring: 8cae27c44116de0108b2490dfff2aadec1083508
+  - English resources: 5649623b4330eda64d54dbeba9a17d61b60a62a9
+  - Bengali resources: 1e67c460831130a0954faa12d6ab3a18f227ea7a
+  - Master Blueprint: pending documentation commit.
+  - Progress/handoff: this commit.
+- **Known limitations / deployment notes:** Call attempts are log-only; no telephony integration or automatic call initiation is implemented. Follow-up timestamps are entered as ISO-8601 by the operator. The migration is written but not applied. No build, compile, test, lint, audit, check, verification, migration execution, database query, CI/workflow, APK build or runtime operation was performed. Status remains CODE_WRITTEN_NOT_TESTED.
+- **Next single task:** Implement the Own customer notification outbox and delivery state machine under Master Blueprint §17.6–§17.7, enforcing current channel consent, idempotent enqueue, bounded retry, provider result recording and dead-letter visibility without sending messages from the admin UI.
