@@ -913,7 +913,11 @@ class OwnOrderDetailView(
                 textSize = 13f
                 setTextColor(INK)
                 setPadding(dp(10), dp(12), dp(10), dp(12))
-                setBackground(cardBackground())
+                setBackground(GradientDrawable().apply {
+                    setColor(Color.WHITE)
+                    cornerRadius = dp(10).toFloat()
+                    setStroke(dp(1), AdminDesignTokens.light.border)
+                })
                 isEnabled = activeBins.isNotEmpty()
                 setOnClickListener {
                     AlertDialog.Builder(context)
