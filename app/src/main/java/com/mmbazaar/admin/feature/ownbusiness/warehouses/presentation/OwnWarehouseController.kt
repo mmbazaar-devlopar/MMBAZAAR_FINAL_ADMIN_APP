@@ -1,6 +1,7 @@
 package com.mmbazaar.admin.feature.ownbusiness.warehouses.presentation
 
 import com.mmbazaar.admin.feature.ownbusiness.warehouses.domain.OwnWarehouseDraft
+import com.mmbazaar.admin.feature.ownbusiness.warehouses.domain.OwnWarehouseEvent
 import com.mmbazaar.admin.feature.ownbusiness.warehouses.domain.OwnWarehouseRepository
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
@@ -17,7 +18,11 @@ data class OwnWarehouseState(
     val totalCount: Int = 0,
     val truncated: Boolean = false,
     val error: String? = null,
-    val notice: String? = null
+    val notice: String? = null,
+    val historyLoading: Boolean = false,
+    val historyWarehouseId: String? = null,
+    val history: List<OwnWarehouseEvent> = emptyList(),
+    val historyError: String? = null
 )
 
 class OwnWarehouseController(
@@ -27,6 +32,7 @@ class OwnWarehouseController(
     private val mutableState = MutableStateFlow(OwnWarehouseState())
     val state: StateFlow<OwnWarehouseState> = mutableState.asStateFlow()
     private var loadGeneration = 0L
+    private var historyGeneration = 0L
 
     fun load() {
         if (mutableState.value.loading || mutableState.value.saving) return
@@ -50,6 +56,34 @@ class OwnWarehouseController(
             } catch (failure: Exception) {
                 if (generation == loadGeneration) mutableState.value =
                     mutableState.value.copy(loading = false, error = failure.message ?: "Warehouse list could not be loaded.")
+            }
+        }
+    }
+
+    fun loadHistory(warehouseId: String) {
+        if (mutableState.value.saving) return
+        val generation = ++historyGeneration
+        mutableState.value = mutableState.value.copy(
+            historyLoading = true,
+            historyWarehouseId = warehouseId,
+            history = emptyList(),
+            historyError = null
+        )
+        scope.launch {
+            try {
+                val events = repository.loadHistory(warehouseId, 50)
+                if (generation != historyGeneration || mutableState.value.historyWarehouseId != warehouseId) return@launch
+                mutableState.value = mutableState.value.copy(historyLoading = false, history = events)
+            } catch (cancelled: CancellationException) {
+                if (generation == historyGeneration) mutableState.value =
+                    mutableState.value.copy(historyLoading = false)
+                throw cancelled
+            } catch (failure: Exception) {
+                if (generation == historyGeneration) mutableState.value =
+                    mutableState.value.copy(
+                        historyLoading = false,
+                        historyError = failure.message ?: "Warehouse history could not be loaded."
+                    )
             }
         }
     }
