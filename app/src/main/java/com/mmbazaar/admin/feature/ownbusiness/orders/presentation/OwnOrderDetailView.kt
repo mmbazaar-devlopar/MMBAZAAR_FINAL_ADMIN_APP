@@ -82,6 +82,10 @@ class OwnOrderDetailView(
             orderId: String, packages: List<com.mmbazaar.admin.feature.ownbusiness.orders.domain.OwnOrderShipmentPackageDraft>,
             reason: String
         )
+        fun recordPackageTrackingEvent(
+            orderId: String, packageId: String, expectedPackageVersion: Long,
+            eventType: String, location: String, description: String, occurredAt: String
+        )
         fun cancelOrder(orderId: String, reason: String)
         fun receiveStockRecovery(
             orderId: String, source: String, reason: String, evidenceReference: String,
@@ -381,6 +385,11 @@ class OwnOrderDetailView(
                                 }
                             ).joinToString(" • ")
                         )
+                        if (shipment.status == "dispatched") {
+                            content.addView(button(context.getString(R.string.own_order_detail_package_tracking_update)) {
+                                requestPackageTrackingEvent(packageItem)
+                            }.apply { isEnabled = !shipmentBusy }, spaced())
+                        }
                     }
                     if (shipment.carrierType == "courier" && shipment.quotedDeliveryTotal != null) {
                         line(context.getString(R.string.own_order_detail_customer_delivery_quote),
@@ -441,8 +450,11 @@ class OwnOrderDetailView(
         if (detail.shipment.trackingEvents.isNotEmpty()) {
             content.addView(text(context.getString(R.string.own_order_detail_tracking_timeline), 13f, INK), spaced())
             detail.shipment.trackingEvents.forEach { event ->
+                val packagePrefix = event.packageNumber?.let {
+                    context.getString(R.string.own_order_detail_tracking_package_prefix, it, event.packageLabel) + " • "
+                }.orEmpty()
                 content.addView(text(
-                    context.getString(R.string.own_order_detail_tracking_event,
+                    packagePrefix + context.getString(R.string.own_order_detail_tracking_event,
                         event.eventType.replace('_', ' '), event.occurredAt, event.source) +
                         event.eventLocation.takeIf(String::isNotBlank)?.let {
                             context.getString(R.string.own_order_detail_tracking_location, it)
@@ -1256,7 +1268,1665 @@ class OwnOrderDetailView(
             .show()
     }
 
+    private fun requestPackageTrackingEvent(
+        packageItem: com.mmbazaar.admin.feature.ownbusiness.orders.domain.OwnOrderShipmentPackage
+    ) {
+        val panel = LinearLayout(context).apply {
+            orientation = LinearLayout.VERTICAL
+            setPadding(dp(16), dp(8), dp(16), dp(4))
+        }
+        val eventType = android.widget.Spinner(context).apply {
+            adapter = android.widget.ArrayAdapter(
+                context, android.R.layout.simple_spinner_dropdown_item,
+                listOf("in_transit", "out_for_delivery", "delivery_failed", "delivery_exception",
+                    "delivered", "returned_to_origin", "other")
+            )
+        }
+        val location = EditText(context).apply { hint = context.getString(R.string.own_order_detail_tracking_location_hint) }
+        val description = EditText(context).apply {
+            hint = context.getString(R.string.own_order_detail_tracking_description_hint)
+            minLines = 2
+        }
+        panel.addView(eventType)
+        panel.addView(location)
+        panel.addView(description)
+        AlertDialog.Builder(context).setTitle(
+            context.getString(R.string.own_order_detail_package_tracking_update) + " • " + packageItem.packageLabel
+        ).setView(panel).setNegativeButton(R.string.common_cancel, null)
+            .setPositiveButton(R.string.common_save) { _, _ ->
+                val text = description.text.toString().trim()
+                if (text.isBlank()) {
+                    description.error = context.getString(R.string.own_order_detail_tracking_description_required)
+                } else actions.recordPackageTrackingEvent(
+                    orderId, packageItem.packageId, packageItem.version,
+                    eventType.selectedItem?.toString().orEmpty(), location.text.toString(),
+                    text, java.time.Instant.now().toString()
+                )
+            }.show()
+    }
+
     private fun requestAddShipmentPackage(expectedVersion: Long) {
+        val panel = LinearLayout(context).apply {
+            orientation = LinearLayout.VERTICAL
+            setPadding(dp(16), dp(8), dp(16), dp(4))
+        }
+        fun field(hint: Int) = EditText(context).apply { this.hint = context.getString(hint) }
+        val label = field(R.string.own_order_detail_package_label_hint)
+        val tracking = field(R.string.own_order_detail_package_tracking_hint)
+        val weight = field(R.string.own_order_detail_package_weight_hint).apply {
+            inputType = android.text.InputType.TYPE_CLASS_NUMBER
+        }
+        val length = field(R.string.own_order_detail_package_length_hint).apply {
+            inputType = android.text.InputType.TYPE_CLASS_NUMBER
+        }
+        val width = field(R.string.own_order_detail_package_width_hint).apply {
+            inputType = android.text.InputType.TYPE_CLASS_NUMBER
+        }
+        val height = field(R.string.own_order_detail_package_height_hint).apply {
+            inputType = android.text.InputType.TYPE_CLASS_NUMBER
+        }
+        val reason = field(R.string.own_order_detail_package_reason_hint).apply {
+            minLines = 2
+            inputType = android.text.InputType.TYPE_CLASS_TEXT or android.text.InputType.TYPE_TEXT_FLAG_MULTI_LINE
+        }
+        listOf(label, tracking, weight, length, width, height, reason).forEach { panel.addView(it) }
+        fun optionalInt(value: String): Int? = value.trim().takeIf { it.isNotEmpty() }?.toIntOrNull()
+        AlertDialog.Builder(context).setTitle(R.string.own_order_detail_add_package)
+            .setView(ScrollView(context).apply { addView(panel) })
+            .setNegativeButton(R.string.common_cancel, null)
+            .setPositiveButton(R.string.common_save) { _, _ ->
+                val parsedWeight = optionalInt(weight.text.toString())
+                val parsedLength = optionalInt(length.text.toString())
+                val parsedWidth = optionalInt(width.text.toString())
+                val parsedHeight = optionalInt(height.text.toString())
+                val reasonValue = reason.text.toString().trim()
+                if (label.text.toString().trim().isBlank() || tracking.text.toString().trim().isBlank() ||
+                    listOf(parsedWeight, parsedLength, parsedWidth, parsedHeight).any { it != null && it <= 0 } ||
+                    reasonValue.length !in 3..2000) {
+                    AlertDialog.Builder(context).setMessage(R.string.own_order_detail_package_validation)
+                        .setPositiveButton(R.string.common_ok, null).show()
+                } else actions.addShipmentPackages(
+                    orderId,
+                    listOf(
+                        com.mmbazaar.admin.feature.ownbusiness.orders.domain.OwnOrderShipmentPackageDraft(
+                            packageLabel = label.text.toString(),
+                            trackingReference = tracking.text.toString(),
+                            weightGrams = parsedWeight,
+                            lengthMm = parsedLength,
+                            widthMm = parsedWidth,
+                            heightMm = parsedHeight
+                        )
+                    ),
+                    reasonValue
+                )
+            }.show()
+    }
+
+    private fun requestDestinationAmendment(detail: OwnOrderDetail) {
+        val panel = LinearLayout(context).apply {
+            orientation = LinearLayout.VERTICAL
+            setPadding(dp(16), dp(8), dp(16), dp(4))
+        }
+        fun field(hint: Int, value: String) = EditText(context).apply {
+            this.hint = context.getString(hint)
+            setText(value)
+        }
+        val district = field(R.string.own_order_intake_delivery_district, detail.deliveryDistrict)
+        val area = field(R.string.own_order_intake_delivery_area, detail.deliveryArea)
+        val postal = field(R.string.own_order_intake_delivery_postal_code, detail.deliveryPostalCode)
+        val reason = field(R.string.own_order_detail_destination_reason_hint, "")
+        reason.minLines = 2
+        reason.inputType = android.text.InputType.TYPE_CLASS_TEXT or android.text.InputType.TYPE_TEXT_FLAG_MULTI_LINE
+        listOf(district, area, postal, reason).forEach { panel.addView(it) }
+        AlertDialog.Builder(context).setTitle(R.string.own_order_detail_amend_destination)
+            .setMessage(R.string.own_order_detail_destination_amendment_policy)
+            .setView(panel).setNegativeButton(R.string.common_cancel, null)
+            .setPositiveButton(R.string.common_save) { _, _ ->
+                val districtValue = district.text.toString().trim()
+                val areaValue = area.text.toString().trim()
+                val postalValue = postal.text.toString().trim()
+                val reasonValue = reason.text.toString().trim()
+                if (districtValue.length !in 2..100 || areaValue.length > 120 ||
+                    postalValue.length > 20 || reasonValue.length !in 3..1000) {
+                    AlertDialog.Builder(context).setMessage(R.string.own_order_detail_destination_validation)
+                        .setPositiveButton(R.string.common_ok, null).show()
+                } else actions.updateDeliveryDestination(
+                    orderId, districtValue, areaValue, postalValue, reasonValue
+                )
+            }.show()
+    }
+
+    private fun requestCourierClaim(detail: OwnOrderDetail, state: OwnOrdersState) {
+        val shipment = detail.shipment.shipment ?: return
+        val attachments = state.orderAttachments[orderId].orEmpty()
+        if (attachments.isEmpty()) {
+            AlertDialog.Builder(context)
+                .setMessage(R.string.own_order_detail_claim_evidence_required)
+                .setPositiveButton(R.string.common_ok, null).show()
+            return
+        }
+        val coverage = runCatching { org.json.JSONObject(shipment.courierCoverageSnapshot) }.getOrNull()
+        val currency = coverage?.optString("currency_code").orEmpty()
+        if (currency.isBlank()) {
+            AlertDialog.Builder(context).setMessage(R.string.own_order_detail_claim_currency_missing)
+                .setPositiveButton(R.string.common_ok, null).show()
+            return
+        }
+        val panel = LinearLayout(context).apply {
+            orientation = LinearLayout.VERTICAL
+            setPadding(dp(8), dp(4), dp(8), dp(4))
+        }
+        val type = android.widget.Spinner(context).apply {
+            adapter = android.widget.ArrayAdapter(
+                context, android.R.layout.simple_spinner_dropdown_item,
+                listOf("lost_parcel", "damaged_parcel")
+            )
+        }
+        val amount = EditText(context).apply {
+            hint = context.getString(R.string.own_order_detail_claim_amount_hint)
+            inputType = android.text.InputType.TYPE_CLASS_NUMBER or android.text.InputType.TYPE_NUMBER_FLAG_DECIMAL
+        }
+        val reason = EditText(context).apply {
+            hint = context.getString(R.string.own_order_detail_claim_reason_hint)
+            minLines = 2
+            inputType = android.text.InputType.TYPE_CLASS_TEXT or android.text.InputType.TYPE_TEXT_FLAG_MULTI_LINE
+        }
+        val evidenceChecks = attachments.map { attachment ->
+            android.widget.CheckBox(context).apply {
+                text = attachment.fileName + " • " + attachment.mimeType
+                tag = attachment.id
+            }
+        }
+        listOf(
+            text(context.getString(R.string.own_order_detail_claim_type), 12f, MUTED),
+            type, amount, reason,
+            text(context.getString(R.string.own_order_detail_claim_evidence), 12f, MUTED)
+        ).forEach { panel.addView(it) }
+        evidenceChecks.forEach { panel.addView(it) }
+        AlertDialog.Builder(context)
+            .setTitle(R.string.own_order_detail_claim_create)
+            .setView(ScrollView(context).apply { addView(panel) })
+            .setNegativeButton(R.string.common_cancel, null)
+            .setPositiveButton(R.string.common_save) { _, _ ->
+                val parsedAmount = runCatching { java.math.BigDecimal(amount.text.toString().trim()) }.getOrNull()
+                val selectedEvidence = evidenceChecks.filter { it.isChecked }.mapNotNull { it.tag as? String }
+                if (parsedAmount == null || parsedAmount <= java.math.BigDecimal.ZERO ||
+                    reason.text.toString().trim().length !in 3..2000 || selectedEvidence.isEmpty()) {
+                    AlertDialog.Builder(context).setMessage(R.string.own_order_detail_claim_validation)
+                        .setPositiveButton(R.string.common_ok, null).show()
+                } else {
+                    actions.createCourierClaim(
+                        orderId, type.selectedItem?.toString().orEmpty(), parsedAmount,
+                        currency, reason.text.toString(), selectedEvidence
+                    )
+                }
+            }.show()
+    }
+
+    private fun requestCourierClaimDecision(
+        claim: com.mmbazaar.admin.feature.ownbusiness.orders.domain.OwnCourierClaim,
+        targetStatus: String
+    ) {
+        val panel = LinearLayout(context).apply {
+            orientation = LinearLayout.VERTICAL
+            setPadding(dp(16), dp(8), dp(16), dp(4))
+        }
+        val amount = EditText(context).apply {
+            hint = context.getString(R.string.own_order_detail_claim_approved_amount_hint)
+            inputType = android.text.InputType.TYPE_CLASS_NUMBER or android.text.InputType.TYPE_NUMBER_FLAG_DECIMAL
+            visibility = if (targetStatus == "approved") View.VISIBLE else View.GONE
+        }
+        val note = EditText(context).apply {
+            hint = context.getString(R.string.own_order_detail_claim_decision_note_hint)
+            minLines = 2
+            inputType = android.text.InputType.TYPE_CLASS_TEXT or android.text.InputType.TYPE_TEXT_FLAG_MULTI_LINE
+        }
+        panel.addView(amount)
+        panel.addView(note)
+        AlertDialog.Builder(context).setTitle(
+            if (targetStatus == "under_review") R.string.own_order_detail_claim_review
+            else if (targetStatus == "approved") R.string.own_order_detail_claim_approve
+            else R.string.own_order_detail_claim_reject
+        ).setView(panel).setNegativeButton(R.string.common_cancel, null)
+            .setPositiveButton(R.string.common_save) { _, _ ->
+                val approved = if (targetStatus == "approved") {
+                    runCatching { java.math.BigDecimal(amount.text.toString().trim()) }.getOrNull()
+                } else null
+                val decision = note.text.toString().trim()
+                if (decision.length !in 3..2000 ||
+                    (targetStatus == "approved" && (approved == null || approved <= java.math.BigDecimal.ZERO ||
+                        approved > claim.requestedAmount))) {
+                    AlertDialog.Builder(context).setMessage(R.string.own_order_detail_claim_decision_validation)
+                        .setPositiveButton(R.string.common_ok, null).show()
+                } else actions.transitionCourierClaim(orderId, claim.id, targetStatus, approved, decision)
+            }.show()
+    }
+
+    private fun requestCourierClaimRecovery(claim: com.mmbazaar.admin.feature.ownbusiness.orders.domain.OwnCourierClaim) {
+        val panel = LinearLayout(context).apply {
+            orientation = LinearLayout.VERTICAL
+            setPadding(dp(16), dp(8), dp(16), dp(4))
+        }
+        fun input(hint: Int, type: Int = android.text.InputType.TYPE_CLASS_TEXT) =
+            EditText(context).apply { this.hint = context.getString(hint); inputType = type }
+        val amount = input(R.string.own_order_detail_claim_recovery_amount_hint,
+            android.text.InputType.TYPE_CLASS_NUMBER or android.text.InputType.TYPE_NUMBER_FLAG_DECIMAL)
+        val reference = input(R.string.own_order_detail_claim_recovery_reference_hint)
+        val reason = input(R.string.own_order_detail_claim_recovery_reason_hint,
+            android.text.InputType.TYPE_CLASS_TEXT or android.text.InputType.TYPE_TEXT_FLAG_MULTI_LINE)
+        reason.minLines = 2
+        listOf(amount, reference, reason).forEach { panel.addView(it) }
+        AlertDialog.Builder(context).setTitle(R.string.own_order_detail_claim_record_recovery)
+            .setView(panel).setNegativeButton(R.string.common_cancel, null)
+            .setPositiveButton(R.string.common_save) { _, _ ->
+                val parsed = runCatching { java.math.BigDecimal(amount.text.toString().trim()) }.getOrNull()
+                if (parsed == null || parsed <= java.math.BigDecimal.ZERO ||
+                    reference.text.toString().trim().isBlank() || reason.text.toString().trim().length !in 3..2000 ||
+                    claim.approvedAmount == null || parsed > claim.approvedAmount.subtract(claim.recoveredAmount)) {
+                    AlertDialog.Builder(context).setMessage(R.string.own_order_detail_claim_recovery_validation)
+                        .setPositiveButton(R.string.common_ok, null).show()
+                } else actions.recordCourierClaimRecovery(
+                    orderId, claim.id, parsed, reference.text.toString(), reason.text.toString()
+                )
+            }.show()
+    }
+
+    private fun requestTrackingEvent() {
+        val panel = LinearLayout(context).apply {
+            orientation = LinearLayout.VERTICAL
+            setPadding(dp(8), dp(4), dp(8), dp(4))
+        }
+        val types = listOf(
+            "label_created", "pickup_scheduled", "picked_up", "in_transit",
+            "out_for_delivery", "delivery_failed", "delivery_exception", "delivered",
+            "returned_to_origin", "other"
+        )
+        val type = android.widget.Spinner(context).apply {
+            adapter = android.widget.ArrayAdapter(context, android.R.layout.simple_spinner_dropdown_item, types)
+        }
+        val location = EditText(context).apply {
+            hint = context.getString(R.string.own_order_detail_tracking_location_hint)
+            minHeight = dp(48)
+        }
+        val description = EditText(context).apply {
+            hint = context.getString(R.string.own_order_detail_tracking_description_hint)
+            minLines = 2
+            inputType = android.text.InputType.TYPE_CLASS_TEXT or android.text.InputType.TYPE_TEXT_FLAG_MULTI_LINE
+        }
+        listOf(type, location, description).forEach { panel.addView(it) }
+        AlertDialog.Builder(context)
+            .setTitle(R.string.own_order_detail_record_tracking_event)
+            .setView(panel)
+            .setNegativeButton(R.string.common_cancel, null)
+            .setPositiveButton(R.string.common_save) { _, _ ->
+                val detailText = description.text?.toString().orEmpty().trim()
+                if (detailText.isBlank()) {
+                    description.error = context.getString(R.string.own_order_detail_tracking_description_required)
+                    return@setPositiveButton
+                }
+                actions.recordTrackingEvent(
+                    orderId, type.selectedItem?.toString().orEmpty(),
+                    location.text?.toString().orEmpty(), detailText
+                )
+            }.show()
+    }
+
+    private fun requestShipmentDraft(detail: OwnOrderDetail) {
+        val existing = detail.shipment.shipment
+        val destinationDistrict = detail.deliveryDistrict.trim()
+        val destinationArea = detail.deliveryArea.trim()
+        val destinationPostalCode = detail.deliveryPostalCode.trim()
+        fun matchesDestination(coverage: OwnCourierCoverage): Boolean =
+            destinationDistrict.isNotBlank() &&
+                coverage.district.trim().equals(destinationDistrict, ignoreCase = true) &&
+                (coverage.area.isBlank() || coverage.area.trim().equals(destinationArea, ignoreCase = true)) &&
+                (coverage.postalCode.isBlank() || coverage.postalCode.trim() == destinationPostalCode)
+        val activeCouriers = courierDirectory().filter { courier ->
+            courier.status == "active" && courier.coverage.any {
+                it.status == "active" && matchesDestination(it)
+            }
+        }
+        val panel = LinearLayout(context).apply {
+            orientation = LinearLayout.VERTICAL
+            setPadding(dp(8), dp(4), dp(8), dp(4))
+        }
+        val type = android.widget.Spinner(context).apply {
+            adapter = android.widget.ArrayAdapter(
+                context, android.R.layout.simple_spinner_dropdown_item, listOf("manual", "courier")
+            )
+            setSelection(if (existing?.carrierType == "courier") 1 else 0)
+        }
+        val courierSpinner = android.widget.Spinner(context)
+        courierSpinner.adapter = android.widget.ArrayAdapter(
+            context, android.R.layout.simple_spinner_dropdown_item,
+            activeCouriers.map { it.name + " • " + it.code }
+        )
+        val coverageSpinner = android.widget.Spinner(context)
+        val quotePreview = text("", 11f, MUTED)
+        fun availableCoverage(): List<OwnCourierCoverage> =
+            activeCouriers.getOrNull(courierSpinner.selectedItemPosition)?.coverage?.filter {
+                it.status == "active" && matchesDestination(it)
+            }.orEmpty()
+        fun updateQuotePreview() {
+            val selected = availableCoverage().getOrNull(coverageSpinner.selectedItemPosition)
+            quotePreview.text = if (selected == null) "" else context.getString(
+                R.string.own_order_detail_customer_delivery_quote_preview,
+                selected.deliveryFee.toPlainString(), selected.remoteAreaSurcharge.toPlainString(),
+                selected.deliveryFee.add(selected.remoteAreaSurcharge).toPlainString(), selected.currencyCode
+            )
+        }
+        fun updateCoverageSelection(preferredId: String = "") {
+            val options = availableCoverage()
+            coverageSpinner.adapter = android.widget.ArrayAdapter(
+                context, android.R.layout.simple_spinner_dropdown_item,
+                options.map {
+                    it.locationLabel + " • Delivery " + it.deliveryFee.toPlainString() + " " + it.currencyCode +
+                        " • Remote " + it.remoteAreaSurcharge.toPlainString() +
+                        " • COD " + it.codFixedFee.toPlainString() + " + " + it.codPercentage.toPlainString() + "%" +
+                        " • SLA " + it.minimumSlaDays + "–" + it.maximumSlaDays + "d"
+                }
+            )
+            val selected = options.indexOfFirst { it.id == preferredId }
+            if (selected >= 0) coverageSpinner.setSelection(selected)
+            updateQuotePreview()
+        }
+        val existingCourierIndex = activeCouriers.indexOfFirst { it.id == existing?.courierId }
+        if (existingCourierIndex >= 0) courierSpinner.setSelection(existingCourierIndex)
+        updateCoverageSelection(existing?.courierCoverageId.orEmpty())
+        val courierLabel = text(context.getString(R.string.own_order_detail_select_courier), 12f, MUTED)
+        val coverageLabel = text(context.getString(R.string.own_order_detail_select_courier_coverage), 12f, MUTED)
+        fun field(hintText: String, value: String = "") = EditText(context).apply {
+            hint = hintText
+            setText(value)
+            minHeight = dp(48)
+        }
+        val selectedCourier = activeCouriers.getOrNull(courierSpinner.selectedItemPosition)
+        val name = field(context.getString(R.string.own_order_detail_carrier_name),
+            if (existing?.carrierType == "courier") selectedCourier?.name.orEmpty() else existing?.carrierName.orEmpty())
+        val contact = field(context.getString(R.string.own_order_detail_carrier_contact),
+            if (existing?.carrierType == "courier") selectedCourier?.contactPhone.orEmpty() else existing?.carrierContact.orEmpty())
+        val tracking = field(context.getString(R.string.own_order_detail_tracking_reference), existing?.trackingReference.orEmpty())
+        val url = field(context.getString(R.string.own_order_detail_tracking_url), existing?.trackingUrl.orEmpty())
+        val note = field(context.getString(R.string.own_order_detail_dispatch_note), existing?.dispatchNote.orEmpty())
+        val consentChannel = android.widget.Spinner(context).apply {
+            adapter = android.widget.ArrayAdapter(
+                context, android.R.layout.simple_spinner_dropdown_item,
+                listOf("phone", "sms", "whatsapp", "in_person", "other")
+            )
+            val existingIndex = listOf("phone", "sms", "whatsapp", "in_person", "other")
+                .indexOf(existing?.customerConsentChannel)
+            if (existingIndex >= 0) setSelection(existingIndex)
+        }
+        val consentChannelLabel = text(context.getString(R.string.own_order_detail_customer_consent_channel), 12f, MUTED)
+        val consentReference = field(
+            context.getString(R.string.own_order_detail_customer_consent_reference),
+            existing?.customerConsentReference.orEmpty()
+        )
+        panel.addView(text(context.getString(R.string.own_order_detail_courier_destination,
+            destinationDistrict.ifBlank { "—" }, destinationArea.ifBlank { "—" }, destinationPostalCode.ifBlank { "—" }), 11f, MUTED))
+        listOf(text(context.getString(R.string.own_order_detail_carrier_type), 12f, MUTED), type,
+            courierLabel, courierSpinner, coverageLabel, coverageSpinner, quotePreview, name, contact, tracking, url, note,
+            consentChannelLabel, consentChannel, consentReference
+        ).forEach { panel.addView(it) }
+        fun renderCarrierSelection() {
+            val isCourier = type.selectedItem?.toString() == "courier"
+            courierLabel.visibility = if (isCourier) View.VISIBLE else View.GONE
+            courierSpinner.visibility = if (isCourier) View.VISIBLE else View.GONE
+            coverageLabel.visibility = if (isCourier) View.VISIBLE else View.GONE
+            coverageSpinner.visibility = if (isCourier) View.VISIBLE else View.GONE
+            consentChannelLabel.visibility = if (isCourier) View.VISIBLE else View.GONE
+            consentChannel.visibility = if (isCourier) View.VISIBLE else View.GONE
+            consentReference.visibility = if (isCourier) View.VISIBLE else View.GONE
+            if (isCourier) {
+                val selected = activeCouriers.getOrNull(courierSpinner.selectedItemPosition)
+                if (selected != null) {
+                    name.setText(selected.name)
+                    contact.setText(selected.contactPhone)
+                    name.isEnabled = false
+                } else {
+                    name.setText("")
+                    contact.setText("")
+                    name.isEnabled = false
+                }
+            } else {
+                name.isEnabled = true
+                if (existing?.carrierType == "courier") {
+                    name.setText("")
+                    contact.setText("")
+                }
+            }
+        }
+        coverageSpinner.onItemSelectedListener = object : android.widget.AdapterView.OnItemSelectedListener {
+            override fun onNothingSelected(parent: android.widget.AdapterView<*>?) = updateQuotePreview()
+            override fun onItemSelected(parent: android.widget.AdapterView<*>?, view: View?, position: Int, id: Long) =
+                updateQuotePreview()
+        }
+        courierSpinner.onItemSelectedListener = object : android.widget.AdapterView.OnItemSelectedListener {
+            override fun onNothingSelected(parent: android.widget.AdapterView<*>?) {
+                updateCoverageSelection()
+                renderCarrierSelection()
+            }
+            override fun onItemSelected(parent: android.widget.AdapterView<*>?, view: View?, position: Int, id: Long) {
+                updateCoverageSelection()
+                renderCarrierSelection()
+            }
+        }
+        type.onItemSelectedListener = object : android.widget.AdapterView.OnItemSelectedListener {
+            override fun onNothingSelected(parent: android.widget.AdapterView<*>?) = renderCarrierSelection()
+            override fun onItemSelected(parent: android.widget.AdapterView<*>?, view: View?, position: Int, id: Long) =
+                renderCarrierSelection()
+        }
+        renderCarrierSelection()
+        AlertDialog.Builder(context)
+            .setTitle(context.getString(if (existing == null) R.string.own_order_detail_assign_shipment_title else R.string.own_order_detail_update_shipment_title))
+            .setMessage(context.getString(R.string.own_order_detail_dispatch_policy))
+            .setView(panel)
+            .setNegativeButton(context.getString(R.string.common_cancel), null)
+            .setPositiveButton(context.getString(R.string.common_save)) { _, _ ->
+                val isCourier = type.selectedItem?.toString() == "courier"
+                val courier = activeCouriers.getOrNull(courierSpinner.selectedItemPosition)
+                val coverage = availableCoverage().getOrNull(coverageSpinner.selectedItemPosition)
+                if (isCourier && (courier == null || coverage == null)) {
+                    AlertDialog.Builder(context)
+                        .setMessage(if (destinationDistrict.isBlank()) R.string.own_order_detail_courier_destination_required else R.string.own_order_detail_courier_coverage_required)
+                        .setPositiveButton(R.string.common_ok, null).show()
+                    return@setPositiveButton
+                }
+                if (isCourier && consentReference.text?.toString().orEmpty().trim().isBlank()) {
+                    consentReference.error = context.getString(R.string.own_order_detail_customer_consent_reference_required)
+                    return@setPositiveButton
+                }
+                actions.saveShipment(
+                    orderId,
+                    OwnOrderShipmentDraft(
+                        carrierType = if (isCourier) "courier" else "manual",
+                        carrierName = if (isCourier) courier?.name.orEmpty() else name.text?.toString().orEmpty(),
+                        carrierContact = if (isCourier) courier?.contactPhone.orEmpty() else contact.text?.toString().orEmpty(),
+                        trackingReference = tracking.text?.toString().orEmpty(),
+                        trackingUrl = url.text?.toString().orEmpty(),
+                        dispatchNote = note.text?.toString().orEmpty(),
+                        courierId = if (isCourier) courier?.id else null,
+                        courierCoverageId = if (isCourier) coverage?.id else null,
+                        customerConsentChannel = if (isCourier) consentChannel.selectedItem?.toString().orEmpty() else "",
+                        customerConsentReference = if (isCourier) consentReference.text?.toString().orEmpty() else ""
+                    )
+                )
+            }
+            .show()
+    }
+
+    private fun showConsumeStockDialog(
+        detail: OwnOrderDetail,
+        activeBins: List<OwnActiveBinOption>
+    ) {
+        if (activeBins.isEmpty()) {
+            AlertDialog.Builder(context)
+                .setMessage(R.string.own_order_detail_bin_required)
+                .setPositiveButton(R.string.common_ok, null)
+                .show()
+            return
+        }
+        val productGroups = detail.stock.reservations.filter { it.status == "active" }
+            .groupBy { it.productId }.toList()
+        if (productGroups.isEmpty()) return
+        val selectedBins = mutableMapOf<String, String>()
+        val panel = LinearLayout(context).apply {
+            orientation = LinearLayout.VERTICAL
+            setPadding(dp(20), dp(8), dp(20), dp(4))
+        }
+        panel.addView(text(context.getString(R.string.own_order_detail_bin_consume_notice), 12f, MUTED))
+        productGroups.forEach { (productId, lines) ->
+            val productTitle = detail.items.firstOrNull { it.productId == productId }?.productTitle ?: productId
+            val quantity = lines.sumOf { it.quantity }
+            panel.addView(text(
+                context.getString(R.string.own_order_detail_bin_product_quantity, productTitle, quantity),
+                13f, INK, true
+            ), spaced())
+            val picker = TextView(context).apply {
+                text = context.getString(R.string.own_order_detail_bin_select)
+                textSize = 14f
+                setTextColor(INK)
+                setPadding(dp(10), dp(13), dp(10), dp(13))
+                setBackground(android.graphics.drawable.GradientDrawable().apply {
+                    setColor(Color.WHITE)
+                    cornerRadius = dp(10).toFloat()
+                    setStroke(dp(1), AdminDesignTokens.light.border)
+                })
+                setOnClickListener {
+                    AlertDialog.Builder(context)
+                        .setTitle(R.string.own_order_detail_bin_select)
+                        .setSingleChoiceItems(activeBins.map { it.displayName }.toTypedArray(), -1) { dialog, which ->
+                            selectedBins[productId] = activeBins[which].id
+                            text = activeBins[which].displayName
+                            dialog.dismiss()
+                        }
+                        .setNegativeButton(R.string.common_cancel, null)
+                        .show()
+                }
+            }
+            panel.addView(picker, spaced())
+        }
+        val dialog = AlertDialog.Builder(context)
+            .setTitle(R.string.own_order_detail_confirm_deduction)
+            .setMessage(R.string.own_order_detail_deduction_message)
+            .setView(ScrollView(context).apply { addView(panel) })
+            .setNegativeButton(R.string.common_cancel, null)
+            .setPositiveButton(R.string.own_order_detail_consume, null)
+            .create()
+        dialog.setOnShowListener {
+            dialog.getButton(AlertDialog.BUTTON_POSITIVE).setOnClickListener {
+                if (selectedBins.size != productGroups.size) {
+                    AlertDialog.Builder(context)
+                        .setMessage(R.string.own_order_detail_bin_required)
+                        .setPositiveButton(R.string.common_ok, null)
+                        .show()
+                    return@setOnClickListener
+                }
+                val assignments = productGroups.map { (productId, lines) ->
+                    OwnOrderBinAssignment(
+                        productId = productId,
+                        binId = requireNotNull(selectedBins[productId]),
+                        quantity = lines.sumOf { it.quantity }
+                    )
+                }
+                actions.consumeStock(orderId, assignments)
+                dialog.dismiss()
+            }
+        }
+        dialog.show()
+        dialog.window?.setLayout((resources.displayMetrics.widthPixels * 0.92f).toInt(), -2)
+    }
+
+    private fun requestDispatch() {
+        val panel = LinearLayout(context).apply {
+            orientation = LinearLayout.VERTICAL
+            setPadding(dp(8), dp(4), dp(8), dp(4))
+        }
+        val reason = EditText(context).apply {
+            hint = context.getString(R.string.own_order_detail_dispatch_reason_hint)
+            minLines = 2
+        }
+        val evidence = EditText(context).apply {
+            hint = context.getString(R.string.own_order_detail_dispatch_evidence_hint)
+        }
+        panel.addView(reason)
+        panel.addView(evidence)
+        AlertDialog.Builder(context)
+            .setTitle(context.getString(R.string.own_order_detail_dispatch_title))
+            .setMessage(context.getString(R.string.own_order_detail_dispatch_message))
+            .setView(panel)
+            .setNegativeButton(context.getString(R.string.common_cancel), null)
+            .setPositiveButton(context.getString(R.string.own_order_detail_dispatch)) { _, _ ->
+                val value = reason.text?.toString().orEmpty().trim()
+                if (value.isNotBlank()) {
+                    actions.dispatchShipment(
+                        orderId, value, evidence.text?.toString().orEmpty().trim()
+                    )
+                } else {
+                    AlertDialog.Builder(context)
+                        .setMessage(context.getString(R.string.own_order_detail_dispatch_reason))
+                        .setPositiveButton(context.getString(R.string.common_ok), null)
+                        .show()
+                }
+            }
+            .show()
+    }
+
+    private fun lineInline(label: String, value: String) {
+        content.addView(text(context.getString(R.string.own_order_detail_label_value, label, value), 12f, MUTED), spaced())
+    }
+
+    private fun requestPickedQuantity(orderItemId: String, currentQuantity: Int) {
+        val panel = LinearLayout(context).apply {
+            orientation = LinearLayout.VERTICAL
+            setPadding(dp(8), dp(4), dp(8), dp(4))
+        }
+        val quantity = EditText(context).apply {
+            hint = context.getString(R.string.own_order_detail_picked_quantity_hint)
+            inputType = android.text.InputType.TYPE_CLASS_NUMBER
+            setText(currentQuantity.toString())
+        }
+        val reason = EditText(context).apply {
+            hint = context.getString(R.string.own_order_detail_pick_note_hint)
+            minLines = 2
+        }
+        panel.addView(quantity)
+        panel.addView(reason)
+        AlertDialog.Builder(context)
+            .setTitle(context.getString(R.string.own_order_detail_picked_quantity_title))
+            .setView(panel)
+            .setNegativeButton(context.getString(R.string.common_cancel), null)
+            .setPositiveButton(context.getString(R.string.common_save)) { _, _ ->
+                val value = quantity.text?.toString()?.toIntOrNull()
+                if (value != null && value >= 0) {
+                    actions.updatePickedQuantity(
+                        orderId, orderItemId, value,
+                        reason.text?.toString().orEmpty().trim()
+                    )
+                } else {
+                    AlertDialog.Builder(context)
+                        .setMessage(context.getString(R.string.own_order_detail_picked_quantity_validation))
+                        .setPositiveButton(context.getString(R.string.common_ok), null)
+                        .show()
+                }
+            }
+            .show()
+    }
+
+    private fun requestQc(passed: Boolean) {
+        requestReason(
+            context.getString(if (passed) R.string.own_order_detail_qc_pass_title else R.string.own_order_detail_qc_fail_title),
+            context.getString(if (passed) R.string.own_order_detail_qc_observation_hint else R.string.own_order_detail_qc_failure_reason_hint)
+        ) { actions.recordQc(orderId, passed, it) }
+    }
+
+    private fun requestPackingCompletion() {
+        requestReason(
+            "Packing completion",
+            "Packing সম্পন্ন হওয়ার audit reason"
+        ) { actions.completePacking(orderId, it) }
+    }
+
+    private fun requestReason(title: String, hintText: String, submit: (String) -> Unit) {
+        val reason = EditText(context).apply {
+            hint = hintText
+            minLines = 2
+            inputType = android.text.InputType.TYPE_CLASS_TEXT or
+                android.text.InputType.TYPE_TEXT_FLAG_MULTI_LINE
+        }
+        AlertDialog.Builder(context)
+            .setTitle(title)
+            .setView(reason)
+            .setNegativeButton(context.getString(R.string.common_cancel), null)
+            .setPositiveButton(context.getString(R.string.common_confirm)) { _, _ ->
+                val value = reason.text?.toString().orEmpty().trim()
+                if (value.isNotBlank()) submit(value)
+                else AlertDialog.Builder(context)
+                    .setMessage(context.getString(R.string.own_order_detail_reason_required))
+                    .setPositiveButton(context.getString(R.string.common_ok), null)
+                    .show()
+            }
+            .show()
+    }
+
+    private fun showAttachmentPreview(download: OwnOrderAttachmentDownload) {
+        if (download.bytes.isEmpty() || download.bytes.size > MAX_PREVIEW_BYTES) {
+            showPreviewError(context.getString(R.string.own_order_pod_evidence_preview_too_large))
+            return
+        }
+        Thread({
+            val result = runCatching {
+                val mimeType = download.mimeType.substringBefore(';').trim().lowercase(Locale.ROOT)
+                when (mimeType) {
+                    "image/jpeg", "image/png", "image/webp" -> decodePreviewImage(download.bytes)
+                    "application/pdf" -> renderFirstPdfPage(download.bytes)
+                    else -> throw IllegalArgumentException(
+                        context.getString(R.string.own_order_pod_evidence_preview_unsupported)
+                    )
+                }
+            }
+            val posted = post {
+                result.onSuccess { preview ->
+                    if (isAttachedToWindow) showPreviewDialog(download, preview)
+                    else {
+                        preview.bitmap.recycle()
+                        preview.cleanup?.invoke()
+                    }
+                }.onFailure {
+                    if (isAttachedToWindow) {
+                        showPreviewError(it.message ?: context.getString(R.string.own_order_pod_evidence_preview_failed))
+                    }
+                }
+            }
+            if (!posted) {
+                result.getOrNull()?.let {
+                    it.bitmap.recycle()
+                    it.cleanup?.invoke()
+                }
+            }
+        }, "own-pod-preview").start()
+    }
+
+    private fun showPreviewDialog(download: OwnOrderAttachmentDownload, preview: AttachmentPreview) {
+        val image = ImageView(context).apply {
+            setImageBitmap(preview.bitmap)
+            scaleType = ImageView.ScaleType.FIT_CENTER
+            adjustViewBounds = true
+            maxHeight = dp(560)
+            contentDescription = download.fileName
+            setPadding(dp(8), dp(8), dp(8), dp(8))
+        }
+        val container = ScrollView(context).apply {
+            addView(image, ViewGroup.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT,
+                ViewGroup.LayoutParams.WRAP_CONTENT
+            ))
+            setBackgroundColor(AdminDesignTokens.light.surface)
+        }
+        val dialog = AlertDialog.Builder(context)
+            .setTitle(
+                if (preview.isPdf) context.getString(R.string.own_order_pod_evidence_pdf_preview_title, download.fileName)
+                else context.getString(R.string.own_order_pod_evidence_image_preview_title, download.fileName)
+            )
+            .setView(container)
+            .setPositiveButton(context.getString(R.string.common_close), null)
+            .create()
+        dialog.setOnDismissListener {
+            preview.bitmap.recycle()
+            preview.cleanup?.invoke()
+        }
+        dialog.show()
+        dialog.window?.setLayout(
+            (resources.displayMetrics.widthPixels * 0.94f).toInt(),
+            (resources.displayMetrics.heightPixels * 0.78f).toInt()
+        )
+    }
+
+    private fun decodePreviewImage(bytes: ByteArray): AttachmentPreview {
+        val bounds = BitmapFactory.Options().apply { inJustDecodeBounds = true }
+        BitmapFactory.decodeByteArray(bytes, 0, bytes.size, bounds)
+        require(bounds.outWidth > 0 && bounds.outHeight > 0) {
+            context.getString(R.string.own_order_pod_evidence_preview_failed)
+        }
+        var sampleSize = 1
+        while (bounds.outWidth / sampleSize > MAX_PREVIEW_EDGE ||
+            bounds.outHeight / sampleSize > MAX_PREVIEW_EDGE
+        ) {
+            sampleSize *= 2
+        }
+        val bitmap = BitmapFactory.decodeByteArray(
+            bytes, 0, bytes.size,
+            BitmapFactory.Options().apply { inSampleSize = sampleSize; inPreferredConfig = Bitmap.Config.RGB_565 }
+        ) ?: throw IllegalArgumentException(context.getString(R.string.own_order_pod_evidence_preview_failed))
+        return AttachmentPreview(bitmap = bitmap, isPdf = false)
+    }
+
+    private fun renderFirstPdfPage(bytes: ByteArray): AttachmentPreview {
+        val file = java.io.File.createTempFile("own-pod-preview-", ".pdf", context.cacheDir)
+        try {
+            file.outputStream().use { it.write(bytes) }
+            val descriptor = ParcelFileDescriptor.open(file, ParcelFileDescriptor.MODE_READ_ONLY)
+            descriptor.use { parcelFile ->
+                PdfRenderer(parcelFile).use { renderer ->
+                    require(renderer.pageCount > 0) {
+                        context.getString(R.string.own_order_pod_evidence_preview_failed)
+                    }
+                    renderer.openPage(0).use { page ->
+                        val availableWidth = (resources.displayMetrics.widthPixels * 0.86f)
+                            .toInt().coerceIn(320, MAX_PREVIEW_EDGE)
+                        val scale = minOf(
+                            availableWidth.toFloat() / page.width,
+                            MAX_PREVIEW_EDGE.toFloat() / page.height
+                        )
+                        val width = (page.width * scale).toInt().coerceAtLeast(1)
+                        val height = (page.height * scale).toInt().coerceAtLeast(1)
+                        val bitmap = Bitmap.createBitmap(width, height, Bitmap.Config.ARGB_8888)
+                        page.render(bitmap, null, null, PdfRenderer.Page.RENDER_MODE_FOR_DISPLAY)
+                        return AttachmentPreview(bitmap = bitmap, isPdf = true, cleanup = { file.delete() })
+                    }
+                }
+            }
+        } catch (failure: Exception) {
+            file.delete()
+            throw failure
+        }
+    }
+
+    private fun showPreviewError(message: String) {
+        AlertDialog.Builder(context)
+            .setMessage(message)
+            .setPositiveButton(context.getString(R.string.common_ok), null)
+            .show()
+    }
+
+    private data class AttachmentPreview(
+        val bitmap: Bitmap,
+        val isPdf: Boolean,
+        val cleanup: (() -> Unit)? = null
+    )
+
+    private fun section(title: String) {
+        content.addView(text(title, 16f, INK, true), spaced())
+    }
+
+    private fun cardSection(block: LinearLayout.() -> Unit) {
+        val card = LinearLayout(context).apply {
+            orientation = LinearLayout.VERTICAL
+            setPadding(dp(14), dp(10), dp(14), dp(10))
+            background = GradientDrawable().apply {
+                setColor(AdminDesignTokens.light.surface)
+                cornerRadius = dp(14).toFloat()
+                setStroke(dp(1), AdminDesignTokens.light.border)
+            }
+            block()
+        }
+        content.addView(card, spaced())
+    }
+
+    private fun LinearLayout.line(label: String, value: String) {
+        addView(text(label, 11f, MUTED, true))
+        addView(text(value, 13f, INK))
+    }
+
+    private fun button(title: String, action: () -> Unit) = Button(context).apply {
+        text = title
+        isAllCaps = false
+        minHeight = dp(48)
+        setOnClickListener { action() }
+    }
+
+    private fun text(value: String, size: Float, color: Int, bold: Boolean = false) =
+        TextView(context).apply {
+            text = value
+            textSize = size
+            setTextColor(color)
+            if (bold) typeface = Typeface.DEFAULT_BOLD
+            setPadding(0, dp(3), 0, dp(3))
+            accessibilityLiveRegion = View.ACCESSIBILITY_LIVE_REGION_POLITE
+        }
+
+    private fun spaced() = LinearLayout.LayoutParams(
+        ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT
+    ).apply { topMargin = dp(8) }
+
+    private fun money(value: java.math.BigDecimal) =
+        NumberFormat.getCurrencyInstance(Locale("bn", "BD")).format(value)
+
+    private fun dp(value: Int) = (value * resources.displayMetrics.density).toInt()
+
+    private companion object {
+        val INK = AdminDesignTokens.light.textPrimary
+        val MUTED = AdminDesignTokens.light.textSecondary
+        val BRAND = AdminDesignTokens.light.own
+        val DANGER = AdminDesignTokens.Status.error
+        val SUCCESS = AdminDesignTokens.Status.success
+        val WARNING = AdminDesignTokens.Status.warning
+        const val MAX_PREVIEW_BYTES = 8 * 1024 * 1024
+        const val MAX_PREVIEW_EDGE = 1600
+    }
+}
+        val panel = LinearLayout(context).apply {
+            orientation = LinearLayout.VERTICAL
+            setPadding(dp(16), dp(8), dp(16), dp(4))
+        }
+        fun field(hint: Int, value: String) = EditText(context).apply {
+            this.hint = context.getString(hint)
+            setText(value)
+        }
+        val district = field(R.string.own_order_intake_delivery_district, detail.deliveryDistrict)
+        val area = field(R.string.own_order_intake_delivery_area, detail.deliveryArea)
+        val postal = field(R.string.own_order_intake_delivery_postal_code, detail.deliveryPostalCode)
+        val reason = field(R.string.own_order_detail_destination_reason_hint, "")
+        reason.minLines = 2
+        reason.inputType = android.text.InputType.TYPE_CLASS_TEXT or android.text.InputType.TYPE_TEXT_FLAG_MULTI_LINE
+        listOf(district, area, postal, reason).forEach { panel.addView(it) }
+        AlertDialog.Builder(context).setTitle(R.string.own_order_detail_amend_destination)
+            .setMessage(R.string.own_order_detail_destination_amendment_policy)
+            .setView(panel).setNegativeButton(R.string.common_cancel, null)
+            .setPositiveButton(R.string.common_save) { _, _ ->
+                val districtValue = district.text.toString().trim()
+                val areaValue = area.text.toString().trim()
+                val postalValue = postal.text.toString().trim()
+                val reasonValue = reason.text.toString().trim()
+                if (districtValue.length !in 2..100 || areaValue.length > 120 ||
+                    postalValue.length > 20 || reasonValue.length !in 3..1000) {
+                    AlertDialog.Builder(context).setMessage(R.string.own_order_detail_destination_validation)
+                        .setPositiveButton(R.string.common_ok, null).show()
+                } else actions.updateDeliveryDestination(
+                    orderId, districtValue, areaValue, postalValue, reasonValue
+                )
+            }.show()
+    }
+
+    private fun requestCourierClaim(detail: OwnOrderDetail, state: OwnOrdersState) {
+        val shipment = detail.shipment.shipment ?: return
+        val attachments = state.orderAttachments[orderId].orEmpty()
+        if (attachments.isEmpty()) {
+            AlertDialog.Builder(context)
+                .setMessage(R.string.own_order_detail_claim_evidence_required)
+                .setPositiveButton(R.string.common_ok, null).show()
+            return
+        }
+        val coverage = runCatching { org.json.JSONObject(shipment.courierCoverageSnapshot) }.getOrNull()
+        val currency = coverage?.optString("currency_code").orEmpty()
+        if (currency.isBlank()) {
+            AlertDialog.Builder(context).setMessage(R.string.own_order_detail_claim_currency_missing)
+                .setPositiveButton(R.string.common_ok, null).show()
+            return
+        }
+        val panel = LinearLayout(context).apply {
+            orientation = LinearLayout.VERTICAL
+            setPadding(dp(8), dp(4), dp(8), dp(4))
+        }
+        val type = android.widget.Spinner(context).apply {
+            adapter = android.widget.ArrayAdapter(
+                context, android.R.layout.simple_spinner_dropdown_item,
+                listOf("lost_parcel", "damaged_parcel")
+            )
+        }
+        val amount = EditText(context).apply {
+            hint = context.getString(R.string.own_order_detail_claim_amount_hint)
+            inputType = android.text.InputType.TYPE_CLASS_NUMBER or android.text.InputType.TYPE_NUMBER_FLAG_DECIMAL
+        }
+        val reason = EditText(context).apply {
+            hint = context.getString(R.string.own_order_detail_claim_reason_hint)
+            minLines = 2
+            inputType = android.text.InputType.TYPE_CLASS_TEXT or android.text.InputType.TYPE_TEXT_FLAG_MULTI_LINE
+        }
+        val evidenceChecks = attachments.map { attachment ->
+            android.widget.CheckBox(context).apply {
+                text = attachment.fileName + " • " + attachment.mimeType
+                tag = attachment.id
+            }
+        }
+        listOf(
+            text(context.getString(R.string.own_order_detail_claim_type), 12f, MUTED),
+            type, amount, reason,
+            text(context.getString(R.string.own_order_detail_claim_evidence), 12f, MUTED)
+        ).forEach { panel.addView(it) }
+        evidenceChecks.forEach { panel.addView(it) }
+        AlertDialog.Builder(context)
+            .setTitle(R.string.own_order_detail_claim_create)
+            .setView(ScrollView(context).apply { addView(panel) })
+            .setNegativeButton(R.string.common_cancel, null)
+            .setPositiveButton(R.string.common_save) { _, _ ->
+                val parsedAmount = runCatching { java.math.BigDecimal(amount.text.toString().trim()) }.getOrNull()
+                val selectedEvidence = evidenceChecks.filter { it.isChecked }.mapNotNull { it.tag as? String }
+                if (parsedAmount == null || parsedAmount <= java.math.BigDecimal.ZERO ||
+                    reason.text.toString().trim().length !in 3..2000 || selectedEvidence.isEmpty()) {
+                    AlertDialog.Builder(context).setMessage(R.string.own_order_detail_claim_validation)
+                        .setPositiveButton(R.string.common_ok, null).show()
+                } else {
+                    actions.createCourierClaim(
+                        orderId, type.selectedItem?.toString().orEmpty(), parsedAmount,
+                        currency, reason.text.toString(), selectedEvidence
+                    )
+                }
+            }.show()
+    }
+
+    private fun requestCourierClaimDecision(
+        claim: com.mmbazaar.admin.feature.ownbusiness.orders.domain.OwnCourierClaim,
+        targetStatus: String
+    ) {
+        val panel = LinearLayout(context).apply {
+            orientation = LinearLayout.VERTICAL
+            setPadding(dp(16), dp(8), dp(16), dp(4))
+        }
+        val amount = EditText(context).apply {
+            hint = context.getString(R.string.own_order_detail_claim_approved_amount_hint)
+            inputType = android.text.InputType.TYPE_CLASS_NUMBER or android.text.InputType.TYPE_NUMBER_FLAG_DECIMAL
+            visibility = if (targetStatus == "approved") View.VISIBLE else View.GONE
+        }
+        val note = EditText(context).apply {
+            hint = context.getString(R.string.own_order_detail_claim_decision_note_hint)
+            minLines = 2
+            inputType = android.text.InputType.TYPE_CLASS_TEXT or android.text.InputType.TYPE_TEXT_FLAG_MULTI_LINE
+        }
+        panel.addView(amount)
+        panel.addView(note)
+        AlertDialog.Builder(context).setTitle(
+            if (targetStatus == "under_review") R.string.own_order_detail_claim_review
+            else if (targetStatus == "approved") R.string.own_order_detail_claim_approve
+            else R.string.own_order_detail_claim_reject
+        ).setView(panel).setNegativeButton(R.string.common_cancel, null)
+            .setPositiveButton(R.string.common_save) { _, _ ->
+                val approved = if (targetStatus == "approved") {
+                    runCatching { java.math.BigDecimal(amount.text.toString().trim()) }.getOrNull()
+                } else null
+                val decision = note.text.toString().trim()
+                if (decision.length !in 3..2000 ||
+                    (targetStatus == "approved" && (approved == null || approved <= java.math.BigDecimal.ZERO ||
+                        approved > claim.requestedAmount))) {
+                    AlertDialog.Builder(context).setMessage(R.string.own_order_detail_claim_decision_validation)
+                        .setPositiveButton(R.string.common_ok, null).show()
+                } else actions.transitionCourierClaim(orderId, claim.id, targetStatus, approved, decision)
+            }.show()
+    }
+
+    private fun requestCourierClaimRecovery(claim: com.mmbazaar.admin.feature.ownbusiness.orders.domain.OwnCourierClaim) {
+        val panel = LinearLayout(context).apply {
+            orientation = LinearLayout.VERTICAL
+            setPadding(dp(16), dp(8), dp(16), dp(4))
+        }
+        fun input(hint: Int, type: Int = android.text.InputType.TYPE_CLASS_TEXT) =
+            EditText(context).apply { this.hint = context.getString(hint); inputType = type }
+        val amount = input(R.string.own_order_detail_claim_recovery_amount_hint,
+            android.text.InputType.TYPE_CLASS_NUMBER or android.text.InputType.TYPE_NUMBER_FLAG_DECIMAL)
+        val reference = input(R.string.own_order_detail_claim_recovery_reference_hint)
+        val reason = input(R.string.own_order_detail_claim_recovery_reason_hint,
+            android.text.InputType.TYPE_CLASS_TEXT or android.text.InputType.TYPE_TEXT_FLAG_MULTI_LINE)
+        reason.minLines = 2
+        listOf(amount, reference, reason).forEach { panel.addView(it) }
+        AlertDialog.Builder(context).setTitle(R.string.own_order_detail_claim_record_recovery)
+            .setView(panel).setNegativeButton(R.string.common_cancel, null)
+            .setPositiveButton(R.string.common_save) { _, _ ->
+                val parsed = runCatching { java.math.BigDecimal(amount.text.toString().trim()) }.getOrNull()
+                if (parsed == null || parsed <= java.math.BigDecimal.ZERO ||
+                    reference.text.toString().trim().isBlank() || reason.text.toString().trim().length !in 3..2000 ||
+                    claim.approvedAmount == null || parsed > claim.approvedAmount.subtract(claim.recoveredAmount)) {
+                    AlertDialog.Builder(context).setMessage(R.string.own_order_detail_claim_recovery_validation)
+                        .setPositiveButton(R.string.common_ok, null).show()
+                } else actions.recordCourierClaimRecovery(
+                    orderId, claim.id, parsed, reference.text.toString(), reason.text.toString()
+                )
+            }.show()
+    }
+
+    private fun requestTrackingEvent() {
+        val panel = LinearLayout(context).apply {
+            orientation = LinearLayout.VERTICAL
+            setPadding(dp(8), dp(4), dp(8), dp(4))
+        }
+        val types = listOf(
+            "label_created", "pickup_scheduled", "picked_up", "in_transit",
+            "out_for_delivery", "delivery_failed", "delivery_exception", "delivered",
+            "returned_to_origin", "other"
+        )
+        val type = android.widget.Spinner(context).apply {
+            adapter = android.widget.ArrayAdapter(context, android.R.layout.simple_spinner_dropdown_item, types)
+        }
+        val location = EditText(context).apply {
+            hint = context.getString(R.string.own_order_detail_tracking_location_hint)
+            minHeight = dp(48)
+        }
+        val description = EditText(context).apply {
+            hint = context.getString(R.string.own_order_detail_tracking_description_hint)
+            minLines = 2
+            inputType = android.text.InputType.TYPE_CLASS_TEXT or android.text.InputType.TYPE_TEXT_FLAG_MULTI_LINE
+        }
+        listOf(type, location, description).forEach { panel.addView(it) }
+        AlertDialog.Builder(context)
+            .setTitle(R.string.own_order_detail_record_tracking_event)
+            .setView(panel)
+            .setNegativeButton(R.string.common_cancel, null)
+            .setPositiveButton(R.string.common_save) { _, _ ->
+                val detailText = description.text?.toString().orEmpty().trim()
+                if (detailText.isBlank()) {
+                    description.error = context.getString(R.string.own_order_detail_tracking_description_required)
+                    return@setPositiveButton
+                }
+                actions.recordTrackingEvent(
+                    orderId, type.selectedItem?.toString().orEmpty(),
+                    location.text?.toString().orEmpty(), detailText
+                )
+            }.show()
+    }
+
+    private fun requestShipmentDraft(detail: OwnOrderDetail) {
+        val existing = detail.shipment.shipment
+        val destinationDistrict = detail.deliveryDistrict.trim()
+        val destinationArea = detail.deliveryArea.trim()
+        val destinationPostalCode = detail.deliveryPostalCode.trim()
+        fun matchesDestination(coverage: OwnCourierCoverage): Boolean =
+            destinationDistrict.isNotBlank() &&
+                coverage.district.trim().equals(destinationDistrict, ignoreCase = true) &&
+                (coverage.area.isBlank() || coverage.area.trim().equals(destinationArea, ignoreCase = true)) &&
+                (coverage.postalCode.isBlank() || coverage.postalCode.trim() == destinationPostalCode)
+        val activeCouriers = courierDirectory().filter { courier ->
+            courier.status == "active" && courier.coverage.any {
+                it.status == "active" && matchesDestination(it)
+            }
+        }
+        val panel = LinearLayout(context).apply {
+            orientation = LinearLayout.VERTICAL
+            setPadding(dp(8), dp(4), dp(8), dp(4))
+        }
+        val type = android.widget.Spinner(context).apply {
+            adapter = android.widget.ArrayAdapter(
+                context, android.R.layout.simple_spinner_dropdown_item, listOf("manual", "courier")
+            )
+            setSelection(if (existing?.carrierType == "courier") 1 else 0)
+        }
+        val courierSpinner = android.widget.Spinner(context)
+        courierSpinner.adapter = android.widget.ArrayAdapter(
+            context, android.R.layout.simple_spinner_dropdown_item,
+            activeCouriers.map { it.name + " • " + it.code }
+        )
+        val coverageSpinner = android.widget.Spinner(context)
+        val quotePreview = text("", 11f, MUTED)
+        fun availableCoverage(): List<OwnCourierCoverage> =
+            activeCouriers.getOrNull(courierSpinner.selectedItemPosition)?.coverage?.filter {
+                it.status == "active" && matchesDestination(it)
+            }.orEmpty()
+        fun updateQuotePreview() {
+            val selected = availableCoverage().getOrNull(coverageSpinner.selectedItemPosition)
+            quotePreview.text = if (selected == null) "" else context.getString(
+                R.string.own_order_detail_customer_delivery_quote_preview,
+                selected.deliveryFee.toPlainString(), selected.remoteAreaSurcharge.toPlainString(),
+                selected.deliveryFee.add(selected.remoteAreaSurcharge).toPlainString(), selected.currencyCode
+            )
+        }
+        fun updateCoverageSelection(preferredId: String = "") {
+            val options = availableCoverage()
+            coverageSpinner.adapter = android.widget.ArrayAdapter(
+                context, android.R.layout.simple_spinner_dropdown_item,
+                options.map {
+                    it.locationLabel + " • Delivery " + it.deliveryFee.toPlainString() + " " + it.currencyCode +
+                        " • Remote " + it.remoteAreaSurcharge.toPlainString() +
+                        " • COD " + it.codFixedFee.toPlainString() + " + " + it.codPercentage.toPlainString() + "%" +
+                        " • SLA " + it.minimumSlaDays + "–" + it.maximumSlaDays + "d"
+                }
+            )
+            val selected = options.indexOfFirst { it.id == preferredId }
+            if (selected >= 0) coverageSpinner.setSelection(selected)
+            updateQuotePreview()
+        }
+        val existingCourierIndex = activeCouriers.indexOfFirst { it.id == existing?.courierId }
+        if (existingCourierIndex >= 0) courierSpinner.setSelection(existingCourierIndex)
+        updateCoverageSelection(existing?.courierCoverageId.orEmpty())
+        val courierLabel = text(context.getString(R.string.own_order_detail_select_courier), 12f, MUTED)
+        val coverageLabel = text(context.getString(R.string.own_order_detail_select_courier_coverage), 12f, MUTED)
+        fun field(hintText: String, value: String = "") = EditText(context).apply {
+            hint = hintText
+            setText(value)
+            minHeight = dp(48)
+        }
+        val selectedCourier = activeCouriers.getOrNull(courierSpinner.selectedItemPosition)
+        val name = field(context.getString(R.string.own_order_detail_carrier_name),
+            if (existing?.carrierType == "courier") selectedCourier?.name.orEmpty() else existing?.carrierName.orEmpty())
+        val contact = field(context.getString(R.string.own_order_detail_carrier_contact),
+            if (existing?.carrierType == "courier") selectedCourier?.contactPhone.orEmpty() else existing?.carrierContact.orEmpty())
+        val tracking = field(context.getString(R.string.own_order_detail_tracking_reference), existing?.trackingReference.orEmpty())
+        val url = field(context.getString(R.string.own_order_detail_tracking_url), existing?.trackingUrl.orEmpty())
+        val note = field(context.getString(R.string.own_order_detail_dispatch_note), existing?.dispatchNote.orEmpty())
+        val consentChannel = android.widget.Spinner(context).apply {
+            adapter = android.widget.ArrayAdapter(
+                context, android.R.layout.simple_spinner_dropdown_item,
+                listOf("phone", "sms", "whatsapp", "in_person", "other")
+            )
+            val existingIndex = listOf("phone", "sms", "whatsapp", "in_person", "other")
+                .indexOf(existing?.customerConsentChannel)
+            if (existingIndex >= 0) setSelection(existingIndex)
+        }
+        val consentChannelLabel = text(context.getString(R.string.own_order_detail_customer_consent_channel), 12f, MUTED)
+        val consentReference = field(
+            context.getString(R.string.own_order_detail_customer_consent_reference),
+            existing?.customerConsentReference.orEmpty()
+        )
+        panel.addView(text(context.getString(R.string.own_order_detail_courier_destination,
+            destinationDistrict.ifBlank { "—" }, destinationArea.ifBlank { "—" }, destinationPostalCode.ifBlank { "—" }), 11f, MUTED))
+        listOf(text(context.getString(R.string.own_order_detail_carrier_type), 12f, MUTED), type,
+            courierLabel, courierSpinner, coverageLabel, coverageSpinner, quotePreview, name, contact, tracking, url, note,
+            consentChannelLabel, consentChannel, consentReference
+        ).forEach { panel.addView(it) }
+        fun renderCarrierSelection() {
+            val isCourier = type.selectedItem?.toString() == "courier"
+            courierLabel.visibility = if (isCourier) View.VISIBLE else View.GONE
+            courierSpinner.visibility = if (isCourier) View.VISIBLE else View.GONE
+            coverageLabel.visibility = if (isCourier) View.VISIBLE else View.GONE
+            coverageSpinner.visibility = if (isCourier) View.VISIBLE else View.GONE
+            consentChannelLabel.visibility = if (isCourier) View.VISIBLE else View.GONE
+            consentChannel.visibility = if (isCourier) View.VISIBLE else View.GONE
+            consentReference.visibility = if (isCourier) View.VISIBLE else View.GONE
+            if (isCourier) {
+                val selected = activeCouriers.getOrNull(courierSpinner.selectedItemPosition)
+                if (selected != null) {
+                    name.setText(selected.name)
+                    contact.setText(selected.contactPhone)
+                    name.isEnabled = false
+                } else {
+                    name.setText("")
+                    contact.setText("")
+                    name.isEnabled = false
+                }
+            } else {
+                name.isEnabled = true
+                if (existing?.carrierType == "courier") {
+                    name.setText("")
+                    contact.setText("")
+                }
+            }
+        }
+        coverageSpinner.onItemSelectedListener = object : android.widget.AdapterView.OnItemSelectedListener {
+            override fun onNothingSelected(parent: android.widget.AdapterView<*>?) = updateQuotePreview()
+            override fun onItemSelected(parent: android.widget.AdapterView<*>?, view: View?, position: Int, id: Long) =
+                updateQuotePreview()
+        }
+        courierSpinner.onItemSelectedListener = object : android.widget.AdapterView.OnItemSelectedListener {
+            override fun onNothingSelected(parent: android.widget.AdapterView<*>?) {
+                updateCoverageSelection()
+                renderCarrierSelection()
+            }
+            override fun onItemSelected(parent: android.widget.AdapterView<*>?, view: View?, position: Int, id: Long) {
+                updateCoverageSelection()
+                renderCarrierSelection()
+            }
+        }
+        type.onItemSelectedListener = object : android.widget.AdapterView.OnItemSelectedListener {
+            override fun onNothingSelected(parent: android.widget.AdapterView<*>?) = renderCarrierSelection()
+            override fun onItemSelected(parent: android.widget.AdapterView<*>?, view: View?, position: Int, id: Long) =
+                renderCarrierSelection()
+        }
+        renderCarrierSelection()
+        AlertDialog.Builder(context)
+            .setTitle(context.getString(if (existing == null) R.string.own_order_detail_assign_shipment_title else R.string.own_order_detail_update_shipment_title))
+            .setMessage(context.getString(R.string.own_order_detail_dispatch_policy))
+            .setView(panel)
+            .setNegativeButton(context.getString(R.string.common_cancel), null)
+            .setPositiveButton(context.getString(R.string.common_save)) { _, _ ->
+                val isCourier = type.selectedItem?.toString() == "courier"
+                val courier = activeCouriers.getOrNull(courierSpinner.selectedItemPosition)
+                val coverage = availableCoverage().getOrNull(coverageSpinner.selectedItemPosition)
+                if (isCourier && (courier == null || coverage == null)) {
+                    AlertDialog.Builder(context)
+                        .setMessage(if (destinationDistrict.isBlank()) R.string.own_order_detail_courier_destination_required else R.string.own_order_detail_courier_coverage_required)
+                        .setPositiveButton(R.string.common_ok, null).show()
+                    return@setPositiveButton
+                }
+                if (isCourier && consentReference.text?.toString().orEmpty().trim().isBlank()) {
+                    consentReference.error = context.getString(R.string.own_order_detail_customer_consent_reference_required)
+                    return@setPositiveButton
+                }
+                actions.saveShipment(
+                    orderId,
+                    OwnOrderShipmentDraft(
+                        carrierType = if (isCourier) "courier" else "manual",
+                        carrierName = if (isCourier) courier?.name.orEmpty() else name.text?.toString().orEmpty(),
+                        carrierContact = if (isCourier) courier?.contactPhone.orEmpty() else contact.text?.toString().orEmpty(),
+                        trackingReference = tracking.text?.toString().orEmpty(),
+                        trackingUrl = url.text?.toString().orEmpty(),
+                        dispatchNote = note.text?.toString().orEmpty(),
+                        courierId = if (isCourier) courier?.id else null,
+                        courierCoverageId = if (isCourier) coverage?.id else null,
+                        customerConsentChannel = if (isCourier) consentChannel.selectedItem?.toString().orEmpty() else "",
+                        customerConsentReference = if (isCourier) consentReference.text?.toString().orEmpty() else ""
+                    )
+                )
+            }
+            .show()
+    }
+
+    private fun showConsumeStockDialog(
+        detail: OwnOrderDetail,
+        activeBins: List<OwnActiveBinOption>
+    ) {
+        if (activeBins.isEmpty()) {
+            AlertDialog.Builder(context)
+                .setMessage(R.string.own_order_detail_bin_required)
+                .setPositiveButton(R.string.common_ok, null)
+                .show()
+            return
+        }
+        val productGroups = detail.stock.reservations.filter { it.status == "active" }
+            .groupBy { it.productId }.toList()
+        if (productGroups.isEmpty()) return
+        val selectedBins = mutableMapOf<String, String>()
+        val panel = LinearLayout(context).apply {
+            orientation = LinearLayout.VERTICAL
+            setPadding(dp(20), dp(8), dp(20), dp(4))
+        }
+        panel.addView(text(context.getString(R.string.own_order_detail_bin_consume_notice), 12f, MUTED))
+        productGroups.forEach { (productId, lines) ->
+            val productTitle = detail.items.firstOrNull { it.productId == productId }?.productTitle ?: productId
+            val quantity = lines.sumOf { it.quantity }
+            panel.addView(text(
+                context.getString(R.string.own_order_detail_bin_product_quantity, productTitle, quantity),
+                13f, INK, true
+            ), spaced())
+            val picker = TextView(context).apply {
+                text = context.getString(R.string.own_order_detail_bin_select)
+                textSize = 14f
+                setTextColor(INK)
+                setPadding(dp(10), dp(13), dp(10), dp(13))
+                setBackground(android.graphics.drawable.GradientDrawable().apply {
+                    setColor(Color.WHITE)
+                    cornerRadius = dp(10).toFloat()
+                    setStroke(dp(1), AdminDesignTokens.light.border)
+                })
+                setOnClickListener {
+                    AlertDialog.Builder(context)
+                        .setTitle(R.string.own_order_detail_bin_select)
+                        .setSingleChoiceItems(activeBins.map { it.displayName }.toTypedArray(), -1) { dialog, which ->
+                            selectedBins[productId] = activeBins[which].id
+                            text = activeBins[which].displayName
+                            dialog.dismiss()
+                        }
+                        .setNegativeButton(R.string.common_cancel, null)
+                        .show()
+                }
+            }
+            panel.addView(picker, spaced())
+        }
+        val dialog = AlertDialog.Builder(context)
+            .setTitle(R.string.own_order_detail_confirm_deduction)
+            .setMessage(R.string.own_order_detail_deduction_message)
+            .setView(ScrollView(context).apply { addView(panel) })
+            .setNegativeButton(R.string.common_cancel, null)
+            .setPositiveButton(R.string.own_order_detail_consume, null)
+            .create()
+        dialog.setOnShowListener {
+            dialog.getButton(AlertDialog.BUTTON_POSITIVE).setOnClickListener {
+                if (selectedBins.size != productGroups.size) {
+                    AlertDialog.Builder(context)
+                        .setMessage(R.string.own_order_detail_bin_required)
+                        .setPositiveButton(R.string.common_ok, null)
+                        .show()
+                    return@setOnClickListener
+                }
+                val assignments = productGroups.map { (productId, lines) ->
+                    OwnOrderBinAssignment(
+                        productId = productId,
+                        binId = requireNotNull(selectedBins[productId]),
+                        quantity = lines.sumOf { it.quantity }
+                    )
+                }
+                actions.consumeStock(orderId, assignments)
+                dialog.dismiss()
+            }
+        }
+        dialog.show()
+        dialog.window?.setLayout((resources.displayMetrics.widthPixels * 0.92f).toInt(), -2)
+    }
+
+    private fun requestDispatch() {
+        val panel = LinearLayout(context).apply {
+            orientation = LinearLayout.VERTICAL
+            setPadding(dp(8), dp(4), dp(8), dp(4))
+        }
+        val reason = EditText(context).apply {
+            hint = context.getString(R.string.own_order_detail_dispatch_reason_hint)
+            minLines = 2
+        }
+        val evidence = EditText(context).apply {
+            hint = context.getString(R.string.own_order_detail_dispatch_evidence_hint)
+        }
+        panel.addView(reason)
+        panel.addView(evidence)
+        AlertDialog.Builder(context)
+            .setTitle(context.getString(R.string.own_order_detail_dispatch_title))
+            .setMessage(context.getString(R.string.own_order_detail_dispatch_message))
+            .setView(panel)
+            .setNegativeButton(context.getString(R.string.common_cancel), null)
+            .setPositiveButton(context.getString(R.string.own_order_detail_dispatch)) { _, _ ->
+                val value = reason.text?.toString().orEmpty().trim()
+                if (value.isNotBlank()) {
+                    actions.dispatchShipment(
+                        orderId, value, evidence.text?.toString().orEmpty().trim()
+                    )
+                } else {
+                    AlertDialog.Builder(context)
+                        .setMessage(context.getString(R.string.own_order_detail_dispatch_reason))
+                        .setPositiveButton(context.getString(R.string.common_ok), null)
+                        .show()
+                }
+            }
+            .show()
+    }
+
+    private fun lineInline(label: String, value: String) {
+        content.addView(text(context.getString(R.string.own_order_detail_label_value, label, value), 12f, MUTED), spaced())
+    }
+
+    private fun requestPickedQuantity(orderItemId: String, currentQuantity: Int) {
+        val panel = LinearLayout(context).apply {
+            orientation = LinearLayout.VERTICAL
+            setPadding(dp(8), dp(4), dp(8), dp(4))
+        }
+        val quantity = EditText(context).apply {
+            hint = context.getString(R.string.own_order_detail_picked_quantity_hint)
+            inputType = android.text.InputType.TYPE_CLASS_NUMBER
+            setText(currentQuantity.toString())
+        }
+        val reason = EditText(context).apply {
+            hint = context.getString(R.string.own_order_detail_pick_note_hint)
+            minLines = 2
+        }
+        panel.addView(quantity)
+        panel.addView(reason)
+        AlertDialog.Builder(context)
+            .setTitle(context.getString(R.string.own_order_detail_picked_quantity_title))
+            .setView(panel)
+            .setNegativeButton(context.getString(R.string.common_cancel), null)
+            .setPositiveButton(context.getString(R.string.common_save)) { _, _ ->
+                val value = quantity.text?.toString()?.toIntOrNull()
+                if (value != null && value >= 0) {
+                    actions.updatePickedQuantity(
+                        orderId, orderItemId, value,
+                        reason.text?.toString().orEmpty().trim()
+                    )
+                } else {
+                    AlertDialog.Builder(context)
+                        .setMessage(context.getString(R.string.own_order_detail_picked_quantity_validation))
+                        .setPositiveButton(context.getString(R.string.common_ok), null)
+                        .show()
+                }
+            }
+            .show()
+    }
+
+    private fun requestQc(passed: Boolean) {
+        requestReason(
+            context.getString(if (passed) R.string.own_order_detail_qc_pass_title else R.string.own_order_detail_qc_fail_title),
+            context.getString(if (passed) R.string.own_order_detail_qc_observation_hint else R.string.own_order_detail_qc_failure_reason_hint)
+        ) { actions.recordQc(orderId, passed, it) }
+    }
+
+    private fun requestPackingCompletion() {
+        requestReason(
+            "Packing completion",
+            "Packing সম্পন্ন হওয়ার audit reason"
+        ) { actions.completePacking(orderId, it) }
+    }
+
+    private fun requestReason(title: String, hintText: String, submit: (String) -> Unit) {
+        val reason = EditText(context).apply {
+            hint = hintText
+            minLines = 2
+            inputType = android.text.InputType.TYPE_CLASS_TEXT or
+                android.text.InputType.TYPE_TEXT_FLAG_MULTI_LINE
+        }
+        AlertDialog.Builder(context)
+            .setTitle(title)
+            .setView(reason)
+            .setNegativeButton(context.getString(R.string.common_cancel), null)
+            .setPositiveButton(context.getString(R.string.common_confirm)) { _, _ ->
+                val value = reason.text?.toString().orEmpty().trim()
+                if (value.isNotBlank()) submit(value)
+                else AlertDialog.Builder(context)
+                    .setMessage(context.getString(R.string.own_order_detail_reason_required))
+                    .setPositiveButton(context.getString(R.string.common_ok), null)
+                    .show()
+            }
+            .show()
+    }
+
+    private fun showAttachmentPreview(download: OwnOrderAttachmentDownload) {
+        if (download.bytes.isEmpty() || download.bytes.size > MAX_PREVIEW_BYTES) {
+            showPreviewError(context.getString(R.string.own_order_pod_evidence_preview_too_large))
+            return
+        }
+        Thread({
+            val result = runCatching {
+                val mimeType = download.mimeType.substringBefore(';').trim().lowercase(Locale.ROOT)
+                when (mimeType) {
+                    "image/jpeg", "image/png", "image/webp" -> decodePreviewImage(download.bytes)
+                    "application/pdf" -> renderFirstPdfPage(download.bytes)
+                    else -> throw IllegalArgumentException(
+                        context.getString(R.string.own_order_pod_evidence_preview_unsupported)
+                    )
+                }
+            }
+            val posted = post {
+                result.onSuccess { preview ->
+                    if (isAttachedToWindow) showPreviewDialog(download, preview)
+                    else {
+                        preview.bitmap.recycle()
+                        preview.cleanup?.invoke()
+                    }
+                }.onFailure {
+                    if (isAttachedToWindow) {
+                        showPreviewError(it.message ?: context.getString(R.string.own_order_pod_evidence_preview_failed))
+                    }
+                }
+            }
+            if (!posted) {
+                result.getOrNull()?.let {
+                    it.bitmap.recycle()
+                    it.cleanup?.invoke()
+                }
+            }
+        }, "own-pod-preview").start()
+    }
+
+    private fun showPreviewDialog(download: OwnOrderAttachmentDownload, preview: AttachmentPreview) {
+        val image = ImageView(context).apply {
+            setImageBitmap(preview.bitmap)
+            scaleType = ImageView.ScaleType.FIT_CENTER
+            adjustViewBounds = true
+            maxHeight = dp(560)
+            contentDescription = download.fileName
+            setPadding(dp(8), dp(8), dp(8), dp(8))
+        }
+        val container = ScrollView(context).apply {
+            addView(image, ViewGroup.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT,
+                ViewGroup.LayoutParams.WRAP_CONTENT
+            ))
+            setBackgroundColor(AdminDesignTokens.light.surface)
+        }
+        val dialog = AlertDialog.Builder(context)
+            .setTitle(
+                if (preview.isPdf) context.getString(R.string.own_order_pod_evidence_pdf_preview_title, download.fileName)
+                else context.getString(R.string.own_order_pod_evidence_image_preview_title, download.fileName)
+            )
+            .setView(container)
+            .setPositiveButton(context.getString(R.string.common_close), null)
+            .create()
+        dialog.setOnDismissListener {
+            preview.bitmap.recycle()
+            preview.cleanup?.invoke()
+        }
+        dialog.show()
+        dialog.window?.setLayout(
+            (resources.displayMetrics.widthPixels * 0.94f).toInt(),
+            (resources.displayMetrics.heightPixels * 0.78f).toInt()
+        )
+    }
+
+    private fun decodePreviewImage(bytes: ByteArray): AttachmentPreview {
+        val bounds = BitmapFactory.Options().apply { inJustDecodeBounds = true }
+        BitmapFactory.decodeByteArray(bytes, 0, bytes.size, bounds)
+        require(bounds.outWidth > 0 && bounds.outHeight > 0) {
+            context.getString(R.string.own_order_pod_evidence_preview_failed)
+        }
+        var sampleSize = 1
+        while (bounds.outWidth / sampleSize > MAX_PREVIEW_EDGE ||
+            bounds.outHeight / sampleSize > MAX_PREVIEW_EDGE
+        ) {
+            sampleSize *= 2
+        }
+        val bitmap = BitmapFactory.decodeByteArray(
+            bytes, 0, bytes.size,
+            BitmapFactory.Options().apply { inSampleSize = sampleSize; inPreferredConfig = Bitmap.Config.RGB_565 }
+        ) ?: throw IllegalArgumentException(context.getString(R.string.own_order_pod_evidence_preview_failed))
+        return AttachmentPreview(bitmap = bitmap, isPdf = false)
+    }
+
+    private fun renderFirstPdfPage(bytes: ByteArray): AttachmentPreview {
+        val file = java.io.File.createTempFile("own-pod-preview-", ".pdf", context.cacheDir)
+        try {
+            file.outputStream().use { it.write(bytes) }
+            val descriptor = ParcelFileDescriptor.open(file, ParcelFileDescriptor.MODE_READ_ONLY)
+            descriptor.use { parcelFile ->
+                PdfRenderer(parcelFile).use { renderer ->
+                    require(renderer.pageCount > 0) {
+                        context.getString(R.string.own_order_pod_evidence_preview_failed)
+                    }
+                    renderer.openPage(0).use { page ->
+                        val availableWidth = (resources.displayMetrics.widthPixels * 0.86f)
+                            .toInt().coerceIn(320, MAX_PREVIEW_EDGE)
+                        val scale = minOf(
+                            availableWidth.toFloat() / page.width,
+                            MAX_PREVIEW_EDGE.toFloat() / page.height
+                        )
+                        val width = (page.width * scale).toInt().coerceAtLeast(1)
+                        val height = (page.height * scale).toInt().coerceAtLeast(1)
+                        val bitmap = Bitmap.createBitmap(width, height, Bitmap.Config.ARGB_8888)
+                        page.render(bitmap, null, null, PdfRenderer.Page.RENDER_MODE_FOR_DISPLAY)
+                        return AttachmentPreview(bitmap = bitmap, isPdf = true, cleanup = { file.delete() })
+                    }
+                }
+            }
+        } catch (failure: Exception) {
+            file.delete()
+            throw failure
+        }
+    }
+
+    private fun showPreviewError(message: String) {
+        AlertDialog.Builder(context)
+            .setMessage(message)
+            .setPositiveButton(context.getString(R.string.common_ok), null)
+            .show()
+    }
+
+    private data class AttachmentPreview(
+        val bitmap: Bitmap,
+        val isPdf: Boolean,
+        val cleanup: (() -> Unit)? = null
+    )
+
+    private fun section(title: String) {
+        content.addView(text(title, 16f, INK, true), spaced())
+    }
+
+    private fun cardSection(block: LinearLayout.() -> Unit) {
+        val card = LinearLayout(context).apply {
+            orientation = LinearLayout.VERTICAL
+            setPadding(dp(14), dp(10), dp(14), dp(10))
+            background = GradientDrawable().apply {
+                setColor(AdminDesignTokens.light.surface)
+                cornerRadius = dp(14).toFloat()
+                setStroke(dp(1), AdminDesignTokens.light.border)
+            }
+            block()
+        }
+        content.addView(card, spaced())
+    }
+
+    private fun LinearLayout.line(label: String, value: String) {
+        addView(text(label, 11f, MUTED, true))
+        addView(text(value, 13f, INK))
+    }
+
+    private fun button(title: String, action: () -> Unit) = Button(context).apply {
+        text = title
+        isAllCaps = false
+        minHeight = dp(48)
+        setOnClickListener { action() }
+    }
+
+    private fun text(value: String, size: Float, color: Int, bold: Boolean = false) =
+        TextView(context).apply {
+            text = value
+            textSize = size
+            setTextColor(color)
+            if (bold) typeface = Typeface.DEFAULT_BOLD
+            setPadding(0, dp(3), 0, dp(3))
+            accessibilityLiveRegion = View.ACCESSIBILITY_LIVE_REGION_POLITE
+        }
+
+    private fun spaced() = LinearLayout.LayoutParams(
+        ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT
+    ).apply { topMargin = dp(8) }
+
+    private fun money(value: java.math.BigDecimal) =
+        NumberFormat.getCurrencyInstance(Locale("bn", "BD")).format(value)
+
+    private fun dp(value: Int) = (value * resources.displayMetrics.density).toInt()
+
+    private companion object {
+        val INK = AdminDesignTokens.light.textPrimary
+        val MUTED = AdminDesignTokens.light.textSecondary
+        val BRAND = AdminDesignTokens.light.own
+        val DANGER = AdminDesignTokens.Status.error
+        val SUCCESS = AdminDesignTokens.Status.success
+        val WARNING = AdminDesignTokens.Status.warning
+        const val MAX_PREVIEW_BYTES = 8 * 1024 * 1024
+        const val MAX_PREVIEW_EDGE = 1600
+    }
+}
         val panel = LinearLayout(context).apply {
             orientation = LinearLayout.VERTICAL
             setPadding(dp(16), dp(8), dp(16), dp(4))
