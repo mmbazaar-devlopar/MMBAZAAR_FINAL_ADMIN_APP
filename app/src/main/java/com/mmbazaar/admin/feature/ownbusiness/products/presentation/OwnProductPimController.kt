@@ -790,6 +790,18 @@ class OwnProductPimController(
         }
     }
 
+    fun reviewMediaRights(mediaId: String, expectedVersion: Int, action: String, reason: String) {
+        if (action !in setOf("submit", "approve", "reject")) return
+        mutate {
+            repository.transitionProductMediaRights(mediaId, expectedVersion, action, reason)
+            when (action) {
+                "submit" -> "Creative asset ও usage-rights review-এর জন্য জমা হয়েছে।"
+                "approve" -> "Creative asset ও usage-rights অনুমোদিত হয়েছে।"
+                else -> "Creative asset ও usage-rights review প্রত্যাখ্যাত হয়েছে।"
+            }
+        }
+    }
+
     private fun mutate(operation: suspend () -> Any) {
         if (mutableState.value.saving) return
         val productId = mutableState.value.productId ?: return
