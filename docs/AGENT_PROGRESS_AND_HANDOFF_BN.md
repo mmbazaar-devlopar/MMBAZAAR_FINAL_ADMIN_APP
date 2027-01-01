@@ -10040,3 +10040,37 @@ Build/test/compile/lint/audit/check/verification/runtime execution নিষি�
   - No build, compile, test, lint, audit, check, verification, migration execution, database query, CI/workflow, APK build or runtime operation was performed. Status remains `CODE_WRITTEN_NOT_TESTED`.
 - **Next single task:** Implement a verified Own landed-cost snapshot read contract for product/variant and quote context, using the existing Purchases/Inventory cost ownership and provenance. Keep it read-only and do not infer cost from the legacy `purchase_price` field or modify order prices. After that, connect the snapshot to promotion margin preview.
 
+
+
+## 311. Own Business Purchases & Inventory — Product cost evidence read model (Blueprint §11 / P2)
+
+- **Updated at:** 2027-01-02 (Asia/Dhaka)
+- **Status:** CODE_WRITTEN_NOT_TESTED
+- **Phase/Epic:** Own Business only / Purchases, Inventory and Marketing cost provenance.
+- **Blueprint alignment:** Cost build-up traceability, inventory purchase provenance and safe promotion margin evaluation.
+- **Implemented in this batch:**
+  - Added `admin_get_own_product_cost_evidence`, a bounded authenticated read-only RPC over canonical Own products, Own inventory purchases and Own inventory adjustments.
+  - The RPC accepts 1–100 unique Own product IDs and rejects unknown/non-Own product IDs. It exposes current selling price, stock, legacy purchase-price reference, purchase count/quantity/total, ledger-weighted purchase unit cost, GRN-linked versus unlinked purchase counts, adjustment count and latest adjustment timestamp.
+  - Added an explicit cost trust contract: opening balance is always reported unverified; ledger-weighted purchase average is evidence only; no verified unit cost or landed cost is asserted; margin eligibility remains false until a complete opening balance and allocated landed-cost components are evidenced.
+  - Added typed Kotlin `OwnProductCostEvidence` and `OwnPurchaseRepository.fetchCostEvidence` read method. The interface default preserves compatibility for existing fake/test adapters; the Supabase implementation uses only the new authenticated RPC.
+  - No inventory, purchase, product, order, finance or pricing record is modified.
+- **Changed files:**
+  - `supabase/migrations/20270101940000_own_product_cost_evidence_read_model.sql`
+  - `app/src/main/java/com/mmbazaar/admin/feature/ownbusiness/purchases/domain/OwnPurchaseContracts.kt`
+  - `app/src/main/java/com/mmbazaar/admin/feature/ownbusiness/purchases/data/SupabaseOwnPurchaseRepository.kt`
+  - `docs/AGENT_PROGRESS_AND_HANDOFF_BN.md`
+- **Commit SHAs:**
+  - Cost evidence read model: `31152b13ab3ba533be0768a8cdda1e9a8889037b`
+  - Typed contract: `4b2a23965a8237de4f3e1746dcfb4832c51f548c`
+  - Supabase read adapter: `8291f07244c381cd417c438ab36bba31a22d2a65`
+  - Interface compatibility: `e4543b1b5a032f695b80132ef892887afc103710`
+  - Product ID validation correction: `ca7f472738a709e74e6deb04ab1c0b448f615685`
+  - Progress/handoff: this commit.
+- **Known limitations / deployment notes:**
+  - Migration is written but not applied.
+  - Existing reconciliation explicitly treats opening balance as unverified. Historical inventory adjustments and purchase rows do not establish the complete opening stock valuation, and purchase receipts do not include an allocated freight/duty/handling landed-cost basis.
+  - The cost evidence read model is not yet shown in a dedicated Purchases/Inventory screen and is not yet consumed by the coupon preview. The coupon preview continues to report margin unavailable.
+  - No cost method (FIFO, weighted average for stock valuation, overhead allocation) is newly selected; the ledger-weighted purchase average is a diagnostic value only.
+  - No build, compile, test, lint, audit, check, verification, migration execution, database query, CI/workflow, APK build or runtime operation was performed. Status remains `CODE_WRITTEN_NOT_TESTED`.
+- **Next single task:** Add an auditable Finance-controlled Own inventory opening-balance and landed-cost baseline approval workflow. It must capture source evidence and per-unit cost components, preserve the existing purchase/adjustment ledgers, distinguish direct acquisition from freight/duty/handling allocations, and keep margin use blocked until independent approval and quantity/value reconciliation are recorded.
+
