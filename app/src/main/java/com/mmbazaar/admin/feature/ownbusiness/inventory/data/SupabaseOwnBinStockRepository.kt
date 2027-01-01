@@ -164,6 +164,8 @@ class SupabaseOwnBinStockRepository(
                         productTitle = row.optString("product_title"),
                         fromBinId = row.optString("from_bin_id").takeIf { it.isNotBlank() && it != "null" },
                         toBinId = row.optString("to_bin_id").takeIf { it.isNotBlank() && it != "null" },
+                        fromBinLabel = row.optString("from_bin_label").takeIf { it.isNotBlank() && it != "null" },
+                        toBinLabel = row.optString("to_bin_label").takeIf { it.isNotBlank() && it != "null" },
                         quantity = row.optInt("quantity"),
                         aggregateStockSnapshot = row.optInt("aggregate_stock_snapshot"),
                         allocatedTotalBefore = row.optInt("allocated_total_before"),
