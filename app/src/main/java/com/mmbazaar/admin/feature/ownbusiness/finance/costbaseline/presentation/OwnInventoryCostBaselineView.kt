@@ -9,6 +9,7 @@ import android.widget.EditText
 import android.widget.LinearLayout
 import android.widget.ScrollView
 import android.widget.TextView
+import com.mmbazaar.admin.R
 import com.mmbazaar.admin.core.design.AdminDesignTokens
 import com.mmbazaar.admin.feature.ownbusiness.finance.costbaseline.domain.OwnInventoryCostBaseline
 import java.text.NumberFormat
@@ -35,19 +36,19 @@ class OwnInventoryCostBaselineView(context: Context, private val actions: Action
     }
     private val status = TextView(context)
     private val rows = LinearLayout(context).apply { orientation = LinearLayout.VERTICAL }
-    private val retry = actionButton("Retry same save request") { actions.retryCreate() }.apply { visibility = GONE }
+    private val retry = actionButton(context.getString(R.string.own_cost_baseline_retry)) { actions.retryCreate() }.apply { visibility = GONE }
 
     init {
         isFillViewport = true
-        content.addView(text("OWN BUSINESS • FINANCE", 12f, AdminDesignTokens.light.textSecondary, true))
-        content.addView(text("Inventory cost baseline", 24f, AdminDesignTokens.light.textPrimary, true), spaced())
+        content.addView(text(context.getString(R.string.own_cost_baseline_brand), 12f, AdminDesignTokens.light.textSecondary, true))
+        content.addView(text(context.getString(R.string.own_cost_baseline_title), 24f, AdminDesignTokens.light.textPrimary, true), spaced())
         content.addView(text(
-            "Opening stock valuation with separate acquisition, freight, duty and handling evidence. Approval does not change stock or post a journal.",
+            context.getString(R.string.own_cost_baseline_description),
             13f, AdminDesignTokens.light.textSecondary
         ), spaced())
-        content.addView(actionButton("Back to Finance") { actions.back() }, spaced())
-        content.addView(actionButton("Create opening cost baseline") { showCreateDialog() }, spaced())
-        content.addView(actionButton("Refresh") { actions.reload() }, spaced())
+        content.addView(actionButton(context.getString(R.string.own_cost_baseline_back)) { actions.back() }, spaced())
+        content.addView(actionButton(context.getString(R.string.own_cost_baseline_create)) { showCreateDialog() }, spaced())
+        content.addView(actionButton(context.getString(R.string.own_cost_baseline_refresh)) { actions.reload() }, spaced())
         content.addView(retry, spaced())
         content.addView(status, spaced())
         content.addView(rows, spaced())
@@ -56,10 +57,10 @@ class OwnInventoryCostBaselineView(context: Context, private val actions: Action
 
     fun render(state: OwnInventoryCostBaselineState) {
         status.text = buildString {
-            if (state.loading) append("Loading baseline history…\n")
-            state.error?.let { append("Error: ").append(it).append('\n') }
+            if (state.loading) append(context.getString(R.string.own_cost_baseline_loading)).append('\n')
+            state.error?.let { append(context.getString(R.string.own_cost_baseline_error, it)).append('\n') }
             state.notice?.let { append(it).append('\n') }
-            if (!state.loading && state.items.isEmpty()) append("No cost baseline records yet.")
+            if (!state.loading && state.items.isEmpty()) append(context.getString(R.string.own_cost_baseline_empty))
         }
         retry.visibility = if (state.createOutcomeUnknown) VISIBLE else GONE
         rows.removeAllViews()
@@ -78,55 +79,55 @@ class OwnInventoryCostBaselineView(context: Context, private val actions: Action
         }
         val money = NumberFormat.getNumberInstance(Locale.US).apply { minimumFractionDigits = 2; maximumFractionDigits = 2 }
         card.addView(text(item.productTitle.ifBlank { item.productId }, 16f, AdminDesignTokens.light.textPrimary, true))
-        card.addView(text("Status: ${item.status.uppercase(Locale.ROOT)} • Qty: ${item.quantitySnapshot} • Date: ${item.valuationDate} • Snapshot: ${item.quantitySnapshotAt}", 12f, AdminDesignTokens.light.textSecondary), spaced())
+        card.addView(text(context.getString(R.string.own_cost_baseline_status_format, localizedStatus(item.status), item.quantitySnapshot, item.valuationDate, item.quantitySnapshotAt), 12f, AdminDesignTokens.light.textSecondary), spaced())
         card.addView(text(
-            "Direct acquisition: ${money.format(item.directAcquisitionTotal)}\nFreight: ${money.format(item.freightTotal)}\nDuty: ${money.format(item.dutyTotal)}\nHandling: ${money.format(item.handlingTotal)}\nTotal value: ${money.format(item.totalValue)}\nUnit cost: ${money.format(item.unitCost)}",
+            context.getString(R.string.own_cost_baseline_values_format, money.format(item.directAcquisitionTotal), money.format(item.freightTotal), money.format(item.dutyTotal), money.format(item.handlingTotal), money.format(item.totalValue), money.format(item.unitCost)),
             13f, AdminDesignTokens.light.textPrimary
         ), spaced())
         card.addView(text(
-            "Source: ${item.sourceType} / ${item.sourceReference}\nEvidence: ${item.evidenceReference}\nReason: ${item.reason}",
+            context.getString(R.string.own_cost_baseline_source_format, localizedSourceType(item.sourceType), item.sourceReference, item.evidenceReference, item.reason),
             12f, AdminDesignTokens.light.textSecondary
         ), spaced())
-        if (item.reviewedQuantity != null || item.reviewedTotalValue != null) card.addView(text("Reconciled quantity: ${item.reviewedQuantity ?: 0} • Reconciled value: ${item.reviewedTotalValue ?: item.totalValue}", 12f, AdminDesignTokens.light.textSecondary), spaced())
-        if (item.reviewReason.isNotBlank()) card.addView(text("Review: ${item.reviewReason}", 12f, AdminDesignTokens.light.textSecondary), spaced())
+        if (item.reviewedQuantity != null || item.reviewedTotalValue != null) card.addView(text(context.getString(R.string.own_cost_baseline_reconciled_format, item.reviewedQuantity ?: 0, item.reviewedTotalValue ?: item.totalValue), 12f, AdminDesignTokens.light.textSecondary), spaced())
+        if (item.reviewReason.isNotBlank()) card.addView(text(context.getString(R.string.own_cost_baseline_review_format, item.reviewReason), 12f, AdminDesignTokens.light.textSecondary), spaced())
         item.events.forEach { event ->
             card.addView(text(
-                "${event.eventType} • ${event.occurredAt}\n${event.reason}",
+                context.getString(R.string.own_cost_baseline_event_format, localizedEventType(event.eventType), event.occurredAt, event.reason),
                 11f, AdminDesignTokens.light.textSecondary
             ), spaced())
         }
         if (item.status == "draft") {
-            card.addView(actionButton("Submit for independent approval") {
-                reasonDialog("Submission reason") { actions.submit(item.id, it) }
+            card.addView(actionButton(context.getString(R.string.own_cost_baseline_submit)) {
+                reasonDialog(context.getString(R.string.own_cost_baseline_submission_reason)) { actions.submit(item.id, it) }
             }, spaced())
         }
         if (item.status == "submitted") {
-            card.addView(actionButton("Approve with quantity/value reconciliation") { showReviewDialog(item, "approved") }, spaced())
-            card.addView(actionButton("Reject") { showReviewDialog(item, "rejected") }, spaced())
+            card.addView(actionButton(context.getString(R.string.own_cost_baseline_approve)) { showReviewDialog(item, "approved") }, spaced())
+            card.addView(actionButton(context.getString(R.string.own_cost_baseline_reject)) { showReviewDialog(item, "rejected") }, spaced())
         }
         return card
     }
 
     private fun showCreateDialog() {
         val fields = listOf(
-            "Own product ID" to "",
-            "Opening quantity (must match current stock)" to "1",
-            "Valuation date (YYYY-MM-DD)" to java.time.LocalDate.now().toString(),
-            "Direct acquisition total" to "0.00",
-            "Freight total" to "0.00",
-            "Duty total" to "0.00",
-            "Handling total" to "0.00",
-            "Source type: physical_count / purchase_invoice / opening_statement / other" to "physical_count",
-            "Source reference" to "",
-            "Evidence document reference" to "",
-            "Reason (minimum 10 characters)" to ""
+            context.getString(R.string.own_cost_baseline_product_id) to "",
+            context.getString(R.string.own_cost_baseline_opening_quantity) to "1",
+            context.getString(R.string.own_cost_baseline_valuation_date) to java.time.LocalDate.now().toString(),
+            context.getString(R.string.own_cost_baseline_direct_total) to "0.00",
+            context.getString(R.string.own_cost_baseline_freight_total) to "0.00",
+            context.getString(R.string.own_cost_baseline_duty_total) to "0.00",
+            context.getString(R.string.own_cost_baseline_handling_total) to "0.00",
+            context.getString(R.string.own_cost_baseline_source_type) to "physical_count",
+            context.getString(R.string.own_cost_baseline_source_reference) to "",
+            context.getString(R.string.own_cost_baseline_evidence_reference) to "",
+            context.getString(R.string.own_cost_baseline_reason) to ""
         )
         val inputs = fields.map { (hint, value) ->
             EditText(context).apply {
                 this.hint = hint
                 setSingleLine(true)
                 setText(value)
-                if (hint.contains("quantity") || hint.contains("total")) inputType = InputType.TYPE_CLASS_NUMBER or InputType.TYPE_NUMBER_FLAG_DECIMAL or InputType.TYPE_NUMBER_FLAG_SIGNED
+                if (index in 1..6) inputType = InputType.TYPE_CLASS_NUMBER or InputType.TYPE_NUMBER_FLAG_DECIMAL or InputType.TYPE_NUMBER_FLAG_SIGNED
             }
         }
         val form = LinearLayout(context).apply {
@@ -143,10 +144,10 @@ class OwnInventoryCostBaselineView(context: Context, private val actions: Action
         }
         val scroll = ScrollView(context).apply { addView(form) }
         AlertDialog.Builder(context)
-            .setTitle("Create Own inventory cost baseline")
+            .setTitle(context.getString(R.string.own_cost_baseline_create_title))
             .setView(scroll)
-            .setNegativeButton("Cancel", null)
-            .setPositiveButton("Save draft") { _, _ ->
+            .setNegativeButton(context.getString(R.string.common_cancel), null)
+            .setPositiveButton(context.getString(R.string.own_cost_baseline_save_draft)) { _, _ ->
                 actions.create(
                     inputs[0].text.toString(), inputs[1].text.toString(), inputs[2].text.toString(),
                     inputs[3].text.toString(), inputs[4].text.toString(), inputs[5].text.toString(),
@@ -158,19 +159,19 @@ class OwnInventoryCostBaselineView(context: Context, private val actions: Action
     }
 
     private fun showReviewDialog(item: OwnInventoryCostBaseline, decision: String) {
-        val quantity = EditText(context).apply { hint = "Physically reconciled quantity"; setSingleLine(true); setText(item.quantitySnapshot.toString()); inputType = InputType.TYPE_CLASS_NUMBER }
-        val total = EditText(context).apply { hint = "Independently reconciled total value"; setSingleLine(true); setText(item.totalValue.toPlainString()); inputType = InputType.TYPE_CLASS_NUMBER or InputType.TYPE_NUMBER_FLAG_DECIMAL }
-        val reason = EditText(context).apply { hint = "Review reason (minimum 10 characters)"; minLines = 2; inputType = InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_FLAG_MULTI_LINE }
+        val quantity = EditText(context).apply { hint = context.getString(R.string.own_cost_baseline_review_quantity); setSingleLine(true); setText(item.quantitySnapshot.toString()); inputType = InputType.TYPE_CLASS_NUMBER }
+        val total = EditText(context).apply { hint = context.getString(R.string.own_cost_baseline_review_total); setSingleLine(true); setText(item.totalValue.toPlainString()); inputType = InputType.TYPE_CLASS_NUMBER or InputType.TYPE_NUMBER_FLAG_DECIMAL }
+        val reason = EditText(context).apply { hint = context.getString(R.string.own_cost_baseline_review_reason); minLines = 2; inputType = InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_FLAG_MULTI_LINE }
         val form = LinearLayout(context).apply { orientation = LinearLayout.VERTICAL; setPadding(dp(18), dp(8), dp(18), dp(8)); addView(quantity); addView(total); addView(reason) }
-        AlertDialog.Builder(context).setTitle(if (decision == "approved") "Independent quantity/value reconciliation" else "Reject cost baseline")
+        AlertDialog.Builder(context).setTitle(if (decision == "approved") context.getString(R.string.own_cost_baseline_review_approve_title) else context.getString(R.string.own_cost_baseline_review_reject_title))
             .setView(form).setNegativeButton("Cancel", null)
-            .setPositiveButton("Continue") { _, _ -> actions.review(item.id, decision, quantity.text.toString(), total.text.toString(), reason.text.toString()) }
+            .setPositiveButton(context.getString(R.string.common_continue)) { _, _ -> actions.review(item.id, decision, quantity.text.toString(), total.text.toString(), reason.text.toString()) }
             .show()
     }
 
     private fun reasonDialog(title: String, submit: (String) -> Unit) {
         val input = EditText(context).apply {
-            hint = "Reason (minimum 10 characters)"
+            hint = context.getString(R.string.own_cost_baseline_reason)
             minLines = 2
             inputType = InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_FLAG_MULTI_LINE
         }
@@ -197,6 +198,30 @@ class OwnInventoryCostBaselineView(context: Context, private val actions: Action
     private fun spaced() = LinearLayout.LayoutParams(
         ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT
     ).apply { topMargin = dp(8) }
+
+    private fun localizedStatus(value: String): String = when (value.lowercase(Locale.ROOT)) {
+        "draft" -> context.getString(R.string.own_cost_baseline_status_draft)
+        "submitted" -> context.getString(R.string.own_cost_baseline_status_submitted)
+        "approved" -> context.getString(R.string.own_cost_baseline_status_approved)
+        "rejected" -> context.getString(R.string.own_cost_baseline_status_rejected)
+        else -> value
+    }
+
+    private fun localizedSourceType(value: String): String = when (value.lowercase(Locale.ROOT)) {
+        "physical_count" -> context.getString(R.string.own_cost_baseline_source_physical_count)
+        "purchase_invoice" -> context.getString(R.string.own_cost_baseline_source_purchase_invoice)
+        "opening_statement" -> context.getString(R.string.own_cost_baseline_source_opening_statement)
+        "other" -> context.getString(R.string.own_cost_baseline_source_other)
+        else -> value
+    }
+
+    private fun localizedEventType(value: String): String = when (value.lowercase(Locale.ROOT)) {
+        "created" -> context.getString(R.string.own_cost_baseline_event_created)
+        "submitted" -> context.getString(R.string.own_cost_baseline_event_submitted)
+        "approved" -> context.getString(R.string.own_cost_baseline_event_approved)
+        "rejected" -> context.getString(R.string.own_cost_baseline_event_rejected)
+        else -> value.replace('_', ' ')
+    }
 
     private fun dp(value: Int): Int = (value * resources.displayMetrics.density).toInt()
 }
