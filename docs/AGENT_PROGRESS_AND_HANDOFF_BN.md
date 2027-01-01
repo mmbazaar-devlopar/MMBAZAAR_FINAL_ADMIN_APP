@@ -8887,3 +8887,45 @@ Build/test/compile/lint/audit/check/verification/runtime execution নিষি�
 - **Changes in this batch:** No runtime or feature code changed. This entry records the verified contract conflict so a follow-up does not paper over it with a client-only RPC rename or silently weaken the required version checks.
 - **Safety boundary:** No migration was executed; no database query, build, compile, test, lint, audit, check, verification, CI/workflow, APK build or runtime operation was performed.
 - **Next single task:** Consolidate the duplicate package migration version into one canonical Own shipment package schema and one versioned RPC contract. Preserve package identity, package attempt history, item allocations where supported, package tracking association and manifest snapshots. Then align repository mapping and RPC parameters to that canonical contract, retaining order lifecycle, parent shipment and package optimistic-version checks. Do not implement order-level Delivered/RTO reconciliation until the canonical schema and allowed order lifecycle transitions are explicit.
+
+
+## 285. Package contents allocation and manifest reconciliation
+
+- **Updated at:** 2027-01-01 (Asia/Dhaka)
+- **Status:** CODE_WRITTEN_NOT_TESTED
+- **Phase/Epic:** Phase B — Own Business only / Delivery & Courier / Package contents and partial return foundation.
+- **Blueprint alignment:** Implements Master Blueprint §13.41. Package contents map to canonical order-item IDs and exact quantities; order/payment/stock records remain at the original order level.
+- **Implemented:**
+  - Added package-to-order-item allocation records with product/title/quantity/unit-price snapshots.
+  - Backfilled existing Package 1 records from canonical Own order items without duplicating inventory or order rows.
+  - Added an idempotent, reason-bearing package contents replacement RPC with optimistic shipment/package version updates and immutable before/after allocation history.
+  - Allocation cannot exceed the original ordered quantity for any order item.
+  - Courier manifest creation now requires every package to contain at least one assigned order item and total package allocations to exactly match each original order-item quantity.
+  - Manifest package snapshots now include each package's order-item allocations, freezing contents for later return/stock reconciliation.
+  - Added typed Kotlin package-content models, repository mapping, controller action and order-detail allocation editor.
+  - Package content editing is limited to prepared, customer-consented courier shipments before manifest membership.
+- **Changed files:**
+  - `supabase/migrations/20270101700000_own_shipment_package_contents.sql`
+  - `app/src/main/java/com/mmbazaar/admin/feature/ownbusiness/orders/domain/OwnOrderContracts.kt`
+  - `app/src/main/java/com/mmbazaar/admin/feature/ownbusiness/orders/data/SupabaseOwnOrderRepository.kt`
+  - `app/src/main/java/com/mmbazaar/admin/feature/ownbusiness/orders/presentation/OwnOrdersController.kt`
+  - `app/src/main/java/com/mmbazaar/admin/feature/ownbusiness/orders/presentation/OwnOrderDetailView.kt`
+  - `app/src/main/java/com/mmbazaar/admin/OwnBusinessWorkspaceActivity.kt`
+  - `app/src/main/res/values/strings.xml`
+  - `app/src/main/res/values-bn/strings.xml`
+  - `docs/MM_BAZAAR_MASTER_BLUEPRINT_BN.md`
+  - `docs/AGENT_PROGRESS_AND_HANDOFF_BN.md`
+- **Commit SHAs:**
+  - Package content schema, allocation RPC and manifest snapshot enforcement: `83a5d378c42d4602bdf2ffde11b2f56c0c0e3a28` (final migration revision)
+  - Package content domain contracts: `ef28937d258a928c9a44b3124d8e0110b25bf021`
+  - Package content repository: `6c82f34c7364960bfae50dfda8a0a19a126e1923`
+  - Package content controller: `338ebfb2e8215721791ce0a80cd9293fe23b84cc`
+  - Package content UI: `44b5f488777a6e6bd909c4117b4e46147c627180`
+  - Workspace action wiring: `c9af0decd4fc98aa16c5e9bf1961e3bb04d7e120`
+  - English resources: `ecafb452a29d788a2e3f8f7f178a598e5df242a4`
+  - Bengali resources: `38e9c12bba650fd02ad039c1994cc7f4d07f62b6`
+  - Master Blueprint: `6af4ab817347766b3cb8e07bdf6eeac877c3d9cc`
+  - Progress/handoff: recorded by this update.
+- **Known limitations:** The package contents editor records allocations and manifest snapshots, but the UI currently edits one package at a time. Package RTO reattempt and partial customer return/refund/stock recovery are still separate workflows.
+- **Blockers / approvals:** None for package content allocation. No build, compile, test, lint, audit, check, verification, migration execution, database query, CI/workflow, APK build or runtime operation was performed.
+- **Next single task:** Implement package RTO reattempt and partial-return intake using frozen package contents, with a new courier pickup/manifest cycle, return QC disposition and stock/finance linkage that never reverses or re-consumes already delivered package quantities.
