@@ -1640,8 +1640,8 @@ class OwnBusinessWorkspaceActivity : ScopedPreferencesActivity() {
             )
             override fun retryCreate() = costBaselineController.retryCreate()
             override fun submit(id: String, reason: String) = costBaselineController.submit(id, reason)
-            override fun review(id: String, decision: String, reason: String) =
-                costBaselineController.review(id, decision, reason)
+            override fun review(id: String, decision: String, confirmedQuantity: String, confirmedTotalValue: String, reason: String) =
+                costBaselineController.review(id, decision, confirmedQuantity, confirmedTotalValue, reason)
         })
         costBaselineView = view
         body.addView(view, fill())
