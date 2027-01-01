@@ -2431,7 +2431,7 @@ Actor: %4$s</string>
 
     <string name="own_procurement_ui_grn_detail_loading">Loading goods receipt detail and inventory evidence…</string>
     <string name="own_procurement_ui_grn_inventory_provenance_title">Inventory ledger provenance</string>
-    <string name="own_procurement_ui_grn_inventory_summary">Lines %1$d • Accepted lines %2$d • Posted lines %3$d • Missing links %4$d • Quantity mismatches %5$d • No posting expected %6$d • Accepted qty %7$d • Posted qty %8$d</string>
+    <string name="own_procurement_ui_grn_inventory_summary">Lines %1$d • Accepted lines %2$d • Posted lines %3$d • Missing links %4$d • Quantity mismatches %5$d • No posting expected %6$d • Accepted qty %7$d • Posted qty %8$d • Missing Bin allocations %9$d • Bin quantity mismatches %10$d • Bin allocated qty %11$d</string>
     <string name="own_procurement_ui_grn_inventory_posted">Ledger entry %1$s • posted quantity %2$d • unit cost ৳ %3$s • total ৳ %4$s</string>
     <string name="own_procurement_ui_grn_inventory_missing">Accepted quantity exists, but no linked inventory ledger entry was found. Reconciliation is required.</string>
     <string name="own_procurement_ui_grn_inventory_no_accepted_quantity">No accepted quantity; no inventory posting is expected.</string>
@@ -2646,4 +2646,6 @@ Actor: %4$s</string>
     <string name="own_order_detail_recovery_bin_label">Destination Bin</string>
     <string name="own_inventory_reconciliation_bin_summary">Bin allocation overage: %1$d products • %2$d units</string>
     <string name="own_inventory_reconciliation_bin_detail">Allocated in Bins: %1$d • Aggregate stock: %2$d • Over-allocation: %3$d</string>
+    <string name="own_procurement_ui_grn_destination_bin">Destination Bin: %1$s • %2$s • Warehouse: %3$s • %4$s</string>
+    <string name="own_procurement_ui_grn_bin_missing">Accepted quantity has no recorded Bin allocation. Manual reconciliation is required.</string>
 </resources>
