@@ -117,7 +117,7 @@ begin
    join hierarchy p on p.id=c.parent_id
  )
  select coalesce(jsonb_agg(jsonb_build_object(
-   'id,h.id,'warehouse_id',h.warehouse_id,'parent_id',h.parent_id,
+   'id',h.id,'warehouse_id',h.warehouse_id,'parent_id',h.parent_id,
    'location_type',h.location_type,'location_code',h.location_code,'name',h.name,
    'status',h.status,'version',h.version,'created_at',h.created_at,'updated_at',h.updated_at,
    'depth',h.depth,'location_path',h.location_path,
@@ -211,7 +211,7 @@ declare
  v_reason text:=btrim(coalesce(p_reason,''));
 begin
  if not private.can_manage_products() then raise exception 'Own warehouse management permission required' using errcode='42501'; end if;
- if p_request_id is null or p_location_id is null or p_expected_version<1 or
+ if p_request_id is null or p_location_id is null or p_expected_version is null or p_expected_version<1 or
     p_target_status not in ('active','archived') or length(v_reason) not between 3 and 500 then
    raise exception 'Warehouse location lifecycle request is invalid' using errcode='22023';
  end if;
