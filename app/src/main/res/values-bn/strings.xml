@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
+<resources>
     <string name="own_inventory_export_complete">CSV-তে %1$dটি মুভমেন্ট অন্তর্ভুক্ত হয়েছে।</string>
     <string name="own_inventory_export_truncated">%2$dটি মিলে যাওয়া মুভমেন্টের মধ্যে শুধু %1$dটি এক্সপোর্ট হয়েছে। ভিন্ন ফলাফল পেতে সার্চ আরও নির্দিষ্ট করুন।</string>
-<resources>
     <string name="app_name">MM BAZAAR অ্যাডমিন</string>
     <string name="common_ok">ঠিক আছে</string><string name="common_close">বন্ধ করুন</string><string name="common_cancel">বাতিল</string>
     <string name="common_saving">সংরক্ষণ হচ্ছে…</string><string name="common_not_supplied">দেওয়া হয়নি</string>
