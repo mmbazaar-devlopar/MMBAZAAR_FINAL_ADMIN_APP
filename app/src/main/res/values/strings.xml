@@ -464,6 +464,7 @@
     <string name="own_nav_create_order">Create new order</string>
     <string name="own_nav_customers">Customer list</string>
     <string name="own_nav_knowledge_base">Knowledge Base &amp; SOP</string>
+    <string name="route.own.knowledge_base">Knowledge Base &amp; SOP</string>
     <string name="own_nav_finance_section">FINANCE</string>
     <string name="own_nav_finance">Finance &amp; expenses</string>
     <string name="own_nav_settings">Settings &amp; Control Center</string>
