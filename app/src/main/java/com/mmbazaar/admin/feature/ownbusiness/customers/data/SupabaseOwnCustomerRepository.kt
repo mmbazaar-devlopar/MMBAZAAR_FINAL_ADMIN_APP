@@ -596,6 +596,17 @@ class SupabaseOwnCustomerRepository(
                 ))
             }
         }
+        val publishedRow = row.optJSONObject("published_snapshot")
+        val publishedSnapshot = publishedRow?.let {
+            OwnKnowledgeArticlePublishedSnapshot(
+                version = it.optLong("version_no"),
+                title = it.optString("title"),
+                summary = it.optString("summary"),
+                category = it.optString("category"),
+                bodyMarkdown = it.optString("body_markdown"),
+                tags = stringList(it.optJSONArray("tags"))
+            )
+        }
         return OwnKnowledgeArticle(
             id = row.optString("id"), articleType = row.optString("article_type"),
             audience = row.optString("audience"), locale = row.optString("locale"),
@@ -608,6 +619,7 @@ class SupabaseOwnCustomerRepository(
             createdBy = row.optString("created_by"), updatedBy = row.optString("updated_by"),
             publishedBy = row.optString("published_by"), createdAt = row.optString("created_at"),
             updatedAt = row.optString("updated_at"), publishedAt = row.optString("published_at"),
+            publishedSnapshot = publishedSnapshot,
             revisionCount = row.optInt("revision_count", row.optInt("revision_total_count")),
             events = events, revisions = revisions,
             eventTotalCount = row.optInt("event_total_count", events.size),
