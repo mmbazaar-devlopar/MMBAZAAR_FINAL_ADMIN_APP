@@ -200,6 +200,16 @@ class OwnMarketingView(
                 "Permitted channels: " + creative.permittedChannels.joinToString(", "),
                 11f, MUTED
             ), spaced())
+            if (creative.submittedBy.isNotBlank()) assetCard.addView(text(
+                "Submitted by: " + creative.submittedBy +
+                    (creative.submittedAt.takeIf(String::isNotBlank)?.let { " • " + it } ?: ""),
+                10f, MUTED
+            ), spaced())
+            if (creative.approvedBy.isNotBlank()) assetCard.addView(text(
+                "Approved by: " + creative.approvedBy +
+                    (creative.approvedAt.takeIf(String::isNotBlank)?.let { " • " + it } ?: ""),
+                10f, MUTED
+            ), spaced())
             if (creative.mediaAssetId.isNotBlank()) {
                 assetCard.addView(text(
                     "PIM asset: " + creative.mediaAssetId + " • " + creative.mediaFileName +
