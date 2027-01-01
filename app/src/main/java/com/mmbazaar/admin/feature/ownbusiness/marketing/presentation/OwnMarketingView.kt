@@ -450,6 +450,21 @@ class OwnMarketingView(
         val channels = field("Permitted channels, comma separated", creative?.permittedChannels?.joinToString(", ")
             ?: campaign.channels.joinToString(", "))
         val altText = field("Alternative text (required for image)", creative?.altText.orEmpty())
+        fun updateAssetTypeFields() {
+            val isCopy = assetType.text.toString().trim().lowercase() == "copy"
+            contentText.isEnabled = isCopy
+            mediaAssetId.isEnabled = !isCopy
+            sourceName.isEnabled = isCopy
+            usageRights.isEnabled = isCopy
+            rightsReference.isEnabled = isCopy
+            rightsExpiry.isEnabled = isCopy
+        }
+        assetType.addTextChangedListener(object : TextWatcher {
+            override fun beforeTextChanged(s: CharSequence?, start: Int, count: Int, after: Int) = Unit
+            override fun onTextChanged(s: CharSequence?, start: Int, before: Int, count: Int) = updateAssetTypeFields()
+            override fun afterTextChanged(s: Editable?) = Unit
+        })
+        updateAssetTypeFields()
         listOf(assetType,title,contentText,mediaAssetId,sourceName,usageRights,rightsReference,rightsExpiry,channels,altText)
             .forEach { panel.addView(it, spaced()) }
         panel.addView(text(
