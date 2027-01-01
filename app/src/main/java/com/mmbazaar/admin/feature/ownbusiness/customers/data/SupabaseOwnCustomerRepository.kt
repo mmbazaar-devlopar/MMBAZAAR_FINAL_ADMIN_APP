@@ -207,10 +207,38 @@ class SupabaseOwnCustomerRepository(
                 ))
             }
         }
+        val surveyRows = row.optJSONArray("surveys") ?: JSONArray()
+        val surveys = buildList {
+            for (i in 0 until surveyRows.length()) {
+                val survey = surveyRows.optJSONObject(i) ?: continue
+                add(OwnSupportTicketSatisfactionSurvey(
+                    id = survey.optString("id"), channel = survey.optString("channel"),
+                    status = survey.optString("status"), rating = survey.optInt("rating").takeIf { !survey.isNull("rating") },
+                    reasonCode = survey.optString("reason_code"), comment = survey.optString("comment"),
+                    expiresAt = survey.optString("expires_at"), createdAt = survey.optString("created_at"),
+                    sentAt = survey.optString("sent_at").takeIf { it != "null" }.orEmpty(),
+                    respondedAt = survey.optString("responded_at").takeIf { it != "null" }.orEmpty()
+                ))
+            }
+        }
+        val rootRows = row.optJSONArray("root_causes") ?: JSONArray()
+        val rootCauses = buildList {
+            for (i in 0 until rootRows.length()) {
+                val root = rootRows.optJSONObject(i) ?: continue
+                add(OwnSupportTicketRootCause(
+                    id = root.optString("id"), surveyId = root.optString("survey_id").takeIf { it != "null" }.orEmpty(),
+                    rootCauseCode = root.optString("root_cause_code"), severity = root.optString("severity"),
+                    description = root.optString("description"), actionOwner = root.optString("action_owner").takeIf { it != "null" }.orEmpty(),
+                    dueAt = root.optString("due_at").takeIf { it != "null" }.orEmpty(), status = root.optString("status"),
+                    resolutionNote = root.optString("resolution_note"), version = root.optLong("version"),
+                    createdAt = root.optString("created_at"), updatedAt = root.optString("updated_at")
+                ))
+            }
+        }
         return OwnSupportTicketDetail(
             mapTicket(row), events, messages, row.optString("sla_state"),
             callAttempts, row.optInt("call_attempts_total_count", callAttempts.size),
-            row.optBoolean("call_attempts_truncated", false)
+            row.optBoolean("call_attempts_truncated", false), surveys, rootCauses
         )
     }
 
@@ -378,6 +406,39 @@ class SupabaseOwnCustomerRepository(
                 ))
             }
         }
+    }
+
+    override suspend fun createSupportTicketSatisfactionSurvey(
+        ticketId: String, templateId: String, channel: String
+    ): String {
+        val result = JSONObject(rpc("/rest/v1/rpc/admin_create_own_support_ticket_satisfaction_survey",
+            JSONObject().put("p_request_id", java.util.UUID.randomUUID().toString())
+                .put("p_ticket_id", ticketId).put("p_template_id", templateId).put("p_channel", channel)))
+        return result.optString("survey_id")
+    }
+
+    override suspend fun createSupportTicketRootCause(
+        ticketId: String, surveyId: String?, rootCauseCode: String, severity: String,
+        description: String, actionOwner: String?, dueAt: String?
+    ): String = scalar("/rest/v1/rpc/admin_create_own_support_ticket_root_cause", JSONObject()
+        .put("p_request_id", java.util.UUID.randomUUID().toString())
+        .put("p_ticket_id", ticketId)
+        .put("p_survey_id", surveyId?.takeIf(String::isNotBlank) ?: JSONObject.NULL)
+        .put("p_root_cause_code", rootCauseCode).put("p_severity", severity)
+        .put("p_description", description.trim())
+        .put("p_action_owner", actionOwner?.takeIf(String::isNotBlank) ?: JSONObject.NULL)
+        .put("p_due_at", dueAt?.takeIf(String::isNotBlank) ?: JSONObject.NULL))
+
+    override suspend fun updateSupportTicketRootCause(
+        rootCauseId: String, expectedVersion: Long, status: String, actionOwner: String?,
+        dueAt: String?, resolutionNote: String
+    ) {
+        rpc("/rest/v1/rpc/admin_update_own_support_ticket_root_cause", JSONObject()
+            .put("p_root_cause_id", rootCauseId).put("p_expected_version", expectedVersion)
+            .put("p_status", status)
+            .put("p_action_owner", actionOwner?.takeIf(String::isNotBlank) ?: JSONObject.NULL)
+            .put("p_due_at", dueAt?.takeIf(String::isNotBlank) ?: JSONObject.NULL)
+            .put("p_resolution_note", resolutionNote.trim()))
     }
 
     override suspend fun retrySupportNotification(outboxId: String, reason: String) {
