@@ -2766,4 +2766,9 @@ Actor: %4$s</string>
     <string name="own_order_intake_delivery_postal_code">Delivery postal code (optional)</string>
     <string name="own_order_detail_courier_destination">Destination: %1$s • %2$s • %3$s</string>
     <string name="own_order_detail_courier_destination_required">This order has no structured delivery district. Courier serviceability cannot be inferred from the free-form address. Update the order destination before choosing a courier.</string>
+
+    <string name="own_order_detail_amend_destination">Amend delivery destination</string>
+    <string name="own_order_detail_destination_reason_hint">Reason for destination correction (required)</string>
+    <string name="own_order_detail_destination_amendment_policy">This updates structured delivery destination only. The original free-form address and order item/price snapshots are not rewritten. Courier assignment or dispatch locks this destination.</string>
+    <string name="own_order_detail_destination_validation">Enter a valid district, optional area/postal code and a 3–1,000 character reason.</string>
 </resources>
