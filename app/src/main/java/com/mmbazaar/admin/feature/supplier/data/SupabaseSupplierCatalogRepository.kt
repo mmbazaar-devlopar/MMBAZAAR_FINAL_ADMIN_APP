@@ -157,6 +157,12 @@ class SupabaseSupplierCatalogRepository(
         return JSONObject(response.body)
     }
 
+    private fun requireSuccess(statusCode: Int, operation: String) {
+        if (statusCode !in 200..299) {
+            throw SupabaseHttpException(statusCode, "$operation failed (HTTP $statusCode)")
+        }
+    }
+
     private fun JSONObject.toImportBatch() = SupplierCatalogImportBatch(
         id = optString("id"),
         supplierId = optString("supplier_id"),
