@@ -188,6 +188,35 @@ for each row execute function private.sync_own_shipment_package_header_status();
 
 alter table own_business.courier_manifest_items
  add column if not exists packages_snapshot jsonb not null default '[]'::jsonb;
+
+create or replace function private.admin_list_own_courier_manifests()
+returns jsonb language plpgsql stable security definer
+set search_path=pg_catalog,public,private,own_business,pg_temp
+as $
+declare v_result jsonb;
+begin
+ if not private.can_manage_orders() then raise exception 'Order management permission required' using errcode='42501'; end if;
+ select coalesce(jsonb_agg(jsonb_build_object(
+   'manifest_id',m.id,'manifest_code',m.manifest_code,'courier_id',m.courier_id,
+   'courier_snapshot',m.courier_snapshot,'route_code',m.route_code,
+   'pickup_scheduled_at',m.pickup_scheduled_at,'status',m.status,'notes',m.notes,
+   'version',m.version,'created_at',m.created_at,'pickup_confirmed_at',m.pickup_confirmed_at,
+   'pickup_confirmation_reference',m.pickup_confirmation_reference,
+   'items',coalesce((select jsonb_agg(jsonb_build_object(
+     'shipment_id',i.shipment_id,'order_id',i.order_id,'tracking_reference',i.tracking_reference,
+     'shipment_version',i.shipment_version,'destination_snapshot',i.destination_snapshot,
+     'packages_snapshot',i.packages_snapshot,
+     'customer_disclosure_snapshot',i.customer_disclosure_snapshot)
+     order by i.order_id) from own_business.courier_manifest_items i where i.manifest_id=m.id),'[]'::jsonb),
+   'events',coalesce((select jsonb_agg(jsonb_build_object(
+     'event_type',e.event_type,'reason',e.reason,'created_at',e.created_at)
+     order by e.created_at,e.id) from private.own_courier_manifest_events e where e.manifest_id=m.id),'[]'::jsonb)
+ ) order by m.created_at desc),'[]'::jsonb) into v_result
+ from own_business.courier_manifests m;
+ return jsonb_build_object('manifests',v_result);
+end $;
+
+
 create or replace function private.snapshot_own_courier_manifest_packages()
 returns trigger language plpgsql
 set search_path=pg_catalog,public,private,own_business,pg_temp
