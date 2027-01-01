@@ -90,9 +90,9 @@ begin
   end if;
   v_payable:=coalesce(v_order.payable_amount,v_order.total_amount,0);
   select count(*)::integer into v_item_count from own_business.order_items oi where oi.order_id=v_order.id;
-  v_is_own:=jsonb_typeof(v_order.items)='array'
+  v_is_own:=coalesce(jsonb_typeof(v_order.items)='array'
     and jsonb_array_length(v_order.items)>0
-    and v_item_count=jsonb_array_length(v_order.items)
+    and v_item_count=jsonb_array_length(v_order.items),false)
     and not exists(
       select 1 from own_business.order_items oi
       left join own_business.products p on p.id=oi.product_id
@@ -214,8 +214,8 @@ begin
     raise exception 'Qualifying order must belong to the referee Own customer identity' using errcode='23514';
   end if;
   select count(*)::integer into v_item_count from own_business.order_items oi where oi.order_id=v_order.id;
-  if jsonb_typeof(v_order.items)<>'array' or jsonb_array_length(v_order.items)=0
-    or v_item_count<>jsonb_array_length(v_order.items)
+  if coalesce(jsonb_typeof(v_order.items)<>'array',true) or coalesce(jsonb_array_length(v_order.items),0)=0
+    or v_item_count<>coalesce(jsonb_array_length(v_order.items),0)
     or exists(
       select 1 from own_business.order_items oi
       left join own_business.products p on p.id=oi.product_id
