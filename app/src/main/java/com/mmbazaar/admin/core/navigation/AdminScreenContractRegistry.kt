@@ -210,6 +210,7 @@ internal object AdminScreenContractRegistry {
                 "typed_delivery_proof_attachment", "order_scoped_pod_evidence_link", "delivery_exception_search_queue", "delivery_exception_pagination",
                 "explicit_bin_per_product_stock_consumption", "aggregate_stock_and_bin_ledger_atomic_decrement",
                 "dispatch_guard_requires_complete_bin_release_ledger",
+                "active_courier_and_coverage_selection", "immutable_shipment_courier_rate_cod_sla_snapshot",
                 "explicit_bin_per_accepted_recovery_line", "append_only_return_bin_allocation_ledger",
                 "pii_masked_order_export", "explicit_pii_export_grant", "append_only_export_audit"),
             "OwnBusinessWorkspaceActivity", "own.orders.open", "own.orders.access"),
