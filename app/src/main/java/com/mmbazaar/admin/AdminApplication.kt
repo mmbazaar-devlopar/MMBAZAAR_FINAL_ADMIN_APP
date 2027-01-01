@@ -39,6 +39,8 @@ import com.mmbazaar.admin.feature.ownbusiness.reports.domain.OwnReportsExportRep
 import com.mmbazaar.admin.feature.ownbusiness.reports.domain.OwnReportsRepository
 import com.mmbazaar.admin.feature.ownbusiness.finance.accounting.data.SupabaseOwnAccountingRepository
 import com.mmbazaar.admin.feature.ownbusiness.finance.accounting.domain.OwnAccountingRepository
+import com.mmbazaar.admin.feature.ownbusiness.finance.costbaseline.data.SupabaseOwnInventoryCostBaselineRepository
+import com.mmbazaar.admin.feature.ownbusiness.finance.costbaseline.domain.OwnInventoryCostBaselineRepository
 import com.mmbazaar.admin.feature.ownbusiness.customers.data.SupabaseOwnCustomerRepository
 import com.mmbazaar.admin.feature.ownbusiness.marketing.data.SupabaseOwnMarketingRepository
 import com.mmbazaar.admin.feature.ownbusiness.marketing.data.SupabaseOwnOfferPolicyRepository
@@ -132,6 +134,9 @@ class AdminApplication : Application() {
         private set
 
     var ownAccountingRepository: OwnAccountingRepository? = null
+        private set
+
+    var ownInventoryCostBaselineRepository: OwnInventoryCostBaselineRepository? = null
         private set
 
     var ownCustomerRepository: SupabaseOwnCustomerRepository? = null
@@ -235,6 +240,7 @@ class AdminApplication : Application() {
         ownMarketingRepository = SupabaseOwnMarketingRepository(authClient)
         ownOfferPolicyRepository = SupabaseOwnOfferPolicyRepository(authClient)
         ownAccountingRepository = SupabaseOwnAccountingRepository(authClient)
+        ownInventoryCostBaselineRepository = SupabaseOwnInventoryCostBaselineRepository(authClient)
         ownExpenseRepository = SupabaseOwnExpenseRepository(authClient) {
             (authRuntime?.sessionCoordinator?.state as? com.mmbazaar.admin.core.auth.AdminSessionState.Authenticated)
                 ?.principal?.userId
