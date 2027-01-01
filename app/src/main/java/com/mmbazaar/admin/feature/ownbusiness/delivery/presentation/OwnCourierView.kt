@@ -19,6 +19,7 @@ import java.math.BigDecimal
 class OwnCourierView(context: Context, private val actions: Actions) : ScrollView(context) {
     interface Actions {
         fun onReload()
+        fun onLoadPerformance()
         fun onSaveCourier(courierId: String?, draft: OwnCourierDraft)
         fun onTransitionCourier(courierId: String, targetStatus: String, reason: String)
         fun onSaveCoverage(courierId: String, coverageId: String?, draft: OwnCourierCoverageDraft)
@@ -32,6 +33,7 @@ class OwnCourierView(context: Context, private val actions: Actions) : ScrollVie
     }
     private val status = TextView(context)
     private val rows = LinearLayout(context).apply { orientation = LinearLayout.VERTICAL }
+    private val performanceRows = LinearLayout(context).apply { orientation = LinearLayout.VERTICAL }
     private var latestState = OwnCourierState()
 
     init {
@@ -42,7 +44,9 @@ class OwnCourierView(context: Context, private val actions: Actions) : ScrollVie
         content.addView(status, spaced())
         content.addView(button(context.getString(R.string.own_courier_refresh)) { actions.onReload() }, spaced())
         content.addView(button(context.getString(R.string.own_courier_add)) { showCourierEditor(null) }, spaced())
+        content.addView(button(context.getString(R.string.own_courier_performance)) { actions.onLoadPerformance() }, spaced())
         content.addView(rows, spaced())
+        content.addView(performanceRows, spaced())
         addView(content)
     }
 
@@ -64,6 +68,76 @@ class OwnCourierView(context: Context, private val actions: Actions) : ScrollVie
         state.couriers.forEach { rows.addView(courierCard(it, state), spaced()) }
         content.getChildAt(4)?.isEnabled = !state.loading && !state.saving
         content.getChildAt(5)?.isEnabled = !state.loading && !state.saving
+        content.getChildAt(6)?.isEnabled = !state.performanceLoading && !state.saving
+        renderPerformance(state)
+    }
+
+    private fun renderPerformance(state: OwnCourierState) {
+        performanceRows.removeAllViews()
+        if (state.performanceLoading) {
+            performanceRows.addView(label(context.getString(R.string.own_courier_performance_loading), 12f, MUTED), spaced())
+        }
+        state.performanceError?.let {
+            performanceRows.addView(label(context.getString(R.string.own_courier_performance_error, it), 12f, ERROR), spaced())
+        }
+        val snapshot = state.performance ?: return
+        performanceRows.addView(label(
+            context.getString(R.string.own_courier_performance_period, snapshot.period, snapshot.generatedAt),
+            12f, MUTED, true
+        ), spaced())
+        if (!snapshot.financeMetricsAvailable) {
+            performanceRows.addView(label(context.getString(R.string.own_courier_performance_finance_hidden), 12f, MUTED), spaced())
+        }
+        snapshot.couriers.forEach { courier ->
+            val card = LinearLayout(context).apply {
+                orientation = LinearLayout.VERTICAL
+                background = cardBackground()
+                setPadding(dp(14), dp(12), dp(14), dp(12))
+            }
+            card.addView(label(courier.courierName + " • " + courier.courierCode, 15f, INK, true))
+            card.addView(label(context.getString(
+                R.string.own_courier_performance_shipments,
+                courier.shipmentCount, courier.dispatchedCount, courier.deliveredCount, courier.returnToOriginCount
+            ), 12f, MUTED), spaced())
+            card.addView(label(context.getString(
+                R.string.own_courier_performance_delivery_success,
+                courier.deliverySuccessRate?.toPlainString() ?: "—", courier.terminalCount
+            ), 12f, MUTED), spaced())
+            card.addView(label(context.getString(
+                R.string.own_courier_performance_sla,
+                courier.slaOnTimeRate?.toPlainString() ?: "—", courier.slaOnTimeCount, courier.slaEvaluableCount
+            ), 12f, MUTED), spaced())
+            card.addView(label(context.getString(
+                R.string.own_courier_performance_average_hours,
+                courier.averageDeliveryHours?.toPlainString() ?: "—"
+            ), 12f, MUTED), spaced())
+            card.addView(label(context.getString(
+                R.string.own_courier_performance_attempts,
+                courier.totalAttemptCount, courier.failedAttemptCount, courier.trackingEventCount
+            ), 12f, MUTED), spaced())
+            card.addView(label(context.getString(
+                R.string.own_courier_performance_data_gaps,
+                courier.missingSlaSnapshotCount, courier.missingDeliveryTimestampCount
+            ), 12f, if (courier.missingSlaSnapshotCount + courier.missingDeliveryTimestampCount > 0) WARNING else MUTED), spaced())
+            card.addView(label(context.getString(R.string.own_courier_performance_claims, courier.claimCount), 12f, MUTED), spaced())
+            if (snapshot.financeMetricsAvailable) {
+                card.addView(label(context.getString(
+                    R.string.own_courier_performance_finance,
+                    courier.codSettlementCount ?: 0,
+                    courier.codFeeVariance?.toPlainString() ?: "0",
+                    courier.codRemittanceVariance?.toPlainString() ?: "0",
+                    courier.approvedClaimAmount?.toPlainString() ?: "0",
+                    courier.recoveredClaimAmount?.toPlainString() ?: "0"
+                ), 12f, MUTED), spaced())
+            }
+            courier.coverage.forEach { coverage ->
+                card.addView(label(context.getString(
+                    R.string.own_courier_performance_coverage,
+                    coverage.district, coverage.area, coverage.shipmentCount, coverage.status
+                ), 11f, MUTED), spaced())
+            }
+            performanceRows.addView(card, spaced())
+        }
     }
 
     private fun courierCard(courier: OwnCourier, state: OwnCourierState) =
