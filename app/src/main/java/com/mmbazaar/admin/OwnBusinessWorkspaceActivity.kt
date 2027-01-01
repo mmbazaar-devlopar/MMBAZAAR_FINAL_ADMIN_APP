@@ -1527,6 +1527,10 @@ class OwnBusinessWorkspaceActivity : ScopedPreferencesActivity() {
                 policy: org.json.JSONObject, reason: String
             ) = offerPolicyController.save(id, version, OwnOfferPolicyDraft(kind, name, code, policy, reason))
             override fun transition(action: String, reason: String) = offerPolicyController.transition(action, reason)
+            override fun previewCoupon(
+                code: String, channel: String,
+                items: List<com.mmbazaar.admin.feature.ownbusiness.marketing.domain.OwnCouponPreviewLine>
+            ) = offerPolicyController.previewCoupon(code, channel, items)
             override fun clearSelection() = offerPolicyController.clearSelection()
         })
         view.attachOfferPolicySection(policyView)
