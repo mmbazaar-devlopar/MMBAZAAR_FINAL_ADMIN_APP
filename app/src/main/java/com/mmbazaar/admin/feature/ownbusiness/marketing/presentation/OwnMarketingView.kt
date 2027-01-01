@@ -23,7 +23,9 @@ import com.mmbazaar.admin.core.design.AdminDesignTokens
 import com.mmbazaar.admin.feature.ownbusiness.marketing.domain.OwnMarketingCampaign
 import com.mmbazaar.admin.feature.ownbusiness.marketing.domain.OwnMarketingCampaignDraft
 import java.math.BigDecimal
-import java.time.LocalDate
+import java.text.ParsePosition
+import java.text.SimpleDateFormat
+import java.util.Locale
 
 class OwnMarketingView(
     context: Context,
@@ -275,11 +277,12 @@ class OwnMarketingView(
                         val parsedAmount = if (amount.isBlank()) null else runCatching { BigDecimal(amount) }.getOrNull()
                         val start = startDate.text.toString().trim()
                         val end = endDate.text.toString().trim()
-                        val datesValid = runCatching {
-                            LocalDate.parse(start)
-                            LocalDate.parse(end)
-                            true
-                        }.getOrDefault(false)
+                        val dateFormat = SimpleDateFormat("yyyy-MM-dd", Locale.US).apply { isLenient = false }
+                        fun validDate(value: String): Boolean {
+                            val position = ParsePosition(0)
+                            return dateFormat.parse(value, position) != null && position.index == value.length
+                        }
+                        val datesValid = validDate(start) && validDate(end)
                         if ((amount.isNotBlank() && parsedAmount == null) || !datesValid) {
                             Toast.makeText(context, "Enter a valid budget and YYYY-MM-DD dates.", Toast.LENGTH_LONG).show()
                             return@setPositiveButton
