@@ -175,7 +175,7 @@ class OwnPurchaseView(
         }
         val intent = Intent(Intent.ACTION_SEND).apply {
             type = "text/csv"
-            putExtra(Intent.EXTRA_SUBJECT, "MM BAZAAR Own Purchase Ledger")
+            putExtra(Intent.EXTRA_SUBJECT, context.getString(R.string.own_purchase_ui_report_subject))
             putExtra(Intent.EXTRA_TEXT, csv)
         }
         context.startActivity(Intent.createChooser(intent, context.getString(R.string.own_purchase_ui_report_share)))
