@@ -379,20 +379,20 @@ class OwnProductPimView(
         csvMappingContainer.removeAllViews()
         if (state.csvHeaders.isNotEmpty()) {
             csvMappingContainer.addView(label(
-                "Column mapping • প্রতিটি CSV header-এর target নির্বাচন করে নিচে preview তৈরি করুন।",
+                context.getString(R.string.own_pim_csv_mapping_intro),
                 13f, AdminDesignTokens.light.textPrimary, true
             ), spaced())
             val identityTargets = listOf(
-                "skip" to "বাদ দিন",
-                "product_id" to "Own Product ID",
-                "sku" to "Variant SKU",
-                "barcode" to "Variant barcode",
-                "variant_id" to "Variant ID",
-                "variant_sku" to "Variant SKU (explicit)",
-                "variant_barcode" to "Variant barcode (explicit)"
+                "skip" to context.getString(R.string.own_pim_map_skip),
+                "product_id" to context.getString(R.string.own_pim_map_product_id),
+                "sku" to context.getString(R.string.own_pim_map_sku),
+                "barcode" to context.getString(R.string.own_pim_map_barcode),
+                "variant_id" to context.getString(R.string.own_pim_map_variant_id),
+                "variant_sku" to context.getString(R.string.own_pim_map_variant_sku),
+                "variant_barcode" to context.getString(R.string.own_pim_map_variant_barcode)
             )
             val attributeTargets = state.templateDefinitions.map { definition ->
-                "attribute:${definition.key}" to "Attribute • ${definition.displayName} (${definition.key})"
+                "attribute:${definition.key}" to context.getString(R.string.own_pim_map_attribute, definition.displayName, definition.key)
             }
             val targetOptions = identityTargets + attributeTargets
             val mappingSpinners = linkedMapOf<String, Pair<Spinner, List<Pair<String, String>>>>()
@@ -410,7 +410,7 @@ class OwnProductPimView(
                 csvMappingContainer.addView(spinner, spaced())
                 mappingSpinners[header] = spinner to targetOptions
             }
-            csvMappingContainer.addView(button("Mapping review করে identity preview তৈরি করুন") {
+            csvMappingContainer.addView(button(context.getString(R.string.own_pim_confirm_mapping)) {
                 val mapping = mappingSpinners.mapValues { (_, pair) ->
                     pair.second.getOrNull(pair.first.selectedItemPosition)?.first ?: "skip"
                 }
@@ -418,23 +418,23 @@ class OwnProductPimView(
             }, spaced())
         }
         if (state.csvIdentityMatches.isNotEmpty()) {
-            csvMappingContainer.addView(label("Identity resolution • matched ${state.csvIdentityMatches.count { it.status == "matched" }} • ambiguous ${state.csvIdentityMatches.count { it.status == "ambiguous" }} • conflict ${state.csvIdentityMatches.count { it.status == "conflict" }} • not found ${state.csvIdentityMatches.count { it.status == "not_found" || it.status == "missing_identifier" }}", 12f, AdminDesignTokens.light.textPrimary, true), spaced())
+            csvMappingContainer.addView(label(context.getString(R.string.own_pim_identity_summary, state.csvIdentityMatches.count { it.status == "matched" }, state.csvIdentityMatches.count { it.status == "ambiguous" }, state.csvIdentityMatches.count { it.status == "conflict" }, state.csvIdentityMatches.count { it.status == "not_found" || it.status == "missing_identifier" }), 12f, AdminDesignTokens.light.textPrimary, true), spaced())
             state.csvIdentityMatches.filter { it.status != "matched" }.take(100).forEach { match ->
                 csvMappingContainer.addView(label(
-                    "Row ${match.rowNumber} • ${match.status} • candidates: ${match.candidateProductIds.joinToString()}",
+                    context.getString(R.string.own_pim_identity_row, match.rowNumber, localizedPimState(match.status), match.candidateProductIds.joinToString()),
                     11f, AdminDesignTokens.Status.error
                 ), spaced())
             }
         }
         csvImportStatus.text = when {
-            state.csvImportLoading -> "CSV preview/apply চলছে… ${state.csvNextOffset}/${state.csvImportJob?.totalRows ?: state.csvPreview?.totalRows ?: 0} row completed"
+            state.csvImportLoading -> context.getString(R.string.own_pim_csv_progress, state.csvNextOffset, state.csvImportJob?.totalRows ?: state.csvPreview?.totalRows ?: 0)
             state.csvImportError != null -> state.csvImportError
-            state.csvHeaders.isNotEmpty() -> "Mapping ready • ${state.csvHeaders.size} columns • ${state.csvRawRows.size} rows • target review required"
+            state.csvHeaders.isNotEmpty() -> context.getString(R.string.own_pim_mapping_ready, state.csvHeaders.size, state.csvRawRows.size)
             state.csvImportJob != null ->
-                "Job ${state.csvImportJob.id.take(8)} • ${state.csvImportJob.status} • ${state.csvImportJob.nextOffset}/${state.csvImportJob.totalRows} • saved ${state.csvImportJob.savedCount} • failed ${state.csvImportJob.failedCount}"
+                context.getString(R.string.own_pim_job_summary, state.csvImportJob.id.take(8), localizedPimState(state.csvImportJob.status), state.csvImportJob.nextOffset, state.csvImportJob.totalRows, state.csvImportJob.savedCount, state.csvImportJob.failedCount)
             state.csvPreview != null ->
-                "Preview: ${state.csvPreview.validRows} valid • ${state.csvPreview.invalidRows} invalid • total ${state.csvPreview.totalRows}"
-            else -> "যেকোনো CSV header ব্যবহার করুন; mapping wizard-এ product identifier ও category attribute নির্ধারণ করুন।"
+                context.getString(R.string.own_pim_preview_summary, state.csvPreview.validRows, state.csvPreview.invalidRows, state.csvPreview.totalRows)
+            else -> context.getString(R.string.own_pim_csv_help)
         }
         csvImportStatus.setTextColor(
             if (state.csvImportError != null || (state.csvPreview?.invalidRows ?: 0) > 0)
@@ -442,7 +442,7 @@ class OwnProductPimView(
         )
         state.csvJobRows.filter { it.status in setOf("invalid", "failed", "conflict") }.forEach { row ->
             csvImportRows.addView(label(
-                "Row ${row.rowNumber} • ${row.productId ?: "no product_id"} • ${row.status} • identity ${row.identityStatus ?: "unavailable"} • compensation ${row.compensationStatus}: ${row.errors.joinToString("; ")}",
+                context.getString(R.string.own_pim_csv_row_error, row.rowNumber, row.productId ?: context.getString(R.string.own_pim_no_product_id), localizedPimState(row.status), localizedPimState(row.identityStatus ?: "unavailable"), localizedPimState(row.compensationStatus), row.errors.joinToString("; ")),
                 11f, AdminDesignTokens.Status.error
             ), spaced())
             if (state.csvImportJob?.status == "previewed" && state.csvImportJob.nextOffset == 0) {
@@ -453,20 +453,20 @@ class OwnProductPimView(
                 val productChoices = Spinner(context)
                 productChoices.adapter = ArrayAdapter(
                     context, android.R.layout.simple_spinner_dropdown_item,
-                    correctionProducts.map { "${it.title} • ${it.id}" }
+                    correctionProducts.map { context.getString(R.string.own_pim_product_choice, it.title, it.id) }
                 )
                 val candidateIndex = correctionProducts.indexOfFirst {
                     it.id in row.identityCandidateProductIds
                 }
                 if (candidateIndex >= 0) productChoices.setSelection(candidateIndex)
                 val productIdInput = if (correctionProducts.isEmpty()) {
-                    field("সঠিক Own product ID দিন").apply {
+                    field(context.getString(R.string.own_pim_correct_product_id)).apply {
                         setText(row.identityCandidateProductIds.singleOrNull().orEmpty())
                     }
                 } else null
                 if (correctionProducts.isNotEmpty()) csvImportRows.addView(productChoices, spaced())
                 else productIdInput?.let { csvImportRows.addView(it, spaced()) }
-                csvImportRows.addView(button("এই row-এর product match সংশোধন করুন") {
+                csvImportRows.addView(button(context.getString(R.string.own_pim_correct_row_match)) {
                     val jobId = state.csvImportJob?.id ?: return@button
                     val selectedProductId = if (correctionProducts.isNotEmpty()) {
                         correctionProducts.getOrNull(productChoices.selectedItemPosition)?.id.orEmpty()
@@ -480,7 +480,7 @@ class OwnProductPimView(
         }
         state.csvImportJob?.mappingSnapshot?.takeIf { it.isNotEmpty() }?.let { mapping ->
             csvImportRows.addView(label(
-                "Saved mapping • " + mapping.entries.joinToString(" • ") { "${it.key} → ${it.value}" },
+                context.getString(R.string.own_pim_saved_mapping, mapping.entries.joinToString(" • ") { "${it.key} → ${it.value}" }),
                 11f, AdminDesignTokens.light.textSecondary
             ), spaced())
         }
@@ -680,27 +680,27 @@ class OwnProductPimView(
         csvImportJobsView.removeAllViews()
         state.csvImportJobs.take(20).forEach { job ->
             csvImportJobsView.addView(label(
-                "${job.fileName} • ${job.status} • ${job.nextOffset}/${job.totalRows} • saved ${job.savedCount} • failed ${job.failedCount}",
+                context.getString(R.string.own_pim_job_list_item, job.fileName, localizedPimState(job.status), job.nextOffset, job.totalRows, job.savedCount, job.failedCount),
                 12f, AdminDesignTokens.light.textSecondary
             ), spaced())
-            csvImportJobsView.addView(button("Import job খুলুন / resume") {
+            csvImportJobsView.addView(button(context.getString(R.string.own_pim_open_resume_job)) {
                 actions.onOpenCsvImportJob(templateCategoryId.text.toString().trim(), job.id)
             }, spaced())
             if (job.status in setOf("previewed", "applying")) {
-                csvImportJobsView.addView(button("Import job cancel করুন") {
+                csvImportJobsView.addView(button(context.getString(R.string.own_pim_cancel_job)) {
                     actions.onCancelCsvImportJob(templateCategoryId.text.toString().trim(), job.id)
                 }, spaced())
             }
             if (job.archivedAt != null) {
                 csvImportJobsView.addView(label(
-                    "Archived • ${job.archivedAt.replace("T", " ").take(19)} • ${job.archiveReason.orEmpty()}",
+                    context.getString(R.string.own_pim_archived_job, job.archivedAt.replace("T", " ").take(19), job.archiveReason.orEmpty()),
                     11f, AdminDesignTokens.light.textSecondary
                 ), spaced())
-                csvImportJobsView.addView(button("Import job restore করুন") {
+                csvImportJobsView.addView(button(context.getString(R.string.own_pim_restore_job)) {
                     actions.onRestoreCsvImportJob(templateCategoryId.text.toString().trim(), job.id)
                 }, spaced())
             } else if (job.status in setOf("completed", "cancelled", "failed")) {
-                csvImportJobsView.addView(button("Import job archive করুন") {
+                csvImportJobsView.addView(button(context.getString(R.string.own_pim_archive_job)) {
                     actions.onArchiveCsvImportJob(
                         templateCategoryId.text.toString().trim(), job.id,
                         csvArchiveReasonInput.text.toString()
