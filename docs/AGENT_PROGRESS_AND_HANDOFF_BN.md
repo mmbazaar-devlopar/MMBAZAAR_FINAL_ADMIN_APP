@@ -10311,3 +10311,31 @@ Build/test/compile/lint/audit/check/verification/runtime execution নিষি�
 - **Blockers / approvals:** None. No finance ledger, collection, refund, cash drawer, settlement or import behavior was changed.
 - **Next agent task:** Continue Own Business Inventory localization. Start with the inventory and bin-stock screens, migrate static UI copy and known status/action labels into default English and Bengali resources, and preserve stock ledger, reservation, warehouse/bin ownership, adjustment and permission contracts. Do not run build/test/check/audit/verification.
 - **Validation:** CODE ONLY. No build, compile, test, lint, static analysis, audit, verification, migration execution or runtime operation was run.
+
+
+## 82. Own Inventory movement and Bin Stock localization
+
+- **Updated at:** 2027-01-02 06:00 +06:00
+- **Status:** CODE_WRITTEN_NOT_TESTED
+- **Epic / Feature:** E05 Own Inventory → Inventory Movement & Bin Stock
+- **Implemented:**
+  - Migrated the remaining Own Inventory brand header and export-dialog cancel action to Android resources.
+  - Migrated Bin Stock history's source/destination location labels to localized format resources.
+  - Existing movement filters, reconciliation labels, stock summaries, allocation/transfer/release actions, history states and status copy remain resource-backed.
+  - Preserved internal movement/event codes, bin allocation constraints, warehouse/bin active-state gates, stock ledger semantics and all inventory callbacks.
+- **Changed files:**
+  - app/src/main/java/com/mmbazaar/admin/feature/ownbusiness/inventory/presentation/OwnInventoryView.kt
+  - app/src/main/java/com/mmbazaar/admin/feature/ownbusiness/inventory/presentation/OwnBinStockView.kt
+  - app/src/main/res/values/strings.xml
+  - app/src/main/res/values-bn/strings.xml
+  - docs/AGENT_PROGRESS_AND_HANDOFF_BN.md
+- **Commit SHAs:**
+  - Inventory view: 149fb9901d70334c1dea741edf13bd0b180b6197
+  - Bin Stock view: c920c5e8e9ad6a34ae66d0eb6223175134ea6f5f
+  - English resources: 4eae7507eb104e186851b4412b56d2aaced8fd67
+  - Bengali resources: 4c52d4c725b728ca746bc59a3d313aabc64b51ca
+  - Progress handoff: pending
+- **Remaining work:** Own Warehouse and Warehouse Location screens, product/catalogue/PIM, procurement/purchase, orders, customers, delivery, marketing and reports still require localization.
+- **Blockers / approvals:** None. No stock movement, allocation, adjustment, reservation, valuation or warehouse/bin policy was changed.
+- **Next agent task:** Localize Own Warehouse and Warehouse Location screens into default English and Bengali resources. Preserve warehouse/location ownership, active-state constraints, hierarchy, stock attribution, and all permission/route contracts. Do not run build/test/check/audit/verification.
+- **Validation:** CODE ONLY. No build, compile, test, lint, static analysis, audit, verification, migration execution or runtime operation was run.
