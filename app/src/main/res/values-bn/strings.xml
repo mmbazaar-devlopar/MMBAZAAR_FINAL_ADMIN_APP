@@ -2645,4 +2645,6 @@ SLA: %5$s • Escalation L%6$d • সংস্করণ %7$d
     <string name="own_order_detail_recovery_bin_notice">শুধু QC-accepted quantity aggregate stock-এ যোগ হয়। প্রতিটি accepted unit সক্রিয় Bin-এ allocate করতে হবে; rejected quantity allocate হবে না।</string>
     <string name="own_order_detail_recovery_bin_required">Accepted quantity আছে এমন প্রতিটি লাইনের জন্য সক্রিয় destination Bin নির্বাচন করুন।</string>
     <string name="own_order_detail_recovery_bin_label">Destination Bin</string>
+    <string name="own_inventory_reconciliation_bin_summary">Bin allocation overage: %1$dটি পণ্য • %2$d ইউনিট</string>
+    <string name="own_inventory_reconciliation_bin_detail">Bin-এ বরাদ্দ: %1$d • Aggregate stock: %2$d • অতিরিক্ত বরাদ্দ: %3$d</string>
 </resources>
