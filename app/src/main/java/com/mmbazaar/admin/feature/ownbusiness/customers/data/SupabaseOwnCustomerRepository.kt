@@ -516,6 +516,106 @@ class SupabaseOwnCustomerRepository(
         mapProfile(JSONObject(rpc("/rest/v1/rpc/admin_export_own_customer_data",
             JSONObject().put("p_request_id", requestId))))
 
+    override suspend fun searchOwnKnowledgeArticles(
+        query: String, articleType: String, audience: String, locale: String,
+        status: String, offset: Int, limit: Int
+    ): OwnKnowledgeArticlePage {
+        require(offset >= 0 && limit in 1..100 && query.length <= 120)
+        val root = JSONObject(rpc("/rest/v1/rpc/admin_search_own_knowledge_articles", JSONObject()
+            .put("p_query", query.trim()).put("p_article_type", articleType)
+            .put("p_audience", audience).put("p_locale", locale).put("p_status", status)
+            .put("p_offset", offset).put("p_limit", limit)))
+        val rows = root.optJSONArray("items") ?: JSONArray()
+        val items = buildList {
+            for (index in 0 until rows.length()) {
+                rows.optJSONObject(index)?.let { add(mapKnowledgeArticle(it)) }
+            }
+        }
+        return OwnKnowledgeArticlePage(items, root.optInt("total_count"), root.optBoolean("has_more"))
+    }
+
+    override suspend fun getOwnKnowledgeArticle(articleId: String): OwnKnowledgeArticle {
+        require(articleId.isNotBlank())
+        return mapKnowledgeArticle(JSONObject(rpc(
+            "/rest/v1/rpc/admin_get_own_knowledge_article", JSONObject().put("p_article_id", articleId)
+        )))
+    }
+
+    override suspend fun saveOwnKnowledgeArticle(
+        articleId: String?, expectedVersion: Long?, draft: OwnKnowledgeArticleDraft
+    ): OwnKnowledgeArticle {
+        val tags = JSONArray().apply { draft.tags.map(String::trim).filter(String::isNotBlank).distinct().forEach(::put) }
+        val result = JSONObject(rpc("/rest/v1/rpc/admin_save_own_knowledge_article", JSONObject()
+            .put("p_request_id", java.util.UUID.randomUUID().toString())
+            .put("p_article_id", articleId?.takeIf(String::isNotBlank) ?: JSONObject.NULL)
+            .put("p_expected_version", expectedVersion ?: JSONObject.NULL)
+            .put("p_article_type", draft.articleType).put("p_audience", draft.audience)
+            .put("p_locale", draft.locale).put("p_category", draft.category.trim())
+            .put("p_title", draft.title.trim()).put("p_summary", draft.summary.trim())
+            .put("p_body_markdown", draft.bodyMarkdown.trim()).put("p_tags", tags)
+            .put("p_change_reason", draft.changeReason.trim())))
+        return getOwnKnowledgeArticle(result.optString("id"))
+    }
+
+    override suspend fun transitionOwnKnowledgeArticle(
+        articleId: String, expectedVersion: Long, action: String, reason: String
+    ): OwnKnowledgeArticle {
+        rpc("/rest/v1/rpc/admin_transition_own_knowledge_article", JSONObject()
+            .put("p_article_id", articleId).put("p_expected_version", expectedVersion)
+            .put("p_action", action).put("p_reason", reason.trim()))
+        return getOwnKnowledgeArticle(articleId)
+    }
+
+    private fun mapKnowledgeArticle(row: JSONObject): OwnKnowledgeArticle {
+        fun stringList(source: JSONArray?): List<String> = buildList {
+            if (source != null) for (i in 0 until source.length()) {
+                source.optString(i).trim().takeIf(String::isNotBlank)?.let(::add)
+            }
+        }
+        val eventRows = row.optJSONArray("events") ?: JSONArray()
+        val events = buildList {
+            for (i in 0 until eventRows.length()) {
+                val event = eventRows.optJSONObject(i) ?: continue
+                add(OwnKnowledgeArticleEvent(
+                    event.optString("event_type"), event.optString("from_status"),
+                    event.optString("to_status"), event.optLong("version_no"),
+                    event.optString("reason"), event.optString("actor_id"), event.optString("created_at")
+                ))
+            }
+        }
+        val revisionRows = row.optJSONArray("revisions") ?: JSONArray()
+        val revisions = buildList {
+            for (i in 0 until revisionRows.length()) {
+                val revision = revisionRows.optJSONObject(i) ?: continue
+                add(OwnKnowledgeArticleRevision(
+                    revision.optLong("version_no"), revision.optString("title"),
+                    revision.optString("summary"), revision.optString("category"),
+                    revision.optString("locale"), revision.optString("article_type"),
+                    revision.optString("audience"), revision.optString("change_reason"),
+                    revision.optString("created_by"), revision.optString("created_at")
+                ))
+            }
+        }
+        return OwnKnowledgeArticle(
+            id = row.optString("id"), articleType = row.optString("article_type"),
+            audience = row.optString("audience"), locale = row.optString("locale"),
+            category = row.optString("category"), title = row.optString("title"),
+            summary = row.optString("summary"), bodyMarkdown = row.optString("body_markdown", row.optString("body_excerpt")),
+            tags = stringList(row.optJSONArray("tags")), status = row.optString("status"),
+            version = row.optLong("version", 1),
+            publishedVersion = if (row.isNull("published_version")) null else row.optLong("published_version"),
+            createdBy = row.optString("created_by"), updatedBy = row.optString("updated_by"),
+            publishedBy = row.optString("published_by"), createdAt = row.optString("created_at"),
+            updatedAt = row.optString("updated_at"), publishedAt = row.optString("published_at"),
+            revisionCount = row.optInt("revision_count", row.optInt("revision_total_count")),
+            events = events, revisions = revisions,
+            eventTotalCount = row.optInt("event_total_count", events.size),
+            eventHistoryTruncated = row.optBoolean("event_history_truncated"),
+            revisionTotalCount = row.optInt("revision_total_count", revisions.size),
+            revisionHistoryTruncated = row.optBoolean("revision_history_truncated")
+        )
+    }
+
     private fun mapTicket(row: JSONObject) = OwnSupportTicket(
         id = row.optString("id"), ticketNumber = row.optString("ticket_no"),
         customerKey = row.optString("customer_key"), orderId = row.optString("order_id"),
