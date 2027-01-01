@@ -1409,7 +1409,12 @@ class OwnOrderDetailView(
             val options = availableCoverage()
             coverageSpinner.adapter = android.widget.ArrayAdapter(
                 context, android.R.layout.simple_spinner_dropdown_item,
-                options.map { it.locationLabel + " • " + it.deliveryFee.toPlainString() + " " + it.currencyCode }
+                options.map {
+                    it.locationLabel + " • Delivery " + it.deliveryFee.toPlainString() + " " + it.currencyCode +
+                        " • Remote " + it.remoteAreaSurcharge.toPlainString() +
+                        " • COD " + it.codFixedFee.toPlainString() + " + " + it.codPercentage.toPlainString() + "%" +
+                        " • SLA " + it.minimumSlaDays + "–" + it.maximumSlaDays + "d"
+                }
             )
             val selected = options.indexOfFirst { it.id == preferredId }
             if (selected >= 0) coverageSpinner.setSelection(selected)
