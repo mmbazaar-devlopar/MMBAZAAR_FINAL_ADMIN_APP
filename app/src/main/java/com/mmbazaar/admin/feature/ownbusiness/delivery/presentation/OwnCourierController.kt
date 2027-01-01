@@ -3,6 +3,7 @@ package com.mmbazaar.admin.feature.ownbusiness.delivery.presentation
 import com.mmbazaar.admin.feature.ownbusiness.delivery.domain.OwnCourier
 import com.mmbazaar.admin.feature.ownbusiness.delivery.domain.OwnCourierCoverageDraft
 import com.mmbazaar.admin.feature.ownbusiness.delivery.domain.OwnCourierDraft
+import com.mmbazaar.admin.feature.ownbusiness.delivery.domain.OwnCourierPerformanceSnapshot
 import com.mmbazaar.admin.feature.ownbusiness.delivery.domain.OwnCourierRepository
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
@@ -16,7 +17,10 @@ data class OwnCourierState(
     val saving: Boolean = false,
     val couriers: List<OwnCourier> = emptyList(),
     val error: String? = null,
-    val notice: String? = null
+    val notice: String? = null,
+    val performanceLoading: Boolean = false,
+    val performanceError: String? = null,
+    val performance: OwnCourierPerformanceSnapshot? = null
 )
 
 class OwnCourierController(
@@ -42,6 +46,27 @@ class OwnCourierController(
             } catch (failure: Exception) {
                 if (request == generation) mutableState.value = mutableState.value.copy(
                     loading = false, error = failure.message ?: "Courier directory could not be loaded."
+                )
+            }
+        }
+    }
+
+    fun loadPerformance() {
+        if (mutableState.value.performanceLoading || mutableState.value.saving) return
+        mutableState.value = mutableState.value.copy(performanceLoading = true, performanceError = null)
+        scope.launch {
+            try {
+                val snapshot = repository.loadPerformance()
+                mutableState.value = mutableState.value.copy(
+                    performanceLoading = false, performance = snapshot, performanceError = null
+                )
+            } catch (cancelled: CancellationException) {
+                mutableState.value = mutableState.value.copy(performanceLoading = false)
+                throw cancelled
+            } catch (failure: Exception) {
+                mutableState.value = mutableState.value.copy(
+                    performanceLoading = false,
+                    performanceError = failure.message ?: "Courier performance report could not be loaded."
                 )
             }
         }
