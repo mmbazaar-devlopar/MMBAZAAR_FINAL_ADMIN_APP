@@ -35,6 +35,9 @@ import com.mmbazaar.admin.feature.ownbusiness.customers.presentation.OwnCustomer
 import com.mmbazaar.admin.feature.ownbusiness.customers.presentation.OwnKnowledgeBaseController
 import com.mmbazaar.admin.feature.ownbusiness.customers.presentation.OwnKnowledgeBaseView
 import com.mmbazaar.admin.feature.ownbusiness.customers.domain.OwnKnowledgeArticleDraft
+import com.mmbazaar.admin.feature.ownbusiness.marketing.presentation.OwnMarketingController
+import com.mmbazaar.admin.feature.ownbusiness.marketing.presentation.OwnMarketingView
+import com.mmbazaar.admin.feature.ownbusiness.marketing.domain.OwnMarketingCampaignDraft
 import com.mmbazaar.admin.feature.ownbusiness.finance.presentation.OwnFinanceController
 import com.mmbazaar.admin.feature.ownbusiness.finance.data.SharedPreferencesOwnStatementImportRetryStore
 import com.mmbazaar.admin.feature.ownbusiness.finance.presentation.OwnFinanceView
@@ -124,6 +127,7 @@ class OwnBusinessWorkspaceActivity : ScopedPreferencesActivity() {
     private var orderDetailView: OwnOrderDetailView? = null
     private var customerView: OwnCustomerView? = null
     private var knowledgeBaseView: OwnKnowledgeBaseView? = null
+    private var marketingView: OwnMarketingView? = null
     private var reportsView: OwnReportsView? = null
     private var cleanupAlertBadgeCount: Int = 0
     private var cleanupCriticalAlertBadgeCount: Int = 0
@@ -199,6 +203,12 @@ class OwnBusinessWorkspaceActivity : ScopedPreferencesActivity() {
     private val knowledgeBaseController by lazy {
         OwnKnowledgeBaseController(requireNotNull(app.ownCustomerRepository), scope)
     }
+    private val marketingController by lazy {
+        OwnMarketingController(
+            requireNotNull(app.ownMarketingRepository), scope,
+            AdminAccessPolicy.allows(authenticatedPrincipal(), AdminAction.MANAGE_FINANCE)
+        )
+    }
     private val accountingController by lazy {
         OwnAccountingController(requireNotNull(app.ownAccountingRepository), scope)
     }
@@ -239,6 +249,7 @@ class OwnBusinessWorkspaceActivity : ScopedPreferencesActivity() {
             "own.delivery.manifests" -> showCourierManifests()
             "own.reports" -> showReports(focusCleanupTriage = true)
             "own.knowledge_base" -> showKnowledgeBase()
+            "own.marketing.campaigns" -> showMarketing()
             else -> showDashboard()
         }
     }
@@ -340,6 +351,12 @@ class OwnBusinessWorkspaceActivity : ScopedPreferencesActivity() {
             drawerItem(content, getString(R.string.own_nav_knowledge_base), "own.knowledge_base") {
                 drawer.dismiss()
                 showKnowledgeBase()
+            }
+        }
+        if (routeAllowed("own.marketing.campaigns")) {
+            drawerItem(content, getString(R.string.own_nav_marketing), "own.marketing.campaigns") {
+                drawer.dismiss()
+                showMarketing()
             }
         }
         if (routeAllowed("own.finance.overview")) {
@@ -502,6 +519,7 @@ class OwnBusinessWorkspaceActivity : ScopedPreferencesActivity() {
         scope.launch { ordersController.state.collect { orderDetailView?.render(it) } }
         scope.launch { customerController.state.collect { customerView?.render(it) } }
         scope.launch { knowledgeBaseController.state.collect { knowledgeBaseView?.render(it) } }
+        scope.launch { marketingController.state.collect { marketingView?.render(it) } }
         scope.launch {
             reportsController.state.collect { state ->
                 reportsView?.render(state)
@@ -1452,6 +1470,27 @@ class OwnBusinessWorkspaceActivity : ScopedPreferencesActivity() {
         body.addView(view, fill())
         notice.text = getString(R.string.own_notice_knowledge_base)
         knowledgeBaseController.load()
+    }
+
+    private fun showMarketing() {
+        if (!allowed(AdminAction.MANAGE_ORDERS) || !routeAllowed("own.marketing.campaigns")) return
+        body.removeAllViews()
+        val view = OwnMarketingView(this, object : OwnMarketingView.Actions {
+            override fun reload() = marketingController.load()
+            override fun search(query: String) = marketingController.search(query)
+            override fun filter(status: String) = marketingController.filter(status)
+            override fun loadMore() = marketingController.loadMore()
+            override fun open(campaignId: String) = marketingController.open(campaignId)
+            override fun save(
+                campaignId: String?, expectedVersion: Long?, draft: OwnMarketingCampaignDraft
+            ) = marketingController.save(campaignId, expectedVersion, draft)
+            override fun transition(action: String, reason: String) = marketingController.transition(action, reason)
+            override fun clearSelection() = marketingController.clearSelection()
+        })
+        marketingView = view
+        body.addView(view, fill())
+        notice.text = getString(R.string.own_notice_marketing)
+        marketingController.load()
     }
 
     private fun showFinance() {
