@@ -464,6 +464,15 @@ data class OwnOrderShipmentEvent(
     val createdAt: String
 )
 
+data class OwnOrderShipmentPackageDraft(
+    val packageLabel: String,
+    val trackingReference: String,
+    val weightGrams: Int?,
+    val lengthMm: Int?,
+    val widthMm: Int?,
+    val heightMm: Int?
+)
+
 data class OwnOrderShipmentPackage(
     val packageId: String,
     val packageNumber: Int,
@@ -803,7 +812,7 @@ interface OwnOrderRepository {
     }
 
     suspend fun addOwnShipmentPackages(
-        orderId: String, expectedShipmentVersion: Long, packages: List<Map<String, String>>, reason: String
+        orderId: String, expectedShipmentVersion: Long, packages: List<OwnOrderShipmentPackageDraft>, reason: String
     ): OwnOrderShipmentSnapshot {
         throw UnsupportedOperationException("Own shipment package registration is unavailable")
     }
