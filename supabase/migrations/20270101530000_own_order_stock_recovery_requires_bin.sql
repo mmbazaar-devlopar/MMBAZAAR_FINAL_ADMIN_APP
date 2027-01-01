@@ -1,8 +1,4 @@
 -- Every accepted Own order stock recovery must be assigned to an explicit active Bin.
-alter table own_business.order_stock_recovery_receipts
-  add column if not exists bin_assignment_fingerprint text
-  check (bin_assignment_fingerprint is null or bin_assignment_fingerprint ~ '^[0-9a-f]{32}$');
-
 create table if not exists own_business.order_stock_recovery_bin_batches (
   receipt_id uuid primary key references own_business.order_stock_recovery_receipts(id) on delete restrict,
   request_fingerprint text not null check(request_fingerprint ~ '^[0-9a-f]{32}$'),
@@ -122,7 +118,7 @@ begin
  into v_bin_payload from jsonb_array_elements(p_items) item;
  v_bin_fingerprint:=md5(v_bin_payload::text);
 
- select id,bin_assignment_fingerprint into v_receipt_id,v_existing_fingerprint
+ select id into v_receipt_id
  from own_business.order_stock_recovery_receipts
  where created_by=v_actor and idempotency_key=p_idempotency_key;
  -- The canonical recovery routine validates the original payload and performs aggregate stock/QC updates.
@@ -136,12 +132,14 @@ begin
    );
  end if;
  if v_receipt_id is null then
-   select id,bin_assignment_fingerprint into v_receipt_id,v_existing_fingerprint
+   select id into v_receipt_id
    from own_business.order_stock_recovery_receipts
    where created_by=v_actor and idempotency_key=p_idempotency_key;
  end if;
  if v_receipt_id is null then raise exception 'Stock recovery receipt was not created' using errcode='P0002'; end if;
- if v_existing_fingerprint is not null then
+ select request_fingerprint into v_existing_fingerprint
+ from own_business.order_stock_recovery_bin_batches where receipt_id=v_receipt_id;
+ if found then
    if v_existing_fingerprint<>v_bin_fingerprint then
      raise exception 'Recovery idempotency key was reused with different Bin assignments' using errcode='23505';
    end if;
@@ -203,10 +201,7 @@ begin
        where a.recovery_item_id=ri.id)
  ) then raise exception 'Accepted recovery line is missing its Bin assignment' using errcode='23514'; end if;
 
- update own_business.order_stock_recovery_receipts
- set bin_assignment_fingerprint=v_bin_fingerprint
- where id=v_receipt_id and bin_assignment_fingerprint is null;
-
+ v_result:=private.admin_get_own_order_stock_recovery(p_order_id);
  return v_result;
 end $$;
 
