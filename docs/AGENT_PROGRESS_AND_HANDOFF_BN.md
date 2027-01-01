@@ -9159,3 +9159,45 @@ Build/test/compile/lint/audit/check/verification/runtime execution নিষি�
   - Progress/handoff: this commit.
 - **Known limitations / deployment notes:** The bounded RPCs expose only the newest windows and explicit truncation metadata; older audit history remains stored but this UI batch does not yet add cursor-based older-page navigation. Standard courier manifest history retains its existing independent read contract. The migration is written but not applied. No build, compile, test, lint, audit, check, verification, migration execution, database query, CI/workflow, APK build or runtime operation was performed. Status remains CODE_WRITTEN_NOT_TESTED.
 - **Next single task:** Inspect the remaining Own Business Return/QC/Refund lifecycle against Master Blueprint §§14–15 and the latest progress sections, then implement the next incomplete source-backed Own return/QC subfeature as one coherent batch. Keep Own-only ownership, immutable intake evidence, one-time stock disposition and controlled refund/payment ledgers; do not merge customer returns with package RTO cases.
+
+
+## 292. Own customer return private evidence attachment linkage
+
+- **Updated at:** 2027-01-02 (Asia/Dhaka)
+- **Status:** CODE_WRITTEN_NOT_TESTED
+- **Phase/Epic:** Phase B — Own Business only / Returns & QC / Private evidence traceability.
+- **Blueprint alignment:** Master Blueprint §14.13–§14.14. Customer return evidence is linked to the canonical Own order and return without copying file bytes or weakening private storage access.
+- **Implemented:**
+  - Added immutable return evidence batch and attachment-link tables with request UUID, payload fingerprint, Own order, return, actor, reason and timestamps.
+  - Added an authenticated idempotent RPC that permits up to 10 distinct evidence attachment IDs and verifies every attachment is available and belongs to the exact same Own order as the return.
+  - Reused the existing private Own order evidence bucket, MIME/size allowlist, SHA-256 metadata and authenticated preview/download flow. No public URL or duplicate file object is created.
+  - Added a separate authenticated return evidence read RPC with a bounded 500-link window and explicit total/has-more metadata.
+  - Extended customer return repository intake to link selected existing attachments using the same request ID and refresh return evidence projection after linkage. QC refresh also includes linked evidence.
+  - Added Kotlin return receipt evidence models and repository mapping. Order Detail now allows selection of up to 10 existing private order attachments at return intake and displays linked evidence with preview/download actions.
+  - Added English and Bengali evidence-link labels and bounded-history notice.
+  - Existing free-text evidence reference remains available for courier/warehouse receipt reference. Return evidence attachment linkage does not post stock, refund, payment or collection entries.
+- **Changed files:**
+  - supabase/migrations/20270101760000_own_customer_return_private_evidence_links.sql
+  - app/src/main/java/com/mmbazaar/admin/feature/ownbusiness/orders/domain/OwnOrderContracts.kt
+  - app/src/main/java/com/mmbazaar/admin/feature/ownbusiness/orders/data/SupabaseOwnOrderRepository.kt
+  - app/src/main/java/com/mmbazaar/admin/feature/ownbusiness/orders/presentation/OwnOrdersController.kt
+  - app/src/main/java/com/mmbazaar/admin/feature/ownbusiness/orders/presentation/OwnOrderDetailView.kt
+  - app/src/main/java/com/mmbazaar/admin/OwnBusinessWorkspaceActivity.kt
+  - app/src/main/res/values/strings.xml
+  - app/src/main/res/values-bn/strings.xml
+  - docs/MM_BAZAAR_MASTER_BLUEPRINT_BN.md
+  - docs/AGENT_PROGRESS_AND_HANDOFF_BN.md
+- **Commit SHAs:**
+  - Return evidence schema/RPC: fa6b3b2e574652af06d2f54f7e63271f3a0b7acc
+  - Evidence RPC bounded metadata refinement: f10f70cc416aa27c0dac13d168f9a7b452d198b6
+  - SQL attachment alias correction: 1b3a64a4d1662ac34bce0b5c13251afc56b84098
+  - Return domain/repository: 21a6a586261a0224e4e695f0dbbde11967ea5fe8, c51d3e7f9dbc2493a6d054688d25fe7d94b468cc
+  - Controller: e1984c7119304495a5a4443100208c1ba36a9cb0
+  - Return Detail UI: 84620e3374df7405b1bf2f613518422b81cd65f1, c74c18c8d50607061dd93c6b0b1858493f2f4958
+  - Activity wiring: ee3f10dcaddf4ee85357e82f3e0f9a85c6bddd5a
+  - English resources: b4b6d85a71c913810f4eb8b1f33ee4d8d28c239b
+  - Bengali resources: 934d49b17295834a2e526bf384f8d51c983860ce
+  - Master Blueprint: pending documentation commit.
+  - Progress/handoff: this commit.
+- **Known limitations / deployment notes:** Return evidence selection links existing order attachments; file upload remains in the existing order evidence workflow rather than a new return-specific binary uploader. The bounded return evidence read exposes has-more metadata, but cursor-based older-page UI is not added. The migration is written but not applied. No build, compile, test, lint, audit, check, verification, migration execution, database query, CI/workflow, APK build or runtime operation was performed. Status remains CODE_WRITTEN_NOT_TESTED.
+- **Next single task:** Implement Own customer return pickup/drop-off tracking and warehouse receipt confirmation per Master Blueprint §14.4 as a separate return-transport lifecycle. Keep customer-return logistics distinct from courier shipment RTO reattempts, preserve immutable return intake/QC evidence, and do not post stock recovery or refund until their existing controlled workflows are invoked.
