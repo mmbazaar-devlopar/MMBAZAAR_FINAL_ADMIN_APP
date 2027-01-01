@@ -2996,4 +2996,24 @@ Actor: %4$s</string>
     <string name="own_order_detail_package_rto_reattempt_delivered">Delivered to %1$s • Proof %2$s</string>
     <string name="own_order_detail_package_rto_reattempt_event">%1$s • %2$s • %3$s • %4$s</string>
     <string name="own_order_detail_package_rto_reattempt_attempt">Attempt %1$d • %2$s • %3$s</string>
+    <string name="own_order_detail_attribution_title">Campaign attribution (manual)</string>
+    <string name="own_order_detail_attribution_note">Manual evidence-backed observations only. No automatic first/last-touch attribution or ROI is calculated.</string>
+    <string name="own_order_detail_attribution_truncated">Showing %1$d of %2$d attribution touches.</string>
+    <string name="own_order_detail_attribution_none">No attribution touches recorded.</string>
+    <string name="own_order_detail_attribution_saving">Saving attribution touch…</string>
+    <string name="own_order_detail_attribution_add">Record attribution touch</string>
+    <string name="own_order_detail_attribution_channel">Channel</string>
+    <string name="own_order_detail_attribution_source">Source (e.g. Facebook, Google, QR, walk-in)</string>
+    <string name="own_order_detail_attribution_medium">Medium (e.g. paid_social, organic, referral)</string>
+    <string name="own_order_detail_attribution_campaign_id">Campaign ID (optional; copy from Marketing campaign detail)</string>
+    <string name="own_order_detail_attribution_utm_source">UTM source</string>
+    <string name="own_order_detail_attribution_utm_medium">UTM medium</string>
+    <string name="own_order_detail_attribution_utm_campaign">UTM campaign</string>
+    <string name="own_order_detail_attribution_utm_term">UTM term</string>
+    <string name="own_order_detail_attribution_utm_content">UTM content</string>
+    <string name="own_order_detail_attribution_landing_url">Landing page URL (https://)</string>
+    <string name="own_order_detail_attribution_evidence">Evidence reference (optional)</string>
+    <string name="own_order_detail_attribution_reason">Reason for recording this touch</string>
+    <string name="own_order_detail_attribution_manual_only">This is a manual record. It does not claim automated checkout capture or select a first/last-touch winner.</string>
+    <string name="own_order_detail_attribution_save">Save attribution touch</string>
 </resources>
