@@ -43,11 +43,6 @@ create index if not exists own_courier_claim_attachments_claim_idx
 alter table own_business.courier_claim_attachments enable row level security;
 revoke all on own_business.courier_claim_attachments from public,anon,authenticated;
 
-drop trigger if exists own_courier_claim_attachments_immutable on own_business.courier_claim_attachments;
-create trigger own_courier_claim_attachments_immutable before update or delete
-on own_business.courier_claim_attachments for each row
-execute function private.prevent_own_courier_claim_event_mutation();
-
 create table if not exists private.own_courier_claim_events (
  id uuid primary key default gen_random_uuid(),
  request_id uuid not null unique,
@@ -75,6 +70,11 @@ revoke all on function private.prevent_own_courier_claim_event_mutation() from p
 drop trigger if exists own_courier_claim_events_immutable on private.own_courier_claim_events;
 create trigger own_courier_claim_events_immutable before update or delete
 on private.own_courier_claim_events for each row execute function private.prevent_own_courier_claim_event_mutation();
+
+drop trigger if exists own_courier_claim_attachments_immutable on own_business.courier_claim_attachments;
+create trigger own_courier_claim_attachments_immutable before update or delete
+on own_business.courier_claim_attachments for each row
+execute function private.prevent_own_courier_claim_event_mutation();
 
 create or replace function private.own_courier_claim_snapshot(p_row own_business.courier_claims)
 returns jsonb language sql immutable set search_path=pg_catalog,public,private,own_business,pg_temp
