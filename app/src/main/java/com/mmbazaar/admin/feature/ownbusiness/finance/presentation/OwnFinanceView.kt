@@ -726,7 +726,10 @@ class OwnFinanceView(context: Context, private val actions: Actions) : ScrollVie
         val channel = android.widget.Spinner(context).apply {
             adapter = android.widget.ArrayAdapter(context, android.R.layout.simple_spinner_dropdown_item, channels)
         }
-        val reason = inputField(context.getString(R.string.own_finance_ui_legacy_channel_reason))
+        val reason = EditText(context).apply {
+            hint = context.getString(R.string.own_finance_ui_legacy_channel_reason)
+            minLines = 2
+        }
         val panel = LinearLayout(context).apply {
             orientation = LinearLayout.VERTICAL
             if (!reverse) addView(channel, spaced())
@@ -755,7 +758,10 @@ class OwnFinanceView(context: Context, private val actions: Actions) : ScrollVie
     }
 
     private fun showCashVarianceDecisionDialog(decision: String) {
-        val reason = inputField(context.getString(R.string.own_finance_ui_cash_variance_decision_reason))
+        val reason = EditText(context).apply {
+            hint = context.getString(R.string.own_finance_ui_cash_variance_decision_reason)
+            minLines = 2
+        }
         AlertDialog.Builder(context)
             .setTitle(
                 if (decision == "approved") context.getString(R.string.own_finance_ui_cash_variance_approve)
