@@ -54,7 +54,7 @@ class OwnCustomerView(
         fun reviewFeedback(id: String, approve: Boolean, reason: String)
         fun requestCustomerMerge(sourceKey: String, targetKey: String, reason: String)
         fun loadMergeRequests()
-        fun reviewCustomerMerge(id: String, approve: Boolean, reason: String, resolutionJson: String)
+        fun reviewCustomerMerge(id: String, expectedVersion: Long, approve: Boolean, reason: String, resolutionJson: String)
     }
 
     private val content = LinearLayout(context).apply {
@@ -345,7 +345,7 @@ class OwnCustomerView(
                     AlertDialog.Builder(context).setMessage("A review reason of at least 4 characters is required.")
                         .setPositiveButton("OK", null).show()
                 } else actions.reviewCustomerMerge(
-                    request.id, approve, reasonText, if (approve) resolution.toString() else "{}"
+                    request.id, request.version, approve, reasonText, if (approve) resolution.toString() else "{}"
                 )
             }.show()
     }
