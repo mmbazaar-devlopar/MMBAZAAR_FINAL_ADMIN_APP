@@ -2125,6 +2125,9 @@ Agent কোনো planning-only phase তৈরি করবে না। এ�
 13.33 Courier pickup manifests group prepared, customer-consented shipments for one active courier and retain immutable shipment, destination, courier coverage and customer disclosure snapshots with route and scheduled pickup metadata.
 13.34 Manifest creation does not mark shipments picked up or dispatched. A separate reason-bearing pickup confirmation with a courier handover/receipt reference closes the manifest; courier dispatch is blocked until the shipment belongs to a pickup-confirmed manifest.
 13.35 Shipment dispatch remains a separate action and must continue to enforce existing order lifecycle, stock-consumption, bin-ledger and proof requirements.
+13.36 One Own order shipment may contain up to 20 uniquely identified packages, each with its own package number, label, tracking reference and optional physical dimensions. Existing shipments are backfilled as one package without duplicating order or stock records.
+13.37 Manifest membership snapshots must include all package identities. Package registration is allowed only while the courier shipment is prepared and before manifest membership; package-level delivery/return attempts must preserve one-time order stock consumption and order-level revenue/collection identity.
+
 
 
 
