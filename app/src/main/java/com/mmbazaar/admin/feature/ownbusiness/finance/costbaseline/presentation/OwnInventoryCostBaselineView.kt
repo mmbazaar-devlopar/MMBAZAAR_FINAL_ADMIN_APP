@@ -78,7 +78,7 @@ class OwnInventoryCostBaselineView(context: Context, private val actions: Action
         }
         val money = NumberFormat.getNumberInstance(Locale.US).apply { minimumFractionDigits = 2; maximumFractionDigits = 2 }
         card.addView(text(item.productTitle.ifBlank { item.productId }, 16f, AdminDesignTokens.light.textPrimary, true))
-        card.addView(text("Status: ${item.status.uppercase(Locale.ROOT)} • Qty: ${item.quantitySnapshot} • Date: ${item.valuationDate}", 12f, AdminDesignTokens.light.textSecondary), spaced())
+        card.addView(text("Status: ${item.status.uppercase(Locale.ROOT)} • Qty: ${item.quantitySnapshot} • Date: ${item.valuationDate} • Snapshot: ${item.quantitySnapshotAt}", 12f, AdminDesignTokens.light.textSecondary), spaced())
         card.addView(text(
             "Direct acquisition: ${money.format(item.directAcquisitionTotal)}\nFreight: ${money.format(item.freightTotal)}\nDuty: ${money.format(item.dutyTotal)}\nHandling: ${money.format(item.handlingTotal)}\nTotal value: ${money.format(item.totalValue)}\nUnit cost: ${money.format(item.unitCost)}",
             13f, AdminDesignTokens.light.textPrimary
