@@ -7853,3 +7853,55 @@ Build/test/compile/lint/audit/check/verification/runtime execution নিষি�
 - **UI/action traceability:** Own Business → hamburger drawer → Warehouse Directory → Create/Edit Warehouse; Archive/Reactivate with reason; Change History read-only. Server-side `can_manage_products()` authorization remains authoritative.
 - **Known limitations:** This batch establishes warehouse master records and address provenance only. PO issuance does not yet select a warehouse or snapshot its address; that integration is the next task. Zones, aisles, shelves and bins are not yet implemented. The list is capped at 500 and discloses truncation; history is capped at 100 events per warehouse. No build, compile, test, lint, audit, check, verification, migration execution, database query, CI/workflow, APK build or runtime operation was performed under CODE ONLY policy.
 - **Next single task:** Extend Own Purchase Order issuance to require an explicit active warehouse selection, lock/revalidate that warehouse in the issuance transaction, and persist an immutable structured delivery-address snapshot on the PO; expose the snapshot in PO detail without changing historical PO rows or Supplier/Reseller flows.
+
+
+## 262. Own Purchase Order explicit warehouse selection and immutable address snapshot
+
+- **Updated at:** 2027-01-01 13:29 +06:00 (Asia/Dhaka)
+- **Status:** CODE_WRITTEN_NOT_TESTED
+- **Phase/Epic:** Phase B — Own Business only / Procurement / Purchase Order issuance and detail.
+- **Blueprint alignment:** Master Blueprint Sections 6.4 and 7.1, E05; PO delivery destination is now sourced from the Own-owned Warehouse Directory introduced in Batch 261. Supplier/Reseller records and address data remain outside this flow.
+- **Implemented:**
+  - Added nullable destination columns to Own purchase orders so pre-existing PO rows remain historically unchanged and are not backfilled from Own profile or vendor address.
+  - Added a structured `delivery_address_snapshot` containing warehouse identity/code/name, complete address, receiving contact, source warehouse version and capture timestamp.
+  - Added an update guard that rejects any later change to PO warehouse identity or captured address snapshot.
+  - Replaced the destination-less quotation award path with an explicit `p_warehouse_id` contract. The previous two-argument award and destination-less PO issuer paths are no longer executable by authenticated clients.
+  - PO issuance now locks the selected Own warehouse row in the same transaction, revalidates active status, captures the current structured address, creates the PO and updates requisition/quotation/RFQ lifecycle atomically. Warehouse edits/archive serialize against issuance through the same row lock.
+  - Added a typed feature-owned `OwnWarehouseDestinationDirectory` read contract. Procurement consumes only the active destination option DTO, not the warehouse feature's private UI/controller state.
+  - Loaded active destination options into procurement state with cancellation-safe loading and fail-closed refresh behavior. PO award UI requires an explicit operator selection; no first/only/default warehouse is silently chosen.
+  - Extended PO detail mapping and UI to show the immutable destination snapshot, warehouse version and capture time. Historical POs without a snapshot are explicitly labelled as legacy with no recorded destination.
+  - Updated the direct PO input/RPC contract to include a required warehouse ID and expanded the procurement screen contract to include selection, server revalidation and snapshot display.
+- **Changed files:**
+  - `supabase/migrations/20270101460000_own_procurement_po_warehouse_address_snapshot.sql`
+  - `app/src/main/java/com/mmbazaar/admin/feature/ownbusiness/warehouses/domain/OwnWarehouse.kt`
+  - `app/src/main/java/com/mmbazaar/admin/feature/ownbusiness/warehouses/data/SupabaseOwnWarehouseRepository.kt`
+  - `app/src/main/java/com/mmbazaar/admin/feature/ownbusiness/purchases/domain/OwnProcurementContracts.kt`
+  - `app/src/main/java/com/mmbazaar/admin/feature/ownbusiness/purchases/data/SupabaseOwnProcurementRepository.kt`
+  - `app/src/main/java/com/mmbazaar/admin/feature/ownbusiness/purchases/presentation/OwnProcurementController.kt`
+  - `app/src/main/java/com/mmbazaar/admin/feature/ownbusiness/purchases/presentation/OwnProcurementView.kt`
+  - `app/src/main/java/com/mmbazaar/admin/AdminApplication.kt`
+  - `app/src/main/java/com/mmbazaar/admin/OwnBusinessWorkspaceActivity.kt`
+  - `app/src/main/java/com/mmbazaar/admin/core/navigation/AdminScreenContractRegistry.kt`
+  - `app/src/main/res/values/strings.xml`
+  - `app/src/main/res/values-bn/strings.xml`
+  - `docs/AGENT_PROGRESS_AND_HANDOFF_BN.md`
+- **Commit SHAs:**
+  - PO schema, locking issuer, immutable snapshot guard and explicit award RPC: `b6450f5f03c61e1272aa8d2058d408102d501e64`
+  - Typed destination integration contract: `801d15d95d52d8af3cc5152723179a0d19bc3ae3`
+  - Warehouse repository destination adapter: `372c104929117ba5f3cf413162118bb13852b758`
+  - Shared warehouse repository DI: `bbd0075a23a59ce4843d7bbb467474ff065ddbcb`
+  - Procurement destination DI: `c05b4e9af5a765eba9b232438f9b36af587277de`
+  - PO snapshot domain contract: `df1e6cf475eb5c59a6527a17ee6c4e53194539f0`
+  - PO award/direct issue RPC and detail mapping: `54b43486bf9f1794262c2049747d83a1dc1277a2`
+  - Controller destination requirement: `6a9918a1f395d97a02d8e183bcef15a9e80ed239`
+  - Cancellation-safe destination loading: `7d0a5f4a7b8b51f9a4473da81929e7f1da5ec0cd`
+  - Explicit destination picker and PO detail presentation: `75f620b5d6ce276d8a45c11fff42477ef8539a80`
+  - Activity award callback: `936f07fba97790e1d48ad2cdaed6ebd8dffb6840`
+  - English resources: `256066129feb186161c0840965f16971cea403a2`
+  - Bengali resources: `9a39c0d87b9c896a7b8cd8ddce3bebc24367b730`
+  - Procurement screen action contract: `455b116b638a1dc374469fb0fedee55915c78bf2`
+  - Fail-closed destination refresh correction: `7da3cfda7db187ffc7c16533a35b3eccbf1eff3a`
+  - Progress/handoff: recorded by this update.
+- **UI/action traceability:** Own Procurement → submitted quotation → Issue PO → explicit active warehouse picker (initially unselected) → server-side lock/revalidation → PO detail delivery snapshot. No destination is inherited from vendor, profile or an implicit default.
+- **Known limitations:** Existing POs issued before this migration intentionally have null destination snapshots; there is no safe historical source from which to backfill them. The current warehouse master is a directory/address source; zones, aisles, shelves and bins remain separate E05 work. No build, compile, test, lint, audit, check, verification, migration execution, database query, CI/workflow, APK build or runtime operation was performed under CODE ONLY policy.
+- **Next single task:** Continue Own Business E05 warehouse hierarchy by implementing warehouse zones, aisles, shelves and bins as warehouse-owned location records, with unique location codes, parent-child integrity, active/archive lifecycle and audited mutations. Preserve the new PO warehouse/address snapshot contract; do not alter historical PO snapshots.
