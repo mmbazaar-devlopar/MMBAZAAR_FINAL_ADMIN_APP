@@ -11,7 +11,7 @@ The webhook appends a tracking event to the Own shipment timeline. A tracking ev
 For each configured courier, provision a cryptographically random secret of at least 32 characters in the Supabase Edge Function environment:
 
 - `OWN_COURIER_WEBHOOK_SECRET_<COURIER_CODE>`
-- Replace `<COURIER_CODE>` with the uppercase courier code stored in Own Courier Directory.
+- Replace `<COURIER_CODE>` with the uppercase courier code stored in Own Courier Directory; replace every hyphen or other non-alphanumeric character with an underscore for the environment-variable suffix (for example, `BD-FAST` becomes `BD_FAST`).
 - Keep the secret only in the provider's webhook configuration and Supabase Edge Function secret store.
 - Never put it in Android resources, app preferences, repository files, logs, screenshots or support tickets.
 
