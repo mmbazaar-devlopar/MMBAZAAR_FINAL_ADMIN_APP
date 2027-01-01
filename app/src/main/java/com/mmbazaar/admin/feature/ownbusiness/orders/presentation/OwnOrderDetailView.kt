@@ -459,7 +459,7 @@ class OwnOrderDetailView(
                 else if (recoverySource == "customer_return") "Customer returned stock receive ও QC করুন"
                 else "Pre-dispatch stock recovery receive ও QC করুন"
             ) {
-                requestStockRecovery(outstandingRecovery, recoverySource)
+                requestStockRecovery(outstandingRecovery, recoverySource, state.activeBins)
             }.apply { isEnabled = state.recoveryActionOrderId != orderId }, spaced())
         } else if (outstandingRecovery.isNotEmpty()) {
             content.addView(text(
@@ -871,7 +871,8 @@ class OwnOrderDetailView(
 
     private fun requestStockRecovery(
         outstanding: List<com.mmbazaar.admin.feature.ownbusiness.orders.domain.OwnOrderStockConsumptionLink>,
-        source: String
+        source: String,
+        activeBins: List<OwnActiveBinOption>
     ) {
         val panel = LinearLayout(context).apply {
             orientation = LinearLayout.VERTICAL
@@ -905,6 +906,27 @@ class OwnOrderDetailView(
                 setSelection(4)
             }
             val note = EditText(context).apply { hint = context.getString(R.string.own_order_detail_qc_note_hint) }
+            val selectedBin = arrayOfNulls<String>(1)
+            val binPicker = TextView(context).apply {
+                text = if (activeBins.isEmpty()) context.getString(R.string.own_order_detail_recovery_bin_no_active)
+                    else context.getString(R.string.own_order_detail_recovery_bin_select)
+                textSize = 13f
+                setTextColor(INK)
+                setPadding(dp(10), dp(12), dp(10), dp(12))
+                setBackground(cardBackground())
+                isEnabled = activeBins.isNotEmpty()
+                setOnClickListener {
+                    AlertDialog.Builder(context)
+                        .setTitle(R.string.own_order_detail_recovery_bin_select)
+                        .setSingleChoiceItems(activeBins.map { it.displayName }.toTypedArray(), -1) { dialog, which ->
+                            selectedBin[0] = activeBins[which].id
+                            text = activeBins[which].displayName
+                            dialog.dismiss()
+                        }
+                        .setNegativeButton(R.string.common_cancel, null)
+                        .show()
+                }
+            }
             row.addView(text(
                 context.getString(R.string.own_order_detail_return_link_format, link.productTitle, link.outstandingQuantity, money(link.unitCostSnapshot)),
                 12f, INK, true
@@ -913,9 +935,11 @@ class OwnOrderDetailView(
             row.addView(accepted)
             row.addView(text(context.getString(R.string.own_order_detail_condition), 11f, MUTED))
             row.addView(condition)
+            row.addView(text(context.getString(R.string.own_order_detail_recovery_bin_notice), 11f, MUTED))
+            row.addView(binPicker)
             row.addView(note)
             panel.addView(row, spaced())
-            RecoveryEditor(link.consumptionLinkId, received, accepted, condition, note)
+            RecoveryEditor(link.consumptionLinkId, received, accepted, condition, note, binPicker, selectedBin)
         }
         val reason = EditText(context).apply {
             hint = context.getString(R.string.own_order_detail_receiving_qc_reason_hint)
@@ -931,40 +955,56 @@ class OwnOrderDetailView(
         panel.addView(reason)
         panel.addView(evidence)
         val scroll = ScrollView(context).apply { addView(panel) }
-        AlertDialog.Builder(context)
+        val dialog = AlertDialog.Builder(context)
             .setTitle(context.getString(R.string.own_order_detail_stock_receiving_title))
             .setMessage(context.getString(R.string.own_order_detail_stock_recovery_source_message, source))
             .setView(scroll)
             .setNegativeButton(context.getString(R.string.common_cancel), null)
-            .setPositiveButton(context.getString(R.string.own_order_detail_save_stock_receipt)) { _, _ ->
+            .setPositiveButton(context.getString(R.string.own_order_detail_save_stock_receipt), null)
+            .create()
+        dialog.setOnShowListener {
+            dialog.getButton(AlertDialog.BUTTON_POSITIVE).setOnClickListener {
                 val lines = editors.mapNotNull { editor ->
                     val receivedQty = editor.received.text?.toString()?.toIntOrNull() ?: return@mapNotNull null
                     val acceptedQty = editor.accepted.text?.toString()?.toIntOrNull() ?: return@mapNotNull null
                     if (receivedQty < 0 || acceptedQty < 0 || acceptedQty > receivedQty) {
                         return@mapNotNull null
                     }
+                    val binId = if (acceptedQty > 0) editor.selectedBin[0] else null
                     OwnOrderStockRecoveryLineRequest(
                         consumptionLinkId = editor.linkId,
                         receivedQuantity = receivedQty,
                         acceptedQuantity = acceptedQty,
                         condition = editor.condition.selectedItem?.toString().orEmpty(),
-                        note = editor.note.text?.toString().orEmpty().trim()
+                        note = editor.note.text?.toString().orEmpty().trim(),
+                        binId = binId
                     )
                 }
                 val reasonText = reason.text?.toString().orEmpty().trim()
                 val evidenceText = evidence.text?.toString().orEmpty().trim()
+                val missingBin = editors.any { editor ->
+                    val acceptedQty = editor.accepted.text?.toString()?.toIntOrNull() ?: 0
+                    acceptedQty > 0 && editor.selectedBin[0].isNullOrBlank()
+                }
                 if (lines.size != editors.size || reasonText.isBlank() ||
-                    (source in listOf("return_to_origin", "customer_return") && evidenceText.isBlank())
+                    (source in listOf("return_to_origin", "customer_return") && evidenceText.isBlank()) ||
+                    missingBin
                 ) {
                     AlertDialog.Builder(context)
-                        .setMessage(context.getString(R.string.own_order_detail_stock_qc_validation))
+                        .setMessage(context.getString(
+                            if (missingBin) R.string.own_order_detail_recovery_bin_required
+                            else R.string.own_order_detail_stock_qc_validation
+                        ))
                         .setPositiveButton(context.getString(R.string.common_ok), null)
                         .show()
-                } else {
-                    actions.receiveStockRecovery(orderId, source, reasonText, evidenceText, lines)
+                    return@setOnClickListener
                 }
+                actions.receiveStockRecovery(orderId, source, reasonText, evidenceText, lines)
+                dialog.dismiss()
             }
-            .show()
+        }
+        dialog.show()
+        dialog.window?.setLayout((resources.displayMetrics.widthPixels * 0.94f).toInt(), -2)
     }
 
     private data class RecoveryEditor(
@@ -972,7 +1012,9 @@ class OwnOrderDetailView(
         val received: EditText,
         val accepted: EditText,
         val condition: android.widget.Spinner,
-        val note: EditText
+        val note: EditText,
+        val binPicker: TextView,
+        val selectedBin: Array<String?>
     )
 
     private fun requestCancellation() {
