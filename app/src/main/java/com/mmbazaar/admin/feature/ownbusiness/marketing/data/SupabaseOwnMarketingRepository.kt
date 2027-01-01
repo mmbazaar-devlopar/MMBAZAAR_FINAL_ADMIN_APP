@@ -38,9 +38,15 @@ class SupabaseOwnMarketingRepository(
 
     override suspend fun getCampaign(campaignId: String): OwnMarketingCampaign {
         require(campaignId.isNotBlank())
-        return mapCampaign(JSONObject(rpc(
+        val campaign = JSONObject(rpc(
             "/rest/v1/rpc/admin_get_own_marketing_campaign", JSONObject().put("p_campaign_id", campaignId)
-        )))
+        ))
+        val launchProducts = JSONArray(rpc(
+            "/rest/v1/rpc/admin_list_own_marketing_campaign_launch_products",
+            JSONObject().put("p_campaign_id", campaignId)
+        ))
+        campaign.put("launch_products", launchProducts)
+        return mapCampaign(campaign)
     }
 
     override suspend fun saveCampaign(
@@ -107,6 +113,35 @@ class SupabaseOwnMarketingRepository(
         return getCampaign(campaignId)
     }
 
+    private fun mapLaunchProduct(row: JSONObject): OwnMarketingLaunchProduct {
+        fun safeString(key: String): String = row.optString(key).takeIf { it.isNotBlank() && it != "null" }.orEmpty()
+        val snapshot = row.optJSONObject("checklist_snapshot") ?: JSONObject()
+        val checkRows = snapshot.optJSONArray("checks") ?: JSONArray()
+        val checks = buildList {
+            for (index in 0 until checkRows.length()) {
+                val item = checkRows.optJSONObject(index) ?: continue
+                add(OwnMarketingLaunchCheck(
+                    key = item.optString("key"),
+                    label = item.optString("label"),
+                    passed = item.optBoolean("passed"),
+                    evidence = item.optString("evidence")
+                ))
+            }
+        }
+        return OwnMarketingLaunchProduct(
+            id = row.optString("id"),
+            campaignId = row.optString("campaign_id"),
+            productId = row.optString("product_id"),
+            productTitle = row.optString("product_title"),
+            productActive = row.optBoolean("product_active"),
+            status = row.optString("status", "blocked"),
+            version = row.optLong("version", 1),
+            checkedBy = safeString("checked_by"),
+            checkedAt = safeString("checked_at"),
+            checks = checks
+        )
+    }
+
     private fun mapCreativeAsset(row: JSONObject): OwnMarketingCreativeAsset {
         fun safeString(key: String): String = row.optString(key).takeIf { it.isNotBlank() && it != "null" }.orEmpty()
         fun stringList(source: JSONArray?): List<String> = buildList {
@@ -152,8 +187,31 @@ class SupabaseOwnMarketingRepository(
             mediaRightsCurrent = row.optBoolean("media_rights_current"), rightsValid = row.optBoolean("rights_valid"),
             events = events, eventTotalCount = row.optInt("event_total_count", events.size),
             eventHistoryTruncated = row.optBoolean("event_history_truncated"),
-            creativeAssets = creativeAssets
+            creativeAssets = creativeAssets,
+            launchProducts = launchProducts
         )
+    }
+
+    override suspend fun linkProductToCampaign(
+        campaignId: String, productId: String, reason: String
+    ): OwnMarketingCampaign {
+        require(campaignId.isNotBlank() && productId.isNotBlank() && reason.trim().length in 4..500)
+        rpc("/rest/v1/rpc/admin_link_own_marketing_campaign_product", JSONObject()
+            .put("p_campaign_id", campaignId).put("p_product_id", productId)
+            .put("p_reason", reason.trim()))
+        return getCampaign(campaignId)
+    }
+
+    override suspend fun refreshLaunchChecklist(
+        campaignId: String, launchProductId: String, expectedVersion: Long, reason: String
+    ): OwnMarketingCampaign {
+        require(campaignId.isNotBlank() && launchProductId.isNotBlank() &&
+            expectedVersion > 0 && reason.trim().length in 4..500)
+        rpc("/rest/v1/rpc/admin_refresh_own_marketing_campaign_launch_checklist", JSONObject()
+            .put("p_launch_product_id", launchProductId)
+            .put("p_expected_version", expectedVersion)
+            .put("p_reason", reason.trim()))
+        return getCampaign(campaignId)
     }
 
     private fun mapCampaign(row: JSONObject): OwnMarketingCampaign {
@@ -167,6 +225,12 @@ class SupabaseOwnMarketingRepository(
         val creativeAssets = buildList {
             for (i in 0 until creativeRows.length()) {
                 creativeRows.optJSONObject(i)?.let { add(mapCreativeAsset(it)) }
+            }
+        }
+        val launchRows = row.optJSONArray("launch_products") ?: JSONArray()
+        val launchProducts = buildList {
+            for (i in 0 until launchRows.length()) {
+                launchRows.optJSONObject(i)?.let { add(mapLaunchProduct(it)) }
             }
         }
         val eventRows = row.optJSONArray("events") ?: JSONArray()
