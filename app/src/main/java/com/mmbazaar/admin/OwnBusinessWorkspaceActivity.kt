@@ -717,8 +717,8 @@ class OwnBusinessWorkspaceActivity : ScopedPreferencesActivity() {
             override fun onSearch(query: String) = inventoryController.search(query)
             override fun onMovementFiltersChanged(type: String, fromDate: String, toDate: String) =
                 inventoryController.filterMovements(type, fromDate, toDate)
-            override fun onAdjustStock(productId: String, delta: String, reason: String) =
-                inventoryController.adjustStock(productId, delta, reason)
+            override fun onAdjustStock(productId: String, binId: String, delta: String, reason: String) =
+                inventoryController.adjustStock(productId, binId, delta, reason)
             override fun onLoadMoreMovements() = inventoryController.loadMoreMovements()
             override fun onLoadProductVariants(productId: String) = inventoryController.loadProductVariantReferences(productId)
             override fun onLoadReconciliation() = inventoryController.loadReconciliation()
