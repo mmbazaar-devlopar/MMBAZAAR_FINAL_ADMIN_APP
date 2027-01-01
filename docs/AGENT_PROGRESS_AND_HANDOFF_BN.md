@@ -9775,36 +9775,33 @@ Build/test/compile/lint/audit/check/verification/runtime execution নিষি�
   - Budget is a proposed value only. No business currency/rounding policy or approval threshold was invented.
   - No build, compile, test, lint, audit, check, verification, migration execution, database query, CI/workflow, APK build or runtime operation was performed. Status remains `CODE_WRITTEN_NOT_TESTED`.
 
-## Batch 305 — Creative asset approval & usage-rights governance
+## Batch 305 — Campaign creative asset approval & rights evidence hardening
 
-- **Blueprint scope:** §18.4 content/creative asset approval and rights record; reuses the Own Product PIM media library and private binary asset/scanner lifecycle.
-- **Completed:**
-  - Extended `own_product_media` with a rights/creative review state, independent review version, submitter/reviewer identity, timestamps and decision reason.
-  - Added the `draft → submitted → approved/rejected` rights approval workflow. Submission requires active media, a declared rights basis, required license/permission/public-domain reference and non-expired rights.
-  - Approval/rejection is server-gated by `can_manage_finance()`; the creator and submitter cannot review their own asset.
-  - Approval is blocked while any attached private binary asset is not scanner-clean.
-  - Any material media metadata edit, binary asset insertion/replacement or asset archive resets approval to draft and invalidates the prior review version. Scanner status-only updates do not erase a pending submission.
-  - Reused `own_product_media_history` for before/after review-state audit evidence, including a system actor fallback for trusted service-role media callbacks.
-  - Added repository, controller, domain, PIM view and Own workspace action wiring. The view now shows review state/version, submitter/reviewer, decision note and rights expiry; reviewer actions are shown only to users with the finance-review permission.
-  - Extended the `own.products.pim` screen contract with creative asset approval, rights evidence, expiry checks and approval invalidation.
+- **Blueprint scope:** §18.4 content/creative asset approval and rights record. Reused the existing campaign-scoped creative asset workflow and private PIM media references; no second PIM approval workflow is retained.
+- **Existing source capability reused:**
+  - Campaign creative assets already support copy or references to clean, active Own PIM private media, rights type/reference/expiry, permitted campaign channels, alt text, scan evidence, versioned status transitions and before/after audit events.
+  - Existing UI already supports draft editing, submission, independent review, approval/rejection, archive/restore and rights audit snapshots.
+- **Completed in this batch:**
+  - Added explicit `submitted_by` and `submitted_at` fields to campaign creative records.
+  - Submit transitions now persist the actual submitter. Editing a rejected creative clears prior submission evidence; restoring an archived creative resets old submission and approval evidence.
+  - Approval and rejection now require a reviewer distinct from the original creator, last editor/submitter and recorded submitter, in addition to the existing product/media review permission.
+  - Campaign detail responses now include submitter evidence. The Android creative model/repository map it, and the creative card displays submitter and approver identities/timestamps.
+  - Removed the duplicate PIM-level rights approval migration and its interim Kotlin/UI wiring after confirming that campaign-scoped creative approval already provides the required rights workflow. The existing PIM source metadata and private media scanner remain the source evidence.
 - **Changed files:**
-  - `supabase/migrations/20270101890000_own_product_media_rights_approval.sql` (new)
-  - `app/src/main/java/com/mmbazaar/admin/feature/ownbusiness/products/domain/OwnProductPim.kt`
-  - `app/src/main/java/com/mmbazaar/admin/feature/ownbusiness/products/domain/OwnProductRepository.kt`
-  - `app/src/main/java/com/mmbazaar/admin/feature/ownbusiness/products/data/SupabaseOwnProductRepository.kt`
-  - `app/src/main/java/com/mmbazaar/admin/feature/ownbusiness/products/presentation/OwnProductPimController.kt`
-  - `app/src/main/java/com/mmbazaar/admin/feature/ownbusiness/products/presentation/OwnProductPimView.kt`
-  - `app/src/main/java/com/mmbazaar/admin/OwnBusinessWorkspaceActivity.kt`
-  - `app/src/main/java/com/mmbazaar/admin/core/navigation/AdminScreenContractRegistry.kt`
+  - `supabase/migrations/20270101890000_own_marketing_creative_asset_rights.sql`
+  - `app/src/main/java/com/mmbazaar/admin/feature/ownbusiness/marketing/domain/OwnMarketingContracts.kt`
+  - `app/src/main/java/com/mmbazaar/admin/feature/ownbusiness/marketing/data/SupabaseOwnMarketingRepository.kt`
+  - `app/src/main/java/com/mmbazaar/admin/feature/ownbusiness/marketing/presentation/OwnMarketingView.kt`
+  - Removed duplicate migration: `supabase/migrations/20270101890000_own_product_media_rights_approval.sql`
+  - Reverted duplicate PIM rights-review fields, repository method, controller action, view controls, Activity wiring and screen-contract claims.
 - **Commit SHAs:**
-  - Migration and hardening: `d36260fc4e23f1b6fdcb123e32bd351546bdb035`, `9d1a8361ebdcc7da58cfa59007ae717174affe3c`, `31c7610885a8266fb400c29b19959df7fdeeca8f`
-  - Android domain/data/controller/view wiring: `d84c322a0ac8a237b989228f43eb1cde04994171`, `fbd5114883670edc2a08cde760decd033f1116f9`, `d51f5a66800c8366e88faef39acdce9d333842a4`, `3a27bbfef9fdf0c8da6a81aa048e2efe9e23b05f`, `c5b8e45185961fa9532e36721166f3f5ed093f16`, `6ea7eba3de840fa731a0b2770892b0971991539d`, `5d3e3a50887eceea22d46adddbfd3de5802e692b`
-  - Screen contract: `675314de5b0b14790f6656e2a0b15f12695babb6`
+  - Creative workflow hardening: `670a14d6c6e7cc15966bd704169746af33aa1d95`
+  - Android submitter evidence: `164de782c04f68a073f99ab04b317cab43dcd46c`, `a649e6bb52d37bbd1ab4967cf071d66e8a6e5933`, `f7e8a94af0d70582f4bcb1c129067d84ba385e48`
+  - Duplicate PIM workflow cleanup: `44f130714c2ffb8031644a109253a579bc960666`, `7d224e6e293e01934ee2cae0479194eb9ed706e4`, `d0d5e2c7d86da3a59282700420d74204614b15ef`, `64e70b012183a237b52bf9f5af089b23fbb0e76f`, `cb348ba1c88d0a7fc59030452abbc9adc0cdb312`, `c667b7cf81e15cdc0e8978b1fa3fde83c4534fe4`, `9a69701f3f4855210a5da2eea3e0efd613ed1ddd`, `00e9a7ee9959a3b3c4df8c188abe88cb59faed86`
 - **Known limitations / deployment notes:**
-  - The migration is written but not applied. Rights review RPCs remain unavailable in a deployed database until the migration is applied.
-  - Legacy media rows receive the default draft review state; their historical creator may be unknown. New submissions still record a submitter and cannot be approved by that submitter.
-  - Review is available from each product's PIM media card; a global cross-product rights-review queue is not part of this slice.
-  - Campaign-to-creative-asset linking and campaign publishing are not implemented. No external publication, reseller distribution, or rights policy beyond the supplied PIM declaration fields was invented.
+  - The creative asset migration is written but not applied. Its new submitter fields and stricter review checks require the migration to be applied through the approved deployment workflow.
+  - Creative assets can reference clean, active PIM binary media; this feature does not upload files or publish campaign content externally.
+  - No coupon, discount, loyalty, reseller distribution or spend/ROI policy was introduced.
   - No build, compile, test, lint, audit, check, verification, migration execution, database query, CI/workflow, APK build or runtime operation was performed. Status remains `CODE_WRITTEN_NOT_TESTED`.
 
 ## Next handoff
