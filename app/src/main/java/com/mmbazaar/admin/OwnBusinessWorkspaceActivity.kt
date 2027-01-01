@@ -771,6 +771,8 @@ class OwnBusinessWorkspaceActivity : ScopedPreferencesActivity() {
             override fun openInvoice(id: String) = procurementController.loadSupplierInvoiceDetail(id)
             override fun reviewInvoice(id: String, approve: Boolean, reason: String) =
                 procurementController.reviewInvoice(id, approve, reason)
+            override fun recordInvoiceVariance(id: String, reason: String) =
+                procurementController.recordInvoiceVariance(id, reason)
             override fun openPayable(id: String) = procurementController.loadSupplierPayableDetail(id)
             override fun backToPurchases() = showPurchases()
         })
