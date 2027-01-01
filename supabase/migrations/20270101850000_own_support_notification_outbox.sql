@@ -376,5 +376,21 @@ grant execute on function public.admin_add_own_support_ticket_message_v2(uuid,uu
  public.admin_retry_own_support_notification(uuid,text)
  to authenticated;
 
+create or replace function public.admin_claim_own_support_notification_batch(p_limit integer default 20)
+returns jsonb language sql security invoker
+set search_path=pg_catalog,public,private,own_business,pg_temp
+as $ select private.admin_claim_own_support_notification_batch($1) $;
+create or replace function public.admin_record_own_support_notification_result(
+ p_outbox_id uuid,p_success boolean,p_provider_reference text,p_error_code text,p_reason text
+) returns jsonb language sql security invoker
+set search_path=pg_catalog,public,private,own_business,pg_temp
+as $ select private.admin_record_own_support_notification_result($1,$2,$3,$4,$5) $;
+revoke all on function public.admin_claim_own_support_notification_batch(integer),
+ public.admin_record_own_support_notification_result(uuid,boolean,text,text,text)
+ from public,anon,authenticated;
+grant execute on function public.admin_claim_own_support_notification_batch(integer),
+ public.admin_record_own_support_notification_result(uuid,boolean,text,text,text)
+ to service_role;
+
 comment on table own_business.support_notification_outbox is
 'Consent-gated Own customer support notification outbox. Admin UI can enqueue/retry but only service-role workers can claim and record provider delivery results.';
