@@ -544,7 +544,7 @@ class SupabaseOwnCustomerRepository(
     override suspend fun saveOwnKnowledgeArticle(
         articleId: String?, expectedVersion: Long?, draft: OwnKnowledgeArticleDraft
     ): OwnKnowledgeArticle {
-        val tags = JSONArray().apply { draft.tags.map(String::trim).filter(String::isNotBlank).distinct().forEach(::put) }
+        val tags = JSONArray().apply { draft.tags.map(String::trim).filter(String::isNotBlank).distinct().forEach { put(it) } }
         val result = JSONObject(rpc("/rest/v1/rpc/admin_save_own_knowledge_article", JSONObject()
             .put("p_request_id", java.util.UUID.randomUUID().toString())
             .put("p_article_id", articleId?.takeIf(String::isNotBlank) ?: JSONObject.NULL)
