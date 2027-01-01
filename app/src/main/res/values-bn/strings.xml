@@ -1946,6 +1946,10 @@ SLA: %5$s • Escalation L%6$d • সংস্করণ %7$d
     <string name="own_procurement_ui_success_inspection">Goods inspection সম্পন্ন হয়েছে। Accepted quantity Own stock-এ যোগ হয়েছে।</string>
     <string name="own_procurement_ui_success_invoice">Supplier invoice সংরক্ষিত হয়েছে; match status review করুন।</string>
     <string name="own_procurement_ui_error_invoice_number">Invoice number লিখুন।</string>
+    <string name="own_procurement_ui_award_summary_title">Quotation award-এর সারসংক্ষেপ</string>
+    <string name="own_procurement_ui_award_summary_po">Purchase order %1$s • Vendor: %2$s</string>
+    <string name="own_procurement_ui_award_summary_actor">Award করেছেন: %1$s • সময়: %2$s</string>
+    <string name="own_procurement_ui_award_summary_vendor_status">Award-এর সময় Vendor status: %1$s</string>
     <string name="own_procurement_ui_award_rejection_context">Quotation award প্রত্যাখ্যানের কারণ</string>
     <string name="own_procurement_ui_vendor_ineligible_at_award">Award-এর সময় Vendor যোগ্য ছিল না</string>
     <string name="own_procurement_ui_commercially_not_selected">Commercial মূল্যায়নে নির্বাচিত হয়নি</string>
