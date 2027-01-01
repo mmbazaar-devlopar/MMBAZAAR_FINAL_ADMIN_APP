@@ -333,7 +333,7 @@ class OwnMarketingView(
                 10f, MUTED
             ), spaced())
             launchCard.addView(text(
-                "Product active: " + if (launchProduct.productActive) "yes" else "no" +
+                "Product active: " + (if (launchProduct.productActive) "yes" else "no") +
                     " • Checked by: " + launchProduct.checkedBy + " • " + launchProduct.checkedAt,
                 10f, MUTED
             ), spaced())
