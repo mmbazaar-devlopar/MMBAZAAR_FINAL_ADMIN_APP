@@ -63,7 +63,7 @@ begin
     if p_bin_id is null then
       raise exception 'An explicit active destination bin is required for accepted quantities' using errcode='22023';
     end if;
-    if v_po.warehouse_id is null or jsonb_typeof(v_po.delivery_address_snapshot)<>'object' then
+    if v_po.warehouse_id is null or coalesce(jsonb_typeof(v_po.delivery_address_snapshot),'null')<>'object' then
       raise exception 'This historical Purchase Order has no recorded warehouse snapshot; accepted stock cannot be assigned safely' using errcode='55000';
     end if;
     perform 1
