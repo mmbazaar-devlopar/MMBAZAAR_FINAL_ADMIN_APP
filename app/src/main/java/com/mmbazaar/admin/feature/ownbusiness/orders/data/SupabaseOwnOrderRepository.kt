@@ -22,6 +22,7 @@ import com.mmbazaar.admin.feature.ownbusiness.orders.domain.OwnOrderDeliveryExce
 import com.mmbazaar.admin.feature.ownbusiness.orders.domain.OwnOrderDeliveryExceptionPage
 import com.mmbazaar.admin.feature.ownbusiness.orders.domain.OwnOrderSavedView
 import com.mmbazaar.admin.feature.ownbusiness.orders.domain.OwnOrderStockOperationResult
+import com.mmbazaar.admin.feature.ownbusiness.orders.domain.OwnOrderBinAssignment
 import com.mmbazaar.admin.feature.ownbusiness.orders.domain.OwnOrderStockSnapshot
 import com.mmbazaar.admin.feature.ownbusiness.orders.domain.OwnOrderStockReservation
 import com.mmbazaar.admin.feature.ownbusiness.orders.domain.OwnOrderStockEvent
@@ -1886,11 +1887,23 @@ class SupabaseOwnOrderRepository(
         )
     }
 
-    override suspend fun consumeOrderStock(orderId: String): OwnOrderStockOperationResult {
-        require(orderId.isNotBlank()) { "অর্ডার নির্বাচন করুন।" }
+    override suspend fun consumeOrderStock(
+        orderId: String,
+        assignments: List<OwnOrderBinAssignment>
+    ): OwnOrderStockOperationResult {
+        require(orderId.isNotBlank() && assignments.isNotEmpty())
+        val rows = JSONArray()
+        assignments.forEach { assignment ->
+            require(assignment.productId.isNotBlank() && assignment.quantity > 0)
+            require(UUID.fromString(assignment.binId).toString() == assignment.binId.lowercase())
+            rows.put(JSONObject()
+                .put("product_id", assignment.productId)
+                .put("bin_id", assignment.binId)
+                .put("quantity", assignment.quantity))
+        }
         return executeStockOperation(
-            path = "/rest/v1/rpc/admin_consume_own_order_stock",
-            body = JSONObject().put("p_order_id", orderId)
+            path = "/rest/v1/rpc/admin_consume_own_order_stock_with_bins",
+            body = JSONObject().put("p_order_id", orderId).put("p_bin_assignments", rows)
         )
     }
 
