@@ -145,7 +145,7 @@ begin
    v_conflicts:=private.own_customer_merge_conflicts(v_request.source_customer_key,v_request.target_customer_key);
 
    if v_conflicts ? 'email_conflict' then
-     if v_resolution->>'email' not in ('source','target') then
+     if coalesce(v_resolution->>'email','') not in ('source','target') then
        raise exception 'Choose source or target email to resolve the merge conflict' using errcode='22023';
      end if;
      v_email:=case when v_resolution->>'email'='source' then v_source.email else v_target.email end;
@@ -153,7 +153,7 @@ begin
      v_email:=coalesce(nullif(v_target.email,''),v_source.email);
    end if;
    if v_conflicts ? 'display_name_conflict' then
-     if v_resolution->>'display_name' not in ('source','target') then
+     if coalesce(v_resolution->>'display_name','') not in ('source','target') then
        raise exception 'Choose source or target display name to resolve the merge conflict' using errcode='22023';
      end if;
      v_display:=case when v_resolution->>'display_name'='source' then v_source.display_name else v_target.display_name end;
