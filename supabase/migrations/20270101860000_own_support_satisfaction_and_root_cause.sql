@@ -28,9 +28,6 @@ alter table own_business.support_ticket_satisfaction_surveys
 create index if not exists own_support_ticket_surveys_idx
  on own_business.support_ticket_satisfaction_surveys(ticket_id,created_at desc);
 
-create table if not exists own_business.support_ticket_root_cause_requests (
- request_id uuid primary key,
- request_fingerprint text not null check(request_fingerprint ~ '^[0-9a-f]{32}
 alter table own_business.support_ticket_satisfaction_surveys enable row level security;
 revoke all on own_business.support_ticket_satisfaction_surveys from public,anon,authenticated;
 
@@ -239,6 +236,18 @@ create index if not exists own_support_root_cause_queue_idx
 alter table own_business.support_ticket_complaint_root_causes enable row level security;
 revoke all on own_business.support_ticket_complaint_root_causes from public,anon,authenticated;
 
+create table if not exists own_business.support_ticket_root_cause_requests (
+ request_id uuid primary key,
+ request_fingerprint text not null check(length(request_fingerprint)=32),
+ root_cause_id uuid not null unique references own_business.support_ticket_complaint_root_causes(id) on delete restrict,
+ created_at timestamptz not null default now()
+);
+alter table own_business.support_ticket_root_cause_requests enable row level security;
+revoke all on own_business.support_ticket_root_cause_requests from public,anon,authenticated;
+drop trigger if exists own_support_root_cause_requests_immutable on own_business.support_ticket_root_cause_requests;
+create trigger own_support_root_cause_requests_immutable before update or delete
+ on own_business.support_ticket_root_cause_requests for each row
+ execute function private.prevent_own_customer_event_mutation();
 create table if not exists own_business.support_ticket_root_cause_events (
  id uuid primary key default gen_random_uuid(),
  root_cause_id uuid not null references own_business.support_ticket_complaint_root_causes(id) on delete restrict,
