@@ -1542,7 +1542,27 @@ class SupabaseOwnOrderRepository(
                 )
             }
         }
-        return OwnOrderShipmentSnapshot(fallbackOrderId, shipment, events, attempts)
+        val trackingJson = payload.optJSONArray("tracking_events") ?: JSONArray()
+        val trackingEvents = buildList {
+            for (index in 0 until trackingJson.length()) {
+                val event = trackingJson.optJSONObject(index) ?: continue
+                val id = event.optString("event_id").trim()
+                if (id.isBlank()) continue
+                add(
+                    com.mmbazaar.admin.feature.ownbusiness.orders.domain.OwnOrderShipmentTrackingEvent(
+                        eventId = id,
+                        source = event.optString("source").trim(),
+                        providerEventId = event.optString("provider_event_id").trim(),
+                        eventType = event.optString("event_type").trim(),
+                        eventLocation = event.optString("event_location").trim(),
+                        description = event.optString("description").trim(),
+                        occurredAt = event.optString("occurred_at").trim(),
+                        recordedAt = event.optString("recorded_at").trim()
+                    )
+                )
+            }
+        }
+        return OwnOrderShipmentSnapshot(fallbackOrderId, shipment, events, attempts, trackingEvents)
     }
 
     override suspend fun fetchOrderFulfilment(orderId: String): OwnOrderFulfilmentSnapshot {
