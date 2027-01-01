@@ -222,7 +222,6 @@ class OwnOfferPolicyController(
         }
     }
     fun loadRepeatPurchasePolicies() {
-        if (mutable.value.retentionLoading) return
         val request = ++retentionGeneration
         mutable.value = mutable.value.copy(retentionLoading = true, error = null)
         scope.launch {
@@ -231,7 +230,7 @@ class OwnOfferPolicyController(
                 if (request == retentionGeneration) {
                     val selectedId = mutable.value.selectedRetentionPolicy?.id
                     mutable.value = mutable.value.copy(retentionLoading = false, retentionPolicies = page.items,
-                        selectedRetentionPolicy = page.items.firstOrNull { it.id == selectedId } ?: mutable.value.selectedRetentionPolicy)
+                        selectedRetentionPolicy = page.items.firstOrNull { it.id == selectedId })
                 }
             } catch (cancelled: CancellationException) {
                 if (request == retentionGeneration) mutable.value = mutable.value.copy(retentionLoading = false)
@@ -255,8 +254,11 @@ class OwnOfferPolicyController(
         scope.launch {
             try {
                 val result = repository.saveRepeatPurchaseReminderPolicy(policyId, expectedVersion, draft)
-                mutable.value = mutable.value.copy(retentionSaving = false, notice = "Repeat-purchase reminder policy saved as draft (" + result.optString("id") + ").")
-                loadRepeatPurchasePolicies()
+                val page = repository.listRepeatPurchaseReminderPolicies("all", 0, 50)
+                val savedId = result.optString("id")
+                mutable.value = mutable.value.copy(retentionSaving = false, retentionPolicies = page.items,
+                    selectedRetentionPolicy = page.items.firstOrNull { it.id == savedId },
+                    notice = "Repeat-purchase reminder policy saved as draft (" + savedId + ").")
             } catch (cancelled: CancellationException) {
                 mutable.value = mutable.value.copy(retentionSaving = false)
                 throw cancelled
@@ -273,8 +275,10 @@ class OwnOfferPolicyController(
         scope.launch {
             try {
                 val result = repository.transitionRepeatPurchaseReminderPolicy(policy.id, policy.version, action, reason)
-                mutable.value = mutable.value.copy(retentionSaving = false, notice = "Reminder policy status: " + result.optString("status"))
-                loadRepeatPurchasePolicies()
+                val page = repository.listRepeatPurchaseReminderPolicies("all", 0, 50)
+                mutable.value = mutable.value.copy(retentionSaving = false, retentionPolicies = page.items,
+                    selectedRetentionPolicy = page.items.firstOrNull { it.id == policy.id },
+                    notice = "Reminder policy status: " + result.optString("status"))
             } catch (cancelled: CancellationException) {
                 mutable.value = mutable.value.copy(retentionSaving = false)
                 throw cancelled
