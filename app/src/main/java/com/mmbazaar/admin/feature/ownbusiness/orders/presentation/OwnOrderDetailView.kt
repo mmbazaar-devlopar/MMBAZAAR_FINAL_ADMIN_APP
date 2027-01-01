@@ -371,6 +371,22 @@ class OwnOrderDetailView(
                 11f, MUTED
             ), spaced())
         }
+        if (detail.shipment.trackingEvents.isNotEmpty()) {
+            content.addView(text(context.getString(R.string.own_order_detail_tracking_timeline), 13f, INK), spaced())
+            detail.shipment.trackingEvents.forEach { event ->
+                content.addView(text(
+                    context.getString(R.string.own_order_detail_tracking_event,
+                        event.eventType.replace('_', ' '), event.occurredAt, event.source) +
+                        event.eventLocation.takeIf(String::isNotBlank)?.let {
+                            context.getString(R.string.own_order_detail_tracking_location, it)
+                        }.orEmpty() +
+                        event.description.takeIf(String::isNotBlank)?.let {
+                            context.getString(R.string.own_order_detail_tracking_description, it)
+                        }.orEmpty(),
+                    11f, MUTED
+                ), spaced())
+            }
+        }
         if (shipment?.status == "dispatched") {
             content.addView(button(context.getString(R.string.own_order_detail_delivery_attempt)) {
                 requestDeliveryAttempt()
