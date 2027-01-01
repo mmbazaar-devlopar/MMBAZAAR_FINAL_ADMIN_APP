@@ -7959,3 +7959,53 @@ Build/test/compile/lint/audit/check/verification/runtime execution নিষি�
 - **UI/action traceability:** Own Business → Warehouse Directory → selected warehouse → Locations → create/edit Zone/Aisle/Shelf/Bin; parent picker only shows active locations at the immediately preceding level; archive/reactivate with reason; read-only audit history.
 - **Known limitations:** Bin-level inventory assignment, bin capacity, barcode/QR scanning and stock transfer between bins are not included in this batch. No build, compile, test, lint, audit, check, verification, migration execution, database query, CI/workflow, APK build or runtime operation was performed under CODE ONLY policy.
 - **Next single task:** Extend Own Inventory with bin-level stock location assignment and ledger-backed transfers between active bins, preserving the existing product-level stock ledger as the aggregate source of truth. Do not mutate stock balances directly or infer a default bin.
+
+
+## 264. Own bin stock allocation and transfer ledger
+
+- **Updated at:** 2027-01-01 13:29 +06:00 (Asia/Dhaka)
+- **Status:** CODE_WRITTEN_NOT_TESTED
+- **Phase/Epic:** Phase B — Own Business only / Inventory / Warehouse bin stock allocation.
+- **Blueprint alignment:** Builds on the Own Zone → Aisle → Shelf → Bin hierarchy from Batch 263. Adds explicit bin allocation and transfer while preserving the existing Own product-level stock as the aggregate source of truth. No Supplier/Reseller inventory path is modified.
+- **Implemented:**
+  - Added a private append-only bin stock event ledger with allocation, release and transfer events, request UUID idempotency, reason, actor, aggregate stock snapshot, allocated totals and per-bin before/after balances.
+  - Added database guards and authenticated RPCs for listing a bin's stock, allocating aggregate stock to a selected active bin, releasing a bin allocation, transferring allocation between two active bins, and reading movement history.
+  - Allocation locks the Own product row and active destination bin, computes all-bin allocation totals from the immutable ledger, and refuses to allocate more than currently unallocated aggregate stock.
+  - Transfer locks the product row and both bin/warehouse rows in deterministic order, revalidates both active destinations, refuses insufficient source balance and blocks transfer while allocation overage exists.
+  - Release remains available for an archived bin so stale allocations can be cleared. Allocation and transfer are disabled for archived bins/warehouses.
+  - Bin allocation, release and transfer never update `own_business.products.stock`; purchases, sales and stock adjustments continue to own aggregate stock. The bin subledger reports aggregate-vs-allocated overage and blocks further allocation/transfer until released.
+  - Added typed Android models/repository/controller and a bilingual Bin Stock Allocation page reachable from each Bin location. Operators can explicitly allocate, release or transfer quantities, see aggregate/unallocated balances and inspect the append-only movement history.
+  - Added a dedicated Own-only route/screen contract and application DI.
+- **Changed files:**
+  - `supabase/migrations/20270101480000_own_bin_stock_allocation_and_transfer_ledger.sql`
+  - `app/src/main/java/com/mmbazaar/admin/feature/ownbusiness/inventory/domain/OwnBinStock.kt`
+  - `app/src/main/java/com/mmbazaar/admin/feature/ownbusiness/inventory/data/SupabaseOwnBinStockRepository.kt`
+  - `app/src/main/java/com/mmbazaar/admin/feature/ownbusiness/inventory/presentation/OwnBinStockController.kt`
+  - `app/src/main/java/com/mmbazaar/admin/feature/ownbusiness/inventory/presentation/OwnBinStockView.kt`
+  - `app/src/main/java/com/mmbazaar/admin/feature/ownbusiness/warehouses/presentation/OwnWarehouseLocationView.kt`
+  - `app/src/main/java/com/mmbazaar/admin/AdminApplication.kt`
+  - `app/src/main/java/com/mmbazaar/admin/OwnBusinessWorkspaceActivity.kt`
+  - `app/src/main/java/com/mmbazaar/admin/core/navigation/AdminRouteRegistry.kt`
+  - `app/src/main/java/com/mmbazaar/admin/core/navigation/AdminScreenContractRegistry.kt`
+  - `app/src/main/res/values/strings.xml`
+  - `app/src/main/res/values-bn/strings.xml`
+  - `docs/AGENT_PROGRESS_AND_HANDOFF_BN.md`
+- **Commit SHAs:**
+  - Bin stock ledger and allocation/transfer RPCs: `a139942f061665c64adacd15dbdc19beaf0392a4`
+  - Typed bin stock domain: `8ee2e59bcd91654bfd2a0de593e644ef21ef713f`
+  - Authenticated bin stock repository: `dd2acf1dde26b7224ab695cf379d5310d83117c6`
+  - Bin stock controller: `d5b17a94cb30e0924f13076b283764bab3e25843`
+  - Bin stock UI: `a396af7be55823bee791cc7bad2e66f0bd5de5fa`
+  - Nullable directory state correction: `4a9a09e74b6b75e79e51cadd920783e70d7ef21b`
+  - Bin stock repository DI: `044d071ce124b44a0bf77bfe429dd0ca0e080122`
+  - Own workspace page wiring: `3297a27bde18ef4c6984644394581c55e5da7ecf`
+  - Bin location action: `c44ce39f2df529edbacd9d1c63c337f3cb396b01`
+  - Bin stock route: `54ac82656cb885d02fe0f7091ce03742bd1546ef`
+  - Bin stock screen contract: `5739dc1911f2a3f624eaa977e0392560b82c9493`
+  - English resources: `4e225125b166209250d93e1d8ddfb0d873d4429b`
+  - Bengali resources: `5612494b3f0f18ae8a3afdab002633cceccf31a6`
+  - Bin balance card filter correction: `9d3c6eb1824d2d0139e779946c127bb2dd1f7b04`
+  - Progress/handoff: recorded by this update.
+- **UI/action traceability:** Own Warehouse Directory → selected warehouse → Locations → selected Bin → Bin Stock Allocation → explicit product and quantity selection → Allocate/Release/Transfer → immutable movement history.
+- **Known limitations:** This is a location-allocation subledger, not a replacement for aggregate product stock. Existing stock-changing sales/GRN/return flows are not yet bin-aware; if aggregate stock later falls below the sum of bin allocations, the page surfaces an overage and blocks allocation/transfers until an operator releases the discrepancy. No default bin is created or inferred. Barcode/QR scanning and bin capacity rules are not included. No build, compile, test, lint, audit, check, verification, migration execution, database query, CI/workflow, APK build or runtime operation was performed under CODE ONLY policy.
+- **Next single task:** Integrate the bin allocation ledger with Own stock-changing workflows (GRN acceptance, customer dispatch/return and manual adjustment) so bin allocations remain consistent with aggregate stock. Require explicit bin selection at stock-in/stock-out, keep all product stock changes in the existing canonical stock functions, and never silently select a default bin.
