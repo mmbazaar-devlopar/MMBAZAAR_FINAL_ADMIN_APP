@@ -957,11 +957,16 @@ class SupabaseOwnOrderRepository(
             )
         )
         if (evidenceResponse.statusCode !in 200..299) throw SupabaseHttpException(evidenceResponse.statusCode)
-        val evidenceRows = JSONObject(evidenceResponse.body).optJSONArray("evidence") ?: JSONArray()
+        val evidencePayload = JSONObject(evidenceResponse.body)
+        val evidenceRows = evidencePayload.optJSONArray("evidence") ?: JSONArray()
         val evidenceByReturn = mapCustomerReturnEvidence(orderId, evidenceRows)
-        return snapshot.copy(returns = snapshot.returns.map { receipt ->
-            receipt.copy(evidenceAttachments = evidenceByReturn[receipt.returnId].orEmpty())
-        })
+        return snapshot.copy(
+            returns = snapshot.returns.map { receipt ->
+                receipt.copy(evidenceAttachments = evidenceByReturn[receipt.returnId].orEmpty())
+            },
+            evidenceHistoryTruncated = evidencePayload.optBoolean("has_more", false),
+            evidenceHistoryTotalCount = evidencePayload.optInt("total_count", evidenceRows.length())
+        )
     }
 
     override suspend fun createOwnCustomerReturn(
