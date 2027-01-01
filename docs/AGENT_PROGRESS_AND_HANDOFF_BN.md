@@ -9119,3 +9119,43 @@ Build/test/compile/lint/audit/check/verification/runtime execution নিষি�
   - Progress/handoff: this commit.
 - **Known limitations / deployment notes:** The migration is written but not applied. The canonical lifecycle transition RPC remains authoritative; if the deployed transition policy does not permit a reattempt-driven transition from Returned to Origin to Delivered/Partially Delivered, that policy must be amended through its own source-backed transition migration before rollout. No build, compile, test, lint, audit, check, verification, migration execution, database query, CI/workflow, APK build or runtime operation was performed, as required by PROJECT_GUIDE.md CODE ONLY policy. Status remains CODE_WRITTEN_NOT_TESTED.
 - **Next single task:** Continue Own Business P1 delivery and operations backlog by inspecting courier reattempt/manifest event audit read models for bounded history and selected-order request isolation; then move to the next unfinished Own Business module only after its source contracts and remaining acceptance criteria are established.
+
+
+## 291. Own courier reattempt and manifest bounded audit history
+
+- **Updated at:** 2027-01-02 (Asia/Dhaka)
+- **Status:** CODE_WRITTEN_NOT_TESTED
+- **Phase/Epic:** Phase B — Own Business only / Delivery & Courier / Reattempt and manifest audit read models.
+- **Blueprint alignment:** Master Blueprint §13.45–§13.46. Read models are bounded, deterministic and explicitly disclose truncation; immutable source audit rows are retained. Async order-detail response generations isolate the selected Own order.
+- **Implemented:**
+  - Added an additive Supabase migration that bounds the Own order reattempt history to the newest 50 records per selected order, and bounds each reattempt to 20 delivery attempts and 30 tracking events.
+  - Added a bounded reattempt-manifest history of the newest 40 manifests and up to 50 package reattempt rows per manifest.
+  - Added deterministic ordering with timestamp and stable ID tie-breakers, total counts, page limits and explicit has-more / per-manifest history-truncated metadata. Immutable audit rows are not deleted or rewritten.
+  - Extended Kotlin reattempt and shipment snapshot contracts to carry attempt/tracking totals and truncation flags. Repository mapping consumes the bounded metadata and detail UI displays explicit notices when older audit records are outside the current window.
+  - Extended courier manifest domain and repository mapping with per-manifest truncation metadata and displayed a localized warning in the manifest history UI.
+  - Added English and Bengali resources for bounded-history notices.
+  - Replaced the global single-flight Own order-detail guard with a monotonically increasing request sequence. Only the latest requested order-detail response or failure can update the active loading/error state; superseded responses are discarded.
+- **Changed files:**
+  - supabase/migrations/20270101750000_own_reattempt_bounded_audit_history.sql
+  - app/src/main/java/com/mmbazaar/admin/feature/ownbusiness/orders/domain/OwnOrderContracts.kt
+  - app/src/main/java/com/mmbazaar/admin/feature/ownbusiness/orders/data/SupabaseOwnOrderRepository.kt
+  - app/src/main/java/com/mmbazaar/admin/feature/ownbusiness/orders/presentation/OwnOrdersController.kt
+  - app/src/main/java/com/mmbazaar/admin/feature/ownbusiness/orders/presentation/OwnOrderDetailView.kt
+  - app/src/main/java/com/mmbazaar/admin/feature/ownbusiness/delivery/domain/OwnCourierManifest.kt
+  - app/src/main/java/com/mmbazaar/admin/feature/ownbusiness/delivery/data/SupabaseOwnCourierManifestRepository.kt
+  - app/src/main/java/com/mmbazaar/admin/feature/ownbusiness/delivery/presentation/OwnCourierManifestView.kt
+  - app/src/main/res/values/strings.xml
+  - app/src/main/res/values-bn/strings.xml
+  - docs/MM_BAZAAR_MASTER_BLUEPRINT_BN.md
+  - docs/AGENT_PROGRESS_AND_HANDOFF_BN.md
+- **Commit SHAs:**
+  - Bounded audit SQL migration: 34c8390480b9748a3c989b38b70242ebc0f7ce15
+  - Reattempt domain/repository/controller: 9553b9d9df26ec2f9e6b3cf3e11991fae9b115ca, 6c81415445716ced06e64eb692d7f97779143af1, 933df68a9e00b98f35fcb4fdb6096dd8481f7b51
+  - Manifest domain/repository/view: 0d918e5d6e86a38fd0c88a60040ba6772b945ef6, c2d136603e195253a388148e68ceec29c5180962, 2d2e2c44a3d61cc76add4839ddf4a6745b0aa486
+  - Order Detail view: 1995bfb5b1b0101cae2323d21fd100d6566f1fa1
+  - English resources: 7480525d264721e4860f49efd744bc852b83c0a5
+  - Bengali resources: 1d347f9e571a9ea4f911d4aa2ce61dd5badd24e7
+  - Master Blueprint: pending documentation commit.
+  - Progress/handoff: this commit.
+- **Known limitations / deployment notes:** The bounded RPCs expose only the newest windows and explicit truncation metadata; older audit history remains stored but this UI batch does not yet add cursor-based older-page navigation. Standard courier manifest history retains its existing independent read contract. The migration is written but not applied. No build, compile, test, lint, audit, check, verification, migration execution, database query, CI/workflow, APK build or runtime operation was performed. Status remains CODE_WRITTEN_NOT_TESTED.
+- **Next single task:** Inspect the remaining Own Business Return/QC/Refund lifecycle against Master Blueprint §§14–15 and the latest progress sections, then implement the next incomplete source-backed Own return/QC subfeature as one coherent batch. Keep Own-only ownership, immutable intake evidence, one-time stock disposition and controlled refund/payment ledgers; do not merge customer returns with package RTO cases.
