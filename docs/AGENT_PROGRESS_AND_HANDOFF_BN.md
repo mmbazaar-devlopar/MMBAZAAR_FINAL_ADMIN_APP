@@ -10139,3 +10139,14 @@ Build/test/compile/lint/audit/check/verification/runtime execution নিষি�
   - Margin is an estimate before delivery/payment/tax/returns/overhead, not net profit or a posted accounting result.
   - No build, compile, test, lint, audit, check, verification, migration execution, database query, CI/workflow, APK build or runtime operation was performed. Status remains CODE_WRITTEN_NOT_TESTED.
 - **Next single task:** Implement a read-only Own referral and loyalty qualification preview from the existing approved policy registry and Own customer/order evidence. Keep it simulation-only: no referral reward, points accrual/redemption, payout, customer messaging or journal posting until an authorized execution contract exists.
+
+## 314. Own inventory baseline freshness guard — timestamp-bound stock movement reconciliation
+
+- **Updated at:** 2027-01-02 (Asia/Dhaka)
+- **Status:** CODE_WRITTEN_NOT_TESTED
+- **Phase/Epic:** P1 — Own Business Finance / Inventory cost provenance hardening.
+- **Implemented:** Added an immutable `quantity_snapshot_at` timestamp to each cost baseline. Approval now rejects any purchase or inventory adjustment recorded after that exact snapshot even if offsetting movements leave the same current stock quantity. The product-cost evidence read model uses the snapshot timestamp, not the later approval timestamp, when deciding whether a baseline remains current. Android detail now displays the captured snapshot timestamp.
+- **Changed files:** supabase/migrations/20270101950000_own_inventory_cost_baseline_approval.sql; app/src/main/java/com/mmbazaar/admin/feature/ownbusiness/finance/costbaseline/domain/OwnInventoryCostBaselineContracts.kt; app/src/main/java/com/mmbazaar/admin/feature/ownbusiness/finance/costbaseline/data/SupabaseOwnInventoryCostBaselineRepository.kt; app/src/main/java/com/mmbazaar/admin/feature/ownbusiness/finance/costbaseline/presentation/OwnInventoryCostBaselineView.kt; docs/AGENT_PROGRESS_AND_HANDOFF_BN.md.
+- **Commit SHAs:** migration freshness guard 2649ce79de1fb87605f7545bf8535fd0998d3a80; domain contract 89f0878b6c217dbc4982db279cdb6c61c205ce44; repository mapping 91b0314a6683f592345fc6a41fff86ef9467552e; UI snapshot display f91aca543a2e963ef157214641245e50a265c5a7; progress/handoff: this commit.
+- **Validation:** No build, compile, test, lint, audit, check, verification, migration execution, database query, CI/workflow, APK build or runtime operation was performed. Status remains CODE_WRITTEN_NOT_TESTED.
+- **Next single task:** Continue Own Business Marketing by implementing a read-only referral and loyalty qualification preview from approved policies and Own customer/order/settlement evidence. Referral attribution counts must use an explicit Own-only attribution source; loyalty points must follow the selected approved earn basis. No reward credit, points posting, payout, customer message or journal posting.
