@@ -1146,6 +1146,9 @@ class OwnBusinessWorkspaceActivity : ScopedPreferencesActivity() {
                     orderId: String, claimId: String, amount: java.math.BigDecimal,
                     reference: String, reason: String
                 ) = ordersController.recordCourierClaimRecovery(orderId, claimId, amount, reference, reason)
+                override fun updateDeliveryDestination(
+                    orderId: String, district: String, area: String, postalCode: String, reason: String
+                ) = ordersController.updateOrderDeliveryDestination(orderId, district, area, postalCode, reason)
                 override fun cancelOrder(orderId: String, reason: String) =
                     ordersController.cancelOrder(orderId, reason)
                 override fun receiveStockRecovery(
