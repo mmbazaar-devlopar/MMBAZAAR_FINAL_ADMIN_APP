@@ -20,6 +20,10 @@ data class OwnProcurementState(
     val products: List<OwnProduct> = emptyList(),
     val quotations: List<OwnVendorQuotationSummary> = emptyList(),
     val purchaseOrderDetail: OwnPurchaseOrderDetail? = null,
+    val purchaseOrderReceiptHistoryLoading: Boolean = false,
+    val purchaseOrderReceiptHistoryHasMore: Boolean = false,
+    val purchaseOrderReceiptHistoryNextReceivedAt: String? = null,
+    val purchaseOrderReceiptHistoryNextReceiptId: String? = null,
     val goodsReceiptDetail: OwnGoodsReceiptDetail? = null,
     val requisitionDetail: OwnPurchaseRequisitionDetail? = null,
     val requisitionTimelineLoading: Boolean = false,
@@ -54,6 +58,7 @@ class OwnProcurementController(
     private var payableDetailRequestSequence = 0L
     private var payableEventsRequestSequence = 0L
     private var purchaseOrderDetailRequestSequence = 0L
+    private var purchaseOrderReceiptHistoryRequestSequence = 0L
     private var requisitionDetailRequestSequence = 0L
     private var requisitionTimelineRequestSequence = 0L
 
@@ -237,17 +242,78 @@ class OwnProcurementController(
     fun loadPurchaseOrderDetail(id: String) {
         if (id.isBlank()) return
         val request = ++purchaseOrderDetailRequestSequence
+        ++purchaseOrderReceiptHistoryRequestSequence
+        mutableState.value = mutableState.value.copy(
+            purchaseOrderDetail = null,
+            purchaseOrderReceiptHistoryLoading = false,
+            purchaseOrderReceiptHistoryHasMore = false,
+            purchaseOrderReceiptHistoryNextReceivedAt = null,
+            purchaseOrderReceiptHistoryNextReceiptId = null,
+            error = null
+        )
         scope.launch {
             try {
                 val detail = repository.fetchPurchaseOrderDetail(id)
                 if (request == purchaseOrderDetailRequestSequence) {
-                    mutableState.value = mutableState.value.copy(purchaseOrderDetail = detail, error = null)
+                    val oldest = detail.receiptHistory.lastOrNull()
+                    mutableState.value = mutableState.value.copy(
+                        purchaseOrderDetail = detail,
+                        purchaseOrderReceiptHistoryHasMore = detail.receiptHistory.size >= 100,
+                        purchaseOrderReceiptHistoryNextReceivedAt = oldest?.receivedAt,
+                        purchaseOrderReceiptHistoryNextReceiptId = oldest?.id,
+                        error = null
+                    )
                 }
             } catch (cancelled: CancellationException) {
                 throw cancelled
             } catch (failure: Exception) {
                 if (request == purchaseOrderDetailRequestSequence) {
                     mutableState.value = mutableState.value.copy(error = failure.message ?: "PO detail লোড হয়নি।")
+                }
+            }
+        }
+    }
+
+    fun loadMorePurchaseOrderReceiptHistory() {
+        val current = mutableState.value
+        val purchaseOrder = current.purchaseOrderDetail ?: return
+        val beforeAt = current.purchaseOrderReceiptHistoryNextReceivedAt ?: return
+        val beforeId = current.purchaseOrderReceiptHistoryNextReceiptId ?: return
+        if (current.purchaseOrderReceiptHistoryLoading || !current.purchaseOrderReceiptHistoryHasMore) return
+        val request = ++purchaseOrderReceiptHistoryRequestSequence
+        mutableState.value = current.copy(purchaseOrderReceiptHistoryLoading = true, error = null)
+        scope.launch {
+            try {
+                val page = repository.fetchPurchaseOrderReceiptHistoryPage(
+                    purchaseOrder.id, beforeAt, beforeId, limit = 30
+                )
+                val active = mutableState.value
+                if (request == purchaseOrderReceiptHistoryRequestSequence &&
+                    active.purchaseOrderDetail?.id == purchaseOrder.id) {
+                    val merged = (active.purchaseOrderDetail.receiptHistory + page.receipts)
+                        .distinctBy { it.id }
+                        .sortedWith(compareByDescending<OwnPurchaseOrderReceiptHistory> { it.receivedAt }
+                            .thenByDescending { it.id })
+                    mutableState.value = active.copy(
+                        purchaseOrderDetail = active.purchaseOrderDetail.copy(receiptHistory = merged),
+                        purchaseOrderReceiptHistoryLoading = false,
+                        purchaseOrderReceiptHistoryHasMore = page.hasMore,
+                        purchaseOrderReceiptHistoryNextReceivedAt = page.nextReceivedAt,
+                        purchaseOrderReceiptHistoryNextReceiptId = page.nextReceiptId
+                    )
+                }
+            } catch (cancelled: CancellationException) {
+                if (request == purchaseOrderReceiptHistoryRequestSequence) {
+                    mutableState.value = mutableState.value.copy(purchaseOrderReceiptHistoryLoading = false)
+                }
+                throw cancelled
+            } catch (failure: Exception) {
+                if (request == purchaseOrderReceiptHistoryRequestSequence &&
+                    mutableState.value.purchaseOrderDetail?.id == purchaseOrder.id) {
+                    mutableState.value = mutableState.value.copy(
+                        purchaseOrderReceiptHistoryLoading = false,
+                        error = failure.message ?: "পুরোনো GRN history লোড হয়নি।"
+                    )
                 }
             }
         }
