@@ -483,12 +483,51 @@ data class OwnOrderDeliveryAttempt(
     val evidenceAttachmentId: String = ""
 )
 
+data class OwnCourierClaimEvidence(
+    val attachmentId: String,
+    val fileName: String,
+    val mimeType: String,
+    val byteSize: Long,
+    val sha256: String,
+    val uploadedAt: String
+)
+
+data class OwnCourierClaimEvent(
+    val eventId: String,
+    val eventType: String,
+    val reason: String,
+    val actorId: String,
+    val createdAt: String
+)
+
+data class OwnCourierClaim(
+    val id: String,
+    val claimCode: String,
+    val orderId: String,
+    val shipmentId: String,
+    val courierId: String,
+    val claimType: String,
+    val status: String,
+    val requestedAmount: BigDecimal,
+    val approvedAmount: BigDecimal?,
+    val recoveredAmount: BigDecimal,
+    val currencyCode: String,
+    val reason: String,
+    val decisionNote: String,
+    val version: Long,
+    val submittedAt: String,
+    val updatedAt: String,
+    val evidence: List<OwnCourierClaimEvidence>,
+    val events: List<OwnCourierClaimEvent>
+)
+
 data class OwnOrderShipmentSnapshot(
     val orderId: String,
     val shipment: OwnOrderShipment?,
     val events: List<OwnOrderShipmentEvent>,
     val attempts: List<OwnOrderDeliveryAttempt>,
-    val trackingEvents: List<OwnOrderShipmentTrackingEvent> = emptyList()
+    val trackingEvents: List<OwnOrderShipmentTrackingEvent> = emptyList(),
+    val courierClaims: List<OwnCourierClaim> = emptyList()
 )
 
 data class OwnOrderShipmentDraft(
@@ -726,6 +765,27 @@ interface OwnOrderRepository {
         eventLocation: String, description: String
     ): OwnOrderShipmentSnapshot {
         throw UnsupportedOperationException("Own shipment tracking event recording is unavailable")
+    }
+
+    suspend fun createOwnCourierClaim(
+        orderId: String, shipmentId: String, claimType: String, requestedAmount: BigDecimal,
+        currencyCode: String, reason: String, evidenceAttachmentIds: List<String>
+    ): OwnOrderShipmentSnapshot {
+        throw UnsupportedOperationException("Own courier claim submission is unavailable")
+    }
+
+    suspend fun transitionOwnCourierClaim(
+        orderId: String, claimId: String, expectedVersion: Long, targetStatus: String,
+        approvedAmount: BigDecimal?, decisionNote: String
+    ): OwnOrderShipmentSnapshot {
+        throw UnsupportedOperationException("Own courier claim decision is unavailable")
+    }
+
+    suspend fun recordOwnCourierClaimRecovery(
+        orderId: String, claimId: String, expectedVersion: Long, recoveredAmount: BigDecimal,
+        reference: String, reason: String
+    ): OwnOrderShipmentSnapshot {
+        throw UnsupportedOperationException("Own courier claim recovery is unavailable")
     }
 
     suspend fun fetchOrderCancellation(orderId: String): OwnOrderCancellationSnapshot {
