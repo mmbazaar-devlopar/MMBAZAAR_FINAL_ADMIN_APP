@@ -11,6 +11,7 @@ create table if not exists own_business.knowledge_articles (
  tags text[] not null default '{}',
  status text not null default 'draft' check(status in ('draft','in_review','rejected','published','archived')),
  version bigint not null default 1 check(version>0),
+ content_version bigint not null default 1 check(content_version>0),
  published_version bigint,
  created_by uuid not null references auth.users(id) on delete restrict,
  updated_by uuid not null references auth.users(id) on delete restrict,
@@ -19,7 +20,7 @@ create table if not exists own_business.knowledge_articles (
  updated_at timestamptz not null default now(),
  published_at timestamptz,
  archived_at timestamptz,
- check(published_version is null or published_version<=version)
+ check(published_version is null or published_version<=content_version)
 );
 create index if not exists own_knowledge_article_search_idx
  on own_business.knowledge_articles(article_type,audience,locale,status,updated_at desc,id);
@@ -102,7 +103,8 @@ declare
 begin
  if not private.can_manage_orders() then raise exception 'Own knowledge base permission required' using errcode='42501'; end if;
  v_tags:=coalesce(p_tags,'{}'::text[]);
- if p_request_id is null or p_article_type not in ('faq','sop')
+ if p_request_id is null or (p_article_id is not null and p_expected_version is null)
+   or p_article_type not in ('faq','sop')
    or p_audience not in ('internal','customer_faq') or p_locale not in ('bn','en')
    or length(btrim(coalesce(p_category,''))) not between 2 and 80
    or length(btrim(coalesce(p_title,''))) not between 4 and 160
@@ -130,21 +132,21 @@ begin
    if p_expected_version is not null then raise exception 'New article cannot have an expected version' using errcode='22023'; end if;
    insert into own_business.knowledge_articles(
      id,article_type,audience,locale,category,title,summary,body_markdown,tags,
-     status,version,created_by,updated_by
+     status,version,content_version,created_by,updated_by
    ) values(v_id,p_article_type,p_audience,p_locale,btrim(p_category),btrim(p_title),
-     btrim(coalesce(p_summary,'')),btrim(p_body_markdown),v_tags,'draft',1,auth.uid(),auth.uid());
+     btrim(coalesce(p_summary,'')),btrim(p_body_markdown),v_tags,'draft',1,1,auth.uid(),auth.uid());
    v_version:=1; v_status:='draft';
  else
    select * into v_row from own_business.knowledge_articles where id=p_article_id for update;
    if not found or v_row.version<>p_expected_version or v_row.status in ('in_review','archived') then
      raise exception 'Knowledge article is stale or locked for review' using errcode='40001';
    end if;
-   v_version:=v_row.version+1;
+   v_version:=v_row.content_version+1;
    v_status:='draft';
    update own_business.knowledge_articles set
      article_type=p_article_type,audience=p_audience,locale=p_locale,category=btrim(p_category),
      title=btrim(p_title),summary=btrim(coalesce(p_summary,'')),body_markdown=btrim(p_body_markdown),
-     tags=v_tags,status='draft',version=v_version,updated_by=auth.uid(),updated_at=now(),
+     tags=v_tags,status='draft',version=version+1,content_version=v_version,updated_by=auth.uid(),updated_at=now(),
      archived_at=null
    where id=p_article_id;
  end if;
@@ -199,7 +201,7 @@ begin
   else raise exception 'Unknown knowledge article action' using errcode='22023';
  end case;
  update own_business.knowledge_articles set status=v_next,version=version+1,updated_by=auth.uid(),updated_at=now(),
-   published_version=case when v_action='publish' then version else published_version end,
+   published_version=case when v_action='publish' then content_version else published_version end,
    published_by=case when v_action='publish' then auth.uid() else published_by end,
    published_at=case when v_action='publish' then now() else published_at end,
    archived_at=case when v_action='archive' then now() when v_action='restore' then null else archived_at end
@@ -244,7 +246,7 @@ begin
  select coalesce(jsonb_agg(jsonb_build_object(
    'id',q.id,'article_type',q.display_article_type,'audience',q.display_audience,'locale',q.display_locale,
    'category',q.display_category,'title',q.display_title,'summary',q.display_summary,'body_excerpt',left(q.display_body_markdown,360),
-   'tags',to_jsonb(q.display_tags),'status',q.display_status,'version',q.display_version,'published_version',q.published_version,
+   'tags',to_jsonb(q.display_tags),'status',q.display_status,'version',q.display_version,'record_version',q.version,'content_version',q.content_version,'published_version',q.published_version,
    'created_by',q.created_by,'updated_by',q.updated_by,'published_by',q.published_by,
    'created_at',q.created_at,'updated_at',q.updated_at,'published_at',q.published_at,
    'revision_count',(select count(*)::integer from own_business.knowledge_article_versions v where v.article_id=q.id)
@@ -261,7 +263,7 @@ begin
      case when p_status='published' and pv.id is not null then pv.category else a.category end as display_category,
      case when p_status='published' and pv.id is not null then pv.tags else a.tags end as display_tags,
      case when p_status='published' then 'published' else a.status end as display_status,
-     case when p_status='published' and pv.id is not null then pv.version_no else a.version end as display_version
+     case when p_status='published' and pv.id is not null then pv.version_no else a.content_version end as display_version
    from own_business.knowledge_articles a
    left join own_business.knowledge_article_versions pv on pv.article_id=a.id and pv.version_no=a.published_version
    where (p_article_type='all' or (case when p_status='published' and pv.id is not null then pv.article_type else a.article_type end)=p_article_type)
