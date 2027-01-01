@@ -2423,4 +2423,6 @@ Actor: %4$s</string>
     <string name="own_procurement_ui_awarded_audit_reason">Quotation awarded after procurement review.</string>
     <string name="own_statement_ui_escalate_dispute">Escalate dispute for Finance review</string>
     <string name="own_order_detail_label_ordered_picked">Ordered %1$d • Picked %2$d</string>
+    <string name="own_procurement_ui_po_receipt_history_load_more">Load older goods receipts</string>
+    <string name="own_procurement_ui_po_receipt_history_loading_more">Loading older goods receipts…</string>
 </resources>
