@@ -7032,3 +7032,30 @@ Build/test/compile/lint/audit/check/verification/runtime execution নিষি�
 - **UI/action traceability:** Own Business → Procurement → Vendor list → Archive / Reactivate. Both actions require a reason and are routed through the authenticated repository RPC; the server remains authoritative.
 - **Known limitations:** Migration is written but not applied. No build, compile, test, lint, audit, check, verification, migration execution, database query, CI/workflow or runtime operation was performed, as required by PROJECT_GUIDE.md CODE ONLY policy. Status remains CODE_WRITTEN_NOT_TESTED.
 - **Next single task:** Inspect the Own Procurement vendor read model and RFQ vendor-selection flow for stale archived/on-hold vendor eligibility; add server-side lifecycle revalidation to RFQ creation and ensure archived vendors remain visible only for historical records/reactivation, not new sourcing.
+
+
+## 234. Own Procurement RFQ vendor lifecycle revalidation
+
+- **Updated at:** 2027-01-01 09:17 +06:00 (Asia/Dhaka)
+- **Status:** CODE_WRITTEN_NOT_TESTED
+- **Phase/Epic:** Phase B — Own Business only / Procurement / RFQ Vendor Eligibility.
+- **Source-backed gap:** The vendor register intentionally includes archived vendors so staff can inspect historical references and reactivate the same vendor identity. The RFQ picker previously used the entire register, which exposed archived and on-hold vendors as selectable choices. The RFQ creation RPC checked active status, but did not lock vendor rows while making the decision, leaving a lifecycle race with concurrent archive/reactivation.
+- **Implemented in this batch:**
+  - Restricted the RFQ vendor picker to status=active; archived and on-hold vendors remain in the vendor register for historical context and lifecycle management but are not offered for new sourcing.
+  - Added controller-side stale-state and duplicate-selection guards before submitting an RFQ.
+  - Replaced the private RFQ creation function with a compatible implementation that validates the selected vendor array, locks selected vendor rows in deterministic UUID order, and rechecks that every vendor is still active before inserting the RFQ and invitations.
+  - Because archive/reactivation uses the same vendor row lock, the RFQ eligibility decision is serialized against lifecycle transitions. Historical RFQs, quotations, purchase orders, invoices and payable references remain untouched.
+  - Preserved the existing public RPC signature, authenticated permission check, approved-requisition requirement, 1–30 vendor bound and procurement audit event.
+- **Changed files:**
+  - supabase/migrations/20270101230000_own_procurement_rfq_vendor_lifecycle_revalidation.sql
+  - app/src/main/java/com/mmbazaar/admin/feature/ownbusiness/purchases/presentation/OwnProcurementView.kt
+  - app/src/main/java/com/mmbazaar/admin/feature/ownbusiness/purchases/presentation/OwnProcurementController.kt
+  - docs/AGENT_PROGRESS_AND_HANDOFF_BN.md
+- **Commit SHAs:**
+  - SQL migration: 500120d5d463aee7ef9add20ff92afd1771bdbaa
+  - RFQ picker: cd68bafdbc4fd6d2f3e433a109502511dcbfeae5
+  - Controller guard: a70f5f1042717a550ab31f4b447e96f228ad4d66
+  - Handoff update: recorded by this documentation commit.
+- **UI/action traceability:** Own Business → Procurement → approved requisition → Create RFQ → active-vendor multi-select. Inactive vendors are excluded from the sourcing action; server-side lifecycle and permission checks remain authoritative.
+- **Known limitations:** Migration is written but not applied. No build, compile, test, lint, audit, check, verification, migration execution, database query, CI/workflow or runtime operation was performed, as required by PROJECT_GUIDE.md CODE ONLY policy. Status remains CODE_WRITTEN_NOT_TESTED. The controller's vendor list is a fast client-side guard only; the locked server-side RPC is the final concurrency boundary.
+- **Next single task:** Inspect the vendor quotation submission path for a vendor that was invited while active but subsequently archived or placed on hold; prevent new quotation submission from an ineligible vendor while preserving already-recorded quotation and historical RFQ detail.
