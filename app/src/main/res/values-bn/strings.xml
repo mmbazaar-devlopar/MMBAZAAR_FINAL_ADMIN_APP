@@ -2628,4 +2628,11 @@ SLA: %5$s • Escalation L%6$d • সংস্করণ %7$d
     <string name="own_inventory_adjustment_bin_notice">Bin নির্বাচন আবশ্যক। Positive adjustment নতুন stock ওই Bin-এ allocate করবে; negative adjustment ওই Bin থেকে stock কমাবে।</string>
     <string name="own_inventory_adjustment_bin_required">Adjustment সংরক্ষণের আগে সক্রিয় Bin নির্বাচন করুন।</string>
     <string name="own_inventory_adjustment_reason_invalid">৩–৫০০ অক্ষরের কারণ লিখুন।</string>
+    <string name="own_procurement_ui_grn_destination_snapshot">PO destination: %1$s • %2$s</string>
+    <string name="own_procurement_ui_grn_destination_no_snapshot">এই পুরোনো PO-তে recorded delivery warehouse snapshot নেই। Accepted stock পোস্ট করা যাবে না; সম্পূর্ণ rejection করা যাবে।</string>
+    <string name="own_procurement_ui_grn_destination_notice">GRN-এর accepted quantity অবশ্যই source Purchase Order-এ সংরক্ষিত warehouse-এর সক্রিয় Bin-এ দিতে হবে। শুধু rejection হলে Bin নির্বাচন দরকার নেই।</string>
+    <string name="own_procurement_ui_grn_destination_select">Receiving Bin নির্বাচন করুন (stock গ্রহণ করলে আবশ্যক)</string>
+    <string name="own_procurement_ui_grn_destination_title">PO destination Bin নির্বাচন</string>
+    <string name="own_procurement_ui_grn_destination_no_active_bins">Purchase Order-এর destination warehouse-এ কোনো সক্রিয় Bin নেই। Stock গ্রহণের আগে Bin তৈরি বা পুনরায় সক্রিয় করুন।</string>
+    <string name="own_procurement_ui_grn_destination_required">Purchase Order-এর destination warehouse-এর সক্রিয় Bin নির্বাচন করুন।</string>
 </resources>
