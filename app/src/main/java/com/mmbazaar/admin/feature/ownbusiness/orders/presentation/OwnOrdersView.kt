@@ -507,7 +507,7 @@ class OwnOrdersView(
                 "confirmed" -> listOf("processing", "cancelled")
                 "processing" -> listOf("packed", "cancelled")
                 "packed" -> listOf("dispatched", "cancelled")
-                "dispatched" -> listOf("delivered")
+                "dispatched", "partially_delivered" -> emptyList()
                 else -> emptyList()
             }
             nextStatuses.forEach { next ->
@@ -800,7 +800,9 @@ class OwnOrdersView(
         "processing" -> context.getString(R.string.own_orders_ui_status_processing)
         "packed" -> context.getString(R.string.own_orders_ui_status_packed)
         "dispatched" -> context.getString(R.string.own_orders_ui_status_dispatched)
+        "partially_delivered" -> context.getString(R.string.own_orders_ui_status_partially_delivered)
         "delivered" -> context.getString(R.string.own_orders_ui_status_delivered)
+        "returned_to_origin" -> context.getString(R.string.own_orders_ui_status_returned_to_origin)
         "cancelled" -> context.getString(R.string.own_orders_ui_status_cancelled)
         else -> value.replace('_', ' ').replaceFirstChar { it.uppercase() }
     }
