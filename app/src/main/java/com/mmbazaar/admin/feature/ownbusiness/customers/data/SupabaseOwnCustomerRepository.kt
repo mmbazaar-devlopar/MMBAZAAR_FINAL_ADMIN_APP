@@ -182,7 +182,10 @@ class SupabaseOwnCustomerRepository(
                 add(OwnSupportTicketMessage(
                     message.optString("id"), message.optString("visibility"),
                     message.optString("body"), message.optString("delivery_status"),
-                    message.optString("created_at")
+                    message.optString("created_at"), message.optString("channel").takeIf { it != "null" }.orEmpty(),
+                    message.optString("outbox_id").takeIf { it != "null" }.orEmpty(),
+                    message.optInt("attempts"), message.optString("last_error_code"),
+                    message.optString("next_attempt_at").takeIf { it != "null" }.orEmpty()
                 ))
             }
         }
@@ -344,6 +347,42 @@ class SupabaseOwnCustomerRepository(
     override suspend fun escalateSupportTicket(id: String, reason: String) {
         rpc("/rest/v1/rpc/admin_escalate_own_support_ticket",
             JSONObject().put("p_ticket_id", id).put("p_reason", reason.trim()))
+    }
+
+    override suspend fun addSupportTicketMessage(
+        ticketId: String, visibility: String, body: String, templateId: String?, channel: String
+    ): String = scalar("/rest/v1/rpc/admin_add_own_support_ticket_message_v2", JSONObject()
+        .put("p_request_id", java.util.UUID.randomUUID().toString())
+        .put("p_ticket_id", ticketId).put("p_visibility", visibility)
+        .put("p_body", body.trim())
+        .put("p_template_id", templateId?.takeIf(String::isNotBlank) ?: JSONObject.NULL)
+        .put("p_channel", channel))
+
+    override suspend fun fetchSupportNotificationQueue(status: String): List<OwnSupportNotificationQueueItem> {
+        val payload = JSONObject(rpc("/rest/v1/rpc/admin_list_own_support_notification_queue",
+            JSONObject().put("p_status", status).put("p_limit", 100)))
+        val rows = payload.optJSONArray("items") ?: JSONArray()
+        return buildList {
+            for (index in 0 until rows.length()) {
+                val row = rows.optJSONObject(index) ?: continue
+                val id = row.optString("outbox_id").trim()
+                if (id.isBlank()) continue
+                add(OwnSupportNotificationQueueItem(
+                    outboxId = id, ticketId = row.optString("ticket_id"),
+                    messageId = row.optString("message_id"), channel = row.optString("channel"),
+                    status = row.optString("status"), attempts = row.optInt("attempts"),
+                    maxAttempts = row.optInt("max_attempts"), nextAttemptAt = row.optString("next_attempt_at"),
+                    providerReference = row.optString("provider_reference"),
+                    lastErrorCode = row.optString("last_error_code"), createdAt = row.optString("created_at"),
+                    ticketNumber = row.optString("ticket_number"), customerKey = row.optString("customer_key")
+                ))
+            }
+        }
+    }
+
+    override suspend fun retrySupportNotification(outboxId: String, reason: String) {
+        rpc("/rest/v1/rpc/admin_retry_own_support_notification", JSONObject()
+            .put("p_outbox_id", outboxId).put("p_reason", reason.trim()))
     }
 
     override suspend fun addSupportTicketMessage(
