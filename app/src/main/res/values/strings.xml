@@ -2634,4 +2634,8 @@ Actor: %4$s</string>
     <string name="own_procurement_ui_grn_destination_title">Select PO destination Bin</string>
     <string name="own_procurement_ui_grn_destination_no_active_bins">No active Bin exists in the Purchase Order destination warehouse. Create/reactivate a Bin before accepting stock.</string>
     <string name="own_procurement_ui_grn_destination_required">Select an active Bin inside the Purchase Order destination warehouse.</string>
+    <string name="own_order_detail_bin_required">Select an active Bin for every product before consuming reserved stock.</string>
+    <string name="own_order_detail_bin_consume_notice">Each product's full reserved quantity must be released from an explicitly selected active Bin. This operation deducts aggregate stock and writes the bin ledger atomically.</string>
+    <string name="own_order_detail_bin_product_quantity">%1$s • reserved quantity: %2$d</string>
+    <string name="own_order_detail_bin_select">Select source Bin</string>
 </resources>
