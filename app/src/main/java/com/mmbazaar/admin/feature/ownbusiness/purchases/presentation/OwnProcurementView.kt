@@ -206,6 +206,25 @@ class OwnProcurementView(
             rfq.items.forEach { line ->
                 panel.addView(label(context.getString(R.string.own_procurement_ui_quotation_approved_line, line.productTitle, line.approvedQuantity), 12f, MUTED))
             }
+            if (rfq.quotationAwardContexts.isNotEmpty()) {
+                panel.addView(label(context.getString(R.string.own_procurement_ui_award_rejection_context), 13f, INK, true), spaced())
+                rfq.quotationAwardContexts.forEach { contextRow ->
+                    val reasonLabel = when (contextRow.rejectionReason) {
+                        "vendor_ineligible_at_award" -> context.getString(R.string.own_procurement_ui_vendor_ineligible_at_award)
+                        "commercially_not_selected" -> context.getString(R.string.own_procurement_ui_commercially_not_selected)
+                        else -> context.getString(R.string.own_procurement_ui_award_reason_unknown)
+                    }
+                    panel.addView(label(
+                        context.getString(
+                            R.string.own_procurement_ui_award_rejection_row,
+                            contextRow.vendorStatusAtAward.ifBlank { context.getString(R.string.own_procurement_ui_status_unknown) },
+                            reasonLabel,
+                            contextRow.quotationId
+                        ),
+                        12f, MUTED
+                    ), spaced())
+                }
+            }
             if (rfq.status == "open") {
                 panel.addView(button(context.getString(R.string.own_procurement_ui_vendor_quotation_record)) { showQuotationDialog(rfq) }, spaced())
             }
