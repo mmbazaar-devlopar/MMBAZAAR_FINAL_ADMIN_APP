@@ -5,6 +5,7 @@ import com.mmbazaar.admin.feature.ownbusiness.marketing.domain.OwnOfferPolicyDra
 import com.mmbazaar.admin.feature.ownbusiness.marketing.domain.OwnCouponPreview
 import com.mmbazaar.admin.feature.ownbusiness.marketing.domain.OwnCouponPreviewLine
 import com.mmbazaar.admin.feature.ownbusiness.marketing.domain.OwnOfferPolicyRepository
+import com.mmbazaar.admin.integration.ownbusiness.cost.OwnCouponMarginEstimator
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -31,7 +32,8 @@ data class OwnOfferPolicyState(
 class OwnOfferPolicyController(
     private val repository: OwnOfferPolicyRepository,
     private val scope: CoroutineScope,
-    canApprove: Boolean
+    canApprove: Boolean,
+    private val marginEstimator: OwnCouponMarginEstimator
 ) {
     private val mutable = MutableStateFlow(OwnOfferPolicyState(canApprove = canApprove))
     val state: StateFlow<OwnOfferPolicyState> = mutable.asStateFlow()
@@ -136,7 +138,8 @@ class OwnOfferPolicyController(
         mutable.value = mutable.value.copy(previewLoading = true, couponPreview = null, error = null, notice = null)
         scope.launch {
             try {
-                val result = repository.previewCoupon(code, channel, items)
+                val quote = repository.previewCoupon(code, channel, items)
+                val result = marginEstimator.enrich(quote, items)
                 mutable.value = mutable.value.copy(previewLoading = false, couponPreview = result)
             } catch (cancelled: CancellationException) {
                 mutable.value = mutable.value.copy(previewLoading = false)
