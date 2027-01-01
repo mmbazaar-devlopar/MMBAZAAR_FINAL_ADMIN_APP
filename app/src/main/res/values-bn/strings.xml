@@ -2432,7 +2432,7 @@ SLA: %5$s • Escalation L%6$d • সংস্করণ %7$d
 
     <string name="own_procurement_ui_grn_detail_loading">Goods Receipt ও Inventory evidence লোড হচ্ছে…</string>
     <string name="own_procurement_ui_grn_inventory_provenance_title">ইনভেন্টরি লেজার সূত্র</string>
-    <string name="own_procurement_ui_grn_inventory_summary">মোট লাইন %1$d • Accepted লাইন %2$d • পোস্টকৃত লাইন %3$d • লিংক নেই %4$d • পরিমাণে অমিল %5$d • Posting প্রত্যাশিত নয় %6$d • Accepted পরিমাণ %7$d • পোস্টকৃত পরিমাণ %8$d</string>
+    <string name="own_procurement_ui_grn_inventory_summary">মোট লাইন %1$d • Accepted লাইন %2$d • পোস্টকৃত লাইন %3$d • লিংক নেই %4$d • পরিমাণে অমিল %5$d • Posting প্রত্যাশিত নয় %6$d • Accepted পরিমাণ %7$d • পোস্টকৃত পরিমাণ %8$d • Bin allocation নেই %9$d • Bin পরিমাণে অমিল %10$d • Bin-এ বরাদ্দ %11$d</string>
     <string name="own_procurement_ui_grn_inventory_posted">লেজার এন্ট্রি %1$s • পোস্টকৃত পরিমাণ %2$d • একক খরচ ৳ %3$s • মোট ৳ %4$s</string>
     <string name="own_procurement_ui_grn_inventory_missing">Accepted quantity আছে, কিন্তু সংযুক্ত Inventory Ledger entry পাওয়া যায়নি। Reconciliation প্রয়োজন।</string>
     <string name="own_procurement_ui_grn_inventory_no_accepted_quantity">কোনো accepted quantity নেই; তাই Inventory posting প্রত্যাশিত নয়।</string>
@@ -2647,4 +2647,6 @@ SLA: %5$s • Escalation L%6$d • সংস্করণ %7$d
     <string name="own_order_detail_recovery_bin_label">Destination Bin</string>
     <string name="own_inventory_reconciliation_bin_summary">Bin allocation overage: %1$dটি পণ্য • %2$d ইউনিট</string>
     <string name="own_inventory_reconciliation_bin_detail">Bin-এ বরাদ্দ: %1$d • Aggregate stock: %2$d • অতিরিক্ত বরাদ্দ: %3$d</string>
+    <string name="own_procurement_ui_grn_destination_bin">Destination Bin: %1$s • %2$s • Warehouse: %3$s • %4$s</string>
+    <string name="own_procurement_ui_grn_bin_missing">Accepted quantity-এর কোনো recorded Bin allocation নেই। Manual reconciliation প্রয়োজন।</string>
 </resources>
