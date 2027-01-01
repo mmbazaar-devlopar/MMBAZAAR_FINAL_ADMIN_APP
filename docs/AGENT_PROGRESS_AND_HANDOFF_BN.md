@@ -7083,3 +7083,28 @@ Build/test/compile/lint/audit/check/verification/runtime execution নিষি�
 - **UI/action traceability:** Own Business → Procurement → RFQ detail → Record Quotation. Existing action and typed repository contract are preserved; the server-side RPC is the final lifecycle and authorization boundary.
 - **Known limitations:** Migration is written but not applied. No build, compile, test, lint, audit, check, verification, migration execution, database query, CI/workflow or runtime operation was performed, as required by PROJECT_GUIDE.md CODE ONLY policy. Status remains CODE_WRITTEN_NOT_TESTED.
 - **Next single task:** Inspect the quotation award path for a vendor lifecycle change after quotation submission; ensure awarding an existing quotation cannot issue a new purchase order to a vendor that is no longer active, while preserving the quotation and RFQ history and avoiding any change to already-issued purchase orders.
+
+
+## 236. Own Procurement quotation award vendor lifecycle revalidation
+
+- **Updated at:** 2027-01-01 09:25 +06:00 (Asia/Dhaka)
+- **Status:** CODE_WRITTEN_NOT_TESTED
+- **Phase/Epic:** Phase B — Own Business only / Procurement / Quotation Award Eligibility.
+- **Blueprint alignment:** Own Procurement vendor lifecycle; purchase-order issuance; immutable quotation and RFQ history; server-side authorization; audited procurement transitions.
+- **Source-backed gap:** The quotation award RPC locked the submitted quotation and RFQ, then issued a purchase order through the existing PO function. The PO function checked that the vendor was active but did not lock the vendor row. A vendor could therefore be archived or placed on hold between the status read and purchase-order issuance, and award did not explicitly serialize eligibility with the vendor lifecycle transition.
+- **Implemented in this batch:**
+  - Replaced the private quotation-award function while preserving its public RPC signature and Android repository contract.
+  - Locks the RFQ first, matching quotation submission's RFQ → vendor lock order, then locks the submitted quotation and vendor row.
+  - Revalidates that the vendor remains active at award time. Archive/reactivation uses the same vendor row lock, serializing lifecycle changes against the award decision.
+  - Keeps the existing approved-requisition-to-PO flow, quotation item/cost snapshots, accepted/rejected quotation transitions, RFQ awarded transition and audit history.
+  - Adds vendor ID and the observed vendor lifecycle status to the award audit details.
+  - Prevents new PO issuance for an archived/on-hold vendor while preserving the submitted quotation and open RFQ for later review/reactivation. Existing purchase orders and historical records are not changed.
+- **Changed files:**
+  - `supabase/migrations/20270101250000_own_procurement_quotation_award_vendor_lifecycle_revalidation.sql`
+  - `docs/AGENT_PROGRESS_AND_HANDOFF_BN.md`
+- **Commit SHAs:**
+  - SQL migration: `930d51eb4071b850fe9d13c6ff6790c5ea5a4013`
+  - Progress handoff: recorded by this documentation update.
+- **UI/action traceability:** Own Business → Procurement → RFQ detail → Compare Quotations → Award Quotation. Existing Android action and typed RPC contract are preserved; the server-side award function is the final lifecycle and authorization boundary.
+- **Known limitations:** Migration is written but not applied. No build, compile, test, lint, audit, check, verification, migration execution, database query, CI/workflow or runtime operation was performed, as required by PROJECT_GUIDE.md CODE ONLY policy. Status remains CODE_WRITTEN_NOT_TESTED.
+- **Next single task:** Inspect quotation award's rejection handling for other submitted quotations from vendors that became archived/on-hold; preserve those quotation records and their vendor eligibility context instead of silently treating the vendor lifecycle transition as a normal commercial rejection.
