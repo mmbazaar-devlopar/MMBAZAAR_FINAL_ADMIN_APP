@@ -447,7 +447,13 @@ data class OwnOrderShipment(
     val courierId: String = "",
     val courierCoverageId: String = "",
     val courierSnapshot: String = "",
-    val courierCoverageSnapshot: String = ""
+    val courierCoverageSnapshot: String = "",
+    val quotedDeliveryFee: BigDecimal? = null,
+    val quotedRemoteAreaSurcharge: BigDecimal? = null,
+    val quotedDeliveryTotal: BigDecimal? = null,
+    val customerConsentChannel: String = "",
+    val customerConsentReference: String = "",
+    val customerConsentedAt: String = ""
 )
 
 data class OwnOrderShipmentEvent(
@@ -538,7 +544,9 @@ data class OwnOrderShipmentDraft(
     val trackingUrl: String,
     val dispatchNote: String,
     val courierId: String? = null,
-    val courierCoverageId: String? = null
+    val courierCoverageId: String? = null,
+    val customerConsentChannel: String = "",
+    val customerConsentReference: String = ""
 )
 
 data class OwnOrderFulfilmentItem(
