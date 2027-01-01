@@ -348,7 +348,7 @@ begin
     from customer_orders
   ), points as (
     select id,created_at,qualification,basis_amount,eligible,
-      case when eligible then least(floor(basis_amount*v_rate)::bigint,v_cap::bigint) else 0::bigint end as points
+      case when eligible then least(floor(basis_amount*v_rate),v_cap::numeric)::bigint else 0::bigint end as points
     from valued
   )
   select count(*) filter(where eligible)::integer,
