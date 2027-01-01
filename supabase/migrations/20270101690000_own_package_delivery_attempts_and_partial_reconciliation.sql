@@ -7,6 +7,13 @@ alter table own_business.order_lifecycle
    'delivered','returned_to_origin','cancelled'
  ));
 alter table own_business.order_lifecycle_events
+ drop constraint if exists order_lifecycle_events_from_status_check;
+alter table own_business.order_lifecycle_events
+ add constraint order_lifecycle_events_from_status_check check(from_status is null or from_status in (
+   'pending','confirmed','processing','packed','dispatched','partially_delivered',
+   'delivered','returned_to_origin','cancelled'
+ ));
+alter table own_business.order_lifecycle_events
  drop constraint if exists order_lifecycle_events_to_status_check;
 alter table own_business.order_lifecycle_events
  add constraint order_lifecycle_events_to_status_check check(to_status in (
