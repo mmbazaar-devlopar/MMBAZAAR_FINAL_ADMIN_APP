@@ -8490,3 +8490,45 @@ Build/test/compile/lint/audit/check/verification/runtime execution নিষি�
 - **Known limitations:** The recovered amount is a confirmed receipt amount only; it does not post a finance journal or trigger an external payout. Claim assessment policy and acceptable evidence standards remain management-owned; the implementation does not infer liability from tracking events or automatically decide a claim.
 - **Blockers / approvals:** None for claim intake and recovery tracking. No build, compile, test, lint, audit, check, verification, migration execution, database query, CI/workflow, APK build or runtime operation was performed.
 - **Next single task:** Implement an Own courier performance scorecard and service-selection report from recorded shipment, tracking, delivery-attempt, RTO, COD settlement and claim data. Display sample counts and data coverage; do not invent missing provider SLA outcomes or present incomplete records as measured performance.
+
+
+## 277. Own courier performance scorecard
+
+- **Updated at:** 2027-01-01 (Asia/Dhaka)
+- **Status:** CODE_WRITTEN_NOT_TESTED
+- **Phase/Epic:** Phase B — Own Business only / Delivery & Courier / Courier performance and service selection reporting.
+- **Blueprint alignment:** Implements Master Blueprint §13.24–§13.25. Metrics use only recorded shipment, delivery attempt, tracking, claim and settlement data; sample counts and missing evidence are explicit.
+- **Implemented:**
+  - Added read-only all-time Own courier performance RPC with per-courier and per-coverage breakdown.
+  - Added shipment totals, dispatched/delivered/RTO counts and delivery-success ratio based on terminal shipments only.
+  - Added average dispatch-to-delivery hours using rows with both timestamps, failed delivery-attempt counts and tracking-event counts.
+  - Added SLA-on-time rate only for delivered shipments with saved maximum SLA and both dispatch/delivery timestamps; added explicit missing-SLA and missing-timestamp counts.
+  - Added claim count and finance-only approved/recovered claim amounts.
+  - Added finance-only COD settlement count, contractual COD fee variance and remittance variance. These fields are omitted for viewers without finance permission.
+  - Added Kotlin performance models, Supabase RPC mapping, controller loading/error state and a scorecard section within Own Courier Directory.
+  - Added bilingual performance labels and documented metric definitions/permission masking in the Master Blueprint.
+- **Changed files:**
+  - `supabase/migrations/20270101620000_own_courier_performance_scorecard.sql`
+  - `app/src/main/java/com/mmbazaar/admin/feature/ownbusiness/delivery/domain/OwnCourier.kt`
+  - `app/src/main/java/com/mmbazaar/admin/feature/ownbusiness/delivery/data/SupabaseOwnCourierRepository.kt`
+  - `app/src/main/java/com/mmbazaar/admin/feature/ownbusiness/delivery/presentation/OwnCourierController.kt`
+  - `app/src/main/java/com/mmbazaar/admin/feature/ownbusiness/delivery/presentation/OwnCourierView.kt`
+  - `app/src/main/java/com/mmbazaar/admin/OwnBusinessWorkspaceActivity.kt`
+  - `app/src/main/res/values/strings.xml`
+  - `app/src/main/res/values-bn/strings.xml`
+  - `docs/MM_BAZAAR_MASTER_BLUEPRINT_BN.md`
+  - `docs/AGENT_PROGRESS_AND_HANDOFF_BN.md`
+- **Commit SHAs:**
+  - Scorecard SQL/RPC: `a40cc6a3348f49f826323df5618e3ec17c0c9bbf`
+  - Performance domain: `9e4d06c624c7f6442ed4a5ae93d7048e8da6a21c`
+  - Performance repository: `86b027f292fbe73af491f711b8a7caf663cbb19f`
+  - Performance controller: `120f0334b76ed08d8cec2370932b6fee226789d0`
+  - Scorecard UI: `8d70a12801d3d8c4b245e2631ab4c4674fa87a30`
+  - Workspace action wiring: `6307f2c94e13e4dac9344abd30e425366584311d`
+  - English resources: `22c5d9520a996f034f71123d29a9f4016258a288`
+  - Bengali resources: `02346596fedbe3c0eb313eb2e1167b6cade47ff8`
+  - Master Blueprint: `b7278585f73a790db6c8832703f5e4bae0f4c4e9`
+  - Progress/handoff: recorded by this update.
+- **Known limitations:** Report is all-time and does not yet offer a selectable reporting window. It reports coverage shipment counts and recorded SLA outcomes, not external market benchmarks or inferred carrier serviceability. Delivery success and SLA rates are null when the relevant sample is zero.
+- **Blockers / approvals:** None for the read-only scorecard. No build, compile, test, lint, audit, check, verification, migration execution, database query, CI/workflow, APK build or runtime operation was performed.
+- **Next single task:** Implement destination-aware courier serviceability for Own order shipment preparation: normalize the order's recorded delivery district/area/postal information, filter active coverage records to explicit matches, and show the saved fee/surcharge/COD/SLA promise before selection. Never fall back to an unconfigured courier or infer remote-area surcharges.
