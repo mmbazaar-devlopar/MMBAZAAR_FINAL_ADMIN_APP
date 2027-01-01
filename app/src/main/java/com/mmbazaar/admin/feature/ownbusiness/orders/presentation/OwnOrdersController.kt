@@ -107,6 +107,7 @@ data class OwnOrdersState(
     val orderDetails: Map<String, OwnOrderDetail> = emptyMap(),
     val orderDetailErrors: Map<String, String> = emptyMap(),
     val attributionActionOrderId: String? = null,
+    val attributionActionResultOrderId: String? = null,
     val attributionActionMessage: String? = null,
     val attributionActionError: String? = null,
     val fulfilmentActionOrderId: String? = null,
@@ -296,6 +297,7 @@ class OwnOrdersController(
         if (orderId.isBlank() || mutableState.value.attributionActionOrderId != null) return
         mutableState.value = mutableState.value.copy(
             attributionActionOrderId = orderId,
+            attributionActionResultOrderId = orderId,
             attributionActionMessage = null,
             attributionActionError = null
         )
@@ -305,6 +307,7 @@ class OwnOrdersController(
                 val current = mutableState.value
                 mutableState.value = current.copy(
                     attributionActionOrderId = null,
+                    attributionActionResultOrderId = orderId,
                     attributionActionMessage = "Manual attribution touch recorded.",
                     attributionActionError = null
                 )
@@ -315,6 +318,7 @@ class OwnOrdersController(
             } catch (failure: Exception) {
                 mutableState.value = mutableState.value.copy(
                     attributionActionOrderId = null,
+                    attributionActionResultOrderId = orderId,
                     attributionActionError = failure.message ?: "Attribution touch could not be recorded."
                 )
             }
