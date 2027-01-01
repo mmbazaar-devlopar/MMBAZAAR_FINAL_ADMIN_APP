@@ -49,8 +49,8 @@ returns trigger language plpgsql security definer
 set search_path=pg_catalog,public,private,pg_temp
 as $
 begin
-  if tg_op='INSERT' or row(old.sha256,old.scan_status,old.archived_at)
-      is distinct from row(new.sha256,new.scan_status,new.archived_at) then
+  if tg_op='INSERT' or row(old.sha256,old.archived_at)
+      is distinct from row(new.sha256,new.archived_at) then
     update public.own_product_media set
       rights_review_status='draft',
       rights_review_version=rights_review_version+1,
@@ -64,8 +64,34 @@ end $;
 
 drop trigger if exists own_product_media_asset_rights_invalidate on public.own_product_media_assets;
 create trigger own_product_media_asset_rights_invalidate
-  after insert or update on public.own_product_media_assets
+  after insert or update of sha256,archived_at on public.own_product_media_assets
   for each row execute function private.invalidate_own_product_media_rights_after_asset_change();
+
+-- Service-role media operations have no end-user auth.uid(). Keep the existing
+-- append-only media history writable by trusted system callbacks without NULL actors.
+create or replace function private.own_pim_history_trigger()
+returns trigger language plpgsql security definer
+set search_path=pg_catalog,public,private,pg_temp
+as $
+declare v_actor uuid;
+begin
+  if tg_table_name='own_product_attribute_definitions' then
+    insert into public.own_product_attribute_definition_history(attribute_id,before_state,after_state,version)
+    values(new.id,case when tg_op='INSERT' then null else to_jsonb(old) end,to_jsonb(new),new.version);
+  else
+    v_actor:=coalesce(auth.uid(),new.updated_by,new.created_by,
+      case when tg_op='INSERT' then null else old.updated_by end,
+      case when tg_op='INSERT' then null else old.created_by end,
+      '00000000-0000-0000-0000-000000000000'::uuid);
+    insert into public.own_product_media_history(
+      media_id,product_id,before_state,after_state,version,actor_id
+    ) values(
+      new.id,new.product_id,case when tg_op='INSERT' then null else to_jsonb(old) end,
+      to_jsonb(new),new.version,v_actor
+    );
+  end if;
+  return new;
+end $;
 
 create or replace function private.admin_transition_own_product_media_rights(
   p_media_id text,p_expected_version integer,p_action text,p_reason text
