@@ -9695,3 +9695,52 @@ Build/test/compile/lint/audit/check/verification/runtime execution নিষি�
   - No build, compile, test, lint, audit, check, verification, migration execution, database query, CI/workflow, APK build or runtime operation was performed. Status remains CODE_WRITTEN_NOT_TESTED.
 - **Next single task:** Inspect Own Business Marketing & Growth requirements in Master Blueprint §§18.1–§18.5 and the existing main-branch source contracts. Select the next unfinished P1 capability for campaign planning, channel attribution or content/asset governance, and implement only the source-backed workflow without inventing campaign budget, coupon, loyalty, pricing or ROI policy.
 
+
+
+## 305. Own Business Marketing — Campaign calendar and UTM planning (Blueprint E12 / P2)
+
+- **Updated at:** 2027-01-02 (Asia/Dhaka)
+- **Status:** CODE_WRITTEN_NOT_TESTED
+- **Phase/Epic:** Own Business only / Marketing, Growth & Retention.
+- **Priority note:** Master Blueprint §18 maps Marketing & Growth to E12 (P2). This work is intentionally recorded as P2, not promoted to P1.
+- **Blueprint alignment:** §§18.1–18.2, with landing-page references from §18.5.
+- **Implemented:**
+  - Added an Own-only campaign calendar with campaign name, objective, description, audience description, channel selection (website/app/social/messaging/offline), start/end dates, creator/owner, optional planned budget and ISO currency, landing-page URL and UTM source/medium/campaign/term/content.
+  - Added campaign draft create/update, submit-for-approval, independent approval/rejection, approved → scheduled → completed and cancellation transitions. A campaign author cannot approve/reject their own latest submitted revision; approval requires the existing finance-authorized backend predicate and client-side MANAGE_FINANCE capability.
+  - Added optimistic version checks, request-fingerprint idempotency, server-side field/channel/date/URL/currency validation, and immutable before/after campaign state snapshots in append-only lifecycle events.
+  - Added server-side campaign search and bounded pagination, detail event history, status filtering and a dedicated Own Marketing repository/controller/view.
+  - Added UTM URL construction that preserves non-UTM landing-page query parameters, replaces existing UTM parameters and provides a copy-to-clipboard action.
+  - Added Own workspace composition, route, drawer item and English/Bengali labels.
+  - Planned budget is metadata only. This feature does not post spend, publish to ad networks, activate external campaigns, change product prices, issue coupons or calculate campaign ROI.
+- **Attribution boundary:** UTM metadata and tracking-link preparation are implemented. Order-level conversion attribution is not yet connected. The existing Own order projection deliberately omits source/channel attribution, and the existing sector-attribution guard excludes mixed/unclassified baskets. No assumptions were made about legacy order source fields or cross-sector attribution.
+- **Changed files:**
+  - supabase/migrations/20270101880000_own_marketing_campaign_planning.sql
+  - app/src/main/java/com/mmbazaar/admin/feature/ownbusiness/marketing/domain/OwnMarketingContracts.kt
+  - app/src/main/java/com/mmbazaar/admin/feature/ownbusiness/marketing/data/SupabaseOwnMarketingRepository.kt
+  - app/src/main/java/com/mmbazaar/admin/feature/ownbusiness/marketing/presentation/OwnMarketingController.kt
+  - app/src/main/java/com/mmbazaar/admin/feature/ownbusiness/marketing/presentation/OwnMarketingView.kt
+  - app/src/main/java/com/mmbazaar/admin/AdminApplication.kt
+  - app/src/main/java/com/mmbazaar/admin/OwnBusinessWorkspaceActivity.kt
+  - app/src/main/java/com/mmbazaar/admin/core/navigation/AdminRouteRegistry.kt
+  - app/src/main/res/values/strings.xml
+  - app/src/main/res/values-bn/strings.xml
+  - docs/AGENT_PROGRESS_AND_HANDOFF_BN.md
+- **Commit SHAs:**
+  - Campaign schema/RPC, validation and immutable snapshots: 0c59c5ecd8470d044656d166e391984dae8de508, 825ae5e3af8a73715c621713158000e4a8d3aea5, 1345c71e8373f4d4ee81ae78e5577eccd296e901, 186e620db4d40325c6a408b262d4f626865e2048
+  - Domain contracts and audit snapshot model: ec37f0b741336f04e36b8984152e6e98ef3d6f7f, 25320c7d22fea1927d75f2e4d3c415e654729366
+  - Supabase repository and snapshot mapping: f7cbbaf7c17bffef0e9b666543ea24ae5f3bac03, 5addbb9912d7a1c5297cb3ba3b84178c37851cf2
+  - Campaign controller: 55197e6ae782f08237d4e79af95333abe38a6f60
+  - Campaign calendar UI and UTM refinements: b069af437843b87c602342626aa9bcd3e7cda05e, 18df3a9e8c1c18ec72632276a276b6c9e6c665d7, 6815c6d7ac6251a2e5f467c1f93b8a1a6c77ff69, ccba1cf38506c76c3e953d827b60a3a5b5d1d929
+  - Application composition: 4c561956f21c6be3ec3e306e0e6b2215d54e4834
+  - Activity integration: 493a30687d94f36232b518cda5587729142f4096
+  - Route registration: 09d2a4563beb0462ae77deffbbc2464991c7c6d8
+  - English/Bengali resources: c6a8809de4e87d74ab18b895f6e033217e15e13e, b688811ba61a1417f02da809138fdca75eae161e
+  - Progress/handoff: this commit.
+- **Known limitations / deployment notes:**
+  - The migration is written but not applied. The feature requires the approved migration deployment before it can be used against Supabase.
+  - Campaign owner is the creating user; reassignment and staff-directory owner selection are not included.
+  - Campaign status is an internal planning state. There is no external ad/social platform connector, publish action, scheduler/worker, spend ledger, invoice reconciliation, conversion attribution, ROI/CAC calculation or customer audience export.
+  - Coupon, referral and loyalty policy are intentionally excluded pending approved eligibility, usage, stacking, margin and abuse rules. Creative asset upload/rights workflow and product-launch checklist remain outstanding.
+  - No build, compile, test, lint, audit, check, verification, migration execution, database query, CI/workflow, APK build or runtime operation was performed. Status remains CODE_WRITTEN_NOT_TESTED.
+- **Next single task:** Implement Own Business content/creative asset approval and rights metadata under Master Blueprint §18.4, reusing the governed document/media access patterns where applicable. Do not introduce file upload until the existing secure storage, type/size validation, malware-scan and signed-access contracts are understood. Keep coupon/referral/loyalty rules and external campaign publishing out of scope until approved policy and provider contracts exist.
+
