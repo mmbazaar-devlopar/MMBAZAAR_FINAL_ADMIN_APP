@@ -241,8 +241,8 @@ begin
      or (pv.id is not null and concat_ws(' ',pv.title,pv.summary,pv.category,pv.body_markdown,array_to_string(pv.tags,' ')) ilike '%'||v_query||'%'));
  select coalesce(jsonb_agg(jsonb_build_object(
    'id',q.id,'article_type',q.article_type,'audience',q.audience,'locale',q.locale,
-   'category',q.category,'title',q.title,'summary',q.summary,'body_excerpt',left(q.body_markdown,360),
-   'tags',to_jsonb(q.tags),'status',q.status,'version',q.version,'published_version',q.published_version,
+   'category',q.category,'title',q.display_title,'summary',q.display_summary,'body_excerpt',left(q.display_body_markdown,360),
+   'tags',to_jsonb(q.display_tags),'status',q.display_status,'version',q.display_version,'published_version',q.published_version,
    'created_by',q.created_by,'updated_by',q.updated_by,'published_by',q.published_by,
    'created_at',q.created_at,'updated_at',q.updated_at,'published_at',q.published_at,
    'revision_count',(select count(*)::integer from own_business.knowledge_article_versions v where v.article_id=q.id)
@@ -250,11 +250,13 @@ begin
  into v_items
  from (
    select a.*,
-     case when p_status='published' and pv.id is not null then pv.title else a.title end as title,
-     case when p_status='published' and pv.id is not null then pv.summary else a.summary end as summary,
-     case when p_status='published' and pv.id is not null then pv.body_markdown else a.body_markdown end as body_markdown,
-     case when p_status='published' and pv.id is not null then pv.category else a.category end as category,
-     case when p_status='published' and pv.id is not null then pv.tags else a.tags end as tags
+     case when p_status='published' and pv.id is not null then pv.title else a.title end as display_title,
+     case when p_status='published' and pv.id is not null then pv.summary else a.summary end as display_summary,
+     case when p_status='published' and pv.id is not null then pv.body_markdown else a.body_markdown end as display_body_markdown,
+     case when p_status='published' and pv.id is not null then pv.category else a.category end as display_category,
+     case when p_status='published' and pv.id is not null then pv.tags else a.tags end as display_tags,
+     case when p_status='published' then 'published' else a.status end as display_status,
+     case when p_status='published' and pv.id is not null then pv.version_no else a.version end as display_version
    from own_business.knowledge_articles a
    left join own_business.knowledge_article_versions pv on pv.article_id=a.id and pv.version_no=a.published_version
    where (p_article_type='all' or a.article_type=p_article_type)
