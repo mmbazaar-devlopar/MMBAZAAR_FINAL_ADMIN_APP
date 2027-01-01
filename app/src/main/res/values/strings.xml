@@ -2710,4 +2710,9 @@ Actor: %4$s</string>
     <string name="own_order_detail_select_courier_coverage">Select configured service coverage and terms</string>
     <string name="own_order_detail_courier_coverage_required">An active courier and its active configured coverage are required for courier shipment preparation.</string>
     <string name="own_order_detail_courier_snapshot">Courier terms snapshot</string>
+
+    <string name="own_order_detail_tracking_timeline">Courier tracking timeline</string>
+    <string name="own_order_detail_tracking_event">%1$s • %2$s • source: %3$s</string>
+    <string name="own_order_detail_tracking_location">\nLocation: %1$s</string>
+    <string name="own_order_detail_tracking_description">\n%1$s</string>
 </resources>
