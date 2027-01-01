@@ -30,6 +30,7 @@ import com.mmbazaar.admin.feature.ownbusiness.orders.domain.OwnCustomerReturnLog
 import com.mmbazaar.admin.feature.ownbusiness.orders.domain.OwnOrderRefundEligibilitySnapshot
 import com.mmbazaar.admin.feature.ownbusiness.orders.domain.OwnCustomerRefundRequest
 import com.mmbazaar.admin.feature.ownbusiness.orders.domain.OwnCustomerRefundApproval
+import com.mmbazaar.admin.feature.ownbusiness.orders.domain.OwnCustomerRefundApprovalItemAllocation
 import com.mmbazaar.admin.feature.ownbusiness.orders.domain.OwnCustomerRefundApprovalRequest
 import com.mmbazaar.admin.feature.ownbusiness.orders.domain.OwnCustomerCollectionRecordRequest
 import com.mmbazaar.admin.feature.ownbusiness.finance.domain.OwnCollectionOutcomeUnknownException
@@ -621,16 +622,27 @@ class OwnOrdersController(
         amount: java.math.BigDecimal,
         paymentChannel: String,
         method: String,
-        reason: String
+        reason: String,
+        itemAllocations: List<OwnCustomerRefundApprovalItemAllocation>,
+        deliveryRefundAmount: java.math.BigDecimal,
+        feeRefundAmount: java.math.BigDecimal,
+        otherAdjustmentAmount: java.math.BigDecimal,
+        allocationReason: String
     ) {
         val current = mutableState.value
         if (current.refundActionOrderId != null || amount <= java.math.BigDecimal.ZERO ||
-            method.trim().isBlank() || reason.trim().isBlank()) return
+            method.trim().isBlank() || reason.trim().isBlank() || itemAllocations.isEmpty() ||
+            allocationReason.trim().length !in 3..2000) return
         val previous = current.refundApprovalRetryRequest
         val matches = previous != null && current.refundApprovalRetryOrderId == orderId &&
             previous.returnId == returnId && previous.collectionId == collectionId &&
             previous.amount == amount && previous.paymentChannel == paymentChannel &&
-            previous.method == method.trim() && previous.reason == reason.trim()
+            previous.method == method.trim() && previous.reason == reason.trim() &&
+            previous.itemAllocations == itemAllocations &&
+            previous.deliveryRefundAmount == deliveryRefundAmount &&
+            previous.feeRefundAmount == feeRefundAmount &&
+            previous.otherAdjustmentAmount == otherAdjustmentAmount &&
+            previous.allocationReason == allocationReason.trim()
         val request = if (matches) requireNotNull(previous) else OwnCustomerRefundApprovalRequest(
             requestId = UUID.randomUUID().toString(),
             returnId = returnId,
@@ -638,7 +650,12 @@ class OwnOrdersController(
             amount = amount,
             method = method.trim(),
             paymentChannel = paymentChannel,
-            reason = reason.trim()
+            reason = reason.trim(),
+            itemAllocations = itemAllocations,
+            deliveryRefundAmount = deliveryRefundAmount,
+            feeRefundAmount = feeRefundAmount,
+            otherAdjustmentAmount = otherAdjustmentAmount,
+            allocationReason = allocationReason.trim()
         )
         mutableState.value = current.copy(
             refundActionOrderId = orderId,
