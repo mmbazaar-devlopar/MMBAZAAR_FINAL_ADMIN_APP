@@ -2440,4 +2440,5 @@ Actor: %4$s</string>
     <string name="own_procurement_ui_grn_inventory_created">Ledger created: %1$s • Actor: %2$s</string>
     <string name="own_procurement_ui_grn_inspection_note">Inspection note: %1$s</string>
     <string name="own_procurement_ui_po_receipt_missing_inventory_posting">Accepted quantity has no linked inventory ledger entry. Reconciliation is required.</string>
+    <string name="own_procurement_ui_po_receipt_no_posting_expected">No inventory posting expected because accepted quantity is zero.</string>
 </resources>
