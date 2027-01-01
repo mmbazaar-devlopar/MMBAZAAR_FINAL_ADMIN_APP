@@ -206,8 +206,8 @@ begin
       select 1 from own_business.order_items oi
       left join own_business.products p on p.id=oi.product_id
       where oi.order_id=v_order.id
-        and (oi.source_owner<>'own' or oi.quantity_snapshot is null or oi.quantity_snapshot<=0
-          or p.id is null or p.supplier_id<>'own' or p.supplier_product_id is not null)
+        and (oi.source_owner is distinct from 'own' or oi.quantity_snapshot is null or oi.quantity_snapshot<=0
+          or p.id is null or p.supplier_id is distinct from 'own' or p.supplier_product_id is not null)
     );
   select exists(select 1 from own_business.order_lifecycle l
     where l.order_id=v_order.id and l.current_status='delivered') into v_delivered;
@@ -299,22 +299,44 @@ begin
   end if;
   select * into v_referrer from own_business.customer_profiles where customer_key=p_referrer_customer_key;
   select * into v_referee from own_business.customer_profiles where customer_key=p_referee_customer_key;
-  if not found or v_referrer.customer_key is null or v_referee.customer_key is null
-    or (v_referrer.phone_verification_status<>'verified' and v_referrer.email_verification_status<>'verified')
-    or (v_referee.phone_verification_status<>'verified' and v_referee.email_verification_status<>'verified') then
-    raise exception 'Both referrer and referee need a verified phone or email in Own CRM' using errcode='23514';
-  end if;
-  if lower(btrim(v_referrer.email))<>'' and lower(btrim(v_referrer.email))=lower(btrim(v_referee.email))
-    or exists(
-      select 1 from own_business.customer_addresses ra
-      join own_business.customer_addresses ea
-        on regexp_replace(ra.phone,'[^0-9]','','g')=regexp_replace(ea.phone,'[^0-9]','','g')
-      where ra.customer_key=p_referrer_customer_key and ea.customer_key=p_referee_customer_key
-        and ra.status='active' and ea.status='active'
-        and regexp_replace(ra.phone,'[^0-9]','','g')<>''
-        and v_referrer.phone_verification_status='verified'
-        and v_referee.phone_verification_status='verified'
+  if v_referrer.customer_key is null or v_referee.customer_key is null
+    or not exists(
+      select 1 from own_business.customer_contact_verification_events e
+      where e.customer_key=p_referrer_customer_key
+        and e.contact_hash=private.own_customer_contact_hash(p_referrer_customer_key,e.channel)
+        and e.action='verified'
+        and not exists(select 1 from own_business.customer_contact_verification_events newer
+          where newer.customer_key=e.customer_key and newer.channel=e.channel
+            and newer.contact_hash=e.contact_hash
+            and (newer.created_at,newer.id)>(e.created_at,e.id))
+    )
+    or not exists(
+      select 1 from own_business.customer_contact_verification_events e
+      where e.customer_key=p_referee_customer_key
+        and e.contact_hash=private.own_customer_contact_hash(p_referee_customer_key,e.channel)
+        and e.action='verified'
+        and not exists(select 1 from own_business.customer_contact_verification_events newer
+          where newer.customer_key=e.customer_key and newer.channel=e.channel
+            and newer.contact_hash=e.contact_hash
+            and (newer.created_at,newer.id)>(e.created_at,e.id))
     ) then
+    raise exception 'Both referral parties need current, evidence-backed verified phone or email contacts' using errcode='23514';
+  end if;
+  if exists(
+    select 1 from own_business.customer_contact_verification_events r
+    join own_business.customer_contact_verification_events e
+      on e.channel=r.channel and e.contact_hash=r.contact_hash
+    where r.customer_key=p_referrer_customer_key and e.customer_key=p_referee_customer_key
+      and r.action='verified' and e.action='verified'
+      and r.contact_hash=private.own_customer_contact_hash(p_referrer_customer_key,r.channel)
+      and e.contact_hash=private.own_customer_contact_hash(p_referee_customer_key,e.channel)
+      and not exists(select 1 from own_business.customer_contact_verification_events rn
+        where rn.customer_key=r.customer_key and rn.channel=r.channel and rn.contact_hash=r.contact_hash
+          and (rn.created_at,rn.id)>(r.created_at,r.id))
+      and not exists(select 1 from own_business.customer_contact_verification_events en
+        where en.customer_key=e.customer_key and en.channel=e.channel and en.contact_hash=e.contact_hash
+          and (en.created_at,en.id)>(e.created_at,e.id))
+  ) then
     raise exception 'Shared verified contact details are not eligible for referral attribution' using errcode='23514';
   end if;
 
@@ -432,8 +454,9 @@ begin
       private.own_reward_order_qualification(o.id) as qualification
     from own_business.orders o
     where private.own_customer_identity_key(o.user_id::text,o.phone::text,o.id::text)=p_customer_key
-      and jsonb_typeof(o.items)='array' and jsonb_array_length(o.items)>0
-      and (select count(*) from own_business.order_items oi where oi.order_id=o.id)=jsonb_array_length(o.items)
+      and case when jsonb_typeof(o.items)='array' then jsonb_array_length(o.items)>0
+        and (select count(*) from own_business.order_items oi where oi.order_id=o.id)=jsonb_array_length(o.items)
+        else false end
       and not exists(
         select 1 from own_business.order_items oi
         left join own_business.products p on p.id=oi.product_id
@@ -451,7 +474,7 @@ begin
     from customer_orders
   ), points as (
     select id,created_at,qualification,basis_amount,eligible,
-      case when eligible then least(floor(basis_amount*v_rate)::bigint,v_cap::bigint) else 0::bigint end as points
+      case when eligible then least(floor(basis_amount*v_rate),v_cap::numeric)::bigint else 0::bigint end as points
     from valued
   )
   select count(*) filter(where eligible)::integer,
@@ -515,6 +538,8 @@ grant execute on function public.admin_record_own_customer_contact_verification(
   public.admin_record_own_referral_attribution(uuid,uuid,text,text,text,text,text),
   public.admin_preview_own_referral_loyalty(uuid,text) to authenticated;
 
+comment on table own_business.customer_contact_verification_events is
+'Append-only manual evidence attestations for the current Own CRM contact value; not an OTP/provider verification integration.';
 comment on table own_business.customer_referral_attributions is
 'Immutable, manually evidenced referral attribution for Own Business customers and Own-only orders; not a reward ledger.';
 comment on function public.admin_preview_own_referral_loyalty(uuid,text) is
