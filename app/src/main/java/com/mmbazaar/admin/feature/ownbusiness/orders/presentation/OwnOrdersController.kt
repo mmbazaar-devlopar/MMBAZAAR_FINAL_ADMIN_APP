@@ -1472,6 +1472,29 @@ class OwnOrdersController(
         }
     }
 
+    fun exportRefundApprovalAudit(
+        orderId: String,
+        from: String?,
+        to: String?,
+        reason: String,
+        onReady: (String) -> Unit
+    ) {
+        if (mutableState.value.exportLoading || orderId.isBlank()) return
+        mutableState.value = mutableState.value.copy(exportLoading = true, exportError = null)
+        scope.launch {
+            try {
+                val csv = repository.exportOwnRefundApprovalAudit(orderId, from, to, reason)
+                mutableState.value = mutableState.value.copy(exportLoading = false, exportError = null)
+                onReady(csv)
+            } catch (failure: Exception) {
+                mutableState.value = mutableState.value.copy(
+                    exportLoading = false,
+                    exportError = failure.message ?: "Refund approval audit export তৈরি করা যায়নি।"
+                )
+            }
+        }
+    }
+
     fun loadOrderAttachments(orderId: String) {
         if (mutableState.value.attachmentLoadingOrderId == orderId) return
         mutableState.value = mutableState.value.copy(attachmentLoadingOrderId = orderId)
