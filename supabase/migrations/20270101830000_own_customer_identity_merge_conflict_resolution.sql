@@ -121,6 +121,7 @@ declare
  v_resolution jsonb:=coalesce(p_resolution,'{}'::jsonb);
  v_display text;
  v_email text;
+ v_email_status text;
  v_default_id uuid;
  v_target_has_default boolean;
  v_merged_at timestamptz:=now();
@@ -160,6 +161,15 @@ begin
    else
      v_display:=coalesce(nullif(v_target.display_name,''),v_source.display_name);
    end if;
+   if v_conflicts ? 'email_conflict' then
+     v_email_status:=case when v_resolution->>'email'='source'
+       then v_source.email_verification_status else v_target.email_verification_status end;
+   elsif nullif(v_target.email,'') is not null then
+     v_email_status:=v_target.email_verification_status;
+   else
+     v_email_status:=v_source.email_verification_status;
+   end if;
+
    if v_conflicts ? 'default_address_conflict' then
      begin v_default_id:=(v_resolution->>'default_address_id')::uuid;
      exception when others then raise exception 'Choose one valid default address ID' using errcode='22023'; end;
@@ -174,14 +184,10 @@ begin
      notes=case when nullif(t.notes,'') is null then v_source.notes
        when nullif(v_source.notes,'') is null then t.notes
        else left(t.notes||E'\n[Merged profile notes]\n'||v_source.notes,4000) end,
-     phone_verification_status=case
-       when t.phone_verification_status='verified' or v_source.phone_verification_status='verified' then 'verified'
-       when t.phone_verification_status='pending' or v_source.phone_verification_status='pending' then 'pending'
-       else 'unverified' end,
-     email_verification_status=case
-       when t.email_verification_status='verified' or v_source.email_verification_status='verified' then 'verified'
-       when t.email_verification_status='pending' or v_source.email_verification_status='pending' then 'pending'
-       else 'unverified' end,
+     -- Phone verification remains bound to the canonical target identity; it is never upgraded by merge.
+     phone_verification_status=t.phone_verification_status,
+     -- Email verification follows the exact email selected by the conflict resolution.
+     email_verification_status=v_email_status,
      updated_by=auth.uid(),updated_at=v_merged_at
    where t.customer_key=v_request.target_customer_key;
 
