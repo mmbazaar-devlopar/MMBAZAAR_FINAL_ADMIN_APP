@@ -191,7 +191,8 @@ data class OwnPurchaseOrderDetail(
     val otherCost: BigDecimal,
     val items: List<OwnPurchaseOrderLine>,
     val sourceRfqReference: OwnPurchaseOrderSourceRfqReference? = null,
-    val sourceRequisitionReference: OwnPurchaseOrderSourceRequisitionReference? = null
+    val sourceRequisitionReference: OwnPurchaseOrderSourceRequisitionReference? = null,
+    val receiptHistory: List<OwnPurchaseOrderReceiptHistory> = emptyList()
 )
 
 data class OwnPurchaseOrderSourceRequisitionReference(
@@ -217,6 +218,38 @@ data class OwnPurchaseOrderLine(
     val receivedQuantity: Int,
     val outstandingQuantity: Int,
     val unitCost: BigDecimal
+)
+
+data class OwnPurchaseOrderReceiptHistory(
+    val id: String,
+    val grnNumber: String,
+    val status: String,
+    val supplierDeliveryReference: String,
+    val receivedBy: String,
+    val receivedAt: String,
+    val note: String,
+    val items: List<OwnPurchaseOrderReceiptLine>,
+    val auditEvents: List<OwnPurchaseOrderReceiptAuditEvent>
+)
+
+data class OwnPurchaseOrderReceiptLine(
+    val id: String,
+    val purchaseOrderItemId: String,
+    val productTitle: String,
+    val receivedQuantity: Int,
+    val acceptedQuantity: Int,
+    val rejectedQuantity: Int,
+    val inspectionStatus: String,
+    val inspectionNote: String,
+    val inspectedBy: String,
+    val inspectedAt: String
+)
+
+data class OwnPurchaseOrderReceiptAuditEvent(
+    val action: String,
+    val actorId: String,
+    val occurredAt: String,
+    val note: String
 )
 
 data class OwnGoodsReceiptDetail(
