@@ -1945,6 +1945,12 @@ SLA: %5$s • Escalation L%6$d • v%7$d
     <string name="own_procurement_ui_success_inspection">Goods inspection completed. Accepted quantity was added to Own stock.</string>
     <string name="own_procurement_ui_success_invoice">Supplier invoice saved; review the match status.</string>
     <string name="own_procurement_ui_error_invoice_number">Enter an invoice number.</string>
+    <string name="own_procurement_ui_award_rejection_context">Quotation award rejection context</string>
+    <string name="own_procurement_ui_vendor_ineligible_at_award">Vendor was ineligible for award</string>
+    <string name="own_procurement_ui_commercially_not_selected">Not selected on commercial evaluation</string>
+    <string name="own_procurement_ui_award_reason_unknown">Rejection reason unavailable</string>
+    <string name="own_procurement_ui_status_unknown">Unknown</string>
+    <string name="own_procurement_ui_award_rejection_row">Vendor status at award: %1$s • %2$s • Quotation: %3$s</string>
     <string name="own_procurement_ui_success_rfq">RFQ created.</string>
     <string name="own_procurement_ui_error_vendor_required">Select at least one vendor.</string>
     <string name="own_procurement_ui_success_quote">Vendor quotation saved.</string>
