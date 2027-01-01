@@ -518,7 +518,7 @@ create or replace function public.admin_record_own_customer_contact_verification
   p_request_id uuid,p_customer_key text,p_channel text,p_action text,p_evidence_reference text,p_reason text
 ) returns jsonb language sql security invoker
 set search_path=pg_catalog,public,private,own_business,pg_temp
-as $$ select private.admin_record_own_customer_contact_verification($1,$2,$3,$4,$5,$6) $;
+as $ select private.admin_record_own_customer_contact_verification($1,$2,$3,$4,$5,$6) $;
 
 create or replace function public.admin_record_own_referral_attribution(
   p_request_id uuid,p_policy_id uuid,p_referrer_customer_key text,p_referee_customer_key text,
