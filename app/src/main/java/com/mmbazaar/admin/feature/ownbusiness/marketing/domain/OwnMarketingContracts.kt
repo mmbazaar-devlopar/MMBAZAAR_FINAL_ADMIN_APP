@@ -122,6 +122,8 @@ data class OwnMarketingCampaign(
     val createdBy: String,
     val updatedBy: String,
     val approvedBy: String,
+    val submittedBy: String,
+    val submittedAt: String,
     val createdAt: String,
     val updatedAt: String,
     val approvedAt: String,
