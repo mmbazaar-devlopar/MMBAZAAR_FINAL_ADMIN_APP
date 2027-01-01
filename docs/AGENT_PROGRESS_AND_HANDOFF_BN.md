@@ -7381,3 +7381,40 @@ Build/test/compile/lint/audit/check/verification/runtime execution নিষি�
 - **APK build evidence:** GitHub Actions Build Android APK run #2000 (`53087907952`) completed successfully. Debug APK artifact `mmbazaar-final-admin-debug-apk` was uploaded, size 6,831,520 bytes, artifact ID `18380278859`, SHA-256 `345e4819627c95b20c3a28a8eb9015005810ee4a320a59a92f3e3ae950e8e1f4`. Separate Build Debug APK run #17 also completed assembly and uploaded `mmbazaar-admin-debug-apk` (6,831,511 bytes).
 - **Remaining limitations:** Unit Tests and Android Lint were skipped by design; no runtime installation/smoke test was performed. APK build success proves Gradle debug assembly and artifact upload only, not full feature correctness or production readiness.
 - **Next single task:** Continue the governing Own Business backlog from Section 244's procurement traceability next task; do not repeat completed code or claim tests/lint as passed.
+
+
+## 247. Own Procurement PO-to-GRN receipt and inspection history
+
+- **Updated at:** 2027-01-01 12:07 +06:00 (Asia/Dhaka)
+- **Status:** CODE_WRITTEN_NOT_TESTED
+- **Phase/Epic:** Phase B — Own Business only / Procurement / Purchase Order Receipt Traceability.
+- **Blueprint alignment:** Own-only procurement ownership; bounded read models; immutable PO snapshots; append-only audit evidence; bilingual full-page PO detail.
+- **Source-backed relationship:** own_business.goods_receipts.purchase_order_id is the explicit PO-to-GRN foreign key. Receipt lines join through goods_receipt_items.goods_receipt_id and purchase_order_item_id. Persisted GRN lifecycle audit actions are received_pending_inspection and inspection_completed; inspection actor/time/note are read from the receipt-item inspection columns. No product-name, timestamp, or vendor inference is used.
+- **Implemented in this batch:**
+  - Replaced the existing private PO detail read function without changing its RPC signature, product-management permission gate, authenticated-only grants, source RFQ/requisition references, or immutable PO line snapshots.
+  - Added a read-only receipt_history projection using only goods_receipts.purchase_order_id = purchase_orders.id. The response is bounded to the newest 100 GRNs per PO; each GRN includes receipt metadata, its exact PO-linked lines, inspection quantities/status/actor/time/note, and persisted GRN audit events.
+  - Audit projection is restricted to the exact GRN entity and the two persisted receipt/inspection lifecycle actions, with a 20-event per-GRN cap. No synthetic events are generated.
+  - Added typed Own procurement receipt-history, receipt-line and audit-event domain contracts plus defensive JSON mapping.
+  - Added PO detail request-sequence protection so an older response cannot replace a newer selected PO.
+  - Rendered GRN history, supplier delivery reference, receipt actor/time/note, per-line received/accepted/rejected quantities, inspection status/evidence and audit events in PO detail.
+  - Added English and Bengali labels. No receipt, inspection, stock, PO, invoice, payable or financial mutation behavior changed.
+- **Changed files:**
+  - supabase/migrations/20270101340000_own_procurement_po_grn_receipt_history.sql
+  - app/src/main/java/com/mmbazaar/admin/feature/ownbusiness/purchases/domain/OwnProcurementContracts.kt
+  - app/src/main/java/com/mmbazaar/admin/feature/ownbusiness/purchases/data/SupabaseOwnProcurementRepository.kt
+  - app/src/main/java/com/mmbazaar/admin/feature/ownbusiness/purchases/presentation/OwnProcurementController.kt
+  - app/src/main/java/com/mmbazaar/admin/feature/ownbusiness/purchases/presentation/OwnProcurementView.kt
+  - app/src/main/res/values/strings.xml
+  - app/src/main/res/values-bn/strings.xml
+  - docs/AGENT_PROGRESS_AND_HANDOFF_BN.md
+- **Commit SHAs:**
+  - Domain contract: e1e143c240bd16f541e9aed592e512e29b489973
+  - Repository mapping: bf8a351f54be52110b391b266d614b9f8b950aab
+  - Stale PO response guard: b7ff892ddcf8128038ec16599bf402a6655fe46b
+  - PO detail UI: 2fe9827336fb6539a3826988d8a3161330c77e98
+  - SQL read-model migration: ea6a2bec42f5af18987c3428dc06fe44cd473f5d
+  - English strings: c4cec6c5e664ca63b5ac3d0d6b3ca8e1fff243a8
+  - Bengali strings: 027616752d94f1033b74e99317c826a07cc69bc4
+  - Progress/handoff: recorded by this documentation update.
+- **Known limitations:** Migration is written but not applied. The first PO detail response exposes only the newest 100 GRNs; cursor pagination remains the next task. No build, compile, test, lint, audit, check, verification, migration execution, database query, CI/workflow, or runtime operation was performed, as required by PROJECT_GUIDE.md CODE ONLY policy. Status remains CODE_WRITTEN_NOT_TESTED.
+- **Next single task:** Add keyset cursor pagination for PO receipt history using stable received_at/id ordering, preserve the first-page cap and bounded page size, and reject stale page responses when the selected PO changes. Keep the existing PO detail RPC and receipt/inspection mutations unchanged.
