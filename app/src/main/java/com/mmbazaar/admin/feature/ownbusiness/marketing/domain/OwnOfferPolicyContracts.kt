@@ -48,6 +48,15 @@ data class OwnOfferPolicyPage(
 
 data class OwnCouponPreviewLine(val productId: String, val quantity: Int)
 
+data class OwnCustomerContactVerificationDraft(
+    val requestId: String,
+    val customerKey: String,
+    val channel: String,
+    val action: String,
+    val evidenceReference: String,
+    val reason: String
+)
+
 data class OwnReferralAttributionDraft(
     val requestId: String,
     val policyId: String,
@@ -96,6 +105,7 @@ interface OwnOfferPolicyRepository {
     suspend fun save(policyId: String?, expectedVersion: Long?, draft: OwnOfferPolicyDraft): OwnOfferPolicy
     suspend fun transition(policyId: String, expectedVersion: Long, action: String, reason: String): OwnOfferPolicy
     suspend fun previewCoupon(code: String, channel: String, items: List<OwnCouponPreviewLine>): OwnCouponPreview
+    suspend fun recordCustomerContactVerification(draft: OwnCustomerContactVerificationDraft): JSONObject
     suspend fun recordReferralAttribution(draft: OwnReferralAttributionDraft): JSONObject
     suspend fun previewReferralLoyalty(policyId: String, customerKey: String): JSONObject
 }
