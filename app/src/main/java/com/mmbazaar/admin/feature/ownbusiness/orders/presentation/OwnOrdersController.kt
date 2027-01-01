@@ -323,11 +323,15 @@ class OwnOrdersController(
         orderId: String,
         reason: String,
         evidenceReference: String,
-        items: List<OwnCustomerReturnLineRequest>
+        items: List<OwnCustomerReturnLineRequest>,
+        evidenceAttachmentIds: List<String> = emptyList()
     ) {
-        if (items.isEmpty() || mutableState.value.returnActionOrderId != null) return
+        if (items.isEmpty() || evidenceAttachmentIds.size > 10 ||
+            evidenceAttachmentIds.distinct().size != evidenceAttachmentIds.size ||
+            mutableState.value.returnActionOrderId != null) return
         val fingerprint = listOf(
             orderId, reason.trim(), evidenceReference.trim(),
+            evidenceAttachmentIds.sorted().joinToString("|"),
             items.sortedBy { it.orderItemId }.joinToString("|") {
                 "${it.orderItemId}:${it.returnedQuantity}"
             }
@@ -346,7 +350,7 @@ class OwnOrdersController(
         scope.launch {
             try {
                 repository.createOwnCustomerReturn(
-                    orderId, requestId, reason, evidenceReference, items
+                    orderId, requestId, reason, evidenceReference, items, evidenceAttachmentIds
                 )
                 val detail = repository.fetchOrderDetail(orderId)
                 val latest = mutableState.value
