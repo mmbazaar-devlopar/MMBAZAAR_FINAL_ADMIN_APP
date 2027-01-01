@@ -9950,3 +9950,48 @@ Build/test/compile/lint/audit/check/verification/runtime execution নিষি�
   - No build, compile, test, lint, audit, check, verification, migration execution, database query, CI/workflow, APK build or runtime operation was performed. Status remains CODE_WRITTEN_NOT_TESTED.
 - **Next single task:** Review Blueprint §18.3 coupon/referral/loyalty rules against existing pricing, discount and order contracts. Implement only configurable, auditable rules with explicit caps, eligibility and anti-abuse constraints; do not activate or hard-code a live discount/referral/loyalty policy without written business approval.
 
+
+
+## 309. Own Business Marketing — Coupon, referral and loyalty policy registry (Blueprint §18.3 / P2)
+
+- **Updated at:** 2027-01-02 (Asia/Dhaka)
+- **Status:** CODE_WRITTEN_NOT_TESTED
+- **Phase/Epic:** Own Business only / Marketing, Growth & Retention.
+- **Blueprint alignment:** Master Blueprint §18.3; commercial constraints in §11.5–11.10.
+- **Implemented in this batch:**
+  - Added an Own-only `own_business.marketing_offer_policies` registry for coupon, referral and loyalty policy configuration. The three rule types share a typed lifecycle record, but no Supplier/Reseller data, records or ledgers are accessed.
+  - Added bounded, kind-specific policy payload requirements: coupon discount type, budget, per-customer/total usage caps, stacking policy and allowed channels; referral maximum referrals, non-self-referral, verified-contact and qualifying-order requirements; loyalty earn basis, points conversion, redemption ceiling, minimum redemption and expiry settings.
+  - Added draft → in-review → approved/rejected → archived workflow with optimistic version checks, idempotent save requests, actor attribution and append-only before/after event snapshots.
+  - Approval/rejection requires finance permission and an independent reviewer who is not the creator, last editor or submitter. Editing is locked after submission until rejection; archived records cannot be silently overwritten.
+  - Added authenticated RPC-only access, private-schema table access revocation, RLS enablement, and server-side Own Business permission checks.
+  - Added a promotion-policy panel to the existing Own Marketing full-page screen with kind filter, search, list/detail, policy JSON editor with type-specific templates, reasoned save/submit/approve/reject/archive actions and immutable history display.
+  - Explicitly kept this as a policy registry only: approved configuration does not issue coupon codes, change order prices, apply discounts, credit referral rewards, accrue/redeem loyalty points or post financial entries. No unapproved commercial policy was activated.
+- **Changed files:**
+  - `supabase/migrations/20270101920000_own_marketing_offer_policy_registry.sql`
+  - `app/src/main/java/com/mmbazaar/admin/feature/ownbusiness/marketing/domain/OwnOfferPolicyContracts.kt`
+  - `app/src/main/java/com/mmbazaar/admin/feature/ownbusiness/marketing/data/SupabaseOwnOfferPolicyRepository.kt`
+  - `app/src/main/java/com/mmbazaar/admin/feature/ownbusiness/marketing/presentation/OwnOfferPolicyController.kt`
+  - `app/src/main/java/com/mmbazaar/admin/feature/ownbusiness/marketing/presentation/OwnOfferPolicyView.kt`
+  - `app/src/main/java/com/mmbazaar/admin/feature/ownbusiness/marketing/presentation/OwnMarketingView.kt`
+  - `app/src/main/java/com/mmbazaar/admin/OwnBusinessWorkspaceActivity.kt`
+  - `app/src/main/java/com/mmbazaar/admin/AdminApplication.kt`
+  - `docs/AGENT_PROGRESS_AND_HANDOFF_BN.md`
+- **Commit SHAs:**
+  - Policy registry migration: `e0c698b61969d7840004b3333584e4a5e3b572b6`
+  - Domain contracts: `acca0cf5d980e209e75779b0c980e5bf58e19f4b`
+  - Supabase repository: `6fbc5e5d99bcfb480a4145a4c6d1269c03ba4b49`
+  - Policy controller: `e15c33ad7a329a7cdf73fbfd773eda1dd4fc8bb6`
+  - Policy UI: `377433a243930700a332604045558b9bb6addf4a`
+  - Application repository registration: `816b94788be3c5a301bfd31db83bc85ce6544420`
+  - Marketing page integration: `0a4b074a55cb599784dce98de6e1d995d7792d85`
+  - Activity wiring: `bce9ee756fc8663a814ec1a4faee81a4b797bb22`
+  - Policy-type template selection correction: `ec34739ec722a2d6d7c1b27aa081ba88c6dfb3e0`
+  - Progress/handoff: this commit.
+- **Known limitations / deployment notes:**
+  - Migration is written but not applied; the UI/RPCs require migration deployment before use.
+  - Policy JSON is intentionally configurable and server-validated; the editor is an advanced JSON editor rather than a guided field-by-field commercial policy wizard.
+  - Coupon redemption, discount calculation/application, referral attribution/qualification/payout, loyalty accrual/redemption, expiry workers, budget consumption and financial journal posting are not implemented in this batch.
+  - The configured policy fields are not proof of approved business economics; operational activation and execution remain separate work and must not be inferred from the `approved` status.
+  - No build, compile, test, lint, audit, check, verification, migration execution, database query, CI/workflow, APK build or runtime operation was performed. Status remains `CODE_WRITTEN_NOT_TESTED`.
+- **Next single task:** Inspect the canonical Own order pricing/discount snapshot and order-write RPC contracts, then implement a read-only promotion eligibility and margin-impact preview for approved Own coupon policies. Do not change order totals, consume usage caps, issue codes, activate promotions or infer missing discount/stacking economics. Preserve Own-only ownership and maker-checker boundaries.
+
