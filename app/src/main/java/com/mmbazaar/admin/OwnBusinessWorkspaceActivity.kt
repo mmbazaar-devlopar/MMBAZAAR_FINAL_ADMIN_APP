@@ -1212,6 +1212,14 @@ class OwnBusinessWorkspaceActivity : ScopedPreferencesActivity() {
                 ) = ordersController.createPackageRtoReturn(
                     orderId, packageId, expectedPackageVersion, reason, evidenceReference
                 )
+                override fun createPackageRtoReattempt(
+                    orderId: String, packageId: String, expectedPackageVersion: Long,
+                    trackingReference: String, routeCode: String, pickupScheduledAt: String,
+                    notes: String, reason: String
+                ) = ordersController.createPackageRtoReattempt(
+                    orderId, packageId, expectedPackageVersion, trackingReference,
+                    routeCode, pickupScheduledAt, notes, reason
+                )
                 override fun cancelOrder(orderId: String, reason: String) =
                     ordersController.cancelOrder(orderId, reason)
                 override fun receiveStockRecovery(
