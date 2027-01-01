@@ -1,0 +1,133 @@
+package com.mmbazaar.admin.feature.ownbusiness.marketing.presentation
+
+import com.mmbazaar.admin.feature.ownbusiness.marketing.domain.OwnOfferPolicy
+import com.mmbazaar.admin.feature.ownbusiness.marketing.domain.OwnOfferPolicyDraft
+import com.mmbazaar.admin.feature.ownbusiness.marketing.domain.OwnOfferPolicyRepository
+import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.launch
+
+data class OwnOfferPolicyState(
+    val loading: Boolean = false,
+    val saving: Boolean = false,
+    val kindFilter: String = "all",
+    val query: String = "",
+    val policies: List<OwnOfferPolicy> = emptyList(),
+    val selected: OwnOfferPolicy? = null,
+    val totalCount: Int = 0,
+    val hasMore: Boolean = false,
+    val canApprove: Boolean = false,
+    val error: String? = null,
+    val notice: String? = null
+)
+
+class OwnOfferPolicyController(
+    private val repository: OwnOfferPolicyRepository,
+    private val scope: CoroutineScope,
+    canApprove: Boolean
+) {
+    private val mutable = MutableStateFlow(OwnOfferPolicyState(canApprove = canApprove))
+    val state: StateFlow<OwnOfferPolicyState> = mutable.asStateFlow()
+    private var offset = 0
+    private var generation = 0L
+
+    fun load(refresh: Boolean = true) {
+        val current = mutable.value
+        if (current.loading || (!refresh && !current.hasMore)) return
+        val request = ++generation
+        val start = if (refresh) 0 else offset
+        mutable.value = current.copy(loading = true, error = null,
+            policies = if (refresh) emptyList() else current.policies)
+        scope.launch {
+            try {
+                val page = repository.search(current.kindFilter, current.query, start, 40)
+                if (request != generation) return@launch
+                offset = start + page.items.size
+                mutable.value = mutable.value.copy(loading = false,
+                    policies = if (refresh) page.items else mutable.value.policies + page.items,
+                    totalCount = page.totalCount, hasMore = page.hasMore, error = null)
+            } catch (cancelled: CancellationException) {
+                if (request == generation) mutable.value = mutable.value.copy(loading = false)
+                throw cancelled
+            } catch (failure: Exception) {
+                if (request == generation) mutable.value = mutable.value.copy(
+                    loading = false, error = failure.message ?: "Offer policies could not be loaded.")
+            }
+        }
+    }
+
+    fun filter(kind: String) {
+        if (kind !in setOf("all", "coupon", "referral", "loyalty")) return
+        mutable.value = mutable.value.copy(kindFilter = kind)
+        load()
+    }
+
+    fun search(query: String) {
+        if (query.length > 120) return
+        mutable.value = mutable.value.copy(query = query)
+        load()
+    }
+
+    fun open(policyId: String) {
+        val request = ++generation
+        mutable.value = mutable.value.copy(loading = true, error = null)
+        scope.launch {
+            try {
+                val policy = repository.get(policyId)
+                if (request == generation) mutable.value = mutable.value.copy(loading = false, selected = policy)
+            } catch (cancelled: CancellationException) {
+                if (request == generation) mutable.value = mutable.value.copy(loading = false)
+                throw cancelled
+            } catch (failure: Exception) {
+                if (request == generation) mutable.value = mutable.value.copy(
+                    loading = false, error = failure.message ?: "Offer policy detail could not be loaded.")
+            }
+        }
+    }
+
+    fun save(policyId: String?, version: Long?, draft: OwnOfferPolicyDraft) {
+        if (mutable.value.saving) return
+        mutable.value = mutable.value.copy(saving = true, error = null, notice = null)
+        scope.launch {
+            try {
+                val saved = repository.save(policyId, version, draft)
+                mutable.value = mutable.value.copy(saving = false, selected = saved,
+                    notice = "Policy draft saved. Submit it for independent approval.")
+                load()
+            } catch (cancelled: CancellationException) {
+                mutable.value = mutable.value.copy(saving = false)
+                throw cancelled
+            } catch (failure: Exception) {
+                mutable.value = mutable.value.copy(saving = false,
+                    error = failure.message ?: "Offer policy could not be saved.")
+            }
+        }
+    }
+
+    fun transition(action: String, reason: String) {
+        val selected = mutable.value.selected ?: return
+        if (mutable.value.saving || (action == "approve" || action == "reject") && !mutable.value.canApprove) return
+        mutable.value = mutable.value.copy(saving = true, error = null, notice = null)
+        scope.launch {
+            try {
+                val updated = repository.transition(selected.id, selected.version, action, reason)
+                mutable.value = mutable.value.copy(saving = false, selected = updated,
+                    notice = "Policy status updated: " + updated.status)
+                load()
+            } catch (cancelled: CancellationException) {
+                mutable.value = mutable.value.copy(saving = false)
+                throw cancelled
+            } catch (failure: Exception) {
+                mutable.value = mutable.value.copy(saving = false,
+                    error = failure.message ?: "Policy workflow action failed.")
+            }
+        }
+    }
+
+    fun clearSelection() {
+        mutable.value = mutable.value.copy(selected = null, error = null, notice = null)
+    }
+}
