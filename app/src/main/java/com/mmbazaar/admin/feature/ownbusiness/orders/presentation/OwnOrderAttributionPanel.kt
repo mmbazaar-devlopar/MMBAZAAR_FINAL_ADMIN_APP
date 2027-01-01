@@ -91,10 +91,17 @@ class OwnOrderAttributionPanel(
         if (state.attributionActionOrderId == orderId) {
             addView(text(context.getString(R.string.own_order_detail_attribution_saving), 11f, MUTED), spaced())
         }
-        addView(button(
-            context.getString(R.string.own_order_detail_attribution_add),
-            state.attributionActionOrderId == null
-        ) { showEditor() }, spaced())
+        if (detail.attributionEligible) {
+            addView(button(
+                context.getString(R.string.own_order_detail_attribution_add),
+                state.attributionActionOrderId == null
+            ) { showEditor() }, spaced())
+        } else {
+            addView(text(
+                context.getString(R.string.own_order_detail_attribution_ineligible),
+                11f, DANGER
+            ), spaced())
+        }
     }
 
     private fun showEditor() {
