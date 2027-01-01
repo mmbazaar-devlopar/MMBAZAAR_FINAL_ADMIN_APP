@@ -277,9 +277,16 @@ begin
   select exists(
     select 1 from own_business.customer_collections c
     where c.order_id=v_order.id and c.payment_channel in ('cod_courier','bank','mobile_wallet')
-      and c.amount>coalesce((select sum(si.allocated_amount)
-        from own_business.customer_collection_settlement_items si
-        where si.collection_id=c.id),0)
+      and (
+        c.amount>coalesce((select sum(si.allocated_amount)
+          from own_business.customer_collection_settlement_items si
+          where si.collection_id=c.id),0)
+        or exists(
+          select 1 from own_business.customer_collection_settlement_items si
+          join own_business.customer_collection_settlements settlement on settlement.id=si.settlement_id
+          where si.collection_id=c.id and settlement.variance<>0
+        )
+      )
   ) into v_has_unsettled_non_cash;
 
   if not v_is_own then v_reason:='mixed_or_incomplete_own_order';
