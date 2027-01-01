@@ -471,7 +471,7 @@ revoke all on function private.admin_record_own_package_delivery_attempt(
  uuid,text,bigint,bigint,uuid,bigint,text,text,text,text,text,text
 ) from public,anon,authenticated;
 grant execute on function private.admin_record_own_package_delivery_attempt(
- text,bigint,bigint,uuid,bigint,text,text,text,text,text,text
+ uuid,text,bigint,bigint,uuid,bigint,text,text,text,text,text,text
 ) to authenticated;
 
 create or replace function public.admin_record_own_package_delivery_attempt(
@@ -487,7 +487,7 @@ revoke all on function public.admin_record_own_package_delivery_attempt(
  uuid,text,bigint,bigint,uuid,bigint,text,text,text,text,text,text
 ) from public,anon;
 grant execute on function public.admin_record_own_package_delivery_attempt(
- text,bigint,bigint,uuid,bigint,text,text,text,text,text,text
+ uuid,text,bigint,bigint,uuid,bigint,text,text,text,text,text,text
 ) to authenticated;
 
 comment on table own_business.order_shipment_package_attempts is
