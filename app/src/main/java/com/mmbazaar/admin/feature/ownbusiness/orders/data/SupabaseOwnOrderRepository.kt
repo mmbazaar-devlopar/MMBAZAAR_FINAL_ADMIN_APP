@@ -1432,6 +1432,37 @@ class SupabaseOwnOrderRepository(
         )
         if (packageResponse.statusCode !in 200..299) throw SupabaseHttpException(packageResponse.statusCode)
         val packageRows = JSONObject(packageResponse.body).optJSONArray("packages") ?: JSONArray()
+        val reattemptResponse = gateway.executeAuthenticated(
+            AuthenticatedSupabaseRequest(
+                method = "POST",
+                pathAndQuery = "/rest/v1/rpc/admin_list_own_package_rto_reattempts",
+                body = JSONObject().put("p_order_id", orderId).toString()
+            )
+        )
+        if (reattemptResponse.statusCode !in 200..299) throw SupabaseHttpException(reattemptResponse.statusCode)
+        val reattemptRows = JSONObject(reattemptResponse.body).optJSONArray("reattempts") ?: JSONArray()
+        val reattemptsByPackage = buildMap<String, List<com.mmbazaar.admin.feature.ownbusiness.orders.domain.OwnPackageRtoReattempt>> {
+            for (index in 0 until reattemptRows.length()) {
+                val row = reattemptRows.optJSONObject(index) ?: continue
+                val packageId = row.optString("package_id").trim()
+                val reattemptId = row.optString("reattempt_id").trim()
+                if (packageId.isBlank() || reattemptId.isBlank()) continue
+                val item = com.mmbazaar.admin.feature.ownbusiness.orders.domain.OwnPackageRtoReattempt(
+                    reattemptId = reattemptId,
+                    manifestId = row.optString("manifest_id"),
+                    manifestCode = row.optString("manifest_code"),
+                    reattemptNumber = row.optInt("reattempt_number"),
+                    trackingReference = row.optString("tracking_reference"),
+                    status = row.optString("status"),
+                    version = row.optLong("version"),
+                    reason = row.optString("reason"),
+                    createdAt = row.optString("created_at"),
+                    pickupConfirmedAt = row.optString("pickup_confirmed_at").takeIf { it != "null" }.orEmpty(),
+                    pickupConfirmationReference = row.optString("pickup_confirmation_reference").takeIf { it != "null" }.orEmpty()
+                )
+                put(packageId, get(packageId).orEmpty() + item)
+            }
+        }
         val packages = buildList {
             for (index in 0 until packageRows.length()) {
                 val row = packageRows.optJSONObject(index) ?: continue
@@ -1492,7 +1523,8 @@ class SupabaseOwnOrderRepository(
                         returnedAt = row.optString("returned_at").takeIf { it != "null" }.orEmpty(),
                         attempts = attempts,
                         items = packageItems,
-                        rtoReturnId = row.optString("rto_return_id").takeIf { it != "null" }.orEmpty()
+                        rtoReturnId = row.optString("rto_return_id").takeIf { it != "null" }.orEmpty(),
+                        reattempts = reattemptsByPackage[id].orEmpty()
                     )
                 )
             }
@@ -1593,6 +1625,40 @@ class SupabaseOwnOrderRepository(
         )
         if (response.statusCode !in 200..299) throw SupabaseHttpException(response.statusCode)
         return JSONObject(response.body).optString("return_id")
+    }
+
+    override suspend fun createOwnPackageRtoReattempt(
+        orderId: String,
+        packageId: String,
+        expectedPackageVersion: Long,
+        trackingReference: String,
+        routeCode: String,
+        pickupScheduledAt: String,
+        notes: String,
+        reason: String
+    ): String {
+        require(orderId.isNotBlank() && packageId.isNotBlank() && expectedPackageVersion > 0L)
+        require(trackingReference.trim().length in 1..160 && routeCode.trim().length in 1..120)
+        require(pickupScheduledAt.isNotBlank() && notes.length <= 2000 && reason.trim().length in 3..2000)
+        val response = gateway.executeAuthenticated(
+            AuthenticatedSupabaseRequest(
+                method = "POST",
+                pathAndQuery = "/rest/v1/rpc/admin_create_own_package_rto_reattempt",
+                body = JSONObject()
+                    .put("p_request_id", java.util.UUID.randomUUID().toString())
+                    .put("p_order_id", orderId)
+                    .put("p_package_id", packageId)
+                    .put("p_expected_package_version", expectedPackageVersion)
+                    .put("p_tracking_reference", trackingReference.trim())
+                    .put("p_route_code", routeCode.trim())
+                    .put("p_pickup_scheduled_at", pickupScheduledAt.trim())
+                    .put("p_notes", notes.trim())
+                    .put("p_reason", reason.trim())
+                    .toString()
+            )
+        )
+        if (response.statusCode !in 200..299) throw SupabaseHttpException(response.statusCode)
+        return JSONObject(response.body).optString("reattempt_id")
     }
 
     override suspend fun setOwnOrderPackageContents(
