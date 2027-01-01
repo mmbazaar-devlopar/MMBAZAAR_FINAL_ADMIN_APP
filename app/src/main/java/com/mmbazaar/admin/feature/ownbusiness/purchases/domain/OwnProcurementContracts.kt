@@ -193,7 +193,20 @@ data class OwnPurchaseOrderDetail(
     val items: List<OwnPurchaseOrderLine>,
     val sourceRfqReference: OwnPurchaseOrderSourceRfqReference? = null,
     val sourceRequisitionReference: OwnPurchaseOrderSourceRequisitionReference? = null,
-    val receiptHistory: List<OwnPurchaseOrderReceiptHistory> = emptyList()
+    val receiptHistory: List<OwnPurchaseOrderReceiptHistory> = emptyList(),
+    val inventoryProvenanceSummary: OwnPurchaseOrderInventoryProvenanceSummary =
+        OwnPurchaseOrderInventoryProvenanceSummary()
+)
+
+data class OwnPurchaseOrderInventoryProvenanceSummary(
+    val receiptLineCount: Int = 0,
+    val acceptedLineCount: Int = 0,
+    val postedLineCount: Int = 0,
+    val missingPostingLineCount: Int = 0,
+    val quantityMismatchLineCount: Int = 0,
+    val zeroAcceptedLineCount: Int = 0,
+    val acceptedQuantityTotal: Int = 0,
+    val postedQuantityTotal: Int = 0
 )
 
 data class OwnPurchaseOrderSourceRequisitionReference(
