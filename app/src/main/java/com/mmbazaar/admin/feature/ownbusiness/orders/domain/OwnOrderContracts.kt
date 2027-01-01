@@ -497,6 +497,20 @@ data class OwnOrderShipmentPackageAttempt(
     val attemptedAt: String
 )
 
+data class OwnPackageRtoReattempt(
+    val reattemptId: String,
+    val manifestId: String,
+    val manifestCode: String,
+    val reattemptNumber: Int,
+    val trackingReference: String,
+    val status: String,
+    val version: Long,
+    val reason: String,
+    val createdAt: String,
+    val pickupConfirmedAt: String,
+    val pickupConfirmationReference: String
+)
+
 data class OwnOrderShipmentPackage(
     val packageId: String,
     val packageNumber: Int,
@@ -514,7 +528,8 @@ data class OwnOrderShipmentPackage(
     val returnedAt: String,
     val attempts: List<OwnOrderShipmentPackageAttempt> = emptyList(),
     val items: List<OwnOrderShipmentPackageItem> = emptyList(),
-    val rtoReturnId: String = ""
+    val rtoReturnId: String = "",
+    val reattempts: List<OwnPackageRtoReattempt> = emptyList()
 )
 
 data class OwnOrderShipmentTrackingEvent(
@@ -846,6 +861,14 @@ interface OwnOrderRepository {
         reason: String, evidenceReference: String
     ): String {
         throw UnsupportedOperationException("Own package RTO return intake is unavailable")
+    }
+
+    suspend fun createOwnPackageRtoReattempt(
+        orderId: String, packageId: String, expectedPackageVersion: Long,
+        trackingReference: String, routeCode: String, pickupScheduledAt: String,
+        notes: String, reason: String
+    ): String {
+        throw UnsupportedOperationException("Own package RTO reattempt is unavailable")
     }
 
     suspend fun setOwnOrderPackageContents(
