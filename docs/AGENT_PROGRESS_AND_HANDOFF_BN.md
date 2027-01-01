@@ -6850,3 +6850,36 @@ Build/test/compile/lint/audit/check/verification/runtime execution নিষি�
 - **UI/action traceability:** Own Business → Procurement → Supplier Invoices → Finance Review/Approve. The existing approval action remains the only payable-creation entry point; no new client mutation endpoint or button was added.
 - **Known limitations:** Migration has not been applied. The existing unique invoice link is preserved; existing payable rows are not rewritten or backfilled. No build, compile, test, lint, migration execution, database query, audit, check, verification, CI/workflow or runtime operation was performed, as required by PROJECT_GUIDE.md CODE ONLY policy.
 - **Next single task:** Inspect the Supplier Payable detail and Finance payment-entry flow for source-backed stale-snapshot or concurrency gaps between the payable balance and immutable payment events. Preserve append-only events and do not introduce payment reversal, credit-note or journal-posting behavior without an explicit existing contract.
+
+
+## 228. Own Supplier Payable payment stale-snapshot protection
+
+- **Updated at:** 2027-01-01 06:00 +06:00 (Asia/Dhaka)
+- **Status:** CODE_WRITTEN_NOT_TESTED
+- **Phase/Epic:** Phase B — Own Business / Procurement / Supplier Payable Payment Integrity.
+- **Blueprint alignment:** Finance-authorized payable payment recording; append-only payment events; idempotent request handling; payment proof/reference audit; no external transfer initiation or journal posting.
+- **Inspected source-backed gap:**
+  - The existing payment RPC already serializes concurrent requests with SELECT FOR UPDATE, enforces the current outstanding balance and binds idempotent retries to the complete payment/audit payload.
+  - The detail projection exposes paid_amount and updated_at, but the payment RPC did not require the submitted command to match that displayed snapshot. A stale detail screen could therefore submit a payment that still fit the newer outstanding balance without an explicit refresh.
+  - The Android procurement repository/controller exposed payable reads but no typed payment-record command.
+- **Implemented in this batch:**
+  - Replaced the payment RPC signature with required expected_paid_amount and expected_updated_at snapshot arguments.
+  - The server still locks the payable row. Exact idempotent retries are resolved before snapshot comparison, preserving safe retry after a lost response.
+  - A first-time request now fails with a serialization-style stale-snapshot error if either paid amount or updated timestamp changed since the detail was loaded. Failed attempts roll back the tentative event insert.
+  - Preserved Finance authorization, request-ID uniqueness, exact actor/reason/channel/reference binding, outstanding-balance enforcement, append-only event creation and audit logging.
+  - Added OwnSupplierPayablePaymentInput, repository RPC mapping and controller command handling. The controller requires the currently loaded payable detail to match the request snapshot and blocks new payment records when payment-event reconciliation is already mismatched.
+  - No payment was executed, no payable or payment event was mutated, and no journal or ledger posting was added.
+- **Changed files:**
+  - supabase/migrations/20270101190000_own_supplier_payable_stale_snapshot_guard.sql
+  - app/src/main/java/com/mmbazaar/admin/feature/ownbusiness/purchases/domain/OwnProcurementContracts.kt
+  - app/src/main/java/com/mmbazaar/admin/feature/ownbusiness/purchases/data/SupabaseOwnProcurementRepository.kt
+  - app/src/main/java/com/mmbazaar/admin/feature/ownbusiness/purchases/presentation/OwnProcurementController.kt
+  - docs/AGENT_PROGRESS_AND_HANDOFF_BN.md
+- **Commit SHAs:**
+  - Domain contract: 4672adeb341e90d7ac7497902f786ede5d81c4cc
+  - Repository: feb364dbf8dfcfd3ec7e785216a2cb7f68051b2e
+  - Controller: 98102f398c6dda5e839e126b0c144a8699005961
+  - SQL migration: f80387524afb1cd7c50f08685d38e7f6e0026f2f
+  - Progress handoff: pending.
+- **Known limitations:** The migration has not been applied. The existing payable detail remains read-only; no Android payment-entry form/action is exposed yet. The new typed command is ready for the next UI integration batch. No build, compile, test, lint, migration execution, database query, audit, check, verification, CI/workflow or runtime operation was performed, as required by PROJECT_GUIDE.md CODE ONLY policy.
+- **Next single task:** Inspect the Own Procurement payable detail screen and Finance permission/action routing, then add a reason-bearing manual payment-record form that passes the exact loaded paid_amount and updated_at snapshot plus a stable request UUID; keep the action explicitly labelled as recording an already-completed payment, not initiating a transfer. Require external reference for bank, mobile-wallet and card channels. Do not add payment reversal, automatic journal posting or provider transfer execution.
