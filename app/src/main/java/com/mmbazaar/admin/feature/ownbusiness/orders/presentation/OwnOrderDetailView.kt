@@ -145,7 +145,10 @@ class OwnOrderDetailView(
         fun loadRefundEligibility(orderId: String)
         fun requestCustomerRefundApproval(
             orderId: String, returnId: String, collectionId: String, amount: java.math.BigDecimal,
-            paymentChannel: String, method: String, reason: String
+            paymentChannel: String, method: String, reason: String,
+            itemAllocations: List<com.mmbazaar.admin.feature.ownbusiness.orders.domain.OwnCustomerRefundApprovalItemAllocation>,
+            deliveryRefundAmount: java.math.BigDecimal, feeRefundAmount: java.math.BigDecimal,
+            otherAdjustmentAmount: java.math.BigDecimal, allocationReason: String
         )
         fun decideCustomerRefundApproval(
             orderId: String,
@@ -1481,46 +1484,97 @@ class OwnOrderDetailView(
     }
 
     private fun requestCustomerRefund(returnId: String, collectionId: String) {
+        val receipt = currentState.orderDetails[orderId]?.customerReturns?.returns
+            ?.firstOrNull { it.returnId == returnId } ?: return
+        val acceptedLines = receipt.items.filter { (it.acceptedQuantity ?: 0) > 0 }
+        if (acceptedLines.isEmpty() || acceptedLines.any { it.acceptedQuantity == null }) return
         val panel = LinearLayout(context).apply {
             orientation = LinearLayout.VERTICAL
             setPadding(dp(8), dp(4), dp(8), dp(4))
         }
         fun field(hintText: String) = EditText(context).apply { hint = hintText }
-        val amount = field(context.getString(R.string.own_order_detail_refund_amount))
-        amount.inputType = android.text.InputType.TYPE_CLASS_NUMBER or
-            android.text.InputType.TYPE_NUMBER_FLAG_DECIMAL
         val channels = listOf("cash", "cod_cash", "cod_courier", "bank", "mobile_wallet", "card", "other")
         val channel = android.widget.Spinner(context).apply {
             adapter = android.widget.ArrayAdapter(context, android.R.layout.simple_spinner_dropdown_item, channels)
         }
         val method = field(context.getString(R.string.own_order_detail_refund_method))
+        panel.addView(text(context.getString(R.string.own_order_detail_refund_channel), 12f, MUTED), spaced())
+        panel.addView(channel, spaced())
+        panel.addView(method, spaced())
+        panel.addView(text(context.getString(R.string.own_order_detail_refund_allocation_policy), 11f, MUTED), spaced())
+        val itemEditors = acceptedLines.map { line ->
+            panel.addView(text(
+                line.productTitle + " • " + context.getString(
+                    R.string.own_order_detail_refund_accepted_quantity, line.acceptedQuantity ?: 0
+                ), 12f, INK, true
+            ), spaced())
+            val itemAmount = field(context.getString(R.string.own_order_detail_refund_item_amount))
+            itemAmount.inputType = android.text.InputType.TYPE_CLASS_NUMBER or android.text.InputType.TYPE_NUMBER_FLAG_DECIMAL
+            val discount = field(context.getString(R.string.own_order_detail_refund_discount_deduction))
+            discount.inputType = android.text.InputType.TYPE_CLASS_NUMBER or android.text.InputType.TYPE_NUMBER_FLAG_DECIMAL
+            val itemReason = field(context.getString(R.string.own_order_detail_refund_item_allocation_reason))
+            itemReason.minLines = 1
+            panel.addView(itemAmount, spaced())
+            panel.addView(discount, spaced())
+            panel.addView(itemReason, spaced())
+            RefundAllocationEditor(line.returnItemId, line.acceptedQuantity ?: 0, itemAmount, discount, itemReason)
+        }
+        val delivery = field(context.getString(R.string.own_order_detail_refund_delivery_amount))
+        delivery.inputType = android.text.InputType.TYPE_CLASS_NUMBER or android.text.InputType.TYPE_NUMBER_FLAG_DECIMAL
+        val fee = field(context.getString(R.string.own_order_detail_refund_fee_amount))
+        fee.inputType = android.text.InputType.TYPE_CLASS_NUMBER or android.text.InputType.TYPE_NUMBER_FLAG_DECIMAL
+        val other = field(context.getString(R.string.own_order_detail_refund_other_adjustment))
+        other.inputType = android.text.InputType.TYPE_CLASS_NUMBER or android.text.InputType.TYPE_NUMBER_FLAG_DECIMAL or
+            android.text.InputType.TYPE_NUMBER_FLAG_SIGNED
+        val allocationReason = field(context.getString(R.string.own_order_detail_refund_allocation_reason))
+        allocationReason.minLines = 2
         val reason = field(context.getString(R.string.own_order_detail_refund_reason))
-        listOf(
-            text(context.getString(R.string.own_order_detail_refund_channel), 12f, MUTED),
-            channel, amount, method, reason
-        ).forEach { panel.addView(it, spaced()) }
+        reason.minLines = 2
+        listOf(delivery, fee, other, allocationReason, reason).forEach { panel.addView(it, spaced()) }
+        val scroll = ScrollView(context).apply { addView(panel) }
         AlertDialog.Builder(context)
             .setTitle(context.getString(R.string.own_order_detail_request_refund_approval_title))
             .setMessage(context.getString(R.string.own_order_detail_refund_approval_message))
-            .setView(panel)
+            .setView(scroll)
             .setNegativeButton(context.getString(R.string.common_cancel), null)
             .setPositiveButton(context.getString(R.string.own_order_detail_request_refund_approval)) { _, _ ->
-                val value = runCatching {
-                    java.math.BigDecimal(amount.text?.toString()?.trim().orEmpty())
-                }.getOrNull()
-                val methodText = method.text?.toString().orEmpty().trim()
+                fun decimal(edit: EditText): java.math.BigDecimal? =
+                    runCatching { java.math.BigDecimal(edit.text?.toString()?.trim().orEmpty().ifBlank { "0" }) }.getOrNull()
+                val allocations = itemEditors.mapNotNull { editor ->
+                    val itemAmount = decimal(editor.itemAmount)
+                    val discountAmount = decimal(editor.discountDeduction)
+                    val itemReason = editor.reason.text?.toString().orEmpty().trim()
+                    if (itemAmount == null || discountAmount == null || itemAmount < java.math.BigDecimal.ZERO ||
+                        discountAmount < java.math.BigDecimal.ZERO || discountAmount > itemAmount ||
+                        itemReason.length !in 3..500) null
+                    else OwnCustomerRefundApprovalItemAllocation(
+                        editor.returnItemId, editor.acceptedQuantity, itemAmount, discountAmount, itemReason
+                    )
+                }
+                val deliveryAmount = decimal(delivery)
+                val feeAmount = decimal(fee)
+                val otherAmount = decimal(other)
                 val reasonText = reason.text?.toString().orEmpty().trim()
-                if (value == null || value <= java.math.BigDecimal.ZERO ||
-                    methodText.isBlank() || reasonText.isBlank()
+                val allocationReasonText = allocationReason.text?.toString().orEmpty().trim()
+                val total = allocations.fold(java.math.BigDecimal.ZERO) { sum, item ->
+                    sum.add(item.itemRefundAmount).subtract(item.discountDeduction)
+                }.add(deliveryAmount ?: java.math.BigDecimal.ZERO)
+                    .add(feeAmount ?: java.math.BigDecimal.ZERO)
+                    .add(otherAmount ?: java.math.BigDecimal.ZERO)
+                if (allocations.size != itemEditors.size || deliveryAmount == null || feeAmount == null ||
+                    otherAmount == null || deliveryAmount < java.math.BigDecimal.ZERO ||
+                    feeAmount < java.math.BigDecimal.ZERO || total <= java.math.BigDecimal.ZERO ||
+                    total.scale() > 2 || method.text?.toString().orEmpty().trim().isBlank() ||
+                    reasonText.isBlank() || allocationReasonText.length !in 3..2000
                 ) {
                     AlertDialog.Builder(context)
-                        .setMessage(context.getString(R.string.own_order_detail_refund_validation))
-                        .setPositiveButton(context.getString(R.string.common_ok), null)
-                        .show()
+                        .setMessage(context.getString(R.string.own_order_detail_refund_allocation_validation))
+                        .setPositiveButton(context.getString(R.string.common_ok), null).show()
                 } else {
                     actions.requestCustomerRefundApproval(
-                        orderId, returnId, collectionId, value,
-                        channel.selectedItem?.toString().orEmpty(), methodText, reasonText
+                        orderId, returnId, collectionId, total,
+                        channel.selectedItem?.toString().orEmpty(), method.text?.toString().orEmpty().trim(),
+                        reasonText, allocations, deliveryAmount, feeAmount, otherAmount, allocationReasonText
                     )
                 }
             }.show()
@@ -1578,6 +1632,14 @@ class OwnOrderDetailView(
                 }
             }.show()
     }
+
+    private data class RefundAllocationEditor(
+        val returnItemId: String,
+        val acceptedQuantity: Int,
+        val itemAmount: EditText,
+        val discountDeduction: EditText,
+        val reason: EditText
+    )
 
     private data class ReturnIntakeEditor(
         val orderItemId: String,
