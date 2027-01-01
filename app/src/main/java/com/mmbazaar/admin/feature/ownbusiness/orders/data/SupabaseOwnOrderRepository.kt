@@ -1177,6 +1177,7 @@ class SupabaseOwnOrderRepository(
                         .put("accepted_quantity", line.acceptedQuantity)
                         .put("condition", line.condition)
                         .put("note", line.note)
+                        .put("bin_id", line.binId ?: JSONObject.NULL)
                 )
             }
         }
