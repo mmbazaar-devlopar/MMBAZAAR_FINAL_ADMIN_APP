@@ -249,25 +249,57 @@ create or replace function private.admin_list_own_customer_refund_approvals(p_or
 returns jsonb language plpgsql stable security definer
 set search_path=pg_catalog,public,private,own_business,pg_temp
 as $$
-declare v_rows jsonb;
+declare
+ v_rows jsonb;
+ v_total integer;
+ v_limit constant integer:=100;
+ v_event_limit constant integer:=30;
 begin
  if not private.can_manage_finance() then raise exception 'Finance permission required' using errcode='42501'; end if;
  if not exists(select 1 from own_business.orders where id=p_order_id) then raise exception 'Own order not found' using errcode='P0002'; end if;
- select coalesce(jsonb_agg(jsonb_build_object(
-   'approval_request_id',a.id,'request_id',a.request_id,'return_id',a.return_id,
-   'collection_id',a.collection_id,'amount',a.amount,'method',a.method,
-   'payment_channel',a.payment_channel,'reason',a.reason,'requested_by',a.requested_by,
-   'status',a.status,'approved_by',a.approved_by,'decision_reason',a.decision_reason,
-   'decided_at',a.decided_at,'executed_refund_id',a.executed_refund_id,
-   'version',a.version,'created_at',a.created_at,
-   'events',coalesce((select jsonb_agg(jsonb_build_object(
-     'event_id',e.id,'event_type',e.event_type,'actor_id',e.actor_id,
-     'reason',e.reason,'created_at',e.created_at) order by e.created_at desc,e.id desc)
-     from own_business.customer_refund_approval_events e where e.approval_request_id=a.id),'[]'::jsonb)
- ) order by a.created_at desc,a.id desc),'[]'::jsonb)
- into v_rows from own_business.customer_refund_approval_requests a
- where a.order_id=p_order_id;
- return jsonb_build_object('approvals',v_rows);
+ select count(*)::integer into v_total
+ from own_business.customer_refund_approval_requests a where a.order_id=p_order_id;
+
+ select coalesce(jsonb_agg(page.row_json order by page.created_at desc,page.approval_id desc),'[]'::jsonb)
+ into v_rows
+ from (
+   select a.id as approval_id,a.created_at,
+     jsonb_build_object(
+       'approval_request_id',a.id,'request_id',a.request_id,'return_id',a.return_id,
+       'collection_id',a.collection_id,'amount',a.amount,'method',a.method,
+       'payment_channel',a.payment_channel,'reason',a.reason,'requested_by',a.requested_by,
+       'status',a.status,'approved_by',a.approved_by,'decision_reason',a.decision_reason,
+       'decided_at',a.decided_at,'executed_refund_id',a.executed_refund_id,
+       'version',a.version,'created_at',a.created_at,
+       'events',coalesce((
+         select jsonb_agg(jsonb_build_object(
+           'event_id',e.id,'event_type',e.event_type,'actor_id',e.actor_id,
+           'reason',e.reason,'created_at',e.created_at)
+           order by e.created_at desc,e.id desc)
+         from (
+           select e.* from own_business.customer_refund_approval_events e
+           where e.approval_request_id=a.id
+           order by e.created_at desc,e.id desc
+           limit v_event_limit
+         ) e
+       ),'[]'::jsonb),
+       'event_total_count',(
+         select count(*)::integer from own_business.customer_refund_approval_events e
+         where e.approval_request_id=a.id
+       ),
+       'event_history_truncated',(
+         select count(*)>v_event_limit from own_business.customer_refund_approval_events e
+         where e.approval_request_id=a.id
+       )
+     ) as row_json
+   from own_business.customer_refund_approval_requests a
+   where a.order_id=p_order_id
+   order by a.created_at desc,a.id desc
+   limit v_limit
+ ) page;
+
+ return jsonb_build_object('approvals',v_rows,'total_count',v_total,
+   'page_limit',v_limit,'has_more',v_total>v_limit);
 end $$;
 
 create or replace function private.admin_record_own_customer_refund_v3(
@@ -300,7 +332,7 @@ begin
  perform pg_advisory_xact_lock(hashtextextended('own:refund-execution:'||p_request_id::text,0));
  select * into v_existing from own_business.customer_refunds where request_id=p_request_id;
  if found then
-   if v_existing.approval_request_id<>p_approval_request_id or v_existing.order_id<>p_order_id
+   if v_existing.approval_request_id is distinct from p_approval_request_id or v_existing.order_id<>p_order_id
      or v_existing.return_id<>p_return_id or v_existing.collection_id<>p_collection_id
      or v_existing.amount<>p_amount or v_existing.method<>v_method
      or v_existing.payment_channel<>v_channel or v_existing.transaction_ref<>v_reference
