@@ -236,6 +236,7 @@ begin
         raise exception 'Existing payable does not match the complete approved invoice snapshot'
           using errcode='23514';
       end if;
+      v_payable_id := v_existing.id;
     end if;
   end if;
 
