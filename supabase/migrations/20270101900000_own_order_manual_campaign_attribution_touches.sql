@@ -65,12 +65,12 @@ begin
    or p_channel is null or p_channel not in ('website','app','social','messaging','offline')
    or length(btrim(coalesce(p_source,''))) not between 1 and 100
    or length(btrim(coalesce(p_medium,''))) not between 1 and 100
-   or length(coalesce(p_utm_source,''))>100 or length(coalesce(p_utm_medium,''))>100
-   or length(coalesce(p_utm_campaign,''))>100 or length(coalesce(p_utm_term,''))>100
-   or length(coalesce(p_utm_content,''))>100
-   or length(coalesce(p_landing_page_url,''))>2048
-   or (coalesce(p_landing_page_url,'')<>'' and p_landing_page_url !~* '^https?://')
-   or length(coalesce(p_evidence_reference,''))>500
+   or length(btrim(coalesce(p_utm_source,'')))>100 or length(btrim(coalesce(p_utm_medium,'')))>100
+   or length(btrim(coalesce(p_utm_campaign,'')))>100 or length(btrim(coalesce(p_utm_term,'')))>100
+   or length(btrim(coalesce(p_utm_content,'')))>100
+   or length(btrim(coalesce(p_landing_page_url,'')))>2048
+   or (btrim(coalesce(p_landing_page_url,''))<>'' and btrim(p_landing_page_url) !~* '^https?://')
+   or length(btrim(coalesce(p_evidence_reference,'')))>500
    or length(btrim(coalesce(p_reason,''))) not between 4 and 500 then
    raise exception 'Order attribution touch fields are invalid' using errcode='22023';
  end if;
@@ -87,20 +87,20 @@ begin
    select * into v_campaign from own_business.marketing_campaigns c where c.id=p_campaign_id for share;
    if not found or v_campaign.status not in ('scheduled','completed')
      or not (p_channel=any(v_campaign.channels))
-     or (nullif(v_campaign.utm_source,'') is not null and coalesce(p_utm_source,'')<>v_campaign.utm_source)
-     or (nullif(v_campaign.utm_medium,'') is not null and coalesce(p_utm_medium,'')<>v_campaign.utm_medium)
-     or (nullif(v_campaign.utm_campaign,'') is not null and coalesce(p_utm_campaign,'')<>v_campaign.utm_campaign)
-     or (nullif(v_campaign.utm_term,'') is not null and coalesce(p_utm_term,'')<>v_campaign.utm_term)
-     or (nullif(v_campaign.utm_content,'') is not null and coalesce(p_utm_content,'')<>v_campaign.utm_content) then
+     or (nullif(v_campaign.utm_source,'') is not null and btrim(coalesce(p_utm_source,''))<>v_campaign.utm_source)
+     or (nullif(v_campaign.utm_medium,'') is not null and btrim(coalesce(p_utm_medium,''))<>v_campaign.utm_medium)
+     or (nullif(v_campaign.utm_campaign,'') is not null and btrim(coalesce(p_utm_campaign,''))<>v_campaign.utm_campaign)
+     or (nullif(v_campaign.utm_term,'') is not null and btrim(coalesce(p_utm_term,''))<>v_campaign.utm_term)
+     or (nullif(v_campaign.utm_content,'') is not null and btrim(coalesce(p_utm_content,''))<>v_campaign.utm_content) then
      raise exception 'Campaign is not eligible for this order date, channel or UTM campaign' using errcode='23514';
    end if;
  end if;
  v_fingerprint:=md5(jsonb_build_object(
    'order_id',p_order_id,'campaign_id',p_campaign_id,'channel',p_channel,
-   'source',btrim(p_source),'medium',btrim(p_medium),'utm_source',coalesce(p_utm_source,''),
-   'utm_medium',coalesce(p_utm_medium,''),'utm_campaign',coalesce(p_utm_campaign,''),
-   'utm_term',coalesce(p_utm_term,''),'utm_content',coalesce(p_utm_content,''),
-   'landing_page_url',coalesce(p_landing_page_url,''),'evidence_reference',coalesce(p_evidence_reference,''),
+   'source',btrim(p_source),'medium',btrim(p_medium),'utm_source',btrim(coalesce(p_utm_source,'')),
+   'utm_medium',btrim(coalesce(p_utm_medium,'')),'utm_campaign',btrim(coalesce(p_utm_campaign,'')),
+   'utm_term',btrim(coalesce(p_utm_term,'')),'utm_content',btrim(coalesce(p_utm_content,'')),
+   'landing_page_url',btrim(coalesce(p_landing_page_url,'')),'evidence_reference',btrim(coalesce(p_evidence_reference,'')),
    'reason',btrim(p_reason),'actor',auth.uid())::text);
  perform pg_advisory_xact_lock(hashtextextended('own:order-attribution:'||p_request_id::text,0));
  select * into v_existing from own_business.order_attribution_requests where request_id=p_request_id;
@@ -114,9 +114,9 @@ begin
    order_id,campaign_id,channel,source,medium,utm_source,utm_medium,utm_campaign,utm_term,utm_content,
    landing_page_url,evidence_reference,attribution_method,reason,captured_by
  ) values(
-   p_order_id,p_campaign_id,p_channel,btrim(p_source),btrim(p_medium),coalesce(p_utm_source,''),
-   coalesce(p_utm_medium,''),coalesce(p_utm_campaign,''),coalesce(p_utm_term,''),
-   coalesce(p_utm_content,''),coalesce(p_landing_page_url,''),coalesce(p_evidence_reference,''),
+   p_order_id,p_campaign_id,p_channel,btrim(p_source),btrim(p_medium),btrim(coalesce(p_utm_source,'')),
+   btrim(coalesce(p_utm_medium,'')),btrim(coalesce(p_utm_campaign,'')),btrim(coalesce(p_utm_term,'')),
+   btrim(coalesce(p_utm_content,'')),btrim(coalesce(p_landing_page_url,'')),btrim(coalesce(p_evidence_reference,'')),
    'manual',btrim(p_reason),auth.uid()
  ) returning id into v_id;
  insert into own_business.order_attribution_requests(request_id,request_fingerprint,touch_id)
