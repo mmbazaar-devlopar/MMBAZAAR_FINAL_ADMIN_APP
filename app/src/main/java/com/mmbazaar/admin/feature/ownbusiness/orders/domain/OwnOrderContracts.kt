@@ -599,6 +599,7 @@ data class OwnOrderDetail(
     val deliveryDistrict: String = "",
     val deliveryArea: String = "",
     val deliveryPostalCode: String = "",
+    val deliveryDestinationVersion: Long = 1L,
     val notes: String,
     val status: String,
     val paymentMethod: String,
@@ -771,6 +772,13 @@ interface OwnOrderRepository {
         eventLocation: String, description: String
     ): OwnOrderShipmentSnapshot {
         throw UnsupportedOperationException("Own shipment tracking event recording is unavailable")
+    }
+
+    suspend fun updateOwnOrderDeliveryDestination(
+        orderId: String, expectedVersion: Long, district: String, area: String,
+        postalCode: String, reason: String
+    ): OwnOrderDetail {
+        throw UnsupportedOperationException("Own order destination amendment is unavailable")
     }
 
     suspend fun createOwnCourierClaim(
