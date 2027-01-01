@@ -3388,4 +3388,18 @@ SLA: %5$s • Escalation L%6$d • সংস্করণ %7$d
     <string name="own_pim_permission_denied">এই Own PIM পরিচালনার অনুমতি নেই।</string>
     <string name="own_pim_snapshot_missing">PIM তথ্য পাওয়া যায়নি। রিফ্রেশ করুন।</string>
     <string name="own_pim_counts">Attribute: %1$d • Media: %2$d</string>
+    <string name="own_pim_bulk_result">Bulk result • সংরক্ষিত %1$d • Conflict %2$d • ব্যর্থ %3$d</string>
+    <string name="own_pim_bulk_row_error">%1$s: %2$s • %3$s</string>
+    <string name="own_pim_product_id_label">Own Product ID: %1$s</string>
+    <string name="own_pim_template_attribute_option">%1$s • %2$s</string>
+    <string name="own_pim_no_template_attributes">এই category-তে সক্রিয় attribute definition নেই। আগে dictionary-তে attribute তৈরি করুন।</string>
+    <string name="own_pim_no_definitions">এখনো কোনো attribute definition নেই। উপরের ফর্ম দিয়ে তৈরি করুন।</string>
+    <string name="own_pim_definition_summary">%1$s • %2$s • %3$s • ID: %4$s%5$s</string>
+    <string name="own_pim_required_suffix"> • আবশ্যক</string>
+    <string name="own_pim_edit_definition">Definition সম্পাদনা</string>
+    <string name="own_pim_choice_hint">একটি নির্বাচন: %1$s</string>
+    <string name="own_pim_multi_choice_hint">একাধিক নির্বাচন comma separated: %1$s</string>
+    <string name="own_pim_boolean_hint">true / false</string>
+    <string name="own_pim_no_product_values">Attribute তৈরি হওয়ার পর এখানে product-specific value field দেখা যাবে।</string>
+    <string name="own_pim_impact_summary">Impact preview • Active products %1$d • Template-এর পর অসম্পূর্ণ %2$d • সম্পূর্ণ %3$d</string>
 </resources>
