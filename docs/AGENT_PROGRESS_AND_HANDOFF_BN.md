@@ -7255,3 +7255,30 @@ Build/test/compile/lint/audit/check/verification/runtime execution নিষি�
   - `docs/AGENT_PROGRESS_AND_HANDOFF_BN.md`
 - **Known limitations:** Migration is written but not applied. No build, compile, test, lint, audit, check, verification, migration execution, database query, CI/workflow, or runtime operation was performed, as required by PROJECT_GUIDE.md CODE ONLY policy. Status remains `CODE_WRITTEN_NOT_TESTED`.
 - **Next single task:** Inspect the requisition detail's existing lifecycle/audit history and implement a bounded, read-only requisition decision timeline (submitted/approved/rejected/conversion evidence) only from persisted source evidence, without inventing missing historical events or changing requisition workflow state.
+## 242. Own Procurement requisition decision and conversion timeline
+
+- **Updated at:** 2027-01-01 09:37 +06:00 (Asia/Dhaka)
+- **Status:** CODE_WRITTEN_NOT_TESTED
+- **Phase/Epic:** Phase B — Own Business only / Procurement / Requisition Decision Traceability.
+- **Blueprint alignment:** Own Procurement feature ownership; immutable append-only audit evidence; bounded permission-checked read models; requisition → RFQ → PO source traceability.
+- **Source-backed gap:** Requisition detail exposed only the current status and line quantities. The existing append-only `own_business.procurement_audit` already records requisition submission/approval/rejection, RFQ creation references the requisition ID, and issued purchase orders retain their requisition foreign key plus a PO-issued audit event. Those persisted facts were not presented together in the requisition detail.
+- **Implemented in this batch:**
+  - Added a forward-only migration replacing the existing private requisition-detail read function while preserving its public RPC signature, permission gate, item projection, and authenticated-only grants.
+  - Added a read-only `decision_timeline` projection from persisted requisition audit events, RFQ-created audit events joined by explicit requisition reference, and PO-issued audit events joined through the purchase-order requisition foreign key.
+  - Applied a deterministic newest-100 row bound, then returned the selected events in chronological order. No synthetic events are generated from current status or timestamps.
+  - Added typed `OwnRequisitionTimelineEvent` mapping and rendered submission, approval/rejection, RFQ creation, and PO issuance in the requisition detail screen.
+  - Added English and Bengali labels for timeline event types, references, actor IDs, notes, and empty state.
+  - Preserved requisition lifecycle mutations, immutable RFQ/PO records, existing Android RPC request signature, and Supplier/Reseller isolation.
+- **Changed files:**
+  - `supabase/migrations/20270101310000_own_procurement_requisition_decision_timeline.sql`
+  - `app/src/main/java/com/mmbazaar/admin/feature/ownbusiness/purchases/domain/OwnProcurementContracts.kt`
+  - `app/src/main/java/com/mmbazaar/admin/feature/ownbusiness/purchases/data/SupabaseOwnProcurementRepository.kt`
+  - `app/src/main/java/com/mmbazaar/admin/feature/ownbusiness/purchases/presentation/OwnProcurementView.kt`
+  - `app/src/main/res/values/strings.xml`
+  - `app/src/main/res/values-bn/strings.xml`
+  - `docs/AGENT_PROGRESS_AND_HANDOFF_BN.md`
+- **Commit SHAs:** migration `46662b93bad5bf3ac75abf580b2de79e008a5dd8`; domain `16732d995d12d7efad4a21f29d2e480bd797d78d`; repository `373675031afef3f0edb7fe69eb75b7453803eacf`; UI `4eb6057bee67ec61514b29952e0e802c2d0d02f3`; English strings `f8c44e6d16bb36824ee4b60f1a82b599acd33ed1`; Bengali strings `7b110b4c93aae99db0dabd313ee8898a11a45399`; progress/handoff recorded by this documentation commit.
+- **UI/action traceability:** Own Business → Procurement → Requisition detail. Timeline entries are read-only, source-labelled, and show persisted actor, timestamp, note, and RFQ/PO reference where available. Existing approve/reject and create-RFQ actions retain their prior controls and permissions.
+- **Known limitations:** Migration is written but not applied. No build, compile, test, lint, audit, check, verification, migration execution, database query, CI/workflow, or runtime operation was performed, as required by `PROJECT_GUIDE.md` CODE ONLY policy. Status remains `CODE_WRITTEN_NOT_TESTED`.
+- **Next single task:** Add cursor pagination to the requisition decision timeline so older audit-backed RFQ/PO conversion events remain accessible beyond the bounded first page; preserve deterministic timestamp/ID ordering and reject stale page responses when the selected requisition changes.
+
