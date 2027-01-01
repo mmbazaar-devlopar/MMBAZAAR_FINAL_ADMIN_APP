@@ -1254,8 +1254,11 @@ class OwnBusinessWorkspaceActivity : ScopedPreferencesActivity() {
                     orderId: String,
                     reason: String,
                     evidenceReference: String,
-                    items: List<com.mmbazaar.admin.feature.ownbusiness.orders.domain.OwnCustomerReturnLineRequest>
-                ) = ordersController.createCustomerReturn(orderId, reason, evidenceReference, items)
+                    items: List<com.mmbazaar.admin.feature.ownbusiness.orders.domain.OwnCustomerReturnLineRequest>,
+                    evidenceAttachmentIds: List<String>
+                ) = ordersController.createCustomerReturn(
+                    orderId, reason, evidenceReference, items, evidenceAttachmentIds
+                )
                 override fun recordCustomerReturnQc(
                     returnId: String,
                     items: List<com.mmbazaar.admin.feature.ownbusiness.orders.domain.OwnCustomerReturnQcLineRequest>
