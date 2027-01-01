@@ -2,6 +2,7 @@ package com.mmbazaar.admin.feature.ownbusiness.marketing.presentation
 
 import com.mmbazaar.admin.feature.ownbusiness.marketing.domain.OwnMarketingCampaign
 import com.mmbazaar.admin.feature.ownbusiness.marketing.domain.OwnMarketingCampaignDraft
+import com.mmbazaar.admin.feature.ownbusiness.marketing.domain.OwnMarketingCreativeAssetDraft
 import com.mmbazaar.admin.feature.ownbusiness.marketing.domain.OwnMarketingRepository
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
@@ -21,7 +22,8 @@ data class OwnMarketingState(
     val selected: OwnMarketingCampaign? = null,
     val totalCount: Int = 0,
     val hasMore: Boolean = false,
-    val canApprove: Boolean = false,
+    val canApproveCampaign: Boolean = false,
+    val canApproveCreative: Boolean = false,
     val error: String? = null,
     val notice: String? = null
 )
@@ -29,9 +31,12 @@ data class OwnMarketingState(
 class OwnMarketingController(
     private val repository: OwnMarketingRepository,
     private val scope: CoroutineScope,
-    canApprove: Boolean
+    canApproveCampaign: Boolean,
+    canApproveCreative: Boolean
 ) {
-    private val mutable = MutableStateFlow(OwnMarketingState(canApprove = canApprove))
+    private val mutable = MutableStateFlow(OwnMarketingState(
+        canApproveCampaign = canApproveCampaign, canApproveCreative = canApproveCreative
+    ))
     val state: StateFlow<OwnMarketingState> = mutable.asStateFlow()
     private val pageSize = 40
     private var nextOffset = 0
@@ -147,6 +152,57 @@ class OwnMarketingController(
             } catch (failure: Exception) {
                 mutable.value = mutable.value.copy(
                     saving = false, error = failure.message ?: "Campaign workflow action failed."
+                )
+            }
+        }
+    }
+
+    fun saveCreative(
+        campaignId: String, creativeId: String?, expectedVersion: Long?, draft: OwnMarketingCreativeAssetDraft
+    ) {
+        if (mutable.value.saving) return
+        mutable.value = mutable.value.copy(saving = true, error = null, notice = null)
+        scope.launch {
+            try {
+                val campaign = repository.saveCreativeAsset(campaignId, creativeId, expectedVersion, draft)
+                mutable.value = mutable.value.copy(
+                    saving = false, selected = campaign,
+                    notice = "Creative asset saved as draft. Submit it for rights review.",
+                    error = null
+                )
+                load(refresh = true)
+            } catch (cancelled: CancellationException) {
+                mutable.value = mutable.value.copy(saving = false)
+                throw cancelled
+            } catch (failure: Exception) {
+                mutable.value = mutable.value.copy(
+                    saving = false, error = failure.message ?: "Creative asset could not be saved."
+                )
+            }
+        }
+    }
+
+    fun transitionCreative(
+        campaignId: String, creativeId: String, expectedVersion: Long, action: String, reason: String
+    ) {
+        if (mutable.value.saving) return
+        mutable.value = mutable.value.copy(saving = true, error = null, notice = null)
+        scope.launch {
+            try {
+                val campaign = repository.transitionCreativeAsset(
+                    campaignId, creativeId, expectedVersion, action, reason
+                )
+                mutable.value = mutable.value.copy(
+                    saving = false, selected = campaign,
+                    notice = "Creative rights workflow updated.", error = null
+                )
+                load(refresh = true)
+            } catch (cancelled: CancellationException) {
+                mutable.value = mutable.value.copy(saving = false)
+                throw cancelled
+            } catch (failure: Exception) {
+                mutable.value = mutable.value.copy(
+                    saving = false, error = failure.message ?: "Creative rights workflow action failed."
                 )
             }
         }
