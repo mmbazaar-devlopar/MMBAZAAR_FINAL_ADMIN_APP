@@ -383,6 +383,20 @@ class OwnProcurementView(
             val panel = card()
             panel.addView(label(context.getString(R.string.own_procurement_ui_grn_title, grn.grnNumber, procurementStatusLabel(grn.status)), 15f, INK, true))
             panel.addView(label(context.getString(R.string.own_procurement_ui_grn_inventory_provenance_title), 14f, INK, true), spaced())
+            val provenance = grn.inventoryProvenanceSummary
+            panel.addView(label(
+                context.getString(
+                    R.string.own_procurement_ui_grn_inventory_summary,
+                    provenance.lineCount,
+                    provenance.acceptedLineCount,
+                    provenance.postedLineCount,
+                    provenance.missingPostingLineCount,
+                    provenance.quantityMismatchLineCount,
+                    provenance.zeroAcceptedLineCount,
+                    provenance.acceptedQuantityTotal,
+                    provenance.postedQuantityTotal
+                ), 12f, if (provenance.missingPostingLineCount > 0 || provenance.quantityMismatchLineCount > 0) DANGER else INK, true
+            ), spaced())
             grn.items.forEach { line ->
                 panel.addView(label(
                     context.getString(R.string.own_procurement_ui_grn_line, line.productTitle, line.receivedQuantity, line.acceptedQuantity, line.rejectedQuantity, procurementStatusLabel(line.inspectionStatus)),
