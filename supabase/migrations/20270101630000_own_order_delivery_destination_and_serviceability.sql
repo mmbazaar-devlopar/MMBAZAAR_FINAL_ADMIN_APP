@@ -74,7 +74,7 @@ begin
  if nullif(v_order_id,'') is null then raise exception 'Own manual order creation returned no order ID' using errcode='P0001'; end if;
  update own_business.orders set
    delivery_district=v_district,delivery_area=v_area,delivery_postal_code=v_postal,
-   delivery_zone=v_district,updated_at=now()
+   updated_at=now()
  where id=v_order_id;
  update own_business.order_intake_destination_requests set order_id=v_order_id
  where actor_id=v_actor and idempotency_key=p_idempotency_key;
