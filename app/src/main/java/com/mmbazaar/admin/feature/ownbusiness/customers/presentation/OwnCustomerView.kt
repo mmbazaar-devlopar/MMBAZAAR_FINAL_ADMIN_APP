@@ -54,7 +54,7 @@ class OwnCustomerView(
         fun reviewFeedback(id: String, approve: Boolean, reason: String)
         fun requestCustomerMerge(sourceKey: String, targetKey: String, reason: String)
         fun loadMergeRequests()
-        fun reviewCustomerMerge(id: String, approve: Boolean, reason: String)
+        fun reviewCustomerMerge(id: String, approve: Boolean, reason: String, resolutionJson: String)
     }
 
     private val content = LinearLayout(context).apply {
@@ -234,17 +234,22 @@ class OwnCustomerView(
             val card = card()
             card.addView(label("Merge ${request.status} • ${request.sourceKey} → ${request.targetKey}", 14f, INK, true))
             card.addView(label(request.reason, 11f, MUTED))
+            val conflicts = runCatching { JSONObject(request.conflictSnapshot) }.getOrNull()
+            if (conflicts != null && conflicts.length() > 0) {
+                card.addView(label("Conflicts: " + conflicts.keys().asSequence().joinToString(", "), 11f, MUTED))
+            }
             if (request.status == "submitted") {
-                card.addView(button("Approve merge") {
-                    showReasonDialog("Approve customer merge") {
-                        actions.reviewCustomerMerge(request.id, true, it)
-                    }
+                card.addView(button("Approve and merge with conflict resolution") {
+                    showMergeReviewDialog(request, approve = true)
                 }, spaced())
                 card.addView(button("Reject merge") {
-                    showReasonDialog("Reject customer merge") {
-                        actions.reviewCustomerMerge(request.id, false, it)
-                    }
+                    showMergeReviewDialog(request, approve = false)
                 }, spaced())
+            } else if (request.status == "approved") {
+                card.addView(label(
+                    "Merged at " + request.mergedAt + " • reviewer …" + request.reviewedBy.takeLast(6),
+                    11f, MUTED
+                ))
             }
             crmPanel.addView(card, spaced())
         }
@@ -283,6 +288,66 @@ class OwnCustomerView(
         }
         more.isEnabled = state.hasMore && !state.loading && !state.permissionDenied
         more.visibility = if (state.hasMore) VISIBLE else GONE
+    }
+
+    private fun showMergeReviewDialog(request: OwnCustomerMergeRequest, approve: Boolean) {
+        val conflicts = runCatching { JSONObject(request.conflictSnapshot) }.getOrElse { JSONObject() }
+        val resolution = JSONObject()
+        val panel = LinearLayout(context).apply { orientation = LinearLayout.VERTICAL }
+        fun addChoice(labelText: String, choices: List<Pair<String, String>>, key: String) {
+            panel.addView(label(labelText, 12f, MUTED), spaced())
+            val selector = android.widget.Spinner(context).apply {
+                adapter = android.widget.ArrayAdapter(
+                    context, android.R.layout.simple_spinner_dropdown_item, choices.map { it.first }
+                )
+            }
+            panel.addView(selector, spaced())
+            selector.setOnItemSelectedListener(object : android.widget.AdapterView.OnItemSelectedListener {
+                override fun onNothingSelected(parent: android.widget.AdapterView<*>?) = Unit
+                override fun onItemSelected(
+                    parent: android.widget.AdapterView<*>?, view: android.view.View?, position: Int, id: Long
+                ) {
+                    resolution.put(key, choices.getOrNull(position)?.second.orEmpty())
+                }
+            })
+            resolution.put(key, choices.firstOrNull()?.second.orEmpty())
+        }
+        if (approve && conflicts.has("email_conflict")) {
+            addChoice("Keep email from", listOf("Target customer" to "target", "Source customer" to "source"), "email")
+        }
+        if (approve && conflicts.has("display_name_conflict")) {
+            addChoice("Keep display name from", listOf("Target customer" to "target", "Source customer" to "source"), "display_name")
+        }
+        if (approve && conflicts.has("default_address_conflict")) {
+            val default = conflicts.optJSONObject("default_address_conflict") ?: JSONObject()
+            val sourceId = default.optString("source_address_id")
+            val targetId = default.optString("target_address_id")
+            addChoice(
+                "Keep default address",
+                listOf("Target default address" to targetId, "Source default address" to sourceId)
+                    .filter { it.second.isNotBlank() },
+                "default_address_id"
+            )
+        }
+        val reason = input(if (approve) "Merge approval / conflict resolution reason" else "Merge rejection reason")
+        panel.addView(reason, spaced())
+        AlertDialog.Builder(context)
+            .setTitle(if (approve) "Approve and execute customer merge" else "Reject customer merge")
+            .setMessage(
+                if (approve) "Choose an explicit source/target value for every conflict. Orders and consent history remain preserved through the canonical alias."
+                else "The request will be rejected without changing customer data."
+            )
+            .setView(panel)
+            .setNegativeButton("Cancel", null)
+            .setPositiveButton(if (approve) "Approve merge" else "Reject merge") { _, _ ->
+                val reasonText = reason.text.toString().trim()
+                if (reasonText.length < 4) {
+                    AlertDialog.Builder(context).setMessage("A review reason of at least 4 characters is required.")
+                        .setPositiveButton("OK", null).show()
+                } else actions.reviewCustomerMerge(
+                    request.id, approve, reasonText, if (approve) resolution.toString() else "{}"
+                )
+            }.show()
     }
 
     private fun showProfileDialog(profile: OwnCustomerProfile) {
