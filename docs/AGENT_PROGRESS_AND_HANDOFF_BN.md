@@ -7905,3 +7905,57 @@ Build/test/compile/lint/audit/check/verification/runtime execution নিষি�
 - **UI/action traceability:** Own Procurement → submitted quotation → Issue PO → explicit active warehouse picker (initially unselected) → server-side lock/revalidation → PO detail delivery snapshot. No destination is inherited from vendor, profile or an implicit default.
 - **Known limitations:** Existing POs issued before this migration intentionally have null destination snapshots; there is no safe historical source from which to backfill them. The current warehouse master is a directory/address source; zones, aisles, shelves and bins remain separate E05 work. No build, compile, test, lint, audit, check, verification, migration execution, database query, CI/workflow, APK build or runtime operation was performed under CODE ONLY policy.
 - **Next single task:** Continue Own Business E05 warehouse hierarchy by implementing warehouse zones, aisles, shelves and bins as warehouse-owned location records, with unique location codes, parent-child integrity, active/archive lifecycle and audited mutations. Preserve the new PO warehouse/address snapshot contract; do not alter historical PO snapshots.
+
+
+## 263. Own warehouse Zone/Aisle/Shelf/Bin hierarchy
+
+- **Updated at:** 2027-01-01 13:29 +06:00 (Asia/Dhaka)
+- **Status:** CODE_WRITTEN_NOT_TESTED
+- **Phase/Epic:** Phase B — Own Business only / Warehouse & Inventory / Blueprint Section 7.1 and E05.
+- **Blueprint alignment:** Implemented the physical location hierarchy under an Own-owned warehouse: Zone → Aisle → Shelf → Bin. This is separate from Supplier/Reseller warehouse data and does not alter PO delivery-address snapshots.
+- **Implemented:**
+  - Added `own_business.warehouse_locations` with warehouse ownership, parent reference, strict location type, uppercase unique code per warehouse/type, name, active/archived lifecycle, optimistic version and actor/timestamp metadata.
+  - Added a database parent guard enforcing same-warehouse parent ownership and exact parent type: Zone has no parent; Aisle requires Zone; Shelf requires Aisle; Bin requires Shelf.
+  - Warehouse, parent and hierarchy level are immutable after location creation. Location name/code remain editable with a required reason.
+  - Added parent-child lifecycle guards: active children must be archived before a parent; a location can be reactivated only while its warehouse and immediate parent are active. Parent/warehouse row locks serialize creation and reactivation against archive operations.
+  - Added append-only location event records with request idempotency, before/after snapshots, actor, timestamp and reason, plus a bounded history read RPC.
+  - Added authenticated list/create/edit/archive/reactivate/history RPCs with Own product-management authorization and no direct authenticated table writes.
+  - Added typed Android location domain/repository/controller and a full-page bilingual location hierarchy screen. The warehouse directory now exposes a Locations action per warehouse; archived warehouses are read-only.
+  - Registered a dedicated Own-only route and screen contract; wired the location repository through the application composition root and Own workspace.
+- **Changed files:**
+  - `supabase/migrations/20270101470000_own_warehouse_location_hierarchy.sql`
+  - `app/src/main/java/com/mmbazaar/admin/feature/ownbusiness/warehouses/domain/OwnWarehouseLocation.kt`
+  - `app/src/main/java/com/mmbazaar/admin/feature/ownbusiness/warehouses/data/SupabaseOwnWarehouseLocationRepository.kt`
+  - `app/src/main/java/com/mmbazaar/admin/feature/ownbusiness/warehouses/presentation/OwnWarehouseLocationController.kt`
+  - `app/src/main/java/com/mmbazaar/admin/feature/ownbusiness/warehouses/presentation/OwnWarehouseLocationView.kt`
+  - `app/src/main/java/com/mmbazaar/admin/feature/ownbusiness/warehouses/presentation/OwnWarehouseView.kt`
+  - `app/src/main/java/com/mmbazaar/admin/AdminApplication.kt`
+  - `app/src/main/java/com/mmbazaar/admin/OwnBusinessWorkspaceActivity.kt`
+  - `app/src/main/java/com/mmbazaar/admin/core/navigation/AdminRouteRegistry.kt`
+  - `app/src/main/java/com/mmbazaar/admin/core/navigation/AdminScreenContractRegistry.kt`
+  - `app/src/main/res/values/strings.xml`
+  - `app/src/main/res/values-bn/strings.xml`
+  - `docs/AGENT_PROGRESS_AND_HANDOFF_BN.md`
+- **Commit SHAs:**
+  - Initial hierarchy schema/RPCs: `2027fb7985e457b151d6e4aac444170fa78c882a`
+  - Hierarchy projection and expected-version correction: `4a8457acb45136899eebfb928a8867513fa17fb0`
+  - Domain contract: `19368b3f25453313cbd08b54e86975910269d633`
+  - Authenticated location repository: `4e2988617a663587bab0fc9e295776c09f25e0fc`
+  - Location controller: `f65e685ff71e057d638face815daf9d32287c5ca`
+  - Hierarchy page UI: `4c9c8153dce808e3ab34c7063934176807e2aa85`
+  - Immutable parent editor/read-only correction: `bda5aa0100a3f46253c6cb7658d67e51eb4f59b8`
+  - Location repository DI: `4d5027e1ab225e33543ac602f184f06ebc5b90a8`
+  - Own workspace hierarchy wiring: `27d339b475db2a8983ba8a2632ef358acaee895a`
+  - Warehouse-card Locations action: `0c56768b6f77ad62e7375b904443976732af8c90`
+  - Hierarchy route: `74dde3634891dd76c1022aeccaf8ce9206ae5f5a`
+  - Hierarchy screen contract: `d8605c6919eeeab06621fb5144d00f7b4e0f147c`
+  - Parent field label correction: `479dd7046a27b72e2e1aae85e1d1022abcac027b`
+  - English resources: `7a1531c4e48e12fabc2c2a7004b830adb33b6d45`
+  - Bengali resources: `10b822dfa576d91fd1f448ecf7acc8181407e894`
+  - Active warehouse and actor-bound lifecycle correction: `0d9fd89e9c64bb09292f3854fcbd4342337c394e`
+  - Parent/warehouse reactivation lock correction: `77739b2499017b8adcf32cb5f9166d0ab5de4f47`
+  - Stale history reset on warehouse change: `f489565eef7ff1c4335ddff8fa32d3842f9dff72`
+  - Progress/handoff: recorded by this update.
+- **UI/action traceability:** Own Business → Warehouse Directory → selected warehouse → Locations → create/edit Zone/Aisle/Shelf/Bin; parent picker only shows active locations at the immediately preceding level; archive/reactivate with reason; read-only audit history.
+- **Known limitations:** Bin-level inventory assignment, bin capacity, barcode/QR scanning and stock transfer between bins are not included in this batch. No build, compile, test, lint, audit, check, verification, migration execution, database query, CI/workflow, APK build or runtime operation was performed under CODE ONLY policy.
+- **Next single task:** Extend Own Inventory with bin-level stock location assignment and ledger-backed transfers between active bins, preserving the existing product-level stock ledger as the aggregate source of truth. Do not mutate stock balances directly or infer a default bin.
