@@ -182,6 +182,10 @@ begin
    select * into v_row from own_business.warehouse_locations where id=p_location_id for update;
    if not found then raise exception 'Warehouse location not found' using errcode='P0002'; end if;
    if v_row.status<>'active' then raise exception 'Archived location cannot be edited' using errcode='55000'; end if;
+   select * into v_warehouse from own_business.warehouses where id=v_row.warehouse_id for share;
+   if not found or v_warehouse.status<>'active' then
+     raise exception 'Active Own warehouse is required to edit locations' using errcode='55000';
+   end if;
    if v_row.version<>p_expected_version then raise exception 'Location changed elsewhere; reload before saving' using errcode='40001'; end if;
    if v_row.warehouse_id<>p_warehouse_id or v_row.parent_id is distinct from p_parent_id or v_row.location_type<>v_type then
      raise exception 'Warehouse, parent and location level are immutable after creation' using errcode='55000';
