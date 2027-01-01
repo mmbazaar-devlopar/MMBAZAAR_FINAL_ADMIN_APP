@@ -2859,6 +2859,9 @@ Actor: %4$s</string>
     <string name="own_order_detail_package_rto_reattempt_reason">Reattempt reason (required)</string>
     <string name="own_order_detail_package_rto_reattempt_policy">Creates a new immutable courier reattempt and a separate pickup manifest using the original courier, saved coverage, customer-consent and package-content snapshots. The original package and manifest history remain unchanged. This does not dispatch the parcel or change order, stock, payment or refund records. RTO return/QC intake and reattempt are mutually exclusive for this package.</string>
     <string name="own_order_detail_package_rto_reattempt_validation">Enter a new tracking reference, route, timezone-aware pickup timestamp and a 3–2,000 character reason.</string>
+    <string name="own_order_detail_reattempt_history_truncated">Showing the newest 50 of %1$d package reattempt records. Older records remain in the immutable audit ledger.</string>
+    <string name="own_order_detail_reattempt_item_history_truncated">Bounded audit view: %1$d delivery attempts and %2$d tracking events exist; only the newest records are shown.</string>
+    <string name="own_courier_manifest_history_truncated">Showing %1$d recent package reattempts of %2$d recorded for this manifest or recent manifest window. Older records remain in the immutable audit ledger.</string>
     <string name="own_order_detail_package_rto_reattempt_status">Reattempt %1$d • Tracking %2$s • %3$s • Manifest %4$s</string>
     <string name="own_order_detail_package_rto_reattempt_pickup">Pickup %1$s • %2$s</string>
     <string name="own_courier_manifest_reattempt_item">Order %1$s • Package %2$d • Reattempt %3$d • Tracking %4$s • %5$s • %6$d item lines</string>
