@@ -1440,6 +1440,8 @@ class OwnBusinessWorkspaceActivity : ScopedPreferencesActivity() {
                 financeController.openCashDrawer(businessDate, openingFloat, note)
             override fun closeCashDrawer(countedCash: String, varianceReason: String) =
                 financeController.closeCashDrawer(countedCash, varianceReason)
+            override fun decideCashDrawerClose(decision: String, reason: String) =
+                financeController.decideCashDrawerClose(decision, reason)
             override fun recordCashMovement(eventType: String, amount: String, reason: String) =
                 financeController.recordCashMovement(eventType, amount, reason)
             override fun openStatementImport() = showStatementImport()
