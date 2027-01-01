@@ -1160,7 +1160,11 @@ class OwnOrderDetailView(
         }
         val method = android.widget.Spinner(context).apply {
             adapter = android.widget.ArrayAdapter(
-                context, android.R.layout.simple_spinner_dropdown_item, listOf("pickup", "dropoff")
+                context, android.R.layout.simple_spinner_dropdown_item,
+                listOf(
+                    context.getString(R.string.own_order_detail_return_logistics_pickup_method),
+                    context.getString(R.string.own_order_detail_return_logistics_dropoff_method)
+                )
             )
         }
         panel.addView(text(context.getString(R.string.own_order_detail_return_logistics_method), 12f, INK, true), spaced())
@@ -1208,7 +1212,8 @@ class OwnOrderDetailView(
                         .setPositiveButton(context.getString(R.string.common_ok), null).show()
                 } else {
                     actions.createCustomerReturnLogistics(
-                        orderId, method.selectedItem?.toString().orEmpty(), reasonText, lines
+                        orderId, if (method.selectedItemPosition == 0) "pickup" else "dropoff",
+                        reasonText, lines
                     )
                 }
             }.show()
@@ -1233,7 +1238,7 @@ class OwnOrderDetailView(
             visibility = if (targetStatus == "pickup_scheduled") View.VISIBLE else View.GONE
         }
         val pickup = EditText(context).apply {
-            hint = context.getString(R.string.own_order_detail_return_logistics_pickup)
+            hint = context.getString(R.string.own_order_detail_return_logistics_pickup_time_hint)
             setText(request.pickupScheduledAt)
             visibility = if (targetStatus == "pickup_scheduled") View.VISIBLE else View.GONE
         }
