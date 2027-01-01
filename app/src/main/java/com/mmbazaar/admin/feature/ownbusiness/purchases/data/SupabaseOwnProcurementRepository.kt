@@ -192,6 +192,13 @@ class SupabaseOwnProcurementRepository(
             .put("p_decision", if (approve) "approve" else "dispute").put("p_reason", reason.trim()))
     }
 
+    override suspend fun recordSupplierInvoiceVariance(invoiceId: String, reason: String) {
+        require(invoiceId.isNotBlank()) { "Invoice reference is required." }
+        require(reason.isNotBlank()) { "A Finance reason is required to record an invoice variance." }
+        callJson(REVIEW_INVOICE_RPC, JSONObject().put("p_invoice_id", invoiceId)
+            .put("p_decision", "variance").put("p_reason", reason.trim()))
+    }
+
     override suspend fun fetchPurchaseOrderDetail(id: String): OwnPurchaseOrderDetail {
         val row = JSONObject(callJson(PO_DETAIL_RPC, JSONObject().put("p_purchase_order_id", id)))
         val items = row.optJSONArray("items") ?: JSONArray()
