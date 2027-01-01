@@ -14,6 +14,7 @@ import org.json.JSONObject
 import org.json.JSONArray
 import com.mmbazaar.admin.feature.ownbusiness.marketing.domain.OwnCouponPreviewLine
 import com.mmbazaar.admin.feature.ownbusiness.marketing.domain.OwnReferralAttributionDraft
+import com.mmbazaar.admin.feature.ownbusiness.marketing.domain.OwnCustomerContactVerificationDraft
 import java.util.UUID
 
 class OwnOfferPolicyView(context: Context, private val actions: Actions) : LinearLayout(context) {
@@ -26,6 +27,7 @@ class OwnOfferPolicyView(context: Context, private val actions: Actions) : Linea
         fun transition(action: String, reason: String)
         fun previewCoupon(code: String, channel: String, items: List<OwnCouponPreviewLine>)
         fun previewReferralLoyalty(policyId: String, customerKey: String)
+        fun recordCustomerContactVerification(draft: OwnCustomerContactVerificationDraft)
         fun recordReferralAttribution(draft: OwnReferralAttributionDraft)
         fun clearSelection()
     }
@@ -210,6 +212,9 @@ class OwnOfferPolicyView(context: Context, private val actions: Actions) : Linea
             if (policy.kind == "referral" && policy.status == "approved" && !state.referralSaving) {
                 card.addView(button("Record evidenced referral attribution") { showReferralAttributionDialog(policy.id) }, params())
             }
+            if (policy.kind == "referral" && policy.status == "approved" && !state.verificationSaving) {
+                card.addView(button("Record customer contact verification evidence") { showContactVerificationDialog() }, params())
+            }
             card.addView(button("Close detail") { actions.clearSelection() }, params())
             detail.addView(card, params())
         }
@@ -312,6 +317,25 @@ class OwnOfferPolicyView(context: Context, private val actions: Actions) : Linea
             if (result.optBoolean("history_truncated")) append("\nOlder order history is not included in this preview.")
         }
         append("\n\nPreview only. No reward, points, payout or journal was created.")
+    }
+    private fun showContactVerificationDialog() {
+        val panel = LinearLayout(context).apply { orientation = VERTICAL; setPadding(dp(12), dp(6), dp(12), dp(6)) }
+        val customerKey = EditText(context).apply { hint = "Existing Own customer key"; singleLine = true }
+        val channel = Spinner(context).apply { adapter = ArrayAdapter(context, android.R.layout.simple_spinner_dropdown_item, listOf("phone", "email")) }
+        val action = Spinner(context).apply { adapter = ArrayAdapter(context, android.R.layout.simple_spinner_dropdown_item, listOf("verified", "revoked")) }
+        val evidence = EditText(context).apply { hint = "Evidence reference (required)"; singleLine = true }
+        val reason = EditText(context).apply { hint = "Reason (minimum 4 characters)"; minLines = 2; gravity = android.view.Gravity.TOP }
+        listOf(customerKey, channel, action, evidence, reason).forEach { panel.addView(it, params()) }
+        AlertDialog.Builder(context).setTitle("Own CRM contact verification evidence")
+            .setMessage("Manual staff attestation only. Record the evidence from an independently completed contact check. This does not send or validate an OTP.")
+            .setView(panel).setNegativeButton("Cancel", null)
+            .setPositiveButton("Save evidence") { _, _ ->
+                actions.recordCustomerContactVerification(OwnCustomerContactVerificationDraft(
+                    requestId = UUID.randomUUID().toString(), customerKey = customerKey.text.toString(),
+                    channel = channel.selectedItem.toString(), action = action.selectedItem.toString(),
+                    evidenceReference = evidence.text.toString(), reason = reason.text.toString()
+                ))
+            }.show()
     }
     private fun showReferralAttributionDialog(policyId: String) {
         val panel = LinearLayout(context).apply { orientation = VERTICAL; setPadding(dp(12), dp(6), dp(12), dp(6)) }
