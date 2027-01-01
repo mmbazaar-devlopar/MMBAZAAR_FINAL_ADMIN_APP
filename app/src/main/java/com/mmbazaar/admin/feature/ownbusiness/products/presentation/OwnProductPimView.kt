@@ -14,6 +14,7 @@ import android.widget.LinearLayout
 import android.widget.ScrollView
 import android.widget.TextView
 import com.mmbazaar.admin.R
+import com.mmbazaar.admin.R
 import com.mmbazaar.admin.core.design.AdminDesignTokens
 import com.mmbazaar.admin.feature.ownbusiness.products.domain.OwnProductAttributeDefinition
 import com.mmbazaar.admin.feature.ownbusiness.products.domain.OwnProductMedia
@@ -68,19 +69,19 @@ class OwnProductPimView(
     private val definitions = LinearLayout(context).apply { orientation = LinearLayout.VERTICAL }
     private val values = LinearLayout(context).apply { orientation = LinearLayout.VERTICAL }
     private val mediaList = LinearLayout(context).apply { orientation = LinearLayout.VERTICAL }
-    private val attributeKey = field("Attribute key (e.g. material)")
-    private val attributeName = field("Display name")
-    private val attributeType = field("Type: text / number / boolean / choice / multi_choice")
-    private val allowedValues = field("Allowed values, comma separated (choice types)")
-    private val categoryId = field("Category ID (blank = all Own categories)")
-    private val templateCategoryId = field("Template category ID").apply { visibility = View.GONE }
+    private val attributeKey = field(context.getString(R.string.own_pim_attribute_key))
+    private val attributeName = field(context.getString(R.string.own_pim_display_name))
+    private val attributeType = field(context.getString(R.string.own_pim_attribute_type))
+    private val allowedValues = field(context.getString(R.string.own_pim_allowed_values))
+    private val categoryId = field(context.getString(R.string.own_pim_category_id))
+    private val templateCategoryId = field(context.getString(R.string.own_pim_template_category_id)).apply { visibility = View.GONE }
     private val templateCategorySpinner = Spinner(context)
     private val templateAttributeChoices = LinearLayout(context).apply { orientation = LinearLayout.VERTICAL }
     private val templateLifecycleActions = LinearLayout(context).apply { orientation = LinearLayout.VERTICAL }
-    private val incompleteSearch = field("অসম্পূর্ণ পণ্য খুঁজুন")
+    private val incompleteSearch = field(context.getString(R.string.own_pim_incomplete_search))
     private val incompleteList = LinearLayout(context).apply { orientation = LinearLayout.VERTICAL }
     private val bulkAttributeSpinner = Spinner(context)
-    private val bulkValueInput = field("একই মান দিয়ে নির্বাচিত পণ্যগুলো পূরণ করুন")
+    private val bulkValueInput = field(context.getString(R.string.own_pim_bulk_value))
     private val bulkResultView = LinearLayout(context).apply { orientation = LinearLayout.VERTICAL }
     private val completenessSummary = LinearLayout(context).apply { orientation = LinearLayout.VERTICAL }
     private val completenessHistoryView = LinearLayout(context).apply { orientation = LinearLayout.VERTICAL }
@@ -90,9 +91,9 @@ class OwnProductPimView(
     private val csvMappingContainer = LinearLayout(context).apply { orientation = LinearLayout.VERTICAL }
     private val csvJobEventsView = LinearLayout(context).apply { orientation = LinearLayout.VERTICAL }
     private val csvCompensationView = LinearLayout(context).apply { orientation = LinearLayout.VERTICAL }
-    private val csvArchiveReasonInput = field("Archive reason (3–300 characters)")
-    private val csvCorrectionSearch = field("পণ্যের নাম বা ID দিয়ে Own product খুঁজুন")
-    private val mergeReasonInput = field("Merge reason (3–500 characters)")
+    private val csvArchiveReasonInput = field(context.getString(R.string.own_pim_archive_reason))
+    private val csvCorrectionSearch = field(context.getString(R.string.own_pim_product_search))
+    private val mergeReasonInput = field(context.getString(R.string.own_pim_merge_reason))
     private val variantIdentitySearch = field(context.getString(R.string.own_pim_variant_identity_search_hint))
     private val duplicateCandidatesView = LinearLayout(context).apply { orientation = LinearLayout.VERTICAL }
     private val mergeHistoryView = LinearLayout(context).apply { orientation = LinearLayout.VERTICAL }
@@ -100,18 +101,18 @@ class OwnProductPimView(
     private var lastRenderedState: OwnProductPimState? = null
     private val csvImportJobsView = LinearLayout(context).apply { orientation = LinearLayout.VERTICAL }
     private val templateImpactSummary = TextView(context)
-    private val templateName = field("Template name")
-    private val templateDescription = field("Template description")
-    private val templateRequiredIds = field("Required attribute IDs, comma separated")
-    private val required = field("Required? true / false")
-    private val mediaUrl = field("HTTPS media URL")
-    private val mediaType = field("Media type: image / video / document")
-    private val mediaAlt = field("Alt text / document description")
-    private val mediaSource = field("Creator / source name")
-    private val mediaRights = field("Usage rights: owned / licensed / permission_granted / public_domain / unknown")
-    private val rightsReference = field("License / permission reference (when applicable)")
-    private val rightsExpiry = field("Rights expiry YYYY-MM-DD (optional)")
-    private val mediaOrder = field("Display order")
+    private val templateName = field(context.getString(R.string.own_pim_template_name))
+    private val templateDescription = field(context.getString(R.string.own_pim_template_description))
+    private val templateRequiredIds = field(context.getString(R.string.own_pim_required_attribute_ids))
+    private val required = field(context.getString(R.string.own_pim_required_flag))
+    private val mediaUrl = field(context.getString(R.string.own_pim_media_url))
+    private val mediaType = field(context.getString(R.string.own_pim_media_type))
+    private val mediaAlt = field(context.getString(R.string.own_pim_media_alt))
+    private val mediaSource = field(context.getString(R.string.own_pim_media_source))
+    private val mediaRights = field(context.getString(R.string.own_pim_media_rights))
+    private val rightsReference = field(context.getString(R.string.own_pim_rights_reference))
+    private val rightsExpiry = field(context.getString(R.string.own_pim_rights_expiry))
+    private val mediaOrder = field(context.getString(R.string.own_pim_display_order))
     private val valueInputs = linkedMapOf<String, EditText>()
     private var productId = ""
     private var editingDefinition: OwnProductAttributeDefinition? = null
@@ -126,51 +127,51 @@ class OwnProductPimView(
 
     init {
         isFillViewport = true
-        content.addView(button("← পণ্যের তালিকায় ফিরুন") { actions.onBack() }, spaced())
-        content.addView(label("OWN BUSINESS  /  PRODUCT INFORMATION MANAGEMENT", 11f, AdminDesignTokens.light.textSecondary))
-        content.addView(label("Product information & media", 25f, AdminDesignTokens.light.textPrimary, true), spaced())
+        content.addView(button(context.getString(R.string.own_pim_back)) { actions.onBack() }, spaced())
+        content.addView(label(context.getString(R.string.own_pim_brand), 11f, AdminDesignTokens.light.textSecondary))
+        content.addView(label(context.getString(R.string.own_pim_title), 25f, AdminDesignTokens.light.textPrimary, true), spaced())
         content.addView(label(productTitle, 15f, AdminDesignTokens.light.textSecondary), spaced())
         content.addView(status, spaced())
-        content.addView(button("রিফ্রেশ") { if (productId.isNotBlank()) actions.onReload() }, spaced())
+        content.addView(button(context.getString(R.string.own_pim_refresh)) { if (productId.isNotBlank()) actions.onReload() }, spaced())
 
-        content.addView(sectionTitle("১. Attribute dictionary"), spaced())
-        content.addView(label("Category-aware product specification fields. Existing definitions are listed below.", 13f, AdminDesignTokens.light.textSecondary))
+        content.addView(sectionTitle(context.getString(R.string.own_pim_attribute_dictionary)), spaced())
+        content.addView(label(context.getString(R.string.own_pim_dictionary_description), 13f, AdminDesignTokens.light.textSecondary))
         listOf(attributeKey, attributeName, attributeType, allowedValues, categoryId, required).forEach { content.addView(it, spaced()) }
-        content.addView(button("নতুন attribute definition সংরক্ষণ") { saveDefinition() }, spaced())
+        content.addView(button(context.getString(R.string.own_pim_save_definition)) { saveDefinition() }, spaced())
         content.addView(definitions, spaced())
 
-        content.addView(sectionTitle("Category template & completeness"), spaced())
-        content.addView(label("Category-specific required attribute template. Attribute IDs are shown in the dictionary above.", 13f, AdminDesignTokens.light.textSecondary))
+        content.addView(sectionTitle(context.getString(R.string.own_pim_template_completeness)), spaced())
+        content.addView(label(context.getString(R.string.own_pim_template_description_text), 13f, AdminDesignTokens.light.textSecondary))
         content.addView(templateCategorySpinner, spaced())
         content.addView(templateCategoryId, spaced())
         listOf(templateName, templateDescription).forEach { content.addView(it, spaced()) }
-        content.addView(label("Required attributes", 14f, AdminDesignTokens.light.textPrimary, true), spaced())
+        content.addView(label(context.getString(R.string.own_pim_required_attributes), 14f, AdminDesignTokens.light.textPrimary, true), spaced())
         content.addView(templateAttributeChoices, spaced())
         content.addView(templateRequiredIds, spaced())
-        content.addView(button("Impact preview") { previewTemplateImpact() }, spaced())
-        content.addView(button("Category template সংরক্ষণ") { saveTemplate() }, spaced())
+        content.addView(button(context.getString(R.string.own_pim_impact_preview)) { previewTemplateImpact() }, spaced())
+        content.addView(button(context.getString(R.string.own_pim_save_template)) { saveTemplate() }, spaced())
         content.addView(templateLifecycleActions, spaced())
-        content.addView(label("Completeness score", 15f, AdminDesignTokens.light.textPrimary, true), spaced())
+        content.addView(label(context.getString(R.string.own_pim_completeness_score), 15f, AdminDesignTokens.light.textPrimary, true), spaced())
         content.addView(templateImpactSummary, spaced())
         content.addView(completenessSummary, spaced())
         content.addView(completenessHistoryView, spaced())
         content.addView(incompleteSearch, spaced())
-        content.addView(button("অসম্পূর্ণ Own products দেখুন") { loadIncomplete(false) }, spaced())
-        content.addView(label("Bulk missing-field repair", 14f, AdminDesignTokens.light.textPrimary, true), spaced())
+        content.addView(button(context.getString(R.string.own_pim_view_incomplete)) { loadIncomplete(false) }, spaced())
+        content.addView(label(context.getString(R.string.own_pim_bulk_repair), 14f, AdminDesignTokens.light.textPrimary, true), spaced())
         content.addView(bulkAttributeSpinner, spaced())
         content.addView(bulkValueInput, spaced())
-        content.addView(button("নির্বাচিত পণ্যে একই মান প্রয়োগ") { bulkFill() }, spaced())
+        content.addView(button(context.getString(R.string.own_pim_apply_bulk_value)) { bulkFill() }, spaced())
         content.addView(bulkResultView, spaced())
         content.addView(incompleteList, spaced())
-        content.addView(label("Completeness recompute queue", 15f, AdminDesignTokens.light.textPrimary, true), spaced())
-        content.addView(button("Queue refresh") { templateCategoryId.text.toString().trim().takeIf(String::isNotBlank)?.let(actions::onRefreshQueue) }, spaced())
+        content.addView(label(context.getString(R.string.own_pim_recompute_queue), 15f, AdminDesignTokens.light.textPrimary, true), spaced())
+        content.addView(button(context.getString(R.string.own_pim_refresh_queue)) { templateCategoryId.text.toString().trim().takeIf(String::isNotBlank)?.let(actions::onRefreshQueue) }, spaced())
         content.addView(queueList, spaced())
-        content.addView(label("CSV attribute import", 15f, AdminDesignTokens.light.textPrimary, true), spaced())
-        content.addView(button("CSV file নির্বাচন ও preview") { actions.onSelectCsvImport() }, spaced())
-        content.addView(button("এই category-এর CSV template export") {
+        content.addView(label(context.getString(R.string.own_pim_csv_import), 15f, AdminDesignTokens.light.textPrimary, true), spaced())
+        content.addView(button(context.getString(R.string.own_pim_select_csv)) { actions.onSelectCsvImport() }, spaced())
+        content.addView(button(context.getString(R.string.own_pim_export_csv_template)) {
             val selectedCategory = templateCategoryId.text.toString().trim()
             if (selectedCategory.isBlank()) {
-                csvImportStatus.text = "আগে একটি Own product category নির্বাচন করুন।"
+                csvImportStatus.text = context.getString(R.string.own_pim_select_category_first)
             } else {
                 actions.onExportCsvTemplate(selectedCategory, boundBulkDefinitions.map(OwnProductAttributeDefinition::key))
             }
@@ -179,25 +180,25 @@ class OwnProductPimView(
         content.addView(csvCorrectionSearch, spaced())
         content.addView(csvMappingContainer, spaced())
         content.addView(csvImportRows, spaced())
-        content.addView(label("Import event timeline", 13f, AdminDesignTokens.light.textPrimary, true), spaced())
+        content.addView(label(context.getString(R.string.own_pim_import_timeline), 13f, AdminDesignTokens.light.textPrimary, true), spaced())
         content.addView(csvJobEventsView, spaced())
-        content.addView(label("Partial import compensation", 13f, AdminDesignTokens.light.textPrimary, true), spaced())
+        content.addView(label(context.getString(R.string.own_pim_partial_compensation), 13f, AdminDesignTokens.light.textPrimary, true), spaced())
         content.addView(csvCompensationView, spaced())
-        content.addView(label("Import job history", 13f, AdminDesignTokens.light.textPrimary, true), spaced())
+        content.addView(label(context.getString(R.string.own_pim_import_job_history), 13f, AdminDesignTokens.light.textPrimary, true), spaced())
         content.addView(csvArchiveReasonInput, spaced())
         content.addView(csvImportJobsView, spaced())
-        content.addView(button("Atomic apply • সব row সফল না হলে rollback") {
+        content.addView(button(context.getString(R.string.own_pim_atomic_apply)) {
             actions.onApplyCsvImport(templateCategoryId.text.toString().trim(), "atomic")
         }, spaced())
-        content.addView(button("Partial apply • valid row আলাদা সংরক্ষণ") {
+        content.addView(button(context.getString(R.string.own_pim_partial_apply)) {
             actions.onApplyCsvImport(templateCategoryId.text.toString().trim(), "partial")
         }, spaced())
-        content.addView(sectionTitle("Own product duplicate detection & safe merge"), spaced())
+        content.addView(sectionTitle(context.getString(R.string.own_pim_duplicate_merge)), spaced())
         content.addView(label(
-            "Exact normalized title + brand + category match candidates. Merge is preview-first and blocked when stock, variants, PIM, media, orders or inventory history exist.",
+            context.getString(R.string.own_pim_duplicate_merge_description),
             12f, AdminDesignTokens.light.textSecondary
         ), spaced())
-        content.addView(button("এই category-তে duplicate candidates খুঁজুন") {
+        content.addView(button(context.getString(R.string.own_pim_find_duplicates)) {
             actions.onLoadDuplicateCandidates(templateCategoryId.text.toString().trim())
         }, spaced())
         content.addView(variantIdentitySearch, spaced())
@@ -209,17 +210,17 @@ class OwnProductPimView(
         content.addView(mergeReasonInput, spaced())
         content.addView(mergePreviewView, spaced())
         content.addView(duplicateCandidatesView, spaced())
-        content.addView(label("Own product merge history", 13f, AdminDesignTokens.light.textPrimary, true), spaced())
+        content.addView(label(context.getString(R.string.own_pim_merge_history), 13f, AdminDesignTokens.light.textPrimary, true), spaced())
         content.addView(mergeHistoryView, spaced())
-        content.addView(sectionTitle("২. Product attributes"), spaced())
-        content.addView(label("প্রতিটি field-এর type ও required rule অনুযায়ী মান দিন। ফাঁকা optional value মুছে যাবে।", 13f, AdminDesignTokens.light.textSecondary))
+        content.addView(sectionTitle(context.getString(R.string.own_pim_product_attributes)), spaced())
+        content.addView(label(context.getString(R.string.own_pim_values_description), 13f, AdminDesignTokens.light.textSecondary))
         content.addView(values, spaced())
-        content.addView(button("Product attributes সংরক্ষণ") { saveValues() }, spaced())
+        content.addView(button(context.getString(R.string.own_pim_save_values)) { saveValues() }, spaced())
 
-        content.addView(sectionTitle("৩. Media library & usage rights"), spaced())
-        content.addView(label("এখানে media metadata ও rights declaration সংরক্ষণ হয়। Binary upload নয়; HTTPS source URL দিতে হবে।", 13f, AdminDesignTokens.light.textSecondary))
+        content.addView(sectionTitle(context.getString(R.string.own_pim_media_library)), spaced())
+        content.addView(label(context.getString(R.string.own_pim_media_description), 13f, AdminDesignTokens.light.textSecondary))
         listOf(mediaUrl, mediaType, mediaAlt, mediaSource, mediaRights, rightsReference, rightsExpiry, mediaOrder).forEach { content.addView(it, spaced()) }
-        content.addView(button("Media metadata যোগ করুন") { saveMedia() }, spaced())
+        content.addView(button(context.getString(R.string.own_pim_add_media)) { saveMedia() }, spaced())
         content.addView(mediaList, spaced())
         bulkAttributeSpinner.onItemSelectedListener = object : android.widget.AdapterView.OnItemSelectedListener {
             override fun onNothingSelected(parent: android.widget.AdapterView<*>?) = Unit
@@ -264,13 +265,13 @@ class OwnProductPimView(
     fun render(state: OwnProductPimState) {
         lastRenderedState = state
         status.text = when {
-            state.loading -> "PIM তথ্য লোড হচ্ছে…"
-            state.uploadingMediaId != null -> "Private media upload চলছে…"
-            state.permissionDenied -> "এই Own PIM পরিচালনার অনুমতি নেই।"
+            state.loading -> context.getString(R.string.own_pim_loading)
+            state.uploadingMediaId != null -> context.getString(R.string.own_pim_uploading_media)
+            state.permissionDenied -> context.getString(R.string.own_pim_permission_denied)
             state.error != null -> state.error
             state.message != null -> state.message
-            state.snapshot == null -> "PIM তথ্য পাওয়া যায়নি। রিফ্রেশ করুন।"
-            else -> "Attribute: ${state.snapshot.definitions.size} • Media: ${state.snapshot.media.size}"
+            state.snapshot == null -> context.getString(R.string.own_pim_snapshot_missing)
+            else -> context.getString(R.string.own_pim_counts, state.snapshot.definitions.size, state.snapshot.media.size)
         }
         status.setTextColor(if (state.error != null || state.permissionDenied) AdminDesignTokens.Status.error else AdminDesignTokens.light.textSecondary)
         content.isEnabled = !state.saving
