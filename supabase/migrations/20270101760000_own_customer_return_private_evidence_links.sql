@@ -127,6 +127,7 @@ returns jsonb language plpgsql stable security definer
 set search_path=pg_catalog,public,private,own_business,pg_temp
 as $$
 declare v_rows jsonb;
+ v_total integer;
 begin
  if not private.can_manage_orders() then
    raise exception 'Order return evidence read permission denied' using errcode='42501';
@@ -135,6 +136,10 @@ begin
    not exists(select 1 from own_business.orders where id=p_order_id) then
    raise exception 'Own order not found' using errcode='P0002';
  end if;
+ select count(*)::integer into v_total
+ from own_business.customer_return_evidence_attachments
+ where order_id=p_order_id;
+
  select coalesce(jsonb_agg(jsonb_build_object(
    'return_id',a.return_id,'attachment_id',a.id,'file_name',a.file_name,
    'mime_type',a.mime_type,'byte_size',a.byte_size,'sha256',a.sha256,
@@ -149,7 +154,7 @@ begin
    limit 500
  ) link
  join own_business.order_attachments a on a.id=link.attachment_id and a.status='available';
- return jsonb_build_object('evidence',v_rows);
+ return jsonb_build_object('evidence',v_rows,'total_count',v_total,'has_more',v_total>500);
 end $$;
 
 revoke all on function private.admin_link_own_customer_return_evidence(text,uuid,uuid[],text)
