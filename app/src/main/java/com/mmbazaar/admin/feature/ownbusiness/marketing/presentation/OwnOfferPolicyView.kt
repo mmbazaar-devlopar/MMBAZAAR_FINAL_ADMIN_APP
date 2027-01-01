@@ -364,7 +364,7 @@ class OwnOfferPolicyView(context: Context, private val actions: Actions) : Linea
                 val window = windowDays.text.toString().toIntOrNull()
                 val cap = messageCap.text.toString().toIntOrNull()
                 val selectedChannels = checks.filter { it.isChecked }.map { it.text.toString() }
-                if (name.text.toString().trim().length !in 3..120 || min !in 1..3650 || window !in 1..90 || cap !in 1..20 || selectedChannels.isEmpty() || reason.text.toString().trim().length !in 4..500) {
+                if (name.text.toString().trim().length !in 3..120 || min == null || min !in 1..3650 || window == null || window !in 1..90 || cap == null || cap !in 1..20 || selectedChannels.isEmpty() || reason.text.toString().trim().length !in 4..500) {
                     android.widget.Toast.makeText(context, "Enter valid bounded values, at least one channel and a reason.", android.widget.Toast.LENGTH_LONG).show()
                     return@setPositiveButton
                 }
