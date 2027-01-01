@@ -7059,3 +7059,27 @@ Build/test/compile/lint/audit/check/verification/runtime execution নিষি�
 - **UI/action traceability:** Own Business → Procurement → approved requisition → Create RFQ → active-vendor multi-select. Inactive vendors are excluded from the sourcing action; server-side lifecycle and permission checks remain authoritative.
 - **Known limitations:** Migration is written but not applied. No build, compile, test, lint, audit, check, verification, migration execution, database query, CI/workflow or runtime operation was performed, as required by PROJECT_GUIDE.md CODE ONLY policy. Status remains CODE_WRITTEN_NOT_TESTED. The controller's vendor list is a fast client-side guard only; the locked server-side RPC is the final concurrency boundary.
 - **Next single task:** Inspect the vendor quotation submission path for a vendor that was invited while active but subsequently archived or placed on hold; prevent new quotation submission from an ineligible vendor while preserving already-recorded quotation and historical RFQ detail.
+
+## 235. Own Procurement quotation vendor lifecycle revalidation
+
+- **Updated at:** 2027-01-01 09:17 +06:00 (Asia/Dhaka)
+- **Status:** CODE_WRITTEN_NOT_TESTED
+- **Phase/Epic:** Phase B — Own Business only / Procurement / Vendor Quotation Eligibility.
+- **Blueprint alignment:** Own Procurement vendor lifecycle; invited-vendor eligibility; server-side authorization; immutable historical RFQ/quotation references; audited procurement transitions.
+- **Source-backed gap:** The quotation submission RPC checked that the vendor had been invited to the RFQ and that the RFQ was open, but it did not re-read or lock the vendor lifecycle status. A vendor invited while active could therefore still submit a new quotation after being archived or placed on hold. The RFQ status read was also unlocked, so award/cancel could race with submission.
+- **Implemented in this batch:**
+  - Replaced the existing private quotation submission function while preserving its public RPC signature and existing Android repository contract.
+  - Locks the RFQ row before checking that it remains open, serializing submission against RFQ award/cancel and concurrent quotation submissions.
+  - Locks the invited vendor row and requires current status = active at submission time. Archive/reactivation uses the same vendor row lock, so lifecycle changes are serialized against the eligibility decision.
+  - Keeps the invitation check, requisition-line ownership and approved-quantity validation, quotation term validation, total calculation, response-status update and procurement audit event.
+  - Adds the vendor status observed at submission to audit details.
+  - Existing quotations, awarded purchase orders and historical RFQ detail remain unchanged; this only gates new quotation submissions.
+- **Changed files:**
+  - `supabase/migrations/20270101240000_own_procurement_quotation_vendor_lifecycle_revalidation.sql`
+  - `docs/AGENT_PROGRESS_AND_HANDOFF_BN.md`
+- **Commit SHAs:**
+  - SQL migration: `347788f77c74ba54df2bef7519e8dc85e8f579fb`
+  - Progress handoff: recorded by this documentation commit.
+- **UI/action traceability:** Own Business → Procurement → RFQ detail → Record Quotation. Existing action and typed repository contract are preserved; the server-side RPC is the final lifecycle and authorization boundary.
+- **Known limitations:** Migration is written but not applied. No build, compile, test, lint, audit, check, verification, migration execution, database query, CI/workflow or runtime operation was performed, as required by PROJECT_GUIDE.md CODE ONLY policy. Status remains CODE_WRITTEN_NOT_TESTED.
+- **Next single task:** Inspect the quotation award path for a vendor lifecycle change after quotation submission; ensure awarding an existing quotation cannot issue a new purchase order to a vendor that is no longer active, while preserving the quotation and RFQ history and avoiding any change to already-issued purchase orders.
