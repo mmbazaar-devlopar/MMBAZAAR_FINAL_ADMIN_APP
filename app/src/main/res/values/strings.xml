@@ -2720,4 +2720,5 @@ Actor: %4$s</string>
     <string name="own_order_detail_tracking_location_hint">Current location (optional)</string>
     <string name="own_order_detail_tracking_description_hint">Tracking update details</string>
     <string name="own_order_detail_tracking_description_required">Enter tracking update details.</string>
+    <string name="own_finance_ui_cod_expected_fee_variance">Contractual COD fee: %1$s • Actual fee variance: %2$s</string>
 </resources>
