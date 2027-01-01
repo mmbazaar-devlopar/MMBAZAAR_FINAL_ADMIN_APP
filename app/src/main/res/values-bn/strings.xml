@@ -2775,4 +2775,10 @@ SLA: %5$s • Escalation L%6$d • সংস্করণ %7$d
 
     <string name="own_order_detail_structured_destination">কুরিয়ারের জন্য নির্ধারিত গন্তব্য</string>
     <string name="own_order_detail_destination_audit">গন্তব্য সংশোধন • %1$s</string>
+
+    <string name="own_order_detail_customer_delivery_quote">প্রকাশিত ডেলিভারি ফি + দূরবর্তী এলাকার সারচার্জ = কুরিয়ারের উদ্ধৃত মোট</string>
+    <string name="own_order_detail_customer_consent">গ্রাহকের সম্মতি</string>
+    <string name="own_order_detail_customer_consent_channel">গ্রাহককে জানানোর মাধ্যম</string>
+    <string name="own_order_detail_customer_consent_reference">গ্রাহকের নিশ্চিতকরণ রেফারেন্স (আবশ্যক)</string>
+    <string name="own_order_detail_customer_consent_reference_required">কুরিয়ার shipment প্রস্তুতি সংরক্ষণের আগে গ্রাহকের নিশ্চিতকরণ রেফারেন্স দিন।</string>
 </resources>
