@@ -2195,6 +2195,8 @@ Agent কোনো planning-only phase তৈরি করবে না। এ�
 15.12 Tax/VAT configuration only after local professional validation.  
 15.13 Financial audit pack and source-document traceability.  
 15.14 No silent deletion/edit of posted transactions; use reversal/correction entries.
+15.15 Own physical cash drawer close with zero variance may close directly. Any non-zero counted-versus-expected variance requires a reason and independent Finance approval; the drawer closer cannot approve or reject their own variance.
+15.16 While non-zero cash variance approval is pending, physical cash collection, cash refund and manual cash-in/cash-out writes are paused for that drawer. Approval closes the drawer; rejection preserves the audit decision and reopens it for recount/resubmission. Legacy closed sessions remain explicitly marked as legacy and are not represented as retrospectively approved.
 
 ## 16. HR, team & workforce operations
 16.1 Employee profile, employment status and emergency contact access controls.  
