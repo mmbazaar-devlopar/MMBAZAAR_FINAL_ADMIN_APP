@@ -1291,7 +1291,7 @@ class OwnOrderDetailView(
                 val parsedWidth = optionalInt(width.text.toString())
                 val parsedHeight = optionalInt(height.text.toString())
                 val reasonValue = reason.text.toString().trim()
-                if (label.text.toString().trim().isBlank() ||
+                if (label.text.toString().trim().isBlank() || tracking.text.toString().trim().isBlank() ||
                     listOf(parsedWeight, parsedLength, parsedWidth, parsedHeight).any { it != null && it <= 0 } ||
                     reasonValue.length !in 3..2000) {
                     AlertDialog.Builder(context).setMessage(R.string.own_order_detail_package_validation)
