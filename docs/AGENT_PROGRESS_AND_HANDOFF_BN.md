@@ -6845,6 +6845,7 @@ Build/test/compile/lint/audit/check/verification/runtime execution নিষি�
   - docs/AGENT_PROGRESS_AND_HANDOFF_BN.md
 - **Commit SHA:**
   - Payable snapshot integrity + approval transaction restoration: e2c0460a39e3c21d987a77ed72f6e57b46369804
+  - Existing-payable audit ID correction: b60743dba32cbd7084a6bae85c02c3a9f4f61462
   - Progress handoff commit: recorded by this update.
 - **UI/action traceability:** Own Business → Procurement → Supplier Invoices → Finance Review/Approve. The existing approval action remains the only payable-creation entry point; no new client mutation endpoint or button was added.
 - **Known limitations:** Migration has not been applied. The existing unique invoice link is preserved; existing payable rows are not rewritten or backfilled. No build, compile, test, lint, migration execution, database query, audit, check, verification, CI/workflow or runtime operation was performed, as required by PROJECT_GUIDE.md CODE ONLY policy.
