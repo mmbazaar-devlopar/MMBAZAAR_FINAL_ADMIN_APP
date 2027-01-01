@@ -355,7 +355,8 @@ data class OwnOrderStockRecoveryItem(
     val condition: String,
     val note: String,
     val inventoryAdjustmentId: String,
-    val qcAt: String
+    val qcAt: String,
+    val binId: String = ""
 )
 
 data class OwnOrderStockRecoveryReceipt(
