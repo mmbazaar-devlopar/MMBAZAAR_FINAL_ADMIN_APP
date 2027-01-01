@@ -2845,4 +2845,11 @@ SLA: %5$s • Escalation L%6$d • সংস্করণ %7$d
     <string name="own_order_detail_package_content_reason">প্যাকেজ বরাদ্দের কারণ (আবশ্যক)</string>
     <string name="own_order_detail_package_contents_policy">কুরিয়ার ম্যানিফেস্ট তৈরির আগে সব প্যাকেজের বরাদ্দ মূল অর্ডারের পরিমাণের সঙ্গে হুবহু মিলতে হবে। এতে অর্ডার বা stock ledger পরিবর্তন হবে না।</string>
     <string name="own_order_detail_package_contents_validation">কমপক্ষে একটি ধনাত্মক পণ্যের পরিমাণ বরাদ্দ করুন এবং ৩–২,০০০ অক্ষরের কারণ দিন।</string>
+
+    <string name="own_order_detail_package_rto_return">RTO প্যাকেজ থেকে রিটার্ন তৈরি</string>
+    <string name="own_order_detail_package_rto_return_created">রিটার্ন কেস তৈরি হয়েছে: %1$s</string>
+    <string name="own_order_detail_package_rto_evidence">কুরিয়ার RTO রসিদ / গুদাম গ্রহণ রেফারেন্স (আবশ্যক)</string>
+    <string name="own_order_detail_package_rto_reason">RTO রিটার্নের কারণ (আবশ্যক)</string>
+    <string name="own_order_detail_package_rto_policy">শুধু এই ফেরত আসা প্যাকেজের frozen item quantity নিয়ে return/QC case তৈরি হবে। Stock disposition এবং refund বিদ্যমান নিয়ন্ত্রিত QC/refund workflow-তেই হবে।</string>
+    <string name="own_order_detail_package_rto_validation">কুরিয়ার RTO গ্রহণ রেফারেন্স এবং ৩–২,০০০ অক্ষরের কারণ দিন।</string>
 </resources>
