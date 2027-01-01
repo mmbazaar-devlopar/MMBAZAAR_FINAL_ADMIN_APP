@@ -2821,4 +2821,7 @@ SLA: %5$s • Escalation L%6$d • সংস্করণ %7$d
     <string name="own_order_detail_package_reason_hint">প্যাকেজ যোগ করার কারণ</string>
     <string name="own_order_detail_package_validation">প্যাকেজ লেবেল, ট্র্যাকিং রেফারেন্স, ঐচ্ছিক ধনাত্মক মাপ এবং ৩–২,০০০ অক্ষরের কারণ দিন।</string>
     <string name="own_courier_manifest_package_count">%1$dটি প্যাকেজ</string>
+
+    <string name="own_order_detail_tracking_package_prefix">প্যাকেজ %1$d • %2$s</string>
+    <string name="own_order_detail_package_tracking_update">প্যাকেজ ট্র্যাকিং আপডেট রেকর্ড</string>
 </resources>
