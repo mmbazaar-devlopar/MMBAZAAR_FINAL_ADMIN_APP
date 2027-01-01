@@ -39,6 +39,9 @@ import com.mmbazaar.admin.feature.ownbusiness.marketing.presentation.OwnMarketin
 import com.mmbazaar.admin.feature.ownbusiness.marketing.presentation.OwnMarketingView
 import com.mmbazaar.admin.feature.ownbusiness.marketing.domain.OwnMarketingCampaignDraft
 import com.mmbazaar.admin.feature.ownbusiness.marketing.domain.OwnMarketingCreativeAssetDraft
+import com.mmbazaar.admin.feature.ownbusiness.marketing.domain.OwnOfferPolicyDraft
+import com.mmbazaar.admin.feature.ownbusiness.marketing.presentation.OwnOfferPolicyController
+import com.mmbazaar.admin.feature.ownbusiness.marketing.presentation.OwnOfferPolicyView
 import com.mmbazaar.admin.feature.ownbusiness.finance.presentation.OwnFinanceController
 import com.mmbazaar.admin.feature.ownbusiness.finance.data.SharedPreferencesOwnStatementImportRetryStore
 import com.mmbazaar.admin.feature.ownbusiness.finance.presentation.OwnFinanceView
@@ -129,6 +132,7 @@ class OwnBusinessWorkspaceActivity : ScopedPreferencesActivity() {
     private var customerView: OwnCustomerView? = null
     private var knowledgeBaseView: OwnKnowledgeBaseView? = null
     private var marketingView: OwnMarketingView? = null
+    private var offerPolicyView: OwnOfferPolicyView? = null
     private var reportsView: OwnReportsView? = null
     private var cleanupAlertBadgeCount: Int = 0
     private var cleanupCriticalAlertBadgeCount: Int = 0
@@ -210,6 +214,12 @@ class OwnBusinessWorkspaceActivity : ScopedPreferencesActivity() {
             AdminAccessPolicy.allows(authenticatedPrincipal(), AdminAction.MANAGE_FINANCE),
             AdminAccessPolicy.allows(authenticatedPrincipal(), AdminAction.MANAGE_PRODUCTS),
             requireNotNull((application as AdminApplication).ownProductRepository)
+        )
+    }
+    private val offerPolicyController by lazy {
+        OwnOfferPolicyController(
+            requireNotNull(app.ownOfferPolicyRepository), scope,
+            AdminAccessPolicy.allows(authenticatedPrincipal(), AdminAction.MANAGE_FINANCE)
         )
     }
     private val accountingController by lazy {
@@ -523,6 +533,7 @@ class OwnBusinessWorkspaceActivity : ScopedPreferencesActivity() {
         scope.launch { customerController.state.collect { customerView?.render(it) } }
         scope.launch { knowledgeBaseController.state.collect { knowledgeBaseView?.render(it) } }
         scope.launch { marketingController.state.collect { marketingView?.render(it) } }
+        scope.launch { offerPolicyController.state.collect { offerPolicyView?.render(it) } }
         scope.launch {
             reportsController.state.collect { state ->
                 reportsView?.render(state)
@@ -1506,10 +1517,25 @@ class OwnBusinessWorkspaceActivity : ScopedPreferencesActivity() {
             ) = marketingController.refreshLaunchChecklist(campaignId, launchProductId, expectedVersion, reason)
             override fun clearSelection() = marketingController.clearSelection()
         })
+        val policyView = OwnOfferPolicyView(this, object : OwnOfferPolicyView.Actions {
+            override fun reload() = offerPolicyController.load()
+            override fun filter(kind: String) = offerPolicyController.filter(kind)
+            override fun search(query: String) = offerPolicyController.search(query)
+            override fun open(id: String) = offerPolicyController.open(id)
+            override fun save(
+                id: String?, version: Long?, kind: String, name: String, code: String?,
+                policy: org.json.JSONObject, reason: String
+            ) = offerPolicyController.save(id, version, OwnOfferPolicyDraft(kind, name, code, policy, reason))
+            override fun transition(action: String, reason: String) = offerPolicyController.transition(action, reason)
+            override fun clearSelection() = offerPolicyController.clearSelection()
+        })
+        view.attachOfferPolicySection(policyView)
         marketingView = view
+        offerPolicyView = policyView
         body.addView(view, fill())
         notice.text = getString(R.string.own_notice_marketing)
         marketingController.load()
+        offerPolicyController.load()
     }
 
     private fun showFinance() {
