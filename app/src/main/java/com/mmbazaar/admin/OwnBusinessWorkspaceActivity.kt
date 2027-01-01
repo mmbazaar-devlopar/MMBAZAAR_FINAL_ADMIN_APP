@@ -58,6 +58,10 @@ import com.mmbazaar.admin.feature.ownbusiness.warehouses.presentation.OwnWarehou
 import com.mmbazaar.admin.feature.ownbusiness.warehouses.presentation.OwnWarehouseLocationView
 import com.mmbazaar.admin.feature.ownbusiness.warehouses.domain.OwnWarehouseDraft
 import com.mmbazaar.admin.feature.ownbusiness.warehouses.domain.OwnWarehouseLocationDraft
+import com.mmbazaar.admin.feature.ownbusiness.delivery.presentation.OwnCourierController
+import com.mmbazaar.admin.feature.ownbusiness.delivery.presentation.OwnCourierView
+import com.mmbazaar.admin.feature.ownbusiness.delivery.domain.OwnCourierDraft
+import com.mmbazaar.admin.feature.ownbusiness.delivery.domain.OwnCourierCoverageDraft
 import com.mmbazaar.admin.feature.ownbusiness.inventory.presentation.OwnBinStockController
 import com.mmbazaar.admin.feature.ownbusiness.inventory.presentation.OwnBinStockView
 import com.mmbazaar.admin.feature.ownbusiness.purchases.presentation.OwnPurchaseController
@@ -102,6 +106,7 @@ class OwnBusinessWorkspaceActivity : ScopedPreferencesActivity() {
     private var warehouseView: OwnWarehouseView? = null
     private var warehouseLocationView: OwnWarehouseLocationView? = null
     private var binStockView: OwnBinStockView? = null
+    private var courierView: OwnCourierView? = null
     private var purchaseView: OwnPurchaseView? = null
     private var procurementView: OwnProcurementView? = null
     private var financeView: OwnFinanceView? = null
@@ -148,6 +153,9 @@ class OwnBusinessWorkspaceActivity : ScopedPreferencesActivity() {
     }
     private val binStockController by lazy {
         OwnBinStockController(requireNotNull(app.ownBinStockRepository), scope)
+    }
+    private val courierController by lazy {
+        OwnCourierController(requireNotNull(app.ownCourierRepository), scope)
     }
     private val purchaseController by lazy {
         OwnPurchaseController(
@@ -214,6 +222,7 @@ class OwnBusinessWorkspaceActivity : ScopedPreferencesActivity() {
         when (intent.getStringExtra(EXTRA_OPEN_SCREEN)) {
             "own.products.catalogue" -> showProducts()
             "own.inventory.warehouses" -> showWarehouses()
+            "own.delivery.couriers" -> showCouriers()
             "own.reports" -> showReports(focusCleanupTriage = true)
             else -> showDashboard()
         }
@@ -293,6 +302,9 @@ class OwnBusinessWorkspaceActivity : ScopedPreferencesActivity() {
         }
         if (routeAllowed("own.inventory.warehouses")) {
             drawerItem(content, getString(R.string.own_warehouse_title), "own.inventory.warehouses") { drawer.dismiss(); showWarehouses() }
+        }
+        if (routeAllowed("own.delivery.couriers")) {
+            drawerItem(content, getString(R.string.own_courier_title), "own.delivery.couriers") { drawer.dismiss(); showCouriers() }
         }
         if (routeAllowed("own.purchases.list")) {
             drawerItem(content, getString(R.string.own_nav_purchases), "own.purchases.list") { drawer.dismiss(); showPurchases() }
@@ -445,6 +457,7 @@ class OwnBusinessWorkspaceActivity : ScopedPreferencesActivity() {
         scope.launch { warehouseController.state.collect { warehouseView?.render(it) } }
         scope.launch { warehouseLocationController.state.collect { warehouseLocationView?.render(it) } }
         scope.launch { binStockController.state.collect { binStockView?.render(it) } }
+        scope.launch { courierController.state.collect { courierView?.render(it) } }
         scope.launch { purchaseController.state.collect { purchaseView?.render(it) } }
         scope.launch { procurementController.state.collect { procurementView?.render(it) } }
         scope.launch { financeController.state.collect { financeView?.render(it); statementImportView?.render(it) } }
@@ -757,6 +770,26 @@ class OwnBusinessWorkspaceActivity : ScopedPreferencesActivity() {
         body.addView(view, fill())
         notice.text = getString(R.string.own_warehouse_title)
         warehouseController.load()
+    }
+
+    private fun showCouriers() {
+        if (!allowed(AdminAction.MANAGE_ORDERS) || !routeAllowed("own.delivery.couriers")) return
+        body.removeAllViews()
+        val view = OwnCourierView(this, object : OwnCourierView.Actions {
+            override fun onReload() = courierController.load()
+            override fun onSaveCourier(courierId: String?, draft: OwnCourierDraft) =
+                courierController.saveCourier(courierId, draft)
+            override fun onTransitionCourier(courierId: String, targetStatus: String, reason: String) =
+                courierController.transitionCourier(courierId, targetStatus, reason)
+            override fun onSaveCoverage(courierId: String, coverageId: String?, draft: OwnCourierCoverageDraft) =
+                courierController.saveCoverage(courierId, coverageId, draft)
+            override fun onTransitionCoverage(courierId: String, coverageId: String, targetStatus: String, reason: String) =
+                courierController.transitionCoverage(courierId, coverageId, targetStatus, reason)
+        })
+        courierView = view
+        body.addView(view, fill())
+        notice.text = getString(R.string.own_courier_title)
+        courierController.load()
     }
 
     private fun showWarehouseLocations(warehouseId: String) {
