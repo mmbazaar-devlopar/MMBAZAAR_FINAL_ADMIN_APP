@@ -160,6 +160,9 @@ class OwnOrderDetailView(
             amount: java.math.BigDecimal, paymentChannel: String, method: String,
             transactionReference: String, reason: String
         )
+        fun exportRefundApprovalAudit(
+            orderId: String, from: String?, to: String?, reason: String, onReady: (String) -> Unit
+        )
         fun recordCustomerCollection(
             orderId: String, amount: String, paymentChannel: String, method: String,
             transactionReference: String, note: String
@@ -1112,7 +1115,12 @@ class OwnOrderDetailView(
                         }
                     }
                 }
-            }
+
+                if (canManageFinance) {
+                    content.addView(button(context.getString(R.string.own_order_detail_export_refund_audit)) {
+                        requestRefundAuditExport()
+                    }.apply { isEnabled = !state.exportLoading }, spaced())
+                }            }
             state.refundEligibilityErrors[orderId]?.let {
                 content.addView(text(context.getString(R.string.own_order_detail_finance_error, it), 11f, DANGER), spaced())
             }
@@ -1622,6 +1630,48 @@ class OwnOrderDetailView(
                         .setPositiveButton(context.getString(R.string.common_ok), null).show()
                 } else actions.decideCustomerRefundApproval(orderId, approval, decision, value)
             }.show()
+    }
+
+    private fun requestRefundAuditExport() {
+        val panel = LinearLayout(context).apply {
+            orientation = LinearLayout.VERTICAL
+            setPadding(dp(8), dp(4), dp(8), dp(4))
+        }
+        val from = EditText(context).apply { hint = context.getString(R.string.own_order_detail_refund_export_from) }
+        val to = EditText(context).apply { hint = context.getString(R.string.own_order_detail_refund_export_to) }
+        val reason = EditText(context).apply {
+            hint = context.getString(R.string.own_order_detail_refund_export_reason)
+            minLines = 2
+        }
+        listOf(from, to, reason).forEach { panel.addView(it, spaced()) }
+        AlertDialog.Builder(context)
+            .setTitle(context.getString(R.string.own_order_detail_export_refund_audit))
+            .setMessage(context.getString(R.string.own_order_detail_refund_export_privacy))
+            .setView(panel)
+            .setNegativeButton(context.getString(R.string.common_cancel), null)
+            .setPositiveButton(context.getString(R.string.own_order_detail_export_refund_audit)) { _, _ ->
+                val reasonText = reason.text?.toString().orEmpty().trim()
+                if (reasonText.length !in 3..500) {
+                    AlertDialog.Builder(context)
+                        .setMessage(context.getString(R.string.own_order_detail_refund_export_reason_required))
+                        .setPositiveButton(context.getString(R.string.common_ok), null).show()
+                } else {
+                    actions.exportRefundApprovalAudit(
+                        orderId,
+                        from.text?.toString()?.trim()?.takeIf(String::isNotBlank),
+                        to.text?.toString()?.trim()?.takeIf(String::isNotBlank),
+                        reasonText
+                    ) { csv -> showRefundAuditExport(csv) }
+                }
+            }.show()
+    }
+
+    private fun showRefundAuditExport(csv: String) {
+        AlertDialog.Builder(context)
+            .setMessage(context.getString(R.string.own_order_detail_refund_export_ready))
+            .setPositiveButton(context.getString(R.string.common_ok), null)
+            .show()
+        actions.saveRefundApprovalAuditCsv(csv)
     }
 
     private fun requestApprovedCustomerRefund(approval: OwnCustomerRefundApproval) {
