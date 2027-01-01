@@ -96,7 +96,7 @@ Deno.serve(async (request: Request) => {
   const admin = createClient(url, serviceRoleKey, {
     auth: { persistSession: false, autoRefreshToken: false },
   });
-  const { data, error } = await admin.rpc("admin_ingest_own_courier_tracking_event", {
+  const { data, error } = await admin.rpc("admin_ingest_own_courier_package_tracking_event", {
     p_request_id: crypto.randomUUID(),
     p_courier_code: courierCode,
     p_tracking_reference: trackingReference,
