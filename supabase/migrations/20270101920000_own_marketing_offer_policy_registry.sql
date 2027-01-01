@@ -280,9 +280,11 @@ comment on table own_business.marketing_offer_policies is
    or coalesce((p_policy->>'minimum_order_amount')::numeric,0)<0
    or coalesce(p_policy->>'stacking_policy','') not in ('none','non_coupon')
    or coalesce(jsonb_typeof(p_policy->'allowed_channels')<>'array',true)
-   or jsonb_array_length(p_policy->'allowed_channels') not between 1 and 5
-   or exists(select 1 from jsonb_array_elements_text(p_policy->'allowed_channels') channel
-     where channel not in ('website','app','social','messaging','offline'))
+   or case when jsonb_typeof(p_policy->'allowed_channels')='array'
+      then jsonb_array_length(p_policy->'allowed_channels') not between 1 and 5 else true end
+   or case when jsonb_typeof(p_policy->'allowed_channels')='array'
+      then exists(select 1 from jsonb_array_elements_text(p_policy->'allowed_channels') channel
+        where channel not in ('website','app','social','messaging','offline')) else true end
  ) then raise exception 'Coupon caps, budget, channel or stacking rules are invalid' using errcode='22023'; end if;
  if v_kind='referral' and (
    coalesce((p_policy->>'max_referrals_per_referrer')::integer,0) not between 1 and 100
