@@ -10235,3 +10235,28 @@ Build/test/compile/lint/audit/check/verification/runtime execution নিষি�
 - **Blockers / approvals:** None. No cost valuation formula, inventory mutation, approval authority or accounting posting behavior was changed.
 - **Next agent task:** Localize the Own Business Accounting Control Center screen (chart of accounts, accounting periods, journals, period close readiness, audit history, general ledger and financial statement dialogs) into default English and Bengali resources. Preserve journal balance, period locking, approval, posting, reversal, read-only projections and finance permission contracts. Do not run build/test/check/audit/verification.
 - **Validation:** CODE ONLY. No build, compile, test, lint, static analysis, audit, verification, migration execution or runtime operation was run.
+
+
+## 79. Own Business Accounting Control Center navigation and dialog localization
+
+- **Updated at:** 2027-01-02 05:05 +06:00
+- **Status:** CODE_WRITTEN_NOT_TESTED
+- **Epic / Feature:** E07 Own Finance → Accounting Control Center
+- **Implemented:**
+  - Migrated the accounting screen's primary headings, section navigation, empty states, loading/saving labels, account/period/journal action buttons and create-form labels into Android resources.
+  - Added default English and Bengali resources for the localized navigation and form/dialog copy.
+  - Preserved account types, status codes, journal and period workflow semantics, action callbacks, finance permission checks and server-side authorization.
+- **Changed files:**
+  - app/src/main/java/com/mmbazaar/admin/feature/ownbusiness/finance/accounting/presentation/OwnAccountingView.kt
+  - app/src/main/res/values/strings.xml
+  - app/src/main/res/values-bn/strings.xml
+  - docs/AGENT_PROGRESS_AND_HANDOFF_BN.md
+- **Commit SHAs:**
+  - Accounting UI: 647e1207840e5546fe6b9d84b226674fca63cc1e
+  - English resources: c49f77b3d99d00d21c513b791bc112781049f3a9
+  - Bengali resources: 2c6d3bb48e5fbd1c9fc86d6b2456da44ed0616c5
+  - Progress handoff: pending
+- **Remaining work:** Dynamic accounting summaries, period close readiness, audit event copy, and several dialog confirmation/reason strings remain to be localized. Other Own Business feature screens also remain.
+- **Blockers / approvals:** None. No accounting or financial business rule was changed.
+- **Next agent task:** Complete the remaining Accounting Control Center dynamic summary, period close readiness, audit and confirmation copy; then proceed to the main Own Finance workspace. Do not run build/test/check/audit/verification.
+- **Validation:** CODE ONLY. No build, compile, test, lint, static analysis, audit, verification, migration execution or runtime operation was run.
