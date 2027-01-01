@@ -419,24 +419,6 @@ class SupabaseOwnProductRepository(
         return mediaToDomain(org.json.JSONObject(response.body))
     }
 
-    override suspend fun transitionProductMediaRights(
-        mediaId: String, expectedVersion: Int, action: String, reason: String
-    ): OwnProductMedia {
-        require(mediaId.isNotBlank() && expectedVersion > 0 && reason.trim().length in 4..500)
-        val response = gateway.executeAuthenticated(AuthenticatedSupabaseRequest(
-            method = "POST",
-            pathAndQuery = "/rest/v1/rpc/admin_transition_own_product_media_rights",
-            body = org.json.JSONObject()
-                .put("p_media_id", mediaId)
-                .put("p_expected_version", expectedVersion)
-                .put("p_action", action)
-                .put("p_reason", reason.trim())
-                .toString()
-        ))
-        requireSuccess(response.statusCode)
-        return mediaToDomain(org.json.JSONObject(response.body))
-    }
-
     override suspend fun uploadProductMediaAsset(
         productId: String,
         mediaId: String,
@@ -1302,14 +1284,7 @@ class SupabaseOwnProductRepository(
         usageRights = row.optString("usage_rights"), rightsReference = if (row.isNull("rights_reference")) null else row.optString("rights_reference"),
         rightsExpiresAt = if (row.isNull("rights_expires_at")) null else row.optString("rights_expires_at"),
         sortOrder = row.optInt("sort_order"), active = row.optBoolean("is_active"),
-        version = row.optInt("version"),
-        rightsReviewStatus = row.optString("rights_review_status", "draft"),
-        rightsReviewVersion = row.optInt("rights_review_version", 1),
-        rightsSubmittedBy = row.optString("rights_submitted_by").takeIf(String::isNotBlank),
-        rightsSubmittedAt = row.optString("rights_submitted_at").takeIf(String::isNotBlank),
-        rightsReviewedBy = row.optString("rights_reviewed_by").takeIf(String::isNotBlank),
-        rightsReviewedAt = row.optString("rights_reviewed_at").takeIf(String::isNotBlank),
-        rightsReviewReason = row.optString("rights_review_reason")
+        version = row.optInt("version")
     )
 
     override suspend fun uploadProductImage(jpegBytes: ByteArray): OwnProductImageUploadResult {
