@@ -2400,4 +2400,5 @@ Actor: %4$s</string>
     <string name="own_procurement_ui_requisition_event_po_issued">Purchase order issued</string>
     <string name="own_procurement_ui_requisition_timeline_loading">Loading older timeline events…</string>
     <string name="own_procurement_ui_requisition_timeline_load_more">Load older events</string>
+    <string name="own_reports_export_success">Report export prepared successfully.</string>
 </resources>
