@@ -9649,3 +9649,49 @@ Build/test/compile/lint/audit/check/verification/runtime execution নিষি�
   - Progress/handoff: this commit.
 - **Known limitations / deployment notes:** No external email/SMS/WhatsApp/push provider adapter or actual delivery worker deployment is included; service-role RPC contracts and outbox state machine are in place. Customer-visible message queueing is consent-gated and no send occurs in the admin app. The migration is written but not applied. No build, compile, test, lint, audit, check, verification, migration execution, database query, CI/workflow, APK build or runtime operation was performed. Status remains CODE_WRITTEN_NOT_TESTED.
 - **Next single task:** Implement the Own customer satisfaction survey and complaint root-cause workflow under Master Blueprint §17.8, linked to resolved tickets/orders, with consent-safe survey dispatch, immutable response records and role-scoped root-cause actions.
+
+
+## 304. Own Business Knowledge Base — FAQ, SOP search and controlled publishing
+
+- **Updated at:** 2027-01-02 (Asia/Dhaka)
+- **Status:** CODE_WRITTEN_NOT_TESTED
+- **Phase/Epic:** Phase B — Own Business only / Customer Service & Communication Center / Knowledge Base.
+- **Blueprint alignment:** Master Blueprint §17.9. This batch adds the Own-only searchable knowledge article capability after the previously committed satisfaction survey and complaint root-cause workflow was found in the current source.
+- **Implemented:**
+  - Added an Own Business knowledge article store for FAQ and SOP content with Bengali/English locale, category, internal/customer-FAQ audience metadata, tags, summary and Markdown body.
+  - Added immutable article revision snapshots and append-only lifecycle events. Content revision numbers are separate from optimistic record versions so review transitions cannot point at a non-existent content snapshot.
+  - Added request-fingerprint idempotency for article create/update, version-checked updates, server-side validation, bounded search pagination and bounded detail history with explicit revision/event truncation metadata.
+  - Added draft → independent review → publish/reject lifecycle, archive/restore transitions and server-side maker-checker enforcement. A reviewer cannot publish or reject the same latest submitted revision they authored.
+  - Preserved the last published snapshot while a new draft revision is being prepared; the detail projection exposes both the current draft and the immutable currently-published content. Restoring an archived article returns it to draft and clears its active published pointer.
+  - Added server-side Own order-management authorization to search, read, save and transition RPCs. Knowledge tables, revision rows, request records and event rows are protected by RLS with direct client table access revoked.
+  - Added Kotlin domain contracts, Supabase repository mapping, request-generation-aware search controller, article list/detail/editor UI, FAQ/SOP/type/audience/language/status filters, revision/event history, pagination, and route/drawer integration.
+  - Added English and Bengali navigation labels. Customer-FAQ audience is stored as editorial metadata only; this admin workflow does not expose a public customer delivery endpoint or send content externally.
+  - Confirmed in the current main-branch source that the earlier §17.8 satisfaction survey and complaint root-cause implementation already exists in the migration, repository, controller and UI commits following the last handoff. This batch did not rewrite that workflow.
+- **Changed files:**
+  - supabase/migrations/20270101870000_own_knowledge_base_faq_sop.sql
+  - app/src/main/java/com/mmbazaar/admin/feature/ownbusiness/customers/domain/OwnCustomer.kt
+  - app/src/main/java/com/mmbazaar/admin/feature/ownbusiness/customers/data/SupabaseOwnCustomerRepository.kt
+  - app/src/main/java/com/mmbazaar/admin/feature/ownbusiness/customers/presentation/OwnKnowledgeBaseController.kt (new)
+  - app/src/main/java/com/mmbazaar/admin/feature/ownbusiness/customers/presentation/OwnKnowledgeBaseView.kt (new)
+  - app/src/main/java/com/mmbazaar/admin/OwnBusinessWorkspaceActivity.kt
+  - app/src/main/java/com/mmbazaar/admin/core/navigation/AdminRouteRegistry.kt
+  - app/src/main/res/values/strings.xml
+  - app/src/main/res/values-bn/strings.xml
+  - docs/AGENT_PROGRESS_AND_HANDOFF_BN.md
+- **Commit SHAs:**
+  - Knowledge schema/RPC and subsequent SQL refinements: 22708592e5cde07df1cf4dba37f07cb9280b11a9, 493db22935ba03351418e0af28c85a8cf99dac23, 9e5d6b6d6e2dd9e2a8d5119cd0907d72f32d199f
+  - Domain contracts and published snapshot: 2167728a9dbd88d5dd79c5339cb92e2985976ede, 8412f6171accb8515a6825f8c0fea604f91dc691, 6bff1984b708335cd567e2cea71bc45d5c419f87
+  - Repository and mapping: 869806b705e136d656e80cd31a8a564305c40724, e3959d8e091266e082ea32c44cce610884febffd, edd11b1a9d62a6f8bc054305593368e5138aa941
+  - Search/workflow controller: 1d8acfa02c1c98f87916774ef2f5f1c667502c74, 5a73a7b0d2404aca9669ce943986cc9b7a9ceb56
+  - Knowledge Base UI: 203a8a06dd39002ceec7c49746f780be22ad0c2a, 6cf146924c0640ab662cac30fc71a80a092010ad
+  - Activity and navigation route: b9521b47d7e69ae3632b0d2435c01530f74b9763, a9d71d702d74df0bc723162cabe186c918c7a855, 52c718b329c8eb73dc0caff179b3f7e242e71ba0
+  - English/Bengali resources: f1d5e224cdb0444c276bf017c674d268fc557ae6, 02e93b86aa5eaaf688aef9ceaaa66c908a7f5ab4
+  - Progress/handoff: this commit.
+- **Known limitations / deployment notes:**
+  - The migration is written but not applied. The feature is not available in a deployed database until the migration is separately applied through the approved deployment workflow.
+  - FAQ/SOP search and management are available to Own staff covered by the existing order-management backend predicate. customer_faq is only an audience label in this admin feature; public customer delivery, website publishing and external search indexing are intentionally not implemented.
+  - Detail history returns the newest 20 revisions and 30 events with truncation metadata. Older-history cursor navigation and article export are not included in this batch.
+  - No external document storage, file attachments, provider integration or cross-business article sharing was added.
+  - No build, compile, test, lint, audit, check, verification, migration execution, database query, CI/workflow, APK build or runtime operation was performed. Status remains CODE_WRITTEN_NOT_TESTED.
+- **Next single task:** Inspect Own Business Marketing & Growth requirements in Master Blueprint §§18.1–§18.5 and the existing main-branch source contracts. Select the next unfinished P1 capability for campaign planning, channel attribution or content/asset governance, and implement only the source-backed workflow without inventing campaign budget, coupon, loyalty, pricing or ROI policy.
+
