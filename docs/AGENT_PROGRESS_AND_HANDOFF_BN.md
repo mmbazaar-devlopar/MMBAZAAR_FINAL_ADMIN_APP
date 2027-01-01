@@ -8448,3 +8448,45 @@ Build/test/compile/lint/audit/check/verification/runtime execution নিষি�
 - **Known limitations:** The fee formula treats the fixed COD fee once per distinct shipment and percentage per allocated collection line, as documented in the Blueprint. Actual courier statement ingestion and automated bank matching remain separate capabilities; operators still enter the batch's actual fee and actual received amount.
 - **Blockers / approvals:** None for the Own COD settlement reconciliation slice. No build, compile, test, lint, audit, check, verification, migration execution, database query, CI/workflow, APK build or runtime operation was performed.
 - **Next single task:** Implement Own courier lost/damaged parcel claims with shipment-linked evidence, claim lifecycle, requested/recovered amount and append-only decision history. Do not treat a tracking exception alone as a confirmed loss or damage claim.
+
+
+## 276. Own courier lost/damaged parcel claims and recovery
+
+- **Updated at:** 2027-01-01 (Asia/Dhaka)
+- **Status:** CODE_WRITTEN_NOT_TESTED
+- **Phase/Epic:** Phase B — Own Business only / Delivery & Courier / Courier claims and after-sales recovery.
+- **Blueprint alignment:** Implements Master Blueprint §13.22–§13.23. A tracking exception is not automatically treated as a confirmed parcel loss or damage claim.
+- **Implemented:**
+  - Added Own courier claim records linked to the canonical Own order, courier shipment and courier provider, with lost/damaged claim types and requested/approved/recovered amounts.
+  - Claim submission requires at least one available private order evidence attachment belonging to the same order; evidence links are immutable.
+  - Added submitted → under review → approved/rejected workflow with optimistic versions and reason-bearing append-only before/after decision events.
+  - Approval/rejection requires finance permission. Approved amount cannot exceed the requested amount.
+  - Added separate confirmed-recovery recording with reference and reason; finance permission is required and recovered amount cannot exceed approved outstanding balance.
+  - Added typed Kotlin claim/evidence/event models, Supabase RPC mapping, Own order controller actions and order-detail UI for filing, reviewing, approving/rejecting and recording recovery.
+  - Order detail displays claim evidence references and decision/recovery timeline. Claim currency is bound to the saved courier coverage snapshot.
+  - No payout, accounting journal, stock disposition or claim auto-approval is performed by this module.
+- **Changed files:**
+  - `supabase/migrations/20270101610000_own_courier_claims_and_recovery_ledger.sql`
+  - `app/src/main/java/com/mmbazaar/admin/feature/ownbusiness/orders/domain/OwnOrderContracts.kt`
+  - `app/src/main/java/com/mmbazaar/admin/feature/ownbusiness/orders/data/SupabaseOwnOrderRepository.kt`
+  - `app/src/main/java/com/mmbazaar/admin/feature/ownbusiness/orders/presentation/OwnOrdersController.kt`
+  - `app/src/main/java/com/mmbazaar/admin/feature/ownbusiness/orders/presentation/OwnOrderDetailView.kt`
+  - `app/src/main/java/com/mmbazaar/admin/OwnBusinessWorkspaceActivity.kt`
+  - `app/src/main/res/values/strings.xml`
+  - `app/src/main/res/values-bn/strings.xml`
+  - `docs/MM_BAZAAR_MASTER_BLUEPRINT_BN.md`
+  - `docs/AGENT_PROGRESS_AND_HANDOFF_BN.md`
+- **Commit SHAs:**
+  - Claim schema/RPC and evidence lifecycle: `9a34d2a54a424a4a9f9aa2accb2e0ed7959f564d` (final migration revision)
+  - Claim domain and repository contracts: `11568b35ac5daa90ca2334a47496123b898ca8fb`
+  - Claim Supabase repository and mapper: `adab7edcf16a009cfae3d9dea21d180b0b556404`
+  - Claim controller: `48f5b3ae65144446b2d9a0c499212c8e88adc00b`
+  - Claim order-detail UI: `02a465ccacdad2826800673431216e276980f699`
+  - Workspace action wiring: `f9651ea93c5a26154908cf4bbea42c0bcb49d7cc`
+  - English resources: `602315cc0c2ad1c16983124175dc7b13e70d66ea`
+  - Bengali resources: `a5aba0b70e1f73797c3359c9bf080da0340683d0`
+  - Master Blueprint: `476442ce2bbe2b394b497fcaa40f26a0ee4f60b4`
+  - Progress/handoff: recorded by this update.
+- **Known limitations:** The recovered amount is a confirmed receipt amount only; it does not post a finance journal or trigger an external payout. Claim assessment policy and acceptable evidence standards remain management-owned; the implementation does not infer liability from tracking events or automatically decide a claim.
+- **Blockers / approvals:** None for claim intake and recovery tracking. No build, compile, test, lint, audit, check, verification, migration execution, database query, CI/workflow, APK build or runtime operation was performed.
+- **Next single task:** Implement an Own courier performance scorecard and service-selection report from recorded shipment, tracking, delivery-attempt, RTO, COD settlement and claim data. Display sample counts and data coverage; do not invent missing provider SLA outcomes or present incomplete records as measured performance.
