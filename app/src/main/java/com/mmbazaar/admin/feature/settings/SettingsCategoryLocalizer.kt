@@ -20,31 +20,14 @@ internal object SettingsCategoryLocalizer {
                 definition.copy(
                     displayName = localized(context, "${definitionPrefix}_name", definition.displayName),
                     description = localized(context, "${definitionPrefix}_description", definition.description),
-                    validationSummary = localizedValidation(context, definition.validationSummary)
+                    validationSummary = localized(
+                        context,
+                        "${definitionPrefix}_validation",
+                        definition.validationSummary
+                    )
                 )
             }
         )
-    }
-
-    private fun localizedValidation(context: Context, fallback: String): String {
-        val resourceName = when {
-            fallback.startsWith("Allowed values: bn, en") -> "settings_validation_language_values"
-            fallback.startsWith("Allowed values: Asia/Dhaka, UTC") -> "settings_validation_timezone_values"
-            fallback.startsWith("Allowed values: system, light, dark") -> "settings_validation_theme_values"
-            fallback.startsWith("Required, 2–120 characters") -> "settings_validation_own_profile_display_name"
-            fallback.startsWith("Optional, up to 160 characters") -> "settings_validation_own_profile_legal_name"
-            fallback.startsWith("Optional, valid email address") -> "settings_validation_own_profile_support_email"
-            fallback.startsWith("Optional, 7–24 characters") -> "settings_validation_own_profile_support_phone"
-            fallback.startsWith("Optional, up to 500 characters") -> "settings_validation_own_profile_address"
-            fallback.startsWith("Optional, valid HTTPS URL") -> "settings_validation_own_profile_website"
-            fallback.startsWith("Category attribute templates are managed through Own PIM") -> "settings_validation_own_catalogue_attributes"
-            fallback.startsWith("Media upload is quarantined until scanner policy") -> "settings_validation_own_catalogue_media"
-            fallback.startsWith("Not editable until SKU generation") -> "settings_validation_own_catalogue_sku"
-            fallback.startsWith("Not editable until bulk edit") -> "settings_validation_own_catalogue_bulk_edit"
-            fallback.startsWith("Only the configured MM BAZAAR website") -> "settings_validation_official_channel_urls"
-            else -> "settings_validation_unregistered"
-        }
-        return localized(context, resourceName, fallback)
     }
 
     private fun localized(context: Context, resourceName: String, fallback: String): String {
