@@ -826,6 +826,14 @@ class OwnOrderDetailView(
                 requestCustomerReturnLogistics(detail)
             }.apply { isEnabled = state.returnActionOrderId != orderId }, spaced())
         }
+        if (returns.logisticsHistoryTruncated) {
+            content.addView(text(
+                context.getString(
+                    R.string.own_order_detail_return_logistics_history_truncated,
+                    returns.logisticsHistoryTotalCount
+                ), 11f, MUTED
+            ), spaced())
+        }
         returns.logisticsRequests.forEach { logistics ->
             cardSection {
                 line(
@@ -840,6 +848,14 @@ class OwnOrderDetailView(
                 if (logistics.linkedReturnId.isNotBlank()) line(context.getString(R.string.own_order_detail_label_return_number, logistics.linkedReturnId), context.getString(R.string.own_order_detail_qc_pending))
                 logistics.items.forEach { item ->
                     line(item.productTitle, context.getString(R.string.own_order_detail_return_logistics_quantity, item.quantity))
+                }
+                if (logistics.eventHistoryTruncated) {
+                    line(
+                        context.getString(
+                            R.string.own_order_detail_return_logistics_event_history_truncated,
+                            logistics.eventTotalCount
+                        ), ""
+                    )
                 }
                 logistics.events.forEach { event ->
                     line(event.eventType + " • " + event.createdAt, event.reason)
