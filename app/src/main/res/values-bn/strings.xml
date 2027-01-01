@@ -825,6 +825,15 @@
     <string name="own_order_detail_refund_export_privacy">শুধু Finance ব্যবহারকারীদের জন্য, সর্বোচ্চ ১,০০০ সারি। কাস্টমারের নাম, ফোন, ঠিকানা, কর্মীদের আসল ID ও free-text কারণ বাদ থাকবে। Audit integrity-এর জন্য reason hash ও pseudonymous actor reference থাকবে।</string>
     <string name="own_order_detail_refund_export_reason_required">৩–৫০০ অক্ষরের এক্সপোর্টের উদ্দেশ্য দিন।</string>
     <string name="own_order_detail_refund_export_ready">রিফান্ড অনুমোদন অডিট CSV সংরক্ষণের জন্য প্রস্তুত।</string>
+    <string name="own_customer_notification_queue_title">কাস্টমার নোটিফিকেশন আউটবক্স</string>
+    <string name="own_customer_notification_queue_loading">নোটিফিকেশন queue লোড হচ্ছে…</string>
+    <string name="own_customer_notification_queue_status">চেষ্টা %1$d/%2$d · পরবর্তী: %3$s · ত্রুটি: %4$s</string>
+    <string name="own_customer_notification_retry">ব্যর্থ নোটিফিকেশন আবার queue করুন</string>
+    <string name="own_customer_notification_dead_letter">সর্বোচ্চ চেষ্টা শেষে dead-letter হয়েছে। ম্যানুয়াল তদন্ত প্রয়োজন।</string>
+    <string name="own_customer_notification_refresh">নোটিফিকেশন queue রিফ্রেশ</string>
+    <string name="own_customer_notification_channel">ডেলিভারি চ্যানেল (বর্তমান consent যাচাই হবে)</string>
+    <string name="own_customer_notification_consent_policy">নির্বাচিত চ্যানেলের সর্বশেষ consent granted থাকলেই customer-visible message queue হবে। ডেলিভারির আগে service-role worker-কে consent আবার যাচাই করতে হবে। Admin app নিজে message পাঠায় না।</string>
+    <string name="own_customer_notification_enqueue">কাস্টমার message queue করুন</string>
     <string name="own_customer_call_attempt_history">নথিভুক্ত ফোন কলের চেষ্টা: %1$d</string>
     <string name="own_customer_call_attempt_history_truncated">সর্বশেষ ৫০টি চেষ্টা দেখানো হচ্ছে। পুরোনো immutable call record সংরক্ষিত আছে।</string>
     <string name="own_customer_call_attempt_add">ফোন কলের চেষ্টা নথিভুক্ত করুন</string>
