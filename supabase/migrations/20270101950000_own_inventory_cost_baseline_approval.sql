@@ -21,6 +21,8 @@ create table if not exists own_business.inventory_cost_baselines (
   created_by uuid not null references auth.users(id),
   submitted_by uuid references auth.users(id),
   reviewed_by uuid references auth.users(id),
+  reviewed_quantity bigint,
+  reviewed_total_value numeric(18,2),
   review_reason text not null default '',
   submitted_at timestamptz,
   reviewed_at timestamptz,
@@ -147,7 +149,7 @@ end;
 $$;
 
 create or replace function private.admin_review_own_inventory_cost_baseline(
-  p_baseline_id uuid,p_decision text,p_reason text
+  p_baseline_id uuid,p_decision text,p_confirmed_quantity bigint,p_confirmed_total_value numeric,p_reason text
 ) returns void
 language plpgsql security definer
 set search_path=pg_catalog,public,private,own_business,pg_temp
@@ -157,7 +159,8 @@ declare
   v_stock bigint;
 begin
   if not private.can_manage_finance() then raise exception 'Finance permission required' using errcode='42501'; end if;
-  if p_decision not in ('approved','rejected') or length(btrim(coalesce(p_reason,'')))<10
+  if p_decision not in ('approved','rejected') or p_confirmed_quantity is null
+     or p_confirmed_total_value is null or length(btrim(coalesce(p_reason,'')))<10
      or length(p_reason)>2000 then
     raise exception 'A valid decision and review reason are required' using errcode='22023';
   end if;
@@ -166,6 +169,9 @@ begin
   if v_row.status in ('approved','rejected') and v_row.reviewed_by=auth.uid()
      and v_row.status=p_decision then return; end if;
   if v_row.status<>'submitted' then raise exception 'Only submitted baselines can be reviewed' using errcode='55000'; end if;
+  if p_confirmed_quantity<>v_row.quantity_snapshot or round(p_confirmed_total_value,2)<>v_row.total_value then
+    raise exception 'Independent quantity and total-value reconciliation must exactly match the submitted baseline' using errcode='22023';
+  end if;
   if v_row.created_by=auth.uid() or v_row.submitted_by=auth.uid() then
     raise exception 'Independent maker-checker review is required' using errcode='42501';
   end if;
@@ -176,20 +182,23 @@ begin
     if not found or v_stock<>v_row.quantity_snapshot then
       raise exception 'Own stock changed after submission; reject and create a fresh quantity baseline' using errcode='40001';
     end if;
-    update own_business.inventory_cost_baselines set status='superseded',updated_at=now()
-      where product_id=v_row.product_id and status='approved';
+    with superseded as (
+      update own_business.inventory_cost_baselines set status='superseded',updated_at=now()
+      where product_id=v_row.product_id and status='approved'
+      returning id,quantity_snapshot,total_value
+    )
     insert into own_business.inventory_cost_baseline_events(
       baseline_id,event_type,actor_id,reason,before_status,after_status,quantity_snapshot,total_value
     )
     select id,'superseded',auth.uid(),'Replaced by approved baseline '||p_baseline_id::text,
       'approved','superseded',quantity_snapshot,total_value
-    from own_business.inventory_cost_baselines
-    where product_id=v_row.product_id and status='superseded' and id<>p_baseline_id
-      and updated_at>=now()-interval '2 seconds';
+    from superseded;
   end if;
 
   update own_business.inventory_cost_baselines set status=p_decision,
-    reviewed_by=auth.uid(),reviewed_at=now(),review_reason=btrim(p_reason),updated_at=now()
+    reviewed_by=auth.uid(),reviewed_quantity=p_confirmed_quantity,
+    reviewed_total_value=round(p_confirmed_total_value,2),
+    reviewed_at=now(),review_reason=btrim(p_reason),updated_at=now()
     where id=p_baseline_id;
   insert into own_business.inventory_cost_baseline_events(
     baseline_id,event_type,actor_id,reason,before_status,after_status,quantity_snapshot,total_value
@@ -239,11 +248,11 @@ $$;
 
 revoke all on function private.admin_create_own_inventory_cost_baseline(uuid,text,bigint,date,numeric,numeric,numeric,numeric,text,text,text,text) from public,anon,authenticated;
 revoke all on function private.admin_submit_own_inventory_cost_baseline(uuid,text) from public,anon,authenticated;
-revoke all on function private.admin_review_own_inventory_cost_baseline(uuid,text,text) from public,anon,authenticated;
+revoke all on function private.admin_review_own_inventory_cost_baseline(uuid,text,bigint,numeric,text) from public,anon,authenticated;
 revoke all on function private.admin_get_own_inventory_cost_baselines(text,integer) from public,anon,authenticated;
 grant execute on function private.admin_create_own_inventory_cost_baseline(uuid,text,bigint,date,numeric,numeric,numeric,numeric,text,text,text,text) to authenticated;
 grant execute on function private.admin_submit_own_inventory_cost_baseline(uuid,text) to authenticated;
-grant execute on function private.admin_review_own_inventory_cost_baseline(uuid,text,text) to authenticated;
+grant execute on function private.admin_review_own_inventory_cost_baseline(uuid,text,bigint,numeric,text) to authenticated;
 grant execute on function private.admin_get_own_inventory_cost_baselines(text,integer) to authenticated;
 
 create or replace function public.admin_create_own_inventory_cost_baseline(
@@ -257,20 +266,21 @@ as $$ select private.admin_create_own_inventory_cost_baseline($1,$2,$3,$4,$5,$6,
 create or replace function public.admin_submit_own_inventory_cost_baseline(p_baseline_id uuid,p_reason text)
 returns void language sql security invoker set search_path=pg_catalog,public,private,own_business,pg_temp
 as $$ select private.admin_submit_own_inventory_cost_baseline($1,$2) $$;
-create or replace function public.admin_review_own_inventory_cost_baseline(p_baseline_id uuid,p_decision text,p_reason text)
-returns void language sql security invoker set search_path=pg_catalog,public,private,own_business,pg_temp
-as $$ select private.admin_review_own_inventory_cost_baseline($1,$2,$3) $$;
+create or replace function public.admin_review_own_inventory_cost_baseline(
+  p_baseline_id uuid,p_decision text,p_confirmed_quantity bigint,p_confirmed_total_value numeric,p_reason text
+) returns void language sql security invoker set search_path=pg_catalog,public,private,own_business,pg_temp
+as $ select private.admin_review_own_inventory_cost_baseline($1,$2,$3,$4,$5) $;
 create or replace function public.admin_get_own_inventory_cost_baselines(p_status text default 'all',p_limit integer default 100)
 returns jsonb language sql stable security invoker set search_path=pg_catalog,public,private,own_business,pg_temp
 as $$ select private.admin_get_own_inventory_cost_baselines($1,$2) $$;
 
 revoke all on function public.admin_create_own_inventory_cost_baseline(uuid,text,bigint,date,numeric,numeric,numeric,numeric,text,text,text,text) from public,anon;
 revoke all on function public.admin_submit_own_inventory_cost_baseline(uuid,text) from public,anon;
-revoke all on function public.admin_review_own_inventory_cost_baseline(uuid,text,text) from public,anon;
+revoke all on function public.admin_review_own_inventory_cost_baseline(uuid,text,bigint,numeric,text) from public,anon;
 revoke all on function public.admin_get_own_inventory_cost_baselines(text,integer) from public,anon;
 grant execute on function public.admin_create_own_inventory_cost_baseline(uuid,text,bigint,date,numeric,numeric,numeric,numeric,text,text,text,text) to authenticated;
 grant execute on function public.admin_submit_own_inventory_cost_baseline(uuid,text) to authenticated;
-grant execute on function public.admin_review_own_inventory_cost_baseline(uuid,text,text) to authenticated;
+grant execute on function public.admin_review_own_inventory_cost_baseline(uuid,text,bigint,numeric,text) to authenticated;
 grant execute on function public.admin_get_own_inventory_cost_baselines(text,integer) to authenticated;
 
 -- A baseline remains usable for margin only while it still matches current stock and no later stock-cost movement exists.
