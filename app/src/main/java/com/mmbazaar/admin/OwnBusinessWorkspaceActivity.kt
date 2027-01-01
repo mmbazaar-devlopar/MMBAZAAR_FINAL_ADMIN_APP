@@ -32,6 +32,9 @@ import com.mmbazaar.admin.feature.ownbusiness.orders.presentation.OwnOrderDetail
 import com.mmbazaar.admin.feature.ownbusiness.orders.domain.OwnOrderAttachmentDownload
 import com.mmbazaar.admin.feature.ownbusiness.customers.presentation.OwnCustomerController
 import com.mmbazaar.admin.feature.ownbusiness.customers.presentation.OwnCustomerView
+import com.mmbazaar.admin.feature.ownbusiness.customers.presentation.OwnKnowledgeBaseController
+import com.mmbazaar.admin.feature.ownbusiness.customers.presentation.OwnKnowledgeBaseView
+import com.mmbazaar.admin.feature.ownbusiness.customers.domain.OwnKnowledgeArticleDraft
 import com.mmbazaar.admin.feature.ownbusiness.finance.presentation.OwnFinanceController
 import com.mmbazaar.admin.feature.ownbusiness.finance.data.SharedPreferencesOwnStatementImportRetryStore
 import com.mmbazaar.admin.feature.ownbusiness.finance.presentation.OwnFinanceView
@@ -120,6 +123,7 @@ class OwnBusinessWorkspaceActivity : ScopedPreferencesActivity() {
     private var orderIntakeView: OwnOrderIntakeView? = null
     private var orderDetailView: OwnOrderDetailView? = null
     private var customerView: OwnCustomerView? = null
+    private var knowledgeBaseView: OwnKnowledgeBaseView? = null
     private var reportsView: OwnReportsView? = null
     private var cleanupAlertBadgeCount: Int = 0
     private var cleanupCriticalAlertBadgeCount: Int = 0
@@ -191,6 +195,9 @@ class OwnBusinessWorkspaceActivity : ScopedPreferencesActivity() {
     }
     private val customerController by lazy {
         OwnCustomerController(requireNotNull(app.ownCustomerRepository), scope)
+    }
+    private val knowledgeBaseController by lazy {
+        OwnKnowledgeBaseController(requireNotNull(app.ownCustomerRepository), scope)
     }
     private val accountingController by lazy {
         OwnAccountingController(requireNotNull(app.ownAccountingRepository), scope)
@@ -327,6 +334,12 @@ class OwnBusinessWorkspaceActivity : ScopedPreferencesActivity() {
         }
         if (routeAllowed("own.customers.list")) {
             drawerItem(content, getString(R.string.own_nav_customers), "own.customers.list") { drawer.dismiss(); showCustomers() }
+        }
+        if (routeAllowed("own.knowledge_base")) {
+            drawerItem(content, getString(R.string.own_nav_knowledge_base), "own.knowledge_base") {
+                drawer.dismiss()
+                showKnowledgeBase()
+            }
         }
         if (routeAllowed("own.finance.overview")) {
             drawerSection(content, getString(R.string.own_nav_finance_section))
@@ -487,6 +500,7 @@ class OwnBusinessWorkspaceActivity : ScopedPreferencesActivity() {
         scope.launch { orderIntakeController.state.collect { orderIntakeView?.render(it) } }
         scope.launch { ordersController.state.collect { orderDetailView?.render(it) } }
         scope.launch { customerController.state.collect { customerView?.render(it) } }
+        scope.launch { knowledgeBaseController.state.collect { knowledgeBaseView?.render(it) } }
         scope.launch {
             reportsController.state.collect { state ->
                 reportsView?.render(state)
@@ -1416,6 +1430,27 @@ class OwnBusinessWorkspaceActivity : ScopedPreferencesActivity() {
         body.addView(view, fill())
         notice.text = getString(R.string.own_notice_customers)
         customerController.load()
+    }
+
+    private fun showKnowledgeBase() {
+        if (!allowed(AdminAction.MANAGE_ORDERS) || !routeAllowed("own.knowledge_base")) return
+        body.removeAllViews()
+        val view = OwnKnowledgeBaseView(this, object : OwnKnowledgeBaseView.Actions {
+            override fun reload() = knowledgeBaseController.load()
+            override fun search(query: String) = knowledgeBaseController.searchDebounced(query)
+            override fun filter(type: String, audience: String, locale: String, status: String) =
+                knowledgeBaseController.filter(articleType = type, audience = audience, locale = locale, status = status)
+            override fun loadMore() = knowledgeBaseController.loadMore()
+            override fun open(articleId: String) = knowledgeBaseController.open(articleId)
+            override fun save(articleId: String?, expectedVersion: Long?, draft: OwnKnowledgeArticleDraft) =
+                knowledgeBaseController.save(articleId, expectedVersion, draft)
+            override fun transition(action: String, reason: String) = knowledgeBaseController.transition(action, reason)
+            override fun clearSelection() = knowledgeBaseController.clearSelection()
+        })
+        knowledgeBaseView = view
+        body.addView(view, fill())
+        notice.text = getString(R.string.own_notice_knowledge_base)
+        knowledgeBaseController.load()
     }
 
     private fun showFinance() {
