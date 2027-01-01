@@ -395,30 +395,65 @@ create or replace function private.admin_get_own_customer_return_logistics(p_ord
 returns jsonb language plpgsql stable security definer
 set search_path=pg_catalog,public,private,own_business,pg_temp
 as $$
-declare v_rows jsonb;
+declare
+ v_rows jsonb;
+ v_total integer;
+ v_limit constant integer:=100;
+ v_event_limit constant integer:=30;
 begin
  if not private.can_manage_orders() then raise exception 'Own return logistics read permission denied' using errcode='42501'; end if;
  if not exists(select 1 from own_business.orders where id=p_order_id) then raise exception 'Own order not found' using errcode='P0002'; end if;
- select coalesce(jsonb_agg(jsonb_build_object(
-   'logistics_request_id',r.id,'request_id',r.request_id,'method',r.method,'status',r.status,
-   'reason',r.reason,'carrier_name',r.carrier_name,'tracking_reference',r.tracking_reference,
-   'pickup_scheduled_at',r.pickup_scheduled_at,'warehouse_receipt_reference',r.warehouse_receipt_reference,
-   'linked_return_id',r.linked_return_id,'version',r.version,'created_at',r.created_at,
-   'items',coalesce((select jsonb_agg(jsonb_build_object(
-     'order_item_id',i.order_item_id,'product_id',i.product_id,
-     'product_title',i.product_title_snapshot,'quantity',i.quantity)
-     order by i.order_item_id) from own_business.customer_return_logistics_items i
-     where i.logistics_request_id=r.id),'[]'::jsonb),
-   'events',coalesce((select jsonb_agg(jsonb_build_object(
-     'event_id',e.id,'event_type',e.event_type,'actor_id',e.actor_id,
-     'reason',e.reason,'payload',e.payload,'created_at',e.created_at)
-     order by e.created_at desc,e.id desc)
-     from own_business.customer_return_logistics_events e
-     where e.logistics_request_id=r.id),'[]'::jsonb)
- ) order by r.created_at desc,r.id desc),'[]'::jsonb)
- into v_rows from own_business.customer_return_logistics_requests r
- where r.order_id=p_order_id;
- return jsonb_build_object('requests',v_rows);
+
+ select count(*)::integer into v_total
+ from own_business.customer_return_logistics_requests r where r.order_id=p_order_id;
+
+ select coalesce(jsonb_agg(page.row_json order by page.created_at desc,page.logistics_request_id desc),'[]'::jsonb)
+ into v_rows
+ from (
+   select r.id as logistics_request_id,r.created_at,
+     jsonb_build_object(
+       'logistics_request_id',r.id,'request_id',r.request_id,'method',r.method,'status',r.status,
+       'reason',r.reason,'carrier_name',r.carrier_name,'tracking_reference',r.tracking_reference,
+       'pickup_scheduled_at',r.pickup_scheduled_at,'warehouse_receipt_reference',r.warehouse_receipt_reference,
+       'linked_return_id',r.linked_return_id,'version',r.version,'created_at',r.created_at,
+       'items',coalesce((
+         select jsonb_agg(jsonb_build_object(
+           'order_item_id',i.order_item_id,'product_id',i.product_id,
+           'product_title',i.product_title_snapshot,'quantity',i.quantity)
+           order by i.order_item_id)
+         from own_business.customer_return_logistics_items i
+         where i.logistics_request_id=r.id
+       ),'[]'::jsonb),
+       'events',coalesce((
+         select jsonb_agg(jsonb_build_object(
+           'event_id',e.id,'event_type',e.event_type,'actor_id',e.actor_id,
+           'reason',e.reason,'payload',e.payload,'created_at',e.created_at)
+           order by e.created_at desc,e.id desc)
+         from (
+           select e.* from own_business.customer_return_logistics_events e
+           where e.logistics_request_id=r.id
+           order by e.created_at desc,e.id desc
+           limit v_event_limit
+         ) e
+       ),'[]'::jsonb),
+       'event_total_count',(
+         select count(*)::integer from own_business.customer_return_logistics_events e
+         where e.logistics_request_id=r.id
+       ),
+       'event_history_truncated',(
+         select count(*)>v_event_limit from own_business.customer_return_logistics_events e
+         where e.logistics_request_id=r.id
+       )
+     ) as row_json
+   from own_business.customer_return_logistics_requests r
+   where r.order_id=p_order_id
+   order by r.created_at desc,r.id desc
+   limit v_limit
+ ) page;
+
+ return jsonb_build_object(
+   'requests',v_rows,'total_count',v_total,'page_limit',v_limit,'has_more',v_total>v_limit
+ );
 end $$;
 
 revoke all on function private.admin_create_own_customer_return_logistics_request(text,uuid,text,text,jsonb)
