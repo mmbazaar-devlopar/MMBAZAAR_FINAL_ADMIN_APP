@@ -2780,4 +2780,5 @@ Actor: %4$s</string>
     <string name="own_order_detail_customer_consent_channel">Customer disclosure channel</string>
     <string name="own_order_detail_customer_consent_reference">Customer confirmation reference (required)</string>
     <string name="own_order_detail_customer_consent_reference_required">Record a customer confirmation reference before saving courier shipment preparation.</string>
+    <string name="own_order_detail_customer_delivery_quote_preview">Customer disclosure quote: %1$s + %2$s = %3$s %4$s</string>
 </resources>
