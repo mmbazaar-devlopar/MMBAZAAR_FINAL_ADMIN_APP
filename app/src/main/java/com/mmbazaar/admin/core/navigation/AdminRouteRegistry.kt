@@ -256,7 +256,7 @@ internal object AdminRouteRegistry {
             "OwnBusinessWorkspaceActivity#knowledge_base", "own.knowledge_base.open", "own.knowledge_base.access"),
         route("own.marketing.campaigns", "own.growth", AppOwner.OWN,
             "own.marketing", "own.marketing.campaigns", "route.own.marketing", "megaphone", 70,
-            setOf(AdminAction.MANAGE_ORDERS), DestinationType.FULL_PAGE_IN_ACTIVITY,
+            setOf(AdminAction.MANAGE_ORDERS, AdminAction.MANAGE_PRODUCTS), DestinationType.FULL_PAGE_IN_ACTIVITY,
             "OwnBusinessWorkspaceActivity#marketing", "own.marketing.campaigns.open", "own.marketing.campaigns.access"),
         route("own.finance.overview", "own.finance", AppOwner.OWN,
             "own.finance", "own.finance.overview", "route.own.finance", "finance", 60,
