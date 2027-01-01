@@ -8929,3 +8929,43 @@ Build/test/compile/lint/audit/check/verification/runtime execution নিষি�
 - **Known limitations:** The package contents editor records allocations and manifest snapshots, but the UI currently edits one package at a time. Package RTO reattempt and partial customer return/refund/stock recovery are still separate workflows.
 - **Blockers / approvals:** None for package content allocation. No build, compile, test, lint, audit, check, verification, migration execution, database query, CI/workflow, APK build or runtime operation was performed.
 - **Next single task:** Implement package RTO reattempt and partial-return intake using frozen package contents, with a new courier pickup/manifest cycle, return QC disposition and stock/finance linkage that never reverses or re-consumes already delivered package quantities.
+
+
+## 286. Package RTO return intake and QC linkage
+
+- **Updated at:** 2027-01-01 (Asia/Dhaka)
+- **Status:** CODE_WRITTEN_NOT_TESTED
+- **Phase/Epic:** Phase B — Own Business only / Delivery & Courier / Package-level RTO and returns.
+- **Blueprint alignment:** Implements Master Blueprint §13.42. An RTO package creates a linked return/QC case from frozen package contents, while stock disposition and refunds remain in existing controlled workflows.
+- **Implemented:**
+  - Added immutable package-to-return linkage so one returned package can create only one RTO return case.
+  - Extended Own customer return intake to support delivered, partially delivered, dispatched-with-RTO-package and returned-to-origin orders.
+  - For partial/RTO orders, return quantities are constrained to item quantities in packages whose package status is returned_to_origin, less any quantities already returned.
+  - Added a package RTO intake RPC that uses the frozen package-to-order-item allocation, requires a courier/warehouse receipt reference and reason, and creates the existing Own customer return case.
+  - Existing return QC, stock disposition and refund eligibility workflows remain authoritative; the RTO intake does not directly post stock or refund entries.
+  - Added RTO return ID mapping, Kotlin repository/controller integration and order-detail action for each returned package.
+- **Changed files:**
+  - `supabase/migrations/20270101710000_own_package_rto_return_intake.sql`
+  - `app/src/main/java/com/mmbazaar/admin/feature/ownbusiness/orders/domain/OwnOrderContracts.kt`
+  - `app/src/main/java/com/mmbazaar/admin/feature/ownbusiness/orders/data/SupabaseOwnOrderRepository.kt`
+  - `app/src/main/java/com/mmbazaar/admin/feature/ownbusiness/orders/presentation/OwnOrdersController.kt`
+  - `app/src/main/java/com/mmbazaar/admin/feature/ownbusiness/orders/presentation/OwnOrderDetailView.kt`
+  - `app/src/main/java/com/mmbazaar/admin/OwnBusinessWorkspaceActivity.kt`
+  - `app/src/main/res/values/strings.xml`
+  - `app/src/main/res/values-bn/strings.xml`
+  - `docs/MM_BAZAAR_MASTER_BLUEPRINT_BN.md`
+  - `docs/AGENT_PROGRESS_AND_HANDOFF_BN.md`
+- **Commit SHAs:**
+  - Package RTO return schema/RPC and partial return constraints: `70428919b9d715ec8c5f705213331f25724526f0` (final migration revision)
+  - Package return domain contract: `5ae5da6a2c53c11bcf697766d3a3b4e2dd3901a4`
+  - Package RTO repository: `b66350b4a01566ee2b451fa128e499a1f0e5158e`
+  - Package RTO controller: `89d92d51f9b19e14c65fb52144db3ee3cc747e0f`
+  - Package RTO detail UI: `1d7df48d00385a7f10550479d204855c8548e23e`
+  - Workspace action wiring: `15b32d22c79f6095781949c16435ea1e0c705f04`
+  - English resources: `348c075723d70f2fcaf2bb6e1e5b1fa254785a10`
+  - Bengali resources: `a6ec85853cf9f46d50b1dc1eafd7bf20c3509f10`
+  - Master Blueprint: `26063ddcc093abafc443df6b06c12a1fe4aa9ed0`
+  - Progress/handoff: recorded by this update.
+- **Known limitations:** Package RTO reattempt/re-dispatch with a new courier pickup manifest is not implemented. RTO receipt is handled through existing return/QC workflows; the original package remains returned_to_origin and cannot be reopened.
+- **Blockers / approvals:** None for RTO return intake and QC linkage. No build, compile, test, lint, audit, check, verification, migration execution, database query, CI/workflow, APK build or runtime operation was performed.
+- **Next single task:** Implement package RTO reattempt with a new tracking reference, immutable reattempt record and separate pickup-confirmed manifest membership, while keeping delivered packages and original manifest snapshots immutable.
