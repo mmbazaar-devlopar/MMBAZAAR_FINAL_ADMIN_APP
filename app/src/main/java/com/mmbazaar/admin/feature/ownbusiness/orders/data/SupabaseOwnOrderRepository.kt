@@ -1457,7 +1457,38 @@ class SupabaseOwnOrderRepository(
                 )
             }
         }
-        return snapshot.copy(shipment = shipment, packages = packages)
+        val trackingResponse = gateway.executeAuthenticated(
+            AuthenticatedSupabaseRequest(
+                method = "POST",
+                pathAndQuery = "/rest/v1/rpc/admin_list_own_order_shipment_tracking_events",
+                body = JSONObject().put("p_order_id", orderId).toString()
+            )
+        )
+        if (trackingResponse.statusCode !in 200..299) throw SupabaseHttpException(trackingResponse.statusCode)
+        val trackingRows = JSONObject(trackingResponse.body).optJSONArray("events") ?: JSONArray()
+        val packageTrackingEvents = buildList {
+            for (index in 0 until trackingRows.length()) {
+                val row = trackingRows.optJSONObject(index) ?: continue
+                val id = row.optString("event_id").trim()
+                if (id.isBlank()) continue
+                add(
+                    com.mmbazaar.admin.feature.ownbusiness.orders.domain.OwnOrderShipmentTrackingEvent(
+                        eventId = id,
+                        source = row.optString("source"),
+                        providerEventId = row.optString("provider_event_id"),
+                        eventType = row.optString("event_type"),
+                        eventLocation = row.optString("event_location"),
+                        description = row.optString("description"),
+                        occurredAt = row.optString("occurred_at"),
+                        recordedAt = row.optString("recorded_at"),
+                        packageId = row.optString("package_id").takeIf { it != "null" }.orEmpty(),
+                        packageNumber = row.optInt("package_number").takeIf { !row.isNull("package_number") },
+                        packageLabel = row.optString("package_label").takeIf { it != "null" }.orEmpty()
+                    )
+                )
+            }
+        }
+        return snapshot.copy(shipment = shipment, packages = packages, trackingEvents = packageTrackingEvents)
     }
 
     override suspend fun saveOrderShipment(
