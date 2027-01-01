@@ -9807,3 +9807,52 @@ Build/test/compile/lint/audit/check/verification/runtime execution নিষি�
 ## Next handoff
 
 - **Next single task:** Implement Master Blueprint §18.5 Product Launch Checklist and campaign landing-page references. Reuse Own PIM completeness, approved product status and the existing marketing campaign model. Require explicit checklist evidence and version-aware completion; do not add automatic publishing, external campaign activation or unapproved launch policy.
+
+
+## 306. Own Business Marketing — Creative asset approval and usage-rights evidence (Blueprint §18.4 / P2)
+
+- **Updated at:** 2027-01-02 (Asia/Dhaka)
+- **Status:** CODE_WRITTEN_NOT_TESTED
+- **Phase/Epic:** Own Business only / Marketing, Growth & Retention.
+- **Blueprint alignment:** Master Blueprint §18.4. This batch extends the campaign-scoped creative asset model and reuses the existing Own Product PIM private-media pipeline.
+- **Implemented:**
+  - Added campaign-scoped creative records for copy, image, video and document assets, with title, content or PIM media reference, source, usage-rights type, license/permission evidence reference, rights expiry, permitted channels and image alternative text.
+  - Copy assets store their source and rights declaration directly. Image/video/document assets must reference an existing Own Product PIM media asset; the campaign workflow does not upload files or accept arbitrary storage paths.
+  - PIM media references are accepted only when the asset is clean, unarchived, active, belongs to an Own product and has a matching media type. The source name/URL, rights declaration, expiry, file name, MIME type, byte size and SHA-256 are snapshotted when attached.
+  - Added draft → in-review → approved/rejected → archived/restore lifecycle, optimistic version checks, request idempotency and append-only before/after audit snapshots.
+  - Independent creative-rights approval/rejection requires the existing product/media permission and prevents the creator, last editor or submitter from reviewing their own submission. Campaign approval separately records and checks creator, editor and submitter identities with finance-authorized review.
+  - Approval is blocked when rights are unknown/expired, the PIM media is no longer clean/active, the media hash or file identity changed, or the current PIM rights/source metadata differs from the saved rights snapshot.
+  - Permitted creative channels must be a subset of the parent campaign channels. Image creatives require alternative text. Licensed, permission-granted and public-domain copy requires an evidence reference; unknown rights can be saved as draft but cannot be approved.
+  - Campaign detail now displays creative rights status, evidence, expiry, submitter/reviewer, PIM asset file metadata, current scan state and immutable audit snapshots. The PIM media screen exposes a selectable asset ID for reuse.
+  - No file binary, storage path, signed URL or public delivery endpoint is exposed through the marketing workflow. Existing PIM secure upload/scan and preview access remain the only media file access path.
+- **Changed files:**
+  - supabase/migrations/20270101890000_own_marketing_creative_asset_rights.sql
+  - supabase/migrations/20270101880000_own_marketing_campaign_planning.sql
+  - app/src/main/java/com/mmbazaar/admin/feature/ownbusiness/marketing/domain/OwnMarketingContracts.kt
+  - app/src/main/java/com/mmbazaar/admin/feature/ownbusiness/marketing/data/SupabaseOwnMarketingRepository.kt
+  - app/src/main/java/com/mmbazaar/admin/feature/ownbusiness/marketing/presentation/OwnMarketingController.kt
+  - app/src/main/java/com/mmbazaar/admin/feature/ownbusiness/marketing/presentation/OwnMarketingView.kt
+  - app/src/main/java/com/mmbazaar/admin/OwnBusinessWorkspaceActivity.kt
+  - app/src/main/java/com/mmbazaar/admin/core/navigation/AdminRouteRegistry.kt
+  - app/src/main/java/com/mmbazaar/admin/feature/ownbusiness/products/presentation/OwnProductPimView.kt
+  - docs/AGENT_PROGRESS_AND_HANDOFF_BN.md
+- **Commit SHAs:**
+  - Creative asset rights schema, media identity snapshots and approval guards: 342b12efc79dacb0ffb36f976f521d2426d57755, 2fb1ab5971745eafebea96331c491de195924dca, 670a14d6c6e7cc15966bd704169746af33aa1d95, 5f5fb99c3970798f76fe58a1d561ff1df0480879
+  - Campaign creator/submitter-independent approval refinements: b33e7af2d2b1a174a232bf6f2358488e5cf9f467, 945f232d2fe9e48b2dbbd7cf53badfda8b4a1ba3
+  - Creative domain and submitter contracts: 503466e7bae799d611c3cea5b0769db51f01ceaa, 7d1fd76f8c2ec6b9b1b52d310427cc7490e216fb, 4509a2f520aef306c5562f254ee21343694b1d84, e433ae52677f7ab2c2f31121400357e1e42a44d9
+  - Repository and rights mapping: cc01a0d8c20c74e4081a5f02e4c30aaebea88c1a, 723f5e24b18f167427ccb0518b8feca433b4cc65, eb59cf74a40f5fa5dedcd56ef9c944b8753872f1
+  - Controller and creative review actions: 55197e6ae782f08237d4e79af95333abe38a6f60, 4271ed48964448278c764d7ab7f5cb71f52d1257
+  - Campaign creative UI and audit refinements: a7da8b612e7a7a28eda818e552dfce37b13adc4e, a93b17b1d54d4cc0ae4404b889849ca88b638349, f7e8a94af0d70582f4bcb1c129067d84ba385e48, 6f8b2579b5bd56781f27677f1a854c899572c0d8, 87ff974a94a0f2c3e66ef4c2c942da56b5383d8d
+  - Activity and route permissions: 6d05f339d6dd77261082f4c0b2142843626e4500, aa8c1acdf76eeae70006c3d57e2d8fd083c3682c, c667b7cf81e15cdc0e8978b1fa3fde83c4534fe4, 49203828f8fca88aba3e5dcb175a49e1fe981487
+  - PIM asset ID and media rights UI: f8f23be768c19cd0934a939cbbf219016e3264fe, 5d3e3a50887eceea22d46adddbfd3de5802e692b, cb348ba1c88d0a7fc59030452abbc9adc0cdb312
+  - Progress/handoff: this commit.
+- **Known limitations / deployment notes:**
+  - Both campaign and creative migrations are written but not applied. Database deployment is still required before the workflow is available.
+  - Media selection currently uses a selectable PIM asset ID copied from the Own Product PIM screen; a searchable media picker is not included.
+  - The campaign screen displays media metadata and integrity state but does not provide a media preview. Preview/download remains in the existing PIM signed-access flow.
+  - Rights expiry is checked at approval and displayed when expired; no scheduled expiry reminder or automatic creative revocation worker was added.
+  - The workflow approves internal usage rights for a campaign; it does not publish/distribute content to social/ad platforms or grant rights beyond the recorded channel scope.
+  - Actual order-level campaign conversion attribution remains outstanding under §18.2. Coupon/referral/loyalty policy and the §18.5 product-launch checklist also remain outstanding.
+  - No build, compile, test, lint, audit, check, verification, migration execution, database query, CI/workflow, APK build or runtime operation was performed. Status remains CODE_WRITTEN_NOT_TESTED.
+- **Next single task:** Complete the remaining §18.2 order-level campaign attribution contract. Inspect the canonical Own order read/write path and the existing sector-attribution guard; add attribution only where a single eligible Own campaign/source can be proven, and preserve mixed/unclassified basket exclusions. Do not infer attribution from timestamps, customer identity or campaign dates.
+
