@@ -8179,3 +8179,25 @@ Build/test/compile/lint/audit/check/verification/runtime execution নিষি�
 - **UI/action traceability:** Own Orders → return/recovery QC → set received and accepted quantities → choose an active destination Bin for every accepted line → canonical stock recovery plus append-only bin allocation → recovery history shows destination Bin.
 - **Known limitations:** Recovery lines are assigned to one Bin each; split-bin receipt for a single recovery line is not exposed. Existing legacy recovery receipts created before Bin provenance may not have assignment records and are not silently backfilled. No build, compile, test, lint, audit, check, verification, migration execution, database query, CI/workflow, APK build or runtime operation was performed under CODE ONLY policy.
 - **Next single task:** Reconcile remaining stock-affecting Own workflows and audit/read models against the new Bin ledger, then continue with the next Master Blueprint module.
+
+
+## 269. Retire direct purchase stock bypass and guard product merge
+
+- **Updated at:** 2027-01-01 13:29 +06:00 (Asia/Dhaka)
+- **Status:** CODE_WRITTEN_NOT_TESTED
+- **Phase/Epic:** Phase B — Own Business only / Product and Inventory / Stock ownership guardrails.
+- **Blueprint alignment:** Own stock inflow is now limited to the PO → GRN → QC → explicit Bin path. Product duplicate merge cannot discard or orphan any source product Bin ledger history.
+- **Implemented:**
+  - Retired the legacy direct product-purchase stock RPC for authenticated clients. The old private strict function now rejects direct purchase posting and directs the operator to the PO-backed GRN flow.
+  - Kept the canonical purchase history/read model intact; GRN acceptance remains the supported path that writes inventory purchase provenance and the bin allocation ledger atomically.
+  - Extended safe product-merge preview dependency counts with Bin stock ledger events. A source product with any Bin allocation, release, transfer or recovery event is blocked from merge; the merge RPC already relies on this preview and therefore inherits the guard.
+  - Product creation already initializes aggregate stock to zero and product edits do not mutate stock; inventory changes remain in the explicit stock workflows.
+- **Changed files:**
+  - `supabase/migrations/20270101540000_own_stock_inflow_and_merge_guard.sql`
+  - `docs/AGENT_PROGRESS_AND_HANDOFF_BN.md`
+- **Commit SHAs:**
+  - Retire direct purchase posting and protect merge against Bin ledger history: `147ae4e7b080e8c9db979051c1f08ade37a68fd3`
+  - Progress/handoff: recorded by this update.
+- **UI/action traceability:** Own Procurement → PO → GRN → QC inspection → explicit PO-matched Bin is the stock-in path. Own Product Duplicate Merge preview surfaces Bin ledger history as a blocker.
+- **Known limitations:** No automated Bin allocation transfer is supported during product merge; the safe workflow blocks merge rather than guessing how to transfer location stock. No build, compile, test, lint, audit, check, verification, migration execution, database query, CI/workflow, APK build or runtime operation was performed under CODE ONLY policy.
+- **Next single task:** Extend the Own Inventory reconciliation read model and UI to report aggregate-stock versus total Bin allocation overage across all products, not only inside a selected Bin page.
