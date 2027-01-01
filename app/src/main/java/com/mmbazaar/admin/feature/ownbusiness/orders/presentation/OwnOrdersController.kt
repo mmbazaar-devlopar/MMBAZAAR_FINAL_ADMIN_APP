@@ -718,6 +718,19 @@ class OwnOrdersController(
         }
     }
 
+    fun setShipmentPackageContents(
+        orderId: String,
+        packageId: String,
+        items: List<com.mmbazaar.admin.feature.ownbusiness.orders.domain.OwnOrderShipmentPackageContentDraft>,
+        reason: String
+    ) {
+        val shipment = mutableState.value.orderDetails[orderId]?.shipment?.shipment ?: return
+        if (shipment.status != "prepared") return
+        runShipmentAction(orderId) {
+            repository.setOwnOrderPackageContents(orderId, shipment.version, packageId, items, reason)
+        }
+    }
+
     fun recordPackageDeliveryAttempt(
         orderId: String,
         packageId: String,
