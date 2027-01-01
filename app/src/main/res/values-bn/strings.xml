@@ -2507,4 +2507,17 @@ SLA: %5$s • Escalation L%6$d • সংস্করণ %7$d
     <string name="own_warehouse_history_before">আগে: %1$s</string>
     <string name="own_warehouse_history_after">পরে: %1$s</string>
     <string name="own_warehouse_history_reason">কারণ: %1$s</string>
+    <string name="own_procurement_ui_warehouse_loading">সক্রিয় Own গুদাম লোড হচ্ছে…</string>
+    <string name="own_procurement_ui_warehouse_error">গুদামের destination পাওয়া যাচ্ছে না: %1$s। PO ইস্যু বন্ধ আছে।</string>
+    <string name="own_procurement_ui_warehouse_required">Purchase Order ইস্যুর আগে Own warehouse তৈরি বা পুনরায় সক্রিয় করুন।</string>
+    <string name="own_procurement_ui_warehouse_select">Receiving warehouse নির্বাচন করুন</string>
+    <string name="own_procurement_ui_warehouse_no_default_notice">কোনো ডিফল্ট গুদাম নেই। এই Purchase Order-এর receiving destination স্পষ্টভাবে নির্বাচন করুন।</string>
+    <string name="own_procurement_ui_warehouse_select_required">Purchase Order ইস্যুর আগে সক্রিয় গুদাম নির্বাচন করুন।</string>
+    <string name="own_procurement_ui_award_destination_title">%1$s গুদামে ইস্যু করুন</string>
+    <string name="own_procurement_ui_award_notes_hint">Award / Purchase Order নোট (ঐচ্ছিক)</string>
+    <string name="own_procurement_ui_po_delivery_title">ডেলিভারি গন্তব্যের সংরক্ষিত snapshot</string>
+    <string name="own_procurement_ui_po_delivery_warehouse">%1$s • %2$s</string>
+    <string name="own_procurement_ui_po_delivery_contact">Receiving যোগাযোগ: %1$s • %2$s</string>
+    <string name="own_procurement_ui_po_delivery_captured">ঠিকানা সংরক্ষণ: %1$s • Warehouse version %2$d</string>
+    <string name="own_procurement_ui_po_delivery_legacy">এই পুরোনো Purchase Order-এর কোনো delivery-address snapshot নেই।</string>
 </resources>
