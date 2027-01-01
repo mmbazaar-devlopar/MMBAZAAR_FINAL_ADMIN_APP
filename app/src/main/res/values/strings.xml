@@ -873,6 +873,9 @@
     <string name="own_order_detail_dispatch">Dispatch</string>
     <string name="own_order_detail_assign_shipment_title">Shipment assignment</string>
     <string name="own_order_detail_update_shipment_title">Update shipment assignment</string>
+    <string name="own_order_detail_return_private_evidence">Link existing private order evidence (up to 10 files)</string>
+    <string name="own_order_detail_return_no_private_evidence">No uploaded order evidence is available. Upload files in the order evidence section before linking them to this return.</string>
+    <string name="own_order_detail_return_evidence_attachment">Private evidence</string>
     <string name="own_order_detail_return_evidence_hint">Return evidence reference (optional)</string>
     <string name="own_order_detail_actual_amount_hint">Actual amount received (৳)</string>
     <string name="own_order_detail_payment_method_hint">Payment method (cash / bank / wallet etc.)</string>
