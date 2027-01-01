@@ -22,6 +22,10 @@ data class OwnProcurementState(
     val purchaseOrderDetail: OwnPurchaseOrderDetail? = null,
     val goodsReceiptDetail: OwnGoodsReceiptDetail? = null,
     val requisitionDetail: OwnPurchaseRequisitionDetail? = null,
+    val requisitionTimelineLoading: Boolean = false,
+    val requisitionTimelineHasMore: Boolean = false,
+    val requisitionTimelineNextOccurredAt: String? = null,
+    val requisitionTimelineNextEventId: String? = null,
     val supplierInvoiceDetail: OwnSupplierInvoiceDetail? = null,
     val invoiceApprovalNeedsReconciliation: Boolean = false,
     val rfqDetail: OwnPurchaseRfqDetail? = null,
@@ -49,6 +53,8 @@ class OwnProcurementController(
     val state: StateFlow<OwnProcurementState> = mutableState.asStateFlow()
     private var payableDetailRequestSequence = 0L
     private var payableEventsRequestSequence = 0L
+    private var requisitionDetailRequestSequence = 0L
+    private var requisitionTimelineRequestSequence = 0L
 
     fun load() {
         if (mutableState.value.loading || mutableState.value.saving) return
@@ -424,13 +430,81 @@ class OwnProcurementController(
     }
 
     fun loadRequisitionDetail(id: String) {
+        if (id.isBlank()) return
+        val request = ++requisitionDetailRequestSequence
+        ++requisitionTimelineRequestSequence
+        mutableState.value = mutableState.value.copy(
+            requisitionDetail = null, requisitionTimelineLoading = false,
+            requisitionTimelineHasMore = false, requisitionTimelineNextOccurredAt = null,
+            requisitionTimelineNextEventId = null, error = null
+        )
         scope.launch {
             try {
-                mutableState.value = mutableState.value.copy(
-                    requisitionDetail = repository.fetchRequisitionDetail(id), error = null
-                )
+                val detail = repository.fetchRequisitionDetail(id)
+                if (request == requisitionDetailRequestSequence) {
+                    mutableState.value = mutableState.value.copy(requisitionDetail = detail, error = null)
+                    loadRequisitionTimelinePage(id, reset = true)
+                }
+            } catch (cancelled: CancellationException) {
+                throw cancelled
             } catch (failure: Exception) {
-                mutableState.value = mutableState.value.copy(error = failure.message ?: "Requisition detail লোড হয়নি।")
+                if (request == requisitionDetailRequestSequence) {
+                    mutableState.value = mutableState.value.copy(error = failure.message ?: "Requisition detail লোড হয়নি।")
+                }
+            }
+        }
+    }
+
+    fun loadMoreRequisitionTimeline() {
+        val detail = mutableState.value.requisitionDetail ?: return
+        val current = mutableState.value
+        if (current.requisitionTimelineLoading || !current.requisitionTimelineHasMore) return
+        loadRequisitionTimelinePage(detail.id, reset = false)
+    }
+
+    private fun loadRequisitionTimelinePage(requisitionId: String, reset: Boolean) {
+        val current = mutableState.value
+        if (current.requisitionTimelineLoading) return
+        val request = ++requisitionTimelineRequestSequence
+        val beforeAt = if (reset) null else current.requisitionTimelineNextOccurredAt
+        val beforeId = if (reset) null else current.requisitionTimelineNextEventId
+        mutableState.value = current.copy(
+            requisitionTimelineLoading = true,
+            requisitionTimelineHasMore = if (reset) false else current.requisitionTimelineHasMore,
+            requisitionTimelineNextOccurredAt = if (reset) null else current.requisitionTimelineNextOccurredAt,
+            requisitionTimelineNextEventId = if (reset) null else current.requisitionTimelineNextEventId,
+            requisitionDetail = if (reset) current.requisitionDetail?.copy(decisionTimeline = emptyList()) else current.requisitionDetail
+        )
+        scope.launch {
+            try {
+                val page = repository.fetchRequisitionTimelinePage(requisitionId, beforeAt, beforeId)
+                val active = mutableState.value
+                if (request == requisitionTimelineRequestSequence &&
+                    active.requisitionDetail?.id == requisitionId) {
+                    val prior = if (reset) emptyList() else active.requisitionDetail.decisionTimeline
+                    val merged = (prior + page.events).distinctBy { it.eventId }
+                        .sortedWith(compareBy<OwnRequisitionTimelineEvent> { it.occurredAt }.thenBy { it.eventId })
+                    mutableState.value = active.copy(
+                        requisitionDetail = active.requisitionDetail.copy(decisionTimeline = merged),
+                        requisitionTimelineLoading = false,
+                        requisitionTimelineHasMore = page.hasMore,
+                        requisitionTimelineNextOccurredAt = page.nextOccurredAt,
+                        requisitionTimelineNextEventId = page.nextEventId
+                    )
+                }
+            } catch (cancelled: CancellationException) {
+                if (request == requisitionTimelineRequestSequence) {
+                    mutableState.value = mutableState.value.copy(requisitionTimelineLoading = false)
+                }
+                throw cancelled
+            } catch (failure: Exception) {
+                if (request == requisitionTimelineRequestSequence &&
+                    mutableState.value.requisitionDetail?.id == requisitionId) {
+                    mutableState.value = mutableState.value.copy(
+                        requisitionTimelineLoading = false,
+                        error = failure.message ?: "Requisition timeline লোড হয়নি।"
+                    )
+                }
             }
         }
     }
