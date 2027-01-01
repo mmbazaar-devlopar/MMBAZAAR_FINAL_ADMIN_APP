@@ -2745,4 +2745,19 @@ Actor: %4$s</string>
     <string name="own_order_detail_claim_validation">Select evidence and enter a valid positive amount and claim reason.</string>
     <string name="own_order_detail_claim_decision_validation">Enter a decision reason and a valid approved amount not exceeding the requested amount.</string>
     <string name="own_order_detail_claim_recovery_validation">Enter a valid recovery amount within the approved outstanding balance, a receipt reference and a reason.</string>
+
+    <string name="own_courier_performance">Courier performance scorecard</string>
+    <string name="own_courier_performance_loading">Loading recorded courier performance…</string>
+    <string name="own_courier_performance_error">Performance report error: %1$s</string>
+    <string name="own_courier_performance_period">Period: %1$s • Generated: %2$s</string>
+    <string name="own_courier_performance_finance_hidden">Finance metrics are hidden without finance permission.</string>
+    <string name="own_courier_performance_shipments">%1$d shipments • %2$d dispatched • %3$d delivered • %4$d return-to-origin</string>
+    <string name="own_courier_performance_delivery_success">Delivery success: %1$s%% (%2$d terminal shipments)</string>
+    <string name="own_courier_performance_sla">Within saved maximum SLA: %1$s%% (%2$d / %3$d evaluable)</string>
+    <string name="own_courier_performance_average_hours">Average dispatch-to-delivery: %1$s hours</string>
+    <string name="own_courier_performance_attempts">%1$d attempts • %2$d failed attempts • %3$d tracking events</string>
+    <string name="own_courier_performance_data_gaps">Data gaps: %1$d missing SLA snapshots • %2$d missing delivery timestamps</string>
+    <string name="own_courier_performance_claims">Courier claims: %1$d</string>
+    <string name="own_courier_performance_finance">COD batches: %1$d • fee variance: %2$s • remittance variance: %3$s • approved claims: %4$s • recovered: %5$s</string>
+    <string name="own_courier_performance_coverage">Coverage: %1$s %2$s • %3$d shipments • %4$s</string>
 </resources>
