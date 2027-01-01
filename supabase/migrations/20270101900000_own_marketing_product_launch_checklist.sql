@@ -151,7 +151,14 @@ begin
     join public.own_product_media m on m.id=a.media_id
     where ca.campaign_id=v_campaign.id and ca.status='approved'
       and a.product_id=v_product.id and a.archived_at is null and a.scan_status='clean'
-      and m.is_active and m.usage_rights<>'unknown'
+      and m.is_active and m.media_type=ca.asset_type and m.source_name=ca.source_name
+      and coalesce(m.source_url,'')=coalesce(ca.source_url,'')
+      and m.usage_rights=ca.usage_rights
+      and coalesce(m.rights_reference,'')=coalesce(ca.rights_reference,'')
+      and m.rights_expires_at is not distinct from ca.rights_expires_at
+      and a.file_name=ca.media_file_name_snapshot and a.mime_type=ca.media_mime_type_snapshot
+      and a.byte_size=ca.media_byte_size_snapshot and a.sha256=ca.media_sha256_snapshot
+      and m.usage_rights<>'unknown'
       and (m.rights_expires_at is null or m.rights_expires_at>=current_date)
       and (m.usage_rights='owned' or nullif(btrim(coalesce(m.rights_reference,'')),'') is not null)
       and ca.usage_rights<>'unknown'
