@@ -718,6 +718,24 @@ class OwnOrdersController(
         }
     }
 
+    fun createPackageRtoReturn(
+        orderId: String,
+        packageId: String,
+        expectedPackageVersion: Long,
+        reason: String,
+        evidenceReference: String
+    ) {
+        val detail = mutableState.value.orderDetails[orderId] ?: return
+        val packageItem = detail.shipment.packages.firstOrNull { it.packageId == packageId } ?: return
+        if (packageItem.status != "returned_to_origin" || packageItem.rtoReturnId.isNotBlank()) return
+        runShipmentAction(orderId) {
+            repository.createOwnPackageRtoReturn(
+                orderId, packageId, expectedPackageVersion, reason, evidenceReference
+            )
+            repository.fetchOrderShipment(orderId)
+        }
+    }
+
     fun setShipmentPackageContents(
         orderId: String,
         packageId: String,
