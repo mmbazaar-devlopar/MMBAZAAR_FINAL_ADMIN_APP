@@ -7,6 +7,10 @@ create table if not exists own_business.marketing_creative_assets (
  title text not null check(length(btrim(title)) between 3 and 160),
  content_text text not null default '' check(length(content_text)<=8000),
  media_asset_id text references public.own_product_media_assets(id) on delete restrict,
+ media_file_name_snapshot text not null default '',
+ media_mime_type_snapshot text not null default '',
+ media_byte_size_snapshot bigint not null default 0 check(media_byte_size_snapshot>=0),
+ media_sha256_snapshot text not null default '',
  source_name text not null check(length(btrim(source_name)) between 1 and 120),
  source_url text not null default '' check(length(source_url)<=2048 and (source_url='' or source_url ~* '^https?://')),
  usage_rights text not null check(usage_rights in ('owned','licensed','permission_granted','public_domain','unknown')),
@@ -91,6 +95,10 @@ declare
  v_rights_reference text;
  v_rights_expires_at date;
  v_alt_text text;
+ v_media_file_name text:='';
+ v_media_mime_type text:='';
+ v_media_byte_size bigint:=0;
+ v_media_sha256 text:='';
  v_fingerprint text;
  v_existing own_business.marketing_creative_requests%rowtype;
  v_previous_status text;
@@ -146,6 +154,10 @@ begin
    if not found or v_media.media_type<>p_asset_type then
      raise exception 'PIM media type does not match the creative asset type' using errcode='22023';
    end if;
+   v_media_file_name:=v_media_asset.file_name;
+   v_media_mime_type:=v_media_asset.mime_type;
+   v_media_byte_size:=v_media_asset.byte_size;
+   v_media_sha256:=v_media_asset.sha256;
    v_source_name:=v_media.source_name;
    v_source_url:=v_media.source_url;
    v_usage_rights:=v_media.usage_rights;
@@ -159,7 +171,9 @@ begin
  v_fingerprint:=md5(jsonb_build_object(
    'creative_id',p_creative_id,'expected_version',p_expected_version,'campaign_id',p_campaign_id,
    'asset_type',p_asset_type,'title',btrim(p_title),'content_text',coalesce(p_content_text,''),
-   'media_asset_id',p_media_asset_id,'source_name',v_source_name,'usage_rights',v_usage_rights,
+   'media_asset_id',p_media_asset_id,'media_file_name',v_media_file_name,'media_mime_type',v_media_mime_type,
+   'media_byte_size',v_media_byte_size,'media_sha256',v_media_sha256,
+   'source_name',v_source_name,'usage_rights',v_usage_rights,
    'rights_reference',v_rights_reference,'rights_expires_at',v_rights_expires_at,
    'permitted_channels',v_channels,'alt_text',v_alt_text,'reason',btrim(p_reason),'actor',auth.uid())::text);
  perform pg_advisory_xact_lock(hashtextextended('own:marketing-creative-save:'||p_request_id::text,0));
@@ -174,11 +188,13 @@ begin
  if p_creative_id is null then
    if p_expected_version is not null then raise exception 'New creative cannot have an expected version' using errcode='22023'; end if;
    insert into own_business.marketing_creative_assets(
-     id,campaign_id,asset_type,title,content_text,media_asset_id,source_name,source_url,
+     id,campaign_id,asset_type,title,content_text,media_asset_id,media_file_name_snapshot,
+     media_mime_type_snapshot,media_byte_size_snapshot,media_sha256_snapshot,source_name,source_url,
      usage_rights,rights_reference,rights_expires_at,permitted_channels,alt_text,
      status,version,created_by,updated_by
    ) values(
      v_id,p_campaign_id,p_asset_type,btrim(p_title),coalesce(p_content_text,''),p_media_asset_id,
+     v_media_file_name,v_media_mime_type,v_media_byte_size,v_media_sha256,
      v_source_name,v_source_url,v_usage_rights,v_rights_reference,v_rights_expires_at,v_channels,
      v_alt_text,'draft',1,auth.uid(),auth.uid()
    );
@@ -194,7 +210,9 @@ begin
    v_version:=v_row.version+1;
    update own_business.marketing_creative_assets set
      asset_type=p_asset_type,title=btrim(p_title),content_text=coalesce(p_content_text,''),
-     media_asset_id=p_media_asset_id,source_name=v_source_name,source_url=v_source_url,
+     media_asset_id=p_media_asset_id,media_file_name_snapshot=v_media_file_name,
+     media_mime_type_snapshot=v_media_mime_type,media_byte_size_snapshot=v_media_byte_size,
+     media_sha256_snapshot=v_media_sha256,source_name=v_source_name,source_url=v_source_url,
      usage_rights=v_usage_rights,rights_reference=v_rights_reference,
      rights_expires_at=v_rights_expires_at,permitted_channels=v_channels,alt_text=v_alt_text,
      status='draft',version=v_version,submitted_by=null,submitted_at=null,
@@ -256,7 +274,11 @@ begin
      if not found or not private.own_pim_product_allowed(v_media.product_id) then
        raise exception 'PIM media record is no longer active or accessible' using errcode='42501';
      end if;
-     if v_pim_media.media_type<>v_row.asset_type
+     if v_media.file_name<>v_row.media_file_name_snapshot
+       or v_media.mime_type<>v_row.media_mime_type_snapshot
+       or v_media.byte_size<>v_row.media_byte_size_snapshot
+       or v_media.sha256<>v_row.media_sha256_snapshot
+       or v_pim_media.media_type<>v_row.asset_type
        or v_pim_media.source_name<>v_row.source_name
        or coalesce(v_pim_media.source_url,'')<>coalesce(v_row.source_url,'')
        or v_pim_media.usage_rights<>v_row.usage_rights
@@ -320,16 +342,21 @@ begin
      'updated_by',a.updated_by,'approved_by',a.approved_by,'submitted_by',a.submitted_by,
      'submitted_at',a.submitted_at,'created_at',a.created_at,
      'updated_at',a.updated_at,'approved_at',a.approved_at,
-     'media_file_name',ma.file_name,'media_mime_type',ma.mime_type,'media_byte_size',ma.byte_size,
-     'media_sha256',ma.sha256,'media_scan_status',ma.scan_status,'media_product_id',ma.product_id,
+     'media_file_name',a.media_file_name_snapshot,'media_mime_type',a.media_mime_type_snapshot,
+     'media_byte_size',a.media_byte_size_snapshot,'media_sha256',a.media_sha256_snapshot,
+     'media_scan_status',ma.scan_status,'media_product_id',ma.product_id,
      'media_active',pm.is_active,
      'media_rights_current',(a.media_asset_id is null or (ma.scan_status='clean' and ma.archived_at is null
+       and ma.file_name=a.media_file_name_snapshot and ma.mime_type=a.media_mime_type_snapshot
+       and ma.byte_size=a.media_byte_size_snapshot and ma.sha256=a.media_sha256_snapshot
        and pm.is_active and pm.media_type=a.asset_type and pm.source_name=a.source_name
        and coalesce(pm.source_url,'')=coalesce(a.source_url,'') and pm.usage_rights=a.usage_rights
        and coalesce(pm.rights_reference,'')=coalesce(a.rights_reference,'')
        and pm.rights_expires_at is not distinct from a.rights_expires_at)),
      'rights_valid',(a.usage_rights<>'unknown' and (a.rights_expires_at is null or a.rights_expires_at>=current_date)
        and (a.media_asset_id is null or (ma.scan_status='clean' and ma.archived_at is null
+         and ma.file_name=a.media_file_name_snapshot and ma.mime_type=a.media_mime_type_snapshot
+         and ma.byte_size=a.media_byte_size_snapshot and ma.sha256=a.media_sha256_snapshot
          and pm.is_active and pm.media_type=a.asset_type and pm.source_name=a.source_name
          and coalesce(pm.source_url,'')=coalesce(a.source_url,'') and pm.usage_rights=a.usage_rights
          and coalesce(pm.rights_reference,'')=coalesce(a.rights_reference,'')
