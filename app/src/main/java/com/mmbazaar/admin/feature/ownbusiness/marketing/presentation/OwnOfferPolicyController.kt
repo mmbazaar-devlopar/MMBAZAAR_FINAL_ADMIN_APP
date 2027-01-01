@@ -2,6 +2,8 @@ package com.mmbazaar.admin.feature.ownbusiness.marketing.presentation
 
 import com.mmbazaar.admin.feature.ownbusiness.marketing.domain.OwnOfferPolicy
 import com.mmbazaar.admin.feature.ownbusiness.marketing.domain.OwnOfferPolicyDraft
+import com.mmbazaar.admin.feature.ownbusiness.marketing.domain.OwnCouponPreview
+import com.mmbazaar.admin.feature.ownbusiness.marketing.domain.OwnCouponPreviewLine
 import com.mmbazaar.admin.feature.ownbusiness.marketing.domain.OwnOfferPolicyRepository
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
@@ -21,7 +23,9 @@ data class OwnOfferPolicyState(
     val hasMore: Boolean = false,
     val canApprove: Boolean = false,
     val error: String? = null,
-    val notice: String? = null
+    val notice: String? = null,
+    val previewLoading: Boolean = false,
+    val couponPreview: OwnCouponPreview? = null
 )
 
 class OwnOfferPolicyController(
@@ -123,6 +127,23 @@ class OwnOfferPolicyController(
             } catch (failure: Exception) {
                 mutable.value = mutable.value.copy(saving = false,
                     error = failure.message ?: "Policy workflow action failed.")
+            }
+        }
+    }
+
+    fun previewCoupon(code: String, channel: String, items: List<OwnCouponPreviewLine>) {
+        if (mutable.value.previewLoading) return
+        mutable.value = mutable.value.copy(previewLoading = true, couponPreview = null, error = null, notice = null)
+        scope.launch {
+            try {
+                val result = repository.previewCoupon(code, channel, items)
+                mutable.value = mutable.value.copy(previewLoading = false, couponPreview = result)
+            } catch (cancelled: CancellationException) {
+                mutable.value = mutable.value.copy(previewLoading = false)
+                throw cancelled
+            } catch (failure: Exception) {
+                mutable.value = mutable.value.copy(previewLoading = false,
+                    error = failure.message ?: "Coupon quote preview could not be generated.")
             }
         }
     }
