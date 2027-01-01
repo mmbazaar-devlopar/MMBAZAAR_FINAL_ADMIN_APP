@@ -127,6 +127,16 @@ class OwnOrderDetailView(
             items: List<com.mmbazaar.admin.feature.ownbusiness.orders.domain.OwnCustomerReturnLineRequest>,
             evidenceAttachmentIds: List<String>
         )
+        fun createCustomerReturnLogistics(
+            orderId: String, method: String, reason: String,
+            items: List<com.mmbazaar.admin.feature.ownbusiness.orders.domain.OwnCustomerReturnLineRequest>
+        )
+        fun transitionCustomerReturnLogistics(
+            orderId: String,
+            request: com.mmbazaar.admin.feature.ownbusiness.orders.domain.OwnCustomerReturnLogisticsRequest,
+            targetStatus: String, carrierName: String, trackingReference: String,
+            pickupScheduledAt: String, warehouseReceiptReference: String, reason: String
+        )
         fun recordCustomerReturnQc(
             returnId: String,
             items: List<com.mmbazaar.admin.feature.ownbusiness.orders.domain.OwnCustomerReturnQcLineRequest>
@@ -811,6 +821,76 @@ class OwnOrderDetailView(
                 requestCustomerReturn(detail)
             }.apply { isEnabled = state.returnActionOrderId != orderId }, spaced())
         }
+        if (detail.lifecycle.status == "delivered" && shipment?.status == "delivered") {
+            content.addView(button(context.getString(R.string.own_order_detail_start_return_logistics)) {
+                requestCustomerReturnLogistics(detail)
+            }.apply { isEnabled = state.returnActionOrderId != orderId }, spaced())
+        }
+        returns.logisticsRequests.forEach { logistics ->
+            cardSection {
+                line(
+                    context.getString(R.string.own_order_detail_return_logistics_request),
+                    logistics.method.uppercase() + " • " + logistics.status
+                )
+                line(context.getString(R.string.own_order_detail_reason), logistics.reason)
+                if (logistics.carrierName.isNotBlank()) line(context.getString(R.string.own_order_detail_return_logistics_carrier), logistics.carrierName)
+                if (logistics.trackingReference.isNotBlank()) line(context.getString(R.string.own_order_detail_return_logistics_tracking), logistics.trackingReference)
+                if (logistics.pickupScheduledAt.isNotBlank()) line(context.getString(R.string.own_order_detail_return_logistics_pickup), logistics.pickupScheduledAt)
+                if (logistics.warehouseReceiptReference.isNotBlank()) line(context.getString(R.string.own_order_detail_return_logistics_receipt), logistics.warehouseReceiptReference)
+                if (logistics.linkedReturnId.isNotBlank()) line(context.getString(R.string.own_order_detail_label_return_number, logistics.linkedReturnId), context.getString(R.string.own_order_detail_qc_pending))
+                logistics.items.forEach { item ->
+                    line(item.productTitle, context.getString(R.string.own_order_detail_return_logistics_quantity, item.quantity))
+                }
+                logistics.events.forEach { event ->
+                    line(event.eventType + " • " + event.createdAt, event.reason)
+                }
+            }
+            when (logistics.status) {
+                "requested" -> {
+                    content.addView(button(context.getString(R.string.own_order_detail_return_logistics_schedule_pickup)) {
+                        requestCustomerReturnLogisticsTransition(logistics, "pickup_scheduled")
+                    }.apply { isEnabled = state.returnActionOrderId != orderId }, spaced())
+                    content.addView(button(context.getString(R.string.own_order_detail_return_logistics_cancel)) {
+                        requestCustomerReturnLogisticsTransition(logistics, "cancelled")
+                    }.apply { isEnabled = state.returnActionOrderId != orderId }, spaced())
+                }
+                "pickup_scheduled" -> {
+                    content.addView(button(context.getString(R.string.own_order_detail_return_logistics_mark_transit)) {
+                        requestCustomerReturnLogisticsTransition(logistics, "in_transit")
+                    }.apply { isEnabled = state.returnActionOrderId != orderId }, spaced())
+                    content.addView(button(context.getString(R.string.own_order_detail_return_logistics_cancel)) {
+                        requestCustomerReturnLogisticsTransition(logistics, "cancelled")
+                    }.apply { isEnabled = state.returnActionOrderId != orderId }, spaced())
+                }
+                "in_transit" -> {
+                    content.addView(button(context.getString(R.string.own_order_detail_return_logistics_receive)) {
+                        requestCustomerReturnLogisticsTransition(logistics, "received")
+                    }.apply { isEnabled = state.returnActionOrderId != orderId }, spaced())
+                    content.addView(button(context.getString(R.string.own_order_detail_return_logistics_exception)) {
+                        requestCustomerReturnLogisticsTransition(logistics, "exception")
+                    }.apply { isEnabled = state.returnActionOrderId != orderId }, spaced())
+                }
+                "dropoff_pending" -> {
+                    content.addView(button(context.getString(R.string.own_order_detail_return_logistics_receive)) {
+                        requestCustomerReturnLogisticsTransition(logistics, "received")
+                    }.apply { isEnabled = state.returnActionOrderId != orderId }, spaced())
+                    content.addView(button(context.getString(R.string.own_order_detail_return_logistics_cancel)) {
+                        requestCustomerReturnLogisticsTransition(logistics, "cancelled")
+                    }.apply { isEnabled = state.returnActionOrderId != orderId }, spaced())
+                }
+                "exception" -> {
+                    content.addView(button(context.getString(R.string.own_order_detail_return_logistics_resume)) {
+                        requestCustomerReturnLogisticsTransition(logistics, "in_transit")
+                    }.apply { isEnabled = state.returnActionOrderId != orderId }, spaced())
+                    content.addView(button(context.getString(R.string.own_order_detail_return_logistics_receive)) {
+                        requestCustomerReturnLogisticsTransition(logistics, "received")
+                    }.apply { isEnabled = state.returnActionOrderId != orderId }, spaced())
+                    content.addView(button(context.getString(R.string.own_order_detail_return_logistics_cancel)) {
+                        requestCustomerReturnLogisticsTransition(logistics, "cancelled")
+                    }.apply { isEnabled = state.returnActionOrderId != orderId }, spaced())
+                }
+            }
+        }
         if (returns.evidenceHistoryTruncated) {
             content.addView(text(
                 context.getString(
@@ -1071,6 +1151,126 @@ class OwnOrderDetailView(
                 }
             }
             .show()
+    }
+
+    private fun requestCustomerReturnLogistics(detail: OwnOrderDetail) {
+        val panel = LinearLayout(context).apply {
+            orientation = LinearLayout.VERTICAL
+            setPadding(dp(8), dp(4), dp(8), dp(4))
+        }
+        val method = android.widget.Spinner(context).apply {
+            adapter = android.widget.ArrayAdapter(
+                context, android.R.layout.simple_spinner_dropdown_item, listOf("pickup", "dropoff")
+            )
+        }
+        panel.addView(text(context.getString(R.string.own_order_detail_return_logistics_method), 12f, INK, true), spaced())
+        panel.addView(method, spaced())
+        val editors = detail.items.map { item ->
+            val alreadyReturned = detail.customerReturns.returns.flatMap { it.items }
+                .filter { it.orderItemId == item.orderItemId }.sumOf { it.returnedQuantity }
+            val reserved = detail.customerReturns.logisticsRequests
+                .filter { it.status !in setOf("received", "cancelled") }
+                .flatMap { it.items }.filter { it.orderItemId == item.orderItemId }
+                .sumOf { it.quantity }
+            val remaining = (item.quantity - alreadyReturned - reserved).coerceAtLeast(0)
+            val quantity = EditText(context).apply {
+                hint = context.getString(R.string.own_order_detail_return_item_quantity_hint, item.productTitle, remaining)
+                inputType = android.text.InputType.TYPE_CLASS_NUMBER
+                setText("0")
+                isEnabled = remaining > 0
+            }
+            panel.addView(quantity, spaced())
+            ReturnIntakeEditor(item.orderItemId, remaining, quantity)
+        }
+        val reason = EditText(context).apply {
+            hint = context.getString(R.string.own_order_detail_return_logistics_reason)
+            minLines = 2
+        }
+        panel.addView(reason, spaced())
+        val scroll = ScrollView(context).apply { addView(panel) }
+        AlertDialog.Builder(context)
+            .setTitle(context.getString(R.string.own_order_detail_start_return_logistics))
+            .setMessage(context.getString(R.string.own_order_detail_return_logistics_policy))
+            .setView(scroll)
+            .setNegativeButton(context.getString(R.string.common_cancel), null)
+            .setPositiveButton(context.getString(R.string.own_order_detail_return_logistics_create)) { _, _ ->
+                val parsed = editors.map { editor -> editor to editor.quantity.text?.toString()?.toIntOrNull() }
+                val invalid = parsed.any { (editor, quantity) -> quantity == null || quantity !in 0..editor.remainingQuantity }
+                val lines = parsed.mapNotNull { (editor, quantity) ->
+                    quantity?.takeIf { it > 0 }?.let {
+                        OwnCustomerReturnLineRequest(editor.orderItemId, it)
+                    }
+                }
+                val reasonText = reason.text?.toString().orEmpty().trim()
+                if (invalid || lines.isEmpty() || reasonText.length !in 3..2000) {
+                    AlertDialog.Builder(context)
+                        .setMessage(context.getString(R.string.own_order_detail_return_logistics_validation))
+                        .setPositiveButton(context.getString(R.string.common_ok), null).show()
+                } else {
+                    actions.createCustomerReturnLogistics(
+                        orderId, method.selectedItem?.toString().orEmpty(), reasonText, lines
+                    )
+                }
+            }.show()
+    }
+
+    private fun requestCustomerReturnLogisticsTransition(
+        request: com.mmbazaar.admin.feature.ownbusiness.orders.domain.OwnCustomerReturnLogisticsRequest,
+        targetStatus: String
+    ) {
+        val panel = LinearLayout(context).apply {
+            orientation = LinearLayout.VERTICAL
+            setPadding(dp(8), dp(4), dp(8), dp(4))
+        }
+        val carrier = EditText(context).apply {
+            hint = context.getString(R.string.own_order_detail_return_logistics_carrier)
+            setText(request.carrierName)
+            visibility = if (targetStatus == "pickup_scheduled") View.VISIBLE else View.GONE
+        }
+        val tracking = EditText(context).apply {
+            hint = context.getString(R.string.own_order_detail_return_logistics_tracking)
+            setText(request.trackingReference)
+            visibility = if (targetStatus == "pickup_scheduled") View.VISIBLE else View.GONE
+        }
+        val pickup = EditText(context).apply {
+            hint = context.getString(R.string.own_order_detail_return_logistics_pickup)
+            setText(request.pickupScheduledAt)
+            visibility = if (targetStatus == "pickup_scheduled") View.VISIBLE else View.GONE
+        }
+        val receipt = EditText(context).apply {
+            hint = context.getString(R.string.own_order_detail_return_logistics_receipt)
+            visibility = if (targetStatus == "received") View.VISIBLE else View.GONE
+        }
+        val reason = EditText(context).apply {
+            hint = context.getString(R.string.own_order_detail_return_logistics_reason)
+            minLines = 2
+        }
+        listOf(carrier, tracking, pickup, receipt, reason).forEach { panel.addView(it, spaced()) }
+        AlertDialog.Builder(context)
+            .setTitle(context.getString(R.string.own_order_detail_return_logistics_action_title))
+            .setView(panel)
+            .setNegativeButton(context.getString(R.string.common_cancel), null)
+            .setPositiveButton(context.getString(R.string.common_save)) { _, _ ->
+                val reasonText = reason.text?.toString().orEmpty().trim()
+                val carrierText = carrier.text?.toString().orEmpty().trim()
+                val trackingText = tracking.text?.toString().orEmpty().trim()
+                val pickupText = pickup.text?.toString().orEmpty().trim()
+                val receiptText = receipt.text?.toString().orEmpty().trim()
+                val valid = reasonText.length in 3..2000 &&
+                    (targetStatus != "pickup_scheduled" ||
+                        (carrierText.isNotBlank() && trackingText.isNotBlank() && pickupText.isNotBlank())) &&
+                    (targetStatus != "received" || receiptText.isNotBlank())
+                if (!valid) {
+                    AlertDialog.Builder(context)
+                        .setMessage(context.getString(R.string.own_order_detail_return_logistics_validation))
+                        .setPositiveButton(context.getString(R.string.common_ok), null).show()
+                } else {
+                    actions.transitionCustomerReturnLogistics(
+                        orderId, request, targetStatus, carrierText, trackingText,
+                        pickupText, receiptText, reasonText
+                    )
+                }
+            }.show()
     }
 
     private fun requestReturnQc(
