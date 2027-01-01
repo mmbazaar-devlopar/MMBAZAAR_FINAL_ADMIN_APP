@@ -8357,3 +8357,55 @@ Build/test/compile/lint/audit/check/verification/runtime execution নিষি�
 - **Known limitations:** This batch captures configured courier and coverage terms at shipment preparation but does not yet implement provider API/webhook ingestion, manifests, multi-package shipments, pickup events or courier remittance reconciliation. Coverage is selected explicitly by an authorized operator; automatic destination matching and live carrier serviceability checks are not claimed.
 - **Blockers / approvals:** No provider credentials or webhook signing secrets were supplied; external carrier API integration remains outside this code slice. No build, compile, test, lint, audit, check, verification, migration execution, database query, CI/workflow, APK build or runtime operation was performed.
 - **Next single task:** Implement the Own shipment tracking event ledger and operator event timeline with deduplication, append-only evidence and explicit failed-delivery/RTO outcomes; design a separate verified webhook ingestion boundary that does not accept unsigned public events or require exposing provider secrets in the Android client.
+
+
+## 274. Own shipment tracking ledger, operator timeline and signed webhook boundary
+
+- **Updated at:** 2027-01-01 (Asia/Dhaka)
+- **Status:** CODE_WRITTEN_NOT_TESTED
+- **Phase/Epic:** Phase B — Own Business only / Delivery & Courier / Tracking events and provider ingestion.
+- **Blueprint alignment:** Implements Master Blueprint §13.17–§13.18. Tracking is append-only evidence and does not independently transition an order to Delivered or RTO.
+- **Implemented:**
+  - Added `own_business.order_shipment_tracking_events` with immutable event rows, operator/webhook source, courier/provider event identity, event location, description, raw provider payload, provider occurrence time and server recording time.
+  - Added a unique provider-event identity index per courier, operator request UUID idempotency and payload fingerprint protection.
+  - Added an authenticated operator RPC for manual tracking updates with shipment optimistic-version control.
+  - Added a service-role-only provider ingestion RPC that resolves the registered Own courier and matching Own shipment tracking reference, deduplicates provider event IDs and rejects payload identity conflicts.
+  - Added a Supabase Edge Function that verifies timestamped HMAC-SHA256 over the exact raw request body, rejects stale/replayed timestamps and oversized/invalid payloads, and keeps the service-role key and per-courier signing secrets server-side.
+  - Added function configuration and Bengali/English provider onboarding documentation. Secret names are normalized to uppercase courier codes with non-alphanumeric characters replaced by underscores.
+  - Extended the shipment read model, typed Kotlin tracking event contract, Supabase mapper and Own order detail UI timeline.
+  - Added operator manual tracking-event entry from the shipment detail screen.
+  - Tracking events, including provider-reported Delivered and Return-to-Origin, remain informational; the existing proof-of-delivery, delivery-attempt, order lifecycle and stock recovery controls remain authoritative.
+- **Changed files:**
+  - `supabase/migrations/20270101590000_own_shipment_tracking_event_ledger.sql`
+  - `supabase/functions/own-courier-tracking-webhook/index.ts`
+  - `supabase/config.toml`
+  - `docs/OWN_COURIER_WEBHOOK_SETUP_BN.md`
+  - `app/src/main/java/com/mmbazaar/admin/feature/ownbusiness/orders/domain/OwnOrderContracts.kt`
+  - `app/src/main/java/com/mmbazaar/admin/feature/ownbusiness/orders/data/SupabaseOwnOrderRepository.kt`
+  - `app/src/main/java/com/mmbazaar/admin/feature/ownbusiness/orders/presentation/OwnOrdersController.kt`
+  - `app/src/main/java/com/mmbazaar/admin/feature/ownbusiness/orders/presentation/OwnOrderDetailView.kt`
+  - `app/src/main/java/com/mmbazaar/admin/OwnBusinessWorkspaceActivity.kt`
+  - `app/src/main/res/values/strings.xml`
+  - `app/src/main/res/values-bn/strings.xml`
+  - `docs/MM_BAZAAR_MASTER_BLUEPRINT_BN.md`
+  - `docs/AGENT_PROGRESS_AND_HANDOFF_BN.md`
+- **Commit SHAs:**
+  - Tracking event schema/RPCs: `ce7cbbb8a05e6b4837d2e4d9c07cb3067434af7c` (final migration revision)
+  - HMAC webhook Edge Function: `7f9e5fdd56875be33e3677b8d4e71adb5732c8bd` (final secret-key normalization)
+  - Function config: `5c9d190170129abe555e70ad564cbe4a05933aa5`
+  - Webhook setup guide: `ec14e5ad2ee99861026d48737b2233dbcef4d89a`
+  - Shipment tracking domain: `6b0da6873b3d497fa85f59abb3ee5c50829f8ef4`
+  - Shipment tracking mapper: `27e2b0b38ebef032a154f31a583fc8d06d0ac33d`
+  - Order tracking timeline UI: `c8527f3762a13e7f68e36727b93bf1faec74a9d1`
+  - Operator event repository: `b97406179ef72c1fe56cac47685d58b2423ff387`
+  - Operator event controller: `45f682887facf7e4883f22a3d2510bb7c1d4d93e`
+  - Operator event dialog: `763216d7e8b716d7e4bcec34a3fbea05b1da9ec1`
+  - Workspace action wiring: `975fafeced5edf79ac6cf585dbb21b54f1481213`
+  - English tracking resources: `230c9fddcf0872cfabc7fb210d76592eaa66a1a7`
+  - Bengali tracking resources: `1e963663f29294fc70bdbdc06cd165e806f3699b`
+  - Master Blueprint: `3442fef8139497bd043a74d3582d7bf7eb660575`
+  - Progress/handoff: recorded by this update.
+- **Operational dependencies:** Each courier needs a separately provisioned high-entropy `OWN_COURIER_WEBHOOK_SECRET_<NORMALIZED_CODE>` Edge Function secret and a provider adapter configured to send the documented signed request. No live provider credential or webhook secret was created.
+- **Known limitations:** The Edge Function is a generic signed adapter contract; carrier-specific payload adapters and provider onboarding remain external. Provider events do not trigger status changes. The manual event entry is available to authorized Own order managers only.
+- **Blockers / approvals:** None for the ledger and signed ingestion boundary. No build, compile, test, lint, audit, check, verification, migration execution, database query, CI/workflow, APK build or runtime operation was performed.
+- **Next single task:** Implement Own courier COD collection/remittance and courier fee reconciliation against the existing Own payment collection and delivery-expense ledgers. Preserve append-only corrections/reversals, shipment/order references and separate finance permissions; do not treat tracking events as proof of collection.
