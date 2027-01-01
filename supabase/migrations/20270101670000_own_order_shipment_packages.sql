@@ -23,8 +23,9 @@ create table if not exists own_business.order_shipment_packages (
  unique(shipment_id,package_number),
  check(status<>'delivered' or (delivered_at is not null and length(btrim(delivery_proof_reference))>0 and length(btrim(received_by))>0))
 );
-create unique index if not exists own_shipment_package_tracking_reference_uidx
- on own_business.order_shipment_packages(tracking_reference)
+drop index if exists own_business.own_shipment_package_tracking_reference_uidx;
+create unique index own_shipment_package_tracking_reference_uidx
+ on own_business.order_shipment_packages(shipment_id,tracking_reference)
  where tracking_reference<>'';
 create index if not exists own_shipment_packages_order_idx
  on own_business.order_shipment_packages(order_id,shipment_id,package_number);
@@ -113,7 +114,7 @@ begin
      (v_width is not null and v_width<=0) or (v_height is not null and v_height<=0) then
      raise exception 'Package label, tracking reference or dimensions are invalid' using errcode='22023';
    end if;
-   if v_tracking<>'' and exists(select 1 from own_business.order_shipment_packages where tracking_reference=v_tracking) then
+   if v_tracking<>'' and exists(select 1 from own_business.order_shipment_packages where shipment_id=v_shipment.id and tracking_reference=v_tracking) then
      raise exception 'Package tracking reference is already assigned' using errcode='23505';
    end if;
    insert into own_business.order_shipment_packages(
