@@ -6,6 +6,8 @@ import com.mmbazaar.admin.feature.ownbusiness.products.domain.OwnProductDirector
 import com.mmbazaar.admin.feature.ownbusiness.purchases.domain.*
 import com.mmbazaar.admin.feature.ownbusiness.warehouses.domain.OwnWarehouseDestinationDirectory
 import com.mmbazaar.admin.feature.ownbusiness.warehouses.domain.OwnWarehouseDestinationOption
+import com.mmbazaar.admin.feature.ownbusiness.inventory.domain.OwnActiveBinDirectory
+import com.mmbazaar.admin.feature.ownbusiness.inventory.domain.OwnActiveBinOption
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -23,6 +25,9 @@ data class OwnProcurementState(
     val warehouseDestinations: List<OwnWarehouseDestinationOption> = emptyList(),
     val warehouseDestinationsLoading: Boolean = false,
     val warehouseDestinationsError: String? = null,
+    val activeBins: List<OwnActiveBinOption> = emptyList(),
+    val activeBinsLoading: Boolean = false,
+    val activeBinsError: String? = null,
     val quotations: List<OwnVendorQuotationSummary> = emptyList(),
     val purchaseOrderDetail: OwnPurchaseOrderDetail? = null,
     val purchaseOrderReceiptHistoryLoading: Boolean = false,
@@ -31,6 +36,8 @@ data class OwnProcurementState(
     val purchaseOrderReceiptHistoryNextReceiptId: String? = null,
     val goodsReceiptDetail: OwnGoodsReceiptDetail? = null,
     val goodsReceiptDetailLoading: Boolean = false,
+    val goodsReceiptPurchaseOrderDetail: OwnPurchaseOrderDetail? = null,
+    val goodsReceiptPurchaseOrderError: String? = null,
     val requisitionDetail: OwnPurchaseRequisitionDetail? = null,
     val requisitionTimelineLoading: Boolean = false,
     val requisitionTimelineHasMore: Boolean = false,
@@ -58,6 +65,7 @@ class OwnProcurementController(
     private val repository: OwnProcurementRepository,
     private val productDirectory: OwnProductDirectory,
     private val warehouseDestinationDirectory: OwnWarehouseDestinationDirectory,
+    private val activeBinDirectory: OwnActiveBinDirectory,
     private val scope: CoroutineScope
 ) {
     private var goodsReceiptDetailRequestSequence = 0L
@@ -76,6 +84,7 @@ class OwnProcurementController(
         mutableState.value = mutableState.value.copy(
             loading = true, warehouseDestinationsLoading = true,
             warehouseDestinations = emptyList(), warehouseDestinationsError = null,
+            activeBins = emptyList(), activeBinsLoading = true, activeBinsError = null,
             error = null, success = null
         )
         scope.launch {
@@ -90,11 +99,21 @@ class OwnProcurementController(
                 } catch (failure: Exception) {
                     Result.failure(failure)
                 }
+                val activeBinsResult = try {
+                    Result.success(activeBinDirectory.fetchActiveBins())
+                } catch (cancelled: CancellationException) {
+                    throw cancelled
+                } catch (failure: Exception) {
+                    Result.failure(failure)
+                }
                 mutableState.value = mutableState.value.copy(
                     loading = false, overview = overview, vendors = vendors, products = products,
                     warehouseDestinations = destinationResult.getOrDefault(emptyList()),
                     warehouseDestinationsLoading = false,
                     warehouseDestinationsError = destinationResult.exceptionOrNull()?.message,
+                    activeBins = activeBinsResult.getOrDefault(emptyList()),
+                    activeBinsLoading = false,
+                    activeBinsError = activeBinsResult.exceptionOrNull()?.message,
                     permissionDenied = false, error = null
                 )
                 loadSupplierPayables()
@@ -107,6 +126,8 @@ class OwnProcurementController(
                     warehouseDestinations = emptyList(),
                     warehouseDestinationsLoading = false,
                     warehouseDestinationsError = failure.message ?: "Warehouse destinations could not be loaded.",
+                    activeBins = emptyList(), activeBinsLoading = false,
+                    activeBinsError = failure.message ?: "Active bins could not be loaded.",
                     permissionDenied = failure is SupabaseHttpException && failure.statusCode in 401..403,
                     error = failure.message ?: "Procurement তথ্য লোড করা যায়নি।"
                 )
@@ -166,14 +187,26 @@ class OwnProcurementController(
         repository.receivePurchaseOrder(id, lines, deliveryReference, note)
     }
 
-    fun inspectReceipt(id: String, lines: List<OwnProcurementInspectionLineInput>, note: String) =
-        mutate("Goods inspection সম্পন্ন হয়েছে। Accepted quantity Own stock-এ যোগ হয়েছে।") {
+    fun inspectReceipt(id: String, lines: List<OwnProcurementInspectionLineInput>, binId: String?, note: String) =
+        mutate("Goods inspection সম্পন্ন হয়েছে। Accepted quantity aggregate stock ও নির্বাচিত Bin-এ পোস্ট হয়েছে।") {
             require(lines.isNotEmpty())
             lines.forEach {
                 require(it.acceptedQuantity >= 0 && it.rejectedQuantity >= 0)
                 require(it.acceptedQuantity + it.rejectedQuantity > 0)
             }
-            repository.inspectReceipt(id, lines, note)
+            val acceptedTotal = lines.sumOf { it.acceptedQuantity }
+            if (acceptedTotal > 0) {
+                val warehouseId = state.value.goodsReceiptPurchaseOrderDetail?.deliveryAddressSnapshot?.warehouseId
+                    ?: throw IllegalArgumentException("এই historical PO-তে recorded warehouse snapshot নেই; accepted stock পোস্ট করা যাবে না।")
+                require(!binId.isNullOrBlank() && state.value.activeBins.any {
+                    it.id == binId && it.warehouseId == warehouseId
+                }) { "এই PO-এর destination warehouse-এর সক্রিয় Bin নির্বাচন করুন।" }
+            } else {
+                require(binId == null || state.value.activeBins.any { it.id == binId }) {
+                    "নির্বাচিত Bin আর সক্রিয় নেই।"
+                }
+            }
+            repository.inspectReceipt(id, lines, binId, note)
             id
         }
 
@@ -356,14 +389,26 @@ class OwnProcurementController(
         mutableState.value = mutableState.value.copy(
             goodsReceiptDetailLoading = true,
             goodsReceiptDetail = null,
+            goodsReceiptPurchaseOrderDetail = null,
+            goodsReceiptPurchaseOrderError = null,
             error = null
         )
         scope.launch {
             try {
                 val detail = repository.fetchGoodsReceiptDetail(id)
+                val purchaseOrderResult = try {
+                    require(detail.purchaseOrderId.isNotBlank()) { "GRN source Purchase Order reference is missing." }
+                    Result.success(repository.fetchPurchaseOrderDetail(detail.purchaseOrderId))
+                } catch (cancelled: CancellationException) {
+                    throw cancelled
+                } catch (failure: Exception) {
+                    Result.failure(failure)
+                }
                 if (request == goodsReceiptDetailRequestSequence && detail.id == id) {
                     mutableState.value = mutableState.value.copy(
                         goodsReceiptDetail = detail,
+                        goodsReceiptPurchaseOrderDetail = purchaseOrderResult.getOrNull(),
+                        goodsReceiptPurchaseOrderError = purchaseOrderResult.exceptionOrNull()?.message,
                         goodsReceiptDetailLoading = false,
                         error = null
                     )
