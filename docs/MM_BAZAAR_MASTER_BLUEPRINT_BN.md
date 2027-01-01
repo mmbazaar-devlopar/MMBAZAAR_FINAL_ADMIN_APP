@@ -2108,6 +2108,10 @@ Agent কোনো planning-only phase তৈরি করবে না। এ�
 13.16 Dispatch remains blocked unless the prepared shipment has a valid carrier record and the existing order stock-consumption/bin-ledger invariants are satisfied. Courier selection does not bypass stock, order lifecycle or proof-of-delivery controls.
 13.17 Shipment tracking events are append-only and deduplicated by provider/courier event identity. Authorized operators may record manual tracking updates; provider webhook events require timestamped HMAC-SHA256 verification at a server-side Edge Function.
 13.18 Tracking events are evidence/timeline data only. A provider's `delivered` or `returned_to_origin` event cannot independently change Own order lifecycle, release/recover stock, or replace proof-of-delivery and authorized return workflows.
+13.19 Courier COD remittance batches must allocate only to actual `cod_courier` customer collections linked to delivered Own courier shipments with proof of delivery. A batch cannot mix courier providers.
+13.20 Expected COD fee is calculated from each shipment's immutable coverage snapshot: the configured fixed COD fee once per shipment plus the configured percentage on each allocated collection amount. Record actual provider fee, contractual expected fee, fee variance, expected net remittance and actual-received remittance variance separately.
+13.21 Settlement records and allocations remain append-only. Corrections use separately authorized reversal/correction records; settlement evidence must retain shipment, courier and coverage snapshot references.
+
 
 
 
