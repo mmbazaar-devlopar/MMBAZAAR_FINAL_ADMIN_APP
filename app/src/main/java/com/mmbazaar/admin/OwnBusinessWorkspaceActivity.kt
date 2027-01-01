@@ -1056,12 +1056,14 @@ class OwnBusinessWorkspaceActivity : ScopedPreferencesActivity() {
 
     private fun showOrderDetail(orderId: String) {
         if (!allowed(AdminAction.MANAGE_ORDERS) || orderId.isBlank()) return
+        if (courierController.state.value.couriers.isEmpty()) courierController.load()
         body.removeAllViews()
         val view = OwnOrderDetailView(
             context = this,
             orderId = orderId,
             canManageProducts = allowed(AdminAction.MANAGE_PRODUCTS),
             canManageFinance = allowed(AdminAction.MANAGE_FINANCE),
+            courierDirectory = { courierController.state.value.couriers },
             actions = object : OwnOrderDetailView.Actions {
                 override fun back() = showOrders()
                 override fun reload(orderId: String) = ordersController.loadOrderDetail(orderId)
