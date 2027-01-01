@@ -21,11 +21,11 @@ begin
   if not private.can_manage_finance() then
     raise exception 'Finance approval permission required' using errcode='42501';
   end if;
-  if p_decision not in ('approve','dispute') then
+  if p_decision not in ('approve','dispute','variance') then
     raise exception 'Invalid invoice decision' using errcode='22023';
   end if;
-  if p_decision='dispute' and nullif(btrim(p_reason),'') is null then
-    raise exception 'Dispute reason is required' using errcode='22023';
+  if p_decision in ('dispute','variance') and nullif(btrim(p_reason),'') is null then
+    raise exception 'Dispute or variance reason is required' using errcode='22023';
   end if;
 
   select * into v_invoice
@@ -37,7 +37,11 @@ begin
     raise exception 'Invoice is not reviewable' using errcode='55000';
   end if;
 
-  if p_decision='approve' then
+  if p_decision in ('approve','variance') then
+    if p_decision='variance' and v_invoice.status<>'matched' then
+      raise exception 'Only a matched invoice with newly changed evidence can be moved to variance review'
+        using errcode='55000';
+    end if;
     -- Serialize against PO changes and GRN inspection/acceptance while evidence is read.
     select * into v_po
     from own_business.purchase_orders
@@ -117,34 +121,49 @@ begin
 
     -- A previously matched invoice cannot be approved against changed evidence.
     -- A variance invoice keeps the established explicit-reason override workflow.
-    if not v_evidence_matches and v_invoice.status='matched' then
+    if p_decision='approve' and not v_evidence_matches and v_invoice.status='matched' then
       raise exception 'Supplier invoice evidence is stale or mismatched. Refresh reconciliation and record a variance decision before approval. Evidence: %',
         v_mismatch_lines::text
         using errcode='55000';
     end if;
 
-    if v_invoice.status='variance' and nullif(btrim(p_reason),'') is null then
+    if p_decision='variance' and v_evidence_matches then
+      raise exception 'Current PO/GRN evidence is matched; a variance transition is not applicable'
+        using errcode='55000';
+    end if;
+
+    if p_decision='approve' and v_invoice.status='variance'
+       and nullif(btrim(p_reason),'') is null then
       raise exception 'Variance override requires an explicit reason' using errcode='22023';
     end if;
   end if;
 
   update own_business.supplier_invoices
-  set status=case when p_decision='approve' then 'approved' else 'disputed' end
+  set status=case
+    when p_decision='approve' then 'approved'
+    when p_decision='variance' then 'variance'
+    else 'disputed'
+  end
   where id=p_invoice_id;
 
   insert into own_business.procurement_audit(entity_type,entity_id,action,actor_id,details)
   values(
     'supplier_invoice',
     p_invoice_id,
-    case when p_decision='approve' then 'approved' else 'disputed' end,
+    case
+      when p_decision='approve' then 'approved'
+      when p_decision='variance' then 'variance_recorded'
+      else 'disputed'
+    end,
     auth.uid(),
     jsonb_build_object(
       'reason',left(coalesce(p_reason,''),2000),
       'previous_status',v_invoice.status,
-      'approval_evidence_rechecked',p_decision='approve',
+      'approval_evidence_rechecked',p_decision in ('approve','variance'),
       'approval_evidence_state',case
-        when p_decision<>'approve' then 'not_applicable'
+        when p_decision='dispute' then 'not_applicable'
         when v_evidence_matches then 'matched'
+        when p_decision='variance' then 'variance_recorded'
         else 'variance_override'
       end,
       'mismatch_line_count',jsonb_array_length(v_mismatch_lines)
