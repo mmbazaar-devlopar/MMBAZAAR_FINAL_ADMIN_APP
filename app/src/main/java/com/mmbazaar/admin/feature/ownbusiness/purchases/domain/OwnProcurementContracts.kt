@@ -195,7 +195,18 @@ data class OwnPurchaseOrderDetail(
     val sourceRequisitionReference: OwnPurchaseOrderSourceRequisitionReference? = null,
     val receiptHistory: List<OwnPurchaseOrderReceiptHistory> = emptyList(),
     val inventoryProvenanceSummary: OwnPurchaseOrderInventoryProvenanceSummary =
-        OwnPurchaseOrderInventoryProvenanceSummary()
+        OwnPurchaseOrderInventoryProvenanceSummary(),
+    val receivedQuantityReconciliationSummary: OwnPurchaseOrderReceivedQuantityReconciliationSummary =
+        OwnPurchaseOrderReceivedQuantityReconciliationSummary()
+)
+
+data class OwnPurchaseOrderReceivedQuantityReconciliationSummary(
+    val itemCount: Int = 0,
+    val discrepantItemCount: Int = 0,
+    val storedReceivedQuantityTotal: Int = 0,
+    val sourceReceiptQuantityTotal: Int = 0,
+    val netDeltaTotal: Int = 0,
+    val absoluteDeltaTotal: Int = 0
 )
 
 data class OwnPurchaseOrderInventoryProvenanceSummary(
