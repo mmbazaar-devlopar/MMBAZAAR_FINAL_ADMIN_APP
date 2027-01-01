@@ -437,18 +437,22 @@ class OwnProcurementView(
         }
 
     private fun showRfqDialog(requisition: OwnPurchaseRequisitionDetail) {
-        if (stateVendors.isEmpty()) {
+        // Archived and on-hold vendors remain visible in the vendor register for
+        // history/reactivation, but must never be offered for a new sourcing event.
+        val eligibleVendors = stateVendors.filter { it.status == "active" }
+        if (eligibleVendors.isEmpty()) {
             status.text = context.getString(R.string.own_procurement_ui_rfq_vendor_required)
             return
         }
-        val selected = BooleanArray(stateVendors.size)
-        val names = stateVendors.map { context.getString(R.string.own_procurement_ui_vendor_picker_name, it.legalName, it.vendorCode) }.toTypedArray()
-        val note = input(context.getString(R.string.own_procurement_ui_rfq_notes_hint))
+        val selected = BooleanArray(eligibleVendors.size)
+        val names = eligibleVendors.map {
+            context.getString(R.string.own_procurement_ui_vendor_picker_name, it.legalName, it.vendorCode)
+        }.toTypedArray()
         AlertDialog.Builder(context).setTitle(context.getString(R.string.own_procurement_ui_vendor_select_rfq))
             .setMultiChoiceItems(names, selected) { _, which, checked -> selected[which] = checked }
-            .setNegativeButton("বাতিল", null)
+            .setNegativeButton(context.getString(R.string.own_procurement_ui_cancel), null)
             .setPositiveButton(context.getString(R.string.own_procurement_ui_create_rfq_confirm)) { _, _ ->
-                val ids = stateVendors.filterIndexed { index, _ -> selected[index] }.map { it.id }
+                val ids = eligibleVendors.filterIndexed { index, _ -> selected[index] }.map { it.id }
                 actions.createRfq(OwnProcurementRfqDraft(requisition.id, ids))
             }.show()
     }
