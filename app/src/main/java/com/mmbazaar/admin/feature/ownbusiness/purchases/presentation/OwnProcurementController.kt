@@ -25,6 +25,7 @@ data class OwnProcurementState(
     val purchaseOrderReceiptHistoryNextReceivedAt: String? = null,
     val purchaseOrderReceiptHistoryNextReceiptId: String? = null,
     val goodsReceiptDetail: OwnGoodsReceiptDetail? = null,
+    val goodsReceiptDetailLoading: Boolean = false,
     val requisitionDetail: OwnPurchaseRequisitionDetail? = null,
     val requisitionTimelineLoading: Boolean = false,
     val requisitionTimelineHasMore: Boolean = false,
@@ -53,6 +54,8 @@ class OwnProcurementController(
     private val productDirectory: OwnProductDirectory,
     private val scope: CoroutineScope
 ) {
+    private var goodsReceiptDetailRequestSequence = 0L
+
     private val mutableState = MutableStateFlow(OwnProcurementState())
     val state: StateFlow<OwnProcurementState> = mutableState.asStateFlow()
     private var payableDetailRequestSequence = 0L
@@ -320,13 +323,35 @@ class OwnProcurementController(
     }
 
     fun loadGoodsReceiptDetail(id: String) {
+        if (id.isBlank()) return
+        val request = ++goodsReceiptDetailRequestSequence
+        mutableState.value = mutableState.value.copy(
+            goodsReceiptDetailLoading = true,
+            goodsReceiptDetail = null,
+            error = null
+        )
         scope.launch {
             try {
-                mutableState.value = mutableState.value.copy(
-                    goodsReceiptDetail = repository.fetchGoodsReceiptDetail(id), error = null
-                )
+                val detail = repository.fetchGoodsReceiptDetail(id)
+                if (request == goodsReceiptDetailRequestSequence && detail.id == id) {
+                    mutableState.value = mutableState.value.copy(
+                        goodsReceiptDetail = detail,
+                        goodsReceiptDetailLoading = false,
+                        error = null
+                    )
+                }
+            } catch (cancelled: CancellationException) {
+                if (request == goodsReceiptDetailRequestSequence) {
+                    mutableState.value = mutableState.value.copy(goodsReceiptDetailLoading = false)
+                }
+                throw cancelled
             } catch (failure: Exception) {
-                mutableState.value = mutableState.value.copy(error = failure.message ?: "GRN detail লোড হয়নি।")
+                if (request == goodsReceiptDetailRequestSequence) {
+                    mutableState.value = mutableState.value.copy(
+                        goodsReceiptDetailLoading = false,
+                        error = failure.message ?: "GRN detail লোড হয়নি।"
+                    )
+                }
             }
         }
     }
