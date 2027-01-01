@@ -231,12 +231,15 @@ class SupabaseOwnOrderRepository(
         val response = gateway.executeAuthenticated(
             AuthenticatedSupabaseRequest(
                 method = "POST",
-                pathAndQuery = "/rest/v1/rpc/admin_create_own_manual_order",
+                pathAndQuery = "/rest/v1/rpc/admin_create_own_manual_order_v2",
                 body = JSONObject()
                     .put("p_idempotency_key", request.idempotencyKey)
                     .put("p_customer_name", request.customerName.trim())
                     .put("p_phone", request.phone.trim())
                     .put("p_address", request.address.trim())
+                    .put("p_delivery_district", request.deliveryDistrict.trim())
+                    .put("p_delivery_area", request.deliveryArea.trim())
+                    .put("p_delivery_postal_code", request.deliveryPostalCode.trim())
                     .put("p_notes", request.notes.trim())
                     .put("p_payment_method", request.paymentMethod.trim())
                     .put("p_items", itemPayload)
@@ -818,6 +821,15 @@ class SupabaseOwnOrderRepository(
                 )
             }
         }
+        val destinationResponse = gateway.executeAuthenticated(
+            AuthenticatedSupabaseRequest(
+                method = "POST",
+                pathAndQuery = "/rest/v1/rpc/admin_get_own_order_delivery_destination",
+                body = JSONObject().put("p_order_id", orderId).toString()
+            )
+        )
+        if (destinationResponse.statusCode !in 200..299) throw SupabaseHttpException(destinationResponse.statusCode)
+        val destination = JSONObject(destinationResponse.body)
         val lifecycleJson = payload.optJSONObject("lifecycle") ?: JSONObject()
         val stockJson = payload.optJSONObject("stock") ?: JSONObject()
         return OwnOrderDetail(
@@ -825,6 +837,9 @@ class SupabaseOwnOrderRepository(
             customerName = payload.optString("customer_name").trim(),
             phone = payload.optString("phone").trim(),
             address = payload.optString("address").trim(),
+            deliveryDistrict = destination.optString("delivery_district").trim(),
+            deliveryArea = destination.optString("delivery_area").trim(),
+            deliveryPostalCode = destination.optString("delivery_postal_code").trim(),
             notes = payload.optString("notes").trim(),
             status = payload.optString("status").trim(),
             paymentMethod = payload.optString("payment_method").trim(),
