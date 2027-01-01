@@ -245,6 +245,55 @@ class SupabaseOwnProcurementRepository(
                     createdAt = source.optString("created_at")
                 )
         }
+        val receiptRows = row.optJSONArray("receipt_history") ?: JSONArray()
+        val receiptHistory = buildList {
+            for (i in 0 until receiptRows.length()) {
+                val receipt = receiptRows.optJSONObject(i) ?: continue
+                val receiptId = receipt.optString("id").trim()
+                if (receiptId.isBlank()) continue
+                val receiptItems = receipt.optJSONArray("items") ?: JSONArray()
+                val receiptLines = buildList {
+                    for (j in 0 until receiptItems.length()) {
+                        val item = receiptItems.optJSONObject(j) ?: continue
+                        add(OwnPurchaseOrderReceiptLine(
+                            id = item.optString("id"),
+                            purchaseOrderItemId = item.optString("purchase_order_item_id"),
+                            productTitle = item.optString("product_title_snapshot"),
+                            receivedQuantity = item.optInt("received_quantity"),
+                            acceptedQuantity = item.optInt("accepted_quantity"),
+                            rejectedQuantity = item.optInt("rejected_quantity"),
+                            inspectionStatus = item.optString("inspection_status"),
+                            inspectionNote = item.optString("inspection_note"),
+                            inspectedBy = item.optString("inspected_by"),
+                            inspectedAt = item.optString("inspected_at")
+                        ))
+                    }
+                }
+                val auditRows = receipt.optJSONArray("audit_events") ?: JSONArray()
+                val auditEvents = buildList {
+                    for (j in 0 until auditRows.length()) {
+                        val event = auditRows.optJSONObject(j) ?: continue
+                        add(OwnPurchaseOrderReceiptAuditEvent(
+                            action = event.optString("action"),
+                            actorId = event.optString("actor_id"),
+                            occurredAt = event.optString("occurred_at"),
+                            note = event.optString("note")
+                        ))
+                    }
+                }
+                add(OwnPurchaseOrderReceiptHistory(
+                    id = receiptId,
+                    grnNumber = receipt.optString("grn_no"),
+                    status = receipt.optString("status"),
+                    supplierDeliveryReference = receipt.optString("supplier_delivery_ref"),
+                    receivedBy = receipt.optString("received_by"),
+                    receivedAt = receipt.optString("received_at"),
+                    note = receipt.optString("note"),
+                    items = receiptLines,
+                    auditEvents = auditEvents
+                ))
+            }
+        }
         return OwnPurchaseOrderDetail(
             id = row.optString("id"), purchaseOrderNumber = row.optString("po_no"),
             status = row.optString("status"), vendorId = row.optString("vendor_id"),
@@ -252,7 +301,8 @@ class SupabaseOwnProcurementRepository(
             subtotal = decimal(row, "subtotal"), freightCost = decimal(row, "freight_cost"),
             handlingCost = decimal(row, "handling_cost"), otherCost = decimal(row, "other_cost"),
             items = lines, sourceRfqReference = sourceRfq,
-            sourceRequisitionReference = sourceRequisition
+            sourceRequisitionReference = sourceRequisition,
+            receiptHistory = receiptHistory
         )
     }
 
