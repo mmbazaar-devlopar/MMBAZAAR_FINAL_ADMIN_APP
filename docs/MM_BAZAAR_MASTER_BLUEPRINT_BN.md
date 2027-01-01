@@ -2100,6 +2100,10 @@ Agent কোনো planning-only phase তৈরি করবে না। এ�
 13.8 Courier COD collection, remittance, fee and settlement reconciliation.  
 13.9 Lost/damaged parcel claim and evidence.  
 13.10 Courier performance scorecard and service selection report.
+13.11 Own Business courier directory owns its provider profiles independently from Supplier and Reseller applications. Each courier profile has a unique operator-managed code, contact channels, operational notes, active/archive lifecycle and reason-bearing immutable audit evidence.
+13.12 Own courier service coverage is configured per district with optional area and postal-code refinement. A coverage record must explicitly store delivery fee, remote-area surcharge, COD fixed fee, COD percentage, currency and minimum/maximum SLA days; no charge or delivery promise may be inferred from a courier name or location.
+13.13 Courier and coverage changes use optimistic versions, request idempotency, server-side order-management authorization and append-only before/after audit events. Archived couriers/coverage cannot be selected for new shipments; historical order snapshots remain independent.
+
 
 ## 14. Return, refund, replacement & warranty
 14.1 Policy configuration by category/product/channel only after management approval.  
