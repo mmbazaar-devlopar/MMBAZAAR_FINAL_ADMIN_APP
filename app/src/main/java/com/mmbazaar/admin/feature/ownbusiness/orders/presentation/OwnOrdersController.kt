@@ -147,6 +147,7 @@ class OwnOrdersController(
 ) {
     private val mutableState = MutableStateFlow(OwnOrdersState())
     private var searchJob: Job? = null
+    private var detailRequestSequence: Long = 0L
     private var nextDeliveryExceptionOffset = 0
     val state: StateFlow<OwnOrdersState> = mutableState.asStateFlow()
 
@@ -244,7 +245,8 @@ class OwnOrdersController(
     }
 
     fun loadOrderDetail(orderId: String) {
-        if (orderId.isBlank() || mutableState.value.detailLoadingOrderId != null) return
+        if (orderId.isBlank()) return
+        val requestSequence = ++detailRequestSequence
         mutableState.value = mutableState.value.copy(
             detailLoadingOrderId = orderId,
             orderDetailErrors = mutableState.value.orderDetailErrors - orderId
@@ -252,6 +254,7 @@ class OwnOrdersController(
         scope.launch {
             try {
                 val detail = repository.fetchOrderDetail(orderId)
+                if (requestSequence != detailRequestSequence) return@launch
                 val current = mutableState.value
                 mutableState.value = current.copy(
                     detailLoadingOrderId = null,
@@ -260,9 +263,12 @@ class OwnOrdersController(
                     stockSnapshots = current.stockSnapshots + (orderId to detail.stock)
                 )
             } catch (cancelled: CancellationException) {
-                mutableState.value = mutableState.value.copy(detailLoadingOrderId = null)
+                if (requestSequence == detailRequestSequence) {
+                    mutableState.value = mutableState.value.copy(detailLoadingOrderId = null)
+                }
                 throw cancelled
             } catch (failure: Exception) {
+                if (requestSequence != detailRequestSequence) return@launch
                 val current = mutableState.value
                 mutableState.value = current.copy(
                     detailLoadingOrderId = null,
