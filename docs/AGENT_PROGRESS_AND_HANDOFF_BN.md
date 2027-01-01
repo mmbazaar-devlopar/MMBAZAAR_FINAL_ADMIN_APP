@@ -9201,3 +9201,47 @@ Build/test/compile/lint/audit/check/verification/runtime execution নিষি�
   - Progress/handoff: this commit.
 - **Known limitations / deployment notes:** Return evidence selection links existing order attachments; file upload remains in the existing order evidence workflow rather than a new return-specific binary uploader. The bounded return evidence read exposes has-more metadata, but cursor-based older-page UI is not added. The migration is written but not applied. No build, compile, test, lint, audit, check, verification, migration execution, database query, CI/workflow, APK build or runtime operation was performed. Status remains CODE_WRITTEN_NOT_TESTED.
 - **Next single task:** Implement Own customer return pickup/drop-off tracking and warehouse receipt confirmation per Master Blueprint §14.4 as a separate return-transport lifecycle. Keep customer-return logistics distinct from courier shipment RTO reattempts, preserve immutable return intake/QC evidence, and do not post stock recovery or refund until their existing controlled workflows are invoked.
+
+
+## 293. Own customer return pickup/drop-off and warehouse receipt lifecycle
+
+- **Updated at:** 2027-01-02 (Asia/Dhaka)
+- **Status:** CODE_WRITTEN_NOT_TESTED
+- **Phase/Epic:** Phase B — Own Business only / Returns & QC / Customer return transport.
+- **Blueprint alignment:** Master Blueprint §14.15–§14.16. Customer return transport is distinct from outbound courier shipment and package RTO reattempt. Warehouse receipt delegates to existing immutable return/QC intake.
+- **Implemented:**
+  - Added Own-only customer return logistics request, immutable item snapshot and append-only event tables with request/action idempotency, actor, reason, timestamps and optimistic version.
+  - Added pickup and customer drop-off methods. Pickup supports requested → pickup scheduled → in transit → warehouse received, with exception and cancellation paths. Drop-off requests wait for warehouse receipt confirmation.
+  - Pickup scheduling requires carrier name, tracking reference and timezone-aware scheduled pickup timestamp. Warehouse receipt requires a receipt reference.
+  - Warehouse receipt invokes the existing private Own customer return intake function with frozen requested item quantities and a stable receipt request ID, then links the resulting return/QC case to the logistics request. It does not post stock, refund, payment or collection entries.
+  - Added order-level quantity reservation across active return logistics requests. Direct customer return intake is guarded by a database trigger against active reservations; the receipt transaction excludes only its own reservation while preserving caps for other active requests.
+  - Added idempotent create/transition RPCs and an Own order-scoped logistics read model.
+  - Added Kotlin logistics models, repository mapping and RPC adapters, controller actions, order-detail pickup/drop-off creation, schedule/dispatch-to-transit/exception/receipt/cancel controls and event timeline.
+  - Updated direct return intake UI remaining quantity to subtract active logistics reservations.
+  - Added English and Bengali UI resources.
+- **Changed files:**
+  - supabase/migrations/20270101770000_own_customer_return_pickup_dropoff_lifecycle.sql
+  - app/src/main/java/com/mmbazaar/admin/feature/ownbusiness/orders/domain/OwnOrderContracts.kt
+  - app/src/main/java/com/mmbazaar/admin/feature/ownbusiness/orders/data/SupabaseOwnOrderRepository.kt
+  - app/src/main/java/com/mmbazaar/admin/feature/ownbusiness/orders/presentation/OwnOrdersController.kt
+  - app/src/main/java/com/mmbazaar/admin/feature/ownbusiness/orders/presentation/OwnOrderDetailView.kt
+  - app/src/main/java/com/mmbazaar/admin/OwnBusinessWorkspaceActivity.kt
+  - app/src/main/res/values/strings.xml
+  - app/src/main/res/values-bn/strings.xml
+  - docs/MM_BAZAAR_MASTER_BLUEPRINT_BN.md
+  - docs/AGENT_PROGRESS_AND_HANDOFF_BN.md
+- **Commit SHAs:**
+  - Return logistics schema/RPC: 531beaa48c54ae0441a0e444ce2633782f55c60d
+  - Logistics idempotency/transition refinement: 67164da60cfee0b9994d0b8f219372e431f60958
+  - Domain contracts: 6b82ed97819da07d78094f598552d59cadbaeea4
+  - Repository: ee2283da66bceb60e0a71cbd69e8641165ff6e72
+  - Controller: c104dbd837e5c7383fa295d5c74d3c4ff15d41d4
+  - Detail UI: 8a06843d2439b26b670fca5c4bc8c7657bfae83c
+  - Activity wiring: 1f2be043d3259d2e6f6e02d9bc96b080dcabcc8f
+  - Imports/direct intake quantity guard: f2a699de9cfa302786db3aba22022f63c1464943, a1ff0eecbed32e36b835bd40464a647557d0c839, e95e0365b178a0557a4ed67e1715e009e130583f
+  - English resources: 3998b32edafa8ed3302a3aa25b96e5eafe881979
+  - Bengali resources: 87d8bd6956676c6280f18345bb11579e157972b3
+  - Master Blueprint: pending documentation commit.
+  - Progress/handoff: this commit.
+- **Known limitations / deployment notes:** The first logistics transport version records operator-controlled state transitions and tracking reference, but does not yet ingest provider webhooks or create an external courier booking. Return requests are limited to delivered Own orders with POD; package RTO remains on its separate frozen-package workflow. The migration is written but not applied. No build, compile, test, lint, audit, check, verification, migration execution, database query, CI/workflow, APK build or runtime operation was performed. Status remains CODE_WRITTEN_NOT_TESTED.
+- **Next single task:** Continue Own Business return operations by adding a bounded, order-scoped return logistics event/history read model with explicit truncation metadata and request-generation isolation for overlapping return-detail refreshes; preserve immutable events and do not change QC, stock or refund ledgers.
