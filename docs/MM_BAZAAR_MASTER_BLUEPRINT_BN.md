@@ -2127,6 +2127,8 @@ Agent কোনো planning-only phase তৈরি করবে না। এ�
 13.35 Shipment dispatch remains a separate action and must continue to enforce existing order lifecycle, stock-consumption, bin-ledger and proof requirements.
 13.36 One Own order shipment may contain up to 20 uniquely identified packages, each with its own package number, label, tracking reference and optional physical dimensions. Existing shipments are backfilled as one package without duplicating order or stock records.
 13.37 Manifest membership snapshots must include all package identities. Package registration is allowed only while the courier shipment is prepared and before manifest membership; package-level delivery/return attempts must preserve one-time order stock consumption and order-level revenue/collection identity.
+13.38 Verified courier webhooks and operator tracking events must resolve the exact package tracking reference and retain package identity in the event ledger. Package tracking events are informational evidence and cannot independently mark a package delivered or returned.
+
 
 
 
