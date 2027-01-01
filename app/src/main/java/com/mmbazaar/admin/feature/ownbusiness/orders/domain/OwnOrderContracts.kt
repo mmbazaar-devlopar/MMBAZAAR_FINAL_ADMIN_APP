@@ -356,14 +356,54 @@ data class OwnCustomerRefundRecord(
     val processedAt: String
 )
 
+data class OwnCustomerRefundApprovalEvent(
+    val eventId: String,
+    val eventType: String,
+    val actorId: String,
+    val reason: String,
+    val createdAt: String
+)
+
+data class OwnCustomerRefundApproval(
+    val approvalRequestId: String,
+    val requestId: String,
+    val returnId: String,
+    val collectionId: String,
+    val amount: BigDecimal,
+    val method: String,
+    val paymentChannel: String,
+    val reason: String,
+    val requestedBy: String,
+    val status: String,
+    val approvedBy: String,
+    val decisionReason: String,
+    val decidedAt: String,
+    val executedRefundId: String,
+    val version: Long,
+    val createdAt: String,
+    val events: List<OwnCustomerRefundApprovalEvent>
+)
+
+data class OwnCustomerRefundApprovalRequest(
+    val requestId: String,
+    val returnId: String,
+    val collectionId: String,
+    val amount: BigDecimal,
+    val method: String,
+    val paymentChannel: String,
+    val reason: String
+)
+
 data class OwnOrderRefundEligibilitySnapshot(
     val orderId: String,
     val collections: List<OwnRefundCollectionEligibility>,
-    val refunds: List<OwnCustomerRefundRecord>
+    val refunds: List<OwnCustomerRefundRecord>,
+    val approvals: List<OwnCustomerRefundApproval> = emptyList()
 )
 
 data class OwnCustomerRefundRequest(
     val requestId: String,
+    val approvalRequestId: String,
     val returnId: String,
     val collectionId: String,
     val amount: BigDecimal,
@@ -1086,6 +1126,19 @@ interface OwnOrderRepository {
 
     suspend fun fetchOwnOrderRefundEligibility(orderId: String): OwnOrderRefundEligibilitySnapshot {
         throw UnsupportedOperationException("Own refund eligibility is unavailable")
+    }
+
+    suspend fun requestOwnCustomerRefundApproval(
+        orderId: String, request: OwnCustomerRefundApprovalRequest
+    ): OwnOrderRefundEligibilitySnapshot {
+        throw UnsupportedOperationException("Own refund approval requests are unavailable")
+    }
+
+    suspend fun decideOwnCustomerRefundApproval(
+        orderId: String, approvalRequestId: String, expectedVersion: Long,
+        decision: String, reason: String
+    ): OwnOrderRefundEligibilitySnapshot {
+        throw UnsupportedOperationException("Own refund approval decisions are unavailable")
     }
 
     suspend fun recordOwnCustomerRefund(
