@@ -44,6 +44,7 @@ import com.mmbazaar.admin.feature.ownbusiness.orders.domain.OwnOrderShipmentDraf
 import com.mmbazaar.admin.feature.ownbusiness.orders.domain.OwnOrderDeliveryAttempt
 import com.mmbazaar.admin.feature.ownbusiness.orders.domain.OwnOrderCancellationSnapshot
 import com.mmbazaar.admin.feature.ownbusiness.orders.domain.OwnOrderStockRecoverySnapshot
+import com.mmbazaar.admin.feature.ownbusiness.orders.domain.OwnOrderBinStockMovement
 import com.mmbazaar.admin.feature.ownbusiness.orders.domain.OwnOrderStockConsumptionLink
 import com.mmbazaar.admin.feature.ownbusiness.orders.domain.OwnOrderStockRecoveryReceipt
 import com.mmbazaar.admin.feature.ownbusiness.orders.domain.OwnOrderStockRecoveryItem
@@ -1277,7 +1278,31 @@ class SupabaseOwnOrderRepository(
                 )
             }
         }
-        return OwnOrderStockRecoverySnapshot(fallbackOrderId, consumptions, receipts)
+        val binMovementJson = payload.optJSONArray("bin_stock_movements") ?: JSONArray()
+        val binMovements = buildList {
+            for (index in 0 until binMovementJson.length()) {
+                val row = binMovementJson.optJSONObject(index) ?: continue
+                val eventId = row.optString("event_id").trim()
+                if (eventId.isBlank()) continue
+                add(OwnOrderBinStockMovement(
+                    eventId = eventId,
+                    eventType = row.optString("event_type").trim(),
+                    productId = row.optString("product_id").trim(),
+                    quantity = row.optInt("quantity").coerceAtLeast(0),
+                    fromBinId = row.optString("from_bin_id").takeIf { it.isNotBlank() && it != "null" }.orEmpty(),
+                    fromBinName = row.optString("from_bin_name").takeIf { it.isNotBlank() && it != "null" }.orEmpty(),
+                    fromBinCode = row.optString("from_bin_code").takeIf { it.isNotBlank() && it != "null" }.orEmpty(),
+                    fromWarehouseName = row.optString("from_warehouse_name").takeIf { it.isNotBlank() && it != "null" }.orEmpty(),
+                    toBinId = row.optString("to_bin_id").takeIf { it.isNotBlank() && it != "null" }.orEmpty(),
+                    toBinName = row.optString("to_bin_name").takeIf { it.isNotBlank() && it != "null" }.orEmpty(),
+                    toBinCode = row.optString("to_bin_code").takeIf { it.isNotBlank() && it != "null" }.orEmpty(),
+                    toWarehouseName = row.optString("to_warehouse_name").takeIf { it.isNotBlank() && it != "null" }.orEmpty(),
+                    reason = row.optString("reason").trim(),
+                    createdAt = row.optString("created_at").trim()
+                ))
+            }
+        }
+        return OwnOrderStockRecoverySnapshot(fallbackOrderId, consumptions, receipts, binMovements)
     }
 
     override suspend fun fetchOrderCancellation(orderId: String): OwnOrderCancellationSnapshot {
