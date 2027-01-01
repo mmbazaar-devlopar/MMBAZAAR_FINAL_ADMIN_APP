@@ -2103,6 +2103,10 @@ Agent কোনো planning-only phase তৈরি করবে না। এ�
 13.11 Own Business courier directory owns its provider profiles independently from Supplier and Reseller applications. Each courier profile has a unique operator-managed code, contact channels, operational notes, active/archive lifecycle and reason-bearing immutable audit evidence.
 13.12 Own courier service coverage is configured per district with optional area and postal-code refinement. A coverage record must explicitly store delivery fee, remote-area surcharge, COD fixed fee, COD percentage, currency and minimum/maximum SLA days; no charge or delivery promise may be inferred from a courier name or location.
 13.13 Courier and coverage changes use optimistic versions, request idempotency, server-side order-management authorization and append-only before/after audit events. Archived couriers/coverage cannot be selected for new shipments; historical order snapshots remain independent.
+13.14 Courier shipment preparation must select an active Own courier and one of its active configured coverage records. Manual-carrier shipments remain supported without courier directory references.
+13.15 Shipment preparation snapshots the courier identity and the selected coverage's delivery fee, remote surcharge, COD fixed/percentage fee, currency and SLA. The snapshot is retained on the shipment and cannot be changed after dispatch; later directory edits do not rewrite shipment history.
+13.16 Dispatch remains blocked unless the prepared shipment has a valid carrier record and the existing order stock-consumption/bin-ledger invariants are satisfied. Courier selection does not bypass stock, order lifecycle or proof-of-delivery controls.
+
 
 
 ## 14. Return, refund, replacement & warranty
