@@ -146,7 +146,8 @@ class SupabaseOwnMarketingRepository(
             approvedAt = safeString("approved_at"), mediaFileName = safeString("media_file_name"),
             mediaMimeType = safeString("media_mime_type"), mediaByteSize = row.optLong("media_byte_size"),
             mediaSha256 = safeString("media_sha256"), mediaScanStatus = safeString("media_scan_status"),
-            mediaProductId = safeString("media_product_id"), rightsValid = row.optBoolean("rights_valid"),
+            mediaProductId = safeString("media_product_id"), mediaActive = row.optBoolean("media_active"),
+            mediaRightsCurrent = row.optBoolean("media_rights_current"), rightsValid = row.optBoolean("rights_valid"),
             events = events, eventTotalCount = row.optInt("event_total_count", events.size),
             eventHistoryTruncated = row.optBoolean("event_history_truncated"),
             creativeAssets = creativeAssets
