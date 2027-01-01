@@ -5,6 +5,44 @@ alter table own_business.customer_refund_approval_requests
  add column if not exists other_adjustment_amount numeric(14,2) not null default 0,
  add column if not exists allocation_reason text not null default '';
 
+create or replace function private.prevent_own_customer_refund_approval_mutation()
+returns trigger language plpgsql
+set search_path=pg_catalog,public,private,own_business,pg_temp
+as $
+declare v_allowed boolean:=false;
+begin
+ if tg_op='DELETE' then
+   raise exception 'Own refund approval history is immutable' using errcode='55000';
+ end if;
+ if new.id is distinct from old.id or new.request_id is distinct from old.request_id
+   or new.request_fingerprint is distinct from old.request_fingerprint
+   or new.order_id is distinct from old.order_id or new.return_id is distinct from old.return_id
+   or new.collection_id is distinct from old.collection_id or new.amount is distinct from old.amount
+   or new.method is distinct from old.method or new.payment_channel is distinct from old.payment_channel
+   or new.reason is distinct from old.reason or new.requested_by is distinct from old.requested_by
+   or new.delivery_refund_amount is distinct from old.delivery_refund_amount
+   or new.fee_refund_amount is distinct from old.fee_refund_amount
+   or new.other_adjustment_amount is distinct from old.other_adjustment_amount
+   or new.allocation_reason is distinct from old.allocation_reason
+   or new.created_at is distinct from old.created_at then
+   raise exception 'Own refund approval request details are immutable' using errcode='55000';
+ end if;
+ if old.status='pending' and new.status in ('approved','rejected','cancelled') then
+   v_allowed:=new.version=old.version+1;
+   if new.status in ('approved','rejected') then
+     v_allowed:=v_allowed and new.approved_by is not null and new.approved_by<>old.requested_by
+       and new.decided_at is not null and length(btrim(new.decision_reason)) between 3 and 2000;
+   end if;
+ elsif old.status='approved' and new.status='executed' then
+   v_allowed:=new.version=old.version+1 and new.approved_by=old.approved_by
+     and new.executed_refund_id is not null and new.decided_at is not distinct from old.decided_at;
+ end if;
+ if not v_allowed then
+   raise exception 'Invalid Own refund approval transition' using errcode='55000';
+ end if;
+ return new;
+end $;
+
 create table if not exists own_business.customer_refund_approval_item_allocations (
  id uuid primary key default gen_random_uuid(),
  approval_request_id uuid not null references own_business.customer_refund_approval_requests(id) on delete restrict,
