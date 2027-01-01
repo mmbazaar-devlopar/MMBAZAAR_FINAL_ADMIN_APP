@@ -1053,7 +1053,8 @@ class OwnBusinessWorkspaceActivity : ScopedPreferencesActivity() {
                 override fun reserveStock(orderId: String) = ordersController.reserveStock(orderId)
                 override fun releaseStock(orderId: String, reason: String) =
                     ordersController.releaseStock(orderId, reason)
-                override fun consumeStock(orderId: String) = ordersController.consumeStock(orderId)
+                override fun consumeStock(orderId: String, assignments: List<com.mmbazaar.admin.feature.ownbusiness.orders.domain.OwnOrderBinAssignment>) =
+                    ordersController.consumeStock(orderId, assignments)
                 override fun transitionStatus(orderId: String, nextStatus: String, reason: String) =
                     ordersController.transitionStatus(orderId, nextStatus, reason)
                 override fun startPicking(orderId: String) = ordersController.startPicking(orderId)
