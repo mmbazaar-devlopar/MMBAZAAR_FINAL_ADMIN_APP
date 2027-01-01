@@ -60,6 +60,8 @@ import com.mmbazaar.admin.feature.ownbusiness.warehouses.domain.OwnWarehouseDraf
 import com.mmbazaar.admin.feature.ownbusiness.warehouses.domain.OwnWarehouseLocationDraft
 import com.mmbazaar.admin.feature.ownbusiness.delivery.presentation.OwnCourierController
 import com.mmbazaar.admin.feature.ownbusiness.delivery.presentation.OwnCourierView
+import com.mmbazaar.admin.feature.ownbusiness.delivery.presentation.OwnCourierManifestController
+import com.mmbazaar.admin.feature.ownbusiness.delivery.presentation.OwnCourierManifestView
 import com.mmbazaar.admin.feature.ownbusiness.delivery.domain.OwnCourierDraft
 import com.mmbazaar.admin.feature.ownbusiness.delivery.domain.OwnCourierCoverageDraft
 import com.mmbazaar.admin.feature.ownbusiness.inventory.presentation.OwnBinStockController
@@ -107,6 +109,7 @@ class OwnBusinessWorkspaceActivity : ScopedPreferencesActivity() {
     private var warehouseLocationView: OwnWarehouseLocationView? = null
     private var binStockView: OwnBinStockView? = null
     private var courierView: OwnCourierView? = null
+    private var courierManifestView: OwnCourierManifestView? = null
     private var purchaseView: OwnPurchaseView? = null
     private var procurementView: OwnProcurementView? = null
     private var financeView: OwnFinanceView? = null
@@ -156,6 +159,9 @@ class OwnBusinessWorkspaceActivity : ScopedPreferencesActivity() {
     }
     private val courierController by lazy {
         OwnCourierController(requireNotNull(app.ownCourierRepository), scope)
+    }
+    private val courierManifestController by lazy {
+        OwnCourierManifestController(requireNotNull(app.ownCourierManifestRepository), scope)
     }
     private val purchaseController by lazy {
         OwnPurchaseController(
@@ -223,6 +229,7 @@ class OwnBusinessWorkspaceActivity : ScopedPreferencesActivity() {
             "own.products.catalogue" -> showProducts()
             "own.inventory.warehouses" -> showWarehouses()
             "own.delivery.couriers" -> showCouriers()
+            "own.delivery.manifests" -> showCourierManifests()
             "own.reports" -> showReports(focusCleanupTriage = true)
             else -> showDashboard()
         }
@@ -305,6 +312,9 @@ class OwnBusinessWorkspaceActivity : ScopedPreferencesActivity() {
         }
         if (routeAllowed("own.delivery.couriers")) {
             drawerItem(content, getString(R.string.own_courier_title), "own.delivery.couriers") { drawer.dismiss(); showCouriers() }
+        }
+        if (routeAllowed("own.delivery.manifests")) {
+            drawerItem(content, getString(R.string.own_courier_manifest_title), "own.delivery.manifests") { drawer.dismiss(); showCourierManifests() }
         }
         if (routeAllowed("own.purchases.list")) {
             drawerItem(content, getString(R.string.own_nav_purchases), "own.purchases.list") { drawer.dismiss(); showPurchases() }
@@ -458,6 +468,7 @@ class OwnBusinessWorkspaceActivity : ScopedPreferencesActivity() {
         scope.launch { warehouseLocationController.state.collect { warehouseLocationView?.render(it) } }
         scope.launch { binStockController.state.collect { binStockView?.render(it) } }
         scope.launch { courierController.state.collect { courierView?.render(it) } }
+        scope.launch { courierManifestController.state.collect { courierManifestView?.render(it) } }
         scope.launch { purchaseController.state.collect { purchaseView?.render(it) } }
         scope.launch { procurementController.state.collect { procurementView?.render(it) } }
         scope.launch { financeController.state.collect { financeView?.render(it); statementImportView?.render(it) } }
@@ -770,6 +781,28 @@ class OwnBusinessWorkspaceActivity : ScopedPreferencesActivity() {
         body.addView(view, fill())
         notice.text = getString(R.string.own_warehouse_title)
         warehouseController.load()
+    }
+
+    private fun showCourierManifests() {
+        if (!allowed(AdminAction.MANAGE_ORDERS) || !routeAllowed("own.delivery.manifests")) return
+        body.removeAllViews()
+        val view = OwnCourierManifestView(this, object : OwnCourierManifestView.Actions {
+            override fun reload() = courierManifestController.load()
+            override fun create(
+                courierId: String, routeCode: String, pickupScheduledAt: String,
+                notes: String, shipmentIds: List<String>, reason: String
+            ) = courierManifestController.create(
+                courierId, routeCode, pickupScheduledAt, notes, shipmentIds, reason
+            )
+            override fun confirmPickup(
+                manifest: com.mmbazaar.admin.feature.ownbusiness.delivery.domain.OwnCourierManifest,
+                reference: String, reason: String
+            ) = courierManifestController.confirmPickup(manifest, reference, reason)
+        })
+        courierManifestView = view
+        body.addView(view, fill())
+        notice.text = getString(R.string.own_courier_manifest_title)
+        courierManifestController.load()
     }
 
     private fun showCouriers() {
