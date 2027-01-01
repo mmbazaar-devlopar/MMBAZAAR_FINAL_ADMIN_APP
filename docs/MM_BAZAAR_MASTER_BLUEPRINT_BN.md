@@ -2117,6 +2117,9 @@ Agent কোনো planning-only phase তৈরি করবে না। এ�
 13.25 Courier COD fee/remittance variance and claim amounts are finance-sensitive and must be omitted unless the viewer has finance permission. Missing provider events, timestamps or SLA snapshots must never be converted into assumed success/failure values.
 13.26 Courier serviceability must use explicit structured order destination fields: district is required, area and postal code are optional refinements. Match the selected active coverage on district and every configured refinement; do not parse district from free-form address or fall back to an unconfigured coverage.
 13.27 Manual Own order intake must capture structured destination alongside the delivery address. Legacy orders without a structured district may continue with manual carrier handling but must not be assigned an Own courier until a valid destination is recorded.
+13.28 Legacy Own order destination corrections require order-management permission, optimistic destination version, mandatory reason and immutable before/after audit event. The amendment must not rewrite the original free-form address, items, price snapshots or lifecycle status.
+13.29 Destination amendments are blocked after courier assignment or dispatch. A courier shipment must be prepared only against a matching active district/area/postal coverage record; manual carrier handling remains a separate path.
+
 
 
 
