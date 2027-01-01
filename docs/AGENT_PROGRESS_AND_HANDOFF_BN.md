@@ -8102,3 +8102,80 @@ Build/test/compile/lint/audit/check/verification/runtime execution নিষি�
 - **UI/action traceability:** Own Procurement → Goods Receipt Note → Complete Inspection → show immutable source PO warehouse/address → choose an active Bin from that warehouse → enter accepted/rejected quantities → atomic aggregate stock, inventory purchase provenance and bin allocation posting.
 - **Known limitations:** Customer dispatch and return-restock flows are not yet bin-aware. Legacy POs without a warehouse snapshot cannot post accepted stock through GRN inspection; rejected-only inspection remains available. No build, compile, test, lint, audit, check, verification, migration execution, database query, CI/workflow, APK build or runtime operation was performed under CODE ONLY policy.
 - **Next single task:** Integrate Own customer order dispatch and return-restock flows with explicit bin selection and the same append-only bin ledger. Preserve aggregate product stock as canonical and prevent dispatch/return from silently using or inventing a default Bin.
+
+
+## 267. Order dispatch requires bin-aware stock consumption
+
+- **Updated at:** 2027-01-01 13:29 +06:00 (Asia/Dhaka)
+- **Status:** CODE_WRITTEN_NOT_TESTED
+- **Phase/Epic:** Phase B — Own Business only / Orders / Picking, stock consumption and dispatch.
+- **Blueprint alignment:** Order stock consumption now releases exact quantities from explicitly selected active Bins while deducting canonical aggregate product stock in the same transaction. Dispatch is guarded until the bin release ledger matches every consumed reservation.
+- **Implemented:**
+  - Added `source_order_id` provenance to the immutable bin event ledger.
+  - Added an authenticated bin-aware order stock consumption RPC. It requires assignments that exactly cover every unexpired active reservation, locks Own products before active Bins, checks aggregate stock and per-bin balances, deducts product stock, writes inventory adjustment/reservation events and releases the corresponding bin allocations atomically.
+  - The consumption operation is idempotent for completed orders only when the recorded bin release totals exactly match consumed reservation quantities. Legacy consumption without bin provenance is not silently accepted.
+  - Revoked the old destination-less stock consumption RPC for authenticated callers.
+  - Added a database dispatch guard: an order cannot transition to dispatched while reservations remain active, no consumed reservations exist, or the source-order bin release ledger does not reconcile with consumed quantities.
+  - Added active-bin directory loading to the Orders controller and a per-product Bin picker with no default selection. The operator assigns every reserved product quantity to an active source Bin before stock consumption.
+  - Dispatch UI is disabled until every reservation is consumed. The server trigger remains authoritative.
+- **Changed files:**
+  - `supabase/migrations/20270101520000_own_order_dispatch_requires_bin_stock_consumption.sql`
+  - `app/src/main/java/com/mmbazaar/admin/feature/ownbusiness/orders/domain/OwnOrderContracts.kt`
+  - `app/src/main/java/com/mmbazaar/admin/feature/ownbusiness/orders/data/SupabaseOwnOrderRepository.kt`
+  - `app/src/main/java/com/mmbazaar/admin/feature/ownbusiness/orders/presentation/OwnOrdersController.kt`
+  - `app/src/main/java/com/mmbazaar/admin/feature/ownbusiness/orders/presentation/OwnOrderDetailView.kt`
+  - `app/src/main/java/com/mmbazaar/admin/OwnBusinessWorkspaceActivity.kt`
+  - `app/src/main/java/com/mmbazaar/admin/core/navigation/AdminScreenContractRegistry.kt`
+  - `app/src/main/res/values/strings.xml`
+  - `app/src/main/res/values-bn/strings.xml`
+  - `docs/AGENT_PROGRESS_AND_HANDOFF_BN.md`
+- **Commit SHAs:**
+  - Bin-aware stock consumption and dispatch guard: `5e9a5cf377686a0e711bc4196e21ef63cee63c6a`
+  - Order domain assignment contract: `b15b0cdf2e09fc06e09773ccaeea8e853510dce2`
+  - Order repository RPC payload: `ec03efae7bca1692041bd9b7dbcd18cb22d88702`
+  - Orders controller active-bin loading and validation: `5a631428d18e9e387c80856f7a2323080e8d8460`
+  - Order detail bin picker and dispatch gate: `e52490ffc977b92b311bfd200750bc0494f74cb7`
+  - Activity DI/action callbacks: `1a6b21821f3ccec27493e19a21dd19a7c3beb7cf`
+  - English resources: `456384d867d98a9f505e5cc377c7293847c83151`
+  - Bengali resources: `2045f1c9e6ddcc608c2696caa1da129804923851`
+  - Order screen contract: `c2ced53482d1508857ff935221af3655f93a5f38`
+- **UI/action traceability:** Own Orders → packed order → Consume Reserved Stock → assign an active Bin per product → atomic aggregate decrement and bin release → dispatch enabled only after successful consumption and server-side ledger reconciliation.
+- **Known limitations:** Historical orders whose reservations were consumed before bin provenance existed are not auto-assigned to a guessed Bin and will be blocked from dispatch until explicitly reconciled. No build, compile, test, lint, audit, check, verification, migration execution, database query, CI/workflow, APK build or runtime operation was performed under CODE ONLY policy.
+- **Next single task:** Require explicit destination Bin assignments for Own order stock recovery and customer-return restock, preserving QC and idempotency provenance.
+
+## 268. Order stock recovery and customer-return restock require explicit bins
+
+- **Updated at:** 2027-01-01 13:29 +06:00 (Asia/Dhaka)
+- **Status:** CODE_WRITTEN_NOT_TESTED
+- **Phase/Epic:** Phase B — Own Business only / Orders / Return, recovery and restock.
+- **Blueprint alignment:** Accepted quantities from pre-dispatch recovery, return-to-origin and customer returns now enter canonical aggregate stock and an explicitly selected active Bin in the same transaction. Rejected quantities are never allocated.
+- **Implemented:**
+  - Added append-only recovery-bin batch fingerprints and per-recovery-item Bin assignment records. Existing immutable recovery receipt/item records remain immutable; Bin provenance is stored in a companion ledger.
+  - Added deferred database constraints requiring every QC-accepted recovery item to have exactly one matching active Bin assignment with matching product, quantity, receipt, consumption link and inventory-adjustment provenance.
+  - Wrapped the existing canonical recovery routines so stock/QC validation and aggregate inventory adjustment remain unchanged, while each accepted recovery line also writes an immutable bin allocation event in the same transaction.
+  - Recovery idempotency now includes the explicit Bin assignment fingerprint. Reusing a recovery idempotency key with different Bin destinations is rejected.
+  - Updated recovery history to expose the assigned Bin.
+  - Added one active destination Bin picker per recovery line. Accepted quantities require a selected active Bin; rejected-only lines require no Bin. Controller and server both revalidate.
+  - Applied the same contract to pre-dispatch recovery, return-to-origin and customer-return restock.
+- **Changed files:**
+  - `supabase/migrations/20270101530000_own_order_stock_recovery_requires_bin.sql`
+  - `app/src/main/java/com/mmbazaar/admin/feature/ownbusiness/orders/domain/OwnOrderContracts.kt`
+  - `app/src/main/java/com/mmbazaar/admin/feature/ownbusiness/orders/data/SupabaseOwnOrderRepository.kt`
+  - `app/src/main/java/com/mmbazaar/admin/feature/ownbusiness/orders/presentation/OwnOrdersController.kt`
+  - `app/src/main/java/com/mmbazaar/admin/feature/ownbusiness/orders/presentation/OwnOrderDetailView.kt`
+  - `app/src/main/java/com/mmbazaar/admin/core/navigation/AdminScreenContractRegistry.kt`
+  - `app/src/main/res/values/strings.xml`
+  - `app/src/main/res/values-bn/strings.xml`
+  - `docs/AGENT_PROGRESS_AND_HANDOFF_BN.md`
+- **Commit SHAs:**
+  - Bin-aware recovery and customer-return RPC wrappers: `a1883a0fa69450730be06d42005b50bee53005d6`
+  - Recovery domain model and assignment payload: `b15b0cdf2e09fc06e09773ccaeea8e853510dce2`
+  - Recovery repository payload and history mapping: `ec03efae7bca1692041bd9b7dbcd18cb22d88702`
+  - Recovery controller validation: `5a631428d18e9e387c80856f7a2323080e8d8460`
+  - Per-line recovery Bin picker and history display: `e52490ffc977b92b311bfd200750bc0494f74cb7`
+  - English resources: `456384d867d98a9f505e5cc377c7293847c83151`
+  - Bengali resources: `2045f1c9e6ddcc608c2696caa1da129804923851`
+  - Orders screen contract: `c2ced53482d1508857ff935221af3655f93a5f38`
+- **UI/action traceability:** Own Orders → return/recovery QC → set received and accepted quantities → choose an active destination Bin for every accepted line → canonical stock recovery plus append-only bin allocation → recovery history shows destination Bin.
+- **Known limitations:** Recovery lines are assigned to one Bin each; split-bin receipt for a single recovery line is not exposed. Existing legacy recovery receipts created before Bin provenance may not have assignment records and are not silently backfilled. No build, compile, test, lint, audit, check, verification, migration execution, database query, CI/workflow, APK build or runtime operation was performed under CODE ONLY policy.
+- **Next single task:** Reconcile remaining stock-affecting Own workflows and audit/read models against the new Bin ledger, then continue with the next Master Blueprint module.
