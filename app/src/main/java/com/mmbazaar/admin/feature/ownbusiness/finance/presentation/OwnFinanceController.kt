@@ -14,6 +14,7 @@ import com.mmbazaar.admin.feature.ownbusiness.finance.domain.OwnExpenseLifecycle
 import com.mmbazaar.admin.feature.ownbusiness.finance.domain.OwnExpenseJournalOutcomeUnknownException
 import com.mmbazaar.admin.feature.ownbusiness.finance.domain.OwnExpenseRepository
 import com.mmbazaar.admin.feature.ownbusiness.finance.domain.OwnCashDrawerOverview
+import com.mmbazaar.admin.feature.ownbusiness.finance.domain.OwnLegacyPaymentChannelRecord
 import com.mmbazaar.admin.feature.ownbusiness.finance.domain.OwnCollectionSettlementOverview
 import com.mmbazaar.admin.feature.ownbusiness.finance.domain.OwnCollectionSettlementRequest
 import com.mmbazaar.admin.feature.ownbusiness.finance.domain.OwnSettlementAllocationRequest
