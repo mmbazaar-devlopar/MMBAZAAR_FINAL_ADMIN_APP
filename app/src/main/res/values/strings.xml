@@ -3469,4 +3469,5 @@ Reason: %4$s</string>
     <string name="own_pim_no_merge_history">No product merges have been recorded for this category.</string>
     <string name="own_pim_merge_history_item">#%1$s • %2$s (%3$s) → %4$s (%5$s) • %6$s</string>
     <string name="own_pim_merge_history_detail">Reason: %1$s • Before: %2$s • After: %3$s</string>
+    <string name="own_purchase_ui_report_subject">MM BAZAAR Own Purchase Ledger</string>
 </resources>
