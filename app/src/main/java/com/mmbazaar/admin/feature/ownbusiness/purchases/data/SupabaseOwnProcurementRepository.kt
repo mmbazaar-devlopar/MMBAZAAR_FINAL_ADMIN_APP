@@ -56,6 +56,12 @@ class SupabaseOwnProcurementRepository(
         }
     }
 
+    override suspend fun transitionVendor(id: String, targetStatus: String, reason: String): String =
+        callScalar(TRANSITION_VENDOR_RPC, JSONObject()
+            .put("p_vendor_id", id)
+            .put("p_target_status", targetStatus)
+            .put("p_reason", reason.trim()))
+
     override suspend fun saveVendor(vendor: OwnProcurementVendorDraft): String =
         callScalar(SAVE_VENDOR_RPC, JSONObject()
             .put("p_vendor_id", vendor.id)
@@ -517,6 +523,7 @@ class SupabaseOwnProcurementRepository(
         const val OVERVIEW_RPC = "/rest/v1/rpc/admin_get_own_procurement_overview"
         const val VENDORS_RPC = "/rest/v1/rpc/admin_get_own_procurement_vendors"
         const val SAVE_VENDOR_RPC = "/rest/v1/rpc/admin_save_own_procurement_vendor"
+        const val TRANSITION_VENDOR_RPC = "/rest/v1/rpc/admin_transition_own_procurement_vendor"
         const val REQUISITION_RPC = "/rest/v1/rpc/admin_create_own_purchase_requisition"
         const val REVIEW_REQUISITION_RPC = "/rest/v1/rpc/admin_review_own_purchase_requisition"
         const val ISSUE_PO_RPC = "/rest/v1/rpc/admin_issue_own_purchase_order"
