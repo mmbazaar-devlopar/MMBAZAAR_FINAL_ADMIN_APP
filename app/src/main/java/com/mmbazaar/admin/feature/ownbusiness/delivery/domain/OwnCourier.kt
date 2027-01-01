@@ -63,8 +63,54 @@ data class OwnCourierCoverageDraft(
     val reason: String
 )
 
+data class OwnCourierCoveragePerformance(
+    val coverageId: String,
+    val district: String,
+    val area: String,
+    val postalCode: String,
+    val status: String,
+    val shipmentCount: Int
+)
+
+data class OwnCourierPerformance(
+    val courierId: String,
+    val courierCode: String,
+    val courierName: String,
+    val status: String,
+    val shipmentCount: Int,
+    val dispatchedCount: Int,
+    val deliveredCount: Int,
+    val returnToOriginCount: Int,
+    val terminalCount: Int,
+    val deliverySuccessRate: BigDecimal?,
+    val averageDeliveryHours: BigDecimal?,
+    val totalAttemptCount: Int,
+    val failedAttemptCount: Int,
+    val trackingEventCount: Int,
+    val slaEvaluableCount: Int,
+    val slaOnTimeCount: Int,
+    val slaOnTimeRate: BigDecimal?,
+    val missingSlaSnapshotCount: Int,
+    val missingDeliveryTimestampCount: Int,
+    val claimCount: Int,
+    val approvedClaimAmount: BigDecimal?,
+    val recoveredClaimAmount: BigDecimal?,
+    val codSettlementCount: Int?,
+    val codFeeVariance: BigDecimal?,
+    val codRemittanceVariance: BigDecimal?,
+    val coverage: List<OwnCourierCoveragePerformance>
+)
+
+data class OwnCourierPerformanceSnapshot(
+    val generatedAt: String,
+    val period: String,
+    val financeMetricsAvailable: Boolean,
+    val couriers: List<OwnCourierPerformance>
+)
+
 interface OwnCourierRepository {
     suspend fun load(): List<OwnCourier>
+    suspend fun loadPerformance(): OwnCourierPerformanceSnapshot
     suspend fun saveCourier(courierId: String?, expectedVersion: Long, draft: OwnCourierDraft)
     suspend fun transitionCourier(courierId: String, expectedVersion: Long, targetStatus: String, reason: String)
     suspend fun saveCoverage(courierId: String, coverageId: String?, expectedVersion: Long, draft: OwnCourierCoverageDraft)
