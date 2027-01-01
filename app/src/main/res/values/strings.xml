@@ -1788,6 +1788,8 @@ SLA: %5$s • Escalation L%6$d • v%7$d
     <string name="own_procurement_ui_vendor_quotation_record">Record vendor quotation</string>
     <string name="own_procurement_ui_po_title">Purchase Order %1$s • %2$s</string>
     <string name="own_procurement_ui_vendor_subtotal">Vendor: %1$s • Subtotal ৳ %2$s</string>
+    <string name="own_procurement_ui_po_inventory_provenance_title">Inventory posting reconciliation</string>
+    <string name="own_procurement_ui_po_inventory_provenance_summary">Receipt lines: %1$d • accepted lines: %2$d • posted lines: %3$d • missing postings: %4$d • quantity mismatches: %5$d • zero accepted: %6$d • accepted qty: %7$d • posted qty: %8$d</string>
     <string name="own_procurement_ui_po_source_rfq">Source RFQ: %1$s • Quotation: %2$s • Awarded: %3$s</string>
     <string name="own_procurement_ui_po_receipt_history_title">Goods receipt history</string>
     <string name="own_procurement_ui_po_receipt_history_empty">No goods receipts are linked to this purchase order.</string>
